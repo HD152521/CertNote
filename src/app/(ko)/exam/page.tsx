@@ -32,12 +32,15 @@ export default async function ExamPage({ searchParams }: ExamPageProps) {
 
   const certs = (await listCerts(DEFAULT_CATEGORY))
     .filter((c) => examSlugs.has(c.slug))
-    .map((c) => ({ slug: c.slug, code: c.code, name: c.name, domains: [...new Set(getExamQuestionsByCert(c.slug).map((q) => q.domain))], domainLabelsEn: getDomainLabelsEn(c.slug) }));
+    .map((c) => {
+      const domainCounts: Record<string, number> = {};
+      for (const q of getExamQuestionsByCert(c.slug)) domainCounts[q.domain] = (domainCounts[q.domain] ?? 0) + 1;
+      return { slug: c.slug, code: c.code, name: c.name, domains: Object.keys(domainCounts), domainCounts, domainLabelsEn: getDomainLabelsEn(c.slug) };
+    });
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-10">
       <header className="space-y-1">
-        <p className="font-mono text-xs uppercase tracking-wider text-fg-faint">{lang === 'en' ? 'Mock Exam' : 'Mock Exam'}</p>
         <h1 className="text-2xl font-semibold tracking-tight">{lang === 'en' ? 'Mock Exams' : '모의고사'}</h1>
         <p className="text-sm text-fg-muted">
           {lang === 'en'

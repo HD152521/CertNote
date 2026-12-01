@@ -14,7 +14,7 @@ import { ExamDomainScores, type DomainScore } from './ExamDomainScores';
 import { PracticeFeedback, type CheckResult } from './PracticeFeedback';
 import { QuizShellLink } from '@/components/shell-lab/QuizShellLink';
 
-interface CertOption { slug: string; code: string; name: string; domains: string[]; domainLabelsEn?: Record<string, string> }
+interface CertOption { slug: string; code: string; name: string; domains: string[]; domainCounts?: Record<string, number>; domainLabelsEn?: Record<string, string> }
 
 interface ExamQuestion {
   questionId: string;
@@ -246,6 +246,13 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
   const certOption = certs.find((c) => c.slug === certSlug);
   const domainOptions = certOption?.domains ?? [];
   const domainText = (d: string): string => (lang === 'en' ? certOption?.domainLabelsEn?.[d] ?? d : d);
+  // 시작 버튼 위 조건 요약: 자격증 · 모드 · 문항 수 · (실전 + 시간 제한일 때만) 시간
+  const summary = [
+    certOption?.code ?? (lang === 'en' ? 'All certifications' : '전체 자격증'),
+    mode === 'exam' ? (lang === 'en' ? 'Exam' : '실전') : (lang === 'en' ? 'Practice' : '연습'),
+    lang === 'en' ? `${count} questions` : `${count}문항`,
+    ...(mode === 'exam' && useTimer ? [lang === 'en' ? `${minutes} min` : `${minutes}분`] : []),
+  ].join(' · ');
 
   if (phase === 'setup') {
     return (
@@ -260,7 +267,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
         {domainOptions.length > 0 && (
           <div className="space-y-2">
             <label className="block text-sm text-fg-muted">
-              {lang === 'en' ? 'Domains' : '도메인'} <span className="text-xs text-fg-faint">{lang === 'en' ? '(none selected = all)' : '(안 고르면 전체)'}</span>
+              {lang === 'en' ? 'Domains' : '도메인'} <span className="text-xs text-fg-muted">{lang === 'en' ? '(none selected = all)' : '(안 고르면 전체)'}</span>
             </label>
             <div className="flex flex-wrap gap-2">
               {domainOptions.map((d) => (
@@ -268,6 +275,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
                   className={cn('rounded-md border px-3 py-1.5 text-sm transition',
                     selDomains.includes(d) ? 'border-accent bg-accent/10 text-fg' : 'border-border text-fg-muted hover:text-fg')}>
                   {domainText(d)}
+                  {certOption?.domainCounts?.[d] !== undefined && <span className="text-fg-muted"> · {certOption.domainCounts[d]}</span>}
                 </button>
               ))}
             </div>
@@ -282,7 +290,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
                 className={cn('flex-1 rounded-md border px-3 py-2 text-left text-sm transition',
                   mode === m ? 'border-accent bg-accent/10 text-fg' : 'border-border text-fg-muted hover:text-fg')}>
                 <span className="block font-medium">{m === 'exam' ? (lang === 'en' ? 'Exam' : '실전') : (lang === 'en' ? 'Practice' : '연습')}</span>
-                <span className="block text-xs text-fg-faint">
+                <span className="block text-xs text-fg-muted">
                   {m === 'exam'
                     ? (lang === 'en' ? 'Graded at the end' : '끝나고 한 번에 채점')
                     : (lang === 'en' ? 'Answer after each question' : '문제마다 바로 해설')}
@@ -321,11 +329,12 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
         </div>}
 
         {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+        <p className="text-sm font-medium text-fg tabular-nums" data-testid="exam-summary">{summary}</p>
         <button type="button" onClick={() => start()} disabled={starting}
           className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50">
           {starting ? (lang === 'en' ? 'Preparing…' : '준비 중…') : (lang === 'en' ? 'Start Exam' : '시험 시작')}
         </button>
-        <p className="text-xs text-fg-faint">
+        <p className="text-xs text-fg-muted">
           {mode === 'practice'
             ? (lang === 'en'
               ? 'Pick an answer and press Check to see the explanation. Results are recorded when you finish, and wrong answers go to your review queue.'
