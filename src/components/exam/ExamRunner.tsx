@@ -14,7 +14,7 @@ import { ExamDomainScores, type DomainScore } from './ExamDomainScores';
 import { PracticeFeedback, type CheckResult } from './PracticeFeedback';
 import { QuizShellLink } from '@/components/shell-lab/QuizShellLink';
 
-interface CertOption { slug: string; code: string; name: string; domains: string[]; domainLabelsEn?: Record<string, string> }
+interface CertOption { slug: string; code: string; name: string; domains: string[]; domainCounts?: Record<string, number>; domainLabelsEn?: Record<string, string> }
 
 interface ExamQuestion {
   questionId: string;
@@ -246,6 +246,18 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
   const certOption = certs.find((c) => c.slug === certSlug);
   const domainOptions = certOption?.domains ?? [];
   const domainText = (d: string): string => (lang === 'en' ? certOption?.domainLabelsEn?.[d] ?? d : d);
+  // 시작 버튼 위 조건 요약: 자격증 · 모드 · 문항 수 · (실전 + 시간 제한일 때만) 시간
+  // 고른 범위에 문항이 count 보다 적으면 실제 출제 수는 그만큼 줄어든다(서버 buildExam 과 같은 기준).
+  const poolSize = certOption?.domainCounts
+    ? (selDomains.length > 0 ? selDomains : domainOptions).reduce((n, d) => n + (certOption.domainCounts?.[d] ?? 0), 0)
+    : null;
+  const shownCount = poolSize === null ? count : Math.min(count, poolSize);
+  const summary = [
+    certOption?.code ?? (lang === 'en' ? 'All certifications' : '전체 자격증'),
+    mode === 'exam' ? (lang === 'en' ? 'Exam' : '실전') : (lang === 'en' ? 'Practice' : '연습'),
+    lang === 'en' ? `${shownCount} questions` : `${shownCount}문항`,
+    ...(mode === 'exam' && useTimer ? [lang === 'en' ? `${minutes} min` : `${minutes}분`] : []),
+  ].join(' · ');
 
   if (phase === 'setup') {
     return (
@@ -260,7 +272,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
         {domainOptions.length > 0 && (
           <div className="space-y-2">
             <label className="block text-sm text-fg-muted">
-              {lang === 'en' ? 'Domains' : '도메인'} <span className="text-xs text-fg-faint">{lang === 'en' ? '(none selected = all)' : '(안 고르면 전체)'}</span>
+              {lang === 'en' ? 'Domains' : '도메인'} <span className="text-xs text-fg-muted">{lang === 'en' ? '(none selected = all)' : '(안 고르면 전체)'}</span>
             </label>
             <div className="flex flex-wrap gap-2">
               {domainOptions.map((d) => (
@@ -268,6 +280,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
                   className={cn('rounded-md border px-3 py-1.5 text-sm transition',
                     selDomains.includes(d) ? 'border-accent bg-accent/10 text-fg' : 'border-border text-fg-muted hover:text-fg')}>
                   {domainText(d)}
+                  {certOption?.domainCounts?.[d] !== undefined && <span className="text-fg-muted"> · {certOption.domainCounts[d]}</span>}
                 </button>
               ))}
             </div>
@@ -282,7 +295,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
                 className={cn('flex-1 rounded-md border px-3 py-2 text-left text-sm transition',
                   mode === m ? 'border-accent bg-accent/10 text-fg' : 'border-border text-fg-muted hover:text-fg')}>
                 <span className="block font-medium">{m === 'exam' ? (lang === 'en' ? 'Exam' : '실전') : (lang === 'en' ? 'Practice' : '연습')}</span>
-                <span className="block text-xs text-fg-faint">
+                <span className="block text-xs text-fg-muted">
                   {m === 'exam'
                     ? (lang === 'en' ? 'Graded at the end' : '끝나고 한 번에 채점')
                     : (lang === 'en' ? 'Answer after each question' : '문제마다 바로 해설')}
@@ -321,11 +334,12 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
         </div>}
 
         {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+        <p className="text-sm font-medium text-fg tabular-nums" data-testid="exam-summary">{summary}</p>
         <button type="button" onClick={() => start()} disabled={starting}
           className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50">
           {starting ? (lang === 'en' ? 'Preparing…' : '준비 중…') : (lang === 'en' ? 'Start Exam' : '시험 시작')}
         </button>
-        <p className="text-xs text-fg-faint">
+        <p className="text-xs text-fg-muted">
           {mode === 'practice'
             ? (lang === 'en'
               ? 'Pick an answer and press Check to see the explanation. Results are recorded when you finish, and wrong answers go to your review queue.'
@@ -393,17 +407,17 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
               // 연습 모드에서 확인한 뒤엔 정답 초록, 내 오답 빨강으로 보기 자체를 칠한다.
               const isAnswer = !!fb && fb.answer.toUpperCase().includes(c.label);
               const tone = fb
-                ? isAnswer ? 'border-success/50 bg-success/10' : isPicked ? 'border-danger/50 bg-danger/10' : 'border-border opacity-70'
-                : isPicked ? 'border-accent bg-accent/10' : 'border-border hover:border-border-strong';
+                ? isAnswer ? 'border-success/60 bg-success/10' : isPicked ? 'border-danger/60 bg-danger/10' : 'border-border opacity-70'
+                : isPicked ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong';
               return (
                 <li key={c.label}>
                   <button type="button" onClick={() => pick(q, c.label)} aria-pressed={isPicked} disabled={!!fb}
-                    className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left transition disabled:cursor-default',
+                    className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition disabled:cursor-default',
                       tone)}>
                     <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]',
                       q.multi ? 'rounded' : 'rounded-full',
                       isPicked ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
-                    <span className="flex-1 text-sm leading-relaxed text-fg"><InlineMd text={c.text} /></span>
+                    <span className="flex-1 text-[15px] leading-relaxed text-fg"><InlineMd text={c.text} /></span>
                   </button>
                 </li>
               );
@@ -411,7 +425,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           </ul>
           {runMode === 'practice' && !fb && (
             <button type="button" onClick={() => check(q)} disabled={!answers[q.questionId] || checking}
-              className="mt-3 w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:opacity-40">
+              className="mt-3 w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
               {checking ? (lang === 'en' ? 'Checking…' : '확인 중…') : (lang === 'en' ? 'Check Answer' : '정답 확인')}
             </button>
           )}

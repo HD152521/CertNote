@@ -86,11 +86,11 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
             <li key={c.label}>
               <button type="button" onClick={() => toggle(c.label)} disabled={submitted} aria-pressed={isPicked}
                 className={cn(
-                  'flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left transition',
-                  !submitted && (isPicked ? 'border-accent bg-accent/10' : 'border-border hover:border-border-strong cursor-pointer'),
+                  'flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition',
+                  !submitted && (isPicked ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong cursor-pointer'),
                   submitted && !revealed && !isWrong && 'border-border opacity-50',
-                  revealed && 'border-success/40 bg-success/5',
-                  isWrong && 'border-danger/40 bg-danger/5',
+                  revealed && 'border-success/60 bg-success/10',
+                  isWrong && 'border-danger/60 bg-danger/10',
                 )}
               >
                 <span className={cn(
@@ -103,7 +103,7 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
                 )}>
                   {revealed ? <Check className="h-3 w-3" /> : isWrong ? <X className="h-3 w-3" /> : c.label}
                 </span>
-                <span className="text-sm flex-1 leading-relaxed text-fg"><InlineMd text={c.text} /></span>
+                <span className="text-[15px] flex-1 leading-relaxed text-fg"><InlineMd text={c.text} /></span>
               </button>
             </li>
           );

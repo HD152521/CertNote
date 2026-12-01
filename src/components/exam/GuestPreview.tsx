@@ -165,15 +165,21 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
   if (!q) return null;
   return (
     <div className="space-y-4">
-      <p className="font-mono text-xs text-fg-faint">{idx + 1} / {questions.length}{q.multi ? s.multi : ''}</p>
+      <div className="space-y-1.5">
+        <p className="font-mono text-xs text-fg-faint">{idx + 1} / {questions.length}{q.multi ? s.multi : ''}</p>
+        <div role="progressbar" aria-label={lang === 'en' ? 'Progress' : '진행'} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={idx + 1}
+          className="h-1 w-full overflow-hidden rounded-full bg-border">
+          <div className="h-full bg-accent transition-[width]" style={{ width: `${((idx + 1) / questions.length) * 100}%` }} />
+        </div>
+      </div>
       <p className="whitespace-pre-wrap leading-relaxed text-fg"><InlineMd text={q.prompt} /></p>
       <ul className="space-y-2">
         {q.choices.map((c) => {
           const sel = (picked[q.questionId] ?? '').split(',').includes(c.label);
           const isAnswer = fb ? fb.answer.split(',').includes(c.label) : false;
           const tone = fb
-            ? isAnswer ? 'border-success/50 bg-success/10' : sel ? 'border-danger/50 bg-danger/10' : 'border-border opacity-70'
-            : sel ? 'border-accent bg-accent/10' : 'border-border hover:border-border-strong';
+            ? isAnswer ? 'border-success/60 bg-success/10' : sel ? 'border-danger/60 bg-danger/10' : 'border-border opacity-70'
+            : sel ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong';
           return (
             <li key={c.label}>
               <button
@@ -181,10 +187,10 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
                 onClick={() => pick(c.label)}
                 aria-pressed={sel}
                 disabled={!!fb}
-                className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left transition disabled:cursor-default', tone)}
+                className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition disabled:cursor-default', tone)}
               >
                 <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]', q.multi ? 'rounded' : 'rounded-full', sel ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
-                <span className="flex-1 text-sm leading-relaxed text-fg"><InlineMd text={c.text} /></span>
+                <span className="flex-1 text-[15px] leading-relaxed text-fg"><InlineMd text={c.text} /></span>
               </button>
             </li>
           );
@@ -193,7 +199,7 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       {!fb ? (
         <button type="button" onClick={() => void check()} disabled={!picked[q.questionId] || checking}
-          className="w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:opacity-40">
+          className="w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
           {checking ? s.checking : s.check}
         </button>
       ) : (
