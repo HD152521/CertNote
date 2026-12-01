@@ -247,10 +247,15 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
   const domainOptions = certOption?.domains ?? [];
   const domainText = (d: string): string => (lang === 'en' ? certOption?.domainLabelsEn?.[d] ?? d : d);
   // 시작 버튼 위 조건 요약: 자격증 · 모드 · 문항 수 · (실전 + 시간 제한일 때만) 시간
+  // 고른 범위에 문항이 count 보다 적으면 실제 출제 수는 그만큼 줄어든다(서버 buildExam 과 같은 기준).
+  const poolSize = certOption?.domainCounts
+    ? (selDomains.length > 0 ? selDomains : domainOptions).reduce((n, d) => n + (certOption.domainCounts?.[d] ?? 0), 0)
+    : null;
+  const shownCount = poolSize === null ? count : Math.min(count, poolSize);
   const summary = [
     certOption?.code ?? (lang === 'en' ? 'All certifications' : '전체 자격증'),
     mode === 'exam' ? (lang === 'en' ? 'Exam' : '실전') : (lang === 'en' ? 'Practice' : '연습'),
-    lang === 'en' ? `${count} questions` : `${count}문항`,
+    lang === 'en' ? `${shownCount} questions` : `${shownCount}문항`,
     ...(mode === 'exam' && useTimer ? [lang === 'en' ? `${minutes} min` : `${minutes}분`] : []),
   ].join(' · ');
 

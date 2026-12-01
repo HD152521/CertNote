@@ -167,7 +167,7 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
     <div className="space-y-4">
       <div className="space-y-1.5">
         <p className="font-mono text-xs text-fg-faint">{idx + 1} / {questions.length}{q.multi ? s.multi : ''}</p>
-        <div role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={idx + 1}
+        <div role="progressbar" aria-label={lang === 'en' ? 'Progress' : '진행'} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={idx + 1}
           className="h-1 w-full overflow-hidden rounded-full bg-border">
           <div className="h-full bg-accent transition-[width]" style={{ width: `${((idx + 1) / questions.length) * 100}%` }} />
         </div>

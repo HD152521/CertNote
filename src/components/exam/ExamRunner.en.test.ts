@@ -25,6 +25,7 @@ const certs = [{
   code: 'SAA-C03',
   name: 'Solutions Architect - Associate',
   domains: [...new Set(getExamQuestionsByCert(CERT).map((q) => q.domain))],
+  domainCounts: getExamQuestionsByCert(CERT).reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.domain]: (acc[q.domain] ?? 0) + 1 }), {}),
   domainLabelsEn: getDomainLabelsEn(CERT),
 }];
 
@@ -118,6 +119,17 @@ describe('ExamRunner 영어 모드', () => {
     }
     expect(r.resultText).toMatch(/Passing score 72%/);
     expect(r.resultText).toMatch(/Unanswered 0/);
+  });
+
+  test.each(['en', 'ko'] as const)('%s 설정 화면: 조건 요약 한 줄과 도메인 칩 문항 수', async (lang) => {
+    document.cookie = `lang=${lang}; path=/`;
+    await act(async () => root.render(createElement(ExamRunner, { certs, initialCert: CERT })));
+    const summary = host.querySelector('[data-testid="exam-summary"]')?.textContent;
+    expect(summary).toBe(lang === 'en' ? 'SAA-C03 · Exam · 20 questions · 20 min' : 'SAA-C03 · 실전 · 20문항 · 20분');
+    await click(btn(host, lang === 'en' ? 'Practice' : '연습'));
+    expect(host.querySelector('[data-testid="exam-summary"]')?.textContent).toBe(lang === 'en' ? 'SAA-C03 · Practice · 20 questions' : 'SAA-C03 · 연습 · 20문항');
+    const chip = host.querySelector('button[aria-pressed][class*="px-3 py-1.5"]') as HTMLElement;
+    expect(chip.textContent).toMatch(/ · \d+$/);
   });
 
   test('영어 결과 화면의 자격증 링크는 영어판(/en/<slug>)으로 간다', async () => {
