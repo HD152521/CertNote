@@ -402,17 +402,17 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
               // 연습 모드에서 확인한 뒤엔 정답 초록, 내 오답 빨강으로 보기 자체를 칠한다.
               const isAnswer = !!fb && fb.answer.toUpperCase().includes(c.label);
               const tone = fb
-                ? isAnswer ? 'border-success/50 bg-success/10' : isPicked ? 'border-danger/50 bg-danger/10' : 'border-border opacity-70'
-                : isPicked ? 'border-accent bg-accent/10' : 'border-border hover:border-border-strong';
+                ? isAnswer ? 'border-success/60 bg-success/10' : isPicked ? 'border-danger/60 bg-danger/10' : 'border-border opacity-70'
+                : isPicked ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong';
               return (
                 <li key={c.label}>
                   <button type="button" onClick={() => pick(q, c.label)} aria-pressed={isPicked} disabled={!!fb}
-                    className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left transition disabled:cursor-default',
+                    className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition disabled:cursor-default',
                       tone)}>
                     <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]',
                       q.multi ? 'rounded' : 'rounded-full',
                       isPicked ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
-                    <span className="flex-1 text-sm leading-relaxed text-fg"><InlineMd text={c.text} /></span>
+                    <span className="flex-1 text-[15px] leading-relaxed text-fg"><InlineMd text={c.text} /></span>
                   </button>
                 </li>
               );
@@ -420,7 +420,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           </ul>
           {runMode === 'practice' && !fb && (
             <button type="button" onClick={() => check(q)} disabled={!answers[q.questionId] || checking}
-              className="mt-3 w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:opacity-40">
+              className="mt-3 w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
               {checking ? (lang === 'en' ? 'Checking…' : '확인 중…') : (lang === 'en' ? 'Check Answer' : '정답 확인')}
             </button>
           )}
