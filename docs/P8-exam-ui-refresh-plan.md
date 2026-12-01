@@ -49,11 +49,37 @@
 **C. 결과 화면 (선택)**
 - 합격/불합격을 점수 옆에 색으로 한 번 더 보여 준다. 이미 `passed` 값이 있다.
 
-## 4. 결정 필요
-1. "모의고사 사이트"가 **설정 화면(A)** 을 말한 게 맞는지. 아니면 결과 화면이나 다른 곳(대시보드·오답 복습 등)인지.
-2. 문제 풀이의 "조금 변경" 에 **키보드 단축키(B5)** 를 포함할지.
-3. 결과 화면(C)까지 할지.
-4. 마음에 들지 않는 부분이 이미 있으면(지금 어디가 제일 불편한지) 그걸 먼저 한다.
+## 4. 결정 (12-01 사용자가 "계획 세운 뒤 총괄 에이전트로 쭉 실행"으로 위임 — 답이 없던 4건은 아래 기본값으로 정했다)
+| 질문 | 정한 값 | 이유 |
+|---|---|---|
+| "모의고사 사이트" 범위 | **설정 화면(A)** + 결과 화면의 작은 손질(C) | 사용자가 따로 지정하지 않았고, 설정이 입구라 가입 전환에 가장 가깝다 |
+| 키보드 단축키(B5) | **하지 않는다** | 동작 추가이고 "조금 변경" 범위를 넘는다. 요청이 있으면 다음 PR |
+| 결과 화면(C) | **한다** (합격/불합격 색 표시만) | `passed` 값이 이미 있어 몇 줄이다 |
+| 가장 불편한 곳 | 확인 못 함 | 구현 뒤 사용자가 화면을 보고 말해 주면 다음 라운드에서 |
+
+## 4.1 패턴 근거 (이미 있는 규칙을 따른다)
+| 구분 | 위치 | 따를 규칙 |
+|---|---|---|
+| 선택 버튼 | `ExamRunner.tsx` setup (`aria-pressed` + `border-accent bg-accent/10`) | 선택 상태는 이 조합을 유지 |
+| 보기 버튼 | `Quiz.tsx:86-108`, `GuestPreview.tsx:183-187` | 정답 `border-success/40 bg-success/5`, 오답 `border-danger/40 bg-danger/5`, 선택 `border-accent bg-accent/10`. 토큰만 쓴다 |
+| 색 토큰 | `src/app/globals.css` | `text-fg`, `text-fg-muted`, `text-fg-faint`(다크 `#7a7a7a`로 올림). 새 색을 만들지 않는다 |
+| 한·영 문구 | `ExamRunner.en.test.ts:111-121`, `GuestPreview.en.test.ts:47-57` | 영어 모드 HTML 에 한글이 하나도 없어야 한다 → **새 문구는 반드시 `lang === 'en'` 분기에 영어를 같이 둔다** |
+| 버튼 찾기 | `GuestPreview.en.test.ts:53` | 버튼 글자 "Next question"·"See results" 는 바꾸지 않는다 |
+| 하단 고정 버튼 | `ExamRunner.tsx` running (`sticky bottom-0 mt-auto`) | 연타 방지용 위치 고정. 건드리지 않는다 |
+
+## 4.2 작업 순서 (같은 파일을 여러 작업이 만져 충돌하므로 순차 진행, 작업마다 커밋)
+| # | 작업 | 파일 | 확인 |
+|---|---|---|---|
+| T1 | 설정 화면: 중복 "MOCK EXAM" 제거(또는 자격증 코드로 대체), 라벨 `fg-muted`, 조건 요약 한 줄, 도메인 칩 문항 수 | `src/app/(ko)/exam/page.tsx`, `ExamRunner.tsx`(setup) | 한·영 문구, `exam/page.tsx` 에서 도메인별 문항 수 계산(`getExamQuestionsByCert`) |
+| T2 | 문제 풀이 공통: 보기 `text-[15px]`·세로 패딩, 상태 대비, 진행 막대, 비활성 확인 버튼 | `Quiz.tsx`, `GuestPreview.tsx`, `ExamRunner.tsx`(running) | 세 곳이 같은 모양인지 |
+| T3 | 결과: 합격/불합격 색 표시 | `ExamRunner.tsx`(result) | `passed`·`passMark` 값 그대로 사용 |
+| T4 | 검토: 코드 리뷰 에이전트 + 테스트·타입 검사 | 전체 diff | 아래 검증 |
+
+## 4.3 검증 (구현 후 반드시 통과)
+- `npx vitest run src/components/exam src/lib/exam src/components/Quiz*` 와 전체 `npx vitest run` 결과를 그대로 보고(실패는 숨기지 않는다).
+- `npx tsc --noEmit` 에서 이번 변경 파일의 오류 0 (예전 `.next/types` 오류 2건은 무관).
+- 영어 모드에 한글이 새로 생기지 않았는지(위 테스트).
+- 화면 확인: 로컬 개발 서버에서 `/try?cert=clf-c02`(비로그인 가능)를 라이트·다크, 375px 로 본다. `/exam` 은 로그인이 필요해 로컬에 시험용 계정이 없으면 코드 검토로 대신한다 — 이 경우 보고서에 "화면으로 못 봄"이라고 적는다. 운영에서 시험을 시작하지 않는다.
 
 ## 5. 진행 방법과 확인
 - 브랜치 `feat/exam-ui-refresh`(`origin/main` 기준). 항목마다 커밋을 나눠 하나만 되돌릴 수 있게 한다. PR 은 만들고 **머지는 사용자가 말할 때만**.
