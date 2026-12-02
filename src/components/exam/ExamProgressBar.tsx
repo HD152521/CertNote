@@ -1,0 +1,97 @@
+'use client';
+
+import { ChevronDown, Clock, Flag } from 'lucide-react';
+import { cn } from '@/lib/cn';
+
+interface ExamProgressBarProps {
+  questionIds: string[];
+  answers: Record<string, string>;
+  marked: Set<string>;
+  idx: number;
+  timeLeft: number | null;
+  open: boolean;
+  onToggle: () => void;
+  onJump: (i: number) => void;
+  onSubmitEarly: () => void;
+  submitting: boolean;
+  isLast: boolean;
+  lang: string;
+}
+
+function fmtTime(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+// 풀이 화면 상단 고정 바. 접힌 상태는 진행 텍스트·타이머·진행률 막대 한 줄뿐이고,
+// 번호판(문항 이동)은 펼쳐야 보인다 — 예전엔 항상 펼쳐져 있어 좁은 화면에서 공간을 많이 썼다.
+export function ExamProgressBar({
+  questionIds, answers, marked, idx, timeLeft, open, onToggle, onJump, onSubmitEarly, submitting, isLast, lang,
+}: ExamProgressBarProps) {
+  const total = questionIds.length;
+  const answeredCount = Object.keys(answers).length;
+  const isLow = timeLeft !== null && timeLeft <= 60;
+  const pct = total > 0 ? (answeredCount / total) * 100 : 0;
+
+  return (
+    <div className="sticky top-14 z-20 border-b border-border bg-bg/95 backdrop-blur">
+      <div className="flex items-center justify-between gap-2 py-2.5">
+        <span className="text-sm text-fg-muted tabular-nums">
+          {idx + 1} / {total} · <span className="hidden min-[360px]:inline">{lang === 'en' ? 'Answered' : '답함'} </span>{answeredCount}
+        </span>
+        <div className="flex items-center gap-2">
+          {timeLeft !== null && (
+            <span className={cn('flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm font-mono tabular-nums',
+              isLow ? 'border-danger/50 bg-danger/10 text-danger' : 'border-border text-fg-muted')}>
+              <Clock className="h-3.5 w-3.5" /> {fmtTime(timeLeft)}
+            </span>
+          )}
+          <button type="button" onClick={onToggle} aria-expanded={open}
+            className="flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-sm text-fg-muted transition hover:text-fg">
+            {lang === 'en' ? 'Questions' : '번호판'} <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+          </button>
+        </div>
+      </div>
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answeredCount}
+        aria-label={lang === 'en' ? 'Answered progress' : '응답 진행률'}
+        className="h-0.5 w-full overflow-hidden rounded-full bg-border">
+        <div className="h-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
+      </div>
+      {open && (
+        <div className="max-h-[45dvh] overflow-y-auto border-t border-border py-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
+            {questionIds.map((qid, i) => {
+              const done = !!answers[qid];
+              const isMarked = marked.has(qid);
+              return (
+                <button key={qid} type="button" onClick={() => onJump(i)}
+                  aria-current={i === idx ? 'step' : undefined}
+                  aria-label={lang === 'en'
+                    ? `Question ${i + 1}${done ? ', answered' : ''}${isMarked ? ', flagged' : ''}`
+                    : `${i + 1}번 문제${done ? ', 답함' : ''}${isMarked ? ', 마킹됨' : ''}`}
+                  className={cn('relative h-11 rounded text-xs font-mono tabular-nums transition',
+                    i === idx ? 'ring-2 ring-accent' : '',
+                    done ? 'bg-accent/15 text-fg' : 'bg-bg-subtle text-fg-faint hover:text-fg')}>
+                  {i + 1}
+                  {isMarked && <Flag className="absolute -right-1 -top-1 h-2.5 w-2.5 text-warning" />}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-fg-muted">
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-accent/15" /> {lang === 'en' ? 'Answered' : '답함'}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded border border-border bg-bg-subtle" /> {lang === 'en' ? 'Unanswered' : '미응답'}</span>
+            <span className="flex items-center gap-1.5"><Flag className="h-2.5 w-2.5 text-warning" /> {lang === 'en' ? 'Flagged' : '마킹됨'}</span>
+          </div>
+          {!isLast && (
+            <button type="button" onClick={onSubmitEarly} disabled={submitting}
+              className="mt-3 w-full rounded-md border border-border-strong px-3 py-2 text-sm text-fg-muted transition hover:text-fg disabled:opacity-50">
+              {lang === 'en' ? 'Submit Now' : '지금 제출하기'}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

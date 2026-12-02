@@ -187,9 +187,9 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
                 onClick={() => pick(c.label)}
                 aria-pressed={sel}
                 disabled={!!fb}
-                className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition disabled:cursor-default', tone)}
+                className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition active:scale-[0.99] disabled:cursor-default', tone)}
               >
-                <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]', q.multi ? 'rounded' : 'rounded-full', sel ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
+                <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]', q.multi ? 'rounded' : 'rounded-full', !fb && sel && 'choice-pop', sel ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
                 <span className="flex-1 text-[15px] leading-relaxed text-fg"><InlineMd text={c.text} /></span>
               </button>
             </li>

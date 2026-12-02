@@ -86,7 +86,7 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
             <li key={c.label}>
               <button type="button" onClick={() => toggle(c.label)} disabled={submitted} aria-pressed={isPicked}
                 className={cn(
-                  'flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition',
+                  'flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition active:scale-[0.99]',
                   !submitted && (isPicked ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong cursor-pointer'),
                   submitted && !revealed && !isWrong && 'border-border opacity-50',
                   revealed && 'border-success/60 bg-success/10',
@@ -96,6 +96,7 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
                 <span className={cn(
                   'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]',
                   multi ? 'rounded' : 'rounded-full',
+                  !submitted && isPicked && 'choice-pop',
                   revealed && 'bg-success text-white',
                   isWrong && 'bg-danger text-white',
                   !submitted && (isPicked ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted'),

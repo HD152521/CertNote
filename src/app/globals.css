@@ -32,6 +32,8 @@
   --warning: #d97706;
   --danger: #dc2626;
   --code-bg: #f5f5f5;
+  /* 모의고사 화면(카드·발사대)에 깊이를 주는 그림자 토큰. 색이 아니라 레이아웃 값이라 라이트/다크를 따로 둔다. */
+  --shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 16px rgb(0 0 0 / 0.06);
 }
 
 .dark {
@@ -50,6 +52,8 @@
   --warning: #f59e0b;
   --danger: #ef4444;
   --code-bg: #161616;
+  /* 다크에서는 그림자가 거의 안 보여서 밝은 1px 가장자리 하이라이트로 깊이를 표현한다. */
+  --shadow-elevated: 0 0 0 1px rgb(255 255 255 / 0.04), 0 6px 18px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -66,6 +70,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --shadow-elevated: var(--shadow-elevated);
 
   --font-sans: 'Pretendard Variable', var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   /* D2Coding 라틴 → D2Coding 한글 순. 둘 다 같은 원본이라 글자 단위 폴백이 일어나도 폭이
@@ -188,6 +193,20 @@ html, body {
 }
 @media (prefers-reduced-motion: no-preference) {
   .card-enter { animation: card-in 0.4s ease-out both; }
+}
+
+/* 모의고사 화면(ExamRunner/Quiz/GuestPreview): 문항 전환·보기 선택의 미세 모션. */
+@keyframes question-in {
+  from { opacity: 0; transform: translateX(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes choice-pop {
+  from { transform: scale(0.85); }
+  to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .question-in { animation: question-in 0.2s ease-out both; }
+  .choice-pop { animation: choice-pop 0.16s ease-out; }
 }
 
 /* 홈(/, /en)에서는 본문이 자격증 목록을 직접 보여 주므로 같은 목록인 왼쪽 사이드바를 접는다.
