@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { Flame } from 'lucide-react';
 import { DEFAULT_CATEGORY } from '@/lib/category';
-import { listCerts } from '@/lib/content';
+import { listAllCerts } from '@/lib/content';
 import { ContinueCards } from '@/components/ContinueCards';
 import { getCurrentUser } from '@/lib/auth/currentUser';
 import { getTodayCardData } from '@/lib/study/todayCardData';
@@ -42,7 +42,7 @@ export default async function StudyHomePage() {
   const lang = (headersList.get('x-language') || 'ko') as Language;
   const s = pick(dashboardStrings, lang);
 
-  const certs = await listCerts(DEFAULT_CATEGORY);
+  const certs = await listAllCerts();
   const todayData = await getTodayCardData(session.sub);
 
   // 전체 자격증 목록은 안 보여준다 — 사이드바가 이미 전부 가지고 있다(둘 다 보이면 같은 걸 두 번 보여주는 것).

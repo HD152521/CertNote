@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { preconnect } from 'react-dom';
-import { DEFAULT_CATEGORY } from '@/lib/category';
 import type { Language } from '@/lib/i18n';
 import type { CertMeta } from '@/lib/content';
-import { listCerts } from '@/lib/content';
+import { listAllCerts } from '@/lib/content';
 import { d2Korean, d2Latin, inter } from '@/lib/rootFonts';
 import { buildSiteLd } from '@/lib/structuredData';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -54,7 +53,7 @@ export async function RootDocument({ lang, children }: { lang: Language; childre
   // 연결(DNS·TLS)만 미리 열어 둔다. 글꼴 요청은 CORS 모드라 crossOrigin 을 맞춰야 같은 연결이 재사용된다.
   // 요청 정보를 읽지 않는 리소스 힌트라 정적 캐시에 영향이 없다.
   preconnect('https://cdn.jsdelivr.net', { crossOrigin: 'anonymous' });
-  const certs = await listCerts(DEFAULT_CATEGORY);
+  const certs = await listAllCerts();
   return (
     <RootHtml lang={lang} certs={certs}>
       {children}
