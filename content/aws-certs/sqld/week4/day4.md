@@ -237,6 +237,8 @@ JONES      RESEARCH                4
 
 EQUI 조인은 짝이 없는 DEPT 40 을 버린다. 짝이 없어도 한쪽 테이블의 행을 전부 남기려면 외부 조인을 쓴다. Oracle 표기는 **짝이 없어 NULL 로 채워질 쪽 열에 `(+)`** 를 붙인다.
 
+![EQUI 조인(교집합만)과 Oracle (+) 외부 조인(DEPT 전부 + 짝 있는 EMP) 비교](/diagrams/sqld-w4-outer-join.svg)
+
 ```sql
 SELECT D.DEPTNO, D.DNAME, E.ENAME
 FROM EMP E, DEPT D

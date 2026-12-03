@@ -21,6 +21,8 @@ SELECT 문은 SELECT 로 시작하지만, Oracle 이 처리하는 순서는 다�
 | 5 HAVING | 4 | 묶음을 거른다 | 묶음 기준 열, 집계 |
 | 6 ORDER BY | 6 | 결과를 정렬한다 | SELECT 별칭, 테이블의 열 |
 
+![SELECT 문의 적힌 순서와 처리 순서 — SELECT 만 다섯 번째로 밀린다](/diagrams/sqld-w8-execution-order.svg)
+
 이 표 하나로 아래 네 가지 오류와 동작이 설명된다.
 
 ### 별칭은 ORDER BY 에서만

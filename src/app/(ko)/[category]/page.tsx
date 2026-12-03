@@ -112,6 +112,11 @@ export default async function CategoryHubPage({ params }: PageProps) {
     ? {
         developer: 'SQL 개발자(SQLD) — 데이터 모델링과 SQL 기본·활용. 예제 SQL 을 실습장에서 바로 실행해 볼 수 있습니다.',
       }
+    : section === 'claude'
+    ? {
+        foundational: '여기서 시작 — Claude·에이전트 기본 개념부터 Claude Code까지.',
+        professional: '심화 단계 — 전달 경험이 있는 아키텍트 대상. Foundations 선수 지식을 가정합니다.',
+      }
     : {
         foundational: '여기서 시작 — 사전지식 없이 클라우드 기초.',
         associate: '취업 핵심 자격증. SAA-C03가 수요 1위.',

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t d">
+<title id="t">SAVEPOINT 과 ROLLBACK TO 의 되돌리는 범위</title>
+<desc id="d">CTAS 뒤 CLARK 변경, SP1, KING 변경, SP2, MILLER 삭제가 차례로 일어난 트랜잭션에서 ROLLBACK TO SP2·ROLLBACK TO SP1·ROLLBACK 이 각각 어디까지 되돌리는지 보여 준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .lbl{font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .pt{fill:#22272e;stroke:#adbac7;stroke-width:1.5}
+</style>
+<rect class="bx" x="1" y="1" width="758" height="278" rx="8"/>
+
+<marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+<marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<line x1="50" y1="110" x2="700" y2="110" stroke="#545d68" stroke-width="2"/>
+
+<circle class="pt" cx="60" cy="110" r="5"/>
+<text class="h" x="60" y="92" text-anchor="middle">CTAS</text>
+
+<circle class="pt" cx="200" cy="110" r="5"/>
+<text class="h" x="200" y="92" text-anchor="middle">CLARK=1000</text>
+
+<circle class="pt" cx="320" cy="110" r="6" fill="#dcbdfb" stroke="#dcbdfb"/>
+<text class="lbl" x="320" y="92" text-anchor="middle" fill="#dcbdfb">[SP1]</text>
+
+<circle class="pt" cx="460" cy="110" r="5"/>
+<text class="h" x="460" y="92" text-anchor="middle">KING=2000</text>
+
+<circle class="pt" cx="580" cy="110" r="6" fill="#f0a35e" stroke="#f0a35e"/>
+<text class="lbl" x="580" y="92" text-anchor="middle" fill="#f0a35e">[SP2]</text>
+
+<circle class="pt" cx="680" cy="110" r="5"/>
+<text class="h" x="680" y="92" text-anchor="middle">MILLER 삭제</text>
+
+<path d="M680,122 C 650,150 610,150 580,128" class="lbl" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#arr-orange)"/>
+<text class="lbl" x="630" y="166" text-anchor="middle" fill="#f0a35e">ROLLBACK TO SP2 — MILLER 복구</text>
+
+<path d="M680,122 C 560,195 420,195 320,128" fill="none" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+<text class="lbl" x="500" y="208" text-anchor="middle" fill="#dcbdfb">ROLLBACK TO SP1 — KING 복구, SP2 소멸</text>
+
+<path d="M680,122 C 480,248 240,248 60,128" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+<text class="lbl" x="370" y="250" text-anchor="middle" fill="#6cb6ff">ROLLBACK — CLARK 까지 전부 복구</text>
+</svg>

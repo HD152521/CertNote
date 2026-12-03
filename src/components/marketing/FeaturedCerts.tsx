@@ -18,6 +18,7 @@ const SECTIONS: { section: string; labelKey: HomeKey }[] = [
   { section: 'aws', labelKey: 'groupAws' },
   { section: 'linux', labelKey: 'groupLinux' },
   { section: 'data', labelKey: 'groupData' },
+  { section: 'claude', labelKey: 'groupClaude' },
 ];
 
 export function certLink(cert: Pick<CertMeta, 'slug' | 'section'>, lang: Language): string {

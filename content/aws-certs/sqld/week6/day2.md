@@ -35,6 +35,8 @@ SELECT DEPTNO, ENAME, SAL, SUM(SAL) OVER (PARTITION BY DEPTNO) AS DEPT_SUM, ROUN
 
 - 30번 평균은 1566.66… 이라 ALLEN(1600)의 차이는 33, JAMES(950)는 −617 이다. W5 에서는 부서 평균을 상관 서브쿼리로 구했다. 윈도우 함수는 테이블을 한 번만 읽고 같은 결과를 낸다.
 
+![PARTITION BY 가 행을 나누고, 집계 함수가 파티션 전체에 같은 값을 붙이는 방식](/diagrams/sqld-w6-partition-window.svg)
+
 이 집계형도 WHERE 에는 쓸 수 없다. 다만 오류 번호가 순위 함수와 다르다.
 
 ```sql

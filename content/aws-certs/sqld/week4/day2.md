@@ -196,6 +196,8 @@ no rows selected
 
 SQL 은 적힌 순서(SELECT 가 맨 앞)대로 처리되지 않는다. Oracle 이 내부적으로 실행 계획을 바꾸더라도, 결과는 아래 순서로 처리한 것과 같아야 한다.
 
+![SQL 논리적 실행 순서: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY](/diagrams/sqld-w4-execution-order.svg)
+
 ```text
   ⑤ SELECT    DEPTNO, COUNT(*) AS CNT     ← 보여 줄 열을 고르고 별칭을 붙인다
   ① FROM      EMP                         ← 대상 테이블

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t2 d2">
+<title id="t2">EQUI 조인과 Oracle (+) 외부 조인 비교</title>
+<desc id="d2">EQUI 조인은 두 테이블의 교집합(짝 있는 행)만 남긴다. (+)를 붙이면 그 반대편 테이블이 전부 남고, (+) 가 붙은 쪽은 짝이 없을 때 NULL로 채워진다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .outline{fill:none;stroke-width:1.6}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .lbl{font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+
+<clipPath id="clipA-dept"><circle cx="300" cy="118" r="68"/></clipPath>
+<text class="t" x="220" y="36" text-anchor="middle">EQUI 조인</text>
+<text class="m" x="220" y="54" text-anchor="middle">E.DEPTNO = D.DEPTNO</text>
+<circle cx="220" cy="118" r="68" class="outline" stroke="#6cb6ff"/>
+<circle cx="300" cy="118" r="68" class="outline" stroke="#f0a35e"/>
+<circle cx="220" cy="118" r="68" fill="#8ddb8c" fill-opacity=".45" clip-path="url(#clipA-dept)"/>
+<text class="lbl" x="185" y="122" text-anchor="middle" fill="#6cb6ff">EMP</text>
+<text class="lbl" x="335" y="122" text-anchor="middle" fill="#f0a35e">DEPT</text>
+<text class="m" x="220" y="210" text-anchor="middle">짝 있는 행만 남는다(교집합, 14행)</text>
+
+<clipPath id="clipB-dept"><circle cx="680" cy="118" r="68"/></clipPath>
+<text class="t" x="600" y="36" text-anchor="middle">Oracle 외부 조인</text>
+<text class="m" x="600" y="54" text-anchor="middle">E.DEPTNO(+) = D.DEPTNO</text>
+<circle cx="680" cy="118" r="68" fill="#f0a35e" fill-opacity=".22" stroke="none"/>
+<circle cx="600" cy="118" r="68" class="outline" stroke="#6cb6ff" stroke-dasharray="4,3"/>
+<circle cx="680" cy="118" r="68" class="outline" stroke="#f0a35e"/>
+<circle cx="600" cy="118" r="68" fill="#8ddb8c" fill-opacity=".45" clip-path="url(#clipB-dept)"/>
+<text class="lbl" x="565" y="122" text-anchor="middle" fill="#6cb6ff">EMP</text>
+<text class="lbl" x="715" y="122" text-anchor="middle" fill="#f0a35e">DEPT</text>
+<text class="m" x="600" y="210" text-anchor="middle">DEPT 전부 + 짝 있는 EMP (15행)</text>
+<line x1="560" y1="90" x2="535" y2="70" stroke="#dcbdfb" stroke-width="1.2"/>
+<text class="lbl" x="520" y="64" text-anchor="end" fill="#dcbdfb">(+) ← 짝 없으면 NULL로 채워질 쪽</text>
+</svg>

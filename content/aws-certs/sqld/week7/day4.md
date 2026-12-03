@@ -139,6 +139,8 @@ CTAS ─ CLARK=1000 ─ [SP1] ─ KING=2000 ─ [SP2] ─ MILLER 삭제
  ◀──────────────────────────────────────────── ROLLBACK        : CLARK 복구
 ```
 
+![SAVEPOINT 과 ROLLBACK TO 가 각각 어디까지 되돌리는지 보여주는 타임라인](/diagrams/sqld-w7-transaction-timeline.svg)
+
 - `ROLLBACK TO SP2` 는 SP2 뒤의 DELETE 만 취소했다. CLARK·KING 의 변경은 남아 있다.
 - `ROLLBACK TO SP1` 뒤에 SP2 로 돌아가려 하자 ORA-01086 이 났다. SP1 보다 뒤에 만든 SP2 는 이미 사라졌기 때문이다.
 - `ROLLBACK TO` 는 트랜잭션을 끝내지 않는다. 마지막 ROLLBACK 이 CLARK 의 변경까지 모두 취소했다.

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 260" width="700" height="260" role="img" aria-labelledby="t d">
+<title id="t">ANSI/SPARC 3단계 스키마</title>
+<desc id="d">외부·개념·내부 세 층과 그 사이의 사상, 논리적·물리적 독립성이 어디서 생기는지 보여 주는 구조도.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .lbl{fill:#8ddb8c;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.4;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="258" rx="8"/>
+
+<rect x="60" y="18" width="150" height="42" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="135" y="44" text-anchor="middle" fill="#6cb6ff">외부 1</text>
+<rect x="275" y="18" width="150" height="42" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="350" y="44" text-anchor="middle" fill="#6cb6ff">외부 2</text>
+<rect x="490" y="18" width="150" height="42" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="565" y="44" text-anchor="middle" fill="#6cb6ff">외부 3</text>
+<text class="m" x="350" y="14" text-anchor="middle">외부 스키마 (사용자·응용마다 여러 개)</text>
+
+<line class="ln" x1="135" y1="60" x2="340" y2="100"/>
+<line class="ln" x1="350" y1="60" x2="350" y2="100"/>
+<line class="ln" x1="565" y1="60" x2="360" y2="100"/>
+<text class="lbl" x="350" y="95" text-anchor="middle">외부/개념 사상 → 논리적 독립성</text>
+
+<rect x="200" y="105" width="300" height="50" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="350" y="127" text-anchor="middle" fill="#dcbdfb">개념 스키마</text>
+<text class="m" x="350" y="146" text-anchor="middle">조직 전체의 엔터티·관계·제약 (하나뿐)</text>
+
+<line class="ln" x1="350" y1="155" x2="350" y2="185"/>
+<text class="lbl" x="350" y="178" text-anchor="middle">개념/내부 사상 → 물리적 독립성</text>
+
+<rect x="200" y="190" width="300" height="50" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="350" y="212" text-anchor="middle" fill="#f0a35e">내부 스키마</text>
+<text class="m" x="350" y="231" text-anchor="middle">실제 저장 구조 — 파일·인덱스·블록 (하나뿐)</text>
+</svg>

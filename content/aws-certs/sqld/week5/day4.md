@@ -165,6 +165,10 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY CUBE(DEPTNO, JOB) ORDE
 - CUBE 는 인자가 하나 늘 때마다 묶음이 두 배가 된다. 필요 없는 소계까지 계산하므로 ROLLUP 보다 비용이 크다.
 - 인자가 하나면 둘은 같다. `CUBE(DEPTNO)`와 `ROLLUP(DEPTNO)`는 모두 (DEPTNO), () 를 만든다.
 
+ROLLUP 의 사슬과 CUBE 의 전체 조합을 나란히 그리면 두 함수가 만드는 묶음의 모양 차이가 보인다.
+
+![ROLLUP(DEPTNO,JOB)의 사슬형 소계와 CUBE(DEPTNO,JOB)의 전체 조합 비교](/diagrams/sqld-w5-rollup-cube.svg)
+
 ## 부분 ROLLUP 과 괄호 묶음
 
 ROLLUP 밖에 둔 열은 모든 묶음에 늘 들어간다. `GROUP BY DEPTNO, ROLLUP(JOB)`은 (DEPTNO, JOB)와 (DEPTNO) 두 묶음이고, 총계가 없다.

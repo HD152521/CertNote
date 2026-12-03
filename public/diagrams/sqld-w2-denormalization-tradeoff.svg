@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" width="700" height="220" role="img" aria-labelledby="t d">
+<title id="t">정규화 상태와 반정규화 상태의 트레이드오프</title>
+<desc id="d">테이블을 나눈 정규화 상태와 합쳐서 중복을 둔 반정규화 상태를 나란히 두고, 조회 성능과 갱신 이상의 교환 관계를 보여 준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .good{fill:#8ddb8c;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .bad{fill:#f47067;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="218" rx="8"/>
+
+<text class="t" x="175" y="26" text-anchor="middle" fill="#6cb6ff">정규화 상태</text>
+<rect x="45" y="40" width="110" height="40" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="m" x="100" y="64" text-anchor="middle">EMP</text>
+<rect x="195" y="40" width="110" height="40" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="m" x="250" y="64" text-anchor="middle">DEPT</text>
+<line x1="155" y1="60" x2="195" y2="60" stroke="#545d68" stroke-width="1.5"/>
+<text class="m" x="175" y="98" text-anchor="middle">조회할 때마다 조인</text>
+<text class="good" x="175" y="118" text-anchor="middle">+ 부서명 수정은 한 곳만</text>
+<text class="bad" x="175" y="138" text-anchor="middle">− 조인 비용 발생</text>
+
+<line x1="350" y1="30" x2="350" y2="190" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="525" y="26" text-anchor="middle" fill="#f0a35e">반정규화 상태</text>
+<rect x="420" y="40" width="210" height="40" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="m" x="525" y="64" text-anchor="middle">EMP (DNAME 중복 보유)</text>
+<text class="m" x="525" y="98" text-anchor="middle">조인 없이 바로 조회</text>
+<text class="good" x="525" y="118" text-anchor="middle">+ 조회 빠름, SQL 단순</text>
+<text class="bad" x="525" y="138" text-anchor="middle">− 부서명 바뀌면 N건 모두 수정,</text>
+<text class="bad" x="525" y="154" text-anchor="middle">  누락 시 데이터 불일치(갱신 이상)</text>
+
+<text class="m" x="350" y="200" text-anchor="middle">조회 성능 ↔ 데이터 무결성 — 반정규화는 이 교환을 의도적으로 선택하는 것이다</text>
+</svg>
