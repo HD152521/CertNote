@@ -1,0 +1,24 @@
+{
+  "category": "claude",
+  "title": "Claude Certified Architect",
+  "certs": [
+    {
+      "slug": "ccar-f",
+      "code": "CCAR-F",
+      "level": "foundational",
+      "name": "Claude Certified Architect - Foundations",
+      "weeks": 11,
+      "order": 14,
+      "section": "claude"
+    },
+    {
+      "slug": "ccar-p",
+      "code": "CCAR-P",
+      "level": "professional",
+      "name": "Claude Certified Architect - Professional",
+      "weeks": 9,
+      "order": 15,
+      "section": "claude"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 180" width="780" height="180" role="img" aria-labelledby="t d">
+<title id="t">요청 컨텍스트의 고정 부분과 가변 부분</title>
+<desc id="d">요청 컨텍스트 창 안에서 앞쪽은 캐시 가능한 고정 부분(시스템 프롬프트, 도구 정의)이고 뒤쪽은 매 요청 달라지는 가변 부분(대화 이력, 검색 결과)이다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="178" rx="8"/>
+
+<text class="t" x="20" y="28" fill="#adbac7">하나의 요청 컨텍스트 창</text>
+
+<rect x="20" y="42" width="430" height="100" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="235" y="66" text-anchor="middle" fill="#6cb6ff">고정 부분 (캐시 접두부)</text>
+<text class="m" x="235" y="88" text-anchor="middle">시스템 프롬프트</text>
+<text class="m" x="235" y="106" text-anchor="middle">도구 정의</text>
+<text class="m" x="235" y="124" text-anchor="middle">거의 바뀌지 않음 → 캐시 적중</text>
+
+<rect x="460" y="42" width="300" height="100" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="610" y="66" text-anchor="middle" fill="#f0a35e">가변 부분</text>
+<text class="m" x="610" y="88" text-anchor="middle">대화 이력</text>
+<text class="m" x="610" y="106" text-anchor="middle">최근 검색 결과</text>
+<text class="m" x="610" y="124" text-anchor="middle">요청마다 달라짐 → 캐시 깨짐</text>
+
+<line x1="450" y1="42" x2="450" y2="142" stroke="#545d68" stroke-width="1.4" stroke-dasharray="3,3"/>
+<text class="m" x="450" y="160" text-anchor="middle" fill="#768390">앞 = 캐시 가능 ·  뒤 = 매번 재계산</text>
+</svg>

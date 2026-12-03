@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">결정론적 래퍼가 LLM 호출을 감싸는 경계</title>
+<desc id="d">호출자가 결정론적 래퍼에 요청을 보내면 래퍼가 타임아웃, 재시도, 멱등성 키를 처리한 뒤 LLM을 호출하고 결과를 돌려준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+
+<rect x="30" y="80" width="110" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="85" y="105" text-anchor="middle" fill="#6cb6ff">호출자</text>
+<text class="m" x="85" y="123" text-anchor="middle">기존 시스템</text>
+
+<marker id="dw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker>
+<line x1="140" y1="100" x2="230" y2="100" class="ln" marker-end="url(#dw1)"/>
+<text class="m" x="185" y="92" text-anchor="middle">요청</text>
+
+<rect x="230" y="30" width="260" height="156" rx="8" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="360" y="52" text-anchor="middle" fill="#f0a35e">결정론적 래퍼</text>
+<rect x="250" y="66" width="100" height="34" rx="5" fill="#22272e" stroke="#545d68"/>
+<text class="m" x="300" y="87" text-anchor="middle">타임아웃</text>
+<rect x="360" y="66" width="100" height="34" rx="5" fill="#22272e" stroke="#545d68"/>
+<text class="m" x="410" y="87" text-anchor="middle">재시도</text>
+<rect x="250" y="112" width="210" height="34" rx="5" fill="#22272e" stroke="#545d68"/>
+<text class="m" x="355" y="133" text-anchor="middle">멱등성 키로 중복 실행 방지</text>
+<text class="m" x="360" y="170" text-anchor="middle" fill="#768390">실패 상한 초과 시 호출자에 명확한 오류 반환</text>
+
+<line x1="490" y1="100" x2="580" y2="100" class="ln" marker-end="url(#dw1)"/>
+<text class="m" x="535" y="92" text-anchor="middle">호출</text>
+
+<rect x="580" y="80" width="110" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="635" y="105" text-anchor="middle" fill="#8ddb8c">LLM</text>
+<text class="m" x="635" y="123" text-anchor="middle">확률적 응답</text>
+</svg>

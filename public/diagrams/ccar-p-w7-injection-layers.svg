@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="t d">
+<title id="t">프롬프트 인젝션에 대한 다층 방어</title>
+<desc id="d">공격 시도가 입력 격리, 최소 권한, 민감 행동 승인, 출력 검증 네 층을 차례로 통과해야 하며, 한 층이 뚫려도 다음 층이 막는 구조다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="258" rx="8"/>
+<marker id="a-f0a35e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<marker id="a-6cb6ff3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<text class="h" x="20" y="26" text-anchor="start">공격 시도 →</text>
+<line x1="110" y1="20" x2="150" y2="20" stroke="#f0a35e" stroke-width="2" marker-end="url(#a-f0a35e2)"/>
+<rect x="150" y="38" width="420" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="170" y="63" text-anchor="start">1층 · 입력 격리 — 지시와 외부 데이터를 구획으로 분리</text>
+<rect x="150" y="90" width="420" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="170" y="115" text-anchor="start">2층 · 최소 권한 — 필요한 도구·범위만 부여</text>
+<rect x="150" y="142" width="420" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="170" y="167" text-anchor="start">3층 · 민감 행동 승인 — 되돌리기 어려운 행동은 사람이 확인</text>
+<rect x="150" y="194" width="420" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="170" y="219" text-anchor="start">4층 · 출력 검증 — 최종 행동·출력을 규칙으로 재확인</text>
+<line x1="360" y1="78" x2="360" y2="90" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
+<line x1="360" y1="130" x2="360" y2="142" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
+<line x1="360" y1="182" x2="360" y2="194" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
+<text class="m" x="600" y="244" text-anchor="middle">한 층이 뚫려도 다음 층이 피해를 막는다는 전제로 설계한다</text>
+</svg>

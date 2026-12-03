@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">오케스트레이터-워커와 평가자-최적화</title>
+<desc id="d">왼쪽은 오케스트레이터가 작업을 동적으로 나눠 워커들에게 맡기고 결과를 모으는 구조, 오른쪽은 생성자가 만들고 평가자가 평가해 피드백을 돌려주는 순환 구조다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.3;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+<marker id="w7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<text class="t" x="175" y="26" text-anchor="middle" fill="#6cb6ff">오케스트레이터-워커</text>
+<rect x="140" y="38" width="70" height="30" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="175" y="57" text-anchor="middle">오케스트레이터</text>
+<line x1="155" y1="68" x2="90" y2="96" class="ln" marker-end="url(#w7c)"/>
+<line x1="175" y1="68" x2="175" y2="96" class="ln" marker-end="url(#w7c)"/>
+<line x1="195" y1="68" x2="260" y2="96" class="ln" marker-end="url(#w7c)"/>
+<rect x="55" y="98" width="70" height="28" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="90" y="116" text-anchor="middle">워커 1</text>
+<rect x="140" y="98" width="70" height="28" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="175" y="116" text-anchor="middle">워커 2</text>
+<rect x="225" y="98" width="70" height="28" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="260" y="116" text-anchor="middle">워커 3</text>
+<line x1="90" y1="126" x2="175" y2="150" class="ln" marker-end="url(#w7c)"/>
+<line x1="260" y1="126" x2="175" y2="150" class="ln" marker-end="url(#w7c)"/>
+<rect x="140" y="152" width="70" height="28" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="175" y="170" text-anchor="middle">종합</text>
+<text class="m" x="175" y="202" text-anchor="middle">하위 작업 수는 입력마다 그때 정한다</text>
+
+<line x1="360" y1="16" x2="360" y2="204" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="545" y="26" text-anchor="middle" fill="#f0a35e">평가자-최적화</text>
+<rect x="470" y="60" width="80" height="34" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="s" x="510" y="81" text-anchor="middle">생성자</text>
+<line x1="550" y1="77" x2="600" y2="77" class="ln" marker-end="url(#w7c)"/>
+<rect x="601" y="60" width="80" height="34" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="s" x="641" y="81" text-anchor="middle">평가자</text>
+<path d="M601,100 C560,135 470,135 470,94" class="ln" marker-end="url(#w7c)"/>
+<text class="m" x="535" y="150" text-anchor="middle">기준을 만족할 때까지, 또는 반복 한도까지</text>
+<text class="m" x="535" y="170" text-anchor="middle">"피드백 → 다시 생성 → 다시 평가"를 되돈다</text>
+</svg>

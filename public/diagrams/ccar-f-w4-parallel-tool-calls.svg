@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">병렬 도구 호출 처리</title>
+<desc id="d">모델이 한 응답에 도구 호출 두 개를 담아 보내면 앱이 동시에 실행하고, 각 결과를 id로 매칭해 tool_result로 돌려준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<marker id="pa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<rect x="20" y="24" width="150" height="152" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="95" y="46" text-anchor="middle" fill="#6cb6ff">모델 응답</text>
+<rect x="34" y="60" width="122" height="30" rx="5" fill="#22272e" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="m" x="95" y="79" text-anchor="middle">tool_use A (id:1)</text>
+<rect x="34" y="100" width="122" height="30" rx="5" fill="#22272e" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="m" x="95" y="119" text-anchor="middle">tool_use B (id:2)</text>
+<text class="m" x="95" y="155" text-anchor="middle">한 응답 안에</text>
+<text class="m" x="95" y="168" text-anchor="middle">두 호출이 함께 온다</text>
+<line x1="171" y1="75" x2="229" y2="75" class="m" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pa1)"/>
+<line x1="171" y1="115" x2="229" y2="115" class="m" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pa1)"/>
+<rect x="230" y="24" width="150" height="152" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="305" y="46" text-anchor="middle" fill="#f0a35e">앱이 동시에 실행</text>
+<text class="m" x="305" y="78" text-anchor="middle">A 실행 중...</text>
+<text class="m" x="305" y="98" text-anchor="middle">B 실행 중...</text>
+<text class="m" x="305" y="128" text-anchor="middle">(동시에 처리해</text>
+<text class="m" x="305" y="142" text-anchor="middle">전체 대기 시간을</text>
+<text class="m" x="305" y="156" text-anchor="middle">줄인다)</text>
+<line x1="381" y1="75" x2="439" y2="75" class="m" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#pa2)"/>
+<line x1="381" y1="115" x2="439" y2="115" class="m" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#pa2)"/>
+<marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
+<rect x="440" y="24" width="150" height="152" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="515" y="46" text-anchor="middle" fill="#8ddb8c">결과 반환</text>
+<rect x="454" y="60" width="122" height="30" rx="5" fill="#22272e" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="515" y="79" text-anchor="middle">tool_result (id:1)</text>
+<rect x="454" y="100" width="122" height="30" rx="5" fill="#22272e" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="515" y="119" text-anchor="middle">tool_result (id:2)</text>
+<text class="m" x="515" y="155" text-anchor="middle">id로 어느 호출의</text>
+<text class="m" x="515" y="168" text-anchor="middle">결과인지 매칭한다</text>
+<line x1="591" y1="75" x2="649" y2="100" class="m" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pa3)"/>
+<line x1="591" y1="115" x2="649" y2="100" class="m" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pa3)"/>
+<marker id="pa3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+<text class="h" x="650" y="105" text-anchor="middle" fill="#dcbdfb">모델이</text>
+<text class="h" x="650" y="122" text-anchor="middle" fill="#dcbdfb">다음 판단</text>
+</svg>

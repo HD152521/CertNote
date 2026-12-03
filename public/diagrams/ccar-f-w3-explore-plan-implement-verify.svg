@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" width="720" height="150" role="img" aria-labelledby="t d">
+<title id="t">탐색에서 검증까지, 에이전트식 코딩의 전형적인 흐름</title>
+<desc id="d">코드베이스를 탐색하고, 계획을 세우고, 구현하고, 테스트·실행으로 검증하는 네 단계를 반복한다. 검증에서 문제가 나오면 구현으로 되돌아간다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="148" rx="8"/>
+<marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="30" width="140" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="94" y="63" text-anchor="middle">탐색</text>
+<line x1="164" y1="58" x2="190" y2="58" class="ln" marker-end="url(#c1)"/>
+
+<rect x="191" y="30" width="140" height="56" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="261" y="63" text-anchor="middle">계획</text>
+<line x1="331" y1="58" x2="357" y2="58" class="ln" marker-end="url(#c1)"/>
+
+<rect x="358" y="30" width="140" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="428" y="63" text-anchor="middle">구현</text>
+<line x1="498" y1="58" x2="524" y2="58" class="ln" marker-end="url(#c1)"/>
+
+<rect x="525" y="30" width="140" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="595" y="63" text-anchor="middle">검증</text>
+
+<path d="M595,86 C 595,112 428,112 428,86" class="ln" marker-end="url(#c1)"/>
+<text class="m" x="500" y="128" text-anchor="middle">검증에서 문제가 나오면 구현으로 되돌아간다</text>
+</svg>

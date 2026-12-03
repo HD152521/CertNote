@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 170" width="720" height="170" role="img" aria-labelledby="t d">
+<title id="t">모델 사용 중단 공지에서 전환 완료까지의 흐름</title>
+<desc id="d">공지 확인, 영향 범위 파악, 회귀 평가, 전환, 재검증 다섯 단계가 순서대로 이어진다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="168" rx="8"/>
+
+<marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="20" y="55" width="125" height="60" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="82" y="78" text-anchor="middle" fill="#6cb6ff">공지 확인</text>
+<text class="m" x="82" y="96" text-anchor="middle">사용 중단 일정</text>
+<line x1="145" y1="85" x2="155" y2="85" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="160" y="55" width="125" height="60" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="222" y="78" text-anchor="middle" fill="#dcbdfb">영향 범위 파악</text>
+<text class="m" x="222" y="96" text-anchor="middle">어떤 서비스가 쓰는가</text>
+<line x1="285" y1="85" x2="295" y2="85" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="300" y="55" width="125" height="60" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="362" y="78" text-anchor="middle" fill="#f0a35e">회귀 평가</text>
+<text class="m" x="362" y="96" text-anchor="middle">새 모델로 평가 세트 재실행</text>
+<line x1="425" y1="85" x2="435" y2="85" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="440" y="55" width="125" height="60" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="502" y="78" text-anchor="middle" fill="#8ddb8c">전환</text>
+<text class="m" x="502" y="96" text-anchor="middle">모델 ID 변경 배포</text>
+<line x1="565" y1="85" x2="575" y2="85" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="580" y="55" width="120" height="60" rx="6" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
+<text class="h" x="640" y="78" text-anchor="middle" fill="#f47067">재검증</text>
+<text class="m" x="640" y="96" text-anchor="middle">운영 지표 관찰</text>
+
+<text class="m" x="360" y="140" text-anchor="middle">모델 ID를 고정해 두면 2단계(영향 범위 파악)가 쉬워진다 — 어디서 그 ID를 쓰는지 바로 찾을 수 있다</text>
+</svg>

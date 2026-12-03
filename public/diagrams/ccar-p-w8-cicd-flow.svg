@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 180" width="700" height="180" role="img" aria-labelledby="t d">
+<title id="t">PR 리뷰 자동화의 CI 실행 흐름</title>
+<desc id="d">PR이 열리면 CI가 트리거되고 Claude Code가 헤드리스로 실행돼 변경된 코드를 읽은 뒤 좁은 권한(읽기·코멘트)으로 리뷰 코멘트만 남긴다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="178" rx="8"/>
+<marker id="a-w8t4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="20" y="66" width="110" height="48" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="75" y="94" text-anchor="middle">PR 생성</text>
+
+<line x1="130" y1="90" x2="156" y2="90" class="ln" marker-end="url(#a-w8t4)"/>
+
+<rect x="157" y="66" width="120" height="48" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="217" y="94" text-anchor="middle">CI 트리거</text>
+
+<line x1="277" y1="90" x2="303" y2="90" class="ln" marker-end="url(#a-w8t4)"/>
+
+<rect x="304" y="54" width="160" height="72" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="384" y="80" text-anchor="middle">헤드리스 실행</text>
+<text class="m" x="384" y="98" text-anchor="middle">변경된 코드 읽기</text>
+<text class="m" x="384" y="113" text-anchor="middle">권한: 읽기·코멘트만</text>
+
+<line x1="464" y1="90" x2="490" y2="90" class="ln" marker-end="url(#a-w8t4)"/>
+
+<rect x="491" y="66" width="150" height="48" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="566" y="86" text-anchor="middle">리뷰 코멘트 작성</text>
+<text class="m" x="566" y="102" text-anchor="middle">코드 변경·배포는 없음</text>
+
+<text class="m" x="20" y="150" font-weight="600">비밀(API 키)은 CI 비밀 저장소에서 실행 시점에만 주입된다 — 코드·프롬프트에 노출되지 않는다.</text>
+</svg>

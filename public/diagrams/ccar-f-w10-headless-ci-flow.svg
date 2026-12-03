@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 190" width="680" height="190" role="img" aria-labelledby="t d">
+<title id="t">저장소 이벤트에서 결과 반영까지의 헤드리스 CI 흐름</title>
+<desc id="d">코드 저장소의 이벤트가 CI를 트리거하면, CI가 헤드리스 호출로 Claude Code를 실행하고 결과를 저장소에 반영한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="678" height="188" rx="8"/>
+<marker id="a-6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<rect x="18" y="55" width="140" height="80" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="88" y="85" text-anchor="middle" fill="#6cb6ff">저장소 이벤트</text>
+<text class="m" x="88" y="106" text-anchor="middle">PR 생성 ·</text>
+<text class="m" x="88" y="122" text-anchor="middle">커밋 push</text>
+<line x1="160" y1="95" x2="188" y2="95" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/>
+<rect x="190" y="55" width="140" height="80" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="260" y="85" text-anchor="middle" fill="#dcbdfb">CI 트리거</text>
+<text class="m" x="260" y="106" text-anchor="middle">워크플로</text>
+<text class="m" x="260" y="122" text-anchor="middle">실행</text>
+<line x1="332" y1="95" x2="360" y2="95" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/>
+<rect x="362" y="55" width="150" height="80" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="437" y="85" text-anchor="middle" fill="#f0a35e">헤드리스 호출</text>
+<text class="m" x="437" y="106" text-anchor="middle">Claude Code</text>
+<text class="m" x="437" y="122" text-anchor="middle">비대화형 실행</text>
+<line x1="514" y1="95" x2="542" y2="95" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a-6cb6ff)"/>
+<rect x="544" y="55" width="118" height="80" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="603" y="85" text-anchor="middle" fill="#8ddb8c">결과 반영</text>
+<text class="m" x="603" y="106" text-anchor="middle">리뷰 코멘트 ·</text>
+<text class="m" x="603" y="122" text-anchor="middle">상태 체크</text>
+<text class="m" x="340" y="165" text-anchor="middle">사람이 매 턴 확인하지 않으므로 권한 경계를 미리 고정해 둔다</text>
+</svg>

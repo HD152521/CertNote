@@ -22,11 +22,13 @@ import { resolveAdPlacement } from '@/lib/ads/adPlacements';
 import { certOgImage } from '@/lib/ogImages';
 
 // 허브의 실습 바로가기: 섹션 → /lab 의 그룹 앵커(src/app/lab/page.tsx 의 id="lab-<kind>")와 버튼 문구.
-const LAB_KIND_OF_SECTION: Record<Section, string> = { aws: 'aws', linux: 'linux', data: 'sql', kubernetes: 'linux', terraform: 'aws' };
-const LAB_LABEL_OF_SECTION_EN: Record<Section, string> = {
+// /lab 은 SQL·리눅스 셸·AWS CLI 세 그룹뿐이라, 대응할 그룹이 없는 섹션(claude 등)은 맵에서 빼고
+// 아래 렌더링에서 건너뛴다(없는 그룹을 가리키는 오해성 링크를 막는다).
+const LAB_KIND_OF_SECTION: Partial<Record<Section, string>> = { aws: 'aws', linux: 'linux', data: 'sql', kubernetes: 'linux', terraform: 'aws' };
+const LAB_LABEL_OF_SECTION_EN: Partial<Record<Section, string>> = {
   aws: 'AWS CLI lab', linux: 'Linux shell lab', data: 'SQL lab (no install)', kubernetes: 'Labs', terraform: 'Labs',
 };
-const LAB_LABEL_OF_SECTION: Record<Section, string> = {
+const LAB_LABEL_OF_SECTION: Partial<Record<Section, string>> = {
   aws: 'AWS CLI 실습', linux: '리눅스 셸 실습', data: 'SQL 실습장 (설치 없이)', kubernetes: '실습', terraform: '실습',
 };
 
@@ -212,10 +214,12 @@ export default async function CertIndexPage({ params }: PageProps) {
               모의고사 {mockExamCount}문항 풀기 <ArrowRight className="h-4 w-4" />
             </Link>
           )}
-          <Link href={`${lang === 'en' ? '/en/lab' : '/lab'}#lab-${LAB_KIND_OF_SECTION[labSection]}`}
-            className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium transition hover:border-border-strong">
-            {(lang === 'en' ? LAB_LABEL_OF_SECTION_EN : LAB_LABEL_OF_SECTION)[labSection]} <ArrowRight className="h-4 w-4" />
-          </Link>
+          {LAB_KIND_OF_SECTION[labSection] && (
+            <Link href={`${lang === 'en' ? '/en/lab' : '/lab'}#lab-${LAB_KIND_OF_SECTION[labSection]}`}
+              className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium transition hover:border-border-strong">
+              {(lang === 'en' ? LAB_LABEL_OF_SECTION_EN : LAB_LABEL_OF_SECTION)[labSection]} <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
         </div>
         {lang === 'ko' && mockExamCount > 0 && (
           <p className="text-xs text-fg-faint">노트·실습은 로그인 없이 볼 수 있고, 모의고사와 오답 복습은 무료 가입 뒤에 쓸 수 있어요.</p>

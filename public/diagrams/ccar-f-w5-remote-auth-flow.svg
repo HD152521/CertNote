@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" width="720" height="190" role="img" aria-labelledby="t d">
+<title id="t">원격 MCP 서버 인가 흐름</title>
+<desc id="d">사용자가 동의하면 인가 서버가 범위가 제한된 토큰을 발급하고, 클라이언트가 그 토큰으로 MCP 서버에 접근하는 네 단계를 보여준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="188" rx="8"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="44" width="150" height="100" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="99" y="70" text-anchor="middle" fill="#6cb6ff">사용자</text>
+<text class="m" x="99" y="92" text-anchor="middle">"캘린더 읽기"에</text>
+<text class="m" x="99" y="108" text-anchor="middle">동의</text>
+<line x1="175" y1="94" x2="201" y2="94" class="ln" marker-end="url(#a1)"/>
+
+<rect x="202" y="44" width="150" height="100" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="277" y="70" text-anchor="middle" fill="#dcbdfb">클라이언트</text>
+<text class="m" x="277" y="92" text-anchor="middle">동의를 받아</text>
+<text class="m" x="277" y="108" text-anchor="middle">승인 요청</text>
+<line x1="353" y1="94" x2="379" y2="94" class="ln" marker-end="url(#a1)"/>
+
+<rect x="380" y="44" width="150" height="100" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="455" y="70" text-anchor="middle" fill="#f0a35e">인가 서버</text>
+<text class="m" x="455" y="92" text-anchor="middle">범위가 제한된</text>
+<text class="m" x="455" y="108" text-anchor="middle">토큰 발급</text>
+<line x1="531" y1="94" x2="557" y2="94" class="ln" marker-end="url(#a1)"/>
+
+<rect x="558" y="44" width="138" height="100" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="627" y="70" text-anchor="middle" fill="#8ddb8c">MCP 서버</text>
+<text class="m" x="627" y="92" text-anchor="middle">토큰으로</text>
+<text class="m" x="627" y="108" text-anchor="middle">범위 안에서만 응답</text>
+
+<text class="m" x="360" y="168" text-anchor="middle">비밀번호 자체는 전달되지 않는다 — 노출돼도 피해 범위는 토큰의 범위로 제한된다</text>
+</svg>

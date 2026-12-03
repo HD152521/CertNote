@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" width="700" height="220" role="img" aria-labelledby="t d">
+<title id="t">설정 계층과 우선순위</title>
+<desc id="d">사용자 설정 위에 프로젝트 설정, 그 위에 관리형 설정과 서버 관리형 설정이 쌓여, 위 계층이 아래 계층을 덮어쓴다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="218" rx="8"/>
+<marker id="a-w8t5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
+
+<rect x="250" y="168" width="200" height="34" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="350" y="190" text-anchor="middle">사용자 설정</text>
+
+<line x1="350" y1="168" x2="350" y2="148" class="ln" marker-end="url(#a-w8t5)"/>
+<rect x="230" y="118" width="240" height="30" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="350" y="138" text-anchor="middle">프로젝트 설정</text>
+
+<line x1="350" y1="118" x2="350" y2="98" class="ln" marker-end="url(#a-w8t5)"/>
+<rect x="210" y="68" width="280" height="30" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="350" y="88" text-anchor="middle">관리형 설정(조직 관리자)</text>
+
+<line x1="350" y1="68" x2="350" y2="48" class="ln" marker-end="url(#a-w8t5)"/>
+<rect x="190" y="18" width="320" height="30" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="350" y="38" text-anchor="middle">서버 관리형 설정(중앙 배포·갱신)</text>
+
+<text class="m" x="20" y="202">위로 갈수록 우선순위가 높다 — 충돌하면 위 계층이 아래 계층을 덮어쓴다</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 210" width="700" height="210" role="img" aria-labelledby="t d">
+<title id="t">실패를 만났을 때의 분기</title>
+<desc id="d">정상 실행 중 실패가 나면 재시도 가능한 오류인지 먼저 가른다. 재시도 가능하면 백오프 후 다시 시도하고, 아니면 가장 가까운 체크포인트로 돌아가 복구하거나 사람에게 보고한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="208" rx="8"/>
+<marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="22" y="80" width="110" height="48" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="77" y="108" text-anchor="middle">정상 실행</text>
+
+<line x1="132" y1="104" x2="158" y2="104" class="ln" marker-end="url(#a5)"/>
+
+<rect x="159" y="80" width="110" height="48" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
+<text class="t" x="214" y="108" text-anchor="middle">실패 감지</text>
+
+<line x1="269" y1="92" x2="295" y2="60" class="ln" marker-end="url(#a5)"/>
+<line x1="269" y1="116" x2="295" y2="148" class="ln" marker-end="url(#a5)"/>
+
+<rect x="296" y="36" width="160" height="48" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="376" y="56" text-anchor="middle">재시도 가능한 오류</text>
+<text class="m" x="376" y="72" text-anchor="middle">백오프 후 다시 시도 (한도 내)</text>
+
+<rect x="296" y="124" width="160" height="48" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="376" y="144" text-anchor="middle">재시도 불가능한 오류</text>
+<text class="m" x="376" y="160" text-anchor="middle">체크포인트에서 복구</text>
+
+<line x1="456" y1="60" x2="482" y2="60" class="ln" marker-end="url(#a5)"/>
+<rect x="483" y="36" width="190" height="48" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="578" y="56" text-anchor="middle">재시도는 멱등해야 한다</text>
+<text class="m" x="578" y="72" text-anchor="middle">같은 요청 두 번 실행해도 결과는 같다</text>
+
+<line x1="456" y1="148" x2="482" y2="148" class="ln" marker-end="url(#a5)"/>
+<rect x="483" y="124" width="190" height="48" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="578" y="144" text-anchor="middle">턴 한도·비용 상한 도달</text>
+<text class="m" x="578" y="160" text-anchor="middle">실행 중단 후 사람에게 보고</text>
+</svg>

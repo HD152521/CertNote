@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" width="720" height="180" role="img" aria-labelledby="t d">
+<title id="t">다음 토큰 예측 루프</title>
+<desc id="d">입력 토큰이 모델을 거쳐 확률분포가 되고, 그중 하나를 샘플링해 다음 토큰으로 붙인 뒤 다시 모델에 넣는 과정을 네 단계로 보여준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="178" rx="8"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="40" width="140" height="92" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="94" y="66" text-anchor="middle" fill="#6cb6ff">입력 토큰열</text>
+<text class="m" x="94" y="88" text-anchor="middle">"오늘 날씨는"</text>
+<text class="m" x="94" y="106" text-anchor="middle">지금까지의 텍스트</text>
+<line x1="165" y1="86" x2="196" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="197" y="40" width="140" height="92" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="267" y="66" text-anchor="middle" fill="#dcbdfb">모델</text>
+<text class="m" x="267" y="88" text-anchor="middle">다음에 올 토큰의</text>
+<text class="m" x="267" y="106" text-anchor="middle">확률분포를 계산</text>
+<line x1="338" y1="86" x2="369" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="370" y="40" width="140" height="92" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="440" y="66" text-anchor="middle" fill="#f0a35e">샘플링</text>
+<text class="m" x="440" y="88" text-anchor="middle">확률에 따라</text>
+<text class="m" x="440" y="106" text-anchor="middle">토큰 하나 선택</text>
+<line x1="511" y1="86" x2="542" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="543" y="40" width="152" height="92" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="619" y="66" text-anchor="middle" fill="#8ddb8c">토큰을 덧붙임</text>
+<text class="m" x="619" y="88" text-anchor="middle">"맑겠습니다" 중</text>
+<text class="m" x="619" y="106" text-anchor="middle">한 토큰만 추가</text>
+
+<path d="M619,133 C619,160 94,160 94,133" class="ln" marker-end="url(#a1)"/>
+<text class="m" x="356" y="158" text-anchor="middle">다음 토큰이 끝(stop) 신호가 나올 때까지 반복</text>
+</svg>

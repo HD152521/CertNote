@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210" role="img" aria-labelledby="t d">
+<title id="t">플러그인이 묶는 네 가지 구성 요소</title>
+<desc id="d">플러그인은 설정, 훅, 스킬, MCP 서버 연결을 하나의 패키지로 묶어 팀에 배포한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="678" height="208" rx="8"/>
+<text class="h" x="340" y="34" text-anchor="middle" fill="#dcbdfb">플러그인 (패키지 하나)</text>
+<rect x="20" y="50" width="640" height="118" rx="6" fill="#dcbdfb" fill-opacity=".06" stroke="#dcbdfb" stroke-opacity=".4"/>
+<rect x="38" y="66" width="140" height="86" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="108" y="94" text-anchor="middle" fill="#6cb6ff">설정</text>
+<text class="m" x="108" y="114" text-anchor="middle">permissions</text>
+<text class="m" x="108" y="130" text-anchor="middle">권한 모드</text>
+<rect x="198" y="66" width="140" height="86" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="268" y="94" text-anchor="middle" fill="#f0a35e">훅</text>
+<text class="m" x="268" y="114" text-anchor="middle">결정론적</text>
+<text class="m" x="268" y="130" text-anchor="middle">자동화</text>
+<rect x="358" y="66" width="140" height="86" rx="5" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="428" y="94" text-anchor="middle" fill="#8ddb8c">스킬</text>
+<text class="m" x="428" y="114" text-anchor="middle">재사용 가능한</text>
+<text class="m" x="428" y="130" text-anchor="middle">절차</text>
+<rect x="518" y="66" width="124" height="86" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="580" y="94" text-anchor="middle" fill="#dcbdfb">MCP 연결</text>
+<text class="m" x="580" y="114" text-anchor="middle">외부 도구·</text>
+<text class="m" x="580" y="130" text-anchor="middle">데이터</text>
+<text class="m" x="340" y="192" text-anchor="middle">→ 팀원 전체에게 같은 구성을 한 번에 전달한다</text>
+</svg>

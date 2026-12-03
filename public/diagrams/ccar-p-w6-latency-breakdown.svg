@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 220" width="780" height="220" role="img" aria-labelledby="t d">
+<title id="t">지연 네 구간과 각 구간을 줄이는 레버</title>
+<desc id="d">네트워크 왕복, 입력 처리, 토큰 생성, 도구 호출 대기 네 구간이 쌓여 전체 지연이 되고, 각 구간 아래에 그 구간을 줄이는 레버(연결 재사용, 프롬프트 캐싱, 모델 선택, 병렬 호출)가 짝지어 있다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="218" rx="8"/>
+
+<text class="m" x="20" y="30" text-anchor="start">지연 구간(합쳐져서 전체 지연이 된다)</text>
+
+<rect x="20" y="40" width="170" height="70" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="105" y="65" text-anchor="middle" fill="#6cb6ff">네트워크 왕복</text>
+
+<rect x="200" y="40" width="170" height="70" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="285" y="65" text-anchor="middle" fill="#dcbdfb">입력 처리(prefill)</text>
+
+<rect x="380" y="40" width="170" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="465" y="65" text-anchor="middle" fill="#f0a35e">토큰 생성(decode)</text>
+
+<rect x="560" y="40" width="200" height="70" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="660" y="65" text-anchor="middle" fill="#8ddb8c">도구 호출 대기</text>
+
+<line x1="105" y1="110" x2="105" y2="130" stroke="#545d68" stroke-width="1.5"/>
+<line x1="285" y1="110" x2="285" y2="130" stroke="#545d68" stroke-width="1.5"/>
+<line x1="465" y1="110" x2="465" y2="130" stroke="#545d68" stroke-width="1.5"/>
+<line x1="660" y1="110" x2="660" y2="130" stroke="#545d68" stroke-width="1.5"/>
+
+<rect x="20" y="135" width="170" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="105" y="160" text-anchor="middle">지역별 엔드포인트</text>
+<text class="m" x="105" y="178" text-anchor="middle">연결 재사용</text>
+
+<rect x="200" y="135" width="170" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="285" y="160" text-anchor="middle">프롬프트 캐싱</text>
+
+<rect x="380" y="135" width="170" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="465" y="160" text-anchor="middle">모델 선택</text>
+<text class="m" x="465" y="178" text-anchor="middle">출력 길이 제한</text>
+
+<rect x="560" y="135" width="200" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="660" y="160" text-anchor="middle">독립 호출은 병렬 실행</text>
+
+<text class="m" x="390" y="212" text-anchor="middle" fill="#768390">레버마다 줄이는 구간이 다르다 — 느린 구간부터 먼저 겨눈다</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t d">
+<title id="t">출력 차이를 네 갈래로 분류하는 진단 절차</title>
+<desc id="d">같은 입력을 고정하고 변수를 하나씩 바꿔 가며 출력 차이를 환각, 지시 불이행, 모델·버전 차이, 컨텍스트 문제 네 갈래로 분류한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="758" height="228" rx="8"/>
+<marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="300" y="18" width="160" height="50" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="h" x="380" y="40" text-anchor="middle" fill="#6cb6ff">입력 고정</text>
+<text class="m" x="380" y="58" text-anchor="middle">변수 하나만 바꾼다</text>
+
+<line x1="380" y1="68" x2="380" y2="85" stroke="#545d68" stroke-width="1.5"/>
+<line x1="380" y1="85" x2="95" y2="85" stroke="#545d68" stroke-width="1.5"/>
+<line x1="380" y1="85" x2="285" y2="85" stroke="#545d68" stroke-width="1.5"/>
+<line x1="380" y1="85" x2="475" y2="85" stroke="#545d68" stroke-width="1.5"/>
+<line x1="380" y1="85" x2="665" y2="85" stroke="#545d68" stroke-width="1.5"/>
+<line x1="95" y1="85" x2="95" y2="100" stroke="#545d68" stroke-width="1.5"/>
+<line x1="285" y1="85" x2="285" y2="100" stroke="#545d68" stroke-width="1.5"/>
+<line x1="475" y1="85" x2="475" y2="100" stroke="#545d68" stroke-width="1.5"/>
+<line x1="665" y1="85" x2="665" y2="100" stroke="#545d68" stroke-width="1.5"/>
+
+<rect x="20" y="100" width="150" height="60" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="95" y="124" text-anchor="middle" fill="#dcbdfb">환각</text>
+<text class="m" x="95" y="142" text-anchor="middle">근거 문서와 대조</text>
+
+<rect x="210" y="100" width="150" height="60" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="285" y="124" text-anchor="middle" fill="#f0a35e">지시 불이행</text>
+<text class="m" x="285" y="142" text-anchor="middle">지시 항목과 대조</text>
+
+<rect x="400" y="100" width="150" height="60" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="475" y="124" text-anchor="middle" fill="#8ddb8c">모델·버전 차이</text>
+<text class="m" x="475" y="142" text-anchor="middle">모델만 바꿔 비교</text>
+
+<rect x="590" y="100" width="150" height="60" rx="6" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
+<text class="h" x="665" y="124" text-anchor="middle" fill="#f47067">컨텍스트 문제</text>
+<text class="m" x="665" y="142" text-anchor="middle">입력 내용 그대로 확인</text>
+
+<rect x="140" y="175" width="480" height="36" rx="5" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="380" y="198" text-anchor="middle" fill="#adbac7">네 갈래는 배타적이지 않다 — 컨텍스트 문제가 환각처럼 보일 수 있다</text>
+</svg>

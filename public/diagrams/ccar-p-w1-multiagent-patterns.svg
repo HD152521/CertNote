@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
+<title id="t">단일 에이전트 대비 오케스트레이터-워커·병렬화의 모양</title>
+<desc id="d">단일 에이전트는 기준선 하나로 그려지고, 오케스트레이터-워커는 리드 하나가 여러 워커로 작업을 나누며, 병렬화는 독립된 실행 여러 개가 한 결과로 모인다. 세 구조는 조정 비용이 다르다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.4;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="228" rx="8"/>
+
+<text class="h" x="110" y="28" text-anchor="middle" fill="#6cb6ff">단일 에이전트</text>
+<rect x="60" y="80" width="100" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="110" y="112" text-anchor="middle">에이전트</text>
+<text class="m" x="110" y="160" text-anchor="middle">조정 비용 없음</text>
+<text class="m" x="110" y="176" text-anchor="middle">(기준선)</text>
+
+<line x1="235" y1="40" x2="235" y2="200" stroke="#373e47" stroke-width="1"/>
+
+<text class="h" x="360" y="28" text-anchor="middle" fill="#f0a35e">오케스트레이터-워커</text>
+<rect x="310" y="48" width="100" height="40" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="360" y="72" text-anchor="middle">오케스트레이터</text>
+<path d="M330,88 L270,128" class="ln"/>
+<path d="M360,88 L360,128" class="ln"/>
+<path d="M390,88 L450,128" class="ln"/>
+<rect x="240" y="130" width="60" height="38" rx="5" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".4"/>
+<rect x="330" y="130" width="60" height="38" rx="5" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".4"/>
+<rect x="420" y="130" width="60" height="38" rx="5" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".4"/>
+<text class="m" x="270" y="153" text-anchor="middle">워커</text>
+<text class="m" x="360" y="153" text-anchor="middle">워커</text>
+<text class="m" x="450" y="153" text-anchor="middle">워커</text>
+<text class="m" x="360" y="192" text-anchor="middle">작업 분해를 동적으로 정함 — 조정 비용 있음</text>
+
+<line x1="495" y1="40" x2="495" y2="200" stroke="#373e47" stroke-width="1"/>
+
+<text class="h" x="610" y="28" text-anchor="middle" fill="#dcbdfb">병렬화</text>
+<rect x="520" y="48" width="56" height="36" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<rect x="582" y="48" width="56" height="36" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<rect x="644" y="48" width="56" height="36" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="m" x="548" y="70" text-anchor="middle">실행</text>
+<text class="m" x="610" y="70" text-anchor="middle">실행</text>
+<text class="m" x="672" y="70" text-anchor="middle">실행</text>
+<path d="M548,84 L610,128" class="ln"/>
+<path d="M610,84 L610,128" class="ln"/>
+<path d="M672,84 L610,128" class="ln"/>
+<rect x="562" y="130" width="96" height="38" rx="5" fill="#dcbdfb" fill-opacity=".07" stroke="#dcbdfb" stroke-opacity=".4"/>
+<text class="t" x="610" y="153" text-anchor="middle">집계·투표</text>
+<text class="m" x="610" y="192" text-anchor="middle">독립 실행 → 결과 합산. 토큰 비용은 n배</text>
+</svg>

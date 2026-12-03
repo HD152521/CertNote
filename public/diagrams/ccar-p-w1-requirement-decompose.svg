@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
+<title id="t">요구사항을 단계·결정 지점으로 분해하기</title>
+<desc id="d">비즈니스 요구사항 하나가 세 단계로 쪼개지고, 각 단계에 단일 호출·워크플로·에이전트 중 하나가 배정된다. 단계 2와 3 사이에는 사람이 개입하는 지점이 있다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="228" rx="8"/>
+
+<rect x="260" y="16" width="200" height="36" rx="6" fill="#adbac7" fill-opacity=".1" stroke="#adbac7" stroke-opacity=".5"/>
+<text class="t" x="360" y="39" text-anchor="middle">비즈니스 요구사항</text>
+
+<marker id="pd1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker>
+<path d="M300,52 L130,86" class="ln" marker-end="url(#pd1)"/>
+<path d="M360,52 L360,86" class="ln" marker-end="url(#pd1)"/>
+<path d="M420,52 L590,86" class="ln" marker-end="url(#pd1)"/>
+
+<rect x="40" y="88" width="180" height="62" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="130" y="110" text-anchor="middle" fill="#6cb6ff">단계 1 · 문의 분류</text>
+<text class="m" x="130" y="130" text-anchor="middle">배정: 단일 호출</text>
+
+<rect x="270" y="88" width="180" height="62" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="360" y="110" text-anchor="middle" fill="#dcbdfb">단계 2 · 정책 조회</text>
+<text class="m" x="360" y="130" text-anchor="middle">배정: 워크플로</text>
+
+<rect x="500" y="88" width="180" height="62" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="590" y="110" text-anchor="middle" fill="#f0a35e">단계 3 · 답변 작성</text>
+<text class="m" x="590" y="130" text-anchor="middle">배정: 에이전트</text>
+
+<line x1="450" y1="119" x2="500" y2="119" stroke="#f47067" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#pd1)"/>
+<circle cx="475" cy="119" r="13" fill="#22272e" stroke="#f47067" stroke-width="1.6"/>
+<text x="475" y="123" text-anchor="middle" font-size="9.5" fill="#f47067" font-weight="600">HITL</text>
+<text class="m" x="475" y="168" text-anchor="middle" fill="#f47067">사람 개입 지점</text>
+
+<text class="m" x="360" y="200" text-anchor="middle">단계마다 왜 그 배정을 골랐는지 근거를 남기고, 실패 시 경로(재시도·에스컬레이션)도 표시한다</text>
+</svg>

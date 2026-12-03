@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="t d">
+<title id="t">에이전트 루프: 생각·도구 호출·결과 관찰이 돌다가 종료 조건에서 멈춘다</title>
+<desc id="d">생각, 도구 호출, 결과 관찰 세 단계가 원을 그리며 반복되고, 종료 조건을 만나면 루프 밖으로 빠져나간다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="258" rx="8"/>
+
+<rect x="40" y="26" width="140" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="110" y="54" text-anchor="middle">생각</text>
+<text class="m" x="110" y="72" text-anchor="middle">다음 할 일 판단</text>
+
+<rect x="290" y="26" width="140" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="360" y="54" text-anchor="middle">도구 호출</text>
+<text class="m" x="360" y="72" text-anchor="middle">필요하면 실행 요청</text>
+
+<rect x="540" y="26" width="140" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="610" y="54" text-anchor="middle">결과 관찰</text>
+<text class="m" x="610" y="72" text-anchor="middle">돌아온 값을 확인</text>
+
+<marker id="w7a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<line x1="180" y1="54" x2="282" y2="54" class="ln" marker-end="url(#w7a1)"/>
+<line x1="430" y1="54" x2="532" y2="54" class="ln" marker-end="url(#w7a1)"/>
+
+<path d="M610,82 C610,150 110,150 110,82" class="ln" marker-end="url(#w7a1)"/>
+<text class="m" x="360" y="146" text-anchor="middle">끝나지 않았으면 다시 "생각"으로 — 반복</text>
+
+<line x1="40" y1="186" x2="680" y2="186" stroke="#373e47" stroke-width="1"/>
+<rect x="290" y="202" width="140" height="42" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="360" y="227" text-anchor="middle">종료 조건</text>
+<path d="M610,82 C680,130 680,205 360,222" class="ln" stroke-dasharray="3,3" marker-end="url(#w7a1)"/>
+<text class="m" x="360" y="256" text-anchor="middle">작업 완료 · 턴 한도 · 비용 한도 중 하나를 만나면 루프를 빠져나간다</text>
+</svg>
