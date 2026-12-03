@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 190" width="780" height="190" role="img" aria-labelledby="t d">
+<title id="t">오프라인 평가에서 프로덕션 모니터링까지의 흐름</title>
+<desc id="d">오프라인 평가, 릴리스 게이트, 카나리 배포, 프로덕션 모니터링이 순서대로 이어지고, 문제가 발견되면 포스트모템을 거쳐 회귀 세트로 되돌아가는 화살표가 있다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="188" rx="8"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker>
+
+<rect x="20" y="25" width="150" height="70" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="95" y="50" text-anchor="middle" fill="#6cb6ff">오프라인 평가</text>
+<text class="m" x="95" y="70" text-anchor="middle">고정 테스트 세트</text>
+<line x1="170" y1="60" x2="192" y2="60" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="193" y="25" width="150" height="70" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="268" y="50" text-anchor="middle" fill="#dcbdfb">릴리스 게이트</text>
+<text class="m" x="268" y="70" text-anchor="middle">회귀 세트·비용·지연</text>
+<line x1="343" y1="60" x2="365" y2="60" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="366" y="25" width="150" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="441" y="50" text-anchor="middle" fill="#f0a35e">카나리 배포</text>
+<text class="m" x="441" y="70" text-anchor="middle">일부 트래픽에 먼저</text>
+<line x1="516" y1="60" x2="538" y2="60" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="539" y="25" width="220" height="70" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="649" y="50" text-anchor="middle" fill="#8ddb8c">프로덕션 모니터링</text>
+<text class="m" x="649" y="70" text-anchor="middle">전체 트래픽, 계속 관찰</text>
+
+<line x1="649" y1="95" x2="649" y2="130" stroke="#f47067" stroke-width="1.6" marker-end="url(#a2)"/>
+<line x1="649" y1="130" x2="95" y2="130" stroke="#f47067" stroke-width="1.6"/>
+<line x1="95" y1="130" x2="95" y2="150" stroke="#f47067" stroke-width="1.6" marker-end="url(#a2)"/>
+
+<rect x="330" y="140" width="310" height="36" rx="5" fill="#f47067" fill-opacity=".08" stroke="#f47067" stroke-opacity=".5"/>
+<text class="m" x="485" y="163" text-anchor="middle" fill="#f47067">문제 발견 시 포스트모템 → 회귀 세트에 사례 추가</text>
+</svg>

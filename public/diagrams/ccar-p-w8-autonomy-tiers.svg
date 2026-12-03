@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 230" width="700" height="230" role="img" aria-labelledby="t d">
+<title id="t">위험도에 따른 세 단계 자율성·감독 구조</title>
+<desc id="d">낮은 위험은 자동 실행 후 사후 로그만 남기고, 중간 위험은 실행 후 사람이 사후 검토하며, 높은 위험은 실행 전 사람 승인을 기다린다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="228" rx="8"/>
+<marker id="a-w8t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
+
+<text class="t" x="22" y="26">작업 위험도</text>
+
+<rect x="20" y="40" width="140" height="44" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="90" y="67" text-anchor="middle">낮음</text>
+<line x1="160" y1="62" x2="196" y2="62" class="ln" marker-end="url(#a-w8t1)"/>
+<rect x="197" y="40" width="200" height="44" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="297" y="58" text-anchor="middle">자동 실행</text>
+<text class="m" x="297" y="74" text-anchor="middle">사후 로그만 남긴다</text>
+
+<rect x="20" y="100" width="140" height="44" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="90" y="127" text-anchor="middle">중간</text>
+<line x1="160" y1="122" x2="196" y2="122" class="ln" marker-end="url(#a-w8t1)"/>
+<rect x="197" y="100" width="200" height="44" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="297" y="118" text-anchor="middle">실행 후 사후 검토</text>
+<text class="m" x="297" y="134" text-anchor="middle">되돌릴 수 있는 작업</text>
+
+<rect x="20" y="160" width="140" height="44" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
+<text class="t" x="90" y="187" text-anchor="middle">높음</text>
+<line x1="160" y1="182" x2="196" y2="182" class="ln" marker-end="url(#a-w8t1)"/>
+<rect x="197" y="160" width="200" height="44" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
+<text class="t" x="297" y="176" text-anchor="middle">사전 승인 필수</text>
+<text class="m" x="297" y="192" text-anchor="middle">되돌리기 어려운 작업</text>
+
+<text class="m" x="430" y="58" width="250">예: 읽기 전용 조회,</text>
+<text class="m" x="430" y="74">포맷팅, 린트</text>
+<text class="m" x="430" y="118">예: 코드 수정 커밋,</text>
+<text class="m" x="430" y="134">알려진 패턴 수정</text>
+<text class="m" x="430" y="178">예: 삭제, 결제,</text>
+<text class="m" x="430" y="194">외부 전송, 배포</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" width="720" height="190" role="img" aria-labelledby="t d">
+<title id="t">관측성의 세 층: 로그·트레이스·지표</title>
+<desc id="d">같은 요청 하나를 세 가지 다른 시각으로 기록한다. 로그는 사건, 트레이스는 호출 경로, 지표는 집계 수치다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="188" rx="8"/>
+<text class="m" x="24" y="30" fill="#768390">하나의 세션·도구 호출</text>
+<rect x="22" y="44" width="212" height="122" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="128" y="68" text-anchor="middle" fill="#6cb6ff">로그</text>
+<text class="m" x="128" y="90" text-anchor="middle">"무슨 일이 있었나"</text>
+<text class="m" x="128" y="108" text-anchor="middle">개별 사건 기록</text>
+<text class="m" x="128" y="126" text-anchor="middle">(요청·응답·오류)</text>
+<text class="m" x="128" y="148" text-anchor="middle">민감 데이터 마스킹 대상</text>
+<rect x="254" y="44" width="212" height="122" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="360" y="68" text-anchor="middle" fill="#dcbdfb">트레이스</text>
+<text class="m" x="360" y="90" text-anchor="middle">"어떤 경로로 갔나"</text>
+<text class="m" x="360" y="108" text-anchor="middle">에이전트 루프·도구 호출</text>
+<text class="m" x="360" y="126" text-anchor="middle">단계 사이의 연결</text>
+<text class="m" x="360" y="148" text-anchor="middle">느려진 단계를 찾는 데 쓴다</text>
+<rect x="486" y="44" width="212" height="122" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="592" y="68" text-anchor="middle" fill="#8ddb8c">지표</text>
+<text class="m" x="592" y="90" text-anchor="middle">"얼마나 자주·얼마나"</text>
+<text class="m" x="592" y="108" text-anchor="middle">호출 수·지연·토큰 사용량</text>
+<text class="m" x="592" y="126" text-anchor="middle">집계된 수치</text>
+<text class="m" x="592" y="148" text-anchor="middle">알람·용량 계획에 쓴다</text>
+</svg>

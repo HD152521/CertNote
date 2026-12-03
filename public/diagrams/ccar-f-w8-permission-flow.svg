@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240" width="700" height="240" role="img" aria-labelledby="t d">
+<title id="t">도구 호출 요청이 거치는 승인 경로</title>
+<desc id="d">에이전트가 도구를 부르면 권한 정책이 위험도를 가르고, 낮으면 자동 실행, 높으면 사람 승인을 기다린다. 훅은 이 판단 이전이나 이후에 결정론적으로 끼어들어 강제로 막을 수 있다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="238" rx="8"/>
+<marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="22" y="90" width="118" height="50" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="81" y="119" text-anchor="middle">도구 호출 요청</text>
+
+<line x1="140" y1="115" x2="166" y2="115" class="ln" marker-end="url(#a4)"/>
+
+<rect x="167" y="90" width="118" height="50" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="226" y="112" text-anchor="middle">훅 검사</text>
+<text class="m" x="226" y="128" text-anchor="middle">(결정론적 규칙)</text>
+
+<line x1="285" y1="115" x2="311" y2="115" class="ln" marker-end="url(#a4)"/>
+
+<rect x="312" y="90" width="130" height="50" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="377" y="112" text-anchor="middle">권한 정책 확인</text>
+<text class="m" x="377" y="128" text-anchor="middle">위험도 판단</text>
+
+<line x1="442" y1="104" x2="468" y2="70" class="ln" marker-end="url(#a4)"/>
+<line x1="442" y1="126" x2="468" y2="160" class="ln" marker-end="url(#a4)"/>
+
+<rect x="469" y="44" width="150" height="48" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="544" y="64" text-anchor="middle">낮은 위험</text>
+<text class="m" x="544" y="80" text-anchor="middle">자동 실행</text>
+
+<rect x="469" y="136" width="150" height="48" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
+<text class="t" x="544" y="156" text-anchor="middle">높은 위험</text>
+<text class="m" x="544" y="172" text-anchor="middle">사람 승인 대기(HITL)</text>
+
+<text class="h" x="22" y="28" fill="#dcbdfb">훅 — 모델이 아니라 하니스가 거는 규칙</text>
+<text class="m" x="22" y="48">모델 판단과 무관하게, 정해 둔 조건이면 항상 같은 결과로 막거나 통과시킨다</text>
+<text class="m" x="226" y="210" text-anchor="middle">훅이 통과시킨 요청만 권한 정책의 위험도 판단으로 넘어간다</text>
+</svg>

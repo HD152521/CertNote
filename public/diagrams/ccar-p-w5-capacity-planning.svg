@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">용량 계획: 사용량이 한도에 가까워지기 전에 대응한다</title>
+<desc id="d">막대로 나타낸 월별 사용량이 점점 늘어 한도선에 다가가고, 완충 구간을 지나면 대응이 필요하다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<line x1="40" y1="40" x2="680" y2="40" stroke="#e06c75" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text class="m" x="690" y="44" text-anchor="end" fill="#e06c75">한도선</text>
+<line x1="40" y1="64" x2="680" y2="64" stroke="#f0a35e" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text class="m" x="690" y="68" text-anchor="end" fill="#f0a35e">완충 구간 시작</text>
+<rect x="70" y="150" width="60" height="30" fill="#6cb6ff" fill-opacity=".5"/>
+<rect x="170" y="130" width="60" height="50" fill="#6cb6ff" fill-opacity=".5"/>
+<rect x="270" y="105" width="60" height="75" fill="#6cb6ff" fill-opacity=".5"/>
+<rect x="370" y="78" width="60" height="102" fill="#f0a35e" fill-opacity=".6"/>
+<rect x="470" y="58" width="60" height="122" fill="#e06c75" fill-opacity=".6"/>
+<rect x="570" y="48" width="60" height="132" fill="#e06c75" fill-opacity=".75"/>
+<text class="m" x="100" y="188" text-anchor="middle">1월</text>
+<text class="m" x="200" y="188" text-anchor="middle">2월</text>
+<text class="m" x="300" y="188" text-anchor="middle">3월</text>
+<text class="m" x="400" y="188" text-anchor="middle">4월</text>
+<text class="m" x="500" y="188" text-anchor="middle">5월</text>
+<text class="m" x="600" y="188" text-anchor="middle">6월</text>
+<text class="t" x="24" y="24" fill="#adbac7">월별 사용량</text>
+</svg>

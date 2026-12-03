@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">MCP의 서버·클라이언트 기능과 방향</title>
+<desc id="d">클라이언트는 서버에 도구·리소스·프롬프트를 요청하고, 반대로 서버는 클라이언트에게 샘플링이나 엘리시테이션을 요청할 수 있다 — 요청 방향이 양쪽 다 있다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<rect x="30" y="60" width="200" height="80" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="h" x="130" y="85" text-anchor="middle" fill="#6cb6ff">클라이언트(호스트)</text>
+<text class="m" x="130" y="105" text-anchor="middle">사용자·모델을</text>
+<text class="m" x="130" y="120" text-anchor="middle">대신해 동작</text>
+<rect x="490" y="60" width="200" height="80" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".55"/>
+<text class="h" x="590" y="85" text-anchor="middle" fill="#8ddb8c">서버</text>
+<text class="m" x="590" y="105" text-anchor="middle">도구·리소스·</text>
+<text class="m" x="590" y="120" text-anchor="middle">프롬프트 제공</text>
+<marker id="cap1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<line x1="231" y1="82" x2="489" y2="82" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#cap1)"/>
+<text class="m" x="360" y="72" text-anchor="middle" fill="#f0a35e">도구·리소스·프롬프트 요청</text>
+<marker id="cap2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+<line x1="489" y1="118" x2="231" y2="118" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#cap2)"/>
+<text class="m" x="360" y="136" text-anchor="middle" fill="#dcbdfb">샘플링·엘리시테이션 요청</text>
+<text class="m" x="360" y="164" text-anchor="middle">(서버가 클라이언트에게 "모델을 한 번 더 불러 달라",</text>
+<text class="m" x="360" y="178" text-anchor="middle">"사용자에게 추가 입력을 물어봐 달라"고 요청하는 반대 방향)</text>
+</svg>

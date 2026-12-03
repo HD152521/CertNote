@@ -9,6 +9,7 @@ export const SECTION_TIERS: Record<Section, string[]> = {
   data: ['developer', 'professional'],
   kubernetes: ['kcna', 'ckad', 'cka', 'cks'],
   terraform: ['associate', 'professional'],
+  claude: ['foundational', 'professional'],
 };
 
 const AWS_LABELS: Record<string, string> = {

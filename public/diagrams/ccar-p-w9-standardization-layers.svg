@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-labelledby="t d">
+<title id="t">설정 범위 계층과 배포 경로</title>
+<desc id="d">조직 관리형 설정이 프로젝트 설정을, 프로젝트 설정이 사용자 설정을 감싸는 세 겹 구조이고, 스킬·플러그인이 그 경계를 가로질러 배포된다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="238" rx="8"/>
+
+<rect x="30" y="24" width="400" height="190" rx="8" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".45"/>
+<text class="h" x="46" y="44" fill="#f0a35e">조직 관리형 설정</text>
+
+<rect x="56" y="64" width="300" height="130" rx="8" fill="#6cb6ff" fill-opacity=".08" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="72" y="84" fill="#6cb6ff">프로젝트 CLAUDE.md</text>
+
+<rect x="82" y="104" width="190" height="68" rx="8" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="98" y="128" fill="#8ddb8c">사용자 CLAUDE.md</text>
+<text class="m" x="98" y="146" fill="#768390">개인 작업 습관</text>
+
+<text class="m" x="46" y="200" fill="#768390">관리형 설정은 안쪽 범위보다 우선할 수 있다</text>
+
+<rect x="500" y="88" width="170" height="64" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="585" y="112" text-anchor="middle" fill="#dcbdfb">스킬·플러그인</text>
+<text class="m" x="585" y="130" text-anchor="middle">보안 검토 뒤 배포</text>
+
+<marker id="sl1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+<line x1="500" y1="110" x2="362" y2="128" class="ln" stroke="#dcbdfb" marker-end="url(#sl1)"/>
+<text class="m" x="430" y="200" fill="#768390">배포는 범위 경계를 가로질러 여러 계층에 동시에 닿는다</text>
+</svg>

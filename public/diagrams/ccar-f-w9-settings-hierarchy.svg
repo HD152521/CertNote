@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">설정 파일 계층과 우선순위</title>
+<desc id="d">조직이 강제하는 설정이 가장 강하고, 그 아래로 프로젝트 설정, 개인 설정 순으로 우선순위가 낮아진다. 더 위 계층의 규칙은 아래 계층이 덮어쓸 수 없다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+
+<rect x="24" y="24" width="672" height="40" rx="5" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
+<text class="t" x="360" y="49" text-anchor="middle">조직(관리자) 강제 설정 — 가장 강한 우선순위, 개인이 덮어쓸 수 없다</text>
+
+<line x1="360" y1="64" x2="360" y2="80" class="ln"/>
+
+<rect x="24" y="80" width="672" height="40" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="360" y="105" text-anchor="middle">프로젝트 설정 — 이 저장소에만 적용, 조직 강제 설정은 덮어쓰지 못한다</text>
+
+<line x1="360" y1="120" x2="360" y2="136" class="ln"/>
+
+<rect x="24" y="136" width="672" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="360" y="161" text-anchor="middle">개인 설정 — 가장 좁은 범위, 위 두 계층과 충돌하면 밀린다</text>
+
+<text class="m" x="360" y="193" text-anchor="middle">세 계층 모두 "허용·거부 규칙 + 권한 모드"를 담는 같은 모양의 파일이다</text>
+</svg>

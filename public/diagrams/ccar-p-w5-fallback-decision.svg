@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">실패 유형별 폴백 결정 흐름</title>
+<desc id="d">요청 실패가 들어오면 거부, 한도 초과, 서버 오류 세 유형으로 가르고 각각 다른 대응 경로로 보낸다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+<rect x="24" y="92" width="130" height="46" rx="6" fill="#768390" fill-opacity=".1" stroke="#768390" stroke-opacity=".5"/>
+<text class="h" x="89" y="120" text-anchor="middle" fill="#adbac7">요청 실패</text>
+<line x1="154" y1="115" x2="180" y2="60" class="ln" marker-end="url(#a1)"/>
+<line x1="154" y1="115" x2="180" y2="115" class="ln" marker-end="url(#a2)"/>
+<line x1="154" y1="115" x2="180" y2="170" class="ln" marker-end="url(#a3)"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e06c75"/></marker>
+<rect x="182" y="36" width="170" height="48" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="267" y="56" text-anchor="middle" fill="#f0a35e">거부</text>
+<text class="m" x="267" y="74" text-anchor="middle">정책·안전 거절</text>
+<rect x="182" y="91" width="170" height="48" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="267" y="111" text-anchor="middle" fill="#6cb6ff">한도 초과(429)</text>
+<text class="m" x="267" y="129" text-anchor="middle">요청량이 한도를 넘음</text>
+<rect x="182" y="146" width="170" height="48" rx="6" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
+<text class="h" x="267" y="166" text-anchor="middle" fill="#e06c75">서버 오류(5xx)</text>
+<text class="m" x="267" y="184" text-anchor="middle">일시적 장애</text>
+<line x1="352" y1="60" x2="400" y2="60" class="ln" marker-end="url(#a1)"/>
+<line x1="352" y1="115" x2="400" y2="115" class="ln" marker-end="url(#a2)"/>
+<line x1="352" y1="170" x2="400" y2="170" class="ln" marker-end="url(#a3)"/>
+<rect x="402" y="36" width="294" height="48" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="m" x="549" y="56" text-anchor="middle" fill="#dcbdfb">재시도 대신 대안 경로·사람 검토로 전환</text>
+<text class="m" x="549" y="74" text-anchor="middle">(재시도해도 다시 거부될 가능성이 높다)</text>
+<rect x="402" y="91" width="294" height="48" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="m" x="549" y="111" text-anchor="middle" fill="#dcbdfb">지수 백오프 + 큐잉</text>
+<text class="m" x="549" y="129" text-anchor="middle">(필요하면 다중 제공자 경로로 분산)</text>
+<rect x="402" y="146" width="294" height="48" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="m" x="549" y="166" text-anchor="middle" fill="#dcbdfb">짧은 재시도 + 서킷 브레이커</text>
+<text class="m" x="549" y="184" text-anchor="middle">(계속 실패하면 호출 자체를 잠시 끊는다)</text>
+</svg>

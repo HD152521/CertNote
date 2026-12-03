@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" width="680" height="230" role="img" aria-labelledby="t d">
+<title id="t">샌드박스가 넓히는 안전 거리</title>
+<desc id="d">신뢰할 수 없는 입력에서 숨은 지시가 섞여 들어와도, 에이전트가 샌드박스 안에서만 실행되면 그 지시가 실제로 건드릴 수 있는 범위가 좁아진다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="678" height="228" rx="8"/>
+
+<rect x="24" y="30" width="632" height="176" rx="8" fill="#e5534b" fill-opacity=".06" stroke="#e5534b" stroke-opacity=".4" stroke-dasharray="5 4"/>
+<text class="h" x="40" y="52" fill="#e5534b">신뢰할 수 없는 영역 — 웹 페이지 · 파일 · 도구 결과 안의 숨은 지시</text>
+
+<rect x="48" y="68" width="584" height="118" rx="8" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".45" stroke-dasharray="5 4"/>
+<text class="h" x="64" y="90" fill="#f0a35e">샌드박스 — 파일·네트워크 접근을 미리 제한한 실행 공간</text>
+
+<rect x="72" y="106" width="536" height="64" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="340" y="128" text-anchor="middle">에이전트 실행 — 최소 권한만 가짐</text>
+<text class="m" x="340" y="146" text-anchor="middle">숨은 지시를 따라도, 샌드박스 밖으로는 영향이 퍼지지 않는다</text>
+<text class="m" x="340" y="160" text-anchor="middle">자동 승인 모드를 쓸수록 이 바깥 두 겹이 더 중요해진다</text>
+</svg>

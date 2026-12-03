@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" width="720" height="210" role="img" aria-labelledby="t d">
+<title id="t">도구 정의가 많을 때 컨텍스트 창을 잠식하는 문제와 도구 검색</title>
+<desc id="d">모든 도구 정의를 미리 다 로드하면 컨텍스트 창 대부분을 도구 설명이 차지하지만, 도구 검색을 쓰면 필요한 도구만 그때 찾아 불러와 창을 아낀다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="208" rx="8"/>
+<text class="h" x="20" y="28" fill="#f0a35e">모든 도구 정의를 미리 로드</text>
+<rect x="20" y="40" width="330" height="26" rx="4" fill="#f0a35e" fill-opacity=".22" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="m" x="185" y="57" text-anchor="middle">시스템 프롬프트·대화 이력</text>
+<rect x="20" y="70" width="330" height="110" rx="4" fill="#f0a35e" fill-opacity=".35" stroke="#f0a35e" stroke-opacity=".6"/>
+<text class="m" x="185" y="90" text-anchor="middle" fill="#adbac7">도구 정의 80개 분량</text>
+<text class="m" x="185" y="108" text-anchor="middle">(이름·설명·스키마가</text>
+<text class="m" x="185" y="124" text-anchor="middle">전부 컨텍스트 창을</text>
+<text class="m" x="185" y="140" text-anchor="middle">차지한다)</text>
+<text class="m" x="185" y="166" text-anchor="middle" fill="#f0a35e">→ 실제 대화에 쓸 공간이 줄어든다</text>
+<line x1="360" y1="105" x2="360" y2="105" stroke="none"/>
+<text class="h" x="390" y="28" fill="#8ddb8c">도구 검색으로 필요한 것만</text>
+<rect x="390" y="40" width="310" height="26" rx="4" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="545" y="57" text-anchor="middle">시스템 프롬프트·대화 이력</text>
+<rect x="390" y="70" width="90" height="36" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="435" y="93" text-anchor="middle" fill="#adbac7">도구 검색</text>
+<rect x="490" y="70" width="90" height="36" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="535" y="93" text-anchor="middle" fill="#adbac7">도구 A</text>
+<rect x="590" y="70" width="90" height="36" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="635" y="93" text-anchor="middle" fill="#adbac7">도구 B</text>
+<text class="m" x="545" y="130" text-anchor="middle">지금 필요한 2~3개만</text>
+<text class="m" x="545" y="146" text-anchor="middle">그때 찾아 불러온다</text>
+<text class="m" x="545" y="172" text-anchor="middle" fill="#8ddb8c">→ 나머지 공간은 비어 있다</text>
+</svg>

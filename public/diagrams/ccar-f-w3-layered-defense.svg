@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">신뢰성은 한 겹이 아니라 여러 겹의 방어로 쌓는다</title>
+<desc id="d">입력 검사, 시스템 프롬프트 지시, 근거 접지, 출력 검증까지 네 겹을 거치며, 한 겹이 뚫려도 다음 겹이 막는다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<marker id="l1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="60" width="150" height="80" rx="6" fill="#6cb6ff" fill-opacity=".08" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="99" y="88" text-anchor="middle">1겹</text>
+<text class="t" x="99" y="106" text-anchor="middle">입력 검사</text>
+<text class="m" x="99" y="124" text-anchor="middle">구획 태그·형식 확인</text>
+<line x1="174" y1="100" x2="200" y2="100" class="ln" marker-end="url(#l1)"/>
+
+<rect x="201" y="60" width="150" height="80" rx="6" fill="#dcbdfb" fill-opacity=".08" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="276" y="88" text-anchor="middle">2겹</text>
+<text class="t" x="276" y="106" text-anchor="middle">시스템 프롬프트 지시</text>
+<text class="m" x="276" y="124" text-anchor="middle">역할·제약 명시</text>
+<line x1="351" y1="100" x2="377" y2="100" class="ln" marker-end="url(#l1)"/>
+
+<rect x="378" y="60" width="150" height="80" rx="6" fill="#f0a35e" fill-opacity=".08" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="453" y="88" text-anchor="middle">3겹</text>
+<text class="t" x="453" y="106" text-anchor="middle">근거 접지</text>
+<text class="m" x="453" y="124" text-anchor="middle">문서 인용·모르면 모른다 답변</text>
+<line x1="528" y1="100" x2="554" y2="100" class="ln" marker-end="url(#l1)"/>
+
+<rect x="555" y="60" width="140" height="80" rx="6" fill="#8ddb8c" fill-opacity=".08" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="625" y="88" text-anchor="middle">4겹</text>
+<text class="t" x="625" y="106" text-anchor="middle">출력 검증</text>
+<text class="m" x="625" y="124" text-anchor="middle">형식·내용 재확인</text>
+
+<text class="m" x="360" y="165" text-anchor="middle">한 겹이 뚫려도 다음 겹이 막는다 — 어느 한 기법도 완전하지 않다</text>
+</svg>

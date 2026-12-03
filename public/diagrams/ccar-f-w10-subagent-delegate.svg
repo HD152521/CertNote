@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220" role="img" aria-labelledby="t d">
+<title id="t">리드 에이전트가 서브에이전트에 작업을 위임하는 흐름</title>
+<desc id="d">리드 에이전트가 서브에이전트에 작업을 위임하면, 서브에이전트는 격리된 컨텍스트 안에서 제한된 도구만 쓰고 요약 결과만 돌려준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="678" height="218" rx="8"/>
+<marker id="a-6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="a-f0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<rect x="30" y="60" width="150" height="100" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="105" y="90" text-anchor="middle" fill="#6cb6ff">리드 에이전트</text>
+<text class="m" x="105" y="112" text-anchor="middle">전체 작업 조율</text>
+<text class="m" x="105" y="130" text-anchor="middle">깨끗한 컨텍스트</text>
+<text class="m" x="105" y="148" text-anchor="middle">유지</text>
+<path d="M182,95 C230,95 260,95 298,95" class="m" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#a-6cb6ff)"/>
+<text class="m" x="240" y="85" text-anchor="middle" fill="#6cb6ff">위임</text>
+<rect x="300" y="30" width="200" height="160" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="400" y="58" text-anchor="middle" fill="#dcbdfb">서브에이전트</text>
+<text class="m" x="400" y="82" text-anchor="middle">격리된 컨텍스트</text>
+<text class="m" x="400" y="100" text-anchor="middle">허용 도구 목록만</text>
+<text class="m" x="400" y="118" text-anchor="middle">작업 수행 → 중간</text>
+<text class="m" x="400" y="136" text-anchor="middle">과정은 여기에만</text>
+<text class="m" x="400" y="154" text-anchor="middle">쌓인다</text>
+<path d="M298,160 C260,160 230,160 182,160" class="m" stroke="#f0a35e" stroke-width="1.6" fill="none" marker-end="url(#a-f0a35e)"/>
+<text class="m" x="240" y="178" text-anchor="middle" fill="#f0a35e">요약 결과만</text>
+<rect x="540" y="60" width="120" height="100" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="600" y="90" text-anchor="middle" fill="#8ddb8c">허용 도구</text>
+<text class="m" x="600" y="112" text-anchor="middle">목록 (좁음)</text>
+<path d="M500,95 C520,95 530,95 538,95" class="m" stroke="#dcbdfb" stroke-width="1.4" fill="none" marker-end="url(#a-6cb6ff)"/>
+</svg>

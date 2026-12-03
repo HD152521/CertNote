@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">MCP 서버를 사내 통합 계층으로 쓰는 구조</title>
+<desc id="d">여러 클라이언트가 하나의 MCP 서버를 통해 사내 시스템에 접근하고, 서버는 인증, 감사, 범위 제한을 담당한다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+
+<rect x="24" y="24" width="110" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="79" y="48" text-anchor="middle">클라이언트 A</text>
+<rect x="24" y="90" width="110" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="79" y="114" text-anchor="middle">클라이언트 B</text>
+<rect x="24" y="156" width="110" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="79" y="180" text-anchor="middle">클라이언트 C</text>
+
+<marker id="mi1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker>
+<line x1="134" y1="44" x2="270" y2="100" class="ln" marker-end="url(#mi1)"/>
+<line x1="134" y1="110" x2="270" y2="108" class="ln" marker-end="url(#mi1)"/>
+<line x1="134" y1="176" x2="270" y2="118" class="ln" marker-end="url(#mi1)"/>
+
+<rect x="270" y="56" width="180" height="108" rx="8" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="360" y="78" text-anchor="middle" fill="#f0a35e">MCP 서버</text>
+<text class="m" x="360" y="98" text-anchor="middle">인증</text>
+<text class="m" x="360" y="114" text-anchor="middle">감사 로그</text>
+<text class="m" x="360" y="130" text-anchor="middle">도구 범위 제한</text>
+
+<line x1="450" y1="110" x2="560" y2="110" class="ln" marker-end="url(#mi1)"/>
+
+<rect x="560" y="90" width="134" height="40" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="627" y="114" text-anchor="middle">사내 시스템</text>
+
+<text class="m" x="360" y="198" text-anchor="middle" fill="#768390">서버 하나가 여러 클라이언트의 진입점을 통일하고, 뒤쪽 시스템 접근 범위를 좁게 유지한다</text>
+</svg>

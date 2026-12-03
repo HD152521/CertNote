@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">스킬의 점진적 공개 — 항상 로드되는 것과 필요할 때만 로드되는 것</title>
+<desc id="d">스킬 이름과 한 줄 설명은 항상 컨텍스트에 로드되지만, 전체 지침과 번들 자료는 그 스킬이 실제로 호출될 때만 불러온다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none;stroke-dasharray:4 3}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+
+<rect x="24" y="24" width="672" height="40" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="360" y="49" text-anchor="middle">1단계 — 스킬 이름 + 한 줄 설명 : 항상 컨텍스트에 로드된다</text>
+
+<line x1="360" y1="64" x2="360" y2="88" class="ln"/>
+<text class="m" x="430" y="80" text-anchor="middle">모델이 필요하다고 판단하면 호출</text>
+
+<rect x="60" y="92" width="600" height="46" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="360" y="120" text-anchor="middle">2단계 — 스킬 전체 지침(SKILL.md) : 호출될 때만 로드된다</text>
+
+<line x1="360" y1="138" x2="360" y2="158" class="ln"/>
+
+<rect x="100" y="162" width="520" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="360" y="187" text-anchor="middle">3단계 — 번들 자료(스크립트·참조 문서) : 그 안에서도 필요한 것만 로드</text>
+</svg>
