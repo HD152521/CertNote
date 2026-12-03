@@ -24,7 +24,7 @@ export { certLevelLabel } from './category';
 import type { Section } from './category';
 // 공개 URL category(섹션 'aws'/'linux' 또는 'en'/레거시 'aws-certs')를 물리 디렉터리로 매핑.
 // 파일 읽기는 모두 이 함수를 통과하고, href/캐시키는 URL category를 그대로 유지한다.
-import { contentDirOf, isSection } from './category';
+import { contentDirOf, contentDirOfSection, isSection, DEFAULT_CATEGORY, SECTIONS } from './category';
 
 export interface CertMeta {
   slug: string;
@@ -222,6 +222,20 @@ export async function listCerts(category: string): Promise<CertMeta[]> {
   // 필터하지 않아(전체 반환) 대시보드·네비 등 13개 소비처의 기존 동작(linux 포함)이 그대로 유지된다.
   const filtered = isSection(category) ? metas.filter((m) => m.section === category) : metas;
   return filtered.sort((a, b) => a.order - b.order);
+}
+
+// 섹션은 두 갈래로 나뉜다: aws/linux/data는 레거시 DEFAULT_CATEGORY 폴더(content/aws-certs/)에
+// 공존하고, claude처럼 나중에 추가된 섹션은 자기 폴더(content/<section>/)를 쓴다. "사이트 전체
+// 트랙"이 필요한 자리(홈, 자격증 선택지, 검색 색인)는 listCerts(DEFAULT_CATEGORY) 한 번으로는
+// 자기 폴더 섹션을 놓친다 — 이 함수가 그 둘을 합친다. 콘텐츠가 비거나 폴더가 없는 섹션은
+// 조용히 빈 배열로 넘어간다(kubernetes·terraform처럼 아직 콘텐츠가 없는 섹션 대비).
+export async function listAllCerts(): Promise<CertMeta[]> {
+  const ownDirSections = SECTIONS.filter((s) => contentDirOfSection(s) !== DEFAULT_CATEGORY);
+  const [base, ...extras] = await Promise.all([
+    listCerts(DEFAULT_CATEGORY),
+    ...ownDirSections.map((s) => listCerts(s).catch(() => [] as CertMeta[])),
+  ]);
+  return [...base, ...extras.flat()];
 }
 
 export async function buildSearchIndex(category: string): Promise<SearchEntry[]> {
