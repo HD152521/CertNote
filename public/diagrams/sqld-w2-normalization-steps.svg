@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 220" width="740" height="220" role="img" aria-labelledby="t d">
+<title id="t">정규화 단계: 1NF → 2NF → 3NF → BCNF</title>
+<desc id="d">각 단계에서 없애는 문제(반복 그룹, 부분 함수 종속, 이행 함수 종속, 후보키 아닌 결정자)를 화살표로 이어 보여 준다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:700 15px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .rm{fill:#f0a35e;font:600 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.6;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="738" height="218" rx="8"/>
+<marker id="sqld-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="20" y="70" width="140" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="90" y="104" text-anchor="middle" fill="#6cb6ff">1NF</text>
+<line class="ln" x1="160" y1="98" x2="200" y2="98" marker-end="url(#sqld-arrow)"/>
+<text class="rm" x="180" y="60" text-anchor="middle">반복 그룹 제거</text>
+
+<rect x="200" y="70" width="140" height="56" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="270" y="104" text-anchor="middle" fill="#dcbdfb">2NF</text>
+<line class="ln" x1="340" y1="98" x2="380" y2="98" marker-end="url(#sqld-arrow)"/>
+<text class="rm" x="360" y="60" text-anchor="middle">부분 함수 종속 제거</text>
+
+<rect x="380" y="70" width="140" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="450" y="104" text-anchor="middle" fill="#f0a35e">3NF</text>
+<line class="ln" x1="520" y1="98" x2="560" y2="98" marker-end="url(#sqld-arrow)"/>
+<text class="rm" x="540" y="60" text-anchor="middle">이행 함수 종속 제거</text>
+
+<rect x="560" y="70" width="150" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="635" y="104" text-anchor="middle" fill="#8ddb8c">BCNF</text>
+
+<text class="m" x="90" y="150" text-anchor="middle">모든 속성이 원자값</text>
+<text class="m" x="270" y="150" text-anchor="middle">일반 속성이 주식별자</text>
+<text class="m" x="270" y="164" text-anchor="middle">전체에 종속</text>
+<text class="m" x="450" y="150" text-anchor="middle">일반 속성끼리</text>
+<text class="m" x="450" y="164" text-anchor="middle">종속이 없음</text>
+<text class="m" x="635" y="150" text-anchor="middle">후보키 아닌</text>
+<text class="m" x="635" y="164" text-anchor="middle">결정자가 없음</text>
+
+<text class="m" x="370" y="200" text-anchor="middle">※ 2NF 위반(부분 함수 종속)은 주식별자가 복합키일 때만 생긴다</text>
+</svg>

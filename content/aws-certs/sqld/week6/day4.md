@@ -20,6 +20,8 @@ KING (7839, MGR 없음)
                  └ SCOTT (7788) ── ADAMS
 ```
 
+![CONNECT BY PRIOR가 한 가지(KING→JONES→FORD→SMITH)를 타고 내려가며 LEVEL을 매기는 방식](/diagrams/sqld-w6-connect-by-tree.svg)
+
 - 이 구조를 한 번의 SELECT 로 위에서 아래로 훑는 문법이 계층형 질의다. Oracle 전용 문법이다.
 - 내일 볼 셀프 조인은 한 단계씩만 잇는다. 계층형 질의는 깊이와 관계없이 끝까지 따라간다.
 

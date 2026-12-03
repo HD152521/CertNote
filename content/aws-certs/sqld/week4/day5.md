@@ -190,6 +190,8 @@ ORA-03048: SQL reserved word 'ON' is not syntactically valid following '...(*) F
 
 방향은 `JOIN` 키워드를 기준으로 왼쪽 테이블·오른쪽 테이블을 가리킨다. 그 방향 쪽의 행이 짝이 없어도 모두 남는다.
 
+![INNER·LEFT OUTER·RIGHT OUTER·FULL OUTER JOIN 네 가지를 겹치는 두 원으로 비교](/diagrams/sqld-w4-ansi-joins.svg)
+
 ```sql
 SELECT D.DEPTNO, D.DNAME, E.ENAME
 FROM DEPT D LEFT OUTER JOIN EMP E ON D.DEPTNO = E.DEPTNO

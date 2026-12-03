@@ -21,6 +21,8 @@ CLERK         30   950          …
 …
 ```
 
+![행 형태 결과를 PIVOT 으로 열 형태로 바꾸고 UNPIVOT 으로 되돌리는 변환도](/diagrams/sqld-w7-pivot-transform.svg)
+
 - 행의 값(10, 20, 30)이 열의 이름이 되는 변환을 PIVOT 이라 부른다. 반대 방향이 UNPIVOT 이다.
 - Oracle 은 11g 부터 PIVOT·UNPIVOT 절을 지원한다. SQL Server 에도 PIVOT 이 있지만 IN 목록을 대괄호 열 이름으로 쓰는 등 문법이 다르다.
 

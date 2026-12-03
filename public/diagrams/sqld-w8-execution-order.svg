@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" role="img" aria-labelledby="t d">
+<title id="t">SELECT 문의 적힌 순서와 처리 순서</title>
+<desc id="d">SELECT 문은 SELECT·FROM·WHERE·GROUP BY·HAVING·ORDER BY 로 적지만, Oracle 은 FROM·WHERE·GROUP BY·HAVING·SELECT·ORDER BY 순서로 처리한다. SELECT 만 다섯 번째로 밀리고 나머지는 한 칸씩 당겨진다.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .h{fill:#768390;font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .lbl{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .n{fill:#768390;font:500 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .pt{stroke-width:1.5}
+</style>
+<rect class="bx" x="1" y="1" width="638" height="338" rx="8"/>
+
+<text class="h" x="150" y="28" text-anchor="middle">적는 순서</text>
+<text class="h" x="490" y="28" text-anchor="middle">처리 순서</text>
+
+<marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
+<marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+
+<!-- SELECT: 1 -> 5 (크게 밀림, 강조색) -->
+<line x1="155" y1="60" x2="485" y2="252" class="pt" stroke="#f0a35e" marker-end="url(#arr-r)"/>
+<!-- FROM: 2 -> 1 -->
+<line x1="155" y1="108" x2="485" y2="60" class="pt" stroke="#8ddb8c" marker-end="url(#arr-g)"/>
+<!-- WHERE: 3 -> 2 -->
+<line x1="155" y1="156" x2="485" y2="108" class="pt" stroke="#8ddb8c" marker-end="url(#arr-g)"/>
+<!-- GROUP BY: 4 -> 3 -->
+<line x1="155" y1="204" x2="485" y2="156" class="pt" stroke="#8ddb8c" marker-end="url(#arr-g)"/>
+<!-- HAVING: 5 -> 4 -->
+<line x1="155" y1="252" x2="485" y2="204" class="pt" stroke="#8ddb8c" marker-end="url(#arr-g)"/>
+<!-- ORDER BY: 6 -> 6 (그대로, 중립색) -->
+<line x1="155" y1="300" x2="485" y2="300" class="pt" stroke="#6a737d" marker-end="url(#arr-g)"/>
+
+<!-- 왼쪽: 적는 순서 라벨 -->
+<text class="n" x="60" y="64" text-anchor="start">1</text>
+<text class="lbl" x="150" y="64" text-anchor="end">SELECT</text>
+<text class="n" x="60" y="112" text-anchor="start">2</text>
+<text class="lbl" x="150" y="112" text-anchor="end">FROM</text>
+<text class="n" x="60" y="160" text-anchor="start">3</text>
+<text class="lbl" x="150" y="160" text-anchor="end">WHERE</text>
+<text class="n" x="60" y="208" text-anchor="start">4</text>
+<text class="lbl" x="150" y="208" text-anchor="end">GROUP BY</text>
+<text class="n" x="60" y="256" text-anchor="start">5</text>
+<text class="lbl" x="150" y="256" text-anchor="end">HAVING</text>
+<text class="n" x="60" y="304" text-anchor="start">6</text>
+<text class="lbl" x="150" y="304" text-anchor="end">ORDER BY</text>
+
+<!-- 오른쪽: 처리 순서 라벨 -->
+<text class="lbl" x="495" y="64" text-anchor="start">FROM</text>
+<text class="n" x="612" y="64" text-anchor="end">1</text>
+<text class="lbl" x="495" y="112" text-anchor="start">WHERE</text>
+<text class="n" x="612" y="112" text-anchor="end">2</text>
+<text class="lbl" x="495" y="160" text-anchor="start">GROUP BY</text>
+<text class="n" x="612" y="160" text-anchor="end">3</text>
+<text class="lbl" x="495" y="208" text-anchor="start">HAVING</text>
+<text class="n" x="612" y="208" text-anchor="end">4</text>
+<text class="lbl" x="495" y="256" text-anchor="start" fill="#f0a35e">SELECT</text>
+<text class="n" x="612" y="256" text-anchor="end" fill="#f0a35e">5</text>
+<text class="lbl" x="495" y="304" text-anchor="start">ORDER BY</text>
+<text class="n" x="612" y="304" text-anchor="end">6</text>
+
+<text class="n" x="320" y="326" text-anchor="middle" fill="#f0a35e">SELECT 만 다섯 번째로 밀리고, 나머지는 한 칸씩 당겨진다</text>
+</svg>

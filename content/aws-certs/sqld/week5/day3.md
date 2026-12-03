@@ -25,6 +25,10 @@
 | `INTERSECT` | 교집합 | 제거 | CLERK, MANAGER |
 | `MINUS` | 차집합 | 제거 | 10 − 20 = PRESIDENT |
 
+A·B 두 결과를 벤 다이어그램으로 겹쳐 그리면 각 연산자가 가져가는 영역이 눈에 들어온다.
+
+![집합 연산자 네 가지(UNION·UNION ALL·INTERSECT·MINUS)의 영역 비교](/diagrams/sqld-w5-set-operators.svg)
+
 ## UNION 과 UNION ALL
 
 ```sql

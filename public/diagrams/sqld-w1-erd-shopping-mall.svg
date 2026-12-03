@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t d">
+<title id="t">쇼핑몰 ERD 예시: 고객·주문·주문상품·상품</title>
+<desc id="d">고객이 주문을 하고, 주문은 주문상품으로 상품과 이어지는 네 엔터티의 관계도.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .ent{stroke-width:1.5}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="758" height="178" rx="8"/>
+<rect class="ent" x="30" y="60" width="130" height="60" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="95" y="95" text-anchor="middle" fill="#6cb6ff">고객</text>
+<line class="ln" x1="160" y1="90" x2="245" y2="90"/>
+<text class="m" x="202" y="80" text-anchor="middle">1</text>
+<text class="m" x="202" y="104" text-anchor="middle">M</text>
+<text class="m" x="202" y="60" text-anchor="middle">주문한다</text>
+<rect class="ent" x="245" y="60" width="130" height="60" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="310" y="95" text-anchor="middle" fill="#dcbdfb">주문</text>
+<line class="ln" x1="375" y1="90" x2="460" y2="90"/>
+<text class="m" x="417" y="80" text-anchor="middle">1</text>
+<text class="m" x="417" y="104" text-anchor="middle">M</text>
+<text class="m" x="417" y="60" text-anchor="middle">포함한다</text>
+<rect class="ent" x="460" y="60" width="150" height="60" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="535" y="88" text-anchor="middle" fill="#f0a35e">주문상품</text>
+<text class="m" x="535" y="106" text-anchor="middle">(교차 엔터티)</text>
+<line class="ln" x1="610" y1="90" x2="695" y2="90"/>
+<text class="m" x="652" y="80" text-anchor="middle">M</text>
+<text class="m" x="652" y="104" text-anchor="middle">1</text>
+<text class="m" x="652" y="60" text-anchor="middle">대상이다</text>
+<rect class="ent" x="695" y="60" width="55" height="60" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="722" y="95" text-anchor="middle" fill="#8ddb8c">상품</text>
+<text class="m" x="95" y="150" text-anchor="middle">고객 하나가 주문을 여럿 낸다</text>
+<text class="m" x="535" y="150" text-anchor="middle">주문상품이 주문·상품의 M:N을 1:M 둘로 해소한다</text>
+</svg>
