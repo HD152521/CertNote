@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t1 d1">
+<title id="t1">Assuming a role through STS</title>
+<desc id="d1">A principal calls sts:AssumeRole. Two doors must allow it: the caller identity policy and the role Trust Policy. STS then returns temporary credentials, and the role Permissions Policy limits what those credentials can do on the target resource.</desc>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a1)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g1)}
+  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+  .ln{stroke:#768390;stroke-width:1.4;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+<rect class="box" x="30" y="70" width="120" height="60" rx="6" stroke="#6cb6ff"/><text class="t" x="90" y="98" text-anchor="middle">Principal</text><text class="m" x="90" y="115" text-anchor="middle">User / Role</text><rect class="box" x="240" y="70" width="110" height="60" rx="6" stroke="#f0a35e"/><text class="t" x="295" y="105" text-anchor="middle">STS</text><rect class="box" x="440" y="70" width="130" height="60" rx="6" stroke="#8ddb8c"/><text class="t" x="505" y="98" text-anchor="middle">Temporary</text><text class="m" x="505" y="115" text-anchor="middle">credentials</text><rect class="box" x="640" y="70" width="90" height="60" rx="6" stroke="#6cb6ff"/><text class="t" x="685" y="105" text-anchor="middle">Resource</text><path class="go" d="M150 100H238"/><text class="m" x="194" y="90" text-anchor="middle">sts:AssumeRole</text><path class="go" d="M350 100H438"/><path class="go" d="M570 100H638"/><path class="dash" d="M190 106V176"/><path class="dash" d="M320 130V176"/><path class="dash" d="M605 106V176"/><rect class="box" x="125" y="176" width="130" height="30" rx="15" stroke="#6cb6ff"/><text class="m" x="190" y="195" text-anchor="middle" style="fill:#adbac7">Identity policy</text><rect class="box" x="280" y="176" width="110" height="30" rx="15" stroke="#f0a35e"/><text class="m" x="335" y="195" text-anchor="middle" style="fill:#adbac7">Trust Policy</text><rect class="box" x="520" y="176" width="170" height="30" rx="15" stroke="#8ddb8c"/><text class="m" x="605" y="195" text-anchor="middle" style="fill:#adbac7">Permissions Policy</text><text class="m" x="380" y="246" text-anchor="middle">cross-account: both sides must Allow sts:AssumeRole</text>
+</svg>

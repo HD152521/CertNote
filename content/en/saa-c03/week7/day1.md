@@ -43,6 +43,8 @@ t=45  : Worker-A finishes processing, attempts DeleteMessage
         → duplicate payment / duplicate email in the DB
 ```
 
+![A message is hidden for the visibility timeout after ReceiveMessage; DeleteMessage removes it, otherwise it becomes visible again, and once the receive count exceeds maxReceiveCount it moves to the DLQ.](/diagrams/en/saa-c03-w7-visibility-timeout.svg)
+
 This scenario is a perennial exam question in the form "if Lambda takes 60 seconds but visibility is 30 seconds, what happens?" The answer is always "duplicate processing," and the fix is one of three: ① set the visibility timeout longer than the processing time; ② extend it dynamically mid-processing with `ChangeMessageVisibility` (the heartbeat pattern for long jobs); ③ implement idempotency on the consumer side (e.g., record the message ID as a unique key in the DB).
 
 > ⚠️ **Pitfall**: It's easy to think "setting the visibility timeout long (e.g., 12 hours) is safe," but there's an opposite trap. If a consumer dies mid-processing, the message stays "invisible" and locked for 12 hours, so the retry only happens 12 hours later. Generally "estimated processing time × 2-3" is the right ballpark, and if there's any chance it takes longer, it's safer to extend dynamically with `ChangeMessageVisibility`.

@@ -6,6 +6,8 @@ S3 started in 2006 with a single storage class, but AWS realized early that a da
 
 ## Why the Minimum Storage Duration Trap Exists
 
+![Deleting or moving an object before the minimum storage duration ends is billed for the remaining period, while deleting it after the minimum is met is not](/diagrams/en/saa-c03-w10-min-duration.svg)
+
 Almost all of S3's low-cost classes carry a **minimum storage duration** — 30 days for Standard-IA and One Zone-IA, 90 days for Glacier Instant/Flexible, and 180 days for Deep Archive. If you delete an object or move it to another class earlier than this period, you're charged, like a penalty, for the storage of the remaining days. For example, if you delete an object placed in Standard-IA after just 10 days, you still pay for the remaining 20 days of storage.
 
 This looks like a "malicious trap," but it's actually **an inevitability created by the economic structure of low-cost classes**. The IA/Glacier family has cheap storage unit prices because AWS moves and repacks the data onto slower, denser (and therefore operationally cost-amortized) media. There's a fixed cost to placing and managing data in that tier, so AWS can only lower the unit price if it gets a promise that "you'll keep this here for at least this long." In other words, the minimum storage duration follows the same logic as Savings Plans giving "a discount in exchange for a commitment" — promise to keep the data a long time and the unit price gets cut.

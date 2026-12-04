@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 348" width="760" height="348" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">Request path with Shield, WAF, and the detection services</title>
+<desc id="dsc">A request from the internet passes Shield at layers 3 and 4 around CloudFront and the ALB, and WAF at layer 7 attached to CloudFront and the ALB, before reaching EC2. Detection services run beside the path: GuardDuty analyses CloudTrail, VPC Flow Logs and DNS logs, Inspector scans EC2, ECR and Lambda, and Macie scans S3.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="346" rx="8"/>
+<text class="m" x="24" y="34" text-anchor="start">prevent</text><rect x="168" y="62" width="364" height="114" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="5 4"/><text class="t" x="180" y="82" text-anchor="start" style="fill:#f0a35e">Shield · L3/L4</text><rect class="box" x="20" y="108" width="100" height="56" rx="6" stroke="#444c56"/><text class="t" x="70" y="141" text-anchor="middle">Internet</text><path class="go" d="M120 136 H188"/><rect class="box" x="190" y="108" width="120" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="250" y="141" text-anchor="middle">CloudFront</text><path class="go" d="M310 136 H388"/><rect class="box" x="390" y="108" width="120" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="450" y="141" text-anchor="middle">ALB</text><path class="go" d="M532 136 H588"/><rect class="box" x="590" y="108" width="130" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="655" y="141" text-anchor="middle">EC2</text><path d="M250 164 V196 M450 164 V196" stroke="#8ddb8c" stroke-width="1.5"/><rect class="box" x="200" y="196" width="100" height="32" rx="6" stroke="#8ddb8c"/><text class="t" x="250" y="217" text-anchor="middle">WAF · L7</text><rect class="box" x="400" y="196" width="100" height="32" rx="6" stroke="#8ddb8c"/><text class="t" x="450" y="217" text-anchor="middle">WAF · L7</text><text class="m" x="24" y="262" text-anchor="start">detect</text><rect class="box" x="24" y="272" width="228" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="138" y="297" text-anchor="middle">GuardDuty</text><text class="m" x="138" y="314" text-anchor="middle">CloudTrail · VPC Flow Logs · DNS</text><rect class="box" x="266" y="272" width="228" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="380" y="297" text-anchor="middle">Inspector</text><text class="m" x="380" y="314" text-anchor="middle">EC2 · ECR · Lambda</text><rect class="box" x="508" y="272" width="228" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="622" y="297" text-anchor="middle">Macie</text><text class="m" x="622" y="314" text-anchor="middle">S3</text>
+</svg>

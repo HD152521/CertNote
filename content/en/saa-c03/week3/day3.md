@@ -8,6 +8,8 @@ ELB, however, isn't a single thing. There's ALB (Application LB), NLB (Network L
 
 A load balancer's core job is to distribute incoming requests to one of several backend servers. The criterion for "which server to send it to" changes with the OSI layer.
 
+![ALB decides at L7 from host, path and headers, NLB at L4 from IP and port, and GLB at L3 by passing IP packets through an appliance chain.](/diagrams/saa-c03-w3-elb-osi-layers.svg)
+
 **L4 (Transport layer) load balancing**: Looks only at the source IP, destination IP, and port of the TCP/UDP packet. It never peers inside the HTTP headers. The decision is fast and latency is low. The catch: it can't distinguish "this request should go to `/api/users` and that one should go to `/static/`."
 
 **L7 (Application layer) load balancing**: Parses HTTP headers, URL paths, cookies, and query parameters to make routing decisions. The decision needs more CPU and time, but content-based routing becomes possible. It's essential in microservice architectures.
@@ -32,6 +34,8 @@ The range of routing rules ALB actually handles:
 6. Source IP:       route only a specific IP range to a specific TG
 7. Weighted:        A/B testing (TG-A 90%, TG-B 10%)
 ```
+
+![The ALB routes requests to a target group by host, path, header, query string, source IP or weight rules, and targets can be of type instance, ip, lambda or alb.](/diagrams/saa-c03-w3-alb-listener-rule-tg.svg)
 
 Of these, weighted routing is central to canary deployments and A/B testing. It's the pattern where you expose a new version to only 10% of traffic and, if there are no problems, ramp it up to 100%.
 
@@ -146,6 +150,8 @@ On success it's re-included (automatic recovery)
 |--|-----|-----|-----|
 | Default | **On** | **Off** | **Off** |
 | Extra cost | None | Cross-AZ data transfer cost | Cross-AZ data transfer cost |
+
+![With Cross-Zone off each AZ node sends only to its own AZ targets so uneven target counts give uneven load, while with it on every target gets an equal share.](/diagrams/saa-c03-w3-cross-zone.svg)
 
 When Cross-Zone Load Balancing is off, each of the NLB's per-AZ nodes distributes traffic only to targets in its own AZ. If AZ-a has 2 instances and AZ-b has 8, the AZ-a node splits 50/50 across only 2, while the AZ-b node distributes 12.5% each across 8. The overall result is an uneven distribution.
 

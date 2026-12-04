@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">메시징 서비스 선택: 네 가지 질문과 맞는 서비스</title>
+<desc id="dsc">한 명의 소비자가 처리하면 끝나는 일이면 SQS, 여러 시스템에 같은 이벤트를 배달해야 하면 SNS, 이벤트를 다시 읽어야 하면 Kinesis, 이벤트 모양으로 규칙에 따라 라우팅해야 하면 EventBridge를 고른다.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="m" x="180" y="26" text-anchor="middle">질문</text><text class="m" x="610" y="26" text-anchor="middle">서비스</text><rect class="box" x="24" y="40" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="70" text-anchor="middle">한 명이 처리하고 끝?</text><path class="go" d="M344 65 H420"/><rect class="box" x="422" y="40" width="150" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="497" y="70" text-anchor="middle">SQS</text><text class="t" x="590" y="70" text-anchor="start">점대점</text><rect class="box" x="24" y="102" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="132" text-anchor="middle">여러 시스템에 배달?</text><path class="go" d="M344 127 H420"/><rect class="box" x="422" y="102" width="150" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="497" y="132" text-anchor="middle">SNS</text><text class="t" x="590" y="132" text-anchor="start">팬아웃</text><rect class="box" x="24" y="164" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="194" text-anchor="middle">이벤트를 다시 읽어야 함?</text><path class="go" d="M344 189 H420"/><rect class="box" x="422" y="164" width="150" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="497" y="194" text-anchor="middle">Kinesis</text><text class="t" x="590" y="194" text-anchor="start">재생 가능한 스트림</text><rect class="box" x="24" y="226" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="256" text-anchor="middle">이벤트 모양으로 라우팅?</text><path class="go" d="M344 251 H420"/><rect class="box" x="422" y="226" width="150" height="50" rx="6" stroke="#adbac7"/><text class="t" x="497" y="256" text-anchor="middle">EventBridge</text><text class="t" x="590" y="256" text-anchor="start">규칙 기반 라우팅</text>
+</svg>

@@ -25,6 +25,8 @@ Standard는 각 상태 전환이 "exactly-once" 의미론을 보장한다. 결�
 
 ### 핵심 상태 타입
 
+![Task 에는 Retry 와 보상 경로로 가는 Catch 가 있고, Choice 가 Parallel 또는 Map 으로 분기한 뒤 합쳐져 끝나는 Step Functions 상태 머신 예시다.](/diagrams/saa-c03-w6-sfn-state-flow.svg)
+
 **Task 상태**: Lambda 호출, ECS 태스크 시작, DynamoDB 쓰기, SQS 메시지 전송, SageMaker 훈련 등 실제 작업을 수행한다. SDK Integration으로 200개 이상의 AWS 서비스를 직접 호출 가능해서 Lambda 없이도 AWS 서비스를 조합할 수 있다.
 
 **Choice 상태**: 조건 분기. 특정 값에 따라 다른 상태로 전이한다. `if-else`의 선언적 표현.

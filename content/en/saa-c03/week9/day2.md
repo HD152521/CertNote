@@ -32,6 +32,8 @@ Integrity validation alone only "detects" tampering — it doesn't "prevent" it.
 
 ## Organization Trail: Multi-Account Auditing in One Shot
 
+![Management and data events flow through a Trail to S3 and CloudWatch Logs, and an Organization Trail gathers all member accounts into the Log Archive account S3 bucket](/diagrams/saa-c03-w9-trail-scope.svg)
+
 In a multi-account environment growing to tens or hundreds of accounts, "creating a Trail per account and managing each separately" is an operational nightmare. Forget the Trail setup whenever a new account appears and that account becomes an audit blind spot. **Organization Trail** solves this. Create a Trail once from the AWS Organizations management account (or a delegated administrator account) and events from every member account in the org are automatically included, and accounts added later automatically join too.
 
 The key to this design is that **member accounts can't turn off or delete this Trail**. The Organization Trail is owned by the management account, so member-account permissions can't touch it. This structurally prevents the incident of "each team turning off audit logging for their own account." Logs are usually centralized into an S3 bucket in a dedicated **Log Archive account**, and by attaching Object Lock and a Lifecycle policy (move old logs to Glacier Deep Archive) to that bucket you achieve 7+ years of compliance retention cost-effectively.
@@ -47,6 +49,8 @@ This comes from the recognition that "gathering logs" and "making logs analyzabl
 > 💡 **Related theory**: CloudTrail Lake is one instance of the "schema-on-read" analysis paradigm. A traditional database defines the schema before inserting data (schema-on-write), but a data lake stores raw data first and applies the schema at query time. This is the key to gathering diverse sources (CloudTrail, Config, third-party) in one place without normalizing them in advance, then querying later from whatever angle you need. Athena, BigQuery, and Snowflake are all of this lineage, and CloudTrail Lake is a managed version specialized for audit logs.
 
 ## CloudTrail vs Config vs VPC Flow Logs: The Division of Labor Among Three Logs
+
+![CloudTrail records who did what, Config records what state a resource is in now, and VPC Flow Logs records what traffic flowed: three logs, three different questions](/diagrams/en/saa-c03-w9-trail-config-flowlogs.svg)
 
 The most frequent trap on the SAA exam is distinguishing these three. All three are "logs," but they answer completely different questions.
 

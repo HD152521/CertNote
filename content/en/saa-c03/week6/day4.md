@@ -40,6 +40,8 @@ Amazon Elastic Container Service (ECS) is AWS's own container orchestrator, laun
 
 ### ECS Core Concepts
 
+![A Cluster holds Services, each Service keeps N Tasks running from a Task Definition blueprint, each Task holds containers, and the Cluster's capacity comes from EC2 instances or Fargate.](/diagrams/saa-c03-w6-ecs-hierarchy.svg)
+
 **Task Definition**: A blueprint, defined in JSON, for how to run containers. It contains one or more containers and specifies each container's image, CPU, memory, ports, environment variables, volume mounts, logging configuration, and IAM role. It supports versioning (Revisions), and deployments are managed by Task Definition Revision number.
 
 **Task**: A running instance of a Task Definition. One or more containers run together, sharing the same network and storage. It corresponds to a Kubernetes **Pod**.
@@ -135,6 +137,8 @@ In ECS, IAM permissions are split into two layers. Confusing the two causes perm
        ▼
 [ AWS services ]
 ```
+
+![The Task Execution Role is used by the ECS agent to pull images, send logs and read secrets, while the Task Role is used by the application code in the container to call S3, DynamoDB, SNS and SQS.](/diagrams/en/saa-c03-w6-task-role-vs-execution-role.svg)
 
 > ⚠️ **Trap — EC2 Instance Profile contamination**: When you run ECS with the EC2 Launch Type, an EC2 Instance Profile also exists. If no Task Role is set, the AWS SDK inside the container can use the Instance Profile's credentials. In that case every task on the same host gets the same instance permissions, which violates the Principle of Least Privilege. Always set a Task Role tailored to each service, and control things so that credentials are issued only through the ECS agent metadata endpoint (`169.254.170.2`). Fargate has no Instance Profile at all, so this problem does not occur.
 

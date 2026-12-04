@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d">
+<title id="t">Example Step Functions state machine</title>
+<desc id="d">An example state machine: a Task runs, with Retry on the Task and a Catch route to a compensation task. A Choice state branches to either a Parallel state running several branches at once, or a Map state that repeats the same work for each item of an array. The paths join and end.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<circle cx="30" cy="122" r="10" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text class="m" x="30" y="100" text-anchor="middle">Start</text>
+<path class="go" d="M40 122 H78"/>
+<rect class="box" x="80" y="98" width="90" height="48" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="125" y="127" text-anchor="middle">Task</text>
+<path class="go" d="M105 98 C105 68 145 68 145 96"/>
+<text class="m" x="125" y="62" text-anchor="middle">Retry</text>
+<path class="go" d="M170 122 H210"/>
+<path class="box" d="M250 84 L292 122 L250 160 L208 122 Z" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="250" y="127" text-anchor="middle">Choice</text>
+<path class="og" d="M250 84 V52 H328"/>
+<text class="m" x="262" y="70" text-anchor="start">if</text>
+<path class="og" d="M250 160 V188 H328"/>
+<text class="m" x="262" y="180" text-anchor="start">else</text>
+<rect class="box" x="330" y="22" width="200" height="86" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="430" y="44" text-anchor="middle">Parallel</text>
+<rect class="box" x="344" y="58" width="82" height="36" rx="6" stroke="#444c56"/>
+<text class="t" x="385" y="81" text-anchor="middle">Task</text>
+<rect class="box" x="434" y="58" width="82" height="36" rx="6" stroke="#444c56"/>
+<text class="t" x="475" y="81" text-anchor="middle">Task</text>
+<rect class="box" x="330" y="146" width="200" height="86" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="430" y="168" text-anchor="middle">Map</text>
+<rect class="box" x="364" y="184" width="132" height="36" rx="6" stroke="#444c56"/>
+<text class="t" x="430" y="207" text-anchor="middle">Task per item</text>
+<path d="M530 65 H566 V120" stroke="#768390" stroke-width="1.8" fill="none"/>
+<path d="M530 189 H566 V122" stroke="#768390" stroke-width="1.8" fill="none"/>
+<path class="go" d="M566 122 H590"/>
+<rect class="box" x="592" y="98" width="90" height="48" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="637" y="127" text-anchor="middle">Task</text>
+<path class="go" d="M682 122 H700"/>
+<circle cx="714" cy="122" r="10" fill="#2d333b" stroke="#768390" stroke-width="2.5"/>
+<text class="m" x="714" y="100" text-anchor="middle">End</text>
+<path class="og" d="M125 146 V264"/>
+<text class="m" x="134" y="210" text-anchor="start">Catch</text>
+<rect class="box" x="60" y="266" width="130" height="44" rx="6" stroke="#f0a35e"/>
+<text class="t" x="125" y="293" text-anchor="middle">Compensate</text>
+</svg>

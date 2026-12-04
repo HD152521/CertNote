@@ -16,6 +16,8 @@ An Availability Zone (AZ) is not a logical concept but **a physically separated 
 
 ## The Principle by Which a Gateway Endpoint Drives NAT Cost to Zero
 
+![Through a NAT Gateway you pay an hourly fee plus per-GB processing, while an S3 Gateway Endpoint routes straight to S3 over the AWS backbone at no charge](/diagrams/en/saa-c03-w10-nat-vs-gateway-endpoint.svg)
+
 Consider an EC2 in a private subnet accessing S3. A private subnet can't go out directly through the internet gateway, so it usually reaches S3 through a **NAT Gateway** over the internet. But this path has two layers of cost — the NAT Gateway's hourly charge + a per-GB processing charge for data passing through the NAT. Reading and writing large amounts of data to S3 makes NAT processing cost explode.
 
 An **S3 Gateway Endpoint** bypasses this path entirely. When you create a Gateway Endpoint, a special route (a prefix list) to S3 is added to the VPC's **route table**, so S3 traffic flows **directly to S3 over the AWS internal backbone**, not through a NAT or internet gateway. Since it doesn't traverse the internet, NAT processing cost becomes zero, and since traffic doesn't leave the AWS network, no data transfer charge is incurred either. Crucially, the **Gateway Endpoint itself is completely free** — no hourly charge, no GB charge. Only two services, S3 and DynamoDB, provide this free Gateway Endpoint.

@@ -20,6 +20,8 @@ Week 7 내내 우리가 본 네 가지 서비스 — SQS, SNS, EventBridge, Kine
 
 같은 "메시징"이라도 **at-least-once vs exactly-once**, **순서 보장 vs 무관**, **메시지 영속성 vs 일회성**, **fanout 1:N vs point-to-point** 네 축으로 분류하면 모든 메시징 시스템이 그 좌표 위 한 점이다. Kafka는 (at-least-once, partition 내 순서, replayable, 1:N), SQS Standard는 (at-least-once, 순서 없음, consume 후 삭제, 1:1), SNS는 (best-effort, 순서 없음, 일회성, 1:N), SQS FIFO는 (exactly-once-ish, group 내 순서, 1:1), EventBridge는 (at-least-once, 순서 없음, rule 기반 fanout). 이 좌표를 그리면 시험 시나리오 키워드가 어디로 가는지 보인다.
 
+![한 명이 처리하면 SQS, 여러 시스템에 배달하면 SNS, 이벤트를 다시 읽어야 하면 Kinesis, 이벤트 모양으로 라우팅하면 EventBridge를 고른다.](/diagrams/saa-c03-w7-messaging-decision.svg)
+
 ## 첫째 축: "한 명이 처리"인가 "여러 명에게 배달"인가
 
 가장 먼저 묻는 질문이다. 메시지가 들어왔을 때 단 하나의 소비자가 처리해서 끝나는 일인지(점대점), 아니면 여러 시스템이 같은 사건을 듣고 각자 다른 행동을 해야 하는지(팬아웃).

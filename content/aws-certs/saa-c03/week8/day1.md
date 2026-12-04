@@ -47,6 +47,8 @@ KMS의 `Encrypt` API는 한 번에 최대 **4KB** 까지만 데이터를 받는�
 4) plaintext DEK zero-out
 ```
 
+![앱이 KMS GenerateDataKey로 평문 DEK와 암호화된 DEK를 받아 평문 DEK로 데이터를 암호화한 뒤 지우고, 암호문과 암호화된 DEK를 함께 저장한다.](/diagrams/saa-c03-w8-envelope-encryption.svg)
+
 핵심 통찰은 두 가지다. 첫째, **KMS 호출은 "키 한 번" 만 일어나고 실제 데이터 암호화는 앱이 빠른 대칭 키로 직접** 한다. 그래서 4MB든 4TB든 KMS 호출은 한 번뿐이다. 둘째, **plaintext DEK는 디스크에 절대 저장되지 않는다**. encrypted DEK만 데이터와 함께 저장되므로, 디스크가 통째로 유출돼도 KMS Decrypt 권한이 없으면 복호화할 수 없다.
 
 S3, EBS, RDS, DynamoDB 모두 내부적으로 이 패턴을 쓴다. 사용자는 그냥 "SSE-KMS 켜겠습니다"만 하면 끝이지만, 내부에서는 객체마다(또는 청크마다) DEK를 생성하고 봉투로 감싸는 동작이 일어나고 있다. 2020년 4월 출시된 **S3 Bucket Keys** 는 봉투 암호화를 한 단계 더 최적화한 것으로, "객체마다 KMS GenerateDataKey를 부르지 말고, 버킷 단위로 짧은 시간(약 1주) 동안 같은 중간 키를 재사용하자"는 아이디어다. 이걸 켜면 SSE-KMS 사용 시 KMS 호출 비용이 최대 99% 감소한다. 시험에 "SSE-KMS 비용 절감"이라는 키워드가 보이면 Bucket Keys가 정답이다.

@@ -16,6 +16,8 @@ Today we cover the real difference between SG and NACL, and VPC Flow Logs, which
    [ EC2 Instance ]
 ```
 
+![A packet must be allowed by both the subnet-level NACL and the ENI-level security group to reach EC2; the stateful SG passes replies automatically while the stateless NACL needs a rule for them too.](/diagrams/en/saa-c03-w2-sg-nacl-layers.svg)
+
 An incoming packet must pass through NACL → SG in that order to arrive. An outgoing packet takes the reverse order. Both firewalls must allow the traffic for communication to happen. This is an *AND* condition, and if either one denies, the packet is dropped. That the two firewalls are combined with *AND* rather than *OR* is the essence of Defense in Depth.
 
 > 💡 **Related theory**: The serial placement of the two firewalls is a direct implementation of the *layered firewall architecture* recommended in NIST SP 800-41 (Guidelines on Firewalls). An external perimeter firewall (stateless, similar to NACL) combined with a host-based firewall (stateful, similar to SG) means that even if a single line of defense is breached, the next layer blocks it. The same model has been operated for decades in on-premises data centers as the *DMZ + internal firewall* pattern. AWS built it automatically into the VPC abstraction.

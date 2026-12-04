@@ -72,6 +72,8 @@ BPA를 계정 수준(AWS 계정 전체)에서 활성화하면, 계정 내 모든
 
 암호화는 **누가 암호화 키를 통제하는가**로 구분한다. 알고리즘(AES-256)은 모두 동일하다.
 
+![SSE-S3 와 SSE-KMS 는 AWS 가 키를 쥐고 S3 에서, SSE-C 는 고객이 요청 헤더로 보낸 키로 S3 에서, CSE 는 고객 키로 클라이언트에서 암호화한다.](/diagrams/saa-c03-w4-encryption-key-owner.svg)
+
 ### SSE-S3: AWS가 모두 관리
 
 ```

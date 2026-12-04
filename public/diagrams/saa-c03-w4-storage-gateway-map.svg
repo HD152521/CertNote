@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="t11 d11">
+<title id="t11">Storage Gateway types and their AWS backends</title>
+<desc id="d11">On-premises clients reach AWS through four gateways: S3 File Gateway maps NFS or SMB to S3, FSx File Gateway maps SMB to FSx for Windows File Server, Volume Gateway maps iSCSI to S3 and EBS snapshots, and Tape Gateway maps iSCSI VTL to S3 or Glacier.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#arb)}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="348" rx="8"/>
+<text class="m" x="115" y="34" text-anchor="middle">On-premises</text><text class="m" x="380" y="34" text-anchor="middle">Storage Gateway</text><text class="m" x="630" y="34" text-anchor="middle">AWS</text><rect class="box" x="30" y="52" width="170" height="52" rx="6" stroke="#444c56"/><text class="t" x="115" y="83" text-anchor="middle">NFS / SMB</text><path class="go" d="M200 78 H278"/><rect class="box" x="280" y="52" width="200" height="52" rx="6" stroke="#f0a35e"/><text class="t" x="380" y="83" text-anchor="middle">S3 File Gateway</text><path class="go" d="M480 78 H538"/><rect class="box" x="540" y="52" width="196" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="638" y="83" text-anchor="middle">S3</text><rect class="box" x="30" y="126" width="170" height="52" rx="6" stroke="#444c56"/><text class="t" x="115" y="157" text-anchor="middle">SMB</text><path class="go" d="M200 152 H278"/><rect class="box" x="280" y="126" width="200" height="52" rx="6" stroke="#f0a35e"/><text class="t" x="380" y="157" text-anchor="middle">FSx File Gateway</text><path class="go" d="M480 152 H538"/><rect class="box" x="540" y="126" width="196" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="638" y="157" text-anchor="middle">FSx for Windows File Server</text><rect class="box" x="30" y="200" width="170" height="52" rx="6" stroke="#444c56"/><text class="t" x="115" y="231" text-anchor="middle">iSCSI</text><path class="go" d="M200 226 H278"/><rect class="box" x="280" y="200" width="200" height="52" rx="6" stroke="#f0a35e"/><text class="t" x="380" y="231" text-anchor="middle">Volume Gateway</text><path class="go" d="M480 226 H538"/><rect class="box" x="540" y="200" width="196" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="638" y="231" text-anchor="middle">S3 + EBS snapshots</text><rect class="box" x="30" y="274" width="170" height="52" rx="6" stroke="#444c56"/><text class="t" x="115" y="305" text-anchor="middle">iSCSI VTL</text><path class="go" d="M200 300 H278"/><rect class="box" x="280" y="274" width="200" height="52" rx="6" stroke="#f0a35e"/><text class="t" x="380" y="305" text-anchor="middle">Tape Gateway</text><path class="go" d="M480 300 H538"/><rect class="box" x="540" y="274" width="196" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="638" y="305" text-anchor="middle">S3 / Glacier</text>
+</svg>

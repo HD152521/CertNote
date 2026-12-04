@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 295" width="760" height="295" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">Envelope encryption with a KMS key and data keys</title>
+<desc id="dsc">The app calls GenerateDataKey on a KMS key and gets a plaintext data key (DEK) and an encrypted DEK. It encrypts the data with the plaintext DEK using AES-256-GCM, then zeroes the plaintext DEK out. The ciphertext and the encrypted DEK are stored together in S3. To decrypt, the encrypted DEK is sent to KMS Decrypt to get the plaintext DEK back.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="293" rx="8"/>
+<rect class="box" x="20" y="110" width="100" height="70" rx="6" stroke="#f0a35e"/><text class="t" x="70" y="142" text-anchor="middle">KMS</text><text class="m" x="70" y="159" text-anchor="middle">CMK</text><path class="or" d="M120 145 C170 145 190 75 248 75"/><path class="or" d="M120 145 C170 145 190 215 248 215"/><text class="m" x="70" y="100" text-anchor="middle">GenerateDataKey</text><rect class="box" x="250" y="50" width="150" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="325" y="80" text-anchor="middle">plaintext DEK</text><text class="m" x="325" y="120" text-anchor="middle">use once, then zero-out</text><rect class="box" x="250" y="190" width="150" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="325" y="220" text-anchor="middle">encrypted DEK</text><path class="go" d="M400 75 H478"/><rect class="box" x="480" y="50" width="120" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="540" y="80" text-anchor="middle">AES-256-GCM</text><path class="go" d="M600 75 C625 75 625 125 638 125"/><text class="m" x="612" y="62" text-anchor="start">ciphertext</text><path class="gr" d="M400 215 C560 215 600 175 638 175"/><rect class="box" x="640" y="100" width="100" height="100" rx="6" stroke="#8ddb8c"/><text class="t" x="690" y="142" text-anchor="middle">S3</text><text class="m" x="690" y="162" text-anchor="middle">ciphertext</text><text class="m" x="690" y="180" text-anchor="middle">encrypted DEK</text><text class="m" x="380" y="274" text-anchor="middle">Decrypt: encrypted DEK → KMS Decrypt → plaintext DEK → decrypt data</text>
+</svg>

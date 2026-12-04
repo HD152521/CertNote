@@ -126,6 +126,8 @@ Two minutes is enough time to save a checkpoint, return an SQS message to the qu
 
 A Placement Group gives AWS a hint about how to physically place instances.
 
+![The three placement group types: Cluster packs instances into the same rack, Spread puts each instance in its own rack, and Partition gives each partition its own set of racks.](/diagrams/saa-c03-w3-placement-groups.svg)
+
 A **Cluster Placement Group** places all instances in the same rack or adjacent racks to minimize network latency. Inter-instance latency drops to the tens-of-μs level, and up to 100Gbps Enhanced Networking is enabled. HPC (High Performance Computing) MPI (Message Passing Interface)-based parallel computation requires this layout. The downside is that a single hardware failure can affect the entire cluster.
 
 A **Spread Placement Group** places each instance on a physically different rack. A rack-level hardware failure affects at most one instance. It has a limit of 7 instances per AZ, so it's used to isolate a small number of mission-critical instances (ZooKeeper nodes, Kafka broker leaders, etc.).

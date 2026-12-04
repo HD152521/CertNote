@@ -66,6 +66,8 @@ Conditions for a Public subnet:
 3. SG/NACL allow
 ```
 
+![Inside one VPC, each Availability Zone has a public and a private subnet; only the public subnets have a route to the Internet Gateway.](/diagrams/saa-c03-w2-vpc-subnet-layout.svg)
+
 All three must be satisfied to communicate with the outside. If even one is missing, it won't work. When troubleshooting, this 3-item checklist is the fastest diagnosis.
 
 > ⚠️ **Pitfall**: It's easy to mistakenly believe there's a separate "Public subnet" object, but that's only how the AWS console UI displays it; in reality it's determined by the combination of the IGW route in the route table + the instance's Public IP. On the exam, a question like "how do you change a Public subnet to Private via route table changes?" comes up, and the answer is "change the default route (`0.0.0.0/0`) to a NAT GW." However, the Public IP of an already-running instance won't change, so to truly isolate it you must also release the EIP and turn off Auto-assign Public IP.
@@ -85,6 +87,8 @@ Destination          Target
 172.16.0.0/12        tgw-xxxxx          ← Transit Gateway
 0.0.0.0/0            vgw-xxxxx          ← Site-to-Site VPN
 ```
+
+![A public subnet route table has local plus 0.0.0.0/0 to the IGW, while a private subnet has only local (optionally 0.0.0.0/0 to a NAT) and no IGW route.](/diagrams/saa-c03-w2-route-table-compare.svg)
 
 The **Longest Prefix Match** rule applies. The more specific (longer prefix) route wins. For example, if both `10.0.0.0/8 → tgw-xx` and `10.0.5.0/24 → nat-xx` exist at once, the `/24` wins.
 

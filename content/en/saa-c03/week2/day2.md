@@ -51,6 +51,8 @@ The IGW is bidirectional, but a Private instance only wants **outbound** (e.g., 
 Internet
 ```
 
+![An EC2 instance in a private subnet goes out through a NAT Gateway with an Elastic IP in the public subnet and then the IGW; replies return along the same path](/diagrams/saa-c03-w2-nat-outbound-path.svg)
+
 Key points:
 
 1. **The NAT GW sits in a Public subnet** (it itself needs a route to the IGW).

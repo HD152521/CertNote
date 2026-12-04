@@ -6,6 +6,8 @@ This article follows how X-Ray reconstructs the entire journey of one request in
 
 ## How X-Ray Stitches Fragmented Logs Into One Journey
 
+![A trace ID issued at the entry point travels in the X-Amzn-Trace-Id header through each service, forming a tree of segments and subsegments and the Service Map](/diagrams/saa-c03-w9-xray-trace.svg)
+
 The core idea of distributed tracing is surprisingly simple. At the first point where a request enters the system, issue a unique **Trace ID**, and make that ID follow the request through every service it passes through. Each service records the segment it handled as "one fragment of this Trace ID." Later, when you gather the fragments carrying the same Trace ID in time order, the scattered logs are reconstructed into a single continuous journey.
 
 In X-Ray's terminology, this fragment is a **Segment**. The entire work of one service (say, a Lambda function) from receiving a request to returning a response is a single Segment, and within it, external calls (a DynamoDB query, an HTTP request) are broken down further into **Subsegments**. So a single trace becomes a tree structure like `Segment(API GW) → Segment(Lambda) → Subsegment(DynamoDB) + Subsegment(external API)`. Each node carries a start time, duration, and error status, so "Lambda is 200ms but the external-API Subsegment inside it is 2.8 seconds" becomes visible at a glance.

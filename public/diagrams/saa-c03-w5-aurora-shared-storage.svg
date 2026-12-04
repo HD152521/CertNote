@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t d">
+<title id="t">Aurora shared distributed storage</title>
+<desc id="d">Aurora compute instances, one Writer and Readers, sit on top of one shared storage layer. The storage keeps 6 copies spread over 3 AZs, 2 copies per AZ. A write needs 4 of 6 copies to acknowledge and a read needs 3 of 6.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start">Compute</text>
+<rect class="box" x="60" y="50" width="150" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="135" y="81" text-anchor="middle">Writer</text>
+<rect class="box" x="300" y="50" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="375" y="81" text-anchor="middle">Reader</text>
+<rect class="box" x="540" y="50" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="615" y="81" text-anchor="middle">Reader</text>
+<rect x="20" y="140" width="720" height="200" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="36" y="164" text-anchor="start" style="fill:#6cb6ff">Shared distributed storage</text>
+<rect class="box" x="40" y="180" width="200" height="104" rx="8" stroke="#444c56"/>
+<text class="t" x="140" y="202" text-anchor="middle">AZ-a</text>
+<rect class="box" x="54" y="216" width="82" height="40" rx="6" stroke="#f0a35e"/>
+<text class="t" x="95" y="241" text-anchor="middle">Copy 1</text>
+<rect class="box" x="144" y="216" width="82" height="40" rx="6" stroke="#f0a35e"/>
+<text class="t" x="185" y="241" text-anchor="middle">Copy 2</text>
+<text class="m" x="140" y="276" text-anchor="start"></text>
+<rect class="box" x="280" y="180" width="200" height="104" rx="8" stroke="#444c56"/>
+<text class="t" x="380" y="202" text-anchor="middle">AZ-b</text>
+<rect class="box" x="294" y="216" width="82" height="40" rx="6" stroke="#f0a35e"/>
+<text class="t" x="335" y="241" text-anchor="middle">Copy 3</text>
+<rect class="box" x="384" y="216" width="82" height="40" rx="6" stroke="#f0a35e"/>
+<text class="t" x="425" y="241" text-anchor="middle">Copy 4</text>
+<text class="m" x="380" y="276" text-anchor="start"></text>
+<rect class="box" x="520" y="180" width="200" height="104" rx="8" stroke="#444c56"/>
+<text class="t" x="620" y="202" text-anchor="middle">AZ-c</text>
+<rect class="box" x="534" y="216" width="82" height="40" rx="6" stroke="#f0a35e"/>
+<text class="t" x="575" y="241" text-anchor="middle">Copy 5</text>
+<rect class="box" x="624" y="216" width="82" height="40" rx="6" stroke="#f0a35e"/>
+<text class="t" x="665" y="241" text-anchor="middle">Copy 6</text>
+<text class="m" x="620" y="276" text-anchor="start"></text>
+<path class="go" d="M135 102 V138"/>
+<path class="go" d="M375 102 V138"/>
+<path class="go" d="M615 102 V138"/>
+<text class="m" x="36" y="312" text-anchor="start" style="fill:#adbac7">write: 4 of 6 copies</text>
+<text class="m" x="36" y="330" text-anchor="start" style="fill:#adbac7">read: 3 of 6 copies</text>
+<text class="m" x="724" y="330" text-anchor="end">6 copies = 3 AZ x 2</text>
+</svg>

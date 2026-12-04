@@ -12,6 +12,8 @@ AWS의 마이그레이션 전략은 **7R**로 정리된다 — Retire(폐기), R
 
 ## DMS: 다운타임이라는 적을 CDC로 무력화한다
 
+![DMS는 원본이 계속 가동되는 동안 Full Load로 현재 데이터를 복사하고 CDC로 변경분을 지속 적용한 뒤 Cutover로 애플리케이션 연결을 대상으로 전환한다.](/diagrams/saa-c03-w11-dms-cdc.svg)
+
 데이터베이스 마이그레이션의 진짜 어려움은 데이터 복사 자체가 아니라 **복사하는 동안에도 원본이 계속 변한다**는 점이다. 수백 GB를 복사하는 몇 시간 동안 운영 DB를 멈출 수는 없으니, 복사가 끝나면 그 사이 쌓인 변경분을 따라잡아야 한다. **DMS(Database Migration Service)**는 이를 **Full Load + CDC(Change Data Capture)**로 푼다. 먼저 현재 데이터를 통째로 복사(Full Load)하고, 그 사이와 이후의 변경을 원본 DB의 트랜잭션 로그에서 읽어 지속적으로 대상에 적용(CDC)한다. 원본과 대상이 거의 실시간으로 동기화된 상태가 되면, 그 순간 애플리케이션 연결만 대상으로 전환하면 된다 — 다운타임이 수 분 이내로 줄어든다.
 
 DMS는 두 종류의 마이그레이션을 다룬다. **Homogeneous(같은 엔진)** — Oracle→Oracle, MySQL→MySQL은 스키마가 그대로라 DMS만으로 충분하다. **Heterogeneous(다른 엔진)** — Oracle→Aurora PostgreSQL처럼 엔진이 바뀌면, 테이블 구조·저장 프로시저·데이터 타입이 호환되지 않으므로 **SCT(Schema Conversion Tool)**로 먼저 스키마와 코드를 변환한 뒤 DMS로 데이터를 옮긴다.
@@ -21,6 +23,8 @@ CDC가 "원본 DB에 부하를 거의 주지 않으면서" 변경을 잡아내�
 **사례**: Amazon 내부적으로 2018~2019년에 걸쳐 수천 개의 Oracle 데이터베이스를 Aurora·DynamoDB·RDS로 옮긴 "Oracle 탈출" 프로젝트가 유명하다. 핵심은 단순 lift가 아니라 워크로드별로 맞는 엔진을 골라(관계형은 Aurora, 키-값은 DynamoDB) SCT로 스키마를 변환하고 DMS로 데이터를 옮긴 것이다. 교훈은 두 가지다. 첫째, 대규모 Heterogeneous 마이그레이션의 비용 대부분은 데이터 이동이 아니라 **저장 프로시저·트리거·엔진 고유 SQL의 재작성**에 들어간다 — Oracle PL/SQL을 PostgreSQL PL/pgSQL로 옮기는 수작업이 병목이었다. 둘째, "DB 엔진 종속(lock-in)을 끊는" 것 자체가 장기 비용·라이선스를 크게 줄이는 전략적 가치가 있었다. 시험에서 "Oracle→Aurora PostgreSQL, 다운타임 최소"가 보이면 SCT + DMS(Full Load + CDC)가 반사적 정답이다.
 
 ## Snow vs DataSync: 네트워크 대역폭이라는 물리 법칙
+
+![데이터량을 회선 속도로 나눈 전송 시간으로 가르며, 네트워크가 충분하면 DataSync로 온라인 전송하고 시간 안에 못 보내면 Snow 장비를 물리적으로 배송한다.](/diagrams/saa-c03-w11-snow-vs-datasync.svg)
 
 대용량 데이터를 옮길 때의 적은 **네트워크**다. 여기엔 피할 수 없는 산수가 있다 — 데이터량과 가용 대역폭이 전송 시간을 결정하고, 어떤 시점을 넘으면 **데이터를 물리적으로 트럭에 실어 보내는 게 인터넷으로 보내는 것보다 빠르다**. 100TB를 100Mbps 회선으로 보내면 이론상 90일이 넘게 걸린다(실효 대역폭은 더 낮다). 같은 데이터를 Snowball에 담아 택배로 보내면 며칠이면 된다. 이 손익분기점이 Snow와 DataSync를 가르는 경계다.
 

@@ -16,6 +16,8 @@
 
 ## Gateway Endpoint가 NAT 비용을 0으로 만드는 원리
 
+![NAT Gateway를 거치면 시간당 요금과 GB당 처리 요금이 들지만, S3 Gateway Endpoint는 라우팅 테이블 경로로 AWS 백본을 통해 요금 없이 S3에 직접 간다](/diagrams/saa-c03-w10-nat-vs-gateway-endpoint.svg)
+
 프라이빗 서브넷의 EC2가 S3에 접근하는 상황을 가정한다. 프라이빗 서브넷은 인터넷 게이트웨이로 직접 나갈 수 없으므로, 보통 **NAT Gateway**를 거쳐 인터넷을 통해 S3에 도달한다. 그런데 이 경로엔 두 겹의 비용이 있다 — NAT Gateway의 시간당 요금 + NAT를 통과하는 데이터의 GB당 처리 요금. S3로 대량의 데이터를 읽고 쓰면 NAT 처리 비용이 폭증한다.
 
 **S3 Gateway Endpoint**는 이 경로를 통째로 우회한다. Gateway Endpoint를 만들면 VPC의 **라우팅 테이블에 S3로 가는 특수 경로(prefix list)**가 추가돼, S3 트래픽이 NAT나 인터넷 게이트웨이를 거치지 않고 **AWS 내부 백본을 통해 S3로 직접** 흐른다. 인터넷을 타지 않으니 NAT 처리 비용이 0이 되고, 트래픽이 AWS 네트워크 밖으로 나가지 않으니 데이터 전송료도 발생하지 않는다. 결정적으로 **Gateway Endpoint 자체가 완전 무료**다 — 시간당 요금도, GB 요금도 없다. S3와 DynamoDB 두 서비스만 이 무료 Gateway Endpoint를 제공한다.

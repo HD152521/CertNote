@@ -43,6 +43,8 @@ t=45  : Worker-A 처리 완료, DeleteMessage 시도
         → DB에 중복 결제 / 중복 메일 발송
 ```
 
+![메시지는 ReceiveMessage로 받으면 가시성 타임아웃 동안 숨겨지고, DeleteMessage를 부르면 삭제되며 못 부르면 다시 보이고, 받은 횟수가 maxReceiveCount를 넘으면 DLQ로 이동한다.](/diagrams/saa-c03-w7-visibility-timeout.svg)
+
 이 시나리오가 시험에서 "Lambda 처리 60초인데 visibility 30초면 어떻게 되나"로 출제되는 이유다. 답은 "중복 처리"이고, 해결책은 세 가지 중 하나다. ① 가시성 타임아웃을 처리 시간보다 길게 설정. ② 처리 중간에 `ChangeMessageVisibility`로 동적 연장(긴 작업은 heartbeat 패턴). ③ 컨슈머 측 멱등성 구현(예: 메시지 ID를 DB에 unique key로 기록).
 
 > ⚠️ **함정**: "가시성 타임아웃을 길게(예: 12시간) 잡으면 안전하다"고 생각하기 쉬운데 반대 함정이 있다. 컨슈머가 처리 도중 죽었을 때 메시지가 12시간 동안 "보이지 않게" 잠겨버리므로 retry가 12시간 뒤에야 일어난다. 일반적으로 "예상 처리 시간 × 2-3배" 정도가 적정선이고, 그 이상 걸릴 가능성이 있으면 차라리 `ChangeMessageVisibility`로 동적 연장하는 패턴이 안전하다.

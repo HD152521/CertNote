@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 275" width="760" height="275" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">EventBridge routing from sources through event buses and rules to targets</title>
+<desc id="dsc">Events from AWS services, SaaS partners and your own application enter the Default, Partner and Custom event buses. A rule matches the event with an event pattern and sends matching events to targets such as Lambda, SQS, SNS or Step Functions.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="273" rx="8"/>
+<text class="m" x="95" y="22" text-anchor="middle">Source</text><text class="m" x="280" y="22" text-anchor="middle">Event Bus</text><text class="m" x="465" y="22" text-anchor="middle">Rule</text><text class="m" x="670" y="22" text-anchor="middle">Target</text><rect class="box" x="20" y="40" width="150" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="95" y="63" text-anchor="middle">AWS services</text><text class="m" x="95" y="80" text-anchor="middle">S3 · EC2 · GuardDuty</text><path class="go" d="M170 66 H218"/><rect class="box" x="220" y="40" width="130" height="52" rx="6" stroke="#6cb6ff"/><text class="t" x="285" y="71" text-anchor="middle">Default Bus</text><path class="go" d="M350 66 C385 66 385 140 412 140"/><rect class="box" x="20" y="120" width="150" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="95" y="143" text-anchor="middle">SaaS partner</text><text class="m" x="95" y="160" text-anchor="middle">Auth0 · Stripe · Datadog</text><path class="go" d="M170 146 H218"/><rect class="box" x="220" y="120" width="130" height="52" rx="6" stroke="#6cb6ff"/><text class="t" x="285" y="151" text-anchor="middle">Partner Bus</text><path class="go" d="M350 146 C385 146 385 140 412 140"/><rect class="box" x="20" y="200" width="150" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="95" y="223" text-anchor="middle">Your app</text><text class="m" x="95" y="240" text-anchor="middle">PutEvents</text><path class="go" d="M170 226 H218"/><rect class="box" x="220" y="200" width="130" height="52" rx="6" stroke="#6cb6ff"/><text class="t" x="285" y="231" text-anchor="middle">Custom Bus</text><path class="go" d="M350 226 C385 226 385 140 412 140"/><rect class="box" x="414" y="104" width="104" height="72" rx="6" stroke="#f0a35e"/><text class="t" x="466" y="137" text-anchor="middle">Rule</text><text class="m" x="466" y="154" text-anchor="middle">event pattern</text><path class="or" d="M518 140 C560 140 556 54 598 54"/><rect class="box" x="600" y="34" width="140" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="670" y="59" text-anchor="middle">Lambda</text><path class="or" d="M518 140 C560 140 556 110 598 110"/><rect class="box" x="600" y="90" width="140" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="670" y="115" text-anchor="middle">SQS</text><path class="or" d="M518 140 C560 140 556 166 598 166"/><rect class="box" x="600" y="146" width="140" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="670" y="171" text-anchor="middle">SNS</text><path class="or" d="M518 140 C560 140 556 222 598 222"/><rect class="box" x="600" y="202" width="140" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="670" y="227" text-anchor="middle">Step Functions</text>
+</svg>

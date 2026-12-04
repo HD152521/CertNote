@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t3 d3">
+<title id="t3">Outbound path from a private subnet through a NAT Gateway</title>
+<desc id="d3">An instance in a private subnet sends traffic to a NAT Gateway that lives in a public subnet and holds an Elastic IP. The NAT Gateway forwards it to the Internet Gateway and out to the internet. Replies return along the same path. The private route table sends 0.0.0.0/0 to the NAT Gateway and the public route table sends it to the Internet Gateway.</desc>
+<defs>
+<marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ar3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar3)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar3b)}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect x="20" y="24" width="570" height="284" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="36" y="48" style="fill:#6cb6ff">VPC</text>
+<rect class="box" x="40" y="64" width="170" height="226" rx="8" stroke="#444c56"/>
+<text class="t" x="125" y="88" text-anchor="middle">Private subnet</text>
+<rect class="box" x="60" y="124" width="130" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="125" y="152" text-anchor="middle">EC2</text><text class="m" x="125" y="170" text-anchor="middle">private IP only</text>
+<text class="m" x="125" y="232" text-anchor="middle">route table</text>
+<text class="m" x="125" y="250" text-anchor="middle">0.0.0.0/0 → nat-gw</text>
+<rect class="box" x="250" y="64" width="170" height="226" rx="8" stroke="#444c56"/>
+<text class="t" x="335" y="88" text-anchor="middle">Public subnet</text>
+<rect class="box" x="270" y="124" width="130" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="335" y="152" text-anchor="middle">NAT Gateway</text><text class="m" x="335" y="170" text-anchor="middle">Elastic IP</text>
+<text class="m" x="335" y="232" text-anchor="middle">route table</text>
+<text class="m" x="335" y="250" text-anchor="middle">0.0.0.0/0 → igw</text>
+<rect class="box" x="470" y="124" width="100" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="520" y="162" text-anchor="middle">IGW</text>
+<ellipse class="box" cx="680" cy="156" rx="62" ry="46" stroke="#444c56"/>
+<text class="t" x="680" y="161" text-anchor="middle">Internet</text>
+<path class="go" d="M190 148 H268"/><text class="n" x="222" y="138">1</text>
+<path class="go" d="M400 148 H468"/><text class="n" x="428" y="138">2</text>
+<path class="go" d="M570 148 H616"/><text class="n" x="600" y="138">3</text>
+<path class="back" d="M616 172 H570"/><path class="back" d="M468 172 H400"/><path class="back" d="M268 172 H190"/>
+<path class="back" d="M620 232 H664"/><text class="m" x="672" y="236">reply</text>
+</svg>

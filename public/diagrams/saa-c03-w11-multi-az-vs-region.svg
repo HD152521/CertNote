@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t11b d11b">
+<title id="t11b">Multi-AZ와 Multi-Region의 범위</title>
+<desc id="d11b">Multi-AZ는 같은 리전 안의 가까운 AZ 사이를 동기 복제하지만 리전 전체 재해에는 무력하고, Multi-Region은 거리 때문에 비동기 복제를 쓰며 DR은 리전 경계를 넘어야 한다.</desc>
+<defs>
+<marker id="a11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
+  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a11b)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g11b)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o11b)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="pn" x="20" y="20" width="345" height="260" rx="10"/><rect class="pn" x="395" y="20" width="345" height="260" rx="10"/><text class="t" x="192" y="46" text-anchor="middle" style="fill:#8ddb8c">Multi-AZ: 같은 리전 안</text><text class="t" x="567" y="46" text-anchor="middle" style="fill:#6cb6ff">Multi-Region: 리전을 넘음</text><rect class="box" x="35" y="70" width="120" height="64" rx="6" stroke="#8ddb8c"/><text class="t" x="95" y="98" text-anchor="middle">AZ-a</text><text class="m" x="95" y="118" text-anchor="middle">primary</text><rect class="box" x="230" y="70" width="120" height="64" rx="6" stroke="#8ddb8c"/><text class="t" x="290" y="98" text-anchor="middle">AZ-b</text><text class="m" x="290" y="118" text-anchor="middle">standby</text><path d="M158 102 H227" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-start="url(#g11b)" marker-end="url(#g11b)"/><text class="m" x="192" y="94" text-anchor="middle">동기 복제</text><text class="m" x="192" y="168" text-anchor="middle">RDS Multi-AZ · Aurora</text><text class="m" x="192" y="208" text-anchor="middle">가까운 AZ 사이에서만 현실적</text><text class="t" x="192" y="238" text-anchor="middle" style="fill:#f0a35e">리전 전체 재해에는 무력</text><rect class="box" x="415" y="70" width="125" height="64" rx="6" stroke="#6cb6ff"/><text class="t" x="477" y="98" text-anchor="middle">Region A</text><text class="m" x="477" y="118" text-anchor="middle">primary</text><rect class="box" x="590" y="70" width="125" height="64" rx="6" stroke="#6cb6ff"/><text class="t" x="652" y="98" text-anchor="middle">Region B</text><text class="m" x="652" y="118" text-anchor="middle">replica</text><path d="M543 102 H587" class="bl" style="stroke:#6cb6ff"/><text class="m" x="565" y="94" text-anchor="middle">비동기</text><text class="m" x="567" y="160" text-anchor="middle">S3 CRR · Aurora Global Database</text><text class="m" x="567" y="178" text-anchor="middle">DynamoDB Global Tables</text><text class="m" x="567" y="208" text-anchor="middle">수천 km 거리: 동기 복제는 비현실적</text><text class="t" x="567" y="238" text-anchor="middle" style="fill:#8ddb8c">DR은 리전 경계를 넘어야 한다</text>
+</svg>

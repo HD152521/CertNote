@@ -8,6 +8,8 @@ S3의 8가지 스토리지 클래스는 이 온도 스펙트럼에 대응하는 
 
 S3 스토리지 클래스의 가격 구조는 세 가지 비용 차원으로 이루어진다.
 
+![Standard 에서 Glacier Deep Archive 로 내려갈수록 저장 단가는 낮아지지만 검색 비용과 최소 보관 기간이 따라붙는다.](/diagrams/saa-c03-w4-class-ladder.svg)
+
 **저장 비용(Storage cost)**: GB당 월 비용. Cold 클래스일수록 낮다.
 
 **요청 비용(Request cost)**: API 호출당 비용. Standard보다 Glacier 계열이 GET 요청 비용이 높다.

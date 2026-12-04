@@ -47,6 +47,8 @@ Decryption:
 4) Zero-out the plaintext DEK
 ```
 
+![The app gets a plaintext DEK and an encrypted DEK from KMS GenerateDataKey, encrypts the data with the plaintext DEK and discards it, and stores the ciphertext together with the encrypted DEK.](/diagrams/saa-c03-w8-envelope-encryption.svg)
+
 There are two key insights. First, **the KMS call happens only "once for the key" and the actual data encryption is done by the app directly with a fast symmetric key**. So whether it's 4MB or 4TB, the KMS call happens exactly once. Second, **the plaintext DEK is never stored on disk**. Only the encrypted DEK is stored alongside the data, so even if the entire disk leaks, you can't decrypt it without `kms:Decrypt` permission.
 
 S3, EBS, RDS, and DynamoDB all use this pattern internally. As a user you just say "I'll turn on SSE-KMS" and you're done, but under the hood a DEK is generated per object (or per chunk) and wrapped in an envelope. **S3 Bucket Keys**, released in April 2020, optimizes envelope encryption one step further with the idea: "instead of calling KMS GenerateDataKey per object, reuse the same intermediate key at the bucket level for a short window (about 1 week)." Turning this on can reduce KMS call costs by up to 99% when using SSE-KMS. If you see the keyword "reduce SSE-KMS cost" on the exam, Bucket Keys is the answer.

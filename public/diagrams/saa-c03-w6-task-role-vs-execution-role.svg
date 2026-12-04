@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t d">
+<title id="t">Task Execution Role 과 Task Role</title>
+<desc id="d">Task Execution Role 은 ECS 에이전트가 태스크를 시작할 때 ECR 에서 이미지를 가져오고 CloudWatch Logs 에 로그를 보내고 Secrets Manager 에서 비밀값을 읽는 권한이다. Task Role 은 컨테이너 안의 애플리케이션 코드가 S3, DynamoDB, SNS, SQS 같은 AWS 서비스를 호출하는 권한이다.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="278" rx="8"/>
+<rect class="box" x="20" y="40" width="160" height="70" rx="6" stroke="#444c56"/>
+<text class="t" x="100" y="72" text-anchor="middle">ECS 에이전트</text>
+<text class="m" x="100" y="89" text-anchor="middle">컨트롤 플레인</text>
+<path class="og" d="M180 75 H468"/>
+<text class="t" x="324" y="67" text-anchor="middle" style="fill:#f0a35e">Task Execution Role</text>
+<text class="m" x="324" y="96" text-anchor="middle">시작 전 준비 작업</text>
+<rect class="box" x="470" y="40" width="270" height="70" rx="6" stroke="#f0a35e"/>
+<text class="m" x="486" y="62" text-anchor="start" style="fill:#adbac7">ECR 에서 이미지 pull</text>
+<text class="m" x="486" y="80" text-anchor="start" style="fill:#adbac7">CloudWatch Logs 로 로그 전송</text>
+<text class="m" x="486" y="98" text-anchor="start" style="fill:#adbac7">Secrets Manager 에서 비밀값 읽기</text>
+<rect class="box" x="20" y="160" width="160" height="70" rx="6" stroke="#444c56"/>
+<text class="t" x="100" y="192" text-anchor="middle">태스크 (컨테이너)</text>
+<text class="m" x="100" y="209" text-anchor="middle">애플리케이션 코드</text>
+<path class="go" d="M180 195 H468"/>
+<text class="t" x="324" y="187" text-anchor="middle" style="fill:#6cb6ff">Task Role</text>
+<text class="m" x="324" y="216" text-anchor="middle">실행 중 앱 코드의 AWS 호출</text>
+<rect class="box" x="470" y="160" width="270" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="486" y="182" text-anchor="start" style="fill:#adbac7">S3  GetObject · PutObject</text>
+<text class="m" x="486" y="200" text-anchor="start" style="fill:#adbac7">DynamoDB  PutItem · GetItem</text>
+<text class="m" x="486" y="218" text-anchor="start" style="fill:#adbac7">SNS  Publish · SQS  SendMessage</text>
+</svg>

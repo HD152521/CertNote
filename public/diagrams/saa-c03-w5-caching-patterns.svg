@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t d">
+<title id="t">Cache-Aside and Write-Through caching patterns</title>
+<desc id="d">Cache-Aside (Lazy Loading): the app asks the cache first; on a hit it is done, on a miss it reads the database and then puts the result into the cache. Write-Through: on a write the app updates both the cache and the database.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start" style="fill:#6cb6ff">Cache-Aside (Lazy Loading)</text>
+<text class="t" x="420" y="34" text-anchor="start" style="fill:#f0a35e">Write-Through</text>
+<path d="M400 24 V340" stroke="#373e47" stroke-width="1"/>
+<rect class="box" x="40" y="56" width="80" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="80" y="78" text-anchor="middle">App</text>
+<path class="life" d="M80 90 V330"/>
+<rect class="box" x="170" y="56" width="80" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="210" y="78" text-anchor="middle">Cache</text>
+<path class="life" d="M210 90 V330"/>
+<rect class="box" x="300" y="56" width="80" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="340" y="78" text-anchor="middle">DB</text>
+<path class="life" d="M340 90 V330"/>
+<path class="go" d="M80 130 H208"/>
+<text class="m" x="145" y="122" text-anchor="middle">1 get</text>
+<text class="m" x="145" y="146" text-anchor="middle" style="fill:#8ddb8c">hit: done</text>
+<path class="back" d="M210 172 H82"/>
+<text class="m" x="145" y="164" text-anchor="middle">2 miss</text>
+<path class="og" d="M80 212 H338"/>
+<text class="m" x="210" y="204" text-anchor="middle">3 read</text>
+<path class="back" d="M340 248 H82"/>
+<text class="m" x="210" y="240" text-anchor="middle">4 row</text>
+<path class="gg" d="M80 288 H208"/>
+<text class="m" x="145" y="280" text-anchor="middle">5 put</text>
+<rect class="box" x="430" y="56" width="80" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="470" y="78" text-anchor="middle">App</text>
+<path class="life" d="M470 90 V330"/>
+<rect class="box" x="540" y="56" width="80" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="580" y="78" text-anchor="middle">Cache</text>
+<path class="life" d="M580 90 V330"/>
+<rect class="box" x="650" y="56" width="80" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="690" y="78" text-anchor="middle">DB</text>
+<path class="life" d="M690 90 V330"/>
+<path class="go" d="M470 140 H578"/>
+<text class="m" x="525" y="132" text-anchor="middle">write</text>
+<path class="og" d="M470 190 H688"/>
+<text class="m" x="580" y="182" text-anchor="middle">write</text>
+<text class="m" x="580" y="250" text-anchor="middle">cache and DB updated together</text>
+</svg>

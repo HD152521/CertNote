@@ -8,6 +8,8 @@ This article follows the internal behavior and cost structure of each of the fou
 
 ## The Stage Boundaries Split When You View "Data" and "Compute" Separately
 
+![From Backup & Restore to Active-Active, data moves to continuous replication and compute to always on, so RTO and RPO shrink while cost rises.](/diagrams/en/saa-c03-w11-dr-spectrum.svg)
+
 Don't try to memorize the four stages — decompose them with two questions and the boundaries become crisp. First, **how does data get to the second region in normal times** — is it copied only occasionally via backup, or replicated continuously? Second, **how much compute (app infrastructure) is running in normal times** — completely off, only a minimum up, a scaled-down version running, or full-stack running? The combination of these two axes is the four stages.
 
 | Strategy | Data state | Compute state | RTO | RPO | Cost |

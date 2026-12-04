@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="t d">
+<title id="t">Aurora endpoint types</title>
+<desc id="d">The Cluster endpoint always points to the current Writer. The Reader endpoint load-balances across all Readers. A Custom endpoint points to a chosen set of Readers. An Instance endpoint points to one specific instance. All instances use the same shared storage.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="468" rx="8"/>
+<rect class="box" x="20" y="50" width="110" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="75" y="72" text-anchor="middle">App (write)</text>
+<rect class="box" x="20" y="146" width="110" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="75" y="168" text-anchor="middle">App (read)</text>
+<rect class="box" x="20" y="274" width="110" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="75" y="296" text-anchor="middle">Analytics</text>
+<rect class="box" x="20" y="358" width="110" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="75" y="380" text-anchor="middle">Debugging</text>
+<rect class="box" x="220" y="50" width="170" height="34" rx="6" stroke="#f0a35e"/>
+<text class="t" x="305" y="72" text-anchor="middle">Cluster endpoint</text>
+<rect class="box" x="220" y="146" width="170" height="34" rx="6" stroke="#f0a35e"/>
+<text class="t" x="305" y="168" text-anchor="middle">Reader endpoint</text>
+<rect class="box" x="220" y="274" width="170" height="34" rx="6" stroke="#f0a35e"/>
+<text class="t" x="305" y="296" text-anchor="middle">Custom endpoint</text>
+<rect class="box" x="220" y="358" width="170" height="34" rx="6" stroke="#f0a35e"/>
+<text class="t" x="305" y="380" text-anchor="middle">Instance endpoint</text>
+<path class="go" d="M130 67 H218"/>
+<path class="go" d="M130 163 H218"/>
+<path class="go" d="M130 291 H218"/>
+<path class="go" d="M130 375 H218"/>
+<rect class="box" x="560" y="50" width="170" height="34" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="645" y="72" text-anchor="middle">Writer</text>
+<rect class="box" x="560" y="98" width="170" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="645" y="120" text-anchor="middle">Reader 1</text>
+<rect class="box" x="560" y="146" width="170" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="645" y="168" text-anchor="middle">Reader 2</text>
+<rect class="box" x="560" y="194" width="170" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="645" y="216" text-anchor="middle">Reader 3</text>
+<rect class="box" x="560" y="250" width="170" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="645" y="272" text-anchor="middle">Reader 4</text>
+<rect class="box" x="560" y="298" width="170" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="645" y="320" text-anchor="middle">Reader 5</text>
+<rect class="box" x="560" y="358" width="170" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="645" y="380" text-anchor="middle">one specific instance</text>
+<path class="go" d="M390 67 H558"/>
+<path class="go" d="M390 163 L558 115"/>
+<path class="go" d="M390 163 L558 163"/>
+<path class="go" d="M390 163 L558 211"/>
+<path class="go" d="M390 291 L558 267"/>
+<path class="go" d="M390 291 L558 315"/>
+<path class="go" d="M390 375 H558"/>
+<text class="m" x="474" y="60" text-anchor="middle">always the current Writer</text>
+<text class="m" x="474" y="270" text-anchor="start"></text>
+<text class="m" x="300" y="142" text-anchor="start"></text>
+<rect x="20" y="418" width="720" height="38" rx="8" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="380" y="442" text-anchor="middle" style="fill:#6cb6ff">Shared distributed storage</text>
+<text class="m" x="305" y="200" text-anchor="middle">round-robin</text>
+<text class="m" x="305" y="326" text-anchor="middle">chosen Readers</text>
+</svg>

@@ -126,6 +126,8 @@ EC2 Fleet과 Spot Fleet에는 `allocation-strategy`가 있다. `lowest-price`는
 
 Placement Group은 인스턴스를 물리적으로 어떻게 배치할지 AWS에 힌트를 준다.
 
+![배치 그룹 세 종류: Cluster 는 한 랙에 밀집, Spread 는 인스턴스마다 다른 랙, Partition 은 파티션별로 다른 랙 집합을 쓴다.](/diagrams/saa-c03-w3-placement-groups.svg)
+
 **Cluster Placement Group**은 모든 인스턴스를 같은 랙이나 인접 랙에 배치해 네트워크 지연 시간을 최소화한다. 인스턴스 간 latency가 수십 μs 수준으로 떨어지고, 최대 100Gbps Enhanced Networking이 활성화된다. HPC(High Performance Computing)에서 MPI(Message Passing Interface) 기반 병렬 계산이 이 구성을 요구한다. 단점은 단일 하드웨어 장애가 클러스터 전체에 영향을 줄 수 있다는 것이다.
 
 **Spread Placement Group**은 각 인스턴스를 물리적으로 다른 랙에 배치한다. 랙 단위 하드웨어 장애가 최대 1개 인스턴스에만 영향을 미친다. AZ당 최대 7개 인스턴스라는 제약이 있어, 소수의 미션 크리티컬 인스턴스(ZooKeeper 노드, Kafka 브로커 리더 등)를 격리할 때 쓴다.

@@ -72,6 +72,8 @@ Config와 SSM이 결합하면 완전한 자동 교정(auto-remediation) 루프�
   리소스가 desired state로 복귀 → Config 재평가 → COMPLIANT
 ```
 
+![리소스 변경을 Config Rule이 NON_COMPLIANT로 판정하면 EventBridge·SSM Automation Runbook이 교정하고 Config가 재평가해 COMPLIANT가 되는 순환](/diagrams/saa-c03-w9-config-remediation-loop.svg)
+
 이 루프의 우아함은 **사람이 개입하지 않아도 환경이 스스로 컴플라이언스 상태로 수렴**한다는 것이다. 누군가 실수로 규칙을 위반하는 리소스를 만들어도, 몇 분 안에 Config가 감지하고 SSM Automation이 교정한다. SSM Automation의 실행 단위인 **Document(Runbook)**는 미리 정의된 작업 절차로, AWS가 제공하는 수백 개의 표준 Runbook(인스턴스 재시작, 스냅샷 생성, 보안 그룹 규칙 회수 등)과 직접 만든 커스텀 Runbook을 쓸 수 있다.
 
 이 "감지 → 평가 → 교정 → 재감지"는 제어 이론의 **피드백 제어 루프(closed-loop control)** 그 자체다. 온도조절기가 현재 온도를 측정하고(감지), 목표와 비교하고(평가), 히터를 켜고(교정), 다시 측정하는(재감지) 것과 구조가 같다. 인프라를 "한 번 설정하고 잊는 정적인 것"이 아니라 "끊임없이 desired state로 당겨지는 동적 시스템"으로 보는 관점이고, 현대 클라우드 운영(SRE, GitOps, K8s)이 공유하는 핵심 사상이다.

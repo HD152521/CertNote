@@ -89,6 +89,8 @@ Restoring snap-003: A(snap-001) + B'(snap-002) + C'(snap-003) + D(snap-001) + E'
 
 Instance Store is NVMe SSD directly attached to the physical server where the EC2 instance runs. Since it's accessed directly over the PCIe bus with no network hop, it delivers millions of IOPS and microsecond-level latency.
 
+![Instance Store is attached to the physical host and loses data on stop or terminate, while EBS is network storage separate from the instance so data survives termination.](/diagrams/en/saa-c03-w3-ebs-vs-instance-store.svg)
+
 You need to know the data-loss scenarios precisely.
 
 | Situation | Instance Store data |

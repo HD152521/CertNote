@@ -6,6 +6,8 @@ First we must pin down the essence of DNS. DNS is the internet's oldest and most
 
 ## The 7 Routing Policies Split by "What Signal Chooses the Answer"
 
+![The seven Route 53 routing policies differ by what chooses the DNS answer: nothing, weights, latency, Health Check results, or location.](/diagrams/en/saa-c03-w11-routing-policies.svg)
+
 Route 53's 7 routing policies aren't a list to memorize but seven answers to one question: **"on what basis is the DNS answer decided?"** Once you know which signal each policy looks at, scenario mapping happens automatically.
 
 | Policy | Deciding signal | Representative use |
@@ -25,6 +27,8 @@ There are a few key distinctions. **Latency vs. Geolocation** is the most confus
 > ⚠️ **Pitfall**: Geolocation must always have a **default location record**. Users matching no location rule (e.g., unknown location or a region not in the rules) go to the default record, and without it, those users **get no answer and connection itself fails**. When the exam presents a Geolocation scenario where "only users in some regions can't reach the site," a missing default record is the perennial answer.
 
 ## How Health Checks Remove Dead Endpoints from the Answer
+
+![When a Health Check marks the Primary unhealthy, Route 53 removes it from the DNS answer and returns the Secondary.](/diagrams/saa-c03-w11-failover-healthcheck.svg)
 
 The behavior of Failover and Multi-value rests on **Health Checks**. Route 53 has health checkers in multiple locations worldwide periodically probe the target endpoint (default 30 seconds, fast is 10 seconds), and it judges "healthy" only when at least a set proportion succeed. When judged unhealthy, it automatically removes that record from the DNS answer, so users don't get the dead endpoint.
 

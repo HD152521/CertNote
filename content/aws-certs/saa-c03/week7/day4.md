@@ -36,6 +36,8 @@ KDS의 모든 처리량은 **샤드(shard)** 단위로 결정된다. 한 샤드�
 샤드를 N개 두면 처리량이 N배가 된다.
 ```
 
+![PartitionKey를 MD5로 해시해 샤드를 정하므로 같은 키는 같은 샤드로 가고, 한 키에 트래픽이 몰리면 그 샤드만 hot shard가 되어 ProvisionedThroughputExceeded가 난다.](/diagrams/saa-c03-w7-kinesis-shards.svg)
+
 레코드를 쓸 때마다 **PartitionKey**를 지정해야 하고, KDS는 PartitionKey를 MD5 해싱해 어떤 샤드에 갈지 결정한다. 같은 PartitionKey의 레코드들은 항상 같은 샤드에 들어가고, 한 샤드 안의 레코드는 **엄격한 순서**가 보장된다. 즉 "사용자 ID를 PartitionKey로 쓰면 한 사용자의 이벤트는 시간 순서대로 처리된다"는 보장.
 
 이게 양날의 검이다. PartitionKey 설계가 잘못되면 **Hot Shard** 문제가 터진다. 예를 들어 "고객 ID를 PartitionKey로" 쓰는데 한 대형 고객이 트래픽의 50%를 차지하면, 그 고객의 모든 데이터가 한 샤드에 몰려 1MB/s 한도를 넘고 `ProvisionedThroughputExceeded` 에러가 난다. 다른 샤드들은 놀고 있는데 한 샤드만 죽는 것. 운영에서 가장 자주 보는 KDS 사고가 이거다.
@@ -72,6 +74,8 @@ EFO:
         ─push─[Consumer C] (2MB/s 전용)
         (각자 독립 stream, 스트림당 기본 최대 20 consumer 등록)
 ```
+
+![Standard Consumer는 한 샤드의 처리량을 컨슈머들이 나눠 쓰며 polling하고, Enhanced Fan-out은 컨슈머마다 전용 처리량을 받으며 샤드가 push한다.](/diagrams/saa-c03-w7-standard-vs-efo.svg)
 
 언제 EFO를 쓰는가: ① 한 스트림을 3개 이상 컨슈머가 동시에 처리해야 할 때, ② latency가 중요할 때(예: 실시간 부정거래 탐지), ③ Standard에서 polling 비용이 컨슈머 운영 비용의 큰 부분을 차지할 때.
 

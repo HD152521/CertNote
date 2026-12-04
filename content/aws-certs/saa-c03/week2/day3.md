@@ -16,6 +16,8 @@ VPC 안의 패킷에는 두 개의 방화벽이 차례로 작용한다. 서브�
    [ EC2 Instance ]
 ```
 
+![인터넷에서 온 패킷은 서브넷 경계의 NACL과 ENI 경계의 보안 그룹을 모두 허용받아야 EC2에 닿으며, Stateful인 SG는 응답이 자동 통과하지만 Stateless인 NACL은 응답도 규칙이 필요하다.](/diagrams/saa-c03-w2-sg-nacl-layers.svg)
+
 들어오는 패킷은 NACL → SG 순으로 통과해야 도달한다. 나가는 패킷은 그 역순. 두 방화벽이 모두 허용해야 통신이 성립한다. 이는 *AND* 조건이고, 어느 하나라도 거부하면 패킷이 떨어진다. 두 방화벽이 *OR*가 아닌 *AND*로 결합된다는 점이 Defense in Depth의 본질이다.
 
 두 방화벽의 직렬 배치는 NIST SP 800-41(Guidelines on Firewalls)에서 권장하는 *layered firewall architecture*의 직접 구현이다. 외부 perimeter firewall(NACL과 유사한 stateless)과 host-based firewall(SG와 유사한 stateful)이 결합되어 단일 방어선이 뚫리더라도 다음 층에서 막는다. 같은 모델이 온프레미스 데이터센터의 *DMZ + 내부 방화벽* 패턴으로 수십 년간 운영되어 왔다. AWS는 이를 VPC 추상화 안에 자동으로 내장했다.

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">Kinesis Data Streams: PartitionKey hash chooses the shard, a hot shard throttles</title>
+<desc id="dsc">A producer sends records with a PartitionKey. Kinesis hashes the key with MD5 to pick a shard, so the same key always lands on the same shard in order. If one key carries too much traffic, its shard becomes a hot shard and returns ProvisionedThroughputExceeded while the other shards stay idle.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="280" rx="8"/>
+<rect class="box" x="20" y="100" width="124" height="70" rx="6" stroke="#8ddb8c"/><text class="t" x="82" y="132" text-anchor="middle">Producer</text><text class="m" x="82" y="149" text-anchor="middle">record + PartitionKey</text><path class="go" d="M144 135 H198"/><rect class="box" x="200" y="100" width="140" height="70" rx="6" stroke="#6cb6ff"/><text class="t" x="270" y="132" text-anchor="middle">hash</text><text class="m" x="270" y="149" text-anchor="middle">MD5(PartitionKey)</text><path class="go" d="M340 135 C385 135 380 52 418 52"/><rect class="box" x="420" y="30" width="130" height="44" rx="6" stroke="#6cb6ff"/><text class="t" x="485" y="57" text-anchor="middle">Shard 1</text><path class="go" d="M550 52 H608"/><rect class="box" x="610" y="30" width="130" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="675" y="57" text-anchor="middle">Consumer</text><path class="or" d="M340 135 C385 135 380 135 418 135" style="stroke-width:3"/><rect class="box" x="420" y="113" width="130" height="44" rx="6" stroke="#f0a35e"/><text class="t" x="485" y="140" text-anchor="middle">Shard 2</text><path class="go" d="M550 135 H608"/><rect class="box" x="610" y="113" width="130" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="675" y="140" text-anchor="middle">Consumer</text><path class="go" d="M340 135 C385 135 380 218 418 218"/><rect class="box" x="420" y="196" width="130" height="44" rx="6" stroke="#6cb6ff"/><text class="t" x="485" y="223" text-anchor="middle">Shard 3</text><path class="go" d="M550 218 H608"/><rect class="box" x="610" y="196" width="130" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="675" y="223" text-anchor="middle">Consumer</text><text class="m" x="420" y="172" text-anchor="start">hot shard: ProvisionedThroughputExceeded</text><text class="m" x="380" y="262" text-anchor="middle">same PartitionKey → same shard (ordered inside the shard)</text>
+</svg>

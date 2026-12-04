@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 314" width="760" height="314" role="img" aria-labelledby="t8 d8">
+<title id="t8">Via NAT Gateway vs via S3 Gateway Endpoint</title>
+<desc id="d8">When an EC2 instance in a private subnet reaches S3 through a NAT Gateway and the internet, it pays an hourly NAT fee plus a per-GB processing fee. An S3 Gateway Endpoint adds a route in the route table so traffic goes over the AWS internal backbone straight to S3 at no charge. Only S3 and DynamoDB offer the free Gateway Endpoint.</desc>
+<defs>
+<marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar8)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="312" rx="8"/>
+<rect x="14" y="14" width="732" height="138" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="14" y="162" width="732" height="138" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text class="t" x="30" y="36" text-anchor="start" style="fill:#f0a35e">Via NAT Gateway</text>
+<text class="t" x="30" y="184" text-anchor="start" style="fill:#8ddb8c">Via Gateway Endpoint</text>
+<rect class="box" x="30" y="56" width="130" height="50" rx="8" stroke="#444c56"/>
+<text class="t" x="95" y="78" text-anchor="middle">EC2</text>
+<text class="m" x="95" y="95" text-anchor="middle">private subnet</text>
+<rect class="box" x="230" y="56" width="150" height="50" rx="8" stroke="#f0a35e"/>
+<text class="t" x="305" y="86" text-anchor="middle">NAT Gateway</text>
+<rect class="box" x="450" y="56" width="110" height="50" rx="8" stroke="#444c56"/>
+<text class="t" x="505" y="86" text-anchor="middle">Internet</text>
+<rect class="box" x="620" y="56" width="110" height="50" rx="8" stroke="#444c56"/>
+<text class="t" x="675" y="86" text-anchor="middle">S3</text>
+<path class="go" d="M160 81 H228"/><path class="go" d="M380 81 H448"/><path class="go" d="M560 81 H618"/>
+<text class="m" x="30" y="134" text-anchor="start" style="fill:#f0a35e">NAT Gateway hourly fee + per-GB processing fee on data through it</text>
+<rect class="box" x="30" y="202" width="130" height="50" rx="8" stroke="#444c56"/>
+<text class="t" x="95" y="224" text-anchor="middle">EC2</text>
+<text class="m" x="95" y="241" text-anchor="middle">private subnet</text>
+<rect class="box" x="230" y="202" width="150" height="50" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="305" y="232" text-anchor="middle">Gateway Endpoint</text>
+<rect class="box" x="620" y="202" width="110" height="50" rx="8" stroke="#444c56"/>
+<text class="t" x="675" y="232" text-anchor="middle">S3</text>
+<path class="go" d="M160 227 H228"/><path class="go" d="M380 227 H618"/>
+<text class="m" x="499" y="217" text-anchor="middle">AWS internal backbone</text>
+<text class="m" x="305" y="268" text-anchor="middle">route added to the route table</text>
+<text class="m" x="30" y="286" text-anchor="start" style="fill:#8ddb8c">The Gateway Endpoint itself is free (no hourly or per-GB fee)</text>
+<text class="m" x="730" y="286" text-anchor="end">S3 and DynamoDB only</text>
+</svg>

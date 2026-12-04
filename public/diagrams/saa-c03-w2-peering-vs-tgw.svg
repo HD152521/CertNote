@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 296" width="760" height="296" role="img" aria-labelledby="t6 d6">
+<title id="t6">VPC Peering full mesh versus Transit Gateway hub-and-spoke</title>
+<desc id="d6">With VPC Peering every pair of VPCs needs its own link, so links grow roughly with the square of the VPC count and routing is not transitive. A Transit Gateway connects each VPC with one attachment in a hub-and-spoke layout and allows transitive routing.</desc>
+<defs>
+<marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a6)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g6)}
+  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+  .ln{stroke:#768390;stroke-width:1.4;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="294" rx="8"/>
+<path class="ln" d="M380 24V268"/><text class="t" x="190" y="48" text-anchor="middle">VPC Peering (full mesh)</text><text class="t" x="570" y="48" text-anchor="middle">Transit Gateway (hub-and-spoke)</text><path class="ln" d="M90 100L290 100" style="stroke:#f0a35e"/><path class="ln" d="M90 100L90 220" style="stroke:#f0a35e"/><path class="ln" d="M90 100L290 220" style="stroke:#f0a35e"/><path class="ln" d="M290 100L90 220" style="stroke:#f0a35e"/><path class="ln" d="M290 100L290 220" style="stroke:#f0a35e"/><path class="ln" d="M90 220L290 220" style="stroke:#f0a35e"/><rect class="box" x="50" y="82" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="90" y="105" text-anchor="middle">VPC A</text><rect class="box" x="250" y="82" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="290" y="105" text-anchor="middle">VPC B</text><rect class="box" x="50" y="202" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="90" y="225" text-anchor="middle">VPC C</text><rect class="box" x="250" y="202" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="290" y="225" text-anchor="middle">VPC D</text><path class="ln" d="M570 160L470 100" style="stroke:#6cb6ff"/><path class="ln" d="M570 160L670 100" style="stroke:#6cb6ff"/><path class="ln" d="M570 160L470 220" style="stroke:#6cb6ff"/><path class="ln" d="M570 160L670 220" style="stroke:#6cb6ff"/><rect class="box" x="520" y="142" width="100" height="36" rx="6" stroke="#f0a35e"/><text class="t" x="570" y="165" text-anchor="middle">TGW</text><rect class="box" x="430" y="82" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="470" y="105" text-anchor="middle">VPC A</text><rect class="box" x="630" y="82" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="670" y="105" text-anchor="middle">VPC B</text><rect class="box" x="430" y="202" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="470" y="225" text-anchor="middle">VPC C</text><rect class="box" x="630" y="202" width="80" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="670" y="225" text-anchor="middle">VPC D</text><text class="m" x="190" y="276" text-anchor="middle">links grow ~N²  ·  not transitive</text><text class="m" x="570" y="276" text-anchor="middle">one attachment per VPC  ·  transitive</text>
+</svg>

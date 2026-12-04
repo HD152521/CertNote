@@ -72,6 +72,8 @@ If you enable BPA at the account level (the entire AWS account), it applies to a
 
 Encryption is distinguished by **who controls the encryption key**. The algorithm (AES-256) is the same in all of them.
 
+![SSE-S3 and SSE-KMS encrypt at S3 with an AWS-held key, SSE-C encrypts at S3 with a customer key sent in the request header, and CSE encrypts at the client with the customer key.](/diagrams/saa-c03-w4-encryption-key-owner.svg)
+
 ### SSE-S3: AWS Manages Everything
 
 ```

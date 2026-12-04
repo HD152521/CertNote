@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t7 d7">
+<title id="t7">S3 최소 보관 기간과 조기 삭제 요금</title>
+<desc id="d7">S3 저비용 클래스는 최소 보관 기간이 있다. 이 기간이 끝나기 전에 객체를 삭제하거나 다른 클래스로 옮기면 남은 기간만큼의 저장 비용이 청구되고, 기간을 채운 뒤 삭제하면 이 비용이 없다.</desc>
+<defs>
+<marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar7)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<text class="m" x="30" y="26" text-anchor="start">접근이 줄수록 더 싼 클래스로 — 모두 최소 보관 기간이 붙는다</text>
+<rect class="box" x="30" y="38" width="210" height="44" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="135" y="58" text-anchor="middle" style="font-size:12.5px">Standard-IA / One Zone-IA</text>
+<text class="m" x="135" y="74" text-anchor="middle">최소 보관 기간</text>
+<path class="go" d="M240 60 H278"/>
+<rect class="box" x="280" y="38" width="210" height="44" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="385" y="58" text-anchor="middle" style="font-size:12.5px">Glacier Instant / Flexible</text>
+<text class="m" x="385" y="74" text-anchor="middle">최소 보관 기간</text>
+<path class="go" d="M490 60 H528"/>
+<rect class="box" x="530" y="38" width="210" height="44" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="635" y="58" text-anchor="middle" style="font-size:12.5px">Deep Archive</text>
+<text class="m" x="635" y="74" text-anchor="middle">최소 보관 기간</text>
+<path d="M30 108 H730" stroke="#373e47" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="170" y="124" width="350" height="18" rx="3" fill="none" stroke="#768390" stroke-dasharray="4 3"/>
+<text class="m" x="345" y="119" text-anchor="middle">최소 보관 기간</text>
+<text class="t" x="30" y="176" text-anchor="start">일찍 삭제·이동</text>
+<text class="m" x="30" y="194" text-anchor="start">기간 전에 빼면</text>
+<rect x="170" y="168" width="130" height="22" rx="3" fill="#6cb6ff" opacity=".85"/>
+<rect x="300" y="168" width="220" height="22" rx="3" fill="#f0a35e" opacity=".55"/>
+<text class="t" x="300" y="208" text-anchor="middle" style="fill:#f0a35e">✕</text>
+<text class="m" x="310" y="222" text-anchor="start">삭제</text>
+<text class="m" x="410" y="183" text-anchor="middle" style="fill:#22272e;font-weight:600">남은 기간</text>
+<text class="m" x="536" y="183" text-anchor="start" style="fill:#f0a35e">남은 기간만큼 저장비 청구</text>
+<text class="t" x="30" y="262" text-anchor="start">기간을 채운 뒤</text>
+<text class="m" x="30" y="280" text-anchor="start">삭제</text>
+<rect x="170" y="254" width="350" height="22" rx="3" fill="#6cb6ff" opacity=".85"/>
+<text class="t" x="540" y="274" text-anchor="middle" style="fill:#8ddb8c">✕</text>
+<text class="m" x="554" y="271" text-anchor="start">삭제</text>
+</svg>

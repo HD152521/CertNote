@@ -47,6 +47,8 @@ MySQL RDS Multi-AZ는 Amazon의 독점 복제 기술(MySQL의 binlog replication
                       (보통 60-120초, DNS TTL에 따라 다름)
 ```
 
+![평소에는 RDS 엔드포인트(CNAME)가 AZ-a 의 Primary 를 가리키고 Primary 가 AZ-b 의 Standby 로 동기 복제하며, 장애가 나면 Standby 가 새 Primary 로 승격되고 CNAME 이 그쪽을 가리키도록 바뀐다.](/diagrams/saa-c03-w5-multi-az-failover.svg)
+
 페일오버가 발생하면 두 가지 일이 일어난다. 첫째, RDS가 Standby를 새로운 Primary로 승격한다. 둘째, DNS CNAME 레코드가 새 Primary의 IP를 가리키도록 변경된다. 이 때문에 애플리케이션이 RDS Endpoint(DNS 이름)를 사용하면 DNS TTL 후에 새 Primary로 자동으로 연결이 전환된다. 만약 IP 주소를 하드코딩하면 페일오버 후에도 죽은 Primary에 계속 연결 시도하는 재앙이 발생한다.
 
 이 설계는 분산 시스템의 동기 복제 패턴인 "2PC(Two-Phase Commit)"의 변형과 유사하다. Primary가 Prepare를 하고 Standby의 Acknowledge를 받아야 Commit이 완료되는 구조다. 이 구조는 Consistency를 강력하게 보장하지만 Standby가 느리거나 AZ 간 네트워크가 끊어지면 Primary의 쓰기 지연이 늘어나는 trade-off가 있다. AWS는 AZ 간 전용 저지연 광섬유(보통 1-2ms RTT)로 이 trade-off를 최소화한다. 이것이 Multi-AZ의 RPO가 사실상 0인 이유다 — Standby ACK 없이는 Primary 커밋이 불가능하기 때문이다.
@@ -73,6 +75,8 @@ Read Replica는 Multi-AZ와 기술적으로 완전히 다른 메커니즘이다.
            ─────────► [Read Replica 2] ← 읽기 전용 연결
            ─────────► [Read Replica 3 (다른 리전)] ← Cross-Region
 ```
+
+![Multi-AZ 는 동기 복제로 Standby 가 읽기를 받지 않고 장애 시 자동 전환되는 고가용성 장치이고, Read Replica 는 비동기 복제로 읽기를 분산하며 승격은 수동이다.](/diagrams/saa-c03-w5-readreplica-vs-multiaz.svg)
 
 Cross-Region Read Replica는 재해 복구(DR)의 중요한 도구다. 서울 리전(ap-northeast-2)에서 버지니아(us-east-1)로 Cross-Region Read Replica를 만들면, 서울 리전이 완전히 다운됐을 때 버지니아의 Replica를 Primary로 Promote해서 서비스를 계속할 수 있다. Promote는 수동 작업이고 수 분에서 수십 분이 걸릴 수 있으며, 비동기 복제 특성상 마지막 복제 이후의 데이터는 손실될 수 있다(RPO가 0이 아니다).
 

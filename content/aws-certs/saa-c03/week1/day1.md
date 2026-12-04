@@ -43,6 +43,8 @@ AZ를 "데이터센터 하나"라고 단순히 이해하면 시험 문제도 틀
    동기 복제 가능 (1-2ms RTT)
 ```
 
+![리전 안에 격리된 가용 영역이 여러 개 있고 각 AZ 는 데이터센터로 구성되며, 엣지 로케이션·Local Zone·Wavelength·Outposts 는 리전 바깥에서 리전을 확장한다](/diagrams/saa-c03-w1-region-az-edge.svg)
+
 다른 클라우드의 격리 모델과 비교해보면 AWS의 설계 철학이 더 잘 보인다.
 
 | 차원 | AWS | GCP | Azure |

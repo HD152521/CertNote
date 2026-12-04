@@ -40,6 +40,8 @@ TGW는 **여러 VPC와 온프레미스를 hub-and-spoke**로 연결한다. 2018�
         [ VPC D ]
 ```
 
+![VPC Peering은 VPC 쌍마다 연결이 필요하고 전이 라우팅이 안 되는 반면, Transit Gateway는 VPC마다 attachment 하나로 허브-스포크를 이루며 전이 라우팅이 가능하다.](/diagrams/saa-c03-w2-peering-vs-tgw.svg)
+
 - **Transitive routing**: A→TGW→B 자동 가능.
 - **5000개까지 attachment**: VPC, VPN, DX, Peering, Connect 등.
 - **Route Tables**: TGW 자체에 여러 라우팅 도메인 분리 가능(prod/dev 분리 등).
@@ -86,6 +88,8 @@ Route Table에 자동 추가:
 - **시간당 + GB당 과금**.
 - 거의 모든 AWS 서비스 지원 + ISV SaaS 지원.
 - 같은 리전 + Cross-region (2024년 11월 GA).
+
+![Gateway Endpoint는 라우팅 테이블 항목으로 S3·DynamoDB에 접근하고, Interface Endpoint는 서브넷의 ENI(프라이빗 IP·보안 그룹)와 PrivateLink로 AWS 서비스와 SaaS에 접근한다.](/diagrams/saa-c03-w2-endpoint-gateway-vs-interface.svg)
 
 | 항목 | Gateway Endpoint | Interface Endpoint |
 |------|-----------------|-------------------|

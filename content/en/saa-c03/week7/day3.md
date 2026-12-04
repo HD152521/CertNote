@@ -14,6 +14,8 @@ Every event in EventBridge flows through a logical channel called a **Bus**. Thr
 | **Partner Bus** | SaaS integrations (Auth0, Datadog, MongoDB, PagerDuty, Salesforce, Stripe, Zendesk, etc., ~40) | SaaS → AWS automation |
 | **Custom Bus** | Application events I send via the PutEvents API | Microservice-to-microservice communication |
 
+![Events from AWS services, SaaS partners and your own app enter the Default, Partner and Custom buses, and a rule with a matching event pattern sends them to targets such as Lambda, SQS, SNS or Step Functions.](/diagrams/saa-c03-w7-eventbridge-flow.svg)
+
 Events are all standardized into a **CloudEvents-style JSON envelope**.
 
 ```json
@@ -174,6 +176,8 @@ Amazon MQ                                EventBridge Bus     ECS / Batch
                                                              SageMaker Pipeline
                                                              Many more
 ```
+
+![EventBridge Pipes connects a source such as SQS, Kinesis, DynamoDB Streams or MSK to a target through a Filter step and an Enrich step.](/diagrams/saa-c03-w7-pipes.svg)
 
 Why this matters: in the old days, "DynamoDB Streams → transform → Step Functions" had to be written directly as Lambda code. Create a Lambda, connect the DynamoDB Stream as an event source, filter inside the code, transform, call Step Functions StartExecution, handle errors, write retry logic... Pipes replaces all of this with a one-line configuration.
 

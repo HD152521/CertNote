@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 324" width="760" height="324" role="img" aria-labelledby="t7 d7">
+<title id="t7">Gateway Endpoint versus Interface Endpoint</title>
+<desc id="d7">A Gateway Endpoint is a route table entry that sends S3 and DynamoDB traffic from the VPC to the service. An Interface Endpoint is an ENI with a private IP and a security group inside the subnet that reaches AWS services and SaaS through PrivateLink.</desc>
+<defs>
+<marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a7)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g7)}
+  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+  .ln{stroke:#768390;stroke-width:1.4;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="322" rx="8"/>
+<text class="t" x="195" y="30" text-anchor="middle">Gateway Endpoint</text><rect x="20" y="46" width="350" height="196" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/><text class="t" x="32" y="64" style="fill:#6cb6ff">VPC</text><rect class="box" x="50" y="76" width="110" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="105" y="101" text-anchor="middle">EC2</text><rect class="box" x="50" y="154" width="170" height="60" rx="6" stroke="#f0a35e"/><text class="t" x="135" y="182" text-anchor="middle">Route table</text><text class="m" x="135" y="199" text-anchor="middle">pl-xxxx → vpce-xxxx</text><path class="go" d="M105 116V152"/><rect class="box" x="250" y="154" width="100" height="60" rx="6" stroke="#6cb6ff"/><text class="t" x="300" y="182" text-anchor="middle">Gateway</text><text class="m" x="300" y="199" text-anchor="middle">Endpoint</text><path class="go" d="M220 184H248"/><path class="go" d="M300 214V268"/><text class="m" x="308" y="250" text-anchor="start" style="fill:#adbac7"></text><rect class="box" x="230" y="270" width="140" height="36" rx="6" stroke="#8ddb8c"/><text class="t" x="300" y="293" text-anchor="middle">S3 · DynamoDB</text><path class="ln" d="M380 24V310"/><text class="t" x="565" y="30" text-anchor="middle">Interface Endpoint (PrivateLink)</text><rect x="390" y="46" width="350" height="196" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/><text class="t" x="402" y="64" style="fill:#6cb6ff">VPC</text><rect class="box" x="420" y="76" width="110" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="475" y="101" text-anchor="middle">EC2</text><rect class="box" x="420" y="154" width="170" height="60" rx="6" stroke="#f0a35e"/><text class="t" x="505" y="182" text-anchor="middle">Endpoint ENI</text><text class="m" x="505" y="199" text-anchor="middle">private IP + SG</text><path class="go" d="M475 116V152"/><path class="go" d="M505 214V268"/><text class="m" x="513" y="261" text-anchor="start" style="fill:#adbac7">PrivateLink</text><rect class="box" x="405" y="270" width="200" height="36" rx="6" stroke="#8ddb8c"/><text class="t" x="505" y="293" text-anchor="middle">AWS services · SaaS</text>
+</svg>

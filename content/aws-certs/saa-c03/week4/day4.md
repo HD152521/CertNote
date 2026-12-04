@@ -8,6 +8,8 @@ CloudFront는 단순한 캐시 서버가 아니다. 2008년 출시된 이후 750
 
 CloudFront는 단순히 "엣지에 캐시한다"는 설명으로는 부족하다. 실제로는 3계층 구조로 동작한다.
 
+![뷰어 요청은 PoP, Regional Edge Cache, 선택적 Origin Shield 를 차례로 거치며 미스일 때만 다음 계층과 오리진으로 간다.](/diagrams/saa-c03-w4-cloudfront-tiers.svg)
+
 ```
 [ CloudFront 캐시 계층 ]
 
@@ -202,6 +204,8 @@ CloudFront 레벨의 WAF는 **글로벌 WAF**로, 모든 엣지에서 동일한 
 ## Storage Gateway 4종: 하이브리드 스토리지의 설계
 
 Storage Gateway는 온프레미스 서버에 설치하는 가상 어플라이언스(VM 또는 하드웨어 어플라이언스)다. 온프레미스 애플리케이션이 로컬 파일 시스템/블록 스토리지처럼 사용하지만, 데이터는 AWS에 저장된다.
+
+![온프레미스의 NFS·SMB·iSCSI·VTL 접근이 S3 File·FSx File·Volume·Tape Gateway 를 거쳐 S3·FSx·EBS 스냅샷·Glacier 로 저장된다.](/diagrams/saa-c03-w4-storage-gateway-map.svg)
 
 ### S3 File Gateway: NFS/SMB → S3
 

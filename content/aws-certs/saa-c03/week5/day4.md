@@ -19,6 +19,8 @@
                                  (다음 동일 요청은 Cache Hit)
 ```
 
+![Cache-Aside 는 캐시를 먼저 확인해 hit 면 끝나고 miss 면 DB 를 읽어 캐시에 넣으며, Write-Through 는 쓸 때 캐시와 DB 를 함께 갱신한다.](/diagrams/saa-c03-w5-caching-patterns.svg)
+
 장점: 실제로 읽힌 데이터만 캐시에 있다. DB 장애 시에도 캐시에 있는 데이터는 서빙 가능. 캐시 장애 시에는 DB로 폴백.
 단점: 최초 요청은 항상 Cache Miss(Cold Start 지연). DB 데이터가 변경됐을 때 캐시가 오래된 데이터를 제공할 수 있다(Stale Data).
 

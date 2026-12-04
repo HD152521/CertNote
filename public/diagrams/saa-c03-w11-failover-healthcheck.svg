@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t11e d11e">
+<title id="t11e">Route 53 failover on a failed Health Check</title>
+<desc id="d11e">A Health Check probes the Primary endpoint. When it reports unhealthy, Route 53 removes the Primary record from the DNS answer and returns the Secondary record to the client.</desc>
+<defs>
+<marker id="a11e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g11e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o11e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
+  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a11e)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g11e)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o11e)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="30" y="110" width="100" height="60" rx="6" stroke="#768390"/><text class="t" x="80" y="146" text-anchor="middle">Client</text><rect class="box" x="190" y="110" width="150" height="60" rx="6" stroke="#6cb6ff"/><text class="t" x="265" y="136" text-anchor="middle">Route 53</text><text class="m" x="265" y="156" text-anchor="middle">Failover record</text><rect class="box" x="470" y="50" width="160" height="60" rx="6" stroke="#f0a35e"/><text class="t" x="550" y="76" text-anchor="middle">Primary</text><text class="m" x="550" y="96" text-anchor="middle">unhealthy</text><rect class="box" x="470" y="180" width="160" height="60" rx="6" stroke="#8ddb8c"/><text class="t" x="550" y="206" text-anchor="middle">Secondary</text><text class="m" x="550" y="226" text-anchor="middle">healthy</text><path d="M132 140 H188" class="gr"/><text class="m" x="160" y="130" text-anchor="middle">query</text><path d="M342 128 H400 V80 H468" class="gr" style="stroke-dasharray:4 3"/><path d="M342 152 H400 V210 H468" class="bl"/><text class="m" x="420" y="66" text-anchor="middle" style="fill:#f0a35e">excluded</text><text class="m" x="425" y="232" text-anchor="middle" style="fill:#8ddb8c">answer</text><rect class="box" style="fill:none" x="680" y="50" width="60" height="60" rx="6" stroke="#6cb6ff"/><path d="M676 80 H632" class="or" style="stroke-dasharray:4 3"/><text class="m" x="710" y="76" text-anchor="middle">Health</text><text class="m" x="710" y="92" text-anchor="middle">Check</text><text class="m" x="250" y="262" text-anchor="start">Primary check fails → Route 53 answers with Secondary</text>
+</svg>

@@ -6,6 +6,8 @@ API Gateway의 탄생 배경에는 마이크로서비스 아키텍처의 급속�
 
 ## 세 가지 API 타입 — 언제 무엇을 선택하는가
 
+![클라이언트 요청은 인증·스로틀링·스테이지·캐시(REST 전용)를 처리하는 API Gateway 를 거쳐 Lambda, VPC Link 너머의 ECS·EC2, 또는 AWS 서비스 직접 통합으로 전달된다.](/diagrams/saa-c03-w6-apigw-request-path.svg)
+
 AWS API Gateway는 세 가지 다른 API 타입을 제공한다. 이 세 개는 단순히 기능 수준의 차이가 아니라 설계 철학과 내부 구조가 다르다.
 
 ### REST API

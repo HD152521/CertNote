@@ -32,6 +32,8 @@ EMF(Embedded Metric Format)는 이 긴장을 우아하게 푼다. 로그 한 줄
 
 ## Alarm의 상태 기계와 INSUFFICIENT_DATA의 의미
 
+![CloudWatch Alarm의 OK·ALARM·INSUFFICIENT_DATA 세 상태와 전이 조건, ALARM 액션, 누락 데이터 처리 정책](/diagrams/saa-c03-w9-alarm-states.svg)
+
 CloudWatch Alarm은 단순한 임계값 비교처럼 보이지만, 실제로는 OK / ALARM / INSUFFICIENT_DATA 세 상태를 가진 상태 기계(state machine)다. 그리고 이 세 번째 상태 INSUFFICIENT_DATA를 제대로 이해하는 게 알람 설계의 분기점이다.
 
 알람은 "평가 기간(evaluation period) 동안 N개 중 M개 데이터포인트가 임계값을 넘으면 ALARM"이라는 식으로 동작한다(`evaluation-periods`와 `datapoints-to-alarm`). 그런데 데이터포인트 자체가 없으면? 예를 들어 트래픽이 0이라 요청 메트릭이 보고되지 않으면, 알람은 OK도 ALARM도 아닌 INSUFFICIENT_DATA가 된다. 여기서 흔한 사고가 발생한다 — "에러율이 임계값을 넘으면 알람"으로 설정했는데, 서비스가 완전히 죽어 요청 자체가 0이 되면 에러율 메트릭이 보고되지 않아 알람이 울리지 않는다. 서비스가 완전히 다운됐는데 모니터링은 조용한 최악의 시나리오다.

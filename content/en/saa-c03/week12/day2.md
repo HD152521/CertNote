@@ -18,6 +18,8 @@ Let's line up the finer keywords too. A **Lifecycle Hook** pauses an instance br
 
 ## Data Resilience Splits by "Which Mode You Replicate State In"
 
+![RDS Multi-AZ and Aurora replicate synchronously, Read Replica and S3 CRR asynchronously, and across Regions DynamoDB Global Tables writes everywhere while Aurora Global Database has one writer Region.](/diagrams/en/saa-c03-w12-replication-modes.svg)
+
 For the state layer, replication mode is everything. **RDS Multi-AZ** **synchronously replicates** every write on the primary to a standby in another AZ, guaranteeing RPO 0, and on a primary failure automatically switches the DNS endpoint to the standby (about 60–120 seconds) — the standby is a pure standby copy that takes no reads. A **Read Replica** is an **asynchronous** copy for read scaling and is unsuited to reads that need strong consistency (replication lag exists). **Aurora** sits atop distributed storage that replicates data 6 ways across 3 AZs, so even if one AZ vanishes the data survives. Crossing regions, it splits into **Aurora Global Database** (dedicated replication infrastructure, replication lag usually under 1 second, single writer) and **DynamoDB Global Tables** (multi-region simultaneous writes = Active-Active, conflicts resolved by last-writer-wins).
 
 Let's organize the storage and messaging layers too. **S3 Standard** replicates objects across at least 3 AZs (only One Zone-IA is single-AZ, a trap), and **CRR** (Cross-Region Replication) is asynchronous cross-region replication. Messaging, whose essence is asynchrony and retries, gains resilience via **SQS** (isolating failed messages with a DLQ) and **Kinesis Data Streams** (retaining the stream so it's replayable).

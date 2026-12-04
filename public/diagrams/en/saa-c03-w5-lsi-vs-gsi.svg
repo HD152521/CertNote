@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t d">
+<title id="t">LSI versus GSI</title>
+<desc id="d">An LSI uses the same partition key as the base table with a different sort key, lives in the same partition so it supports strongly consistent reads, and can only be created with the table. A GSI uses completely different keys in its own partition space, is fed asynchronously so it is eventually consistent only, can be added any time, and has its own capacity.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start" style="fill:#6cb6ff">LSI — Local Secondary Index</text>
+<text class="t" x="400" y="34" text-anchor="start" style="fill:#f0a35e">GSI — Global Secondary Index</text>
+<path d="M380 24 V300" stroke="#373e47" stroke-width="1"/>
+<rect class="box" x="30" y="60" width="330" height="140" rx="8" stroke="#444c56"/>
+<text class="m" x="46" y="82" text-anchor="start">Same partition (PK = userId)</text>
+<rect class="box" x="46" y="96" width="298" height="40" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="195" y="121" text-anchor="middle">Base table: SK = orderId</text>
+<rect class="box" x="46" y="146" width="298" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="195" y="171" text-anchor="middle">LSI: SK = orderDate</text>
+<rect class="box" x="400" y="60" width="140" height="90" rx="6" stroke="#444c56"/>
+<text class="t" x="470" y="86" text-anchor="middle">Base table</text>
+<text class="m" x="470" y="114" text-anchor="middle">PK = userId</text>
+<text class="m" x="470" y="132" text-anchor="middle">SK = orderId</text>
+<rect class="box" x="600" y="60" width="140" height="90" rx="6" stroke="#f0a35e"/>
+<text class="t" x="670" y="86" text-anchor="middle">GSI</text>
+<text class="m" x="670" y="114" text-anchor="middle">PK = status</text>
+<text class="m" x="670" y="132" text-anchor="middle">SK = orderDate</text>
+<path class="og" d="M540 105 H598"/>
+<text class="m" x="569" y="97" text-anchor="middle">async</text>
+<text class="m" x="46" y="236" text-anchor="start">same partition key, different sort key</text>
+<text class="m" x="46" y="256" text-anchor="start">can only be added at table creation</text>
+<text class="m" x="46" y="276" text-anchor="start">strongly consistent reads possible</text>
+<text class="m" x="410" y="236" text-anchor="start">own partition space, own capacity</text>
+<text class="m" x="410" y="256" text-anchor="start">can be added or removed any time</text>
+<text class="m" x="410" y="276" text-anchor="start">eventually consistent only</text>
+</svg>
