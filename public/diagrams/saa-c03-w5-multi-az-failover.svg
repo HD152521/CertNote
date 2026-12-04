@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t d">
+<title id="t">RDS Multi-AZ failover</title>
+<desc id="d">Normally the RDS endpoint (CNAME) points to the Primary in AZ-a, which replicates synchronously to a Standby in AZ-b that takes no traffic. On failover the Standby is promoted to Primary and the CNAME is changed to point to it.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="308" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start" style="fill:#6cb6ff">Normal</text>
+<text class="t" x="400" y="34" text-anchor="start" style="fill:#f0a35e">Failover</text>
+<path d="M380 24 V290" stroke="#373e47" stroke-width="1"/>
+<rect class="box" x="100" y="56" width="170" height="48" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="185" y="77" text-anchor="middle">RDS endpoint</text>
+<text class="m" x="185" y="94" text-anchor="middle">CNAME</text>
+<rect class="box" x="30" y="170" width="130" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="95" y="199" text-anchor="middle">Primary</text>
+<text class="m" x="95" y="216" text-anchor="middle">AZ-a</text>
+<rect class="box" x="220" y="170" width="130" height="64" rx="6" stroke="#444c56"/>
+<text class="t" x="285" y="199" text-anchor="middle">Standby</text>
+<text class="m" x="285" y="216" text-anchor="middle">AZ-b</text>
+<path class="go" d="M150 104 L110 168"/>
+<path class="go" d="M160 202 H218"/>
+<path class="go" d="M218 214 H162"/>
+<text class="m" x="190" y="190" text-anchor="middle">sync</text>
+<text class="m" x="95" y="256" text-anchor="middle">read / write</text>
+<text class="m" x="285" y="256" text-anchor="middle">no traffic</text>
+<rect class="box" x="480" y="56" width="170" height="48" rx="6" stroke="#f0a35e"/>
+<text class="t" x="565" y="77" text-anchor="middle">RDS endpoint</text>
+<text class="m" x="565" y="94" text-anchor="middle">CNAME</text>
+<rect class="box" x="400" y="170" width="130" height="64" rx="6" stroke="#444c56" stroke-dasharray="4 3"/>
+<text class="t" x="465" y="199" text-anchor="middle">Primary</text>
+<text class="m" x="465" y="216" text-anchor="middle">AZ-a</text>
+<text class="m" x="465" y="256" text-anchor="middle">failed</text>
+<rect class="box" x="590" y="170" width="130" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="655" y="199" text-anchor="middle">New primary</text>
+<text class="m" x="655" y="216" text-anchor="middle">AZ-b</text>
+<text class="m" x="655" y="256" text-anchor="middle">promoted</text>
+<path class="og" d="M610 104 L650 168"/>
+<text class="m" x="654" y="128" text-anchor="start">CNAME</text>
+<text class="m" x="654" y="142" text-anchor="start">updated</text>
+</svg>

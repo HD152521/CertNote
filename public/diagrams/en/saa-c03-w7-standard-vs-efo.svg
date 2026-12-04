@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 385" width="760" height="385" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">Standard Consumer versus Enhanced Fan-out consumer throughput</title>
+<desc id="dsc">With the Standard Consumer all consumers share the read throughput of a shard and poll it with GetRecords. With Enhanced Fan-out each consumer gets its own dedicated throughput and the shard pushes data to it through SubscribeToShard.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="383" rx="8"/>
+<text class="t" x="24" y="30" text-anchor="start" style="fill:#f0a35e">Standard Consumer</text><text class="m" x="24" y="48" text-anchor="start">consumers share the throughput</text><rect class="box" x="30" y="78" width="110" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="85" y="111" text-anchor="middle">Shard</text><path class="or" d="M140 106 C260 106 280 82 428 82"/><path class="or" d="M140 106 C260 106 280 130 428 130"/><rect class="box" x="430" y="62" width="130" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="495" y="87" text-anchor="middle">Consumer A</text><rect class="box" x="430" y="110" width="130" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="495" y="135" text-anchor="middle">Consumer B</text><text class="m" x="300" y="64" text-anchor="middle">GetRecords polling</text><line x1="20" y1="172" x2="740" y2="172" stroke="#373e47"/><text class="t" x="24" y="202" text-anchor="start" style="fill:#8ddb8c">Enhanced Fan-out (EFO)</text><text class="m" x="24" y="220" text-anchor="start">dedicated throughput per consumer</text><rect class="box" x="30" y="262" width="110" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="85" y="295" text-anchor="middle">Shard</text><path class="gr" d="M140 290 C260 290 280 252 428 252"/><rect class="box" x="430" y="232" width="130" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="495" y="257" text-anchor="middle">Consumer A</text><path class="gr" d="M140 290 C260 290 280 298 428 298"/><rect class="box" x="430" y="278" width="130" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="495" y="303" text-anchor="middle">Consumer B</text><path class="gr" d="M140 290 C260 290 280 344 428 344"/><rect class="box" x="430" y="324" width="130" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="495" y="349" text-anchor="middle">Consumer C</text><text class="m" x="300" y="236" text-anchor="middle">push · SubscribeToShard</text>
+</svg>

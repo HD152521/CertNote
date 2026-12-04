@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t11f d11f">
+<title id="t11f">DMS migration: Full Load, CDC, Cutover</title>
+<desc id="d11f">DMS first copies the current data with Full Load while the source keeps running, then CDC continuously applies the changes read from the transaction log until source and target are in sync, and the application connection is switched in Cutover.</desc>
+<defs>
+<marker id="a11f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g11f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o11f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
+  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a11f)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g11f)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o11f)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="m" x="380" y="34" text-anchor="middle">Source keeps running during the whole migration</text><rect class="box" x="40" y="50" width="680" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="380" y="77" text-anchor="middle">Source DB</text><rect x="40" y="122" width="200" height="44" rx="6" class="box" stroke="#6cb6ff"/><text class="t" x="140" y="149" text-anchor="middle">Full Load</text><rect x="240" y="122" width="300" height="44" rx="6" class="box" stroke="#f0a35e"/><text class="t" x="390" y="149" text-anchor="middle">CDC</text><rect x="540" y="122" width="180" height="44" rx="6" class="box" stroke="#8ddb8c"/><text class="t" x="630" y="149" text-anchor="middle">Cutover</text><text class="m" x="140" y="186" text-anchor="middle">copy current data</text><text class="m" x="390" y="186" text-anchor="middle">apply changes from the transaction log</text><text class="m" x="630" y="186" text-anchor="middle">switch app connection</text><path d="M140 96 V120" class="bl"/><path d="M390 96 V120" class="or"/><rect class="box" x="40" y="214" width="680" height="44" rx="6" stroke="#6cb6ff"/><text class="t" x="380" y="241" text-anchor="middle">Target DB</text>
+</svg>

@@ -6,6 +6,8 @@
 
 ## X-Ray는 어떻게 조각난 로그를 하나의 여정으로 꿰는가
 
+![진입점에서 발급된 Trace ID가 X-Amzn-Trace-Id 헤더로 서비스를 따라가며 Segment·Subsegment 트리와 Service Map을 이루는 모양](/diagrams/saa-c03-w9-xray-trace.svg)
+
 분산 트레이싱의 핵심 발상은 의외로 단순하다. 요청이 시스템에 들어오는 첫 지점에서 고유한 **Trace ID**를 발급하고, 그 ID를 요청이 거쳐가는 모든 서비스에 따라다니게 하는 것이다. 각 서비스는 자기가 처리한 구간을 "이 Trace ID의 한 조각"으로 기록한다. 나중에 같은 Trace ID를 가진 조각들을 시간순으로 모으면, 흩어진 로그가 하나의 연속된 여정으로 재구성된다.
 
 X-Ray의 용어로 이 조각이 **Segment**다. 한 서비스(예: Lambda 함수)가 요청을 받아 응답을 돌려주기까지의 전체 작업이 하나의 Segment이고, 그 안에서 외부 호출(DynamoDB 쿼리, HTTP 요청)은 **Subsegment**로 더 잘게 쪼개진다. 그래서 하나의 트레이스는 `Segment(API GW) → Segment(Lambda) → Subsegment(DynamoDB) + Subsegment(외부 API)` 같은 트리 구조가 된다. 각 노드에는 시작 시각·소요 시간·에러 여부가 붙어 있어서, "Lambda는 200ms인데 그 안의 외부 API Subsegment가 2.8초"라는 게 한눈에 보인다.

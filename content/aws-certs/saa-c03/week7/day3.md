@@ -14,6 +14,8 @@ EventBridge의 모든 이벤트는 **Bus**라는 논리적 채널을 통해 흐�
 | **Partner Bus** | SaaS 통합 (Auth0, Datadog, MongoDB, PagerDuty, Salesforce, Stripe, Zendesk 등 약 40개) | SaaS → AWS 자동화 |
 | **Custom Bus** | 내가 PutEvents API로 보내는 애플리케이션 이벤트 | 마이크로서비스 간 통신 |
 
+![AWS 서비스, SaaS 파트너, 내 앱의 이벤트가 Default·Partner·Custom Bus로 들어오고, Rule의 이벤트 패턴에 맞으면 Lambda, SQS, SNS, Step Functions 같은 Target으로 전달된다.](/diagrams/saa-c03-w7-eventbridge-flow.svg)
+
 이벤트는 모두 **CloudEvents 스타일의 JSON envelope**로 표준화된다.
 
 ```json
@@ -174,6 +176,8 @@ Amazon MQ                                EventBridge Bus     ECS / Batch
                                                              SageMaker Pipeline
                                                              Many more
 ```
+
+![EventBridge Pipes는 SQS, Kinesis, DynamoDB Streams, MSK 같은 소스를 Filter와 Enrich 단계를 거쳐 타깃에 연결한다.](/diagrams/saa-c03-w7-pipes.svg)
 
 이게 왜 중요하냐면, 옛날 같으면 "DynamoDB Streams → 가공 → Step Functions"를 Lambda 코드로 직접 짜야 했다. Lambda를 만들고, DynamoDB Stream을 event source로 연결하고, 코드 안에서 필터링하고, 변환하고, Step Functions StartExecution을 호출하고, 에러 처리하고, 재시도 로직을 짜고... 이걸 Pipes 한 줄 설정으로 대체한다.
 

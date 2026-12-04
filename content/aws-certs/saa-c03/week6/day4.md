@@ -40,6 +40,8 @@ Amazon Elastic Container Service(ECS)는 AWS가 2014년 출시한 자체 컨테�
 
 ### ECS 핵심 개념
 
+![Cluster 안의 Service 가 Task Definition 청사진으로 N개의 Task 를 유지하고 각 Task 는 컨테이너를 담으며, Cluster 의 용량은 EC2 인스턴스나 Fargate 가 제공한다.](/diagrams/saa-c03-w6-ecs-hierarchy.svg)
+
 **Task Definition(태스크 정의)**: 컨테이너 실행 방법을 JSON으로 정의하는 청사진. 하나 이상의 컨테이너를 포함하며, 각 컨테이너의 이미지, CPU, 메모리, 포트, 환경변수, 볼륨 마운트, 로깅 설정, IAM 역할을 지정한다. 버전 관리(Revision)가 가능하며, 배포는 Task Definition Revision 번호로 관리된다.
 
 **Task(태스크)**: Task Definition의 실행 인스턴스. 1개 이상의 컨테이너가 같은 네트워크와 스토리지를 공유하면서 함께 실행된다. Kubernetes의 **Pod**에 해당한다.
@@ -135,6 +137,8 @@ ECS에서 IAM 권한은 두 레이어로 나뉜다. 이 두 개를 혼동하면 
        ▼
 [ AWS 서비스 ]
 ```
+
+![Task Execution Role 은 ECS 에이전트가 이미지 pull·로그 전송·비밀값 읽기에 쓰고, Task Role 은 컨테이너 안 애플리케이션 코드가 S3·DynamoDB·SNS·SQS 를 호출하는 데 쓴다.](/diagrams/saa-c03-w6-task-role-vs-execution-role.svg)
 
 > ⚠️ **함정 — EC2 Instance Profile 오염**: EC2 Launch Type에서 ECS를 실행할 때 EC2 Instance Profile도 존재한다. Task Role이 설정되지 않으면 컨테이너 안의 AWS SDK가 Instance Profile의 자격증명을 사용할 수 있다. 이렇게 되면 같은 호스트의 모든 태스크가 동일한 인스턴스 권한을 갖게 된다 — 최소 권한 원칙(Principle of Least Privilege) 위반이다. Task Role을 항상 개별 서비스에 맞게 설정하고, ECS 에이전트 메타데이터 엔드포인트(`169.254.170.2`)를 통해서만 자격증명이 발급되도록 제어해야 한다. Fargate는 Instance Profile 자체가 없어서 이 문제가 발생하지 않는다.
 

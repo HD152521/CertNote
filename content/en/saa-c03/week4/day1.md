@@ -53,6 +53,8 @@ In December 2020, AWS announced **strong consistency for all operations** in S3.
 
 When you enable versioning, every PUT to the same key generates a new version ID and the previous version is preserved. On a DELETE, S3 doesn't actually erase the data; instead it adds a special object called a "Delete Marker" as the latest version. When `GetObject` encounters a Delete Marker, it returns a 404. To access a previous version, you must specify the version ID explicitly.
 
+![Each PUT to the same key stacks a version, DELETE adds a Delete Marker as latest so GetObject returns 404, and removing the marker restores the previous version.](/diagrams/en/saa-c03-w4-s3-versioning.svg)
+
 ```
 [ Versioning internal behavior ]
 

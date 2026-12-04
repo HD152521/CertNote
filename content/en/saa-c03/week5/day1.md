@@ -47,6 +47,8 @@ Client → RDS Endpoint (CNAME)
                       (usually 60-120s, varies with DNS TTL)
 ```
 
+![Normally the RDS endpoint (CNAME) points to the Primary in AZ-a, which replicates synchronously to a Standby in AZ-b; on failure the Standby is promoted and the CNAME is changed to point to it.](/diagrams/saa-c03-w5-multi-az-failover.svg)
+
 When a failover occurs, two things happen. First, RDS promotes the Standby to the new Primary. Second, the DNS CNAME record is updated to point to the new Primary's IP. Because of this, if the application uses the RDS Endpoint (a DNS name), the connection automatically switches to the new Primary after the DNS TTL. If you hardcode the IP address, you get the disaster of continuing to attempt connections to the dead Primary even after failover.
 
 > 💡 **Related theory**: This design resembles a variant of "2PC (Two-Phase Commit)," the synchronous replication pattern of distributed systems. It's a structure where the Primary does a Prepare and must receive the Standby's Acknowledge before the Commit completes. This structure strongly guarantees Consistency, but has the trade-off that if the Standby is slow or the inter-AZ network is cut, the Primary's write latency increases. AWS minimizes this trade-off with dedicated low-latency fiber between AZs (usually 1-2ms RTT). This is why Multi-AZ's RPO is effectively 0 — because a Primary commit is impossible without the Standby ack.
@@ -73,6 +75,8 @@ The consequences of this structure:
            ─────────► [Read Replica 2] ← read-only connection
            ─────────► [Read Replica 3 (another region)] ← Cross-Region
 ```
+
+![Multi-AZ is synchronous high availability whose Standby takes no reads and fails over automatically, while Read Replicas are fed asynchronously to scale reads and are promoted manually.](/diagrams/en/saa-c03-w5-readreplica-vs-multiaz.svg)
 
 A Cross-Region Read Replica is an important disaster recovery (DR) tool. If you create a Cross-Region Read Replica from the Seoul region (ap-northeast-2) to Virginia (us-east-1), then when the Seoul region goes completely down, you can promote the Virginia Replica to Primary and keep serving. Promotion is a manual operation that can take minutes to tens of minutes, and because of the nature of asynchronous replication, data written after the last replication may be lost (RPO is not 0).
 

@@ -25,6 +25,8 @@ Standard guarantees "exactly-once" semantics for each state transition. It's wel
 
 ### Core State Types
 
+![An example Step Functions state machine: a Task with Retry and a Catch route to a compensation task, then a Choice that branches to Parallel or Map before the paths join and end.](/diagrams/saa-c03-w6-sfn-state-flow.svg)
+
 **Task state**: Performs actual work such as invoking Lambda, starting an ECS task, writing to DynamoDB, sending an SQS message, or SageMaker training. With SDK Integration you can call over 200 AWS services directly, so you can compose AWS services even without Lambda.
 
 **Choice state**: Conditional branching. Transitions to different states depending on a particular value. The declarative expression of `if-else`.

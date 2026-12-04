@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d">
+<title id="t">API Gateway request path</title>
+<desc id="d">A client request reaches API Gateway, where authentication (IAM, Cognito, Lambda Authorizer, JWT), throttling, stages and, on REST APIs, response caching are configured outside the backend code. API Gateway then calls a backend: Lambda, a private ECS or EC2 service through VPC Link, or an AWS service such as DynamoDB, SQS or Kinesis directly on REST APIs.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="20" y="130" width="100" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="70" y="165" text-anchor="middle">Client</text>
+<rect x="170" y="34" width="290" height="262" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="188" y="58" text-anchor="start" style="fill:#6cb6ff">API Gateway</text>
+<rect class="box" x="188" y="76" width="254" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="315" y="99" text-anchor="middle">Authorizer</text>
+<text class="m" x="315" y="116" text-anchor="middle">IAM · Cognito · Lambda · JWT</text>
+<rect class="box" x="188" y="140" width="254" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="315" y="165" text-anchor="middle">Throttling · Usage Plan</text>
+<rect class="box" x="188" y="192" width="254" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="315" y="217" text-anchor="middle">Stage</text>
+<rect class="box" x="188" y="244" width="254" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="315" y="269" text-anchor="middle">Cache</text>
+<text class="m" x="428" y="268" text-anchor="end">REST API only</text>
+<path class="go" d="M120 160 H168"/>
+<rect class="box" x="560" y="40" width="180" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="650" y="73" text-anchor="middle">Lambda</text>
+<rect class="box" x="560" y="136" width="180" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="650" y="161" text-anchor="middle">ECS / EC2</text>
+<text class="m" x="650" y="178" text-anchor="middle">via VPC Link</text>
+<rect class="box" x="560" y="232" width="180" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="650" y="257" text-anchor="middle">DynamoDB · SQS · Kinesis</text>
+<text class="m" x="650" y="274" text-anchor="middle">direct, REST API</text>
+<path class="go" d="M460 150 L558 70"/>
+<path class="go" d="M460 165 L558 164"/>
+<path class="go" d="M460 180 L558 258"/>
+</svg>

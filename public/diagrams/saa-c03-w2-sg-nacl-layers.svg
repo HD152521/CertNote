@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 328" width="760" height="328" role="img" aria-labelledby="t5 d5">
+<title id="t5">NACL 과 Security Group 이중 방어</title>
+<desc id="d5">인터넷에서 온 패킷은 서브넷 경계의 NACL을 먼저, ENI 경계의 보안 그룹을 다음으로 통과해야 EC2에 닿으며 둘 다 허용해야 한다. Stateful인 보안 그룹은 응답을 자동 통과시키지만 Stateless인 NACL은 응답도 규칙이 있어야 한다.</desc>
+<defs>
+<marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a5)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g5)}
+  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+  .ln{stroke:#768390;stroke-width:1.4;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="326" rx="8"/>
+<ellipse class="box" cx="80" cy="164" rx="52" ry="30" stroke="#444c56"/><text class="t" x="80" y="169" text-anchor="middle">Internet</text><rect class="box" x="170" y="36" width="560" height="196" rx="10" stroke="#f0a35e"/><text class="t" style="fill:#f0a35e;font-size:13px" x="186" y="58" text-anchor="start">서브넷 경계: NACL (Stateless)</text><rect class="box" x="300" y="76" width="410" height="140" rx="8" stroke="#6cb6ff"/><text class="t" style="fill:#6cb6ff;font-size:13px" x="316" y="98" text-anchor="start">ENI 경계: Security Group (Stateful)</text><rect class="box" x="560" y="120" width="120" height="76" rx="6" stroke="#8ddb8c"/><text class="t" x="620" y="163" text-anchor="middle">EC2</text><path class="go" d="M132 150H556"/><path class="gr" stroke-dasharray="4 3" d="M556 182H132"/><text class="m" x="235" y="142" text-anchor="middle" style="fill:#adbac7">들어오는 패킷</text><text class="m" x="235" y="198" text-anchor="middle" style="fill:#adbac7">응답</text><circle cx="170" cy="150" r="4" fill="#f0a35e"/><circle cx="300" cy="150" r="4" fill="#6cb6ff"/><circle cx="170" cy="182" r="4" fill="#f0a35e"/><circle cx="300" cy="182" r="4" fill="#6cb6ff"/><text class="m" x="40" y="262" style="fill:#f0a35e">●</text><text class="m" x="58" y="262" text-anchor="start" style="fill:#adbac7">NACL: 응답도 규칙으로 허용해야 통과 (Stateless)</text><text class="m" x="40" y="284" style="fill:#6cb6ff">●</text><text class="m" x="58" y="284" text-anchor="start" style="fill:#adbac7">SG: 허용된 연결의 응답은 자동 통과 (Stateful)</text><text class="m" x="40" y="310" text-anchor="start">둘 다 허용해야 도달 (AND), 하나라도 거부하면 드롭</text>
+</svg>

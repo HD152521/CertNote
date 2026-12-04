@@ -42,6 +42,8 @@ User Pool ── (옵션) 외부 IdP 연합 (Google / SAML / Okta)
            S3 직접 PUT / DynamoDB 직접 쓰기
 ```
 
+![User Pool에서 로그인하면 JWT를 받아 API Gateway로 백엔드를 호출하거나, Identity Pool에 넘겨 STS 임시 자격증명으로 S3와 DynamoDB를 직접 호출한다.](/diagrams/saa-c03-w8-userpool-identitypool.svg)
+
 흔한 실수는 "User Pool만으로 S3 직접 업로드를 시키려는 것"이다. JWT는 우리가 만든 API에서만 유효한 자격증명이고, AWS의 S3 API는 SigV4 서명을 요구하므로 JWT를 그대로 들고 호출할 수 없다. 모바일 클라이언트가 S3를 직접 호출하려면 반드시 Identity Pool을 거쳐 임시 IAM 자격증명을 받아야 한다. 반대로 "Identity Pool만으로 우리 백엔드 인증"도 불가능하다. Identity Pool은 자체 사용자 디렉터리가 없어서 비밀번호 정책·MFA·이메일 검증 같은 게 없다.
 
 이 분업은 OAuth2의 "authorization server"(누구인지를 발급)와 "STS"(권한을 임시 위임)의 분리를 그대로 따른다. User Pool은 OAuth2/OIDC 표준의 authorization server 역할이고, Identity Pool은 SAML 진영의 STS와 비슷한 역할을 한다. 둘을 하나로 합쳐버리면 Auth0이나 Firebase Auth처럼 단순해지지만, "AWS 리소스에 IAM Role 단위로 세밀하게 권한 부여"라는 AWS의 핵심 가치를 잃는다.

@@ -12,6 +12,8 @@ AWS's migration strategy is organized as the **7 Rs** — Retire, Retain, Reloca
 
 ## DMS: Neutralizing the Enemy Called Downtime with CDC
 
+![DMS copies current data with Full Load while the source keeps running, applies ongoing changes with CDC, then switches the application to the target at Cutover.](/diagrams/saa-c03-w11-dms-cdc.svg)
+
 The real difficulty of database migration isn't the data copy itself but that **the source keeps changing even while you copy**. You can't stop the operational DB for the hours it takes to copy hundreds of GB, so once the copy finishes you must catch up on the changes accumulated in between. **DMS (Database Migration Service)** solves this with **Full Load + CDC (Change Data Capture)**. It first copies all current data (Full Load), then reads the changes during and after from the source DB's transaction logs and continuously applies them to the target (CDC). Once the source and target are near-real-time synchronized, at that moment you just switch the application connection to the target — downtime shrinks to within minutes.
 
 DMS handles two kinds of migration. **Homogeneous (same engine)** — Oracle→Oracle, MySQL→MySQL keeps the schema intact, so DMS alone is enough. **Heterogeneous (different engine)** — when the engine changes like Oracle→Aurora PostgreSQL, table structures, stored procedures, and data types are incompatible, so you first convert the schema and code with **SCT (Schema Conversion Tool)** and then move the data with DMS.
@@ -21,6 +23,8 @@ DMS handles two kinds of migration. **Homogeneous (same engine)** — Oracle→O
 > 📚 **Case study**: Amazon's internal "Oracle exodus" project — moving thousands of Oracle databases to Aurora, DynamoDB, and RDS across 2018–2019 — is famous. The key was not a simple lift but picking the right engine per workload (relational to Aurora, key-value to DynamoDB), converting schemas with SCT, and moving data with DMS. There are two lessons. First, most of the cost of a large Heterogeneous migration goes not into data movement but into **rewriting stored procedures, triggers, and engine-specific SQL** — the manual work of moving Oracle PL/SQL to PostgreSQL PL/pgSQL was the bottleneck. Second, "breaking DB engine lock-in" itself had strategic value, greatly reducing long-term cost and licensing. When you see "Oracle→Aurora PostgreSQL, minimum downtime" on the exam, SCT + DMS (Full Load + CDC) is the reflexive answer.
 
 ## Snow vs. DataSync: The Physical Law of Network Bandwidth
+
+![Transfer time (data volume over link speed) decides: use DataSync online when the network is enough, and ship a Snow device when the data cannot be sent in time.](/diagrams/en/saa-c03-w11-snow-vs-datasync.svg)
 
 The enemy when moving large data is the **network**. There's inescapable arithmetic here — data volume and available bandwidth determine transfer time, and past a certain point, **physically loading data onto a truck and shipping it is faster than sending it over the internet**. Sending 100TB over a 100Mbps line takes theoretically over 90 days (effective bandwidth is even lower). Loading the same data into a Snowball and shipping it takes a few days. This break-even point is the boundary between Snow and DataSync.
 

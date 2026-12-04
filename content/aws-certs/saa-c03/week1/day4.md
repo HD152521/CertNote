@@ -50,6 +50,8 @@ Organizations는 여러 AWS 계정을 트리 구조로 묶는 서비스다.
               └── Account: dev-individual-1
 ```
 
+![관리 계정을 루트로 OU와 계정이 트리를 이루고, 부모 OU에 붙인 SCP는 그 아래 모든 OU와 계정에 상속된다.](/diagrams/saa-c03-w1-org-hierarchy.svg)
+
 OU(Organizational Unit)는 계정의 폴더다. 트리 최대 깊이는 5단계. 계정은 어디 OU에 있든 SCP의 영향을 받는다(부모 OU의 SCP는 자식 모두에 상속). 트리 위치를 바꾸면 적용되는 SCP 셋이 자동으로 바뀐다. 이 "OU 이동만으로 거버넌스가 변경되는" 특성은 다른 클라우드 IAM에는 없는 AWS의 강점이다.
 
 트리 구조에 정책을 적용하는 방식은 마이크로소프트 Active Directory의 OU/Group Policy 모델과 거의 동일하다. AD에서 GPO가 OU에 상속되며 우선순위(LSDOU: Local → Site → Domain → OU)에 따라 결합되듯, AWS SCP도 부모 OU에서 자식으로 상속되며 deny-overrides 알고리즘으로 결합된다. NIST SP 800-92(Log Management)와 SP 800-137(Continuous Monitoring)이 권장하는 "중앙 집중 로그 + 분산 워크로드" 패턴이 정확히 이 구조 위에서 구현된다.

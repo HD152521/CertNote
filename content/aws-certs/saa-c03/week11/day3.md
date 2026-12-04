@@ -6,6 +6,8 @@
 
 ## 라우팅 정책 7종은 "어떤 신호로 답을 고르는가"로 갈린다
 
+![Route 53의 7가지 라우팅 정책은 고정 응답, 가중치, 지연, Health Check 결과, 위치 중 무엇으로 DNS 응답을 고르는지에 따라 갈린다.](/diagrams/saa-c03-w11-routing-policies.svg)
+
 Route 53의 7가지 라우팅 정책은 외울 목록이 아니라, **"DNS 응답을 무엇을 기준으로 결정하는가"**라는 한 질문의 일곱 답이다. 각 정책이 어떤 신호를 보는지 알면 시나리오 매핑이 자동으로 된다.
 
 | 정책 | 결정 신호 | 대표 용도 |
@@ -25,6 +27,8 @@ Weighted 라우팅은 분산 시스템의 **점진적 롤아웃(progressive deli
 > ⚠️ **함정**: Geolocation에는 **기본(default) 위치 레코드**를 반드시 둬야 한다. 어떤 위치 규칙에도 매칭되지 않는 사용자(예: 위치를 알 수 없거나 규칙에 없는 지역)는 default 레코드로 가는데, 이게 없으면 그 사용자는 **응답을 못 받아 접속 자체가 실패**한다. 시험에서 "일부 지역 사용자만 사이트에 접속 못 한다"는 Geolocation 시나리오가 나오면 default 레코드 누락이 원인으로 제시된다.
 
 ## Health Check는 어떻게 죽은 곳을 응답에서 빼나
+
+![Health Check가 Primary를 비정상으로 판정하면 Route 53은 Primary 레코드를 DNS 응답에서 빼고 Secondary 레코드를 돌려준다.](/diagrams/saa-c03-w11-failover-healthcheck.svg)
 
 Failover와 Multi-value의 동작은 **Health Check** 위에 서 있다. Route 53은 전 세계 여러 위치의 헬스 체커들이 대상 엔드포인트를 주기적으로(기본 30초, fast는 10초) 찔러 보고, 정해진 비율 이상이 성공해야 "정상"으로 판정한다. 비정상으로 판정되면 그 레코드를 DNS 응답에서 자동으로 빼므로, 사용자는 죽은 엔드포인트를 받지 않는다.
 

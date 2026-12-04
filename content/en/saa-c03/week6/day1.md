@@ -39,6 +39,8 @@ Time ~5ms: handler runs
 Time ~10ms: response returned
 ```
 
+![A cold start goes through MicroVM allocation, code placement, runtime init and init-code execution before the handler, while a warm start reuses the environment and skips those preparation steps.](/diagrams/en/saa-c03-w6-cold-warm-start.svg)
+
 Techniques for minimizing cold starts:
 - **Minimize package size**: fewer dependencies means less code-download time
 - **Optimize initialization code**: remove unnecessary work from the code outside the handler
@@ -51,6 +53,8 @@ Techniques for minimizing cold starts:
 > 🔍 **Lambda SnapStart — a fundamental fix for cold starts** — Lambda SnapStart (launched for Java in 2022, later extended to Python and .NET) solves the cold-start problem in a fundamentally different way. When the function is deployed, it runs the initialization phase (steps 1-4) and saves the memory and disk state at that point as a snapshot. Later, when a cold start is needed, instead of initializing from scratch on a new MicroVM, it restores the saved snapshot. This can cut Java's 3-second cold start down to a few hundred ms. However, on snapshot restore, things like `UUID.randomUUID()`, the current time, and random number generation may return the values captured at snapshot time, so they must be re-initialized via a separate restore hook (`@SnapStartRestore`).
 
 ## Trigger Types — The Difference Between Synchronous, Asynchronous, and Polling
+
+![Synchronous invocation waits for the response, asynchronous invocation queues the event and is acknowledged at once, and an event source mapping has the Lambda service poll SQS, Kinesis or DynamoDB Streams and pass batches.](/diagrams/saa-c03-w6-invocation-types.svg)
 
 There are three patterns for invoking Lambda. This difference determines error handling, retries, and DLQ (Dead Letter Queue) behavior.
 

@@ -8,6 +8,8 @@ This article follows how two numbers called RTO/RPO, the physical boundaries of 
 
 ## Why Are RTO and RPO Two Independent Axes?
 
+![Around the failure point, RPO is the time span of data you can afford to lose and RTO is the maximum tolerated downtime.](/diagrams/en/saa-c03-w11-rto-rpo-timeline.svg)
+
 The first two acronyms that come up when discussing resilience are RTO and RPO. **RTO (Recovery Time Objective)** is "the allowable time from failure to service recovery" — the upper bound on downtime. **RPO (Recovery Point Objective)** is "how far behind the failure point the recovery point may be" — the width of data you can afford to lose. Beginners often lump the two together, but they are entirely independent axes solved by entirely different technologies.
 
 RPO is determined by the **replication method**. Back up once a day and your RPO is up to 24 hours (data from yesterday's backup until today's failure vanishes). Asynchronously replicate transaction logs every 5 minutes and your RPO is about 5 minutes. Synchronous replication (a write succeeds only after it commits on both sides) drives RPO close to 0, but because of the distance/latency budget seen above, it's only realistic between nearby AZs. RTO, on the other hand, is determined by the **degree of automation in the recovery procedure**. Building and booting fresh infrastructure from backups takes hours (high RTO); switching traffic to a warm standby takes minutes or seconds (low RTO).
@@ -29,6 +31,8 @@ The stateful layer diverges by replication mode. **RDS Multi-AZ** **synchronousl
 > 📚 **Case study**: The large-scale AWS us-east-1 outage on December 7, 2021, laid bare the danger of single-region dependence. An automated scaling activity of internal network devices ran away and overloaded the internal network, which paralyzed the control plane of core APIs like EC2, DynamoDB, and Lambda for hours. The crucial lesson is that **even if the data plane (already-running instances) is alive, automatic recovery halts when the control plane (creating new instances, scaling, API calls) is dead**. Even workloads scattered across Multi-AZ can't recover if "the API that launches new instances" is blocked. After this incident, many companies re-examined their architectures to avoid placing global dependencies in us-east-1, and the recognition that "a region, too, is a failure domain" spread widely.
 
 ## What Does Multi-Region Buy, and What Does It Give Up?
+
+![Multi-AZ replicates synchronously between nearby AZs and cannot help in a Region-wide disaster, while Multi-Region replicates asynchronously across the Region boundary for DR.](/diagrams/en/saa-c03-w11-multi-az-vs-region.svg)
 
 The moment you cross a region boundary, the era of synchronous replication ends. Thousands of km of distance force round-trip latencies of tens to hundreds of ms, and you can't wait out that latency on every single write. So the data layer of Multi-Region is almost always **asynchronous replication**, or a special design that resolves conflicts cleverly.
 

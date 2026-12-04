@@ -19,6 +19,8 @@ Partition key → MD5/SHA-family hash → [0, 2^128) space
    PK: "user_9"          PK: "user_5"           PK: "user_7"
 ```
 
+![The partition key is hashed to pick a partition, so a key with many values spreads evenly while a key like the date concentrates all writes on one partition and gets throttled.](/diagrams/en/saa-c03-w5-ddb-partition.svg)
+
 In this structure, a single-item lookup (GetItem) computes the hash function once to find the partition directly, so it's O(1) with consistently guaranteed latency. The problem arises when the partition key choice is poor.
 
 **The Hot Partition problem**: If the partition key is the current date (`"2025-05-26"`), all writes pile onto today's date partition. The throughput limit of a single partition is 3000 read units (RCU) / 1000 write units (WCU) per second. No matter how large you set the total table capacity, if a single partition receives more than 1000 WCU per second, throttling occurs — even if the overall WCU is plentiful.
@@ -111,6 +113,8 @@ Querying only by DynamoDB's primary key has limits. To also query efficiently by
 → can query "SHIPPED orders in date order"
 → only eventual consistency (asynchronous replication)
 ```
+
+![An LSI shares the base table's partition with a different sort key, supports strongly consistent reads and can only be created with the table, while a GSI lives in its own partitions, is fed asynchronously, is eventually consistent only and can be added any time.](/diagrams/en/saa-c03-w5-lsi-vs-gsi.svg)
 
 | Aspect | LSI | GSI |
 |--------|-----|-----|

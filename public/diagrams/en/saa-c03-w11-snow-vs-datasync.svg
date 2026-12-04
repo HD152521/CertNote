@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t11g d11g">
+<title id="t11g">Choosing between Snow and DataSync</title>
+<desc id="d11g">Compute transfer time from data volume and link speed: with enough network use DataSync online, and when it cannot finish in time ship a Snow device physically.</desc>
+<defs>
+<marker id="a11g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g11g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o11g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
+  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a11g)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g11g)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o11g)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<rect class="pn" x="20" y="20" width="300" height="190" rx="10"/><rect class="pn" x="340" y="20" width="400" height="190" rx="10"/><text class="t" x="170" y="46" text-anchor="middle" style="fill:#6cb6ff">DataSync</text><text class="m" x="170" y="66" text-anchor="middle">Enough network: online</text><rect class="box" x="35" y="100" width="105" height="64" rx="6" stroke="#768390"/><text class="t" x="87" y="128" text-anchor="middle">NFS · SMB</text><text class="m" x="87" y="146" text-anchor="middle">HDFS</text><rect class="box" x="195" y="100" width="105" height="64" rx="6" stroke="#6cb6ff"/><text class="t" x="247" y="128" text-anchor="middle">S3</text><text class="m" x="247" y="146" text-anchor="middle">EFS · FSx</text><path d="M142 132 H193" class="bl"/><text class="m" x="168" y="122" text-anchor="middle">online</text><text class="t" x="540" y="46" text-anchor="middle" style="fill:#f0a35e">Snow Family</text><text class="m" x="540" y="66" text-anchor="middle">Short or no network: offline</text><rect class="box" x="355" y="100" width="90" height="64" rx="6" stroke="#768390"/><text class="t" x="400" y="137" text-anchor="middle">On-prem</text><rect class="box" x="490" y="100" width="120" height="64" rx="6" stroke="#f0a35e"/><text class="t" x="550" y="128" text-anchor="middle">Snowball</text><text class="m" x="550" y="146" text-anchor="middle">Edge</text><rect class="box" x="655" y="100" width="70" height="64" rx="6" stroke="#8ddb8c"/><text class="t" x="690" y="128" text-anchor="middle">AWS</text><text class="m" x="690" y="146" text-anchor="middle">S3</text><path d="M447 132 H488" class="or"/><text class="m" x="467" y="122" text-anchor="middle">copy</text><path d="M612 132 H653" class="or"/><text class="m" x="632" y="122" text-anchor="middle">ship</text><rect class="box" x="60" y="230" width="640" height="70" rx="6" stroke="#444c56"/><text class="t" x="380" y="255" text-anchor="middle">Data volume ÷ link speed = transfer time</text><text class="m" x="380" y="276" text-anchor="middle">e.g. 100TB over 100Mbps takes over 90 days in theory</text><text class="m" x="380" y="293" text-anchor="middle">Cannot finish in time: Snow. Enough bandwidth: DataSync</text>
+</svg>

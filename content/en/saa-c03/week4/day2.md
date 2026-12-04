@@ -8,6 +8,8 @@ S3's eight storage classes are a trade-off design of cost, availability, and ret
 
 The pricing structure of S3 storage classes is made up of three cost dimensions.
 
+![Going from Standard down to Glacier Deep Archive lowers the storage price but adds retrieval fees and a minimum storage duration.](/diagrams/saa-c03-w4-class-ladder.svg)
+
 **Storage cost**: The monthly cost per GB. The colder the class, the lower it is.
 
 **Request cost**: The cost per API call. The Glacier family has higher GET request costs than Standard.

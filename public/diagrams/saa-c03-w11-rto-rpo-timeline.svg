@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="t11a d11a">
+<title id="t11a">RPO와 RTO 시간축</title>
+<desc id="d11a">장애 시점을 기준으로 과거 방향의 RPO는 잃어도 되는 데이터의 시간 폭이고 복제 방식이 정하며, 미래 방향의 RTO는 허용되는 다운타임의 상한이고 복구 절차의 자동화 수준이 정한다.</desc>
+<defs>
+<marker id="a11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
+  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a11a)}
+  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g11a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o11a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="234" rx="8"/>
+<text class="t" x="380" y="36" text-anchor="middle">RPO와 RTO는 서로 독립된 두 축</text><path d="M40 130 H720" stroke="#444c56" stroke-width="2"/><path d="M400 62 V150" stroke="#f0a35e" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="170" cy="130" r="5" fill="#2d333b" stroke="#768390" stroke-width="2"/><circle cx="400" cy="130" r="5" fill="#2d333b" stroke="#f0a35e" stroke-width="2"/><circle cx="640" cy="130" r="5" fill="#2d333b" stroke="#768390" stroke-width="2"/><path d="M174 100 H396" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-start="url(#o11a)" marker-end="url(#o11a)"/><path d="M404 100 H636" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-start="url(#a11a)" marker-end="url(#a11a)"/><text class="t" x="285" y="88" text-anchor="middle" style="fill:#f0a35e">RPO</text><text class="t" x="520" y="88" text-anchor="middle" style="fill:#6cb6ff">RTO</text><text class="m" x="285" y="118" text-anchor="middle">잃어도 되는 데이터의 시간 폭</text><text class="m" x="520" y="118" text-anchor="middle">허용되는 다운타임의 상한</text><text class="m" x="170" y="160" text-anchor="middle">마지막 복구 시점</text><text class="t" x="400" y="168" text-anchor="middle" style="fill:#f0a35e">장애 발생</text><text class="m" x="640" y="160" text-anchor="middle">서비스 복구</text><text class="m" x="285" y="208" text-anchor="middle">결정 요인: 복제 방식</text><text class="m" x="520" y="208" text-anchor="middle">결정 요인: 복구 절차의 자동화 수준</text>
+</svg>

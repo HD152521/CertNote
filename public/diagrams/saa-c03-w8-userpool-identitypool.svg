@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" width="760" height="362" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">Cognito User Pool issues a JWT, Identity Pool exchanges it for temporary AWS credentials</title>
+<desc id="dsc">A mobile app signs in to a Cognito User Pool, optionally through an external IdP such as Google or SAML, and receives JWTs (ID, Access, Refresh). The JWT can go to API Gateway to call a Lambda backend, or to an Identity Pool, which calls STS AssumeRoleWithWebIdentity and returns temporary credentials for an IAM Role to access S3 or DynamoDB directly.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="360" rx="8"/>
+<rect class="box" x="20" y="150" width="100" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="70" y="183" text-anchor="middle">Mobile App</text><path class="go" d="M120 178 H168"/><rect class="box" x="170" y="30" width="140" height="44" rx="6" stroke="#444c56"/><text class="t" x="240" y="57" text-anchor="middle">Google · SAML</text><path class="dim" d="M240 74 V128"/><rect class="box" x="170" y="130" width="140" height="96" rx="6" stroke="#f0a35e"/><text class="t" x="240" y="170" text-anchor="middle">User Pool</text><text class="m" x="240" y="190" text-anchor="middle">JWT</text><text class="m" x="240" y="206" text-anchor="middle">ID · Access · Refresh</text><path class="go" d="M310 178 C355 178 355 124 398 124"/><text class="m" x="350" y="112" text-anchor="start">JWT</text><rect class="box" x="400" y="100" width="130" height="48" rx="6" stroke="#6cb6ff"/><text class="t" x="465" y="129" text-anchor="middle">API Gateway</text><path class="go" d="M530 124 H598"/><rect class="box" x="600" y="100" width="120" height="48" rx="6" stroke="#8ddb8c"/><text class="t" x="660" y="129" text-anchor="middle">Lambda</text><path class="go" d="M310 178 C355 178 355 228 398 228"/><text class="m" x="350" y="254" text-anchor="start">JWT</text><rect class="box" x="400" y="200" width="130" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="465" y="233" text-anchor="middle">Identity Pool</text><path class="go" d="M530 228 H598"/><rect class="box" x="600" y="200" width="120" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="660" y="225" text-anchor="middle">STS</text><text class="m" x="660" y="242" text-anchor="middle">IAM Role</text><text class="m" x="530" y="278" text-anchor="middle">AssumeRoleWithWebIdentity</text><path class="gr" d="M700 256 V302"/><rect class="box" x="620" y="304" width="120" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="680" y="329" text-anchor="middle">S3 · DynamoDB</text><text class="m" x="690" y="300" text-anchor="end">temp credentials</text>
+</svg>

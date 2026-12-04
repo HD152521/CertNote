@@ -72,6 +72,8 @@ When Config and SSM combine, a complete auto-remediation loop is formed. The flo
   Resource returns to desired state → Config re-evaluates → COMPLIANT
 ```
 
+![A resource change flagged NON_COMPLIANT by a Config Rule triggers EventBridge and an SSM Automation Runbook, and Config re-evaluates it until it is COMPLIANT](/diagrams/saa-c03-w9-config-remediation-loop.svg)
+
 The elegance of this loop is that **the environment converges to a compliant state on its own, without human intervention**. Even if someone accidentally creates a rule-violating resource, within a few minutes Config detects it and SSM Automation remediates it. SSM Automation's execution unit, the **Document (Runbook)**, is a pre-defined procedure, and you can use AWS's hundreds of standard Runbooks (restart an instance, create a snapshot, revoke a security-group rule, etc.) or custom Runbooks you build yourself.
 
 > 💡 **Related theory**: This "detect → evaluate → remediate → re-detect" is a **feedback control loop (closed-loop control)** from control theory, plain and simple. It has the same structure as a thermostat measuring the current temperature (detect), comparing it against the target (evaluate), turning on the heater (remediate), and measuring again (re-detect). It's the perspective of seeing infrastructure not as "a static thing you set once and forget" but as "a dynamic system continuously pulled toward the desired state," and it's a core idea shared by modern cloud operations (SRE, GitOps, K8s).

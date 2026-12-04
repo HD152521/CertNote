@@ -34,6 +34,8 @@ STS 토큰의 만료 1시간 기본값은 짧음과 길음 사이의 절충이�
 
 Role에는 두 종류의 정책이 붙는다. **Permissions Policy**(이 Role이 무엇을 할 수 있는가)와 **Trust Policy**(누가 이 Role을 빌릴 수 있는가). Trust Policy는 사실상 Role의 Resource Policy다.
 
+![Role을 빌리려면 호출자의 IAM 정책과 Role의 Trust Policy가 모두 sts:AssumeRole을 허용해야 하고, STS가 임시 자격 증명을 발급하면 Role의 권한 정책이 그 자격 증명으로 할 수 있는 일을 제한한다.](/diagrams/saa-c03-w1-sts-assume-role.svg)
+
 ```json
 {
   "Version": "2012-10-17",

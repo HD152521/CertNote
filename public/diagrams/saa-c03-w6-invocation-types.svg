@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="t d">
+<title id="t">Three ways Lambda is invoked</title>
+<desc id="d">Synchronous: the caller such as API Gateway or ALB waits for the response. Asynchronous: sources such as S3, SNS or EventBridge hand the event to Lambda's internal queue and get an immediate acknowledgement. Event source mapping: the Lambda service itself polls SQS, Kinesis or DynamoDB Streams and passes batches to the function.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="348" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start" style="fill:#6cb6ff">Synchronous</text>
+<rect class="box" x="20" y="46" width="220" height="52" rx="6" stroke="#444c56"/>
+<text class="t" x="130" y="77" text-anchor="middle">API Gateway · ALB · SDK</text>
+<rect class="box" x="590" y="46" width="140" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="660" y="77" text-anchor="middle">Lambda</text>
+<path class="go" d="M240 64 H588"/>
+<path class="back" d="M590 84 H242"/>
+<text class="m" x="415" y="58" text-anchor="middle">invoke</text>
+<text class="m" x="415" y="100" text-anchor="middle">waits for the response</text>
+<text class="t" x="20" y="142" text-anchor="start" style="fill:#f0a35e">Asynchronous</text>
+<rect class="box" x="20" y="154" width="220" height="52" rx="6" stroke="#444c56"/>
+<text class="t" x="130" y="185" text-anchor="middle">S3 · SNS · EventBridge</text>
+<rect class="box" x="300" y="154" width="140" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="370" y="185" text-anchor="middle">event queue</text>
+<rect class="box" x="590" y="154" width="140" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="660" y="185" text-anchor="middle">Lambda</text>
+<path class="og" d="M240 172 H298"/>
+<path class="back" d="M298 192 H242"/>
+<text class="m" x="269" y="166" text-anchor="middle">event</text>
+<text class="m" x="269" y="216" text-anchor="middle">ACK</text>
+<path class="og" d="M440 180 H588"/>
+<text class="m" x="515" y="172" text-anchor="middle">retry</text>
+<text class="m" x="515" y="202" text-anchor="middle">failure → DLQ</text>
+<text class="t" x="20" y="250" text-anchor="start" style="fill:#8ddb8c">Event source mapping</text>
+<rect class="box" x="20" y="262" width="220" height="52" rx="6" stroke="#444c56"/>
+<text class="t" x="130" y="293" text-anchor="middle">SQS · Kinesis · DDB Streams</text>
+<rect class="box" x="300" y="262" width="140" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="370" y="285" text-anchor="middle">poller</text>
+<text class="m" x="370" y="302" text-anchor="middle">Lambda service</text>
+<rect class="box" x="590" y="262" width="140" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="660" y="293" text-anchor="middle">Lambda</text>
+<path class="gg" d="M298 280 H242"/>
+<text class="m" x="269" y="274" text-anchor="middle">poll</text>
+<path class="gg" d="M440 288 H588"/>
+<text class="m" x="515" y="280" text-anchor="middle">batch</text>
+</svg>

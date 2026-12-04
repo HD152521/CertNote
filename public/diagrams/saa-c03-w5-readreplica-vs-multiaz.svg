@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d">
+<title id="t">Multi-AZ 와 Read Replica 비교</title>
+<desc id="d">Multi-AZ 는 Primary 가 다른 AZ 의 Standby 로 동기 복제하며 Standby 는 읽기를 받지 않고 장애 시 자동으로 넘어간다. Read Replica 는 Primary 가 비동기로 복제해 읽기 트래픽을 나누며 Replica 마다 엔드포인트가 따로 있고 다른 리전에도 둘 수 있으며 승격은 수동이다.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start" style="fill:#6cb6ff">Multi-AZ — 고가용성</text>
+<text class="t" x="400" y="34" text-anchor="start" style="fill:#f0a35e">Read Replica — 읽기 확장</text>
+<path d="M380 24 V310" stroke="#373e47" stroke-width="1"/>
+<rect class="box" x="130" y="60" width="130" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="195" y="90" text-anchor="middle">Primary</text>
+<rect class="box" x="130" y="190" width="130" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="195" y="220" text-anchor="middle">Standby</text>
+<path class="go" d="M195 110 V188"/>
+<text class="m" x="207" y="154" text-anchor="start">동기 복제</text>
+<text class="m" x="195" y="272" text-anchor="middle">Standby 는 읽기 불가</text>
+<text class="m" x="195" y="292" text-anchor="middle">장애 시 자동 페일오버</text>
+<rect class="box" x="500" y="60" width="130" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="565" y="90" text-anchor="middle">Primary</text>
+<rect class="box" x="396" y="190" width="104" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="448" y="220" text-anchor="middle">Replica 1</text>
+<path class="og" d="M565 110 L448 188"/>
+<rect class="box" x="510" y="190" width="104" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="562" y="220" text-anchor="middle">Replica 2</text>
+<path class="og" d="M565 110 L562 188"/>
+<rect class="box" x="624" y="190" width="104" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="676" y="212" text-anchor="middle">Replica 3</text>
+<text class="m" x="676" y="229" text-anchor="middle">다른 리전 가능</text>
+<path class="og" d="M565 110 L676 188"/>
+<text class="m" x="640" y="76" text-anchor="start">비동기 복제</text>
+<text class="m" x="640" y="92" text-anchor="start">(Lag 존재)</text>
+<text class="m" x="565" y="272" text-anchor="middle">Replica 마다 별도 엔드포인트</text>
+<text class="m" x="565" y="292" text-anchor="middle">승격(Promote)은 수동</text>
+</svg>

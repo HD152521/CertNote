@@ -89,6 +89,8 @@ snap-003 복원 시: A(snap-001) + B'(snap-002) + C'(snap-003) + D(snap-001) + E
 
 Instance Store는 EC2 인스턴스가 실행되는 물리 서버에 직접 연결된 NVMe SSD다. 네트워크 경유 없이 PCIe 버스로 직접 접근하므로 수백만 IOPS와 마이크로초 단위 지연 시간을 낸다.
 
+![Instance Store 는 물리 호스트에 직접 붙어 중지·종료 때 데이터가 사라지고, EBS 는 인스턴스와 분리된 네트워크 스토리지라 인스턴스가 종료돼도 데이터가 남는다.](/diagrams/saa-c03-w3-ebs-vs-instance-store.svg)
+
 데이터 손실 시나리오를 정확히 알아야 한다.
 
 | 상황 | Instance Store 데이터 |

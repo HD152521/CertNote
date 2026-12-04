@@ -51,6 +51,8 @@ Health Check Grace Period: the warm-up window before a new instance
 
 A scaling policy is the algorithm for how you close the gap between the "current state" and the "target state." Viewed through the lens of control theory, each policy's character becomes clear.
 
+![Target Tracking holds a target value, Step scales by alarm tier, Scheduled scales at reserved times, and Predictive scales ahead using past patterns.](/diagrams/en/saa-c03-w3-scaling-policies.svg)
+
 ### Target Tracking Scaling: Shades of PID Control
 
 With Target Tracking, you set a target value — like "keep average CPU at 50%" — and the ASG automatically adjusts the instance count. This is conceptually similar to **proportional-integral control (PI Control)** from control theory. It decides scaling strength by looking at how far the current value has strayed from the target (the error) and how long the error has persisted (the integral).

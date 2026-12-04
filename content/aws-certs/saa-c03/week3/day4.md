@@ -50,6 +50,8 @@ ASG의 인스턴스 균형 분배(Rebalancing)는 분산 시스템의 **로드 �
 
 스케일링 정책은 "현재 상태"와 "목표 상태" 사이의 차이를 어떻게 조정하는지의 알고리즘이다. 제어 이론(Control Theory)의 관점에서 보면 각 정책의 특성이 명확해진다.
 
+![Target Tracking 은 목표값 유지, Step 은 알람 단계별 증감, Scheduled 는 시간 예약, Predictive 는 과거 패턴으로 미리 확장한다.](/diagrams/saa-c03-w3-scaling-policies.svg)
+
 ### Target Tracking Scaling: PID 제어의 구름
 
 Target Tracking은 "CPU 평균 50%를 유지하라"처럼 목표값(Target)을 설정하면 ASG가 자동으로 인스턴스 수를 조절한다. 이것은 제어 이론의 **비례-적분 제어(PI Control)**와 유사한 개념이다. 현재 값이 목표에서 얼마나 벗어났는지(오차)와 오차가 얼마나 오래 지속됐는지(적분)를 보고 스케일링 강도를 결정한다.

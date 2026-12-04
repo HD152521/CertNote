@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t10 d10">
+<title id="t10">CloudFront three-tier cache</title>
+<desc id="d10">A viewer request goes to the nearest PoP edge location; on a miss it goes to the Regional Edge Cache, then to the optional Origin Shield, then to the origin such as S3, ALB or EC2. A hit at any tier is answered from that tier.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#arb)}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="28" y="90" width="112" height="70" rx="8" stroke="#444c56"/><text class="t" x="84" y="130" text-anchor="middle">Viewer</text><rect class="box" x="176" y="90" width="112" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="232" y="122" text-anchor="middle">PoP</text><text class="m" x="232" y="142" text-anchor="middle">Edge Location</text><path class="go" d="M142 125 H174"/><rect class="box" x="324" y="90" width="112" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="380" y="122" text-anchor="middle">REC</text><text class="m" x="380" y="142" text-anchor="middle">Regional Edge Cache</text><path class="go" d="M290 125 H322"/><text class="m" x="306" y="112" text-anchor="middle">miss</text><rect class="box" x="472" y="90" width="112" height="70" rx="8" stroke="#f0a35e" stroke-dasharray="5 3"/><text class="t" x="528" y="122" text-anchor="middle">Origin Shield</text><text class="m" x="528" y="142" text-anchor="middle">optional · one Region</text><path class="go" d="M438 125 H470"/><text class="m" x="454" y="112" text-anchor="middle">miss</text><rect class="box" x="620" y="90" width="112" height="70" rx="8" stroke="#8ddb8c"/><text class="t" x="676" y="122" text-anchor="middle">Origin</text><text class="m" x="676" y="142" text-anchor="middle">S3 · ALB · EC2</text><path class="go" d="M586 125 H618"/><text class="m" x="602" y="112" text-anchor="middle">miss</text><text class="m" x="380" y="56" text-anchor="middle">cache hierarchy: L1 small, short TTL → L2 larger, longer TTL → origin</text><path d="M232 176 V204 H84 V178" stroke="#768390" stroke-dasharray="4 3" fill="none" marker-end="url(#arb)"/><text class="m" x="190" y="222" text-anchor="middle">hit at any tier: answer from there</text><text class="m" x="380" y="262" text-anchor="middle">higher hit ratio → less load and cost at the origin</text>
+</svg>

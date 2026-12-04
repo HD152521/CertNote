@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">SNS topic fanout to several SQS queues and their consumers</title>
+<desc id="dsc">One Order Service publishes once to an SNS topic named order-events. The topic fans out in parallel to several SQS queues (Payment, Inventory, Shipping, Analytics), each read by its own consumer such as Lambda, ECS or Firehose. Each SQS queue has its own DLQ, so one consumer failing does not affect the others.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
+  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
+  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="24" y="120" width="124" height="60" rx="6" stroke="#8ddb8c"/><text class="t" x="86" y="155" text-anchor="middle">Order Service</text><rect class="box" x="210" y="110" width="140" height="80" rx="6" stroke="#f0a35e"/><text class="t" x="280" y="147" text-anchor="middle">SNS Topic</text><text class="m" x="280" y="164" text-anchor="middle">order-events</text><path class="go" d="M148 150 H208"/><text class="m" x="178" y="141" text-anchor="middle">Publish</text><path class="or" d="M350 150 C390 150 380 50 428 50"/><rect class="box" x="430" y="28" width="130" height="44" rx="6" stroke="#6cb6ff"/><text class="t" x="495" y="55" text-anchor="middle">SQS-Payment</text><path class="go" d="M560 50 H618"/><rect class="box" x="620" y="28" width="120" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="680" y="55" text-anchor="middle">Lambda</text><path class="or" d="M350 150 C390 150 380 120 428 120"/><rect class="box" x="430" y="98" width="130" height="44" rx="6" stroke="#6cb6ff"/><text class="t" x="495" y="125" text-anchor="middle">SQS-Inventory</text><path class="go" d="M560 120 H618"/><rect class="box" x="620" y="98" width="120" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="680" y="125" text-anchor="middle">ECS</text><path class="or" d="M350 150 C390 150 380 190 428 190"/><rect class="box" x="430" y="168" width="130" height="44" rx="6" stroke="#6cb6ff"/><text class="t" x="495" y="195" text-anchor="middle">SQS-Shipping</text><path class="go" d="M560 190 H618"/><rect class="box" x="620" y="168" width="120" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="680" y="195" text-anchor="middle">Lambda</text><path class="or" d="M350 150 C390 150 380 260 428 260"/><rect class="box" x="430" y="238" width="130" height="44" rx="6" stroke="#6cb6ff"/><text class="t" x="495" y="265" text-anchor="middle">SQS-Analytics</text><path class="go" d="M560 260 H618"/><rect class="box" x="620" y="238" width="120" height="44" rx="6" stroke="#8ddb8c"/><text class="t" x="680" y="265" text-anchor="middle">Firehose</text><text class="m" x="495" y="312" text-anchor="middle">each SQS: own DLQ</text><text class="m" x="650" y="312" text-anchor="middle">consumers pull at own pace</text>
+</svg>

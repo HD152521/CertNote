@@ -16,6 +16,8 @@ ASG의 헬스 체크가 두 종류로 갈리는 내부 이유는 **장애 계층
 
 ## 데이터 복원력은 "상태를 어떤 모드로 복제하나"로 갈린다
 
+![RDS Multi-AZ와 Aurora는 동기 복제, Read Replica와 S3 CRR은 비동기 복제이고, 리전을 넘으면 DynamoDB Global Tables는 모든 리전에서 쓰고 Aurora Global Database는 한 리전에서만 쓴다.](/diagrams/saa-c03-w12-replication-modes.svg)
+
 상태(state) 계층은 복제 모드가 전부다. **RDS Multi-AZ**는 프라이머리의 모든 쓰기를 다른 AZ 스탠바이에 **동기 복제**해 RPO 0을 보장하고, 프라이머리 장애 시 DNS 엔드포인트를 스탠바이로 자동 전환(약 60~120초)한다 — 스탠바이는 읽기를 받지 않는 순수 대기 사본이다. **Read Replica**는 읽기 확장용 **비동기** 사본으로, 강한 일관성이 필요한 읽기에는 부적합하다(복제 지연 존재). **Aurora**는 데이터를 3개 AZ에 6벌 복제하는 분산 스토리지 위에 올라가 AZ 하나가 사라져도 데이터가 살아 있다. 리전을 넘으면 **Aurora Global Database**(전용 복제 인프라, 복제 지연 보통 1초 미만, 단일 라이터)와 **DynamoDB Global Tables**(다중 리전 동시 쓰기 = Active-Active, last-writer-wins 충돌 해소)로 갈린다.
 
 저장·메시지 계층도 정리한다. **S3 Standard**는 최소 3개 AZ에 객체를 복제(One Zone-IA만 단일 AZ라 함정), **CRR**(Cross-Region Replication)은 리전 간 비동기 복제다. 비동기·재시도가 본질인 메시징은 **SQS**(DLQ로 실패 메시지 격리)와 **Kinesis Data Streams**(스트림을 재생 가능하게 보관)로 복원력을 얻는다.

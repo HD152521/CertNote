@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d">
+<title id="t">DynamoDB partition keys and hot partitions</title>
+<desc id="d">A hash of the partition key decides the partition. A key with many distinct values spreads writes evenly across partitions. A key such as the date sends every write to one partition, which throttles even when the table's total capacity is spare.</desc>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
+  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start" style="fill:#6cb6ff">Good partition key</text>
+<text class="m" x="20" y="52" text-anchor="start">many distinct values, spread evenly</text>
+<text class="t" x="400" y="34" text-anchor="start" style="fill:#f0a35e">Bad partition key (e.g. date)</text>
+<text class="m" x="400" y="52" text-anchor="start">Hot partition</text>
+<path d="M380 24 V310" stroke="#373e47" stroke-width="1"/>
+<rect class="box" x="28" y="70" width="104" height="28" rx="6" stroke="#444c56"/>
+<text class="t" x="80" y="89" text-anchor="middle">user_1</text>
+<path class="back" d="M80 98 V120"/>
+<rect class="box" x="143" y="70" width="104" height="28" rx="6" stroke="#444c56"/>
+<text class="t" x="195" y="89" text-anchor="middle">user_2</text>
+<path class="back" d="M195 98 V120"/>
+<rect class="box" x="258" y="70" width="104" height="28" rx="6" stroke="#444c56"/>
+<text class="t" x="310" y="89" text-anchor="middle">user_3</text>
+<path class="back" d="M310 98 V120"/>
+<rect class="box" x="28" y="120" width="334" height="32" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="195" y="141" text-anchor="middle">hash(PK)</text>
+<rect class="box" x="28" y="206" width="104" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="80" y="234" text-anchor="middle">Partition 0</text>
+<path class="gg" d="M80 152 V204"/>
+<rect class="box" x="143" y="206" width="104" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="195" y="234" text-anchor="middle">Partition 1</text>
+<path class="gg" d="M195 152 V204"/>
+<rect class="box" x="258" y="206" width="104" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="310" y="234" text-anchor="middle">Partition 2</text>
+<path class="gg" d="M310 152 V204"/>
+<rect class="box" x="408" y="70" width="104" height="28" rx="6" stroke="#444c56"/>
+<text class="t" x="460" y="89" text-anchor="middle">2025-05-26</text>
+<path class="back" d="M460 98 V120"/>
+<rect class="box" x="523" y="70" width="104" height="28" rx="6" stroke="#444c56"/>
+<text class="t" x="575" y="89" text-anchor="middle">2025-05-26</text>
+<path class="back" d="M575 98 V120"/>
+<rect class="box" x="638" y="70" width="104" height="28" rx="6" stroke="#444c56"/>
+<text class="t" x="690" y="89" text-anchor="middle">2025-05-26</text>
+<path class="back" d="M690 98 V120"/>
+<rect class="box" x="408" y="120" width="334" height="32" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="575" y="141" text-anchor="middle">hash(PK)</text>
+<rect class="box" x="408" y="206" width="104" height="46" rx="6" stroke="#444c56" stroke-dasharray="4 3"/>
+<text class="t" x="460" y="226" text-anchor="middle">Partition 0</text>
+<text class="m" x="460" y="243" text-anchor="middle">idle</text>
+<rect class="box" x="523" y="206" width="104" height="46" rx="6" stroke="#f0a35e"/>
+<text class="t" x="575" y="226" text-anchor="middle">Partition 1</text>
+<text class="m" x="575" y="243" text-anchor="middle">throttled</text>
+<path class="og" d="M575 152 V204"/>
+<rect class="box" x="638" y="206" width="104" height="46" rx="6" stroke="#444c56" stroke-dasharray="4 3"/>
+<text class="t" x="690" y="226" text-anchor="middle">Partition 2</text>
+<text class="m" x="690" y="243" text-anchor="middle">idle</text>
+<text class="m" x="195" y="286" text-anchor="middle">writes spread across all partitions</text>
+<text class="m" x="575" y="286" text-anchor="middle">all writes hit one partition</text>
+<text class="m" x="575" y="304" text-anchor="middle">throttled even if table capacity is spare</text>
+</svg>

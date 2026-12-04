@@ -32,6 +32,8 @@ CloudTrail의 가장 중요하면서도 자주 간과되는 기능이 **로그 �
 
 ## Organization Trail: 멀티 계정 감사를 한 번에
 
+![관리 이벤트와 데이터 이벤트가 Trail을 거쳐 S3·CloudWatch Logs로 가고, Organization Trail이 멤버 계정 이벤트를 한 번에 Log Archive 계정 S3로 모으는 구조](/diagrams/saa-c03-w9-trail-scope.svg)
+
 계정이 수십~수백 개로 늘어나는 멀티 계정 환경에서 "각 계정마다 Trail을 따로 만들고 따로 관리"하는 건 운영 악몽이다. 새 계정이 생길 때마다 Trail 설정을 잊으면 그 계정은 감사 사각지대가 된다. **Organization Trail**은 이 문제를 푼다. AWS Organizations의 관리 계정(또는 위임된 관리자 계정)에서 Trail을 한 번 만들면, 조직 내 모든 멤버 계정의 이벤트가 자동으로 포함되고, 나중에 새로 추가되는 계정도 자동으로 합류한다.
 
 이 설계의 핵심은 **멤버 계정이 이 Trail을 끄거나 지울 수 없다**는 것이다. Organization Trail은 관리 계정 소유라 멤버 계정의 권한으로는 손댈 수 없다. 그래서 "각 팀이 자기 계정의 감사 로깅을 꺼버리는" 사고를 구조적으로 막는다. 로그는 보통 전용 **Log Archive 계정**의 S3 버킷에 중앙 집중되고, 그 버킷에 Object Lock과 Lifecycle 정책(오래된 로그를 Glacier Deep Archive로 이동)을 걸어 7년+ 컴플라이언스 보존을 비용 효율적으로 달성한다.
@@ -47,6 +49,8 @@ Organization Trail은 AWS의 "랜딩 존(Landing Zone)" 모범 사례의 핵심 
 CloudTrail Lake는 "schema-on-read" 분석 패러다임의 한 사례다. 전통적 데이터베이스는 데이터를 넣기 전에 스키마를 정의(schema-on-write)하지만, 데이터 레이크는 raw 데이터를 먼저 저장하고 쿼리 시점에 스키마를 적용한다. 이게 다양한 소스(CloudTrail, Config, 서드파티)를 미리 정규화하지 않고도 한곳에 모아 나중에 필요한 관점으로 쿼리할 수 있게 하는 핵심이다. Athena·BigQuery·Snowflake가 모두 이 계열이고, CloudTrail Lake는 감사 로그에 특화한 관리형 버전이다.
 
 ## CloudTrail vs Config vs VPC Flow Logs: 세 로그의 분업
+
+![CloudTrail은 누가 무엇을 했는지, Config는 지금 어떤 상태인지, VPC Flow Logs는 어떤 트래픽이 흘렀는지를 기록하는 세 로그의 분업](/diagrams/saa-c03-w9-trail-config-flowlogs.svg)
 
 SAA 시험의 대표적인 함정이 이 셋의 구분이다. 셋 다 "로그"이지만 답하는 질문이 완전히 다르다.
 

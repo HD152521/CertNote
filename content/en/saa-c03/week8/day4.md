@@ -4,6 +4,8 @@ The first realization you hit when designing cloud security is that "one line of
 
 AWS delivers its security services split across four roles: "prevention ↔ detection ↔ analysis ↔ integration." **WAF, Shield, and Network Firewall** handle prevention; **GuardDuty, Inspector, and Macie** handle detection; **Detective** handles post-incident analysis; and **Security Hub** consolidates results and scores compliance. In this article we'll look at which attack each of these five pillars answers, why they were split apart instead of unified into one, and the scenarios you run into most often in practice.
 
+![A request passes Shield (L3/L4) and WAF (L7) around CloudFront and the ALB before reaching EC2, while GuardDuty, Inspector and Macie handle detection alongside.](/diagrams/saa-c03-w8-defense-layers.svg)
+
 ## WAF: The Layer-7 Firewall That Blocks HTTP/HTTPS Application-Layer Attacks
 
 Traditional firewalls (Security Groups, NACLs, Network Firewall) filter traffic on Layer-4-and-below information like IP, port, and protocol. But a SQL injection sneaks in through legitimate ports 80/443 inside a perfectly legitimate GET/POST request, so a Layer-4 firewall can't catch it. Blocking these application-layer attacks is the job of the WAF (Web Application Firewall).

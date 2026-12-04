@@ -66,6 +66,8 @@ Public Subnet 조건:
 3. SG/NACL 허용
 ```
 
+![하나의 VPC 안에서 각 가용 영역마다 퍼블릭 서브넷과 프라이빗 서브넷이 있고, IGW로 가는 경로가 있는 퍼블릭 서브넷만 인터넷과 연결된다.](/diagrams/saa-c03-w2-vpc-subnet-layout.svg)
+
 세 가지가 모두 만족돼야 외부와 통신. 한 가지라도 빠지면 안 된다. 트러블슈팅 시 이 3-체크리스트가 가장 빠른 진단이다.
 
 > ⚠️ **함정**: "퍼블릭 서브넷"이라는 별도 객체가 있는 것으로 착각하기 쉬운데, AWS 콘솔 UI에 그렇게 표시될 뿐 실제로는 라우팅 테이블의 IGW 경로 + 인스턴스 Public IP 조합으로 결정된다. 시험에서는 "라우팅 테이블 변경으로 Public을 Private으로 바꾸려면?" 같은 질문이 나오고, 답은 "기본 라우트(`0.0.0.0/0`)를 NAT GW로 변경"이다. 다만 이미 띄운 인스턴스의 Public IP는 변경되지 않으므로, 진짜 격리하려면 EIP 해제 + Auto-assign Public IP 끄기까지 해야 한다.
@@ -85,6 +87,8 @@ Destination          Target
 172.16.0.0/12        tgw-xxxxx          ← Transit Gateway
 0.0.0.0/0            vgw-xxxxx          ← Site-to-Site VPN
 ```
+
+![퍼블릭 서브넷의 라우팅 테이블에는 local 과 0.0.0.0/0 → igw 가 있고, 프라이빗 서브넷에는 local 만 있거나 0.0.0.0/0 이 NAT 로 향하며 igw 경로는 없다.](/diagrams/saa-c03-w2-route-table-compare.svg)
 
 **Longest Prefix Match** 규칙이 적용된다. 더 구체적인(더 긴 prefix) 경로가 우선. 예를 들어 `10.0.0.0/8 → tgw-xx`와 `10.0.5.0/24 → nat-xx`가 동시에 있으면 `/24`가 이긴다.
 

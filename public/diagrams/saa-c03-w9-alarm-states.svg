@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t1 d1">
+<title id="t1">CloudWatch Alarm state machine</title>
+<desc id="d1">An alarm has three states: OK, ALARM and INSUFFICIENT_DATA. M of N datapoints beyond the threshold moves it to ALARM, and no reported datapoints leave it in INSUFFICIENT_DATA. ALARM can trigger SNS, EC2 Auto Recovery, ASG scaling and Systems Manager. The missing data policy chooses notBreaching, breaching, ignore or missing.</desc>
+<defs>
+<marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ar1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar1)}
+  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar1b)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="30" y="70" width="140" height="50" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="100" y="100" text-anchor="middle">OK</text>
+<rect class="box" x="300" y="70" width="140" height="50" rx="8" stroke="#f0a35e"/>
+<text class="t" x="370" y="100" text-anchor="middle">ALARM</text>
+<rect class="box" x="140" y="210" width="190" height="50" rx="8" stroke="#768390"/>
+<text class="t" x="235" y="240" text-anchor="middle">INSUFFICIENT_DATA</text>
+<path class="go" d="M170 95 H298"/>
+<text class="m" x="234" y="84" text-anchor="middle">M of N datapoints</text>
+<text class="m" x="234" y="116" text-anchor="middle">&gt; threshold</text>
+<path class="go" d="M100 120 L180 208"/>
+<path class="go" d="M370 120 L290 208"/>
+<text class="m" x="130" y="176" text-anchor="end">no datapoints</text>
+<text class="m" x="346" y="176">no datapoints</text>
+<rect class="box" x="490" y="36" width="250" height="100" rx="8" stroke="#f0a35e"/>
+<text class="t" x="506" y="60">ALARM actions</text>
+<text class="m" x="506" y="82">SNS</text>
+<text class="m" x="506" y="100">EC2 Auto Recovery · ASG Scaling</text>
+<text class="m" x="506" y="118">Systems Manager</text>
+<path class="go" d="M440 95 H488"/>
+<rect class="box" x="490" y="160" width="250" height="120" rx="8" stroke="#444c56"/>
+<text class="t" x="506" y="184">Missing data policy</text>
+<text class="m" x="506" y="206">notBreaching: treated as good</text>
+<text class="m" x="506" y="226">breaching: treated as bad</text>
+<text class="m" x="506" y="246">ignore: keep current state</text>
+<text class="m" x="506" y="266">missing: INSUFFICIENT_DATA (default)</text>
+<path class="dash" d="M330 235 H488"/>
+</svg>

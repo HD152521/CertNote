@@ -32,6 +32,8 @@ DAX가 DynamoDB를 μs로 가속하는 비결은 **읽기 경로에서 네트워
 
 ## 네트워크·글로벌과 메시징 — 데이터를 사용자에게, 일을 컨슈머에게 가까이
 
+![사용자 요청은 CloudFront 또는 Global Accelerator, ELB, 컴퓨트를 거쳐 데이터 계층에 닿고, 병목마다 DAX, ElastiCache, Read Replica가 부하를 덜어 준다.](/diagrams/saa-c03-w12-performance-path.svg)
+
 전 세계 사용자에게 빠른 응답을 주려면 데이터를 엣지로 밀어야 한다. **CloudFront**는 HTTP/HTTPS 콘텐츠(정적 파일·동영상·API)를 전 세계 엣지 로케이션에 캐시해 사용자 근처에서 응답한다. **Global Accelerator**는 다르다 — 캐시가 아니라 **AWS의 글로벌 백본 네트워크로 TCP/UDP 트래픽을 가속**하고 고정 애니캐스트 IP를 제공한다(게임·VoIP처럼 비-HTTP, 캐시 불가, 고정 IP 필요). "HTTP 캐시"면 CloudFront, "UDP/TCP 가속·고정 IP·비-HTTP"면 Global Accelerator다. 더 극단적 근접이 필요하면 **Local Zones**(대도시에 컴퓨팅을 두어 한 자릿수 ms), **Wavelength**(5G 통신사 엣지)다.
 
 메시징·스트림은 **소비 패턴**으로 갈린다. **SQS**는 폭증을 흡수하는 단순 큐(한 메시지를 한 컨슈머가 처리 후 삭제), **Kinesis Data Streams**는 여러 컨슈머가 **같은 스트림을 독립적으로 읽고 재생(replay)**할 수 있는 스트림(보존 기간 동안 다시 읽기 가능), **Firehose**는 스트림을 S3/Redshift 등에 **자동 적재**, **Managed Flink**는 스트림 실시간 분석이다.

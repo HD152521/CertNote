@@ -4,6 +4,8 @@
 
 AWS는 보안 서비스를 "차단(prevention) ↔ 탐지(detection) ↔ 분석(analysis) ↔ 통합(integration)"의 4개 역할로 나눠 제공한다. **WAF·Shield·Network Firewall** 이 차단을 담당하고, **GuardDuty·Inspector·Macie** 가 탐지를 담당하며, **Detective** 가 사후 분석, **Security Hub** 가 결과 통합과 컴플라이언스 점수를 매긴다. 이 글에서는 이 5개 축이 각각 어떤 공격에 답하는지, 왜 한 가지로 통합되지 않고 분리됐는지, 그리고 실무에서 가장 자주 마주치는 시나리오를 본다.
 
+![요청은 CloudFront와 ALB 구간의 Shield(L3/L4)와 WAF(L7)를 거쳐 EC2에 도달하고, GuardDuty·Inspector·Macie가 옆에서 탐지를 맡는다.](/diagrams/saa-c03-w8-defense-layers.svg)
+
 ## WAF: HTTP/HTTPS 응용 계층 공격을 막는 7계층 방화벽
 
 전통적인 방화벽(Security Group, NACL, Network Firewall)은 IP·포트·프로토콜 같은 4계층 이하의 정보로 트래픽을 거른다. 그런데 SQL injection은 합법적인 80/443 포트에서 합법적인 GET/POST 요청 안에 숨어 들어오기 때문에 4계층 방화벽으로는 못 잡는다. 이런 응용 계층 공격을 막는 게 WAF(Web Application Firewall)다.

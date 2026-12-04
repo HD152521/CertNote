@@ -50,6 +50,8 @@ Organizations is a service that groups multiple AWS accounts into a tree structu
               └── Account: dev-individual-1
 ```
 
+![The management account roots a tree of OUs and accounts, and an SCP attached to a parent OU is inherited by everything beneath it.](/diagrams/saa-c03-w1-org-hierarchy.svg)
+
 An OU (Organizational Unit) is a folder for accounts. Maximum tree depth is 5 levels. An account is subject to SCPs wherever it sits in the OU tree (a parent OU's SCPs are inherited by all children). Move an account's position in the tree and the applicable SCP set changes automatically. This property — "governance changes just by moving OUs" — is an AWS strength absent from other clouds' IAM.
 
 > 💡 **Related theory**: Applying policies over a tree structure is nearly identical to Microsoft Active Directory's OU/Group Policy model. Just as GPOs in AD are inherited by OUs and combined by precedence (LSDOU: Local → Site → Domain → OU), AWS SCPs are inherited from parent OUs to children and combined with a deny-overrides algorithm. The "centralized logs + distributed workloads" pattern recommended by NIST SP 800-92 (Log Management) and SP 800-137 (Continuous Monitoring) is implemented precisely on this structure.

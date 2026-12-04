@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t4 d4">
+<title id="t4">Config and SSM Automation auto-remediation loop</title>
+<desc id="d4">A resource change, recorded by CloudTrail, is picked up by AWS Config and evaluated by a Config Rule such as encrypted-volumes. A NON_COMPLIANT result triggers an EventBridge rule or Config Remediation, which runs an SSM Automation Runbook. The resource returns to the desired state, Config re-evaluates it, and it becomes COMPLIANT.</desc>
+<defs>
+<marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar4)}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="40" width="150" height="76" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="95" y="68" text-anchor="middle">Resource change</text><text class="m" x="95" y="86" text-anchor="middle">unencrypted EBS</text><text class="m" x="95" y="102" text-anchor="middle">CloudTrail logs it</text>
+<rect class="box" x="213" y="40" width="150" height="76" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="288" y="68" text-anchor="middle">Config Rule</text><text class="m" x="288" y="86" text-anchor="middle">encrypted-volumes</text><text class="m" x="288" y="102" text-anchor="middle" style="fill:#f0a35e">NON_COMPLIANT</text>
+<rect class="box" x="406" y="40" width="150" height="76" rx="8" stroke="#f0a35e"/>
+<text class="t" x="481" y="68" text-anchor="middle">EventBridge rule</text><text class="m" x="481" y="90" text-anchor="middle">or Config Remediation</text>
+<rect class="box" x="590" y="40" width="150" height="76" rx="8" stroke="#f0a35e"/>
+<text class="t" x="665" y="68" text-anchor="middle">SSM Automation</text><text class="m" x="665" y="90" text-anchor="middle">Runbook</text>
+<path class="go" d="M170 78 H211"/><path class="go" d="M363 78 H404"/><path class="go" d="M556 78 H588"/>
+<rect class="box" x="590" y="170" width="150" height="76" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="665" y="198" text-anchor="middle">Desired state</text><text class="m" x="665" y="220" text-anchor="middle">resource restored</text>
+<rect class="box" x="355" y="170" width="150" height="76" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="430" y="198" text-anchor="middle">Config</text><text class="m" x="430" y="220" text-anchor="middle">re-evaluation</text>
+<rect class="box" x="120" y="170" width="150" height="76" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="195" y="214" text-anchor="middle" style="fill:#8ddb8c">COMPLIANT</text>
+<path class="go" d="M665 116 V168"/><path class="go" d="M590 208 H507"/><path class="go" d="M355 208 H272"/>
+</svg>

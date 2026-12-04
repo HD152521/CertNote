@@ -6,6 +6,8 @@ Behind the birth of API Gateway was the rapid spread of microservice architectur
 
 ## The Three API Types — When to Choose What
 
+![A client request passes through API Gateway, which handles authorization, throttling, stages and (REST only) caching, and is then sent to Lambda, to ECS or EC2 through VPC Link, or directly to AWS services.](/diagrams/saa-c03-w6-apigw-request-path.svg)
+
 AWS API Gateway offers three different API types. These three aren't merely a difference in feature levels — they differ in design philosophy and internal architecture.
 
 ### REST API

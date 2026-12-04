@@ -51,6 +51,8 @@ S3 출시부터 2020년 11월까지, S3는 **최종 일관성(Eventually Consist
 
 버전 관리를 활성화하면 같은 키에 PUT이 이루어질 때마다 새 버전 ID가 생성되고 이전 버전은 보존된다. 삭제(DELETE) 시에는 실제로 데이터를 지우지 않고 "Delete Marker"라는 특수 객체를 최신 버전으로 추가한다. `GetObject`가 Delete Marker를 만나면 404를 반환한다. 이전 버전에 접근하려면 버전 ID를 명시해야 한다.
 
+![같은 키에 PUT 할 때마다 버전이 쌓이고, DELETE 는 Delete Marker 를 최신으로 올려 GetObject 가 404 를 내며, 마커를 지우면 이전 버전이 복구된다.](/diagrams/saa-c03-w4-s3-versioning.svg)
+
 ```
 [ 버전 관리 내부 동작 ]
 

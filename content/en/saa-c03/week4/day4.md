@@ -8,6 +8,8 @@ This article covers CloudFront's cache-layer structure (PoP → Regional Edge Ca
 
 CloudFront isn't adequately described by "it caches at the edge." In reality, it operates in a three-layer structure.
 
+![A viewer request passes through the PoP, the Regional Edge Cache and the optional Origin Shield in turn, moving on to the origin only on a miss.](/diagrams/saa-c03-w4-cloudfront-tiers.svg)
+
 ```
 [ CloudFront cache layers ]
 
@@ -202,6 +204,8 @@ WAF at the CloudFront level is a **global WAF** — the same rules apply at ever
 ## The Four Storage Gateways: Designing Hybrid Storage
 
 Storage Gateway is a virtual appliance (a VM or hardware appliance) you install on an on-premises server. On-premises applications use it like a local file system / block storage, but the data is stored on AWS.
+
+![On-premises NFS, SMB, iSCSI and VTL access goes through the S3 File, FSx File, Volume and Tape Gateways to S3, FSx, EBS snapshots and Glacier.](/diagrams/saa-c03-w4-storage-gateway-map.svg)
 
 ### S3 File Gateway: NFS/SMB → S3
 

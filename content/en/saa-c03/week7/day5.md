@@ -20,6 +20,8 @@ Let's revisit the problem each service tries to solve. Not a definition to memor
 
 > 🔍 **Going deeper**: Even within "messaging," if you classify by four axes — **at-least-once vs exactly-once**, **ordering guaranteed vs irrelevant**, **message persistence vs one-shot**, **fanout 1:N vs point-to-point** — every messaging system is a single point on those coordinates. Kafka is (at-least-once, ordered within a partition, replayable, 1:N), SQS Standard is (at-least-once, no ordering, deleted after consume, 1:1), SNS is (best-effort, no ordering, one-shot, 1:N), SQS FIFO is (exactly-once-ish, ordered within a group, 1:1), EventBridge is (at-least-once, no ordering, rule-based fanout). Drawing these coordinates shows you where an exam scenario keyword lands.
 
+![One consumer handles it: SQS; deliver to many systems: SNS; re-read events: Kinesis; route by event shape: EventBridge.](/diagrams/en/saa-c03-w7-messaging-decision.svg)
+
 ## First Axis: "One Consumer Processes" or "Deliver to Many"
 
 This is the first question to ask. When a message comes in, is it a job that a single consumer processes and finishes (point-to-point), or must multiple systems hear the same event and each take a different action (fanout)?
