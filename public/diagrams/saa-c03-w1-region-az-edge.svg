@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t1 d1">
+<title id="t1">Region, AZ and the facilities outside a Region</title>
+<desc id="d1">A Region contains several isolated Availability Zones, each made of one or more data centers, joined by low-latency private links. Edge locations, Local Zones, Wavelength Zones and Outposts sit outside the Region and extend it toward users.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .az{fill:#2d333b;stroke:#444c56;stroke-width:1.2}
+  .dc{fill:#373e47;stroke:#444c56}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<rect x="20" y="24" width="520" height="312" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="36" y="48" fill="#6cb6ff" style="fill:#6cb6ff">Region</text>
+<text class="m" x="100" y="48">e.g. ap-northeast-2</text>
+<g>
+  <rect class="az" x="40" y="66" width="150" height="190" rx="8"/>
+  <rect class="az" x="205" y="66" width="150" height="190" rx="8"/>
+  <rect class="az" x="370" y="66" width="150" height="190" rx="8"/>
+  <text class="t" x="115" y="90" text-anchor="middle">AZ-a</text>
+  <text class="t" x="280" y="90" text-anchor="middle">AZ-b</text>
+  <text class="t" x="445" y="90" text-anchor="middle">AZ-c</text>
+  <rect class="dc" x="60" y="108" width="110" height="46" rx="5"/><text class="m" x="115" y="136" text-anchor="middle">DC</text>
+  <rect class="dc" x="60" y="168" width="110" height="46" rx="5"/><text class="m" x="115" y="196" text-anchor="middle">DC</text>
+  <rect class="dc" x="225" y="108" width="110" height="46" rx="5"/><text class="m" x="280" y="136" text-anchor="middle">DC</text>
+  <rect class="dc" x="225" y="168" width="110" height="46" rx="5"/><text class="m" x="280" y="196" text-anchor="middle">DC</text>
+  <rect class="dc" x="390" y="108" width="110" height="46" rx="5"/><text class="m" x="445" y="136" text-anchor="middle">DC</text>
+  <rect class="dc" x="390" y="168" width="110" height="46" rx="5"/><text class="m" x="445" y="196" text-anchor="middle">DC</text>
+  <text class="m" x="115" y="240" text-anchor="middle">power · network</text>
+  <text class="m" x="280" y="240" text-anchor="middle">power · network</text>
+  <text class="m" x="445" y="240" text-anchor="middle">power · network</text>
+</g>
+<rect x="40" y="276" width="480" height="40" rx="8" fill="none" stroke="#8ddb8c" stroke-width="1.4"/>
+<text class="m" x="280" y="301" text-anchor="middle" style="fill:#8ddb8c">low-latency private links (~1-2 ms)</text>
+<g stroke="#f0a35e" stroke-width="1.2" stroke-dasharray="4 3">
+  <line x1="540" y1="62" x2="570" y2="62"/><line x1="540" y1="138" x2="570" y2="138"/>
+  <line x1="540" y1="214" x2="570" y2="214"/><line x1="540" y1="290" x2="570" y2="290"/>
+</g>
+<g>
+  <rect x="570" y="28" width="170" height="68" rx="8" class="az" stroke="#f0a35e"/>
+  <text class="t" x="655" y="52" text-anchor="middle">Edge Location</text>
+  <text class="m" x="655" y="68" text-anchor="middle">CloudFront · Route 53</text>
+  <text class="m" x="655" y="83" text-anchor="middle">Global Accelerator</text>
+  <rect x="570" y="104" width="170" height="68" rx="8" class="az" stroke="#f0a35e"/>
+  <text class="t" x="655" y="134" text-anchor="middle">Local Zone</text>
+  <text class="m" x="655" y="154" text-anchor="middle">near large cities</text>
+  <rect x="570" y="180" width="170" height="68" rx="8" class="az" stroke="#f0a35e"/>
+  <text class="t" x="655" y="210" text-anchor="middle">Wavelength Zone</text>
+  <text class="m" x="655" y="230" text-anchor="middle">inside carrier 5G networks</text>
+  <rect x="570" y="256" width="170" height="68" rx="8" class="az" stroke="#f0a35e"/>
+  <text class="t" x="655" y="286" text-anchor="middle">Outposts</text>
+  <text class="m" x="655" y="306" text-anchor="middle">in your data center</text>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t2 d2">
+<title id="t2">IAM entities and how they connect</title>
+<desc id="d2">A User is a member of a Group. A Policy is attached to a User, a Group or a Role. A Role is assumed through STS by principals such as EC2, Lambda, another account or an OIDC identity provider, and yields temporary credentials.</desc>
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .ln{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#ar2)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<rect class="box" x="40" y="34" width="150" height="56" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="115" y="58" text-anchor="middle">Group</text><text class="m" x="115" y="76" text-anchor="middle">no credentials of its own</text>
+<rect class="box" x="40" y="190" width="150" height="56" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="115" y="214" text-anchor="middle">User</text><text class="m" x="115" y="232" text-anchor="middle">password · access keys</text>
+<rect class="box" x="300" y="110" width="150" height="56" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="375" y="134" text-anchor="middle">Policy</text><text class="m" x="375" y="152" text-anchor="middle">JSON permissions</text>
+<rect class="box" x="570" y="110" width="150" height="56" rx="8" stroke="#f0a35e"/>
+<text class="t" x="645" y="134" text-anchor="middle">Role</text><text class="m" x="645" y="152" text-anchor="middle">temporary credentials</text>
+<rect class="box" x="480" y="236" width="250" height="48" rx="8" stroke="#444c56"/>
+<text class="m" x="605" y="256" text-anchor="middle">EC2 · Lambda · other account</text><text class="m" x="605" y="272" text-anchor="middle">OIDC / SAML IdP</text>
+<path class="ln" d="M115 190 V92"/><text class="m" x="124" y="146">member of</text>
+<path class="ln" d="M300 122 L192 66"/><text class="m" x="228" y="80">attach</text>
+<path class="ln" d="M300 156 L192 208"/><text class="m" x="228" y="198">attach</text>
+<path class="ln" d="M450 138 H568"/><text class="m" x="494" y="130">attach</text>
+<path class="ln" d="M645 236 V168"/><text class="m" x="654" y="206">AssumeRole via STS</text>
+</svg>

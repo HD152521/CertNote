@@ -43,6 +43,8 @@ If you understand an AZ simply as "one data center," you'll get exam questions w
    Synchronous replication possible (1-2ms RTT)
 ```
 
+![A Region holds several isolated Availability Zones made of data centers; edge locations, Local Zones, Wavelength Zones and Outposts sit outside the Region and extend it](/diagrams/saa-c03-w1-region-az-edge.svg)
+
 Comparing it with other clouds' isolation models makes AWS's design philosophy easier to see.
 
 | Dimension | AWS | GCP | Azure |

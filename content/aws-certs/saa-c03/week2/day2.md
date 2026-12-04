@@ -51,6 +51,8 @@ IGW는 양방향이지만, Private 인스턴스는 **outbound만** 원한다(예
 Internet
 ```
 
+![프라이빗 서브넷의 EC2 가 퍼블릭 서브넷의 NAT Gateway(Elastic IP)를 거쳐 IGW 로 나가고, 응답은 같은 경로로 돌아온다](/diagrams/saa-c03-w2-nat-outbound-path.svg)
+
 핵심 포인트:
 
 1. **NAT GW는 퍼블릭 서브넷에 위치**한다(자기 자신이 IGW 경로가 필요. zonal NAT GW 기준이며 Regional NAT GW는 퍼블릭 서브넷이 필요 없다).

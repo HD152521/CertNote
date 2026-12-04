@@ -45,6 +45,8 @@ IAM은 두 가지 질문에 답하는 시스템이다. 첫째 "이 요청자가 
    | EC2 / Lambda / 다른 계정 / OIDC
 ```
 
+![User 는 Group 의 구성원이고, Policy 는 User·Group·Role 에 붙으며, Role 은 EC2·Lambda·다른 계정·IdP 가 STS 로 AssumeRole 해 임시 자격 증명을 받는다](/diagrams/saa-c03-w1-iam-entities.svg)
+
 **사례**: 2017년 OneLogin 침해 사건. 공격자가 AWS API 키를 탈취한 뒤 며칠간 고객 데이터를 빼냈다. OneLogin의 이후 공지에서 드러난 핵심 원인은 **AWS API 키가 탈취됐고, 그 키로 AWS API에 광범위하게 접근할 수 있었다**는 것. 만약 이 키가 Role 기반 임시 자격 증명이었다면 노출 시점에 이미 만료됐을 가능성이 높다. 이 사건은 "사람이든 앱이든 가능한 한 Role을 써라"는 베스트 프랙티스가 자리잡은 결정적 계기 중 하나다.
 
 ## Policy: JSON 한 장이 모든 걸 결정한다
