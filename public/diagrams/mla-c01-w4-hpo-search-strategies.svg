@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t2 d2">
+<title id="t2">Grid, Random, and Bayesian search patterns over a hyperparameter space</title>
+<desc id="d2">Grid search tries every point on a fixed lattice, Random search scatters trials uniformly at random, and Bayesian search clusters most trials around the region that looked promising in earlier results.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .panel{fill:#2d333b;stroke:#373e47}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .dotGrid{fill:#6cb6ff}
+  .dotRand{fill:#f0a35e}
+  .dotBayes0{fill:#768390}
+  .dotBayes1{fill:#8ddb8c}
+  .region{fill:#8ddb8c;fill-opacity:.08;stroke:#8ddb8c;stroke-opacity:.4;stroke-dasharray:3,2}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<!-- Grid panel -->
+<rect class="panel" x="24" y="34" width="216" height="150" rx="6"/>
+<text class="h" x="132" y="24">Grid Search</text>
+<g class="dotGrid">
+<circle cx="54" cy="64" r="4"/><circle cx="92" cy="64" r="4"/><circle cx="130" cy="64" r="4"/><circle cx="168" cy="64" r="4"/><circle cx="206" cy="64" r="4"/>
+<circle cx="54" cy="94" r="4"/><circle cx="92" cy="94" r="4"/><circle cx="130" cy="94" r="4"/><circle cx="168" cy="94" r="4"/><circle cx="206" cy="94" r="4"/>
+<circle cx="54" cy="124" r="4"/><circle cx="92" cy="124" r="4"/><circle cx="130" cy="124" r="4"/><circle cx="168" cy="124" r="4"/><circle cx="206" cy="124" r="4"/>
+<circle cx="54" cy="154" r="4"/><circle cx="92" cy="154" r="4"/><circle cx="130" cy="154" r="4"/><circle cx="168" cy="154" r="4"/><circle cx="206" cy="154" r="4"/>
+</g>
+<text class="m" x="132" y="176">every combination on a fixed lattice</text>
+
+<!-- Random panel -->
+<rect class="panel" x="272" y="34" width="216" height="150" rx="6"/>
+<text class="h" x="380" y="24">Random Search</text>
+<g class="dotRand">
+<circle cx="305" cy="58" r="4"/><circle cx="440" cy="68" r="4"/><circle cx="330" cy="90" r="4"/><circle cx="460" cy="100" r="4"/>
+<circle cx="300" cy="130" r="4"/><circle cx="410" cy="60" r="4"/><circle cx="470" cy="150" r="4"/><circle cx="350" cy="155" r="4"/>
+<circle cx="420" cy="125" r="4"/><circle cx="310" cy="165" r="4"/>
+</g>
+<text class="m" x="380" y="176">uniform random draws, each trial independent</text>
+
+<!-- Bayesian panel -->
+<rect class="panel" x="520" y="34" width="216" height="150" rx="6"/>
+<text class="h" x="628" y="24">Bayesian</text>
+<rect class="region" x="590" y="60" width="90" height="70" rx="8"/>
+<g class="dotBayes0">
+<circle cx="545" cy="56" r="4"/><circle cx="700" cy="160" r="4"/><circle cx="555" cy="155" r="4"/>
+</g>
+<g class="dotBayes1">
+<circle cx="610" cy="75" r="4"/><circle cx="630" cy="90" r="4"/><circle cx="650" cy="78" r="4"/><circle cx="620" cy="105" r="4"/>
+<circle cx="645" cy="112" r="4"/><circle cx="660" cy="95" r="4"/><circle cx="600" cy="100" r="4"/>
+</g>
+<text class="m" x="628" y="176">later trials cluster where results looked best</text>
+
+<text class="m" x="380" y="206">Same budget (10 trials): Grid covers a fixed lattice, Random scatters evenly, Bayesian concentrates on the promising region</text>
+</svg>

@@ -31,6 +31,8 @@ WHERE year = '2026' AND month = '06' AND day = '25'
 GROUP BY customer_id;
 ```
 
+![day='25' 조건이면 day=01·day=24 파티션 폴더는 전혀 안 읽고 day=25 폴더만 스캔한다](/diagrams/mla-c01-w2-partition-pruning.svg)
+
 **파티션 키를 고르는 기준** — 잘못 고르면 효과가 0이다.
 
 | 상황 | 결과 | 대응 |

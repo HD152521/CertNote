@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
+<title id="t1">Partition pruning: only the matching partition is scanned</title>
+<desc id="d1">A query filtering WHERE day='25' skips the day=01 and day=24 partition folders entirely and scans only the day=25 folder, instead of reading the whole dataset.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .q{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
+  .skip{fill:none;stroke:#768390;stroke-opacity:.5;stroke-dasharray:4,3}
+  .scan{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.7}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .mono{font-family:ui-monospace, "SFMono-Regular", Consolas, monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+
+<rect class="q" x="290" y="14" width="180" height="32" rx="6"/>
+<text class="l mono" x="380" y="35" style="font-size:12px">WHERE day = '25'</text>
+
+<line x1="330" y1="46" x2="150" y2="84" stroke="#768390" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="4,3"/>
+<line x1="380" y1="46" x2="380" y2="84" stroke="#768390" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="4,3"/>
+<line x1="430" y1="46" x2="610" y2="84" stroke="#6cb6ff" stroke-opacity=".8" stroke-width="1.8" marker-end="url(#arrScan)"/>
+
+<rect class="skip" x="60" y="86" width="180" height="78" rx="6"/>
+<text class="m mono" x="150" y="108" style="font-size:11px">year=2026/month=05</text>
+<text class="m mono" x="150" y="124" style="font-size:11px">day=01</text>
+<text class="m" x="150" y="146">skipped</text>
+<text class="m" x="150" y="160" style="font-size:9.5px">not read at all</text>
+
+<rect class="skip" x="290" y="86" width="180" height="78" rx="6"/>
+<text class="m mono" x="380" y="108" style="font-size:11px">year=2026/month=06</text>
+<text class="m mono" x="380" y="124" style="font-size:11px">day=24</text>
+<text class="m" x="380" y="146">skipped</text>
+<text class="m" x="380" y="160" style="font-size:9.5px">not read at all</text>
+
+<rect class="scan" x="520" y="86" width="180" height="78" rx="6"/>
+<text class="l mono" x="610" y="108" style="font-size:11px">year=2026/month=06</text>
+<text class="l mono" x="610" y="124" style="font-size:11px">day=25</text>
+<text class="l" x="610" y="146" style="font-weight:700">scanned</text>
+<text class="m" x="610" y="160" style="font-size:9.5px">only this partition's files</text>
+
+<text class="m" x="380" y="188">Partition pruning: the planner reads only the folders that match the filter, skipping every other partition untouched</text>
+<defs>
+<marker id="arrScan" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".85"/></marker>
+</defs>
+</svg>
