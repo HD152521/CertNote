@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">Where Security Groups and Network ACLs stand</title>
+<desc id="d1">A Security Group is a stateful guard right in front of each instance, while a Network ACL is a stateless checkpoint at the whole subnet's boundary.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .subnet{fill:none;stroke:#f0a35e;stroke-opacity:.6;stroke-width:1.5}
+  .ec2{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+
+<text class="m" x="380" y="24">VPC</text>
+<rect class="subnet" x="40" y="34" width="680" height="130" rx="8"/>
+<text class="l" x="710" y="52" style="text-anchor:end;fill:#f0a35e">Subnet boundary — NACL (stateless, separate in/out rules)</text>
+
+<rect class="ec2" x="90" y="70" width="180" height="70" rx="6"/>
+<text class="t" x="180" y="98">EC2</text>
+<text class="m" x="180" y="116">Security Group (stateful)</text>
+
+<rect class="ec2" x="300" y="70" width="180" height="70" rx="6"/>
+<text class="t" x="390" y="98">EC2</text>
+<text class="m" x="390" y="116">Security Group (stateful)</text>
+
+<rect class="ec2" x="510" y="70" width="180" height="70" rx="6"/>
+<text class="t" x="600" y="98">EC2</text>
+<text class="m" x="600" y="116">Security Group (stateful)</text>
+
+<text class="m" x="380" y="178">A Security Group guards each instance individually; the NACL guards the whole subnet once — traffic must pass both</text>
+</svg>

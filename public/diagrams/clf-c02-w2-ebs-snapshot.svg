@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<title id="t1">스냅샷이 EBS의 AZ 종속성을 푸는 방식</title>
+<desc id="d1">EBS 볼륨은 특정 가용 영역의 EC2에 묶여 있지만, 스냅샷은 S3에 저장되어 AZ에 묶이지 않으므로 다른 AZ나 리전에서 새 볼륨으로 복원할 수 있다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .az{fill:none;stroke:#373e47;stroke-dasharray:4,3}
+  .ebs{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .s3{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+
+<rect class="az" x="30" y="30" width="200" height="80" rx="6"/><text class="m" x="130" y="46">가용 영역 A</text>
+<rect class="ebs" x="55" y="58" width="150" height="38" rx="5"/><text class="t" x="130" y="81">EBS 볼륨</text>
+
+<line x1="230" y1="70" x2="330" y2="70" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="280" y="60">스냅샷</text>
+
+<rect class="s3" x="330" y="30" width="110" height="80" rx="6"/>
+<text class="t" x="385" y="66">S3</text>
+<text class="m" x="385" y="84">AZ에 묶이지 않음</text>
+
+<line x1="440" y1="70" x2="530" y2="40" stroke="#8ddb8c" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="440" y1="70" x2="530" y2="100" stroke="#dcbdfb" stroke-width="1.4" marker-end="url(#a3)"/>
+
+<rect class="az" x="530" y="18" width="200" height="44" rx="6"/><text class="m" x="630" y="32">같은 AZ — 복구</text>
+<rect class="ebs" x="550" y="38" width="160" height="20" rx="4" stroke-dasharray="3,2"/><text class="m" x="630" y="52" style="font-size:9.5px">새 볼륨으로 복원</text>
+
+<rect class="az" x="530" y="78" width="200" height="44" rx="6"/><text class="m" x="630" y="92">다른 AZ·리전 — 이동</text>
+<rect class="ebs" x="550" y="98" width="160" height="20" rx="4" stroke-dasharray="3,2"/><text class="m" x="630" y="112" style="font-size:9.5px">새 볼륨으로 복원</text>
+
+<text class="m" x="380" y="175">EBS 볼륨은 AZ에 묶이지만, 스냅샷은 S3에 있어 AZ·리전을 넘어 어디서든 새 볼륨으로 복원할 수 있다</text>
+
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb"/></marker>
+</defs>
+</svg>

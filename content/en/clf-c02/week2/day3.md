@@ -145,6 +145,8 @@ Distinguishing these two is an item within the CLF-C02 scope. Let us pin it down
 | Default behavior | Everything except explicit allows is blocked | The default NACL allows everything |
 | Location analogy | A guard in front of each room | A checkpoint at the floor entrance |
 
+![A Security Group stands separately in front of each instance, while a Network ACL stands once at the whole subnet's boundary — traffic must pass both](/diagrams/en/clf-c02-w2-sg-vs-nacl.svg)
+
 **The word "stateful" is especially confusing.** A security group is "a guard who remembers who came in," so when the visitor leaves it does not ask again. A NACL, on the other hand, is "a checkpoint that remembers nothing," so there must be a passage rule once on the way in and again on the way out.
 
 **Pitfall**: The consequence of statelessness appears on the exam just as it is. If a NACL allows only inbound HTTP (80) and does not open outbound, **the request comes in but the response cannot go out, so communication fails.** With a security group this does not happen. When "I opened only inbound, so why doesn't it work?" appears, suspect the NACL.
