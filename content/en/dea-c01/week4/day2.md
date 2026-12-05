@@ -113,6 +113,8 @@ job.commit()   # Bookmark state is updated here
 
 For a bookmark to work, three things are required: (1) **Enable** the bookmark in the Job properties, (2) specify `transformation_ctx` on the source/sink, and (3) call `job.commit()` at the end. The bookmark identifies new data based on S3 object timestamps or JDBC primary key/timestamp columns.
 
+![Run 1 processes files A and B and records a bookmark; run 2, thanks to that bookmark, processes only the newly added file C](/diagrams/en/dea-c01-w4-job-bookmark.svg)
+
 > ⚠️ **Gotcha**: Job Bookmark isn't a silver bullet. An S3 source decides whether data is new by the object's last-modified time, so if a file that was already processed is **modified (overwritten)**, it is read again on the next run and can produce duplicates in the target. Also, if you forget `job.commit()` or fail to specify `transformation_ctx`, the bookmark won't work at all. To reprocess old data, you must **Reset** the bookmark or temporarily **Disable** it. On exams, when you see "Glue reprocesses everything each time" or "incremental processing," think of Job Bookmark.
 
 ## Orchestration: Triggers and Workflows

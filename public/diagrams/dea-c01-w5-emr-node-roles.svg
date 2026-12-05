@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t11 d11">
+<title id="t11">EMR cluster node roles: Primary, Core, and Task</title>
+<desc id="d11">The Primary node coordinates the cluster; Core nodes hold HDFS storage and run compute; Task nodes only run compute and hold no data, which is why they are safe to run on Spot.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .pri{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.55}
+  .core{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .task{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.55}
+  .s3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+
+<rect class="pri" x="300" y="16" width="160" height="40" rx="6"/><text class="h" x="380" y="40">Primary (master)</text>
+
+<rect class="core" x="60" y="86" width="160" height="56" rx="6"/><text class="h" x="140" y="108">Core</text><text class="m" x="140" y="124">compute + HDFS</text>
+<rect class="core" x="240" y="86" width="160" height="56" rx="6"/><text class="h" x="320" y="108">Core</text><text class="m" x="320" y="124">compute + HDFS</text>
+<rect class="task" x="420" y="86" width="150" height="56" rx="6" stroke-dasharray="4,3"/><text class="h" x="495" y="108">Task (spot-safe)</text><text class="m" x="495" y="124">compute only</text>
+<rect class="s3" x="590" y="86" width="150" height="56" rx="6"/><text class="h" x="665" y="108">S3 (EMRFS)</text><text class="m" x="665" y="124">persistent storage</text>
+
+<line x1="380" y1="56" x2="140" y2="84" stroke="#768390" stroke-opacity=".5"/>
+<line x1="380" y1="56" x2="320" y2="84" stroke="#768390" stroke-opacity=".5"/>
+<line x1="380" y1="56" x2="495" y2="84" stroke="#768390" stroke-opacity=".5"/>
+<line x1="400" y1="114" x2="588" y2="114" stroke="#8ddb8c" stroke-opacity=".5" stroke-dasharray="3,2"/>
+
+<text class="m" x="380" y="166" style="font-size:10px">Losing a Task node loses no data; losing a Core node can lose HDFS blocks and force recompute</text>
+</svg>

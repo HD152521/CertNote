@@ -122,6 +122,8 @@ SQS FIFO는 `MessageDeduplicationId`로 **5분 윈도우** 내 중복을 자동 
 
 `maxReceiveCount: 5`는 "5번 수신(처리 시도)되도록 실패하면 DLQ로 보내라"는 뜻이다. DLQ로 간 메시지는 사라지지 않는다. 알람을 걸어두고, 원인을 분석한 뒤, 코드를 고쳐서 **재구동(redrive)**으로 원래 큐로 되돌려 재처리할 수 있다.
 
+![메시지 수신 후 처리 실패로 가시성 타임아웃이 끝나면 다시 노출되고, 최대 수신 횟수를 넘으면 DLQ로 격리되며 redrive로 원래 큐로 되돌릴 수 있다](/diagrams/dea-c01-w3-sqs-dlq-flow.svg)
+
 > 🎯 **시나리오**: 주문 처리 Lambda가 가끔 특정 메시지에서 무한 실패한다. 진단·대응 순서는 (1) SQS에 DLQ를 연결하고 `maxReceiveCount=5` 설정 → (2) DLQ 깊이에 CloudWatch 알람 → (3) DLQ 메시지를 조사해 깨진 필드/스키마 위반 발견 → (4) 컨슈머 코드에 검증·예외 처리 추가 → (5) DLQ redrive로 재처리. 독약 메시지가 정상 큐를 막지 않게 격리하는 것이 핵심이다.
 
 DLQ는 Kinesis에도 개념적으로 존재한다. Lambda가 Kinesis 소스를 처리하다 실패하면, `OnFailure` destination(SQS/SNS)을 지정해 실패 레코드 메타데이터를 보낼 수 있다. 또 `BisectBatchOnFunctionError`로 실패 배치를 절반씩 쪼개 독약 레코드만 격리하는 기법도 있다. 스트림과 큐는 메커니즘이 다르지만 "실패 격리"라는 철학은 같다.

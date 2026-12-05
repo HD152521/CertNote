@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t13 d13">
+<title id="t13">컴팩션 전후: 작은 파일 다수에서 큰 파일로</title>
+<desc id="d13">파일마다 LIST·GET 요청과 메타데이터 오버헤드가 붙기 때문에 작은 파일 수만 개는 쿼리를 느리게 만들고, repartition·coalesce로 병합하면 파일 수가 줄어 오버헤드가 사라진다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .small{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.55}
+  .big{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<text class="h" x="180" y="24">전: 작은 파일 수만 개</text>
+<g>
+  <rect class="small" x="40" y="34" width="26" height="26" rx="3"/><rect class="small" x="70" y="34" width="26" height="26" rx="3"/><rect class="small" x="100" y="34" width="26" height="26" rx="3"/><rect class="small" x="130" y="34" width="26" height="26" rx="3"/>
+  <rect class="small" x="40" y="64" width="26" height="26" rx="3"/><rect class="small" x="70" y="64" width="26" height="26" rx="3"/><rect class="small" x="100" y="64" width="26" height="26" rx="3"/><rect class="small" x="130" y="64" width="26" height="26" rx="3"/>
+  <rect class="small" x="40" y="94" width="26" height="26" rx="3"/><rect class="small" x="70" y="94" width="26" height="26" rx="3"/><rect class="small" x="100" y="94" width="26" height="26" rx="3"/><rect class="small" x="130" y="94" width="26" height="26" rx="3"/>
+</g>
+<text class="m" x="100" y="135">파일마다 LIST·GET·스케줄링 오버헤드</text>
+
+<line x1="200" y1="80" x2="280" y2="80" stroke="#768390" stroke-opacity=".6" marker-end="url(#l)"/>
+<text class="m" x="240" y="68" style="font-size:9.5px">repartition·coalesce</text>
+
+<text class="h" x="500" y="24">후: 큰 파일 소수</text>
+<rect class="big" x="420" y="40" width="160" height="80" rx="6"/><text class="h" x="500" y="85" style="font-size:12px">1개 큰 파일</text>
+<text class="m" x="500" y="135">오버헤드가 파일 수만큼만, 스캔도 빨라짐</text>
+<defs><marker id="l" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

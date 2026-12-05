@@ -39,6 +39,8 @@ LOCATION 's3://my-lake/orders/';
 
 "스키마-온-리드(schema-on-read)"는 데이터 레이크의 핵심 사상이다. 전통적 데이터베이스(스키마-온-라이트)는 데이터를 쓰는 순간 스키마를 강제한다. 반대로 데이터 레이크는 원본을 그대로 S3에 저장하고, **읽는 시점에 스키마를 적용**한다. Data Catalog는 바로 이 "읽는 시점의 스키마"를 보관하는 곳이다. 같은 파일에 여러 테이블(다른 스키마)을 매핑할 수도 있는 유연성이 여기서 나온다.
 
+![Catalog는 Database를, Database는 Table을, Table은 Partition을 담고, Partition은 S3의 key=value 경로에 대응한다](/diagrams/dea-c01-w4-catalog-hierarchy.svg)
+
 ## 크롤러: 메타데이터를 자동으로 채우는 로봇
 
 테이블을 일일이 DDL로 등록하는 건 비현실적이다. 컬럼이 수십 개고 파티션이 매일 늘어나는 데이터에서는 더더욱 그렇다. **Glue 크롤러(Crawler)**는 지정한 데이터 저장소(주로 S3 경로)를 스캔해, 파일 형식과 스키마를 추론하고, 그 결과를 Catalog에 테이블/파티션으로 자동 등록한다.

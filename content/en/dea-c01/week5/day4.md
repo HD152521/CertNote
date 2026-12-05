@@ -89,6 +89,8 @@ Where do small files come from?
 
 The solution is **compaction**: merging small files into larger files.
 
+![Each file carries LIST/GET and metadata overhead, so tens of thousands of small files make queries slow; merging them with repartition/coalesce reduces the file count and removes that overhead](/diagrams/en/dea-c01-w5-small-files-compaction.svg)
+
 ```python
 # Spark: reduce the number of output partitions to consolidate small files into larger ones
 (df

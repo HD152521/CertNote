@@ -38,6 +38,8 @@ Firehose는 레코드를 하나씩 보내지 않는다. **버퍼(buffer)** 에 �
 
 버퍼 크기를 크게 하면 한 파일이 커지고(다운스트림 쿼리 효율↑) 비용 효율이 좋지만 지연이 늘고, 버퍼 시간을 짧게 하면 빨리 도착하지만 작은 파일이 많아진다. 이 트레이드오프 조절이 Firehose 설계의 핵심이다.
 
+![소스에서 선택적 변환 Lambda를 거쳐 버퍼에 모였다가 목적지로 전달되고, 변환·전달 실패는 S3 오류 접두사로 보존된다](/diagrams/dea-c01-w2-firehose-flow.svg)
+
 ```python
 import boto3
 firehose = boto3.client("firehose")

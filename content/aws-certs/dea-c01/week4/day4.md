@@ -94,6 +94,8 @@ ruleset = """Rules = [ ColumnValues "amount" >= 0, IsComplete "order_id" ]"""
 
 Data Quality Job은 실행 후 **품질 점수(통과한 규칙 비율)**와 규칙별 통과/실패 상세를 산출한다. 이 결과를 CloudWatch/EventBridge로 보내 알림을 걸거나, Step Functions에서 "점수가 임계치 미만이면 파이프라인 중단" 같은 분기를 만들 수 있다. 품질을 **관측 가능한 지표(observable metric)**로 만드는 것이 핵심이다.
 
+![DQDL 규칙을 통과한 행은 정상 적재 경로로, 실패한 행은 격리 버킷과 SNS 알림으로 분기한다](/diagrams/dea-c01-w4-dq-gate-quarantine.svg)
+
 > 🎯 **시나리오**: 일일 매출 데이터가 분석 테이블로 적재되기 전, 품질을 자동 검증해야 한다. 구성은 (1) Glue ETL 파이프라인에 EvaluateDataQuality 노드 삽입 → (2) DQDL로 `amount >= 0`, `IsComplete "order_id"`, `RowCount between ...` 규칙 정의 → (3) 통과 데이터만 분석 테이블로 적재, 실패 행은 격리 버킷으로 분기 → (4) 품질 점수를 CloudWatch로 보내 임계치 미만이면 SNS 알림 → (5) EventBridge로 실패 시 운영 워크플로우 트리거. 나쁜 데이터가 대시보드에 닿기 전에 차단된다.
 
 ## 호환성 모드 여덟 가지와 배포 순서

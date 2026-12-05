@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t1 d1">
+<title id="t1">Tumbling, sliding, and session windows compared on the same timeline</title>
+<desc id="d1">Tumbling windows are fixed, non-overlapping segments; sliding windows are fixed-length and overlap as they move; session windows end when activity pauses, so their length varies.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .tl{stroke:#373e47;stroke-width:1}
+  .w1{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.6}
+  .w2{fill:#dcbdfb;fill-opacity:.12;stroke:#dcbdfb;stroke-opacity:.6}
+  .w3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .dot{fill:#adbac7}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<text class="h" x="16" y="26">Tumbling (fixed, no overlap)</text>
+<rect class="w1" x="120" y="34" width="180" height="26" rx="3"/>
+<rect class="w1" x="300" y="34" width="180" height="26" rx="3"/>
+<rect class="w1" x="480" y="34" width="180" height="26" rx="3"/>
+<circle class="dot" cx="150" cy="47" r="2.5"/><circle class="dot" cx="200" cy="47" r="2.5"/><circle class="dot" cx="230" cy="47" r="2.5"/>
+<circle class="dot" cx="400" cy="47" r="2.5"/><circle class="dot" cx="440" cy="47" r="2.5"/>
+
+<text class="h" x="16" y="92">Sliding (overlapping, re-counted)</text>
+<rect class="w2" x="120" y="100" width="220" height="24" rx="3"/>
+<rect class="w2" x="210" y="128" width="220" height="24" rx="3"/>
+<rect class="w2" x="300" y="100" width="220" height="24" rx="3" opacity=".6"/>
+<text class="m" x="640" y="118">one event can</text>
+<text class="m" x="640" y="131">fall in several windows</text>
+
+<text class="h" x="16" y="172">Session (closes after a gap)</text>
+<rect class="w3" x="120" y="180" width="110" height="26" rx="3"/>
+<rect class="w3" x="340" y="180" width="70" height="26" rx="3"/>
+<text class="m" x="175" y="216">session 1</text>
+<text class="m" x="375" y="216">session 2</text>
+<line class="tl" x1="230" y1="193" x2="340" y2="193" stroke-dasharray="3,3"/>
+<text class="m" x="285" y="188" text-anchor="middle" style="font-size:9.5px">gap &gt; threshold</text>
+</svg>

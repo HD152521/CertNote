@@ -80,6 +80,8 @@ EXPLAIN SELECT COUNT(*) FROM orders WHERE dt BETWEEN '2026-06-23' AND '2026-06-2
 -- 출력의 dt:string:PARTITION_KEY 줄 아래에 [[2026-06-23], [2026-06-24], [2026-06-25]] 가 나오면 프루닝 성공
 ```
 
+![year/month/day를 필터하는 쿼리는 그 날짜 프리픽스만 읽고 나머지 날짜 폴더는 전부 건너뛴다](/diagrams/dea-c01-w6-partition-pruning.svg)
+
 ## 파티션 키를 고르는 법
 
 - **가장 흔한 쿼리의 필터에 맞춘다.** 대부분 날짜 범위로 조회하면 날짜가 키다. 드문 쿼리를 위해 최적화하지 않는다.

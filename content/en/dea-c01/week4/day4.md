@@ -94,6 +94,8 @@ ruleset = """Rules = [ ColumnValues "amount" >= 0, IsComplete "order_id" ]"""
 
 After a Data Quality Job runs, it produces a **quality score (the ratio of rules that passed)** and per-rule pass/fail details. You can send these results to CloudWatch/EventBridge to set up alerts, or build a branch in Step Functions such as "stop the pipeline if the score is below the threshold." The key is to make quality an **observable metric**.
 
+![Rows that pass the DQDL rules continue to the target table; rows that fail are routed to a quarantine location instead of being loaded](/diagrams/dea-c01-w4-dq-gate-quarantine.svg)
+
 > 🎯 **Scenario**: Daily sales data must have its quality validated automatically before being loaded into an analytics table. Architecture: (1) Insert an EvaluateDataQuality node into the Glue ETL pipeline → (2) Define rules in DQDL such as `amount >= 0`, `IsComplete "order_id"`, and `RowCount between ...` → (3) Load only passing data into the analytics table and branch failed rows to a quarantine bucket → (4) Send the quality score to CloudWatch and send an SNS alert if it is below the threshold → (5) Trigger an operations workflow through EventBridge on failure. Bad data is blocked before it reaches the dashboard.
 
 ## The Eight Compatibility Modes and Deployment Order

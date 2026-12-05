@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t18 d18">
+<title id="t18">Skewed key vs well-distributed key in DynamoDB</title>
+<desc id="d18">A low-cardinality key such as country concentrates traffic on one partition and throttles it, while a high-cardinality key such as user_id spreads traffic evenly across partitions.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .p{fill:none;stroke:#373e47}
+  .hot{fill:#f0a35e;fill-opacity:.2;stroke:#f0a35e;stroke-opacity:.7}
+  .ok{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<text class="h" x="190" y="22">Key = country (low cardinality)</text>
+<rect class="hot" x="60" y="34" width="90" height="80" rx="5"/><text class="h" x="105" y="78" style="font-size:12px">Throttled</text>
+<rect class="p" x="170" y="34" width="90" height="80" rx="5"/>
+<rect class="p" x="280" y="34" width="90" height="80" rx="5"/>
+<text class="m" x="200" y="128">most traffic lands on one partition</text>
+
+<text class="h" x="580" y="22">Key = user_id (high cardinality)</text>
+<rect class="ok" x="450" y="34" width="70" height="80" rx="5"/>
+<rect class="ok" x="530" y="34" width="70" height="80" rx="5"/>
+<rect class="ok" x="610" y="34" width="70" height="80" rx="5"/>
+<text class="m" x="570" y="128">traffic spread evenly, no throttling</text>
+
+<text class="m" x="380" y="156" style="font-size:9.5px">Each partition caps at 3,000 read / 1,000 write units a second — table-wide capacity doesn't help a hot one</text>
+</svg>

@@ -89,6 +89,8 @@ S3에 작은 파일이 수만 개 쌓이면, 데이터 총량이 작아도 쿼�
 
 해결책은 **컴팩션(compaction)** — 작은 파일들을 큰 파일로 병합하는 것이다.
 
+![파일마다 LIST·GET 요청과 메타데이터 오버헤드가 붙기 때문에 작은 파일 수만 개는 쿼리를 느리게 만들고, repartition·coalesce로 병합하면 파일 수가 줄어 오버헤드가 사라진다](/diagrams/dea-c01-w5-small-files-compaction.svg)
+
 ```python
 # Spark: 출력 파티션 수를 줄여 작은 파일을 큰 파일로 통합
 (df

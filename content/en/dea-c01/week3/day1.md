@@ -27,6 +27,8 @@ DataStream<Click> clicks = env
 
 A watermark signals "data before this time has almost certainly arrived." `forBoundedOutOfOrderness(10 seconds)` means "assume out-of-order arrival up to 10 seconds." Once watermark passes a window's end time, the system finalizes that window's aggregation and outputs results.
 
+![When the watermark passes a window's end time, that window closes and its aggregate is finalized; a late record within the allowed lateness is still included, but one beyond it is treated as late data](/diagrams/en/dea-c01-w3-flink-watermark.svg)
+
 > 💡 **Related theory**: Event time and watermarks were formalized in Google's 2015 **Dataflow Model** paper. Core questions: *What* to compute (aggregation function), *Where* to draw boundaries (windows), *When* to produce results (watermark/triggers), how to *correct* late data (accumulation mode). Flink faithfully implements this model as an open-source engine.
 
 ## Window Types: Four Ways to Draw Boundaries

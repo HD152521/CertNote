@@ -103,6 +103,8 @@ The direction and the actor differ.
 
 The break-even point of "line vs physical shipping" is a function of data volume and bandwidth. Sending roughly 10TB over a 100Mbps line takes about 12 days. Sending the same data by Snowball takes about one week round-trip shipping and doesn't occupy the line. On the exam, when you see the keywords "slow line + large volume + one-time migration," the answer is almost always the Snow family. Conversely, "continuous, recurring sync + sufficient line" means DataSync.
 
+![Small one-off transfers use S3 CLI; large, repeated transfers needing verification use DataSync; partners pushing over SFTP use Transfer Family; petabyte-scale or slow-link one-time moves use the Snow Family's physical shipping](/diagrams/en/dea-c01-w2-datasync-transfer-snow.svg)
+
 ## 📖 Glossary
 
 - **Batch ingestion**: A method of collecting data by file, table, or time unit and bringing it all at once. Used for jobs like nightly loads that don't need to be real-time.

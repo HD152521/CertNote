@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t9 d9">
+<title id="t9">Job 북마크로 증분 처리하는 두 번의 실행</title>
+<desc id="d9">실행 1은 파일 A·B를 처리하고 북마크를 남기며, 실행 2는 그 북마크 덕분에 새로 추가된 파일 C만 처리한다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .done{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .new{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .skip{fill:none;stroke:#373e47;stroke-dasharray:3,2}
+  .h{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<text class="h" x="120" y="24">실행 1</text>
+<rect class="done" x="40" y="34" width="70" height="36" rx="5"/><text class="m" x="75" y="56">파일 A</text>
+<rect class="done" x="120" y="34" width="70" height="36" rx="5"/><text class="m" x="155" y="56">파일 B</text>
+<text class="m" x="120" y="85" style="font-size:9.5px">북마크 저장: A, B 처리 완료</text>
+
+<line x1="220" y1="52" x2="280" y2="52" stroke="#768390" stroke-opacity=".5" marker-end="url(#g)"/>
+
+<text class="h" x="470" y="24">실행 2 (다음 날)</text>
+<rect class="skip" x="300" y="34" width="70" height="36" rx="5"/><text class="m" x="335" y="56" style="font-size:9.5px">A 건너뜀</text>
+<rect class="skip" x="380" y="34" width="70" height="36" rx="5"/><text class="m" x="415" y="56" style="font-size:9.5px">B 건너뜀</text>
+<rect class="new" x="460" y="34" width="70" height="36" rx="5"/><text class="m" x="495" y="56">파일 C</text>
+<text class="m" x="460" y="85" style="font-size:9.5px">북마크 이후 신규분만 처리</text>
+
+<text class="m" x="400" y="130" style="font-size:10px">필요 조건: Job 속성 Bookmark Enable + transformation_ctx 지정 + job.commit() 호출</text>
+<text class="m" x="400" y="148" style="font-size:9.5px">기존 파일을 수정(덮어쓰기)하면 최종 수정 시각 기준으로 다시 읽혀 중복이 생길 수 있다</text>
+<defs><marker id="g" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

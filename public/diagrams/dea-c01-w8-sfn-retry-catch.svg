@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t20 d20">
+<title id="t20">Step Functions Retry and Catch handling a failing Task</title>
+<desc id="d20">A failing Task retries with exponential backoff and jitter up to MaxAttempts; if every retry still fails, Catch routes execution to a fallback state such as quarantine-and-notify instead of failing the whole execution.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .retry{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.55}
+  .catch{fill:#dcbdfb;fill-opacity:.12;stroke:#dcbdfb;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<rect class="bx" x="40" y="60" width="130" height="46" rx="6"/><text class="h" x="105" y="86">Task fails</text>
+<rect class="retry" x="240" y="60" width="180" height="46" rx="6"/><text class="h" x="330" y="80">Retry</text><text class="m" x="330" y="94" style="font-size:9px">backoff × rate, jitter</text>
+<rect class="bx" x="40" y="130" width="130" height="30" rx="5"/><text class="m" x="105" y="150" style="font-size:9.5px">attempt succeeds → continue</text>
+<rect class="catch" x="580" y="60" width="150" height="46" rx="6"/><text class="h" x="655" y="80">Catch</text><text class="m" x="655" y="94" style="font-size:9px">QuarantineAndNotify</text>
+
+<line x1="170" y1="83" x2="238" y2="83" stroke="#768390" stroke-opacity=".6" marker-end="url(#o)"/>
+<path d="M330,106 Q 330,150 170,145" fill="none" stroke="#768390" stroke-opacity=".5" marker-end="url(#o)"/>
+<text class="m" x="250" y="150" style="font-size:9px">retried, succeeded</text>
+<line x1="420" y1="83" x2="578" y2="83" stroke="#dcbdfb" stroke-opacity=".6" marker-end="url(#p)"/>
+<text class="m" x="500" y="68" style="font-size:9px">MaxAttempts exhausted</text>
+
+<text class="m" x="400" y="140" style="font-size:9.5px">Jitter is off by default — set FULL to avoid every execution retrying at the same instant</text>
+<defs>
+<marker id="o" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb"/></marker>
+</defs>
+</svg>
