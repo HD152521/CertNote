@@ -33,6 +33,8 @@
 
 > ⚠️ **함정**: 임계값을 바꿔도 **AUC는 변하지 않는다**. AUC는 모든 임계값을 이미 훑은 결과이기 때문이다. "AUC를 최대화하는 임계값을 찾는다"는 보기는 오답이다.
 
+![음성과 양성의 점수 분포가 겹쳐 있고, 임계값 선을 왼쪽으로 옮기면 양성 쪽은 더 많이 잡지만 음성 분포의 꼬리도 더 많이 양성으로 넘어간다](/diagrams/mls-c01-w9-threshold-score-distributions.svg)
+
 ## ROC 곡선: TPR vs FPR
 
 ROC(Receiver Operating Characteristic) 곡선은 임계값을 움직이며 두 축을 그린다.

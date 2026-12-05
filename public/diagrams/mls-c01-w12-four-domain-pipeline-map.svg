@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t11 d11">
+<title id="t11">The four exam domains as one pipeline</title>
+<desc id="d11">Domain 1 Data feeds Domain 2 EDA, which feeds Domain 3 Modeling, which feeds Domain 4 Operations; a mistake made early, such as a wrong data split, breaks every domain that comes after it.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .box{stroke-opacity:.6;fill-opacity:.1}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="box" x="20" y="30" width="165" height="100" rx="6" stroke="#6cb6ff" fill="#6cb6ff"/>
+<text class="t" x="102" y="52">Domain 1: DATA</text><text class="m" x="102" y="74">Kinesis, S3</text><text class="m" x="102" y="90">Glue, Athena</text>
+<rect class="box" x="205" y="30" width="165" height="100" rx="6" stroke="#8ddb8c" fill="#8ddb8c"/>
+<text class="t" x="287" y="52">Domain 2: EDA</text><text class="m" x="287" y="74">cleaning, encoding</text><text class="m" x="287" y="90">imbalance, leakage</text>
+<rect class="box" x="390" y="30" width="165" height="100" rx="6" stroke="#f0a35e" fill="#f0a35e"/>
+<text class="t" x="472" y="52">Domain 3: MODELING</text><text class="m" x="472" y="74">XGBoost, CNN, AMT</text><text class="m" x="472" y="90">F1, bias/variance</text>
+<rect class="box" x="575" y="30" width="165" height="100" rx="6" stroke="#dcbdfb" fill="#dcbdfb"/>
+<text class="t" x="657" y="52">Domain 4: OPS</text><text class="m" x="657" y="74">endpoints, Canary</text><text class="m" x="657" y="90">Monitor, Registry</text>
+<line x1="185" y1="80" x2="205" y2="80" stroke="#768390" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="370" y1="80" x2="390" y2="80" stroke="#768390" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="555" y1="80" x2="575" y2="80" stroke="#768390" stroke-width="1.6" marker-end="url(#ar)"/>
+<text class="m" x="380" y="150">a wrong choice in an earlier box breaks every box after it</text>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

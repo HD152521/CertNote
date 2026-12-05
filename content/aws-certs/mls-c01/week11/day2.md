@@ -155,6 +155,8 @@ churn-models (Model Package Group)
 | `Approved` → `Rejected` | 운영 중 문제 발견 | 신규 배포 차단. 이전 Approved 버전으로 롤백 |
 | `Rejected` → `Approved` | 재검토·이슈 해소 | 다시 배포 가능 상태 |
 
+![새로 등록된 모델은 PendingManualApproval에서 시작해 승인되면 Approved로, 거부되면 Rejected로 전이하고, 운영 중 문제가 생기면 Approved도 다시 Rejected로 되돌아갈 수 있다](/diagrams/mls-c01-w11-model-registry-approval-states.svg)
+
 - 상태는 `UpdateModelPackage` API(또는 Studio UI)로 바꾼다. 상태 변경 자체가 이벤트가 되므로 **승인이 곧 배포 트리거**다.
 - 파이프라인에서 `approval_status="Approved"`로 바로 등록할 수도 있지만, 사람 검토를 없애는 선택이라 규제 환경에서는 권장되지 않는다.
 

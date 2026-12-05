@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t6 d6">
+<title id="t6">Sigmoid, Tanh and ReLU activation curves</title>
+<desc id="d6">Sigmoid and Tanh are S-shaped curves that saturate (flatten) at both ends, which causes vanishing gradients, while ReLU is a hinge that is flat at zero for negative inputs and rises linearly for positive inputs, so it never saturates on the positive side.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .panel{fill:none;stroke:#373e47}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+
+<rect class="panel" x="20" y="15" width="220" height="150" rx="6"/>
+<text class="t" x="130" y="32">Sigmoid (0,1)</text>
+<line x1="30" y1="140" x2="230" y2="140" stroke="#373e47"/><line x1="130" y1="25" x2="130" y2="155" stroke="#373e47"/>
+<path d="M 40 138 C 90 138, 110 40, 130 90 C 150 140, 170 42, 230 42" fill="none" stroke="#6cb6ff" stroke-width="2"/>
+<text class="m" x="130" y="165">saturates both ends &#8594; vanishing gradient</text>
+
+<rect class="panel" x="270" y="15" width="220" height="150" rx="6"/>
+<text class="t" x="380" y="32">Tanh (-1,1)</text>
+<line x1="280" y1="90" x2="480" y2="90" stroke="#373e47"/><line x1="380" y1="25" x2="380" y2="155" stroke="#373e47"/>
+<path d="M 290 135 C 340 135, 360 40, 380 90 C 400 140, 420 45, 480 45" fill="none" stroke="#dcbdfb" stroke-width="2"/>
+<text class="m" x="380" y="165">0-centered, still saturates both ends</text>
+
+<rect class="panel" x="520" y="15" width="220" height="150" rx="6"/>
+<text class="t" x="630" y="32">ReLU [0,&#8734;)</text>
+<line x1="530" y1="140" x2="730" y2="140" stroke="#373e47"/><line x1="630" y1="25" x2="630" y2="155" stroke="#373e47"/>
+<path d="M 540 140 L 630 140 L 720 50" fill="none" stroke="#8ddb8c" stroke-width="2"/>
+<text class="m" x="630" y="165">flat (dead) for x&lt;0, linear for x&#8805;0 &#8212; no saturation</text>
+</svg>

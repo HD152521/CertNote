@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t2 d2">
+<title id="t2">File vs Pipe/FastFile input mode timeline</title>
+<desc id="d2">File mode downloads the whole dataset before training starts, so the first batch runs only after a long wait; Pipe and FastFile stream data as training reads it, so the first batch starts almost immediately.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .dl{fill:#f0a35e;fill-opacity:.15;stroke:#f0a35e;stroke-opacity:.6}
+  .tr{fill:#8ddb8c;fill-opacity:.15;stroke:#8ddb8c;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<text class="t" x="30" y="34">File mode</text>
+<rect class="dl" x="140" y="20" width="360" height="28" rx="4"/><text class="m" x="320" y="38" text-anchor="middle">download whole dataset first</text>
+<rect class="tr" x="500" y="20" width="220" height="28" rx="4"/><text class="m" x="610" y="38" text-anchor="middle">training runs</text>
+<text class="m" x="500" y="12" text-anchor="middle" fill="#f0a35e">first batch starts here &#8594;</text>
+
+<text class="t" x="30" y="94">Pipe / FastFile</text>
+<rect class="tr" x="140" y="80" width="580" height="28" rx="4"/><text class="m" x="430" y="98" text-anchor="middle">training starts immediately, data streamed from S3 as it reads</text>
+<text class="m" x="140" y="72" fill="#8ddb8c">first batch starts here &#8594;</text>
+
+<line x1="0" y1="140" x2="760" y2="140" stroke="#373e47" stroke-dasharray="3,3"/>
+<text class="m" x="380" y="158" text-anchor="middle">time &#8594; (File pays a startup-delay tax that Pipe/FastFile skip)</text>
+</svg>

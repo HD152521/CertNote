@@ -82,6 +82,8 @@ pipe = Pipeline([
 X_res, y_res = pipe.fit_resample(X_train, y_train)
 ```
 
+![무작위 오버샘플링은 소수 클래스 점을 그대로 복제하고, SMOTE는 이웃 사이를 보간해 새 합성 점을 만들며, 언더샘플링은 다수 클래스 점을 제거한다](/diagrams/mls-c01-w4-resampling-over-under-smote.svg)
+
 ### 리샘플링 기법 선택
 
 | 기법 | 데이터 크기 변화 | 강점 | 약점 | 고르는 상황 |

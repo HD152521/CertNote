@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t3 d3">
+<title id="t3">IQR box plot with outlier fences</title>
+<desc id="d3">The box spans Q1 to Q3 with the median line inside; whiskers reach to Q1 minus 1.5 times IQR and Q3 plus 1.5 times IQR, and points beyond those fences are outliers.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .box{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<line x1="60" y1="90" x2="700" y2="90" stroke="#373e47" stroke-width="1.2"/>
+<line x1="150" y1="60" x2="150" y2="120" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6"/>
+<text class="m" x="150" y="50" fill="#f0a35e">Q1 - 1.5&#215;IQR</text>
+<line x1="150" y1="90" x2="250" y2="90" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6"/>
+<rect class="box" x="250" y="55" width="220" height="70" rx="3"/>
+<line x1="340" y1="55" x2="340" y2="125" stroke="#6cb6ff" stroke-width="2"/>
+<text class="t" x="290" y="46">Q1</text><text class="t" x="340" y="140">median</text><text class="t" x="450" y="46">Q3</text>
+<line x1="470" y1="90" x2="570" y2="90" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6"/>
+<line x1="570" y1="60" x2="570" y2="120" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6"/>
+<text class="m" x="570" y="50" fill="#f0a35e">Q3 + 1.5&#215;IQR</text>
+<circle cx="640" cy="90" r="4" fill="#dcbdfb"/><circle cx="670" cy="90" r="4" fill="#dcbdfb"/>
+<text class="m" x="655" y="112" fill="#dcbdfb">outliers (beyond fences)</text>
+<text class="m" x="60" y="162">a point beyond either fence is flagged as an outlier; the box itself never moves because of them</text>
+</svg>
