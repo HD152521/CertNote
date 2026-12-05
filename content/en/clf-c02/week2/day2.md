@@ -45,6 +45,8 @@ What makes "object storage" different from a traditional file system is that it 
 
 > ⚠️ **Pitfall**: "Can't I just put the database on S3?" is a common misunderstanding. A database rewrites tiny parts of a file thousands of times per second, and object storage, which uploads and downloads whole objects, does not fit. **DB data goes on EBS (or a managed DB service); photos, backups, and logs go on S3.** An option that flips this pairing is wrong.
 
+![Object (S3) is reached by key from anywhere on the internet, block (EBS) attaches to a single EC2 instance, and file (EFS) is shared by multiple EC2 instances at once](/diagrams/clf-c02-w2-object-block-file.svg)
+
 ## S3: Effectively Unlimited Object Storage
 
 S3 (Simple Storage Service) is the most widely used storage in AWS. It stores anything, such as photos, videos, backups, logs, and static website files, in units of **objects**. Objects are held in containers called **buckets**.

@@ -115,6 +115,8 @@ As you go down (**IaaS → PaaS → SaaS**), there is less to worry about, but y
 
 **Pitfall**: the deployment model (public/private/hybrid) and the service model (IaaS/PaaS/SaaS) are **different axes**. There is "IaaS on a public cloud" and also "PaaS on a private cloud." If an answer choice mixes the two axes, first check whether the question is asking "where you put it" or "how much you hand over."
 
+![Going from on-premises to IaaS, PaaS, and SaaS, the layers the customer manages shrink while the layers AWS manages grow](/diagrams/en/clf-c02-w1-iaas-paas-saas.svg)
+
 ## The Six Advantages of the Cloud
 
 These are the six advantages of cloud adoption that AWS officially emphasizes. They are within the scope of the exam, so make sure you understand the meaning of each one.

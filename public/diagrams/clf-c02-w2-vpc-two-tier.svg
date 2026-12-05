@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t6 d6">
+<title id="t6">VPC 네 부품이 맞물리는 그림</title>
+<desc id="d6">인터넷 게이트웨이를 지나 퍼블릭 서브넷의 웹 서버에 닿고, 보안 그룹을 통과한 내부 통신만 프라이빗 서브넷의 DB에 이른다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .vpc{fill:none;stroke:#6cb6ff;stroke-opacity:.45;stroke-dasharray:5,3}
+  .pub{fill:#8ddb8c;fill-opacity:.08;stroke:#8ddb8c;stroke-opacity:.5}
+  .priv{fill:#f0a35e;fill-opacity:.08;stroke:#f0a35e;stroke-opacity:.5}
+  .srv{fill:#373e47;stroke:#545d68}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Malgun Gothic", sans-serif}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="m" x="380" y="24">인터넷</text>
+<line x1="380" y1="30" x2="380" y2="48" stroke="#768390" stroke-width="1.4" marker-end="url(#a2)"/>
+
+<rect x="330" y="50" width="100" height="30" rx="5" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="l" x="380" y="70" style="font-size:10.5px">인터넷 게이트웨이</text>
+
+<rect class="vpc" x="40" y="96" width="680" height="118" rx="8"/>
+<text class="m" x="100" y="90" text-anchor="start">VPC (내 사설 네트워크)</text>
+
+<rect class="pub" x="60" y="112" width="280" height="86" rx="6"/>
+<text class="l" x="200" y="130">퍼블릭 서브넷 — 라우팅: → IGW</text>
+<rect class="srv" x="120" y="146" width="160" height="38" rx="5"/>
+<text class="l" x="200" y="165" style="font-size:10.5px">웹 서버(EC2) · 보안 그룹: 80 허용</text>
+
+<rect class="priv" x="420" y="112" width="280" height="86" rx="6"/>
+<text class="l" x="560" y="130">프라이빗 서브넷 — IGW 경로 없음</text>
+<rect class="srv" x="480" y="146" width="160" height="38" rx="5"/>
+<text class="l" x="560" y="165" style="font-size:10.5px">DB 서버(EC2) · 보안 그룹: 웹서버만 허용</text>
+
+<line x1="280" y1="165" x2="480" y2="165" stroke="#6cb6ff" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#a2)"/>
+<text class="m" x="380" y="158">내부 통신만</text>
+<line x1="380" y1="80" x2="200" y2="112" stroke="#8ddb8c" stroke-opacity=".5" stroke-width="1.3" marker-end="url(#a2)"/>
+<text class="m" x="380" y="224">사용자 → IGW → 웹 서버(퍼블릭) → 보안 그룹 허용 시 DB(프라이빗)로 내부 통신 · DB는 외부에서 직접 닿지 않음</text>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t13 d13">
+<title id="t13">GuardDuty · Inspector · Macie, 셋을 가르는 한 가지 기준</title>
+<desc id="d13">GuardDuty는 활동 기록을, Inspector는 소프트웨어 취약점을, Macie는 S3 안의 민감 데이터를 들여다보며 Security Hub가 결과를 모은다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .hub{fill:#dcbdfb;fill-opacity:.12;stroke:#dcbdfb;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+
+<rect class="bx" x="30" y="30" width="215" height="80" rx="6"/>
+<text class="h" x="137" y="52">GuardDuty</text>
+<text class="l" x="137" y="72">보는 것: 활동 기록(로그)</text>
+<text class="m" x="137" y="90">"지금 수상한 일이 벌어지나?"</text>
+
+<rect class="bx" x="272" y="30" width="215" height="80" rx="6"/>
+<text class="h" x="379" y="52">Inspector</text>
+<text class="l" x="379" y="72">보는 것: 소프트웨어·설정</text>
+<text class="m" x="379" y="90">"공격당하기 쉬운 약점이 있나?"</text>
+
+<rect class="bx" x="514" y="30" width="215" height="80" rx="6"/>
+<text class="h" x="621" y="52">Macie</text>
+<text class="l" x="621" y="72">보는 것: 데이터 내용 (S3)</text>
+<text class="m" x="621" y="90">"여기 민감한 정보가 있나?"</text>
+
+<line x1="137" y1="110" x2="380" y2="140" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="379" y1="110" x2="380" y2="140" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="621" y1="110" x2="380" y2="140" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3"/>
+<rect class="hub" x="300" y="142" width="160" height="34" rx="6"/>
+<text class="l" x="380" y="163" style="font-size:10px">Security Hub — 결과 통합</text>
+
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t2 d2">
+<title id="t2">리전·AZ·엣지 로케이션의 포함 관계</title>
+<desc id="d2">리전 안에 여러 가용 영역이 있고 각 AZ는 하나 이상의 데이터센터로 이루어진다. 엣지 로케이션은 리전과 별도로 사용자 가까이 흩어져 있다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .region{fill:#6cb6ff;fill-opacity:.08;stroke:#6cb6ff;stroke-opacity:.5}
+  .az{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
+  .dc{fill:#373e47;stroke:#545d68}
+  .edge{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Malgun Gothic", sans-serif}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<rect class="region" x="24" y="24" width="440" height="180" rx="8"/>
+<text class="h" x="36" y="44">리전 (Region) — 서울</text>
+
+<rect class="az" x="44" y="58" width="190" height="130" rx="6"/>
+<text class="l" x="139" y="76">가용 영역 A</text>
+<rect class="dc" x="60" y="86" width="70" height="40" rx="4"/><text class="m" x="95" y="110">데이터센터</text>
+<rect class="dc" x="148" y="86" width="70" height="40" rx="4"/><text class="m" x="183" y="110">데이터센터</text>
+<text class="m" x="139" y="168">전력·냉방·네트워크 독립</text>
+
+<rect class="az" x="250" y="58" width="190" height="130" rx="6"/>
+<text class="l" x="345" y="76">가용 영역 B</text>
+<rect class="dc" x="266" y="86" width="70" height="40" rx="4"/><text class="m" x="301" y="110">데이터센터</text>
+<rect class="dc" x="354" y="86" width="70" height="40" rx="4"/><text class="m" x="389" y="110">데이터센터</text>
+<text class="m" x="345" y="168">전력·냉방·네트워크 독립</text>
+
+<line x1="234" y1="123" x2="250" y2="123" stroke="#768390" stroke-width="1.4" stroke-dasharray="3,3"/>
+<text class="m" x="242" y="112" style="font-size:9px">전용 네트워크</text>
+
+<rect class="edge" x="492" y="60" width="244" height="40" rx="6"/>
+<text class="l" x="614" y="84">엣지 로케이션 (전 세계 수백 곳)</text>
+<rect class="edge" x="492" y="112" width="244" height="40" rx="6"/>
+<text class="l" x="614" y="136">사용자 ← 콘텐츠 캐싱 (CloudFront)</text>
+<text class="m" x="614" y="170">리전·AZ와 별도로 사용자와 더 가까운 곳에 배치</text>
+</svg>

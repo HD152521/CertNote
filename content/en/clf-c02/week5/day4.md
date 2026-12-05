@@ -74,6 +74,8 @@ Picture a company that, because of regulation, cannot send data outside a certai
 
 If you see "manage many accounts centrally," "group with OUs," or "apply policies across all with SCPs," it is Organizations. Permission and policy governance is the key phrase.
 
+![Below the management account are organizational units (OUs), and below each OU are the member accounts it groups](/diagrams/clf-c02-w5-organizations-tree.svg)
+
 ## Consolidated Billing: One Bill
 
 **Consolidated billing (Consolidated Billing)** is a core benefit of Organizations: a feature that **merges the bills of all accounts in the organization into the one management (payer) account**. The advantages are clear.

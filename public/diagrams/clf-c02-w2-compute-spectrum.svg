@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t3 d3">
+<title id="t3">하나의 축으로 보는 세 가지 컴퓨팅</title>
+<desc id="d3">EC2에서 ECS on EC2, ECS on Fargate, Lambda로 갈수록 내가 관리할 책임은 줄고 AWS가 관리하는 범위는 늘어난다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .ax{stroke:#545d68;stroke-width:1.5}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .edge{fill:#768390;font:400 11px system-ui, -apple-system, "Malgun Gothic", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<text class="edge" x="30" y="30" text-anchor="start">내가 더 관리 (통제권 큼)</text>
+<text class="edge" x="730" y="30" text-anchor="end">AWS가 더 관리 (편리함 큼)</text>
+<line class="ax" x1="30" y1="46" x2="730" y2="46" marker-end="url(#arr)"/>
+
+<rect class="bx" x="40" y="66" width="150" height="54" rx="6"/><text class="l" x="115" y="88">EC2</text><text class="m" x="115" y="106">서버 직접</text>
+<rect class="bx" x="222" y="66" width="150" height="54" rx="6"/><text class="l" x="297" y="88">ECS on EC2</text><text class="m" x="297" y="106">컨테이너 + 서버 관리</text>
+<rect class="bx" x="404" y="66" width="150" height="54" rx="6"/><text class="l" x="479" y="88">ECS on Fargate</text><text class="m" x="479" y="106">컨테이너 서버리스</text>
+<rect class="bx" x="586" y="66" width="150" height="54" rx="6"/><text class="l" x="661" y="88">Lambda</text><text class="m" x="661" y="106">함수 서버리스</text>
+
+<text class="m" x="380" y="150">"운영 부담을 최소화" → 오른쪽 · "OS 수준 세밀한 통제가 필요" → 왼쪽</text>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+</svg>

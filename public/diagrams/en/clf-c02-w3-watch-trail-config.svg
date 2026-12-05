@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t10 d10">
+<title id="t10">Telling the four tools apart on one page</title>
+<desc id="d10">For the same incident, CloudWatch sees the symptom, CloudTrail sees who did it, Config sees the rule violation, and Systems Manager handles operations.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<text class="m" x="380" y="24">Incident: "the site was slow for 30 minutes last night"</text>
+
+<rect class="bx" x="30" y="40" width="165" height="90" rx="6"/>
+<text class="h" x="112" y="62">CloudWatch</text>
+<text class="l" x="112" y="84">Symptom — "CPU 95%"</text>
+<text class="m" x="112" y="106">Metrics · alarms · logs</text>
+
+<rect class="bx" x="215" y="40" width="165" height="90" rx="6"/>
+<text class="h" x="297" y="62">CloudTrail</text>
+<text class="l" x="297" y="84">Culprit — "who called it"</text>
+<text class="m" x="297" y="106">API call audit log</text>
+
+<rect class="bx" x="400" y="40" width="165" height="90" rx="6"/>
+<text class="h" x="482" y="62">Config</text>
+<text class="l" x="482" y="84">Rule — "violates standard"</text>
+<text class="m" x="482" y="106">Config history · compliance</text>
+
+<rect class="bx" x="585" y="40" width="145" height="90" rx="6"/>
+<text class="h" x="657" y="62">Systems Manager</text>
+<text class="l" x="657" y="84">Operate — run, patch</text>
+<text class="m" x="657" y="106">Fleet-wide operations</text>
+
+<text class="m" x="380" y="156">Ask "what does it watch / do" — performance → CloudWatch, behavior → CloudTrail, compliance → Config, operations → Systems Manager</text>
+</svg>

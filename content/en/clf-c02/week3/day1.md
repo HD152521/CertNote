@@ -89,6 +89,8 @@ A **Read Replica** is for **improving read performance**. You keep a copy of the
 
 > ⚠️ **Pitfall**: It's easy to make the mistake of choosing a Read Replica when the question says **"I want to increase availability,"** or choosing Multi-AZ when it says **"too much query traffic makes it slow."** That's because both use the same word, "replica." Ask **"why do we keep the replica?"** — if it's insurance, Multi-AZ; if it's sharing the workload, Read Replica.
 
+![Multi-AZ uses synchronous replication to keep a standby for failover; Read Replica uses asynchronous replication to spread read traffic](/diagrams/en/clf-c02-w3-multiaz-vs-readreplica.svg)
+
 ## NoSQL: DynamoDB
 
 - Much data doesn't fit neatly into tables — data with a flexible structure, like user profiles, game state, and IoT sensor values.
@@ -198,6 +200,8 @@ Flexible structure + massive scale  → DynamoDB
 Fast cache + reduced DB load        → ElastiCache
 Large-scale analysis + reporting    → Redshift
 ```
+
+![Structured data with JOINs leads to RDS/Aurora, flexible massive-scale data to DynamoDB, cache acceleration to ElastiCache, and large-scale analysis to Redshift](/diagrams/clf-c02-w3-db-selection-map.svg)
 
 - The CLF exam asks not about deep tuning but about **"the ability to choose the service that fits this scenario."**
 - The most effective thing is to remember each service's one-line identity clearly.
