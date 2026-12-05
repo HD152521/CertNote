@@ -105,6 +105,8 @@ ORA-01427: single-row subquery returns more than one row
 
 `ANY`는 목록 중 **하나라도** 조건을 만족하면 참이고, `ALL`은 **모두** 만족해야 참이다. 30번 부서 급여는 950·1250·1250·1500·1600·2850 이다.
 
+![서브쿼리 결과값들을 수직선에 놓으면 ANY는 그중 가장 작은 값, ALL은 가장 큰 값이 비교 기준이 된다](/diagrams/sqld-w5-any-all.svg)
+
 ```sql
 SELECT ENAME, SAL FROM EMP WHERE SAL > ALL (SELECT SAL FROM EMP WHERE DEPTNO = 30) ORDER BY SAL DESC, ENAME;
 ```

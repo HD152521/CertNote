@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">ANY와 ALL이 수직선 위에서 가리키는 경계</title>
+<desc id="d1">서브쿼리 결과값들을 수직선에 놓으면 ANY는 그중 가장 작은 값, ALL은 가장 큰 값이 비교 기준이 된다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .pt{fill:#6cb6ff;fill-opacity:.15;stroke:#6cb6ff;stroke-opacity:.6}
+  .r{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .tag{font:700 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+
+<text class="m" x="380" y="24">SAL 950, 1250, 1250, 1600, 2850 (30번 부서)</text>
+
+<line x1="90" y1="70" x2="690" y2="70" stroke="#373e47" stroke-width="1.4"/>
+
+<circle class="pt" cx="150" cy="70" r="7"/>
+<text class="r" x="150" y="94">950</text>
+<circle class="pt" cx="320" cy="70" r="7"/>
+<text class="r" x="320" y="94">1250</text>
+<circle class="pt" cx="460" cy="70" r="7"/>
+<text class="r" x="460" y="94">1600</text>
+<circle class="pt" cx="630" cy="70" r="7"/>
+<text class="r" x="630" y="94">2850</text>
+
+<line x1="150" y1="40" x2="150" y2="63" stroke="#8ddb8c" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#ag)"/>
+<text class="tag" x="150" y="28" fill="#8ddb8c">&gt; ANY — 최솟값만 넘으면 참</text>
+
+<line x1="630" y1="40" x2="630" y2="63" stroke="#f0a35e" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#ao)"/>
+<text class="tag" x="630" y="28" fill="#f0a35e">&gt; ALL — 최댓값도 넘어야 참</text>
+
+<text class="m" x="380" y="130">서브쿼리가 비면(0행) &gt; ANY 는 거짓, &gt; ALL 은 참 — 반대로 움직인다</text>
+<text class="m" x="380" y="150">&gt; ANY = &gt; MIN(목록) · &gt; ALL = &gt; MAX(목록)</text>
+
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+</defs>
+</svg>
