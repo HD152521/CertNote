@@ -58,6 +58,8 @@ ADOT의 심장은 **Collector**다. 그 구조는 세 단계 파이프라인으�
 
 이 셋을 `service.pipelines`에서 신호별(traces/metrics/logs)로 조립한다. 같은 데이터를 **여러 exporter로 동시에 fan-out**할 수 있다 — 위 예시는 trace를 X-Ray와 Jaeger 양쪽에 보낸다(마이그레이션 중 두 도구를 병행할 때 핵심).
 
+![Receiver가 OTLP·Prometheus·Zipkin 등을 받아 Processor(batch·filter·tail_sampling)로 가공한 뒤, X-Ray·CloudWatch·Jaeger 등 여러 Exporter로 동시에 fan-out한다](/diagrams/dop-c02-w11-otel-collector-pipeline.svg)
+
 > Collector의 receiver-processor-exporter 파이프라인은 새로운 발명이 아니라 **ETL(Extract-Transform-Load)** 또는 **파이프-필터 아키텍처(pipes and filters)**의 텔레메트리 버전이다. Unix 파이프라인(`cat | grep | sort`), Logstash의 input-filter-output, Fluentd의 source-filter-match, Kafka Connect의 source-transform-sink가 모두 같은 구조다. 핵심 이점은 **조합성(composability)** — 각 단계가 독립적이라 receiver만 바꾸거나 processor를 끼워 넣어도 나머지가 영향받지 않는다. processor 체인에 `attributes` processor를 넣어 PII를 마스킹하거나, `filter`로 헬스체크 trace를 버리거나, `tail_sampling`으로 에러 trace만 남기는 식의 가공을 백엔드와 무관하게 한곳에서 할 수 있다. Collector를 "텔레메트리의 Logstash"로 이해하면 그 역할이 분명해진다.
 
 > ⚠️ **함정**: Collector를 **agent 모드**(애플리케이션 옆 사이드카/DaemonSet)와 **gateway 모드**(중앙 집중 Collector 클러스터)로 배치하는 두 패턴을 혼동하면 안 된다. agent 모드는 각 노드/Pod 옆에서 받아 가공하므로 네트워크 지연이 낮지만 인스턴스마다 자원을 쓴다. gateway 모드는 모든 텔레메트리를 중앙 Collector로 모아 일괄 가공(tail-based 샘플링은 같은 trace의 모든 span이 한곳에 모여야 하므로 사실상 gateway가 필요)하지만 단일 장애점이 될 수 있다. 실무 권장은 **agent(수집·1차 가공) + gateway(tail 샘플링·라우팅)의 2계층**이다. tail-based 샘플링을 agent 모드에 두면 한 trace의 span들이 여러 agent에 흩어져 결과 기반 판단을 못 하는 흔한 실수가 생긴다.

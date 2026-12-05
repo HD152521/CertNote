@@ -68,6 +68,8 @@ aws lambda update-alias \
   # No routing-config → Version 6: 100%
 ```
 
+![$LATEST is a mutable pointer that always follows the newest code; a Version made with publish-version is an immutable snapshot; an Alias is one named pointer that can split weighted traffic across at most two versions](/diagrams/dop-c02-w4-lambda-version-alias.svg)
+
 **Core constraints:**
 - Only **one Version** can be added via `routing-config` per Alias
 - Primary(function-version) + Secondary(routing-config) = maximum 2 Versions

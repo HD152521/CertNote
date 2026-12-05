@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Active (Synthetics) vs Passive (RUM) monitoring</title>
+<desc id="d1">Active monitoring makes synthetic requests itself and measures the response; passive monitoring observes real user traffic. Active is proactive and catches outages first; passive is representative of what real users actually experience.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="150" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="190" y="34">Active — Synthetics</text>
+<rect class="bx" x="80" y="48" width="220" height="40" rx="6"/><text class="t" x="190" y="72" style="font-size:11px">robot generates synthetic traffic</text>
+<text class="m" x="190" y="110">proactive — keeps checking even at 3am</text>
+<text class="m" x="190" y="130">first line of defense for availability alarms</text>
+
+<text class="t" x="570" y="34">Passive — RUM</text>
+<rect class="bx2" x="460" y="48" width="220" height="40" rx="6"/><text class="t" x="570" y="72" style="font-size:11px">observes real user traffic</text>
+<text class="m" x="570" y="110">representative — catches what a robot never would</text>
+<text class="m" x="570" y="130">real device, network, and region experience</text>
+</svg>

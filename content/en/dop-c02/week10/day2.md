@@ -42,6 +42,8 @@ aws logs put-subscription-filter \
   --destination-arn arn:aws:lambda:...:function:ErrorRouter
 ```
 
+![A Log Group's Subscription Filter streams matching events in real time to one destination — Kinesis, Firehose, Lambda, or OpenSearch — or to a destination in another account](/diagrams/dop-c02-w10-subscription-filter-fanout.svg)
+
 Destinations come in three varieties. **Lambda** (custom processing—parse errors to Slack), **Kinesis Data Streams** (high-throughput fan-out—multiple consumers parallelize log ingestion), **Kinesis Data Firehose** (managed buffer with S3·OpenSearch·Splunk·Datadog delivery). Choice of destination shapes the pipeline.
 
 Filter Pattern is shared subscription/metric filter syntax, surprisingly powerful:

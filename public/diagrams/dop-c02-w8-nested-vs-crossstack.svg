@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">Nested Stack vs Cross-Stack coupling</title>
+<desc id="d1">A Nested Stack is tightly coupled — the parent owns the child's lifecycle via TemplateURL and reads its Outputs directly; a Cross-Stack pair is loosely coupled — each stack deploys independently and connects only through an Export/ImportValue name contract.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="170" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="190" y="34">Nested Stack</text>
+<rect class="bx" x="100" y="48" width="180" height="40" rx="6"/><text class="t" x="190" y="72">Parent template</text>
+<rect class="bx" x="130" y="98" width="120" height="36" rx="6"/><text class="t" x="190" y="120" style="font-size:11px">Child (AWS::CloudFormation::Stack)</text>
+<line x1="190" y1="88" x2="190" y2="96" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5"/>
+<text class="m" x="190" y="150">one lifecycle — parent delete removes child; child failure rolls back the parent too</text>
+
+<text class="t" x="570" y="34">Cross-Stack</text>
+<rect class="bx2" x="460" y="48" width="130" height="40" rx="6"/><text class="t" x="525" y="72">Network stack</text>
+<rect class="bx2" x="620" y="48" width="110" height="40" rx="6"/><text class="t" x="675" y="72">App stack</text>
+<line x1="590" y1="68" x2="618" y2="68" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text class="m" x="570" y="150">independent lifecycles — connected only by Export/ImportValue name; blast radius stays isolated</text>
+</svg>

@@ -64,6 +64,8 @@ aws securityhub enable-organization-admin-account --admin-account-id AUDIT-ACCT
 aws securityhub update-organization-configuration --auto-enable
 ```
 
+![Findings from multiple accounts and regions flow up to the delegated administrator (Audit) account's aggregation region, where standards are enabled org-wide and new accounts auto-register](/diagrams/dop-c02-w14-securityhub-aggregation.svg)
+
 ## Multi-Region Aggregation: Region Aggregator
 
 Security Hub is a Regional service. An organization with resources spread across several Regions would have to look at the Security Hub console separately in each Region, and **Cross-Region Aggregation** prevents this. When you choose one **aggregation Region** and link the other Regions as **linked Regions**, the Findings of all Regions are replicated to the aggregation Region and visible in one place.

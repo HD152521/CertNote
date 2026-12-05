@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">ADOT Collector pipeline: receivers, processors, exporters</title>
+<desc id="d1">Receivers accept telemetry in formats like OTLP, Prometheus, or Zipkin; processors transform it with steps like batching, filtering, or tail sampling; exporters fan the processed data out to one or more backends such as X-Ray, CloudWatch, or Jaeger at once.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="20" y="65" width="160" height="50" rx="6"/>
+<text class="t" x="100" y="87">Receivers</text>
+<text class="m" x="100" y="104">OTLP · Prometheus · Zipkin</text>
+
+<rect class="bx2" x="220" y="65" width="160" height="50" rx="6"/>
+<text class="t" x="300" y="87">Processors</text>
+<text class="m" x="300" y="104">batch · filter · tail_sampling</text>
+
+<rect class="bx3" x="420" y="30" width="150" height="34" rx="5"/><text class="t" x="495" y="52" style="font-size:10.5px">X-Ray</text>
+<rect class="bx3" x="420" y="70" width="150" height="34" rx="5"/><text class="t" x="495" y="92" style="font-size:10.5px">CloudWatch / EMF</text>
+<rect class="bx3" x="420" y="110" width="150" height="34" rx="5"/><text class="t" x="495" y="132" style="font-size:10.5px">Jaeger / Tempo</text>
+
+<path class="go" d="M180 90 H218"/>
+<path class="go" d="M380 90 L418 47"/>
+<path class="go" d="M380 90 H418"/>
+<path class="go" d="M380 90 L418 127"/>
+
+<text class="m" x="580" y="145">one trace can fan out to several exporters at once — useful mid-migration between tools</text>
+</svg>

@@ -129,6 +129,8 @@ export class OrdersStack extends cdk.Stack {
 }
 ```
 
+![CDK code builds a Construct Tree in memory, cdk synth renders that tree into a CloudFormation template, and cdk deploy hands that template to CloudFormation as a stack](/diagrams/dop-c02-w7-cdk-synth-flow.svg)
+
 The most interesting line in this code is `table.grantReadData(getOrder)`. Comparing it with SAM Policy Templates shows the difference.
 
 | Aspect | SAM Policy Template | CDK grant method |

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Custom Resource response protocol</title>
+<desc id="d1">CloudFormation invokes the Custom Resource Lambda like a normal event; the Lambda does not return its result as a function return value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL until the result arrives.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="20" y="55" width="150" height="50" rx="6"/>
+<text class="t" x="95" y="75">CloudFormation</text>
+<text class="m" x="95" y="92">Create/Update/Delete event</text>
+
+<rect class="bx" x="220" y="55" width="140" height="50" rx="6"/>
+<text class="t" x="290" y="80">Lambda</text>
+
+<rect class="bx2" x="410" y="55" width="160" height="50" rx="6"/>
+<text class="t" x="490" y="75">ResponseURL</text>
+<text class="m" x="490" y="92">pre-signed S3 PUT</text>
+
+<rect class="bx" x="620" y="55" width="120" height="50" rx="6"/>
+<text class="t" x="680" y="75">CloudFormation</text>
+<text class="m" x="680" y="92">polls result</text>
+
+<path class="go" d="M170 80 H218"/>
+<path class="go" d="M360 80 H408"/>
+<path class="go" d="M570 80 H618"/>
+
+<text class="m" x="380" y="30">return value is never read — SUCCESS/FAILED travels only through the S3 PUT</text>
+<text class="m" x="380" y="135">lets a Custom Resource outlive Lambda's own invocation timeout</text>
+</svg>

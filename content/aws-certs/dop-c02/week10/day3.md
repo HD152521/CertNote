@@ -53,6 +53,8 @@ Lambda Insights는 **Lambda Extension**(별도 레이어)으로 동작한다. �
 
 어제와 그제 EMF를 봤지만, 오늘은 가장 정교한 부분 — **다중 차원 조합(multiple dimension sets)** 을 판다. EMF가 PutMetricData보다 우월한 결정적 지점이 여기다.
 
+![앱이 stdout에 EMF JSON 한 줄을 출력하면 CloudWatch Logs가 그 줄을 받아 별도 API 호출 없이 CloudWatch 메트릭으로 자동 추출한다](/diagrams/dop-c02-w10-emf-flow.svg)
+
 ```json
 {
   "_aws": {

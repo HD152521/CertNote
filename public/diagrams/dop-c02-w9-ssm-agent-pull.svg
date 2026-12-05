@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">SSH push model vs SSM Agent pull model</title>
+<desc id="d1">SSH requires an inbound port open on every target and a management server that knows every target's address; the SSM Agent instead makes an outbound long-poll connection to AWS, so instances need zero inbound ports to be managed.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#f0a35e;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+  .go2{stroke:#8ddb8c;stroke-width:1.5;fill:none;marker-end:url(#a2)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="170" stroke="#373e47" stroke-width="1"/>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
+</defs>
+
+<text class="t" x="190" y="34">Push (SSH)</text>
+<rect class="bx" x="100" y="50" width="120" height="40" rx="6"/><text class="t" x="160" y="74">Mgmt server</text>
+<rect class="bx" x="260" y="50" width="100" height="40" rx="6"/><text class="t" x="310" y="74">Instance</text>
+<path class="go" d="M220 70 H258"/>
+<text class="m" x="310" y="40" style="font-size:9px">inbound :22</text>
+<text class="m" x="190" y="120">inbound port must stay open; mgmt server must know every target IP</text>
+<text class="m" x="190" y="145">fleet grows → inbound attack surface grows with it</text>
+
+<text class="t" x="570" y="34">Pull (SSM Agent)</text>
+<rect class="bx2" x="500" y="50" width="100" height="40" rx="6"/><text class="t" x="550" y="74">Instance</text>
+<rect class="bx2" x="650" y="50" width="90" height="40" rx="6"/><text class="t" x="695" y="74">SSM service</text>
+<path class="go2" d="M600 70 H648"/>
+<text class="m" x="625" y="40" style="font-size:9px">outbound HTTPS longpoll</text>
+<text class="m" x="570" y="120">zero inbound ports needed, even with security group fully closed</text>
+<text class="m" x="570" y="145">agent asks "anything for me?" and the queue answers</text>
+</svg>

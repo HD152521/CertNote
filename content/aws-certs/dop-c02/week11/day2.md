@@ -25,6 +25,8 @@ X-Ray의 맥락에서 reservoir는 변형되어 쓰인다 — "**매 초마다 �
 
 샘플링 결정 순서는 두 단계다. ① 이번 초의 reservoir 할당량(`ReservoirSize`)이 아직 안 찼으면 무조건 수집한다. ② reservoir를 다 채운 뒤 추가로 들어오는 요청은 `FixedRate` 비율로 수집한다. 즉 "**기본 보장량(reservoir) + 초과분 비율(rate)**"의 합이 최종 수집량이다.
 
+![매 초 reservoir 할당량까지는 100% 수집하고, reservoir를 다 채운 뒤 들어오는 요청은 Fixed Rate 비율로만 수집한다](/diagrams/dop-c02-w11-reservoir-sampling.svg)
+
 > 💡 **관련 이론**: 고전 Reservoir Sampling(Algorithm R, Vitter 1985)은 i번째 원소를 k/i 확률로 받아들여 기존 표본 하나와 교체함으로써, 스트림 길이를 모르고도 모든 원소가 균등 확률 k/n으로 선택됨을 보장한다. 핵심 통찰은 "한 번 지나간 데이터를 다시 못 보는 단일 패스 스트림에서 균등 표본을 유지"하는 것이다. X-Ray는 이 알고리즘 자체를 그대로 쓰진 않지만, "스트림에서 고정 예산(reservoir)만큼 보장 수집"이라는 발상을 차용했다. 같은 계열의 스트림 샘플링이 데이터 엔지니어링 전반에 깔려 있다 — Kafka 컨슈머의 샘플 로깅, 로드 테스트 도구의 요청 샘플링, 데이터베이스의 `TABLESAMPLE`이 모두 "전수 처리 없이 대표 표본"이라는 같은 문제를 푼다.
 
 > X-Ray 샘플링은 **head-based sampling**(요청 입구에서 결정)이다. 요청이 들어오는 순간 "이 trace를 수집할지"를 정하고 `Sampled=1/0`을 전체 체인에 전파한다(Day 1의 propagation). 장점은 단순하고 오버헤드가 낮다는 것 — 버릴 trace는 처음부터 데이터를 안 만든다. 단점은 **"결과를 보고 흥미로운 것만 고를 수 없다"**는 점이다. 입구에서 결정하므로, 이 요청이 나중에 에러를 낼지 느릴지 모른 채 동전을 던진다. 이를 보완하는 것이 **tail-based sampling**(전부 일단 수집 후 trace 완성 시점에 선택) — "에러 난 trace와 p99 느린 trace는 100% 유지, 정상 trace는 1%만"처럼 결과 기반 선택이 가능하다. 단점은 모든 trace를 일단 버퍼링해야 해 오버헤드가 크다. X-Ray 네이티브는 head-based지만, ADOT Collector(Day 3)에 tail-sampling processor를 두면 결과 기반 샘플링을 얹을 수 있다. "에러 trace를 절대 놓치면 안 된다"는 요구는 tail-based로만 완전히 푼다.

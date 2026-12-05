@@ -38,6 +38,8 @@ X-Amzn-Trace-Id: Root=1-65500000-1234abcd5678ef90; Parent=53995c3f42cd8ad8; Samp
 
 Trace ID에 타임스탬프를 박은 설계는 우연이 아니다. X-Ray는 trace를 시각 기반으로 파티셔닝·만료(30일 후 삭제)하는데, ID 자체에 시각이 있으면 별도 인덱스 조회 없이 ID만 보고 어느 시간 버킷에 속하는지 알 수 있다. 이는 KSUID나 ULID 같은 시간 정렬 가능 식별자가 UUIDv4를 대체하는 흐름과 같은 발상이다.
 
+![하나의 Trace가 요청 전체를 감싸고, 요청을 처리한 각 서비스가 자기 Segment를 추가하며, Segment 내부 호출은 Subsegment로 나뉘고, 헤더가 Trace ID와 부모 Segment ID를 프로세스 경계 너머로 전달한다](/diagrams/dop-c02-w11-trace-model.svg)
+
 > HTTP 헤더로 trace context를 나르는 방식은 표준화 전쟁을 거쳤다. X-Ray는 `X-Amzn-Trace-Id`, Zipkin은 `X-B3-*`(B3 propagation), Jaeger는 `uber-trace-id`를 썼고, 서로 호환이 안 됐다. 이 혼란을 끝낸 것이 **W3C Trace Context** 표준(2020, `traceparent`/`tracestate` 헤더)이다. `traceparent: 00-{trace-id}-{parent-id}-{flags}` 형식으로 벤더 중립 전파를 정의했다. OpenTelemetry는 기본으로 W3C Trace Context를 쓰고, ADOT(Day 3)는 X-Ray 헤더와 W3C 헤더를 양방향 변환하는 propagator를 제공해 두 세계를 잇는다. "왜 X-Ray와 OTel이 섞이면 trace가 끊기나"의 답이 바로 이 propagation 포맷 불일치다.
 
 > 한 이커머스 회사가 주문 서비스(X-Ray SDK 사용)와 신규 결제 서비스(OpenTelemetry 사용)를 함께 운영했는데, 주문에서 결제로 넘어가는 순간 Service Map에서 trace가 두 동강 났다. 원인은 propagation 헤더 불일치였다 — 주문은 `X-Amzn-Trace-Id`를, 결제는 `traceparent`를 기대했다. ADOT Collector에 X-Ray propagator와 W3C propagator를 둘 다 설정해 헤더를 상호 변환하자 trace가 끝까지 이어졌다. 교훈: 멀티 SDK 환경에서 분산 추적의 첫 번째 실패 지점은 거의 항상 context propagation 포맷 불일치다.

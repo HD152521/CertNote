@@ -90,6 +90,8 @@ aws cloudwatch put-metric-alarm \
 
 평가 규칙은 **"M out of N"**이다. 위 설정은 "최근 3개 평가 기간(`evaluation-periods 3`) 중 2개(`datapoints-to-alarm 2`)가 임계값(10)을 초과하면 ALARM"이다. 왜 이렇게 복잡한가? **단발성 스파이크로 알람이 울리는 노이즈를 막기 위해서**다. `datapoints-to-alarm`을 1로 두면 한 번만 튀어도 울려 알람 피로(alarm fatigue)가 생긴다. 3 중 2로 두면 "지속적 이상"만 잡는다. 빠르게 반응해야 하는 지표는 N을 작게, 노이즈를 줄여야 하는 지표는 M/N 비율을 높인다. 이게 민감도(sensitivity)와 특이도(specificity)의 트레이드오프를 다이얼로 조절하는 것이다.
 
+![N개 평가 기간 중 Datapoints-to-Alarm(M)개 이상이 위반이면 ALARM 상태로 전환되고, 치료 안 된 결측치는 Treat Missing Data 설정이 결정한다](/diagrams/dop-c02-w10-alarm-evaluation.svg)
+
 `treat-missing-data`는 더 미묘하다. 데이터포인트가 아예 없는 기간을 어떻게 볼 것인가:
 
 | 값 | 의미 | 쓰임 |

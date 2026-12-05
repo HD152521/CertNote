@@ -10,6 +10,8 @@ Fundamentally different approaches to user experience measurement. **Active moni
 
 These aren't competitors—complementary. Synthetics is **proactive**—bots run even at 3am with no users, finding outages first. Passive monitoring becomes **representative**—real users' diverse devices, networks, regions show experience robots can't mimic. Need both: Synthetics endlessly confirm "site up now," RUM observe "what real users actually experience."
 
+![Active monitoring has a robot make synthetic requests and check proactively; passive monitoring observes real user traffic for a representative, realistic view of experienced performance](/diagrams/en/dop-c02-w10-active-vs-passive.svg)
+
 > 💡 **Related Theory**: Active/passive split is decades-old in network ops. Active: ICMP ping, traceroute, iperf send probes directly. Passive: NetFlow, sFlow, packet capture observe real traffic. Active advantage: **controlled repeatability** (same measurement at intervals even without traffic). Passive advantage: **reality representativeness** (patterns real load can't fake). SRE's **black-box (user view) vs white-box (internals)** overlap here. Synthetics is black-box (outside like user), system metrics white-box (inside like components), RUM is real black-box (actual user). Good observability uses all three.
 
 ## CloudWatch Synthetics — Robots Mimicking Users
