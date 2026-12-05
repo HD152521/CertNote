@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t18 d18">
+<title id="t18">Bedrock을 쓸 때 책임은 어떻게 나뉘나</title>
+<desc id="d18">AWS는 서버·GPU·Bedrock 서비스 가용성을 책임지고, 고객은 IAM 정책 설정, 프롬프트 데이터 선택, 지식 기반 접근 권한, Guardrails 구성, 호출 기록 검토를 책임진다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .aws{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .cus{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+
+<rect class="aws" x="40" y="30" width="330" height="120" rx="8"/>
+<text class="h" x="205" y="52">AWS — 책임진다</text>
+<text class="l" x="205" y="74">서버·GPU·데이터센터</text>
+<text class="l" x="205" y="92">Bedrock 서비스 가용성·패치</text>
+<text class="l" x="205" y="110">모델 제공사는 고객 프롬프트에 접근 불가</text>
+<text class="m" x="205" y="134">(모델은 Bedrock 전용 계정에서 실행)</text>
+
+<rect class="cus" x="390" y="30" width="330" height="120" rx="8"/>
+<text class="h" x="555" y="52">고객 — 설정·결정한다</text>
+<text class="l" x="555" y="74">IAM 정책(누가 호출하는지)</text>
+<text class="l" x="555" y="92">프롬프트에 넣을 데이터</text>
+<text class="l" x="555" y="110">Guardrails 구성·호출 기록 검토</text>
+<text class="m" x="555" y="134">응답을 그대로 믿고 쓸지의 판단</text>
+
+<text class="m" x="400" y="172">"기능을 제공한다"(AWS) vs "설정한다"(고객)가 시험에서 답을 가르는 지점</text>
+</svg>

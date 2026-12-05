@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t9 d9">
+<title id="t9">RAG와 Knowledge Bases — 두 시점</title>
+<desc id="d9">미리(수집) 시점에는 문서를 쪼개 임베딩으로 벡터 저장소에 저장하고, 질문할 때(검색·생성) 시점에는 질문을 임베딩해 가까운 조각을 찾아 프롬프트에 첨부한 뒤 FM이 답을 생성한다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .pre{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .run{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.5}
+  .l{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+
+<text class="m" x="60" y="26">미리(수집)</text>
+<rect class="pre" x="20" y="34" width="110" height="44" rx="6"/><text class="l" x="75" y="60">문서(S3)</text>
+<rect class="pre" x="150" y="34" width="110" height="44" rx="6"/><text class="l" x="205" y="60">청킹</text>
+<rect class="pre" x="280" y="34" width="110" height="44" rx="6"/><text class="l" x="335" y="60">임베딩</text>
+<rect class="pre" x="410" y="34" width="150" height="44" rx="6"/><text class="l" x="485" y="60">벡터 저장소</text>
+<line x1="130" y1="56" x2="150" y2="56" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="260" y1="56" x2="280" y2="56" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="390" y1="56" x2="410" y2="56" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+
+<text class="m" x="60" y="112">질문할 때(검색·생성)</text>
+<rect class="run" x="20" y="120" width="110" height="44" rx="6"/><text class="l" x="75" y="146">질문 임베딩</text>
+<rect class="run" x="150" y="120" width="110" height="44" rx="6"/><text class="l" x="205" y="146">가까운 조각 검색</text>
+<rect class="run" x="280" y="120" width="110" height="44" rx="6"/><text class="l" x="335" y="146">프롬프트 첨부</text>
+<rect class="run" x="410" y="120" width="150" height="44" rx="6"/><text class="l" x="485" y="146">FM 답변 + 인용</text>
+<line x1="130" y1="142" x2="150" y2="142" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="260" y1="142" x2="280" y2="142" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="390" y1="142" x2="410" y2="142" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="485" y1="78" x2="205" y2="120" stroke="#768390" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3,2"/>
+
+<text class="m" x="400" y="188">문서가 바뀌면 다시 동기화(색인 갱신) 필요 — 모델 재학습은 없어도 색인 갱신은 남는다</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+</defs>
+</svg>

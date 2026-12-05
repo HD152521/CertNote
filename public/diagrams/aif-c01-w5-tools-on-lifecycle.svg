@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t16 d16">
+<title id="t16">수명주기 단계로 도구 배치하기</title>
+<desc id="d16">선택 단계는 AI Service Cards, 학습 전후는 SageMaker Clarify, 배포 전은 Model Cards, 운영 중 전통 ML은 Model Monitor, 운영 중 생성형은 Guardrails, 사람 검토는 A2I가 맡는다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .l{fill:#adbac7;font:600 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 8.7px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<line x1="20" y1="110" x2="740" y2="110" stroke="#373e47" stroke-width="1.5"/>
+
+<circle cx="60" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="60" y="130">선택</text><rect class="bx" x="20" y="40" width="80" height="50" rx="5"/><text class="l" x="60" y="60">Service Cards</text><text class="m" x="60" y="76">용도·한계 확인</text>
+<circle cx="170" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="170" y="130">학습 전</text><rect class="bx" x="130" y="40" width="80" height="50" rx="5"/><text class="l" x="170" y="60">Clarify</text><text class="m" x="170" y="76">편향 측정</text>
+<circle cx="280" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="280" y="130">학습 후</text><rect class="bx" x="240" y="40" width="80" height="50" rx="5"/><text class="l" x="280" y="60">Clarify</text><text class="m" x="280" y="76">설명가능성</text>
+<circle cx="390" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="390" y="130">배포 전</text><rect class="bx" x="350" y="40" width="80" height="50" rx="5"/><text class="l" x="390" y="60">Model Cards</text><text class="m" x="390" y="76">문서화</text>
+<circle cx="500" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="500" y="130">운영(전통ML)</text><rect class="bx" x="460" y="40" width="80" height="50" rx="5"/><text class="l" x="500" y="60">Model Monitor</text><text class="m" x="500" y="76">드리프트 감시</text>
+<circle cx="610" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="610" y="130">운영(생성형)</text><rect class="bx" x="570" y="40" width="80" height="50" rx="5"/><text class="l" x="610" y="60">Guardrails</text><text class="m" x="610" y="76">입출력 필터</text>
+<circle cx="700" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="700" y="130">사람 검토</text><rect class="bx" x="660" y="40" width="80" height="50" rx="5"/><text class="l" x="700" y="60">A2I</text><text class="m" x="700" y="76">저확신 전달</text>
+
+<text class="m" x="380" y="160">모델 선택(생성형)의 Bedrock 모델 평가는 축선 위가 아니라 별도 — FM 응답 품질을 다룬다</text>
+</svg>

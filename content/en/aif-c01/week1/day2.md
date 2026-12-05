@@ -131,6 +131,8 @@ The first question when choosing a learning type is not the algorithm but **whet
 - This "rulebook of what to do in each situation" is called a **policy**. The goal of reinforcement learning is to find the policy that maximizes **the total reward collected to the end**, not a single reward.
 - Difference from supervised learning: supervised learning tells you "the answer for this situation is this" every time, whereas reinforcement learning tells you **only a score after you have tried**. It never tells you what the right answer was.
 
+![The agent observes the environment and picks an action, and the environment returns a reward and the next state in a repeating loop](/diagrams/aif-c01-w1-rl-loop.svg)
+
 ## Identifying the Type from Scenarios
 
 | Scenario | Answer | Reasoning |

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t11 d11">
+<title id="t11">So When Is It Bedrock and When Is It SageMaker?</title>
+<desc id="d11">Bedrock is like ordering a finished dish — broad managed scope, low control; SageMaker is like a shared kitchen where you bring your own ingredients and recipe — high control, with data, algorithm, and deployment on you.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .b{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .s{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="150" stroke="#373e47" stroke-width="1"/>
+
+<text class="h" x="190" y="34">Bedrock — order a finished dish</text>
+<rect class="b" x="60" y="48" width="250" height="90" rx="8"/>
+<text class="l" x="185" y="72">Call the API, use an FM right away</text>
+<text class="l" x="185" y="92">Control: prompt/settings only</text>
+<text class="l" x="185" y="112">Managed scope: mostly AWS</text>
+<text class="m" x="185" y="130">chatbots, summaries, content gen</text>
+
+<text class="h" x="570" y="34">SageMaker — shared kitchen</text>
+<rect class="s" x="450" y="48" width="250" height="90" rx="8"/>
+<text class="l" x="575" y="72">Train with your own data/algorithm</text>
+<text class="l" x="575" y="92">Control: data, algorithm, deployment</text>
+<text class="l" x="575" y="112">Expertise needed: relatively high</text>
+<text class="m" x="575" y="130">custom predictions, specialized models</text>
+
+<text class="m" x="380" y="170">Ask: is an existing giant model enough (Bedrock) vs do I need to build and control my own model with my data (SageMaker)?</text>
+</svg>

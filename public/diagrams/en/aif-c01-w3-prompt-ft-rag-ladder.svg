@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t7 d7">
+<title id="t7">Prompt vs RAG vs Fine-tuning — A Cost/Difficulty Ladder</title>
+<desc id="d7">Prompt engineering is lowest cost and never changes model weights, RAG is mid-cost and attaches outside knowledge without changing weights, and fine-tuning is highest cost and changes the model's weights themselves.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .s1{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.55}
+  .s2{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.55}
+  .s3{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+
+<text class="m" x="40" y="24">cost/difficulty ↑</text>
+<line x1="40" y1="30" x2="40" y2="170" stroke="#373e47" stroke-width="1.2" marker-end="url(#au)"/>
+
+<rect class="s1" x="80" y="140" width="210" height="40" rx="6"/>
+<text class="h" x="185" y="164">Prompt engineering</text>
+<text class="m" x="185" y="192">weights: unchanged · format/tone</text>
+
+<rect class="s2" x="300" y="95" width="210" height="40" rx="6"/>
+<text class="h" x="405" y="119">RAG</text>
+<text class="m" x="405" y="192">weights: unchanged · outside knowledge</text>
+
+<rect class="s3" x="520" y="50" width="200" height="40" rx="6"/>
+<text class="h" x="620" y="74">Fine-tuning</text>
+<text class="m" x="620" y="192">weights: changed · internalize domain</text>
+
+<text class="m" x="400" y="30">Need "information" the model lacks → RAG (or FT) · only format/tone → prompting is enough</text>
+<defs><marker id="au" viewBox="0 0 10 10" refX="5" refY="1" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,10 L5,1 L10,10 z" fill="#768390"/></marker></defs>
+</svg>

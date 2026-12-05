@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t2 d2">
+<title id="t2">과적합과 과소적합</title>
+<desc id="d2">과소적합은 직선 하나로 대충 지나가 학습·테스트 점수가 둘 다 낮고, 적절한 적합은 곡선이 경향을 잘 따라가 둘 다 높으며, 과적합은 점 하나하나를 억지로 통과해 학습 점수만 높고 테스트 점수는 뚝 떨어진다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .p{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
+  .ok{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
+  .bad{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .dot{fill:#6cb6ff}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<rect class="p" x="20" y="36" width="230" height="130" rx="6"/>
+<text class="h" x="135" y="56">과소적합</text>
+<line x1="45" y1="150" x2="225" y2="80" stroke="#f0a35e" stroke-width="2"/>
+<circle class="dot" cx="55" cy="140" r="3"/><circle class="dot" cx="90" cy="120" r="3"/><circle class="dot" cx="130" cy="115" r="3"/><circle class="dot" cx="170" cy="100" r="3"/><circle class="dot" cx="210" cy="90" r="3"/>
+<text class="m" x="135" y="150">학습 62% · 테스트 60%</text>
+
+<rect class="ok" x="265" y="36" width="230" height="130" rx="6"/>
+<text class="h" x="380" y="56">적절(일반화 good)</text>
+<path d="M 290 150 C 330 80, 430 80, 470 90" fill="none" stroke="#8ddb8c" stroke-width="2"/>
+<circle class="dot" cx="300" cy="140" r="3"/><circle class="dot" cx="335" cy="105" r="3"/><circle class="dot" cx="375" cy="88" r="3"/><circle class="dot" cx="415" cy="85" r="3"/><circle class="dot" cx="455" cy="92" r="3"/>
+<text class="m" x="380" y="150">학습 91% · 테스트 89%</text>
+
+<rect class="bad" x="510" y="36" width="230" height="130" rx="6"/>
+<text class="h" x="625" y="56">과적합</text>
+<path d="M 535 150 Q 555 70 575 140 Q 595 75 615 135 Q 635 72 655 138 Q 675 78 715 90" fill="none" stroke="#dcbdfb" stroke-width="2"/>
+<circle class="dot" cx="545" cy="140" r="3"/><circle class="dot" cx="585" cy="130" r="3"/><circle class="dot" cx="625" cy="128" r="3"/><circle class="dot" cx="665" cy="132" r="3"/><circle class="dot" cx="705" cy="90" r="3"/>
+<text class="m" x="625" y="150">학습 99% · 테스트 70%</text>
+
+<text class="m" x="380" y="186">● 점은 학습 데이터, 선은 모델이 그은 경계 — 과적합은 점 하나하나를 억지로 통과하다 격차가 29%p까지 벌어진다</text>
+<text class="m" x="380" y="206">진단은 두 점수의 격차로: 둘 다 낮으면 과소적합, 격차가 크면 과적합</text>
+</svg>

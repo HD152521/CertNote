@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t5 d5">
+<title id="t5">In What Order Does RLHF Proceed?</title>
+<desc id="d5">After collecting model answers and fine-tuning with supervised learning, people rank several answers to train a reward model, then the language model is adjusted to raise the reward model's score.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.55}
+  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+
+<rect class="bx" x="10" y="50" width="170" height="60" rx="6"/><text class="l" x="95" y="72">① Collect answers</text><text class="m" x="95" y="90">People write good answers</text>
+<rect class="bx" x="210" y="50" width="170" height="60" rx="6"/><text class="l" x="295" y="72">② Supervised FT</text><text class="m" x="295" y="90">Fine-tune on those answers</text>
+<rect class="bx2" x="410" y="50" width="170" height="60" rx="6"/><text class="l" x="495" y="72">③ Rank answers</text><text class="m" x="495" y="90">People compare → reward model</text>
+<rect class="bx" x="610" y="50" width="140" height="60" rx="6"/><text class="l" x="680" y="72">④ Adjust policy</text><text class="m" x="680" y="90">Toward higher reward score</text>
+
+<line x1="180" y1="80" x2="210" y2="80" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="380" y1="80" x2="410" y2="80" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="580" y1="80" x2="610" y2="80" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+
+<text class="m" x="380" y="135">Step ③ is the key — people cannot score every answer, so a scorer that imitates human taste (the reward model) scores instead</text>
+<text class="m" x="380" y="155">Unlike Week 1's RL, the reward comes not from the environment but from a model trained on human evaluations</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker></defs>
+</svg>

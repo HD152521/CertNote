@@ -83,6 +83,8 @@ Clarify 는 학습 전(데이터), 학습 후(모델), 배포 후(추론) 어느
 
 가상의 사례로, 한 은행이 Bedrock 기반 고객 상담 챗봇을 만들었다. Guardrails 로 ① 고객이 입력한 계좌번호·주민번호를 자동 마스킹(PII 필터)하고, ② "투자 종목을 추천해줘" 같은 요청은 규제 위험이 있어 거부 주제로 막고, ③ 욕설·차별 발언을 콘텐츠 필터로 차단했다. 모델을 바꿔 끼워도 이 정책은 그대로 유지돼, 안전 기준을 일관되게 적용할 수 있었다.
 
+![사용자 입력이 Guardrails의 입력 필터를 거쳐 FM에 전달되고, FM의 응답이 다시 Guardrails의 출력 필터를 거쳐 사용자에게 돌아간다](/diagrams/aif-c01-w5-guardrails-flow.svg)
+
 ## AI Service Cards: 투명성을 위한 공개 문서
 
 **AWS AI Service Cards** 는 AWS 가 자사 AI 서비스(예: Amazon Rekognition, Textract 등)에 대해 공개하는 문서다. 각 카드는 그 서비스의 **권장 사용 사례, 설계상의 선택, 공정성·정확성에 대한 고려, 한계와 책임 있는 사용 가이드**를 담는다.
@@ -126,6 +128,8 @@ AI Service Cards 는 일종의 "영양 성분표"다. 모델을 직접 들여다
 - **Amazon A2I** 는 어제 배운 Human-in-the-Loop 를 구현하는 서비스다. 모델의 확신도가 낮은 예측이나 무작위로 뽑은 예측을 사람 검토자에게 보낸다. Textract 의 문서 추출, Rekognition 의 유해 이미지 판정처럼 자주 쓰는 경우에는 미리 만들어진 검토 흐름이 있다.
 
 > ⚠️ **함정**: AWS 문서는 SageMaker Clarify, SageMaker Model Monitor, Amazon A2I 가 신규 고객에게는 더 이상 열려 있지 않고 기존 고객은 계속 쓸 수 있다고 안내한다. 그렇다고 시험에서 이 이름들의 역할 구분이 사라진 것은 아니다. 시험이 묻는 것은 "편향 측정·설명 = Clarify, 배포 후 감시 = Model Monitor, 사람 검토 = A2I"라는 역할의 짝이다.
+
+![선택 단계는 AI Service Cards, 학습 전후는 SageMaker Clarify, 배포 전은 Model Cards, 운영 중 전통 ML은 Model Monitor, 운영 중 생성형은 Guardrails, 사람 검토는 A2I가 맡는다](/diagrams/aif-c01-w5-tools-on-lifecycle.svg)
 
 ## 헷갈리는 쌍 가르기
 

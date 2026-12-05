@@ -98,6 +98,8 @@ Understanding this flow explains all at once: "Why is a long prompt expensive (t
 
 > 📚 **Case study**: A fintech startup was building a customer terms-of-service Q&A chatbot and initially put the complete terms document into the prompt with every question. Tokens skyrocketed, costs soared, and response times slowed. Later, they divided the terms into chunks, stored them as embeddings in a vector DB, and switched to RAG to select only chunks semantically close to the question. Token usage dropped significantly, and both response speed and accuracy improved. Understanding tokens, embeddings, and context windows makes such design decisions natural.
 
+![Input text is tokenized, each token becomes an embedding, a Transformer computes relationships inside the context window, then next-token prediction repeats under temperature-controlled sampling to produce output](/diagrams/en/aif-c01-w3-llm-pipeline.svg)
+
 ## Wrapping Up
 
 Today's framework has four stages. Cut text with **tokens**, convert meaning into numbers with **embeddings**, process within the working memory called the **context window**, and generate answers by repeatedly predicting the next token through **inference**. Costs depend on tokens, memory limits on the context window, and output diversity on temperature.

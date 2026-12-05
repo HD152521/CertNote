@@ -26,6 +26,8 @@
 
 이 표가 오늘의 핵심이다. 외우는 요령은 **입력이 무엇인가**부터 보는 것이다. 사진·영상이면 Rekognition, 서류면 Textract, 글이면 Comprehend 나 Translate, 소리면 Transcribe, 글을 소리로 바꾸면 Polly 다.
 
+![이미지·영상은 Rekognition, 문서는 Textract, 텍스트 분석은 Comprehend, 음성은 Transcribe로 텍스트가 되고 Polly로 다시 음성이 되며, 텍스트 번역은 Translate가 맡는다](/diagrams/aif-c01-w4-service-io-map.svg)
+
 ## Rekognition: 이미지와 영상을 보는 눈
 
 **Amazon Rekognition** 은 이미지·영상을 분석하는 컴퓨터 비전 서비스다.
