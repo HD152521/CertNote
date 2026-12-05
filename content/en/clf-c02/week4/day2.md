@@ -100,7 +100,7 @@ Both "block bad traffic coming in from outside," so they are an easily confused 
 
 In one sentence: **if the problem is "what was sent," it's WAF; if the problem is "how much was sent," it's Shield.**
 
-![Incoming internet traffic is filtered by volume (Shield) and by content (WAF) in front of CloudFront/ALB before reaching the application](/diagrams/clf-c02-w4-edge-defense-layers.svg)
+![Incoming internet traffic is filtered by volume (Shield) and by content (WAF) in front of CloudFront/ALB before reaching the application](/diagrams/en/clf-c02-w4-edge-defense-layers.svg)
 
 ## GuardDuty: Threat Detection
 
@@ -154,7 +154,7 @@ All three are detection-type services that "find and report," so they are especi
 
 In one sentence: **if it looks at behavior, it's GuardDuty; if it looks at weaknesses, Inspector; if it looks at data, Macie.**
 
-![GuardDuty inspects activity logs, Inspector inspects software vulnerabilities, Macie inspects sensitive data inside S3, and Security Hub gathers the results](/diagrams/clf-c02-w4-detect-services.svg)
+![GuardDuty inspects activity logs, Inspector inspects software vulnerabilities, Macie inspects sensitive data inside S3, and Security Hub gathers the results](/diagrams/en/clf-c02-w4-detect-services.svg)
 
 ## Security Hub: Integrated Security Dashboard
 

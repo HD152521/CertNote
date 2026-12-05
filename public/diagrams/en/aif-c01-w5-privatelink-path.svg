@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t19 d19">
+<title id="t19">PrivateLink — a connection that never touches the internet</title>
+<desc id="d19">The default path goes from the VPC over the public internet to a public endpoint, but with PrivateLink, an interface endpoint inside the VPC connects directly to Bedrock without touching the internet.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .vpc{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
+  .net{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
+  .pl{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .l{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<rect class="vpc" x="20" y="25" width="120" height="40" rx="6"/><text class="l" x="80" y="49">VPC</text>
+<rect class="net" x="220" y="25" width="180" height="40" rx="6"/><text class="l" x="310" y="49">Via public internet</text>
+<rect class="net" x="480" y="25" width="200" height="40" rx="6"/><text class="l" x="580" y="49">Public endpoint</text>
+<line x1="140" y1="45" x2="220" y2="45" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="400" y1="45" x2="480" y2="45" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+<text class="m" x="380" y="18">Default path (exposed to the public internet)</text>
+
+<rect class="vpc" x="20" y="100" width="120" height="40" rx="6"/><text class="l" x="80" y="124">VPC</text>
+<rect class="pl" x="220" y="100" width="200" height="40" rx="6"/><text class="l" x="320" y="124">Interface VPC endpoint</text>
+<rect class="pl" x="500" y="100" width="180" height="40" rx="6"/><text class="l" x="590" y="124">Bedrock</text>
+<line x1="140" y1="120" x2="220" y2="120" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a2)"/>
+<line x1="420" y1="120" x2="500" y2="120" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a2)"/>
+<text class="m" x="380" y="93">PrivateLink path (never touches the internet)</text>
+
+<text class="m" x="400" y="160">Traffic stays entirely within the AWS internal network, never exposed to the public internet</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+</defs>
+</svg>

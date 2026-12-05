@@ -35,7 +35,7 @@ Bedrock is an "FM marketplace" that gathers models from several providers in one
 - "The model provider trains its model on the prompts I send to Bedrock" → No. According to the AWS documentation, the model is copied and deployed into an account operated by the Bedrock service team, and **the model provider cannot access that account, so it cannot see the customer's prompts and responses.**
 - "If I use Bedrock, AWS takes care of all the security" → No. AWS is responsible for the infrastructure, while the customer is responsible for who can make calls (IAM) and what gets entered (the shared responsibility model).
 
-![When an app calls one Bedrock API, it connects to a foundation model from a provider such as Anthropic, Amazon, Meta, Mistral, or Cohere, with Knowledge Bases, Guardrails, and Agents adding side capabilities](/diagrams/aif-c01-w4-bedrock-overview.svg)
+![When an app calls one Bedrock API, it connects to a foundation model from a provider such as Anthropic, Amazon, Meta, Mistral, or Cohere, with Knowledge Bases, Guardrails, and Agents adding side capabilities](/diagrams/en/aif-c01-w4-bedrock-overview.svg)
 
 ## How Do You Choose a Model?
 
@@ -84,7 +84,7 @@ The work is split across two points in time.
 
 > 💡 **Related theory**: RAG is often compared with fine-tuning. **Fine-tuning** trains the model further to change its "ability/tone," while **RAG** leaves the model as it is and brings in "the latest knowledge/facts" from outside. RAG is advantageous for frequently changing internal data, when sources must be made explicit, and when you want to reduce hallucination. On the exam, if you see "I want it to answer with the latest information but retraining the model every time is a burden," the answer is RAG/Knowledge Bases.
 
-![In the pre-collection phase, documents are chunked, embedded, and stored in a vector store; at query time, the question is embedded, nearby chunks are retrieved and attached to the prompt, then the FM generates the answer](/diagrams/aif-c01-w4-rag-two-phase.svg)
+![In the pre-collection phase, documents are chunked, embedded, and stored in a vector store; at query time, the question is embedded, nearby chunks are retrieved and attached to the prompt, then the FM generates the answer](/diagrams/en/aif-c01-w4-rag-two-phase.svg)
 
 ## Guardrails: Putting Up Safety Fences
 

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t11 d11">
+<title id="t11">IAM's four core components</title>
+<desc id="d11">A policy attaches to users, groups, or roles to grant permissions; a group bundles users together; a role lends out temporary credentials.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .pol{fill:#dcbdfb;fill-opacity:.12;stroke:#dcbdfb;stroke-opacity:.6}
+  .ent{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+
+<rect class="pol" x="300" y="24" width="160" height="42" rx="6"/>
+<text class="h" x="380" y="51">Policy</text>
+<text class="m" x="380" y="78">A JSON document listing allow/deny</text>
+
+<line x1="340" y1="66" x2="150" y2="110" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3" marker-end="url(#a4)"/>
+<line x1="380" y1="66" x2="380" y2="110" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3" marker-end="url(#a4)"/>
+<line x1="420" y1="66" x2="610" y2="110" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3" marker-end="url(#a4)"/>
+
+<rect class="ent" x="60" y="112" width="180" height="40" rx="6"/><text class="l" x="150" y="136">User / Group</text>
+<rect class="ent" x="290" y="112" width="180" height="40" rx="6"/><text class="l" x="380" y="136">Role</text>
+<rect class="ent" x="520" y="112" width="180" height="40" rx="6"/><text class="l" x="610" y="136">EC2, etc. assumes a role</text>
+
+<text class="m" x="150" y="168">Human/app credentials; a group bundles users together</text>
+<text class="m" x="380" y="168">Lends temporary permissions without a password</text>
+<text class="m" x="610" y="168">Safe access without hardcoding access keys</text>
+<defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb" fill-opacity=".7"/></marker></defs>
+</svg>

@@ -140,7 +140,7 @@ To understand IAM, you need to distinguish four things: users, groups, roles, an
 
 If a question asks, "An EC2 instance needs to access S3 — what is the safe way to grant permissions?", the answer is almost always an **IAM role**. Hardcoding access keys into code or onto an instance is the worst choice from a security standpoint.
 
-![A policy attaches to a user, group, or role to grant permissions, and a role lends temporary credentials](/diagrams/clf-c02-w4-iam-components.svg)
+![A policy attaches to a user, group, or role to grant permissions, and a role lends temporary credentials](/diagrams/en/clf-c02-w4-iam-components.svg)
 
 ### What Is the Difference Between a User and a Role?
 

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t5 d5">
+<title id="t5">Three storage types: object, block, and file</title>
+<desc id="d5">Object storage (S3) is accessed by key from anywhere on the internet; block storage (EBS) attaches to a single EC2 instance; file storage (EFS) is shared by multiple EC2 instances at once.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .srv{fill:#373e47;stroke:#545d68}
+  .obj{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.6}
+  .blk{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .fil{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+
+<text class="h" x="128" y="28">Object (S3)</text>
+<rect class="obj" x="48" y="42" width="160" height="50" rx="6"/><text class="l" x="128" y="63">Key → S3</text><text class="m" x="128" y="80">HTTP API, from anywhere</text>
+<text class="m" x="128" y="112">Who accesses: anywhere on the internet</text>
+<text class="m" x="128" y="128">Use: photos, backups, logs</text>
+<text class="m" x="128" y="144">Partial edit: no (whole-object replace)</text>
+
+<text class="h" x="380" y="28">Block (EBS)</text>
+<rect class="srv" x="340" y="42" width="80" height="50" rx="6"/><text class="l" x="380" y="70" style="font-size:10.5px">EC2</text>
+<line x1="380" y1="68" x2="380" y2="42" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.6"/>
+<rect class="blk" x="300" y="98" width="160" height="34" rx="6"/><text class="l" x="380" y="119" style="font-size:10.5px">EBS volume (disk)</text>
+<text class="m" x="380" y="150">Who accesses: one EC2 instance</text>
+<text class="m" x="380" y="166">Use: OS disk, DB data</text>
+<text class="m" x="380" y="182">Partial edit: yes</text>
+
+<text class="h" x="632" y="28">File (EFS)</text>
+<rect class="fil" x="552" y="42" width="160" height="34" rx="6"/><text class="l" x="632" y="63" style="font-size:10.5px">EFS (shared folder)</text>
+<rect class="srv" x="562" y="96" width="60" height="30" rx="4"/><text class="l" x="592" y="116" style="font-size:9.5px">EC2</text>
+<rect class="srv" x="642" y="96" width="60" height="30" rx="4"/><text class="l" x="672" y="116" style="font-size:9.5px">EC2</text>
+<line x1="592" y1="96" x2="612" y2="76" stroke="#8ddb8c" stroke-opacity=".6" stroke-width="1.4"/>
+<line x1="672" y1="96" x2="652" y2="76" stroke="#8ddb8c" stroke-opacity=".6" stroke-width="1.4"/>
+<text class="m" x="632" y="150">Who accesses: several EC2 at once</text>
+<text class="m" x="632" y="166">Use: shared content</text>
+<text class="m" x="632" y="182">Partial edit: yes</text>
+
+<line x1="236" y1="100" x2="236" y2="195" stroke="#373e47" stroke-width="1"/>
+<line x1="490" y1="100" x2="490" y2="195" stroke="#373e47" stroke-width="1"/>
+</svg>

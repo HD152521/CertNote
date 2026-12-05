@@ -23,7 +23,7 @@ AIF-C01 doesn't ask you to memorize complex formulas. It asks for the intuition 
 
 This 2×2 table is called a **Confusion Matrix**. Accuracy, precision, and recall are all calculated from the numbers in these four cells. You don't need to memorize the table, but a feel for the difference between "wrongly catching (FP)" and "missing (FN)" matters on the exam and in practice alike.
 
-![Actual positive predicted positive is TP, actual positive predicted negative is FN (a miss), actual negative predicted positive is FP (a false alarm), and actual negative predicted negative is TN](/diagrams/aif-c01-w2-confusion-matrix.svg)
+![Actual positive predicted positive is TP, actual positive predicted negative is FN (a miss), actual negative predicted positive is FP (a false alarm), and actual negative predicted negative is TN](/diagrams/en/aif-c01-w2-confusion-matrix.svg)
 
 ## Three Metrics, Explained Simply
 

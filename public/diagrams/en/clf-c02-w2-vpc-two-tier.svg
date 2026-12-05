@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t6 d6">
+<title id="t6">How four VPC parts fit together</title>
+<desc id="d6">Traffic passes through the Internet Gateway to reach the web server in the public subnet, and only internal traffic that passes the security group reaches the DB in the private subnet.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .vpc{fill:none;stroke:#6cb6ff;stroke-opacity:.45;stroke-dasharray:5,3}
+  .pub{fill:#8ddb8c;fill-opacity:.08;stroke:#8ddb8c;stroke-opacity:.5}
+  .priv{fill:#f0a35e;fill-opacity:.08;stroke:#f0a35e;stroke-opacity:.5}
+  .srv{fill:#373e47;stroke:#545d68}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="m" x="380" y="24">Internet</text>
+<line x1="380" y1="30" x2="380" y2="48" stroke="#768390" stroke-width="1.4" marker-end="url(#a2)"/>
+
+<rect x="330" y="50" width="100" height="30" rx="5" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="l" x="380" y="70" style="font-size:10.5px">Internet Gateway</text>
+
+<rect class="vpc" x="40" y="96" width="680" height="118" rx="8"/>
+<text class="m" x="100" y="90" text-anchor="start">VPC (my private network)</text>
+
+<rect class="pub" x="60" y="112" width="280" height="86" rx="6"/>
+<text class="l" x="200" y="130">Public subnet — route: → IGW</text>
+<rect class="srv" x="120" y="146" width="160" height="38" rx="5"/>
+<text class="l" x="200" y="165" style="font-size:10.5px">Web server (EC2) · SG allows 80</text>
+
+<rect class="priv" x="420" y="112" width="280" height="86" rx="6"/>
+<text class="l" x="560" y="130">Private subnet — no route to IGW</text>
+<rect class="srv" x="480" y="146" width="160" height="38" rx="5"/>
+<text class="l" x="560" y="165" style="font-size:10.5px">DB server (EC2) · SG allows web server only</text>
+
+<line x1="280" y1="165" x2="480" y2="165" stroke="#6cb6ff" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#a2)"/>
+<text class="m" x="380" y="158">Internal traffic only</text>
+<line x1="380" y1="80" x2="200" y2="112" stroke="#8ddb8c" stroke-opacity=".5" stroke-width="1.3" marker-end="url(#a2)"/>
+<text class="m" x="380" y="224">User → IGW → web server (public) → if SG allows, internal traffic to DB (private) · DB is never reached directly from outside</text>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+</svg>

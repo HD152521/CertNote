@@ -74,7 +74,7 @@ Picture a company that, because of regulation, cannot send data outside a certai
 
 If you see "manage many accounts centrally," "group with OUs," or "apply policies across all with SCPs," it is Organizations. Permission and policy governance is the key phrase.
 
-![Below the management account are organizational units (OUs), and below each OU are the member accounts it groups](/diagrams/clf-c02-w5-organizations-tree.svg)
+![Below the management account are organizational units (OUs), and below each OU are the member accounts it groups](/diagrams/en/clf-c02-w5-organizations-tree.svg)
 
 ## Consolidated Billing: One Bill
 
