@@ -123,6 +123,8 @@ aws oam create-link \
   --sink-identifier "$SINK_ARN"
 ```
 
+![소스 계정들이 각자 Link를 만들어 모니터링 계정의 Sink를 가리키면, 연결된 뒤로는 소스 계정의 메트릭·로그·트레이스가 모니터링 계정의 CloudWatch 콘솔에 읽기 전용으로 보인다](/diagrams/soa-c02-w3-cross-account-obs.svg)
+
 대시보드 위젯에서 다른 계정 메트릭을 참조하려면 `accountId`와 `region`을 명시한다.
 
 ```json

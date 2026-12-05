@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Hypervisor view vs guest OS view of an EC2 instance</title>
+<desc id="d1">CPU, network and EBS I/O are measured at the Nitro hypervisor level and need no agent. Memory, disk usage and swap live inside the guest OS's own page tables and filesystem metadata, invisible to the hypervisor, so a CloudWatch Agent running inside the instance is required to see them.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .hv{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .os{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<text class="t" x="380" y="24">One EC2 instance, two measurement points</text>
+
+<rect class="hv" x="30" y="40" width="330" height="110" rx="6"/>
+<text class="t" x="195" y="60" style="font-size:10px">Hypervisor (Nitro) — no agent needed</text>
+<text class="m" x="195" y="82">CPUUtilization</text>
+<text class="m" x="195" y="99">NetworkIn / NetworkOut</text>
+<text class="m" x="195" y="116">EBS Read/WriteOps, Read/WriteBytes</text>
+<text class="m" x="195" y="135">sees vCPU scheduling + block I/O even if the guest OS hangs</text>
+
+<rect class="os" x="400" y="40" width="330" height="110" rx="6"/>
+<text class="t" x="565" y="60" style="font-size:10px">Guest OS — CloudWatch Agent required</text>
+<text class="m" x="565" y="82">mem_used_percent</text>
+<text class="m" x="565" y="99">disk_used_percent</text>
+<text class="m" x="565" y="116">swap_used_percent</text>
+<text class="m" x="565" y="135">page tables + filesystem metadata, invisible outside the guest</text>
+</svg>

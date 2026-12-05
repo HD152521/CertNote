@@ -103,6 +103,8 @@ CloudFront Functions와 Lambda@Edge는 둘 다 엣지에서 동작하지만 위�
 | 매분기 | 백업 복원 훈련, DR 시뮬레이션 | AWS Backup, Route 53 ARC |
 | 연 1회 | 보안 감사, 컴플라이언스 인증 갱신 | Audit Manager, Artifact |
 
+![경계선 위는 고객 책임(데이터·IAM·OS 패치), 경계선 아래는 AWS 책임(하이퍼바이저·하드웨어). 추상화가 올라갈수록(EC2→ECS→Fargate→Lambda) 경계선도 올라간다](/diagrams/soa-c02-w1-shared-responsibility.svg)
+
 2019년 7월 Capital One 사건. 1억 600만 명 카드 신청 데이터 유출. 원인은 AWS 인프라가 아니라 **고객 WAF의 SSRF 취약점 + EC2 메타데이터 v1(IMDSv1)의 IAM 자격증명 노출 + 너무 광범위한 IAM 역할 권한**이었다. 공격자(전직 AWS 직원 Paige Thompson)는 `http://169.254.169.254/latest/meta-data/iam/security-credentials/`에 SSRF로 접근해 임시 자격증명을 탈취하고 그 권한으로 S3 버킷의 데이터를 빼냈다. **AWS 책임 영역에선 문제가 없었지만 고객 책임 영역(WAF 설정, IAM 권한 범위, IMDSv1 사용)에서 사고**가 났다는 점이 핵심. [DOJ 공소장](https://www.justice.gov/usao-edva/press-release/file/1188626/download). AWS는 이 사건 직후(2019년 11월) IMDSv2(세션 토큰 기반)를 출시했고, 운영자는 신규 EC2부터 `HttpTokens=required`를 강제 적용하는 게 표준이 됐다. 이후 Capital One은 2020년 미국 통화감독청(OCC)으로부터 민사 제재금 8천만 달러를 부과받았고, 2022년에는 집단소송 합의금으로 1억 9천만 달러를 별도로 지급하기로 했다.
 
 IMDSv2의 강제는 SSM Document `AWS-EnforceEC2InstanceMetadataServiceV2`나 Launch Template의 `MetadataOptions.HttpTokens=required`로 한다. 더 강하게는 SCP로 `RunInstances`에 `aws:RequestTag/MetadataV2=required` 조건을 강제하거나, Config rule `ec2-imdsv2-check`로 비준수 인스턴스를 탐지한다. 그리고 **hop limit 1**을 같이 설정하면 컨테이너 outside로 메타데이터 트래픽이 못 나간다(Docker 기본 bridge 네트워크의 docker0 인터페이스를 못 건너감). 운영자가 실수로 IMDSv1로 인스턴스를 띄우는 걸 막는 3중 방어 패턴이다.
