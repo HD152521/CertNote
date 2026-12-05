@@ -10,6 +10,8 @@
 
 SageMaker의 컴포넌트는 이 순환의 각 단계를 매핑한다. Data Wrangler/Processing Job(피처), Training Job(학습), Model Registry(버전·승인), Endpoint(서빙), Model Monitor(감시), Pipelines(전체 DAG 오케스트레이션). 시험에서 컴포넌트 이름을 외우는 것보다 중요한 건 "이 시나리오는 라이프사이클의 어느 단계 문제인가"를 짚는 것이다.
 
+![데이터에서 시작해 피처 엔지니어링·학습·평가·배포를 거친 뒤 모니터링으로 드리프트를 감지하면 재학습으로 다시 처음으로 돌아가는 순환 구조다 — 배포가 끝이 아니다](/diagrams/sap-c02-w10-ml-lifecycle-loop.svg)
+
 ML 시스템의 이 순환은 Google이 2015년 NeurIPS에 발표한 "Hidden Technical Debt in Machine Learning Systems" 논문에서 정립됐다. 핵심 주장은 "ML 코드는 전체 시스템의 5%에 불과하고, 나머지 95%는 데이터 수집·검증·서빙·모니터링 같은 인프라"라는 것. SageMaker, Vertex AI, Azure ML 같은 관리형 ML 플랫폼은 모두 이 95%를 제품화하려는 시도다. SAP 관점에서 "ML 모델을 만들었는데 운영에서 자꾸 깨진다"는 문제의 답이 거의 항상 인프라(Feature Store, Model Monitor, Pipelines)인 이유가 이 논문이 지적한 구조 때문이다.
 
 > 🔍 **더 깊이**: SageMaker는 2017년 re:Invent에서 출시됐다. 그 이전 AWS의 ML은 EMR 위에서 Spark MLlib을 돌리거나 EC2에 직접 프레임워크를 깔아야 했다. SageMaker의 핵심 설계 결정은 **학습과 추론을 컨테이너로 추상화**한 것이다. 모든 학습 작업과 추론 엔드포인트는 ECR의 Docker 이미지로 실행된다. AWS가 제공하는 빌트인 알고리즘 컨테이너(XGBoost, Linear Learner 등)를 쓰거나, TensorFlow/PyTorch 같은 프레임워크 컨테이너에 자기 코드를 넣거나(script mode), 완전히 커스텀 컨테이너를 BYOC(Bring Your Own Container)로 가져올 수 있다. 이 컨테이너 추상화 덕분에 "학습은 GPU 8개로 1시간, 추론은 CPU 1개로 상시"처럼 학습과 서빙의 자원을 완전히 분리해 비용을 최적화할 수 있다.
@@ -25,6 +27,8 @@ SageMaker의 추론 옵션이 4종으로 갈라지는 건 마케팅이 아니라
 **Async Inference**는 요청을 큐에 넣고 처리한 뒤 결과를 S3에 쓰고 SNS로 알린다. **최대 1GB 페이로드, 최대 15분(현재는 최대 1시간)** 처리를 지원한다. 큰 이미지/비디오/문서를 추론하거나 추론 자체가 수 분 걸리는 무거운 모델에 쓴다. 동기 응답이 불가능한 워크로드의 답이다. 요청이 없으면 인스턴스를 0으로 내릴 수도 있다.
 
 **Batch Transform**은 엔드포인트가 아니라 일회성 배치 작업이다. S3의 대량 데이터셋 전체에 추론을 돌리고 결과를 S3에 쓴다. 상시 서빙이 필요 없는 야간 일괄 스코어링(예: 전체 고객 이탈 예측 갱신)에 쓴다.
+
+![Real-Time은 상시 가동으로 저지연 동기 응답을, Serverless는 0으로 스케일되되 콜드 스타트를 감수, Async는 큐를 거쳐 1GB·최대 1시간의 무거운 요청별 처리를, Batch Transform은 엔드포인트 없이 데이터셋 전체를 한 번에 처리한다](/diagrams/sap-c02-w10-inference-endpoint-four-types.svg)
 
 > 🎯 **시나리오**: "사용자가 500MB 위성 이미지를 업로드하면 모델이 분석하는데 추론에 약 3분이 걸린다. 동기 HTTP 응답으로는 타임아웃이 난다. 트래픽은 하루 수십 건으로 불규칙하다. 최적 구성은?" — 답은 **Async Inference**. 이유: (1) 500MB 페이로드 → Real-Time/Serverless의 6MB 페이로드 한계를 초과하지만 Async의 1GB 한계 내, (2) 3분 추론 → 동기 응답 불가, Async는 큐 기반이라 OK, (3) 불규칙 트래픽 → Async는 0으로 스케일 다운 가능. Batch Transform도 큰 페이로드를 처리하지만 "사용자가 업로드하면 그 건만 처리"하는 요청-응답형이 아니라 데이터셋 전체 일괄 처리형이라 이 시나리오엔 부적합. 함정: "큰 페이로드 + 긴 추론 + 요청별 처리"는 Async, "데이터셋 전체 일괄"은 Batch.
 

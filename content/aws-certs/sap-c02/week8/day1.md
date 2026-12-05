@@ -24,6 +24,8 @@ Firecracker가 매번 새 micro VM을 만드는 건 아니다. AWS는 **Worker(�
 | **Reserved Concurrency** | 특정 함수에 풀의 일부를 예약. 동시에 상한 역할도 함. | 격리 + 상한 |
 | **Provisioned Concurrency (PC)** | 미리 따뜻한(initialized) 인스턴스를 N개 유지. | 콜드 스타트 0, 비용 발생 |
 
+![계정의 비예약 풀(기본 1,000)은 모든 함수가 공유하고, Reserved Concurrency는 한 함수를 위해 그 풀의 일부를 떼어내 격리하면서 상한도 걸며, Provisioned Concurrency는 그 안의 일부를 항상 따뜻하게 유지한다](/diagrams/sap-c02-w8-lambda-concurrency-types.svg)
+
 Reserved와 PC는 동시에 쓸 수 있다. 예를 들어 "이 함수는 Reserved=200, PC=50"이라고 설정하면, 평상시 50개는 항상 따뜻하게 유지되고 그 위 트래픽은 150까지 cold scale-out된다. 트래픽이 더 몰리면 그 함수는 200에서 throttle되고, 그 throttle이 다른 함수를 보호한다.
 
 > ⚠️ **함정**: "Reserved Concurrency를 설정하면 그 함수에 N개만 띄울 수 있다"는 표현이 보기에 나온다. 정확히는 **N개의 동시 실행을 보장하면서 동시에 상한**으로 작동한다. Reserved=10이라면 평상시 10개까지만 동시 실행되고, 나머지는 throttle된다. 이걸 격리 목적으로만 보고 "상한"이라는 의미를 빼먹으면 시나리오를 잘못 푼다.
@@ -51,6 +53,8 @@ CRaC는 OpenJDK의 공식 프로젝트로, Java JVM 프로세스의 상태를 �
 Java 관리형 런타임에서 SnapStart에 추가 비용이 없는 이유는 AWS 입장에서도 컴퓨팅 효율이 더 좋기 때문이다. 매 콜드 스타트마다 init을 실행하는 것보다, 한 번 만든 스냅샷을 page cache에서 복원하는 게 CPU·메모리·네트워크 모두 저렴하다. 다만 함정이 있다. 스냅샷은 **메모리·디스크 상태를 그대로 복사**하므로 init 단계에서 생성한 난수 시드, 고유 ID, DB connection의 TCP 상태가 모든 복원본에 동일하게 들어간다. 그래서 SnapStart 가이드는 "init에서 uniqueness state를 만들지 말 것"을 강조하고, `Crac.Resource` 인터페이스로 `beforeCheckpoint`/`afterRestore` 훅을 제공한다.
 
 > ⚠️ **함정**: SnapStart로 활성화하면 함수 환경이 stateless라는 가정이 깨진다. 예를 들어 init에서 `UUID.randomUUID()`로 인스턴스 ID를 만들고 캐시 key로 쓰는 코드가 있다면, 모든 SnapStart 복원본이 같은 ID를 갖게 되어 캐시 충돌이 생긴다. 시험에서는 직접 묻지 않지만 실무에서 흔한 함정이라 알아두면 좋다.
+
+![SnapStart 없이는 AWS 측 준비·Init 코드·첫 핸들러 실행이 순서대로 쌓이지만, SnapStart는 Init을 다시 실행하지 않고 미리 찍어 둔 스냅샷을 복원해 그 구간을 건너뛴다](/diagrams/sap-c02-w8-lambda-cold-start-phases.svg)
 
 ## VPC 통합과 Hyperplane ENI — 2019년 이전과 이후가 다르다
 

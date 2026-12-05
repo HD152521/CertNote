@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t1 d1">
+<title id="t1">IRSA: how a Pod gets a scoped IAM Role via OIDC</title>
+<desc id="d1">The EKS cluster's OIDC provider is registered in IAM; a Role's trust policy matches the ServiceAccount's token subject; the Pod reads the projected token and calls STS AssumeRoleWithWebIdentity to get temporary credentials.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 12.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect class="bx" x="20" y="30" width="150" height="50" rx="6"/>
+<text class="h" x="95" y="50">EKS Cluster</text>
+<text class="m" x="95" y="66">has an OIDC Provider URL</text>
+
+<rect class="bx" x="210" y="30" width="150" height="50" rx="6"/>
+<text class="h" x="285" y="50">IAM OIDC Provider</text>
+<text class="m" x="285" y="66">registered once</text>
+
+<rect class="bx" x="400" y="30" width="170" height="50" rx="6"/>
+<text class="h" x="485" y="50">IAM Role Trust Policy</text>
+<text class="m" x="485" y="66">sub == system:serviceaccount:ns:sa</text>
+
+<rect class="bx2" x="610" y="30" width="130" height="50" rx="6"/>
+<text class="h" x="675" y="50">Pod's SA token</text>
+<text class="m" x="675" y="66">audience = sts</text>
+
+<line x1="170" y1="55" x2="208" y2="55" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="360" y1="55" x2="398" y2="55" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="570" y1="55" x2="608" y2="55" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a1)"/>
+
+<rect class="bx2" x="150" y="140" width="170" height="50" rx="6"/>
+<text class="h" x="235" y="160">ServiceAccount</text>
+<text class="m" x="235" y="176">annotation: role-arn</text>
+
+<rect class="bx2" x="360" y="140" width="150" height="50" rx="6"/>
+<text class="h" x="435" y="160">Pod</text>
+<text class="m" x="435" y="176">serviceAccountName: sa</text>
+
+<rect class="bx" x="550" y="140" width="170" height="50" rx="6"/>
+<text class="h" x="635" y="160">STS AssumeRoleWithWebIdentity</text>
+<text class="m" x="635" y="176">returns temp credentials</text>
+
+<line x1="675" y1="80" x2="235" y2="138" stroke="#8ddb8c" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="320" y1="165" x2="358" y2="165" stroke="#8ddb8c" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="510" y1="165" x2="548" y2="165" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a1)"/>
+
+<text class="l" x="380" y="230">Only this Pod's calls carry its own Role's credentials — not the node's.</text>
+<defs>
+  <marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+  <marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+</defs>
+</svg>

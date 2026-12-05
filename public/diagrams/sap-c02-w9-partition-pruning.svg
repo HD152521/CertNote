@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">Partition pruning skips whole prefixes before scanning</title>
+<desc id="d1">Without a partition filter, Athena must list and scan every day's prefix; with WHERE year=2024 AND month=05, it skips the other prefixes entirely and scans only the matching one.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .skip{fill:none;stroke:#373e47;stroke-dasharray:3,2}
+  .hit{fill:#8ddb8c;fill-opacity:.15;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<text class="l" x="380" y="24">s3://lake/events/year=2024/month=.../ — WHERE year=2024 AND month=05</text>
+<rect class="bx" x="40" y="40" width="90" height="36" rx="5"/><text class="l" x="85" y="62" style="font-size:9.5px">month=01</text>
+<rect class="bx" x="140" y="40" width="90" height="36" rx="5"/><text class="l" x="185" y="62" style="font-size:9.5px">month=02</text>
+<rect class="bx" x="240" y="40" width="90" height="36" rx="5"/><text class="l" x="285" y="62" style="font-size:9.5px">month=03</text>
+<rect class="bx" x="340" y="40" width="90" height="36" rx="5"/><text class="l" x="385" y="62" style="font-size:9.5px">month=04</text>
+<rect class="hit" x="440" y="40" width="90" height="36" rx="5"/><text class="h" x="485" y="62" style="font-size:9.5px">month=05 ✓</text>
+<rect class="bx" x="540" y="40" width="90" height="36" rx="5"/><text class="l" x="585" y="62" style="font-size:9.5px">month=06</text>
+<rect class="bx" x="640" y="40" width="80" height="36" rx="5"/><text class="l" x="680" y="62" style="font-size:9.5px">...12</text>
+
+<text class="m" x="85" y="92">LIST never called</text>
+<text class="m" x="185" y="92">LIST never called</text>
+<text class="m" x="485" y="92">only this prefix is scanned</text>
+
+<line x1="40" y1="120" x2="720" y2="120" stroke="#373e47" stroke-width="1"/>
+<text class="l" x="380" y="142">Row-group level: inside month=05's Parquet files, min/max statistics</text>
+<text class="l" x="380" y="158">(Zone Maps) skip blocks whose values fall outside the filter too.</text>
+<text class="m" x="380" y="176">Two independent layers of skipping: prefix pruning (coarse) + predicate pushdown (fine).</text>
+</svg>

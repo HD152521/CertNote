@@ -66,6 +66,8 @@ This rule matches only events where source is `myapp.orders`, detail-type is `Or
 
 Targets can be 200+ AWS services + API Destination (external HTTPS) + other buses + Pipes, etc. Specify IAM Role per target for least privilege.
 
+![Events from a Default, Custom, or Partner bus are matched by a Rule's pattern and dispatched to up to five targets per rule](/diagrams/sap-c02-w8-eventbridge-bus-rule-target.svg)
+
 > ⚠️ **Trap**: "One rule supports max 5 targets" appears in exams. If more targets are needed, use Step Functions as a target and fan-out inside, or create multiple rules with the same pattern. Different from SNS: SNS topics allow unlimited subscriptions, but that's a fan-out pattern, not EventBridge's "rule-based routing" abstraction.
 
 > 🔍 **Deeper Dive**: API Destination (2021) is extremely powerful. Register an external SaaS HTTPS endpoint as a target, and EventBridge automatically handles authentication (API Key, OAuth, Basic), throttling, retry, and DLQ. Used for Slack message sending, Salesforce updates, webhooks to your SaaS, etc. Saves operational burden and cost by bypassing Lambda, with standard HTTP header + body transformation via InputTransformer.

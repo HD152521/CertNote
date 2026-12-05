@@ -234,6 +234,8 @@ Partition key 선택이 핵심이다. 잘못 고르면 **hot shard**가 생긴�
 | 사용처 | 작업 큐, 백그라운드 처리 | 실시간 분석, 시계열, 다중 소비 |
 | 가격 | 요청당 | Shard-hour + PUT payload unit |
 
+![SQS는 한 워커가 메시지를 수신·삭제하면 그 메시지가 모두에게서 사라지지만, Kinesis는 레코드를 보존 기간 동안 유지해 여러 Consumer가 각자 자기 오프셋으로 독립적으로 다시 읽을 수 있다](/diagrams/sap-c02-w8-sqs-vs-kinesis-consumption.svg)
+
 > 🎯 **시나리오**: "한 광고 플랫폼이 사용자 클릭 이벤트를 실시간 분석(시간당 집계)과 동시에 ML 학습용 raw 데이터로 7일간 보존해 재처리한다. 가장 적합한 구성은?" — 답은 **Kinesis Data Streams (7일 보존) + Lambda(실시간 집계 consumer) + Firehose(S3 보존 consumer, EFO)**. SQS는 다중 소비자와 재처리 불가. EFO로 두 consumer가 서로 영향 없이 동시 처리.
 
 ## Kinesis Firehose — Delivery Stream

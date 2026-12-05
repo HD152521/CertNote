@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">Synchronous waits for the replica's ack; asynchronous does not</title>
+<desc id="d1">Synchronous replication returns success to the client only after the replica acknowledges, adding the round-trip latency to every write but giving RPO zero; asynchronous returns success immediately and replicates after, so a primary failure can lose the unreplicated tail.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 11.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<text class="h" x="190" y="24">Synchronous (AZ-to-AZ, ~1-2ms)</text>
+<rect class="bx" x="30" y="34" width="110" height="30" rx="5"/><text class="l" x="85" y="53" style="font-size:9px">Client write</text>
+<rect class="bx" x="170" y="34" width="110" height="30" rx="5"/><text class="l" x="225" y="53" style="font-size:9px">Primary</text>
+<rect class="bx" x="310" y="34" width="110" height="30" rx="5"/><text class="l" x="365" y="53" style="font-size:9px">Replica ack</text>
+<line x1="140" y1="49" x2="168" y2="49" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
+<line x1="280" y1="49" x2="308" y2="49" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
+<path d="M 365 64 Q 230 90 85 64" fill="none" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
+<text class="m" x="225" y="100">success returned only after ack — RPO = 0, RTT added to every write</text>
+
+<text class="h" x="580" y="24">Asynchronous (region-to-region, ~40ms+)</text>
+<rect class="bx2" x="440" y="34" width="110" height="30" rx="5"/><text class="l" x="495" y="53" style="font-size:9px">Client write</text>
+<rect class="bx2" x="580" y="34" width="110" height="30" rx="5"/><text class="l" x="635" y="53" style="font-size:9px">Primary</text>
+<line x1="550" y1="49" x2="578" y2="49" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/>
+<path d="M 635 64 Q 565 85 495 64" fill="none" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/>
+<text class="m" x="495" y="100">success returned immediately</text>
+<rect class="bx2" x="580" y="110" width="110" height="30" rx="5" stroke-dasharray="3,2"/><text class="l" x="635" y="129" style="font-size:9px">Replica (later)</text>
+<line x1="635" y1="64" x2="635" y2="108" stroke="#f0a35e" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2,2" marker-end="url(#a2)"/>
+<text class="m" x="635" y="158">unreplicated tail is lost if the primary dies first — RPO > 0</text>
+<defs>
+  <marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+  <marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+</defs>
+</svg>

@@ -24,6 +24,8 @@ Concurrency is one of Lambda's most confusing concepts. The same word is used wi
 | **Reserved Concurrency** | Reserve part of the pool for a specific function. Also acts as an upper limit. | Isolation + upper bound |
 | **Provisioned Concurrency (PC)** | Maintain N pre-warmed (initialized) instances. | Zero cold start, but costs apply |
 
+![The account's shared unreserved pool (default 1,000) is used by all functions; Reserved Concurrency carves out and caps a slice for one function; Provisioned Concurrency keeps a warm subset of that slice always initialized](/diagrams/sap-c02-w8-lambda-concurrency-types.svg)
+
 Reserved and PC can be used together. For example, "this function is Reserved=200, PC=50" means 50 instances are always warm, traffic above that scales up to 150 cold, and requests exceeding 200 are throttled.
 
 > ⚠️ **Trap**: Exam options often say "Setting Reserved Concurrency means only N instances can run." More precisely, **it guarantees N concurrent executions while acting as an upper limit**. Reserved=10 means at most 10 simultaneous executions; beyond that is throttled. Overlooking the "upper limit" aspect leads to incorrect scenario analysis.
@@ -51,6 +53,8 @@ The largest component is **Init Code**. A Java Spring Boot function can lose 2~3
 > 🔍 **Deeper Dive**: For Java managed runtimes SnapStart carries no additional cost because AWS benefits from better compute efficiency (Python and .NET incur snapshot cache and restore charges). Executing init on every cold start costs more CPU, memory, and network than restoring a pre-built snapshot from page cache. However, a pitfall exists: the snapshot **copies memory and disk state identically**, so random seeds, unique IDs, and DB connection TCP states created during init are identical across all restorations. That's why SnapStart guidelines emphasize "don't generate uniqueness state during init," and provide Crac.Resource interface hooks for beforeCheckpoint/afterRestore.
 
 > ⚠️ **Trap**: Enabling SnapStart breaks the stateless function assumption. For example, if init generates a UUID.randomUUID() as an instance ID for cache keys, all SnapStart restorations get the same ID, causing cache collisions. The exam doesn't ask directly, but it's a common real-world pitfall worth knowing.
+
+![Without SnapStart, AWS-side setup, Init code, and the first handler execution stack up in sequence; SnapStart skips most of that by restoring a pre-captured snapshot instead of re-running Init](/diagrams/sap-c02-w8-lambda-cold-start-phases.svg)
 
 ## VPC Integration and Hyperplane ENI — Before and After 2019
 

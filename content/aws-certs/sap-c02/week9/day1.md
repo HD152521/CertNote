@@ -24,6 +24,8 @@ Schema-on-Read의 함정은 "스키마를 읽는 시점에 추론한다"는 점�
 
 **Trusted(Gold)** 계층은 비즈니스 로직이 적용된 최종 산출물이다. 집계된 일별 매출, ML 피처 테이블, BI 대시보드용 사전 조인된 와이드 테이블 등이 여기 있다. 분석가와 BI 도구는 주로 이 계층을 본다.
 
+![Raw는 원본을 변환 없이 불변 상태로 보관해 분석가가 직접 쿼리하지 않고, Curated는 정제·Parquet·파티셔닝을 적용해 Athena가 효율적으로 동작하게 하며, Trusted는 비즈니스 로직이 적용된 최종 산출물을 담아 분석가·BI 도구가 주로 이곳을 읽는다](/diagrams/sap-c02-w9-datalake-three-zones.svg)
+
 (가상 사례) 한 글로벌 미디어 회사가 초기에 계층 분리 없이 Kinesis Firehose가 떨군 raw JSON에 Athena 쿼리를 직접 걸었다. 일별 클릭스트림 데이터가 수 TB였고, 분석가 한 명이 `SELECT * FROM clickstream WHERE date = '2024-01-15'`를 실행할 때마다 압축 안 된 JSON 전체(약 3TB)를 스캔해 쿼리 한 번에 $15씩 청구됐다. 하루 50명의 분석가가 평균 10번 쿼리하면 월 $225,000. Curated 계층을 도입해 Parquet + snappy 압축 + `date` 파티션으로 변환한 뒤, 같은 쿼리가 약 30GB만 스캔하게 되어 비용이 100배 줄었다. 핵심은 "분석가가 raw를 직접 만지게 두면 비용이 통제 불능이 된다"는 점이다. SAP 시험의 "Athena 비용이 폭증한다" 시나리오는 거의 이 패턴이다.
 
 ## Parquet이 비용을 90% 줄이는 진짜 메커니즘
@@ -49,6 +51,8 @@ ORC(Optimized Row Columnar)와 Parquet은 둘 다 컬럼 지향이지만 미묘�
 문제는 파티션이 많아질 때다. Glue Catalog는 각 파티션을 메타데이터 레코드로 저장하는데, 일별 파티션이 5년치면 약 1,800개, 거기에 시간별·지역별을 곱하면 수십만~수백만 개가 된다. Athena는 쿼리 실행 전에 Glue Catalog에 `GetPartitions` API를 호출해 어떤 파티션이 조건에 맞는지 조회하는데, 파티션이 수십만 개면 이 메타데이터 조회 자체가 쿼리보다 오래 걸린다.
 
 **Partition Projection**(2020 도입)은 이 병목을 우아하게 해결한다. 파티션 정보를 카탈로그에 일일이 저장하는 대신, 테이블 속성(TBLPROPERTIES)에 "year는 2020~2030의 정수, month는 1~12, S3 경로 템플릿은 이렇다"는 **규칙**을 선언한다. Athena는 카탈로그를 조회하지 않고 이 규칙으로 파티션 경로를 **계산(project)**해서 곧장 S3에 접근한다. 메타데이터 조회가 0이 되어 수만 파티션에서도 즉시 쿼리가 시작된다.
+
+![WHERE year=2024 AND month=05 조건이 있으면 나머지 11개월 prefix는 LIST조차 없이 통째로 건너뛰고 month=05 prefix만 스캔한다 — Parquet row group 안에서는 min/max 통계로 더 세밀하게 건너뛴다](/diagrams/sap-c02-w9-partition-pruning.svg)
 
 ```sql
 CREATE EXTERNAL TABLE logs (

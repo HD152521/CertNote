@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<title id="t1">IAM and Lake Formation both gate access to a lake table</title>
+<desc id="d1">A query must pass the IAM policy's table-level allow, then Lake Formation's column, row, and cell level grants, before it can see the data — IAM or S3 policy alone cannot express column or row rules.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<rect class="bx" x="40" y="30" width="180" height="50" rx="6"/>
+<text class="h" x="130" y="50">IAM Policy</text>
+<text class="m" x="130" y="66">table-level allow/deny</text>
+
+<rect class="bx2" x="260" y="30" width="200" height="50" rx="6"/>
+<text class="h" x="360" y="50">Lake Formation Grant</text>
+<text class="m" x="360" y="66">column · row · cell level</text>
+
+<rect class="bx" x="500" y="30" width="200" height="50" rx="6"/>
+<text class="h" x="600" y="50">Query sees only</text>
+<text class="m" x="600" y="66">allowed columns/rows</text>
+
+<line x1="220" y1="55" x2="258" y2="55" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="460" y1="55" x2="498" y2="55" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a2)"/>
+
+<line x1="130" y1="80" x2="130" y2="130" stroke="#373e47" stroke-width="1" stroke-dasharray="3,2"/>
+<text class="m" x="130" y="148">Table only — can't</text>
+<text class="m" x="130" y="160">restrict a column</text>
+
+<line x1="360" y1="80" x2="360" y2="130" stroke="#373e47" stroke-width="1" stroke-dasharray="3,2"/>
+<text class="m" x="360" y="148">"diagnosis OK,</text>
+<text class="m" x="360" y="160">patient_name blocked"</text>
+
+<text class="l" x="380" y="190">Both gates must pass — a Lake Formation grant does not bypass a denying IAM policy, and vice versa.</text>
+<defs>
+  <marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+  <marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+</defs>
+</svg>
