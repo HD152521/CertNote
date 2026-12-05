@@ -17,6 +17,8 @@ Event source ──▶ [Event Bus] ──▶ [Rule: event pattern match] ──�
 - **Rule**: Two ways to match events — **event pattern** based (when an event of a particular shape arrives) or **schedule** based (cron/rate, triggering periodic checks and key rotation).
 - **Target**: What gets invoked on a match. Up to 5 per rule. Lambda, SNS, SQS, Step Functions, SSM Automation/Run Command, Kinesis, API Destinations (external HTTP), a Bus in another account/Region, and so on.
 
+![Events from sources such as GuardDuty, Security Hub, and Config flow into the Event Bus, where a Rule matches by pattern or schedule and dispatches to up to 5 Targets](/diagrams/scs-c03-w8-eventbridge-bus-rule-target.svg)
+
 EventBridge is an implementation of the *content-based router* pattern of EDA (Event-Driven Architecture). It inspects the content of an event to decide its destination. In a security context, this means "distributing a detection signal to the appropriate response handler according to its meaning" — that is, the orchestration layer of SOAR. CloudWatch Events is the predecessor of EventBridge, and in security exams the two are effectively treated as the same concept (EventBridge being a superset).
 
 ### Which Service Sends Which Event

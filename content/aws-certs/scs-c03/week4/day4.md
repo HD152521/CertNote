@@ -40,6 +40,8 @@ S3 오리진을 공개 버킷으로 두면 누구나 버킷 URL로 직접 접근
 - **OAI(Origin Access Identity)**: 구형 메커니즘. SigV2 기반, SSE-KMS·동적 요청 일부 제한.
 - **OAC(Origin Access Control)**: 현행 권장. SigV4 서명, SSE-KMS 지원, 모든 리전·동적 요청 지원, 더 세밀한 제어. 신규 구성은 OAC를 쓴다.
 
+![S3 버킷 URL로의 직접 요청은 Block Public Access에 막히고, CloudFront가 OAC로 SigV4 서명해 보내는 요청만 버킷 정책의 SourceArn 조건을 통과한다](/diagrams/scs-c03-w4-oac-s3-lockdown.svg)
+
 ```json
 // S3 버킷 정책: 특정 CloudFront 배포만 허용
 {

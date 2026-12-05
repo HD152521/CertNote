@@ -30,6 +30,8 @@ This is the SAML flow used in traditional enterprise environments (AD FS, Okta).
 6. The user accesses AWS with those credentials
 ```
 
+![The user logs in to the corporate IdP and receives a signed SAML assertion, then submits it to AWS STS (AssumeRoleWithSAML) to receive temporary credentials](/diagrams/scs-c03-w2-saml-sso-flow.svg)
+
 Two things are needed on the AWS side.
 
 ```json

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">SAML 2.0 federation flow into AWS</title>
+<desc id="d1">The user logs in to the corporate IdP, which issues a signed SAML assertion; the user submits it to AWS STS via AssumeRoleWithSAML, and STS checks the registered IdP trust before issuing temporary credentials.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<rect class="bx" x="30" y="60" width="140" height="48" rx="6"/><text class="h" x="100" y="88">User</text>
+<rect class="bx" x="220" y="60" width="140" height="48" rx="6"/><text class="h" x="290" y="88">Corporate IdP</text>
+<rect class="bx2" x="410" y="60" width="140" height="48" rx="6"/><text class="h" x="480" y="84">AWS STS</text><text class="m" x="480" y="98" style="font-size:9px">AssumeRoleWithSAML</text>
+<rect class="bx" x="600" y="60" width="140" height="48" rx="6"/><text class="h" x="670" y="88">AWS console/CLI</text>
+
+<line x1="170" y1="84" x2="220" y2="84" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="195" y="74" style="font-size:9px">1. login</text>
+<line x1="360" y1="84" x2="410" y2="84" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="385" y="74" style="font-size:9px">2. SAML assertion</text>
+<line x1="550" y1="84" x2="600" y2="84" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="575" y="74" style="font-size:9px">3. temp creds</text>
+
+<text class="m" x="100" y="130" style="font-size:9.5px">registers IdP ARN once</text>
+<line x1="100" y1="118" x2="480" y2="118" stroke="#768390" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#a1)"/>
+<text class="m" x="380" y="150">STS checks the registered SAML Identity Provider before trusting the assertion, then issues a 1–12h credential</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

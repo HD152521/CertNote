@@ -367,6 +367,8 @@ RemediationConfiguration:
 
 With `Automatic: true`, remediation runs immediately when a violation is detected (if manual, it is triggered by a button in the console). The IAM role for remediation (`AutomationAssumeRole`) must have the actual permission to make the fix.
 
+![A resource change is recorded as a Configuration Item, the Config Rule evaluates it, and a NON_COMPLIANT result triggers SSM Automation to fix the resource — the fix itself creates a new CI, closing the loop](/diagrams/scs-c03-w7-config-remediation-flow.svg)
+
 Auto-remediation is powerful, but it can cause *loops* or *service outages*. For example, if it automatically closes a 0.0.0.0/0 rule that is operationally necessary, an outage occurs. Also, when remediation changes a resource, a new CI is created and the rule is evaluated again, so a poor design runs a change → evaluate → remediate loop. In production it is safer to first validate with manual remediation or alerts only and then automate.
 
 > 🎯 **Scenario**: "Automatically block an S3 bucket if one that is publicly readable is created." Answer: connect the Config rule `s3-bucket-public-read-prohibited` + the SSM Automation remediation `AWS-DisableS3BucketPublicReadWrite` with `Automatic: true`. You could also block it with an SCP, but Config remediation is a detective-and-response control that *reverts* resources that *have already been created*, while an SCP is a preventive control that *blocks it in the first place*. Distinguishing the two layers (detective vs preventive) is the exam point.

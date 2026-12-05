@@ -256,6 +256,8 @@ aws securityhub start-configuration-policy-association \
 
 Security Hub의 가장 중요한 개념이 **ASFF(AWS Security Finding Format)**다. 출처가 GuardDuty든 Inspector든 서드파티든, 모든 결과는 이 JSON 스키마로 정규화되어 들어온다. 덕분에 운영자는 출처별 포맷을 외울 필요 없이 *하나의 필드 체계*로 검색·필터·라우팅할 수 있다.
 
+![GuardDuty·Inspector·Macie·Config가 각자 다른 모양으로 보내는 결과를 Security Hub가 ASFF 하나로 정규화하고, 그 결과가 EventBridge로 흘러 자동화를 트리거한다](/diagrams/scs-c03-w8-asff-aggregation.svg)
+
 ASFF의 핵심 필드:
 
 ```json
