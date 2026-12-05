@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t1 d1">
+<title id="t1">Effective permissions are the intersection of every ceiling layer</title>
+<desc id="d1">Identity Policy, Permissions Boundary, SCP, and Session Policy each narrow the scope, and only what survives every layer becomes the effective permission; an explicit Deny anywhere still wins.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .layer{fill:#6cb6ff;fill-opacity:.07;stroke:#6cb6ff;stroke-opacity:.55}
+  .eff{fill:#8ddb8c;fill-opacity:.18;stroke:#8ddb8c;stroke-opacity:.8}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="h" x="380" y="26">Each layer can only shrink the scope, never grow it</text>
+
+<rect class="layer" x="40" y="42" width="680" height="160" rx="10"/>
+<text class="l" x="118" y="60">Identity Policy</text>
+
+<rect class="layer" x="90" y="62" width="580" height="120" rx="10"/>
+<text class="l" x="168" y="80">Permissions Boundary</text>
+
+<rect class="layer" x="140" y="82" width="480" height="80" rx="10"/>
+<text class="l" x="210" y="100">SCP</text>
+
+<rect class="layer" x="190" y="102" width="380" height="40" rx="10"/>
+<text class="l" x="245" y="120">Session Policy</text>
+
+<rect class="eff" x="280" y="108" width="200" height="28" rx="6"/>
+<text class="l" x="380" y="127" style="fill:#8ddb8c;font-weight:700">Effective permissions</text>
+
+<text class="m" x="380" y="196">Effective = Identity ∩ Boundary ∩ SCP ∩ Session — and an explicit Deny in any layer wins regardless</text>
+<text class="m" x="380" y="213">(a same-account Resource Policy is a union with Identity Policy instead, added to what's allowed)</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t2 d2">
+<title id="t2">The Spot 2-minute interruption notice timeline</title>
+<desc id="d2">From the interruption notice to reclamation there are exactly 2 minutes, during which the instance polls IMDS or reacts to an EventBridge event to checkpoint, return queue messages, and drain, before AWS reclaims the capacity at T-0.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .run{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .warn{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.7}
+  .gone{fill:#dcbdfb;fill-opacity:.08;stroke:#dcbdfb;stroke-opacity:.5;stroke-dasharray:4,3}
+  .h{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+
+<rect class="run" x="30" y="40" width="260" height="50" rx="6"/>
+<text class="l" x="160" y="60">Instance running</text>
+<text class="m" x="160" y="76">normal Spot workload</text>
+
+<rect class="warn" x="300" y="40" width="260" height="50" rx="6"/>
+<text class="l" x="430" y="60">T-2min: interruption notice</text>
+<text class="m" x="430" y="76">IMDS poll + EventBridge event</text>
+
+<rect class="gone" x="570" y="40" width="160" height="50" rx="6"/>
+<text class="l" x="650" y="60">T-0: reclaimed</text>
+<text class="m" x="650" y="76">capacity taken back</text>
+
+<line x1="30" y1="105" x2="730" y2="105" stroke="#373e47" stroke-width="1.4"/>
+<line x1="300" y1="99" x2="300" y2="111" stroke="#f0a35e" stroke-width="1.6"/>
+<line x1="730" y1="99" x2="730" y2="111" stroke="#dcbdfb" stroke-width="1.6"/>
+
+<rect class="warn" x="300" y="125" width="430" height="60" rx="6"/>
+<text class="l" x="515" y="144">During the 2-minute window</text>
+<text class="m" x="515" y="162">save checkpoint to S3 · return in-flight message to SQS · drain gracefully</text>
+
+<text class="m" x="380" y="200">A long DB flush or large upload won't finish in 2 minutes — don't put that on Spot to begin with</text>
+</svg>

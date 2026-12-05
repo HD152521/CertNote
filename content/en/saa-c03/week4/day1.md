@@ -147,6 +147,8 @@ url = s3.generate_presigned_url(
 
 > 🔍 **Going deeper**: The pattern of uploading directly to an S3 bucket via a Presigned URL ("Direct Browser Upload") saves server cost and bandwidth by bypassing the server. The client asks the API server to issue a Presigned URL → the API server returns a Presigned PUT URL → the client PUTs directly to S3 with that URL → S3 triggers the processing pipeline via an event notification when done. This pattern requires S3 CORS configuration, because the browser sends an `OPTIONS` preflight before the `PUT`.
 
+![The client asks the API server for an upload, the API server hands back a presigned PUT URL without touching the file, the client PUTs the file straight to S3, and S3 wakes the processing pipeline with an event notification once it's done](/diagrams/saa-c03-w4-presigned-url.svg)
+
 ## S3 Event Notifications: EventBridge vs Native Notifications
 
 S3 events can be sent through two channels.

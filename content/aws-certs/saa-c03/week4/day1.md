@@ -145,6 +145,8 @@ url = s3.generate_presigned_url(
 
 Presigned URL을 직접 S3 버킷으로 업로드하는 패턴("Direct Browser Upload")은 서버를 거치지 않아 서버 비용과 대역폭을 절감한다. 클라이언트가 API 서버에 Presigned URL 발급을 요청 → API 서버가 Presigned PUT URL을 반환 → 클라이언트가 그 URL로 S3에 직접 PUT → S3가 완료 후 이벤트 알림으로 처리 파이프라인 트리거. 이 패턴에서 S3 CORS 설정이 필요하다. 브라우저가 `PUT` 전에 `OPTIONS` preflight를 보내기 때문이다.
 
+![클라이언트가 API 서버에 업로드를 요청하면 API 서버는 파일을 건드리지 않고 Presigned PUT URL만 돌려주고, 클라이언트는 그 URL로 S3에 직접 파일을 올리며, S3는 완료 후 이벤트 알림으로 처리 파이프라인을 깨운다](/diagrams/saa-c03-w4-presigned-url.svg)
+
 ## S3 이벤트 알림: EventBridge vs 기본 알림
 
 S3 이벤트는 두 채널로 보낼 수 있다.

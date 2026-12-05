@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t3 d3">
+<title id="t3">Direct browser upload with a Presigned URL</title>
+<desc id="d3">The client asks the API server for a presigned URL, the API server returns a presigned PUT URL without touching the file, the client PUTs the object straight to S3, and S3 fires an event notification into the processing pipeline once it lands.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+
+<rect class="bx" x="40" y="70" width="140" height="50" rx="6"/>
+<text class="l" x="110" y="99">Client</text>
+
+<rect class="bx" x="300" y="70" width="160" height="50" rx="6"/>
+<text class="l" x="380" y="99">API server</text>
+
+<rect class="bx2" x="580" y="70" width="140" height="50" rx="6"/>
+<text class="l" x="650" y="99">S3 bucket</text>
+
+<line x1="180" y1="82" x2="300" y2="82" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a1)"/>
+<text class="m" x="240" y="72">① request upload</text>
+
+<line x1="300" y1="100" x2="180" y2="100" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a1)"/>
+<text class="m" x="240" y="118">② presigned PUT URL</text>
+
+<path d="M110,120 C110,160 650,170 650,120" fill="none" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a2)"/>
+<text class="m" x="380" y="172">③ client PUTs the file straight to S3 (no server in the data path)</text>
+
+<line x1="650" y1="70" x2="650" y2="40" stroke="#dcbdfb" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a3)"/>
+<text class="m" x="650" y="30">④ event notification → processing pipeline</text>
+
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+</defs>
+</svg>
