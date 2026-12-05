@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<title id="t1">SageMaker inference: four options by payload, latency and traffic</title>
+<desc id="d1">Real-Time serves always-on low latency; Serverless scales to zero but pays a cold start; Async handles large payloads and long jobs via a queue; Batch Transform runs a one-off pass over an entire dataset.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 11.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<rect class="bx" x="30" y="30" width="165" height="130" rx="6"/>
+<text class="h" x="112" y="52">Real-Time</text>
+<text class="l" x="112" y="72">always on</text>
+<text class="l" x="112" y="88">6MB / 60s</text>
+<text class="m" x="112" y="108">online, sync</text>
+<text class="m" x="112" y="124">recs, fraud</text>
+<text class="m" x="112" y="144">pays even idle</text>
+
+<rect class="bx" x="210" y="30" width="165" height="130" rx="6"/>
+<text class="h" x="292" y="52">Serverless</text>
+<text class="l" x="292" y="72">scale 0 ↔ N</text>
+<text class="l" x="292" y="88">6MB / 60s</text>
+<text class="m" x="292" y="108">intermittent</text>
+<text class="m" x="292" y="124">cold start ok</text>
+<text class="m" x="292" y="144">no GPU (mostly)</text>
+
+<rect class="bx" x="390" y="30" width="165" height="130" rx="6"/>
+<text class="h" x="472" y="52">Async</text>
+<text class="l" x="472" y="72">queue → S3 + SNS</text>
+<text class="l" x="472" y="88">1GB / up to 1h</text>
+<text class="m" x="472" y="108">per-request, heavy</text>
+<text class="m" x="472" y="124">big image/video</text>
+<text class="m" x="472" y="144">can scale to 0</text>
+
+<rect class="bx" x="570" y="30" width="165" height="130" rx="6"/>
+<text class="h" x="652" y="52">Batch Transform</text>
+<text class="l" x="652" y="72">one-off job</text>
+<text class="l" x="652" y="88">S3 dataset → S3</text>
+<text class="m" x="652" y="108">whole dataset</text>
+<text class="m" x="652" y="124">nightly scoring</text>
+<text class="m" x="652" y="144">no endpoint at all</text>
+<text class="m" x="380" y="186">Pick by: payload size, latency tolerance, and whether traffic is per-request or a dataset sweep.</text>
+</svg>

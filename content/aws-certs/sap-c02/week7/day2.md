@@ -59,6 +59,8 @@ IRSA의 동작은 한마디로 **OIDC + STS AssumeRoleWithWebIdentity**다.
 
 핵심은 4단계의 ServiceAccount annotation과 6단계의 **AssumeRoleWithWebIdentity** API다. 이 API는 OAuth 2.0의 OIDC 토큰을 IAM 임시 자격 증명으로 교환하는 표준 흐름이고, 같은 메커니즘이 GitHub Actions의 OIDC 인증, GCP의 Workload Identity Federation에서도 쓰인다. AWS는 토큰 만료를 보통 1시간으로 잡고, SDK가 자동으로 갱신한다.
 
+![EKS 클러스터의 OIDC Provider가 IAM에 등록되고, Role의 Trust Policy가 ServiceAccount 토큰의 subject와 매칭되면, Pod이 그 토큰으로 STS AssumeRoleWithWebIdentity를 호출해 임시 자격 증명을 받는다](/diagrams/sap-c02-w7-irsa-oidc-flow.svg)
+
 ```yaml
 apiVersion: v1
 kind: ServiceAccount

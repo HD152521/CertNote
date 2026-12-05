@@ -10,6 +10,8 @@ Governing data lake permissions with only IAM and S3 bucket policies quickly hit
 
 **AWS Lake Formation** bridges this gap. A separate permission layer built atop Glue Data Catalog that grants permissions not just at database and table level but down to **column, row filter, and cell** level. When a user queries via Athena, Redshift Spectrum, or EMR, that engine asks Lake Formation "what can this principal see in this table" and returns only allowed columns and filters to allowed rows. If IAM says "can you open the door," Lake Formation determines "which drawers in the room can you see."
 
+![A query must first pass the IAM policy's table-level allow, then pass Lake Formation's column, row and cell level grants before it can see the data — IAM or an S3 policy alone cannot express column or row restrictions](/diagrams/sap-c02-w9-lakeformation-permission-layers.svg)
+
 > 💡 **Related Theory**: Row-level and column-level permissions are data lake implementations of the classic database security topics **Row-Level Security (RLS)** and **Column-Level Security (CLS)**. Traditional RDBMs (PostgreSQL's RLS policies, Oracle VPD) attach security predicates to tables, automatically injecting "WHERE tenant_id = current_user" into a user's query to filter rows. Lake Formation implements the same concept at the catalog metadata layer, showing different rows and columns per user without replicating physical files or creating separate views. In SAP exams, "exclude only PII columns / show only specific region rows" points to Lake Formation CLS·RLS (data filters).
 
 ## LF Tag — Scaling Permissions with ABAC

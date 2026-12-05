@@ -10,6 +10,8 @@ SAP-C02 시험에서 이 영역은 "S3 버킷 정책·IAM만으로는 풀 수 �
 
 **AWS Lake Formation**은 이 간극을 메운다. Glue Data Catalog 위에 얹히는 별도의 권한 레이어로, 데이터베이스·테이블뿐 아니라 **컬럼(column)·행(row filter)·셀(cell)** 단위까지 권한을 부여한다. 사용자가 Athena·Redshift Spectrum·EMR로 질의하면, 그 엔진이 Lake Formation에 "이 주체가 이 테이블에서 무엇을 볼 수 있나"를 물어 허용된 컬럼만 반환하고 허용된 행만 필터링한다. IAM이 "문을 열 수 있나"라면, Lake Formation은 "방 안에서 어떤 서랍의 어떤 칸을 볼 수 있나"를 결정한다.
 
+![쿼리는 먼저 IAM 정책의 테이블 수준 허용을 통과한 뒤, Lake Formation의 컬럼·행·셀 단위 권한을 다시 통과해야 데이터를 볼 수 있다 — IAM이나 S3 정책만으로는 컬럼·행 단위 제한을 표현할 수 없다](/diagrams/sap-c02-w9-lakeformation-permission-layers.svg)
+
 행·열 단위 권한은 데이터베이스 보안의 고전 주제인 **Row-Level Security(RLS)**와 **Column-Level Security(CLS)**의 데이터 레이크 구현이다. 전통 RDBMS(PostgreSQL의 RLS 정책, Oracle VPD)는 테이블에 보안 술어(predicate)를 붙여 "이 사용자의 쿼리에 자동으로 `WHERE tenant_id = current_user`를 주입"하는 식으로 행을 거른다. Lake Formation은 같은 개념을 카탈로그 메타데이터 계층에서 구현해, 물리 파일을 복제하거나 뷰를 따로 만들지 않고도 같은 데이터에 사용자별로 다른 행·열을 보여준다. SAP 시험에서 "PII 컬럼만 제외 / 특정 region 행만"은 Lake Formation의 CLS·RLS(데이터 필터)가 정답이다.
 
 ## LF Tag — ABAC로 권한을 스케일링하다

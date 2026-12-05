@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">Cold start timeline and where SnapStart cuts in</title>
+<desc id="d1">A cold start is AWS-side setup, then Init code, then the first handler execution; SnapStart restores a pre-captured snapshot instead of re-running Init, skipping most of the delay.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .p1{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.6}
+  .p2{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .p3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<text class="l" x="380" y="24">Without SnapStart</text>
+<rect class="p1" x="40" y="34" width="90" height="36" rx="4"/><text class="h" x="85" y="56" style="font-size:10.5px">AWS side</text>
+<rect class="p2" x="130" y="34" width="330" height="36" rx="4"/><text class="h" x="295" y="56">Init code (1-5s, heaviest)</text>
+<rect class="p3" x="460" y="34" width="150" height="36" rx="4"/><text class="h" x="535" y="56" style="font-size:10.5px">First handler (JIT)</text>
+<text class="m" x="85" y="82">100-600ms</text>
+<text class="m" x="295" y="82">class loading, DB pool init</text>
+<text class="m" x="535" y="82">200-1000ms</text>
+
+<line x1="40" y1="100" x2="610" y2="100" stroke="#373e47" stroke-width="1"/>
+<text class="l" x="380" y="122">With SnapStart</text>
+<rect class="p1" x="40" y="132" width="90" height="36" rx="4"/><text class="h" x="85" y="154" style="font-size:10.5px">AWS side</text>
+<rect class="p3" x="130" y="132" width="90" height="36" rx="4" stroke-dasharray="3,2"/><text class="h" x="175" y="154" style="font-size:9.5px">restore snapshot</text>
+<rect class="p3" x="220" y="132" width="90" height="36" rx="4"/><text class="h" x="265" y="154" style="font-size:10.5px">handler</text>
+<text class="m" x="440" y="154">Init is never re-run — the memory + disk state is restored via CRaC/CRIU.</text>
+</svg>

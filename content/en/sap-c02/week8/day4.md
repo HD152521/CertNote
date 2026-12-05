@@ -234,6 +234,8 @@ Multiple consumers simultaneously reading same stream → EFO. Biggest Kinesis/S
 | Use Case | Task queue, background work | Real-time analytics, time-series, multi-consume |
 | Pricing | Per request | Shard-hour + PUT payload unit |
 
+![SQS deletes a message once one worker receives it, so it's gone for everyone; Kinesis keeps records for the retention window so multiple consumers can each re-read the stream independently at their own offset](/diagrams/sap-c02-w8-sqs-vs-kinesis-consumption.svg)
+
 > 🎯 **Scenario**: "Ad platform receives user click events for real-time analytics (hourly aggregation) AND retains 7 days raw data for ML retraining, replayable. Best?" — Answer: **Kinesis Data Streams (7-day retention) + Lambda consumer (real-time aggregation) + Firehose consumer (S3 storage, EFO)**. SQS can't do multi-consumer and replay. EFO lets consumers run without throughput impact.
 
 ## Kinesis Firehose — Delivery Stream

@@ -29,6 +29,8 @@ RDS의 단일 리전 고가용성은 Multi-AZ로 달성하며, 두 종류가 있
 
 전통적 Multi-AZ Instance는 동기 복제로 standby를 유지하지만, standby는 트래픽을 받지 않고 오직 장애 대기용이다(자원 낭비). 2022년 출시된 **Multi-AZ Cluster**는 이를 진화시켰다 — 1 Writer + 2개의 **읽기 가능한** standby로, 평소엔 2개 replica에 read 트래픽을 분산하고 장애 시 약 35초 만에 페일오버한다.
 
+![Multi-AZ Instance는 standby 1개를 두지만 읽기를 못 받고 60~120초 걸려 페일오버하는 반면, Multi-AZ Cluster는 읽기 가능한 standby 2개를 두고 쿼럼 기반 semi-synchronous 복제로 약 35초에 페일오버한다](/diagrams/sap-c02-w14-rds-multiaz-instance-vs-cluster.svg)
+
 핵심 함정 하나를 못 박자. **Read Replica는 고가용성(HA) 기능이 아니라 읽기 확장(scaling) 기능**이다. Multi-AZ가 자동 페일오버를 제공하는 것과 달리, Read Replica는 primary가 죽어도 자동으로 승격되지 않는다 — 사람이 수동으로 promote해야 새 primary가 된다. 그래서 "자동 페일오버"가 요구되면 Read Replica는 오답이고 Multi-AZ가 정답이며, "다른 리전에서 읽기 부하 분산"이 요구되면 Cross-Region Read Replica가 정답이다. 둘의 목적을 섞으면 시험에서 함정에 빠진다.
 
 Multi-AZ Cluster가 페일오버를 60~120초에서 35초로 줄인 비결은 **semi-synchronous replication**이다. 전통 Multi-AZ Instance는 standby로의 완전 동기 복제를 기다리는데, Cluster는 writer가 **2개 중 적어도 1개** replica에 데이터가 도달했음을 확인하면 commit ack를 반환한다(쿼럼 기반). 이는 완전 동기보다 빠르면서도 비동기보다 데이터 손실 위험이 낮은 절충이다. 또 readable standby라 페일오버 시 이미 데이터가 거의 최신인 replica를 승격하므로 전환이 빠르다. 시험에서 "RDS 페일오버 30초대 + standby에 read 트래픽"이 보이면 Multi-AZ Cluster가 직답이다. Read Replica는 자동 페일오버가 없다(수동 promote 필요)는 점이 핵심 함정이다.
@@ -41,6 +43,8 @@ Aurora가 RDS와 근본적으로 다른 점은 **컴퓨트(DB 인스턴스)와 �
 |------|------|----------|
 | **Aurora Multi-AZ** | 1 Writer + 최대 15 Readers | 데이터는 3 AZ에 6 사본 |
 | **Aurora Global Database** | 1 Primary Region + 최대 10 Secondary | 복제 지연 보통 1초 미만, RTO 수 분 단위 |
+
+![Writer·Reader 인스턴스들은 모두 3개 AZ에 6개 사본을 유지하는 같은 분산 스토리지를 바라보며, 쓰기는 6개 중 4개 사본의 ack로, 읽기는 3개로 충족돼 한 AZ 전체(사본 2개)를 잃어도 쓰기 쿼럼이 남는다](/diagrams/sap-c02-w14-aurora-storage-architecture.svg)
 
 Aurora 스토리지 분리의 천재성은 **복제 대상이 "데이터베이스 페이지"가 아니라 "redo log 레코드"**라는 점이다. 전통 DB는 변경된 데이터 페이지를 통째로 standby에 보내지만, Aurora는 훨씬 작은 redo log만 스토리지 노드로 보내고 스토리지가 자체적으로 페이지를 재구성한다. 네트워크 전송량이 극적으로 줄어 6개 사본을 유지하면서도 빠르다. 또 쓰기는 **6개 중 4개(쿼럼)** 사본이 확인하면 성공으로 처리(4/6 write quorum), 읽기는 6개 중 3개로 충족(3/6 read quorum)한다 — 한 AZ 전체(사본 2개)가 죽어도 쓰기가 4/6 쿼럼을 채울 수 있어 가용성이 유지된다. 이 쿼럼 설계 덕에 Aurora는 인스턴스 장애 시 standby 승격 없이 다른 인스턴스가 같은 스토리지를 즉시 바라봐 페일오버가 빠르다. 시험에서 "Aurora 6 사본·3 AZ", "quorum 기반 내구성"이 배경 지식으로 깔린다.
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
+<title id="t1">The four DR strategies are one spectrum: how much you keep running</title>
+<desc id="d1">Backup and Restore keeps nothing running and has the longest RTO at the lowest cost; Pilot Light keeps only the database warm; Warm Standby keeps a scaled-down full stack running; Multi-Site Active-Active runs both regions at full capacity for near-zero RTO at roughly double cost.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bar{stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 9px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 8.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<text class="l" x="380" y="22">DR region capacity kept running ──────────────────────────▶</text>
+
+<rect class="bar" x="40" y="36" width="160" height="26" rx="4" fill="#6cb6ff" fill-opacity=".15" stroke="#6cb6ff"/>
+<text class="h" x="120" y="54">Backup &amp; Restore</text>
+<rect class="bar" x="210" y="36" width="160" height="26" rx="4" fill="#6cb6ff" fill-opacity=".3" stroke="#6cb6ff"/>
+<text class="h" x="290" y="54">Pilot Light</text>
+<rect class="bar" x="380" y="36" width="160" height="26" rx="4" fill="#f0a35e" fill-opacity=".3" stroke="#f0a35e"/>
+<text class="h" x="460" y="54">Warm Standby</text>
+<rect class="bar" x="550" y="36" width="170" height="26" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c"/>
+<text class="h" x="635" y="54">Multi-Site Active-Active</text>
+
+<text class="m" x="120" y="82">0% running</text>
+<text class="m" x="290" y="82">DB only, hot</text>
+<text class="m" x="460" y="82">scaled-down full stack</text>
+<text class="m" x="635" y="82">100%, both take traffic</text>
+
+<text class="m" x="120" y="98">RTO: hours–days</text>
+<text class="m" x="290" y="98">RTO: 10min–hours</text>
+<text class="m" x="460" y="98">RTO: minutes–30min</text>
+<text class="m" x="635" y="98">RTO: ~0–seconds</text>
+
+<text class="m" x="120" y="114">cost $</text>
+<text class="m" x="290" y="114">cost $$</text>
+<text class="m" x="460" y="114">cost $$$</text>
+<text class="m" x="635" y="114">cost $$$$ (~2x)</text>
+
+<line x1="40" y1="140" x2="720" y2="140" stroke="#373e47" stroke-width="1"/>
+<text class="l" x="380" y="162">Pilot Light vs Warm Standby: the deciding question is "is the app server already running?"</text>
+<text class="m" x="380" y="182">Pilot Light starts the app cold on failover; Warm Standby only scales an already-running app out.</text>
+</svg>

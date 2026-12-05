@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t1 d1">
+<title id="t1">Lambda's three nested concurrency pools</title>
+<desc id="d1">The account's unreserved pool (default 1,000) is shared by all functions; Reserved Concurrency carves out and caps a slice for one function; Provisioned Concurrency keeps a warm subset of that slice always initialized.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .outer{fill:#6cb6ff;fill-opacity:.06;stroke:#6cb6ff;stroke-opacity:.5}
+  .mid{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.55}
+  .inner{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="outer" x="40" y="30" width="680" height="150" rx="8"/>
+<text class="h" x="120" y="52">Account Unreserved Pool</text>
+<text class="m" x="120" y="66">default 1,000, shared</text>
+
+<rect class="mid" x="400" y="50" width="280" height="110" rx="8"/>
+<text class="h" x="540" y="72">Reserved Concurrency</text>
+<text class="m" x="540" y="86">carved out + capped for one function</text>
+
+<rect class="inner" x="420" y="100" width="140" height="45" rx="6"/>
+<text class="h" x="490" y="120">Provisioned</text>
+<text class="m" x="490" y="134">always warm, costs $</text>
+
+<text class="l" x="200" y="150">Other functions scale here,</text>
+<text class="l" x="200" y="164">throttled when the pool is exhausted</text>
+
+<text class="l" x="610" y="150">Cold scale-out</text>
+<text class="l" x="610" y="164">above Provisioned, up to the reserved cap</text>
+
+<text class="m" x="380" y="200">Reserved both isolates a function from the shared pool AND caps its own concurrency.</text>
+</svg>

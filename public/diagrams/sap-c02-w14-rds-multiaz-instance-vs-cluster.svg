@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">Multi-AZ Instance vs Multi-AZ Cluster</title>
+<desc id="d1">Multi-AZ Instance keeps one standby idle with no read traffic and fails over in 60-120 seconds; Multi-AZ Cluster keeps two readable standbys serving reads and fails over in about 35 seconds using a semi-synchronous quorum.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.55}
+  .idle{fill:none;stroke:#373e47;stroke-dasharray:3,2}
+  .h{fill:#adbac7;font:600 11.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<text class="h" x="190" y="24">Multi-AZ Instance — failover 60-120s</text>
+<rect class="bx" x="100" y="36" width="130" height="40" rx="6"/><text class="l" x="165" y="60">Writer</text>
+<rect class="idle" x="260" y="36" width="130" height="40" rx="6"/><text class="m" x="325" y="60">Standby (idle, no reads)</text>
+<line x1="165" y1="76" x2="325" y2="76" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2,2"/>
+<text class="m" x="245" y="98">full sync replication, but only for failover — wasted read capacity</text>
+
+<line x1="40" y1="118" x2="720" y2="118" stroke="#373e47" stroke-width="1"/>
+
+<text class="h" x="190" y="140">Multi-AZ Cluster — failover ~35s</text>
+<rect class="bx2" x="100" y="152" width="110" height="32" rx="6"/><text class="l" x="155" y="172" style="font-size:9px">Writer</text>
+<rect class="bx2" x="225" y="152" width="110" height="32" rx="6"/><text class="l" x="280" y="172" style="font-size:9px">Readable standby 1</text>
+<rect class="bx2" x="350" y="152" width="110" height="32" rx="6"/><text class="l" x="405" y="172" style="font-size:9px">Readable standby 2</text>
+<text class="m" x="600" y="172">quorum: ack from ≥1 of 2 replicas → faster commit, both serve reads</text>
+</svg>

@@ -59,6 +59,8 @@ IRSA's operation is one sentence: **OIDC + STS AssumeRoleWithWebIdentity**.
 
 Key: step 4's ServiceAccount annotation and step 6's **AssumeRoleWithWebIdentity** API. This API exchanges OAuth 2.0 OIDC tokens for IAM temporary credentials—a standard flow also used in GitHub Actions OIDC auth and GCP Workload Identity Federation. AWS typically sets token TTL to 1 hour, with SDK auto-refresh.
 
+![The EKS cluster's OIDC provider is registered in IAM, a Role's trust policy matches the ServiceAccount token's subject, and the Pod uses that token to call STS AssumeRoleWithWebIdentity for temporary credentials](/diagrams/sap-c02-w7-irsa-oidc-flow.svg)
+
 ```yaml
 apiVersion: v1
 kind: ServiceAccount

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">Data lake three zones: Raw, Curated, Trusted</title>
+<desc id="d1">Raw stores the original, immutable data that analysts never query directly; Curated applies cleanup, Parquet and partitioning; Trusted holds business-ready aggregates that analysts and BI tools read.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.55}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 12.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<rect class="bx" x="30" y="40" width="210" height="80" rx="6"/>
+<text class="h" x="135" y="62">Raw (Bronze)</text>
+<text class="m" x="135" y="80">original JSON/CSV, untouched</text>
+<text class="m" x="135" y="94">immutable — never edited</text>
+<text class="m" x="135" y="108">not queried by analysts</text>
+
+<rect class="bx2" x="275" y="40" width="210" height="80" rx="6"/>
+<text class="h" x="380" y="62">Curated (Silver)</text>
+<text class="m" x="380" y="80">dedup, type fixes</text>
+<text class="m" x="380" y="94">Parquet + partitioned</text>
+<text class="m" x="380" y="108">Athena becomes cheap here</text>
+
+<rect class="bx3" x="520" y="40" width="210" height="80" rx="6"/>
+<text class="h" x="625" y="62">Trusted (Gold)</text>
+<text class="m" x="625" y="80">business aggregates</text>
+<text class="m" x="625" y="94">ML feature tables, BI</text>
+<text class="m" x="625" y="108">analysts read only this far</text>
+
+<line x1="240" y1="80" x2="273" y2="80" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="485" y1="80" x2="518" y2="80" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#a2)"/>
+<text class="l" x="380" y="150">Trust grows left to right — each stage is a transform the one before it cannot skip.</text>
+<defs>
+  <marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+  <marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+</defs>
+</svg>

@@ -12,6 +12,8 @@ Redshift는 이 OLAP 패턴에 두 가지로 대응한다. 첫째, **컬럼 지�
 
 Redshift 클러스터의 구조는 **Leader Node + Compute Node**다. Leader Node는 클라이언트의 SQL을 받아 실행 계획을 세우고, 그 계획을 C++ 코드로 컴파일해 각 Compute Node에 배포한다. Compute Node는 자기가 가진 데이터 조각에 대해 그 코드를 실행하고 중간 결과를 Leader Node로 보내 최종 집계한다. 각 Compute Node는 다시 **Slice**라는 병렬 단위로 나뉜다(노드 타입에 따라 2~16개). 슬라이스가 실제 병렬 실행의 최소 단위이고, 데이터는 슬라이스 단위로 분산된다.
 
+![Leader Node가 쿼리 계획을 컴파일해 각 Compute Node에 배포하면, Compute Node 안의 Slice들이 자기 몫의 데이터를 병렬로 처리하고 중간 결과를 Leader Node로 보내 최종 집계한다](/diagrams/sap-c02-w9-redshift-mpp-architecture.svg)
+
 Redshift의 MPP는 1980~90년대 Teradata, Greenplum이 정립한 shared-nothing 아키텍처의 클라우드 구현이다. shared-nothing은 각 노드가 자기 디스크·메모리·CPU만 쓰고 다른 노드와 자원을 공유하지 않는 구조로, 노드를 추가하면 처리량이 거의 선형으로 늘어난다(linear scalability). 반대로 shared-disk(Oracle RAC)는 디스크를 공유해 노드 간 락 경합이 병목이 된다. Redshift가 shared-nothing을 택한 건 분석 워크로드가 "각 노드가 독립적으로 자기 데이터를 처리하고 마지막에 합치는" map-reduce 패턴과 잘 맞기 때문이다. 다만 RA3에서는 이 원칙이 약간 변형되는데, 뒤에서 본다.
 
 Redshift는 쿼리 실행 계획을 **C++로 컴파일**해서 실행한다. 이게 흥미로운 설계 결정이다. 대부분의 DB는 인터프리터 방식으로 실행 계획을 한 연산자씩 해석하며 실행한다(Volcano 모델). Redshift는 쿼리별로 맞춤 C++ 코드를 생성·컴파일해 네이티브 속도로 돌린다. 단점은 처음 보는 쿼리는 컴파일 오버헤드(수백 ms~수 초)가 생긴다는 것. 그래서 Redshift는 컴파일된 코드를 클러스터 간 공유 캐시에 저장해, 같은 패턴의 쿼리는 다음번에 컴파일 없이 즉시 실행한다. 시험에 직접 나오진 않지만 "첫 쿼리가 유독 느리다"는 현상의 원인이 이것이다.
@@ -27,6 +29,8 @@ Redshift 성능의 가장 큰 변수는 **분산 키(distribution key)**다. 데
 **DISTSTYLE EVEN**: 라운드 로빈으로 균등 분산. 조인 키가 명확하지 않거나 분산 키로 쓸 좋은 컬럼이 없을 때.
 
 **DISTSTYLE AUTO**(기본): Redshift가 테이블 크기에 따라 작으면 ALL, 커지면 KEY/EVEN으로 자동 전환한다.
+
+![KEY는 조인 키의 해시로 같은 값을 같은 슬라이스에 모아 로컬 조인을 가능하게 하고, ALL은 작은 차원 테이블을 모든 노드에 복제해 셔플을 없애며, EVEN은 라운드로빈으로 균등 분산하되 조인 친화성이 없다](/diagrams/sap-c02-w9-redshift-diststyle.svg)
 
 > 🎯 **시나리오**: "10억 행의 sales fact 테이블과 1만 행의 product dimension 테이블을 자주 조인한다. 쿼리가 느리고 노드 간 네트워크 트래픽이 높다. 최적 분산 설계는?" — 답은 **fact 테이블을 조인 키(product_id 또는 더 큰 fact끼리의 조인 키)로 DISTKEY 분산, product 차원 테이블은 DISTSTYLE ALL**. 작은 차원 테이블을 모든 노드에 복제하면 큰 fact 테이블과 조인 시 차원 데이터가 이미 로컬에 있어 셔플이 사라진다. 만약 두 큰 fact 테이블끼리 조인한다면 둘 다 같은 조인 키로 DISTKEY를 잡아 co-location을 만든다. 시험에서 "큰 테이블 + 작은 테이블 조인 + 네트워크 트래픽 높음"은 fact=KEY, dim=ALL이 정석.
 

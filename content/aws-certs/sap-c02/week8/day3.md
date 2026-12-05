@@ -66,6 +66,8 @@ Bus 위의 이벤트는 **Rule**이 매칭해서 **Target**으로 보낸다. 한
 
 Target은 200+ AWS 서비스 + API Destination(외부 HTTPS) + 다른 Bus + Pipes 등이 가능. Target별로 IAM Role을 지정해 최소 권한.
 
+![Default·Custom·Partner 세 종류의 Bus에서 들어온 이벤트를 Rule의 패턴이 매칭하고, 매칭된 이벤트는 한 Rule당 최대 5개 Target으로 전달된다](/diagrams/sap-c02-w8-eventbridge-bus-rule-target.svg)
+
 > ⚠️ **함정**: "한 룰은 최대 5개 Target"이 시험에 가끔 나온다. 더 많은 target이 필요하면 Step Functions를 target으로 두고 그 안에서 fan-out하거나, 동일 패턴의 룰을 여러 개 만든다. SNS와 다른 점: SNS는 한 Topic에 무제한 구독이 가능하지만 그것은 fan-out 패턴이지 EventBridge의 "rule-based routing"과는 다른 추상화.
 
 API Destination(2021)은 매우 강력한 기능이다. 외부 SaaS의 HTTPS 엔드포인트를 target으로 등록하면, EventBridge가 자동으로 인증(API Key, OAuth, Basic), throttle, retry, DLQ를 처리한다. Slack 메시지 전송, Salesforce 업데이트, 자체 SaaS의 webhook receiver로 보내기 등에 쓴다. Lambda를 거치지 않아 운영 부담과 비용이 줄고, 표준 HTTP 헤더 + body 변환을 InputTransformer로 처리.

@@ -12,6 +12,8 @@ Redshift addresses this OLAP pattern two ways. First, **columnar storage** reads
 
 Redshift's cluster architecture is **Leader Node + Compute Nodes**. The Leader Node receives client SQL, builds an execution plan, compiles it to C++ code, and distributes it to each Compute Node. Compute Nodes execute that code on their local data chunk and return intermediate results to the Leader for final aggregation. Each Compute Node further divides into **Slices** (2–16 depending on node type), the smallest parallelizable unit where data is distributed.
 
+![The Leader Node compiles the query plan and distributes it to each Compute Node; the Slices inside each Compute Node process their own share of data in parallel and send intermediate results back to the Leader for final aggregation](/diagrams/sap-c02-w9-redshift-mpp-architecture.svg)
+
 > 💡 **Related Theory**: Redshift's MPP is the cloud implementation of the shared-nothing architecture established by Teradata and Greenplum in the 1980s–90s. In shared-nothing, each node owns its disk, memory, and CPU, sharing nothing with others—adding nodes scales throughput nearly linearly. Contrast this with shared-disk (Oracle RAC), where all nodes share disk, creating lock contention bottlenecks. Redshift chose shared-nothing because analytical workloads fit the map-reduce pattern: "each node independently processes its data, then merge." RA3 slightly alters this principle (covered later).
 
 > 🔍 **Deep Dive**: Redshift **compiles queries to C++** before execution. This is an interesting design choice. Most databases interpret execution plans operator-by-operator (Volcano model). Redshift generates and compiles custom C++ code per query, achieving native speed. The downside: first-time queries incur compilation overhead (hundreds of ms to seconds). To mitigate, Redshift caches compiled code in a shared cluster cache, so identical query patterns execute immediately on subsequent runs without recompilation. This doesn't appear directly on exams, but it explains why "the first query is unusually slow."
@@ -27,6 +29,8 @@ The biggest performance variable in Redshift is **distribution key**. How data s
 **DISTSTYLE EVEN**: Round-robin, uniform distribution. Use when no clear join key exists or no good distribution column is available.
 
 **DISTSTYLE AUTO** (default): Redshift auto-switches from ALL for small tables to KEY/EVEN as they grow.
+
+![KEY hashes the join column so matching values land on the same slice for local joins; ALL replicates a small dimension table to every node so joins need no shuffle; EVEN round-robins evenly but has no join affinity](/diagrams/sap-c02-w9-redshift-diststyle.svg)
 
 > 🎯 **Scenario**: "We frequently join a 1-billion-row sales fact table and a 10k-row product dimension table. Queries are slow and inter-node network traffic is high. What's the optimal distribution design?" Answer: **fact table distributed by join key (product_id or a fact-to-fact key), product dimension as DISTSTYLE ALL**. Small dimensions replicated to all nodes eliminate shuffle on large fact joins. For two large fact tables joining, distribute both by the same join key for co-location. In exams, "large + small table join + high network traffic" signals fact=KEY, dim=ALL.
 

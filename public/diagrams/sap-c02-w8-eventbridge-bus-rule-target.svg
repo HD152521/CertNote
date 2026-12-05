@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t1 d1">
+<title id="t1">EventBridge: Bus, Rule and up to 5 Targets</title>
+<desc id="d1">Events from a Default, Custom, or Partner Bus are matched by a Rule's pattern and dispatched to up to five targets per rule.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.5}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="bx" x="20" y="30" width="120" height="30" rx="5"/><text class="l" x="80" y="50" style="font-size:10px">Default Bus (AWS)</text>
+<rect class="bx" x="20" y="68" width="120" height="30" rx="5"/><text class="l" x="80" y="88" style="font-size:10px">Custom Bus (app)</text>
+<rect class="bx" x="20" y="106" width="120" height="30" rx="5"/><text class="l" x="80" y="126" style="font-size:10px">Partner Bus (SaaS)</text>
+
+<rect class="bx2" x="230" y="68" width="150" height="30" rx="5"/><text class="h" x="305" y="88" style="font-size:11px">Rule (Pattern)</text>
+
+<line x1="140" y1="45" x2="228" y2="80" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
+<line x1="140" y1="83" x2="228" y2="83" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2" marker-end="url(#a1)"/>
+<line x1="140" y1="121" x2="228" y2="86" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
+
+<rect class="bx3" x="500" y="20" width="160" height="26" rx="5"/><text class="l" x="580" y="38" style="font-size:9.5px">Target 1 (e.g. Lambda)</text>
+<rect class="bx3" x="500" y="52" width="160" height="26" rx="5"/><text class="l" x="580" y="70" style="font-size:9.5px">Target 2 (e.g. SQS)</text>
+<rect class="bx3" x="500" y="84" width="160" height="26" rx="5"/><text class="l" x="580" y="102" style="font-size:9.5px">Target 3 (e.g. Step Functions)</text>
+<rect class="bx3" x="500" y="116" width="160" height="26" rx="5"/><text class="l" x="580" y="134" style="font-size:9.5px">Target 4</text>
+<rect class="bx3" x="500" y="148" width="160" height="26" rx="5"/><text class="l" x="580" y="166" style="font-size:9.5px">Target 5 (max per rule)</text>
+
+<line x1="380" y1="83" x2="498" y2="33" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.2" marker-end="url(#a2)"/>
+<line x1="380" y1="83" x2="498" y2="65" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.2" marker-end="url(#a2)"/>
+<line x1="380" y1="83" x2="498" y2="97" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.2" marker-end="url(#a2)"/>
+<line x1="380" y1="83" x2="498" y2="129" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.2" marker-end="url(#a2)"/>
+<line x1="380" y1="83" x2="498" y2="161" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.2" marker-end="url(#a2)"/>
+
+<text class="m" x="380" y="195">More than 5 targets needed? Fan out from one of the targets (e.g. Step Functions) instead.</text>
+<defs>
+  <marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+  <marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+</defs>
+</svg>
