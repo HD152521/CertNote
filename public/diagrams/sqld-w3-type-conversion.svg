@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t3 d3">
+<title id="t3">TO_CHAR·TO_DATE·TO_NUMBER 명시적 변환</title>
+<desc id="d3">NUMBER와 VARCHAR2 사이는 TO_CHAR로 가고 TO_NUMBER로 돌아오며, VARCHAR2와 DATE 사이는 TO_DATE로 가고 TO_CHAR로 돌아온다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .r{fill:#adbac7;font:600 13px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .fn{fill:#f0a35e;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .fn2{fill:#8ddb8c;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+
+<rect class="bx" x="40" y="80" width="140" height="44" rx="6"/>
+<text class="r" x="110" y="107">NUMBER</text>
+<rect class="bx" x="310" y="80" width="140" height="44" rx="6"/>
+<text class="r" x="380" y="107">VARCHAR2</text>
+<rect class="bx" x="580" y="80" width="140" height="44" rx="6"/>
+<text class="r" x="650" y="107">DATE</text>
+
+<line x1="180" y1="92" x2="310" y2="92" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#af)"/>
+<text class="fn" x="245" y="82">TO_CHAR</text>
+<line x1="310" y1="112" x2="180" y2="112" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#ag)"/>
+<text class="fn2" x="245" y="130">TO_NUMBER</text>
+
+<line x1="450" y1="92" x2="580" y2="92" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#af)"/>
+<text class="fn" x="515" y="82">TO_DATE</text>
+<line x1="580" y1="112" x2="450" y2="112" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#ag)"/>
+<text class="fn2" x="515" y="130">TO_CHAR</text>
+
+<defs>
+<marker id="af" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+</defs>
+</svg>

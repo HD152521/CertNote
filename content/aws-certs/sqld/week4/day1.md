@@ -197,6 +197,8 @@ ORDER BY DEPTNO;
         30          6       9400       1567
 ```
 
+![DEPTNO 10·20·30 값이 같은 행끼리 묶여 각 그룹이 결과에서 한 행으로 줄어들고, 집계 함수가 그 한 행에 COUNT와 SUM 값을 붙인다](/diagrams/sqld-w4-group-by-collapse.svg)
+
 - EMP 의 DEPTNO 값은 10·20·30 세 가지라 결과도 3행이다.
 - DEPT 테이블에는 40 이 있지만 **EMP 에 40 인 행이 없으므로** 그룹이 생기지 않는다. 40 을 보이게 하려면 Day 4·5 의 외부 조인이 필요하다.
 

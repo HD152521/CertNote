@@ -133,6 +133,8 @@ SELECT LEVEL, ENAME, MGR FROM EMP START WITH ENAME = 'SMITH' CONNECT BY PRIOR MG
 | `PRIOR MGR = EMPNO` | 자식의 MGR | 역방향 (자식 → 부모) | 내 관리자를 찾는다 |
 | `EMPNO = PRIOR MGR` | 위와 같다 | 역방향 | |
 
+![PRIOR EMPNO = MGR는 부모의 EMPNO에 PRIOR가 붙어 부모에서 자식으로 내려가는 순방향이고, PRIOR MGR = EMPNO는 자식의 MGR에 PRIOR가 붙어 자식에서 부모로 올라가는 역방향이다](/diagrams/sqld-w6-prior-direction.svg)
+
 - 방향을 정하는 것은 등호의 좌우가 아니라 **PRIOR 가 어느 열에 붙었는가**다. "PRIOR 자식 열 = 부모 열"이면 역방향, "PRIOR 부모 열 = 자식 열"이면 순방향이다.
 - START WITH 와 방향이 맞지 않으면 트리가 자라지 않는다. `START WITH MGR IS NULL CONNECT BY PRIOR MGR = EMPNO` 는 KING 의 MGR 이 NULL 이라 KING 1행만 나온다.
 

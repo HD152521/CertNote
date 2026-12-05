@@ -164,6 +164,8 @@ Table dropped.
 | `ON DELETE CASCADE` | 자식 행도 함께 지운다 |
 | `ON DELETE SET NULL` | 자식 행은 남기고 외래 키 열을 NULL 로 바꾼다 |
 
+![기본은 자식이 있으면 부모 삭제를 거부하고, ON DELETE CASCADE는 자식 행도 함께 지우고, ON DELETE SET NULL은 자식 행은 남기고 외래 키만 NULL로 바꾼다](/diagrams/sqld-w7-fk-delete-options.svg)
+
 - Oracle 에는 `ON UPDATE CASCADE` 가 없다. SQL Server 는 `ON UPDATE CASCADE`·`SET DEFAULT` 도 지원한다.
 
 ## CTAS — 테이블 복사

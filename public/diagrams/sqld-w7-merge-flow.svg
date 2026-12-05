@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t13 d13">
+<title id="t13">MERGE — ON 매칭이면 UPDATE, 아니면 INSERT</title>
+<desc id="d13">원본 행마다 ON 조건으로 대상과 매칭을 확인해, 매칭되면 WHEN MATCHED의 UPDATE, 매칭되지 않으면 WHEN NOT MATCHED의 INSERT로 처리한다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .src{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
+  .dec{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .up{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .ins{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .v{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .lbl{font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+
+<rect class="src" x="40" y="80" width="140" height="40" rx="6"/>
+<text class="v" x="110" y="104">원본 행</text>
+
+<rect class="dec" x="240" y="80" width="140" height="40" rx="6"/>
+<text class="v" x="310" y="104" style="font-size:11px">ON 조건 매칭?</text>
+
+<line x1="180" y1="100" x2="240" y2="100" stroke="#768390" stroke-opacity=".6" stroke-width="1.5" marker-end="url(#am)"/>
+
+<line x1="380" y1="90" x2="480" y2="50" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#an)"/>
+<text class="lbl" x="440" y="60" fill="#8ddb8c">예 (MATCHED)</text>
+<rect class="up" x="480" y="24" width="220" height="40" rx="6"/>
+<text class="v" x="590" y="48">WHEN MATCHED → UPDATE</text>
+
+<line x1="380" y1="110" x2="480" y2="150" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#ao)"/>
+<text class="lbl" x="440" y="142" fill="#f0a35e">아니오 (NOT MATCHED)</text>
+<rect class="ins" x="480" y="130" width="220" height="40" rx="6"/>
+<text class="v" x="590" y="154">WHEN NOT MATCHED → INSERT</text>
+
+<text class="m" x="310" y="178">대상에만 있고 원본에 없는 행은 손대지 않는다</text>
+
+<defs>
+<marker id="am" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,5 L0,10 z" fill="#768390" fill-opacity=".8"/></marker>
+<marker id="an" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,5 L0,10 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,5 L0,10 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+</defs>
+</svg>

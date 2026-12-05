@@ -307,6 +307,8 @@ RESEARCH       SCOTT            3000
 
 - WHERE 에 안쪽 테이블(EMP) 조건을 두면 NULL 로 채운 행이 사라져 사실상 INNER JOIN 이 된다. 어제 본 `E.SAL > 2900`에 `(+)`를 빠뜨린 경우와 같은 현상이다.
 
+![안쪽 테이블 조건을 ON에 두면 짝짓기 기준이라 짝 없는 부서도 NULL로 남고, WHERE에 두면 외부 조인이 끝난 뒤 결과를 걸러 NULL 행이 사라진다](/diagrams/sqld-w4-on-vs-where-outer.svg)
+
 > ⚠️ **함정**: 반대로 **남기는 쪽(DEPT) 조건을 ON 에 두면 행이 줄지 않는다.** `ON D.DEPTNO = E.DEPTNO AND D.DEPTNO = 10`은 "10번 부서만 사원과 짝지어라"는 뜻이다. 나머지 부서도 모두 결과에 남고 사원 열만 NULL 이 된다. 남기는 쪽의 행을 거르려면 WHERE 에 쓴다.
 
 ```sql
