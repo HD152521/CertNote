@@ -122,6 +122,8 @@ The reason for a harmonic mean is that F1 drops sharply if either one is low. Wi
 
 **AUC (area under the ROC curve)** measures a model's discriminating power regardless of threshold. The ROC curve plots recall (TPR) against the false positive rate (FPR) at every threshold, and the area under it is the AUC.
 
+![The diagonal is random guessing (AUC 0.5); a curve that bows toward the top-left has AUC closer to 1 and better discrimination, while a curve close to the diagonal means weak discrimination](/diagrams/mla-c01-w1-roc-auc.svg)
+
 | AUC value | Interpretation |
 |--------|------|
 | 1.0 | Perfect classification |

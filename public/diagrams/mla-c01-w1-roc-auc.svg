@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t1 d1">
+<title id="t1">ROC curve and AUC area</title>
+<desc id="d1">The ROC curve plots true positive rate against false positive rate across every threshold. The diagonal line is random guessing (AUC 0.5); a curve that bows toward the top-left corner has higher AUC and better discrimination.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .axis{stroke:#768390;stroke-width:1}
+  .diag{stroke:#768390;stroke-width:1.2;stroke-dasharray:4,3}
+  .curve{stroke:#6cb6ff;stroke-width:2;fill:none}
+  .fill{fill:#6cb6ff;fill-opacity:.08}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .lbl{fill:#768390;font:400 9px system-ui, -apple-system, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<text class="t" x="195" y="22">ROC curve: good vs random model</text>
+
+<line x1="70" y1="30" x2="70" y2="190" class="axis"/>
+<line x1="70" y1="190" x2="320" y2="190" class="axis"/>
+<text class="lbl" x="30" y="34">TPR 1.0</text>
+<text class="lbl" x="30" y="194">TPR 0</text>
+<text class="lbl" x="300" y="206">FPR 1.0</text>
+<text class="lbl" x="60" y="206">0</text>
+
+<path class="fill" d="M70 190 C 90 60, 150 35, 320 30 L320 190 Z"/>
+<path class="curve" d="M70 190 C 90 60, 150 35, 320 30"/>
+<line x1="70" y1="190" x2="320" y2="30" class="diag"/>
+<text class="m" x="195" y="118">random guess (AUC 0.5)</text>
+<text class="m" x="130" y="55">good model (AUC → 1.0)</text>
+
+<text class="t" x="565" y="22">ROC curve: weak model</text>
+<line x1="440" y1="30" x2="440" y2="190" class="axis"/>
+<line x1="440" y1="190" x2="690" y2="190" class="axis"/>
+<text class="lbl" x="400" y="34">TPR 1.0</text>
+<text class="lbl" x="400" y="194">TPR 0</text>
+<text class="lbl" x="670" y="206">FPR 1.0</text>
+
+<path class="fill" d="M440 190 C 500 170, 580 130, 690 30 L690 190 Z"/>
+<path class="curve" d="M440 190 C 500 170, 580 130, 690 30"/>
+<line x1="440" y1="190" x2="690" y2="30" class="diag"/>
+<text class="m" x="565" y="208">curve close to the diagonal → low AUC, weak discrimination</text>
+</svg>
