@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
+<title id="t1">ROUND·TRUNC의 음수 자릿수가 가리키는 위치</title>
+<desc id="d1">숫자 1234.567에서 자릿수 -1은 일의 자리, -2는 십의 자리를 가리키며, 그 자리에서 반올림하거나 버려 그 아래 자리를 0으로 만든다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .digit{fill:#adbac7;font:600 22px system-ui, -apple-system, monospace;text-anchor:middle}
+  .digitDim{fill:#768390;font:600 22px system-ui, -apple-system, monospace;text-anchor:middle}
+  .lbl{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .tag{fill:#f0a35e;font:700 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+
+<text class="m" x="380" y="26">1234.567 에서 자릿수(두 번째 인자)가 가리키는 자리</text>
+
+<text class="digit" x="300" y="70">1</text>
+<text class="digit" x="330" y="70">2</text>
+<text class="digitDim" x="360" y="70" fill="#8ddb8c">3</text>
+<text class="digitDim" x="390" y="70" fill="#6cb6ff">4</text>
+<text class="m" x="410" y="70">.</text>
+<text class="digitDim" x="430" y="70">5</text>
+<text class="digitDim" x="460" y="70">6</text>
+<text class="digitDim" x="490" y="70">7</text>
+
+<line x1="390" y1="86" x2="390" y2="120" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+<rect x="320" y="122" width="140" height="34" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".6"/>
+<text class="tag" x="390" y="144" fill="#6cb6ff">자릿수 -1 (일의 자리)</text>
+
+<line x1="360" y1="86" x2="360" y2="166" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="250" y="168" width="140" height="34" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="tag" x="320" y="190" fill="#8ddb8c">자릿수 -2 (십의 자리)</text>
+
+<text class="m" x="600" y="60">ROUND(1250, -2) → 1300</text>
+<text class="m" x="600" y="78">십의 자리 5를 보고 올림</text>
+<text class="m" x="600" y="110">TRUNC(1239, -1) → 1230</text>
+<text class="m" x="600" y="128">일의 자리 9를 버림</text>
+
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+</defs>
+</svg>
