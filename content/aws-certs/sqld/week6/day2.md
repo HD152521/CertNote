@@ -121,6 +121,8 @@ BLAKE            2850       9400       9400
 | `n FOLLOWING` | 현재 행에서 n 뒤 (RANGE 면 정렬 값 + n) |
 | `UNBOUNDED FOLLOWING` | 파티션 마지막 행 |
 
+![ROWS는 물리적인 행 하나하나를 세고, RANGE는 현재 행과 정렬 값이 같은 행 전부를 창에 넣어 동점 행끼리 같은 누적 값을 만든다](/diagrams/sqld-w6-window-frame.svg)
+
 - `BETWEEN` 을 생략하고 시작만 쓰면 끝은 CURRENT ROW 다.
 - 시작이 끝보다 뒤에 오면 안 된다. `BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` 은 "현재 행부터 끝까지"의 합이고, 순서를 뒤집으면 ORA-30486 이다.
 

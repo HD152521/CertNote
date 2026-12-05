@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t4 d4">
+<title id="t4">NOT IN (1, NULL)이 0행이 되는 과정</title>
+<desc id="d4">NOT IN은 AND로 풀리는데 그중 하나가 NULL과의 비교라 UNKNOWN이 되고, AND로 묶인 조건에 UNKNOWN이 섞이면 전체가 TRUE가 될 수 없어 결과가 0행이 된다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .r{fill:#adbac7;font:600 12.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<rect class="bx" x="270" y="20" width="220" height="38" rx="6"/>
+<text class="r" x="380" y="44">NOT IN (1, NULL)</text>
+<line x1="380" y1="58" x2="380" y2="84" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect class="bx" x="240" y="86" width="280" height="38" rx="6"/>
+<text class="r" x="380" y="110">컬럼 &lt;&gt; 1  AND  컬럼 &lt;&gt; NULL</text>
+<line x1="380" y1="124" x2="380" y2="150" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#ai)"/>
+
+<rect class="bx2" x="300" y="152" width="160" height="34" rx="6"/>
+<text class="r" x="380" y="174" fill="#f0a35e">= UNKNOWN</text>
+<text class="m" x="380" y="196">AND 로 묶인 조건에 UNKNOWN 이 하나라도 있으면 전체가 TRUE 가 될 수 없다</text>
+<line x1="380" y1="186" x2="380" y2="206" stroke="#f0a35e" stroke-opacity=".5" stroke-width="1.3" marker-end="url(#ai)"/>
+<text class="r" x="380" y="222" fill="#f0a35e" style="font-size:14px;font-weight:700">결과 0행</text>
+
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="ai" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+</defs>
+</svg>

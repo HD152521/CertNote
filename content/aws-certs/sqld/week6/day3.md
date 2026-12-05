@@ -121,6 +121,8 @@ SELECT ROWNUM, ENAME, SAL FROM (SELECT ENAME, SAL FROM EMP ORDER BY SAL DESC, EN
 - 안쪽 `ORDER BY SAL DESC, ENAME` 에서 ENAME 은 동점 FORD·SCOTT 의 순서를 고정한다. 빼면 3번이 둘 중 누구일지 정해지지 않는다.
 - 인라인 뷰 안 ORDER BY 는 W5 Day 1 에서 본 대로 허용된다. WHERE 절 서브쿼리 안에는 쓸 수 없다.
 
+![ROWNUM이 정렬보다 먼저 아무 3행을 자르고 그 3행만 정렬하면 상위 3명이 아닌 결과가 나오며, 인라인 뷰로 먼저 정렬한 뒤 바깥에서 ROWNUM을 걸면 올바른 상위 3명이 나온다](/diagrams/sqld-w6-rownum-before-orderby.svg)
+
 ### 페이징 — n 번째부터 m 번째까지
 
 4~6위를 뽑으려면 인라인 뷰를 한 겹 더 쓴다. 가운데 단계에서 ROWNUM 에 별칭(RN)을 줘 보통 열로 만든다.

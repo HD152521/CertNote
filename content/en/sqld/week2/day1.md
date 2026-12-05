@@ -116,6 +116,8 @@ The parent entity's primary identifier travels down to the child through the rel
 - The FK column of a non-identifying relationship may allow NULL. To accept employees not yet assigned to a department, `EMP.DEPTNO` must allow NULL.
 - Notation differs by textbook and tool. Barker notation shows an identifying relationship with a vertical bar at the end of the relationship line. The solid/dotted distinction is based on IE (ERwin) notation.
 
+![In an identifying relationship the parent's primary key becomes part of the child's primary key (solid line); in a non-identifying relationship it becomes a regular foreign-key attribute of the child (dotted line)](/diagrams/en/sqld-w2-identifying-vs-nonidentifying.svg)
+
 ### When to Choose a Non-Identifying Relationship
 
 In the following situations, consider a non-identifying relationship instead of an identifying one.

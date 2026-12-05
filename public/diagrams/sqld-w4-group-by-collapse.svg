@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t5 d5">
+<title id="t5">GROUP BY DEPTNO — 그룹마다 한 행</title>
+<desc id="d5">DEPTNO 10·20·30 값이 같은 행끼리 묶여 각 그룹이 결과에서 한 행으로 줄어들고, 집계 함수가 그 한 행에 COUNT와 SUM 값을 붙인다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .row{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.5}
+  .res{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .r{fill:#adbac7;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="m" x="380" y="22" style="font-size:11.5px">EMP 14행 → GROUP BY DEPTNO</text>
+
+<!-- dept 10: 3 rows -->
+<rect class="row" x="60" y="38" width="60" height="16" rx="3"/>
+<rect class="row" x="60" y="58" width="60" height="16" rx="3"/>
+<rect class="row" x="60" y="78" width="60" height="16" rx="3"/>
+<text class="m" x="90" y="106">DEPTNO 10 (3행)</text>
+<line x1="90" y1="112" x2="90" y2="136" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#aj)"/>
+<rect class="res" x="40" y="138" width="100" height="40" rx="6"/>
+<text class="r" x="90" y="156">COUNT 3</text>
+<text class="r" x="90" y="172">SUM 8750</text>
+
+<!-- dept 20: 5 rows -->
+<rect class="row" x="330" y="38" width="60" height="16" rx="3"/>
+<rect class="row" x="330" y="58" width="60" height="16" rx="3"/>
+<rect class="row" x="330" y="78" width="60" height="16" rx="3"/>
+<rect class="row" x="330" y="98" width="60" height="16" rx="3"/>
+<rect class="row" x="330" y="118" width="60" height="16" rx="3"/>
+<text class="m" x="360" y="146">DEPTNO 20 (5행)</text>
+<line x1="360" y1="152" x2="360" y2="176" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#aj)"/>
+<rect class="res" x="310" y="178" width="100" height="40" rx="6"/>
+<text class="r" x="360" y="196">COUNT 5</text>
+<text class="r" x="360" y="212">SUM 10875</text>
+
+<!-- dept 30: 6 rows -->
+<rect class="row" x="600" y="20" width="60" height="16" rx="3"/>
+<rect class="row" x="600" y="40" width="60" height="16" rx="3"/>
+<rect class="row" x="600" y="60" width="60" height="16" rx="3"/>
+<rect class="row" x="600" y="80" width="60" height="16" rx="3"/>
+<rect class="row" x="600" y="100" width="60" height="16" rx="3"/>
+<rect class="row" x="600" y="120" width="60" height="16" rx="3"/>
+<text class="m" x="630" y="148">DEPTNO 30 (6행)</text>
+<line x1="630" y1="154" x2="630" y2="178" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#aj)"/>
+<rect class="res" x="580" y="180" width="100" height="40" rx="6"/>
+<text class="r" x="630" y="198">COUNT 6</text>
+<text class="r" x="630" y="214">SUM 9400</text>
+
+<defs>
+<marker id="aj" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".7"/></marker>
+</defs>
+</svg>

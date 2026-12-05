@@ -31,6 +31,8 @@ Functional dependencies come in three shapes. Each shape is paired with one norm
 | **Partial functional dependency** | Depends on only **part** of the composite key | 2NF |
 | **Transitive functional dependency** | `X → Y` and `Y → Z`, so `X → Z` | 3NF |
 
+![A full functional dependency depends on the whole composite key and is fine. A partial dependency depends on only part of it and violates 2NF. A transitive dependency chains X to Y to Z and violates 3NF](/diagrams/en/sqld-w2-functional-dependency.svg)
+
 ## Anomalies
 
 We built a non-normalized table ourselves to see the anomalies. It is a case where the product name is put into the order line table as well. The primary identifier is `(ORDER_NO, PROD_NO)`.

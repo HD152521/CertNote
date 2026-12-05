@@ -185,6 +185,8 @@ MILLER     1982-01-23         44 1982-07-23 1982-01-31
               TO_NUMBER            TO_CHAR
 ```
 
+![NUMBER와 VARCHAR2 사이는 TO_CHAR로 가고 TO_NUMBER로 돌아오며, VARCHAR2와 DATE 사이는 TO_DATE로 가고 TO_CHAR로 돌아온다](/diagrams/sqld-w3-type-conversion.svg)
+
 ### TO_CHAR — 날짜·숫자를 원하는 모양의 문자로
 
 | 날짜 형식 | 뜻 | 2026-11-03 → |

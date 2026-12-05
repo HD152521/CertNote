@@ -42,6 +42,8 @@ BLAKE              30       2850
 | Execution order | Subquery → main query | Read a main query row → run the subquery with that value |
 | Runs on its own | Yes | No |
 
+![A non-correlated subquery runs once, independent of the main query, and passes its value in. A correlated subquery references a main-query column and is re-evaluated for every outer row](/diagrams/en/sqld-w5-correlated-execution.svg)
+
 - The table above describes the logical behavior. In practice, the optimizer may rewrite a correlated subquery as a join or reuse the result for identical values.
 - The reference goes only one way. A subquery can see the main query's columns, but the main query cannot see columns inside the subquery.
 

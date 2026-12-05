@@ -281,6 +281,8 @@ Table dropped.
 | JONES, BLAKE | 대상에 없다 (NOT MATCHED) | INSERT | 급여의 5% |
 | (원본에 없는 MILLER) | 원본에 없다 | 손대지 않는다 | 0 그대로 |
 
+![원본 행마다 ON 조건으로 대상과 매칭을 확인해, 매칭되면 WHEN MATCHED의 UPDATE, 매칭되지 않으면 WHEN NOT MATCHED의 INSERT로 처리한다](/diagrams/sqld-w7-merge-flow.svg)
+
 - 피드백 `4 rows merged.` 는 UPDATE 2행과 INSERT 2행을 합친 수다.
 - MERGE 는 원본 기준으로 돈다. 대상에만 있는 MILLER 는 지워지지도 바뀌지도 않는다.
 - UPDATE·INSERT 문장 안에는 테이블 이름을 다시 쓰지 않는다. `UPDATE SET …`, `INSERT (…) VALUES (…)` 로 바로 이어진다.

@@ -37,6 +37,8 @@ SCOTT            3000
 | WHERE 절 | 중첩 서브쿼리 | 연산자에 맞는 모양 | `SAL > (SELECT ...)` |
 | HAVING 절 | 중첩 서브쿼리 | 연산자에 맞는 모양 | `HAVING AVG(SAL) > (SELECT ...)` |
 
+![SELECT 절에 넣으면 스칼라 서브쿼리, FROM 절에 넣으면 인라인 뷰, WHERE·HAVING 절에 넣으면 중첩 서브쿼리라 부른다](/diagrams/sqld-w5-subquery-positions.svg)
+
 SELECT 절에 넣으면 모든 행에 같은 값이 붙고, FROM 절에 넣으면 결과가 테이블처럼 쓰인다. HAVING 절에 넣으면 그룹을 전체 값과 비교할 수 있다. 전체 평균 급여(2073.21…)보다 부서 평균이 높은 부서다.
 
 ```sql

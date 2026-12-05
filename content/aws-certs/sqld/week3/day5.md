@@ -271,6 +271,8 @@ SELECT COUNT(*) FROM EMP WHERE MGR NOT IN (7698, 7839, NULL);
          0
 ```
 
+![NOT IN은 AND로 풀리는데 그중 하나가 NULL과의 비교라 UNKNOWN이 되고, AND로 묶인 조건에 UNKNOWN이 섞이면 전체가 TRUE가 될 수 없어 결과가 0행이 된다](/diagrams/sqld-w3-not-in-null.svg)
+
 반대로 `IN` 은 OR 로 이어지므로 NULL 이 섞여도 나머지 값으로 정상 검색된다.
 
 ```sql

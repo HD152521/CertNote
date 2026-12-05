@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t7 d7">
+<title id="t7">서브쿼리가 들어가는 자리</title>
+<desc id="d7">SELECT 절에 넣으면 스칼라 서브쿼리, FROM 절에 넣으면 인라인 뷰, WHERE·HAVING 절에 넣으면 중첩 서브쿼리라 부른다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .kw{fill:#adbac7;font:600 14px ui-monospace, "Cascadia Code", monospace}
+  .bx1{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
+  .bx3{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .lbl1{fill:#6cb6ff;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .lbl2{fill:#dcbdfb;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .lbl3{fill:#f0a35e;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+
+<text class="kw" x="40" y="46">SELECT</text>
+<rect class="bx1" x="150" y="26" width="230" height="30" rx="5"/>
+<text class="lbl1" x="265" y="46" fill="#6cb6ff">(스칼라 서브쿼리)</text>
+<text class="lbl1" x="620" y="46">한 행 한 열 값 자리</text>
+
+<text class="kw" x="40" y="94">FROM</text>
+<rect class="bx2" x="150" y="74" width="230" height="30" rx="5"/>
+<text class="lbl2" x="265" y="94" fill="#dcbdfb">(인라인 뷰)</text>
+<text class="lbl2" x="620" y="94">표(여러 행·열)가 임시 테이블로</text>
+
+<text class="kw" x="40" y="142">WHERE</text>
+<rect class="bx3" x="150" y="122" width="230" height="30" rx="5"/>
+<text class="lbl3" x="265" y="142" fill="#f0a35e">(중첩 서브쿼리)</text>
+<text class="lbl3" x="620" y="142">비교·IN·EXISTS 연산자와 짝</text>
+
+<text class="kw" x="40" y="190">HAVING</text>
+<rect class="bx3" x="150" y="170" width="230" height="30" rx="5"/>
+<text class="lbl3" x="265" y="190" fill="#f0a35e">(중첩 서브쿼리)</text>
+<text class="lbl3" x="620" y="190">그룹 집계를 전체 값과 비교</text>
+</svg>
