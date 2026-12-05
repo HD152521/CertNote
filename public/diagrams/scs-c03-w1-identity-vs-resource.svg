@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">Identity-based policy vs Resource-based policy, same access from two sides</title>
+<desc id="d1">An identity policy attaches to the IAM role and has no Principal element; a resource policy attaches to the S3 bucket and requires a Principal element. Both describe the exact same allowed access.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .id{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .res{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .eq{fill:#8ddb8c;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+
+<rect class="id" x="30" y="30" width="300" height="110" rx="6"/>
+<text class="t" x="180" y="52">Identity policy</text>
+<text class="m" x="180" y="72">attached to IAM Role "ReportReader"</text>
+<text class="m" x="180" y="90">no Principal element</text>
+<text class="m" x="180" y="108">"this role can read that bucket"</text>
+<text class="m" x="180" y="126">Resource: monthly-reports/*</text>
+
+<text class="eq" x="380" y="90">=</text>
+<text class="m" x="380" y="108" style="font-size:8px">same access,</text>
+<text class="m" x="380" y="120" style="font-size:8px">two sides</text>
+
+<rect class="res" x="430" y="30" width="300" height="110" rx="6"/>
+<text class="t" x="580" y="52">Resource policy</text>
+<text class="m" x="580" y="72">attached to S3 bucket "monthly-reports"</text>
+<text class="m" x="580" y="90">Principal element required</text>
+<text class="m" x="580" y="108">"this bucket allows that role to read"</text>
+<text class="m" x="580" y="126">Principal: role/ReportReader</text>
+</svg>

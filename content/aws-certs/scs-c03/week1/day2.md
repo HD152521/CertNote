@@ -144,6 +144,8 @@ Role을 "맡는다(assume)"는 것의 실체는 STS(Security Token Service)가 �
 // ▲ Principal 요소가 필수다 — 누가 오는지를 리소스 쪽에서 알 방법이 없으므로
 ```
 
+![Identity 정책은 IAM 역할에 붙고 Principal이 없다. Resource 정책은 S3 버킷에 붙고 Principal이 필수다. 둘은 완전히 같은 접근을 서로 다른 쪽에서 표현한 것이다](/diagrams/scs-c03-w1-identity-vs-resource.svg)
+
 | 항목 | Identity 정책 | Resource 정책 |
 |------|---------------|---------------|
 | 부착 위치 | User / Group / Role | S3 버킷, KMS 키, SQS 큐, SNS 토픽, Lambda 함수, Secrets Manager 시크릿 등 |
