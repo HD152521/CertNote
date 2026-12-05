@@ -94,6 +94,8 @@ aws configservice put-remediation-configurations \
 
 `Automatic: true`면 위반 발견 즉시 자동 수정, `false`면 운영자가 콘솔에서 수동 트리거한다. `MaximumAutomaticAttempts`와 `RetryAttemptSeconds`로 재시도를 제어한다.
 
+![리소스 변경이 Configuration Item으로 기록되고, Config Rule이 평가해 NON_COMPLIANT면 SSM Automation이 수정하며, 그 수정 자체가 새 CI를 만들어 다시 평가되는 폐루프를 이룬다](/diagrams/dop-c02-w14-config-closed-loop.svg)
+
 > ⚠️ **함정**: 자동 Remediation에는 위험한 시나리오가 있다 — **수정-재위반 루프(flapping)**. 어떤 외부 프로세스가 계속 리소스를 NON_COMPLIANT 상태로 되돌리면(예: 다른 자동화가 SG를 열고, Config가 닫고, 다시 열고…), Config가 무한 수정을 시도해 API 스로틀·비용 폭증·소음을 일으킨다. `MaximumAutomaticAttempts`가 이 루프를 끊는 안전장치다. 또 Remediation이 **파괴적**일 수 있다 — "퍼블릭 버킷을 비공개로 강제"가 정당한 퍼블릭 웹사이트 버킷을 망가뜨릴 수 있다. 그래서 프로덕션에선 중요 리소스에 예외 태그를 두거나, 파괴적 수정은 `Automatic:false`로 사람 승인을 끼운다. 시험에서 "자동 수정이 무한 반복된다"의 답은 보통 "외부에서 계속 위반 상태로 되돌림 + MaximumAutomaticAttempts 미설정"이다.
 
 > 드리프트와 잘못된 수정의 위험을 보여준 유명한 사고로 2017년 GitLab의 데이터베이스 삭제 사건이 있다. 한 엔지니어가 복제 지연 문제를 수습하다 프로덕션 DB 디렉터리를 수동으로 지웠고, 다섯 개의 백업 메커니즘이 모두 작동하지 않아 약 6시간의 데이터가 유실됐다. 핵심 교훈은 "수동 개입은 형상 관리의 적이며, 안전망(백업·검증)이 실제로 작동하는지 상시 확인해야 한다"는 것이다. Config의 가치가 여기 있다 — 백업 설정·암호화·복제 같은 안전망 자체가 켜져 있는지를 규칙으로 상시 평가하고(예: `db-instance-backup-enabled`), 누군가 꺼 두면 NON_COMPLIANT로 잡아 자동 교정한다. "안전망이 켜져 있다고 믿지 말고, 켜져 있음을 상시 증명하라"가 폐루프 컴플라이언스의 정신이다.

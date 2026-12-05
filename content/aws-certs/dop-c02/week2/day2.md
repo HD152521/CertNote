@@ -57,6 +57,8 @@ GitHub Actions가 AWS API를 호출하는 한 번의 흐름을 슬로우 모션�
    Expiration: "..."
 ```
 
+![GitHub Actions가 GitHub OIDC로부터 JWT를 받아 STS AssumeRoleWithWebIdentity를 호출하면, STS가 신뢰 정책(iss/aud/sub)을 검증한 뒤 임시 자격 증명을 돌려준다](/diagrams/dop-c02-w2-github-oidc-flow.svg)
+
 각 단계의 디테일은 다음과 같다.
 
 > 2단계에서 발급되는 JWT는 **RS256**(RSA 서명)으로 서명되고, AWS STS는 GitHub의 JWKS endpoint(`https://token.actions.githubusercontent.com/.well-known/jwks`)에서 공개 키를 가져와 검증한다. AWS IAM Identity Provider 등록 시 thumbprint를 입력하라는 항목이 있었던 이유가 이것이다 — TLS 인증서 thumbprint로 GitHub의 신원을 미리 신뢰해두는 절차. 2023년 7월부터 AWS가 잘 알려진 IdP(GitHub, GitLab 등)의 thumbprint를 자동 검증하기 시작해 사용자가 직접 입력할 필요가 점차 줄어들었다. 이는 thumbprint rotation 시 사고를 미연에 방지하기 위한 변경이다.

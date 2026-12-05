@@ -90,6 +90,8 @@ aws cloudwatch put-metric-alarm \
 
 The evaluation rule is **"M out of N"**. This config says "if 2 out of the last 3 evaluation periods (`evaluation-periods 3`) exceed threshold 10, ALARM." Why so complex? **To filter out single-spike noise**. Set `datapoints-to-alarm` to 1 and every bounce fires it—alarm fatigue. Set to 3 of 3 and "sustained abnormal" is all you catch. For metrics needing fast response, keep N small; for metrics needing noise reduction, increase M/N ratio. This is **sensitivity vs. specificity trade-off dialed in**.
 
+![Once at least Datapoints-to-Alarm (M) of the N evaluation-period datapoints are breaching, the alarm moves to ALARM; Treat Missing Data decides what an un-reported gap counts as](/diagrams/dop-c02-w10-alarm-evaluation.svg)
+
 `treat-missing-data` is more subtle. How do you interpret periods with zero data points?
 
 | Value | Meaning | Use Case |

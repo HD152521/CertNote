@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">능동(Synthetics) vs 수동(RUM) 모니터링</title>
+<desc id="d1">능동 모니터링은 시스템이 가짜 요청을 직접 만들어 측정하고, 수동 모니터링은 실제 사용자 트래픽을 관찰한다. 능동은 선제적으로 장애를 먼저 발견하고, 수동은 진짜 사용자가 겪는 현실적인 성능을 본다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="150" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="190" y="34">능동 — Synthetics</text>
+<rect class="bx" x="90" y="48" width="200" height="40" rx="6"/><text class="t" x="190" y="72">로봇이 가짜 요청 생성</text>
+<text class="m" x="190" y="110">선제적(proactive) — 새벽에도 끊임없이 확인</text>
+<text class="m" x="190" y="130">가용성 모니터링의 1차 방어선</text>
+
+<text class="t" x="570" y="34">수동 — RUM</text>
+<rect class="bx2" x="470" y="48" width="200" height="40" rx="6"/><text class="t" x="570" y="72">진짜 사용자 트래픽 관찰</text>
+<text class="m" x="570" y="110">현실 대표성(representative) — 로봇이 못 흉내내는 경험</text>
+<text class="m" x="570" y="130">실제 기기·네트워크·지역의 체감 성능</text>
+</svg>

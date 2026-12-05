@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">GitHub OIDC federation: JWT to temporary credentials</title>
+<desc id="d1">GitHub Actions requests a JWT from GitHub's OIDC provider, then calls STS AssumeRoleWithWebIdentity; STS verifies the token against the IAM trust policy (issuer, audience, subject) before returning temporary credentials.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="20" y="60" width="140" height="50" rx="6"/>
+<text class="t" x="90" y="82">GitHub Actions</text>
+<text class="m" x="90" y="98">runner</text>
+
+<rect class="bx" x="200" y="60" width="150" height="50" rx="6"/>
+<text class="t" x="275" y="82">GitHub OIDC</text>
+<text class="m" x="275" y="98">issues signed JWT</text>
+
+<rect class="bx" x="390" y="60" width="150" height="50" rx="6"/>
+<text class="t" x="465" y="82">AWS STS</text>
+<text class="m" x="465" y="98">AssumeRoleWithWebIdentity</text>
+
+<rect class="bx2" x="580" y="60" width="160" height="50" rx="6"/>
+<text class="t" x="660" y="82">Temp credentials</text>
+<text class="m" x="660" y="98">AccessKey · Secret · Session</text>
+
+<path class="go" d="M160 85 H198"/>
+<path class="go" d="M350 85 H388"/>
+<path class="go" d="M540 85 H578"/>
+
+<text class="m" x="465" y="38">STS checks trust policy: iss == OIDC provider, aud == sts.amazonaws.com, sub matches repo/branch</text>
+<text class="m" x="380" y="150">No static AWS keys stored in GitHub — the role's trust policy is the only thing that grants access.</text>
+</svg>

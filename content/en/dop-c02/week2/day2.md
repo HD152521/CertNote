@@ -57,6 +57,8 @@ Let's view one complete flow of GitHub Actions calling AWS APIs in slow motion.
    Expiration: "..."
 ```
 
+![GitHub Actions requests a JWT from GitHub's OIDC provider, then calls STS AssumeRoleWithWebIdentity; STS verifies the token against the trust policy (iss/aud/sub) before returning temporary credentials](/diagrams/dop-c02-w2-github-oidc-flow.svg)
+
 Let's examine each stage's details.
 
 > 🔍 **Deep Dive**: The JWT issued in step 2 is signed with **RS256** (RSA signature), and AWS STS validates it by retrieving the public key from GitHub's JWKS endpoint (`https://token.actions.githubusercontent.com/.well-known/jwks`). When registering an IAM Identity Provider, you were asked for a thumbprint—this is that step: pre-trusting GitHub's identity via TLS certificate thumbprint. Since July 2023, AWS began auto-validating thumbprints for well-known IdPs (GitHub, GitLab, etc.), reducing the need for manual entry. This change prevents incidents during thumbprint rotation.

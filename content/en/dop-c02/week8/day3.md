@@ -76,6 +76,8 @@ def handler(event, context):
 
 > ⚠️ **Pitfall**: If Lambda fails to send response through any exception path, CFN waits **1 hour by default** (configurable up to 3 days). That entire time the Stack remains `CREATE_IN_PROGRESS` or `UPDATE_IN_PROGRESS`, blocking other changes. So all Custom Resource Lambdas must **guarantee response in try/finally**. AWS official guides recommend using `cfn-response` Python module or `aws-cdk-lib` Provider framework, both abstracting boilerplate for response guarantee.
 
+![CloudFormation invokes the Lambda as an event; the Lambda does not return a value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL for the result](/diagrams/dop-c02-w8-custom-resource-sequence.svg)
+
 ## PhysicalResourceId — The Key to Resource Identity
 
 The most subtle behavior in Custom Resource is PhysicalResourceId meaning. CFN manages LogicalResourceId (name in template) and PhysicalResourceId (ID in external system) separately, but **when Lambda returns PhysicalResourceId changed during Update, CFN interprets that as "resource replacement."**

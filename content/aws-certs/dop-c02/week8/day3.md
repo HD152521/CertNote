@@ -76,6 +76,8 @@ def handler(event, context):
 
 > ⚠️ **함정**: Lambda가 어떤 예외에도 응답을 보내지 못하면 CFN은 **기본 1시간**(설정으로 최대 3일까지) 동안 대기한다. 그 동안 스택 전체가 `CREATE_IN_PROGRESS` 또는 `UPDATE_IN_PROGRESS` 상태로 묶이고, 다른 변경도 막힌다. 그래서 모든 Custom Resource Lambda는 **반드시 try/finally로 응답을 보장**해야 한다. AWS 공식 가이드는 `cfn-response` Python 모듈 또는 `aws-cdk-lib`의 Provider framework 사용을 권장하는데, 둘 다 응답 누락을 방지하는 boilerplate를 추상화한다.
 
+![CloudFormation이 Lambda를 이벤트로 호출하고, Lambda는 return 값이 아니라 사전 서명된 S3 ResponseURL에 결과를 PUT하며, CloudFormation은 그 URL을 polling해 결과를 받는다](/diagrams/dop-c02-w8-custom-resource-sequence.svg)
+
 ## PhysicalResourceId — 리소스 동일성의 키
 
 Custom Resource의 가장 미묘한 동작이 PhysicalResourceId의 의미다. CFN은 LogicalResourceId(템플릿 안의 이름)와 PhysicalResourceId(실제 외부 시스템의 ID)를 분리해 관리하는데, **Update 시 Lambda가 반환하는 PhysicalResourceId가 이전 값과 다르면 CFN은 그걸 "리소스 교체"로 해석한다**.

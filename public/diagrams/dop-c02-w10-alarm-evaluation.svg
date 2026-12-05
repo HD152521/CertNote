@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">Alarm evaluation window: Period, Evaluation Periods, Datapoints to Alarm</title>
+<desc id="d1">Each Period produces one datapoint; the alarm looks at a sliding window of Evaluation Periods datapoints, and moves to ALARM once at least Datapoints-to-Alarm of them are breaching (M of N), not only when every one of them breaches.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .ok{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .bad{fill:#f0a35e;fill-opacity:.15;stroke:#f0a35e;stroke-opacity:.7}
+  .win{fill:none;stroke:#6cb6ff;stroke-dasharray:4,3}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+
+<text class="m" x="380" y="26">each box = one Period's datapoint</text>
+<rect class="ok" x="60" y="40" width="80" height="44" rx="5"/><text class="t" x="100" y="66">ok</text>
+<rect class="bad" x="150" y="40" width="80" height="44" rx="5"/><text class="t" x="190" y="66">breach</text>
+<rect class="bad" x="240" y="40" width="80" height="44" rx="5"/><text class="t" x="280" y="66">breach</text>
+<rect class="ok" x="330" y="40" width="80" height="44" rx="5"/><text class="t" x="370" y="66">ok</text>
+<rect class="bad" x="420" y="40" width="80" height="44" rx="5"/><text class="t" x="460" y="66">breach</text>
+
+<rect class="win" x="145" y="34" width="360" height="56" rx="6"/>
+<text class="m" x="325" y="106">Evaluation Periods window (N datapoints)</text>
+
+<text class="m" x="325" y="134">3 of 4 in this window are breaching → Datapoints-to-Alarm (M) reached → state moves to ALARM</text>
+<text class="m" x="325" y="156">Treat Missing Data decides what a gap counts as: missing, not breaching, breaching, or ignore</text>
+</svg>

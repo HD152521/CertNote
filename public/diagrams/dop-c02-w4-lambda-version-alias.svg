@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<title id="t1">Lambda $LATEST, Version, and Alias relationship</title>
+<desc id="d1">$LATEST is a mutable pointer that always follows the newest code; publish-version freezes an immutable snapshot (Version N); an Alias is a named pointer that can split weighted traffic across at most two versions, and callers only ever reference the alias.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .bx3{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+  .go2{stroke:#dcbdfb;stroke-width:1.4;fill:none;stroke-dasharray:4,3;marker-end:url(#a2)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+</defs>
+
+<rect class="bx" x="30" y="30" width="110" height="40" rx="6"/>
+<text class="t" x="85" y="54">$LATEST</text>
+<text class="m" x="85" y="20" style="font-size:9.5px">mutable, follows newest code</text>
+
+<rect class="bx2" x="200" y="90" width="90" height="40" rx="6"/>
+<text class="t" x="245" y="114">Version 5</text>
+<rect class="bx2" x="320" y="90" width="90" height="40" rx="6"/>
+<text class="t" x="365" y="114">Version 6</text>
+<text class="m" x="300" y="150">immutable snapshots, created by publish-version</text>
+
+<path class="go" d="M140 60 L240 88" />
+<path class="go" d="M140 65 L340 88" stroke-dasharray="2,2"/>
+
+<rect class="bx3" x="540" y="90" width="150" height="40" rx="6"/>
+<text class="t" x="615" y="114">Alias "live"</text>
+<text class="m" x="615" y="150">one named pointer callers use</text>
+
+<path class="go2" d="M410 110 H538"/>
+<path class="go2" d="M290 110 L538 118"/>
+
+<text class="m" x="615" y="30">weighted routing: at most 2 versions on one alias (e.g. V5 90% / V6 10%)</text>
+</svg>

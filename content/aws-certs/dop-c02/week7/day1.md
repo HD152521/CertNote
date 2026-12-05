@@ -8,6 +8,8 @@ CloudFormation으로 Lambda 하나를 띄워본 사람은 알 것이다. 함수 
 
 SAM Template의 첫 줄 `Transform: AWS::Serverless-2016-10-31`이 모든 마법의 시작이다. CloudFormation은 2016년에 **Transforms**라는 확장 메커니즘을 도입했는데, 이는 템플릿이 CFN 엔진에 도달하기 전에 별도 Lambda 함수가 템플릿을 다시 써주는(rewrite) 단계다. AWS SAM은 이 메커니즘 위에서 만들어진 **AWS 관리형 매크로**이고, `AWS::Serverless::Function` 같은 가짜 리소스 타입을 정의한 다음, 배포 시점에 진짜 CFN 리소스 6~8개로 풀어준다.
 
+![SAM 템플릿의 가짜 리소스가 Transform 매크로를 거쳐 6~8개의 진짜 CloudFormation 리소스로 풀리고, 그 결과 템플릿이 스택으로 배포된다](/diagrams/dop-c02-w7-sam-transform.svg)
+
 왜 새 IaC 도구를 만들지 않고 매크로로 했을까. 답은 **운영 자산 재활용**이다. CloudFormation은 이미 Drift Detection, StackSets, Change Set, Rollback 같은 13년 묵은 엔터프라이즈 기능을 갖추고 있다. SAM이 별도 엔진이었다면 이 모든 걸 처음부터 다시 만들어야 했을 것이다. 매크로 방식 덕분에 SAM 사용자는 자동으로 CloudFormation의 모든 거버넌스 도구(IAM, Service Catalog, Config Rule)와 호환된다.
 
 > Transform 매크로의 내부 동작은 `aws cloudformation create-change-set --change-set-type CREATE --include-nested-stacks` 시점에 트리거된다. 매크로 Lambda는 원본 템플릿(JSON)을 받아 새 템플릿을 return하고, CFN 서비스는 그 결과를 가지고 ChangeSet을 계산한다. 즉 **`sam deploy`는 결국 `aws cloudformation deploy`의 wrapper**다. 차이는 SAM CLI가 `sam build`로 코드를 빌드하고 S3에 업로드한 후 `CodeUri`를 S3 URI로 치환해주는 단계가 있다는 것뿐이다. CloudFormation 콘솔에서 SAM 스택을 열어보면 "Processed template" 탭에 풀려진 진짜 템플릿이 보인다.

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Push vs pull through an on-premises firewall</title>
+<desc id="d1">Push requires AWS to open an inbound connection into the data center, which the firewall blocks by default; pull has the on-premises agent open an outbound connection out to AWS, which the firewall already allows, so hybrid operations converge on pull.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .fw{fill:none;stroke:#f0a35e;stroke-dasharray:4,3}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .no{stroke:#f0a35e;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+  .go{stroke:#8ddb8c;stroke-width:1.5;fill:none;marker-end:url(#a2)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
+</defs>
+
+<text class="t" x="190" y="30">Push</text>
+<rect class="bx" x="40" y="55" width="120" height="40" rx="6"/><text class="t" x="100" y="79">AWS</text>
+<line class="fw" x1="230" y1="30" x2="230" y2="130"/><text class="m" x="230" y="20">firewall</text>
+<rect class="bx" x="260" y="55" width="120" height="40" rx="6"/><text class="t" x="320" y="79">On-prem server</text>
+<path class="no" d="M160 75 H258"/>
+<text class="m" x="190" y="110">inbound connection → blocked</text>
+
+<text class="t" x="570" y="30">Pull</text>
+<rect class="bx2" x="440" y="55" width="130" height="40" rx="6"/><text class="t" x="505" y="79">On-prem agent</text>
+<line class="fw" x1="610" y1="30" x2="610" y2="130"/>
+<rect class="bx2" x="640" y="55" width="100" height="40" rx="6"/><text class="t" x="690" y="79">AWS</text>
+<path class="go" d="M570 75 H638"/>
+<text class="m" x="590" y="110">outbound connection → allowed</text>
+</svg>

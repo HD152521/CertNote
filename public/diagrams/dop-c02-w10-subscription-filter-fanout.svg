@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">CloudWatch Logs Subscription Filter fan-out</title>
+<desc id="d1">A Subscription Filter on a Log Group streams matching log events in near real time to one destination such as Kinesis, Firehose, Lambda, or OpenSearch, including a destination in another account.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="20" y="75" width="120" height="44" rx="6"/><text class="t" x="80" y="100">Log Group</text>
+<rect class="bx" x="180" y="75" width="150" height="44" rx="6"/><text class="t" x="255" y="100">Subscription Filter</text>
+<path class="go" d="M140 97 H178"/>
+
+<rect class="bx2" x="400" y="20" width="120" height="36" rx="5"/><text class="t" x="460" y="43" style="font-size:10.5px">Kinesis</text>
+<rect class="bx2" x="400" y="65" width="120" height="36" rx="5"/><text class="t" x="460" y="88" style="font-size:10.5px">Firehose</text>
+<rect class="bx2" x="400" y="110" width="120" height="36" rx="5"/><text class="t" x="460" y="133" style="font-size:10.5px">Lambda</text>
+<rect class="bx2" x="400" y="155" width="120" height="25" rx="5"/><text class="t" x="460" y="172" style="font-size:9.5px">OpenSearch</text>
+
+<path class="go" d="M330 90 L398 38"/>
+<path class="go" d="M330 95 L398 83"/>
+<path class="go" d="M330 100 L398 128"/>
+<path class="go" d="M330 105 L398 165"/>
+
+<rect class="bx" x="570" y="65" width="160" height="44" rx="6"/>
+<text class="t" x="650" y="87">cross-account</text>
+<text class="m" x="650" y="102">destination (other account)</text>
+<path class="go" d="M520 90 H568" stroke-dasharray="3,2"/>
+</svg>

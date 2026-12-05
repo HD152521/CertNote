@@ -17,6 +17,8 @@ CodeDeploy는 AWS에서 이 두 전략을 EC2, Lambda, ECS에 걸쳐 일관된 �
 | Lambda | ❌ | ✅ (Alias weighted routing) |
 | ECS | ❌ | ✅ (두 Target Group) |
 
+![In-place는 같은 서버군에 새 코드를 덮어써 신구 버전이 잠깐 공존하고, Blue/Green은 완전히 새 서버군을 준비한 뒤 트래픽을 한 번에 넘긴다](/diagrams/dop-c02-w4-inplace-vs-bluegreen.svg)
+
 **핵심 차이**: 롤백 속도. In-place 롤백은 "이전 버전을 다시 배포"하는 과정이라 수분이 걸린다. Blue/Green 롤백은 "트래픽 시프트를 되돌리는 것"이라 수초다. 이 차이가 MTTR에 직접 영향을 준다.
 
 > 💡 **관련 이론**: Blue/Green 배포는 **Two-Phase Commit**의 배포 버전이다. 2PC에서 모든 참여자가 준비됐다는 확인을 받고 나서야 커밋하듯, Blue/Green도 Green 환경이 완전히 준비되고 검증된 후에만 트래픽을 전환한다. 전환 전까지는 언제든 "롤백(abort)"이 가능하다. 이것이 In-place보다 본질적으로 안전한 이유다.

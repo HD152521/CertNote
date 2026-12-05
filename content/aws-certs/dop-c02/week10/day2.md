@@ -42,6 +42,8 @@ aws logs put-subscription-filter \
   --destination-arn arn:aws:lambda:...:function:ErrorRouter
 ```
 
+![Log Group의 Subscription Filter가 매칭된 로그를 Kinesis·Firehose·Lambda·OpenSearch 중 한 목적지로, 또는 다른 계정의 대상으로 실시간 전달한다](/diagrams/dop-c02-w10-subscription-filter-fanout.svg)
+
 대상은 세 가지다. **Lambda**(커스텀 처리 — 에러를 파싱해 Slack으로), **Kinesis Data Streams**(고처리량 팬아웃 — 여러 소비자가 같은 로그를 병렬 소비), **Kinesis Data Firehose**(S3·OpenSearch·Splunk·Datadog로 버퍼링 적재). 어디로 보내느냐로 파이프라인의 성격이 갈린다.
 
 Filter Pattern은 구독·메트릭 필터 공통 문법인데, 이게 의외로 정교하다:

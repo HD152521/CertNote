@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Config auto-remediation: a closed loop</title>
+<desc id="d1">A resource change is recorded as a Configuration Item, a Config Rule evaluates it, a NON_COMPLIANT result triggers an SSM Automation document, and the fix itself creates a new Configuration Item that gets re-evaluated, closing the loop.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="20" y="60" width="140" height="44" rx="6"/><text class="t" x="90" y="86">Resource change</text>
+<rect class="bx" x="200" y="60" width="140" height="44" rx="6"/><text class="t" x="270" y="86">Config Rule eval</text>
+<rect class="bx2" x="380" y="60" width="150" height="44" rx="6"/><text class="t" x="455" y="86">NON_COMPLIANT</text>
+<rect class="bx3" x="570" y="60" width="150" height="44" rx="6"/><text class="t" x="645" y="79">SSM Automation</text><text class="m" x="645" y="95">fixes the resource</text>
+
+<path class="go" d="M160 82 H198"/>
+<path class="go" d="M340 82 H378"/>
+<path class="go" d="M530 82 H568"/>
+<path d="M645 104 C 645 150, 90 150, 90 104" fill="none" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
+<text class="m" x="380" y="150">the fix creates a new Configuration Item — re-evaluated by the same Rule, closing the loop</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" role="img" aria-labelledby="t1 d1">
+<title id="t1">Embedded Metric Format: one log line becomes a metric</title>
+<desc id="d1">An application writes a single JSON line to stdout that carries both the raw data and an EMF metric directive; CloudWatch Logs receives that line and automatically extracts it into a CloudWatch metric, with no separate PutMetricData call.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="148" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="20" y="45" width="170" height="50" rx="6"/>
+<text class="t" x="105" y="65">App stdout</text>
+<text class="m" x="105" y="82">one EMF JSON line</text>
+
+<rect class="bx" x="270" y="45" width="170" height="50" rx="6"/>
+<text class="t" x="355" y="70">CloudWatch Logs</text>
+
+<rect class="bx2" x="520" y="45" width="190" height="50" rx="6"/>
+<text class="t" x="615" y="65">CloudWatch Metric</text>
+<text class="m" x="615" y="82">auto-extracted, no API call</text>
+
+<path class="go" d="M190 70 H268"/>
+<path class="go" d="M440 70 H518"/>
+
+<text class="m" x="380" y="125">log and metric share one timestamp — spotting a latency spike in Logs Insights jumps straight to the same-data metric chart</text>
+</svg>

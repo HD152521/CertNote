@@ -53,6 +53,8 @@ Cold start analysis is core value. **init duration** metric quantifies how much 
 
 We've seen EMF before, but today we dig the most sophisticated part—**multiple dimension sets**. This is EMF's decisive advantage over PutMetricData.
 
+![An app writes one EMF JSON line to stdout; CloudWatch Logs receives that line and automatically extracts it into a CloudWatch metric with no separate API call](/diagrams/dop-c02-w10-emf-flow.svg)
+
 ```json
 {
   "_aws": {

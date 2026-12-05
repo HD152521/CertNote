@@ -64,6 +64,8 @@ aws securityhub enable-organization-admin-account --admin-account-id AUDIT-ACCT
 aws securityhub update-organization-configuration --auto-enable
 ```
 
+![여러 계정·리전의 Finding이 위임 관리자(Audit) 계정의 집계 리전으로 모이고, 거기서 표준이 조직 전체에 일괄 활성화되며 신규 계정이 자동 등록된다](/diagrams/dop-c02-w14-securityhub-aggregation.svg)
+
 ## 멀티 리전 집계 — Region Aggregator
 
 Security Hub는 리전별 서비스다. 여러 리전에 자원이 흩어진 조직은 리전마다 Security Hub 콘솔을 따로 봐야 하는데, 이를 막는 게 **Cross-Region Aggregation**이다. 하나의 **집계 리전(aggregation region)**을 정하고 다른 리전들을 **연결 리전(linked regions)**으로 묶으면, 모든 리전의 Finding이 집계 리전으로 복제되어 한곳에서 보인다.

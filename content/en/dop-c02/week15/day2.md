@@ -10,6 +10,8 @@ All hybrid design starts from one constraint: **On-prem firewalls block inbound.
 
 This is how SSM Agent and CodeDeploy Agent work. Both open outbound HTTPS (443) from DC to AWS, receiving commands and artifacts over that connection. No inbound ports needed — this same philosophy as **bastion-less** ops (SSM Session Manager kills bastion + port 22).
 
+![Push requires AWS to open an inbound connection into the data center, which the firewall blocks by default; Pull has the on-prem agent open an outbound connection out to AWS, which the firewall already allows](/diagrams/dop-c02-w15-pull-vs-push-firewall.svg)
+
 > 💡 **Related theory**: Pull model's advantage flows from distributed systems' **connection directionality** principle. Firewalls are asymmetric by nature — outbound allowed, inbound blocked is the default policy. To manage many nodes behind NAT, the pattern is: nodes connect to center (pull) not center to nodes (push). Message queue consumers pull from broker; IoT devices maintain outbound MQTT; GitOps agents poll Git. Core trade-off: Pull is firewall-friendly, scales well (center doesn't need every node address), but command propagation has polling latency. Push is immediate but needs inbound paths and node inventory. Hybrid almost always chooses Pull.
 
 ## Network Topology — Two Decisions to Reach AWS Without Internet

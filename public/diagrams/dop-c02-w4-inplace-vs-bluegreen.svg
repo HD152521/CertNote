@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<title id="t1">In-place vs Blue/Green deployment</title>
+<desc id="d1">In-place overwrites the same fleet with new code one instance at a time, so old and new versions coexist on different hosts during rollout; Blue/Green provisions a full new fleet and then cuts traffic over, so the switch is near-instant but needs double capacity.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="180" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="190" y="34">In-place</text>
+<rect class="bx" x="60" y="48" width="60" height="36" rx="5"/><text class="m" x="90" y="70" style="font-size:9.5px">v1</text>
+<rect class="bx2" x="130" y="48" width="60" height="36" rx="5"/><text class="m" x="160" y="70" style="font-size:9.5px">v2</text>
+<rect class="bx2" x="200" y="48" width="60" height="36" rx="5"/><text class="m" x="230" y="70" style="font-size:9.5px">v2</text>
+<rect class="bx" x="270" y="48" width="60" height="36" rx="5"/><text class="m" x="300" y="70" style="font-size:9.5px">v1</text>
+<text class="m" x="190" y="100">same fleet, updated in waves — v1/v2 coexist mid-rollout</text>
+<text class="m" x="190" y="130">rollback = redeploy v1 to the same hosts (slow)</text>
+<text class="m" x="190" y="160">no extra capacity needed</text>
+
+<text class="t" x="570" y="34">Blue/Green</text>
+<rect class="bx" x="440" y="48" width="100" height="36" rx="5"/><text class="m" x="490" y="70">Blue (v1) — live</text>
+<rect class="bx3" x="600" y="48" width="100" height="36" rx="5"/><text class="m" x="650" y="70">Green (v2) — new</text>
+<text class="m" x="570" y="100">full new fleet provisioned, traffic shifts all at once</text>
+<text class="m" x="570" y="130">rollback = shift traffic back to Blue (seconds)</text>
+<text class="m" x="570" y="160">needs 2x capacity during the overlap window</text>
+</svg>

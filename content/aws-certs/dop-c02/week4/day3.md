@@ -68,6 +68,8 @@ aws lambda update-alias \
   # routing-config 없음 → Version 6: 100%
 ```
 
+![$LATEST는 최신 코드를 따라다니는 가변 포인터이고, publish-version으로 만든 Version은 불변 스냅샷이며, Alias는 최대 2개 Version에 가중치를 나눠 거는 하나의 이름 있는 포인터다](/diagrams/dop-c02-w4-lambda-version-alias.svg)
+
 **핵심 제약 사항:**
 - 한 Alias에서 `routing-config`로 추가할 수 있는 Version은 **단 하나**
 - Primary(function-version) + Secondary(routing-config) = 최대 2개 Version

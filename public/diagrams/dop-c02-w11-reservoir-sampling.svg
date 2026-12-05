@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" role="img" aria-labelledby="t1 d1">
+<title id="t1">X-Ray reservoir sampling: guaranteed rate then fixed rate</title>
+<desc id="d1">Each second, the first requests up to the reservoir size are sampled at 100 percent; once the reservoir is used up, any further requests that same second are sampled only at the fixed rate percentage.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .bx2{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="148" rx="8"/>
+
+<text class="m" x="380" y="26">one second of traffic</text>
+<rect class="bx" x="40" y="40" width="260" height="50" rx="6"/>
+<text class="t" x="170" y="68">reservoir — 100% sampled</text>
+
+<rect class="bx2" x="320" y="40" width="400" height="50" rx="6"/>
+<text class="t" x="520" y="68">overflow — sampled at fixed rate %</text>
+
+<text class="m" x="380" y="115">once the reservoir quota for this second is used, only a percentage of the rest is kept — guaranteed minimum + bounded cost on bursts</text>
+</svg>

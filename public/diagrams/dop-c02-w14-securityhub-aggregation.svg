@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Security Hub multi-account, multi-region aggregation</title>
+<desc id="d1">Each member account and region sends its findings up to one delegated administrator (Audit) account's aggregation region, so standards get enabled consistently and a single dashboard shows the whole organization's posture.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="30" y="25" width="150" height="40" rx="6"/><text class="t" x="105" y="49" style="font-size:10.5px">Account A · region 1</text>
+<rect class="bx" x="30" y="75" width="150" height="40" rx="6"/><text class="t" x="105" y="99" style="font-size:10.5px">Account B · region 1</text>
+<rect class="bx" x="30" y="125" width="150" height="40" rx="6"/><text class="t" x="105" y="149" style="font-size:10.5px">Account B · region 2</text>
+
+<rect class="bx2" x="520" y="60" width="210" height="60" rx="6"/>
+<text class="t" x="625" y="84">Delegated Admin</text>
+<text class="m" x="625" y="100">(Audit) aggregation region</text>
+
+<path class="go" d="M180 45 L518 75"/>
+<path class="go" d="M180 95 H518"/>
+<path class="go" d="M180 145 L518 105"/>
+
+<text class="m" x="380" y="30">standards auto-enabled org-wide · new accounts auto-registered</text>
+</svg>

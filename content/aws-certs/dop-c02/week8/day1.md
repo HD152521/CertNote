@@ -12,6 +12,8 @@ CloudFormation을 처음 쓸 때는 한 파일에 모든 걸 욱여넣는다. VP
 
 **Cross-Stack**은 독립 스택 간의 약결합(loose coupling)이다. 네트워크 스택이 `Outputs.Export.Name`으로 값을 게시하면 앱 스택이 `!ImportValue Network-VpcId`로 받아온다. 두 스택은 완전히 독립적인 라이프사이클을 가져서 따로 배포·업데이트·삭제할 수 있다. 대신 값을 주고받는 "계약(contract)"이 Export 이름이라는 전역 네임스페이스에 묶이는데, 이게 다음에 볼 함정의 시작점이다.
 
+![Nested Stack은 부모가 TemplateURL로 자식을 소유해 라이프사이클이 하나로 묶이고, Cross-Stack은 Export/ImportValue라는 이름 계약으로만 이어진 독립 스택 둘이다](/diagrams/dop-c02-w8-nested-vs-crossstack.svg)
+
 > 결합도-응집도 원칙은 Edward Yourdon과 Larry Constantine의 1979년 책 *Structured Design*에서 정형화됐고, 이후 Robert Martin의 SOLID 원칙(특히 Single Responsibility, Interface Segregation)으로 이어진다. CloudFormation의 Nested vs Cross-Stack 선택은 본질적으로 같은 트레이드오프다. Nested는 한 트랜잭션으로 묶어 일관성을 얻지만 변경 영향을 격리하지 못한다. Cross-Stack은 격리를 얻지만 Export 이름이라는 명시적 계약을 관리해야 한다. Kubernetes의 Helm umbrella chart(Nested)와 Helm dependencies + separate releases(Cross)도 정확히 같은 축에 놓인다.
 
 > CloudFormation은 내부적으로 스택을 "리소스의 트랜잭션 단위"로 본다. Nested Stack에서 자식 스택 하나가 실패하면 **부모 스택 전체가 롤백**된다(`UPDATE_ROLLBACK_IN_PROGRESS`). 즉 50개 자식 중 49번째가 실패하면 앞의 48개까지 모두 이전 상태로 되돌아간다. 이게 강결합의 비용이다. 반면 Cross-Stack은 앱 스택이 실패해도 네트워크 스택은 그대로다. 대규모 환경에서는 "장애 폭발 반경(blast radius)"을 줄이기 위해 도메인별로 스택을 쪼개는 게 일반적이다.

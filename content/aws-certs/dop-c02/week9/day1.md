@@ -12,6 +12,8 @@ SSM의 모든 기능은 인스턴스 안에서 도는 **SSM Agent**라는 작은
 
 SSM Agent는 정반대로 간다. 에이전트가 주기적으로 SSM 서비스 엔드포인트(`ssm`, `ssmmessages`, `ec2messages`)로 **아웃바운드 HTTPS 롱폴링**을 건다. "나한테 시킬 일 있어?"라고 물으면 SSM 서비스가 큐에 쌓인 명령을 응답으로 돌려준다. 인스턴스는 인바운드 포트를 단 하나도 열 필요가 없다. 보안 그룹의 인바운드 규칙이 완전히 비어 있어도 SSM은 동작한다. 이게 Session Manager가 22번 포트 없이 셸을 띄울 수 있는 근본 이유다.
 
+![SSH는 관리 서버가 대상 인스턴스로 인바운드 포트를 열어 명령을 밀어넣고, SSM Agent는 인스턴스가 SSM 서비스로 아웃바운드 롱폴링을 걸어 명령을 끌어온다](/diagrams/dop-c02-w9-ssm-agent-pull.svg)
+
 > push vs pull은 분산 시스템에서 오래된 주제다. 모니터링에서 Prometheus(pull)와 StatsD/푸시게이트웨이(push)의 대립, 구성 관리에서 Puppet/Chef의 에이전트가 마스터로 체크인하는 pull 모델이 같은 축이다. pull 모델의 핵심 장점은 **방화벽 친화성(아웃바운드만 필요)**과 **자기 등록(self-registration)** — 새 노드가 알아서 중앙에 연결하므로 중앙이 모든 노드 IP를 사전에 알 필요가 없다. SSM은 이 pull 모델을 선택해 "인바운드 0개"라는 강력한 보안 자세를 얻었다.
 
 > SSM Agent가 통신하려면 세 가지가 모두 갖춰져야 한다. (1) **에이전트 자체** — Amazon Linux 2/2023, 최신 Ubuntu, Windows Server 공식 AMI에는 2017년 이후 기본 포함. (2) **IAM Instance Profile** — `AmazonSSMManagedInstanceCore` 관리형 정책이 붙은 역할. 이게 없으면 에이전트가 SSM API를 호출할 권한이 없어 "managed instance"로 등록조차 안 된다. (3) **네트워크 경로** — 퍼블릭 서브넷이면 인터넷 게이트웨이로, 프라이빗이면 NAT 게이트웨이로, 완전 격리 환경이면 `ssm`/`ssmmessages`/`ec2messages` 세 개의 VPC 인터페이스 엔드포인트로 SSM 엔드포인트에 닿아야 한다. 셋 중 하나라도 빠지면 인스턴스가 "관리 대상" 목록에 안 뜬다. 디버깅의 첫 단계는 항상 이 세 가지 체크다.

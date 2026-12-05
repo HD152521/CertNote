@@ -12,6 +12,8 @@ CodeBuild의 기본 빌드 컨테이너는 퍼블릭 인터넷에 연결된다. 
 
 CodeBuild가 VPC 모드로 실행되면, 빌드 시작 시점에 지정된 서브넷에 **ENI(Elastic Network Interface)**를 동적으로 생성한다. 빌드 컨테이너는 이 ENI를 통해 VPC 내부 리소스에 접근한다. 빌드가 끝나면 ENI는 삭제된다.
 
+![CodeBuild가 프라이빗 서브넷에 ENI를 만들어 RDS/Artifactory에 직접 접근하거나, NAT Gateway로 인터넷에 나가거나, VPC Endpoint로 S3/ECR에 접근한다](/diagrams/dop-c02-w3-vpc-codebuild-network.svg)
+
 **VPC 모드가 필요한 상황:**
 - 프라이빗 서브넷의 RDS/ElastiCache/EFS 접근
 - Direct Connect/VPN으로 연결된 온프레미스 Nexus/Artifactory

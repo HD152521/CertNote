@@ -129,6 +129,8 @@ export class OrdersStack extends cdk.Stack {
 }
 ```
 
+![CDK 코드가 메모리에 Construct Tree를 만들고, cdk synth가 이를 CloudFormation 템플릿으로 렌더링한 뒤 cdk deploy가 그 템플릿으로 스택을 배포한다](/diagrams/dop-c02-w7-cdk-synth-flow.svg)
+
 이 코드의 가장 흥미로운 줄은 `table.grantReadData(getOrder)`다. SAM Policy Template과 비교하면 차이가 보인다.
 
 | 측면 | SAM Policy Template | CDK grant 메서드 |

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">SAM Transform: macro expansion into CloudFormation</title>
+<desc id="d1">A SAM template's pseudo-resources are rewritten by the Transform macro into several real CloudFormation resources before the engine ever sees them, so SAM inherits CloudFormation's rollback, drift detection, and change sets for free.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<rect class="bx" x="20" y="55" width="150" height="50" rx="6"/>
+<text class="t" x="95" y="75">SAM template</text>
+<text class="m" x="95" y="92">AWS::Serverless::Function</text>
+
+<rect class="bx" x="220" y="55" width="150" height="50" rx="6"/>
+<text class="t" x="295" y="75">Transform macro</text>
+<text class="m" x="295" y="92">Lambda rewrites template</text>
+
+<rect class="bx2" x="420" y="55" width="170" height="50" rx="6"/>
+<text class="t" x="505" y="73">6-8 real CFN</text>
+<text class="t" x="505" y="88">resources</text>
+
+<rect class="bx2" x="640" y="55" width="100" height="50" rx="6"/>
+<text class="t" x="690" y="80">Stack</text>
+
+<path class="go" d="M170 80 H218"/>
+<path class="go" d="M370 80 H418"/>
+<path class="go" d="M590 80 H638"/>
+
+<text class="m" x="380" y="30">runs before the CFN engine ever evaluates the template</text>
+<text class="m" x="380" y="135">sam deploy = sam build (upload code to S3) + aws cloudformation deploy</text>
+</svg>
