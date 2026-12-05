@@ -106,6 +106,8 @@ Two questions are enough to leave one answer.
 - A serverless endpoint that has been idle may incur a warm-up time (cold start) when it receives its first request. If you are very sensitive to latency, real-time is the right choice.
 - The cue that separates asynchronous from batch transform is **the shape in which requests arrive**. If users upload items one at a time, it is asynchronous; if you run what has piled up in a warehouse all at once, it is batch.
 
+![Asking whether an answer is needed right now: steady traffic goes to real-time, occasional/irregular traffic to serverless; otherwise, asking whether the data has already piled up: piled-up data goes to batch transform, one-at-a-time large/slow requests go to asynchronous](/diagrams/aif-c01-w4-deploy-options.svg)
+
 ## So When Is It Bedrock and When Is It SageMaker?
 
 This distinction is the core of today.
@@ -128,6 +130,8 @@ The decision criterion is simple. **"Is an existing huge model enough (Bedrock)"
 - "You cannot change the model at all in Bedrock" → No. Bedrock also has fine-tuning and distillation. The difference is **how deeply you control it**. If you must decide the training code, the algorithm, and even the instances yourself, it is SageMaker.
 - "It is managed, so the cost is minimized automatically" → No. Endpoints and notebooks you leave on are billed even when not in use.
 - "Even numeric prediction on tabular data is better with an FM these days" → The exam asks the opposite. Prediction under regulation, explainability, or operational constraints may suit a traditional ML model, and SageMaker is the stage for that.
+
+![Bedrock is like ordering a finished dish — broad managed scope, low control; SageMaker is like a shared kitchen where you bring your own ingredients and recipe — high control, with data, algorithm, and deployment on you](/diagrams/en/aif-c01-w4-bedrock-vs-sagemaker.svg)
 
 ## Where the Costs Come From
 

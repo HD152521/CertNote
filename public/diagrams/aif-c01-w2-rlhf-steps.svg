@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t5 d5">
+<title id="t5">RLHF는 어떤 순서로 진행되나</title>
+<desc id="d5">모범 답안 수집과 지도 학습 미세조정 다음, 사람이 여러 답에 순위를 매겨 보상 모델을 학습하고, 그 보상 모델의 점수가 높아지는 방향으로 언어 모델을 조정한다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.55}
+  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+
+<rect class="bx" x="20" y="50" width="160" height="60" rx="6"/><text class="l" x="100" y="72">① 모범 답안 수집</text><text class="m" x="100" y="90">사람이 좋은 답 작성</text>
+<rect class="bx" x="210" y="50" width="160" height="60" rx="6"/><text class="l" x="290" y="72">② 지도 학습 SFT</text><text class="m" x="290" y="90">모범 답안으로 미세조정</text>
+<rect class="bx2" x="400" y="50" width="160" height="60" rx="6"/><text class="l" x="480" y="72">③ 응답 순위</text><text class="m" x="480" y="90">사람이 선호 비교 → 보상 모델</text>
+<rect class="bx" x="590" y="50" width="150" height="60" rx="6"/><text class="l" x="665" y="72">④ 정책 조정</text><text class="m" x="665" y="90">보상 점수 ↑ 방향으로</text>
+
+<line x1="180" y1="80" x2="210" y2="80" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="370" y1="80" x2="400" y2="80" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="560" y1="80" x2="590" y2="80" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
+
+<text class="m" x="380" y="135">핵심은 ③ — 사람이 모든 답을 채점할 수 없으니, 취향을 흉내 내는 채점기(보상 모델)가 대신 점수를 준다</text>
+<text class="m" x="380" y="155">Week 1 강화학습과 차이: 보상을 환경이 아니라 사람 평가에서 배운 모델이 준다</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker></defs>
+</svg>

@@ -34,6 +34,8 @@ User: "Seoul"
 
 > 💡 **Related theory**: Lex provides **NLU (natural language understanding)** that understands voice/text input, along with conversation management. The clue "I want to build a conversational bot that handles customer inquiries" is the Lex signal. It can be confused with Bedrock Agents, but Lex is strong at building structured, intent/slot-based conversation bots, whereas Bedrock Agents is strong at performing multi-step tasks more flexibly through FM reasoning.
 
+![Lex detects the intent from the user's utterance and fills the needed slots; if a slot is empty it asks for it, and once all slots are filled it calls Lambda to carry out the actual task](/diagrams/en/aif-c01-w4-lex-intent-slot.svg)
+
 ## Kendra: Smart Internal Enterprise Search
 
 **Amazon Kendra** is a machine learning-based **enterprise search** service. It indexes documents scattered across the internal wiki, PDFs, SharePoint, S3, and so on, and when an employee asks a question in natural language, it finds where the accurate answer is.

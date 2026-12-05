@@ -40,6 +40,8 @@ Applying the same principle to a single generative AI application looks like thi
 - AWS states that in Bedrock, model providers cannot access customers' prompts and responses. This is because the model is copied into an account operated by the Bedrock service team and runs there, and the model provider cannot access that account.
 - AWS explains that when you fine-tune a model, it is built on a **private copy** of the base model, and that data is neither shared with the model provider nor used to improve the base model.
 
+![AWS is responsible for servers, GPUs, and Bedrock's own availability; the customer is responsible for IAM policy, what goes into prompts, knowledge-base access, Guardrails configuration, and reviewing call logs](/diagrams/en/aif-c01-w5-shared-responsibility-bedrock.svg)
+
 ## IAM Least Privilege: Only as Much as Needed
 
 **IAM (Identity and Access Management)** controls "who can do what." In AI/ML too, the core principle is **Least Privilege**.
@@ -124,6 +126,8 @@ By default, AWS service APIs are accessed through public endpoints. When handlin
 | Can they substitute for each other | No | No | No | No |
 
 - The four are defenses at different layers. Options like "we use PrivateLink, so encryption is not needed" and "we encrypted, so permissions can be broad" are both wrong.
+
+![By default, traffic goes from the VPC over the public internet to a public endpoint; with PrivateLink, an interface endpoint inside the VPC connects directly to Bedrock without crossing the internet](/diagrams/aif-c01-w5-privatelink-path.svg)
 
 ## New Threats Arising in Generative AI
 

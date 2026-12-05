@@ -83,6 +83,8 @@ In this way Guardrails takes charge of both **safety** (blocking harmful output)
 
 As a hypothetical case, a bank built a customer service chatbot on Bedrock. With Guardrails it ① automatically masked account numbers and national ID numbers that customers typed in (PII filter), ② blocked requests like "recommend an investment stock" as a denied topic because of regulatory risk, and ③ blocked profanity and discriminatory remarks with the content filter. Even when the model was swapped out, this policy stayed in place, so the safety standard could be applied consistently.
 
+![User input passes through Guardrails' input filter before reaching the FM, and the FM's response passes back through Guardrails' output filter before reaching the user](/diagrams/aif-c01-w5-guardrails-flow.svg)
+
 ## AI Service Cards: Public Documents for Transparency
 
 **AWS AI Service Cards** are documents that AWS publishes about its own AI services (for example, Amazon Rekognition and Textract). Each card contains the service's **recommended use cases, design choices, considerations on fairness and accuracy, limitations, and guidance for responsible use**.
@@ -126,6 +128,8 @@ Even for the same tool, knowing "when to use it" prevents confusion.
 - **Amazon A2I** is the service that implements the Human-in-the-Loop you learned yesterday. It sends predictions with low model confidence, or randomly sampled predictions, to human reviewers. For common cases such as Textract document extraction and Rekognition inappropriate-image detection, there are prebuilt review workflows.
 
 > ⚠️ **Trap**: AWS documentation notes that SageMaker Clarify, SageMaker Model Monitor, and Amazon A2I are no longer open to new customers, while existing customers can keep using them. That does not mean the division of roles among these names has vanished from the exam. What the exam asks about is the pairing of roles: "bias measurement and explanation = Clarify, post-deployment monitoring = Model Monitor, human review = A2I."
+
+![AI Service Cards handle the selection stage, SageMaker Clarify handles before/after training, Model Cards handle before deployment, Model Monitor handles traditional ML in operation, Guardrails handles generative AI in operation, and A2I handles human review](/diagrams/en/aif-c01-w5-tools-on-lifecycle.svg)
 
 ## Telling Apart the Confusing Pairs
 

@@ -136,6 +136,8 @@ We'll grasp only the flow, without equations.
 - Step ③ is the key. Since people cannot score every answer one by one, we build a **scorer that imitates human taste** (the reward model) and have that scorer give the scores instead.
 - Connecting this to the reinforcement learning of Week 1, the difference is that the reward is given not by the environment but by **a model that learned from human evaluations**.
 
+![After collecting model answers and fine-tuning with supervised learning, people rank several answers to train a reward model, then the language model is adjusted to raise the reward model's score](/diagrams/en/aif-c01-w2-rlhf-steps.svg)
+
 ## HITL Does Not Mean "People See Everything"
 
 - If people review every prediction, automation is pointless. The actual design is **deciding the conditions for which cases get sent to people**.

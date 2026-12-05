@@ -126,6 +126,8 @@ By analogy: a prompt is writing a good **work instruction sheet** for a new empl
 
 As a hypothetical case, a legal advisory startup initially considered fine-tuning a model right away for "more accurate answers." The cost estimate came to tens of millions of won. On a consultant's advice, they first tried prompt engineering (role assignment + a fixed output format + Few-shot examples) and RAG using the company's own case law, and most of the target quality was met. Fine-tuning was never needed in the end. "Cheap methods first, expensive methods later" is the golden rule of generative AI practice.
 
+![Prompt engineering is lowest cost and never changes model weights, RAG is mid-cost and attaches outside knowledge without changing weights, and fine-tuning is highest cost and changes the model's weights themselves](/diagrams/en/aif-c01-w3-prompt-ft-rag-ladder.svg)
+
 ## Limits of Prompt Engineering
 
 Prompts are not omnipotent. Knowing the limits matters both for the AIF exam and in practice.

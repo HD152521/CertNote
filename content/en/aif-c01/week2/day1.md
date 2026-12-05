@@ -96,6 +96,8 @@ They say most of the time in an ML project goes into data preparation. As the ma
 
 Tomorrow we take a deep look at "data" itself, the fuel of this lifecycle. We will cover the difference between structured and unstructured data, why data is split into three sets, and why data quality determines everything.
 
+![Six stages — collection, preparation, training, evaluation, deployment, monitoring — form one loop, and when monitoring detects degraded performance it goes back to collection](/diagrams/en/aif-c01-w2-lifecycle-loop.svg)
+
 ## 📖 Glossary
 
 - **ML lifecycle**: The repeating loop in which you collect data, build and deploy a model, monitor it, and then return to the data.

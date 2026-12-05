@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t16 d16">
+<title id="t16">Placing the Tools by Lifecycle Stage</title>
+<desc id="d16">At selection use AI Service Cards; before/after training use SageMaker Clarify; before deployment use Model Cards; in operation, traditional ML uses Model Monitor, generative AI uses Guardrails, and human review uses A2I.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .l{fill:#adbac7;font:600 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 8.7px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<line x1="20" y1="110" x2="740" y2="110" stroke="#373e47" stroke-width="1.5"/>
+
+<circle cx="60" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="60" y="130">Select</text><rect class="bx" x="20" y="40" width="80" height="50" rx="5"/><text class="l" x="60" y="60">Service Cards</text><text class="m" x="60" y="76">check fit/limits</text>
+<circle cx="170" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="170" y="130">Pre-training</text><rect class="bx" x="130" y="40" width="80" height="50" rx="5"/><text class="l" x="170" y="60">Clarify</text><text class="m" x="170" y="76">bias measure</text>
+<circle cx="280" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="280" y="130">Post-training</text><rect class="bx" x="240" y="40" width="80" height="50" rx="5"/><text class="l" x="280" y="60">Clarify</text><text class="m" x="280" y="76">explainability</text>
+<circle cx="390" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="390" y="130">Pre-deploy</text><rect class="bx" x="350" y="40" width="80" height="50" rx="5"/><text class="l" x="390" y="60">Model Cards</text><text class="m" x="390" y="76">documentation</text>
+<circle cx="500" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="500" y="130">Ops (trad. ML)</text><rect class="bx" x="460" y="40" width="80" height="50" rx="5"/><text class="l" x="500" y="60">Model Monitor</text><text class="m" x="500" y="76">drift watch</text>
+<circle cx="610" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="610" y="130">Ops (genAI)</text><rect class="bx" x="570" y="40" width="80" height="50" rx="5"/><text class="l" x="610" y="60">Guardrails</text><text class="m" x="610" y="76">I/O filter</text>
+<circle cx="700" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="700" y="130">Human review</text><rect class="bx" x="660" y="40" width="80" height="50" rx="5"/><text class="l" x="700" y="60">A2I</text><text class="m" x="700" y="76">low-confidence</text>
+
+<text class="m" x="380" y="160">Bedrock Model Evaluation (for choosing a generative model) sits off this timeline — it judges FM response quality</text>
+</svg>

@@ -24,6 +24,8 @@ The core intuition: **the higher up you go, the easier it is and the less contro
 
 > 💡 **Related theory**: AWS's design philosophy is "the customer chooses the level of abstraction they want." If you want to add a capability quickly, use a finished AI service; to assemble a generative app, use Bedrock; to control a custom model, use SageMaker. The key is reading which layer the clues in the exam question (expertise, control, willingness to manage infrastructure) point to.
 
+![The top layer of finished AI services is easy with little control, the middle layer of generative AI/assistants (Bedrock, Amazon Q) is in between, and the bottom ML platform layer (SageMaker) is harder with greater control](/diagrams/aif-c01-w4-three-layers.svg)
+
 ## The Core Purpose-Mapping Table (Must Memorize)
 
 | Task/scenario | Answer service |
@@ -89,6 +91,8 @@ Instead of memorizing the mapping table whole, if you internalize the order of t
 - If you skip ①, you get it wrong. This is where the mistake of seeing "review sentiment classification" and going straight to Bedrock comes from. If a finished service exists for a defined task, it is the "least effort" answer.
 - In ③, the signals for "generation" are words like summarize, draft, conversation, and question answering. Classification, extraction, and detection are not generation.
 - The signals for ④ are staff and time. "A development team builds a custom app" means Bedrock, and "employees use it right away with no development" means Amazon Q.
+
+![If it's one defined task, pick a finished service by input type; if not, ask whether it's generation/open-ended — if so, Bedrock for building it yourself, Amazon Q for using it right away; otherwise a custom prediction model means SageMaker](/diagrams/aif-c01-w4-service-decision-tree.svg)
 
 ## New Perspective 1: Who Takes On What
 

@@ -26,6 +26,8 @@ The Bedrock and SageMaker we have seen so far were services that deal with "the 
 
 This table is the core of today. The trick for memorizing it is to look first at **what the input is**. Photos and video mean Rekognition, paperwork means Textract, writing means Comprehend or Translate, sound means Transcribe, and turning writing into sound means Polly.
 
+![Images/video go to Rekognition, documents go to Textract, text analysis goes to Comprehend, speech becomes text via Transcribe and text becomes speech via Polly, and text translation is handled by Translate](/diagrams/aif-c01-w4-service-io-map.svg)
+
 ## Rekognition: Eyes That See Images and Video
 
 **Amazon Rekognition** is a computer vision service that analyzes images and video.
