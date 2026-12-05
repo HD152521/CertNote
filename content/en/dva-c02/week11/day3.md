@@ -48,6 +48,8 @@ kinesis.put_record(
 )
 ```
 
+![Hashing the partition key picks a shard; the same key always lands on the same shard, preserving order, while other keys spread across shards for parallelism](/diagrams/dva-c02-w11-kinesis-shards.svg)
+
 > ⚠️ **Trap**: Poor partition key design creates a **hot shard**. For example, if you give every record the same partition key, they all pile onto one shard, and even though the other shards sit idle, that one shard is capped at 1 MB/s and raises `ProvisionedThroughputExceededException`. On the exam, the symptom "only a specific shard is throttled" is a clue pointing to a skewed partition key. The fix is to design keys so they are spread evenly (high cardinality). It is the same structure as DynamoDB's hot partition problem; both are common pitfalls of "systems that distribute by key hash."
 
 With classic reads, "all consumers share 2 MB/s." With 3 consumers, each can read only about 0.67 MB/s, and since they all poll `GetRecords`, latency stretches from 200 ms to several seconds. **Enhanced Fan-Out (EFO)** gives each consumer a dedicated 2 MB/s pipe via HTTP/2 **push**. Even as consumers increase, they don't take throughput from one another, and latency drops to about 70 ms. The cost is money (per consumer-shard hour plus data transfer). The answer to a scenario like "multiple consumers need to read the same stream with low latency" is EFO. The shift from pull (classic) to push (EFO) is in the same vein as SQS polling versus SNS push.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t12 d12">
+<title id="t12">CloudWatch alarm state machine: it moves between OK, ALARM, and INSUFFICIENT_DATA</title>
+<desc id="d12">Crossing the threshold moves OK to ALARM, and recovering moves it back to OK. When no metric data arrives, the alarm cannot be evaluated at all and enters INSUFFICIENT_DATA.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bxok{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .bxal{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .bxin{fill:#768390;fill-opacity:.12;stroke:#768390;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<rect class="bxok" x="310" y="30" width="140" height="48" rx="24"/><text class="l" x="380" y="58">OK</text>
+<rect class="bxal" x="80" y="120" width="140" height="48" rx="24"/><text class="l" x="150" y="148">ALARM</text>
+<rect class="bxin" x="540" y="120" width="180" height="48" rx="24"/><text class="l" x="630" y="148" style="font-size:11px">INSUFFICIENT_DATA</text>
+<path d="M 330 78 Q 230 100 180 120" fill="none" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="230" y="100">threshold breached N times in a row</text>
+<path d="M 180 120 Q 260 100 330 78" fill="none" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<text class="m" x="290" y="118">back to normal</text>
+<path d="M 430 78 Q 520 100 580 120" fill="none" stroke="#768390" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a3)"/>
+<text class="m" x="540" y="100">data stops arriving</text>
+<path d="M 580 120 Q 500 100 430 78" fill="none" stroke="#768390" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a3)"/>
+<text class="m" x="480" y="118">data resumes</text>
+<text class="m" x="380" y="192">Actions (Auto Scaling, SNS) fire exactly at the moment of a state transition</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390" fill-opacity=".8"/></marker>
+</defs>
+</svg>

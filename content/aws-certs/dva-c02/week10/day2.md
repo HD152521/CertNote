@@ -33,6 +33,8 @@ X-Amzn-Trace-Id: Root=1-5e1b4151-5ac6c58dc39a6d6c2c8e4b21;Parent=53995c3f42cd8ad
 
 `Root`은 이 요청 전체의 trace ID, `Parent`는 직전 span의 ID, `Sampled`는 "이 요청을 추적할지" 여부다. 서비스 A가 B를 호출할 때 이 헤더를 같이 보내면, B는 자기 span의 부모가 A의 어느 span인지 알고 같은 trace에 자기 기록을 붙인다. `Sampled=1`도 함께 전파되므로 한 요청은 처음 진입점에서 추적 여부가 결정되면 그 결정이 끝까지 일관되게 유지된다. 절반만 추적된 반쪽짜리 trace가 생기지 않는다.
 
+![X-Amzn-Trace-Id 헤더가 Root, Parent, Sampled 값을 담아 서비스 경계를 넘어 전파된다](/diagrams/dva-c02-w10-xray-trace-propagation.svg)
+
 `patch_all()`이 하는 일이 바로 이 전파의 자동화다. X-Ray SDK는 boto3·requests 같은 라이브러리를 몽키패칭해, 애플리케이션이 외부 호출을 할 때마다 trace 헤더를 자동으로 주입하고 subsegment를 연다. 개발자가 모든 호출마다 수동으로 헤더를 넣지 않아도 되는 이유다. 이 "라이브러리 자동 계측(auto-instrumentation)"은 분산 추적 도입의 가장 큰 실용적 장벽인 "수천 개의 호출 지점을 일일이 고칠 수 없다"는 문제를 우회한다. OpenTelemetry도 같은 방식의 자동 계측 에이전트를 제공한다.
 
 > ⚠️ **함정**: ALB는 X-Ray를 지원하지 않는다. ALB는 trace 헤더를 *통과(pass-through)* 시킬 뿐 자기 span을 만들지 않으므로 서비스 맵에 노드로 나타나지 않는다. 추적이 의미 있게 시작되는 진입점은 **API Gateway**(스테이지에서 X-Ray 활성화)부터다. 시험에서 "ALB 뒤 요청 지연을 X-Ray로 추적"이 보이면, ALB 자체는 추적 대상이 아니라는 점을 함정으로 깐다.

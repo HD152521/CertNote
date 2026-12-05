@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t17 d17">
+<title id="t17">ECS separates the control plane (AWS managed) from the data plane (EC2 or Fargate)</title>
+<desc id="d17">The control plane is fully managed by AWS and decides scheduling and desired count. The data plane is where containers actually run — either EC2 you operate yourself or Fargate, which AWS operates for you.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .bx2{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="bx" x="200" y="25" width="360" height="42" rx="6"/>
+<text class="l" x="380" y="51">Control Plane (fully AWS-managed)</text>
+<line x1="380" y1="67" x2="380" y2="88" stroke="#768390" stroke-width="1.2" marker-end="url(#a1)"/>
+<text class="m" x="380" y="80" style="font-size:9px">maintains desired count</text>
+<rect class="bx2" x="60" y="95" width="290" height="55" rx="6"/>
+<text class="l" x="205" y="118">Data Plane — EC2</text>
+<text class="m" x="205" y="136" style="font-size:9px">You operate the instances directly</text>
+<rect class="bx3" x="410" y="95" width="290" height="55" rx="6"/>
+<text class="l" x="555" y="118">Data Plane — Fargate</text>
+<text class="m" x="555" y="136" style="font-size:9px">AWS runs each task in a Firecracker microVM</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

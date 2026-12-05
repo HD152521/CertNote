@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t4 d4">
+<title id="t4">Lambda execution environment lifecycle: INIT → INVOKE (repeated) → SHUTDOWN</title>
+<desc id="d4">On a cold start, INIT initializes the runtime and code once. A reused warm execution environment repeats only INVOKE, and after a period of no calls, SHUTDOWN reclaims the environment.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .bx3{fill:#768390;fill-opacity:.12;stroke:#768390;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<text class="m" x="380" y="26">Cold start (first time only)</text>
+<rect class="bx" x="40" y="40" width="140" height="48" rx="6"/>
+<text class="l" x="110" y="68">INIT</text>
+<rect class="bx2" x="220" y="40" width="130" height="48" rx="6"/>
+<text class="l" x="285" y="68">INVOKE</text>
+<rect class="bx2" x="380" y="40" width="130" height="48" rx="6"/>
+<text class="l" x="445" y="68">INVOKE</text>
+<rect class="bx2" x="540" y="40" width="130" height="48" rx="6"/>
+<text class="l" x="605" y="68">INVOKE</text>
+<line x1="180" y1="64" x2="220" y2="64" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="350" y1="64" x2="380" y2="64" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="510" y1="64" x2="540" y2="64" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="300" y="106">Warm start — same environment reused, INIT skipped</text>
+<rect class="bx3" x="590" y="130" width="130" height="36" rx="6"/>
+<text class="l" x="655" y="153" style="font-size:11px">SHUTDOWN</text>
+<line x1="655" y1="88" x2="655" y2="130" stroke="#768390" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#a1)"/>
+<text class="m" x="400" y="150">No calls for a while (minutes to an hour) → environment reclaimed</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

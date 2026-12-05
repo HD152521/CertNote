@@ -160,6 +160,8 @@ Clearly separating each phase's responsibility is a good pattern.
 | `build` | Actual compile, bundle, image build | Build fails, post_build **still runs** |
 | `post_build` | Push, tag, Slack notification, artifact metadata generation | Build fails marked |
 
+![install, pre_build, and build run in order; post_build always runs even if build fails](/diagrams/dva-c02-w8-buildspec-phases.svg)
+
 > ⚠️ **Trap**: The point that `build` phase failure still runs `post_build` comes up once per exam. This behavior enables "Slack notification on build failure" to be handled in `post_build`, but conversely, a push command written assuming "build success" can malfunction. In `post_build` it is a safe pattern to always check the `CODEBUILD_BUILD_SUCCEEDING` environment variable (0/1) and branch accordingly.
 
 ```bash

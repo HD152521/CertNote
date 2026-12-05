@@ -110,6 +110,8 @@ When the application makes a request to the cache library, **the cache library a
 | Read-Through | Weak | Low | High | ★★ |
 | Refresh-Ahead | Strong | Medium | Medium | ★ |
 
+![Lazy Loading reads the DB only on a cache miss, while Write-Through updates the DB and cache together on every write](/diagrams/dva-c02-w7-caching-strategies.svg)
+
 The reason cache invalidation is hard is that **when a distributed system's source of truth is replicated in multiple places, propagating a change consistently to every replica is inherently a distributed consensus problem.** In an ElastiCache + RDS combination, the trap that "data updated with a direct UPDATE on RDS is not refreshed in the cache" leads to real-world incidents. The solutions are ① force every write to go through the application ② publish cache invalidation events through CDC such as DDB Streams/Debezium ③ limit the stale window with a short TTL.
 
 When a popular post's cache expires, thousands of concurrent requests rushing at the DB is called a thundering herd. Facebook introduced a **lease token** mechanism to handle this in its Memcached clusters (the "Scaling Memcache at Facebook" paper, NSDI 2013). A token is issued only to the first miss request, and the other requests wait briefly or use stale data. In Redis, this pattern is implemented with `SET NX EX` (the distributed lock pattern) or a single-flight pattern. Using Lazy Loading naively on its own causes a similar problem at the moment popular content expires.

@@ -32,6 +32,8 @@ ECS를 이해하는 열쇠는 "스케줄링을 결정하는 두뇌"와 "실제 �
 - **제어 평면(control plane)**: AWS가 완전 관리한다. 클러스터 상태를 저장하고, "어떤 태스크를 어느 인스턴스에 둘지" 스케줄링을 결정하며, 서비스의 원하는 개수(desired count)와 실제 개수를 맞춘다. 사용자는 이 부분을 운영하지 않는다.
 - **데이터 평면(data plane)**: 컨테이너가 실제로 실행되는 컴퓨팅이다. 여기가 EC2냐 Fargate냐가 바로 "시작 유형(launch type)"의 갈림길이다.
 
+![제어 평면은 AWS가 완전히 관리하고, 데이터 평면은 EC2를 직접 운영하거나 Fargate에 맡기는 두 가지 선택이 있다](/diagrams/dva-c02-w12-ecs-planes.svg)
+
 핵심 구성 요소는 다음과 같이 계층을 이룬다.
 
 - **클러스터(Cluster)**: 컴퓨팅 자원과 서비스를 담는 논리적 경계.
@@ -118,6 +120,8 @@ awsvpc는 태스크마다 ENI를 쓰므로, 한 서브넷의 가용 IP가 부족
 시점으로 기억하면 명확하다. **executionRole = 시작 전 인프라가 쓰는 권한, taskRole = 실행 중 앱이 쓰는 권한.** 이미지가 ECR에서 안 받아지면 executionRole 문제고, 앱이 DynamoDB에서 AccessDenied를 받으면 taskRole 문제다.
 
 이 분리는 **최소 권한 원칙(Principle of Least Privilege)** 의 깔끔한 적용이다. 만약 한 역할에 ECR pull, 로그 쓰기, DynamoDB 접근을 다 몰아넣으면, 그 컨테이너가 탈취됐을 때 공격자가 ECR과 로그 인프라 권한까지 다 가져간다. 둘을 나누면 "컨테이너 안에서 노출되는 자격 증명"은 taskRole뿐이고(앱이 IMDS 같은 경로로 받는 건 taskRole), executionRole은 컨테이너 바깥의 ECS 에이전트가 쥐고 있어 앱 코드가 접근하지 못한다. 권한의 "폭발 반경(blast radius)"을 줄이는 설계다.
+
+![executionRole은 컨테이너가 뜨기 전 ECS Agent가 쓰고, taskRole은 컨테이너가 뜬 뒤 앱 코드가 AWS 서비스를 호출할 때 쓴다](/diagrams/dva-c02-w12-task-roles.svg)
 
 대표적인 오류 두 가지. (1) Secrets Manager에서 DB 비밀번호를 환경 변수로 주입하도록 태스크 정의에 `secrets`를 넣었는데 **executionRole에 `secretsmanager:GetSecretValue` 권한이 없어** 태스크가 시작조차 안 되는 경우 — 이건 taskRole이 아니라 executionRole 문제다(주입은 시작 시점, 인프라가 한다). (2) 앱이 잘 떴는데 S3 업로드에서 AccessDenied — 이건 taskRole 문제다. 시험에서 "비밀 주입 실패"는 executionRole, "런타임 앱의 AWS 호출 실패"는 taskRole로 가르면 구분할 수 있다.
 

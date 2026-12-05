@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t13 d13">
+<title id="t13">The X-Amzn-Trace-Id header carries the Trace ID and Sampled decision across service boundaries</title>
+<desc id="d13">When Service A calls Service B, it passes a header carrying Root (Trace ID), Parent (previous span ID), and Sampled (whether to trace), so B's record attaches as a child of the same trace.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="bx" x="60" y="55" width="160" height="50" rx="6"/><text class="l" x="140" y="76">Service A</text>
+<text class="m" x="140" y="92" style="font-size:9px">creates Root span</text>
+<rect class="bx2" x="540" y="55" width="160" height="50" rx="6"/><text class="l" x="620" y="76">Service B</text>
+<text class="m" x="620" y="92" style="font-size:9px">creates a subsegment</text>
+<line x1="220" y1="80" x2="540" y2="80" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="270" y="30" width="220" height="30" rx="5" fill="#22272e" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="m" x="380" y="49" fill="#f0a35e" style="font-size:9px">X-Amzn-Trace-Id: Root/Parent/Sampled</text>
+<text class="m" x="380" y="140">B's span attaches as a child of A's under the same Root (Trace ID)</text>
+<text class="m" x="380" y="155">Sampled propagates too, so the trace decision stays consistent end to end</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker></defs>
+</svg>

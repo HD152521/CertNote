@@ -46,6 +46,8 @@ del plaintext_dek
 #    The encrypted DEK can only be decrypted by going through KMS Decrypt
 ```
 
+![The KMS CMK creates and encrypts a data key, and the plaintext DEK encrypts the large data locally](/diagrams/dva-c02-w9-envelope-encryption.svg)
+
 Decryption works exactly the reverse. Take the stored encrypted DEK, decrypt it with `kms:Decrypt` to get plaintext DEK briefly, decrypt the data locally with it, and discard the plaintext DEK again.
 
 > 💡 **Related theory**: This pattern did not originate with KMS but comes from the **hybrid encryption** lineage that PGP/GPG has used since 1991. PGP rapidly encrypts email with a symmetric key (session key) and encrypts only that session key with the recipient's RSA public key. Symmetric encryption is fast but key exchange is hard; asymmetric is easy to exchange but slow — hybrid combines them: "large data symmetric, small keys asymmetric (or protected master key)." Envelope encryption applies this idea to cloud key management, and S3 SSE-KMS, EBS volume encryption, and RDS encryption all use this internally.

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t9 d9">
+<title id="t9">buildspec's 4 phases: install → pre_build → build → post_build — post_build always runs even if build fails</title>
+<desc id="d9">install, pre_build, and build run in order, and if one fails the later phases are skipped. But post_build always runs even when build fails, so it can handle notifications or cleanup.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bxf{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<rect class="bx" x="30" y="40" width="130" height="44" rx="6"/><text class="l" x="95" y="66">install</text>
+<rect class="bx" x="200" y="40" width="130" height="44" rx="6"/><text class="l" x="265" y="66">pre_build</text>
+<rect class="bxf" x="370" y="40" width="130" height="44" rx="6"/><text class="l" x="435" y="66">build</text>
+<rect class="bx" x="590" y="40" width="130" height="44" rx="6"/><text class="l" x="655" y="66">post_build</text>
+<line x1="160" y1="62" x2="200" y2="62" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="330" y1="62" x2="370" y2="62" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="500" y1="62" x2="590" y2="62" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="545" y="52">on success</text>
+<path d="M 435 84 Q 435 130 655 130 L 655 84" fill="none" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#a2)"/>
+<text class="m" x="545" y="122">always runs, even on build failure</text>
+<text class="m" x="380" y="155">install·pre_build failures skip the rest — post_build is the exception</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+</defs>
+</svg>

@@ -55,6 +55,8 @@ What this configuration guarantees:
 
 Aurora's (N=6, W=4, R=3) was chosen to withstand AZ-level failures and node-level failures together.
 
+![Aurora keeps 6 copies across 3 AZs with a write quorum of 4 and a read quorum of 3, surviving the loss of an entire AZ](/diagrams/dva-c02-w7-aurora-storage.svg)
+
 ## Aurora Replicas: Millisecond-Level Replication from Shared Storage
 
 With an RDS Read Replica, each replica has its own storage, receives the primary's binlog, and applies it to its own disk. The limitations of this model are: ① storage cost is incurred for each replica; ② lag depends on binlog transfer + apply speed (usually several seconds to tens of seconds); ③ adding a replica takes time for the initial sync.

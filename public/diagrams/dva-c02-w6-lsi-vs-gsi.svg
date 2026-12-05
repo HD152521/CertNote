@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t6 d6">
+<title id="t6">LSI lives inside the same partition; GSI lives in a completely separate partition</title>
+<desc id="d6">LSI shares the base table's partition key and stores its view inside the same partition, so it supports strong consistency. GSI replicates asynchronously into its own separate partition, so it only supports eventual consistency.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="190" stroke="#373e47" stroke-width="1"/>
+<text class="h" x="190" y="30">LSI — Local Secondary Index</text>
+<rect class="bx" x="60" y="46" width="260" height="90" rx="6"/>
+<text class="l" x="190" y="66">Same partition (shared PK)</text>
+<rect x="80" y="78" width="100" height="26" rx="4" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="130" y="95" style="font-size:9.5px">Base table item</text>
+<rect x="200" y="78" width="100" height="26" rx="4" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="250" y="95" style="font-size:9.5px">LSI view (diff SK)</text>
+<text class="m" x="190" y="118">Strongly consistent reads possible, shares capacity</text>
+<text class="m" x="190" y="160">Defined only at table creation, max 5</text>
+<text class="h" x="570" y="30">GSI — Global Secondary Index</text>
+<rect class="bx2" x="450" y="46" width="130" height="90" rx="6"/>
+<text class="l" x="515" y="70">Base Table</text>
+<text class="m" x="515" y="88" style="font-size:9.5px">Partition A</text>
+<rect class="bx2" x="600" y="46" width="130" height="90" rx="6"/>
+<text class="l" x="665" y="70">GSI</text>
+<text class="m" x="665" y="88" style="font-size:9.5px">Separate partition</text>
+<line x1="580" y1="91" x2="600" y2="91" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+<text class="m" x="590" y="80" style="font-size:9px">async</text>
+<text class="m" x="590" y="118">Eventually consistent only, independent capacity</text>
+<text class="m" x="590" y="160">Add/remove anytime, max 20</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker></defs>
+</svg>

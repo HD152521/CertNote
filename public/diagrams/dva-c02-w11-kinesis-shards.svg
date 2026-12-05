@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t16 d16">
+<title id="t16">A hashed partition key picks the shard, and order is preserved within each shard</title>
+<desc id="d16">Records sharing a partition key always land on the same shard, preserving their order, while different keys spread across shards for parallel processing. A skewed key piles records onto one shard, creating a hot shard.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<rect class="bx" x="20" y="60" width="110" height="34" rx="6"/><text class="l" x="75" y="81" style="font-size:9.5px">Partition Key</text>
+<rect class="bx" x="180" y="60" width="90" height="34" rx="6"/><text class="l" x="225" y="81" style="font-size:9.5px">Hash</text>
+<line x1="130" y1="77" x2="180" y2="77" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+<rect class="bx2" x="330" y="20" width="110" height="36" rx="6"/><text class="l" x="385" y="42" style="font-size:9.5px">Shard 1</text>
+<rect class="bx2" x="330" y="68" width="110" height="36" rx="6"/><text class="l" x="385" y="90" style="font-size:9.5px">Shard 2</text>
+<rect class="bx2" x="330" y="116" width="110" height="36" rx="6"/><text class="l" x="385" y="138" style="font-size:9.5px">Shard 3</text>
+<line x1="270" y1="77" x2="330" y2="38" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a2)"/>
+<line x1="270" y1="77" x2="330" y2="86" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a2)"/>
+<line x1="270" y1="77" x2="330" y2="134" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a2)"/>
+<rect class="bx" x="520" y="20" width="200" height="36" rx="6"/><text class="l" x="620" y="42" style="font-size:9.5px">Consumer (ordered)</text>
+<rect class="bx" x="520" y="68" width="200" height="36" rx="6"/><text class="l" x="620" y="90" style="font-size:9.5px">Consumer (ordered)</text>
+<rect class="bx" x="520" y="116" width="200" height="36" rx="6"/><text class="l" x="620" y="138" style="font-size:9.5px">Consumer (ordered)</text>
+<line x1="440" y1="38" x2="520" y2="38" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<line x1="440" y1="86" x2="520" y2="86" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<line x1="440" y1="134" x2="520" y2="134" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<text class="m" x="380" y="166">Same key → same shard (ordered) · skewed key → hot shard (throttled)</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+</defs>
+</svg>

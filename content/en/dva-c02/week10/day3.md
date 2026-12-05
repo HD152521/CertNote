@@ -53,6 +53,8 @@ Event bus is an architectural pattern itself. Traditionally, service A told B di
 
 ## EventBridge Pipes and Scheduler: Decoupling Point-to-Point and Scheduling
 
+![A source publishes to the event bus, and a rule inspects the content against a pattern before routing to its target](/diagrams/dva-c02-w10-eventbridge-bus.svg)
+
 EventBridge expanded beyond event buses to absorb two more. **Pipes** (2022) connect source (SQS, Kinesis, DynamoDB Streams, MQ) to target point-to-point with filter/enrichment in between. Previously "transform SQS message and send to Step Functions" meant writing Lambda glue; Pipes replaces that plumbing with declarative config.
 
 ```

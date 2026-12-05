@@ -98,6 +98,8 @@ def lambda_handler(event, context):
 
 Even with User Pool JWT, you cannot call S3 or DynamoDB SDK — AWS SDK requires IAM credentials. Identity Pool bridges this in two steps.
 
+![A User Pool login's JWT, presented to an Identity Pool, is exchanged for STS temporary credentials that access AWS resources directly](/diagrams/dva-c02-w9-userpool-identitypool.svg)
+
 ```python
 import boto3
 ci = boto3.client('cognito-identity')

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t19 d19">
+<title id="t19">Four questions that narrow down the right messaging service</title>
+<desc id="d19">Asking how many receive a message, whether consuming destroys the data, whether you process it yourself or just deliver it, and whether the flow needs explicit orchestration narrows the choice to SQS, SNS, Kinesis Data Streams, Firehose, or Step Functions.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .q{fill:#768390;fill-opacity:.1;stroke:#768390;stroke-opacity:.5}
+  .a{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.6}
+  .l{fill:#adbac7;font:500 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect class="q" x="300" y="15" width="160" height="34" rx="6"/><text class="l" x="380" y="36">How many receive it?</text>
+<rect class="a" x="80" y="70" width="140" height="34" rx="6"/><text class="l" x="150" y="91">1:1 → SQS</text>
+<rect class="q" x="300" y="70" width="160" height="34" rx="6"/><text class="l" x="380" y="91" style="font-size:9px">1:N — needs retention?</text>
+<line x1="330" y1="49" x2="200" y2="70" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<line x1="380" y1="49" x2="380" y2="70" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<rect class="a" x="560" y="70" width="160" height="34" rx="6"/><text class="l" x="640" y="91">Simple 1:N → SNS</text>
+<line x1="460" y1="87" x2="560" y2="87" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<rect class="q" x="300" y="125" width="160" height="34" rx="6"/><text class="l" x="380" y="146" style="font-size:9px">Process yourself or deliver?</text>
+<line x1="380" y1="104" x2="380" y2="125" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<text class="m" x="440" y="118">needs replay / multi-consumer</text>
+<rect class="a" x="80" y="180" width="180" height="34" rx="6"/><text class="l" x="170" y="201" style="font-size:9px">Process → Kinesis Data Streams</text>
+<rect class="a" x="300" y="180" width="180" height="34" rx="6"/><text class="l" x="390" y="201">Deliver → Firehose</text>
+<line x1="330" y1="159" x2="170" y2="180" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<line x1="380" y1="159" x2="390" y2="180" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<rect class="a" x="540" y="180" width="180" height="34" rx="6"/><text class="l" x="630" y="201" style="font-size:9px">Needs explicit flow → Step Functions</text>
+<text class="m" x="380" y="240">Multi-step flows needing compensation, retry, and visibility use orchestration (Step Functions)</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390" fill-opacity=".8"/></marker></defs>
+</svg>

@@ -126,6 +126,8 @@ Authentication flow:
 
 > 💡 **Related theory**: A JWT (JSON Web Token, RFC 7519) consists of three parts: Header.Payload.Signature. Cognito signs with the RS256 (RSA + SHA-256) algorithm. Because API Gateway verifies the signature with the public key fetched from JWKS, it does not need to send a token-verification request to the Cognito server — this is called "offline verification".
 
+![Lambda Authorizer sends the token to Lambda and caches the resulting IAM policy; Cognito Authorizer verifies the JWT signature directly with the JWKS public key](/diagrams/dva-c02-w4-authorizer-flows.svg)
+
 **Cognito Authorizer vs Lambda Authorizer selection criteria**:
 
 | Criterion | Cognito User Pool Authorizer | Lambda Authorizer |

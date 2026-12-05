@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t5 d5">
+<title id="t5">Lambda Authorizer vs Cognito User Pool Authorizer flow</title>
+<desc id="d5">Lambda Authorizer sends the token to a Lambda function for direct validation, returns an IAM policy, and the result is cached. Cognito Authorizer needs no Lambda — API Gateway verifies the JWT signature directly using Cognito's JWKS public key.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="200" stroke="#373e47" stroke-width="1"/>
+<text class="h" x="190" y="30">Lambda Authorizer (TOKEN/REQUEST)</text>
+<rect class="bx" x="55" y="46" width="90" height="38" rx="6"/><text class="l" x="100" y="69" style="font-size:10.5px">Client</text>
+<rect class="bx" x="195" y="46" width="90" height="38" rx="6"/><text class="l" x="240" y="69" style="font-size:10.5px">Authorizer Fn</text>
+<line x1="145" y1="65" x2="195" y2="65" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="170" y="56">Token</text>
+<rect class="bx" x="55" y="104" width="230" height="36" rx="6"/>
+<text class="m" x="170" y="126">Validates, returns IAM policy → result cached (TTL)</text>
+<rect class="bx" x="55" y="152" width="230" height="36" rx="6"/>
+<text class="m" x="170" y="174">Any auth scheme (OAuth, custom JWT), custom logic possible</text>
+<text class="h" x="570" y="30">Cognito User Pool Authorizer</text>
+<rect class="bx2" x="445" y="46" width="90" height="38" rx="6"/><text class="l" x="490" y="69" style="font-size:10.5px">Client</text>
+<rect class="bx2" x="585" y="46" width="130" height="38" rx="6"/><text class="l" x="650" y="69" style="font-size:10.5px">Cognito JWKS</text>
+<line x1="535" y1="65" x2="585" y2="65" stroke="#dcbdfb" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<text class="m" x="560" y="56">ID Token</text>
+<rect class="bx2" x="445" y="104" width="270" height="36" rx="6"/>
+<text class="m" x="580" y="126">API GW verifies the signature directly (no Lambda)</text>
+<rect class="bx2" x="445" y="152" width="270" height="36" rx="6"/>
+<text class="m" x="580" y="174">Cognito User Pool only, no custom logic</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+</defs>
+</svg>

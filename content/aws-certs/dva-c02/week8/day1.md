@@ -160,6 +160,8 @@ cache:
 | `build` | 실제 컴파일·번들링·이미지 빌드 | 빌드 실패, post_build는 **여전히 실행됨** |
 | `post_build` | 푸시, 태그, 슬랙 알림, artifact 메타데이터 생성 | 빌드 실패로 마킹 |
 
+![install·pre_build·build가 차례로 실행되고, build가 실패해도 post_build는 항상 실행된다](/diagrams/dva-c02-w8-buildspec-phases.svg)
+
 > ⚠️ **함정**: `build` phase가 실패해도 `post_build`는 실행된다는 점은 시험에 나온다. 이 동작 덕분에 "빌드 실패 시 슬랙 알림"을 `post_build`에서 처리할 수 있지만, 반대로 "build 성공 가정"으로 짠 push 명령이 잘못 동작할 수 있다. `post_build`에서는 반드시 `CODEBUILD_BUILD_SUCCEEDING` 환경변수(0/1)를 체크해 분기하는 게 안전한 패턴이다.
 
 ```bash

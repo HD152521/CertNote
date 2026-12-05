@@ -137,6 +137,8 @@ url = s3.generate_presigned_url(
 # 클라이언트가 이 URL로 직접 PUT 가능
 ```
 
+![서명자의 IAM 권한이 URL에 담겨 제3자가 자격증명 없이 S3에 직접 접근한다](/diagrams/dva-c02-w1-presigned-url.svg)
+
 핵심 제약: **presigned URL의 유효 기간은 발급자의 자격증명 유효 기간을 넘을 수 없다**. EC2 인스턴스 프로파일로 발급한 자격증명이 1시간 후 만료된다면 ExpiresIn=86400(24시간)을 적어도 1시간 후에 죽는다.
 
 > ⚠️ **함정**: presigned URL이 만들어진 후 발급자의 IAM 권한이 줄어들면, URL은 만료 전에도 무효화된다. SDK는 발급 시점의 권한만으로 서명하지만, 실제 사용 시 AWS는 현재 권한도 같이 평가한다. 그래서 "presigned URL을 생성한 직후 권한을 회수했더니 URL이 갑자기 죽었다"는 디버깅 시나리오가 가능하다.

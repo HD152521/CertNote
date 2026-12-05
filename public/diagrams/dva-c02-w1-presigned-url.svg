@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t3 d3">
+<title id="t3">Presigned URL: the signer's IAM permission is embedded in the URL so a third party can access S3 directly</title>
+<desc id="d3">The signer uses their own IAM permission to create a SigV4 signature embedded in the URL's query string. Whoever holds that URL can access the S3 object directly, with no AWS credentials, until it expires.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="bx" x="40" y="55" width="150" height="48" rx="6"/>
+<text class="l" x="115" y="83">Signer (IAM)</text>
+<rect class="bx2" x="300" y="55" width="160" height="48" rx="6"/>
+<text class="l" x="380" y="78">Presigned URL</text>
+<text class="m" x="380" y="94">Time-limited signature</text>
+<rect class="bx3" x="590" y="55" width="130" height="48" rx="6"/>
+<text class="l" x="655" y="83">S3 Object</text>
+<line x1="190" y1="79" x2="300" y2="79" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a1)"/>
+<text class="m" x="245" y="68">Generates signature</text>
+<text class="m" x="500" y="35">Third Party</text>
+<line x1="500" y1="43" x2="500" y2="55" stroke="#768390" stroke-width="1.2" marker-end="url(#a2)"/>
+<line x1="460" y1="79" x2="590" y2="79" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a3)"/>
+<text class="m" x="525" y="68">Direct access via URL</text>
+<text class="m" x="380" y="140">The URL's validity can never outlast the signer's own credential expiry</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390" fill-opacity=".8"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
+</defs>
+</svg>

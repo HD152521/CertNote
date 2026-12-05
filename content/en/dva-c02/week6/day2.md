@@ -112,6 +112,8 @@ Because GSI is in separate partitions:
 
 > 🔍 **Going deeper**: GSI's async replication delay is typically milliseconds, but under high write load or low GSI WCU, can extend to several seconds. Especially if GSI WCU is lower than base table WCU, GSI cannot keep up with writes and delay increases. In severe cases, base table writes themselves throttle — this is why "GSI WCU ≥ base table WCU" must be maintained.
 
+![LSI lives inside the same partition and supports strong consistency; GSI replicates asynchronously into a separate partition and supports only eventual consistency](/diagrams/dva-c02-w6-lsi-vs-gsi.svg)
+
 ## GSI Throttling — The Most Frequent DynamoDB Trap
 
 Cascading problems when GSI WCU is lower than base table WCU:

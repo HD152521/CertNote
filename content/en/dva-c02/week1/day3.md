@@ -56,6 +56,8 @@ The Trust Policy defined together with a Role determines "**who** can assume thi
 
 `Principal` determines who is allowed. `Service` is an AWS service (e.g., `ec2.amazonaws.com`, `lambda.amazonaws.com`), `AWS` is an IAM entity in the same or another account, and `Federated` is a SAML/OIDC provider. If the Trust Policy blocks, no matter how broad the Permission Policy is, the assume fails.
 
+![The caller requests STS, which checks the Trust Policy, then issues temporary credentials to access the target resource](/diagrams/dva-c02-w1-assumerole-flow.svg)
+
 Some service principal names defy intuition. For example, the Trust Principal for an ECS Task Role is `ecs-tasks.amazonaws.com`, not `ecs.amazonaws.com`. Lambda is `lambda.amazonaws.com`, but a Role for Lambda@Edge must trust both `lambda.amazonaws.com` and `edgelambda.amazonaws.com` simultaneously. RDS Enhanced Monitoring uses the odd name `monitoring.rds.amazonaws.com`. These asymmetries stem from AWS's service evolution history and often appear as exam traps.
 
 > ⚠️ **Trap**: Writing `"AWS": "arn:aws:iam::123456789012:root"` in the Trust Policy's Principal does not mean "only that account's root user" is allowed. It means **every IAM entity inside that account is a potential candidate**. For the assume to actually happen, that entity must also hold the `sts:AssumeRole` permission within its own account (two-sided evaluation). That is why cross-account always requires both sides' policies to allow.
