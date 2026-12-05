@@ -40,6 +40,8 @@ If you leave an S3 origin as a public bucket, anyone can access it directly via 
 - **OAI (Origin Access Identity)**: The old mechanism. Based on SigV2, with some limits on SSE-KMS and dynamic requests.
 - **OAC (Origin Access Control)**: Currently recommended. SigV4 signing, SSE-KMS support, support for all Regions and dynamic requests, finer-grained control. Use OAC for new configurations.
 
+![A direct request to the S3 bucket URL is blocked by Block Public Access; only a SigV4-signed request from CloudFront via OAC passes the bucket policy's SourceArn condition](/diagrams/scs-c03-w4-oac-s3-lockdown.svg)
+
 ```json
 // S3 bucket policy: allow only a specific CloudFront distribution
 {

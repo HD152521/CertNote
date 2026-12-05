@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t1 d1">
+<title id="t1">공동 책임 모델: 서비스 유형에 따라 움직이는 경계선</title>
+<desc id="d1">IaaS에서 SaaS로 갈수록 AWS가 책임지는 영역(아래, 녹색)이 커지고 고객이 책임지는 영역(위, 파란색)이 줄어든다. 데이터·IAM·암호화 결정은 어느 유형에서도 항상 고객 책임으로 남는다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .cust{fill:#6cb6ff;fill-opacity:.15;stroke:#6cb6ff;stroke-opacity:.6}
+  .aws{fill:#8ddb8c;fill-opacity:.15;stroke:#8ddb8c;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="m" x="380" y="20">고객 책임 (in the cloud)</text>
+
+<rect class="cust" x="40" y="30" width="150" height="100" rx="4"/>
+<rect class="aws" x="40" y="130" width="150" height="40" rx="4"/>
+<text class="h" x="115" y="184">EC2 (IaaS)</text>
+
+<rect class="cust" x="230" y="30" width="150" height="65" rx="4"/>
+<rect class="aws" x="230" y="95" width="150" height="75" rx="4"/>
+<text class="h" x="305" y="184">RDS (PaaS)</text>
+
+<rect class="cust" x="420" y="30" width="150" height="35" rx="4"/>
+<rect class="aws" x="420" y="65" width="150" height="105" rx="4"/>
+<text class="h" x="495" y="184">Lambda (서버리스)</text>
+
+<rect class="cust" x="610" y="30" width="110" height="15" rx="4"/>
+<rect class="aws" x="610" y="45" width="110" height="125" rx="4"/>
+<text class="h" x="665" y="184">S3 (SaaS)</text>
+
+<text class="m" x="380" y="204">오른쪽으로 갈수록 AWS(녹색)가 책임지는 영역이 늘어난다 — 단, 데이터·IAM·암호화 결정은 항상 고객 몫</text>
+</svg>

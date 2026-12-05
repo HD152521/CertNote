@@ -17,6 +17,8 @@
 - **Rule**: 이벤트를 매칭하는 두 종류 — **이벤트 패턴(event pattern)** 기반(특정 모양의 이벤트가 오면) 또는 **스케줄(schedule)** 기반(cron/rate, 주기적 점검·키 로테이션 트리거).
 - **Target**: 매칭 시 호출되는 대상. 규칙당 최대 5개. Lambda, SNS, SQS, Step Functions, SSM Automation/Run Command, Kinesis, API Destinations(외부 HTTP), 다른 계정/리전의 Bus 등.
 
+![GuardDuty·Security Hub·Config 같은 소스의 이벤트가 Event Bus로 모이고, Rule이 패턴이나 스케줄로 매칭해 최대 5개 Target으로 보낸다](/diagrams/scs-c03-w8-eventbridge-bus-rule-target.svg)
+
 EventBridge는 EDA(Event-Driven Architecture)의 *content-based router* 패턴 구현이다. 이벤트의 내용을 검사해 목적지를 결정한다. 보안 맥락에서 이는 "탐지 신호를 그 의미에 따라 적절한 대응 핸들러로 분배"하는 것 — 즉 SOAR의 오케스트레이션 계층이다. CloudWatch Events는 EventBridge의 전신이며, 보안 시험에서 둘은 사실상 동일 개념으로 취급된다(EventBridge가 상위 호환).
 
 ### 어떤 서비스가 무슨 이벤트를 보내는가

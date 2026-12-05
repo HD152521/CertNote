@@ -367,6 +367,8 @@ RemediationConfiguration:
 
 `Automatic: true`면 위반 탐지 즉시 교정이 실행된다(수동이면 콘솔에서 버튼으로 트리거). 교정용 IAM 역할(`AutomationAssumeRole`)에는 실제 수정 권한이 있어야 한다.
 
+![리소스 변경이 Configuration Item으로 기록되고, Config Rule이 평가해 NON_COMPLIANT가 나오면 SSM Automation이 리소스를 고친다 — 그 수정 자체가 새 CI를 만들어 평가가 다시 돈다](/diagrams/scs-c03-w7-config-remediation-flow.svg)
+
 자동 교정은 강력하지만 *루프*나 *서비스 중단*을 일으킬 수 있다. 예를 들어 운영상 필요한 0.0.0.0/0 규칙을 자동으로 닫아버리면 장애가 난다. 또 교정이 리소스를 바꾸면 새 CI가 생기고 규칙이 다시 평가되므로, 잘못 설계하면 변경→평가→교정 루프가 돈다. 운영 환경에서는 먼저 수동 교정 또는 알림만으로 검증한 뒤 자동화하는 것이 안전하다.
 
 > 🎯 **시나리오**: "퍼블릭 읽기 가능한 S3 버킷이 만들어지면 자동으로 차단하라." 정답: Config 규칙 `s3-bucket-public-read-prohibited` + SSM Automation 교정 `AWS-DisableS3BucketPublicReadWrite`를 `Automatic: true`로 연결. SCP로 막는 방법도 있지만, Config 교정은 *이미 만들어진* 리소스를 *되돌리는* 탐지·대응 통제이고, SCP는 *애초에 막는* 예방 통제다 — 둘의 계층(detective vs preventive)을 구분하는 것이 시험 포인트다.

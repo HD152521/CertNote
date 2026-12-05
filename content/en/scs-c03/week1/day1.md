@@ -15,6 +15,8 @@ AWS's Shared Responsibility Model can be summarized in one sentence. **AWS is re
 
 The key insight is that this boundary **moves depending on the service type**. Even the same word "patching" is the customer's job on EC2 and AWS's job on Fargate. So the Shared Responsibility Model should be learned not as a table to memorize wholesale but through the **practice of drawing the boundary line yourself**. The figure below shows how the thick double line moves up and down depending on the service type.
 
+![Moving from IaaS to SaaS, the area AWS is responsible for (green) grows while the customer's area (blue) shrinks](/diagrams/en/scs-c03-w1-shared-responsibility.svg)
+
 ```
 [ The responsibility boundary moves up and down depending on the service type ]
 

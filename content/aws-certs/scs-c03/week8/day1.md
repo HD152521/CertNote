@@ -122,6 +122,8 @@ Metric Filter는 로그 그룹에 들어오는 *새* 이벤트에 필터 패턴�
 
 보안 탐지의 핵심은 CloudTrail 로그를 CloudWatch Logs로 보낸 뒤(CloudTrail → CloudWatch Logs 통합), JSON 패턴으로 위험 API 호출을 잡는 것이다.
 
+![CloudTrail 이벤트가 로그 그룹에 쌓이고, Metric Filter가 패턴에 매칭될 때마다 메트릭을 올리고, 그 메트릭을 Alarm이 지켜보다 임계를 넘으면 SNS로 알린다](/diagrams/scs-c03-w8-metricfilter-pipeline.svg)
+
 ```
 # 루트 계정 사용 탐지 (CIS 권장 알람)
 { $.userIdentity.type = "Root" && $.userIdentity.invokedBy NOT EXISTS && $.eventType != "AwsServiceEvent" }

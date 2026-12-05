@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">From a log line to an alarm notification</title>
+<desc id="d1">CloudTrail events land in a CloudWatch log group; a Metric Filter pattern match increments a metric; a CloudWatch Alarm watches that metric and, once the threshold is breached, publishes to SNS.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<rect class="bx" x="15" y="55" width="120" height="48" rx="6"/><text class="h" x="75" y="81" style="font-size:10px">CloudTrail event</text>
+<rect class="bx" x="165" y="55" width="130" height="48" rx="6"/><text class="h" x="230" y="75">Log Group</text><text class="m" x="230" y="90">(CloudWatch Logs)</text>
+<rect class="bx" x="325" y="55" width="130" height="48" rx="6"/><text class="h" x="390" y="75" style="font-size:10px">Metric Filter</text><text class="m" x="390" y="90">pattern match</text>
+<rect class="bx2" x="485" y="55" width="110" height="48" rx="6"/><text class="h" x="540" y="81">Alarm</text>
+<rect class="bx" x="625" y="55" width="110" height="48" rx="6"/><text class="h" x="680" y="81">SNS</text>
+
+<line x1="135" y1="79" x2="165" y2="79" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="295" y1="79" x2="325" y2="79" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="455" y1="79" x2="485" y2="79" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+<line x1="595" y1="79" x2="625" y2="79" stroke="#768390" stroke-width="1.4" marker-end="url(#a1)"/>
+
+<text class="m" x="380" y="130">Example: userIdentity.type = "Root" → +1 on RootUsageMetric → Alarm fires on count &gt;= 1</text>
+<text class="m" x="380" y="148">defaultValue = 0 keeps the metric from going INSUFFICIENT_DATA during quiet periods</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

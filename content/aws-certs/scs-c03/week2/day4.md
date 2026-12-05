@@ -30,6 +30,8 @@
 6. 사용자가 그 자격증명으로 AWS 접근
 ```
 
+![사용자가 사내 IdP에 로그인하면 서명된 SAML Assertion을 발급받고, 이를 AWS STS(AssumeRoleWithSAML)에 제출해 임시 자격증명을 받는다](/diagrams/scs-c03-w2-saml-sso-flow.svg)
+
 AWS 쪽에는 두 가지가 필요하다.
 
 ```json
