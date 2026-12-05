@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t12 d12">
+<title id="t12">무엇을 막는지 그림으로 보기 — Shield와 WAF의 위치</title>
+<desc id="d12">인터넷에서 들어오는 트래픽은 Shield가 물량(DDoS)을, WAF가 내용(웹 공격)을 각각 CloudFront·ALB 앞단에서 걸러낸 뒤 애플리케이션에 닿는다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .shield{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.55}
+  .waf{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .edge{fill:#373e47;stroke:#545d68}
+  .app{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.55}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<text class="m" x="70" y="30">인터넷</text>
+<line x1="100" y1="45" x2="150" y2="45" stroke="#768390" stroke-width="1.4" marker-end="url(#a5)"/>
+
+<rect class="shield" x="150" y="25" width="140" height="40" rx="6"/>
+<text class="l" x="220" y="49" style="font-size:10.5px">Shield — 물량(DDoS)</text>
+
+<line x1="290" y1="45" x2="330" y2="45" stroke="#768390" stroke-width="1.4" marker-end="url(#a5)"/>
+<rect class="waf" x="330" y="25" width="140" height="40" rx="6"/>
+<text class="l" x="400" y="49" style="font-size:10.5px">WAF — 내용(웹 공격)</text>
+
+<line x1="470" y1="45" x2="510" y2="45" stroke="#768390" stroke-width="1.4" marker-end="url(#a5)"/>
+<rect class="edge" x="510" y="25" width="120" height="40" rx="6"/>
+<text class="l" x="570" y="49" style="font-size:10.5px">CloudFront / ALB</text>
+
+<line x1="630" y1="45" x2="670" y2="45" stroke="#768390" stroke-width="1.4" marker-end="url(#a5)"/>
+<rect class="app" x="670" y="25" width="60" height="40" rx="6"/>
+<text class="l" x="700" y="49" style="font-size:10px">앱</text>
+
+<text class="m" x="380" y="100">Shield Standard는 모든 고객에게 기본 적용되는 상시 방어, WAF는 CloudFront·ALB·API Gateway 앞에 붙여 요청 내용을 검사</text>
+<text class="m" x="380" y="120">"뭘 보냈는지"가 문제면 WAF, "얼마나 보냈는지"가 문제면 Shield</text>
+<defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+</svg>

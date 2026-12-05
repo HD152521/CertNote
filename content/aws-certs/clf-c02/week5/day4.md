@@ -74,6 +74,8 @@ SCP가 그은 상한선  ← 여기를 절대 못 넘는다
 
 "여러 계정을 중앙에서 관리", "OU로 그룹화", "SCP로 일괄 정책 적용"이 보이면 Organizations다. 권한·정책 거버넌스가 핵심 키워드다.
 
+![관리 계정 아래 조직 단위(OU)가 있고, 각 OU 아래 멤버 계정들이 묶인다](/diagrams/clf-c02-w5-organizations-tree.svg)
+
 ## 통합 결제(Consolidated Billing): 청구서를 하나로
 
 **통합 결제(Consolidated Billing)**는 Organizations의 핵심 혜택으로, **조직 내 모든 계정의 청구서를 관리(payer) 계정 하나로 합치는** 기능이다. 장점이 분명하다.

@@ -178,6 +178,8 @@ In reality, you do not use just one of these. You mix them: **lay down a commitm
 
 If it is unpredictable, start with On-Demand; once the pattern is established and stable, get a commitment discount with RIs/Savings Plans; and aim for the lowest price with Spot for work that may be interrupted. You learn without burden with the Free Tier, and when usage is large, volume discounts automatically lower the unit price.
 
+![On-Demand, Reserved Instances, Savings Plans, Spot, and Dedicated Hosts plotted on two axes: commitment level and interruption risk](/diagrams/en/clf-c02-w5-pricing-positioning.svg)
+
 ## Pricing Model Signal Keywords and Wrong-Answer Traps
 
 | Signal (keyword) | Pricing model |

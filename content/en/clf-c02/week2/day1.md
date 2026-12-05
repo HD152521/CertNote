@@ -95,6 +95,8 @@ Combine the two and it looks like this.
    (AZ-a) (AZ-b) …    ← Spread across multiple AZs for high availability too
 ```
 
+![ELB distributes requests across multiple EC2 instances while Auto Scaling automatically adjusts the EC2 count to traffic](/diagrams/clf-c02-w2-elb-asg.svg)
+
 Suppose an online course site gets traffic only on Monday evenings. In the past, you had to keep servers large around the clock for those two hours. With Auto Scaling, it automatically increases the count when traffic rises and cuts to the minimum in the early morning. ELB meanwhile spreads requests evenly across the servers that are alive. It is the classic combination that captures **performance** and **cost** at once.
 
 ### Purchase Options: Same Server, Different Price
@@ -199,6 +201,8 @@ Rather than memorizing the three services separately, they become clear when vie
 The further left, the freer but the more hands-on work; the further right, the more convenient but the less control. When the keyword "minimize operational burden" appears in an exam scenario, the right side (Lambda/Fargate) is the answer, and if "fine-grained OS-level control is needed," the left side (EC2) is the answer.
 
 > 🎯 **Scenario**: "An event-driven API that has almost no traffic and then suddenly surges, and we want to run it without operations staff." → Lambda. It meets all three conditions: automatic scaling, pay-as-you-use billing, and no server management. Conversely, "a legacy app that needs specific OS kernel settings" is EC2.
+
+![Going from EC2 to ECS on EC2, ECS on Fargate, and Lambda, your management burden shrinks while AWS's managed scope grows](/diagrams/en/clf-c02-w2-compute-spectrum.svg)
 
 ### Keyword → Compute Choice Mapping
 

@@ -100,6 +100,8 @@ DDoS는 기술적으로 정교한 공격이 아니다. **그냥 사람이 너무
 
 한 문장으로: **"뭘 보냈는지"가 문제면 WAF, "얼마나 보냈는지"가 문제면 Shield다.**
 
+![인터넷에서 들어오는 트래픽은 Shield가 물량을, WAF가 내용을 CloudFront·ALB 앞단에서 걸러낸 뒤 애플리케이션에 닿는다](/diagrams/clf-c02-w4-edge-defense-layers.svg)
+
 ## GuardDuty: 위협 탐지
 
 **Amazon GuardDuty**는 **지능형 위협 탐지** 서비스다. CloudTrail 로그, VPC 흐름 로그, DNS 로그 등을 머신러닝으로 분석해 **비정상적이고 악의적인 활동**을 자동으로 찾아낸다. 예를 들어 평소와 다른 위치에서의 API 호출, 암호화폐 채굴 행위, 손상된 인스턴스의 통신 등을 탐지한다.
@@ -151,6 +153,8 @@ Macie는 S3를 훑어서 "이 파일 안에 주민등록번호 형태의 값이 
 | 비유 | 집 안 CCTV | 정기 안전 점검 | 서랍 속 신분증 찾기 |
 
 한 문장으로: **행동을 보면 GuardDuty, 약점을 보면 Inspector, 데이터를 보면 Macie다.**
+
+![GuardDuty는 활동 기록을, Inspector는 소프트웨어 취약점을, Macie는 S3 안의 민감 데이터를 들여다보며 Security Hub가 결과를 모은다](/diagrams/clf-c02-w4-detect-services.svg)
 
 ## Security Hub: 보안 통합 대시보드
 

@@ -171,6 +171,8 @@ Rules met?    → Config       (inspection checklist)
 
 Take one event, "the website was slow for 30 minutes last evening." CloudWatch explains it as "CPU spiked to 95%," CloudTrail as "right before that, someone lowered the Auto Scaling maximum count," and Config as "that setting violated the company standard." **The symptom is CloudWatch, the culprit is CloudTrail, the rule is Config.** When you're stuck choosing, ask yourself, "Is the question about the symptom, the culprit, or the rule?"
 
+![For the same incident, CloudWatch sees the symptom, CloudTrail sees who did it, Config sees the rule violation, and Systems Manager handles operations](/diagrams/en/clf-c02-w3-watch-trail-config.svg)
+
 ## Glossary Table
 
 | Confusing pair | The deciding difference |

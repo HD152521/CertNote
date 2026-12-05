@@ -171,6 +171,8 @@ CLF 시험은 이 네 가지를 자주 섞어서 헷갈리게 낸다. 가장 빠
 
 "어제 저녁 웹사이트가 30분간 느렸다"는 한 사건을 CloudWatch는 "CPU가 95%로 치솟았다"고, CloudTrail은 "그 직전에 누군가 Auto Scaling 최대 대수를 낮췄다"고, Config는 "그 설정이 회사 표준을 위반했다"고 설명한다. **증상은 CloudWatch, 범인은 CloudTrail, 규칙은 Config.** 고르기 막히면 "묻는 게 증상인가, 범인인가, 규칙인가"를 자문하면 된다.
 
+![같은 사건에 대해 CloudWatch는 증상, CloudTrail은 범인, Config는 규칙 위반, Systems Manager는 운영 작업을 본다](/diagrams/clf-c02-w3-watch-trail-config.svg)
+
 ## 용어 정리표
 
 | 헷갈리는 짝 | 결정적 차이 |

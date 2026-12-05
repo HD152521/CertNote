@@ -131,6 +131,8 @@ If you see "notify multiple systems of one event at the same time," "email/SMS n
 
 > 📚 **Case study**: When a single "order received" happens in a food-delivery app, there's more than one or two things that must happen behind the scenes. You have to send a notification to the customer, display the order slip on the restaurant's tablet, start dispatching a rider, and record it in the sales data. If you make the order service call those four places directly in turn, then if even one of the four is slow, the whole order is delayed, and every time a fifth job like "coupon settlement" is added later you'd have to modify the order code. If you switch to **publishing to one SNS topic and having each system subscribe**, the order service only needs to announce "order received," and the rest each react on their own.
 
+![A publisher publishes once to an SNS topic, which fans out to several SQS queues at once, and each system processes from its own queue at its own pace](/diagrams/clf-c02-w3-sns-sqs-fanout.svg)
+
 ## Amazon EventBridge: Connecting Flows Based on Events
 
 - **Amazon EventBridge** is an **event bus** service.

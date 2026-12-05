@@ -174,6 +174,8 @@ Following the flow: when a user comes in from the internet, they pass the intern
 
 > 🎯 **Scenario**: "The web server must be reachable from the internet, but the database must never be accessed directly from outside." → Put the web server in a public subnet and the DB in a private subnet. Configure the DB's security group to allow only traffic coming from the web server's security group. This is the most basic and safe two-tier layout.
 
+![Traffic passes through the internet gateway to reach the web server in the public subnet; only internal traffic allowed by the security group reaches the DB in the private subnet](/diagrams/clf-c02-w2-vpc-two-tier.svg)
+
 ## Other Passages Connecting a VPC to the Outside
 
 The internet gateway is not the VPC's only entrance. CLF-C02 does not go deep on each, and asks only **"what to use in which situation."**

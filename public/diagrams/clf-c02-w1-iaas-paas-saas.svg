@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t1 d1">
+<title id="t1">IaaS·PaaS·SaaS 층별로 누가 관리하는가</title>
+<desc id="d1">온프레미스에서 SaaS로 갈수록 고객이 관리하는 층이 줄고 AWS가 관리하는 층이 늘어난다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .cust{fill:#6cb6ff;fill-opacity:.16;stroke:#6cb6ff;stroke-opacity:.6}
+  .prov{fill:#768390;fill-opacity:.14;stroke:#768390;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .leg{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<text class="h" x="112" y="28">온프레미스</text>
+<text class="h" x="302" y="28">IaaS</text>
+<text class="h" x="492" y="28">PaaS</text>
+<text class="h" x="682" y="28">SaaS</text>
+
+<!-- rows: 앱·데이터 / 런타임·미들웨어 / OS / 가상화·서버 -->
+<!-- col1 on-prem: all customer -->
+<rect class="cust" x="32" y="40" width="160" height="34" rx="4"/><text class="l" x="112" y="61">앱 · 데이터</text>
+<rect class="cust" x="32" y="78" width="160" height="34" rx="4"/><text class="l" x="112" y="99">런타임 · 미들웨어</text>
+<rect class="cust" x="32" y="116" width="160" height="34" rx="4"/><text class="l" x="112" y="137">OS</text>
+<rect class="cust" x="32" y="154" width="160" height="34" rx="4"/><text class="l" x="112" y="175">가상화 · 서버 · 네트워크</text>
+
+<!-- col2 IaaS: app/data/runtime/os customer, virtualization provider -->
+<rect class="cust" x="222" y="40" width="160" height="34" rx="4"/><text class="l" x="302" y="61">앱 · 데이터</text>
+<rect class="cust" x="222" y="78" width="160" height="34" rx="4"/><text class="l" x="302" y="99">런타임 · 미들웨어</text>
+<rect class="cust" x="222" y="116" width="160" height="34" rx="4"/><text class="l" x="302" y="137">OS</text>
+<rect class="prov" x="222" y="154" width="160" height="34" rx="4"/><text class="l" x="302" y="175">가상화 · 서버 · 네트워크</text>
+
+<!-- col3 PaaS: app/data customer, runtime/os/virt provider -->
+<rect class="cust" x="412" y="40" width="160" height="34" rx="4"/><text class="l" x="492" y="61">앱 · 데이터</text>
+<rect class="prov" x="412" y="78" width="160" height="34" rx="4"/><text class="l" x="492" y="99">런타임 · 미들웨어</text>
+<rect class="prov" x="412" y="116" width="160" height="34" rx="4"/><text class="l" x="492" y="137">OS</text>
+<rect class="prov" x="412" y="154" width="160" height="34" rx="4"/><text class="l" x="492" y="175">가상화 · 서버 · 네트워크</text>
+
+<!-- col4 SaaS: only data(계정) customer -->
+<rect class="cust" x="602" y="40" width="160" height="34" rx="4"/><text class="l" x="682" y="61">내 데이터 · 계정</text>
+<rect class="prov" x="602" y="78" width="160" height="34" rx="4"/><text class="l" x="682" y="99">애플리케이션</text>
+<rect class="prov" x="602" y="116" width="160" height="34" rx="4"/><text class="l" x="682" y="137">런타임 · OS</text>
+<rect class="prov" x="602" y="154" width="160" height="34" rx="4"/><text class="l" x="682" y="175">가상화 · 서버 · 네트워크</text>
+
+<text class="m" x="380" y="206">왼쪽에서 오른쪽으로 갈수록 고객이 관리하는 층(파란색)이 줄고, AWS가 관리하는 층(회색)이 늘어난다</text>
+<rect x="260" y="222" width="14" height="14" class="cust"/><text class="leg" x="280" y="233">고객이 관리</text>
+<rect x="400" y="222" width="14" height="14" class="prov"/><text class="leg" x="420" y="233">AWS가 관리</text>
+</svg>

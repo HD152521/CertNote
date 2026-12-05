@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t14 d14">
+<title id="t14">다섯 가지 구매 방식 한눈에 비교</title>
+<desc id="d14">약정 정도와 중단 가능성 두 축에 온디맨드·예약 인스턴스·Savings Plans·스팟·전용 호스트를 배치한 그림.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .ax{stroke:#545d68;stroke-width:1.4}
+  .dot{fill:#6cb6ff;fill-opacity:.85}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .axl{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<line class="ax" x1="80" y1="190" x2="680" y2="190" marker-end="url(#a6)"/>
+<line class="ax" x1="80" y1="190" x2="80" y2="30" marker-end="url(#a6)"/>
+<text class="axl" x="680" y="210" text-anchor="end">약정 정도 →</text>
+<text class="axl" x="60" y="26" text-anchor="end" transform="rotate(0)">중단 가능성 ↑</text>
+
+<circle class="dot" cx="140" cy="100" r="7"/><text class="l" x="140" y="80">온디맨드</text><text class="m" x="140" y="130">약정 없음 · 중단 없음</text>
+
+<circle class="dot" cx="460" cy="170" r="7"/><text class="l" x="460" y="150">예약 인스턴스(RI)</text>
+
+<circle class="dot" cx="520" cy="150" r="7"/><text class="l" x="580" y="150" text-anchor="start">Savings Plans</text>
+
+<circle class="dot" cx="140" cy="48" r="7"/><text class="l" x="140" y="34">스팟</text><text class="m" x="200" y="48" text-anchor="start">중단될 수 있음, 최저가</text>
+
+<circle class="dot" cx="600" cy="100" r="7"/><text class="l" x="600" y="84">전용 호스트</text><text class="m" x="600" y="118">약정 선택 가능, 중단 없음</text>
+
+<text class="m" x="380" y="220">수치·할인율은 넣지 않는다 — 네 방식의 상대적 위치만 기억한다</text>
+<defs><marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+</svg>
