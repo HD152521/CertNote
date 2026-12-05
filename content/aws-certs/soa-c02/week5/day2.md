@@ -17,6 +17,8 @@ Run Command는 단순해 보이지만 내부적으로 정교한 분산 시스템
 7. **에러 평가**: 현재까지 에러율이 Error Threshold를 초과하면 나머지 배치 실행 중단
 8. **다음 배치**: 에러가 임계값 미만이면 다음 15대를 실행
 
+![Document·대상 선정 뒤 Concurrency 한도로 첫 배치를 풀고, Agent가 폴링해 가져가 실행·결과 반환하며, 에러율이 임계값을 넘으면 중단하고 아니면 다음 배치를 푼다](/diagrams/soa-c02-w5-run-command-flow.svg)
+
 Run Command의 Concurrency 제어는 분산 시스템의 "circuit breaker pattern"과 "bulkhead pattern"을 결합한 설계다. Michael Nygard의 「Release It!」(2007)에서 circuit breaker는 장애 전파를 막는 패턴으로, Error Threshold 초과 시 나머지 실행을 중단하는 것이 정확한 구현이다. Bulkhead(격벽)는 동시 실행 수를 제한해 실패가 전체로 번지지 않도록 격리한다. 운영자가 `--max-concurrency 10%`를 설정하는 것은 이 두 패턴을 동시에 적용하는 것이다. Google SRE Book(Beyer et al., 2016) 13장 "Emergency Response"는 같은 원칙을 "rate limiting"으로 표현한다.
 
 ## Rate Control의 수학: 언제 퍼센트, 언제 절대값?

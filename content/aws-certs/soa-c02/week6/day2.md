@@ -26,6 +26,8 @@ AWS는 각 리소스 속성마다 변경 가능 여부를 문서화한다. 속�
 | `Conditional` | 다른 속성 값에 따라 런타임에 결정 | 추가 확인 필요, 보수적으로 접근 |
 | `N/A` | Add/Remove 작업에는 적용 없음 | 추가 리소스면 새로 생성, Remove면 삭제됨 주의 |
 
+![Change Set 생성은 리소스를 건드리지 않고 Add/Modify/Remove와 Replacement 여부를 보여주며, Execute Change Set을 눌러야 비로소 실제로 적용된다](/diagrams/soa-c02-w6-changeset-flow.svg)
+
 **자주 Replacement를 유발하는 속성 변경:**
 
 | 리소스 타입 | 변경 속성 | Replacement |

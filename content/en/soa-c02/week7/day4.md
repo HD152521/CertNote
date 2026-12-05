@@ -178,6 +178,8 @@ aws autoscaling put-lifecycle-hook \
   --role-arn arn:aws:iam::123:role/ASGNotificationRole
 ```
 
+![An instance pauses in Pending:Wait or Terminating:Wait until complete-lifecycle-action is called or the heartbeat timeout expires, then moves on to InService or Terminated](/diagrams/soa-c02-w7-lifecycle-hook.svg)
+
 Common pattern:
 1. ASG terminates instance
 2. Lifecycle Hook SNS → Lambda

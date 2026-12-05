@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" role="img" aria-labelledby="t1 d1">
+<title id="t1">Change Set: preview before execute</title>
+<desc id="d1">Create Change Set diffs the current and new templates without touching any resource, review shows Add, Modify or Remove per resource plus whether a Modify forces Replacement, and only Execute Change Set applies the plan.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="148" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<rect class="bx" x="20" y="45" width="160" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="100" y="65">Create Change Set</text><text class="m" x="100" y="82">no resource touched</text>
+<rect class="bx" x="220" y="45" width="220" height="50" rx="6" stroke="#dcbdfb"/><text class="t" x="330" y="65">Review: Add / Modify / Remove</text><text class="m" x="330" y="82">Modify → Replacement? Y/N/Conditional</text>
+<rect class="bx" x="480" y="45" width="130" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="545" y="65">Decide</text><text class="m" x="545" y="82">proceed or discard</text>
+<rect class="bx" x="650" y="45" width="90" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="695" y="65" style="font-size:10px">Execute</text><text class="m" x="695" y="82" style="font-size:8.5px">applies now</text>
+<path class="go" d="M180 70 H218"/>
+<path class="go" d="M440 70 H478"/>
+<path class="go" d="M610 70 H648"/>
+<text class="m" x="380" y="125">like terraform plan — the plan is visible before anything actually changes</text>
+</svg>

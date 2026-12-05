@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<title id="t1">SG lives on the ENI, NACL lives on the subnet — how response traffic differs</title>
+<desc id="d1">A Security Group is a stateful, instance (ENI) level firewall where the response to an allowed inbound request passes automatically. A NACL is a stateless, subnet level firewall where allowing inbound port 80 is not enough — the outbound ephemeral port range must also be explicitly allowed for the response to leave.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .vpc{fill:none;stroke:#444c56;stroke-dasharray:4,3}
+  .bx{fill:#2d333b;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<rect class="vpc" x="20" y="16" width="340" height="170" rx="8"/><text class="m" x="190" y="32">Subnet (no NACL in the way)</text>
+<rect class="bx" x="60" y="60" width="240" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="180" y="80">EC2 — Security Group</text><text class="m" x="180" y="96">inbound 80 Allow</text>
+<text class="t" x="190" y="140">request → 80</text>
+<text class="t" x="190" y="160">response ← passes automatically (stateful)</text>
+
+<rect class="vpc" x="400" y="16" width="340" height="170" rx="8"/><text class="m" x="570" y="32">Subnet (NACL applied)</text>
+<rect class="bx" x="440" y="60" width="240" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="560" y="80" style="font-size:10px">NACL — inbound 80 Allow</text><text class="m" x="560" y="96">outbound ephemeral 1024-65535 Allow</text>
+<text class="t" x="560" y="140">request → 80 (inbound rule)</text>
+<text class="t" x="560" y="160" fill="#8ddb8c" style="font-size:10px">response ← needs its own outbound rule</text>
+</svg>

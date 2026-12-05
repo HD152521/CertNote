@@ -50,6 +50,8 @@ This CI causes `restricted-ssh` Config Rule to immediately evaluate as NON_COMPL
 - `ResourceDeleted`: Resource deleted
 - `ResourceDeletedNotRecorded`: Deleted resource, not recorded
 
+![The Config Recorder detects a resource change and writes a Configuration Item, a Config Rule evaluates it as COMPLIANT or NON_COMPLIANT, and NON_COMPLIANT can trigger Auto Remediation via SSM Automation](/diagrams/soa-c02-w4-config-flow.svg)
+
 > 💡 **Related Theory**: CI design combines **Event Sourcing** and **Snapshot-based State Tracking**. Martin Fowler (2005) defined Event Sourcing as storing state-change events instead of current state. Config stores complete state (Snapshot) at each change point, so not pure Event Sourcing, but timeline-based change tracking serves the same purpose. CI timeline lets you "recreate this resource's exact configuration 3 months ago"—audit evidence for PCI-DSS or SOC 2.
 
 ## Configuration Recorder and Cost Structure

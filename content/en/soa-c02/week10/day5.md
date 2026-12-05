@@ -28,6 +28,8 @@ All recovery design reduces to two numbers. **RPO (Recovery Point Objective)** i
 
 This table solves 90% of exam scenarios. "No data loss" → RPO 0 → Multi-AZ. "Region failure, 1-min recovery" → Aurora Global DB. "Min offline cost + minute recovery" → DRS. Read RPO/RTO requirements and cost constraints; tools nearly auto-decide.
 
+![Backup & Restore, Pilot Light, Warm Standby and Multi-Site Active-Active form a spectrum where cost rises and RTO/RPO shrink toward zero](/diagrams/soa-c02-w10-dr-spectrum.svg)
+
 ## Pattern 1: DLM vs AWS Backup—Lightness vs Integration Fork
 
 Same "auto backup" but boundaries clear. **DLM** is EBS volume/AMI-**only** lightweight scheduler, tag-based snapshot creation, retention/Cross-Region replication automation, policy itself free. **AWS Backup** is multi-service unified platform covering RDS, DynamoDB, EFS, FSx, S3, with Backup Audit Manager compliance validation too. EBS-only? DLM. Multiple services + audit? AWS Backup.

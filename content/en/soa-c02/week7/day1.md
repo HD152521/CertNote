@@ -26,6 +26,8 @@ Everyone memorizes deployment policy comparison tables. The problem: when judgin
 | **Immutable** | 10-20m | None | Maintained | **2x** (temp) | Fast (old ASG alive) | 0% (post-validation switch) |
 | **Blue-Green (URL Swap)** | 15-30m + DNS TTL | None | Maintained | **2x** (parallel) | Instant (CNAME revert) | 0% (post-validation switch) |
 
+![All at once replaces everything together with downtime; Rolling replaces batch by batch and briefly shrinks capacity; Rolling with batch adds a batch first to hold capacity; Immutable and Blue-Green build a whole new fleet alongside and cut over after validation](/diagrams/soa-c02-w7-deploy-policies.svg)
+
 Many say "never use All at once in production," but it's actually **most rational for dev/staging**. No traffic impact, fastest deployment, failure = redeploy again. When operators choose policies, the key metric is "environment tier × failure cost."
 
 ### Why Rolling's "Capacity Decrease" Is Dangerous

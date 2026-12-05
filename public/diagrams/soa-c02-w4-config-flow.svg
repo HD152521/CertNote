@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">AWS Config: Recorder to remediation</title>
+<desc id="d1">The Configuration Recorder detects a resource change and writes a Configuration Item, a Config Rule evaluates that item and marks it COMPLIANT or NON_COMPLIANT, and a NON_COMPLIANT result can trigger Auto Remediation via an SSM Automation document.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<rect class="bx" x="20" y="60" width="130" height="40" rx="6" stroke="#768390"/><text class="t" x="85" y="84" style="font-size:10px">Resource change</text>
+<rect class="bx" x="180" y="60" width="150" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="255" y="84" style="font-size:10px">Config Recorder</text>
+<rect class="bx" x="360" y="60" width="150" height="40" rx="6" stroke="#dcbdfb"/><text class="t" x="435" y="84" style="font-size:10px">Configuration Item</text>
+<rect class="bx" x="540" y="30" width="180" height="40" rx="6" stroke="#f0a35e"/><text class="t" x="630" y="54" style="font-size:10px">Config Rule → NON_COMPLIANT</text>
+<rect class="bx" x="540" y="90" width="180" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="630" y="114" style="font-size:10px">Config Rule → COMPLIANT</text>
+<path class="go" d="M150 80 H178"/>
+<path class="go" d="M330 80 H358"/>
+<path class="go" d="M510 80 L538 50"/>
+<path class="go" d="M510 80 L538 110"/>
+<rect class="bx" x="540" y="140" width="180" height="26" rx="6" stroke="#f0a35e" stroke-dasharray="3,2"/><text class="m" x="630" y="158" style="font-size:9px">Auto Remediation (SSM Automation)</text>
+<path class="go" d="M630 70 V138"/>
+</svg>

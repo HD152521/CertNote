@@ -205,6 +205,8 @@ echo "Stacks using this Export: $IMPORTERS"
 | Reusable standard component library | Nested Stack (S3 common template) | Single template source, easy reuse |
 | Multiple deployment teams releasing independently | Cross-Stack Reference | Minimize coupling between Stacks |
 
+![A Nested Stack has a parent coordinating its children as one deployment unit, while a Cross-Stack Reference links fully independent stacks only through Export and Import](/diagrams/soa-c02-w6-nested-vs-cross.svg)
+
 ## StackSets: "Deploy Organization-Wide in One Go"
 
 StackSets deploy a single template to multiple AWS accounts in multiple regions simultaneously. It's a critical tool for implementing organization-wide standards like Landing Zones, security baselines, and monitoring standardization.

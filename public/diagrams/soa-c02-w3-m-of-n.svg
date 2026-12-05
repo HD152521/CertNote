@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">M of N evaluation window</title>
+<desc id="d1">With Period 60, EvaluationPeriods 5 and DatapointsToAlarm 3, the alarm watches the last 5 one-minute datapoints and moves to ALARM once 3 of those 5 breach the threshold, ignoring an isolated single-point spike.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .ok{fill:#2d333b;stroke:#8ddb8c;stroke-opacity:.7}
+  .bad{fill:#2d333b;stroke:#f0a35e;stroke-opacity:.8}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<text class="t" x="380" y="26">Period=60s · EvaluationPeriods(N)=5 · DatapointsToAlarm(M)=3</text>
+<line x1="60" y1="100" x2="700" y2="100" stroke="#373e47"/>
+<g>
+<rect class="ok" x="70" y="80" width="90" height="40" rx="4"/><text class="m" x="115" y="104">min 1: OK</text>
+<rect class="bad" x="180" y="80" width="90" height="40" rx="4"/><text class="m" x="225" y="104">min 2: breach</text>
+<rect class="ok" x="290" y="80" width="90" height="40" rx="4"/><text class="m" x="335" y="104">min 3: OK</text>
+<rect class="bad" x="400" y="80" width="90" height="40" rx="4"/><text class="m" x="445" y="104">min 4: breach</text>
+<rect class="bad" x="510" y="80" width="90" height="40" rx="4"/><text class="m" x="555" y="104">min 5: breach</text>
+</g>
+<rect x="60" y="60" width="550" height="76" rx="8" fill="none" stroke="#6cb6ff" stroke-opacity=".6" stroke-dasharray="4,3"/>
+<text class="m" x="335" y="56">sliding window of the last 5 datapoints</text>
+<text class="t" x="680" y="100" fill="#f0a35e">ALARM</text>
+<text class="m" x="680" y="118" style="font-size:9px">3 of 5 breach</text>
+<text class="m" x="335" y="150">a single isolated breach (min 2 alone) would stay OK — M of N absorbs one-off spikes</text>
+</svg>

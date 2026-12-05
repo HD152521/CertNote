@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">Four tools feeding Security Hub through ASFF</title>
+<desc id="d1">GuardDuty, Inspector, Macie, Config and third-party tools each convert their own findings into the shared ASFF schema, Security Hub aggregates and scores them against security standards, and Security Hub forwards findings onward through EventBridge.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.3;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<rect class="bx" x="20" y="16" width="120" height="30" rx="5" stroke="#6cb6ff"/><text class="t" x="80" y="35" style="font-size:9px">GuardDuty</text>
+<rect class="bx" x="20" y="54" width="120" height="30" rx="5" stroke="#dcbdfb"/><text class="t" x="80" y="73" style="font-size:9px">Inspector</text>
+<rect class="bx" x="20" y="92" width="120" height="30" rx="5" stroke="#f0a35e"/><text class="t" x="80" y="111" style="font-size:9px">Macie</text>
+<rect class="bx" x="20" y="130" width="120" height="30" rx="5" stroke="#768390"/><text class="t" x="80" y="149" style="font-size:9px">Config · 3rd-party</text>
+
+<rect class="bx" x="230" y="70" width="140" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="300" y="94" style="font-size:9.5px">ASFF (normalized JSON)</text>
+<path class="go" d="M140 31 L228 80"/>
+<path class="go" d="M140 69 L228 86"/>
+<path class="go" d="M140 107 L228 94"/>
+<path class="go" d="M140 145 L228 100"/>
+
+<rect class="bx" x="440" y="70" width="140" height="40" rx="6" stroke="#f0a35e"/><text class="t" x="510" y="90" style="font-size:9.5px">Security Hub</text><text class="m" x="510" y="104" style="font-size:8px">standards scoring</text>
+<path class="go" d="M370 90 H438"/>
+<rect class="bx" x="630" y="70" width="110" height="40" rx="6" stroke="#dcbdfb"/><text class="t" x="685" y="90" style="font-size:9.5px">EventBridge</text><text class="m" x="685" y="104" style="font-size:8px">downstream automation</text>
+<path class="go" d="M580 90 H628"/>
+<text class="m" x="300" y="160">N tools × M formats → N converters, instead of N×M, because everyone targets one schema</text>
+</svg>

@@ -21,6 +21,8 @@ DataPoint = (Namespace, MetricName, Dimensions[], Timestamp, Value, Unit)
 | **Value** | 75.0 | 단일 값 또는 통계 셋(`{Sum, Min, Max, SampleCount}`) |
 | **Unit** | `Percent`, `Milliseconds`, `Bytes` | 단위. CloudWatch가 단위 변환 일부 지원 |
 
+![Namespace 아래 MetricName, 그 아래 Dimensions 조합마다 별도 메트릭이 되고, 각 메트릭은 Timestamp·Value·Unit을 가진 DataPoint 스트림을 쌓는다](/diagrams/soa-c02-w2-metric-model.svg)
+
 **핵심 사실**: `(Namespace, MetricName, Dimensions의 정확한 집합)`이 **유일한 메트릭**으로 취급된다. 즉 `CPUUtilization`이라는 이름 하나로도 EC2가 100대면 100개의 별도 메트릭(`InstanceId` dimension 값이 다름)이 존재한다. 100대 인스턴스 평균을 보려면 Math Expression의 `AVG(METRICS())`나 콘솔의 "Add math" 기능으로 따로 집계해야 한다.
 
 CloudWatch는 내부적으로 OpenTSDB·Druid 비슷한 time-series DB 위에 구축돼 있다고 알려져 있다. 메트릭은 `(namespace, metric_name, dimension_set의 정규화된 해시)`로 인덱싱돼 빠른 조회가 가능. 단 dimension 조합이 폭증하면 같은 metric_name이 수십만 개의 서로 다른 메트릭을 만들어 비용과 조회 latency가 폭증. 이걸 **cardinality explosion**이라고 부르며, Prometheus·InfluxDB·Datadog 모두 같은 함정이 있다. CloudWatch는 메트릭당 월 \$0.30(첫 10,000개)이라 dimension 1개 잘못 추가하면 청구서가 즉시 4자리수 증가한다.

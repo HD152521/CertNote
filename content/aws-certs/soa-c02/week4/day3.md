@@ -50,6 +50,8 @@ Config의 기본 데이터 단위는 **Configuration Item(CI)**다. 리소스 �
 - `ResourceDeleted`: 리소스 삭제됨
 - `ResourceDeletedNotRecorded`: 기록 안 되는 리소스 삭제
 
+![Config Recorder가 리소스 변경을 감지해 Configuration Item을 만들고, Config Rule이 그 CI를 평가해 COMPLIANT/NON_COMPLIANT를 판정하며, NON_COMPLIANT는 SSM Automation 기반 Auto Remediation을 트리거할 수 있다](/diagrams/soa-c02-w4-config-flow.svg)
+
 CI의 설계는 **Event Sourcing** 패턴과 **Snapshot-based State Tracking**이 결합된 구조다. Martin Fowler(2005)가 정리한 Event Sourcing은 현재 상태 대신 상태 변경 이벤트 시퀀스를 저장한다. Config는 각 변경 시점의 전체 상태(Snapshot)를 저장하므로 엄밀히 Event Sourcing이 아니지만, 타임라인 기반 변경 추적이라는 목적은 동일하다. CI 타임라인은 "3개월 전 이 리소스의 정확한 설정"을 재현하는 감사 증거로 사용된다. 이것이 PCI-DSS나 SOC 2 감사에서 Config가 필수 도구가 된 이유다.
 
 ## Configuration Recorder와 비용 구조

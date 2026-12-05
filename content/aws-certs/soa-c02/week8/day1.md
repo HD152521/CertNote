@@ -49,6 +49,8 @@ NAT Gateway는 AZ 단위로 설치한다. 멀티 AZ 구성에서 NAT GW를 AZ-a�
 
 2020년 슬랙(Slack)이 한 차례 부분 장애를 겪었을 때 원인 중 하나가 NAT Gateway였다. 트래픽이 폭증하면서 단일 NAT GW의 connection tracking 한계(약 55k port per destination)에 부딪혔고, 새 연결이 SYN 단계에서 드롭됐다. 사후 분석에서 슬랙은 "NAT GW 자체는 가용성 99.99%지만, 단일 5-tuple 흐름 수와 destination당 포트 수 한계가 우리 규모에선 병목"이라고 밝혔다. 이후 슬랙은 NAT GW 여러 개 + per-VPC sharding으로 전환했다. AWS는 2021년 NAT GW의 IP당 동시 연결 한계를 IP를 여러 개 붙여 늘릴 수 있게 했다(Multi-IP NAT GW).
 
+![퍼블릭 서브넷은 라우팅 테이블이 0.0.0.0/0을 IGW로 보내고 인스턴스에 public IP가 있어야 하며, 프라이빗 서브넷은 같은 경로를 NAT GW로 보내고 그 NAT GW가 퍼블릭 서브넷에서 같은 IGW로 나간다](/diagrams/soa-c02-w8-vpc-layout.svg)
+
 ## Security Group과 NACL — Stateful과 Stateless를 둘 다 주는 이유
 
 운영자 대부분이 SG만으로 충분한 보안을 구성한다. 그러면 NACL은 왜 존재하나? "이중 방어"라고 하지만 사실 두 도구는 **본질적으로 다른 문제를 푼다**.
@@ -66,6 +68,8 @@ NACL은 **서브넷 단위**의 stateless 방화벽이다. Connection tracking�
 | 응답 트래픽 | 자동 통과 | ephemeral port 명시 필요 |
 | 기본값 | Default SG: 같은 SG끼리만 | Default NACL: 모두 허용 |
 | 참조 | SG가 다른 SG를 참조 가능 | CIDR만 가능 |
+
+![SG는 인스턴스 단위 stateful이라 인바운드 80 허용만으로 응답이 자동 통과하고, NACL은 서브넷 단위 stateless라 인바운드 80과 별도로 아웃바운드 ephemeral port까지 명시적으로 허용해야 응답이 나간다](/diagrams/soa-c02-w8-sg-vs-nacl.svg)
 
 그럼 왜 둘 다 필요한가? **세 가지 시나리오**가 있다.
 

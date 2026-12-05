@@ -18,6 +18,8 @@ effective_permission(U, X) =
   - any_explicit_deny
 ```
 
+![Only the intersection of the SCP, Permission Boundary and Identity Policy circles is allowed, and an explicit Deny anywhere overrides the whole intersection](/diagrams/soa-c02-w1-scp-boundary-intersection.svg)
+
 Each ∩ (intersection) means "only what's Allow-ed here AND also Allow-ed in the next step passes." SCP denies = identity policy irrelevant. Boundary denies = identity policy irrelevant.
 
 The operator value of this structure: **safety net for delegation.** Security team writes SCP + Boundary guardrails; developers delegate create Roles freely within them.

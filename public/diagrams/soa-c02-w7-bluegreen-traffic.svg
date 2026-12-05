@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">CodeDeploy Blue/Green traffic shift</title>
+<desc id="d1">CodeDeploy clones the existing ASG's launch template into a new Green ASG registered to a new target group, the ALB listener cuts traffic from the Blue target group to the Green one, and the Blue ASG is terminated only after terminationWaitTimeInMinutes.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<rect class="bx" x="300" y="16" width="160" height="34" rx="6" stroke="#6cb6ff"/><text class="t" x="380" y="37" style="font-size:10px">ALB Listener</text>
+<rect class="bx" x="40" y="80" width="190" height="40" rx="6" stroke="#768390"/><text class="t" x="135" y="100" style="font-size:10px">Blue: old ASG + TG</text><text class="m" x="135" y="114">old AMI / code</text>
+<rect class="bx" x="530" y="80" width="190" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="625" y="100" style="font-size:10px">Green: new ASG + TG</text><text class="m" x="625" y="114">cloned launch template</text>
+<path class="go" d="M330 50 L150 78" stroke-dasharray="4,3"/>
+<path class="go" d="M430 50 L610 78"/>
+<text class="m" x="230" y="65">draining</text>
+<text class="m" x="520" y="65">live traffic</text>
+<text class="m" x="380" y="145">terminationWaitTimeInMinutes elapses → Blue ASG terminated</text>
+<text class="m" x="380" y="160">rollback before that window closes = re-register Blue's target group</text>
+</svg>

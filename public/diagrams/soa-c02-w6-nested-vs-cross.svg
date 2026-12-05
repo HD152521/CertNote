@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">Nested Stack vs Cross-Stack Reference</title>
+<desc id="d1">A Nested Stack is a parent stack owning child stacks as one deployment unit with coordinated updates and deletes. A Cross-Stack Reference links fully independent stacks through Export and Import, each with its own lifecycle.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<text class="t" x="190" y="24">Nested Stack</text>
+<rect class="bx" x="100" y="36" width="180" height="34" rx="6" stroke="#6cb6ff"/><text class="m" x="190" y="57">Parent stack</text>
+<rect class="bx" x="40" y="96" width="110" height="34" rx="6" stroke="#dcbdfb"/><text class="m" x="95" y="117">Child A</text>
+<rect class="bx" x="230" y="96" width="110" height="34" rx="6" stroke="#dcbdfb"/><text class="m" x="285" y="117">Child B</text>
+<path class="go" d="M160 70 L95 94"/>
+<path class="go" d="M220 70 L285 94"/>
+<text class="m" x="190" y="150">one deployment unit — parent coordinates create/update/delete of all children</text>
+
+<line x1="390" y1="20" x2="390" y2="170" stroke="#373e47"/>
+
+<text class="t" x="575" y="24">Cross-Stack Reference</text>
+<rect class="bx" x="440" y="46" width="130" height="40" rx="6" stroke="#f0a35e"/><text class="m" x="505" y="70">Stack A — Export</text>
+<rect class="bx" x="600" y="46" width="130" height="40" rx="6" stroke="#8ddb8c"/><text class="m" x="665" y="70">Stack B — Import</text>
+<path class="go" d="M570 66 H598"/>
+<text class="m" x="595" y="118">each stack fully independent</text>
+<text class="m" x="595" y="134">cannot delete/change an Export while it's Imported</text>
+</svg>

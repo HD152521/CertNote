@@ -29,6 +29,8 @@ Image Builder abstraction appears simple; separation intentional.
 | **Pipeline** | All four + execution schedule | Occasional |
 | **Image** | Build output (immutable artifact) | Per execution |
 
+![Components combine into a Recipe; the build instance from the Infrastructure Configuration runs Build then Test Components to produce an immutable AMI, which the Distribution Configuration copies to other regions and accounts](/diagrams/soa-c02-w7-image-pipeline.svg)
+
 Importance emerges in "operate Golden AMI for multiple OS" scenario. Building three OS (Amazon Linux 2, RHEL 8, Ubuntu 22.04) Golden AMIs reuses identical "install corporate CloudWatch Agent" Component across all three. Recipe multiplies; Component shared. Image Builder fusing Recipe/Component would require triple code copy.
 
 Component YAML phase structure intentional.

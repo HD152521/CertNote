@@ -8,6 +8,8 @@
 
 Metric Filter는 Log Group의 로그 패턴을 매치해 CloudWatch 메트릭으로 변환한다. 예: ALB 액세스 로그에서 5xx 응답을 카운트해 메트릭으로 발행, syslog에서 OOM 이벤트를 카운트.
 
+![Metric Filter는 평문 로그를 패턴 매치로 forward-only(과거 로그 백필 없음) 변환하고, EMF는 메트릭 정의를 담은 구조화 JSON 로그 한 번의 쓰기로 로그와 메트릭을 동시에 남긴다](/diagrams/soa-c02-w2-log-to-metric.svg)
+
 ```
 [Log Group: /aws/elb/access]
    "GET /api 500 ..."

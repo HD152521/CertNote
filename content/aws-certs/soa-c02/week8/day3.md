@@ -17,6 +17,8 @@ VPC를 만들고 인스턴스를 프라이빗 서브넷에 두면 즉시 새 질
 
 운영의 첫 번째 원칙: **AWS 서비스로 가는 트래픽은 절대 NAT GW를 거치지 않게 한다.** Gateway Endpoint(S3/DDB)나 Interface Endpoint(나머지)로 우회시켜 비용과 보안을 동시에 잡는다. 두 번째 원칙: **다른 VPC/계정의 서비스를 호출할 땐 PrivateLink**. 인터넷 거치지 않고 AWS 백본 내부로만 통신한다.
 
+![외부 인터넷은 NAT GW→IGW로 유료, S3·DynamoDB는 무료 Gateway Endpoint로, 나머지 AWS 서비스는 유료 Interface Endpoint로 — 뒤의 둘은 AWS 백본 안에서만 돈다](/diagrams/soa-c02-w8-egress-paths.svg)
+
 ## NAT Gateway — 관리형이 만든 운영 단순성과 새 함정
 
 NAT Gateway는 2015년 12월에 등장했다. 그 전엔 NAT Instance(EC2에 NAT 소프트웨어 설치)가 유일한 옵션이었고, 운영자가 직접 HA·확장·패치를 해야 했다. NAT GW는 이걸 AWS 관리형으로 바꾸면서 두 가지를 해결했다 — ① 자동 5 Gbps → 100 Gbps 확장, ② AZ 내 가용성(AWS가 책임).

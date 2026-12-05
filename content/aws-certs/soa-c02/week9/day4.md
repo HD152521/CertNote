@@ -75,6 +75,8 @@ Macie의 비용 구조는 시험과 실무 모두에서 중요하다. Macie는 *
 
 ASFF가 푸는 문제는 데이터 통합에서 고전적인 **"정규화(canonicalization)"** 문제다. 여러 출처의 이종 데이터를 한 시스템에서 다루려면 공통 표현형으로 변환해야 한다는 원칙으로, 로그 통합의 Common Event Format(CEF), 보안 정보 교환의 STIX/TAXII, 네트워크 관리의 SNMP MIB가 모두 같은 발상이다. 핵심 통찰은 "N개의 도구가 서로 M개의 형식으로 대화하면 N×M개의 변환기가 필요하지만, 모두가 하나의 표준 형식으로만 변환하면 N개의 변환기로 충분하다"는 것이다. ASFF는 AWS 보안 생태계의 이 허브 표준이고, 그래서 Security Hub가 SIEM의 "통합 지점" 역할을 할 수 있다.
 
+![GuardDuty·Inspector·Macie·Config·서드파티가 각자 finding을 ASFF로 정규화해 Security Hub로 모이고, Security Hub가 보안 표준으로 채점한 뒤 EventBridge로 하류 자동화에 전달한다](/diagrams/soa-c02-w9-security-stack.svg)
+
 Security Hub의 두 번째 기능은 **보안 표준 자동 평가**다. finding을 모으는 데서 그치지 않고, 계정 구성이 업계 보안 표준에 맞는지를 자동 채점한다.
 
 | 표준 | 성격 | 대표 점검 항목 |

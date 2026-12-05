@@ -35,6 +35,8 @@ GenerateDataKey(KeyId) 호출
 복호화: Encrypted DEK를 KMS Decrypt에 보냄 → Plaintext DEK 회수 → 로컬 복호화
 ```
 
+![GenerateDataKey가 만든 Plaintext DEK로 로컬 AES-256 암호화 후 즉시 폐기하고, Encrypted DEK는 암호문과 함께 저장했다가 복호화 시 KMS Decrypt로 다시 Plaintext DEK를 회수한다](/diagrams/soa-c02-w9-envelope-encryption.svg)
+
 핵심은 **Plaintext DEK를 사용 직후 메모리에서 지운다**는 점이다. 디스크에 남는 건 암호화된 데이터와 암호화된 DEK뿐이고, 둘을 합쳐도 마스터 키 없이는 복호화할 수 없다. S3 SSE-KMS, EBS 암호화, RDS 암호화가 모두 내부적으로 이 패턴을 쓴다. EBS는 볼륨마다 별도 DEK를 만들고, 그 DEK를 지정된 KMS 키로 암호화해 볼륨 메타데이터에 붙여둔다.
 
 Envelope Encryption은 새로운 발명이 아니라 PGP(Pretty Good Privacy, 1991)가 30년 전 정립한 하이브리드 암호화 패턴이다. PGP는 메시지를 빠른 대칭키(세션 키)로 암호화하고, 그 세션 키만 수신자의 느린 공개키(RSA)로 암호화해 함께 보낸다. 대칭키는 빠르지만 키 교환이 어렵고, 비대칭키는 키 교환이 쉽지만 느리다 — 둘의 장점만 취하는 게 하이브리드 암호화의 본질이다. KMS의 마스터 키는 비대칭은 아니지만 "느리고 안전한 상위 키 + 빠른 하위 데이터 키"라는 계층 구조는 동일하다. TLS의 세션 키 협상도 같은 원리다.

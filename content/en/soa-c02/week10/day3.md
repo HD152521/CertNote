@@ -24,6 +24,8 @@ The cost: **replication lag**. Replicas always lag Primary slightly (millisecond
 
 Read Replica's two powerful uses: First, **Cross-Region Read Replica**—replicas can live in other regions. Async means inter-region 180ms latency doesn't hurt Primary performance (doesn't wait anyway). Second, **promote**—replica becomes independent DB. If Primary's entire region fails, promote replica in different region to new Primary. This is why Cross-Region Read Replica becomes **DR tool**. But promote is manual (or automation-triggered), and promoting breaks replication, making it independent.
 
+![Multi-AZ waits for the standby's ack before confirming a commit, giving RPO 0, while a Read Replica never waits so it stays fast but falls behind](/diagrams/soa-c02-w10-multiaz-vs-replica.svg)
+
 | Item | Multi-AZ (Instance) | Read Replica |
 |------|---------------------|--------------|
 | Purpose | Availability (HA) | Read scale-out + Cross-Region DR |

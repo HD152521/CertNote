@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Image Builder pipeline</title>
+<desc id="d1">Components combine into a Recipe, the pipeline launches a build instance from the Infrastructure Configuration, runs build then test Components, produces an immutable AMI, and the Distribution Configuration copies it to target regions and accounts.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<rect class="bx" x="20" y="60" width="110" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="75" y="84">Components</text>
+<rect class="bx" x="150" y="60" width="100" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="200" y="84">Recipe</text>
+<rect class="bx" x="270" y="20" width="140" height="40" rx="6" stroke="#dcbdfb"/><text class="t" x="340" y="44" style="font-size:9.5px">Build Components</text>
+<rect class="bx" x="270" y="100" width="140" height="40" rx="6" stroke="#dcbdfb"/><text class="t" x="340" y="124" style="font-size:9.5px">Test Components</text>
+<rect class="bx" x="440" y="60" width="110" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="495" y="84">AMI</text><text class="m" x="495" y="96" style="font-size:8px">immutable</text>
+<rect class="bx" x="580" y="60" width="150" height="40" rx="6" stroke="#f0a35e"/><text class="t" x="655" y="80" style="font-size:9.5px">Distribution</text><text class="m" x="655" y="92" style="font-size:8px">other regions/accounts</text>
+<path class="go" d="M130 80 H148"/>
+<path class="go" d="M250 70 L268 40"/>
+<path class="go" d="M250 90 L268 120"/>
+<path class="go" d="M410 40 L438 70"/>
+<path class="go" d="M410 120 L438 90"/>
+<path class="go" d="M550 80 H578"/>
+<text class="m" x="340" y="155">Infrastructure Configuration launches the temporary build instance that runs these two stages</text>
+</svg>

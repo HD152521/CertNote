@@ -26,6 +26,8 @@ AWS documents whether each resource property can be changed. If a property says 
 | `Conditional` | Decided at runtime depending on other property values | Additional checking needed, approach conservatively |
 | `N/A` | Not applicable to Add/Remove operations | If adding, a new resource is created; if Remove, note that it will be deleted |
 
+![Creating a Change Set touches no resource and shows Add/Modify/Remove plus whether each Modify forces Replacement; only Execute Change Set actually applies it](/diagrams/soa-c02-w6-changeset-flow.svg)
+
 **Property changes that often trigger Replacement:**
 
 | Resource type | Changed property | Replacement |

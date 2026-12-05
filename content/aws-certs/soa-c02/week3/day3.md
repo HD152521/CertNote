@@ -31,6 +31,8 @@ CloudWatch Agent는 Go 언어로 작성된 단일 바이너리다. 내부적으�
                                               PutMetricData / PutLogEvents
 ```
 
+![하나의 Go 바이너리가 메트릭 수집기·로그 수집기·프로토콜 서버 세 역할을 동시에 수행하며 모두 CloudWatch API로 보낸다](/diagrams/soa-c02-w3-agent-internals.svg)
+
 ## 설정 파일 구조: 전체 예시
 
 설정 마법사(`amazon-cloudwatch-agent-config-wizard`)가 생성하는 JSON의 구조를 이해하면 수동 편집과 자동화가 쉬워진다.
