@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t11 d11">
+<title id="t11">Login → User Pool JWT → Identity Pool → STS temporary credentials → AWS resource</title>
+<desc id="d11">Logging in to a User Pool returns a JWT. Presenting that JWT to an Identity Pool triggers STS AssumeRoleWithWebIdentity behind the scenes, returning IAM temporary credentials that access AWS resources directly.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="bx" x="20" y="55" width="130" height="48" rx="6"/><text class="l" x="85" y="83">User Pool</text>
+<rect class="bx" x="195" y="55" width="110" height="48" rx="6"/><text class="l" x="250" y="83">JWT</text>
+<rect class="bx2" x="350" y="55" width="140" height="48" rx="6"/><text class="l" x="420" y="83">Identity Pool</text>
+<rect class="bx2" x="535" y="55" width="100" height="48" rx="6"/><text class="l" x="585" y="76" style="font-size:9.5px">STS temp</text><text class="l" x="585" y="90" style="font-size:9.5px">credentials</text>
+<rect class="bx3" x="670" y="55" width="70" height="48" rx="6"/><text class="l" x="705" y="76" style="font-size:9px">AWS</text><text class="l" x="705" y="90" style="font-size:9px">Resource</text>
+<line x1="150" y1="79" x2="195" y2="79" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="m" x="172" y="70">login</text>
+<line x1="305" y1="79" x2="350" y2="79" stroke="#dcbdfb" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="490" y1="79" x2="535" y2="79" stroke="#dcbdfb" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<text class="m" x="512" y="70">AssumeRoleWithWebIdentity</text>
+<line x1="635" y1="79" x2="670" y2="79" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a3)"/>
+<text class="m" x="380" y="135">User Pool = authentication (who are you); Identity Pool = authorization (AWS access)</text>
+<text class="m" x="380" y="150">A JWT alone cannot call the S3/DynamoDB SDK — IAM credentials are required</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+</defs>
+</svg>

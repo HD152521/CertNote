@@ -46,6 +46,8 @@ def lambda_handler(event, context):
     }
 ```
 
+![INIT runs once on a cold start, then warm starts repeat only INVOKE until SHUTDOWN reclaims the environment](/diagrams/dva-c02-w3-lambda-lifecycle.svg)
+
 ## Anatomy of a Cold Start: What Takes How Long
 
 Cold start latency can be divided into three segments.

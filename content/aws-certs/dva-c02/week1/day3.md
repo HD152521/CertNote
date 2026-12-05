@@ -52,6 +52,8 @@ Role을 만들 때 함께 정의하는 Trust Policy는 "**누가** 이 Role을 a
 }
 ```
 
+![Caller가 STS에 AssumeRole을 요청하면 Trust Policy를 검사한 뒤 임시 자격증명을 발급해 Target Resource에 접근한다](/diagrams/dva-c02-w1-assumerole-flow.svg)
+
 `Principal`이 누구를 허용할지를 결정한다. `Service`는 AWS 서비스(예: `ec2.amazonaws.com`, `lambda.amazonaws.com`), `AWS`는 같은 또는 다른 계정의 IAM 엔터티, `Federated`는 SAML/OIDC provider다. Trust Policy가 막으면 Permission Policy가 아무리 넓어도 assume이 안 된다.
 
 서비스 principal의 이름이 직관과 다르게 잡힌 경우가 있다. 예를 들어 ECS Task Role의 Trust Principal은 `ecs.amazonaws.com`이 아니라 `ecs-tasks.amazonaws.com`이다. Lambda는 `lambda.amazonaws.com`이지만 Lambda@Edge용 Role은 `lambda.amazonaws.com`과 `edgelambda.amazonaws.com` 두 개를 동시에 trust해야 한다. RDS Enhanced Monitoring은 `monitoring.rds.amazonaws.com`이라는 이상한 이름을 쓴다. 이런 비대칭은 AWS의 서비스 진화 역사에서 비롯됐고, 함정 보기로 쓰이기 쉽다.

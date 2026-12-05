@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t10 d10">
+<title id="t10">Envelope encryption: the KMS CMK creates and encrypts a data key, and that data key encrypts the actual data</title>
+<desc id="d10">GenerateDataKey returns a plaintext DEK and a CMK-encrypted DEK at once. The plaintext DEK encrypts the large data locally, then is discarded immediately; only the encrypted DEK is stored alongside the data.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .bx2{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="bx" x="40" y="50" width="130" height="48" rx="6"/><text class="l" x="105" y="78">KMS CMK</text>
+<rect class="bx2" x="300" y="50" width="160" height="48" rx="6"/><text class="l" x="380" y="74">Data Key (DEK)</text>
+<text class="m" x="380" y="90" style="font-size:9px">plaintext + encrypted copy</text>
+<rect class="bx3" x="590" y="50" width="140" height="48" rx="6"/><text class="l" x="660" y="78">Large data</text>
+<line x1="170" y1="74" x2="300" y2="74" stroke="#dcbdfb" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a1)"/>
+<text class="m" x="235" y="63">GenerateDataKey</text>
+<line x1="460" y1="74" x2="590" y2="74" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a2)"/>
+<text class="m" x="525" y="63">encrypted with plaintext DEK</text>
+<text class="m" x="380" y="130">Only the encrypted DEK is stored with the data; the plaintext DEK is discarded at once</text>
+<text class="m" x="380" y="148">To decrypt, the stored encrypted DEK is sent back to the CMK to recover the plaintext DEK</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+</defs>
+</svg>

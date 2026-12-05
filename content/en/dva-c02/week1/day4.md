@@ -145,6 +145,8 @@ url = s3.generate_presigned_url(
 # The client can PUT directly to this URL
 ```
 
+![The signer's IAM permission is embedded in the URL so a third party can access S3 directly with no credentials](/diagrams/dva-c02-w1-presigned-url.svg)
+
 The key constraint: **a presigned URL's validity cannot exceed the validity of the issuer's credentials**. If credentials issued via an EC2 instance profile expire after 1 hour, then even with ExpiresIn=86400 (24 hours), the URL dies after 1 hour. A staple exam question.
 
 > ⚠️ **Trap**: If the issuer's IAM permissions are reduced after the presigned URL is created, the URL is invalidated even before it expires. The SDK signs with only the permissions at issuance time, but at actual usage time AWS also evaluates the current permissions. So the debugging scenario "we revoked permissions right after generating a presigned URL and the URL suddenly died" is entirely possible.

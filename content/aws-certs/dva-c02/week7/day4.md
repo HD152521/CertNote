@@ -55,6 +55,8 @@ V_w + V_r > N (4 + 3 > 6) → 강한 일관성 보장
 
 Aurora의 (N=6, W=4, R=3)은 AZ 단위 장애와 노드 단위 장애를 함께 견디도록 고른 값이다.
 
+![Aurora는 3개 AZ에 각 2개씩 총 6개 복제본을 두고, 쓰기 쿼럼 4·읽기 쿼럼 3으로 AZ 하나가 죽어도 계속 동작한다](/diagrams/dva-c02-w7-aurora-storage.svg)
+
 ## Aurora Replica: 공유 스토리지가 만든 ms 단위 복제
 
 RDS Read Replica는 각 replica가 자기 스토리지를 가지고 primary의 binlog를 받아 자기 디스크에 apply한다. 이 모델의 한계가 ① replica마다 스토리지 비용이 발생한다 ② lag는 binlog 전송 + apply 속도에 의존(보통 수 초 ~ 수십 초) ③ replica 추가 시 초기 동기화에 시간 소요.

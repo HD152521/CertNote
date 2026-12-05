@@ -28,6 +28,8 @@ Core components form this hierarchy:
 - **Task**: An instantiation of a task definition, the unit of execution. Multiple containers can run together in one task (sidecar pattern).
 - **Service**: A long-running manager that maintains the desired count of tasks, restarts dead ones, connects to load balancers, and manages rolling deployments.
 
+![The control plane is fully AWS-managed, while the data plane is either EC2 you operate yourself or Fargate, which AWS operates for you](/diagrams/dva-c02-w12-ecs-planes.svg)
+
 ```json
 {
   "family": "my-app",
@@ -109,6 +111,8 @@ Confusing these is the single most common exam trap for ECS. The key is "**who, 
 Remember by timing: **executionRole = pre-launch infrastructure permissions, taskRole = runtime app permissions.** If the image won't pull from ECR, it's an executionRole issue. If the app gets AccessDenied on DynamoDB, it's a taskRole issue.
 
 > 💡 **Related theory**: This separation is a clean application of the **Principle of Least Privilege**. If you lump ECR pull, log writing, and DynamoDB access into one role, and that container gets compromised, the attacker gets ECR and logging infrastructure permissions too. Splitting them means "credentials exposed inside the container" are only taskRole (what the app gets via IMDS or similar), while executionRole is held by the ECS agent outside the container, unreachable by app code. This reduces the "blast radius" of permissions.
+
+![executionRole is used by the ECS agent before the container starts; taskRole is used by application code after it is running](/diagrams/dva-c02-w12-task-roles.svg)
 
 > 📚 **Case study**: Two most common operational incidents. (1) Putting `secrets` in task definition to inject DB password from Secrets Manager as an environment variable, but **executionRole lacks `secretsmanager:GetSecretValue` permission** — the task won't even start. This is an executionRole problem, not taskRole (injection happens at startup, infrastructure does it). (2) App starts fine but S3 upload gets AccessDenied — taskRole problem. On exams, "secret injection failure" → executionRole, "runtime app AWS call failure" → taskRole, and you almost never get it wrong.
 

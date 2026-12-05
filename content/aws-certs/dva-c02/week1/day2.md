@@ -105,6 +105,8 @@ Policy는 권한을 JSON으로 적은 문서다. Effect / Action / Resource / Co
 
 > 🔍 **더 깊이**: AWS IAM 평가 로직은 명확한 우선순위가 있다. (1) **Explicit Deny**가 있으면 무조건 거부(가장 강력). (2) **SCP**(Organizations 수준)에 Allow가 없으면 거부. (3) **Permission Boundary**가 있고 그 안에 Allow가 없으면 거부. (4) **Identity-based 또는 Resource-based 정책**에 Allow가 있어야 허용. 즉 **"Allow는 합집합으로 추가되지만, Deny는 어느 한 곳이라도 있으면 즉시 차단"**이라는 비대칭성이 핵심이다. 이 비대칭 때문에 SCP는 "절대 못 하게 만들기"에 적합하다(예: root user의 액션 차단, 특정 리전 사용 금지).
 
+![SCP, Permission Boundary, Identity/Resource Policy 세 겹이 모두 Allow해야 유효 권한이 된다](/diagrams/dva-c02-w1-permission-ceiling.svg)
+
 > ⚠️ **함정**: `"Resource": "*"`와 `"Action": "*"`가 같이 있는 정책은 사실상 `AdministratorAccess` 수준이다. CloudFormation 템플릿이나 SAM 정의에서 개발자가 "권한 문제 빨리 해결하려고" 이런 정책을 박는 경우가 흔한데, IAM Access Analyzer가 이걸 감지하고 알림을 보낸다. 시험에서도 "least privilege" 키워드가 보이면 `*` 정책은 오답 보기로 쓰이기 쉽다.
 
 ## Identity-based vs Resource-based: 같은 권한을 두 방향에서

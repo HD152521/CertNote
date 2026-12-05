@@ -126,6 +126,8 @@ https://cognito-idp.{region}.amazonaws.com/{userPoolId}/.well-known/jwks.json
 
 JWT(JSON Web Token, RFC 7519)는 Header.Payload.Signature 세 부분으로 구성된다. Cognito는 RS256(RSA + SHA-256) 알고리즘으로 서명한다. API Gateway가 JWKS에서 가져온 공개 키로 서명을 검증하기 때문에 Cognito 서버에 토큰 검증 요청을 보내지 않아도 된다 — 이를 "오프라인 검증(offline verification)"이라 한다.
 
+![Lambda Authorizer는 토큰을 Lambda로 보내 검증 후 IAM 정책을 캐시하고, Cognito Authorizer는 Lambda 없이 JWKS 공개키로 서명을 바로 검증한다](/diagrams/dva-c02-w4-authorizer-flows.svg)
+
 **Cognito Authorizer vs Lambda Authorizer 선택 기준**:
 
 | 기준 | Cognito User Pool Authorizer | Lambda Authorizer |

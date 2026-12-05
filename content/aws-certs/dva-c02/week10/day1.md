@@ -76,6 +76,8 @@ cloudwatch.put_metric_alarm(
 
 알람이 `ALARM` 상태로 *진입하는 순간*(상태 전환 시점)에 액션이 발화된다. 액션은 SNS 발행, Auto Scaling 정책 트리거, EC2 인스턴스 중지/재시작/복구, Systems Manager 작업 생성 등이다. "알람이 Auto Scaling을 직접 한다"는 오해가 흔하지만, 정확히는 알람이 Auto Scaling **정책**을 호출하고 그 정책이 용량을 조정한다.
 
+![알람은 OK, ALARM, INSUFFICIENT_DATA 세 상태를 오가며, 상태가 전환되는 순간 액션이 발화된다](/diagrams/dva-c02-w10-alarm-states.svg)
+
 > ⚠️ **함정**: "CPU 80% 초과 시 자동 스케일 아웃"의 정답은 "CloudWatch 알람 → Auto Scaling 정책 연결"이다. EventBridge로 직접 연결하거나 Lambda로 직접 구현하는 선택지는 오답으로 출제된다. 기술적으로 가능은 하지만 AWS가 의도한 표준 경로가 아니고 불필요하게 복잡하다. 시험은 "가장 적합한 방법"을 묻는다.
 
 단일 알람을 여러 개 묶는 **복합 알람(Composite Alarm)** 은 "알람 폭풍(alarm storm)"을 막기 위해 도입됐다. 데이터베이스 장애 하나로 그에 의존하는 50개 서비스 알람이 동시에 울리면, 운영자는 근본 원인을 50개 알림 더미 속에서 찾아야 한다. 복합 알람은 "DB 알람이 ALARM이면 하위 서비스 알람들은 억제"하는 식으로 AND/OR 논리를 걸어 근본 원인 하나만 통지하게 만든다. 상관관계 기반 알림 억제(alert suppression)라는 SRE 패턴을 CloudWatch에 내장한 것이다.

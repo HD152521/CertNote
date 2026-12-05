@@ -46,6 +46,8 @@ def lambda_handler(event, context):
     }
 ```
 
+![콜드 스타트 시 INIT이 한 번 실행되고, 이후 웜 스타트에서는 INVOKE만 반복되다가 일정 시간 후 SHUTDOWN으로 회수된다](/diagrams/dva-c02-w3-lambda-lifecycle.svg)
+
 ## 콜드 스타트의 해부: 무엇이 얼마나 걸리는가
 
 콜드 스타트 지연은 세 구간으로 나눌 수 있다.

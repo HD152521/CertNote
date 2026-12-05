@@ -38,6 +38,8 @@ This is the fork within Kinesis.
 
 These four questions match the classic classification axes of messaging and integration: (1) point-to-point vs. pub/sub, (2) destructive read vs. log-based, (3) processing vs. delivery, (4) choreography vs. orchestration. Gregor Hohpe's *Enterprise Integration Patterns* (2003) and Jay Kreps's log-centric philosophy (2013) established these axes. AWS's five services are different coordinates on these universal axes. If instead of memorizing each service's characteristics you locate it by "which side of which axis is this service on," comparison questions turn into coordinate reading.
 
+![Four questions — 1:1 vs 1:N, destructive read vs log, process vs deliver, and whether orchestration is needed — narrow down the right service](/diagrams/en/dva-c02-w11-messaging-decision.svg)
+
 ## Key Numbers: Boundary Values at a Glance
 
 | Service | Item | Value |

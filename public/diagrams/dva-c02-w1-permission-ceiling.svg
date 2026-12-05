@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t1 d1">
+<title id="t1">Effective permission is the intersection of SCP, Permission Boundary, and Identity/Resource Policy</title>
+<desc id="d1">Allow granted by an Identity or Resource policy must also fall inside the Permission Boundary, and the result must also fall inside the SCP. The narrowest of the three rings is the final effective permission.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .ring1{fill:#f0a35e;fill-opacity:.08;stroke:#f0a35e;stroke-opacity:.6}
+  .ring2{fill:#6cb6ff;fill-opacity:.08;stroke:#6cb6ff;stroke-opacity:.6}
+  .ring3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.7}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<text class="h" x="380" y="26">Account / Organization</text>
+<ellipse class="ring1" cx="380" cy="140" rx="340" ry="95"/>
+<text class="l" x="380" y="58" fill="#f0a35e">SCP (Service Control Policy)</text>
+<ellipse class="ring2" cx="380" cy="150" rx="250" ry="72"/>
+<text class="l" x="380" y="90" fill="#6cb6ff">Permission Boundary</text>
+<ellipse class="ring3" cx="380" cy="160" rx="150" ry="48"/>
+<text class="l" x="380" y="150" fill="#8ddb8c">Identity / Resource Policy</text>
+<text class="m" x="380" y="172">Effective Permission</text>
+<text class="m" x="380" y="230">All three rings must Allow — a Deny in any one blocks it immediately</text>
+</svg>

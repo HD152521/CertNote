@@ -69,6 +69,8 @@ Actions fire when the alarm *enters* the `ALARM` state (at the state transition 
 
 > 🔍 **Going deeper**: **Composite Alarms** bundle single alarms together to prevent "alarm storms." When a single database failure triggers 50 dependent service alarms simultaneously, operators must find the real root cause buried in 50 notifications. Composite alarms apply AND/OR logic like "if DB alarm is in ALARM, suppress downstream service alarms" to ensure only the root cause reaches operators. This is SRE's correlation-based alert suppression pattern built into CloudWatch.
 
+![An alarm cycles between OK, ALARM, and INSUFFICIENT_DATA, firing actions exactly at the moment of a state transition](/diagrams/dva-c02-w10-alarm-states.svg)
+
 ## Logs Also Become Metrics: Metric Filter and EMF
 
 CloudWatch Logs stores unstructured text in a hierarchy of log groups (retention unit) → log streams (resource flow) → log events (individual lines). Yet within CloudWatch's unified philosophy, logs are not a destination but *raw material for metrics*. Logs convert to metrics in two pathways.

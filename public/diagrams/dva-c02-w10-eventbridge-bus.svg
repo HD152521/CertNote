@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t14 d14">
+<title id="t14">EventBridge: source → bus → rule (pattern) → target, routed by content</title>
+<desc id="d14">Several sources publish to an event bus, and each registered rule inspects the event content (a pattern), routing only matching events to that rule's target. Non-matching targets are never invoked.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
+  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
+  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="bx" x="20" y="30" width="110" height="34" rx="6"/><text class="l" x="75" y="51" style="font-size:9.5px">Source A</text>
+<rect class="bx" x="20" y="105" width="110" height="34" rx="6"/><text class="l" x="75" y="126" style="font-size:9.5px">Source B</text>
+<rect class="bx2" x="195" y="62" width="130" height="44" rx="6"/><text class="l" x="260" y="88">Event Bus</text>
+<rect class="bx3" x="380" y="30" width="140" height="36" rx="6"/><text class="l" x="450" y="52" style="font-size:9.5px">Rule (pattern)</text>
+<rect class="bx3" x="380" y="100" width="140" height="36" rx="6"/><text class="l" x="450" y="122" style="font-size:9.5px">Rule (pattern)</text>
+<rect class="bx" x="600" y="30" width="130" height="36" rx="6"/><text class="l" x="665" y="52" style="font-size:9.5px">Target: Lambda</text>
+<rect class="bx" x="600" y="100" width="130" height="36" rx="6"/><text class="l" x="665" y="122" style="font-size:9.5px">Target: SQS</text>
+<line x1="130" y1="47" x2="195" y2="80" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
+<line x1="130" y1="122" x2="195" y2="88" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
+<line x1="325" y1="80" x2="380" y2="48" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/>
+<line x1="325" y1="88" x2="380" y2="118" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/>
+<line x1="520" y1="48" x2="600" y2="48" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.3" marker-end="url(#a3)"/>
+<line x1="520" y1="118" x2="600" y2="118" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.3" marker-end="url(#a3)"/>
+<text class="m" x="380" y="156">An event that doesn't match a rule's pattern never reaches that target</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
+</defs>
+</svg>

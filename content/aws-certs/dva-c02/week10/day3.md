@@ -62,6 +62,8 @@ EventBridge가 SNS와 다른 결정적 지점은 **콘텐츠 기반 라우팅(co
 
 EventBridge의 패턴 매칭 연산자(`prefix`, `suffix`, `anything-but`, `numeric`, `exists`, `wildcard` 등)는 이벤트를 *받기 전에* 필터링한다. 모든 이벤트를 일단 Lambda로 보내 Lambda 안에서 "이건 내 관심사가 아니네" 하고 버리면, 그 Lambda 호출 비용과 실행 시간이 전부 낭비다. 패턴 매칭을 버스 레벨에서 하면 관심 없는 이벤트는 Lambda를 깨우지 않는다. "필터를 가능한 한 소스 가까이 민다(push down the filter)"는 데이터 처리 시스템 전반의 최적화 원칙이며, SQL 쿼리 옵티마이저가 WHERE 절을 스캔 단계로 내리는 것과 같은 발상이다.
 
+![소스가 이벤트 버스에 발행하면 규칙이 내용을 패턴으로 검사해 매칭되는 대상으로만 라우팅한다](/diagrams/dva-c02-w10-eventbridge-bus.svg)
+
 ## EventBridge Pipes와 Scheduler: 점-투-점 통합과 스케줄링의 분리
 
 EventBridge는 단순 이벤트 버스를 넘어 두 가지 기능을 더 흡수했다. **Pipes**(2022)는 소스(SQS·Kinesis·DynamoDB Streams·MQ)에서 타깃까지 점-투-점으로 잇되, 중간에 필터링과 강화(enrichment)를 끼울 수 있는 통합 파이프라인이다. 예전에는 "SQS 메시지를 변환해 Step Functions로 보내기" 위해 Lambda를 직접 짜야 했지만, Pipes는 이 배관(plumbing) 코드를 선언적 설정으로 대체한다.

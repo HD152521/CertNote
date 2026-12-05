@@ -98,6 +98,8 @@ def lambda_handler(event, context):
 
 User Pool에서 JWT를 받았어도, 그것만으로는 S3나 DynamoDB를 SDK로 호출할 수 없다. AWS SDK는 IAM 자격증명(AccessKey/SecretKey/SessionToken)을 요구하기 때문이다. Identity Pool이 이 교환을 두 단계로 처리한다.
 
+![로그인으로 받은 User Pool JWT를 Identity Pool에 제시하면 STS 임시 자격증명으로 교환되어 AWS 리소스에 직접 접근한다](/diagrams/dva-c02-w9-userpool-identitypool.svg)
+
 ```python
 import boto3
 ci = boto3.client('cognito-identity')

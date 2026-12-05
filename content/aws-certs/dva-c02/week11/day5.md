@@ -38,6 +38,8 @@ Kinesis 안에서의 갈림길이다.
 
 이 네 질문은 메시징·통합의 고전 분류축과 일치한다. (1) point-to-point vs pub/sub, (2) destructive read vs log-based, (3) processing vs delivery, (4) choreography vs orchestration이다. Gregor Hohpe의 *Enterprise Integration Patterns*(2003)와 Jay Kreps의 로그 중심 사상(2013)이 이 축들을 정립했다. AWS의 다섯 서비스는 이 보편적 축들 위의 각기 다른 좌표다. 한 서비스의 특성을 외우기보다 "이 서비스는 어느 축의 어느 쪽인가"로 위치를 잡으면 비교 문제가 좌표 읽기로 바뀐다.
 
+![네 가지 질문(1:1 대 1:N, 소비 후 삭제 여부, 직접 처리 대 전달, 오케스트레이션 필요 여부)으로 서비스를 좁혀 간다](/diagrams/dva-c02-w11-messaging-decision.svg)
+
 ## 핵심 숫자: 경계값 정리
 
 | 서비스 | 항목 | 값 |

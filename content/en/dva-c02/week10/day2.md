@@ -28,6 +28,8 @@ X-Amzn-Trace-Id: Root=1-5e1b4151-5ac6c58dc39a6d6c2c8e4b21;Parent=53995c3f42cd8ad
 
 > ⚠️ **Trap**: ALB doesn't support X-Ray. ALB *passes through* trace headers but doesn't create its own span, so it doesn't appear as a node in the service map. Meaningful tracing starts from **API Gateway** (enable X-Ray at the stage). When exam questions say "trace request delay behind ALB with X-Ray," ALB itself isn't a tracing target — that's the trap.
 
+![The X-Amzn-Trace-Id header carries Root, Parent, and Sampled across the service boundary from A to B](/diagrams/dva-c02-w10-xray-trace-propagation.svg)
+
 ## Activation Differences: Why Lambda Is a Toggle and EC2Is a Daemon
 
 X-Ray activation differs per service, a frequent exam topic. Understanding the reason obviates memorization. The difference's essence is "**who sends generated spans to the X-Ray service?**"

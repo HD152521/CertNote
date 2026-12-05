@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t19 d19">
+<title id="t19">네 가지 질문으로 메시징 서비스를 고르는 결정 흐름</title>
+<desc id="d19">한 메시지를 몇 명이 받는지, 소비하면 데이터가 사라지는지, 직접 처리하는지 전달만 하는지, 흐름을 명시적으로 엮어야 하는지를 차례로 물으면 SQS·SNS·Kinesis Data Streams·Firehose·Step Functions 중 답이 좁혀진다.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .q{fill:#768390;fill-opacity:.1;stroke:#768390;stroke-opacity:.5}
+  .a{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.6}
+  .l{fill:#adbac7;font:500 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect class="q" x="300" y="15" width="160" height="34" rx="6"/><text class="l" x="380" y="36">몇 명이 받는가?</text>
+<rect class="a" x="80" y="70" width="140" height="34" rx="6"/><text class="l" x="150" y="91">1:1 → SQS</text>
+<rect class="q" x="300" y="70" width="160" height="34" rx="6"/><text class="l" x="380" y="91">1:N, 보존 필요?</text>
+<line x1="330" y1="49" x2="200" y2="70" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<line x1="380" y1="49" x2="380" y2="70" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<rect class="a" x="560" y="70" width="160" height="34" rx="6"/><text class="l" x="640" y="91">단순 1:N → SNS</text>
+<line x1="460" y1="87" x2="560" y2="87" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<rect class="q" x="300" y="125" width="160" height="34" rx="6"/><text class="l" x="380" y="146">직접 처리? 전달만?</text>
+<line x1="380" y1="104" x2="380" y2="125" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<text class="m" x="440" y="118">재처리·다중 소비 필요</text>
+<rect class="a" x="80" y="180" width="180" height="34" rx="6"/><text class="l" x="170" y="201">직접 처리 → Kinesis Data Streams</text>
+<rect class="a" x="300" y="180" width="180" height="34" rx="6"/><text class="l" x="390" y="201">자동 적재 → Firehose</text>
+<line x1="330" y1="159" x2="170" y2="180" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<line x1="380" y1="159" x2="390" y2="180" stroke="#768390" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/>
+<rect class="a" x="540" y="180" width="180" height="34" rx="6"/><text class="l" x="630" y="201">흐름 명시 필요 → Step Functions</text>
+<text class="m" x="380" y="240">보상·재시도·가시성이 필요한 멀티스텝은 오케스트레이션(Step Functions)으로</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390" fill-opacity=".8"/></marker></defs>
+</svg>
