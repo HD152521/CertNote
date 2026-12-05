@@ -154,6 +154,8 @@ RDS Proxy는 그 사이에 **connection pool**을 둔다. Lambda는 proxy에 연
 | IAM 인증 통합 | Lambda 실행 역할로 DB 접근 |
 | Secrets Manager 통합 | 비밀번호 자동 회전 지원 |
 
+![동시 호출 1,000개가 각자 RDS에 연결하면 연결 폭증이 나지만, 사이에 RDS Proxy를 두면 Lambda 개수와 무관하게 실제 DB 연결 수는 고정된 풀 크기로 유지된다](/diagrams/dva-c02-w7-rds-proxy.svg)
+
 RDS Proxy는 내부적으로 **multiplexing**과 **connection pinning** 두 모드를 쓴다. Multiplexing은 여러 클라이언트 요청을 하나의 백엔드 connection에 인터리브해서 보내는 모드(가장 효율적). 그러나 트랜잭션 안에서 `SET` 같은 세션 변수를 쓰거나 `LOCK TABLES`, prepared statement, temp table을 쓰면 proxy가 **pinning**으로 전환해 그 클라이언트에 backend connection을 묶는다. Pinning이 많아지면 사실상 connection pool 효과가 사라지므로 CloudWatch `DatabaseConnectionsCurrentlySessionPinned` 메트릭을 모니터링해야 한다.
 
 ## CLI로 직접 만져보기

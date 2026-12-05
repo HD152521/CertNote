@@ -10,6 +10,8 @@ Consider a case where 5 Lambda functions must run in order. The simplest approac
 
 **Orchestration** is the opposite. A central conductor (Step Functions) knows the whole flow, calls each step, and manages errors, retries, branching, and parallelism. Each Lambda does only its own job and doesn't know "what to do next." The flow logic is gathered in one place not as code but as a **declarative definition (Amazon States Language, JSON)**, so it is visualized and leaves an execution history.
 
+![In choreography, each Lambda directly invokes the next in a chain with no one tracking overall state. In orchestration, Step Functions sits in the center, calling each Lambda in turn and owning retries, branching and error handling in one place](/diagrams/dva-c02-w11-orchestration-vs-choreography.svg)
+
 ```json
 {
   "StartAt": "ValidateOrder",

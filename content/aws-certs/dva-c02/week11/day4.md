@@ -10,6 +10,8 @@ Lambda 함수 5개를 순서대로 실행해야 하는 경우를 생각한다. �
 
 **오케스트레이션(orchestration)** 은 정반대다. 중앙 지휘자(Step Functions)가 전체 흐름을 알고, 각 단계를 호출하며, 에러·재시도·분기·병렬을 모두 관리한다. 각 Lambda는 자기 일만 하고 "다음에 뭘 할지"를 모른다. 흐름의 로직이 코드가 아니라 **선언적 정의(Amazon States Language, JSON)** 로 한곳에 모여, 시각화되고 실행 이력이 남는다.
 
+![코레오그래피는 Lambda가 직접 다음 Lambda를 호출하는 체인이라 전체 상태를 아는 주체가 없다. 오케스트레이션은 Step Functions가 중앙에서 각 단계를 호출하며 재시도·분기·에러 처리를 한곳에서 관리한다](/diagrams/dva-c02-w11-orchestration-vs-choreography.svg)
+
 ```json
 {
   "StartAt": "ValidateOrder",
