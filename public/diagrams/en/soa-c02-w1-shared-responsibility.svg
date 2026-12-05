@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
+<title id="t1">The Shared Responsibility boundary line</title>
+<desc id="d1">Above the line is customer responsibility (data, IAM, OS patching, app security); below is AWS responsibility (hardware, network, hypervisor). As abstraction rises (EC2 to ECS to Fargate to Lambda) the line rises too, shrinking the customer's zone.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .cust{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .aws{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .line{stroke:#8ddb8c;stroke-width:1.6;stroke-dasharray:5,3}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+
+<rect class="cust" x="20" y="16" width="720" height="64" rx="6"/>
+<text class="t" x="380" y="34">Customer responsibility — Security IN the Cloud</text>
+<text class="m" x="380" y="52">Data classification · IAM scope · encryption key policy · network ACLs (SG/NACL) · app patching</text>
+<text class="m" x="380" y="68">EC2: guest OS too / ECS: container config / Fargate: app code only / Lambda: code only</text>
+
+<line x1="20" y1="90" x2="740" y2="90" class="line"/>
+<text class="m" x="380" y="86" style="font-size:8.5px">↑ the line rises with abstraction (EC2 → ECS → Fargate → Lambda)</text>
+
+<rect class="aws" x="20" y="100" width="720" height="92" rx="6"/>
+<text class="t" x="380" y="120">AWS responsibility — Security OF the Cloud</text>
+<text class="m" x="380" y="140">Hypervisor (Nitro) · hardware · global network infrastructure · data center physical security</text>
+<text class="m" x="380" y="158">The more managed the service (RDS, Lambda), the more AWS also patches OS/runtime/engine</text>
+<text class="m" x="380" y="176">But deciding WHEN to apply a patch (maintenance window) is still the customer's call</text>
+</svg>

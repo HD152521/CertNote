@@ -117,6 +117,8 @@ Prometheus의 가장 악명 높은 사고 패턴이 CloudWatch cardinality explo
 
 근본 원인은 **측정 위치**다. EC2의 CPU·네트워크·디스크 I/O는 **하이퍼바이저(Nitro System) 레벨**에서 측정된다(`CPUUtilization`, `NetworkIn/Out`, `EBS Read/WriteOps`). 게스트 OS가 hang 돼도 하이퍼바이저는 vCPU 스케줄링과 블록 I/O를 보므로 측정이 계속된다. 그러나 **메모리 사용률·디스크 사용량(df)·swap은 게스트 OS 안의 페이지 테이블·파일시스템 메타데이터**라서 하이퍼바이저가 못 본다(`mem_used_percent`, `disk_used_percent`, `swap_used_percent` → Agent 필요). 본다면 가상화 격리 위반이다.
 
+![CPU·네트워크·EBS I/O는 하이퍼바이저 레벨에서 측정돼 Agent가 불필요하지만, 메모리·디스크 사용량·swap은 게스트 OS 안의 페이지 테이블·파일시스템 메타데이터라 하이퍼바이저가 못 보고 Agent가 필요하다](/diagrams/soa-c02-w2-agent-metrics-gap.svg)
+
 이 경계는 IaaS와 PaaS/FaaS의 책임 분담선이다. **Lambda·Fargate는 메모리가 표준 메트릭에 포함**된다 — AWS가 게스트 OS까지 운영하므로 OS 내부 통계를 노출할 수 있기 때문. "메모리 메트릭이 표준이냐"는 *누가 OS를 소유하느냐*의 결과다. 그래서 "EC2 메모리"는 Agent, "Lambda/Fargate 메모리"는 표준 메트릭(또는 REPORT의 `maxMemoryUsed`)으로 갈린다.
 
 "메모리 기반 Auto Scaling이 안 된다" 시나리오. ASG Target Tracking은 표준 메트릭(CPU, ALBRequestCountPerTarget)만 기본 지원하고 메모리는 표준이 아니다. 해결: Agent로 `mem_used_percent`를 custom metric으로 발행 후 그 메트릭에 **custom metric target tracking** 또는 **step scaling**. Agent 없이 메모리 스케일링은 불가능하다.
