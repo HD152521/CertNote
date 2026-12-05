@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t1 d1">
+<title id="t1">L1 diamond vs L2 circle constraint region</title>
+<desc id="d1">L1's constraint region is a diamond whose corners sit on the axes, so the loss contour's optimum often lands exactly on a corner, forcing some weights to zero. L2's constraint region is a circle with no corners, so the optimum shrinks weights toward zero without ever reaching it.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .l1{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.7}
+  .l2{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.7}
+  .axis{stroke:#768390;stroke-width:1}
+  .contour{stroke:#8ddb8c;stroke-width:1.2;fill:none;stroke-opacity:.8}
+  .pt{fill:#8ddb8c}
+  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+
+<text class="t" x="190" y="24">L1 (Lasso) — diamond</text>
+<line x1="60" y1="110" x2="320" y2="110" class="axis"/>
+<line x1="190" y1="30" x2="190" y2="195" class="axis"/>
+<polygon class="l1" points="190,45 275,110 190,180 105,110"/>
+<ellipse class="contour" cx="230" cy="80" rx="70" ry="45"/>
+<circle class="pt" cx="190" cy="80" r="3.5"/>
+<text class="m" x="190" y="205">optimum lands on a corner → w1 = 0 (sparse)</text>
+
+<text class="t" x="570" y="24">L2 (Ridge) — circle</text>
+<line x1="440" y1="110" x2="700" y2="110" class="axis"/>
+<line x1="570" y1="30" x2="570" y2="195" class="axis"/>
+<circle class="l2" cx="570" cy="110" r="65"/>
+<ellipse class="contour" cx="610" cy="80" rx="70" ry="45"/>
+<circle class="pt" cx="557" cy="92" r="3.5"/>
+<text class="m" x="570" y="205">no corners → weights shrink smoothly, rarely hit 0</text>
+</svg>
