@@ -107,6 +107,8 @@ A **snapshot** is a backup that copies an EBS volume's state at a point in time 
 
 In other words, the key that unlocks EBS's AZ dependency is the snapshot. The answer to "How do you move an EBS volume to another AZ/Region?" is almost always a snapshot.
 
+![An EBS volume stays tied to its AZ, but since the snapshot lives in S3, it is not tied to any AZ — restoring it in the same AZ serves recovery, and restoring it in a different AZ or Region serves moving the volume](/diagrams/en/clf-c02-w2-ebs-snapshot.svg)
+
 ### Instance Store: A Disk That Is Attached but Disappears
 
 EBS is not the only disk that attaches to EC2. **Instance store** is a disk attached directly to the physical server on which EC2 actually runs. Because it is physically attached it is extremely fast, but it has one decisive property: **when you stop or terminate the instance, the data disappears** (volatile).

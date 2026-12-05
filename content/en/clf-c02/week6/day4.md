@@ -223,6 +223,8 @@ All three are "preparing for failure", but they differ in **what scale of failur
 
 > ⚠️ **Pitfall**: The most common mistake is choosing multiple Regions for "high availability" and multiple AZs for "disaster recovery." The test is **whether the passage contains an expression indicating a geographic range**. "Even if one data center loses power" → AZ; "prepare for a failure of an entire area" → Region.
 
+![High Availability defends against one server or one AZ failing, Fault Tolerance keeps performance steady through redundancy, and Disaster Recovery defends against an entire Region going down — the scope grows as you move right](/diagrams/en/clf-c02-w6-ha-ft-dr.svg)
+
 ### Region vs Availability Zone (AZ) vs Edge Location
 
 | Aspect | What it is | Why you choose it |
