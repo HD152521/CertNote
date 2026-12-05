@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t2 d2">
+<title id="t2">Overfitting and underfitting</title>
+<desc id="d2">Underfitting draws a straight line that roughly passes through, so both train and test scores are low; a good fit follows the trend well, so both are high; overfitting forces the line through every single point, so the train score is high but the test score drops sharply.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .p{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
+  .ok{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
+  .bad{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .dot{fill:#6cb6ff}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<rect class="p" x="20" y="36" width="230" height="130" rx="6"/>
+<text class="h" x="135" y="56">Underfitting</text>
+<line x1="45" y1="150" x2="225" y2="80" stroke="#f0a35e" stroke-width="2"/>
+<circle class="dot" cx="55" cy="140" r="3"/><circle class="dot" cx="90" cy="120" r="3"/><circle class="dot" cx="130" cy="115" r="3"/><circle class="dot" cx="170" cy="100" r="3"/><circle class="dot" cx="210" cy="90" r="3"/>
+<text class="m" x="135" y="150">Train 62% · Test 60%</text>
+
+<rect class="ok" x="265" y="36" width="230" height="130" rx="6"/>
+<text class="h" x="380" y="56">Good fit (generalizes)</text>
+<path d="M 290 150 C 330 80, 430 80, 470 90" fill="none" stroke="#8ddb8c" stroke-width="2"/>
+<circle class="dot" cx="300" cy="140" r="3"/><circle class="dot" cx="335" cy="105" r="3"/><circle class="dot" cx="375" cy="88" r="3"/><circle class="dot" cx="415" cy="85" r="3"/><circle class="dot" cx="455" cy="92" r="3"/>
+<text class="m" x="380" y="150">Train 91% · Test 89%</text>
+
+<rect class="bad" x="510" y="36" width="230" height="130" rx="6"/>
+<text class="h" x="625" y="56">Overfitting</text>
+<path d="M 535 150 Q 555 70 575 140 Q 595 75 615 135 Q 635 72 655 138 Q 675 78 715 90" fill="none" stroke="#dcbdfb" stroke-width="2"/>
+<circle class="dot" cx="545" cy="140" r="3"/><circle class="dot" cx="585" cy="130" r="3"/><circle class="dot" cx="625" cy="128" r="3"/><circle class="dot" cx="665" cy="132" r="3"/><circle class="dot" cx="705" cy="90" r="3"/>
+<text class="m" x="625" y="150">Train 99% · Test 70%</text>
+
+<text class="m" x="380" y="186">● dots are training data, the line is the model's fit — overfitting forces the line through every point, widening the gap to 29 points</text>
+<text class="m" x="380" y="206">Diagnose by the gap between scores: both low = underfitting, large gap = overfitting</text>
+</svg>

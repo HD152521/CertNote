@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t4 d4">
+<title id="t4">The four cells of a classification result</title>
+<desc id="d4">Actual positive + predicted positive = TP; actual positive + predicted negative = FN (missed); actual negative + predicted positive = FP (false alarm); actual negative + predicted negative = TN. Precision looks down the predicted column, recall looks across the actual row.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .tp{fill:#8ddb8c;fill-opacity:.15;stroke:#8ddb8c;stroke-opacity:.6}
+  .tn{fill:#8ddb8c;fill-opacity:.15;stroke:#8ddb8c;stroke-opacity:.6}
+  .fp{fill:#f0a35e;fill-opacity:.15;stroke:#f0a35e;stroke-opacity:.6}
+  .fn{fill:#f0a35e;fill-opacity:.15;stroke:#f0a35e;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+
+<text class="m" x="400" y="26">Predicted: positive</text>
+<text class="m" x="560" y="26">Predicted: negative</text>
+<text class="m" x="100" y="80" transform="rotate(-90 100 80)">Actual: positive</text>
+<text class="m" x="100" y="160" transform="rotate(-90 100 160)">Actual: negative</text>
+
+<rect class="tp" x="320" y="40" width="160" height="70" rx="6"/>
+<text class="h" x="400" y="68">TP</text><text class="l" x="400" y="86">Caught correctly</text>
+
+<rect class="fn" x="490" y="40" width="160" height="70" rx="6"/>
+<text class="h" x="570" y="68">FN</text><text class="l" x="570" y="86">Missed</text>
+
+<rect class="fp" x="320" y="120" width="160" height="70" rx="6"/>
+<text class="h" x="400" y="148">FP</text><text class="l" x="400" y="166">False alarm</text>
+
+<rect class="tn" x="490" y="120" width="160" height="70" rx="6"/>
+<text class="h" x="570" y="148">TN</text><text class="l" x="570" y="166">Correctly passed</text>
+
+<line x1="400" y1="40" x2="400" y2="190" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="2"/>
+<text class="m" x="400" y="204">Precision = TP ÷ (this column)</text>
+
+<line x1="320" y1="75" x2="650" y2="75" stroke="#dcbdfb" stroke-opacity=".7" stroke-width="2"/>
+<text class="m" x="195" y="80">Recall = TP ÷ (this row)</text>
+</svg>

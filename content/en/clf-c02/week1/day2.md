@@ -135,7 +135,7 @@ There is one more thing whose name may appear on the exam.
 
 **Pitfall**: treat the choice "deploy the application to edge locations" as basically wrong. The edge's original role is **content delivery and caching**, not a platform for running services. Applications and databases run in **AZs within a Region**.
 
-![A Region contains several Availability Zones, each made up of data centers. Edge locations sit apart from Regions, scattered close to users](/diagrams/clf-c02-w1-region-az-edge.svg)
+![A Region contains several Availability Zones, each made up of data centers. Edge locations sit apart from Regions, scattered close to users](/diagrams/en/clf-c02-w1-region-az-edge.svg)
 
 ## Global Services vs. Regional Services
 

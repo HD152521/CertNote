@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t15 d15">
+<title id="t15">Three layers of AWS AI/ML services</title>
+<desc id="d15">The top layer (ready-made AI services) is easy with little control; the middle layer (generative AI/assistants — Bedrock, Amazon Q) is in between; the bottom layer (ML platform — SageMaker) is harder but gives the most control.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .l1{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
+  .l2{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .l3{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+
+<rect class="l1" x="120" y="20" width="520" height="38" rx="6"/>
+<text class="h" x="400" y="37">AI services (ready-made API)</text>
+<text class="m" x="400" y="53">Rekognition · Textract · Comprehend · Transcribe · Polly · Translate · Lex · Kendra …</text>
+
+<rect class="l2" x="160" y="68" width="440" height="38" rx="6"/>
+<text class="h" x="380" y="85">Generative AI / assistants</text>
+<text class="m" x="380" y="101">Bedrock · Amazon Q</text>
+
+<rect class="l3" x="220" y="116" width="320" height="38" rx="6"/>
+<text class="h" x="380" y="133">ML platform</text>
+<text class="m" x="380" y="149">SageMaker</text>
+
+<text class="m" x="400" y="170">Higher = easier, less control · Lower = harder, more control</text>
+</svg>

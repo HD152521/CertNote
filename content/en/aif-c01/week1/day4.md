@@ -140,7 +140,7 @@ You have to put the two scores **side by side** to see the state. The training s
 
 > 💡 **Related theory**: The exam guide also asks about this phenomenon with the terms **bias** and **variance**. A model that is too simple and consistently misses the correct answer has **high bias → underfitting**, while one that is swayed sensitively even by small differences in the training data has **high variance → overfitting**. How well the model has been matched to the data overall is called its **fit**. Note that "bias" is also used in the sense of **fairness**, meaning a judgment skewed against a particular group (Week 5), so you must tell from context which one is meant.
 
-![Underfitting draws one rough straight line so both train and test scores are low; a good fit follows the trend so both are high; overfitting forces the line through every single point so the train score is high but the test score drops sharply](/diagrams/aif-c01-w1-fit-curves.svg)
+![Underfitting draws one rough straight line so both train and test scores are low; a good fit follows the trend so both are high; overfitting forces the line through every single point so the train score is high but the test score drops sharply](/diagrams/en/aif-c01-w1-fit-curves.svg)
 
 ## Why Keep Validation Data and Test Data Separate
 

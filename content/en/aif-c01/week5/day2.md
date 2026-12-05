@@ -83,7 +83,7 @@ In this way Guardrails takes charge of both **safety** (blocking harmful output)
 
 As a hypothetical case, a bank built a customer service chatbot on Bedrock. With Guardrails it ① automatically masked account numbers and national ID numbers that customers typed in (PII filter), ② blocked requests like "recommend an investment stock" as a denied topic because of regulatory risk, and ③ blocked profanity and discriminatory remarks with the content filter. Even when the model was swapped out, this policy stayed in place, so the safety standard could be applied consistently.
 
-![User input passes through Guardrails' input filter before reaching the FM, and the FM's response passes back through Guardrails' output filter before reaching the user](/diagrams/aif-c01-w5-guardrails-flow.svg)
+![User input passes through Guardrails' input filter before reaching the FM, and the FM's response passes back through Guardrails' output filter before reaching the user](/diagrams/en/aif-c01-w5-guardrails-flow.svg)
 
 ## AI Service Cards: Public Documents for Transparency
 

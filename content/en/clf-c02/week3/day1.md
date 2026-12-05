@@ -201,7 +201,7 @@ Fast cache + reduced DB load        → ElastiCache
 Large-scale analysis + reporting    → Redshift
 ```
 
-![Structured data with JOINs leads to RDS/Aurora, flexible massive-scale data to DynamoDB, cache acceleration to ElastiCache, and large-scale analysis to Redshift](/diagrams/clf-c02-w3-db-selection-map.svg)
+![Structured data with JOINs leads to RDS/Aurora, flexible massive-scale data to DynamoDB, cache acceleration to ElastiCache, and large-scale analysis to Redshift](/diagrams/en/clf-c02-w3-db-selection-map.svg)
 
 - The CLF exam asks not about deep tuning but about **"the ability to choose the service that fits this scenario."**
 - The most effective thing is to remember each service's one-line identity clearly.

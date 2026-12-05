@@ -95,7 +95,7 @@ Combine the two and it looks like this.
    (AZ-a) (AZ-b) …    ← Spread across multiple AZs for high availability too
 ```
 
-![ELB distributes requests across multiple EC2 instances while Auto Scaling automatically adjusts the EC2 count to traffic](/diagrams/clf-c02-w2-elb-asg.svg)
+![ELB distributes requests across multiple EC2 instances while Auto Scaling automatically adjusts the EC2 count to traffic](/diagrams/en/clf-c02-w2-elb-asg.svg)
 
 Suppose an online course site gets traffic only on Monday evenings. In the past, you had to keep servers large around the clock for those two hours. With Auto Scaling, it automatically increases the count when traffic rises and cuts to the minimum in the early morning. ELB meanwhile spreads requests evenly across the servers that are alive. It is the classic combination that captures **performance** and **cost** at once.
 

@@ -106,7 +106,7 @@ Two questions are enough to leave one answer.
 - A serverless endpoint that has been idle may incur a warm-up time (cold start) when it receives its first request. If you are very sensitive to latency, real-time is the right choice.
 - The cue that separates asynchronous from batch transform is **the shape in which requests arrive**. If users upload items one at a time, it is asynchronous; if you run what has piled up in a warehouse all at once, it is batch.
 
-![Asking whether an answer is needed right now: steady traffic goes to real-time, occasional/irregular traffic to serverless; otherwise, asking whether the data has already piled up: piled-up data goes to batch transform, one-at-a-time large/slow requests go to asynchronous](/diagrams/aif-c01-w4-deploy-options.svg)
+![Asking whether an answer is needed right now: steady traffic goes to real-time, occasional/irregular traffic to serverless; otherwise, asking whether the data has already piled up: piled-up data goes to batch transform, one-at-a-time large/slow requests go to asynchronous](/diagrams/en/aif-c01-w4-deploy-options.svg)
 
 ## So When Is It Bedrock and When Is It SageMaker?
 

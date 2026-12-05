@@ -127,7 +127,7 @@ By default, AWS service APIs are accessed through public endpoints. When handlin
 
 - The four are defenses at different layers. Options like "we use PrivateLink, so encryption is not needed" and "we encrypted, so permissions can be broad" are both wrong.
 
-![By default, traffic goes from the VPC over the public internet to a public endpoint; with PrivateLink, an interface endpoint inside the VPC connects directly to Bedrock without crossing the internet](/diagrams/aif-c01-w5-privatelink-path.svg)
+![By default, traffic goes from the VPC over the public internet to a public endpoint; with PrivateLink, an interface endpoint inside the VPC connects directly to Bedrock without crossing the internet](/diagrams/en/aif-c01-w5-privatelink-path.svg)
 
 ## New Threats Arising in Generative AI
 

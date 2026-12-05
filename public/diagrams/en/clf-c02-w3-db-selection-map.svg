@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t7 d7">
+<title id="t7">Choosing a database by data shape</title>
+<desc id="d7">Structured data with JOINs goes to RDS/Aurora, flexible massive-scale data to DynamoDB, cache acceleration to ElastiCache, and large-scale analytics to Redshift.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:500 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+
+<rect class="bx" x="30" y="40" width="160" height="90" rx="6"/>
+<text class="h" x="110" y="62">Structured + SQL + JOIN</text>
+<text class="l" x="110" y="90">RDS / Aurora</text>
+<text class="m" x="110" y="112">Tabular data like customers, orders</text>
+
+<rect class="bx" x="210" y="40" width="160" height="90" rx="6"/>
+<text class="h" x="290" y="62">Flexible schema + massive scale</text>
+<text class="l" x="290" y="90">DynamoDB</text>
+<text class="m" x="290" y="112">Key lookup, single-digit ms latency</text>
+
+<rect class="bx" x="390" y="40" width="160" height="90" rx="6"/>
+<text class="h" x="470" y="62">Fast cache + load reduction</text>
+<text class="l" x="470" y="90">ElastiCache</text>
+<text class="m" x="470" y="112">In-memory accelerator in front of a DB</text>
+
+<rect class="bx" x="570" y="40" width="160" height="90" rx="6"/>
+<text class="h" x="650" y="62">Large-scale analytics + reporting</text>
+<text class="l" x="650" y="90">Redshift</text>
+<text class="m" x="650" y="112">OLAP, BI dashboards</text>
+
+<text class="m" x="380" y="160">Ask first — is this data structured, accessed often, a source or a copy, read all at once</text>
+</svg>
