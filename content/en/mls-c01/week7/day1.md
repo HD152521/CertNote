@@ -83,6 +83,8 @@ sigmoid(z) = 1 / (1 + exp(-z))
 softmax(z_i) = exp(z_i) / sum(exp(z_j) for all j)
 ```
 
+![Sigmoid and Tanh are S-shaped curves that saturate (flatten) at both ends, which causes vanishing gradients, while ReLU is flat at zero for negative inputs and rises linearly for positive inputs](/diagrams/mls-c01-w7-activation-functions.svg)
+
 Selection guide:
 
 - **Hidden layers**: The default is **ReLU** (or variants such as Leaky ReLU and GELU). It is resistant to vanishing gradients and fast.

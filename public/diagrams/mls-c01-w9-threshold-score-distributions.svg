@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t8 d8">
+<title id="t8">Overlapping score distributions cut by a threshold</title>
+<desc id="d8">Negative and positive examples have overlapping score distributions; moving the threshold line left turns more of the positive curve into true positives but also catches more of the negative curve's right tail as false positives.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .lab{fill:#adbac7;font:600 11px system-ui, -apple-system, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<line x1="40" y1="140" x2="720" y2="140" stroke="#373e47"/>
+<path d="M 60 140 C 160 140, 200 30, 280 30 C 360 30, 400 140, 460 140" fill="#6cb6ff" fill-opacity=".18" stroke="#6cb6ff" stroke-width="2"/>
+<text class="lab" x="200" y="20" fill="#6cb6ff">negative scores</text>
+<path d="M 220 140 C 320 140, 360 30, 440 30 C 520 30, 560 140, 660 140" fill="#f0a35e" fill-opacity=".18" stroke="#f0a35e" stroke-width="2"/>
+<text class="lab" x="560" y="20" fill="#f0a35e">positive scores</text>
+<line x1="370" y1="15" x2="370" y2="150" stroke="#dcbdfb" stroke-width="2" stroke-dasharray="5,3"/>
+<text class="lab" x="370" y="168" text-anchor="middle" fill="#dcbdfb">threshold t</text>
+<text class="m" x="200" y="160">&#8592; below t: predicted negative</text>
+<text class="m" x="560" y="160">above t: predicted positive &#8594;</text>
+</svg>

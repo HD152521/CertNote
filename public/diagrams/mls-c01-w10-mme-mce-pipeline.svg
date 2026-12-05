@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t9 d9">
+<title id="t9">Multi-Model, Multi-Container and Inference Pipeline endpoints compared</title>
+<desc id="d9">MME hosts many model artifacts inside one shared container and loads them dynamically by TargetModel; MCE hosts several independent containers that are called directly; an Inference Pipeline chains containers in series so one request flows through preprocessing and then prediction.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .panel{fill:none;stroke:#373e47;stroke-dasharray:3,3}
+  .box{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+
+<rect class="panel" x="20" y="20" width="220" height="150" rx="6"/>
+<text class="t" x="130" y="38">MME</text>
+<rect class="box" x="40" y="55" width="180" height="90" rx="6"/><text class="m" x="130" y="80">1 shared container</text>
+<text class="m" x="130" y="98">model-A.tar.gz</text><text class="m" x="130" y="112">model-B.tar.gz</text><text class="m" x="130" y="126">model-N.tar.gz ...</text>
+<text class="m" x="130" y="158">TargetModel picks which one loads</text>
+
+<rect class="panel" x="270" y="20" width="220" height="150" rx="6"/>
+<text class="t" x="380" y="38">MCE (Direct)</text>
+<rect class="box" x="290" y="55" width="80" height="40" rx="5"/><text class="m" x="330" y="78">container A</text>
+<rect class="box" x="390" y="55" width="80" height="40" rx="5"/><text class="m" x="430" y="78">container B</text>
+<rect class="box" x="290" y="105" width="180" height="40" rx="5"/><text class="m" x="380" y="128">container C</text>
+<text class="m" x="380" y="158">each called independently by name</text>
+
+<rect class="panel" x="520" y="20" width="220" height="150" rx="6"/>
+<text class="t" x="630" y="38">Inference Pipeline</text>
+<rect class="box" x="535" y="65" width="70" height="40" rx="5"/><text class="m" x="570" y="88">pre-proc</text>
+<line x1="605" y1="85" x2="625" y2="85" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.4" marker-end="url(#pp)"/>
+<rect class="box" x="625" y="65" width="90" height="40" rx="5"/><text class="m" x="670" y="88">predict</text>
+<text class="m" x="630" y="158">one request flows through both, in series</text>
+<defs><marker id="pp" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff"/></marker></defs>
+</svg>

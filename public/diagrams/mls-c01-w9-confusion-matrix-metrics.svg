@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t7 d7">
+<title id="t7">Confusion matrix with the precision column and recall row highlighted</title>
+<desc id="d7">Precision divides by the predicted-positive column (TP+FP), recall divides by the actual-positive row (TP+FN), and accuracy sums the diagonal (TP+TN) over all four cells.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .cell{stroke:#373e47;fill:#2d333b}
+  .tp{fill:#8ddb8c;fill-opacity:.18}
+  .tn{fill:#8ddb8c;fill-opacity:.08}
+  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<text class="m" x="260" y="28">predicted: Positive</text><text class="m" x="400" y="28">predicted: Negative</text>
+<text class="m" x="110" y="80">actual: Positive</text><text class="m" x="110" y="150">actual: Negative</text>
+<rect class="cell tp" x="190" y="50" width="140" height="60"/><text class="t" x="260" y="86">TP</text>
+<rect class="cell" x="330" y="50" width="140" height="60"/><text class="t" x="400" y="86">FN</text>
+<rect class="cell" x="190" y="110" width="140" height="60"/><text class="t" x="260" y="146">FP</text>
+<rect class="cell tn" x="330" y="110" width="140" height="60"/><text class="t" x="400" y="146">TN</text>
+<rect x="188" y="48" width="144" height="124" fill="none" stroke="#6cb6ff" stroke-width="2.5" rx="4"/>
+<text class="m" x="260" y="190" fill="#6cb6ff">Precision = TP/(TP+FP) &#8212; this column</text>
+<rect x="188" y="48" width="284" height="64" fill="none" stroke="#f0a35e" stroke-width="2.5" rx="4"/>
+<text class="m" x="590" y="80" fill="#f0a35e">Recall = TP/(TP+FN)</text>
+<text class="m" x="590" y="96" fill="#f0a35e">&#8212; this row</text>
+<text class="m" x="590" y="146" fill="#8ddb8c">Accuracy = (TP+TN) / all four cells</text>
+</svg>

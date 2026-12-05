@@ -134,6 +134,8 @@ pipeline.start()
 
 SageMaker Pipelines는 실행마다 **lineage(계보)**를 자동 기록한다. 어떤 데이터셋·코드·하이퍼파라미터로 어떤 모델이 만들어졌는지가 SageMaker Model Registry와 연결되어 추적된다. 규제 환경(설명 가능성·감사)에서 매우 중요한 기능이다.
 
+![Preprocess, Train, Evaluate가 순서대로 실행된 뒤 ConditionStep이 AUC를 임계값과 비교해, 통과하면 RegisterModel로, 아니면 FailStep으로 분기한다](/diagrams/mls-c01-w2-sm-pipeline-dag.svg)
+
 ### 모델 레지스트리와 승인 흐름
 
 - `RegisterModel`로 등록된 모델은 **모델 패키지 그룹** 안에서 버전이 쌓인다.

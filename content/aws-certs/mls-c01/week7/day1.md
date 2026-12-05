@@ -83,6 +83,8 @@ sigmoid(z) = 1 / (1 + exp(-z))
 softmax(z_i) = exp(z_i) / sum(exp(z_j) for all j)
 ```
 
+![Sigmoid와 Tanh는 양 끝에서 평평해지며 기울기 소실을 일으키지만, ReLU는 음수에서 평평하고 양수에서 선형으로 올라가 포화가 없다](/diagrams/mls-c01-w7-activation-functions.svg)
+
 선택 가이드:
 
 - **은닉층**: 기본은 **ReLU**(또는 Leaky ReLU, GELU 등 변형). 기울기 소실에 강하고 빠르다.

@@ -54,6 +54,8 @@ File mode is "download everything, then start," and Pipe mode is "start while do
 
 > ⚠️ **Trap**: The simplification "Pipe mode is always faster" is dangerous. Pipe is a sequential stream, so random access and shuffling are difficult and it requires a specific format. For small data or data that needs random access, File/FastFile is actually the better fit. You must weigh **data size, access pattern, and format** together.
 
+![File mode downloads the whole dataset before training starts, so the first batch runs only after a long wait; Pipe and FastFile stream data as training reads it, so the first batch starts almost immediately](/diagrams/mls-c01-w2-input-modes.svg)
+
 ## FSx for Lustre — An Ultra-High-Performance Training File System
 
 When you want to cut the latency of direct S3 access even further for large-scale, repeated training, use **Amazon FSx for Lustre**. Lustre is a parallel file system for HPC (high-performance computing) that provides very high throughput and low latency.
