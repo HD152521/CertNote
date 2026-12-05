@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t15 d15">
+<title id="t15">The four hops of one Lake Formation-governed query</title>
+<desc id="d15">Athena asks the Data Catalog for metadata, the Catalog checks permission with Lake Formation, Lake Formation vends temporary credentials, and only then does Athena read S3 with column/row/cell filters applied.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .lf{fill:#dcbdfb;fill-opacity:.12;stroke:#dcbdfb;stroke-opacity:.6}
+  .s3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<rect class="bx" x="20" y="60" width="130" height="46" rx="6"/><text class="h" x="85" y="86">Athena</text>
+<rect class="bx" x="210" y="60" width="140" height="46" rx="6"/><text class="h" x="280" y="80">Data Catalog</text><text class="m" x="280" y="94" style="font-size:8.5px">① metadata</text>
+<rect class="lf" x="410" y="60" width="150" height="46" rx="6"/><text class="h" x="485" y="80">Lake Formation</text><text class="m" x="485" y="94" style="font-size:8.5px">② permission ③ credentials</text>
+<rect class="s3" x="620" y="60" width="120" height="46" rx="6"/><text class="h" x="680" y="86">S3</text>
+
+<line x1="150" y1="83" x2="208" y2="83" stroke="#768390" stroke-opacity=".6" marker-end="url(#n)"/>
+<line x1="350" y1="83" x2="408" y2="83" stroke="#768390" stroke-opacity=".6" marker-end="url(#n)"/>
+<line x1="560" y1="83" x2="618" y2="83" stroke="#768390" stroke-opacity=".6" marker-end="url(#n)"/>
+<text class="m" x="680" y="40" style="font-size:9px">④ read with column/row/cell filters applied</text>
+
+<text class="m" x="380" y="140" style="font-size:9.5px">User never needs direct S3 IAM permission — it belongs to the role registered at Lake Formation</text>
+<defs><marker id="n" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

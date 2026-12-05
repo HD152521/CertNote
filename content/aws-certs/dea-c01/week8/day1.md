@@ -81,6 +81,8 @@
 - 알람 상태는 `OK`, `ALARM`, `INSUFFICIENT_DATA` 셋이다. 액션은 **상태가 바뀔 때** 한 번 실행된다(Auto Scaling 액션만 예외).
 - 누락 데이터 처리 값은 넷이고 기본값은 `missing` 이다.
 
+![평가 구간이 연속으로 임계값을 넘으면 M-of-N 조건을 채워 OK에서 ALARM으로 바뀌고, 다시 정상 구간이 이어지면 OK로 돌아온다](/diagrams/dea-c01-w8-alarm-evaluation.svg)
+
 | 값 | 누락 구간의 취급 | 맞는 지표 |
 |------|------|------|
 | `missing`(기본) | 평가 범위가 전부 비면 `INSUFFICIENT_DATA` | 일반적인 경우 |

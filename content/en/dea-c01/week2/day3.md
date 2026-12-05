@@ -38,6 +38,8 @@ Firehose does not send records one by one. It collects them in a **buffer** and 
 
 A larger buffer size produces bigger files (better downstream query efficiency) and better cost efficiency but adds latency, while a shorter buffer interval delivers faster but produces many small files. Tuning this trade-off is the core of Firehose design.
 
+![A source streams into Firehose, an optional Lambda transforms records, the buffer fills by size or time, then it delivers to the destination; failed transform or delivery records go to an S3 error prefix](/diagrams/dea-c01-w2-firehose-flow.svg)
+
 ```python
 import boto3
 firehose = boto3.client("firehose")

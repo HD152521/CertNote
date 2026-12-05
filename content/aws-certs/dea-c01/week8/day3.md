@@ -118,6 +118,8 @@ Step Functions 실행 → TransformJob 실패
 }]
 ```
 
+![Task가 실패하면 지수 백오프와 지터로 재시도하고, MaxAttempts를 다 써도 실패하면 Catch가 대체 상태로 보내 실행 전체를 실패시키지 않는다](/diagrams/dea-c01-w8-sfn-retry-catch.svg)
+
 | 필드 | 기본값 | 의미 |
 |------|------|------|
 | `IntervalSeconds` | 1 | 첫 재시도까지 기다리는 시간 |

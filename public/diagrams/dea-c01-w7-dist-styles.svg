@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t17 d17">
+<title id="t17">Redshift distribution styles: KEY, ALL, and EVEN</title>
+<desc id="d17">KEY places rows with the same key value on the same slice so joins avoid data movement; ALL copies a small table to every node; EVEN spreads rows round-robin across slices.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .slice{fill:none;stroke:#373e47}
+  .a{fill:#6cb6ff}
+  .b{fill:#8ddb8c}
+  .c{fill:#f0a35e}
+  .h{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+
+<text class="h" x="130" y="22">KEY — same key, same slice</text>
+<rect class="slice" x="40" y="32" width="55" height="60" rx="4"/><circle class="a" cx="67" cy="50" r="5"/><circle class="a" cx="67" cy="68" r="5"/>
+<rect class="slice" x="105" y="32" width="55" height="60" rx="4"/><circle class="b" cx="132" cy="50" r="5"/>
+<rect class="slice" x="170" y="32" width="55" height="60" rx="4"/>
+<text class="m" x="130" y="105">join rows co-located, no shuffle</text>
+
+<text class="h" x="400" y="22">ALL — full copy on every node</text>
+<rect class="slice" x="320" y="32" width="55" height="60" rx="4"/><circle class="c" cx="347" cy="40" r="4"/><circle class="c" cx="347" cy="52" r="4"/><circle class="c" cx="347" cy="64" r="4"/>
+<rect class="slice" x="385" y="32" width="55" height="60" rx="4"/><circle class="c" cx="412" cy="40" r="4"/><circle class="c" cx="412" cy="52" r="4"/><circle class="c" cx="412" cy="64" r="4"/>
+<rect class="slice" x="450" y="32" width="55" height="60" rx="4"/><circle class="c" cx="477" cy="40" r="4"/><circle class="c" cx="477" cy="52" r="4"/><circle class="c" cx="477" cy="64" r="4"/>
+<text class="m" x="400" y="105">small dimension table, no movement needed</text>
+
+<text class="h" x="650" y="22">EVEN — round-robin</text>
+<rect class="slice" x="590" y="32" width="55" height="60" rx="4"/><circle class="a" cx="617" cy="50" r="5"/>
+<rect class="slice" x="655" y="32" width="55" height="60" rx="4"/><circle class="b" cx="682" cy="50" r="5"/>
+<rect class="slice" x="590" y="64" width="55" height="28" rx="0" opacity="0"/>
+<text class="m" x="650" y="105">even spread, join may need a shuffle</text>
+
+<text class="m" x="380" y="145" style="font-size:10px">A skewed DISTKEY concentrates rows on one slice — the slowest slice decides query time</text>
+<text class="m" x="380" y="163" style="font-size:9.5px">AUTO (default) chooses the style automatically based on table size</text>
+</svg>

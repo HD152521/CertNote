@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t2 d2">
+<title id="t2">Four batch ingestion paths: S3 upload, DataSync, Transfer Family, Snow Family</title>
+<desc id="d2">Small one-off transfers use S3 CLI; large, repeated transfers needing verification use DataSync; partners pushing over SFTP use Transfer Family; petabyte-scale or slow-link one-time moves use the Snow Family's physical shipping.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .s3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+
+<rect class="bx" x="20" y="24" width="160" height="56" rx="6"/>
+<text class="h" x="100" y="48">Small, one-off</text>
+<text class="m" x="100" y="64" style="font-size:10px">Direct S3 CLI/SDK upload</text>
+
+<rect class="bx" x="200" y="24" width="160" height="56" rx="6"/>
+<text class="h" x="280" y="48">Large, repeated</text>
+<text class="m" x="280" y="64" style="font-size:10px">DataSync · scheduled, incremental</text>
+
+<rect class="bx" x="380" y="24" width="180" height="56" rx="6"/>
+<text class="h" x="470" y="42">Partner over SFTP</text>
+<text class="m" x="470" y="58" style="font-size:10px">Transfer Family</text>
+<text class="m" x="470" y="71" style="font-size:9.5px">client/auth stay the same</text>
+
+<rect class="bx" x="580" y="24" width="160" height="56" rx="6"/>
+<text class="h" x="660" y="42">Petabyte / slow link</text>
+<text class="m" x="660" y="58" style="font-size:10px">Snow Family</text>
+<text class="m" x="660" y="71" style="font-size:9.5px">physical shipping, no bandwidth used</text>
+
+<line x1="100" y1="80" x2="370" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="280" y1="80" x2="370" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="470" y1="80" x2="380" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="660" y1="80" x2="390" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
+
+<rect class="s3" x="290" y="150" width="180" height="46" rx="6"/>
+<text class="h" x="380" y="178">Amazon S3</text>
+
+<text class="m" x="380" y="220" style="font-size:11px">Decide by: data volume × repetition × link quality × need for verification/metadata</text>
+<text class="m" x="380" y="238" style="font-size:10px">10TB over 100Mbps takes ~12 days; a Snowball round trip is ~1 week and uses no link at all</text>
+</svg>

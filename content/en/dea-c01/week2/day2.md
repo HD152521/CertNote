@@ -57,6 +57,8 @@ The key trap here is the **hot shard (hot partition)**. If the partition key dis
 
 To avoid hot shards, choose a partition key with high cardinality and an even distribution. Keys with many, uniformly distributed values such as user_id, device_id, and session_id are good, while keys with few, skewed values such as country, region, and status are bad. However, because of the property "same key = ordering guaranteed," there is a trade-off: the unit where ordering matters (for example, event order per user) has to be the partition key. The balance between distribution and ordering guarantee is the design point.
 
+![The partition key is MD5-hashed to a value that falls in one shard's hash-key range; the same key always lands on the same shard, which preserves order within that shard](/diagrams/dea-c01-w2-kds-partition-key-shards.svg)
+
 ## Producers and Consumers
 
 A **producer** is the side that puts data into the stream. There are several options.
@@ -75,6 +77,8 @@ A **consumer** is the side that reads data from the stream. There are two ways t
 | Enhanced fan-out | Dedicated 2 MB/s per shard for each consumer | push, ~70 ms | Independent bandwidth per consumer |
 
 If there are several consumers and each needs full bandwidth, use enhanced fan-out. Consumer-side processing is usually handled by **KCL (Kinesis Client Library)**, which automatically manages shard distribution, checkpoints (where you have read up to), and failure recovery, or serverlessly through a **Lambda event source mapping**.
+
+![Shared throughput: all consumers poll the same 2MB/s pipe and compete for it. Enhanced Fan-Out: each consumer gets its own dedicated 2MB/s pipe pushed to it](/diagrams/dea-c01-w2-kds-shared-vs-efo.svg)
 
 ```python
 # Lambda as a KDS consumer: records arrive in batches per shard

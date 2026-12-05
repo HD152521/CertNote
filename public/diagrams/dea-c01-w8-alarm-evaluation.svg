@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t19 d19">
+<title id="t19">CloudWatch alarm state changing across an M-of-N evaluation window</title>
+<desc id="d19">Each period either breaches or not; once M of the last N periods breach, the alarm flips from OK to ALARM, and it flips back once the breach pattern no longer meets the threshold.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .ok{fill:#8ddb8c}
+  .bad{fill:#f0a35e}
+  .h{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+
+<line x1="40" y1="90" x2="720" y2="90" stroke="#373e47" stroke-width="1.4"/>
+<g>
+  <rect x="60" y="76" width="70" height="28" rx="3" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/><text class="m" x="95" y="94">OK</text>
+  <rect x="140" y="76" width="70" height="28" rx="3" fill="#f0a35e" fill-opacity=".2" stroke="#f0a35e" stroke-opacity=".6"/><text class="m" x="175" y="94">breach</text>
+  <rect x="220" y="76" width="70" height="28" rx="3" fill="#f0a35e" fill-opacity=".2" stroke="#f0a35e" stroke-opacity=".6"/><text class="m" x="255" y="94">breach</text>
+  <rect x="300" y="76" width="70" height="28" rx="3" fill="#f0a35e" fill-opacity=".2" stroke="#f0a35e" stroke-opacity=".6"/><text class="m" x="335" y="94">breach</text>
+  <rect x="380" y="76" width="70" height="28" rx="3" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/><text class="m" x="415" y="94">OK</text>
+  <rect x="460" y="76" width="70" height="28" rx="3" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/><text class="m" x="495" y="94">OK</text>
+  <rect x="540" y="76" width="70" height="28" rx="3" fill="#374151" stroke="#373e47"/><text class="m" x="575" y="94" style="font-size:8.5px">no data</text>
+  <rect x="620" y="76" width="70" height="28" rx="3" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/><text class="m" x="655" y="94">OK</text>
+</g>
+<text class="h" x="255" y="60">M=3 of N=3 breach → state: ALARM</text>
+<line x1="220" y1="64" x2="370" y2="64" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.6"/>
+<text class="h" x="415" y="128" style="font-size:10px">next evaluation passes → state: OK</text>
+<text class="m" x="575" y="128" style="font-size:9px">TreatMissingData decides this cell</text>
+<text class="m" x="380" y="155" style="font-size:9.5px">Actions fire only on a state transition (Auto Scaling actions are the exception)</text>
+</svg>

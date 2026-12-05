@@ -49,6 +49,8 @@ CREATE TABLE event_log (event_id BIGINT, payload VARCHAR(2000))
 DISTSTYLE EVEN;
 ```
 
+![KEY는 조인 키로 같은 슬라이스에 모으고, ALL은 작은 차원 테이블을 모든 노드에 복제하고, EVEN은 라운드로빈으로 균등 분배한다](/diagrams/dea-c01-w7-dist-styles.svg)
+
 | 스타일 | 배치 방식 | 맞는 경우 | 치르는 값 |
 |------|------|------|------|
 | AUTO(기본) | 작을 때 ALL 로 시작, 커지면 KEY(기본 키 등 적합한 컬럼) 또는 EVEN 으로 자동 변경 | 대부분의 테이블 | 직접 제어하지 않음 |

@@ -106,6 +106,8 @@ But MWAA **isn't serverless**. Environments (workers/scheduler) run continuously
 
 Glue Workflows' advantage: **pure Glue pipelines are self-contained without extra services**. If flow is entirely Crawler → Job → Job, no separate orchestrator needed. Disadvantage: **nearly confined to Glue resources**—weak on complex branching logic or orchestrating diverse non-Glue services.
 
+![Step Functions orchestrates AWS services broadly, MWAA reaches into the Airflow ecosystem and external systems, and Glue Workflows is scoped to Glue jobs and crawlers only](/diagrams/en/dea-c01-w5-orchestrator-scope.svg)
+
 ## Which of Three? Decision Criteria
 
 The exam's final judgment table.

@@ -106,6 +106,8 @@ Airflow의 `schedule`(Airflow 2.4 이전에는 `schedule_interval`, 2.4부터 `s
 
 Glue Workflows의 장점은 **순수 Glue 파이프라인에서 추가 서비스 없이 그 자체로 완결**된다는 점이다. 크롤러 → 작업 → 작업의 흐름이 전부 Glue라면 별도 오케스트레이터를 둘 필요가 없다. 단점은 **Glue 리소스에 거의 국한**된다는 것 — 복잡한 분기 로직이나 다양한 비-Glue 서비스 조율에는 약하다.
 
+![Step Functions는 AWS 서비스 전반을 폭넓게 조율하고, MWAA는 Airflow 생태계·외부 시스템까지 다루며, Glue Workflows는 Glue 작업·크롤러로 범위가 한정된다](/diagrams/dea-c01-w5-orchestrator-scope.svg)
+
 ## 셋 중 무엇을 고를까: 결정 기준
 
 시험의 최종 판단표다.

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" width="760" height="160" role="img" aria-labelledby="t10 d10">
+<title id="t10">EvaluateDataQuality gate routing rows to the right path</title>
+<desc id="d10">Rows that pass the DQDL rules continue to the target table; rows that fail are routed to a quarantine location instead of being loaded.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
+  .ok{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
+  .bad{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .h{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="158" rx="8"/>
+
+<rect class="bx" x="20" y="54" width="130" height="46" rx="6"/><text class="h" x="85" y="80">ETL rows</text>
+<rect class="bx" x="200" y="54" width="170" height="46" rx="6"/><text class="h" x="285" y="76">EvaluateDataQuality</text><text class="m" x="285" y="90" style="font-size:9px">DQDL rules</text>
+<rect class="ok" x="440" y="20" width="300" height="40" rx="6"/><text class="h" x="590" y="44">Pass → load to target table</text>
+<rect class="bad" x="440" y="94" width="300" height="40" rx="6"/><text class="h" x="590" y="118">Fail → quarantine bucket + SNS</text>
+
+<line x1="150" y1="77" x2="198" y2="77" stroke="#768390" stroke-opacity=".6" marker-end="url(#h)"/>
+<line x1="370" y1="70" x2="438" y2="40" stroke="#8ddb8c" stroke-opacity=".6" marker-end="url(#i)"/>
+<line x1="370" y1="85" x2="438" y2="114" stroke="#f0a35e" stroke-opacity=".6" marker-end="url(#j)"/>
+
+<text class="m" x="400" y="150" style="font-size:9.5px">Quality score and pass/fail detail can feed CloudWatch/EventBridge to stop the pipeline below a threshold</text>
+<defs>
+<marker id="h" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker>
+<marker id="i" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c"/></marker>
+<marker id="j" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e"/></marker>
+</defs>
+</svg>

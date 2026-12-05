@@ -49,6 +49,8 @@ CREATE TABLE event_log (event_id BIGINT, payload VARCHAR(2000))
 DISTSTYLE EVEN;
 ```
 
+![KEY places rows with the same key value on the same slice so joins avoid data movement; ALL copies a small table to every node; EVEN spreads rows round-robin across slices](/diagrams/dea-c01-w7-dist-styles.svg)
+
 | Style | Placement | When it fits | Price you pay |
 |------|------|------|------|
 | AUTO (default) | Starts as ALL while the table is small, then changes automatically to KEY (a suitable column such as the primary key) or EVEN as it grows | Most tables | You do not control it directly |

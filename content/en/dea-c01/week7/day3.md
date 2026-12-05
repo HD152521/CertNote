@@ -80,6 +80,8 @@ PK = DEVICE#8821    SK = 2026-06-26T10:15:00Z
 | `tenant_id` (one large tenant accounts for most) | Skewed to one value | Sharding needed |
 | Date + shard suffix | Artificially even | Possible, but reading becomes complex |
 
+![A low-cardinality key such as country concentrates traffic on one partition and throttles it, while a high-cardinality key such as user_id spreads traffic evenly across partitions](/diagrams/dea-c01-w7-ddb-hot-partition.svg)
+
 ## GSI and LSI
 
 To query by an attribute that is not the primary key, you need a **secondary index**.
