@@ -106,6 +106,8 @@ The scenario where this is needed is clear: you want to give developers the free
 
 Effective permissions = the intersection of the above 5, with explicit Deny winning anywhere. Mathematically it's a structure like `Effective = IdentityPolicy ∩ Boundary ∩ SCP ∩ SessionPolicy ∩ ResourcePolicy`, with `Deny`-first short-circuit evaluation layered on top.
 
+![Each layer (Identity Policy, Permissions Boundary, SCP, Session Policy) can only shrink the scope, and only what survives every layer becomes the effective permission](/diagrams/saa-c03-w1-boundary-intersection.svg)
+
 > ⚠️ **Pitfall**: A Permissions Boundary does not "grant" permissions. It only sets the ceiling. If the Identity Policy didn't grant `s3:GetObject`, even a Boundary of `s3:*` won't enable Get. On the exam, answer choices like "attaching a Boundary activated some permission" appear frequently as traps. One more: a Boundary attaches only to IAM Principals, never to Resources. Resource-side ceilings must be handled with SCPs or Resource Policies.
 
 > 🔍 **Going deeper**: Boundary and SCP are both "ceilings," but they apply at different points. **An SCP applies to all Principals in the calling account at call time**; **a Boundary applies to that individual Principal**. In other words, SCP is the coarse net, Boundary the fine net. In large organizations, the standard pattern is a 3-tier structure: "enforce company policy with Organizations SCPs → enforce per-team limits with Boundaries within each account → grant actual permissions with Identity Policies."

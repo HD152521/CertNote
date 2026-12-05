@@ -120,6 +120,8 @@ Second, an `EC2 Spot Instance Interruption Warning` event is published to EventB
 
 Two minutes is enough time to save a checkpoint, return an SQS message to the queue, or start draining ECS tasks. But a complex DB flush or a large data upload may not finish within 2 minutes, so you shouldn't run those on Spot to begin with.
 
+![From the interruption notice (T-2min, IMDS poll + EventBridge event) to reclamation (T-0), you have 2 minutes to save a checkpoint, return the SQS message, and drain](/diagrams/saa-c03-w3-spot-interruption-timeline.svg)
+
 > 🔍 **Going deeper**: EC2 Fleet and Spot Fleet have an `allocation-strategy`. `lowest-price` picks the cheapest pool but can concentrate on a specific instance type. `capacity-optimized` picks the pool with the most spare capacity in AWS right now, which **lowers interruption frequency**. It may cost slightly more but improves stability, so it's recommended for long-running batch jobs. `price-capacity-optimized` (added in 2022) balances the two.
 
 ## Placement Groups: The Link to Distributed-Systems Theory

@@ -104,6 +104,8 @@ Permissions Boundary는 User나 Role에 첨부하는 **권한의 상한선**이�
 
 실효 권한 = 위 표의 상한 계열(Identity·Boundary·SCP·Session)의 교집합 + 어디든 명시적 Deny 우선. 수학적으로 보면 `Effective = IdentityPolicy ∩ Boundary ∩ SCP ∩ SessionPolicy` 같은 구조이고(같은 계정의 Resource Policy는 교집합이 아니라 Identity Policy와 합집합으로 허용에 더해진다), 그 위에 `Deny` 우선이라는 단락 평가가 얹힌다.
 
+![각 계층(Identity Policy·Permissions Boundary·SCP·Session Policy)은 범위를 줄이기만 할 수 있고, 모든 계층을 통과한 것만 실효 권한이 된다](/diagrams/saa-c03-w1-boundary-intersection.svg)
+
 > ⚠️ **함정**: Permissions Boundary는 권한을 "주지" 않는다. 상한선만 정한다. Identity Policy가 `s3:GetObject`를 안 줬으면 Boundary가 `s3:*`이어도 Get은 안 된다. 시험에선 "Boundary를 붙였더니 어떤 권한이 활성화되었다"는 보기가 함정으로 쓰인다. 또 하나: Boundary는 IAM Principal에만 붙고 Resource에는 못 붙는다. 리소스 측 상한은 SCP나 Resource Policy로 다뤄야 한다.
 
 Boundary와 SCP가 둘 다 "상한"이지만 적용 지점이 다르다. **SCP는 호출 시점에 호출자 계정의 모든 Principal에 적용**, **Boundary는 그 Principal 개별에 적용**. 즉 SCP는 굵은 그물, Boundary는 가는 그물이다. 큰 조직에서는 "Organizations SCP로 회사 정책 강제 → 각 계정 안에서 Boundary로 팀별 한도 강제 → Identity Policy로 실제 권한 부여"의 3단 구조가 표준 패턴이다.

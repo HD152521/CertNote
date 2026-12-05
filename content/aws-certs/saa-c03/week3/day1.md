@@ -120,6 +120,8 @@ RISC vs CISC 논쟁은 1980년대부터 이어졌다. ARM은 RISC 설계 원칙(
 
 2분은 체크포인트를 저장하거나, SQS 메시지를 큐에 돌려보내거나, ECS 태스크 드레인을 시작하기에 충분한 시간이다. 단, 복잡한 DB 플러시나 큰 데이터 업로드는 2분 안에 못 끝날 수 있으므로 애초에 Spot에서 돌리면 안 된다.
 
+![종료 통지(T-2분, IMDS 폴링 + EventBridge 이벤트)부터 회수(T-0)까지 2분 동안 체크포인트 저장·SQS 메시지 반환·드레인을 끝내야 한다](/diagrams/saa-c03-w3-spot-interruption-timeline.svg)
+
 EC2 Fleet과 Spot Fleet에는 `allocation-strategy`가 있다. `lowest-price`는 가장 싼 풀을 선택하지만 특정 인스턴스 타입에 몰릴 수 있다. `capacity-optimized`는 현재 AWS에서 여유 용량이 가장 많은 풀을 선택해 **인터럽션 빈도를 낮춘다**. 비용이 약간 더 나올 수 있지만 안정성이 올라가므로 장기 배치 잡에 권장된다. `price-capacity-optimized`(2022년 추가)는 이 둘의 균형을 잡는다.
 
 ## Placement Group: 분산 시스템 이론과의 연결
