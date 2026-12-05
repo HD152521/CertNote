@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<title id="t1">CloudWatch Agent's three roles</title>
+<desc id="d1">One Go binary on the EC2 guest OS runs three roles at once: a metrics collector reading procfs/sysfs and procstat, a log collector tailing files, and a protocol server listening on StatsD and collectd ports. All three push to the CloudWatch API.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<text class="t" x="110" y="24">EC2 guest OS</text>
+<rect class="bx" x="20" y="36" width="180" height="34" rx="6" stroke="#6cb6ff"/><text class="m" x="110" y="57">procfs/sysfs, procstat</text>
+<rect class="bx" x="20" y="80" width="180" height="34" rx="6" stroke="#dcbdfb"/><text class="m" x="110" y="101">log files (tail -f)</text>
+<rect class="bx" x="20" y="124" width="180" height="34" rx="6" stroke="#f0a35e"/><text class="m" x="110" y="145">StatsD :8125 · collectd :25826</text>
+
+<rect class="bx" x="290" y="36" width="190" height="34" rx="6" stroke="#6cb6ff"/><text class="t" x="385" y="57" style="font-size:10.5px">Metrics collector</text>
+<rect class="bx" x="290" y="80" width="190" height="34" rx="6" stroke="#dcbdfb"/><text class="t" x="385" y="101" style="font-size:10.5px">Log collector</text>
+<rect class="bx" x="290" y="124" width="190" height="34" rx="6" stroke="#f0a35e"/><text class="t" x="385" y="145" style="font-size:10.5px">Protocol server</text>
+
+<path class="go" d="M200 53 H288"/>
+<path class="go" d="M200 97 H288"/>
+<path class="go" d="M200 141 H288"/>
+
+<rect class="bx" x="560" y="60" width="170" height="80" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="645" y="86">CloudWatch API</text>
+<text class="m" x="645" y="106">PutMetricData</text>
+<text class="m" x="645" y="122">PutLogEvents</text>
+<path class="go" d="M480 53 L558 80"/>
+<path class="go" d="M480 97 L558 100"/>
+<path class="go" d="M480 141 L558 120"/>
+<text class="m" x="385" y="178">one Go binary, one config.json, three roles running concurrently</text>
+</svg>

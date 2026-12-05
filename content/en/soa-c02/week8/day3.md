@@ -17,6 +17,8 @@ Private subnet EC2 outbound traffic divides into three based on destination:
 
 First operational principle: **Never let traffic to AWS services pass through NAT GW.** Divert it through Gateway Endpoint (S3/DDB) or Interface Endpoint (others) to optimize both cost and security. Second principle: **When calling services in other VPCs/accounts, use PrivateLink**. Communication stays within AWS backbone, bypassing the Internet.
 
+![Traffic to the open internet goes through a NAT GW to the IGW at hourly + per-GB cost; S3/DynamoDB ride a free Gateway Endpoint; every other AWS service rides a billed Interface Endpoint — both endpoints stay inside the AWS backbone](/diagrams/soa-c02-w8-egress-paths.svg)
+
 ## NAT Gateway — Operational Simplicity Created by Managed Service, and New Traps
 
 NAT Gateway appeared in December 2015. Before that, NAT Instance (EC2 with NAT software) was the only option, and operators had to handle HA, scaling, and patching themselves. NAT GW solved two things by making it AWS-managed: ① Auto-scaling from 5 Gbps to 100 Gbps, ② AZ-level availability (AWS's responsibility).

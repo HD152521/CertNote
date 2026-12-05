@@ -18,6 +18,8 @@ effective_permission(U, X) =
   - any_explicit_deny
 ```
 
+![SCP, Permission Boundary, Identity Policy 세 원의 교집합만 허용되고, 어디서든 명시적 Deny가 있으면 교집합 전체를 이긴다](/diagrams/soa-c02-w1-scp-boundary-intersection.svg)
+
 각 ∩(교집합)이 의미하는 바는 "여기서 Allow된 것 중에서 다음 단계도 Allow된 것만 통과"다. SCP가 deny 하면 identity policy가 무엇이든 거부, boundary가 deny 하면 identity policy가 AdministratorAccess여도 거부.
 
 이 구조의 운영자 가치는 **권한 위임 시 안전망**이다. 보안 팀이 SCP와 Boundary로 가드레일을 짜두고, 개발자에게는 그 안에서 마음껏 IAM Role을 만들게 위임할 수 있다.

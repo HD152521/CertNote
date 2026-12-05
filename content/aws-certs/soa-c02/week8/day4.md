@@ -21,6 +21,8 @@
 | 대역폭 | VPC당 무제한 | TGW당 50 Gbps (attachment당) |
 | 적합한 규모 | 2-5개 VPC | 5개 이상 |
 
+![Peering은 모든 VPC 쌍을 직접 연결해 N개면 N(N-1)/2개 연결이 필요하고 제3의 VPC를 거치는 전이는 안 되며, Transit Gateway는 모든 VPC가 허브에 한 번씩만 연결돼 N개 연결로 서로 모두 도달한다](/diagrams/soa-c02-w8-peering-vs-tgw.svg)
+
 Hub-and-Spoke vs Mesh의 trade-off는 1980년대 통신 네트워크 설계에서 나온 고전적 주제다. AT&T가 1960년대까지 미국 전국 전화망을 mesh로 운영하다가 1970년대 hub-and-spoke + dynamic routing으로 전환한 게 같은 결정 — 연결 수가 N²이 되니 운영 부담이 한계에 부딪힌 거다. 항공망(허브 공항 모델)도 같은 발상이다. AWS Transit Gateway는 이 산업 표준을 클라우드에 그대로 가져왔다. 단점은 hub가 SPOF가 될 수 있다는 점이지만, TGW는 AZ multi-replicated라 단일 AZ 장애엔 견딘다.
 
 ### VPC Peering의 결정적 한계 — Transitive가 아니다
@@ -86,6 +88,8 @@ Site-to-Site VPN은 온프레미스 라우터와 AWS의 VGW(또는 TGW) 사이�
 | 비용 | 저렴 | 비쌈 (회선 + 포트) |
 | 암호화 | IPsec 내장 | 없음 (별도 MACsec) |
 | 사용 사례 | 임시·소규모·백업 | 일관 성능·대량·SLA 요구 |
+
+![VPN은 공용 인터넷 위 IPsec 암호화 터널, Direct Connect는 전용 광케이블(기본 암호화 없음), 그리고 DX 위에 VPN을 얹으면 일관된 지연에 암호화까지 얻는다](/diagrams/soa-c02-w8-hybrid-links.svg)
 
 ### VPN의 단일 터널 한계
 

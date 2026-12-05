@@ -24,6 +24,8 @@ Read Replica는 정반대 목적이다. Primary의 변경을 **비동기적으�
 
 Read Replica의 강력한 활용 두 가지가 있다. 첫째, **Cross-Region Read Replica** — 복제본을 다른 리전에 둘 수 있다. 비동기라 리전 간 180ms 지연이 Primary 성능을 해치지 않는다(어차피 안 기다리니까). 둘째, **promote** — 복제본을 독립 DB로 승격할 수 있다. Primary가 있는 리전 전체가 장애 나면, 다른 리전의 Read Replica를 promote해 새 Primary로 쓴다. 이게 Cross-Region Read Replica가 **DR 수단**이 되는 이유다. 단 promote는 수동(또는 자동화 트리거)이고, promote하는 순간 복제 관계가 끊겨 원본과 독립된다.
 
+![Multi-AZ는 Standby의 ack를 기다린 뒤에야 커밋을 완료 처리해 RPO 0을 얻고, Read Replica는 ack를 기다리지 않아 빠르지만 복제본이 뒤처진다](/diagrams/soa-c02-w10-multiaz-vs-replica.svg)
+
 | 항목 | Multi-AZ (Instance) | Read Replica |
 |------|---------------------|--------------|
 | 목적 | 가용성(HA) | 읽기 확장 + Cross-Region DR |

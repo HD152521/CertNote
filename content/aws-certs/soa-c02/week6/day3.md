@@ -205,6 +205,8 @@ Cross-Stack의 "Import 사용 중인 Export 변경 불가" 제약은 분산 시�
 | 재사용 가능한 표준 컴포넌트 라이브러리 | Nested Stack (S3 공용 Template) | 단일 템플릿 소스, 재사용 용이 |
 | 배포 팀이 여럿이고 독립적으로 릴리스 | Cross-Stack Reference | 스택 간 결합도 최소화 |
 
+![Nested Stack은 부모가 자식들을 하나의 배포 단위로 조율하는 구조이고, Cross-Stack Reference는 완전히 독립적인 스택들이 Export/Import로만 연결된 구조다](/diagrams/soa-c02-w6-nested-vs-cross.svg)
+
 ## StackSets: "조직 전체에 한 번에"
 
 StackSets는 하나의 템플릿을 여러 AWS 계정의 여러 리전에 동시에 배포한다. Landing Zone, 보안 Baseline, 모니터링 표준화 같은 조직 전체 표준을 구현할 때 핵심 도구다.

@@ -12,6 +12,8 @@ AWS Backup's structure looks complicated at first—three terms: **Backup Plan**
 - **Backup Vault** is the container where recovery points actually live. Encrypted with its own KMS key, controlled via **Vault Access Policy** (resource-based policy) determining who can write/read this vault.
 - **Backup Selection** specifies which resources to back up, by tag or ARN. Tag-based means new resources later bearing the same tag auto-include in backup scope—no manual addition needed.
 
+![Plan (schedule, retention, CopyAction) and Selection (target tags/ARN) each change independently and feed into the Vault (own KMS key, access policy), and a CopyAction replicates recovery points into a vault in another account or region](/diagrams/soa-c02-w10-backup-plan.svg)
+
 The benefit of orthogonal decomposition is clear. Lock a Vault immutable while Plans remain freely changeable; add targets via tags while Plan and Vault stay static. Segregate KMS keys per Vault—"operations backup vault" and "audit backup vault" encrypt with different keys so one key breach doesn't compromise the other.
 
 > 💡 **Related Theory**: Vault Access Policy existing separately from IAM mirrors Week 9's KMS Key Policy security principle—the most sensitive assets (here, backups) mandate **resource-based policies**, so if IAM is breached, the asset maintains self-defense. IAM (identity-based) answers "what can this principal do"; resource policy answers "who can access this resource." Cross-validated, so attackers need both IAM permission and resource policy allowance. Central vault Cross-Account backup leveraging "only this source account can copy to me" via Vault policy is this model's key application.

@@ -80,6 +80,8 @@ aws cloudtrail start-logging --name "org-master-trail"
 
 `--kms-key-id`: SSE-KMS encryption. The default is SSE-S3. If there is a compliance requirement, specify a KMS key.
 
+![An API call becomes a CloudTrail event that is always archived to S3, and optionally fans out to CloudWatch Logs (alarms, Insights) and EventBridge (near-real-time automation)](/diagrams/soa-c02-w4-trail-s3-flow.svg)
+
 ## S3 Storage Structure and Log File Validation
 
 CloudTrail logs are stored in S3 as JSON.gz files every 5 minutes. Path structure:

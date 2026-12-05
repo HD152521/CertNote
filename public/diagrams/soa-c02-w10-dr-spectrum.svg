@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">The DR spectrum: four tiers, cost rising as RTO/RPO shrink</title>
+<desc id="d1">Backup and Restore is cheapest with hours of RTO/RPO. Pilot Light keeps minimal infrastructure warm for faster recovery. Warm Standby runs a scaled-down copy that's always live. Multi-Site Active-Active runs full capacity in multiple regions at once, giving near-zero RTO/RPO at the highest cost.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<line x1="40" y1="130" x2="730" y2="130" stroke="#373e47"/>
+<text class="m" x="385" y="150">cost rises, RTO/RPO shrinks →</text>
+
+<rect class="bx" x="40" y="90" width="150" height="30" rx="5" stroke="#8ddb8c"/><text class="t" x="115" y="110" style="font-size:9px">Backup &amp; Restore</text>
+<text class="m" x="115" y="76">hours RTO/RPO</text>
+
+<rect class="bx" x="220" y="66" width="150" height="30" rx="5" stroke="#6cb6ff"/><text class="t" x="295" y="86" style="font-size:9px">Pilot Light</text>
+<text class="m" x="295" y="52">minimal infra kept warm</text>
+
+<rect class="bx" x="400" y="42" width="150" height="30" rx="5" stroke="#dcbdfb"/><text class="t" x="475" y="62" style="font-size:9px">Warm Standby</text>
+<text class="m" x="475" y="28">scaled-down copy, always live</text>
+
+<rect class="bx" x="580" y="18" width="150" height="30" rx="5" stroke="#f0a35e"/><text class="t" x="655" y="38" style="font-size:9px">Multi-Site Active-Active</text>
+<text class="m" x="655" y="60" style="font-size:8.5px">near-zero RTO/RPO, highest cost</text>
+</svg>

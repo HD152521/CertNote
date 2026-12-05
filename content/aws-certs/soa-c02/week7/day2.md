@@ -29,6 +29,8 @@ CodeDeploy의 In-place와 Blue/Green은 Beanstalk의 Rolling/Immutable과 비슷
 | **AMI 변경 대응** | 불가 | 가능 (새 ASG가 새 AMI 사용) |
 | **stateful 워크로드** | 가능 | 데이터 마이그레이션 필요 |
 
+![ALB가 복제된 새 ASG(Green)의 Target Group으로 트래픽을 전환하고, terminationWaitTimeInMinutes가 지날 때까지 Blue ASG를 살려둬 그 안에는 Blue의 Target Group을 되돌리는 즉시 롤백이 가능하다](/diagrams/soa-c02-w7-bluegreen-traffic.svg)
+
 흥미로운 점은 **Blue/Green이 항상 더 안전하지는 않다**는 것이다. 인스턴스에 로컬 디스크 캐시·세션 스토리지·로그 버퍼가 있는 stateful 워크로드는 Blue/Green으로 가면 그 상태가 사라진다. 반면 In-place는 같은 EC2에 새 코드만 얹으므로 디스크 상태가 유지된다. 그래서 운영 현실에서는 stateless 웹앱은 Blue/Green, stateful background worker는 In-place가 흔한 패턴이다.
 
 Netflix는 자체 배포 도구 Spinnaker(Asgard의 후속)를 만들면서 정확히 이 trade-off를 고민했다. 결국 "Red/Black"이라 부르는 Blue/Green 방식을 표준으로 채택했지만, Cassandra·Memcached 같은 stateful 서비스는 별도 도구(Cassandra rolling restart automation)로 분리했다. 이게 의미하는 바는 — 같은 회사 안에서도 워크로드 특성에 따라 배포 전략을 분리하는 게 정상이라는 점이다. ["Global Continuous Delivery with Spinnaker"](https://netflixtechblog.com/global-continuous-delivery-with-spinnaker-2a6896c23ba7) 글에서 자세히 다룬다.

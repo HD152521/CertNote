@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<title id="t1">Synchronous standby vs asynchronous replica</title>
+<desc id="d1">Multi-AZ commits only after the standby in another AZ acknowledges the write, giving zero data loss at the cost of write latency. A Read Replica commits as soon as the primary's own disk write finishes and streams changes afterward, so it stays fast but the replica lags behind and cannot guarantee read-after-write.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+
+<text class="t" x="190" y="24">Multi-AZ — synchronous</text>
+<rect class="bx" x="40" y="40" width="130" height="34" rx="6" stroke="#6cb6ff"/><text class="m" x="105" y="61">Primary writes</text>
+<rect class="bx" x="220" y="40" width="130" height="34" rx="6" stroke="#f0a35e"/><text class="m" x="285" y="61">Standby writes + acks</text>
+<path class="go" d="M170 57 H218"/>
+<rect class="bx" x="100" y="100" width="180" height="34" rx="6" stroke="#8ddb8c"/><text class="m" x="190" y="121">commit confirmed to client</text>
+<path class="go" d="M285 74 L190 98"/>
+<text class="m" x="190" y="150">commit waits for the ack — RPO 0, slightly slower writes</text>
+
+<line x1="390" y1="20" x2="390" y2="160" stroke="#373e47"/>
+
+<text class="t" x="575" y="24">Read Replica — asynchronous</text>
+<rect class="bx" x="420" y="40" width="130" height="34" rx="6" stroke="#6cb6ff"/><text class="m" x="485" y="61">Primary writes</text>
+<rect class="bx" x="420" y="100" width="130" height="34" rx="6" stroke="#8ddb8c"/><text class="m" x="485" y="121">commit confirmed to client</text>
+<path class="go" d="M485 74 V98"/>
+<rect class="bx" x="600" y="100" width="130" height="34" rx="6" stroke="#dcbdfb"/><text class="m" x="665" y="121">replica catches up later</text>
+<path class="go" d="M550 117 H598"/>
+<text class="m" x="575" y="150">commit never waits for the replica — fast, but replica lags</text>
+</svg>

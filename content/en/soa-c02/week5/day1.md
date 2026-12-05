@@ -115,6 +115,8 @@ com.amazonaws.<region>.ec2messages
 com.amazonaws.<region>.s3
 ```
 
+![An instance becomes a Managed Instance only when all three hold at once: the SSM Agent running, an IAM Role attached via an Instance Profile, and network reachability — missing any one leaves it unmanaged](/diagrams/soa-c02-w5-ssm-agent-path.svg)
+
 > 📚 **Case Study**: 2021, a financial company (Company A) transitioned to a completely private VPC (all internet blocked) for security compliance. 200 EC2 instances had SSM Agent installed, but VPC Endpoints were never configured—all fell to `PingStatus=ConnectionLost`. The ops team spent 4 hours diagnosing. The moment they created the three Interface Endpoints and allowed port 443 in security groups, everything resolved. Lesson: private VPC = three VPC Endpoints on the must-configure checklist. The Endpoint security group must permit 443 inbound from the EC2 subnet CIDR, and you must verify that `PrivateDnsEnabled=true` so the Endpoint DNS name resolves as Private DNS.
 
 ## Default Host Management Configuration (DHMC)

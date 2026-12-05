@@ -12,6 +12,8 @@ AWS Backup의 구성을 처음 보면 용어가 셋이라 복잡해 보인다. *
 - **Backup Vault**는 복구 지점(recovery point)이 실제로 저장되는 컨테이너다. 자체 KMS 키로 암호화되고, **Vault Access Policy**(resource-based policy)로 누가 이 금고에 쓰고 읽을 수 있는지를 금고 자신이 통제한다.
 - **Backup Selection**은 어떤 리소스를 백업할지를 태그나 ARN으로 지정한다. 태그 기반이면 나중에 같은 태그를 단 신규 리소스가 자동으로 백업 대상에 포함된다 — 사람이 일일이 추가할 필요가 없다.
 
+![Plan(일정·보존·CopyAction)과 Selection(대상 태그·ARN)이 각자 독립적으로 바뀌며 Vault(자체 KMS 키·접근 정책)에 모이고, CopyAction이 다른 계정·리전의 Vault로 복제한다](/diagrams/soa-c02-w10-backup-plan.svg)
+
 이 직교 분해의 실익은 명확하다. Vault에 Lock을 걸어 불변으로 만들어도 Plan은 자유롭게 바꿀 수 있고, 대상을 태그로 늘려도 Plan과 Vault는 그대로다. KMS 키를 Vault 단위로 분리하면 "운영 백업 금고"와 "감사 백업 금고"가 서로 다른 키로 암호화돼 한쪽 키가 뚫려도 다른 쪽이 안전하다.
 
 Vault Access Policy가 IAM과 별개로 존재하는 구조는 Week 9 KMS Key Policy와 정확히 같은 보안 원리다 — 가장 민감한 자산(여기선 백업)에는 **resource-based policy**를 의무화해서, IAM 한 곳이 뚫려도 자산이 자기 방어선을 갖게 한다. IAM(identity-based)은 "이 주체가 무엇을 할 수 있나"를, resource policy는 "이 자원에 누가 접근할 수 있나"를 본다. 둘이 교차 검증되므로 공격자는 IAM 권한만으로는 부족하고 자원 정책의 허용까지 받아야 한다. Cross-Account 백업에서 중앙 금고가 "이 소스 계정만 나에게 복사할 수 있다"를 Vault 정책에 박는 게 이 모델의 핵심 활용이다.

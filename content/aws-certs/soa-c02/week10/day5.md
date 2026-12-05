@@ -28,6 +28,8 @@ Week 10을 관통하는 질문은 하나였다. **"원본이 사라지는 순간
 
 이 표가 시험 시나리오의 90%를 푼다. "데이터 손실 없이"는 RPO 0 → Multi-AZ. "리전 장애에도 1분 내 복구"는 Aurora Global DB. "평소 비용 최소 + 분 단위 복구"는 DRS. 문제에서 RPO/RTO 요구와 비용 제약을 읽어내면 도구는 거의 자동으로 결정된다.
 
+![Backup&Restore→Pilot Light→Warm Standby→Multi-Site Active-Active 순으로 비용이 오르고 RTO/RPO가 0에 가까워진다](/diagrams/soa-c02-w10-dr-spectrum.svg)
+
 ## 패턴 1: DLM vs AWS Backup — 가벼움과 통합의 갈림길
 
 같은 "자동 백업"이지만 경계가 분명하다. **DLM**은 EBS 볼륨·AMI **전용**의 경량 스케줄러로, 태그 기반으로 스냅샷을 찍고 보존·Cross-Region 복제를 자동화하며 정책 자체는 무료다. **AWS Backup**은 RDS·DynamoDB·EFS·FSx·S3까지 아우르는 멀티 서비스 통합 플랫폼으로, Backup Audit Manager로 컴플라이언스까지 검증한다. EBS만이면 DLM, 여러 서비스 + 감사면 AWS Backup이다.

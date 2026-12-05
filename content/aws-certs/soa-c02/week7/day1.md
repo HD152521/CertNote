@@ -26,6 +26,8 @@ Beanstalk의 내부 동작은 CloudFormation 위에 얹혀 있다. `eb create` �
 | **Immutable** | 10-20분 | 없음 | 유지 | **2배** (임시) | 빠름 (구 ASG 살아있음) | 0% (검증 통과 후 전환) |
 | **Blue/Green (URL Swap)** | 15-30분 + DNS TTL | 없음 | 유지 | **2배** (병행 동안) | 즉시 (CNAME 되돌림) | 0% (검증 후 전환) |
 
+![All at once는 전체를 동시 교체(다운타임), Rolling은 배치씩 교체하며 용량이 잠시 줄고, Rolling+batch는 배치를 먼저 추가해 용량 유지, Immutable·Blue/Green은 새 플릿 전체를 옆에 만들어 검증 후 전환한다](/diagrams/soa-c02-w7-deploy-policies.svg)
+
 "All at once를 운영에 쓰면 안 된다"고들 하지만, 사실 **개발/스테이징에서는 가장 합리적**이다. 트래픽 영향이 없고 배포 속도가 가장 빠르며, 실패해도 다시 deploy하면 끝이다. 운영자가 정책을 고를 때 핵심은 "환경 등급 × 실패 비용"의 곱이다.
 
 ### Rolling의 "용량 감소"가 위험한 이유

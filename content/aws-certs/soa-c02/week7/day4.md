@@ -178,6 +178,8 @@ aws autoscaling put-lifecycle-hook \
   --role-arn arn:aws:iam::123:role/ASGNotificationRole
 ```
 
+![Pending:Wait·Terminating:Wait 상태에서 멈춰 있다가 complete-lifecycle-action 호출 또는 heartbeat timeout이 지나야 InService·Terminated로 넘어간다](/diagrams/soa-c02-w7-lifecycle-hook.svg)
+
 흔한 사용 패턴은 다음 순서다.
 
 1. ASG가 인스턴스 종료 결정

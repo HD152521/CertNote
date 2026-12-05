@@ -112,6 +112,8 @@ com.amazonaws.<region>.ec2messages
 com.amazonaws.<region>.s3
 ```
 
+![SSM Agent 실행 중·IAM Role(Instance Profile 부착)·네트워크 도달 가능 세 조건을 모두 충족해야 Managed Instance가 되고, 하나라도 빠지면 미관리 상태로 남는다](/diagrams/soa-c02-w5-ssm-agent-path.svg)
+
 가상의 사례로, 2021년, 금융권 A사가 보안 컴플라이언스를 위해 완전 사설 VPC(모든 인터넷 차단) 환경으로 전환했다. EC2 인스턴스 200대에 SSM Agent가 설치되어 있었지만 VPC Endpoint를 구성하지 않아 모두 `PingStatus=ConnectionLost`로 빠졌다. 운영팀이 원인을 찾는 데 4시간을 소비했는데, 단순히 3개 Interface Endpoint를 생성하고 보안 그룹에서 443 포트를 허용하자마자 해결됐다. 교훈: 사설 VPC = VPC Endpoint 3개는 무조건 구성 목록에 넣는다. VPC Endpoint 보안 그룹은 EC2 서브넷 CIDR에서 443 인바운드를 허용해야 하며, Endpoint DNS 이름이 Private DNS로 해석되도록 `PrivateDnsEnabled=true`를 확인해야 한다.
 
 ## Default Host Management Configuration (DHMC)

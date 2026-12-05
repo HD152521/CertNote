@@ -8,6 +8,8 @@ CloudWatch Alarm은 AWS 운영의 가장 기본적인 자동화 트리거다. �
 
 CloudWatch Alarm은 정확히 세 가지 상태만 가진다. **OK**: 메트릭이 임계값 안에 있다. **ALARM**: 임계값을 위반했다. **INSUFFICIENT_DATA**: 데이터가 부족해 판단을 내릴 수 없다. 이 세 상태 사이의 전이는 컴퓨터 과학의 유한 상태 머신(FSM, Finite State Machine) 개념의 직접 구현이다.
 
+![OK·ALARM·INSUFFICIENT_DATA 세 상태 사이를 M of N 위반·데이터 누락으로 오가며, 모든 전이가 EventBridge 이벤트를 발행해 SNS·Auto Scaling·EC2 복구·SSM Automation을 트리거한다](/diagrams/soa-c02-w3-alarm-states.svg)
+
 > 💡 **관련 이론**: FSM은 1950년대 Mealy(1955)와 Moore(1956)가 각각 정형화한 이론이다. 상태의 집합 Q, 입력의 집합 Σ, 전이 함수 δ: Q×Σ→Q, 초기 상태 q₀, 수락 상태의 집합 F로 정의된다. CloudWatch Alarm의 경우 Q={OK, ALARM, INSUFFICIENT_DATA}, 입력은 각 평가 주기의 메트릭 값, 전이 함수는 M of N 평가 알고리즘이다. 상태 전이가 발생할 때마다 EventBridge 이벤트가 발행되는 구조는 Mealy 머신(출력이 상태 전이에 의존)에 가깝다.
 
 상태 전이가 일어나는 순간 EventBridge는 자동으로 `CloudWatch Alarm State Change` 이벤트를 발행한다. 이 이벤트를 통해 Lambda, SNS, SSM Automation, Auto Scaling Policy, EC2 Action(Stop/Terminate/Reboot/Recover)이 연쇄 트리거된다. 알람 자체는 "판단기"이고, 실제 대응 로직은 전이 이벤트에 연결된 타겟들이 담당한다는 분리 원칙이 핵심이다.
@@ -23,6 +25,8 @@ CloudWatch Alarm은 정확히 세 가지 상태만 가진다. **OK**: 메트릭�
 - `DatapointsToAlarm`: 그 중 몇 개가 위반해야 ALARM (= M)
 
 Period=60, EvaluationPeriods=5, DatapointsToAlarm=3이면 "최근 5분 중 3분이 임계값을 위반하면 ALARM"이다. M=N이면 연속 N회 위반이 필요하다. M=1이면 첫 번째 위반에 즉시 트리거된다.
+
+![최근 5개 데이터 포인트로 된 슬라이딩 윈도우에서 3개가 임계값을 위반하면 ALARM — 1개뿐인 일시적 위반은 M of N이 흡수해 OK를 유지한다](/diagrams/soa-c02-w3-m-of-n.svg)
 
 이 설계의 배경에는 **hysteresis**(히스테리시스) 원칙이 있다. 전기공학에서 히스테리시스는 시스템의 이전 상태가 현재 출력에 영향을 미치는 현상이다. 온도 조절기가 설정 온도 정확히 20도에서 켜고 끄면 짧은 주기로 계속 토글된다. 그래서 실제 온도 조절기는 "19도 이하면 켜고, 21도 이상이면 끄는" 이중 임계값을 쓴다. M of N의 M<N 설계가 정확히 같은 목적이다. 일시적 spike는 무시하고 지속적인 위반만 알람으로 만든다.
 

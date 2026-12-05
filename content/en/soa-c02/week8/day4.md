@@ -21,6 +21,8 @@ Essentially two ways to connect multiple VPCs:
 | Bandwidth | Unlimited per VPC | 50 Gbps per TGW (per attachment) |
 | Suitable scale | 2-5 VPCs | 5+ VPCs |
 
+![Peering connects every VPC pair directly, so N VPCs need N(N-1)/2 connections with no transit through a third VPC; Transit Gateway connects every VPC once to a hub, so N VPCs need only N connections and every VPC reaches every other](/diagrams/soa-c02-w8-peering-vs-tgw.svg)
+
 > 💡 **Related Theory**: Hub-and-Spoke vs Mesh trade-off is a classic 1980s telecommunications network design topic. AT&T operated US national telephone network in mesh through 1960s, switched to hub-and-spoke + dynamic routing in 1970s — connection count hitting N² became operationally unsustainable. Airlines' hub-airport model follows same thinking. AWS Transit Gateway brought this industry standard directly to the cloud. Downside: hub could become SPOF, but TGW is AZ multi-replicated so survives single-AZ failure.
 
 ### VPC Peering's Decisive Limit — Non-Transitive
@@ -86,6 +88,8 @@ Core costs: two components — $0.05 per VPN Connection per-hour, plus data tran
 | Cost | Cheap | Expensive (circuit + port) |
 | Encryption | IPsec built-in | None (separate MACsec) |
 | Use case | Temporary, small-scale, backup | Consistent performance, large-scale, SLA required |
+
+![VPN is an IPsec-encrypted tunnel over the public internet, Direct Connect is dedicated fiber with no encryption by default, and running a VPN over Direct Connect gets consistent latency plus encryption](/diagrams/soa-c02-w8-hybrid-links.svg)
 
 ### VPN's Single Tunnel Limit
 

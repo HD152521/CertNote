@@ -50,6 +50,8 @@ STS의 `AssumeRole`이 발급하는 임시 자격증명은 **AccessKeyId(ASIA로
    허용 ✅
 ```
 
+![명시적 Deny·SCP·Resource Policy·Identity Policy·Boundary·Session Policy 순으로 평가하며, 어느 단계든 No면 즉시 거부, 명시적 Deny는 순서 무관 항상 최종 거부](/diagrams/soa-c02-w1-policy-eval-flow.svg)
+
 핵심 원칙:
 
 - **명시적 Deny는 어디서 나오든 최종 거부**: SCP, identity policy, resource policy, boundary 어디서든 한 번이라도 Deny가 있으면 끝

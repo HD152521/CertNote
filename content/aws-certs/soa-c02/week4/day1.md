@@ -80,6 +80,8 @@ aws cloudtrail start-logging --name "org-master-trail"
 
 `--kms-key-id`: SSE-KMS 암호화. 기본은 SSE-S3. 컴플라이언스 요구사항이 있으면 KMS 키 지정.
 
+![API 호출이 CloudTrail 이벤트가 되어 S3에는 항상 보관되고, 선택적으로 CloudWatch Logs(알람·Insights)와 EventBridge(실시간 자동화)로도 분기한다](/diagrams/soa-c02-w4-trail-s3-flow.svg)
+
 ## S3 저장 구조와 Log File Validation
 
 CloudTrail 로그는 5분마다 JSON.gz 파일로 S3에 저장된다. 경로 구조:

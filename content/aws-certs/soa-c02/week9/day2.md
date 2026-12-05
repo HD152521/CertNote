@@ -31,6 +31,8 @@ Secrets Manager의 회전 Lambda가 4단계로 쪼개진 건 이 비원자성을
                    (옛 버전은 AWSPREVIOUS로 강등)
 ```
 
+![testSecret에서 실패하면 AWSCURRENT가 그대로 남아 앱이 영향받지 않고, finishSecret이 성공해야만 AWSCURRENT가 새 버전으로 옮겨가며 옛 버전은 AWSPREVIOUS로 강등된다](/diagrams/soa-c02-w9-rotation-4steps.svg)
+
 이 4단계 분리의 핵심은 **3번 검증이 실패하면 회전 전체가 안전하게 멈춘다**는 점이다. AWSCURRENT 라벨이 끝까지 옛 버전을 가리키고 있으므로, 회전이 중간에 깨져도 애플리케이션은 여전히 작동하는 옛 비밀을 받는다. 만약 회전이 "DB 바꾸고 → 저장소 바꾸기"의 두 단계뿐이었다면, DB는 바뀌었는데 저장소 업데이트가 실패하는 순간 시스템 전체가 인증 불능에 빠진다. 4단계 + 라벨 추적은 어느 지점에서 실패해도 일관된 상태로 수렴하도록 설계된, 일종의 트랜잭션 흉내다.
 
 4단계 회전은 데이터베이스 트랜잭션의 2단계 커밋(Two-Phase Commit, 2PC)과 발상이 닮았다. 2PC는 "준비(prepare) 단계에서 모든 참여자가 커밋 가능함을 약속하고, 그 후에야 실제 커밋"하는 프로토콜로, 일부만 커밋되는 부분 실패를 막는다. Secrets Manager는 createSecret/setSecret/testSecret이 "준비" 역할을, finishSecret이 "커밋" 역할을 한다 — testSecret까지 통과해야 비로소 AWSCURRENT를 옮긴다. 진짜 2PC는 아니지만(분산 트랜잭션 코디네이터가 없으므로) "검증 후 커밋"이라는 핵심 안전성은 공유한다. AWSPENDING 라벨이 2PC의 "prepared but not committed" 상태에 해당한다.

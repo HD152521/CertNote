@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t1 d1">
+<title id="t1">SCP ∩ Permission Boundary ∩ Identity Policy</title>
+<desc id="d1">Three overlapping circles for SCP, Permission Boundary and Identity Policy. Only the action in the intersection of all three is actually allowed; an explicit Deny anywhere still wins over the whole intersection.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .eff{fill:#8ddb8c;font:700 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<circle cx="300" cy="140" r="95" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".6"/>
+<circle cx="460" cy="140" r="95" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".6"/>
+<circle cx="380" cy="220" r="95" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".6"/>
+<text class="t" x="245" y="60">SCP</text>
+<text class="m" x="245" y="76" style="font-size:9.5px">account / OU ceiling</text>
+<text class="t" x="515" y="60">Permission Boundary</text>
+<text class="m" x="515" y="76" style="font-size:9.5px">user / role ceiling</text>
+<text class="t" x="380" y="288">Identity Policy — actual grant</text>
+<text class="eff" x="380" y="195">Allowed</text>
+<text class="m" x="380" y="212" style="font-size:9.5px">only here</text>
+<text class="m" x="380" y="30" style="font-size:10px">any explicit Deny, anywhere → still denied</text>
+</svg>

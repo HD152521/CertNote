@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
+<title id="t1">Metric Filter vs EMF: two log-to-metric paths</title>
+<desc id="d1">Metric Filter scans plain-text log lines going forward for a pattern and extracts a count or value, never backfilling past data. EMF instead writes a structured JSON log line that already carries its own metric definition, so CloudWatch extracts the metric and keeps the full log in one write.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.6}
+  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
+  .go2{stroke:#dcbdfb;stroke-width:1.5;fill:none;marker-end:url(#a2)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+</defs>
+<text class="t" x="130" y="28">Metric Filter</text>
+<rect class="bx" x="30" y="40" width="200" height="34" rx="6" stroke="#6cb6ff"/><text class="m" x="130" y="61">plain-text log line</text>
+<path class="go" d="M130 74 V96"/>
+<rect class="bx" x="30" y="98" width="200" height="34" rx="6" stroke="#6cb6ff"/><text class="m" x="130" y="119">pattern match, forward-only</text>
+<path class="go" d="M130 132 V154"/>
+<rect class="bx" x="30" y="156" width="200" height="34" rx="6" stroke="#8ddb8c"/><text class="m" x="130" y="177">CloudWatch metric</text>
+<text class="m" x="130" y="194" style="font-size:9px">no backfill for past logs</text>
+
+<line x1="310" y1="20" x2="310" y2="190" stroke="#373e47"/>
+
+<text class="t" x="590" y="28">EMF</text>
+<rect class="bx" x="420" y="40" width="340" height="34" rx="6" stroke="#dcbdfb"/><text class="m" x="590" y="61">structured JSON log, carries its own metric definition</text>
+<path class="go2" d="M590 74 V96"/>
+<rect class="bx" x="420" y="98" width="340" height="34" rx="6" stroke="#dcbdfb"/><text class="m" x="590" y="119">CloudWatch Logs agent extracts metric on write</text>
+<path class="go2" d="M590 132 V154"/>
+<rect class="bx" x="420" y="156" width="340" height="34" rx="6" stroke="#8ddb8c"/><text class="m" x="590" y="172">log + metric, one write</text>
+<text class="m" x="590" y="188" style="font-size:9px">no separate filter resource to manage</text>
+</svg>

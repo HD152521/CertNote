@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t1 d1">
+<title id="t1">CloudWatch Alarm's 3-state machine</title>
+<desc id="d1">An alarm moves between OK, ALARM and INSUFFICIENT_DATA. Crossing the M-of-N threshold moves it to ALARM, returning below threshold moves it back to OK, and missing datapoints move it to INSUFFICIENT_DATA. Every transition fires an EventBridge state-change event.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#a1)}
+  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<rect class="box" x="40" y="80" width="140" height="50" rx="8" stroke="#8ddb8c"/><text class="t" x="110" y="110">OK</text>
+<rect class="box" x="310" y="80" width="140" height="50" rx="8" stroke="#f0a35e"/><text class="t" x="380" y="110">ALARM</text>
+<rect class="box" x="150" y="170" width="200" height="40" rx="8" stroke="#768390"/><text class="t" x="250" y="195" style="font-size:12px">INSUFFICIENT_DATA</text>
+<path class="go" d="M180 95 H308"/>
+<text class="m" x="245" y="83">M of N breach</text>
+<path class="go" d="M310 118 L185 110"/>
+<text class="m" x="245" y="138">below threshold again</text>
+<path class="dash" d="M110 130 L185 168"/>
+<path class="dash" d="M380 130 L300 168"/>
+<text class="m" x="130" y="155">missing data</text>
+<text class="m" x="350" y="155">missing data</text>
+<rect class="box" x="520" y="40" width="210" height="150" rx="8" stroke="#444c56"/>
+<text class="t" x="625" y="62" style="font-size:12px">Every transition</text>
+<text class="m" x="625" y="84">fires EventBridge</text>
+<text class="m" x="625" y="100">"Alarm State Change"</text>
+<text class="m" x="625" y="122">→ SNS · Lambda</text>
+<text class="m" x="625" y="138">→ Auto Scaling</text>
+<text class="m" x="625" y="154">→ EC2 Recover/Reboot</text>
+<text class="m" x="625" y="170">→ SSM Automation</text>
+<path class="go" d="M451 105 H518"/>
+</svg>

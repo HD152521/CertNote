@@ -29,6 +29,8 @@ AWS Organizations는 이 멀티 계정 운영의 신경계다. SCP·통합 청�
    │       └─ Developer2 Account
 ```
 
+![Root 아래 OU, OU 아래 계정 구조에서 OU에 붙은 SCP는 그 아래 모든 계정에, 자식 OU는 Root까지 이어지는 모든 조상 OU의 SCP를 함께 상속한다](/diagrams/soa-c02-w1-org-hierarchy.svg)
+
 | 단위 | 의미 |
 |------|------|
 | **Organization** | 회사 전체. 관리 계정(Management Account) 1개가 root |

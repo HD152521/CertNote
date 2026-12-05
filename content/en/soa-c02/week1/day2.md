@@ -50,6 +50,8 @@ The most common operator question: "Why was I denied?" IAM's policy evaluation a
    ALLOW ✅
 ```
 
+![Evaluated in order: explicit Deny, SCP, Resource Policy, Identity Policy, Boundary, Session Policy. A No at any step denies immediately, and an explicit Deny always wins regardless of order](/diagrams/en/soa-c02-w1-policy-eval-flow.svg)
+
 Core principles:
 
 - **Explicit Deny wins from anywhere**: One Deny from SCP, identity policy, resource policy, or boundary = final Deny

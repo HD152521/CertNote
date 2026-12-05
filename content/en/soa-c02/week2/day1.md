@@ -21,6 +21,8 @@ DataPoint = (Namespace, MetricName, Dimensions[], Timestamp, Value, Unit)
 | **Value** | 75.0 | A single value or a statistic set (`{Sum, Min, Max, SampleCount}`) |
 | **Unit** | `Percent`, `Milliseconds`, `Bytes` | Unit. CloudWatch supports some unit conversion |
 
+![A Namespace holds MetricNames, each MetricName splits into a separate metric per Dimensions combination, and each metric keeps a DataPoint stream of Timestamp, Value and Unit](/diagrams/soa-c02-w2-metric-model.svg)
+
 **Key fact**: `(Namespace, MetricName, the exact set of Dimensions)` is treated as the **unique metric**. In other words, even with the single name `CPUUtilization`, if you have 100 EC2 instances there are 100 separate metrics (the `InstanceId` dimension values differ). To see the average across 100 instances, you have to aggregate separately with the Math Expression `AVG(METRICS())` or the console's "Add math" feature.
 
 CloudWatch is known to be built internally on a time-series DB similar to OpenTSDB or Druid. Metrics are indexed by `(namespace, metric_name, normalized hash of the dimension_set)` for fast lookup. However, if dimension combinations explode, the same metric_name creates hundreds of thousands of different metrics, and cost and query latency explode. This is called **cardinality explosion**, and Prometheus, InfluxDB, and Datadog all have the same trap. CloudWatch charges \$0.30 per metric per month (for the first 10,000), so adding one wrong dimension makes the bill jump into four digits immediately.

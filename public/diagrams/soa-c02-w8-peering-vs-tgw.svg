@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
+<title id="t1">VPC Peering mesh vs Transit Gateway hub-and-spoke</title>
+<desc id="d1">Peering connects every pair of VPCs directly, so N VPCs need N(N-1)/2 connections and traffic cannot transit through a third VPC. Transit Gateway connects every VPC once to a central hub, so N VPCs need only N connections and every VPC can reach every other through the hub.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .ln{stroke:#6cb6ff;stroke-opacity:.6;stroke-width:1.3}
+  .ln2{stroke:#8ddb8c;stroke-opacity:.7;stroke-width:1.3}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<text class="t" x="190" y="24">VPC Peering — mesh</text>
+<g>
+<circle cx="110" cy="70" r="26" class="bx" stroke="#6cb6ff"/><text class="m" x="110" y="74">A</text>
+<circle cx="260" cy="70" r="26" class="bx" stroke="#6cb6ff"/><text class="m" x="260" y="74">B</text>
+<circle cx="110" cy="150" r="26" class="bx" stroke="#6cb6ff"/><text class="m" x="110" y="154">C</text>
+<circle cx="260" cy="150" r="26" class="bx" stroke="#6cb6ff"/><text class="m" x="260" y="154">D</text>
+<line class="ln" x1="136" y1="70" x2="234" y2="70"/>
+<line class="ln" x1="110" y1="96" x2="110" y2="124"/>
+<line class="ln" x1="260" y1="96" x2="260" y2="124"/>
+<line class="ln" x1="136" y1="150" x2="234" y2="150"/>
+<line class="ln" x1="132" y1="88" x2="238" y2="132"/>
+<line class="ln" x1="132" y1="132" x2="238" y2="88"/>
+</g>
+<text class="m" x="185" y="185">4 VPCs → 6 connections, N(N-1)/2, no transit via a third VPC</text>
+
+<line x1="390" y1="20" x2="390" y2="170" stroke="#373e47"/>
+
+<text class="t" x="575" y="24">Transit Gateway — hub-and-spoke</text>
+<g>
+<rect class="bx" x="545" y="90" width="60" height="32" rx="6" stroke="#f0a35e"/><text class="m" x="575" y="110">TGW</text>
+<circle cx="450" cy="60" r="24" class="bx" stroke="#8ddb8c"/><text class="m" x="450" y="64">A</text>
+<circle cx="700" cy="60" r="24" class="bx" stroke="#8ddb8c"/><text class="m" x="700" y="64">B</text>
+<circle cx="450" cy="150" r="24" class="bx" stroke="#8ddb8c"/><text class="m" x="450" y="154">C</text>
+<circle cx="700" cy="150" r="24" class="bx" stroke="#8ddb8c"/><text class="m" x="700" y="154">D</text>
+<line class="ln2" x1="470" y1="78" x2="548" y2="100"/>
+<line class="ln2" x1="680" y1="78" x2="602" y2="100"/>
+<line class="ln2" x1="470" y1="132" x2="548" y2="112"/>
+<line class="ln2" x1="680" y1="132" x2="602" y2="112"/>
+</g>
+<text class="m" x="575" y="185">4 VPCs → 4 connections, N, every VPC reaches every other via the hub</text>
+</svg>

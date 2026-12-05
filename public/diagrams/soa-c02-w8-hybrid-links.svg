@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">On-premises to VPC: VPN vs Direct Connect</title>
+<desc id="d1">Site-to-Site VPN builds an encrypted IPsec tunnel over the public internet. Direct Connect is a dedicated fiber link with no encryption by default, and a VPN tunnel can also ride on top of a Direct Connect connection for encrypted, consistent-latency traffic.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke-width:2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<rect class="bx" x="20" y="60" width="110" height="50" rx="6" stroke="#768390"/><text class="t" x="75" y="88" style="font-size:9.5px">On-premises</text>
+<rect class="bx" x="630" y="60" width="110" height="50" rx="6" stroke="#768390"/><text class="t" x="685" y="88" style="font-size:9.5px">VPC</text>
+
+<path class="go" d="M130 75 Q380 20 630 75" stroke="#f0a35e" stroke-dasharray="4,3"/>
+<text class="m" x="380" y="30">Site-to-Site VPN — IPsec tunnel over the public internet, ~1.25 Gbps/tunnel</text>
+
+<path class="go" d="M130 95 L630 95" stroke="#6cb6ff"/>
+<text class="m" x="380" y="112">Direct Connect — dedicated fiber, 1/10/100G, no encryption by default</text>
+
+<path class="go" d="M130 110 Q380 150 630 110" stroke="#8ddb8c" stroke-dasharray="2,2"/>
+<text class="m" x="380" y="150">VPN over Direct Connect — encrypted and consistent latency, for compliance-sensitive traffic</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
+<title id="t1">Rotation labels move only after testSecret passes</title>
+<desc id="d1">createSecret stores a new version under AWSPENDING without touching the app-visible AWSCURRENT. setSecret applies it to the database. testSecret verifies the connection; a failure here leaves AWSCURRENT untouched so the app keeps working. Only finishSecret moves AWSCURRENT to that version, demoting the old one to AWSPREVIOUS.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .bx{fill:#2d333b;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
+<rect class="bx" x="20" y="20" width="150" height="34" rx="6" stroke="#6cb6ff"/><text class="t" x="95" y="41">1. createSecret</text>
+<rect class="bx" x="190" y="20" width="150" height="34" rx="6" stroke="#6cb6ff"/><text class="t" x="265" y="41">2. setSecret</text>
+<rect class="bx" x="360" y="20" width="150" height="34" rx="6" stroke="#f0a35e"/><text class="t" x="435" y="41">3. testSecret</text>
+<rect class="bx" x="530" y="20" width="200" height="34" rx="6" stroke="#8ddb8c"/><text class="t" x="630" y="41">4. finishSecret</text>
+<path class="go" d="M170 37 H188"/><path class="go" d="M340 37 H358"/><path class="go" d="M510 37 H528"/>
+<text class="m" x="435" y="68" style="font-size:8.5px">fails here → stop, AWSCURRENT untouched, app unaffected</text>
+<line x1="20" y1="100" x2="730" y2="100" stroke="#373e47"/>
+<text class="m" x="95" y="96" style="font-size:8.5px">new value: AWSPENDING</text>
+<text class="m" x="435" y="96" style="font-size:8.5px">still AWSPENDING</text>
+<text class="m" x="630" y="96" style="font-size:8.5px">AWSPENDING → AWSCURRENT</text>
+<text class="m" x="400" y="130">AWSCURRENT only moves after step 4 succeeds</text>
+<text class="m" x="400" y="148">the old version is demoted to AWSPREVIOUS, never deleted immediately</text>
+</svg>

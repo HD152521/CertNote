@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t1 d1">
+<title id="t1">Five Beanstalk deployment policies, instance by instance</title>
+<desc id="d1">All at once replaces every instance together with downtime. Rolling replaces one batch at a time inside the existing fleet, briefly shrinking capacity. Rolling with additional batch adds a batch first, keeping capacity. Immutable and Blue/Green build a whole new fleet alongside the old one and only then cut traffic over.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .old{fill:#2d333b;stroke:#768390;stroke-opacity:.6}
+  .new{fill:#2d333b;stroke:#8ddb8c;stroke-opacity:.7}
+  .t{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<text class="t" x="20" y="24">All at once</text>
+<rect class="old" x="150" y="12" width="30" height="20" rx="3"/><rect class="old" x="184" y="12" width="30" height="20" rx="3"/><rect class="old" x="218" y="12" width="30" height="20" rx="3"/>
+<text class="m" x="270" y="26">→ all stop, all replaced together — downtime</text>
+
+<text class="t" x="20" y="54">Rolling</text>
+<rect class="new" x="150" y="42" width="30" height="20" rx="3"/><rect class="old" x="184" y="42" width="30" height="20" rx="3"/><rect class="old" x="218" y="42" width="30" height="20" rx="3"/>
+<text class="m" x="270" y="56">→ one batch at a time, fleet briefly shrinks</text>
+
+<text class="t" x="20" y="84">Rolling + batch</text>
+<rect class="old" x="150" y="72" width="30" height="20" rx="3"/><rect class="old" x="184" y="72" width="30" height="20" rx="3"/><rect class="old" x="218" y="72" width="30" height="20" rx="3"/><rect class="new" x="256" y="72" width="30" height="20" rx="3" stroke-dasharray="2,2"/>
+<text class="m" x="330" y="86">→ extra batch added first, capacity held, costs more</text>
+
+<text class="t" x="20" y="114">Immutable</text>
+<rect class="old" x="150" y="102" width="30" height="20" rx="3"/><rect class="old" x="184" y="102" width="30" height="20" rx="3"/><rect class="old" x="218" y="102" width="30" height="20" rx="3"/>
+<rect class="new" x="150" y="130" width="30" height="20" rx="3"/><rect class="new" x="184" y="130" width="30" height="20" rx="3"/><rect class="new" x="218" y="130" width="30" height="20" rx="3"/>
+<text class="m" x="330" y="115">→ a whole new ASG built alongside</text>
+<text class="m" x="330" y="143">→ validated, then old ASG deleted — 2x cost briefly</text>
+
+<text class="t" x="20" y="174">Blue/Green</text>
+<rect class="old" x="150" y="162" width="30" height="20" rx="3"/><rect class="old" x="184" y="162" width="30" height="20" rx="3"/><text class="m" x="265" y="176">Blue (live)</text>
+<rect class="new" x="150" y="190" width="30" height="20" rx="3"/><rect class="new" x="184" y="190" width="30" height="20" rx="3"/><text class="m" x="265" y="204">Green (new)</text>
+<text class="m" x="500" y="176">CNAME swap → traffic cuts over instantly</text>
+<text class="m" x="500" y="192">rollback = swap CNAME back</text>
+</svg>

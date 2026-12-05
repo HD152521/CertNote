@@ -35,6 +35,8 @@ Store:   Store (encrypted data, Encrypted DEK) as one bundle
 Decrypt: Send the Encrypted DEK to KMS Decrypt → recover the Plaintext DEK → decrypt locally
 ```
 
+![GenerateDataKey's Plaintext DEK encrypts locally with AES-256 and is destroyed right after; the Encrypted DEK is stored with the ciphertext and sent back to KMS Decrypt to recover the Plaintext DEK](/diagrams/soa-c02-w9-envelope-encryption.svg)
+
 The key point is that **the Plaintext DEK is erased from memory right after use.** All that remains on disk is the encrypted data and the encrypted DEK, and even combining the two, you can't decrypt without the master key. S3 SSE-KMS, EBS encryption, and RDS encryption all use this pattern internally. EBS creates a separate DEK for each volume, encrypts that DEK with the designated KMS key, and attaches it to the volume metadata.
 
 Envelope Encryption is not a new invention but the hybrid encryption pattern that PGP (Pretty Good Privacy, 1991) established 30 years ago. PGP encrypts the message with a fast symmetric key (a session key) and encrypts only that session key with the recipient's slow public key (RSA), sending them together. Symmetric keys are fast but key exchange is hard, and asymmetric keys make key exchange easy but are slow; the essence of hybrid encryption is taking only the strengths of both. KMS's master key is not asymmetric, but the hierarchical structure of "a slow, secure upper key + a fast lower data key" is the same. TLS session key negotiation follows the same principle.

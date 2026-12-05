@@ -17,6 +17,8 @@ Run Command looks simple, but internally it is a sophisticated distributed syste
 7. **Error evaluation**: If the error rate so far exceeds the Error Threshold, the remaining batches are stopped
 8. **Next batch**: If errors are below the threshold, the next 15 are run
 
+![After selecting a Document and targets, the first batch is released under the concurrency limit; agents poll and pull it, run it, and return output; exceeding the error threshold stops the rest, otherwise the next batch is released](/diagrams/soa-c02-w5-run-command-flow.svg)
+
 Run Command's concurrency control is a design that combines the "circuit breaker pattern" and the "bulkhead pattern" of distributed systems. In Michael Nygard's "Release It!" (2007), the circuit breaker is a pattern that prevents failure propagation, and stopping the remaining execution when the Error Threshold is exceeded is exactly that implementation. A bulkhead limits the number of concurrent executions to isolate failures so they do not spread to everything. When an operator sets `--max-concurrency 10%`, they apply both patterns at once. Chapter 13, "Emergency Response," of the Google SRE Book (Beyer et al., 2016) expresses the same principle as "rate limiting."
 
 ## The Math of Rate Control: When to Use Percent and When Absolute Values?

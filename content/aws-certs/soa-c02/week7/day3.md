@@ -29,6 +29,8 @@ Image Builder의 추상화는 단순해 보이지만 의도적인 분리다.
 | **Pipeline** | 위 넷 + 실행 스케줄 | 가끔 |
 | **Image** | 빌드 결과물 (불변 artifact) | 매 실행 |
 
+![Component들이 Recipe로 묶이고, Infrastructure Configuration이 띄운 빌드 인스턴스가 Build→Test Component를 실행해 불변 AMI를 만들며, Distribution Configuration이 다른 리전·계정으로 복제한다](/diagrams/soa-c02-w7-image-pipeline.svg)
+
 이 분리가 왜 중요한지는 "여러 OS용 Golden AMI를 운영한다"는 시나리오에서 드러난다. Amazon Linux 2, RHEL 8, Ubuntu 22.04 세 종류의 Golden AMI를 만들 때, 같은 "사내 CloudWatch Agent 설치" Component는 셋 모두에서 재사용된다. Recipe만 셋이고 Component는 공유된다. 만약 Image Builder가 Recipe와 Component를 합쳤다면 같은 코드를 세 번 복사해야 했다.
 
 Component YAML의 phase 구조도 의도가 있다.
