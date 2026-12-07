@@ -18,6 +18,8 @@ Savings Plans에는 두 종류가 있고 이 차이가 시험에서 구분된다
 
 할인 적용 순서도 알아두면 좋다. AWS 빌링 엔진은 매시간 사용량에 할인을 적용할 때 **RI → EC2 Instance SP → Compute SP → On-Demand** 순으로 가장 구체적인 약정부터 소진시킨다. 구체적인 약정일수록 적용 범위가 좁아 "낭비될 위험"이 크므로 먼저 채우는 것이다. 이 우선순위 때문에 RI와 SP를 섞어 보유하면 RI가 먼저 소진되고 남은 사용량을 SP가 받는다.
 
+![Compute Savings Plans는 패밀리·리전·크기·OS가 바뀌어도 Fargate와 Lambda까지 할인이 따라가고, EC2 Instance Savings Plans는 패밀리와 리전을 고정하는 대신 크기와 OS만 자유롭다](/diagrams/saa-c03-w10-sp-coverage-matrix.svg)
+
 ## Spot 인스턴스가 2분 만에 회수되는 내부 메커니즘
 
 Spot 인스턴스는 최대 90% 할인이라는 파격적인 가격을 제시하지만, 그 대가로 AWS가 **언제든 2분 예고 후 회수**할 수 있다. 이 "2분"이라는 숫자와 회수 신호의 흐름을 이해하면 Spot 설계의 본질이 보인다.

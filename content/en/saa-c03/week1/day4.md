@@ -148,6 +148,8 @@ The most common pattern is the **Networking account + Workload account** split. 
 
 > 🔍 **Going deeper**: An account that receives a VPC subnet via RAM can create ENIs/EC2 directly in that subnet, but cannot touch the subnet's own routing or NACLs. That means network design and workload operations can be cleanly separated. This pattern is the heart of the "Networking account" concept. Note, however, that the cost of ENIs created in the shared VPC is paid by the ENI-owning account, while infrastructure costs like NAT Gateway and Transit Gateway fall to the Networking account — fail to agree on this cost split in advance and inter-departmental accounting disputes arise.
 
+![A networking account shares a subnet through RAM; workload accounts create EC2 instances and ENIs in it, while only the owner manages routing and NACLs](/diagrams/saa-c03-w1-ram-shared-subnet.svg)
+
 ## The Real Benefits of Consolidated Billing
 
 Joining Organizations automatically enables Consolidated Billing. The effect is not mere invoice consolidation.
