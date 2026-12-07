@@ -381,12 +381,17 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           lang={lang}
         />
 
-        <div ref={cardRef} key={q.questionId} className="question-in scroll-mt-32 rounded-xl border border-border bg-bg-elevated p-4 shadow-elevated sm:p-6">
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-fg-faint">{q.slug} · {q.domainLabel ?? q.domain}</p>
+        <div ref={cardRef} key={q.questionId}
+          className="question-in relative scroll-mt-32 overflow-hidden rounded-xl border border-border bg-bg-elevated p-4 shadow-[0_1px_0_rgb(255_255_255_/_0.04)_inset,0_24px_48px_-16px_rgb(0_0_0_/_0.55)] sm:p-6">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-accent">
+              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+              {q.slug} · {q.domainLabel ?? q.domain}
+            </span>
             <button type="button" onClick={() => toggleMark(q.questionId)}
-              className={cn('flex min-h-9 items-center gap-1 rounded px-2.5 text-[11px] transition',
-                marked.has(q.questionId) ? 'text-warning' : 'text-fg-faint hover:text-fg')}>
+              className={cn('flex min-h-9 items-center gap-1 rounded-full border px-3 text-[11px] font-medium transition',
+                marked.has(q.questionId) ? 'border-warning/40 bg-warning/10 text-warning' : 'border-border text-fg-faint hover:border-border-strong hover:text-fg')}>
               <Flag className="h-3 w-3" /> {marked.has(q.questionId) ? (lang === 'en' ? 'Flagged' : '마킹됨') : (lang === 'en' ? 'Review Later' : '나중에')}
             </button>
           </div>
@@ -398,17 +403,21 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
               // 연습 모드에서 확인한 뒤엔 정답 초록, 내 오답 빨강으로 보기 자체를 칠한다.
               const isAnswer = !!fb && fb.answer.toUpperCase().includes(c.label);
               const tone = fb
-                ? isAnswer ? 'border-success/60 bg-success/10' : isPicked ? 'border-danger/60 bg-danger/10' : 'border-border opacity-70'
-                : isPicked ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong';
+                ? isAnswer ? 'border-success/40 border-l-4 border-l-success bg-success/10 shadow-sm'
+                  : isPicked ? 'border-danger/40 border-l-4 border-l-danger bg-danger/10 shadow-sm'
+                  : 'border-border opacity-60'
+                : isPicked ? 'border-accent/50 border-l-4 border-l-accent bg-accent/10 shadow-sm'
+                  : 'border-border hover:border-border-strong hover:bg-bg-subtle/60';
               return (
                 <li key={c.label}>
                   <button type="button" onClick={() => pick(q, c.label)} aria-pressed={isPicked} disabled={!!fb}
-                    className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition active:scale-[0.99] disabled:cursor-default',
+                    className={cn('flex w-full items-start gap-3 rounded-lg border px-3 py-3 text-left transition active:scale-[0.99] disabled:cursor-default',
+                      'enabled:hover:-translate-y-0.5 enabled:hover:shadow-md',
                       tone)}>
-                    <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]',
-                      q.multi ? 'rounded' : 'rounded-full',
+                    <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center font-mono text-[11px] font-semibold transition-shadow',
+                      q.multi ? 'rounded-md' : 'rounded-full',
                       isPicked && 'choice-pop',
-                      isPicked ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
+                      isPicked ? 'bg-gradient-to-br from-accent to-accent/70 text-accent-fg shadow-sm' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
                     <span className="flex-1 text-[15px] leading-relaxed text-fg"><InlineMd text={c.text} /></span>
                   </button>
                 </li>
@@ -417,7 +426,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           </ul>
           {runMode === 'practice' && !fb && (
             <button type="button" onClick={() => check(q)} disabled={!answers[q.questionId] || checking}
-              className="mt-3 w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
+              className="mt-3 w-full rounded-lg border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:bg-accent/15 enabled:hover:shadow-md disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
               {checking ? (lang === 'en' ? 'Checking…' : '확인 중…') : (lang === 'en' ? 'Check Answer' : '정답 확인')}
             </button>
           )}
@@ -436,17 +445,17 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
         <div className="sticky bottom-0 z-10 mt-auto flex items-center gap-2 border-t border-border bg-bg/95 py-3 backdrop-blur [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0}
             aria-label={lang === 'en' ? 'Previous question' : '이전 문제'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border text-fg-muted transition hover:text-fg disabled:opacity-40">
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-bg-elevated text-fg-muted shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:text-fg enabled:hover:shadow-md disabled:opacity-40">
             <ChevronLeft className="h-4 w-4" />
           </button>
           {!isLast ? (
             <button type="button" onClick={() => setIdx((i) => Math.min(questions.length - 1, i + 1))}
-              className="flex-1 rounded-md border border-border px-3 py-2.5 text-sm text-fg-muted transition hover:text-fg">
+              className="flex-1 rounded-lg border border-border bg-bg-elevated px-3 py-2.5 text-sm font-medium text-fg-muted shadow-sm transition hover:-translate-y-0.5 hover:border-border-strong hover:text-fg hover:shadow-md">
               {lang === 'en' ? 'Next →' : '다음 →'}
             </button>
           ) : (
             <button type="button" onClick={trySubmit} disabled={submitting}
-              className="flex-1 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-accent-fg transition hover:opacity-90 disabled:opacity-50">
+              className="flex-1 rounded-lg bg-gradient-to-r from-accent to-accent/80 px-4 py-2.5 text-sm font-semibold text-accent-fg shadow-md shadow-accent/20 transition enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg disabled:opacity-50">
               {submitting ? (lang === 'en' ? 'Grading…' : '채점 중…') : (lang === 'en' ? 'Submit & Grade' : '제출하고 채점')}
             </button>
           )}
