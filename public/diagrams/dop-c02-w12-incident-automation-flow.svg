@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="td125 dd125">
+<title id="td125">Week 12 incident automation flow</title>
+<desc id="dd125">Signals such as alarms and GuardDuty findings go to EventBridge, which routes to Lambda, SSM Automation, Step Functions or a critical on-call path. Results are notified through Chatbot or PagerDuty, and postmortems feed new patterns back.</desc>
+<defs>
+<marker id="ad125" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="bd125" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad125)}
+.dsh{stroke-dasharray:5 4}
+.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd125)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="468" rx="8"/>
+<rect class="box" x="20" y="16" width="720" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="37" text-anchor="middle">Sense</text>
+<text class="m" x="380" y="54" text-anchor="middle">CloudWatch Alarm · GuardDuty · EC2 StatusCheck · Synthetics</text>
+<path class="go" d="M380 66V90"/>
+<rect class="box" x="20" y="92" width="720" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="110" text-anchor="middle">Route</text>
+<text class="m" x="380" y="127" text-anchor="middle">EventBridge event patterns</text>
+<rect class="box" x="20" y="176" width="170" height="58" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="105" y="201" text-anchor="middle">Lambda</text>
+<text class="m" x="105" y="218" text-anchor="middle">simple fix</text>
+<path class="go" d="M105 136V174"/>
+<path class="go" d="M105 234V272"/>
+<rect class="box" x="210" y="176" width="170" height="58" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="295" y="201" text-anchor="middle">SSM Automation</text>
+<text class="m" x="295" y="218" text-anchor="middle">runbook + approve</text>
+<path class="go" d="M295 136V174"/>
+<path class="go" d="M295 234V272"/>
+<rect class="box" x="400" y="176" width="170" height="58" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="485" y="201" text-anchor="middle">Step Functions</text>
+<text class="m" x="485" y="218" text-anchor="middle">complex recovery</text>
+<path class="go" d="M485 136V174"/>
+<path class="go" d="M485 234V272"/>
+<rect class="box" x="570" y="176" width="170" height="58" rx="6" stroke="#f0a35e"/>
+<text class="t" x="655" y="201" text-anchor="middle">Critical path</text>
+<text class="m" x="655" y="218" text-anchor="middle">on-call escalation</text>
+<path class="go" d="M655 136V174"/>
+<path class="go" d="M655 234V272"/>
+<rect class="box" x="20" y="274" width="720" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="295" text-anchor="middle">Notify</text>
+<text class="m" x="380" y="312" text-anchor="middle">Chatbot → Slack · PagerDuty via API Destination</text>
+<path class="go" d="M380 324V348"/>
+<rect class="box" x="20" y="350" width="720" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="371" text-anchor="middle">Learn</text>
+<text class="m" x="380" y="388" text-anchor="middle">blameless postmortem · Game Day (FIS)</text>
+<path class="go dsh" d="M740 375H752V114H742"/>
+<text class="m" x="380" y="432" text-anchor="middle">feedback loop: new patterns are added to automated responses</text>
+</svg>

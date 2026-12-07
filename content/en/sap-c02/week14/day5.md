@@ -11,6 +11,8 @@ If you understand DR (Disaster Recovery) as "taking backups," that is SAA level.
 | Warm Standby | Minutes to 30 minutes | Seconds to minutes | ★★★ | Mission-critical |
 | Multi-Site Active-Active | 0 to seconds | 0 to seconds | ★★★★ (most expensive) | Finance, payments, game matchmaking |
 
+![The four DR strategies as a spectrum of what is always on in the DR Region: backups only, database only, scaled-down full stack, or both Regions serving traffic](/diagrams/sap-c02-w14-dr-what-runs-in-dr-region.svg)
+
 The 4 strategies are in essence a spectrum of "how many resources you keep running in the DR environment during normal times." Backup/Restore keeps 0% running, Multi-Site keeps 100% running. Pilot Light keeps only the DB running and leaves the app off (started on failover), and Warm Standby is always running at reduced capacity (scaled up on failover). Cost is proportional to capacity, and RTO is inversely proportional to capacity.
 
 Gartner's **RTO/RPO matrix** is a deliverable of Business Impact Analysis (BIA). The difference between an RTO of 1 minute and 1 hour can cost tens of times more, so a reasonable design is possible only if the business units state "the loss per minute of downtime." AWS includes this in the **Reliability Pillar questions of the WA Tool**, having you state it when you register a workload. The terms RTO/RPO themselves are standards formally defined in ISO 22301 (business continuity) and NIST SP 800-34 (contingency planning guide).

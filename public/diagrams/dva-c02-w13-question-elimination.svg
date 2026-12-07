@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="dva13rd-t dva13rd-d">
+<title id="dva13rd-t">Reading an exam question</title>
+<desc id="dva13rd-d">Four steps: read the last sentence first to learn what to optimize, mark the constraint keywords in the scenario, remove options that contain anti-patterns, then choose between the remaining two by the optimization goal from step 1.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva13rd-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="278" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bb" x="20" y="20" width="230" height="46" rx="6"/>
+<text x="135" y="47" text-anchor="middle" class="l">1  Last sentence</text>
+<text x="274" y="48" text-anchor="start" class="m">what to optimize: cost, operations or safety</text>
+<rect class="bo" x="20" y="82" width="230" height="46" rx="6"/>
+<text x="135" y="109" text-anchor="middle" class="l">2  Constraint keywords</text>
+<text x="274" y="110" text-anchor="start" class="m">real-time, order, reprocess, other account</text>
+<line x1="135" y1="66" x2="135" y2="82" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13rd-an)"/>
+<rect class="br" x="20" y="144" width="230" height="46" rx="6"/>
+<text x="135" y="171" text-anchor="middle" class="l">3  Drop anti-patterns</text>
+<text x="274" y="172" text-anchor="start" class="m">hard-coded keys, Lambda calls Lambda, root, public access</text>
+<line x1="135" y1="128" x2="135" y2="144" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13rd-an)"/>
+<rect class="bg" x="20" y="206" width="230" height="46" rx="6"/>
+<text x="135" y="233" text-anchor="middle" class="l">4  Choose between two</text>
+<text x="274" y="234" text-anchor="start" class="m">by the goal from step 1</text>
+<line x1="135" y1="190" x2="135" y2="206" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13rd-an)"/>
+</svg>

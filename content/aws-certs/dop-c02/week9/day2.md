@@ -73,6 +73,8 @@ aws ssm create-association \
 
 수집한 Inventory는 리전별 SSM 안에 쌓인다. 그런데 SSM 콘솔의 인벤토리 뷰는 단순 조회만 가능하고, 복잡한 질의나 멀티 리전 통합 분석에는 약하다. 그래서 등장하는 게 **Resource Data Sync**다. fleet 전체의 인벤토리를 S3 버킷으로 지속 동기화하면, S3에 쌓인 JSON을 Athena로 SQL 질의할 수 있다.
 
+![인벤토리가 Resource Data Sync 를 거쳐 S3 에 쌓이고 Athena 로 질의되는 흐름](/diagrams/dop-c02-w9-inventory-data-sync.svg)
+
 ```bash
 aws ssm create-resource-data-sync \
   --sync-name InventoryToS3 \

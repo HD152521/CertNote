@@ -30,6 +30,8 @@
          CloudWatch Logs   ──▶ Logs Insights (원인 상세)
 ```
 
+![요청은 앞단 네트워크를 지나 엔드포인트의 라우팅(OverheadLatency)과 모델 컨테이너(ModelLatency)를 거치고 CloudWatch 지표와 알람으로 대응한다.](/diagrams/mla-c01-w8-latency-path.svg)
+
 - 전체 응답이 느린데 ③이 정상이면 ①이나 ②를 의심한다 — 모델이 아니라 앞단·페이로드 문제다.
 - ③만 튀면 모델·인스턴스 문제다 — 인스턴스 타입·배치 크기·인스턴스 수를 본다.
 

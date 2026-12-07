@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 344" width="760" height="344" role="img" aria-labelledby="ott otd">
+<title id="ott">Organizations tree and SCP inheritance</title>
+<desc id="otd">Root carries SCPs that apply to everything below. Under it are OUs for Security with Audit and Log Archive accounts, Infrastructure with Networking and SharedServices accounts, Workloads with Prod and NonProd OUs that add their own SCPs, and Suspended with a DenyAll SCP for quarantine. SCPs inherit down the tree, and the management account is not restricted by SCPs.</desc>
+<defs><marker id="otb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="otg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="oto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="otk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#otb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#otg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#oto)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#otk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="342" rx="8"/>
+<rect class="box" x="250" y="16" width="260" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="37.5" text-anchor="middle">Root</text>
+<text class="m" x="380" y="55.5" text-anchor="middle">SCP: DenyRootUser, Region lock</text>
+<rect class="box" x="16" y="100" width="170" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="101" y="126.5" text-anchor="middle">OU: Security</text>
+<rect class="box" x="202" y="100" width="170" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="287" y="126.5" text-anchor="middle">OU: Infrastructure</text>
+<rect class="box" x="388" y="100" width="170" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="473" y="126.5" text-anchor="middle">OU: Workloads</text>
+<rect class="box" x="574" y="100" width="170" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="659" y="126.5" text-anchor="middle">OU: Suspended</text>
+<path d="M380 68 L380 84 M101 84 L659 84" stroke="#768390" stroke-width="1.4" fill="none"/>
+<path class="ag" d="M101 84 L101 100"/>
+<path class="ag" d="M287 84 L287 100"/>
+<path class="ag" d="M473 84 L473 100"/>
+<path class="ag" d="M659 84 L659 100"/>
+<rect class="box" x="16" y="166" width="170" height="34" rx="6" stroke="#444c56"/>
+<text class="m" x="101" y="187.5" text-anchor="middle" style="fill:#adbac7">Audit account</text>
+<rect class="box" x="16" y="208" width="170" height="34" rx="6" stroke="#444c56"/>
+<text class="m" x="101" y="229.5" text-anchor="middle" style="fill:#adbac7">Log Archive account</text>
+<rect class="box" x="202" y="166" width="170" height="34" rx="6" stroke="#444c56"/>
+<text class="m" x="287" y="187.5" text-anchor="middle" style="fill:#adbac7">Networking account</text>
+<rect class="box" x="202" y="208" width="170" height="34" rx="6" stroke="#444c56"/>
+<text class="m" x="287" y="229.5" text-anchor="middle" style="fill:#adbac7">SharedServices account</text>
+<rect class="box" x="388" y="166" width="170" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="473" y="186.5" text-anchor="middle">OU: Prod</text>
+<text class="m" x="473" y="204.5" text-anchor="middle">SCP: DenyDisableGuardDuty</text>
+<rect class="box" x="388" y="228" width="170" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="473" y="248.5" text-anchor="middle">OU: NonProd</text>
+<text class="m" x="473" y="266.5" text-anchor="middle">SCP: AllowSandboxRegions</text>
+<rect class="box" x="574" y="166" width="170" height="50" rx="6" stroke="#f0a35e"/>
+<text class="t" x="659" y="186.5" text-anchor="middle">SCP: DenyAll</text>
+<text class="m" x="659" y="204.5" text-anchor="middle">quarantine</text>
+<text class="m" x="16" y="306">An SCP on Root or an OU applies to every account below it (inheritance).</text>
+<text class="m" x="16" y="326">The management account is not restricted by SCPs: keep workloads out of it.</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="tA10 dA10">
+<title id="tA10">Five ways to adapt a foundation model</title>
+<desc id="dA10">Prompt engineering and RAG leave the weights unchanged, fine-tuning and continued pre-training change them, and pre-training from scratch builds a new model; cost and effort rise downward. Distillation is a separate direction that teaches a small model from a large one.</desc>
+<defs>
+<marker id="arA10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="aoA10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="amA10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="398" rx="8"/>
+<text class="m" x="50" y="30" text-anchor="start">Cost / effort</text><path d="M40 44 V250" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#amA10)"/><text class="m" x="160" y="30" text-anchor="middle">Method</text><text class="m" x="500" y="30" text-anchor="start">Model weights</text><rect class="box" x="60" y="44" width="300" height="34" rx="8" stroke="#8ddb8c"/><text class="s" x="210" y="66" text-anchor="middle">Prompt engineering</text><text class="m" x="500" y="66" text-anchor="start">Weights unchanged</text><rect class="box" x="82" y="86" width="300" height="34" rx="8" stroke="#8ddb8c"/><text class="s" x="232" y="108" text-anchor="middle">RAG</text><text class="m" x="500" y="108" text-anchor="start">Weights unchanged</text><rect class="box" x="104" y="128" width="300" height="34" rx="8" stroke="#f0a35e"/><text class="s" x="254" y="150" text-anchor="middle">Fine-tuning</text><text class="m" x="500" y="150" text-anchor="start">Weights changed</text><rect class="box" x="126" y="170" width="300" height="34" rx="8" stroke="#f0a35e"/><text class="s" x="276" y="192" text-anchor="middle">Continued pre-training</text><text class="m" x="500" y="192" text-anchor="start">Weights changed</text><rect class="box" x="148" y="212" width="300" height="34" rx="8" stroke="#6cb6ff"/><text class="s" x="298" y="234" text-anchor="middle">Pre-train from scratch</text><text class="m" x="500" y="234" text-anchor="start">Brand-new model</text><rect class="box" x="60" y="290" width="330" height="90" rx="8" stroke="#6cb6ff" fill="none" stroke-dasharray="4 3"/><text class="s" x="225" y="314" text-anchor="middle">Distillation (a different direction)</text><rect class="box" x="76" y="328" width="120" height="36" rx="8" stroke="#6cb6ff"/><text class="m" x="136" y="351" text-anchor="middle">Large model (teacher)</text><rect class="box" x="254" y="328" width="120" height="36" rx="8" stroke="#8ddb8c"/><text class="m" x="314" y="351" text-anchor="middle">Small model (student)</text><path d="M198 346 H252" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#arA10)"/><text class="m" x="410" y="338" text-anchor="start">Similar quality at lower cost and latency</text>
+</svg>

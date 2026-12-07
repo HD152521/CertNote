@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="aet aed">
+<title id="aet">Audit Manager evidence sources</title>
+<desc id="aed">Audit Manager collects evidence from Config rule evaluations, Security Hub standard checks, CloudTrail events and API call snapshots, plus manually uploaded documents, evaluates it against a framework in an assessment, and delivers an assessment report to S3. Config, Security Hub and CloudTrail must be enabled.</desc>
+<defs><marker id="aeb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="aeg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="aeo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="aek" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#aeb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#aeg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aeo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#aek)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="348" rx="8"/>
+<rect x="14" y="16" width="262" height="290" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="28" y="38" style="fill:#6cb6ff">Evidence sources</text>
+<rect class="box" x="28" y="46" width="234" height="40" rx="6" stroke="#444c56"/>
+<text class="m" x="145" y="70.5" text-anchor="middle" style="fill:#adbac7">Config rule evaluations</text>
+<rect class="box" x="28" y="96" width="234" height="40" rx="6" stroke="#444c56"/>
+<text class="m" x="145" y="120.5" text-anchor="middle" style="fill:#adbac7">Security Hub standard checks</text>
+<rect class="box" x="28" y="146" width="234" height="40" rx="6" stroke="#444c56"/>
+<text class="m" x="145" y="170.5" text-anchor="middle" style="fill:#adbac7">CloudTrail events</text>
+<rect class="box" x="28" y="196" width="234" height="40" rx="6" stroke="#444c56"/>
+<text class="m" x="145" y="220.5" text-anchor="middle" style="fill:#adbac7">API call snapshots</text>
+<rect class="box" x="28" y="246" width="234" height="40" rx="6" stroke="#444c56" stroke-dasharray="5 4"/>
+<text class="m" x="145" y="270.5" text-anchor="middle" style="fill:#adbac7">Manual upload: policies, procedures</text>
+<rect class="box" x="330" y="110" width="170" height="100" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="415" y="146.5" text-anchor="middle">Audit Manager</text>
+<text class="m" x="415" y="164.5" text-anchor="middle">framework-based</text>
+<text class="m" x="415" y="182.5" text-anchor="middle">assessment</text>
+<rect class="box" x="570" y="110" width="176" height="100" rx="6" stroke="#f0a35e"/>
+<text class="t" x="658" y="155.5" text-anchor="middle">Assessment report</text>
+<text class="m" x="658" y="173.5" text-anchor="middle">delivered to S3</text>
+<path class="ab" d="M276 160 L330 160"/>
+<path class="ao" d="M500 160 L570 160"/>
+<text class="m" x="14" y="334">Prerequisites: Config recorder and rules, Security Hub standards and CloudTrail must be on.</text>
+</svg>

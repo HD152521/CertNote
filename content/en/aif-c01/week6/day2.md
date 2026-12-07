@@ -101,6 +101,8 @@ The central question of Domain 3 is "What do you use to adapt the model to our w
 | Continued pre-training | Changed | High (large amounts of unlabeled domain data) | When you want the model to learn a field's knowledge more broadly |
 | Pre-training from scratch | Newly created | Highest | Almost never chosen. It requires enormous data and compute |
 
+![Five ways to adapt an FM from prompting to pre-training from scratch, showing weight changes and rising cost, plus distillation as a separate direction](/diagrams/en/aif-c01-w6-customize-five-ways.svg)
+
 - **Model distillation** goes in a different direction. It teaches a small, cheap model (the student) with the responses of a large, expensive model (the teacher), aiming to get similar quality at lower cost and latency. The clue is "we want to lower inference cost while keeping quality."
 - Fine-tuning data needs curation, governance, sufficient size, accurate labels, and representativeness. A method that uses human evaluation as a reward signal to refine the model (RLHF) is also a term in the exam guide.
 - Branches of fine-tuning include instruction tuning, which refines the model to fit an instruction format; domain adaptation to a specific domain; and transfer learning, which carries what was learned on one task over to another.

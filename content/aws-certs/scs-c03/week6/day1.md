@@ -90,6 +90,8 @@ Secrets Manager 접근은 두 축으로 통제된다. **자격증명 기반 정�
 
 회전은 Secrets Manager의 핵심 가치다. 시크릿이 주기적으로 자동 교체되면 유출된 자격증명의 유효 수명이 짧아진다. 회전은 Lambda 함수가 수행하며, AWS는 RDS·Redshift·DocumentDB용 회전 Lambda 템플릿을 제공한다.
 
+![회전 Lambda의 4단계: 새 값을 AWSPENDING으로 저장해 적용하고 테스트한 뒤에야 AWSCURRENT로 승격하고 옛 값은 AWSPREVIOUS가 된다](/diagrams/scs-c03-w6-secret-rotation-steps.svg)
+
 회전 Lambda는 **4단계 step**으로 호출된다:
 
 ```

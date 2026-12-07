@@ -110,6 +110,8 @@ A large |r| in a correlation heatmap does not immediately imply causation. Two v
 | Box plot | Median, quartiles, extreme values beyond the IQR | Whether there are two peaks | When judging outliers |
 | Violin | Differences in distribution shape by category | The exact positions of individual extreme values | When checking whether a category is a good feature |
 
+![The same two-peaked data drawn as histogram, box plot and violin: only the box plot hides the two peaks.](/diagrams/mls-c01-w4-distribution-charts.svg)
+
 ## Amazon QuickSight
 
 QuickSight is AWS's **serverless BI service** for building and sharing dashboards and visualizations.

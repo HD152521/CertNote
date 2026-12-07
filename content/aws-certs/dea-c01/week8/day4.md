@@ -96,6 +96,8 @@ aws glue start-job-run \
 
 - **Managed Scaling** 은 EMR 이 클러스터 지표를 보고 코어·태스크 노드를 자동으로 늘리고 줄인다. 사용자는 한계만 정한다.
 
+![EMR Managed Scaling이 최소·최대 용량 사이에서 코어와 태스크 노드를 조절하는 한도 구조](/diagrams/dea-c01-w8-managed-scaling.svg)
+
 | 파라미터 | 의미 |
 |------|------|
 | `MinimumCapacityUnits` / `MaximumCapacityUnits` | 클러스터 용량의 하한·상한(프라이머리 노드는 대상 아님) |

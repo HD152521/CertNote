@@ -102,6 +102,8 @@ The three current Object Ownership options:
 
 The key to understanding S3 encryption is **"who manages the encryption key."**
 
+![A comparison of who encrypts and who holds the key in SSE-S3, SSE-KMS, SSE-C and client-side encryption](/diagrams/dva-c02-w5-sse-modes.svg)
+
 **SSE-S3 (Server-Side Encryption with S3 Managed Keys)**:
 AWS fully manages the keys. Key generation, rotation, and storage are all AWS's responsibility. Header: `x-amz-server-side-encryption: AES256`. No additional cost. The default for all new objects since 2023.
 

@@ -68,6 +68,8 @@ Sentences like "**block** it with GuardDuty" or "**prevent** it with Config" are
 
 When you meet an IAM question in the exam room, consciously decompose it in the following order.
 
+![IAM scenario solving runs in four steps: decompose the request, check the filters, judge least privilege, remove the traps](/diagrams/scs-c03-w1-solving-4-steps.svg)
+
 1. **Decompose the request**: who (Principal) · what (Action) · where (Resource) · same account or cross-account?
 2. **Check the filters**: explicit Deny? SCP? Boundary? If cross-account, both sides? If KMS, the key policy?
 3. **Judge least privilege**: among the options, the one that narrowed wildcards, used temporary credentials, or enforced a guardrail

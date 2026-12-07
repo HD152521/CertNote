@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="t3e d3e">
+<title id="t3e">Connectivity pattern selection tree</title>
+<desc id="d3e">Three questions. Connecting VPCs: Peering for two VPCs without CIDR overlap, Transit Gateway for three or more VPCs with hub-and-spoke or on-premises, Cloud WAN for global multi-Region with one policy. Connecting on-premises: Site-to-Site VPN for fast, temporary or backup links, Direct Connect for large, consistent, long-term links, Client VPN for individual devices. Reaching a service privately: PrivateLink Interface Endpoint, Gateway Endpoint for S3 and DynamoDB, GWLB Endpoint for security appliances.</desc>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke:#768390;stroke-width:1.4;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="398" rx="8"/>
+<rect class="box" x="16" y="16" width="228" height="48" rx="8" stroke="#6cb6ff"/><text class="t" x="130" y="46" text-anchor="middle">VPC to VPC?</text>
+<rect class="box" x="266" y="16" width="228" height="48" rx="8" stroke="#f0a35e"/><text class="t" x="380" y="46" text-anchor="middle">On-premises link?</text>
+<rect class="box" x="516" y="16" width="228" height="48" rx="8" stroke="#8ddb8c"/><text class="t" x="630" y="46" text-anchor="middle">Private service access?</text>
+<path class="ln" d="M130 64 V84 M380 64 V84 M630 64 V84"/>
+<g>
+<rect class="box" x="16" y="84" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="30" y="108">VPC Peering</text><text class="m" x="30" y="128">2 VPCs, no CIDR overlap,</text><text class="m" x="30" y="146">simple link</text>
+<rect class="box" x="16" y="184" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="30" y="208">Transit Gateway</text><text class="m" x="30" y="228">3+ VPCs, hub-and-spoke,</text><text class="m" x="30" y="246">incl. on-premises</text>
+<rect class="box" x="16" y="284" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="30" y="308">AWS Cloud WAN</text><text class="m" x="30" y="328">global multi-Region,</text><text class="m" x="30" y="346">single policy</text>
+<rect class="box" x="266" y="84" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="280" y="108">Site-to-Site VPN</text><text class="m" x="280" y="128">quick setup, temporary,</text><text class="m" x="280" y="146">backup</text>
+<rect class="box" x="266" y="184" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="280" y="208">Direct Connect</text><text class="m" x="280" y="228">large volume, consistent</text><text class="m" x="280" y="246">latency, long-term</text>
+<rect class="box" x="266" y="284" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="280" y="308">Client VPN</text><text class="m" x="280" y="328">individual employee</text><text class="m" x="280" y="346">devices</text>
+<rect class="box" x="516" y="84" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="530" y="108">PrivateLink</text><text class="m" x="530" y="128">Interface Endpoint: CIDR</text><text class="m" x="530" y="146">overlap, one-way exposure</text>
+<rect class="box" x="516" y="184" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="530" y="208">Gateway Endpoint</text><text class="m" x="530" y="228">S3, DynamoDB only,</text><text class="m" x="530" y="246">no charge</text>
+<rect class="box" x="516" y="284" width="228" height="86" rx="6" stroke="#444c56"/><text class="t" x="530" y="308">GWLB Endpoint</text><text class="m" x="530" y="328">security appliance</text><text class="m" x="530" y="346">traffic chain</text>
+</g>
+</svg>

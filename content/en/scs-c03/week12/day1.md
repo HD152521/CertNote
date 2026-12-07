@@ -68,6 +68,8 @@ When the passage says "I want to know this fact," which axis you look at first c
    └─ Whether the data itself is sensitive ─► Macie
 ```
 
+![Decision tree choosing a log source by what you want to know.](/diagrams/scs-c03-w12-log-source-tree.svg)
+
 The key division of labor in one line: **CloudTrail = "who called," Config = "what state it was in at the time," Flow Logs = "where it flowed."** Investigations usually stick these three together — find *when it changed* with Config, find *who did it* in CloudTrail on the axis of that time, and confirm *where it therefore went* with Flow Logs.
 
 ### Four Axes for Handling CloudTrail

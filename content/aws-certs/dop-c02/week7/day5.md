@@ -74,6 +74,8 @@ update-alias --function-version 7  →  live가 V7 가리킴
       └─ Distributed Map (대용량 병렬)
 ```
 
+![서버리스 CI/CD 통합 흐름: Git에서 Version 게시, Alias 가중치 시프트, 알람에 따른 완료 또는 롤백](/diagrams/dop-c02-w7-serverless-cicd-flow.svg)
+
 ## 헷갈리기 쉬운 비교표
 
 | A | B | 가르는 키워드 |

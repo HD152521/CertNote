@@ -180,6 +180,8 @@ v2 5% → (지표 확인) → 25% → 50% → 100%
      └─ 예 → Blue/Green (All-at-once, 블루를 살려둔다)
 ```
 
+![신버전 노출 허용 여부와 목적에 따라 섀도, A/B, 카나리·Linear, Blue/Green을 고르는 순서이다.](/diagrams/mls-c01-w10-deploy-strategy-flow.svg)
+
 ## 지문 단서 → 정답 매핑
 
 | 지문 단서 | 고를 답 | 이유 |

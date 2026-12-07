@@ -59,6 +59,8 @@ Step 4 ─ Continuous monitoring (observation and control)
         Check SP/RI Utilization and Coverage
 ```
 
+![Four cost optimization steps: right sizing, commitments, variable load, ongoing monitoring](/diagrams/soa-c02-w11-cost-order.svg)
+
 **The reason Step 1 must come first** is that commitments are irreversible. If an m5.4xlarge would really be fine as an m5.large, and you put a 3-year Standard RI on this large instance without Right Sizing, then even if you want to downsize a year later, you cannot because you are tied to the commitment. The order is to find the right size first, and then place the commitment on the baseline of that right size. A commitment is the last step that cuts the "already optimized size," not the first step.
 
 > ⚠️ **Pitfall**: Besides the mistake of reversing the order of Right Sizing and commitments, the mistake of "committing above the baseline" is also common. If you commit to match the peak of a workload whose traffic surges and dips, you pay for a considerable part of the commitment without using it during the trough hours (low Utilization). Always place commitments only on "the floor line of the graph (the part that never shrinks)" and support everything above it with On-Demand and Spot. On the exam, for "highly variable workload + cost savings," a full Standard RI commitment is likely the wrong answer, and the Compute SP (baseline) + Spot (variable) combination is the right direction.

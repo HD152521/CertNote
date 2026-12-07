@@ -34,6 +34,8 @@ This role separation starts EMR cost optimization. Keep Master/Core minimal on s
 
 EMR offers the same engine in three runtimes. Choice reflects "control vs. operational burden" tradeoff.
 
+![Three EMR deployment models: on EC2 you manage the cluster for maximum control, on EKS jobs run as pods on an existing cluster, and Serverless needs no cluster at all](/diagrams/sap-c02-w9-emr-deployment-models.svg)
+
 - **EMR on EC2** (traditional): The cluster described above. Maximum control (custom AMI, bootstrap actions, all Hadoop components). Largest cluster management responsibility.
 - **EMR on EKS**: Run Spark jobs as Pods on existing EKS (Kubernetes) clusters. Fits organizations that standardized on EKS for containers and now want to integrate Spark workloads with the same infrastructure, IAM, and observability. Big data and app teams share the same Kubernetes resource pool, raising utilization.
 - **EMR Serverless** (2022): No cluster sizing, no node management. Submit jobs; AWS spins up necessary workers, runs, then reclaims. Optimal for variable workloads or cluster-operation-averse teams. Over/under-provisioning from capacity miscalculation vanishes.

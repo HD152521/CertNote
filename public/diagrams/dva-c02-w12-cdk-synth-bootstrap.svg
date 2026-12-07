@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="dva12cdk-t dva12cdk-d">
+<title id="dva12cdk-t">CDK synth, bootstrap and deploy</title>
+<desc id="dva12cdk-d">CDK code is run by cdk synth to produce a CloudFormation template locally without deploying anything. cdk deploy performs synth and then deploys with CloudFormation. cdk bootstrap is run once per account and Region to create the S3 bucket, ECR repository and IAM roles that CDK uses for assets.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva12cdk-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><marker id="dva12cdk-ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker><marker id="dva12cdk-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bb" x="20" y="40" width="150" height="56" rx="6"/>
+<text x="95" y="63.5" text-anchor="middle" class="l">CDK code</text>
+<text x="95" y="80.5" text-anchor="middle" class="m">constructs</text>
+<rect class="bo" x="230" y="40" width="170" height="56" rx="6"/>
+<text x="315" y="63.5" text-anchor="middle" class="l">CloudFormation</text>
+<text x="315" y="80.5" text-anchor="middle" class="m">template (JSON)</text>
+<rect class="bg" x="460" y="40" width="150" height="56" rx="6"/>
+<text x="535" y="63.5" text-anchor="middle" class="l">Stack</text>
+<text x="535" y="80.5" text-anchor="middle" class="m">deployed</text>
+<line x1="170" y1="68" x2="230" y2="68" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#dva12cdk-ab)"/>
+<line x1="400" y1="68" x2="460" y2="68" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#dva12cdk-ao)"/>
+<text x="200" y="38" text-anchor="middle" class="l">cdk synth</text>
+<text x="430" y="38" text-anchor="middle" class="l">cdk deploy</text>
+<text x="20" y="140" text-anchor="start" class="m">cdk deploy = synth, then CloudFormation deployment</text>
+<rect class="bn" x="20" y="176" width="260" height="70" rx="6"/>
+<text x="150" y="206.5" text-anchor="middle" class="l">cdk bootstrap</text>
+<text x="150" y="223.5" text-anchor="middle" class="m">once per account and Region</text>
+<rect class="bn" x="330" y="176" width="410" height="70" rx="6"/>
+<text x="535" y="206.5" text-anchor="middle" class="l">S3 bucket, ECR repository, IAM roles</text>
+<text x="535" y="223.5" text-anchor="middle" class="m">where CDK uploads assets (Lambda zip, images)</text>
+<line x1="280" y1="211" x2="330" y2="211" stroke="#768390" stroke-width="1.6" marker-end="url(#dva12cdk-an)"/>
+<text x="380" y="276" text-anchor="middle" class="m">synth deploys nothing; it only writes the template locally</text>
+</svg>

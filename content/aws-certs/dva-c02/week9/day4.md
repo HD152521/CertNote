@@ -102,6 +102,8 @@ DNS 검증이 권장되는 핵심 이유는 **자동 갱신** 때문이다. ACM�
 
 세 서비스는 보통 다음처럼 겹쳐 쌓인다.
 
+![인터넷에서 Shield, CloudFront(ACM us-east-1·Global WAF), ALB(같은 리전 ACM·Regional WAF), 백엔드로 이어지는 엣지 방어 경로](/diagrams/dva-c02-w9-edge-defense.svg)
+
 ```
 [인터넷]
    │  ← Shield(Standard 자동 / Advanced 등록)가 L3/L4 DDoS 흡수

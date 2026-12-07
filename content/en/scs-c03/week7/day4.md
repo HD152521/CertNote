@@ -257,6 +257,8 @@ The standard design combining the three controls:
        Operations team has no access ─── only security/audit team: read + kms:Decrypt
 ```
 
+![Logs from workload accounts flow into a tamper-resistant S3 bucket in a separate log archive account.](/diagrams/scs-c03-w7-central-audit-store.svg)
+
 The elegance of this architecture is that *each control prevents a different threat*. Separate account = isolation from operating account compromise. Object Lock Compliance = even root cannot delete within the retention period (defense against insiders and ransomware). KMS = confidentiality + separation of decryption permissions. Integrity validation = cryptographic proof of tampering. SourceOrgID/bucket-owner ACL = confused deputy defense. Even if one is breached, the rest hold. And because all logs gather in one place, the multi-layer correlation analysis seen on Day 3 (CloudTrail + Flow Log + Resolver) becomes possible. Tomorrow (Day 5) weaves all these pieces - activity (CloudTrail), configuration (Config), network (Flow/Resolver), and integrity, retention, and centralization - into a single breach investigation scenario.
 
 ## One More Layer of Prevention: Forbidding the Disabling of Logging Itself with an SCP

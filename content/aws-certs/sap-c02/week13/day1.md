@@ -31,6 +31,8 @@ AWS WA가 ITIL·COBIT 같은 전통 IT 거버넌스와 결정적으로 다른 �
 
 WA Tool은 콘솔(또는 API)에서 무료로 제공되는 매니지드 서비스다. 동작 흐름을 정확히 알아야 시험의 "어떤 단계에서 무엇이 산출되나" 문제를 푼다.
 
+![Well-Architected Tool 흐름: 워크로드 정의, Lens 선택, 질문 답변, HRI/MRI 도출, 개선 계획, Milestone 저장 순서](/diagrams/sap-c02-w13-wa-tool-workflow.svg)
+
 ```
 [1] 워크로드 정의 (이름·환경·리전·소유자)
         ↓

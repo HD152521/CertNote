@@ -54,6 +54,8 @@ ProcessingStep "EvaluateModel"    (evaluation)      │
     → Model Registry        (or left empty)
 ```
 
+![Parameters flow into preprocessing, training and evaluation steps, and a ConditionStep checks accuracy to branch to RegisterModel or FailStep.](/diagrams/mla-c01-w7-pipeline-dag.svg)
+
 - The parameters at the top are **injected at execution time** and flow through the entire DAG.
 - Every arrow was created automatically from an "output reference." No one wrote the order in by hand.
 - If the condition is false, the whole `if_steps` branch is skipped — a poor model never reaches the Registry.

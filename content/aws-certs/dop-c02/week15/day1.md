@@ -149,6 +149,8 @@ Deploy to prod
   └─ Canary (CodeDeploy/Lambda Alias) + 자동 롤백(CloudWatch Alarm)
 ```
 
+![PR 부터 prod 까지 파이프라인에 박힌 거버넌스 게이트](/diagrams/dop-c02-w15-governance-gates.svg)
+
 > 🎯 **시나리오**: "규제 산업의 핀테크가 50개 마이크로서비스를 운영한다. 요구사항: ①개발자가 새 서비스 파이프라인을 직접 만들되 회사 표준을 벗어나면 안 됨 ②모든 계정에 GuardDuty/Config가 자동 적용되고 신규 계정도 포함 ③개발자가 만드는 IAM Role이 정책 상한을 못 넘게 ④prod 배포는 freeze 기간에 차단." → ① Service Catalog Portfolio에 CDK Pipelines 템플릿을 게시해 셀프서비스 + 표준 검증. ② Service-Managed StackSets(Auto-Deployment Enabled)를 Workloads OU에 배포 + GuardDuty/Security Hub/Config 위임 관리자를 Audit 계정에. ③ Role 생성 권한에 `iam:PermissionsBoundary` 조건으로 Boundary 부착을 강제. ④ 파이프라인 prod 단계 앞에 SSM Change Calendar 게이트. 추가로 Prod OU에 SCP로 region·Root 가드레일, Tooling 계정의 cross-account 배포 Role은 대상 Spoke만 명시적 허용.
 
 ## 비용 가시화 — 태그가 곧 회계 단위

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="unt und">
+<title id="unt">Unsupervised built-in algorithms</title>
+<desc id="und">Without labels: rare events use Random Cut Forest or IP Insights, too many features use PCA, document topics use NTM or LDA, and grouping uses K-Means.</desc>
+<defs>
+<marker id="unb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="uno" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ung" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="unx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="unr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<rect class="box" x="20" y="24" width="140" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="90" y="56.5" text-anchor="middle">Rare events</text><path d="M160 52 L200 52" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#unx)"/><rect class="box" x="200" y="24" width="170" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="285" y="48" text-anchor="middle">Random Cut Forest</text><text class="m" x="285" y="65" text-anchor="middle">general numeric data</text><rect class="box" x="378" y="24" width="170" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="463" y="48" text-anchor="middle">IP Insights</text><text class="m" x="463" y="65" text-anchor="middle">(entity, IP) pairs</text><rect class="box" x="20" y="96" width="140" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="90" y="128.5" text-anchor="middle">Many features</text><path d="M160 124 L200 124" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#unx)"/><rect class="box" x="200" y="96" width="170" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="285" y="120" text-anchor="middle">PCA</text><text class="m" x="285" y="137" text-anchor="middle">regular / randomized</text><rect class="box" x="20" y="168" width="140" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="90" y="200.5" text-anchor="middle">Topics in docs</text><path d="M160 196 L200 196" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#unx)"/><rect class="box" x="200" y="168" width="170" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="285" y="192" text-anchor="middle">NTM</text><text class="m" x="285" y="209" text-anchor="middle">large corpus · GPU</text><rect class="box" x="378" y="168" width="170" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="463" y="192" text-anchor="middle">LDA</text><text class="m" x="463" y="209" text-anchor="middle">small · interpretable</text><rect class="box" x="20" y="240" width="140" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="90" y="272.5" text-anchor="middle">Group similar</text><path d="M160 268 L200 268" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#unx)"/><rect class="box" x="200" y="240" width="170" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="285" y="264" text-anchor="middle">K-Means</text><text class="m" x="285" y="281" text-anchor="middle">k set up front</text>
+</svg>

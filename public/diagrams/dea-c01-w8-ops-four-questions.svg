@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="trquestions drquestions">
+<title id="trquestions">Four operations questions and the tools that answer them</title>
+<desc id="drquestions">An operating pipeline raises four questions: is it healthy now, answered with CloudWatch metrics and alarms; is the data right, answered with Glue Data Quality; why or who broke it, answered with CloudWatch Logs, CloudTrail and Retry/Catch with DLQ; and how much does it cost, answered with cost allocation tags, Cost Explorer, Budgets and anomaly detection.</desc>
+<defs>
+
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<rect class="box" x="280" y="20" width="200" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="47" text-anchor="middle">Running pipeline</text>
+<rect class="box" x="20" y="120" width="172" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="106" y="141.5" text-anchor="middle">Healthy now?</text>
+<text class="m" x="106" y="158.5" text-anchor="middle">Day 1</text>
+<path d="M106 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="20" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
+<text class="m" x="106" y="230" text-anchor="middle">CloudWatch metrics</text>
+<text class="m" x="106" y="247" text-anchor="middle">alarms, EMF</text>
+<text class="m" x="106" y="264" text-anchor="middle">composite alarms</text>
+<path d="M106 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="204" y="120" width="172" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="290" y="141.5" text-anchor="middle">Data correct?</text>
+<text class="m" x="290" y="158.5" text-anchor="middle">Day 2</text>
+<path d="M290 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="204" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
+<text class="m" x="290" y="230" text-anchor="middle">Glue Data Quality</text>
+<text class="m" x="290" y="247" text-anchor="middle">DQDL</text>
+<text class="m" x="290" y="264" text-anchor="middle">anomaly detection</text>
+<path d="M290 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="388" y="120" width="172" height="50" rx="6" stroke="#f0a35e"/>
+<text class="t" x="474" y="141.5" text-anchor="middle">Why / who broke it?</text>
+<text class="m" x="474" y="158.5" text-anchor="middle">Day 3</text>
+<path d="M474 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="388" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
+<text class="m" x="474" y="230" text-anchor="middle">CloudWatch Logs</text>
+<text class="m" x="474" y="247" text-anchor="middle">CloudTrail</text>
+<text class="m" x="474" y="264" text-anchor="middle">Retry/Catch, DLQ</text>
+<path d="M474 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="572" y="120" width="172" height="50" rx="6" stroke="#f0a35e"/>
+<text class="t" x="658" y="141.5" text-anchor="middle">How much?</text>
+<text class="m" x="658" y="158.5" text-anchor="middle">Day 4</text>
+<path d="M658 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="572" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
+<text class="m" x="658" y="230" text-anchor="middle">Cost allocation tags</text>
+<text class="m" x="658" y="247" text-anchor="middle">Cost Explorer</text>
+<text class="m" x="658" y="264" text-anchor="middle">Budgets, anomaly detection</text>
+<path d="M658 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="20" y="308">First two = detect, third = diagnose and recover, fourth = sustainability.</text>
+</svg>

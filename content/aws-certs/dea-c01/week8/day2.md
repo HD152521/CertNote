@@ -159,6 +159,8 @@ invalid.write.mode("append").json("s3://lake-quarantine/orders/dt=2026-06-26/")
    └─ 그 외 → [격리(quarantine)] → [SNS 통보] → [실패로 종료]
 ```
 
+![Glue 품질 평가 뒤 Choice가 통과분은 적재하고 실패분은 격리·SNS 통보 후 실패 종료하며, 실패 이벤트는 EventBridge 규칙으로도 전달되는 흐름](/diagrams/dea-c01-w8-dq-validation-gate.svg)
+
 - 평가가 끝나면 EventBridge 로 이벤트가 나간다. 실패한 평가만 받아 SNS·Lambda 로 넘기는 규칙을 만든다. CloudWatch 에는 통과·실패 규칙 수가 지표(`glue.data.quality.rules.passed` / `failed`)로 올라온다.
 - EventBridge 발행은 "지표를 CloudWatch 로 게시" 옵션이 켜져 있어야 동작한다. 지표 게시를 끄면 이벤트도 끊긴다.
 

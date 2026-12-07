@@ -44,6 +44,8 @@ The most important contrast between SNS and SQS is "message retention." **SNS do
 
 The fanout pattern is a structure that spreads messages from an **SNS topic → multiple SQS queues**. Each SQS queue is connected to an independent consumer (usually Lambda or a processing service).
 
+![The fan-out pattern: an SNS topic spreads one published message to several SQS queues, each feeding its own consumer](/diagrams/dva-c02-w11-sns-sqs-fanout.svg)
+
 ```
 Fanout architecture
 ================================

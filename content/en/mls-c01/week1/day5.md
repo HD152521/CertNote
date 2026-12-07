@@ -12,6 +12,8 @@
 
 This week's content connects in the following flow.
 
+![Ingest, store, label, features, training input, then model, with drift looping back to the start.](/diagrams/mls-c01-w1-data-engineering-map.svg)
+
 ```
 [Source]  Click logs · IoT · Transaction events  ──┐
                                           ▼

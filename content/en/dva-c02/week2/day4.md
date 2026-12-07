@@ -132,6 +132,8 @@ The meaning of these parameters comes up often on the exam. For example, with `H
 
 An ASG isn't just "add and remove instances" — it runs a **reconciliation loop that drives the current state toward the desired capacity**. This model is the same idea as Kubernetes' controller pattern.
 
+![The ASG compares InService count N with desired D and either launches through Pending to InService or terminates through Terminating to Terminated](/diagrams/dva-c02-w2-asg-reconcile-loop.svg)
+
 ```
 [ASG reconciliation loop, every minute]
 

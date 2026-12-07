@@ -72,6 +72,8 @@ Today consolidates week 8 into 12 comprehensive scenarios. Each scenario asks no
 "Batch partial failure retry only"          → Lambda ESM ReportBatchItemFailures
 ```
 
+![Week 8 serverless and event building blocks: event sources go through EventBridge, SNS, SQS or Kinesis and reach consumers such as Lambda and Step Functions](/diagrams/sap-c02-w8-messaging-roles-map.svg)
+
 ## SAP Exam Common Traps Summary
 
 1. **Task Role vs Task Execution Role** (ECS/Fargate) — App permissions in Task Role, infra (ECR Pull, Logs) in Execution Role

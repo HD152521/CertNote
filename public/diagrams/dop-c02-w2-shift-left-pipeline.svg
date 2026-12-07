@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" width="760" height="276" role="img" aria-labelledby="td24 dd24">
+<title id="td24">DevSecOps shift-left pipeline</title>
+<desc id="dd24">Security checks placed at each stage: pre-commit, pull request, build, deploy and runtime, with example tools such as CodeGuru, Inspector, AWS Signer, GuardDuty and Security Hub.</desc>
+<defs>
+<marker id="ard24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agd24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aod24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ard24)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aod24)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#agd24)}
+  .ln{stroke:#768390;stroke-width:1.3;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="274" rx="8"/>
+<rect class="box" x="20" y="30" width="136" height="40" rx="6" stroke="#444c56"/><text class="t" x="88" y="54.5" text-anchor="middle">Pre-commit</text><rect class="box" x="20" y="90" width="136" height="140" rx="6" stroke="#444c56"/><text class="m" x="88" y="118" text-anchor="middle">git-secrets</text><text class="m" x="88" y="146" text-anchor="middle">lint hook</text><path class="go" d="M156 50 H166"/><rect class="box" x="166" y="30" width="136" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="234" y="54.5" text-anchor="middle">Pull Request</text><rect class="box" x="166" y="90" width="136" height="140" rx="6" stroke="#444c56"/><text class="m" x="234" y="118" text-anchor="middle">CodeGuru Reviewer</text><text class="m" x="234" y="146" text-anchor="middle">+ Security</text><text class="m" x="234" y="174" text-anchor="middle">SAST / SCA</text><text class="m" x="234" y="202" text-anchor="middle">Approval Rule</text><path class="go" d="M302 50 H312"/><rect class="box" x="312" y="30" width="136" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="380" y="54.5" text-anchor="middle">Build</text><rect class="box" x="312" y="90" width="136" height="140" rx="6" stroke="#444c56"/><text class="m" x="380" y="118" text-anchor="middle">Inspector (ECR scan)</text><text class="m" x="380" y="146" text-anchor="middle">SBOM</text><text class="m" x="380" y="174" text-anchor="middle">AWS Signer</text><path class="go" d="M448 50 H458"/><rect class="box" x="458" y="30" width="136" height="40" rx="6" stroke="#f0a35e"/><text class="t" x="526" y="54.5" text-anchor="middle">Deploy</text><rect class="box" x="458" y="90" width="136" height="140" rx="6" stroke="#444c56"/><text class="m" x="526" y="118" text-anchor="middle">Signer verification</text><text class="m" x="526" y="146" text-anchor="middle">Admission controller</text><text class="m" x="526" y="174" text-anchor="middle">smoke test</text><path class="go" d="M594 50 H604"/><rect class="box" x="604" y="30" width="136" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="672" y="54.5" text-anchor="middle">Runtime</text><rect class="box" x="604" y="90" width="136" height="140" rx="6" stroke="#444c56"/><text class="m" x="672" y="118" text-anchor="middle">GuardDuty</text><text class="m" x="672" y="146" text-anchor="middle">Macie</text><text class="m" x="672" y="174" text-anchor="middle">Security Hub</text><text class="m" x="672" y="202" text-anchor="middle">AWS Config</text><text class="m" x="380" y="256" text-anchor="middle">Shift left: catch problems at the earliest stage that can find them</text>
+</svg>

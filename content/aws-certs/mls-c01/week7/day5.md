@@ -12,6 +12,8 @@
 
 Week 7은 신경망 기초(Day 1) → CNN(Day 2) → RNN·시퀀스와 Transformer(Day 3) → 학습 기법과 전이학습(Day 4)으로 진행했다. 오늘은 이 흐름을 하나의 결정 지도로 묶고, 시험에서 딥러닝 문제를 만났을 때 빠르게 답을 좁히는 사고 틀을 세운다.
 
+![기초에서 이미지용 CNN과 순서용 RNN·Transformer로 갈라졌다가 공통의 학습 기법으로 모인다.](/diagrams/mls-c01-w7-deep-learning-map.svg)
+
 ```text
 데이터 형태로 구조 선택
   ├─ 정형/표 데이터        → 보통 XGBoost 먼저, DNN은 차선

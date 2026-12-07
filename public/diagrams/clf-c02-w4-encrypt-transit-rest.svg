@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t4 d4">
+<title id="t4">Encryption in transit versus at rest</title>
+<desc id="d4">Data travelling between a client and an AWS service over HTTPS/TLS is encrypted in transit, with the certificate issued and renewed by ACM. Data stored in S3, EBS, RDS and similar services is encrypted at rest with keys managed by KMS. The two are separate protections.</desc>
+<defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ao4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar4)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao4)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="30" y="70" width="140" height="70" rx="8" stroke="#8ddb8c"/><text class="t" x="100" y="100" text-anchor="middle">Client</text><text class="m" x="100" y="120" text-anchor="middle">browser / app</text>
+<rect class="box" x="300" y="70" width="150" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="375" y="100" text-anchor="middle">AWS service</text><text class="m" x="375" y="120" text-anchor="middle">CloudFront / ELB</text>
+<rect class="box" x="580" y="70" width="150" height="70" rx="8" stroke="#f0a35e"/><text class="t" x="655" y="100" text-anchor="middle">Storage</text><text class="m" x="655" y="120" text-anchor="middle">S3 · EBS · RDS</text>
+<line class="go" x1="170" y1="105" x2="296" y2="105"/><line class="or" x1="450" y1="105" x2="576" y2="105"/>
+<text class="t" x="235" y="62" text-anchor="middle" style="fill:#6cb6ff">In transit</text><text class="m" x="235" y="94" text-anchor="middle">https:// (TLS)</text>
+<text class="t" x="655" y="62" text-anchor="middle" style="fill:#f0a35e">At rest</text>
+<text class="m" x="235" y="130" text-anchor="middle">cert: ACM</text>
+<rect class="box" x="580" y="170" width="150" height="40" rx="6" stroke="#f0a35e" stroke-dasharray="4 3"/><text class="t" x="655" y="195" text-anchor="middle">KMS keys</text>
+<line x1="655" y1="170" x2="655" y2="144" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="m" x="380" y="190" text-anchor="middle">Two separate protections: one does not give you the other</text>
+<text class="m" x="380" y="232" text-anchor="middle">Server-side: AWS locks on write · Client-side: your app locks before sending</text>
+</svg>

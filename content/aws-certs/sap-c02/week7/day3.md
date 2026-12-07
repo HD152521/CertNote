@@ -180,6 +180,8 @@ ECR ────[manifest + index]────► Task 즉시 실행
                               (보통 200~500MB만 실제 사용)
 ```
 
+![이미지 전체를 받는 기존 Pull과 필요한 파일만 가져오는 SOCI 지연 로딩의 비교](/diagrams/sap-c02-w7-fargate-soci-pull.svg)
+
 SOCI는 ECR이 별도 인덱스를 미리 만들어두는 방식이라 사용자 측 변경이 거의 없다. Fargate Task Definition에서 자동 적용된다.
 
 SOCI의 lazy loading 발상은 **demand paging**(OS 가상 메모리)에서 왔다. OS는 프로세스 메모리 전체를 한 번에 로드하지 않고 페이지 폴트가 날 때만 가져온다. 컨테이너 이미지의 파일 시스템도 마찬가지로 실제 읽히는 파일이 전체의 일부일 뿐이라는 관찰에서 출발했다. 학술적으로는 ATC 2016의 "Slacker: Fast Distribution with Lazy Docker Containers" 논문이 같은 발상을 먼저 제안했고, SOCI는 이걸 OCI 표준 위에 구현한 셈이다.

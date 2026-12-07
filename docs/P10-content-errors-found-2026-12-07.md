@@ -37,3 +37,55 @@
 ## 보류한 그림 (본문과 공식 문서 불일치 또는 검증 불가)
 sap-c02 w1-iam-eval-layers, sap-c02 w8-sf-standard-vs-express, dop-c02 w8-stacksets-operation-prefs, dop-c02 w3-buildspec-phase-order(검증 불가), dva-c02 w1-policy-eval-order, dva-c02 w2-target-health-states, saa-c03 w1-landing-zone, saa-c03 w8-key-access-3way, clf-c02 w5-support-plans-ladder, soa-c02 w11-ta-support-tiers, aif-c01 w4-q-rename-map, dea-c01 w5-splittable-compression, mls-c01 w6-realtime-vs-batch-anomaly, mls-c01 w10-optimization-three-paths.
 본문이 고쳐지면 같은 방식으로 그린다.
+
+---
+
+# 2차 라운드 추가 발견 (그림이 없던 일차 412개를 채우며)
+
+에이전트 15개가 일차 본문을 읽으며 찾은 불일치다. **본문은 고치지 않았다.** 신뢰도 표기: [확인] = 공식 문서로 확인함, [추정] = 에이전트 기억/추론이라 사람이 공식 문서로 확인해야 함. 그림은 이 항목들을 피해 그렸다(본문과 그림이 어긋나는 경우는 비고에 적음).
+
+## 높음 (시험 대비에서 틀린 내용을 외우게 될 수 있음)
+| 위치 | 내용 | 신뢰도 |
+|---|---|---|
+| sap-c02 week5/day1·day5 | 재해 복구 표 숫자가 두 일차에서 서로 다름(Pilot Light RTO 30분~2시간, Active-Active 비용 50~100배 vs 약 100%+). 기존 week14 그림(10분~수 시간, 약 2배)과도 다름 | 본문 내부 모순 확인 |
+| sap-c02 week5/day5 | ARC 안전 규칙 예시가 CloudWatch 지표("Aurora Lag < 3초")를 단언 조건으로 사용. ARC 안전 규칙은 라우팅 컨트롤 상태에 작동 | [추정] |
+| sap-c02 week5/day5 | "Global Accelerator 앞, CloudFront 오리진" 조합. GA 엔드포인트는 ALB·NLB·EC2·EIP | [추정] |
+| sap-c02 week5/day5 | 계획 외 Aurora 장애 조치 명령 `promote-read-replica-db-cluster`가 현재 관리형 장애 조치 API와 다름 | [추정] |
+| mls-c01 week5/day2 | U자형 관계는 Spearman 이 Pearson 보다 잘 잡는다고 서술. Spearman 은 단조 관계 측정이라 U자형에서 둘 다 0 근처 | 통계 일반론 |
+| dop-c02 week12/day4·day5, week15/day4, week16/day3 | Incident Manager 를 현재 선택지로 가르침. 2025-11-07 부터 신규 고객 불가(기존 고객 사용 가능) | [확인] https://docs.aws.amazon.com/incident-manager/latest/userguide/incident-manager-availability-change.html |
+| mls-c01 week8/day4, week9/day4, week12/day2 | SageMaker Debugger 를 현재 기능으로 가르침. 신규 고객 불가, 기능이 MLflow·TensorBoard·CloudWatch 로 이동 | [추정] 검색 결과 기준 |
+| scs-c03 week12/day3 | SCP + `aws:PrincipalOrgID` 로 "바깥으로 나가는 문"을 막는다고 서술. 데이터 경계 패턴에서 SCP 는 `aws:ResourceOrgID`, `aws:PrincipalOrgID` 는 RCP·리소스 정책 쪽 | [추정] |
+| dop-c02 week12/day2 vs week14/day1 | 침해 대응 순서가 서로 모순(격리 먼저 vs 스냅샷 먼저, 14-1 은 먼저 격리하면 포렌식이 망가진다고 경고). scs-c03 week10/day2·day5 는 증거 보존(메모리 덤프)을 격리보다 먼저 서술 | 본문 간 모순 |
+| soa-c02 week12/day5 | 시험 180분·100/60/20 배분. SOA-C02 는 130분으로 기억(MLS·DEA 와 혼동 가능) | [추정] |
+
+## 중간
+| 위치 | 내용 | 신뢰도 |
+|---|---|---|
+| dop-c02 week2/day1 | CodeCommit 저장소에 리소스 기반 정책을 달아 교차 계정 접근을 준다고 서술. CodeCommit 은 리소스 기반 정책이 없고 저장소 계정의 역할을 맡는 방식 | [추정] |
+| mla-c01 week9/day3 | KMS 접근에 IAM 정책과 키 정책이 "둘 다" 필요하다고 서술(키 정책이 주체를 직접 지정하면 IAM Allow 불필요). saa-c03 week8 과 같은 문제 | [추정] |
+| mla-c01 week1/day3, week7/day3·day5 | Amazon Forecast(2024 신규 고객 불가)를 AI 서비스로 나열, CodeCommit 제공 상태가 여러 번 변경됨 | [추정] |
+| dop-c02 week12/day4 | AWS Chatbot 이 "Amazon Q Developer in chat applications"로 이름 변경 | [추정] |
+| sap-c02 week7/day4 | Service Connect "mTLS 없음(2024년 기준)". 이후 TLS 지원 추가 | [추정] |
+| sap-c02 week3/day2 | Direct Connect Development 99% SLA, Max Resiliency 99.99% 설명이 느슨함 | [추정] |
+| sap-c02 week6/day3 | "전체 로드가 끝난 뒤 CDC 시작". DMS 는 전체 로드 중 변경을 캐시했다가 적용 | [추정] |
+| sap-c02 week12/day5, week15/day2 | Convertible RI 할인 "약 54%". 공식은 최대 66% 로 기억 | [추정] |
+| sap-c02 week16/day4, week15/day2, week16/day2 | 카나리 "1%/10%/100%", 엣지 "218+ 위치·13 리전 엣지 캐시", Lambda 한도(15분·10GB·6MB/256KB) 확인 못 함 | [추정] |
+| sap-c02 week2/day1 | "관리 계정 루트만 조직 삭제 가능", OU 깊이 한도 서술이 느슨함 | [추정] |
+| dva-c02 week6/day1 | 파티션 배치에 SHA-256 해시 사용. 공식은 "내부 해시 함수"라고만 함 | [추정] |
+| dva-c02 week8/day2 | 제목은 "10단계"인데 in-place 이벤트는 7개, Blue/Green "1~7 + BlockTraffic" 줄이 CodeDeploy 이벤트 모델과 다름 | 본문 내부 불일치 |
+| dva-c02 week8/day5 | ECS Blue/Green 배포에 Lambda 용 구성명 `LambdaCanary10Percent10Minutes` 사용(ECS 는 `ECSCanary…`) | [추정] |
+| dva-c02 week4/day4 | "REST API VPC Link 는 NLB 만". ALB 프라이빗 통합 지원이 추가됐을 수 있음 | [추정] |
+| dva-c02 week13/day1 | API Gateway 통합 타임아웃 29초를 고정 한도로 서술. 리전 REST API 는 상향 가능해졌을 수 있음 | [추정] |
+| dva-c02 week5/day3 | S3 접근 제어를 엄격한 선형 평가 순서로 서술(IAM 평가 순서 문제와 같은 유형) | [추정] |
+| dop-c02 week1/day3 | 제목 "SDLC 6단계"인데 표와 ASCII 는 7단계 | 본문 내부 불일치 |
+| dop-c02 week7/day3 | 모니터링 "5/30분" 서술(그림은 예시 비율만 사용) | 확인 못 함 |
+| dop-c02 week3/day2, week5/day3 | 캐시 모드의 호스트 로컬 비교, Step Functions "최대 365일" | 확인 못 함 |
+| soa-c02 week11/day2 | Trusted Advisor EventBridge 규칙 생성에는 Business Support+ 이상 필요(본문에 없음) | [확인] |
+| soa-c02 week5/day3·day5 | 기본 패치 베이스라인이 "Security/Critical 만 승인"이라는 서술이 OS 에 따라 다름 | [추정] |
+| soa-c02 week4/day2·day5 | Lake 쿼리 1,000행·$5/TB·보존 7년 확인 못 함 | 확인 못 함 |
+| scs-c03 week6/day3, week2/day5, week11/day1 | S3 접근/평가를 엄격한 번호 순서로 서술, 관리 계정이 "OU 트리 밖" | [추정] |
+| aif-c01 week6/day5 | Kendra·Forecast·Q Business·Bedrock Agents 신규 고객 불가 문구 확인 못 함 | 확인 못 함 |
+| dea-c01 week8/day4 | EMR 관리형 스케일링 예시 한도값(2/100/10/17)이 내부적으로 어색 | 본문 내부 의심 |
+
+## 구현 시 주의 (그림 관련)
+- `dop-c02-w10-active-vs-passive.svg`, `sap-c02-w9-redshift-diststyle.svg`, `sap-c02-w14-dr-strategies-spectrum.svg` 등 한국어 글자가 있는 기존 그림은 `public/diagrams/en/` 영어판이 없다. 영어 일차 페이지가 이 그림을 가리키면 영어 페이지에 한글이 보인다(#117 과 같은 종류). 이번 라운드의 새 그림은 영어 페이지가 가리키는 모든 링크를 점검해 한글 그림 노출이 없음을 확인했다.

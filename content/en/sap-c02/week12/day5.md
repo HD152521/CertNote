@@ -6,6 +6,8 @@ Cost optimization is not simply "buy Reserved Instances." The Pro exam is a trad
 
 The essence of a commitment discount is **risk transfer**. AWS has to buy physical servers for its data centers in advance (capital expenditure + inventory risk), and when a customer promises "I will definitely use $X per hour for 1 or 3 years," that capacity planning risk is reduced. The price of that is the discount. So **the more specific the commitment (= the more of AWS's uncertainty you remove), the bigger the discount.** This is exactly the same economics as a financial **forward contract**.
 
+![Commitment models compared by what you commit to: Savings Plans commit a dollar amount per hour, Reserved Instances commit a specific instance configuration](/diagrams/sap-c02-w12-commitment-flexibility-spectrum.svg)
+
 | Model | Discount | Flexibility | Commitment unit | Suitable workload |
 |------|------|--------|------|----------------|
 | Compute Savings Plans | ~66% | ★★★★★ (EC2, Fargate, Lambda combined) | $/hour | Diverse compute workloads |

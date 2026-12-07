@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="nbd-t nbd-d">
+<title id="nbd-t">Where the 14 EMP rows fall by COMM</title>
+<desc id="nbd-d">Of 14 EMP rows, 1 has COMM equal to 0, 3 have COMM not equal to 0, and 10 have COMM NULL. COUNT(COMM) counts 4, COUNT(star) counts 14, and COMM = NULL matches no row.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="t" x="30" y="24" text-anchor="start">COUNT(*) = 14</text>
+<path d="M30 34 H730" stroke="#768390" stroke-width="1.8" fill="none"/>
+<text class="t" x="30" y="64" text-anchor="start" style="fill:#6cb6ff">COUNT(COMM) = 4 (0 counts, NULL does not)</text>
+<path d="M30 74 H230" stroke="#6cb6ff" stroke-width="1.8" fill="none"/>
+<rect x="30" y="92" width="50" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="55" y="118" text-anchor="middle">1</text>
+<rect x="80" y="92" width="150" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="155" y="118" text-anchor="middle">3</text>
+<rect x="230" y="92" width="500" height="40" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="480" y="118" text-anchor="middle">10</text>
+<text class="c" x="55" y="152" text-anchor="middle">= 0</text>
+<text class="c" x="155" y="152" text-anchor="middle">&lt;&gt; 0</text>
+<text class="c" x="480" y="152" text-anchor="middle" style="fill:#f0a35e">IS NULL</text>
+<text class="m" x="480" y="192" text-anchor="middle" style="fill:#f0a35e">COMM = NULL matches 0 rows (never TRUE) – use IS NULL</text>
+<text class="m" x="30" y="212" text-anchor="start">AVG(COMM) = 2200 / 4 = 550</text>
+</svg>

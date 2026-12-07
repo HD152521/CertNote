@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t2e d2e">
+<title id="t2e">Four-layer thinking for multi-account scenarios</title>
+<desc id="d2e">Four layers to check in order: Layer 1 Org groups accounts (OU design, Management account isolation, account automation). Layer 2 SCP sets OU-level prohibitions (Region limits, root block, MFA, protect CloudTrail and GuardDuty, Sandbox cost limits, RCP). Layer 3 Control Tower adds guardrails: Preventive, Detective, Proactive. Layer 4 IAM Identity Center governs staff access (external IdP with SCIM, Permission Sets, ABAC, break-glass).</desc>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<rect class="box" x="20" y="16" width="720" height="76" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="36" y="40" style="fill:#6cb6ff">Layer 1: Org</text><text class="m" x="140" y="40">How are accounts grouped?</text>
+<text class="m" x="36" y="62">OU design (Security / Infra / Workloads / Sandbox) · Management account isolation</text><text class="m" x="36" y="80">Account automation: Account Factory / AFT</text>
+<rect class="box" x="20" y="102" width="720" height="76" rx="8" stroke="#f0a35e"/>
+<text class="t" x="36" y="126" style="fill:#f0a35e">Layer 2: SCP</text><text class="m" x="140" y="126">What is forbidden per OU?</text>
+<text class="m" x="36" y="148">Region limit · root block · MFA enforcement · protect CloudTrail / GuardDuty</text><text class="m" x="36" y="166">Sandbox: deny costly instances · RCP: block external principals</text>
+<rect class="box" x="20" y="188" width="720" height="76" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="36" y="212" style="fill:#8ddb8c">Layer 3: Control Tower</text><text class="m" x="200" y="212">Which guardrails?</text>
+<text class="m" x="36" y="234">Preventive (SCP auto-attached) · Detective (Config rules) · Proactive (CloudFormation Hook)</text><text class="m" x="36" y="252">Log Archive Object Lock · Audit account</text>
+<rect class="box" x="20" y="274" width="720" height="76" rx="8" stroke="#adbac7"/>
+<text class="t" x="36" y="298" style="fill:#adbac7">Layer 4: IAM Identity Center</text><text class="m" x="250" y="298">How do staff get access?</text>
+<text class="m" x="36" y="320">External IdP (Okta / Azure AD) + SCIM · Permission Set + session length</text><text class="m" x="36" y="338">ABAC (large projects) · break-glass pattern</text>
+</svg>

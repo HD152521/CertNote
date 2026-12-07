@@ -215,6 +215,8 @@ This is a mechanism that structurally enforces the security **Principle of Least
 
 Within the same account, it is enough for either the Identity policy **or** the Resource policy alone to Allow (the two behave like a union). But **cross-account** is different.
 
+![In the same account an Allow from either the identity or resource policy suffices, but across accounts both sides must Allow](/diagrams/scs-c03-w2-same-vs-cross-account.svg)
+
 ```
 For cross-account access:
   - The caller account's Identity policy: Allow required (AND)

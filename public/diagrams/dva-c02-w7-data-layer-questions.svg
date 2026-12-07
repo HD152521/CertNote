@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dva7dec-t dva7dec-d">
+<title id="dva7dec-t">Data layer decision questions</title>
+<desc id="dva7dec-d">Three questions narrow the data layer. Data model: relational goes to RDS or Aurora, key-value to DynamoDB or ElastiCache, document, time-series or graph to DocumentDB, Timestream or Neptune. Latency: microseconds point to ElastiCache, MemoryDB or DAX; single-digit milliseconds to Aurora or DynamoDB. Availability: Single-AZ RDS, Multi-AZ RDS, or Aurora Global and DynamoDB Global Tables across Regions.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bb" x="20" y="24" width="130" height="72" rx="6"/>
+<text x="85" y="64" text-anchor="middle" class="l">1 Data model</text>
+<rect class="bb" x="180" y="24" width="170" height="72" rx="6"/>
+<text x="265" y="55.5" text-anchor="middle" class="l">Relational</text>
+<text x="265" y="72.5" text-anchor="middle" class="m">RDS / Aurora</text>
+<rect class="bb" x="370" y="24" width="170" height="72" rx="6"/>
+<text x="455" y="47" text-anchor="middle" class="l">Key-value</text>
+<text x="455" y="64" text-anchor="middle" class="m">DynamoDB,</text>
+<text x="455" y="81" text-anchor="middle" class="m">ElastiCache</text>
+<rect class="bb" x="560" y="24" width="170" height="72" rx="6"/>
+<text x="645" y="47" text-anchor="middle" class="l">Other models</text>
+<text x="645" y="64" text-anchor="middle" class="m">DocumentDB, Neptune,</text>
+<text x="645" y="81" text-anchor="middle" class="m">Timestream</text>
+<rect class="bg" x="20" y="116" width="130" height="72" rx="6"/>
+<text x="85" y="156" text-anchor="middle" class="l">2 Latency</text>
+<rect class="bg" x="180" y="116" width="265" height="72" rx="6"/>
+<text x="312.5" y="147.5" text-anchor="middle" class="l">Microseconds</text>
+<text x="312.5" y="164.5" text-anchor="middle" class="m">ElastiCache, MemoryDB, DAX</text>
+<rect class="bg" x="465" y="116" width="265" height="72" rx="6"/>
+<text x="597.5" y="147.5" text-anchor="middle" class="l">Single-digit ms</text>
+<text x="597.5" y="164.5" text-anchor="middle" class="m">Aurora primary, DynamoDB</text>
+<rect class="bo" x="20" y="208" width="130" height="72" rx="6"/>
+<text x="85" y="248" text-anchor="middle" class="l">3 Availability</text>
+<rect class="bo" x="180" y="208" width="170" height="72" rx="6"/>
+<text x="265" y="239.5" text-anchor="middle" class="l">Single AZ is OK</text>
+<text x="265" y="256.5" text-anchor="middle" class="m">RDS Single-AZ</text>
+<rect class="bo" x="370" y="208" width="170" height="72" rx="6"/>
+<text x="455" y="239.5" text-anchor="middle" class="l">Survive AZ failure</text>
+<text x="455" y="256.5" text-anchor="middle" class="m">RDS Multi-AZ</text>
+<rect class="bo" x="560" y="208" width="170" height="72" rx="6"/>
+<text x="645" y="231" text-anchor="middle" class="l">Cross-Region DR</text>
+<text x="645" y="248" text-anchor="middle" class="m">Aurora Global,</text>
+<text x="645" y="265" text-anchor="middle" class="m">DynamoDB Global Tables</text>
+</svg>

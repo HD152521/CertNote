@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-labelledby="tencryption dencryption">
+<title id="tencryption">Envelope encryption write and read flow with KMS</title>
+<desc id="dencryption">On write, the service calls KMS GenerateDataKey and receives a plaintext data key and the same key encrypted under the KMS key. It encrypts data with the plaintext key, discards it, and stores the ciphertext with the encrypted data key. On read, it sends the encrypted data key to KMS Decrypt, which checks the key policy and returns the plaintext key.</desc>
+<defs>
+<marker id="encryptionb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="encryptiono" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="encryptiong" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="388" rx="8"/>
+<text class="t" x="24" y="30" style="fill:#6cb6ff">Write</text>
+<rect class="box" x="24" y="44" width="120" height="56" rx="6" stroke="#444c56"/>
+<text class="t" x="84" y="68.5" text-anchor="middle">Service</text>
+<text class="m" x="84" y="85.5" text-anchor="middle">(e.g. S3)</text>
+<rect class="box" x="300" y="44" width="160" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="68.5" text-anchor="middle">KMS</text>
+<text class="m" x="380" y="85.5" text-anchor="middle">KMS key never leaves</text>
+<path d="M144 62H298" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#encryptionb)"/>
+<text class="m" x="221" y="56" text-anchor="middle">1 GenerateDataKey</text>
+<path d="M298 84H146" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#encryptiono)"/>
+<text class="m" x="221" y="116" text-anchor="middle">2 plaintext key + encrypted key</text>
+<rect class="box" x="540" y="44" width="196" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="638" y="60" text-anchor="middle">Stored together</text>
+<text class="m" x="638" y="77" text-anchor="middle">ciphertext data +</text>
+<text class="m" x="638" y="94" text-anchor="middle">encrypted data key</text>
+<path d="M84 100V140H638V102" fill="none" stroke="#8ddb8c" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#encryptiong)"/>
+<text class="m" x="361" y="134" text-anchor="middle">4 store both</text>
+<text class="m" x="24" y="166">3 encrypt the data with the plaintext key, then discard that key from memory</text>
+<path d="M24 182H736" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="t" x="24" y="208" style="fill:#8ddb8c">Read</text>
+<rect class="box" x="24" y="224" width="120" height="56" rx="6" stroke="#444c56"/>
+<text class="t" x="84" y="257" text-anchor="middle">Service</text>
+<rect class="box" x="300" y="224" width="160" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="248.5" text-anchor="middle">KMS</text>
+<text class="m" x="380" y="265.5" text-anchor="middle">checks key policy</text>
+<rect class="box" x="540" y="224" width="196" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="638" y="248.5" text-anchor="middle">Stored together</text>
+<text class="m" x="638" y="265.5" text-anchor="middle">data + encrypted key</text>
+<path d="M638 224V204H84V222" fill="none" stroke="#8ddb8c" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#encryptiong)"/>
+<text class="m" x="361" y="198" text-anchor="middle">5a load both</text>
+<path d="M144 242H298" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#encryptionb)"/>
+<text class="m" x="221" y="236" text-anchor="middle">5b Decrypt (encrypted key)</text>
+<path d="M298 266H146" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#encryptiono)"/>
+<text class="m" x="221" y="298" text-anchor="middle">6 plaintext data key</text>
+<text class="m" x="24" y="324">7 decrypt the data with the plaintext key.</text>
+<text class="m" x="24" y="350">Needs: writer kms:GenerateDataKey, reader kms:Decrypt. Only data keys travel; data never goes to KMS.</text>
+<text class="m" x="24" y="374">Rotating the KMS key does not re-encrypt data that is already stored.</text>
+</svg>

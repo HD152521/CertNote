@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="lrx-t lrx-d">
+<title id="lrx-t">LIKE needs a whole match, REGEXP_LIKE a partial one</title>
+<desc id="lrx-d">Searching ALLEN for A: LIKE 'A' must match the whole string and finds 0 rows, LIKE '%A%' finds 7 rows, and REGEXP_LIKE(ENAME, 'A') also finds 7 rows because a partial match is enough.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="250" rx="8"/>
+<text class="m" x="30" y="28" text-anchor="start">condition</text>
+<text class="m" x="430" y="28" text-anchor="middle">ALLEN</text>
+<text class="m" x="610" y="28" text-anchor="start">EMP rows</text>
+<text class="c" x="30" y="64" text-anchor="start">LIKE 'A'</text>
+<rect x="340" y="42" width="32" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="356" y="62" text-anchor="middle">A</text>
+<rect x="376" y="42" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="392" y="62" text-anchor="middle">L</text>
+<rect x="412" y="42" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="428" y="62" text-anchor="middle">L</text>
+<rect x="448" y="42" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="464" y="62" text-anchor="middle">E</text>
+<rect x="484" y="42" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="500" y="62" text-anchor="middle">N</text>
+<text class="m" x="530" y="61" text-anchor="middle"></text>
+<text class="t" x="610" y="62" text-anchor="start" style="fill:#f0a35e">0 rows</text>
+<text class="m" x="340" y="90" text-anchor="start">whole string must match</text>
+<text class="c" x="30" y="122" text-anchor="start">LIKE '%A%'</text>
+<rect x="340" y="100" width="32" height="30" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="c" x="356" y="120" text-anchor="middle">A</text>
+<rect x="376" y="100" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="392" y="120" text-anchor="middle">L</text>
+<rect x="412" y="100" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="428" y="120" text-anchor="middle">L</text>
+<rect x="448" y="100" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="464" y="120" text-anchor="middle">E</text>
+<rect x="484" y="100" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="500" y="120" text-anchor="middle">N</text>
+<text class="m" x="530" y="119" text-anchor="middle"></text>
+<text class="t" x="610" y="120" text-anchor="start" style="fill:#8ddb8c">7 rows</text>
+<text class="m" x="340" y="148" text-anchor="start">% covers the rest</text>
+<text class="c" x="30" y="180" text-anchor="start">REGEXP_LIKE(ENAME,'A')</text>
+<rect x="340" y="158" width="32" height="30" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="c" x="356" y="178" text-anchor="middle">A</text>
+<rect x="376" y="158" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="392" y="178" text-anchor="middle">L</text>
+<rect x="412" y="158" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="428" y="178" text-anchor="middle">L</text>
+<rect x="448" y="158" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="464" y="178" text-anchor="middle">E</text>
+<rect x="484" y="158" width="32" height="30" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="500" y="178" text-anchor="middle">N</text>
+<text class="m" x="530" y="177" text-anchor="middle"></text>
+<text class="t" x="610" y="178" text-anchor="start" style="fill:#8ddb8c">7 rows</text>
+<text class="m" x="340" y="206" text-anchor="start">found anywhere</text>
+<text class="m" x="30" y="238" text-anchor="start">In regular expressions % and _ are plain letters, not wildcards</text>
+</svg>

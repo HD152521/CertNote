@@ -72,6 +72,8 @@ RPO is determined by the backup interval. If you back up every 6 hours, in the w
 | **Warm Standby** | Within minutes | Seconds to minutes | Expensive | A scaled-down full stack always running, scale out on failure |
 | **Multi-Site Active-Active** | ~0 | ~0 | Most expensive | All Regions always process traffic |
 
+![DR strategy spectrum where RTO and RPO shrink as cost rises](/diagrams/soa-c02-w10-dr-spectrum.svg)
+
 The key trade-off is clear: **the closer you push RTO and RPO to 0, the more cost rises exponentially.** Active-Active converges to RTO/RPO of 0 but requires running double the infrastructure all the time. The exam almost always asks for "the right strategy for the cost": "minute-level recovery + moderate cost" is Pilot Light, and "near-zero downtime + accept the cost" is Warm Standby or Active-Active.
 
 > ⚠️ **Pitfall**: If you mix up RTO and RPO, the answer is wrong. "Minimize data loss" is an RPO story (replication interval), and "minimize downtime" is an RTO story (switchover speed). For example, if "it's a financial transaction so not even 1 record of data loss is allowed," RPO≈0 is required and so synchronous replication (Multi-AZ synchronous, Aurora continuous backup) is needed, and if "recovery may take hours but all data must be preserved," RPO must be small but RTO can be large, so Backup & Restore is enough. When the two numbers are given separately, looking at which one forces the expensive mechanism is the key to avoiding the trap.

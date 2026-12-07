@@ -23,6 +23,8 @@ AWS의 ML 서비스 계층은 한 번에 설계된 게 아니라 시장의 필�
 
 ML/AI 시나리오를 풀 때 머릿속에서 거치는 순서:
 
+![ML/AI 시나리오를 위에서 아래로 푸는 4단계 질문: 이미 풀린 문제면 Managed AI, 생성형이면 Bedrock, 커스텀 모델이면 SageMaker, 운영 품질이면 MLOps](/diagrams/sap-c02-w10-ml-ai-decision-flow.svg)
+
 1. **이미 풀린 문제인가?** (OCR·음성·감정·번역·추천) → Managed AI 서비스(직접 만들지 않는다)
 2. **생성형/대화/사내 지식인가?** → Bedrock. 사내 문서 기반이면 RAG(Knowledge Bases), 파인튜닝은 거의 오답
 3. **커스텀 모델을 학습·서빙해야 하나?** → SageMaker. 추론 패턴(4종)과 학습 비용(Spot+Checkpoint)을 결정

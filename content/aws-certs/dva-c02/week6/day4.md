@@ -95,6 +95,8 @@ Serializable 격리는 모든 트랜잭션이 순차적으로 실행된 것과 �
 
 조건부 쓰기는 ConditionExpression이 true일 때만 쓰기를 실행한다. 조건 불만족 시 `ConditionalCheckFailedException`이 발생하고 아무것도 변경되지 않는다.
 
+![같은 orderId를 두 클라이언트가 조건부로 쓰면 첫 요청은 성공하고 둘째는 ConditionalCheckFailedException으로 거절되는 흐름](/diagrams/dva-c02-w6-conditional-write-race.svg)
+
 **패턴 1: 중복 방지 (Upsert Guard)**
 ```python
 # 같은 orderId로 두 번 주문이 들어오는 것을 방지

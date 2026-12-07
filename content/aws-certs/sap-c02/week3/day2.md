@@ -16,6 +16,8 @@ DX 연결의 프로비저닝 과정은 다음과 같다. AWS 콘솔에서 연결
 
 DX 물리 연결 위에는 논리적 VIF(Virtual Interface)를 올린다. VIF는 VLAN과 BGP 피어링으로 구성되며, 목적에 따라 세 종류가 있다.
 
+![Private VIF는 VGW와 단일 VPC, Public VIF는 AWS 공개 서비스, Transit VIF는 DX Gateway와 TGW를 거쳐 여러 VPC에 닿는다](/diagrams/sap-c02-w3-dx-vif-types.svg)
+
 ### Private VIF: 단일 VPC의 사설 IP 접근
 
 Private VIF는 온프레미스에서 특정 VPC의 사설 IP 주소(예: 10.x.x.x)로 직접 접근할 때 사용한다. VPC에 연결된 VGW(Virtual Private Gateway)와 BGP 세션을 맺는다.

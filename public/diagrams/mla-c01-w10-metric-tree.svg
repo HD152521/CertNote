@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="trictreet trictreed">
+<title id="trictreet">Choosing an evaluation metric</title>
+<desc id="trictreed">For classification: if classes are balanced accuracy is acceptable; if imbalanced, choose Recall when missed positives cost more, Precision when false alarms cost more, otherwise F1 or AUC-ROC. For regression use RMSE when big errors matter, MAE to soften outliers, or R squared.</desc>
+<defs>
+<marker id="trictreeb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="trictreeg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="24" y="40" width="160" height="42" rx="6" stroke="#f0a35e"/>
+<text class="t" x="104" y="65.5" text-anchor="middle">Classification?</text>
+<rect class="box" x="224" y="40" width="160" height="42" rx="6" stroke="#f0a35e"/>
+<text class="t" x="304" y="65.5" text-anchor="middle">Imbalanced?</text>
+<rect class="box" x="424" y="40" width="160" height="42" rx="6" stroke="#f0a35e"/>
+<text class="t" x="504" y="65.5" text-anchor="middle">Misses costly?</text>
+<rect class="box" x="624" y="40" width="112" height="42" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="680" y="65.5" text-anchor="middle">Recall</text>
+<rect class="box" x="424" y="130" width="160" height="42" rx="6" stroke="#f0a35e"/>
+<text class="t" x="504" y="155.5" text-anchor="middle">False alarms costly?</text>
+<rect class="box" x="624" y="130" width="112" height="42" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="680" y="155.5" text-anchor="middle">Precision</text>
+<rect class="box" x="424" y="220" width="160" height="42" rx="6" stroke="#444c56" stroke-dasharray="5 4"/>
+<text class="t" x="504" y="245.5" text-anchor="middle">otherwise</text>
+<rect class="box" x="624" y="220" width="112" height="42" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="680" y="245.5" text-anchor="middle">F1 / AUC-ROC</text>
+<rect class="box" x="224" y="130" width="160" height="42" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="304" y="155.5" text-anchor="middle">Accuracy is OK</text>
+<rect class="box" x="24" y="130" width="160" height="92" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="104" y="156.5" text-anchor="middle">Regression</text>
+<text class="m" x="104" y="173.5" text-anchor="middle">RMSE: big errors</text>
+<text class="m" x="104" y="189.5" text-anchor="middle">MAE: soften outliers</text>
+<text class="m" x="104" y="205.5" text-anchor="middle">R²</text>
+<path d="M186 61 L222 61" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="206" y="52" text-anchor="middle">yes</text>
+<path d="M386 61 L422 61" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="406" y="52" text-anchor="middle">yes</text>
+<path d="M586 61 L622 61" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="606" y="52" text-anchor="middle">yes</text>
+<path d="M104 84 L104 128" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="116" y="108">no</text>
+<path d="M304 84 L304 128" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="316" y="108">no</text>
+<path d="M504 84 L504 128" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="516" y="108">no</text>
+<path d="M586 151 L622 151" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="606" y="142" text-anchor="middle">yes</text>
+<path d="M504 174 L504 218" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#trictreeb)"/>
+<text class="m" x="516" y="198">no</text>
+<path d="M586 241 L622 241" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#trictreeg)"/>
+</svg>

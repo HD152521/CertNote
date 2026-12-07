@@ -91,6 +91,8 @@ Client request (HTTPS)
    - Delivers the final response to the client
 ```
 
+![The six stages a REST API request passes through and where error codes appear (4xx at Method Request, 5xx at the backend)](/diagrams/dva-c02-w4-apigw-request-path.svg)
+
 Once you understand these six stages, API Gateway troubleshooting becomes easy.
 - A 401/403 → check the auth layer in [2]
 - A 400 → request validation failure in [2] (parameter / model)

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t2ks54 d2ks54">
+<title id="t2ks54">Three-pass exam strategy</title>
+<desc id="d2ks54">Pass 1: answer what you know and mark doubtful questions for review at once. Pass 2: work through the marked questions, eliminating options down to two. Pass 3: fill any blanks and change an answer only with clear grounds.</desc>
+<defs>
+<marker id="a2ks54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g2ks54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o2ks54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<rect class="box" x="20" y="40" width="210" height="80" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="125" y="67.5" text-anchor="middle">Pass 1</text>
+<text class="m" x="125" y="84.5" text-anchor="middle">answer what you know</text>
+<text class="m" x="125" y="101.5" text-anchor="middle">mark doubtful for review</text>
+<rect class="box" x="275" y="40" width="210" height="80" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="67.5" text-anchor="middle">Pass 2</text>
+<text class="m" x="380" y="84.5" text-anchor="middle">marked questions</text>
+<text class="m" x="380" y="101.5" text-anchor="middle">eliminate down to two</text>
+<rect class="box" x="530" y="40" width="210" height="80" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="635" y="67.5" text-anchor="middle">Pass 3</text>
+<text class="m" x="635" y="84.5" text-anchor="middle">fill any blanks</text>
+<text class="m" x="635" y="101.5" text-anchor="middle">change only with clear grounds</text>
+<path class="ln" d="M230 80 L273 80" stroke="#6cb6ff" marker-end="url(#a2ks54)"/>
+<path class="ln" d="M485 80 L528 80" stroke="#6cb6ff" marker-end="url(#a2ks54)"/>
+<text class="m" x="380" y="164" text-anchor="middle">do not burn time on a doubtful question in pass 1</text>
+</svg>

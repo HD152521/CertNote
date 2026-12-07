@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 275" width="760" height="275" role="img" aria-labelledby="scsc03w6sses3vskmsgatest scsc03w6sses3vskmsgatesd">
+<title id="scsc03w6sses3vskmsgatest">SSE-S3 has one gate, SSE-KMS has two independent gates</title>
+<desc id="scsc03w6sses3vskmsgatesd">With SSE-S3 the request passes one S3 permission gate; with SSE-KMS it must pass both the s3:GetObject gate and a separate kms:Decrypt gate controlled by the key policy, so S3 permission alone is not enough.</desc>
+<defs><marker id="scsc03w6sses3vskmsgatesmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="scsc03w6sses3vskmsgatesmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="273" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="32" text-anchor="start" class="t" style="fill:#6cb6ff">SSE-S3</text>
+<text x="20" y="150" text-anchor="start" class="t" style="fill:#f0a35e">SSE-KMS</text>
+<rect x="20" y="45" width="110" height="50" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="75" y="74.5" text-anchor="middle" class="t" style="font-size:13px">Request</text>
+<rect x="180" y="45" width="200" height="50" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="280" y="74.5" text-anchor="middle" class="t" style="font-size:13px">Gate: s3:GetObject</text>
+<rect x="430" y="45" width="150" height="50" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="505" y="74.5" text-anchor="middle" class="t" style="font-size:13px">Data</text>
+<line x1="130" y1="70" x2="180" y2="70" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w6sses3vskmsgatesmb)"/>
+<line x1="380" y1="70" x2="430" y2="70" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w6sses3vskmsgatesmb)"/>
+<text x="380" y="125" text-anchor="middle" class="m">No separate gate for key access</text>
+<rect x="20" y="163" width="110" height="50" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="75" y="192.5" text-anchor="middle" class="t" style="font-size:13px">Request</text>
+<rect x="170" y="163" width="170" height="50" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="255" y="184" text-anchor="middle" class="t" style="font-size:13px">Gate 1</text>
+<text x="255" y="201" text-anchor="middle" class="m">s3:GetObject</text>
+<rect x="380" y="163" width="200" height="50" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="480" y="184" text-anchor="middle" class="t" style="font-size:13px">Gate 2</text>
+<text x="480" y="201" text-anchor="middle" class="m">kms:Decrypt (key policy)</text>
+<rect x="620" y="163" width="120" height="50" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="680" y="192.5" text-anchor="middle" class="t" style="font-size:13px">Data</text>
+<line x1="130" y1="188" x2="170" y2="188" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w6sses3vskmsgatesmo)"/>
+<line x1="340" y1="188" x2="380" y2="188" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w6sses3vskmsgatesmo)"/>
+<line x1="580" y1="188" x2="620" y2="188" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w6sses3vskmsgatesmo)"/>
+<text x="380" y="250" text-anchor="middle" class="m">S3 permission alone is not enough: the key policy can still block decryption</text>
+</svg>

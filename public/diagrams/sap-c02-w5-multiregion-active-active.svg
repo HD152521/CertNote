@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t5a d5a">
+<title id="t5a">Active-Active multi-Region architecture</title>
+<desc id="d5a">Users in Seoul and London query Route 53 latency-based routing, which sends Seoul users to ap-northeast-2 and London users to eu-west-1. Each Region runs an ALB, ECS or EKS, Aurora PostgreSQL (primary in one Region, secondary in the other, replicated) and a DynamoDB global table (last writer wins). Route 53 ARC acts as the failover switch across both Regions.</desc>
+<defs><marker id="a5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="a5b" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a5a)}
+.rep{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-start:url(#a5b);marker-end:url(#a5a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<rect class="box" x="100" y="14" width="130" height="34" rx="6" stroke="#8ddb8c"/><text class="t" x="165" y="36" text-anchor="middle">User (Seoul)</text>
+<rect class="box" x="530" y="14" width="130" height="34" rx="6" stroke="#8ddb8c"/><text class="t" x="595" y="36" text-anchor="middle">User (London)</text>
+<rect class="box" x="100" y="72" width="560" height="38" rx="6" stroke="#6cb6ff"/><text class="t" x="380" y="96" text-anchor="middle">Route 53 Latency-Based Routing</text>
+<path class="go" d="M165 48 V70"/><path class="go" d="M595 48 V70"/>
+<rect class="box" x="30" y="150" width="300" height="150" rx="8" stroke="#444c56" stroke-dasharray="5 4"/><text class="t" x="44" y="174" style="fill:#6cb6ff">ap-northeast-2</text>
+<rect class="box" x="430" y="150" width="300" height="150" rx="8" stroke="#444c56" stroke-dasharray="5 4"/><text class="t" x="444" y="174" style="fill:#6cb6ff">eu-west-1</text>
+<path class="go" d="M165 110 V148"/><path class="go" d="M595 110 V148"/>
+
+<rect class="box" x="44" y="186" width="156" height="30" rx="5" stroke="#444c56"/><text class="m" x="122" y="205" text-anchor="middle">ALB · ECS / EKS</text>
+<rect class="box" x="44" y="226" width="156" height="30" rx="5" stroke="#f0a35e"/><text class="m" x="122" y="245" text-anchor="middle">Aurora PG (Primary)</text>
+<rect class="box" x="44" y="264" width="156" height="30" rx="5" stroke="#f0a35e"/><text class="m" x="122" y="283" text-anchor="middle">DynamoDB Global Tbl</text>
+<rect class="box" x="460" y="186" width="156" height="30" rx="5" stroke="#444c56"/><text class="m" x="538" y="205" text-anchor="middle">ALB · ECS / EKS</text>
+<rect class="box" x="460" y="226" width="156" height="30" rx="5" stroke="#f0a35e"/><text class="m" x="538" y="245" text-anchor="middle">Aurora PG (Secondary)</text>
+<rect class="box" x="460" y="264" width="156" height="30" rx="5" stroke="#f0a35e"/><text class="m" x="538" y="283" text-anchor="middle">DynamoDB Global Tbl</text>
+<path class="go" d="M204 241 H456" style="stroke:#f0a35e"/><text class="m" x="330" y="236" text-anchor="middle">replication</text>
+<path class="rep" d="M204 279 H456"/><text class="m" x="330" y="274" text-anchor="middle">LWW (last writer wins)</text>
+<rect class="box" x="250" y="316" width="260" height="30" rx="6" stroke="#6cb6ff"/><text class="t" x="380" y="336" text-anchor="middle" style="font-size:13px">Route 53 ARC: failover switch</text>
+<path d="M330 300 V316 M430 300 V316" stroke="#768390" stroke-width="1.4" fill="none"/>
+</svg>

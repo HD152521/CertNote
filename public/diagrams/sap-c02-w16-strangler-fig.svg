@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="trzl4h drzl4h">
+<title id="trzl4h">Strangler Fig migration with API Gateway routing</title>
+<desc id="drzl4h">Clients call API Gateway, which routes old features to the monolith on EC2 with Oracle and new features to Lambda or Fargate with Step Functions workflows and Aurora and DynamoDB. Features move to the new side one at a time.</desc>
+<defs>
+<marker id="arzl4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="grzl4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="orzl4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="110" width="110" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="75" y="144.5" text-anchor="middle">Client</text>
+<rect class="box" x="190" y="100" width="150" height="80" rx="6" stroke="#f0a35e"/>
+<text class="t" x="265" y="136" text-anchor="middle">API Gateway</text>
+<text class="m" x="265" y="153" text-anchor="middle">routes by feature</text>
+<path class="ln" d="M130 140 L188 140" stroke="#6cb6ff" marker-end="url(#arzl4h)"/>
+<rect class="box" x="430" y="36" width="310" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="585" y="67" text-anchor="middle">Old features: monolith</text>
+<text class="m" x="585" y="84" text-anchor="middle">EC2 + Oracle</text>
+<rect x="430" y="130" width="310" height="130" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.6"/>
+<text class="t" x="444" y="152" style="fill:#8ddb8c">New features</text>
+<rect class="box" x="446" y="166" width="140" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="516" y="197" text-anchor="middle">Lambda / Fargate</text>
+<text class="m" x="516" y="214" text-anchor="middle">+ Step Functions</text>
+<rect class="box" x="596" y="166" width="130" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="661" y="197" text-anchor="middle">Aurora +</text>
+<text class="m" x="661" y="214" text-anchor="middle">DynamoDB</text>
+<path class="ln" d="M340 125 L428 71" stroke="#6cb6ff" marker-end="url(#arzl4h)"/>
+<text class="m" x="395" y="86" text-anchor="middle">old</text>
+<path class="ln" d="M340 155 L428 195" stroke="#f0a35e" marker-end="url(#orzl4h)"/>
+<text class="m" x="388" y="190" text-anchor="middle">new</text>
+<text class="m" x="190" y="226">move one feature at a time,</text>
+<text class="m" x="190" y="243">no big-bang rewrite</text>
+</svg>

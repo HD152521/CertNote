@@ -450,6 +450,8 @@ Stage: Deploy-Prod
   └── onSuccess: PostDeploy Health Check (5분)
 ```
 
+![Source·Build·Test·Deploy-Staging·Approve·Deploy-Prod로 이어지는 CodePipeline + ECS 배포 흐름](/diagrams/dop-c02-w6-pipeline-ecs-architecture.svg)
+
 > 🎯 **시나리오**: 전자상거래 회사의 결제 서비스를 ECS Fargate로 운영 중이다. 요구사항: (1) prod 배포는 zero-downtime, (2) 트래픽 급증 시 자동 스케일, (3) 비용 최적화를 위해 Spot 사용, (4) Spot 회수 시 결제 트랜잭션 손실 없어야 함. 설계: Blue/Green 배포(ECS CodeDeploy Action)로 zero-downtime. Capacity Provider Strategy로 base=2 On-Demand + weight Spot 4:1. Fargate Spot 회수 SIGTERM 수신 시 새 결제 요청 거부(HTTP 503) + 진행 중인 트랜잭션 완료 후 종료(25초 이내). DB 트랜잭션은 Aurora의 ACID 보장으로 Spot 회수 시 자동 롤백.
 
 ## 정리

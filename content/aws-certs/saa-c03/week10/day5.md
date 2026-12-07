@@ -47,6 +47,8 @@
    Trusted Advisor (거친 청소) → Compute Optimizer (정밀 조정) → Storage Lens (S3 도메인)
 ```
 
+![안정적인 기본 사용량은 Savings Plans, 중단 가능한 작업은 Spot, 급증분은 On-Demand가 맡는다](/diagrams/saa-c03-w10-demand-layers.svg)
+
 이 그림에서 읽어야 할 메시지는 "비용은 한 곳에서 줄이는 게 아니라 모든 계층에서 동시에 줄인다"는 것이다. CloudFront로 전송을, SP로 컴퓨팅을, Intelligent-Tiering으로 스토리지를, 태그·Budgets로 책임과 통제를 — 네 축이 한 아키텍처 안에서 맞물린다.
 
 이 계층적 결합은 **포트폴리오 이론**과 닮았다. 투자에서 위험-수익 특성이 다른 자산을 섞어 전체 포트폴리오를 최적화하듯, 비용 최적화는 안정성-할인-유연성 특성이 다른 가격 모델(SP·Spot·On-Demand)을 섞어 전체 지출을 최소화하면서 가용성 위험을 통제한다. "전부 Spot"이나 "전부 On-Demand" 같은 단일 선택은 포트폴리오로 치면 한 종목에 몰빵하는 것과 같아 비효율적이다. 워크로드를 분해해 각 조각에 맞는 모델을 입히는 분산이 핵심이다.

@@ -331,6 +331,8 @@ DNS Firewall에는 **실패 모드(fail-open / fail-close)** 설정이 있다. �
 | Resolver DNS Firewall | 도메인 기반 허용/차단 | DNS 계층 | 예 |
 | Network Firewall | 상태기반 검사·IPS·도메인 필터링 | L3~L7 | 예 |
 
+![네트워크 로깅 도구 다섯 가지가 무엇을 보고 차단할 수 있는지 비교한 그림](/diagrams/scs-c03-w7-network-logging-tools.svg)
+
 이 표에서 시험이 묻는 갈림길은 **두 번째 열(무엇을 보는가)과 마지막 열(막을 수 있는가)** 이다. "탐지·조사"를 물으면 Flow Logs와 Resolver 쿼리 로그, "패킷 내용"을 물으면 Traffic Mirroring, "차단"을 물으면 DNS Firewall이나 Network Firewall이다. 로깅 도구를 차단 도구로, 차단 도구를 조사 도구로 답하는 것이 대표적 오답 패턴이다.
 
 성숙한 탐지 아키텍처는 이 로그들을 *상호 보강*으로 쓴다. Flow Log가 "10.0.1.20이 198.51.100.66:443으로 대량 egress"를 보여주고, 같은 시각 Resolver log가 "10.0.1.20이 `malicious-c2.example`을 조회해 198.51.100.66을 받았다"를 보여주면, IP만으로는 모호했던 통신의 *의도와 도메인 맥락*이 완성된다. 여기에 CloudTrail이 "그 인스턴스의 역할이 직전에 의심스러운 권한을 assume했다"를 더하면 침해 타임라인이 완성된다. 이 다층 상관(correlation)이 4일차의 로그 중앙화·보존, 5일차의 종합 시나리오로 이어진다. 모든 로그는 중앙 집계되어야 이런 교차 분석이 가능하다.

@@ -53,6 +53,8 @@ KNN  BlazingText
 이미지 → Image Classification
 ```
 
+![레이블 유무와 출력 형태(범주·수치·순위) 또는 목적(군집·이상·축소·주제)으로 빌트인 알고리즘을 고르는 결정 트리이다.](/diagrams/mls-c01-w6-algorithm-selection-tree.svg)
+
 ## 분류 (Classification)
 
 출력이 **이산 범주**일 때. 이진/다중/다중레이블로 나뉜다.

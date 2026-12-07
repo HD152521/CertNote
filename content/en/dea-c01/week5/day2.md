@@ -16,6 +16,8 @@ Lambda is defined by three traits.
 
 Lambda shines in data pipelines with **S3 event-based transformation**. A new file lands on S3, Lambda triggers instantly to transform, validate, and route it.
 
+![S3 upload event triggers a Lambda transform, with failed events routed to a DLQ or destination](/diagrams/dea-c01-w5-lambda-s3-event-etl.svg)
+
 ```python
 # Lambda triggered by S3 file arrival: JSON → clean → different bucket
 import json

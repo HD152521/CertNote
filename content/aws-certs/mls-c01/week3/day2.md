@@ -56,6 +56,8 @@ X_train_robust = robust.fit_transform(X_train)
 
 대부분의 알고리즘은 숫자만 입력으로 받으므로 범주형(categorical) 변수를 숫자로 바꿔야 한다.
 
+![명목형 색은 범주마다 0/1 열을 만드는 원핫으로, 순서 있는 등급은 정수로 인코딩하고, 고유값이 매우 많으면 다른 방식을 쓴다.](/diagrams/mls-c01-w3-encoding-onehot-ordinal.svg)
+
 | 인코딩 | 방법 | 적합 | 주의 |
 |---|---|---|---|
 | **Label Encoding** | 범주 → 정수(0,1,2…) | 순서형(ordinal), 트리 모델 | 명목형에 쓰면 가짜 순서 부여 |

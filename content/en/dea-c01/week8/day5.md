@@ -25,6 +25,8 @@ This week covered the stage where a pipeline, once "built," is "operated." The f
  alarms           detection                            detection
 ```
 
+![Four operations questions (healthy, correct, why, cost) mapped to their tools](/diagrams/dea-c01-w8-ops-four-questions.svg)
+
 - The first two questions on the left are **detection,** the third is **diagnosis and recovery,** and the fourth is **sustainability.** When reading a problem, first decide which of the four the question is asking, and you can narrow the choices.
 - A common wrong-answer structure is "a tool from the wrong column." It makes you pick CloudWatch Logs for "who deleted it" and CloudTrail for "detect a cost spike."
 

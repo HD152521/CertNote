@@ -35,6 +35,8 @@
          Explore distributions, correlations, outliers → QuickSight, scatter plots/histograms
 ```
 
+![Six stages that make data trainable (ingest, store, ETL, clean, features, visualize) with their exam domains.](/diagrams/mls-c01-w12-data-path-stages.svg)
+
 ## Exam Weight by Domain and Typical Question Forms
 
 | Domain | Typical question type | Typical question |

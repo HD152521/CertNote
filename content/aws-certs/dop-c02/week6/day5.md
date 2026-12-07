@@ -9,6 +9,8 @@
 
 Week 6는 컨테이너 이미지 관리(ECR)부터 오케스트레이터 배포(ECS/EKS), 그리고 완전 추상화 플랫폼(App Runner)까지 컨테이너 CI/CD의 전 스택을 다룬다. 핵심 흐름은 "빌드 → 저장 → 배포 → 스케일 → 관찰"이며, 각 레이어에서 AWS가 제공하는 서비스 선택 기준이 시험의 핵심이다.
 
+![코드 변경에서 CodeBuild, ECR, 배포 대상, 오토스케일링, 관찰까지 이어지는 Week 6 전체 흐름](/diagrams/dop-c02-w6-container-delivery-map.svg)
+
 ```
 코드 변경
   ↓

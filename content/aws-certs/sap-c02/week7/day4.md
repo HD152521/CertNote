@@ -41,6 +41,8 @@ DNS + API         가벼운 메시 기능              (Envoy 사이드카)
                                               브레이커·관찰성 전부
 ```
 
+![단순 레지스트리인 Cloud Map에서 가벼운 Service Connect, 풀 메시 App Mesh로 기능이 커지는 구도](/diagrams/sap-c02-w7-mesh-responsibility-ladder.svg)
+
 | 항목 | Cloud Map | Service Connect | App Mesh |
 |------|-----------|-----------------|----------|
 | 본질 | Service Registry | ECS 통합 메시 (가벼움) | Full Service Mesh |

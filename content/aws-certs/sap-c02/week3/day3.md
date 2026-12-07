@@ -30,6 +30,8 @@ AWS Site-to-Site VPN은 Customer Gateway(CGW, 온프레미스 라우터)와 AWS 
 각 터널: 최대 1.25Gbps 처리량
 ```
 
+![고객 게이트웨이와 서로 다른 AZ의 AWS VPN 엔드포인트 사이에 IPsec 터널 2개가 생기고 VGW 또는 TGW로 이어지는 구조](/diagrams/sap-c02-w3-vpn-tunnel-architecture.svg)
+
 두 터널은 동시에 활성 상태로 유지될 수 있다. BGP를 사용하면 두 터널에서 동일한 경로를 광고하고 트래픽을 나눌 수 있다(Active-Active). Static Route를 사용하면 AWS가 한 터널을 기본으로 선택하고 다른 터널은 백업으로 둔다(Active-Passive).
 
 AWS VPN의 터널 내부 IP(Inside CIDR)는 169.254.0.0/16 범위에서 할당된다. 이는 링크-로컬 주소(RFC 3927)로 인터넷 라우팅이 불가능하다. BGP 세션은 이 링크-로컬 주소 사이에서 맺어진다. AWS VPN에서 사용 가능한 Inside CIDR은 169.254.0.0/30 ~ 169.254.255.252/30 범위에서 AWS가 예약한 일부 서브넷을 제외한 범위다. 기업이 여러 VPN 연결을 관리할 때 Inside CIDR 충돌이 발생하지 않도록 체계적으로 할당해야 한다.

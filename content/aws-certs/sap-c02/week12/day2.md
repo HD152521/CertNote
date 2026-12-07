@@ -67,6 +67,8 @@ Compute Optimizer는 단순히 "더 작게"만 권하지 않는다. **세대 현
 
 권고를 사람이 매번 손으로 적용하면 규모가 커질수록 따라잡지 못한다. SAP 시험은 "권고를 자동 적용하는 안전한 파이프라인"을 설계하라고 묻는다. 표준 패턴은 다음과 같다.
 
+![Compute Optimizer 권고를 S3로 내보내 Lambda가 걸러내고, 승인 게이트를 통과한 뒤에만 EC2·ASG·EBS 변경을 적용하는 자동 Rightsizing 파이프라인](/diagrams/sap-c02-w12-auto-rightsizing-pipeline.svg)
+
 ```
 [CloudWatch + CW Agent 메트릭]  ← 메모리 권고 위해 Agent 필수
         ↓ 14일+ 수집

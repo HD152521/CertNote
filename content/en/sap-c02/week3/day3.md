@@ -30,6 +30,8 @@ AWS Site-to-Site VPN automatically creates **two IPsec tunnels** between Custome
 Each tunnel: Maximum 1.25Gbps throughput
 ```
 
+![Two IPsec tunnels link the customer gateway to AWS VPN endpoints in different AZs, leading to a VGW or TGW](/diagrams/sap-c02-w3-vpn-tunnel-architecture.svg)
+
 Both tunnels can remain active simultaneously. Using BGP, you can advertise identical routes on both tunnels and split traffic (Active-Active). Using Static Routes, AWS selects one tunnel as primary and one as backup (Active-Passive).
 
 > 🔍 **Deeper Dive**: AWS VPN's tunnel inside IP (Inside CIDR) is allocated from the 169.254.0.0/16 range. This is link-local addressing (RFC 3927) that cannot be routed over the internet. BGP sessions are established between these link-local addresses. Available Inside CIDR ranges for AWS VPN are from 169.254.0.0/30 to 169.254.255.252/30 except for some AWS-reserved subnets. Enterprises managing multiple VPN connections must systematically allocate Inside CIDR to prevent collisions.

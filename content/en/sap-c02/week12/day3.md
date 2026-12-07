@@ -58,6 +58,8 @@ The limitation of Budgets is **billing latency**. AWS billing data is usually re
 
 CUR (Cost and Usage Report) is the **original fact table** of AWS billing. It records all billing line items hourly across about 200 columns. CUR itself has no screen - it lands in S3 (usually as Parquet) and is queried and visualized with **Athena, Redshift, and QuickSight**.
 
+![Cost analytics pipeline: CUR lands in S3, Glue and Athena query it, and QuickSight visualizes it](/diagrams/sap-c02-w12-cur-analytics-pipeline.svg)
+
 ```
 [CUR / Data Exports definition] → [Hourly Parquet loaded daily into an S3 bucket]
                      ↓

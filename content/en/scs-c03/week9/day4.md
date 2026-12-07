@@ -132,6 +132,8 @@ Let us see the four tools collaborate through a single compromise scenario:
                  Move instance to isolation SG + forensic snapshot + revoke credentials + ticket
 ```
 
+![One incident handled in turn by Inspector, GuardDuty, Detective and EventBridge, with Security Hub aggregating.](/diagrams/scs-c03-w9-one-incident-four-tools.svg)
+
 - **Inspector** marks the weakness in advance (patch priority).
 - **GuardDuty** detects the actual attack.
 - **Detective** investigates the root cause and blast radius.

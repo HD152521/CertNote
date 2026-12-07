@@ -75,6 +75,8 @@ MILLER           1300          2
         └────────────┘
 ```
 
+![EMP.MGR points to EMPNO in the same table, forming a KING-CLARK-MILLER hierarchy](/diagrams/sqld-w2-self-reference.svg)
+
 - Such a model is called a **hierarchical data model**, and such a relationship is called a **recursive relationship (also called a self-referencing relationship)**.
 - It is used when **data of the same kind is linked up and down**, such as an org chart, a bill of materials (BOM), or parent and child menus.
 - The top-level row has no parent, so its FK value is NULL. In EMP, that is KING.

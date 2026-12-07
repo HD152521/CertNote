@@ -58,6 +58,8 @@ Budgets의 한계는 **결제 데이터 갱신 지연(billing latency)**이다. 
 
 CUR(Cost and Usage Report)은 AWS 청구의 **원본 사실 테이블**이다. 시간 단위로, 약 200개 컬럼에 걸쳐 모든 청구 항목을 기록한다. CUR은 그 자체로 화면이 없다 — S3에 (보통 Parquet으로) 떨어지고, **Athena·Redshift·QuickSight**로 쿼리·시각화한다.
 
+![CUR을 S3에 적재하고 Glue·Athena로 질의해 QuickSight로 시각화하는 비용 분석 파이프라인](/diagrams/sap-c02-w12-cur-analytics-pipeline.svg)
+
 ```
 [CUR / Data Exports 정의] → [S3 버킷에 시간 단위 Parquet 일일 적재]
                      ↓

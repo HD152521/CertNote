@@ -28,6 +28,8 @@
 [AMT 튜닝] ── 여러 Training Job 자동 실행 (Bayesian / 조기종료 / 워밍스타트)
 ```
 
+![S3나 FSx 데이터가 입력 채널로 Training Job에 들어가 model.tar.gz로 저장되고 Automatic Model Tuning이 여러 Training Job을 실행한다.](/diagrams/mla-c01-w4-week-map.svg)
+
 이 그림 하나에 이번 주가 다 들어 있다. 데이터가 입력 채널로 들어가 Training Job(Estimator로 정의)에서 학습되고, 모델이 S3에 저장되며, 그 위에 AMT가 여러 학습을 띄워 최적 하이퍼파라미터를 찾는 구조다.
 
 ## Day별 핵심 한눈에

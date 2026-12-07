@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img" aria-labelledby="fmt fmd">
+<title id="fmt">Firewall Manager central policy deployment</title>
+<desc id="fmd">The management account designates a Security account as Firewall Manager administrator. It defines WAF, Shield Advanced, security group, Network Firewall and DNS Firewall policies scoped by OU, account or tag, then deploys, evaluates and remediates in the Prod and NonProd OUs. The Sandbox OU is outside the scope. New in-scope resources such as an ALB get the shared Web ACL automatically.</desc>
+<defs><marker id="fmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="fmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="fmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="fmk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#fmb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#fmg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#fmo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#fmk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="374" rx="8"/>
+<rect class="box" x="250" y="16" width="260" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="36.5" text-anchor="middle">Management account</text>
+<text class="m" x="380" y="54.5" text-anchor="middle">designates the FMS admin</text>
+<path class="ab" d="M380 66 L380 96"/>
+<text class="m" x="392" y="86">associate-admin-account</text>
+<rect class="box" x="170" y="96" width="420" height="100" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="123.5" text-anchor="middle">Security account = Firewall Manager admin</text>
+<text class="m" x="380" y="141.5" text-anchor="middle">WAF, Shield Advanced, security group policies</text>
+<text class="m" x="380" y="159.5" text-anchor="middle">Network Firewall and DNS Firewall policies</text>
+<text class="m" x="380" y="177.5" text-anchor="middle">scope by OU, account or resource tag</text>
+<path class="ao" d="M380 196 L380 222 L150 222 L150 250"/>
+<path class="ao" d="M380 222 L380 250"/>
+<text class="m" x="392" y="214">deploy, evaluate, remediate</text>
+<rect class="box" x="60" y="250" width="180" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="150" y="273.5" text-anchor="middle">OU: Prod</text>
+<text class="m" x="150" y="291.5" text-anchor="middle">accounts A, B, C</text>
+<rect class="box" x="290" y="250" width="180" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="273.5" text-anchor="middle">OU: NonProd</text>
+<text class="m" x="380" y="291.5" text-anchor="middle">accounts D, E</text>
+<rect class="box" x="520" y="250" width="180" height="56" rx="6" stroke="#444c56" stroke-dasharray="5 4"/>
+<text class="t" x="610" y="273.5" text-anchor="middle">OU: Sandbox</text>
+<text class="m" x="610" y="291.5" text-anchor="middle">outside the scope</text>
+<text class="m" x="14" y="338">A new ALB appears in scope: FMS detects it and attaches the shared Web ACL automatically.</text>
+<text class="m" x="14" y="358">Needs Organizations (all features), an FMS admin account, and AWS Config in each account.</text>
+</svg>

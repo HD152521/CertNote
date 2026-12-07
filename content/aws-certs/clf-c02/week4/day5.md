@@ -79,6 +79,8 @@
 | Macie | S3 내 민감 데이터(PII) 발견·분류 |
 | Security Hub | 보안 결과 통합 대시보드 |
 
+![인터넷에서 들어온 트래픽을 Shield(물량)와 WAF(내용)가 CloudFront/ALB 앞에서 걸러 준 뒤 애플리케이션에 닿는다](/diagrams/clf-c02-w4-edge-defense-layers.svg)
+
 헷갈리기 쉬운 짝:
 - **WAF vs Shield**: WAF는 "요청 내용(웹 공격)", Shield는 "트래픽 물량(DDoS)".
 - **GuardDuty vs Inspector**: GuardDuty는 "지금 일어나는 악의적 행동", Inspector는 "공격받기 쉬운 약점(취약점)".

@@ -252,6 +252,8 @@ UPDATE_COMPLETE ──(delete-stack)──► DELETE_IN_PROGRESS ──► DELET
                                                              └── Use retain option, exclude problem resource, retry delete
 ```
 
+![CloudFormation stack state transitions for create, update and delete, including failure paths](/diagrams/soa-c02-w6-stack-lifecycle.svg)
+
 **Important State Descriptions:**
 
 | State | Cause | Operator Action |

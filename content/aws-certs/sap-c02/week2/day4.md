@@ -76,6 +76,8 @@ sts:AssumeRole (자동) → 해당 계정의 IAM Role
 콘솔 또는 CLI 사용 (세션 만료 시 자동 갱신)
 ```
 
+![Okta 사용자가 IDC 포털에서 계정과 Permission Set을 고르면 sts:AssumeRole이 자동 실행되어 콘솔·CLI로 들어가는 흐름](/diagrams/sap-c02-w2-idc-user-account-flow.svg)
+
 ## 외부 IdP 통합
 
 | IdP | 사용자 동기화 | 인증 프로토콜 |

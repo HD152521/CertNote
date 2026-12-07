@@ -78,6 +78,8 @@ Can a small margin of error be tolerated?
    └ Yes → ML is likely a good fit
 ```
 
+![Flow chart of three questions about adopting ML and where each answer leads: traditional programming, collect data, careful review, or ML fits](/diagrams/en/aif-c01-w1-ml-fit-flow.svg)
+
 ## Two "Poor Fit" Signals the Exam Guide Points To
 
 The AIF-C01 exam guide gives **cost-benefit analysis** and **cases that need a fixed outcome rather than a prediction** as examples of situations where AI/ML is not a good match.

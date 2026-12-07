@@ -24,6 +24,8 @@ The Capital One breach disclosed in 2019 is the classic case showing that having
 
 A Web ACL (Web Access Control List) is an ordered set of rules. When a request arrives, WAF evaluates the rules in **ascending priority order**. When a rule takes a **terminating action** (Allow/Block), evaluation ends immediately. `Count` and `CAPTCHA`/`Challenge` (except when no token has been issued yet) are non-terminating actions, so flow continues to the next rule.
 
+![A Web ACL evaluates rules in ascending priority; Allow and Block end evaluation immediately while Count flows on to the next rule](/diagrams/scs-c03-w4-webacl-eval.svg)
+
 ```
 [ Web ACL evaluation pipeline — ascending priority ]
 

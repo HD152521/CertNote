@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1x796 d1x796">
+<title id="t1x796">Caching layers between client and database</title>
+<desc id="d1x796">A request travels from the client through CloudFront at the edge, API Gateway cache, ElastiCache or DAX at the application layer, and finally to the origin database. Each layer holds frequently used data so fewer requests reach the slow, expensive database.</desc>
+<defs>
+<marker id="a1x796" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g1x796" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o1x796" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<rect class="box" x="20" y="40" width="120" height="64" rx="6" stroke="#444c56"/>
+<text class="t" x="80" y="76.5" text-anchor="middle">Client</text>
+<rect class="box" x="168" y="40" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="228" y="68" text-anchor="middle">CloudFront</text>
+<text class="m" x="228" y="85" text-anchor="middle">edge</text>
+<rect class="box" x="316" y="40" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="376" y="68" text-anchor="middle">API Gateway</text>
+<text class="m" x="376" y="85" text-anchor="middle">cache</text>
+<rect class="box" x="464" y="40" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="524" y="68" text-anchor="middle">ElastiCache</text>
+<text class="m" x="524" y="85" text-anchor="middle">/ DAX</text>
+<rect class="box" x="612" y="40" width="120" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="672" y="68" text-anchor="middle">Database</text>
+<text class="m" x="672" y="85" text-anchor="middle">origin</text>
+<path class="ln" d="M140 72 L166 72" stroke="#6cb6ff" marker-end="url(#a1x796)"/>
+<path class="ln" d="M288 72 L314 72" stroke="#6cb6ff" marker-end="url(#a1x796)"/>
+<path class="ln" d="M436 72 L462 72" stroke="#6cb6ff" marker-end="url(#a1x796)"/>
+<path class="ln" d="M584 72 L610 72" stroke="#6cb6ff" marker-end="url(#a1x796)"/>
+<text class="m" x="380" y="160" text-anchor="middle">a hit at any layer answers early: fewer requests reach the origin</text>
+</svg>

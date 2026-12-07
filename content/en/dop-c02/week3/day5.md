@@ -123,6 +123,8 @@ Cross-account scenario: for CodeBuild to read a secret in another account's Secr
 
 CodeBuild in VPC mode cannot directly reach the general internet. Each external service needs an appropriate path.
 
+![How CodeBuild inside a VPC reaches outside through a NAT gateway or VPC endpoints](/diagrams/dop-c02-w3-vpc-codebuild-network.svg)
+
 ```
 [CodeBuild Container in Private Subnet]
     │

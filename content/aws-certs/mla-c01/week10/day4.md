@@ -83,6 +83,8 @@
 
 헷갈리기 쉬운 쌍을 명확히 구분하면 다음과 같다.
 
+![Clarify는 배포 전 일회성 편향·설명 분석이고 Model Monitor는 운영 중 지속 감시이며 편향·기여도 드리프트 모니터는 Clarify를 쓴다.](/diagrams/mla-c01-w10-monitor-vs-clarify.svg)
+
 | 혼동 쌍 | 구분 기준 |
 |----------|-----------|
 | Model Monitor vs Clarify | 운영 중 드리프트 감시=Monitor / 배포 전 일회 편향·설명 분석=Clarify |

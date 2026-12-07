@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 318" width="760" height="318" role="img" aria-labelledby="ovs-t ovs-d">
+<title id="ovs-t">Oracle vs SQL Server: NULL-related differences</title>
+<desc id="ovs-d">Oracle concatenates with || which skips NULL, treats empty string as NULL, sorts NULL as largest and replaces NULL with NVL; SQL Server uses + which gives NULL, keeps empty string distinct, sorts NULL as smallest and uses ISNULL; COALESCE works in both.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="316" rx="8"/>
+<text class="m" x="115" y="34" text-anchor="middle">item</text>
+<text class="t" x="345" y="34" text-anchor="middle" style="fill:#f0a35e">Oracle</text>
+<text class="t" x="605" y="34" text-anchor="middle" style="fill:#6cb6ff">SQL Server</text>
+<text class="m" x="30" y="73" text-anchor="start">concat with NULL</text>
+<rect x="210" y="48" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="345" y="70" text-anchor="middle">'A' || NULL || 'B'  →  AB</text>
+<rect x="490" y="48" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="c" x="615" y="70" text-anchor="middle">'A' + NULL + 'B'  →  NULL</text>
+<text class="m" x="30" y="116" text-anchor="start">CONCAT(…)</text>
+<rect x="210" y="91" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="345" y="113" text-anchor="middle">two arguments (exam basis)</text>
+<rect x="490" y="91" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="c" x="615" y="113" text-anchor="middle">many arguments, NULL as empty → AB</text>
+<text class="m" x="30" y="159" text-anchor="start">empty string ''</text>
+<rect x="210" y="134" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="345" y="156" text-anchor="middle">is NULL</text>
+<rect x="490" y="134" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="c" x="615" y="156" text-anchor="middle">length 0, '' IS NULL is false</text>
+<text class="m" x="30" y="202" text-anchor="start">NULL in ASC sort</text>
+<rect x="210" y="177" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="345" y="199" text-anchor="middle">last</text>
+<rect x="490" y="177" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="c" x="615" y="199" text-anchor="middle">first</text>
+<text class="m" x="30" y="245" text-anchor="start">replace NULL</text>
+<rect x="210" y="220" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="345" y="242" text-anchor="middle">NVL(a, b)</text>
+<rect x="490" y="220" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="c" x="615" y="242" text-anchor="middle">ISNULL(a, b)</text>
+<text class="m" x="30" y="288" text-anchor="start">replace NULL (standard)</text>
+<rect x="210" y="263" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="345" y="285" text-anchor="middle">COALESCE</text>
+<rect x="490" y="263" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="c" x="615" y="285" text-anchor="middle">COALESCE</text>
+</svg>

@@ -8,6 +8,8 @@ The container and IaC area of DVA-C02 is a major pillar of the Deployment domain
 
 Week 12 is built on five pillars, and they all meet on a single deployment pipeline.
 
+![The Week 12 pipeline: code and IaC go to Git, CodeBuild synthesizes and builds images, CloudFormation and CodeDeploy deploy, and Fargate tasks pull images from ECR](/diagrams/dva-c02-w12-pipeline-overview.svg)
+
 ```
 [Developer] Code + infrastructure definition (sam.yaml / cdk.py)
    |

@@ -80,6 +80,8 @@ CDK: 프로그래밍 언어 → CloudFormation 변환
      (Canary for Lambda, Blue/Green for EC2)
 ```
 
+![시험에 자주 나오는 네 가지 아키텍처 패턴: 서버리스 REST API, 비동기 처리, 팬아웃, 스트리밍](/diagrams/dva-c02-w13-architecture-patterns.svg)
+
 ---
 
 ## 🧠 시나리오 → 정답 매핑 (시험 핵심 패턴)

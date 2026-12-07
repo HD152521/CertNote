@@ -67,6 +67,8 @@ GuardDuty Finding (Severity >= 7, type prefix 매칭)
    └─ 6. Create Jira ticket     ← 사후 추적
 ```
 
+![GuardDuty Finding 이 EventBridge 규칙을 거쳐 SSM Automation 의 여섯 단계 격리 절차로 이어지는 흐름](/diagrams/dop-c02-w14-guardduty-auto-isolation.svg)
+
 EventBridge 규칙의 이벤트 패턴이 어떤 Finding을 자동 대응으로 보낼지 결정한다.
 
 ```json

@@ -121,6 +121,8 @@ Constraints to be aware of are as follows.
 | Latency | Near real time | Near real time (CDC) | Batch (or streaming job) |
 | Typical clue | "Analyze Aurora in Redshift with no pipeline" | "Migrate Oracle to Aurora while continuing to replicate changes" | "Load as Parquet after complex cleansing and joins" |
 
+![Zero-ETL integration as managed replication versus DMS tasks you operate on a replication instance](/diagrams/dea-c01-w7-zero-etl-vs-dms.svg)
+
 ## Ways to Export from RDS/Aurora to the Lake
 
 | Method | Details | When it fits |

@@ -108,6 +108,8 @@ DNS Firewall이 IP가 아닌 **이름(name)** 단계에서 막는 게 견고한 
    전 계층 정책: Firewall Manager (Org 단위 일괄·자동 배포)
 ```
 
+![엣지 보안 풀스택: Route 53→CloudFront→ALB→VPC 경로의 각 구간에 DNS Firewall·WAF·Shield·Network Firewall을 붙이고 Firewall Manager가 조직 전체에 정책을 배포](/diagrams/sap-c02-w11-edge-security-fullstack.svg)
+
 ## 정리
 
 엣지 보안은 OSI 계층의 지도 위에 선다 — **DDoS는 Shield**(L3/L4 자동, Advanced로 L7+Cost Protection+SRT), **L7 웹 공격은 WAF**(Managed Rule로 OWASP, Rate-Based로 L7 DDoS·brute force), **VPC 내부 트래픽은 Network Firewall**(L3-7 IDS/IPS·TLS Inspection), **악성 도메인은 DNS Firewall**(이름 단계 차단), 그리고 이 모두를 **Firewall Manager**가 Organization 전체에 일괄·자동 배포한다.

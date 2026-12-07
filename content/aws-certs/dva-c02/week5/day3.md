@@ -102,6 +102,8 @@ ACL이 문제를 일으켰던 대표적 패턴은 교차 계정 업로드였다.
 
 S3 암호화를 이해하는 핵심은 **"누가 암호화 키를 관리하는가"** 다.
 
+![SSE-S3, SSE-KMS, SSE-C, 클라이언트 측 암호화에서 누가 암호화하고 누가 키를 쥐는지 비교](/diagrams/dva-c02-w5-sse-modes.svg)
+
 **SSE-S3(Server-Side Encryption with S3 Managed Keys)**:
 AWS가 키를 완전 관리한다. 키 생성, 로테이션, 보관까지 모두 AWS의 책임이다. 헤더: `x-amz-server-side-encryption: AES256`. 추가 비용 없음. 2023년부터 모든 신규 객체의 기본값이다.
 

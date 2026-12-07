@@ -26,6 +26,8 @@ AWS 내부 역사로 보면 EventBridge는 2019년 **CloudWatch Events**에서 �
 
 EventBridge에는 세 종류의 버스가 있고, 그 구분은 "이벤트가 어디서 오는가"에 달려 있다.
 
+![Default·Custom·Partner 버스가 규칙을 거쳐 대상으로 가는 경로와 교차 계정 중앙 버스](/diagrams/dop-c02-w12-eventbus-routing.svg)
+
 | 종류 | 출처 | 특징 |
 |------|------|------|
 | **Default Bus** | AWS 서비스 이벤트 | 계정마다 자동 존재. AWS 서비스(EC2, CodePipeline, S3...)의 상태 변화가 자동 유입. AWS 이벤트 수신은 무료 |

@@ -89,6 +89,8 @@ When solving Pro scenarios, checking **the 3 layers in order** reveals missing e
 └──────────────────────────────────────────────────┘
 ```
 
+![Three-layer thinking: check IAM (who), then VPC (where), then Compute (what)](/diagrams/sap-c02-w1-three-layer-thinking.svg)
+
 > 💡 **Related theory**: This 3-layer approach is a direct implementation of "Complete Mediation" and "Defense in Depth" from **Saltzer and Schroeder's 8 security principles** (1975). Every request passes through three gates: (1) permission check at IAM, (2) network isolation at VPC, (3) workload execution at Compute. If one gate is breached, another gate blocks. The Capital One incident breached the IAM gate via SSRF, but if a VPC Endpoint Policy had also been applied, the S3 access would have been blocked.
 
 > 🔍 **Deeper dive**: Between the three layers there is **boundary translation**. The IAM Principal ARN turns into a VPC Source IP (which appears externally as the same IP when going through NAT), and at Compute it is translated back into the IAM Role from instance metadata. Information gets blurred during these translations, so when tracing with CloudTrail in multi-account environments you must look at user-agent + source IP + role session name all together. With a single variable, you may not know who did it.

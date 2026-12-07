@@ -81,6 +81,8 @@ There's implicit math at work when choosing deployment strategies.
 
 Auto-rollback looks like the simple concept of "undo if deployment fails," but three independent mechanisms actually exist.
 
+![The three automatic rollback triggers and what each rolls back to](/diagrams/dop-c02-w4-rollback-triggers.svg)
+
 ### Mechanism 1: Deployment Itself Fails (Deployment Failure)
 
 If during CodeDeploy deployment a Hook script returns non-zero exit code, Agent doesn't respond, or health check fails, deployment enters Failed state. If "Roll back when a deployment fails" is enabled in the Deployment Group, auto-rollback starts.

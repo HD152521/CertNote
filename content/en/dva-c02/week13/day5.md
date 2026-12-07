@@ -48,6 +48,8 @@ What you should read here is not the numbers but the **shape of the weighting**.
 
 Solving 65 questions in 130 minutes means an average of 2 minutes per question. If you read every passage carefully from the start, you will run out of time. The order that works in the real exam is **"last sentence → constraint keywords → eliminate options."**
 
+![The four steps for reading a question: last sentence, constraint keywords, removing anti-patterns, then choosing between the final two by the optimization goal](/diagrams/dva-c02-w13-question-elimination.svg)
+
 ```
 Step 1  Read the final sentence first
         "What is the MOST cost-effective approach?" / "Which has the LEAST operational overhead?"

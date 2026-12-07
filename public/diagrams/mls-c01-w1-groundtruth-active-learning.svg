@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="a1t a1d">
+<title id="a1t">Ground Truth automated labeling loop</title>
+<desc id="a1d">Humans label a seed subset, a model is trained and predicts every object. High-confidence predictions become automatic labels; low-confidence ones go to humans, whose labels feed the next training round.</desc>
+<defs>
+<marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="a1o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="a1x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="a1r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+<rect class="box" x="20" y="100" width="130" height="70" rx="6" stroke="#f0a35e"/><text class="t" x="85" y="131" text-anchor="middle">Humans label</text><text class="t" x="85" y="148" text-anchor="middle">seed subset</text><rect class="box" x="200" y="100" width="130" height="70" rx="6" stroke="#6cb6ff"/><text class="t" x="265" y="131" text-anchor="middle">Train model</text><text class="t" x="265" y="148" text-anchor="middle">on labels</text><rect class="box" x="380" y="100" width="130" height="70" rx="6" stroke="#444c56"/><text class="t" x="445" y="131" text-anchor="middle">Model predicts</text><text class="t" x="445" y="148" text-anchor="middle">all objects</text><rect class="box" x="580" y="40" width="160" height="64" rx="6" stroke="#8ddb8c"/><text class="t" x="660" y="68" text-anchor="middle">Auto-label</text><text class="m" x="660" y="85" text-anchor="middle">high confidence</text><rect class="box" x="580" y="156" width="160" height="64" rx="6" stroke="#f0a35e"/><text class="t" x="660" y="184" text-anchor="middle">Route to humans</text><text class="m" x="660" y="201" text-anchor="middle">low confidence</text><path d="M150 135 L200 135" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#a1b)"/><path d="M330 135 L380 135" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#a1b)"/><path d="M510 120 L580 76" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#a1g)"/><path d="M510 150 L580 190" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#a1o)"/><path d="M660 220 V250 H265 V172" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a1o)"/><text class="m" x="462" y="244" text-anchor="middle">humans label the ambiguous ones, then repeat</text>
+</svg>

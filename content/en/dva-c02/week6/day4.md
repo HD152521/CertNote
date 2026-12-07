@@ -95,6 +95,8 @@ On transaction conflict, `TransactionConflictException` is raised. Two transacti
 
 Conditional writes execute only when ConditionExpression is true. On condition failure, `ConditionalCheckFailedException` is raised and nothing changes.
 
+![Two clients conditionally write the same orderId: the first succeeds and the second is rejected with ConditionalCheckFailedException](/diagrams/dva-c02-w6-conditional-write-race.svg)
+
 **Pattern 1: Prevent Duplicates (Upsert Guard)**
 ```python
 # Prevent duplicate orders with same orderId

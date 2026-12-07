@@ -8,6 +8,8 @@ Week 5는 CodePipeline의 구조적 설계(Stage/Action/Artifact)에서 출발�
 
 CodePipeline의 모든 개념은 "어떤 문제를 어떻게 해결하는가"로 연결된다.
 
+![Tooling 계정 파이프라인이 Spoke 계정 Role을 AssumeRole하고 신뢰 정책·버킷 정책·KMS 키 정책이 모두 허용해야 하는 구조](/diagrams/dop-c02-w5-hub-spoke-roles.svg)
+
 ```
 [파이프라인 구조]
 Pipeline > Stage > Action > Artifact

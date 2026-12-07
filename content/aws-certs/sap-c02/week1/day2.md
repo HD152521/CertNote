@@ -105,6 +105,8 @@ Role을 만들 때 두 가지 정책을 동시에 정의한다.
 
 엔터프라이즈는 자체 ID 시스템(Active Directory, Okta, Azure AD)을 가지고 있다. 이걸 AWS에 매번 다시 만들지 않고 **연합(Federation)**한다.
 
+![SAML은 서명된 SAMLResponse로, OIDC는 id_token(JWT)으로 STS에서 임시 자격증명을 받는 두 흐름](/diagrams/sap-c02-w1-federation-saml-oidc.svg)
+
 ### SAML 2.0 기반 Federation
 
 SAML(Security Assertion Markup Language) 2.0은 2005년 OASIS 표준으로 채택된 XML 기반 인증·인가 프로토콜이다.

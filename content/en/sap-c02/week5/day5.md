@@ -82,6 +82,8 @@ Selection Algorithm:
    → Route 53 LBR cheapest
 ```
 
+![Selection picture: UDP, static IPs and DNS-cache bypass go to Global Accelerator, caching, WAF and signed URLs to CloudFront, plain HTTP to Route 53](/diagrams/sap-c02-w5-cloudfront-vs-ga-selection.svg)
+
 **Cost Comparison (100GB traffic/month)**:
 - Route 53 LBR: $0.0000004 per query → 1M queries = $0.40
 - CloudFront: Data Transfer Out $0.085/GB × 100GB = $8.50 (add Origin fees without cache)

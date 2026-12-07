@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="scsc03w4enforcementmodest scsc03w4enforcementmodesd">
+<title id="scsc03w4enforcementmodest">How each firewall is enforced and how it fails</title>
+<desc id="scsc03w4enforcementmodesd">WAF is associated to a resource and is bypassed if the resource is bypassed; Shield is automatic for Standard and needs registration for Advanced; Network Firewall is enforced by routing and inspects nothing if a route is missing; a security group is attached to the ENI and cannot be bypassed.</desc>
+<defs></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="318" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="15" width="170" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="105" y="33" text-anchor="middle" class="t" style="font-size:13px">AWS WAF</text>
+<text x="105" y="50" text-anchor="middle" class="m">L7 (HTTP)</text>
+<rect x="20" y="69" width="170" height="66" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="105" y="98" text-anchor="middle" class="t" style="font-size:13px">Sees</text>
+<text x="105" y="115" text-anchor="middle" class="m">URI, headers, body</text>
+<rect x="20" y="145" width="170" height="66" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="105" y="174" text-anchor="middle" class="t" style="font-size:13px">Enforced by</text>
+<text x="105" y="191" text-anchor="middle" class="m">association to a resource</text>
+<rect x="20" y="221" width="170" height="66" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="105" y="250" text-anchor="middle" class="t" style="font-size:13px">Fails when</text>
+<text x="105" y="267" text-anchor="middle" class="m">resource is bypassed</text>
+<rect x="203" y="15" width="170" height="44" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="288" y="33" text-anchor="middle" class="t" style="font-size:13px">AWS Shield</text>
+<text x="288" y="50" text-anchor="middle" class="m">L3/L4</text>
+<rect x="203" y="69" width="170" height="66" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="288" y="98" text-anchor="middle" class="t" style="font-size:13px">Sees</text>
+<text x="288" y="115" text-anchor="middle" class="m">volume, packet patterns</text>
+<rect x="203" y="145" width="170" height="66" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="288" y="165.5" text-anchor="middle" class="t" style="font-size:13px">Enforced by</text>
+<text x="288" y="182.5" text-anchor="middle" class="m">auto (Standard)</text>
+<text x="288" y="199.5" text-anchor="middle" class="m">registration (Advanced)</text>
+<rect x="203" y="221" width="170" height="66" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="288" y="250" text-anchor="middle" class="t" style="font-size:13px">Fails when</text>
+<text x="288" y="267" text-anchor="middle" class="m">Advanced not registered</text>
+<rect x="386" y="15" width="170" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="471" y="33" text-anchor="middle" class="t" style="font-size:13px">Network Firewall</text>
+<text x="471" y="50" text-anchor="middle" class="m">L3 to L7</text>
+<rect x="386" y="69" width="170" height="66" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="471" y="89.5" text-anchor="middle" class="t" style="font-size:13px">Sees</text>
+<text x="471" y="106.5" text-anchor="middle" class="m">payload, TLS SNI,</text>
+<text x="471" y="123.5" text-anchor="middle" class="m">HTTP Host, IPS signatures</text>
+<rect x="386" y="145" width="170" height="66" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="471" y="174" text-anchor="middle" class="t" style="font-size:13px">Enforced by</text>
+<text x="471" y="191" text-anchor="middle" class="m">routing forces the path</text>
+<rect x="386" y="221" width="170" height="66" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="471" y="241.5" text-anchor="middle" class="t" style="font-size:13px">Fails when</text>
+<text x="471" y="258.5" text-anchor="middle" class="m">route missing:</text>
+<text x="471" y="275.5" text-anchor="middle" class="m">no inspection</text>
+<rect x="569" y="15" width="170" height="44" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="654" y="33" text-anchor="middle" class="t" style="font-size:13px">Security group</text>
+<text x="654" y="50" text-anchor="middle" class="m">L3/L4</text>
+<rect x="569" y="69" width="170" height="66" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="654" y="89.5" text-anchor="middle" class="t" style="font-size:13px">Sees</text>
+<text x="654" y="106.5" text-anchor="middle" class="m">IP, port, protocol,</text>
+<text x="654" y="123.5" text-anchor="middle" class="m">SG reference</text>
+<rect x="569" y="145" width="170" height="66" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="654" y="174" text-anchor="middle" class="t" style="font-size:13px">Enforced by</text>
+<text x="654" y="191" text-anchor="middle" class="m">attached to the ENI</text>
+<rect x="569" y="221" width="170" height="66" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="654" y="250" text-anchor="middle" class="t" style="font-size:13px">Never</text>
+<text x="654" y="267" text-anchor="middle" class="m">bypassed</text>
+</svg>

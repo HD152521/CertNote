@@ -14,6 +14,8 @@ Three core principles: ① **For neutralization, deactivation or revocation take
 | Root account | Reset password, delete root access keys, reset root MFA, AWS Support | Root userIdentity |
 | Federation (IdP) | Invalidate the session at the IdP + restrict the IAM role trust policy | SAML/OIDC events |
 
+![Decision tree that uses the AKIA and ASIA prefixes to choose how to neutralize a leaked credential.](/diagrams/scs-c03-w10-credential-triage.svg)
+
 Credentials split into *long-term* (IAM user keys and passwords, which require explicit revocation) and *short-term* (STS tokens, which have no revoke API and are neutralized with a date-based deny). This distinction is the basis for "why do we deactivate access keys but reject STS tokens by TokenIssueTime?" In the zero-trust principle every credential must be revocable at any time (revocability), but AWS temporary credentials *only verify the signature and keep no central revocation list* for performance, so revocation is implemented through the policy on the role side that receives the token.
 
 ### How the Response Differs by Type

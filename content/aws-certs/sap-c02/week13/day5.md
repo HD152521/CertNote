@@ -93,6 +93,8 @@ AWS의 2025년 탄소중립 목표(원래 2030 → 5년 앞당김)는 단순 PR�
 [Step 6] Milestone 기록 (1차·2차·3차 리뷰)
 ```
 
+![Well-Architected Tool 흐름: 워크로드 정의, Lens 선택, 질문 답변, HRI/MRI 도출, 개선 계획, Milestone 저장 순서](/diagrams/sap-c02-w13-wa-tool-workflow.svg)
+
 (가상 사례) 한 핀테크가 분기마다 WA Review를 실시한다. 1차 리뷰에서 HRI 23개 도출 → 3개월 후 2차 리뷰에서 8개로 감소 → 6개월 후 3개. Milestone은 AWS Support와 공유해 개선 추이를 추적. AWS는 일정 수준 이상 WA 성숙도 도달 시 **WA Partner Program**으로 추가 크레딧을 제공.
 
 ## Industry-Specific Lens

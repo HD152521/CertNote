@@ -75,6 +75,8 @@ env:
 
 회전(Rotation)은 시크릿 값을 주기적으로 새 값으로 교체하는 프로세스다. 이 프로세스가 안전하게 이루어지려면 "구 값을 쓰는 시스템"과 "새 값 생성" 사이에 충돌이 없어야 한다.
 
+![회전 4단계와 AWSPENDING·AWSCURRENT·AWSPREVIOUS 라벨이 옮겨 가는 모습](/diagrams/dop-c02-w3-rotation-label-moves.svg)
+
 **Single User Rotation 4단계:**
 ```
 1. createSecret: 새 비밀번호 생성 → AWSPENDING 라벨

@@ -43,6 +43,8 @@ On multiple-response questions you only earn credit if you **match the required 
 | Domain 3 | Cloud Technology and Services | 34% |
 | Domain 4 | Billing, Pricing, and Support | 12% |
 
+![The weights of the four CLF-C02 domains: 24%, 30%, 34%, 12%](/diagrams/clf-c02-w6-domain-weights.svg)
+
 - Domain 3 (34%) and Domain 2 (30%) together make up **64% of the exam**. You can assume that two out of every three questions on the paper come from these two domains.
 - Domain 4 is the smallest at 12%, but pricing models and cost tools are an area where **the answers are clear-cut**, so the return on investment is good. Dropping points here would be a waste.
 - Use the weights not to decide "what more to study" but to **predict which domains will produce many questions** in the exam room. Today is already too late to expand your studying.

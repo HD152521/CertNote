@@ -62,6 +62,8 @@ Audit 계정
 
 Control Tower의 거버넌스는 **컨트롤(과거 명칭 가드레일)**로 표현된다. 세 종류가 있다.
 
+![예방·탐지·능동 컨트롤이 작동하는 시점을 시간 순서로 놓은 그림](/diagrams/scs-c03-w11-control-types.svg)
+
 **1) 예방적 컨트롤(Preventive)** — SCP로 구현. 위반 행위를 *애초에 막는다*. 결과는 즉시 차단(deny)이다.
 
 ```json

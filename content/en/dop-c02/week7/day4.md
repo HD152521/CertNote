@@ -168,6 +168,8 @@ The `.sync` suffix waits until the task completes (polling is automatic). `.wait
 
 The key feature that distinguishes Step Functions from other workflow engines (Airflow, Argo) is the **TaskToken** mechanism. It pauses the workflow and waits for a response from an external system (a person, another service).
 
+![TaskToken callback: the workflow pauses after sending the token and resumes when SendTaskSuccess is called](/diagrams/dop-c02-w7-tasktoken-callback.svg)
+
 ```json
 "RequestApproval": {
   "Type": "Task",

@@ -46,6 +46,8 @@ Need to run containers on-premises?
   └── Visualize multiple K8s clusters in a single console → EKS Connector
 ```
 
+![A map from five Week 4 hybrid questions to the matching services](/diagrams/sap-c02-w4-hybrid-questions-to-services.svg)
+
 The Week 4 services extend the "AWS boundary" at different layers. Outposts transplants the **entire L1-L7 stack** into the customer's facility. Local Zones and Wavelength move **L1-L3 (infrastructure)** to the city/base station. Storage Gateway keeps the **L4-L7 (service protocols)** NFS/SMB/iSCSI on-premises while replacing the backend with S3/Glacier. The Snow Family replaces the **physical layer (L0)**, the data carrier itself. EKS/ECS Anywhere adjusts the **control plane location** to extend the AWS operating model on-premises. Understanding this layer-by-layer classification lets you intuitively grasp which constraint calls for which service.
 
 ---

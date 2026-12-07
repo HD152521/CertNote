@@ -189,6 +189,8 @@ est = Estimator(..., rules=rules)
               (Debugger의 overfit / overtraining 규칙으로 자동 탐지 가능)
 ```
 
+![학습 증상별 원인과 처방: OOM, 손실 NaN, 앞쪽 층 정체, 느린 수렴, 느리고 비쌈, 검증 손실 상승.](/diagrams/mls-c01-w8-training-diagnosis-map.svg)
+
 ## 지문 단서 → 정답 매핑
 
 | 지문 단서 | 고를 답 | 이유 |

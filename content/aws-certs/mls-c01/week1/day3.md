@@ -104,6 +104,8 @@ Glue의 DynamicFrame은 Spark DataFrame의 ML/ETL 친화 확장으로, 스키마
 
 모든 데이터가 스트림으로 오는 것은 아니다. 운영 DB·외부 파일·온프레미스 저장소에서 들어오는 경로도 알아 둬야 한다.
 
+![스트리밍은 Kinesis를 거쳐 S3로, 배치는 DMS·DataSync·Snow로 S3로 들어오고 Glue가 이어받는다.](/diagrams/mls-c01-w1-ingest-streaming-vs-batch.svg)
+
 | 도구 | 하는 일 | 언제 고르나 |
 |---|---|---|
 | **AWS DMS** | DB → S3/Redshift 마이그레이션 및 CDC(변경 데이터 캡처) | 운영 RDB의 변경분을 계속 데이터 레이크로 흘려보낼 때 |

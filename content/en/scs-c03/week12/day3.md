@@ -163,6 +163,8 @@ If you memorize the shape of just three typical SCP statements, you can tell apa
       └── Blocked by RCP + aws:PrincipalOrgID   (inbound door)
 ```
 
+![SCP closes the outbound door and RCP the inbound door.](/diagrams/scs-c03-w12-scp-vs-rcp.svg)
+
 It is easy to mistake SCP and RCP for "doing the same thing twice," but their directions are opposite. An SCP is based on *the account the principal belongs to*, so it locks **the door our people use to go out**; an RCP is based on *the account the resource belongs to*, so it locks **the door outsiders use to come in to our resources**. If you apply only one, the opposite direction stays open. This is why so many real exfiltration incidents take the form "we minimized permissions, but the resource policy was open" or "we locked down the resource, but an internal principal shared a snapshot." Note, however, that RCP supports a limited set of services, so services the RCP does not reach have to be covered with SCPs, resource policies, and **IAM Access Analyzer detection**. "We turned on RCP, so the organization boundary is done" is the most dangerous judgment.
 
 ### Easily Confused Pair: Governance Tools with Similar Names

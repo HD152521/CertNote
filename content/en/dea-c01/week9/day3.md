@@ -159,6 +159,8 @@ OPTIMIZE lake_clean.payments REWRITE DATA USING BIN_PACK;
 VACUUM lake_clean.payments;
 ```
 
+![How an erasure request must reach the Iceberg table, S3 old versions, raw/quarantine/backups, and downstream copies](/diagrams/dea-c01-w9-gdpr-erasure-copies.svg)
+
 | Where it remains | Action |
 |------|------|
 | Pre-deletion snapshots and old data files | Shorten the snapshot retention period and run `VACUUM` |

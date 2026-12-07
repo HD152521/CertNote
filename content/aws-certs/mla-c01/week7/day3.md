@@ -81,6 +81,8 @@ SageMaker Projects는 **MLOps에 필요한 CI/CD 인프라를 미리 구성된 �
       CloudFormation → 프로덕션 엔드포인트
 ```
 
+![코드 푸시가 CI를 거쳐 모델을 Registry에 등록하고 승인이 EventBridge를 통해 스테이징, 수동 승인, 프로덕션 배포로 이어지는 CI/CD 사슬이다.](/diagrams/mla-c01-w7-mlops-cicd.svg)
+
 핵심은 **점선 위아래의 트리거가 서로 다르다**는 점이다. 위는 코드 푸시, 아래는 모델 승인이다.
 
 ## 두 개의 파이프라인: Build와 Deploy

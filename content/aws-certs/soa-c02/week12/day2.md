@@ -50,6 +50,8 @@ Blue/Green의 롤백이 "즉시"인 진짜 이유는 **구 버전을 지우지 �
 
 Session Manager는 이 모델을 뒤집는다. EC2 안의 **SSM Agent가 SSM 서비스로 아웃바운드 연결을 먼저 맺는다**(outbound 443, HTTPS). 운영자가 세션을 시작하면, 트래픽은 이 미리 맺어진 아웃바운드 채널을 타고 흐른다 — 즉 EC2 쪽에는 인바운드 포트가 0개여도 된다. 권한은 키 페어가 아니라 IAM으로 제어하고(누가 어떤 인스턴스에 세션을 열 수 있는가), 모든 세션은 CloudTrail에 기록되며 세션 로그를 S3/CloudWatch Logs로 보낼 수 있다.
 
+![SSH는 인바운드 22번 포트가 필요하지만 Session Manager는 에이전트의 아웃바운드 연결만 사용한다는 비교](/diagrams/soa-c02-w12-session-vs-ssh.svg)
+
 이 "아웃바운드만으로 역방향 채널을 만든다"는 패턴은 새로운 게 아니다 — 방화벽 뒤의 머신을 외부에서 제어하는 reverse tunnel의 고전적 기법이다. Session Manager는 이걸 관리형으로, IAM 인증과 감사를 붙여 제공한다. 프라이빗 서브넷의 인스턴스(인터넷 게이트웨이 없음)에서도 VPC Interface Endpoint(PrivateLink)를 통해 SSM에 닿으면 동작한다 — 인터넷 노출 없이 셸을 여는 것이다.
 
 Session Manager의 보안 모델은 **제로 트러스트(Zero Trust)** 철학의 한 구현이다. 전통적 네트워크 보안은 "내부망은 신뢰, 외부는 차단"이라는 경계(perimeter) 모델이었고, bastion host가 그 경계의 문이었다. 제로 트러스트는 "네트워크 위치로 신뢰하지 않고, 모든 접근을 ID로 인증·인가·기록한다"는 원칙이다. Session Manager가 IP/포트 기반 접근(SSH 22번 + bastion)을 ID 기반 접근(IAM 정책 + CloudTrail 감사)으로 바꾼 것이 정확히 이 전환이다. 시험에서 "SSH 키 관리 부담을 없애고 감사를 강화"가 나오면 거의 항상 Session Manager가 답인 이유다 — 이건 단순 편의가 아니라 보안 패러다임의 이동이다.

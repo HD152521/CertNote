@@ -107,6 +107,8 @@ So the answer splits like this depending on what the question asks.
 | ECS / EKS | Container orchestration (ECS = AWS's own, EKS = Kubernetes) |
 | Fargate | Serverless container execution (no EC2 management needed) |
 
+![A compute spectrum: from EC2 to ECS/Fargate to Lambda, AWS manages more and more](/diagrams/en/clf-c02-w2-compute-spectrum.svg)
+
 If you view compute as a single ladder of **"how far will I manage?"**, what you must memorize shrinks sharply. From the side with the most to manage: **EC2 (I manage up to the OS) → ECS/EKS (container management) → Fargate (no servers) → Lambda (code only)**.
 
 | Situation description | Answer |

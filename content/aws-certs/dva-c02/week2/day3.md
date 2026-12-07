@@ -8,6 +8,8 @@
 
 EBS는 "EC2에 attach되는 디스크"라고 단순히 이해하면 절반만 본 거다. 실제로 EBS는 **AZ 안의 별도 분산 스토리지 fleet**에 데이터를 저장하고, EC2 인스턴스는 그 fleet에 iSCSI 비슷한 프로토콜로 네트워크 너머 접근한다. 그래서 EBS volume은 **AZ에 종속적**이고, EC2를 다른 AZ로 옮기려면 ① snapshot 생성(S3에 저장) → ② 새 AZ에서 snapshot으로 volume 생성 → ③ attach라는 3단계가 필요하다.
 
+![EBS 볼륨은 AZ에 묶이므로 S3에 저장되는 스냅샷을 거쳐 다른 AZ의 새 볼륨으로 옮기는 3단계](/diagrams/dva-c02-w2-ebs-az-snapshot.svg)
+
 ```
 [EC2 in AZ-a]
        |

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="tr915y dr915y">
+<title id="tr915y">Step Functions saga with compensation chain</title>
+<desc id="dr915y">An order workflow runs ReserveInventory, ChargePayment, CreateShipment and NotifyCustomer. A failure at each step jumps into a compensation chain: CreateShipment failure runs RefundPayment, RestoreInventory, CancelOrder; ChargePayment failure runs RestoreInventory then CancelOrder; ReserveInventory failure runs CancelOrder.</desc>
+<defs>
+<marker id="ar915y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gr915y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="or915y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
+<text class="t" x="20" y="30" style="fill:#6cb6ff">Forward path</text>
+<rect class="box" x="20" y="46" width="134" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="87" y="76.5" text-anchor="middle">ReserveInventory</text>
+<rect class="box" x="218" y="46" width="134" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="285" y="76.5" text-anchor="middle">ChargePayment</text>
+<rect class="box" x="416" y="46" width="134" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="483" y="76.5" text-anchor="middle">CreateShipment</text>
+<rect class="box" x="614" y="46" width="134" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="681" y="76.5" text-anchor="middle">NotifyCustomer</text>
+<path class="ln" d="M154 72 L216 72" stroke="#6cb6ff" marker-end="url(#ar915y)"/>
+<text class="m" x="186" y="64" text-anchor="middle">success</text>
+<path class="ln" d="M352 72 L414 72" stroke="#6cb6ff" marker-end="url(#ar915y)"/>
+<text class="m" x="384" y="64" text-anchor="middle">success</text>
+<path class="ln" d="M550 72 L612 72" stroke="#6cb6ff" marker-end="url(#ar915y)"/>
+<text class="m" x="582" y="64" text-anchor="middle">success</text>
+<text class="t" x="740" y="150" text-anchor="end" style="fill:#f0a35e">Compensation chain</text>
+<rect class="box" x="20" y="174" width="134" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="87" y="204.5" text-anchor="middle">CancelOrder</text>
+<rect class="box" x="218" y="174" width="134" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="285" y="204.5" text-anchor="middle">RestoreInventory</text>
+<rect class="box" x="416" y="174" width="134" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="483" y="204.5" text-anchor="middle">RefundPayment</text>
+<path class="ln" d="M416 200 L354 200" stroke="#f0a35e" marker-end="url(#or915y)"/>
+<path class="ln" d="M218 200 L156 200" stroke="#f0a35e" marker-end="url(#or915y)"/>
+<path class="ln" d="M87 98 L87 172" stroke="#f0a35e" marker-end="url(#or915y)"/>
+<text class="m" x="95" y="140" text-anchor="start">fail</text>
+<path class="ln" d="M285 98 L285 172" stroke="#f0a35e" marker-end="url(#or915y)"/>
+<text class="m" x="293" y="140" text-anchor="start">fail</text>
+<path class="ln" d="M483 98 L483 172" stroke="#f0a35e" marker-end="url(#or915y)"/>
+<text class="m" x="491" y="140" text-anchor="start">fail</text>
+<text class="m" x="380" y="250" text-anchor="middle">compensations must be idempotent</text>
+</svg>

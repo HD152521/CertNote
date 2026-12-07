@@ -52,6 +52,8 @@ This is why "doing Automation well alone" is not DevOps.
 
 Starting in 2013, the DORA (DevOps Research and Assessment) research led by Nicole Forsgren, Jez Humble, and Gene Kim surveyed over 32,000 engineers over six years, statistically proving "how DevOps connects to business outcomes." The results were compiled into the 2018 book "Accelerate" and the annually published "State of DevOps Report." And the measurement indicators were condensed into just four.
 
+![The four DORA metrics grouped into speed (deployment frequency, lead time) and stability (change failure rate, time to restore)](/diagrams/dop-c02-w1-dora-four-metrics.svg)
+
 | Metric | Definition | Elite threshold | High | Medium | Low |
 |------|------|-----------|------|--------|-----|
 | **Deployment Frequency** | Frequency of production deployments | On demand (multiple times per day) | Once per day ~ once per week | Once per week ~ once per month | Less than once per month |

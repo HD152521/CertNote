@@ -26,6 +26,8 @@ Storage Gateway ←────────────── CloudFront (CDN)
     OAC + VPC EP         Intelligent-Tiering
 ```
 
+![S3가 중심에 있고 Storage Gateway는 온프레미스 데이터를, CloudFront는 글로벌 사용자를 잇고 보안과 비용 통제가 데이터를 감싼다](/diagrams/saa-c03-w4-s3-hub-map.svg)
+
 데이터는 S3를 중심으로 흐른다. 왼쪽에서는 온프레미스 Storage Gateway가 하이브리드 브리지 역할을 하고, 오른쪽에서는 CloudFront가 글로벌 배포를 담당한다. 보안과 비용은 S3를 감싸는 두 가지 핵심 관심사다.
 
 이 아키텍처는 데이터 메시(Data Mesh) 원칙 중 "데이터를 프로덕트로 취급하라(Data as a Product)"와 연결된다. S3를 중앙 데이터 레이크로 두고, 접근 패턴(온프레미스 연결, CDN 배포, 직접 API)별로 다른 인터페이스를 제공하되 데이터 원본은 하나로 유지한다. 이는 분산 시스템에서 Single Source of Truth를 유지하면서 다양한 소비 패턴을 지원하는 **CQRS(Command Query Responsibility Segregation)**와 유사한 사고다.

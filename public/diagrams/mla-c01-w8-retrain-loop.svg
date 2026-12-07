@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-labelledby="rainloopt rainloopd">
+<title id="rainloopt">Closed loop from monitoring to retraining and redeployment</title>
+<desc id="rainloopd">A Model Monitor violation raises a CloudWatch alarm, an EventBridge rule starts a SageMaker Pipelines run for processing, training and evaluation. A ConditionStep gates the result: if it fails the current model is kept, if it passes the model is registered and redeployed through shadow, A/B and blue/green, and the endpoint is monitored again.</desc>
+<defs>
+<marker id="rainloopb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="rainloopo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="rainloopg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="rainloopm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="378" rx="8"/>
+<rect class="box" x="24" y="50" width="151" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="99.5" y="76.5" text-anchor="middle">Model Monitor</text>
+<text class="m" x="99.5" y="93.5" text-anchor="middle">violation</text>
+<rect class="box" x="211" y="50" width="151" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="286.5" y="76.5" text-anchor="middle">CloudWatch</text>
+<text class="m" x="286.5" y="93.5" text-anchor="middle">metric → alarm</text>
+<rect class="box" x="398" y="50" width="151" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="473.5" y="76.5" text-anchor="middle">EventBridge</text>
+<text class="m" x="473.5" y="93.5" text-anchor="middle">rule or SNS → Lambda</text>
+<rect class="box" x="585" y="50" width="151" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="660.5" y="76.5" text-anchor="middle">Pipelines</text>
+<text class="m" x="660.5" y="93.5" text-anchor="middle">run starts</text>
+<path d="M178 80 L208 80" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rainloopb)"/>
+<path d="M365 80 L395 80" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rainloopb)"/>
+<path d="M552 80 L582 80" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rainloopb)"/>
+<rect class="box" x="24" y="190" width="151" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="99.5" y="213.5" text-anchor="middle">Redeploy</text>
+<text class="m" x="99.5" y="230.5" text-anchor="middle">shadow → A/B</text>
+<text class="m" x="99.5" y="246.5" text-anchor="middle">→ blue/green</text>
+<rect class="box" x="211" y="190" width="151" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="286.5" y="221.5" text-anchor="middle">Model Registry</text>
+<text class="m" x="286.5" y="238.5" text-anchor="middle">register version</text>
+<rect class="box" x="398" y="190" width="151" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="473.5" y="221.5" text-anchor="middle">ConditionStep</text>
+<text class="m" x="473.5" y="238.5" text-anchor="middle">metric gate</text>
+<rect class="box" x="585" y="190" width="151" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="660.5" y="213.5" text-anchor="middle">Steps</text>
+<text class="m" x="660.5" y="230.5" text-anchor="middle">Processing → Training</text>
+<text class="m" x="660.5" y="246.5" text-anchor="middle">→ Evaluation</text>
+<path d="M660.5 112 L660.5 188" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rainloopb)"/>
+<path d="M582 225 L552 225" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rainloopb)"/>
+<path d="M395 225 L365 225" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#rainloopg)"/>
+<text class="m" x="380" y="215" text-anchor="middle">pass</text>
+<path d="M208 225 L178 225" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#rainloopg)"/>
+<path d="M99.5 188 L99.5 112" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#rainloopo)"/>
+<text class="m" x="107.5" y="150">monitored again</text>
+<rect class="box" x="398" y="300" width="151" height="50" rx="6" stroke="#444c56" stroke-dasharray="5 4"/>
+<text class="t" x="473.5" y="329.5" text-anchor="middle">Keep current model</text>
+<path d="M473.5 262 L473.5 298" fill="none" stroke="#768390" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#rainloopm)"/>
+<text class="m" x="481.5" y="282">fail</text>
+</svg>

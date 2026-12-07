@@ -16,6 +16,8 @@ Week 9의 도구들을 네 개의 축으로 정리하면 전체 그림이 잡힌
        └─ 공통 토대: SSM Agent(pull 모델) · IAM · KMS · CloudTrail(감사)
 ```
 
+![운영 자동화 4개 축과 공통 토대](/diagrams/dop-c02-w9-ops-automation-map.svg)
+
 이 네 축을 관통하는 공통 원리가 둘 있다. 하나는 **선언적(declarative) 운영** — "이렇게 하라(명령)"가 아니라 "이런 상태여야 한다(목표)"를 선언하면 시스템이 알아서 수렴시킨다(State Manager, AppConfig, Patch Baseline). 다른 하나는 **폭발 반경 통제(blast radius control)** — 모든 변경을 한 번에 전체에 적용하지 않고 점진적으로 퍼뜨리며 실패하면 멈춘다(max-concurrency/max-errors, AppConfig 배포 전략, Patch Maintenance Window).
 
 > 💡 **관련 이론**: 이 두 원리는 신뢰성 공학의 핵심 교의다. 선언적 운영은 제어 이론의 **폐루프 제어(closed-loop control)** — 목표 상태와 현재 상태의 차이를 계속 측정해 그 오차를 줄이는 피드백 루프다. Kubernetes의 reconciliation loop, Terraform의 desired state, Git의 declarative config가 모두 같은 뿌리다. 폭발 반경 통제는 **점진적 출시(progressive delivery)**와 회로 차단기(circuit breaker) 패턴이다. "변경은 위험하고, 위험은 작게 나눠 빨리 감지해야 한다"는 경험칙. Week 9 전체가 이 두 원리의 AWS 구현체다.

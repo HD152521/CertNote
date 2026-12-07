@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="tvjx8y dvjx8y">
+<title id="tvjx8y">Backup Vault Lock: Governance versus Compliance mode</title>
+<desc id="dvjx8y">Governance mode: a vault lock that an administrator with the right IAM permission can unlock or delete. Compliance mode: after setting the lock with a changeable-for-days cooling-off period during which it can still be adjusted or cancelled, the lock becomes final and nobody, not even root, can change or delete backups until retention ends.</desc>
+<defs>
+<marker id="avjx8y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gvjx8y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="ovjx8y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="t" x="20" y="30" style="fill:#6cb6ff">Governance mode</text>
+<rect class="box" x="20" y="42" width="200" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="120" y="73" text-anchor="middle">Vault Lock</text>
+<text class="m" x="120" y="90" text-anchor="middle">Governance</text>
+<rect class="box" x="290" y="42" width="200" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="390" y="73" text-anchor="middle">Administrator</text>
+<text class="m" x="390" y="90" text-anchor="middle">with IAM permission</text>
+<rect class="box" x="560" y="42" width="180" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="650" y="73" text-anchor="middle">Can unlock</text>
+<text class="m" x="650" y="90" text-anchor="middle">or delete backups</text>
+<path class="ln" d="M220 77 L288 77" stroke="#6cb6ff" marker-end="url(#avjx8y)"/>
+<path class="ln" d="M490 77 L558 77" stroke="#6cb6ff" marker-end="url(#avjx8y)"/>
+<text class="t" x="20" y="162" style="fill:#f0a35e">Compliance mode</text>
+<rect class="box" x="20" y="174" width="200" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="120" y="205" text-anchor="middle">Vault Lock</text>
+<text class="m" x="120" y="222" text-anchor="middle">Compliance</text>
+<rect class="box" x="290" y="174" width="200" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="390" y="196.5" text-anchor="middle">Cooling-off</text>
+<text class="m" x="390" y="213.5" text-anchor="middle">changeable-for-days</text>
+<text class="m" x="390" y="230.5" text-anchor="middle">adjust or cancel</text>
+<rect class="box" x="560" y="174" width="180" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="650" y="196.5" text-anchor="middle">Locked for good</text>
+<text class="m" x="650" y="213.5" text-anchor="middle">nobody, even root,</text>
+<text class="m" x="650" y="230.5" text-anchor="middle">can change or delete</text>
+<path class="ln" d="M220 209 L288 209" stroke="#f0a35e" marker-end="url(#ovjx8y)"/>
+<path class="ln" d="M490 209 L558 209" stroke="#f0a35e" marker-end="url(#ovjx8y)"/>
+<text class="m" x="380" y="274" text-anchor="middle">WORM: immutable until the retention period ends</text>
+</svg>

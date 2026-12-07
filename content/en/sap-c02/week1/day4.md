@@ -241,6 +241,8 @@ MixedInstancesPolicy:
 | Spread | Different racks | Isolation, limit 7/AZ |
 | Partition | Up to 7 partitions | HDFS, Cassandra, Kafka |
 
+![Comparison of placement groups: Cluster packs instances together, Spread uses different racks, Partition separates partitions](/diagrams/sap-c02-w1-placement-groups.svg)
+
 > 📚 **Case study**: An ML company uses Cluster Placement Group + p4d.24xlarge × 64 + EFA for distributed training. 400Gbps EFA (Elastic Fabric Adapter) uses OS bypass + RDMA, bringing inter-GPU communication close to NVLink level. AllReduce time is under 1 second with PyTorch DDP. However, a Cluster PG is bound to a single AZ, making it vulnerable to AZ failures, and if capacity runs short in a single PG, an InsufficientInstanceCapacity error occurs — hence the need for pre-warming.
 
 > 🔍 **Deeper dive**: Partition Placement Groups map exactly to HDFS rack awareness. When HDFS replicates a data block three times, it places them (1) on the same node, (2) on a different node in the same rack, (3) on a different rack. If you create 7 partitions in a Partition PG, HDFS perceives them as 7 racks and automatically distributes replicas. Cassandra can mimic multi-DC replication with the same principle.

@@ -268,6 +268,8 @@ SUB        CNT        INS REP
 | 지운 뒤 테이블 구조 | 남는다 | 남는다 | 없다 (ORA-00942) |
 | 저장 공간 | 그대로 | 돌려준다 | 돌려준다 |
 
+![DELETE 는 DML 로 롤백 가능하고 TRUNCATE·DROP 은 DDL 로 롤백할 수 없다](/diagrams/sqld-w7-delete-truncate-drop.svg)
+
 ### 제약 조건
 
 | 제약 | NULL | 중복 | 테이블당 |

@@ -10,6 +10,8 @@ Every decision this week ultimately sits on three axes.
 
 **Second, RTO and RPO set the DR tier and the cost.** RPO (data you can afford to lose) is decided by the replication method; RTO (tolerable downtime) is decided by how ready your compute is. The smaller both get, the higher you climb toward the expensive end of the DR spectrum (Backup-Restore → Pilot Light → Warm Standby → Active-Active). Day 2's core point was that "a design exceeding the required resilience is itself a waste" — for loose RTO/RPO, a cheap tier is enough.
 
+![RPO looks back from the failure as the data you can lose, and RTO looks forward as the downtime you can accept](/diagrams/en/saa-c03-w11-rto-rpo-timeline.svg)
+
 **Third, the kind of constraint sets the tool.** Where to send traffic is solved by Route 53 routing policies (Day 3); how to move a workload is solved by migration tools (Day 4). For low DB downtime it's DMS+CDC, for low bandwidth on large files it's Snow vs. DataSync, and for server relocation the tool is MGN.
 
 ### The Core Comparisons That Are Easy to Confuse

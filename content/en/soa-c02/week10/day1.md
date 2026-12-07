@@ -26,6 +26,8 @@ Snapshot 2 (incremental):
                 Reuse blocks from Snapshot1
 ```
 
+![Incremental snapshot storing only changed blocks and sharing the rest with the earlier snapshot](/diagrams/soa-c02-w10-snapshot-incremental.svg)
+
 Here emerges the most common misunderstanding: "If I delete Snapshot 1, doesn't Snapshot 2 break?" No, it doesn't. When you delete a snapshot, EBS **deletes only blocks no other snapshot references.** Deleting Snapshot 1 keeps A1, B1, D1 alive because Snapshot 2 still references them; only C1 and E1, which Snapshot 1 alone owned, are removed. To the user, each snapshot appears as an independent full backup, but internally it's a pointer graph sharing blocks.
 
 > 💡 **Related Theory**: This block-sharing structure is identical to the **persistent data structure** concept from functional programming. When adding an element to a list, instead of copying everything, only the changed part is rebuilt while the rest reuse existing nodes (structural sharing). Git commits work the same way—each commit appears to be a complete tree snapshot, but unchanged files and directories (blob and tree objects) directly reference the previous commit's objects by SHA hash. EBS Snapshot, Git, ZFS snapshots, and copy-on-write filesystems all represent variations of one principle: "write only changes, share the rest."

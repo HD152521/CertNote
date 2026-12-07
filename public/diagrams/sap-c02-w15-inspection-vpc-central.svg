@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="tbzhcp dbzhcp">
+<title id="tbzhcp">Central inspection with Transit Gateway and an Inspection VPC</title>
+<desc id="dbzhcp">Spoke VPCs and the on-premises network send all traffic to the Transit Gateway. The TGW route tables steer it to an Inspection VPC where AWS Network Firewall, using Suricata-compatible rules, inspects it before it returns through the TGW.</desc>
+<defs>
+<marker id="abzhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gbzhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="obzhcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect class="box" x="20" y="36" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="95" y="66.5" text-anchor="middle">Spoke VPC A</text>
+<rect class="box" x="20" y="106" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="95" y="136.5" text-anchor="middle">Spoke VPC B</text>
+<rect class="box" x="20" y="176" width="150" height="52" rx="6" stroke="#444c56"/>
+<text class="t" x="95" y="206.5" text-anchor="middle">On-premises</text>
+<rect class="box" x="260" y="66" width="140" height="130" rx="6" stroke="#f0a35e"/>
+<text class="t" x="330" y="118.5" text-anchor="middle">Transit Gateway</text>
+<text class="m" x="330" y="135.5" text-anchor="middle">route tables</text>
+<text class="m" x="330" y="152.5" text-anchor="middle">steer traffic</text>
+<path class="ln" d="M170 62 L258 81" stroke="#6cb6ff" marker-end="url(#abzhcp)"/>
+<path class="ln" d="M170 132 L258 131" stroke="#6cb6ff" marker-end="url(#abzhcp)"/>
+<path class="ln" d="M170 202 L258 150" stroke="#6cb6ff" marker-end="url(#abzhcp)"/>
+<rect x="500" y="30" width="240" height="200" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.6"/>
+<text class="t" x="514" y="52" style="fill:#8ddb8c">Inspection VPC</text>
+<rect class="box" x="520" y="80" width="200" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="620" y="102.5" text-anchor="middle">Network Firewall</text>
+<text class="m" x="620" y="119.5" text-anchor="middle">Suricata-compatible</text>
+<text class="m" x="620" y="136.5" text-anchor="middle">rules, IDS / IPS</text>
+<path class="ln" d="M400 106 L498 106" stroke="#6cb6ff" marker-end="url(#abzhcp)"/>
+<text class="m" x="449" y="98" text-anchor="middle">to inspect</text>
+<path class="ln" d="M498 156 L400 156" stroke="#768390" stroke-dasharray="4 3" marker-end="url(#gbzhcp)"/>
+<text class="m" x="449" y="174" text-anchor="middle">inspected</text>
+</svg>

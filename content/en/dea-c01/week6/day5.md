@@ -19,6 +19,8 @@ This week we looked separately at the layout of an S3-based data lake, Lake Form
 └─ Storage ───────── storage classes · lifecycle · Intelligent-Tiering · versioning
 ```
 
+![Four layers applied at once to one lake table: permissions, table format, layout, and storage](/diagrams/dea-c01-w6-lake-four-layers.svg)
+
 | Layer | Question it asks | This week's tools | If chosen wrongly |
 |------|------|------|------|
 | Layout | How little can a query be made to read | Zones, partitions, columnar formats, compaction | Full scans, small file explosion |

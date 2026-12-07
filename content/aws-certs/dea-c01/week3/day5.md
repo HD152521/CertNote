@@ -40,6 +40,8 @@
    └─→ 실패 레코드 → (Day2) SQS DLQ / OnFailure destination
 ```
 
+![RDS 변경이 DMS와 Kinesis를 거쳐 Firehose·S3 배치 경로와 Flink 실시간 경로로 갈라지는 한 파이프라인](/diagrams/dea-c01-w3-ingestion-pipeline.svg)
+
 이 그림 안에 이번 주 전부가 들어 있다. DMS가 운영 DB의 변경을 무중단으로 캡처(Day3)하고, Kinesis가 순서를 보장하며 받아(Day2), 한쪽은 S3로 적재(배치)하고 한쪽은 Flink로 실시간 집계(Day1)한다 — 전형적인 Lambda 아키텍처(Day4)다. 처리 실패는 DLQ로 격리되고(Day2), 컴포넌트들은 스트림/큐로 느슨하게 결합된다(Day4).
 
 이 파이프라인은 데이터 엔지니어링의 두 가지 불변 원칙을 보여준다. 첫째, **원본 보존(immutable raw)** — S3 raw 레이어는 절대 수정하지 않고, 잘못은 재처리로 바로잡는다. 둘째, **단일 진실 공급원(single source of truth)에서의 다중 뷰** — 같은 데이터를 배치 뷰와 실시간 뷰로 각자 재구성한다. 수집 설계의 견고함은 이 두 원칙을 지키는 데서 나온다.

@@ -12,6 +12,8 @@
 
 Yesterday we examined the distribution of a single variable. Today we look at **relationships between variables**. Do two variables move together? If so, how strongly and in which direction? And the most dangerous question of all: just because they move together, is one the **cause** of the other?
 
+![Scatter plot shapes for r = +1, 0, -1 and a monotonic curve.](/diagrams/mls-c01-w5-correlation-scatter-patterns.svg)
+
 MLS-C01 Domain 2 treats correlation analysis as a core EDA tool. Correlation drives feature selection, multicollinearity diagnosis, and the judgment "should I include this feature?" But **confusing correlation with causation** is the costliest mistake in data science.
 
 A **correlation coefficient** quantifies how much two variables change together. Each type differs in what it measures and what it assumes.

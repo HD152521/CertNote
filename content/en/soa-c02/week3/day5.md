@@ -165,6 +165,8 @@ When actual incidents occur, the order in which to use CloudWatch tools is organ
 6. Synthetics Canary results → check user endpoint availability status
 ```
 
+![Incident tool order from Composite Alarm to Dashboard, ServiceLens, X-Ray, logs and Canary, broad to narrow](/diagrams/soa-c02-w3-incident-flow.svg)
+
 > 💡 **Related Theory**: This response order is a "Breadth-First Search → Depth-First" strategy. Start wide (dashboard, entire service map), then narrow scope (specific service Trace) and dig deep (Subsegment, logs). This is the core of "structured troubleshooting" recommended by Google SRE: from symptom to cause, from broad hypotheses to narrow ones.
 
 ---

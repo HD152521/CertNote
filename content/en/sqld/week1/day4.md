@@ -35,6 +35,8 @@ The phrase "in meaning" is important. The order date `2026-11-03` can be split i
                                                        ↑ Attribute value
 ```
 
+![In the Order entity table, a row is an instance, a column name is an attribute, and one cell holds one attribute value](/diagrams/en/sqld-w1-entity-attribute-structure.svg)
+
 - The last rule is the **atomic value** principle. Only one value goes into a cell.
 - If a customer has three contact numbers (home, mobile, work), you don't put all three into a single `contact` cell. Either split contacts out into a separate entity, or, if their meanings differ, split them into three attributes. This judgment leads into first normal form (Week 2).
 

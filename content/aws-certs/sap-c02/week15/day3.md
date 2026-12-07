@@ -35,6 +35,8 @@ PCI DSS는 **카드 번호(PAN)를 저장할 때 반드시 암호화·토큰화�
 
 금융은 "모든 트래픽을 검사하라"고 요구한다. 이를 구현하는 패턴이 **Transit Gateway + Inspection VPC + Network Firewall**다. 모든 스포크 VPC와 온프레 트래픽이 TGW를 거쳐 중앙 Inspection VPC로 모이고, 거기서 **AWS Network Firewall**이 IDS/IPS·도메인 필터링·TLS 검사를 수행한 뒤 다시 목적지로 라우팅된다.
 
+![Transit Gateway가 스포크 VPC와 온프레미스의 모든 트래픽을 Inspection VPC의 Network Firewall로 보내 검사한 뒤 되돌려 보내는 중앙 검사 구조](/diagrams/sap-c02-w15-inspection-vpc-central.svg)
+
 Network Firewall의 엔진은 오픈소스 IDS/IPS인 **Suricata**의 룰 문법을 그대로 쓴다 — 그래서 기존 보안팀의 Suricata 시그니처를 재사용할 수 있다. 이 중앙 집중 검사 모델은 네트워크 설계의 **hub-and-spoke + service insertion** 패턴으로, 모든 east-west(VPC 간)·north-south(인터넷) 트래픽을 단일 검사 지점으로 강제한다. 분산 방화벽(각 VPC마다 따로)보다 운영·일관성·감사가 쉽다. WA Security 기둥의 "모든 계층에서 보호 적용"과 NIST SC-7(경계 보호)을 중앙화로 구현한 것이다. 시험에서 "모든 VPC 트래픽을 한 곳에서 IDS/IPS·검사"가 보이면 Inspection VPC + Network Firewall이다.
 
 TGW가 트래픽을 Inspection VPC로 우회시키는 메커니즘은 **TGW 라우팅 테이블의 의도적 비대칭 설계**다. 스포크 VPC의 TGW 라우팅 테이블은 모든 목적지(0.0.0.0/0 포함)를 Inspection VPC 어태치먼트로 보내고, Inspection VPC는 검사 후 적절한 목적지 라우팅 테이블로 되돌린다 — 이를 **appliance mode**로 켜야 같은 흐름의 양방향 패킷이 동일한 Network Firewall 엔드포인트(AZ)로 가서 상태 추적(stateful inspection)이 깨지지 않는다. 시험에서 "Inspection VPC인데 비대칭 라우팅으로 연결이 끊긴다"가 보이면 TGW appliance mode 누락이 원인이다.

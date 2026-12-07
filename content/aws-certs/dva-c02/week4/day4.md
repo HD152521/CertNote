@@ -38,6 +38,8 @@ API Gateway WebSocket API는 이 프로토콜을 완전 관리형으로 구현�
 
 WebSocket API의 모든 이벤트는 세 가지 시스템 라우트와 사용자 정의 라우트로 처리된다.
 
+![WebSocket API의 연결, 메시지, 종료 세 단계에서 $connect·라우트·$disconnect와 Lambda가 하는 일](/diagrams/dva-c02-w4-websocket-lifecycle.svg)
+
 ```
 연결 수립:
 클라이언트 ──wss://── API Gateway

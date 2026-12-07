@@ -317,6 +317,8 @@ Internal behavior: on the first invocation, it stores the event ID (by default a
 | Max delivery size | 6MB (sync) | 256KB (async) | Batch size limit |
 | DLQ applies | ❌ | ✅ Lambda DLQ | SQS's own DLQ |
 
+![A comparison of who invokes and who retries in synchronous, asynchronous and event source mapping invocations](/diagrams/dva-c02-w3-invocation-models.svg)
+
 ## Wrapping Up
 
 Lambda's three invocation styles — synchronous, asynchronous, and ESM — each have a different reliability model. Synchronous is simple but the caller is responsible for all error handling. Asynchronous is highly durable but requires idempotency. ESM is convenient with managed polling but you must understand mechanisms like Kinesis's shard block and SQS's visibility timeout. Clearly distinguish these differences and you can immediately answer operational questions like "why is this SQS message being processed repeatedly?" or "why are Kinesis records piling up?"

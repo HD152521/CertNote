@@ -49,6 +49,8 @@ The common keyword for this week's services is "Managed." AWS takes on operation
 
 All four are for "storing data," but the shape and purpose of the data differ.
 
+![A map for choosing among RDS/Aurora, DynamoDB, ElastiCache and Redshift by the nature of the data](/diagrams/en/clf-c02-w3-db-selection-map.svg)
+
 | Item | RDS | Aurora | DynamoDB | Redshift |
 |------|-----|--------|----------|----------|
 | Type | Relational (SQL) | Relational (SQL) | NoSQL (key-value/document) | Data warehouse |

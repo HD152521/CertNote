@@ -59,6 +59,8 @@ Week 11에서 다룬 도구들 — Compute Optimizer, Trusted Advisor, Cost Expl
         SP·RI Utilization·Coverage 점검
 ```
 
+![Right Sizing, 약정, 변동 워크로드, 지속 모니터링 순서의 비용 최적화 4단계](/diagrams/soa-c02-w11-cost-order.svg)
+
 **1단계가 반드시 먼저인 이유**는 약정이 비가역적이기 때문이다. m5.4xlarge가 사실 m5.large면 충분한데, Right Sizing 없이 이 큰 인스턴스에 3년 Standard RI를 걸면, 1년 뒤 다운사이즈하고 싶어도 약정에 묶여 못 줄인다. 먼저 적정 크기를 찾고 나서, 그 적정 크기의 baseline에 약정을 거는 것이 순서다. 약정은 "이미 최적화된 크기"를 깎는 마지막 단계지 첫 단계가 아니다.
 
 > ⚠️ **함정**: Right Sizing과 약정의 순서를 뒤집는 실수 외에, "약정을 baseline 이상으로 거는" 실수도 흔하다. 트래픽이 출렁이는 워크로드의 피크에 맞춰 약정하면, 골짜기 시간엔 약정의 상당 부분을 안 쓰고도 돈을 낸다(낮은 Utilization). 약정은 항상 "그래프의 바닥선(절대 안 줄어드는 부분)"에만 걸고, 그 위는 On-Demand·Spot으로 받친다. 시험에서 "변동성 큰 워크로드 + 비용 절감"이면 Standard RI 풀 약정은 오답일 가능성이 높고, Compute SP(baseline) + Spot(변동) 조합이 정답 방향이다.

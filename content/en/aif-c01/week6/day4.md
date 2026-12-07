@@ -113,6 +113,8 @@ Options: (a) Pretrain a model from scratch
 5) Answer: (c)
 ```
 
+![The five steps of solving the hospital chatbot question: read, identify type, eliminate, compare the last two, answer](/diagrams/en/aif-c01-w6-elimination-steps.svg)
+
 - Step 2 is the key. Once the type is decided, the elimination in step 3 is almost mechanical.
 - In step 4, the remaining two are usually "both possible". The correct answer is **the one that meets more of the conditions**. The question asks "most suitable", not "possible".
 

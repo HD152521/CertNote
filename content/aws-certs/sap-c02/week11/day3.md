@@ -89,6 +89,8 @@ Config와 CloudTrail은 "무엇을 기록하나"가 근본적으로 다르다. *
    기반 데이터: Config(설정 변경) + CloudTrail/Lake(API 로그)
 ```
 
+![GuardDuty·Inspector·Macie·IAM Access Analyzer 결과가 Security Hub로 모이고, Detective·EventBridge·Audit Manager가 조사·대응·증거 수집을 맡으며 Config와 CloudTrail이 기반 데이터를 제공](/diagrams/sap-c02-w11-soc-architecture.svg)
+
 ## 정리
 
 통합 관제는 "현재 · 과거 · 증명"의 세 시제다 — **Security Hub**는 **현재** 보안 자세를 표준(CIS·PCI·NIST)으로 점검하고 모든 Finding을 ASFF로 통합하며, **Detective**는 **과거** 사건을 그래프로 추적해 근본 원인을 조사하고, **Audit Manager**는 컴플라이언스 준수를 **증명**할 증거를 자동 수집한다. 이 모두의 데이터 근간은 Config(설정 평가)와 CloudTrail(API 로그)이며, Security Hub의 표준 점검 다수가 Config Rule로 구현된다.

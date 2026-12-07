@@ -107,6 +107,8 @@ post_build:
 | `env.parameter-store` | SSM Parameter Store | 로그에 노출 안 됨 | `ssm:GetParameter` |
 | `env.secrets-manager` | Secrets Manager | 로그에 절대 노출 안 됨 | `secretsmanager:GetSecretValue` + `kms:Decrypt` |
 
+![buildspec env 블록의 세 가지 값 출처(variables·parameter-store·secrets-manager)와 필요한 권한](/diagrams/dop-c02-w3-buildspec-env-sources.svg)
+
 ```yaml
 env:
   parameter-store:

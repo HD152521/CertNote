@@ -24,6 +24,8 @@ Origin Shield — optional additional cache tier (1 specific AWS region)
 Origin (S3, ALB, API Gateway, Custom HTTP, etc.)
 ```
 
+![The cache layers a request passes: Edge Location, Regional Edge Cache, optional Origin Shield and then the origin](/diagrams/sap-c02-w5-cloudfront-cache-layers.svg)
+
 **Why are these tiers critical?** Without Origin Shield, all 400 PoPs call Origin directly, causing 400 requests to flood Origin on simultaneous Cache Miss. Origin Shield acts as additional caching layer, reducing Origin load up to 99%. This is why global services use Origin Shield.
 
 > 💡 **Related Theory**: Cache Stampede (Thundering Herd) problem. When popular cache item expires simultaneously, many requests flood Origin. Solutions: (1) Cache-Control stale-while-revalidate: serve stale response after expiration while revalidating in background. (2) Request Collapsing: CloudFront collapses simultaneous Cache Miss into "single Origin request" (default behavior). (3) Origin Shield absorbs regional Cache Miss at one layer.

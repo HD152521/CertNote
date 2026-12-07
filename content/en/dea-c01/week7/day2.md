@@ -28,6 +28,8 @@ LOCATION 's3://datalake-clean/orders/';
 - Query results are saved as files in the **S3 result location** you specify. Storage charges accumulate on the result bucket too, so set a lifecycle expiration rule.
 - Queries run within the account's concurrent query quota, and wait if they exceed it. DML queries have an execution time limit.
 
+![Athena query reads the Glue catalog schema, scans S3 data in place, and writes results to S3](/diagrams/dea-c01-w7-athena-model.svg)
+
 ### Billing Structure
 
 | Item | Details |

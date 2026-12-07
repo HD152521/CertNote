@@ -44,6 +44,8 @@ Root
  └── OU: Suspended (accounts pending closure)
 ```
 
+![Organizations structure with the Management Account and the Security, Infrastructure, Workloads, Sandbox, PolicyStaging and Suspended OUs under the Root](/diagrams/sap-c02-w2-org-ou-structure.svg)
+
 - **Management Account**: The billing account that created the Organization. No workload deployment (security·isolation).
 - **Member Account**: Regular accounts that live inside OUs.
 - **OU (Organizational Unit)**: Container for accounts. Maximum 5 levels of nesting.

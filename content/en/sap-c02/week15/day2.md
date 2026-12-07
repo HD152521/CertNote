@@ -26,6 +26,8 @@ If you truly need relational, use **Aurora Serverless v2**. The difference betwe
 
 Lambda's scaling looks unlimited, but there are two practical walls: the **concurrency limit** and **cold starts**.
 
+![The serverless stack (CloudFront plus S3, API Gateway, Lambda, DynamoDB) and the limits hit at 100x scale: Lambda concurrency and cold starts, DynamoDB hot partitions](/diagrams/sap-c02-w15-serverless-stack-walls.svg)
+
 Lambda starts an execution environment per request. The number of requests being processed at the same moment is the concurrency, and there is a default concurrency limit per account per Region (usually 1,000, can be raised). If a 100x surge exceeds this limit, it is throttled. Also, the delay for runtime initialization and code loading when a new execution environment is first started is the **cold start**; with heavy runtimes such as Java/.NET it can be hundreds of ms to several seconds.
 
 A cold start is essentially the cost of **simulating a stateless function on stateful infrastructure**. Lambda reuses an environment for a while after use (warm) and reclaims it when idle; this reclaim-and-recreate cycle is the root of cold starts. To reduce it, AWS introduced **Provisioned Concurrency** (pre-warming environments, which incurs cost) and, in 2022, **SnapStart** (takes a snapshot of a Java function's initialization in advance and restores it, using the snapshot feature of the Firecracker microVM). Firecracker is a lightweight virtualization technology that AWS open-sourced in 2018 and is the isolation foundation of Lambda and Fargate. On the exam, if you see "latency SLA violated because of Lambda cold starts," the answer is Provisioned Concurrency (or SnapStart for Java).

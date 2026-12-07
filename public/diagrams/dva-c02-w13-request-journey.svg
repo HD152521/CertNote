@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dva13req-t dva13req-d">
+<title id="dva13req-t">One request through the DVA-C02 core services</title>
+<desc id="dva13req-d">A client request passes API Gateway, where authentication, caching, throttling and transformation happen, then the Lambda execution environment, which goes through INIT, INVOKE and SHUTDOWN, then the data store using the function execution role. IAM and STS are involved at every arrow. The API Gateway integration timeout is shorter than the Lambda maximum timeout, so the shorter limit wins.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva13req-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bn" x="20" y="60" width="120" height="60" rx="6"/>
+<text x="80" y="94" text-anchor="middle" class="l">Client</text>
+<rect class="bb" x="210" y="60" width="170" height="60" rx="6"/>
+<text x="295" y="85.5" text-anchor="middle" class="l">API Gateway</text>
+<text x="295" y="102.5" text-anchor="middle" class="m">auth, cache, throttle</text>
+<rect class="bo" x="450" y="60" width="140" height="60" rx="6"/>
+<text x="520" y="85.5" text-anchor="middle" class="l">Lambda</text>
+<text x="520" y="102.5" text-anchor="middle" class="m">INIT, INVOKE</text>
+<rect class="bg" x="630" y="60" width="110" height="60" rx="6"/>
+<text x="685" y="85.5" text-anchor="middle" class="l">Data store</text>
+<text x="685" y="102.5" text-anchor="middle" class="m">DynamoDB, S3</text>
+<line x1="140" y1="90" x2="210" y2="90" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13req-an)"/>
+<line x1="380" y1="90" x2="450" y2="90" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13req-an)"/>
+<line x1="590" y1="90" x2="630" y2="90" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13req-an)"/>
+<text x="175" y="54" text-anchor="middle" class="l">1</text>
+<text x="415" y="54" text-anchor="middle" class="l">2</text>
+<text x="610" y="54" text-anchor="middle" class="l">3</text>
+<rect class="bn dd" x="210" y="20" width="530" height="24" rx="6"/>
+<text x="475" y="36" text-anchor="middle" class="l">IAM / STS involved at every arrow</text>
+<text x="20" y="170" text-anchor="start" class="m">1 Authentication: None, IAM SigV4, Lambda Authorizer, Cognito, JWT</text>
+<text x="20" y="192" text-anchor="start" class="m">2 Transform: AWS_PROXY passes the whole request as the event</text>
+<text x="20" y="214" text-anchor="start" class="m">3 Access: the execution role gives the function its AWS permission</text>
+<text x="20" y="250" text-anchor="start" class="l">Timeout budget: the API Gateway integration limit (default 29 s) is shorter</text>
+<text x="20" y="272" text-anchor="start" class="l">than the Lambda maximum (900 s), so the shorter limit decides</text>
+</svg>

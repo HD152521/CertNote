@@ -85,6 +85,8 @@ What is the data?
     └─ A class for every pixel                        → Semantic Segmentation
 ```
 
+![A decision tree that picks a built-in algorithm such as XGBoost, Linear Learner, K-Means, DeepAR, BlazingText or Image Classification by data type, labels and goal.](/diagrams/mla-c01-w4-algorithm-tree.svg)
+
 ## XGBoost and Linear Learner
 
 **XGBoost** is a gradient boosting tree algorithm and is effectively the default choice for classification and regression on structured (tabular) data. It is powerful in practice thanks to missing-value handling, capturing non-linear relationships, and providing feature importance.

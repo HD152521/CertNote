@@ -143,6 +143,8 @@ AWS 에서는 **Guardrails for Amazon Bedrock** 이 유해 주제 차단, 민감
 | Amazon Macie | S3 의 **민감 데이터** | 개인정보가 어디에 저장돼 있나 |
 | SageMaker Model Monitor | 배포된 **모델의 품질** | 데이터나 성능이 학습 때와 달라졌나 |
 
+![CloudTrail·CloudWatch·Config·Inspector·Trusted Advisor·Artifact·Macie·Model Monitor 가 각각 무엇을 보고 어떤 질문에 답하는지](/diagrams/aif-c01-w6-service-watch-map.svg)
+
 - Bedrock 호출에서 CloudTrail 이 남기는 것은 "누가 어떤 모델을 호출했나"다. 프롬프트와 응답의 내용까지 남기려면 Bedrock 의 모델 호출 로깅을 따로 켜야 한다(기본은 꺼져 있다).
 
 ## 가치 판단 문제를 푸는 다섯 원칙

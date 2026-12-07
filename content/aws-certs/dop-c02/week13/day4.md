@@ -30,6 +30,8 @@ FIS 실험을 설계할 때 따를 원칙이다.
 
 FIS는 **Experiment Template**을 정의하고 실행한다. 템플릿은 세 요소로 이루어진다. **Targets**(어디에), **Actions**(무엇을), **Stop Conditions**(언제 멈출지)다.
 
+![FIS 실험 템플릿의 Targets, Actions, Stop Conditions 와 알람에 의한 중단](/diagrams/dop-c02-w13-fis-experiment.svg)
+
 지원하는 주요 장애는 다음과 같다.
 
 | 분류 | Action 예시 |

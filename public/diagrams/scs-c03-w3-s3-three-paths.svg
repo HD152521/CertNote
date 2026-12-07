@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 365" width="760" height="365" role="img" aria-labelledby="scsc03w3s3threepathst scsc03w3s3threepathsd">
+<title id="scsc03w3s3threepathst">Three ways an EC2 instance can reach S3</title>
+<desc id="scsc03w3s3threepathsd">Path A goes through NAT, the internet gateway and the internet to the public S3 endpoint; path B uses a Gateway endpoint route to a prefix list; path C uses an Interface endpoint with a private IP ENI. Only the private IP of C is reachable from on-premises.</desc>
+<defs><marker id="scsc03w3s3threepathsmn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="scsc03w3s3threepathsmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="scsc03w3s3threepathsmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="363" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="130" width="95" height="90" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="67.5" y="171" text-anchor="middle" class="t" style="font-size:13px">EC2</text>
+<text x="67.5" y="188" text-anchor="middle" class="m">app subnet</text>
+<text x="150" y="40" text-anchor="start" class="t" style="fill:#768390;font-size:13px">A  Via internet: destination = public IP</text>
+<rect x="150" y="52" width="130" height="46" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="215" y="79.5" text-anchor="middle" class="t" style="font-size:13px">NAT</text>
+<line x1="280" y1="75" x2="300" y2="75" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmn)"/>
+<rect x="300" y="52" width="130" height="46" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="365" y="79.5" text-anchor="middle" class="t" style="font-size:13px">IGW</text>
+<line x1="430" y1="75" x2="450" y2="75" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmn)"/>
+<rect x="450" y="52" width="130" height="46" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="515" y="79.5" text-anchor="middle" class="t" style="font-size:13px">Internet</text>
+<line x1="580" y1="75" x2="600" y2="75" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmn)"/>
+<rect x="600" y="52" width="130" height="46" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="665" y="79.5" text-anchor="middle" class="t" style="font-size:13px">S3 (public)</text>
+<line x1="115" y1="175" x2="148" y2="75" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmn)"/>
+<text x="150" y="150" text-anchor="start" class="t" style="fill:#8ddb8c;font-size:13px">B  Gateway endpoint: destination = route</text>
+<rect x="150" y="162" width="130" height="46" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="215" y="189.5" text-anchor="middle" class="t" style="font-size:13px">Route: pl-xxxx</text>
+<line x1="280" y1="185" x2="300" y2="185" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmg)"/>
+<rect x="300" y="162" width="130" height="46" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="365" y="189.5" text-anchor="middle" class="t" style="font-size:13px">vpce</text>
+<line x1="430" y1="185" x2="450" y2="185" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmg)"/>
+<rect x="450" y="162" width="130" height="46" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="515" y="189.5" text-anchor="middle" class="t" style="font-size:13px">AWS backbone</text>
+<line x1="580" y1="185" x2="600" y2="185" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmg)"/>
+<rect x="600" y="162" width="130" height="46" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="665" y="189.5" text-anchor="middle" class="t" style="font-size:13px">S3</text>
+<line x1="115" y1="175" x2="148" y2="185" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmg)"/>
+<text x="150" y="260" text-anchor="start" class="t" style="fill:#f0a35e;font-size:13px">C  Interface endpoint: destination = private IP</text>
+<rect x="150" y="272" width="130" height="46" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="215" y="299.5" text-anchor="middle" class="t" style="font-size:13px">DNS: private IP</text>
+<line x1="280" y1="295" x2="300" y2="295" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmo)"/>
+<rect x="300" y="272" width="130" height="46" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="365" y="299.5" text-anchor="middle" class="t" style="font-size:13px">ENI (sg-vpce)</text>
+<line x1="430" y1="295" x2="450" y2="295" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmo)"/>
+<rect x="450" y="272" width="130" height="46" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="515" y="299.5" text-anchor="middle" class="t" style="font-size:13px">AWS backbone</text>
+<line x1="580" y1="295" x2="600" y2="295" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmo)"/>
+<rect x="600" y="272" width="130" height="46" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="665" y="299.5" text-anchor="middle" class="t" style="font-size:13px">Service</text>
+<line x1="115" y1="175" x2="148" y2="295" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w3s3threepathsmo)"/>
+<text x="380" y="355" text-anchor="middle" class="m">On-premises (DX/VPN) can reach only private IPs: path C</text>
+</svg>

@@ -53,6 +53,8 @@ If you try to organize a long scenario purely in your head, by line 5 you've for
 └─────────────────────────────────────────────────────────┘
 ```
 
+![Flow of the five boxes WHO, WHAT, WHY, CONSTRAINTS and KEYWORD, where the last box (KEYWORD) decides the answer](/diagrams/sap-c02-w1-scenario-5step-flow.svg)
+
 Of these five boxes, the most important is **#5 KEYWORD**. Nearly all four choices on a Pro question "will work." The differences lie in the magnitude of operational overhead, the magnitude of cost, the degree of resilience, and whether regulations are satisfied. Catching the adjectives and adverbs in the scenario's final sentence is 90% of getting the answer right.
 
 ### Dictionary of Frequently Appearing Keywords

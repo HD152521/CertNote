@@ -94,6 +94,8 @@ Agent가 S3에서 배포 번들(zip)을 다운로드하는 권한이다. 이 권
 
 AppSpec Hook은 배포의 각 단계에서 사용자 스크립트를 실행한다. 순서가 고정되어 있고, 각 Hook의 목적이 다르다.
 
+![EC2·온프레미스 AppSpec Hook 이벤트 순서(자동 단계와 사용자 스크립트 단계 구분)](/diagrams/dop-c02-w4-appspec-hook-order.svg)
+
 ```
 EC2/On-Premises AppSpec Hook 실행 순서
 ================================================

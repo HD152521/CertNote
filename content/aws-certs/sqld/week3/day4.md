@@ -20,6 +20,8 @@
 | `COALESCE(a, b, c, …)` | 처음으로 NULL 이 아닌 값 | `COALESCE(NULL, NULL, 3)` → 3 |
 | `ISNULL(a, b)` | SQL Server 의 NVL | Oracle 에는 없다 |
 
+![NVL, NVL2, NULLIF, COALESCE 가 NULL 을 처리하는 규칙과 예](/diagrams/sqld-w3-null-functions.svg)
+
 ### NVL — NULL 을 기본값으로
 
 ```sql

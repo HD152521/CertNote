@@ -38,6 +38,8 @@ git config --global credential.UseHttpPath true
 
 The point where CodeCommit **decisively differs** from GitHub is that **all repository events are natively published to EventBridge by default**. GitHub requires separate webhook setup, you must operate a webhook reception endpoint, and you implement retry, signature verification, and deduplication yourself. CodeCommit delegates that work to EventBridge.
 
+![CodeCommit repository events flow through EventBridge rules to start CodeBuild, CodePipeline or Lambda](/diagrams/dop-c02-w2-codecommit-eventbridge.svg)
+
 The types of events published are:
 
 | Event Type | Occurrence | Key detail fields |

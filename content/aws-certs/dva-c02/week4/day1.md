@@ -89,6 +89,8 @@ API (MyShopAPI)
    - 클라이언트에게 최종 응답 전달
 ```
 
+![API Gateway REST API 요청이 지나는 6단계와 오류 코드가 나오는 위치(메서드 요청 4xx, 백엔드 5xx)](/diagrams/dva-c02-w4-apigw-request-path.svg)
+
 이 6단계를 이해하면 API Gateway 트러블슈팅이 쉬워진다.
 - 401/403이 나오면 → [2] 인증 계층 확인
 - 400이 나오면 → [2] 요청 검증 실패 (파라미터 / 모델)

@@ -252,6 +252,8 @@ UPDATE_COMPLETE ──(delete-stack)──► DELETE_IN_PROGRESS ──► DELET
                                                              └── retain 옵션으로 문제 리소스 제외 후 재삭제
 ```
 
+![생성, 업데이트, 삭제 각 단계의 CloudFormation 스택 상태 전이와 실패 시 이동 경로](/diagrams/soa-c02-w6-stack-lifecycle.svg)
+
 **중요 상태 설명:**
 
 | 상태 | 원인 | 운영자 조치 |

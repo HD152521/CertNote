@@ -18,6 +18,8 @@ Bedrock's core value proposition rests on three pillars. First: **multi-vendor**
 
 RAG's core challenge: "how do we quickly find documents semantically close to the question?" To do this, text is converted to **embeddings** — high-dimensional vectors (typically 384–1536 dimensions) capturing meaning. "Dog" and "canine" are close in vector space; "dog" and "stock" are far apart. Semantic similarity between two texts is measured by **cosine similarity** (cosine of the angle between vectors). Smaller angles (cosine closer to 1) mean more similar meaning.
 
+![The two RAG phases: documents are chunked, embedded and stored in a vector DB; a question is embedded with the same model, Top-K chunks are retrieved and added to the LLM prompt](/diagrams/sap-c02-w10-rag-flow.svg)
+
 RAG splits into two stages:
 
 **Indexing (prep phase)**: Split internal documents into appropriately-sized **chunks** (e.g., paragraph-level, 500 tokens), vectorize each chunk with an embedding model, and store the vectors in a **vector DB**.

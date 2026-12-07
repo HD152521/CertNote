@@ -141,6 +141,8 @@ AWS는 수백 개의 미리 만든 Automation Document를 제공한다. 흔한 �
 
 어제 본 EventBridge가 "무슨 일이 일어났는가"를 감지하면, SSM Automation이 "그래서 무엇을 할 것인가"를 실행한다. 이 둘을 잇는 것이 자동 인시던트 대응의 핵심 패턴이다.
 
+![GuardDuty 탐지가 EventBridge 규칙을 거쳐 자동 격리와 사람 승인 종료로 이어지는 흐름](/diagrams/dop-c02-w12-detect-to-automation.svg)
+
 ```json
 // EventBridge Rule: GuardDuty 고위험 탐지
 {

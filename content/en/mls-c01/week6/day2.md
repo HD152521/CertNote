@@ -12,6 +12,8 @@
 
 Building on yesterday's mapping table, today we dig deep into the four most common **tabular data** algorithms. These are core builtins within the exam scope, and the key is to distinguish which problem each one fits, its input formats, and its key hyperparameters.
 
+![For tabular data: nonlinear means XGBoost, huge linear means Linear Learner, nearest cases means KNN, no labels means K-Means; only XGBoost needs no scaling.](/diagrams/mls-c01-w6-tabular-algorithm-tree.svg)
+
 | Algorithm | Type | Scaling | Input format | Strength | Question signal |
 |------|------|------|------|------|------|
 | XGBoost | Supervised (classification/regression) | Not needed | CSV, libsvm, Parquet, RecordIO-protobuf | Best for tabular data, nonlinearity and interactions | "tabular / high accuracy / Kaggle-style" |

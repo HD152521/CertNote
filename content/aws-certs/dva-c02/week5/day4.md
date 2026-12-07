@@ -172,6 +172,8 @@ S3 Select로 필요한 행만 추출하면, 100GB 파일을 전부 내려받아 
 
 정적 웹사이트나 다운로드 파일을 CloudFront를 통해 배포할 때, S3 버킷을 퍼블릭으로 열면 CloudFront를 우회한 직접 접근이 가능해진다. OAC(Origin Access Control)는 CloudFront만 S3에 접근할 수 있게 제한하는 메커니즘이다.
 
+![CloudFront가 OAC로 서명해 비공개 S3 버킷에 접근하고, 버킷 정책이 해당 배포만 허용해 직접 URL 접근은 403이 되는 구조](/diagrams/dva-c02-w5-cloudfront-oac.svg)
+
 | 항목 | OAI (구방식) | OAC (신방식, 권장) |
 |------|------------|-----------------|
 | 출시 | 2020년 이전 | 2022년 |

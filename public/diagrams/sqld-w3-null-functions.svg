@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="nfn-t nfn-d">
+<title id="nfn-t">NVL, NVL2, NULLIF and COALESCE</title>
+<desc id="nfn-d">NVL(a,b) returns b when a is NULL; NVL2(a,b,c) returns b when a is not NULL else c; NULLIF(a,b) returns NULL when a equals b; COALESCE returns the first non-NULL argument.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
+<rect x="20" y="16" width="350" height="98" rx="8" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="36" y="44" text-anchor="start">NVL(a, b)</text>
+<text class="m" x="36" y="64" text-anchor="start">a is NULL → b, else a</text>
+<text class="c" x="36" y="96" text-anchor="start">NVL(NULL, 0)</text>
+<text class="t" x="280" y="96" text-anchor="middle">→</text>
+<text class="t" x="320" y="96" text-anchor="middle" style="fill:#6cb6ff">0</text>
+<rect x="390" y="16" width="350" height="98" rx="8" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="406" y="44" text-anchor="start">NVL2(a, b, c)</text>
+<text class="m" x="406" y="64" text-anchor="start">a not NULL → b, else c</text>
+<text class="c" x="406" y="96" text-anchor="start">NVL2(300, 'Y', 'N')</text>
+<text class="t" x="650" y="96" text-anchor="middle">→</text>
+<text class="t" x="690" y="96" text-anchor="middle" style="fill:#f0a35e">Y</text>
+<rect x="20" y="126" width="350" height="98" rx="8" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="36" y="154" text-anchor="start">NULLIF(a, b)</text>
+<text class="m" x="36" y="174" text-anchor="start">a = b → NULL, else a</text>
+<text class="c" x="36" y="206" text-anchor="start">NULLIF(10, 10)</text>
+<text class="t" x="280" y="206" text-anchor="middle">→</text>
+<text class="t" x="320" y="206" text-anchor="middle" style="fill:#8ddb8c">NULL</text>
+<rect x="390" y="126" width="350" height="98" rx="8" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="406" y="154" text-anchor="start">COALESCE(a, b, …)</text>
+<text class="m" x="406" y="174" text-anchor="start">first non-NULL argument</text>
+<text class="c" x="406" y="206" text-anchor="start">COALESCE(NULL, NULL, 3)</text>
+<text class="t" x="650" y="206" text-anchor="middle">→</text>
+<text class="t" x="690" y="206" text-anchor="middle" style="fill:#6cb6ff">3</text>
+<text class="m" x="380" y="248" text-anchor="middle">SQL Server's NVL equivalent is ISNULL(a, b); Oracle has no ISNULL</text>
+</svg>

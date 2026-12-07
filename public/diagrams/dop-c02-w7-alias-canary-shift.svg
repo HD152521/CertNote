@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 286" width="760" height="286" role="img" aria-labelledby="td73 dd73">
+<title id="td73">CodeDeploy shifting a Lambda alias</title>
+<desc id="dd73">CodeDeploy runs the PreTraffic hook, moves alias live to a weighted split between V6 and V7, monitors a CloudWatch alarm, then sends all traffic to V7 and runs the PostTraffic hook. If the alarm fires, the alias returns to V6.</desc>
+<defs>
+<marker id="ard73" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agd73" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aod73" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ard73)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aod73)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#agd73)}
+  .ln{stroke:#768390;stroke-width:1.3;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="284" rx="8"/>
+<rect class="box" x="20" y="30" width="160" height="70" rx="6" stroke="#444c56"/><text class="t" x="100" y="61.0" text-anchor="middle">Before</text><text class="m" x="100" y="78.0" text-anchor="middle">live → V6 100%</text><path class="go" d="M180 65 H205"/><rect class="box" x="205" y="30" width="160" height="70" rx="6" stroke="#f0a35e"/><text class="t" x="285" y="61.0" text-anchor="middle">PreTraffic hook</text><text class="m" x="285" y="78.0" text-anchor="middle">runs first</text><text class="m" x="285" y="128" text-anchor="middle">pass: continue</text><text class="m" x="285" y="148" text-anchor="middle">fail: stop, keep V6</text><path class="go" d="M365 65 H390"/><rect class="box" x="390" y="30" width="160" height="70" rx="6" stroke="#6cb6ff"/><text class="t" x="470" y="61.0" text-anchor="middle">Weighted shift</text><text class="m" x="470" y="78.0" text-anchor="middle">live: V6 90 / V7 10</text><text class="m" x="470" y="128" text-anchor="middle">monitor alarm</text><path class="go" d="M550 65 H575"/><rect class="box" x="575" y="30" width="160" height="70" rx="6" stroke="#8ddb8c"/><text class="t" x="655" y="61.0" text-anchor="middle">Finish</text><text class="m" x="655" y="78.0" text-anchor="middle">live → V7 100%</text><text class="m" x="655" y="128" text-anchor="middle">PostTraffic hook runs</text><rect class="box" x="455" y="180" width="160" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="535" y="204.0" text-anchor="middle">Alarm fires</text><text class="m" x="535" y="221.0" text-anchor="middle">live → V6 100%</text><path class="og" d="M535 100 V178"/><text class="m" x="380" y="266" text-anchor="middle">Each shift is one update-alias call, so rollback is also just moving the weights back</text>
+</svg>

@@ -8,6 +8,8 @@ Specialty 시험의 진짜 난이도는 "SCP가 뭐냐"가 아니라 "SCP·Bound
 
 한 직원이 멀티 계정 환경에서 S3 객체 하나를 읽으려 할 때, 그 요청은 다음 관문을 모두 통과해야 한다.
 
+![SAML 로그인 사용자의 요청이 STS 임시 자격 증명을 받은 뒤 명시적 Deny 확인과 SCP, 리소스·신원 정책, 경계, 세션 정책, ABAC 조건을 모두 통과해야 S3 객체를 읽는다](/diagrams/scs-c03-w2-request-gates.svg)
+
 ```
 [직원] alice — IdP에서 SAML 로그인 (day4)
    │  PrincipalTag: Team=payments 전달

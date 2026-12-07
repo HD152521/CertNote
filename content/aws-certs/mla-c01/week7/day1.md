@@ -54,6 +54,8 @@ ProcessingStep "EvaluateModel"    (평가)             │
     → Model Registry        (또는 비워 둠)
 ```
 
+![파라미터가 전처리, 학습, 평가 단계로 흘러 ConditionStep이 정확도를 검사해 통과하면 RegisterModel로, 아니면 FailStep으로 갈라진다.](/diagrams/mla-c01-w7-pipeline-dag.svg)
+
 - 왼쪽 위 파라미터들은 **실행 시점에 주입**되어 DAG 전체에 흘러든다.
 - 화살표는 전부 "출력 참조"에서 자동으로 생겼다. 사람이 순서를 적어 넣지 않았다.
 - 조건이 거짓이면 `if_steps` 가지는 통째로 건너뛴다 — 형편없는 모델은 Registry에 닿지 못한다.

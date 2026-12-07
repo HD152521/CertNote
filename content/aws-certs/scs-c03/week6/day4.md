@@ -232,6 +232,8 @@ Macie findings는 두 범주다 — **정책 findings**(버킷이 공개로 바�
      버킷 비공개화는 되돌릴 수 있지만, 객체 삭제는 되돌릴 수 없다 → 삭제는 자동화 금지.
 ```
 
+![Macie finding이 Security Hub 집계와 EventBridge 규칙을 거쳐 Lambda, SNS, Step Functions 대응으로 이어지는 배선](/diagrams/scs-c03-w6-macie-response-wiring.svg)
+
 자동 교정 설계에서 가장 중요한 원칙은 **되돌릴 수 있는 조치만 자동화한다**는 것이다. BPA를 켜는 것은 잘못 발동해도 정책을 다시 열면 되지만, 객체를 삭제하거나 역할을 지우는 조치가 오탐으로 발동하면 그것 자체가 사고가 된다. 위험한 조치는 Step Functions의 승인 단계나 티켓 생성으로 사람을 경유시킨다.
 
 ### 멀티계정에서의 Macie

@@ -315,6 +315,8 @@ The same requirement — "restrict permissions" — has five means. The Pro exam
      (policies of sibling OUs are not inherited)
 ```
 
+![SCPs from Root, Workloads and Prod narrow an account's ceiling by intersection, while the sibling OU's (Sandbox) SCPs do not apply](/diagrams/sap-c02-w2-scp-inheritance-ceiling.svg)
+
 What matters in the figure above is the direction: **"a door that has been closed cannot be opened from below."** No matter how much `Allow: ec2:*` you put in the Prod OU, the Root's Region Deny stays alive. The reason is that an explicit Deny has top priority across the entire IAM evaluation. Conversely, in an Allow-list strategy **every layer must Allow** for a request to pass — if the Root Allows `s3:*` and a child OU Allows only `ec2:*`, then S3 does not work in that child OU's accounts (the intersection is empty). The asymmetry between these two directions is the root cause that makes SCP debugging difficult.
 
 ## Zero-Downtime SCP Rollout: Layering a Deny-list onto a Running Org

@@ -32,6 +32,8 @@
         감사(CloudTrail·CloudWatch·Config) / 생성형 AI 법·윤리
 ```
 
+![원칙, 책임 있는 AI 도구, 보안, 거버넌스로 이어지는 Week 5 의 4단 구조](/diagrams/aif-c01-w5-week-stack.svg)
+
 이 흐름 하나면 Week 5 의 80% 가 복습된다. "원칙 → 도구 → 보안 → 거버넌스"로 점점 구체화·조직화된다고 기억하면 된다.
 
 ## 핵심 용어 빠른 정리

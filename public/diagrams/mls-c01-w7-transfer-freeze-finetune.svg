@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 342" width="760" height="342" role="img" aria-labelledby="tlt tld">
+<title id="tlt">Feature extraction versus fine-tuning</title>
+<desc id="tld">Feature extraction freezes the whole pretrained backbone and trains only a new head. Fine-tuning also trains the last conv block at a low learning rate. Train the head first, then unfreeze gradually.</desc>
+<defs>
+<marker id="tlb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="tlo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="tlg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="tlx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="tlr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="340" rx="8"/>
+<text class="t" x="190" y="32" text-anchor="middle" style="fill:#6cb6ff">Feature extraction</text><text class="m" x="190" y="50" text-anchor="middle">very little data</text><text class="t" x="570" y="32" text-anchor="middle" style="fill:#f0a35e">Fine-tuning</text><text class="m" x="570" y="50" text-anchor="middle">some data</text><rect class="box" x="40" y="66" width="300" height="46" rx="6" stroke="#444c56" stroke-dasharray="5 3"/><text class="t" x="190" y="85" text-anchor="middle">Conv block 1</text><text class="m" x="190" y="102" text-anchor="middle">frozen</text><rect class="box" x="40" y="124" width="300" height="46" rx="6" stroke="#444c56" stroke-dasharray="5 3"/><text class="t" x="190" y="143" text-anchor="middle">Conv block 2</text><text class="m" x="190" y="160" text-anchor="middle">frozen</text><rect class="box" x="40" y="182" width="300" height="46" rx="6" stroke="#444c56" stroke-dasharray="5 3"/><text class="t" x="190" y="201" text-anchor="middle">Conv block 3</text><text class="m" x="190" y="218" text-anchor="middle">frozen</text><rect class="box" x="40" y="240" width="300" height="46" rx="6" stroke="#f0a35e"/><text class="t" x="190" y="259" text-anchor="middle">New dense head</text><text class="m" x="190" y="276" text-anchor="middle">trained</text><rect class="box" x="420" y="66" width="300" height="46" rx="6" stroke="#444c56" stroke-dasharray="5 3"/><text class="t" x="570" y="85" text-anchor="middle">Conv block 1</text><text class="m" x="570" y="102" text-anchor="middle">frozen</text><rect class="box" x="420" y="124" width="300" height="46" rx="6" stroke="#444c56" stroke-dasharray="5 3"/><text class="t" x="570" y="143" text-anchor="middle">Conv block 2</text><text class="m" x="570" y="160" text-anchor="middle">frozen</text><rect class="box" x="420" y="182" width="300" height="46" rx="6" stroke="#f0a35e"/><text class="t" x="570" y="201" text-anchor="middle">Conv block 3</text><text class="m" x="570" y="218" text-anchor="middle">trained at a low learning rate</text><rect class="box" x="420" y="240" width="300" height="46" rx="6" stroke="#f0a35e"/><text class="t" x="570" y="259" text-anchor="middle">New dense head</text><text class="m" x="570" y="276" text-anchor="middle">trained</text><text class="m" x="380" y="324" text-anchor="middle">train the head first, then unfreeze the backbone gradually</text>
+</svg>

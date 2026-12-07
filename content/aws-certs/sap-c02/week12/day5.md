@@ -6,6 +6,8 @@
 
 약정 할인의 본질은 **위험의 이전(risk transfer)**이다. AWS는 데이터센터에 물리 서버를 미리 사다 놓아야 하고(자본 지출 + 재고 위험), 고객이 "1년/3년간 시간당 $X는 반드시 쓰겠다"고 약속하면 그 capacity planning 위험이 줄어든다. 그 대가가 할인이다. 그래서 **약정이 구체적일수록(= AWS의 불확실성을 더 제거할수록) 할인이 크다.** 이것이 금융의 **선도 계약(forward contract)**과 정확히 같은 경제학이다.
 
+![약정 모델의 약정 단위 비교: Savings Plans는 시간당 금액을, Reserved Instances는 특정 인스턴스 구성을 약정한다](/diagrams/sap-c02-w12-commitment-flexibility-spectrum.svg)
+
 | 모델 | 할인 | 유연성 | 약정 단위 | 적합 워크로드 |
 |------|------|--------|------|----------------|
 | Compute Savings Plans | ~66% | ★★★★★ (EC2·Fargate·Lambda 통합) | $/시간 | 다양한 컴퓨팅 워크로드 |

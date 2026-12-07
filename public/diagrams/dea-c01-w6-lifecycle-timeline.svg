@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tletimeline dletimeline">
+<title id="tletimeline">S3 lifecycle rule timeline for the raw prefix</title>
+<desc id="dletimeline">Example rule for the raw prefix: objects start in Standard, move to Standard-IA after 30 days, Glacier after 90 days, Deep Archive after 365 days, and expire after 2555 days. Transitions only go downward and cannot go back up.</desc>
+<defs>
+<marker id="letimelineb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="letimelineg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="letimelineo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="t" x="24" y="34">Example rule: prefix raw/  (age in days since creation)</text>
+<path d="M40 130H730" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<rect class="box" x="40" y="64" width="112" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="96" y="91" text-anchor="middle">Standard</text>
+<rect class="box" x="170" y="64" width="112" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="226" y="91" text-anchor="middle">Standard-IA</text>
+<rect class="box" x="330" y="64" width="112" height="44" rx="6" stroke="#f0a35e"/>
+<text class="t" x="386" y="91" text-anchor="middle">Glacier</text>
+<rect class="box" x="520" y="64" width="112" height="44" rx="6" stroke="#f0a35e"/>
+<text class="t" x="576" y="91" text-anchor="middle">Deep Archive</text>
+<path d="M96 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="96" y="150" text-anchor="middle">day 0</text>
+<path d="M226 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="226" y="150" text-anchor="middle">day 30</text>
+<path d="M386 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="386" y="150" text-anchor="middle">day 90</text>
+<path d="M576 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="576" y="150" text-anchor="middle">day 365</text>
+<rect class="box" x="684" y="64" width="56" height="44" rx="6" stroke="#e5534b"/>
+<text class="t" x="712" y="91" text-anchor="middle">Expire</text>
+<path d="M712 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="712" y="150" text-anchor="middle">day 2555</text>
+<path d="M152 86H168" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#letimelineb)"/>
+<path d="M282 86H328" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#letimelineg)"/>
+<path d="M442 86H518" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#letimelineo)"/>
+<path d="M632 86H682" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#letimelineo)"/>
+<text class="m" x="24" y="206">Waterfall: Standard &gt; Standard-IA &gt; Intelligent-Tiering &gt; One Zone-IA &gt; Glacier Instant</text>
+<text class="m" x="24" y="224">&gt; Glacier Flexible &gt; Deep Archive. Skipping down is allowed; moving back up is not.</text>
+<text class="m" x="24" y="262">Also in this config: clean up incomplete multipart uploads after 7 days.</text>
+</svg>

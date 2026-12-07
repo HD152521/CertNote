@@ -40,6 +40,8 @@ Read
  ⑦ The service decrypts the data with that key
 ```
 
+![Envelope encryption write and read flow from KMS data key generation to decryption](/diagrams/dea-c01-w9-envelope-encryption.svg)
+
 - The KMS key itself never leaves KMS. Only data keys travel in and out.
 - Large data is encrypted with the data key on the service side, so there is no latency or cost from sending the whole dataset to KMS.
 - The KMS permission the reader needs is `kms:Decrypt`, and the writer needs `kms:GenerateDataKey`. "I have S3 permission but can't read an SSE-KMS object" is almost always blocked at step ⑥.

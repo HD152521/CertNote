@@ -159,6 +159,8 @@ OPTIMIZE lake_clean.payments REWRITE DATA USING BIN_PACK;
 VACUUM lake_clean.payments;
 ```
 
+![삭제 요청이 Iceberg 테이블, S3 이전 버전, 원본·격리·백업, 다운스트림 사본에 각각 어떻게 닿아야 하는지](/diagrams/dea-c01-w9-gdpr-erasure-copies.svg)
+
 | 남는 곳 | 조치 |
 |------|------|
 | 삭제 이전 스냅샷과 옛 데이터 파일 | 스냅샷 보존 기간을 줄이고 `VACUUM` |

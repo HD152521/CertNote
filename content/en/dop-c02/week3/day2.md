@@ -14,6 +14,8 @@ Optimizing CodeBuild's build time consists of five layers: (1) compute resource 
 | Local Docker Layer Cache | build host | ❌ (same host only) | ✅ | none |
 | Local Custom Cache | build host | ❌ (same host only) | ✅ | none |
 
+![S3 cache is shared by all builds while local cache is reused only on the same host](/diagrams/dop-c02-w3-cache-modes.svg)
+
 The decisive column in this table is "host-dependent." CodeBuild dynamically spins up a build container on some host each time a request comes in. There is no guarantee the next build lands on the same host. So **local caches only help when consecutive builds happen to be scheduled onto the same host**. The S3 cache always works because it pulls from S3 regardless of which host the build lands on.
 
 ```yaml

@@ -186,6 +186,8 @@ Control Tower가 "1시간 만에 구축한다"는 것의 실체는 아래 배선
   ※ 반대 방향은 존재하지 않는다. Log Archive가 다른 계정을 제어하지 않는다.
 ```
 
+![Management에서 아래로 정책이 내려가고, 멤버 계정의 로그는 Log Archive로, 탐지 결과는 Audit로 모이는 Landing Zone 배선](/diagrams/sap-c02-w2-landing-zone-log-flow.svg)
+
 이 구조가 **책임 분리(Separation of Duties)**를 인프라로 강제한다는 점이 핵심이다. 로그를 만드는 주체(워크로드 계정)와 로그를 보관하는 주체(Log Archive)와 로그를 보고 판단하는 주체(Audit)가 서로 다른 계정에 있다. 워크로드 계정이 침해돼도 그 계정의 자격증명으로는 Log Archive의 S3 객체를 지울 수 없다 — 계정 경계 + Object Lock의 이중 방어. 회계에서 "기표하는 사람과 승인하는 사람을 분리하라"는 원칙(SOX 404)을 클라우드 계정 구조로 옮긴 것이다.
 
 Audit 계정을 "보안팀이 쓰는 만능 계정"으로 오해하면 안 된다. Audit 계정은 GuardDuty·Security Hub의 **Delegated Administrator** 역할과 알림 허브 역할만 한다. 보안팀이 실제 조사·포렌식을 하는 공간은 별도의 Security Tooling 계정으로 또 나누는 게 AWS SRA 권장이다. 시험에서 "포렌식 이미지를 어디에 둘까"는 Audit이 아니라 별도 격리 계정이 정답 방향이다.

@@ -10,6 +10,8 @@ SCP를 제대로 이해하려면 관점을 한 번 뒤집어야 한다. IAM 정�
 
 Organizations는 계정들을 트리로 조직한다.
 
+![루트의 SCP와 Production OU의 Deny ec2:*가 하위 계정으로 상속되며 하위에서 다시 열 수 없고 관리 계정에는 SCP가 적용되지 않는다](/diagrams/scs-c03-w2-org-scp-inheritance.svg)
+
 ```
 Root (조직 루트, 단 하나)
  │

@@ -118,6 +118,8 @@ Standard → Standard-IA → Intelligent-Tiering → One Zone-IA → Glacier Ins
 (skipping from an upper stage to a lower stage is possible; going back up is not)
 ```
 
+![Lifecycle timeline for the raw prefix: transitions at 30, 90 and 365 days and expiration at 2555 days](/diagrams/dea-c01-w6-lifecycle-timeline.svg)
+
 The constraints you run into when writing rules are as follows.
 
 | Constraint | Details |

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="td114 dd114">
+<title id="td114">Log ingest paths into OpenSearch</title>
+<desc id="dd114">App logs go to CloudWatch Logs, a subscription filter streams them to Firehose, and Firehose loads OpenSearch. Fluent Bit or Fluentd can also send straight to OpenSearch.</desc>
+<defs>
+<marker id="ad114" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="bd114" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad114)}
+.dsh{stroke-dasharray:5 4}
+.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd114)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<rect class="box" x="16" y="40" width="130" height="64" rx="6" stroke="#444c56"/>
+<text class="t" x="81" y="76.5" text-anchor="middle">App logs</text>
+<rect class="box" x="190" y="40" width="140" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="260" y="76.5" text-anchor="middle">CloudWatch Logs</text>
+<rect class="box" x="374" y="40" width="150" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="449" y="68" text-anchor="middle">Firehose</text>
+<text class="m" x="449" y="85" text-anchor="middle">buffer, retry</text>
+<rect class="box" x="568" y="40" width="176" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="656" y="68" text-anchor="middle">OpenSearch</text>
+<text class="m" x="656" y="85" text-anchor="middle">inverted index</text>
+<path class="go" d="M146 72H188"/>
+<path class="go" d="M330 72H372"/>
+<path class="go" d="M524 72H566"/>
+<text class="m" x="260" y="30" text-anchor="middle">Subscription Filter</text>
+<rect class="box" x="190" y="150" width="200" height="56" rx="6" stroke="#444c56" stroke-dasharray="5 4"/>
+<text class="t" x="290" y="182.5" text-anchor="middle">Fluent Bit / Fluentd</text>
+<path class="go dsh" d="M80 104V178H188"/>
+<path class="go dsh" d="M390 178H656V106"/>
+<text class="m" x="520" y="168" text-anchor="start">direct path (more to manage)</text>
+</svg>

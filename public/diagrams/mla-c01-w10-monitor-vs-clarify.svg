@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" width="760" height="226" role="img" aria-labelledby="sclarifyt sclarifyd">
+<title id="sclarifyt">Clarify before deployment versus Model Monitor in production</title>
+<desc id="sclarifyd">Clarify is a one-off analysis before deployment of data bias, prediction bias and explanations. Model Monitor is a continuous scheduled check in production for data quality, model quality, bias drift and attribution drift. The bias drift and attribution drift monitors use Clarify.</desc>
+<defs>
+<marker id="sclarifyb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="sclarifyo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="224" rx="8"/>
+<rect class="box" x="24" y="40" width="240" height="92" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="144" y="66.5" text-anchor="middle">Clarify</text>
+<text class="m" x="144" y="83.5" text-anchor="middle">before deployment</text>
+<text class="m" x="144" y="99.5" text-anchor="middle">one-off analysis</text>
+<text class="m" x="144" y="115.5" text-anchor="middle">data + prediction bias, SHAP</text>
+<rect class="box" x="304" y="56" width="152" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="82.5" text-anchor="middle">Deploy</text>
+<text class="m" x="380" y="99.5" text-anchor="middle">endpoint</text>
+<rect class="box" x="496" y="40" width="240" height="92" rx="6" stroke="#f0a35e"/>
+<text class="t" x="616" y="66.5" text-anchor="middle">Model Monitor</text>
+<text class="m" x="616" y="83.5" text-anchor="middle">in production, scheduled</text>
+<text class="m" x="616" y="99.5" text-anchor="middle">Data Quality · Model Quality</text>
+<text class="m" x="616" y="115.5" text-anchor="middle">Bias Drift · Attribution Drift</text>
+<path d="M266 86 L302 86" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#sclarifyb)"/>
+<path d="M458 86 L494 86" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#sclarifyb)"/>
+<path d="M616 134 V176 H144 V134" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sclarifyo)"/>
+<text class="m" x="380" y="200" text-anchor="middle" style="fill:#f0a35e">Bias Drift and Attribution Drift monitors are powered by Clarify</text>
+</svg>

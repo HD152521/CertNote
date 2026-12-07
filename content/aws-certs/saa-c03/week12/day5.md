@@ -10,6 +10,8 @@ SAA 시험의 채점에는 **scaled scoring**(척도 점수, 100~1000점, 합격
 
 SAA 문제는 특정 신호어에 정답 서비스가 묶이는 경우가 많다. 이 매핑을 자동화하면 2분이 아니라 30초에 푼다.
 
+![요청은 CloudFront나 Global Accelerator, ELB와 컴퓨팅을 거쳐 DAX·ElastiCache 등이 있는 데이터 계층에 닿는다](/diagrams/saa-c03-w12-performance-path.svg)
+
 **성능·지연 신호어**부터 정리한다. "마이크로초(μs) 단위 DynamoDB 응답"이면 **DAX**(DynamoDB 전용 캐시), "밀리초 단위 일반 캐시"면 **ElastiCache**, "정적/동적 콘텐츠 글로벌 저지연 캐싱"이면 **CloudFront**, "TCP/UDP 비-HTTP 트래픽의 글로벌 가속·고정 IP"면 **Global Accelerator**다. CloudFront와 Global Accelerator를 가르는 결정적 신호어는 **프로토콜** — HTTP(S) 콘텐츠 캐싱은 CloudFront, 게임·VoIP 같은 UDP/TCP 가속은 Global Accelerator다.
 
 **복원력·DR 신호어**는 복제 모드와 RTO/RPO로 갈린다. "단일 리전 내 자동 장애 조치"면 **Multi-AZ**, "글로벌 Active-Active 관계형"이면 **Aurora Global Database**, "글로벌 Active-Active NoSQL"이면 **DynamoDB Global Tables**다. DR 4단계는 비용·복구속도의 스펙트럼 — Backup & Restore(가장 싸고 느림) → Pilot Light → Warm Standby → **Multi-Site Active-Active**(가장 비싸고 RTO/RPO ≈ 0)다. "RPO ≈ 0, RTO ≈ 0"이면 무조건 Active-Active다.

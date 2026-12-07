@@ -317,6 +317,8 @@ Both options "work"
           reversible automation > irreversible automation
 ```
 
+![Six-step order for choosing between two options that both work.](/diagrams/scs-c03-w12-last-minute-tree.svg)
+
 ## The Day Before and Day Of the Exam
 
 The knowledge is already done. The remaining variables are condition and procedure.

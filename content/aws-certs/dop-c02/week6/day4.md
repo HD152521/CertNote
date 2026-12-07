@@ -86,6 +86,8 @@ aws apprunner create-auto-scaling-configuration \
 
 초기 App Runner는 인터넷에서만 접근 가능했고 VPC와 격리되어 있었다. 이 한계를 극복하기 위한 두 가지 기능이 추가됐다.
 
+![VPC Connector(아웃바운드)와 Private Ingress(인바운드)로 App Runner가 VPC와 연결되는 구조](/diagrams/dop-c02-w6-app-runner-vpc.svg)
+
 **VPC Connector (Outbound)**:
 
 App Runner 인스턴스에서 VPC 내부 리소스(RDS, ElastiCache, 내부 서비스)로의 아웃바운드 연결을 가능하게 한다. App Runner → VPC 방향이다. VPC에서 App Runner로의 인바운드는 여전히 공개 인터넷 엔드포인트를 통해야 한다.

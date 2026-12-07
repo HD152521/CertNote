@@ -18,6 +18,8 @@ Today is real-exam mode. You solve integrated scenarios that mix the 4 domains a
 | Second review (flagged questions) | About 30 minutes | Depends on the number of flagged questions | If you flagged 15 questions, 2 minutes each |
 | Third check | About 10 minutes | n/a | Number of selections in multiple response, blank answers |
 
+![Splitting 130 minutes into a 90-minute first pass, 30-minute review, and 10-minute final check](/diagrams/dea-c01-w10-exam-time-budget.svg)
+
 - An average of 2 minutes does not mean "2 minutes on every question". You have to finish one-line mapping questions in 30-60 seconds to be able to spend 3 minutes on a long scenario.
 - If at a checkpoint time you are 5 or more questions behind, then in the next stretch, pick a tentative answer for any question you get stuck on, flag it, and move on immediately.
 - Of the 65 questions, 50 are scored and 15 are unscored. Since it is not shown which are unscored, solve every question with equal weight.

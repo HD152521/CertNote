@@ -12,6 +12,8 @@
 
 In practice, you often need to train a model you wrote yourself in PyTorch or TensorFlow, or you need your own environment that bundles your company's standard libraries. SageMaker training is distinguished by "how much of the AWS-provided container you use as is."
 
+![From built-in algorithms to script mode, extended containers and BYOC, you bring more yourself and gain more freedom.](/diagrams/mla-c01-w5-customization-levels.svg)
+
 | Approach | What I bring | Container | Suitable situation |
 |------|----------------|---------|------------|
 | Built-in algorithm | (nothing, only data) | AWS managed | Standard problems, no code needed |

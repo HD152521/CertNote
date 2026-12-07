@@ -25,6 +25,8 @@ Do you need a backend?
               └── AWS (Service Integration) + VTL mapping
 ```
 
+![A decision tree that picks MOCK, AWS_PROXY, AWS, HTTP_PROXY or HTTP by backend type and whether transformation is needed](/diagrams/dva-c02-w4-integration-decision.svg)
+
 ## AWS_PROXY (Lambda Proxy): Why It's the Most Widely Used
 
 Lambda Proxy integration passes the request to Lambda as-is, without transforming it. In return, Lambda must return a complete HTTP response format.

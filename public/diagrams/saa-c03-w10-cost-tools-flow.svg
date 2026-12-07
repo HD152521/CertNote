@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="ct-t ct-d">
+<title id="ct-t">Cost tools: see, analyze, enforce</title>
+<desc id="ct-d">Billing data feeds Cost Explorer for quick graphs, forecast and anomaly detection, and feeds CUR which exports line-item data to S3 for Athena, Redshift or QuickSight. AWS Budgets sets a threshold and, through Budgets Actions, can attach an IAM policy, apply an SCP or stop EC2 and RDS instances.</desc>
+<defs>
+<marker id="ct-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ct-ar)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="100" width="140" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="90" y="130" text-anchor="middle">Billing data</text>
+<text class="m" x="90" y="150" text-anchor="middle">usage + cost</text>
+<rect class="box" x="230" y="30" width="200" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="330" y="56" text-anchor="middle">Cost Explorer</text>
+<text class="m" x="330" y="76" text-anchor="middle">graphs, forecast, anomaly</text>
+<rect class="box" x="230" y="112" width="200" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="330" y="138" text-anchor="middle">CUR</text>
+<text class="m" x="330" y="158" text-anchor="middle">line items to S3</text>
+<rect class="box" x="230" y="194" width="200" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="330" y="220" text-anchor="middle">AWS Budgets</text>
+<text class="m" x="330" y="240" text-anchor="middle">threshold, alert</text>
+<rect class="box" x="520" y="112" width="220" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="630" y="138" text-anchor="middle">Athena / Redshift</text>
+<text class="m" x="630" y="158" text-anchor="middle">QuickSight</text>
+<rect class="box" x="520" y="194" width="220" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="630" y="220" text-anchor="middle">Budgets Actions</text>
+<text class="m" x="630" y="240" text-anchor="middle">IAM policy, SCP, stop EC2/RDS</text>
+<path class="go" d="M160 120 L228 70"/>
+<path class="go" d="M160 135 L228 144"/>
+<path class="go" d="M160 150 L228 220"/>
+<path class="go" d="M430 144 H518"/>
+<path class="go" d="M430 226 H518"/>
+</svg>

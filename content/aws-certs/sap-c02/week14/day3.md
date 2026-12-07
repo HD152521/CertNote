@@ -18,6 +18,8 @@ Resilience Hub의 가장 강력한 활용은 **CI/CD 파이프라인 통합**이
 
 FIS는 Netflix의 Chaos Monkey 발상을 AWS가 2021년 **관리형 서비스로 상품화**한 것이다. 핵심 구성은 **Experiment Template** — Targets(어떤 리소스에)와 Actions(어떤 장애를)의 조합이다.
 
+![FIS 실험은 Targets·Actions로 장애를 주입하고, CloudWatch 알람에 연결된 Stop Condition이 발동하면 진행 중인 모든 Action을 중지한다](/diagrams/sap-c02-w14-fis-experiment.svg)
+
 주입 가능한 장애의 종류가 풍부하다.
 
 - **EC2 중지/종료**: 인스턴스 강제 종료로 ASG 자가 치유 검증

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dva11fan-t dva11fan-d">
+<title id="dva11fan-t">SNS to SQS fan-out</title>
+<desc id="dva11fan-d">A producer publishes once to an SNS topic, which delivers to several SQS queues. Each queue feeds its own consumer. Queues add durability when a consumer is down, buffering for bursts, and independent retries and DLQs.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva11fan-ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker><marker id="dva11fan-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bn" x="20" y="110" width="140" height="56" rx="6"/>
+<text x="90" y="133.5" text-anchor="middle" class="l">Order service</text>
+<text x="90" y="150.5" text-anchor="middle" class="m">publish once</text>
+<rect class="bo" x="220" y="110" width="150" height="56" rx="6"/>
+<text x="295" y="133.5" text-anchor="middle" class="l">SNS topic</text>
+<text x="295" y="150.5" text-anchor="middle" class="m">OrderEvents</text>
+<line x1="160" y1="138" x2="220" y2="138" stroke="#768390" stroke-width="1.6" marker-end="url(#dva11fan-an)"/>
+<rect class="bb" x="440" y="34" width="140" height="46" rx="6"/>
+<text x="510" y="61" text-anchor="middle" class="l">SQS: inventory</text>
+<rect class="bg" x="620" y="34" width="120" height="46" rx="6"/>
+<text x="680" y="61" text-anchor="middle" class="l">Lambda</text>
+<line x1="370" y1="138" x2="440" y2="57" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#dva11fan-ao)"/>
+<line x1="580" y1="57" x2="620" y2="57" stroke="#768390" stroke-width="1.6" marker-end="url(#dva11fan-an)"/>
+<rect class="bb" x="440" y="114" width="140" height="46" rx="6"/>
+<text x="510" y="141" text-anchor="middle" class="l">SQS: payment</text>
+<rect class="bg" x="620" y="114" width="120" height="46" rx="6"/>
+<text x="680" y="141" text-anchor="middle" class="l">Lambda</text>
+<line x1="370" y1="138" x2="440" y2="137" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#dva11fan-ao)"/>
+<line x1="580" y1="137" x2="620" y2="137" stroke="#768390" stroke-width="1.6" marker-end="url(#dva11fan-an)"/>
+<rect class="bb" x="440" y="194" width="140" height="46" rx="6"/>
+<text x="510" y="221" text-anchor="middle" class="l">SQS: analytics</text>
+<rect class="bg" x="620" y="194" width="120" height="46" rx="6"/>
+<text x="680" y="221" text-anchor="middle" class="l">Firehose to S3</text>
+<line x1="370" y1="138" x2="440" y2="217" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#dva11fan-ao)"/>
+<line x1="580" y1="217" x2="620" y2="217" stroke="#768390" stroke-width="1.6" marker-end="url(#dva11fan-an)"/>
+<text x="380" y="280" text-anchor="middle" class="m">Queues give durability, buffering, and independent retry plus DLQ per consumer</text>
+</svg>

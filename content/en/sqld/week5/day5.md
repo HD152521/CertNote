@@ -29,6 +29,8 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY GROUPING SETS (DEPTNO,
            SALESMAN        5600
 ```
 
+![GROUPING SETS rows are the sum of the listed groupings, giving 8 rows and 13 rows](/diagrams/sqld-w5-grouping-sets-rows.svg)
+
 - It is the 3 rows of the (DEPTNO) set plus the 5 rows of the (JOB) set, 8 rows.
 - It is the same as joining the result of `GROUP BY DEPTNO` and the result of `GROUP BY JOB` with UNION ALL. In each set, the column that was not used is NULL.
 - `GROUPING SETS (DEPTNO, JOB)` is **not** an aggregation by (DEPTNO, JOB) combination. The comma inside the parentheses is a separator between sets.

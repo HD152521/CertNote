@@ -27,6 +27,8 @@ The worst way to memorize operational tools is as a "service list." The best way
 
 This is the boundary most often confused. Both seem related to "change," but the questions they answer are opposite. **CloudTrail records behavior (who called which API)** in time order, while **Config records state (what this resource's configuration is now, and whether it follows the rules)**.
 
+![CloudTrail records who did what, Config records the state of resources, and flow logs record network traffic](/diagrams/en/saa-c03-w9-trail-config-flowlogs.svg)
+
 Concretely, take the event "a security group was opened to 0.0.0.0/0." **Who** opened it (which IAM user called `AuthorizeSecurityGroupIngress`, and when) is answered by CloudTrail. Whether that security group is **now** in a rule-violating state (e.g., "no SG should allow 0.0.0.0/0:22") is answered by Config. That is, CloudTrail is "the actor and time of the event," and Config is "the current state and compliance status."
 
 > 🔍 **Going deeper**: Config builds a **Configuration Item timeline** of a resource — it preserves the "history of state," such as "at time t1 port 22 was closed, and at t2 someone opened it and it became a violating state." If you attach a Config Rule here, it detects the violation and even connects to auto-remediation (closing it again) via an **SSM Automation Runbook**. CloudTrail, by contrast, leaves the actor, source IP, and request parameters of the API call that caused that t1→t2 transition. Using them together answers both "what became a bad state (Config)" and "who made it so (CloudTrail)" — a complete picture for security-incident analysis.

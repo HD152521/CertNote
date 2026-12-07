@@ -8,6 +8,8 @@
 
 분산 시스템에서 fan-out은 "한 소스의 명령을 N개 타겟에 동시 전파"하는 패턴이다. 메시지 큐의 pub/sub, Kubernetes의 DaemonSet, Ansible의 multi-host playbook이 모두 같은 패턴이다. StackSets도 같은 fan-out인데 차이는 (1) 타겟이 **AWS 계정**이라는 보안 경계라는 점, (2) 각 타겟에 IAM 신뢰 관계를 사전 구축해야 한다는 점, (3) 부분 실패를 어떻게 처리할지 정책이 필요하다는 점이다. 이 세 가지가 StackSets의 모든 복잡성을 만든다.
 
+![StackSet이 계정·리전별 Stack Instance로 퍼지는 구조와 Self-managed·Service-managed 권한 모델](/diagrams/dop-c02-w8-stacksets-structure.svg)
+
 ```
 StackSet (Administration 계정에 정의)
    │ Template + Parameters + Operation Preferences

@@ -66,6 +66,8 @@ CodePipeline은 액션을 6가지 카테고리로 분류한다. "다음 중 Sour
 
 CodePipeline의 가장 중요한 개념 중 하나가 아티팩트다. Stage A의 출력이 Stage B의 입력이 되는 메커니즘이고, 이것이 S3 기반이라는 점이 시험에서 구분해야 할 포인트다.
 
+![각 단계가 출력 아티팩트를 S3 아티팩트 버킷에 올리고 다음 단계가 내려받아 입력으로 쓰는 흐름](/diagrams/dva-c02-w8-pipeline-artifacts.svg)
+
 ```
 [Source Stage]
    Output Artifact: "SourceOutput"

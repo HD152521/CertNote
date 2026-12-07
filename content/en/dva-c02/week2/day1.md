@@ -101,6 +101,8 @@ An AMI exists **per region**. To use an AMI created in us-east-1 over in ap-nort
 
 When you launch an EC2 instance, it boots in the following order.
 
+![The six EC2 launch steps: allocation, ENI attach, AMI boot, cloud-init reading IMDS, user data execution, and SSH/RDP start](/diagrams/dva-c02-w2-ec2-boot-sequence.svg)
+
 ```
 1. The Nitro hypervisor allocates the instance and attaches the EBS volume
 2. The ENI (Elastic Network Interface) is attached

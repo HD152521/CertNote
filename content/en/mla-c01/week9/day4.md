@@ -127,6 +127,8 @@ Is there an idle period?
  └─ No (constant traffic) → real-time + autoscaling + MME (many models) + Inferentia (deep learning)
 ```
 
+![With idle periods use batch transform, serverless or asynchronous inference to cut cost; with steady traffic use real-time with Auto Scaling plus MME and Inferentia.](/diagrams/mla-c01-w9-cost-decision.svg)
+
 Cost-perspective decision: **if there is a period when traffic drops to zero**, use serverless, asynchronous, or batch to bring that period's cost close to zero. **If traffic is always full**, lower the unit cost with real-time + Auto Scaling + (for many models) MME + (for deep learning) Inferentia.
 
 > ⚠️ **Pitfall**: The habit of creating one endpoint per model quietly eats away at cost. If you have dozens or hundreds of models each invoked infrequently, the answer is not shrinking instances but **consolidating them with MME**. Conversely, if all models always have high traffic, MME actually makes them compete for resources.

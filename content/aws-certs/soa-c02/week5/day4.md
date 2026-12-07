@@ -285,6 +285,8 @@ done
 
 Automation Runbook(SSM Document Type: Automation)은 여러 단계의 작업을 순서·조건·반복으로 묶어 자동화하는 워크플로 엔진이다. "EC2 패치 후 재부팅, 재부팅 후 헬스체크, 헬스체크 실패 시 롤백"처럼 사람이 수동으로 해야 했던 복잡한 작업을 코드로 표현한다.
 
+![여러 트리거가 SSM Automation 런북을 시작하고 런북이 단계별로 실행되는 구조](/diagrams/soa-c02-w5-automation-runbook.svg)
+
 **Runbook Action 종류:**
 
 | Action | 용도 |

@@ -25,6 +25,8 @@ S3 업로드  DataSync  Transfer   Snow     KDS      Firehose    MSK
                                           ·재처리)
 ```
 
+![수집 서비스를 배치 4종과 스트리밍 3종으로 나눈 트리](/diagrams/dea-c01-w2-ingestion-service-map.svg)
+
 ## 배치 4종 복습
 
 | 서비스 | 한 줄 정의 | 결정 키워드 |

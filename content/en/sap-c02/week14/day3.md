@@ -18,6 +18,8 @@ Operation is clear: (1) register workload (CloudFormation stack, Terraform state
 
 FIS is Netflix's Chaos Monkey idea that AWS **commoditized as managed service in 2021**. Core: **Experiment Template**—combination of Targets (which resources) and Actions (what failure).
 
+![An FIS experiment injects faults through Targets and Actions, and a Stop Condition tied to a CloudWatch alarm stops all running actions when it fires](/diagrams/sap-c02-w14-fis-experiment.svg)
+
 Rich failure types injectable:
 - **EC2 stop/terminate**: Force shutdown validates ASG self-healing
 - **CPU/memory stress**: Resource exhaustion behavior validation

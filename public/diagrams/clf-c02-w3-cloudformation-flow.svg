@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t2 d2">
+<title id="t2">CloudFormation: one template, several isolated stacks</title>
+<desc id="d2">One template file (JSON or YAML) is deployed into separate stacks such as Prod, Test and Dev. Each stack holds its own EC2, ELB and RDS resources. Deleting a stack also cleans up the resources that stack created.</desc>
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar2)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao2)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="30" y="86" width="160" height="70" rx="8" stroke="#f0a35e"/>
+<text class="t" x="110" y="116" text-anchor="middle">Template</text><text class="m" x="110" y="136" text-anchor="middle">JSON / YAML</text>
+<line class="go" x1="190" y1="121" x2="255" y2="121"/>
+<text class="m" x="222" y="110" text-anchor="middle">deploy</text>
+<rect x="260" y="30" width="470" height="160" rx="10" fill="none" stroke="#373e47" stroke-dasharray="4 3"/>
+<text class="m" x="276" y="50">CloudFormation</text>
+<rect class="box" x="276" y="62" width="140" height="64" rx="6" stroke="#6cb6ff"/><text class="t" x="346" y="86" text-anchor="middle">Stack A</text><text class="m" x="346" y="106" text-anchor="middle">Prod</text>
+<rect class="box" x="436" y="62" width="140" height="64" rx="6" stroke="#6cb6ff"/><text class="t" x="506" y="86" text-anchor="middle">Stack B</text><text class="m" x="506" y="106" text-anchor="middle">Test</text>
+<rect class="box" x="596" y="62" width="120" height="64" rx="6" stroke="#6cb6ff"/><text class="t" x="656" y="86" text-anchor="middle">Stack C</text><text class="m" x="656" y="106" text-anchor="middle">Dev</text>
+<text class="m" x="346" y="148" text-anchor="middle">EC2 · ELB · RDS</text><text class="m" x="506" y="148" text-anchor="middle">EC2 · ELB · RDS</text><text class="m" x="656" y="148" text-anchor="middle">EC2 · ELB · RDS</text>
+<text class="m" x="496" y="176" text-anchor="middle">delete a stack = its resources are cleaned up too</text>
+<text class="m" x="380" y="228" text-anchor="middle">Same blueprint, isolated copies. Console edits by hand = drift.</text>
+</svg>

@@ -90,6 +90,8 @@ Config and CloudTrail are fundamentally different in "what they record." **Confi
    Foundation data: Config (config changes) + CloudTrail/Lake (API logs)
 ```
 
+![Integrated SOC: findings flow into Security Hub, then Detective, EventBridge and Audit Manager handle investigation, response and evidence, on top of Config and CloudTrail data](/diagrams/sap-c02-w11-soc-architecture.svg)
+
 ## Summary
 
 Integrated monitoring has three tenses: "present, past, proof." **Security Hub** checks the **present** security posture against standards (CIS, PCI, NIST) and consolidates all findings into ASFF, **Detective** traces **past** incidents with a graph to investigate the root cause, and **Audit Manager** automatically collects the evidence that **proves** compliance. The data foundation of all of them is Config (configuration evaluation) and CloudTrail (API logs), and many of Security Hub's standards checks are implemented as Config Rules.

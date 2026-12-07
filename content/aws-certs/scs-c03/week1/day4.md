@@ -69,6 +69,8 @@ EC2 인스턴스 프로파일, Lambda 실행 역할, ECS task role도 내부적�
 
 Role은 **두 개의 정책**을 가진다. 이 구분이 IAM에서 가장 헷갈리는 지점이다.
 
+![계정 A의 역할이 AssumeRole을 호출하면 STS가 신원 정책과 대상 역할의 신뢰 정책을 검사하고 임시 자격 증명 3종을 발급한다](/diagrams/scs-c03-w1-assumerole-cross-account.svg)
+
 - **Trust policy(신뢰 정책)**: "**누가** 이 역할을 맡을 수 있나"(`sts:AssumeRole` 허용 대상). Principal 포함 = 리소스 기반 정책.
 - **Permission policy(권한 정책)**: "이 역할을 맡으면 **무엇을** 할 수 있나". Identity 기반 정책.
 

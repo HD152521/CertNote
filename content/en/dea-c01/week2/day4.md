@@ -48,6 +48,8 @@ Topic orders (3 partitions)
  └─ consumer-group-B (data lake loading)            : consumes the same topic separately with its own independent offsets
 ```
 
+![Topic partitions assigned one consumer each within a group, while another group reads independently](/diagrams/dea-c01-w2-msk-topic-partition-group.svg)
+
 > 💡 **Related theory**: If the number of consumers exceeds the number of partitions, the excess consumers sit idle (because one partition is read by only one consumer in the group). So to raise throughput, you must provision enough partitions rather than just adding consumers. This is the same principle as in KDS, where adding consumers still limits parallelism if shards are insufficient. The formula "parallelism ceiling = number of partitions (shards)" applies to both.
 
 ## MSK: Managed, but Kafka Is Still Kafka

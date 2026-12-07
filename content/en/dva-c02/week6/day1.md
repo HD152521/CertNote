@@ -56,6 +56,8 @@ DynamoDB's partitioning uses a variant of Consistent Hashing. The key property o
 
 A common mistake in DynamoDB design is using a low-cardinality value as the partition key. Cardinality is the number of unique values.
 
+![The partition key is hashed to pick a partition, so a high-cardinality key spreads writes while a date key piles them onto one partition; a shard number spreads them again](/diagrams/dva-c02-w6-partition-hot-key.svg)
+
 ```
 Bad PK examples:
   status: "PENDING"/"COMPLETED"/"FAILED"     → only 3 partitions exist

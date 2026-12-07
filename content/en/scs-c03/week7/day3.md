@@ -331,6 +331,8 @@ The order of starting with `ALERT` and moving to `BLOCK` has exactly the same sh
 | Resolver DNS Firewall | Domain-based allow/block | DNS layer | Yes |
 | Network Firewall | Stateful inspection, IPS, domain filtering | L3-L7 | Yes |
 
+![Five network logging tools compared by what they see and whether they can block traffic.](/diagrams/scs-c03-w7-network-logging-tools.svg)
+
 The fork the exam asks about in this table is **the second column (what it sees) and the last column (can it block)**. If it asks about "detection and investigation," the answer is Flow Logs and Resolver query logs; if it asks about "packet contents," Traffic Mirroring; if it asks about "blocking," DNS Firewall or Network Firewall. Answering with a logging tool as a blocking tool, or a blocking tool as an investigation tool, is the typical wrong-answer pattern.
 
 A mature detection architecture uses these logs to *reinforce one another*. When the Flow Log shows "10.0.1.20 egressed a large volume to 198.51.100.66:443," and the Resolver log at the same time shows "10.0.1.20 looked up `malicious-c2.example` and received 198.51.100.66," the *intent and domain context* of the communication, which was ambiguous from the IP alone, is completed. Add CloudTrail saying "that instance's role assumed a suspicious permission just before," and the breach timeline is complete. This multi-layer correlation leads into Day 4's log centralization and retention and Day 5's comprehensive scenarios. All logs must be centrally aggregated for this kind of cross-analysis to be possible.

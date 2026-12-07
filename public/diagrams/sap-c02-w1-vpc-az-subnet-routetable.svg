@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t1c d1c">
+<title id="t1c">Subnets belong to one AZ and map to one route table</title>
+<desc id="d1c">A VPC 10.0.0.0/16 spans three AZs. Each AZ has a public and a private subnet. All three public subnets share one PublicRT that sends 0.0.0.0/0 to the internet gateway. Each private subnet has its own route table (PrivateRT-A, B, C) that sends 0.0.0.0/0 to the NAT gateway in the same AZ.</desc>
+<defs><marker id="a1d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#a1d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect x="16" y="14" width="728" height="300" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="30" y="36" style="fill:#6cb6ff">VPC 10.0.0.0/16</text>
+<g>
+<rect class="box" x="30" y="48" width="226" height="224" rx="8" stroke="#444c56" stroke-dasharray="5 4"/><text class="t" x="143" y="70" text-anchor="middle">AZ-a</text>
+<rect class="box" x="276" y="48" width="226" height="224" rx="8" stroke="#444c56" stroke-dasharray="5 4"/><text class="t" x="389" y="70" text-anchor="middle">AZ-b</text>
+<rect class="box" x="522" y="48" width="212" height="224" rx="8" stroke="#444c56" stroke-dasharray="5 4"/><text class="t" x="628" y="70" text-anchor="middle">AZ-c</text>
+</g>
+<rect class="box" x="44" y="84" width="198" height="52" rx="6" stroke="#6cb6ff"/><text class="t" x="143" y="106" text-anchor="middle">Public 10.0.1.0/24</text><text class="m" x="143" y="124" text-anchor="middle">PublicRT · hosts NAT GW</text>
+<rect class="box" x="290" y="84" width="198" height="52" rx="6" stroke="#6cb6ff"/><text class="t" x="389" y="106" text-anchor="middle">Public 10.0.2.0/24</text><text class="m" x="389" y="124" text-anchor="middle">PublicRT · hosts NAT GW</text>
+<rect class="box" x="536" y="84" width="184" height="52" rx="6" stroke="#6cb6ff"/><text class="t" x="628" y="106" text-anchor="middle">Public 10.0.3.0/24</text><text class="m" x="628" y="124" text-anchor="middle">PublicRT · hosts NAT GW</text>
+<rect class="box" x="44" y="170" width="198" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="143" y="192" text-anchor="middle">Private 10.0.11.0/24</text><text class="m" x="143" y="210" text-anchor="middle">→ PrivateRT-A</text>
+<rect class="box" x="290" y="170" width="198" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="389" y="192" text-anchor="middle">Private 10.0.12.0/24</text><text class="m" x="389" y="210" text-anchor="middle">→ PrivateRT-B</text>
+<rect class="box" x="536" y="170" width="184" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="628" y="192" text-anchor="middle">Private 10.0.13.0/24</text><text class="m" x="628" y="210" text-anchor="middle">→ PrivateRT-C</text>
+<text class="m" x="143" y="250" text-anchor="middle">0.0.0.0/0 → NAT GW (AZ-a)</text>
+<text class="m" x="389" y="250" text-anchor="middle">0.0.0.0/0 → NAT GW (AZ-b)</text>
+<text class="m" x="628" y="250" text-anchor="middle">0.0.0.0/0 → NAT GW (AZ-c)</text>
+<text class="m" x="389" y="298" text-anchor="middle" style="fill:#6cb6ff">PublicRT (shared by all 3): 0.0.0.0/0 → IGW</text>
+</svg>

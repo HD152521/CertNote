@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="t4b d4b">
+<title id="t4b">Volume Gateway Cached mode versus Stored mode</title>
+<desc id="d4b">Cached mode: the primary copy lives in S3 and the local disk keeps only frequently used data as a cache; a cache miss reads from S3. Stored mode: the whole data set lives on local disk and is backed up asynchronously to S3 as EBS snapshots.</desc>
+<defs><marker id="a4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a4b)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="234" rx="8"/>
+<text class="t" x="190" y="30" text-anchor="middle" style="fill:#6cb6ff">Cached mode</text>
+<text class="t" x="570" y="30" text-anchor="middle" style="fill:#f0a35e">Stored mode</text>
+<line x1="380" y1="20" x2="380" y2="220" stroke="#373e47"/>
+<rect class="box" x="30" y="56" width="130" height="64" rx="8" stroke="#8ddb8c"/><text class="t" x="95" y="82" text-anchor="middle">Local disk</text><text class="m" x="95" y="102" text-anchor="middle">cache only</text>
+<rect class="box" x="230" y="56" width="130" height="64" rx="8" stroke="#6cb6ff" style="stroke-width:2.5"/><text class="t" x="295" y="82" text-anchor="middle">S3</text><text class="m" x="295" y="102" text-anchor="middle">primary data</text>
+<path class="go" d="M160 82 H228"/><path class="go" d="M228 102 H162"/>
+<text class="m" x="194" y="74" text-anchor="middle">write</text><text class="m" x="194" y="120" text-anchor="middle">cache miss</text>
+<text class="m" x="190" y="160" text-anchor="middle">small local disk is enough</text><text class="m" x="190" y="182" text-anchor="middle">miss = extra latency</text><text class="m" x="190" y="204" text-anchor="middle">recover: S3 → EBS snapshot</text>
+<rect class="box" x="410" y="56" width="130" height="64" rx="8" stroke="#f0a35e" style="stroke-width:2.5"/><text class="t" x="475" y="82" text-anchor="middle">Local disk</text><text class="m" x="475" y="102" text-anchor="middle">all data</text>
+<rect class="box" x="610" y="56" width="130" height="64" rx="8" stroke="#6cb6ff"/><text class="t" x="675" y="82" text-anchor="middle">S3</text><text class="m" x="675" y="102" text-anchor="middle">EBS snapshots</text>
+<path class="go" d="M540 88 H608" style="stroke-dasharray:6 4"/><text class="m" x="574" y="80" text-anchor="middle">async</text>
+<text class="m" x="570" y="160" text-anchor="middle">lowest latency, always local</text><text class="m" x="570" y="182" text-anchor="middle">limited by local disk size</text><text class="m" x="570" y="204" text-anchor="middle">recover: mount EBS on EC2</text>
+</svg>

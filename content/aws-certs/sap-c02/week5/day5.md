@@ -82,6 +82,8 @@ Amazon 내부 시스템에서 나온 설계 원칙. 2019년 Amazon Shopping Cart
    → Route 53 LBR이 가장 저렴
 ```
 
+![UDP·고정 IP·DNS 캐시 우회는 Global Accelerator, 캐싱·WAF·서명 URL은 CloudFront, 단순 HTTP는 Route 53로 가르는 선택 그림](/diagrams/sap-c02-w5-cloudfront-vs-ga-selection.svg)
+
 **비용 비교 (월 100GB 트래픽 기준)**:
 - Route 53 LBR: 쿼리당 $0.0000004 → 100만 쿼리 = $0.40
 - CloudFront: Data Transfer Out $0.085/GB × 100GB = $8.50 (캐시 없으면 Origin 요금 추가)

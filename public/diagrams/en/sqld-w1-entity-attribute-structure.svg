@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 225" width="760" height="225" role="img" aria-labelledby="eas-t eas-d">
+<title id="eas-t">Entity, instance, attribute, attribute value</title>
+<desc id="eas-d">Viewing the Order entity as a table: each row is an instance, each column name is an attribute, and one cell of one instance holds a single attribute value.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="223" rx="8"/>
+<rect x="170" y="16" width="555" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="447" y="36" text-anchor="middle">Entity : Order</text>
+<text class="m" x="95" y="84" text-anchor="middle">attributes</text>
+<rect x="170" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="237.5" y="82" text-anchor="middle">Order No.</text>
+<rect x="310" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="377.5" y="82" text-anchor="middle">Order Date</text>
+<rect x="450" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="517.5" y="82" text-anchor="middle">Customer ID</text>
+<rect x="590" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="657.5" y="82" text-anchor="middle">Payment Amt</text>
+<text class="m" x="95" y="122" text-anchor="middle">instance 1</text>
+<rect x="170" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="237.5" y="123" text-anchor="middle">O1001</text>
+<rect x="310" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="377.5" y="123" text-anchor="middle">2026-11-03</text>
+<rect x="450" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="517.5" y="123" text-anchor="middle">C001</text>
+<rect x="590" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="c" x="657.5" y="123" text-anchor="middle">35,000</text>
+<text class="m" x="95" y="162" text-anchor="middle">instance 2</text>
+<rect x="170" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="237.5" y="163" text-anchor="middle">O1002</text>
+<rect x="310" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="377.5" y="163" text-anchor="middle">2026-11-03</text>
+<rect x="450" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="517.5" y="163" text-anchor="middle">C002</text>
+<rect x="590" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="657.5" y="163" text-anchor="middle">12,000</text>
+<text class="m" x="730" y="194" text-anchor="end" style="fill:#8ddb8c">35,000 = attribute value (one per cell)</text>
+</svg>

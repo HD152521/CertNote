@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="scsc03w5envelopeflowt scsc03w5envelopeflowd">
+<title id="scsc03w5envelopeflowt">Envelope encryption: encrypt and decrypt flow</title>
+<desc id="scsc03w5envelopeflowd">To encrypt, GenerateDataKey returns a plaintext and an encrypted data key, the plaintext key encrypts the data locally and is wiped, and the encrypted data and encrypted key are stored together; to decrypt, the encrypted key goes to KMS Decrypt, the returned plaintext key decrypts locally and is wiped.</desc>
+<defs><marker id="scsc03w5envelopeflowmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="scsc03w5envelopeflowmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="scsc03w5envelopeflowmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="32" text-anchor="start" class="t" style="fill:#6cb6ff">Encrypt</text>
+<text x="20" y="172" text-anchor="start" class="t" style="fill:#8ddb8c">Decrypt</text>
+<rect x="20" y="45" width="150" height="80" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="95" y="72.5" text-anchor="middle" class="t" style="font-size:13px">1  GenerateDataKey</text>
+<text x="95" y="89.5" text-anchor="middle" class="m">returns plaintext key</text>
+<text x="95" y="106.5" text-anchor="middle" class="m">+ encrypted key</text>
+<line x1="170" y1="85" x2="210" y2="85" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w5envelopeflowmb)"/>
+<rect x="210" y="45" width="150" height="80" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="285" y="72.5" text-anchor="middle" class="t" style="font-size:13px">2  Encrypt locally</text>
+<text x="285" y="89.5" text-anchor="middle" class="m">plaintext key encrypts</text>
+<text x="285" y="106.5" text-anchor="middle" class="m">the large data</text>
+<line x1="360" y1="85" x2="400" y2="85" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w5envelopeflowmg)"/>
+<rect x="400" y="45" width="150" height="80" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="475" y="72.5" text-anchor="middle" class="t" style="font-size:13px">3  Wipe</text>
+<text x="475" y="89.5" text-anchor="middle" class="m">plaintext key removed</text>
+<text x="475" y="106.5" text-anchor="middle" class="m">from memory</text>
+<line x1="550" y1="85" x2="590" y2="85" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w5envelopeflowmo)"/>
+<rect x="590" y="45" width="150" height="80" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="665" y="72.5" text-anchor="middle" class="t" style="font-size:13px">4  Store together</text>
+<text x="665" y="89.5" text-anchor="middle" class="m">encrypted data</text>
+<text x="665" y="106.5" text-anchor="middle" class="m">+ encrypted data key</text>
+<rect x="20" y="185" width="150" height="80" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="95" y="212.5" text-anchor="middle" class="t" style="font-size:13px">1  KMS Decrypt</text>
+<text x="95" y="229.5" text-anchor="middle" class="m">send the stored</text>
+<text x="95" y="246.5" text-anchor="middle" class="m">encrypted data key</text>
+<line x1="170" y1="225" x2="210" y2="225" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w5envelopeflowmb)"/>
+<rect x="210" y="185" width="150" height="80" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="285" y="212.5" text-anchor="middle" class="t" style="font-size:13px">2  KMS returns</text>
+<text x="285" y="229.5" text-anchor="middle" class="m">the plaintext</text>
+<text x="285" y="246.5" text-anchor="middle" class="m">data key</text>
+<line x1="360" y1="225" x2="400" y2="225" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w5envelopeflowmb)"/>
+<rect x="400" y="185" width="150" height="80" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="475" y="212.5" text-anchor="middle" class="t" style="font-size:13px">3  Decrypt locally</text>
+<text x="475" y="229.5" text-anchor="middle" class="m">plaintext key decrypts</text>
+<text x="475" y="246.5" text-anchor="middle" class="m">the data</text>
+<line x1="550" y1="225" x2="590" y2="225" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w5envelopeflowmg)"/>
+<rect x="590" y="185" width="150" height="80" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="665" y="212.5" text-anchor="middle" class="t" style="font-size:13px">4  Wipe</text>
+<text x="665" y="229.5" text-anchor="middle" class="m">plaintext key removed</text>
+<text x="665" y="246.5" text-anchor="middle" class="m">from memory</text>
+<text x="380" y="295" text-anchor="middle" class="m">Only the encrypted data key is stored next to the data</text>
+</svg>

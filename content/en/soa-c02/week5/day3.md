@@ -403,6 +403,8 @@ Patch Manager standard operating flow
   └── Priority patching of CVEs via Inspector integration
 ```
 
+![Patch flow: baseline, Patch Group tag, RunPatchBaseline Scan or Install, then compliance](/diagrams/soa-c02-w5-patch-flow.svg)
+
 ## 📝 Practice Questions
 
 **Question 1.** A company's security team established the policy "Critical security patches must be applied to EC2 within 7 days of release." How do you implement this policy in a Patch Baseline?

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="ttimebudget dtimebudget">
+<title id="ttimebudget">Time budget for 65 questions in 130 minutes</title>
+<desc id="dtimebudget">Plan for the 130-minute exam: about 90 minutes for a first pass over all 65 questions, about 30 minutes to review flagged questions, and about 10 minutes for a final check of multiple-response counts and blank answers. Checkpoints are around question 22 at 30 minutes and question 43 at 60 minutes.</desc>
+<defs>
+
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="30" y="60" width="484.61538461538464" height="50" rx="6" stroke="#6cb6ff"/>
+<rect class="box" x="514.6153846153846" y="60" width="161.53846153846155" height="50" rx="6" stroke="#f0a35e"/>
+<rect class="box" x="676.1538461538462" y="60" width="53.846153846153854" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="272.3076923076923" y="90" text-anchor="middle">Pass 1: all 65 questions (~90 min)</text>
+<text class="t" x="595.3846153846155" y="90" text-anchor="middle">Review flagged (~30)</text>
+<text class="m" x="703.0769230769231" y="50" text-anchor="middle">Check (~10)</text>
+<path d="M30 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="30" y="138" text-anchor="middle">0</text>
+<path d="M191.53846153846155 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="191.53846153846155" y="138" text-anchor="middle">30 min</text>
+<path d="M353.0769230769231 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="353.0769230769231" y="138" text-anchor="middle">60 min</text>
+<path d="M514.6153846153846 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="514.6153846153846" y="138" text-anchor="middle">90 min</text>
+<path d="M676.1538461538462 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="676.1538461538462" y="138" text-anchor="middle"></text>
+<path d="M730 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="m" x="730" y="138" text-anchor="middle">130 min</text>
+<text class="m" x="191.53846153846155" y="28" text-anchor="middle">~ question 22</text>
+<text class="m" x="353.0769230769231" y="28" text-anchor="middle">~ question 43</text>
+<path d="M191.53846153846155 34V58" fill="none" stroke="#6cb6ff" stroke-width="1.4"/>
+<path d="M353.0769230769231 34V58" fill="none" stroke="#6cb6ff" stroke-width="1.4"/>
+<text class="m" x="30" y="190">Second pass: ~2 min per flagged question if 15 are flagged.</text>
+<text class="m" x="30" y="212">Final check: count of multiple-response answers, blank answers.</text>
+</svg>

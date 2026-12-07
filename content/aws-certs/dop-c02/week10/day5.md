@@ -40,6 +40,8 @@ Week 10을 한 장으로 압축하면 다음 표가 된다. 시험장에서 "이
 
 도구를 외우는 것과 인시던트 흐름에 배치하는 것은 다른 능력이다. 장애 한 건을 타임라인으로 펼치면 Week 10의 모든 도구가 제 위치에서 한 번씩 등장한다. 가상의 결제 장애를 따라간다.
 
+![탐지, 통지, 진단, 복구, 예방 단계에 Week 10 도구를 배치한 인시던트 타임라인](/diagrams/dop-c02-w10-incident-timeline.svg)
+
 `T+0초`. 결제 Lambda의 다운스트림 DynamoDB가 throttle을 뱉기 시작한다. 사용자는 아직 모른다. `T+30초`. Synthetics API Canary가 결제 엔드포인트를 5분 주기로 찌르다가 5xx를 받는다 — 또는 5xx율 메트릭 알람이 "3 out of 5" 조건을 충족한다. **여기까지가 MTTD(탐지)** 다. `T+1분`. 5xx 알람과 지연 p99 알람이 Composite Alarm의 `AND`를 만족해 단 하나의 페이지가 온콜에게 SNS로 간다 — 개별 알람 노이즈가 아니라 "사용자가 실제로 영향받는 증상 조합" 하나만. **여기가 MTTA(인지)** 다. `T+3분`. 온콜이 Logs Insights를 열어 `filter @message like /ProvisionedThroughputExceeded/`로 원인을 좁히고, 로그에 박힌 correlation ID로 X-Ray 추적을 열어 "API GW→Lambda→DynamoDB" 중 DynamoDB 단계가 빨갛게 물든 것을 본다. **여기가 MTTR(복구)의 시작** 이다. `T+8분`. On-Demand 전환 또는 용량 증설로 복구. `T+1일`. 포스트모템에서 "DynamoDB 용량 알람이 없었다"는 예방 항목이 나와 새 알람과 Anomaly Detection 밴드가 추가된다.
 
 이 타임라인의 교훈은 **각 도구가 줄이는 시간이 정해져 있다**는 것이다. "장애를 너무 늦게 알았다(MTTD)"면 Synthetics 주기·"M out of N"의 N을, "알람은 떴는데 뭐가 진짜인지 몰랐다(MTTA)"면 Composite·알람 통폐합을, "원인 찾는 데 한 시간 걸렸다(MTTR)"면 구조화 로그·correlation ID·X-Ray를 고른다.

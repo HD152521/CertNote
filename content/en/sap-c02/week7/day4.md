@@ -41,6 +41,8 @@ DNS + API      light mesh              (Envoy sidecar)
                                        breaker, observability
 ```
 
+![Capability ladder from the Cloud Map registry to the lightweight Service Connect and the full App Mesh](/diagrams/sap-c02-w7-mesh-responsibility-ladder.svg)
+
 | Aspect | Cloud Map | Service Connect | App Mesh |
 |--------|-----------|-----------------|----------|
 | Essence | Service Registry | ECS-integrated mesh (lightweight) | Full Service Mesh |

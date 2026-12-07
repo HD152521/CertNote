@@ -70,6 +70,8 @@ Another recurring boundary. Both search, different mechanics.
 
 Managed AI calling patterns split on **processing time and data size**.
 
+![The three Managed AI call patterns: synchronous returns at once, asynchronous uses a JobId with S3 output and an SNS notification, batch processes a whole dataset](/diagrams/sap-c02-w10-sync-async-batch-calls.svg)
+
 - **Synchronous**: Small input, fast processing. API call returns result immediately (Comprehend single-text sentiment, Rekognition single image, Textract one-page receipt).
 - **Asynchronous**: Large input, long processing. Start job (get JobId), results written to S3, SNS notification (Rekognition Video, Textract large PDFs, Transcribe long recordings).
 - **Batch**: Bulk dataset processing (Comprehend batch analysis jobs).

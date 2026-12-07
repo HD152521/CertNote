@@ -49,6 +49,8 @@ CLF-C02가 묻는 방식은 일관적이다. 내부 구조나 설정법이 아�
 
 네 서비스 모두 "데이터 저장"이지만, 데이터의 모양과 용도가 다르다.
 
+![데이터 성격에 따라 RDS·Aurora, DynamoDB, ElastiCache, Redshift 중 고르는 선택 지도](/diagrams/clf-c02-w3-db-selection-map.svg)
+
 | 항목 | RDS | Aurora | DynamoDB | Redshift |
 |------|-----|--------|----------|----------|
 | 유형 | 관계형(SQL) | 관계형(SQL) | NoSQL(키-값/문서) | 데이터 웨어하우스 |

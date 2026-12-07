@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t1b d1b">
+<title id="t1b">SAML and OIDC federation flows to temporary credentials</title>
+<desc id="d1b">Two flows. SAML: the user signs in at an IdP such as AD FS or Okta, which returns a signed SAMLResponse to the AWS sign-in endpoint; AssumeRoleWithSAML on STS issues temporary credentials. OIDC: the user signs in at an identity provider such as Google, GitHub or Cognito, which returns an id_token (JWT); AssumeRoleWithWebIdentity on STS issues temporary credentials.</desc>
+<defs><marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="a1c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a1b)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#a1c)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="t" x="20" y="30" style="fill:#6cb6ff">SAML 2.0</text>
+<rect class="box" x="20" y="44" width="100" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="70" y="77" text-anchor="middle">User</text>
+<rect class="box" x="170" y="44" width="150" height="56" rx="6" stroke="#444c56"/><text class="t" x="245" y="68" text-anchor="middle">IdP</text><text class="m" x="245" y="88" text-anchor="middle">AD FS / Okta</text>
+<rect class="box" x="370" y="44" width="170" height="56" rx="6" stroke="#444c56"/><text class="t" x="455" y="68" text-anchor="middle">AWS sign-in</text><text class="m" x="455" y="88" text-anchor="middle">endpoint</text>
+<rect class="box" x="590" y="44" width="150" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="665" y="68" text-anchor="middle">STS</text><text class="m" x="665" y="88" text-anchor="middle">temp credentials</text>
+<path class="go" d="M120 72 H168"/><path class="go" d="M320 72 H368"/><path class="or" d="M540 72 H588"/>
+<text class="m" x="345" y="124" text-anchor="middle">signed SAMLResponse (XML)</text>
+<text class="m" x="565" y="124" text-anchor="middle">AssumeRoleWithSAML</text>
+<line x1="20" y1="150" x2="740" y2="150" stroke="#373e47"/>
+<text class="t" x="20" y="180" style="fill:#6cb6ff">OIDC</text>
+<rect class="box" x="20" y="194" width="100" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="70" y="227" text-anchor="middle">User</text>
+<rect class="box" x="170" y="194" width="150" height="56" rx="6" stroke="#444c56"/><text class="t" x="245" y="218" text-anchor="middle">IdP</text><text class="m" x="245" y="238" text-anchor="middle">Google / GitHub / Cognito</text>
+<rect class="box" x="370" y="194" width="170" height="56" rx="6" stroke="#444c56"/><text class="t" x="455" y="218" text-anchor="middle">id_token</text><text class="m" x="455" y="238" text-anchor="middle">JWT</text>
+<rect class="box" x="590" y="194" width="150" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="665" y="218" text-anchor="middle">STS</text><text class="m" x="665" y="238" text-anchor="middle">temp credentials</text>
+<path class="go" d="M120 222 H168"/><path class="go" d="M320 222 H368"/><path class="or" d="M540 222 H588"/>
+<text class="m" x="565" y="274" text-anchor="middle">AssumeRoleWithWebIdentity</text>
+</svg>

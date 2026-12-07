@@ -22,6 +22,8 @@ Access Analyzer의 External Access 분석은 "Zone of Trust 밖의 접근"만 fi
 
 Analyzer를 만들 때 Zone of Trust를 **계정 단위** 또는 **Organization 단위**로 정한다. 계정 단위 Analyzer는 그 계정 밖의 모든 주체를 "외부"로 본다 — 다른 AWS 계정, 다른 Organization, 익명 접근(`Principal: *`)이 전부 finding 대상이다. 같은 Organization 내 형제 계정도 외부로 잡힌다. Organization 단위 Analyzer는 Organization 전체를 신뢰 경계로 잡아, 조직 내 계정 간 접근은 정상으로 보고 조직 밖만 finding으로 보고한다.
 
+![분석기의 신뢰 영역이 계정일 때와 조직일 때 무엇이 외부 접근 finding이 되는지 비교](/diagrams/soa-c02-w9-zone-of-trust.svg)
+
 이 구분이 중요한 이유는 **거버넌스 모델에 따라 "정상적인 공유"의 범위가 다르기** 때문이다. 멀티 계정 조직에서 형제 계정 간 S3 공유는 의도된 정상 동작인 경우가 많다 — 이걸 계정 단위 Analyzer로 보면 수많은 정상 공유가 finding으로 쏟아져 노이즈가 된다. Organization 단위로 잡으면 조직 내 공유는 조용히 넘어가고 "조직 밖으로 새는" 진짜 위험만 남는다. 반대로 단일 계정의 엄격한 격리가 목표라면 계정 단위가 맞다. Zone of Trust는 "무엇을 정상으로 볼지"를 정의하는 정책 결정이지 기술적 디테일이 아니다.
 
 분석 대상은 외부 노출이 데이터 유출로 직결되는 리소스들이다 — S3 버킷, IAM 역할(신뢰 정책), KMS 키, Lambda(리소스 정책), SQS 큐, Secrets Manager 시크릿, EBS/RDS 스냅샷, ECR 저장소, EFS 등. 공통점은 모두 **resource-based policy로 외부 접근을 열 수 있는 리소스**라는 것이다.

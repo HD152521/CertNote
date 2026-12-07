@@ -91,6 +91,8 @@ CodePipeline V2 (Tooling 계정 Hub)
 거버넌스 게이트: SSM Change Calendar(freeze) · Manual Approval · Drift Detection(EventBridge)
 ```
 
+![커밋 하나가 파이프라인을 거쳐 프로덕션까지 가는 통합 흐름](/diagrams/dop-c02-w16-sdlc-iac-flow.svg)
+
 > 🎯 **시나리오**: "한 핀테크가 monorepo로 30개 서비스를 운영한다. 요구사항: ① `services/X/**` 경로 변경 시에만 해당 서비스 파이프라인 실행 ② 빌드 아티팩트의 위·변조 방지 ③ Lambda 함수는 10% 카나리 5분 후 전체 ④ 배포 시 DB 자격은 코드에 노출 없이 90일 자동 회전 ⑤ prod는 변경 freeze 기간에 차단." → ① CodePipeline **V2 + filePaths 트리거**. ② **Signer/ECR 서명 + Inspector SBOM 스캔**(KMS 아님). ③ CodeDeploy **`Canary10Percent5Minutes`** + CloudWatch Alarm 자동 롤백. ④ **Secrets Manager + Rotation Lambda**(Parameter Store 아님). ⑤ **SSM Change Calendar** 게이트. 이 다섯 단서가 각각 도메인 1·6·1·2·1을 넘나든다 — 통합 흐름으로 외운 사람만 한 번에 매핑한다.
 
 ## 정리

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 468" width="760" height="468" role="img" aria-labelledby="ithmtreet ithmtreed">
+<title id="ithmtreet">Choosing a built-in algorithm by data type</title>
+<desc id="ithmtreed">Decision map from data type to SageMaker built-in algorithm: tabular labeled data uses XGBoost, Linear Learner or Factorization Machines; unlabeled tabular uses K-Means, Random Cut Forest or PCA; time series uses DeepAR; text uses BlazingText or LDA and NTM; images use Image Classification, Object Detection or Semantic Segmentation.</desc>
+<defs>
+
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="466" rx="8"/>
+<rect class="box" x="124" y="103.5" width="110" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="179" y="125.0" text-anchor="middle">Tabular</text>
+<rect class="box" x="124" y="231" width="110" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="179" y="252.5" text-anchor="middle">Time series</text>
+<rect class="box" x="124" y="292.5" width="110" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="179" y="314.0" text-anchor="middle">Text</text>
+<rect class="box" x="124" y="387" width="110" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="179" y="408.5" text-anchor="middle">Image</text>
+<rect class="box" x="24" y="245.25" width="76" height="34" rx="6" stroke="#f0a35e"/>
+<text class="t" x="62" y="266.8" text-anchor="middle">Data?</text>
+<text class="m" x="280" y="43">labeled: dense, nonlinear</text>
+<rect class="box" x="548" y="24" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="42.5" text-anchor="middle">XGBoost</text>
+<text class="m" x="280" y="76">labeled: many sparse features</text>
+<rect class="box" x="548" y="57" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="75.5" text-anchor="middle">Linear Learner</text>
+<text class="m" x="280" y="109">labeled: user x item, very sparse</text>
+<rect class="box" x="548" y="90" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="108.5" text-anchor="middle">Factorization Machines</text>
+<text class="m" x="280" y="142">unlabeled: group similar rows</text>
+<rect class="box" x="548" y="123" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="141.5" text-anchor="middle">K-Means</text>
+<text class="m" x="280" y="175">unlabeled: find rare outliers</text>
+<rect class="box" x="548" y="156" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="174.5" text-anchor="middle">Random Cut Forest</text>
+<text class="m" x="280" y="208">unlabeled: reduce features</text>
+<rect class="box" x="548" y="189" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="207.5" text-anchor="middle">PCA</text>
+<text class="m" x="280" y="253">many series together</text>
+<rect class="box" x="548" y="234" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="252.5" text-anchor="middle">DeepAR</text>
+<text class="m" x="280" y="298">embeddings, fast classification</text>
+<rect class="box" x="548" y="279" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="297.5" text-anchor="middle">BlazingText</text>
+<text class="m" x="280" y="331">hidden topics in documents</text>
+<rect class="box" x="548" y="312" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="330.5" text-anchor="middle">LDA / NTM</text>
+<text class="m" x="280" y="376">one label per picture</text>
+<rect class="box" x="548" y="357" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="375.5" text-anchor="middle">Image Classification</text>
+<text class="m" x="280" y="409">object location + class</text>
+<rect class="box" x="548" y="390" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="408.5" text-anchor="middle">Object Detection</text>
+<text class="m" x="280" y="442">class for every pixel</text>
+<rect class="box" x="548" y="423" width="188" height="28" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="441.5" text-anchor="middle">Semantic Segmentation</text>
+<path d="M234 120.5H246M246 38V203M246 38H274M246 71H274M246 104H274M246 137H274M246 170H274M246 203H274M234 248H246M246 248V248M246 248H274M234 309.5H246M246 293V326M246 293H274M246 326H274M234 404H246M246 371V437M246 371H274M246 404H274M246 437H274M100 262.25H112M112 120.5V404M112 120.5H124M112 248H124M112 309.5H124M112 404H124M512 38H546M512 71H546M512 104H546M512 137H546M512 170H546M512 203H546M512 248H546M512 293H546M512 326H546M512 371H546M512 404H546M512 437H546" stroke="#555d68" stroke-width="1.4" fill="none"/>
+</svg>

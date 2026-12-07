@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 435" width="760" height="435" role="img" aria-labelledby="scsc03w4webaclevalt scsc03w4webaclevald">
+<title id="scsc03w4webaclevalt">Web ACL evaluates rules in ascending priority order</title>
+<desc id="scsc03w4webaclevald">A request is checked against rules in ascending priority; Allow and Block end the evaluation immediately, Count lets the request continue to the next rule, and the default action applies when no rule matches.</desc>
+<defs><marker id="scsc03w4webaclevalmn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="scsc03w4webaclevalmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="scsc03w4webaclevalmr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker><marker id="scsc03w4webaclevalmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="scsc03w4webaclevalmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="433" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="120" y="15" width="340" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="290" y="36.5" text-anchor="middle" class="t" style="font-size:13px">Request arrives</text>
+<line x1="290" y1="49" x2="290" y2="70" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmn)"/>
+<rect x="120" y="70" width="340" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="290" y="93.5" text-anchor="middle" class="t" style="font-size:13px">prio 0   IP set allow list</text>
+<line x1="460" y1="89" x2="520" y2="89" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmg)"/>
+<rect x="520" y="70" width="220" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="630" y="93.5" text-anchor="middle" class="t" style="font-size:13px">Allow: stop</text>
+<line x1="290" y1="108" x2="290" y2="126" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmn)"/>
+<rect x="120" y="126" width="340" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="290" y="149.5" text-anchor="middle" class="t" style="font-size:13px">prio 1   IP set block list</text>
+<line x1="460" y1="145" x2="520" y2="145" stroke="#e5534b" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmr)"/>
+<rect x="520" y="126" width="220" height="38" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="630" y="149.5" text-anchor="middle" class="t" style="font-size:13px">Block: stop</text>
+<line x1="290" y1="164" x2="290" y2="182" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmn)"/>
+<rect x="120" y="182" width="340" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="290" y="205.5" text-anchor="middle" class="t" style="font-size:13px">prio 5   Rate-based (/login)</text>
+<line x1="460" y1="201" x2="520" y2="201" stroke="#e5534b" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmr)"/>
+<rect x="520" y="182" width="220" height="38" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="630" y="205.5" text-anchor="middle" class="t" style="font-size:13px">Block: stop</text>
+<line x1="290" y1="220" x2="290" y2="238" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmn)"/>
+<rect x="120" y="238" width="340" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="290" y="261.5" text-anchor="middle" class="t" style="font-size:13px">prio 10   Managed group: Common</text>
+<line x1="460" y1="257" x2="520" y2="257" stroke="#e5534b" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmr)"/>
+<rect x="520" y="238" width="220" height="38" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="630" y="261.5" text-anchor="middle" class="t" style="font-size:13px">Block: stop</text>
+<line x1="290" y1="276" x2="290" y2="294" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmn)"/>
+<rect x="120" y="294" width="340" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="290" y="317.5" text-anchor="middle" class="t" style="font-size:13px">prio 20   Label match exception</text>
+<line x1="460" y1="313" x2="520" y2="313" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmo)"/>
+<rect x="520" y="294" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="630" y="317.5" text-anchor="middle" class="t" style="font-size:13px">Allow / Count</text>
+<line x1="290" y1="332" x2="290" y2="350" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmn)"/>
+<rect x="120" y="350" width="340" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="290" y="373.5" text-anchor="middle" class="t" style="font-size:13px">Default action</text>
+<line x1="460" y1="369" x2="520" y2="369" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w4webaclevalmb)"/>
+<rect x="520" y="350" width="220" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="630" y="373.5" text-anchor="middle" class="t" style="font-size:13px">Allow or Block</text>
+<text x="380" y="420" text-anchor="middle" class="m">No match: next rule. Allow and Block end evaluation; Count passes to the next rule</text>
+</svg>

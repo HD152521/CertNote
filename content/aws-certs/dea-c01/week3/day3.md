@@ -16,6 +16,8 @@ DMS는 세 부품의 조합으로 동작한다. 이 분해를 이해하면 DMS �
                    (Full Load / CDC / Full+CDC)
 ```
 
+![DMS 소스 엔드포인트, 복제 인스턴스 안의 마이그레이션 작업, 타깃 엔드포인트 구성](/diagrams/dea-c01-w3-dms-architecture.svg)
+
 | 구성 요소 | 역할 |
 |-----------|------|
 | Source Endpoint | 데이터를 읽어올 원본 연결 정보 |

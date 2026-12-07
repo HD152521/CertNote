@@ -40,6 +40,8 @@ Prod Account (Spoke) — 가장 엄격한 제어
 
 Cross-Account 파이프라인이 동작하려면 정확히 4곳에 권한이 있어야 한다. 하나라도 빠지면 배포가 실패한다. 이 체인은 순서대로 따라가야 이해된다.
 
+![Tooling 계정 파이프라인이 Spoke 계정 Role을 AssumeRole하고 신뢰 정책·버킷 정책·KMS 키 정책이 모두 허용해야 하는 구조](/diagrams/dop-c02-w5-hub-spoke-roles.svg)
+
 **권한 체인의 흐름**: CodePipeline → (AssumeRole) → CrossAccountDeployRole → (S3 GetObject) → Artifact → (KMS Decrypt) → 암호화 해제 → CloudFormation Deploy
 
 ### 1. Tooling 계정 — Pipeline Service Role이 AssumeRole 가능해야 함

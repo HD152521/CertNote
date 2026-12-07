@@ -61,6 +61,8 @@ Stack A (prod)      Stack B (test)      Stack C (dev)
    └─ 3 isolated environments that came from the same blueprint
 ```
 
+![One template deployed into several isolated stacks; deleting a stack cleans up its resources too](/diagrams/clf-c02-w3-cloudformation-flow.svg)
+
 There's one more benefit that the stack unit provides. **When you delete a stack, the resources that stack created are cleaned up together.** With a hand-built environment, you can't tell what you missed when deleting, but with a stack, CloudFormation remembers "I created this bundle." That's why creating and then deleting temporary experimental environments becomes painless.
 
 Another important property is that it is **declarative**. In a template you don't write a procedure like "create EC2, then attach a security group"; you write **"I'd like it to end up in this state."** Getting the order right and resolving dependencies is something CloudFormation does on its own. That's why the same template produces the same result whenever you run it.

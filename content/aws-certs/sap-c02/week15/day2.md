@@ -26,6 +26,8 @@ DDB의 설계 철학은 2007년 아마존의 **Dynamo 논문**(SOSP)에서 출�
 
 Lambda의 확장은 무한해 보이지만 두 개의 실질적 벽이 있다 — **동시성 한도(concurrency limit)**와 **콜드 스타트(cold start)**다.
 
+![서버리스 스택(CloudFront+S3, API Gateway, Lambda, DynamoDB)과 100배 확장 때 부딪히는 한계: Lambda 동시성·콜드 스타트, DynamoDB 핫 파티션](/diagrams/sap-c02-w15-serverless-stack-walls.svg)
+
 Lambda는 요청마다 실행 환경(execution environment)을 띄운다. 같은 순간에 처리 중인 요청 수가 동시성이고, 계정·리전당 기본 동시성 한도(보통 1,000, 상향 가능)가 있다. 100배 폭증이 이 한도를 넘으면 throttle된다. 또 새 실행 환경을 처음 띄울 때 런타임 초기화·코드 로드에 걸리는 지연이 **콜드 스타트**다 — 자바/.NET처럼 무거운 런타임에서 수백 ms~수 초가 될 수 있다.
 
 콜드 스타트는 본질적으로 **상태 없는(stateless) 함수를 상태 있는(stateful) 인프라 위에서 시뮬레이션**하는 비용이다. Lambda는 사용 후 환경을 잠시 재사용(warm)하다 유휴 시 회수한다 — 이 회수-재생성 사이클이 콜드 스타트의 근원이다. AWS는 이를 줄이기 위해 **Provisioned Concurrency**(미리 환경을 데워둠, 비용 발생)와 2022년 **SnapStart**(Java 함수의 초기화 스냅샷을 미리 떠 복원, Firecracker microVM의 스냅샷 기능 활용)를 도입했다. Firecracker는 AWS가 2018년 오픈소스로 공개한 경량 가상화 기술로, Lambda·Fargate의 격리 기반이다. 시험에서 "Lambda 콜드 스타트로 지연 SLA 위반"이 보이면 Provisioned Concurrency(또는 Java면 SnapStart)가 정답이다.

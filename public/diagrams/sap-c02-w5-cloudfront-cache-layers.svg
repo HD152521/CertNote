@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t5c d5c">
+<title id="t5c">CloudFront cache layers from user to origin</title>
+<desc id="d5c">A request goes from the user to an Edge Location (PoP). On a cache miss it goes to the Regional Edge Cache, then to the optional Origin Shield in one chosen AWS Region, and finally to the origin such as S3, ALB, API Gateway or a custom HTTP server. Origin Shield reduces the number of requests reaching the origin.</desc>
+<defs><marker id="a5d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a5d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<rect class="box" x="16" y="50" width="104" height="70" rx="8" stroke="#8ddb8c"/><text class="t" x="68" y="90" text-anchor="middle">User</text>
+<rect class="box" x="160" y="50" width="130" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="225" y="80" text-anchor="middle">Edge Location</text><text class="m" x="225" y="100" text-anchor="middle">(PoP)</text>
+<rect class="box" x="330" y="50" width="130" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="395" y="80" text-anchor="middle">Regional</text><text class="m" x="395" y="100" text-anchor="middle">Edge Cache</text>
+<rect class="box" x="500" y="50" width="110" height="70" rx="8" stroke="#f0a35e" stroke-dasharray="5 3"/><text class="t" x="555" y="80" text-anchor="middle">Origin Shield</text><text class="m" x="555" y="100" text-anchor="middle">optional</text>
+<rect class="box" x="650" y="50" width="94" height="70" rx="8" stroke="#444c56"/><text class="t" x="697" y="80" text-anchor="middle">Origin</text><text class="m" x="697" y="100" text-anchor="middle">S3, ALB ...</text>
+<path class="go" d="M120 85 H158"/><path class="go" d="M290 85 H328"/><path class="go" d="M460 85 H498"/><path class="go" d="M610 85 H648"/>
+<text class="m" x="309" y="40" text-anchor="middle">cache miss</text><text class="m" x="479" y="40" text-anchor="middle">cache miss</text><text class="m" x="629" y="40" text-anchor="middle">miss</text>
+<text class="m" x="380" y="156" text-anchor="middle">each layer absorbs misses, so fewer requests reach the origin</text>
+</svg>

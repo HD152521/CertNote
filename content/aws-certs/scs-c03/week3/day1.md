@@ -66,6 +66,8 @@ VPC는 네트워크 가상화의 한 형태다. 물리적으로는 다른 고객
 
 가장 널리 쓰이는 격리 패턴은 계층(tier)별 서브넷 분리다.
 
+![퍼블릭, 앱, 데이터 3계층 서브넷이 라우팅과 보안 그룹 참조로 연결되며 데이터 계층에는 인터넷 경로가 없다](/diagrams/scs-c03-w3-three-tier-vpc.svg)
+
 ```
 VPC (10.0.0.0/16)
  ├── Public Subnet (10.0.0.0/24)   ← ALB, NAT Gateway, Bastion

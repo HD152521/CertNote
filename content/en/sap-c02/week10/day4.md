@@ -52,6 +52,8 @@ Deploying which model to production isn't a casual decision. **Model Registry** 
 
 Stitching all pieces: self-healing ML systems.
 
+![The MLOps retraining loop: a SageMaker Pipeline trains, evaluates and checks a condition, then the model is registered, approved and deployed, and Model Monitor drift triggers the pipeline again](/diagrams/sap-c02-w10-mlops-retrain-pipeline.svg)
+
 ```
 [CodeCommit/Git] → [CodePipeline] → [SageMaker Pipeline (DAG)]
        │

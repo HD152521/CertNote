@@ -162,6 +162,8 @@ SG의 stateful은 *connection tracking*(conntrack)을 통해 구현된다. Linux
 5. OS 방화벽/앱     — iptables, 앱 listen 포트, DNS 해석
 ```
 
+![패킷 추적 5단계: 라우팅 테이블, 공인 IP·NAT, NACL, 보안 그룹, OS·앱 순서로 확인한다](/diagrams/saa-c03-w2-packet-trace-5steps.svg)
+
 이 5단계를 자동화한 게 **VPC Reachability Analyzer**(2020 출시)다. 출발 ENI와 목적지를 지정하면 *실제 패킷을 보내지 않고* 설정만 정적 분석해 "어느 컴포넌트에서 차단되는지"를 경로로 보여준다. 내부적으로 라우팅·SG·NACL·peering·endpoint를 그래프로 모델링하고 *형식 검증(formal verification)* 으로 도달성을 증명한다. 이 형식 검증 엔진은 AWS의 *Provable Security* 팀이 만든 Zelkova/Tiros 계열 도구에 기반하며, SMT solver(satisfiability modulo theories)로 "이 정책 조합에서 패킷이 통과 가능한가"를 수학적으로 판정한다. Network Access Analyzer는 여기서 더 나아가 "의도하지 않은 인터넷 노출 경로"를 조직 전체에서 탐지한다.
 
 ## 다음 주 예고

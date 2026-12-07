@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t1e d1e">
+<title id="t1e">Cluster, Spread and Partition placement groups</title>
+<desc id="d1e">Cluster packs instances close together in one AZ for low latency and HPC. Spread puts each instance on a different rack for isolation, with a limit of 7 per AZ. Partition splits instances into partitions (up to 7) that do not share racks, suited to HDFS, Cassandra and Kafka.</desc>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+<text class="t" x="126" y="32" text-anchor="middle" style="fill:#6cb6ff">Cluster</text>
+<text class="t" x="380" y="32" text-anchor="middle" style="fill:#f0a35e">Spread</text>
+<text class="t" x="634" y="32" text-anchor="middle" style="fill:#8ddb8c">Partition</text>
+<rect class="box" x="20" y="46" width="212" height="132" rx="8" stroke="#444c56" stroke-dasharray="5 4"/>
+<text class="m" x="32" y="66">one AZ</text>
+<rect class="box" x="38" y="82" width="50" height="40" rx="5" stroke="#6cb6ff"/><rect class="box" x="98" y="82" width="50" height="40" rx="5" stroke="#6cb6ff"/><rect class="box" x="158" y="82" width="50" height="40" rx="5" stroke="#6cb6ff"/>
+<rect class="box" x="38" y="130" width="50" height="40" rx="5" stroke="#6cb6ff"/><rect class="box" x="98" y="130" width="50" height="40" rx="5" stroke="#6cb6ff"/><rect class="box" x="158" y="130" width="50" height="40" rx="5" stroke="#6cb6ff"/>
+<text class="m" x="126" y="204" text-anchor="middle">packed together</text>
+<text class="m" x="126" y="224" text-anchor="middle">HPC, low latency</text>
+<rect class="box" x="274" y="46" width="212" height="132" rx="8" stroke="#444c56" stroke-dasharray="5 4"/>
+<rect class="box" x="288" y="82" width="56" height="76" rx="5" stroke="#444c56"/><rect class="box" x="358" y="82" width="56" height="76" rx="5" stroke="#444c56"/><rect class="box" x="428" y="82" width="46" height="76" rx="5" stroke="#444c56"/>
+<rect class="box" x="298" y="108" width="36" height="32" rx="4" stroke="#f0a35e"/><rect class="box" x="368" y="108" width="36" height="32" rx="4" stroke="#f0a35e"/><rect class="box" x="433" y="108" width="36" height="32" rx="4" stroke="#f0a35e"/>
+<text class="m" x="316" y="74" text-anchor="middle">rack</text><text class="m" x="386" y="74" text-anchor="middle">rack</text><text class="m" x="451" y="74" text-anchor="middle">rack</text>
+<text class="m" x="380" y="204" text-anchor="middle">each on a different rack</text>
+<text class="m" x="380" y="224" text-anchor="middle">isolation, 7 per AZ</text>
+<rect class="box" x="528" y="46" width="212" height="132" rx="8" stroke="#444c56" stroke-dasharray="5 4"/>
+<rect class="box" x="540" y="82" width="58" height="80" rx="5" stroke="#8ddb8c"/><rect class="box" x="608" y="82" width="58" height="80" rx="5" stroke="#8ddb8c"/><rect class="box" x="676" y="82" width="52" height="80" rx="5" stroke="#8ddb8c"/>
+<text class="m" x="569" y="74" text-anchor="middle">P1</text><text class="m" x="637" y="74" text-anchor="middle">P2</text><text class="m" x="702" y="74" text-anchor="middle">P3 ...</text>
+<rect class="box" x="549" y="96" width="40" height="22" rx="3" stroke="#8ddb8c"/><rect class="box" x="549" y="126" width="40" height="22" rx="3" stroke="#8ddb8c"/>
+<rect class="box" x="617" y="96" width="40" height="22" rx="3" stroke="#8ddb8c"/><rect class="box" x="617" y="126" width="40" height="22" rx="3" stroke="#8ddb8c"/>
+<rect class="box" x="683" y="96" width="38" height="22" rx="3" stroke="#8ddb8c"/><rect class="box" x="683" y="126" width="38" height="22" rx="3" stroke="#8ddb8c"/>
+<text class="m" x="634" y="204" text-anchor="middle">up to 7 partitions</text>
+<text class="m" x="634" y="224" text-anchor="middle">HDFS, Cassandra, Kafka</text>
+</svg>

@@ -46,6 +46,8 @@ Columnar storage — Parquet, ORC
   Gathers the same column together
 ```
 
+![Reading amount for SUM(amount) from the same table stored row-wise versus columnar](/diagrams/dea-c01-w1-row-vs-columnar.svg)
+
 Take an analytic query like `SELECT SUM(amount)` as an example. With row-based, to read amount you have to scan id and name as well. With columnar, you only read the `[100,200,300]` block and you are done. **Because it reads only the needed columns, I/O drops dramatically.** This is called column pruning.
 
 On top of that, the same column has similar data types and values, so **it compresses far better.** The amount column is all numbers so it compresses efficiently, but types mixed row by row do not.

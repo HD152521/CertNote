@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t5 d5">
+<title id="t5">Cost management tools and what each one does</title>
+<desc id="d5">Cost allocation tags label spend by team or project first. The billing dashboard shows the month so far. Cost Explorer analyses and forecasts spend after the fact. Budgets warns before a limit is crossed. Cost and Usage Report exports the most detailed billing data to S3.</desc>
+<defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ao5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar5)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao5)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+<rect class="box" x="30" y="30" width="160" height="62" rx="8" stroke="#8ddb8c"/><text class="t" x="110" y="57" text-anchor="middle">Cost allocation tags</text><text class="m" x="110" y="77" text-anchor="middle">prerequisite: label by team</text>
+<rect class="box" x="300" y="30" width="160" height="62" rx="8" stroke="#6cb6ff"/><text class="t" x="380" y="57" text-anchor="middle">Billing dashboard</text><text class="m" x="380" y="77" text-anchor="middle">month so far</text>
+<rect class="box" x="30" y="146" width="160" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="110" y="172" text-anchor="middle">Cost Explorer</text><text class="m" x="110" y="192" text-anchor="middle">analyze · forecast</text>
+<rect class="box" x="300" y="146" width="160" height="70" rx="8" stroke="#f0a35e"/><text class="t" x="380" y="172" text-anchor="middle">Budgets</text><text class="m" x="380" y="192" text-anchor="middle">alert before the limit</text>
+<rect class="box" x="570" y="146" width="160" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="650" y="172" text-anchor="middle">CUR</text><text class="m" x="650" y="192" text-anchor="middle">raw data to S3</text>
+<text class="m" x="110" y="236" text-anchor="middle">after the fact</text><text class="m" x="380" y="236" text-anchor="middle">warning in advance</text><text class="m" x="650" y="236" text-anchor="middle">most detailed</text>
+<text class="m" x="380" y="260" text-anchor="middle">None replaces another: tag to split, view to see, alert to prevent, dig deeper with CUR</text>
+</svg>

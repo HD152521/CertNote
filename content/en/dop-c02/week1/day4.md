@@ -64,6 +64,8 @@ Root
 └── Sandbox OU (personal experimentation)
 ```
 
+![Recommended OU hierarchy with Security, Infrastructure, Workloads and Sandbox OUs and their accounts](/diagrams/dop-c02-w1-ou-structure.svg)
+
 This structure is the AWS-recommended best practice. When the exam presents a "which account should this go in" scenario, answer with this pattern as the baseline.
 
 > 🔍 **Going deeper**: An SCP is a policy that **only has effect on deny**. Even if an SCP says `Allow`, that alone grants no permission — it means the SCP "permits" what IAM policies already grant. The real power of SCPs is `Deny`. For example, `Deny ec2:RunInstances if region != ap-northeast-2` forces every account in that OU to be unable to launch EC2 outside the Seoul region. No matter how broad the IAM permissions, if the SCP blocks it, it cannot be done.

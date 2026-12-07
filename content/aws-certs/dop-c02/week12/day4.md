@@ -22,6 +22,8 @@ SNS Topic → AWS Chatbot Channel Configuration → Slack/Teams channel
               └─ IAM Role (Slack에서 @aws 명령 실행 시 사용하는 권한)
 ```
 
+![SNS 알림이 AWS Chatbot 을 거쳐 Slack 으로 가고, 채널 명령은 IAM 역할과 가드레일의 교집합으로 제한되는 구조](/diagrams/dop-c02-w12-chatbot-architecture.svg)
+
 구성 요소가 셋이다. **(1) SNS 토픽 구독** — CloudWatch Alarm·EventBridge·CodeStar Notifications가 SNS로 던진 알림을 Chatbot이 받아 채널에 카드로 렌더링한다. **(2) Slack/Teams 워크스페이스 OAuth 인증** — Chatbot이 그 채널에 글을 쓸 권한. **(3) IAM Role** — 채널에서 `@aws ...` 명령을 실행할 때 Chatbot이 가정(assume)하는 역할로, 이 역할의 권한이 명령의 상한을 정한다.
 
 ```bash

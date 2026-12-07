@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="asstagest asstagesd">
+<title id="asstagest">Where bias is handled in the ML flow</title>
+<desc id="asstagesd">Bias can be addressed before training by changing the data, during training by changing the learning objective, and after training by adjusting predictions. SageMaker Clarify measures data bias before training and prediction bias after training.</desc>
+<defs>
+<marker id="asstagesb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="asstageso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+<rect class="box" x="24" y="100" width="210.66666666666666" height="100" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="129.33333333333331" y="130.5" text-anchor="middle">Before training</text>
+<text class="m" x="129.33333333333331" y="147.5" text-anchor="middle">changes the data</text>
+<text class="m" x="129.33333333333331" y="163.5" text-anchor="middle">resampling, add</text>
+<text class="m" x="129.33333333333331" y="179.5" text-anchor="middle">group samples</text>
+<rect class="box" x="274.66666666666663" y="100" width="210.66666666666666" height="100" rx="6" stroke="#444c56"/>
+<text class="t" x="379.99999999999994" y="130.5" text-anchor="middle">During training</text>
+<text class="m" x="379.99999999999994" y="147.5" text-anchor="middle">changes the objective</text>
+<text class="m" x="379.99999999999994" y="163.5" text-anchor="middle">class weights,</text>
+<text class="m" x="379.99999999999994" y="179.5" text-anchor="middle">fairness constraint</text>
+<rect class="box" x="525.3333333333333" y="100" width="210.66666666666666" height="100" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="630.6666666666666" y="130.5" text-anchor="middle">After training</text>
+<text class="m" x="630.6666666666666" y="147.5" text-anchor="middle">changes predictions</text>
+<text class="m" x="630.6666666666666" y="163.5" text-anchor="middle">per-group</text>
+<text class="m" x="630.6666666666666" y="179.5" text-anchor="middle">thresholds</text>
+<path d="M237.66666666666666 150 L269.66666666666663 150" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#asstagesb)"/>
+<path d="M488.33333333333326 150 L520.3333333333333 150" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#asstagesb)"/>
+<rect class="box" x="54" y="30" width="150.66666666666666" height="36" rx="6" stroke="#f0a35e"/>
+<text class="t" x="129.33333333333331" y="52.5" text-anchor="middle">Clarify measures</text>
+<path d="M129.33333333333331 66 L129.33333333333331 98" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#asstageso)"/>
+<rect class="box" x="555.3333333333333" y="30" width="150.66666666666666" height="36" rx="6" stroke="#f0a35e"/>
+<text class="t" x="630.6666666666666" y="52.5" text-anchor="middle">Clarify measures</text>
+<path d="M630.6666666666666 66 L630.6666666666666 98" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#asstageso)"/>
+<text class="m" x="380" y="236" text-anchor="middle">Clarify measures bias; fixing it is a separate step</text>
+</svg>

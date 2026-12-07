@@ -19,6 +19,8 @@ Request → [final authorization = (union of Allows from all applicable policies
         If cross-account → Allow is required in both policies (owner and requester)
 ```
 
+![Six S3 access mechanisms feed the final authorization: any explicit Deny wins, same account needs one Allow, cross-account needs Allow on both sides](/diagrams/scs-c03-w6-s3-access-landscape.svg)
+
 S3 authorization follows IAM's *default-deny + explicit-deny-wins* model. Every request starts from default deny, and if any one applicable policy Allows, it becomes a candidate for permission, but a single explicit Deny overturns all Allows. This asymmetry (Deny takes precedence) is the foundation of guardrail design: if you nail down "what must never happen" with a Deny, no lower-level Allow can break through it. Enforcing encryption and enforcing transport security are both implemented with this Deny pattern.
 
 ### The Actual Evaluation Order: How to Find Where It Was Blocked

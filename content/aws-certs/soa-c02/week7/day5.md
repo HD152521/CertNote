@@ -43,6 +43,8 @@ Week 7은 "어떻게 안전하게 배포할 것인가"를 다섯 면에서 봤�
 | **Immutable** | 없음 | 유지 | **2배** | 빠름 (구 ASG 살아있음) | 안정성 중요한 prod |
 | **Blue/Green (URL Swap)** | 없음 | 유지 | **2배** | 즉시 (CNAME 전환) | 즉시 롤백 필수 |
 
+![All at once부터 Blue/Green까지 배포 정책이 인스턴스를 교체하는 방식 비교](/diagrams/soa-c02-w7-deploy-policies.svg)
+
 핵심 함정 — "Blue/Green = 즉시 100% 전환"이 아니다. CNAME 전환은 즉시지만 DNS TTL 동안 일부 사용자는 구 환경에 머문다. Beanstalk 기본 CNAME TTL이 60초지만 일부 ISP/사내 DNS가 더 길게 캐싱하므로 실제 100% 전환까지 5-30분 걸릴 수 있다.
 
 ## CodeDeploy 핵심 정리

@@ -199,6 +199,8 @@ SageMaker Model Monitor와 결합하면 운영 중 피처 기여도 변화(**설
  ⑥ 배포 후: Model Monitor로 드리프트·설명가능성 드리프트 추적
 ```
 
+![학습 전 편향, Debugger 학습, 학습 후 편향, 설명가능성, 오류 분석, 배포 후 모니터링으로 이어지는 진단 단계이다.](/diagrams/mls-c01-w9-debugger-clarify-stages.svg)
+
 ## 지문 단서 → 정답 매핑
 
 | 지문 단서 | 고를 답 | 이유 |

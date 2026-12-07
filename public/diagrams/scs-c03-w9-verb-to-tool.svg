@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 352" width="760" height="352" role="img" aria-labelledby="vtt vtd">
+<title id="vtt">Pick the detection tool from the verb and target layer</title>
+<desc id="vtd">Verbs map to tools: detect threats GuardDuty, vulnerabilities Inspector, investigate Detective, aggregate Security Hub, block SG NACL WAF or Network Firewall, auto-respond EventBridge, classify data Macie. Target layers map to GuardDuty, Runtime Monitoring, Malware Protection, EKS Protection or Inspector.</desc>
+<defs><marker id="vtb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="vtg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="vto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="vtk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#vtb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#vtg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#vto)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#vtk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="350" rx="8"/>
+<text class="t" x="16" y="26">1. Find the verb in the question</text>
+<text class="t" x="396" y="26">2. Find the target layer</text>
+<text class="m" x="162" y="62" text-anchor="end" style="fill:#adbac7">detect threats</text>
+<path class="ab" d="M166 57 L190 57"/>
+<rect class="box" x="190" y="40" width="184" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="282" y="61.5" text-anchor="middle">GuardDuty</text>
+<text class="m" x="162" y="106" text-anchor="end" style="fill:#adbac7">detect vulnerabilities</text>
+<path class="ab" d="M166 101 L190 101"/>
+<rect class="box" x="190" y="84" width="184" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="282" y="105.5" text-anchor="middle">Inspector</text>
+<text class="m" x="162" y="150" text-anchor="end" style="fill:#adbac7">investigate</text>
+<path class="ab" d="M166 145 L190 145"/>
+<rect class="box" x="190" y="128" width="184" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="282" y="149.5" text-anchor="middle">Detective</text>
+<text class="m" x="162" y="194" text-anchor="end" style="fill:#adbac7">aggregate, standardize</text>
+<path class="ab" d="M166 189 L190 189"/>
+<rect class="box" x="190" y="172" width="184" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="282" y="193.5" text-anchor="middle">Security Hub (ASFF)</text>
+<text class="m" x="162" y="238" text-anchor="end" style="fill:#adbac7">block</text>
+<path class="ab" d="M166 233 L190 233"/>
+<rect class="box" x="190" y="216" width="184" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="282" y="237.5" text-anchor="middle">SG / NACL / WAF / NFW</text>
+<text class="m" x="162" y="282" text-anchor="end" style="fill:#adbac7">auto-respond</text>
+<path class="ab" d="M166 277 L190 277"/>
+<rect class="box" x="190" y="260" width="184" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="282" y="281.5" text-anchor="middle">EventBridge</text>
+<text class="m" x="162" y="326" text-anchor="end" style="fill:#adbac7">classify data</text>
+<path class="ab" d="M166 321 L190 321"/>
+<rect class="box" x="190" y="304" width="184" height="34" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="282" y="325.5" text-anchor="middle">Macie</text>
+<text class="m" x="542" y="62" text-anchor="end" style="fill:#adbac7">network + API calls</text>
+<path class="ab" d="M546 57 L570 57"/>
+<rect class="box" x="570" y="40" width="174" height="34" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="657" y="61.5" text-anchor="middle">GuardDuty foundational</text>
+<text class="m" x="542" y="106" text-anchor="end" style="fill:#adbac7">inside the host</text>
+<path class="ab" d="M546 101 L570 101"/>
+<rect class="box" x="570" y="84" width="174" height="34" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="657" y="105.5" text-anchor="middle">Runtime Monitoring</text>
+<text class="m" x="542" y="150" text-anchor="end" style="fill:#adbac7">files on disk</text>
+<path class="ab" d="M546 145 L570 145"/>
+<rect class="box" x="570" y="128" width="174" height="34" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="657" y="149.5" text-anchor="middle">Malware Protection</text>
+<text class="m" x="542" y="194" text-anchor="end" style="fill:#adbac7">Kubernetes API</text>
+<path class="ab" d="M546 189 L570 189"/>
+<rect class="box" x="570" y="172" width="174" height="34" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="657" y="193.5" text-anchor="middle">EKS Protection</text>
+<text class="m" x="542" y="238" text-anchor="end" style="fill:#adbac7">packages / images</text>
+<path class="ab" d="M546 233 L570 233"/>
+<rect class="box" x="570" y="216" width="174" height="34" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="657" y="237.5" text-anchor="middle">Inspector</text>
+</svg>

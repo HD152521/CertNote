@@ -118,6 +118,8 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 └──────────────────────────────────────────────────┘
 ```
 
+![Org, SCP, Control Tower, IAM Identity Center 네 레이어와 각 레이어가 묻는 질문](/diagrams/sap-c02-w2-four-layer-thinking.svg)
+
 > 🔍 **더 깊이**: 4-layer는 단순한 암기 틀이 아니라 **권한 평가의 실제 순서**와 일치한다. 요청이 들어오면 AWS는 (1) 모든 상위 OU의 SCP를 위에서 아래로 교집합, (2) RCP(리소스 측), (3) Permission Boundary, (4) Identity Policy + Resource Policy + Session Policy를 종합한다. 이 중 하나라도 명시적 Deny면 즉시 거부, 어디에도 Allow가 없어도 거부(default-deny). Layer 1~2가 "OU 차원 ceiling"을 결정하고, Layer 4의 IDC Permission Set이 "그 ceiling 안에서 직원에게 실제로 무엇을 주나"를 결정한다. 그래서 "SCP는 막지 않는데 직원이 접근 못 한다"면 Permission Set(IDC) 쪽을, "Permission Set은 줬는데도 안 된다"면 상위 SCP를 의심하는 게 디버깅 순서다.
 
 ## 비교표: 자주 헷갈리는 짝들

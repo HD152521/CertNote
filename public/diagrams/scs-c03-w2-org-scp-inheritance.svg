@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-labelledby="scsc03w2orgscpinheritancet scsc03w2orgscpinheritanced">
+<title id="scsc03w2orgscpinheritancet">SCPs are inherited down the organization tree</title>
+<desc id="scsc03w2orgscpinheritanced">The root carries FullAWSAccess and the Production OU adds Deny ec2:*, which is inherited by every account under it so an Allow at account level cannot re-open it; the management account is not affected by SCPs.</desc>
+<defs><marker id="scsc03w2orgscpinheritancemn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="scsc03w2orgscpinheritancemb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="scsc03w2orgscpinheritancemo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="388" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="290" y="20" width="180" height="52" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="380" y="42" text-anchor="middle" class="t" style="font-size:13px">Root</text>
+<text x="380" y="59" text-anchor="middle" class="m">SCP: FullAWSAccess</text>
+<rect x="20" y="150" width="150" height="52" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="95" y="172" text-anchor="middle" class="t" style="font-size:13px">Management account</text>
+<text x="95" y="189" text-anchor="middle" class="m">SCP not applied</text>
+<rect x="200" y="150" width="140" height="52" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="270" y="180.5" text-anchor="middle" class="t" style="font-size:13px">OU: Security</text>
+<rect x="370" y="150" width="170" height="52" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="455" y="172" text-anchor="middle" class="t" style="font-size:13px">OU: Production</text>
+<text x="455" y="189" text-anchor="middle" class="m">SCP: Deny ec2:*</text>
+<rect x="570" y="150" width="150" height="52" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="645" y="180.5" text-anchor="middle" class="t" style="font-size:13px">OU: Sandbox</text>
+<line x1="350" y1="72" x2="95" y2="150" stroke="#768390" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#scsc03w2orgscpinheritancemn)"/>
+<line x1="365" y1="72" x2="270" y2="150" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w2orgscpinheritancemb)"/>
+<line x1="380" y1="72" x2="455" y2="150" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w2orgscpinheritancemo)"/>
+<line x1="400" y1="72" x2="645" y2="150" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w2orgscpinheritancemb)"/>
+<rect x="200" y="270" width="140" height="52" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="270" y="292" text-anchor="middle" class="t" style="font-size:13px">Log Archive</text>
+<text x="270" y="309" text-anchor="middle" class="m">Audit</text>
+<rect x="340" y="270" width="120" height="66" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="400" y="290.5" text-anchor="middle" class="t" style="font-size:13px">prod-app-1</text>
+<text x="400" y="307.5" text-anchor="middle" class="m">tries Allow ec2</text>
+<text x="400" y="324.5" text-anchor="middle" class="m">blocked</text>
+<rect x="470" y="270" width="110" height="66" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="525" y="299" text-anchor="middle" class="t" style="font-size:13px">prod-app-2</text>
+<text x="525" y="316" text-anchor="middle" class="m">inherits the Deny</text>
+<rect x="590" y="270" width="130" height="52" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="655" y="300.5" text-anchor="middle" class="t" style="font-size:13px">dev-1</text>
+<line x1="270" y1="202" x2="270" y2="270" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w2orgscpinheritancemb)"/>
+<line x1="440" y1="202" x2="400" y2="270" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w2orgscpinheritancemo)"/>
+<line x1="470" y1="202" x2="525" y2="270" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w2orgscpinheritancemo)"/>
+<line x1="645" y1="202" x2="655" y2="270" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w2orgscpinheritancemb)"/>
+<text x="380" y="370" text-anchor="middle" class="m">Allowed only if allowed at every level and denied at none; a lower level cannot re-open it</text>
+</svg>

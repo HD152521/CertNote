@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="t4e d4e">
+<title id="t4e">Week 4 hybrid questions mapped to services</title>
+<desc id="d4e">Five questions and their answers. Data cannot leave the customer building: Outposts. Low latency to city users: Local Zones for internet or Wi-Fi users, Wavelength for 5G devices. Extend on-premises storage: S3 File Gateway, FSx File Gateway, Volume Gateway or Tape Gateway. Move large data to AWS: DataSync, Snow Family or Storage Gateway. Run containers on-premises: EKS Anywhere, ECS Anywhere, EKS on Outposts or EKS Connector.</desc>
+<defs><marker id="a4e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a4e)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="348" rx="8"/>
+<g>
+<rect class="box" x="16" y="16" width="270" height="54" rx="8" stroke="#6cb6ff"/><text class="t" x="30" y="40">Data can't leave the building?</text><text class="m" x="30" y="58">physical location</text>
+<rect class="box" x="16" y="82" width="270" height="54" rx="8" stroke="#6cb6ff"/><text class="t" x="30" y="106">Low latency to city users?</text><text class="m" x="30" y="124">latency</text>
+<rect class="box" x="16" y="148" width="270" height="54" rx="8" stroke="#6cb6ff"/><text class="t" x="30" y="172">Extend on-prem storage?</text><text class="m" x="30" y="190">file / block / tape protocol</text>
+<rect class="box" x="16" y="214" width="270" height="54" rx="8" stroke="#6cb6ff"/><text class="t" x="30" y="238">Move large data to AWS?</text><text class="m" x="30" y="256">network available?</text>
+<rect class="box" x="16" y="280" width="270" height="54" rx="8" stroke="#6cb6ff"/><text class="t" x="30" y="304">Containers on-premises?</text><text class="m" x="30" y="322">who runs the control plane</text>
+</g>
+<path class="go" d="M286 43 H326"/><path class="go" d="M286 109 H326"/><path class="go" d="M286 175 H326"/><path class="go" d="M286 241 H326"/><path class="go" d="M286 307 H326"/>
+<g>
+<rect class="box" x="328" y="16" width="416" height="54" rx="8" stroke="#f0a35e"/><text class="t" x="342" y="40">Outposts</text><text class="m" x="342" y="58">Rack, Servers, LGW, EKS on Outposts</text>
+<rect class="box" x="328" y="82" width="416" height="54" rx="8" stroke="#f0a35e"/><text class="t" x="342" y="106">Local Zones  |  Wavelength</text><text class="m" x="342" y="124">internet / Wi-Fi users  |  5G devices</text>
+<rect class="box" x="328" y="148" width="416" height="54" rx="8" stroke="#f0a35e"/><text class="t" x="342" y="172">S3 / FSx File Gateway · Volume · Tape</text><text class="m" x="342" y="190">NFS/SMB · SMB with AD · iSCSI · virtual tape</text>
+<rect class="box" x="328" y="214" width="416" height="54" rx="8" stroke="#f0a35e"/><text class="t" x="342" y="238">DataSync · Snow Family · Storage Gateway</text><text class="m" x="342" y="256">enough bandwidth | limited or isolated | permanent mount</text>
+<rect class="box" x="328" y="280" width="416" height="54" rx="8" stroke="#f0a35e"/><text class="t" x="342" y="304">EKS Anywhere · ECS Anywhere</text><text class="m" x="342" y="322">EKS on Outposts · EKS Connector (single-console view)</text>
+</g>
+</svg>

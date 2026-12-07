@@ -16,6 +16,8 @@ The simplest distinction is "what does the model produce?"
 | One Model's Use | Usually one task | Various tasks (general-purpose) |
 | Output Determinism | Same input → same output tendency | Same input → can be different each time |
 
+![Same email input: traditional ML outputs a judgment or prediction, generative AI outputs new content](/diagrams/en/aif-c01-w3-trad-vs-genai.svg)
+
 Traditional ML often uses **discriminative models**. They draw boundaries for "which category does given data belong to?" Generative AI, by contrast, are **generative models** that learn "the probability distribution itself from which this data is created" and sample new examples from that distribution. This is how they can create sentences or pictures never seen before.
 
 > 💡 **Related Theory**: Discriminative models learn conditional probability P(label | data), while generative models learn joint probability P(data, label) or the data's own distribution P(data). Finding "probability of spam" is discriminative; "writing a new spam email" is generative. Generative AI seems like "creation" because it samples plausible samples from learned probability distributions, not because it has human intention.

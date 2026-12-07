@@ -115,6 +115,8 @@ Typically, data from a 5G device travels: base station → 5G core network (cent
 | Hardware Management | AWS (customer responsible for facility security) | Fully AWS | AWS + telecom operator |
 | Cost Model | Rack/server lease + EC2 hourly | Standard EC2 rate + premium | Standard EC2 rate + premium |
 
+![Where each service puts AWS relative to the Region: Outposts in the customer's data center, Local Zones in a metro facility, Wavelength in a telecom 5G facility](/diagrams/sap-c02-w4-outposts-localzone-wavelength.svg)
+
 ## Comparison with GCP and Azure
 
 | Item | AWS Outposts | GCP Distributed Cloud | Azure Stack Hub |

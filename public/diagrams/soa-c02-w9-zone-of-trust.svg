@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="tm14 dm14">
+<title id="tm14">Access Analyzer zone of trust</title>
+<desc id="dm14">Access Analyzer reports only access from outside the zone of trust. With an account-level analyzer, sibling accounts and anonymous principals are external findings. With an organization-level analyzer, accounts in the organization are inside the zone and only outside accounts and anonymous access are findings.</desc>
+<defs>
+<marker id="abm14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agm14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aom14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.s{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#abm14)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aom14)}
+.ag{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#agm14)}
+.ln{stroke:#768390;stroke-width:1.2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="348" rx="8"/>
+<rect x="20" y="20" width="350" height="310" rx="10" fill="none" stroke="#444c56" stroke-width="1.5"/><text class="t" x="195" y="46" text-anchor="middle">Analyzer zone = account</text><rect x="390" y="20" width="350" height="310" rx="10" fill="none" stroke="#444c56" stroke-width="1.5"/><text class="t" x="565" y="46" text-anchor="middle">Analyzer zone = organization</text><rect x="40" y="64" width="310" height="120" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="5 4"/><text class="m" x="52" y="84" text-anchor="start">This account (inside zone)</text><rect class="box" x="80" y="100" width="230" height="56" rx="6" stroke="#6cb6ff"/><text class="s" x="195" y="123.5" text-anchor="middle">S3 bucket / IAM role / KMS key ...</text><text class="m" x="195" y="140.5" text-anchor="middle">resource policy</text><rect class="box" x="40" y="214" width="140" height="40" rx="6" stroke="#f0a35e"/><text class="s" x="110" y="238" text-anchor="middle">Sibling account</text><rect class="box" x="210" y="214" width="140" height="40" rx="6" stroke="#f0a35e"/><text class="s" x="280" y="238" text-anchor="middle">Anonymous (*)</text><rect class="box" x="40" y="276" width="310" height="38" rx="6" stroke="#f0a35e"/><text class="s" x="195" y="299" text-anchor="middle">Finding: external access</text><path class="ao" d="M110 212 V160"/><path class="ao" d="M280 212 V160"/><rect x="410" y="64" width="310" height="120" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="5 4"/><text class="m" x="422" y="84" text-anchor="start">Organization (inside zone)</text><rect class="box" x="430" y="100" width="130" height="56" rx="6" stroke="#6cb6ff"/><text class="s" x="495" y="123.5" text-anchor="middle">Account A</text><text class="m" x="495" y="140.5" text-anchor="middle">resource</text><rect class="box" x="570" y="100" width="130" height="56" rx="6" stroke="#6cb6ff"/><text class="s" x="635" y="123.5" text-anchor="middle">Account B</text><text class="m" x="635" y="140.5" text-anchor="middle">sibling</text><rect class="box" x="410" y="214" width="140" height="40" rx="6" stroke="#f0a35e"/><text class="s" x="480" y="238" text-anchor="middle">Other org account</text><rect class="box" x="580" y="214" width="140" height="40" rx="6" stroke="#f0a35e"/><text class="s" x="650" y="238" text-anchor="middle">Anonymous (*)</text><rect class="box" x="410" y="276" width="310" height="38" rx="6" stroke="#f0a35e"/><text class="s" x="565" y="299" text-anchor="middle">Finding only for outside access</text><path class="ao" d="M480 212 V160"/><path class="ao" d="M650 212 V160"/>
+</svg>

@@ -234,6 +234,8 @@ Evidence snapshots and dumps have legal weight only if handled as *read-only and
 
 The principle "preserve it in a separate account" is easy, but once encryption is involved one more step is added. **A snapshot encrypted with the AWS managed key (`aws/ebs`) cannot be shared with another account.** You must create a copy re-encrypted with a customer managed KMS key, and allow that key to be used by the forensic account through the key policy. If you don't know this constraint, you get stuck in the middle of a response.
 
+![Re-encrypting a snapshot with a customer managed key and moving it to the forensic account.](/diagrams/scs-c03-w10-forensic-account-copy.svg)
+
 ```bash
 # 1) (If needed) create a copy re-encrypted with a customer managed key
 aws ec2 copy-snapshot \

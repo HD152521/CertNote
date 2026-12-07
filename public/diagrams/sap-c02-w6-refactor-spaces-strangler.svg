@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t6a d6a">
+<title id="t6a">Refactor Spaces routes traffic to new services and the legacy monolith</title>
+<desc id="d6a">Clients call an API Gateway managed by Refactor Spaces. The /api/orders path goes to a new Lambda and DynamoDB service, /api/products goes to a new ECS service, and everything else (/*) still goes to the existing monolith behind an ALB on EC2. As new services are built, routes move from the monolith to them (strangler fig).</desc>
+<defs><marker id="a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a6a)}
+.old{stroke:#768390;stroke-width:1.8;fill:none;marker-end:url(#a6a);stroke-dasharray:6 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect class="box" x="16" y="95" width="100" height="56" rx="8" stroke="#8ddb8c"/><text class="t" x="66" y="128" text-anchor="middle">Clients</text>
+<rect class="box" x="170" y="80" width="200" height="86" rx="8" stroke="#f0a35e" style="stroke-width:2.5"/><text class="t" x="270" y="112" text-anchor="middle">API Gateway</text><text class="m" x="270" y="132" text-anchor="middle">managed by</text><text class="m" x="270" y="148" text-anchor="middle">Refactor Spaces</text>
+<path class="go" d="M116 123 H168"/>
+<rect class="box" x="450" y="24" width="290" height="56" rx="8" stroke="#6cb6ff"/><text class="t" x="466" y="48">New: Lambda + DynamoDB</text><text class="m" x="466" y="68">/api/orders/*</text>
+<rect class="box" x="450" y="102" width="290" height="56" rx="8" stroke="#6cb6ff"/><text class="t" x="466" y="126">New: ECS service</text><text class="m" x="466" y="146">/api/products/*</text>
+<rect class="box" x="450" y="180" width="290" height="56" rx="8" stroke="#444c56"/><text class="t" x="466" y="204">Existing monolith: ALB → EC2</text><text class="m" x="466" y="224">/*  (everything else)</text>
+<path class="go" d="M370 100 L448 56"/><path class="go" d="M370 123 H448"/><path class="old" d="M370 146 L448 206"/>
+</svg>

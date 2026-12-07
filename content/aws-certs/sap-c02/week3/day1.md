@@ -49,6 +49,8 @@ AWS Transit Gateway(TGW)는 2018년 11월 AWS re:Invent에서 발표됐다. 발�
                     └────────────┘
 ```
 
+![VPC Peering 완전 메시(N(N-1)/2 링크, 전이 불가)와 Transit Gateway 허브-앤-스포크의 비교](/diagrams/sap-c02-w3-peering-vs-tgw-topology.svg)
+
 TGW의 핵심 구성 요소는 **Attachment(부착)**과 **Route Table(라우트 테이블)**이다. VPC, VPN 연결, Direct Connect Gateway, 다른 리전 TGW 피어링, TGW Connect(SD-WAN)가 모두 Attachment로 TGW에 연결된다. 각 Attachment는 하나 이상의 Route Table에 연관되고, 다른 Attachment의 라우트를 학습(Propagation)하거나 정적 라우트를 수신(Association)한다.
 
 TGW는 내부적으로 **ECMP(Equal-Cost Multi-Path)** 라우팅을 지원한다. 동일한 목적지로 향하는 여러 VPN 또는 DX 경로가 있을 때 트래픽을 분산시켜 대역폭을 선형으로 확장한다. RFC 2992는 ECMP 구현의 기본 원칙을 정의한다. AWS의 TGW ECMP는 VPN over TGW에서 최대 50Gbps(VPN 터널 당 1.25Gbps × 40 터널)의 집계 대역폭을 달성할 수 있다.

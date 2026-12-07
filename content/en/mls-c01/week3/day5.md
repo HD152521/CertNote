@@ -12,6 +12,8 @@
 
 This week covered the first half of EDA, **data cleaning** and **feature engineering**. Both are central to MLS-C01 Domain 2 (Exploratory Data Analysis) and are the stages that most determine model performance in practice.
 
+![Week 3 map: cleaning, feature engineering, then AWS tools (Data Wrangler, Processing Job, Feature Store).](/diagrams/mls-c01-w3-cleaning-features-tools-map.svg)
+
 ```text
 [Raw Data]
    │

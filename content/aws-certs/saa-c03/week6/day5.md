@@ -147,6 +147,8 @@ EKS에서 일부 워크로드만 서버리스 실행?
 >
 > 5. **Standard vs Express**: 결제 처리(exactly-once, 5분 이상) = Standard. 주문 상태 조회(고처리량, 5분 이하) = Express.
 
+![프라이빗 서브넷의 태스크는 ecr.api, ecr.dkr 인터페이스 엔드포인트와 S3 게이트웨이 엔드포인트로 ECR 이미지를 받는다](/diagrams/saa-c03-w6-ecr-private-endpoints.svg)
+
 ## 통합 아키텍처 — 서버리스 + 컨테이너 혼합
 
 ```

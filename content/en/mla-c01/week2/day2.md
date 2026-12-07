@@ -169,6 +169,8 @@ S3 Curated zone (Parquet, partitioned)
 Athena / Redshift / SageMaker (Day 3, training)
 ```
 
+![A Glue Crawler registers schemas of raw S3 data in the Data Catalog shared by several engines, while a Glue ETL Job or DataBrew cleans the data into partitioned Parquet in curated S3.](/diagrams/mla-c01-w2-glue-catalog-flow.svg)
+
 **Tool selection summary**
 
 | Requirement | Answer |

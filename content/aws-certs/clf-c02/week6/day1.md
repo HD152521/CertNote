@@ -107,6 +107,8 @@ IaaS는 사용자가 OS까지 관리(EC2), PaaS는 코드만 관리(Elastic Bean
 | ECS / EKS | 컨테이너 오케스트레이션(ECS=AWS 자체, EKS=쿠버네티스) |
 | Fargate | 서버리스 컨테이너 실행(EC2 관리 불필요) |
 
+![EC2, ECS·Fargate, Lambda 순으로 AWS가 관리해 주는 범위가 넓어지는 컴퓨팅 스펙트럼](/diagrams/clf-c02-w2-compute-spectrum.svg)
+
 컴퓨팅은 **"내가 어디까지 관리할 것인가"** 하나의 사다리로 보면 외울 것이 확 줄어든다. 관리할 것이 많은 쪽부터 **EC2(OS까지 내가) → ECS/EKS(컨테이너 관리) → Fargate(서버 없음) → Lambda(코드만)** 순이다.
 
 | 상황 묘사 | 답 |

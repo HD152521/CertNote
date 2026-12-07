@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="nsp-t nsp-d">
+<title id="nsp-t">Where NULL sorts in Oracle and SQL Server</title>
+<desc id="nsp-d">Oracle treats NULL as the largest value so NULL is last in ASC and first in DESC; SQL Server treats NULL as the smallest so it is first in ASC and last in DESC.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<text class="t" x="30" y="40" text-anchor="start">Oracle ASC</text>
+<rect x="180" y="18" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="211" y="39" text-anchor="middle">0</text>
+<rect x="250" y="18" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="281" y="39" text-anchor="middle">300</text>
+<rect x="320" y="18" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="351" y="39" text-anchor="middle">500</text>
+<rect x="390" y="18" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="421" y="39" text-anchor="middle">1400</text>
+<rect x="460" y="18" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="491" y="39" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<rect x="530" y="18" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="561" y="39" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<text class="m" x="610" y="39" text-anchor="start">NULL last</text>
+<text class="t" x="30" y="86" text-anchor="start">Oracle DESC</text>
+<rect x="180" y="64" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="211" y="85" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<rect x="250" y="64" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="281" y="85" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<rect x="320" y="64" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="351" y="85" text-anchor="middle">1400</text>
+<rect x="390" y="64" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="421" y="85" text-anchor="middle">500</text>
+<rect x="460" y="64" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="491" y="85" text-anchor="middle">300</text>
+<rect x="530" y="64" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="561" y="85" text-anchor="middle">0</text>
+<text class="m" x="610" y="85" text-anchor="start">NULL first</text>
+<text class="t" x="30" y="132" text-anchor="start">SQL Server ASC</text>
+<rect x="180" y="110" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="211" y="131" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<rect x="250" y="110" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="281" y="131" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<rect x="320" y="110" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="351" y="131" text-anchor="middle">0</text>
+<rect x="390" y="110" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="421" y="131" text-anchor="middle">300</text>
+<rect x="460" y="110" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="491" y="131" text-anchor="middle">500</text>
+<rect x="530" y="110" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="561" y="131" text-anchor="middle">1400</text>
+<text class="m" x="610" y="131" text-anchor="start">NULL first</text>
+<text class="t" x="30" y="178" text-anchor="start">SQL Server DESC</text>
+<rect x="180" y="156" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="211" y="177" text-anchor="middle">1400</text>
+<rect x="250" y="156" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="281" y="177" text-anchor="middle">500</text>
+<rect x="320" y="156" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="351" y="177" text-anchor="middle">300</text>
+<rect x="390" y="156" width="62" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="421" y="177" text-anchor="middle">0</text>
+<rect x="460" y="156" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="491" y="177" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<rect x="530" y="156" width="62" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="561" y="177" text-anchor="middle" style="fill:#f0a35e">NULL</text>
+<text class="m" x="610" y="177" text-anchor="start">NULL last</text>
+<text class="m" x="30" y="222" text-anchor="start">Oracle: NULL is the largest value. SQL Server: NULL is the smallest value.</text>
+<text class="m" x="30" y="240" text-anchor="start">Oracle can override with NULLS FIRST / NULLS LAST.</text>
+</svg>

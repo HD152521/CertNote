@@ -152,6 +152,8 @@ As you read a question, first pinpoint "which cell of this map are we in now," a
                             └No ──▶ F1 / AUC-ROC
 ```
 
+![A tree that picks Accuracy, Recall, Precision or F1 and AUC-ROC by class balance and whether misses or false alarms cost more, and RMSE, MAE or R squared for regression.](/diagrams/mla-c01-w10-metric-tree.svg)
+
 ## Reading Superlative Qualifiers
 
 When a sentence has several conditions, what decides at the end is usually the **qualifier**.

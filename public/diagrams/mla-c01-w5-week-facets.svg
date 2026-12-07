@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="ekfacetst ekfacetsd">
+<title id="ekfacetst">Week 5 as facets of one training job</title>
+<desc id="ekfacetsd">One SageMaker training job reads S3 data and writes model.tar.gz. Custom training decides the container and code, distributed training decides how to split across instances, Debugger Profiler and CloudWatch observe it, and evaluation with metrics, overfitting checks and cross-validation follows.</desc>
+<defs>
+<marker id="ekfacetsg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="ekfacetsm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="24" y="112" width="130" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="89" y="144.5" text-anchor="middle">S3 data</text>
+<rect class="box" x="270" y="100" width="220" height="80" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="136.5" text-anchor="middle">Training job</text>
+<text class="m" x="380" y="153.5" text-anchor="middle">SageMaker</text>
+<rect class="box" x="540" y="48" width="196" height="48" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="638" y="76.5" text-anchor="middle">model.tar.gz</text>
+<rect class="box" x="540" y="150" width="196" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="638" y="173.5" text-anchor="middle">Evaluation</text>
+<text class="m" x="638" y="190.5" text-anchor="middle">metrics, overfitting</text>
+<text class="m" x="638" y="206.5" text-anchor="middle">cross-validation</text>
+<rect class="box" x="270" y="16" width="220" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="37.5" text-anchor="middle">Custom training</text>
+<text class="m" x="380" y="54.5" text-anchor="middle">script mode → BYOC</text>
+<rect class="box" x="150" y="222" width="200" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="250" y="245.5" text-anchor="middle">Distributed</text>
+<text class="m" x="250" y="262.5" text-anchor="middle">data / model parallel</text>
+<rect class="box" x="390" y="222" width="250" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="515" y="245.5" text-anchor="middle">Observe</text>
+<text class="m" x="515" y="262.5" text-anchor="middle">Debugger, Profiler, CloudWatch</text>
+<path d="M156 140 L268 140" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#ekfacetsg)"/>
+<path d="M492 125 L538 80" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#ekfacetsg)"/>
+<path d="M638 98 L638 148" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#ekfacetsg)"/>
+<path d="M380 68 L380 98" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#ekfacetsm)"/>
+<path d="M300 220 L340 182" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#ekfacetsm)"/>
+<path d="M500 220 L430 182" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#ekfacetsm)"/>
+</svg>

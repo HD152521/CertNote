@@ -85,6 +85,8 @@ This is the part that is easy to confuse on exams. The core criteria are **user*
 | Strengths | Complex joins, distributed transforms, orchestration integration | Instant preview, profiling, PII detection |
 | Preview | Limited | Interactive preview of every step |
 
+![Glue Studio (node graph to Spark job) versus DataBrew (sample to recipe to job)](/diagrams/dea-c01-w4-studio-vs-databrew.svg)
+
 Intuitively: if you're an **engineer building operational ETL pipelines**, use Studio; if you're an **analyst wanting to quickly look into and tidy up data**, use DataBrew. DataBrew is strong at immediate feedback and profiling, while Studio is strong at complex distributed transforms and pipeline integration.
 
 > ⚠️ **Gotcha**: If you see "no-code data cleaning, instant preview, profiling," think DataBrew; if you see "visual ETL Job, code generation, production pipeline," think Studio. Both are "Glue" and "visual," so they're easy to confuse. One more thing: DataBrew Recipe Jobs also incur costs when they run (based on node/session time), and it is not "free no-code."

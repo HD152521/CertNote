@@ -76,6 +76,8 @@ One-line summary: **L7 content is WAF, L3/4 volume is Shield, flows inside the V
          └─ DNS queries ──────────────────► Route 53 Resolver DNS Firewall
 ```
 
+![Decision tree choosing a control by traffic path.](/diagrams/scs-c03-w12-traffic-path-tree.svg)
+
 ### Contrasting the Three Private-Access Options
 
 | Axis | Gateway Endpoint | Interface Endpoint | NAT Gateway |

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="td82 dd82">
+<title id="td82">Scenario keyword to IaC tool</title>
+<desc id="dd82">Eight exam keywords on the left each point to the tool on the right: StackSets or Control Tower, Hooks or Aspects, Change Set with approval, Custom Resource, Provider isComplete, CDK Pipelines self-mutation, replacement checks, and Terraform.</desc>
+<defs>
+<marker id="ad82" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="bd82" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad82)}
+.dsh{stroke-dasharray:5 4}
+.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd82)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="418" rx="8"/>
+<rect class="box" x="20" y="20" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="43.5" text-anchor="middle">OU-wide, multi-account auto</text>
+<rect class="box" x="420" y="20" width="320" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="580" y="43.5" text-anchor="middle">StackSets / Control Tower</text>
+<path class="go" d="M340 39H418"/>
+<rect class="box" x="20" y="69" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="92.5" text-anchor="middle">Block violations before deploy</text>
+<rect class="box" x="420" y="69" width="320" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="580" y="92.5" text-anchor="middle">Hooks / Aspects (cdk-nag)</text>
+<path class="go" d="M340 88H418"/>
+<rect class="box" x="20" y="118" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="141.5" text-anchor="middle">Preview change + human approval</text>
+<rect class="box" x="420" y="118" width="320" height="38" rx="6" stroke="#f0a35e"/>
+<text class="t" x="580" y="141.5" text-anchor="middle">Change Set + Manual Approval</text>
+<path class="go" d="M340 137H418"/>
+<rect class="box" x="20" y="167" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="190.5" text-anchor="middle">CFN gap / external system</text>
+<rect class="box" x="420" y="167" width="320" height="38" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="580" y="190.5" text-anchor="middle">Custom Resource</text>
+<path class="go" d="M340 186H418"/>
+<rect class="box" x="20" y="216" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="239.5" text-anchor="middle">Long wait / polling</text>
+<rect class="box" x="420" y="216" width="320" height="38" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="580" y="239.5" text-anchor="middle">CDK Provider isComplete</text>
+<path class="go" d="M340 235H418"/>
+<rect class="box" x="20" y="265" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="288.5" text-anchor="middle">Pipeline updates itself</text>
+<rect class="box" x="420" y="265" width="320" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="580" y="288.5" text-anchor="middle">CDK Pipelines self-mutation</text>
+<path class="go" d="M340 284H418"/>
+<rect class="box" x="20" y="314" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="337.5" text-anchor="middle">Replacement / downtime risk</text>
+<rect class="box" x="420" y="314" width="320" height="38" rx="6" stroke="#f0a35e"/>
+<text class="t" x="580" y="337.5" text-anchor="middle">Replacement check, UpdateReplacePolicy</text>
+<path class="go" d="M340 333H418"/>
+<rect class="box" x="20" y="363" width="320" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="180" y="386.5" text-anchor="middle">tfstate / multi-cloud</text>
+<rect class="box" x="420" y="363" width="320" height="38" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="580" y="386.5" text-anchor="middle">Terraform</text>
+<path class="go" d="M340 382H418"/>
+</svg>

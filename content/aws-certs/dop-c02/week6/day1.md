@@ -274,6 +274,8 @@ aws ecr put-registry-policy \
 
 Docker Hub Rate Limit 사건(2020년 11월, 인증 없이 6시간 100 pull로 제한)은 많은 회사의 EKS 노드를 멈추게 했다. Pull Through Cache는 이 문제를 근본적으로 해결한다.
 
+![첫 pull에서 업스트림 이미지를 받아 ECR에 캐시하고 이후 pull은 ECR이 직접 응답하는 흐름](/diagrams/dop-c02-w6-ecr-pull-through-cache.svg)
+
 ```bash
 # Docker Hub 캐시 규칙 생성
 aws ecr create-pull-through-cache-rule \

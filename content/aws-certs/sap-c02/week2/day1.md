@@ -44,6 +44,8 @@ Root
  └── OU: Suspended (폐쇄 예정 계정)
 ```
 
+![Root 아래에 Management 계정과 Security·Infrastructure·Workloads·Sandbox·PolicyStaging·Suspended OU가 놓인 Organizations 구조](/diagrams/sap-c02-w2-org-ou-structure.svg)
+
 - **Management Account**: Organizations 생성한 결제 계정. 워크로드 배포 금지 (보안·격리).
 - **Member Account**: OU 안에 들어가는 일반 계정.
 - **OU (Organizational Unit)**: 계정의 컨테이너. 최대 5단계 중첩.

@@ -10,6 +10,8 @@ DVA-C02의 컨테이너·IaC 영역은 배포(Deployment) 도메인의 큰 축�
 
 Week 12는 다섯 개의 기둥으로 이뤄졌고, 그것들은 하나의 배포 파이프라인 위에서 만난다.
 
+![코드와 IaC를 Git에 올리면 CodeBuild가 합성·이미지 빌드를 하고 CloudFormation·CodeDeploy가 배포하며 Fargate 태스크가 ECR에서 이미지를 받는 Week 12 파이프라인](/diagrams/dva-c02-w12-pipeline-overview.svg)
+
 ```
 [개발자] 코드 + 인프라 정의(sam.yaml / cdk.py)
    |

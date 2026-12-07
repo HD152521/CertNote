@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="dva5ver-t dva5ver-d">
+<title id="dva5ver-t">S3 versioning and delete markers</title>
+<desc id="dva5ver-d">With versioning enabled, each PUT of report.pdf creates a new version. A DELETE without a version ID adds a delete marker as the latest version, so GET returns 404 while older versions still exist. Deleting the marker makes the previous version current again.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva5ver-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="278" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="28" text-anchor="start" class="h">report.pdf versions, oldest to newest</text>
+<rect class="bb" x="20" y="50" width="160" height="56" rx="6"/>
+<text x="100" y="73.5" text-anchor="middle" class="l">PUT</text>
+<text x="100" y="90.5" text-anchor="middle" class="m">abc123</text>
+<rect class="bb" x="220" y="50" width="160" height="56" rx="6"/>
+<text x="300" y="73.5" text-anchor="middle" class="l">PUT</text>
+<text x="300" y="90.5" text-anchor="middle" class="m">def456</text>
+<line x1="180" y1="78" x2="220" y2="78" stroke="#768390" stroke-width="1.6" marker-end="url(#dva5ver-an)"/>
+<rect class="bo dd" x="420" y="50" width="160" height="56" rx="6"/>
+<text x="500" y="73.5" text-anchor="middle" class="l">DELETE</text>
+<text x="500" y="90.5" text-anchor="middle" class="m">marker ghi789</text>
+<line x1="380" y1="78" x2="420" y2="78" stroke="#768390" stroke-width="1.6" marker-end="url(#dva5ver-an)"/>
+<text x="660" y="74" text-anchor="start" class="l">GET: 404</text>
+<text x="660" y="94" text-anchor="start" class="m">latest is a marker</text>
+<text x="20" y="142" text-anchor="start" class="h">Then delete the marker (specify its version ID):</text>
+<rect class="bn" x="20" y="160" width="160" height="56" rx="6"/>
+<text x="100" y="183.5" text-anchor="middle" class="l">abc123</text>
+<text x="100" y="200.5" text-anchor="middle" class="m">older</text>
+<rect class="bg" x="220" y="160" width="160" height="56" rx="6"/>
+<text x="300" y="183.5" text-anchor="middle" class="l">def456</text>
+<text x="300" y="200.5" text-anchor="middle" class="m">latest again</text>
+<rect class="br dd" x="420" y="160" width="160" height="56" rx="6"/>
+<text x="500" y="183.5" text-anchor="middle" class="l">marker ghi789</text>
+<text x="500" y="200.5" text-anchor="middle" class="m">removed</text>
+<line x1="180" y1="188" x2="220" y2="188" stroke="#768390" stroke-width="1.6" marker-end="url(#dva5ver-an)"/>
+<text x="620" y="184" text-anchor="start" class="l">GET works again</text>
+<text x="380" y="252" text-anchor="middle" class="m">Earlier versions stay stored; they need an explicit version ID to read</text>
+</svg>

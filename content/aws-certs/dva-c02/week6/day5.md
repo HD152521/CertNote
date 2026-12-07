@@ -34,6 +34,8 @@ Week 6의 마지막 날이다. DynamoDB는 DVA-C02 범위의 핵심 서비스이
   배치 처리 → BisectBatchOnFunctionError → DLQ
 ```
 
+![DAX와 요청 라우터를 거쳐 3개 AZ의 파티션 복제본에 이르는 경로: 쓰기는 쿼럼 영속화 후 성공, 강한 일관 읽기는 Primary만, 최종적 일관 읽기는 아무 복제본](/diagrams/dva-c02-w6-request-path-replicas.svg)
+
 AWS가 2022년 USENIX ATC에 낸 DynamoDB 논문에 따르면, 각 파티션의 복제본은 Write-Ahead Log(WAL)와 키-값 데이터를 담는 B-tree로 구성된다. 쓰기 요청이 오면 리더(Primary) 복제본이 WAL 레코드를 만들어 다른 복제본에 보내고, 쿼럼(과반) 복제본이 그 레코드를 각자의 WAL에 영속화하면 애플리케이션에 성공을 응답한다. 나머지 복제본은 그 뒤에 따라온다. Eventually Consistent 읽기는 어느 복제본이든 처리할 수 있어, 아직 최신 쓰기를 반영하지 않은 복제본에서 오래된 데이터를 볼 수 있다. Strongly Consistent 읽기는 Primary에서만 읽으므로 항상 최신이지만 RCU를 2배 소비한다.
 
 ## 파티션 키 설계 — 핫 파티션 수학

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" width="760" height="332" role="img" aria-labelledby="ift ifd">
+<title id="ift">One incident from detection to post-incident review</title>
+<desc id="ifd">A GuardDuty finding is analyzed and matched by an EventBridge rule, which notifies the IR team through SNS and starts an SSM Automation runbook. The runbook preserves evidence with a snapshot and memory dump, contains with an isolation security group and session revocation, asks for human approval before irreversible actions, eradicates with a golden AMI, and recovers in stages. A post-incident review follows.</desc>
+<defs><marker id="ifb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ifg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="ifo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="ifk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ifb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#ifg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ifo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ifk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="330" rx="8"/>
+<rect class="box" x="16" y="20" width="150" height="50" rx="6" stroke="#f0a35e"/>
+<text class="t" x="91" y="40.5" text-anchor="middle">GuardDuty finding</text>
+<text class="m" x="91" y="58.5" text-anchor="middle">detect + analyze</text>
+<rect class="box" x="206" y="20" width="170" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="291" y="40.5" text-anchor="middle">EventBridge rule</text>
+<text class="m" x="291" y="58.5" text-anchor="middle">pattern filter</text>
+<rect class="box" x="430" y="20" width="310" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="585" y="40.5" text-anchor="middle">SNS: call the IR team</text>
+<text class="m" x="585" y="58.5" text-anchor="middle">a human stays informed</text>
+<path class="ao" d="M166 45 L206 45"/>
+<path class="ab" d="M376 45 L430 45"/>
+<path class="ab" d="M291 70 L291 104"/>
+<rect x="190" y="104" width="556" height="134" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="204" y="126" style="fill:#6cb6ff">SSM Automation runbook</text>
+<rect class="box" x="202" y="138" width="102" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="253" y="167.5" text-anchor="middle">Evidence</text>
+<text class="m" x="253" y="185.5" text-anchor="middle">snapshot,</text>
+<text class="m" x="253" y="203.5" text-anchor="middle">memory dump</text>
+<path class="ag" d="M304 181 L312 181"/>
+<rect class="box" x="312" y="138" width="102" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="363" y="167.5" text-anchor="middle">Contain</text>
+<text class="m" x="363" y="185.5" text-anchor="middle">isolation SG,</text>
+<text class="m" x="363" y="203.5" text-anchor="middle">revoke sessions</text>
+<path class="ag" d="M414 181 L422 181"/>
+<rect class="box" x="422" y="138" width="102" height="86" rx="6" stroke="#f0a35e"/>
+<text class="t" x="473" y="167.5" text-anchor="middle">Approve</text>
+<text class="m" x="473" y="185.5" text-anchor="middle">human OK for</text>
+<text class="m" x="473" y="203.5" text-anchor="middle">irreversible</text>
+<path class="ag" d="M524 181 L532 181"/>
+<rect class="box" x="532" y="138" width="102" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="583" y="167.5" text-anchor="middle">Eradicate</text>
+<text class="m" x="583" y="185.5" text-anchor="middle">golden AMI,</text>
+<text class="m" x="583" y="203.5" text-anchor="middle">no backdoors</text>
+<path class="ag" d="M634 181 L642 181"/>
+<rect class="box" x="642" y="138" width="102" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="693" y="167.5" text-anchor="middle">Recover</text>
+<text class="m" x="693" y="185.5" text-anchor="middle">staged return,</text>
+<text class="m" x="693" y="203.5" text-anchor="middle">more monitoring</text>
+<rect class="box" x="16" y="104" width="160" height="134" rx="6" stroke="#444c56"/>
+<text class="t" x="96" y="157.5" text-anchor="middle">Division of labor</text>
+<text class="m" x="96" y="175.5" text-anchor="middle">automation: time</text>
+<text class="m" x="96" y="193.5" text-anchor="middle">people: judgment</text>
+<path class="ag" d="M467 238 L467 266"/>
+<rect class="box" x="16" y="266" width="728" height="48" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="285.5" text-anchor="middle">Post-incident</text>
+<text class="m" x="380" y="303.5" text-anchor="middle">CloudTrail / Detective timeline, MTTR, runbook improvements</text>
+</svg>

@@ -143,6 +143,8 @@ Runtime
    └─ AWS Config (drift 탐지)
 ```
 
+![커밋 전부터 런타임까지 단계별 보안 검사를 배치한 파이프라인](/diagrams/dop-c02-w2-shift-left-pipeline.svg)
+
 ### 5. SLSA 등급과 AWS 도구 매핑
 
 SLSA(Supply-chain Levels for Software Artifacts)는 Google이 2021년 SolarWinds 사고 후 만든 4단계 모델이다.

@@ -81,6 +81,8 @@ SageMaker Projects **provisions the CI/CD infrastructure that MLOps needs as a p
       CloudFormation → production endpoint
 ```
 
+![A CI/CD chain in which a code push runs CI and registers a model, and approval flows through EventBridge to staging, a manual gate and production.](/diagrams/mla-c01-w7-mlops-cicd.svg)
+
 The key point is that **the triggers above and below the dividing line are different**. The one above is a code push, and the one below is model approval.
 
 ## Two Pipelines: Build and Deploy

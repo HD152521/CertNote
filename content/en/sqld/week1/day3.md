@@ -68,6 +68,8 @@ Classification by time of occurrence looks at "can it come into being on its own
   └──────────┘
 ```
 
+![Basic entities give rise to main entities, and two parents give rise to a transaction entity](/diagrams/en/sqld-w1-entity-by-timing.svg)
+
 - An order comes into being only when a customer exists. That is why Customer is a basic entity and Order is a main entity.
 - An order item arises from **two parents**: the order and the product. That is why it is a transaction entity.
 - Transaction entities don't show up easily in the early stages of analysis. They are often derived during the **detailed design stage or during process-and-data interaction modeling**.

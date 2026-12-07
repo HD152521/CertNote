@@ -15,6 +15,8 @@ VPC Flow Logs           → 네트워크 흐름 (어디로 연결했나)
 DNS 쿼리 로그           → 도메인 해석 (무엇을 찾았나)
 ```
 
+![GuardDuty 가 항상 보는 기초 소스 세 가지와 선택형 보호 플랜이 결과로 이어지는 구조](/diagrams/scs-c03-w9-guardduty-sources.svg)
+
 중요한 미묘함: GuardDuty는 이 로그들을 **복제하지 않는다**. 계정에 VPC Flow Logs를 켜지 않았어도, GuardDuty는 내부적으로 흐름 데이터를 받아 분석한다(별도 저장 안 함). DNS 분석은 **VPC 기본 DNS resolver(Route 53 Resolver)**를 쓸 때만 가능하다 — 커스텀 DNS나 외부 resolver를 쓰면 GuardDuty의 DNS 기반 결과(예: DNS exfiltration)은 사각지대가 된다.
 
 이는 *행위 기반 탐지(behavioral detection)*의 전형이다. 시그니처 매칭(알려진 악성 IP·해시)에만 의존하지 않고, 베이스라인 대비 *이상(anomaly)*을 통계·ML로 잡는다. GuardDuty는 계정별로 "정상" 프로파일(평소 호출하는 API, 평소 통신하는 지역·포트)을 학습해, 평소와 다른 행위를 위협 점수화한다. 이것이 NIST CSF의 "Detect" 기능 중 "Anomalies and Events(DE.AE)"에 대응한다.

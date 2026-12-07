@@ -18,6 +18,8 @@ GitOps는 이 신뢰 경계를 뒤집는다. CI는 이미지를 빌드하고 레
 
 Push-based 배포에서 CodeBuild나 GitHub Actions는 `aws eks update-kubeconfig`를 실행하고 `helm upgrade`나 `kubectl apply`를 클러스터에 직접 날린다. 이것은 CI 시스템이 클러스터의 신뢰 경계 안에 있다는 것을 의미한다. 시스템이 작을 때는 이것이 단순함의 장점을 갖지만, 다음 세 가지 조건 중 하나가 생기면 문제가 된다.
 
+![CI가 클러스터 자격 증명을 쥐는 Push 방식과 클러스터 내부 에이전트가 Git을 당겨 오는 Pull 방식 비교](/diagrams/dop-c02-w6-push-vs-pull.svg)
+
 첫째, 클러스터 수가 늘어난다. 10개 클러스터에 Push하려면 10벌의 자격 증명이 필요하다. 각각 다른 IAM Role이나 Kubeconfig를 관리해야 한다. 둘째, 보안 감사가 시작된다. SOC2나 PCI-DSS 심사관은 "누가 프로덕션 클러스터에 접근 권한을 갖고 있는가"를 질문한다. CI 서버가 admin 자격을 가진다는 답은 불리하다. 셋째, Drift 발생 후 감지가 불가능하다. 누군가 `kubectl edit`으로 직접 변경한 설정은 다음 배포 전까지 추적되지 않는다.
 
 Pull-based GitOps는 신뢰 경계를 Git 저장소 주변으로 재정의한다. 클러스터 오퍼레이터는 Git을 읽을 권한만 있으면 된다. 역방향 — 외부에서 클러스터로 — 의 자격 증명 노출이 사라진다.

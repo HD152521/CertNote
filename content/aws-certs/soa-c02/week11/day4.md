@@ -99,6 +99,8 @@ Layer 1 ─ Savings Plans / RI (~72%) ──── 24/7 안정 baseline
             예측 가능한 상시 운영           (전체의 60~70%)
 ```
 
+![약정은 고정 baseline, On-Demand는 변동분, Spot은 회수를 견디는 작업에 쓰는 3층 구조](/diagrams/soa-c02-w11-three-layers.svg)
+
 핵심 설계 원칙은 **"약정은 baseline에만"**이다. SP·RI는 사용하든 안 하든 약정 금액을 내야 하므로(use it or lose it), 절대 줄지 않는 최소 사용량(baseline)에만 약정을 걸어야 한다. baseline 위로 출렁이는 변동분은 On-Demand로, 그중 무상태로 회수를 견디는 부분은 Spot으로 내려보낸다. **Mixed Instances ASG**가 이 On-Demand + Spot 혼합을 한 그룹에서 구현하는 표준 도구다 — `OnDemandBaseCapacity`로 최소 On-Demand를 보장하고 그 위를 Spot으로 채운다.
 
 마지막으로 **Capacity Reservation**을 약정과 혼동하면 안 된다. Capacity Reservation은 **용량 보장이지 할인이 아니다** — 특정 AZ에 인스턴스 용량을 확보해두는 것으로, 가격은 On-Demand와 같다(SP/RI와 조합하면 할인도 받는다). DR 사이트의 즉시 가용 보장, 블랙프라이데이 대비, 신규 인스턴스 타입의 가용성 부족 대응에 쓴다. "할인"이 아니라 "그 순간 반드시 인스턴스를 띄울 수 있음"을 사는 것이다.

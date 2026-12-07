@@ -37,6 +37,8 @@ Here is the complete pipeline showing how all the Glue components fit together.
 [Incremental load]    Job bookmark (transformation_ctx + job.commit())
 ```
 
+![End-to-end Glue data flow from crawler and Data Catalog through transform and quality gate to analytics engines](/diagrams/dea-c01-w4-glue-end-to-end.svg)
+
 The key is that the **Data Catalog is the center of everything**. Crawlers populate it, transformation tools read from and write to it, and analytics engines share it.
 
 > 💡 **Related Theory**: This structure corresponds exactly to the **medallion architecture (Bronze→Silver→Gold)**, the standard of modern data platforms. The crawler catalogs raw (Bronze), ETL/DataBrew cleans it to produce Silver, and additional aggregation produces Gold (analytics marts). Glue Data Quality acts as a gate at each layer transition. Don't get lost in specific AWS service names; if you understand it as the universal pattern "raw → cleaned → aggregated, with a quality gate at each stage," it works on any cloud.

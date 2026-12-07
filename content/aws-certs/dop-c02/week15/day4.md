@@ -49,6 +49,8 @@ Incident Manager (Response Plan)
    └─ Post-Incident Analysis 자동 생성
 ```
 
+![EventBridge 가 시작하는 Step Functions 런북: 진단, 승인, 복구, 검증, 실패 시 에스컬레이션](/diagrams/dop-c02-w15-sfn-runbook.svg)
+
 Step Functions가 주는 것: (1) **재시도·타임아웃**을 상태별로 선언적으로 정의, (2) **감사 가능한 실행 이력**(각 단계 입출력이 남음), (3) **사람 승인 게이트**(임팩트 큰 작업 전 일시정지), (4) **명시적 에러 처리·분기**(실패 시 Escalation 경로). Lambda 단독은 한 함수 안에 이 모두를 절차적으로 짜야 해, 중간 실패 시 어디까지 됐는지 추적하기 어렵고 부분 실행의 위험이 크다.
 
 > ⚠️ **함정**: Step Functions의 **Standard vs Express** 선택이 시험에 나온다. **Standard**는 최대 1년 실행, 정확히 한 번(exactly-once) 워크플로, 완전한 실행 이력 — Runbook 자동화처럼 감사·승인·긴 대기가 필요한 경우에 맞다. **Express**는 최대 5분, 고빈도·고처리량, 이력 제한 — 짧고 빠른 이벤트 처리에 맞다. "5분 이상 걸리는 Runbook, 감사 필요"면 답은 항상 Standard다. Express를 골라 5분을 넘기면 워크플로가 잘린다. 반대로 "초당 수천 건의 짧은 이벤트 변환"이면 Express가 비용·성능에서 맞다.

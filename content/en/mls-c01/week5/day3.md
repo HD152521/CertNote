@@ -119,6 +119,8 @@ The reason a random split is fatal for time series is **temporal dependence**. O
 
 Even if you split properly, if you **preprocess on the entire dataset before splitting**, test information leaks into training.
 
+![Fitting on all data before the split leaks test statistics; split first, fit on the training part only and only transform the test part.](/diagrams/mls-c01-w5-leakage-fit-before-split.svg)
+
 | Wrong approach | Leakage path |
 |---|---|
 | Fit the scaler on the entire dataset | The test mean and standard deviation are reflected in the training scale |

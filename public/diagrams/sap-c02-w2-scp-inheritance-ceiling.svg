@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t2b d2b">
+<title id="t2b">SCP inheritance narrows the permission ceiling</title>
+<desc id="d2b">An account under Org Root, OU Workloads and OU Prod inherits SCPs from each level. Root attaches FullAWSAccess plus Deny for unapproved Regions and for stopping CloudTrail; Workloads adds Deny for deleting security tools; Prod adds Deny for deletes without MFA. The account's ceiling is FullAWSAccess minus all four denies. SCPs on the sibling OU Sandbox do not apply.</desc>
+<defs><marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a2b)}
+.d{fill:#f0a35e;font:400 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="338" rx="8"/>
+<rect class="box" x="20" y="18" width="360" height="66" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="34" y="40">Org Root</text><text class="m" x="34" y="58">FullAWSAccess</text><text class="d" x="34" y="74">Deny: unapproved Regions · stop CloudTrail</text>
+<rect class="box" x="20" y="104" width="360" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="34" y="126">OU: Workloads</text><text class="d" x="34" y="145">Deny: delete security tools</text>
+<rect class="box" x="20" y="176" width="360" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="34" y="198">OU: Prod</text><text class="d" x="34" y="217">Deny: delete actions without MFA</text>
+<rect class="box" x="20" y="248" width="360" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="34" y="270">Account 111111111111</text><text class="m" x="34" y="289">no SCP attached directly</text>
+<path class="go" d="M200 84 V102"/><path class="go" d="M200 156 V174"/><path class="go" d="M200 228 V246"/>
+<rect class="box" x="420" y="18" width="320" height="170" rx="8" stroke="#f0a35e"/>
+<text class="t" x="436" y="42" style="fill:#f0a35e">Ceiling for the account</text>
+<text class="m" x="436" y="68">FullAWSAccess</text>
+<text class="m" x="436" y="90">− unapproved Regions         (from Root)</text>
+<text class="m" x="436" y="110">− stop CloudTrail                   (from Root)</text>
+<text class="m" x="436" y="130">− delete security tools         (from Workloads)</text>
+<text class="m" x="436" y="150">− delete without MFA           (from Prod)</text>
+<text class="t" x="436" y="176" style="fill:#8ddb8c">= intersection across 4 levels</text>
+<rect class="box" x="420" y="208" width="320" height="92" rx="8" stroke="#444c56" stroke-dasharray="5 4"/>
+<text class="t" x="436" y="232">OU: Sandbox (sibling)</text>
+<text class="m" x="436" y="254">its own SCPs (e.g. instance-family deny)</text>
+<text class="m" x="436" y="274">do not apply to the account above</text>
+</svg>

@@ -119,6 +119,8 @@ RI와 Savings Plans가 끝까지 헷갈린다면 **"무엇을 약속했는가"**
 | 배포 전 예상 비용 견적 | Pricing Calculator |
 | 숨은 비용까지 포함한 총비용 비교 | TCO |
 
+![관리 계정 아래 조직 단위(OU)가 있고, 각 OU 아래 멤버 계정들이 묶인다](/diagrams/clf-c02-w5-organizations-tree.svg)
+
 기억의 축: **Organizations=거버넌스, 통합 결제=절감, Pricing Calculator/TCO=의사결정.**
 
 ### 왜 계정을 여러 개 쓰나 — 그리고 왜 다시 묶나

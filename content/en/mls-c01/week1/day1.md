@@ -38,6 +38,8 @@ Supervised learning learns an input→output mapping from labeled data, and unsu
 
 An ML system is not built once and done. When data changes during operation (drift), the cycle starts over.
 
+![The ML lifecycle is a loop: data, features, model, deploy, monitor, with drift sending work back to step 1.](/diagrams/mls-c01-w1-ml-lifecycle-loop.svg)
+
 ```
 1. Data       : Collect → Clean → Label → Store (data lake)
 2. Features   : Feature engineering → Transform → Feature Store

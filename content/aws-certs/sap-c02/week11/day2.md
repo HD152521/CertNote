@@ -65,6 +65,8 @@ CVE는 1999년 MITRE가 시작한 **공개 취약점 식별 체계**다. 각 취
 
 세 서비스의 Finding은 각자 따로 보면 운영이 불가능하다. 그래서 **Security Hub**가 모든 Finding을 **ASFF(AWS Security Finding Format)** 표준 스키마로 통합하고, **EventBridge**가 Finding을 트리거로 자동 대응(Lambda·SNS·Step Functions)을 발동한다.
 
+![Macie·GuardDuty·Inspector가 서로 다른 데이터를 보고 낸 Finding을 Security Hub가 ASFF로 모으고 EventBridge가 자동 대응을 실행](/diagrams/sap-c02-w11-findings-aggregation.svg)
+
 ```
 Macie Finding     ─┐
 GuardDuty Finding ─┼──▶ Security Hub (ASFF 통합) ──▶ EventBridge Rule ──▶ Lambda / SNS / SOAR

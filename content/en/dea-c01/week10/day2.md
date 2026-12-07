@@ -207,6 +207,8 @@ A confusing type in security questions is "I granted the permission but still ge
 ③ KMS          if the object is SSE-KMS, can it be decrypted with that key (key policy)?
 ```
 
+![An Athena query passing six gates: transport, IAM, Lake Formation, KMS, returned scope, and audit logging](/diagrams/dea-c01-w9-request-gates.svg)
+
 - For data in a location registered with Lake Formation, you do not give the user role S3 read permissions directly. Instead, `lakeformation:GetDataAccess` must be in IAM. The bucket where query results are written is separate, so S3 permissions on that side are still required.
 - Unregistered locations are controlled the old way, by IAM and bucket policies alone. **Hybrid access mode** enforces Lake Formation permissions only on principals that have opted in for the same table, while the rest keep accessing through IAM permissions, which lets you migrate gradually without breaking existing workloads.
 - Which gate blocked you can be sorted out from the deny events in CloudTrail (the error code and the calling API).

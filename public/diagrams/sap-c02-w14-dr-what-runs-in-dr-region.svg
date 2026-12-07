@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="toy8vz doy8vz">
+<title id="toy8vz">What runs in the DR Region for each DR strategy</title>
+<desc id="doy8vz">Backup and Restore keeps only backups. Pilot Light keeps the database always on, with the app as an AMI that is not running. Warm Standby keeps a scaled-down full stack running. Active-Active has both Regions serving production traffic. More always-on resources mean higher cost.</desc>
+<defs>
+<marker id="aoy8vz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="goy8vz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="ooy8vz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<path class="ln" d="M20 34 L740 34" stroke="#768390" marker-end="url(#goy8vz)"/>
+<text class="m" x="20" y="26">fewer always-on resources, lower cost</text>
+<text class="m" x="740" y="26" text-anchor="end">more always-on resources, higher cost</text>
+<rect class="box" x="20" y="56" width="165" height="150" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="102.5" y="101.5" text-anchor="middle">Backup &amp; Restore</text>
+<text class="m" x="102.5" y="118.5" text-anchor="middle">snapshots, S3 copies</text>
+<text class="m" x="102.5" y="135.5" text-anchor="middle"></text>
+<text class="m" x="102.5" y="152.5" text-anchor="middle">rebuild the</text>
+<text class="m" x="102.5" y="169.5" text-anchor="middle">infrastructure on failover</text>
+<rect class="box" x="205" y="56" width="165" height="150" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="287.5" y="101.5" text-anchor="middle">Pilot Light</text>
+<text class="m" x="287.5" y="118.5" text-anchor="middle">DB always on</text>
+<text class="m" x="287.5" y="135.5" text-anchor="middle">(Aurora replica,</text>
+<text class="m" x="287.5" y="152.5" text-anchor="middle">DDB Global Table)</text>
+<text class="m" x="287.5" y="169.5" text-anchor="middle">app: AMI only, off</text>
+<rect class="box" x="390" y="56" width="165" height="150" rx="6" stroke="#f0a35e"/>
+<text class="t" x="472.5" y="101.5" text-anchor="middle">Warm Standby</text>
+<text class="m" x="472.5" y="118.5" text-anchor="middle">scaled-down</text>
+<text class="m" x="472.5" y="135.5" text-anchor="middle">full stack running</text>
+<text class="m" x="472.5" y="152.5" text-anchor="middle"></text>
+<text class="m" x="472.5" y="169.5" text-anchor="middle">scale out on failover</text>
+<rect class="box" x="575" y="56" width="165" height="150" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="657.5" y="101.5" text-anchor="middle">Active-Active</text>
+<text class="m" x="657.5" y="118.5" text-anchor="middle">both Regions serve</text>
+<text class="m" x="657.5" y="135.5" text-anchor="middle">production traffic</text>
+<text class="m" x="657.5" y="152.5" text-anchor="middle"></text>
+<text class="m" x="657.5" y="169.5" text-anchor="middle">automatic failover</text>
+<text class="m" x="380" y="250" text-anchor="middle">pick the cheapest strategy that still meets the business RTO / RPO</text>
+</svg>

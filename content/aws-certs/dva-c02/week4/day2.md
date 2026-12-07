@@ -25,6 +25,8 @@ API Gateway가 단순히 "Lambda의 HTTP 프록시"라고 생각한다면 절반
               └── AWS (Service Integration) + VTL 매핑
 ```
 
+![백엔드 종류와 변환 필요 여부에 따라 MOCK, AWS_PROXY, AWS, HTTP_PROXY, HTTP를 고르는 결정 트리](/diagrams/dva-c02-w4-integration-decision.svg)
+
 ## AWS_PROXY (Lambda Proxy): 기본 통합으로 쓰는 이유
 
 Lambda Proxy 통합은 API Gateway가 요청을 변환하지 않고 Lambda로 그대로 전달한다. 대신 Lambda가 완전한 HTTP 응답 형식을 반환해야 한다.

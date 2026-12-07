@@ -118,6 +118,8 @@ EKS on Outposts runs EKS control plane and worker nodes on Outposts hardware. Tw
 | Operational Complexity | High (includes CP operation) | Low (CP is AWS) | Medium (hardware management needed) |
 | Cost | Subscription (if supported) + hardware | ECS task charges | Outposts + EKS charges |
 
+![Where the control plane runs for ECS Anywhere, EKS on Outposts (extended and local) and EKS Anywhere: in the Region or at the customer site](/diagrams/sap-c02-w4-anywhere-control-plane-location.svg)
+
 ## EKS Connector: Single Window for All Kubernetes
 
 EKS Connector is functionality for visualizing EKS Anywhere or other Kubernetes distributions (GKE, AKS, On-Prem K8s) in AWS console. Installing Connector agent on clusters displays cluster information, workload status, and namespaces in EKS console.

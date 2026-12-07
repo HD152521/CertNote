@@ -18,6 +18,8 @@
 | LDA | 토픽 모델(확률적) | "주제 발견 / 소규모 / 해석" | BoW | 문서별 토픽 분포, 토픽별 단어 분포 |
 | NTM | 토픽 모델(신경망) | "주제 발견 / 대규모 / GPU" | BoW | 문서별 토픽 분포, 토픽별 단어 분포 |
 
+![레이블이 없을 때 희귀 사건은 RCF·IP Insights, 피처 과다는 PCA, 주제 발견은 NTM·LDA, 묶기는 K-Means이다.](/diagrams/mls-c01-w6-unsupervised-builtin-map.svg)
+
 ```
               [레이블이 없다]
                      │

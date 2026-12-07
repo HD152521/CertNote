@@ -16,6 +16,8 @@ Lambda는 세 가지 성질로 정의된다.
 
 데이터 파이프라인에서 Lambda가 빛나는 대표 패턴은 **S3 이벤트 기반 변환**이다. 새 파일이 S3에 떨어지면 즉시 Lambda가 트리거되어 그 파일을 변환·검증·라우팅한다.
 
+![S3 업로드 이벤트가 Lambda 변환을 실행하고 실패 이벤트는 DLQ나 대상으로 보내지는 흐름](/diagrams/dea-c01-w5-lambda-s3-event-etl.svg)
+
 ```python
 # S3에 파일이 도착하면 트리거되는 Lambda: JSON → 정제 후 다른 버킷으로
 import json

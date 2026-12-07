@@ -78,6 +78,8 @@ Lambda 서비스 내부의 invoker가 각 요청마다 random number를 생성�
 
 `AutoPublishAlias` + `DeploymentPreference`를 설정한 SAM 함수가 배포되면 CodeDeploy는 다음 시퀀스를 수행한다.
 
+![CodeDeploy가 PreTraffic Hook, 가중치 분할, 알람 감시, PostTraffic Hook 순으로 Alias를 시프트하고 알람 시 되돌리는 흐름](/diagrams/dop-c02-w7-alias-canary-shift.svg)
+
 ```
 1. CFN이 Lambda 함수 코드 업데이트 (→ $LATEST 갱신)
 2. CFN이 publish-version 호출 → V7 생성

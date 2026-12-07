@@ -119,6 +119,8 @@ It is quicker to understand a support plan as an **insurance tier** than as a pr
 | Expected cost estimate before deployment | Pricing Calculator |
 | Total cost comparison including hidden costs | TCO |
 
+![Below the management account are organizational units (OUs), and below each OU are the member accounts it groups](/diagrams/en/clf-c02-w5-organizations-tree.svg)
+
 The axis for remembering: **Organizations = governance, consolidated billing = savings, Pricing Calculator/TCO = decision-making.**
 
 ### Why Use Multiple Accounts, and Why Bundle Them Again?

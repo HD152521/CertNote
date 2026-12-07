@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="dva13pat-t dva13pat-d">
+<title id="dva13pat-t">Four architecture patterns</title>
+<desc id="dva13pat-d">Four exam patterns: serverless REST API, async processing with SQS and a DLQ, fan-out through SNS, and a Kinesis streaming pipeline.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva13pat-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="358" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="30" text-anchor="start" class="h">Serverless REST API</text>
+<text x="740" y="30" text-anchor="end" class="m">Cognito Authorizer on the API</text>
+<rect class="bb" x="20" y="42" width="150" height="38" rx="6"/>
+<text x="95" y="65" text-anchor="middle" class="l">Client</text>
+<rect class="bo" x="200" y="42" width="150" height="38" rx="6"/>
+<text x="275" y="65" text-anchor="middle" class="l">API Gateway</text>
+<line x1="170" y1="61" x2="200" y2="61" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<rect class="bg" x="380" y="42" width="150" height="38" rx="6"/>
+<text x="455" y="65" text-anchor="middle" class="l">Lambda</text>
+<line x1="350" y1="61" x2="380" y2="61" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<rect class="bn" x="560" y="42" width="150" height="38" rx="6"/>
+<text x="635" y="65" text-anchor="middle" class="l">DynamoDB</text>
+<line x1="530" y1="61" x2="560" y2="61" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<text x="20" y="114" text-anchor="start" class="h">Async processing</text>
+<text x="740" y="114" text-anchor="end" class="m">failed messages go to a DLQ</text>
+<rect class="bb" x="20" y="126" width="150" height="38" rx="6"/>
+<text x="95" y="149" text-anchor="middle" class="l">Service</text>
+<rect class="bo" x="200" y="126" width="150" height="38" rx="6"/>
+<text x="275" y="149" text-anchor="middle" class="l">SQS</text>
+<line x1="170" y1="145" x2="200" y2="145" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<rect class="bg" x="380" y="126" width="150" height="38" rx="6"/>
+<text x="455" y="149" text-anchor="middle" class="l">Lambda</text>
+<line x1="350" y1="145" x2="380" y2="145" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<text x="20" y="198" text-anchor="start" class="h">Fan-out</text>
+<text x="740" y="198" text-anchor="end" class="m">one event, several consumers</text>
+<rect class="bb" x="20" y="210" width="150" height="38" rx="6"/>
+<text x="95" y="233" text-anchor="middle" class="l">S3 upload</text>
+<rect class="bo" x="200" y="210" width="150" height="38" rx="6"/>
+<text x="275" y="233" text-anchor="middle" class="l">SNS</text>
+<line x1="170" y1="229" x2="200" y2="229" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<rect class="bg" x="380" y="210" width="150" height="38" rx="6"/>
+<text x="455" y="233" text-anchor="middle" class="l">SQS + Lambda</text>
+<line x1="350" y1="229" x2="380" y2="229" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<rect class="bn" x="560" y="210" width="150" height="38" rx="6"/>
+<text x="635" y="233" text-anchor="middle" class="l">more targets</text>
+<line x1="530" y1="229" x2="560" y2="229" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<text x="20" y="282" text-anchor="start" class="h">Streaming</text>
+<text x="740" y="282" text-anchor="end" class="m">real-time and delivery paths</text>
+<rect class="bb" x="20" y="294" width="150" height="38" rx="6"/>
+<text x="95" y="317" text-anchor="middle" class="l">Data source</text>
+<rect class="bo" x="200" y="294" width="150" height="38" rx="6"/>
+<text x="275" y="317" text-anchor="middle" class="l">Kinesis Streams</text>
+<line x1="170" y1="313" x2="200" y2="313" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<rect class="bg" x="380" y="294" width="150" height="38" rx="6"/>
+<text x="455" y="317" text-anchor="middle" class="l">Lambda / Firehose</text>
+<line x1="350" y1="313" x2="380" y2="313" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+<rect class="bn" x="560" y="294" width="150" height="38" rx="6"/>
+<text x="635" y="317" text-anchor="middle" class="l">S3</text>
+<line x1="530" y1="313" x2="560" y2="313" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13pat-an)"/>
+</svg>

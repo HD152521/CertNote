@@ -87,6 +87,8 @@ DR 전략을 구현하는 도구들은 각각 **다른 계층(데이터/라우�
         └─ SNS/Incident Manager 알림
 ```
 
+![소스 계정의 Link 가 모니터링 계정의 Sink 로 연결되어 메트릭·로그·트레이스를 읽는 구조](/diagrams/dop-c02-w16-oam-sink-link.svg)
+
 > 🎯 **시나리오**: "글로벌 전자상거래가 ap-northeast-2(주)·us-east-1(DR)로 운영된다. 요구사항: ① SQL DB는 RTO 1분·RPO 수 초 ② 장바구니(키-값)는 양 리전 동시 처리 ③ 클라이언트가 IP를 화이트리스트해 IP 변경 불가, 페일오버 1초 ④ 40개 계정의 관찰성을 단일 대시보드로 ⑤ 페일오버 절차가 주 리전 장애에 의존하면 안 됨." → ① **Aurora Global Database**(secondary promote). ② **DynamoDB Global Tables**(LWW 한계 인지). ③ **Global Accelerator**(고정 Anycast IP, DNS TTL 우회). ④ **CloudWatch OAM**(Sink/Link). ⑤ 페일오버 자동화(Route 53/GA Health Check + EventBridge + Step Functions)를 **DR 리전에서** 구동 — 2021 us-east-1 장애의 교훈. 다섯 단서가 도메인 3·3·3·4·3을 가로지른다.
 
 ## 정리

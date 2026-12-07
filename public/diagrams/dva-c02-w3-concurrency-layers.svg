@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="dva3conc-t dva3conc-d">
+<title id="dva3conc-t">Lambda concurrency layers</title>
+<desc id="dva3conc-d">The account and Region concurrency limit is split into reserved concurrency per function and a shared pool for all other functions. Provisioned concurrency pre-initializes instances for a version or alias and sits inside a function reserved capacity. In the example, a limit of 1,000 with 300 reserved for function A and 200 for function B leaves 500 shared.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="20" width="720" height="250" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.4" stroke-dasharray="5,4"/>
+<text x="32" y="38" text-anchor="start" class="h">Account / Region limit (example: 1,000)</text>
+<rect class="bo" x="44" y="56" width="200" height="100" rx="6"/>
+<text x="144" y="78" text-anchor="middle" class="l">Function A</text>
+<text x="144" y="97" text-anchor="middle" class="m">Reserved: 300</text>
+<rect class="bg" x="70" y="110" width="148" height="34" rx="6"/>
+<text x="144" y="131" text-anchor="middle" class="l">Provisioned 20</text>
+<rect class="bo" x="280" y="56" width="200" height="100" rx="6"/>
+<text x="380" y="101.5" text-anchor="middle" class="l">Function B</text>
+<text x="380" y="118.5" text-anchor="middle" class="m">Reserved: 200</text>
+<rect class="bb" x="516" y="56" width="200" height="100" rx="6"/>
+<text x="616" y="101.5" text-anchor="middle" class="l">Shared pool: 500</text>
+<text x="616" y="118.5" text-anchor="middle" class="m">1000 - 300 - 200</text>
+<text x="616" y="176" text-anchor="middle" class="m">all functions without</text>
+<text x="616" y="194" text-anchor="middle" class="m">a reservation compete</text>
+<text x="144" y="180" text-anchor="middle" class="m">Provisioned: needs a version or alias,</text>
+<text x="144" y="198" text-anchor="middle" class="m">pre-initialized (no cold start)</text>
+<text x="380" y="246" text-anchor="middle" class="m">Reserved = ceiling and guarantee; it is taken out of the shared pool</text>
+</svg>

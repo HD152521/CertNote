@@ -103,6 +103,8 @@ Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 �
 
 이번 주의 모든 서비스가 함께 동작하는 production-grade CI/CD를 한 번에 그리면 다음과 같다.
 
+![커밋부터 EventBridge, CodePipeline의 일곱 단계, 프로덕션 배포까지 이어지는 CI/CD 흐름](/diagrams/dva-c02-w8-cicd-end-to-end.svg)
+
 ```
 [개발자] git push origin feature/new-api
               │

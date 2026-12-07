@@ -37,6 +37,8 @@ Week 6은 클라우드 마이그레이션의 전 과정을 다뤘다. 의사결�
   YES → Refactor/Re-architect (A2C, Refactor Spaces, Lambda 재개발)
 ```
 
+![일곱 개 질문을 차례로 던져 Retire부터 Refactor까지 R을 고르는 결정 트리](/diagrams/sap-c02-w6-7r-decision-tree.svg)
+
 > ⚠️ **핵심 구분**: Replatform과 Refactor의 경계.
 > - Replatform: **코드는 그대로**, 인프라 레이어 일부만 교체. "Oracle → Aurora(코드 미수정)", "EC2 기반 앱 → ECS(Dockerize만)"
 > - Refactor: **코드도 변경**, 아키텍처 재설계. "모놀리식 → Lambda+DynamoDB", "REST API → 이벤트 드리븐 아키텍처"
@@ -222,6 +224,8 @@ A2C의 한계. 국내 한 SI 회사가 레거시 Java EE 앱(JBoss 4.2 기반)�
   Trusted Advisor (전반 권장)
   Well-Architected Tool (6 Pillar 검토)
 ```
+
+![Discover·Plan·Migrate·Modernize·Optimize 다섯 단계와 단계별 마이그레이션 도구](/diagrams/sap-c02-w6-migration-pipeline-tools.svg)
 
 ## 핵심 비교표: 시험 직전 체크
 

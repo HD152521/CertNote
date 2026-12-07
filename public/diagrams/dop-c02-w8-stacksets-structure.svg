@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-labelledby="td82 dd82">
+<title id="td82">StackSets structure and permission models</title>
+<desc id="dd82">A StackSet defined in the administration account fans out to stack instances, one per target account and Region. Self-managed uses roles you create and an account list; service-managed uses AWS Organizations, OU targets and auto-deployment.</desc>
+<defs>
+<marker id="ard82" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agd82" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aod82" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ard82)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aod82)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#agd82)}
+  .ln{stroke:#768390;stroke-width:1.3;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="344" rx="8"/>
+<rect class="box" x="20" y="30" width="200" height="70" rx="6" stroke="#6cb6ff"/><text class="t" x="120" y="52.5" text-anchor="middle">StackSet</text><text class="m" x="120" y="69.5" text-anchor="middle">Administration account</text><text class="m" x="120" y="86.5" text-anchor="middle">template + parameters</text><rect x="260" y="20" width="480" height="170" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.4"/><text class="t" x="274" y="42" style="fill:#f0a35e" text-anchor="start">Stack instances (account x Region)</text><rect class="box" x="276" y="50" width="205" height="52" rx="6" stroke="#444c56"/><text class="t" x="378.5" y="72.0" text-anchor="middle">Stack</text><text class="m" x="378.5" y="89.0" text-anchor="middle">Account A / Region 1</text><rect class="box" x="501" y="50" width="205" height="52" rx="6" stroke="#444c56"/><text class="t" x="603.5" y="72.0" text-anchor="middle">Stack</text><text class="m" x="603.5" y="89.0" text-anchor="middle">Account A / Region 2</text><rect class="box" x="276" y="116" width="205" height="52" rx="6" stroke="#444c56"/><text class="t" x="378.5" y="138.0" text-anchor="middle">Stack</text><text class="m" x="378.5" y="155.0" text-anchor="middle">Account B / Region 1</text><rect class="box" x="501" y="116" width="205" height="52" rx="6" stroke="#444c56"/><text class="t" x="603.5" y="138.0" text-anchor="middle">Stack</text><text class="m" x="603.5" y="155.0" text-anchor="middle">Account B / Region 2</text><path class="go" d="M220 65 H258"/><text class="m" x="500" y="210" text-anchor="middle">each instance is an ordinary CloudFormation stack in the member account</text><rect class="box" x="20" y="240" width="350" height="86" rx="6" stroke="#f0a35e"/><text class="t" x="195" y="262.0" text-anchor="middle">Self-managed</text><text class="m" x="195" y="279.0" text-anchor="middle">you create the IAM roles</text><text class="m" x="195" y="296.0" text-anchor="middle">targets: account ID list</text><text class="m" x="195" y="313.0" text-anchor="middle">no auto-deploy to new accounts</text><rect class="box" x="390" y="240" width="350" height="86" rx="6" stroke="#8ddb8c"/><text class="t" x="565" y="262.0" text-anchor="middle">Service-managed</text><text class="m" x="565" y="279.0" text-anchor="middle">AWS Organizations creates roles</text><text class="m" x="565" y="296.0" text-anchor="middle">targets: OU or account filter</text><text class="m" x="565" y="313.0" text-anchor="middle">auto-deployment possible</text>
+</svg>

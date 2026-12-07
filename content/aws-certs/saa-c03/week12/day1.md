@@ -30,6 +30,8 @@ EC2가 S3에 접근할 때 액세스 키를 코드에 박지 않는 내부 원�
 
 네트워크 보안 키워드에서는 **Security Group과 NACL의 차이**를 정확히 알아야 한다. 둘 다 트래픽을 거르지만 동작 모델이 정반대다. **Security Group**은 인스턴스(ENI) 레벨에서 동작하는 **stateful** 방화벽으로, Allow 규칙만 쓸 수 있고(Deny 불가) 들어온 요청의 응답은 규칙 없이도 자동 허용된다. 반면 **NACL**(Network ACL)은 서브넷 레벨의 **stateless** 필터로, Allow와 **Deny를 모두** 쓸 수 있지만 인바운드·아웃바운드를 따로 명시해야 하고 응답 트래픽도 별도 규칙이 필요하다. 그래서 "특정 악성 IP를 차단하라"는 요구가 나오면 답은 무조건 NACL이다 — SG는 Deny 규칙 자체가 없기 때문이다.
 
+![패킷은 서브넷 경계의 NACL과 ENI의 보안 그룹을 모두 허용받아야 EC2에 닿는다](/diagrams/saa-c03-w2-sg-nacl-layers.svg)
+
 이 위에 애플리케이션 계층 방어와 탐지 서비스가 올라간다. **WAF**는 L7(HTTP) 공격(SQL 주입·XSS)을 막고 CloudFront·ALB·API Gateway·AppSync·Cognito에 통합된다. **Shield**는 L3/L4 DDoS 방어(Standard 무료, Advanced 유료+SLA+DRT 지원)다. 탐지 3종 세트는 역할이 또렷이 갈린다 — **GuardDuty**는 로그(VPC Flow·DNS·CloudTrail)를 ML로 분석해 **위협 행동**을 잡고, **Inspector**는 EC2/컨테이너의 **OS·소프트웨어 취약점(CVE)**을 스캔하며, **Macie**는 S3의 **PII(개인정보)**를 자동 분류·탐지한다. 이들을 한 화면에 모으는 게 **Security Hub**(통합 점수·규정 준수), 사고를 그래프로 파고드는 게 **Detective**, 조직 전체에 WAF/SG 규칙을 강제하는 게 **Firewall Manager**다.
 
 SG가 stateful이라는 말의 정확한 의미는 **연결 추적(connection tracking)** 테이블을 유지한다는 것이다. 인스턴스가 외부로 나가는 연결을 열면, AWS의 하이퍼바이저 수준 방화벽이 그 연결의 5-튜플(출발지·목적지 IP/포트, 프로토콜)을 기억해 두고, 그에 대한 응답 패킷은 인바운드 규칙을 확인하지 않고 통과시킨다. 이 때문에 SG는 "응답은 자동 허용"이 된다. NACL은 이런 상태 테이블이 없어 모든 패킷을 규칙 테이블과 대조하므로(번호 순서대로 첫 매칭 적용), 응답 포트(보통 1024~65535 임시 포트)에 대한 아웃바운드 Allow를 명시하지 않으면 응답이 막힌다. 이 stateless 특성이 NACL 설정을 까다롭게 만들고, 그래서 실무에서는 광역 차단(특정 CIDR Deny)에만 NACL을 쓰고 세밀한 제어는 SG에 맡기는 게 표준 패턴이다.

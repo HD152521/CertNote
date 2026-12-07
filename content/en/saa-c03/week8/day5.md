@@ -8,6 +8,8 @@ In this article we'll work through every tool from this week by combining them a
 
 If we re-sort this week's tools along the 4 axes of "block / detect / analyze / integrate" and the 3 axes of "encryption / secrets / users," we get the following.
 
+![Shield at layers 3 and 4 and WAF at layer 7 block requests in front of EC2, while detection services run alongside](/diagrams/saa-c03-w8-defense-layers.svg)
+
 | Axis | Tool | Core Role |
 |------|------|-----------|
 | Key management | KMS | Envelope encryption; CMK / AWS Managed / CloudHSM classification |

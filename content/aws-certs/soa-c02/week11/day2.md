@@ -51,6 +51,8 @@ EventBridge Rule (source: aws.trustedadvisor, detail.status: [ERROR, WARN])
    └──► OpsCenter OpsItem → 추적 가능한 작업 항목 생성
 ```
 
+![Trusted Advisor 점검 결과가 EventBridge 규칙을 거쳐 SNS, Lambda, SSM, OpsCenter로 이어지는 자동 대응](/diagrams/soa-c02-w11-ta-eventbridge.svg)
+
 여기서 한 가지 설계 판단이 갈린다 — **자동 복구(auto-remediation)를 어디까지 할 것인가.** "0.0.0.0/0 SSH를 자동으로 닫기"는 안전해 보이지만, 만약 그게 의도된 임시 접근이었다면 자동 차단이 운영을 방해한다. 그래서 성숙한 조직은 보통 "위험도 높고 명백한 위반(공개 S3, Root MFA 없음)"만 자동 복구하고, 애매한 항목은 알림 + OpsItem 생성에 그쳐 사람의 판단을 남긴다.
 
 2017년 컨설팅 기업 Accenture, 2017년 Verizon, 2019년 미국 통신사 등 수많은 대형 유출 사고의 공통 원인이 **공개로 잘못 설정된 S3 버킷**이었다. 민감 데이터가 담긴 버킷이 인터넷에 노출됐고, 보안 연구자나 공격자가 이를 스캔으로 발견했다. 이 사고들의 교훈은 "설정 실수는 반드시 일어난다"는 것이고, 그래서 Trusted Advisor의 무료 체크에 **공개 S3 버킷 탐지**가 포함된 것이다. 나아가 AWS는 이후 S3 Block Public Access(계정·버킷 레벨 차단), Access Analyzer(외부 접근 분석), Macie(민감 데이터 자동 탐지)를 잇따라 내놨다. Trusted Advisor의 공개 S3 체크는 이 방어 계층의 가장 바깥, 가장 저렴한 첫 그물이다 — EventBridge로 자동 알림까지 걸어두면 노출이 발생한 순간 운영팀이 안다.

@@ -69,6 +69,8 @@ EC2 instance profiles, Lambda execution roles, and ECS task roles are all STS As
 
 A Role has **two policies**. This distinction is the most confusing point in IAM.
 
+![Account A's role calls AssumeRole; STS checks the identity policy and the target role's trust policy and issues three-part temporary credentials](/diagrams/scs-c03-w1-assumerole-cross-account.svg)
+
 - **Trust policy**: "**Who** can assume this role" (the targets allowed `sts:AssumeRole`). It includes a Principal = a resource-based policy.
 - **Permission policy**: "What can be done **once this role is assumed**." An identity-based policy.
 

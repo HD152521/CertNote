@@ -154,6 +154,8 @@ The moment you shuffle time-series data randomly to split train/validation, you 
 
 Text has a long chain of transformation steps, so it is easy to get the order wrong. The typical order is as follows.
 
+![Text is normalized, tokenized, stripped of stop words, stemmed, vectorized (fit on the training set only), optionally reduced, then fed to the model.](/diagrams/mls-c01-w3-text-pipeline.svg)
+
 ```
 Raw text ─▶ Normalization (lowercasing, special-character cleanup)
          ─▶ Tokenization

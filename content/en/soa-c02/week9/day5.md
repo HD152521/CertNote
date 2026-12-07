@@ -54,6 +54,8 @@ The core of review is not memorization, but **grasping why each answer is correc
 | Data Source | Flow Logs/CloudTrail/DNS | OS packages/images/code | S3 object contents | ASFF findings |
 | Billing | Events analyzed | Resources scanned | Data bytes scanned | Finding count |
 
+![GuardDuty, Inspector and Macie cover behavior, vulnerabilities and sensitive data, and Security Hub aggregates the findings](/diagrams/soa-c02-w9-detection-layers.svg)
+
 > 🔍 **Deeper Dive**: When memorizing comparison tables, attach "why is this different?" and you become resistant to variation questions. Example: only Secrets Manager supports auto-rotation because it orchestrates a 4-step lifecycle (createSecret → setSecret → testSecret → finishSecret) via Lambda; Parameter Store is a simple key-value store with no orchestration concept. Only Macie bills by data bytes because it's the only tool reading object body (others see metadata), making large-scale scan cost control a Macie-specific exam point.
 
 > ⚠️ **Pitfall**: Two frequent confusion points in comparison tables. First: "rotate DB password free and automatic" is a contradiction answer—auto-rotation is Secrets Manager only ($0.40/month), so if "free" and "auto-rotation" sit together in one choice, it's wrong. Second: tool layer substitution like "GuardDuty scans OS vulnerabilities" or "Inspector detects malicious domain communication"—these swap tool responsibilities. GuardDuty watches behavior, Inspector watches software. Answers blurring this boundary are frequent traps.

@@ -46,6 +46,8 @@ The tools of Week 4 answer a different question from CloudWatch. If CloudWatch s
                          → PDF/CSV report output
 ```
 
+![CloudTrail records who acted, Config records what changed, and Audit Manager collects evidence from both](/diagrams/soa-c02-w4-audit-stack.svg)
+
 > 💡 **Related theory**: The design of this stack implements the **Defense in Depth** principle of security engineering and the theory of **Audit Trail**. NIST SP 800-92 "Guide to Computer Security Log Management" presents as a core principle that "it must always be possible to reconstruct who did what and when (accountability)." It is a layered structure in which CloudTrail provides the raw data for this accountability, Log File Validation provides tamper-evidence, Config provides state tracking, and Audit Manager provides compliance reporting.
 
 ## Key Comparison Tables

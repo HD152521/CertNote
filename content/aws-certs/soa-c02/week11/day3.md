@@ -54,6 +54,8 @@ Budgets의 진짜 힘은 알림이 아니라 **Budgets Action**, 즉 임계 도�
 | **SCP 적용** | OU에 서비스 제어 정책 부착 | 계정 전체 특정 액션 차단 |
 | **EC2/RDS 중지** | 대상 인스턴스 자동 stop | 즉각적 비용 발생 중단 |
 
+![예산 임계값에 도달하면 IAM 정책, SCP, EC2/RDS 중지 중 하나가 자동 실행되는 Budgets Action](/diagrams/soa-c02-w11-budget-actions.svg)
+
 여기서 또 하나의 핵심 구분이 있다 — **ACTUAL vs FORECASTED 임계**다. ACTUAL은 "실제 비용이 임계를 넘었을 때" 발동하므로 이미 돈을 쓴 뒤다. FORECASTED는 Cost Explorer의 예측 모델을 써 "이 추세면 월말에 임계를 넘을 것 같을 때" 미리 발동한다 — 사후 대응이 아닌 사전 대응이다. 운영에선 보통 둘을 함께 건다: 80% FORECASTED에서 알림, 100% ACTUAL에서 차단 Action.
 
 Budgets Action에서 SCP 자동 적용은 강력하지만 **무딘 칼**이다. SCP는 OU(조직 단위) 전체에 적용되므로, "예산 초과 시 EC2 생성 차단 SCP"를 걸면 그 OU의 **모든 계정·모든 사용자**가 영향을 받는다 — 긴급한 운영 작업까지 막힐 수 있다. 그래서 Budgets Action에는 **승인 모델(approval model)**이 있다. `AUTOMATIC`은 임계 도달 시 즉시 액션을 실행하고, `MANUAL`은 액션을 대기시키고 사람이 콘솔에서 승인해야 실행한다. 비가역적이거나 광범위한 액션(SCP)은 MANUAL로, 안전하고 국소적인 액션은 AUTOMATIC으로 두는 것이 정석이다. 자동화의 편의와 오작동 위험 사이의 균형을 승인 모델로 조절하는 셈이다.

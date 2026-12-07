@@ -50,6 +50,8 @@ aws lambda create-alias \
 
 별칭의 가장 강력한 기능은 **두 버전 간 가중치 기반 트래픽 분할**이다. 새 버전을 전체 트래픽에 즉시 노출하는 대신, 10%만 먼저 보내보고 문제가 없으면 100%로 전환한다.
 
+![별칭 prod가 발행된 두 버전(7: 90%, 8: 10%)으로 트래픽을 나누고 $LATEST는 가중치 대상이 될 수 없음을 보여 주는 도식](/diagrams/dva-c02-w3-alias-canary.svg)
+
 ```bash
 # 카나리 배포: prod 별칭이 버전 7(90%) + 버전 8(10%)을 가리킴
 aws lambda update-alias \

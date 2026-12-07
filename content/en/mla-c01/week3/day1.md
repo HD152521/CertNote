@@ -201,6 +201,8 @@ If you bundle things into a pipeline, you can enforce the order and leakage prev
    └─ test ─────── transform ────────────┘
 ```
 
+![After splitting, the transformer is fitted on train only with fit_transform and the same transformer is only applied with transform to validation and test, preventing leakage.](/diagrams/mla-c01-w3-leakage-fit-order.svg)
+
 ```python
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder

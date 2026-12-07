@@ -28,6 +28,8 @@ Don't trust the wall — lock the contents themselves. And always know where the
 
 Data has to be protected in two situations.
 
+![Encryption in transit (TLS) and at rest (KMS keys) are two separate layers of protection](/diagrams/clf-c02-w4-encrypt-transit-rest.svg)
+
 **1. Encryption in Transit**: Protection while data moves across a network. Even if the data passing between a browser and a server is intercepted, it can't be read. The representative technology is **TLS/SSL** (communication that starts with https://).
 
 **2. Encryption at Rest**: Protection while data is stored on a disk or in storage. Even if someone gets access to the physical disk or stored files, they can't read it without the key. Most AWS storage services, such as S3, EBS, and RDS, support encryption at rest.

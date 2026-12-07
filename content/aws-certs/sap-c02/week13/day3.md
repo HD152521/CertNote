@@ -56,6 +56,8 @@ Performance의 5대 원칙은 "최신 기술 민주화(managed), 글로벌 도�
 Client → CloudFront(엣지) → API GW Cache → ElastiCache/DAX(앱) → DB(원본)
 ```
 
+![클라이언트에서 CloudFront, API Gateway 캐시, ElastiCache/DAX를 거쳐 DB에 이르는 캐싱 계층 — 앞단에서 응답할수록 원본 요청이 줄어든다](/diagrams/sap-c02-w13-caching-layers.svg)
+
 각 계층은 더 빠르고 싼 저장소에 자주 쓰이는 데이터를 둬서, 느리고 비싼 원본(DB)에 도달하는 요청 수를 줄인다. 이것이 **캐시의 본질 — 지역성(locality)을 활용한 계층화**다.
 
 캐싱은 컴퓨터 구조의 **메모리 계층(memory hierarchy)**과 **지역성 원리(principle of locality)**를 분산 시스템에 그대로 옮긴 것이다. CPU의 L1/L2/L3 캐시 → RAM → 디스크 계층처럼, CloudFront → ElastiCache → DB도 "가까울수록 빠르고 작고 비싸다"는 동일 구조다. 캐시 효율은 **시간 지역성**(최근 쓴 데이터를 또 쓴다)과 **공간 지역성**(가까운 데이터를 함께 쓴다)에 의존한다. 캐시 전략(write-through·write-back·cache-aside)과 무효화(invalidation)는 OS·DB 캐시 이론과 동일하다. "캐시 무효화는 컴퓨터 과학의 두 가지 어려운 문제 중 하나"라는 농담이 분산 캐시에도 적용된다 — DAX·ElastiCache의 TTL·무효화 설계가 정합성의 핵심이다.

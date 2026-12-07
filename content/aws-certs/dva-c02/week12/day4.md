@@ -43,6 +43,8 @@ L1은 CloudFormation을 거의 그대로 노출하므로 표현력은 최대지�
 
 CDK 워크플로에서 시험이 묻는 명령은 사실상 두 개로 압축된다.
 
+![CDK 코드가 cdk synth로 템플릿이 되고 cdk deploy로 배포되며, cdk bootstrap은 계정·리전당 한 번 자산용 S3·ECR·IAM 역할을 만든다](/diagrams/dva-c02-w12-cdk-synth-bootstrap.svg)
+
 ```bash
 cdk bootstrap   # 계정·리전당 1회: CDK가 쓸 S3 버킷·ECR·IAM 역할을 깔아둠
 cdk synth       # CDK 코드 → CloudFormation 템플릿 (배포 안 함)

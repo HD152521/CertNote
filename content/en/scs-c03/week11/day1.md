@@ -20,6 +20,8 @@ Root
 └── OU: Suspended ── SCP: DenyAll (for quarantine)
 ```
 
+![The organization tree of Root, OUs and accounts, with SCP inheritance.](/diagrams/scs-c03-w11-org-scp-tree.svg)
+
 The management account (formerly the master account) is the apex of billing and control, the account that created the organization. An important pitfall is that **you should not put workloads in the management account, and SCPs do not apply to it**: SCPs cannot control members of the management account, so running workloads there creates a governance hole.
 
 This is a *layering of permission boundaries*, taking *least privilege* up to organizational scale. It is like the capability model of an operating system, where a parent process can delegate to a child only a subset of the permissions it holds. An SCP defines the "upper bound on the permissions passed down," and IAM defines the "permissions actually granted within it." Only the **intersection** of the two becomes the effective permission.

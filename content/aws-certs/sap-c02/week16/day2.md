@@ -8,6 +8,8 @@ SAP-C02 도메인 2 "Design Solutions for New Solutions"는 시험 비중 29%로
 
 AWS 컴퓨트의 역사는 **추상화 사다리를 한 칸씩 올라온 역사**다. 2006년 EC2(가상 머신)로 시작해, 2014년 Lambda(함수), 2017년 Fargate(서버리스 컨테이너)로 진화했다. 각 단계는 "고객이 관리해야 할 표면적"을 줄였다 — EC2는 OS·패치·스케일링을 직접, Fargate는 컨테이너만, Lambda는 코드만 신경 쓰면 된다.
 
+![컴퓨트 선택 결정 흐름: 서버리스 가능하면 Lambda·Fargate, 아니면 컨테이너 오케스트레이션(ECS·EKS), 그 외에는 EC2](/diagrams/sap-c02-w16-compute-abstraction-ladder.svg)
+
 ```
 서버리스 가능? Yes → Lambda(이벤트·짧은 작업) / Fargate(컨테이너·장시간)
    │ No

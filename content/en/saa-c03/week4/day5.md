@@ -26,6 +26,8 @@ Storage Gateway ←────────────── CloudFront (CDN)
     OAC + VPC EP         Intelligent-Tiering
 ```
 
+![S3 sits at the center: Storage Gateway brings in on-premises data, CloudFront serves global users, and security and cost controls surround the data](/diagrams/saa-c03-w4-s3-hub-map.svg)
+
 Data flows around S3 at the center. On the left, on-premises Storage Gateway plays the hybrid-bridge role; on the right, CloudFront handles global distribution. Security and cost are the two core concerns wrapping around S3.
 
 > 💡 **Related theory**: This architecture connects to the Data Mesh principle "treat data as a product (Data as a Product)." Keeping S3 as the central data lake, you provide a different interface per access pattern (on-premises connection, CDN distribution, direct API) while maintaining a single data source of record. This is thinking similar to **CQRS (Command Query Responsibility Segregation)**, which supports diverse consumption patterns while maintaining a Single Source of Truth in a distributed system.

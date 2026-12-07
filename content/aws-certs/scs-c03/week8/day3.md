@@ -507,6 +507,8 @@ OpenSearch 도메인 자체가 **보호해야 할 자산**이라는 점을 놓�
     과거형("그때")   → Athena
 ```
 
+![로그 원천에서 CloudWatch Logs, Firehose, S3 로 갈라져 Logs Insights, OpenSearch, Athena 로 질의되는 경로](/diagrams/scs-c03-w8-query-tiers.svg)
+
 이 그림에서 가장 자주 잘못 그려지는 화살표는 **CloudWatch Logs에서 S3로 가는 경로**다. 실무에서 그 경로는 "CloudWatch Logs에 모든 것을 넣고 나중에 S3로 내보낸다"가 아니라, **처음부터 두 갈래로 나눠 보낸다**가 옳다. 알람이 필요한 로그만 CloudWatch Logs로, 전체 원본은 S3로 직행. 전자를 통해 후자를 만들려 하면 비용이 두 배가 되고 지연이 늘어난다.
 
 ## 도구 선택 요약

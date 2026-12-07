@@ -182,6 +182,8 @@ EventBridge 경유: 유연, 18개+ 대상, 아카이빙, 재생, 세밀한 필�
 현재 권장: EventBridge 경유
 ```
 
+![S3 이벤트를 Lambda·SQS·SNS로 직접 보내는 방식과 EventBridge를 거치는 방식의 비교](/diagrams/dva-c02-w5-event-notification-targets.svg)
+
 ## Week 5 시험 함정 20가지
 
 1. **버킷 이름 글로벌 유일** — 같은 리전 내가 아니라 전 세계 유일

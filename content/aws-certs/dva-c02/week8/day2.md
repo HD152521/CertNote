@@ -31,6 +31,8 @@ CodeDeploy는 EC2/온프레미스, Lambda, ECS 세 가지 대상을 지원하는
 
 EC2 배포의 핵심은 라이프사이클 훅이다. CodeDeploy Agent가 각 단계를 순차적으로 실행하고, 각 단계에서 사용자가 정의한 스크립트가 실패하면 전체 배포가 실패 처리된다.
 
+![CodeDeploy 인플레이스 배포의 7개 이벤트 순서와 사용자 스크립트·agent 구분, ApplicationStop은 이전 revision 스크립트를 실행](/diagrams/dva-c02-w8-codedeploy-lifecycle.svg)
+
 ```
 In-Place 배포 (7단계)
 ====================

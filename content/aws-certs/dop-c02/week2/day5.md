@@ -36,6 +36,8 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 4. **CodeGuru Reviewer/Security/Profiler**: 시점·대상이 다른 세 도구. Reviewer/Security는 PR, Profiler는 런타임
 5. **AWS Signer**: Lambda Enforce 모드만 서명 미검증 코드를 실제 차단. 컨테이너는 Notary v2
 
+![GitHub Actions OIDC로 장기 키 없이 임시 자격 증명을 받는 흐름](/diagrams/dop-c02-w2-github-oidc-flow.svg)
+
 ### 헷갈리기 쉬운 비교표
 
 | A | B | 시험 포인트 |

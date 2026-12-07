@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 306" width="760" height="306" role="img" aria-labelledby="teyxws deyxws">
+<title id="teyxws">Deployment strategies by how traffic shifts to the new version</title>
+<desc id="deyxws">Rolling replaces instances a few at a time. Blue/Green builds a whole new environment and switches all traffic at once. Canary sends a small share to the new version first, checks alarms, then shifts everything. Linear raises the new version share in equal steps at fixed intervals.</desc>
+<defs>
+<marker id="aeyxws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="geyxws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oeyxws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="304" rx="8"/>
+<rect x="20" y="17" width="11" height="11" rx="3" fill="#6cb6ff"/>
+<text class="m" x="38" y="28">Old version</text>
+<rect x="140" y="17" width="11" height="11" rx="3" fill="#8ddb8c"/>
+<text class="m" x="158" y="28">New version</text>
+<text class="t" x="20" y="72">Rolling</text>
+<text class="m" x="20" y="89">replace a few</text>
+<text class="m" x="20" y="105">instances at a time</text>
+<text class="t" x="20" y="132">Blue/Green</text>
+<text class="m" x="20" y="149">whole new environment,</text>
+<text class="m" x="20" y="165">switch at once</text>
+<text class="t" x="20" y="192">Canary</text>
+<text class="m" x="20" y="209">small share first,</text>
+<text class="m" x="20" y="225">alarms checked</text>
+<text class="t" x="20" y="252">Linear</text>
+<text class="m" x="20" y="269">equal traffic steps</text>
+<text class="m" x="20" y="285">at fixed intervals</text>
+<rect x="190" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="218" y="62" width="22" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="246" y="62" width="22" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="274" y="62" width="22" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="330" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="358" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="386" y="62" width="22" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="414" y="62" width="22" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="470" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="498" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="526" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="554" y="62" width="22" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="610" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="638" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="666" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="694" y="62" width="22" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="190" y="122" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="330" y="122" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="330" y="122" width="110" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="190" y="182" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="190" y="182" width="11" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="330" y="182" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="330" y="182" width="110" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="190" y="242" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="190" y="242" width="28" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="330" y="242" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="330" y="242" width="55" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="470" y="242" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="470" y="242" width="83" height="22" rx="3" fill="#8ddb8c"/>
+<rect x="610" y="242" width="110" height="22" rx="3" fill="#6cb6ff"/>
+<rect x="610" y="242" width="110" height="22" rx="3" fill="#8ddb8c"/>
+<path class="ln" d="M302 73 L326 73" stroke="#768390" marker-end="url(#geyxws)"/>
+<path class="ln" d="M442 73 L466 73" stroke="#768390" marker-end="url(#geyxws)"/>
+<path class="ln" d="M582 73 L606 73" stroke="#768390" marker-end="url(#geyxws)"/>
+<path class="ln" d="M302 133 L326 133" stroke="#768390" marker-end="url(#geyxws)"/>
+<path class="ln" d="M302 193 L326 193" stroke="#768390" marker-end="url(#geyxws)"/>
+<path class="ln" d="M302 253 L326 253" stroke="#768390" marker-end="url(#geyxws)"/>
+<path class="ln" d="M442 253 L466 253" stroke="#768390" marker-end="url(#geyxws)"/>
+<path class="ln" d="M582 253 L606 253" stroke="#768390" marker-end="url(#geyxws)"/>
+</svg>

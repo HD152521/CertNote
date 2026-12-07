@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="tqoo1a dqoo1a">
+<title id="tqoo1a">EMR deployment models: on EC2, on EKS, Serverless</title>
+<desc id="dqoo1a">Three EMR runtimes ordered from most control and most operations to least operations: EMR on EC2 runs a cluster you manage, EMR on EKS runs Spark jobs as pods on an existing EKS cluster, and EMR Serverless needs no cluster sizing and bills by worker vCPU, memory and time.</desc>
+<defs>
+<marker id="aqoo1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gqoo1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oqoo1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<path class="ln" d="M40 40 L720 40" stroke="#768390" marker-end="url(#gqoo1a)"/>
+<text class="m" x="20" y="32">more control</text>
+<text class="m" x="740" y="32" text-anchor="end">less ops</text>
+<rect class="box" x="20" y="60" width="226" height="150" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="133" y="114" text-anchor="middle">EMR on EC2</text>
+<text class="m" x="133" y="131" text-anchor="middle">custom AMI, bootstrap actions</text>
+<text class="m" x="133" y="148" text-anchor="middle">all Hadoop components</text>
+<text class="m" x="133" y="165" text-anchor="middle">you manage the cluster</text>
+<rect class="box" x="267" y="60" width="226" height="150" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="114" text-anchor="middle">EMR on EKS</text>
+<text class="m" x="380" y="131" text-anchor="middle">Spark jobs run as pods</text>
+<text class="m" x="380" y="148" text-anchor="middle">on your existing EKS cluster</text>
+<text class="m" x="380" y="165" text-anchor="middle">one container platform</text>
+<rect class="box" x="514" y="60" width="226" height="150" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="627" y="114" text-anchor="middle">EMR Serverless</text>
+<text class="m" x="627" y="131" text-anchor="middle">no cluster sizing or nodes</text>
+<text class="m" x="627" y="148" text-anchor="middle">submit job, workers appear</text>
+<text class="m" x="627" y="165" text-anchor="middle">billed by vCPU, memory, time</text>
+</svg>

@@ -35,6 +35,8 @@ The initial confusion about these three services stems from **Fargate not being 
         └─────────────────────────────────────────┘
 ```
 
+![The AWS-managed ECS and EKS control planes and the three data plane options EC2, Fargate and Anywhere](/diagrams/sap-c02-w7-container-control-data-plane.svg)
+
 | Dimension | ECS | EKS | Fargate |
 |-----------|-----|-----|---------|
 | Control plane cost | Free | $0.10/h (~$73/month) | N/A (option) |

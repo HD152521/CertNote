@@ -104,6 +104,8 @@ Glue's DynamicFrame is an ML/ETL-friendly extension of the Spark DataFrame that 
 
 Not all data arrives as a stream. You also need to know the paths from operational databases, external files, and on-premises storage.
 
+![Streaming data reaches S3 through Kinesis; batch data arrives via DMS, DataSync or Snow; Glue picks it up from S3.](/diagrams/mls-c01-w1-ingest-streaming-vs-batch.svg)
+
 | Tool | What it does | When to choose it |
 |---|---|---|
 | **AWS DMS** | DB → S3/Redshift migration and CDC (change data capture) | When continuously flowing changes from an operational RDB into a data lake |

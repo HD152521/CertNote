@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="tsjjge dsjjge">
+<title id="tsjjge">KMS envelope encryption: encrypt and decrypt flow</title>
+<desc id="dsjjge">Encrypt: GenerateDataKey on the CMK returns a plaintext data key and an encrypted data key; data is encrypted locally with the plaintext key, then the encrypted data and encrypted key are stored and the plaintext key is discarded. Decrypt: KMS Decrypt turns the encrypted data key back into the plaintext key, which decrypts the data locally.</desc>
+<defs>
+<marker id="asjjge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gsjjge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="osjjge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="t" x="20" y="30" style="fill:#6cb6ff">Encrypt</text>
+<rect class="box" x="20" y="42" width="150" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="95" y="70" text-anchor="middle">GenerateDataKey</text>
+<text class="m" x="95" y="87" text-anchor="middle">(KMS, CMK)</text>
+<rect class="box" x="210" y="42" width="150" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="285" y="70" text-anchor="middle">Plaintext DEK</text>
+<text class="m" x="285" y="87" text-anchor="middle">+ encrypted DEK</text>
+<rect class="box" x="400" y="42" width="150" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="475" y="70" text-anchor="middle">Encrypt data</text>
+<text class="m" x="475" y="87" text-anchor="middle">locally, plaintext DEK</text>
+<rect class="box" x="590" y="42" width="150" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="665" y="61.5" text-anchor="middle">Store</text>
+<text class="m" x="665" y="78.5" text-anchor="middle">encrypted data</text>
+<text class="m" x="665" y="95.5" text-anchor="middle">+ encrypted DEK</text>
+<path class="ln" d="M170 74 L208 74" stroke="#6cb6ff" marker-end="url(#asjjge)"/>
+<path class="ln" d="M360 74 L398 74" stroke="#6cb6ff" marker-end="url(#asjjge)"/>
+<path class="ln" d="M550 74 L588 74" stroke="#6cb6ff" marker-end="url(#asjjge)"/>
+<text class="m" x="665" y="128" text-anchor="middle">plaintext DEK discarded</text>
+<text class="t" x="20" y="176" style="fill:#8ddb8c">Decrypt</text>
+<rect class="box" x="20" y="188" width="150" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="95" y="216" text-anchor="middle">Encrypted DEK</text>
+<text class="m" x="95" y="233" text-anchor="middle">from storage</text>
+<rect class="box" x="210" y="188" width="150" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="285" y="216" text-anchor="middle">KMS Decrypt</text>
+<text class="m" x="285" y="233" text-anchor="middle">(CMK)</text>
+<rect class="box" x="400" y="188" width="150" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="475" y="224.5" text-anchor="middle">Plaintext DEK</text>
+<rect class="box" x="590" y="188" width="150" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="665" y="216" text-anchor="middle">Decrypt data</text>
+<text class="m" x="665" y="233" text-anchor="middle">locally</text>
+<path class="ln" d="M170 220 L208 220" stroke="#6cb6ff" marker-end="url(#asjjge)"/>
+<path class="ln" d="M360 220 L398 220" stroke="#6cb6ff" marker-end="url(#asjjge)"/>
+<path class="ln" d="M550 220 L588 220" stroke="#6cb6ff" marker-end="url(#asjjge)"/>
+<text class="m" x="380" y="278" text-anchor="middle">the CMK never leaves KMS hardware</text>
+</svg>

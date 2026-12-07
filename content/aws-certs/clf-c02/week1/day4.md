@@ -39,6 +39,8 @@ Well-Architected Framework를 **건축 안전 점검표**라고 생각하면 쉽
 | ⑤ Cost Optimization | 비용 최적화 | 불필요한 비용 없이 꼭 필요한 만큼만 쓰는가? |
 | ⑥ Sustainability | 지속 가능성 | 환경 영향(에너지·탄소)을 줄이는가? |
 
+![Well-Architected Framework의 6대 기둥을 지붕 아래 나란히 놓고 각 기둥이 답하는 걱정을 붙인 그림](/diagrams/clf-c02-w1-six-pillars.svg)
+
 머리글자를 모으면 **O-S-R-P-C-S**. ⑥ Sustainability는 2021년에 추가되어 6번째 기둥이 되었다. 외우는 것보다 "이 시나리오가 어느 기둥을 묻는가?"를 떠올리는 연습이 더 중요하다.
 
 ### 안 지키면 무슨 일이 벌어지나

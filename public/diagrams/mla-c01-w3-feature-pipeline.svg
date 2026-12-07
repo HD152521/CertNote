@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="pipelinet pipelined">
+<title id="pipelinet">Feature engineering pipeline of week 3</title>
+<desc id="pipelined">Raw data in S3 is transformed with Data Wrangler, managed in Feature Store with online and offline stores, checked with Clarify for bias and imbalance, and becomes a validated training dataset for SageMaker.</desc>
+<defs>
+<marker id="pipelineb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<rect class="box" x="24" y="36" width="123.2" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="85.6" y="64.5" text-anchor="middle">Raw data</text>
+<text class="m" x="85.6" y="81.5" text-anchor="middle">S3</text>
+<rect class="box" x="171.2" y="36" width="123.2" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="232.79999999999998" y="64.5" text-anchor="middle">Transform</text>
+<text class="m" x="232.79999999999998" y="81.5" text-anchor="middle">Data Wrangler</text>
+<rect class="box" x="318.4" y="36" width="123.2" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="64.5" text-anchor="middle">Manage</text>
+<text class="m" x="380" y="81.5" text-anchor="middle">Feature Store</text>
+<rect class="box" x="465.59999999999997" y="36" width="123.2" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="527.1999999999999" y="64.5" text-anchor="middle">Check</text>
+<text class="m" x="527.1999999999999" y="81.5" text-anchor="middle">Clarify</text>
+<rect class="box" x="612.8" y="36" width="123.2" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="674.4" y="64.5" text-anchor="middle">Train</text>
+<text class="m" x="674.4" y="81.5" text-anchor="middle">SageMaker</text>
+<path d="M150.2 68 L166.2 68" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#pipelineb)"/>
+<path d="M297.4 68 L313.4 68" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#pipelineb)"/>
+<path d="M444.59999999999997 68 L460.59999999999997 68" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#pipelineb)"/>
+<path d="M591.8 68 L607.8 68" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#pipelineb)"/>
+<text class="m" x="232.79999999999998" y="128" text-anchor="middle">no hand coding</text>
+<text class="m" x="380" y="128" text-anchor="middle">avoid skew</text>
+<text class="m" x="527.1999999999999" y="128" text-anchor="middle">bias, imbalance</text>
+<text class="m" x="380" y="146" text-anchor="middle">online + offline</text>
+</svg>

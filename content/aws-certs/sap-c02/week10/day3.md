@@ -70,6 +70,8 @@ Kendra의 시맨틱 검색과 RAG(Day 47)는 사촌 관계다. 둘 다 "질문�
 
 Managed AI 서비스의 호출 패턴은 **처리 시간과 데이터 크기**로 갈린다.
 
+![Managed AI 호출 패턴 3종: 동기는 즉시 결과, 비동기는 JobId·S3 결과·SNS 알림, 배치는 데이터셋 일괄 처리](/diagrams/sap-c02-w10-sync-async-batch-calls.svg)
+
 - **동기(synchronous)**: 작은 입력, 빠른 처리. API 호출에 즉시 결과 반환(Comprehend 단문 감정 분석, Rekognition 단일 이미지, Textract 한 장 영수증).
 - **비동기(asynchronous)**: 큰 입력, 긴 처리. 작업을 시작하고(JobId) S3에 결과를 쓰며 SNS로 알림(Rekognition Video, Textract 대용량 PDF, Transcribe 긴 녹취).
 - **배치(batch)**: 대량 데이터셋 일괄 처리(Comprehend 배치 분석 작업).

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 374" width="760" height="374" role="img" aria-labelledby="w0t w0d">
+<title id="w0t">Week 10 decision flow</title>
+<desc id="w0d">Four decision slots: choose the inference option, operate the real-time endpoint, optimize inference, and deploy safely.</desc>
+<defs>
+<marker id="w0b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="w0o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="w0g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="w0x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="w0r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="372" rx="8"/>
+<rect class="box" x="20" y="20" width="180" height="78" rx="6" stroke="#6cb6ff"/><text class="t" x="110" y="63.5" text-anchor="middle">1  Inference option</text><rect class="box" x="220" y="20" width="520" height="78" rx="6" stroke="#444c56"/><text class="m" x="234" y="44" text-anchor="start">Offline bulk → Batch Transform</text><text class="m" x="234" y="64" text-anchor="start">Online + large payload / long run → Asynchronous</text><text class="m" x="234" y="84" text-anchor="start">Online intermittent → Serverless · steady low latency → Real-time</text><path d="M110 98 L110 112" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#w0x)"/><rect class="box" x="20" y="112" width="180" height="78" rx="6" stroke="#f0a35e"/><text class="t" x="110" y="155.5" text-anchor="middle">2  Real-time operation</text><rect class="box" x="220" y="112" width="520" height="78" rx="6" stroke="#444c56"/><text class="m" x="234" y="136" text-anchor="start">Zero-downtime swap → separate EndpointConfig + UpdateEndpoint</text><text class="m" x="234" y="156" text-anchor="start">Cost / stability → Auto Scaling (target tracking)</text><text class="m" x="234" y="176" text-anchor="start">Scale out → multi-model · multi-container · inference pipeline</text><path d="M110 190 L110 204" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#w0x)"/><rect class="box" x="20" y="204" width="180" height="78" rx="6" stroke="#8ddb8c"/><text class="t" x="110" y="247.5" text-anchor="middle">3  Optimization</text><rect class="box" x="220" y="204" width="520" height="78" rx="6" stroke="#444c56"/><text class="m" x="234" y="228" text-anchor="start">Latency ↓ → Neo compile, faster instance</text><text class="m" x="234" y="248" text-anchor="start">Cost ↓ → Inferentia, Serverless</text><text class="m" x="234" y="268" text-anchor="start">Throughput ↑ → batch inference, scale out, Inferentia</text><path d="M110 282 L110 296" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#w0x)"/><rect class="box" x="20" y="296" width="180" height="58" rx="6" stroke="#6cb6ff"/><text class="t" x="110" y="329.5" text-anchor="middle">4  Safe deployment</text><rect class="box" x="220" y="296" width="520" height="58" rx="6" stroke="#444c56"/><text class="m" x="234" y="320" text-anchor="start">Zero exposure → shadow · gradual + auto revert → canary (guardrails)</text><text class="m" x="234" y="340" text-anchor="start">Compare live KPIs → A/B · full switch + fast rollback → Blue/Green</text>
+</svg>

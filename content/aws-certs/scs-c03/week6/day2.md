@@ -27,6 +27,8 @@ aws s3api put-object \
 
 SSE-S3와 SSE-KMS의 결정적 차이는 *암호화 자체*가 아니라 *키에 대한 접근 통제 분리*에 있다. SSE-S3는 데이터를 암호화하지만 키를 보는 사람과 데이터를 보는 사람이 모두 "S3 접근 권한자"로 동일하다 — 키 접근의 독립적 통제가 없다. SSE-KMS는 데이터 접근(s3:GetObject)과 키 접근(kms:Decrypt)을 **두 개의 독립된 인가 게이트**로 분리한다. 즉 S3 권한이 있어도 KMS 키 정책이 막으면 복호화할 수 없다. 이 *권한 분리(separation of duties)*가 SSE-KMS를 규제 환경에서 선호하게 만든다.
 
+![SSE-S3는 인가 게이트가 하나지만 SSE-KMS는 s3:GetObject와 kms:Decrypt 두 개의 독립된 게이트를 모두 통과해야 한다](/diagrams/scs-c03-w6-sse-s3-vs-kms-gates.svg)
+
 ### 봉투 암호화: 실제로 무슨 일이 일어나는가
 
 "SSE-KMS로 암호화했다"는 말은 KMS 키가 객체 자체를 암호화했다는 뜻이 아니다. KMS의 CMK는 리전 하드웨어 보안 모듈 밖으로 나오지 않으므로 대용량 데이터를 직접 암호화하지 않는다. 실제 동작은 **봉투 암호화(envelope encryption)**다.

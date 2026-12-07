@@ -133,6 +133,8 @@ transformer.transform(
 
 시험장에서 머릿속으로 돌릴 결정 트리는 다음과 같다.
 
+![사용자가 기다리는지, 페이로드·처리 시간, 트래픽 패턴, 지연 요구 순으로 Batch Transform, Asynchronous, Serverless, Real-time을 고른다.](/diagrams/mls-c01-w10-inference-option-flow.svg)
+
 ```text
 1. 실시간 응답이 필요한가?
    아니오 → 대량 일괄? → Batch Transform

@@ -51,6 +51,8 @@ Jez Humble과 Damon Edwards가 2010년경 정리한 CALMS 프레임워크는 "De
 
 2013년부터 Nicole Forsgren, Jez Humble, Gene Kim이 이끈 DORA(DevOps Research and Assessment) 연구는 6년 동안 32,000명 이상의 엔지니어를 설문해 "DevOps가 비즈니스 성과와 어떻게 연결되는지"를 통계적으로 입증했다. 이 결과가 2018년 "Accelerate"라는 책과 매년 발표되는 "State of DevOps Report"로 정리된다. 그리고 측정 지표가 단 4개로 응축됐다.
 
+![DORA 4지표를 속도(배포 빈도·리드타임)와 안정성(변경 실패율·복구 시간) 두 묶음으로 나눈 그림](/diagrams/dop-c02-w1-dora-four-metrics.svg)
+
 | 지표 | 정의 | Elite 기준 | High | Medium | Low |
 |------|------|-----------|------|--------|-----|
 | **Deployment Frequency** | 운영 배포 빈도 | 온디맨드(하루 여러 번) | 일 1회 ~ 주 1회 | 주 1회 ~ 월 1회 | 월 1회 미만 |

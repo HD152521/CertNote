@@ -53,6 +53,8 @@ KNN  BlazingText
 Image → Image Classification
 ```
 
+![Decision tree for picking a built-in algorithm by label availability and output form or goal.](/diagrams/mls-c01-w6-algorithm-selection-tree.svg)
+
 ## Classification
 
 When the output is a **discrete category**. It splits into binary, multiclass, and multilabel.

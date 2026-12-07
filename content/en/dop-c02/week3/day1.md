@@ -107,6 +107,8 @@ A `finally` block can be placed inside each phase. This means exactly the same t
 | `env.parameter-store` | SSM Parameter Store | not exposed in logs | `ssm:GetParameter` |
 | `env.secrets-manager` | Secrets Manager | never exposed in logs | `secretsmanager:GetSecretValue` + `kms:Decrypt` |
 
+![The three buildspec env sources (variables, parameter-store, secrets-manager) and the permission each needs](/diagrams/dop-c02-w3-buildspec-env-sources.svg)
+
 ```yaml
 env:
   parameter-store:

@@ -56,6 +56,8 @@ Model governance is putting control, recording, and accountability structures in
 | Monitoring | Monitor performance and bias drift after deployment (Model Monitor) |
 | Access control | Who can modify and deploy the model (IAM) |
 
+![Model lifecycle with an approval gate, and the roles of Registry, Model Cards, IAM and Model Monitor](/diagrams/en/aif-c01-w5-model-governance-flow.svg)
+
 - On AWS, you manage model versions and approval status with SageMaker Model Registry, and document model information with SageMaker Model Cards.
 - Model Cards are integrated with Model Registry, so you can attach audit information to a registered model version.
 - Registry answers "which version was approved and deployed," and Cards answer "what is this model and how was it evaluated."

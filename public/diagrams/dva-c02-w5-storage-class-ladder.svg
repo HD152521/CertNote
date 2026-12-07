@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" width="760" height="366" role="img" aria-labelledby="dva5cls-t dva5cls-d">
+<title id="dva5cls-t">S3 storage classes by access frequency</title>
+<desc id="dva5cls-d">From frequently accessed to rarely accessed: Standard, Intelligent-Tiering for unknown patterns, Standard-IA, One Zone-IA for re-creatable data, Glacier Instant Retrieval, Glacier Flexible Retrieval, and Glacier Deep Archive. Storage price falls and retrieval cost and delay rise as access gets rarer. Express One Zone is a separate single-AZ class for latency-critical work.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva5cls-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="364" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bb" x="20" y="44" width="230" height="30" rx="6"/>
+<text x="135" y="63" text-anchor="middle" class="l">Standard</text>
+<text x="270" y="64" text-anchor="start" class="m">frequently accessed data</text>
+<rect class="bb" x="20" y="82" width="230" height="30" rx="6"/>
+<text x="135" y="101" text-anchor="middle" class="l">Intelligent-Tiering</text>
+<text x="270" y="102" text-anchor="start" class="m">irregular or unknown pattern</text>
+<rect class="bg" x="20" y="120" width="230" height="30" rx="6"/>
+<text x="135" y="139" text-anchor="middle" class="l">Standard-IA</text>
+<text x="270" y="140" text-anchor="start" class="m">about monthly or less, instant retrieval</text>
+<rect class="bg" x="20" y="158" width="230" height="30" rx="6"/>
+<text x="135" y="177" text-anchor="middle" class="l">One Zone-IA</text>
+<text x="270" y="178" text-anchor="start" class="m">rare access, re-creatable data (1 AZ)</text>
+<rect class="bo" x="20" y="196" width="230" height="30" rx="6"/>
+<text x="135" y="215" text-anchor="middle" class="l">Glacier Instant Retrieval</text>
+<text x="270" y="216" text-anchor="start" class="m">about quarterly, instant retrieval</text>
+<rect class="bo" x="20" y="234" width="230" height="30" rx="6"/>
+<text x="135" y="253" text-anchor="middle" class="l">Glacier Flexible Retrieval</text>
+<text x="270" y="254" text-anchor="start" class="m">archive, minutes to hours</text>
+<rect class="bo" x="20" y="272" width="230" height="30" rx="6"/>
+<text x="135" y="291" text-anchor="middle" class="l">Glacier Deep Archive</text>
+<text x="270" y="292" text-anchor="start" class="m">long-term archive, hours</text>
+<text x="20" y="28" text-anchor="start" class="h">Access frequency falls going down</text>
+<line x1="690" y1="44" x2="690" y2="300" stroke="#768390" stroke-width="1.6" marker-end="url(#dva5cls-an)"/>
+<text x="676" y="150" text-anchor="end" class="m">storage price falls</text>
+<text x="676" y="230" text-anchor="end" class="m">retrieval cost and delay rise</text>
+<rect class="bn" x="20" y="316" width="230" height="30" rx="6"/>
+<text x="135" y="335" text-anchor="middle" class="l">Express One Zone</text>
+<text x="270" y="336" text-anchor="start" class="m">separate class: single AZ, ms latency</text>
+</svg>

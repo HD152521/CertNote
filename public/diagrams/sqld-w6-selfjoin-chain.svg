@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="sjc-t sjc-d">
+<title id="sjc-t">Self join chain: employee, manager, manager's manager</title>
+<desc id="sjc-d">EMP is read three times with aliases E, M and T. E.MGR = M.EMPNO finds the manager and M.MGR = T.EMPNO finds the manager's manager. KING has MGR NULL so no match is found. Two aliases give 13 rows, three give 10.</desc>
+<defs><marker id="sjc-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="sjc-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
+<rect x="30" y="52" width="160" height="78" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="110" y="74" text-anchor="middle">EMP E</text>
+<text class="m" x="110" y="92" text-anchor="middle">employee</text>
+<text class="m" x="110" y="114" text-anchor="middle">SMITH · 7369 · MGR 7902</text>
+<rect x="300" y="52" width="160" height="78" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="380" y="74" text-anchor="middle">EMP M</text>
+<text class="m" x="380" y="92" text-anchor="middle">manager</text>
+<text class="m" x="380" y="114" text-anchor="middle">FORD · 7902 · MGR 7566</text>
+<rect x="570" y="52" width="160" height="78" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="650" y="74" text-anchor="middle">EMP T</text>
+<text class="m" x="650" y="92" text-anchor="middle">manager's manager</text>
+<text class="m" x="650" y="114" text-anchor="middle">JONES · 7566 · MGR 7839</text>
+<path d="M190 91 L298 91" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#sjc-b)"/>
+<path d="M460 91 L568 91" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#sjc-o)"/>
+<text class="c" x="245" y="42" text-anchor="middle">E.MGR = M.EMPNO</text>
+<text class="c" x="515" y="42" text-anchor="middle">M.MGR = T.EMPNO</text>
+<rect x="30" y="152" width="700" height="42" rx="6" fill="#22272e" stroke="#373e47" stroke-width="1.5"/>
+<text class="m" x="380" y="170" text-anchor="middle">result row: ENAME = SMITH, MGR_NAME = FORD, TOP_NAME = JONES</text>
+<text class="m" x="380" y="187" text-anchor="middle">KING: MGR is NULL, so no match and the row is dropped</text>
+<text class="t" x="30" y="224" text-anchor="start">EMP copies: 2 → 1 join condition → 13 rows</text>
+<text class="t" x="30" y="246" text-anchor="start">EMP copies: 3 → 2 join conditions → 10 rows</text>
+</svg>

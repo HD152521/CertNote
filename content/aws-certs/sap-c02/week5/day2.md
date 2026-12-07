@@ -206,6 +206,8 @@ Route 53 Resolver (VPC 내)
     └── Outbound Rule: corp.example.com → 192.168.1.53 (온프레 DNS)
 ```
 
+![Geolocation으로 한국 사용자와 그 외를 나누고 한국은 Failover, 그 외는 Weighted 카나리로 이어지는 계층화된 Route 53 라우팅](/diagrams/sap-c02-w5-route53-layered-routing.svg)
+
 > 🎯 **시나리오**: 한 글로벌 SaaS 회사가 멀티 리전 Active-Active를 운영 중이다. "KR 사용자는 규제상 반드시 ap-northeast-2만 사용해야 하고, 나머지 사용자는 가장 가까운 리전을 선택하되, 리전 장애 시 자동 페일오버가 필요하다. 카나리 배포도 지원해야 한다." — 구성: KR → Geolocation(ap-northeast-2), 나머지 → Geolocation Default → LBR. 각 리전 내에서 Weighted로 카나리. 각 레코드에 Failover 연결.
 
 ## Private Hosted Zone 설계

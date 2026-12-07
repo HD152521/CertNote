@@ -40,6 +40,8 @@ One Zone-IA stores data in a single AZ only. Within that AZ, it achieves 11 nine
 
 Choosing a storage class is not simply about picking "the cheap one." It is the problem of optimizing across three axes: **storage cost vs. retrieval cost vs. access latency**.
 
+![The S3 storage class ladder: as access gets rarer, storage price falls while retrieval cost and delay rise](/diagrams/dva-c02-w5-storage-class-ladder.svg)
+
 | Storage class | AZ count | Availability | Minimum storage duration | Retrieval time | Representative use case |
 |----------------|-------|--------|---------------|-----------|---------------|
 | Standard | 3+ | 99.99% | None | Immediate | Frequently accessed web application data |

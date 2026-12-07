@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t7a d7a">
+<title id="t7a">ECS and EKS control planes with three data plane options</title>
+<desc id="d7a">The control plane is managed by AWS: ECS or EKS. It decides task placement on a data plane. The data plane can be EC2 (you manage the nodes), Fargate (serverless) or Anywhere (on-premises). Fargate is not an orchestrator of its own: it is a way to run nodes for both ECS and EKS.</desc>
+<defs><marker id="a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a7a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect x="20" y="16" width="720" height="92" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/><text class="t" x="34" y="40" style="fill:#6cb6ff">Control plane (AWS-managed)</text>
+<rect class="box" x="150" y="54" width="180" height="40" rx="8" stroke="#f0a35e"/><text class="t" x="240" y="79" text-anchor="middle">ECS</text>
+<rect class="box" x="430" y="54" width="180" height="40" rx="8" stroke="#f0a35e"/><text class="t" x="520" y="79" text-anchor="middle">EKS</text>
+<path class="go" d="M380 110 V148"/><text class="m" x="392" y="134">decides task placement</text>
+<rect x="20" y="152" width="720" height="124" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.6"/><text class="t" x="34" y="176" style="fill:#8ddb8c">Data plane: 3 options</text>
+<rect class="box" x="40" y="190" width="200" height="72" rx="8" stroke="#444c56"/><text class="t" x="140" y="216" text-anchor="middle">EC2</text><text class="m" x="140" y="238" text-anchor="middle">you manage the nodes</text>
+<rect class="box" x="280" y="190" width="200" height="72" rx="8" stroke="#444c56"/><text class="t" x="380" y="216" text-anchor="middle">Fargate</text><text class="m" x="380" y="238" text-anchor="middle">serverless nodes for</text><text class="m" x="380" y="254" text-anchor="middle">both ECS and EKS</text>
+<rect class="box" x="520" y="190" width="200" height="72" rx="8" stroke="#444c56"/><text class="t" x="620" y="216" text-anchor="middle">ECS / EKS Anywhere</text><text class="m" x="620" y="238" text-anchor="middle">on-premises</text>
+</svg>

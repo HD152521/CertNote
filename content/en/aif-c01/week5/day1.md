@@ -77,6 +77,8 @@ On the exam, bias appears in two contexts. It is the same word, but it points to
 | Symptom when high | Differences in results between groups | Underfitting (poor performance even on the training data) |
 | Clue in the passage | "Disadvantages a particular gender, race, or age" | "Performance is low on both training and validation" |
 
+![Side-by-side comparison of social bias (gaps between groups) and statistical bias (underfitting from an overly simple model)](/diagrams/en/aif-c01-w5-bias-two-meanings.svg)
+
 - High variance means the model is fit too closely to the training data, and the symptom is overfitting (high training performance but low performance on new data).
 - The exam guide lists "effects on demographic groups, inaccuracy, overfitting, and underfitting" together as the effects of bias and variance. If the passage talks about groups, it is fairness; if it talks about training and validation performance, it is bias-variance.
 

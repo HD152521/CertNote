@@ -24,6 +24,8 @@ Today we review these 4 layers bundled into one scenario, and nail down the trap
    ── Foundation: Config (configuration evaluation) + CloudTrail (API logs)
 ```
 
+![The four security layers: edge and DDoS defense, encryption, detection and integrated monitoring, resting on Config and CloudTrail](/diagrams/sap-c02-w11-security-four-layers.svg)
+
 This 4-layer structure is an implementation of the security principle of **defense in depth**. What NIST SP 800-53 and the cyber kill chain model both emphasize is that - on the premise that any single control will be breached - you stack several independent layers so that even if one layer is breached, the next one blocks. The 2019 Capital One breach ironically proves this: WAF misconfiguration (L4) → SSRF to steal IMDS credentials → mass S3 exfiltration. If GuardDuty (L2, anomalous behavior detection) and stricter IAM least privilege had worked together, the chain would have been broken. This is why the Pro exam asks about "several layers in one scenario" - real-world security doesn't end with one layer.
 
 ## Layer 1: Encryption - KMS and CloudHSM

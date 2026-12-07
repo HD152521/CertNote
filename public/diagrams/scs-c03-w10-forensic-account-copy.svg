@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 334" width="760" height="334" role="img" aria-labelledby="fct fcd">
+<title id="fct">Moving encrypted evidence to a forensic account</title>
+<desc id="fcd">A snapshot encrypted with the AWS managed aws/ebs key cannot be shared across accounts, so it is copied and re-encrypted with a customer managed KMS key whose key policy lets the forensic account use it. The copy is then shared with the forensic account using createVolumePermission, restored to a volume in an isolated analysis VPC, with evidence kept in an Object Lock bucket.</desc>
+<defs><marker id="fcb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="fcg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="fco" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="fck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#fcb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#fcg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#fco)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#fck)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="332" rx="8"/>
+<rect x="14" y="16" width="240" height="254" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="28" y="38" style="fill:#6cb6ff">Compromised account</text>
+<rect class="box" x="28" y="44" width="212" height="54" rx="6" stroke="#f0a35e"/>
+<text class="t" x="134" y="66.5" text-anchor="middle">EBS snapshot</text>
+<text class="m" x="134" y="84.5" text-anchor="middle">encrypted with aws/ebs key</text>
+<rect class="box" x="28" y="118" width="212" height="54" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="134" y="140.5" text-anchor="middle">Re-encrypted copy</text>
+<text class="m" x="134" y="158.5" text-anchor="middle">customer managed KMS key</text>
+<rect class="box" x="28" y="192" width="212" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="134" y="214.5" text-anchor="middle">Forensic CMK</text>
+<text class="m" x="134" y="232.5" text-anchor="middle">key policy lets forensic acct use</text>
+<path class="ao" d="M134 98 L134 118"/>
+<text class="m" x="146" y="112">copy-snapshot</text>
+<rect x="506" y="16" width="240" height="254" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="520" y="38" style="fill:#8ddb8c">Forensic account</text>
+<rect class="box" x="520" y="44" width="212" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="626" y="66.5" text-anchor="middle">Snapshot copy</text>
+<text class="m" x="626" y="84.5" text-anchor="middle">restore to a volume</text>
+<rect class="box" x="520" y="118" width="212" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="626" y="140.5" text-anchor="middle">Analysis VPC</text>
+<text class="m" x="626" y="158.5" text-anchor="middle">isolated, forensic EC2</text>
+<rect class="box" x="520" y="192" width="212" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="626" y="214.5" text-anchor="middle">Evidence bucket</text>
+<text class="m" x="626" y="232.5" text-anchor="middle">S3 Object Lock</text>
+<path class="ab" d="M254 145 L506 145"/>
+<text class="m" x="380" y="136" text-anchor="middle">share: createVolumePermission</text>
+<path class="ab" d="M254 219 L506 219"/>
+<text class="m" x="380" y="210" text-anchor="middle">key policy grants use</text>
+<text class="m" x="14" y="298">A snapshot encrypted with the AWS managed key (aws/ebs) cannot be shared with another account.</text>
+<text class="m" x="14" y="318">Re-encrypt it with a customer managed key first.</text>
+</svg>

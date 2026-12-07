@@ -34,6 +34,8 @@ VPC 간 연결이 필요한가?
     └── 보안 어플라이언스 트래픽 체인 → Gateway Load Balancer Endpoint
 ```
 
+![VPC 간 연결, 온프레미스 연결, 사설 서비스 접근 세 질문으로 나눈 연결 방식 선택 트리](/diagrams/sap-c02-w3-connectivity-decision-tree.svg)
+
 네트워크 토폴로지 이론에서 이 서비스들은 각자 다른 추상화 레벨을 다룬다. VPC Peering과 TGW는 **L3 네트워크 레벨** 연결(IP 라우팅). PrivateLink는 **서비스 레벨** 연결(DNS + ENI, L4-L7). DX는 **L1/L2 물리-데이터링크 레벨** 위에 L3 BGP를 올린 구조. MACsec은 **L2(이더넷 프레임) 암호화**. 이 추상화 레벨의 차이가 각 서비스의 특성(CIDR 요구사항, 방향성, 확장성)을 결정한다. 예를 들어 PrivateLink가 CIDR 겹침을 허용하는 이유는 IP 라우팅이 아닌 서비스 단위(ENI)로 연결되기 때문이다. L3를 우회하는 L4 연결이므로 CIDR 충돌이 라우팅 문제를 일으키지 않는다.
 
 ---

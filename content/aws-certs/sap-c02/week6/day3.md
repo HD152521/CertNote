@@ -37,6 +37,8 @@ Replication Instance (EC2)        │
   └── 변환 규칙 적용 ─────────────┘
 ```
 
+![소스 엔드포인트에서 복제 인스턴스의 마이그레이션 태스크를 거쳐 타깃 엔드포인트로 가는 DMS 구조와, 스키마 변환을 맡는 SCT](/diagrams/dea-c01-w3-dms-architecture.svg)
+
 **Replication Instance**: EC2 기반. 변환 작업의 CPU·메모리가 이 인스턴스에서 실행된다. 크기 선택이 중요하다.
 - 소규모(< 1TB): dms.t3.medium
 - 중규모(1-5TB): dms.c5.large

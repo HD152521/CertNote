@@ -8,6 +8,8 @@
 
 Audit Manager를 이해하려면 먼저 감사의 구조를 알아야 한다. 감사는 항상 두 가지를 묻는다. "규정이 존재하는가(policy)"와 "규정이 실제로 지켜지고 있는가(evidence)." Audit Manager는 후자, 즉 증거 수집을 자동화한다. 전자는 여전히 조직의 책임이다.
 
+![Config, CloudTrail, Security Hub와 수동 증거가 Audit Manager의 프레임워크, 통제, 평가를 거쳐 보고서가 되는 흐름](/diagrams/soa-c02-w4-audit-manager-flow.svg)
+
 구성 요소는 네 단계 계층으로 이루어진다. **Framework**는 감사 표준 전체다. PCI-DSS Framework에는 수백 개의 개별 통제 항목이 포함된다. **Control**은 Framework 안의 단위 통제다. "콘솔 접근에 MFA가 강제되어야 한다"가 하나의 Control이다. 각 Control은 하나 이상의 **Data Source**를 가진다. Data Source는 증거를 어디서 가져올지 지정한다. AWS Config Rule 결과, CloudTrail API 호출, Security Hub Finding, AWS API 직접 호출 네 가지 유형이 있다. **Assessment**는 특정 Framework를 특정 계정·리전 범위에 적용한 실행 인스턴스다. Assessment를 활성화하면 Audit Manager가 지정된 Data Source에서 주기적으로 증거를 당겨와 각 Control에 연결한다. 증거가 쌓이면 감사관이 콘솔에서 검토하고, 최종적으로 PDF 또는 CSV로 보고서를 내보낸다.
 
 Audit Manager의 증거 수집은 "지속적 컴플라이언스(continuous compliance)" 개념을 구현한다. 연 1회 스냅샷을 찍는 대신, Assessment가 활성화된 동안 매일 증거를 수집한다. 감사 시점에 "지금 상태"가 아니라 "지난 6개월 내내 어땠는지"를 보여줄 수 있다. NIST SP 800-137 "Information Security Continuous Monitoring"이 이 접근법의 이론적 근거다.

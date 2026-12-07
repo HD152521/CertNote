@@ -119,6 +119,8 @@ MILLER     CLARK      KING
 | Employee – manager | 2 | 1 | 13 |
 | Employee – manager – manager's manager | 3 | 2 | 10 |
 
+![EMP read as E, M and T aliases to find the manager and the manager's manager](/diagrams/sqld-w6-selfjoin-chain.svg)
+
 - To link n tables, you need at least n − 1 join conditions. The W4 join rule applies to self joins unchanged.
 
 ## Self Outer Join — Keeping KING

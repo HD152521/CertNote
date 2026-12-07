@@ -47,6 +47,8 @@ The real shape of cost optimization is not a single choice but a layered combina
    Trusted Advisor (rough cleanup) → Compute Optimizer (precise tuning) → Storage Lens (S3 domain)
 ```
 
+![Steady base usage fits a Savings Plans commitment, interruptible work fits Spot, and spikes stay On-Demand](/diagrams/saa-c03-w10-demand-layers.svg)
+
 The message to read from this picture is that "cost isn't reduced in one place but reduced simultaneously across every layer." CloudFront for transfer, SP for compute, Intelligent-Tiering for storage, tags and Budgets for accountability and control — the four axes interlock within one architecture.
 
 > 💡 **Related theory**: This layered combination resembles **portfolio theory**. Just as investing mixes assets with different risk-return characteristics to optimize the whole portfolio, cost optimization mixes pricing models with different stability-discount-flexibility characteristics (SP, Spot, On-Demand) to minimize total spend while controlling availability risk. A single choice like "all Spot" or "all On-Demand" is, in portfolio terms, betting everything on one stock — inefficient. Decomposing the workload and dressing each piece in the matching model is the key diversification.

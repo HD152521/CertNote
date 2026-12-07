@@ -68,6 +68,8 @@ SQS Daemon reads cron.yaml, auto-creates schedule, at time inserts message into 
 
 Beanstalk's deployment strategy table appears on almost every exam. Memorizing each strategy's "downtime / deploy speed / cost / rollback speed" catches 70%+ of scenario problems.
 
+![Elastic Beanstalk deployment strategies grouped by where the new version runs: existing instances, extra new instances, or a separate environment](/diagrams/dva-c02-w8-eb-deploy-strategies.svg)
+
 | Strategy | Downtime | New Instances | Extra Cost | Rollback Time | Best For |
 |----------|---------|-------------|----------|----------|----------|
 | **All at once** | Yes (minutes) | None | None | Redeploy (slow) | Dev/budget |

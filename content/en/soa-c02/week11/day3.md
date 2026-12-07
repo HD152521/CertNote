@@ -54,6 +54,8 @@ The real power of Budgets is not alerts but **Budgets Actions**, the ability to 
 | **Apply SCP** | Attach a service control policy to an OU | Blocks specific actions across the whole account |
 | **Stop EC2/RDS** | Automatically stop the target instances | Immediately halts cost accrual |
 
+![Budgets Action applying an IAM policy, SCP or EC2/RDS stop when a threshold is reached](/diagrams/soa-c02-w11-budget-actions.svg)
+
 There is another key distinction here — **ACTUAL vs. FORECASTED thresholds**. ACTUAL fires "when actual cost exceeds the threshold," so the money has already been spent. FORECASTED uses Cost Explorer's forecasting model to fire in advance "when it looks like this trend will exceed the threshold by month-end" — proactive rather than reactive. In operations, you usually set both together: an alert at 80% FORECASTED and a blocking Action at 100% ACTUAL.
 
 Automatically applying an SCP in a Budgets Action is powerful but a **blunt instrument**. An SCP applies to the entire OU (organizational unit), so if you set "an SCP that blocks EC2 creation when the budget is exceeded," **all accounts and all users** in that OU are affected — even urgent operational work can be blocked. That's why Budgets Actions have an **approval model**. `AUTOMATIC` executes the action immediately when the threshold is reached, while `MANUAL` holds the action and requires a person to approve it in the console before it executes. The standard is to put irreversible or broad actions (SCP) on MANUAL and safe, localized actions on AUTOMATIC. In effect, the approval model balances the convenience of automation against the risk of misfire.

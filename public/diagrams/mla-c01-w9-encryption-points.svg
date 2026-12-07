@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 224" width="760" height="224" role="img" aria-labelledby="onpointst onpointsd">
+<title id="onpointst">Where encryption applies along the training and serving path</title>
+<desc id="onpointsd">Training data in S3 is encrypted at rest with SSE-KMS and travels to the training job over TLS. The training volume uses VolumeKmsKeyId, node-to-node traffic needs EnableInterContainerTrafficEncryption, the model artifact uses KmsKeyId in OutputDataConfig, and the endpoint volume uses KmsKeyId in EndpointConfig. Clients call the endpoint over HTTPS.</desc>
+<defs>
+<marker id="onpointsb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="onpointso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="222" rx="8"/>
+<rect class="box" x="24" y="40" width="105.6" height="86" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="76.8" y="71.5" text-anchor="middle">S3 data</text>
+<text class="m" x="76.8" y="88.5" text-anchor="middle">at rest:</text>
+<text class="m" x="76.8" y="104.5" text-anchor="middle">SSE-KMS</text>
+<rect class="box" x="175.6" y="40" width="105.6" height="86" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="228.39999999999998" y="71.5" text-anchor="middle">Training job</text>
+<text class="m" x="228.39999999999998" y="88.5" text-anchor="middle">volume:</text>
+<text class="m" x="228.39999999999998" y="104.5" text-anchor="middle">VolumeKmsKeyId</text>
+<rect class="box" x="327.2" y="40" width="105.6" height="86" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="71.5" text-anchor="middle">S3 artifact</text>
+<text class="m" x="380" y="88.5" text-anchor="middle">OutputDataConfig</text>
+<text class="m" x="380" y="104.5" text-anchor="middle">KmsKeyId</text>
+<rect class="box" x="478.79999999999995" y="40" width="105.6" height="86" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="531.5999999999999" y="71.5" text-anchor="middle">Endpoint</text>
+<text class="m" x="531.5999999999999" y="88.5" text-anchor="middle">EndpointConfig</text>
+<text class="m" x="531.5999999999999" y="104.5" text-anchor="middle">KmsKeyId</text>
+<rect class="box" x="630.4" y="40" width="105.6" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="683.1999999999999" y="87.5" text-anchor="middle">Client</text>
+<path d="M131.6 83 L173.6 83" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#onpointso)"/>
+<text class="m" x="152.6" y="72" text-anchor="middle" style="fill:#f0a35e">TLS</text>
+<path d="M283.2 83 L325.2 83" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#onpointsb)"/>
+<path d="M434.79999999999995 83 L476.79999999999995 83" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#onpointsb)"/>
+<path d="M586.4 83 L628.4 83" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#onpointso)"/>
+<text class="m" x="607.4" y="72" text-anchor="middle" style="fill:#f0a35e">HTTPS</text>
+<text class="m" x="228.39999999999998" y="152" text-anchor="middle" style="fill:#f0a35e">node to node:</text>
+<text class="m" x="228.39999999999998" y="168" text-anchor="middle" style="fill:#f0a35e">EnableInterContainer</text>
+<text class="m" x="228.39999999999998" y="184" text-anchor="middle" style="fill:#f0a35e">TrafficEncryption</text>
+<text class="m" x="560" y="168" text-anchor="middle" style="fill:#8ddb8c">green = at rest (KMS)</text>
+<text class="m" x="560" y="186" text-anchor="middle" style="fill:#f0a35e">orange = in transit</text>
+</svg>

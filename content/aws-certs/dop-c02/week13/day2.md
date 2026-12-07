@@ -27,6 +27,8 @@ Route 53은 단순한 DNS 서버가 아니라 **헬스 체크와 정책을 결�
 
 멀티 리전은 두 가지 운영 모드로 나뉜다. **Active-Passive**는 한 리전(Primary)만 트래픽을 받고 나머지(Secondary)는 대기하다가 장애 시 승격한다(대표: Route 53 Failover 라우팅 + 헬스 체크). **Active-Active**는 두 리전이 동시에 트래픽을 처리한다(대표: Route 53 Latency 라우팅 + 양방향 복제). Active-Active는 RTO=0에 가깝지만(둘 다 이미 실행 중이므로 트래픽만 옮기면 된다), 양방향 쓰기에서 생기는 **데이터 충돌**을 해결해야 한다.
 
+![Active-Passive 와 Active-Active 의 트래픽과 복제 구조 비교](/diagrams/dop-c02-w13-active-active-vs-passive.svg)
+
 ```
 Active-Active (Latency Routing)
 ==================================================

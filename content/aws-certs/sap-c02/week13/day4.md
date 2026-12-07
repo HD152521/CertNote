@@ -64,6 +64,8 @@ AWS의 2025년 100% 재생에너지·2040 Net-Zero 목표(원래 2030 → 5년 �
 
 Cost와 Sustainability는 대개 같은 방향이지만, Pro 시험은 일치하지 않는 경우를 함정으로 낸다.
 
+![비용·지속 가능성 trade-off: Graviton·유휴 종료는 둘 다 개선, 재생에너지 리전은 비용이 변동, FSx Lustre·과도한 Multi-Region은 비용 증가를 감수](/diagrams/sap-c02-w13-cost-vs-carbon-tradeoff.svg)
+
 | 액션 | Cost | Sustainability | 비고 |
 |------|------|----------------|------|
 | Graviton 전환 | ↓ | ↓ | 둘 다 개선(전형적 정답) |

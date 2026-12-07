@@ -123,6 +123,8 @@ Cross-account 시나리오: 다른 계정의 Secrets Manager에 있는 비밀을
 
 VPC 모드 CodeBuild는 일반 인터넷에 직접 접근할 수 없다. 외부 서비스마다 적절한 경로가 필요하다.
 
+![VPC 안 CodeBuild가 NAT 또는 VPC 엔드포인트로 외부에 접근하는 경로](/diagrams/dop-c02-w3-vpc-codebuild-network.svg)
+
 ```
 [CodeBuild Container in Private Subnet]
     │
