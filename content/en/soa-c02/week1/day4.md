@@ -114,6 +114,8 @@ aws ram create-resource-share \
 
 > 📚 **Case study**: A game company was running a VPC + NAT GW in each of 50 accounts, with NAT GW costs alone exceeding \$3,000/month. Switching to the VPC sharing pattern and consolidating into 1 central VPC + 2 NAT GWs cut NAT costs by 90%. Operational burden dropped along with it. The trade-off: if the network account fails, every account is affected (blast radius). That's why teams usually run 2 network accounts active-active.
 
+![The network account owns the VPC and NAT and shares a subnet through RAM; workload accounts launch resources into it.](/diagrams/en/soa-c02-w1-ram-shared-subnet.svg)
+
 ## Service Quotas and Usage Monitoring
 
 An operational incident that frequently happens at the Organization level is **hitting service quotas**. EC2 vCPU limits, Lambda concurrent execution limits, S3 bucket count limits — invisible in normal times, then suddenly a wall during a traffic spike or new launch.

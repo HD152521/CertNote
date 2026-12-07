@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="taysampling daysampling">
+<title id="taysampling">X-Ray sampling: rule match, reservoir, fixed rate</title>
+<desc id="daysampling">A request matches the highest-priority rule, the reservoir is traced first and the rest at the fixed rate. With the default rule, 100 requests per second yields about 6 traces.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs><marker id="aysamplingm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="228" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="40" width="140" height="56" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="90" y="72" text-anchor="middle">Request arrives</text>
+<rect x="190" y="30" width="170" height="76" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="t" x="275" y="55" text-anchor="middle">Match a rule</text>
+<text class="m" x="275" y="72" text-anchor="middle">lowest Priority first</text>
+<text class="m" x="275" y="89" text-anchor="middle">default rule is 10000</text>
+<rect x="400" y="30" width="150" height="76" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
+<text class="t" x="475" y="55" text-anchor="middle">Reservoir</text>
+<text class="m" x="475" y="72" text-anchor="middle">first N per second</text>
+<text class="m" x="475" y="89" text-anchor="middle">always traced</text>
+<rect x="590" y="30" width="150" height="76" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="t" x="665" y="55" text-anchor="middle">Fixed Rate</text>
+<text class="m" x="665" y="72" text-anchor="middle">applies to the rest</text>
+<text class="m" x="665" y="89" text-anchor="middle">a fixed share traced</text>
+<line x1="160" y1="68" x2="190" y2="68" stroke="#768390" stroke-width="1.5" marker-end="url(#aysamplingm)"/>
+<line x1="360" y1="68" x2="400" y2="68" stroke="#768390" stroke-width="1.5" marker-end="url(#aysamplingm)"/>
+<line x1="550" y1="68" x2="590" y2="68" stroke="#768390" stroke-width="1.5" marker-end="url(#aysamplingm)"/>
+<rect x="20" y="130" width="720" height="80" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="380" y="152" text-anchor="middle">Default rule example: Reservoir 1, Fixed Rate 5%, 100 requests per second</text>
+<text class="m" x="380" y="176" text-anchor="middle">first 1 + 5% of the other 99 (about 5) = about 6 traces per second (6% effective)</text>
+<text class="m" x="380" y="196" text-anchor="middle">Custom rules: payment API at Priority 1 with 100%, /health at Priority 2 with 0%</text>
+</svg>

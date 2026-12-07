@@ -114,6 +114,8 @@ aws ram create-resource-share \
 
 가상의 사례로, 한 게임 회사가 50개 계정 각각에 VPC + NAT GW를 만들어 운영하다 NAT GW 비용만 월 \$3,000+. VPC 공유 패턴으로 전환해 중앙 1개 VPC + NAT GW 2개로 통일하니 NAT 비용이 90% 감소. 운영 부담도 함께 감소. 단 트레이드오프: 네트워크 계정 장애 시 모든 계정이 영향(blast radius). 그래서 보통 Active-Active로 2개 네트워크 계정 운영.
 
+![네트워크 계정이 VPC 와 NAT 를 소유하고 RAM 으로 서브넷을 공유하면 워크로드 계정들이 그 서브넷에 리소스를 띄운다.](/diagrams/soa-c02-w1-ram-shared-subnet.svg)
+
 ## Service Quotas와 Usage 모니터링
 
 Organization 단위로 자주 일어나는 운영 사고가 **service quota 도달**. EC2 vCPU 한도, Lambda 동시 실행 한도, S3 버킷 수 한도 — 평소엔 안 보이다가 트래픽 폭증·신규 출시 시점에 갑자기 막힌다.

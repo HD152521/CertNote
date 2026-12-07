@@ -103,6 +103,8 @@ DLM is frequently confused with **AWS Backup** (Day 2). The boundary is clear—
 
 > 📚 **Case Study**: The 2014 collapse of Code Spaces, a code hosting company, is a textbook case of backup isolation. An attacker stole AWS console credentials and deleted EC2 instances, S3, **and EBS snapshots and backups all at once**. Because operational data and backups lived under the same account and permissions, one breach erased everything with no recovery possible—the company shut down. The industry standard born from this incident: "keep backups in a different account/different permission boundary." DLM's Cross-Region and Cross-Account replication, plus Day 2's Snapshot Lock and Vault Lock, all implement this lesson. If backups can be deleted with the same key as operations, they aren't backups.
 
+![Resources tagged Backup=daily get a daily snapshot or AMI, only the newest 7 are kept, and copies can go to another Region.](/diagrams/en/soa-c02-w10-dlm-policy.svg)
+
 ## Snapshot Lock—The Last Defense Making Backups Themselves Undeletable
 
 Even with DLM automation, one hole remains: **privileged operators (or attackers with their credentials) can delete snapshots.** Evolved ransomware attacks delete backups first before encrypting data—they must eliminate recovery options to extort payment. Code Spaces fell exactly this way. **Snapshot Lock** closes this final gap. A locked snapshot **cannot be deleted by anyone, under any permissions,** for the period you specify.

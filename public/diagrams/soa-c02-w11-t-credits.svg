@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t11tcredits d11tcredits">
+<title id="t11tcredits">T 인스턴스 CPU 크레딧: 적립, 소모, 고갈</title>
+<desc id="d11tcredits">사용률이 baseline 아래면 크레딧이 쌓이고, 넘으면 소모하며 burst 하고, 바닥나면 baseline 으로 눌린다.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<line x1="60" y1="190" x2="700" y2="190" stroke="#373e47"/><line x1="60" y1="30" x2="60" y2="190" stroke="#373e47"/>
+<text class="s" x="54" y="34" text-anchor="end">100%</text>
+<text class="s" x="54" y="162" text-anchor="end">20%</text>
+<text class="s" x="54" y="194" text-anchor="end">0</text>
+<line x1="60" y1="158" x2="700" y2="158" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="s" x="696" y="153" text-anchor="end">baseline (t3.medium, vCPU 당)</text>
+<polyline points="60,174 220,174 220,30 440,30 440,158 700,158" fill="none" stroke="#6cb6ff" stroke-width="2.2"/>
+<text class="s" x="140" y="150" text-anchor="middle">baseline 아래: 크레딧 적립</text>
+<text class="s" x="330" y="46" text-anchor="middle">초과: 크레딧 소모, burst</text>
+<text class="s" x="570" y="178" text-anchor="middle">크레딧 고갈: baseline 에 묶임</text>
+<text class="m" x="380" y="222" text-anchor="middle">개념도 (수치는 일반적 형태). 꾸준한 부하에는 T 가 아니라 M·C 패밀리로 바꾼다. Unlimited 는 초과분 요금이 붙는다</text>
+<text class="m" x="380" y="242" text-anchor="middle">"일정 시간 후 CPU 가 갑자기 20%에 눌린다" = CPU 크레딧 고갈</text>
+</svg>

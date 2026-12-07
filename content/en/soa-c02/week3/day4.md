@@ -176,6 +176,8 @@ Priority 1 matches first. The `/health` endpoint gets Priority 2 rule with 0% sa
 
 > 🔍 **Deeper Dive**: The Reservoir size is managed by the X-Ray central sampling service. When one service runs in multiple instances, if each instance independently collects "1 per second," over-collection occurs system-wide. The X-Ray SDK communicates with the central sampling service to distribute the Reservoir. If there are 10 instances, each gets 1/10 of the Reservoir. When network isolation prevents reaching the central service, "fallback sampling (fixed 5%)" applies.
 
+![A request matches the highest-priority rule, the reservoir is traced first and the rest at the fixed rate. With the default rule, 100 requests per second yields about 6 traces.](/diagrams/en/soa-c02-w3-xray-sampling.svg)
+
 ## X-Ray Activation Methods and Differences
 
 | Environment | Activation Method | Notes |

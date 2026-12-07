@@ -73,6 +73,8 @@ aws ec2 describe-availability-zones --region ap-northeast-2 \
 
 이게 왜 운영자에게 중요한가. **VPC Peering이나 PrivateLink로 다른 계정과 연결**할 때 "같은 AZ에 배치해서 cross-AZ 비용·latency를 아끼자"라면 반드시 ZoneId로 맞춰야 한다. ZoneName만 보고 매칭하면 실제로는 다른 물리 AZ에 붙어 latency가 1ms 더 늘고 데이터 전송 비용이 발생한다. SOA-C02 시나리오 문제에서 "두 계정 간 cross-AZ 비용을 줄이려면?" 같은 문제는 이 ZoneId 매칭을 묻는다.
 
+![같은 ap-northeast-2a 라도 계정에 따라 다른 물리 AZ 에 대응될 수 있어서, 계정 간 AZ 를 맞출 때는 ZoneId 로 비교한다.](/diagrams/soa-c02-w1-zoneid-vs-zonename.svg)
+
 ## 엣지·특수 인프라: 운영자가 알아야 할 4가지
 
 운영자 시험에서 엣지 인프라는 보통 "이 시나리오에서 latency를 줄이려면?" 또는 "어디서 WAF 룰을 적용해야 하느냐?" 같은 형태로 나온다.
