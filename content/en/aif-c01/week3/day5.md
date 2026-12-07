@@ -37,6 +37,8 @@ Since the exam tends to weave concepts together as "What is the right choice for
                     └ Human-in-the-loop for high-risk areas
 ```
 
+![One-page map of Week 3 from generative AI and FMs on Day 1 to limits and risks on Day 4](/diagrams/en/aif-c01-w3-week-map.svg)
+
 This one flow reviews 80% of Week 3. If you can explain "why" for each arrow, you are ready for the exam.
 
 ## Quick Summary of Key Terms

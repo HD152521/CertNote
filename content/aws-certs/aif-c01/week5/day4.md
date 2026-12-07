@@ -56,6 +56,8 @@
 | 모니터링 | 배포 후 성능·편향 드리프트 감시(Model Monitor) |
 | 접근 제어 | 누가 모델을 수정·배포할 수 있는지(IAM) |
 
+![모델 수명주기와 승인 게이트, 그리고 Registry·Model Cards·IAM·Model Monitor 가 맡는 역할](/diagrams/aif-c01-w5-model-governance-flow.svg)
+
 - AWS 에서는 SageMaker Model Registry 로 모델 버전·승인 상태를 관리하고, SageMaker Model Cards 로 모델 정보를 문서화한다.
 - Model Cards 는 Model Registry 와 통합되어 있어, 등록한 모델 버전에 감사용 정보를 덧붙일 수 있다.
 - Registry 는 "어느 버전이 승인됐고 배포됐나"를, Cards 는 "이 모델이 무엇이고 어떻게 평가됐나"를 답한다.

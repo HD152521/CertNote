@@ -83,6 +83,8 @@ Exam questions always describe a "situation." Engrave in your mind the table tha
 | **Safety policies** for generative AI output (harmful/PII/hallucination) | **Guardrails for Amazon Bedrock** |
 | **Transparency documentation** of a model's purpose, limits, and fairness | **AWS AI Service Cards** |
 
+![Map from image, document, text and speech inputs to the AI services that handle them: Rekognition, Textract, Comprehend, Transcribe, Polly, Translate](/diagrams/en/aif-c01-w4-service-io-map.svg)
+
 > 💡 **Related theory**: Even with the same data type, the "verb" separates the services. If you **pull out** the text it is Textract, if you **analyze** it Comprehend, if you **generate** it Bedrock/an LLM. So when reading a question, the habit of underlining the verb ("extract," "analyze," "convert," "generate," "recommend," "predict") before the noun ("document," "speech") raises your accuracy the most.
 
 - Some things circulate under two names. **Guardrails for Amazon Bedrock = Amazon Bedrock Guardrails**, and **Amazon SageMaker = Amazon SageMaker AI**. Whichever way it appears, it is the same thing.

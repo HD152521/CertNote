@@ -37,6 +37,8 @@ ML learning methods split on "are there answers (labels)?"
 | **Unsupervised learning** | No answers | Clustering, dimensionality reduction | Customer segmentation, anomaly detection |
 | **Reinforcement learning** | Reward signal | Sequential decision-making | Game AI, robot control |
 
+![How labels or reward signals split learning into supervised, unsupervised and reinforcement learning and their typical tasks](/diagrams/en/aif-c01-w6-learning-types.svg)
+
 - Supervised learning splits again. If the output is a **category** (spam/normal, dog/cat), it is **classification**; if the output is a **continuous number** (price, temperature), it is **regression**. This distinction decides the answer on the exam.
 - Not everything that outputs a number is regression. Choosing from fixed slots, such as "one of grades 1 to 5," is classification. Conversely, "tomorrow's visitor count" is a countable value, but because it predicts a continuous magnitude, it is regression.
 

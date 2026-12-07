@@ -83,6 +83,8 @@ AWS Certified AI Practitioner(AIF-C01)의 기본 형태는 다음과 같다.
 | 생성형 AI 출력 **안전 정책**(유해/PII/환각) | **Guardrails for Amazon Bedrock** |
 | 모델 용도·한계·공정성 **투명성 문서** | **AWS AI Service Cards** |
 
+![이미지·문서·텍스트·음성 입력과 이를 처리하는 AI 서비스(Rekognition, Textract, Comprehend, Transcribe, Polly, Translate)의 연결](/diagrams/aif-c01-w4-service-io-map.svg)
+
 > 💡 **관련 이론**: 같은 데이터 타입이라도 "동사"가 서비스를 가른다. 텍스트를 **꺼내면** Textract, **분석하면** Comprehend, **생성하면** Bedrock/LLM 이다. 그래서 문제를 읽을 때 명사("문서", "음성")보다 동사("추출", "분석", "변환", "생성", "추천", "예측")에 먼저 밑줄을 긋는 습관이 정답률을 가장 크게 끌어올린다.
 
 - 이름이 두 가지로 돌아다니는 것이 있다. **Guardrails for Amazon Bedrock = Amazon Bedrock Guardrails**, **Amazon SageMaker = Amazon SageMaker AI** 다. 어느 쪽으로 나와도 같은 것이다.

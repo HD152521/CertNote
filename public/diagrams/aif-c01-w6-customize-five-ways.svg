@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="tA10 dA10">
+<title id="tA10">FM 을 내 용도에 맞추는 다섯 가지 방법</title>
+<desc id="dA10">프롬프트 엔지니어링과 RAG 는 모델 가중치를 그대로 두고, 파인튜닝과 지속 사전학습은 가중치를 바꾸며, 처음부터 사전학습은 새 모델을 만든다. 아래로 갈수록 비용과 노력이 커진다. 모델 증류는 큰 모델로 작은 모델을 가르치는 별도 방향이다.</desc>
+<defs>
+<marker id="arA10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="aoA10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="amA10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="398" rx="8"/>
+<text class="m" x="50" y="30" text-anchor="start">비용·노력</text><path d="M40 44 V250" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#amA10)"/><text class="m" x="160" y="30" text-anchor="middle">방법</text><text class="m" x="500" y="30" text-anchor="start">모델 가중치</text><rect class="box" x="60" y="44" width="300" height="34" rx="8" stroke="#8ddb8c"/><text class="s" x="210" y="66" text-anchor="middle">프롬프트 엔지니어링</text><text class="m" x="500" y="66" text-anchor="start">가중치 그대로</text><rect class="box" x="82" y="86" width="300" height="34" rx="8" stroke="#8ddb8c"/><text class="s" x="232" y="108" text-anchor="middle">RAG</text><text class="m" x="500" y="108" text-anchor="start">가중치 그대로</text><rect class="box" x="104" y="128" width="300" height="34" rx="8" stroke="#f0a35e"/><text class="s" x="254" y="150" text-anchor="middle">파인튜닝</text><text class="m" x="500" y="150" text-anchor="start">가중치 바뀜</text><rect class="box" x="126" y="170" width="300" height="34" rx="8" stroke="#f0a35e"/><text class="s" x="276" y="192" text-anchor="middle">지속 사전학습</text><text class="m" x="500" y="192" text-anchor="start">가중치 바뀜</text><rect class="box" x="148" y="212" width="300" height="34" rx="8" stroke="#6cb6ff"/><text class="s" x="298" y="234" text-anchor="middle">처음부터 사전학습</text><text class="m" x="500" y="234" text-anchor="start">새로 만듦</text><rect class="box" x="60" y="290" width="330" height="90" rx="8" stroke="#6cb6ff" fill="none" stroke-dasharray="4 3"/><text class="s" x="225" y="314" text-anchor="middle">모델 증류 (방향이 다름)</text><rect class="box" x="76" y="328" width="120" height="36" rx="8" stroke="#6cb6ff"/><text class="m" x="136" y="351" text-anchor="middle">큰 모델 (교사)</text><rect class="box" x="254" y="328" width="120" height="36" rx="8" stroke="#8ddb8c"/><text class="m" x="314" y="351" text-anchor="middle">작은 모델 (학생)</text><path d="M198 346 H252" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#arA10)"/><text class="m" x="410" y="338" text-anchor="start">비슷한 품질을 더 낮은 비용·지연으로</text>
+</svg>

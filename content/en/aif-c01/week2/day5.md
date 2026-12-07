@@ -24,6 +24,8 @@ This week we covered what you need to know even without coding a model yourself:
    └─ People (Day 4): labeling, feedback (RLHF), Human-in-the-loop, iterative improvement
 ```
 
+![The ML lifecycle as a loop from data collection to monitoring, returning to the start when performance degrades](/diagrams/en/aif-c01-w2-lifecycle-loop.svg)
+
 If you take away just one key message, it is this — **ML is not a straight line but a circle, and people and data turn that circle together.**
 
 ## Core Concepts Summary

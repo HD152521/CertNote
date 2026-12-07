@@ -111,6 +111,8 @@ The four days of content scatter if memorized separately, but when strung togeth
    └─ Both are high and the gap is small ────────► Generalizes well
 ```
 
+![Four-question decision guide: who made the rules, what it learned from, the shape of the answer, and the performance scores](/diagrams/en/aif-c01-w1-four-questions.svg)
+
 - There is one more question that comes before ①: **"Is ML needed in the first place?"** (Day 3). If the rule is one line, a fixed outcome is needed, or there is no data, there is no reason to enter ①.
 - Do not mix up ② and ③. If you pick classification just from seeing "divide into groups," you will be wrong. You must first check in ② whether labels exist to separate classification from clustering.
 
