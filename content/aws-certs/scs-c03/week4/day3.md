@@ -140,6 +140,8 @@ firewall subnet에는 **워크로드를 배치하면 안 된다.** 이 서브넷
 
 계정·VPC가 많아지면 VPC마다 방화벽을 두는 분산 배치는 운영·비용이 비효율적이다. **Transit Gateway** 또는 **VPC Lattice**를 허브로 두고, 전용 **inspection VPC**(중앙 검사 VPC)에 Network Firewall를 배치해 모든 East-West(VPC 간)·North-South(인터넷) 트래픽을 한 곳에서 검사한다.
 
+![중앙 검사 VPC에서 App VPC 트래픽이 Transit Gateway를 거쳐 Network Firewall 검사를 받고 Data VPC로 전달되는 순서](/diagrams/scs-c03-w4-inspection-vpc-flow.svg)
+
 ```
 [ 중앙 검사 VPC — 트래픽이 실제로 흐르는 순서 ]
 

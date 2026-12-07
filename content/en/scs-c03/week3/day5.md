@@ -286,6 +286,8 @@ Can't connect?
       → Check Endpoint Policy / the SourceVpce condition in the bucket policy
 ```
 
+![Map of five connectivity symptoms and the layer to check first for each](/diagrams/scs-c03-w3-symptom-check-map.svg)
+
 > 🎯 **Scenario**: "From on premises, trying to reach S3 over DX, I get a timeout rather than AccessDenied." — A timeout is a network reachability problem. If you created an S3 **Gateway** Endpoint, it can't be reached from on premises (VPC-internal only). Switch to an **Interface** Endpoint, and configure Route 53 Resolver so that the on-premises resolver resolves the S3 domain to the endpoint's private IP. If it had been AccessDenied it would be a policy problem, but since it's a timeout, look at the connectivity layer (endpoint type, DNS, routing). **Narrowing the layer by error type is the key.**
 
 ## Week 3 in One Paragraph

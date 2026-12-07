@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="scsc03w6macieresponsewiringt scsc03w6macieresponsewiringd">
+<title id="scsc03w6macieresponsewiringt">Macie findings to automated response</title>
+<desc id="scsc03w6macieresponsewiringd">Macie policy and sensitive-data findings go to Security Hub for multi-account aggregation and to an EventBridge rule, which triggers Lambda to apply Block Public Access, SNS to alert the security team, or Step Functions for a human approval gate; only reversible actions should be automated.</desc>
+<defs><marker id="scsc03w6macieresponsewiringmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="scsc03w6macieresponsewiringmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="318" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="125" width="160" height="86" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="100" y="155.5" text-anchor="middle" class="t" style="font-size:13px">Amazon Macie</text>
+<text x="100" y="172.5" text-anchor="middle" class="m">policy findings</text>
+<text x="100" y="189.5" text-anchor="middle" class="m">sensitive data findings</text>
+<rect x="300" y="25" width="220" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="410" y="51" text-anchor="middle" class="t" style="font-size:13px">Security Hub</text>
+<text x="410" y="68" text-anchor="middle" class="m">multi-account aggregation</text>
+<rect x="300" y="145" width="220" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="410" y="171" text-anchor="middle" class="t" style="font-size:13px">EventBridge rule</text>
+<text x="410" y="188" text-anchor="middle" class="m">severity High + public bucket</text>
+<line x1="180" y1="150" x2="300" y2="60" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w6macieresponsewiringmg)"/>
+<line x1="180" y1="175" x2="300" y2="175" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w6macieresponsewiringmo)"/>
+<rect x="570" y="55" width="170" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="655" y="79" text-anchor="middle" class="t" style="font-size:13px">Lambda</text>
+<text x="655" y="96" text-anchor="middle" class="m">BPA + bucket policy fix</text>
+<line x1="520" y1="175" x2="570" y2="83" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w6macieresponsewiringmo)"/>
+<rect x="570" y="127" width="170" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="655" y="151" text-anchor="middle" class="t" style="font-size:13px">SNS</text>
+<text x="655" y="168" text-anchor="middle" class="m">alert the security team</text>
+<line x1="520" y1="175" x2="570" y2="155" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w6macieresponsewiringmo)"/>
+<rect x="570" y="199" width="170" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="655" y="223" text-anchor="middle" class="t" style="font-size:13px">Step Functions</text>
+<text x="655" y="240" text-anchor="middle" class="m">human approval first</text>
+<line x1="520" y1="175" x2="570" y2="227" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w6macieresponsewiringmo)"/>
+<text x="380" y="300" text-anchor="middle" class="m">Automate only reversible actions: make a bucket private, never delete objects automatically</text>
+</svg>

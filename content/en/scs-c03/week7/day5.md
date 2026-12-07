@@ -61,6 +61,8 @@ The seventh row is especially useful on exams. An attack that steals role creden
       → organization trail · separate logging account · Object Lock · integrity validation
 ```
 
+![Decision tree choosing between CloudTrail, Config and Flow Logs by the type of question.](/diagrams/scs-c03-w7-question-to-log.svg)
+
 ## Data Events vs. Management Events: Never Get Them Confused
 
 This is an easy pitfall. Distinguish them with the following table:

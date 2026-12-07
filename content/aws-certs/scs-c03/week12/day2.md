@@ -76,6 +76,8 @@ SG는 stateful이라 인바운드를 허용하면 응답이 자동으로 나간�
          └─ DNS 질의 ──────────────────► Route 53 Resolver DNS Firewall
 ```
 
+![트래픽 경로별로 어떤 통제를 쓰는지 정리한 결정 트리](/diagrams/scs-c03-w12-traffic-path-tree.svg)
+
 ### 프라이빗 접근 3종 대조
 
 | 축 | Gateway Endpoint | Interface Endpoint | NAT Gateway |

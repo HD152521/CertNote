@@ -13,6 +13,8 @@ Amazon Inspector scan targets
   └─ Lambda functions      → Function code + dependency package CVEs (+ code vulnerabilities)
 ```
 
+![Inspector scan targets and the two EC2 scan methods, SSM Agent and agentless.](/diagrams/scs-c03-w9-inspector-targets.svg)
+
 - **EC2**: Looks at two things — (1) **CVEs** in installed OS/application packages, and (2) **network reachability analysis** (can this port be reached from the internet?). A reachable vulnerability is more dangerous.
 - **ECR**: Scans pushed container images. **on-push** (once at push) + **continuous (ongoing rescan)** options. When a new CVE is disclosed, it re-evaluates images that were already pushed.
 - **Lambda**: Vulnerabilities in the function's dependency packages (standard scanning) + optionally vulnerabilities in the code itself (code scanning, e.g., hardcoded secrets, injection patterns).

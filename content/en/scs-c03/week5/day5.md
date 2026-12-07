@@ -33,6 +33,8 @@ Before starting the review, let us confirm the one thesis that ran through the e
         ResourceTag · RequestedRegion       AWS Config · Security Hub
 ```
 
+![The KMS key branches into who, how and where it is used, and every choice is narrowed with conditions and proven with logs](/diagrams/scs-c03-w5-weekly-map.svg)
+
 The two boxes at the bottom of this picture are the substance of this week. The three branches at the top (key type, permission mechanism, encryption location) are *choices*, while the two boxes below (narrowing with conditions and proving with logs) are **common requirements that attach to whatever choice you make**. When you pick the "most appropriate action" on the exam and two options look similar, the one that **narrows the scope with conditions and also proves it with logs** is usually the answer.
 
 ## Integrated Decision Matrix: Requirement → Choice

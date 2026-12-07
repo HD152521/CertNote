@@ -68,6 +68,8 @@ CloudTrail은 *제어 평면(누가 무엇을 설정·호출)*을, VPC Flow Logs
    └─ 데이터 자체가 민감한가 ─────────────► Macie
 ```
 
+![알고 싶은 것에 따라 로그 소스를 고르는 결정 트리](/diagrams/scs-c03-w12-log-source-tree.svg)
+
 핵심 분업을 한 줄로: **CloudTrail = "누가 호출했나", Config = "그때 어떤 상태였나", Flow Logs = "어디로 흘렀나".** 조사는 대개 이 셋을 붙여서 한다 — Config로 *언제 변했는지*를 찾고, 그 시각을 축으로 CloudTrail에서 *누가 했는지*를 찾고, Flow Logs로 *그래서 어디로 나갔는지*를 확인한다.
 
 ### CloudTrail을 다루는 네 가지 축

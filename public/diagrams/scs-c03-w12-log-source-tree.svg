@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 386" width="760" height="386" role="img" aria-labelledby="ltt ltd">
+<title id="ltt">Which log source answers which question</title>
+<desc id="ltd">A decision tree from what you want to know. Who called what goes to CloudTrail: management events by default, data events and Insights as extras. What traffic moved goes to network logs: Flow Logs, Resolver query log, Traffic Mirroring, WAF log. What state it was in goes to AWS Config. What ran inside the host goes to the CloudWatch agent or GuardDuty Runtime Monitoring. Whether data is sensitive goes to Macie.</desc>
+<defs><marker id="ltb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ltg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="ltk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ltb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#ltg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#lto)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ltk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="384" rx="8"/>
+<rect class="box" x="14" y="164" width="150" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="89" y="182.5" text-anchor="middle">What do you</text>
+<text class="m" x="89" y="198.5" text-anchor="middle">want to know?</text>
+<path class="ab" d="M164 186 L190 186 L190 42 L214 42"/>
+<rect class="box" x="214" y="16" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="304" y="38" text-anchor="middle">CloudTrail</text>
+<text class="m" x="304" y="55" text-anchor="middle">who called what?</text>
+<path class="ag" d="M394 42 L420 42"/>
+<rect class="box" x="420" y="16" width="326" height="52" rx="6" stroke="#444c56"/>
+<text class="m" x="583" y="37.5" text-anchor="middle" style="fill:#adbac7">Management events (on by default)</text>
+<text class="m" x="583" y="55.5" text-anchor="middle" style="fill:#adbac7">Data events (extra) · Insights (extra)</text>
+<path class="ab" d="M164 186 L190 186 L190 108 L214 108"/>
+<rect class="box" x="214" y="82" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="304" y="104" text-anchor="middle">Network logs</text>
+<text class="m" x="304" y="121" text-anchor="middle">what traffic moved?</text>
+<path class="ag" d="M394 108 L420 108"/>
+<rect class="box" x="420" y="82" width="326" height="52" rx="6" stroke="#444c56"/>
+<text class="m" x="583" y="103.5" text-anchor="middle" style="fill:#adbac7">Flow Logs (metadata) · Resolver query log</text>
+<text class="m" x="583" y="121.5" text-anchor="middle" style="fill:#adbac7">Traffic Mirroring (packets) · WAF log (HTTP)</text>
+<path class="ab" d="M164 186 L190 186 L190 174 L214 174"/>
+<rect class="box" x="214" y="148" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="304" y="170" text-anchor="middle">AWS Config</text>
+<text class="m" x="304" y="187" text-anchor="middle">what state was it in?</text>
+<path class="ag" d="M394 174 L420 174"/>
+<rect class="box" x="420" y="148" width="326" height="52" rx="6" stroke="#444c56"/>
+<text class="m" x="583" y="169.5" text-anchor="middle" style="fill:#adbac7">Configuration item timeline</text>
+<text class="m" x="583" y="187.5" text-anchor="middle" style="fill:#adbac7">when did it change?</text>
+<path class="ab" d="M164 186 L190 186 L190 240 L214 240"/>
+<rect class="box" x="214" y="214" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="304" y="236" text-anchor="middle">Inside the host</text>
+<text class="m" x="304" y="253" text-anchor="middle">what ran on it?</text>
+<path class="ag" d="M394 240 L420 240"/>
+<rect class="box" x="420" y="214" width="326" height="52" rx="6" stroke="#444c56"/>
+<text class="m" x="583" y="235.5" text-anchor="middle" style="fill:#adbac7">CloudWatch agent</text>
+<text class="m" x="583" y="253.5" text-anchor="middle" style="fill:#adbac7">GuardDuty Runtime Monitoring</text>
+<path class="ab" d="M164 186 L190 186 L190 306 L214 306"/>
+<rect class="box" x="214" y="280" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="304" y="302" text-anchor="middle">Macie</text>
+<text class="m" x="304" y="319" text-anchor="middle">is the data sensitive?</text>
+<path class="ag" d="M394 306 L420 306"/>
+<rect class="box" x="420" y="280" width="326" height="52" rx="6" stroke="#444c56"/>
+<text class="m" x="583" y="301.5" text-anchor="middle" style="fill:#adbac7">Sensitive data discovery in S3</text>
+<text class="m" x="583" y="319.5" text-anchor="middle" style="fill:#adbac7">(not a threat detector)</text>
+<text class="m" x="14" y="370">Investigations chain them: Config (when it changed), CloudTrail (who), Flow Logs (where it went).</text>
+</svg>

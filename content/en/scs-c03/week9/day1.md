@@ -15,6 +15,8 @@ VPC Flow Logs                       → Network flows (where did it connect)
 DNS query logs                      → Domain resolution (what did it look up)
 ```
 
+![GuardDuty foundational sources and optional protection plans feeding findings.](/diagrams/scs-c03-w9-guardduty-sources.svg)
+
 An important subtlety: GuardDuty **does not replicate** these logs. Even if you have not turned on VPC Flow Logs in the account, GuardDuty internally receives and analyzes the flow data (without storing it separately). DNS analysis is possible **only when you use the VPC default DNS resolver (Route 53 Resolver)** — if you use a custom DNS or an external resolver, GuardDuty's DNS-based findings (for example, DNS exfiltration) become a blind spot.
 
 This is a classic case of *behavioral detection*. Rather than relying only on signature matching (known malicious IPs, hashes), it catches *anomalies* relative to a baseline using statistics and ML. GuardDuty learns a "normal" profile per account (the APIs normally called, the geographies and ports normally communicated with) and scores behavior that differs from the norm as a threat. This corresponds to "Anomalies and Events (DE.AE)" within the "Detect" function of the NIST CSF.

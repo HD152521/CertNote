@@ -68,6 +68,8 @@ Week 1은 SCS-C03의 토대를 깔았다. 공동 책임 모델과 6개 도메인
 
 시험장에서 IAM 문제를 만나면 다음 순서로 의식적으로 분해한다.
 
+![IAM 시나리오 풀이는 요청 분해, 필터 점검, 최소 권한 판정, 함정 제거의 4단계로 진행한다](/diagrams/scs-c03-w1-solving-4-steps.svg)
+
 1. **요청 분해**: 누가(Principal) · 무엇을(Action) · 어디에(Resource) · 같은 계정인가 cross-account인가?
 2. **필터 점검**: 명시적 Deny? SCP? Boundary? cross-account면 양쪽? KMS면 키 정책?
 3. **최소 권한 판정**: 보기 중 와일드카드를 좁힌 것, 임시 자격 증명을 쓴 것, 가드레일을 강제한 것

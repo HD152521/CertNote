@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="cat cad">
+<title id="cat">Central tamper-resistant audit log store</title>
+<desc id="cad">CloudTrail, Config, VPC Flow Logs and Resolver query logs from workload accounts are delivered to an S3 bucket in a separate log archive account. The bucket uses Object Lock in Compliance mode, SSE-KMS with a dedicated key, versioning, a write-only bucket policy and CloudTrail digest validation. Operations teams have no access; only the security and audit team can read and decrypt.</desc>
+<defs><marker id="cab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="cag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="cao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="cak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#cab)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#cag);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#cao)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#cak)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="338" rx="8"/>
+<rect x="16" y="16" width="250" height="280" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="30" y="38" style="fill:#6cb6ff">Workload accounts</text>
+<rect class="box" x="34" y="50" width="214" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="141" y="76.5" text-anchor="middle">CloudTrail (org trail)</text>
+<path class="ab" d="M248 72 L290 72 L290 150 L324 150"/>
+<rect class="box" x="34" y="108" width="214" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="141" y="134.5" text-anchor="middle">AWS Config delivery</text>
+<path class="ab" d="M248 130 L290 130 L290 150 L324 150"/>
+<rect class="box" x="34" y="166" width="214" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="141" y="192.5" text-anchor="middle">VPC Flow Logs</text>
+<path class="ab" d="M248 188 L290 188 L290 150 L324 150"/>
+<rect class="box" x="34" y="224" width="214" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="141" y="250.5" text-anchor="middle">Resolver query logs</text>
+<path class="ab" d="M248 246 L290 246 L290 150 L324 150"/>
+<rect x="326" y="16" width="418" height="280" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="340" y="38" style="fill:#f0a35e">Log archive account: S3 bucket</text>
+<rect class="box" x="346" y="46" width="378" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="535" y="69.5" text-anchor="middle">Object Lock (Compliance mode)</text>
+<rect class="box" x="346" y="93" width="378" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="535" y="116.5" text-anchor="middle">SSE-KMS with a dedicated CMK</text>
+<rect class="box" x="346" y="140" width="378" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="535" y="163.5" text-anchor="middle">Versioning enabled</text>
+<rect class="box" x="346" y="187" width="378" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="535" y="210.5" text-anchor="middle">Bucket policy: write-only inbound + SourceOrgID</text>
+<rect class="box" x="346" y="234" width="378" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="535" y="257.5" text-anchor="middle">CloudTrail digest (integrity validation)</text>
+<text class="m" x="16" y="322">Ops teams: no access.  Security / audit team only: read + kms:Decrypt.</text>
+</svg>

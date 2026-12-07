@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-labelledby="qtt qtd">
+<title id="qtt">Where logs live and which tool queries them</title>
+<desc id="qtd">Log sources feed three paths. CloudWatch Logs holds alarm-worthy logs and is queried with Logs Insights for what is happening now. A subscription filter sends logs through Firehose into OpenSearch for always-on dashboards. Raw logs go straight to S3 and are queried with Athena for what happened earlier.</desc>
+<defs><marker id="qtb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="qtg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="qto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="qtk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#qtb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#qtg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#qto)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#qtk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="344" rx="8"/>
+<rect class="box" x="16" y="96" width="130" height="140" rx="6" stroke="#444c56"/>
+<text class="t" x="81" y="125.5" text-anchor="middle">Log sources</text>
+<text class="m" x="81" y="143.5" text-anchor="middle">CloudTrail</text>
+<text class="m" x="81" y="161.5" text-anchor="middle">VPC Flow</text>
+<text class="m" x="81" y="179.5" text-anchor="middle">Route 53</text>
+<text class="m" x="81" y="197.5" text-anchor="middle">ALB / WAF</text>
+<text class="m" x="81" y="215.5" text-anchor="middle">app logs</text>
+<rect class="box" x="190" y="24" width="150" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="265" y="44.5" text-anchor="middle">CloudWatch Logs</text>
+<text class="m" x="265" y="62.5" text-anchor="middle">alarm-worthy logs</text>
+<rect class="box" x="190" y="140" width="150" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="265" y="160.5" text-anchor="middle">Firehose</text>
+<text class="m" x="265" y="178.5" text-anchor="middle">buffer, transform</text>
+<rect class="box" x="190" y="250" width="150" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="265" y="270.5" text-anchor="middle">S3 raw archive</text>
+<text class="m" x="265" y="288.5" text-anchor="middle">Parquet, partitions</text>
+<rect class="box" x="560" y="24" width="180" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="650" y="44.5" text-anchor="middle">Logs Insights</text>
+<text class="m" x="650" y="62.5" text-anchor="middle">now: what is happening?</text>
+<rect class="box" x="560" y="140" width="180" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="650" y="160.5" text-anchor="middle">OpenSearch</text>
+<text class="m" x="650" y="178.5" text-anchor="middle">always-on dashboards</text>
+<rect class="box" x="560" y="250" width="180" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="650" y="270.5" text-anchor="middle">Athena</text>
+<text class="m" x="650" y="288.5" text-anchor="middle">then: what happened?</text>
+<path class="ab" d="M146 120 L168 120 L168 49 L190 49"/>
+<path class="ab" d="M146 212 L168 212 L168 275 L190 275"/>
+<path class="ab" d="M265 74 L265 140"/>
+<text class="m" x="276" y="112">Subscription Filter</text>
+<path class="ak" d="M340 49 L560 49"/>
+<path class="ak" d="M340 165 L560 165"/>
+<path class="ak" d="M340 275 L560 275"/>
+<text class="m" x="16" y="330">Split at the source: alarm-worthy logs to CloudWatch Logs, full raw logs straight to S3.</text>
+</svg>

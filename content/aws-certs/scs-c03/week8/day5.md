@@ -19,6 +19,8 @@ ELB/R53 ────┤   + Alarm      ├──결과──▶ (ASFF 정규화)
  [통합 저장] Security Lake: 위 원시 로그들을 OCSF/Parquet로 정규화해 S3 데이터 레이크로 — Athena/OpenSearch/SIEM이 단일 스키마로 질의
 ```
 
+![수집, 탐지, 집계, 대응 단계와 분석 도구를 서비스별로 배치한 파이프라인](/diagrams/scs-c03-w8-detect-aggregate-respond.svg)
+
 이 흐름은 NIST CSF의 *Detect(탐지)* 와 *Respond(대응)* 기능을 AWS 서비스로 사상(map)한 것이다. CloudWatch/GuardDuty는 탐지, Security Hub는 탐지 결과의 집계·평가, EventBridge는 대응의 오케스트레이션을 담당한다. 시험 문제는 보통 "이 요구가 탐지인가, 집계인가, 분석인가, 대응인가"를 먼저 식별하면 후보 서비스가 좁혀진다.
 
 ## 질문 하나로 도구를 좁히는 결정 트리

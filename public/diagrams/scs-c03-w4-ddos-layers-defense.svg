@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 305" width="760" height="305" role="img" aria-labelledby="scsc03w4ddoslayersdefenset scsc03w4ddoslayersdefensed">
+<title id="scsc03w4ddoslayersdefenset">DDoS attack layers, the resource they exhaust, and who defends</title>
+<desc id="scsc03w4ddoslayersdefensed">L3 volumetric attacks exhaust bandwidth and are absorbed at the edge; L4 state-exhaustion attacks exhaust the connection table and are met with SYN cookies and connection-state mitigation; L7 application attacks exhaust CPU, database and threads and are filtered by WAF; Shield Standard handles L3 and L4 automatically for free, while Shield Advanced only coordinates WAF, which does the blocking.</desc>
+<defs><marker id="scsc03w4ddoslayersdefensemb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="scsc03w4ddoslayersdefensemo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="scsc03w4ddoslayersdefensemg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="303" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="20" width="220" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="130" y="44.5" text-anchor="middle" class="t" style="font-size:13px">L3 Volumetric</text>
+<line x1="130" y1="60" x2="130" y2="80" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w4ddoslayersdefensemb)"/>
+<rect x="20" y="80" width="220" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="130" y="98" text-anchor="middle" class="t" style="font-size:13px">Exhausts</text>
+<text x="130" y="115" text-anchor="middle" class="m">Bandwidth</text>
+<line x1="130" y1="124" x2="130" y2="144" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w4ddoslayersdefensemb)"/>
+<rect x="20" y="144" width="220" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="130" y="161.5" text-anchor="middle" class="t" style="font-size:13px">Defense</text>
+<text x="130" y="178.5" text-anchor="middle" class="m">Edge absorption</text>
+<text x="130" y="195.5" text-anchor="middle" class="m">(anycast spread)</text>
+<rect x="270" y="20" width="220" height="40" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="380" y="44.5" text-anchor="middle" class="t" style="font-size:13px">L4 State exhaustion</text>
+<line x1="380" y1="60" x2="380" y2="80" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w4ddoslayersdefensemo)"/>
+<rect x="270" y="80" width="220" height="44" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="380" y="98" text-anchor="middle" class="t" style="font-size:13px">Exhausts</text>
+<text x="380" y="115" text-anchor="middle" class="m">Connection table</text>
+<line x1="380" y1="124" x2="380" y2="144" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w4ddoslayersdefensemo)"/>
+<rect x="270" y="144" width="220" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="380" y="161.5" text-anchor="middle" class="t" style="font-size:13px">Defense</text>
+<text x="380" y="178.5" text-anchor="middle" class="m">SYN cookie,</text>
+<text x="380" y="195.5" text-anchor="middle" class="m">connection-state mitigation</text>
+<rect x="520" y="20" width="220" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="630" y="44.5" text-anchor="middle" class="t" style="font-size:13px">L7 Application</text>
+<line x1="630" y1="60" x2="630" y2="80" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w4ddoslayersdefensemg)"/>
+<rect x="520" y="80" width="220" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="630" y="98" text-anchor="middle" class="t" style="font-size:13px">Exhausts</text>
+<text x="630" y="115" text-anchor="middle" class="m">CPU, DB, threads</text>
+<line x1="630" y1="124" x2="630" y2="144" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w4ddoslayersdefensemg)"/>
+<rect x="520" y="144" width="220" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="630" y="161.5" text-anchor="middle" class="t" style="font-size:13px">Defense</text>
+<text x="630" y="178.5" text-anchor="middle" class="m">WAF rate-based,</text>
+<text x="630" y="195.5" text-anchor="middle" class="m">CAPTCHA, Bot Control</text>
+<rect x="20" y="224" width="470" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="255" y="250" text-anchor="middle" class="t" style="font-size:13px">Shield Standard</text>
+<text x="255" y="267" text-anchor="middle" class="m">automatic, free, all customers</text>
+<rect x="520" y="224" width="220" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="630" y="250" text-anchor="middle" class="t" style="font-size:13px">Shield Advanced</text>
+<text x="630" y="267" text-anchor="middle" class="m">coordinates; WAF blocks</text>
+</svg>

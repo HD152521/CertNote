@@ -257,6 +257,8 @@ aws logs put-subscription-filter \
        운영팀은 접근 불가 ─── 보안/감사팀만 read + kms:Decrypt
 ```
 
+![워크로드 계정의 로그가 별도 로그 아카이브 계정의 변조 불가 S3 버킷으로 모이는 구조](/diagrams/scs-c03-w7-central-audit-store.svg)
+
 이 아키텍처의 우아함은 *각 통제가 다른 위협을 막는다*는 데 있다. 별도 계정 = 운영 계정 침해 격리. Object Lock Compliance = 루트조차 보존 기간 내 삭제 불가(내부자·랜섬웨어 방어). KMS = 기밀성 + 복호화 권한 분리. 무결성 검증 = 변조의 암호학적 증명. SourceOrgID/bucket-owner ACL = confused deputy 방어. 어느 하나가 뚫려도 나머지가 버틴다. 그리고 모든 로그가 한 곳에 모이므로 3일차에서 본 다층 상관 분석(CloudTrail + Flow Log + Resolver)이 가능해진다. 내일(5일차)은 이 모든 조각 — 활동(CloudTrail), 구성(Config), 네트워크(Flow/Resolver), 무결성·보존·중앙화 — 을 하나의 침해 조사 시나리오로 엮는다.
 
 ## 예방 한 겹 더: SCP로 로깅 무력화 자체를 금지하기

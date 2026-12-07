@@ -24,6 +24,8 @@ AWS WAF(WAFv2)는 CloudFront, Application Load Balancer, API Gateway, AppSync Gr
 
 Web ACL(Web Access Control List)은 규칙(Rule)들의 정렬된 집합이다. 요청 하나가 들어오면 WAF는 규칙을 **우선순위(priority) 오름차순**으로 평가한다. 어떤 규칙이 **terminating action**(Allow/Block)을 내리면 평가는 즉시 종료된다. `Count`와 `CAPTCHA`/`Challenge`(아직 토큰 미발급 시 제외)는 비종료 액션이라 다음 규칙으로 계속 흐른다.
 
+![Web ACL은 규칙을 우선순위 오름차순으로 평가하며 Allow와 Block은 즉시 종료하고 Count는 다음 규칙으로 흐른다](/diagrams/scs-c03-w4-webacl-eval.svg)
+
 ```
 [ Web ACL 평가 파이프라인 — 우선순위 오름차순 ]
 

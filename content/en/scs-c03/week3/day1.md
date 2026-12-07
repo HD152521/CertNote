@@ -66,6 +66,8 @@ If you treat address planning only as a question of "how many IPs will we use," 
 
 The most widely used isolation pattern is separating subnets by tier.
 
+![Public, app and data subnets are linked by routes and security group references, and the data tier has no internet route](/diagrams/scs-c03-w3-three-tier-vpc.svg)
+
 ```
 VPC (10.0.0.0/16)
  ├── Public Subnet (10.0.0.0/24)   ← ALB, NAT Gateway, Bastion

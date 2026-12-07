@@ -211,6 +211,8 @@ Until an inbound packet reaches EC2:
 5. NACL outbound (stateless → must be stated, usually ephemeral ports)
 ```
 
+![An inbound packet is checked by the NACL then the SG; the reply passes the stateful SG automatically but needs an explicit rule at the stateless NACL](/diagrams/scs-c03-w3-packet-path-nacl-sg.svg)
+
 A frequently asked question — "If two instances communicate **within the same subnet**, does the NACL apply?" The answer is **no**. A NACL inspects only traffic crossing the subnet **boundary**. Intra-subnet communication does not go through the NACL and only the SG applies. Conversely, the SG applies to all traffic reaching the ENI, whether the same subnet or a different one. So if you need "isolation within the same subnet," it is possible only with the SG.
 
 An SG can **reference another SG** as the source (e.g., "allow only traffic coming from the ALB's SG"). Because it references a logical group instead of an IP, a big advantage is that the rule persists as instances grow. A NACL can reference only IPs/CIDRs and cannot reference an SG. On the exam, if it says "allow only the ALB to access a backend whose IPs keep changing with Auto Scaling," the answer is not a NACL but **SG-to-SG reference**.

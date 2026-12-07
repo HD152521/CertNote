@@ -65,6 +65,8 @@
 
 세 갈래 중 ③이 유독 어려운 이유는 `iam:PassRole`이 **호출자에게 아무 권한도 주지 않기 때문**이다. 이 액션은 "네가 이 롤을 AWS 서비스에 넘겨도 좋다"는 허가일 뿐이고, 실제 권한을 행사하는 것은 그 롤을 받은 서비스다.
 
+![AssumeRole은 호출자가 역할이 되어 임시 자격 증명을 쥐지만, PassRole은 역할을 Lambda 같은 서비스에 넘기고 서비스가 그 역할로 실행한다](/diagrams/scs-c03-w2-assumerole-vs-passrole.svg)
+
 ```
 [ AssumeRole 과 PassRole 의 차이 ]
 

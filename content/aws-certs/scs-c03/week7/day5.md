@@ -60,6 +60,8 @@
       → 조직 트레일 · 별도 로깅 계정 · Object Lock · 무결성 검증
 ```
 
+![질문 유형에 따라 CloudTrail, Config, Flow Logs 중 어느 로그를 열지 가르는 결정 트리](/diagrams/scs-c03-w7-question-to-log.svg)
+
 ## 데이터 이벤트 vs 관리 이벤트: 끝까지 헷갈리지 말 것
 
 헷갈리기 쉬운 함정이다. 다음 표로 구분한다:

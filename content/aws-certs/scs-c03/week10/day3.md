@@ -14,6 +14,8 @@
 | 루트 계정 | 비밀번호 재설정, 루트 액세스 키 삭제, 루트 MFA 재설정, AWS Support | 루트 userIdentity |
 | 페더레이션(IdP) | IdP에서 세션 무효화 + IAM 역할 신뢰 정책 제한 | SAML/OIDC 이벤트 |
 
+![AKIA 와 ASIA 접두사로 장기 키와 임시 자격증명의 무력화 경로를 가르는 결정 트리](/diagrams/scs-c03-w10-credential-triage.svg)
+
 자격증명은 *long-term*(IAM 사용자 키·비밀번호 — 명시적 폐기 필요)과 *short-term*(STS 토큰 — 폐기 API 없음, 시점 기반 거부로 무력화)으로 갈린다. 이 구분이 "왜 액세스 키는 비활성화하는데 STS 토큰은 TokenIssueTime으로 거부하는가"의 근거다. zero-trust 원칙에서 모든 자격증명은 언제든 폐기 가능해야 하지만(revocability), AWS의 임시 자격증명은 성능을 위해 *서명만 검증하고 중앙 폐기 목록을 두지 않으므로*, 폐기는 토큰을 받는 역할 측 정책으로 구현된다.
 
 ### 유형별 대응이 어떻게 달라지는가

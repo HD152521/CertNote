@@ -232,6 +232,8 @@ Macie findings fall into two categories: **policy findings** (configuration viol
      Making a bucket private is reversible, but deleting an object is not → do not automate deletion.
 ```
 
+![Wiring from a Macie finding through Security Hub aggregation and an EventBridge rule to Lambda, SNS and Step Functions responses](/diagrams/scs-c03-w6-macie-response-wiring.svg)
+
 The most important principle in designing automated remediation is to **automate only reversible actions**. Turning on BPA can be undone by reopening the policy even if it fires by mistake, but if an action that deletes objects or removes roles fires on a false positive, that itself becomes an incident. Route dangerous actions through a person via a Step Functions approval step or ticket creation.
 
 ### Macie in Multi-Account Environments

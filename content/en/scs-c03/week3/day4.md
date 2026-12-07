@@ -15,6 +15,8 @@ VPC endpoints solve this problem at the root. They connect privately to AWS serv
 | DNS | Public DNS as is | Overrides the service domain with Private DNS |
 | Security group | Not applicable (routing) | SG can be applied to the ENI |
 
+![S3 access splits into three paths: internet via NAT, a Gateway endpoint route, and an Interface endpoint private IP; on-premises can reach only the private IP path](/diagrams/scs-c03-w3-s3-three-paths.svg)
+
 Looking at the table alone, it seems like a list to memorize, but if you draw **where the packet actually flows**, everything else follows.
 
 ```

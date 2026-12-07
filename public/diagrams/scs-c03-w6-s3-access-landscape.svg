@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="scsc03w6s3accesslandscapet scsc03w6s3accesslandscaped">
+<title id="scsc03w6s3accesslandscapet">S3 access control mechanisms and how they combine</title>
+<desc id="scsc03w6s3accesslandscaped">Six mechanisms feed the final authorization: IAM identity policy, bucket policy, ACL (legacy, discouraged), Access Points, VPC endpoint policy and Block Public Access; any explicit Deny wins, in the same account one Allow suffices, and across accounts both sides must Allow.</desc>
+<defs><marker id="scsc03w6s3accesslandscapemn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="358" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="20" width="250" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="145" y="46.5" text-anchor="middle" class="t" style="font-size:13px">IAM identity policy</text>
+<line x1="270" y1="42" x2="330" y2="42" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w6s3accesslandscapemn)"/>
+<rect x="20" y="76" width="250" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="145" y="94" text-anchor="middle" class="t" style="font-size:13px">Bucket policy</text>
+<text x="145" y="111" text-anchor="middle" class="m">cross-account and anonymous</text>
+<line x1="270" y1="98" x2="330" y2="98" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w6s3accesslandscapemn)"/>
+<rect x="20" y="132" width="250" height="44" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="145" y="150" text-anchor="middle" class="t" style="font-size:13px">ACL</text>
+<text x="145" y="167" text-anchor="middle" class="m">legacy, discouraged</text>
+<line x1="270" y1="154" x2="330" y2="154" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w6s3accesslandscapemn)"/>
+<rect x="20" y="188" width="250" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="145" y="206" text-anchor="middle" class="t" style="font-size:13px">Access Points</text>
+<text x="145" y="223" text-anchor="middle" class="m">named entry points</text>
+<line x1="270" y1="210" x2="330" y2="210" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w6s3accesslandscapemn)"/>
+<rect x="20" y="244" width="250" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="145" y="262" text-anchor="middle" class="t" style="font-size:13px">VPC endpoint policy</text>
+<text x="145" y="279" text-anchor="middle" class="m">network-path control</text>
+<line x1="270" y1="266" x2="330" y2="266" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w6s3accesslandscapemn)"/>
+<rect x="20" y="300" width="250" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="145" y="318" text-anchor="middle" class="t" style="font-size:13px">Block Public Access</text>
+<text x="145" y="335" text-anchor="middle" class="m">guardrail against public settings</text>
+<line x1="270" y1="322" x2="330" y2="322" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w6s3accesslandscapemn)"/>
+<rect x="330" y="20" width="410" height="324" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.4" stroke-dasharray="0"/>
+<text x="340" y="38" text-anchor="start" class="m" style="fill:#f0a35e">Final authorization</text>
+<rect x="350" y="48" width="370" height="76" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="535" y="82" text-anchor="middle" class="t" style="font-size:13px">Any explicit Deny</text>
+<text x="535" y="99" text-anchor="middle" class="m">denied; other Allows are ignored</text>
+<rect x="350" y="140" width="370" height="76" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="535" y="174" text-anchor="middle" class="t" style="font-size:13px">Same account</text>
+<text x="535" y="191" text-anchor="middle" class="m">one Allow (IAM or bucket policy) is enough</text>
+<rect x="350" y="232" width="370" height="76" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="535" y="266" text-anchor="middle" class="t" style="font-size:13px">Cross-account</text>
+<text x="535" y="283" text-anchor="middle" class="m">owner side and requester side must both Allow</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" width="760" height="266" role="img" aria-labelledby="fot fod">
+<title id="fot">Four detection tools in one incident</title>
+<desc id="fod">In one incident Inspector flags a critical CVE on an internet-reachable instance as a patch priority, GuardDuty detects SSH brute force followed by unusual outbound traffic, Detective investigates role reconnaissance and possible lateral movement, and EventBridge triggers Lambda or SSM to isolate, snapshot, revoke credentials and open a ticket. Security Hub aggregates the Inspector and GuardDuty findings.</desc>
+<defs><marker id="fob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="fog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="foo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="fok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#fob)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#fog);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#foo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#fok)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="264" rx="8"/>
+<text class="t" x="95" y="28" text-anchor="middle">Prevent</text>
+<rect class="box" x="14" y="40" width="162" height="120" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="95" y="77.5" text-anchor="middle">Inspector</text>
+<text class="m" x="95" y="95.5" text-anchor="middle">critical CVE in OpenSSL</text>
+<text class="m" x="95" y="113.5" text-anchor="middle">+ reachable from internet</text>
+<text class="m" x="95" y="131.5" text-anchor="middle">= patch first</text>
+<path class="ag" d="M176 100 L204 100"/>
+<text class="t" x="285" y="28" text-anchor="middle">Detect</text>
+<rect class="box" x="204" y="40" width="162" height="120" rx="6" stroke="#f0a35e"/>
+<text class="t" x="285" y="77.5" text-anchor="middle">GuardDuty</text>
+<text class="m" x="285" y="95.5" text-anchor="middle">SSH brute force, then</text>
+<text class="m" x="285" y="113.5" text-anchor="middle">unusual outbound</text>
+<text class="m" x="285" y="131.5" text-anchor="middle">traffic</text>
+<path class="ag" d="M366 100 L394 100"/>
+<text class="t" x="475" y="28" text-anchor="middle">Investigate</text>
+<rect class="box" x="394" y="40" width="162" height="120" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="475" y="77.5" text-anchor="middle">Detective</text>
+<text class="m" x="475" y="95.5" text-anchor="middle">role recon in new Region</text>
+<text class="m" x="475" y="113.5" text-anchor="middle">same IP, other hosts:</text>
+<text class="m" x="475" y="131.5" text-anchor="middle">lateral movement?</text>
+<path class="ag" d="M556 100 L584 100"/>
+<text class="t" x="665" y="28" text-anchor="middle">Respond</text>
+<rect class="box" x="584" y="40" width="162" height="120" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="665" y="77.5" text-anchor="middle">EventBridge</text>
+<text class="m" x="665" y="95.5" text-anchor="middle">isolate SG, snapshot,</text>
+<text class="m" x="665" y="113.5" text-anchor="middle">revoke credentials,</text>
+<text class="m" x="665" y="131.5" text-anchor="middle">ticket (Lambda / SSM)</text>
+<rect class="box" x="14" y="206" width="732" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="380" y="232.5" text-anchor="middle" style="fill:#adbac7">Security Hub aggregates Inspector and GuardDuty findings, then triggers EventBridge automation</text>
+<path class="ag" d="M95 160 L95 206"/>
+<path class="ag" d="M285 160 L285 206"/>
+<path class="ag" d="M665 206 L665 160"/>
+</svg>

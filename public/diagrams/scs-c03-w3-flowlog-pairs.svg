@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="scsc03w3flowlogpairst scsc03w3flowlogpairsd">
+<title id="scsc03w3flowlogpairst">Reading Flow Log request and response rows as a pair</title>
+<desc id="scsc03w3flowlogpairsd">A normal round trip shows two mirrored ACCEPT rows; a request ACCEPT with a response REJECT can only be produced by a NACL; a request REJECT with no response row means an SG inbound or NACL inbound block.</desc>
+<defs><marker id="scsc03w3flowlogpairsmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="scsc03w3flowlogpairsmr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker><marker id="scsc03w3flowlogpairsmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="348" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="20" width="185" height="86" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="112.5" y="67.5" text-anchor="middle" class="t" style="font-size:13px">Normal round trip</text>
+<rect x="225" y="20" width="350" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="400" y="43.5" text-anchor="middle" class="m">req   203.0.113.10:51000 &gt; 10.0.1.20:443   ACCEPT</text>
+<rect x="225" y="68" width="350" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="400" y="91.5" text-anchor="middle" class="m">resp  10.0.1.20:443 &gt; 203.0.113.10:51000   ACCEPT</text>
+<line x1="575" y1="63" x2="600" y2="63" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w3flowlogpairsmg)"/>
+<rect x="600" y="20" width="140" height="86" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="670" y="67.5" text-anchor="middle" class="t" style="font-size:13px">Network OK</text>
+<rect x="20" y="128" width="185" height="86" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="112.5" y="175.5" text-anchor="middle" class="t" style="font-size:13px">Asymmetric failure</text>
+<rect x="225" y="128" width="350" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="400" y="151.5" text-anchor="middle" class="m">req   203.0.113.10:51000 &gt; 10.0.1.20:443   ACCEPT</text>
+<rect x="225" y="176" width="350" height="38" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="400" y="199.5" text-anchor="middle" class="m">resp  10.0.1.20:443 &gt; 203.0.113.10:51000   REJECT</text>
+<line x1="575" y1="171" x2="600" y2="171" stroke="#e5534b" stroke-width="1.8" marker-end="url(#scsc03w3flowlogpairsmr)"/>
+<rect x="600" y="128" width="140" height="86" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="670" y="175.5" text-anchor="middle" class="t" style="font-size:13px">NACL fingerprint</text>
+<rect x="20" y="236" width="185" height="86" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="112.5" y="283.5" text-anchor="middle" class="t" style="font-size:13px">Full block</text>
+<rect x="225" y="236" width="350" height="38" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
+<text x="400" y="259.5" text-anchor="middle" class="m">req   203.0.113.10:51000 &gt; 10.0.1.20:443   REJECT</text>
+<rect x="225" y="284" width="350" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="400" y="307.5" text-anchor="middle" class="m">resp  (no response row)</text>
+<line x1="575" y1="279" x2="600" y2="279" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#scsc03w3flowlogpairsmo)"/>
+<rect x="600" y="236" width="140" height="86" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="670" y="275" text-anchor="middle" class="t" style="font-size:13px">SG inbound</text>
+<text x="670" y="292" text-anchor="middle" class="m">or NACL inbound</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="lmt lmd">
+<title id="lmt">Order for breaking a tie between two working options</title>
+<desc id="lmd">When two options both work, check in order: a qualifier such as MOST cost-effective sets the grading axis; drop any option that breaks a stated constraint; match the verb to prevent, detect or respond; prefer the complete set over a half measure; distrust extreme wording; and if still tied prefer managed over self-managed, automated over manual, and prevent over detect over respond.</desc>
+<defs><marker id="lmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="lmk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#lmb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#lmg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#lmo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#lmk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="338" rx="8"/>
+<rect class="box" x="14" y="16" width="200" height="42" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="41.5" text-anchor="middle">1  Qualifier?</text>
+<rect class="box" x="230" y="16" width="516" height="42" rx="6" stroke="#444c56"/>
+<text class="m" x="488" y="41.5" text-anchor="middle" style="fill:#adbac7">cost: free / default · overhead: managed · secure: narrow, immutable</text>
+<path class="ab" d="M114 58 L114 70"/>
+<rect class="box" x="14" y="70" width="200" height="42" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="95.5" text-anchor="middle">2  Constraint broken?</text>
+<rect class="box" x="230" y="70" width="516" height="42" rx="6" stroke="#444c56"/>
+<text class="m" x="488" y="95.5" text-anchor="middle" style="fill:#adbac7">no internet, existing app, multi-account, regulatory: drop that option</text>
+<path class="ab" d="M114 112 L114 124"/>
+<rect class="box" x="14" y="124" width="200" height="42" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="149.5" text-anchor="middle">3  Verb fits the layer?</text>
+<rect class="box" x="230" y="124" width="516" height="42" rx="6" stroke="#444c56"/>
+<text class="m" x="488" y="149.5" text-anchor="middle" style="fill:#adbac7">prevent: SCP / Deny · detect: Config, GuardDuty · respond: EventBridge, SSM</text>
+<path class="ab" d="M114 166 L114 178"/>
+<rect class="box" x="14" y="178" width="200" height="42" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="203.5" text-anchor="middle">4  Half measure?</text>
+<rect class="box" x="230" y="178" width="516" height="42" rx="6" stroke="#444c56"/>
+<text class="m" x="488" y="203.5" text-anchor="middle" style="fill:#adbac7">only locks the path, or contains but never eradicates: pick the full set</text>
+<path class="ab" d="M114 220 L114 232"/>
+<rect class="box" x="14" y="232" width="200" height="42" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="257.5" text-anchor="middle">5  Extreme wording?</text>
+<rect class="box" x="230" y="232" width="516" height="42" rx="6" stroke="#444c56"/>
+<text class="m" x="488" y="257.5" text-anchor="middle" style="fill:#adbac7">all automated, all manual, turn detection off: usually wrong</text>
+<path class="ab" d="M114 274 L114 286"/>
+<rect class="box" x="14" y="286" width="200" height="42" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="114" y="311.5" text-anchor="middle">6  Still tied?</text>
+<rect class="box" x="230" y="286" width="516" height="42" rx="6" stroke="#444c56"/>
+<text class="m" x="488" y="311.5" text-anchor="middle" style="fill:#adbac7">managed &gt; self-managed · automated &gt; manual · prevent &gt; detect &gt; respond</text>
+</svg>

@@ -8,6 +8,8 @@ The core concept of KMS is the **KMS key (formerly called the CMK, Customer Mast
 
 When designing a cryptographic system, "encrypt everything with a single key" is the worst structure. If that key leaks, everything collapses; rotating that key means re-encrypting all the data; and every principal that uses that key has the same permissions. That is why modern key management uses a **hierarchy**. A key in an upper layer protects only the keys in the layer below, and the actual data is encrypted by the key at the very bottom.
 
+![The KMS key hierarchy: the domain key wraps the KMS key, the KMS key wraps the data key, and the data key encrypts the actual data](/diagrams/scs-c03-w5-key-layers.svg)
+
 ```
 [ AWS KMS key hierarchy ]
 

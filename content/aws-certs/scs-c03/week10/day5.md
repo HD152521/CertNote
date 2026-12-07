@@ -34,6 +34,8 @@ EventBridge 규칙 (패턴 필터 + InputTransformer)
    ▼ [사후] CloudTrail/Detective 타임라인, MTTR 측정, 런북 개선
 ```
 
+![GuardDuty 결과에서 EventBridge, SSM 런북, 사후 검토까지 한 사고가 흐르는 과정](/diagrams/scs-c03-w10-incident-flow.svg)
+
 핵심 통찰: **자동화는 시간을 벌고(봉쇄·증거 보존), 사람은 판단에 집중한다(영향 분석·비가역 결정·근본 원인).** 둘은 경쟁이 아니라 분업이다.
 
 > 🎯 **통합 시나리오 A**: "프로덕션 EC2가 GuardDuty에서 암호화폐 채굴(CryptoCurrency:EC2/BitcoinTool) 탐지. 인스턴스 역할로 S3에 접근한 흔적도 있다." 답: (1) EventBridge가 결과를 받아 SNS로 IR팀 호출 + SSM 런북 시작, (2) 런북이 EBS 스냅샷·메모리 덤프로 증거 보존(실행 유지), (3) 격리 SG로 봉쇄 + 인스턴스 역할에 aws:TokenIssueTime Deny로 세션 폐기, (4) CloudTrail/Athena로 역할이 접근한 S3 객체·생성 리소스 추적, (5) prod 인스턴스 종료는 aws:approve로 IR 리드 승인 후, (6) 패치된 골든 AMI로 재배포. 이번 주 모든 메커니즘이 한 흐름에 협력한다.

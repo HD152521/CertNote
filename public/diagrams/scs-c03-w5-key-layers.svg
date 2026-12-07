@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="scsc03w5keylayerst scsc03w5keylayersd">
+<title id="scsc03w5keylayerst">KMS key hierarchy: domain key, KMS key, data key, data</title>
+<desc id="scsc03w5keylayersd">The KMS domain key inside AWS wraps the KMS key; the KMS key wraps the data key generated with GenerateDataKey; the data key encrypts the actual data.</desc>
+<defs><marker id="scsc03w5keylayersmn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="scsc03w5keylayersmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="scsc03w5keylayersmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="358" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="150" y="15" width="460" height="60" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text x="380" y="41" text-anchor="middle" class="t" style="font-size:13px">AWS KMS domain key</text>
+<text x="380" y="58" text-anchor="middle" class="m">inside AWS, not visible to customers</text>
+<line x1="380" y1="75" x2="380" y2="110" stroke="#768390" stroke-width="1.8" marker-end="url(#scsc03w5keylayersmn)"/>
+<text x="410" y="97" text-anchor="middle" class="m" style="fill:#768390">wraps</text>
+<rect x="150" y="110" width="460" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text x="380" y="136" text-anchor="middle" class="t" style="font-size:13px">KMS key</text>
+<text x="380" y="153" text-anchor="middle" class="m">plaintext never leaves the HSM boundary</text>
+<line x1="380" y1="170" x2="380" y2="205" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#scsc03w5keylayersmb)"/>
+<text x="480" y="192" text-anchor="middle" class="m" style="fill:#6cb6ff">wraps  (GenerateDataKey)</text>
+<rect x="150" y="205" width="460" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="380" y="231" text-anchor="middle" class="t" style="font-size:13px">Data key (DEK)</text>
+<text x="380" y="248" text-anchor="middle" class="m">plaintext only briefly in caller memory</text>
+<line x1="380" y1="265" x2="380" y2="300" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#scsc03w5keylayersmg)"/>
+<text x="420" y="288" text-anchor="middle" class="m" style="fill:#8ddb8c">encrypts</text>
+<rect x="150" y="300" width="460" height="46" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="380" y="319" text-anchor="middle" class="t" style="font-size:13px">Actual data</text>
+<text x="380" y="336" text-anchor="middle" class="m">S3 object / EBS block / RDS page</text>
+<text x="640" y="145" text-anchor="start" class="t" style="fill:#6cb6ff">KEK</text>
+<text x="640" y="240" text-anchor="start" class="t" style="fill:#8ddb8c">DEK</text>
+</svg>

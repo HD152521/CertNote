@@ -57,6 +57,8 @@ protocol packets bytes start end action log-status
 
 Flow Log를 처음 보는 사람은 행을 하나씩 읽는다. 진단은 **왕복 한 쌍**을 찾아 맞춰 볼 때 시작된다. 정상적인 TCP 통신은 서로 거울처럼 뒤집힌 두 행으로 나타난다.
 
+![Flow Log는 요청과 응답 한 쌍으로 읽으며 요청 ACCEPT에 응답 REJECT인 비대칭은 NACL의 지문이다](/diagrams/scs-c03-w3-flowlog-pairs.svg)
+
 ```
 [ 정상 왕복: 두 행이 거울처럼 뒤집혀 있다 ]
 

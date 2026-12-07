@@ -65,6 +65,8 @@ The property that runs through all three branches is that **in IAM, the "permiss
 
 The reason branch (3) is especially hard is that `iam:PassRole` **grants the caller no permissions at all**. This action is merely a permit saying "you may hand this role to an AWS service," and it is the service that receives the role that actually exercises the permissions.
 
+![AssumeRole makes the caller become the role and hold temporary credentials, while PassRole hands the role to a service such as Lambda, which runs as that role](/diagrams/scs-c03-w2-assumerole-vs-passrole.svg)
+
 ```
 [ Difference between AssumeRole and PassRole ]
 

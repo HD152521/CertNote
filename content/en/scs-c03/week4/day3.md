@@ -141,6 +141,8 @@ VPC 10.0.0.0/16
 
 As accounts and VPCs multiply, a distributed deployment with a firewall in every VPC is inefficient in operation and cost. Put a **Transit Gateway** or **VPC Lattice** in the hub, place Network Firewall in a dedicated **inspection VPC** (central inspection VPC), and inspect all East-West (between VPCs) and North-South (internet) traffic in one place.
 
+![In a central inspection VPC, App VPC traffic goes through the Transit Gateway to Network Firewall inspection and on to the Data VPC](/diagrams/scs-c03-w4-inspection-vpc-flow.svg)
+
 ```
 [ Central inspection VPC — the order in which traffic actually flows ]
 

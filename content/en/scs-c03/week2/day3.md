@@ -10,6 +10,8 @@ To really understand SCPs, you have to flip your perspective once. An IAM policy
 
 Organizations organizes accounts into a tree.
 
+![SCPs inherit down the tree: the Production OU's Deny ec2:* reaches its accounts and cannot be re-opened below, and the management account is not affected](/diagrams/scs-c03-w2-org-scp-inheritance.svg)
+
 ```
 Root (organization root, only one)
  │

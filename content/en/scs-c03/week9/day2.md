@@ -20,6 +20,8 @@ Output
   └─ Behavior Graph: Entities + Relationships
 ```
 
+![Detective builds a behavior graph from its input logs and answers three investigation questions.](/diagrams/scs-c03-w9-detective-graph.svg)
+
 - **Entity**: IAM users/roles, EC2 instances, IP addresses, AWS accounts, containers, user agents, S3 buckets, and so on — the "nodes" that become investigation targets.
 - **Relationship**: The "edges," such as "this role was assumed from this instance" or "this IP communicated with this instance."
 

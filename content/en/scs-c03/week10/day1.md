@@ -183,6 +183,8 @@ Premise ②: The central event bus needs a resource policy that allows member ac
 Premise ③: GuardDuty is a Regional service; deploy rules and detectors per Region with IaC
 ```
 
+![Findings from many accounts and Regions reach a central response hub that acts in each workload account.](/diagrams/scs-c03-w10-response-hub.svg)
+
 The point the exam aims at in this picture is **Premise ①**. For the automation Lambda to do anything in a compromised account, it must assume *a role that already exists in that account* with `sts:AssumeRole`. You cannot create the role after the incident (because the permission to create it would itself have to be in that account). So "pre-deployment of the IR response role" belongs to NIST's *Preparation* phase, and we meet it again in Day 4.
 
 ```bash

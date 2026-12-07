@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="scsc03w2samevscrossaccountt scsc03w2samevscrossaccountd">
+<title id="scsc03w2samevscrossaccountt">Same account is OR, cross account needs both sides</title>
+<desc id="scsc03w2samevscrossaccountd">In the same account an Allow in either the identity policy or the resource policy is enough; across accounts the caller identity policy and the resource policy must both Allow.</desc>
+<defs></defs>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="190" y="36" text-anchor="middle" class="t" style="fill:#8ddb8c">Same account: OR</text>
+<text x="570" y="36" text-anchor="middle" class="t" style="fill:#f0a35e">Cross account: AND</text>
+<rect x="20" y="50" width="340" height="210" rx="8" fill="none" stroke="#8ddb8c" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="30" y="68" class="m" style="fill:#8ddb8c">Account 111122223333</text>
+<rect x="35" y="100" width="130" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="100" y="126" text-anchor="middle" class="t" style="font-size:13px">Identity policy</text>
+<text x="100" y="143" text-anchor="middle" class="m">Allow</text>
+<rect x="215" y="100" width="130" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="280" y="126" text-anchor="middle" class="t" style="font-size:13px">Resource policy</text>
+<text x="280" y="143" text-anchor="middle" class="m">Allow</text>
+<rect x="35" y="185" width="130" height="48" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="100" y="205" text-anchor="middle" class="t" style="font-size:13px">Identity policy</text>
+<text x="100" y="222" text-anchor="middle" class="m">none</text>
+<rect x="215" y="185" width="130" height="48" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text x="280" y="205" text-anchor="middle" class="t" style="font-size:13px">Resource policy</text>
+<text x="280" y="222" text-anchor="middle" class="m">Allow</text>
+<text x="190" y="134" text-anchor="middle" class="m" style="fill:#8ddb8c;font-size:13px">or</text>
+<text x="190" y="214" text-anchor="middle" class="m" style="fill:#8ddb8c;font-size:13px">or</text>
+<rect x="400" y="50" width="340" height="210" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="410" y="68" class="m" style="fill:#f0a35e">Account A  -&gt;  Account B</text>
+<rect x="415" y="100" width="125" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="477.5" y="126" text-anchor="middle" class="t" style="font-size:13px">A: Identity</text>
+<text x="477.5" y="143" text-anchor="middle" class="m">Allow</text>
+<rect x="600" y="100" width="125" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="662.5" y="126" text-anchor="middle" class="t" style="font-size:13px">B: Resource</text>
+<text x="662.5" y="143" text-anchor="middle" class="m">Allow</text>
+<text x="570" y="134" text-anchor="middle" class="m" style="fill:#f0a35e;font-size:13px">and</text>
+<rect x="415" y="185" width="125" height="48" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text x="477.5" y="205" text-anchor="middle" class="t" style="font-size:13px">A: Identity</text>
+<text x="477.5" y="222" text-anchor="middle" class="m">Allow</text>
+<rect x="600" y="185" width="125" height="48" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="662.5" y="205" text-anchor="middle" class="t" style="font-size:13px">B: Resource</text>
+<text x="662.5" y="222" text-anchor="middle" class="m">none</text>
+<text x="570" y="214" text-anchor="middle" class="m" style="fill:#e5534b;font-size:13px">= no</text>
+<text x="190" y="285" text-anchor="middle" class="m" style="fill:#8ddb8c">either one is enough</text>
+<text x="570" y="285" text-anchor="middle" class="m" style="fill:#f0a35e">both sides are required</text>
+</svg>

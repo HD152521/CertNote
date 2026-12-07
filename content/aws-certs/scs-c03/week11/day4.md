@@ -42,6 +42,8 @@ WAF·Shield·Security Group·Network Firewall·Route 53 Resolver DNS Firewall를
 전제: 각 멤버 계정·리전에서 Config가 켜져 있어야 평가·교정이 성립
 ```
 
+![Firewall Manager 관리자 계정이 정책을 OU 에 배포하는 구조](/diagrams/scs-c03-w11-fms-central-policy.svg)
+
 FMS가 배포·강제할 수 있는 정책 유형:
 - **WAF 정책**: 공통 Web ACL(관리형 규칙 그룹 포함)을 ALB/CloudFront/API Gateway 등에 자동 연결.
 - **Shield Advanced 정책**: 보호 대상 리소스에 Shield Advanced를 일괄 적용.

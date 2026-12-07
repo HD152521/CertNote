@@ -34,6 +34,8 @@ EventBridge rule (pattern filter + InputTransformer)
    ▼ [Post-incident] CloudTrail/Detective timeline, measure MTTR, improve runbooks
 ```
 
+![How one incident flows from a GuardDuty finding through EventBridge and the SSM runbook to post-incident review.](/diagrams/scs-c03-w10-incident-flow.svg)
+
 Key insight: **automation buys time (containment, evidence preservation), and humans focus on judgment (impact analysis, irreversible decisions, root cause).** The two are not competing; they divide the labor.
 
 > 🎯 **Integrated Scenario A**: "A production EC2 instance is flagged by GuardDuty for cryptocurrency mining (CryptoCurrency:EC2/BitcoinTool). There are also traces of S3 access using the instance role." Answer: (1) EventBridge receives the finding, pages the IR team via SNS, and starts the SSM runbook; (2) the runbook preserves evidence with an EBS snapshot and memory dump (instance stays running); (3) contain with an isolation SG, and revoke sessions by adding an `aws:TokenIssueTime` Deny to the instance role; (4) trace the S3 objects the role accessed and the resources it created using CloudTrail/Athena; (5) terminating the prod instance happens only after the IR lead approves via `aws:approve`; (6) redeploy from a patched golden AMI. Every mechanism from this week cooperates in a single flow.

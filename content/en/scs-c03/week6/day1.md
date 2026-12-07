@@ -90,6 +90,8 @@ Access to Secrets Manager is controlled on two axes. The **identity-based policy
 
 Rotation is the core value of Secrets Manager. If secrets are replaced automatically on a schedule, the valid lifetime of a leaked credential becomes short. Rotation is performed by a Lambda function, and AWS provides rotation Lambda templates for RDS, Redshift, and DocumentDB.
 
+![The rotation Lambda's four steps: store the new value as AWSPENDING, apply and test it, and only then promote it to AWSCURRENT while the old value becomes AWSPREVIOUS](/diagrams/scs-c03-w6-secret-rotation-steps.svg)
+
 The rotation Lambda is invoked in **4 steps**:
 
 ```

@@ -183,6 +183,8 @@ If you confuse the combination rules when a condition has multiple entries, the 
 
 A Permissions Boundary is a policy that defines "the **ceiling of maximum permissions** this principal can have." The identity policy grants permissions, and the boundary trims that ceiling. **Effective permissions = identity policy ∩ Permissions Boundary** (intersection).
 
+![SCP, permissions boundary and identity policy overlap; the intersection is the effective permission, and the boundary is only a ceiling that grants nothing](/diagrams/scs-c03-w1-boundary-nesting.svg)
+
 Its most powerful use is **safely restricting the delegation of permissions**. When you want to give a developer "permission to create IAM roles" but stop the roles he creates from becoming admin.
 
 ```json

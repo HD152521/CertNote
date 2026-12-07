@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 204" width="760" height="204" role="img" aria-labelledby="cyt cyd">
+<title id="cyt">Preventive, detective and proactive controls over time</title>
+<desc id="cyd">Control Tower controls act at different moments. Proactive controls use CloudFormation Hooks before provisioning and fail the stack deployment, but miss console-created resources. Preventive controls use SCPs at the API call and return AccessDenied for future calls. Detective controls use AWS Config rules after the resource exists and report COMPLIANT or NON_COMPLIANT.</desc>
+<defs><marker id="cyb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="cyg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="cyo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="cyk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#cyb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#cyg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#cyo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#cyk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="202" rx="8"/>
+<text class="t" x="126" y="28" text-anchor="middle">Before provisioning</text>
+<rect class="box" x="14" y="44" width="224" height="110" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="126" y="76.5" text-anchor="middle">Proactive</text>
+<text class="m" x="126" y="94.5" text-anchor="middle">CloudFormation Hooks</text>
+<text class="m" x="126" y="112.5" text-anchor="middle">stack deployment fails</text>
+<text class="m" x="126" y="130.5" text-anchor="middle">misses console-made resources</text>
+<path class="ag" d="M238 99 L262 99"/>
+<text class="t" x="374" y="28" text-anchor="middle">At the API call</text>
+<rect class="box" x="262" y="44" width="224" height="110" rx="6" stroke="#f0a35e"/>
+<text class="t" x="374" y="76.5" text-anchor="middle">Preventive</text>
+<text class="m" x="374" y="94.5" text-anchor="middle">SCP</text>
+<text class="m" x="374" y="112.5" text-anchor="middle">AccessDenied</text>
+<text class="m" x="374" y="130.5" text-anchor="middle">future calls only</text>
+<path class="ag" d="M486 99 L510 99"/>
+<text class="t" x="622" y="28" text-anchor="middle">After the resource exists</text>
+<rect class="box" x="510" y="44" width="224" height="110" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="622" y="76.5" text-anchor="middle">Detective</text>
+<text class="m" x="622" y="94.5" text-anchor="middle">AWS Config rule</text>
+<text class="m" x="622" y="112.5" text-anchor="middle">COMPLIANT / NON_COMPLIANT</text>
+<text class="m" x="622" y="130.5" text-anchor="middle">evaluates existing resources</text>
+<text class="m" x="14" y="186">Combine them: each control type covers a different moment, none replaces the others.</text>
+</svg>

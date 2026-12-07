@@ -132,6 +132,8 @@ aws securityhub batch-import-findings --findings '[
                  인스턴스 격리 SG 이동 + 포렌식 스냅샷 + 자격증명 회수 + 티켓
 ```
 
+![한 침해 사건에서 Inspector, GuardDuty, Detective, EventBridge 가 이어지고 Security Hub 가 집계하는 흐름](/diagrams/scs-c03-w9-one-incident-four-tools.svg)
+
 - **Inspector**가 약점을 미리 표시(패치 우선순위).
 - **GuardDuty**가 실제 공격을 탐지.
 - **Detective**가 근본 원인·영향 범위를 조사.

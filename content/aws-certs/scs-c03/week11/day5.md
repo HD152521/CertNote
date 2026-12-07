@@ -19,6 +19,8 @@
      Firewall Manager / 태그·비용 거버넌스 / EventBridge 자동 교정
 ```
 
+![권한 경계·베이스라인·증거·운영의 거버넌스 4계층](/diagrams/scs-c03-w11-governance-layers.svg)
+
 이 위에 **중앙 보안 계정 모델**(관리 계정=결제·조직, Audit=탐지·증거·대응, Log Archive=불변 로그)이 공통 토대로 깔린다. 모든 보안 서비스는 *위임 관리자*로 Audit 계정에서 운영한다. 계정과 OU로 그리면 이렇게 된다.
 
 ```

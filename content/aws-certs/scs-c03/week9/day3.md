@@ -13,6 +13,8 @@ Amazon Inspector 스캔 대상
   └─ Lambda 함수         → 함수 코드 + 의존성 패키지 CVE (+ 코드 취약점)
 ```
 
+![Inspector 의 스캔 대상 세 가지와 EC2 스캔 방식(SSM 에이전트·에이전트리스)](/diagrams/scs-c03-w9-inspector-targets.svg)
+
 - **EC2**: 두 가지를 본다 — (1) 설치된 OS/애플리케이션 패키지의 **CVE**, (2) **네트워크 도달성 분석**(인터넷에서 이 포트에 닿을 수 있나). 도달 가능한 취약점은 더 위험하다.
 - **ECR**: 푸시되는 컨테이너 이미지를 스캔. **on-push**(푸시 시 1회) + **continuous(지속 재스캔)** 옵션. 새 CVE가 공시되면 이미 푸시된 이미지를 다시 평가.
 - **Lambda**: 함수의 의존성 패키지 취약점(standard scanning) + 선택적으로 코드 자체의 취약점(code scanning, 예: 하드코딩된 비밀·인젝션 패턴).

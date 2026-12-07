@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 398" width="760" height="398" role="img" aria-labelledby="tpt tpd">
+<title id="tpt">Choosing a traffic control by path</title>
+<desc id="tpd">Four traffic situations. From the internet: CloudFront with WAF and Shield Advanced for HTTP, Shield for volume attacks. From a VPC to an AWS service: a Gateway endpoint for S3 and DynamoDB, an Interface endpoint with PrivateLink for others. Between VPCs or to on-premises: Peering, Transit Gateway, Site-to-Site VPN or Direct Connect. Inside the VPC: Security Group, NACL, Network Firewall or Resolver DNS Firewall.</desc>
+<defs><marker id="tpb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="tpg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="tpo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="tpk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#tpb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#tpg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#tpo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#tpk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="396" rx="8"/>
+<rect class="box" x="14" y="24" width="200" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="48.5" text-anchor="middle">From the internet</text>
+<path d="M214 44 L232 44 M232 26 L232 62" stroke="#6cb6ff" stroke-width="1.5" fill="none"/>
+<text class="m" x="244" y="35" style="fill:#adbac7">HTTP(S), app layer: CloudFront + WAF (+ Shield Advanced)</text>
+<text class="m" x="244" y="61" style="fill:#adbac7">L3/L4 volume attack: Shield</text>
+<rect class="box" x="14" y="92" width="200" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="116.5" text-anchor="middle">VPC to an AWS service</text>
+<path d="M214 112 L232 112 M232 94 L232 130" stroke="#6cb6ff" stroke-width="1.5" fill="none"/>
+<text class="m" x="244" y="103" style="fill:#adbac7">S3, DynamoDB: Gateway endpoint (free)</text>
+<text class="m" x="244" y="129" style="fill:#adbac7">other services, your SaaS: Interface endpoint (PrivateLink)</text>
+<rect class="box" x="14" y="186" width="200" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="210.5" text-anchor="middle">VPC to VPC / on-premises</text>
+<path d="M214 206 L232 206 M232 162 L232 250" stroke="#6cb6ff" stroke-width="1.5" fill="none"/>
+<text class="m" x="244" y="171" style="fill:#adbac7">two VPCs, no transit routing: Peering</text>
+<text class="m" x="244" y="197" style="fill:#adbac7">many VPCs, hub: Transit Gateway</text>
+<text class="m" x="244" y="223" style="fill:#adbac7">encrypted to on-premises: Site-to-Site VPN</text>
+<text class="m" x="244" y="249" style="fill:#adbac7">dedicated bandwidth: Direct Connect</text>
+<rect class="box" x="14" y="306" width="200" height="40" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="114" y="330.5" text-anchor="middle">Inside the VPC</text>
+<path d="M214 326 L232 326 M232 282 L232 370" stroke="#6cb6ff" stroke-width="1.5" fill="none"/>
+<text class="m" x="244" y="291" style="fill:#adbac7">IP and port allow list: Security Group</text>
+<text class="m" x="244" y="317" style="fill:#adbac7">deny an IP at the subnet: NACL</text>
+<text class="m" x="244" y="343" style="fill:#adbac7">protocol, domain, signature: Network Firewall</text>
+<text class="m" x="244" y="369" style="fill:#adbac7">DNS queries: Route 53 Resolver DNS Firewall</text>
+</svg>

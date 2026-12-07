@@ -20,6 +20,8 @@ Detective는 GuardDuty와 유사한 소스를 *조사 목적으로* 다시 수�
   └─ Behavior Graph(동작 그래프): 엔티티(Entity) + 관계(Relationship)
 ```
 
+![Detective 가 입력 로그로 동작 그래프를 만들고 조사 질문 세 가지에 답하는 구조](/diagrams/scs-c03-w9-detective-graph.svg)
+
 - **엔티티(Entity)**: IAM 사용자/역할, EC2 인스턴스, IP 주소, AWS 계정, 컨테이너, 유저 에이전트, S3 버킷 등 — 조사 대상이 되는 "노드".
 - **관계(Relationship)**: "이 역할이 이 인스턴스에서 assume 됐다", "이 IP가 이 인스턴스와 통신했다" 같은 "엣지".
 

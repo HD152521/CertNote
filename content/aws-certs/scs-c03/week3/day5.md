@@ -285,6 +285,8 @@ aws ec2 describe-vpc-endpoints \
       → Endpoint Policy / 버킷 정책 SourceVpce 조건 확인
 ```
 
+![연결 문제 증상 다섯 가지와 각각 먼저 확인할 계층을 짝지은 지도](/diagrams/scs-c03-w3-symptom-check-map.svg)
+
 > 🎯 **시나리오**: "온프레미스에서 DX로 S3에 접근하려는데 AccessDenied가 아니라 timeout이 난다." — timeout은 네트워크 도달 문제다. S3 **Gateway** Endpoint를 만들었다면 온프레미스에서 못 닿는다(VPC 내부 전용). **Interface** Endpoint로 바꾸고, 온프레미스 리졸버가 S3 도메인을 엔드포인트 사설 IP로 풀도록 Route 53 Resolver를 구성해야 한다. AccessDenied였다면 정책 문제지만, timeout이므로 연결 계층(엔드포인트 타입·DNS·라우팅)을 본다. **에러 유형으로 계층을 좁히는 것이 핵심**이다.
 
 ## Week 3 한 문단 요약

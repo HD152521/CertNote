@@ -18,6 +18,8 @@ The fundamental DDoS defense strategy has two branches. *Absorption* — the eno
 
 The three types of attack are separated by *what the attacker is trying to exhaust*. If the resource differs, the means of defense must differ as well.
 
+![DDoS layers L3, L4 and L7, the resource each exhausts, the defense for each, and the roles of Shield Standard and Advanced](/diagrams/scs-c03-w4-ddos-layers-defense.svg)
+
 - **A volumetric attack exhausts bandwidth.** When hundreds of gigabits per second fill the line, there is no room for legitimate packets to come in no matter how healthy the server is. The only defense is "a fatter pipe and more entrances," which is not something an individual customer can buy but a property that a cloud provider's global network supplies.
 - **A state-exhaustion attack exhausts the connection table.** A SYN flood uses almost no bandwidth. It abuses the fact that a server holds memory for each half-open connection, filling the connection table with little traffic. The defense is not bandwidth but **a technique that verifies without creating state** (SYN cookies).
 - **An application attack exhausts processing capacity.** If a single search query holds the DB for 3 seconds, 100 per second is enough to stop the service. The most dangerous thing is that the traffic graph looks ordinary. The defense is **a filter that reads the meaning of requests** (WAF).

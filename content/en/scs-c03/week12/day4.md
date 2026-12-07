@@ -45,6 +45,8 @@ Read the question (last sentence → body → options)
                               Spending more than 2 minutes here is a loss
 ```
 
+![Exam strategy that sorts questions into three buckets, A, B and C.](/diagrams/scs-c03-w12-three-buckets.svg)
+
 You only need to keep two rules. **① Always fill in an answer, whichever bucket** (there is no penalty for wrong answers). **② Rather than spend 4 minutes on [C], it is better to solve four more [A] questions more accurately.**
 
 In the 2nd pass, look only at [B]. There is one highly effective habit here: **don't try to remember your 1st-pass judgment; re-read starting from the requirement sentence.** The cause of most [B] cases is not a lack of knowledge but *misreading the requirement*, and re-reading sometimes solves it. Conversely, if you get stuck in the same place even after re-reading, that is a knowledge gap, so split by the preference hierarchy and get out immediately.

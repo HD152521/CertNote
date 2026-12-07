@@ -215,6 +215,8 @@ Identity 정책이 `ec2:RunInstances`를 명시적으로 Allow해도, Permission
 
 같은 계정 내에서는 Identity 정책 **또는** Resource 정책 중 하나만 Allow해도 통과한다(둘은 합집합처럼 작동). 하지만 **크로스 계정**에서는 다르다.
 
+![같은 계정에서는 신원 정책 또는 리소스 정책 중 하나의 Allow로 충분하지만 교차 계정에서는 양쪽 모두 Allow가 필요하다](/diagrams/scs-c03-w2-same-vs-cross-account.svg)
+
 ```
 크로스 계정 접근 시:
   - 호출자 계정의 Identity 정책: Allow 필요 (AND)

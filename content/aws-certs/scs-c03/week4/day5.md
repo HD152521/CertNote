@@ -26,6 +26,8 @@
 
 이번 주의 혼동은 대부분 "비슷한 이름의 방화벽이 넷"이라는 데서 온다. 아래 표의 **볼 수 있는 것**과 **강제 방식** 두 열만 정확히 붙잡으면 오답 보기가 스스로 걸러진다.
 
+![WAF, Shield, Network Firewall, 보안 그룹이 각각 무엇을 보고 어떻게 강제되며 언제 조용히 무력해지는지 비교](/diagrams/scs-c03-w4-enforcement-modes.svg)
+
 | | AWS WAF | AWS Shield | Network Firewall | Security Group |
 |---|---|---|---|---|
 | **계층** | L7(HTTP) | L3/L4(+Adv는 L7 조율) | L3~L7 | L3/L4 |

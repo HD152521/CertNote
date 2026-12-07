@@ -295,6 +295,8 @@ Read the question
         Human in the loop needed: termination, deletion, permanent permission revocation
 ```
 
+![Mapping the verb and target layer in a question to the right detection tool.](/diagrams/scs-c03-w9-verb-to-tool.svg)
+
 Skipping step ③ is the most common way to lose points. All the answer choices sound plausible, but somewhere in the question stem there is **a single sentence that breaks a precondition**, such as "the organization uses a custom DNS server," "the instance is in a subnet without internet access," "the image was pushed six months ago," or "the tool was enabled after the breach was suspected." That sentence decides the answer. When the stem mentions a technical configuration, it is not background; it is a **condition**.
 
 ## 📌 Key Takeaways

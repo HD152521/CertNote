@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 334" width="760" height="334" role="img" aria-labelledby="dgt dgd">
+<title id="dgt">Detective behavior graph and investigation questions</title>
+<desc id="dgd">VPC Flow Logs, CloudTrail management events, GuardDuty findings and EKS audit logs feed Detective, which builds a behavior graph of entities such as IAM roles, EC2 instances, IP addresses and accounts and the relationships between them. Analysts use it to ask when something was first seen, how far it deviates from baseline, and how far it spread.</desc>
+<defs><marker id="dgb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="dgg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="dgo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="dgk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#dgb)}
+.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#dgg);stroke-dasharray:4 3}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#dgo)}
+.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#dgk)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="332" rx="8"/>
+<rect x="14" y="16" width="226" height="226" rx="10" fill="none" stroke="#768390" stroke-width="1.5"/>
+<text class="t" x="28" y="38" style="fill:#768390">Inputs</text>
+<rect class="box" x="28" y="44" width="198" height="36" rx="6" stroke="#444c56"/>
+<text class="m" x="127" y="66.5" text-anchor="middle" style="fill:#adbac7">VPC Flow Logs</text>
+<rect class="box" x="28" y="90" width="198" height="36" rx="6" stroke="#444c56"/>
+<text class="m" x="127" y="112.5" text-anchor="middle" style="fill:#adbac7">CloudTrail management events</text>
+<rect class="box" x="28" y="136" width="198" height="36" rx="6" stroke="#444c56"/>
+<text class="m" x="127" y="158.5" text-anchor="middle" style="fill:#adbac7">GuardDuty findings</text>
+<rect class="box" x="28" y="182" width="198" height="36" rx="6" stroke="#444c56"/>
+<text class="m" x="127" y="204.5" text-anchor="middle" style="fill:#adbac7">EKS audit logs</text>
+<rect x="292" y="16" width="244" height="226" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="306" y="38" style="fill:#8ddb8c">Behavior graph</text>
+<path d="M356 104 L500 104" stroke="#768390" stroke-width="1.4" fill="none"/>
+<path d="M356 104 L356 196" stroke="#768390" stroke-width="1.4" fill="none"/>
+<path d="M500 104 L500 196" stroke="#768390" stroke-width="1.4" fill="none"/>
+<circle class="box" cx="356" cy="104" r="32" stroke="#6cb6ff"/>
+<text class="t" x="356" y="108" text-anchor="middle">IAM role</text>
+<circle class="box" cx="500" cy="104" r="32" stroke="#6cb6ff"/>
+<text class="t" x="500" y="108" text-anchor="middle">EC2</text>
+<circle class="box" cx="500" cy="196" r="32" stroke="#6cb6ff"/>
+<text class="t" x="500" y="200" text-anchor="middle">IP</text>
+<circle class="box" cx="356" cy="196" r="32" stroke="#6cb6ff"/>
+<text class="t" x="356" y="200" text-anchor="middle">Account</text>
+<text class="m" x="428" y="96" text-anchor="middle">assumed on</text>
+<text class="m" x="490" y="154" text-anchor="end">talked to</text>
+<rect x="588" y="16" width="158" height="226" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="602" y="38" style="fill:#f0a35e">Investigate</text>
+<rect class="box" x="598" y="50" width="138" height="44" rx="6" stroke="#444c56"/>
+<text class="m" x="667" y="76.5" text-anchor="middle" style="fill:#adbac7">When first seen?</text>
+<rect class="box" x="598" y="110" width="138" height="44" rx="6" stroke="#444c56"/>
+<text class="m" x="667" y="136.5" text-anchor="middle" style="fill:#adbac7">How far from baseline?</text>
+<rect class="box" x="598" y="170" width="138" height="44" rx="6" stroke="#444c56"/>
+<text class="m" x="667" y="196.5" text-anchor="middle" style="fill:#adbac7">How far spread?</text>
+<path class="ab" d="M240 129 L292 129"/>
+<path class="ab" d="M536 129 L588 129"/>
+<rect class="box" x="14" y="262" width="732" height="56" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="285.5" text-anchor="middle">Workflow</text>
+<text class="m" x="380" y="303.5" text-anchor="middle">GuardDuty finding, then Investigate in Detective: entity profile with API volume, location, user agent, related IPs</text>
+</svg>
