@@ -55,6 +55,8 @@ The crawler's operating steps are as follows.
 5. Create a table in the Catalog or update an existing table
 ```
 
+![The five crawler steps: scan the store, identify the format, infer the schema, detect partitions, then create tables in the Data Catalog](/diagrams/en/dea-c01-w4-crawler-flow.svg)
+
 ```bash
 # Create and run a crawler (AWS CLI)
 aws glue create-crawler \

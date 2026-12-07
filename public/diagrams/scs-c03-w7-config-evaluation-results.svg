@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="tionresults dionresults">
+<title id="tionresults">AWS Config evaluation results and when rules are evaluated</title>
+<desc id="dionresults">Config rules report COMPLIANT, NON_COMPLIANT, NOT_APPLICABLE or INSUFFICIENT_DATA, where the last means the evaluation could not run and is a blind spot. Proactive evaluation checks a template before resources exist, while detective evaluation checks resources that already exist.</desc>
+<defs><marker id="mbionresults" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+<rect class="box" x="20" y="20" width="165" height="60" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="102.5" y="46.5" text-anchor="middle">COMPLIANT</text>
+<text class="m" x="102.5" y="63.5" text-anchor="middle">meets the rule</text>
+<rect class="box" x="205" y="20" width="165" height="60" rx="6" stroke="#e5534b" fill="#2d333b"/>
+<text class="t" x="287.5" y="46.5" text-anchor="middle">NON_COMPLIANT</text>
+<text class="m" x="287.5" y="63.5" text-anchor="middle">violates the rule</text>
+<rect class="box" x="390" y="20" width="165" height="60" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="472.5" y="46.5" text-anchor="middle">NOT_APPLICABLE</text>
+<text class="m" x="472.5" y="63.5" text-anchor="middle">out of scope, normal</text>
+<rect class="box" x="575" y="20" width="165" height="60" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="657.5" y="46.5" text-anchor="middle">INSUFFICIENT_DATA</text>
+<text class="m" x="657.5" y="63.5" text-anchor="middle">could not evaluate</text>
+<text class="m" x="20" y="106" text-anchor="start" style="fill:#f0a35e">INSUFFICIENT_DATA is a grey blind spot, not a pass.</text>
+<rect class="box" x="20" y="135" width="165" height="44" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="102.5" y="162" text-anchor="middle">IaC template</text>
+<path class="a" d="M185 157 H205" stroke="#6cb6ff" marker-end="url(#mbionresults)"/>
+<rect class="box" x="205" y="135" width="165" height="44" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="287.5" y="162" text-anchor="middle">Pipeline</text>
+<path class="a" d="M370 157 H390" stroke="#6cb6ff" marker-end="url(#mbionresults)"/>
+<rect class="box" x="390" y="135" width="165" height="44" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="472.5" y="162" text-anchor="middle">Resource created</text>
+<path class="a" d="M555 157 H575" stroke="#6cb6ff" marker-end="url(#mbionresults)"/>
+<rect class="box" x="575" y="135" width="165" height="44" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="657.5" y="162" text-anchor="middle">Running</text>
+<text class="m" x="205" y="205" text-anchor="start" style="fill:#8ddb8c">proactive: would this violate?</text>
+<text class="m" x="740" y="205" text-anchor="end" style="fill:#f0a35e">detective: is it violating now?</text>
+<path d="M287 186 V196" fill="none" stroke="#8ddb8c" stroke-width="1.5"/>
+<path d="M657 186 V196" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="m" x="20" y="250" text-anchor="start">Same standard, evaluated at two different moments.</text>
+</svg>

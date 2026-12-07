@@ -74,6 +74,8 @@ The relationship with EMF from yesterday matters. **For brand-new code you write
 
 > 💡 **Related Theory**: Metric Filter is a form of **stream processing**—real-time pattern matching and windowed aggregation over infinite log streams. Apply patterns to flowing events, increment counters on match—this is stream windowed aggregation. Lineage: Logstash grok filters + metric output, Splunk search-time extraction, Fluentd/Fluent Bit filter plugins. Core idea: trade-off **schema-on-write (structure at ingest) vs. schema-on-read (structure at query)**. Metric Filter evaluates patterns at ingest (schema-on-write lean), pre-making metrics, so alarms are immediate but only for pre-defined patterns. Logs Insights (schema-on-read) is flexible but post-search.
 
+![A metric filter turns a log pattern into a metric, and an alarm on that metric notifies through SNS](/diagrams/dop-c02-w10-metric-filter-alarm.svg)
+
 ## Logs Insights — Interactive Log Query Engine
 
 For post-event log exploration, use Logs Insights. Not SQL but a pipe-based (`|`) query language.

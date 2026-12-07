@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" width="760" height="312" role="img" aria-labelledby="x8vn1yxt x8vn1yxd">
+<title id="x8vn1yxt">Systems Manager as an umbrella</title>
+<desc id="x8vn1yxd">AWS Systems Manager groups operational tools: Session Manager, Run Command, Patch Manager, State Manager, Maintenance Windows, Parameter Store, Inventory and Automation. The SSM Agent on managed nodes is the common foundation.</desc>
+<defs><marker id="x8vn1yxma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="x8vn1yxmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="x8vn1yxmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="x8vn1yxmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#x8vn1yxma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#x8vn1yxmo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#x8vn1yxmg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#x8vn1yxmd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="310" rx="8"/>
+<rect x="20" y="26" width="720" height="196" rx="8" fill="none" stroke="#6cb6ff" stroke-width="1.2"/>
+<text class="t" x="36" y="50" text-anchor="start">AWS Systems Manager</text>
+<rect class="box" x="36" y="66" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="118.5" y="91" text-anchor="middle">Session Manager</text>
+<text class="m" x="118.5" y="110" text-anchor="middle">SSH 키·22번 없이 셸</text>
+<rect class="box" x="213" y="66" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="295.5" y="91" text-anchor="middle">Run Command</text>
+<text class="m" x="295.5" y="110" text-anchor="middle">여러 대에 명령 실행</text>
+<rect class="box" x="390" y="66" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="472.5" y="91" text-anchor="middle">Patch Manager</text>
+<text class="m" x="472.5" y="110" text-anchor="middle">기준선 + 점검 창</text>
+<rect class="box" x="567" y="66" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="649.5" y="91" text-anchor="middle">State Manager</text>
+<text class="m" x="649.5" y="110" text-anchor="middle">원하는 구성 유지</text>
+<rect class="box" x="36" y="140" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="118.5" y="165" text-anchor="middle">Maintenance Windows</text>
+<text class="m" x="118.5" y="184" text-anchor="middle">예약된 작업 시간</text>
+<rect class="box" x="213" y="140" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="295.5" y="165" text-anchor="middle">Parameter Store</text>
+<text class="m" x="295.5" y="184" text-anchor="middle">설정·비밀 값 저장</text>
+<rect class="box" x="390" y="140" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="472.5" y="165" text-anchor="middle">Inventory</text>
+<text class="m" x="472.5" y="184" text-anchor="middle">설치 현황 수집</text>
+<rect class="box" x="567" y="140" width="165" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="649.5" y="165" text-anchor="middle">Automation</text>
+<text class="m" x="649.5" y="184" text-anchor="middle">런북·자동 교정</text>
+<path class="gr" d="M380 262 L380 224"/>
+<rect class="box" x="200" y="262" width="360" height="36" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="283.5" text-anchor="middle">관리 대상 노드의 SSM Agent</text>
+</svg>

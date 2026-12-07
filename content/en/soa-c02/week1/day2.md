@@ -172,6 +172,8 @@ IAM Role's Trust Policy must narrow to GitHub repo and branch:
 
 > 🔍 **Deeper Dive**: EKS IRSA (IAM Roles for Service Accounts) is the same mechanism. EKS cluster acts as OIDC provider; Kubernetes ServiceAccount maps to an IAM Role that Pods assume. Pods read OIDC JWT from token mount path (`/var/run/secrets/eks.amazonaws.com/serviceaccount/token`) and call `AssumeRoleWithWebIdentity` for credentials. AWS SDK handles auto (`webIdentityTokenFile` env var). Since 2023, **Pod Identity** offers a simpler path—instead of OIDC, EKS Pod Identity Agent provides an IMDS-like interface for credentials. IRSA is cluster-OIDC federation; Pod Identity is EKS native—both coexist.
 
+![The three STS calls: AssumeRole for IAM principals, AssumeRoleWithSAML for SAML IdP users and AssumeRoleWithWebIdentity for OIDC token holders, all returning temporary credentials](/diagrams/soa-c02-w1-sts-assume-role.svg)
+
 ## Ten IAM Best Practices Operators Must Know
 
 1. **Root account never for daily use**: MFA mandatory, delete access keys, use only for billing/account closure 1–2x/year

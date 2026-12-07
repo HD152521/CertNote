@@ -138,6 +138,8 @@ In SQS ESM, if only some messages in a batch fail, the default behavior treats t
 
 Enabling `ReportBatchItemFailures` has Lambda return only the failed message IDs so that only those are reprocessed.
 
+![Partial batch response: the function returns only the failed message IDs in batchItemFailures so only those messages are retried](/diagrams/en/dva-c02-w3-esm-partial-batch.svg)
+
 ```python
 def lambda_handler(event, context):
     batch_item_failures = []

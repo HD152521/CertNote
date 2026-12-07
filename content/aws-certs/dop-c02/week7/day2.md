@@ -193,6 +193,8 @@ new EventbridgeToLambda(this, 'Pattern', {
 
 L2가 만들어주는 "자동 생성" 자원들이 시험에서 자주 함정으로 나온다. 예를 들어 `lambda.Function`은 IAM Role, LogGroup, AssumeRolePolicy를 자동 생성하고, `removalPolicy` 기본값이 `DESTROY`라 스택 삭제 시 모두 사라진다. 프로덕션에서는 `RETAIN`으로 명시.
 
+![L1 은 CloudFormation 과 1대1, L2 는 기본값과 grant 메서드, L3 는 아키텍처 패턴으로 추상화가 올라가는 CDK Construct 세 단계](/diagrams/dop-c02-w7-cdk-construct-levels.svg)
+
 ## Lambda Container Image: 250MB의 벽을 넘어
 
 zip 패키지 한도는 250MB(압축 해제 기준)이고, 큰 ML 모델·OS 도구·Tesseract 같은 무거운 의존성이 필요하면 이를 초과한다. 2020년 12월 AWS는 **Lambda Container Image** 지원을 발표했고, 한도가 **10GB**로 늘었다.

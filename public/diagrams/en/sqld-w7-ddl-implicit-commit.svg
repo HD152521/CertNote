@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">A DDL statement commits the open transaction</title>
+<desc id="d">After an INSERT with no COMMIT, running CREATE TABLE on another table makes the DDL commit implicitly, so the following ROLLBACK has nothing to undo and COUNT(*) is 5.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="icitcommitn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="228" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="24" y="30" width="148" height="52" rx="6" class="k cb"/>
+<text x="98" y="52.7" font-size="12">INSERT dept 50</text>
+<text x="98" y="67.7" font-size="12">no COMMIT</text>
+<rect x="212" y="30" width="148" height="52" rx="6" class="k co"/>
+<text x="286" y="52.7" font-size="12">CREATE TABLE T_LOG</text>
+<text x="286" y="67.7" font-size="12">(DDL)</text>
+<rect x="400" y="30" width="148" height="52" rx="6" class="k cb"/>
+<text x="474" y="60.2" font-size="12">ROLLBACK</text>
+<rect x="588" y="30" width="148" height="52" rx="6" class="k cg"/>
+<text x="662" y="52.7" font-size="12">COUNT(*)</text>
+<text x="662" y="67.7" font-size="12">= 5</text>
+<line x1="172" y1="56" x2="212" y2="56" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#icitcommitn)"/>
+<line x1="360" y1="56" x2="400" y2="56" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#icitcommitn)"/>
+<line x1="548" y1="56" x2="588" y2="56" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#icitcommitn)"/>
+<rect x="24" y="112" width="148" height="30" rx="6" class="k cn" stroke-dasharray="4 3"/>
+<text x="98" y="131.375" class="m">uncommitted</text>
+<rect x="212" y="112" width="148" height="30" rx="6" class="k co"/>
+<text x="286" y="131.375" class="fo">implicit COMMIT</text>
+<rect x="400" y="112" width="148" height="30" rx="6" class="k cn" stroke-dasharray="4 3"/>
+<text x="474" y="131.375" class="m">nothing to undo</text>
+<rect x="588" y="112" width="148" height="30" rx="6" class="k cg"/>
+<text x="662" y="131.375" class="fg">dept 50 remains</text>
+<line x1="98" y1="82" x2="98" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
+<line x1="286" y1="82" x2="286" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
+<line x1="474" y1="82" x2="474" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
+<line x1="662" y1="82" x2="662" y2="110" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#icitcommitn)"/>
+<text x="380" y="178" class="" font-size="12">COMMIT runs automatically around a DDL (TRUNCATE, ALTER, DROP, GRANT too)</text>
+<text x="380" y="204" class="m" font-size="11.5">Even a DDL on an unrelated table does it</text>
+</svg>

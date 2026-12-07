@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">명명형 권한과 LF-Tag</title>
+<desc id="d">명명형은 주체마다 리소스마다 권한을 부여해 주체 수 곱하기 리소스 수의 작업이 들고 새 테이블은 다시 GRANT 해야 한다. LF-Tag 는 주체와 리소스에 태그를 맞추면 되어 주체 수 더하기 리소스 수이고 새 테이블은 태그만 붙이면 된다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="edvslftagso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker><marker id="edvslftagsg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="238" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="15" y="10" width="355" height="222" rx="6" class="k cn" stroke-opacity="0.35"/>
+<rect x="390" y="10" width="355" height="222" rx="6" class="k cn" stroke-opacity="0.35"/>
+<text x="192" y="32" class="fo">명명형: 이름으로 하나씩</text>
+<text x="567" y="32" class="fg">LF-Tag: 태그가 맞으면 일괄</text>
+<rect x="30" y="62" width="90" height="32" rx="6" class="k cb"/>
+<text x="75" y="82.375">역할 A</text>
+<rect x="30" y="118" width="90" height="32" rx="6" class="k cb"/>
+<text x="75" y="138.375">역할 B</text>
+<rect x="250" y="52" width="100" height="28" rx="6" class="k cb"/>
+<text x="300" y="70.375">테이블 1</text>
+<rect x="250" y="92" width="100" height="28" rx="6" class="k cb"/>
+<text x="300" y="110.375">테이블 2</text>
+<rect x="250" y="132" width="100" height="28" rx="6" class="k cb"/>
+<text x="300" y="150.375">테이블 3</text>
+<line x1="120" y1="78" x2="250" y2="66" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="120" y1="78" x2="250" y2="106" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="120" y1="78" x2="250" y2="146" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="120" y1="134" x2="250" y2="66" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="120" y1="134" x2="250" y2="106" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="120" y1="134" x2="250" y2="146" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5"/>
+<rect x="405" y="62" width="80" height="32" rx="6" class="k cb"/>
+<text x="445" y="82.375">역할 A</text>
+<rect x="405" y="118" width="80" height="32" rx="6" class="k cb"/>
+<text x="445" y="138.375">역할 B</text>
+<rect x="530" y="88" width="120" height="36" rx="6" class="k cg"/>
+<text x="590" y="110.375">dept = sales</text>
+<rect x="665" y="52" width="70" height="28" rx="6" class="k cb"/>
+<text x="700" y="70.375">테이블 1</text>
+<rect x="665" y="92" width="70" height="28" rx="6" class="k cb"/>
+<text x="700" y="110.375">테이블 2</text>
+<rect x="665" y="132" width="70" height="28" rx="6" class="k cb"/>
+<text x="700" y="150.375">테이블 3</text>
+<line x1="485" y1="78" x2="528" y2="106" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="485" y1="134" x2="528" y2="106" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="650" y1="106" x2="665" y2="66" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="650" y1="106" x2="665" y2="106" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="650" y1="106" x2="665" y2="146" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
+<text x="192" y="190" class="m" font-size="11.5">작업 수 = 주체 × 리소스</text>
+<text x="192" y="210" class="m fo" font-size="11.5">새 테이블 → 다시 GRANT</text>
+<text x="567" y="190" class="m" font-size="11.5">작업 수 = 주체 + 리소스</text>
+<text x="567" y="210" class="m fg" font-size="11.5">새 테이블 → 태그만 붙이면 자동 적용</text>
+</svg>

@@ -159,6 +159,8 @@ GPU가 딥러닝에서 빠른 이유는 신경망 학습의 핵심이 거대한 
 
 단점은 AWS가 용량을 회수하면 인스턴스가 중간에 종료(interruption)될 수 있다는 것이다. SageMaker는 이를 **체크포인트**로 해결한다. 학습 중간 상태를 주기적으로 S3에 저장해두면, 인스턴스가 회수돼 재시작돼도 마지막 체크포인트부터 이어서 학습한다.
 
+![Spot 인스턴스가 회수되면 새 인스턴스가 S3 의 마지막 체크포인트부터 이어서 학습한다.](/diagrams/mla-c01-w4-spot-checkpoint.svg)
+
 ```python
 estimator = Estimator(
     image_uri=container,

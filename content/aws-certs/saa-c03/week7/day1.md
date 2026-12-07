@@ -17,6 +17,8 @@ SQS는 표준(Standard)과 FIFO 두 가지 큐 타입을 제공하는데, 이 �
 | 가격 | 저렴 | 약 15-20% 비쌈 |
 | 출시 | 2006년 7월 | 2016년 11월 |
 
+![표준 큐는 순서가 보장되지 않고 중복 전달될 수 있지만(최소 한 번), FIFO 큐는 MessageGroupId 안에서 순서를 지키고 중복을 제거한다.](/diagrams/saa-c03-w7-standard-vs-fifo.svg)
+
 표준 큐가 2006년부터 10년이나 단독으로 존재했다는 사실이 중요하다. AWS는 처음부터 "정확한 한 번 + 순서 보장"을 약속할 수 없다는 걸 알았다. 분산 큐 시스템에서 exactly-once는 본질적으로 **two generals problem**의 변형이고, 컨슈머가 메시지를 처리하고 나서 ack를 보내기 전에 죽으면 큐는 그 메시지가 처리됐는지 알 수 없기 때문이다. 그래서 표준 큐는 "처리됐을지 모르니 한 번 더 보낸다"는 at-least-once를 택했고, 클라이언트에게 **멱등성(idempotency)을 구현할 책임**을 떠넘겼다.
 
 at-most-once / at-least-once / exactly-once 세 가지 delivery semantics는 분산 메시징의 고전이다. Kafka 창시자 Jay Kreps의 2017년 글 "Exactly-once Support in Apache Kafka"에서 명확히 정리됐는데, 핵심은 "exactly-once **delivery**는 불가능하지만 exactly-once **processing**은 producer idempotency + transactional write + consumer offset commit의 조합으로 가능하다"는 것이다. SQS FIFO는 이 중 producer-side dedup(`MessageDeduplicationId` 5분 window)과 consumer-side ordering(MessageGroupId)을 제공하지만, "처리 자체의 멱등성"은 여전히 애플리케이션의 책임이다.

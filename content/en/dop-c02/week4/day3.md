@@ -249,6 +249,8 @@ def handler(event, context):
 
 > 💡 **Related theory**: Pre/Post Hook is the **Deployment Gate** pattern. "If the automated quality gate doesn't pass, don't proceed to the next step." This corresponds to "validation automation" in CALMS's Automation axis. Instead of manual post-deployment verification, the Hook validates automatically and auto-rolls back on failure. This pattern directly reduces DORA's Change Failure Rate.
 
+![A BeforeAllowTraffic hook tests the new version, traffic shifts, then an AfterAllowTraffic hook checks with live traffic; a failing hook triggers rollback](/diagrams/dop-c02-w4-lambda-traffic-hooks.svg)
+
 ---
 
 ## SAM/CDK Integration: Automation with AutoPublishAlias

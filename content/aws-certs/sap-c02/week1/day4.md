@@ -173,6 +173,8 @@ L4 vs L7 로드 밸런서의 선택은 분산 시스템에서의 **상태 보유
 
 "ALB의 Cognito 통합이 모든 인증 케이스를 해결한다"는 보기는 함정이다. ALB Cognito는 (1) HTTP 기반이어야 하고, (2) 표준 OIDC authorization code flow만 지원하며, (3) custom claim mapping이 제한적이다. 복잡한 인증 요구사항(예: 토큰에 동적 권한 삽입)은 백엔드나 Lambda Authorizer가 더 적합.
 
+![ALB, NLB, GWLB, CLB를 계층, 라우팅 기준, 고정 IP, 용도로 비교](/diagrams/sap-c02-w1-elb-four-types.svg)
+
 ## Auto Scaling: 6가지 정책과 Cold Start의 전쟁
 
 ASG의 스케일링 정책은 SAA에서 "Target Tracking, Step, Simple, Scheduled" 4개로 알려져 있지만, Pro에서는 더 세분화된 시나리오를 묻는다.

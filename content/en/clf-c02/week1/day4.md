@@ -107,6 +107,8 @@ Real-world design cannot make all six pillars score 100. Raising one lowers anot
 
 The core attitude is **"giving something up while knowing what you gave up."** The decision itself to place things in a single AZ to save cost is not wrong — for an internal tool it can be reasonable. The problem is making that choice **without being aware of it**.
 
+![Four typical conflicts between pillars: reliability against cost, security against agility, performance against cost, and operational excellence against initial speed.](/diagrams/en/clf-c02-w1-pillar-tradeoffs.svg)
+
 > ⚠️ **Pitfall**: On the exam, "What is the most cost-effective method?" and "What is the most reliable method?" demand **opposite answers**. When a passage has several conditions attached, **the requirement in the last sentence** is usually the scoring criterion. If it says "a startup with a tight budget, but service interruption is absolutely not allowed," the answer lies on the reliability side, not cost. Look at **the requirement sentence**, not the adjectives in the passage.
 
 Because the pillars conflict, finding which pillar the passage's requirement sentence tells you to prioritize is finding the answer.

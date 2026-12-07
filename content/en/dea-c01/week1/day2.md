@@ -158,6 +158,8 @@ This is a hard problem that exists only in streaming, not in batch.
   10:02 event C ─ arrives 10:21  → what if the window has already closed? (late data)
 ```
 
+![Events A and B arrive inside the window, but C arrives at 10:21 and would land in the wrong window by processing time](/diagrams/en/dea-c01-w1-event-vs-processing-time.svg)
+
 - A streaming engine uses a **watermark** to set a baseline that says "treat all events before this time as having arrived," and events that exceed the allowed lateness are either dropped or diverted to a separate output.
 - Batch solves this problem by **waiting**. If you process yesterday's partition at 2 a.m. rather than right after midnight, most late events have already arrived. Anything that arrives even later is handled by recomputing the whole partition for that date (backfill) and overwriting it.
 - Firehose's default S3 prefix (`YYYY/MM/dd/HH`, UTC) is based on **the time the record arrived at Firehose**. To split folders by event time, you have to pull a field out of the record with dynamic partitioning.

@@ -120,6 +120,8 @@ Binning is a technique that splits a continuous variable into intervals (bins) a
 | **Equal-frequency** | Same number of samples in each bin | Quartile-based | Boundaries depend on the data |
 | **Domain-based** | Splits at meaningful boundaries | Age → minor/young adult/middle-aged/senior | Requires domain knowledge |
 
+![Splitting the same 20 values into equal-width bins crowds 8 into one bin, while equal-frequency bins hold 4 each.](/diagrams/en/mls-c01-w3-binning-width-vs-freq.svg)
+
 Effects of binning:
 
 - **Captures nonlinear relationships**: A linear model can learn nonlinear patterns such as "purchase rate jumps between ages 30 and 40" through bin dummies.

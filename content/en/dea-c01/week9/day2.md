@@ -126,6 +126,8 @@ Read
 | Size of the savings | If the requester (role or account) differs, a separate bucket key is obtained for each. The savings are larger with fewer requesters reading many objects in a short time |
 | DSSE-KMS | Not supported |
 
+![Without a bucket key S3 asks KMS per object; with one, S3 derives per-object keys from a single bucket-level key and KMS requests drop](/diagrams/en/dea-c01-w9-s3-bucket-key.svg)
+
 ## Where to Configure Encryption per Service
 
 | Service | Setting | Points to know |

@@ -132,6 +132,8 @@ Distinguishing the CNN applications precisely is the heart of the exam.
 | **Object detection** | Class + bounding box for multiple objects | "Where, what, and how many?" | **SSD**, **YOLO**, Faster R-CNN | **Object Detection** |
 | **Semantic segmentation** | Class per pixel | "Which object is each pixel?" | U-Net, FCN | **Semantic Segmentation** |
 
+![Classification outputs a label per image, detection a class and bounding box per object, and segmentation a class for every pixel.](/diagrams/en/mls-c01-w7-classify-detect-segment.svg)
+
 > ⚠️ **Trap**: "How many are where" is detection; "separate regions pixel by pixel" is segmentation. A single verb in the stem ("count/locate" vs "pixel-level") decides the answer.
 
 ## SageMaker Built-ins and Data Formats

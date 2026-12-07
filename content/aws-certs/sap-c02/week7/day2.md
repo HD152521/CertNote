@@ -38,6 +38,8 @@ Managed Node Group이 노드를 교체할 때 호출하는 흐름은 **K8s의 gr
 
 > 🔍 **더 깊이**: EKS Optimized AMI는 두 갈래가 있다. **Amazon Linux 2023(AL2023)** 기반과 **Bottlerocket** 기반이다. Bottlerocket은 AWS가 컨테이너 전용으로 만든 minimal OS인데, SSH가 없고 root 파일시스템이 read-only이며, 업데이트는 atomic 이미지 단위(A/B 파티션)다. 이 설계는 ChromeOS·CoreOS의 영향을 받았다. 컨테이너 호스트를 "범용 서버"가 아니라 "컨테이너만 돌리는 어플라이언스"로 보는 철학이고, 공격 표면이 매우 작다. 보안 규제가 강한 금융·헬스케어에서 점점 더 표준이 되어가고 있다.
 
+![관리형 노드 그룹, 자체 관리 노드 그룹, Fargate 프로필에서 AWS가 맡는 부분과 사용자가 맡는 부분](/diagrams/sap-c02-w7-eks-nodegroup-responsibility.svg)
+
 ## IRSA — OIDC 위에 얹은 세련된 임시 자격 증명
 
 EKS에서 Pod이 S3나 DynamoDB를 호출해야 한다면, 가장 나쁜 답이 "노드 Instance Profile에 권한을 주는 것"이다. 그 노드 위의 모든 Pod이 권한을 공유하게 되어 blast radius가 무한히 커진다. 2019년 Capital One 사고의 본질도 SSRF로 노드의 메타데이터 엔드포인트(169.254.169.254)에 접근해 EC2 Instance Profile의 자격 증명을 탈취한 사건이었다. K8s 세계에서는 **Pod별로** IAM Role을 매핑해야 안전하고, AWS가 그걸 위해 만든 표준이 IRSA(IAM Roles for Service Accounts)다.

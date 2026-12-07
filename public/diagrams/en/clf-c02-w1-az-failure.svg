@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 292" width="760" height="292" role="img" aria-labelledby="xhzw496t xhzw496d">
+<title id="xhzw496t">What happens when one Availability Zone fails</title>
+<desc id="xhzw496d">Left: web servers and the database all sit in one AZ, so an outage stops everything. Right: a load balancer spreads traffic across two AZs and the database has a standby in the other AZ, so the surviving AZ keeps the service running.</desc>
+<defs><marker id="xhzw496ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xhzw496mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xhzw496mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xhzw496md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xhzw496ma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xhzw496mo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xhzw496mg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xhzw496md)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="290" rx="8"/>
+<rect x="20" y="30" width="350" height="212" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
+<text class="t" x="34" y="54" text-anchor="start">Bad: everything in AZ-a</text>
+<rect x="40" y="78" width="310" height="112" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="m" x="60" y="98" text-anchor="start" style="fill:#f0a35e">AZ-a</text>
+<rect class="box" x="54" y="110" width="84" height="50" rx="6" stroke="#768390"/>
+<text class="t" x="96" y="138.5" text-anchor="middle">Web</text>
+<rect class="box" x="148" y="110" width="84" height="50" rx="6" stroke="#768390"/>
+<text class="t" x="190" y="138.5" text-anchor="middle">Web</text>
+<rect class="box" x="242" y="110" width="94" height="50" rx="6" stroke="#768390"/>
+<text class="t" x="289" y="138.5" text-anchor="middle">DB</text>
+<path d="M189 170 L201 182 M201 170 L189 182" fill="none" stroke="#f0a35e" stroke-width="2.6" stroke-linecap="round"/>
+<text class="m" x="195" y="216" text-anchor="middle" style="fill:#f0a35e">AZ-a power outage: all down at once</text>
+<rect x="390" y="30" width="350" height="212" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
+<text class="t" x="404" y="54" text-anchor="start">Good: spread across AZs</text>
+<rect class="box" x="500" y="64" width="130" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="565" y="82.5" text-anchor="middle">Load balancer</text>
+<rect x="404" y="118" width="160" height="94" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="566" y="118" width="160" height="94" rx="8" fill="none" stroke="#8ddb8c" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="m" x="414" y="136" text-anchor="start" style="fill:#f0a35e">AZ-a (outage)</text>
+<text class="m" x="576" y="136" text-anchor="start" style="fill:#8ddb8c">AZ-b</text>
+<rect class="box" x="414" y="148" width="66" height="52" rx="6" stroke="#768390"/>
+<text class="t" x="447" y="177.5" text-anchor="middle">Web</text>
+<rect class="box" x="488" y="148" width="66" height="52" rx="6" stroke="#768390"/>
+<text class="t" x="521" y="169" text-anchor="middle">DB</text>
+<text class="m" x="521" y="188" text-anchor="middle">primary</text>
+<rect class="box" x="576" y="148" width="66" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="609" y="177.5" text-anchor="middle">Web</text>
+<rect class="box" x="650" y="148" width="66" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="683" y="169" text-anchor="middle">DB</text>
+<text class="m" x="683" y="188" text-anchor="middle">standby</text>
+<path class="dim" stroke-dasharray="5 4" d="M540 94 L484 118"/>
+<path class="gr" d="M590 94 L646 118"/>
+<text class="m" x="380" y="270" text-anchor="middle">AZ spread is high availability inside one Region; a regional disaster needs another Region</text>
+</svg>

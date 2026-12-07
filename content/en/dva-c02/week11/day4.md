@@ -77,6 +77,8 @@ When a Task state calls an external service, "when does it move on to the next s
 | Run a Job (`.sync`) | `arn:aws:states:::ecs:runTask.sync` | **Waits until the job completes** |
 | Wait for Callback (`.waitForTaskToken`) | `arn:aws:states:::sqs:sendMessage.waitForTaskToken` | **Waits until an external party responds with the token** |
 
+![How the Request-Response, .sync and .waitForTaskToken integration patterns differ in what they wait for](/diagrams/en/dva-c02-w11-sfn-wait-patterns.svg)
+
 **Request-Response** is the simplest. You call, and when the response arrives, you're done. **`.sync`** is the pattern of "start a long-running job and pause the workflow, waiting until it finishes." ECS tasks or Glue jobs take minutes to hours, and with `.sync`, Step Functions polls for their completion, waits, and then moves on.
 
 **`.waitForTaskToken`** is for cases of waiting for the response of a person or an external system rather than a machine. Step Functions issues a **task token** along with the task and pauses the workflow. When an external party (a button pressed by an approver, a callback from an external payment provider, etc.) calls `SendTaskSuccess`/`SendTaskFailure` with that token, the workflow resumes. It doesn't matter if it takes days (within Standard's 1-year limit).

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="vscolumnart vscolumnard">
+<title id="vscolumnart">행 기반과 열 기반 포맷</title>
+<desc id="vscolumnard">age 컬럼만 필요한 쿼리에서 행 기반은 모든 컬럼을 읽고, 열 기반은 필요한 컬럼만 읽는다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">행 기반 (CSV·JSON)</text>
+<text class="t" x="400" y="34">열 기반 (Parquet·ORC)</text>
+<text class="m" x="20" y="56">쿼리가 필요한 것: age 컬럼 하나</text>
+<text class="m" x="66" y="82" text-anchor="middle">id</text>
+<text class="m" x="146" y="82" text-anchor="middle">age</text>
+<text class="m" x="226" y="82" text-anchor="middle">country</text>
+<text class="m" x="306" y="82" text-anchor="middle">label</text>
+<rect x="34" y="92" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="114" y="92" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="194" y="92" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="274" y="92" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="34" y="120" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="114" y="120" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="194" y="120" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="274" y="120" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="34" y="148" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="114" y="148" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="194" y="148" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="274" y="148" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="34" y="176" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="114" y="176" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="194" y="176" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="274" y="176" width="72" height="24" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<text class="m" x="446" y="82" text-anchor="middle">id</text>
+<text class="m" x="526" y="82" text-anchor="middle">age</text>
+<text class="m" x="606" y="82" text-anchor="middle">country</text>
+<text class="m" x="686" y="82" text-anchor="middle">label</text>
+<rect x="414" y="92" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="494" y="92" width="72" height="24" rx="3" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="574" y="92" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="654" y="92" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="414" y="120" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="494" y="120" width="72" height="24" rx="3" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="574" y="120" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="654" y="120" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="414" y="148" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="494" y="148" width="72" height="24" rx="3" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="574" y="148" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="654" y="148" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="414" y="176" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="494" y="176" width="72" height="24" rx="3" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="574" y="176" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<rect x="654" y="176" width="72" height="24" rx="3" fill="#2d333b" stroke="#444c56"/>
+<text class="m" x="20" y="226">행을 통째로 읽는다 → 불필요한 I/O</text>
+<text class="m" x="400" y="226">필요한 컬럼만 읽고, 같은 타입끼리 압축률도 높다</text>
+</svg>

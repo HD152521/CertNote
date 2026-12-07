@@ -41,6 +41,8 @@ MAE  = (1+1+1+1+6)/5 = 2.0
 RMSE = √((1+1+1+1+36)/5) = √8 = 2.83  ← the error of 6 stands out more
 ```
 
+![For errors 1,1,1,1,6 the MAE is 2.0 and the RMSE about 2.83: one large error lifts RMSE more.](/diagrams/en/mls-c01-w9-mae-vs-rmse-outlier.svg)
+
 - Even for the same set of errors, **RMSE ≥ MAE**, and the larger the gap between them, the more it suggests large errors (outliers) exist.
 - If all error magnitudes are equal, RMSE = MAE. In other words, the gap itself is a diagnostic signal.
 - RMSE is often used as the default evaluation/tuning metric for SageMaker built-in regression (XGBoost, Linear Learner, etc.).

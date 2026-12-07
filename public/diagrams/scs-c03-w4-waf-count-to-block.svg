@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="tunttoblock dunttoblock">
+<title id="tunttoblock">WAF false positive handling: Count, observe, exception, Block</title>
+<desc id="dunttoblock">Deploy the rule group in Count mode so nothing is blocked, collect metrics, sampled requests and logs, then judge each matched request. Malicious matches switch to Block. Legitimate matches get the narrowest possible exception, such as a label match plus a path or header condition, and then the rule is blocked.</desc>
+<defs><marker id="mbunttoblock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mrunttoblock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker><marker id="mgunttoblock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<rect class="box" x="20" y="30" width="150" height="60" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="95" y="56.5" text-anchor="middle">1 Count mode</text>
+<text class="m" x="95" y="73.5" text-anchor="middle">no blocks, metrics</text>
+<rect class="box" x="200" y="30" width="150" height="60" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="275" y="56.5" text-anchor="middle">2 Collect data</text>
+<text class="m" x="275" y="73.5" text-anchor="middle">metrics, samples, logs</text>
+<rect class="box" x="380" y="30" width="150" height="60" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="455" y="56.5" text-anchor="middle">3 Judge matches</text>
+<text class="m" x="455" y="73.5" text-anchor="middle">legit or malicious?</text>
+<rect class="box" x="560" y="30" width="150" height="60" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="635" y="56.5" text-anchor="middle">4 Narrow exception</text>
+<text class="m" x="635" y="73.5" text-anchor="middle">label + path / header</text>
+<path class="a" d="M170 60 H198" stroke="#6cb6ff" marker-end="url(#mbunttoblock)"/>
+<path class="a" d="M350 60 H378" stroke="#6cb6ff" marker-end="url(#mbunttoblock)"/>
+<path class="a" d="M530 60 H558" stroke="#6cb6ff" marker-end="url(#mbunttoblock)"/>
+<rect class="box" x="520" y="150" width="220" height="50" rx="6" stroke="#e5534b" fill="#2d333b"/>
+<text class="t" x="630" y="180" text-anchor="middle">Switch rule to Block</text>
+<path class="a" d="M440 92 L560 148" stroke="#e5534b" marker-end="url(#mrunttoblock)"/>
+<text class="m" x="512" y="140" text-anchor="end" style="fill:#e5534b">malicious</text>
+<path class="a" d="M635 92 V148" stroke="#8ddb8c" marker-end="url(#mgunttoblock)"/>
+<text class="m" x="643" y="125" text-anchor="start">legit: then Block</text>
+<text class="m" x="20" y="215" text-anchor="start">Observe for at least one full traffic cycle before blocking anything.</text>
+</svg>

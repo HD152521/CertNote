@@ -382,6 +382,8 @@ aws cloudformation delete-stack-set \
 # Error: Cannot delete if Stack Instances remain
 ```
 
+![One StackSet in the administrator account creates a stack instance per target account and Region, with self-managed and service-managed permission models](/diagrams/soa-c02-w6-stackset-org.svg)
+
 ## DependsOn: Explicit Dependency Relationships
 
 CloudFormation automatically detects dependencies via `!Ref` or `!GetAtt`. However, when A must logically follow B but there's no code reference, use `DependsOn`.

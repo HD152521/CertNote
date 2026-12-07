@@ -38,6 +38,8 @@ The standard Documents that State Manager commonly uses come down to a few.
 | `AWS-GatherSoftwareInventory` | Enable Inventory collection |
 | `AWS-UpdateSSMAgent` | Automatic updates of the agent itself |
 
+![An association binds a document, targets and a schedule, re-applies it to instances to undo drift and reports results to compliance](/diagrams/dop-c02-w9-state-manager-loop.svg)
+
 ## Inventory — Collecting the Fleet's Software Landscape
 
 Inventory draws the fleet's "topographic map." It automatically collects which OS is installed on each instance, which applications and versions are installed, which services are running, and how the network interfaces are configured. The collection itself is turned on with a State Manager Association; Inventory, too, is ultimately a desired state of "collect this instance's information every 30 minutes."

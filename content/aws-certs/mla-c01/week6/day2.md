@@ -26,6 +26,8 @@ S3 model.tar.gz ─┐
       EndpointConfig만 갈아 끼우면 호출자는 아무것도 바꾸지 않아도 된다.
 ```
 
+![S3 의 모델 아티팩트와 컨테이너 이미지가 Model 이 되고, EndpointConfig 를 거쳐 Endpoint 가 만들어지며 EndpointConfig 안에 ProductionVariant 가중치가 있다.](/diagrams/mla-c01-w6-model-config-endpoint.svg)
+
 ```python
 import boto3
 sm = boto3.client("sagemaker")

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="tepipesflow depipesflow">
+<title id="tepipesflow">EventBridge Pipes: source, filter, enrichment, target</title>
+<desc id="depipesflow">A pipe reads from a source such as SQS, Kinesis, DynamoDB Streams, Amazon MQ or MSK, optionally filters events by pattern, optionally enriches them with Lambda, Step Functions, an API destination or API Gateway, and delivers them to one target. Filter and enrichment are optional.</desc>
+<defs><marker id="mbepipesflow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<rect class="box" x="20" y="30" width="150" height="110" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="95" y="64.5" text-anchor="middle">Source</text>
+<text class="m" x="95" y="81.5" text-anchor="middle">SQS, Kinesis</text>
+<text class="m" x="95" y="98.5" text-anchor="middle">DynamoDB Streams</text>
+<text class="m" x="95" y="115.5" text-anchor="middle">Amazon MQ, MSK</text>
+<rect class="box" x="215" y="30" width="150" height="110" rx="6" stroke="#6cb6ff" stroke-dasharray="5 4" fill="#2d333b"/>
+<text class="t" x="290" y="73" text-anchor="middle">Filter</text>
+<text class="m" x="290" y="90" text-anchor="middle">event pattern</text>
+<text class="m" x="290" y="107" text-anchor="middle">(optional)</text>
+<rect class="box" x="410" y="30" width="150" height="110" rx="6" stroke="#f0a35e" stroke-dasharray="5 4" fill="#2d333b"/>
+<text class="t" x="485" y="64.5" text-anchor="middle">Enrichment</text>
+<text class="m" x="485" y="81.5" text-anchor="middle">Lambda</text>
+<text class="m" x="485" y="98.5" text-anchor="middle">Step Functions</text>
+<text class="m" x="485" y="115.5" text-anchor="middle">API destination</text>
+<rect class="box" x="605" y="30" width="135" height="110" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="672.5" y="64.5" text-anchor="middle">Target</text>
+<text class="m" x="672.5" y="81.5" text-anchor="middle">SQS, SNS, Lambda</text>
+<text class="m" x="672.5" y="98.5" text-anchor="middle">Step Functions</text>
+<text class="m" x="672.5" y="115.5" text-anchor="middle">20+ services</text>
+<path class="a" d="M170 85 H213" stroke="#6cb6ff" marker-end="url(#mbepipesflow)"/>
+<path class="a" d="M365 85 H408" stroke="#6cb6ff" marker-end="url(#mbepipesflow)"/>
+<path class="a" d="M560 85 H603" stroke="#6cb6ff" marker-end="url(#mbepipesflow)"/>
+<text class="m" x="20" y="175" text-anchor="start">No Lambda glue code. Source -&gt; Target alone is also a valid pipe.</text>
+</svg>

@@ -28,6 +28,8 @@ Config의 구성 항목(CI)은 리소스의 시점별 스냅샷이다. 리소스
 
 Systems Manager는 단일 기능이 아니라 운영에 필요한 여러 도구를 묶은 우산 서비스다. Session Manager, Run Command, Patch Manager, State Manager, Maintenance Windows, Parameter Store, Inventory, Automation 등이 한 콘솔 아래 있다. 이 묶음의 공통 기반은 **SSM Agent**다 — 인스턴스에 설치된 이 에이전트가 SSM 서비스와 통신하며 명령을 받아 실행한다. Amazon Linux·Ubuntu·Windows에는 기본 사전 설치되어 있고, 인스턴스에는 `AmazonSSMManagedInstanceCore` IAM Role이 필요하다.
 
+![Systems Manager는 Session Manager, Run Command, Patch Manager, State Manager, Maintenance Windows, Parameter Store, Inventory, Automation을 한 우산 아래 묶고, 공통 기반은 관리 대상 노드의 SSM Agent다.](/diagrams/saa-c03-w9-ssm-umbrella.svg)
+
 이 묶음을 관통하는 사상은 "인프라를 직접 만지지 말고 API로 조작하라"이다. SSH로 서버에 들어가 명령을 치는 전통적 운영은 추적이 안 되고(누가 무엇을 쳤는지 기록 없음), 확장이 안 되며(100대를 한 대씩 들어가야), 인적 실수에 취약하다. SSM은 이 모든 조작을 API 호출로 바꿔 추적·확장·자동화 가능하게 만든다.
 
 ## Session Manager: SSH 키와 베스천 호스트를 없앤 발상

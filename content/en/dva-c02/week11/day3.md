@@ -84,6 +84,8 @@ The deciding criterion is "do I need to **process the data with my own code**, o
                                           └──> Redshift / OpenSearch
 ```
 
+![Data Streams is read and processed directly, Firehose buffers and delivers to a destination, and the two can be combined](/diagrams/en/dva-c02-w11-streams-vs-firehose.svg)
+
 There is a configuration that uses the two services **together**. Real-time analytics is processed immediately with Data Streams + Lambda, while **at the same time** Firehose subscribes to the same stream and archives all the raw data to S3 (to be analyzed later with Athena). Thanks to the "multiple independent consumers" we saw earlier, the real-time consumer and the archive consumer read one stream at the same time without interfering with each other. Streaming CloudWatch Logs to Firehose through a Subscription Filter for long-term retention in S3 is the same ETL pattern.
 
 > ⚠️ **Trap**: Don't be fooled by the word "real-time." Firehose has at least 60 seconds of buffering, so it is **not truly real-time** (Near Real-Time). If you need "immediate processing within 1 second," you must consume Data Streams directly, and Firehose is for cases where "we're going to collect it in S3 for batch analysis anyway, so a 1-minute delay is fine." On the exam, "ultra-low-latency real-time processing" means Data Streams, and "automatic loading into S3 (serverless, minimal code)" means Firehose.

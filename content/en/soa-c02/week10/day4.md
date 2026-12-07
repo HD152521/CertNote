@@ -108,6 +108,8 @@ Uses clear: migrate datacenter to AWS, multi-region DR, other cloud→AWS failov
 
 > ⚠️ **Trap**: Don't confuse DRS with backup/replication tools. S3 Replication, DLM, AWS Backup **replicate/preserve data** but separate work rebuilds servers from that data. DRS **replicates entire workload**, instantly bootable minutes' RTO—OS/apps/data all together, failover brings that server alive elsewhere nearly unchanged. Exam: "datacenter→AWS DR, minimize offline cost, minute-level failover RTO" almost always DRS. "S3 objects only other region" is CRR; "keep on-prem app, S3 backend only" is Storage Gateway.
 
+![An agent replicates a source server continuously at block level into a cheap staging area, and DRS launches full-size recovery instances on failover](/diagrams/soa-c02-w10-drs-flow.svg)
+
 ## DataSync vs Transfer Family vs Snow—Three Ways to Move Data
 
 Data ingestion to AWS splits by problem shape too. **DataSync** is **high-speed transfer/sync engine** for large data—automatically parallelizes/validates/encrypts between NFS/SMB/HDFS/S3/EFS/FSx. Used for one-time migration (on-prem NAS 50TB→S3) or regular sync (daily NAS→S3). **Transfer Family** is different—managed gateway letting external partners access S3/EFS via **SFTP/FTPS/FTP/AS2** standard protocols. Fits legacy file systems, B2B file exchange behind S3. **Snow Family** (Snowball etc.)—too huge for network (petabyte-scale) or insufficient bandwidth—**physical hardware delivered by truck**.

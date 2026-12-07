@@ -31,6 +31,8 @@ CloudTrail은 두 가지를 분리한다. 하나는 별도 설정 없이 항상 
 | Trail → S3 | 무제한 (사용자 설정) | 영구 감사, Athena 분석 |
 | CloudTrail Lake | 7일~10년 | 관리형 데이터 레이크, SQL 쿼리 |
 
+![Event History 90일 조회와 Trail 의 S3 영구 보존, CloudTrail Lake 의 SQL 질의 경로](/diagrams/dva-c02-w10-cloudtrail-retention.svg)
+
 Trail을 만들 때는 "무결성(integrity)"도 중요하다. 감사 로그의 가치는 "변조되지 않았음"인데, 공격자가 침입 후 자기 흔적이 담긴 CloudTrail 로그를 지우거나 고치면 감사가 무력화된다.
 
 - CloudTrail은 **log file integrity validation**을 제공한다. 로그 파일마다 SHA-256 해시를 만들고, 그 해시들을 디지털 서명(SHA-256 with RSA)으로 묶은 다이제스트 파일을 별도로 저장한다.

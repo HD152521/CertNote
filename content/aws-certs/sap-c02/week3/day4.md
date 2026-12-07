@@ -97,6 +97,8 @@ GENEVE(RFC 8926)는 VXLAN(RFC 7348)의 후계 프로토콜로 설계됐다. VXLA
 
 > 🎯 **시나리오**: 대형 금융 지주사가 AWS Organizations로 15개 자회사의 계정을 관리한다. 각 자회사 VPC의 모든 인터넷 인바운드·아웃바운드 트래픽을 보안팀이 운영하는 Palo Alto Networks 방화벽으로 검사해야 한다. 방화벽을 각 VPC에 배포하면 15세트의 방화벽 라이선스와 운영 비용이 필요하다. 대신 Security VPC에 GLB + Palo Alto Networks를 배포하고, 각 자회사 VPC에 GLB Endpoint를 생성해 모든 트래픽을 Security VPC로 우회시킨다. 방화벽 업그레이드는 Security VPC에서만 이루어지고 자회사 VPC는 변경 없다.
 
+![Gateway(라우트 테이블 기반, S3·DynamoDB 전용), Interface(ENI와 PrivateLink), GWLB(GENEVE로 보안 어플라이언스에 우회) 엔드포인트 비교](/diagrams/sap-c02-w3-endpoint-three-types.svg)
+
 ## DNS 동작: Private DNS 활성화의 의미
 
 Interface Endpoint를 생성하면 두 종류의 DNS 이름이 제공된다.

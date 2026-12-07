@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">지수 백오프와 지터</title>
+<desc id="d">백오프만 쓰면 모든 클라이언트가 1초, 2초, 4초에 동시에 재시도해 부하가 파동처럼 몰린다. 무작위 지터를 더하면 재시도가 시간축에 고르게 퍼진다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="koffjittern" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="30" y="24" class="a fo">백오프만: 같은 시각에 몰린다</text>
+<line x1="60" y1="100" x2="700" y2="100" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="220" y1="97" x2="220" y2="104" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<text x="220" y="118" class="m" font-size="11">1s</text>
+<line x1="370" y1="97" x2="370" y2="104" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<text x="370" y="118" class="m" font-size="11">2s</text>
+<line x1="670" y1="97" x2="670" y2="104" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<text x="670" y="118" class="m" font-size="11">4s</text>
+<rect x="214" y="84" width="12" height="12" rx="6" class="k co"/>
+<rect x="214" y="70" width="12" height="12" rx="6" class="k co"/>
+<rect x="214" y="56" width="12" height="12" rx="6" class="k co"/>
+<rect x="214" y="42" width="12" height="12" rx="6" class="k co"/>
+<rect x="364" y="84" width="12" height="12" rx="6" class="k co"/>
+<rect x="364" y="70" width="12" height="12" rx="6" class="k co"/>
+<rect x="364" y="56" width="12" height="12" rx="6" class="k co"/>
+<rect x="364" y="42" width="12" height="12" rx="6" class="k co"/>
+<rect x="664" y="84" width="12" height="12" rx="6" class="k co"/>
+<rect x="664" y="70" width="12" height="12" rx="6" class="k co"/>
+<rect x="664" y="56" width="12" height="12" rx="6" class="k co"/>
+<rect x="664" y="42" width="12" height="12" rx="6" class="k co"/>
+<text x="30" y="140" class="a fg">백오프 + 풀 지터: 시간축에 퍼진다</text>
+<line x1="60" y1="215" x2="700" y2="215" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="220" y1="212" x2="220" y2="219" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<text x="220" y="233" class="m" font-size="11">1s</text>
+<line x1="370" y1="212" x2="370" y2="219" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<text x="370" y="233" class="m" font-size="11">2s</text>
+<line x1="670" y1="212" x2="670" y2="219" stroke="#768390" stroke-opacity=".75" stroke-width="1.5"/>
+<text x="670" y="233" class="m" font-size="11">4s</text>
+<rect x="124" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="199" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="259" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="319" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="394" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="469" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="529" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="574" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="634" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="694" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="229" y="199" width="12" height="12" rx="6" class="k cg"/>
+<rect x="499" y="199" width="12" height="12" rx="6" class="k cg"/>
+</svg>

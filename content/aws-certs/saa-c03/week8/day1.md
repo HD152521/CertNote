@@ -121,6 +121,8 @@ KMS 키는 기본적으로 region-bound다. 한 region에서 만든 키는 다�
 
 이 문제를 풀기 위해 AWS는 2021년 6월 **Multi-Region Keys** 를 출시했다. Multi-Region Keys는 같은 key material을 여러 region에 복제하되 각 region에서는 같은 keyId(접두사 `mrk-`)로 보이게 만든 키다. us-east-1에서 암호화한 데이터를 ap-northeast-2의 동일 keyId로 복호화할 수 있고, 정책도 각 region에서 독립적으로 관리할 수 있다. 단 key material은 동기 복제되므로 한 region의 회전이 다른 region에도 자동 적용된다.
 
+![Multi-Region Key는 Primary 키의 키 재료를 다른 리전의 Replica 키로 동기화해 같은 키 ID를 쓰며, 키 정책은 리전별로 독립이라 복제된 데이터를 B 리전에서 바로 복호화할 수 있다.](/diagrams/saa-c03-w8-multi-region-keys.svg)
+
 크로스 계정 사용 시에는 키 정책과 IAM 정책 양쪽에서 명시적 허용이 필요하다. 키 소유 계정의 키 정책에 `"Principal":"AWS":"arn:aws:iam::222:root"`로 다른 계정 root를 허용하고, 다른 계정에서는 IAM Role/User에 `kms:Decrypt` 권한을 부여한다. 두 정책의 교집합만 실제 권한이 된다.
 
 ```

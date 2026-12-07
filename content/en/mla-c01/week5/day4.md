@@ -180,6 +180,8 @@ Fold2: [train][valid][train][train][train]
 - **Stratified k-fold**: each fold keeps the class proportions — important for imbalanced classification.
 - **Time-series data**: you must use a time-series split that validates on the future (keeping the past→future order) to prevent future leakage. Random k-fold is unsuitable for time series.
 
+![k-fold rotates the validation chunk, while time-series split trains on the past and validates on the next chunk.](/diagrams/en/mla-c01-w5-kfold-vs-timeseries.svg)
+
 ```python
 from sklearn.model_selection import StratifiedKFold, TimeSeriesSplit, cross_val_score
 

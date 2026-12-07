@@ -79,6 +79,8 @@ First, **Metric Filter** detects patterns (like `ERROR`) in log text and turns o
 
 Second, **EMF (Embedded Metric Format)** reverses direction. Applications output logs in a promised JSON structure, and CloudWatch parses that JSON to *automatically extract metrics*. No need to call `PutMetricData` separately.
 
+![Two paths from log to alarm: count a log pattern with a metric filter, or extract metrics from EMF JSON](/diagrams/en/dva-c02-w10-log-to-metric.svg)
+
 ```python
 import json
 print(json.dumps({

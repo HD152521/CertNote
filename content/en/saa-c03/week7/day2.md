@@ -64,6 +64,8 @@ By the book, you'd separate topics per event type. Order events, payment events,
 
 **Subscription Filter Policy** (launched 2018) solves this. Publish several kinds of events to a single topic, but each subscription declares "the conditions for the messages I want to receive" as a JSON policy. SNS filters at publish time and pushes only to matching subscriptions. Subscribers receive only the events they care about, reducing processing cost, and the topic count shrinks, simplifying management.
 
+![Three messages are checked against three subscription filter policies (A needs order_placed and premium, B needs amount of at least 100000, C accepts anything but refund) and only matching subscriptions receive them.](/diagrams/en/saa-c03-w7-sns-filter.svg)
+
 ```json
 // Message attributes the publisher sends
 "MessageAttributes": {

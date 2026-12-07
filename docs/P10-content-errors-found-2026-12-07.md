@@ -89,3 +89,26 @@ sap-c02 w1-iam-eval-layers, sap-c02 w8-sf-standard-vs-express, dop-c02 w8-stacks
 
 ## 구현 시 주의 (그림 관련)
 - `dop-c02-w10-active-vs-passive.svg`, `sap-c02-w9-redshift-diststyle.svg`, `sap-c02-w14-dr-strategies-spectrum.svg` 등 한국어 글자가 있는 기존 그림은 `public/diagrams/en/` 영어판이 없다. 영어 일차 페이지가 이 그림을 가리키면 영어 페이지에 한글이 보인다(#117 과 같은 종류). 이번 라운드의 새 그림은 영어 페이지가 가리키는 모든 링크를 점검해 한글 그림 노출이 없음을 확인했다.
+
+## 3차 라운드 추가 발견 (에이전트 보고, 공식 문서 재확인 전 — 본문은 고치지 않음)
+
+| 위치 | 의심 내용 | 확신 |
+|---|---|---|
+| soa-c02 week7/day2.md:40-60 | AppSpec 훅 목록에서 Block/AllowTraffic 훅 위치·"Blue-Green만" 표기가 공식 문서와 다름 | 높음 |
+| soa-c02 week10/day3.md:55 | Aurora 쿼럼 "읽기 4/6, 쓰기 3/6" — 실제는 쓰기 4/6, 읽기 3/6 | 중간 |
+| soa-c02 week2/day2.md:28 | PutLogEvents 시퀀스 토큰이 현재도 필요한 것처럼 서술(2023년 변경) | 중간 |
+| soa-c02 week8/day3.md:134 | PrivateLink 서비스 앞단에 ALB 지원 서술 — NLB/GWLB 기준 확인 필요 | 낮음 |
+| dop-c02 week6/day3.md:295 | Pod Identity 신뢰 주체 `eks.amazonaws.com` → `pods.eks.amazonaws.com` 의심 | 중간 |
+| saa-c03 week6/day2.md:91-97 | 인증기 표가 Cognito=REST, JWT=HTTP로만 한정(HTTP API도 JWT로 Cognito 토큰 가능) | 중간 |
+| saa-c03 week10/day1.md | Graviton "40% 저렴" — 공식은 "최대 40% 가격 대비 성능" | 중간 |
+| saa-c03 week7/day1.md:14 | Standard vs FIFO 처리량·가격 수치 미검증 | 낮음 |
+| saa-c03 week5/day4.md:82 | "Cluster Mode Disabled 최대 250GB"는 노드 크기에 따라 다름 | 낮음 |
+| sap-c02 week3/day2.md:122-131 | Direct Connect Development "99% SLA + VPN 백업" 수치 미검증 | 낮음 |
+| sap-c02 week5/day4.md:9-20 | 헬스체커 "18% 이상" → 공식은 "18% 초과" 가능성 | 낮음 |
+| sap-c02 week6/day4.md:31-38 | 제목 "5단계"인데 목록은 6단계 | 중간 |
+| dva-c02 week6/day4 (~12) | DynamoDB 트랜잭션 "2PC로 항목 잠금" 서술은 문서화된 내용이 아님 | 낮음 |
+| dva-c02 week7/day1 | Multi-AZ "60-120초", "10-15% 페널티" 출처 없음 | 낮음 |
+| dva-c02 week11/day3 (~66) | Firehose "최소 60초 버퍼" — 0초 버퍼 지원으로 낡았을 수 있음 | 중간 |
+| dva-c02 week4/day3 (~329) | API Gateway 스로틀링 계층 순서가 공식과 다를 수 있음 | 낮음 |
+| mla-c01 week2/day1 | Kinesis Data Firehose/Analytics 옛 이름(현재 Amazon Data Firehose / Managed Service for Apache Flink) | 중간 |
+| dea-c01 week3/day4 en | 영어판만 SNS 이메일을 언급(ko와 불일치) | 낮음 |

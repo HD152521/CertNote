@@ -86,6 +86,8 @@ env.getCheckpointConfig()
 
 Periodically, checkpoints snapshot all operator state consistently and persist to durable storage (auto-managed S3 in Managed Flink). On failure, state recovers from the last checkpoint, and the source (Kinesis) offset rewinds to that point for replay. This is the foundation of **Exactly-Once** semantics.
 
+![Flink saves periodic state snapshots and, after a failure, restores state from the last checkpoint and rewinds the source offset to reprocess](/diagrams/en/dea-c01-w3-flink-checkpoint-recovery.svg)
+
 > 💡 **Related theory**: Flink's checkpoint is a variant of the **Chandy-Lamport distributed snapshot algorithm** from 1985. Special markers called "barriers" are injected into the stream, and operator state is recorded as each barrier passes through. The snapshot at the moment all operators process the same barrier is globally consistent. This algorithm lets you take consistent snapshots without halting the stream.
 
 ## Real-Time Transformation: Simple Mapping to Stream Joins

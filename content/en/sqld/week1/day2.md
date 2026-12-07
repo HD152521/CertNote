@@ -85,6 +85,8 @@ If a schema is "the layers for viewing a finished database," then the modeling s
                          looks like)             the DBMS)
 ```
 
+![From conceptual to logical to physical modeling, abstraction drops and the model gets closer to a specific DBMS](/diagrams/en/sqld-w1-modeling-stages.svg)
+
 - Going from conceptual → logical → physical, things become **more concrete** and closer to a specific DBMS.
 - A logical model is not yet tied to a specific DBMS. That is why you can build a physical model from the same logical model, whether for Oracle or another DBMS.
 - Normalization is the work of the logical modeling stage. **Denormalization**, which deliberately allows duplication for performance, is mainly considered in the physical modeling stage (covered in Week 2).

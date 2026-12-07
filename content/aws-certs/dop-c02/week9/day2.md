@@ -38,6 +38,8 @@ State Manager가 자주 쓰는 표준 Document는 몇 가지로 정해져 있다
 | `AWS-GatherSoftwareInventory` | Inventory 수집 활성화 |
 | `AWS-UpdateSSMAgent` | 에이전트 자체 자동 업데이트 |
 
+![Association 이 문서·대상·스케줄을 묶어 인스턴스에 반복 적용하고 드리프트를 되돌리며 결과를 Compliance 에 보고하는 루프](/diagrams/dop-c02-w9-state-manager-loop.svg)
+
 ## Inventory — fleet의 소프트웨어 지형 수집
 
 Inventory는 fleet의 "지형도"를 그린다. 각 인스턴스에 어떤 OS가 깔려 있고, 어떤 애플리케이션과 버전이 설치돼 있고, 어떤 서비스가 돌고 있고, 네트워크 인터페이스가 어떻게 구성돼 있는지를 자동 수집한다. 수집 자체는 State Manager Association으로 켠다 — Inventory도 결국 "이 인스턴스의 정보를 30분마다 수집한다"는 desired state다.

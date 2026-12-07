@@ -89,6 +89,8 @@ ORDER BY gb DESC
 LIMIT 10;
 ```
 
+![Flow Log 를 VPC, 서브넷, ENI 단위로 만들고 CloudWatch Logs, S3, Data Firehose 로 메타데이터를 보내는 구조](/diagrams/soa-c02-w8-flowlogs-attach.svg)
+
 ## Logs Insights 쿼리 패턴 — 운영자가 매일 쓰는 5개
 
 운영 환경에서 반복적으로 쓰는 쿼리가 있다. 대부분 다음 다섯 패턴 안에 들어간다.

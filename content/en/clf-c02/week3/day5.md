@@ -286,6 +286,8 @@ This is the order to use when all four options look plausible.
 
 Step 3 is not a cure-all, but because the questions are meant to check "what becomes easier when you use AWS," it works as a useful default.
 
+![Three steps: decide what the situation is about, find the decisive word inside that group, and if still tied pick the option with the least operational burden.](/diagrams/en/clf-c02-w3-pick-flow.svg)
+
 Let us tie together how this week's services are used as one scene. A delivery app piles incoming orders into **SQS** so the payment service processes them in order, and sends the results out through **SNS** to the notification, settlement, and dispatch systems at the same time. Order data goes into **DynamoDB**, and aggregates for settlement go into **Redshift**. The overall state is watched with **CloudWatch**, and when load rises, an alarm wakes **Auto Scaling**. **CloudTrail** catches who changed a setting, and **Config** catches rule violations. And this whole setup can be rebuilt from a single **CloudFormation** template. Rather than memorizing individual services, remembering each one's place within a scene like this lasts longer.
 
 ## Wrap-Up

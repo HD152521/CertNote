@@ -61,6 +61,8 @@ Multiple endpoints exist for this architecture. **Cluster Endpoint** always poin
 
 > 💡 **Related Theory**: Aurora's quorum replication uses distributed consensus theory's **quorum systems** directly. With N replicas, set write quorum W and read quorum R such that `W + R > N` ensures read and write sets intersect, always reading latest. Aurora sets N=6, W=4, R=3, satisfying `4+3 > 6`—with this margin one AZ (2 replicas) completely dies yet 4 remain to meet write quorum, plus 1 more dies and reads still work. The number 6 is reverse-engineered from goal "survive complete AZ failure + 1 additional replica failure simultaneously." Distributed DBs like Dynamo, Cassandra use identical quorum tuning math.
 
+![The Aurora writer and readers share one cluster volume that keeps six copies of the data across three Availability Zones](/diagrams/soa-c02-w10-aurora-storage.svg)
+
 ## Aurora Global Database—Surviving Region Failure in Under 1 Minute
 
 Cross-Region Read Replica provides region DR but with instance-level async replication, large lag and sluggish failover. **Aurora Global Database** solves this via storage-layer replication. With 1 Primary Region + up to 10 Secondary Regions, Primary changes flow via **dedicated replication infra** to Secondary regions' storage. Since storage replicates across regions (not instances), typically achieves **RPO of seconds, RTO of minutes**.

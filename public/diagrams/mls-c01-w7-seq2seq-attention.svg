@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="qattentiont qattentiond">
+<title id="qattentiont">어텐션의 가중합</title>
+<desc id="qattentiond">디코더의 현재 상태와 인코더 은닉 상태의 유사도로 가중치(0.1, 0.2, 0.7)를 정해 가중합을 컨텍스트로 쓰고 출력 토큰을 만든다.</desc>
+<defs><marker id="qattention6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="qattention8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">어텐션: 출력 시점마다 입력의 어디를 볼지 가중치로 정한다</text>
+<rect x="65" y="52" width="90" height="30" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="110" y="71.0" text-anchor="middle">I</text>
+<rect x="65" y="104" width="90" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="110" y="123.0" text-anchor="middle">h1</text>
+<path d="M110 82L110 104" stroke="#768390" stroke-width="1.2" fill="none"/>
+<path d="M110 134L250 180" stroke="#f0a35e" stroke-width="1.5" fill="none" opacity="0.85"/>
+<text class="t" x="100" y="158" text-anchor="end">0.1</text>
+<rect x="205" y="52" width="90" height="30" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="250" y="71.0" text-anchor="middle">am</text>
+<rect x="205" y="104" width="90" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="250" y="123.0" text-anchor="middle">h2</text>
+<path d="M250 82L250 104" stroke="#768390" stroke-width="1.2" fill="none"/>
+<path d="M250 134L250 180" stroke="#f0a35e" stroke-width="2.5" fill="none" opacity="0.85"/>
+<text class="t" x="240" y="158" text-anchor="end">0.2</text>
+<rect x="345" y="52" width="90" height="30" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="390" y="71.0" text-anchor="middle">happy</text>
+<rect x="345" y="104" width="90" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="390" y="123.0" text-anchor="middle">h3</text>
+<path d="M390 82L390 104" stroke="#768390" stroke-width="1.2" fill="none"/>
+<path d="M390 134L250 180" stroke="#f0a35e" stroke-width="7" fill="none" opacity="0.85"/>
+<text class="t" x="400" y="158">0.7</text>
+<text class="m" x="20" y="100">인코더</text>
+<rect x="150" y="182" width="200" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="250" y="204.0" text-anchor="middle">가중합 = 이번 시점의 컨텍스트</text>
+<rect x="520" y="104" width="214" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="627" y="128.0" text-anchor="middle">디코더 현재 상태 (query)</text>
+<path d="M520 124H440" stroke="#6cb6ff" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#qattention6cb6ff)"/>
+<text class="m" x="480" y="116" text-anchor="middle">유사도</text>
+<rect x="520" y="182" width="214" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="627" y="204.0" text-anchor="middle" style="fill:#8ddb8c">디코더 → 출력 토큰</text>
+<path d="M352 200H517" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#qattention8ddb8c)"/>
+<text class="m" x="20" y="246">고정 길이 컨텍스트 하나로 압축할 때 생기는 병목을 줄인다.</text>
+</svg>

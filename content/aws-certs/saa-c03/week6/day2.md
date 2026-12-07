@@ -149,6 +149,8 @@ REST API에서 응답 캐싱을 활성화하면 API Gateway가 응답을 TTL 동
 
 VPC Link는 API Gateway가 VPC 내부의 백엔드 서비스를 호출하는 연결이다. 인터넷을 거치지 않고 AWS 프라이빗 네트워크를 통해 VPC 안의 NLB(REST API. 2025-11부터 내부 ALB도 직접 연결 가능), ALB 또는 NLB(HTTP API)를 통해 ECS, EC2, 자체 서버 등을 호출한다.
 
+![공개 API는 API Gateway에서 VPC Link를 거쳐 VPC 안의 NLB 또는 ALB와 ECS·EC2로 이어지고, Private API는 VPC 안의 호출자가 인터페이스 엔드포인트를 통해서만 접근한다.](/diagrams/saa-c03-w6-vpc-link.svg)
+
 ```
 [REST API + VPC Link (NLB)]
 Internet → API GW → VPC Link → NLB → ECS/EC2 (Private VPC)

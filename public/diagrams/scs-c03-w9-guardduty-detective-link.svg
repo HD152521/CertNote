@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="tectivelink dectivelink">
+<title id="tectivelink">GuardDuty findings grouped by Detective around shared entities</title>
+<desc id="dectivelink">Several GuardDuty findings that share an entity such as an IP address or an IAM role are linked in the Detective behavior graph and presented as one finding group, so an analyst investigates a single campaign instead of many separate alerts.</desc>
+<defs><marker id="moectivelink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="mbectivelink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="278" rx="8"/>
+<rect class="box" x="20" y="30" width="230" height="50" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="135" y="60" text-anchor="middle">Finding: unusual API call</text>
+<path class="a" d="M250 55 L318 70" stroke="#f0a35e" marker-end="url(#moectivelink)"/>
+<rect class="box" x="20" y="100" width="230" height="50" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="135" y="130" text-anchor="middle">Finding: odd credential use</text>
+<path class="a" d="M250 125 L318 110" stroke="#f0a35e" marker-end="url(#moectivelink)"/>
+<rect class="box" x="20" y="170" width="230" height="50" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="135" y="200" text-anchor="middle">Finding: mining DNS query</text>
+<path class="a" d="M250 195 L318 150" stroke="#f0a35e" marker-end="url(#moectivelink)"/>
+<rect class="box" x="320" y="50" width="170" height="110" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="405" y="93" text-anchor="middle">Detective graph</text>
+<text class="m" x="405" y="110" text-anchor="middle">shared entity:</text>
+<text class="m" x="405" y="127" text-anchor="middle">same role / IP</text>
+<path class="a" d="M490 105 H548" stroke="#6cb6ff" marker-end="url(#mbectivelink)"/>
+<rect class="box" x="550" y="60" width="190" height="90" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="645" y="93" text-anchor="middle">Finding group</text>
+<text class="m" x="645" y="110" text-anchor="middle">one investigation</text>
+<text class="m" x="645" y="127" text-anchor="middle">one campaign</text>
+<text class="m" x="20" y="255" text-anchor="start">GuardDuty detects. Detective supplies context and correlation.</text>
+</svg>

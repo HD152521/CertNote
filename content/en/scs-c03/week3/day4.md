@@ -201,6 +201,8 @@ The third item is a frequently misunderstood point. The endpoint policy is **a f
 
 If you attach only `aws:SourceVpce` to the bucket policy, **it blocks all other access**, which can cut off even CloudFront and other service integrations. Also, the VPC Endpoint policy, bucket policy, and IAM policy are **evaluated as an AND** — if any one of the three denies, it is denied, and all must allow for it to be allowed. So narrowing the endpoint policy too much often causes incidents in which even legitimate traffic is cut off. The default endpoint policy is "full access," and when narrowing, verify step by step.
 
+![The three gates an S3 request through a VPC endpoint must pass: IAM policy, endpoint policy and resource policy (all must allow, an explicit Deny wins)](/diagrams/scs-c03-w3-endpoint-three-gates.svg)
+
 ## The Order for Narrowing Down "EC2 Can't Reach S3"
 
 Introducing endpoints increases the points of failure. The network layer and policy layer overlap, so digging without an order takes double the time. If you fix the order below, the causes eliminated at each step become clear.

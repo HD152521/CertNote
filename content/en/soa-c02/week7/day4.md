@@ -163,6 +163,8 @@ Stopped EC2 no compute billing, EBS only (GB·month), cost-effective. `pool-stat
 
 `ReuseOnScaleIn=true` interesting. Scale-in returns instance to Warm Pool vs terminating. Next scale-out reuses faster. Disk state remains—app must idempotent.
 
+![Pre-initialized warm pool instances move into the group on scale out to avoid a cold start, and with ReuseOnScaleIn they return to the pool on scale in](/diagrams/soa-c02-w7-warm-pool.svg)
+
 ## Lifecycle Hook: Graceful Shutdown Standard
 
 ASG Lifecycle Hook grants external system intervention during instance start/stop. Active hook pauses instance `Pending:Wait` or `Terminating:Wait`, continues after `complete-lifecycle-action` API or timeout.

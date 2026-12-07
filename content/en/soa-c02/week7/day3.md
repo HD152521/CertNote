@@ -90,6 +90,8 @@ aws autoscaling start-instance-refresh \
 
 > 🔍 **Deeper Dive**: Instance Refresh internally leverages Lifecycle Hooks. Terminating existing instance pauses at `Terminating:Wait`, new instance at `Pending:Wait`. During hooks, ops simultaneously CodeDeploy code deployment or precisely synchronize ALB Target Group transitions. AWS re:Invent 2020 COM301 session detailed.
 
+![After a new launch template version points to the new AMI, start-instance-refresh replaces instances in batches while keeping minimum healthy capacity, with optional checkpoints](/diagrams/soa-c02-w7-instance-refresh.svg)
+
 ## DLM: Not Backup, EBS Snapshot Lifecycle
 
 Data Lifecycle Manager (DLM) name-ambiguous—mistaken as "AWS Backup old version." Actually **EBS Snapshot and EBS-backed AMI exclusive auto-creation/cleanup tool**. AWS Backup broadly covers RDS, DynamoDB, EFS, FSx, S3, Storage Gateway; DLM narrow, light, EBS-specialized.

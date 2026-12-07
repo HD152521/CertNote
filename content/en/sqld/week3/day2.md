@@ -21,6 +21,8 @@ SQLD function questions first split on "how many rows go in and how many come ou
 - Single-row functions can be **nested**. The inner result becomes the input of the outer function, as in `UPPER(SUBSTR(ENAME, 1, 3))`.
 - Multi-row functions (aggregate functions) are covered in detail in Week 4.
 
+![A single-row function returns one result per row, a multi-row function one result for many rows, and mixing them raises ORA-00937](/diagrams/en/sqld-w3-single-vs-multi-row.svg)
+
 Mixing the two kinds in one SELECT causes an error because the row counts don't match. You can't place a 14-row result next to a 1-row result.
 
 ```sql

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="ovsfewshott ovsfewshotd">
+<title id="ovsfewshott">Zero-shot 과 Few-shot</title>
+<desc id="ovsfewshotd">제로샷은 지시만 주고, 퓨샷은 답의 본보기 몇 개를 먼저 보여 준다. 두 경우 모두 모델 가중치는 바뀌지 않는다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Zero-shot</text>
+<text class="t" x="400" y="34">Few-shot</text>
+<rect x="20" y="48" width="350" height="142" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="390" y="48" width="350" height="142" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="36" y="76">감정을 긍정/부정 중 하나로 답하라.</text>
+<text class="m" x="36" y="100">문장: "이 영화 정말 최고였어!"</text>
+<text class="m" x="36" y="124">감정: ?</text>
+<text class="t" x="36" y="160">예시 0개, 지시만 준다</text>
+<text class="m" x="406" y="76">"음식이 형편없었다" → 부정</text>
+<text class="m" x="406" y="100">"서비스가 친절했다" → 긍정</text>
+<text class="m" x="406" y="124">"이 영화 정말 최고였어!" → ?</text>
+<text class="t" x="406" y="160">본보기 몇 개를 먼저 보여 준다</text>
+<rect x="20" y="208" width="720" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="380" y="232.0" text-anchor="middle">모델 가중치는 바뀌지 않고, 예시는 대화가 끝나면 사라진다 (In-Context Learning)</text>
+</svg>

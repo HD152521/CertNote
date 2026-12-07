@@ -159,6 +159,8 @@ PrivateLink's decisive advantage: **CIDR conflict irrelevance**. Consumer VPC `1
 
 > 📚 **Case Study**: Large SaaS like Snowflake, MongoDB Atlas, Confluent Cloud all connect customer VPCs via PrivateLink. Previously they either accessed via Internet or used VPC Peering per customer — the latter required CIDR conflict negotiation per customer, making operations hellish. Post-PrivateLink, "create one Endpoint Service, add customer account ID to whitelist" became standard. As of 2024, the PrivateLink catalog lists thousands of services (AWS Marketplace SaaS integration standard).
 
+![A provider registers an endpoint service in front of its NLB and lists allowed principals, and each consumer VPC connects through an interface endpoint with a private IP](/diagrams/soa-c02-w8-privatelink.svg)
+
 ## Endpoint Policy — Final Safety Net
 
 Both Gateway and Interface Endpoints have **Endpoint Policy**. Same JSON format as IAM Policy, but restricts "which API calls are possible through this endpoint."

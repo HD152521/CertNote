@@ -93,6 +93,8 @@ Account C bill            └─ Account C ─┘   (combined discounts + shared
 
 **To use an analogy, it is a family bundle plan.** If four family members each activate a phone on their own, there are four plans and four bills. Bundled together, there is one bill, and above all, **thanks to the combined usage you move up to a bracket that is better than when each used alone**. This is exactly what consolidated billing does.
 
+![Usage from member accounts A, B and C flows to the management (payer) account and becomes one invoice, giving a single bill, pooled volume discounts and commitment sharing, while permissions and isolation stay per account.](/diagrams/en/clf-c02-w5-consolidated-billing.svg)
+
 Here is a picture of why the second benefit, combined volume discounts, arises. In tiered pricing where the unit price falls the more you use, if usage is scattered into small pieces, no one gets out of the lower bracket.
 
 ```

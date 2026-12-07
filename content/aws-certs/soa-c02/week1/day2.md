@@ -172,6 +172,8 @@ GitHub Actions에서 AWS에 배포할 때 access key를 secret에 박는 게 표
 
 EKS IRSA(IAM Roles for Service Accounts)는 같은 메커니즘이다. EKS 클러스터가 OIDC provider 역할을 하고, Kubernetes ServiceAccount에 매핑된 IAM Role을 Pod이 assume한다. Pod 안의 토큰 마운트 경로(`/var/run/secrets/eks.amazonaws.com/serviceaccount/token`)에서 OIDC JWT를 읽고 `AssumeRoleWithWebIdentity`로 자격증명을 받는다. AWS SDK가 이 흐름을 자동 처리(`webIdentityTokenFile` 환경변수). 2023년부터 **Pod Identity**라는 더 단순한 메커니즘도 나왔는데, 이건 OIDC 대신 EKS Pod Identity Agent를 사용해 IMDS-like 인터페이스로 자격증명을 제공한다. IRSA는 cluster-OIDC 페더레이션, Pod Identity는 EKS native — 둘은 공존 가능.
 
+![AssumeRole, AssumeRoleWithSAML, AssumeRoleWithWebIdentity 세 호출의 호출자가 각각 IAM 주체, SAML IdP 사용자, OIDC 토큰 보유자이고 모두 임시 자격 증명을 돌려받는 구조](/diagrams/soa-c02-w1-sts-assume-role.svg)
+
 ## 운영자가 알아야 할 IAM 모범 사례 10가지
 
 1. **루트 계정은 일상 사용 금지**: MFA 강제, access key 삭제, 1년에 1-2번 청구·계정 폐쇄 등에만 사용

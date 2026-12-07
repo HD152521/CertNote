@@ -68,6 +68,8 @@ Practical Usage: Approximately 8~10Gbps (considering ECMP hash unevenness)
 
 > 🎯 **Scenario**: A media streaming company transfers 100GB of rendering results every night from on-premises rendering farm to AWS S3. Current single VPN connection maxes out 2.5Gbps but transfer time is too long. DX takes months to provision. Quick solution: migrate to TGW and configure 4 VPN connections with ECMP for theoretically 10Gbps expansion. Additional cost from 4 VPN connection hourly charges is much faster than DX provisioning time.
 
+![Four VPN connections with two tunnels each terminate on one Transit Gateway with ECMP, and flows are spread by a 5-tuple hash](/diagrams/sap-c02-w3-tgw-ecmp-vpn.svg)
+
 ## Accelerated Site-to-Site VPN: Leveraging Global Backbone
 
 Regular Site-to-Site VPN uses public internet paths from on-premises router through the internet to AWS VPN endpoint. From Korea to us-east-1 VPN endpoint through numerous ISP hops creates unstable latency.

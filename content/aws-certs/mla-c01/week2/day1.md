@@ -94,6 +94,8 @@ firehose.put_record(
                                  └──> [Firehose] ──버퍼링──> [S3 데이터 레이크]
 ```
 
+![프로듀서가 Kinesis Data Streams 로 보내면 여러 소비자가 각자 오프셋으로 읽거나 Firehose 가 버퍼링해 코드 없이 S3 에 적재한다.](/diagrams/mla-c01-w2-kinesis-ingest.svg)
+
 KDS는 **샤드(shard)** 단위로 처리량을 정한다. 샤드 하나당 쓰기 1MB/s(또는 1,000 레코드/s), 읽기 2MB/s. 처리량이 부족하면 샤드를 늘려야(resharding) 한다. 반면 Firehose는 서버리스라 샤드 관리가 없는 대신, "실시간"이 아니라 버퍼링된 "near-real-time"이다.
 
 Kinesis는 분산 로그(distributed log) 추상화를 따른다. 같은 패러다임의 오픈소스가 Apache Kafka다. 핵심은 데이터를 **append-only 로그**에 순서대로 쓰고, 여러 소비자가 각자의 오프셋(체크포인트)을 들고 독립적으로 읽는 것이다. 이 덕분에 한 스트림을 실시간 대시보드와 ML 피처 파이프라인이 동시에 소비할 수 있다.

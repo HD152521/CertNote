@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="checkpointt checkpointd">
+<title id="checkpointt">Spot 중단과 체크포인트 재개</title>
+<desc id="checkpointd">Spot 인스턴스가 회수되면 새 인스턴스가 S3 에 저장된 마지막 체크포인트를 읽어 이어서 학습한다.</desc>
+<defs><marker id="checkpoint8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Spot 중단 후 체크포인트에서 이어 학습</text>
+<rect x="30" y="70" width="300" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="40" y="92">인스턴스 1</text>
+<path d="M170 70L170 104" stroke="#8ddb8c" stroke-width="2" fill="none"/>
+<path d="M230 70L230 104" stroke="#8ddb8c" stroke-width="2" fill="none"/>
+<path d="M290 70L290 104" stroke="#8ddb8c" stroke-width="2" fill="none"/>
+<rect x="330" y="70" width="60" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="360" y="91.0" text-anchor="middle" style="fill:#f0a35e">X</text>
+<text class="m" x="360" y="124" text-anchor="middle">회수</text>
+<rect x="390" y="70" width="60" height="34" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="420" y="92" text-anchor="middle">대기</text>
+<rect x="450" y="70" width="280" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="590" y="92" text-anchor="middle">인스턴스 2: 마지막 체크포인트부터</text>
+<rect x="70" y="170" width="240" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="190" y="187.5" text-anchor="middle">S3 checkpoint_s3_uri</text>
+<text class="m" x="190" y="204.5" text-anchor="middle">주기적으로 저장</text>
+<path d="M170 108L176 166" stroke="#8ddb8c" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#checkpoint8ddb8c)"/>
+<path d="M230 108L218 166" stroke="#8ddb8c" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#checkpoint8ddb8c)"/>
+<path d="M290 108L260 166" stroke="#8ddb8c" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#checkpoint8ddb8c)"/>
+<path d="M312 192H470V108" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#checkpoint8ddb8c)"/>
+<text class="m" x="480" y="170">재시작 시 읽어 이어받음</text>
+<text class="m" x="20" y="248">max_wait ≥ max_run (Spot 대기 시간 포함)</text>
+</svg>

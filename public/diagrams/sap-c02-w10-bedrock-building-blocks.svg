@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 295" width="760" height="295" role="img" aria-labelledby="tdingblocks ddingblocks">
+<title id="tdingblocks">Bedrock Agents, Knowledge Bases and Guardrails working together</title>
+<desc id="ddingblocks">An app calls an Agent, which plans multi-step work, calls your tool APIs and retrieves documents from a Knowledge Base backed by a vector store, then a foundation model generates the answer. Guardrails filter both the input and the output.</desc>
+<defs><marker id="mbdingblocks" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mgdingblocks" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="293" rx="8"/>
+<rect x="160" y="25" width="415" height="225" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text class="m" x="172" y="244" text-anchor="start" style="fill:#f0a35e">Guardrails: filter input and output</text>
+<rect class="box" x="20" y="110" width="110" height="60" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="75" y="145" text-anchor="middle">Your app</text>
+<rect class="box" x="180" y="50" width="170" height="60" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="265" y="76.5" text-anchor="middle">Agents</text>
+<text class="m" x="265" y="93.5" text-anchor="middle">multi-step + tool use</text>
+<rect class="box" x="180" y="150" width="170" height="60" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="265" y="176.5" text-anchor="middle">Knowledge Bases</text>
+<text class="m" x="265" y="193.5" text-anchor="middle">managed RAG</text>
+<rect class="box" x="420" y="100" width="130" height="60" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="485" y="126.5" text-anchor="middle">Foundation</text>
+<text class="m" x="485" y="143.5" text-anchor="middle">model</text>
+<rect class="box" x="600" y="40" width="140" height="60" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="670" y="66.5" text-anchor="middle">Tools / APIs</text>
+<text class="m" x="670" y="83.5" text-anchor="middle">your systems</text>
+<rect class="box" x="600" y="150" width="140" height="60" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="670" y="176.5" text-anchor="middle">Vector store</text>
+<text class="m" x="670" y="193.5" text-anchor="middle">embeddings</text>
+<path class="a" d="M130 128 L178 95" stroke="#6cb6ff" marker-end="url(#mbdingblocks)"/>
+<path class="a" d="M265 112 V148" stroke="#6cb6ff" marker-end="url(#mbdingblocks)"/>
+<path class="a" d="M350 70 H598" stroke="#6cb6ff" marker-end="url(#mbdingblocks)"/>
+<path class="a" d="M350 180 H598" stroke="#6cb6ff" marker-end="url(#mbdingblocks)"/>
+<path class="a" d="M350 100 L418 120" stroke="#6cb6ff" marker-end="url(#mbdingblocks)"/>
+<path class="a" d="M485 162 V268 H75 V172" stroke="#8ddb8c" marker-end="url(#mgdingblocks)"/>
+<text class="m" x="250" y="284" text-anchor="start">response</text>
+</svg>

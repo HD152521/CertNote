@@ -40,6 +40,8 @@ AWS Glue is an **Apache Spark-based ETL service where you do not manage servers 
 - **DynamicFrame** — Glue's extension of the Spark DataFrame. Useful for handling data with irregular schemas.
 - **Glue DataBrew** — A separate tool for building cleansing recipes visually without code. The no-code option for data preparation.
 
+![A crawler registers the schema in the Data Catalog, then an ETL job reads from it, transforms the data and writes training-ready Parquet to S3.](/diagrams/en/mls-c01-w2-glue-etl-flow.svg)
+
 ```python
 # Skeleton of a Glue PySpark ETL job
 import sys

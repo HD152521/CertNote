@@ -72,6 +72,8 @@ The real value of SQS lies less in "holding messages" than in **"decoupling the 
 
 Thanks to this structure, the systems behind it **can be left at their usual size.** It means you don't need to scale servers up tenfold for the few minutes when traffic jumps several-fold, and that also translates to cost savings.
 
+![Without a queue a burst of requests hits the server directly; with a queue the burst waits in line and the server works at a steady pace.](/diagrams/en/clf-c02-w3-coupling-vs-queue.svg)
+
 ### Standard Queues and FIFO Queues
 
 SQS has two kinds of queues with different characters. Knowing the names is enough, but the distinction itself appears on the exam.
@@ -149,6 +151,8 @@ If you see "notify multiple systems of one event at the same time," "email/SMS n
  My app       ──┼──▶ [Event bus] ──────────────▶              SQS/SNS
  SaaS app     ──┘                                             Step Functions ...
 ```
+
+![Events from AWS services, your app, SaaS apps and schedules enter an event bus, and rules filter on their content and route them to Lambda, SQS/SNS or Step Functions.](/diagrams/en/clf-c02-w3-eventbridge-flow.svg)
 
 ### How Do SNS and EventBridge Differ?
 

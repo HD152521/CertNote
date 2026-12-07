@@ -38,6 +38,8 @@ Training container ─╳─ all outbound blocked
         └── only uses data that SageMaker pre-downloaded and mounted
 ```
 
+![Default mode, VPC mode and network isolation compared step by step as the traffic path narrows.](/diagrams/en/mla-c01-w9-isolation-levels.svg)
+
 > 💡 **Related theory**: The essence of VPC mode is "pulling the traffic path inside a boundary the customer can control." Once inside the VPC, you can apply all the familiar VPC controls — security groups, NACLs, route tables, VPC endpoints. Isolation begins not with "blocking" but with "gathering traffic where I can see it."
 
 ## VPC Mode Configuration

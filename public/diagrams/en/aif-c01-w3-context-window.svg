@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="textwindowt textwindowd">
+<title id="textwindowt">Context window limit</title>
+<desc id="textwindowd">If history, question and reply together fit within the limit all is well; when they overflow, the oldest content is cut and the model forgets it.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Context window: a limit on input plus output together</text>
+<path d="M620 52L620 192" stroke="#f0a35e" stroke-width="1.8" fill="none" stroke-dasharray="4 3"/>
+<text class="m" x="620" y="46" text-anchor="middle">window limit</text>
+<text class="m" x="60" y="76">Fits</text>
+<rect class="r" x="60" y="82" width="260" height="30" rx="3"/>
+<text class="m" x="66" y="102">history</text>
+<rect class="r" x="320" y="82" width="50" height="30" rx="3"/>
+<text class="m" x="326" y="102">ask</text>
+<rect class="e" x="370" y="82" width="100" height="30" rx="3"/>
+<text class="m" x="376" y="102">reply</text>
+<text class="m" x="60" y="146">Overflows</text>
+<rect class="r" x="60" y="152" width="400" height="30" rx="3"/>
+<text class="m" x="66" y="172">history</text>
+<rect class="r" x="460" y="152" width="50" height="30" rx="3"/>
+<text class="m" x="466" y="172">ask</text>
+<rect class="e" x="510" y="152" width="160" height="30" rx="3"/>
+<text class="m" x="516" y="172">reply</text>
+<rect x="620" y="152" width="50" height="30" fill="none" stroke="#f0a35e" stroke-width="2" stroke-dasharray="4 3"/>
+<text class="m" x="20" y="214">Past the limit, the oldest content is cut and the model "forgets". A chatbot re-sends the history every turn.</text>
+<text class="m" x="20" y="236">More tokens also mean more cost and latency.</text>
+</svg>

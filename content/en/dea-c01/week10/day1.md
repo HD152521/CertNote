@@ -173,6 +173,8 @@ A stem that says "load data into Redshift" has different answers depending on th
 - Why COPY of one large file is slow: a file that cannot be split is read serially by a single slice. It cannot use Redshift's parallelism.
 - The complete form of "hot in Redshift, cold in S3" is to `UNLOAD` old data as Parquet and attach it back with a Spectrum external table.
 
+![Ways into Redshift from S3, Firehose, KDS/MSK and RDS, and ways out through UNLOAD and Spectrum](/diagrams/en/dea-c01-w10-redshift-in-out.svg)
+
 ## Data Lifecycle: Different Expiry Mechanisms for Each Store
 
 | Store | Mechanism | Behavior |

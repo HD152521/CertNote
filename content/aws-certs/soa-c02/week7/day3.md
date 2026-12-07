@@ -90,6 +90,8 @@ aws autoscaling start-instance-refresh \
 
 Instance Refresh는 내부적으로 Lifecycle Hook을 활용한다. 기존 인스턴스를 종료할 때 `Terminating:Wait` 상태로 잠시 멈추고, 새 인스턴스를 띄울 때 `Pending:Wait`로 멈춘다. 이 hook 동안 운영팀이 CodeDeploy로 코드 배포를 동시에 진행하거나, ALB Target Group 전환을 정확히 동기화할 수 있다. AWS re:Invent 2020 COM301 세션에서 자세히 다루는 패턴이다.
 
+![새 AMI 로 Launch Template 새 버전을 만든 뒤 start-instance-refresh 가 최소 정상 비율을 지키며 인스턴스를 배치로 교체하고 체크포인트에서 멈출 수 있는 흐름](/diagrams/soa-c02-w7-instance-refresh.svg)
+
 ## DLM: 백업이 아니라 EBS Snapshot 라이프사이클
 
 Data Lifecycle Manager(DLM)는 이름이 모호해서 "AWS Backup의 옛날 버전"으로 오해된다. 사실은 **EBS Snapshot과 EBS-backed AMI 전용 자동 생성·정리 도구**다. AWS Backup이 RDS·DynamoDB·EFS·FSx·S3·Storage Gateway까지 폭넓게 다루는 반면, DLM은 좁고 가벼우며 EBS에 특화돼 있다.

@@ -216,6 +216,8 @@ ORDER#O001    | STATUS          | status, updatedAt
    Query(PK=PRODUCT#P001, SK begins_with("REVIEW#"))
 ```
 
+![한 테이블에 PK 와 SK 로 섞인 항목을 PK=USER#U001 로 Query 하면 프로필과 주문과 리뷰를 한 번에 읽는다](/diagrams/dva-c02-w6-single-table-design.svg)
+
 Single-Table Design은 RDBMS의 정규화(Normalization)와 반대되는 역정규화(Denormalization) 전략이다. 정규화는 데이터 중복을 줄이고 일관성을 높이지만 JOIN이 필요하다. 역정규화는 데이터 중복을 허용하지만 JOIN 없이 빠른 조회가 가능하다. DynamoDB는 JOIN 자체가 없으므로 역정규화가 필수다. 이 설계 철학은 Google의 Bigtable 논문(2006)에서도 동일하게 나타나며, "store data how you use it"이라는 원칙으로 요약된다.
 
 ## Sparse Index — 조건부 GSI 인덱싱

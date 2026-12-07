@@ -142,6 +142,8 @@ aws ssm register-task-with-maintenance-window \
 
 > ⚠️ **함정**: Patch Group 태그의 키는 정확히 `Patch Group`(공백 포함, 대소문자 정확히)이어야 한다. `PatchGroup`(공백 없음)이나 `patch group`(소문자)으로 붙이면 Patch Manager가 인식하지 못하고, 인스턴스가 default baseline으로 패치되거나 아예 패치 대상에서 빠진다. AWS 문서에 박혀 있는 예약 태그 키라 자유롭게 바꿀 수 없다. "패치가 의도한 baseline 대신 default로 적용된다"는 증상은 거의 항상 이 태그 키 오타다.
 
+![Patch Baseline 이 승인 규칙을, Patch Group 태그가 대상 인스턴스를, Maintenance Window 가 시각을 정하고 Run Command 로 Scan 또는 Install 을 실행하는 흐름](/diagrams/dop-c02-w9-patch-manager-flow.svg)
+
 ## State Manager와 Hybrid Activation — 패치 자동화의 주변부
 
 오늘 주제의 곁가지지만 시험에 함께 묶여 나오는 두 가지가 있다. 하나는 State Manager, 하나는 Hybrid Activation이다.

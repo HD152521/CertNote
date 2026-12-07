@@ -173,6 +173,8 @@ SORTKEY (sale_ts);                    -- 시간 범위 쿼리 가속
 - 큰 파일 하나를 COPY 하는 것이 느린 이유: 분할할 수 없는 파일은 한 슬라이스가 직렬로 읽는다. Redshift 의 병렬성을 쓰지 못한다.
 - "핫은 Redshift, 콜드는 S3"의 완성형은 `UNLOAD`로 오래된 데이터를 Parquet 으로 내보내고 Spectrum 외부 테이블로 이어 붙이는 것이다.
 
+![S3·Firehose·KDS/MSK·RDS 에서 Redshift 로 들어오는 길과 UNLOAD, Spectrum 으로 나가고 조회하는 길](/diagrams/dea-c01-w10-redshift-in-out.svg)
+
 ## 데이터 수명주기: 저장소마다 다른 만료 장치
 
 | 저장소 | 장치 | 동작 |

@@ -68,6 +68,8 @@ ECMP의 트래픽 분산은 **플로우 해시(Flow Hash)** 기반이다. 소스
 
 > 🎯 **시나리오**: 미디어 스트리밍 회사가 온프레미스 렌더링 팜에서 AWS의 S3로 매일 밤 100GB의 렌더링 결과물을 전송한다. 현재 1개 VPN 연결로 최대 2.5Gbps를 사용하지만 전송 시간이 너무 길다. DX는 프로비저닝에 몇 달이 걸린다. 즉시 해결책은 TGW로 마이그레이션하고 VPN 연결 4개를 ECMP로 구성해 이론상 10Gbps까지 확장하는 것이다. 비용은 VPN 연결 4개 시간당 요금이 추가되지만 DX 구축 기간보다 훨씬 빠르다.
 
+![온프레미스 라우터 4대의 VPN 연결(터널 2개씩)이 같은 Transit Gateway의 ECMP로 묶여 흐름 단위 5-tuple 해시로 분산된다](/diagrams/sap-c02-w3-tgw-ecmp-vpn.svg)
+
 ## Accelerated Site-to-Site VPN: 글로벌 백본 활용
 
 일반 Site-to-Site VPN은 온프레미스 라우터에서 인터넷을 통해 AWS VPN 엔드포인트까지 공개 인터넷 경로를 이용한다. 한국에서 us-east-1의 VPN 엔드포인트까지 수많은 ISP 홉을 거치면 지연 시간이 불안정해진다.

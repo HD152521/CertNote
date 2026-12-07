@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 335" width="760" height="335" role="img" aria-labelledby="tgressdoors dgressdoors">
+<title id="tgressdoors">Six ways traffic can leave a VPC and how to close each</title>
+<desc id="dgressdoors">A workload can leave through an internet gateway, a NAT gateway, an egress-only internet gateway for IPv6, peering TGW VPN or Direct Connect to another network, VPC endpoints to AWS APIs, or DNS tunneling. Each is closed by a different control: private subnets, replacing NAT with endpoints, not assigning IPv6, auditing the far side, endpoint policies, and Resolver DNS Firewall.</desc>
+<defs><marker id="mbgressdoors" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mggressdoors" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="333" rx="8"/>
+<rect class="box" x="20" y="105" width="140" height="120" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="90" y="161.5" text-anchor="middle">Workload</text>
+<text class="m" x="90" y="178.5" text-anchor="middle">subnet</text>
+<rect class="box" x="250" y="15" width="215" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="357.5" y="40" text-anchor="middle">IGW direct</text>
+<rect class="box" x="505" y="15" width="235" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="622.5" y="31.5" text-anchor="middle">Private subnet</text>
+<text class="m" x="622.5" y="48.5" text-anchor="middle">remove the igw default route</text>
+<path class="a" d="M160 165 L248 35" stroke="#6cb6ff" marker-end="url(#mbgressdoors)"/>
+<path class="a" d="M465 35 H503" stroke="#8ddb8c" marker-end="url(#mggressdoors)"/>
+<rect class="box" x="250" y="67" width="215" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="357.5" y="92" text-anchor="middle">NAT Gateway</text>
+<rect class="box" x="505" y="67" width="235" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="622.5" y="83.5" text-anchor="middle">Replace with VPC endpoints</text>
+<text class="m" x="622.5" y="100.5" text-anchor="middle">then remove the NAT route</text>
+<path class="a" d="M160 165 L248 87" stroke="#6cb6ff" marker-end="url(#mbgressdoors)"/>
+<path class="a" d="M465 87 H503" stroke="#8ddb8c" marker-end="url(#mggressdoors)"/>
+<rect class="box" x="250" y="119" width="215" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="357.5" y="144" text-anchor="middle">Egress-only IGW (IPv6)</text>
+<rect class="box" x="505" y="119" width="235" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="622.5" y="135.5" text-anchor="middle">Do not assign IPv6</text>
+<text class="m" x="622.5" y="152.5" text-anchor="middle">no ::/0 route to eigw</text>
+<path class="a" d="M160 165 L248 139" stroke="#6cb6ff" marker-end="url(#mbgressdoors)"/>
+<path class="a" d="M465 139 H503" stroke="#8ddb8c" marker-end="url(#mggressdoors)"/>
+<rect class="box" x="250" y="171" width="215" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="357.5" y="196" text-anchor="middle">Peering / TGW / VPN / DX</text>
+<rect class="box" x="505" y="171" width="235" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="622.5" y="187.5" text-anchor="middle">Audit the far side egress</text>
+<text class="m" x="622.5" y="204.5" text-anchor="middle">split TGW routing domains</text>
+<path class="a" d="M160 165 L248 191" stroke="#6cb6ff" marker-end="url(#mbgressdoors)"/>
+<path class="a" d="M465 191 H503" stroke="#8ddb8c" marker-end="url(#mggressdoors)"/>
+<rect class="box" x="250" y="223" width="215" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="357.5" y="248" text-anchor="middle">VPC endpoint (AWS APIs)</text>
+<rect class="box" x="505" y="223" width="235" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="622.5" y="239.5" text-anchor="middle">Endpoint policy</text>
+<text class="m" x="622.5" y="256.5" text-anchor="middle">limit target resources</text>
+<path class="a" d="M160 165 L248 243" stroke="#6cb6ff" marker-end="url(#mbgressdoors)"/>
+<path class="a" d="M465 243 H503" stroke="#8ddb8c" marker-end="url(#mggressdoors)"/>
+<rect class="box" x="250" y="275" width="215" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="357.5" y="300" text-anchor="middle">DNS tunneling (UDP 53)</text>
+<rect class="box" x="505" y="275" width="235" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="622.5" y="291.5" text-anchor="middle">Resolver DNS Firewall</text>
+<text class="m" x="622.5" y="308.5" text-anchor="middle">block tunneling domains</text>
+<path class="a" d="M160 165 L248 295" stroke="#6cb6ff" marker-end="url(#mbgressdoors)"/>
+<path class="a" d="M465 295 H503" stroke="#8ddb8c" marker-end="url(#mggressdoors)"/>
+</svg>

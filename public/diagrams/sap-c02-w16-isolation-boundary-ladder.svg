@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 285" width="760" height="285" role="img" aria-labelledby="tdaryladder ddaryladder">
+<title id="tdaryladder">Failure isolation ladder: AZ, Region, account</title>
+<desc id="ddaryladder">Multi-AZ isolates a data center failure with patterns like RDS Multi-AZ and multi-AZ Auto Scaling. Multi-Region isolates a Region outage or disaster with Aurora Global Database, DynamoDB global tables and Route 53 failover. Multi-account isolates compromise and limits blast radius with Organizations. Cost and complexity rise with each rung.</desc>
+<defs><marker id="mndaryladder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444c56"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="283" rx="8"/>
+<rect class="box" x="20" y="150" width="220" height="105" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="130" y="190.5" text-anchor="middle">Multi-AZ</text>
+<text class="m" x="130" y="207.5" text-anchor="middle">data center failure</text>
+<text class="m" x="130" y="224.5" text-anchor="middle">RDS Multi-AZ, ASG</text>
+<rect class="box" x="270" y="95" width="220" height="105" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="380" y="127" text-anchor="middle">Multi-Region</text>
+<text class="m" x="380" y="144" text-anchor="middle">Region outage, disaster</text>
+<text class="m" x="380" y="161" text-anchor="middle">Aurora Global, DDB Global</text>
+<text class="m" x="380" y="178" text-anchor="middle">Route 53 failover</text>
+<rect class="box" x="520" y="40" width="220" height="105" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="630" y="80.5" text-anchor="middle">Multi-Account</text>
+<text class="m" x="630" y="97.5" text-anchor="middle">compromise, blast radius</text>
+<text class="m" x="630" y="114.5" text-anchor="middle">Organizations isolation</text>
+<path class="a" d="M240 190 L268 160" stroke="#444c56" marker-end="url(#mndaryladder)"/>
+<path class="a" d="M490 135 L518 105" stroke="#444c56" marker-end="url(#mndaryladder)"/>
+<text class="m" x="20" y="272" text-anchor="start">Each rung up costs more and adds complexity: pick the rung the RTO / RPO needs.</text>
+</svg>

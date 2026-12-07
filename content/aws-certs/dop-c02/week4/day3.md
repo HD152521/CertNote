@@ -249,6 +249,8 @@ def handler(event, context):
 
 > Pre/Post Hook은 **Deployment Gate** 패턴이다. "자동화된 품질 게이트가 통과하지 않으면 다음 단계로 진행하지 않는다"는 원칙이다. CALMS의 Automation 축에서 "검증 자동화"가 여기에 해당한다. 사람이 배포 후 수동으로 확인하는 대신, Hook이 자동으로 검증하고 실패하면 자동 롤백한다. 이 패턴이 DORA의 Change Failure Rate를 줄이는 직접 수단이다.
 
+![BeforeAllowTraffic 훅이 새 버전을 검증하고 트래픽이 이동한 뒤 AfterAllowTraffic 훅이 실제 트래픽으로 검증하며, 각 훅이 실패하면 롤백되는 순서](/diagrams/dop-c02-w4-lambda-traffic-hooks.svg)
+
 ---
 
 ## SAM/CDK 통합: AutoPublishAlias로 자동화

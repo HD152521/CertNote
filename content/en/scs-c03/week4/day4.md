@@ -319,6 +319,8 @@ Summary of design principles:
 
 If you attach WAF to the ALB and a user bypasses CloudFront to access the ALB directly, some controls can be neutralized. If the perimeter is "the edge," attach WAF to *CloudFront (CLOUDFRONT scope)*, and block direct access to the origin ALB with the CloudFront prefix list to line up the perimeter in a single line. If control points are scattered, bypass paths appear.
 
+![The perimeter stack: Route 53, the CloudFront edge controls (WAF, Shield, geo restriction, signed URLs, headers, TLS) and an origin locked to accept only CloudFront](/diagrams/scs-c03-w4-edge-perimeter-stack.svg)
+
 ### Five Paths Through Which the Perimeter Leaks
 
 When reviewing a perimeter architecture, first count not "what did we turn on" but **"where can things slip out."** The leak paths found repeatedly in actual audits are these five.

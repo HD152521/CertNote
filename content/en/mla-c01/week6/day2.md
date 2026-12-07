@@ -26,6 +26,8 @@ Key point: the three are separate resources. If you leave the Endpoint address
            as it is and swap only the EndpointConfig, callers need to change nothing.
 ```
 
+![A model artifact and container image become a Model, an EndpointConfig (holding ProductionVariant weights) is added, and the Endpoint is created from it.](/diagrams/en/mla-c01-w6-model-config-endpoint.svg)
+
 ```python
 import boto3
 sm = boto3.client("sagemaker")

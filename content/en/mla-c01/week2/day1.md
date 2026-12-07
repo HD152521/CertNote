@@ -94,6 +94,8 @@ firehose.put_record(
                                    └──> [Firehose] ──buffering──> [S3 data lake]
 ```
 
+![Producers write to Kinesis Data Streams where several consumers read with their own offsets, or Firehose buffers and loads S3 without code.](/diagrams/en/mla-c01-w2-kinesis-ingest.svg)
+
 KDS sets throughput by the **shard**. Each shard gives 1MB/s of writes (or 1,000 records/s) and 2MB/s of reads. If throughput is insufficient, you have to add shards (resharding). Firehose, on the other hand, is serverless so there is no shard management, but it is buffered "near-real-time" rather than "real-time".
 
 Kinesis follows the distributed log abstraction. The open-source equivalent of the same paradigm is Apache Kafka. The key idea is to write data in order to an **append-only log**, and have multiple consumers each hold their own offset (checkpoint) and read independently. Thanks to this, a single stream can be consumed by a real-time dashboard and an ML feature pipeline at the same time.

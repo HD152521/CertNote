@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">CloudTrail 의 조회와 보존 경로</title>
+<desc id="d">Event History 는 항상 켜져 있어 최근 90일의 관리 이벤트를 콘솔에서 바로 조회한다. 영구 감사는 Trail 로 S3 에 쌓고 Athena 로 분석하며, CloudTrail Lake 는 관리형 저장소에 SQL 로 질의한다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="lretentionb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="lretentiong" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker><marker id="lretentiono" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="238" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="15" y="90" width="150" height="56" rx="6" class="k cn"/>
+<text x="90" y="114.7" font-size="12">API 호출</text>
+<text x="90" y="129.7" font-size="12">콘솔 · CLI · SDK</text>
+<rect x="210" y="90" width="110" height="56" rx="6" class="k cb"/>
+<text x="265" y="122.375">CloudTrail</text>
+<line x1="165" y1="118" x2="208" y2="118" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#lretentionb)"/>
+<rect x="380" y="20" width="365" height="52" rx="6" class="k cb"/>
+<text x="562.5" y="42.775" font-size="11.5">Event History</text>
+<text x="562.5" y="57.275" font-size="11.5">기본, 항상 켜짐 · 최근 90일 관리 이벤트 · 콘솔 조회</text>
+<line x1="320" y1="118" x2="378" y2="46" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#lretentionb)"/>
+<rect x="380" y="86" width="365" height="52" rx="6" class="k cg"/>
+<text x="562.5" y="108.775" font-size="11.5">Trail → S3</text>
+<text x="562.5" y="123.275" font-size="11.5">보존 기간은 사용자가 정함 · 영구 감사 · Athena 분석</text>
+<line x1="320" y1="118" x2="378" y2="112" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#lretentiong)"/>
+<rect x="380" y="152" width="365" height="52" rx="6" class="k co"/>
+<text x="562.5" y="174.775" font-size="11.5">CloudTrail Lake</text>
+<text x="562.5" y="189.275" font-size="11.5">관리형 이벤트 저장소 · SQL 로 질의</text>
+<line x1="320" y1="118" x2="378" y2="178" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#lretentiono)"/>
+<text x="380" y="226" class="m" font-size="11.5">무결성 검증: 로그 파일 해시와 서명된 다이제스트로 변조를 탐지한다</text>
+</svg>

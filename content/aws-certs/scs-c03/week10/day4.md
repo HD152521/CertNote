@@ -40,6 +40,8 @@ AWS는 자체 *AWS Security Incident Response Guide*에서 NIST SP 800-61의 IR 
 
 > 💡 **관련 이론**: NIST가 *근절(eradication)*을 *복구(recovery)*와 분리한 이유는 깊다. 위협을 완전히 제거하지 않은 채 복구하면(예: 백도어를 남긴 채 인스턴스만 재시작) 재침해가 즉시 일어난다. 반대로 봉쇄 전에 근절을 시도하면 공격자가 탐지를 눈치채고 증거를 파괴하거나 더 깊이 숨는다. 순서(봉쇄→근절→복구)는 *공격자의 행동 가능성을 최소화하는* 게임이론적 설계다. SANS의 6단계 모델(Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned)도 본질적으로 동일한 논리다.
 
+![NIST 침해 대응 4단계와 각 단계에서 쓰는 대표 AWS 서비스, 그리고 교훈이 다음 준비로 이어지는 순환](/diagrams/scs-c03-w10-nist-lifecycle-aws.svg)
+
 ### 준비 단계를 구체적 산출물로 환산하면
 
 "준비를 잘 하라"는 말은 시험에도 실무에도 쓸모가 없다. 준비 단계는 **사고가 났을 때 존재하지 않으면 대응이 불가능한 것들의 목록**이다. 아래 표의 오른쪽 열(없으면 무슨 일이 일어나는가)이 각 항목의 존재 이유다.

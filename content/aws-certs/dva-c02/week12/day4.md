@@ -80,6 +80,8 @@ SAM은 사실 CloudFormation의 **매크로(macro)** 다 — 템플릿 맨 위 `
 좋음:  [API GW] → [Lambda A] ──> [SQS] ──> [Lambda B]
 ```
 
+![Lambda 가 Lambda 를 동기로 부르는 나쁜 구성과 SQS 를 사이에 둔 좋은 구성의 비교](/diagrams/dva-c02-w12-sync-vs-async-coupling.svg)
+
 동기 호출(`InvocationType: RequestResponse`)에서 Lambda A는 Lambda B가 끝날 때까지 **블로킹한 채 기다린다**. 이때 일어나는 일:
 
 - **이중 과금**: A와 B가 동시에 실행 중이고 둘 다 실행 시간만큼 과금된다. A는 일하지 않고 그냥 기다리는데도 돈을 낸다.

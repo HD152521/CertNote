@@ -41,6 +41,8 @@ Migration Task는 세 가지 모드 중 하나로 동작한다.
 
 가장 중요한 건 **Full Load + CDC**다. 절차는 이렇다. (1) Full Load가 돌면서 기존 데이터를 통째로 옮긴다. (2) Full Load가 진행되는 동안 원본에서 발생한 변경은 DMS가 캐시에 모아둔다. (3) Full Load가 끝나면 캐시에 모인 변경분을 적용하고, 그 이후부터는 실시간 CDC로 전환한다. 이렇게 하면 운영 DB를 멈추지 않고도 일관된 상태로 옮길 수 있다.
 
+![Full Load, CDC only, Full Load + CDC 세 모드의 시간 흐름과 복사 중 변경분을 캐시에 모으는 구간](/diagrams/dea-c01-w3-dms-modes-timeline.svg)
+
 ```json
 // Migration Task 설정 (개념적 발췌)
 {

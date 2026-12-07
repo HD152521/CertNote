@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 245" width="760" height="245" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Macie 탐지에서 대응까지</title>
+<desc id="d">Macie 발견이 EventBridge 규칙을 거쳐 Lambda 를 실행하고 Lambda 는 버킷 정책으로 접근 제한, 객체 태깅, SNS 알림, Security Hub 기록을 한다. 객체는 자동으로 삭제하지 않는다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="ectrespondb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="ectrespondg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="243" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="70" width="120" height="50" rx="6" class="k co"/>
+<text x="80" y="99.375">Macie 발견</text>
+<rect x="190" y="70" width="130" height="50" rx="6" class="k cb"/>
+<text x="255" y="91.625">EventBridge</text>
+<text x="255" y="107.125">규칙</text>
+<rect x="370" y="70" width="110" height="50" rx="6" class="k cb"/>
+<text x="425" y="99.375">Lambda</text>
+<line x1="140" y1="95" x2="188" y2="95" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ectrespondb)"/>
+<line x1="320" y1="95" x2="368" y2="95" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ectrespondb)"/>
+<rect x="540" y="22" width="200" height="34" rx="6" class="k cg"/>
+<text x="640" y="43.375">버킷 정책으로 접근 제한</text>
+<line x1="480" y1="95" x2="538" y2="39" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ectrespondg)"/>
+<rect x="540" y="68" width="200" height="34" rx="6" class="k cg"/>
+<text x="640" y="89.375">객체 태깅</text>
+<line x1="480" y1="95" x2="538" y2="85" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ectrespondg)"/>
+<rect x="540" y="114" width="200" height="34" rx="6" class="k cg"/>
+<text x="640" y="135.375">SNS 알림</text>
+<line x1="480" y1="95" x2="538" y2="131" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ectrespondg)"/>
+<rect x="540" y="160" width="200" height="34" rx="6" class="k cg"/>
+<text x="640" y="181.375">Security Hub 기록</text>
+<line x1="480" y1="95" x2="538" y2="177" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ectrespondg)"/>
+<text x="255" y="142" class="m" font-size="11">type 이 SensitiveData:S3Object/ 로 시작</text>
+<rect x="120" y="196" width="520" height="30" rx="6" class="k co" stroke-dasharray="4 3"/>
+<text x="380" y="215.2" class="fo" font-size="12">객체를 자동으로 삭제하지 않는다 — 증거가 사라지고 오탐은 되돌릴 수 없다</text>
+</svg>

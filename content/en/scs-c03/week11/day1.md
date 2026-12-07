@@ -359,6 +359,8 @@ In June 2014, **Code Spaces**, a UK code hosting company, had an attacker gain a
 
 > 🎯 **Scenario**: The security team must operate organization-wide GuardDuty, Security Hub, and Config, but an audit requirement says they must never receive access to billing information or permission to change the organization structure. You also need to block any path by which the security team could grant itself administrator privileges. How do you design it? -> (1) Register the Audit account as the **delegated administrator** of each security service, so organization-wide operation is possible without management account permissions. (2) Apply an SCP that makes a **permissions boundary** mandatory (an `iam:PermissionsBoundary` condition on `iam:CreateRole`), so the security team can create IAM roles inside the Audit account but those roles cannot exceed a specific ceiling. (3) Put no human users in the management account, and access it only through IAM Identity Center. If you pick only the delegated administrator as the answer, the self-privilege-escalation path in (2) is left open.
 
+![How the management account, the Security Tooling account (delegated admin), the Log Archive account (immutable logs) and workload accounts relate](/diagrams/scs-c03-w11-central-security-accounts.svg)
+
 ## Cementing Understanding with the CLI
 
 ```bash

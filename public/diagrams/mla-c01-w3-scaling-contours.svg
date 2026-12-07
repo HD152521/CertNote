@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="ngcontourst ngcontoursd">
+<title id="ngcontourst">스케일링 전후의 손실 표면</title>
+<desc id="ngcontoursd">스케일이 제각각이면 손실 표면이 길쭉해 경사하강이 지그재그로 내려가고, 스케일링하면 둥글어져 곧게 내려간다. 트리 계열은 스케일링이 필요 없다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="278" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">스케일링 전</text>
+<text class="t" x="400" y="34">스케일링 후</text>
+<ellipse cx="190" cy="120" rx="110" ry="40" fill="none" stroke="#444c56" stroke-width="1.5"/>
+<ellipse cx="190" cy="120" rx="75" ry="26" fill="none" stroke="#444c56" stroke-width="1.5"/>
+<ellipse cx="190" cy="120" rx="40" ry="13" fill="none" stroke="#444c56" stroke-width="1.5"/>
+<ellipse cx="570" cy="120" rx="62" ry="62" fill="none" stroke="#444c56" stroke-width="1.5"/>
+<ellipse cx="570" cy="120" rx="42" ry="42" fill="none" stroke="#444c56" stroke-width="1.5"/>
+<ellipse cx="570" cy="120" rx="22" ry="22" fill="none" stroke="#444c56" stroke-width="1.5"/>
+<path d="M98 140L130 100L152 134L172 108L184 126L190 120" stroke="#f0a35e" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+<path d="M640 160L570 120" stroke="#8ddb8c" stroke-width="2" fill="none"/>
+<text class="m" x="20" y="190">연봉처럼 단위가 큰 특성이 손실 표면을 길쭉하게 만든다</text>
+<text class="m" x="400" y="190">등고선이 둥글어져 최저점으로 곧게 내려간다</text>
+<rect x="20" y="210" width="350" height="50" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="195" y="239.0" text-anchor="middle">필수: KNN·K-Means·선형·SVM·신경망</text>
+<rect x="390" y="210" width="350" height="50" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="565" y="239.0" text-anchor="middle">불필요: 결정트리·Random Forest·XGBoost</text>
+</svg>

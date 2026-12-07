@@ -132,6 +132,8 @@ Parquet file
  └─ Footer                 ← schema, position (offset) of each column chunk, min/max and null-count statistics
 ```
 
+![A Parquet file is row groups plus a footer; a reader reads the footer first and requests only the byte ranges of the column chunks it needs](/diagrams/en/dea-c01-w1-parquet-layout.svg)
+
 - The reader reads the **footer first**. After looking at the schema and statistics and deciding "which column chunks of which Row Groups are needed," it requests only those byte ranges from S3. It does not download the whole file.
 - **Column pruning** is picking only the needed column chunks, and **predicate pushdown** is using min/max statistics to skip Row Groups and pages that do not match the condition.
 - To skip using statistics, the values have to be **sorted** for it to be effective. If you write the data sorted by `created_at`, a query on a short time range skips most Row Groups. If the values are randomly mixed, every Row Group's min/max range overlaps the condition, so there is nothing to skip.

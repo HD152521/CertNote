@@ -77,6 +77,8 @@ Task 상태가 외부 서비스를 호출할 때 "언제 다음으로 넘어가�
 | Run a Job (`.sync`) | `arn:aws:states:::ecs:runTask.sync` | 작업이 **완료될 때까지 대기** |
 | Wait for Callback (`.waitForTaskToken`) | `arn:aws:states:::sqs:sendMessage.waitForTaskToken` | **외부가 토큰으로 응답할 때까지 대기** |
 
+![Request-Response, .sync, .waitForTaskToken 세 통합 패턴이 기다리는 방식의 차이](/diagrams/dva-c02-w11-sfn-wait-patterns.svg)
+
 **Request-Response**는 가장 단순하다. 호출하고 응답이 오면 끝이다. **`.sync`** 는 "오래 걸리는 작업을 시작하고 그것이 끝날 때까지 워크플로를 멈춰 기다린다"는 패턴이다. ECS 태스크나 Glue 작업은 몇 분~몇 시간 걸리는데, `.sync`를 쓰면 Step Functions가 그 완료를 폴링해 기다렸다가 다음으로 넘어간다.
 
 **`.waitForTaskToken`** 은 기계가 아니라 사람이나 외부 시스템의 응답을 기다리는 경우를 위한 것이다. Step Functions가 작업과 함께 **태스크 토큰**을 발급하고 워크플로를 일시정지한다. 외부(승인자가 누른 버튼, 외부 결제사의 콜백 등)가 그 토큰과 함께 `SendTaskSuccess`/`SendTaskFailure`를 호출하면 워크플로가 재개된다. 며칠이 걸려도 상관없다(Standard의 1년 한도 안에서).

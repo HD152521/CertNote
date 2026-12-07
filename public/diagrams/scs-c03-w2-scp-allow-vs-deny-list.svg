@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tvsdenylist dvsdenylist">
+<title id="tvsdenylist">SCP deny list strategy versus allow list strategy</title>
+<desc id="dvsdenylist">Deny list keeps FullAWSAccess attached and adds explicit Deny statements for forbidden actions, so everything else including new services stays allowed. Allow list detaches FullAWSAccess and allows only listed actions, which is stricter but needs an SCP edit for each new service. Either way an SCP only filters and never grants.</desc>
+<defs></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="30" y="20" width="330" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="195" y="45" text-anchor="middle">Deny list</text>
+<rect class="box" x="30" y="72" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="195" y="99" text-anchor="middle">FullAWSAccess stays attached</text>
+<rect class="box" x="30" y="124" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="195" y="151" text-anchor="middle">Explicit Deny for what you forbid</text>
+<rect class="box" x="30" y="176" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="195" y="203" text-anchor="middle">Everything else is allowed</text>
+<rect class="box" x="30" y="228" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="195" y="255" text-anchor="middle">Easy to run, most common</text>
+<rect class="box" x="400" y="20" width="330" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="565" y="45" text-anchor="middle">Allow list</text>
+<rect class="box" x="400" y="72" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="565" y="99" text-anchor="middle">FullAWSAccess is detached</text>
+<rect class="box" x="400" y="124" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="565" y="151" text-anchor="middle">Allow only the listed actions</text>
+<rect class="box" x="400" y="176" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="565" y="203" text-anchor="middle">Everything else is denied</text>
+<rect class="box" x="400" y="228" width="330" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="565" y="255" text-anchor="middle">Stricter, but every new service needs an SCP edit</text>
+<text class="m" x="30" y="285" text-anchor="start">Either way an SCP only filters. IAM policies must still allow the action.</text>
+</svg>

@@ -126,6 +126,8 @@ response = runtime.invoke_endpoint(
  최종 응답 — 호출은 단 한 번(InvokeEndpoint)
 ```
 
+![원본 요청이 같은 인스턴스 안에서 전처리, 모델, 후처리 컨테이너를 차례로 거쳐 한 번의 호출로 최종 응답이 된다.](/diagrams/mla-c01-w6-inference-pipeline.svg)
+
 ```python
 from sagemaker.pipeline import PipelineModel
 

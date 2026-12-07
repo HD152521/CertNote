@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="gvsrollingt gvsrollingd">
+<title id="gvsrollingt">확장 윈도와 이동 윈도</title>
+<desc id="gvsrollingd">확장 윈도는 학습 구간이 계속 늘어나고, 이동 윈도는 고정 길이의 학습 구간이 앞으로 밀리며, 둘 다 검증은 학습의 바로 다음 구간이다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">확장 윈도 (expanding)</text>
+<text class="t" x="400" y="34">이동 윈도 (rolling)</text>
+<text class="m" x="24" y="67">S1</text>
+<text class="m" x="404" y="67">S1</text>
+<rect class="r" x="52" y="52" width="42" height="20" rx="3"/>
+<rect class="r" x="100" y="52" width="42" height="20" rx="3"/>
+<rect class="v" x="148" y="52" width="42" height="20" rx="3"/>
+<rect class="e" x="196" y="52" width="42" height="20" rx="3"/>
+<rect class="e" x="244" y="52" width="42" height="20" rx="3"/>
+<rect class="e" x="292" y="52" width="42" height="20" rx="3"/>
+<rect class="r" x="432" y="52" width="42" height="20" rx="3"/>
+<rect class="r" x="480" y="52" width="42" height="20" rx="3"/>
+<rect class="v" x="528" y="52" width="42" height="20" rx="3"/>
+<rect class="e" x="576" y="52" width="42" height="20" rx="3"/>
+<rect class="e" x="624" y="52" width="42" height="20" rx="3"/>
+<rect class="e" x="672" y="52" width="42" height="20" rx="3"/>
+<text class="m" x="24" y="97">S2</text>
+<text class="m" x="404" y="97">S2</text>
+<rect class="r" x="52" y="82" width="42" height="20" rx="3"/>
+<rect class="r" x="100" y="82" width="42" height="20" rx="3"/>
+<rect class="r" x="148" y="82" width="42" height="20" rx="3"/>
+<rect class="v" x="196" y="82" width="42" height="20" rx="3"/>
+<rect class="e" x="244" y="82" width="42" height="20" rx="3"/>
+<rect class="e" x="292" y="82" width="42" height="20" rx="3"/>
+<rect class="e" x="432" y="82" width="42" height="20" rx="3"/>
+<rect class="r" x="480" y="82" width="42" height="20" rx="3"/>
+<rect class="r" x="528" y="82" width="42" height="20" rx="3"/>
+<rect class="v" x="576" y="82" width="42" height="20" rx="3"/>
+<rect class="e" x="624" y="82" width="42" height="20" rx="3"/>
+<rect class="e" x="672" y="82" width="42" height="20" rx="3"/>
+<text class="m" x="24" y="127">S3</text>
+<text class="m" x="404" y="127">S3</text>
+<rect class="r" x="52" y="112" width="42" height="20" rx="3"/>
+<rect class="r" x="100" y="112" width="42" height="20" rx="3"/>
+<rect class="r" x="148" y="112" width="42" height="20" rx="3"/>
+<rect class="r" x="196" y="112" width="42" height="20" rx="3"/>
+<rect class="v" x="244" y="112" width="42" height="20" rx="3"/>
+<rect class="e" x="292" y="112" width="42" height="20" rx="3"/>
+<rect class="e" x="432" y="112" width="42" height="20" rx="3"/>
+<rect class="e" x="480" y="112" width="42" height="20" rx="3"/>
+<rect class="r" x="528" y="112" width="42" height="20" rx="3"/>
+<rect class="r" x="576" y="112" width="42" height="20" rx="3"/>
+<rect class="v" x="624" y="112" width="42" height="20" rx="3"/>
+<rect class="e" x="672" y="112" width="42" height="20" rx="3"/>
+<text class="m" x="24" y="157">S4</text>
+<text class="m" x="404" y="157">S4</text>
+<rect class="r" x="52" y="142" width="42" height="20" rx="3"/>
+<rect class="r" x="100" y="142" width="42" height="20" rx="3"/>
+<rect class="r" x="148" y="142" width="42" height="20" rx="3"/>
+<rect class="r" x="196" y="142" width="42" height="20" rx="3"/>
+<rect class="r" x="244" y="142" width="42" height="20" rx="3"/>
+<rect class="v" x="292" y="142" width="42" height="20" rx="3"/>
+<rect class="e" x="432" y="142" width="42" height="20" rx="3"/>
+<rect class="e" x="480" y="142" width="42" height="20" rx="3"/>
+<rect class="e" x="528" y="142" width="42" height="20" rx="3"/>
+<rect class="r" x="576" y="142" width="42" height="20" rx="3"/>
+<rect class="r" x="624" y="142" width="42" height="20" rx="3"/>
+<rect class="v" x="672" y="142" width="42" height="20" rx="3"/>
+<text class="m" x="20" y="192">학습 구간이 계속 늘어난다</text>
+<text class="m" x="400" y="192">고정 길이 학습 구간이 앞으로 밀린다</text>
+<rect x="20" y="210" width="14" height="14" rx="3" fill="#243a52" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="40" y="222">학습</text>
+<rect x="100" y="210" width="14" height="14" rx="3" fill="#4a3a28" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="120" y="222">검증</text>
+<text class="m" x="20" y="252">둘 다 학습은 항상 검증보다 과거다. 오래된 패턴을 살리면 expanding, 최근 패턴 위주면 rolling.</text>
+</svg>

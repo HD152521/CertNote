@@ -28,6 +28,8 @@ For example, if there's an incident of "some bucket became public," Config shows
 
 Systems Manager isn't a single feature but an umbrella service bundling the many tools operations needs. Session Manager, Run Command, Patch Manager, State Manager, Maintenance Windows, Parameter Store, Inventory, Automation, and more live under one console. The common foundation of this bundle is the **SSM Agent** — this agent installed on an instance communicates with the SSM service, receives commands, and executes them. It comes pre-installed on Amazon Linux, Ubuntu, and Windows, and the instance needs the `AmazonSSMManagedInstanceCore` IAM Role.
 
+![Systems Manager groups Session Manager, Run Command, Patch Manager, State Manager, Maintenance Windows, Parameter Store, Inventory and Automation under one umbrella, with the SSM Agent on managed nodes as the common foundation.](/diagrams/en/saa-c03-w9-ssm-umbrella.svg)
+
 The philosophy running through this bundle is "don't touch infrastructure directly — manipulate it via API." Traditional operations of SSHing into a server and typing commands can't be tracked (no record of who typed what), can't scale (you'd have to enter 100 machines one by one), and are vulnerable to human error. SSM turns all this manipulation into API calls, making it trackable, scalable, and automatable.
 
 ## Session Manager: The Idea That Eliminated SSH Keys and Bastion Hosts

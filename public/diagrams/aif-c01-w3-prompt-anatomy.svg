@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-labelledby="mptanatomyt mptanatomyd">
+<title id="mptanatomyt">프롬프트의 네 가지 구성 요소</title>
+<desc id="mptanatomyd">지시, 맥락, 입력 데이터, 출력 형식의 네 요소가 한 프롬프트에 채워진 예시.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="282" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">좋은 프롬프트는 네 요소가 채워져 있다</text>
+<rect x="20" y="52" width="150" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="95" y="75.0" text-anchor="middle" style="fill:#6cb6ff">지시</text>
+<rect x="180" y="52" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="75.0" text-anchor="middle" style="fill:#adbac7">다음 리뷰의 감정을 분류하라</text>
+<rect x="20" y="100" width="150" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="95" y="123.0" text-anchor="middle" style="fill:#8ddb8c">맥락</text>
+<rect x="180" y="100" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="123.0" text-anchor="middle" style="fill:#adbac7">우리는 가전 쇼핑몰이다</text>
+<rect x="20" y="148" width="150" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="95" y="171.0" text-anchor="middle" style="fill:#f0a35e">입력 데이터</text>
+<rect x="180" y="148" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="171.0" text-anchor="middle" style="fill:#adbac7">리뷰: "배송이 너무 느렸다"</text>
+<rect x="20" y="196" width="150" height="38" rx="6" fill="#2d333b" stroke="#adbac7" stroke-width="1.5" />
+<text class="t" x="95" y="219.0" text-anchor="middle" style="fill:#adbac7">출력 형식</text>
+<rect x="180" y="196" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="219.0" text-anchor="middle" style="fill:#adbac7">긍정/부정/중립 중 한 단어로만</text>
+<text class="m" x="20" y="262">막연한 "이거 분석해줘" 보다 요소를 채운 프롬프트가 훨씬 안정적이다.</text>
+</svg>

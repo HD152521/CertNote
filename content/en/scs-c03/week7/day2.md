@@ -233,6 +233,8 @@ The default behavior of a Config rule is to evaluate **resources that already ex
 
 Proactive evaluation is **not supported by every rule.** And passing proactive evaluation does not automatically exempt a resource from detective evaluation. They are separate controls that apply the same criteria at different points in time, and a resource created directly in the console, bypassing the pipeline, never goes through proactive evaluation. So the judgment "we introduced proactive evaluation, so we can turn off the detective rules" is always wrong: the moment a bypass route exists, a control becomes a supplementary measure.
 
+![The four Config rule evaluation results (INSUFFICIENT_DATA is a blind spot) and when proactive versus detective evaluation happens](/diagrams/scs-c03-w7-config-evaluation-results.svg)
+
 ### Working with Rules: CLI
 
 ```bash

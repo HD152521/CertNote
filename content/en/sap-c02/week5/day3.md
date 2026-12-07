@@ -149,6 +149,8 @@ exports.handler = async (event) => {
 
 > 🔍 **Deeper Dive**: Lambda@Edge region constraint. Lambda@Edge functions **must deploy in us-east-1 region**. CloudFront replicates function to Regional Edge Caches worldwide. This constraint makes using environment variables difficult (require embedding values directly in function code or reading SSM Parameter Store in us-east-1). Some improvements via Lambda@Edge Functions URL since 2023, but fundamental constraint remains.
 
+![The four CloudFront code hook points: viewer request and response, origin request and response (origin hooks run only on a cache miss)](/diagrams/sap-c02-w5-lambda-edge-four-hooks.svg)
+
 ## Content Protection: Signed URL vs Signed Cookies
 
 Two mechanisms protect premium content (paid videos, personalized documents) via CloudFront.

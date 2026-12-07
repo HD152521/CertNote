@@ -55,6 +55,8 @@ The most important hyperparameter. It decides how far the weights move at once.
 - **Too large**: the loss diverges or oscillates and fails to converge (loss goes NaN or explodes).
 - **Too small**: convergence is excessively slow and training gets stuck in a local minimum.
 
+![A too-large learning rate makes loss oscillate, a good one settles quickly, and a tiny one converges very slowly.](/diagrams/en/mls-c01-w7-learning-rate-curves.svg)
+
 ### Learning Rate Strategy Table
 
 | Strategy | Behavior | When | Caution |

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="shiftmodest shiftmodesd">
+<title id="shiftmodest">트래픽 시프팅 모드 비교</title>
+<desc id="shiftmodesd">All-at-once 는 한 번에 전량 전환, Canary 는 소량을 먼저 보내고 나머지를 전환, Linear 는 일정 주기마다 고정 비율씩 늘린다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">배포 가드레일의 트래픽 시프팅 세 가지</text>
+<rect x="20" y="48" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="30" y="68">All-at-once</text>
+<g transform="translate(30,82)"><path d="M0 0V110H206" stroke="#768390" fill="none"/><path d="M16 110H110V20H206" stroke="#f0a35e" stroke-width="2.5" fill="none"/></g>
+<rect x="267" y="48" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="277" y="68">Canary</text>
+<g transform="translate(277,82)"><path d="M0 0V110H206" stroke="#768390" fill="none"/><path d="M16 110H70V86H130V20H206" stroke="#6cb6ff" stroke-width="2.5" fill="none"/></g>
+<rect x="514" y="48" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="524" y="68">Linear</text>
+<g transform="translate(524,82)"><path d="M0 0V110H206" stroke="#768390" fill="none"/><path d="M16 110H50V80H100V50H150V20H206" stroke="#8ddb8c" stroke-width="2.5" fill="none"/></g>
+<text class="m" x="20" y="214">세로: 새 버전이 받는 트래픽 비율, 가로: 시간</text>
+<text class="m" x="20" y="236">한 번에 전량 · 소량 배치 먼저 후 나머지 전량 · 일정 주기마다 고정 비율씩 증가</text>
+<text class="m" x="20" y="256">CloudWatch 알람이 울리면 자동으로 이전 버전으로 롤백할 수 있다.</text>
+</svg>

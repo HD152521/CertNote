@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="ckagegroupt ckagegroupd">
+<title id="ckagegroupt">모델 패키지 그룹과 버전</title>
+<desc id="ckagegroupd">한 그룹 안에서 등록할 때마다 버전이 자동으로 늘어나고, 각 버전은 아티팩트와 이미지 URI, 평가 메트릭, 승인 상태를 가진다.</desc>
+<defs><marker id="ckagegroup768390" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="44" width="720" height="196" rx="8" fill="#22272e" stroke="#6cb6ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text class="t" x="36" y="68">Model Package Group</text>
+<text class="m" x="214" y="68">— 예: 사기탐지 모델</text>
+<rect x="36" y="84" width="214" height="130" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="143" y="127.5" text-anchor="middle" style="fill:#8ddb8c">버전 1</text>
+<text class="m" x="143" y="144.5" text-anchor="middle">아티팩트 + 이미지 URI</text>
+<text class="m" x="143" y="161.5" text-anchor="middle">평가 메트릭</text>
+<text class="t" x="143" y="178.5" text-anchor="middle" style="fill:#8ddb8c">Approved</text>
+<rect x="273" y="84" width="214" height="130" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="380" y="127.5" text-anchor="middle" style="fill:#f0a35e">버전 2</text>
+<text class="m" x="380" y="144.5" text-anchor="middle">아티팩트 + 이미지 URI</text>
+<text class="m" x="380" y="161.5" text-anchor="middle">평가 메트릭</text>
+<text class="t" x="380" y="178.5" text-anchor="middle" style="fill:#f0a35e">Rejected</text>
+<rect x="510" y="84" width="214" height="130" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="617" y="127.5" text-anchor="middle" style="fill:#6cb6ff">버전 3</text>
+<text class="m" x="617" y="144.5" text-anchor="middle">아티팩트 + 이미지 URI</text>
+<text class="m" x="617" y="161.5" text-anchor="middle">평가 메트릭</text>
+<text class="t" x="617" y="178.5" text-anchor="middle" style="fill:#6cb6ff">PendingManualApproval</text>
+<path d="M252 150H271" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#ckagegroup768390)"/>
+<path d="M489 150H508" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#ckagegroup768390)"/>
+<text class="m" x="20" y="272">등록할 때마다 버전이 1씩 자동 증가하고, 각 버전이 메트릭과 승인 상태를 따로 가진다.</text>
+</svg>

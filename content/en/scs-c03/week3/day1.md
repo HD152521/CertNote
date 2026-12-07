@@ -196,6 +196,8 @@ The last two rows matter because exfiltration is possible in principle even in a
 
 The difference between a NAT Instance and a NAT Gateway occasionally shows up on the exam. A NAT Instance is an EC2 instance that we manage, so it only works if you **turn off the source/destination check**, you can attach security groups to it, and you must patch it and make it redundant yourself. A NAT Gateway is managed, so you cannot attach an SG (traffic control is done with the subnet NACL and routing), and redundancy is per AZ. The interesting difference from a security viewpoint is "can you attach an SG?", but restricting destinations by putting an SG on a NAT Instance is not recommended in practice — the management burden and single points of failure increase, while AWS service IP ranges change often, so its effectiveness is low. If the goal is destination restriction, the proper approach is to **switch to endpoints or set up Network Firewall** rather than make NAT elaborate.
 
+![The six ways traffic can leave a VPC (IGW, NAT, egress-only IGW, connected networks, endpoints, DNS) and the control that closes each](/diagrams/scs-c03-w3-egress-doors.svg)
+
 ## Additional VPC Controls from a Security Perspective
 
 ```bash

@@ -26,6 +26,8 @@ CloudTrail separates two things. One is **Event History** — always-on without 
 | Trail → S3 | Unlimited (user-set) | Permanent audit, Athena analysis |
 | CloudTrail Lake | 7 days–10 years | Managed data lake, SQL queries |
 
+![The 90-day Event History lookup, permanent S3 storage with a trail, and CloudTrail Lake SQL queries](/diagrams/en/dva-c02-w10-cloudtrail-retention.svg)
+
 > 🔍 **Going deeper**: When creating a Trail, **integrity** matters. Audit logs' value is "unmodified," but if an attacker infiltrates and scrubs CloudTrail logs covering their tracks, audit fails. CloudTrail provides **log file integrity validation** — SHA-256 hash each log file, bundle those hashes into a digest file with RSA signature. Any single-byte log change breaks the hash — modification is detectable. This is hash-chaining like blockchain, cryptographically ensuring "unfixable records after the fact." Audit log S3 buckets add MFA Delete and cross-account isolation as defense-in-depth.
 
 > 📚 **Case study**: CloudTrail Lake (2022) reduces S3 + Athena operational burden. Previously, Trails sent logs to S3; analyzing required manual Athena table setup and partition management. CloudTrail Lake auto-ingests into a managed data lake (ORC format) and provides SQL queries instantly, up to 10 years. "Long-term (years) CloudTrail data SQL analysis" → CloudTrail Lake is the clean answer.

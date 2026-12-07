@@ -305,6 +305,8 @@ aws eks create-pod-identity-association \
 
 **IRSA vs Pod Identity 시험 포인트**: IRSA는 EKS 1.13부터 지원되며 기존 클러스터에서 널리 사용된다. Pod Identity는 EKS 1.24+ 필요, 더 단순한 설정이 장점. 시험에서는 IRSA의 OIDC Provider 등록 → Trust Policy → ServiceAccount annotation 3단계를 묻는 문제가 나온다.
 
+![IRSA 는 OIDC provider 등록과 trust policy 와 ServiceAccount 어노테이션을 거쳐 AssumeRoleWithWebIdentity 를 호출하고, Pod Identity 는 association 과 노드의 Pod Identity Agent 가 자격 증명을 주는 두 경로](/diagrams/dop-c02-w6-irsa-vs-pod-identity.svg)
+
 ---
 
 ## Karpenter: 스케줄링-인식 노드 프로비저너

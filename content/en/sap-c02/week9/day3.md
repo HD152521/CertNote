@@ -59,6 +59,8 @@ Decision flow: "SQL sufficient and ad-hoc" = **Athena**. "Structured ETL but no 
 
 > 🔍 **Deep Dive**: How **Glue Job Bookmark** enables incremental processing. Daily ETL that reprocesses yesterday's files wastes cost and duplicates results. Job Bookmark stores "how far we got" state (S3 object last-modified time/path, JDBC source column value) per run as checkpoint. Next run processes only new data after that mark. It's the streaming-offset-management idea adapted for batch. In exams, "daily Glue job reprocesses already-done data / want incremental only" signals Job Bookmark enable. (Antipattern: enable bookmark but write job logic that reads everything from scratch anyway—pointless.)
 
+![EMR, Glue and Athena side by side by engine, operations, billing unit and control](/diagrams/sap-c02-w9-emr-glue-athena-positioning.svg)
+
 ## Glue's Other Components — Crawler, Catalog, DataBrew
 
 Glue isn't just ETL jobs; it's a data integration platform. **Glue Data Catalog** is a Hive Metastore-compatible metadata repository holding table schemas, partitions, locations—shared by Athena, EMR, Redshift Spectrum, and Glue (the true hub here). **Glue Crawler** scans S3 and JDBC sources, infers schemas, auto-registers tables/partitions in the catalog. **Glue DataBrew** is a code-free visual tool to craft data-cleaning/transformation recipes, letting data analysts self-serve cleaning without engineers.

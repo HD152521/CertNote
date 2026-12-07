@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="ttyaccounts dtyaccounts">
+<title id="ttyaccounts">Management, Security Tooling and Log Archive accounts in a multi-account security design</title>
+<desc id="dtyaccounts">The management account holds the organization, billing and SCP attachment and runs no workloads. The Security Tooling account is the delegated administrator for GuardDuty, Security Hub, Config, Macie and Detective. The Log Archive account holds an immutable S3 store with Object Lock for the organization CloudTrail and other logs. Workload accounts send findings to Security Tooling and logs to Log Archive.</desc>
+<defs><marker id="mntyaccounts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444c56"/></marker><marker id="motyaccounts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="mgtyaccounts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="260" y="15" width="240" height="70" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="46.5" text-anchor="middle">Management account</text>
+<text class="m" x="380" y="63.5" text-anchor="middle">org, billing, SCP; no workloads</text>
+<rect class="box" x="20" y="130" width="280" height="90" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="160" y="163" text-anchor="middle">Security Tooling (Audit)</text>
+<text class="m" x="160" y="180" text-anchor="middle">delegated admin: GuardDuty,</text>
+<text class="m" x="160" y="197" text-anchor="middle">Security Hub, Config, Macie, Detective</text>
+<rect class="box" x="460" y="130" width="280" height="90" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="600" y="163" text-anchor="middle">Log Archive</text>
+<text class="m" x="600" y="180" text-anchor="middle">immutable S3 + Object Lock</text>
+<text class="m" x="600" y="197" text-anchor="middle">org CloudTrail, Config, Flow Logs</text>
+<rect class="box" x="260" y="245" width="240" height="42" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="380" y="271" text-anchor="middle">Workload accounts</text>
+<path class="a" d="M300 87 L160 128" stroke="#444c56" marker-end="url(#mntyaccounts)"/>
+<path class="a" d="M460 87 L600 128" stroke="#444c56" marker-end="url(#mntyaccounts)"/>
+<path class="a" d="M300 250 L200 222" stroke="#f0a35e" marker-end="url(#motyaccounts)"/>
+<path class="a" d="M460 250 L560 222" stroke="#8ddb8c" marker-end="url(#mgtyaccounts)"/>
+<text class="m" x="120" y="242" text-anchor="middle">findings</text>
+<text class="m" x="150" y="112" text-anchor="middle">delegates admin</text>
+<text class="m" x="610" y="112" text-anchor="middle">org trail</text>
+<text class="m" x="640" y="242" text-anchor="middle">logs</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 258" width="760" height="258" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">SQS 데드 레터 큐</title>
+<desc id="d">소비자가 메시지를 삭제하지 못하면 가시성 타임아웃 뒤에 다시 보이고, 수신 횟수가 maxReceiveCount 를 넘으면 SQS 가 메시지를 DLQ 로 옮긴다. DLQ 는 원본 큐와 같은 유형이어야 한다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="2w11sqsdlqb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="2w11sqsdlqo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="256" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="40" y="70" width="150" height="50" rx="6" class="k cb"/>
+<text x="115" y="99.375">원본 큐</text>
+<rect x="330" y="70" width="140" height="50" rx="6" class="k cb"/>
+<text x="400" y="99.375">소비자</text>
+<line x1="190" y1="95" x2="328" y2="95" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#2w11sqsdlqb)"/>
+<text x="259" y="88" class="m" font-size="11">ReceiveMessage</text>
+<path d="M 400 70 V 40 H 115 V 68" fill="none" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#2w11sqsdlqo)"/>
+<text x="258" y="34" class="fo" font-size="11.5">삭제 실패 → 가시성 타임아웃 뒤 다시 보임</text>
+<rect x="40" y="186" width="150" height="50" rx="6" class="k co"/>
+<text x="115" y="215.375">DLQ</text>
+<line x1="115" y1="120" x2="115" y2="184" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#2w11sqsdlqo)"/>
+<text x="127" y="158" class="a fo" font-size="12">수신 횟수 &gt; maxReceiveCount</text>
+<text x="230" y="204" class="m a" font-size="11.5">독이 든 메시지가 큐를 막지 못하게 격리한다</text>
+<text x="230" y="222" class="m a" font-size="11.5">DLQ 는 원본 큐와 같은 유형 (표준→표준, FIFO→FIFO)</text>
+<text x="230" y="240" class="m a" font-size="11.5">보존 시계는 원본 큐에 처음 들어온 시각부터 흐른다</text>
+</svg>

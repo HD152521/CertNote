@@ -216,6 +216,8 @@ Identity Center가 발급하는 자격증명도 STS 임시 자격증명. 세션 
 
 가상의 사례로, 한 회사가 200명 직원에 100개 AWS 계정을 운영하던 시절, 직원당 평균 8개의 access key를 가지고 있었다. 회전·offboarding 누락으로 매월 보안 알람 수십 건. Identity Center 도입 후 access key는 거의 사라지고, 직원이 퇴사하면 IdP에서 한 번 비활성화로 모든 계정 접근이 즉시 차단됐다. 추가로 IdP에서 그룹 단위로 권한을 부여(예: "data-engineers 그룹은 모든 dev 계정에서 PowerUser, prod 계정에서 ReadOnly")해 권한 변경 부담도 사라졌다.
 
+![직원이 외부 IdP 또는 자체 디렉터리로 Identity Center 에 한 번 로그인하면 Permission Set 으로 각 멤버 계정에 IAM 역할이 만들어지는 흐름](/diagrams/soa-c02-w1-identity-center-flow.svg)
+
 ## ABAC: 태그 기반 권한 부여
 
 확장성을 위해 IAM은 ABAC(속성 기반 접근 제어)를 지원한다. 핵심 아이디어: **권한을 사용자 ID나 Role ID로 부여하지 말고, 태그로 부여**.

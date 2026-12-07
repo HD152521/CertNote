@@ -27,6 +27,8 @@ Results stored in S3, alerted via CloudWatch.
 
 > 📚 **Case Study**: An e-commerce recommendation team silently watched accuracy degrade for months before discovering it via sales drop. Root cause: new marketing campaign brought users whose behavior distribution vastly differed from training data (data drift). Enabling Model Monitor Data Quality and connecting input distribution deviation past baseline to CloudWatch Alarms, they got immediate alerts. Piping to EventBridge autostarted retraining—when distribution exceeded thresholds, alerts fired, auto-retraining kicked in. Lesson: detect drift "when inputs change," not "after it explodes." Waiting for labels is too late.
 
+![The four Model Monitor monitors: Data Quality needs no labels, Model Quality needs ground-truth labels, and results go to S3 reports and CloudWatch alarms](/diagrams/sap-c02-w10-model-monitor-four-types.svg)
+
 ## Feature Store — Train-Serve Skew Structural Trap
 
 ML's most elusive bug: **train-serve skew**. Training-time feature calculation code subtly differs from inference-time code, so models receive "input never seen in training" and silently fail. Example: training batched "7-day average purchase" differently than real-time code's hour-handling, values diverge. No errors, clean logs, accuracy drops alone.

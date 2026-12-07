@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 235" width="760" height="235" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Resharding: split and merge</title>
+<desc id="d">A split turns one shard into two and a merge turns two adjacent shards into one. The original shards become closed parents that stay readable for the retention period; read the parent to the end before the children to keep order.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="reshardingb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="reshardingg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="233" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="190" y="24" class="fb">Split: 1 to 2</text>
+<text x="570" y="24" class="fg">Merge: 2 to 1</text>
+<rect x="30" y="70" width="130" height="46" rx="6" class="k cn" stroke-dasharray="4 3"/>
+<text x="95" y="89.625">Parent shard</text>
+<text x="95" y="105.125">(closed)</text>
+<rect x="250" y="44" width="120" height="40" rx="6" class="k cb"/>
+<text x="310" y="68.375">Child shard A</text>
+<rect x="250" y="104" width="120" height="40" rx="6" class="k cb"/>
+<text x="310" y="128.375">Child shard B</text>
+<line x1="160" y1="86" x2="248" y2="66" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#reshardingb)"/>
+<line x1="160" y1="100" x2="248" y2="122" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#reshardingb)"/>
+<rect x="400" y="44" width="120" height="40" rx="6" class="k cn" stroke-dasharray="4 3"/>
+<text x="460" y="60.625">Parent 1</text>
+<text x="460" y="76.125">(closed)</text>
+<rect x="400" y="104" width="120" height="40" rx="6" class="k cn" stroke-dasharray="4 3"/>
+<text x="460" y="120.625">Parent 2</text>
+<text x="460" y="136.125">(closed)</text>
+<rect x="620" y="74" width="110" height="40" rx="6" class="k cg"/>
+<text x="675" y="98.375">Child shard</text>
+<line x1="520" y1="64" x2="618" y2="86" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#reshardingg)"/>
+<line x1="520" y1="124" x2="618" y2="104" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#reshardingg)"/>
+<text x="380" y="178" class="fo">Read the parent to the end, then the child, to keep order</text>
+<text x="380" y="204" class="m" font-size="11">Closed parents stay readable until retention ends. KCL handles the order with its lease table</text>
+</svg>

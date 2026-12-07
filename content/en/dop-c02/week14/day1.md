@@ -36,6 +36,8 @@ GuardDuty's detection capability ultimately comes from "which logs it sees." Thr
 
 The naming convention for representative Finding types is `Threat:ResourceType/ThreatFamily.Variant!Source`. For example, `Backdoor:EC2/C&CActivity.B!DNS` means "backdoor threat, EC2 target, C&C activity variant B, detected via DNS signal." Reading this structure lets you understand from a Finding alone what was caught and how.
 
+![GuardDuty analyses CloudTrail, VPC Flow Logs, DNS logs, EKS audit logs and more, and sends severity-scored findings to EventBridge and Security Hub](/diagrams/dop-c02-w14-guardduty-data-sources.svg)
+
 ## Finding Severity — How Scores Are Set and Why They Matter
 
 GuardDuty assigns every Finding a Severity score 1.0–10.0, labeled in four bands.

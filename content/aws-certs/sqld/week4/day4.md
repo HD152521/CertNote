@@ -136,6 +136,8 @@ SELECT COUNT(*) FROM EMP E, DEPT D, SALGRADE S WHERE E.DEPTNO = D.DEPTNO;
 - EMP-DEPT 는 이어져 14행이 되지만, SALGRADE 와는 조건이 없어 14 × 5 = 70 이다.
 - 테이블 N 개를 모두 이으려면 조인 조건이 **N-1 개 이상** 필요하다.
 
+![EMP 14행 × DEPT 4행은 56행이고, 조건이 하나뿐인 세 테이블 조인은 14 × 5 = 70행이 되는 계산](/diagrams/sqld-w4-cartesian-count.svg)
+
 ## Non-EQUI 조인
 
 조인 조건이 반드시 `=` 일 필요는 없다. SALGRADE 는 급여 구간(LOSAL ~ HISAL)마다 등급을 매긴 표다.
@@ -172,6 +174,8 @@ BLAKE            2850          4
 
 - EMP 와 SALGRADE 에는 같은 값을 가진 열이 없다. `BETWEEN`으로 범위에 드는 행을 짝지었다.
 - 구간이 서로 겹치지 않아 사원마다 정확히 한 등급과 짝지어진다.
+
+![급여가 SALGRADE 의 LOSAL~HISAL 구간 안에 들어가는 사원이 해당 등급과 짝지어지는 Non-EQUI 조인](/diagrams/sqld-w4-non-equi-range.svg)
 
 등급별 인원을 세면 Non-EQUI 조인과 GROUP BY 를 함께 쓰게 된다.
 

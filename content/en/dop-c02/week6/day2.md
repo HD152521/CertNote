@@ -52,6 +52,8 @@ CodeBuild → imagedefinitions.json → Pipeline ECS Action
 - Multiple containers can be updated at once
 - The CodePipeline ECS Action reads this file, replaces the image URI in the Task Definition, automatically registers a new revision, and updates the Service
 
+![For a service with desired count 4, how minimumHealthyPercent and maximumPercent decide whether new tasks start first or old tasks stop first during a rolling update](/diagrams/dop-c02-w6-ecs-rolling-percent.svg)
+
 ### Blue/Green Deployment (CodeDeploy ECS Provider)
 
 ```

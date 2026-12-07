@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 205" width="760" height="205" role="img" aria-labelledby="tactoryflow dactoryflow">
+<title id="tactoryflow">Control Tower Account Factory provisioning flow</title>
+<desc id="dactoryflow">A request in the console or API creates a new account placed in an OU, then a baseline is applied with the organization trail, the Config recorder and an execution role, then guardrails (an SCP and a Config rule) are attached, and finally an Identity Center permission set is mapped and the owner is notified. Provisioning is a Service Catalog product that runs CloudFormation StackSets.</desc>
+<defs><marker id="mbactoryflow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="203" rx="8"/>
+<rect class="box" x="20" y="30" width="128" height="90" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="84" y="71.5" text-anchor="middle">1 Request</text>
+<text class="m" x="84" y="88.5" text-anchor="middle">console or API</text>
+<path class="a" d="M148 75 H168" stroke="#6cb6ff" marker-end="url(#mbactoryflow)"/>
+<rect class="box" x="168" y="30" width="128" height="90" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="232" y="71.5" text-anchor="middle">2 New account</text>
+<text class="m" x="232" y="88.5" text-anchor="middle">placed in an OU</text>
+<path class="a" d="M296 75 H316" stroke="#6cb6ff" marker-end="url(#mbactoryflow)"/>
+<rect class="box" x="316" y="30" width="128" height="90" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="380" y="63" text-anchor="middle">3 Baseline</text>
+<text class="m" x="380" y="80" text-anchor="middle">org trail, Config</text>
+<text class="m" x="380" y="97" text-anchor="middle">execution role</text>
+<path class="a" d="M444 75 H464" stroke="#6cb6ff" marker-end="url(#mbactoryflow)"/>
+<rect class="box" x="464" y="30" width="128" height="90" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="528" y="71.5" text-anchor="middle">4 Guardrails</text>
+<text class="m" x="528" y="88.5" text-anchor="middle">SCP + Config rule</text>
+<path class="a" d="M592 75 H612" stroke="#6cb6ff" marker-end="url(#mbactoryflow)"/>
+<rect class="box" x="612" y="30" width="128" height="90" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="676" y="63" text-anchor="middle">5 Access</text>
+<text class="m" x="676" y="80" text-anchor="middle">IDC permission set</text>
+<text class="m" x="676" y="97" text-anchor="middle">owner notified</text>
+<text class="m" x="20" y="160" text-anchor="start">Built on a Service Catalog product; provisioning runs CloudFormation StackSets.</text>
+<text class="m" x="20" y="180" text-anchor="start">Guardrails attach automatically, so a new account starts governed.</text>
+</svg>

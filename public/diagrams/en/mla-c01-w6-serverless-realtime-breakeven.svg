@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="ebreakevent ebreakevend">
+<title id="ebreakevent">Serverless versus real-time break-even</title>
+<desc id="ebreakevend">A real-time endpoint is billed for all uptime so its cost is flat, while serverless is billed for processing and grows with traffic; the two meet at a break-even point.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Mostly idle: serverless is cheaper. Always busy: real-time is</text>
+<path d="M70 60L70 210" stroke="#768390" stroke-width="1.5" fill="none"/>
+<path d="M70 210L720 210" stroke="#768390" stroke-width="1.5" fill="none"/>
+<text class="m" x="66" y="56" text-anchor="end">cost</text>
+<text class="m" x="720" y="232" text-anchor="end">traffic (how busy)</text>
+<path d="M70 120H720" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+<text class="m" x="76" y="110">Real-time: billed for all uptime</text>
+<path d="M70 205L720 62" stroke="#f0a35e" stroke-width="2.5" fill="none"/>
+<text class="m" x="400" y="176">Serverless: billed for processing time</text>
+<circle cx="456" cy="120" r="5" fill="#8ddb8c" stroke="none"/>
+<text class="t" x="420" y="100">break-even</text>
+<text class="m" x="90" y="160">long idle spells</text>
+<text class="m" x="20" y="258">Serverless cannot serve GPU workloads and you must accept cold starts.</text>
+</svg>

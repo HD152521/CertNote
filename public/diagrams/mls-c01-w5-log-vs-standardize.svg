@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="tandardizet tandardized">
+<title id="tandardizet">표준화와 로그 변환의 분포 변화</title>
+<desc id="tandardized">표준화는 분포의 모양을 그대로 두고 척도만 옮기지만, 로그 변환은 오른쪽 꼬리를 줄여 대칭에 가깝게 만든다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="278" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="30">원본 (오른쪽 꼬리)</text>
+<text class="t" x="267" y="30">표준화</text>
+<text class="t" x="514" y="30">로그 변환</text>
+<rect x="20" y="44" width="226" height="150" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<path d="M32 170L234 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<rect x="267" y="44" width="226" height="150" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<path d="M279 170L481 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<rect x="514" y="44" width="226" height="150" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<path d="M526 170L728 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<rect x="36" y="70" width="20" height="100" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="60" y="104" width="20" height="66" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="84" y="128" width="20" height="42" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="108" y="144" width="20" height="26" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="132" y="154" width="20" height="16" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="156" y="160" width="20" height="10" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="180" y="164" width="20" height="6" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="204" y="166" width="20" height="4" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="283" y="70" width="20" height="100" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="307" y="104" width="20" height="66" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="331" y="128" width="20" height="42" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="355" y="144" width="20" height="26" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="379" y="154" width="20" height="16" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="403" y="160" width="20" height="10" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="427" y="164" width="20" height="6" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="451" y="166" width="20" height="4" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="540" y="156" width="20" height="14" rx="2" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="564" y="130" width="20" height="40" rx="2" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="588" y="92" width="20" height="78" rx="2" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="612" y="70" width="20" height="100" rx="2" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="636" y="92" width="20" height="78" rx="2" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="660" y="130" width="20" height="40" rx="2" fill="#2c4a35" stroke="#8ddb8c"/>
+<rect x="684" y="156" width="20" height="14" rx="2" fill="#2c4a35" stroke="#8ddb8c"/>
+<text class="m" x="287" y="64">μ = 0, σ = 1</text>
+<text class="m" x="20" y="216">왜도가 크다</text>
+<text class="m" x="267" y="216">모양은 그대로, 척도만 이동</text>
+<text class="m" x="514" y="216">꼬리가 줄어 대칭에 가까워진다</text>
+<text class="m" x="20" y="254">왜도를 줄이려면 로그 같은 변환이 필요하다. 선형 스케일링은 모양을 바꾸지 않는다.</text>
+</svg>

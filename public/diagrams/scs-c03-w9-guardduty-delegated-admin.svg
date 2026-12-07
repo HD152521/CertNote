@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="tgatedadmin dgatedadmin">
+<title id="tgatedadmin">GuardDuty delegated administrator for an organization</title>
+<desc id="dgatedadmin">The management account designates a Security Tooling account as the GuardDuty delegated administrator. That account enables GuardDuty organization-wide, turns on auto-enable for new accounts, and receives findings from all member accounts in one place.</desc>
+<defs><marker id="mogatedadmin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="mggatedadmin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="100" width="170" height="70" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="105" y="131.5" text-anchor="middle">Management account</text>
+<text class="m" x="105" y="148.5" text-anchor="middle">designates</text>
+<rect class="box" x="260" y="70" width="220" height="130" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="370" y="114.5" text-anchor="middle">Security Tooling account</text>
+<text class="m" x="370" y="131.5" text-anchor="middle">delegated administrator</text>
+<text class="m" x="370" y="148.5" text-anchor="middle">enable org-wide</text>
+<text class="m" x="370" y="165.5" text-anchor="middle">auto-enable new accounts</text>
+<path class="a" d="M190 135 H258" stroke="#f0a35e" marker-end="url(#mogatedadmin)"/>
+<rect class="box" x="560" y="30" width="180" height="50" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="650" y="60" text-anchor="middle">Member account A</text>
+<path class="a" d="M558 55 L482 110" stroke="#8ddb8c" marker-end="url(#mggatedadmin)"/>
+<rect class="box" x="560" y="110" width="180" height="50" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="650" y="140" text-anchor="middle">Member account B</text>
+<path class="a" d="M558 135 L482 135" stroke="#8ddb8c" marker-end="url(#mggatedadmin)"/>
+<rect class="box" x="560" y="190" width="180" height="50" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="650" y="220" text-anchor="middle">Member account C</text>
+<path class="a" d="M558 215 L482 160" stroke="#8ddb8c" marker-end="url(#mggatedadmin)"/>
+<text class="m" x="500" y="265" text-anchor="middle">findings aggregate into one console</text>
+</svg>

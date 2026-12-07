@@ -159,6 +159,8 @@ We said training is a batch job that is used briefly and discarded. **Managed Sp
 
 The downside is that when AWS reclaims the capacity, the instance can be terminated midway (interruption). SageMaker solves this with **checkpoints**. If you periodically save the intermediate training state to S3, then even if the instance is reclaimed and restarted, training continues from the last checkpoint.
 
+![After a Spot instance is reclaimed, a new instance continues from the last checkpoint in S3.](/diagrams/en/mla-c01-w4-spot-checkpoint.svg)
+
 ```python
 estimator = Estimator(
     image_uri=container,

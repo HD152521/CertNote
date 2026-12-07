@@ -142,6 +142,8 @@ And in the task above, `--max-concurrency 10% --max-errors 5` appears again. Tha
 
 > ⚠️ **Pitfall**: The key of the Patch Group tag must be exactly `Patch Group` (with the space, exact capitalization). If you attach it as `PatchGroup` (no space) or `patch group` (lowercase), Patch Manager does not recognize it, and the instance is patched with the default baseline or dropped from patching altogether. It is a reserved tag key written into the AWS documentation, so you cannot change it freely. The symptom "patches are applied with the default baseline instead of the intended one" is almost always a typo in this tag key.
 
+![A patch baseline sets approval rules, a Patch Group tag picks instances, a maintenance window sets the time, and Run Command runs a Scan or an Install](/diagrams/dop-c02-w9-patch-manager-flow.svg)
+
 ## State Manager and Hybrid Activation — The Periphery of Patch Automation
 
 They are side branches of today's topic, but two more things appear bundled together on the exam. One is State Manager and the other is Hybrid Activation.

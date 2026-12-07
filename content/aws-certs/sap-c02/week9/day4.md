@@ -39,6 +39,8 @@ LF Tag는 접근 제어 모델의 **RBAC vs ABAC** 논쟁에서 ABAC(Attribute-B
 
 이 패턴이 **AWS Organizations·멀티 계정 전략**(SAP의 핵심 주제)과 맞물린다. 중앙 데이터 레이크를 별도의 데이터 계정에 두고, 부서별 계정이 RAM+LF로 필요한 데이터만 공유받는 구조는 "계정 경계로 폭발 반경(blast radius)을 격리하면서 데이터는 중앙 거버넌스로 통제"하는 멀티 계정 데이터 메시(data mesh)의 토대다. Control Tower로 계정을 프로비저닝하고, SCP로 가드레일을 치고, Lake Formation으로 데이터 권한을 중앙 관리하는 조합이 엔터프라이즈 데이터 거버넌스의 정석이다. 시험에서 "여러 계정이 중앙 레이크를 공유 + 행·열 세분 권한"은 RAM + Lake Formation.
 
+![Producer 계정의 Glue 카탈로그를 RAM으로 공유하면 Consumer 계정에서 Lake Formation의 열·행 필터를 거쳐 Athena·Redshift Spectrum으로 조회한다](/diagrams/sap-c02-w9-lakeformation-cross-account-ram.svg)
+
 ## AWS DataZone과 Glue Data Quality — 거버넌스의 두 축
 
 Lake Formation이 "누가 무엇을 볼 수 있나(권한)"라면, **DataZone**은 "데이터를 어떻게 발견·구독·관리하나(데이터 카탈로그·거버넌스 경험)"다. DataZone은 비즈니스 도메인 단위로 데이터를 카탈로그화하고, 데이터 프로듀서(데이터를 게시)와 컨슈머(검색·구독 요청) 경험을 분리한다. 비유하면 "사내 데이터 마켓플레이스"로, 분석가가 필요한 데이터셋을 검색하고 구독을 요청하면 승인 워크플로우를 거쳐 접근권이 부여된다. 내부적으로 Lake Formation·Glue·Redshift·S3와 통합되어, DataZone에서의 구독 승인이 실제 LF 권한 부여로 이어진다.

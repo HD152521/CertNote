@@ -82,6 +82,8 @@ Dev에서 Prod로 패킷을 보내면, 패킷이 TGW에 도착하고 RT-Workload
 
 > 🎯 **시나리오**: 글로벌 금융 회사가 AWS Organizations로 개발(Dev), 스테이징(Stage), 프로덕션(Prod), 공유 서비스(Shared), 보안(Security) 5개 OU를 운영한다. 개발팀이 실수로 Prod에 접근하는 사고가 반복되어, 네트워크 레벨에서 완전한 격리가 필요하다. 동시에 모든 환경이 Shared의 AD와 DNS, Security의 로그 수집기에는 접근해야 한다. TGW Route Table 패턴에서 RT-Workload와 RT-Shared, RT-Security 세 개의 Route Table로 이 요구사항을 충족할 수 있다. SCP로 IAM 수준 격리를 추가하면 Defense in Depth가 완성된다.
 
+![Dev와 Prod 첨부는 RT-Workload에 Association되어 Shared로 가는 경로만 있고, Shared는 RT-Shared에 Association되어 Dev·Prod 경로를 Propagation으로 배운다. Dev에서 Prod로 가는 패킷은 경로가 없어 버려진다](/diagrams/sap-c02-w3-tgw-assoc-propagation.svg)
+
 ### 패턴 2: 인터넷 송신 중앙화 (Centralized Egress)
 
 NAT Gateway는 AZ당 생성되고 비용이 발생한다. 50개 VPC가 각자 NAT Gateway를 두면 AZ 2개 기준 100개의 NAT Gateway 비용이 누적된다. TGW를 활용하면 Egress VPC에만 NAT Gateway를 두고 모든 VPC의 아웃바운드 인터넷 트래픽을 이 VPC를 통해 집중시킬 수 있다.

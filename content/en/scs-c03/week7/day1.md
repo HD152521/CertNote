@@ -70,6 +70,8 @@ The last two rows of this table matter most in practice. With management events 
 
 Insights is commonly introduced only as "anomaly detection on call *rate*," but there are actually two types. One is when API call volume deviates sharply from the usual baseline (`ApiCallRateInsight`); the other is when the **error response rate** of a particular API surges (`ApiErrorRateInsight`). The latter is more interesting from a security viewpoint. The first thing an attacker holding stolen credentials does is probe "what can I do with these credentials," and in that process `AccessDenied` occurs in large numbers. Legitimate automation is written in advance to succeed, so its error rate stays low. In other words, **a surge in the error rate is itself the fingerprint of reconnaissance.**
 
+![The three CloudTrail event types: management (recorded by default), data (opt in) and Insights (enabled separately)](/diagrams/scs-c03-w7-cloudtrail-event-types.svg)
+
 ## Anatomy of `userIdentity`: How to Read "Who" Precisely
 
 The block you end up staring at longest in a CloudTrail investigation is `userIdentity`. Depending on the `type` value, the next question you should ask changes completely.

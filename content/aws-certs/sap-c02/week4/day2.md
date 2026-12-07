@@ -137,6 +137,8 @@ Tape Gateway의 가상 테이프 크기는 100GB ~ 5TB로 설정 가능하다. �
 
 DataSync는 전송 작업(Task)을 실행하는 에이전트 기반 서비스다. 에이전트가 소스(온프레미스 NFS/SMB)를 스캔하고 목적지(S3, EFS, FSx)와 차이를 계산해 변경된 파일만 전송한다. 병렬 전송과 네트워크 가속으로 1Gbps DX 환경에서 약 30% 높은 실효 처리량을 달성한다. Storage Gateway가 "상시 마운트"라면 DataSync는 "효율적 배치 전송"이다. 마이그레이션 완료 후에는 DataSync 에이전트를 중지하고 Storage Gateway만 유지하는 것이 일반적인 패턴이다.
 
+![Storage Gateway(상시 하이브리드 접근), DataSync(정기·일회성 동기화), Transfer Family(파트너용 SFTP 엔드포인트)를 목적·프로토콜·용도로 비교](/diagrams/sap-c02-w4-gateway-datasync-transfer.svg)
+
 ## 다른 클라우드와의 비교
 
 | 항목 | AWS Storage Gateway | GCP Storage Transfer Service | Azure File Sync |

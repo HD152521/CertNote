@@ -84,6 +84,8 @@ Kinesis는 단일 서비스가 아니라 패밀리다. 시험에서 중요한 �
                                           └──> Redshift / OpenSearch
 ```
 
+![Data Streams 는 직접 읽어 처리하고 Firehose 는 버퍼링해 목적지로 전달하며 둘은 함께 쓸 수 있다](/diagrams/dva-c02-w11-streams-vs-firehose.svg)
+
 두 서비스를 **함께** 쓰는 구성이 있다. 실시간 분석은 Data Streams + Lambda로 즉시 처리하면서, **동시에** 같은 스트림을 Firehose가 구독해 모든 원본 데이터를 S3에 아카이브한다(나중에 Athena로 분석). 앞서 본 "다중 독립 소비" 덕분에 한 스트림을 실시간 소비자와 아카이브 소비자가 동시에, 서로 간섭 없이 읽는다. CloudWatch Logs를 Subscription Filter로 Firehose에 흘려 S3에 장기 보관하는 것도 같은 ETL 패턴이다.
 
 > ⚠️ **함정**: "실시간"이라는 단어에 속으면 안 된다. Firehose는 최소 60초 버퍼링이라 **진짜 실시간이 아니다**(Near Real-Time). "1초 이내 즉시 처리"가 필요하면 Data Streams를 직접 소비해야 하고, Firehose는 "어차피 S3에 모아 배치 분석할 거라 1분 지연이 괜찮은" 경우에 쓴다. 시험에서 "초저지연 실시간 처리"면 Data Streams, "S3로 자동 적재(서버리스, 코드 최소)"면 Firehose가 답이다.

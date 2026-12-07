@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Direct Lambda calls vs coupling through a queue</title>
+<desc id="d">When Lambda A invokes Lambda B synchronously, A waits, which causes double billing and error propagation. With SQS between them, A enqueues and returns at once and B consumes at its own pace, scaling independently.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="nccouplingn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390" fill-opacity=".85"/></marker><marker id="nccouplingo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker><marker id="nccouplingg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="234" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="24" class="a fo">Bad: synchronous direct call</text>
+<text x="20" y="126" class="a fg">Good: a queue in between</text>
+<rect x="20" y="38" width="110" height="40" rx="6" class="k cn"/>
+<text x="75" y="62.2" font-size="12">API Gateway</text>
+<rect x="190" y="38" width="110" height="40" rx="6" class="k co"/>
+<text x="245" y="62.375">Lambda A</text>
+<rect x="550" y="38" width="110" height="40" rx="6" class="k co"/>
+<text x="605" y="62.375">Lambda B</text>
+<line x1="130" y1="58" x2="188" y2="58" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nccouplingn)"/>
+<line x1="300" y1="58" x2="548" y2="58" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nccouplingo)"/>
+<text x="424" y="50" class="fo" font-size="11.5">Synchronous invoke: A waits for B</text>
+<text x="380" y="102" class="m" font-size="11.5">Double billing, error propagation, timeout stacking, no independent scaling</text>
+<rect x="20" y="142" width="110" height="40" rx="6" class="k cn"/>
+<text x="75" y="166.2" font-size="12">API Gateway</text>
+<rect x="190" y="142" width="110" height="40" rx="6" class="k cg"/>
+<text x="245" y="166.375">Lambda A</text>
+<rect x="370" y="142" width="110" height="40" rx="6" class="k cg"/>
+<text x="425" y="166.375">SQS</text>
+<rect x="550" y="142" width="110" height="40" rx="6" class="k cg"/>
+<text x="605" y="166.375">Lambda B</text>
+<line x1="130" y1="162" x2="188" y2="162" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nccouplingn)"/>
+<line x1="300" y1="162" x2="368" y2="162" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nccouplingg)"/>
+<line x1="480" y1="162" x2="548" y2="162" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nccouplingg)"/>
+<text x="380" y="206" class="m" font-size="11.5">A enqueues and returns at once; B consumes at its own pace: decoupled, scales alone</text>
+</svg>

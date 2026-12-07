@@ -118,6 +118,8 @@ The party placing an order can be either an individual customer or a corporate c
 - There are several ways to carry it into the physical model. You can have one customer number column together with a "customer type" column, or have separate individual and corporate FKs and fill in only one.
 - If you use a customer type column, **which table you join with depends on that value** at join time. That is why the SQL gets complicated.
 
+![An order relates to either an individual or a corporate customer, never both: a mutually exclusive (arc) relationship](/diagrams/en/sqld-w2-exclusive-arc.svg)
+
 ## Transactions Expressed by the Model
 
 A transaction is **a group of operations that must succeed together or fail together**. What Subject 1 asks is how this grouping shows up in the model.

@@ -40,6 +40,8 @@ AWS Glue는 **서버를 직접 관리하지 않는(serverless) Apache Spark 기�
 - **DynamicFrame** — Glue가 제공하는 Spark DataFrame의 확장. 스키마가 불규칙한 데이터를 다루는 데 유리하다.
 - **Glue DataBrew** — 코드 없이 시각적으로 정제 레시피를 만드는 별도 도구. 데이터 준비의 노코드 옵션이다.
 
+![크롤러가 스키마를 Data Catalog 에 등록하면 ETL 작업이 카탈로그에서 읽어 변환한 뒤 학습용 Parquet 으로 S3 에 적재한다.](/diagrams/mls-c01-w2-glue-etl-flow.svg)
+
 ```python
 # Glue PySpark ETL 작업의 골격
 import sys

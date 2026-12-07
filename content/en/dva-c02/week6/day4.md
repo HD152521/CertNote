@@ -11,6 +11,8 @@ Phase 2 (Commit): Apply actual changes and release locks when all conditions sat
 
 Because of this 2-phase process, transactions consume **2× WCU** of standard writes — both Prepare and Commit phases need capacity.
 
+![A DynamoDB transaction: Prepare checks every item, Commit applies the changes if all pass, and any failure cancels everything](/diagrams/en/dva-c02-w6-transaction-2pc.svg)
+
 ```python
 import boto3
 

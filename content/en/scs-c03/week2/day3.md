@@ -178,6 +178,8 @@ Remove `FullAWSAccess` and **specify only the actions to allow**. It is stricter
 
 The Deny List corresponds to a blacklist and the Allow List to a whitelist. By security principle, the whitelist (Allow List) is safer, but it conflicts with operational agility. In practice AWS recommends a **Deny List + core prohibitions** (Region restriction, blocking root usage, blocking the disabling of security services, and so on). It is a layered strategy: pin down only the guardrails that must never break with a strong Deny, and control the rest finely with IAM and Permission Boundaries.
 
+![Deny list (keep FullAWSAccess, list only what is forbidden) versus allow list (detach FullAWSAccess, list only what is allowed) SCP strategies](/diagrams/scs-c03-w2-scp-allow-vs-deny-list.svg)
+
 ## SCP Evaluation Rules: Inheritance and Intersection
 
 When SCPs are attached at multiple levels, evaluation works as follows.

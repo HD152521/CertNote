@@ -121,6 +121,8 @@ KMS keys are region-bound by default. A key created in one region can't be used 
 
 To solve this, AWS released **Multi-Region Keys** in June 2021. The core idea is to "replicate the same key material to multiple regions but have it appear with the same keyId (prefix `mrk-`) in each region." Data encrypted in us-east-1 can be decrypted with the identical keyId in ap-northeast-2, and the policy can be managed independently in each region. Note that the key material is replicated synchronously, so rotation in one region is automatically applied to the others.
 
+![A multi-Region key synchronizes the primary key material to a replica key in another Region with the same key ID but its own key policy, so copied data can be decrypted locally in Region B.](/diagrams/en/saa-c03-w8-multi-region-keys.svg)
+
 For cross-account use, explicit allows are required on both the key policy and the IAM policy. In the key-owning account, allow the other account's root in the key policy with `"Principal":"AWS":"arn:aws:iam::222:root"`, and in the other account, grant `kms:Decrypt` permission to the IAM Role/User. Only the intersection of the two policies becomes the effective permission.
 
 ```

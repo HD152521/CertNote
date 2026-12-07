@@ -21,6 +21,8 @@ RPO is determined by replication frequency (daily backup = 24h RPO; real-time re
 
 > 💡 **Related Theory**: RTO/RPO originate from 1970s mainframe-era Business Continuity Planning (BCP), formally defined in ISO 22301 (Business Continuity Management standard). The core insight: "recovery objectives are set by **Business Impact Analysis (BIA)**, not technology." First, ask "if this system stops, how much per hour do we lose, what regulatory/contract violations occur?", then set RTO/RPO and choose technology accordingly. Conversely, applying "the fastest technically possible recovery" to all systems without BIA is burning money—an anti-pattern. AWS's four strategies are a mapping table translating BIA results (workload tiers) into technology.
 
+![RPO measured backwards from the failure and RTO measured forwards, placed on one timeline](/diagrams/dop-c02-w13-rto-rpo-timeline.svg)
+
 ## Four-Strategy Matrix—Left is Cheap, Right is Fast
 
 | Strategy | RTO | RPO | Relative Cost | Core Structure |

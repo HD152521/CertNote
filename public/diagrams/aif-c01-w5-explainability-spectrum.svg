@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="tyspectrumt tyspectrumd">
+<title id="tyspectrumt">설명 가능성과 성능의 절충</title>
+<desc id="tyspectrumd">단순한 모델은 설명이 쉽지만 복잡한 패턴에는 한계가 있고, 복잡한 모델은 패턴을 잘 잡지만 사후 설명 기법이 필요하다.</desc>
+<defs><marker id="tyspectrum768390" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">설명하기 쉬운 모델과 어려운 모델</text>
+<rect x="20" y="54" width="330" height="70" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="185" y="84.5" text-anchor="middle" style="fill:#8ddb8c">구조가 단순한 모델</text>
+<text class="m" x="185" y="101.5" text-anchor="middle">선형 회귀 · 의사결정 나무</text>
+<rect x="410" y="54" width="330" height="70" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="575" y="84.5" text-anchor="middle" style="fill:#f0a35e">복잡한 모델</text>
+<text class="m" x="575" y="101.5" text-anchor="middle">심층 신경망 · 대형 언어 모델</text>
+<path d="M350 89L410 89" stroke="#768390" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>
+<path d="M30 148H730" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#tyspectrum768390)"/>
+<text class="m" x="24" y="168">설명 가능성 높음</text>
+<text class="m" x="736" y="168" text-anchor="end">낮음</text>
+<path d="M30 192H730" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#tyspectrum768390)"/>
+<text class="m" x="736" y="212" text-anchor="end">복잡한 패턴 포착 강함</text>
+<text class="m" x="24" y="212">약함</text>
+<text class="m" x="20" y="240">모델 자체가 설명이 되느냐, 사후 설명 기법이 필요하느냐로 갈린다.</text>
+</svg>

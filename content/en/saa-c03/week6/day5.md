@@ -130,6 +130,8 @@ Run only some workloads serverless in EKS?
 ```
 
 **Two patterns for IAM permissions**:
+
+![An EKS pod calls STS AssumeRoleWithWebIdentity with its ServiceAccount token (JWT), STS checks the IAM role trust policy for the EKS OIDC provider, and the pod calls the AWS service with the temporary credentials it receives.](/diagrams/en/saa-c03-w6-irsa.svg)
 - ECS: Task Role (application code permissions) + Task Execution Role (agent permissions)
 - EKS: IRSA (IAM Roles for Service Accounts) — per-Pod IAM Role based on OIDC tokens
 

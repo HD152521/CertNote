@@ -133,6 +133,8 @@ PRESIDENT                  5000          1
 - 둘째 줄은 G_M 이 **1** 이다. MGR 을 접은 직무 소계라 NULL 이 표시됐다.
 - `MGR IS NULL`로는 두 줄을 가를 수 없다. 둘 다 MGR 이 NULL 이기 때문이다.
 
+![ROLLUP 결과의 PRESIDENT 두 줄은 MGR 이 모두 NULL 이지만 GROUPING(MGR) 이 0 이면 데이터 NULL, 1 이면 소계다](/diagrams/sqld-w5-grouping-flag.svg)
+
 | GROUPING(열) | 뜻 | 그 열에 보이는 값 |
 |------------|----|---------------|
 | 0 | 그 열의 실제 값으로 묶은 행 | 데이터 값(원래 NULL 이면 NULL) |

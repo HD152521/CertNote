@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="rimbalancet rimbalanced">
+<title id="rimbalancet">What ROC and PR see under imbalance</title>
+<desc id="rimbalanced">With 100 positives and 9,900 negatives, 100 false alarms give an FPR of about 0.0101 but a precision of 60/160 = 0.375, which shows the problem immediately.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">1% positives (100 of 10,000): the same 100 false alarms</text>
+<text class="m" x="20" y="66">What ROC sees: false alarms among 9,900 negatives</text>
+<rect x="20" y="76" width="700" height="26" rx="4" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<rect x="20" y="76" width="7" height="26" fill="#f0a35e"/>
+<text class="t" x="36" y="118">FPR = FP / (FP + TN) = 100 / 9,900 ≈ 0.0101</text>
+<text class="m" x="36" y="138">Buried in the large TN denominator, it looks near zero</text>
+<text class="m" x="20" y="184">What PR sees: false alarms among 160 alerts</text>
+<rect x="20" y="194" width="262" height="26" rx="4" fill="#8ddb8c" stroke="#2c4a35" stroke-width="1.5" />
+<rect x="282" y="194" width="438" height="26" rx="4" fill="#f0a35e" stroke="#4a3a28" stroke-width="1.5" />
+<text class="t" x="30" y="212" style="fill:#22272e">TP 60</text>
+<text class="t" x="292" y="212" style="fill:#22272e">FP 100</text>
+<text class="t" x="36" y="240">Precision = TP / (TP + FP) = 60 / 160 = 0.375</text>
+<text class="m" x="36" y="260">The same errors show at once that 62.5% of alerts are false</text>
+</svg>

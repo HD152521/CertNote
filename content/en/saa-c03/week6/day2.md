@@ -151,6 +151,8 @@ When you need an API that isn't exposed to the external internet and is used onl
 
 A VPC Link is a connection through which API Gateway calls a backend service inside a VPC. Without going through the internet, it calls an NLB (REST API), or an ALB or NLB (HTTP API) inside the VPC over the AWS private network, and through it reaches ECS, EC2, your own servers, and so on.
 
+![A public API reaches ECS or EC2 behind an NLB or ALB inside the VPC through a VPC Link, while a Private API is reached only by callers inside the VPC through an interface endpoint.](/diagrams/en/saa-c03-w6-vpc-link.svg)
+
 ```
 [REST API + VPC Link (NLB)]
 Internet → API GW → VPC Link → NLB → ECS/EC2 (Private VPC)

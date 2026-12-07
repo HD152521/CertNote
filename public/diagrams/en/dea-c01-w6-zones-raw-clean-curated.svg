@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 225" width="760" height="225" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">The three lake zones</title>
+<desc id="d">Raw (Bronze) keeps the source as is and immutable; Clean (Silver) holds validated, type-normalized Parquet/ORC; Curated (Gold) is joined and aggregated for Athena, QuickSight and ML. Clean and Curated must be rebuildable from Raw at any time.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="eancuratedn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390" fill-opacity=".85"/></marker><marker id="eancuratedo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="223" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="24" width="210" height="108" rx="6" class="k co"/>
+<text x="125" y="59.7" font-size="12">Raw (Bronze)</text>
+<text x="125" y="74.7" font-size="12">source as is, immutable</text>
+<text x="125" y="89.7" font-size="12">JSON, CSV, logs</text>
+<text x="125" y="104.7" font-size="12">Written by: ingestion</text>
+<rect x="275" y="24" width="210" height="108" rx="6" class="k cb"/>
+<text x="380" y="59.7" font-size="12">Clean (Silver)</text>
+<text x="380" y="74.7" font-size="12">validated, deduped, typed</text>
+<text x="380" y="89.7" font-size="12">Parquet / ORC</text>
+<text x="380" y="104.7" font-size="12">Written by: Glue ETL, Spark</text>
+<rect x="530" y="24" width="210" height="108" rx="6" class="k cg"/>
+<text x="635" y="59.7" font-size="12">Curated (Gold)</text>
+<text x="635" y="74.7" font-size="12">joined and aggregated</text>
+<text x="635" y="89.7" font-size="12">Parquet / ORC / table format</text>
+<text x="635" y="104.7" font-size="12">Read by: Athena, QuickSight, ML</text>
+<line x1="230" y1="78" x2="273" y2="78" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#eancuratedn)"/>
+<line x1="485" y1="78" x2="528" y2="78" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#eancuratedn)"/>
+<path d="M 125 132 V 168 H 635 V 134" fill="none" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#eancuratedo)"/>
+<text x="380" y="190" class="fo" font-size="12">Clean and Curated can always be rebuilt from Raw (single source of truth)</text>
+</svg>

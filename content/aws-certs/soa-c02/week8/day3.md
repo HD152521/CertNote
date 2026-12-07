@@ -159,6 +159,8 @@ PrivateLink의 결정적 장점은 **CIDR 충돌에 무관**하다는 점이다.
 
 Snowflake, MongoDB Atlas, Confluent Cloud 같은 대형 SaaS들이 모두 PrivateLink로 고객 VPC와 연결한다. 예전엔 인터넷으로 접근하거나 VPC Peering으로 일일이 연결했는데, 후자는 고객마다 CIDR 충돌 협상이 필요해서 운영이 지옥이었다. PrivateLink 이후 "Endpoint Service 하나 만들고 고객 계정 ID만 화이트리스트에 추가"하면 끝나는 모델이 표준이 됐다. 2024년 기준 PrivateLink 카탈로그에 등록된 서비스가 수천 개에 달한다(AWS Marketplace의 SaaS 통합 표준).
 
+![제공자가 NLB 앞에 Endpoint Service 를 등록하고 허용 주체를 지정하면 소비자 VPC 가 인터페이스 엔드포인트의 사설 IP 로 연결하는 PrivateLink 구조](/diagrams/soa-c02-w8-privatelink.svg)
+
 ## Endpoint Policy — 마지막 안전망
 
 Gateway Endpoint와 Interface Endpoint 모두 **Endpoint Policy**를 가질 수 있다. IAM Policy와 동일한 JSON 형식인데, "이 endpoint를 통해 가능한 API 호출"을 제한한다.

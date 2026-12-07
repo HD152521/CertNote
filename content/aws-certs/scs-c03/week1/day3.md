@@ -298,6 +298,8 @@ ABAC의 실패는 대부분 정책이 아니라 **태그 관리**에서 온다. 
 
 > 🎯 **시나리오**: "수십 개 팀이 각자 EC2를 운영하는데, 팀이 늘 때마다 IAM 정책을 추가하는 게 한계에 왔다." 정답은 팀별 역할·정책 양산이 아니라 **ABAC 전환**이다. 주체에 `team` 태그, 리소스에 `team` 태그를 부여하고 `aws:PrincipalTag/team == aws:ResourceTag/team` 조건 하나로 통일. IAM Identity Center의 session tag, SAML/OIDC의 attribute를 PrincipalTag로 매핑하면 페더레이션 사용자에게도 그대로 적용된다.
 
+![정책 하나로 주체 태그와 리소스 태그가 같을 때만 허용하는 ABAC: 태그가 맞는 인스턴스만 허용되고, 다른 태그나 태그 없는 리소스는 거부된다](/diagrams/scs-c03-w1-abac-tag-match.svg)
+
 ## 최소 권한을 "발견"하는 도구
 
 최소 권한은 직관으로 쓰는 게 아니라 **실제 사용 데이터에서 도출**한다.

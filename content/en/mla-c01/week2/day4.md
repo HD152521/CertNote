@@ -62,6 +62,8 @@ There are three reasons **Parquet** is the de facto standard for analytics and M
 2. The compression ratio is high per column (because values of the same type are gathered).
 3. It carries the schema and statistics (min/max) in the file so it can skip unnecessary blocks.
 
+![For a query that needs only the age column, row-based formats read everything while columnar formats read just that column.](/diagrams/en/mla-c01-w2-row-vs-columnar.svg)
+
 ```python
 import pandas as pd
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 265" width="760" height="265" role="img" aria-labelledby="teventtypes deventtypes">
+<title id="teventtypes">CloudTrail event types: management, data and insights</title>
+<desc id="deventtypes">Management events record control-plane actions and are recorded by default. Data events record data-plane actions such as S3 GetObject and Lambda Invoke and must be opted in. Insights events use ML to flag unusual API call volume and are enabled separately.</desc>
+<defs></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="263" rx="8"/>
+<rect class="box" x="30" y="20" width="220" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="140" y="45" text-anchor="middle">Management</text>
+<rect class="box" x="30" y="72" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="93.5" text-anchor="middle">What</text>
+<text class="m" x="140" y="110.5" text-anchor="middle">control-plane actions</text>
+<rect class="box" x="30" y="130" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="151.5" text-anchor="middle">Examples</text>
+<text class="m" x="140" y="168.5" text-anchor="middle">RunInstances, ConsoleLogin</text>
+<rect class="box" x="30" y="188" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="209.5" text-anchor="middle">Default</text>
+<text class="m" x="140" y="226.5" text-anchor="middle">recorded</text>
+<rect class="box" x="270" y="20" width="220" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="380" y="45" text-anchor="middle">Data</text>
+<rect class="box" x="270" y="72" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="93.5" text-anchor="middle">What</text>
+<text class="m" x="380" y="110.5" text-anchor="middle">data-plane actions</text>
+<rect class="box" x="270" y="130" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="151.5" text-anchor="middle">Examples</text>
+<text class="m" x="380" y="168.5" text-anchor="middle">S3 GetObject, Lambda Invoke</text>
+<rect class="box" x="270" y="188" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="209.5" text-anchor="middle">Default</text>
+<text class="m" x="380" y="226.5" text-anchor="middle">off, opt in per trail</text>
+<rect class="box" x="510" y="20" width="220" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="620" y="45" text-anchor="middle">Insights</text>
+<rect class="box" x="510" y="72" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="93.5" text-anchor="middle">What</text>
+<text class="m" x="620" y="110.5" text-anchor="middle">unusual call volume (ML)</text>
+<rect class="box" x="510" y="130" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="151.5" text-anchor="middle">Examples</text>
+<text class="m" x="620" y="168.5" text-anchor="middle">spike in RunInstances rate</text>
+<rect class="box" x="510" y="188" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="209.5" text-anchor="middle">Default</text>
+<text class="m" x="620" y="226.5" text-anchor="middle">off, enable separately</text>
+<text class="m" x="30" y="252" text-anchor="start">No data events means no S3 GetObject records: who downloaded the object stays unanswered.</text>
+</svg>

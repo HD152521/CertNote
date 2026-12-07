@@ -414,6 +414,8 @@ Do you need to run a command?
           └─ Does the work have multiple steps? → Maintenance Window + Automation Runbook
 ```
 
+![Run Command runs once right now, State Manager keeps a desired state repeatedly, and Maintenance Window runs tasks inside a defined time slot](/diagrams/soa-c02-w5-ssm-trio.svg)
+
 ## 📝 Practice Questions
 
 **Question 1.** An operator must immediately run an urgent security patch script on 200 prod EC2 instances. Running too many at once raises concern about service load, and they want to stop propagation if 10% or more fail. What is the most suitable configuration?

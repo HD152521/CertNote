@@ -52,6 +52,8 @@ DB SG:   inbound 5432 from App SG       ← SG 참조
 
 이렇게 묶어두면 인스턴스가 추가되어도 SG에 attach만 하면 자동으로 매칭 범위에 들어온다. IP 화이트리스트 대비 운영 부담이 압도적으로 줄어든다. 이 SG 참조 패턴은 *role-based access control*의 네트워크 계층 구현이고, IP 기반의 *attribute-based*보다 운영 안정성이 훨씬 높다.
 
+![인터넷에서 ALB SG로는 443을 열고, App SG는 ALB SG를 source로 8080만, DB SG는 App SG를 source로 5432만 허용하는 보안 그룹 참조 체인이다.](/diagrams/saa-c03-w2-sg-reference-chain.svg)
+
 SG 참조는 내부적으로 *Mapping Service*(Day 6에서 다룬 VPC SDN의 일부)가 ENI 메타데이터를 통해 동적으로 해석한다. SG ID에 속한 ENI의 Private IP들이 매핑 테이블에 자동 업데이트되고, 모든 호스트의 Nitro 카드가 이를 참조해 패킷을 필터링한다. 이 자동 동기화 덕분에 ASG로 인스턴스가 동적으로 추가·제거되어도 SG 참조가 즉시 반영된다. 같은 모델이 Kubernetes NetworkPolicy의 *labelSelector*와 거의 동일하다.
 
 **사례**: 2017년 Amazon S3 us-east-1 장애 당시 영향을 받은 다수 회사 중 일부는 SG 참조를 잘못 설계해 *S3 인터페이스 엔드포인트가 다운된 후 백업 S3 endpoint로 재시도가 안 되는* 카스케이드를 겪었다. 사후 복구에서 SG 참조 + prefix list 조합으로 "여러 endpoint에 동시 허용"이 표준이 됐다.

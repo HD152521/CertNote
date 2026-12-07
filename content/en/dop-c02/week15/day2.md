@@ -26,6 +26,8 @@ Reaching AWS APIs is subtler. Internet's blocked, so `s3.amazonaws.com` public e
 
 > 🔍 **Deeper**: DNS is a hidden gotcha in hybrid. DC servers need private IPs for VPC Endpoint names. `secretsmanager.ap-northeast-2.amazonaws.com` should resolve to private IP, but DC's on-prem DNS doesn't know that. **Route 53 Resolver Inbound/Outbound Endpoints** bridge both directions — Inbound lets DC query AWS private zones, Outbound lets AWS query DC internal domains. When making VPC Endpoint, **"Private DNS enabled"** is key — this makes standard AWS endpoint names resolve to private IPs. Exam gotcha: "PrivateLink Endpoint made but DC still resolves to public IP" — usually Resolver Endpoint unconfigured or Private DNS disabled.
 
+![On-premises reaches the VPC over Direct Connect with a VPN backup, and uses interface endpoints and Route 53 Resolver for private API access and name resolution](/diagrams/dop-c02-w15-hybrid-topology.svg)
+
 ## SSM Hybrid Activation — Treat DC Servers Like EC2
 
 5,000 DC servers need to patch like EC2s, exist in Systems Manager as managed inventory. **SSM Hybrid Activation** enables this.
@@ -80,6 +82,8 @@ aws rolesanywhere create-trust-anchor \
 > 💡 **Related theory**: Roles Anywhere combines **identity federation** + **PKI**. PKI's essence: trust chain — root CA signs intermediate, intermediate signs server cert, verifier trusts root alone, verifies whole chain (RFC 5280, X.509 standard). Roles Anywhere's "Trust Anchor" registers that root/intermediate as AWS's trust anchor. Deeper: **ephemeral credentials** — "secrets live short, die safer." Static keys accumulate leak risk over time; short-lived tokens leak and expire. Instance Profile (EC2), IRSA/Pod Identity (EKS), OIDC federation (GitHub Actions) all follow this — "replace static secrets with short-lived tokens." Codecov (2021) showed CI environment compromise's scope when static keys there; industry shifted to OIDC, Roles Anywhere, IRSA.
 
 > 📚 **Case study**: **Codecov** (2021) supply chain: Bash Uploader script was compromised, exfiltrated **static cloud access keys from CI environment variables** to attacker server. Lesson: "Static long credentials in CI = full infrastructure key bleed on CI compromise." Industry moved to OIDC, Roles Anywhere, IRSA — **ephemeral, cert-based credentials.**
+
+![An on-premises server authenticates to Roles Anywhere with a corporate CA certificate and receives temporary credentials without any static key](/diagrams/dop-c02-w15-roles-anywhere.svg)
 
 ## Secret, Config, Monitoring Unification — One Tool Both Sides
 

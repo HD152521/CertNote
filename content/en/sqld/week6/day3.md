@@ -59,6 +59,8 @@ SELECT COUNT(*) AS CNT FROM EMP WHERE ROWNUM = 2;
 2. Since the first row was dropped, the number does not increase. The second row also gets the candidate number 1 and is dropped.
 3. All 14 rows get 1 and are dropped. Number 2 never appears.
 
+![ROWNUM = 2 rejects every row as candidate 1 and returns 0 rows, while ROWNUM <= 3 lets rows 1 to 3 pass](/diagrams/en/sqld-w6-rownum-eq2.svg)
+
 For the same reason, any condition that doesn't include 1 returns 0 rows.
 
 ```sql

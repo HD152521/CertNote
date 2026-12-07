@@ -112,6 +112,8 @@ cdk bootstrap aws://DEV-ACCT/ap-northeast-2 \
 
 > ⚠️ **Pitfall**: bootstrap's cfn-exec-role defaulting to AdministratorAccess frequently criticized from security perspective. Prod should use `--cloudformation-execution-policies` specifying narrower policies (company standard PowerUser + explicit deny). Otherwise any CDK code change deploys to prod with full permissions, defeating change control.
 
+![cdk bootstrap creates the CDKToolkit stack with an assets S3 bucket, an ECR repository and five IAM roles](/diagrams/dop-c02-w8-cdk-bootstrap.svg)
+
 ## CDK Pipelines — The True Meaning of self-mutation
 
 2020 CDK Pipelines launch's biggest differentiator was **self-mutation**. Ordinary CodePipeline separates definition (pipeline structure) from execution; changing the pipeline itself requires separate tools (CloudFormation, Terraform). CDK Pipelines' pipeline **includes itself as first Stage**, auto-reflecting code changes on next run.

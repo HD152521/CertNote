@@ -133,6 +133,8 @@ Secrets Manager flips this structure. You **put the password in a vault, not in 
 
 Only when you change it this way does **automatic rotation** finally become possible. Since the value isn't embedded in the code, even if the vault swaps the password, the application simply receives the new value the next time it asks. For databases such as RDS, this rotation is integrated and updates both sides' values together.
 
+![Before, the password sat in code and spread to the repository and laptops; now the code holds only the secret name, asks Secrets Manager for the current value, and the RDS password is rotated automatically.](/diagrams/en/clf-c02-w4-secrets-vault.svg)
+
 ### Secrets Manager vs Parameter Store
 
 A pair that often appears together is **AWS Systems Manager Parameter Store.** Both store values safely, but their centers of gravity differ.

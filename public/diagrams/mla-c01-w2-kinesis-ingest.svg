@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="esisingestt esisingestd">
+<title id="esisingestt">Kinesis 수집 경로</title>
+<desc id="esisingestd">프로듀서가 Kinesis Data Streams 로 보내면 여러 소비자가 각자 오프셋으로 읽고, Firehose 를 거치면 버퍼링 후 코드 없이 S3 데이터 레이크에 적재된다.</desc>
+<defs><marker id="esisingest6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="esisingestf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">스트림에서 ML 데이터 레이크로 가는 두 갈래</text>
+<rect x="20" y="100" width="110" height="56" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="75" y="132.0" text-anchor="middle">프로듀서</text>
+<rect x="168" y="92" width="166" height="72" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="251" y="123.5" text-anchor="middle" style="fill:#6cb6ff">Kinesis Data Streams</text>
+<text class="m" x="251" y="140.5" text-anchor="middle">샤드 단위 처리량</text>
+<path d="M132 128H165" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#esisingest6cb6ff)"/>
+<rect x="420" y="52" width="170" height="40" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="505" y="76.0" text-anchor="middle">앱 A (자기 오프셋)</text>
+<rect x="420" y="104" width="170" height="40" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="505" y="128.0" text-anchor="middle">앱 B (자기 오프셋)</text>
+<path d="M332 112L417 74" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#esisingest6cb6ff)"/>
+<path d="M332 124L417 124" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#esisingest6cb6ff)"/>
+<rect x="420" y="170" width="120" height="44" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="480" y="187.5" text-anchor="middle" style="fill:#f0a35e">Firehose</text>
+<text class="m" x="480" y="204.5" text-anchor="middle">버퍼링</text>
+<path d="M332 148L417 188" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#esisingest6cb6ff)"/>
+<rect x="590" y="170" width="150" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="665" y="196.0" text-anchor="middle" style="fill:#8ddb8c">S3 데이터 레이크</text>
+<path d="M542 192H587" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#esisingestf0a35e)"/>
+<text class="m" x="610" y="80">여러 소비자가</text>
+<text class="m" x="610" y="98">독립적으로 읽는다</text>
+<text class="m" x="20" y="244">Firehose 는 완전관리형이라 코드 없이 S3 로 적재하지만 재생(replay)은 안 된다.</text>
+<text class="m" x="20" y="262">Data Streams 는 보관 기간 안에서 재생이 가능하다.</text>
+</svg>

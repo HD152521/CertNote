@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 305" width="760" height="305" role="img" aria-labelledby="tthreetypes dthreetypes">
+<title id="tthreetypes">Gateway, Interface and Gateway Load Balancer endpoints compared</title>
+<desc id="dthreetypes">Three columns. A Gateway endpoint is a route table target for S3 and DynamoDB only, with no ENI and no charge, usable only inside the VPC. An Interface endpoint creates an ENI with a private IP per AZ using PrivateLink for many services, with hourly and per-GB charges. A Gateway Load Balancer endpoint is a route target that sends traffic by GENEVE to a fleet of security appliances in a central VPC.</desc>
+<defs></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="303" rx="8"/>
+<rect class="box" x="30" y="20" width="220" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="140" y="45" text-anchor="middle">Gateway endpoint</text>
+<rect class="box" x="30" y="72" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="95" text-anchor="middle">Route table entry</text>
+<rect class="box" x="30" y="116" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="139" text-anchor="middle">Prefix list -&gt; vpce</text>
+<rect class="box" x="30" y="160" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="183" text-anchor="middle">S3 and DynamoDB only</text>
+<rect class="box" x="30" y="204" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="227" text-anchor="middle">No ENI, no endpoint fee</text>
+<rect class="box" x="30" y="248" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="271" text-anchor="middle">VPC-internal only</text>
+<rect class="box" x="270" y="20" width="220" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="380" y="45" text-anchor="middle">Interface endpoint</text>
+<rect class="box" x="270" y="72" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="95" text-anchor="middle">ENI + private IP per AZ</text>
+<rect class="box" x="270" y="116" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="139" text-anchor="middle">PrivateLink</text>
+<rect class="box" x="270" y="160" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="183" text-anchor="middle">Many AWS + custom services</text>
+<rect class="box" x="270" y="204" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="227" text-anchor="middle">Hourly + per-GB charge</text>
+<rect class="box" x="270" y="248" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="271" text-anchor="middle">Reachable via DX / VPN</text>
+<rect class="box" x="510" y="20" width="220" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="620" y="45" text-anchor="middle">GWLB endpoint</text>
+<rect class="box" x="510" y="72" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="95" text-anchor="middle">Route table target</text>
+<rect class="box" x="510" y="116" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="139" text-anchor="middle">GENEVE encapsulation</text>
+<rect class="box" x="510" y="160" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="183" text-anchor="middle">Firewall / IDS / DLP fleet</text>
+<rect class="box" x="510" y="204" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="227" text-anchor="middle">Central inspection VPC</text>
+<rect class="box" x="510" y="248" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="271" text-anchor="middle">Transparent bump-in-wire</text>
+</svg>

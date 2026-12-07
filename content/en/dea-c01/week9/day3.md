@@ -92,6 +92,8 @@ Unintended PII (personally identifiable information) creeps into data lakes: a n
 - Automated response should **not delete objects.** The evidence disappears, and you cannot undo it if it was a false positive. Narrow the access and add a tag so that a person makes the call.
 - If you aggregate findings in Security Hub, you can prioritize them together with findings from other security services on one screen.
 
+![A Macie finding flows through an EventBridge rule and Lambda to access restriction, tagging, an alert and Security Hub, without auto-deleting objects](/diagrams/en/dea-c01-w9-macie-detect-respond.svg)
+
 ## Comparing Techniques for Reducing Exposure
 
 | Technique | Result | Reversible | Join/aggregate | Fits when |

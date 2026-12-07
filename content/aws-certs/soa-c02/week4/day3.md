@@ -165,6 +165,8 @@ Root 계정의 MFA 디바이스 등록/해제는 콘솔에서 이루어지고,
 
 Config Rule 평가 트리거와 범위(Scope) 설정. Configuration Change 트리거에서 `scope`를 지정하면 특정 리소스 유형 변경 시에만 Rule이 실행된다. 예를 들어 `restricted-ssh` Rule의 scope를 `AWS::EC2::SecurityGroup`으로 지정하면, 다른 리소스(EC2 인스턴스 등) 변경 시에는 Rule이 불필요하게 실행되지 않는다. Scope 미지정 시 모든 리소스 변경에 Rule이 실행돼 평가 비용이 증가할 수 있다.
 
+![Configuration change 트리거는 변경으로 새 Configuration Item 이 생길 때 평가하고, Periodic 트리거는 1·3·6·12·24시간 주기로 변경과 무관하게 평가한다는 비교](/diagrams/soa-c02-w4-config-triggers.svg)
+
 ## Custom Rule: Lambda로 맞춤 평가 로직 구현
 
 AWS Managed Rule이 커버하지 않는 비즈니스 특화 컴플라이언스는 Custom Rule로 구현한다. Custom Rule은 Lambda 함수를 평가 엔진으로 사용한다.

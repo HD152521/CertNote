@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="ectsegmentt ectsegmentd">
+<title id="ectsegmentt">분류, 탐지, 세그멘테이션의 출력</title>
+<desc id="ectsegmentd">분류는 이미지당 레이블, 탐지는 객체별 클래스와 바운딩 박스, 세그멘테이션은 픽셀마다 클래스를 출력한다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="44" width="226" height="120" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<circle cx="86" cy="104" r="26" fill="#2d333b" stroke="#768390"/><rect x="144" y="74" width="52" height="52" rx="3" fill="#2d333b" stroke="#768390"/>
+<rect x="88" y="176" width="90" height="28" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="133" y="194.0" text-anchor="middle" style="fill:#f0a35e">레이블 1개</text>
+<rect x="267" y="44" width="226" height="120" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<circle cx="333" cy="104" r="26" fill="#2d333b" stroke="#768390"/><rect x="391" y="74" width="52" height="52" rx="3" fill="#2d333b" stroke="#768390"/>
+<rect x="301" y="72" width="64" height="64" fill="none" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 3"/><rect x="385" y="68" width="64" height="64" fill="none" stroke="#f0a35e" stroke-width="2" stroke-dasharray="5 3"/>
+<text class="m" x="303" y="68">A</text>
+<text class="m" x="387" y="64">B</text>
+<rect x="514" y="44" width="226" height="120" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<circle cx="580" cy="104" r="26" fill="#2c4a35" stroke="#8ddb8c"/><rect x="638" y="74" width="52" height="52" rx="3" fill="#243a52" stroke="#6cb6ff"/>
+<text class="t" x="20" y="30">이미지 분류</text>
+<text class="t" x="267" y="30">객체 탐지</text>
+<text class="t" x="514" y="30">시맨틱 세그멘테이션</text>
+<text class="m" x="275" y="196">클래스 + 바운딩 박스</text>
+<text class="m" x="522" y="196">픽셀 단위 클래스</text>
+<text class="m" x="20" y="226">"이 사진은 무엇인가?"</text>
+<text class="m" x="267" y="226">"어디에, 무엇이, 몇 개?"</text>
+<text class="m" x="514" y="226">"각 픽셀은 무엇인가?"</text>
+<text class="m" x="20" y="246">Image Classification</text>
+<text class="m" x="267" y="246">Object Detection (SSD, YOLO)</text>
+<text class="m" x="514" y="246">Semantic Segmentation (U-Net, FCN)</text>
+</svg>

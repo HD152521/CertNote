@@ -84,6 +84,8 @@ aws cloudformation execute-change-set \
 
 Change Set shows "what will be added/modified/deleted/replaced" before execution. As a safety gate for production deploy, you can spot "DB will be replaced" and stop it.
 
+![The change-set preview and the three update outcomes (no interruption, some interruption, replacement), with automatic rollback on failure](/diagrams/en/dva-c02-w12-cfn-update-outcomes.svg)
+
 > 📚 **Case study**: Accidentally triggering replacement of RDS by changing `DBInstanceIdentifier` or certain engine properties and losing data is a classic IaC operations trap. AWS recommends two-layer defense. First, **`DeletionPolicy: Snapshot`** or **`Retain`** on RDS/EBS to preserve data on delete/replacement. Second, **always review Change Set for Replacement** before updating. That's why "never update directly, always go through Change Set" became doctrine in mature teams.
 
 ## Automatic Rollback: Rewind on Failure

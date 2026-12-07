@@ -176,6 +176,8 @@ curl -H "X-aws-ec2-metadata-token: $TOKEN" \
 
 The credentials returned here typically refresh automatically every hour. The SDK pre-fetches new tokens starting 5 minutes before expiry, so application code doesn't need to care.
 
+![The SDK on EC2 gets temporary credentials for the role attached through the instance profile via IMDSv2 and calls S3 with them; no access key is kept in code and the SDK renews them before expiry.](/diagrams/en/saa-c03-w1-ec2-instance-profile.svg)
+
 > 📚 **Case study**: The direct cause of the Capital One incident (seen on Day 1) was precisely the IMDSv1 version of this IMDS. IMDSv1 was a simple GET, so an external attacker could reach it via SSRF. IMDSv2 requires obtaining a token via PUT first before GET works, neutralizing nearly all SSRF. Since 2022, all new EC2 AMIs are recommended to require IMDSv2 by default.
 
 ## Practical Best Practices Summary

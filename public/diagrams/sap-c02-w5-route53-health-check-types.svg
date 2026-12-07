@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="tchecktypes dchecktypes">
+<title id="tchecktypes">Three Route 53 health check types</title>
+<desc id="dchecktypes">An endpoint health check has checkers in many Regions probe a target over HTTP, HTTPS or TCP and aggregates the results. A calculated health check combines child checks with AND, OR and NOT. A CloudWatch alarm health check has no probe and reads the alarm state: OK is healthy, ALARM is unhealthy, and INSUFFICIENT_DATA is configurable.</desc>
+<defs></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect class="box" x="30" y="20" width="220" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="140" y="45" text-anchor="middle">Endpoint</text>
+<rect class="box" x="30" y="72" width="220" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="94.5" text-anchor="middle">Checkers in many Regions</text>
+<text class="m" x="140" y="111.5" text-anchor="middle">probe over HTTP / HTTPS / TCP</text>
+<rect class="box" x="30" y="134" width="220" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="156.5" text-anchor="middle">Results aggregated</text>
+<text class="m" x="140" y="173.5" text-anchor="middle">by a checker threshold</text>
+<rect class="box" x="270" y="20" width="220" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="380" y="45" text-anchor="middle">Calculated</text>
+<rect class="box" x="270" y="72" width="220" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="94.5" text-anchor="middle">AND / OR / NOT</text>
+<text class="m" x="380" y="111.5" text-anchor="middle">of child health checks</text>
+<rect class="box" x="270" y="134" width="220" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="156.5" text-anchor="middle">Parent healthy only if</text>
+<text class="m" x="380" y="173.5" text-anchor="middle">the rule is satisfied</text>
+<rect class="box" x="510" y="20" width="220" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="620" y="45" text-anchor="middle">CloudWatch alarm</text>
+<rect class="box" x="510" y="72" width="220" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="94.5" text-anchor="middle">No probe, reads alarm state</text>
+<text class="m" x="620" y="111.5" text-anchor="middle">OK -&gt; Healthy</text>
+<rect class="box" x="510" y="134" width="220" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="156.5" text-anchor="middle">ALARM -&gt; Unhealthy</text>
+<text class="m" x="620" y="173.5" text-anchor="middle">INSUFFICIENT_DATA: configurable</text>
+<text class="m" x="30" y="232" text-anchor="start">All three feed DNS failover and routing decisions.</text>
+</svg>

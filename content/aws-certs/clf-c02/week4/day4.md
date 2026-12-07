@@ -133,6 +133,8 @@ Secrets Manager는 이 구조를 뒤집는다. 비밀번호를 코드가 아니�
 
 이렇게 바꿔야 **자동 교체**가 비로소 가능해진다. 코드에 값이 박혀 있지 않으니 금고가 비밀번호를 갈아 끼워도 애플리케이션은 다음에 물어볼 때 새 값을 받아갈 뿐이다. RDS 같은 데이터베이스와는 이 교체가 통합돼 있어 양쪽 값을 함께 갱신해준다.
 
+![예전에는 비밀번호가 코드에 박혀 저장소와 노트북으로 퍼졌지만, 이제는 코드가 비밀의 이름만 들고 Secrets Manager에 요청해 현재 값을 받고 RDS 비밀번호도 자동 교체된다.](/diagrams/clf-c02-w4-secrets-vault.svg)
+
 ### Secrets Manager vs Parameter Store
 
 자주 함께 등장하는 짝이 **AWS Systems Manager Parameter Store**다. 둘 다 값을 안전하게 저장해 주지만 무게중심이 다르다.

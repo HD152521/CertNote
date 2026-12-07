@@ -217,6 +217,8 @@ Developer → CodeBuild 빌드 → S3에 zip 업로드
 
 > ⚠️ **함정**: `UntrustedArtifactOnDeployment=Warn`은 CloudWatch Logs에 경고만 남기고 배포는 진행한다. 실제 배포 차단은 `Enforce`다. 시험에서 "강제(strict)"가 키워드면 Enforce.
 
+![빌드한 zip 을 AWS Signer 서명 작업으로 서명하고, Code Signing Config 가 걸린 Lambda 배포에서 서명을 검증해 Enforce 면 배포를 거부하고 Warn 이면 로그만 남기는 흐름](/diagrams/dop-c02-w2-lambda-code-signing.svg)
+
 ### Multi-Region 서명 검증
 
 - Signing Profile은 **리전별**(global 아님)

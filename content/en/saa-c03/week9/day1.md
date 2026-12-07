@@ -52,6 +52,8 @@ Polling is simple but has two problems. A long poll interval hurts real-timeness
 
 That the destinations split into three is also intentional. **Lambda** is for low-latency, low-volume processing that invokes a function immediately per event (like an instant alert on root login). **Kinesis Data Streams** is for high-volume logs where order must be guaranteed and multiple consumers need to read simultaneously. **Firehose** is for buffering logs and batch-loading them into S3/OpenSearch/Redshift. That is, you pick the destination along three axes — "real-timeness vs throughput vs load target" — and on the exam, "multiple consumers processing the same log stream simultaneously" signals Kinesis, while "collect into S3 for analysis" signals Firehose.
 
+![When log events match the subscription filter pattern, CloudWatch pushes them directly to Lambda, Kinesis Data Streams or Firehose.](/diagrams/en/saa-c03-w9-subscription-filter.svg)
+
 > 🔍 **Going deeper**: Cross-account Subscription is used when the account sending logs differs from the one receiving them. In the pattern where a central security account gathers all member accounts' logs in one place, you create a `Destination` on the receiving side's Kinesis and attach a policy allowing the sending accounts. This is the foundation of multi-account log centralization, and the standard design for pulling security logs into a Log Archive account in an Organizations environment.
 
 ## Logs Insights, Dashboards, and External Monitoring

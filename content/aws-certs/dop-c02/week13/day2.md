@@ -23,6 +23,8 @@ Route 53은 단순한 DNS 서버가 아니라 **헬스 체크와 정책을 결�
 
 > Route 53의 헬스 체크는 단순한 핑이 아니라 **전 세계 여러 위치(checker)에서 동시에 확인하고 쿼럼으로 판정**한다. checker 하나에만 의존하면 일시적인 네트워크 문제를 장애로 오판할 수 있으므로, checker의 18% 이상이 정상으로 보고해야 정상으로 판정한다(글로벌 합의로 오탐을 막는다). 유형은 세 가지다. **Endpoint** 체크(HTTP/HTTPS/TCP 직접 프로브), **Calculated** 체크(여러 체크를 AND/OR로 결합 — "데이터베이스와 캐시가 모두 살아 있어야 정상"), **CloudWatch Alarm 기반** 체크(메트릭 경보를 헬스로 변환 — 직접 프로브할 수 없는 리소스나 복합 메트릭용)다. 이 조합으로 "엔드포인트는 200을 반환하지만 실제로는 고장 난" 상태를 잡을 수 있다.
 
+![Failover 라우팅에서 Primary 헬스 체크가 정상이면 Primary 를, 실패하면 다른 리전의 Secondary 를 응답하는 Route 53 동작](/diagrams/dop-c02-w13-route53-failover.svg)
+
 ## Active-Active와 Active-Passive — 멀티 리전의 두 운영 모드
 
 멀티 리전은 두 가지 운영 모드로 나뉜다. **Active-Passive**는 한 리전(Primary)만 트래픽을 받고 나머지(Secondary)는 대기하다가 장애 시 승격한다(대표: Route 53 Failover 라우팅 + 헬스 체크). **Active-Active**는 두 리전이 동시에 트래픽을 처리한다(대표: Route 53 Latency 라우팅 + 양방향 복제). Active-Active는 RTO=0에 가깝지만(둘 다 이미 실행 중이므로 트래픽만 옮기면 된다), 양방향 쓰기에서 생기는 **데이터 충돌**을 해결해야 한다.

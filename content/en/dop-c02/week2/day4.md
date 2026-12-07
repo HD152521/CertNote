@@ -217,6 +217,8 @@ Developer → CodeBuild build → upload zip to S3
 
 > ⚠️ **Trap**: `UntrustedArtifactOnDeployment=Warn` only leaves a warning in CloudWatch Logs and lets the deployment proceed. Actual deployment blocking is `Enforce`. On the exam, if "enforce (strict)" is the keyword, the answer is Enforce.
 
+![A built zip is signed by an AWS Signer job, then Lambda checks the signature on deploy: Enforce rejects untrusted code while Warn only logs it and still deploys](/diagrams/dop-c02-w2-lambda-code-signing.svg)
+
 ### Multi-Region Signature Verification
 
 - Signing Profiles are **per-region** (not global)

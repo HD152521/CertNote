@@ -41,6 +41,8 @@ A Migration Task operates in one of three modes.
 
 **Full Load + CDC** is most important. Process: (1) Full Load copies all existing data. (2) Changes occurring during Full Load are cached by DMS. (3) When Full Load finishes, cached changes are applied, then switch to real-time CDC. This moves data consistently without stopping the operational DB.
 
+![Timeline of the Full Load, CDC only and Full Load + CDC modes, including the cache for changes made during the copy](/diagrams/en/dea-c01-w3-dms-modes-timeline.svg)
+
 ```json
 // Migration Task config (conceptual excerpt)
 {

@@ -90,6 +90,8 @@ CloudWatch Logs는 로그 그룹(보존 단위) → 로그 스트림(리소스�
 
 둘째, **EMF(Embedded Metric Format)** 는 방향이 거꾸로다. 애플리케이션이 약속된 JSON 구조로 로그를 출력하면, CloudWatch가 그 JSON을 파싱해 *자동으로 지표를 추출*한다. `PutMetricData` API를 따로 호출하지 않아도 된다.
 
+![Metric Filter 로 로그 패턴을 세거나 EMF JSON 에서 지표를 추출해 알람으로 잇는 두 길](/diagrams/dva-c02-w10-log-to-metric.svg)
+
 ```python
 import json
 print(json.dumps({

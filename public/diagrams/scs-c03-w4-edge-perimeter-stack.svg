@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 315" width="760" height="315" role="img" aria-labelledby="tmeterstack dmeterstack">
+<title id="tmeterstack">Perimeter stack: Route 53, CloudFront controls and a locked origin</title>
+<desc id="dmeterstack">Users resolve through Route 53 and reach CloudFront where WAF, Shield, geo restriction, signed URLs, response headers policy and TLS policy apply at the edge. The origin, S3 with Block Public Access or an ALB, is locked so it only accepts CloudFront, using OAC, the CloudFront prefix list or a secret header.</desc>
+<defs><marker id="mbmeterstack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mgmeterstack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="313" rx="8"/>
+<rect class="box" x="20" y="125" width="90" height="70" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="65" y="165" text-anchor="middle">Users</text>
+<rect class="box" x="140" y="125" width="110" height="70" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="195" y="156.5" text-anchor="middle">Route 53</text>
+<text class="m" x="195" y="173.5" text-anchor="middle">DNS</text>
+<rect class="box" x="280" y="30" width="300" height="255" rx="8" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="296" y="56" text-anchor="start" style="fill:#f0a35e">CloudFront edge</text>
+<rect class="box" x="290" y="75" width="135" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="357.5" y="97.5" text-anchor="middle">WAF Web ACL</text>
+<text class="m" x="357.5" y="114.5" text-anchor="middle">CLOUDFRONT scope</text>
+<rect class="box" x="435" y="75" width="135" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="502.5" y="97.5" text-anchor="middle">Shield</text>
+<text class="m" x="502.5" y="114.5" text-anchor="middle">L3/4 protection</text>
+<rect class="box" x="290" y="140" width="135" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="357.5" y="171" text-anchor="middle">Geo restriction</text>
+<rect class="box" x="435" y="140" width="135" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="502.5" y="162.5" text-anchor="middle">Signed URLs</text>
+<text class="m" x="502.5" y="179.5" text-anchor="middle">and cookies</text>
+<rect class="box" x="290" y="205" width="135" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="357.5" y="227.5" text-anchor="middle">Response headers</text>
+<text class="m" x="357.5" y="244.5" text-anchor="middle">HSTS, CSP</text>
+<rect class="box" x="435" y="205" width="135" height="52" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="502.5" y="227.5" text-anchor="middle">TLS policy</text>
+<text class="m" x="502.5" y="244.5" text-anchor="middle">ACM in us-east-1</text>
+<rect class="box" x="620" y="60" width="120" height="70" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="680" y="91.5" text-anchor="middle">Origin</text>
+<text class="m" x="680" y="108.5" text-anchor="middle">S3 or ALB</text>
+<rect class="box" x="620" y="160" width="120" height="90" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="680" y="184.5" text-anchor="middle">Origin lock</text>
+<text class="m" x="680" y="201.5" text-anchor="middle">OAC</text>
+<text class="m" x="680" y="218.5" text-anchor="middle">CF prefix list</text>
+<text class="m" x="680" y="235.5" text-anchor="middle">secret header</text>
+<path class="a" d="M110 160 H138" stroke="#6cb6ff" marker-end="url(#mbmeterstack)"/>
+<path class="a" d="M250 160 H278" stroke="#6cb6ff" marker-end="url(#mbmeterstack)"/>
+<path class="a" d="M580 95 H618" stroke="#6cb6ff" marker-end="url(#mbmeterstack)"/>
+<path class="a" d="M680 160 V132" stroke="#8ddb8c" marker-end="url(#mgmeterstack)"/>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="kmeansloopt kmeansloopd">
+<title id="kmeansloopt">K-Means iterations</title>
+<desc id="kmeansloopd">After initializing centers, each point is assigned to the nearest center and the centers move to the mean of their points; repeat until the centers stop moving.</desc>
+<defs><marker id="kmeansloop6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">K-Means repeats assign and update</text>
+<rect x="20" y="48" width="226" height="130" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="30" y="68">1 initial centers</text>
+<circle cx="100" cy="90" r="4" fill="#768390" stroke="none"/>
+<circle cx="120" cy="110" r="4" fill="#768390" stroke="none"/>
+<circle cx="110" cy="130" r="4" fill="#768390" stroke="none"/>
+<circle cx="140" cy="100" r="4" fill="#768390" stroke="none"/>
+<circle cx="200" cy="110" r="4" fill="#768390" stroke="none"/>
+<circle cx="220" cy="90" r="4" fill="#768390" stroke="none"/>
+<circle cx="230" cy="130" r="4" fill="#768390" stroke="none"/>
+<circle cx="210" cy="140" r="4" fill="#768390" stroke="none"/>
+<path d="M94 99l12 12m0-12l-12 12" stroke="#6cb6ff" stroke-width="3"/>
+<path d="M224 84l12 12m0-12l-12 12" stroke="#f0a35e" stroke-width="3"/>
+<rect x="267" y="48" width="226" height="130" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="277" y="68">2 assign to nearest center</text>
+<circle cx="347" cy="90" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="367" cy="110" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="357" cy="130" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="387" cy="100" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="447" cy="110" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="467" cy="90" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="477" cy="130" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="457" cy="140" r="4" fill="#f0a35e" stroke="none"/>
+<path d="M341 99l12 12m0-12l-12 12" stroke="#6cb6ff" stroke-width="3"/>
+<path d="M471 84l12 12m0-12l-12 12" stroke="#f0a35e" stroke-width="3"/>
+<rect x="514" y="48" width="226" height="130" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="524" y="68">3 move centers to the mean</text>
+<circle cx="594" cy="90" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="614" cy="110" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="604" cy="130" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="634" cy="100" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="694" cy="110" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="714" cy="90" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="724" cy="130" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="704" cy="140" r="4" fill="#f0a35e" stroke="none"/>
+<path d="M603 114l12 12m0-12l-12 12" stroke="#6cb6ff" stroke-width="3"/>
+<path d="M703 112l12 12m0-12l-12 12" stroke="#f0a35e" stroke-width="3"/>
+<path d="M248 113H264" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#kmeansloop6cb6ff)"/>
+<path d="M495 113H511" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#kmeansloop6cb6ff)"/>
+<path d="M634 192C634 226 130 226 130 192" stroke="#768390" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+<text class="m" x="380" y="252" text-anchor="middle">repeat 2 and 3 until the centers stop moving</text>
+</svg>

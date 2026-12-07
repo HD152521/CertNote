@@ -442,6 +442,8 @@ Security Lake's **rollup Region** concept is easily confused with Security Hub's
 
 Security Lake can accept a **custom source** so that in-house logs or on-premises data can also be ingested as OCSF. A misunderstanding arises here — Security Lake does *not automatically convert* them; the ingesting side must **produce the data in OCSF format and then load it**. The statement "if you put on-premises firewall logs into Security Lake, they are normalized automatically" is wrong. Only AWS-native sources are normalized automatically, and beyond those the conversion responsibility lies with the consumer side.
 
+![Logs from many sources are normalized into OCSF Parquet in Security Lake and consumed through query access (Lake Formation) or data access (S3 and SQS)](/diagrams/scs-c03-w8-security-lake-subscribers.svg)
+
 ## Distinguishing Three Ways of "Automatically Doing Something"
 
 There is a triangle the exam uses to confuse you. All three are "if a condition is met, do something," but the point where they operate differs.

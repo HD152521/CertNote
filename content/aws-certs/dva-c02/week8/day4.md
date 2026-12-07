@@ -46,6 +46,8 @@ Beanstalk 환경은 두 종류다. 같은 application 안에 둘 다 존재할 �
 [애플리케이션 컨테이너 (포트 80)]
 ```
 
+![Web 환경의 ALB 와 Auto Scaling 그룹, Worker 환경의 SQS Daemon 이 메시지를 HTTP POST 로 넘기는 구조](/diagrams/dva-c02-w8-eb-web-worker.svg)
+
 Worker 환경의 특징은 **SQS Daemon**이라는 별도 프로세스다. 이 daemon은 EC2 인스턴스에 미리 설치돼 있고, SQS 큐를 polling해 메시지가 오면 그것을 application의 HTTP endpoint(기본 `/`)에 POST로 변환해 보낸다. 즉 application은 그냥 HTTP 서버로 짜면 되고 SQS SDK를 직접 호출할 필요 없다. 이 패턴은 Heroku의 worker dyno와 같은 사상이고, "이벤트 처리와 HTTP 처리를 동일한 코드 베이스로 통일"한다는 장점이 있다.
 
 ```yaml

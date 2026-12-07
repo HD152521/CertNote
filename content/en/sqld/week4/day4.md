@@ -136,6 +136,8 @@ SELECT COUNT(*) FROM EMP E, DEPT D, SALGRADE S WHERE E.DEPTNO = D.DEPTNO;
 - EMP and DEPT are connected, giving 14 rows, but there is no condition with SALGRADE, so it is 14 × 5 = 70.
 - To connect all N tables, you need **N-1 or more** join conditions.
 
+![EMP 14 rows times DEPT 4 rows is 56 rows, and a three-table join with one condition gives 14 x 5 = 70 rows](/diagrams/en/sqld-w4-cartesian-count.svg)
+
 ## Non-EQUI Join
 
 The join condition does not have to be `=`. SALGRADE is a table that assigns a grade to each salary range (LOSAL to HISAL).
@@ -172,6 +174,8 @@ BLAKE            2850          4
 
 - EMP and SALGRADE have no columns with the same values. We paired the rows that fall in the range with `BETWEEN`.
 - The ranges do not overlap, so each employee is paired with exactly one grade.
+
+![Non-EQUI join: each employee is paired with the SALGRADE row whose LOSAL to HISAL range contains the salary](/diagrams/sqld-w4-non-equi-range.svg)
 
 Counting the headcount by grade means using a Non-EQUI join together with GROUP BY.
 

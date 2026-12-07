@@ -80,6 +80,8 @@ Health Checker가 엔드포인트에 직접 도달하는 대신, CloudWatch Alar
 
 INSUFFICIENT_DATA 상태를 Unhealthy로 설정하면 CloudWatch 에이전트가 죽었을 때도 Failover가 발동한다. 더 보수적인 설정이다.
 
+![Route 53 상태 확인 세 유형: 여러 리전의 체커가 직접 확인하는 Endpoint, 하위 확인을 AND/OR/NOT으로 묶는 Calculated, 경보 상태를 읽는 CloudWatch Alarm](/diagrams/sap-c02-w5-route53-health-check-types.svg)
+
 ## DNSSEC: RFC 4033-4035의 실체
 
 DNSSEC(DNS Security Extensions)은 DNS 응답에 디지털 서명을 추가해 **DNS 스푸핑(Cache Poisoning)**을 방지하는 프로토콜이다. RFC 4033(2005)이 전체 프레임워크를, RFC 4034가 레코드 형식을, RFC 4035가 프로토콜 동작을 정의한다.

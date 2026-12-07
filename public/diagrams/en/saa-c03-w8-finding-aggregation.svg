@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 296" width="760" height="296" role="img" aria-labelledby="xpsdm62t xpsdm62d">
+<title id="xpsdm62t">Aggregating security findings</title>
+<desc id="xpsdm62d">GuardDuty, Inspector, Macie, Config, IAM Access Analyzer and Firewall Manager send findings to Security Hub, which aggregates them and scores compliance. EventBridge triggers automated responses and Detective supports root-cause analysis.</desc>
+<defs><marker id="xpsdm62ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xpsdm62mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xpsdm62mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xpsdm62md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xpsdm62ma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xpsdm62mo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xpsdm62mg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xpsdm62md)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="294" rx="8"/>
+<rect class="box" x="20" y="22" width="180" height="34" rx="6" stroke="#768390"/>
+<text class="t" x="110" y="42.5" text-anchor="middle">GuardDuty</text>
+<path class="dim" d="M200 39 L252 143"/>
+<rect class="box" x="20" y="64" width="180" height="34" rx="6" stroke="#768390"/>
+<text class="t" x="110" y="84.5" text-anchor="middle">Inspector</text>
+<path class="dim" d="M200 81 L252 143"/>
+<rect class="box" x="20" y="106" width="180" height="34" rx="6" stroke="#768390"/>
+<text class="t" x="110" y="126.5" text-anchor="middle">Macie</text>
+<path class="dim" d="M200 123 L252 143"/>
+<rect class="box" x="20" y="148" width="180" height="34" rx="6" stroke="#768390"/>
+<text class="t" x="110" y="168.5" text-anchor="middle">Config</text>
+<path class="dim" d="M200 165 L252 143"/>
+<rect class="box" x="20" y="190" width="180" height="34" rx="6" stroke="#768390"/>
+<text class="t" x="110" y="210.5" text-anchor="middle">IAM Access Analyzer</text>
+<path class="dim" d="M200 207 L252 143"/>
+<rect class="box" x="20" y="232" width="180" height="34" rx="6" stroke="#768390"/>
+<text class="t" x="110" y="252.5" text-anchor="middle">Firewall Manager</text>
+<path class="dim" d="M200 249 L252 143"/>
+<rect class="box" x="256" y="100" width="170" height="86" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="341" y="138" text-anchor="middle">Security Hub</text>
+<text class="m" x="341" y="157" text-anchor="middle">aggregate + score</text>
+<path class="go" d="M426 125 L466 80"/>
+<rect class="box" x="466" y="54" width="120" height="54" rx="6" stroke="#f0a35e"/>
+<text class="t" x="526" y="84.5" text-anchor="middle">EventBridge</text>
+<path class="go" d="M586 81 L616 81"/>
+<rect class="box" x="616" y="40" width="124" height="82" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="678" y="76" text-anchor="middle">SNS · Lambda</text>
+<text class="m" x="678" y="95" text-anchor="middle">Step Functions</text>
+<path class="dim" stroke-dasharray="5 4" d="M426 165 L466 215"/>
+<rect class="box" x="466" y="190" width="160" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="546" y="213" text-anchor="middle">Detective</text>
+<text class="m" x="546" y="232" text-anchor="middle">root-cause analysis</text>
+<text class="m" x="380" y="282" text-anchor="middle">Findings are pooled in one place, then feed automated response and investigation</text>
+</svg>

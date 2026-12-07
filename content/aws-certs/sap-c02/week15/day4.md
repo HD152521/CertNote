@@ -47,6 +47,8 @@ DRM이 콘텐츠 자체를 암호화한다면, **Signed URL/Cookie**는 **접근
 
 > 🎯 **시나리오**: "한 OTT가 라이브 스포츠를 송출한다. 경기장 카메라에서 AWS까지 공용 인터넷으로 안전하게 전송하고, 인코더 장애에도 끊기면 안 되며, 500만 동시 시청자의 origin 부하를 막아야 한다. 파이프라인은?" — 답: **MediaConnect(SRT, 입력 이중화) → MediaLive(파이프라인 이중화) → MediaPackage(패키징·DRM) → Origin Shield → CloudFront**. MediaConnect의 **SRT**는 공용 인터넷에서 패킷 손실을 복구하며 안전하게 전송하고, MediaLive의 이중 파이프라인이 인코더 장애를 흡수하며, Origin Shield가 동시 폭증을 단일 origin 요청으로 합친다. 시험에서 "공용망 안전 라이브 전송 + 무중단 + origin 보호"의 전 구간이 보이면 이 조합이다.
 
+![VOD(S3 파일, MediaConvert 배치 인코딩, 긴 캐시)와 라이브(MediaConnect, MediaLive 실시간 인코딩, 짧은 캐시) 파이프라인 비교](/diagrams/sap-c02-w15-vod-vs-live-pipeline.svg)
+
 ## 실시간 추천 — 스트리밍 옆의 데이터 파이프라인
 
 시청 이벤트로 실시간 개인화를 하려면 **Kinesis Data Streams**(시청 이벤트 수집) → **Amazon Personalize**(실시간 추천) + **Lambda/DDB**(최근 시청 상태)를 쓴다. 여기서 갈리는 기준은 **실시간 vs 배치 추천**이다.

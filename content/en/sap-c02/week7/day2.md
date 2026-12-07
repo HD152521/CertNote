@@ -38,6 +38,8 @@ One EKS cluster can attach multiple node group types mixed. Three varieties exis
 
 > 🔍 **Deeper Dive**: EKS Optimized AMI splits two ways: **Amazon Linux 2023 (AL2023)** based and **Bottlerocket** based. Bottlerocket is AWS' minimal container-only OS—no SSH, read-only root filesystem, updates atomic image-wise (A/B partitions). Inspired by ChromeOS and CoreOS, this philosophy views container hosts as "container-only appliances," not "general servers," with a tiny attack surface. Finance and healthcare increasingly adopt it as security regulations tighten.
 
+![What AWS manages and what you manage in managed node groups, self-managed node groups and Fargate profiles](/diagrams/sap-c02-w7-eks-nodegroup-responsibility.svg)
+
 ## IRSA — Refined Temporary Credentials Layered on OIDC
 
 If EKS Pods need to call S3 or DynamoDB, the worst answer is "give permissions to the Node Instance Profile." All Pods on that node share permissions, with infinite blast radius. The 2019 Capital One breach was fundamentally SSRF, accessing the node's metadata endpoint (169.254.169.254) to steal EC2 Instance Profile credentials. K8s safety demands **per-Pod** IAM Role mapping, and AWS' standard for that is **IRSA (IAM Roles for Service Accounts)**.

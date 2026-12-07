@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="nggradientt nggradientd">
+<title id="nggradientt">Vanishing and exploding gradients</title>
+<desc id="nggradientd">In a deep network the backpropagated gradient shrinks toward the early layers so they stop learning; typical fixes for vanishing and exploding gradients are listed.</desc>
+<defs><marker id="nggradient768390" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Gradients shrink toward the early layers in backprop (vanishing)</text>
+<rect x="50" y="180" width="30" height="10" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="40" y="198" width="50" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="65" y="217.0" text-anchor="middle">L1</text>
+<rect x="120" y="168" width="30" height="22" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="110" y="198" width="50" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="135" y="217.0" text-anchor="middle">L2</text>
+<rect x="190" y="152" width="30" height="38" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="180" y="198" width="50" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="205" y="217.0" text-anchor="middle">L3</text>
+<rect x="260" y="130" width="30" height="60" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="250" y="198" width="50" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="275" y="217.0" text-anchor="middle">L4</text>
+<rect x="330" y="100" width="30" height="90" rx="3" fill="#4a3a28" stroke="#f0a35e"/>
+<rect x="320" y="198" width="50" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="345" y="217.0" text-anchor="middle">L5</text>
+<path d="M390 262H60" stroke="#768390" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#nggradient768390)"/>
+<text class="m" x="60" y="258"></text>
+<text class="m" x="225" y="256" text-anchor="middle">backprop direction</text>
+<text class="m" x="40" y="74">early layers barely learn</text>
+<rect x="430" y="60" width="300" height="76" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="580" y="93.5" text-anchor="middle" style="fill:#f0a35e">Vanishing → fixes</text>
+<text class="m" x="580" y="110.5" text-anchor="middle">ReLU family, batch norm, residual links</text>
+<rect x="430" y="152" width="300" height="76" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="580" y="185.5" text-anchor="middle" style="fill:#6cb6ff">Exploding → fixes</text>
+<text class="m" x="580" y="202.5" text-anchor="middle">gradient clipping, lower LR, batch norm</text>
+</svg>

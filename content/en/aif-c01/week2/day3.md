@@ -57,6 +57,8 @@ This 2×2 table is called a **Confusion Matrix**. Accuracy, precision, and recal
 - If you flag everything as spam → recall is 100% (nothing is missed) while precision hits rock bottom (perfectly fine emails are caught too). The opposite holds as well.
 - That is why the **F1 Score**, a harmonic mean, is sometimes used to see the balance between the two as a single number.
 
+![Precision fears false alarms (FP) and recall fears misses (FN); raising one usually lowers the other.](/diagrams/en/aif-c01-w2-precision-vs-recall.svg)
+
 The F1 score is the harmonic mean of precision and recall, summarizing the balance between them in one value. For the exam, it is enough to know that "the metric that considers precision and recall together is F1." Which metric to prioritize is decided by the business question: **"which mistake is more critical?"**
 
 ## Working Through the Numbers

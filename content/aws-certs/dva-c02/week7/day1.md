@@ -137,6 +137,8 @@ Read Replica의 비동기 복제는 분산 시스템의 **eventually consistent*
 | 추가 비용 | 인스턴스 2배 | replica 인스턴스당 |
 | 시나리오 키워드 | "고가용성", "자동 페일오버", "DR" | "읽기 부하", "분석 쿼리", "지리적 분산" |
 
+![Multi-AZ 는 동기 복제로 고가용성과 자동 페일오버를, Read Replica 는 비동기 복제로 읽기 확장을 맡는 비교](/diagrams/dva-c02-w7-multiaz-vs-readreplica.svg)
+
 두 기능은 **동시 사용이 가능**하다. production에서 자주 쓰는 조합은 "Multi-AZ + 2-3개 Read Replica"다. Multi-AZ가 single-AZ 장애 대응을, Read Replica가 읽기 트래픽 분산과 분석 쿼리 격리를 담당한다. "고가용성 + 분석 워크로드 격리"가 동시에 나오면 둘 다 답이다.
 
 ## RDS Proxy: Lambda × RDS의 connection storm 해결사

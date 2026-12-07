@@ -42,6 +42,8 @@ The most important trap is that **activation is not retroactive**. When you acti
 
 > ⚠️ **Trap**: Besides the fact that Cost Allocation Tag activation isn't retroactive, **resources with missing tags** are also a problem. The cost of untagged resources is lumped together as "untagged" and isn't attributed to any project. If this "untagged cost" is large, the accuracy of cost allocation collapses. That's why mature organizations enforce tag standards across the organization with Organizations **Tag Policies** and block creation of resources without required tags with SCPs or Config Rules. When "start tracking cost by project" appears on the exam, the key is: ① apply tags ② activate the Cost Allocation Tag ③ wait 24 to 48 hours ④ enforce with Tag Policies if possible.
 
+![A resource tag must be activated as a cost allocation tag before Cost Explorer, Budgets and the Cost and Usage Report can use it, and activation is not retroactive](/diagrams/soa-c02-w11-cost-tooling.svg)
+
 ## AWS Budgets — Setting Limits, and Actually Stopping Spend When They're Exceeded
 
 If Cost Explorer is "looking at cost after the fact," Budgets is "setting limits in advance and acting when they're near or exceeded." There are four budget types — Cost Budget (cost limit), Usage Budget (usage limit, e.g., GB or hours), Reservation Budget (RI utilization), and Savings Plans Budget (SP utilization). The most common is the Cost Budget.

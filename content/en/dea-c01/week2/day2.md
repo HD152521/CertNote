@@ -163,6 +163,8 @@ Even though it is called "automatic scaling," it does not grow instantly without
 - To preserve ordering, you must **read the parent shard to the end before reading the child shards**. KCL records the parent-child relationship in the lease table and follows this order automatically. If you build a consumer directly against the API, you must handle this yourself.
 - Provisioned mode bills per shard, so a split raises cost and a merge lowers it. If you do not merge after the peak has passed, you keep paying for empty shards.
 
+![A split turns one shard into two and a merge turns two adjacent shards into one; read the parent to the end before the child to keep order](/diagrams/en/dea-c01-w2-kds-resharding.svg)
+
 ```bash
 # Pick only a particular hot shard and split it in half (provisioned mode)
 aws kinesis split-shard \

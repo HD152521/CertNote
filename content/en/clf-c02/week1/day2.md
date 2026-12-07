@@ -96,6 +96,8 @@ Saying "high availability" in words alone doesn't sink in. Let's build the same 
 
 In other words, an AZ is a **"firewall that contains failures."** This is also why AWS keeps AZs at a distance from each other — far enough apart that they won't suffer the same flood or outage together, yet close enough to exchange data in real time.
 
+![On the left the web servers and the database all sit in AZ-a, so one outage stops everything; on the right a load balancer spreads traffic over two AZs and the database has a standby in the other AZ, so the service keeps running.](/diagrams/en/clf-c02-w1-az-failure.svg)
+
 > ⚠️ **Pitfall**: The choice saying "using multiple Availability Zones also gives you disaster recovery (DR)" is wrong. Spreading across AZs is **high availability within a single Region**. If an earthquake or a wide-area power outage affects **the entire area**, the AZs in the same Region may all be at risk together. To prepare for city- or country-scale disasters, you must keep replicas in **another Region**. In questions, distinguish: "a failure of one building or facility" → spread across AZs; "a disaster across the entire area" → multi-Region.
 
 The exam point is that "a Region is not a single data center" and "an AZ is not a single data center." A Region is a grouping of multiple AZs, and an AZ is a grouping of one or more data centers. So remember it as a three-tier structure in the order Region > AZ > data center.
@@ -166,6 +168,8 @@ When you are unsure whether something is global or regional, asking yourself **"
 | WAF | Operates alongside a global distribution | Filters requests in front of CloudFront |
 
 S3 is an easily confused example. The S3 **bucket name** must be unique worldwide (a global namespace), but the actual **data is stored in a specific Region**. In other words, the name is global and the data is regional. Be sure to distinguish: "just because the bucket name is global does not mean the data is replicated worldwide."
+
+![EC2, RDS, EBS and S3 data are regional services tied to the Region you pick, while IAM, Route 53 and CloudFront are global services; for S3 only the bucket name is global.](/diagrams/en/clf-c02-w1-global-vs-regional.svg)
 
 ## How It Appears on the Exam
 

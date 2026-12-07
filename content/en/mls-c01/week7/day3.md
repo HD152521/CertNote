@@ -135,6 +135,8 @@ When the decoder generates the Korean word for "happy"
              Decoder → the Korean word for "happy"
 ```
 
+![Attention sets weights (0.1, 0.2, 0.7) per input position from similarity to the decoder state and uses the weighted sum as context.](/diagrams/en/mls-c01-w7-seq2seq-attention.svg)
+
 - Instead of a fixed context vector, it dynamically references the entire input.
 - It reduces information loss on long sequences and gives interpretability of input-output relationships.
 

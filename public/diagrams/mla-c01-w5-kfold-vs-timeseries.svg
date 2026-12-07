@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="timeseriest timeseriesd">
+<title id="timeseriest">k-fold 와 시계열 분할</title>
+<desc id="timeseriesd">k-fold 는 조각을 돌려 가며 검증에 쓰고, 시계열 분할은 학습 구간을 과거부터 늘려 가며 바로 다음 구간을 검증한다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">k-fold (k=5)</text>
+<text class="t" x="400" y="34">TimeSeriesSplit</text>
+<text class="m" x="24" y="68">Fold1</text>
+<rect class="v" x="80" y="52" width="48" height="22" rx="3"/>
+<rect class="r" x="132" y="52" width="48" height="22" rx="3"/>
+<rect class="r" x="184" y="52" width="48" height="22" rx="3"/>
+<rect class="r" x="236" y="52" width="48" height="22" rx="3"/>
+<rect class="r" x="288" y="52" width="48" height="22" rx="3"/>
+<text class="m" x="24" y="98">Fold2</text>
+<rect class="r" x="80" y="82" width="48" height="22" rx="3"/>
+<rect class="v" x="132" y="82" width="48" height="22" rx="3"/>
+<rect class="r" x="184" y="82" width="48" height="22" rx="3"/>
+<rect class="r" x="236" y="82" width="48" height="22" rx="3"/>
+<rect class="r" x="288" y="82" width="48" height="22" rx="3"/>
+<text class="m" x="24" y="128">Fold3</text>
+<rect class="r" x="80" y="112" width="48" height="22" rx="3"/>
+<rect class="r" x="132" y="112" width="48" height="22" rx="3"/>
+<rect class="v" x="184" y="112" width="48" height="22" rx="3"/>
+<rect class="r" x="236" y="112" width="48" height="22" rx="3"/>
+<rect class="r" x="288" y="112" width="48" height="22" rx="3"/>
+<text class="m" x="24" y="158">Fold4</text>
+<rect class="r" x="80" y="142" width="48" height="22" rx="3"/>
+<rect class="r" x="132" y="142" width="48" height="22" rx="3"/>
+<rect class="r" x="184" y="142" width="48" height="22" rx="3"/>
+<rect class="v" x="236" y="142" width="48" height="22" rx="3"/>
+<rect class="r" x="288" y="142" width="48" height="22" rx="3"/>
+<text class="m" x="24" y="188">Fold5</text>
+<rect class="r" x="80" y="172" width="48" height="22" rx="3"/>
+<rect class="r" x="132" y="172" width="48" height="22" rx="3"/>
+<rect class="r" x="184" y="172" width="48" height="22" rx="3"/>
+<rect class="r" x="236" y="172" width="48" height="22" rx="3"/>
+<rect class="v" x="288" y="172" width="48" height="22" rx="3"/>
+<text class="m" x="404" y="68">Fold1</text>
+<rect class="r" x="460" y="52" width="42" height="22" rx="3"/>
+<rect class="v" x="506" y="52" width="42" height="22" rx="3"/>
+<rect class="e" x="552" y="52" width="42" height="22" rx="3"/>
+<rect class="e" x="598" y="52" width="42" height="22" rx="3"/>
+<rect class="e" x="644" y="52" width="42" height="22" rx="3"/>
+<rect class="e" x="690" y="52" width="42" height="22" rx="3"/>
+<text class="m" x="404" y="98">Fold2</text>
+<rect class="r" x="460" y="82" width="42" height="22" rx="3"/>
+<rect class="r" x="506" y="82" width="42" height="22" rx="3"/>
+<rect class="v" x="552" y="82" width="42" height="22" rx="3"/>
+<rect class="e" x="598" y="82" width="42" height="22" rx="3"/>
+<rect class="e" x="644" y="82" width="42" height="22" rx="3"/>
+<rect class="e" x="690" y="82" width="42" height="22" rx="3"/>
+<text class="m" x="404" y="128">Fold3</text>
+<rect class="r" x="460" y="112" width="42" height="22" rx="3"/>
+<rect class="r" x="506" y="112" width="42" height="22" rx="3"/>
+<rect class="r" x="552" y="112" width="42" height="22" rx="3"/>
+<rect class="v" x="598" y="112" width="42" height="22" rx="3"/>
+<rect class="e" x="644" y="112" width="42" height="22" rx="3"/>
+<rect class="e" x="690" y="112" width="42" height="22" rx="3"/>
+<text class="m" x="404" y="158">Fold4</text>
+<rect class="r" x="460" y="142" width="42" height="22" rx="3"/>
+<rect class="r" x="506" y="142" width="42" height="22" rx="3"/>
+<rect class="r" x="552" y="142" width="42" height="22" rx="3"/>
+<rect class="r" x="598" y="142" width="42" height="22" rx="3"/>
+<rect class="v" x="644" y="142" width="42" height="22" rx="3"/>
+<rect class="e" x="690" y="142" width="42" height="22" rx="3"/>
+<text class="m" x="404" y="188">Fold5</text>
+<rect class="r" x="460" y="172" width="42" height="22" rx="3"/>
+<rect class="r" x="506" y="172" width="42" height="22" rx="3"/>
+<rect class="r" x="552" y="172" width="42" height="22" rx="3"/>
+<rect class="r" x="598" y="172" width="42" height="22" rx="3"/>
+<rect class="r" x="644" y="172" width="42" height="22" rx="3"/>
+<rect class="v" x="690" y="172" width="42" height="22" rx="3"/>
+<text class="m" x="400" y="214">시간 →</text>
+<text class="m" x="20" y="214">조각마다 한 번씩 검증 → 5번 평균</text>
+<rect x="20" y="232" width="14" height="14" rx="3" fill="#243a52" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="40" y="244">학습</text>
+<rect x="100" y="232" width="14" height="14" rx="3" fill="#4a3a28" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="120" y="244">검증</text>
+<text class="m" x="20" y="276">시계열은 과거로 학습하고 미래로 검증해야 한다. 무작위 k-fold 는 미래 누수를 만든다.</text>
+</svg>

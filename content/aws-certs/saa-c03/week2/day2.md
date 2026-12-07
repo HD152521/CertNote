@@ -124,6 +124,8 @@ Systems Manager의 **Session Manager**는 Bastion 패턴을 거의 사용 안 �
 
 시험에서 "보안적으로 가장 우수한 EC2 접근 방법"이 보이면 답은 거의 Session Manager.
 
+![전통 방식은 운영자가 퍼블릭 Bastion을 거쳐 SSH 22번 포트로 프라이빗 EC2에 들어가야 하지만, Session Manager는 인스턴스의 SSM Agent가 바깥쪽 HTTPS로 연결하므로 인바운드 포트가 필요 없다.](/diagrams/saa-c03-w2-bastion-vs-ssm.svg)
+
 Session Manager의 outbound-only 모델은 **Zero Trust Network Access(ZTNA)** 의 한 사례다. BeyondCorp(Google, 2014)이 "내부 네트워크라고 안전한 게 아니다, 모든 접근은 인증·인가받아라"라는 모델을 제시했고, AWS Session Manager가 정확히 이를 구현한다. CISA Zero Trust Maturity Model(2021)에서도 인바운드 포트 제거를 권장한다. NIST SP 800-207(Zero Trust Architecture, 2020)도 같은 원칙을 명문화했다. 같은 패러다임의 다른 구현으로 Cloudflare Access, Tailscale, Twingate, Tencent IOA 등이 있고, 이게 *VPN 없는 원격 근무*의 핵심 기술이다.
 
 **사례(가상)**: 2019년 한 핀테크가 Bastion 호스트에 SSH 22 포트를 회사 IP 대역만 허용했지만, 한 임직원의 노트북이 멀웨어 감염되면서 그 노트북을 경유한 공격자가 Bastion에 접근, 결국 Production DB에 도달했다. 사후 분석에서 Session Manager로 마이그레이션하면 이 경로가 처음부터 존재하지 않았을 거라는 결론. 현재 그 회사는 SSH 22 포트를 전 인프라에서 차단했다. 비슷한 사례로 2020년 SolarWinds 침해도 본질적으로는 "신뢰된 내부 경로"가 침해된 사례 — Zero Trust가 산업 전반의 표준 권장이 된 결정적 트리거다. 2022년 Uber 침해도 유사하게 협력사 직원의 인증 정보를 통해 내부 시스템에 침투했고, "신뢰된 내부 = 위험"의 사례가 됐다.

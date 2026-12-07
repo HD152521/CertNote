@@ -46,6 +46,8 @@ Resources:
 
 > AWS 자체 설명서(Best Practices)에서도 "스택 수가 늘어나면 Export/ImportValue 대신 **SSM Parameter Store**를 권장"한다. Parameter Store는 잠금이 없어 자유롭게 변경 가능하고, 동적 참조 `'{{resolve:ssm:/network/vpc-id:1}}'`로 가져올 때 버전을 명시할 수 있어 의도치 않은 변경 영향을 통제한다. 단점은 변경 시점에 자동으로 의존 스택이 업데이트되지 않는다는 것(Stack은 deploy 시점에만 해석).
 
+![앱 스택이 ImportValue 로 가져가는 순간 네트워크 스택의 Export 가 잠기고, 값을 바꾸려면 Import 제거, 스택 업데이트, Import 복구의 3단계가 필요하다는 그림](/diagrams/dop-c02-w8-export-in-use.svg)
+
 ## 동적 참조(Dynamic References)의 내부 동작
 
 `'{{resolve:secretsmanager:prod/db:SecretString:password}}'` 같은 문법이 CloudFormation 템플릿 곳곳에 나온다. 이게 어떻게 동작하는지 알면 시험 문제뿐 아니라 실무 사고도 절반은 줄어든다.

@@ -441,6 +441,8 @@ Security Lake의 **롤업 리전(rollup Region)** 개념이 Security Hub의 집�
 
 Security Lake는 **커스텀 소스(custom source)**를 받아 사내 로그나 온프레미스 데이터도 OCSF로 넣을 수 있다. 여기서 오해가 생긴다 — Security Lake가 *자동으로 변환해 주는 것이 아니라*, 넣는 쪽이 **OCSF 형식으로 만들어서 넣어야** 한다. "온프레미스 방화벽 로그를 Security Lake에 넣으면 알아서 정규화된다"는 서술은 틀렸다. AWS 네이티브 소스만 자동 정규화되고, 그 밖은 변환 책임이 소비자 쪽에 있다.
 
+![여러 소스의 로그가 Security Lake에서 OCSF/Parquet로 정규화되고, 쿼리 접근(Lake Formation)과 데이터 접근(S3·SQS) 두 구독 경로로 소비된다](/diagrams/scs-c03-w8-security-lake-subscribers.svg)
+
 ## 세 가지 "자동으로 무언가 하기"의 구분
 
 시험이 헷갈리게 만드는 삼각형이 있다. 셋 다 "조건이 맞으면 뭔가 한다"이지만 작동 지점이 다르다.

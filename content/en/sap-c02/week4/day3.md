@@ -133,6 +133,8 @@ DataSync is not a simple file copy tool. It includes multiple features needed fo
 
 > 🔍 **Deeper Dive**: DataSync agents deploy on-premises as VMware/KVM/Hyper-V virtual machines. Agents scan source (NFS/SMB) file systems and detect changes using mechanisms similar to inotify (Linux file system event notification API). Agents are centrally managed by AWS, with transfer job status, throughput, and errors monitorable via AWS console.
 
+![The on-prem DataSync agent scans the source, and a DataSync task copies only changed files to S3, EFS or FSx with checksum verification and parallel transfer](/diagrams/sap-c02-w4-datasync-agent-flow.svg)
+
 ## AWS Transfer Family: SFTP Endpoint Service
 
 Clarifying Transfer Family among data transfer services to avoid confusion.

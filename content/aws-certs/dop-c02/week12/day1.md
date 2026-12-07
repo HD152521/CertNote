@@ -137,6 +137,8 @@ Source → Filter → Enrichment → Target
 
 > Pipes는 EIP의 **파이프-필터(pipes and filters)** 아키텍처를 그대로 구현한 이름이다(이름부터 그렇다). 파이프-필터는 데이터를 일련의 처리 단계(필터)에 통과시키되, 각 단계가 파이프로 연결돼 독립적으로 교체·재배치 가능한 구조다 — Unix 셸의 `cat | grep | sort`가 원형이다. Pipes의 4단계(Source-Filter-Enrich-Target)는 각각 독립 구성 가능하고, 한 단계를 바꿔도 나머지는 그대로다. 또한 Pipes의 Filter 단계는 **early filtering**의 경제학을 보여준다 — Enrichment(Lambda 호출, 과금)나 Target 전송 전에 불필요한 이벤트를 버리면, 비싼 다운스트림 작업을 아낀다. "필터를 파이프라인 앞쪽으로 밀어라(predicate pushdown)"는 데이터베이스 쿼리 최적화의 원리와 같다.
 
+![Pipes 가 SQS·Kinesis 등 소스를 폴링해 필터, 보강(Enrichment), 타깃 순으로 전달하는 단계](/diagrams/dop-c02-w12-pipes.svg)
+
 ## Archive & Replay — 이벤트 소싱의 그림자
 
 EventBridge는 버스를 지나는 이벤트를 **Archive**에 보관하고, 나중에 **Replay**로 다시 흘려보낼 수 있다.
@@ -170,6 +172,8 @@ EventBridge의 전달은 **at-least-once**(최소 1회)다. 즉 같은 이벤트
 Target 전달이 실패하면 EventBridge가 지수 백오프로 재시도하고, 최대 재시도 횟수나 이벤트 수명(age)을 넘기면 **DLQ**(SQS)로 보내 영구 손실을 막는다.
 
 > ⚠️ **함정**: at-least-once이므로 **컨슈머가 멱등(idempotent)**해야 한다. "결제 이벤트가 두 번 와도 한 번만 청구"되려면, 이벤트 ID를 키로 중복 처리를 막는 멱등성 로직(예: DynamoDB conditional write, Lambda Powertools의 Idempotency 유틸)이 필요하다. EventBridge가 정확히 한 번을 보장해 주리라 믿고 멱등성을 생략하면, 재시도·중복 전달 시 이중 처리가 터진다. 시험에서 "이벤트가 중복 처리됨"의 답은 거의 항상 "컨슈머 멱등성 부재"다.
+
+![Rule 이 Target 으로 전달하다 실패하면 재시도 정책에 따라 재시도하고 소진되면 SQS DLQ 로 보내며, 최소 1회 전달이므로 소비자가 멱등이어야 한다는 그림](/diagrams/dop-c02-w12-rule-target-dlq.svg)
 
 ## Schema Registry — 이벤트의 계약을 코드로
 

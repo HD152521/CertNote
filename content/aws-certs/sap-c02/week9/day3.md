@@ -59,6 +59,8 @@ EMR은 같은 엔진을 세 가지 런타임으로 제공한다. 무엇을 고�
 
 **Glue Job Bookmark**가 증분 처리를 하는 원리. 매일 도는 ETL이 어제 처리한 파일을 또 처리하면 비용과 중복이 생긴다. Job Bookmark는 잡 실행마다 "어디까지 처리했는지"의 상태(S3 객체의 마지막 수정 시각·경로, JDBC 소스의 기준 컬럼 값 등)를 체크포인트로 저장한다. 다음 실행은 이 북마크 이후의 새 데이터만 골라 처리한다. 본질적으로 스트리밍의 오프셋(offset) 관리와 같은 발상을 배치에 적용한 것이다. 시험에서 "매일 도는 Glue 잡이 이미 처리한 데이터를 또 처리한다 / 증분만 처리하고 싶다"는 Job Bookmark 활성화가 답이다. (안티패턴: 북마크를 켜고도 잡 로직이 매번 전체를 다시 읽도록 짜면 무의미하다.)
 
+![EMR, Glue, Athena를 엔진, 운영 부담, 과금 단위, 통제력으로 나란히 비교](/diagrams/sap-c02-w9-emr-glue-athena-positioning.svg)
+
 ## Glue의 나머지 구성요소 — Crawler, Catalog, DataBrew
 
 Glue는 ETL 잡만이 아니라 데이터 통합 플랫폼이다. **Glue Data Catalog**는 Hive Metastore 호환 메타데이터 저장소로, 테이블 스키마·파티션·위치를 보관하며 Athena·EMR·Redshift Spectrum·Glue가 모두 공유한다(이 영역의 진짜 허브). **Glue Crawler**는 S3·JDBC 소스를 스캔해 스키마를 추론하고 카탈로그에 테이블·파티션을 자동 등록한다. **Glue DataBrew**는 코드 없이 시각적으로 데이터 정제·변환 레시피를 만드는 노코드 도구로, 데이터 분석가가 엔지니어 없이 클렌징을 한다.

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Multi-AZ 와 Read Replica</title>
+<desc id="d">Multi-AZ 는 다른 AZ 의 standby 에 동기 복제해 고가용성과 자동 페일오버를 주고 standby 는 읽을 수 없다. Read Replica 는 비동기 복제로 읽기를 확장하며 자동 페일오버가 없고 복제 지연이 있다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="eadreplicab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="eadreplicag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="260" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="10" y="8" width="362" height="214" rx="6" class="k cn" stroke-opacity="0.35"/>
+<rect x="388" y="8" width="362" height="214" rx="6" class="k cn" stroke-opacity="0.35"/>
+<text x="191" y="30" class="fb">Multi-AZ: 고가용성</text>
+<text x="569" y="30" class="fg">Read Replica: 읽기 확장</text>
+<rect x="26" y="50" width="110" height="44" rx="6" class="k cb"/>
+<text x="81" y="68.625">Primary</text>
+<text x="81" y="84.125">AZ-a</text>
+<rect x="246" y="50" width="110" height="44" rx="6" class="k cb"/>
+<text x="301" y="68.625">Standby</text>
+<text x="301" y="84.125">AZ-b</text>
+<line x1="136" y1="72" x2="244" y2="72" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#eadreplicab)"/>
+<text x="190" y="64" class="m" font-size="11">동기 복제</text>
+<rect x="404" y="62" width="100" height="44" rx="6" class="k cg"/>
+<text x="454" y="88.375">Primary</text>
+<rect x="630" y="40" width="100" height="30" rx="6" class="k cg"/>
+<text x="680" y="59.375">Replica</text>
+<rect x="630" y="80" width="100" height="30" rx="6" class="k cg"/>
+<text x="680" y="99.375">Replica</text>
+<line x1="504" y1="78" x2="628" y2="56" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#eadreplicag)"/>
+<line x1="504" y1="92" x2="628" y2="96" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#eadreplicag)"/>
+<text x="566" y="56" class="m" font-size="11">비동기</text>
+<rect x="26" y="118" width="330" height="26" rx="6" class="k cb"/>
+<text x="191" y="135.2" font-size="12">자동 페일오버</text>
+<rect x="26" y="150" width="330" height="26" rx="6" class="k cb"/>
+<text x="191" y="167.2" font-size="12">Standby 는 읽기 불가 (일반 Multi-AZ 인스턴스)</text>
+<rect x="26" y="182" width="330" height="26" rx="6" class="k cb"/>
+<text x="191" y="199.2" font-size="12">복제 지연 없음 (RPO 거의 0)</text>
+<rect x="404" y="130" width="326" height="26" rx="6" class="k cg"/>
+<text x="567" y="147.2" font-size="12">페일오버 없음 — 수동 promote</text>
+<rect x="404" y="162" width="326" height="26" rx="6" class="k cg"/>
+<text x="567" y="179.2" font-size="12">읽기 가능, 복제 지연 있음</text>
+<rect x="404" y="194" width="326" height="26" rx="6" class="k cg"/>
+<text x="567" y="211.2" font-size="12">리전 간 복제도 가능</text>
+<text x="380" y="244" class="m" font-size="12">둘은 함께 쓸 수 있다: Multi-AZ + Read Replica</text>
+</svg>

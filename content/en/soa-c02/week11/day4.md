@@ -83,6 +83,8 @@ Contrary to intuition, **lowestPrice is risky.** The cheapest pool usually has l
 
 Spreading across multiple Spot pools (diversified, capacityOptimized) is the same idea as financial **portfolio diversification.** If you bet everything on one pool (one instance type x AZ), the whole thing disappears at once when that pool is reclaimed (correlation of 1). If you split across multiple pools, even if one pool is reclaimed the rest survive, reducing the volatility of total available capacity. Just as diversification offsets the risk of individual assets, spreading across Spot pools offsets the reclamation risk of individual pools. That is why specifying multiple instance types (m5/m5a/m6i) in a Mixed Instances ASG is more stable than a single type - the more pools to spread across, the lower the probability of simultaneous reclamation.
 
+![The two-minute Spot warning triggers an EventBridge rule and Lambda to deregister and checkpoint, while an ASG lifecycle hook buys time to drain](/diagrams/soa-c02-w11-spot-interruption.svg)
+
 ## The 3-Layer Cost Structure - Designing a Combination of Commitments, On-Demand, and Spot
 
 Real-world cost optimization is not picking one option but **stacking three layers.** You divide the workload by stability and variability and apply the matching pricing model to each layer.

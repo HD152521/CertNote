@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 258" width="760" height="258" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">SQS 이벤트 소스 매핑의 부분 배치 응답</title>
+<desc id="d">Lambda 서비스가 SQS 를 폴링해 배치로 함수를 호출한다. 함수가 실패한 메시지 ID 만 batchItemFailures 로 반환하면 그 메시지만 큐에 남아 재시도된다. 기본 동작은 일부만 실패해도 배치 전체가 실패다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="rtialbatchb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="rtialbatcho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="256" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="40" width="110" height="54" rx="6" class="k cb"/>
+<text x="75" y="71.375">SQS 큐</text>
+<rect x="250" y="40" width="150" height="54" rx="6" class="k cb"/>
+<text x="325" y="63.625">Lambda ESM</text>
+<text x="325" y="79.125">폴링 · 배치</text>
+<rect x="570" y="40" width="150" height="54" rx="6" class="k cg"/>
+<text x="645" y="71.375">함수</text>
+<line x1="250" y1="67" x2="132" y2="67" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rtialbatchb)"/>
+<text x="191" y="60" class="m" font-size="11">폴링</text>
+<line x1="400" y1="67" x2="568" y2="67" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rtialbatchb)"/>
+<text x="484" y="60" class="m" font-size="11">배치 호출</text>
+<rect x="414" y="76" width="26" height="22" rx="6" class="k cg"/>
+<text x="427" y="90.85" font-size="11">m1</text>
+<rect x="444" y="76" width="26" height="22" rx="6" class="k cg"/>
+<text x="457" y="90.85" font-size="11">m2</text>
+<rect x="474" y="76" width="26" height="22" rx="6" class="k co"/>
+<text x="487" y="90.85" font-size="11">m3</text>
+<rect x="504" y="76" width="26" height="22" rx="6" class="k cg"/>
+<text x="517" y="90.85" font-size="11">m4</text>
+<rect x="534" y="76" width="26" height="22" rx="6" class="k cg"/>
+<text x="547" y="90.85" font-size="11">m5</text>
+<rect x="470" y="150" width="250" height="34" rx="6" class="k co"/>
+<text x="595" y="171.2" font-size="12">반환: batchItemFailures = [m3]</text>
+<line x1="645" y1="98" x2="645" y2="148" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rtialbatcho)"/>
+<path d="M 470 167 H 75 V 96" fill="none" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rtialbatcho)"/>
+<text x="275" y="160" class="fo" font-size="11.5">m3 만 큐에 남아 가시성 타임아웃 뒤 재시도</text>
+<text x="380" y="214" class="m" font-size="12">기본 동작: 일부만 실패해도 배치 전체가 실패 → 성공한 메시지까지 다시 처리</text>
+<text x="380" y="238" class="m" font-size="12">예외를 던지면 전체 배치 실패 — 실패 목록을 반환해야 한다</text>
+</svg>

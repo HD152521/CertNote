@@ -96,6 +96,8 @@ Key "product:A" → CRC16 → slot 7890 → Shard 2
 
 Hash Tags (`{user}:sessions`, `{user}:profile`): use only the string inside the curly braces `{}` for hashing to force multiple keys into the same slot. This makes MGET/MSET and transactions usable on those keys.
 
+![A key is hashed with CRC16 modulo 16384 to get a slot; the slot ranges are split across three shards, and each shard keeps a primary and a replica in different AZs.](/diagrams/en/saa-c03-w5-redis-cluster-slots.svg)
+
 > 💡 **Why Redis Cluster isn't Consistent Hashing** — Redis Cluster uses a Hash Slot approach instead of Consistent Hashing. The reason is the simplicity of slot redistribution (Resharding). When adding a node, you just move slots, so you can clearly track which key goes to which node. Consistent Hashing is theoretically elegant, but for cases like real Redis that need hot-slot redistribution or manual slot assignment, it's hard to debug. The 16,384 slots are designed as a number fine-grained enough to distribute even across 1,000 nodes.
 
 > 📚 **The Twitter Redis case** — In 2018, Twitter revealed how it uses Redis at scale. It uses Redis Cluster for Timelines (timeline caching), Trends (real-time trend counters), Rate Limiting (API rate limiting), and more, handling millions of Redis operations per second. In particular, for timeline lookups, it uses Redis Sorted Sets to keep each user's recent tweet list in memory and serves timelines without a DB query. It adds to a timeline with `ZADD timeline:{userId} {timestamp} {tweetId}` and returns the latest 50 tweets in O(log N + K) time with `ZREVRANGE timeline:{userId} 0 49`. This is a textbook use case of the Redis ZSet (Sorted Set).
@@ -133,6 +135,8 @@ If ElastiCache Redis is "a cache in front of the DB," MemoryDB for Redis is a se
 ElastiCache Redis's persistence is best-effort. It has Multi-AZ replication, but the replication between Primary and Replica is asynchronous, so some recent writes may be lost on a Primary failure. When there's a premise that "if cache data is lost, you can just re-read it from the DB," this is sufficient.
 
 MemoryDB for Redis persists all writes to a Multi-AZ transaction log (WAL-based). The transaction log is synchronously distributed across multiple AZs. Thanks to this, MemoryDB guarantees durability with no data loss while using the Redis API as-is.
+
+![ElastiCache Redis is a cache in front of a database with asynchronous replication, so recent writes can be lost on failover; MemoryDB writes synchronously to a Multi-AZ transaction log and is itself the primary database.](/diagrams/en/saa-c03-w5-memorydb-vs-elasticache.svg)
 
 ```
 [ElastiCache Redis]                [MemoryDB for Redis]

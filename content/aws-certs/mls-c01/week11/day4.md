@@ -113,6 +113,8 @@ estimator = Estimator(
 "사용자 alice가 3:14 UTC에 DeleteEndpoint 호출" → CloudTrail
 ```
 
+![CloudWatch 는 성능 디버깅에, CloudTrail 은 누가 어떤 API 를 호출했는지 감사하는 데 쓴다.](/diagrams/mls-c01-w11-cloudwatch-vs-cloudtrail.svg)
+
 ### 로그·지표가 어디로 가는가
 
 | 신호 | 목적지 | 대표 항목 |

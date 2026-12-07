@@ -414,6 +414,8 @@ Compliance의 `Custom:*` 유형을 활용하면 SSM 밖의 보안 검사 결과�
           └─ 작업이 여러 단계인가? → Maintenance Window + Automation Runbook
 ```
 
+![Run Command 는 즉시 일회성 실행, State Manager 는 원하는 상태를 반복 유지, Maintenance Window 는 정해진 시간대에 작업을 실행한다는 비교](/diagrams/soa-c02-w5-ssm-trio.svg)
+
 ## 📝 연습 문제
 
 **문제 1.** 운영자가 200대의 prod EC2에 즉시 긴급 보안 패치 스크립트를 실행해야 한다. 동시에 너무 많이 실행되면 서비스 부하가 우려되고, 10% 이상 실패 시 전파를 막고 싶다. 가장 적합한 구성은?

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="4pcascreekt 4pcascreekd">
+<title id="4pcascreekt">PCA 주성분 개수 k 고르기</title>
+<desc id="4pcascreekd">스크리 플롯의 팔꿈치나 누적 설명 분산이 목표치(0.95)를 처음 넘는 지점으로 주성분 개수 k 를 고른다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">스크리 플롯: 팔꿈치</text>
+<text class="t" x="400" y="34">누적 설명 분산: 목표를 넘는 최소 k</text>
+<path d="M40 200L350 200" stroke="#768390" stroke-width="1.5" fill="none"/>
+<path d="M40 60L40 200" stroke="#768390" stroke-width="1.5" fill="none"/>
+<rect x="52" y="70" width="30" height="130" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="90" y="120" width="30" height="80" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="128" y="162" width="30" height="38" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="166" y="178" width="30" height="22" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="204" y="184" width="30" height="16" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="242" y="188" width="30" height="12" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="280" y="191" width="30" height="9" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<rect x="318" y="193" width="30" height="7" rx="2" fill="#243a52" stroke="#6cb6ff"/>
+<text class="m" x="40" y="222">PC1 PC2 PC3 …</text>
+<circle cx="143" cy="152" r="0" fill="#f0a35e" stroke="none"/>
+<text class="m" x="140" y="86">급감하다 완만해지는 지점</text>
+<path d="M126 96L126 150" stroke="#f0a35e" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+<path d="M420 200L720 200" stroke="#768390" stroke-width="1.5" fill="none"/>
+<path d="M420 60L420 200" stroke="#768390" stroke-width="1.5" fill="none"/>
+<path d="M420 200 C 450 120 480 90 520 78 S 640 66 720 62" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+<path d="M420 78L720 78" stroke="#f0a35e" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+<text class="m" x="724" y="82">0.95</text>
+<path d="M520 78L520 200" stroke="#8ddb8c" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+<text class="t" x="520" y="222" text-anchor="middle">k</text>
+<text class="m" x="20" y="252">n_components=0.95 처럼 비율을 주면 k 가 자동으로 정해진다.</text>
+</svg>

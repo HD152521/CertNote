@@ -177,6 +177,8 @@ KMS Multi-Region Key는 2021년 출시. 같은 key material을 여러 리전에�
 
 EBS가 "한 인스턴스가 단독 사용하는 블록 디스크"라면, EFS는 "여러 인스턴스가 NFS로 공유하는 파일 시스템"이다. EFS는 multi-AZ에 자동 복제되고, 사용량 기반 과금(쓴 만큼 GB-월)이며, 인스턴스 수에 관계없이 throughput이 자동 확장된다.
 
+![EBS 는 한 AZ 의 인스턴스 하나에, 인스턴스 스토어는 호스트에 직결, EFS 는 여러 AZ 의 인스턴스가 공유하는 연결 구조](/diagrams/dva-c02-w2-storage-compare.svg)
+
 | 서비스 | 프로토콜 | Multi-AZ | 동시 클라이언트 | 최대 throughput | 적합 |
 |--------|---------|----------|------------|-----------|------|
 | **EBS** | block (Nitro) | No (single AZ) | 1 (Multi-Attach 예외 16) | 4 GB/s (io2 Block Express) | DB, 부팅 |

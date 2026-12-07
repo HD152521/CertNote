@@ -46,6 +46,8 @@ Beanstalk environments come in two kinds. Both exist in same application, usuall
 [Application container (port 80)]
 ```
 
+![The web environment with an ALB and Auto Scaling group, and the worker environment where an SQS daemon passes messages on by HTTP POST](/diagrams/en/dva-c02-w8-eb-web-worker.svg)
+
 > 🔍 **Going deeper**: Worker environment's magic is a separate process called **SQS Daemon**. Pre-installed on EC2, this daemon polls SQS queue, converts arriving message to application HTTP endpoint (default `/`) as POST. Application is just HTTP server; no SQS SDK needed. Pattern unifies event and HTTP handling in same codebase. Heroku's worker dyno follows same philosophy.
 
 ```yaml

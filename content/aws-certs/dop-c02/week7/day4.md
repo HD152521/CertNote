@@ -285,6 +285,8 @@ Catch는 Retry가 모두 실패한 후 매칭. `States.ALL`은 모든 에러, `L
 
 > 지수 백오프 + Jitter는 1995년 Lamport의 분산 시스템 논문과 2015년 AWS Architecture Blog "Exponential Backoff And Jitter" 글에서 표준화됐다. Jitter 없이 같은 백오프 식을 모든 클라이언트가 사용하면 retry가 동기화돼 backend에 burst가 반복된다(thundering herd). Full jitter는 `random(0, interval × backoffRate^attempt)`로 분산. ASL은 `JitterStrategy: "FULL"`(2023+)로 이를 native 지원. 시험에서 "DynamoDB throttle → retry burst"의 해법은 backoff + jitter.
 
+![Task 가 실패하면 Retry 를 순서대로 평가해 재시도하고, 재시도를 소진하거나 맞는 Retry 가 없으면 Catch 로 폴백 상태에 가며 둘 다 없으면 실행이 실패하는 흐름](/diagrams/dop-c02-w7-retry-catch.svg)
+
 ## Distributed Map: 1만 + 동시 실행
 
 2022년 12월에 출시된 Distributed Map은 기존 Map의 한계(40 concurrent)를 깬다. **최대 10,000 동시 실행** + 자식 워크플로로 처리.

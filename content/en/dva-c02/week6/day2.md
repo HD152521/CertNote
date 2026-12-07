@@ -216,6 +216,8 @@ ORDER#O001    | STATUS          | status, updatedAt
    Query(PK=PRODUCT#P001, SK begins_with("REVIEW#"))
 ```
 
+![Items mixed by PK and SK in one table: a Query on PK=USER#U001 reads the profile, orders and reviews in one round trip](/diagrams/en/dva-c02-w6-single-table-design.svg)
+
 > 💡 **Related theory**: Single-Table Design is the opposite of RDBMS Normalization — it's a Denormalization strategy. Normalization reduces data duplication and increases consistency but requires JOINs. Denormalization allows data duplication but enables fast queries without JOINs. Since DynamoDB has no JOINs at all, denormalization is mandatory. This design philosophy is identical in Google's Bigtable paper (2006), summarized as "store data how you use it."
 
 ## Sparse Index — Conditional GSI Indexing

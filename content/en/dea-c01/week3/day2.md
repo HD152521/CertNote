@@ -96,6 +96,8 @@ In SQS, **visibility timeout** naturally implements retries. A consumer who rece
 
 > 💡 **Related theory**: Jitter was formalized in AWS Architecture Blog "Exponential Backoff And Jitter" (2015). Backoff alone causes all clients to retry simultaneously at 1sec, 2sec, 4sec, etc., creating load waves (thundering herd). Random jitter spreads retries across time, helping the system recover. "Full jitter (random 0~base)" is generally most effective.
 
+![With backoff alone all clients retry at the same moments and load piles up; full jitter spreads the retries over time](/diagrams/en/dea-c01-w3-retry-backoff-jitter.svg)
+
 ## Deduplication: Dedup Window Limits
 
 SQS FIFO auto-deduplicates with `MessageDeduplicationId` within a **5-minute window**. Same ID twice within 5 min, second is silently dropped. But after 5 min, the same ID reappearing isn't deduplicated — it's outside the window.

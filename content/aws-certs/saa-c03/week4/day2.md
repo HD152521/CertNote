@@ -127,6 +127,8 @@ Intelligent-Tiering → Glacier Instant/Flexible/Deep Archive (현재 티어에 
 
 반대 방향(예: Glacier → Standard) 이동은 Lifecycle로 불가능하다. 검색 후 CopyObject로 수동 이동해야 한다.
 
+![수명 주기 전환은 Standard에서 Standard-IA·One Zone-IA, Glacier Instant·Flexible·Deep Archive 방향의 한쪽으로만 흐르며, 되돌리려면 복원 후 복사해야 한다.](/diagrams/saa-c03-w4-lifecycle-oneway.svg)
+
 ### 실용적인 Lifecycle 패턴
 
 **패턴 1: 로그 파일 (수명 1년, 분석은 첫 30일 집중)**

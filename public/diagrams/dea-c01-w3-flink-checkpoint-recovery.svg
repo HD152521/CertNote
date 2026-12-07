@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">체크포인트와 장애 복구</title>
+<desc id="d">Flink 는 주기적으로 연산자 상태의 일관된 스냅샷을 내구성 있는 저장소에 둔다. 장애가 나면 마지막 체크포인트에서 상태를 복원하고 소스 오프셋도 그 시점으로 되돌려 재처리하며, 이것이 Exactly-once 의 기반이다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="ntrecoveryb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="ntrecoveryg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker><marker id="ntrecoveryo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="238" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="30" y="36" width="130" height="54" rx="6" class="k cn"/>
+<text x="95" y="59.625">소스</text>
+<text x="95" y="75.125">Kinesis</text>
+<rect x="230" y="36" width="230" height="54" rx="6" class="k cb"/>
+<text x="345" y="59.625">연산자 + 상태</text>
+<text x="345" y="75.125">예: 누적 합계</text>
+<rect x="530" y="36" width="130" height="54" rx="6" class="k cn"/>
+<text x="595" y="67.375">싱크</text>
+<line x1="160" y1="63" x2="228" y2="63" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ntrecoveryb)"/>
+<line x1="460" y1="63" x2="528" y2="63" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ntrecoveryb)"/>
+<rect x="230" y="150" width="230" height="44" rx="6" class="k cg"/>
+<text x="345" y="168.625">내구성 저장소</text>
+<text x="345" y="184.125">(Managed Flink 는 S3)</text>
+<line x1="285" y1="90" x2="285" y2="148" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ntrecoveryg)"/>
+<text x="274" y="124" class="e fg" font-size="12">주기적 스냅샷</text>
+<line x1="405" y1="148" x2="405" y2="92" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#ntrecoveryo)"/>
+<text x="416" y="124" class="a fo" font-size="12">장애 시 상태 복원</text>
+<path d="M 230 172 H 95 V 92" fill="none" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ntrecoveryo)"/>
+<text x="160" y="166" class="fo" font-size="11.5">오프셋 되감기</text>
+<text x="380" y="222" class="m" font-size="12">마지막 체크포인트부터 재처리 → Exactly-once 의 기반</text>
+</svg>

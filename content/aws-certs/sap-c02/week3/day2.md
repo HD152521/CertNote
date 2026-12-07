@@ -130,6 +130,8 @@ DX 회선 1개와 Site-to-Site VPN 백업의 조합. DX가 다운되면 VPN으�
 
 > 🎯 **시나리오**: 글로벌 자동차 제조업체가 한국에서 공장 자동화 데이터(로봇 제어 피드백, 품질 검사 이미지)를 AWS에서 실시간 분석한다. 공장이 멈추면 시간당 수억 원 손실이 발생하므로 DX 연결 장애는 용납할 수 없다. 한국 DX Location은 서울 상암과 가산 두 곳이 있다. Maximum Resiliency 구성으로 각 Location에 2개씩 총 4개 회선을 구성한다. 온프레미스 라우터도 이중화해 SPOF를 제거한다. 비용은 4개 회선이므로 High Resiliency의 2배지만, 공장 중단 비용 대비 정당화된다.
 
+![High Resiliency(두 Location에 회선 1개씩)와 Maximum Resiliency(두 Location에 서로 다른 장비로 회선 2개씩)의 구성](/diagrams/sap-c02-w3-dx-resiliency-models.svg)
+
 ## BGP 우선순위 제어: DX vs VPN 페일오버
 
 DX와 VPN을 동시에 운영할 때 평상시 DX를 우선으로 사용하고 DX 장애 시 VPN으로 자동 전환하려면 BGP 속성 조작이 필요하다.

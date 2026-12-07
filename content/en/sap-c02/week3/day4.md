@@ -97,6 +97,8 @@ GLB Endpoint is a special Endpoint redirecting traffic to network security appli
 
 > 🎯 **Scenario**: Large financial holding company manages 15 subsidiary accounts via AWS Organizations. All inbound/outbound internet traffic from each subsidiary VPC must be inspected by Palo Alto Networks firewall run by security team. Deploying firewalls per VPC requires 15 firewall licenses and operational costs. Instead, deploy GLB + Palo Alto Networks in Security VPC, create GLB Endpoints in each subsidiary VPC to redirect all traffic to Security VPC. Firewall upgrades occur only in Security VPC; subsidiary VPCs need no changes.
 
+![Gateway (route-table based, S3 and DynamoDB only), Interface (ENI with PrivateLink) and GWLB (GENEVE redirect to security appliances) endpoints compared](/diagrams/sap-c02-w3-endpoint-three-types.svg)
+
 ## DNS Resolution: Private DNS Enablement Meaning
 
 Creating Interface Endpoint provides two types of DNS names.

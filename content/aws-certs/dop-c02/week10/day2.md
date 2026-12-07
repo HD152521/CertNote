@@ -74,6 +74,8 @@ aws logs put-metric-filter \
 
 > Metric Filter는 로그 스트림을 실시간으로 패턴 매칭해 집계하는 **스트림 처리(stream processing)의 한 형태**다. 무한히 흐르는 로그 이벤트에 패턴(필터)을 적용하고, 매칭되면 카운터를 증가시키는 것은 스트림 위의 윈도우 집계(windowed aggregation)다. 이는 ELK 스택에서 Logstash의 grok 필터 + 메트릭 출력, Splunk의 검색 시 추출(search-time extraction), Fluentd/Fluent Bit의 필터 플러그인과 같은 계보다. 핵심 발상은 **저장 시점 구조화(schema-on-write) vs 읽기 시점 구조화(schema-on-read)**의 절충 — Metric Filter는 적재 시점에 패턴을 평가해 메트릭을 미리 만들어두므로(schema-on-write에 가까움), 사후 Insights 쿼리(schema-on-read)보다 알람이 즉각적이지만 미리 정의한 패턴만 잡는다.
 
+![로그 그룹의 패턴을 Metric Filter 가 메트릭으로 바꾸고 그 메트릭에 건 알람이 SNS 로 알리는 흐름](/diagrams/dop-c02-w10-metric-filter-alarm.svg)
+
 ## Logs Insights — 대화형 로그 쿼리 엔진
 
 쌓인 로그를 사후에 탐색할 때는 Logs Insights를 쓴다. SQL은 아니지만 파이프(`|`)로 단계를 잇는 자체 쿼리 언어를 제공한다.

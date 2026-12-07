@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">GROUPING tells subtotal NULLs from data NULLs</title>
+<desc id="d">The two PRESIDENT rows of ROLLUP(JOB, MGR) both show NULL for MGR; GROUPING(MGR)=0 means a real data NULL and 1 means a subtotal that folded MGR.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="198" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="40" y="28" width="110" height="28" rx="6" class="k cn"/>
+<text x="95" y="46.2" class="m" font-size="12">JOB</text>
+<rect x="150" y="28" width="90" height="28" rx="6" class="k cn"/>
+<text x="195" y="46.2" class="m" font-size="12">MGR</text>
+<rect x="240" y="28" width="90" height="28" rx="6" class="k cn"/>
+<text x="285" y="46.2" class="m" font-size="12">SUM_SAL</text>
+<rect x="330" y="28" width="70" height="28" rx="6" class="k cn"/>
+<text x="365" y="46.2" class="m" font-size="12">G_M</text>
+<rect x="40" y="62" width="110" height="34" rx="6" class="k cg"/>
+<text x="95" y="83.375">PRESIDENT</text>
+<rect x="150" y="62" width="90" height="34" rx="6" class="k cg"/>
+<text x="195" y="83.375">NULL</text>
+<rect x="240" y="62" width="90" height="34" rx="6" class="k cg"/>
+<text x="285" y="83.375">5000</text>
+<rect x="330" y="62" width="70" height="34" rx="6" class="k cg"/>
+<text x="365" y="83.375">0</text>
+<rect x="40" y="102" width="110" height="34" rx="6" class="k co"/>
+<text x="95" y="123.375">PRESIDENT</text>
+<rect x="150" y="102" width="90" height="34" rx="6" class="k co"/>
+<text x="195" y="123.375">NULL</text>
+<rect x="240" y="102" width="90" height="34" rx="6" class="k co"/>
+<text x="285" y="123.375">5000</text>
+<rect x="330" y="102" width="70" height="34" rx="6" class="k co"/>
+<text x="365" y="123.375">1</text>
+<text x="425" y="84" class="a fg">Detail row: NULL is real data</text>
+<text x="425" y="124" class="a fo">Subtotal row: MGR folded, shown as NULL</text>
+<text x="380" y="172" class="" font-size="12">MGR IS NULL is true for both rows, so it cannot tell them apart: use GROUPING(MGR)</text>
+</svg>

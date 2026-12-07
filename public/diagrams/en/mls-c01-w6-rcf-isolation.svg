@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="fisolationt fisolationd">
+<title id="fisolationt">Isolation intuition of Random Cut Forest</title>
+<desc id="fisolationd">When data is cut at random, a rare point is isolated with few cuts and scores high as an anomaly, while a point inside a dense group needs many cuts and scores low.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">An outlier is isolated with few cuts</text>
+<text class="t" x="400" y="34">A normal point needs many cuts</text>
+<rect x="20" y="48" width="350" height="170" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="390" y="48" width="350" height="170" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<circle cx="120" cy="130" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="135" cy="120" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="150" cy="138" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="128" cy="150" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="160" cy="125" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="142" cy="148" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="170" cy="142" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="118" cy="112" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="155" cy="155" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="175" cy="120" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="138" cy="134" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="165" cy="152" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="520" cy="130" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="535" cy="120" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="550" cy="138" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="528" cy="150" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="560" cy="125" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="542" cy="148" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="570" cy="142" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="518" cy="112" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="555" cy="155" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="575" cy="120" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="538" cy="134" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="565" cy="152" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="320" cy="80" r="5" fill="#f0a35e" stroke="none"/>
+<path d="M250 60L250 208" stroke="#f0a35e" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>
+<path d="M250 100L360 100" stroke="#f0a35e" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>
+<circle cx="556" cy="132" r="5" fill="#8ddb8c" stroke="none"/>
+<path d="M520 52L520 214" stroke="#8ddb8c" stroke-width="1.2" fill="none" stroke-dasharray="4 3"/>
+<path d="M565 52L565 214" stroke="#8ddb8c" stroke-width="1.2" fill="none" stroke-dasharray="4 3"/>
+<path d="M432 118L584 118" stroke="#8ddb8c" stroke-width="1.2" fill="none" stroke-dasharray="4 3"/>
+<path d="M432 146L584 146" stroke="#8ddb8c" stroke-width="1.2" fill="none" stroke-dasharray="4 3"/>
+<path d="M432 170L584 170" stroke="#8ddb8c" stroke-width="1.2" fill="none" stroke-dasharray="4 3"/>
+<text class="m" x="36" y="236">Shallow isolation depth → high anomaly score</text>
+<text class="m" x="406" y="236">Deep isolation depth → low anomaly score</text>
+</svg>

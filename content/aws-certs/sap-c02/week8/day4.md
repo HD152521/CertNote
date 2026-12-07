@@ -196,6 +196,8 @@ SQS subscription으로 fan-out하는 이유:
 
 > 🎯 **시나리오**: "한 OTT 서비스가 비디오 업로드 완료 이벤트를 발생시키면 (1) 트랜스코딩 (2) 썸네일 생성 (3) 검색 인덱싱 (4) audit log 4개 다운스트림이 각자 처리한다. 가장 적합한 구성은?" — 답은 **SNS Topic + 4개 SQS subscription**. 각 다운스트림이 자체 속도로 폴 + 실패 시 DLQ로 격리. EventBridge도 가능하지만 단순 fan-out 4개면 SNS가 가장 저렴.
 
+![SNS 토픽 하나가 구독별 필터 정책으로 여러 SQS 큐와 Lambda에 메시지를 나눠 주고, 각 소비자는 자기 속도로 처리하며 실패는 DLQ로 격리된다](/diagrams/sap-c02-w8-sns-sqs-fanout.svg)
+
 ## Kinesis Data Streams — 재처리 가능한 스트림
 
 Kinesis는 SQS와 본질이 다르다. SQS가 "메시지 1회 소비 후 삭제"라면, Kinesis는 "스트림을 시간 순서대로 흐르게 유지하고, 여러 소비자가 각자 offset으로 읽음".

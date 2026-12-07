@@ -300,6 +300,8 @@ aws wafv2 update-web-acl --name prod-edge-acl --scope CLOUDFRONT --id abc-123 \
 
 > 🎯 **시나리오**: "새 관리형 규칙 그룹을 도입했더니 특정 고객사의 API 호출만 차단된다. 그 고객사의 통신은 계속 검사하되 문제가 된 규칙 하나만 풀어야 한다"가 나오면, 정답의 뼈대는 **문제 규칙을 `RuleActionOverrides`로 Count로 내리거나, 라벨 매칭 + 조건(해당 API 경로/헤더)으로 좁은 예외를 만드는 것**이다. "그룹을 제거한다", "그 고객사 IP를 IPSet으로 전면 허용한다"는 보기는 보호 범위를 필요 이상으로 잃으므로 오답이다. 시험은 거의 항상 *가장 좁은 예외*를 정답으로 삼는다.
 
+![WAF 오탐 대응 절차: Count로 배포해 관측하고, 악성은 바로 Block, 정상은 가장 좁은 예외를 만든 뒤 Block](/diagrams/scs-c03-w4-waf-count-to-block.svg)
+
 ## IP Set·Geo·정규식: 자체 규칙의 재료들
 
 관리형 그룹이 다루지 않는 조직 고유의 통제는 직접 만든다. 세 가지 재료가 반복해서 등장한다.

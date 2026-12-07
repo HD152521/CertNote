@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="cloudtrailt cloudtraild">
+<title id="cloudtrailt">CloudWatch versus CloudTrail</title>
+<desc id="cloudtraild">CloudWatch logs and metrics debug performance, while CloudTrail records who called which API for auditing and proving compliance.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">The question decides the tool</text>
+<rect x="20" y="54" width="226" height="110" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="133" y="96.0" text-anchor="middle" style="fill:#6cb6ff">CloudWatch Logs</text>
+<text class="m" x="133" y="113.0" text-anchor="middle">container stdout, job logs</text>
+<text class="m" x="133" y="130.0" text-anchor="middle" style="fill:#8ddb8c">"Why did training fail?"</text>
+<rect x="267" y="54" width="226" height="110" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="380" y="96.0" text-anchor="middle" style="fill:#6cb6ff">CloudWatch Metrics</text>
+<text class="m" x="380" y="113.0" text-anchor="middle">invocations, latency, CPU/GPU</text>
+<text class="m" x="380" y="130.0" text-anchor="middle" style="fill:#8ddb8c">"Was the endpoint healthy?"</text>
+<rect x="514" y="54" width="226" height="110" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="627" y="96.0" text-anchor="middle" style="fill:#f0a35e">CloudTrail</text>
+<text class="m" x="627" y="113.0" text-anchor="middle">every AWS API call</text>
+<text class="m" x="627" y="130.0" text-anchor="middle" style="fill:#8ddb8c">"Who deleted it, and when?"</text>
+<rect x="20" y="184" width="473" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="256.5" y="207.0" text-anchor="middle">Debugging performance = CloudWatch</text>
+<rect x="514" y="184" width="226" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="627" y="207.0" text-anchor="middle">Compliance = CloudTrail</text>
+</svg>

@@ -180,6 +180,8 @@ Fold2: [학습][검증][학습][학습][학습]
 - **Stratified k-fold**: 각 fold가 클래스 비율을 유지 — 불균형 분류에 중요.
 - **시계열 데이터**: 미래로 검증하는 time-series split(과거→미래 순서 유지)을 써야 미래 누수를 막는다. 무작위 k-fold는 시계열에 부적합.
 
+![k-fold 는 검증 조각을 돌려 가며 쓰고, 시계열 분할은 과거로 학습하고 바로 다음 구간으로 검증한다.](/diagrams/mla-c01-w5-kfold-vs-timeseries.svg)
+
 ```python
 from sklearn.model_selection import StratifiedKFold, TimeSeriesSplit, cross_val_score
 

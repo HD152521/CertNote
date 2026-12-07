@@ -127,6 +127,8 @@ Intelligent-Tiering → Deep Archive   (90+ days)
 
 Moving in the reverse direction (e.g., Glacier → Standard) is not possible via Lifecycle. After retrieval, you must move it manually with CopyObject.
 
+![Lifecycle transitions flow one way, from Standard to Standard-IA or One Zone-IA and on to Glacier Instant, Flexible and Deep Archive; moving back requires a restore and copy.](/diagrams/en/saa-c03-w4-lifecycle-oneway.svg)
+
 ### Practical Lifecycle Patterns
 
 **Pattern 1: Log files (1-year lifespan, analysis concentrated in the first 30 days)**

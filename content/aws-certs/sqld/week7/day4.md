@@ -224,6 +224,8 @@ Table dropped.
 - INSERT 뒤에 COMMIT 을 쓰지 않았지만 `CREATE TABLE T_LOG` 가 실행되며 함께 확정됐다. ROLLBACK 을 해도 5행이다.
 - 상관없어 보이는 다른 테이블의 DDL 이라도 같다. TRUNCATE·ALTER·DROP·GRANT 도 모두 같은 효과를 낸다.
 
+![COMMIT 없는 INSERT 뒤에 다른 테이블의 CREATE TABLE 이 실행되면 DDL 이 암묵적 COMMIT 을 해서 ROLLBACK 이 되돌릴 것이 없다](/diagrams/sqld-w7-ddl-implicit-commit.svg)
+
 | 자동으로 COMMIT 되는 경우 | 자동으로 ROLLBACK 되는 경우 |
 |---------------------|----------------------|
 | DDL(CREATE·ALTER·DROP·TRUNCATE·RENAME) 실행 | 세션이 비정상 종료될 때 |

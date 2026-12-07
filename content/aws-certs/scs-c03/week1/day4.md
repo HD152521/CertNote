@@ -364,6 +364,8 @@ GitHub Actions OIDC의 trust policy는 `token.actions.githubusercontent.com`을 
 
 SaaS는 당신의 역할을 맡을 때 이 ExternalId를 함께 전달하고, 다른 고객의 ExternalId로는 당신 역할을 맡을 수 없다. 고객 간 격리가 보장된다.
 
+![Confused Deputy: ExternalId가 없으면 공격자가 SaaS를 속여 피해자 역할을 맡게 하지만, 신뢰 정책이 고유한 ExternalId를 요구하면 AssumeRole이 거부된다](/diagrams/scs-c03-w1-confused-deputy-externalid.svg)
+
 ### AWS 서비스가 대리인일 때: aws:SourceArn / aws:SourceAccount
 
 서비스 주체(예: CloudWatch, S3, SNS)가 당신의 역할/리소스를 사용할 때도 같은 공격이 가능하다. 이때는 `aws:SourceArn`(또는 `aws:SourceAccount`)으로 "오직 이 특정 리소스가 트리거한 호출만 허용"을 강제한다.

@@ -45,6 +45,8 @@ Professional 시험의 보기는 4개 중 2개가 "명백히 틀림"이라 빠�
 
 > ⚠️ **함정**: 시험장에서 빠지기 쉬운 함정 패턴. (1) **처음 보는 그럴듯한 서비스명** — 보통 오답 미끼다(실재하지 않거나 맥락에 안 맞음). (2) **"All of the above / None of the above"** — Professional엔 드물고, 보이면 의심한다. (3) **암호화(KMS)와 무결성(서명)의 혼동** — "위·변조 방지"에 KMS를 고르면 틀린다. (4) **탐지와 대응의 혼동** — "자동으로 차단/수정"인데 GuardDuty(탐지만)를 고르면 틀린다(대응은 Config Remediation/SSM/Lambda). (5) **푸시 vs 폴링** — AppConfig는 폴링이다. (6) **첫 직감을 근거 없이 바꾸기** — 새 단서가 없으면 첫 답을 유지하는 편이 통계적으로 유리하다.
 
+![두 보기가 모두 가능할 때 MOST cost-effective, LEAST operational overhead, MINIMUM changes 같은 한정어가 정답 방향을 정하는 방식](/diagrams/dop-c02-w16-d5-qualifier-decision.svg)
+
 ## 핵심 30선 빠른 카드 (단서 → 정답)
 
 | # | 단서 | 정답 |

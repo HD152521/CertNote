@@ -17,6 +17,8 @@ SQS offers two queue types, Standard and FIFO, and the difference between them i
 | Price | Cheaper | ~15-20% more expensive |
 | Launched | July 2006 | November 2016 |
 
+![A Standard queue may deliver out of order and more than once (at-least-once), while a FIFO queue keeps order inside each MessageGroupId and removes duplicates.](/diagrams/en/saa-c03-w7-standard-vs-fifo.svg)
+
 The fact that the Standard queue stood alone for a full 10 years starting in 2006 is significant. AWS knew from the start that it couldn't promise "exactly once + ordering." In a distributed queue system, exactly-once is essentially a variant of the **two generals problem**: if a consumer processes a message and then dies before sending its ack, the queue has no way of knowing whether that message was processed. So the Standard queue chose at-least-once — "it might have been processed, so we'll send it once more" — and pushed **the responsibility for implementing idempotency** onto the client.
 
 > 💡 **Related theory**: The three delivery semantics — at-most-once / at-least-once / exactly-once — are a classic of distributed messaging. They were laid out clearly in Kafka creator Jay Kreps's 2017 piece "Exactly-once Support in Apache Kafka," and the core insight is that "exactly-once **delivery** is impossible, but exactly-once **processing** is achievable through the combination of producer idempotency + transactional write + consumer offset commit." SQS FIFO provides the producer-side dedup (`MessageDeduplicationId`, 5-minute window) and consumer-side ordering (MessageGroupId), but "the idempotency of the processing itself" is still the application's responsibility.

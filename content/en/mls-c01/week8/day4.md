@@ -76,6 +76,8 @@ These are problems caused by gradients being multiplied during backpropagation i
 | **Vanishing gradient** | Early layers barely learn, loss stalls | ReLU-family activations, batch normalization, residual connections (ResNet), proper weight initialization |
 | **Exploding gradient** | Loss NaN/diverges, weights surge | **Gradient clipping**, lower learning rate, batch normalization |
 
+![Gradients shrink toward the early layers in backpropagation so they stop learning, with the usual fixes for vanishing and exploding gradients side by side.](/diagrams/en/mls-c01-w8-vanishing-gradient.svg)
+
 ### Symptom → Cause → Remedy Table
 
 | Symptom | Most likely cause | First remedy | Response often used as a wrong option |

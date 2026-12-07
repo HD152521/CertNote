@@ -128,6 +128,8 @@ When you increase `instance_count` or have several GPUs, you choose a distributi
 - **Data parallel**: place replicas of the same model on several devices, process split data batches, then combine the gradients. SageMaker Distributed Data Parallel (SMDDP) optimizes AllReduce.
 - **Model parallel**: when the model itself does not fit in one device's memory, split the layers/tensors across several devices. SageMaker Distributed Model Parallel (SMP).
 
+![Data parallelism gives model replicas different batches and combines gradients, while model parallelism splits the model itself across devices.](/diagrams/en/mls-c01-w8-data-vs-model-parallel.svg)
+
 ```python
 est = Estimator(
     image_uri=img, role=role,
