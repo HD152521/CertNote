@@ -105,6 +105,12 @@ describe('contentPathExists', () => {
     expect(await contentPathExists('/en/saa-c03/exam-info')).toBe(true);
   });
 
+  test('자격증 OG 카드(opengraph-image)는 존재하는 자격증에서만 true — proxy 가 막으면 링크 미리보기가 깨진다', async () => {
+    expect(await contentPathExists('/aws/saa-c03/opengraph-image')).toBe(true);
+    expect(await contentPathExists('/linux/linux-master-2/opengraph-image')).toBe(true);
+    expect(await contentPathExists('/aws/nonexistent-cert/opengraph-image')).toBe(false);
+  });
+
   test('exam-info 가 아닌 3세그먼트, 또는 없는 자격증의 exam-info 는 false', async () => {
     expect(await contentPathExists('/aws-certs/saa-c03/bogus')).toBe(false);
     expect(await contentPathExists('/aws-certs/nonexistent-cert/exam-info')).toBe(false);

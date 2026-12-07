@@ -78,6 +78,9 @@ export async function contentPathExists(pathname: string): Promise<boolean> {
   // 시험정보 상세([category]/[slug]/exam-info). dynamicParams=false(허브와 같은 근거)로도 막히지만,
   // 허브의 대소문자 불일치 방어와 같은 이유로 여기서도 명시 검증한다 — examInfo 없는 자격증은 그
   // 페이지 자체를 안 만들었으므로(generateStaticParams) 404 여야 한다.
+  // 자격증별 OG 카드(/{category}/{slug}/opengraph-image) — 라우트 핸들러가 있다. 이 줄이 없으면 proxy 가 404 로 막아
+  // 허브·일차 페이지의 og:image 가 전부 깨진다(slug 존재는 위에서 이미 검증).
+  if (segments.length === 3 && weekSeg === 'opengraph-image') return true;
   if (segments.length === 3) return weekSeg === 'exam-info' && getExamInfo(slug) !== null;
   if (segments.length !== 4) return true; // 그 외 깊이는 애초에 어떤 라우트도 매칭하지 않는다.
 
