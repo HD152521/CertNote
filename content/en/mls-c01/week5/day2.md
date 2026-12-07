@@ -28,7 +28,7 @@ A **correlation coefficient** quantifies how much two variables change together.
 - **0**: no linear (or monotonic) relationship
 - **−1**: perfect negative relationship
 
-Pearson captures **linear** relationships only. For a strongly nonlinear curve such as a U shape, the Pearson r can be near 0 even though the variables are in fact strongly associated. In that case, rank-based Spearman is more useful.
+Pearson captures **linear** relationships only. For a strongly nonlinear curve such as a U shape, the Pearson r can be near 0 even though the variables are in fact strongly associated. But Spearman also measures a **monotonic** (one-directional) relationship, so for a symmetric U shape where the direction reverses partway through, Spearman can likewise come out near 0 — so in cases like this, don't stop at a correlation coefficient; confirm the shape directly with a **scatter plot**.
 
 ```
  Strong positive linear     Strong U shape (nonlinear)   Fake correlation created by one outlier

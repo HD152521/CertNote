@@ -51,7 +51,7 @@ sap-c02 w1-iam-eval-layers, sap-c02 w8-sf-standard-vs-express, dop-c02 w8-stacks
 | sap-c02 week5/day5 | ARC 안전 규칙 예시가 CloudWatch 지표("Aurora Lag < 3초")를 단언 조건으로 사용. ARC 안전 규칙은 라우팅 컨트롤 상태에 작동 | [추정] — ✅ 2026-12-07 수정함(ko+en, Assertion/Gating Rule 구분 정확화, CloudWatch 알람→Lambda→별도 Routing Control→Gating Rule로 연결하는 올바른 패턴으로 교체. **단 ko·en 둘 다 연습 문제 중 하나(ko: 문제, "SafetyRule의 Assertion Control로 Lag 조건을 설정" / en: "SafetyRule Assertion Control sets Lag condition")의 해설이 이 틀린 서술에 의존해 본문과 어긋난 채로 남음 — 지시에 따라 문제 자체는 건드리지 않았다, 사람이 문제를 고칠지 결정 필요**) |
 | sap-c02 week5/day5 | "Global Accelerator 앞, CloudFront 오리진" 조합. GA 엔드포인트는 ALB·NLB·EC2·EIP | [추정] — ✅ 2026-12-07 수정함(ko+en, 같은 ALB를 오리진으로 공유하는 AGA·CloudFront 병렬 경로로 교체, 결정 트리 문구도 수정) |
 | sap-c02 week5/day5 | 계획 외 Aurora 장애 조치 명령 `promote-read-replica-db-cluster`가 현재 관리형 장애 조치 API와 다름 | [추정] — ✅ 2026-12-07 수정함(ko+en, 2023-08 관리형 `failover-global-cluster --allow-data-loss`로 교체, 구 방식은 레거시로 각주 처리) |
-| mls-c01 week5/day2 | U자형 관계는 Spearman 이 Pearson 보다 잘 잡는다고 서술. Spearman 은 단조 관계 측정이라 U자형에서 둘 다 0 근처 | 통계 일반론 |
+| mls-c01 week5/day2 | U자형 관계는 Spearman 이 Pearson 보다 잘 잡는다고 서술. Spearman 은 단조 관계 측정이라 U자형에서 둘 다 0 근처 | 통계 일반론 — ✅ 2026-12-07 수정함(+영어판: 대칭 U자형에서는 Spearman도 0 근처로 나올 수 있다는 점을 추가하고, 산점도로 직접 확인해야 한다는 결론으로 수정. 4개 포크 라운드에서 누락됐던 항목, 직접 찾아 고침) |
 | dop-c02 week12/day4·day5, week15/day4, week16/day3 | Incident Manager 를 현재 선택지로 가르침. 2025-11-07 부터 신규 고객 불가(기존 고객 사용 가능) | [확인] https://docs.aws.amazon.com/incident-manager/latest/userguide/incident-manager-availability-change.html — ✅ 2026-12-07 수정함(4개 파일 + 영어판) |
 | mls-c01 week8/day4, week9/day4, week12/day2 | SageMaker Debugger 를 현재 기능으로 가르침. 신규 고객 불가, 기능이 MLflow·TensorBoard·CloudWatch 로 이동 | [추정] 검색 결과 기준 — ✅ 2026-12-07 수정함(AWS 공식 debugger-availability-change 문서로 확인, 3개 파일 + 영어판) |
 | scs-c03 week12/day3 | SCP + `aws:PrincipalOrgID` 로 "바깥으로 나가는 문"을 막는다고 서술. 데이터 경계 패턴에서 SCP 는 `aws:ResourceOrgID`, `aws:PrincipalOrgID` 는 RCP·리소스 정책 쪽 | [추정] — ✅ 2026-12-07 수정함(+영어판: IAM 조건 키 문서의 `aws:ResourceOrgID`/`aws:PrincipalOrgID` 설명과 S3 예제 정책으로 확인 후 SCP 쪽을 `aws:ResourceOrgID`로 교체) |
@@ -111,7 +111,7 @@ sap-c02 w1-iam-eval-layers, sap-c02 w8-sf-standard-vs-express, dop-c02 w8-stacks
 | dva-c02 week11/day3 (~66) | Firehose "최소 60초 버퍼" — 0초 버퍼 지원으로 낡았을 수 있음 | 중간 — ✅ 2026-12-07 수정함(+영어판: 2023-12 발표로 버퍼 간격 0~900초(기본 300초) 확인, "최소 60초" 단정을 교체. 단 연습문제 섹션 안의 같은 주장(두 언어 각 1곳)은 손대지 않고 아래 "구현 시 주의"에 별도 기록) |
 | dva-c02 week4/day3 (~329) | API Gateway 스로틀링 계층 순서가 공식과 다를 수 있음 | 낮음 — ✅ 2026-12-07 수정함(+영어판: 공식 문서 기준 "좁은 범위(사용량 플랜)가 넓은 기본값(계정)보다 우선"이라는 방향으로 레이어 순서를 재구성. 연습문제 영향 없음 확인) |
 | mla-c01 week2/day1 | Kinesis Data Firehose/Analytics 옛 이름(현재 Amazon Data Firehose / Managed Service for Apache Flink) | 중간 — ✅ 2026-12-07 수정함(옛 이름 유지하고 현재 이름 괄호 병기, +영어판) |
-| dea-c01 week3/day4 en | 영어판만 SNS 이메일을 언급(ko와 불일치) | 낮음 |
+| dea-c01 week3/day4 en | 영어판만 SNS 이메일을 언급(ko와 불일치) | 낮음 — ✅ 2026-12-07 수정함(content/aws-certs/dea-c01/week3/day4.md — 한국어판에 영어판과 같은 알림(SNS) 라우팅 단계를 추가해 맞춤. 체크 표시가 PR #141에서 누락됐던 걸 뒤늦게 확인) |
 
 ## 4차 라운드 추가 발견 (에이전트 보고, 공식 문서 재확인 전 — 본문은 고치지 않음)
 
