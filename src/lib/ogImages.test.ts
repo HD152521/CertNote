@@ -86,3 +86,11 @@ describe('OG 이미지 — 옛 URL 유지', () => {
     expect(withDefaultOgImage({ title: 'x', images: ['/a'] }).images).toEqual(['/a']);
   });
 });
+
+// aws·linux·data·claude 는 `<section>/[slug]/[week]` 물리 디렉터리가 있어 `/aws/saa-c03/opengraph-image` 를 [week] 페이지가
+// 가로채 404 가 났다. 섹션마다 정적 opengraph-image 라우트가 있어야 한다.
+describe('섹션별 OG 이미지 라우트', () => {
+  test.each(['aws', 'linux', 'data', 'claude'])('%s/[slug]/opengraph-image/route.tsx 가 존재한다', (section) => {
+    expect(existsSync(join(process.cwd(), 'src/app/(ko)', section, '[slug]', 'opengraph-image', 'route.tsx'))).toBe(true);
+  });
+});
