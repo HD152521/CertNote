@@ -26,6 +26,8 @@ When you type `aws s3 ls s3://my-bucket`, AWS evaluates the following 6 policy t
 
 (VPC Endpoint Policy is a separate mechanism from this IAM evaluation chain. It restricts access to services like S3 or DynamoDB to traffic that goes **through that specific VPC Endpoint**, so it has no bearing on calls that don't go through an endpoint.)
 
+![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/sap-c02-w1-iam-eval-layers.svg)
+
 The evaluation rules are simple but exact.
 
 1. **An explicit Deny is checked first, across all six policy types above, and beats every Allow wherever it appears** (explicit deny wins, and it comes first in evaluation order)

@@ -109,6 +109,8 @@ Control Tower는 위에서 본 모든 걸 한 번에 자동으로 세팅해주�
 - Account Factory (셀프서비스 계정 발급)
 - **Controls**(구 Guardrails): 미리 정의된 SCP/RCP·Config Rule·CloudFormation Hook 묶음
 
+![Management·Log Archive·Audit 계정은 항상 생성되지만, Security OU와 Sandbox OU는 Landing Zone 4.0(2025-11)부터 둘 다 선택 사항이다](/diagrams/saa-c03-w1-landing-zone.svg)
+
 Controls(시험·구 문서의 Guardrails)는 동작 기준으로 세 종류다. **Preventive**(SCP 등 기반, 사전 차단), **Detective**(Config Rule 기반, 사후 감지), **Proactive**(CloudFormation Hook 기반, 프로비저닝 전 검사). 예를 들어:
 
 | Control(구 Guardrail) | 종류 | 효과 |

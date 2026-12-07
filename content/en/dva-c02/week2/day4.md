@@ -110,6 +110,8 @@ A target group is not just a list of backends — it holds a health state machin
                                                   unused
 ```
 
+![initial splits into healthy or unhealthy, and deregistering either one routes through draining to unused — unavailable means ALB can't reach the group at all](/diagrams/dva-c02-w2-target-health-states.svg)
+
 | Parameter | Default | Meaning |
 |---------|--------|--------|
 | `HealthCheckProtocol` | HTTP | **ALB supports only HTTP/HTTPS**; NLB additionally supports TCP |

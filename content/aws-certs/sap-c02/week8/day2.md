@@ -32,6 +32,8 @@ Step Functions는 같은 ASL 언어를 쓰지만 두 가지 실행 모드로 갈
 | 사용 사례 | 주문 처리, ETL, 머신러닝 파이프라인, 사람 승인 | IoT 이벤트 처리, 마이크로서비스 oneshot, API backend |
 | 가시성 | 콘솔에 전체 실행 그래프 + 상태 시각화 | CloudWatch Logs 기반 (실행 그래프 없음) |
 
+![Standard는 실패해도 같은 실행 ID로 내부 재시도해 정확히 1회 완료하지만, Express Async는 실패 시 재시도되어 중복 실행이 가능하고(멱등 필요), Express Sync는 실패해도 재시도되지 않아 아예 실행되지 않을 수 있다](/diagrams/sap-c02-w8-sf-standard-vs-express.svg)
+
 Express는 2019년 출시됐고, 단가가 Standard의 100분의 1 수준이다. 짧고 빠른 워크플로우를 매우 자주 실행하는 패턴에 맞춰졌다. 한 번에 1000건 이상의 동시 실행이 정상이라면 Express, 며칠짜리 장기 워크플로우라면 Standard.
 
 > ⚠️ **함정**: "한 워크플로우의 비용 효율은 항상 Express가 좋다"는 보기는 오답이다. Express는 호출당·시간당 과금이므로 **드물게 실행되지만 긴 워크플로우**에서는 오히려 Standard보다 비싸진다. 시험 시나리오의 두 축은 (1) 실행 시간이 5분 안에 끝나는가, (2) 호출 빈도가 매우 높은가다. 둘 다 yes면 Express, 그 외엔 Standard.

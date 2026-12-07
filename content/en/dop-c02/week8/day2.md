@@ -96,6 +96,8 @@ aws cloudformation create-stack-instances \
 - **RegionConcurrencyType**: PARALLEL (all regions simultaneously) vs SEQUENTIAL (region by region).
 - **RegionOrder**: When SEQUENTIAL, specify region order explicitly.
 
+![Region A finishes within its failure budget; Region B exceeds its budget, so already-started instances still finish while only new ones stop; with SEQUENTIAL, the Regions queued after B are never attempted at all](/diagrams/dop-c02-w8-stacksets-operation-prefs.svg)
+
 How to set these numbers? **Too high bursts CloudFormation API rate limits and Lambda concurrency,** **too low turns 1000-account deployment into days**. Practical guidelines:
 
 | Environment Scale | MaxConcurrentCount | FailureTolerance | Region Strategy |

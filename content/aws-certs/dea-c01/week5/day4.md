@@ -50,6 +50,8 @@ GROUP BY region;
 | Bzip2 | 매우 높음 | 매우 느림 | 예 |
 | LZO | 낮음 | 빠름 | 예(인덱스 시) |
 
+![Bzip2·인덱스된 LZO는 단독 파일로도 분할 가능하지만, Snappy·Zstd는 Parquet/ORC 컨테이너 안에서만 분할되고(블록 구조가 분할점을 제공), Gzip 단독 파일은 분할이 안 된다](/diagrams/dea-c01-w5-splittable-compression.svg)
+
 분할 가능성이 왜 중요한가? 분산 엔진(Spark/Hive)은 큰 파일을 여러 워커가 나눠 병렬로 읽는다. **분할 불가능한 코덱(단독 Gzip 텍스트)은 파일 하나를 워커 하나가 통째로 읽어야 해서 병렬성을 죽인다.** 그래서 거대한 단일 Gzip CSV는 최악의 조합이다. 
 
 실무 정석은 **Parquet + Snappy**다. Parquet 내부의 컬럼 청크 단위로 Snappy가 적용되며, 파일 자체는 블록 단위로 분할 가능해 병렬성과 압축을 모두 얻는다. 압축률을 더 원하면 Zstd가 좋은 현대적 대안이다.

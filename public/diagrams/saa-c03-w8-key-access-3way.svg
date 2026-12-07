@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t1 d1">
+<title id="t1">KMS access decision: key policy first, IAM only if the key policy delegates to it</title>
+<desc id="d1">If the key policy names the caller's principal directly, access is granted by the key policy alone and IAM is never consulted. If the key policy only has the default root-delegation statement, IAM policy is checked next and must also allow the action. If neither applies, access is denied without checking IAM at all.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .start{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .good{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.65}
+  .mid{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .bad{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.55}
+  .l{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .e{fill:#768390;font:600 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+
+<rect class="start" x="300" y="16" width="160" height="40" rx="6"/>
+<text class="l" x="380" y="40">Key Policy — step 1</text>
+
+<line x1="330" y1="56" x2="180" y2="100" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a1)"/>
+<text class="e" x="220" y="80">names the caller directly</text>
+
+<line x1="430" y1="56" x2="560" y2="100" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.4" marker-end="url(#a2)"/>
+<text class="e" x="540" y="80">only default root-delegation</text>
+
+<rect class="good" x="60" y="102" width="240" height="60" rx="6"/>
+<text class="l" x="180" y="122">ALLOW — decided here</text>
+<text class="m" x="180" y="140">IAM policy is never checked</text>
+<text class="m" x="180" y="153">the key policy alone is enough</text>
+
+<rect class="mid" x="460" y="102" width="240" height="60" rx="6"/>
+<text class="l" x="580" y="122">Go to IAM Policy — step 2</text>
+<text class="m" x="580" y="140">delegated via the root statement</text>
+<text class="m" x="580" y="153">`"Principal":root, "Action":"kms:*"`</text>
+
+<line x1="580" y1="162" x2="580" y2="186" stroke="#768390" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a3)"/>
+
+<rect class="mid" x="460" y="188" width="240" height="46" rx="6"/>
+<text class="l" x="580" y="208">app-role's IAM policy</text>
+<text class="m" x="580" y="223">must also Allow the action</text>
+
+<line x1="700" y1="130" x2="730" y2="130" stroke="#768390" stroke-opacity=".5" stroke-width="1.2"/>
+<rect class="bad" x="300" y="236" width="160" height="40" rx="6"/>
+<text class="l" x="380" y="260">Else: DENY immediately</text>
+
+<text class="m" x="380" y="284">The exam trap: key policy decides first — if it names you directly, no IAM step ever runs</text>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker>
+</defs>
+</svg>

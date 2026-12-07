@@ -89,6 +89,8 @@ Step 3: Evaluate Grants (optional)
    │  (e.g., RDS auto-creates a KMS grant during backup)
 ```
 
+![If the key policy names the caller directly, access is decided right there as ALLOW and IAM is never consulted; with only the default root-delegation statement, it moves on to the IAM policy step, which must also Allow](/diagrams/saa-c03-w8-key-access-3way.svg)
+
 The `"Principal":"AWS":"arn:aws:iam::111:root", "Action":"kms:*"` statement that gets added automatically to the default key policy is precisely the heart of "delegate to the IAM policy." Without this statement, you'd have to enumerate every user directly in the key policy. So if you accidentally omit this statement when creating a key, you end up in a state where the key can't be used no matter how much permission you later grant via IAM policy. Even more dangerous is the case where you "remove even root's permission from the key policy" — this turns the key into a **zombie key whose policy nobody can modify**. It can only be recovered by opening a ticket with AWS Support.
 
 A grant is a "temporary delegation." For example, when RDS creates an automated backup of an encrypted instance, it needs KMS permission. Instead of adding permission to an IAM Role every time, the RDS service creates a grant to temporarily grant permission to itself. A grant works independently of the key policy and stays alive until the creating party explicitly retires it or the key is deleted. A standard security-ops checklist item is to periodically review CloudTrail `CreateGrant` events for "any grant I didn't create."

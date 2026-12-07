@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t1 d1">
+<title id="t1">FailureToleranceCount applies per Region — exceeding it skips the remaining Regions</title>
+<desc id="d1">With SEQUENTIAL region concurrency, each Region gets its own FailureToleranceCount budget. Region A stays under budget and completes. Region B exceeds its failure tolerance, so its operation stops — but instances already in flight finish anyway — and every Region queued after B is never attempted at all.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .ok{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .bad{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.65}
+  .skip{fill:#373e47;stroke:#768390;stroke-dasharray:4,3}
+  .l{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<text class="l" x="380" y="24">RegionConcurrencyType = SEQUENTIAL, FailureToleranceCount = 5 per Region</text>
+
+<rect class="ok" x="30" y="50" width="210" height="130" rx="6"/>
+<text class="l" x="135" y="72">Region A — completes</text>
+<text class="m" x="135" y="95">20 accounts in parallel</text>
+<text class="m" x="135" y="110">(MaxConcurrentCount)</text>
+<text class="m" x="135" y="135">failures stayed under 5</text>
+<text class="m" x="135" y="150">→ Region A done, move on</text>
+
+<line x1="240" y1="115" x2="280" y2="115" stroke="#768390" stroke-opacity=".7" stroke-width="1.3" marker-end="url(#a1)"/>
+
+<rect class="bad" x="280" y="50" width="210" height="130" rx="6"/>
+<text class="l" x="385" y="72">Region B — tolerance exceeded</text>
+<text class="m" x="385" y="95">6th failure breaches the</text>
+<text class="m" x="385" y="110">budget of 5 for this Region</text>
+<text class="m" x="385" y="130">instances already running</text>
+<text class="m" x="385" y="145">still finish — only NEW ones</text>
+<text class="m" x="385" y="160">in Region B stop starting</text>
+
+<line x1="490" y1="115" x2="530" y2="115" stroke="#768390" stroke-opacity=".7" stroke-width="1.3" marker-end="url(#a1)"/>
+
+<rect class="skip" x="530" y="50" width="200" height="130" rx="6"/>
+<text class="l" x="630" y="72">Region C, D, ... — skipped</text>
+<text class="m" x="630" y="100">never attempted at all</text>
+<text class="m" x="630" y="118">because SEQUENTIAL stops</text>
+<text class="m" x="630" y="133">the whole operation once a</text>
+<text class="m" x="630" y="148">Region exceeds its tolerance</text>
+
+<text class="m" x="380" y="208">Exam trap: the budget resets per Region, not cumulative across Regions — and "stopped" ≠ "already-started instances roll back"</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+</svg>

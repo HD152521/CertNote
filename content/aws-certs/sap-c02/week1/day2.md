@@ -25,6 +25,8 @@ SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 �
 
 (VPC Endpoint Policy는 이 IAM 평가 체인과는 별개다. S3·DynamoDB 등에 **그 VPC Endpoint를 통해서만** 접근하도록 제한하는 경로 단위 정책이라, 엔드포인트를 거치지 않는 호출에는 관여하지 않는다.)
 
+![명시적 Deny는 여섯 종류 정책 전체를 통틀어 가장 먼저 확인되고, 그다음에야 SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy 순서로 상한 필터가 적용된다 — Resource/Identity Policy만이 실제로 Allow를 부여한다](/diagrams/sap-c02-w1-iam-eval-layers.svg)
+
 평가 규칙은 단순하지만 정확하다.
 
 1. **명시적 Deny는 위 여섯 종류를 통틀어 가장 먼저 확인되고, 하나라도 있으면 모든 Allow를 이긴다** (explicit deny wins, 평가 순서상 맨 앞)
