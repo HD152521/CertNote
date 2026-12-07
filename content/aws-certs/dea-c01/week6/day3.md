@@ -74,6 +74,8 @@ Glue Data Catalog 테이블 ── metadata_location ──► 메타데이터 �
 - Hudi 의 MoR 은 데이터를 컬럼형(Parquet) 기본 파일과 행 기반(Avro) 델타 로그로 나눠 저장하고, 컴팩션이 로그를 기본 파일에 합친다.
 - **Athena 의 Iceberg `UPDATE`·`DELETE`·`MERGE INTO` 는 항상 Merge-on-Read 다.** 위치 삭제 파일(position delete)을 쓰며, 테이블 속성에 CoW 를 지정해 두어도 무시한다. 그래서 Athena 로 자주 수정하는 테이블은 삭제 파일이 쌓이고, 주기적인 `OPTIMIZE` 가 필요하다.
 
+![Copy-on-Write 는 변경 시 파일을 통째로 다시 쓰고 Merge-on-Read 는 변경을 별도 파일에 적어 읽을 때 합친다](/diagrams/dea-c01-w6-cow-vs-mor.svg)
+
 > ⚠️ **함정**: "MoR 테이블의 읽기가 점점 느려진다"의 답은 컴팩션이다. 스냅샷 만료(`VACUUM`)는 스토리지를 줄일 뿐 읽을 때 합쳐야 하는 삭제 파일을 없애 주지 않는다. 반대로 "스토리지 비용이 계속 는다"의 답이 스냅샷 만료다. 둘을 바꿔 고르지 않는다.
 
 ## 행 수준 DML 과 시간 여행

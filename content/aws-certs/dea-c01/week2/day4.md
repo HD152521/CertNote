@@ -98,6 +98,8 @@ Kinesis 는 복제를 서비스가 알아서 처리해 사용자가 만질 값�
   ISR(in-sync replicas) = 리더를 제때 따라잡고 있는 복제본 집합
 ```
 
+![프로듀서는 리더에 쓰고 리더가 다른 AZ 의 팔로워에 복제하며, 복제 계수 3 과 min.insync.replicas 2 와 acks=all 이 유실 없는 표준 구성이다](/diagrams/dea-c01-w2-msk-replication-isr.svg)
+
 | 설정 | 위치 | 의미 |
 |------|------|------|
 | 복제 계수 | 토픽 | 파티션 하나를 몇 개 브로커에 복제할지 |

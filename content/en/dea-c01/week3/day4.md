@@ -107,6 +107,8 @@ Pattern matching means consumers get "relevant events" only. AWS service events 
 
 > 🎯 **Scenario**: E-commerce "order created" triggers payment, inventory, email, and analytics simultaneously. Setup: (1) Order service publishes `OrderPlaced` to EventBridge → (2) Rules route to payment/inventory (SQS queues, durable), email (SNS, immediate), analytics (Firehose→S3) → (3) Each SQS consumer independently processes, failures to DLQ. Components unaware of each other, loose coupling is key.
 
+![EventBridge rules match one order event by content and route payment and stock to SQS, notification to a notification service, and analytics through Firehose to S3](/diagrams/en/dea-c01-w3-eventbridge-routing.svg)
+
 > 💡 **Related theory**: Event-Driven Architecture (EDA) core value is **temporal and spatial decoupling**. Producer doesn't know consumers or if they're alive (spatial). Consumer downtime doesn't block — messages buffer, process later (temporal). This "bulkhead" prevents part of system failure spreading system-wide.
 
 ## Summary: Arranging Pieces into Shape

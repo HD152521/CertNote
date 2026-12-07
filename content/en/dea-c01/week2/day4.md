@@ -98,6 +98,8 @@ Topic orders, partition 0, replication factor 3
   ISR (in-sync replicas) = the set of replicas keeping up with the leader in time
 ```
 
+![The producer writes to the leader, which replicates to followers in other AZs; replication factor 3, min.insync.replicas 2 and acks=all is the no-loss standard](/diagrams/en/dea-c01-w2-msk-replication-isr.svg)
+
 | Setting | Where | Meaning |
 |------|------|------|
 | Replication factor | Topic | How many brokers one partition is replicated to |

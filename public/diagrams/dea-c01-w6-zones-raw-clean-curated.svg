@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 225" width="760" height="225" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">레이크의 세 존</title>
+<desc id="d">Raw(Bronze) 는 원본 그대로 불변, Clean(Silver) 은 검증과 타입 정규화를 거친 Parquet/ORC, Curated(Gold) 는 조인과 집계가 끝나 Athena·QuickSight·ML 이 읽는다. Clean 과 Curated 는 언제든 Raw 에서 다시 만들 수 있어야 한다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="eancuratedn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390" fill-opacity=".85"/></marker><marker id="eancuratedo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="223" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="24" width="210" height="108" rx="6" class="k co"/>
+<text x="125" y="59.7" font-size="12">Raw (Bronze)</text>
+<text x="125" y="74.7" font-size="12">원본 그대로, 불변</text>
+<text x="125" y="89.7" font-size="12">JSON · CSV · 로그</text>
+<text x="125" y="104.7" font-size="12">쓰는 쪽: 수집 파이프라인</text>
+<rect x="275" y="24" width="210" height="108" rx="6" class="k cb"/>
+<text x="380" y="59.7" font-size="12">Clean (Silver)</text>
+<text x="380" y="74.7" font-size="12">검증 · 중복 제거 · 타입 정규화</text>
+<text x="380" y="89.7" font-size="12">Parquet / ORC</text>
+<text x="380" y="104.7" font-size="12">쓰는 쪽: Glue ETL · Spark</text>
+<rect x="530" y="24" width="210" height="108" rx="6" class="k cg"/>
+<text x="635" y="59.7" font-size="12">Curated (Gold)</text>
+<text x="635" y="74.7" font-size="12">조인 · 집계 완료</text>
+<text x="635" y="89.7" font-size="12">Parquet / ORC / 테이블 포맷</text>
+<text x="635" y="104.7" font-size="12">읽는 쪽: Athena · QuickSight · ML</text>
+<line x1="230" y1="78" x2="273" y2="78" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#eancuratedn)"/>
+<line x1="485" y1="78" x2="528" y2="78" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#eancuratedn)"/>
+<path d="M 125 132 V 168 H 635 V 134" fill="none" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#eancuratedo)"/>
+<text x="380" y="190" class="fo" font-size="12">언제든 Raw 에서 Clean · Curated 를 다시 만든다 (재처리의 단일 진실 공급원)</text>
+</svg>

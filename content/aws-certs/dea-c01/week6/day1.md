@@ -43,6 +43,8 @@ s3://company-datalake-curated/     # Curated(Gold) — 비즈니스 집계, BI/M
 - Raw 를 불변으로 두는 이유는 "로직 버그를 고친 뒤 처음부터 다시 만들 수 있게" 하기 위해서다. Clean·Curated 는 언제든 Raw 에서 재생성할 수 있어야 한다.
 - 권한은 존을 따라 좁혀 준다. Raw 는 엔지니어만, Curated 는 분석가까지. 컬럼·행 단위 제어는 내일 다룰 Lake Formation 이 맡는다.
 
+![Raw(Bronze), Clean(Silver), Curated(Gold) 세 존의 내용과 Raw 에서 언제든 다시 만들 수 있다는 원칙](/diagrams/dea-c01-w6-zones-raw-clean-curated.svg)
+
 ## 파티셔닝과 프루닝의 실제 동작
 
 파티셔닝은 데이터를 키별 프리픽스로 나눠 쿼리의 스캔량을 줄이는 기법이다.

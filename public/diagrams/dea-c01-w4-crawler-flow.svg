@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Glue 크롤러의 동작 단계</title>
+<desc id="d">크롤러는 데이터 저장소에 연결해 Classifier 로 형식을 판별하고 스키마를 추론하며 폴더 경로의 key=value 로 파티션을 탐지한 뒤 Data Catalog 에 테이블을 만들거나 갱신한다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="rawlerflowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="rawlerflowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="188" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="23" y="36" width="138" height="60" rx="6" class="k cn"/>
+<text x="92" y="62.775" font-size="11.5">1. 데이터 저장소</text>
+<text x="92" y="77.275" font-size="11.5">S3 · JDBC · DynamoDB</text>
+<line x1="161" y1="66" x2="167" y2="66" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rawlerflowb)"/>
+<rect x="167" y="36" width="138" height="60" rx="6" class="k cb"/>
+<text x="236" y="62.775" font-size="11.5">2. Classifier</text>
+<text x="236" y="77.275" font-size="11.5">형식 판별</text>
+<line x1="305" y1="66" x2="311" y2="66" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rawlerflowb)"/>
+<rect x="311" y="36" width="138" height="60" rx="6" class="k cb"/>
+<text x="380" y="62.775" font-size="11.5">3. 스키마 추론</text>
+<text x="380" y="77.275" font-size="11.5">컬럼명 · 타입</text>
+<line x1="449" y1="66" x2="455" y2="66" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rawlerflowb)"/>
+<rect x="455" y="36" width="138" height="60" rx="6" class="k cb"/>
+<text x="524" y="62.775" font-size="11.5">4. 파티션 탐지</text>
+<text x="524" y="77.275" font-size="11.5">key=value 경로</text>
+<line x1="593" y1="66" x2="599" y2="66" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rawlerflowb)"/>
+<rect x="599" y="36" width="138" height="60" rx="6" class="k cg"/>
+<text x="668" y="62.775" font-size="11.5">5. Data Catalog</text>
+<text x="668" y="77.275" font-size="11.5">테이블 생성 · 갱신</text>
+<line x1="662" y1="96" x2="662" y2="128" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#rawlerflowg)"/>
+<rect x="480" y="130" width="260" height="34" rx="6" class="k cg"/>
+<text x="610" y="151.025" font-size="11.5">Athena · Glue 가 메타데이터로 조회</text>
+<text x="30" y="24" class="m a" font-size="12">로봇이 S3 를 스캔해 메타데이터를 채운다</text>
+</svg>

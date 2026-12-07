@@ -43,6 +43,8 @@ s3://company-datalake-curated/     # Curated(Gold) — business aggregates, cons
 - Raw is kept immutable so that you can "rebuild everything from scratch after fixing a logic bug." Clean and Curated must be regenerable from Raw at any time.
 - Narrow permissions along the zones. Raw is for engineers only, and Curated extends to analysts. Column-level and row-level control is handled by Lake Formation, which we cover tomorrow.
 
+![The contents of the Raw (Bronze), Clean (Silver) and Curated (Gold) zones and the rule that the others can always be rebuilt from Raw](/diagrams/en/dea-c01-w6-zones-raw-clean-curated.svg)
+
 ## How Partitioning and Pruning Actually Work
 
 Partitioning is a technique that splits data into per-key prefixes to reduce the amount a query scans.

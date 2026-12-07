@@ -128,6 +128,8 @@ aws lakeformation grant-permissions \
 - **LF-Tags are different from IAM tags and AWS resource tags.** They are visible only inside Lake Formation and are not compatible with each other. "Control Lake Formation permissions with S3 object tags" is a wrong answer.
 - Once you have confirmed that permissions are applied correctly through tags, it is recommended to revoke the permissions you previously granted as named resources. If you leave them, they remain alive as a union.
 
+![Named grants take principals times resources of work, while LF-Tags take principals plus resources by matching tags](/diagrams/en/dea-c01-w6-named-vs-lf-tags.svg)
+
 ## Column-, Row-, and Cell-Level Security
 
 Fine-grained security is built with an object called a **data filter**. A filter belongs to a specific table and holds a column specification and a row filter expression.

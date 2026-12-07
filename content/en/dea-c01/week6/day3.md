@@ -74,6 +74,8 @@ Glue Data Catalog table ── metadata_location ──► metadata file (schema
 - Hudi's MoR stores data split into a columnar (Parquet) base file and a row-based (Avro) delta log, and compaction merges the log into the base file.
 - **Athena's Iceberg `UPDATE`, `DELETE`, and `MERGE INTO` are always Merge-on-Read.** They use position delete files, and ignore a CoW setting even if you specify it in table properties. So a table you modify often with Athena accumulates delete files and needs periodic `OPTIMIZE`.
 
+![Copy-on-Write rewrites the whole file on change, while Merge-on-Read records changes in a separate file and merges them on read](/diagrams/en/dea-c01-w6-cow-vs-mor.svg)
+
 > ⚠️ **Pitfall**: The answer to "reads on an MoR table are getting slower and slower" is compaction. Snapshot expiration (`VACUUM`) only reduces storage and does not remove the delete files that must be merged at read time. Conversely, the answer to "storage cost keeps growing" is snapshot expiration. Do not mix the two up.
 
 ## Row-Level DML and Time Travel

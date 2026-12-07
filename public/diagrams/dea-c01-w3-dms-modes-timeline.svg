@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" width="760" height="266" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">DMS 마이그레이션 모드 세 가지</title>
+<desc id="d">Full Load 는 기존 데이터를 한 번 복사하고, CDC only 는 시작 이후 변경분만 지속 복제하며, Full Load + CDC 는 복사 중 생긴 변경을 캐시에 모았다가 적용한 뒤 실시간 CDC 로 전환한다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="264" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="52" class="a">Full Load</text>
+<text x="20" y="112" class="a">CDC only</text>
+<text x="20" y="172" class="a">Full Load + CDC</text>
+<rect x="190" y="34" width="210" height="30" rx="6" class="k cb"/>
+<text x="295" y="53.375">기존 데이터를 한 번 복사</text>
+<rect x="400" y="94" width="340" height="30" rx="6" class="k cg"/>
+<text x="570" y="113.375">시작 시점 이후 변경분을 지속 복제</text>
+<rect x="190" y="154" width="210" height="30" rx="6" class="k cb"/>
+<text x="295" y="173.375">전체 복사</text>
+<rect x="400" y="154" width="70" height="30" rx="6" class="k co"/>
+<text x="435" y="173.375">캐시 적용</text>
+<rect x="470" y="154" width="270" height="30" rx="6" class="k cg"/>
+<text x="605" y="173.375">실시간 CDC</text>
+<rect x="190" y="190" width="250" height="24" rx="6" class="k co" stroke-dasharray="4 3"/>
+<text x="315" y="205.85" class="m" font-size="11">복사 중 생긴 변경은 캐시에 모음</text>
+<text x="380" y="250" class="m" font-size="12">무중단 이전의 표준: 운영 DB 를 멈추지 않고 일관된 상태로</text>
+</svg>

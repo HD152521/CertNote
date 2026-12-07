@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Inside a Parquet file</title>
+<desc id="d">A Parquet file is made of row groups and a footer. Each row group holds one column chunk per column, and each chunk holds pages. The footer stores the schema, column chunk offsets and min/max and null-count statistics, so a reader reads the footer first and requests only the byte ranges it needs.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="quetlayouto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="14" y="12" width="732" height="226" rx="6" class="k cn" stroke-opacity="0.5"/>
+<text x="30" y="32" class="m a" font-size="12">Parquet</text>
+<rect x="34" y="44" width="330" height="132" rx="6" class="k cb"/>
+<text x="60" y="64" class="a fb">Row Group 1</text>
+<rect x="48" y="76" width="150" height="26" rx="6" class="k cb"/>
+<text x="123" y="93.2" font-size="12">Column Chunk: id</text>
+<rect x="212" y="76" width="44" height="26" rx="6" class="k cn"/>
+<text x="234" y="93.025" class="m" font-size="11.5">Page</text>
+<rect x="262" y="76" width="44" height="26" rx="6" class="k cn"/>
+<text x="284" y="93.025" class="m" font-size="11.5">Page</text>
+<rect x="312" y="76" width="44" height="26" rx="6" class="k cn"/>
+<text x="334" y="93.025" class="m" font-size="11.5">Page</text>
+<rect x="48" y="108" width="150" height="26" rx="6" class="k cb"/>
+<text x="123" y="125.2" font-size="12">Column Chunk: name</text>
+<rect x="212" y="108" width="44" height="26" rx="6" class="k cn"/>
+<text x="234" y="125.025" class="m" font-size="11.5">Page</text>
+<rect x="262" y="108" width="44" height="26" rx="6" class="k cn"/>
+<text x="284" y="125.025" class="m" font-size="11.5">Page</text>
+<rect x="312" y="108" width="44" height="26" rx="6" class="k cn"/>
+<text x="334" y="125.025" class="m" font-size="11.5">Page</text>
+<rect x="48" y="140" width="150" height="26" rx="6" class="k cb"/>
+<text x="123" y="157.2" font-size="12">Column Chunk: amount</text>
+<rect x="212" y="140" width="44" height="26" rx="6" class="k cn"/>
+<text x="234" y="157.025" class="m" font-size="11.5">Page</text>
+<rect x="262" y="140" width="44" height="26" rx="6" class="k cn"/>
+<text x="284" y="157.025" class="m" font-size="11.5">Page</text>
+<rect x="312" y="140" width="44" height="26" rx="6" class="k cn"/>
+<text x="334" y="157.025" class="m" font-size="11.5">Page</text>
+<rect x="380" y="44" width="130" height="132" rx="6" class="k cb"/>
+<text x="445" y="106.625">Row Group 2</text>
+<text x="445" y="122.125">...</text>
+<rect x="526" y="44" width="200" height="132" rx="6" class="k co"/>
+<text x="626" y="91.125" class="fo">Footer</text>
+<text x="626" y="106.625" class="fo">schema</text>
+<text x="626" y="122.125" class="fo">column chunk offsets</text>
+<text x="626" y="137.625" class="fo">min/max, null counts</text>
+<line x1="526" y1="200" x2="380" y2="200" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#quetlayouto)"/>
+<text x="540" y="205" class="a fo" font-size="12">Readers read the footer first</text>
+<text x="30" y="205" class="m a" font-size="12">Then request only the needed byte ranges</text>
+</svg>

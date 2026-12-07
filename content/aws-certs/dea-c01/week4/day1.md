@@ -55,6 +55,8 @@ LOCATION 's3://my-lake/orders/';
 5. Catalog에 테이블 생성 또는 기존 테이블 업데이트
 ```
 
+![크롤러가 저장소를 스캔해 형식 판별, 스키마 추론, 파티션 탐지를 거쳐 Data Catalog 에 테이블을 만드는 다섯 단계](/diagrams/dea-c01-w4-crawler-flow.svg)
+
 ```bash
 # 크롤러 생성과 실행 (AWS CLI)
 aws glue create-crawler \
