@@ -68,6 +68,8 @@ CodePipeline categorizes actions into six types. Exam occasionally directly asks
 
 One of CodePipeline's most important concepts is artifacts. Stage A's output becomes Stage B's input, a mechanism based on S3 — a frequent exam focus point.
 
+![Each stage uploads its output artifact to the S3 artifact bucket and the next stage downloads it as input](/diagrams/dva-c02-w8-pipeline-artifacts.svg)
+
 ```
 [Source Stage]
    Output Artifact: "SourceOutput"

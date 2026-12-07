@@ -29,6 +29,8 @@ AWS의 모든 보안 모델은 **deny-by-default**다. 어떤 자원에 대해�
 
 대표적인 시나리오다. 단순히 "IAM Role을 attach해라"가 항상 답은 아니다. 가능한 원인은 다음과 같다.
 
+![EC2에서 S3 접근이 실패하는 지점을 순서대로 보여 주는 점검표: 인스턴스 프로파일, 역할 정책, 버킷 쪽 Deny·BPA, KMS 권한과 각 증상, 그리고 NAT/엔드포인트가 없을 때의 타임아웃](/diagrams/dva-c02-w1-ec2-s3-checks.svg)
+
 | 원인 | 증상 | 해결 |
 |------|------|------|
 | IAM Role 미attach | "Unable to locate credentials" | 인스턴스 프로파일 부여 |

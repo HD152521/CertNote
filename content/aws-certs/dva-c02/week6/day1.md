@@ -56,6 +56,8 @@ DynamoDB의 파티셔닝은 일관적 해싱(Consistent Hashing)의 변형을 �
 
 DynamoDB 설계에서 흔히 하는 실수가 낮은 카디널리티(cardinality) 값을 파티션 키로 사용하는 것이다. 카디널리티란 고유 값의 수다.
 
+![파티션 키를 해시해 파티션을 정하므로 카디널리티가 높은 키는 쓰기가 분산되고 날짜 같은 키는 한 파티션에 몰리며 샤드 번호로 분산할 수 있다](/diagrams/dva-c02-w6-partition-hot-key.svg)
+
 ```
 나쁜 PK 예시들:
   status: "PENDING"/"COMPLETED"/"FAILED"     → 3가지 파티션만 존재

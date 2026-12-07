@@ -34,6 +34,8 @@ Client request
   Batch processing → BisectBatchOnFunctionError → DLQ
 ```
 
+![The path through DAX and the request router to partition replicas in three AZs: writes succeed after quorum persistence, strongly consistent reads use the primary only, eventually consistent reads any replica](/diagrams/dva-c02-w6-request-path-replicas.svg)
+
 > 💡 **Related theory**: DynamoDB's internal storage is a B-Tree-based LSM (Log-Structured Merge-tree). On a write, the change is first recorded in the Write-Ahead Log (WAL); once the Primary node acknowledges the write, it propagates to the remaining replicas in the background. An Eventually Consistent read can hit a replica before that propagation finishes, which is how you end up seeing stale data. A Strongly Consistent read goes only to the Primary, so it is always current — but it consumes twice the RCU.
 
 ## Partition Key Design — The Mathematics of Hot Partitions

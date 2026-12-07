@@ -8,6 +8,8 @@ DVA-C02 보안 섹션이 어려운 이유는 개념 자체가 아니라 **비슷
 
 사용자의 HTTP 요청 하나가 시스템에 들어와 데이터를 읽고 나가기까지를 따라가 보면, 이번 주 서비스들이 어디에 끼어드는지가 자연스럽게 보인다. 트래픽이 CloudFront 엣지에 도착하면 먼저 **Shield** 가 볼류메트릭 공격(SYN flood, UDP reflection)을 흡수한다. 그다음 **WAF** 가 요청의 L7 내용 — SQL 인젝션 문자열, XSS 페이로드, 비정상적으로 잦은 IP — 을 규칙으로 검사한다. 통과한 요청은 **ACM** 이 발급한 인증서로 맺어진 TLS 터널 안에서 오리진으로 전달된다. 애플리케이션은 요청에 담긴 **Cognito** JWT를 검증해 "누구인가"를 확인하고, S3 같은 AWS 리소스에 접근해야 하면 Identity Pool로 IAM 임시 자격을 받는다. 마지막으로 DB 비밀번호는 **Secrets Manager** 에서, 그 비밀을 암호화한 **KMS** 키로 복호화해 가져온다.
 
+![위협별로 어느 서비스가 막는지: Shield, WAF, TLS+ACM, Cognito, Secrets Manager, Macie, GuardDuty](/diagrams/dva-c02-w9-threat-defense-map.svg)
+
 이 구조가 바로 정보보안의 고전 원칙인 **defense in depth(심층 방어)** 다. 미 국가안보국(NSA)의 정보보증 모델에서 유래한 이 개념은 단일 방어선의 실패가 곧 전체 붕괴로 이어지지 않도록 독립적인 방어 계층을 겹쳐 쌓는다. 핵심은 각 계층이 **서로 다른 위협 모델** 을 담당한다는 점이다 — Shield는 가용성(availability), WAF는 무결성(integrity)을 노리는 주입 공격, Cognito/IAM은 인증·인가(authentication/authorization), KMS는 기밀성(confidentiality)을 지킨다. CIA 삼원칙(Confidentiality, Integrity, Availability)이 각 계층에 어떻게 분산되는지를 보면, 왜 한 서비스로 모든 보안을 해결할 수 없는지가 명확해진다.
 
 > ⚠️ **함정**: 시험은 종종 "이 위협을 어디서 막느냐"를 물으며 인접 계층을 오답으로 깐다. SQL 인젝션을 NACL이나 Security Group으로 막을 수 있냐고 물으면 답은 No다 — NACL/SG는 L3/L4(IP·포트)에서 동작하고, SQL 인젝션은 HTTP 페이로드(L7) 안에 숨으므로 WAF만 볼 수 있다. 반대로 특정 국가의 IP 대역 전체를 막는 건 WAF의 Geo match로도 되지만, 순수 IP 차단이면 NACL이 더 싸고 빠르다. "어느 OSI 계층의 문제인가"를 먼저 판단하는 습관이 이 함정을 피하는 길이다.

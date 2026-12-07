@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="dva13dl-t dva13dl-d">
+<title id="dva13dl-t">Data layer decision tree</title>
+<desc id="dva13dl-d">Requirement keywords point to a service: files to S3, key lookup to DynamoDB, joins and SQL to RDS, cache to ElastiCache. Each service then has follow-up choices such as storage class, DAX, Multi-AZ or Redis versus Memcached.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva13dl-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="368" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bn" x="20" y="20" width="190" height="66" rx="6"/>
+<text x="115" y="57" text-anchor="middle" class="l">files, images, archive</text>
+<line x1="210" y1="53" x2="236" y2="53" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="bb" x="236" y="20" width="110" height="66" rx="6"/>
+<text x="291" y="57" text-anchor="middle" class="l">S3</text>
+<line x1="346" y1="53" x2="366" y2="53" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="bb" x="366" y="20" width="90" height="66" rx="6"/>
+<text x="411" y="48.5" text-anchor="middle" class="l">Standard</text>
+<text x="411" y="65.5" text-anchor="middle" class="m">frequent</text>
+<rect class="bb" x="462" y="20" width="90" height="66" rx="6"/>
+<text x="507" y="48.5" text-anchor="middle" class="l">IA classes</text>
+<text x="507" y="65.5" text-anchor="middle" class="m">occasional</text>
+<rect class="bb" x="558" y="20" width="90" height="66" rx="6"/>
+<text x="603" y="48.5" text-anchor="middle" class="l">Glacier</text>
+<text x="603" y="65.5" text-anchor="middle" class="m">rare</text>
+<rect class="bb" x="654" y="20" width="90" height="66" rx="6"/>
+<text x="699" y="48.5" text-anchor="middle" class="l">Intelligent</text>
+<text x="699" y="65.5" text-anchor="middle" class="m">Tiering</text>
+<rect class="bn" x="20" y="106" width="190" height="66" rx="6"/>
+<text x="115" y="143" text-anchor="middle" class="l">key lookup, ms, scale</text>
+<line x1="210" y1="139" x2="236" y2="139" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="bo" x="236" y="106" width="110" height="66" rx="6"/>
+<text x="291" y="143" text-anchor="middle" class="l">DynamoDB</text>
+<line x1="346" y1="139" x2="366" y2="139" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="bo" x="366" y="106" width="90" height="66" rx="6"/>
+<text x="411" y="134.5" text-anchor="middle" class="l">DAX</text>
+<text x="411" y="151.5" text-anchor="middle" class="m">faster reads</text>
+<rect class="bo" x="462" y="106" width="90" height="66" rx="6"/>
+<text x="507" y="134.5" text-anchor="middle" class="l">Streams</text>
+<text x="507" y="151.5" text-anchor="middle" class="m">change log</text>
+<rect class="bo" x="558" y="106" width="90" height="66" rx="6"/>
+<text x="603" y="126" text-anchor="middle" class="l">Global</text>
+<text x="603" y="143" text-anchor="middle" class="m">Tables</text>
+<text x="603" y="160" text-anchor="middle" class="m">multi-Region</text>
+<rect class="bn" x="20" y="192" width="190" height="66" rx="6"/>
+<text x="115" y="229" text-anchor="middle" class="l">joins, SQL, transactions</text>
+<line x1="210" y1="225" x2="236" y2="225" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="bg" x="236" y="192" width="110" height="66" rx="6"/>
+<text x="291" y="229" text-anchor="middle" class="l">RDS</text>
+<line x1="346" y1="225" x2="366" y2="225" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="bg" x="366" y="192" width="90" height="66" rx="6"/>
+<text x="411" y="220.5" text-anchor="middle" class="l">Multi-AZ</text>
+<text x="411" y="237.5" text-anchor="middle" class="m">availability</text>
+<rect class="bg" x="462" y="192" width="90" height="66" rx="6"/>
+<text x="507" y="220.5" text-anchor="middle" class="l">Replica</text>
+<text x="507" y="237.5" text-anchor="middle" class="m">read scaling</text>
+<rect class="bg" x="558" y="192" width="90" height="66" rx="6"/>
+<text x="603" y="220.5" text-anchor="middle" class="l">RDS Proxy</text>
+<text x="603" y="237.5" text-anchor="middle" class="m">connections</text>
+<rect class="bg" x="654" y="192" width="90" height="66" rx="6"/>
+<text x="699" y="212" text-anchor="middle" class="l">Aurora</text>
+<text x="699" y="229" text-anchor="middle" class="m">Serverless</text>
+<text x="699" y="246" text-anchor="middle" class="m">spiky load</text>
+<rect class="bn" x="20" y="278" width="190" height="66" rx="6"/>
+<text x="115" y="315" text-anchor="middle" class="l">cache, session, ranking</text>
+<line x1="210" y1="311" x2="236" y2="311" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="br" x="236" y="278" width="110" height="66" rx="6"/>
+<text x="291" y="315" text-anchor="middle" class="l">ElastiCache</text>
+<line x1="346" y1="311" x2="366" y2="311" stroke="#768390" stroke-width="1.6" marker-end="url(#dva13dl-an)"/>
+<rect class="br" x="366" y="278" width="180" height="66" rx="6"/>
+<text x="456" y="306.5" text-anchor="middle" class="l">Redis</text>
+<text x="456" y="323.5" text-anchor="middle" class="m">HA, data structures</text>
+<rect class="br" x="552" y="278" width="180" height="66" rx="6"/>
+<text x="642" y="306.5" text-anchor="middle" class="l">Memcached</text>
+<text x="642" y="323.5" text-anchor="middle" class="m">simple, multithreaded</text>
+</svg>

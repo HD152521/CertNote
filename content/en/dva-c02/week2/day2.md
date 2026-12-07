@@ -211,6 +211,8 @@ curl -H "X-aws-ec2-metadata-token: $TOKEN" \
 
 Seeing how the SG and NACL work together as a packet travels to the EC2 instance makes debugging much faster.
 
+![Where the stateless NACL at the subnet boundary and the stateful Security Group on the ENI sit on the inbound path](/diagrams/dva-c02-w2-sg-vs-nacl.svg)
+
 ```
 Inbound (external → EC2):
   Internet → IGW → Route Table → NACL (inbound rule)

@@ -38,6 +38,8 @@ API Gateway WebSocket API implements this protocol as a fully managed service. T
 
 Every WebSocket API event is handled by three system routes plus user-defined routes.
 
+![What the $connect route, message routes, $disconnect route and Lambda do in the connect, message and disconnect phases of a WebSocket API](/diagrams/dva-c02-w4-websocket-lifecycle.svg)
+
 ```
 Connection establishment:
 Client ──wss://── API Gateway

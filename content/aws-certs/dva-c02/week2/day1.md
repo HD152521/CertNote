@@ -93,6 +93,8 @@ AMI는 **리전 단위**로 존재한다. us-east-1에서 만든 AMI를 ap-north
 
 EC2 인스턴스를 시작하면 다음 순서로 부팅된다.
 
+![EC2 시작 시퀀스 6단계: 인스턴스 할당, ENI 연결, AMI 부팅, cloud-init의 IMDS 조회, user data 실행, SSH/RDP 시작](/diagrams/dva-c02-w2-ec2-boot-sequence.svg)
+
 ```
 1. Nitro hypervisor가 인스턴스 할당, EBS 볼륨 attach
 2. ENI(Elastic Network Interface) attach

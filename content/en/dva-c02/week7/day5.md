@@ -8,6 +8,8 @@ Data-domain questions on the DVA-C02 exam follow a fixed mold. They ask in scena
 
 The thought flow you go through when deciding on a data tier in production is the following 5 steps. It applies directly to analyzing exam scenarios too.
 
+![Three questions (data model, latency, availability) that narrow down the data layer service](/diagrams/dva-c02-w7-data-layer-questions.svg)
+
 ```
 Step 1: Data model
   └─ Relational (needs JOINs, transactions)      → RDS / Aurora

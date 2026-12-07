@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="dva2boot-t dva2boot-d">
+<title id="dva2boot-t">EC2 launch sequence</title>
+<desc id="dva2boot-d">Six steps from launch to a usable instance: the Nitro hypervisor allocates the instance and attaches EBS volumes, an ENI is attached, the instance boots from the AMI, cloud-init reads metadata from IMDS, cloud-init runs user data, and SSH or RDP service starts.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva2boot-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="208" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bb" x="22" y="56" width="108" height="76" rx="6"/>
+<text x="76" y="89.5" text-anchor="middle" class="l">Allocate</text>
+<text x="76" y="106.5" text-anchor="middle" class="m">+ attach EBS</text>
+<text x="30" y="50" text-anchor="start" class="m">1</text>
+<rect class="bb" x="144" y="56" width="108" height="76" rx="6"/>
+<text x="198" y="98" text-anchor="middle" class="l">Attach ENI</text>
+<text x="152" y="50" text-anchor="start" class="m">2</text>
+<line x1="130" y1="94" x2="144" y2="94" stroke="#768390" stroke-width="1.6" marker-end="url(#dva2boot-an)"/>
+<rect class="bb" x="266" y="56" width="108" height="76" rx="6"/>
+<text x="320" y="89.5" text-anchor="middle" class="l">Boot from AMI</text>
+<text x="320" y="106.5" text-anchor="middle" class="m">kernel</text>
+<text x="274" y="50" text-anchor="start" class="m">3</text>
+<line x1="252" y1="94" x2="266" y2="94" stroke="#768390" stroke-width="1.6" marker-end="url(#dva2boot-an)"/>
+<rect class="bo" x="388" y="56" width="108" height="76" rx="6"/>
+<text x="442" y="89.5" text-anchor="middle" class="l">cloud-init</text>
+<text x="442" y="106.5" text-anchor="middle" class="m">reads IMDS</text>
+<text x="396" y="50" text-anchor="start" class="m">4</text>
+<line x1="374" y1="94" x2="388" y2="94" stroke="#768390" stroke-width="1.6" marker-end="url(#dva2boot-an)"/>
+<rect class="bo" x="510" y="56" width="108" height="76" rx="6"/>
+<text x="564" y="89.5" text-anchor="middle" class="l">Run user data</text>
+<text x="564" y="106.5" text-anchor="middle" class="m">script</text>
+<text x="518" y="50" text-anchor="start" class="m">5</text>
+<line x1="496" y1="94" x2="510" y2="94" stroke="#768390" stroke-width="1.6" marker-end="url(#dva2boot-an)"/>
+<rect class="bg" x="632" y="56" width="108" height="76" rx="6"/>
+<text x="686" y="89.5" text-anchor="middle" class="l">SSH / RDP</text>
+<text x="686" y="106.5" text-anchor="middle" class="m">service starts</text>
+<text x="640" y="50" text-anchor="start" class="m">6</text>
+<line x1="618" y1="94" x2="632" y2="94" stroke="#768390" stroke-width="1.6" marker-end="url(#dva2boot-an)"/>
+<text x="26" y="28" text-anchor="start" class="h">Boot order</text>
+<text x="380" y="166" text-anchor="middle" class="m">IMDS: 169.254.169.254 serves metadata, IAM role credentials and user data</text>
+<text x="380" y="190" text-anchor="middle" class="m">Do not put secrets in user data; any process on the instance can read it</text>
+</svg>

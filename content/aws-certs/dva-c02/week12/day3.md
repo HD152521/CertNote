@@ -15,6 +15,8 @@ DVA-C02 시험 범위의 배포 도메인에 SAM이 든다. 단순 암기(Transf
 
 SAM을 "CloudFormation과 별개의 서비스"로 오해하기 쉽지만, **SAM은 CloudFormation의 확장(매크로)** 이다. 별도의 배포 엔진이 따로 있는 게 아니라, 결국 CloudFormation이 SAM 템플릿을 받아 일반 CloudFormation 리소스로 변환한 뒤 배포한다. 이 변환을 일으키는 한 줄이 템플릿 맨 위의 `Transform: AWS::Serverless-2016-10-31`이다. 이 선언이 있으면 CloudFormation은 "이 템플릿엔 SAM 단축 리소스가 들어 있으니 펼쳐서 처리하라"고 안다.
 
+![SAM 템플릿이 Transform을 통해 CloudFormation에서 Lambda·역할·이벤트 소스·권한으로 펼쳐져 스택이 되고 sam local·sam sync가 놓이는 위치](/diagrams/dva-c02-w12-sam-transform.svg)
+
 그래서 `AWS::Serverless::Function` 한 줄이 배포 시점에 Lambda 함수 + 실행 역할 + 이벤트 소스 + 호출 권한으로 **펼쳐진다(expand)**. SAM은 "자주 쓰는 서버리스 조합을 짧게 쓰게 해주는 속기(shorthand)"인 셈이다. 이 사실이 시험에서 중요한 이유는, "SAM으로 못 하는 건 CloudFormation으로 떨어진다"는 것이다 — SAM 템플릿 안에 일반 CloudFormation 리소스(`AWS::S3::Bucket` 등)를 그대로 섞어 쓸 수 있다. SAM은 CloudFormation을 대체하는 게 아니라 그 위에 얹힌 편의 레이어다.
 
 ```yaml

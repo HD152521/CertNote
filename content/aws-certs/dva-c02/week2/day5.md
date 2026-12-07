@@ -8,6 +8,8 @@ Week 2에서 본 EC2의 모든 layer — Nitro·인스턴스 패밀리·AMI·Sec
 
 전형적인 3-tier 웹 서비스를 EC2 위에 짓는다고 가정한다. 사용자 → CloudFront → ALB → ASG(EC2) → RDS Multi-AZ + ElastiCache 구조다. 이 구조 안에서 Week 2의 각 개념이 어디에 위치하는지를 본다.
 
+![Route 53, CloudFront, ALB, 여러 AZ의 ASG, RDS Multi-AZ와 ElastiCache가 맞물리는 Week 2 전체 시스템 구조](/diagrams/dva-c02-w2-system-overview.svg)
+
 ```
                           [Route 53 (DNS, alias to ALB)]
                                        │

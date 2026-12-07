@@ -172,6 +172,8 @@ Limitations: it supports only simple SELECT/WHERE; JOIN, GROUP BY, subqueries, e
 
 When distributing a static website or download files through CloudFront, opening the S3 bucket to public allows direct access that bypasses CloudFront. OAC (Origin Access Control) is a mechanism that restricts S3 access to CloudFront only.
 
+![CloudFront signs with OAC to reach a private S3 bucket; the bucket policy allows only that distribution, so direct S3 URL access gets 403](/diagrams/dva-c02-w5-cloudfront-oac.svg)
+
 | Item | OAI (old method) | OAC (new method, recommended) |
 |------|------------|-----------------|
 | Released | Before 2020 | 2022 |

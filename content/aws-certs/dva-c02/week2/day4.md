@@ -128,6 +128,8 @@ Health check의 종류는 두 가지다. ① **ELB-based** (기본): target grou
 
 ASG는 단순히 "인스턴스 수를 늘리고 줄인다"가 아니라 **desired capacity를 현재 상태와 일치시키는 reconciliation loop**를 돈다. 이 모델은 Kubernetes의 controller pattern과 같은 발상이다.
 
+![ASG가 InService 수 N과 desired D를 비교해 N이 적으면 Pending에서 InService로, 많으면 Terminating에서 Terminated로 가는 흐름](/diagrams/dva-c02-w2-asg-reconcile-loop.svg)
+
 ```
 [ASG reconciliation loop, 매 분]
 

@@ -123,6 +123,8 @@ Lambda에서 에러 발생?
                     → OnFailure Destination으로 최종 실패 처리
 ```
 
+![호출 방식별 실패한 호출의 종착지: 동기는 호출자, 비동기는 DLQ/Destination, SQS는 SQS DLQ, 스트림은 OnFailure Destination](/diagrams/dva-c02-w3-failure-routes.svg)
+
 ## 콜드 스타트 최적화 의사결정
 
 ```

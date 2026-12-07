@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 296" width="760" height="296" role="img" aria-labelledby="dva4ws-t dva4ws-d">
+<title id="dva4ws-t">WebSocket API connection lifecycle</title>
+<desc id="dva4ws-d">On connect, API Gateway creates a connectionId and runs the $connect route, where Lambda returning 200 completes the connection and 4XX or 5XX rejects it. Each message is matched by the route selection expression to a route and a Lambda, which can push back to the client with post-to-connection. On disconnect the $disconnect route runs for cleanup, but it is not guaranteed to run.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva4ws-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="294" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="28" text-anchor="start" class="h">Connect</text>
+<rect class="bb" x="20" y="36" width="150" height="50" rx="6"/>
+<text x="95" y="56.5" text-anchor="middle" class="l">Client connects</text>
+<text x="95" y="73.5" text-anchor="middle" class="m">wss://</text>
+<rect class="bb" x="195" y="36" width="185" height="50" rx="6"/>
+<text x="287.5" y="56.5" text-anchor="middle" class="l">API Gateway</text>
+<text x="287.5" y="73.5" text-anchor="middle" class="m">creates connectionId</text>
+<line x1="170" y1="61" x2="195" y2="61" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<rect class="bb" x="405" y="36" width="130" height="50" rx="6"/>
+<text x="470" y="65" text-anchor="middle" class="l">$connect route</text>
+<line x1="380" y1="61" x2="405" y2="61" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<rect class="bb" x="560" y="36" width="180" height="50" rx="6"/>
+<text x="650" y="56.5" text-anchor="middle" class="l">Lambda</text>
+<text x="650" y="73.5" text-anchor="middle" class="m">200 = connected</text>
+<line x1="535" y1="61" x2="560" y2="61" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<text x="20" y="116" text-anchor="start" class="h">Message</text>
+<rect class="bg" x="20" y="124" width="150" height="50" rx="6"/>
+<text x="95" y="144.5" text-anchor="middle" class="l">Client sends</text>
+<text x="95" y="161.5" text-anchor="middle" class="m">a message</text>
+<rect class="bg" x="195" y="124" width="185" height="50" rx="6"/>
+<text x="287.5" y="144.5" text-anchor="middle" class="l">Route selection</text>
+<text x="287.5" y="161.5" text-anchor="middle" class="m">expression</text>
+<line x1="170" y1="149" x2="195" y2="149" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<rect class="bg" x="405" y="124" width="130" height="50" rx="6"/>
+<text x="470" y="153" text-anchor="middle" class="l">Matching route</text>
+<line x1="380" y1="149" x2="405" y2="149" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<rect class="bg" x="560" y="124" width="180" height="50" rx="6"/>
+<text x="650" y="144.5" text-anchor="middle" class="l">Lambda</text>
+<text x="650" y="161.5" text-anchor="middle" class="m">post to connection</text>
+<line x1="535" y1="149" x2="560" y2="149" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<text x="20" y="204" text-anchor="start" class="h">Disconnect</text>
+<rect class="bo" x="20" y="212" width="150" height="50" rx="6"/>
+<text x="95" y="232.5" text-anchor="middle" class="l">Client closes</text>
+<text x="95" y="249.5" text-anchor="middle" class="m">or timeout</text>
+<rect class="bo" x="195" y="212" width="185" height="50" rx="6"/>
+<text x="287.5" y="232.5" text-anchor="middle" class="l">API Gateway</text>
+<text x="287.5" y="249.5" text-anchor="middle" class="m">connection ends</text>
+<line x1="170" y1="237" x2="195" y2="237" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<rect class="bo" x="405" y="212" width="130" height="50" rx="6"/>
+<text x="470" y="241" text-anchor="middle" class="l">$disconnect route</text>
+<line x1="380" y1="237" x2="405" y2="237" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+<rect class="bo" x="560" y="212" width="180" height="50" rx="6"/>
+<text x="650" y="232.5" text-anchor="middle" class="l">Lambda</text>
+<text x="650" y="249.5" text-anchor="middle" class="m">cleanup, not guaranteed</text>
+<line x1="535" y1="237" x2="560" y2="237" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4ws-an)"/>
+</svg>

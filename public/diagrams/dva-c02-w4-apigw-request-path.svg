@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="dva4path-t dva4path-d">
+<title id="dva4path-t">API Gateway REST request path</title>
+<desc id="dva4path-d">A request passes through six stages: the endpoint (Edge-optimized, Regional or Private), Method Request where authentication and validation happen and where 400, 401 or 403 can be returned, Integration Request, the backend, Integration Response, and Method Response. 502 and 504 come from the backend stage.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva4path-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker><marker id="dva4path-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect class="bn" x="20" y="50" width="108" height="64" rx="6"/>
+<text x="74" y="69" text-anchor="middle" class="l">Endpoint</text>
+<text x="74" y="86" text-anchor="middle" class="m">Edge / Regional</text>
+<text x="74" y="103" text-anchor="middle" class="m">/ Private</text>
+<text x="26" y="44" text-anchor="start" class="m">1</text>
+<rect class="bb" x="142" y="50" width="108" height="64" rx="6"/>
+<text x="196" y="77.5" text-anchor="middle" class="l">Method</text>
+<text x="196" y="94.5" text-anchor="middle" class="l">Request</text>
+<text x="148" y="44" text-anchor="start" class="m">2</text>
+<line x1="128" y1="82" x2="142" y2="82" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4path-an)"/>
+<rect class="bo" x="264" y="50" width="108" height="64" rx="6"/>
+<text x="318" y="77.5" text-anchor="middle" class="l">Integration</text>
+<text x="318" y="94.5" text-anchor="middle" class="l">Request</text>
+<text x="270" y="44" text-anchor="start" class="m">3</text>
+<line x1="250" y1="82" x2="264" y2="82" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4path-an)"/>
+<rect class="bg" x="386" y="50" width="108" height="64" rx="6"/>
+<text x="440" y="69" text-anchor="middle" class="l">Backend</text>
+<text x="440" y="86" text-anchor="middle" class="m">Lambda, HTTP,</text>
+<text x="440" y="103" text-anchor="middle" class="m">AWS service</text>
+<text x="392" y="44" text-anchor="start" class="m">4</text>
+<line x1="372" y1="82" x2="386" y2="82" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4path-an)"/>
+<rect class="bo" x="508" y="50" width="108" height="64" rx="6"/>
+<text x="562" y="77.5" text-anchor="middle" class="l">Integration</text>
+<text x="562" y="94.5" text-anchor="middle" class="l">Response</text>
+<text x="514" y="44" text-anchor="start" class="m">5</text>
+<line x1="494" y1="82" x2="508" y2="82" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4path-an)"/>
+<rect class="bb" x="630" y="50" width="108" height="64" rx="6"/>
+<text x="684" y="77.5" text-anchor="middle" class="l">Method</text>
+<text x="684" y="94.5" text-anchor="middle" class="l">Response</text>
+<text x="636" y="44" text-anchor="start" class="m">6</text>
+<line x1="616" y1="82" x2="630" y2="82" stroke="#768390" stroke-width="1.6" marker-end="url(#dva4path-an)"/>
+<text x="20" y="28" text-anchor="start" class="h">Client request, left to right</text>
+<text x="196" y="134" text-anchor="middle" class="m">auth, validation</text>
+<text x="318" y="134" text-anchor="middle" class="m">VTL mapping</text>
+<text x="562" y="134" text-anchor="middle" class="m">VTL mapping</text>
+<text x="684" y="134" text-anchor="middle" class="m">status, headers</text>
+<text x="196" y="176" text-anchor="middle" class="l">400 / 401 / 403</text>
+<line x1="196" y1="140" x2="196" y2="162" stroke="#f47067" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#dva4path-ar)"/>
+<text x="440" y="176" text-anchor="middle" class="l">502 / 504</text>
+<line x1="440" y1="120" x2="440" y2="162" stroke="#f47067" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#dva4path-ar)"/>
+<text x="318" y="156" text-anchor="middle" class="m">Lambda Proxy: no transform</text>
+<text x="380" y="232" text-anchor="middle" class="m">Troubleshooting: 4xx points to stage 2, 5xx points to stage 4</text>
+</svg>

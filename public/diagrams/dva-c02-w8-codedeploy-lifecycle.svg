@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336" width="760" height="336" role="img" aria-labelledby="dva8hook-t dva8hook-d">
+<title id="dva8hook-t">CodeDeploy in-place lifecycle events</title>
+<desc id="dva8hook-d">An in-place EC2 deployment runs seven events in order. ApplicationStop, BeforeInstall, AfterInstall, ApplicationStart and ValidateService run user-defined scripts. DownloadBundle and Install are performed by the CodeDeploy agent and cannot be customized. ApplicationStop runs the script from the previous revision.</desc>
+<style>rect[class^=b]{fill:#2d333b;stroke-width:1.4}.bb{stroke:#6cb6ff}.bo{stroke:#f0a35e}.bg{stroke:#8ddb8c}.bn{stroke:#768390}.br{stroke:#f47067}.dd{stroke-dasharray:5,3}.l,.m,.h{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#adbac7;font-weight:600;font-size:13px}.m{fill:#768390;font-weight:400;font-size:12px}.h{font-size:14px}</style>
+<defs><marker id="dva8hook-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="334" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="20" y="28" text-anchor="start" class="h">In-place deployment, events in order</text>
+<text x="34" y="65" text-anchor="end" class="m">1</text>
+<rect class="bb" x="46" y="44" width="190" height="32" rx="6"/>
+<text x="141" y="64" text-anchor="middle" class="l">ApplicationStop</text>
+<text x="256" y="65" text-anchor="start" class="l">user script</text>
+<text x="366" y="65" text-anchor="start" class="m">runs the previous revision script</text>
+<text x="34" y="105" text-anchor="end" class="m">2</text>
+<rect class="bn" x="46" y="84" width="190" height="32" rx="6"/>
+<text x="141" y="104" text-anchor="middle" class="l">DownloadBundle</text>
+<text x="256" y="105" text-anchor="start" class="l">agent</text>
+<text x="366" y="105" text-anchor="start" class="m">fetches the revision</text>
+<text x="34" y="145" text-anchor="end" class="m">3</text>
+<rect class="bb" x="46" y="124" width="190" height="32" rx="6"/>
+<text x="141" y="144" text-anchor="middle" class="l">BeforeInstall</text>
+<text x="256" y="145" text-anchor="start" class="l">user script</text>
+<text x="366" y="145" text-anchor="start" class="m">backup, preparation</text>
+<text x="34" y="185" text-anchor="end" class="m">4</text>
+<rect class="bn" x="46" y="164" width="190" height="32" rx="6"/>
+<text x="141" y="184" text-anchor="middle" class="l">Install</text>
+<text x="256" y="185" text-anchor="start" class="l">agent</text>
+<text x="366" y="185" text-anchor="start" class="m">copies files (appspec files section)</text>
+<text x="34" y="225" text-anchor="end" class="m">5</text>
+<rect class="bb" x="46" y="204" width="190" height="32" rx="6"/>
+<text x="141" y="224" text-anchor="middle" class="l">AfterInstall</text>
+<text x="256" y="225" text-anchor="start" class="l">user script</text>
+<text x="366" y="225" text-anchor="start" class="m">permissions, configuration</text>
+<text x="34" y="265" text-anchor="end" class="m">6</text>
+<rect class="bb" x="46" y="244" width="190" height="32" rx="6"/>
+<text x="141" y="264" text-anchor="middle" class="l">ApplicationStart</text>
+<text x="256" y="265" text-anchor="start" class="l">user script</text>
+<text x="366" y="265" text-anchor="start" class="m">starts the app</text>
+<text x="34" y="305" text-anchor="end" class="m">7</text>
+<rect class="bb" x="46" y="284" width="190" height="32" rx="6"/>
+<text x="141" y="304" text-anchor="middle" class="l">ValidateService</text>
+<text x="256" y="305" text-anchor="start" class="l">user script</text>
+<text x="366" y="305" text-anchor="start" class="m">health check</text>
+<line x1="740" y1="48" x2="740" y2="316" stroke="#768390" stroke-width="1.6" marker-end="url(#dva8hook-an)"/>
+</svg>

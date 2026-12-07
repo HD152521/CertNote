@@ -35,6 +35,8 @@ Account/Region-wide limit: 1,000 (default, increase can be requested)
     └── All functions without Reserved compete for these 500
 ```
 
+![How the account concurrency limit divides into per-function Reserved, Provisioned, and the shared pool (example: 1,000 with 300 and 200 reserved, 500 shared)](/diagrams/dva-c02-w3-concurrency-layers.svg)
+
 **Reserved Concurrency:**
 - Both the concurrency **upper limit** and a **dedicated allocation** for the function
 - This function runs at most N instances, and other functions cannot use those N

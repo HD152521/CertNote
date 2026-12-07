@@ -102,6 +102,8 @@ Validation methods split two ways.
 
 The three usually layer like this.
 
+![The edge defense path from the internet through Shield, CloudFront (ACM in us-east-1, global WAF) and the ALB (same-Region ACM, regional WAF) to the backend](/diagrams/dva-c02-w9-edge-defense.svg)
+
 ```
 [Internet]
    │  ← Shield (Standard auto / Advanced enrolled) absorbs L3/L4 DDoS

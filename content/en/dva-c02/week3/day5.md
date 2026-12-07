@@ -124,6 +124,8 @@ Error in Lambda?
                     → handle final failure with OnFailure Destination
 ```
 
+![Where failed invocations end up by type: the caller for sync, DLQ or Destination for async, SQS DLQ for SQS, and an OnFailure Destination for streams](/diagrams/dva-c02-w3-failure-routes.svg)
+
 ## The Cold-Start Optimization Decision
 
 ```

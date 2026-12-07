@@ -135,6 +135,8 @@ Write-Through: Cache is also updated on write
 
 Storage and DB questions are posed not as "service descriptions" but as "requirement lists." So rather than memorizing per-service feature tables, it is much faster to hold a tree of **which word, when you meet it, sends you where** in the requirements.
 
+![A decision tree from requirement keywords to S3, DynamoDB, RDS or ElastiCache and each service's follow-up choices](/diagrams/dva-c02-w13-data-layer-tree.svg)
+
 ```
 Words to look for first in the requirement sentence
 ────────────────────────────────────────────────────────────

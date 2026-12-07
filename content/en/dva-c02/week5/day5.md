@@ -182,6 +182,8 @@ Via EventBridge: flexible, 18+ targets, archiving, replay, fine-grained filterin
 Currently recommended: via EventBridge
 ```
 
+![Sending S3 events directly to Lambda, SQS or SNS versus routing them through EventBridge](/diagrams/dva-c02-w5-event-notification-targets.svg)
+
 ## 20 Week 5 Exam Traps
 
 1. **Bucket name globally unique** — unique worldwide, not just within the same region

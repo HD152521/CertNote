@@ -73,6 +73,8 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 | `CacheHitCount` | 캐시에서 응답한 횟수 | 캐시 효율성 |
 | `CacheMissCount` | 백엔드 호출이 필요했던 횟수 | 캐시 효율성 |
 
+![Latency는 API Gateway 수신부터 응답까지 전체이고 IntegrationLatency는 백엔드 호출 구간만이라는 비교](/diagrams/dva-c02-w4-latency-vs-integration.svg)
+
 `Latency - IntegrationLatency`가 크면 API GW 내부 처리(인증·VTL·캐시 조회)가 병목. `IntegrationLatency` 자체가 크면 백엔드가 느린 것.
 
 ---

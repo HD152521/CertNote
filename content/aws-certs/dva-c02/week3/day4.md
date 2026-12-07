@@ -35,6 +35,8 @@ Lambda 동시성은 **특정 시점에 동시에 실행 중인 함수 인스턴�
     └── Reserved 없는 모든 함수가 이 500을 두고 경쟁
 ```
 
+![계정 동시성 한도가 함수별 Reserved, Provisioned, 공유 풀로 나뉘는 구조(예: 1,000 중 300·200 예약, 500 공유)](/diagrams/dva-c02-w3-concurrency-layers.svg)
+
 **Reserved Concurrency(예약 동시성):**
 - 함수의 동시성 **상한선**이자 **전용 할당**
 - 이 함수는 최대 N개까지만 실행되고, 다른 함수가 이 N개를 쓸 수 없다

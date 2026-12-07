@@ -52,6 +52,8 @@ aws lambda create-alias \
 
 The most powerful feature of an alias is **weight-based traffic splitting between two versions**. Instead of immediately exposing a new version to all traffic, you send only 10% first, and if there are no problems, switch to 100%.
 
+![Alias prod splitting traffic between two published versions (7 at 90%, 8 at 10%); $LATEST cannot be a weighted target](/diagrams/dva-c02-w3-alias-canary.svg)
+
 ```bash
 # Canary deployment: the prod alias points to version 7 (90%) + version 8 (10%)
 aws lambda update-alias \

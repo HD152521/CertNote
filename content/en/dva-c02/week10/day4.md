@@ -60,6 +60,8 @@ aws cloudwatch put-anomaly-detector \
 
 Raw metrics sometimes need composition. "What's success rate?" isn't single metric but `successes / total × 100`. **Metric Math** combines metrics into formulas, creating derived metrics.
 
+![Two flows: Metric Math builds a ratio such as success rate for alarms, and a Metric Stream exports metrics through Firehose to S3, Datadog or Splunk](/diagrams/dva-c02-w10-metric-math-stream.svg)
+
 ```
 m1 = SuccessCount
 m2 = TotalRequests

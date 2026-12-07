@@ -85,6 +85,8 @@ Anomaly Detection은 과거 데이터에서 일별·주별 반복 패턴을 학�
 
 원시 지표만으로는 답이 안 나오는 질문이 있다. "성공률은 몇 %인가?"는 단일 지표가 아니라 `성공 수 / 전체 수 × 100`이라는 계산이 필요하다. **Metric Math**는 여러 지표를 수식으로 조합해 새 지표를 만든다.
 
+![Metric Math로 성공률 같은 비율 지표를 만들어 알람에 쓰고, Metric Stream으로 Firehose를 거쳐 S3·Datadog·Splunk로 내보내는 두 흐름](/diagrams/dva-c02-w10-metric-math-stream.svg)
+
 ```
 m1 = SuccessCount
 m2 = TotalRequests

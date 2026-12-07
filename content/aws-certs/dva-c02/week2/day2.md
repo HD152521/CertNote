@@ -205,6 +205,8 @@ curl -H "X-aws-ec2-metadata-token: $TOKEN" \
 
 패킷이 EC2까지 도달하기까지 SG와 NACL이 어떻게 함께 일하는지를 보면 디버깅이 훨씬 빨라진다.
 
+![인바운드 경로에서 서브넷 경계의 NACL(stateless)과 ENI의 Security Group(stateful)이 놓이는 위치](/diagrams/dva-c02-w2-sg-vs-nacl.svg)
+
 ```
 Inbound (외부 → EC2):
   Internet → IGW → Route Table → NACL (inbound rule)
