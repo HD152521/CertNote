@@ -109,6 +109,8 @@ aws configservice put-configuration-aggregator --configuration-aggregator-name o
   --organization-aggregation-source RoleArn=arn:aws:iam::...:role/AWSConfigOrgRole,AllAwsRegions=true
 ```
 
+![Audit 계정의 Aggregator 가 Organization 의 모든 멤버 계정과 리전의 Config 데이터를 한곳에 모으는 구조](/diagrams/dop-c02-w14-config-aggregator.svg)
+
 ## Advanced Queries — SQL로 인벤토리 질의
 
 **Advanced Query**는 Config 데이터를 SQL DSL로 질의한다. CloudWatch Logs Insights와 비슷한 문법으로, Aggregator를 통해 cross-account 질의도 된다.

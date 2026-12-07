@@ -248,6 +248,8 @@ Pipeline이 Change Set만 만들고 멈춘다 → 운영자가 CFN 콘솔에서 
 
 > 2021년 한 SaaS가 Change Set 검토 없이 직접 `aws cloudformation deploy`로 prod에 변경을 푸시했다가 RDS Engine을 잘못 수정해 6시간 다운타임을 겪었다. Engine 변경은 Replacement=True를 유발하지만, deploy 명령은 이 정보를 보여주지 않고 바로 실행한다. 이후 회사 표준이 "prod CFN 변경은 무조건 Change Set + Manual Approval"로 바뀌었고, 사고가 같은 패턴으로 재발한 적이 없다.
 
+![파이프라인이 Change Set 을 만들고 수동 승인에서 미리보기를 검토한 뒤 실행하며, Replacement 가 True 인 변경을 승인 단계에서 가려내는 흐름](/diagrams/dop-c02-w8-changeset-cicd.svg)
+
 ## Drift Detection의 진짜 의미와 한계
 
 이 영역은 Day 1에서도 다뤘지만 Custom Resource·Hooks 맥락에서 다시 강조할 가치가 있다. **Drift Detection은 CFN이 알고 있는 속성만 비교한다**. 즉 Custom Resource가 만든 외부 시스템 자원(Slack 채널, GitHub webhook)의 변경은 CFN drift로 잡히지 않는다. 또 Hook이 차단한 변경 시도는 CloudTrail에는 남지만 drift와 무관하다.

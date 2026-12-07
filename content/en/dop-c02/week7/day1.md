@@ -226,6 +226,8 @@ When `AutoPublishAlias: live` is on, the following happens automatically at `sam
 
 > 🎯 **Scenario**: "When deploying a new Lambda version, send only 10% of traffic for 1 hour, then automatically raise it to 100%, and automatically roll back if 5xx errors exceed 1%." The answer is the combination of `Canary10Percent30Minutes` + CloudWatch Alarm + Pre/Post Hooks. Linear is gradual increase, Canary is two stages, AllAtOnce is immediate - catch the "stages" keyword in the scenario.
 
+![A SAM function with AutoPublishAlias and DeploymentPreference expands into a Lambda version, alias and CodeDeploy resources with hooks, alarm rollback and canary or linear steps](/diagrams/dop-c02-w7-sam-deploymentpreference.svg)
+
 ## The buildspec That Actually Runs SAM in CodePipeline
 
 ```yaml

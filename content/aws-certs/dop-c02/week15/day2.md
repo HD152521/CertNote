@@ -26,6 +26,8 @@ AWS API에 닿는 방식이 더 미묘하다. 인터넷이 막혔으니 `s3.amaz
 
 > DNS가 하이브리드의 숨은 난관이다. DC 서버가 VPC Endpoint의 사설 IP를 받으려면, `secretsmanager.ap-northeast-2.amazonaws.com`을 사설 IP로 해석해야 하는데 DC의 온프레 DNS는 이를 모른다. **Route 53 Resolver Inbound/Outbound Endpoint**가 양방향 해석을 잇는다 — Inbound Endpoint는 DC가 AWS 사설 호스팅 영역을 질의하게 하고, Outbound Endpoint는 AWS가 DC의 내부 도메인을 질의하게 한다. VPC Endpoint를 만들 때 "Private DNS enabled" 옵션이 핵심인데, 이게 켜져야 표준 AWS 엔드포인트 이름이 사설 IP로 해석된다. 시험에서 "PrivateLink Endpoint를 만들었는데 DC에서 여전히 퍼블릭 IP로 해석된다"의 원인은 대개 Resolver Endpoint 미설정 또는 Private DNS 미활성화다.
 
+![온프레미스가 Direct Connect 와 백업 VPN 으로 VPC 에 닿고, 인터페이스 엔드포인트와 Route 53 Resolver 로 AWS API 와 이름 해석을 사설로 처리하는 구성](/diagrams/dop-c02-w15-hybrid-topology.svg)
+
 ## SSM Hybrid Activation — DC 서버를 EC2처럼 다루기
 
 5,000대 DC 서버를 EC2와 똑같이 패치하고 명령을 실행하려면, 그 서버들이 Systems Manager의 관리 대상이 돼야 한다. **SSM Hybrid Activation**이 이를 가능하게 한다.
@@ -80,6 +82,8 @@ aws rolesanywhere create-trust-anchor \
 > IAM Roles Anywhere는 **신원 연합(identity federation)**과 **공개키 암호(PKI)** 이론의 결합이다. PKI의 바탕은 신뢰 사슬(chain of trust) — 루트 CA가 중간 CA를, 중간 CA가 서버 인증서를 서명하고, 검증자는 루트 CA만 신뢰하면 사슬 전체를 검증할 수 있다(RFC 5280, X.509 표준). Roles Anywhere의 "Trust Anchor"가 바로 이 루트/중간 CA를 AWS에 신뢰 앵커로 등록하는 것이다. 더 깊은 사상은 **단명 자격 증명(ephemeral credentials)**으로, "비밀은 짧게 살수록 안전하다"는 원칙이다. 정적 키는 시간이 흐를수록 유출 누적 확률이 커지지만, 매번 인증서로 받는 단명 토큰은 유출돼도 곧 만료된다. 이는 EC2의 인스턴스 프로파일, EKS의 IRSA/Pod Identity, OIDC 기반 GitHub Actions 연합과 같은 가족 — "정적 비밀을 단명 토큰으로 대체"라는 현대 클라우드 신원의 일관된 방향이다.
 
 > 2021년 **Codecov** 공급망 침해는 CI 도구의 Bash Uploader 스크립트가 변조돼, 수천 고객의 CI 환경 변수 — 그 안에 박혀 있던 **정적 클라우드 액세스 키·토큰** — 가 공격자 서버로 유출된 사건이다. 핵심 교훈은 "CI/배포 환경에 정적 장기 자격 증명을 두면, 그 환경이 침해될 때 키가 통째로 새고 무효화·추적이 어렵다"였다. 이 사건 이후 업계는 OIDC 연합(GitHub Actions ↔ AWS), IAM Roles Anywhere, IRSA/Pod Identity 같은 **단명·인증서 기반 자격 증명**으로 빠르게 이동했다. 시험에서 "DC 서버/CI에 정적 키를 두지 않으려면"의 답이 IAM Roles Anywhere인 이유가 바로 이 흐름이다.
+
+![온프레미스 서버가 사내 CA 인증서로 Roles Anywhere 에 인증하고 정적 키 없이 임시 자격 증명을 받는 흐름](/diagrams/dop-c02-w15-roles-anywhere.svg)
 
 ## 시크릿·구성·모니터링 통합 — 한 도구로 양쪽을 덮기
 

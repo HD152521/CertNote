@@ -47,6 +47,8 @@ Pipeline (entire workflow — owns IAM, Artifact Store, KMS)
 
 > 📚 **Case study**: Capital One's 2019 re:Invent presentation on multi-account pipelines. They managed 300+ microservices each with independent CodePipeline, while keeping Artifact S3 bucket and KMS key in central Tooling account and only CrossAccountDeployRole in Spoke accounts. The most frequent problem in this pattern was "S3 works but KMS fails"—Artifact decryption failures, solved by explicitly adding all Spoke account Roles to the KMS Key Policy.
 
+![A pipeline holds stages joined by transitions; actions inside a stage run in parallel or in series by runOrder, and artifacts pass through an S3 and KMS artifact store](/diagrams/dop-c02-w5-pipeline-hierarchy.svg)
+
 ## 6 Action Categories: The Logic Behind Classification
 
 CodePipeline's 6 Action categories (Source/Build/Test/Deploy/Approval/Invoke) are not arbitrary. Each category has different responsibility models and execution environments.

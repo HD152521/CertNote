@@ -30,6 +30,8 @@ DOP-C02 시험에서 Multi-AZ는 "운영 우수성과 복원력"의 토대로 �
 
 > 준동기 복제의 "Standby 하나가 확인하면 커밋"은 **쿼럼(quorum)** 사고방식의 단순한 형태다. 분산 시스템에서 쿼럼은 "전원이 아니라 과반이 동의하면 진행한다"는 기법으로, 가용성과 일관성의 균형을 잡는 핵심 도구다. 쓰기 쿼럼(W)과 읽기 쿼럼(R)이 `W + R > N`(N = 전체 복제본 수)을 만족하면 모든 읽기가 최신 쓰기를 본 복제본을 최소 하나 거치므로 강한 일관성이 보장된다(Dynamo 논문, 2007). 준동기 Multi-AZ DB Cluster는 이를 관리형 RDS 안에서 단순화한 것이고, 쿼럼으로 구동되는 진짜 스토리지는 다음 절의 Aurora에 나온다.
 
+![세 AZ 에 Writer 1개와 읽기 가능한 Standby 2개를 두고 준동기로 복제하는 Multi-AZ DB 클러스터 구조](/diagrams/dop-c02-w13-multiaz-db-cluster.svg)
+
 ## Aurora — 복제를 스토리지 계층으로 내리다
 
 Aurora는 AWS 제품이지만 RDS와 정반대의 철학으로 동작한다. 전통적 DB는 "복제는 컴퓨트 노드의 일"이라고 본다. Primary가 데이터를 Standby에 보낸다. Aurora는 이를 뒤집는다. **복제를 컴퓨트에서 분리해 스토리지 계층으로 내린다.** Aurora의 컴퓨트 노드(Writer/Reader)에는 로컬 디스크가 없다. 대신 모두 하나의 **클러스터 볼륨**을 공유하고, 이 볼륨은 3개 AZ에 걸쳐 데이터를 6개 복사본으로 저장한다.
@@ -73,6 +75,8 @@ Aurora의 Writer가 죽으면 Reader 하나(승격 우선순위(promotion tier)�
 페일오버가 일어나면 클라이언트-Proxy 연결은 유지된 채 Proxy가 내부적으로 새 Primary로 경로를 바꾼다. 클라이언트는 거의 끊김을 느끼지 못한다. IAM 인증과 Secrets Manager 통합도 제공하고, 서버리스(Lambda)에서 오는 커넥션 폭주도 완화한다.
 
 > RDS Proxy의 커넥션 풀링은 새로운 개념이 아니다. 자바의 HikariCP/c3p0, PostgreSQL의 PgBouncer가 수십 년째 해온 일이다. DB 커넥션은 비싸기 때문에(메모리/프로세스 — PostgreSQL은 연결마다 프로세스를 생성한다) "요청마다 새 연결"은 안티패턴이다. 풀링은 비싼 객체를 미리 만들어 재사용하는 **객체 풀 패턴(object pool pattern)**이다. 서버리스 Lambda가 수천 개의 동시 실행을 띄우고 각각이 자기 연결을 열면 DB의 `max_connections`가 순식간에 바닥난다. RDS Proxy가 그 사이에서 연결을 다중화해 이를 막는다. 서버리스+RDS 조합에서는 사실상 RDS Proxy가 필수다.
+
+![RDS Proxy 가 커넥션 풀을 쥔 채 클라이언트 연결을 유지하고 페일오버 후 새 Primary 로 경로를 바꾸는 모습](/diagrams/dop-c02-w13-rds-proxy-failover.svg)
 
 ## ElastiCache Redis — 캐시의 고가용성
 

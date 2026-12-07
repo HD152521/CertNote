@@ -64,6 +64,8 @@ EventBridge Rule (이벤트 패턴 필터)
 
 > 2019년 **Capital One 데이터 유출**(약 1억 600만 명의 미국·캐나다 고객 정보)은 탐지·대응의 교훈으로 자주 인용된다. 공격자는 잘못 구성된 WAF(SSRF 취약점)를 통해 EC2 인스턴스의 IMDS에서 IAM 자격을 탈취하고, 그 권한으로 S3 버킷의 대량 데이터를 빼냈다. 핵심 교훈 셋: (1) **예방**(WAF 구성·IMDSv2 강제·최소 권한)이 무너지면, (2) **탐지**(비정상 S3 대량 접근을 GuardDuty가, 과잉 권한을 Access Analyzer가)가 빨라야 하고, (3) **대응**(자격 즉시 무효화·접근 차단 자동화)이 자동이어야 피해가 줄었다. 이 사건 이후 IMDSv2(SSRF 방어)와 GuardDuty의 자격 탈취 탐지(`UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration`)가 강조됐다. DOP 시험이 "탈취된 IAM 자격 자동 무효화", "공개 S3 자동 차단"을 묻는 배경이 이런 실제 사고다.
 
+![GuardDuty·Config·알람·Health 신호를 EventBridge 규칙이 Lambda, SSM Automation, Step Functions 로 나누고 결과를 알림으로 보내는 자동 대응 구조](/diagrams/dop-c02-w16-event-driven-response.svg)
+
 ## 멀티 계정 보안 거버넌스 — 왜 "위임 + 중앙 집계"로 수렴하는가
 
 50개 계정에 보안 도구를 일일이 켜고 Finding을 계정마다 확인하는 것은 불가능하다. AWS의 거의 모든 보안 서비스가 **Delegated Administrator(위임 관리자) + 중앙 집계** 패턴을 지원하는 이유다.

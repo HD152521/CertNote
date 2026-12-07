@@ -226,6 +226,8 @@ GetOrderFn:
 
 > 🎯 **시나리오**: "신규 Lambda 버전을 배포할 때 1시간 동안 트래픽의 10%만 가게 한 후 자동으로 100%로 올리고, 5xx 에러가 1%를 넘으면 자동 롤백". 답은 `Canary10Percent30Minutes` + CloudWatch Alarm + Pre/Post Hook 조합. Linear는 점진적 증가, Canary는 두 단계, AllAtOnce는 즉시 — 시나리오 키워드의 "단계"를 캐치.
 
+![SAM 함수의 AutoPublishAlias 와 DeploymentPreference 가 Lambda Version, Alias, CodeDeploy 리소스와 훅, 알람 롤백, 카나리·리니어 단계로 펼쳐지는 구조](/diagrams/dop-c02-w7-sam-deploymentpreference.svg)
+
 ## CodePipeline에서 SAM을 실제로 굴리는 buildspec
 
 ```yaml

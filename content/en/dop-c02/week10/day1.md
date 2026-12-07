@@ -120,6 +120,8 @@ Now you only wake someone when "5xx is high AND (latency OR throughput is bad)."
 
 > 🔍 **Deeper**: Composite Alarm provides **Boolean algebra over alarm states** to express "symptom correlation." A single metric is just one symptom; real incidents are specific patterns of multiple symptoms. This is part of the path to **symptom-based alerting** maturity — what Google SRE emphasizes: "alert on user-facing symptoms, not root causes." By defining "5xx AND elevated latency = user actually impacted" with Composite, you cut the noise of cause-based alerting that wakes you for every internal component hiccup. AND reduces false positives; OR encompasses multiple failure paths as one incident.
 
+![A composite alarm combines child alarms with a boolean rule such as High5xx AND (HighLatency OR LowThroughput) and only the composite sends the notification](/diagrams/dop-c02-w10-composite-alarm.svg)
+
 ## Anomaly Detection and Metric Math — Learn Thresholds and Derive Metrics
 
 Some metrics can't have static thresholds. Order count is high on weekday afternoons, low at night, different pattern on weekends. Set "order count < 100 alarm" and you get false alarms every night. **Anomaly Detection uses machine learning to learn the time-of-day and day-of-week patterns**, dynamically drawing "normal range for this time/day."

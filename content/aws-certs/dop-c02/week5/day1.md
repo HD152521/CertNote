@@ -47,6 +47,8 @@ Pipeline (전체 워크플로 — IAM, Artifact Store, KMS 소유)
 
 > 2019년 Capital One이 AWS re:Invent에서 공개한 멀티 계정 파이프라인 사례. 300개 이상의 마이크로서비스를 각각 독립 CodePipeline으로 관리하면서, Artifact S3 버킷과 KMS 키를 중앙 Tooling 계정에 두고 각 Spoke 계정에는 CrossAccountDeployRole만 두는 구조를 사용했다. 이 패턴에서 가장 자주 발생한 문제가 "S3는 되는데 KMS가 안 된다"는 Artifact 복호화 실패였고, 해결책은 KMS Key Policy에 모든 Spoke 계정 Role을 명시적으로 추가하는 것이었다.
 
+![Pipeline 안의 Stage 들이 Transition 으로 이어지고, Stage 안의 Action 은 runOrder 로 병렬·직렬 실행되며 Artifact 는 S3 와 KMS 아티팩트 저장소를 거쳐 전달되는 구조](/diagrams/dop-c02-w5-pipeline-hierarchy.svg)
+
 ## Action 6 카테고리: 분류의 논리
 
 CodePipeline의 6 Action 카테고리(Source/Build/Test/Deploy/Approval/Invoke)는 임의로 만든 분류가 아니다. 각 카테고리는 다른 책임 모델과 실행 환경을 가진다.

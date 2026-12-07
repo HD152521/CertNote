@@ -62,6 +62,8 @@ Notification/tracking (SNS / Chatbot (Slack) / Incident Manager)
 
 > The 2019 **Capital One data breach** (information on about 106 million customers in the US and Canada) is often cited as a lesson in detection and response. The attacker stole IAM credentials from an EC2 instance's IMDS through a misconfigured WAF (an SSRF vulnerability) and used those permissions to exfiltrate large amounts of data from S3 buckets. Three key lessons: when (1) **prevention** (WAF configuration, enforcing IMDSv2, least privilege) fails, (2) **detection** (GuardDuty for abnormal bulk S3 access, Access Analyzer for excessive permissions) must be fast, and (3) **response** (immediately invalidating credentials and blocking access) must be automatic for the damage to shrink. After this incident, IMDSv2 (SSRF defense) and GuardDuty's credential-exfiltration detection (`UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration`) were emphasized. Real incidents like this are the background to why the DOP exam asks about "automatically invalidating stolen IAM credentials" and "automatically blocking a public S3 bucket."
 
+![EventBridge rules route GuardDuty, Config, alarm and Health signals to Lambda, SSM Automation or Step Functions, and results go out as notifications](/diagrams/dop-c02-w16-event-driven-response.svg)
+
 ## Multi-Account Security Governance — Why Does It Converge on "Delegation + Central Aggregation"?
 
 Turning security tools on one by one across 50 accounts and checking Findings account by account is impossible. That is why almost every AWS security service supports the **Delegated Administrator + central aggregation** pattern.

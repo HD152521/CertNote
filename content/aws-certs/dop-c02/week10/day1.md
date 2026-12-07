@@ -120,6 +120,8 @@ aws cloudwatch put-composite-alarm \
 
 > Composite Alarm은 알람 상태에 대한 **불 대수(Boolean algebra)** 를 제공해 "징후의 상관(correlation)"을 표현한다. 단일 메트릭은 "증상"이지만, 실제 인시던트는 여러 증상의 특정 패턴이다. 이는 모니터링 성숙도에서 **증상 기반 알림(symptom-based alerting)** 으로 가는 길의 일부다 — Google SRE 책이 강조하는, 원인보다 사용자가 느끼는 증상에 알람을 걸라는 원칙이다. Composite로 "5xx AND 지연증가 = 사용자가 실제로 영향받는 중"을 정의하면, 내부 부품 하나가 깜빡였다고 깨우는 원인 기반 알람의 노이즈를 걷어낸다. AND로 거짓 양성을 줄이고, OR로 여러 실패 경로를 한 인시던트로 포괄한다.
 
+![High5xx AND (HighLatency OR LowThroughput) 처럼 하위 알람을 불 대수로 묶어 Composite 알람만 알림을 보내는 구조](/diagrams/dop-c02-w10-composite-alarm.svg)
+
 ## Anomaly Detection과 Metric Math — 임계값을 학습하고 파생시키다
 
 어떤 지표는 정적 임계값을 정할 수 없다. 주문 수는 평일 낮에 높고 새벽엔 낮으며, 주말 패턴이 또 다르다. "주문 수 < 100이면 알람"을 걸면 새벽마다 거짓 알람이 울린다. **Anomaly Detection**은 머신러닝으로 이 시간대별·요일별 정상 패턴을 학습해, "이 시각 기준 정상 범위"를 동적으로 그린다.

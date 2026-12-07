@@ -37,6 +37,8 @@ Application (예: checkout-api)         ← 어떤 앱의 구성인가
 
 > ConfigurationProfile의 저장 백엔드(Hosted/SSM/S3/Secrets Manager)는 구성의 크기와 성격에 따라 고른다. **Hosted Configuration**은 AppConfig가 직접 버전 관리하는 가장 단순한 선택이고, 작은 피처 플래그/설정에 적합하다. **SSM Parameter**는 이미 Parameter Store를 쓰고 있을 때, **S3**는 10MB 가까운 큰 구성일 때, **Secrets Manager**는 비밀을 포함할 때 쓴다. 중요한 건 어느 백엔드든 AppConfig의 배포 전략·검증·롤백 메커니즘은 동일하게 적용된다는 점이다. AppConfig는 저장소가 아니라 "배포 오케스트레이터"다 — 값을 어디에 두든 그 값을 안전하게 점진 배포하는 게 본업이다.
 
+![Application 아래 알람 모니터가 붙는 Environment 와 Validator 가 붙는 Configuration Profile, 저장소 종류, 배포 전략의 관계](/diagrams/dop-c02-w9-appconfig-five-elements.svg)
+
 ## Deployment Strategy — 카나리의 수학
 
 AppConfig가 단순 키-값 저장소와 결정적으로 다른 점이 Deployment Strategy다. 구성 변경을 한꺼번에 100% 적용하는 게 아니라, 시간을 두고 점진적으로 퍼뜨린다.

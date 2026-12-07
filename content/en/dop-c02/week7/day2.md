@@ -193,6 +193,8 @@ new EventbridgeToLambda(this, 'Pattern', {
 
 The "auto-created" resources that L2 makes for you often appear as traps on the exam. For example, `lambda.Function` automatically creates an IAM Role, a LogGroup, and an AssumeRolePolicy, and the default `removalPolicy` is `DESTROY`, so they all disappear when the stack is deleted. In production, specify `RETAIN` explicitly.
 
+![The three CDK construct levels: L1 maps one to one to CloudFormation, L2 adds defaults and grant methods, L3 bundles whole architecture patterns](/diagrams/dop-c02-w7-cdk-construct-levels.svg)
+
 ## Lambda Container Image: Getting Past the 250MB Wall
 
 The zip package limit is 250MB (unzipped), and if you need heavy dependencies such as large ML models, OS tools, or Tesseract, you exceed it. In December 2020 AWS announced **Lambda Container Image** support, and the limit rose to **10GB**.

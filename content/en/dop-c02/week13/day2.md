@@ -23,6 +23,8 @@ Route 53 is not a simple DNS server but a **global traffic director combining he
 
 > 🔍 **Deeper**: Route 53's health checks are not simple pings but **simultaneous checks from multiple global locations (checkers), judged by quorum**—relying on a single checker could misinterpret temporary network glitches as failures, so at least 18% of checkers must report healthy for the check to be deemed healthy (global consensus prevents false positives). Three types exist: **Endpoint** checks (HTTP/HTTPS/TCP direct probe), **Calculated** checks (combine multiple checks with AND/OR—"database AND cache both alive for healthy"), and **CloudWatch Alarm-based** checks (convert metric alarms to health—for resources you can't probe directly or for composite metrics). This mix can catch "endpoint returns 200 but is actually broken."
 
+![With failover routing Route 53 answers with the primary while its health check passes and with the secondary in another Region when it fails](/diagrams/dop-c02-w13-route53-failover.svg)
+
 ## Active-Active and Active-Passive—Two Modes of Multi-Region
 
 Multi-region splits into two operational modes. **Active-Passive**: only one region (Primary) takes traffic; others (Secondary) wait and promote on failure (typical: Route 53 Failover Routing + health checks). **Active-Active**: both regions handle traffic simultaneously (typical: Route 53 Latency Routing + bidirectional replication). Active-Active approaches RTO=0 (both already running, just shift traffic) but must resolve **data conflicts** from bidirectional writes.

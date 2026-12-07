@@ -46,6 +46,8 @@ In this locked state, if you need to update the network Stack to change the Expo
 
 > 📚 **Case Study**: AWS's own documentation (Best Practices) even recommends switching to **SSM Parameter Store** when Stack count grows, instead of Export/ImportValue. Parameter Store has no locking so it's freely changeable, and when using dynamic references `'{{resolve:ssm:/network/vpc-id:1}}'`, you can specify the version to control unintended change impact. The downside is dependent Stacks don't auto-update when changed (only at deploy time).
 
+![Once an app stack imports an export, the exporting stack is locked; changing the value takes three steps: remove the import, update the stack, add the import back](/diagrams/dop-c02-w8-export-in-use.svg)
+
 ## Internal Workings of Dynamic References
 
 Syntax like `'{{resolve:secretsmanager:prod/db:SecretString:password}}'` appears throughout CloudFormation templates. Understanding how it works cuts operational accidents in half.

@@ -88,6 +88,8 @@ The core tool for resolving governance-vs-speed tension is **Service Catalog**. 
 
 > 💡 **Related theory**: This table is the implementation of **Platform Engineering** and **Golden Path**. Golden Path: "the path most recommended, best-trodden, where following it brings security, observability, deployment for free." Core insight: "incentive beats mandate." Don't force standards on developers; make the standard path easiest and fastest, and developers voluntarily choose it. This is behavioral economics' **nudge** theory. Service Catalog turns Golden Path into one click; Permission Boundary and SCP guardrail against deviation. "Incentive + guardrail" is self-service governance's essence.
 
+![The platform team shares validated templates as a portfolio and developers pick a product to get their own pipeline provisioned through CloudFormation](/diagrams/dop-c02-w15-service-catalog-selfservice.svg)
+
 ## Permission Boundary — Safety Rail for Authority Delegation
 
 The riskiest self-service part is allowing "developers to create their own IAM Roles". Let them, and a developer self-assigns AdministratorAccess (privilege escalation). **Permission Boundary** blocks this hole.

@@ -549,6 +549,8 @@ A) IAM User 키  B) IAM Roles Anywhere(X.509 인증서 + Trust Anchor)  C) Cogni
 
 > 🎯 **시나리오(약점 진단 예시)**: 도메인 6에서 "Inspector vs GuardDuty vs Macie"를 반복해 틀린다면, 이는 단순 암기 부족이 아니라 **"무엇을 보는가(신호원)"의 분류가 안 잡힌 것**이다 — day3의 탐지 서비스 분업 표(행위/CVE/PII/노출/인과)를 다시 보고, 문제의 명사 단서(CVE·PII·외부 공개·침해 징후)로 즉시 매핑하는 훈련을 한다. 도메인 1에서 Canary/Linear를 자꾸 틀린다면 day1의 "Canary=2단계, Linear=균등 증분" 구조 차이를 다시 새긴다. 약점은 "어느 도메인"이 아니라 "어느 개념 축"인지로 좁혀야 효율적이다.
 
+![도메인별 정답률 구간에 따라 가볍게 복습, 오답 노트, 서술 재독, 개념부터 재학습으로 나뉘는 약점 보강 단계](/diagrams/dop-c02-w16-d4-weakness-ladder.svg)
+
 ---
 
 ## ⭐ 핵심 포인트

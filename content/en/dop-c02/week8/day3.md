@@ -248,6 +248,8 @@ Pipeline creates Change Set only then stops → operator reviews in CFN console 
 
 > 📚 **Case Study**: 2021 SaaS pushed prod changes directly via `aws cloudformation deploy` without Change Set review, mismodifying RDS Engine causing 6-hour downtime. Engine change triggers Replacement=True but deploy command doesn't show this info and executes immediately. Company standard became "all prod CFN changes use Change Set + Manual Approval" afterward, preventing same-pattern recurrence.
 
+![The pipeline creates a change set, a person reviews the preview in a manual approval and only then executes it, catching changes with Replacement = True](/diagrams/dop-c02-w8-changeset-cicd.svg)
+
 ## Drift Detection's True Meaning and Limits
 
 Covered Day 1 but worth re-emphasizing in Custom Resource·Hooks context. **Drift Detection compares only attributes CFN knows**. External system resources created by Custom Resource (Slack channels, GitHub webhooks) changes aren't caught by CFN drift. Hook-blocked change attempts appear in CloudTrail but unrelated to drift.

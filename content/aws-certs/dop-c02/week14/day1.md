@@ -36,6 +36,8 @@ GuardDuty의 탐지 능력은 결국 "어떤 로그를 보느냐"에서 나온�
 
 대표 Finding 타입의 명명 규칙은 `Threat:ResourceType/ThreatFamily.Variant!Source` 형태다. 예를 들어 `Backdoor:EC2/C&CActivity.B!DNS`는 "백도어 위협, EC2 대상, C&C 활동 변종 B, DNS 신호로 탐지"를 뜻한다. 이 구조를 읽을 줄 알면 Finding만 봐도 무엇이 어떻게 잡혔는지 안다.
 
+![CloudTrail, VPC Flow Logs, DNS 로그, EKS 감사 로그 등 여러 데이터 소스를 GuardDuty 가 분석해 심각도가 붙은 Finding 을 EventBridge 와 Security Hub 로 보내는 구조](/diagrams/dop-c02-w14-guardduty-data-sources.svg)
+
 ## Finding Severity — 점수는 어떻게 정해지고 왜 중요한가
 
 GuardDuty는 모든 Finding에 1.0~10.0의 Severity 점수를 매기고, 이를 네 구간으로 라벨링한다.

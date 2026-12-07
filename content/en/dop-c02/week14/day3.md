@@ -109,6 +109,8 @@ aws configservice put-configuration-aggregator --configuration-aggregator-name o
   --organization-aggregation-source RoleArn=arn:aws:iam::...:role/AWSConfigOrgRole,AllAwsRegions=true
 ```
 
+![An aggregator in the audit account collects Config data from every member account and Region of the organization into one view](/diagrams/dop-c02-w14-config-aggregator.svg)
+
 ## Advanced Queries — SQL Queries Over Inventory
 
 **Advanced Query** queries Config data with SQL DSL. Similar syntax to CloudWatch Logs Insights, and cross-account queries are possible via Aggregator.

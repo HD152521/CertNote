@@ -112,6 +112,8 @@ cdk bootstrap aws://DEV-ACCT/ap-northeast-2 \
 
 > ⚠️ **함정**: bootstrap의 cfn-exec-role이 기본 AdministratorAccess라는 게 보안 관점에서 자주 지적된다. prod 환경에는 `--cloudformation-execution-policies`로 더 제한된 정책(예: 회사 표준 PowerUser + 명시적 deny)을 지정해야 한다. 그렇지 않으면 CDK 코드의 어떤 변경도 prod에 전권으로 배포될 수 있어 변경 통제가 무력화된다.
 
+![cdk bootstrap 이 CDKToolkit 스택으로 에셋 S3 버킷, ECR 저장소, 5종 IAM 역할을 만드는 구성](/diagrams/dop-c02-w8-cdk-bootstrap.svg)
+
 ## CDK Pipelines — self-mutating의 진짜 의미
 
 CDK Pipelines가 2020년 출시됐을 때 가장 큰 차별점은 **self-mutation**이었다. 일반 CodePipeline은 정의(파이프라인 구조)와 실행이 분리되어, 파이프라인 자체를 바꾸려면 별도 도구(CloudFormation, Terraform)로 파이프라인을 수정해야 한다. CDK Pipelines는 파이프라인이 **자기 자신을 첫 Stage에 포함**해 코드 변경이 다음 실행에 자동 반영된다.

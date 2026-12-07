@@ -52,6 +52,8 @@ CodeBuild → imagedefinitions.json → Pipeline ECS Action
 - 여러 컨테이너를 한 번에 업데이트 가능
 - CodePipeline ECS Action이 이 파일을 읽어 Task Definition의 이미지 URI를 교체하고 새 revision을 자동 등록 + Service 업데이트
 
+![desired 4 인 서비스에서 minimumHealthyPercent 와 maximumPercent 조합에 따라 새 Task 를 먼저 늘리거나 옛 Task 를 먼저 줄이며 교체하는 방식 비교](/diagrams/dop-c02-w6-ecs-rolling-percent.svg)
+
 ### Blue/Green 배포 (CodeDeploy ECS Provider)
 
 ```

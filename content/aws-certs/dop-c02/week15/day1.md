@@ -88,6 +88,8 @@ Tooling Account (Hub)
 
 > 이 표가 곧 **Platform Engineering**과 **Golden Path** 개념의 구현이다. Golden Path란 "가장 권장되고, 가장 잘 닦여 있고, 따라가면 보안·관찰성·배포가 공짜로 따라오는 경로"다. 핵심 통찰은 "강제(mandate)보다 유인(incentive)이 강하다"는 것 — 개발자에게 표준을 강요하는 대신, 표준 경로가 가장 쉽고 빠르도록 만들면 개발자가 자발적으로 그 길을 택한다. 이는 행동경제학의 **넛지(nudge)** 이론과 같다. Service Catalog는 Golden Path를 클릭 한 번으로 만들고, Permission Boundary·SCP는 그 경로를 벗어나려는 시도에 가드레일을 친다. "유인 + 가드레일"의 조합이 셀프서비스 거버넌스의 정수다.
 
+![플랫폼 팀이 검증한 템플릿을 Portfolio 로 공유하면 개발자가 Product 를 골라 CloudFormation 으로 자기 파이프라인을 만드는 셀프서비스 흐름](/diagrams/dop-c02-w15-service-catalog-selfservice.svg)
+
 ## Permission Boundary — 권한 위임의 안전장치
 
 셀프서비스의 가장 위험한 부분은 "개발자가 자기 IAM Role을 만들 수 있게" 허용하는 것이다. 그냥 허용하면 개발자가 자기 자신에게 AdministratorAccess를 붙인 Role을 만들어 권한 상승(privilege escalation)을 할 수 있다. **Permission Boundary**가 이 구멍을 막는다.
