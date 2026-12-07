@@ -121,6 +121,8 @@ tuner = HyperparameterTuner(
 
 When enabled with `early_stopping_type='Auto'`, SageMaker looks at the intermediate metrics of in-progress training and cuts off jobs that are clearly lagging, saving compute time. This works only if the algorithm emits the metric at every epoch/round (most built-ins support this).
 
+![A tuning trial that lags the others at the same point is stopped early while the rest continue.](/diagrams/en/mla-c01-w4-early-stopping.svg)
+
 Early stopping touches on the resource allocation problem of "exploration-exploitation". Spending the same resources on every trial is wasteful. It is reasonable to give up quickly on hopeless candidates (stop them) and concentrate resources on promising ones. The Hyperband strategy itself is an active implementation of this idea, and early stopping in ordinary tuning is a lighter version of the same philosophy.
 
 ## Warm Start

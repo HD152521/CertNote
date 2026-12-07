@@ -161,6 +161,8 @@ sm.update_endpoint_weights_and_capacities(
 
 In A/B testing, the new model **actually responds** to some real users. If that response is bad, those users are affected. **Shadow testing** removes this risk. It also sends a copy of production traffic to the new (shadow) model, but **the shadow model's response is not returned to the user and is only recorded**. The user always receives the existing model's response.
 
+![An A/B test returns the new model reply to users, while a shadow test sends only a copy, drops the reply and logs metrics.](/diagrams/en/mla-c01-w8-ab-vs-shadow.svg)
+
 ```text
              ┌──▶ Production model v1 ──▶ Response ──▶ [User]
   Request ───┤

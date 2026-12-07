@@ -126,6 +126,8 @@ What happens inside one instance
  Final response — only a single call (InvokeEndpoint)
 ```
 
+![A raw request passes through preprocessing, model and postprocessing containers on one instance and returns as the final reply in a single call.](/diagrams/en/mla-c01-w6-inference-pipeline.svg)
+
 ```python
 from sagemaker.pipeline import PipelineModel
 

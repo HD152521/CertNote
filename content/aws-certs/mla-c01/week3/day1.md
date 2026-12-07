@@ -62,6 +62,8 @@ X_norm = minmax.fit_transform(X_train)
 
 경사하강법은 손실 함수 표면을 따라 내려가는데, 특성 스케일이 제각각이면 손실 표면이 길쭉한 타원(elongated contour)이 된다. 이러면 gradient가 최저점을 향해 직선으로 못 가고 지그재그로 진동하며 수렴이 느려진다. 스케일링으로 모든 축을 비슷한 범위로 맞추면 손실 표면이 동심원에 가까워져 수렴이 빨라진다.
 
+![스케일이 제각각이면 손실 표면이 길쭉해 경사하강이 지그재그로 내려가고, 스케일링하면 곧게 내려간다.](/diagrams/mla-c01-w3-scaling-contours.svg)
+
 > ⚠️ **함정**: 스케일러는 반드시 **train 데이터로만 `fit`**하고, 그 통계량으로 validation/test를 `transform`해야 한다. test 데이터까지 포함해 `fit`하면 test 정보가 학습에 새어 들어가는 데이터 누수(data leakage)가 발생한다. `scaler.fit_transform(X_train)` 후 `scaler.transform(X_test)`가 정답이다.
 
 ## 범주형 변수 인코딩

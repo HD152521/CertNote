@@ -62,6 +62,8 @@ X_norm = minmax.fit_transform(X_train)
 
 Gradient descent walks down the surface of the loss function, and if feature scales are all different, the loss surface becomes an elongated ellipse (elongated contour). The gradient then can't head straight toward the minimum; it zigzags and oscillates, and convergence is slow. If scaling brings all axes to a similar range, the loss surface becomes closer to concentric circles and convergence is faster.
 
+![Unequal feature scales stretch the loss surface so gradient descent zigzags; scaling lets it descend straight.](/diagrams/en/mla-c01-w3-scaling-contours.svg)
+
 > ⚠️ **Pitfall**: A scaler must be **`fit` on train data only**, and then use those statistics to `transform` validation/test. If you `fit` including the test data, test information leaks into training, causing data leakage. `scaler.fit_transform(X_train)` followed by `scaler.transform(X_test)` is the correct answer.
 
 ## Encoding Categorical Variables

@@ -156,6 +156,8 @@ As a rule of thumb, if the endpoint is idle most of the time serverless is cheap
 | Operational burden | No instance management | Scaling and capacity planning needed |
 | Cost structure | Billed only for processing time | Billed for the entire running time |
 
+![Real-time is billed for all uptime so its cost is flat, while serverless is billed for processing and grows with traffic; they meet at a break-even point.](/diagrams/en/mla-c01-w6-serverless-realtime-breakeven.svg)
+
 > ⚠️ **Pitfall**: A simple mapping of "cost reduction = serverless" leads to wrong answers. Serverless is favorable when ① traffic is intermittent and ② you can tolerate cold starts. If you use serverless for steadily high traffic, compute-time billing accumulates and it can become more expensive than real-time, and cold starts make you miss the SLA. On the exam, first check the traffic pattern (intermittent vs steady) and the latency SLA (whether cold starts are tolerated).
 
 ## Revisiting the Boundary with Asynchronous Inference

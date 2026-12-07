@@ -87,6 +87,8 @@ The greatest value of Feature Store is that **training and inference share the s
 
 A typical scenario: the training pipeline computes "average purchase amount over the last 30 days" with pandas, and the inference server recomputes the same value in Java. If the two implementations differ subtly (boundary handling, rounding), the values the model sees differ from those at training time.
 
+![Computing a feature separately in training and serving makes the values diverge, while one definition in Feature Store is read by both the offline and online stores.](/diagrams/en/mla-c01-w3-training-serving-skew.svg)
+
 | Cause of skew | Concrete example | Feature Store's solution |
 |------------|----------|---------------------|
 | Duplicate implementation in two languages | Python for training / Java for serving | Compute once, both sides only read |
@@ -191,6 +193,8 @@ Time to predict: 2026-01-15
    └─ Wrong: use the latest record (2026-06-24) as it is
                 → Effectively feeds information from 5 months later into training
 ```
+
+![Use the latest record at or before the prediction time (B); using a later record (C) leaks future information.](/diagrams/en/mla-c01-w3-point-in-time.svg)
 
 | Situation | Why it is dangerous |
 |------|-----------|

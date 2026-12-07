@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="abvsshadowt abvsshadowd">
+<title id="abvsshadowt">A/B test versus shadow test</title>
+<desc id="abvsshadowd">An A/B test splits traffic by weight and returns the new model reply to users; a shadow test sends a copy to the new model but drops its reply and only logs metrics.</desc>
+<defs><marker id="abvsshadow6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="abvsshadowf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">A/B test</text>
+<text class="t" x="400" y="34">Shadow test</text>
+<rect x="20" y="48" width="350" height="196" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="390" y="48" width="350" height="196" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="30" y="126" width="72" height="40" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="66" y="150.0" text-anchor="middle">Request</text>
+<rect x="160" y="76" width="80" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="200" y="99.0" text-anchor="middle">ModelA</text>
+<rect x="160" y="178" width="80" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="200" y="201.0" text-anchor="middle">ModelB</text>
+<path d="M102 136L158 100" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#abvsshadow6cb6ff)"/>
+<path d="M102 158L158 190" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#abvsshadow6cb6ff)"/>
+<text class="m" x="110" y="104">90%</text>
+<text class="m" x="110" y="190">10%</text>
+<rect x="262" y="76" width="100" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="312" y="99.0" text-anchor="middle" style="fill:#8ddb8c">Reply sent</text>
+<rect x="262" y="178" width="100" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="312" y="201.0" text-anchor="middle" style="fill:#f0a35e">Reply sent</text>
+<path d="M242 95H259" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#abvsshadow6cb6ff)"/>
+<path d="M242 197H259" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#abvsshadow6cb6ff)"/>
+<rect x="410" y="126" width="72" height="40" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="446" y="150.0" text-anchor="middle">Request</text>
+<rect x="540" y="76" width="80" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="580" y="99.0" text-anchor="middle">ModelA</text>
+<rect x="540" y="178" width="80" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="580" y="201.0" text-anchor="middle">ModelB</text>
+<path d="M482 136L538 100" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#abvsshadow6cb6ff)"/>
+<path d="M482 158L538 190" stroke="#f0a35e" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#abvsshadowf0a35e)"/>
+<text class="m" x="486" y="198">copy</text>
+<rect x="642" y="76" width="90" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="687" y="99.0" text-anchor="middle" style="fill:#8ddb8c">Reply sent</text>
+<rect x="636" y="172" width="98" height="50" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="685" y="192.5" text-anchor="middle" style="fill:#f0a35e">Reply dropped</text>
+<text class="m" x="685" y="209.5" text-anchor="middle">metrics only</text>
+<path d="M622 95H639" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#abvsshadow6cb6ff)"/>
+<path d="M622 197H633" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#abvsshadowf0a35e)"/>
+<text class="m" x="20" y="268">A/B: some users get the new model reply.   Shadow: no user impact.</text>
+</svg>

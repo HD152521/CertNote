@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="ebreakevent ebreakevend">
+<title id="ebreakevent">서버리스와 실시간의 손익분기</title>
+<desc id="ebreakevend">실시간 엔드포인트는 가동 시간 전체에 과금되어 비용이 일정하고 서버리스는 처리한 만큼만 과금되어 트래픽에 따라 늘어, 둘이 만나는 손익분기가 있다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">유휴가 많으면 서버리스, 늘 바쁘면 실시간이 싸다</text>
+<path d="M70 60L70 210" stroke="#768390" stroke-width="1.5" fill="none"/>
+<path d="M70 210L720 210" stroke="#768390" stroke-width="1.5" fill="none"/>
+<text class="m" x="66" y="56" text-anchor="end">비용</text>
+<text class="m" x="720" y="232" text-anchor="end">트래픽 (바쁜 정도)</text>
+<path d="M70 120H720" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+<text class="m" x="76" y="110">실시간: 가동 시간 전체 과금</text>
+<path d="M70 205L720 62" stroke="#f0a35e" stroke-width="2.5" fill="none"/>
+<text class="m" x="400" y="176">서버리스: 처리 시간만 과금</text>
+<circle cx="456" cy="120" r="5" fill="#8ddb8c" stroke="none"/>
+<text class="t" x="420" y="100">손익분기</text>
+<text class="m" x="90" y="160">유휴 구간 김</text>
+<text class="m" x="20" y="258">서버리스는 GPU 가 필요하면 쓸 수 없고, 콜드 스타트를 감수해야 한다.</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="tionlevelst tionlevelsd">
+<title id="tionlevelst">Three levels of network isolation</title>
+<desc id="tionlevelsd">Default mode uses the AWS managed network with internet access; VPC mode goes through a subnet ENI, security group and VPC endpoints; network isolation blocks all outbound traffic and uses only pre-fetched data.</desc>
+<defs><marker id="tionlevels6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">The three levels stack on top of each other</text>
+<rect x="20" y="50" width="152" height="60" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="96" y="75.5" text-anchor="middle" style="fill:#444c56">Default</text>
+<text class="m" x="96" y="92.5" text-anchor="middle">managed network</text>
+<rect x="196" y="58" width="164" height="44" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="278" y="84.0" text-anchor="middle">Training container</text>
+<path d="M363.0 80H383.0" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#tionlevels6cb6ff)"/>
+<rect x="386" y="58" width="164" height="44" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="468" y="84.0" text-anchor="middle">AWS managed network</text>
+<path d="M553.0 80H573.0" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#tionlevels6cb6ff)"/>
+<rect x="576" y="58" width="164" height="44" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="658" y="84.0" text-anchor="middle" style="fill:#f0a35e">Internet reachable</text>
+<rect x="20" y="122" width="152" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="96" y="147.5" text-anchor="middle" style="fill:#6cb6ff">VpcConfig</text>
+<text class="m" x="96" y="164.5" text-anchor="middle">your VPC</text>
+<rect x="196" y="130" width="119.5" height="44" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="255.75" y="156.0" text-anchor="middle">Container</text>
+<path d="M318.5 152H334.5" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#tionlevels6cb6ff)"/>
+<rect x="337.5" y="130" width="119.5" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="397.25" y="156.0" text-anchor="middle">Subnet ENI</text>
+<path d="M460.0 152H476.0" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#tionlevels6cb6ff)"/>
+<rect x="479" y="130" width="119.5" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="538.75" y="156.0" text-anchor="middle">Security group</text>
+<path d="M601.5 152H617.5" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#tionlevels6cb6ff)"/>
+<rect x="620.5" y="130" width="119.5" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="680.25" y="147.5" text-anchor="middle">VPC endpoint</text>
+<text class="m" x="680.25" y="164.5" text-anchor="middle" style="fill:#8ddb8c">S3 · SageMaker</text>
+<rect x="20" y="194" width="152" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="96" y="219.5" text-anchor="middle" style="fill:#f0a35e">Network isolation</text>
+<text class="m" x="96" y="236.5" text-anchor="middle">EnableNetworkIsolation</text>
+<rect x="196" y="202" width="164" height="44" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="278" y="228.0" text-anchor="middle">Pre-fetched data</text>
+<path d="M363.0 224H383.0" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#tionlevels6cb6ff)"/>
+<rect x="386" y="202" width="164" height="44" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="468" y="228.0" text-anchor="middle">Container</text>
+<path d="M553.0 224H573.0" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#tionlevels6cb6ff)"/>
+<rect x="576" y="202" width="164" height="44" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="658" y="228.0" text-anchor="middle" style="fill:#f0a35e">All outbound blocked</text>
+</svg>

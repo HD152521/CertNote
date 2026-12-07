@@ -24,6 +24,8 @@ The models that yesterday's pipeline produced must be stored systematically and 
 - Each time you register a model inside a group, the **version increases by 1 automatically**. The user does not assign the number.
 - What each version holds: the model artifact (`model.tar.gz` in S3), the inference container image URI, evaluation metrics, approval status, and a description.
 
+![Inside one model package group versions 1, 2 and 3 are added automatically and each has its own metrics and approval status.](/diagrams/en/mla-c01-w7-model-package-group.svg)
+
 | Comparison axis | Just storing the model in S3 | Model Registry |
 |---------|---------------------|----------------|
 | Version | Depends on file name and path conventions (human error) | Assigned automatically by the system |

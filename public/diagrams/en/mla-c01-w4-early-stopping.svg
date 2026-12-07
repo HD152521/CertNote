@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="lystoppingt lystoppingd">
+<title id="lystoppingt">Early stopping in tuning</title>
+<desc id="lystoppingd">A trial whose objective metric lags the others at the same epoch is stopped early while the rest run on.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">A hopeless trial is stopped midway</text>
+<path d="M70 60L70 200" stroke="#768390" stroke-width="1.5" fill="none"/>
+<path d="M70 200L700 200" stroke="#768390" stroke-width="1.5" fill="none"/>
+<text class="m" x="66" y="56" text-anchor="end">objective metric</text>
+<text class="m" x="700" y="222" text-anchor="end">epoch / round</text>
+<path d="M70 190C150 120 260 90 680 78" stroke="#8ddb8c" stroke-width="2.5" fill="none"/>
+<path d="M70 192C150 140 260 112 680 100" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+<path d="M70 192C150 150 270 130 680 122" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+<path d="M70 194C130 172 200 164 330 160" stroke="#f0a35e" stroke-width="2.5" fill="none"/>
+<circle cx="330" cy="160" r="5" fill="#f0a35e" stroke="none"/>
+<text class="t" x="342" y="164">stopped</text>
+<text class="m" x="342" y="182">behind other trials</text>
+<text class="m" x="684" y="74" text-anchor="end">continue</text>
+<text class="m" x="20" y="246">early_stopping_type='Auto'</text>
+</svg>

@@ -121,6 +121,8 @@ tuner = HyperparameterTuner(
 
 `early_stopping_type='Auto'`로 켜면, SageMaker가 진행 중인 학습의 중간 지표를 보고 명백히 뒤처지는 작업을 끊어 컴퓨팅 시간을 절약한다. 이는 알고리즘이 매 에포크/라운드마다 지표를 방출(emit)해야 작동한다(빌트인은 대부분 지원).
 
+![같은 시점에 다른 시도보다 지표가 뒤처지는 학습 작업은 조기 종료되고 나머지는 계속 진행된다.](/diagrams/mla-c01-w4-early-stopping.svg)
+
 조기 종료는 "탐색과 활용(exploration-exploitation)"의 자원 배분 문제와 닿는다. 모든 시도에 똑같이 자원을 쓰는 건 낭비다. 가망 없는 후보는 빨리 포기하고(중단), 유망한 후보에 자원을 집중하는 게 합리적이다. Hyperband 전략 자체가 이 아이디어를 적극적으로 구현한 것이고, 일반 튜닝의 early stopping도 같은 철학의 가벼운 버전이다.
 
 ## 워밍 스타트(Warm Start)
