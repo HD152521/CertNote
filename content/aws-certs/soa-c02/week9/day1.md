@@ -63,7 +63,7 @@ KMS에는 다른 AWS 서비스에 없는 독특한 권한 규칙이 있다. **�
 
 `root`는 루트 사용자가 아니라 **"이 계정 전체"**를 의미한다. 이 한 줄이 있으면 "이 계정의 IAM 정책이 허용하면 키를 쓸 수 있다"가 되어, 평소처럼 IAM으로 권한을 관리할 수 있다. 이 줄을 빼버리면 IAM은 무력해지고 오직 Key Policy에 명시된 주체만 키를 쓰게 된다. 운영 사고 중 가장 무서운 게 이거다 — 실수로 기본 Key Policy의 root 줄을 지우고 자기 자신도 명시하지 않으면, **그 키는 아무도 못 쓰게 되고 되돌릴 방법은 AWS Support 티켓뿐이다.** 키를 잠가버린 운영자가 그 키 자체에 대한 권한도 잃기 때문이다.
 
-KMS 권한 평가는 Key Policy → IAM Policy → Grant → Encryption Context 순으로 누적 검토된다. 정확히는 "Key Policy가 IAM을 신뢰하도록 위임했는가"가 먼저 결정되고, 위임됐으면 IAM/Grant 중 하나라도 허용하면 통과한다. 단, 어느 단계든 명시적 Deny가 있으면 즉시 거부된다 — 이건 IAM 전체에 공통인 "explicit deny wins" 원칙이다. Grant는 Key Policy 수정 없이 임시 권한을 주는 장치라 자동화에 유용한데, AWS 서비스(EBS, RDS 등)가 사용자 대신 키를 쓸 때 내부적으로 Grant를 발급한다. 그래서 EBS 암호화 볼륨을 만들면 키에 자동으로 Grant가 붙는 것을 `list-grants`로 볼 수 있다.
+KMS 권한 평가는 Key Policy가 먼저 결정권을 쥔다 — "Key Policy가 IAM을 신뢰하도록 위임했는가"가 먼저 결정되고, 위임됐으면 IAM Policy 또는 Grant 중 하나라도 허용하면 통과한다. 단, 어느 단계든 명시적 Deny가 있으면 즉시 거부된다 — 이건 IAM 전체에 공통인 "explicit deny wins" 원칙이다. Grant는 Key Policy 수정 없이 임시 권한을 주는 장치라 자동화에 유용한데, AWS 서비스(EBS, RDS 등)가 사용자 대신 키를 쓸 때 내부적으로 Grant를 발급한다. 그래서 EBS 암호화 볼륨을 만들면 키에 자동으로 Grant가 붙는 것을 `list-grants`로 볼 수 있다. Encryption Context는 이 권한 평가 체인에 속하지 않는다 — 권한이 이미 통과한 뒤에 수행되는 별도의 암호학적 검사(추가 인증 데이터)로, 복호화 시 제시한 context가 암호화 때와 다르면 권한이 있어도 복호화 자체가 실패한다.
 
 ![키 정책이 직접 허용하거나, 키 정책의 계정 root 문장이 IAM 정책을 열어 줘야 IAM 허용이 유효하거나, Grant가 키 정책 수정 없이 허용하는 세 경로로 KMS 키에 접근하며 명시적 Deny는 모든 경로를 막는다](/diagrams/soa-c02-w9-key-policy-grants.svg)
 

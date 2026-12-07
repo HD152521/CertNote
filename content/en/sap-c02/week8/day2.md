@@ -28,7 +28,7 @@ Step Functions uses the same ASL language but splits into two execution modes.
 | Maximum execution time | 1 year | 5 minutes |
 | Price model | **Per state transition** ($25/M transitions) | **Per invocation + execution time** (similar to Lambda) |
 | Execution history retention | 90 days (all states preserved) | CloudWatch Logs only |
-| Exactly once (at-most-once) | At-least-once + idempotent guarantee | Async: at-most-once / Sync: at-least-once |
+| Execution guarantee | **Exactly once** — a state never runs twice unless Retry is specified in ASL | Async: **at-least-once** (fits idempotent work) / Sync: **at-most-once** |
 | Use cases | Order processing, ETL, ML pipelines, human approval | IoT event processing, microservice one-shot, API backend |
 | Visibility | Complete execution graph + state visualization in console | CloudWatch Logs-based (no execution graph) |
 

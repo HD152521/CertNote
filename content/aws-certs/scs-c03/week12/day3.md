@@ -99,7 +99,7 @@ KMS 접근은 **키 정책이 1차 권한 원천**이다(IAM과 다른 점). 핵
    │
    ├─ 어디에 민감 데이터가 있나 ──► Macie
    │
-   └─ 조직 밖으로 못 나가게 ──────► SCP(나가는 문) + RCP(들어오는 문) + aws:PrincipalOrgID
+   └─ 조직 밖으로 못 나가게 ──────► SCP(나가는 문, aws:ResourceOrgID) + RCP(들어오는 문, aws:PrincipalOrgID)
 ```
 
 > 🎯 **통합 시나리오 A**: "규제상 키 자료를 우리가 단독 소유·통제해야 하고, S3 데이터는 그 키로 암호화하며, 누가 키를 썼는지 감사해야 한다." 답: **CloudHSM 기반 KMS custom key store**(키 자료 단독 소유·FIPS L3) → 그 CMK로 **S3 SSE-KMS**(키 정책으로 접근 통제) → **CloudTrail**로 KMS API(`Decrypt`/`GenerateDataKey`) 호출 감사. 키 소유(CloudHSM) + 통제(키 정책) + 감사(CloudTrail) 삼위일체.
@@ -149,7 +149,7 @@ Control Tower의 컨트롤도 이 축으로 나뉜다 — **예방(SCP)**, **탐
 
 - **리전 잠금**: `aws:RequestedRegion`이 허용 목록 밖이면 Deny — 단, **글로벌 서비스와 us-east-1 예외**를 빼먹으면 콘솔·CloudFront·ACM·IAM이 깨진다.
 - **탐지 회피 방어**: `cloudtrail:StopLogging`·`DeleteTrail`, `guardduty:DeleteDetector`, `config:StopConfigurationRecorder`, `securityhub:DisableSecurityHub`를 Deny — 단, **보안 유지보수 역할 하나는 `ArnNotLike` 조건으로 예외**를 남기고 그 역할의 사용을 CloudTrail로 감시한다.
-- **조직 경계**: `ec2:ModifySnapshotAttribute`·`ModifyImageAttribute`·`ram:CreateResourceShare` 등을 `aws:PrincipalOrgID` 불일치 시 Deny.
+- **조직 경계**: `ec2:ModifySnapshotAttribute`·`ModifyImageAttribute`·`ram:CreateResourceShare` 등을 `aws:ResourceOrgID` 불일치 시 Deny — "공유·전송 대상이 우리 조직 소속인가"를 보는 것이라 `aws:PrincipalOrgID`(호출 프린시펄이 조직 소속인가)가 아니다.
 
 ### 나가는 문과 들어오는 문: SCP vs RCP
 
@@ -157,10 +157,10 @@ Control Tower의 컨트롤도 이 축으로 나뉜다 — **예방(SCP)**, **탐
         [ 우리 조직 ]                        [ 외부 ]
 
   프린시펄 ──(스냅샷 공유·데이터 복사)──▶  외부 계정
-      └── SCP + aws:PrincipalOrgID 로 차단   (나가는 문)
+      └── SCP + aws:ResourceOrgID 로 차단    (나가는 문 — 전송 대상이 조직 소속인가)
 
   우리 리소스 ◀──(리소스 정책 오설정으로 접근)── 외부 프린시펄
-      └── RCP + aws:PrincipalOrgID 로 차단   (들어오는 문)
+      └── RCP + aws:PrincipalOrgID 로 차단   (들어오는 문 — 호출 프린시펄이 조직 소속인가)
 ```
 
 ![SCP 는 나가는 문, RCP 는 들어오는 문이라는 방향 비교](/diagrams/scs-c03-w12-scp-vs-rcp.svg)

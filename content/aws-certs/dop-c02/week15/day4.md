@@ -78,7 +78,7 @@ DLQ Re-drive 자동화의 표준 가드: SQS DLQ 누적을 알람으로 받아 R
 
 ## 사람-자동화 협력 — 자동화가 실패하는 20%
 
-목표는 "80% 자동 복구"였다. 나머지 20% — 자동화가 실패하거나 임팩트가 너무 커 자동 처리하면 안 되는 — 에서 사람을 끌어들이는 것이 **Incident Manager**다. Response Plan은 Contact(연락처) + Escalation(단계적 호출) + Engagement(참여)로 구성되고, 사고 발생 시 페이저를 울리고 **AWS Chatbot으로 Slack/Teams 채널을 자동 생성**한다. Chatbot은 단순 알림이 아니라 **제한된 IAM Role 안에서 채팅창에서 직접 AWS CLI를 실행**하게 해준다 — SRE가 콘솔을 열지 않고 채팅에서 진단·조치를 한다. 사고 종료 시 **Post-Incident Analysis** 템플릿이 자동 생성돼 Timeline·Impact를 기록하고 비난 없는(blameless) 회고를 강제한다.
+목표는 "80% 자동 복구"였다. 나머지 20% — 자동화가 실패하거나 임팩트가 너무 커 자동 처리하면 안 되는 — 에서 사람을 끌어들이는 것이 **Incident Manager**다(2025-11-07부터 신규 고객 가입 불가, 기존 고객은 계속 사용 가능). Response Plan은 Contact(연락처) + Escalation(단계적 호출) + Engagement(참여)로 구성되고, 사고 발생 시 페이저를 울리고 **AWS Chatbot으로 Slack/Teams 채널을 자동 생성**한다. Chatbot은 단순 알림이 아니라 **제한된 IAM Role 안에서 채팅창에서 직접 AWS CLI를 실행**하게 해준다 — SRE가 콘솔을 열지 않고 채팅에서 진단·조치를 한다. 사고 종료 시 **Post-Incident Analysis** 템플릿이 자동 생성돼 Timeline·Impact를 기록하고 비난 없는(blameless) 회고를 강제한다.
 
 > ⚠️ **함정**: 자동화 Role과 비상용 Role을 분리하지 않으면 보안이 무너진다. **자동화 Role**은 미리 정의된 복구 동작만 할 수 있게 최소 권한으로 한정한다. **Break-glass Role**(비상시 사람이 쓰는 강력한 권한)은 별도로 두고, **자동화에서는 절대 쓰지 않는다.** 자동화가 Break-glass를 쓸 수 있으면, 자동화가 탈취되거나 폭주할 때 그 강력한 권한이 무기가 된다. 또 모든 자동 수정은 CloudTrail에 흔적을 남기고, SCP로 자동화 Role의 범위를 계정·OU 수준에서 한 번 더 봉한다. "자동화 Role ≠ Break-glass Role"이 시험 포인트다.
 

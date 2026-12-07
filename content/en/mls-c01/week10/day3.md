@@ -71,7 +71,7 @@ predictor = model.deploy(
 
 - **When**: Deep learning inference where a full GPU instance (ml.p3, etc.) is overkill and CPU alone is slow.
 - **Effect**: Lowers inference cost significantly compared with a full GPU.
-- **Note**: AWS has been steering new workloads toward Inferentia/Neo rather than EI. On the exam it appears in the form "attach partial GPU acceleration to a CPU instance to save cost."
+- **Note**: Elastic Inference stopped accepting new customers on April 15, 2023, and the service has since been retired entirely (existing users have migrated to Inferentia/Neo). The concept is worth knowing for legacy exam questions, but it is not a real recommendation for new designs. On the exam it appears in the form "attach partial GPU acceleration to a CPU instance to save cost."
 
 EI's advantage is that it cuts cost by adding a single `accelerator_type` line to existing deployment code, **without compiling for a separate chip**. Inferentia requires an extra Neuron SDK compilation step — if the nuance is "traditional/simple cost savings," it points to EI.
 

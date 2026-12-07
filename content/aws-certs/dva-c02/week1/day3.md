@@ -132,19 +132,23 @@ Resource-based policy는 두 방향에서 평가된다는 점이 중요하다. A
 IAM 평가 순서는 시험에서 헷갈리기 쉬운 부분이다. AWS는 [공식 문서](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)에서 명시적으로 정의한다.
 
 ```
-1. SCP (Service Control Policy) — Organizations에서 강제. 거부면 즉시 거부.
-2. Resource-based policy — S3 버킷 정책 등. 같은 계정이면 OR, cross-account면 AND.
-3. Identity-based policy — User/Group/Role의 attached policies.
-4. Permission boundary — Role/User에 설정된 상한. 거부면 즉시 거부.
-5. Session policy — AssumeRole 시 inline으로 좁힌 범위. 거부면 즉시 거부.
-6. Explicit Deny — 어떤 단계에서든 Deny가 나오면 최종 결과는 Deny.
+0. Explicit Deny — SCP·RCP·리소스 기반·자격 증명 기반·권한 경계·세션 정책을
+   통틀어 Deny가 하나라도 있으면 그 즉시 최종 결과는 Deny(가장 먼저 확인).
+1. SCP/RCP (Organizations 레벨) — 자격 증명/리소스 기반 정책이 줄 수 있는
+   권한의 상한. 적용 범위 안에 해당 Allow가 없으면 그 자체로 거부(관리
+   계정에는 SCP가 적용되지 않는다).
+2. Resource-based policy 또는 Identity-based policy — 같은 계정이면 OR,
+   cross-account면 AND.
+3. Permission boundary — Role/User에 설정된 상한(필터, Deny 가 아니라
+   적용 범위 밖이면 거부).
+4. Session policy — AssumeRole 시 inline으로 좁힌 범위(필터).
 ```
 
-Explicit Deny가 모든 Allow를 이긴다는 점, 그리고 SCP/Permission Boundary는 **상한을 정한다**는 점(권한을 부여하지 않고 차감만 한다)이 핵심이다. SCP를 처음 도입할 때 흔한 오해가 "SCP에 Allow를 적었으니 권한이 생긴다"는 오해다. SCP는 차단만 한다.
+Explicit Deny는 **맨 마지막이 아니라 가장 먼저**, 여섯 가지 정책 유형을 통틀어 확인되고 모든 Allow를 이긴다는 점이 핵심이다. 그리고 SCP·RCP·Permission Boundary는 **상한을 정한다**는 점(권한을 부여하지 않고 차감만 한다)도 핵심이다. 다만 "상한을 정한다"가 "Deny만 본다"는 뜻은 아니다 — SCP를 처음 도입할 때 흔한 오해가 "SCP에 Allow를 적었으니 권한이 생긴다"는 것인데, 반대로 "SCP는 Deny 문장만 영향을 준다"도 똑같이 틀린 오해다. SCP·RCP도 적용 범위 안에 해당 액션을 허용하는 Allow가 없으면 그 자체로(Deny 문장 없이도) 거부된다.
 
 ## 정리
 
-오늘의 핵심은 네 가지다. 첫째, STS는 임시 자격증명의 공장이고 AssumeRole·AssumeRoleWithSAML·AssumeRoleWithWebIdentity가 그 3대 주력 API다. 둘째, Condition 절은 IAM이 ABAC로 진화한 엔진이고, `aws:PrincipalTag`와 `aws:RequestTag`의 조합으로 정책 폭발 없이 부서별 자원 분리가 가능하다. 셋째, cross-account 시나리오의 confused deputy 문제는 External ID로 해결한다. 넷째, IAM 평가는 SCP → Resource-based → Identity-based → Boundary → Session policy 순으로 흐르고, Explicit Deny가 모든 Allow를 이긴다.
+오늘의 핵심은 네 가지다. 첫째, STS는 임시 자격증명의 공장이고 AssumeRole·AssumeRoleWithSAML·AssumeRoleWithWebIdentity가 그 3대 주력 API다. 둘째, Condition 절은 IAM이 ABAC로 진화한 엔진이고, `aws:PrincipalTag`와 `aws:RequestTag`의 조합으로 정책 폭발 없이 부서별 자원 분리가 가능하다. 셋째, cross-account 시나리오의 confused deputy 문제는 External ID로 해결한다. 넷째, Explicit Deny는 SCP·RCP·Resource-based·Identity-based·Boundary·Session policy 중 어디서든 가장 먼저 확인되어 모든 Allow를 이기고, 그 다음에야 SCP/RCP → Resource/Identity-based → Boundary → Session policy 순으로 상한 필터가 적용된다.
 
 다음 글에서는 이 위에 올라가는 AWS CLI, SDK, CloudShell의 실전 사용 — 자격증명 체이닝, 프로필 관리, 서명 디버깅 — 을 본다.
 

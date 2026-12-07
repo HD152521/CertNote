@@ -69,15 +69,17 @@ In most AWS services, "if the IAM policy allows it, you're OK." S3's default is 
 Requester: arn:aws:iam::111:role/app-role calls Decrypt
 
 Step 1: Evaluate the Key Policy
-   ├─ Does the Principal include app-role, or root, or "AWS:*"?
-   │  YES → next step
-   │  NO  → DENY (doesn't even check the IAM policy)
+   ├─ Does a statement allow app-role "directly" as Principal?
+   │  YES → ALLOW right there (no IAM policy needed, key policy alone settles it)
    │
-   └─ Is there an "Enable IAM permissions" statement?
-      ("Principal":"AWS":"arn:aws:iam::111:root", "Action":"kms:*")
-      YES → delegation to IAM policy OK
+   └─ Is the Principal only the default delegation statement for the
+      account root ("arn:...:root", Action "kms:*")?
+      YES → delegates to the IAM policy, go to Step 2
+      NO  → DENY (doesn't even check the IAM policy)
 
-Step 2: Evaluate the IAM Policy (only if Step 1 delegated)
+Step 2: Evaluate the IAM Policy (only if Step 1 delegated via root —
+        if app-role was named directly in the key policy, this step
+        isn't needed at all)
    ├─ Does app-role's IAM policy Allow kms:Decrypt?
    │  YES → next step
    │  NO  → DENY

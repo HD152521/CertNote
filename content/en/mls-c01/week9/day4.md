@@ -24,6 +24,8 @@ The three layers have an order. If training never converged in the first place (
 
 Debugger periodically captures tensors during training (weights, gradients, loss, activations, and so on), saves them to S3, and automatically detects anomalies with **Rules**. It notices early when training is heading in the wrong direction.
 
+**Current status**: SageMaker Debugger is closed to new customers (existing customers can keep using it). AWS points customers to MLflow/TensorBoard (training quality) and CloudWatch (system metrics) instead. The concept may still appear on legacy exam questions, so it's kept here, but it isn't a real recommendation for new designs.
+
 ```python
 from sagemaker.debugger import Rule, rule_configs, DebuggerHookConfig
 

@@ -14,6 +14,8 @@ The mechanism by which this reduces coordination cost resembles that of distribu
 
 ## AWS Chatbot - The Translator Between SNS and Channels
 
+**Renamed**: AWS Chatbot was renamed **"Amazon Q Developer in chat applications"** on February 19, 2025 (no reinstall needed in Slack/Teams; mentions switch from `@aws` to `@Q`). Some API/CLI docs still use the old name, and both names may show up on the exam, so this page keeps using "Chatbot."
+
 AWS Chatbot is a managed bridge connecting SNS topics with Slack/Teams channels. The structure is simple.
 
 ```
@@ -87,6 +89,8 @@ CodeStar Notifications internally receives EventBridge events and flows through 
 ## AWS Incident Manager - Emergency Response as Code
 
 Beyond simple notification, a critical incident needs a system for **whom to call, whom to hand off to if there is no response, what to run automatically, and how to record the whole process.** AWS Systems Manager **Incident Manager** provides this as a managed service.
+
+**Current status**: Incident Manager has been closed to new customers since November 7, 2025 (existing customers can keep using it; no new features are planned). AWS points to Systems Manager **OpsCenter** as the alternative for operational issue management. The concept may still appear on legacy exam questions, so it's kept as-is below.
 
 | Component | Role | Analogy |
 |----------|------|------|

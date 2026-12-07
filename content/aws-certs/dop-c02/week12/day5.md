@@ -41,7 +41,7 @@
 
 3. **Auto-healing(Day 3)** — 제어 이론의 폐쇄 루프(MAPE-K). MTTR↓가 MTBF↑보다 비용 효율적. 재시작·교체·격리·스케일·페일오버·회로차단 패턴. 플랫폼 내장(ASG ELB health check, `StatusCheckFailed_System`→`ec2:recover`) 우선. 안전망 3대 기둥(Idempotent·Cooldown·Bounded Action)이 blast radius 폭주를 막고(2017 S3 사고의 교훈), Circuit Breaker가 연쇄 장애를 끊으며, FIS Game Day로 검증한다.
 
-4. **ChatOps & Incident Manager(Day 4)** — 사람 조직과의 접점. Chatbot(SNS-Slack 다리, IAM Role∩Guardrail), CodeStar Notifications(파이프라인 알림 표준), Incident Manager(ICS 사건 지휘 체계의 코드화: Response Plan·Escalation·Timeline·PIR), API Destination(외부 SaaS 통합).
+4. **ChatOps & Incident Manager(Day 4)** — 사람 조직과의 접점. Chatbot(현재 이름 Amazon Q Developer in chat applications, SNS-Slack 다리, IAM Role∩Guardrail), CodeStar Notifications(파이프라인 알림 표준), Incident Manager(신규 고객 가입 불가, 2025-11-07부터 — ICS 사건 지휘 체계의 코드화: Response Plan·Escalation·Timeline·PIR), API Destination(외부 SaaS 통합).
 
 5. **학습** — 비난 없는 포스트모템(스위스 치즈 모델·Just Culture)으로 데이터를 학습으로 전환해 피드백 루프를 닫는다.
 

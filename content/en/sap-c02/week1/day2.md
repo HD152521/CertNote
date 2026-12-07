@@ -6,30 +6,34 @@ In this article we peel back IAM's surface one more layer and look at the evalua
 
 ## IAM's 6-Layer Permission Evaluation: The Internals the AWS Console Doesn't Show
 
-When you type `aws s3 ls s3://my-bucket`, AWS evaluates the following 6 policies simultaneously.
+When you type `aws s3 ls s3://my-bucket`, AWS evaluates the following 6 policy types simultaneously. The numbering below isn't a pipeline you pass through in order — **an explicit Deny in any one of the six ends the request immediately, regardless of order.** The list below just groups them by what role each plays.
 
 ```
-[1. SCP (Service Control Policy)]              ← Organizations level; deny beats everything
+[1. SCP (Service Control Policy)]   ← Organizations level; ceiling on what identity-based
+                                        policies can grant (does not apply to the
+                                        management account)
+[2. RCP (Resource Control Policy)]  ← Organizations level; ceiling on what resource-based
+                                        policies can grant (launched 2024, data perimeters)
        ↓
-[2. Permission Boundary]                       ← Maximum permission ceiling for an IAM entity (User/Role)
+[3. Permission Boundary]            ← Maximum permission ceiling for an IAM entity (User/Role)
        ↓
-[3. Identity-based Policy]                     ← Policies attached to Users, Groups, Roles
+[4. Identity-based Policy]          ← Policies attached to Users, Groups, Roles
        ↓
-[4. Resource-based Policy]                     ← S3 bucket policies, KMS key policies, etc.
+[5. Resource-based Policy]          ← S3 bucket policies, KMS key policies, etc.
        ↓
-[5. Session Policy]                            ← Attached inline during AssumeRole/GetFederationToken
-       ↓
-[6. VPC Endpoint Policy]                       ← Applies only to traffic through a VPC Endpoint
+[6. Session Policy]                 ← Attached inline during AssumeRole/GetFederationToken
 ```
+
+(VPC Endpoint Policy is a separate mechanism from this IAM evaluation chain. It restricts access to services like S3 or DynamoDB to traffic that goes **through that specific VPC Endpoint**, so it has no bearing on calls that don't go through an endpoint.)
 
 The evaluation rules are simple but exact.
 
-1. **An explicit Deny beats every Allow** (explicit deny wins)
+1. **An explicit Deny is checked first, across all six policy types above, and beats every Allow wherever it appears** (explicit deny wins, and it comes first in evaluation order)
 2. **If no relevant policy Allows, the default is Deny** (implicit deny)
-3. **SCPs and Permission Boundaries grant no permissions — they only set limits** (deny-only)
+3. **SCPs, RCPs, and Permission Boundaries grant no permissions — they only set a ceiling** — not "deny-only": if the applicable scope contains no Allow for the action, that alone is a denial (a ceiling filter, not a grant)
 4. **For cross-account access, both sides of the trust must Allow via resource-based policy** (within the same account, either one Allowing is sufficient)
 
-> 🔍 **Deeper dive**: SCPs and Permission Boundaries are both guardrails that set a "maximum ceiling of permissions," but their scopes differ. An **SCP** attaches at the OU or Account level in Organizations and applies to **every IAM entity** inside that account (including root). A **Permission Boundary** attaches only to a specific IAM User or Role. That is, an SCP enforces "this account can never use regions other than us-east-1," while a Permission Boundary enforces "this developer Role can never call IAM or Organizations APIs." Both are **permission ceilings**, not Allows.
+> 🔍 **Deeper dive**: SCPs/RCPs and Permission Boundaries are both guardrails that set a "maximum ceiling of permissions," but their scopes differ. An **SCP** attaches at the OU or Account level in Organizations and applies to **every IAM entity** inside the **member account** it's applied to (including that account's root) — but **the management account itself is exempt from SCPs.** A **Permission Boundary** attaches only to a specific IAM User or Role. That is, an SCP enforces "this account can never use regions other than us-east-1," while a Permission Boundary enforces "this developer Role can never call IAM or Organizations APIs." Both are **permission ceilings**, not Allows.
 
 > 💡 **Related theory**: This evaluation structure is a hybrid of **Role-Based Access Control (RBAC, NIST RBAC standard INCITS 359-2004)** and **Attribute-Based Access Control (ABAC, NIST SP 800-162)**. The `Condition` clause in IAM Policies implements ABAC (`aws:RequestTag/Project=Phoenix`), and policy attachment implements RBAC. The reason AWS fully embraced ABAC in 2018 is that **when account counts explode, RBAC alone causes policy management to explode**. 100 projects × 4 environments (dev/stg/prod/test) = 400 Roles needed, but with ABAC it's done with 1 Role + tag-based conditions.
 
@@ -218,7 +222,7 @@ aws iam simulate-principal-policy \
 
 ## Wrapping Up
 
-IAM was roughly "policy = JSON" on SAA, but on Pro you must handle it at the depth of a **6-layer evaluation engine**. SCP, Permission Boundary, Identity Policy, Resource Policy, Session Policy, and VPC Endpoint Policy operate simultaneously; an explicit deny beats every allow; and cross-account requires consent from both sides.
+IAM was roughly "policy = JSON" on SAA, but on Pro you must handle it at the depth of a **6-layer evaluation engine**. SCP, RCP, Permission Boundary, Identity Policy, Resource Policy, and Session Policy operate simultaneously; an explicit deny is checked first across all six and beats every allow; and cross-account requires consent from both sides.
 
 STS is the issuer of temporary credentials, and you must distinguish the five variants of AssumeRole (AssumeRole, WithSAML, WithWebIdentity, GetFederationToken, GetSessionToken) by scenario keywords. Federation splits into SAML (enterprise) and OIDC (mobile/CI-CD), and Identity Center is the standard answer for multi-account SSO. Finally, Permission Boundary is the safety valve of delegation, providing developers "freedom and safety at the same time."
 

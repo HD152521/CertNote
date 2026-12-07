@@ -44,7 +44,7 @@ It builds trees by cutting the data at random and assigns a high **anomaly score
 - **Use**: Anomaly detection (unsupervised). Time series spikes, rare patterns
 - **Input**: CSV, RecordIO-protobuf
 - **Output**: Per-record anomaly score (higher means more anomalous)
-- **Streaming**: Kinesis Data Analytics has a built-in `RANDOM_CUT_FOREST` function, which enables real-time anomaly detection
+- **Streaming**: Kinesis Data Analytics **for SQL Applications** had a built-in `RANDOM_CUT_FOREST` function for real-time anomaly detection. ⚠️ That SQL-based service itself is being discontinued — new applications can no longer be created, and existing applications are being deleted (AWS points customers to Managed Service for Apache Flink). The SageMaker RCF built-in algorithm itself is not discontinued — only the legacy streaming service hosting this SQL function is.
 
 ```text
 Key hyperparameters:

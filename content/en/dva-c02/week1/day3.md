@@ -142,19 +142,24 @@ It is important to note that resource-based policies are evaluated from two dire
 The IAM evaluation order is the thing most frequently tested and most frequently gotten wrong. AWS defines it explicitly in the [official documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html).
 
 ```
-1. SCP (Service Control Policy) — enforced by Organizations. If denied, immediately denied.
-2. Resource-based policy — S3 bucket policies, etc. OR within the same account, AND cross-account.
-3. Identity-based policy — the User/Group/Role's attached policies.
-4. Permission boundary — the cap set on the Role/User. If denied, immediately denied.
-5. Session policy — the scope narrowed inline at AssumeRole time. If denied, immediately denied.
-6. Explicit Deny — a Deny at any stage makes the final result Deny.
+0. Explicit Deny — across SCPs, RCPs, resource-based, identity-based,
+   permissions boundary, and session policies: one explicit Deny anywhere
+   makes the final result Deny immediately (checked first, not last).
+1. SCP/RCP (Organizations level) — a ceiling on what identity-based/
+   resource-based policies can grant. No applicable Allow in scope is
+   itself a denial (SCPs don't apply to the management account).
+2. Resource-based policy or Identity-based policy — OR within the same
+   account, AND cross-account.
+3. Permission boundary — the cap set on the Role/User (a filter: outside
+   its scope is a denial, not a Deny statement).
+4. Session policy — the scope narrowed inline at AssumeRole time (a filter).
 ```
 
-The key points are that an Explicit Deny beats every Allow, and that SCPs and Permission Boundaries **set upper limits** (they only subtract, never grant permissions). The most common mistake made by organizations introducing SCPs for the first time is the misconception that "we wrote an Allow in the SCP, so permission is granted". SCPs only block.
+The key point is that an Explicit Deny is checked **first, not last**, across all six policy types above, and it beats every Allow wherever it appears. The second key point is that SCPs, RCPs, and Permission Boundaries **set upper limits** (they only subtract, never grant permissions) — but that doesn't mean they only matter when they contain a Deny statement. The most common mistake organizations make when introducing SCPs is believing "we wrote an Allow in the SCP, so permission is granted" — but the opposite misconception, "SCPs only act through Deny statements," is equally wrong. An SCP or RCP with no applicable Allow in its scope denies the action by itself, with no Deny statement needed.
 
 ## Wrapping Up
 
-Today's takeaways are four. First, STS is the factory of temporary credentials, and AssumeRole, AssumeRoleWithSAML, and AssumeRoleWithWebIdentity are its three flagship APIs. Second, the Condition clause is the engine by which IAM evolved into ABAC, and the combination of `aws:PrincipalTag` and `aws:RequestTag` enables per-department resource separation without policy explosion. Third, the confused deputy problem in cross-account scenarios is solved with External IDs. Fourth, IAM evaluation flows in the order SCP → Resource-based → Identity-based → Boundary → Session policy, and an Explicit Deny beats every Allow.
+Today's takeaways are four. First, STS is the factory of temporary credentials, and AssumeRole, AssumeRoleWithSAML, and AssumeRoleWithWebIdentity are its three flagship APIs. Second, the Condition clause is the engine by which IAM evolved into ABAC, and the combination of `aws:PrincipalTag` and `aws:RequestTag` enables per-department resource separation without policy explosion. Third, the confused deputy problem in cross-account scenarios is solved with External IDs. Fourth, an Explicit Deny is checked first across SCP/RCP, Resource-based, Identity-based, Boundary, and Session policy, and beats every Allow; only after that do SCP/RCP → Resource/Identity-based → Boundary → Session policy apply as ceiling filters.
 
 In the next article, we look at the practical use of the AWS CLI, SDKs, and CloudShell built on top of this — credential chaining, profile management, and signature debugging.
 

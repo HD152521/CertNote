@@ -24,6 +24,8 @@
 
 Debugger는 학습 중 텐서(가중치, 기울기, 손실, 활성값 등)를 주기적으로 캡처해 S3에 저장하고, **규칙(Rule)**으로 이상을 자동 탐지한다. 학습이 잘못된 방향으로 갈 때 조기에 알아챈다.
 
+**현재 상태**: SageMaker Debugger는 신규 고객 가입이 막혔다(기존 사용자는 계속 사용 가능). AWS는 MLflow·TensorBoard(학습 품질)와 CloudWatch(시스템 지표)로의 이전을 안내한다. 시험 범위에는 아직 남아있을 수 있어 개념은 그대로 두되, 실제 설계에는 추천하지 않는다.
+
 ```python
 from sagemaker.debugger import Rule, rule_configs, DebuggerHookConfig
 

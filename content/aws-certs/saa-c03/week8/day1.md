@@ -69,15 +69,16 @@ KMS의 권한 평가는 "키 정책 → IAM 정책 → Grant" 세 가지가 함�
 요청자: arn:aws:iam::111:role/app-role 이 Decrypt 호출
 
 1단계: Key Policy 평가
-   ├─ Principal에 app-role 또는 root 또는 "AWS:*" 있는가?
-   │  YES → 다음 단계
-   │  NO  → DENY (IAM 정책 검사도 안 함)
+   ├─ Principal이 app-role을 "직접" 허용하는 문장인가?
+   │  YES → 그 자체로 ALLOW (IAM 정책 불필요, 키 정책만으로 끝)
    │
-   └─ "Enable IAM permissions" 구문이 있는가?
-      ("Principal":"AWS":"arn:aws:iam::111:root", "Action":"kms:*")
-      YES → IAM 정책으로 권한 위임 OK
+   └─ Principal이 계정 root("arn:...:root", Action "kms:*")를
+      허용하는 기본 위임 문장뿐인가?
+      YES → IAM 정책으로 권한 위임, 2단계로
+      NO  → DENY (IAM 정책 검사도 안 함)
 
-2단계: IAM Policy 평가 (1단계가 위임한 경우만)
+2단계: IAM Policy 평가 (1단계가 root로 위임한 경우만 — app-role이
+        키 정책에 직접 적혀 있었다면 이 단계 자체가 필요 없다)
    ├─ app-role의 IAM 정책에 kms:Decrypt Allow 있는가?
    │  YES → 다음 단계
    │  NO  → DENY

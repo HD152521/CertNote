@@ -6,30 +6,33 @@ SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 �
 
 ## IAM의 6층 권한 평가: AWS 콘솔이 보여주지 않는 내부
 
-`aws s3 ls s3://my-bucket`을 칠 때 AWS는 다음 6개 정책을 동시에 평가한다.
+`aws s3 ls s3://my-bucket`을 칠 때 AWS는 다음 6개 정책을 동시에 평가한다. 단, 이 번호는 "차례로 통과하는 파이프라인"이 아니다 — **여섯 종류 중 어디든 명시적 Deny가 있으면, 순서와 무관하게 그 즉시 거부된다.** 아래는 각자가 하는 역할을 묶은 것이다.
 
 ```
-[1. SCP (Service Control Policy)]              ← Organizations 레벨, deny가 모든 걸 이긴다
+[1. SCP (Service Control Policy)]   ← Organizations 레벨, 자격 증명 기반 정책이 줄 수
+                                        있는 권한의 상한(관리 계정에는 적용되지 않음)
+[2. RCP (Resource Control Policy)]  ← Organizations 레벨, 리소스 기반 정책이 줄 수
+                                        있는 권한의 상한(2024년 출시, 데이터 경계용)
        ↓
-[2. Permission Boundary]                       ← IAM 엔터티(User·Role)의 최대 권한 한계
+[3. Permission Boundary]            ← IAM 엔터티(User·Role)의 최대 권한 한계
        ↓
-[3. Identity-based Policy]                     ← User·Group·Role에 붙은 정책
+[4. Identity-based Policy]          ← User·Group·Role에 붙은 정책
        ↓
-[4. Resource-based Policy]                     ← S3 버킷 정책, KMS 키 정책 등
+[5. Resource-based Policy]          ← S3 버킷 정책, KMS 키 정책 등
        ↓
-[5. Session Policy]                            ← AssumeRole·GetFederationToken 시 인라인 첨부
-       ↓
-[6. VPC Endpoint Policy]                       ← VPC Endpoint 경유 트래픽에만 적용
+[6. Session Policy]                 ← AssumeRole·GetFederationToken 시 인라인 첨부
 ```
+
+(VPC Endpoint Policy는 이 IAM 평가 체인과는 별개다. S3·DynamoDB 등에 **그 VPC Endpoint를 통해서만** 접근하도록 제한하는 경로 단위 정책이라, 엔드포인트를 거치지 않는 호출에는 관여하지 않는다.)
 
 평가 규칙은 단순하지만 정확하다.
 
-1. **명시적 Deny는 모든 Allow를 이긴다** (explicit deny wins)
+1. **명시적 Deny는 위 여섯 종류를 통틀어 가장 먼저 확인되고, 하나라도 있으면 모든 Allow를 이긴다** (explicit deny wins, 평가 순서상 맨 앞)
 2. **모든 관련 정책이 Allow하지 않으면 기본은 Deny** (implicit deny)
-3. **SCP·Permission Boundary는 권한을 부여하지 않고 한계만 설정** (deny-only)
+3. **SCP·RCP·Permission Boundary는 권한을 부여하지 않고 한계만 설정한다** — "Deny만 본다"는 뜻이 아니라, 적용 범위 안에 해당 액션을 허용하는 Allow가 없으면 그 자체로 거부되는 상한 필터다
 4. **Resource-based Policy는 cross-account 경우 신뢰의 양쪽이 모두 Allow해야** (같은 계정 내에서는 둘 중 하나만 Allow면 충분)
 
-> 🔍 **더 깊이**: SCP와 Permission Boundary는 둘 다 "권한의 최대치"를 설정하는 가드레일이지만 적용 범위가 다르다. **SCP**는 Organizations의 OU·Account 레벨에 붙어 그 계정 안의 **모든 IAM 엔터티**(root 포함)에 적용된다. **Permission Boundary**는 특정 IAM User·Role에만 붙는다. 즉 SCP는 "이 계정에서는 절대 us-east-1 외 리전 못 씀"을 강제하고, Permission Boundary는 "이 개발자 Role은 절대 IAM·Organizations API 못 호출"을 강제한다. 둘 다 Allow가 아니라 **권한 상한선**이다.
+> 🔍 **더 깊이**: SCP·RCP와 Permission Boundary는 둘 다 "권한의 최대치"를 설정하는 가드레일이지만 적용 범위가 다르다. **SCP**는 Organizations의 OU·Account 레벨에 붙어, 그 정책이 적용되는 **멤버 계정** 안의 모든 IAM 엔터티(root 포함)에 적용된다 — 단 **관리 계정(management account) 자체는 SCP 적용 대상이 아니다.** **Permission Boundary**는 특정 IAM User·Role에만 붙는다. 즉 SCP는 "이 계정에서는 절대 us-east-1 외 리전 못 씀"을 강제하고, Permission Boundary는 "이 개발자 Role은 절대 IAM·Organizations API 못 호출"을 강제한다. 둘 다 Allow가 아니라 **권한 상한선**이다.
 
 이 평가 구조는 **Role-Based Access Control (RBAC, NIST RBAC 표준 INCITS 359-2004)**과 **Attribute-Based Access Control (ABAC, NIST SP 800-162)**의 하이브리드다. IAM Policy의 `Condition` 절은 ABAC를 구현하고(`aws:RequestTag/Project=Phoenix`), 정책 첨부는 RBAC를 구현한다. AWS가 2018년 ABAC를 본격 도입한 이유는 **계정 수가 폭증할 때 RBAC만으로는 정책 관리가 폭발**하기 때문이다. 100개 프로젝트 × 4개 환경(dev/stg/prod/test) = 400개 Role이 필요하지만, ABAC라면 1개 Role + 태그 기반 조건으로 끝난다.
 
@@ -218,7 +221,7 @@ AWS ABAC의 핵심 Condition Key는 `aws:RequestTag/key`(요청자가 만들려�
 
 ## 정리
 
-IAM은 SAA에서 "정책 = JSON" 정도였지만 Pro에서는 **6층 평가 엔진**이라는 깊이로 다뤄야 한다. SCP·Permission Boundary·Identity Policy·Resource Policy·Session Policy·VPC Endpoint Policy가 동시에 작동하고, explicit deny는 모든 allow를 이기며, cross-account는 양쪽 모두의 동의가 필요하다.
+IAM은 SAA에서 "정책 = JSON" 정도였지만 Pro에서는 **6층 평가 엔진**이라는 깊이로 다뤄야 한다. SCP·RCP·Permission Boundary·Identity Policy·Resource Policy·Session Policy가 동시에 작동하고, explicit deny는 이 여섯 종류를 통틀어 가장 먼저 확인되어 모든 allow를 이기며, cross-account는 양쪽 모두의 동의가 필요하다.
 
 STS는 임시 자격증명의 발급기이고, AssumeRole의 다섯 변형(AssumeRole, WithSAML, WithWebIdentity, GetFederationToken, GetSessionToken)을 시나리오 키워드로 구별해야 한다. Federation은 SAML(엔터프라이즈)과 OIDC(모바일·CI/CD)로 갈리며, Identity Center는 multi-account SSO의 표준 답이다. 마지막으로 Permission Boundary는 "개발자에게 자유와 안전을 동시에" 제공하는 위임의 안전판.
 

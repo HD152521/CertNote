@@ -102,6 +102,8 @@ Sigmoid and tanh have derivatives close to 0 in their saturated regions, so in a
 
 It captures tensors during training (gradients, weights, loss, etc.) and **automatically detects training anomalies**.
 
+**Current status**: SageMaker Debugger is closed to new customers (existing customers can keep using it, no new features are planned). AWS points customers to MLflow/TensorBoard (training quality) and CloudWatch (system metrics) instead. The concept may still appear on legacy exam questions, so it's kept below, but it isn't a real recommendation for new designs.
+
 | Built-in rule | What it catches | Response |
 |---|---|---|
 | `vanishing_gradient` | Gradients converging to 0 | ReLU, batch normalization, residual connections, initialization |

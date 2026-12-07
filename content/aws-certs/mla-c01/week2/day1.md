@@ -60,8 +60,8 @@ s3.upload_file(
 | 서비스 | 용도 | 핵심 특징 |
 |------|------|------|
 | **Kinesis Data Streams (KDS)** | 저지연 커스텀 스트림 처리 | 샤드 기반, 데이터 보관 1~365일, 소비자가 직접 처리 |
-| **Kinesis Data Firehose** | 스트림 → 저장소(S3/Redshift/OpenSearch) 적재 | 완전관리형, 서버리스, near-real-time(버퍼링) |
-| **Kinesis Data Analytics** | 스트림에 대한 SQL/Flink 실시간 분석 | 윈도우 집계 |
+| **Kinesis Data Firehose**(현재 이름: Amazon Data Firehose, 2024-02-09부터) | 스트림 → 저장소(S3/Redshift/OpenSearch) 적재 | 완전관리형, 서버리스, near-real-time(버퍼링) |
+| **Kinesis Data Analytics**(현재 이름: Amazon Managed Service for Apache Flink, 2023-08-30부터) | 스트림에 대한 SQL/Flink 실시간 분석 | 윈도우 집계 |
 | **Kinesis Video Streams** | 비디오 스트림 수집 | ML 비전 파이프라인 입력 |
 
 **KDS vs Firehose** — 시험에서 가장 자주 갈리는 지점이다.

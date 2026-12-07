@@ -234,7 +234,7 @@ Start with why rotation is needed. There are two reasons. One is **cryptographic
 - KMS creates new key material, and the *key ID, ARN, and alias stay the same*. The old key material is retained, so *old data can still be decrypted*.
 - No application change is needed at all. It has the lowest operational burden.
 - For an **AWS managed key**, rotation is *automatic and fixed* (it cannot be turned off or have its period changed).
-- **Asymmetric keys, EXTERNAL (BYOK) keys, and CloudHSM keys cannot use automatic rotation.**
+- **Asymmetric keys, EXTERNAL (BYOK) keys, and CloudHSM keys cannot use scheduled automatic rotation.** Symmetric EXTERNAL (BYOK) keys, however, **can use on-demand rotation (`rotate-key-on-demand`)** to bring in newly-imported key material — it isn't on a schedule; you import new key material ahead of time (it sits in "Pending rotation" state) and a person triggers the rotation manually each time. The only keys with no rotation path at all, scheduled or on-demand, are asymmetric keys and CloudHSM keys.
 
 ```bash
 aws kms enable-key-rotation --key-id alias/app-data-key
@@ -270,7 +270,7 @@ aws kms list-key-rotations --key-id alias/app-data-key
 ```
 
 **Manual rotation**
-- Create a new KMS key and *update the alias to point to the new key*. Use it for keys that cannot use automatic rotation (asymmetric, BYOK) or when you want to change the key ID itself.
+- Create a new KMS key and *update the alias to point to the new key*. Use it for asymmetric keys, or when you want to change the key ID itself. (A symmetric EXTERNAL (BYOK) key can instead import new key material and use on-demand rotation, so creating a brand-new key isn't strictly required for it.)
 - Old data must be decrypted with the old key, so keep both keys. If you reference the key through an alias, new encryption goes to the new key.
 
 ```bash

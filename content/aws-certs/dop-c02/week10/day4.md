@@ -108,7 +108,7 @@ Launch(점진 노출, 위험 관리)와 Experiment(통계 비교, 가설 검증)
 
 > Evidently의 Experiment는 내부적으로 **베이지안 통계(Bayesian statistics)** 로 결과를 해석한다. 전통적 A/B 테스트는 빈도주의(frequentist) p-value와 고정 표본 크기를 쓰는데, 이는 "실험을 끝까지 돌리기 전에 들여다보면 안 된다"는 제약(peeking problem)이 있다. 베이지안 접근은 "treatment가 control보다 나을 확률"을 사후 분포로 계속 갱신하며 제공해, 실험 도중에도 "현재 treatment가 이길 확률 95%" 같은 직관적 판단을 준다. 이는 옵저버빌리티의 Anomaly Detection(Day 1)이 통계 모델을 쓰는 것과 같은 맥락 — AWS는 통계적 의사결정을 매니지드 서비스로 감싸 운영자가 통계 전문가가 아니어도 쓸 수 있게 한다. 단, A/B 실험의 함정(표본 크기 부족, 노출 편향, 다중 비교)은 도구가 자동으로 해결해주지 않으니 실험 설계 자체는 여전히 신중해야 한다.
 
-> ⚠️ **2024 deprecation**: Evidently는 사용 중단(deprecation)이 예고되어 신규 채택은 권장되지 않고, AWS AppConfig의 Feature Flag로 통합되는 방향이다. 그러나 시험에는 여전히 출제되므로 개념(Launch=점진 노출, Experiment=통계 비교)과 위치(A/B 실험 도구)는 알아야 한다. 실무에서 새로 만든다면 AppConfig Feature Flag로 점진 롤아웃을 하고 통계 분석은 별도로 붙이는 방향이 현재 흐름이다.
+> ⚠️ **서비스 종료**: Evidently는 2025년 10월 16일부로 **지원이 완전히 종료**됐다 — 그 이후로는 콘솔·리소스에 접근할 수 없다. AWS는 기능 플래그 출시를 AWS AppConfig로 옮기도록 안내했다. 그러나 시험에는 여전히 출제되므로 개념(Launch=점진 노출, Experiment=통계 비교)과 위치(A/B 실험 도구)는 알아야 한다. 실무에서 새로 만든다면 AppConfig Feature Flag로 점진 롤아웃을 하고 통계 분석은 별도로 붙이는 방향이 현재 흐름이다.
 
 ## 세 도구의 구분 — 시험의 핵심
 

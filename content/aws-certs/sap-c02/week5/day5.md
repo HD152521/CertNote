@@ -8,12 +8,14 @@ Week 5의 5일을 돌아보면 하나의 축이 관통한다. **글로벌 사용
 
 DR 전략의 숫자를 다시 본다. 암기가 아니라 "왜 이 숫자인가"를 이해해야 한다.
 
-| 전략 | RTO | RPO | 비용 비율 | 핵심 메커니즘 |
+| 전략 | RTO | RPO | 대기 리전에 드는 추가 비용(단일 리전 운영 비용 대비, 대략적인 감각) | 핵심 메커니즘 |
 |------|-----|-----|---------|-------------|
 | Backup & Restore | 수시간~수일 | 백업 주기 | ~5% | S3 스냅샷, 복원 시 EC2+RDS 프로비저닝 |
 | Pilot Light | 30분~2시간 | 분 단위 | ~15-25% | DB 복제 상시, 앱 서버는 AMI 대기 |
 | Warm Standby | 수분~30분 | 분 단위 | ~30-50% | 축소된 풀 스택 상시 운영 |
-| Active-Active | ~0 | ~0 | ~100%+ | 양 리전 동시 서빙 |
+| Active-Active | ~0 | ~0 | ~100%+(사실상 2배) | 양 리전 동시 서빙 |
+
+> Day 21(week5/day1)과 같은 표다. 숫자는 AWS 공식 고정값이 아니라 상대적 감각을 위한 근사치이며, 정확한 수치를 외우기보다 "오른쪽으로 갈수록 대기 리전을 더 많이 켜 두므로 비용도 늘어난다"는 방향성이 핵심이다.
 
 ### Aurora Global Database의 수학
 
@@ -21,20 +23,22 @@ Aurora Global Database는 Pilot Light과 Warm Standby 사이에 위치하는 DR 
 
 **RPO**: Aurora Global은 **비동기 복제**, Replication Lag은 일반적으로 **1초 미만**이다. 따라서 RPO ~ 1초. 다만 대규모 쓰기 폭풍(예: 배치 인서트 수백만 건)이 발생하면 Lag이 수초~수십초로 늘어날 수 있다.
 
-**RTO**: Managed Planned Failover와 Unplanned Failover의 차이가 있다.
-- **Managed Planned Failover** (계획된 전환): Aurora가 Secondary를 승격 전 Primary와 완전 동기화를 시도. RTO는 지원 버전에서 보통 30초 미만. 데이터 손실 없음
-- **Unplanned Failover** (Primary 리전 장애): Secondary 수동 승격 필요. `promote-read-replica-db-cluster` API 또는 콘솔. RTO 보통 몇 분(DB 승격) + 앱 재연결 시간
+**RTO**: Switchover(계획된 전환)와 Failover(비계획 전환)의 차이가 있다. 둘 다 2023년부터는 같은 `failover-global-cluster` API로 수행하고, **데이터 손실 허용 여부(`--allow-data-loss`)로 어느 쪽인지가 갈린다.**
+- **Switchover** (계획된 전환, `--allow-data-loss` 없음): Secondary를 승격 전 Primary와 완전 동기화를 시도. 데이터 손실 없음. RTO는 보통 수십 초~1분대.
+- **Failover** (비계획 전환, `--allow-data-loss` 지정): Primary 리전 장애로 동기화를 기다릴 수 없을 때, Replication Lag만큼의 데이터 손실을 감수하고 즉시 승격. RTO 보통 몇 분(DB 승격) + 앱 재연결 시간.
+- (참고) 2023년 8월 관리형 Failover가 나오기 전에는 Secondary를 Global Database에서 분리해 독립 클러스터로 승격하는 수동 방식(`promote-read-replica-db-cluster`)을 썼다 — 지금은 레거시 방식이다.
 
 ```bash
-# Aurora Global Unplanned Failover: Secondary를 새 Primary로 승격
-aws rds promote-read-replica-db-cluster \
-  --db-cluster-identifier secondary-cluster-ap-northeast-2 \
-  --region ap-northeast-2
+# Aurora Global Database Failover: Secondary를 새 Primary로 승격(데이터 손실 감수)
+aws rds failover-global-cluster \
+  --global-cluster-identifier my-global-cluster \
+  --target-db-cluster-identifier arn:aws:rds:ap-northeast-2:111122223333:cluster:secondary-cluster-ap-northeast-2 \
+  --allow-data-loss
 
-# 승격 후 앱의 연결 문자열을 Secondary 클러스터 엔드포인트로 변경
+# 승격 후 앱은 같은 글로벌 클러스터의 쓰기 엔드포인트를 그대로 쓴다(수동 연결 문자열 변경 불필요)
 ```
 
-**Replication Lag 모니터링**: `AuroraGlobalDBReplicationLag` CloudWatch 메트릭을 DR 판단 기준으로 사용한다. R53 ARC Safety Rule에서 이 메트릭을 조건으로 걸 수 있다 — "Lag > 5초이면 페일오버 금지".
+**Replication Lag 모니터링**: `AuroraGlobalDBReplicationLag` CloudWatch 메트릭을 DR 판단 기준으로 사용한다. 다만 R53 ARC Safety Rule 자체가 이 메트릭을 직접 조건으로 걸 수는 없다 — CloudWatch 알람이 Lambda로 별도의 Routing Control을 끄고, ARC의 Gating Rule이 그 Control을 게이트로 참조해야 "Lag > 5초이면 페일오버 금지"가 구현된다(아래 SafetyRule 절에서 자세히 다룬다).
 
 Aurora Global Database의 비동기 복제는 **WAL(Write-Ahead Logging)** 기반이다. PostgreSQL 호환 Aurora는 WAL 세그먼트를 Secondary 리전으로 스트리밍한다. 이 스트리밍은 Aurora Storage Layer에서 직접 이루어지므로 DB 엔진 레벨의 복제(binlog 기반 MySQL 복제)보다 오버헤드가 낮고, Lag도 짧다. Aurora Global Database의 1초 미만 Lag이 일반 RDS Cross-Region Read Replica(수 초~수십 초 Lag)보다 뛰어난 이유다.
 
@@ -44,16 +48,21 @@ Aurora Global Database의 비동기 복제는 **WAL(Write-Ahead Logging)** 기�
 
 ```
 R53 ARC SafetyRule 예시:
-MUST_EXIST: 전환 후에도 최소 1개 셀이 ACTIVE여야 한다
-            → 모든 트래픽이 차단되는 상황 방지
+ASSERTION RULE: 전환 후에도 최소 1개 셀의 Routing Control이 ON이어야 한다
+                → 모든 트래픽이 차단되는 상황 방지
 
-ASSERTION: Aurora Lag < 3초일 때만 전환 허용
-           → 데이터 손실 임계치 제어
+GATING RULE: "replication-healthy" Routing Control이 ON이어야만
+             failover용 Routing Control을 켤 수 있다
+             → 이 게이트용 Control은 ARC가 직접 보는 게 아니라, CloudWatch
+               알람(AuroraGlobalDBReplicationLag > 3초)이 Lambda를 거쳐
+               별도로 끄고 켜는 식으로 운영자가 직접 연결해 둔다
 ```
 
-SafetyRule은 **Gating Control** + **Assertion Control** 두 종류다:
-- Gating Control: 다른 Routing Control을 켜기/끄기 전에 평가되는 선제 조건
-- Assertion Control: 최소/최대 ACTIVE 상태를 보장하는 수량 기반 조건
+> **중요**: ARC SafetyRule 자체는 CloudWatch 지표를 직접 조건으로 걸 수 없다 — Routing Control의 ON/OFF 상태만 평가한다. "Lag이 크면 전환 금지"를 구현하려면, CloudWatch 알람이 Lambda를 통해 별도의 Routing Control(예: `replication-healthy`)을 끄도록 먼저 연결하고, 그 Control을 Gating Rule의 게이트로 사용해야 한다.
+
+SafetyRule은 **Gating Rule** + **Assertion Rule** 두 종류다:
+- Assertion Rule: 하나의 Routing Control 집합이 항상 특정 수량 조건(예: 최소 1개 ON)을 만족하도록 보장
+- Gating Rule: 게이트 역할의 Routing Control이 ON일 때만 대상 Routing Control들을 켤 수 있게 허용(선제 조건)
 
 Amazon 내부 시스템에서 나온 설계 원칙. 2019년 Amazon Shopping Cart 서비스가 자동 Failover로 인해 Secondary에 데이터 불일치가 발생했다. 이후 Amazon은 "DB Lag을 인간이 확인하고 안전 시 수동 전환"하는 원칙을 도입했고, 이것이 R53 ARC의 설계 철학이 됐다. ARC는 "자동화가 항상 옳지 않다"는 교훈의 산물이다.
 
@@ -91,7 +100,7 @@ Amazon 내부 시스템에서 나온 설계 원칙. 2019년 Amazon Shopping Cart
 
 소량 트래픽에서 AGA 고정비 $18이 부담될 수 있지만, 고정 IP와 패킷 레벨 전환이 필요하면 선택의 여지가 없다.
 
-> 🔍 **더 깊이**: CloudFront + AGA 조합 패턴. 고정 IP(AGA Anycast) + HTTP 캐싱(CloudFront)이 모두 필요한 경우, AGA를 앞단에 두고 CloudFront Origin으로 포워딩한다. 이 경우 AGA의 IP로 기업 방화벽을 화이트리스트하고, CloudFront에서 WAF·캐싱·Lambda@Edge를 처리한다. 이 패턴은 "고정 IP 기업 고객 + 퍼블릭 CDN"이 모두 필요한 하이브리드 SaaS에서 사용된다.
+> 🔍 **더 깊이**: CloudFront + AGA 조합 패턴. **AGA의 엔드포인트는 ALB·NLB·EC2·EIP뿐이라 CloudFront 배포를 AGA 뒤에 둘 수 없다**(AGA → CloudFront로 트래픽을 포워딩하는 구성은 불가능하다). 고정 IP(AGA)와 HTTP 캐싱(CloudFront)이 둘 다 필요하면, 같은 ALB를 **두 개의 병렬 입구**로 쓴다 — 기업 고객처럼 고정 IP 화이트리스트가 필요한 트래픽은 AGA를 거쳐 그 ALB로, 일반 공개 웹 트래픽은 CloudFront(오리진이 같은 ALB)를 거쳐 캐싱·WAF·Lambda@Edge를 받는다. 즉 AGA와 CloudFront는 같은 오리진을 공유하는 두 갈래 경로이지, 한쪽이 다른 쪽의 앞단이 되는 구조가 아니다.
 
 ## Route 53 Health Check 종합 정리
 
@@ -182,7 +191,7 @@ RTO ~0, 동시 서빙?
 엔드포인트 가속이 추가로 필요?
   HTTP + 캐시 + WAF → CloudFront
   UDP / 고정IP / DNS우회페일오버 → AGA
-  양쪽 다 → AGA 앞단 + CloudFront 뒷단
+  양쪽 다 → 같은 ALB를 오리진으로 공유하는 AGA·CloudFront 병렬 경로(AGA는 CloudFront를 엔드포인트로 가질 수 없음)
 
 리전 내 페일오버?
   HTTP 오류 기반 즉각 재시도 → CloudFront Origin Failover

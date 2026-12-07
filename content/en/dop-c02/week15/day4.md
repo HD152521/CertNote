@@ -76,7 +76,7 @@ Auto-response shines on security. Human reaction speed is too slow — credentia
 
 ## Human-Automation Handoff — When Auto Fails (20%)
 
-Goal was "80% auto-recover." Remaining 20% — auto-recovery failures, or too-risky to auto — human steps in via **Incident Manager.** Response Plan = Contacts + Escalation + Engagement. Incident fires pager, **AWS Chatbot auto-creates Slack/Teams channel.** Chatbot isn't just alerts; it runs **constrained IAM Role AWS CLI inside chat** — SRE diagnoses + acts without opening console. On incident close, **Post-Incident Analysis** template auto-drafts, enforcing blameless review.
+Goal was "80% auto-recover." Remaining 20% — auto-recovery failures, or too-risky to auto — human steps in via **Incident Manager** (closed to new customers since 2025-11-07; existing customers can keep using it). Response Plan = Contacts + Escalation + Engagement. Incident fires pager, **AWS Chatbot auto-creates Slack/Teams channel.** Chatbot isn't just alerts; it runs **constrained IAM Role AWS CLI inside chat** — SRE diagnoses + acts without opening console. On incident close, **Post-Incident Analysis** template auto-drafts, enforcing blameless review.
 
 > ⚠️ **Gotcha**: Auto-Role and Break-Glass Role must split. **Auto-Role** = pre-defined recovery actions only, least-privilege. **Break-Glass** = powerful emergency-human permissions, separate. If auto-automation touches Break-Glass, on auto-compromise that power becomes a weapon. All auto-repairs leave **CloudTrail trail**, SCP further gates auto-Role scope.
 

@@ -5,7 +5,7 @@
 - Encryption has two axes, **at rest (KMS)** and **in transit (TLS, between nodes)**, and regulatory scenarios almost always require both.
 - Three spots to memorize in a training job: `OutputDataConfig.KmsKeyId` (artifacts) · `ResourceConfig.VolumeKmsKeyId` (volumes) · `EnableInterContainerTrafficEncryption` (between nodes).
 - A **customer managed key (CMK)** controls access through a key policy and can be audited and even disabled via CloudTrail, making it the default in regulated environments.
-- KMS access must pass through **both the IAM policy and the key policy**. "I granted S3 permission but get Access Denied" is mostly a missing `kms:Decrypt`.
+- KMS access must be **allowed by the key policy**. If the default key policy (account-root delegation) is still in place, the execution role's IAM policy alone is enough; if that delegation statement was removed, or it's cross-account, the key policy must also name the role directly. "I granted S3 permission but get Access Denied" is mostly a missing `kms:Decrypt`.
 - Keep credentials out of code — if automatic rotation is needed use **Secrets Manager**; for simple configuration values or tokens use **Parameter Store (SecureString)**.
 
 ## Two Kinds of Encryption — At Rest vs. In Transit
@@ -100,7 +100,10 @@ Training container ──(1) s3:GetObject with the execution role──▶ S3 ob
                                                  KMS key
    Door A: IAM policy ── Does the execution role have kms:Decrypt attached?
    Door B: Key policy ── Does this key allow that role (or that account)?
-   → Both must pass to succeed. If either is blocked, AccessDeniedException (KMS denied it)
+   → If the key policy still has the account-root delegation statement,
+     passing Door A alone is enough; if that was removed or it's
+     cross-account, Door B must also pass separately.
+     If blocked, AccessDeniedException (KMS denied it)
 ```
 
 Door A — the execution role's IAM policy:
@@ -144,7 +147,7 @@ kms = boto3.client("kms")
 print(kms.describe_key(KeyId="alias/ml-artifacts")["KeyMetadata"]["KeyState"])  # Enabled / Disabled
 ```
 
-KMS access must pass "both doors" — the IAM policy (allow kms actions for the role) and the key policy (the key allows that role). If only one exists, it's denied. When S3 permissions are fine but reading encrypted data fails, it is almost always a KMS permission problem. On the exam, the answer to "I granted S3 access, so why doesn't it work" is very often a missing `kms:Decrypt`.
+KMS access ultimately comes down to **the key policy allowing it** — if the key policy still has its default (account-root delegation), the execution role's IAM policy (allowing the kms actions) alone is enough; if that delegation was removed, or it's cross-account, the key policy must also name the role directly. When S3 permissions are fine but reading encrypted data fails, it is almost always a KMS permission problem. On the exam, the answer to "I granted S3 access, so why doesn't it work" is very often a missing `kms:Decrypt`.
 
 ## Protecting S3 Data
 

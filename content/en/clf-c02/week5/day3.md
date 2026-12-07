@@ -38,6 +38,8 @@ Support plans are **subscribed to per AWS account**. You do not buy them service
 
 ## The Four Support Plans: Basic → Developer → Business → Enterprise
 
+> **Names are changing**: Since December 2025, AWS has been restructuring its support plan lineup. Developer, Business, and Enterprise On-Ramp are closed to new sign-ups (existing customers keep them until 2027-01-01), and the new lineup is **Basic, Business Support+, Enterprise Support, and Unified Operations**. The exam (CLF-C02) still tests the classic four-tier structure below (Basic/Developer/Business/Enterprise), so learn that framework here — just remember the names differ for any new contract you'd actually sign today.
+
 The higher up the support plans go, the faster the response and the deeper the help, and the cost rises accordingly.
 
 - **Basic**: Provided **free** to every account. Technical support cases are not allowed; only account and billing inquiries, documentation and forums, and some Trusted Advisor checks are available.

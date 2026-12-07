@@ -234,7 +234,7 @@ SQS 큐를 CMK로 암호화한 뒤 "SNS 구독이나 EventBridge 규칙에서 �
 - KMS가 새 키 자료를 만들고, *키 ID·ARN·별칭은 그대로 유지*된다. 과거 키 자료는 보관되어 *옛 데이터도 계속 복호화*된다.
 - 애플리케이션 변경이 전혀 필요 없다. 가장 운영 부담이 낮다.
 - **AWS managed key**는 회전이 *자동·고정*(끄거나 주기 변경 불가).
-- **비대칭 키·EXTERNAL(BYOK)·CloudHSM 키는 자동 회전 불가**.
+- **비대칭 키·EXTERNAL(BYOK)·CloudHSM 키는 예약된 자동 회전이 불가**. 다만 **EXTERNAL(BYOK) 대칭 키는 온디맨드 회전(`rotate-key-on-demand`)**으로 새로 가져온 키 재료를 넣을 수 있다 — 일정에 따라 자동으로 도는 게 아니라, 새 키 재료를 미리 가져와 둔("Pending rotation" 상태) 뒤 사람이 그때그때 1회 실행하는 방식이다. 예약·온디맨드 회전이 전혀 안 되는 건 비대칭 키와 CloudHSM 키뿐이다.
 
 ```bash
 aws kms enable-key-rotation --key-id alias/app-data-key
@@ -270,7 +270,7 @@ aws kms list-key-rotations --key-id alias/app-data-key
 ```
 
 **수동 회전(manual rotation)**
-- 새 KMS 키를 만들고 *별칭(alias)을 새 키로 갱신*한다. 자동 회전이 불가능한 키(비대칭·BYOK)나 키 ID 자체를 바꾸고 싶을 때.
+- 새 KMS 키를 만들고 *별칭(alias)을 새 키로 갱신*한다. 비대칭 키나 키 ID 자체를 바꾸고 싶을 때 쓴다. (EXTERNAL(BYOK) 대칭 키는 새 키 재료를 가져와 온디맨드 회전으로 처리할 수도 있어, 반드시 키를 새로 만들 필요는 없다.)
 - 옛 데이터는 옛 키로 복호화해야 하므로 두 키를 함께 유지한다. 별칭을 가리키게 하면 새 암호화는 새 키로 간다.
 
 ```bash

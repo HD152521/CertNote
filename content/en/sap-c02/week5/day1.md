@@ -23,12 +23,14 @@ There are four main reasons to choose multi-region. The first step in SAP scenar
 
 The difference between "memorizing" and "understanding" the 4 DR strategies becomes apparent in scenario variation questions. Think of each strategy's cost, RTO, and RPO as trade-off curves.
 
-| Strategy | RTO | RPO | Cost Index | Key Mechanism |
+| Strategy | RTO | RPO | Extra cost for the standby region (vs. running a single region alone, rough sense of scale) | Key Mechanism |
 |------|-----|-----|----------|------------|
-| **Backup & Restore** | Hours to days | Backup interval (hourly) | 1x | Store snapshots in S3, then restore |
-| **Pilot Light** | 30 minutes to 2 hours | Minutes | 3~5x | Keep only DB replication, turn off app servers |
-| **Warm Standby** | Minutes to 30 minutes | Minutes | 10~20x | Operate a scaled-down full stack continuously |
-| **Multi-Site Active-Active** | ~0 (immediate) | ~0 (real-time) | 50~100x | Both regions process traffic simultaneously |
+| **Backup & Restore** | Hours to days | Backup interval (hourly) | ~5% | Store snapshots in S3, then restore |
+| **Pilot Light** | 30 minutes to 2 hours | Minutes | ~15-25% | Keep only DB replication, turn off app servers |
+| **Warm Standby** | Minutes to 30 minutes | Minutes | ~30-50% | Operate a scaled-down full stack continuously |
+| **Multi-Site Active-Active** | ~0 (immediate) | ~0 (real-time) | ~100%+ (effectively double) | Both regions process traffic simultaneously |
+
+> These cost figures are not fixed numbers AWS publishes — they're a rough approximation to compare the strategies' relative scale (actual cost varies hugely by architecture). Don't memorize exact values; just remember the direction: the further right, the more of the standby region you keep running, so cost rises too.
 
 > 📚 **Case Study**: 2017 Amazon S3 us-east-1 outage. An AWS engineer mistakenly applied a maintenance script to a larger subsystem, causing rapid server reduction and S3 indexing service shutdown. Many services using S3 as Origin went down together. After this incident, AWS reemphasized Control Plane isolation and the Pilot Light pattern's importance. Lesson: storing everything in a single region means unexpected operational mistakes become total failures.
 

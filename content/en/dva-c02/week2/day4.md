@@ -92,26 +92,27 @@ This weighted forward is the heart of ALB-native Canary/Blue-Green deployment. C
 A target group is not just a list of backends — it holds a health state machine for each target.
 
 ```
-[Target lifecycle]
+[Target lifecycle] — official state values: initial | healthy | unhealthy | unhealthy.draining | draining | unused | unavailable
 
-  initial ──▶  registering ──▶  initial (health check starts)
-                                       │
-                                       ▼
-                               (health check every interval)
-                                       │
-                                       ├──▶ passes healthy threshold ──▶  healthy
-                                       └──▶ reaches unhealthy threshold ──▶ unhealthy
-                                                                          │
-                                                                          ▼
-                                                              deregistering (draining)
-                                                                          │
-                                                                          ▼
-                                                                       unused
+  (registered) ──▶  initial (first health checks in progress — "registering" is just a reason code inside this state, not a separate state)
+                │
+                ▼
+        (health check every interval)
+                │
+                ├──▶ passes healthy threshold ──▶  healthy
+                └──▶ reaches unhealthy threshold ──▶ unhealthy
+                                                     │
+                       (deregistration requested — both healthy and unhealthy targets land here)
+                                                     ▼
+                                                  draining (connection draining in progress)
+                                                     │
+                                                     ▼
+                                                  unused
 ```
 
 | Parameter | Default | Meaning |
 |---------|--------|--------|
-| `HealthCheckProtocol` | HTTP | HTTP/HTTPS/TCP |
+| `HealthCheckProtocol` | HTTP | **ALB supports only HTTP/HTTPS**; NLB additionally supports TCP |
 | `HealthCheckPath` | `/` | HTTP only |
 | `HealthCheckIntervalSeconds` | 30 | check interval |
 | `HealthCheckTimeoutSeconds` | 5 | response wait time |

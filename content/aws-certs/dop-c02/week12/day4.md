@@ -14,6 +14,8 @@
 
 ## AWS Chatbot — SNS와 채널 사이의 번역기
 
+**이름 변경**: AWS Chatbot은 2025년 2월 19일부터 **"Amazon Q Developer in chat applications"**로 이름이 바뀌었다(Slack/Teams에 다시 설치할 필요는 없고, 멘션도 `@aws`에서 `@Q`로 바뀐다). API·CLI 등 일부 문서는 아직 옛 이름을 쓴다. 시험에서도 두 이름이 혼용될 수 있어 이 글에서는 옛 이름 "Chatbot"을 그대로 쓴다.
+
 AWS Chatbot은 SNS 토픽과 Slack/Teams 채널을 잇는 관리형 다리다. 구조는 단순하다.
 
 ```
@@ -89,6 +91,8 @@ CodeStar Notifications는 내부적으로 EventBridge 이벤트를 받아 SNS를
 ## AWS Incident Manager — 비상 대응 체계를 코드로
 
 단순 알림을 넘어, Critical 인시던트는 **누구를 부르고, 응답이 없으면 누구로 넘기고, 무엇을 자동 실행하고, 전 과정을 어떻게 기록하는가**의 체계가 필요하다. AWS Systems Manager **Incident Manager**가 이를 관리형으로 제공한다.
+
+**현재 상태**: Incident Manager는 2025년 11월 7일부터 신규 고객 가입이 막혔다(기존 고객은 계속 사용 가능, 신규 기능 추가는 없음). AWS는 운영 이슈 관리에 Systems Manager **OpsCenter**를 대안으로 안내한다. 시험 범위에는 아직 Incident Manager로 남아있을 수 있어 개념은 그대로 둔다.
 
 | 구성 요소 | 역할 | 비유 |
 |----------|------|------|
