@@ -9233,7 +9233,7 @@
       },
       {
         "label": "D",
-        "text": "ps -l"
+        "text": "ps -l (PPID·우선순위 등을 보여주는 long 형식 출력)"
       }
     ],
     "answer": "B",
@@ -9260,7 +9260,7 @@
       },
       {
         "label": "D",
-        "text": "kill -9 1234"
+        "text": "kill -9 1234 (SIGKILL — 종료 핸들러 없이 즉시 강제 종료하는 시그널)"
       }
     ],
     "answer": "C",
@@ -9283,7 +9283,7 @@
       },
       {
         "label": "C",
-        "text": "chmod 754 report.txt"
+        "text": "chmod 754 report.txt (소유자 7·그룹 5·기타 4라는 절대 권한 숫자로 지정하는 방식)"
       },
       {
         "label": "D",
@@ -9333,7 +9333,7 @@
       },
       {
         "label": "B",
-        "text": "chmod 2777 /share"
+        "text": "chmod 2777 /share (앞자리 2는 그룹을 상속시키는 setgid 비트)"
       },
       {
         "label": "C",
@@ -9410,7 +9410,7 @@
     "choices": [
       {
         "label": "A",
-        "text": "useradd -m -g /bin/bash bob"
+        "text": "useradd -m -g /bin/bash bob (-g는 기본 그룹을 지정하는 옵션)"
       },
       {
         "label": "B",
@@ -9441,7 +9441,7 @@
       },
       {
         "label": "B",
-        "text": "chage -E 90 john"
+        "text": "chage -E 90 john (-E는 계정 만료일을 지정하는 옵션)"
       },
       {
         "label": "C",
@@ -9557,7 +9557,7 @@
       },
       {
         "label": "D",
-        "text": "myapp >> log.txt 2>1"
+        "text": "myapp >> log.txt 2>1 (2>1은 파일 이름이 '1'인 파일로 표준 에러를 보내는 표현)"
       }
     ],
     "answer": "B",
@@ -9626,7 +9626,7 @@
     "choices": [
       {
         "label": "A",
-        "text": "journalctl -k sshd"
+        "text": "journalctl -k sshd (-k는 커널 메시지만 출력하는 옵션)"
       },
       {
         "label": "B",
@@ -9684,7 +9684,7 @@
       },
       {
         "label": "B",
-        "text": "ping -t 4 192.168.1.10"
+        "text": "ping -t 4 192.168.1.10 (-t는 TTL 값을 지정하는 옵션)"
       },
       {
         "label": "C",
@@ -9715,7 +9715,7 @@
       },
       {
         "label": "C",
-        "text": "dig -x www.example.com"
+        "text": "dig -x www.example.com (-x는 IP를 도메인으로 바꾸는 역방향 조회 옵션)"
       },
       {
         "label": "D",
@@ -9746,7 +9746,7 @@
       },
       {
         "label": "D",
-        "text": "ss -ulnp"
+        "text": "ss -ulnp (UDP 소켓을 대상으로 LISTEN·숫자·프로세스 정보를 보여주는 조합)"
       }
     ],
     "answer": "C",
@@ -9761,7 +9761,7 @@
     "choices": [
       {
         "label": "A",
-        "text": "uname -m"
+        "text": "uname -m (머신 하드웨어 아키텍처를 출력하는 옵션)"
       },
       {
         "label": "B",
@@ -9796,7 +9796,7 @@
       },
       {
         "label": "C",
-        "text": "df -hi"
+        "text": "df -hi (파일 시스템의 inode 사용량을 보여주는 옵션)"
       },
       {
         "label": "D",
@@ -9819,7 +9819,7 @@
       },
       {
         "label": "B",
-        "text": "du -ah /var/log"
+        "text": "du -ah /var/log (디렉터리뿐 아니라 파일 단위까지 전부 표시하는 옵션)"
       },
       {
         "label": "C",
@@ -9846,7 +9846,7 @@
       },
       {
         "label": "B",
-        "text": "free -l"
+        "text": "free -l (낮은/높은 메모리 영역의 상세 사용량을 보여주는 옵션)"
       },
       {
         "label": "C",
@@ -9904,7 +9904,7 @@
       },
       {
         "label": "C",
-        "text": "chmod a-x script.sh"
+        "text": "chmod a-x script.sh (소유자·그룹·기타 모두의 실행 권한을 한꺼번에 조정하는 표현)"
       },
       {
         "label": "D",
@@ -9977,7 +9977,7 @@
     "choices": [
       {
         "label": "A",
-        "text": "chmod u+s shared"
+        "text": "chmod u+s shared (실행 파일에서 소유자 권한을 적용하는 setuid 비트를 설정하는 표현)"
       },
       {
         "label": "B",
@@ -10089,7 +10089,7 @@
       },
       {
         "label": "B",
-        "text": "usermod -g docker bob"
+        "text": "usermod -g docker bob (소문자 -g는 사용자의 기본(주) 그룹을 바꾸는 옵션)"
       },
       {
         "label": "C",
@@ -10197,7 +10197,7 @@
       },
       {
         "label": "B",
-        "text": "grep -l ERROR access.log"
+        "text": "grep -l ERROR access.log (일치하는 내용이 있는 파일의 이름만 보여주는 옵션)"
       },
       {
         "label": "C",
@@ -10561,6 +10561,411 @@
     ],
     "answer": "C",
     "explanation": "ip route get은 특정 목적지로 향하는 실제 선택 경로(출력 인터페이스, 게이트웨이, src 주소)를 계산해 보여준다. ip route show는 라우팅 테이블 항목을 나열할 뿐 단일 목적지의 선택 결과를 계산하지 않고, ip route add는 경로를 추가하며, ip route flush는 경로를 삭제하므로 조회 목적과 정반대다."
+  },
+  {
+    "id": "exam-linux-master-1-51",
+    "slug": "linux-master-1",
+    "domain": "파일 시스템 및 권한",
+    "number": 51,
+    "prompt": "새 디스크 /dev/sdb1을 LVM으로 구성해 100GB짜리 논리 볼륨을 쓰려 한다. pvcreate → vgcreate → lvcreate 순서로 이어지는 LVM 계층 구조의 순서로 옳은 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "물리 볼륨(PV) → 볼륨 그룹(VG) → 논리 볼륨(LV)"
+      },
+      {
+        "label": "B",
+        "text": "볼륨 그룹(VG) → 물리 볼륨(PV) → 논리 볼륨(LV) (그룹을 먼저 만들고 디스크를 나중에 편입)"
+      },
+      {
+        "label": "C",
+        "text": "논리 볼륨(LV) → 물리 볼륨(PV) → 볼륨 그룹(VG)"
+      },
+      {
+        "label": "D",
+        "text": "물리 볼륨(PV) → 논리 볼륨(LV) → 볼륨 그룹(VG)"
+      }
+    ],
+    "answer": "A",
+    "explanation": "LVM은 물리 디스크/파티션을 pvcreate로 PV(물리 볼륨)로 만들고, 여러 PV를 vgcreate로 묶어 VG(볼륨 그룹)라는 저장 공간 풀을 만든 뒤, 그 풀에서 lvcreate로 LV(논리 볼륨)를 잘라내 쓴다. VG를 PV보다 먼저 만들 수 없는 것은 VG가 PV들을 모아 만드는 상위 단위이기 때문이고, LV가 가장 먼저 오는 두 보기는 아직 존재하지 않는 VG·PV 위에 LV를 만든다는 모순이다."
+  },
+  {
+    "id": "exam-linux-master-1-52",
+    "slug": "linux-master-1",
+    "domain": "파일 시스템 및 권한",
+    "number": 52,
+    "prompt": "디스크 3개로 패리티 기반 중복성을 갖춘 RAID 5 배열을 mdadm으로 생성하려 한다. 가장 적합한 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "mdadm --create /dev/md0 --level=1 --raid-devices=3 /dev/sdb1 /dev/sdc1 /dev/sdd1 (미러링이라 패리티 없이 복제만 수행)"
+      },
+      {
+        "label": "B",
+        "text": "mdadm --create /dev/md0 --level=5 --raid-devices=3 /dev/sdb1 /dev/sdc1 /dev/sdd1"
+      },
+      {
+        "label": "C",
+        "text": "mdadm --create /dev/md0 --level=0 --raid-devices=2 /dev/sdb1 /dev/sdc1"
+      },
+      {
+        "label": "D",
+        "text": "mdadm --create /dev/md0 --level=5 --raid-devices=2 /dev/sdb1 /dev/sdc1"
+      }
+    ],
+    "answer": "B",
+    "explanation": "--level=5로 RAID 5(분산 패리티)를 지정하고 --raid-devices=3으로 실제 나열한 디스크 3개와 수를 맞춰야 한다. level=1은 미러링이라 패리티 방식이 아니고, level=0은 패리티·중복성이 전혀 없는 스트라이핑이며, RAID 5는 패리티 계산을 위해 최소 3개의 디스크가 필요하므로 --raid-devices=2로 디스크 2개만 지정한 조합은 구성 자체가 불가능하다."
+  },
+  {
+    "id": "exam-linux-master-1-53",
+    "slug": "linux-master-1",
+    "domain": "파일 시스템 및 권한",
+    "number": 53,
+    "prompt": "사용자별 디스크 사용량에 제한을 두는 쿼터를 설정한 뒤, 특정 사용자 jane의 쿼터 값(soft/hard limit)을 편집기로 직접 수정하려 한다. 가장 적합한 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "quotacheck -u jane"
+      },
+      {
+        "label": "B",
+        "text": "repquota -u jane"
+      },
+      {
+        "label": "C",
+        "text": "quotaon -u jane"
+      },
+      {
+        "label": "D",
+        "text": "edquota -u jane"
+      }
+    ],
+    "answer": "D",
+    "explanation": "edquota는 지정한 사용자의 쿼터 값을 편집기(vi 등)로 열어 soft/hard limit을 직접 고칠 수 있게 한다. quotacheck는 파일 시스템을 스캔해 쿼터 데이터베이스를 처음 만들거나 검증하는 명령이고, repquota는 현재 쿼터 사용 현황을 보고(출력)만 할 뿐 값을 고치지 않으며, quotaon은 이미 설정된 쿼터 기능을 켜는 명령이라 값 편집과는 역할이 다르다."
+  },
+  {
+    "id": "exam-linux-master-1-54",
+    "slug": "linux-master-1",
+    "domain": "리눅스 운영 및 관리",
+    "number": 54,
+    "prompt": "현재 커널에 적재된 모듈 목록을 확인한 뒤, 의존하는 다른 모듈까지 함께 고려해 새 모듈 하나를 적재하려 한다. 목록 확인과 적재에 각각 가장 적합한 명령 쌍은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "lsmod로 확인, insmod로 적재"
+      },
+      {
+        "label": "B",
+        "text": "modinfo로 확인, rmmod로 적재 (modinfo는 모듈의 버전·설명 등 메타데이터를 조회하는 명령)"
+      },
+      {
+        "label": "C",
+        "text": "lsmod로 확인, modprobe로 적재"
+      },
+      {
+        "label": "D",
+        "text": "modprobe로 확인, lsmod로 적재"
+      }
+    ],
+    "answer": "C",
+    "explanation": "lsmod는 현재 적재된 모듈 목록을 보여주고, modprobe는 의존 모듈까지 자동으로 찾아 함께 적재한다. modinfo는 모듈의 메타 정보(작성자·버전 등)를 보여줄 뿐 적재 목록이 아니고, rmmod는 모듈을 제거하는 명령이라 적재 용도가 아니며, modprobe는 목록 확인이 아니라 적재·제거를 담당하는 명령이라 역할이 뒤바뀌었다."
+  },
+  {
+    "id": "exam-linux-master-1-55",
+    "slug": "linux-master-1",
+    "domain": "리눅스 운영 및 관리",
+    "number": 55,
+    "prompt": "부팅 직후 하드웨어 인식 로그를 비롯한 커널 링 버퍼 메시지를 확인하려 한다. 가장 적합한 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "journalctl --user"
+      },
+      {
+        "label": "B",
+        "text": "dmesg"
+      },
+      {
+        "label": "C",
+        "text": "history"
+      },
+      {
+        "label": "D",
+        "text": "last"
+      }
+    ],
+    "answer": "B",
+    "explanation": "dmesg는 커널이 부팅 과정과 하드웨어 인식 중에 쌓은 링 버퍼 메시지를 출력한다. journalctl --user는 사용자 세션 서비스의 로그를 보여줘 커널 메시지와 범위가 다르고, history는 셸 명령 이력을, last는 로그인 기록을 보여줄 뿐 하드웨어·커널 메시지와는 무관하다."
+  },
+  {
+    "id": "exam-linux-master-1-56",
+    "slug": "linux-master-1",
+    "domain": "서비스 및 시스템 관리",
+    "number": 56,
+    "prompt": "프로세스가 종료됐지만 부모 프로세스가 wait()로 종료 상태를 거둬가지 않아 ps 출력에 <defunct>로 남아 있는 상태를 가리키는 용어는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "고아(orphan) 프로세스"
+      },
+      {
+        "label": "B",
+        "text": "데몬(daemon) 프로세스"
+      },
+      {
+        "label": "C",
+        "text": "포그라운드(foreground) 프로세스"
+      },
+      {
+        "label": "D",
+        "text": "좀비(zombie) 프로세스"
+      }
+    ],
+    "answer": "D",
+    "explanation": "좀비 프로세스는 실행은 끝났지만 부모가 종료 상태를 회수(wait)하지 않아 프로세스 테이블에 <defunct>로 남은 상태다. 고아 프로세스는 반대로 부모가 먼저 종료돼 자식이 init/systemd에 입양되는 경우를 가리키고, 데몬은 백그라운드에서 지속 실행되는 서비스 프로세스를, 포그라운드 프로세스는 터미널을 점유하며 실행 중인 프로세스를 뜻해 종료 후 상태와는 무관하다."
+  },
+  {
+    "id": "exam-linux-master-1-57",
+    "slug": "linux-master-1",
+    "domain": "서비스 및 시스템 관리",
+    "number": 57,
+    "prompt": "예전 SysV init 체계의 런레벨 3(텍스트 다중 사용자 모드)은 systemd 체계에서 어느 타깃에 대응하는가?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "rescue.target"
+      },
+      {
+        "label": "B",
+        "text": "graphical.target"
+      },
+      {
+        "label": "C",
+        "text": "multi-user.target"
+      },
+      {
+        "label": "D",
+        "text": "emergency.target (루트 파일 시스템도 마운트하지 않는 가장 낮은 단계의 응급 셸)"
+      }
+    ],
+    "answer": "C",
+    "explanation": "multi-user.target은 네트워킹을 포함한 텍스트 기반 다중 사용자 모드로, 옛 런레벨 3에 해당한다(runlevel3.target은 이 타깃의 별칭 링크다). rescue.target은 런레벨 1(단일 사용자) 수준의 최소 복구 모드이고, graphical.target은 GUI까지 올라가는 런레벨 5에 대응하며, emergency.target은 루트 파일 시스템조차 마운트하지 않는 가장 낮은 단계의 응급 셸이다."
+  },
+  {
+    "id": "exam-linux-master-1-58",
+    "slug": "linux-master-1",
+    "domain": "서비스 및 시스템 관리",
+    "number": 58,
+    "prompt": "dnf로 패키지 foo를 설치했다가 제거한 뒤, foo가 끌고 들어왔지만 지금은 다른 어떤 패키지도 필요로 하지 않는 의존 패키지들만 깔끔하게 정리하려 한다. 가장 적합한 명령은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "dnf remove foo"
+      },
+      {
+        "label": "B",
+        "text": "dnf clean all"
+      },
+      {
+        "label": "C",
+        "text": "dnf history undo foo"
+      },
+      {
+        "label": "D",
+        "text": "dnf autoremove"
+      }
+    ],
+    "answer": "D",
+    "explanation": "dnf autoremove는 foo처럼 특정 패키지를 지정하지 않고, 사용자가 직접 설치한 패키지의 의존성으로 들어왔다가 더는 어디서도 필요 없게 된 고아 패키지 전체를 찾아 정리한다. dnf remove foo는 foo 자체를 제거하는 명령이라 foo는 이미 제거된 상태에서는 쓸 수 없고, dnf clean all은 다운로드 캐시를 지울 뿐 설치된 패키지에는 손대지 않으며, dnf history undo는 특정 트랜잭션을 되돌리는 것이라 \"남은 의존 패키지 정리\"라는 목적과 다르다."
+  },
+  {
+    "id": "exam-linux-master-1-59",
+    "slug": "linux-master-1",
+    "domain": "서비스 및 시스템 관리",
+    "number": 59,
+    "prompt": "소스 코드로 배포된 프로그램을 설치하는 전통적 순서 './configure && make && make install'에서 각 단계의 역할로 옳은 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "configure는 컴파일, make는 환경 점검, make install은 설치 파일 복사"
+      },
+      {
+        "label": "B",
+        "text": "configure는 환경·의존성을 점검해 Makefile을 생성, make는 그 Makefile로 컴파일, make install은 결과물을 시스템 경로로 복사"
+      },
+      {
+        "label": "C",
+        "text": "세 단계 모두 같은 컴파일 작업을 반복해 오류를 줄이기 위한 절차"
+      },
+      {
+        "label": "D",
+        "text": "configure는 설치 파일 복사, make는 패키지 다운로드, make install은 환경 점검"
+      }
+    ],
+    "answer": "B",
+    "explanation": "configure 스크립트는 시스템 환경과 필요한 라이브러리 유무를 점검해 그 결과를 반영한 Makefile을 만들고, make는 그 Makefile의 규칙대로 소스를 빌드(컴파일)하며, make install은 빌드된 실행 파일·라이브러리를 /usr/local 등 시스템 경로로 복사해 설치를 마무리한다. 역할을 뒤바꾸거나 반복 작업으로 설명하거나 패키지 다운로드로 설명하는 나머지 보기는 이 표준 빌드 절차의 실제 동작과 맞지 않는다."
+  },
+  {
+    "id": "exam-linux-master-1-60",
+    "slug": "linux-master-1",
+    "domain": "셸 및 스크립트",
+    "number": 60,
+    "prompt": "셸 스크립트에서 변수 NAME이 비어 있는지(길이가 0인지) 검사하는 조건식으로 옳은 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "if [ -f \"$NAME\" ]; then"
+      },
+      {
+        "label": "B",
+        "text": "if [ -z \"$NAME\" ]; then"
+      },
+      {
+        "label": "C",
+        "text": "if [ -x \"$NAME\" ]; then"
+      },
+      {
+        "label": "D",
+        "text": "if [ -d \"$NAME\" ]; then (지정한 경로가 디렉터리 형태로 존재하는지를 검사하는 조건)"
+      }
+    ],
+    "answer": "B",
+    "explanation": "-z는 문자열 길이가 0이면(비어 있으면) 참이 되는 test 연산자다. -f는 대상이 일반 파일로 존재하는지, -x는 실행 권한이 있는지, -d는 디렉터리로 존재하는지를 검사해 모두 파일 속성 검사이지 변수 값이 비어 있는지와는 무관하다."
+  },
+  {
+    "id": "exam-linux-master-1-61",
+    "slug": "linux-master-1",
+    "domain": "네트워크 관리",
+    "number": 61,
+    "prompt": "BIND 네임서버의 존 파일에 있는 SOA 레코드에서, 2차(슬레이브) 네임서버가 영역이 바뀌었는지 판단하는 기준이 되는 필드는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "serial(일련번호)"
+      },
+      {
+        "label": "B",
+        "text": "TTL"
+      },
+      {
+        "label": "C",
+        "text": "refresh (2차 서버가 주 서버의 SOA를 다시 확인하는 주기를 초 단위로 지정하는 필드)"
+      },
+      {
+        "label": "D",
+        "text": "retry"
+      }
+    ],
+    "answer": "A",
+    "explanation": "serial은 존 파일이 바뀔 때마다 관리자가 올려 주는 버전 번호로, 2차 네임서버는 자신이 가진 값과 주 서버의 serial을 비교해 그보다 크면(=바뀌었으면) 영역 전송을 받는다. refresh는 그 비교를 몇 초마다 수행할지 정하는 주기이고, retry는 확인에 실패했을 때 재시도 간격이며, TTL은 레코드를 캐시에 얼마나 보관할지를 뜻해 모두 변경 여부 판단 기준인 serial과는 역할이 다르다."
+  },
+  {
+    "id": "exam-linux-master-1-62",
+    "slug": "linux-master-1",
+    "domain": "네트워크 관리",
+    "number": 62,
+    "prompt": "SSH로 root 계정이 비밀번호를 입력해 직접 로그인하는 것을 막으려 한다. /etc/ssh/sshd_config에서 수정해야 할 지시어는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "PasswordAuthentication"
+      },
+      {
+        "label": "B",
+        "text": "AllowUsers"
+      },
+      {
+        "label": "C",
+        "text": "PermitRootLogin"
+      },
+      {
+        "label": "D",
+        "text": "Port"
+      }
+    ],
+    "answer": "C",
+    "explanation": "PermitRootLogin이 root 계정의 SSH 직접 로그인 허용 여부(및 비밀번호 로그인 제한 등)를 결정하는 지시어다. PasswordAuthentication은 root를 포함한 전체 계정의 비밀번호 인증 자체를 켜고 끄는 더 넓은 범위의 설정이라 root만 막는 목적과는 다르고, AllowUsers는 로그인을 허용할 계정 목록을 지정하는 지시어이며, Port는 sshd가 대기할 포트 번호를 바꿀 뿐 로그인 주체와는 무관하다."
+  },
+  {
+    "id": "exam-linux-master-1-63",
+    "slug": "linux-master-1",
+    "domain": "네트워크 관리",
+    "number": 63,
+    "prompt": "CentOS/RHEL 계열에서 iptables 대신 기본 방화벽으로 쓰이며, 네트워크 신뢰도에 따라 'public'·'trusted'·'internal' 같은 영역(zone) 단위로 규칙을 관리하는 서비스는?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "SELinux"
+      },
+      {
+        "label": "B",
+        "text": "TCP Wrapper"
+      },
+      {
+        "label": "C",
+        "text": "nftables 커널 모듈"
+      },
+      {
+        "label": "D",
+        "text": "firewalld"
+      }
+    ],
+    "answer": "D",
+    "explanation": "firewalld는 인터페이스를 신뢰도별 영역(zone)에 묶어 영역 단위로 방화벽 규칙을 관리하는 동적 방화벽 서비스로, RHEL/CentOS 7 이후 iptables 서비스를 대신하는 기본값이다. SELinux는 방화벽이 아니라 강제적 접근 제어(MAC) 보안 체계이고, TCP Wrapper는 /etc/hosts.allow·deny로 일부 서비스의 접근을 제한하는 구식 메커니즘이며, nftables는 firewalld가 내부적으로 활용할 수 있는 커널 패킷 필터링 프레임워크일 뿐 zone 개념을 가진 사용자 도구 자체는 아니다."
+  },
+  {
+    "id": "exam-linux-master-1-64",
+    "slug": "linux-master-1",
+    "domain": "네트워크 관리",
+    "number": 64,
+    "prompt": "NFS 서버에서 /data 디렉터리를 192.168.1.0/24 네트워크에 읽기·쓰기로 공유하도록 등록하는 설정 파일은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "/etc/exports"
+      },
+      {
+        "label": "B",
+        "text": "/etc/samba/smb.conf"
+      },
+      {
+        "label": "C",
+        "text": "/etc/fstab"
+      },
+      {
+        "label": "D",
+        "text": "/etc/nfs.conf"
+      }
+    ],
+    "answer": "A",
+    "explanation": "/etc/exports에 \"경로 클라이언트(옵션)\" 형식으로 한 줄씩 적어 공유할 디렉터리와 대상·권한(rw 등)을 등록하고, exportfs -ra로 반영한다. smb.conf는 NFS가 아니라 Samba(윈도 공유) 설정 파일이고, /etc/fstab은 마운트할(가져올) 파일 시스템을 등록하는 클라이언트 쪽 파일이라 서버가 공유를 내보내는 설정과는 반대이며, /etc/nfs.conf는 NFS 데몬 자체의 전역 동작(포트, 스레드 수 등)을 다룰 뿐 어떤 디렉터리를 공유할지는 정의하지 않는다."
+  },
+  {
+    "id": "exam-linux-master-1-65",
+    "slug": "linux-master-1",
+    "domain": "네트워크 관리",
+    "number": 65,
+    "prompt": "Samba로 윈도 클라이언트에 디렉터리를 공유 이름 \"docs\"로 노출하려 한다. /etc/samba/smb.conf에 공유 하나를 정의하는 섹션 표기로 옳은 것은?",
+    "choices": [
+      {
+        "label": "A",
+        "text": "[global] 섹션 안에 공유 설정을 적는다 (global은 워크그룹명 등 서버 전역 설정 전용 섹션)"
+      },
+      {
+        "label": "B",
+        "text": "<docs> 섹션으로 공유를 정의한다"
+      },
+      {
+        "label": "C",
+        "text": "[docs] 섹션을 새로 만들고 그 안에 path 등 옵션을 적는다"
+      },
+      {
+        "label": "D",
+        "text": "/etc/exports에 docs 항목을 추가한다"
+      }
+    ],
+    "answer": "C",
+    "explanation": "smb.conf는 [공유이름] 형태의 섹션마다 path·writable·valid users 같은 옵션을 적어 공유 하나씩을 정의하므로, [docs] 섹션을 새로 만드는 것이 정확하다. [global] 섹션은 공유 하나가 아니라 서버 전역 설정(워크그룹명 등)을 담는 특수 섹션이고, 꺾쇠 괄호 <> 표기는 smb.conf 문법이 아니며, /etc/exports는 NFS 설정 파일이라 Samba 공유와는 무관하다."
   },
   {
     "id": "exam-linux-master-2-1",
