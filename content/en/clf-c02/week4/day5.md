@@ -79,6 +79,8 @@ Seen through this analogy, it's also natural why "you must not embed an access k
 | Macie | Discovering and classifying sensitive data (PII) in S3 |
 | Security Hub | Integrated dashboard for security results |
 
+![Incoming internet traffic is filtered by volume (Shield) and by content (WAF) in front of CloudFront/ALB before reaching the application](/diagrams/en/clf-c02-w4-edge-defense-layers.svg)
+
 Easily confused pairs:
 - **WAF vs Shield**: WAF is "request content (web attacks)," Shield is "traffic volume (DDoS)."
 - **GuardDuty vs Inspector**: GuardDuty is "malicious behavior happening now," Inspector is "weaknesses that make you easy to attack (vulnerabilities)."

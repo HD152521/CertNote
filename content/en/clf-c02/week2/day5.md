@@ -83,6 +83,8 @@ Another exam point for S3 is that **"even for the same file, you can place it in
 
 A VPC (Virtual Private Cloud) is **your own dedicated virtual network** that you create inside AWS. If we compare it to a house, it's a single home you've rented within the huge apartment complex called AWS, and inside it you divide the space into rooms (subnets) and install doors (security groups).
 
+![How public and private subnets inside a VPC connect to the outside through an internet gateway and NAT](/diagrams/en/clf-c02-w2-vpc-two-tier.svg)
+
 | Concept | Meaning |
 |------|------|
 | Subnet | A section into which a VPC is divided (public/private) |

@@ -57,6 +57,8 @@ Region                <- a geographic foothold around the world (Seoul, Tokyo, e
       └ Data center         <- the physical building that makes up an AZ
 ```
 
+![A Region contains several Availability Zones, each made up of data centers. Edge locations sit apart from Regions, scattered close to users](/diagrams/en/clf-c02-w1-region-az-edge.svg)
+
 On top of that come **edge locations** (caching and delivering content close to users, e.g., CloudFront).
 
 Services fall into two kinds.

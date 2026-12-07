@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t3 d3">
+<title id="t3">Artifact versus Audit Manager: which way the evidence flows</title>
+<desc id="d3">Artifact brings AWS's own audit reports and certificates (SOC, ISO, PCI DSS) to you for download. Audit Manager collects evidence about your own AWS usage so you can hand it to your auditor. Config records your resource configuration changes and Trusted Advisor checks your account against best practices.</desc>
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar3)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao3)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="30" y="40" width="150" height="70" rx="8" stroke="#f0a35e"/><text class="t" x="105" y="68" text-anchor="middle">AWS</text><text class="m" x="105" y="88" text-anchor="middle">SOC · ISO · PCI DSS</text>
+<rect class="box" x="300" y="40" width="160" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="380" y="68" text-anchor="middle">Artifact</text><text class="m" x="380" y="88" text-anchor="middle">download portal</text>
+<rect class="box" x="580" y="40" width="150" height="70" rx="8" stroke="#8ddb8c"/><text class="t" x="655" y="68" text-anchor="middle">You</text><text class="m" x="655" y="88" text-anchor="middle">report in hand</text>
+<line class="or" x1="180" y1="75" x2="296" y2="75"/><line class="go" x1="460" y1="75" x2="576" y2="75"/>
+<text class="m" x="240" y="64" text-anchor="middle">about AWS</text>
+<text class="t" x="380" y="30" text-anchor="middle" style="fill:#f0a35e">AWS to you</text>
+<rect class="box" x="30" y="170" width="150" height="70" rx="8" stroke="#8ddb8c"/><text class="t" x="105" y="198" text-anchor="middle">Your usage</text><text class="m" x="105" y="218" text-anchor="middle">your account</text>
+<rect class="box" x="300" y="170" width="160" height="70" rx="8" stroke="#6cb6ff"/><text class="t" x="380" y="198" text-anchor="middle">Audit Manager</text><text class="m" x="380" y="218" text-anchor="middle">collects evidence</text>
+<rect class="box" x="580" y="170" width="150" height="70" rx="8" stroke="#f0a35e"/><text class="t" x="655" y="198" text-anchor="middle">Auditor</text><text class="m" x="655" y="218" text-anchor="middle">you hand it over</text>
+<line class="go" x1="180" y1="205" x2="296" y2="205"/><line class="or" x1="460" y1="205" x2="576" y2="205"/>
+<text class="t" x="380" y="160" text-anchor="middle" style="fill:#6cb6ff">You to others</text>
+<text class="m" x="380" y="272" text-anchor="middle">Config = records changes to your resources · Trusted Advisor = checks your account</text>
+<text class="m" x="380" y="290" text-anchor="middle">Opposite directions: Artifact (AWS proof) vs Audit Manager (your proof)</text>
+</svg>

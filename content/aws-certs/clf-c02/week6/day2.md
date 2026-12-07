@@ -79,6 +79,8 @@
 | AWS Config | 리소스 구성 추적·규정 준수 |
 | CloudTrail | API 호출 감사 로그 |
 
+![GuardDuty는 활동 로그, Inspector는 소프트웨어 취약점, Macie는 S3 속 민감 데이터를 보고 결과가 Security Hub로 모인다](/diagrams/clf-c02-w4-detect-services.svg)
+
 "누가 무엇을 했는지(API 감사)"는 **CloudTrail**, "리소스가 규정을 지키는지 추적"은 **Config**, "성능/지표 모니터링"은 **CloudWatch**이다. 이 셋은 헷갈리기 쉬운 짝이다.
 
 #### 역할별로 묶어서 외우기

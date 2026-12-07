@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t8 d8">
+<title id="t8">CLF-C02 exam domain weights</title>
+<desc id="d8">The four CLF-C02 domains by weight: Cloud Concepts 24 percent, Security and Compliance 30 percent, Cloud Technology and Services 34 percent, Billing, Pricing and Support 12 percent. Technology and Security together make 64 percent.</desc>
+<defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ao8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar8)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao8)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<text class="m" x="30" y="30">share of the exam</text>
+<text class="t" x="30" y="66">D1  Cloud Concepts</text><rect x="300" y="48" width="163" height="26" rx="4" fill="#6cb6ff" fill-opacity=".55"/><text class="t" x="473" y="67">24%</text>
+<text class="t" x="30" y="108">D2  Security and Compliance</text><rect x="300" y="90" width="204" height="26" rx="4" fill="#f0a35e" fill-opacity=".6"/><text class="t" x="520" y="109">30%</text>
+<text class="t" x="30" y="150">D3  Cloud Technology and Services</text><rect x="300" y="132" width="231" height="26" rx="4" fill="#f0a35e" fill-opacity=".6"/><text class="t" x="545" y="151">34%</text>
+<text class="t" x="30" y="192">D4  Billing, Pricing, Support</text><rect x="300" y="174" width="82" height="26" rx="4" fill="#8ddb8c" fill-opacity=".6"/><text class="t" x="400" y="193">12%</text>
+<text class="m" x="380" y="238" text-anchor="middle">D2 + D3 = 64%</text>
+</svg>

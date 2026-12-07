@@ -67,6 +67,8 @@ Artifact는 이 과정을 **콘솔에서 클릭 몇 번**으로 줄였다. 필�
 | **Config** | 내 리소스의 설정 변경을 기록하고 규칙 위반을 찾아냄 | 내 리소스 |
 | **Trusted Advisor** | 비용·성능·보안 등 모범 사례 대비 점검 결과 제공 | 내 계정 전반 |
 
+![Artifact는 AWS의 증빙을 나에게 내려주고, Audit Manager는 내 사용 증적을 모아 감사관에게 내는 반대 방향의 도구다](/diagrams/clf-c02-w4-compliance-direction.svg)
+
 헷갈리기 쉬운 짝은 **Artifact와 Audit Manager**다. 방향이 반대라고 기억하면 쉽다 — Artifact는 **AWS가 나에게 주는** 증빙이고, Audit Manager는 **내가 남에게 낼** 증빙을 모아주는 도구다.
 
 ## 규정 준수 프로그램: AWS가 따르는 표준들

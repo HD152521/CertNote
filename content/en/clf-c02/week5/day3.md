@@ -136,6 +136,8 @@ Let us line up side by side the three things that learners mix up most often in 
 | **TAM** | **A person (always attached)** | Knows our environment and proposes first | **Enterprise only** |
 | **Trusted Advisor** | **A tool (automatic)** | Sweeps the environment and gives a list of improvements | All plans (scope differs) |
 
+![A support case and a TAM are people, while Trusted Advisor is an automatic checking tool](/diagrams/clf-c02-w5-human-vs-tool.svg)
+
 In one line: **a case is something we call, a TAM is a person at our side, and Trusted Advisor is a checker that runs on its own.**
 
 The response speed and depth of help you need is the tier of the plan. You start with free Basic; at the development stage you go to Developer, to protect production 24/7 you go to Business, and for a mission-critical environment that needs a dedicated person (TAM) and the shortest response you move up to Enterprise. A support plan is closer to insurance. If nothing happens it feels like a waste, but it pays for itself the one time a service stops in the middle of the night. So judge not by "do we need it right now?" but by "what do we lose when it stops?"

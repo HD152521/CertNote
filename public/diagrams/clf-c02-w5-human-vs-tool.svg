@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t6 d6">
+<title id="t6">Support case, TAM and Trusted Advisor: people versus tool</title>
+<desc id="d6">A support case is a person who answers when you ask. A TAM is a person who stays beside you and proposes improvements first. Trusted Advisor is an automatic tool that scans your environment and hands you a list of findings.</desc>
+<defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ao6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar6)}
+  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao6)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="30" y="30" width="220" height="150" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="140" y="58" text-anchor="middle">Support case</text><text class="m" x="140" y="80" text-anchor="middle">PERSON</text>
+<text class="m" x="140" y="112" text-anchor="middle">you ask</text><text class="m" x="140" y="132" text-anchor="middle">they answer</text>
+<text class="t" x="140" y="164" text-anchor="middle" style="fill:#6cb6ff">you call them</text>
+<rect class="box" x="270" y="30" width="220" height="150" rx="8" stroke="#f0a35e"/>
+<text class="t" x="380" y="58" text-anchor="middle">TAM</text><text class="m" x="380" y="80" text-anchor="middle">PERSON</text>
+<text class="m" x="380" y="112" text-anchor="middle">knows your environment</text><text class="m" x="380" y="132" text-anchor="middle">proposes first</text>
+<text class="t" x="380" y="164" text-anchor="middle" style="fill:#f0a35e">stays beside you</text>
+<rect class="box" x="510" y="30" width="220" height="150" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="620" y="58" text-anchor="middle">Trusted Advisor</text><text class="m" x="620" y="80" text-anchor="middle">TOOL</text>
+<text class="m" x="620" y="112" text-anchor="middle">scans automatically</text><text class="m" x="620" y="132" text-anchor="middle">hands you a findings list</text>
+<text class="t" x="620" y="164" text-anchor="middle" style="fill:#8ddb8c">runs on its own</text>
+<text class="m" x="380" y="216" text-anchor="middle">Who checks (a person, TAM) versus what checks (a tool, Trusted Advisor)</text>
+</svg>

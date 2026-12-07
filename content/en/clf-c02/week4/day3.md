@@ -67,6 +67,8 @@ When compliance comes up, a few services show up together. Their names all look 
 | **Config** | Records configuration changes to my resources and finds rule violations | My resources |
 | **Trusted Advisor** | Provides check results against best practices for cost, performance, security, and more | My account overall |
 
+![Artifact brings AWS evidence to you, while Audit Manager gathers your own usage evidence for an auditor: opposite directions](/diagrams/clf-c02-w4-compliance-direction.svg)
+
 The pair that is easiest to confuse is **Artifact and Audit Manager**. It is easy if you remember that the directions are opposite — Artifact is evidence **AWS gives to me**, and Audit Manager is a tool that gathers evidence **I will hand over to others**.
 
 ## Compliance Programs: The Standards AWS Follows

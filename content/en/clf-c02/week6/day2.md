@@ -79,6 +79,8 @@ The **principle of least privilege** is the opposite of "let's grant broadly fir
 | AWS Config | Tracking resource configuration, compliance |
 | CloudTrail | API call audit log |
 
+![GuardDuty inspects activity logs, Inspector inspects software vulnerabilities, Macie inspects sensitive data inside S3, and Security Hub gathers the results](/diagrams/en/clf-c02-w4-detect-services.svg)
+
 "Who did what (API auditing)" is **CloudTrail**, "tracking whether resources comply with rules" is **Config**, and "performance/metric monitoring" is **CloudWatch**. These three are an easily confused set.
 
 #### Memorizing by Grouping Them by Role
