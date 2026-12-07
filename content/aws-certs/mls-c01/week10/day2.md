@@ -100,6 +100,8 @@ client.put_scaling_policy(
 - **쿨다운**: ScaleOut은 짧게, ScaleIn은 길게 둔다. 트래픽이 출렁일 때 줄였다 늘렸다를 반복하는 **플래핑(flapping)**을 막기 위해서다. 위 예시는 ScaleOut 60초 / ScaleIn 300초.
 - **MinCapacity ≥ 1**: 절대 0으로 내려가지 않는다.
 
+![트래픽이 늘면 짧은 쿨다운으로 빠르게 늘리고, 줄 때는 긴 쿨다운으로 천천히 줄여 플래핑을 막는다.](/diagrams/mls-c01-w10-autoscale-cooldown.svg)
+
 ### 스케일링 지표 선택 기준
 
 | 무엇을 보고 싶은가 | 볼 지표 | 판단 |

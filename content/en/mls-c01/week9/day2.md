@@ -118,6 +118,8 @@ With the same 100 false alarms, ROC says "only 1% wrong"
 while PR says "100 of 160 alerts, 62.5%, are bogus."
 ```
 
+![In 1% positive data, the same 100 false alarms give an FPR of about 0.0101 but a precision of 0.375.](/diagrams/en/mls-c01-w9-roc-vs-pr-imbalance.svg)
+
 So for problems where positives are extremely rare, like fraud or disease, look at **PR AUC (Average Precision)** first.
 
 ### ROC vs PR Comparison Table

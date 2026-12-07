@@ -126,6 +126,8 @@ Glue의 DynamicFrame은 Spark DataFrame의 ML/ETL 친화 확장으로, 스키마
 - **핫 샤드(hot shard)**: PartitionKey가 한쪽으로 쏠리면 특정 샤드만 포화된다. 키 설계가 곧 처리량 설계다.
 - **용량 관리**: 프로비저닝 모드는 샤드 수를 직접 관리하고, on-demand 모드는 트래픽에 맞춰 자동 조절한다.
 
+![PartitionKey 는 같은 키를 같은 샤드로 보내 순서를 지키지만, 키가 한쪽으로 쏠리면 한 샤드만 포화되는 핫 샤드가 생긴다.](/diagrams/mls-c01-w1-kds-partitionkey.svg)
+
 ## 배치 학습 데이터 vs 스트리밍 학습 데이터
 
 ML 데이터 수집은 두 패턴으로 나뉜다.

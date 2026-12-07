@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="lecooldownt lecooldownd">
+<title id="lecooldownt">Auto Scaling cooldowns</title>
+<desc id="lecooldownd">When traffic rises the instance count scales out quickly with a short cooldown, and scales in slowly with a long cooldown to avoid flapping.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="280" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Target tracking keeps the metric on target; cooldowns stop flapping</text>
+<path d="M50 126L720 126" stroke="#768390" stroke-width="1.2" fill="none"/>
+<path d="M50 246L720 246" stroke="#768390" stroke-width="1.2" fill="none"/>
+<text class="m" x="50" y="52">Traffic</text>
+<text class="m" x="50" y="148">Instances</text>
+<path d="M50 110C150 108 200 104 250 100C290 70 330 66 380 70C430 74 470 96 520 108C580 114 640 112 720 112" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+<path d="M50 220H270V196H330V176H400V196H520V220H720" stroke="#8ddb8c" stroke-width="2.5" fill="none"/>
+<text class="m" x="300" y="238"></text>
+<text class="m" x="280" y="170" text-anchor="middle">scale out: short cooldown</text>
+<text class="m" x="560" y="190">scale in: long cooldown</text>
+<text class="m" x="720" y="246"></text>
+<text class="m" x="20" y="274">MinCapacity ≥ 1, so it never reaches 0. Default metric: SageMakerVariantInvocationsPerInstance</text>
+</svg>

@@ -147,6 +147,8 @@ Day 3에서 봤듯 시계열에 무작위 분할이나 일반 k-fold를 쓰면 �
 | **확장 윈도(expanding)** | 학습 구간을 늘려가며 다음 구간 평가 | 데이터를 모두 활용, 오래된 패턴도 반영 |
 | **이동 윈도(rolling/sliding)** | 고정 길이 학습 구간을 앞으로 밀며 평가 | 최근 패턴 위주, 분포 변화에 대응 |
 
+![확장 윈도는 학습 구간이 계속 늘고 이동 윈도는 고정 길이 구간이 앞으로 밀리며, 둘 다 검증은 학습 바로 다음 구간이다.](/diagrams/mls-c01-w5-expanding-vs-rolling.svg)
+
 scikit-learn의 `TimeSeriesSplit`이 이 forward-chaining을 구현한다. 각 분할에서 **학습은 항상 검증보다 과거**다.
 
 ```

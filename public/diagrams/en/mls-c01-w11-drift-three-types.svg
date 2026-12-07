@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="threetypest threetypesd">
+<title id="threetypest">Data, concept and label drift</title>
+<desc id="threetypesd">Data drift changes the input distribution, concept drift the link between input and answer, and label drift the answer share; only data drift can be detected without labels.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Three kinds of drift: what changes</text>
+<rect x="20" y="44" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="267" y="44" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="514" y="44" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="30" y="64">Data drift</text>
+<text class="t" x="277" y="64">Concept drift</text>
+<text class="t" x="524" y="64">Label drift</text>
+<path d="M50 158C65 100 85 100 100 158" stroke="#768390" stroke-width="2" fill="none"/>
+<path d="M105 158C120 100 140 100 155 158" stroke="#f0a35e" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+<path d="M40 158L230 158" stroke="#768390" stroke-width="1.2" fill="none"/>
+<text class="m" x="30" y="180">input distribution moves</text>
+<circle cx="290" cy="110" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="305" cy="125" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="320" cy="105" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="298" cy="140" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="330" cy="135" r="4" fill="#6cb6ff" stroke="none"/>
+<circle cx="405" cy="120" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="420" cy="105" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="435" cy="135" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="410" cy="145" r="4" fill="#f0a35e" stroke="none"/>
+<circle cx="440" cy="110" r="4" fill="#f0a35e" stroke="none"/>
+<path d="M368 84L368 160" stroke="#768390" stroke-width="1.8" fill="none" stroke-dasharray="4 3"/>
+<path d="M340 84L396 160" stroke="#f0a35e" stroke-width="2" fill="none"/>
+<text class="m" x="277" y="180">input→answer link changes</text>
+<rect x="550" y="100" width="18" height="60" rx="3" fill="#6cb6ff" stroke="#243a52" stroke-width="1.5" />
+<rect x="572" y="156" width="18" height="4" rx="3" fill="#8ddb8c" stroke="#2c4a35" stroke-width="1.5" />
+<text class="m" x="571" y="92" text-anchor="middle">0.5%</text>
+<rect x="640" y="100" width="18" height="60" rx="3" fill="#6cb6ff" stroke="#243a52" stroke-width="1.5" />
+<rect x="662" y="124" width="18" height="36" rx="3" fill="#8ddb8c" stroke="#2c4a35" stroke-width="1.5" />
+<text class="m" x="671" y="116" text-anchor="middle">3%</text>
+<text class="m" x="524" y="180">answer share P(Y) changes</text>
+<rect x="20" y="206" width="226" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="133" y="228.0" text-anchor="middle" style="fill:#8ddb8c">No labels needed</text>
+<rect x="267" y="206" width="226" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="380" y="228.0" text-anchor="middle" style="fill:#f0a35e">Labels needed (hardest)</text>
+<rect x="514" y="206" width="226" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="627" y="228.0" text-anchor="middle" style="fill:#f0a35e">Labels needed</text>
+<text class="m" x="20" y="266">If labels arrive late, watch label-free input statistics first.</text>
+</svg>

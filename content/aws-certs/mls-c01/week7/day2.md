@@ -132,6 +132,8 @@ CNN 응용을 정확히 구분하는 것이 시험의 핵심이다.
 | **객체 탐지** | 여러 객체의 클래스 + 바운딩 박스 | "어디에, 무엇이, 몇 개?" | **SSD**, **YOLO**, Faster R-CNN | **Object Detection** |
 | **시맨틱 세그멘테이션** | 픽셀 단위 클래스 | "각 픽셀은 어떤 객체인가?" | U-Net, FCN | **Semantic Segmentation** |
 
+![분류는 이미지당 레이블, 탐지는 객체별 클래스와 바운딩 박스, 세그멘테이션은 픽셀마다 클래스를 출력한다.](/diagrams/mls-c01-w7-classify-detect-segment.svg)
+
 > ⚠️ **함정**: "몇 개가 어디에 있는지"는 탐지, "픽셀 단위로 영역을 구분"은 세그멘테이션이다. 지문의 동사 하나("count/locate" vs "pixel-level")가 정답을 가른다.
 
 ## SageMaker 빌트인과 데이터 포맷

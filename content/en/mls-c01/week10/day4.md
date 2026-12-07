@@ -92,6 +92,8 @@ v2 5% → (check metrics) → 25% → 50% → 100%
 | `Canary` | A small batch first → if healthy, the rest all at once | Limits initial risk to a small amount |
 | `Linear` | Increase by a fixed percentage at each interval | Gentle and predictable. The total cutover time is the longest |
 
+![All-at-once shifts everything at once, Canary sends a small batch first and then the rest, and Linear raises the share by a fixed step at each interval.](/diagrams/en/mls-c01-w10-traffic-shift-modes.svg)
+
 ## Shadow Deployment: Validation with Zero Risk
 
 Requests are sent to **both the old and new versions, but the only response returned to the user is the old version's**. The new version's output remains only in the logs.

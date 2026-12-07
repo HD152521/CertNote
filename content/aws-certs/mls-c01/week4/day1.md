@@ -90,6 +90,8 @@ print("설명 분산 비율:", pca.explained_variance_ratio_.cumsum())
 | 스크리 플롯 팔꿈치 | 고유값(설명 분산)이 급감하는 지점 | 곡선이 꺾이는 elbow |
 | 후속 모델 성능 | k를 바꿔가며 교차검증 점수 비교 | 비용은 크지만 가장 실용적 |
 
+![스크리 플롯의 팔꿈치와 누적 설명 분산이 목표치를 넘는 최소 k 로 주성분 개수를 고른다.](/diagrams/mls-c01-w4-pca-scree-k.svg)
+
 적절한 k는 **스크리 플롯(scree plot)**이나 누적 설명 분산 곡선의 팔꿈치(elbow)로 고른다.
 
 PCA는 데이터 공분산 행렬의 고유분해(eigendecomposition)와 동치다. 고유벡터가 주성분 방향, 고유값이 그 방향의 분산이다. 따라서 "설명 분산 비율"은 곧 각 고유값을 전체 고유값 합으로 나눈 값이다. 특이값 분해(SVD)로도 같은 결과를 얻으며, scikit-learn과 SageMaker는 대규모 데이터에서 randomized SVD를 사용해 효율을 높인다.

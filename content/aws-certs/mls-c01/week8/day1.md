@@ -128,6 +128,8 @@ File 모드는 다운로드가 끝나야 학습이 시작되므로 테라바이�
 - **데이터 병렬(Data Parallel)**: 같은 모델 복제본을 여러 디바이스에 두고, 데이터 배치를 나눠 처리한 뒤 그래디언트를 합친다. SageMaker Distributed Data Parallel(SMDDP)이 AllReduce를 최적화한다.
 - **모델 병렬(Model Parallel)**: 모델 자체가 한 디바이스 메모리에 안 들어갈 때 레이어/텐서를 여러 디바이스로 쪼갠다. SageMaker Distributed Model Parallel(SMP).
 
+![데이터 병렬은 같은 모델 복제본에 배치를 나눠 처리하고 그래디언트를 합치며, 모델 병렬은 모델 자체를 여러 디바이스에 쪼갠다.](/diagrams/mls-c01-w8-data-vs-model-parallel.svg)
+
 ```python
 est = Estimator(
     image_uri=img, role=role,

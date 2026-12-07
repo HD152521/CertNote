@@ -111,6 +111,8 @@ The decisive difference between scaling and transformation is **whether the shap
 
 **The key distinction: linear scaling (standardization, Min-Max) does not change the shape.** Skewness remains as it was. Reducing skewness itself requires a **nonlinear transformation such as log or Box-Cox**.
 
+![Standardization keeps the shape and only moves the scale, while a log transform shrinks the right tail toward symmetry.](/diagrams/en/mls-c01-w5-log-vs-standardize.svg)
+
 ### Transformation Technique Selection Table
 
 | Technique | Method | Distribution shape | Requirement | Typical use | Caution |

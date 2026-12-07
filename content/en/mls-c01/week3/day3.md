@@ -53,6 +53,8 @@ df["hour_cos"] = np.cos(2 * np.pi * df["hour"] / 24)
                      12:00
 ```
 
+![As integers 23h and 0h look far apart, but on the unit circle with sine and cosine they become neighbours.](/diagrams/en/mls-c01-w3-cyclic-hour.svg)
+
 The essence of sine/cosine encoding is to "**preserve periodic distance**." When you map hours as angles on the unit circle, 23:00 (345°) and 00:00 (0°) become adjacent on the circle, so the model treats them as close. Using sine alone creates ambiguity (12:00 and 00:00 get the same value), so sine and cosine must be used together for all 24 hours to have unique (x, y) coordinates. This technique applies to every cyclical variable, such as day of week and month.
 
 ### Features Specific to Time Series

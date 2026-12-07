@@ -113,6 +113,8 @@ Endpoint latency, error rate            → CloudWatch Metrics
 "User alice called DeleteEndpoint at 3:14 UTC" → CloudTrail
 ```
 
+![CloudWatch is for debugging performance, while CloudTrail audits who called which API.](/diagrams/en/mls-c01-w11-cloudwatch-vs-cloudtrail.svg)
+
 ### Where Logs and Metrics Go
 
 | Signal | Destination | Typical items |

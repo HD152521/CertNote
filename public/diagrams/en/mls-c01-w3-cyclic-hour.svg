@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="cyclichourt cyclichourd">
+<title id="cyclichourt">Cyclic encoding of the hour</title>
+<desc id="cyclichourd">As integers, 23h and 0h look 23 apart; mapped onto the unit circle with sine and cosine they become neighbours.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Integer encoding</text>
+<text class="t" x="400" y="34">Sine/cosine encoding</text>
+<path d="M40 110L360 110" stroke="#768390" stroke-width="2" fill="none"/>
+<circle cx="40" cy="110" r="3.5" fill="#f0a35e" stroke="none"/>
+<circle cx="53.91304347826087" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="67.82608695652173" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="81.73913043478261" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="95.65217391304347" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="109.56521739130434" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="123.47826086956522" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="137.39130434782606" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="151.30434782608694" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="165.2173913043478" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="179.1304347826087" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="193.04347826086956" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="206.95652173913044" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="220.8695652173913" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="234.78260869565216" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="248.69565217391303" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="262.6086956521739" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="276.52173913043475" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="290.4347826086956" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="304.3478260869565" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="318.2608695652174" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="332.17391304347825" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="346.0869565217391" cy="110" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="360" cy="110" r="3.5" fill="#f0a35e" stroke="none"/>
+<text class="m" x="40" y="134" text-anchor="middle">0h</text>
+<text class="m" x="360" y="134" text-anchor="middle">23h</text>
+<path d="M40 160H360" stroke="#f0a35e" stroke-width="1.8" fill="none"/>
+<text class="m" x="200" y="182" text-anchor="middle">23h and 0h look 23 apart (really 1 hour)</text>
+<circle cx="570" cy="120" r="64" fill="none" stroke="#444c56" stroke-width="1.5"/>
+<circle cx="570" cy="56" r="3.5" fill="#f0a35e" stroke="none"/>
+<circle cx="586.6" cy="58.2" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="602" cy="64.6" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="615.3" cy="74.7" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="625.4" cy="88" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="631.8" cy="103.4" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="634" cy="120" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="631.8" cy="136.6" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="625.4" cy="152" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="615.3" cy="165.3" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="602" cy="175.4" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="586.6" cy="181.8" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="570" cy="184" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="553.4" cy="181.8" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="538" cy="175.4" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="524.7" cy="165.3" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="514.6" cy="152" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="508.2" cy="136.6" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="506" cy="120" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="508.2" cy="103.4" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="514.6" cy="88" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="524.7" cy="74.7" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="538" cy="64.6" r="3.5" fill="#768390" stroke="none"/>
+<circle cx="553.4" cy="58.2" r="3.5" fill="#f0a35e" stroke="none"/>
+<text class="m" x="570" y="46" text-anchor="middle">0h</text>
+<text class="m" x="570" y="202" text-anchor="middle">12h</text>
+<text class="m" x="642" y="124">6h</text>
+<text class="m" x="498" y="124" text-anchor="end">18h</text>
+<text class="m" x="550" y="58" text-anchor="end">23h</text>
+<text class="m" x="570" y="124" text-anchor="middle">23h next to 0h</text>
+<text class="m" x="400" y="230">hour_sin = sin(2π · hour / 24)</text>
+<text class="m" x="400" y="250">hour_cos = cos(2π · hour / 24)</text>
+<text class="m" x="20" y="250">The point is to preserve cyclic distance.</text>
+</svg>

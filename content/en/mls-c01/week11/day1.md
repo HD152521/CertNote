@@ -37,6 +37,8 @@ There is one key constraint. **Ground truth arrives late or never arrives at all
  → detectable w/o labels   → invisible w/o labels     → readjust the threshold
 ```
 
+![Data drift changes the input distribution, concept drift the link between input and answer, and label drift the answer share.](/diagrams/en/mls-c01-w11-drift-three-types.svg)
+
 The answer to "Performance is dropping but labels arrive late. What do we watch?" is **label-free input statistics**. Drift in X is only an early-warning indicator of performance degradation and causation is not guaranteed, but it is the only signal you can act on today. Concept drift is the most dangerous, yet it cannot be observed without labels.
 
 ## The Four SageMaker Model Monitor Monitors

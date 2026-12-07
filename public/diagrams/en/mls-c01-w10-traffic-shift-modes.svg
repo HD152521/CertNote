@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="shiftmodest shiftmodesd">
+<title id="shiftmodest">Traffic shifting modes compared</title>
+<desc id="shiftmodesd">All-at-once shifts everything at once, Canary sends a small batch first and then the rest, and Linear raises traffic by a fixed step at each interval.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Three traffic-shifting modes of deployment guardrails</text>
+<rect x="20" y="48" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="30" y="68">All-at-once</text>
+<g transform="translate(30,82)"><path d="M0 0V110H206" stroke="#768390" fill="none"/><path d="M16 110H110V20H206" stroke="#f0a35e" stroke-width="2.5" fill="none"/></g>
+<rect x="267" y="48" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="277" y="68">Canary</text>
+<g transform="translate(277,82)"><path d="M0 0V110H206" stroke="#768390" fill="none"/><path d="M16 110H70V86H130V20H206" stroke="#6cb6ff" stroke-width="2.5" fill="none"/></g>
+<rect x="514" y="48" width="226" height="146" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="524" y="68">Linear</text>
+<g transform="translate(524,82)"><path d="M0 0V110H206" stroke="#768390" fill="none"/><path d="M16 110H50V80H100V50H150V20H206" stroke="#8ddb8c" stroke-width="2.5" fill="none"/></g>
+<text class="m" x="20" y="214">Vertical: share of traffic to the new version. Horizontal: time.</text>
+<text class="m" x="20" y="236">All at once · small batch first, then the rest · fixed step at each interval</text>
+<text class="m" x="20" y="256">A CloudWatch alarm can trigger an automatic rollback to the old version.</text>
+</svg>

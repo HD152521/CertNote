@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="lueetlflowt lueetlflowd">
+<title id="lueetlflowt">Glue ETL 흐름</title>
+<desc id="lueetlflowd">크롤러가 S3 원시 데이터의 스키마를 Data Catalog 에 등록하면 ETL 작업이 카탈로그에서 읽어 변환한 뒤 학습용 Parquet 으로 S3 에 적재한다.</desc>
+<defs><marker id="lueetlflow6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">S3 원시 데이터에서 학습용 데이터까지</text>
+<rect x="20" y="56" width="124.8" height="76" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="82.4" y="98.0" text-anchor="middle">S3 원시 데이터</text>
+<path d="M147.8 94H165.8" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#lueetlflow6cb6ff)"/>
+<rect x="168.8" y="56" width="124.8" height="76" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="231.20000000000002" y="89.5" text-anchor="middle" style="fill:#6cb6ff">Crawler</text>
+<text class="m" x="231.20000000000002" y="106.5" text-anchor="middle">스키마 추론</text>
+<path d="M296.6 94H314.6" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#lueetlflow6cb6ff)"/>
+<rect x="317.6" y="56" width="124.8" height="76" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="380" y="89.5" text-anchor="middle" style="fill:#6cb6ff">Data Catalog</text>
+<text class="m" x="380" y="106.5" text-anchor="middle">스키마·위치</text>
+<path d="M445.4 94H463.4" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#lueetlflow6cb6ff)"/>
+<rect x="466.40000000000003" y="56" width="124.8" height="76" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="528.8000000000001" y="89.5" text-anchor="middle" style="fill:#f0a35e">ETL Job</text>
+<text class="m" x="528.8000000000001" y="106.5" text-anchor="middle">Spark</text>
+<path d="M594.2 94H612.2" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#lueetlflow6cb6ff)"/>
+<rect x="615.2" y="56" width="124.8" height="76" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="677.6" y="89.5" text-anchor="middle" style="fill:#8ddb8c">S3 Parquet</text>
+<text class="m" x="677.6" y="106.5" text-anchor="middle">학습용</text>
+<rect x="20" y="150" width="720" height="40" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="380" y="174.0" text-anchor="middle">ETL Job = 카탈로그에서 읽기(Extract) → 결측 제거·컬럼 매핑(Transform) → Parquet 적재(Load)</text>
+<text class="m" x="20" y="222">Data Catalog 는 Athena · EMR · Redshift Spectrum 이 함께 쓰는 중앙 메타데이터 저장소다.</text>
+<text class="m" x="20" y="244">통계량(평균 등)은 학습 데이터에서만 산출해야 한다.</text>
+</svg>

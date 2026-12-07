@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="ratecurvest ratecurvesd">
+<title id="ratecurvest">학습률에 따른 손실 곡선</title>
+<desc id="ratecurvesd">학습률이 너무 크면 손실이 진동하거나 발산하고, 적정하면 빠르게 내려가 안정되며, 너무 작으면 매우 느리게 줄어든다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="44" width="226" height="136" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<path d="M34 60L34 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<path d="M34 170L232 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<rect x="267" y="44" width="226" height="136" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<path d="M281 60L281 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<path d="M281 170L479 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<rect x="514" y="44" width="226" height="136" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<path d="M528 60L528 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<path d="M528 170L726 170" stroke="#768390" stroke-width="1.2" fill="none"/>
+<text class="t" x="20" y="30">너무 큼</text>
+<text class="t" x="267" y="30">적정</text>
+<text class="t" x="514" y="30">너무 작음</text>
+<path d="M34 115L53.6 82L73.2 142.5L92.8 71L112.4 148L132 65.5L151.6 126L171.2 60L190.8 104" stroke="#f0a35e" stroke-width="2" fill="none"/>
+<path d="M281 65.5L300.6 93L320.2 120.5L349.6 142.5L388.8 154.6L437.8 162.3L477 164.5" stroke="#8ddb8c" stroke-width="2.5" fill="none"/>
+<path d="M528 65.5L586.8 73.2L645.6 82L724 93" stroke="#6cb6ff" stroke-width="2.5" fill="none"/>
+<text class="m" x="20" y="204">손실이 진동·발산 (NaN)</text>
+<text class="m" x="267" y="204">빠르게 내려가 안정</text>
+<text class="m" x="514" y="204">수렴이 매우 느림</text>
+<text class="m" x="20" y="236">세로축은 손실(위가 큼), 가로축은 에폭이다.</text>
+</svg>

@@ -147,6 +147,8 @@ As we saw on Day 3, using a random split or ordinary k-fold on a time series lea
 | **Expanding window** | Extend the training period while evaluating the next period | Uses all data, reflects older patterns too |
 | **Rolling / sliding window** | Slide a fixed-length training period forward while evaluating | Focuses on recent patterns, copes with distribution shift |
 
+![An expanding window keeps growing the training span while a rolling window slides a fixed-length span, and both validate on the span right after.](/diagrams/en/mls-c01-w5-expanding-vs-rolling.svg)
+
 scikit-learn's `TimeSeriesSplit` implements this forward-chaining. In every split, **training is always earlier than validation**.
 
 ```

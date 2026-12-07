@@ -118,6 +118,8 @@ PR  쪽:  Precision = TP / (TP + FP) = 60 / 160 = 0.375  ← 즉시 무너진다
 PR은 "경보 160건 중 100건, 62.5%가 헛것"이라고 말한다.
 ```
 
+![양성 1% 데이터에서 같은 오탐 100건이 FPR 로는 약 0.0101 이지만 정밀도로는 0.375 로 바로 드러난다.](/diagrams/mls-c01-w9-roc-vs-pr-imbalance.svg)
+
 따라서 사기·질병처럼 양성이 극히 드문 문제에서는 **PR AUC(Average Precision)**를 우선 본다.
 
 ### ROC vs PR 비교표

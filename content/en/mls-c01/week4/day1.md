@@ -90,6 +90,8 @@ If you pass a 0–1 ratio to `n_components` instead of an integer, it automatica
 | Scree plot elbow | The point where the eigenvalue (explained variance) drops sharply | The elbow where the curve bends |
 | Downstream model performance | Compare cross-validation scores while varying k | Costly, but the most practical |
 
+![The number of components k is chosen at the scree-plot elbow or where cumulative explained variance first passes the target.](/diagrams/en/mls-c01-w4-pca-scree-k.svg)
+
 Choose an appropriate k from the **scree plot** or the elbow of the cumulative explained variance curve.
 
 PCA is equivalent to an eigendecomposition of the data's covariance matrix. The eigenvectors are the principal component directions, and the eigenvalues are the variance in those directions. So the "explained variance ratio" is simply each eigenvalue divided by the sum of all eigenvalues. Singular value decomposition (SVD) yields the same result, and scikit-learn and SageMaker use randomized SVD on large data to improve efficiency.

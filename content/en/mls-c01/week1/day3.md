@@ -126,6 +126,8 @@ Streaming is operationally harder than batch. The exam reflects this difficulty 
 - **Hot shard**: If the PartitionKey skews toward one value, only that shard saturates. Key design is throughput design.
 - **Capacity management**: Provisioned mode requires you to manage the shard count yourself, while on-demand mode adjusts automatically to traffic.
 
+![The PartitionKey sends the same key to the same shard to keep order, but a skewed key saturates one shard and creates a hot shard.](/diagrams/en/mls-c01-w1-kds-partitionkey.svg)
+
 ## Batch Training Data vs. Streaming Training Data
 
 ML data ingestion splits into two patterns.

@@ -50,6 +50,8 @@ A gradient boosting tree algorithm. It is strong for both classification and reg
 - **Input formats**: CSV, libsvm, Parquet, RecordIO-protobuf (for CSV, the **first column is the label**)
 - **Strengths**: Handles missing values on its own, automatically captures nonlinearity and interactions, and needs no scaling because it is tree-based
 
+![Trees are added in turn, each fitting the error left by earlier ones, and the final prediction is the sum of all tree outputs.](/diagrams/en/mls-c01-w6-xgboost-boosting.svg)
+
 Key hyperparameters:
 
 ```text
@@ -116,6 +118,8 @@ It splits data into k groups without labels. It is used for things like customer
 - **Input formats**: RecordIO-protobuf, CSV
 - **Key point**: The number of clusters `k` must be specified in advance
 - **Caution**: It is distance-based, so **scaling is mandatory**
+
+![Initialize centers, assign each point to the nearest center, move centers to the mean, and repeat until the centers stop moving.](/diagrams/en/mls-c01-w6-kmeans-loop.svg)
 
 Key hyperparameters:
 

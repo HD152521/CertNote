@@ -65,6 +65,8 @@ The intuition behind RCF is that "anomalies get isolated faster than normal poin
                 ○     ──┬──               (separated in 1 cut)
 ```
 
+![With random cuts a rare point is isolated quickly and scores high, while a point in a dense group needs many cuts and scores low.](/diagrams/en/mls-c01-w6-rcf-isolation.svg)
+
 ### Anomaly Detection: Supervised vs Unsupervised Decision Table
 
 | Condition | Supervised classification | Unsupervised anomaly detection (RCF) |

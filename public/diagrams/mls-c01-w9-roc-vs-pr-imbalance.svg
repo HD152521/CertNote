@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="rimbalancet rimbalanced">
+<title id="rimbalancet">불균형에서 ROC 와 PR 이 보는 것</title>
+<desc id="rimbalanced">양성 100건, 음성 9,900건에서 오탐 100건은 FPR 로는 약 0.0101 이지만 정밀도는 60/160 = 0.375 로 즉시 낮게 나타난다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">양성 1% (10,000건 중 100건) 에서 같은 오탐 100건</text>
+<text class="m" x="20" y="66">ROC 가 보는 것: 음성 9,900건 중 오탐</text>
+<rect x="20" y="76" width="700" height="26" rx="4" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<rect x="20" y="76" width="7" height="26" fill="#f0a35e"/>
+<text class="t" x="36" y="118">FPR = FP / (FP + TN) = 100 / 9,900 ≈ 0.0101</text>
+<text class="m" x="36" y="138">분모의 TN 에 묻혀 거의 0 처럼 보인다</text>
+<text class="m" x="20" y="184">PR 이 보는 것: 경보 160건 중 헛경보</text>
+<rect x="20" y="194" width="262" height="26" rx="4" fill="#8ddb8c" stroke="#2c4a35" stroke-width="1.5" />
+<rect x="282" y="194" width="438" height="26" rx="4" fill="#f0a35e" stroke="#4a3a28" stroke-width="1.5" />
+<text class="t" x="30" y="212" style="fill:#22272e">TP 60</text>
+<text class="t" x="292" y="212" style="fill:#22272e">FP 100</text>
+<text class="t" x="36" y="240">Precision = TP / (TP + FP) = 60 / 160 = 0.375</text>
+<text class="m" x="36" y="260">같은 오탐인데 경보의 62.5% 가 헛것임이 바로 드러난다</text>
+</svg>

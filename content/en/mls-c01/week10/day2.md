@@ -100,6 +100,8 @@ client.put_scaling_policy(
 - **Cooldown**: Keep ScaleOut short and ScaleIn long. This prevents **flapping**, where capacity is repeatedly reduced and increased as traffic fluctuates. The example above uses ScaleOut 60 seconds / ScaleIn 300 seconds.
 - **MinCapacity ≥ 1**: It never drops to 0.
 
+![Instances scale out quickly with a short cooldown and scale in slowly with a long one, which prevents flapping.](/diagrams/en/mls-c01-w10-autoscale-cooldown.svg)
+
 ### Criteria for Choosing a Scaling Metric
 
 | What you want to see | Metric to look at | Judgment |

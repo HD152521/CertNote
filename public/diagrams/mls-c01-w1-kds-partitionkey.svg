@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="rtitionkeyt rtitionkeyd">
+<title id="rtitionkeyt">Kinesis PartitionKey 와 샤드</title>
+<desc id="rtitionkeyd">PartitionKey 가 레코드를 샤드로 보내 같은 키의 순서를 지키지만, 키가 한쪽으로 쏠리면 한 샤드만 포화되는 핫 샤드가 생긴다.</desc>
+<defs><marker id="rtitionkey6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="rtitionkeyf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">PartitionKey 가 샤드를 정한다</text>
+<text class="t" x="400" y="34">키가 한쪽으로 쏠리면 핫 샤드</text>
+<rect x="20" y="48" width="350" height="170" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="390" y="48" width="350" height="170" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="36" y="62" width="90" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="81" y="83.0" text-anchor="middle">user-1</text>
+<rect x="250" y="62" width="100" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="300" y="83.0" text-anchor="middle">Shard 1</text>
+<path d="M128 79H247" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#rtitionkey6cb6ff)"/>
+<rect x="36" y="112" width="90" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="81" y="133.0" text-anchor="middle">user-2</text>
+<rect x="250" y="112" width="100" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="300" y="133.0" text-anchor="middle">Shard 2</text>
+<path d="M128 129H247" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#rtitionkey6cb6ff)"/>
+<rect x="36" y="162" width="90" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="81" y="183.0" text-anchor="middle">user-3</text>
+<rect x="250" y="162" width="100" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="m" x="300" y="183.0" text-anchor="middle">Shard 3</text>
+<path d="M128 179H247" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#rtitionkey6cb6ff)"/>
+<rect x="416" y="62" width="90" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="461" y="83.0" text-anchor="middle">hot-key</text>
+<rect x="630" y="62" width="100" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="m" x="680" y="83.0" text-anchor="middle">Shard 1</text>
+<rect x="416" y="112" width="90" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="461" y="133.0" text-anchor="middle">hot-key</text>
+<rect x="630" y="112" width="100" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="680" y="133.0" text-anchor="middle">Shard 2</text>
+<rect x="416" y="162" width="90" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="461" y="183.0" text-anchor="middle">hot-key</text>
+<rect x="630" y="162" width="100" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="680" y="183.0" text-anchor="middle">Shard 3</text>
+<path d="M508 79H627" stroke="#f0a35e" stroke-width="5" fill="none" marker-end="url(#rtitionkeyf0a35e)"/>
+<path d="M508 129L627 85" stroke="#f0a35e" stroke-width="3" fill="none"/>
+<path d="M508 179L627 90" stroke="#f0a35e" stroke-width="3" fill="none"/>
+<text class="m" x="20" y="242">같은 키는 항상 같은 샤드로 가고, 순서는 같은 샤드 안에서만 보장된다.</text>
+<text class="m" x="20" y="262">키 설계가 곧 처리량 설계다.</text>
+</svg>
