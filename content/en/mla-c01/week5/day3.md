@@ -36,6 +36,8 @@ First classify the symptom by layer
 
 This separation corresponds to two layers of observability. Debugger looks at the internal state (tensors) of the "mathematical process" that is the model — if gradients vanish, training stops, and if they explode, it diverges. Profiler looks at the usage pattern of the "physical resources" on which that process runs — whether the GPU sits idle waiting for data, or preprocessing is tying up the CPU. You must look at both layers together to solve "why isn't it learning" and "why is it expensive" at the same time.
 
+![Loss or accuracy problems go to Debugger, slow or costly training to Profiler, and job status and trends to CloudWatch.](/diagrams/en/mla-c01-w5-symptom-layers.svg)
+
 ## SageMaker Debugger: See Inside the Model
 
 Debugger periodically saves tensors (gradients, weights, loss, etc.) to S3 during training and detects anomalies with predefined **built-in rules**.

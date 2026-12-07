@@ -196,6 +196,8 @@ Because the expected input differs by algorithm, remember the formats of the rep
 
 The essence of the format debate is "parsing cost". CSV writes numbers as human-readable strings, so the training instance repeatedly converts strings back to numbers. RecordIO-protobuf is a machine-readable binary representation from the start, so this conversion is absent and the size is smaller too. With small data the difference is invisible, but when streaming hundreds of GB, parsing becomes a bottleneck that leaves the GPU idle.
 
+![XGBoost takes CSV or libsvm; Linear Learner, K-Means, PCA and Factorization Machines use RecordIO-protobuf; DeepAR uses JSON Lines; BlazingText uses text; Image Classification uses RecordIO or image files.](/diagrams/en/mla-c01-w4-input-format-matrix.svg)
+
 ## When You Pick the Wrong Algorithm or Format: Symptom → Cause → Action
 
 The exam checks algorithm and format knowledge with situations like "I did this, but the result is strange".

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 268" width="760" height="268" role="img" aria-labelledby="cpt cpd">
+<title id="cpt">Training container paths</title>
+<desc id="cpd">S3 training data lands in /opt/ml/input/data/training (SM_CHANNEL_TRAINING); train.py saves the model to /opt/ml/model (SM_MODEL_DIR), which SageMaker uploads to S3 as model.tar.gz.</desc>
+<defs><marker id="cp6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="cpf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="cp8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="266" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="96" width="150" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="95" y="122" text-anchor="middle" style="fill:#8ddb8c">S3</text>
+<text class="m" x="95" y="142" text-anchor="middle">…/train/</text>
+<rect x="560" y="96" width="180" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="650" y="118" text-anchor="middle" style="fill:#8ddb8c">S3 output_path</text>
+<text class="m" x="650" y="140" text-anchor="middle">model.tar.gz</text>
+<rect x="215" y="44" width="300" height="186" rx="6" fill="#22272e" stroke="#6cb6ff" stroke-width="1.5"/>
+<rect x="230" y="56" width="270" height="48" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="240" y="76">/opt/ml/input/data/training/</text>
+<text class="m" x="240" y="94">SM_CHANNEL_TRAINING</text>
+<rect x="230" y="120" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="365" y="142" text-anchor="middle" style="fill:#f0a35e">train.py  (entry_point)</text>
+<rect x="230" y="170" width="270" height="48" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="240" y="190">/opt/ml/model/</text>
+<text class="m" x="240" y="208">SM_MODEL_DIR</text>
+<path d="M365 106V118" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#cp6cb6ff)"/>
+<path d="M365 156V168" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#cp6cb6ff)"/>
+<path d="M170 126H195V80H228" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#cp8ddb8c)"/>
+<text class="m" x="20" y="180">fit({'training': …})</text>
+<path d="M502 194H535V126H558" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#cp8ddb8c)"/>
+</svg>

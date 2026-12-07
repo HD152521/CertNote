@@ -196,6 +196,8 @@ estimator.fit({'train': csv_input})
 
 포맷 논쟁의 본질은 "파싱 비용"이다. CSV는 숫자를 사람이 읽는 문자열로 적어두므로, 학습 인스턴스가 매번 문자열을 숫자로 되돌리는 일을 반복한다. RecordIO-protobuf는 처음부터 기계가 읽는 이진 표현이라 이 변환이 없고 크기도 작다. 데이터가 작으면 이 차이가 안 보이지만, 수백 GB를 스트리밍하면 파싱이 GPU를 놀게 만드는 병목이 된다.
 
+![XGBoost는 CSV·libsvm, Linear Learner·K-Means·PCA·Factorization Machines는 RecordIO-protobuf, DeepAR는 JSON Lines, BlazingText는 텍스트, Image Classification은 RecordIO나 이미지 파일을 쓴다.](/diagrams/mla-c01-w4-input-format-matrix.svg)
+
 ## 알고리즘·포맷을 잘못 골랐을 때: 증상 → 원인 → 조치
 
 시험은 "이렇게 했는데 결과가 이상하다"는 상황으로 알고리즘·포맷 지식을 확인한다.

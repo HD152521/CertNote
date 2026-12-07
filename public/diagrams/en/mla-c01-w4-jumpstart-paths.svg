@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" width="760" height="266" role="img" aria-labelledby="jst jsd">
+<title id="jst">Two ways to use JumpStart</title>
+<desc id="jsd">Deploy the pre-trained model directly, or fit it on your own domain data and then deploy.</desc>
+<defs><marker id="js6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="jsf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="js8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="264" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="64" width="150" height="148" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="95" y="134" text-anchor="middle" style="fill:#6cb6ff">JumpStart</text>
+<text class="m" x="95" y="154" text-anchor="middle">pre-trained model</text>
+<text class="m" x="205" y="56">Deploy as is: generic task, already good enough</text>
+<rect x="200" y="64" width="280" height="44" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="340" y="92" text-anchor="middle">JumpStartModel(…).deploy()</text>
+<path d="M172 100H198" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#js6cb6ff)"/>
+<path d="M482 86H538" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#js6cb6ff)"/>
+<text class="m" x="205" y="142">Fine-tune, then deploy: domain-specific need</text>
+<rect x="200" y="150" width="280" height="44" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="340" y="178" text-anchor="middle" style="fill:#f0a35e">JumpStartEstimator(…).fit()</text>
+<path d="M172 176H198" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#jsf0a35e)"/>
+<path d="M482 172H538" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#jsf0a35e)"/>
+<rect x="540" y="64" width="200" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="640" y="92" text-anchor="middle" style="fill:#8ddb8c">Endpoint</text>
+<rect x="540" y="150" width="200" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="640" y="178" text-anchor="middle" style="fill:#8ddb8c">Endpoint</text>
+<rect x="200" y="214" width="280" height="34" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="340" y="236" text-anchor="middle">Own labeled domain data (S3)</text>
+<path d="M340 212V196" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#jsf0a35e)"/>
+</svg>
