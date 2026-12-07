@@ -112,3 +112,15 @@ sap-c02 w1-iam-eval-layers, sap-c02 w8-sf-standard-vs-express, dop-c02 w8-stacks
 | dva-c02 week4/day3 (~329) | API Gateway 스로틀링 계층 순서가 공식과 다를 수 있음 | 낮음 |
 | mla-c01 week2/day1 | Kinesis Data Firehose/Analytics 옛 이름(현재 Amazon Data Firehose / Managed Service for Apache Flink) | 중간 |
 | dea-c01 week3/day4 en | 영어판만 SNS 이메일을 언급(ko와 불일치) | 낮음 |
+
+## 4차 라운드 추가 발견 (에이전트 보고, 공식 문서 재확인 전 — 본문은 고치지 않음)
+
+| 위치 | 의심 내용 | 확신 |
+|---|---|---|
+| saa-c03 week10/day1.md:15-17 | "Savings Plans 는 RDS 미포함"과 "2025-12 Database Savings Plans 출시"가 같은 문단에서 충돌 | 중간 |
+| dop-c02 week6/day1.md:56-60 | ECR 기본 스캔이 Clair 엔진이라는 서술 — 현재는 AWS 네이티브 스캔으로 바뀜 | 중간 |
+| dop-c02 week10/day4 | CloudWatch Evidently 사용 — 서비스 지원 종료 공지(2025-10) 확인 필요 | 중간 |
+| scs-c03 week8/day1.md:~292-300 | `missing` 처리 설명이 `ignore` 동작 문구와 섞여 있음 | 낮음 |
+| scs-c03 week9/day3.md:~57-61 | Inspector 우선순위 "CVSS × 도달 가능성 × 악용 가능성" 곱셈식은 공식 산식이 아님 | 중간 |
+| dva-c02 week6/day1.md:~33 | DynamoDB 파티셔닝에 SHA-256 단정 — 공식은 "내부 해시 함수" | 낮음 |
+| dva-c02 week8/day3.md | CodeBuild/Pipeline 수동 승인 7일 타임아웃을 고정값으로 서술 | 낮음 |
