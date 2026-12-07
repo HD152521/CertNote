@@ -91,6 +91,8 @@ Unlike RDS, Aurora defaults to **cluster-level endpoints** rather than instance-
 | **Instance Endpoint** | `myinst-1.xxxx.region.rds.amazonaws.com` | A specific instance directly (for operational debugging) |
 | **Global Database Writer** | Issued automatically | The same endpoint in every Region of the Global DB, automatically routed to the writer in the primary Region |
 
+![The Aurora instances targeted by the cluster, reader, custom and instance endpoints](/diagrams/en/dva-c02-w7-aurora-endpoints.svg)
+
 Reader Endpoint load balancing happens at the **DNS level**. Resolving the same endpoint returns a different replica IP each time (TTL 5 seconds). This causes two problems.
 
 - If a client keeps a connection open, that connection is pinned to one replica. If the connection pool is small, the load isn't distributed evenly.

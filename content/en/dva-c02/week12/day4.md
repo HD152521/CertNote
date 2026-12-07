@@ -78,6 +78,8 @@ Bad:   [API GW] → [Lambda A] ──sync invoke──> [Lambda B]
 Good:  [API GW] → [Lambda A] ──> [SQS] ──> [Lambda B]
 ```
 
+![A bad design where one Lambda invokes another synchronously, compared with a good design that puts SQS in between](/diagrams/en/dva-c02-w12-sync-vs-async-coupling.svg)
+
 On sync invoke (`InvocationType: RequestResponse`), Lambda A **blocks waiting** for Lambda B. Happening:
 
 - **Double billing**: A and B run concurrently, both charge for execution time. A does nothing but wait yet pays.

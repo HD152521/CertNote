@@ -105,6 +105,8 @@ API (MyShopAPI)
 
 **Private**: VPC 내부의 Interface Endpoint(PrivateLink)를 통해서만 접근 가능. 인터넷에서 절대 접근 불가. 사내 마이크로서비스 API, 데이터 파이프라인 API에 적합.
 
+![Edge-optimized, Regional, Private 세 엔드포인트의 요청 경로와 커스텀 도메인 인증서 위치](/diagrams/dva-c02-w4-endpoint-types.svg)
+
 | 엔드포인트 | CloudFront | 커스텀 도메인 ACM 위치 | 사용 케이스 |
 |-----------|-----------|---------------------|----------|
 | Edge-Optimized | AWS 관리 | **us-east-1 필수** | 글로벌 공개 API |

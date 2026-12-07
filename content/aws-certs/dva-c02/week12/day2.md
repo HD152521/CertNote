@@ -91,6 +91,8 @@ aws cloudformation execute-change-set \
 
 Change Set은 "이번 업데이트로 무엇이 추가/수정/삭제되고, 어떤 게 교체(Replacement: True)되는지"를 실행 전에 보여준다. 프로덕션 배포의 안전 장치로, "DB가 교체된다"는 경고를 미리 보고 멈출 수 있다.
 
+![Change Set 미리보기와 중단 없는 수정, 일부 중단, 교체 세 가지 업데이트 결과, 실패 시 자동 롤백](/diagrams/dva-c02-w12-cfn-update-outcomes.svg)
+
 CloudFormation으로 RDS를 관리하다 `DBInstanceIdentifier`나 특정 엔진 속성을 바꿔 의도치 않은 교체가 일어나 데이터를 날리는 사고는 IaC 운영의 고전적 함정이다. AWS가 권장하는 방어는 두 겹이다. 첫째, **`DeletionPolicy: Snapshot`** 또는 **`Retain`** 을 RDS/EBS에 걸어 삭제·교체 시 데이터를 보존한다. 둘째, **Change Set으로 Replacement 여부를 항상 확인**한다. 실무에서 "직접 update를 절대 하지 말고 반드시 Change Set을 거쳐라"가 철칙이 된 배경이다.
 
 ## 자동 롤백: 실패하면 시간을 되돌린다

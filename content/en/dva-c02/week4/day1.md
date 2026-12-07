@@ -107,6 +107,8 @@ Once you understand these six stages, API Gateway troubleshooting becomes easy.
 
 **Private**: Accessible only through an Interface Endpoint (PrivateLink) inside a VPC. Absolutely unreachable from the internet. Suitable for internal microservice APIs and data pipeline APIs.
 
+![The request path of the Edge-optimized, Regional and Private endpoint types and where the custom-domain certificate lives](/diagrams/en/dva-c02-w4-endpoint-types.svg)
+
 | Endpoint | CloudFront | Custom domain ACM location | Use case |
 |-----------|-----------|---------------------|----------|
 | Edge-Optimized | AWS-managed | **us-east-1 required** | Global public API |

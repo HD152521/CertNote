@@ -132,6 +132,8 @@ A DLQ has two constraints.
 - The DLQ must be **the same type as the source queue** (standard→standard, FIFO→FIFO). This is for message attribute compatibility. FIFO messages carry MessageGroupId/DeduplicationId, and a standard DLQ has no mechanism to handle them.
 - The retention clock of a message that entered the DLQ keeps running from **the time it first entered the source queue** (it is not reset to the time it arrived in the DLQ). If the source queue retention is 4 days and the message went to the DLQ on day 3, it survives only one more day in the DLQ. If you do not know this, you end up with "I tried to analyze it in the DLQ but the message was gone."
 
+![A message that is not deleted reappears and is moved to the DLQ once it exceeds maxReceiveCount](/diagrams/en/dva-c02-w11-sqs-dlq.svg)
+
 The message size limit is also an obstacle. The maximum SQS message size increased from 256 KiB to 1 MiB in August 2025 (for both standard and FIFO). When a payload larger than that (an image, large JSON) cannot be put in the queue directly, the standard pattern is the **SQS Extended Client Library**. It stores the actual data in S3 and puts only the S3 object reference in the queue, working around the limit up to 2 GB. It is an implementation of the **Claim Check** pattern, a common messaging-system pattern (keep the large data in separate storage and pass only a receipt in the message). If you see a "message exceeding the message size limit" on the exam, the answer candidate is the Extended Client (or an S3 reference). Older materials list the previous limit of 256 KB.
 
 ## Why Cost Leaks on an Empty Queue: The Polling Model

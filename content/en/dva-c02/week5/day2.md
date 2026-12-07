@@ -96,6 +96,8 @@ Deep Archive → all others (reverse not allowed)
 Standard-IA → Standard (reverse not allowed)
 ```
 
+![Lifecycle transitions only move from Standard toward cheaper classes such as Glacier Deep Archive; the reverse is not possible](/diagrams/en/dva-c02-w5-lifecycle-direction.svg)
+
 > ⚠️ **Trap**: "Can you go back from Intelligent-Tiering to Standard?" is an exam trap. It is not possible via a lifecycle policy. You must manually copy the object (a COPY operation) while specifying the storage class as Standard. This copy incurs API request cost.
 
 ## Lifecycle Policy Example — A Typical Enterprise Pattern

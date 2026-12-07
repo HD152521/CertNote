@@ -120,6 +120,8 @@ response = s3.get_object(
 
 HTTP Range Request는 RFC 7233에 정의된 표준이다. S3는 이 표준을 완전히 지원하며, 동시에 여러 Range 요청을 보내는 것도 허용된다. 이 기법은 P2P 다운로드 클라이언트(BitTorrent, 다운로드 매니저)에서 수십 년간 사용된 기술을 HTTP로 구현한 것이다. S3의 병렬 Range 다운로드는 이론적으로 단일 접두사 한도인 5,500 GET/s 이내에서 자유롭게 사용할 수 있다.
 
+![멀티파트 업로드의 세 단계와 Range 헤더로 구간을 나눠 병렬로 내려받는 바이트 범위 가져오기](/diagrams/dva-c02-w5-multipart-byte-range.svg)
+
 ## S3 Transfer Acceleration — 엣지 경유 업로드 가속
 
 Transfer Acceleration은 CloudFront 엣지 네트워크를 활용해 업로드 속도를 높인다. 클라이언트는 가장 가까운 CloudFront 엣지 로케이션에 업로드하고, 엣지에서 AWS 내부 백본 네트워크를 통해 목적지 S3 버킷으로 전달된다.

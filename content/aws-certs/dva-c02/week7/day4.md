@@ -91,6 +91,8 @@ Aurora는 RDS와 달리 인스턴스 단위 endpoint가 아닌 **클러스터 �
 | **Instance Endpoint** | `myinst-1.xxxx.region.rds.amazonaws.com` | 특정 인스턴스 직접 (운영 디버깅용) |
 | **Global Database Writer** | 자동 발급 | Global DB의 모든 리전에서 같은 endpoint, 자동으로 primary 리전 writer로 라우팅 |
 
+![클러스터, 리더, 커스텀, 인스턴스 엔드포인트가 각각 가리키는 Aurora 인스턴스](/diagrams/dva-c02-w7-aurora-endpoints.svg)
+
 Reader Endpoint의 부하 분산은 **DNS 레벨**에서 일어난다. 같은 endpoint를 resolve하면 매번 다른 replica IP가 반환된다(TTL 5초). 이 때문에 두 가지 문제가 생긴다.
 
 - 클라이언트가 connection을 유지하면 그 connection은 한 replica에 묶인다. connection pool이 작으면 부하가 균등하게 분산되지 않는다.

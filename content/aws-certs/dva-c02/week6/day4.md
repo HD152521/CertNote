@@ -11,6 +11,8 @@ DynamoDB 트랜잭션은 분산 데이터베이스 이론의 **2단계 커밋(2-
 
 이 2단계 과정 때문에 트랜잭션은 일반 쓰기의 **2배 WCU**를 소비한다 — Prepare 단계와 Commit 단계 각각 용량이 필요하다.
 
+![Prepare 에서 모든 항목의 조건을 검사하고 모두 통과하면 Commit, 하나라도 실패하면 전체 취소하는 DynamoDB 트랜잭션](/diagrams/dva-c02-w6-transaction-2pc.svg)
+
 ```python
 import boto3
 

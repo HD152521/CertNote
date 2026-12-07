@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">How EBS, instance store and EFS attach</title>
+<desc id="d">EBS is a network block disk attached to one instance within one AZ; instance store is attached to the host and is lost on stop; EFS is a file system shared over NFS by many instances across AZs.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="agecompareb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="agecompareg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="15" y="10" width="230" height="230" rx="6" class="k cn" stroke-opacity="0.35"/>
+<text x="130" y="32" class="fb">EBS</text>
+<rect x="265" y="10" width="230" height="230" rx="6" class="k cn" stroke-opacity="0.35"/>
+<text x="380" y="32" class="fo">Instance Store</text>
+<rect x="515" y="10" width="230" height="230" rx="6" class="k cn" stroke-opacity="0.35"/>
+<text x="630" y="32" class="fg">EFS</text>
+<rect x="80" y="50" width="100" height="34" rx="6" class="k cb"/>
+<text x="130" y="71.2" font-size="12">EC2 (AZ-a)</text>
+<line x1="130" y1="84" x2="130" y2="106" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5"/>
+<rect x="55" y="106" width="150" height="34" rx="6" class="k cb"/>
+<text x="130" y="127.375">EBS volume</text>
+<rect x="305" y="50" width="150" height="90" rx="6" class="k co"/>
+<text x="380" y="91.625">EC2 host</text>
+<text x="380" y="107.125">NVMe (attached)</text>
+<rect x="525" y="50" width="100" height="34" rx="6" class="k cg"/>
+<text x="575" y="71.2" font-size="12">EC2 (AZ-a)</text>
+<rect x="635" y="50" width="100" height="34" rx="6" class="k cg"/>
+<text x="685" y="71.2" font-size="12">EC2 (AZ-b)</text>
+<line x1="575" y1="84" x2="630" y2="106" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
+<line x1="685" y1="84" x2="630" y2="106" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5"/>
+<rect x="545" y="106" width="170" height="34" rx="6" class="k cg"/>
+<text x="630" y="127.375">EFS (NFS)</text>
+<text x="130" y="170" class="m" font-size="11.5">One AZ, normally one instance</text>
+<text x="130" y="194" class="m" font-size="11.5">Survives a stop</text>
+<text x="130" y="218" class="m" font-size="11.5">Restore elsewhere via snapshot</text>
+<text x="380" y="170" class="m" font-size="11.5">Host attached, no network</text>
+<text x="380" y="194" class="m" font-size="11.5">Lost on stop or terminate</text>
+<text x="380" y="218" class="m" font-size="11.5">Cannot attach elsewhere</text>
+<text x="630" y="170" class="m" font-size="11.5">Shared by many instances</text>
+<text x="630" y="194" class="m" font-size="11.5">Replicated across AZs</text>
+<text x="630" y="218" class="m" font-size="11.5">Pay for what you use</text>
+</svg>

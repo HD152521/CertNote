@@ -177,6 +177,8 @@ KMS Multi-Region Keys launched in 2021. Since the same key material can be used 
 
 If EBS is "a block disk used exclusively by one instance," EFS is "a file system shared by multiple instances over NFS." EFS is automatically replicated across multi-AZ, billed by usage (GB-month for what you use), and throughput scales automatically regardless of the number of instances.
 
+![How EBS (one instance, one AZ), instance store (host attached) and EFS (shared across AZs) attach](/diagrams/en/dva-c02-w2-storage-compare.svg)
+
 | Service | Protocol | Multi-AZ | Concurrent clients | Max throughput | Suitable for |
 |--------|---------|----------|------------|-----------|------|
 | **EBS** | block (Nitro) | No (single AZ) | 1 (Multi-Attach exception: 16) | 4 GB/s (io2 Block Express) | DB, boot |

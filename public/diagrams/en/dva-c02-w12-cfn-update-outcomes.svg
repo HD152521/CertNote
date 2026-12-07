@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">The three outcomes of a stack update</title>
+<desc id="d">After you edit the template, a change set previews the changes before execution. Each resource gets no interruption, some interruption or replacement; replacement creates a new resource and deletes the old one, risking data loss. A failure triggers automatic rollback.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="teoutcomesb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="teoutcomesg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker><marker id="teoutcomeso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="15" y="100" width="110" height="50" rx="6" class="k cn"/>
+<text x="70" y="129.375">Edit template</text>
+<rect x="165" y="90" width="130" height="70" rx="6" class="k cb"/>
+<text x="230" y="121.625">Change Set</text>
+<text x="230" y="137.125">preview first</text>
+<line x1="125" y1="125" x2="163" y2="125" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomesb)"/>
+<rect x="350" y="26" width="230" height="50" rx="6" class="k cg"/>
+<text x="465" y="47.7" font-size="12">No interruption</text>
+<text x="465" y="62.7" font-size="12">e.g. tags, Lambda env vars</text>
+<line x1="295" y1="125" x2="348" y2="51" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomesg)"/>
+<rect x="350" y="96" width="230" height="50" rx="6" class="k cb"/>
+<text x="465" y="117.7" font-size="12">Some interruption</text>
+<text x="465" y="132.7" font-size="12">e.g. EC2 instance type (restart)</text>
+<line x1="295" y1="125" x2="348" y2="121" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomesb)"/>
+<rect x="350" y="166" width="230" height="50" rx="6" class="k co"/>
+<text x="465" y="187.7" font-size="12">Replacement</text>
+<text x="465" y="202.7" font-size="12">create new, delete old</text>
+<line x1="295" y1="125" x2="348" y2="191" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomeso)"/>
+<rect x="625" y="100" width="120" height="50" rx="6" class="k co" stroke-dasharray="4 3"/>
+<text x="685" y="121.7" font-size="12">On failure:</text>
+<text x="685" y="136.7" font-size="12">automatic rollback</text>
+<text x="380" y="238" class="m" font-size="11">Replacement can create an empty new DB: check Replacement: True in the change set</text>
+</svg>

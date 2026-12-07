@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">One table in single-table design</title>
+<desc id="d">Users, orders, reviews and products live in one table, mixed by PK and SK. Querying PK=USER#U001 returns the profile, orders and reviews in one round trip, and a begins_with ORDER# condition on SK returns only the orders.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="30" y="22" class="m a">PK</text>
+<text x="160" y="22" class="m a">SK</text>
+<text x="360" y="22" class="m a">Attributes</text>
+<rect x="18" y="32" width="512" height="30" rx="6" class="k cb" stroke-opacity="0.5"/>
+<text x="30" y="52" class="a" font-size="12">USER#U001</text>
+<text x="160" y="52" class="a" font-size="12">PROFILE</text>
+<text x="360" y="52" class="m a" font-size="11.5">name, email, phone</text>
+<rect x="18" y="66" width="512" height="30" rx="6" class="k cb" stroke-opacity="0.5"/>
+<text x="30" y="86" class="a" font-size="12">USER#U001</text>
+<text x="160" y="86" class="a" font-size="12">ORDER#2026-01#O001</text>
+<text x="360" y="86" class="m a" font-size="11.5">orderId, total, status</text>
+<rect x="18" y="100" width="512" height="30" rx="6" class="k cb" stroke-opacity="0.5"/>
+<text x="30" y="120" class="a" font-size="12">USER#U001</text>
+<text x="160" y="120" class="a" font-size="12">ORDER#2026-02#O002</text>
+<text x="360" y="120" class="m a" font-size="11.5">orderId, total, status</text>
+<rect x="18" y="134" width="512" height="30" rx="6" class="k cb" stroke-opacity="0.5"/>
+<text x="30" y="154" class="a" font-size="12">USER#U001</text>
+<text x="160" y="154" class="a" font-size="12">REVIEW#P001</text>
+<text x="360" y="154" class="m a" font-size="11.5">rating, text</text>
+<rect x="18" y="168" width="512" height="30" rx="6" class="k cn" stroke-opacity="0.5"/>
+<text x="30" y="188" class="a" font-size="12">PRODUCT#P001</text>
+<text x="160" y="188" class="a" font-size="12">DETAIL</text>
+<text x="360" y="188" class="m a" font-size="11.5">name, price, stock</text>
+<rect x="18" y="202" width="512" height="30" rx="6" class="k cn" stroke-opacity="0.5"/>
+<text x="30" y="222" class="a" font-size="12">PRODUCT#P001</text>
+<text x="160" y="222" class="a" font-size="12">REVIEW#U001</text>
+<text x="360" y="222" class="m a" font-size="11.5">rating, text</text>
+<rect x="18" y="236" width="512" height="30" rx="6" class="k cn" stroke-opacity="0.5"/>
+<text x="30" y="256" class="a" font-size="12">ORDER#O001</text>
+<text x="160" y="256" class="a" font-size="12">STATUS</text>
+<text x="360" y="256" class="m a" font-size="11.5">status, updatedAt</text>
+<rect x="14" y="28" width="520" height="138" rx="6" class="k co" style="fill:none" stroke-dasharray="4 3"/>
+<rect x="152" y="62" width="196" height="66" rx="6" class="k cg" style="fill:none" stroke-dasharray="4 3"/>
+<text x="545" y="50" class="a fo" font-size="12">Query(PK = USER#U001)</text>
+<text x="545" y="68" class="m a" font-size="11.5">profile + orders + reviews</text>
+<text x="545" y="84" class="m a" font-size="11.5">in one round trip</text>
+<text x="545" y="112" class="a fg" font-size="12">SK begins_with("ORDER#")</text>
+<text x="545" y="130" class="m a" font-size="11.5">orders only</text>
+<text x="380" y="282" class="m" font-size="12">Denormalize: group items read together under one PK, no JOIN needed</text>
+</svg>

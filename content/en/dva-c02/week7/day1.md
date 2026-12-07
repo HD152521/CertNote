@@ -137,6 +137,8 @@ The reason the two features get confused is that **both involve "separated AZs."
 | Additional cost | 2x instances | Per replica instance |
 | Scenario keywords | "high availability", "automatic failover", "DR" | "read load", "analytics queries", "geographic distribution" |
 
+![Multi-AZ gives high availability and automatic failover through synchronous replication, while a read replica scales reads through asynchronous replication](/diagrams/en/dva-c02-w7-multiaz-vs-readreplica.svg)
+
 The two features **can be used together**. A common production combination is "Multi-AZ + 2-3 Read Replicas." Multi-AZ handles single-AZ failure, while Read Replicas handle read traffic distribution and isolating analytics queries. When "high availability + analytics workload isolation" appear together, both are the answer.
 
 ## RDS Proxy: The Fix for the Lambda x RDS Connection Storm

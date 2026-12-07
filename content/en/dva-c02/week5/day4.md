@@ -120,6 +120,8 @@ response = s3.get_object(
 
 > 💡 **Related theory**: The HTTP Range Request is a standard defined in RFC 7233. S3 fully supports this standard, and it also allows sending multiple Range requests simultaneously. This technique is an HTTP implementation of technology that has been used for decades in P2P download clients (BitTorrent, download managers). S3's parallel Range downloads can theoretically be used freely within the single-prefix limit of 5,500 GET/s.
 
+![The three steps of multipart upload and byte-range fetches that download segments in parallel with the Range header](/diagrams/en/dva-c02-w5-multipart-byte-range.svg)
+
 ## S3 Transfer Acceleration — Edge-Routed Upload Acceleration
 
 Transfer Acceleration leverages the CloudFront edge network to increase upload speed. The client uploads to the nearest CloudFront edge location, and from the edge it is delivered to the destination S3 bucket over the AWS internal backbone network.

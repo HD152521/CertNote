@@ -96,6 +96,8 @@ Deep Archive → 그 외 모두 (역방향 불가)
 Standard-IA → Standard (역방향 불가)
 ```
 
+![수명 주기 전환은 Standard 에서 Glacier Deep Archive 쪽 더 저렴한 방향으로만 가능하고 역방향은 불가능하다](/diagrams/dva-c02-w5-lifecycle-direction.svg)
+
 > ⚠️ **함정**: "Intelligent-Tiering에서 Standard로 돌아갈 수 있느냐"는 시험 함정이다. 수명 주기 정책으로는 불가능하다. 수동으로 객체를 복사(COPY 작업)하면서 스토리지 클래스를 Standard로 지정해야 한다. 이 복사는 API 요청 비용이 발생한다.
 
 ## 수명 주기 정책 예시 — 전형적인 기업 패턴

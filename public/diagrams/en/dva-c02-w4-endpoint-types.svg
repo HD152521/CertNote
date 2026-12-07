@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 246" width="760" height="246" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">The three API Gateway endpoint types</title>
+<desc id="d">Edge-optimized goes through an AWS-managed CloudFront and its custom-domain certificate lives in us-east-1. Regional connects directly from clients in the same Region. Private is reachable only through a VPC interface endpoint, never from the internet.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="pointtypesb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="pointtypesg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker><marker id="pointtypeso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="244" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="692" y="24" class="m" font-size="11">Custom-domain ACM</text>
+<rect x="20" y="38" width="160" height="46" rx="6" class="k cb"/>
+<text x="100" y="57.7" font-size="12">Edge-optimized</text>
+<text x="100" y="72.7" font-size="12">global public API</text>
+<line x1="180" y1="61" x2="238" y2="61" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#pointtypesb)"/>
+<rect x="240" y="38" width="230" height="46" rx="6" class="k cb"/>
+<text x="355" y="57.7" font-size="12">CloudFront</text>
+<text x="355" y="72.7" font-size="12">(AWS managed)</text>
+<line x1="470" y1="61" x2="528" y2="61" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#pointtypesb)"/>
+<rect x="530" y="38" width="110" height="46" rx="6" class="k cb"/>
+<text x="585" y="65.2" font-size="12">API Gateway</text>
+<text x="692" y="65" class="fb" font-size="12">us-east-1</text>
+<rect x="20" y="100" width="160" height="46" rx="6" class="k cg"/>
+<text x="100" y="119.7" font-size="12">Regional</text>
+<text x="100" y="134.7" font-size="12">same-Region clients</text>
+<line x1="180" y1="123" x2="238" y2="123" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#pointtypesg)"/>
+<rect x="240" y="100" width="230" height="46" rx="6" class="k cg"/>
+<text x="355" y="119.7" font-size="12">Clients connect directly</text>
+<text x="355" y="134.7" font-size="12">(you may add CloudFront)</text>
+<line x1="470" y1="123" x2="528" y2="123" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#pointtypesg)"/>
+<rect x="530" y="100" width="110" height="46" rx="6" class="k cg"/>
+<text x="585" y="127.2" font-size="12">API Gateway</text>
+<text x="692" y="127" class="fg" font-size="12">each Region</text>
+<rect x="20" y="162" width="160" height="46" rx="6" class="k co"/>
+<text x="100" y="181.7" font-size="12">Private</text>
+<text x="100" y="196.7" font-size="12">API inside a VPC</text>
+<line x1="180" y1="185" x2="238" y2="185" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#pointtypeso)"/>
+<rect x="240" y="162" width="230" height="46" rx="6" class="k co"/>
+<text x="355" y="181.7" font-size="12">Interface Endpoint</text>
+<text x="355" y="196.7" font-size="12">(PrivateLink)</text>
+<line x1="470" y1="185" x2="528" y2="185" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#pointtypeso)"/>
+<rect x="530" y="162" width="110" height="46" rx="6" class="k co"/>
+<text x="585" y="189.2" font-size="12">API Gateway</text>
+<text x="692" y="189" class="fo" font-size="12">each Region</text>
+<text x="380" y="236" class="m" font-size="11.5">A Private API is never reachable from the internet</text>
+</svg>

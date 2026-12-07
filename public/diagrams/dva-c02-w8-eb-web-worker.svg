@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Beanstalk Web 환경과 Worker 환경</title>
+<desc id="d">Web 환경은 DNS 에서 ALB 를 거쳐 Auto Scaling 그룹의 EC2 로 요청을 보낸다. Worker 환경은 SQS 큐를 EC2 의 SQS Daemon 이 폴링해 메시지를 애플리케이션에 HTTP POST 로 넘기며 ALB 가 없다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="bwebworkerb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="bwebworkerg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="10" y="8" width="362" height="200" rx="6" class="k cn" stroke-opacity="0.35"/>
+<rect x="388" y="8" width="362" height="200" rx="6" class="k cn" stroke-opacity="0.35"/>
+<text x="191" y="28" class="fb">Web 환경</text>
+<text x="569" y="28" class="fg">Worker 환경</text>
+<rect x="86" y="42" width="210" height="28" rx="6" class="k cb"/>
+<text x="191" y="60.2" font-size="12">Route 53 / Beanstalk DNS</text>
+<line x1="191" y1="70" x2="191" y2="84" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#bwebworkerb)"/>
+<rect x="121" y="86" width="140" height="28" rx="6" class="k cb"/>
+<text x="191" y="104.375">ALB</text>
+<line x1="191" y1="114" x2="191" y2="128" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#bwebworkerb)"/>
+<rect x="26" y="130" width="330" height="66" rx="6" class="k cb" stroke-dasharray="4 3"/>
+<text x="191" y="146" class="m" font-size="11">Auto Scaling group</text>
+<rect x="40" y="154" width="96" height="34" rx="6" class="k cb"/>
+<text x="88" y="175.2" font-size="12">EC2 (web)</text>
+<rect x="144" y="154" width="96" height="34" rx="6" class="k cb"/>
+<text x="192" y="175.2" font-size="12">EC2 (web)</text>
+<rect x="248" y="154" width="96" height="34" rx="6" class="k cb"/>
+<text x="296" y="175.2" font-size="12">EC2 (web)</text>
+<rect x="404" y="60" width="100" height="44" rx="6" class="k cg"/>
+<text x="454" y="86.375">SQS 큐</text>
+<line x1="504" y1="82" x2="552" y2="82" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#bwebworkerg)"/>
+<text x="528" y="74" class="m" font-size="11">폴링</text>
+<rect x="554" y="34" width="184" height="166" rx="6" class="k cg" stroke-dasharray="4 3"/>
+<text x="646" y="52" class="m" font-size="11">EC2</text>
+<rect x="574" y="62" width="144" height="40" rx="6" class="k cg"/>
+<text x="646" y="86.375">SQS Daemon</text>
+<line x1="646" y1="102" x2="646" y2="134" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#bwebworkerg)"/>
+<text x="656" y="124" class="m a" font-size="11">HTTP POST</text>
+<rect x="574" y="136" width="144" height="40" rx="6" class="k cg"/>
+<text x="646" y="152.7" font-size="12">애플리케이션</text>
+<text x="646" y="167.7" font-size="12">(포트 80)</text>
+<text x="380" y="232" class="m" font-size="11.5">Worker 환경에는 ALB 가 없다 — 외부 HTTP 노출이 필요하면 Web 환경을 따로 만든다</text>
+</svg>

@@ -134,6 +134,8 @@ SQS ESM에서 배치 중 일부 메시지만 실패하면 기본 동작은 배�
 
 `ReportBatchItemFailures`를 활성화하면 Lambda가 실패한 메시지 ID만 반환해 그것만 재처리한다.
 
+![함수가 실패한 메시지 ID 만 batchItemFailures 로 반환하면 그 메시지만 큐에 남아 재시도되는 부분 배치 응답](/diagrams/dva-c02-w3-esm-partial-batch.svg)
+
 ```python
 def lambda_handler(event, context):
     batch_item_failures = []

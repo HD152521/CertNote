@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">스택 업데이트의 세 가지 결과</title>
+<desc id="d">템플릿을 고치면 Change Set 이 실행 전에 변경을 미리 보여 준다. 각 리소스는 중단 없는 수정, 일부 중단, 교체 중 하나가 되며 교체는 새로 만들고 기존 것을 지워 데이터 손실 위험이 있다. 실패하면 자동 롤백된다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="teoutcomesb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="teoutcomesg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker><marker id="teoutcomeso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="15" y="100" width="110" height="50" rx="6" class="k cn"/>
+<text x="70" y="129.375">템플릿 수정</text>
+<rect x="165" y="90" width="130" height="70" rx="6" class="k cb"/>
+<text x="230" y="121.625">Change Set</text>
+<text x="230" y="137.125">실행 전 미리보기</text>
+<line x1="125" y1="125" x2="163" y2="125" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomesb)"/>
+<rect x="350" y="26" width="230" height="50" rx="6" class="k cg"/>
+<text x="465" y="47.7" font-size="12">중단 없는 수정</text>
+<text x="465" y="62.7" font-size="12">예: 태그, Lambda 환경 변수</text>
+<line x1="295" y1="125" x2="348" y2="51" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomesg)"/>
+<rect x="350" y="96" width="230" height="50" rx="6" class="k cb"/>
+<text x="465" y="117.7" font-size="12">일부 중단</text>
+<text x="465" y="132.7" font-size="12">예: EC2 인스턴스 타입(재시작)</text>
+<line x1="295" y1="125" x2="348" y2="121" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomesb)"/>
+<rect x="350" y="166" width="230" height="50" rx="6" class="k co"/>
+<text x="465" y="187.7" font-size="12">교체 (Replacement)</text>
+<text x="465" y="202.7" font-size="12">새로 만들고 기존 것을 삭제</text>
+<line x1="295" y1="125" x2="348" y2="191" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#teoutcomeso)"/>
+<rect x="625" y="100" width="120" height="50" rx="6" class="k co" stroke-dasharray="4 3"/>
+<text x="685" y="121.7" font-size="12">실패하면</text>
+<text x="685" y="136.7" font-size="12">자동 롤백</text>
+<text x="380" y="238" class="m" font-size="11">교체는 새 빈 DB 가 만들어져 데이터가 사라질 수 있다 — Change Set 에서 Replacement: True 를 확인한다</text>
+</svg>
