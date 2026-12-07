@@ -26,6 +26,8 @@ The basic unit of model training in SageMaker is the **Training Job**. Instead o
 ⑥ Instances shut down automatically    (billing stops)
 ```
 
+![A Training Job starts instances and a container, reads data from S3 or FSx, trains while saving checkpoints, uploads model.tar.gz to S3 and terminates the instances.](/diagrams/mla-c01-w4-training-job-flow.svg)
+
 | Step | What happens | Easy to miss |
 |------|-------------|----------------|
 | ① Provisioning | Launches EC2 instances of the specified type and count | Billing starts from here |

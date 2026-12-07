@@ -125,6 +125,8 @@ flow를 완성하면 여러 대상으로 내보낼 수 있다. 시험에서 expo
                     └──> Python/Notebook ─> 코드로 추출해 직접 관리
 ```
 
+![Data Wrangler의 .flow 청사진은 Processing Job, Feature Store, Pipelines, Python 노트북, S3로 내보낼 수 있다.](/diagrams/mla-c01-w3-wrangler-export.svg)
+
 Data Wrangler → Feature Store → Pipelines로 이어지는 흐름은 MLOps의 "feature pipeline"을 구현한 것이다. 데이터 준비를 일회성 노트북 작업이 아니라 버전 관리되고 재실행 가능한 파이프라인 단계로 만들면, 학습 시점과 추론 시점에 동일한 변환이 적용된다(training/serving skew 방지). 이는 Day 3의 Feature Store 일관성과 직결된다.
 
 ## Data Wrangler vs 다른 도구

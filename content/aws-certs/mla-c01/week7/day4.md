@@ -169,6 +169,8 @@ with DAG("ml_retrain", schedule_interval="@daily") as dag:
 
 ## 다섯 도구 한눈에 정리
 
+![EventBridge는 시작 시점만 정하고 Pipelines, Step Functions, MWAA가 실행 순서를 정하며 CloudFormation과 CDK는 인프라를 코드로 정의한다.](/diagrams/mla-c01-w7-orchestration-roles.svg)
+
 | 도구 | 성격 | 언제 쓰나 | 시험 키워드 |
 |------|------|----------|-------------|
 | **CloudFormation / CDK** | IaC(인프라 정의) | 인프라를 코드로 재현·버전 관리 | 재현 가능, 환경 일관성, 드리프트 제거 |

@@ -33,6 +33,8 @@ Rather than memorizing this week's services one by one, it is more efficient for
                                            SageMaker training (Parquet, Pipe mode)
 ```
 
+![Streaming and batch sources land in the S3 data lake, Glue handles cataloging and transformation, Athena queries it, and SageMaker trains from S3.](/diagrams/mla-c01-w2-pipeline-overview.svg)
+
 The key point is that **S3 is at the center**. Every service uses S3 as its input and output, and training ultimately reads its data from S3 as well.
 
 This structure is the classic "data lake." A data warehouse loads structured data into a predefined schema up front (schema-on-write), whereas a data lake first piles raw data into S3 as it is and applies the schema when the data is read (schema-on-read). ML works with structured, semi-structured, and unstructured data, and it does not know in advance which features will turn out to be useful, so the data lake model of "collect everything first and interpret it later" fits well.

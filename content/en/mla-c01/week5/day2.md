@@ -12,6 +12,8 @@
 
 When the model does not fit on one machine, or the data is so large that one GPU would take days, you split training across several machines and GPUs. First, clearly distinguish the two paradigms.
 
+![Data parallel copies the full model to every GPU, splits the data and averages gradients, while model parallel splits the model itself across GPUs.](/diagrams/mla-c01-w5-data-vs-model-parallel.svg)
+
 | Aspect | Data Parallel | Model Parallel |
 |------|---------------------------|---------------------------|
 | What is split | Data (batch) is distributed per GPU | The model itself is divided across GPUs |

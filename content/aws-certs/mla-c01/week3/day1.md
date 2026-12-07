@@ -201,6 +201,8 @@ SageMaker 빌트인 알고리즘 중 일부는 특정 입력 형식을 요구한
    └─ test ─────── transform ────────────┘
 ```
 
+![데이터를 나눈 뒤 변환기는 train에만 fit_transform으로 학습시키고 같은 변환기를 validation과 test에 transform으로만 적용해 누수를 막는다.](/diagrams/mla-c01-w3-leakage-fit-order.svg)
+
 ```python
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder

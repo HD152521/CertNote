@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 296" width="760" height="296" role="img" aria-labelledby="ain12mapt ain12mapd">
+<title id="ain12mapt">Domains 1 and 2 service map</title>
+<desc id="ain12mapd">Domain 1 flows from ingestion (Kinesis, Firehose, Ground Truth) to storage (S3, Glue Catalog), preparation (Data Wrangler, Processing, Glue ETL, EMR, Athena, Clarify) and Feature Store. Domain 2 flows from Training Job to tuning with AMT, evaluation metrics, and the model artifact in S3 registered in Model Registry.</desc>
+<defs>
+<marker id="ain12mapb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ain12mapo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="294" rx="8"/>
+<rect x="14" y="10" width="732" height="128" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="730" y="32" text-anchor="end" style="fill:#6cb6ff">Domain 1: data preparation</text>
+<rect class="box" x="30" y="40" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="107" y="71.5" text-anchor="middle">Ingest</text>
+<text class="m" x="107" y="88.5" text-anchor="middle">Kinesis, Firehose</text>
+<text class="m" x="107" y="104.5" text-anchor="middle">Ground Truth</text>
+<rect class="box" x="212" y="40" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="289" y="71.5" text-anchor="middle">Store</text>
+<text class="m" x="289" y="88.5" text-anchor="middle">S3 data lake</text>
+<text class="m" x="289" y="104.5" text-anchor="middle">Glue Catalog</text>
+<rect class="box" x="394" y="40" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="471" y="63.5" text-anchor="middle">Prepare</text>
+<text class="m" x="471" y="80.5" text-anchor="middle">Data Wrangler, Glue</text>
+<text class="m" x="471" y="96.5" text-anchor="middle">Processing, EMR</text>
+<text class="m" x="471" y="112.5" text-anchor="middle">Athena, Clarify</text>
+<rect class="box" x="576" y="40" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="653" y="71.5" text-anchor="middle">Features</text>
+<text class="m" x="653" y="88.5" text-anchor="middle">Feature Store</text>
+<text class="m" x="653" y="104.5" text-anchor="middle">online / offline</text>
+<path d="M187 83 L207 83" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ain12mapb)"/>
+<path d="M369 83 L389 83" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ain12mapb)"/>
+<path d="M551 83 L571 83" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ain12mapb)"/>
+<rect x="14" y="158" width="732" height="128" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="t" x="730" y="180" text-anchor="end" style="fill:#f0a35e">Domain 2: model development</text>
+<rect class="box" x="30" y="188" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="107" y="219.5" text-anchor="middle">Train</text>
+<text class="m" x="107" y="236.5" text-anchor="middle">Training Job</text>
+<text class="m" x="107" y="252.5" text-anchor="middle">Spot + checkpoints</text>
+<rect class="box" x="212" y="188" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="289" y="219.5" text-anchor="middle">Tune</text>
+<text class="m" x="289" y="236.5" text-anchor="middle">AMT</text>
+<text class="m" x="289" y="252.5" text-anchor="middle">Bayesian, Hyperband</text>
+<rect class="box" x="394" y="188" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="471" y="219.5" text-anchor="middle">Evaluate</text>
+<text class="m" x="471" y="236.5" text-anchor="middle">Accuracy, F1, AUC</text>
+<text class="m" x="471" y="252.5" text-anchor="middle">RMSE, MAE, R²</text>
+<rect class="box" x="576" y="188" width="154" height="86" rx="6" stroke="#444c56"/>
+<text class="t" x="653" y="219.5" text-anchor="middle">Artifact</text>
+<text class="m" x="653" y="236.5" text-anchor="middle">model.tar.gz (S3)</text>
+<text class="m" x="653" y="252.5" text-anchor="middle">→ Model Registry</text>
+<path d="M187 231 L207 231" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ain12mapo)"/>
+<path d="M369 231 L389 231" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ain12mapo)"/>
+<path d="M551 231 L571 231" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ain12mapo)"/>
+<path d="M653 126 V146 H107 V186" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ain12mapb)"/>
+</svg>

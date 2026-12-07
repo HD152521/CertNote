@@ -169,6 +169,8 @@ S3 Curated 존 (Parquet, 파티셔닝)
 Athena / Redshift / SageMaker (Day 3, 학습)
 ```
 
+![S3 원본 데이터를 Glue Crawler가 읽어 Data Catalog에 스키마를 등록해 여러 엔진이 공유하고, Glue ETL Job이나 DataBrew가 정제해 파티셔닝된 Parquet을 Curated S3에 쓴다.](/diagrams/mla-c01-w2-glue-catalog-flow.svg)
+
 **도구 선택 요약**
 
 | 요구사항 | 정답 |

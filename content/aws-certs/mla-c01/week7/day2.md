@@ -137,6 +137,8 @@ step_register = RegisterModel(
    CodePipeline(Deploy) → 스테이징 → 수동 승인 → 프로덕션
 ```
 
+![등록된 모델은 PendingManualApproval에서 시작해 Approved가 되면 EventBridge 이벤트로 배포가 시작되고 Rejected면 배포 없이 재학습 후 새 버전을 등록한다.](/diagrams/mla-c01-w7-approval-states.svg)
+
 - 전형적 흐름: 파이프라인이 `PendingManualApproval`로 등록 → 검토자(또는 자동 검증)가 메트릭 확인 → `Approved`로 변경 → 그 이벤트가 배포를 트리거.
 - 즉 **승인 상태 변경 자체가 배포의 게이트**다.
 - `Rejected`는 되돌리는 상태가 아니라 "이 버전은 안 쓴다"는 기록이다. 고쳤다면 **새 버전을 등록**하는 것이 정석이다.

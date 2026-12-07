@@ -31,6 +31,8 @@ S3 모델 아티팩트(at-rest, OutputDataConfig KmsKeyId)
 엔드포인트 볼륨(at-rest, EndpointConfig KmsKeyId) ──HTTPS──▶ 클라이언트
 ```
 
+![S3 데이터, 학습 볼륨, 모델 산출물, 엔드포인트 볼륨은 KMS로 저장 중 암호화하고 구간 이동은 TLS와 HTTPS, 노드 간은 별도 설정으로 암호화한다.](/diagrams/mla-c01-w9-encryption-points.svg)
+
 암호화는 "데이터가 멈춰 있을 때"와 "움직일 때" 둘 다 막아야 완전하다. 저장 중 암호화는 디스크를 누가 훔쳐가도 못 읽게 하고, 전송 중 암호화는 네트워크를 도청해도 못 읽게 한다. 규제(HIPAA, PCI 등)는 거의 항상 둘 다 요구한다. 시험에서 "at-rest만"이나 "in-transit만" 보기는 보통 불완전한 답이다.
 
 ## 암호화 대상별 설정 위치

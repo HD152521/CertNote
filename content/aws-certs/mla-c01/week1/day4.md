@@ -85,6 +85,8 @@ SageMaker 학습의 핵심 메커니즘은 **학습 작업(Training Job)**이다
   ⑤ 인스턴스 자동 종료  ← GPU 비용이 학습 시간만큼만 청구되는 이유
 ```
 
+![fit() 호출 뒤 SageMaker가 인스턴스를 만들고 S3에서 데이터를 읽어 컨테이너에서 학습한 뒤 model.tar.gz를 S3에 저장하고 인스턴스를 종료해 과금을 멈춘다.](/diagrams/mla-c01-w1-training-job-steps.svg)
+
 ```python
 from sagemaker.estimator import Estimator
 

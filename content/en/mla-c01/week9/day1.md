@@ -32,6 +32,8 @@ This week is about operating ML solutions "safely, responsibly, and cheaply," an
         └──▶ KMS        : use keys for encrypted buckets and EBS volumes
 ```
 
+![The caller requests with CreateTrainingJob and PassRole permissions, SageMaker assumes the execution role per its trust policy, and the permission policy governs access to S3, ECR, CloudWatch and KMS.](/diagrams/mla-c01-w9-passrole-paths.svg)
+
 Paths ① and ② decide **whether the request is accepted**, and paths ③ and ④ decide **whether the job actually runs**. The symptom is completely different depending on where the chain breaks.
 
 | Category | User (IAM principal) permissions | Execution role permissions |

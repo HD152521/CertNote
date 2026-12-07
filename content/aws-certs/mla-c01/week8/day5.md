@@ -37,6 +37,8 @@ Week 8은 "배포 이후의 삶"을 다뤘다. 모델은 배포 순간 가치를
                                      → 섀도 / A/B / 블루·그린 재배포 ───┘
 ```
 
+![모델 신호와 시스템 신호가 CloudWatch 지표와 알람으로 모이고 운영 조치나 EventBridge를 통한 재학습 재배포로 이어진다.](/diagrams/mla-c01-w8-two-signals.svg)
+
 ## 1. Model Monitor 네 모니터 (Day 1~2)
 
 모든 모니터링은 **Data Capture**(요청·응답을 S3에 저장)에서 시작하고, **베이스라인**(정상의 기준)을 만든 뒤 **cron 스케줄**로 Processing Job을 띄워 비교한다.

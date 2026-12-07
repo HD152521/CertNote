@@ -137,6 +137,8 @@ Each model version has one of three approval states.
    CodePipeline(Deploy) → staging → manual approval → production
 ```
 
+![A registered model starts as PendingManualApproval; Approved raises an EventBridge event that starts deployment, while Rejected means no deployment and a new version after retraining.](/diagrams/mla-c01-w7-approval-states.svg)
+
 - Typical flow: the pipeline registers as `PendingManualApproval` → a reviewer (or automated validation) checks the metrics → changes to `Approved` → that event triggers deployment.
 - In other words, **the approval status change itself is the gate for deployment**.
 - `Rejected` is not a state you revert from; it is a record that "this version will not be used." If you fixed the problem, the proper way is to **register a new version**.

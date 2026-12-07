@@ -80,6 +80,8 @@ Decompose long case-based questions in the following order.
   ④ Eliminate options ─▶ Remove options that break any condition → the one remaining
 ```
 
+![A long scenario is broken down in four steps: the last question, condition keywords, predicting the answer before the options, then eliminating options.](/diagrams/mla-c01-w10-scenario-steps.svg)
+
 ## Handling by Question Type
 
 | Type | Characteristics | Approach |

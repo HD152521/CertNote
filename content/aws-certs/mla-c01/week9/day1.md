@@ -32,6 +32,8 @@
         └──▶ KMS        : 암호화된 버킷·EBS 볼륨의 키 사용
 ```
 
+![호출자는 CreateTrainingJob과 PassRole 권한으로 요청하고 SageMaker가 신뢰 정책에 따라 실행 역할을 맡아 권한 정책으로 S3, ECR, CloudWatch, KMS에 접근한다.](/diagrams/mla-c01-w9-passrole-paths.svg)
+
 경로 ①②는 **요청을 받아줄지**를, 경로 ③④는 **작업이 실제로 돌아갈지**를 결정한다. 끊긴 지점이 어디냐에 따라 증상이 완전히 달라진다.
 
 | 구분 | 사용자(IAM principal) 권한 | 실행 역할(execution role) 권한 |

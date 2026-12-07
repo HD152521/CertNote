@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="lopscicdt lopscicdd">
+<title id="lopscicdt">MLOps CI/CD chain for SageMaker</title>
+<desc id="lopscicdd">CI: a git push starts CodePipeline Build and CodeBuild, which runs a SageMaker Pipeline that registers the model. CD: approval raises an EventBridge event, CodePipeline Deploy uses CloudFormation for staging, a manual gate, then production.</desc>
+<defs>
+<marker id="lopscicdb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="lopscicdg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect x="14" y="10" width="732" height="126" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="28" y="32" style="fill:#6cb6ff">CI</text>
+<rect class="box" x="30" y="60" width="117.6" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="88.8" y="94.5" text-anchor="middle">git push</text>
+<rect class="box" x="175.6" y="60" width="117.6" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="234.39999999999998" y="86.5" text-anchor="middle">Git repo</text>
+<text class="m" x="234.39999999999998" y="103.5" text-anchor="middle">source repository</text>
+<rect class="box" x="321.2" y="60" width="117.6" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="86.5" text-anchor="middle">CodePipeline</text>
+<text class="m" x="380" y="103.5" text-anchor="middle">Build</text>
+<rect class="box" x="466.79999999999995" y="60" width="117.6" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="525.5999999999999" y="86.5" text-anchor="middle">CodeBuild</text>
+<text class="m" x="525.5999999999999" y="103.5" text-anchor="middle">buildspec.yml</text>
+<rect class="box" x="612.4" y="60" width="117.6" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="671.1999999999999" y="86.5" text-anchor="middle">SageMaker</text>
+<text class="m" x="671.1999999999999" y="103.5" text-anchor="middle">Pipeline</text>
+<path d="M150.6 90 L170.6 90" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M296.2 90 L316.2 90" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M441.79999999999995 90 L461.79999999999995 90" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M587.4 90 L607.4 90" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<rect x="14" y="170" width="732" height="146" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="t" x="28" y="192" style="fill:#f0a35e">CD</text>
+<rect class="box" x="30" y="210" width="103.33333333333333" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="81.66666666666666" y="230.5" text-anchor="middle">Registry</text>
+<text class="m" x="81.66666666666666" y="247.5" text-anchor="middle">Pending →</text>
+<text class="m" x="81.66666666666666" y="263.5" text-anchor="middle">Approved</text>
+<rect class="box" x="149.33333333333331" y="210" width="103.33333333333333" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="200.99999999999997" y="238.5" text-anchor="middle">EventBridge</text>
+<text class="m" x="200.99999999999997" y="255.5" text-anchor="middle">state change</text>
+<rect class="box" x="268.66666666666663" y="210" width="103.33333333333333" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="320.3333333333333" y="238.5" text-anchor="middle">CodePipeline</text>
+<text class="m" x="320.3333333333333" y="255.5" text-anchor="middle">Deploy</text>
+<rect class="box" x="388" y="210" width="103.33333333333333" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="439.6666666666667" y="238.5" text-anchor="middle">Staging</text>
+<text class="m" x="439.6666666666667" y="255.5" text-anchor="middle">CloudFormation</text>
+<rect class="box" x="507.3333333333333" y="210" width="103.33333333333333" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="559" y="238.5" text-anchor="middle">Approval</text>
+<text class="m" x="559" y="255.5" text-anchor="middle">manual gate</text>
+<rect class="box" x="626.6666666666666" y="210" width="103.33333333333333" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="678.3333333333333" y="238.5" text-anchor="middle">Production</text>
+<text class="m" x="678.3333333333333" y="255.5" text-anchor="middle">CloudFormation</text>
+<path d="M136.33333333333331 242 L144.33333333333331 242" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M255.66666666666663 242 L263.66666666666663 242" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M374.99999999999994 242 L382.99999999999994 242" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M494.3333333333333 242 L502.3333333333333 242" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M613.6666666666666 242 L621.6666666666666 242" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#lopscicdb)"/>
+<path d="M671.1999999999999 122 V152 H81.66666666666666 V208" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#lopscicdg)"/>
+<text class="m" x="376.4333333333333" y="166" text-anchor="middle">RegisterModel after ConditionStep passes</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 232" width="760" height="232" role="img" aria-labelledby="rameterst rametersd">
+<title id="rameterst">Four operating axes mapped to training job parameters</title>
+<desc id="rametersd">One secure and cost-controlled training request maps to four axes: permissions with RoleArn and iam:PassRole, network with VpcConfig and EnableNetworkIsolation, encryption with KmsKeyId, VolumeKmsKeyId and inter-container encryption, and cost with managed Spot, CheckpointConfig, StoppingCondition and Tags.</desc>
+<defs>
+
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="230" rx="8"/>
+<rect x="14" y="10" width="732" height="214" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="t" x="28" y="32" style="fill:#f0a35e">One create_training_job request</text>
+<rect class="box" x="30" y="46" width="350" height="76" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="205" y="72.5" text-anchor="middle">Permissions</text>
+<text class="m" x="205" y="89.5" text-anchor="middle">RoleArn · iam:PassRole</text>
+<text class="m" x="205" y="105.5" text-anchor="middle">least-privilege execution role</text>
+<rect class="box" x="396" y="46" width="336" height="76" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="564" y="72.5" text-anchor="middle">Network</text>
+<text class="m" x="564" y="89.5" text-anchor="middle">VpcConfig · EnableNetworkIsolation</text>
+<text class="m" x="564" y="105.5" text-anchor="middle">private subnets + VPC endpoints, no IGW</text>
+<rect class="box" x="30" y="136" width="350" height="76" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="205" y="162.5" text-anchor="middle">Encryption</text>
+<text class="m" x="205" y="179.5" text-anchor="middle">KmsKeyId · VolumeKmsKeyId</text>
+<text class="m" x="205" y="195.5" text-anchor="middle">EnableInterContainerTrafficEncryption</text>
+<rect class="box" x="396" y="136" width="336" height="76" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="564" y="162.5" text-anchor="middle">Cost</text>
+<text class="m" x="564" y="179.5" text-anchor="middle">EnableManagedSpotTraining · CheckpointConfig</text>
+<text class="m" x="564" y="195.5" text-anchor="middle">StoppingCondition · Tags</text>
+</svg>

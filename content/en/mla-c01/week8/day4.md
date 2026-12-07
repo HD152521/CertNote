@@ -40,6 +40,8 @@ If monitoring has detected drift or performance degradation, what comes next? Ha
    Redeploy: shadow → A/B and canary → blue/green ────────────────┘
 ```
 
+![A Model Monitor violation passes an alarm and EventBridge to start Pipelines retraining, and a model that passes the condition is registered, redeployed and monitored again.](/diagrams/mla-c01-w8-retrain-loop.svg)
+
 From an MLOps perspective, MLA-C01 asks "how do you respond automatically when drift is detected?" and "which deployment strategy do you use to validate a new model version without risk?"
 
 ## Signals That Retraining Is Needed

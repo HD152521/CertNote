@@ -23,6 +23,8 @@ We coded workflows with Pipelines (Day 1), managed versions and approvals with t
    Deploy to production endpoint
 ```
 
+![A CI/CD chain in which a code push runs CI and registers a model, and approval flows through EventBridge to staging, a manual gate and production.](/diagrams/mla-c01-w7-mlops-cicd.svg)
+
 This one diagram is the whole week. If you can name the service that implements each arrow, you are prepared for the exam.
 
 | Link in the chain | Service responsible | Without this link |

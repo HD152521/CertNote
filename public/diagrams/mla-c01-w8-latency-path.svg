@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="encypatht encypathd">
+<title id="encypatht">Where a request spends time and which metric covers it</title>
+<desc id="encypathd">A request goes from the client through the network and front end, where only X-Ray can see, into the SageMaker endpoint. The endpoint has request routing measured by OverheadLatency and the model container measured by ModelLatency. CloudWatch metrics feed alarms that trigger SNS, Application Auto Scaling or Lambda, and CloudWatch Logs are searched with Logs Insights.</desc>
+<defs>
+<marker id="encypathb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="encypatho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="338" rx="8"/>
+<rect class="box" x="24" y="50" width="90" height="56" rx="6" stroke="#444c56"/>
+<text class="t" x="69" y="82.5" text-anchor="middle">Client</text>
+<rect class="box" x="150" y="40" width="190" height="76" rx="6" stroke="#f0a35e"/>
+<text class="t" x="245" y="66.5" text-anchor="middle">Network + front end</text>
+<text class="m" x="245" y="83.5" text-anchor="middle">API Gateway / Lambda</text>
+<text class="m" x="245" y="99.5" text-anchor="middle">visible via X-Ray</text>
+<rect x="376" y="16" width="360" height="146" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="390" y="38" style="fill:#6cb6ff">SageMaker endpoint</text>
+<rect class="box" x="392" y="56" width="150" height="64" rx="6" stroke="#444c56"/>
+<text class="t" x="467" y="84.5" text-anchor="middle">Routing</text>
+<text class="m" x="467" y="101.5" text-anchor="middle">OverheadLatency</text>
+<rect class="box" x="562" y="56" width="160" height="64" rx="6" stroke="#444c56"/>
+<text class="t" x="642" y="84.5" text-anchor="middle">Model container</text>
+<text class="m" x="642" y="101.5" text-anchor="middle">ModelLatency</text>
+<text class="m" x="556" y="146" text-anchor="middle">CPU / Memory / GPU, Invocations, 4XX / 5XX</text>
+<path d="M116 78 L148 78" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#encypathb)"/>
+<path d="M342 78 L374 78" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#encypathb)"/>
+<path d="M544 88 L560 88" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#encypathb)"/>
+<rect class="box" x="24" y="214" width="190" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="119" y="244.5" text-anchor="middle">CloudWatch Metrics</text>
+<rect class="box" x="250" y="214" width="110" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="305" y="244.5" text-anchor="middle">Alarm</text>
+<rect class="box" x="396" y="214" width="340" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="566" y="244.5" text-anchor="middle">SNS · Auto Scaling · Lambda</text>
+<path d="M556 162 V190 H119 V212" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#encypathb)"/>
+<path d="M216 240 L248 240" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#encypatho)"/>
+<path d="M362 240 L394 240" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#encypatho)"/>
+<rect class="box" x="24" y="284" width="190" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="119" y="310.5" text-anchor="middle">CloudWatch Logs</text>
+<rect class="box" x="250" y="284" width="190" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="345" y="302.5" text-anchor="middle">Logs Insights</text>
+<text class="m" x="345" y="319.5" text-anchor="middle">root-cause detail</text>
+<path d="M216 306 L248 306" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#encypathb)"/>
+</svg>

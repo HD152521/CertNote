@@ -30,6 +30,8 @@ To diagnose latency, first draw where a request travels. CloudWatch metrics corr
          CloudWatch Logs   ──▶ Logs Insights (cause details)
 ```
 
+![A request passes the network front end, then the endpoint routing (OverheadLatency) and model container (ModelLatency), and CloudWatch metrics and alarms drive the response.](/diagrams/mla-c01-w8-latency-path.svg)
+
 - If the overall response is slow but ③ is normal, suspect ① or ② - it is a front-end or payload problem, not the model.
 - If only ③ spikes, it is a model or instance problem - look at instance type, batch size, and instance count.
 

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="onlevelst onlevelsd">
+<title id="onlevelst">Three levels of SageMaker training customization</title>
+<desc id="onlevelsd">From built-in algorithms to script mode, extended framework containers and bring-your-own-container, you bring more yourself and gain more freedom but take on more work. Built-in needs data only, script mode one training script on an AWS framework container, extended containers add requirements.txt, and BYOC supplies the whole Docker image.</desc>
+<defs>
+<marker id="onlevelso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="t" x="381" y="26" text-anchor="middle">you bring</text>
+<text class="t" x="614" y="26" text-anchor="middle">container</text>
+<rect class="box" x="100" y="40" width="170" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="185" y="69.5" text-anchor="middle">Built-in algorithm</text>
+<rect class="box" x="286" y="40" width="190" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="381" y="70.0" text-anchor="middle">data only</text>
+<rect class="box" x="492" y="40" width="244" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="614" y="70.0" text-anchor="middle">AWS-managed</text>
+<rect class="box" x="100" y="102" width="170" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="185" y="131.5" text-anchor="middle">Script mode</text>
+<rect class="box" x="286" y="102" width="190" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="381" y="132.0" text-anchor="middle">1 training script</text>
+<rect class="box" x="492" y="102" width="244" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="614" y="132.0" text-anchor="middle">AWS framework container</text>
+<rect class="box" x="100" y="164" width="170" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="185" y="193.5" text-anchor="middle">Extend container</text>
+<rect class="box" x="286" y="164" width="190" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="381" y="194.0" text-anchor="middle">script + requirements.txt</text>
+<rect class="box" x="492" y="164" width="244" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="614" y="194.0" text-anchor="middle">AWS container + packages</text>
+<rect class="box" x="100" y="226" width="170" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="185" y="255.5" text-anchor="middle">BYOC</text>
+<rect class="box" x="286" y="226" width="190" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="381" y="256.0" text-anchor="middle">whole Docker image</text>
+<rect class="box" x="492" y="226" width="244" height="50" rx="6" stroke="#f0a35e"/>
+<text class="m" x="614" y="256.0" text-anchor="middle">your own image</text>
+<path d="M50 66 L50 250" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#onlevelso)"/>
+<text class="m" x="50" y="282" text-anchor="middle">more freedom</text>
+<text class="m" x="50" y="50" text-anchor="middle">easier</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="4weekmapt 4weekmapd">
+<title id="4weekmapt">Week 4 training overview</title>
+<desc id="4weekmapd">Data from S3 or FSx enters a Training Job through an input channel with File, Pipe or Fast File mode. The Training Job is defined by an Estimator and can use built-in algorithms, a framework estimator with your script, or JumpStart fine-tuning. It writes model.tar.gz to S3, and Automatic Model Tuning launches many Training Jobs.</desc>
+<defs>
+<marker id="4weekmapb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="4weekmapo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="308" rx="8"/>
+<rect class="box" x="24" y="96" width="152" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="100" y="119.5" text-anchor="middle">Data</text>
+<text class="m" x="100" y="136.5" text-anchor="middle">S3 / FSx</text>
+<text class="m" x="100" y="152.5" text-anchor="middle">File/Pipe/Fast File</text>
+<rect x="236" y="22" width="300" height="196" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="250" y="44" style="fill:#6cb6ff">Training Job (Estimator)</text>
+<rect class="box" x="256" y="56" width="260" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="386" y="82.5" text-anchor="middle">Built-in algorithms</text>
+<rect class="box" x="256" y="110" width="260" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="386" y="128.5" text-anchor="middle">Framework estimator</text>
+<text class="m" x="386" y="145.5" text-anchor="middle">your own script</text>
+<rect class="box" x="256" y="164" width="260" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="386" y="182.5" text-anchor="middle">JumpStart</text>
+<text class="m" x="386" y="199.5" text-anchor="middle">fine-tune pre-trained</text>
+<rect class="box" x="616" y="96" width="120" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="676" y="127.5" text-anchor="middle">model.tar.gz</text>
+<text class="m" x="676" y="144.5" text-anchor="middle">in S3</text>
+<path d="M176 131 L234 131" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#4weekmapb)"/>
+<text class="m" x="205" y="118" text-anchor="middle">input</text>
+<path d="M538 131 L614 131" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#4weekmapb)"/>
+<rect class="box" x="236" y="250" width="300" height="48" rx="6" stroke="#f0a35e"/>
+<text class="t" x="386" y="270.5" text-anchor="middle">Automatic Model Tuning</text>
+<text class="m" x="386" y="287.5" text-anchor="middle">runs many Training Jobs</text>
+<path d="M386 250 L386 220" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#4weekmapo)"/>
+</svg>

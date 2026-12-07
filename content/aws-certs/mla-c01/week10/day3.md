@@ -152,6 +152,8 @@
                             └아니오 ──▶ F1 / AUC-ROC
 ```
 
+![분류인지, 불균형인지, 놓침과 오탐 중 무엇이 더 비싼지에 따라 Accuracy, Recall, Precision, F1·AUC-ROC를 고르고 회귀는 RMSE, MAE, R²를 고르는 트리다.](/diagrams/mla-c01-w10-metric-tree.svg)
+
 ## 최상급 한정어 읽기
 
 한 문장에 조건이 여러 개일 때, 마지막을 가르는 것은 대개 **한정어**다.

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="jobstepst jobstepsd">
+<title id="jobstepst">Training job steps from fit() to instance shutdown</title>
+<desc id="jobstepsd">After fit() is called, SageMaker provisions instances, loads training data from S3, runs the training code in a container, saves model.tar.gz to S3 and shuts the instances down so billing stops.</desc>
+<defs>
+<marker id="jobstepsb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="jobstepsg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<text class="t" x="24" y="50" style="fill:#6cb6ff">fit()</text>
+<rect class="box" x="24" y="64" width="123.2" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="85.6" y="90.5" text-anchor="middle">Provision</text>
+<text class="m" x="85.6" y="107.5" text-anchor="middle">instances</text>
+<rect class="box" x="171.2" y="64" width="123.2" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="232.79999999999998" y="90.5" text-anchor="middle">Load data</text>
+<text class="m" x="232.79999999999998" y="107.5" text-anchor="middle">from S3</text>
+<rect class="box" x="318.4" y="64" width="123.2" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="90.5" text-anchor="middle">Train</text>
+<text class="m" x="380" y="107.5" text-anchor="middle">in container</text>
+<rect class="box" x="465.59999999999997" y="64" width="123.2" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="527.1999999999999" y="90.5" text-anchor="middle">Save</text>
+<text class="m" x="527.1999999999999" y="107.5" text-anchor="middle">model.tar.gz</text>
+<rect class="box" x="612.8" y="64" width="123.2" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="674.4" y="90.5" text-anchor="middle">Terminate</text>
+<text class="m" x="674.4" y="107.5" text-anchor="middle">billing stops</text>
+<path d="M150.2 94 L166.2 94" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#jobstepsb)"/>
+<path d="M297.4 94 L313.4 94" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#jobstepsb)"/>
+<path d="M444.59999999999997 94 L460.59999999999997 94" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#jobstepsb)"/>
+<path d="M591.8 94 L607.8 94" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#jobstepsb)"/>
+<rect class="box" x="150" y="170" width="460" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="191.5" text-anchor="middle">Amazon S3</text>
+<text class="m" x="380" y="208.5" text-anchor="middle">training data in, model.tar.gz out</text>
+<path d="M232.79999999999998 170 L232.79999999999998 124" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#jobstepsg)"/>
+<path d="M527.1999999999999 124 L527.1999999999999 170" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#jobstepsg)"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="rulestopt rulestopd">
+<title id="rulestopt">Debugger rule that stops a bad training job</title>
+<desc id="rulestopd">A training job saves tensors to S3 for Debugger rules. A violation triggers StopTraining, which saves the remaining run time, or an email or SNS alert. In parallel system metrics feed a Profiler report that a person uses to improve the pipeline.</desc>
+<defs>
+<marker id="rulestopb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="rulestopo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="rulestopg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="278" rx="8"/>
+<rect class="box" x="24" y="100" width="120" height="80" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="84" y="144.5" text-anchor="middle">Training job</text>
+<rect class="box" x="190" y="36" width="130" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="255" y="59.5" text-anchor="middle">Tensors</text>
+<text class="m" x="255" y="76.5" text-anchor="middle">saved to S3</text>
+<rect class="box" x="360" y="36" width="130" height="54" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="425" y="67.5" text-anchor="middle">Debugger rules</text>
+<rect class="box" x="550" y="16" width="186" height="46" rx="6" stroke="#f0a35e"/>
+<text class="t" x="643" y="35.5" text-anchor="middle">StopTraining</text>
+<text class="m" x="643" y="52.5" text-anchor="middle">saves remaining cost</text>
+<rect class="box" x="550" y="76" width="186" height="46" rx="6" stroke="#f0a35e"/>
+<text class="t" x="643" y="103.5" text-anchor="middle">Email / SNS alert</text>
+<rect class="box" x="190" y="186" width="130" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="255" y="209.5" text-anchor="middle">System metrics</text>
+<text class="m" x="255" y="226.5" text-anchor="middle">CPU, GPU, I/O</text>
+<rect class="box" x="360" y="186" width="130" height="54" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="425" y="217.5" text-anchor="middle">Profiler report</text>
+<rect class="box" x="550" y="186" width="186" height="54" rx="6" stroke="#444c56"/>
+<text class="t" x="643" y="209.5" text-anchor="middle">Fix the pipeline</text>
+<text class="m" x="643" y="226.5" text-anchor="middle">done by a person</text>
+<path d="M146 125 L188 70" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#rulestopg)"/>
+<path d="M322 63 L358 63" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rulestopb)"/>
+<path d="M492 50 L548 40" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#rulestopo)"/>
+<path d="M492 76 L548 96" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#rulestopo)"/>
+<text class="m" x="520" y="66" text-anchor="middle">violation</text>
+<path d="M146 155 L188 208" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#rulestopg)"/>
+<path d="M322 213 L358 213" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rulestopb)"/>
+<path d="M492 213 L548 213" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#rulestopb)"/>
+</svg>

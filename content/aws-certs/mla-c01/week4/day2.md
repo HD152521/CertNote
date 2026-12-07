@@ -85,6 +85,8 @@ estimator = Estimator(
     └─ 픽셀마다 클래스                   → Semantic Segmentation
 ```
 
+![데이터 종류와 라벨 유무, 목적에 따라 XGBoost, Linear Learner, K-Means, DeepAR, BlazingText, Image Classification 같은 빌트인 알고리즘을 고르는 결정 트리다.](/diagrams/mla-c01-w4-algorithm-tree.svg)
+
 ## XGBoost와 Linear Learner
 
 **XGBoost**는 그래디언트 부스팅 트리 알고리즘으로, 정형 데이터(테이블) 분류·회귀에서 사실상 기본 선택이다. 결측치 처리, 비선형 관계 포착, 특성 중요도 제공 등 실무에서 강력하다.

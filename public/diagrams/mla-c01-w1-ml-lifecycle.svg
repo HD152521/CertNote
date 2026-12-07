@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="ifecyclet ifecycled">
+<title id="ifecyclet">ML lifecycle as a loop with AWS services</title>
+<desc id="ifecycled">Five stages: Data, Train, Evaluate, Deploy, Monitor. Each lists representative AWS services. An arrow from Monitor back to Data marks drift detection triggering retraining.</desc>
+<defs>
+<marker id="ifecycleb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ifecycleo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="ifecyclem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
+<rect class="box" x="24" y="70" width="123.2" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="85.6" y="96.5" text-anchor="middle">1 Data</text>
+<rect class="box" x="171.2" y="70" width="123.2" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="232.79999999999998" y="96.5" text-anchor="middle">2 Train</text>
+<rect class="box" x="318.4" y="70" width="123.2" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="96.5" text-anchor="middle">3 Evaluate</text>
+<rect class="box" x="465.59999999999997" y="70" width="123.2" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="527.1999999999999" y="96.5" text-anchor="middle">4 Deploy</text>
+<rect class="box" x="612.8" y="70" width="123.2" height="44" rx="6" stroke="#f0a35e"/>
+<text class="t" x="674.4" y="96.5" text-anchor="middle">5 Monitor</text>
+<path d="M150.2 92 L166.2 92" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ifecycleb)"/>
+<path d="M297.4 92 L313.4 92" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ifecycleb)"/>
+<path d="M444.59999999999997 92 L460.59999999999997 92" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ifecycleb)"/>
+<path d="M591.8 92 L607.8 92" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ifecycleb)"/>
+<rect class="box" x="24" y="136" width="123.2" height="100" rx="6" stroke="#444c56"/>
+<text class="m" x="85.6" y="175.0" text-anchor="middle">S3, Kinesis</text>
+<text class="m" x="85.6" y="191.0" text-anchor="middle">Glue, Athena</text>
+<text class="m" x="85.6" y="207.0" text-anchor="middle">Ground Truth</text>
+<rect class="box" x="171.2" y="136" width="123.2" height="100" rx="6" stroke="#444c56"/>
+<text class="m" x="232.79999999999998" y="183.0" text-anchor="middle">Training Job</text>
+<text class="m" x="232.79999999999998" y="199.0" text-anchor="middle">Model Tuning (AMT)</text>
+<rect class="box" x="318.4" y="136" width="123.2" height="100" rx="6" stroke="#444c56"/>
+<text class="m" x="380" y="183.0" text-anchor="middle">Experiments</text>
+<text class="m" x="380" y="199.0" text-anchor="middle">Clarify</text>
+<rect class="box" x="465.59999999999997" y="136" width="123.2" height="100" rx="6" stroke="#444c56"/>
+<text class="m" x="527.1999999999999" y="175.0" text-anchor="middle">Endpoint</text>
+<text class="m" x="527.1999999999999" y="191.0" text-anchor="middle">Batch Transform</text>
+<text class="m" x="527.1999999999999" y="207.0" text-anchor="middle">Model Registry</text>
+<rect class="box" x="612.8" y="136" width="123.2" height="100" rx="6" stroke="#444c56"/>
+<text class="m" x="674.4" y="175.0" text-anchor="middle">Model Monitor</text>
+<text class="m" x="674.4" y="191.0" text-anchor="middle">CloudWatch</text>
+<text class="m" x="674.4" y="207.0" text-anchor="middle">EventBridge</text>
+<path d="M85.6 114 L85.6 136" fill="none" stroke="#768390" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ifecyclem)"/>
+<path d="M232.79999999999998 114 L232.79999999999998 136" fill="none" stroke="#768390" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ifecyclem)"/>
+<path d="M380 114 L380 136" fill="none" stroke="#768390" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ifecyclem)"/>
+<path d="M527.1999999999999 114 L527.1999999999999 136" fill="none" stroke="#768390" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ifecyclem)"/>
+<path d="M674.4 114 L674.4 136" fill="none" stroke="#768390" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ifecyclem)"/>
+<path d="M674.4 70 V36 H85.6 V68" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ifecycleo)"/>
+<text class="m" x="380" y="28" text-anchor="middle">drift detected: back to step 1 (retrain)</text>
+</svg>

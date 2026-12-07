@@ -28,6 +28,8 @@
 [검증된 학습 데이터셋] → SageMaker 학습
 ```
 
+![S3 원본 데이터를 Data Wrangler로 변환하고 Feature Store로 관리하고 Clarify로 점검해 SageMaker 학습용 데이터셋을 만든다.](/diagrams/mla-c01-w3-feature-pipeline.svg)
+
 핵심은 이 세 단계가 **일관성**으로 연결된다는 점이다. Data Wrangler에서 정의한 변환을 Feature Store가 학습·추론에 동일하게 공급하고, Clarify가 그 데이터의 공정성을 보증한다.
 
 | 단계 | 도구 | 해결하는 문제 |

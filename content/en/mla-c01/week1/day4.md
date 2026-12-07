@@ -85,6 +85,8 @@ The core mechanism of SageMaker training is the **Training Job**. When you reque
   ⑤ Instances shut down automatically  ← why GPU cost is billed only for the training time
 ```
 
+![After fit() SageMaker provisions instances, loads data from S3, trains in a container, saves model.tar.gz to S3 and terminates the instances so billing stops.](/diagrams/mla-c01-w1-training-job-steps.svg)
+
 ```python
 from sagemaker.estimator import Estimator
 

@@ -125,6 +125,8 @@ Once the flow is complete, you can export it to several destinations. The exam h
                     └──> Python/Notebook ─> Extracted as code and managed directly
 ```
 
+![The Data Wrangler .flow blueprint can be exported to a Processing Job, Feature Store, Pipelines, a Python notebook or S3.](/diagrams/mla-c01-w3-wrangler-export.svg)
+
 The flow from Data Wrangler → Feature Store → Pipelines implements the MLOps "feature pipeline." If you make data preparation not a one-off notebook task but a version-controlled, re-runnable pipeline step, the same transformation is applied at training time and at inference time (preventing training/serving skew). This ties directly to the Feature Store consistency in Day 3.
 
 ## Data Wrangler vs Other Tools

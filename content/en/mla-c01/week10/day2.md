@@ -35,6 +35,8 @@ Yesterday we tied together data and models. Today we organize the second-half do
       CloudWatch alarm → SNS → retraining trigger
 ```
 
+![Domain 3 runs from Registry to endpoint deployment, domain 4 from data capture and Model Monitor to alarms and a retraining trigger, with IAM, VPC and KMS for security.](/diagrams/mla-c01-w10-domain34-map.svg)
+
 ## Domain 3: Inference Options — The Request Pattern Decides
 
 Choose among the 4 inference options not by algorithm but by **request pattern**.

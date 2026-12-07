@@ -169,6 +169,8 @@ Choosing an orchestrator is a question of "how much you bundle + what existing a
 
 ## The Five Tools at a Glance
 
+![EventBridge only decides when to start, Pipelines, Step Functions and MWAA decide the execution order, and CloudFormation and CDK define the infrastructure as code.](/diagrams/mla-c01-w7-orchestration-roles.svg)
+
 | Tool | Nature | When to use | Exam keywords |
 |------|------|----------|-------------|
 | **CloudFormation / CDK** | IaC (infrastructure definition) | Reproduce and version-manage infrastructure as code | Reproducible, environment consistency, eliminating drift |

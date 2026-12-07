@@ -168,6 +168,8 @@ Week 9의 디버깅은 네 갈래로 환원된다 — "사용자냐 실행 역�
 비용     Spot+체크포인트 / 추론은 트래픽 패턴대로 / 태그·유휴 자동 종료
 ```
 
+![하나의 학습 요청에 권한, 네트워크, 암호화, 비용 네 축이 RoleArn, VpcConfig, KmsKeyId, EnableManagedSpotTraining 같은 파라미터로 나타난다.](/diagrams/mla-c01-w9-axes-to-parameters.svg)
+
 이걸 하나의 학습 작업 요청으로 옮기면 네 축이 전부 파라미터로 나타난다.
 
 ```python

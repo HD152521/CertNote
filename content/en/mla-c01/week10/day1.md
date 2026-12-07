@@ -31,6 +31,8 @@ This is the first day of the last week. It's not new concepts; we regroup scatte
   Spot + checkpoints  Debugger (overfitting/bottleneck rules)                  (→ Domain 3)
 ```
 
+![A service map where domain 1 runs from ingestion to storage, preparation and features, and domain 2 from training to tuning, evaluation and the model artifact.](/diagrams/mla-c01-w10-domain12-map.svg)
+
 The horizontal axis of this map is "the order in which data becomes a model," and the vertical axis is "who is responsible for that stage." Exam questions almost always point to one spot on this map. If you first mark "which box is this story about" while reading the scenario, half of the four options are services from other boxes and get eliminated immediately.
 
 ## Domain 1: Ingestion and Storage — Service Map

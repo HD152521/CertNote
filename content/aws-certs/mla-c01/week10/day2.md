@@ -35,6 +35,8 @@
       CloudWatch 알람 → SNS → 재학습 트리거
 ```
 
+![도메인 3은 Registry에서 엔드포인트 배포까지, 도메인 4는 데이터 캡처와 Model Monitor에서 알람과 재학습 트리거까지이며 보안은 IAM, VPC, KMS가 받친다.](/diagrams/mla-c01-w10-domain34-map.svg)
+
 ## 도메인 3: 추론 옵션 — 요청 패턴이 결정한다
 
 추론 4옵션은 알고리즘이 아니라 **요청 패턴**으로 고른다.

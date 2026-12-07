@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="gjobflowt gjobflowd">
+<title id="gjobflowt">Training Job flow with checkpoints</title>
+<desc id="gjobflowd">A Training Job provisions instances, starts the container, loads data from S3 or FSx, trains while writing checkpoints to S3 for Spot recovery, uploads model.tar.gz to the S3 output path, and terminates the instances so billing stops.</desc>
+<defs>
+<marker id="gjobflowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gjobflowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="24" y="30" width="100.33333333333333" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="74.16666666666666" y="56.5" text-anchor="middle">Provision</text>
+<text class="m" x="74.16666666666666" y="73.5" text-anchor="middle">instances</text>
+<rect class="box" x="146.33333333333331" y="30" width="100.33333333333333" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="196.49999999999997" y="56.5" text-anchor="middle">Container</text>
+<text class="m" x="196.49999999999997" y="73.5" text-anchor="middle">ECR image</text>
+<rect class="box" x="268.66666666666663" y="30" width="100.33333333333333" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="318.8333333333333" y="56.5" text-anchor="middle">Load data</text>
+<text class="m" x="318.8333333333333" y="73.5" text-anchor="middle">File/Pipe/Fast</text>
+<rect class="box" x="391" y="30" width="100.33333333333333" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="441.1666666666667" y="56.5" text-anchor="middle">Train</text>
+<text class="m" x="441.1666666666667" y="73.5" text-anchor="middle">checkpoints</text>
+<rect class="box" x="513.3333333333333" y="30" width="100.33333333333333" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="563.4999999999999" y="56.5" text-anchor="middle">Upload</text>
+<text class="m" x="563.4999999999999" y="73.5" text-anchor="middle">model.tar.gz</text>
+<rect class="box" x="635.6666666666666" y="30" width="100.33333333333333" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="685.8333333333333" y="56.5" text-anchor="middle">Terminate</text>
+<text class="m" x="685.8333333333333" y="73.5" text-anchor="middle">billing stops</text>
+<path d="M127.33333333333333 60 L141.33333333333331 60" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#gjobflowb)"/>
+<path d="M249.66666666666663 60 L263.66666666666663 60" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#gjobflowb)"/>
+<path d="M371.99999999999994 60 L385.99999999999994 60" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#gjobflowb)"/>
+<path d="M494.3333333333333 60 L508.33333333333326 60" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#gjobflowb)"/>
+<path d="M616.6666666666666 60 L630.6666666666666 60" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#gjobflowb)"/>
+<rect class="box" x="262.66666666666663" y="160" width="112.33333333333333" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="318.8333333333333" y="184.5" text-anchor="middle">S3 / FSx</text>
+<text class="m" x="318.8333333333333" y="201.5" text-anchor="middle">input channel</text>
+<rect class="box" x="385" y="160" width="112.33333333333333" height="56" rx="6" stroke="#8ddb8c" stroke-dasharray="5 4"/>
+<text class="t" x="441.1666666666667" y="184.5" text-anchor="middle">S3</text>
+<text class="m" x="441.1666666666667" y="201.5" text-anchor="middle">checkpoints</text>
+<rect class="box" x="507.33333333333326" y="160" width="112.33333333333333" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="563.4999999999999" y="184.5" text-anchor="middle">S3</text>
+<text class="m" x="563.4999999999999" y="201.5" text-anchor="middle">output_path</text>
+<path d="M318.8333333333333 160 L318.8333333333333 92" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#gjobflowg)"/>
+<path d="M441.1666666666667 92 L441.1666666666667 158" fill="none" stroke="#8ddb8c" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#gjobflowg)"/>
+<path d="M563.4999999999999 92 L563.4999999999999 158" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#gjobflowg)"/>
+<text class="m" x="441.1666666666667" y="236" text-anchor="middle">resume after a Spot interruption</text>
+</svg>

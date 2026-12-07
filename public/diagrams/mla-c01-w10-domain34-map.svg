@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" width="760" height="392" role="img" aria-labelledby="ain34mapt ain34mapd">
+<title id="ain34mapt">Domains 3 and 4 service map</title>
+<desc id="ain34mapd">Domain 3: Model Registry to Model to EndpointConfig to deployment as real-time, serverless, asynchronous or batch transform. Domain 4: data capture feeds Model Monitor with data quality, model quality, bias drift and attribution drift, then CloudWatch alarm and SNS to a retraining trigger. Security uses IAM, VPC and KMS with TLS.</desc>
+<defs>
+<marker id="ain34mapb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="ain34mapo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="390" rx="8"/>
+<rect x="14" y="10" width="732" height="142" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="28" y="32" style="fill:#6cb6ff">Domain 3: deployment</text>
+<rect class="box" x="30" y="48" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="107" y="82.5" text-anchor="middle">Registry</text>
+<text class="m" x="107" y="99.5" text-anchor="middle">versions</text>
+<text class="m" x="107" y="115.5" text-anchor="middle">approval</text>
+<rect class="box" x="212" y="48" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="289" y="90.5" text-anchor="middle">Model</text>
+<text class="m" x="289" y="107.5" text-anchor="middle">SageMaker Model</text>
+<rect class="box" x="394" y="48" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="471" y="82.5" text-anchor="middle">EndpointConfig</text>
+<text class="m" x="471" y="99.5" text-anchor="middle">variants</text>
+<text class="m" x="471" y="115.5" text-anchor="middle">weights</text>
+<rect class="box" x="576" y="48" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="653" y="74.5" text-anchor="middle">Deploy</text>
+<text class="m" x="653" y="91.5" text-anchor="middle">real-time</text>
+<text class="m" x="653" y="107.5" text-anchor="middle">serverless</text>
+<text class="m" x="653" y="123.5" text-anchor="middle">async, batch</text>
+<path d="M187 94 L207 94" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ain34mapb)"/>
+<path d="M369 94 L389 94" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ain34mapb)"/>
+<path d="M551 94 L571 94" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#ain34mapb)"/>
+<rect x="14" y="166" width="732" height="142" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="t" x="28" y="188" style="fill:#f0a35e">Domain 4: monitoring</text>
+<rect class="box" x="30" y="204" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="107" y="246.5" text-anchor="middle">Data capture</text>
+<text class="m" x="107" y="263.5" text-anchor="middle">endpoint I/O to S3</text>
+<rect class="box" x="212" y="204" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="289" y="230.5" text-anchor="middle">Model Monitor</text>
+<text class="m" x="289" y="247.5" text-anchor="middle">Data Quality</text>
+<text class="m" x="289" y="263.5" text-anchor="middle">Model Quality</text>
+<text class="m" x="289" y="279.5" text-anchor="middle">Bias · Attribution drift</text>
+<rect class="box" x="394" y="204" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="471" y="238.5" text-anchor="middle">Alarm</text>
+<text class="m" x="471" y="255.5" text-anchor="middle">CloudWatch</text>
+<text class="m" x="471" y="271.5" text-anchor="middle">→ SNS</text>
+<rect class="box" x="576" y="204" width="154" height="92" rx="6" stroke="#444c56"/>
+<text class="t" x="653" y="246.5" text-anchor="middle">Retrain</text>
+<text class="m" x="653" y="263.5" text-anchor="middle">trigger</text>
+<path d="M187 250 L207 250" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ain34mapo)"/>
+<path d="M369 250 L389 250" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ain34mapo)"/>
+<path d="M551 250 L571 250" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ain34mapo)"/>
+<rect class="box" x="14" y="326" width="732" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="355.5" text-anchor="middle">Security: IAM least privilege · VPC isolation · KMS at rest + TLS in transit</text>
+</svg>
