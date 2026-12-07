@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 244" width="760" height="244" role="img" aria-labelledby="x16ng4jt x16ng4jd">
+<title id="x16ng4jt">IRSA: IAM roles for service accounts</title>
+<desc id="x16ng4jd">A pod holds a projected service account token. The SDK calls STS AssumeRoleWithWebIdentity, STS validates it against the IAM role trust policy for the EKS OIDC provider, returns temporary credentials, and the pod calls the AWS service with them.</desc>
+<defs><marker id="x16ng4jma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="x16ng4jmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="x16ng4jmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="x16ng4jmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#x16ng4jma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#x16ng4jmo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#x16ng4jmg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#x16ng4jmd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="242" rx="8"/>
+<rect class="box" x="16" y="96" width="130" height="74" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="81" y="121" text-anchor="middle">Pod</text>
+<text class="m" x="81" y="140" text-anchor="middle">ServiceAccount</text>
+<text class="m" x="81" y="154" text-anchor="middle">토큰 (JWT)</text>
+<rect class="box" x="330" y="40" width="180" height="56" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="420" y="63" text-anchor="middle">AWS STS</text>
+<text class="m" x="420" y="82" text-anchor="middle">AssumeRoleWithWebIdentity</text>
+<rect class="box" x="580" y="40" width="164" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="662" y="63" text-anchor="middle">IAM role</text>
+<text class="m" x="662" y="82" text-anchor="middle">EKS OIDC 공급자 신뢰</text>
+<rect class="box" x="580" y="166" width="164" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="662" y="189" text-anchor="middle">S3 / DynamoDB</text>
+<text class="m" x="662" y="208" text-anchor="middle">호출 대상</text>
+<path class="go" d="M146 112 L238 112 L238 68 L330 68"/>
+<text class="m" x="240" y="60" text-anchor="middle">1. JWT</text>
+<path class="or" d="M510 68 L580 68"/>
+<text class="m" x="545" y="60" text-anchor="middle">2. 검증</text>
+<path class="gr" stroke-dasharray="5 4" d="M330 86 L270 86 L270 148 L146 148"/>
+<text class="m" x="214" y="166" text-anchor="middle" style="fill:#8ddb8c">3. 임시 자격 증명</text>
+<path class="go" d="M80 170 L80 194 L580 194"/>
+<text class="m" x="330" y="188" text-anchor="middle">4. 임시 자격 증명으로 호출</text>
+</svg>

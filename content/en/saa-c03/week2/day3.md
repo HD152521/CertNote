@@ -52,6 +52,8 @@ DB SG:   inbound 5432 from App SG       ← SG reference
 
 Bundle it this way and even when an instance is added, you just attach it to the SG and it automatically enters the matching scope. Compared to an IP whitelist, the operational burden drops dramatically. This SG reference pattern is the network-layer implementation of *role-based access control*, and it has far higher operational stability than IP-based *attribute-based* access.
 
+![Internet traffic reaches the ALB security group on 443, the App security group accepts 8080 only from the ALB security group, and the DB security group accepts 5432 only from the App security group.](/diagrams/en/saa-c03-w2-sg-reference-chain.svg)
+
 > 🔍 **Going deeper**: SG references are internally resolved dynamically by the *Mapping Service* (part of the VPC SDN covered on Day 6) through ENI metadata. The Private IPs of the ENIs belonging to an SG ID are automatically updated in the mapping table, and every host's Nitro card references this to filter packets. Thanks to this automatic synchronization, SG references are reflected immediately even as instances are dynamically added or removed by an ASG. The same model is nearly identical to the *labelSelector* of Kubernetes NetworkPolicy.
 
 > 📚 **Case study**: During the 2017 Amazon S3 us-east-1 outage, some of the many affected companies had designed SG references incorrectly and experienced a cascade where *retries to a backup S3 endpoint failed after the S3 interface endpoint went down*. In the post-incident recovery, the combination of SG references + prefix lists to "allow multiple endpoints at once" became the standard.

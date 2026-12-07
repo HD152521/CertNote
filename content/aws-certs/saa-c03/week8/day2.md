@@ -139,6 +139,8 @@ FIPS 140 Level 1~4는 NIST가 정의한 암호 모듈 보안 등급이다. Level
 
 세 서비스를 컴퓨트에서 어떻게 가져오는지가 실무에서 가장 자주 다루는 부분이다.
 
+![Lambda는 환경 변수의 ARN으로, ECS 태스크는 태스크 정의의 secrets와 실행 역할로, EC2는 인스턴스 프로파일로 권한을 받아 Secrets Manager나 Parameter Store에서 비밀을 가져온다.](/diagrams/saa-c03-w8-secret-access-pattern.svg)
+
 **Lambda** 는 환경 변수에 ARN만 넣어두고 코드에서 SDK로 직접 가져오는 패턴이 가장 흔하다. Cold start 시 한 번 가져와 메모리에 캐시한다.
 
 ```python

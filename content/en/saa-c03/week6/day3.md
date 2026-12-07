@@ -189,6 +189,8 @@ AppSync connects various data sources through Resolvers.
 - **HTTP**: Calling external REST APIs
 - **EventBridge**: Publishing events
 
+![The client sends queries and mutations to AppSync and receives subscription pushes over WebSocket, while resolvers connect to DynamoDB, Aurora Serverless, Lambda, OpenSearch, HTTP and EventBridge data sources.](/diagrams/en/saa-c03-w6-appsync-resolvers.svg)
+
 **Pipeline Resolver**: Chains multiple functions to resolve a single GraphQL field. Compose complex logic like "look up user → check permissions → return data" without code.
 
 ```

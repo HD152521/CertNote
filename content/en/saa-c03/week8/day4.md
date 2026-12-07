@@ -123,6 +123,8 @@ Additional data sources include **EKS Audit Logs, S3 Data Events, RDS Login Even
 
 GuardDuty's output is a **finding**, with severity rated Low (0.1–3.9), Medium (4.0–6.9), or High (7.0–8.9). A finding is published to EventBridge immediately, so the standard pattern is to consume it and trigger automated response (SNS alert, Lambda to isolate the instance, SSM to patch).
 
+![GuardDuty analyzes CloudTrail, VPC Flow Logs, DNS logs and optional sources into findings with a severity, and EventBridge rules route them to SNS, Lambda or Step Functions for notification and automated response.](/diagrams/en/saa-c03-w8-guardduty-automation.svg)
+
 ```
 [ GuardDuty + automated response pattern ]
 
@@ -187,6 +189,8 @@ Macie detects over 100 data types (US SSN, EU GDPR PII, AWS keys, OAuth tokens, 
 Once GuardDuty generates a finding, you have to dig into "what's the root cause of this finding?" — and the service that automates this post-incident analysis is **Detective**. Detective integrates GuardDuty findings, VPC Flow Logs, and CloudTrail into a graph DB to visualize "when did this IAM Role first appear, which instances was it attached to, which APIs did it call." The goal is to cut security incident analysis time from hours to minutes.
 
 **Security Hub** consolidates the results of all of AWS's security services (GuardDuty, Inspector, Macie, Config, IAM Access Analyzer, Firewall Manager, Health, etc.) and third-party security tools (Splunk, Palo Alto, CrowdStrike, etc.) into a single dashboard. It then automatically evaluates against standards like the **CIS AWS Foundations Benchmark, PCI DSS, and AWS Foundational Security Best Practices** and assigns a compliance score.
+
+![Findings from GuardDuty, Inspector, Macie, Config, IAM Access Analyzer and Firewall Manager are pooled in Security Hub, EventBridge triggers automated responses and Detective supports root-cause analysis.](/diagrams/en/saa-c03-w8-finding-aggregation.svg)
 
 ```
 [ Integrated security operations ]

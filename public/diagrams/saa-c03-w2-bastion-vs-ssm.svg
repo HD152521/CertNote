@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 244" width="760" height="244" role="img" aria-labelledby="xazfzh0t xazfzh0d">
+<title id="xazfzh0t">Bastion host versus Session Manager</title>
+<desc id="xazfzh0d">Top lane: an operator reaches a private instance by SSH through a public Bastion, which needs inbound port 22. Bottom lane: the SSM Agent on the instance connects outbound over HTTPS to Systems Manager, so the operator opens a session without any inbound port.</desc>
+<defs><marker id="xazfzh0ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xazfzh0mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xazfzh0mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xazfzh0md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xazfzh0ma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xazfzh0mo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xazfzh0mg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xazfzh0md)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="242" rx="8"/>
+<text class="t" x="20" y="26" text-anchor="start">전통 방식: Bastion + SSH</text>
+<rect class="box" x="20" y="40" width="110" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="75" y="66.5" text-anchor="middle">운영자</text>
+<path class="go" d="M130 63 L210 63"/>
+<text class="m" x="170" y="56" text-anchor="middle">SSH</text>
+<rect class="box" x="210" y="40" width="160" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="290" y="58" text-anchor="middle">Bastion</text>
+<text class="m" x="290" y="77" text-anchor="middle">퍼블릭 서브넷</text>
+<path class="or" d="M370 63 L470 63"/>
+<text class="m" x="420" y="56" text-anchor="middle">SSH 22</text>
+<rect class="box" x="470" y="40" width="150" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="545" y="58" text-anchor="middle">프라이빗 EC2</text>
+<text class="m" x="545" y="77" text-anchor="middle">프라이빗 서브넷</text>
+<text class="m" x="690" y="58" text-anchor="middle" style="fill:#f0a35e">인바운드 22</text>
+<text class="m" x="690" y="72" text-anchor="middle" style="fill:#f0a35e">개방 필요</text>
+<text class="t" x="20" y="128" text-anchor="start">Session Manager</text>
+<rect class="box" x="20" y="142" width="110" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="75" y="168.5" text-anchor="middle">운영자</text>
+<path class="gr" d="M130 165 L210 165"/>
+<text class="m" x="170" y="158" text-anchor="middle">IAM + API</text>
+<rect class="box" x="210" y="142" width="160" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="290" y="160" text-anchor="middle">Systems Manager</text>
+<text class="m" x="290" y="179" text-anchor="middle">Session Manager</text>
+<path class="gr" d="M470 165 L370 165"/>
+<text class="m" x="420" y="158" text-anchor="middle">바깥으로 443</text>
+<rect class="box" x="470" y="142" width="150" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="545" y="160" text-anchor="middle">프라이빗 EC2</text>
+<text class="m" x="545" y="179" text-anchor="middle">SSM Agent</text>
+<text class="m" x="690" y="160" text-anchor="middle" style="fill:#8ddb8c">인바운드 포트</text>
+<text class="m" x="690" y="174" text-anchor="middle" style="fill:#8ddb8c">불필요</text>
+<text class="m" x="380" y="222" text-anchor="middle">에이전트가 바깥으로 연결하므로 인바운드 규칙을 열 필요가 없다</text>
+</svg>

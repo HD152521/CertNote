@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="xe9yn9ot xe9yn9od">
+<title id="xe9yn9ot">S3 lifecycle transitions go one way</title>
+<desc id="xe9yn9od">A lifecycle rule moves objects only toward colder storage: Standard, then Standard-IA or One Zone-IA, then Glacier Instant Retrieval, Glacier Flexible Retrieval and Glacier Deep Archive. Storage price falls while retrieval cost and delay rise. Moving back requires a restore and copy.</desc>
+<defs><marker id="xe9yn9oma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xe9yn9omo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xe9yn9omg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xe9yn9omd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xe9yn9oma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xe9yn9omo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xe9yn9omg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xe9yn9omd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
+<rect class="box" x="12" y="30" width="124" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="74" y="63.5" text-anchor="middle">S3 Standard</text>
+<path class="go" d="M136 60 L160 60"/>
+<rect class="box" x="160" y="30" width="124" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="222" y="55" text-anchor="middle">Standard-IA</text>
+<text class="m" x="222" y="74" text-anchor="middle">One Zone-IA</text>
+<path class="go" d="M284 60 L308 60"/>
+<rect class="box" x="308" y="30" width="124" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="370" y="55" text-anchor="middle">Glacier</text>
+<text class="m" x="370" y="74" text-anchor="middle">Instant Retrieval</text>
+<path class="go" d="M432 60 L456 60"/>
+<rect class="box" x="456" y="30" width="124" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="518" y="55" text-anchor="middle">Glacier</text>
+<text class="m" x="518" y="74" text-anchor="middle">Flexible Retrieval</text>
+<path class="go" d="M580 60 L604 60"/>
+<rect class="box" x="604" y="30" width="124" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="666" y="55" text-anchor="middle">Glacier</text>
+<text class="m" x="666" y="74" text-anchor="middle">Deep Archive</text>
+<path class="dim" d="M40 124 L720 124"/>
+<text class="m" x="380" y="118" text-anchor="middle">time passes (lifecycle transition direction)</text>
+<text class="m" x="12" y="148" text-anchor="start">storage price ↓</text>
+<text class="m" x="748" y="148" text-anchor="end">retrieval cost and delay ↑</text>
+<path class="or" stroke-dasharray="5 4" d="M720 200 L40 200"/>
+<path d="M374 194 L386 206 M386 194 L374 206" fill="none" stroke="#f0a35e" stroke-width="2.6" stroke-linecap="round"/>
+<text class="m" x="380" y="226" text-anchor="middle" style="fill:#f0a35e">A lifecycle rule cannot move objects back: restore, then copy</text>
+</svg>

@@ -64,6 +64,8 @@ SNS Topic: order-events
 
 **Subscription Filter Policy**(2018년 출시)는 이 문제를 푼다. 한 토픽에 여러 종류 이벤트를 publish하되, 각 구독이 JSON 정책으로 "내가 받을 메시지의 조건"을 선언한다. SNS가 publish 시점에 필터링해서 매치되는 구독에만 push한다. 구독자는 자기 관심 이벤트만 받으니 처리 비용이 줄고, 토픽 수도 줄어 관리가 단순해진다.
 
+![세 개의 메시지를 세 구독의 필터 정책(A는 order_placed와 premium, B는 amount 100000 이상, C는 refund 제외)과 대조해 맞는 구독에만 전달되는 모습이다.](/diagrams/saa-c03-w7-sns-filter.svg)
+
 ```json
 // Publisher가 보내는 메시지 속성
 "MessageAttributes": {

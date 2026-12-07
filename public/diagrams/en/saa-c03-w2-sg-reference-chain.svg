@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="xj8l9kgt xj8l9kgd">
+<title id="xj8l9kgt">Security group reference chain</title>
+<desc id="xj8l9kgd">Internet traffic reaches the ALB security group on 443, the app security group accepts 8080 only from the ALB security group, and the database security group accepts 5432 only from the app security group.</desc>
+<defs><marker id="xj8l9kgma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xj8l9kgmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xj8l9kgmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xj8l9kgmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xj8l9kgma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xj8l9kgmo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xj8l9kgmg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xj8l9kgmd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<rect class="box" x="20" y="56" width="90" height="70" rx="6" stroke="#768390"/>
+<text class="t" x="65" y="94.5" text-anchor="middle">Internet</text>
+<path class="go" d="M110 91 L140 91"/>
+<rect class="box" x="140" y="56" width="160" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="220" y="79" text-anchor="middle">ALB SG</text>
+<text class="m" x="220" y="98" text-anchor="middle">inbound 443</text>
+<text class="m" x="220" y="112" text-anchor="middle">source 0.0.0.0/0</text>
+<path class="go" d="M300 91 L340 91"/>
+<rect class="box" x="340" y="56" width="160" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="420" y="79" text-anchor="middle">App SG</text>
+<text class="m" x="420" y="98" text-anchor="middle">inbound 8080</text>
+<text class="m" x="420" y="112" text-anchor="middle">source ALB SG</text>
+<path class="go" d="M500 91 L540 91"/>
+<rect class="box" x="540" y="56" width="160" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="620" y="79" text-anchor="middle">DB SG</text>
+<text class="m" x="620" y="98" text-anchor="middle">inbound 5432</text>
+<text class="m" x="620" y="112" text-anchor="middle">source App SG</text>
+<text class="m" x="220" y="46" text-anchor="middle">ALB</text>
+<text class="m" x="420" y="46" text-anchor="middle">EC2 / ECS</text>
+<text class="m" x="620" y="46" text-anchor="middle">RDS</text>
+<text class="m" x="380" y="160" text-anchor="middle">The source is a security group, not an IP, so new instances match automatically</text>
+</svg>

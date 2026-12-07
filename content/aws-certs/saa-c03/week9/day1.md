@@ -52,6 +52,8 @@ CloudWatch Logs의 Subscription Filter는 시험에 "ERROR 로그를 실시간�
 
 대상이 셋으로 나뉘는 것도 의도가 있다. **Lambda**는 이벤트당 즉시 함수를 호출하는 저지연·소량 처리용(루트 로그인 즉시 알림 같은 것). **Kinesis Data Streams**는 고볼륨 로그를 순서 보장하며 여러 컨슈머가 동시에 읽어야 할 때. **Firehose**는 로그를 버퍼링해 S3/OpenSearch/Redshift로 배치 적재할 때다. 즉 "실시간성 vs 처리량 vs 적재 대상"이라는 세 축으로 대상을 고르는 것이고, 시험에서 "여러 컨슈머가 같은 로그 스트림을 동시에 처리"라면 Kinesis, "S3에 모아 분석"이라면 Firehose가 정답 신호다.
 
+![로그 그룹의 이벤트가 Subscription Filter 패턴에 맞으면 CloudWatch가 Lambda, Kinesis Data Streams, Firehose로 직접 밀어 보낸다.](/diagrams/saa-c03-w9-subscription-filter.svg)
+
 Cross-account Subscription은 로그를 보내는 계정과 받는 계정이 다를 때 쓴다. 중앙 보안 계정이 모든 멤버 계정의 로그를 한곳에 모으는 패턴인데, 받는 쪽 Kinesis에 `Destination`을 만들고 거기에 보내는 계정을 허용하는 정책을 건다. 이게 멀티 계정 로그 집중화의 기반이고, Organizations 환경에서 보안 로그를 Log Archive 계정으로 빨아들이는 표준 설계다.
 
 ## Logs Insights, Dashboards, 그리고 외부 모니터링

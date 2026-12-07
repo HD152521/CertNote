@@ -130,6 +130,8 @@ EKS에서 일부 워크로드만 서버리스 실행?
 ```
 
 **IAM 권한의 두 가지 패턴**:
+
+![EKS의 Pod는 ServiceAccount 토큰(JWT)으로 STS AssumeRoleWithWebIdentity를 호출하고, IAM 역할의 신뢰 정책(EKS OIDC 공급자) 검증 뒤 받은 임시 자격 증명으로 AWS 서비스를 호출한다.](/diagrams/saa-c03-w6-irsa.svg)
 - ECS: Task Role(애플리케이션 코드 권한) + Task Execution Role(에이전트 권한)
 - EKS: IRSA(IAM Roles for Service Accounts) — OIDC 토큰 기반 Pod별 IAM Role
 

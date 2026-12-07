@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="x3xc2glt x3xc2gld">
+<title id="x3xc2glt">KMS multi-Region keys</title>
+<desc id="x3xc2gld">A primary multi-Region key in one Region is replicated to another Region with the same key ID and key material, but each Region keeps its own key policy. Data encrypted in Region A and copied to Region B can be decrypted locally with the replica key.</desc>
+<defs><marker id="x3xc2glma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="x3xc2glmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="x3xc2glmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="x3xc2glmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#x3xc2glma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#x3xc2glmo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#x3xc2glmg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#x3xc2glmd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="250" rx="8"/>
+<rect x="20" y="34" width="300" height="168" rx="8" fill="none" stroke="#768390" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="t" x="34" y="56" text-anchor="start">Region A</text>
+<rect class="box" x="40" y="70" width="260" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="170" y="91" text-anchor="middle">Primary 키</text>
+<text class="m" x="170" y="110" text-anchor="middle">ID mrk-… · Region A 키 정책</text>
+<rect class="box" x="40" y="144" width="260" height="40" rx="6" stroke="#768390"/>
+<text class="t" x="170" y="167.5" text-anchor="middle">암호화된 데이터</text>
+<rect x="440" y="34" width="300" height="168" rx="8" fill="none" stroke="#768390" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="t" x="454" y="56" text-anchor="start">Region B</text>
+<rect class="box" x="460" y="70" width="260" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="590" y="91" text-anchor="middle">Replica 키</text>
+<text class="m" x="590" y="110" text-anchor="middle">같은 ID mrk-… · Region B 키 정책</text>
+<rect class="box" x="460" y="144" width="260" height="40" rx="6" stroke="#768390"/>
+<text class="t" x="590" y="167.5" text-anchor="middle">복제된 데이터</text>
+<path class="or" d="M300 96 L460 96"/>
+<text class="m" x="380" y="84" text-anchor="middle">키 재료 복제</text>
+<text class="m" x="380" y="112" text-anchor="middle">(동기화)</text>
+<path class="go" d="M300 164 L460 164"/>
+<text class="m" x="380" y="156" text-anchor="middle">데이터 복제</text>
+<path class="gr" d="M590 144 L590 122"/>
+<text class="m" x="602" y="137" text-anchor="start">복호화</text>
+<text class="m" x="380" y="232" text-anchor="middle">같은 키 ID·키 재료 — 복제본으로 B 리전에서 바로 복호화, 키 정책은 리전별로 독립</text>
+</svg>

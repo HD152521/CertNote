@@ -24,6 +24,8 @@
 
 진짜 강력한 건 **Budgets Actions**다. 단순 알림을 넘어, 예산 임계(예: 100%)에 도달하면 **자동으로 행동을 취한다** — 특정 IAM 정책을 사용자/그룹에 attach해 비싼 리소스 생성을 차단하거나, SCP를 적용하거나, EC2/RDS 인스턴스를 중지한다. 즉 "비용이 예산을 넘으면 사람이 깨어나 손쓰기를 기다리는" 대신, 시스템이 자동으로 지출을 멈춘다. 개발·실험 계정에서 폭주를 막는 안전장치로 특히 유용하다.
 
+![AWS Budgets는 고정 임계값에 도달하면 SNS·이메일 알림과 IAM 정책 연결, SCP 적용, EC2·RDS 중지 같은 예산 액션을 실행하고, Cost Anomaly Detection은 평소 패턴에서 벗어난 급증을 ML로 잡는다.](/diagrams/saa-c03-w10-budget-actions.svg)
+
 **사례**: 클라우드에서 가장 무서운 사고 중 하나가 **"빌 쇼크(bill shock)"**다 — 잘못된 설정이나 실수, 또는 노출된 자격증명을 악용한 공격자가 비싼 리소스(대형 GPU 인스턴스, 무한 Lambda 재귀 호출 등)를 대량으로 띄워 하룻밤에 수만 달러가 청구되는 사례다. 개인 개발자가 S3 버킷을 잘못 공개했다가 대량 다운로드 트래픽으로 수천 달러를 청구받거나, 노출된 AWS 키로 공격자가 암호화폐 채굴 인스턴스를 띄운 사고가 반복적으로 보고됐다. Budgets Actions는 이런 폭주에 대한 자동 차단막이고, 여기에 Anomaly Detection·Service Quotas·CloudTrail 모니터링을 결합하는 게 표준 방어다.
 
 Budgets와 별개로 **AWS Cost Anomaly Detection**은 ML로 평소 지출 패턴을 학습해 "갑작스러운 비정상 증가"를 자동 감지한다. Budgets가 "고정 한도(1000달러)를 넘으면" 같은 **임계값 기반**이라면, Anomaly Detection은 "평소 대비 통계적으로 이상한가"를 보는 **패턴 기반**이다. CloudWatch의 고정 임계 Alarm vs Anomaly Detection 관계와 똑같다 — 트래픽·비용이 시기마다 크게 변하면 고정 임계값은 무용지물이라 ML 기반 이상 탐지가 필요하다. 둘은 보완적이며, 보통 Anomaly Detection으로 "예상 못 한 급증"을, Budgets로 "정해둔 한도 초과"를 동시에 잡는다.

@@ -123,6 +123,8 @@ GuardDuty가 탐지하는 위협 카테고리는 크게 네 가지다.
 
 GuardDuty의 출력은 **finding** 이고 severity가 Low(0.1-3.9), Medium(4.0-6.9), High(7.0-8.9)로 매겨진다. finding이 발생하면 EventBridge에 즉시 publish되므로, 이걸 받아 자동 대응(SNS 알림, Lambda로 인스턴스 격리, SSM으로 패치)을 트리거하는 게 표준 패턴이다.
 
+![GuardDuty가 CloudTrail·VPC Flow Logs·DNS 로그 등을 분석해 severity가 붙은 finding을 만들면 EventBridge 규칙이 걸러 SNS, Lambda, Step Functions로 알림과 자동 대응을 이어 간다.](/diagrams/saa-c03-w8-guardduty-automation.svg)
+
 ```
 [ GuardDuty + 자동 대응 패턴 ]
 
@@ -187,6 +189,8 @@ Macie의 콘텐츠 스캔은 객체 1GB당 약 $1, 인벤토리는 매우 저렴
 GuardDuty가 finding을 만들면 "이 finding의 근본 원인은 뭔가?"를 파고들어야 하는데, 이 사후 분석을 자동화한 게 **Detective** 다. Detective는 GuardDuty findings, VPC Flow Logs, CloudTrail을 그래프 DB로 통합해서 "이 IAM Role이 언제 처음 등장했나, 어떤 인스턴스에 attach됐나, 어떤 API를 호출했나"를 시각화한다. 보안 사고 분석 시간을 수 시간에서 수 분으로 줄이는 게 목표다.
 
 **Security Hub** 는 AWS의 모든 보안 서비스(GuardDuty, Inspector, Macie, Config, IAM Access Analyzer, Firewall Manager, Health 등)와 3rd party 보안 도구(Splunk, Palo Alto, CrowdStrike 등)의 결과를 통합해 단일 대시보드로 보여준다. 그리고 **CIS AWS Foundations Benchmark, PCI DSS, AWS Foundational Security Best Practices** 같은 표준에 대해 자동 평가해서 컴플라이언스 점수를 매긴다.
+
+![GuardDuty·Inspector·Macie·Config·IAM Access Analyzer·Firewall Manager의 결과가 Security Hub로 모이고, EventBridge가 자동 대응을, Detective가 근본 원인 분석을 맡는다.](/diagrams/saa-c03-w8-finding-aggregation.svg)
 
 ```
 [ 통합 보안 관제 ]

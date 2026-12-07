@@ -139,6 +139,8 @@ The scenarios where CloudHSM is the answer are usually three. ① When a regulat
 
 How you fetch these three services from compute is the part you deal with most often in practice.
 
+![Lambda uses an ARN in an environment variable, an ECS task uses the task definition secrets with its execution role, and EC2 uses an instance profile, each reading from Secrets Manager or Parameter Store.](/diagrams/en/saa-c03-w8-secret-access-pattern.svg)
+
 **Lambda** most commonly puts just the ARN in an environment variable and fetches it directly from code via the SDK. It fetches once at cold start and caches it in memory.
 
 ```python

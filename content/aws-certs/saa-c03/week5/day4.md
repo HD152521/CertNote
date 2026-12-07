@@ -98,6 +98,8 @@ Key "product:A" → CRC16 → 슬롯 7890 → 샤드 2
 
 Hash Tags(`{user}:sessions`, `{user}:profile`): 중괄호 `{}` 안의 문자열만 해시에 사용해서 여러 키를 같은 슬롯에 강제 배치. MGET/MSET이나 트랜잭션을 이 키들에 사용 가능하게 한다.
 
+![키를 CRC16으로 해시해 16384로 나눈 나머지가 슬롯 번호가 되고, 슬롯 범위가 세 샤드에 나뉘며 각 샤드는 서로 다른 AZ에 Primary와 Replica를 둔다.](/diagrams/saa-c03-w5-redis-cluster-slots.svg)
+
 **Redis Cluster의 Consistent Hashing이 아닌 이유** — Redis Cluster는 Consistent Hashing 대신 Hash Slot 방식을 사용한다. 이유는 슬롯 재배치(Resharding)의 단순성이다. 노드를 추가할 때 슬롯 단위로 이동하면 되므로, 어떤 키가 어떤 노드로 가는지 명확하게 추적할 수 있다. Consistent Hashing은 이론적으로 우아하지만, 실제 Redis처럼 핫 슬롯 재배치나 수동 슬롯 할당이 필요한 경우 디버깅이 어렵다. 16384개의 슬롯은 1000개 노드에도 충분히 세밀하게 분배할 수 있는 숫자로 설계됐다.
 
 **Redis 활용 사례(일반 예)** — 소셜 서비스의 타임라인 캐싱, 트렌드 실시간 카운터, API 속도 제한 같은 곳에서 Redis가 흔히 쓰인다. 특히 타임라인 조회에서 Redis Sorted Set을 활용하면 사용자별 최근 트윗 목록을 인메모리에 유지하고, DB 조회 없이 타임라인을 제공한다. `ZADD timeline:{userId} {timestamp} {tweetId}`로 타임라인에 추가하고, `ZREVRANGE timeline:{userId} 0 49`로 최신 50개 트윗을 O(log N + K) 시간에 반환한다. 이것이 Redis ZSet(Sorted Set)의 전형적인 사용 사례다.
@@ -135,6 +137,8 @@ ElastiCache Redis가 "DB 앞의 캐시"라면, MemoryDB for Redis는 "Redis가 �
 ElastiCache Redis의 영속성은 베스트 에포트다. Multi-AZ 복제가 있지만, Primary와 Replica 사이의 복제는 비동기이므로 Primary 장애 시 최근 쓰기가 일부 손실될 수 있다. "캐시 데이터가 날아가면 DB에서 다시 읽으면 된다"는 전제가 있을 때는 이것으로 충분하다.
 
 MemoryDB for Redis는 Multi-AZ 트랜잭션 로그(WAL 기반)로 모든 쓰기를 영속화한다. 트랜잭션 로그는 여러 AZ에 동기적으로 분산 저장된다. 이 덕분에 MemoryDB는 데이터 손실 없이 내구성을 보장하면서 Redis API를 그대로 사용한다.
+
+![ElastiCache Redis는 DB 앞단 캐시이고 복제가 비동기라 장애 시 최근 쓰기가 일부 손실될 수 있으며, MemoryDB는 쓰기를 Multi-AZ 트랜잭션 로그에 동기로 남겨 그 자체가 원본 데이터베이스다.](/diagrams/saa-c03-w5-memorydb-vs-elasticache.svg)
 
 ```
 [ElastiCache Redis]                [MemoryDB for Redis]

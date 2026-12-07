@@ -190,6 +190,8 @@ AppSync는 다양한 데이터 소스를 Resolver를 통해 연결한다.
 - **HTTP**: 외부 REST API 호출
 - **EventBridge**: 이벤트 발행
 
+![클라이언트는 AppSync에 쿼리와 뮤테이션을 보내고 구독 결과는 WebSocket으로 푸시받으며, 리졸버가 DynamoDB·Aurora Serverless·Lambda·OpenSearch·HTTP·EventBridge 데이터 소스를 연결한다.](/diagrams/saa-c03-w6-appsync-resolvers.svg)
+
 **Pipeline Resolver**: 하나의 GraphQL 필드 해석에 여러 함수를 체인으로 연결. "사용자 조회 → 권한 확인 → 데이터 반환"같은 복합 로직을 코드 없이 구성.
 
 ```
