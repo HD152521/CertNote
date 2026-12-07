@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="ovsfewshott ovsfewshotd">
+<title id="ovsfewshott">Zero-shot versus few-shot</title>
+<desc id="ovsfewshotd">Zero-shot gives only an instruction, few-shot first shows a few worked examples; in both cases the model weights do not change.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Zero-shot</text>
+<text class="t" x="400" y="34">Few-shot</text>
+<rect x="20" y="48" width="350" height="142" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<rect x="390" y="48" width="350" height="142" rx="6" fill="#22272e" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="36" y="76">Answer positive or negative.</text>
+<text class="m" x="36" y="100">Text: "This movie was great!"</text>
+<text class="m" x="36" y="124">Sentiment: ?</text>
+<text class="t" x="36" y="160">0 examples, instruction only</text>
+<text class="m" x="406" y="76">"The food was awful" → negative</text>
+<text class="m" x="406" y="100">"Service was friendly" → positive</text>
+<text class="m" x="406" y="124">"This movie was great!" → ?</text>
+<text class="t" x="406" y="160">A few worked examples come first</text>
+<rect x="20" y="208" width="720" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="380" y="232.0" text-anchor="middle">Model weights never change, and examples vanish when the chat ends (in-context learning)</text>
+</svg>

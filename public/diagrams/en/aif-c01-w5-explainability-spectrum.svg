@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="tyspectrumt tyspectrumd">
+<title id="tyspectrumt">Explainability versus performance trade-off</title>
+<desc id="tyspectrumd">Simple models are easy to explain but limited on complex patterns, while complex models capture patterns well but need post-hoc explanation techniques.</desc>
+<defs><marker id="tyspectrum768390" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Easy-to-explain versus hard-to-explain models</text>
+<rect x="20" y="54" width="330" height="70" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="185" y="84.5" text-anchor="middle" style="fill:#8ddb8c">Simple models</text>
+<text class="m" x="185" y="101.5" text-anchor="middle">linear regression, decision trees</text>
+<rect x="410" y="54" width="330" height="70" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="575" y="84.5" text-anchor="middle" style="fill:#f0a35e">Complex models</text>
+<text class="m" x="575" y="101.5" text-anchor="middle">deep neural networks, LLMs</text>
+<path d="M350 89L410 89" stroke="#768390" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>
+<path d="M30 148H730" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#tyspectrum768390)"/>
+<text class="m" x="24" y="168">more explainable</text>
+<text class="m" x="736" y="168" text-anchor="end">less</text>
+<path d="M30 192H730" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#tyspectrum768390)"/>
+<text class="m" x="736" y="212" text-anchor="end">captures complex patterns better</text>
+<text class="m" x="24" y="212">weaker</text>
+<text class="m" x="20" y="240">Either the model explains itself or you need post-hoc explanation techniques.</text>
+</svg>

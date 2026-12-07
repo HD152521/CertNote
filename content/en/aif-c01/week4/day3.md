@@ -96,6 +96,8 @@ These two go in opposite directions.
 | Abbreviation | STT | TTS |
 | Uses | Captions, call records | Voice guidance, audiobooks |
 
+![Transcribe turns a call into text that Comprehend analyzes for sentiment, while Polly runs the opposite way, turning text into speech.](/diagrams/en/aif-c01-w4-voice-chain.svg)
+
 - Transcribe supports both **batch** processing of files uploaded to S3 and real-time **streaming**. Organizing recorded files is batch, and live-broadcast captions are streaming.
 - If it mis-transcribes technical terms or proper nouns, supplement it with a **custom vocabulary** or a custom language model. It also has features for masking personal information in the transcript and filtering inappropriate words.
 - There are variants tuned for call center call analysis and medical dictation (Call Analytics, Transcribe Medical).

@@ -117,6 +117,8 @@ Leakage isn't only "test data was accidentally put into training." What they all
 - All three show the same symptom: **the test score is suspiciously high, and the real service never reaches that score.**
 - The third is the hardest to find. The check question is "do we really know this value **at the moment of prediction**?"
 
+![Test data mixed in, duplicates and features that exist only after the outcome are the three faces of leakage; the shared symptom is an unrealistically high test score.](/diagrams/en/aif-c01-w2-data-leakage-three.svg)
+
 ## Quality Problems: From Symptom to Cause
 
 | Symptom | Quality dimension to suspect | What to fix |

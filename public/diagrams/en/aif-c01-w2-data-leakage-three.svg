@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="akagethreet akagethreed">
+<title id="akagethreet">Three types of data leakage</title>
+<desc id="akagethreed">Test data mixed in, duplicates across train and test, and features that only exist after the outcome are the main leaks; the shared symptom is an unrealistically high test score.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Three faces of data leakage</text>
+<rect x="20" y="54" width="226" height="96" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="133" y="89.0" text-anchor="middle" style="fill:#6cb6ff">Test data mixed in</text>
+<text class="m" x="133" y="106.0" text-anchor="middle">trained on everything</text>
+<text class="m" x="133" y="123.0" text-anchor="middle">before splitting</text>
+<rect x="267" y="54" width="226" height="96" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="380" y="89.0" text-anchor="middle" style="fill:#6cb6ff">Duplicates</text>
+<text class="m" x="380" y="106.0" text-anchor="middle">the same record sits in</text>
+<text class="m" x="380" y="123.0" text-anchor="middle">both train and test</text>
+<rect x="514" y="54" width="226" height="96" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="627" y="89.0" text-anchor="middle" style="fill:#f0a35e">Answer-leaking feature</text>
+<text class="m" x="627" y="106.0" text-anchor="middle">a value that exists only</text>
+<text class="m" x="627" y="123.0" text-anchor="middle">after the outcome</text>
+<rect x="20" y="172" width="720" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="380" y="193.0" text-anchor="middle">Shared symptom: a test score too good to be true that never shows up in production</text>
+<rect x="20" y="218" width="720" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="380" y="240.0" text-anchor="middle" style="fill:#8ddb8c">Check: do we really know this value at prediction time?</text>
+</svg>

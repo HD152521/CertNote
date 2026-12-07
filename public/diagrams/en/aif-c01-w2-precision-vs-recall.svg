@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="onvsrecallt onvsrecalld">
+<title id="onvsrecallt">Precision versus recall</title>
+<desc id="onvsrecalld">Precision fears false alarms and recall fears misses; raising one usually lowers the other, and F1 summarizes the balance.</desc>
+<defs><marker id="onvsrecallf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Precision and recall pull against each other</text>
+<rect x="20" y="54" width="330" height="104" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="185" y="84.5" text-anchor="middle" style="fill:#6cb6ff">Precision</text>
+<text class="m" x="185" y="101.5" text-anchor="middle">share of flagged that are real</text>
+<text class="m" x="185" y="118.5" text-anchor="middle" style="fill:#f0a35e">fear: false alarms (FP)</text>
+<text class="m" x="185" y="135.5" text-anchor="middle">e.g. spam filter</text>
+<rect x="410" y="54" width="330" height="104" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="575" y="84.5" text-anchor="middle" style="fill:#8ddb8c">Recall</text>
+<text class="m" x="575" y="101.5" text-anchor="middle">share of real cases caught</text>
+<text class="m" x="575" y="118.5" text-anchor="middle" style="fill:#f0a35e">fear: misses (FN)</text>
+<text class="m" x="575" y="135.5" text-anchor="middle">e.g. cancer screening, fraud</text>
+<path d="M352 90H408" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#onvsrecallf0a35e)"/>
+<path d="M408 120H352" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#onvsrecallf0a35e)"/>
+<rect x="20" y="182" width="720" height="56" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="380" y="205.5" text-anchor="middle">Flag everything as spam: recall 100%, precision at the floor</text>
+<text class="m" x="380" y="222.5" text-anchor="middle">F1 score (harmonic mean) summarizes the balance</text>
+</svg>

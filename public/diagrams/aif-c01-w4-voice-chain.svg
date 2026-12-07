@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-labelledby="voicechaint voicechaind">
+<title id="voicechaint">Transcribe 와 Polly 의 방향</title>
+<desc id="voicechaind">Transcribe 는 음성을 텍스트로 바꿔 Comprehend 로 감정을 분석하는 흐름에 쓰이고, Polly 는 텍스트를 음성으로 바꾼다.</desc>
+<defs><marker id="voicechain6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="282" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">음성과 텍스트는 서로 반대 방향이다</text>
+<text class="m" x="20" y="66">통화 기록 + 감정 분석</text>
+<rect x="20" y="76" width="123.2" height="56" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="81.6" y="108.0" text-anchor="middle">통화 음성</text>
+<path d="M146.2 104H166.2" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#voicechain6cb6ff)"/>
+<rect x="169.2" y="76" width="123.2" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="230.79999999999998" y="99.5" text-anchor="middle" style="fill:#6cb6ff">Transcribe</text>
+<text class="m" x="230.79999999999998" y="116.5" text-anchor="middle">STT</text>
+<path d="M295.4 104H315.4" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#voicechain6cb6ff)"/>
+<rect x="318.4" y="76" width="123.2" height="56" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="380" y="108.0" text-anchor="middle">텍스트</text>
+<path d="M444.6 104H464.6" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#voicechain6cb6ff)"/>
+<rect x="467.59999999999997" y="76" width="123.2" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="529.1999999999999" y="99.5" text-anchor="middle" style="fill:#6cb6ff">Comprehend</text>
+<text class="m" x="529.1999999999999" y="116.5" text-anchor="middle">감정 분석</text>
+<path d="M593.8 104H613.8" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#voicechain6cb6ff)"/>
+<rect x="616.8" y="76" width="123.2" height="56" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="678.4" y="108.0" text-anchor="middle" style="fill:#8ddb8c">고객 감정</text>
+<text class="m" x="20" y="170">음성 안내</text>
+<rect x="20" y="180" width="116" height="56" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="78" y="212.0" text-anchor="middle">텍스트</text>
+<path d="M139.0 208H159.0" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#voicechain6cb6ff)"/>
+<rect x="162" y="180" width="116" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="220" y="203.5" text-anchor="middle" style="fill:#6cb6ff">Polly</text>
+<text class="m" x="220" y="220.5" text-anchor="middle">TTS</text>
+<path d="M281.0 208H301.0" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#voicechain6cb6ff)"/>
+<rect x="304" y="180" width="116" height="56" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="362" y="212.0" text-anchor="middle">음성</text>
+<text class="m" x="20" y="262">Transcribe 는 배치와 실시간 스트리밍을 모두 지원한다.</text>
+</svg>

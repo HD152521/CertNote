@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="textwindowt textwindowd">
+<title id="textwindowt">컨텍스트 윈도우 한도</title>
+<desc id="textwindowd">이전 대화, 질문, 응답을 합친 토큰이 한도 안이면 문제가 없고, 넘치면 오래된 내용이 잘려 모델이 잊는다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">컨텍스트 윈도우: 입력과 출력을 합친 길이의 한도</text>
+<path d="M620 52L620 192" stroke="#f0a35e" stroke-width="1.8" fill="none" stroke-dasharray="4 3"/>
+<text class="m" x="620" y="46" text-anchor="middle">윈도우 한도</text>
+<text class="m" x="60" y="76">여유 있음</text>
+<rect class="r" x="60" y="82" width="260" height="30" rx="3"/>
+<text class="m" x="66" y="102">이전 대화</text>
+<rect class="r" x="320" y="82" width="50" height="30" rx="3"/>
+<text class="m" x="326" y="102">질문</text>
+<rect class="e" x="370" y="82" width="100" height="30" rx="3"/>
+<text class="m" x="376" y="102">응답</text>
+<text class="m" x="60" y="146">넘침</text>
+<rect class="r" x="60" y="152" width="400" height="30" rx="3"/>
+<text class="m" x="66" y="172">이전 대화</text>
+<rect class="r" x="460" y="152" width="50" height="30" rx="3"/>
+<text class="m" x="466" y="172">질문</text>
+<rect class="e" x="510" y="152" width="160" height="30" rx="3"/>
+<text class="m" x="516" y="172">응답</text>
+<rect x="620" y="152" width="50" height="30" fill="none" stroke="#f0a35e" stroke-width="2" stroke-dasharray="4 3"/>
+<text class="m" x="20" y="214">한도를 넘으면 오래된 내용부터 잘려 모델이 "까먹는다". 챗봇은 매 턴 이전 대화를 다시 입력한다.</text>
+<text class="m" x="20" y="236">토큰이 많을수록 비용과 지연도 커진다.</text>
+</svg>

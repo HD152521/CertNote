@@ -56,6 +56,8 @@ Why the context window matters:
 - **If too long**: Content beyond the limit gets cut off and the model "forgets." Also, more tokens increase cost and latency.
 - **Conversation memory**: Chatbots resubmit the entire previous conversation as input each turn. Long conversations fill the context window, and eventually the earlier parts get cut off.
 
+![While input plus output fits the window all is well; when it overflows the oldest content is cut and the model forgets it.](/diagrams/en/aif-c01-w3-context-window.svg)
+
 > ⚠️ **Trap**: A common misunderstanding is "the model remembers all our company's data." This is wrong. The model only knows what it saw during training plus what we provide in the context window each time. Content outside the window, it doesn't know. That's why when dealing with vast internal knowledge, instead of putting everything into the model, you use RAG to "select only the parts relevant to the question" to put in the window.
 
 ## Inference: The Process of a Trained Model Generating Answers

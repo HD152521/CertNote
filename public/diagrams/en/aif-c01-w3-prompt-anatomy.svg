@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-labelledby="mptanatomyt mptanatomyd">
+<title id="mptanatomyt">Four elements of a prompt</title>
+<desc id="mptanatomyd">An example prompt in which the instruction, context, input data and output format are all filled in.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="282" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">A good prompt fills four elements</text>
+<rect x="20" y="52" width="150" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="95" y="75.0" text-anchor="middle" style="fill:#6cb6ff">Instruction</text>
+<rect x="180" y="52" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="75.0" text-anchor="middle" style="fill:#adbac7">Classify the sentiment of the following review</text>
+<rect x="20" y="100" width="150" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="95" y="123.0" text-anchor="middle" style="fill:#8ddb8c">Context</text>
+<rect x="180" y="100" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="123.0" text-anchor="middle" style="fill:#adbac7">We are an appliance online shop</text>
+<rect x="20" y="148" width="150" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="95" y="171.0" text-anchor="middle" style="fill:#f0a35e">Input</text>
+<rect x="180" y="148" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="171.0" text-anchor="middle" style="fill:#adbac7">Review: "Delivery was too slow"</text>
+<rect x="20" y="196" width="150" height="38" rx="6" fill="#2d333b" stroke="#adbac7" stroke-width="1.5" />
+<text class="t" x="95" y="219.0" text-anchor="middle" style="fill:#adbac7">Output format</text>
+<rect x="180" y="196" width="560" height="38" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="460" y="219.0" text-anchor="middle" style="fill:#adbac7">One word only: positive / negative / neutral</text>
+<text class="m" x="20" y="262">A prompt with the elements filled in is far steadier than a vague "analyze this".</text>
+</svg>

@@ -32,6 +32,8 @@ The core idea has three stages:
 2. **Versatility**: The resulting model is not for specific tasks but becomes a "universal foundation" that has learned general patterns of language and images.
 3. **Adaptation**: On this foundation, adding just a prompt or minor additional training (fine-tuning) allows reuse for many tasks—translation, summarization, classification, chatbots, etc.
 
+![A foundation model pre-trained once on vast data is adapted with prompts or fine-tuning for translation, summarization, classification and chatbots.](/diagrams/en/aif-c01-w3-fm-one-many.svg)
+
 The term "Foundation Model" was established by Stanford's HAI research team in 2021. The core is the economics of **creating one expensive model and reusing it for many downstream tasks**. Like building one deep foundation and then putting multiple floors on top when constructing a building.
 
 > 🔍 **Deeper Dive**: AWS's flagship service for using foundation models is **Amazon Bedrock**. Bedrock is a "fully managed FM marketplace" that lets users call FMs from multiple companies (Anthropic Claude, Amazon Titan, Meta Llama, Mistral, AI21, Cohere) through a single API. Users don't need to buy GPUs or train models themselves—they just rent massive models via API calls. This is the generative AI version of "Infrastructure as API." When the AIF exam shows a scenario like "I want to choose among several FMs and don't want to manage infrastructure," Bedrock is the answer.

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="akagethreet akagethreed">
+<title id="akagethreet">데이터 누수의 세 가지 유형</title>
+<desc id="akagethreed">테스트 데이터 혼입, 학습과 테스트에 걸친 중복, 결과 뒤에야 생기는 값을 쓴 특성이 대표적인 누수이며, 공통 증상은 지나치게 높은 테스트 점수다.</desc>
+<defs></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">데이터 누수의 세 가지 얼굴</text>
+<rect x="20" y="54" width="226" height="96" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="133" y="89.0" text-anchor="middle" style="fill:#6cb6ff">테스트 데이터 혼입</text>
+<text class="m" x="133" y="106.0" text-anchor="middle">나누기 전에</text>
+<text class="m" x="133" y="123.0" text-anchor="middle">전체 데이터로 학습</text>
+<rect x="267" y="54" width="226" height="96" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="380" y="89.0" text-anchor="middle" style="fill:#6cb6ff">중복</text>
+<text class="m" x="380" y="106.0" text-anchor="middle">같은 건이 학습과</text>
+<text class="m" x="380" y="123.0" text-anchor="middle">테스트 양쪽에 있다</text>
+<rect x="514" y="54" width="226" height="96" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="627" y="89.0" text-anchor="middle" style="fill:#f0a35e">정답을 알려 주는 특성</text>
+<text class="m" x="627" y="106.0" text-anchor="middle">결과가 나온 뒤에야</text>
+<text class="m" x="627" y="123.0" text-anchor="middle">생기는 값이 입력에</text>
+<rect x="20" y="172" width="720" height="34" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="m" x="380" y="193.0" text-anchor="middle">공통 증상: 테스트 점수가 믿기 어려울 만큼 높은데 실제 서비스에서는 나오지 않는다</text>
+<rect x="20" y="218" width="720" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="t" x="380" y="240.0" text-anchor="middle" style="fill:#8ddb8c">점검 질문: 이 값을 예측하는 시점에 정말 알고 있는가?</text>
+</svg>

@@ -24,6 +24,8 @@ A good prompt comes from structure, not luck. It usually clearly contains the fo
 | **Input data** | The target to process | "Review: 'The delivery was too slow'" |
 | **Output format** | The shape of the answer | "Answer with only one word: positive/negative/neutral" |
 
+![An example prompt in which instruction, context, input data and output format are all filled in.](/diagrams/en/aif-c01-w3-prompt-anatomy.svg)
+
 A prompt that fills in the elements above produces far more stable results than a vague "analyze this." There are four key principles.
 
 1. **Be specific and clear**: "Within 3 sentences" rather than "short."
@@ -91,6 +93,8 @@ Sentence: "This movie was truly the best!" →
 | Zero-shot | 0 | When the task is simple/general and the model already knows it well |
 | One-shot | 1 | When showing the output format once is enough |
 | Few-shot | Usually 2-5 | When the format is special, or when Zero-shot accuracy is low |
+
+![Zero-shot gives only an instruction and few-shot first shows a few worked examples; in both cases the model weights do not change.](/diagrams/en/aif-c01-w3-zero-vs-few-shot.svg)
 
 Few-shot does not change the model's weights. It merely shows examples within the prompt, so it is also called **In-Context Learning**. Don't confuse it with real learning (fine-tuning).
 

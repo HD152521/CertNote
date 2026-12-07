@@ -108,6 +108,8 @@ Not every model is equally a black box. The exam guide asks about the difference
 | Explanation method | The model itself serves as the explanation | Post-hoc explanation techniques are needed |
 | General tendency | Performance tends to hit a ceiling on complex patterns | Captures complex patterns well but is hard to interpret |
 
+![Simple models are easy to explain but limited on complex patterns, while complex models capture patterns well but need post-hoc explanation.](/diagrams/en/aif-c01-w5-explainability-spectrum.svg)
+
 - This is the **trade-off between interpretability and performance**. For work under strict regulation where the grounds for a decision must be presented, choosing an easy-to-explain model, even with slightly lower performance, can be the right answer.
 - The exam guide cites user feedback mechanisms and the transparency of AI decisions as examples of **human-centered design** for explainable AI. This means the explanation must be understandable not to the developer but to the person who receives the decision.
 

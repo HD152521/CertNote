@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="3fmonemanyt 3fmonemanyd">
+<title id="3fmonemanyt">Foundation model: build once, use for many tasks</title>
+<desc id="3fmonemanyd">A foundation model pre-trained once on vast data is adapted with prompts or fine-tuning to tasks such as translation, summarization, classification and chatbots.</desc>
+<defs><marker id="3fmonemany6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="3fmonemany8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}.v{fill:#4a3a28;stroke:#f0a35e}.r{fill:#243a52;stroke:#6cb6ff}.e{fill:#2d333b;stroke:#444c56}.n{fill:#6cb6ff;font:700 13px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="34">Build once, adapt to many tasks</text>
+<rect x="20" y="70" width="130" height="60" rx="6" fill="#2d333b" stroke="#444c56" stroke-width="1.5" />
+<text class="t" x="85" y="104.0" text-anchor="middle">Vast data</text>
+<rect x="190" y="70" width="150" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5" />
+<text class="t" x="265" y="95.5" text-anchor="middle" style="fill:#f0a35e">Pre-training</text>
+<text class="m" x="265" y="112.5" text-anchor="middle">once, high cost</text>
+<rect x="380" y="64" width="160" height="72" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5" />
+<text class="t" x="460" y="95.5" text-anchor="middle" style="fill:#6cb6ff">Foundation model</text>
+<text class="m" x="460" y="112.5" text-anchor="middle">general base</text>
+<path d="M152 100H187" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#3fmonemany6cb6ff)"/>
+<path d="M342 100H377" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#3fmonemany6cb6ff)"/>
+<rect x="620" y="52" width="120" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="680" y="72.0" text-anchor="middle">Translation</text>
+<path d="M542 100L617 68" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#3fmonemany8ddb8c)"/>
+<rect x="620" y="94" width="120" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="680" y="114.0" text-anchor="middle">Summarization</text>
+<path d="M542 100L617 110" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#3fmonemany8ddb8c)"/>
+<rect x="620" y="136" width="120" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="680" y="156.0" text-anchor="middle">Classification</text>
+<path d="M542 100L617 152" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#3fmonemany8ddb8c)"/>
+<rect x="620" y="178" width="120" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5" />
+<text class="m" x="680" y="198.0" text-anchor="middle">Chatbot</text>
+<path d="M542 100L617 194" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#3fmonemany8ddb8c)"/>
+<text class="m" x="20" y="236">Adaptation: just add a prompt or a little extra training (fine-tuning)</text>
+</svg>
