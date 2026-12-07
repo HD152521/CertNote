@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="tdatachoice ddatachoice">
+<title id="tdatachoice">알람 설정이 탐지를 좌우한다: 결측 데이터 처리와 Statistic</title>
+<desc id="ddatachoice">이벤트 탐지에는 notBreaching, 로그 생존 확인에는 breaching 을 쓰고, 카운트 기반 탐지는 Sum 통계를 쓴다.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="188" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="20" width="225" height="120" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
+<text class="t" x="132.5" y="58.5" text-anchor="middle">notBreaching</text>
+<text class="m" x="132.5" y="75.5" text-anchor="middle">데이터 없음 = 정상</text>
+<text class="m" x="132.5" y="92.5" text-anchor="middle">이벤트 탐지 알람의 기본 선택</text>
+<text class="m" x="132.5" y="109.5" text-anchor="middle">예: 루트 사용·정책 변경</text>
+<rect x="268" y="20" width="225" height="120" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="t" x="380.5" y="58.5" text-anchor="middle">breaching</text>
+<text class="m" x="380.5" y="75.5" text-anchor="middle">데이터 없음 = 위반</text>
+<text class="m" x="380.5" y="92.5" text-anchor="middle">하트비트(생존 확인) 알람</text>
+<text class="m" x="380.5" y="109.5" text-anchor="middle">로그가 끊긴 것 자체가 사고</text>
+<rect x="516" y="20" width="224" height="120" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="t" x="628" y="58.5" text-anchor="middle">Statistic</text>
+<text class="m" x="628" y="75.5" text-anchor="middle">카운트 탐지는 Sum</text>
+<text class="m" x="628" y="92.5" text-anchor="middle">Average 는 임계에 못 닿아</text>
+<text class="m" x="628" y="109.5" text-anchor="middle">탐지가 무력화된다</text>
+<text class="m" x="380" y="172" text-anchor="middle">기본값 missing 은 애매하다: 보안 알람에서는 처리 방식을 명시적으로 고른다</text>
+</svg>

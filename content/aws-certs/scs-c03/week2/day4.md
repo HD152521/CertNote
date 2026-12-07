@@ -291,6 +291,8 @@ aws identitystore list-groups --identity-store-id d-1234567890
 
 `put-permissions-boundary-to-permission-set`이 존재한다는 사실이 day2와 day4를 잇는 다리다. Identity Center를 쓰면 사람에게 부여되는 권한이 Permission Set 하나로 표준화되지만, 그 Permission Set이 `PowerUserAccess`처럼 넓으면 여전히 권한 상승 여지가 남는다. Permission Set에 **고객 관리형 권한 경계**를 걸면 SSO로 들어온 세션에도 천장이 생긴다. "SSO를 도입했으니 경계는 필요 없다"는 것은 오해다 — 페더레이션은 *신원*을 정리하는 도구이고, 경계는 *권한*을 제한하는 도구라 서로를 대체하지 않는다.
 
+![외부 IdP 가 SAML 과 SCIM 으로 Identity Center 에 연결되고, 그룹·Permission Set·계정 할당마다 멤버 계정에 AWSReservedSSO 롤이 자동 생성된다.](/diagrams/scs-c03-w2-identity-center-wiring.svg)
+
 ### Identity Center vs IAM 사용자 vs 직접 SAML
 
 | 항목 | IAM 사용자 | 직접 SAML 페더레이션 | IAM Identity Center |

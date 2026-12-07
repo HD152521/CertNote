@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="tfttwokinds dfttwokinds">
+<title id="tfttwokinds">Landing-zone drift vs account drift</title>
+<desc id="dfttwokinds">Landing-zone drift blocks the whole organization and is fixed by re-applying the landing zone; account drift affects one account and is fixed by re-registering it.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="130" y="18" width="300" height="34" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="t" x="280" y="39" text-anchor="middle">Landing-zone drift</text>
+<rect x="440" y="18" width="300" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="t" x="590" y="39" text-anchor="middle">Account drift</text>
+<text class="m" x="20" y="90" text-anchor="start">Example</text>
+<rect x="130" y="62" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="88" text-anchor="middle">Managed SCP edited, core OU deleted</text>
+<rect x="440" y="62" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="88" text-anchor="middle">Moved out of OU, exec role deleted</text>
+<text class="m" x="20" y="142" text-anchor="start">Impact</text>
+<rect x="130" y="114" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="140" text-anchor="middle">Whole org: no new controls or accounts</text>
+<rect x="440" y="114" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="140" text-anchor="middle">Only that account: non-compliant</text>
+<text class="m" x="20" y="194" text-anchor="start">Recovery</text>
+<rect x="130" y="166" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="192" text-anchor="middle">Re-apply the landing zone (Reset/Repair)</text>
+<rect x="440" y="166" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="192" text-anchor="middle">Re-register / update the account</text>
+<text class="m" x="20" y="246" text-anchor="start">Prevention</text>
+<rect x="130" y="218" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="244" text-anchor="middle">SCP blocks edits to CT resources</text>
+<rect x="440" y="218" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="244" text-anchor="middle">SCP blocks account moves, role deletion</text>
+<text class="m" x="380" y="290" text-anchor="middle">Rule: never touch Control Tower managed resources by hand in the console</text>
+</svg>

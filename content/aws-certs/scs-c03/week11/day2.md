@@ -210,6 +210,8 @@ aws servicecatalog provision-product \
 
 > ⚠️ **함정**: Control Tower가 이미 존재하는 조직을 채택할 때, 기존에 손으로 만든 SCP·CloudTrail·Config가 그대로 남아 충돌하는 경우가 많다. 특히 **계정마다 개별 CloudTrail이 이미 켜져 있으면 조직 CloudTrail과 중복되어 로그와 비용이 두 배**가 된다. 랜딩 존을 세운 뒤에는 기존 개별 추적을 정리하고, Config 레코더도 Control Tower가 관리하는 것 하나만 남겨야 한다. "Control Tower를 켜면 기존 설정이 자동으로 정리된다"는 서술은 틀리다.
 
+![랜딩 존 드리프트는 조직 전체를 막고 랜딩 존 재적용으로, 계정 드리프트는 해당 계정만 영향을 주며 계정 재등록으로 복구한다.](/diagrams/scs-c03-w11-drift-two-kinds.svg)
+
 ## 규정 준수 베이스라인 매핑
 
 Control Tower 컨트롤은 CIS AWS Foundations Benchmark, AWS Well-Architected 보안 기둥, PCI-DSS 등의 통제 항목에 매핑된다. 예:

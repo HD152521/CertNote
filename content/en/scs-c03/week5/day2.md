@@ -242,6 +242,8 @@ The first block is "allow only for the acme tenant context," and the second bloc
 
 Conversely, if "*cryptographic* isolation per tenant and individual crypto-shredding (immediately destroying only a specific tenant's data) are required," the context alone is not enough. Context isolation is *logical isolation enforced by policy*, so an administrator who can use the key can unwrap everything by changing the context. If there is a requirement that "if one tenant is deleted, that data must immediately become undecryptable," a key per tenant is the correct answer. You have to read the requirement sentence while distinguishing the *level of isolation* from the *unit of destruction*.
 
+![Ciphertext encrypted with tenant=acme decrypts only with the same context; any other value fails with InvalidCiphertextException. The context is logged in plaintext in CloudTrail.](/diagrams/en/scs-c03-w5-encryption-context.svg)
+
 ## S3 Bucket Key: Optimizing KMS Call Costs
 
 In S3 SSE-KMS, calling `GenerateDataKey`/`Decrypt` for every object makes KMS API cost and request limits a burden. When you turn on **S3 Bucket Key**, S3 obtains a short-lived bucket key at the bucket level and uses it to derive the data keys of many objects locally. KMS API calls drop by up to 99%, easing cost and throttling.

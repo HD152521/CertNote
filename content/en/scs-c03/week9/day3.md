@@ -65,6 +65,8 @@ Example: even for the same CVSS 9.0, (a) a vulnerability reachable from a port e
 
 This is *risk-based vulnerability management*. Since you cannot patch thousands of vulnerabilities at once, you weight risk by "exploitability × exposure × impact" to set priority. CVSS is the severity of the vulnerability *itself*, and the Inspector score is the risk *in our environment* — external signals such as EPSS (Exploit Prediction Scoring System) and KEV (Known Exploited Vulnerabilities) are also used in this weighting.
 
+![Inspector score ranks an internet-reachable flaw with a public exploit first and an unreachable flaw in an isolated subnet later.](/diagrams/en/scs-c03-w9-inspector-priority.svg)
+
 ### Reading a Real Finding Line by Line — The Fields That Decide What to Patch First
 
 An Inspector finding does not end at "there is a CVE." **Which fields you look at to set priority** is the substance of practice and the exam.

@@ -432,6 +432,8 @@ EC2에 역할을 붙일 때 부착하는 것은 역할 자체가 아니라 **인
 
 운영 환경에서 "왜 접근이 거부되는가"는 대개 ① 암묵적 Deny(아무도 Allow 안 함) ② SCP의 숨은 Deny ③ Permissions Boundary 초과 ④ cross-account에서 한쪽만 허용 — 이 네 가지다. `aws sts get-caller-identity`로 "내가 지금 어떤 역할인지" 먼저 확인하는 습관이 디버깅 시간을 절반으로 줄인다. CloudTrail의 `AccessDenied` 이벤트에는 어떤 정책 때문인지 단서가 남는다.
 
+![신뢰 정책과 권한 정책이 IAM 역할을 이루고, 역할을 인스턴스 프로파일로 감싸 EC2 에 부착한다.](/diagrams/scs-c03-w1-ec2-role-chain.svg)
+
 ## IAM Access Analyzer: 의도치 않은 외부 노출 탐지
 
 IAM Access Analyzer는 리소스 정책을 분석해 **계정·조직 경계 밖으로 접근을 허용하는 리소스**를 자동으로 찾아낸다. S3 버킷, IAM 역할, KMS 키, Lambda 함수 등이 외부 principal에게 열려 있으면 finding을 생성한다.

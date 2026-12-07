@@ -152,6 +152,8 @@ How to read this result matters. The controls at the top split into two types.
 
 A common failure when using posture metrics as KPIs is **setting "a 100% score" as the goal**. 100% can be achieved in two ways - fix everything, or turn off the controls that cannot be fixed. Because the latter is much easier, when you set the score as the goal the organization naturally drifts toward the latter (exactly Goodhart's law: when a measure becomes a target, it ceases to be a good measure). So mature operations put **the number of disabled controls and the reasons** on the same screen as the score. A 100% in which you cannot see "what was turned off and why" carries no information at all.
 
+![If any resource under a control fails, the control is FAILED and contributes nothing. The score is passed controls divided by passed plus failed controls.](/diagrams/en/scs-c03-w8-security-score.svg)
+
 ## Control Operations: Disabling, Tuning, and Consolidating
 
 After turning on a standard, what you actually spend time on is **fitting the controls to our environment**. Security Hub gives three knobs.

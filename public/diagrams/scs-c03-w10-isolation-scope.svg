@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 268" width="760" height="268" role="img" aria-labelledby="tationscope dationscope">
+<title id="tationscope">격리 수단의 적용 범위: 보안 그룹 교체 대 NACL</title>
+<desc id="dationscope">보안 그룹 교체는 침해 인스턴스의 ENI 에만 적용돼 이웃에 영향이 없고, NACL 차단은 같은 서브넷의 정상 인스턴스까지 막는다.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="266" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="190" y="28" text-anchor="middle">격리 보안 그룹으로 교체</text>
+<rect x="15" y="40" width="350" height="130" rx="6" fill="#2d333b" stroke="#373e47" stroke-dasharray="6 4"/>
+<text class="s" x="27" y="56" text-anchor="start">서브넷</text>
+<rect x="35" y="80" width="140" height="70" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="t" x="105" y="110.5" text-anchor="middle">침해 인스턴스 A</text>
+<text class="m" x="105" y="127.5" text-anchor="middle">격리 SG (규칙 없음)</text>
+<rect x="205" y="80" width="140" height="70" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
+<text class="t" x="275" y="110.5" text-anchor="middle">정상 인스턴스 B</text>
+<text class="m" x="275" y="127.5" text-anchor="middle">영향 없음</text>
+<text class="t" x="570" y="28" text-anchor="middle">NACL 로 서브넷 차단</text>
+<rect x="395" y="40" width="350" height="130" rx="6" fill="#2d333b" stroke="#373e47" stroke-dasharray="6 4"/>
+<rect x="403" y="62" width="334" height="100" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="s" x="407" y="56" text-anchor="start">서브넷</text>
+<rect x="415" y="80" width="140" height="70" rx="6" fill="#f47067" fill-opacity=".12" stroke="#f47067" stroke-opacity=".7" />
+<text class="t" x="485" y="110.5" text-anchor="middle">침해 인스턴스 A</text>
+<text class="m" x="485" y="127.5" text-anchor="middle">차단</text>
+<rect x="585" y="80" width="140" height="70" rx="6" fill="#f47067" fill-opacity=".12" stroke="#f47067" stroke-opacity=".7" />
+<text class="t" x="655" y="110.5" text-anchor="middle">정상 인스턴스 B</text>
+<text class="m" x="655" y="127.5" text-anchor="middle">함께 차단됨</text>
+<text class="m" x="190" y="195" text-anchor="middle">적용 단위: 인스턴스(ENI)</text>
+<text class="m" x="190" y="213" text-anchor="middle">stateful: 기존 연결이 잠시 유지될 수 있음</text>
+<text class="m" x="570" y="195" text-anchor="middle">적용 단위: 서브넷 전체</text>
+<text class="m" x="570" y="213" text-anchor="middle">stateless: 양방향 즉시 차단, 이웃도 피해</text>
+<text class="m" x="380" y="248" text-anchor="middle">인스턴스 하나만 격리할 때는 보안 그룹 교체가 맞고, NACL 은 서브넷 전체가 대상일 때 쓴다</text>
+</svg>

@@ -210,6 +210,8 @@ The reason drift occurs structurally is that Control Tower is a **declarative st
 
 > ⚠️ **Pitfall**: When Control Tower adopts an organization that already exists, the SCPs, CloudTrail, and Config created by hand earlier often remain and conflict. In particular, if **an individual CloudTrail is already on in each account, it duplicates the organization CloudTrail and logs and cost double**. After setting up the Landing Zone, clean up the existing individual trails, and leave only the one Config recorder that Control Tower manages. The statement "turning on Control Tower automatically cleans up existing settings" is wrong.
 
+![Landing-zone drift blocks the whole organization and is fixed by re-applying the landing zone; account drift affects one account and is fixed by re-registering it.](/diagrams/en/scs-c03-w11-drift-two-kinds.svg)
+
 ## Compliance Baseline Mapping
 
 Control Tower controls map to control items of the CIS AWS Foundations Benchmark, the AWS Well-Architected security pillar, PCI-DSS, and so on. Examples:

@@ -106,6 +106,8 @@ aws elbv2 deregister-targets \
 
 If a choice asks about the difference between `--no-should-decrement-desired-capacity` and `--should-decrement-desired-capacity`, **the side that does not decrement** is correct if you want to maintain service capacity during the investigation.
 
+![Swapping the security group affects only the compromised instance ENI; a NACL block also cuts healthy neighbors in the same subnet.](/diagrams/en/scs-c03-w10-isolation-scope.svg)
+
 ### Leave an Investigation Channel Even After Isolation
 
 A complete block is clean, but from that moment neither memory dumps nor command execution are possible. The Systems Manager Agent works only if **outbound 443** is open to the `ssm`, `ssmmessages`, and `ec2messages` endpoints, and if the isolation SG blocks all outbound, Session Manager and Run Command are cut together.

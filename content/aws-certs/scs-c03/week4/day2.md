@@ -269,6 +269,8 @@ aws cloudfront get-distribution-config --id E123ABC \
 
 > 🎯 **시나리오**: "CloudFront와 WAF를 배치했는데도 애플리케이션이 계속 L7 flood로 다운된다. 조사해 보니 공격 트래픽이 CloudFront 로그에는 거의 나타나지 않는다"가 나오면, 원인은 규칙이 아니라 **경로**다. 공격자가 오리진 ALB의 DNS 이름이나 IP로 직접 때리고 있으므로 엣지 통제 전체가 무의미해진 상황이다. 정답은 규칙을 더 조이는 것이 아니라 **오리진을 CloudFront 전용 prefix list + 비밀 헤더 검증으로 잠그는 것**이다. "WAF 규칙을 강화한다"는 보기는 문제의 원인을 건드리지 못하므로 오답이다.
 
+![사용자는 CloudFront 를 거쳐 비밀 헤더가 붙은 요청으로 오리진에 닿고, 공격자의 직접 접근은 prefix list 와 헤더 검증에서 차단된다.](/diagrams/scs-c03-w4-origin-lockdown.svg)
+
 ## 가시성·대응 메트릭
 
 Shield Advanced는 CloudWatch에 공격 메트릭을 제공한다: `DDoSDetected`(0/1), `DDoSAttackBitsPerSecond`, `DDoSAttackPacketsPerSecond`, `DDoSAttackRequestsPerSecond`. 이를 알람으로 묶어 SNS·SRT proactive engagement와 연동한다. Shield는 또한 공격 이벤트의 시작/종료·완화 내역을 이벤트로 기록해 사후 분석을 돕는다.

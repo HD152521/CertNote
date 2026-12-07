@@ -65,6 +65,8 @@ Inspector 우선순위 = CVSS 기본 점수
 
 이는 *risk-based vulnerability management(위험 기반 취약점 관리)*다. 취약점 수천 개를 한꺼번에 패치할 수는 없으므로, "악용 가능성 × 노출 × 영향"으로 위험을 가중해 우선순위를 정한다. CVSS는 취약점 *자체*의 심각도이고, Inspector score는 *우리 환경에서의* 위험이다 — EPSS(Exploit Prediction Scoring System)·KEV(알려진 악용 취약점) 같은 외부 신호도 이런 가중에 쓰인다.
 
+![인터넷에서 도달 가능하고 공개 exploit 이 있는 취약점은 최우선, 격리 서브넷에서 도달할 수 없는 취약점은 후순위로 Inspector score 가 갈라준다.](/diagrams/scs-c03-w9-inspector-priority.svg)
+
 ### 실물 결과를 한 줄씩 읽는다 — 무엇을 먼저 패치할지 결정하는 필드들
 
 Inspector 결과는 "CVE가 있다"로 끝나지 않는다. **어떤 필드를 보고 우선순위를 정할 것인가**가 실무이자 시험의 내용이다.
