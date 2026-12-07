@@ -45,6 +45,8 @@ When an S3 request comes in, AWS evaluates whether to allow access in the follow
    → Whether there is access permission to the KMS key
 ```
 
+![SCP, VPC endpoint policy and Block Public Access only limit access, IAM and bucket policies grant Allow, and an explicit Deny in any layer denies the S3 request](/diagrams/saa-c03-w4-access-eval.svg)
+
 The core evaluation principle: **an explicit Deny at any layer means immediate rejection**. Only when Allow (or implicit Allow) is confirmed at every layer is access finally granted.
 
 For cross-account access, both layers are required. For account A's EC2 to access account B's S3 bucket, account A's IAM role must allow s3:GetObject, and account B's bucket policy must trust account A's role. Just one of them is not enough.

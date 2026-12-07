@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="mbg-t mbg-d">
+<title id="mbg-t">SageMaker endpoint blue/green update</title>
+<desc id="mbg-d">Calling update_endpoint with a new endpoint config provisions a green fleet, shifts traffic from the blue fleet all at once, by canary or linearly, watches CloudWatch alarms during the baking period, and then terminates the blue fleet. If an alarm trips during baking, traffic rolls back to the blue fleet.</desc>
+<defs>
+<marker id="mbg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="mbg-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 13px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="t" x="20" y="38">update_endpoint(new EndpointConfig)</text>
+<rect class="box" x="20" y="60" width="160" height="84" rx="6" stroke="#8ddb8c"/><text class="n" x="32" y="82">1</text><text class="t" x="100" y="94" text-anchor="middle">Provision</text><text class="m" x="100" y="114" text-anchor="middle">green fleet</text><text class="m" x="100" y="132" text-anchor="middle">(new config)</text>
+<rect class="box" x="210" y="60" width="160" height="84" rx="6" stroke="#6cb6ff"/><text class="n" x="222" y="82">2</text><text class="t" x="290" y="94" text-anchor="middle">Shift traffic</text><text class="m" x="290" y="114" text-anchor="middle">all at once</text><text class="m" x="290" y="132" text-anchor="middle">canary · linear</text>
+<rect class="box" x="400" y="60" width="160" height="84" rx="6" stroke="#f0a35e"/><text class="n" x="412" y="82">3</text><text class="t" x="480" y="94" text-anchor="middle">Baking period</text><text class="m" x="480" y="114" text-anchor="middle">CloudWatch</text><text class="m" x="480" y="132" text-anchor="middle">alarms watched</text>
+<rect class="box" x="590" y="60" width="150" height="84" rx="6" stroke="#444c56"/><text class="n" x="602" y="82">4</text><text class="t" x="665" y="94" text-anchor="middle">Terminate</text><text class="m" x="665" y="114" text-anchor="middle">blue fleet</text><text class="m" x="665" y="132" text-anchor="middle">(old config)</text>
+<path d="M180 102 H208" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mbg-a)"/>
+<path d="M370 102 H398" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mbg-a)"/>
+<path d="M560 102 H588" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mbg-a)"/>
+<text class="m" x="574" y="92" text-anchor="middle" style="fill:#8ddb8c">ok</text>
+<path d="M480 146 V210 H290" stroke="#f0a35e" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#mbg-b)"/>
+<rect class="box" x="130" y="190" width="160" height="40" rx="6" stroke="#444c56"/><text class="t" x="210" y="215" text-anchor="middle">Blue fleet</text>
+<text class="m" x="496" y="176">alarm trips: traffic rolls</text><text class="m" x="496" y="194">back to blue (auto-rollback)</text>
+<text class="m" x="20" y="268">The endpoint name stays the same; callers change nothing.</text>
+</svg>

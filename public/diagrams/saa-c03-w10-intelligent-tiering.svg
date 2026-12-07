@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 246" width="760" height="246" role="img" aria-labelledby="t29 d29">
+<title id="t29">S3 Intelligent-Tiering automatic access tiers</title>
+<desc id="d29">An object starts in Frequent Access, moves to Infrequent Access after 30 consecutive days without access and to Archive Instant Access after 90 days without access. Accessing the object moves it back to Frequent Access. Optional archive tiers are not shown.</desc>
+<defs>
+<marker id="a29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d29x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a29)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b29)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c29)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="244" rx="8"/>
+<rect class="box" x="24" y="40" width="190" height="70" rx="8" stroke="#8ddb8c" /><text class="s" x="119" y="72" text-anchor="middle">Frequent Access</text><text class="m" x="119" y="90" text-anchor="middle">default tier for new objects</text><rect class="box" x="285" y="40" width="190" height="70" rx="8" stroke="#6cb6ff" /><text class="s" x="380" y="72" text-anchor="middle">Infrequent Access</text><text class="m" x="380" y="90" text-anchor="middle">lower storage cost</text><rect class="box" x="546" y="40" width="190" height="70" rx="8" stroke="#6cb6ff" /><text class="s" x="641" y="72" text-anchor="middle">Archive Instant Access</text><text class="m" x="641" y="90" text-anchor="middle">low latency</text><path class="lb" d="M214 75 H283"/><text class="m" x="249" y="62" text-anchor="middle">30 days</text><text class="m" x="249" y="95" text-anchor="middle">no access</text><path class="lb" d="M475 75 H544"/><text class="m" x="510" y="62" text-anchor="middle">90 days</text><text class="m" x="510" y="95" text-anchor="middle">no access</text><path class="lo" d="M641 110 V170 H119 V112"/><text class="o" x="380" y="164" text-anchor="middle">any access → back to Frequent Access</text><text class="m" x="24" y="206" text-anchor="start">Objects under 128 KB are not monitored and stay in Frequent Access</text><text class="m" x="24" y="226" text-anchor="start">Optional archive tiers exist and are not shown</text>
+</svg>

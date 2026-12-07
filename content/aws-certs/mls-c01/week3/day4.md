@@ -102,6 +102,8 @@ Feature Store는 머신러닝 **특성을 저장·검색·공유·재사용**하
 | **Online Store** | 실시간 추론 시 저지연 조회 | 단일 레코드 ms급 조회 |
 | **Offline Store** | 학습용 대량 조회 | S3 기반, 과거 이력 보관 |
 
+![Feature Store의 피처 그룹은 최신 레코드를 저지연으로 읽는 Online Store와 전체 이력을 S3에 쌓는 Offline Store 중 하나 또는 둘 다를 가진다](/diagrams/mls-c01-w3-feature-store-online-offline.svg)
+
 ```python
 from sagemaker.feature_store.feature_group import FeatureGroup
 

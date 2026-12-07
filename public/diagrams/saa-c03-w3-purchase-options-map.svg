@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 274" width="760" height="274" role="img" aria-labelledby="t22 d22">
+<title id="t22">EC2 commitment options ordered by flexibility</title>
+<desc id="d22">Standard Reserved Instances are fixed to an instance type, Region and AZ. Convertible RIs can be changed by manual exchange at a lower discount. EC2 Instance Savings Plans commit to dollars per hour but fix the instance family and Region while the size is free. Compute Savings Plans leave family, size, Region, OS and tenancy free. On-Demand has no commitment and Spot uses spare capacity that can be interrupted.</desc>
+<defs>
+<marker id="a22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d22x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a22)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b22)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c22)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="272" rx="8"/>
+<text class="m" x="24" y="36" text-anchor="start">less flexible</text><text class="m" x="736" y="36" text-anchor="end">more flexible</text><path class="lb" d="M110 31 H650"/><rect class="box" x="24" y="56" width="165" height="130" rx="8" stroke="#f0a35e" /><text class="s" x="106" y="82" text-anchor="middle">Standard RI</text><text class="m" x="106" y="110" text-anchor="middle">commits to a config</text><text class="m" x="106" y="134" text-anchor="middle">type · Region · AZ</text><text class="m" x="106" y="158" text-anchor="middle">family change: no</text><rect class="box" x="209" y="56" width="165" height="130" rx="8" stroke="#f0a35e" /><text class="s" x="291" y="82" text-anchor="middle">Convertible RI</text><text class="m" x="291" y="110" text-anchor="middle">commits to a config</text><text class="m" x="291" y="134" text-anchor="middle">exchange manually</text><text class="m" x="291" y="158" text-anchor="middle">lower discount</text><rect class="box" x="394" y="56" width="165" height="130" rx="8" stroke="#6cb6ff" /><text class="s" x="476" y="82" text-anchor="middle">EC2 Instance SP</text><text class="m" x="476" y="110" text-anchor="middle">commits to $/hour</text><text class="m" x="476" y="134" text-anchor="middle">family + Region fixed</text><text class="m" x="476" y="158" text-anchor="middle">size: free</text><rect class="box" x="579" y="56" width="165" height="130" rx="8" stroke="#6cb6ff" /><text class="s" x="661" y="82" text-anchor="middle">Compute SP</text><text class="m" x="661" y="110" text-anchor="middle">commits to $/hour</text><text class="m" x="661" y="134" text-anchor="middle">family · size · Region</text><text class="m" x="661" y="158" text-anchor="middle">OS · tenancy: free</text><rect class="box" x="24" y="210" width="340" height="40" rx="8" stroke="#768390" /><text class="s" x="194" y="228" text-anchor="middle">On-Demand</text><text class="m" x="194" y="244" text-anchor="middle">no commitment</text><rect class="box" x="396" y="210" width="340" height="40" rx="8" stroke="#8ddb8c" /><text class="s" x="566" y="228" text-anchor="middle">Spot</text><text class="m" x="566" y="244" text-anchor="middle">spare capacity · can be interrupted</text>
+</svg>

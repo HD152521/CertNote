@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t2 d2">
+<title id="t2">Three ways access to a KMS key is allowed</title>
+<desc id="d2">A KMS key can be reached through the key policy directly, through an IAM policy only if the key policy contains the account root statement that enables IAM policies, or through a grant created by API call without editing the key policy. An explicit deny blocks access in every case.</desc>
+<defs>
+<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .big{fill:#adbac7;font:700 20px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="20" y="30" width="190" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="115" y="58" text-anchor="middle">Key policy</text><text class="m" x="115" y="78" text-anchor="middle">Allow principal</text>
+<rect class="box" x="20" y="125" width="190" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="115" y="153" text-anchor="middle">IAM policy</text><text class="m" x="115" y="173" text-anchor="middle">Allow kms:*</text>
+<rect class="box" x="20" y="220" width="190" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="115" y="248" text-anchor="middle">Grant</text><text class="m" x="115" y="268" text-anchor="middle">CreateGrant API</text>
+<rect class="box" x="290" y="116" width="200" height="82" rx="6" stroke="#6cb6ff" stroke-dasharray="5 4"/>
+<text class="t" x="390" y="144" text-anchor="middle">Key policy statement</text><text class="m" x="390" y="164" text-anchor="middle">Principal: account :root</text><text class="m" x="390" y="182" text-anchor="middle">enables IAM policies</text>
+<rect class="box" x="580" y="116" width="160" height="82" rx="8" stroke="#adbac7" stroke-width="2"/>
+<text class="t" x="660" y="162" text-anchor="middle">KMS key</text>
+<path d="M210 62 H540 Q580 62 580 100 V116" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+<path d="M210 157 H288" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+<path d="M490 157 H578" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+<path d="M210 252 H540 Q580 252 580 214 V198" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+<text class="m" x="395" y="54" text-anchor="middle">enough on its own (same account)</text>
+<text class="m" x="395" y="244" text-anchor="middle">no key policy edit needed</text>
+<text class="m" x="390" y="216" text-anchor="middle" style="fill:#f0a35e">without it: IAM Allow is ineffective</text>
+<text class="m" x="20" y="316">An explicit Deny blocks access on every path</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dcb-t dcb-d">
+<title id="dcb-t">BACKWARD and FORWARD compatibility: which side upgrades first</title>
+<desc id="dcb-d">BACKWARD means a consumer on the new schema can read old data, so the consumer is upgraded first; it allows deleting fields and adding optional fields. FORWARD means a consumer on the old schema can read new data, so the producer is upgraded first; it allows adding fields and deleting optional fields. The _ALL variants check against all earlier versions.</desc>
+<defs>
+<marker id="dcb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="dcb-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 13px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="20" y="18" width="350" height="224" rx="10" stroke="#6cb6ff"/>
+<text class="t" x="38" y="46" style="fill:#6cb6ff">BACKWARD</text>
+<rect class="box" x="38" y="64" width="130" height="46" rx="6" stroke="#8ddb8c"/><text class="t" x="103" y="92" text-anchor="middle">Consumer v2</text>
+<rect class="box" x="224" y="64" width="130" height="46" rx="6" stroke="#444c56"/><text class="t" x="289" y="92" text-anchor="middle">Data v1</text>
+<path d="M222 87 H170" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#dcb-a)"/>
+<text class="m" x="195" y="128" text-anchor="middle">new schema reads old data</text>
+<text class="t" x="38" y="162">Upgrade first: consumer</text>
+<text class="m" x="38" y="188">allowed: delete field</text>
+<text class="m" x="38" y="208">allowed: add optional field</text>
+<rect class="box" x="390" y="18" width="350" height="224" rx="10" stroke="#f0a35e"/>
+<text class="t" x="408" y="46" style="fill:#f0a35e">FORWARD</text>
+<rect class="box" x="408" y="64" width="130" height="46" rx="6" stroke="#444c56"/><text class="t" x="473" y="92" text-anchor="middle">Data v2</text>
+<rect class="box" x="594" y="64" width="130" height="46" rx="6" stroke="#8ddb8c"/><text class="t" x="659" y="92" text-anchor="middle">Consumer v1</text>
+<path d="M592 87 H540" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#dcb-b)"/>
+<text class="m" x="565" y="128" text-anchor="middle">old schema reads new data</text>
+<text class="t" x="408" y="162">Upgrade first: producer</text>
+<text class="m" x="408" y="188">allowed: add field</text>
+<text class="m" x="408" y="208">allowed: delete optional field</text>
+<text class="m" x="380" y="274" text-anchor="middle">BACKWARD_ALL · FORWARD_ALL: same rule, checked against all earlier versions</text>
+</svg>

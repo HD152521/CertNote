@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="al-t al-d">
+<title id="al-t">Bedrock agent orchestration loop</title>
+<desc id="al-d">A user request goes to the foundation model, which reasons about the next step. The agent either invokes an action (API or Lambda) or queries a knowledge base. The result comes back as an observation that feeds the foundation model again. The loop repeats until the agent returns a response.</desc>
+<defs>
+<marker id="al-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="al-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .ar{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#al-a)}
+  .lp{stroke:#6cb6ff;stroke-width:1.6;fill:none;stroke-dasharray:5 4;marker-end:url(#al-b)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="24" y="100" width="120" height="60" rx="8" stroke="#444c56"/>
+<text class="t" x="84" y="136" text-anchor="middle">Request</text>
+<path class="ar" d="M144 130 H190"/>
+<rect class="box" x="196" y="100" width="150" height="60" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="271" y="126" text-anchor="middle">Foundation model</text><text class="m" x="271" y="145" text-anchor="middle">reasons: next step?</text>
+<path class="ar" d="M346 130 H372 V58 H398"/>
+<path class="ar" d="M346 130 H372 V202 H398"/>
+<rect class="box" x="404" y="30" width="170" height="56" rx="8" stroke="#f0a35e"/>
+<text class="t" x="489" y="55" text-anchor="middle">Action</text><text class="m" x="489" y="73" text-anchor="middle">API / Lambda</text>
+<rect class="box" x="404" y="174" width="170" height="56" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="489" y="209" text-anchor="middle">Knowledge Base</text>
+<path class="ar" d="M574 58 H600 V122 H620"/>
+<path class="ar" d="M574 202 H600 V138 H620"/>
+<rect class="box" x="626" y="100" width="110" height="60" rx="8" stroke="#444c56"/>
+<text class="t" x="681" y="136" text-anchor="middle">Observation</text>
+<path class="lp" d="M681 160 V268 H300 V164"/>
+<text class="m" x="500" y="258" text-anchor="middle" style="fill:#6cb6ff">repeat until done</text>
+<path class="ar" d="M222 160 V236 H150"/>
+<rect class="box" x="24" y="208" width="120" height="56" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="84" y="242" text-anchor="middle">Response</text>
+</svg>

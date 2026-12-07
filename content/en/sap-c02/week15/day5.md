@@ -20,6 +20,8 @@ One pillar of PHI protection is **de-identification.** HIPAA recognizes two de-i
 
 The key characteristic of GovCloud is **personnel restriction for ITAR (International Traffic in Arms Regulations) and EAR compliance** — GovCloud is **operated and accessed only by US citizens and permanent residents**, and it uses separate credentials, a separate console, and separate Regions (us-gov-west-1, us-gov-east-1). This is to satisfy the NIST SP 800-53 High baseline and the DoD SRG (IL2–5). The standard AWS partition (aws) and the GovCloud partition (aws-us-gov) differ starting from the partition identifier in the ARN, and IAM and accounts are completely separated. So there is no direct connection between ordinary Regions and GovCloud, and they must be managed separately. On the exam, when you see "FedRAMP High, DoD, US-citizen operation," it is GovCloud; for "FedRAMP Moderate," many services are already authorized in ordinary commercial Regions, so GovCloud may not be strictly necessary.
 
+![The standard aws partition and the aws-us-gov GovCloud partition have separate Regions and credentials, and neither set of credentials works in the other](/diagrams/sap-c02-w15-govcloud-isolation.svg)
+
 | Requirement | Sufficient environment |
 |------|------------|
 | **HIPAA only** | Ordinary commercial Region + HIPAA Eligible services + BAA |

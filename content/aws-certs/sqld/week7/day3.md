@@ -232,6 +232,8 @@ ORA-00942: table or view "SCOTT"."EMP_T" does not exist
 | 저장 공간 | 그대로 둔다 | 처음 크기로 돌려준다 | 돌려준다 |
 | 속도 | 행마다 기록을 남겨 느리다 | 빠르다 | 빠르다 |
 
+![DELETE 는 고른 행만 지우고 ROLLBACK 이 되지만, TRUNCATE 는 모든 행을, DROP 은 행과 테이블 구조까지 지우며 둘 다 자동 커밋이라 ROLLBACK 이 안 된다](/diagrams/sqld-w7-delete-truncate-drop.svg)
+
 - SQL Server 에서는 `BEGIN TRAN` 안에서 실행한 TRUNCATE 를 ROLLBACK 으로 되돌릴 수 있다. 위 표의 "불가"는 Oracle 기준이다.
 
 > ⚠️ **함정**: "모든 행을 지우되 되돌릴 수 있어야 한다"면 TRUNCATE 가 아니라 WHERE 없는 DELETE 다. "구조는 남기고 빠르게 비운다"면 TRUNCATE, "테이블이 필요 없다"면 DROP 이다.

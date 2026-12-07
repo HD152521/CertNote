@@ -60,6 +60,8 @@ The retention period of High-Resolution metrics is the same (15 months), but **t
                ───────────────────────────────────────────►  
 ```
 
+![Data points are kept at 1-second resolution for 3 hours, 1-minute for 15 days, 5-minute for 63 days and 1-hour for 15 months (455 days), aggregating into coarser resolution as they age](/diagrams/soa-c02-w2-metric-retention.svg)
+
 Facts an operator must memorize:
 
 - **After 3 hours, 1-second data disappears** (aggregated to 60 seconds)

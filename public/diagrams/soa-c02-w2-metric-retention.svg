@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
+<title id="t1">CloudWatch metric retention steps</title>
+<desc id="d1">Data points are kept at 1-second resolution for 3 hours, at 1-minute resolution for 15 days, at 5-minute resolution for 63 days, and at 1-hour resolution for 15 months (455 days). Older data is aggregated into the next coarser resolution.</desc>
+<defs>
+<marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .big{fill:#adbac7;font:700 20px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<text class="m" x="20" y="30">resolution</text><text class="m" x="20" y="162">kept for</text>
+<rect class="box" x="20" y="50" width="150" height="80" rx="8" stroke="#6cb6ff"/>
+<text class="big" x="95" y="82" text-anchor="middle">1 s</text><text class="t" x="95" y="112" text-anchor="middle" style="fill:#6cb6ff">3 h</text>
+<rect class="box" x="210" y="50" width="150" height="80" rx="8" stroke="#8ddb8c"/>
+<text class="big" x="285" y="82" text-anchor="middle">1 min</text><text class="t" x="285" y="112" text-anchor="middle" style="fill:#8ddb8c">15 d</text>
+<rect class="box" x="400" y="50" width="150" height="80" rx="8" stroke="#f0a35e"/>
+<text class="big" x="475" y="82" text-anchor="middle">5 min</text><text class="t" x="475" y="112" text-anchor="middle" style="fill:#f0a35e">63 d</text>
+<rect class="box" x="590" y="50" width="150" height="80" rx="8" stroke="#adbac7"/>
+<text class="big" x="665" y="82" text-anchor="middle">1 h</text><text class="t" x="665" y="112" text-anchor="middle">15 mo</text>
+<path d="M170 90 H208" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ar1)"/>
+<path d="M360 90 H398" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ar1)"/>
+<path d="M550 90 H588" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ar1)"/>
+<text class="m" x="190" y="46" text-anchor="middle">aggregate</text><text class="m" x="380" y="46" text-anchor="middle">aggregate</text><text class="m" x="570" y="46" text-anchor="middle">aggregate</text>
+<text class="m" x="740" y="162" text-anchor="end">15 mo = 455 d, then expired</text>
+<text class="m" x="20" y="190">1 s = high-resolution custom metric</text>
+</svg>

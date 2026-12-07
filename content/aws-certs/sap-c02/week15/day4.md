@@ -28,6 +28,8 @@ AWS Elemental의 미디어 서비스는 이 파이프라인을 단계별로 분�
 
 DRM의 기반은 브라우저 표준인 **EME(Encrypted Media Extensions)**와 **CENC(Common Encryption, ISO/IEC 23001-7)**다. CENC는 하나의 암호화된 콘텐츠를 여러 DRM 시스템이 공유할 수 있게 표준화한 것 — 콘텐츠를 한 번 AES로 암호화하고, 각 DRM은 자기 방식으로 그 키를 라이선스 서버에서 기기로 전달한다. 그래서 콘텐츠를 세 번 암호화하지 않고 한 번만 암호화해 세 DRM이 공유한다(CENC 덕분). MediaPackage(또는 MediaConvert)가 이 멀티 DRM 암호화를 수행하고, 실제 키 관리·라이선스 발급은 SPEKE(Secure Packager and Encoder Key Exchange) 표준으로 외부 DRM 제공자(예: Axinom·Irdeto)와 연동한다. 시험에서 "Widevine·FairPlay·PlayReady 동시 보호"가 보이면 MediaPackage + 외부 DRM(SPEKE) 통합이다.
 
+![MediaPackage가 SPEKE로 DRM 키 제공자에게 키를 받아 콘텐츠를 한 번 암호화해 CloudFront로 내보내고 플레이어는 같은 DRM 키 제공자에게 라이선스를 받아 재생한다](/diagrams/sap-c02-w15-drm-key-flow.svg)
+
 DRM이 콘텐츠 자체를 암호화한다면, **Signed URL/Cookie**는 **접근 자체를 인가**한다 — 둘은 보완 관계다. DRM은 "복호화 권한", Signed URL은 "이 URL에 접근할 권한"을 다룬다. 유료 구독자만 스트림 URL에 접근하게 하려면 CloudFront **Signed URL**(개별 파일) 또는 **Signed Cookie**(여러 파일·세션)를 쓴다. 동영상은 수백 개 세그먼트로 이뤄지므로 보통 **Signed Cookie**가 적합하다(URL마다 서명할 필요 없이 세션 단위 인가). 시험에서 "권한 있는 구독자만 시청·다수 세그먼트"가 보이면 Signed Cookie + OAC다.
 
 2022년 슈퍼볼·월드컵 같은 대형 라이브 이벤트에서 여러 스트리밍 서비스가 동시 접속 폭증으로 버퍼링·장애를 겪었다. 라이브는 VOD와 달리 **재시도·사전 캐싱이 불가능**하고 단 한 번의 순간에 모든 부하가 몰린다. 교훈은 (1) Origin Shield로 origin 보호, (2) 사전 부하 테스트(load test)로 capacity 검증, (3) MediaLive의 **입력 이중화(input redundancy)와 파이프라인 이중화**로 인코더 장애 대비다. MediaLive는 두 개의 독립 파이프라인을 동시에 돌려 하나가 죽어도 끊김 없이 전환한다. 시험에서 "라이브 인코딩 장애에도 무중단"이 보이면 MediaLive 파이프라인 이중화 + MediaConnect 입력 이중화다.

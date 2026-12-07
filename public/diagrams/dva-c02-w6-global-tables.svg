@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t5 d5">
+<title id="t5">DynamoDB Global Tables replicas</title>
+<desc id="d5">A global table has one replica per Region, and each replica accepts reads and writes. A write in one Region is replicated asynchronously to all other replicas. If the same item is changed in two Regions at once, the latest write wins. A strongly consistent read returns the latest version only for an item last updated in that same Region.</desc>
+<defs><marker id="gt-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .c{fill:#adbac7;font:500 12px ui-monospace, Consolas, monospace}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .both{stroke:#6cb6ff;stroke-width:1.8;fill:none;stroke-dasharray:5 3;marker-end:url(#gt-a);marker-start:url(#gt-a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="24" y="28" width="190" height="84" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="119" y="60" text-anchor="middle">Region A replica</text><text class="m" x="119" y="84" text-anchor="middle">reads + writes</text>
+<rect class="box" x="285" y="28" width="190" height="84" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="380" y="60" text-anchor="middle">Region B replica</text><text class="m" x="380" y="84" text-anchor="middle">reads + writes</text>
+<rect class="box" x="546" y="28" width="190" height="84" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="641" y="60" text-anchor="middle">Region C replica</text><text class="m" x="641" y="84" text-anchor="middle">reads + writes</text>
+<path class="both" d="M216 70 H283"/><path class="both" d="M477 70 H544"/>
+<text class="m" x="380" y="138" text-anchor="middle">asynchronous replication to all other replicas</text>
+<rect class="box" x="24" y="164" width="344" height="110" rx="8" stroke="#f0a35e"/>
+<text class="t" x="40" y="190" style="fill:#f0a35e">Same item, two Regions at once</text>
+<text class="m" x="40" y="216">conflict resolution:</text><text class="m" x="40" y="236">last writer wins</text><text class="m" x="40" y="256">(latest timestamp)</text>
+<rect class="box" x="392" y="164" width="344" height="110" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="408" y="190" style="fill:#6cb6ff">Strongly consistent read</text>
+<text class="m" x="408" y="216">latest only if the item was last</text><text class="m" x="408" y="236">updated in the Region you read</text><text class="m" x="408" y="256">from; otherwise may be stale</text>
+</svg>

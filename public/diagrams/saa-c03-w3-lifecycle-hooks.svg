@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t23 d23">
+<title id="t23">Auto Scaling lifecycle states with lifecycle hooks</title>
+<desc id="d23">On scale out an instance goes from Pending to Pending:Wait, where a lifecycle hook action runs, then to Pending:Proceed once the action is completed or times out, and then to InService. On scale in it goes from Terminating to Terminating:Wait, where the hook action runs, then to Terminating:Proceed and finally Terminated.</desc>
+<defs>
+<marker id="a23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d23x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a23)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b23)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c23)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="308" rx="8"/>
+<text class="m" x="24" y="38" text-anchor="start">scale out</text><rect class="box" x="24" y="50" width="148" height="46" rx="8" stroke="#6cb6ff" /><text class="s" x="98" y="78" text-anchor="middle">Pending</text><path class="ln" d="M172 73 H212"/><rect class="box" x="212" y="50" width="148" height="46" rx="8" stroke="#f0a35e" /><text class="s" x="286" y="78" text-anchor="middle">Pending:Wait</text><path class="ln" d="M360 73 H400"/><rect class="box" x="400" y="50" width="148" height="46" rx="8" stroke="#6cb6ff" /><text class="s" x="474" y="78" text-anchor="middle">Pending:Proceed</text><path class="ln" d="M548 73 H588"/><rect class="box" x="588" y="50" width="148" height="46" rx="8" stroke="#8ddb8c" /><text class="s" x="662" y="78" text-anchor="middle">InService</text><text class="o" x="286" y="118" text-anchor="middle">lifecycle hook action runs here</text><text class="m" x="380" y="140" text-anchor="start"></text><text class="m" x="380" y="140" text-anchor="middle">complete action or timeout →</text><text class="m" x="24" y="178" text-anchor="start">scale in</text><rect class="box" x="24" y="190" width="148" height="46" rx="8" stroke="#6cb6ff" /><text class="s" x="98" y="218" text-anchor="middle">Terminating</text><path class="ln" d="M172 213 H212"/><rect class="box" x="212" y="190" width="148" height="46" rx="8" stroke="#f0a35e" /><text class="s" x="286" y="218" text-anchor="middle">Terminating:Wait</text><path class="ln" d="M360 213 H400"/><rect class="box" x="400" y="190" width="148" height="46" rx="8" stroke="#6cb6ff" /><text class="s" x="474" y="218" text-anchor="middle">Terminating:Proceed</text><path class="ln" d="M548 213 H588"/><rect class="box" x="588" y="190" width="148" height="46" rx="8" stroke="#768390" /><text class="s" x="662" y="218" text-anchor="middle">Terminated</text><text class="o" x="286" y="258" text-anchor="middle">lifecycle hook action runs here</text><text class="m" x="380" y="280" text-anchor="start"></text><text class="m" x="380" y="280" text-anchor="middle">complete action or timeout →</text>
+</svg>

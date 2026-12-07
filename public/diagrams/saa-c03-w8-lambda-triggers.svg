@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" width="760" height="312" role="img" aria-labelledby="t26 d26">
+<title id="t26">Where Cognito user pool Lambda triggers run</title>
+<desc id="d26">At sign-up PreSignUp runs before the account is created and PostConfirmation runs after the user is confirmed. At sign-in PreAuthentication runs first, then PostAuthentication, then PreTokenGeneration just before tokens are issued. If the user is not in the pool yet, the UserMigration trigger checks the old directory and creates the user.</desc>
+<defs>
+<marker id="a26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d26x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a26)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b26)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c26)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="310" rx="8"/>
+<text class="m" x="24" y="30" text-anchor="start">Sign-up</text><rect class="box" x="24" y="38" width="200" height="56" rx="8" stroke="#6cb6ff" /><text class="s" x="124" y="63" text-anchor="middle">PreSignUp</text><text class="m" x="124" y="81" text-anchor="middle">validate · auto-confirm</text><path class="ln" d="M224 66 H284"/><text class="m" x="254" y="58" text-anchor="middle">confirm</text><rect class="box" x="284" y="38" width="200" height="56" rx="8" stroke="#6cb6ff" /><text class="s" x="384" y="63" text-anchor="middle">PostConfirmation</text><text class="m" x="384" y="81" text-anchor="middle">after the user is confirmed</text><text class="m" x="24" y="126" text-anchor="start">Sign-in</text><rect class="box" x="24" y="134" width="170" height="56" rx="8" stroke="#6cb6ff" /><text class="s" x="109" y="159" text-anchor="middle">PreAuthentication</text><text class="m" x="109" y="177" text-anchor="middle">accept or deny sign-in</text><path class="ln" d="M194 162 H224"/><rect class="box" x="224" y="134" width="170" height="56" rx="8" stroke="#6cb6ff" /><text class="s" x="309" y="159" text-anchor="middle">PostAuthentication</text><text class="m" x="309" y="177" text-anchor="middle">log sign-in events</text><path class="ln" d="M394 162 H424"/><rect class="box" x="424" y="134" width="170" height="56" rx="8" stroke="#6cb6ff" /><text class="s" x="509" y="159" text-anchor="middle">PreTokenGeneration</text><text class="m" x="509" y="177" text-anchor="middle">add / suppress claims</text><path class="ln" d="M594 162 H624"/><rect class="box" x="624" y="134" width="112" height="56" rx="8" stroke="#8ddb8c" /><text class="s" x="680" y="159" text-anchor="middle">Tokens</text><text class="m" x="680" y="177" text-anchor="middle">ID · access</text><text class="m" x="24" y="222" text-anchor="start">Sign-in when the user is not in the pool yet</text><rect class="box" x="24" y="230" width="360" height="56" rx="8" stroke="#f0a35e" /><text class="s" x="204" y="255" text-anchor="middle">UserMigration</text><text class="m" x="204" y="273" text-anchor="middle">check the old directory, then create the user</text>
+</svg>

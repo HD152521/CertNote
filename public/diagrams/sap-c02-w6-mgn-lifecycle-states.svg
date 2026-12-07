@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t1 d1">
+<title id="t1">MGN source server lifecycle states</title>
+<desc id="d1">A source server moves through six lifecycle states: Not ready during initial sync, Ready for testing once replication is healthy, Test in progress while a test instance runs, Ready for cutover after testing is finalized, Cutover in progress while the cutover instance launches, and Cutover complete as the final state.</desc>
+<defs>
+<marker id="mgnar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<style>.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#mgnar)}</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="t" x="20" y="30">MGN source server lifecycle</text>
+<rect class="box" x="20" y="50" width="200" height="62" rx="8" stroke="#768390"/>
+<text class="t" x="120" y="77" text-anchor="middle">Not ready</text><text class="m" x="120" y="98" text-anchor="middle">1 · Initial Sync</text>
+<rect class="box" x="280" y="50" width="200" height="62" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="380" y="77" text-anchor="middle">Ready for testing</text><text class="m" x="380" y="98" text-anchor="middle">2 · Continuous Replication</text>
+<rect class="box" x="540" y="50" width="200" height="62" rx="8" stroke="#f0a35e"/>
+<text class="t" x="640" y="77" text-anchor="middle">Test in progress</text><text class="m" x="640" y="98" text-anchor="middle">3 · Test Cutover</text>
+<path class="go" d="M220 81 H278"/><path class="go" d="M480 81 H538"/>
+<path class="go" d="M640 112 V150 H120 V188"/>
+<rect class="box" x="20" y="190" width="200" height="62" rx="8" stroke="#f0a35e"/>
+<text class="t" x="120" y="217" text-anchor="middle">Ready for cutover</text><text class="m" x="120" y="238" text-anchor="middle">test finalized</text>
+<rect class="box" x="280" y="190" width="200" height="62" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="380" y="217" text-anchor="middle">Cutover in progress</text><text class="m" x="380" y="238" text-anchor="middle">4 · Cutover</text>
+<rect class="box" x="540" y="190" width="200" height="62" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="640" y="217" text-anchor="middle">Cutover complete</text><text class="m" x="640" y="238" text-anchor="middle">final state</text>
+<path class="go" d="M220 221 H278"/><path class="go" d="M480 221 H538"/>
+</svg>

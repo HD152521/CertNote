@@ -209,6 +209,8 @@ Secrets Manager는 RDS 비밀번호를 저장하고, AWS가 제공하는 회전 
   - 비번 변경 즉시 다음 connection에서 새 비번 사용
 ```
 
+![Secrets Manager 회전 Lambda는 createSecret, setSecret, testSecret, finishSecret 네 단계로 AWSPENDING 값을 만들어 검증한 뒤 AWSCURRENT 라벨을 옮긴다](/diagrams/dva-c02-w7-secret-rotation.svg)
+
 MySQL은 한 사용자에 동시에 두 비밀번호를 가질 수 있는 기능(`ALTER USER ... IDENTIFIED BY ... RETAIN CURRENT PASSWORD`)을 MySQL 8.0부터 제공하는데, Secrets Manager 회전은 이 기능을 활용한다. 두 비밀번호가 잠시 공존하는 동안 기존 connection은 끊기지 않고, 새 connection은 새 비밀번호로 접속한다. 이것이 "무중단 회전"의 기술적 근거다. RDS Proxy를 함께 쓰면 Proxy가 새 비밀번호를 자동으로 가져와 backend connection을 갱신하므로 애플리케이션 코드에서 비밀번호 fetch 로직조차 필요 없다.
 
 ## CloudWatch Logs 통합과 감사

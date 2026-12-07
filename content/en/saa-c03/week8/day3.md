@@ -134,6 +134,8 @@ Another powerful User Pool feature is **Lambda Triggers**. You can invoke a cust
 | Custom Auth | Passwordless auth flows | passwordless, magic link, OTP |
 | Migrate User | Gradual move from an existing system | Verify the password against the old DB, then migrate the user to Cognito |
 
+![PreSignUp and PostConfirmation run at sign-up, PreAuthentication, PostAuthentication and PreTokenGeneration run in turn at sign-in, and UserMigration checks the old directory for a user who is not in the pool yet](/diagrams/saa-c03-w8-lambda-triggers.svg)
+
 ```python
 # PreSignUp Lambda: only allow company-domain emails
 def lambda_handler(event, context):

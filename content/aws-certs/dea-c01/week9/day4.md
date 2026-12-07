@@ -83,6 +83,8 @@
 | 통제 수단 | 구독 계약, 데이터 권한 부여 | 분석 규칙, 차등 프라이버시, 암호화 컴퓨팅 | datashare 에 넣은 객체와 GRANT | 컬럼·행 필터, LF-Tags |
 | 고르는 단서 | "서드파티 데이터셋을 정기 수신" | "서로의 고객 원본은 노출 불가" | "복사 없이 최신 데이터를 다른 클러스터에서" | "다른 계정에 테이블을 세분화해 공유" |
 
+![데이터 공유 네 가지(Data Exchange, Clean Rooms, Redshift datashare, Lake Formation 교차 계정)를 원본 행 노출·데이터 이동·통제 수단으로 비교한 그림](/diagrams/dea-c01-w9-data-sharing-compare.svg)
+
 ### AWS Data Exchange
 
 - 데이터 제공자가 만든 데이터셋을 구독하거나, 내 데이터를 제품으로 게시하는 서비스다. AWS Marketplace 의 데이터 제품뿐 아니라, 마켓플레이스 없이 특정 계정에 접근권을 주는 **데이터 권한 부여(data grant)** 도 있다.

@@ -123,6 +123,8 @@ DynamoDB emits item-level changes (INSERT, MODIFY, REMOVE) as a stream. There ar
 | Processing options | Lambda, Kinesis adapter (KCL) | Lambda, Managed Service for Apache Flink, Data Firehose, Glue streaming ETL |
 | Clue for choosing | "React with Lambda on every change," simple | "Long-term retention, reprocessing," "multiple apps consume," "load into S3 through Firehose" |
 
+![DynamoDB Streams keeps 24 hours with no duplicates while Kinesis Data Streams keeps up to 1 year and may duplicate; both can be on one table](/diagrams/dea-c01-w7-ddb-streams-vs-kds.svg)
+
 What the stream holds is decided by the **view type**.
 
 | `StreamViewType` | What is included | Use |

@@ -42,6 +42,8 @@ Week 8은 도메인 3(Modeling) 후반부 — "어떤 컴퓨트 위에서, 어�
 | `/opt/ml/output/` | 실패 사유(failure 파일) | 모델 산출물 경로와 혼동 유발 |
 | `/opt/ml/checkpoints/` | 학습 중간 체크포인트 | 여기 쓴 것은 아티팩트가 아니라 재개용이다 |
 
+![학습 컨테이너는 입력 데이터와 설정을 /opt/ml/input 아래에서 읽고, 모델은 /opt/ml/model, 실패 사유는 /opt/ml/output/failure, 체크포인트는 /opt/ml/checkpoints에 쓴다](/diagrams/mls-c01-w8-training-container-paths.svg)
+
 SageMaker 학습은 "관리형 일회성 배치 잡"이다. 인스턴스가 영구히 떠 있는 EC2가 아니라, `fit()` 시 떴다가 끝나면 사라지는 구조다. 따라서 학습 중간 상태를 보존하려면 반드시 체크포인트를 S3로 내보내야 한다. 이 일회성 특성이 곧 뒤에 나오는 Spot 학습(저렴하지만 중단 가능)이 자연스럽게 어울리는 이유다.
 
 ## Estimator 구성

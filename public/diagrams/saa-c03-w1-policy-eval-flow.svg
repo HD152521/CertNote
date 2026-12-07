@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 456" width="760" height="456" role="img" aria-labelledby="t21 d21">
+<title id="t21">Order in which IAM evaluates a request</title>
+<desc id="d21">An explicit Deny in any policy ends the request with Deny. Otherwise the request must be allowed by the SCP, by identity-based and resource-based policies, by the permissions boundary if one is set, and by the session policy if one is passed; a missing Allow at any gate is an implicit Deny, and passing every gate gives Allow.</desc>
+<defs>
+<marker id="a21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d21x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a21)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b21)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c21)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="454" rx="8"/>
+<rect class="box" x="40" y="28" width="380" height="48" rx="8" stroke="#6cb6ff" /><text class="s" x="56" y="49" text-anchor="start">1  Explicit Deny in any policy?</text><text class="m" x="56" y="67" text-anchor="start">SCP · resource · identity · boundary · session</text><path class="lo dash" d="M420 52 H500"/><rect class="box" x="504" y="35" width="216" height="34" rx="8" stroke="#f0a35e" /><text class="o" x="612" y="57" text-anchor="middle">Yes → DENY</text><path class="ln" d="M230 76 V100"/><text class="m" x="242" y="94" text-anchor="start">pass</text><rect class="box" x="40" y="100" width="380" height="48" rx="8" stroke="#6cb6ff" /><text class="s" x="56" y="121" text-anchor="start">2  SCP (Organizations): any Allow?</text><text class="m" x="56" y="139" text-anchor="start">checked when the account is in an organization</text><path class="lo dash" d="M420 124 H500"/><rect class="box" x="504" y="107" width="216" height="34" rx="8" stroke="#f0a35e" /><text class="o" x="612" y="129" text-anchor="middle">No Allow → DENY</text><path class="ln" d="M230 148 V172"/><text class="m" x="242" y="166" text-anchor="start">pass</text><rect class="box" x="40" y="172" width="380" height="48" rx="8" stroke="#6cb6ff" /><text class="s" x="56" y="193" text-anchor="start">3  Identity-based + Resource-based</text><text class="m" x="56" y="211" text-anchor="start">same account: either one · cross-account: both</text><path class="lo dash" d="M420 196 H500"/><rect class="box" x="504" y="179" width="216" height="34" rx="8" stroke="#f0a35e" /><text class="o" x="612" y="201" text-anchor="middle">No Allow → DENY</text><path class="ln" d="M230 220 V244"/><text class="m" x="242" y="238" text-anchor="start">pass</text><rect class="box" x="40" y="244" width="380" height="48" rx="8" stroke="#6cb6ff" /><text class="s" x="56" y="265" text-anchor="start">4  Permissions Boundary: Allow?</text><text class="m" x="56" y="283" text-anchor="start">only when a boundary is set</text><path class="lo dash" d="M420 268 H500"/><rect class="box" x="504" y="251" width="216" height="34" rx="8" stroke="#f0a35e" /><text class="o" x="612" y="273" text-anchor="middle">No Allow → DENY</text><path class="ln" d="M230 292 V316"/><text class="m" x="242" y="310" text-anchor="start">pass</text><rect class="box" x="40" y="316" width="380" height="48" rx="8" stroke="#6cb6ff" /><text class="s" x="56" y="337" text-anchor="start">5  Session Policy: Allow?</text><text class="m" x="56" y="355" text-anchor="start">only for role sessions that pass one</text><path class="lo dash" d="M420 340 H500"/><rect class="box" x="504" y="323" width="216" height="34" rx="8" stroke="#f0a35e" /><text class="o" x="612" y="345" text-anchor="middle">No Allow → DENY</text><path class="ln" d="M230 364 V388"/><text class="m" x="242" y="382" text-anchor="start">pass</text><rect class="box" x="40" y="388" width="380" height="44" rx="8" stroke="#8ddb8c" /><text class="g" x="230" y="416" text-anchor="middle">ALLOW</text>
+</svg>

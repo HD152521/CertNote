@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 322" width="760" height="322" role="img" aria-labelledby="t27 d27">
+<title id="t27">CloudTrail digest files chained by previous digest hash</title>
+<desc id="d27">Each hour CloudTrail writes a digest file with SHA-256 hashes of the log files delivered, the hash of the previous digest file and an RSA signature. Changing a log file breaks its hash, and deleting a digest file breaks the chain.</desc>
+<defs>
+<marker id="a27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d27x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a27)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b27)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c27)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="320" rx="8"/>
+<rect class="box" x="24" y="36" width="200" height="36" rx="8" stroke="#768390" /><text class="s" x="124" y="59" text-anchor="middle">log files, hour 1</text><path class="ln" d="M124 72 V110"/><text class="m" x="132" y="96" text-anchor="start">SHA-256</text><rect class="box" x="24" y="112" width="200" height="112" rx="8" stroke="#6cb6ff" /><text class="s" x="124" y="136" text-anchor="middle">Digest file, hour 1</text><text class="m" x="124" y="160" text-anchor="middle">hashes of the log files</text><text class="m" x="124" y="180" text-anchor="middle">no previous digest (start)</text><text class="m" x="124" y="200" text-anchor="middle">signed: SHA256withRSA</text><rect class="box" x="280" y="36" width="200" height="36" rx="8" stroke="#768390" /><text class="s" x="380" y="59" text-anchor="middle">log files, hour 2</text><path class="ln" d="M380 72 V110"/><text class="m" x="388" y="96" text-anchor="start">SHA-256</text><rect class="box" x="280" y="112" width="200" height="112" rx="8" stroke="#6cb6ff" /><text class="s" x="380" y="136" text-anchor="middle">Digest file, hour 2</text><text class="m" x="380" y="160" text-anchor="middle">hashes of the log files</text><text class="m" x="380" y="180" text-anchor="middle">hash of previous digest</text><text class="m" x="380" y="200" text-anchor="middle">signed: SHA256withRSA</text><path class="lo dash" d="M280 168 H224"/><rect class="box" x="536" y="36" width="200" height="36" rx="8" stroke="#768390" /><text class="s" x="636" y="59" text-anchor="middle">log files, hour 3</text><path class="ln" d="M636 72 V110"/><text class="m" x="644" y="96" text-anchor="start">SHA-256</text><rect class="box" x="536" y="112" width="200" height="112" rx="8" stroke="#6cb6ff" /><text class="s" x="636" y="136" text-anchor="middle">Digest file, hour 3</text><text class="m" x="636" y="160" text-anchor="middle">hashes of the log files</text><text class="m" x="636" y="180" text-anchor="middle">hash of previous digest</text><text class="m" x="636" y="200" text-anchor="middle">signed: SHA256withRSA</text><path class="lo dash" d="M536 168 H480"/><text class="m" x="252" y="156" text-anchor="start"></text><text class="m" x="24" y="262" text-anchor="start">Edit a log file → its hash no longer matches the digest</text><text class="m" x="24" y="282" text-anchor="start">Delete a digest file → the chain of previous-digest references breaks</text><text class="m" x="24" y="302" text-anchor="start">The signature lets you check the digest file itself</text>
+</svg>

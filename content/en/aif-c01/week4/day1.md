@@ -113,6 +113,8 @@ For example, given the request "Change my flight to tomorrow," an Agent (1) call
 
 An Agent is a structure that combines "reasoning + tool use." The model judges "what should I do now," picks and calls the tool (API) it needs, looks at the result, and decides the next action. If Knowledge Bases is "reading (searching)," Agents goes as far as "acting (executing)." On the exam, if "the model must go beyond a simple answer and perform real work across multiple steps," the answer is Agents.
 
+![The foundation model reasons about the next step, calls an API or Lambda action or queries a knowledge base, feeds the result (observation) back to the model, and repeats until it returns a response](/diagrams/aif-c01-w4-agent-loop.svg)
+
 Be aware that the names are changing.
 
 - The original Bedrock Agents is now called **Amazon Bedrock Agents Classic** and is not open to new customers. AWS points to **Amazon Bedrock AgentCore** as the successor.

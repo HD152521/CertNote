@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t4 d4">
+<title id="t4">Standard AWS partition versus the isolated AWS GovCloud (US) partition</title>
+<desc id="d4">The standard partition aws and the GovCloud partition aws-us-gov are separate. Each has its own regions and its own credentials. Standard AWS credentials cannot be used in GovCloud, and GovCloud credentials cannot be used in standard Regions.</desc>
+<defs>
+<marker id="govar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<style>.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#govar)}</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+<rect x="20" y="24" width="300" height="222" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="36" y="50" style="fill:#6cb6ff">Standard AWS</text><text class="m" x="36" y="70">ARN partition: aws</text>
+<rect class="box" x="44" y="92" width="252" height="48" rx="6" stroke="#444c56"/>
+<text class="t" x="170" y="122" text-anchor="middle">Regions (us-east-1 ...)</text>
+<rect class="box" x="44" y="168" width="252" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="170" y="199" text-anchor="middle">Standard credentials</text>
+<rect x="440" y="24" width="300" height="222" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="t" x="456" y="50" style="fill:#f0a35e">AWS GovCloud (US)</text><text class="m" x="456" y="70">ARN partition: aws-us-gov</text>
+<rect class="box" x="464" y="92" width="252" height="48" rx="6" stroke="#444c56"/>
+<text class="t" x="590" y="112" text-anchor="middle">us-gov-west-1</text><text class="t" x="590" y="130" text-anchor="middle">us-gov-east-1</text>
+<rect class="box" x="464" y="168" width="252" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="590" y="199" text-anchor="middle">GovCloud credentials</text>
+<path d="M380 24 V246" stroke="#f0a35e" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+<path class="go" d="M296 186 H350" style="stroke:#768390"/><path class="go" d="M464 202 H410" style="stroke:#768390"/>
+<text x="380" y="190" text-anchor="middle" style="fill:#f0a35e;font:700 20px system-ui,sans-serif">✕</text>
+<text class="m" x="380" y="259" text-anchor="middle">isolated · FedRAMP High · ITAR</text>
+</svg>

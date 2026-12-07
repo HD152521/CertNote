@@ -22,6 +22,8 @@ S3 클래스 간에는 검색 모델도 다르다. **Glacier Instant Retrieval**
 
 작동 원리는 이렇다. Intelligent-Tiering에 올린 객체는 S3가 **마지막 접근 시각을 객체 단위로 추적**한다. 30일 연속 접근이 없으면 자동으로 Infrequent Access 계층으로, 90일 연속 미접근이면 Archive Instant Access 계층으로 내린다. 그러다 그 객체에 다시 접근이 일어나면 즉시 Frequent Access 계층으로 자동 승격된다. 핵심은 **검색 비용도, 최소 보관 위약금도 없다**는 것 — 계층 간 자동 이동에는 전환 비용이 붙지 않고, 대신 객체당 소액의 모니터링·오토메이션 수수료만 든다. 그래서 "접근 패턴을 모른다"는 불확실성 자체를 S3에 떠넘기고 작은 수수료로 사는 보험에 가깝다.
 
+![객체가 Frequent Access 에서 30일 미접근이면 Infrequent Access, 90일 미접근이면 Archive Instant Access 로 내려가고 접근하면 다시 Frequent Access 로 돌아오는 자동 계층 이동](/diagrams/saa-c03-w10-intelligent-tiering.svg)
+
 이건 운영체제의 페이지 캐시·LRU(Least Recently Used) 알고리즘과 같은 발상이다. OS가 "최근에 안 쓴 메모리 페이지를 디스크로 내리고, 다시 쓰면 끌어올리는" 것처럼, Intelligent-Tiering은 객체를 LRU 기준으로 자동으로 뜨거운/차가운 계층 사이에서 이동시킨다. CPU 캐시 계층(L1/L2/L3/RAM/디스크)이 데이터의 접근 빈도에 따라 자동 배치되는 메모리 계층 구조(memory hierarchy)를 스토리지에 그대로 옮긴 것이다. 빈번히 쓰는 건 빠르고 비싼 곳에, 안 쓰는 건 느리고 싼 곳에 — 컴퓨팅의 보편 원리다.
 
 > ⚠️ **함정**: Intelligent-Tiering이 만능은 아니다. 객체당 모니터링 수수료가 들기 때문에, **수백만 개의 아주 작은 객체**(예: 128KB 미만 썸네일)에는 모니터링 비용이 저장 비용을 압도해 손해다. AWS는 이를 의식해 작은 객체는 자동 계층 이동 대상에서 제외하지만, "패턴을 안다면 명시적 Lifecycle 규칙이 더 싸다"는 경우는 여전히 존재한다. 접근 패턴이 **명확히 예측 가능**하면 Intelligent-Tiering의 수수료를 내느니 직접 Lifecycle 규칙을 거는 게 낫다.

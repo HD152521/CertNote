@@ -146,6 +146,8 @@ Lambda integrates automatically with X-Ray with no extra configuration, but on E
 - EC2: systemd service
 - EKS: **DaemonSet** (one per node)
 
+![The application's X-Ray SDK throws segments over UDP to a local X-Ray daemon, which batches them to the X-Ray service, and the daemon runs as an ECS sidecar, an EC2 systemd service or an EKS DaemonSet](/diagrams/dop-c02-w11-xray-daemon-path.svg)
+
 Why introduce this indirection? Because of Dapper's "low overhead" goal. If the application synchronously calls the X-Ray API on every invocation, a network round-trip gets added on top of the main request. With UDP, it's fire-and-forget — the application doesn't wait for a response, and the Daemon takes on asynchronous batch transmission, retry, and buffering. This is exactly the same pattern as logging, where the application doesn't transmit remotely directly but throws to a local agent (Fluent Bit).
 
 > 💡 **Related theory**: The pattern of placing a local agent between the application and the telemetry backend is a textbook example of the **sidecar pattern**. Separation of concerns — the application just takes on the responsibility of "throwing telemetry," while the sidecar handles "batching·retry·compression·authentication·routing." UDP is used because **loss tolerance of trace data**. Traces are statistical samples so losing some doesn't greatly shake the overall picture, so we choose low overhead (UDP) over reliability (TCP). By contrast, you'd never use UDP for payment transactions. "The cost-benefit ratio of data determines the transmission protocol" is a general principle illustrated here.

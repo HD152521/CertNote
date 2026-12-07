@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t3 d3">
+<title id="t3">DRM key flow between the packager, the key provider and the player</title>
+<desc id="d3">MediaPackage requests content keys from the DRM key provider through the SPEKE API and receives them, then encrypts the content once and delivers it through CloudFront to the player. The player requests a license from the same DRM key provider and uses it to decrypt and play the content.</desc>
+<defs>
+<marker id="drmar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="drmarb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<style>.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#drmar)}.back{stroke:#768390;stroke-width:1.4;fill:none;stroke-dasharray:4 3;marker-end:url(#drmarb)}</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<rect class="box" x="24" y="50" width="210" height="76" rx="8" stroke="#f0a35e"/>
+<text class="t" x="129" y="82" text-anchor="middle">MediaPackage</text><text class="m" x="129" y="104" text-anchor="middle">encrypt once (CENC)</text>
+<rect class="box" x="526" y="50" width="210" height="76" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="631" y="82" text-anchor="middle">DRM key provider</text><text class="m" x="631" y="104" text-anchor="middle">license server</text>
+<path class="go" d="M234 74 H524"/><text class="n" x="244" y="66">1</text><text class="m" x="380" y="66" text-anchor="middle">request keys (SPEKE)</text>
+<path class="back" d="M524 106 H236"/><text class="n" x="244" y="124">2</text><text class="m" x="380" y="124" text-anchor="middle">keys</text>
+<rect class="box" x="24" y="210" width="210" height="64" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="129" y="248" text-anchor="middle">CloudFront</text>
+<path class="go" d="M129 126 V208"/><text class="n" x="141" y="160">3</text><text class="m" x="141" y="180">encrypted content</text>
+<rect class="box" x="300" y="210" width="150" height="64" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="375" y="248" text-anchor="middle">Player</text>
+<path class="go" d="M234 242 H298"/><text class="n" x="258" y="232">4</text>
+<text class="m" x="375" y="296" text-anchor="middle">Widevine · FairPlay · PlayReady</text>
+<path class="go" d="M450 232 H600 V128"/><text class="n" x="462" y="224">5</text><text class="m" x="590" y="176" text-anchor="end">request license</text>
+<path class="back" d="M668 128 V252 H452"/><text class="n" x="676" y="176">6</text><text class="m" x="684" y="176">license</text>
+</svg>

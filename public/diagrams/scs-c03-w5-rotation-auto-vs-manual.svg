@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t3 d3">
+<title id="t3">Automatic vs manual KMS key rotation</title>
+<desc id="d3">Automatic rotation keeps one KMS key with the same key ID, ARN and alias while new key material is added and old key material is retained for decrypting old ciphertext. Manual rotation creates a new KMS key with a new ID and moves the alias to it, while the old key is kept to decrypt old data.</desc>
+<defs>
+<marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .big{fill:#adbac7;font:700 20px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="t" x="20" y="30" style="fill:#8ddb8c">Automatic rotation</text>
+<rect class="box" x="20" y="44" width="340" height="196" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="36" y="68">One KMS key</text><text class="m" x="36" y="88">key ID / ARN / alias: unchanged</text>
+<rect class="box" x="40" y="104" width="300" height="30" rx="5" stroke="#444c56"/><text class="m" x="52" y="124">key material v1  (kept, decrypts old data)</text>
+<rect class="box" x="40" y="142" width="300" height="30" rx="5" stroke="#444c56"/><text class="m" x="52" y="162">key material v2  (kept, decrypts old data)</text>
+<rect class="box" x="40" y="180" width="300" height="30" rx="5" stroke="#8ddb8c"/><text class="t" x="52" y="200" style="fill:#8ddb8c">key material v3  (current: new encryption)</text>
+<text class="m" x="190" y="230" text-anchor="middle">symmetric, AWS-generated key material only</text>
+<text class="t" x="400" y="30" style="fill:#f0a35e">Manual rotation</text>
+<rect class="box" x="400" y="44" width="340" height="196" rx="8" stroke="#f0a35e"/>
+<rect class="box" x="420" y="68" width="130" height="64" rx="6" stroke="#444c56"/><text class="t" x="485" y="94" text-anchor="middle">Old key</text><text class="m" x="485" y="114" text-anchor="middle">keep for decrypt</text>
+<rect class="box" x="590" y="68" width="130" height="64" rx="6" stroke="#f0a35e"/><text class="t" x="655" y="94" text-anchor="middle">New key</text><text class="m" x="655" y="114" text-anchor="middle">new ID / ARN</text>
+<rect class="box" x="520" y="170" width="140" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="590" y="195" text-anchor="middle" style="fill:#6cb6ff">alias</text>
+<path d="M560 170 L500 134" stroke="#768390" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/>
+<path d="M620 170 L650 136" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ar3)"/>
+<text class="m" x="588" y="230" text-anchor="middle">update-alias: old key to new key</text>
+<text class="m" x="20" y="272">Neither re-encrypts existing data.</text>
+<text class="m" x="20" y="290">Asymmetric, HMAC and custom key store keys: manual only.</text>
+</svg>

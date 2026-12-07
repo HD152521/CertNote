@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="pe-t pe-d">
+<title id="pe-t">IAM policy outcome: implicit deny, allow, explicit deny</title>
+<desc id="pe-d">With no policy attached, a request is denied by default (implicit deny). With an Allow policy, the action is allowed. With both an Allow and a Deny that apply, the explicit Deny wins and the request is denied.</desc>
+<defs>
+<marker id="pe-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .ar{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#pe-a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="m" x="36" y="36">Policies that apply</text>
+<text class="m" x="500" y="36">Decision</text>
+<rect class="box" x="36" y="52" width="330" height="60" rx="8" stroke="#444c56"/>
+<text class="t" x="201" y="88" text-anchor="middle">(none)</text>
+<path class="ar" d="M366 82 H494"/>
+<rect class="box" x="500" y="52" width="224" height="60" rx="8" stroke="#f0a35e"/>
+<text class="t" x="612" y="78" text-anchor="middle" fill="#f0a35e" style="fill:#f0a35e">DENY</text><text class="m" x="612" y="98" text-anchor="middle">implicit deny (default)</text>
+<rect class="box" x="36" y="124" width="330" height="60" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="201" y="160" text-anchor="middle">Allow</text>
+<path class="ar" d="M366 154 H494"/>
+<rect class="box" x="500" y="124" width="224" height="60" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="612" y="150" text-anchor="middle" style="fill:#8ddb8c">ALLOW</text><text class="m" x="612" y="170" text-anchor="middle">only the allowed action</text>
+<rect class="box" x="36" y="196" width="330" height="76" rx="8" stroke="#6cb6ff"/>
+<rect x="56" y="214" width="130" height="40" rx="6" fill="#22272e" stroke="#8ddb8c"/>
+<text class="t" x="121" y="239" text-anchor="middle">Allow</text>
+<rect x="216" y="214" width="130" height="40" rx="6" fill="#22272e" stroke="#f0a35e"/>
+<text class="t" x="281" y="239" text-anchor="middle">Deny</text>
+<path class="ar" d="M366 234 H494"/>
+<rect class="box" x="500" y="196" width="224" height="76" rx="8" stroke="#f0a35e"/>
+<text class="t" x="612" y="224" text-anchor="middle" style="fill:#f0a35e">DENY</text><text class="m" x="612" y="246" text-anchor="middle">explicit deny always wins</text>
+</svg>

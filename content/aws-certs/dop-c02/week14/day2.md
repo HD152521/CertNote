@@ -76,6 +76,8 @@ Security Hub는 리전별 서비스다. 여러 리전에 자원이 흩어진 조
 
 Security Hub 위에서 "Finding이 떴을 때 무엇을 자동으로 할 것인가"는 세 가지 방식으로 갈린다. 이 셋의 구분이 DOP 시험의 핵심이다.
 
+![Security Hub Finding의 자동 수정은 세 갈래다. Custom Action은 운영자가 수동으로 EventBridge를 트리거하고, Imported는 모든 Finding을 EventBridge로 보내 Lambda나 SSM이 리소스를 고치며, Automation Rule은 Security Hub 안에서 Finding 필드만 바꾼다](/diagrams/dop-c02-w14-securityhub-remediation-paths.svg)
+
 ### 1. Custom Action — 운영자가 콘솔에서 수동 트리거
 
 **Custom Action**은 운영자가 콘솔에서 Finding을 선택하고 "이 액션을 실행"을 누르면, 그 이벤트가 EventBridge로 발행되는 방식이다. 사람이 판단해 트리거하는 "반자동"이다.

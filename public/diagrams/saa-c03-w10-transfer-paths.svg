@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" width="760" height="326" role="img" aria-labelledby="t30 d30">
+<title id="t30">Which data transfer paths are charged</title>
+<desc id="d30">Traffic between two instances in the same availability zone over private IPs is free. Traffic between availability zones in a Region is charged per GB in each direction. Traffic leaving a Region toward another Region, traffic out to the internet, and traffic processed by a NAT Gateway are charged per GB.</desc>
+<defs>
+<marker id="a30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d30x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a30)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b30)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c30)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="324" rx="8"/>
+<rect class="box" x="24" y="28" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="99" y="53" text-anchor="middle">EC2 · AZ-a</text><rect class="box" x="334" y="28" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="409" y="53" text-anchor="middle">EC2 · AZ-a</text><path class="ln" d="M174 48 H332"/><rect class="box" x="512" y="28" width="224" height="40" rx="8" stroke="#8ddb8c" /><text class="g" x="624" y="53" text-anchor="middle">free (same AZ, private IP)</text><rect class="box" x="24" y="86" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="99" y="111" text-anchor="middle">EC2 · AZ-a</text><rect class="box" x="334" y="86" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="409" y="111" text-anchor="middle">EC2 · AZ-b</text><path class="lo" d="M174 106 H332" marker-start="url(#d30x)"/><rect class="box" x="512" y="86" width="224" height="40" rx="8" stroke="#f0a35e" /><text class="o" x="624" y="111" text-anchor="middle">per GB, charged in each direction</text><rect class="box" x="24" y="144" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="99" y="169" text-anchor="middle">Region A</text><rect class="box" x="334" y="144" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="409" y="169" text-anchor="middle">Region B</text><path class="lo" d="M174 164 H332"/><rect class="box" x="512" y="144" width="224" height="40" rx="8" stroke="#f0a35e" /><text class="o" x="624" y="169" text-anchor="middle">per GB out of the source Region</text><rect class="box" x="24" y="202" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="99" y="227" text-anchor="middle">VPC</text><rect class="box" x="334" y="202" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="409" y="227" text-anchor="middle">Internet</text><path class="lo" d="M174 222 H332"/><rect class="box" x="512" y="202" width="224" height="40" rx="8" stroke="#f0a35e" /><text class="o" x="624" y="227" text-anchor="middle">per GB out to the internet</text><rect class="box" x="24" y="260" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="99" y="285" text-anchor="middle">Private EC2</text><rect class="box" x="334" y="260" width="150" height="40" rx="8" stroke="#768390" /><text class="s" x="409" y="285" text-anchor="middle">Internet</text><path class="lo" d="M174 280 H332"/><rect class="box" x="226" y="266" width="76" height="28" rx="8" stroke="#f0a35e" /><text class="o" x="264" y="285" text-anchor="middle">NAT GW</text><rect class="box" x="512" y="260" width="224" height="40" rx="8" stroke="#f0a35e" /><text class="o" x="624" y="285" text-anchor="middle">+ NAT Gateway processing per GB</text>
+</svg>

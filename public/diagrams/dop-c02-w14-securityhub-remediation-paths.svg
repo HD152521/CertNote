@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t7 d7">
+<title id="t7">Three remediation paths for Security Hub findings</title>
+<desc id="d7">A Custom Action is triggered by an analyst from the console and sends the finding to EventBridge as a Custom Action event. The automatic path sends every new or updated finding to EventBridge as an Imported event, filtered and routed to Lambda or SSM Automation, which can modify resources. An Automation Rule runs inside Security Hub and only updates finding fields such as severity, workflow status or notes, with no Lambda.</desc>
+<defs>
+<marker id="shar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<style>.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#shar)}</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="20" y="24" width="150" height="282" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="95" y="150" text-anchor="middle">Security Hub</text><text class="m" x="95" y="170" text-anchor="middle">finding</text>
+<text class="n" x="196" y="52">1</text><text class="t" x="214" y="52">Custom Action</text><text class="m" x="360" y="52">manual · analyst clicks in the console</text>
+<path class="go" d="M170 76 H246"/>
+<rect class="box" x="248" y="56" width="236" height="40" rx="6" stroke="#f0a35e"/><text class="m" x="366" y="81" text-anchor="middle">EventBridge · Custom Action</text>
+<path class="go" d="M484 76 H560"/>
+<rect class="box" x="562" y="56" width="170" height="40" rx="6" stroke="#8ddb8c"/><text class="m" x="647" y="81" text-anchor="middle">SSM Runbook · ticket</text>
+<text class="n" x="196" y="140">2</text><text class="t" x="214" y="140">Imported</text><text class="m" x="300" y="140">automatic · every new or updated finding</text>
+<path class="go" d="M170 164 H246"/>
+<rect class="box" x="248" y="144" width="236" height="40" rx="6" stroke="#f0a35e"/><text class="m" x="366" y="169" text-anchor="middle">EventBridge · Imported + filter</text>
+<path class="go" d="M484 164 H560"/>
+<rect class="box" x="562" y="144" width="170" height="40" rx="6" stroke="#8ddb8c"/><text class="m" x="647" y="169" text-anchor="middle">Lambda · SSM Automation</text>
+<text class="m" x="647" y="204" text-anchor="middle">fixes the resource</text>
+<text class="n" x="196" y="236">3</text><text class="t" x="214" y="236">Automation Rule</text><text class="m" x="360" y="236">built in · no EventBridge, no Lambda</text>
+<path class="go" d="M170 260 H246"/>
+<rect class="box" x="248" y="240" width="484" height="40" rx="6" stroke="#8ddb8c"/><text class="m" x="490" y="265" text-anchor="middle">updates finding fields: severity · workflow (SUPPRESSED) · note</text>
+<text class="m" x="490" y="298" text-anchor="middle">does not change the resource</text>
+</svg>
