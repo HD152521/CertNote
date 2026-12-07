@@ -58,6 +58,8 @@ For Outposts to function normally, Service Link must remain connected at all tim
 
 > ⚠️ **Pitfall**: It is incorrect to think "Outposts operates independently even when disconnected." **AWS does not officially support Outposts Disconnected Mode**. When Service Link is disconnected, existing instances continue to run, but most management tasks—new resource creation, IAM authentication, snapshots—become impossible. This is the key difference between Outposts and competing services (e.g., Azure Stack Hub's supported Disconnected Mode).
 
+![Outposts must stay connected to its Region over the encrypted Service Link, while the Local Gateway talks to the on-prem LAN without going through the Region](/diagrams/sap-c02-w4-outposts-service-link.svg)
+
 ## Local Zones: AWS Edge at the Metropolitan Level
 
 Local Zone is AWS infrastructure deployed in a specific city, extending the parent region. Users enable Local Zone from the parent region's console, create subnets in that Local Zone AZ, and use it like any standard AZ.

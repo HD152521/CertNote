@@ -41,6 +41,8 @@ DR 전략 4종은 RTO/RPO와 비용의 trade-off 스펙트럼이다 — **Backup
 
 > ⚠️ **함정**: "메시지가 소비자보다 빠르게 유입된다"는 시나리오에서 동기 호출(Lambda 직접 호출 등)을 고르면 오답이다. 생산자-소비자 속도 불일치는 **큐(SQS)로 버퍼링(backpressure 흡수)**해야 한다 — 소비자는 자기 속도로 폴링하고, 처리 실패 메시지는 **DLQ(Dead Letter Queue)**로 격리해 정상 흐름을 막지 않는다. SNS 직접 팬아웃이나 동기 호출은 소비자가 못 따라가면 메시지 유실·타임아웃이 난다. 시험에서 "유입 폭주 흡수·디커플링"은 SQS + DLQ가 직답이다.
 
+![지터 없는 백오프는 재시도가 같은 순간에 몰려 부하 스파이크를 만들지만, 지터를 넣으면 재시도가 시간에 분산된다](/diagrams/sap-c02-w13-retry-backoff-jitter.svg)
+
 ## Performance Efficiency — 적합한 서비스를 고르는 기둥
 
 Performance의 5대 원칙은 "최신 기술 민주화(managed), 글로벌 도달, 서버리스 우선, 실험·측정, 공감 기반 설계"다. 실무에서는 **Compute·Storage·Database·Network 4영역에서 워크로드에 맞는 서비스를 고르는 것**으로 귀결된다.

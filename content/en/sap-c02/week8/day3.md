@@ -114,6 +114,8 @@ Common pattern: **Pipes' target is Step Functions**. SQS → Pipes (filter) → 
 
 > 📚 **Case Study**: In 2023, Doordash transitioned its order processing pipeline from SQS + Lambda (filter logic) → Step Functions to SQS + Pipes (filter) → Step Functions, removing Lambda operational burden and achieving ~30% cost reduction. At the same throughput, Pipes has lower per-unit cost than Lambda, and code disappears, reducing failure surface area.
 
+![EventBridge Pipes reads from a source, optionally filters and enriches, and delivers to one target; filter and enrichment can be skipped](/diagrams/sap-c02-w8-eventbridge-pipes-flow.svg)
+
 ## EventBridge Scheduler — Era of One Million Crons
 
 CloudWatch Events Rule's cron had a limit of hundreds of rules per account. Inadequate for use cases like per-user notification times. Scheduler (2022) breaks this limit, supporting **1M+ schedules per account**.

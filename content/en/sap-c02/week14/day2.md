@@ -51,6 +51,8 @@ If backups live in same region or account, region-wide failure or account breach
 
 > 🔍 **Deeper Dive**: Most common Cross-Account Copy failure point: **KMS key permissions**. Backups encrypt with Vault's KMS key; target account's Vault's KMS key policy must explicitly grant source account permissions to decrypt and copy. Target Vault's access policy (resource-based) must also allow source account's copy. Miss any link in this permission chain and copy silently fails. In exams, "Copy fails" scenario's answer almost always is "add permissions to KMS key policy or Vault access policy." Not simple IAM user permissions but **resource-based policies (KMS key policy, Vault policy)**—key pitfall.
 
+![The copy action of a backup plan sends recovery points to a vault in another Region and to a vault in a separate backup account](/diagrams/sap-c02-w14-backup-cross-region-account-copy.svg)
+
 ## Multi-Account Governance — Organizations Backup Policy
 
 Forcing dozens/hundreds of accounts to follow identical backup standards via manual per-account setup is impossible. **AWS Organizations Backup Policy** solves this. Management account (or delegated admin) defines Backup Policy, attaches to OU (Organizational Unit)—all accounts below inherit that backup policy.

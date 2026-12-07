@@ -82,6 +82,8 @@ When a packet from Dev is sent to Prod, the packet arrives at TGW and queries RT
 
 > 🎯 **Scenario**: A global financial company operates five OUs (Development, Staging, Production, Shared Services, Security) through AWS Organizations. With repeated incidents of development teams accidentally accessing Prod, complete isolation at the network level is required. Simultaneously, all environments need access to Shared's AD and DNS, and Security's log collector. The TGW Route Table pattern can satisfy this requirement with three Route Tables: RT-Workload, RT-Shared, and RT-Security. Adding SCP for IAM-level isolation completes Defense in Depth.
 
+![Dev and Prod attachments are associated with RT-Workload, which only routes to Shared; Shared is associated with RT-Shared, which learns the Dev and Prod routes by propagation, so a Dev-to-Prod packet has no route and is dropped](/diagrams/sap-c02-w3-tgw-assoc-propagation.svg)
+
 ### Pattern 2: Centralized Internet Egress
 
 NAT Gateways are created per AZ and incur costs. If 50 VPCs each have NAT Gateways, with 2 AZs you accumulate costs for 100 NAT Gateways. With TGW, you can centralize all outbound Internet traffic from all VPCs through a single Egress VPC with NAT Gateways.

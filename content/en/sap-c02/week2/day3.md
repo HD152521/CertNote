@@ -88,6 +88,8 @@ User notified (account ID + login URL)
 
 Internally, Account Factory uses Service Catalog. "Creating a new account" is defined as a Service Catalog Product, and provisioning leads to the execution of a CloudFormation StackSet. So only users with Service Catalog permissions can create new accounts — this is the difference from calling `CreateAccount` directly in Organizations.
 
+![Account Factory flow: request, account creation and OU placement, baseline, guardrails, then Identity Center permission set mapping and notification](/diagrams/sap-c02-w2-account-factory-flow.svg)
+
 ## AFT (Account Factory for Terraform)
 
 - Automates account creation with **Terraform-based IaC**.

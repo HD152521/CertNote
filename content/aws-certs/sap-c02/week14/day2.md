@@ -51,6 +51,8 @@ Vault Lock Compliance 모드의 "root조차 못 바꾸는" 설계는 보안 공�
 
 Cross-Account Copy에서 가장 자주 막히는 지점이 **KMS 키 권한**이다. 백업은 Vault의 KMS 키로 암호화되는데, 대상 계정의 Vault가 쓰는 KMS 키 정책에 소스 계정이 복호화·복사할 권한을 명시적으로 부여해야 한다. 또 대상 Vault의 액세스 정책(resource-based policy)에도 소스 계정의 복사를 허용해야 한다. 이 권한 체인 중 하나라도 빠지면 복사가 조용히 실패한다. 시험에서 "Cross-Region/Account Copy가 실패한다"는 시나리오의 정답은 거의 항상 "KMS 키 정책 또는 Vault 액세스 정책에 권한 추가"다. 단순 IAM 사용자 권한이 아니라 **리소스 기반 정책(KMS 키 정책·Vault 정책)**이라는 점이 함정이다.
 
+![백업 계획의 Copy Action이 복구 지점을 다른 리전의 볼트와 별도 백업 계정의 볼트로 복사한다](/diagrams/sap-c02-w14-backup-cross-region-account-copy.svg)
+
 ## 멀티 계정 거버넌스 — Organizations Backup Policy
 
 수십~수백 개 계정에서 "모든 계정이 동일한 백업 표준을 따르게" 하려면 계정마다 수동 설정하는 것은 불가능하다. **AWS Organizations의 Backup Policy**가 이를 해결한다. 관리 계정(또는 위임 관리자)이 Backup Policy를 정의하고 OU(Organizational Unit)에 부착하면, 그 아래 모든 계정이 해당 백업 정책을 강제로 상속한다.

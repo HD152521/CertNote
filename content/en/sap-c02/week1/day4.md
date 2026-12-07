@@ -173,6 +173,8 @@ ELB is not a single product. It is **four distinct products spanning three layer
 
 > ⚠️ **Trap**: The option "ALB's Cognito integration solves every authentication case" is a trap. ALB Cognito (1) must be HTTP-based, (2) supports only the standard OIDC authorization code flow, and (3) has limited custom claim mapping. For complex auth requirements (e.g., injecting dynamic permissions into tokens), a backend or a Lambda Authorizer is a better fit.
 
+![ALB, NLB, GWLB and CLB compared by layer, routing basis, static IP and fit](/diagrams/sap-c02-w1-elb-four-types.svg)
+
 ## Auto Scaling: Six Policies and the War on Cold Starts
 
 ASG scaling policies are known at the SAA level as four — "Target Tracking, Step, Simple, Scheduled" — but Pro asks more finely differentiated scenarios.

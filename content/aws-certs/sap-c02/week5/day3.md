@@ -149,6 +149,8 @@ exports.handler = async (event) => {
 
 Lambda@Edge의 Region 제약. Lambda@Edge 함수는 반드시 **us-east-1 리전에서 배포**해야 한다. CloudFront가 전 세계 Regional Edge Cache에 함수를 복제한다. 이 제약은 Lambda@Edge 함수의 환경 변수를 사용하기 어렵게 만든다(함수 코드 내에 직접 값을 포함하거나, SSM Parameter Store를 us-east-1에서 읽는 패턴 필요). 2023년부터 Lambda@Edge Functions URL을 통한 일부 개선이 있었지만 근본적 제약은 동일하다.
 
+![CloudFront의 네 코드 실행 지점: Viewer 요청·응답, Origin 요청·응답(Origin 훅은 캐시 미스에서만 실행)](/diagrams/sap-c02-w5-lambda-edge-four-hooks.svg)
+
 ## 콘텐츠 보호: Signed URL vs Signed Cookies
 
 프리미엄 콘텐츠(유료 동영상, 개인화 문서)를 CloudFront로 보호할 때 두 가지 메커니즘이 있다.

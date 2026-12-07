@@ -85,6 +85,8 @@ The **US-EAST-1 major outage** of December 2021 exposed the risk of depending on
 
 Caching is a lever that improves availability, performance, and cost at the same time. **CloudFront** (edge CDN) caches static and dynamic content at edges near users to reduce origin load and latency, **ElastiCache** (Redis/Memcached) absorbs reads as an in-memory cache in front of the DB, and **DAX** is a microsecond cache dedicated to DynamoDB. The pitfall of caching is **cache invalidation** - as the joke about "one of the two hard problems in computer science" goes, it is the problem of updated data remaining stale in the cache. It is handled with TTL, write-through, and event-driven invalidation. "Protect a DB from read surges + microsecond latency + DynamoDB" is DAX, and "general-purpose DB read cache" is ElastiCache.
 
+![The failure isolation ladder: Multi-AZ isolates a data center, Multi-Region a Region outage, Multi-Account a compromise and its blast radius, with cost and complexity rising upward](/diagrams/sap-c02-w16-isolation-boundary-ladder.svg)
+
 ## Scenario Keyword → Answer Mapping
 
 | Keyword | Answer | One-line rationale |

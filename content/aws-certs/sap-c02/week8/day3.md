@@ -114,6 +114,8 @@ Pipes(2022)는 EDA의 대표적인 패턴인 **"queue/stream → filter → enri
 
 2023년 Doordash는 주문 처리 파이프라인의 입구를 SQS + Lambda(필터 로직) → Step Functions에서 SQS + Pipes(필터) → Step Functions로 전환해 Lambda 운영 부담 제거와 함께 약 30% 비용 절감을 발표. 같은 처리량에 Pipes가 Lambda보다 단가가 낮고, 코드가 사라져서 장애 표면적도 줄었다.
 
+![EventBridge Pipes는 소스에서 읽어 (선택) 필터와 보강을 거쳐 하나의 타깃으로 전달하며, 필터와 보강은 생략할 수 있다](/diagrams/sap-c02-w8-eventbridge-pipes-flow.svg)
+
 ## EventBridge Scheduler — 100만 cron의 시대
 
 CloudWatch Events Rule의 cron 기능은 한 계정에 룰 수백 개가 한도였다. 사용자별 알림 시간 같은 케이스에 부적합. Scheduler(2022)는 이 한도를 깨고 **계정당 100만+ 스케줄**을 지원한다.

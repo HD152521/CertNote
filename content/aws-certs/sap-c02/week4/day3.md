@@ -133,6 +133,8 @@ DataSync는 단순한 파일 복사 도구가 아니다. 엔터프라이즈급 �
 
 > 🔍 **더 깊이**: DataSync 에이전트는 온프레미스에 VMware/KVM/Hyper-V 가상 머신으로 배포된다. 에이전트는 소스(NFS/SMB) 파일 시스템을 스캔하고 변경 사항을 감지하는 데 inotify(Linux 파일 시스템 이벤트 알림 API)와 유사한 메커니즘을 사용한다. 에이전트는 AWS에서 중앙 관리되며, AWS 콘솔에서 전송 작업 상태, 처리량, 오류를 모니터링할 수 있다.
 
+![온프레미스 DataSync 에이전트가 원본을 스캔하면 DataSync 작업이 바뀐 파일만 체크섬 검증과 병렬 전송으로 S3·EFS·FSx에 옮긴다](/diagrams/sap-c02-w4-datasync-agent-flow.svg)
+
 ## AWS Transfer Family: SFTP 엔드포인트 서비스
 
 데이터 전송 관련 서비스 중 혼동하기 쉬운 Transfer Family를 명확히 구분한다.

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 285" width="760" height="285" role="img" aria-labelledby="ttgwecmpvpn dtgwecmpvpn">
+<title id="ttgwecmpvpn">Transit Gateway ECMP across several VPN connections</title>
+<desc id="dtgwecmpvpn">Four on-premises routers each hold a VPN connection with two tunnels to the same Transit Gateway. With ECMP enabled the Transit Gateway spreads flows across all tunnels using a hash of the five-tuple, so one flow always uses the same tunnel.</desc>
+<defs><marker id="mbtgwecmpvpn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="283" rx="8"/>
+<rect class="box" x="20" y="25" width="140" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="90" y="50" text-anchor="middle">Router A</text>
+<rect class="box" x="250" y="25" width="170" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="335" y="41.5" text-anchor="middle">VPN connection 1</text>
+<text class="m" x="335" y="58.5" text-anchor="middle">2 tunnels</text>
+<path class="a" d="M160 45 H248" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<path class="a" d="M420 45 H470  L538 100" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<rect class="box" x="20" y="80" width="140" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="90" y="105" text-anchor="middle">Router B</text>
+<rect class="box" x="250" y="80" width="170" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="335" y="96.5" text-anchor="middle">VPN connection 2</text>
+<text class="m" x="335" y="113.5" text-anchor="middle">2 tunnels</text>
+<path class="a" d="M160 100 H248" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<path class="a" d="M420 100 H470  L538 120" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<rect class="box" x="20" y="135" width="140" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="90" y="160" text-anchor="middle">Router C</text>
+<rect class="box" x="250" y="135" width="170" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="335" y="151.5" text-anchor="middle">VPN connection 3</text>
+<text class="m" x="335" y="168.5" text-anchor="middle">2 tunnels</text>
+<path class="a" d="M160 155 H248" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<path class="a" d="M420 155 H470  L538 140" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<rect class="box" x="20" y="190" width="140" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="90" y="215" text-anchor="middle">Router D</text>
+<rect class="box" x="250" y="190" width="170" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="335" y="206.5" text-anchor="middle">VPN connection 4</text>
+<text class="m" x="335" y="223.5" text-anchor="middle">2 tunnels</text>
+<path class="a" d="M160 210 H248" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<path class="a" d="M420 210 H470  L538 160" stroke="#6cb6ff" marker-end="url(#mbtgwecmpvpn)"/>
+<rect class="box" x="540" y="70" width="190" height="110" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="635" y="113" text-anchor="middle">Transit Gateway</text>
+<text class="m" x="635" y="130" text-anchor="middle">ECMP enabled</text>
+<text class="m" x="635" y="147" text-anchor="middle">same BGP ASN on every VPN</text>
+<text class="m" x="20" y="262" text-anchor="start">Flows are spread by a 5-tuple hash: one flow stays on one tunnel, so a single big transfer gains little.</text>
+</svg>

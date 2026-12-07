@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="tcagentflow dcagentflow">
+<title id="tcagentflow">DataSync agent scanning on-prem storage into AWS</title>
+<desc id="dcagentflow">An on-premises DataSync agent virtual machine scans an NFS, SMB or HDFS source, and a DataSync task transfers only changed files to S3, EFS or FSx. Each file is verified with a checksum, transfers run in parallel, and later runs are incremental.</desc>
+<defs><marker id="mgcagentflow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="mbcagentflow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="20" y="30" width="250" height="140" rx="8" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="36" y="52" text-anchor="start" style="fill:#8ddb8c">On-premises</text>
+<rect class="box" x="40" y="66" width="210" height="40" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="145" y="91" text-anchor="middle">NFS / SMB / HDFS</text>
+<rect class="box" x="40" y="120" width="210" height="40" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="145" y="145" text-anchor="middle">DataSync agent (VM)</text>
+<path class="a" d="M145 108 V118" stroke="#8ddb8c" marker-end="url(#mgcagentflow)"/>
+<rect class="box" x="340" y="75" width="170" height="70" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="425" y="106.5" text-anchor="middle">DataSync task</text>
+<text class="m" x="425" y="123.5" text-anchor="middle">scan, diff, transfer</text>
+<rect class="box" x="590" y="75" width="150" height="70" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="665" y="115" text-anchor="middle">S3 / EFS / FSx</text>
+<path class="a" d="M270 125 H338" stroke="#8ddb8c" marker-end="url(#mgcagentflow)"/>
+<path class="a" d="M510 110 H588" stroke="#6cb6ff" marker-end="url(#mbcagentflow)"/>
+<rect class="box" x="20" y="190" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="130" y="213" text-anchor="middle">Checksum verification</text>
+<rect class="box" x="270" y="190" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="213" text-anchor="middle">Parallel transfer</text>
+<rect class="box" x="520" y="190" width="220" height="36" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="630" y="213" text-anchor="middle">Incremental copy</text>
+</svg>

@@ -88,6 +88,8 @@ IDC에 권한 세트 자동 매핑 (예: AWSAdministratorAccess)
 
 Account Factory는 내부적으로 Service Catalog를 사용한다. "신규 계정 생성"이 Service Catalog Product로 정의돼 있고, Provisioning이 CloudFormation StackSet 실행으로 이어진다. 그래서 Service Catalog 권한이 있는 사용자만 신규 계정 만들 수 있다 — 이게 Org에서 직접 `CreateAccount` 호출하는 것과의 차이.
 
+![Account Factory 흐름: 신청, 계정 생성과 OU 배치, 베이스라인, 가드레일 부착, Identity Center 권한 세트 매핑과 알림](/diagrams/sap-c02-w2-account-factory-flow.svg)
+
 ## AFT (Account Factory for Terraform)
 
 - **Terraform 기반 IaC**로 계정 생성 자동화.

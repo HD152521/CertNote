@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tencymodels dencymodels">
+<title id="tencymodels">Direct Connect High and Maximum resiliency topologies</title>
+<desc id="dencymodels">High resiliency uses one connection at each of two Direct Connect locations. Maximum resiliency uses two connections on separate devices at each of two locations. Both attach to a Direct Connect gateway.</desc>
+<defs><marker id="mbencymodels" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="t" x="20" y="28" text-anchor="start" style="fill:#f0a35e">High resiliency</text>
+<rect class="box" x="20" y="40" width="110" height="76" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="75" y="74.5" text-anchor="middle">On-prem</text>
+<text class="m" x="75" y="91.5" text-anchor="middle">router</text>
+<rect class="box" x="260" y="38" width="230" height="38" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="375" y="53.5" text-anchor="middle">DX location A</text>
+<text class="m" x="375" y="70.5" text-anchor="middle">1 connection</text>
+<rect class="box" x="260" y="92" width="230" height="38" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="375" y="107.5" text-anchor="middle">DX location B</text>
+<text class="m" x="375" y="124.5" text-anchor="middle">1 connection</text>
+<rect class="box" x="590" y="55" width="150" height="50" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="665" y="85" text-anchor="middle">DX gateway</text>
+<path class="a" d="M130 70 L258 57" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+<path class="a" d="M130 88 L258 110" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+<path class="a" d="M490 57 L588 75" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+<path class="a" d="M490 110 L588 88" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+<text class="t" x="20" y="168" text-anchor="start" style="fill:#8ddb8c">Maximum resiliency</text>
+<rect class="box" x="20" y="182" width="110" height="100" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="75" y="228.5" text-anchor="middle">On-prem</text>
+<text class="m" x="75" y="245.5" text-anchor="middle">routers</text>
+<rect class="box" x="260" y="180" width="230" height="48" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="375" y="200.5" text-anchor="middle">DX location A</text>
+<text class="m" x="375" y="217.5" text-anchor="middle">2 connections, 2 devices</text>
+<rect class="box" x="260" y="236" width="230" height="48" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="375" y="256.5" text-anchor="middle">DX location B</text>
+<text class="m" x="375" y="273.5" text-anchor="middle">2 connections, 2 devices</text>
+<rect class="box" x="590" y="206" width="150" height="50" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="665" y="236" text-anchor="middle">DX gateway</text>
+<path class="a" d="M130 215 L258 204" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+<path class="a" d="M130 250 L258 260" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+<path class="a" d="M490 204 L588 225" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+<path class="a" d="M490 260 L588 240" stroke="#6cb6ff" marker-end="url(#mbencymodels)"/>
+</svg>

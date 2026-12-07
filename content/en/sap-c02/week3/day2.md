@@ -130,6 +130,8 @@ A combination of one DX circuit and Site-to-Site VPN backup. When DX goes down, 
 
 > 🎯 **Scenario**: A global automotive manufacturer analyzes factory automation data (robot control feedback, quality inspection images) from South Korean plants on AWS in real-time. When the factory stops, losses reach hundreds of millions of won per hour, making DX connection failure unacceptable. South Korea has two DX Locations: Seoul Sangam and Gasan. Maximum Resiliency configuration places 2 circuits each at both locations, for 4 total. On-premises routers are also redundant, eliminating SPOF. At double the cost of High Resiliency due to 4 circuits, it's justified against factory downtime losses.
 
+![High resiliency (one connection at each of two locations) versus maximum resiliency (two connections on separate devices at each of two locations)](/diagrams/sap-c02-w3-dx-resiliency-models.svg)
+
 ## BGP Priority Control: DX vs VPN Failover
 
 When running DX and VPN simultaneously, to prefer DX during normal operation and auto-switch to VPN on DX failure, BGP attribute manipulation is necessary.

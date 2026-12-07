@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tositioning dositioning">
+<title id="tositioning">EMR, Glue and Athena compared by engine, operations, billing and control</title>
+<desc id="dositioning">EMR runs the full Hadoop ecosystem on a cluster you manage, billed by cluster uptime, with maximum control. Glue is serverless Spark ETL billed in DPU-hours with medium control. Athena is fully serverless SQL billed by data scanned in S3 with minimal control.</desc>
+<defs></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="m" x="20" y="100" text-anchor="start">Engine</text>
+<text class="m" x="20" y="146" text-anchor="start">Operations</text>
+<text class="m" x="20" y="192" text-anchor="start">Billing</text>
+<text class="m" x="20" y="238" text-anchor="start">Control</text>
+<rect class="box" x="120" y="20" width="200" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="220" y="45" text-anchor="middle">EMR</text>
+<rect class="box" x="120" y="72" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="220" y="96" text-anchor="middle">Hadoop / Spark / Hive / Presto</text>
+<rect class="box" x="120" y="118" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="220" y="142" text-anchor="middle">You run the cluster</text>
+<rect class="box" x="120" y="164" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="220" y="188" text-anchor="middle">Cluster uptime (EC2)</text>
+<rect class="box" x="120" y="210" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="220" y="234" text-anchor="middle">Maximum</text>
+<rect class="box" x="330" y="20" width="200" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="430" y="45" text-anchor="middle">Glue</text>
+<rect class="box" x="330" y="72" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="430" y="96" text-anchor="middle">Serverless Spark ETL</text>
+<rect class="box" x="330" y="118" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="430" y="142" text-anchor="middle">Serverless</text>
+<rect class="box" x="330" y="164" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="430" y="188" text-anchor="middle">DPU-hours</text>
+<rect class="box" x="330" y="210" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="430" y="234" text-anchor="middle">Medium</text>
+<rect class="box" x="540" y="20" width="200" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="640" y="45" text-anchor="middle">Athena</text>
+<rect class="box" x="540" y="72" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="640" y="96" text-anchor="middle">Presto / Trino SQL</text>
+<rect class="box" x="540" y="118" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="640" y="142" text-anchor="middle">Fully serverless</text>
+<rect class="box" x="540" y="164" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="640" y="188" text-anchor="middle">Data scanned in S3</text>
+<rect class="box" x="540" y="210" width="200" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="640" y="234" text-anchor="middle">Minimal (SQL only)</text>
+<text class="m" x="20" y="282" text-anchor="start">Ad hoc SQL -&gt; Athena.  Managed ETL -&gt; Glue.  Heavy custom stack -&gt; EMR.</text>
+</svg>

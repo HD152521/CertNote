@@ -137,6 +137,8 @@ Clarifying the differences between these three often-confused services.
 
 > 💡 **Related Theory**: DataSync is an agent-based service executing transfer tasks (Task). The agent scans the source (on-premises NFS/SMB), calculates differences with the destination (S3, EFS, FSx), and transfers only changed files. Through parallel transfer and network acceleration, it achieves approximately 30% higher effective throughput on 1Gbps DX environments. If Storage Gateway is "always-on mount," DataSync is "efficient batch transfer." The typical pattern is to stop the DataSync agent after migration completion and maintain only Storage Gateway.
 
+![Storage Gateway (always-on hybrid access), DataSync (scheduled or one-time sync) and Transfer Family (partner SFTP endpoints) compared by purpose, protocols and use](/diagrams/sap-c02-w4-gateway-datasync-transfer.svg)
+
 ## Comparison with Other Clouds
 
 | Item | AWS Storage Gateway | GCP Storage Transfer Service | Azure File Sync |

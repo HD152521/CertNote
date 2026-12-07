@@ -41,6 +41,8 @@ Retry is basic to Reliability, but done wrong, it amplifies failures. Two concep
 
 > ⚠️ **Pitfall**: In a "messages arrive faster than consumer can process" scenario, choosing sync calls (direct Lambda invocation, etc.) is wrong. Producer-consumer speed mismatch must use **queue (SQS) buffering to absorb backpressure**—the consumer polls at its own pace, and failed messages route to **DLQ (Dead Letter Queue)** for isolation, not blocking normal flow. Direct SNS fan-out or sync calls lose messages or timeout if the consumer can't keep up. In exams, "absorb inflow surge and decouple" is SQS + DLQ.
 
+![Backoff without jitter makes retries land at the same moments and spike the load, while jitter spreads them over time](/diagrams/sap-c02-w13-retry-backoff-jitter.svg)
+
 ## Performance Efficiency — Choosing the Right Service
 
 Performance's five principles are "democratize latest tech (managed), global reach, serverless first, experiment and measure, empathy-driven design." In practice, it boils down to **choosing services in four domains—Compute, Storage, Database, Network—that match the workload.**

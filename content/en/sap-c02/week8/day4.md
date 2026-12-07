@@ -196,6 +196,8 @@ SQS subscriptions fan-out because:
 
 > 🎯 **Scenario**: "An OTT service emits video upload complete event triggering 4 downstream: (1) transcoding (2) thumbnail (3) search indexing (4) audit log. Best architecture?" — Answer: **SNS Topic + 4 SQS subscriptions**. Each downstream polls at its pace + failed messages isolated to DLQ. EventBridge possible but SNS cheapest for simple 4-way fan-out.
 
+![One SNS topic fans messages out to several SQS queues and a Lambda function with per-subscription filter policies; each consumer works at its own pace and failures go to a DLQ](/diagrams/sap-c02-w8-sns-sqs-fanout.svg)
+
 ## Kinesis Data Streams — Replayable Stream
 
 Kinesis fundamentally differs from SQS. SQS: "consume message once, then delete." Kinesis: "keep stream flowing time-ordered; multiple consumers each read by offset."

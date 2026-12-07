@@ -80,6 +80,8 @@ Instead of Health Checkers reaching the endpoint directly, it reads the CloudWat
 
 If you set the INSUFFICIENT_DATA state to Unhealthy, Failover also triggers when the CloudWatch agent dies. It's a more conservative setting.
 
+![The three Route 53 health check types: Endpoint (checkers in many Regions probe the target), Calculated (child checks combined with AND/OR/NOT) and CloudWatch alarm (reads alarm state)](/diagrams/sap-c02-w5-route53-health-check-types.svg)
+
 ## DNSSEC: The Substance of RFC 4033-4035
 
 DNSSEC (DNS Security Extensions) is a protocol that adds digital signatures to DNS responses to prevent **DNS spoofing (cache poisoning)**. RFC 4033 (2005) defines the overall framework, RFC 4034 the record formats, and RFC 4035 the protocol operation.

@@ -47,6 +47,8 @@ During large live events like the 2022 Super Bowl and World Cup, several streami
 
 > 🎯 **Scenario**: "An OTT service broadcasts live sports. It must transmit securely over the public internet from the stadium cameras to AWS, must not drop even if an encoder fails, and must shield the origin from the load of 5 million concurrent viewers. What is the pipeline?" — Answer: **MediaConnect (SRT, input redundancy) → MediaLive (pipeline redundancy) → MediaPackage (packaging, DRM) → Origin Shield → CloudFront**. MediaConnect's **SRT** recovers packet loss over the public internet and transmits securely, MediaLive's dual pipelines absorb encoder failure, and Origin Shield merges the concurrent surge into a single origin request. If you see the whole span of "secure live transport over a public network + no downtime + origin protection" on the exam, it's this combination.
 
+![VOD (S3 file, MediaConvert batch encoding, long cache) versus live (MediaConnect, MediaLive real-time encoding, short cache) pipelines](/diagrams/sap-c02-w15-vod-vs-live-pipeline.svg)
+
 ## Real-Time Recommendations — The Data Pipeline Beside Streaming
 
 To personalize in real time from viewing events, use **Kinesis Data Streams** (collecting viewing events) → **Amazon Personalize** (real-time recommendations) + **Lambda/DDB** (recent viewing state). The criterion that splits here is **real-time vs batch recommendations**.

@@ -58,6 +58,8 @@ Outposts가 정상 동작하려면 Service Link가 항상 연결되어 있어야
 
 > ⚠️ **함정**: "Outposts는 연결이 끊어져도 독립적으로 동작한다"고 생각하면 틀린다. AWS는 Outposts의 **Disconnected Mode를 공식 지원하지 않는다**. Service Link가 끊어진 상태에서 기존 인스턴스는 계속 실행되지만 새 리소스 생성, IAM 인증, 스냅샷 등 대부분의 관리 작업이 불가능하다. 이 점이 Outposts와 경쟁사의 유사 서비스(예: Azure Stack Hub의 Disconnected Mode 지원)와의 차이점이다.
 
+![Outposts는 암호화된 Service Link로 리전과 항상 연결되어야 하고, Local Gateway는 리전을 거치지 않고 온프레미스 LAN과 직접 통신한다](/diagrams/sap-c02-w4-outposts-service-link.svg)
+
 ## Local Zones: 대도시 수준의 AWS 에지
 
 Local Zone은 특정 도시에 배치된 AWS 인프라로, 부모 리전의 확장이다. 사용자는 부모 리전의 콘솔에서 Local Zone을 활성화하고 해당 Local Zone AZ에 서브넷을 생성해 일반 AZ처럼 사용한다.

@@ -27,6 +27,8 @@ Data Drift와 Concept Drift는 명확히 다른 현상이다. **Data Drift(covar
 
 즉석에서 든 전형적 패턴 — 한 이커머스 추천팀이 모델 정확도가 서서히 떨어지는 걸 몇 달간 눈치채지 못하다가 매출 하락으로 발견했다. 원인은 신규 마케팅 캠페인으로 유입된 사용자층의 행동 분포가 학습 데이터와 크게 달랐던 것(data drift)이다. Model Monitor Data Quality를 켜고 기준선 대비 입력 분포 이탈을 CloudWatch Alarm으로 연결했더니, 이후 분포가 임계치를 넘으면 즉시 경보가 떴고, 이를 EventBridge로 재학습 파이프라인에 연결해 자동 재학습되게 했다. 교훈: 드리프트는 "터지고 나서"가 아니라 "입력이 변할 때" 감지해야 한다. 라벨을 기다리면 이미 늦다.
 
+![Model Monitor 네 가지 감시: Data Quality는 라벨이 필요 없고 Model Quality는 실제 정답 라벨이 필요하며, 결과는 S3 보고서와 CloudWatch 경보로 나간다](/diagrams/sap-c02-w10-model-monitor-four-types.svg)
+
 ## Feature Store — Train-Serve Skew라는 구조적 함정
 
 ML 사고 중 가장 잡기 어려운 게 **train-serve skew**다. 학습 때 피처를 계산한 코드와 추론 때 계산하는 코드가 미묘하게 다르면, 모델은 "학습 때 본 것과 다른 입력"을 받아 조용히 틀린다. 예: 학습 때는 "최근 7일 평균 구매액"을 배치로 계산했는데, 추론 때는 실시간 코드가 시간대 처리를 다르게 해 값이 어긋난다. 에러도 안 나고 로그도 깨끗한데 정확도만 떨어진다.

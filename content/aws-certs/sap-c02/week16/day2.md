@@ -85,6 +85,8 @@ Kinesis vs SQS의 본질 차이는 **"소비 후 삭제 vs 보존 후 재생"**�
 
 캐싱은 가용성·성능·비용을 동시에 개선하는 지렛대다. **CloudFront**(엣지 CDN)는 정적·동적 콘텐츠를 사용자 근처 엣지에 캐시해 오리진 부하와 지연을 줄이고, **ElastiCache**(Redis/Memcached)는 DB 앞 인메모리 캐시로 읽기를 흡수하며, **DAX**는 DynamoDB 전용 마이크로초 캐시다. 캐싱의 함정은 **캐시 무효화(cache invalidation)** — "컴퓨터 과학의 두 어려운 문제 중 하나"라는 농담처럼, 갱신된 데이터가 캐시에 stale하게 남는 문제다. TTL·write-through·이벤트 기반 무효화로 다룬다. "읽기 폭주 DB 보호 + 마이크로초 지연 + DynamoDB"는 DAX, "범용 DB 읽기 캐시"는 ElastiCache다.
 
+![장애 격리 사다리: Multi-AZ는 데이터센터, Multi-Region은 리전 장애, Multi-Account는 침해와 블래스트 반경을 격리하며 위로 갈수록 비용과 복잡도가 커진다](/diagrams/sap-c02-w16-isolation-boundary-ladder.svg)
+
 ## 시나리오 키워드 → 정답 매핑
 
 | 키워드 | 답 | 한 줄 근거 |

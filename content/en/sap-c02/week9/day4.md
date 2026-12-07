@@ -39,6 +39,8 @@ Large enterprises typically centralize data in one account (Producer) and share 
 
 > 🔍 **Deeper Dive**: This pattern connects with **AWS Organizations and multi-account strategy** (a SAP core topic). Placing a central data lake in a separate data account and having departmental accounts share only needed data via RAM+LF ("isolate blast radius with account boundaries while data stays centrally governed") is the foundation of multi-account data mesh. The combination of Control Tower provisioning accounts, SCP establishing guardrails, and Lake Formation managing data permissions centrally is enterprise data governance best practice. In exams, "multiple accounts share a central lake + fine-grained row·column permissions" points to RAM + Lake Formation.
 
+![A producer account shares its Glue catalog through RAM, and the consumer account queries it with Athena or Redshift Spectrum through Lake Formation column and row filters](/diagrams/sap-c02-w9-lakeformation-cross-account-ram.svg)
+
 ## AWS DataZone and Glue Data Quality — Two Pillars of Governance
 
 Where Lake Formation answers "who can see what (permissions)," **DataZone** answers "how data is discovered·subscribed·managed (data catalog experience)." DataZone catalogs data by business domain and separates data producer (publishes data) and consumer (searches, requests access) experiences. Think of it as an "internal data marketplace" — analysts search for needed datasets and request subscription; after approval workflow, access is granted. Internally it integrates with Lake Formation, Glue, Redshift, and S3, so subscription approval in DataZone translates to actual LF permission grants.
