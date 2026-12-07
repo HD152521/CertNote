@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="tfecycleaws dfecycleaws">
+<title id="tfecycleaws">NIST incident response lifecycle mapped to AWS services</title>
+<desc id="dfecycleaws">Four phases in order: preparation, detection and analysis, containment eradication and recovery, and post-incident activity, with lessons learned feeding back into preparation. Each phase lists typical AWS services.</desc>
+<defs><marker id="mbfecycleaws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mgfecycleaws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="20" width="156" height="64" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="98" y="57" text-anchor="middle">Preparation</text>
+<rect class="box" x="20" y="96" width="156" height="110" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="98" y="130.5" text-anchor="middle">CloudTrail, Config</text>
+<text class="m" x="98" y="147.5" text-anchor="middle">GuardDuty enabled</text>
+<text class="m" x="98" y="164.5" text-anchor="middle">SCP, break-glass IAM</text>
+<text class="m" x="98" y="181.5" text-anchor="middle">forensic account</text>
+<path class="a" d="M176 52 H206" stroke="#6cb6ff" marker-end="url(#mbfecycleaws)"/>
+<rect class="box" x="208" y="20" width="156" height="64" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="286" y="48.5" text-anchor="middle">Detection &amp;</text>
+<text class="t" x="286" y="65.5" text-anchor="middle">Analysis</text>
+<rect class="box" x="208" y="96" width="156" height="110" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="286" y="130.5" text-anchor="middle">GuardDuty</text>
+<text class="m" x="286" y="147.5" text-anchor="middle">Security Hub</text>
+<text class="m" x="286" y="164.5" text-anchor="middle">Detective, Macie</text>
+<text class="m" x="286" y="181.5" text-anchor="middle">CloudTrail + Athena</text>
+<path class="a" d="M364 52 H394" stroke="#6cb6ff" marker-end="url(#mbfecycleaws)"/>
+<rect class="box" x="396" y="20" width="156" height="64" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="474" y="40" text-anchor="middle">Containment,</text>
+<text class="t" x="474" y="57" text-anchor="middle">Eradication,</text>
+<text class="t" x="474" y="74" text-anchor="middle">Recovery</text>
+<rect class="box" x="396" y="96" width="156" height="110" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="474" y="130.5" text-anchor="middle">SSM Automation</text>
+<text class="m" x="474" y="147.5" text-anchor="middle">SG isolation</text>
+<text class="m" x="474" y="164.5" text-anchor="middle">session revocation</text>
+<text class="m" x="474" y="181.5" text-anchor="middle">golden AMI, Backup</text>
+<path class="a" d="M552 52 H582" stroke="#6cb6ff" marker-end="url(#mbfecycleaws)"/>
+<rect class="box" x="584" y="20" width="156" height="64" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="662" y="48.5" text-anchor="middle">Post-incident</text>
+<text class="t" x="662" y="65.5" text-anchor="middle">activity</text>
+<rect class="box" x="584" y="96" width="156" height="110" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="m" x="662" y="130.5" text-anchor="middle">CloudTrail + Athena</text>
+<text class="m" x="662" y="147.5" text-anchor="middle">Detective review</text>
+<text class="m" x="662" y="164.5" text-anchor="middle">Security Hub insights</text>
+<text class="m" x="662" y="181.5" text-anchor="middle">update runbooks</text>
+<path class="a" d="M662 208 V240 H98 V208" stroke="#8ddb8c" marker-end="url(#mgfecycleaws)"/>
+<text class="m" x="380" y="264" text-anchor="middle">lessons learned feed the next round of preparation</text>
+</svg>

@@ -34,6 +34,8 @@ There is one contrast here you must hold on to. Security Groups and NACLs are **
 
 > ⚠️ **Pitfall**: There is a practical pitfall derived from the last row of the table above. After deploying DNS Firewall, you must **control outbound port 53 (UDP/TCP) and DoH (443) leaving the VPC** to prevent bypass. If a workload queries an external public DNS directly, it never goes through the Resolver, so domain blocking is neutralized entirely. That is why the complete answer to a question where "block malicious domains with DNS Firewall" is correct usually comes with **"block direct queries to external DNS with a Security Group/Network Firewall."** Few problems, on the exam or in practice, end with simply turning on one control.
 
+![The path of traffic through the firewall endpoint, the stateless engine (per packet) and the stateful engine (session aware, Suricata), and how Firewall, Policy and Rule Groups nest](/diagrams/scs-c03-w4-nfw-stateless-stateful-path.svg)
+
 ## Stateful Rules: Suricata and the Two Evaluation Orders
 
 A stateful rule group either takes Suricata rule syntax directly (a rules string), or is defined with a domain list/standard patterns. The evaluation-order option matters:
@@ -90,6 +92,8 @@ When a requirement comes up to restrict outbound to approved domains only, **Str
 > ⚠️ **Pitfall**: `StreamExceptionPolicy` also matters from the exam's viewpoint. It decides how to handle traffic in exceptional situations where the firewall sees only part of a flow (endpoint replacement, flows seen only from the middle due to asymmetric routing, and so on). If security is the priority, `DROP`; if availability is the priority, let it pass. **Explicitly deciding "what to do when uncertain"** is basic hygiene in firewall design, and if you leave it to the default, you won't be able to explain "why this traffic got through" during an incident investigation.
 
 Network Firewall's domain filtering applies *only to traffic that passes through the firewall*. If you don't send traffic to the firewall endpoint by routing, no inspection takes place at all. A common cause of "I built a domain allowlist but it doesn't block" is that the route table doesn't direct traffic to the firewall subnet.
+
+![Default (action) order suits blocklists and evaluates pass, drop, alert, while strict order evaluates in written order and, with a default drop, suits allowlists](/diagrams/scs-c03-w4-nfw-evaluation-order.svg)
 
 ## Routing: Forcing Traffic Through the Inspector
 

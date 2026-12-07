@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tubscribers dubscribers">
+<title id="tubscribers">Security Lake: sources, OCSF normalization and two subscriber paths</title>
+<desc id="dubscribers">Logs from CloudTrail, VPC Flow Logs, Route 53 and Security Hub findings, plus custom sources, flow into Security Lake which normalizes them to OCSF Parquet in S3. Query access subscribers use Lake Formation and SQL with fine-grained control. Data access subscribers read S3 objects directly with IAM and SQS notifications, such as a third-party SIEM.</desc>
+<defs><marker id="mnubscribers" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444c56"/></marker><marker id="mbubscribers" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mgubscribers" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="20" y="20" width="170" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="105" y="44" text-anchor="middle">CloudTrail</text>
+<path class="a" d="M190 39 L248 112" stroke="#444c56" marker-end="url(#mnubscribers)"/>
+<rect class="box" x="20" y="70" width="170" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="105" y="94" text-anchor="middle">VPC Flow Logs</text>
+<path class="a" d="M190 89 L248 128" stroke="#444c56" marker-end="url(#mnubscribers)"/>
+<rect class="box" x="20" y="120" width="170" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="105" y="144" text-anchor="middle">Route 53 logs</text>
+<path class="a" d="M190 139 L248 144" stroke="#444c56" marker-end="url(#mnubscribers)"/>
+<rect class="box" x="20" y="170" width="170" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="105" y="194" text-anchor="middle">Security Hub findings</text>
+<path class="a" d="M190 189 L248 160" stroke="#444c56" marker-end="url(#mnubscribers)"/>
+<rect class="box" x="20" y="220" width="170" height="38" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="105" y="244" text-anchor="middle">Custom / third party</text>
+<path class="a" d="M190 239 L248 176" stroke="#444c56" marker-end="url(#mnubscribers)"/>
+<rect class="box" x="250" y="95" width="170" height="90" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="335" y="128" text-anchor="middle">Security Lake</text>
+<text class="m" x="335" y="145" text-anchor="middle">OCSF + Parquet in S3</text>
+<text class="m" x="335" y="162" text-anchor="middle">multi-account, Region</text>
+<rect class="box" x="470" y="40" width="270" height="80" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="605" y="68" text-anchor="middle">Query access</text>
+<text class="m" x="605" y="85" text-anchor="middle">Lake Formation, SQL</text>
+<text class="m" x="605" y="102" text-anchor="middle">Athena, QuickSight; table/column/row</text>
+<rect class="box" x="470" y="160" width="270" height="80" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="605" y="188" text-anchor="middle">Data access</text>
+<text class="m" x="605" y="205" text-anchor="middle">S3 + IAM role, SQS notice</text>
+<text class="m" x="605" y="222" text-anchor="middle">third-party SIEM; prefix level</text>
+<path class="a" d="M420 125 L468 85" stroke="#6cb6ff" marker-end="url(#mbubscribers)"/>
+<path class="a" d="M420 155 L468 200" stroke="#8ddb8c" marker-end="url(#mgubscribers)"/>
+</svg>

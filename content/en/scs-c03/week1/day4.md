@@ -364,6 +364,8 @@ The solution is the **ExternalId**: embed the unique value that the SaaS issued 
 
 The SaaS passes this ExternalId along when assuming your role, and it cannot assume your role with another customer's ExternalId. Isolation between customers is guaranteed.
 
+![Confused deputy: without an ExternalId the attacker tricks the SaaS into assuming the victim role, while a trust policy that requires a unique ExternalId makes AssumeRole fail](/diagrams/scs-c03-w1-confused-deputy-externalid.svg)
+
 ### When an AWS Service Is the Deputy: aws:SourceArn / aws:SourceAccount
 
 The same attack is possible when a service principal (e.g., CloudWatch, S3, SNS) uses your role or resource. In that case you enforce "allow only calls triggered by this specific resource" with `aws:SourceArn` (or `aws:SourceAccount`).

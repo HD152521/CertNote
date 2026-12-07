@@ -70,6 +70,8 @@ CloudTrail이 기록하는 이벤트는 성격이 다른 세 부류로 나뉜다
 
 Insights는 흔히 "호출 *비율* 이상 탐지"로만 소개되지만, 실제로는 두 유형이 있다. 하나는 API 호출량이 평소 기준선에서 급격히 벗어나는 경우(`ApiCallRateInsight`), 다른 하나는 특정 API의 **오류 응답 비율**이 급증하는 경우(`ApiErrorRateInsight`)다. 후자가 보안 관점에서 더 흥미롭다. 탈취한 자격증명을 손에 쥔 공격자가 가장 먼저 하는 일은 "이 자격증명으로 무엇을 할 수 있는지" 훑어보는 것이고, 그 과정에서 `AccessDenied`가 대량으로 발생하기 때문이다. 정상 자동화는 성공하도록 미리 짜여 있어서 오류율이 낮게 유지된다. 즉 **오류율 급증은 그 자체로 정찰(reconnaissance)의 지문**이다.
 
+![CloudTrail 이벤트 세 종류: 관리 이벤트(기본 기록), 데이터 이벤트(직접 켜야 함), Insights 이벤트(별도 활성화)](/diagrams/scs-c03-w7-cloudtrail-event-types.svg)
+
 ## `userIdentity` 해부: "누가"를 정확히 읽는 법
 
 CloudTrail 조사에서 가장 오래 들여다보게 되는 블록이 `userIdentity`다. 여기서 `type` 값이 무엇이냐에 따라 그다음에 던져야 할 질문이 완전히 달라진다.

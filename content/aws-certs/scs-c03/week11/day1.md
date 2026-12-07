@@ -359,6 +359,8 @@ AWS의 권장 멀티계정 보안 아키텍처(SRA, Security Reference Architect
 
 > 🎯 **시나리오**: 보안 팀이 조직 전역 GuardDuty·Security Hub·Config를 운영해야 하지만, 결제 정보 접근과 조직 구조 변경 권한은 절대 받으면 안 된다는 감사 요구가 있다. 또한 보안 팀이 자신에게 관리자 권한을 스스로 부여하는 경로도 차단해야 한다. 어떻게 설계하는가. → ① Audit 계정을 각 보안 서비스의 **위임 관리자**로 등록해 관리 계정 권한 없이 조직 전역 운영을 가능하게 한다. ② 보안 팀이 Audit 계정 안에서 IAM 역할을 만들 수는 있되 그 역할이 특정 상한을 넘지 못하도록 **권한 경계**를 필수 부착하는 SCP(`iam:CreateRole` 시 `iam:PermissionsBoundary` 조건)를 건다. ③ 관리 계정에는 사람 사용자를 두지 않고 IAM Identity Center로만 접근한다. 위임 관리자만 답으로 고르면 ②의 자기 권한 상승 경로가 열린 채 남는다.
 
+![관리 계정, Security Tooling 계정(위임 관리자), Log Archive 계정(불변 로그)과 워크로드 계정의 관계](/diagrams/scs-c03-w11-central-security-accounts.svg)
+
 ## CLI로 이해 굳히기
 
 ```bash

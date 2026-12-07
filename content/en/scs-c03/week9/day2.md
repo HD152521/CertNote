@@ -154,6 +154,8 @@ GuardDuty (detect)  ──findings──▶  Security Hub (aggregate)
 
 This is the solution to the problem of *alert fatigue*. When a detection tool pours out hundreds of findings, analysts are paralyzed. Detective's finding groups bundle the many findings derived from a single attack campaign into one, reducing the "units to investigate" — the key mechanism for raising the signal-to-noise ratio of SOC operations.
 
+![Detective groups GuardDuty findings that share an entity such as a role or IP into one finding group, a single unit of investigation](/diagrams/scs-c03-w9-guardduty-detective-link.svg)
+
 ## Multi-Account Investigation
 
 Detective also uses the same **Organizations + delegated administrator** model as GuardDuty. The recommended configuration is to designate the *same* Security Tooling account as the Detective delegated administrator as for GuardDuty:

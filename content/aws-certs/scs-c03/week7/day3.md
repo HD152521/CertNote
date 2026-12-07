@@ -90,6 +90,8 @@ Flow Logs가 *모든* 트래픽을 남긴다고 믿으면 조사에서 잘못된
 
 Flow Logs는 **메타데이터만** 기록한다. "패킷 내용을 검사해 멀웨어 시그니처를 찾으라"가 나오면 Flow Logs가 아니라 **VPC Traffic Mirroring**(전체 패킷 복제 후 IDS/IPS로 분석)이 정답이다. 또 Flow Logs는 *실시간 캡처가 아니라* 집계 윈도(기본 약 10분, 또는 1분)로 모아 떨군다 — 즉 즉각적 패킷 단위 차단 도구가 아니다.
 
+![Flow Logs가 기록하는 것(ENI를 지나는 흐름의 메타데이터)과 기록하지 않는 것(메타데이터 서비스, Amazon DNS, DHCP 등), 그리고 대신 볼 곳](/diagrams/scs-c03-w7-flowlog-blind-spots.svg)
+
 ## 커스텀 형식과 깊은 가시성 필드
 
 기본 형식 외에 **custom format**으로 추가 필드를 넣을 수 있고, 이들이 시험·실무의 핵심이다:

@@ -319,6 +319,8 @@ aws cloudfront get-distribution-config --id E123ABC \
 
 WAF를 ALB에 붙였는데 사용자가 CloudFront를 우회해 ALB에 직접 접근하면 일부 통제가 무력화될 수 있다. 경계가 "엣지"라면 WAF는 *CloudFront(CLOUDFRONT scope)*에 붙이고, 오리진 ALB는 CloudFront prefix list로 직접 접근을 막아 경계를 한 줄로 정렬해야 한다. 통제 지점이 분산되면 우회 경로가 생긴다.
 
+![Route 53, CloudFront 엣지의 통제(WAF·Shield·지역 제한·서명 URL·헤더·TLS), 그리고 CloudFront만 받도록 잠근 오리진으로 이어지는 경계 구성](/diagrams/scs-c03-w4-edge-perimeter-stack.svg)
+
 ### 경계가 새는 다섯 가지 경로
 
 경계 아키텍처를 검토할 때는 "무엇을 켰는가"가 아니라 **"어디로 빠져나갈 수 있는가"**를 먼저 센다. 실제 감사에서 반복해서 발견되는 누수 경로는 다음 다섯이다.

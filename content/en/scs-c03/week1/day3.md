@@ -298,6 +298,8 @@ The path for applying ABAC to federated users is **session tags**. If you inject
 
 > 🎯 **Scenario**: "Dozens of teams each operate EC2, and adding IAM policies every time a team is added has hit its limit." The answer is not mass-producing per-team roles and policies but **moving to ABAC**. Assign a `team` tag to principals and a `team` tag to resources, and unify with one condition `aws:PrincipalTag/team == aws:ResourceTag/team`. If you map IAM Identity Center session tags and SAML/OIDC attributes to PrincipalTag, it applies as-is to federated users too.
 
+![ABAC with a single policy: only instances whose tag matches the principal tag are allowed, while other tags and untagged resources are denied](/diagrams/scs-c03-w1-abac-tag-match.svg)
+
 ## Tools for "Discovering" Least Privilege
 
 Least privilege is not written by intuition but **derived from actual usage data**.

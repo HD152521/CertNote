@@ -183,6 +183,8 @@ aws s3api put-object-legal-hold \
   --legal-hold Status=ON
 ```
 
+![Object Lock의 Governance, Compliance, Legal Hold 모드를 보존 기간·우회 가능 주체·되돌리기·용도로 비교](/diagrams/scs-c03-w6-object-lock-modes.svg)
+
 ### 랜섬웨어를 막는 실제 배치
 
 랜섬웨어 대응에서 Object Lock이 중요한 이유는, 공격자가 데이터를 암호화하는 것보다 **백업을 지우는 것**을 먼저 시도하기 때문이다. 백업이 살아 있으면 몸값을 낼 이유가 없다.

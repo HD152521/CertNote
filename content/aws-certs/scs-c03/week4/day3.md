@@ -34,6 +34,8 @@ VPC 안의 트래픽을 다루는 통제가 넷이나 되는 이유는, 각각�
 
 > ⚠️ **함정**: 위 표의 마지막 행에서 파생되는 실무 함정이 있다. DNS Firewall을 배포한 뒤 반드시 **VPC 밖으로 나가는 53번 포트(UDP/TCP)와 DoH(443)를 통제**해야 우회를 막을 수 있다. 워크로드가 외부 공개 DNS를 직접 질의하면 Resolver를 거치지 않으므로 도메인 차단이 통째로 무력화된다. 그래서 "DNS Firewall로 악성 도메인 차단"이 정답인 문제의 완성형 답에는 대개 **"외부 DNS로의 직접 질의를 Security Group/Network Firewall로 차단"**이 함께 붙는다. 통제 하나를 켜는 것으로 끝나는 문제는 시험에도 실무에도 거의 없다.
 
+![트래픽이 방화벽 엔드포인트를 거쳐 상태 비저장 엔진(패킷 단위)과 상태 저장 엔진(세션 추적, Suricata)을 지나는 경로와 Firewall, Policy, Rule Group의 포함 관계](/diagrams/scs-c03-w4-nfw-stateless-stateful-path.svg)
+
 ## Stateful 규칙: Suricata와 두 가지 평가 순서
 
 Stateful 규칙 그룹은 Suricata 규칙 문법을 직접 받거나(rules string), 도메인 리스트/표준 패턴으로 정의한다. 평가 순서 옵션이 중요하다:
@@ -90,6 +92,8 @@ drop tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"deny other egress"; sid:1003;)
 > ⚠️ **함정**: `StreamExceptionPolicy`도 시험 관점에서 의미가 있다. 방화벽이 흐름의 일부만 보게 되는 예외 상황(엔드포인트 교체, 비대칭 라우팅으로 중간부터 보이는 흐름 등)에서 그 트래픽을 어떻게 처리할지 정한다. 보안을 우선하면 `DROP`, 가용성을 우선하면 통과시킨다. **"불확실할 때 어떻게 할 것인가"를 명시적으로 정해 두는 것**은 방화벽 설계의 기본 위생이며, 기본값에 맡겨 두면 사고 조사 때 "왜 이 트래픽이 통과했는지" 설명할 수 없게 된다.
 
 Network Firewall의 도메인 필터링은 *방화벽 통과 트래픽*에만 적용된다. 라우팅으로 트래픽을 firewall endpoint로 보내지 않으면 검사 자체가 일어나지 않는다. "도메인 허용 리스트를 만들었는데 차단이 안 된다"의 흔한 원인은 라우팅 테이블이 트래픽을 firewall subnet으로 향하게 하지 않은 것이다.
+
+![Default(action) order는 블랙리스트용으로 pass, drop, alert 순이고, Strict order는 작성 순서대로 평가하며 기본 drop과 함께 화이트리스트에 쓴다](/diagrams/scs-c03-w4-nfw-evaluation-order.svg)
 
 ## 라우팅: 트래픽을 검사기로 강제 통과
 

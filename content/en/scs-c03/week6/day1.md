@@ -194,6 +194,8 @@ AWS Systems Manager Parameter Store can also store secret values encrypted with 
 
 > ⚠️ **Pitfall**: If the requirement is "minimize cost + store a simple API key with no rotation needed," Parameter Store SecureString is the answer. Conversely, if "automatic DB password rotation" or "cross-account secret sharing" is required, it is Secrets Manager. Interestingly, Parameter Store can *reference* a Secrets Manager secret through the `/aws/reference/secretsmanager/{secret-name}` path, so a pattern that uses the two services together is also possible.
 
+![Secrets Manager and Parameter Store SecureString compared by rotation, password generation, size, cost and best use](/diagrams/scs-c03-w6-secrets-vs-parameter-store.svg)
+
 ## How an Application Picks Up a Secret
 
 The exam does not stop at "the secret was stored"; it asks "how does the runtime fetch it." Each injection method has a different exposure surface.

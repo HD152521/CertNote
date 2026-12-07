@@ -62,6 +62,8 @@ One sentence divides the three columns: **a key is "turned off," a session must 
 
 The first branch of this decision tree (`AKIA` vs `ASIA`) is the fastest way to tell in practice. The prefix alone determines which neutralization path to take.
 
+![Neutralizing leaked credentials by type: switch off access keys, deny role sessions, take back root; blast radius and automation fit differ](/diagrams/scs-c03-w10-credential-neutralize-by-type.svg)
+
 ## Scenario 1: An Access Key Was Exposed in a Public Repository
 
 The most common case. AWS sometimes automatically detects publicly exposed keys and automatically attaches the `AWSCompromisedKeyQuarantineV3` policy, but *do not rely on it*; respond immediately.

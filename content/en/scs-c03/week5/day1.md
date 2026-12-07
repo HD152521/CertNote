@@ -72,6 +72,8 @@ A multi-Region key's key ID starts with mrk-:
 
 > ⚠️ **Pitfall**: In the `Resource` of an IAM policy you can write **only the key ARN**; an alias ARN does not work as a resource. To control access by alias, you must use the `kms:ResourceAliases` (aliases attached to the key) or `kms:RequestAlias` (the alias used in the request) condition key. Also, an alias *can be changed to point to a different key at any time*, so alias-based control becomes a bypass route unless you also control the "permission to change the alias."
 
+![AWS owned, AWS managed and customer managed keys compared by creator, key policy control, cross-account sharing and cost](/diagrams/scs-c03-w5-kms-three-key-kinds.svg)
+
 ### Key State: Why Does It Suddenly Stop Working?
 
 A KMS key has a state machine, and the allowed APIs differ by state. The exam asks about this table in forms such as "encryption works but decryption doesn't" and "the key exists but I get `KMSInvalidStateException`."
@@ -328,6 +330,8 @@ When you create a CMK, you can decide the origin of the key material.
 BYOK (`EXTERNAL`) has two frequently tested pitfalls. ① You **can set an expiration time** on the imported key material, and when it expires the key state falls to `PendingImport` and decryption stops immediately - this can be the cause of the scenario "decryption suddenly stopped." ② If you lose the key material, AWS cannot recover it for you. The essence of this option is that the moment you choose BYOK, *the responsibility for backing up the key material passes to the customer*. Choosing BYOK when there is no regulatory wording like "AWS must not generate the key" is a choice that takes on unnecessary operational risk.
 
 With XKS (External Key Store), KMS does not perform cryptographic operations itself but forwards requests to the external key manager through the XKS proxy. The price of this structure is **availability coupling.** If the external HSM or proxy goes down, encryption and decryption fail for every AWS service that uses that key - S3 reads, EBS volume access, and even RDS startup stop together. Understanding the trade-off that you gain "ultimate control over the key" at the cost of "stepping outside AWS's availability SLA" is the judgment the exam wants. Choose XKS only when the regulatory wording contains an expression such as "keys must remain outside the cloud provider."
+
+![The four key material origins (AWS_KMS, EXTERNAL BYOK, AWS_CLOUDHSM, external key store) compared by where the material lives, who generates it and when to pick each](/diagrams/scs-c03-w5-key-material-origin.svg)
 
 ## Multi-Region Keys
 

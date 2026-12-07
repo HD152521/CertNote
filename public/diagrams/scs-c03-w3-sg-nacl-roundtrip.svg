@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tlroundtrip dlroundtrip">
+<title id="tlroundtrip">Request and response seen by a stateless NACL and a stateful security group</title>
+<desc id="dlroundtrip">For a web request on port 443 both the NACL and the security group need an inbound allow rule. For the response, the security group needs nothing because connection tracking allows it, while the stateless NACL needs an outbound rule for the ephemeral port range 1024 to 65535.</desc>
+<defs></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="t" x="160" y="34" text-anchor="start" style="fill:#f0a35e">NACL (stateless)</text>
+<text class="t" x="460" y="34" text-anchor="start" style="fill:#8ddb8c">Security group (stateful)</text>
+<rect class="box" x="20" y="50" width="120" height="70" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="80" y="81.5" text-anchor="middle">Request</text>
+<text class="m" x="80" y="98.5" text-anchor="middle">client -&gt; server</text>
+<rect class="box" x="20" y="140" width="120" height="70" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="80" y="171.5" text-anchor="middle">Response</text>
+<text class="m" x="80" y="188.5" text-anchor="middle">server -&gt; client</text>
+<rect class="box" x="160" y="50" width="280" height="70" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="300" y="81.5" text-anchor="middle">Inbound rule needed</text>
+<text class="m" x="300" y="98.5" text-anchor="middle">TCP 443 from 0.0.0.0/0 -&gt; allow</text>
+<rect class="box" x="460" y="50" width="280" height="70" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="600" y="81.5" text-anchor="middle">Inbound rule needed</text>
+<text class="m" x="600" y="98.5" text-anchor="middle">TCP 443 from 0.0.0.0/0 -&gt; allow</text>
+<rect class="box" x="160" y="140" width="280" height="70" rx="6" stroke="#f0a35e" fill="#2d333b"/>
+<text class="t" x="300" y="171.5" text-anchor="middle">Outbound rule needed</text>
+<text class="m" x="300" y="188.5" text-anchor="middle">TCP 1024-65535 -&gt; allow</text>
+<rect class="box" x="460" y="140" width="280" height="70" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="600" y="171.5" text-anchor="middle">Nothing to add</text>
+<text class="m" x="600" y="188.5" text-anchor="middle">reply allowed by connection tracking</text>
+<text class="m" x="20" y="248" text-anchor="start">Missing ephemeral-port rule on the NACL: clients connect but replies never arrive.</text>
+<text class="m" x="20" y="268" text-anchor="start">Check the NACL first when the security group looks correct.</text>
+</svg>

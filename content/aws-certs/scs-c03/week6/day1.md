@@ -194,6 +194,8 @@ AWS Systems Manager Parameter Store도 비밀값을 `SecureString`으로 KMS 암
 
 > ⚠️ **함정**: "비용 최소화 + 회전 불필요한 단순 API 키 저장"이면 Parameter Store SecureString이 정답이다. 반대로 "DB 비밀번호 자동 회전" 또는 "교차계정 시크릿 공유"가 요구되면 Secrets Manager다. 흥미롭게도 Parameter Store는 Secrets Manager 시크릿을 `/aws/reference/secretsmanager/{secret-name}` 경로로 *참조*할 수 있어, 두 서비스를 함께 쓰는 패턴도 가능하다.
 
+![Secrets Manager와 Parameter Store SecureString를 회전, 비밀번호 생성, 크기, 비용, 용도로 비교](/diagrams/scs-c03-w6-secrets-vs-parameter-store.svg)
+
 ## 애플리케이션은 시크릿을 어떻게 받아 가는가
 
 시험은 "시크릿을 저장했다"에서 끝나지 않고 "런타임이 그것을 어떻게 집어 가는가"를 묻는다. 주입 방식마다 노출면이 다르기 때문이다.

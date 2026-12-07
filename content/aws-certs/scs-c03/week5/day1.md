@@ -72,6 +72,8 @@ alias ARN : arn:aws:kms:ap-northeast-2:111122223333:alias/app-data-key
 
 > ⚠️ **함정**: IAM 정책의 `Resource`에는 **key ARN만** 쓸 수 있고 별칭 ARN은 리소스로 동작하지 않는다. 별칭으로 접근을 제어하려면 `kms:ResourceAliases`(키에 붙은 별칭) 또는 `kms:RequestAlias`(요청에서 사용한 별칭) 조건 키를 써야 한다. 또한 별칭은 *언제든 다른 키를 가리키도록 변경*될 수 있으므로, 별칭 기반 통제는 "별칭 변경 권한"까지 함께 통제하지 않으면 우회 경로가 된다.
 
+![AWS 소유 키, AWS 관리형 키, 고객 관리형 키를 생성 주체, 키 정책 편집, 교차계정 공유, 비용으로 비교](/diagrams/scs-c03-w5-kms-three-key-kinds.svg)
+
 ### 키 상태(Key State): 왜 갑자기 안 되는가
 
 KMS 키는 상태 머신을 가지며, 상태에 따라 허용되는 API가 달라진다. 시험은 "암호화는 되는데 복호화가 안 된다", "키가 있는데 `KMSInvalidStateException`이 난다" 형태로 이 표를 묻는다.
@@ -328,6 +330,8 @@ CMK를 만들 때 키 자료(key material)의 출처를 정할 수 있다.
 BYOK(`EXTERNAL`)에는 잘 나오는 함정이 두 개 있다. ① 반입한 키 자료에 **만료 시각을 설정할 수 있는데**, 만료되면 키 상태가 `PendingImport`로 떨어져 복호화가 즉시 중단된다 — "갑자기 복호화가 멈췄다"는 시나리오의 원인이 될 수 있다. ② 키 자료를 잃어버리면 AWS가 복구해 줄 수 없다. BYOK를 고르는 순간 *키 자료의 백업 책임이 고객에게 넘어온다*는 것이 이 옵션의 본질이다. "AWS가 키를 생성하면 안 된다"는 규제 문구가 없는데 BYOK를 고르는 것은 불필요한 운영 리스크를 떠안는 선택이다.
 
 XKS(External Key Store)에서는 KMS가 암호 연산을 직접 수행하지 않고, XKS 프록시를 통해 외부 키 관리자에게 요청을 전달한다. 이 구조의 대가는 **가용성 결합**이다. 외부 HSM이나 프록시가 다운되면 그 키를 쓰는 모든 AWS 서비스의 암·복호화가 실패한다 — S3 읽기, EBS 볼륨 접근, RDS 기동까지 함께 멈춘다. "키에 대한 궁극적 통제"를 얻는 대신 "AWS의 가용성 SLA 밖으로 나간다"는 트레이드오프를 이해하는 것이 시험이 원하는 판단이다. 규제 문구에 "keys must remain outside the cloud provider"류의 표현이 있을 때만 XKS를 고른다.
+
+![키 자료 출처 네 가지(AWS_KMS, EXTERNAL BYOK, AWS_CLOUDHSM, 외부 키 스토어)를 키 자료 위치, 생성 주체, 선택 상황으로 비교](/diagrams/scs-c03-w5-key-material-origin.svg)
 
 ## 멀티 리전 키(Multi-Region Keys)
 

@@ -178,6 +178,8 @@ SCP를 설계하는 방식은 두 가지다.
 
 Deny List는 블랙리스트, Allow List는 화이트리스트에 해당한다. 보안 원칙상 화이트리스트(Allow List)가 더 안전하지만, 운영 민첩성과 충돌한다. AWS는 실무에서 **Deny List + 핵심 금지 사항**(Region 제한, root 사용 차단, 보안 서비스 비활성화 차단 등)을 권장한다. 절대 깨지면 안 되는 가드레일만 Deny로 강하게 박고, 나머지는 IAM과 Permission Boundary로 세밀하게 통제하는 다층 전략이다.
 
+![Deny List(FullAWSAccess 유지, 금지만 명시)와 Allow List(FullAWSAccess 제거, 허용만 명시) 전략 비교](/diagrams/scs-c03-w2-scp-allow-vs-deny-list.svg)
+
 ## SCP 평가 규칙: 상속과 교집합
 
 여러 계층에 SCP가 걸려 있을 때 평가는 다음과 같다.

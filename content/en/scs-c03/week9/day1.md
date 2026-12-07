@@ -253,6 +253,8 @@ This is an AWS *multi-account security baseline* best practice. Security tools (
 
 Member accounts cannot disable GuardDuty *in their own account* (when the delegated administrator enforces it in organization mode). The answer to the problem "new accounts are a detection blind spot" is **enabling auto-enable**. Also, only the **management account** can designate the delegated administrator.
 
+![The management account designates a Security Tooling account as GuardDuty delegated administrator, which enables it org-wide, auto-enrolls new accounts and aggregates findings centrally](/diagrams/scs-c03-w9-guardduty-delegated-admin.svg)
+
 ### Real CLI: From Turning It On to Organization Deployment
 
 Console clicks do not appear on the exam, but the CLI helps understanding because it reveals *the unit in which each concept exists*. In particular, the CLI makes clear that everything in GuardDuty hangs off **one detector per Region**.

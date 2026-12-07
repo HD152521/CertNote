@@ -300,6 +300,8 @@ aws wafv2 update-web-acl --name prod-edge-acl --scope CLOUDFRONT --id abc-123 \
 
 > 🎯 **Scenario**: "After introducing a new managed rule group, only one customer company's API calls are blocked. We must keep inspecting that customer's traffic but release only the problem rule." If this comes up, the skeleton of the correct answer is **to drop the problem rule to Count with `RuleActionOverrides`, or to create a narrow exception with label matching + a condition (that API path/header).** Options such as "remove the group" or "allow that customer's IPs wholesale with an IPSet" lose more protection than necessary and are wrong. The exam almost always takes the *narrowest exception* as the correct answer.
 
+![WAF false-positive workflow: deploy in Count, observe, switch malicious matches to Block, and give legitimate matches the narrowest exception before blocking](/diagrams/scs-c03-w4-waf-count-to-block.svg)
+
 ## IP Set, Geo, Regex: Ingredients for Your Own Rules
 
 Controls specific to your organization that managed groups don't cover, you build yourself. Three ingredients appear repeatedly.

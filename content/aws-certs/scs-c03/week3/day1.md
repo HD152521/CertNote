@@ -196,6 +196,8 @@ NAT Gateway는 **반드시 퍼블릭 서브넷에** 있어야 한다(자신이 I
 
 NAT Instance와 NAT Gateway의 차이는 시험에서 가끔 등장한다. NAT Instance는 우리가 관리하는 EC2이므로 **소스/대상 확인(source/destination check)을 꺼야** 동작하고, 보안 그룹을 붙일 수 있으며, 스스로 패치·이중화를 해야 한다. NAT Gateway는 관리형이라 SG를 붙일 수 없고(트래픽 통제는 서브넷 NACL과 라우팅으로 한다), AZ 단위로 이중화한다. 보안 관점에서 흥미로운 차이는 "SG를 붙일 수 있느냐"인데, NAT Instance에 SG를 걸어 목적지를 제한하는 방식은 실무에서 권장되지 않는다 — 관리 부담과 단일 장애점이 늘어나는 데 비해, AWS 서비스 IP 대역은 자주 바뀌어 실효성이 낮기 때문이다. 목적지 제한이 목적이라면 NAT를 정교하게 만드는 대신 **엔드포인트로 갈아타거나 Network Firewall을 세우는** 편이 정석이다.
 
+![VPC에서 밖으로 나가는 여섯 가지 경로(IGW, NAT, Egress-only IGW, 연결된 네트워크, 엔드포인트, DNS)와 각각을 닫는 수단](/diagrams/scs-c03-w3-egress-doors.svg)
+
 ## 보안 관점의 VPC 추가 통제
 
 ```bash

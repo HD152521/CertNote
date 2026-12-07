@@ -110,6 +110,8 @@ Third, **UDP and ICMP are also tracked.** Even though these are protocols with n
      If you terminate the instance first, the memory evidence disappears.
 ```
 
+![How the stateless NACL and the stateful security group treat the same request and response: the NACL needs a separate outbound rule for ephemeral ports](/diagrams/scs-c03-w3-sg-nacl-roundtrip.svg)
+
 ## NACL Evaluation Order: Rule Numbers Decide Fate
 
 The NACL differs decisively from the SG. It **evaluates in order starting from the lowest rule number** and **ends evaluation at the first match** (first-match wins).

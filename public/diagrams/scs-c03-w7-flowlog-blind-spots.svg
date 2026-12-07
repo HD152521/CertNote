@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 345" width="760" height="345" role="img" aria-labelledby="tblindspots dblindspots">
+<title id="tblindspots">What VPC Flow Logs record and what they miss</title>
+<desc id="dblindspots">Flow Logs record metadata of flows that cross an ENI, with no payload. They do not record instance metadata service traffic to 169.254.169.254, Amazon DNS server queries, DHCP, time sync, Windows license activation or traffic to the VPC router reserved IP. For DNS use Resolver query logs and for packet content use Traffic Mirroring.</desc>
+<defs></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
+<rect class="card" x="1" y="1" width="758" height="343" rx="8"/>
+<rect class="box" x="30" y="20" width="220" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
+<text class="t" x="140" y="45" text-anchor="middle">Recorded</text>
+<rect class="box" x="270" y="20" width="220" height="40" rx="6" stroke="#e5534b" fill="#2d333b"/>
+<text class="t" x="380" y="45" text-anchor="middle">Not recorded</text>
+<rect class="box" x="510" y="20" width="220" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
+<text class="t" x="620" y="45" text-anchor="middle">Look elsewhere</text>
+<rect class="box" x="30" y="72" width="220" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="99" text-anchor="middle">Flows crossing the ENI</text>
+<rect class="box" x="30" y="126" width="220" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="144.5" text-anchor="middle">Addresses, ports, protocol</text>
+<text class="m" x="140" y="161.5" text-anchor="middle">accept or reject</text>
+<rect class="box" x="30" y="180" width="220" height="44" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="140" y="198.5" text-anchor="middle">Metadata only</text>
+<text class="m" x="140" y="215.5" text-anchor="middle">no packet payload</text>
+<rect class="box" x="270" y="72" width="220" height="40" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="88.5" text-anchor="middle">Instance metadata service</text>
+<text class="m" x="380" y="105.5" text-anchor="middle">169.254.169.254</text>
+<rect class="box" x="270" y="120" width="220" height="40" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="145" text-anchor="middle">Amazon DNS server queries</text>
+<rect class="box" x="270" y="168" width="220" height="40" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="193" text-anchor="middle">DHCP, time sync</text>
+<rect class="box" x="270" y="216" width="220" height="40" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="241" text-anchor="middle">Windows license activation</text>
+<rect class="box" x="270" y="264" width="220" height="40" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="380" y="289" text-anchor="middle">VPC router reserved IP</text>
+<rect class="box" x="510" y="72" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="93.5" text-anchor="middle">DNS queries</text>
+<text class="m" x="620" y="110.5" text-anchor="middle">Resolver query logs</text>
+<rect class="box" x="510" y="134" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
+<text class="t" x="620" y="155.5" text-anchor="middle">Packet content</text>
+<text class="m" x="620" y="172.5" text-anchor="middle">VPC Traffic Mirroring</text>
+<text class="m" x="30" y="332" text-anchor="start">A metadata-service SSRF leaves no trace in Flow Logs.</text>
+</svg>

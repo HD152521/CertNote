@@ -183,6 +183,8 @@ aws s3api put-object-legal-hold \
   --legal-hold Status=ON
 ```
 
+![S3 Object Lock Governance, Compliance and Legal Hold compared by retention, who can override, reversibility and typical use](/diagrams/scs-c03-w6-object-lock-modes.svg)
+
 ### A Practical Layout That Stops Ransomware
 
 The reason Object Lock matters for ransomware response is that attackers try to **delete the backups** before they try to encrypt the data. If the backups are alive, there is no reason to pay a ransom.

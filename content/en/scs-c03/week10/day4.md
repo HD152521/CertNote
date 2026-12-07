@@ -39,6 +39,8 @@ Identify a signal as an incident and judge its scope and severity:
 
 > 💡 **Related theory**: The reason NIST separated *eradication* from *recovery* runs deep. If you recover without fully removing the threat (e.g., restarting just the instance while leaving a backdoor), re-compromise happens immediately. Conversely, if you attempt eradication before containment, the attacker notices the detection and destroys evidence or hides deeper. The order (containment → eradication → recovery) is a game-theoretic design that *minimizes the attacker's room for action*. SANS's six-phase model (Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned) is essentially the same logic.
 
+![The four NIST incident response phases with typical AWS services per phase, and lessons learned feeding the next round of preparation](/diagrams/scs-c03-w10-nist-lifecycle-aws.svg)
+
 ### Converting the Preparation Phase into Concrete Deliverables
 
 "Prepare well" is useless on the exam and in practice. The preparation phase is **a list of the things that, if they don't exist when an incident occurs, make response impossible.** The right-hand column of the table below (what happens if it is missing) is the reason each item exists.

@@ -154,6 +154,8 @@ GuardDuty (탐지)  ──결과──▶  Security Hub (집계)
 
 이는 *alert fatigue(경보 피로)* 문제의 해법이다. 탐지 도구가 결과를 수백 개 쏟아내면 분석가는 마비된다. Detective의 finding group은 단일 공격 캠페인에서 파생된 다수 결과를 하나로 묶어 "조사할 단위"를 줄인다 — SOC 운영의 신호 대 잡음비를 높이는 핵심 메커니즘이다.
 
+![같은 역할이나 IP 같은 엔티티를 공유하는 GuardDuty 결과들을 Detective가 한 건의 Finding group(조사 단위)으로 묶는다](/diagrams/scs-c03-w9-guardduty-detective-link.svg)
+
 ## 멀티계정 조사
 
 Detective도 GuardDuty와 동일한 **Organizations + 위임 관리자** 모델을 쓴다. 권장 구성은 GuardDuty와 *같은* Security Tooling 계정을 Detective 위임 관리자로 지정하는 것이다:
