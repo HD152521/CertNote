@@ -10,6 +10,8 @@
 
 RDS의 시험 핵심은 Multi-AZ와 Read Replica의 차이다. 이 두 기능은 완전히 다른 목적으로 만들어졌는데도 자주 혼동된다. Multi-AZ는 **동기 복제**로 Standby를 유지하며, 장애 시 자동으로 Standby를 Primary로 승격하는 **HA(고가용성)** 도구다. Read Replica는 **비동기 복제**로 읽기 전용 복사본을 만들어 **읽기 트래픽을 분산**하는 도구다.
 
+![Multi-AZ는 장애 조치를 위한 동기 복제 Standby이고 Read Replica는 읽기 확장을 위한 비동기 복제다](/diagrams/saa-c03-w5-readreplica-vs-multiaz.svg)
+
 두 기능이 다른 목적이라는 증거: Standby는 평상시 트래픽을 처리하지 않는다. Primary 장애 시 자동 페일오버(60-120초)를 위해서만 존재한다. Read Replica는 별도 엔드포인트로 읽기 트래픽을 받는다. 페일오버는 수동 Promote가 필요하고 수 분~수십 분이 걸린다.
 
 RDS Proxy는 두 문제를 각각 다른 방식으로 해결한다. Lambda처럼 단발적이고 대량의 연결을 만드는 클라이언트에는 연결 풀링을 제공하고, Multi-AZ 페일오버 시 클라이언트의 연결 전환 시간을 단축한다.

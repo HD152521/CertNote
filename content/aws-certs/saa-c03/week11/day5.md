@@ -10,6 +10,8 @@
 
 **둘째, RTO와 RPO가 DR 단계와 비용을 정한다.** RPO(잃어도 되는 데이터)는 복제 방식이, RTO(허용 다운타임)는 컴퓨팅 준비 상태가 결정한다. 둘 다 작아질수록 DR 스펙트럼의 비싼 쪽(Backup-Restore → Pilot Light → Warm Standby → Active-Active)으로 올라간다. Day 2의 핵심은 "요구되는 복원력을 초과하는 설계는 그 자체로 낭비"라는 것 — 느슨한 RTO/RPO엔 싼 단계로 충분하다.
 
+![RPO는 장애 시점 이전으로 잃어도 되는 데이터, RTO는 이후로 허용하는 다운타임이다](/diagrams/saa-c03-w11-rto-rpo-timeline.svg)
+
 **셋째, 제약의 종류가 도구를 정한다.** 트래픽을 어디로 보낼지는 Route 53 라우팅 정책이(Day 3), 워크로드를 어떻게 옮길지는 마이그레이션 도구가(Day 4) 푼다. DB의 적은 다운타임(DMS+CDC), 대용량 파일의 적은 대역폭(Snow vs DataSync), 서버 이전의 도구는 MGN이다.
 
 ### 헷갈리기 쉬운 핵심 비교

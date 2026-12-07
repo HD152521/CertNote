@@ -27,6 +27,8 @@
 
 헷갈리기 쉬운 경계다. 둘 다 "변경"과 관련 있어 보이지만 답하는 질문이 정반대다. **CloudTrail은 행위(누가 어떤 API를 호출했나)**를 시간순으로 기록하고, **Config는 상태(지금 이 리소스의 구성이 무엇이고 규칙을 지키나)**를 기록한다.
 
+![CloudTrail은 누가 무엇을 했는지, Config는 리소스 상태, Flow Logs는 네트워크 트래픽을 기록한다](/diagrams/saa-c03-w9-trail-config-flowlogs.svg)
+
 구체적으로 "보안 그룹이 0.0.0.0/0으로 열렸다"는 사건을 예로 든다. **누가** 이걸 열었는지(어느 IAM 사용자가 언제 `AuthorizeSecurityGroupIngress`를 호출했나)는 CloudTrail이 답한다. **지금** 그 보안 그룹이 규칙을 위반한 상태인지(예: "어떤 SG도 0.0.0.0/0:22를 허용하면 안 된다")는 Config가 답한다. 즉 CloudTrail은 "사건의 행위자와 시각", Config는 "현재 상태와 준수 여부"다.
 
 Config는 리소스의 **구성 항목(Configuration Item) 타임라인**을 만든다 — 시점 t1엔 포트 22가 닫혀 있었고, t2에 누군가 열어서 위반 상태가 됐다는 "상태의 역사"를 보존한다. 여기에 Config Rule을 걸면 위반을 감지하고, **SSM Automation Runbook**으로 자동 교정(다시 닫기)까지 연결된다. 반면 CloudTrail은 그 t1→t2 전이를 일으킨 API 호출의 주체·소스 IP·요청 파라미터를 남긴다. 둘을 함께 쓰면 "무엇이 잘못된 상태가 됐고(Config), 누가 그렇게 만들었나(CloudTrail)"를 모두 답한다 — 보안 사고 분석의 완결된 그림이다.

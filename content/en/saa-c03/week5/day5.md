@@ -10,6 +10,8 @@ Most exam questions come in the form "which would you choose in this scenario?" 
 
 RDS's exam core is the difference between Multi-AZ and Read Replicas. These two features were built for completely different purposes, yet they're often confused. Multi-AZ is an **HA (high availability)** tool that maintains a Standby via **synchronous replication** and automatically promotes the Standby to Primary on failure. A Read Replica is a tool that creates read-only copies via **asynchronous replication** to **distribute read traffic**.
 
+![Multi-AZ replicates synchronously to a standby for failover, while a read replica replicates asynchronously to scale reads](/diagrams/en/saa-c03-w5-readreplica-vs-multiaz.svg)
+
 Evidence that the two features serve different purposes: the Standby handles no traffic in normal times. It exists solely for automatic failover (60-120s) on a Primary failure. A Read Replica receives read traffic through a separate endpoint. Its failover requires a manual promote and takes minutes to tens of minutes.
 
 RDS Proxy solves two problems, each in a different way. It provides connection pooling for clients like Lambda that create bursty, high-volume connections, and it shortens the client's connection-switching time during a Multi-AZ failover.

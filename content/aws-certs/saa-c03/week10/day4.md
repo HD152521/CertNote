@@ -8,6 +8,8 @@
 
 비용 데이터를 보는 도구가 둘 있다는 게 처음엔 헷갈린다. **Cost Explorer**와 **CUR(Cost and Usage Report)**는 같은 청구 데이터를 다루지만 목적이 정반대다.
 
+![청구 데이터는 Cost Explorer(빠른 그래프)와 CUR(Athena 분석)로 가고 Budgets Actions가 한도를 강제한다](/diagrams/saa-c03-w10-cost-tools-flow.svg)
+
 **Cost Explorer**는 **대화형 시각화 콘솔**이다. 서비스별·리전별·계정별·태그별로 비용을 그래프로 즉시 보고, 향후 12개월을 **예측(forecast)**하고, ML 기반 **이상 탐지**까지 한 화면에서 한다. 미리 집계된 데이터를 빠르게 탐색하는 데 최적화돼 있어 "지난달 EC2 비용이 왜 늘었지?"를 몇 번의 클릭으로 답한다. 대신 집계 단위가 정해져 있어 "특정 리소스 ID의 시간 단위 원가"처럼 극도로 세밀한 분석은 못 한다.
 
 **CUR**은 **가장 세분화된 원본 청구 데이터를 S3로 내보내는** 기능이다. 시간 단위·리소스 단위까지 모든 사용 라인을 CSV/Parquet로 S3에 떨어뜨리고, 이걸 **Athena·Redshift·QuickSight**로 직접 쿼리·분석한다. Cost Explorer가 답하지 못하는 임의의 복잡한 질문("특정 태그 조합 + 특정 Usage Type + 특정 시간대의 비용을 Savings Plan 적용 전후로 비교")을 SQL로 자유롭게 푼다. 대신 직접 분석 파이프라인을 구축해야 하는 부담이 있다.

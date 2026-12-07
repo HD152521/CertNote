@@ -147,6 +147,8 @@ Both patterns share the same principle: "grant IAM permissions per workload, not
 >
 > 5. **Standard vs Express**: Payment processing (exactly-once, over 5 minutes) = Standard. Order status lookup (high throughput, under 5 minutes) = Express.
 
+![A task in a private subnet pulls ECR images through the ecr.api and ecr.dkr interface endpoints plus an S3 gateway endpoint](/diagrams/saa-c03-w6-ecr-private-endpoints.svg)
+
 ## Integrated Architecture — Mixing Serverless + Containers
 
 ```

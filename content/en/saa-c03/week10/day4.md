@@ -8,6 +8,8 @@ The operating methodology that ties these three stages together is **FinOps**. A
 
 Having two tools to look at cost data is confusing at first. **Cost Explorer** and **CUR (Cost and Usage Report)** both handle the same billing data, but their purposes are opposite.
 
+![Billing data feeds Cost Explorer for quick graphs and CUR for line-item analysis in Athena, while Budgets Actions enforce a limit](/diagrams/saa-c03-w10-cost-tools-flow.svg)
+
 **Cost Explorer** is an **interactive visualization console**. It instantly graphs cost by service, region, account, or tag, **forecasts** the next 12 months, and even runs ML-based **anomaly detection**, all on one screen. It's optimized for quickly exploring pre-aggregated data, answering "why did EC2 cost go up last month?" in a few clicks. In return, its aggregation granularity is fixed, so it can't do extremely fine-grained analysis like "the hourly cost of a specific resource ID."
 
 **CUR** is the feature that **exports the most granular raw billing data to S3**. It drops every usage line — down to the hour and the individual resource — into S3 as CSV/Parquet, which you then query and analyze directly with **Athena, Redshift, or QuickSight**. It freely answers, in SQL, the arbitrarily complex questions Cost Explorer can't ("compare cost for a specific tag combination + specific Usage Type + specific time window, before and after Savings Plan application"). The cost is that you have to build the analysis pipeline yourself.
