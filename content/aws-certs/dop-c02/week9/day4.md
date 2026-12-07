@@ -173,6 +173,8 @@ KMS의 마스터 키(CMK)는 실은 데이터를 직접 암호화하지 않는�
 
 > KMS 권한에는 Key Policy와 IAM Policy 외에 **Grant**라는 세 번째 메커니즘이 있다. Grant는 특정 주체에게 임시적·세밀한 키 사용 권한을 부여하는 것으로, Policy를 건드리지 않고 런타임에 권한을 줬다 회수할 수 있다. Secrets Manager가 회전 Lambda에 키 사용 권한을 줄 때 내부적으로 Grant를 쓰기도 한다. Key Policy는 "이 키를 누가 쓸 수 있는가"의 헌법, IAM Policy는 "내 주체가 어떤 키를 쓸 수 있는가"의 시민법, Grant는 "런타임에 잠깐 빌려주는" 임시 위임이라고 보면 된다. KMS 키는 Key Policy와 IAM Policy가 **둘 다 허용**해야 사용 가능하다는 게 가장 헷갈리는 지점이다 — 한쪽만으로는 안 된다.
 
+![교차 계정 시크릿 공유는 시크릿 정책, KMS 키 정책, 소비자 IAM 정책이 모두 필요하며 AWS 관리형 키로는 불가능하다](/diagrams/dop-c02-w9-cross-account-secret-kms.svg)
+
 ## Cross-Region 복제와 캐싱 — 가용성과 비용의 마무리
 
 시크릿이 한 리전에만 있으면 그 리전이 장애 나거나 멀티리전 앱이 다른 리전에서 시크릿을 읽어야 할 때 문제다. Secrets Manager는 시크릿을 다른 리전으로 복제한다.

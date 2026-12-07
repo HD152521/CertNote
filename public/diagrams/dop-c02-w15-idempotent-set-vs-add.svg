@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-labelledby="t15i d15i">
+<title id="t15i">Idempotent recovery: set an absolute value instead of adding</title>
+<desc id="d15i">The same event can be delivered twice. Starting at 100, adding 50 twice ends at 200 instead of the intended 150. Setting the value to 150 twice still ends at 150.</desc>
+<defs>
+<marker id="a15i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a15i)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="282" rx="8"/>
+<text class="m" x="20" y="32">The same event can arrive twice: EventBridge and SQS deliver at-least-once.</text>
+<text class="t" x="20" y="88">Increment</text>
+<text class="m" x="20" y="106">not idempotent</text>
+<rect class="box" x="180" y="64" width="80" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="220" y="92" text-anchor="middle">100</text>
+<path class="go" d="M262 86H378"/>
+<text class="m" x="320" y="78" text-anchor="middle">add 50</text>
+<rect class="box" x="380" y="64" width="80" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="420" y="92" text-anchor="middle">150</text>
+<path class="go" d="M462 86H578"/>
+<text class="m" x="520" y="78" text-anchor="middle">add 50 (duplicate)</text>
+<rect class="box" x="580" y="64" width="80" height="44" rx="6" stroke="#f0a35e"/>
+<text class="t" x="620" y="92" text-anchor="middle">200</text>
+<text class="m" x="620" y="128" text-anchor="middle">intended: 150</text>
+<text class="t" x="20" y="188">Absolute value</text>
+<text class="m" x="20" y="206">idempotent</text>
+<rect class="box" x="180" y="164" width="80" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="220" y="192" text-anchor="middle">100</text>
+<path class="go" d="M262 186H378"/>
+<text class="m" x="320" y="178" text-anchor="middle">set 150</text>
+<rect class="box" x="380" y="164" width="80" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="420" y="192" text-anchor="middle">150</text>
+<path class="go" d="M462 186H578"/>
+<text class="m" x="520" y="178" text-anchor="middle">set 150 (duplicate)</text>
+<rect class="box" x="580" y="164" width="80" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="620" y="192" text-anchor="middle">150</text>
+<text class="m" x="620" y="228" text-anchor="middle">same result</text>
+<text class="m" x="20" y="264">Also: record handled event IDs (dedup) and cap retries with a retry count.</text>
+</svg>

@@ -67,6 +67,8 @@ aws inspector2 enable --resource-types EC2 ECR LAMBDA
 
 > 🔍 **Deeper**: Post-Log4Shell, **SLSA** (Google 2021) is a software supply-chain integrity framework. It proves build provenance, ensuring "this artifact really built from trusted source without tampering" (levels 1-4). ECR already combines image signing (AWS Signer), immutable tags, and Inspector enhanced scanning to harden container supply chains. In DOP context, "ECR push with automatic CVE scan (Inspector enhanced scanning) + signature validation + immutable tags" is the container supply-chain security standard pattern.
 
+![Inspector v2 matches inventory against the CVE feed, re-evaluates existing assets when a new CVE is published, and sends findings to Security Hub](/diagrams/dop-c02-w14-inspector-continuous-scan.svg)
+
 ## IAM Access Analyzer — Proving Least Privilege with Data
 
 IAM Access Analyzer does four things.
