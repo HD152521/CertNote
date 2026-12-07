@@ -24,6 +24,8 @@ An analyst's Athena query
  Result
 ```
 
+![An Athena query passing six gates: transport, IAM, Lake Formation, KMS, returned scope, and audit logging](/diagrams/dea-c01-w9-request-gates.svg)
+
 - ① through ④ decide **whether it passes**, ⑤ decides **the visible scope**, and ⑥ decides **after-the-fact proof**. Looking at which of the three the question's requirement belongs to narrows the answer choices.
 - The checkpoints cannot substitute for one another. Encryption (④) does not stop an authorized user from seeing PII, and permissions (③) do not record who viewed it.
 

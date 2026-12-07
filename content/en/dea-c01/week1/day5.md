@@ -23,6 +23,8 @@ Today, instead of listing the individual concepts again, we **follow one scenari
                                                Governance LakeFmt
 ```
 
+![Map of AWS services across ingest, store, process, and analyze, with governance running through all of them](/diagrams/en/data-pipeline-map.svg)
+
 The keywords of the four days are, in the end, different aspects of a single question: "how do we ingest, store, process, analyze, and control data?"
 
 > 💡 **Related theory**: The single principle running through all of these judgments is **"the workload determines the design."** Whether OLTP or OLAP, batch or stream, row-based or columnar — the answer in every case comes from the workload characteristic of "how is the data read and written?" The way of thinking in data engineering is not to pick a technology first and force the workload to fit, but to analyze the workload and then pick the technology.

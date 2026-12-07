@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img" aria-labelledby="tfourlayers dfourlayers">
+<title id="tfourlayers">Four layers stacked on one data lake table</title>
+<desc id="dfourlayers">One data lake table is governed at the same time by four layers: permissions with Lake Formation, table format with Iceberg Hudi Delta or Hive, layout with zones partitions and file size, and storage with classes and lifecycle.</desc>
+<defs>
+
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="374" rx="8"/>
+<rect class="box" x="24" y="24" width="712" height="66" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="48" y="54">Permissions</text>
+<text class="m" x="48" y="74">who sees which columns / rows</text>
+<text class="t" x="300" y="64">Lake Formation</text>
+<rect class="box" x="24" y="104" width="712" height="66" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="48" y="134">Table format</text>
+<text class="m" x="48" y="154">consistency and changes</text>
+<text class="t" x="300" y="144">Hive | Iceberg | Hudi | Delta</text>
+<rect class="box" x="24" y="184" width="712" height="66" rx="6" stroke="#f0a35e"/>
+<text class="t" x="48" y="214">Layout</text>
+<text class="m" x="48" y="234">how little a query reads</text>
+<text class="t" x="300" y="224">zones, partitions, Parquet, file size</text>
+<rect class="box" x="24" y="264" width="712" height="66" rx="6" stroke="#444c56"/>
+<text class="t" x="48" y="294">Storage</text>
+<text class="m" x="48" y="314">cost of keeping it</text>
+<text class="t" x="300" y="304">storage class, lifecycle</text>
+<text class="m" x="24" y="360">Wrong choice per layer: PII exposed / half-written reads / full scans / surprise retrieval fees</text>
+</svg>

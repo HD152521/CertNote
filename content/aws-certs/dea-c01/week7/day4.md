@@ -121,6 +121,8 @@ Amazon Redshift (Serverless 또는 RA3 계열 프로비저닝)
 | 지연 | 거의 실시간 | 거의 실시간(CDC) | 배치(또는 스트리밍 잡) |
 | 대표 단서 | "파이프라인 없이 Aurora 를 Redshift 에서 분석" | "Oracle 을 Aurora 로 이전하며 변경도 계속 복제" | "복잡한 정제·조인 후 Parquet 으로 적재" |
 
+![관리형 복제인 제로 ETL 통합과 복제 인스턴스에서 태스크를 직접 운영하는 DMS의 구조 비교](/diagrams/dea-c01-w7-zero-etl-vs-dms.svg)
+
 ## RDS/Aurora 에서 레이크로 내보내는 방법
 
 | 방법 | 내용 | 맞는 경우 |

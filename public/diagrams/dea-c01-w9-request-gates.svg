@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="tquestgates dquestgates">
+<title id="tquestgates">Gates one Athena query passes through</title>
+<desc id="dquestgates">An analyst query passes six gates in order: transport encryption with TLS, IAM permission, Lake Formation grants, KMS decryption, the filters or masking that decide what is returned, and CloudTrail data event logging. Gates one to four decide whether it passes, gate five decides what is visible, and gate six proves it afterwards.</desc>
+<defs>
+<marker id="questgatesx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="468" rx="8"/>
+<rect class="box" x="24" y="16" width="712" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="38" text-anchor="middle">Analyst runs an Athena query</text>
+<path d="M380 50V70" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#questgatesx)"/>
+<rect class="box" x="24" y="70" width="712" height="48" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="48" y="100">1</text>
+<text class="t" x="80" y="100">Transport: TLS?</text>
+<text class="m" x="420" y="100">aws:SecureTransport, require_ssl</text>
+<path d="M380 114V134" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#questgatesx)"/>
+<rect class="box" x="24" y="134" width="712" height="48" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="48" y="164">2</text>
+<text class="t" x="80" y="164">IAM: may call these APIs?</text>
+<text class="m" x="420" y="164">athena, glue, lakeformation:GetDataAccess</text>
+<path d="M380 178V198" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#questgatesx)"/>
+<rect class="box" x="24" y="198" width="712" height="48" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="48" y="228">3</text>
+<text class="t" x="80" y="228">Lake Formation: may see this table?</text>
+<text class="m" x="420" y="228">SELECT, LF-Tags</text>
+<path d="M380 242V262" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#questgatesx)"/>
+<rect class="box" x="24" y="262" width="712" height="48" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="48" y="292">4</text>
+<text class="t" x="80" y="292">KMS: may decrypt?</text>
+<text class="m" x="420" y="292">key policy, kms:Decrypt</text>
+<path d="M380 306V326" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#questgatesx)"/>
+<rect class="box" x="24" y="326" width="712" height="48" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="48" y="356">5</text>
+<text class="t" x="80" y="356">What is returned?</text>
+<text class="m" x="420" y="356">data filters, masking, tokens</text>
+<path d="M380 370V390" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#questgatesx)"/>
+<rect class="box" x="24" y="390" width="712" height="48" rx="6" stroke="#f0a35e"/>
+<text class="t" x="48" y="420">6</text>
+<text class="t" x="80" y="420">Record: who read what?</text>
+<text class="m" x="420" y="420">CloudTrail data events</text>
+<text class="m" x="24" y="462">1-4 decide pass/fail, 5 decides the visible scope, 6 gives proof afterwards.</text>
+</svg>

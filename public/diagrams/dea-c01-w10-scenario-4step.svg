@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="tnario4step dnario4step">
+<title id="tnario4step">Four steps to break down a scenario question</title>
+<desc id="dnario4step">Break a long scenario into four steps: read the question sentence first, underline the constraint keywords, eliminate two clearly mismatched options, then choose the best fit among the remaining two. Example: streaming into S3 Parquet with minimum operations leads to Data Firehose.</desc>
+<defs>
+<marker id="nario4stepb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<rect class="box" x="24" y="30" width="170" height="100" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="109" y="68" text-anchor="middle">1 Question first</text>
+<text class="m" x="109" y="85" text-anchor="middle">real criteria:</text>
+<text class="m" x="109" y="102" text-anchor="middle">cost, least ops, real-time</text>
+<path d="M194 80H204" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#nario4stepb)"/>
+<rect class="box" x="206" y="30" width="170" height="100" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="291" y="68" text-anchor="middle">2 Underline keywords</text>
+<text class="m" x="291" y="85" text-anchor="middle">serverless, real-time,</text>
+<text class="m" x="291" y="102" text-anchor="middle">batch, cost, security</text>
+<path d="M376 80H386" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#nario4stepb)"/>
+<rect class="box" x="388" y="30" width="170" height="100" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="473" y="68" text-anchor="middle">3 Eliminate two</text>
+<text class="m" x="473" y="85" text-anchor="middle">purpose mismatched</text>
+<text class="m" x="473" y="102" text-anchor="middle">e.g. DynamoDB for SQL</text>
+<path d="M558 80H568" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#nario4stepb)"/>
+<rect class="box" x="570" y="30" width="170" height="100" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="655" y="76.5" text-anchor="middle">4 Choose best fit</text>
+<text class="m" x="655" y="93.5" text-anchor="middle">not merely "possible"</text>
+<path d="M24 170H736" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="t" x="24" y="200">Example: "tens of thousands of events/s, S3 Parquet, minimum operations"</text>
+<text class="m" x="24" y="232">criteria: minimum ops (serverless)   keywords: streaming / managed delivery / S3</text>
+<text class="m" x="24" y="254">eliminate: always-on EMR, EC2 cron (operations burden)</text>
+<text class="m" x="24" y="276">choose: Data Firehose (buffering, transform, automatic delivery)</text>
+</svg>

@@ -39,6 +39,8 @@ Distributed systems split data up and work on it in parallel. When the criterion
 - Common principle: choose a **key with many distinct values whose traffic and row counts spread evenly**. A key with few values or one dominant value, such as `status`, `country`, or `date`, is bad everywhere.
 - Difference: Redshift must use the same key as its join partner to eliminate redistribution, so it compromises between "even distribution" and "matching join keys." DynamoDB has no joins, so you only need to look at the access patterns.
 
+![Key skew appearing as Redshift skew, a DynamoDB hot partition, and a Kinesis hot shard](/diagrams/dea-c01-w7-skew-three-stores.svg)
+
 ## The Same Problem Under Different Tools: Skipping
 
 The way to make an analytics query fast and cheap is, in the end, **not to read**.

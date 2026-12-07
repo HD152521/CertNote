@@ -73,6 +73,8 @@ Example) "Load tens of thousands of streaming records per second into S3 as Parq
   Choose             → Data Firehose (buffering, transformation, automatic delivery)
 ```
 
+![Solving a scenario question in four steps: read the question, mark keywords, eliminate, choose the best fit](/diagrams/dea-c01-w10-scenario-4step.svg)
+
 ## Cautions for Multiple-Response Questions
 
 - Follow a condition like "Choose **two**" exactly. The exam guide does not mention partial credit, so prepare on the assumption that you score only if you get every requested choice right.

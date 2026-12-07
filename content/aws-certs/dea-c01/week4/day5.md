@@ -37,6 +37,8 @@ Glue의 모든 구성 요소가 어떻게 맞물리는지 전체 파이프라인
 [증분 처리]      Job 북마크 (transformation_ctx + job.commit())
 ```
 
+![크롤러·Data Catalog·변환·품질 게이트를 거쳐 정제 데이터가 분석 엔진에 닿는 Glue 전체 데이터 흐름](/diagrams/dea-c01-w4-glue-end-to-end.svg)
+
 핵심은 **Data Catalog가 모든 것의 중심**이라는 점이다. 크롤러가 채우고, 변환 도구가 읽고 쓰고, 분석 엔진이 공유한다.
 
 > 💡 **관련 이론**: 이 구조는 현대 데이터 플랫폼의 표준인 **메달리온 아키텍처(Bronze→Silver→Gold)**와 정확히 대응한다. raw(Bronze)를 크롤러가 카탈로깅하고, ETL/DataBrew가 정제해 Silver를 만들며, 추가 집계로 Gold(분석용 마트)를 만든다. Glue Data Quality는 각 계층 전환의 게이트 역할을 한다. AWS 특정 서비스 이름에 매몰되지 말고, "원시 → 정제 → 집계, 각 단계에 품질 게이트"라는 보편 패턴으로 이해하면 어떤 클라우드에서도 통한다.

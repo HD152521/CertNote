@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="tbdavskappa dbdavskappa">
+<title id="tbdavskappa">Lambda architecture versus Kappa architecture</title>
+<desc id="dbdavskappa">Lambda architecture splits raw data into a batch layer and a speed layer whose views are merged by a serving layer. Kappa architecture uses a single stream processor and replays the stream when reprocessing is needed.</desc>
+<defs>
+<marker id="bdavskappax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="bdavskappag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="bdavskappab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<text class="t" x="24" y="32" style="fill:#f0a35e">Lambda architecture (two paths)</text>
+<rect class="box" x="24" y="86" width="100" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="74" y="121" text-anchor="middle">Raw data</text>
+<rect class="box" x="190" y="52" width="140" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="260" y="79" text-anchor="middle">Batch layer</text>
+<rect class="box" x="190" y="136" width="140" height="44" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="260" y="163" text-anchor="middle">Speed layer</text>
+<rect class="box" x="380" y="52" width="130" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="445" y="79" text-anchor="middle">Batch view</text>
+<rect class="box" x="380" y="136" width="130" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="445" y="163" text-anchor="middle">Realtime view</text>
+<rect class="box" x="570" y="94" width="166" height="44" rx="6" stroke="#f0a35e"/>
+<text class="t" x="653" y="121" text-anchor="middle">Serving layer</text>
+<path d="M124 106L188 80" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#bdavskappax)"/>
+<path d="M124 126L188 150" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#bdavskappax)"/>
+<path d="M330 74H378" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#bdavskappag)"/>
+<path d="M330 158H378" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#bdavskappab)"/>
+<path d="M510 74L568 108" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#bdavskappag)"/>
+<path d="M510 158L568 126" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#bdavskappab)"/>
+<path d="M24 200H736" fill="none" stroke="#444c56" stroke-width="1.4"/>
+<text class="t" x="24" y="232" style="fill:#8ddb8c">Kappa architecture (one path)</text>
+<rect class="box" x="24" y="254" width="100" height="50" rx="6" stroke="#444c56"/>
+<text class="t" x="74" y="284" text-anchor="middle">Raw data</text>
+<rect class="box" x="190" y="254" width="150" height="50" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="265" y="275.5" text-anchor="middle">Stream</text>
+<text class="m" x="265" y="292.5" text-anchor="middle">Kinesis / Kafka</text>
+<rect class="box" x="400" y="254" width="150" height="50" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="475" y="275.5" text-anchor="middle">Stream processor</text>
+<text class="m" x="475" y="292.5" text-anchor="middle">Flink</text>
+<rect class="box" x="610" y="254" width="126" height="50" rx="6" stroke="#f0a35e"/>
+<text class="t" x="673" y="284" text-anchor="middle">Serving</text>
+<path d="M124 279H188" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#bdavskappax)"/>
+<path d="M340 279H398" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#bdavskappag)"/>
+<path d="M550 279H608" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#bdavskappab)"/>
+<path d="M400 254C360 230 300 230 270 252" fill="none" stroke="#8ddb8c" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#bdavskappag)"/>
+<text class="m" x="300" y="226" text-anchor="middle">replay from start</text>
+<text class="m" x="24" y="340">Lambda: same logic written twice (batch + stream). Kappa: one logic; reprocessing = replay.</text>
+</svg>

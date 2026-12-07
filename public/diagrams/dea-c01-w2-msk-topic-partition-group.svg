@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="titiongroup ditiongroup">
+<title id="titiongroup">Kafka topic partitions and consumer groups</title>
+<desc id="ditiongroup">Topic orders has three partitions. Within consumer group A each partition is read by exactly one consumer. Consumer group B reads the same topic independently with its own offsets.</desc>
+<defs>
+<marker id="itiongroupg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="itiongroupo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="338" rx="8"/>
+<rect x="24" y="20" width="190" height="300" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.4"/>
+<text class="t" x="38" y="42" style="fill:#6cb6ff">Topic: orders</text>
+<rect class="box" x="44" y="60" width="150" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="119" y="86.5" text-anchor="middle">Partition 0</text>
+<text class="m" x="119" y="103.5" text-anchor="middle">append-only log</text>
+<rect class="box" x="44" y="144" width="150" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="119" y="170.5" text-anchor="middle">Partition 1</text>
+<text class="m" x="119" y="187.5" text-anchor="middle">append-only log</text>
+<rect class="box" x="44" y="228" width="150" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="119" y="254.5" text-anchor="middle">Partition 2</text>
+<text class="m" x="119" y="271.5" text-anchor="middle">append-only log</text>
+<text class="t" x="300" y="38" style="fill:#8ddb8c">Consumer group A</text>
+<rect class="box" x="320" y="52" width="110" height="40" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="375" y="77" text-anchor="middle">C1</text>
+<path d="M194 90L318 72" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#itiongroupg)"/>
+<rect class="box" x="320" y="104" width="110" height="40" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="375" y="129" text-anchor="middle">C2</text>
+<path d="M194 174L318 124" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#itiongroupg)"/>
+<rect class="box" x="320" y="156" width="110" height="40" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="375" y="181" text-anchor="middle">C3</text>
+<path d="M194 258L318 176" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#itiongroupg)"/>
+<text class="t" x="300" y="226" style="fill:#f0a35e">Consumer group B</text>
+<rect class="box" x="320" y="240" width="110" height="40" rx="6" stroke="#f0a35e"/>
+<text class="t" x="375" y="265" text-anchor="middle">C1</text>
+<path d="M194 90L318 258" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#itiongroupo)"/>
+<path d="M194 174L318 260" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#itiongroupo)"/>
+<path d="M194 258L318 262" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#itiongroupo)"/>
+<text class="m" x="470" y="92">one partition -&gt; one consumer</text>
+<text class="m" x="470" y="110">within a group</text>
+<text class="m" x="470" y="258">same topic, independent</text>
+<text class="m" x="470" y="276">offsets per group</text>
+<text class="m" x="470" y="160">consumers &gt; partitions:</text>
+<text class="m" x="470" y="178">extra consumers sit idle</text>
+</svg>

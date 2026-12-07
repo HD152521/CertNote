@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="ts3eventetl ds3eventetl">
+<title id="ts3eventetl">S3 event triggers a Lambda transform with failure routing</title>
+<desc id="ds3eventetl">A new object in the source S3 bucket triggers a Lambda function that transforms, validates and routes it into another bucket. Asynchronous invocation retries twice by default, and persistent failures go to a DLQ or Lambda destination instead of being lost.</desc>
+<defs>
+<marker id="s3eventetlb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="s3eventetlg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="s3eventetlr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.n{font:700 12px system-ui,sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="24" y="70" width="150" height="70" rx="6" stroke="#444c56"/>
+<text class="t" x="99" y="101.5" text-anchor="middle">S3 raw bucket</text>
+<text class="m" x="99" y="118.5" text-anchor="middle">new file (PUT)</text>
+<rect class="box" x="260" y="70" width="170" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="345" y="93" text-anchor="middle">Lambda</text>
+<text class="m" x="345" y="110" text-anchor="middle">transform / validate</text>
+<text class="m" x="345" y="127" text-anchor="middle">/ route</text>
+<rect class="box" x="516" y="70" width="150" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="591" y="101.5" text-anchor="middle">S3 target</text>
+<text class="m" x="591" y="118.5" text-anchor="middle">bucket</text>
+<path d="M174 105H258" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#s3eventetlb)"/>
+<path d="M430 105H514" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#s3eventetlg)"/>
+<text class="m" x="216" y="92" text-anchor="middle">event</text>
+<rect class="box" x="240" y="200" width="210" height="60" rx="6" stroke="#e5534b"/>
+<text class="t" x="345" y="226.5" text-anchor="middle">DLQ or Destination</text>
+<text class="m" x="345" y="243.5" text-anchor="middle">failure event kept</text>
+<path d="M345 140V198" fill="none" stroke="#e5534b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#s3eventetlr)"/>
+<text class="m" x="360" y="172">async: 2 retries by default,</text>
+<text class="m" x="360" y="190">then failure</text>
+<text class="m" x="24" y="292">Without a DLQ or destination, a failed event disappears silently.</text>
+</svg>

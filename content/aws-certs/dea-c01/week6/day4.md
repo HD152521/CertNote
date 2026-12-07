@@ -118,6 +118,8 @@ Standard → Standard-IA → Intelligent-Tiering → One Zone-IA → Glacier Ins
 (위 단계에서 아래 단계로 건너뛰는 것은 가능, 거슬러 올라가는 것은 불가)
 ```
 
+![raw 프리픽스 수명주기 규칙의 30일·90일·365일 전환과 2555일 만료 타임라인](/diagrams/dea-c01-w6-lifecycle-timeline.svg)
+
 규칙을 짤 때 걸리는 제약은 다음과 같다.
 
 | 제약 | 내용 |
