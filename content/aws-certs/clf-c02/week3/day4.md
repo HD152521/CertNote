@@ -133,6 +133,8 @@ Elastic Beanstalk은 이 목록을 통째로 가져간다. 개발자는 코드 �
 
 "AWS 방식 컨테이너 관리" → ECS, "표준 Kubernetes" → EKS, "서버 관리 없이 컨테이너만 실행" → Fargate. CLF에서는 깊은 운영보다 이 셋의 한 줄 차이를 묻는다.
 
+![열은 ECS 또는 EKS 같은 오케스트레이션 선택, 행은 EC2 또는 Fargate 같은 서버 관리 선택이며 두 선택이 곱해져 네 가지 조합이 된다](/diagrams/clf-c02-w3-container-two-choices.svg)
+
 ## 서버리스: Lambda
 
 **서버리스(serverless)**는 서버를 우리가 전혀 관리하지 않고, 코드 실행에만 비용을 내는 모델이다. 대표가 **AWS Lambda**다. 코드를 올려두면 이벤트(파일 업로드, API 호출 등)가 발생할 때만 실행되고, 실행한 시간만큼만 과금된다. 트래픽이 없으면 비용도 0에 가깝다.

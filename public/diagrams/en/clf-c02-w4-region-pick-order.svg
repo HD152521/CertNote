@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 176" width="760" height="176" role="img" aria-labelledby="rg-t rg-d">
+<title id="rg-t">Order of choosing a Region</title>
+<desc id="rg-d">Compliance filters the candidate Regions first; latency, service availability and cost are then traded off against each other.</desc>
+<defs><marker id="rgb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="rgo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="rgg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="rgd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#6cb6ff;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.w{fill:#f0a35e;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#rgb)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#rgo)}
+.ag{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#rgg)}
+.ad{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#rgd)}
+.ln{stroke:#768390;stroke-width:1.5;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="174" rx="8"/>
+<rect class="box" x="20" y="50" width="150" height="66" rx="6" stroke="#f0a35e"/><text class="t" x="95" y="71" text-anchor="middle">Compliance</text><text class="m" x="95" y="87" text-anchor="middle">Keep only regions</text><text class="m" x="95" y="103" text-anchor="middle">that are legal</text><text class="c" x="95" y="42" text-anchor="middle">1</text><path class="ab" d="M170 83 H210"/><rect class="box" x="210" y="50" width="150" height="66" rx="6" stroke="#6cb6ff"/><text class="t" x="285" y="71" text-anchor="middle">Latency</text><text class="m" x="285" y="87" text-anchor="middle">Close to</text><text class="m" x="285" y="103" text-anchor="middle">your users</text><text class="c" x="285" y="42" text-anchor="middle">2</text><path class="ab" d="M360 83 H400"/><rect class="box" x="400" y="50" width="150" height="66" rx="6" stroke="#6cb6ff"/><text class="t" x="475" y="71" text-anchor="middle">Service availability</text><text class="m" x="475" y="87" text-anchor="middle">Check the services</text><text class="m" x="475" y="103" text-anchor="middle">you need exist</text><text class="c" x="475" y="42" text-anchor="middle">3</text><path class="ab" d="M550 83 H590"/><rect class="box" x="590" y="50" width="150" height="66" rx="6" stroke="#6cb6ff"/><text class="t" x="665" y="71" text-anchor="middle">Cost</text><text class="m" x="665" y="87" text-anchor="middle">Compare, then</text><text class="m" x="665" y="103" text-anchor="middle">decide</text><text class="c" x="665" y="42" text-anchor="middle">4</text><text class="w" x="95" y="138" text-anchor="middle">Non-negotiable</text><path class="ln" d="M410 130 V138 H740 V130"/><text class="m" x="575" y="158" text-anchor="middle">The other three can be traded off</text>
+</svg>
