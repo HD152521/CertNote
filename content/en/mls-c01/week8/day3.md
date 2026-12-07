@@ -50,6 +50,8 @@ The bias-variance tradeoff is the fundamental tension between model complexity a
       └──────────────── epoch
 ```
 
+![Learning curves: overfit has valid loss turning up while train keeps falling, underfit has both high and flat, good fit has both low and close](/diagrams/mls-c01-w8-learning-curves-diagnosis.svg)
+
 ### Diagnosis → Remedy Mapping
 
 | Diagnosis | Remedy |

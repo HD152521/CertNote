@@ -162,6 +162,8 @@ estimator = Estimator(
 
 프라이빗 서브넷에 두기만 하고 S3 게이트웨이 엔드포인트를 안 만들면 학습이 데이터를 못 받아 멈춘다. "격리했더니 작업이 시작을 못 한다"는 대개 엔드포인트 누락이다.
 
+![프라이빗 서브넷의 학습 작업이 게이트웨이 엔드포인트로 S3 에, 인터페이스 엔드포인트로 SageMaker API·ECR·CloudWatch·STS 에 접근하고 인터넷 경로는 없는 구성](/diagrams/mls-c01-w11-vpc-private-training.svg)
+
 ## KMS 암호화: 저장 중·전송 중 보호
 
 데이터와 모델은 저장 중(at rest)과 전송 중(in transit) 모두 암호화한다. KMS 고객 관리형 키(CMK)는 **누가 복호화할 수 있는지**를 통제한다.

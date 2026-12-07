@@ -41,6 +41,8 @@ Today we add no new knowledge. We only build an **operating manual you can use a
 
 > 💡 **Related theory**: 180 minutes for 65 questions works out to about 2.8 minutes each, but the key is finishing easy questions in around a minute so you can pour the surplus into hard scenarios. The moment you spend more than 4 minutes on a single question, the expected loss grows. "If you're at least 70% confident, answer, flag it, and move on without regret" is the rule that protects your pace. A blank is worth zero, so if you run short on time, always fill in a best guess.
 
+![The 180 minutes split into a 130 minute first pass, about 40 minutes for flags and a final 10 minutes, with domain weights and per-domain pace as bars](/diagrams/en/mls-c01-w12-exam-time-domain-pace.svg)
+
 ## Typical Question Shapes and Time Allocation by Domain
 
 | Domain | Weight | Converted question count (weight × 65) | Typical question shape | Recommended pace |

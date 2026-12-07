@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="tw11vpc dw11vpc">
+<title id="tw11vpc">SageMaker training job in a private subnet using VPC endpoints</title>
+<desc id="dw11vpc">A training job runs in a private subnet inside a VPC. S3 is reached through a gateway endpoint that adds a route-table entry. SageMaker API, ECR, CloudWatch and STS are reached through interface endpoints with private IPs. There is no route to the Internet.</desc>
+<defs><marker id="aw11vpc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="368" rx="8"/>
+<rect class="box" x="20" y="40" width="540" height="230" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="36" y="64" text-anchor="start" style="fill:#6cb6ff">VPC</text>
+<rect class="box" x="40" y="80" width="250" height="170" rx="6" stroke="#444c56"/>
+<text class="m" x="52" y="100" text-anchor="start">private subnet</text>
+<rect class="box" x="60" y="130" width="210" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="165" y="160" text-anchor="middle" style="fill:#f0a35e">Training job</text>
+<text class="m" x="165" y="180" text-anchor="middle">ENI in the subnet</text>
+<rect class="box" x="360" y="90" width="170" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="445" y="115" text-anchor="middle">Gateway endpoint</text>
+<text class="m" x="445" y="135" text-anchor="middle">route-table entry</text>
+<rect class="box" x="360" y="180" width="170" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="445" y="205" text-anchor="middle">Interface endpoint</text>
+<text class="m" x="445" y="225" text-anchor="middle">ENI + private DNS</text>
+<rect class="box" x="610" y="90" width="130" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="675" y="125" text-anchor="middle" style="fill:#8ddb8c">S3</text>
+<rect class="box" x="590" y="180" width="150" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="665" y="205" text-anchor="middle" style="fill:#8ddb8c">SageMaker API</text>
+<text class="m" x="665" y="225" text-anchor="middle">ECR · CloudWatch · STS</text>
+<path d="M270 155L358 125" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw11vpc)"/>
+<path d="M270 175L358 205" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw11vpc)"/>
+<path d="M530 120H608" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw11vpc)"/>
+<path d="M530 210H588" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw11vpc)"/>
+<rect class="box" x="40" y="290" width="200" height="40" rx="6" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="m" x="140" y="315" text-anchor="middle">✕ no route to the Internet</text>
+<path d="M165 250L150 288" stroke="#f0a35e" stroke-dasharray="5 4" fill="none"/>
+<text class="m" x="20" y="356" text-anchor="start">Network isolation also blocks the container's own outbound calls; the platform still fetches input and uploads artifacts.</text>
+</svg>
