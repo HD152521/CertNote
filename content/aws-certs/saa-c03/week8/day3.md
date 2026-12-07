@@ -134,6 +134,8 @@ User Pool의 또 다른 강력한 기능이 **Lambda Triggers** 다. 로그인 �
 | Custom Auth | 비밀번호 없는 인증 흐름 | passwordless, magic link, OTP |
 | Migrate User | 기존 시스템에서 점진 이동 | 옛 DB에서 비밀번호 검증 후 Cognito로 이전 |
 
+![가입 때는 PreSignUp 과 PostConfirmation, 로그인 때는 PreAuthentication·PostAuthentication·PreTokenGeneration 이 차례로 실행되고, 풀에 없는 사용자는 UserMigration 이 옛 디렉터리를 확인해 만들어 주는 트리거 위치](/diagrams/saa-c03-w8-lambda-triggers.svg)
+
 ```python
 # PreSignUp Lambda: 회사 도메인 이메일만 허용
 def lambda_handler(event, context):

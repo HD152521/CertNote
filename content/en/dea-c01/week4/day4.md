@@ -117,6 +117,8 @@ In the main text we saw only BACKWARD, FORWARD, and FULL, but there are actually
 - **When `_ALL` is needed**: If you replay a stream from a past point, records from several versions back come in mixed together. BACKWARD, which compares only the previous version, does not guarantee compatibility between v1 and v3. For long-retention streams or topics that are reprocessed often, the `_ALL` family is the right fit.
 - **NONE and DISABLED are opposites.** NONE accepts any version without checking, while DISABLED locks the schema so no new versions can be added to it.
 
+![BACKWARD lets a consumer on the new schema read old data so consumers upgrade first; FORWARD lets a consumer on the old schema read new data so producers upgrade first](/diagrams/dea-c01-w4-compat-backward-forward.svg)
+
 Assume an Avro schema consists of name (required), email (required), and phone number (optional).
 
 | Change | BACKWARD | FORWARD | Reason |

@@ -113,6 +113,8 @@ Guardrails 가 막아주는 것들:
 
 Agent 는 "추론(reasoning) + 도구 사용(tool use)"을 결합한 구조다. 모델이 "지금 무엇을 해야 하는지" 판단하고, 필요한 도구(API)를 골라 호출하고, 그 결과를 보고 다음 행동을 결정한다. Knowledge Bases 가 "읽기(검색)"라면 Agents 는 "행동(실행)"까지 한다. 시험에서 "모델이 단순 답변을 넘어 여러 단계로 실제 업무를 수행해야 한다"면 Agents 가 정답이다.
 
+![요청을 받은 파운데이션 모델이 다음 단계를 추론해 API·Lambda 액션을 호출하거나 지식 기반을 조회하고, 그 결과(관찰)를 다시 모델에 넣는 과정을 응답이 나올 때까지 반복한다](/diagrams/aif-c01-w4-agent-loop.svg)
+
 이름이 바뀌는 중이라는 점을 알아 둔다.
 
 - 기존 Bedrock Agents 는 현재 **Amazon Bedrock Agents Classic** 으로 불리며 신규 고객에게는 열려 있지 않다. AWS 는 후속으로 **Amazon Bedrock AgentCore** 를 안내한다.

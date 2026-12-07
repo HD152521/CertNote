@@ -170,6 +170,8 @@ You do not need to memorize the document syntax; holding on to the three points 
 [Both allow and deny]    → deny (explicit deny takes precedence)
 ```
 
+![With no policy the default is deny, with an Allow policy the action is allowed, and when an Allow and an explicit Deny both apply the Deny wins](/diagrams/clf-c02-w4-policy-evaluation.svg)
+
 ### Why Use Groups?
 
 With three users, it is fine to give permissions one person at a time. With thirty, the story changes. Suppose you attached the same permissions separately to each of 12 developers. When the whole development team needs a new permission, you have to repeat the same job 12 times, and if you miss one person, the "Why does it only fail for me?" begins. Conversely, if you attach a single policy to the **"Developers" group, a change is done in one step**, and a new team member only needs to be added to the group.

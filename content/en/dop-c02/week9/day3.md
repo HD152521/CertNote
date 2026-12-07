@@ -118,6 +118,8 @@ How does the application fetch AppConfig configuration? The simplest way is to c
 
 The **AppConfig Lambda Extension** solves this problem elegantly. When you attach the Extension as a Lambda layer, a small sidecar process starts next to the function that **polls AppConfig periodically in the background and caches the latest value**. The function code fetches the cached value not from external AppConfig but from `http://localhost:2772` inside the same execution environment.
 
+![The Lambda function code reads configuration from the AppConfig extension on localhost:2772, which serves it from a local cache and calls AppConfig only on a cache miss or once the poll interval has elapsed](/diagrams/dop-c02-w9-appconfig-lambda-extension.svg)
+
 ```yaml
 Resources:
   MyFn:

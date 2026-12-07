@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t4 d4">
+<title id="t4">SigV4 signing steps</title>
+<desc id="d4">The request is arranged into a canonical request, which is hashed into a string to sign. A signing key is derived from the secret access key through chained HMAC-SHA256 on date, Region, service and aws4_request. The signature is HMAC-SHA256 of the string to sign with that key, and is added to the Authorization header or the query string.</desc>
+<defs><marker id="sg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .c{fill:#adbac7;font:500 12px ui-monospace, Consolas, monospace}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#sg-a)}
+  .n{fill:#6cb6ff;font:700 13px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="308" rx="8"/>
+<rect class="box" x="15" y="30" width="160" height="116" rx="8" stroke="#8ddb8c"/>
+<text class="n" x="29" y="54">1</text><text class="t" x="48" y="54">Canonical request</text>
+<text class="m" x="29" y="80">method, URI, query</text><text class="m" x="29" y="98">headers, signed headers</text><text class="m" x="29" y="116">payload hash</text>
+<rect class="box" x="205" y="30" width="160" height="116" rx="8" stroke="#8ddb8c"/>
+<text class="n" x="219" y="54">2</text><text class="t" x="238" y="54">String to sign</text>
+<text class="c" x="219" y="80">AWS4-HMAC-SHA256</text><text class="m" x="219" y="98">date, credential scope</text><text class="m" x="219" y="116">hash of request</text>
+<rect class="box" x="395" y="30" width="160" height="116" rx="8" stroke="#f0a35e"/>
+<text class="n" x="409" y="54">4</text><text class="t" x="428" y="54">Signature</text>
+<text class="c" x="409" y="84">HMAC-SHA256</text><text class="m" x="409" y="104">key = signing key</text><text class="m" x="409" y="122">data = string to sign</text>
+<rect class="box" x="585" y="30" width="160" height="116" rx="8" stroke="#6cb6ff"/>
+<text class="n" x="599" y="54">5</text><text class="t" x="618" y="54">Add to request</text>
+<text class="c" x="599" y="84">Authorization</text><text class="m" x="599" y="104">header, or</text><text class="m" x="599" y="122">query string (presigned)</text>
+<rect class="box" x="205" y="196" width="350" height="92" rx="8" stroke="#f0a35e"/>
+<text class="n" x="219" y="220">3</text><text class="t" x="238" y="220">Derive signing key (chained HMAC-SHA256)</text>
+<text class="c" x="219" y="246">"AWS4"+secret → date → Region</text><text class="c" x="219" y="268">→ service → "aws4_request"</text>
+<path class="go" d="M175 88 H203"/><path class="go" d="M365 88 H393"/><path class="go" d="M555 88 H583"/>
+<path class="go" d="M475 196 V148"/>
+</svg>

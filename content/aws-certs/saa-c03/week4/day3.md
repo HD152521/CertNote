@@ -45,6 +45,8 @@ S3 요청이 들어오면 AWS는 아래 요소들을 함께 종합해 접근 허
    → KMS 키에 접근 권한이 있는지
 ```
 
+![SCP·VPC 엔드포인트 정책·Block Public Access 는 접근을 제한만 하고, IAM 정책과 버킷 정책이 Allow 를 주며, 어느 계층의 명시적 Deny 든 거부로 이어지는 S3 접근 평가 계층](/diagrams/saa-c03-w4-access-eval.svg)
+
 핵심 평가 원칙: **어느 계층이든 명시적 Deny가 있으면 즉시 거부**. Deny가 없을 때, 같은 계정에서는 IAM 정책 또는 리소스 기반 정책(버킷 정책 등) 중 하나의 Allow면 충분하다. SCP·Permissions Boundary·VPC Endpoint 정책은 Allow를 부여하지 않고 허용 범위의 상한만 정한다.
 
 교차 계정 접근의 경우 두 계층이 모두 필요하다. 계정 A의 EC2가 계정 B의 S3 버킷에 접근하려면, 계정 A의 IAM 역할이 s3:GetObject를 허용하고, 계정 B의 버킷 정책이 계정 A의 역할을 신뢰해야 한다. 어느 하나만 있으면 안 된다.

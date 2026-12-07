@@ -8,6 +8,8 @@
 
 AWS의 마이그레이션 전략은 **7R**로 정리된다 — Retire(폐기), Retain(유지), Relocate(이전), Rehost(재호스팅), Repurchase(재구매), Replatform(재플랫폼), Refactor(재설계). 이 순서가 중요한 건, 가장 좋은 마이그레이션이 종종 **아예 옮기지 않는 것**이기 때문이다. 더 이상 쓰지 않는 시스템은 Retire하고, 규제·기술 제약으로 온프레에 남겨야 할 건 Retain한다. 옮긴다면 가장 단순한 Rehost(lift-and-shift, 그대로 들어 옮기기)부터 시작해, 약간 손보는 Replatform(예: DB를 관리형 RDS로), 전면 재작성하는 Refactor로 갈수록 노력과 위험이 커진다.
 
+![Retire·Retain 은 옮기지 않는 선택이고, Rehost·Replatform·Refactor 로 갈수록 애플리케이션 변경이 커지며, Relocate 와 Repurchase 는 다른 이전 방식인 7R 전략](/diagrams/saa-c03-w11-7r.svg)
+
 7R은 소프트웨어 진화에서 **기술 부채(technical debt)**를 다루는 의사결정 프레임이다. lift-and-shift(Rehost)는 부채를 그대로 들고 클라우드로 옮기는 것 — 빠르지만 비효율을 함께 가져온다. Refactor는 부채를 갚으며 옮기는 것 — 클라우드 네이티브의 이점(서버리스·관리형·자동 확장)을 얻지만 비싸고 위험하다. 현실의 대규모 마이그레이션은 거의 **단계적 접근**을 쓴다 — 먼저 Rehost로 데이터센터를 빠르게 비우고(시간·계약 압박 해소), 클라우드에 올라온 뒤 가치가 큰 시스템부터 점진적으로 Refactor한다. "한 번에 완벽하게"보다 "일단 옮기고 반복 개선"이 위험을 줄이는 진화적 전략이다. SAA는 보통 "다운타임 최소 + 노력 최소"라는 조건으로 Rehost·Replatform 쪽을 정답으로 낸다.
 
 ## DMS: 다운타임이라는 적을 CDC로 무력화한다

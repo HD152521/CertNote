@@ -209,6 +209,8 @@ On the application side:
   - The next connection uses the new password as soon as it changes
 ```
 
+![The Secrets Manager rotation Lambda runs createSecret, setSecret, testSecret and finishSecret to build and test an AWSPENDING value and then move the AWSCURRENT label](/diagrams/dva-c02-w7-secret-rotation.svg)
+
 Since MySQL 8.0, MySQL provides a feature that lets one user hold two passwords at the same time (`ALTER USER ... IDENTIFIED BY ... RETAIN CURRENT PASSWORD`), and Secrets Manager rotation uses this feature. While the two passwords briefly coexist, existing connections are not dropped, and new connections connect with the new password. This is the technical basis of "zero-downtime rotation." If you use RDS Proxy as well, the Proxy automatically fetches the new password and refreshes backend connections, so the application code does not even need password-fetching logic.
 
 ## CloudWatch Logs Integration and Auditing

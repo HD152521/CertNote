@@ -110,6 +110,8 @@ sudo python3 aws-replication-installer-init.py \
 
 ## MGN 단계별 분해: Replication → Test Cutover → Cutover
 
+![MGN 소스 서버는 Not ready, Ready for testing, Test in progress, Ready for cutover, Cutover in progress, Cutover complete 여섯 상태를 차례로 지나가며 각 상태가 초기 동기화·연속 복제·테스트·컷오버 단계에 대응한다](/diagrams/sap-c02-w6-mgn-lifecycle-states.svg)
+
 ### 단계 1: Initial Sync (초기 동기화)
 
 Agent 등록 후 즉시 시작된다. Staging Area(t3.small EC2 + 원본 디스크 크기 EBS)가 자동 생성된다.

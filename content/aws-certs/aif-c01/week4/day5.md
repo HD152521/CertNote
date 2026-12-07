@@ -153,6 +153,8 @@ AWS AI/ML 서비스는 "추상화 수준"에 따라 3계층으로 나눠 보면 
 - **이미지 검수**: Rekognition(부적절 콘텐츠 탐지) → 사람 검토(애매한 경우만).
 - **문서 자동화**: Textract(추출) → Comprehend(개체·PII 분석) → 후속 처리.
 
+![콜센터 분석은 음성을 Transcribe 로 글로 바꿔 Comprehend 로 분석하고, 간이 통역은 Transcribe, Translate, Polly 를 잇고, 문서 자동화는 Textract 로 추출한 글을 Comprehend 로 분석하는 세 가지 서비스 결합 예](/diagrams/aif-c01-w4-service-pipelines.svg)
+
 파이프라인 문제는 **앞 단계의 출력이 뒤 단계의 입력 형식과 맞는가**만 보면 풀린다. Comprehend 는 글을 받으므로 앞에는 글을 내놓는 Transcribe 나 Textract 가 와야 한다. Polly 는 글을 받아 소리를 내므로 맨 끝에 온다.
 
 가상의 사례로, 한 보험사는 청구서 처리에 Textract 로 양식을 추출하고, Comprehend 로 민감정보(PII)를 식별해 마스킹한 뒤, 자동 입력 시스템에 넘기는 파이프라인을 구축했다. 단일 서비스가 아니라 여러 AI 서비스를 **레고처럼 조립**한 것이 핵심이다. 시험에서 "여러 단계를 거치는 처리"가 나오면 이런 결합을 떠올리면 된다.

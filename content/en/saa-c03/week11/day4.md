@@ -8,6 +8,8 @@ This article starts from the big picture of migration strategy (the 7 Rs), then 
 
 AWS's migration strategy is organized as the **7 Rs** — Retire, Retain, Relocate, Rehost, Repurchase, Replatform, Refactor. This order matters because the best migration is often **not moving at all**. Systems no longer in use should be Retired, and those that must stay on-prem for regulatory or technical reasons should be Retained. If you do move, start with the simplest Rehost (lift-and-shift, move it as-is), and effort and risk grow as you go to lightly-tweaked Replatform (e.g., DB to managed RDS) and fully-rewritten Refactor.
 
+![Retire and Retain mean not migrating, Rehost, Replatform and Refactor involve increasing change to the application, and Relocate and Repurchase are other ways to move](/diagrams/saa-c03-w11-7r.svg)
+
 > 💡 **Related theory**: The 7 Rs are a decision frame for handling **technical debt** in software evolution. Lift-and-shift (Rehost) moves the debt to the cloud as-is — fast, but it brings the inefficiency along. Refactor moves while paying down the debt — you gain cloud-native benefits (serverless, managed, auto-scaling) but it's expensive and risky. Real large-scale migrations almost always use a **phased approach** — first Rehost to quickly empty the data center (relieving time/contract pressure), then progressively Refactor the highest-value systems once they're in the cloud. "Move first and iterate" beats "perfect in one shot" as an evolutionary strategy that reduces risk. The SAA usually makes Rehost/Replatform the correct answer under the conditions "minimum downtime + minimum effort."
 
 ## DMS: Neutralizing the Enemy Called Downtime with CDC

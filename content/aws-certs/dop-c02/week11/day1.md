@@ -146,6 +146,8 @@ Lambda는 X-Ray와 자동 통합되어 별도 설정이 없지만, EC2·ECS·EKS
 - EC2: systemd 서비스
 - EKS: **DaemonSet**(노드마다 하나)
 
+![애플리케이션의 X-Ray SDK가 UDP로 로컬 X-Ray Daemon에 segment를 던지면 Daemon이 모아 배치로 X-Ray 서비스에 전송하고 Daemon은 ECS 사이드카, EC2 systemd, EKS DaemonSet으로 실행된다](/diagrams/dop-c02-w11-xray-daemon-path.svg)
+
 왜 이 간접층을 두는가? Dapper의 "low overhead" 목표 때문이다. 애플리케이션이 매 호출마다 X-Ray API를 동기로 부르면 네트워크 왕복이 본 요청에 더해진다. UDP로 던지면 fire-and-forget이라 애플리케이션은 응답을 기다리지 않고, Daemon이 비동기로 배치 전송·재시도·버퍼링을 떠맡는다. 이는 로깅에서 애플리케이션이 직접 원격 전송하지 않고 로컬 에이전트(Fluent Bit)에 던지는 패턴과 똑같다.
 
 > 애플리케이션과 텔레메트리 백엔드 사이에 로컬 에이전트를 두는 이 패턴은 **사이드카 패턴**(sidecar pattern)의 전형이다. 관심사 분리 — 애플리케이션은 "텔레메트리를 던지는" 책임만 지고, "배치·재시도·압축·인증·라우팅"은 사이드카가 진다. UDP를 쓰는 이유는 **추적 데이터의 손실 허용성**이다. trace는 통계적 표본이라 일부를 잃어도 전체 그림이 크게 흔들리지 않으므로, 신뢰성(TCP)보다 낮은 오버헤드(UDP)를 택한다. 반대로 결제 트랜잭션이라면 절대 UDP를 쓰지 않는다. "데이터의 가치 대비 손실 허용도가 전송 프로토콜을 결정한다"는 일반 원리의 사례다.

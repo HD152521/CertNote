@@ -80,6 +80,8 @@ RISC vs CISC 논쟁은 1980년대부터 이어졌다. ARM은 RISC 설계 원칙(
 
 **Savings Plans(SP)**는 "시간당 최소 $X를 쓰겠다"는 지출 약정이다. 인스턴스 타입이 아니라 지출액에 약정하므로 유연성이 훨씬 높다. Compute SP는 패밀리·리전·OS·테너시까지 자유롭게 바꿀 수 있다. EC2 Instance SP는 리전과 패밀리를 고정하되 크기(large/xlarge 등)는 자유다.
 
+![Standard RI 에서 Compute Savings Plans 로 갈수록 약정 단위가 인스턴스 구성에서 시간당 금액으로 옮겨 가며 바꿀 수 있는 범위가 넓어지는 유연성 순서](/diagrams/saa-c03-w3-purchase-options-map.svg)
+
 수학적으로 볼 때, 3년 All Upfront Compute SP의 할인율은 ~66%, 3년 Standard RI는 ~72%다. 그러나 RI가 6%포인트 더 유리하려면 3년 내내 **동일 인스턴스 타입을 유지**해야 한다. 클라우드 세계에서 그 확신이 있다면 RI, 없다면 SP가 더 현명하다.
 
 이 선택은 옵션 프라이싱 이론의 유연성 프리미엄(flexibility premium)과 동일 구조다. Compute SP는 Black-Scholes 모델에서 넓은 행사 가능 범위를 가진 옵션처럼 유연성이 높아 프리미엄(할인율 포기)을 낸다. RI는 특정 조건에서만 행사 가능한 유럽형 옵션처럼 조건부 할인이 더 크다.

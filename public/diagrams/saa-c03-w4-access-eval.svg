@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 378" width="760" height="378" role="img" aria-labelledby="t24 d24">
+<title id="t24">How layers combine when S3 decides a request</title>
+<desc id="d24">Guardrails such as SCP, VPC endpoint policy and Block Public Access only limit access. Grants come from the IAM identity policy and the bucket policy, plus the object ACL if ACLs are enabled. With SSE-KMS the KMS key policy must also allow key use. An explicit Deny in any layer denies the request. Within one account an Allow from either the IAM or the bucket policy is enough, while cross-account access needs both sides to allow.</desc>
+<defs>
+<marker id="a24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d24x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a24)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b24)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c24)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="376" rx="8"/>
+<rect class="zone" x="24" y="36" width="224" height="214" rx="10"/><text class="s" x="136" y="60" text-anchor="middle">Guardrails</text><text class="m" x="136" y="77" text-anchor="middle">limit access, never grant</text><rect class="box" x="40" y="92" width="192" height="42" rx="8" stroke="#6cb6ff" /><text class="s" x="136" y="117" text-anchor="middle">SCP</text><rect class="box" x="40" y="144" width="192" height="42" rx="8" stroke="#6cb6ff" /><text class="s" x="136" y="169" text-anchor="middle">VPC endpoint policy</text><rect class="box" x="40" y="196" width="192" height="42" rx="8" stroke="#6cb6ff" /><text class="s" x="136" y="221" text-anchor="middle">Block Public Access</text><rect class="zone" x="268" y="36" width="224" height="214" rx="10"/><text class="s" x="380" y="60" text-anchor="middle">Grants (Allow)</text><text class="m" x="380" y="77" text-anchor="middle">IAM policy, bucket policy</text><rect class="box" x="284" y="92" width="192" height="42" rx="8" stroke="#8ddb8c" /><text class="s" x="380" y="117" text-anchor="middle">IAM identity policy</text><rect class="box" x="284" y="144" width="192" height="42" rx="8" stroke="#8ddb8c" /><text class="s" x="380" y="169" text-anchor="middle">Bucket policy</text><rect class="box" x="284" y="196" width="192" height="42" rx="8" stroke="#8ddb8c" /><text class="s" x="380" y="221" text-anchor="middle">Object ACL (if enabled)</text><rect class="zone" x="512" y="36" width="224" height="214" rx="10"/><text class="s" x="624" y="60" text-anchor="middle">SSE-KMS only</text><text class="m" x="624" y="77" text-anchor="middle">when the object uses a KMS key</text><rect class="box" x="528" y="92" width="192" height="42" rx="8" stroke="#f0a35e" /><text class="s" x="624" y="117" text-anchor="middle">KMS key policy</text><rect class="box" x="24" y="270" width="712" height="84" rx="8" stroke="#f0a35e"/><text class="o" x="44" y="296" text-anchor="start">Explicit Deny in any layer → request denied</text><text class="m" x="44" y="320" text-anchor="start">Same account: an Allow from the IAM policy or the bucket policy is enough</text><text class="m" x="44" y="340" text-anchor="start">Cross-account: both sides must allow</text>
+</svg>

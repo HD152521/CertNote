@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t2 d2">
+<title id="t2">Standard paths inside a SageMaker training container</title>
+<desc id="d2">Channel data arrives under /opt/ml/input/data/channel and hyperparameters and resource configuration under /opt/ml/input/config. The training code writes the final model to /opt/ml/model, which is uploaded to S3, a failure description to /opt/ml/output/failure, and checkpoints to /opt/ml/checkpoints, which are synced with S3.</desc>
+<defs>
+<marker id="tp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .c{fill:#adbac7;font:500 12px ui-monospace, Consolas, monospace}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#tp-a)}
+  .both{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#tp-a);marker-start:url(#tp-a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<rect x="196" y="20" width="368" height="326" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="212" y="42" style="fill:#6cb6ff">Training container</text>
+<rect class="box" x="24" y="62" width="130" height="40" rx="6" stroke="#444c56"/><text class="t" x="89" y="87" text-anchor="middle">S3 channels</text>
+<rect class="box" x="24" y="116" width="130" height="40" rx="6" stroke="#444c56"/><text class="t" x="89" y="141" text-anchor="middle">Job config</text>
+<rect class="box" x="212" y="62" width="336" height="40" rx="6" stroke="#8ddb8c"/><text class="c" x="380" y="87" text-anchor="middle">/opt/ml/input/data/&lt;channel&gt;</text>
+<rect class="box" x="212" y="116" width="336" height="40" rx="6" stroke="#8ddb8c"/><text class="c" x="380" y="141" text-anchor="middle">/opt/ml/input/config/</text>
+<text class="m" x="380" y="186" text-anchor="middle">training code reads inputs, writes outputs</text>
+<rect class="box" x="212" y="204" width="336" height="40" rx="6" stroke="#f0a35e"/><text class="c" x="380" y="229" text-anchor="middle">/opt/ml/model/</text>
+<rect class="box" x="212" y="256" width="336" height="40" rx="6" stroke="#f0a35e"/><text class="c" x="380" y="281" text-anchor="middle">/opt/ml/output/failure</text>
+<rect class="box" x="212" y="308" width="336" height="28" rx="6" stroke="#f0a35e"/><text class="c" x="380" y="327" text-anchor="middle">/opt/ml/checkpoints/</text>
+<rect class="box" x="606" y="204" width="130" height="40" rx="6" stroke="#444c56"/><text class="t" x="671" y="229" text-anchor="middle">S3 model</text>
+<rect class="box" x="606" y="256" width="130" height="40" rx="6" stroke="#444c56"/><text class="t" x="671" y="281" text-anchor="middle">Failure reason</text>
+<rect class="box" x="606" y="304" width="130" height="36" rx="6" stroke="#444c56"/><text class="t" x="671" y="327" text-anchor="middle">S3 checkpoints</text>
+<path class="go" d="M154 82 H210"/><path class="go" d="M154 136 H210"/>
+<path class="go" d="M548 224 H604"/><path class="go" d="M548 276 H604"/><path class="both" d="M548 322 H604"/>
+</svg>

@@ -124,6 +124,8 @@ SigV4 signing steps:
 5. Include it in the Authorization header, or embed it in a presigned URL's query string
 ```
 
+![SigV4 builds a string to sign from the canonical request, computes the signature with a derived signing key, and adds it to the Authorization header or query string](/diagrams/dva-c02-w1-sigv4-signing.svg)
+
 > 🔍 **Going deeper**: SigV4's 5-stage key derivation is a deliberate security design. Separating **kDate**, **kRegion**, and so on lets you create and use intermediate keys "valid only for this date, this region, this service" without exposing the SecretAccessKey. A pattern of handing such a derived key to an external service (e.g., CloudFront → Lambda@Edge) when delegating partial permissions becomes possible. The 15-minute timestamp skew limit prevents replay attacks — even if an attacker intercepts the packet, it's useless after 15 minutes. A client clock drifting off NTP is the cause of the commonly seen `SignatureDoesNotMatch` error.
 
 > 📚 **Case study**: In late 2024, AWS released **SigV4a** (Signature Version 4 Asymmetric). Based on ECDSA asymmetric signing, the same signature is simultaneously valid against multiple regional endpoints. It lets **Multi-Region Access Points** (S3) and cross-region traffic be handled in one shot without regenerating the signature per region. SigV4 was HMAC symmetric-key based, requiring a different signature per region — a limitation ECDSA resolved.

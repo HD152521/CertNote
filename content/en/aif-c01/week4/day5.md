@@ -153,6 +153,8 @@ In both practice and the exam, services are used **connected, not alone**. Repre
 - **Image review**: Rekognition (detect inappropriate content) → human review (only ambiguous cases).
 - **Document automation**: Textract (extraction) → Comprehend (entity and PII analysis) → follow-up processing.
 
+![Three example service pipelines: call center analysis (Transcribe then Comprehend), a simple interpreter (Transcribe, Translate, then Polly), and document automation (Textract then Comprehend)](/diagrams/aif-c01-w4-service-pipelines.svg)
+
 A pipeline question is solved by checking just **whether the output of the earlier step matches the input format of the later step**. Comprehend takes text, so what comes before it must be Transcribe or Textract, which output text. Polly takes text and produces sound, so it comes at the very end.
 
 As a hypothetical example, an insurance company built a pipeline for claims processing that extracts forms with Textract, identifies and masks sensitive information (PII) with Comprehend, and then passes the result to an automatic entry system. The key is that it **assembled several AI services like Lego**, not a single service. When "processing that goes through several steps" appears on the exam, recall this kind of combination.

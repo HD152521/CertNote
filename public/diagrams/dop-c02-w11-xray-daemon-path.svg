@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t6 d6">
+<title id="t6">Path of trace segments from the application through the X-Ray daemon</title>
+<desc id="d6">The application with the X-Ray SDK sends segments over UDP to a local X-Ray daemon without waiting for a response. The daemon buffers, batches and retries, then sends the batches to the X-Ray service. On ECS the daemon runs as a sidecar container, on EC2 as a systemd service and on EKS as a DaemonSet.</desc>
+<defs>
+<marker id="xrar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<style>.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xrar)}</style>
+<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<rect class="box" x="24" y="50" width="190" height="80" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="119" y="84" text-anchor="middle">Application</text><text class="m" x="119" y="106" text-anchor="middle">X-Ray SDK</text>
+<rect class="box" x="290" y="50" width="190" height="80" rx="8" stroke="#f0a35e"/>
+<text class="t" x="385" y="84" text-anchor="middle">X-Ray daemon</text><text class="m" x="385" y="106" text-anchor="middle">buffer · batch · retry</text>
+<rect class="box" x="556" y="50" width="180" height="80" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="646" y="96" text-anchor="middle">X-Ray service</text>
+<path class="go" d="M214 90 H288"/><text class="n" x="226" y="80">1</text><text class="m" x="242" y="80">UDP</text>
+<path class="go" d="M480 90 H554"/><text class="n" x="492" y="80">2</text><text class="m" x="508" y="80">batch</text>
+<text class="m" x="119" y="152" text-anchor="middle">fire-and-forget</text>
+<text class="m" x="385" y="172" text-anchor="middle">where the daemon runs</text>
+<rect class="box" x="130" y="184" width="160" height="34" rx="6" stroke="#444c56"/><text class="t" x="210" y="206" text-anchor="middle">ECS: sidecar</text>
+<rect class="box" x="300" y="184" width="160" height="34" rx="6" stroke="#444c56"/><text class="t" x="380" y="206" text-anchor="middle">EC2: systemd</text>
+<rect class="box" x="470" y="184" width="160" height="34" rx="6" stroke="#444c56"/><text class="t" x="550" y="206" text-anchor="middle">EKS: DaemonSet</text>
+</svg>

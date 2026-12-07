@@ -56,6 +56,8 @@ sm.create_endpoint(EndpointName="churn-endpoint", EndpointConfigName="churn-conf
 
 새 모델을 올릴 때 엔드포인트를 지웠다 다시 만들면 주소가 끊긴다. 올바른 절차는 **새 EndpointConfig 생성 → `update_endpoint`**다.
 
+![update_endpoint 를 호출하면 green 플릿을 띄우고 트래픽을 옮기며 베이킹 구간에서 알람을 보다가 blue 플릿을 종료하고, 알람이 울리면 blue 로 자동 롤백한다](/diagrams/mla-c01-w6-blue-green-update.svg)
+
 ```text
 [업데이트 전]  Endpoint(churn-endpoint) ──▶ Config v1 ──▶ 인스턴스 2대 (구모델)
 

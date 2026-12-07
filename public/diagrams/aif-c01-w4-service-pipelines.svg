@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="sp-t sp-d">
+<title id="sp-t">AWS AI service pipelines</title>
+<desc id="sp-d">Three chains of AWS AI services. Call center analysis: audio to Transcribe to Comprehend to insights. Simple interpreter: audio to Transcribe to Translate to Polly to audio. Document automation: document scan to Textract to Comprehend to insights.</desc>
+<defs><marker id="sp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}.m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}.box{fill:#2d333b;stroke-width:1.5}.ar{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#sp-a)}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="m" x="20" y="28">Call center analysis</text>
+<rect class="box" x="20" y="38" width="120" height="52" rx="8" stroke="#444c56"/><text class="t" x="80" y="69" text-anchor="middle">Audio</text>
+<path class="ar" d="M140 64 H166"/>
+<rect class="box" x="170" y="38" width="120" height="52" rx="8" stroke="#6cb6ff"/><text class="t" x="230" y="69" text-anchor="middle">Transcribe</text>
+<path class="ar" d="M290 64 H316"/>
+<rect class="box" x="320" y="38" width="120" height="52" rx="8" stroke="#6cb6ff"/><text class="t" x="380" y="69" text-anchor="middle">Comprehend</text>
+<path class="ar" d="M440 64 H466"/>
+<rect class="box" x="470" y="38" width="120" height="52" rx="8" stroke="#8ddb8c"/><text class="t" x="530" y="61" text-anchor="middle">Insights</text><text class="m" x="530" y="79" text-anchor="middle">sentiment, entities</text>
+<text class="m" x="20" y="122">Simple interpreter</text>
+<rect class="box" x="20" y="132" width="120" height="52" rx="8" stroke="#444c56"/><text class="t" x="80" y="163" text-anchor="middle">Audio</text>
+<path class="ar" d="M140 158 H166"/>
+<rect class="box" x="170" y="132" width="120" height="52" rx="8" stroke="#6cb6ff"/><text class="t" x="230" y="163" text-anchor="middle">Transcribe</text>
+<path class="ar" d="M290 158 H316"/>
+<rect class="box" x="320" y="132" width="120" height="52" rx="8" stroke="#6cb6ff"/><text class="t" x="380" y="163" text-anchor="middle">Translate</text>
+<path class="ar" d="M440 158 H466"/>
+<rect class="box" x="470" y="132" width="120" height="52" rx="8" stroke="#6cb6ff"/><text class="t" x="530" y="163" text-anchor="middle">Polly</text>
+<path class="ar" d="M590 158 H616"/>
+<rect class="box" x="620" y="132" width="120" height="52" rx="8" stroke="#8ddb8c"/><text class="t" x="680" y="163" text-anchor="middle">Audio</text>
+<text class="m" x="20" y="216">Document automation</text>
+<rect class="box" x="20" y="226" width="120" height="52" rx="8" stroke="#444c56"/><text class="t" x="80" y="257" text-anchor="middle">Document scan</text>
+<path class="ar" d="M140 252 H166"/>
+<rect class="box" x="170" y="226" width="120" height="52" rx="8" stroke="#6cb6ff"/><text class="t" x="230" y="257" text-anchor="middle">Textract</text>
+<path class="ar" d="M290 252 H316"/>
+<rect class="box" x="320" y="226" width="120" height="52" rx="8" stroke="#6cb6ff"/><text class="t" x="380" y="257" text-anchor="middle">Comprehend</text>
+<path class="ar" d="M440 252 H466"/>
+<rect class="box" x="470" y="226" width="120" height="52" rx="8" stroke="#8ddb8c"/><text class="t" x="530" y="249" text-anchor="middle">Insights</text><text class="m" x="530" y="267" text-anchor="middle">PII, entities</text>
+</svg>

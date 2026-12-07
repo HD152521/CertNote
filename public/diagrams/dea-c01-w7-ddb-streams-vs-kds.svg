@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="dsk-t dsk-d">
+<title id="dsk-t">DynamoDB Streams versus Kinesis Data Streams for DynamoDB</title>
+<desc id="dsk-d">A DynamoDB table can feed both change streams at once. DynamoDB Streams keeps records 24 hours, allows up to 2 consumers per shard, has no duplicates and keeps per-item order, and is processed by Lambda or the KCL adapter. Kinesis Data Streams keeps up to 1 year, allows up to 5 consumers per shard or 20 with enhanced fan-out, may show duplicates, orders by timestamp, and is processed by Lambda, Flink, Firehose or Glue.</desc>
+<defs>
+<marker id="dsk-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="dsk-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 13px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="398" rx="8"/>
+<rect class="box" x="290" y="16" width="180" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="380" y="41" text-anchor="middle">DynamoDB table</text>
+<path d="M340 58 L260 86" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#dsk-a)"/>
+<path d="M420 58 L500 86" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#dsk-b)"/>
+<text class="m" x="380" y="76" text-anchor="middle">both can be on</text>
+<rect class="box" x="160" y="90" width="270" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="295" y="115" text-anchor="middle" style="fill:#6cb6ff">DynamoDB Streams</text>
+<rect class="box" x="440" y="90" width="300" height="40" rx="6" stroke="#f0a35e"/><text class="t" x="590" y="115" text-anchor="middle" style="fill:#f0a35e">Kinesis Data Streams</text>
+<g class="m">
+<text x="24" y="170">Retention</text><text x="24" y="218">Consumers / shard</text><text x="24" y="266">Duplicates</text><text x="24" y="314">Order</text><text x="24" y="362">Processing</text>
+</g>
+<g stroke="#373e47"><path d="M20 144H740"/><path d="M20 192H740"/><path d="M20 240H740"/><path d="M20 288H740"/><path d="M20 336H740"/></g>
+<g class="t" text-anchor="middle">
+<text x="295" y="170">24 hours</text><text x="590" y="170">up to 1 year</text>
+<text x="295" y="218">up to 2</text><text x="590" y="218">up to 5 (20 with EFO)</text>
+<text x="295" y="266">none</text><text x="590" y="266">may occur</text>
+<text x="295" y="314">per-item sequence</text><text x="590" y="314">by record timestamp</text>
+<text x="295" y="362">Lambda · KCL adapter</text><text x="590" y="362">Lambda · Flink · Firehose · Glue</text>
+</g>
+</svg>

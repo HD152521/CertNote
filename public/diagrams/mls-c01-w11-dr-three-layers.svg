@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t3 d3">
+<title id="t3">Disaster recovery for ML: data, model, endpoint</title>
+<desc id="d3">Three assets to protect and restore in order. Data is protected with S3 cross-Region replication, which needs versioning on both buckets, plus versioning and Object Lock. The model artifact is kept with S3 versions copied to another Region and tracked in Model Registry. The endpoint is recreated from infrastructure as code such as CloudFormation.</desc>
+<defs><marker id="dr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .c{fill:#adbac7;font:500 12px ui-monospace, Consolas, monospace}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#dr-a)}
+  .n{fill:#6cb6ff;font:700 13px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="30" width="206" height="226" rx="8" stroke="#8ddb8c"/>
+<text class="n" x="36" y="56">1</text><text class="t" x="56" y="56" style="fill:#8ddb8c">Data</text>
+<text class="c" x="36" y="92">S3 CRR</text><text class="m" x="36" y="112">versioning on source</text><text class="m" x="36" y="130">and destination bucket</text>
+<text class="c" x="36" y="166">S3 Versioning</text><text class="c" x="36" y="198">S3 Object Lock</text>
+<rect class="box" x="276" y="30" width="206" height="226" rx="8" stroke="#f0a35e"/>
+<text class="n" x="292" y="56">2</text><text class="t" x="312" y="56" style="fill:#f0a35e">Model artifact</text>
+<text class="c" x="292" y="92">S3 Versioning</text><text class="m" x="292" y="112">copy to another Region</text>
+<text class="c" x="292" y="166">Model Registry</text><text class="m" x="292" y="186">which version to restore</text>
+<rect class="box" x="532" y="30" width="206" height="226" rx="8" stroke="#6cb6ff"/>
+<text class="n" x="548" y="56">3</text><text class="t" x="568" y="56" style="fill:#6cb6ff">Endpoint</text>
+<text class="c" x="548" y="92">IaC: CloudFormation</text><text class="m" x="548" y="112">recreate from code</text>
+<text class="m" x="548" y="148">other Region or account</text>
+<path class="go" d="M226 143 H274"/><path class="go" d="M482 143 H530"/>
+</svg>

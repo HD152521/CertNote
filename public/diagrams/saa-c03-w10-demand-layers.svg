@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t28 d28">
+<title id="t28">Demand layers and the pricing model that fits each layer</title>
+<desc id="d28">A usage-over-time chart split into layers: the steady base usage fits a Savings Plans commitment, flexible interruptible work fits Spot instances, and short unpredictable spikes are left to On-Demand, which has no commitment.</desc>
+<defs>
+<marker id="a28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="b28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="c28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="d28x" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .o{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .g{fill:#8ddb8c;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .b{fill:#6cb6ff;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .zone{fill:none;stroke:#444c56;stroke-width:1.2;stroke-dasharray:5 4}
+  .ln{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#a28)}
+  .lo{stroke:#f0a35e;stroke-width:1.6;fill:none;marker-end:url(#b28)}
+  .lb{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#c28)}
+  .dash{stroke-dasharray:5 4}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<path d="M60 40 V250 H500" stroke="#768390" stroke-width="1.4" fill="none"/><text class="m" x="60" y="30" text-anchor="start">usage</text><text class="m" x="500" y="268" text-anchor="end">time</text><rect x="61" y="190" width="438" height="60" fill="#6cb6ff" fill-opacity="0.32" stroke="#6cb6ff" stroke-width="1.4"/><rect x="61" y="150" width="438" height="40" fill="#8ddb8c" fill-opacity="0.28" stroke="#8ddb8c" stroke-width="1.4" stroke-dasharray="5 4"/><path d="M61 150 L120 150 L150 70 L200 70 L225 150 L300 150 L330 100 L370 100 L395 150 L440 150 L465 60 L499 60 L499 150 Z" fill="#f0a35e" fill-opacity="0.32" stroke="#f0a35e" stroke-width="1.4"/><text class="m" x="280" y="225" text-anchor="middle">steady base usage</text><text class="m" x="280" y="175" text-anchor="middle">flexible, interruptible work</text><text class="m" x="175" y="112" text-anchor="middle">spikes</text><rect x="530" y="190" width="16" height="16" rx="3" fill="#6cb6ff" fill-opacity="0.5" stroke="#6cb6ff"/><text class="s" x="554" y="203" text-anchor="start">Savings Plans</text><text class="m" x="554" y="222" text-anchor="start">commit to steady usage</text><rect x="530" y="120" width="16" height="16" rx="3" fill="#8ddb8c" fill-opacity="0.5" stroke="#8ddb8c"/><text class="s" x="554" y="133" text-anchor="start">Spot</text><text class="m" x="554" y="152" text-anchor="start">spare capacity, interruptible</text><rect x="530" y="50" width="16" height="16" rx="3" fill="#f0a35e" fill-opacity="0.5" stroke="#f0a35e"/><text class="s" x="554" y="63" text-anchor="start">On-Demand</text><text class="m" x="554" y="82" text-anchor="start">no commitment, covers spikes</text>
+</svg>

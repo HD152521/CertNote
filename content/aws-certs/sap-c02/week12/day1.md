@@ -60,6 +60,8 @@ Convertible RI의 "교환(exchange)"은 환불이 아니라 **동등 가치 이�
 4. On-Demand 청구 (남은 사용량)
 ```
 
+![매시간 사용량은 EC2 RI, EC2 Instance Savings Plans, Compute Savings Plans 순으로 할인이 적용되고 남은 사용량만 On-Demand로 청구되며 Savings Plans 안에서는 절감률이 높은 사용분부터 매칭된다](/diagrams/sap-c02-w12-sp-ri-application-order.svg)
+
 핵심 원리는 **"가장 구체적이고 좁은 약정이 먼저 소진된다"**는 것이다. RI는 특정 인스턴스에 묶여 있어 다른 데 못 쓰니 먼저 적용하고, SP는 더 유연하니 나중에 적용해 낭비를 막는다. SP 내부에서도 "할인율이 가장 높은 사용분부터" 매칭해 고객 혜택을 최대화한다(시간당 약정 금액을 가장 비싼 On-Demand 사용분 절감에 먼저 쓰는 식).
 
 > ⚠️ **함정**: "RI와 SP를 둘 다 충분히 샀는데 SP 활용률(utilization)이 100%가 안 된다"는 시나리오. 원인은 RI가 먼저 사용량을 흡수해서 SP가 매칭할 사용량이 부족해진 것이다. RI를 과도하게 사면 SP와 충돌해 SP가 놀게 된다. 정답 방향은 "RI를 줄이거나, 신규 약정은 RI 대신 SP로 통일"이다. 시험에서 "SP utilization이 낮다 → 더 많은 워크로드를 약정 대상으로 끌어와야 한다"가 아니라 "기존 RI가 사용량을 선점하고 있다"를 의심하는 게 Pro 수준의 사고다.

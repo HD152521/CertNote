@@ -20,6 +20,8 @@ PHI 보호의 한 축은 **비식별화(de-identification)**다. HIPAA는 두 �
 
 GovCloud의 핵심 특성은 **ITAR(국제무기거래규정)·EAR 준수를 위한 인력 제한**이다 — GovCloud는 **미국 시민권자·영주권자만이 운영·접근**하며, 별도 자격증명·별도 콘솔·별도 리전(us-gov-west-1·us-gov-east-1)을 쓴다. 이는 NIST SP 800-53의 High 베이스라인과 DoD SRG(IL2~5)를 충족하기 위함이다. 일반 AWS 파티션(aws)과 GovCloud 파티션(aws-us-gov)은 ARN의 파티션 식별자부터 다르고, IAM·계정이 완전히 분리된다. 그래서 일반 리전과 GovCloud 간에는 직접 연결이 안 되고 별도로 관리해야 한다. 시험에서 "FedRAMP High·DoD·미국 시민 운영"이 보이면 GovCloud, "FedRAMP Moderate"는 일반 상용 리전에서도 다수 서비스가 인증되어 있어 GovCloud가 꼭 필요하진 않을 수 있다.
 
+![일반 AWS 파티션(aws)과 GovCloud 파티션(aws-us-gov)은 리전과 자격증명이 따로 있고 서로의 자격증명이 상대편에서 통하지 않는다](/diagrams/sap-c02-w15-govcloud-isolation.svg)
+
 | 요구 | 충분한 환경 |
 |------|------------|
 | **HIPAA만** | 일반 상용 리전 + HIPAA Eligible 서비스 + BAA |

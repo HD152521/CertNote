@@ -221,6 +221,8 @@ ap-northeast-2 table ←→ us-east-1 table ←→ eu-west-1 table
 Synchronized to all Regions with eventual consistency
 ```
 
+![Global Tables keep a read-write replica in each Region and replicate asynchronously; concurrent writes resolve to the last writer, and a strongly consistent read is latest only for items last updated in the same Region](/diagrams/dva-c02-w6-global-tables.svg)
+
 Global Tables requirements: ① DynamoDB Streams must be enabled, ② on-demand or identical provisioned capacity.
 
 Conflict resolution: if the same item is modified in two Regions at the same time, it is resolved with **Last Writer Wins**. The write with the most recent timestamp becomes the final value.

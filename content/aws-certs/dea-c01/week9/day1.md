@@ -168,6 +168,8 @@ aws lakeformation grant-permissions \
 | S3 버킷 정책 | 버킷에 상대 계정 주체를 허용 | 세분화가 안 된다. 상대 계정의 자격 증명 정책도 필요 |
 | 역할 위임(AssumeRole) | 신뢰 정책으로 외부 계정이 역할을 맡게 함 | 역할의 권한 정책과 상대 쪽의 `sts:AssumeRole` 권한이 모두 필요 |
 
+![Lake Formation 권한 부여가 AWS RAM 으로 공유되고, 받는 계정은 리소스 링크를 만들어 Athena·Redshift Spectrum 으로 조회한 뒤 자기 사용자에게 다시 부여한다](/diagrams/dea-c01-w9-cross-account-share.svg)
+
 ```json
 {
   "Effect": "Allow",

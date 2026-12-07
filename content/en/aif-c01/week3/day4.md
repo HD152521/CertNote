@@ -50,6 +50,8 @@ Ways to address bias:
 | Classification, extraction—tasks needing consistency | Disadvantage (hard to reproduce, testing difficult) |
 | Regulated, audited decisions | Risk (different decisions for same input = accountability issue) |
 
+![For the same prompt, a low temperature makes the next-token distribution steep so one token dominates (more deterministic), while a high temperature flattens it so less likely tokens are chosen more often (more random)](/diagrams/aif-c01-w3-nondeterminism.svg)
+
 To reduce non-determinism, lower temperature (close to 0) and narrow Top-P/Top-K. But complete determinism isn't guaranteed, so for areas where 100% reproducibility is essential, it's safer not to rely on generative AI alone.
 
 > ⚠️ **Trap**: It's easy to assume "setting temperature to 0 means always the same answer." In practice, even with the same model and settings, infrastructure, version, and internal implementation can cause subtle variations. So for scenarios where "determinism is critical," it's safer not to use generative AI output directly as final decision but include a validation step or rule-based logic.

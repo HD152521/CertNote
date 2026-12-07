@@ -65,6 +65,8 @@ KMS에는 다른 AWS 서비스에 없는 독특한 권한 규칙이 있다. **�
 
 KMS 권한 평가는 Key Policy → IAM Policy → Grant → Encryption Context 순으로 누적 검토된다. 정확히는 "Key Policy가 IAM을 신뢰하도록 위임했는가"가 먼저 결정되고, 위임됐으면 IAM/Grant 중 하나라도 허용하면 통과한다. 단, 어느 단계든 명시적 Deny가 있으면 즉시 거부된다 — 이건 IAM 전체에 공통인 "explicit deny wins" 원칙이다. Grant는 Key Policy 수정 없이 임시 권한을 주는 장치라 자동화에 유용한데, AWS 서비스(EBS, RDS 등)가 사용자 대신 키를 쓸 때 내부적으로 Grant를 발급한다. 그래서 EBS 암호화 볼륨을 만들면 키에 자동으로 Grant가 붙는 것을 `list-grants`로 볼 수 있다.
 
+![키 정책이 직접 허용하거나, 키 정책의 계정 root 문장이 IAM 정책을 열어 줘야 IAM 허용이 유효하거나, Grant가 키 정책 수정 없이 허용하는 세 경로로 KMS 키에 접근하며 명시적 Deny는 모든 경로를 막는다](/diagrams/soa-c02-w9-key-policy-grants.svg)
+
 가정해 보자. 한 SaaS 업체가 KMS 키 정책을 IaC(Terraform)로 관리하다가, 템플릿에서 root 위임 줄을 누락한 채 배포해 프로덕션 키를 잠가버렸다. 그 키로 암호화된 RDS와 S3 데이터에 접근할 수 없게 되고, AWS Support의 도움을 받아 키 정책을 복구해야 하는 상황이다. 이 가상의 사례가 주는 교훈은 두 가지다 — 첫째, Key Policy에는 항상 키를 관리할 주체(보통 보안팀 역할)를 root 위임과 별개로 명시할 것. 둘째, KMS 키 삭제·정책 변경은 IaC에서도 사람의 명시적 승인 단계를 둘 것. 재발을 막으려면 Key Policy 변경에 SCP(Service Control Policy)로 가드레일을 걸 수 있다.
 
 ## 키 회전 — backing key는 바뀌어도 Key ID는 그대로다

@@ -123,6 +123,8 @@ DynamoDB 는 아이템 단위 변경(INSERT·MODIFY·REMOVE)을 스트림으로 
 | 처리 수단 | Lambda, Kinesis 어댑터(KCL) | Lambda, Managed Service for Apache Flink, Data Firehose, Glue 스트리밍 ETL |
 | 고르는 단서 | "변경마다 Lambda 로 반응", 단순 | "장기 보존·재처리", "여러 앱이 소비", "Firehose 로 S3 에 적재" |
 
+![DynamoDB Streams는 24시간 보존·중복 없음, Kinesis Data Streams는 최대 1년 보존·중복 가능 — 한 테이블에 둘 다 켤 수 있다](/diagrams/dea-c01-w7-ddb-streams-vs-kds.svg)
+
 스트림에 무엇을 담을지는 **뷰 타입**으로 정한다.
 
 | `StreamViewType` | 담기는 것 | 쓰임 |

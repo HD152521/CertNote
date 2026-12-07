@@ -143,6 +143,8 @@ estimator = Estimator(
 | **모델 아티팩트** | 재학습에 시간·비용 소요 | S3 버전 + 다른 리전 복사, 승인된 버전 추적 | S3 / SageMaker Model Registry |
 | **엔드포인트** | 서비스 중단 | 코드로 재생성, 다중 AZ, 다른 리전·계정 재배포 | CloudFormation·CDK·Pipelines |
 
+![재해 복구는 데이터, 모델 아티팩트, 엔드포인트 순서로 보호하고 복원하며 각각 S3 복제·버전 관리, Model Registry, IaC가 맡는다](/diagrams/mls-c01-w11-dr-three-layers.svg)
+
 ### 데이터
 - S3 교차 리전 복제(CRR)로 학습 데이터를 다중화한다. **복제하려면 원본·대상 버킷 모두 버전 관리가 켜져 있어야 한다.**
 - 버전 관리와 객체 잠금으로 실수 삭제·랜섬웨어성 덮어쓰기를 막는다.

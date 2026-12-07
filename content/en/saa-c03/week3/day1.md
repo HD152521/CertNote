@@ -80,6 +80,8 @@ If you only memorize discount rates, you'll get stuck on the exam. Understand th
 
 **Savings Plans (SP)** are a spending commitment: "I'll spend at least $X per hour." Because you commit to a dollar amount rather than an instance type, flexibility is far higher. Compute SP lets you freely change family, region, OS, and even tenancy. EC2 Instance SP fixes the region and family but leaves size (large/xlarge, etc.) free.
 
+![Moving from Standard RI to Compute Savings Plans, the commitment shifts from an instance configuration to dollars per hour and the range you can change widens](/diagrams/saa-c03-w3-purchase-options-map.svg)
+
 Mathematically, the discount for a 3-year All Upfront Compute SP is ~66%, and a 3-year Standard RI is ~72%. But for the RI to come out 6 percentage points ahead, you must **keep the same instance type for all 3 years**. If you have that certainty in the cloud world, go RI; if not, SP is the wiser choice.
 
 > 💡 **Related theory**: This choice has the same structure as the flexibility premium in options-pricing theory. Compute SP is like an option with a wide range of exercisable conditions in the Black-Scholes model — its high flexibility costs a premium (you give up discount). An RI is like a European option exercisable only under specific conditions, so its conditional discount is larger.

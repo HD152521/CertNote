@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t1 d1">
+<title id="t1">Feature Store: one feature group, online store and offline store</title>
+<desc id="d1">A feature group can have an online store, an offline store, or both. The online store keeps the latest record for low-latency reads used by real-time inference. The offline store keeps all records as history in S3 for training and batch inference.</desc>
+<defs><marker id="fs-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .c{fill:#adbac7;font:500 12px ui-monospace, Consolas, monospace}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#fs-a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="24" y="105" width="170" height="90" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="109" y="144" text-anchor="middle">Feature group</text>
+<text class="m" x="109" y="166" text-anchor="middle">PutRecord / batch</text>
+<rect class="box" x="290" y="36" width="210" height="106" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="395" y="62" text-anchor="middle" style="fill:#8ddb8c">Online store</text>
+<text class="m" x="395" y="88" text-anchor="middle">latest record only</text>
+<text class="m" x="395" y="108" text-anchor="middle">low-latency reads (ms)</text>
+<rect class="box" x="290" y="162" width="210" height="106" rx="8" stroke="#f0a35e"/>
+<text class="t" x="395" y="188" text-anchor="middle" style="fill:#f0a35e">Offline store</text>
+<text class="m" x="395" y="214" text-anchor="middle">all records (history)</text>
+<text class="m" x="395" y="234" text-anchor="middle">stored in S3</text>
+<rect class="box" x="580" y="56" width="156" height="66" rx="8" stroke="#444c56"/>
+<text class="t" x="658" y="94" text-anchor="middle">Real-time inference</text>
+<rect class="box" x="580" y="182" width="156" height="66" rx="8" stroke="#444c56"/>
+<text class="t" x="658" y="208" text-anchor="middle">Training</text>
+<text class="t" x="658" y="228" text-anchor="middle">Batch inference</text>
+<path class="go" d="M194 135 C240 135 240 89 288 89"/>
+<path class="go" d="M194 165 C240 165 240 215 288 215"/>
+<path class="go" d="M500 89 H578"/>
+<path class="go" d="M500 215 H578"/>
+</svg>

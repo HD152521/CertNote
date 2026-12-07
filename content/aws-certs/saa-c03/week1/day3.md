@@ -201,6 +201,8 @@ AssumeRoleWithWebIdentity는 OIDC 토큰의 서명을 IdP의 JWKS(JSON Web Key S
    8. 명시 Allow 없으면 → DENY (default)
 ```
 
+![요청은 명시적 Deny, SCP, 자격 증명·리소스 기반 정책, Permissions Boundary, 세션 정책을 차례로 통과해야 Allow 가 되고, 어느 곳에서든 Allow 가 빠지면 암묵적 Deny 가 되는 평가 순서](/diagrams/saa-c03-w1-policy-eval-flow.svg)
+
 같은 계정 내에서 Resource Policy와 Identity Policy는 합집합(OR)으로 결합되지만, 교차 계정에서는 교집합(AND)으로 결합된다. KMS만 예외다 — KMS는 키 정책(Key Policy)에서 명시적으로 권한을 위임받지 않으면 IAM 정책이 아무리 강해도 키를 못 쓴다. 이건 KMS의 "key policy must allow"라는 독특한 모델로, 시험에서 예외 규칙으로 묻는다. Secrets Manager, S3, Lambda 등은 같은 계정이라면 Identity Policy 또는 Resource Policy 중 하나만 허용해도 되므로 KMS 같은 모델이 아니다.
 
 ## IAM Access Analyzer: 사용 안 하는 권한 찾기

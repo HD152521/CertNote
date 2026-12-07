@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="nd-t nd-d">
+<title id="nd-t">Temperature reshapes the next-token distribution</title>
+<desc id="nd-d">For the same prompt the model samples the next token from a probability distribution. A low temperature steepens the distribution so the most likely token is chosen almost every time, giving more deterministic output. A high temperature flattens it so less likely tokens are chosen more often, giving more random output.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<text class="m" x="380" y="30" text-anchor="middle">Same prompt, next-token probability</text>
+<rect class="box" x="24" y="46" width="340" height="256" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="194" y="74" text-anchor="middle" style="fill:#6cb6ff">Low temperature</text>
+<rect x="64" y="108" width="60" height="120" rx="3" fill="#6cb6ff"/>
+<rect x="164" y="206" width="60" height="22" rx="3" fill="#6cb6ff" opacity=".6"/>
+<rect x="264" y="218" width="60" height="10" rx="3" fill="#6cb6ff" opacity=".6"/>
+<path d="M44 228 H344" stroke="#444c56"/>
+<text class="m" x="94" y="246" text-anchor="middle">token A</text><text class="m" x="194" y="246" text-anchor="middle">token B</text><text class="m" x="294" y="246" text-anchor="middle">token C</text>
+<text class="t" x="194" y="282" text-anchor="middle">steeper: more deterministic</text>
+<rect class="box" x="396" y="46" width="340" height="256" rx="8" stroke="#f0a35e"/>
+<text class="t" x="566" y="74" text-anchor="middle" style="fill:#f0a35e">High temperature</text>
+<rect x="436" y="148" width="60" height="80" rx="3" fill="#f0a35e"/>
+<rect x="536" y="168" width="60" height="60" rx="3" fill="#f0a35e" opacity=".75"/>
+<rect x="636" y="180" width="60" height="48" rx="3" fill="#f0a35e" opacity=".75"/>
+<path d="M416 228 H716" stroke="#444c56"/>
+<text class="m" x="466" y="246" text-anchor="middle">token A</text><text class="m" x="566" y="246" text-anchor="middle">token B</text><text class="m" x="666" y="246" text-anchor="middle">token C</text>
+<text class="t" x="566" y="282" text-anchor="middle">flatter: more random</text>
+</svg>

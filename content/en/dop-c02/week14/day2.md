@@ -76,6 +76,8 @@ Security Hub is a Regional service. An organization with resources spread across
 
 On top of Security Hub, "what to do automatically when a Finding appears" splits into three approaches. Distinguishing these three is the heart of the DOP exam.
 
+![Security Hub finding remediation has three paths: a Custom Action is triggered manually by an operator through EventBridge, Imported events send every finding to EventBridge so Lambda or SSM can fix the resource, and an Automation Rule only updates finding fields inside Security Hub](/diagrams/dop-c02-w14-securityhub-remediation-paths.svg)
+
 ### 1. Custom Action: Operator Triggers Manually from the Console
 
 A **Custom Action** works like this: when an operator selects a Finding in the console and clicks "run this action," that event is published to EventBridge. It is "semi-automatic," triggered by a human's judgment.

@@ -118,6 +118,8 @@ aws appconfig update-environment \
 
 **AppConfig Lambda Extension**이 이 문제를 우아하게 푼다. Extension을 Lambda 레이어로 붙이면, 함수 옆에 작은 사이드카 프로세스가 떠서 **백그라운드로 주기적으로 AppConfig를 polling하고 최신 값을 캐싱**한다. 함수 코드는 외부 AppConfig가 아니라 같은 실행 환경 안의 `http://localhost:2772`에서 캐시된 값을 가져온다.
 
+![Lambda 함수 코드는 localhost:2772의 AppConfig Extension에서 로컬 캐시된 구성을 읽고 Extension은 캐시에 없거나 폴링 간격이 지났을 때만 AppConfig를 호출한다](/diagrams/dop-c02-w9-appconfig-lambda-extension.svg)
+
 ```yaml
 Resources:
   MyFn:

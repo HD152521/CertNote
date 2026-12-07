@@ -203,6 +203,8 @@ The key point is that the repo and branch are embedded in the `sub` claim. Even 
    8. No explicit Allow → DENY (default)
 ```
 
+![A request must clear explicit Deny, the SCP, identity-based and resource-based policies, the permissions boundary and the session policy in turn to be allowed, and a missing Allow at any gate is an implicit Deny](/diagrams/saa-c03-w1-policy-eval-flow.svg)
+
 > 🔍 **Going deeper**: Within the same account, Resource Policy and Identity Policy combine as a union (OR), but cross-account they combine as an intersection (AND). KMS is the exception — with KMS, unless the key policy (Key Policy) explicitly delegates permissions, no matter how strong the IAM policy, you can't use the key. This is KMS's distinctive "key policy must allow" model and an exam staple. Other services where a similar model applies include Secrets Manager, S3 (for certain actions), and Lambda (Resource Policy).
 
 > 💡 **Related theory**: This evaluation algorithm is closest to OASIS XACML 3.0's `deny-overrides` combining algorithm. XACML separates an authorization system into 4 axes — PEP (Policy Enforcement Point), PDP (Policy Decision Point), PIP (Policy Information Point), PAP (Policy Administration Point) — and AWS IAM has nearly the same structure: API Gateway/SDK as PEP, the IAM evaluation engine as PDP, CloudTrail/IAM Identity Source as PIP, and the IAM console as PAP. The difference is that XACML defines obligations (additional actions to perform when granting) whereas IAM has no such concept.

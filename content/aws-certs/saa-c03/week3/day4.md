@@ -137,6 +137,8 @@ EC2:Terminating:Proceed
 EC2:Terminated
 ```
 
+![스케일 아웃 때는 Pending:Wait, 스케일 인 때는 Terminating:Wait 에서 Lifecycle Hook 동작이 실행되고 완료 또는 타임아웃 후 다음 상태로 넘어가는 전이](/diagrams/saa-c03-w3-lifecycle-hooks.svg)
+
 **시작 시(Pending:Wait) 활용 패턴**:
 1. SSM을 통해 추가 소프트웨어 설치
 2. 애플리케이션 설정 파일을 Parameter Store에서 가져와 적용

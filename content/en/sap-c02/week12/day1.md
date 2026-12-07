@@ -60,6 +60,8 @@ Compute usage occurs each hour
 4. On-Demand billing (the remaining usage)
 ```
 
+![Hourly usage is covered by EC2 Reserved Instances first, then EC2 Instance Savings Plans, then Compute Savings Plans, and only the remainder is billed On-Demand; within Savings Plans the usage with the highest savings percentage is matched first](/diagrams/sap-c02-w12-sp-ri-application-order.svg)
+
 The core principle is that **"the most specific and narrowest commitment is consumed first."** An RI is tied to a specific instance and can't be used elsewhere, so it is applied first, and SP, being more flexible, is applied later to prevent waste. Even within SP, it matches "usage with the highest discount rate first" to maximize the customer's benefit (for example, spending the hourly committed amount first on savings for the most expensive On-Demand usage).
 
 > ⚠️ **Trap**: The scenario "we bought plenty of both RIs and SPs, but SP utilization isn't reaching 100%." The cause is that RIs absorbed the usage first, leaving too little usage for SP to match. If you buy too many RIs, they collide with SP and the SP sits idle. The right direction is "reduce RIs, or standardize new commitments on SP instead of RI." Suspecting "existing RIs are preempting usage" rather than "we need to bring more workloads under commitment because SP utilization is low" is professional-level thinking on the exam.

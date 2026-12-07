@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="dsc-t dsc-d">
+<title id="dsc-t">Four ways to share data on AWS compared</title>
+<desc id="dsc-d">AWS Data Exchange delivers third-party data; the recipient sees raw rows, file data sets are exported as copies while S3 and Redshift data sets are accessed in place. AWS Clean Rooms lets parties analyze jointly without revealing raw data, reading data where it lives under analysis rules. Redshift datashare shares live data without copying. Lake Formation cross-account sharing shares catalog tables with fine-grained filters and no copy.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 13px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="338" rx="8"/>
+<g class="m"><text x="20" y="108">Purpose</text><text x="20" y="168">Raw rows</text><text x="20" y="190">seen?</text><text x="20" y="238">Data moves?</text><text x="20" y="302">Control</text></g>
+<g stroke="#373e47"><path d="M20 128H740"/><path d="M20 206H740"/><path d="M20 270H740"/></g>
+<rect class="box" x="130" y="20" width="150" height="56" rx="6" stroke="#6cb6ff"/><text class="t" x="205" y="53" text-anchor="middle">AWS Data Exchange</text>
+<rect class="box" x="284" y="20" width="150" height="56" rx="6" stroke="#f0a35e"/><text class="t" x="359" y="53" text-anchor="middle">AWS Clean Rooms</text>
+<rect class="box" x="438" y="20" width="150" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="513" y="46" text-anchor="middle">Redshift</text><text class="t" x="513" y="64" text-anchor="middle">datashare</text>
+<rect class="box" x="592" y="20" width="148" height="56" rx="6" stroke="#adbac7"/><text class="t" x="666" y="46" text-anchor="middle">Lake Formation</text><text class="t" x="666" y="64" text-anchor="middle">cross-account</text>
+<g class="m" text-anchor="middle">
+<text x="205" y="104">third-party data</text><text x="359" y="104">joint analysis</text><text x="513" y="104">live warehouse share</text><text x="666" y="104">catalog table share</text>
+</g>
+<g class="t" text-anchor="middle">
+<text x="205" y="172">yes</text><text x="359" y="172" style="fill:#f0a35e">no</text><text x="513" y="172">yes</text><text x="666" y="172">yes, filtered</text>
+</g>
+<g class="m" text-anchor="middle">
+<text x="205" y="232">Files: exported copy</text><text x="205" y="252">S3 · Redshift: in place</text>
+<text x="359" y="242">read where it lives</text><text x="513" y="242">no copy, live</text><text x="666" y="242">no copy</text>
+<text x="205" y="300">grants · subscription</text><text x="359" y="300">analysis rules</text><text x="513" y="292">GRANT on</text><text x="513" y="312">shared objects</text><text x="666" y="292">row/column filters</text><text x="666" y="312">LF-Tags</text>
+</g>
+</svg>
