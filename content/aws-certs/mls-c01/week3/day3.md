@@ -154,6 +154,8 @@ X_hashed = hasher.transform(df["city"].astype(str).apply(lambda x: [x]))
 
 텍스트는 변환 단계가 길어 순서를 잘못 잡기 쉽다. 전형적인 순서는 이렇다.
 
+![텍스트는 정규화·토큰화·불용어 제거·어간 처리·벡터화(학습셋에서만 fit)·선택적 차원 축소를 거쳐 모델에 들어간다.](/diagrams/mls-c01-w3-text-pipeline.svg)
+
 ```
 원문 ─▶ 정규화(소문자·특수문자 정리)
       ─▶ 토큰화

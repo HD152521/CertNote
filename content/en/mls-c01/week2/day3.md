@@ -81,6 +81,8 @@ Synthetic data is powerful, but it carries the risk of a "**distribution gap**."
 
 Class imbalance is an easily confusing topic on the ML exam. In fraud detection with positive:negative = 1:999, a model that answers "all negative" gets 99.9% accuracy but is a useless model that catches no fraud at all.
 
+![Class imbalance is handled in three layers: data, algorithm and evaluation.](/diagrams/mls-c01-w2-imbalance-three-layers.svg)
+
 The response strategy has three broad layers.
 
 ```

@@ -199,6 +199,8 @@ Good error analysis is prioritization that concentrates resources on the largest
  ⑥ After deployment: track drift and explainability drift with Model Monitor
 ```
 
+![Diagnosis stages: pre-training bias, Debugger-monitored training, post-training bias, explainability, error analysis, then monitoring after deployment.](/diagrams/mls-c01-w9-debugger-clarify-stages.svg)
+
 ## Passage Clue → Answer Mapping
 
 | Passage clue | Answer to choose | Reason |

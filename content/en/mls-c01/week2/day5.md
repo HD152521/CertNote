@@ -26,6 +26,8 @@
 [Efficiently Supplied to Training] → Model Training
 ```
 
+![Week 2 flow: raw data goes through ETL, automation, augmentation and efficient supply before training.](/diagrams/mls-c01-w2-data-prep-flow.svg)
+
 Core message: **Data preparation doesn't end with a single transformation step.** Processing → automation → augmentation → efficient supply all directly affect model quality and cost.
 
 ## Day 1 Review — Transformation and ETL

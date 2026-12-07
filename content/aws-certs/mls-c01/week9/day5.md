@@ -142,6 +142,8 @@
           └─ 그 다음 운영 컷은 곡선 위에서 기대비용 최소 지점으로
 ```
 
+![문제 유형과 오류 비용에 따라 회귀는 RMSE·MAE·MAPE·R², 분류는 F1·PR-AUC·재현율·정밀도·ROC-AUC를 고른다.](/diagrams/mls-c01-w9-metric-selection-tree.svg)
+
 ## 가장 헷갈리는 비교
 
 | 비교 | 핵심 차이 |

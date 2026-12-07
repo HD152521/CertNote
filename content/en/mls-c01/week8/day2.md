@@ -41,6 +41,8 @@ Hyperparameter tuning is essentially "black-box optimization." The objective fun
 [Return the best combination + BestTrainingJob]
 ```
 
+![A tuning job runs training jobs in parallel, collects the objective metric, lets the strategy pick the next candidates until max_jobs, then returns the best job.](/diagrams/mls-c01-w8-tuning-job-structure.svg)
+
 ## Four Search Strategies
 
 The strategies AMT supports and their characteristics.

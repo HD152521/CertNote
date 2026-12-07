@@ -41,6 +41,8 @@
 [최적 조합 + BestTrainingJob 반환]
 ```
 
+![튜닝 잡은 학습 잡을 병렬로 돌려 목표 지표를 모으고 전략이 다음 후보를 고르며 max_jobs까지 반복한 뒤 최적 잡을 돌려준다.](/diagrams/mls-c01-w8-tuning-job-structure.svg)
+
 ## 탐색 전략 4가지
 
 AMT가 지원하는 전략과 특성이다.

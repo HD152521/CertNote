@@ -110,6 +110,8 @@ sns.pairplot(df, hue="target", vars=["age", "income", "score"])
 | 박스플롯 | 중앙값·사분위·IQR 밖 극단값 | 봉우리가 둘인지 여부 | 이상치를 판정할 때 |
 | 바이올린 | 범주별 분포 모양 차이 | 개별 극단값의 정확한 위치 | 범주가 좋은 특성인지 볼 때 |
 
+![같은 이봉 분포를 히스토그램·박스플롯·바이올린으로 그리면 박스플롯만 두 봉우리를 놓친다.](/diagrams/mls-c01-w4-distribution-charts.svg)
+
 ## Amazon QuickSight
 
 QuickSight는 대시보드와 시각화를 만들고 공유하는 AWS의 **서버리스 BI 서비스**다.

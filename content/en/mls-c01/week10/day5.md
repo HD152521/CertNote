@@ -34,6 +34,8 @@
     Full switch + fast rollback            : Blue/Green
 ```
 
+![Four decision slots: inference option, endpoint operation, optimization and safe deployment.](/diagrams/mls-c01-w10-decision-flow.svg)
+
 Exam questions almost always ask about one slot among [1]–[4]. The key skill is to pick out keywords from the passage (traffic pattern, payload size, latency/cost/throughput requirement, whether user exposure is allowed) and map them to the right slot.
 
 ## Day 1 Review: The Four Inference Options at a Glance

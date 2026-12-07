@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" width="760" height="326" role="img" aria-labelledby="imt imd">
+<title id="imt">Three layers for handling class imbalance</title>
+<desc id="imd">Handle imbalance at the data layer (oversampling, undersampling, SMOTE), the algorithm layer (class weights, threshold, cost-sensitive learning), and the evaluation layer (recall, F1, PR-AUC instead of accuracy).</desc>
+<defs>
+<marker id="imb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="imo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+<marker id="img" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
+<marker id="imx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="imr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="324" rx="8"/>
+<text class="m" x="380" y="34" text-anchor="middle">Imbalance 1 : 999 — "predict all negative" = 99.9% accuracy, 0 positives caught</text><rect class="box" x="30" y="54" width="170" height="58" rx="6" stroke="#6cb6ff"/><text class="t" x="115" y="87.5" text-anchor="middle">Data layer</text><rect class="box" x="232" y="54" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="310" y="87.5" text-anchor="middle">Oversampling</text><rect class="box" x="402" y="54" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="480" y="87.5" text-anchor="middle">Undersampling</text><rect class="box" x="572" y="54" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="650" y="87.5" text-anchor="middle">SMOTE</text><path d="M200 83 L232 83" fill="none" stroke="#6cb6ff" stroke-width="1.3"/><path d="M115 112 L115 146" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#imx)"/><rect class="box" x="30" y="146" width="170" height="58" rx="6" stroke="#f0a35e"/><text class="t" x="115" y="179.5" text-anchor="middle">Algorithm layer</text><rect class="box" x="232" y="146" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="310" y="179.5" text-anchor="middle">Class weights</text><rect class="box" x="402" y="146" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="480" y="179.5" text-anchor="middle">Decision threshold</text><rect class="box" x="572" y="146" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="650" y="179.5" text-anchor="middle">Cost-sensitive</text><path d="M200 175 L232 175" fill="none" stroke="#f0a35e" stroke-width="1.3"/><path d="M115 204 L115 238" fill="none" stroke="#768390" stroke-width="1.8" marker-end="url(#imx)"/><rect class="box" x="30" y="238" width="170" height="58" rx="6" stroke="#8ddb8c"/><text class="t" x="115" y="271.5" text-anchor="middle">Evaluation layer</text><rect class="box" x="232" y="238" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="310" y="271.5" text-anchor="middle">Recall</text><rect class="box" x="402" y="238" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="480" y="271.5" text-anchor="middle">F1</text><rect class="box" x="572" y="238" width="156" height="58" rx="6" stroke="#444c56"/><text class="t" x="650" y="263" text-anchor="middle">PR-AUC</text><text class="m" x="650" y="280" text-anchor="middle">not accuracy</text><path d="M200 267 L232 267" fill="none" stroke="#8ddb8c" stroke-width="1.3"/>
+</svg>

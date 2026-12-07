@@ -12,6 +12,8 @@
 
 이번 주는 EDA의 전반부인 **데이터 정제**와 **특성 공학**을 다뤘다. 둘 다 MLS-C01 Domain 2(탐색적 데이터 분석)의 중심이자 실무에서 모델 성능을 가장 크게 좌우하는 단계다.
 
+![정제, 특성 공학, AWS 도구(Data Wrangler, Processing Job, Feature Store)로 이어지는 3주차 흐름 지도이다.](/diagrams/mls-c01-w3-cleaning-features-tools-map.svg)
+
 ```text
 [원시 데이터]
    │

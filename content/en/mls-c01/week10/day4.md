@@ -180,6 +180,8 @@ You must put a new model into production
      └─ Yes → Blue/Green (All-at-once, keep Blue alive)
 ```
 
+![Order of questions for choosing shadow, A/B, canary or linear, or Blue/Green deployment.](/diagrams/mls-c01-w10-deploy-strategy-flow.svg)
+
 ## Passage Clue → Answer Mapping
 
 | Passage clue | Answer to choose | Reason |

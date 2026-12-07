@@ -80,6 +80,8 @@
                                         [Model Registry] 새 버전 → 승인 → 재배포
 ```
 
+![베이스라인과 엔드포인트 데이터 캡처를 일정에 따라 비교해 위반을 CloudWatch 경보로, EventBridge를 거쳐 알림·재학습으로 잇는 Model Monitor 전체 흐름이다.](/diagrams/mls-c01-w11-model-monitor-pipeline.svg)
+
 ## 1단계 — Data Capture
 
 엔드포인트가 실제 요청·응답을 S3에 적재해야 감시할 원본이 생긴다.

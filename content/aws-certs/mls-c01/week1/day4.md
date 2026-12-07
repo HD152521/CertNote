@@ -79,6 +79,8 @@ sm.create_labeling_job(
 
 Ground Truth의 핵심 비용 절감 기능은 **automated data labeling**(액티브 러닝)이다. 동작 순서는 이렇다.
 
+![액티브 러닝은 확신 높은 예측은 자동 레이블로 쓰고 모호한 것만 사람에게 보내 반복한다.](/diagrams/mls-c01-w1-groundtruth-active-learning.svg)
+
 ```
 1. 사람이 일부(seed) 레이블링
         ▼

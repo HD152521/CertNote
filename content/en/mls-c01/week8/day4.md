@@ -189,6 +189,8 @@ Training is not going as expected
               (can be detected automatically with Debugger's overfit / overtraining rules)
 ```
 
+![Training symptoms with their causes and fixes: OOM, NaN loss, stuck early layers, slow convergence, slow and costly runs, rising validation loss.](/diagrams/mls-c01-w8-training-diagnosis-map.svg)
+
 ## Passage Clue → Answer Mapping
 
 | Passage clue | Answer to choose | Reason |

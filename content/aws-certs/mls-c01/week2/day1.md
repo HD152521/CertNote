@@ -153,6 +153,8 @@ df = (spark.read.parquet("s3://ml-train/clicks/")
 
 Glue든 EMR이든 안에서 도는 것은 Spark다. 성능 문제 시나리오를 읽으려면 최소한의 그림이 필요하다.
 
+![Spark 드라이버가 일을 쪼개 익스큐터에 나눠 주고, groupBy·join 같은 연산은 익스큐터 사이 셔플을 일으킨다.](/diagrams/mls-c01-w2-spark-driver-executor.svg)
+
 ```
 드라이버(Driver)  ──작업 분할──▶  익스큐터(Executor) × N
    · 잡 계획 수립                    · 파티션 단위로 실제 연산

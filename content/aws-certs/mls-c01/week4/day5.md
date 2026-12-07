@@ -23,6 +23,8 @@ Week 4는 EDA의 두 번째 묶음 — **고차원과 클래스 불균형을 다
 
 고차원·불균형 데이터의 전형적인 EDA·전처리 순서다.
 
+![분할이 가장 먼저이고 이후 시각화·표준화·차원 처리·리샘플링은 학습셋에서만 fit하며 테스트셋은 따로 둔다.](/diagrams/mls-c01-w4-eda-workflow-order.svg)
+
 ```python
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler

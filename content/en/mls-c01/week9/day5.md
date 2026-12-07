@@ -142,6 +142,8 @@ What is the problem type?
           └─ Then set the operating cut at the expected-cost-minimizing point on the curve
 ```
 
+![Pick regression metrics (RMSE, MAE, MAPE, R²) or classification metrics (F1, PR-AUC, recall, precision, ROC-AUC) by problem type and error cost.](/diagrams/mls-c01-w9-metric-selection-tree.svg)
+
 ## The Most Confusing Comparisons
 
 | Comparison | Key difference |

@@ -64,6 +64,8 @@ The structure differs depending on which side, input or output, is the sequence.
 
 These are RNN variants that mitigate the long-term dependency problem with gate mechanisms.
 
+![The LSTM keeps a cell state as a long-distance path, and the forget, input and output gates decide what to erase, write and emit.](/diagrams/mls-c01-w7-lstm-cell-gates.svg)
+
 | Model | Structure | Characteristic |
 |-------|-----------|-----------------|
 | **LSTM** | Input, forget, and output gates + cell state | Preserves long-term memory, many parameters |

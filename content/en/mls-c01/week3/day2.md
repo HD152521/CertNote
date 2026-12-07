@@ -56,6 +56,8 @@ The reason gradient descent is sensitive to scale is the shape of the loss funct
 
 Most algorithms accept only numbers as input, so categorical variables must be converted into numbers.
 
+![A nominal color becomes one 0/1 column per category (one-hot), an ordered grade maps to integers, and very high-cardinality columns use other encodings.](/diagrams/mls-c01-w3-encoding-onehot-ordinal.svg)
+
 | Encoding | Method | Suited for | Caution |
 |---|---|---|---|
 | **Label Encoding** | Category → integer (0, 1, 2…) | Ordinal, tree models | Imposes a false order if used on nominal data |

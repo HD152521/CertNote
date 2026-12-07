@@ -22,6 +22,8 @@
 
 Neo는 학습된 모델을 **특정 하드웨어(인스턴스 또는 엣지 디바이스)에 맞게 컴파일·최적화**한다. 프레임워크 모델을 분석해 대상 하드웨어에 맞게 연산 그래프를 재구성하고, 의존성을 걷어낸 경량 런타임으로 변환한다.
 
+![Neo는 모델을 바꾸지 않고 대상 하드웨어용으로 컴파일하며, 양자화·프루닝·증류는 모델 자체를 바꾸는 별개 수단이다.](/diagrams/mls-c01-w10-neo-vs-model-level.svg)
+
 ```python
 compiled = model.compile(
     target_instance_family="ml_c5",   # 또는 ml_inf1, 엣지: jetson_nano 등

@@ -12,6 +12,8 @@
 
 어제는 정형 데이터 알고리즘을 다뤘다. 오늘은 데이터 형태가 특수할 때 — **텍스트, 이미지, 시계열, 희소 상호작용** — 쓰는 전문 빌트인을 정리한다.
 
+![텍스트·이미지·시계열·희소 사용자-아이템 데이터는 각각 BlazingText, Image Classification 계열, DeepAR, Factorization Machines로 이어진다.](/diagrams/mls-c01-w6-data-shape-to-builtin.svg)
+
 | 데이터 형태 | 목표 | 빌트인 | 입력 포맷 | 이유 |
 |------|------|------|------|------|
 | 텍스트 | 문서 분류 | BlazingText (supervised) | 텍스트 파일, `__label__<label> 문장` | fastText 기반, 대규모 코퍼스에서 매우 빠름 |
