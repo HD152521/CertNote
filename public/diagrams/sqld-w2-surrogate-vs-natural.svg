@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="svn-t svn-d">
+<title id="svn-t">Surrogate vs natural identifier: duplicate insert</title>
+<desc id="svn-d">With a surrogate PK ITEM_ID the same order and product can be inserted twice; with PK (ORDER_NO, PROD_NO) the second insert fails with ORA-00001.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect x="30" y="14" width="340" height="262" rx="8" fill="#22272e" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="200" y="40" text-anchor="middle">T_ITEM_SURR</text>
+<text class="m" x="200" y="60" text-anchor="middle">PK (ITEM_ID)</text>
+<text class="m" x="200" y="86" text-anchor="middle">ITEM_ID | ORDER_NO | PROD_NO | QTY</text>
+<rect x="60" y="98" width="280" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="c" x="200" y="119" text-anchor="middle">1 | 1001 | P1 | 2</text>
+<text class="m" x="200" y="148" text-anchor="middle"></text>
+<rect x="60" y="140" width="280" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="c" x="200" y="161" text-anchor="middle">2 | 1001 | P1 | 2</text>
+<text class="m" x="200" y="190" text-anchor="middle"></text>
+<text class="t" x="200" y="204" text-anchor="middle" style="fill:#f0a35e">both inserted: duplicate</text>
+<text class="m" x="200" y="226" text-anchor="middle">DBMS does not stop it</text>
+<text class="m" x="200" y="246" text-anchor="middle">fix: extra UNIQUE (ORDER_NO, PROD_NO)</text>
+<rect x="390" y="14" width="340" height="262" rx="8" fill="#22272e" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="560" y="40" text-anchor="middle">T_ITEM_NAT</text>
+<text class="m" x="560" y="60" text-anchor="middle">PK (ORDER_NO, PROD_NO)</text>
+<text class="m" x="560" y="86" text-anchor="middle">ORDER_NO | PROD_NO | QTY</text>
+<rect x="420" y="98" width="280" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="c" x="560" y="119" text-anchor="middle">1001 | P1 | 2</text>
+<text class="m" x="560" y="148" text-anchor="middle"></text>
+<rect x="420" y="140" width="280" height="32" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="c" x="560" y="161" text-anchor="middle">1001 | P1 | 2   ✗ rejected</text>
+<text class="m" x="560" y="190" text-anchor="middle"></text>
+<text class="t" x="560" y="204" text-anchor="middle" style="fill:#8ddb8c">second insert fails</text>
+<text class="m" x="560" y="226" text-anchor="middle">ORA-00001 unique constraint</text>
+<text class="m" x="560" y="246" text-anchor="middle">one PK index is enough</text>
+</svg>

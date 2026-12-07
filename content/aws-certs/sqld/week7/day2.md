@@ -119,6 +119,8 @@ SELECT (SELECT COUNT(*) FROM EMP WHERE ENAME LIKE 'A') AS LIKE_A, (SELECT COUNT(
          0          7          7
 ```
 
+![LIKE 는 전체가 일치해야 하고 REGEXP_LIKE 는 일부만 일치해도 참](/diagrams/sqld-w7-like-vs-regexp-like.svg)
+
 - `LIKE 'A'` 는 이름이 정확히 `A` 한 글자여야 참이라 0명이다.
 - `REGEXP_LIKE(ENAME, 'A')` 는 `LIKE '%A%'` 와 같은 뜻이 된다. 둘 다 7명이다.
 

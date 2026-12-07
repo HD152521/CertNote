@@ -43,6 +43,8 @@
 | **DCL** (Data Control Language) | 권한을 주고 뺏음 | `GRANT`, `REVOKE` |
 | **TCL** (Transaction Control Language) | 트랜잭션을 확정·취소 | `COMMIT`, `ROLLBACK`, `SAVEPOINT` |
 
+![DML, DDL, DCL, TCL 의 명령어 분류와 DDL 인 TRUNCATE](/diagrams/sqld-w3-sql-categories.svg)
+
 - `SELECT` 만 떼어 **DQL**(Data Query Language)이라 부르는 교재도 있다. 보기에 DQL 이 없으면 DML 로 본다.
 - `TRUNCATE` 는 데이터를 지우지만 **DDL** 이다. `DELETE` 와 헷갈리기 쉬운 짝이다. 차이는 7주차에 다룬다.
 - 이번 주는 `SELECT` 하나만 다룬다. 나머지 문장은 7주차의 몫이다.

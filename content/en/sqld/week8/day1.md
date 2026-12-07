@@ -53,6 +53,8 @@ SELECT (SELECT COUNT(*) FROM EMP WHERE COMM = NULL) AS EQ_NULL, (SELECT COUNT(*)
          0         10          3
 ```
 
+![The 14 EMP rows split into 1 with COMM = 0, 3 with COMM <> 0 and 10 with NULL](/diagrams/sqld-w8-null-breakdown.svg)
+
 - `COMM = NULL` is not true for any row. It causes no syntax error, so it is easy to miss that it is wrong.
 - Why `COMM <> 0` gives 3: the non-zero values are exactly three, 300, 500, and 1400. For the 10 employees with NULL, "is not 0" is also UNKNOWN, so they drop out.
 - So even adding the 1 employee from `COMM = 0` and the 3 from `COMM <> 0` does not reach 14. The remaining 10 can be caught only with `IS NULL`.

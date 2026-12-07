@@ -43,6 +43,8 @@ All examples in this note use the three tables below.
 | **DCL** (Data Control Language) | Grant and revoke privileges | `GRANT`, `REVOKE` |
 | **TCL** (Transaction Control Language) | Confirm or cancel transactions | `COMMIT`, `ROLLBACK`, `SAVEPOINT` |
 
+![SQL commands grouped into DML, DDL, DCL and TCL, with TRUNCATE as DDL](/diagrams/sqld-w3-sql-categories.svg)
+
 - Some textbooks single out `SELECT` and call it **DQL** (Data Query Language). If DQL is not among the choices, treat it as DML.
 - `TRUNCATE` deletes data but is **DDL**. It is easy to confuse with `DELETE`. The difference is covered in Week 7.
 - This week covers `SELECT` only. The other statements are left for Week 7.

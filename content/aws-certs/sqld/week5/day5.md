@@ -29,6 +29,8 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY GROUPING SETS (DEPTNO,
            SALESMAN        5600
 ```
 
+![GROUPING SETS 가 나열한 묶음의 행 수를 더해 8행과 13행이 되는 계산](/diagrams/sqld-w5-grouping-sets-rows.svg)
+
 - (DEPTNO) 묶음 3행과 (JOB) 묶음 5행을 합친 8행이다.
 - `GROUP BY DEPTNO`의 결과와 `GROUP BY JOB`의 결과를 UNION ALL 로 이은 것과 같다. 각 묶음에서 쓰지 않은 열은 NULL 이다.
 - `GROUPING SETS (DEPTNO, JOB)`은 (DEPTNO, JOB) 조합별 집계가 **아니다**. 괄호 안 쉼표는 묶음을 나누는 구분자다.

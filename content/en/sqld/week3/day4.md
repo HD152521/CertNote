@@ -20,6 +20,8 @@ So far we've seen that NULL turns arithmetic into NULL. Today's functions turn N
 | `COALESCE(a, b, c, …)` | The first non-NULL value | `COALESCE(NULL, NULL, 3)` → 3 |
 | `ISNULL(a, b)` | SQL Server's NVL | Does not exist in Oracle |
 
+![The rules and examples of NVL, NVL2, NULLIF and COALESCE](/diagrams/sqld-w3-null-functions.svg)
+
 ### NVL — NULL into a Default Value
 
 ```sql

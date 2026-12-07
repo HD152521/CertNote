@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="gst-t gst-d">
+<title id="gst-t">GROUPING SETS lists the groupings you want</title>
+<desc id="gst-d">GROUPING SETS (DEPTNO, JOB) produces the DEPTNO grouping with 3 rows plus the JOB grouping with 5 rows, 8 rows in total; GROUPING SETS ((DEPTNO,JOB), DEPTNO, ()) produces 9 plus 3 plus 1, 13 rows.</desc>
+<defs><marker id="gst-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<rect x="20" y="24" width="210" height="40" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="125" y="49" text-anchor="middle">SETS (DEPTNO, JOB)</text>
+<path d="M230 44 L268 44" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#gst-n)"/>
+<rect x="270" y="24" width="150" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="345" y="49" text-anchor="middle">(DEPTNO) 3 rows</text>
+<text class="t" x="440" y="49" text-anchor="middle">+</text>
+<rect x="460" y="24" width="150" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="535" y="49" text-anchor="middle">(JOB) 5 rows</text>
+<text class="t" x="630" y="49" text-anchor="middle">=</text>
+<rect x="650" y="24" width="90" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="695" y="49" text-anchor="middle">8 rows</text>
+<text class="m" x="20" y="92" text-anchor="start">unused column shows NULL; commas separate sets, not (DEPTNO, JOB) pairs</text>
+<rect x="20" y="124" width="230" height="40" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="c" x="135" y="149" text-anchor="middle">SETS ((DEPTNO,JOB), DEPTNO, ())</text>
+<path d="M250 144 L278 144" stroke="#768390" stroke-width="1.8" fill="none" marker-end="url(#gst-n)"/>
+<rect x="280" y="124" width="150" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="355" y="149" text-anchor="middle">(DEPTNO,JOB) 9</text>
+<text class="t" x="445" y="149" text-anchor="middle">+</text>
+<rect x="460" y="124" width="100" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="510" y="149" text-anchor="middle">(DEPTNO) 3</text>
+<text class="t" x="575" y="149" text-anchor="middle">+</text>
+<rect x="590" y="124" width="60" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="620" y="149" text-anchor="middle">() 1</text>
+<text class="t" x="665" y="149" text-anchor="middle">=</text>
+<rect x="680" y="124" width="60" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="710" y="149" text-anchor="middle">13</text>
+<text class="m" x="20" y="196" text-anchor="start">() is the grand total: no column grouped</text>
+</svg>

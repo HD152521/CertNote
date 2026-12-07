@@ -53,6 +53,8 @@ SELECT (SELECT COUNT(*) FROM EMP WHERE COMM = NULL) AS EQ_NULL, (SELECT COUNT(*)
          0         10          3
 ```
 
+![EMP 14행이 COMM = 0 1행, COMM <> 0 3행, NULL 10행으로 나뉘는 모습](/diagrams/sqld-w8-null-breakdown.svg)
+
 - `COMM = NULL` 은 어느 행에서도 참이 아니다. 문법 오류가 나지 않아 틀린 줄 모르고 지나가기 쉽다.
 - `COMM <> 0` 이 3 인 이유: 0 이 아닌 값은 300·500·1400 셋이다. NULL 인 10명은 "0 이 아니다"도 UNKNOWN 이라 빠진다.
 - 결국 `COMM = 0` 의 1명과 `COMM <> 0` 의 3명을 더해도 14명이 되지 않는다. 나머지 10명은 `IS NULL` 로만 잡힌다.

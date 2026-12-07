@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" width="760" height="255" role="img" aria-labelledby="sct-t sct-d">
+<title id="sct-t">SQL statement categories: DML, DDL, DCL, TCL</title>
+<desc id="sct-d">DML queries and changes data, DDL defines structure, DCL grants and revokes privileges, TCL confirms or cancels work; TRUNCATE removes data but is DDL.</desc>
+<defs></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
+</style>
+<rect class="card" x="1" y="1" width="758" height="253" rx="8"/>
+<rect x="22" y="16" width="168" height="186" rx="8" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="106" y="42" text-anchor="middle">DML</text>
+<text class="m" x="106" y="62" text-anchor="middle">query / change data</text>
+<text class="c" x="106" y="92" text-anchor="middle">SELECT</text>
+<text class="c" x="106" y="114" text-anchor="middle">INSERT</text>
+<text class="c" x="106" y="136" text-anchor="middle">UPDATE</text>
+<text class="c" x="106" y="158" text-anchor="middle">DELETE</text>
+<text class="c" x="106" y="180" text-anchor="middle">MERGE</text>
+<rect x="202" y="16" width="168" height="186" rx="8" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="286" y="42" text-anchor="middle">DDL</text>
+<text class="m" x="286" y="62" text-anchor="middle">define structure</text>
+<text class="c" x="286" y="92" text-anchor="middle">CREATE</text>
+<text class="c" x="286" y="114" text-anchor="middle">ALTER</text>
+<text class="c" x="286" y="136" text-anchor="middle">DROP</text>
+<text class="c" x="286" y="158" text-anchor="middle">RENAME</text>
+<text class="c" x="286" y="180" text-anchor="middle" style="fill:#f0a35e">TRUNCATE</text>
+<rect x="382" y="16" width="168" height="186" rx="8" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="466" y="42" text-anchor="middle">DCL</text>
+<text class="m" x="466" y="62" text-anchor="middle">give / take privileges</text>
+<text class="c" x="466" y="92" text-anchor="middle">GRANT</text>
+<text class="c" x="466" y="114" text-anchor="middle">REVOKE</text>
+<rect x="562" y="16" width="168" height="186" rx="8" fill="#2d333b" stroke="#768390" stroke-width="1.5"/>
+<text class="t" x="646" y="42" text-anchor="middle">TCL</text>
+<text class="m" x="646" y="62" text-anchor="middle">confirm / cancel work</text>
+<text class="c" x="646" y="92" text-anchor="middle">COMMIT</text>
+<text class="c" x="646" y="114" text-anchor="middle">ROLLBACK</text>
+<text class="c" x="646" y="136" text-anchor="middle">SAVEPOINT</text>
+<text class="m" x="380" y="232" text-anchor="middle" style="fill:#f0a35e">TRUNCATE removes data but is DDL, not DML</text>
+</svg>

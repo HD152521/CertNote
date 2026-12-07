@@ -268,6 +268,8 @@ We compare the three statements by "what remains."
 | Table structure after deleting | Remains | Remains | Gone (ORA-00942) |
 | Storage space | Stays | Returned | Returned |
 
+![DELETE is DML and can be rolled back; TRUNCATE and DROP are DDL and cannot](/diagrams/sqld-w7-delete-truncate-drop.svg)
+
 ### Constraints
 
 | Constraint | NULL | Duplicates | Per table |

@@ -173,6 +173,8 @@ JAMES
 
 > ⚠️ **문항에 적힌 DBMS 를 먼저 본다.** NULL 정렬 위치와 `''` 처리는 두 DB 가 정반대다. "SQL Server 에서" 라고 적혀 있으면 위 결과를 뒤집어 읽는다.
 
+![NULL 연결·빈 문자열·정렬·치환에서 Oracle 과 SQL Server 의 차이](/diagrams/sqld-w8-oracle-vs-sqlserver-null.svg)
+
 ## 상위 N 행 자르기
 
 Oracle 12c 부터는 ORDER BY 뒤에 행 제한 절을 붙인다. `WITH TIES` 를 주면 마지막 행과 값이 같은 행까지 남는다.

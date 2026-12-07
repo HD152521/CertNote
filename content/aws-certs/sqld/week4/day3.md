@@ -248,6 +248,8 @@ JAMES
 | `ASC` | NULL 맨 뒤 | `ASC NULLS FIRST` |
 | `DESC` | NULL 맨 앞 | `DESC NULLS LAST` |
 
+![Oracle 과 SQL Server 의 정렬 방향별 NULL 위치](/diagrams/sqld-w4-null-sort-position.svg)
+
 - `NULLS FIRST`·`NULLS LAST`는 해당 키 바로 뒤에 쓴다. 정렬 방향(ASC·DESC)과 함께 쓸 수 있다.
 - NVL 로 NULL 을 값으로 바꿔 정렬해도 위치를 옮길 수 있다. `ORDER BY NVL(COMM, -1) DESC`는 NULL 을 -1 로 보아 맨 뒤로 보낸다.
 

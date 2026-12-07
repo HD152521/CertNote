@@ -212,6 +212,8 @@ ORA-00001: unique constraint (SCOTT.T_ITEM_NAT_PK) violated on table SCOTT.T_ITE
 | 인덱스 | PK 인덱스 하나 | PK + 본질 칼럼 UNIQUE, **둘이 될 수 있다** |
 | 자식으로 상속 | 칼럼이 여러 개 내려간다 | 칼럼 하나만 내려간다 |
 
+![인조식별자 테이블은 같은 행이 두 번 들어가고 본질식별자 PK 테이블은 두 번째 INSERT 가 거부된다](/diagrams/sqld-w2-surrogate-vs-natural.svg)
+
 - 그래서 교재는 본질식별자가 복잡하지 않다면 본질식별자를 쓰고, 속성 수가 지나치게 많을 때 인조식별자를 검토하라고 정리한다.
 
 > 다음 주부터는 2과목 SQL로 넘어가 SELECT 문과 함수를 다룬다.
