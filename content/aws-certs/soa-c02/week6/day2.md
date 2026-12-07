@@ -372,6 +372,8 @@ Time 0:15 → MonitoringTime 10분 완료, 알람 발생 없음
 
 Rollback Trigger의 "모니터링 후 확정" 패턴은 제어 이론의 **피드백 제어 루프(Feedback Control Loop)**와 동일하다. 시스템 출력(서비스 지표)을 측정하고, 원하는 상태(정상 에러율)와 비교해, 벗어나면 교정 액션(롤백)을 취한다. 이 패턴은 1940년대 Norbert Wiener의 사이버네틱스(Cybernetics) 이론에 뿌리를 둔다. 현대 소프트웨어에서 동일한 패턴을 Kubernetes HPA(Horizontal Pod Autoscaler), AWS Auto Scaling의 Step Scaling Policy에서도 볼 수 있다.
 
+![스택 업데이트 중과 모니터링 시간 동안 지정한 알람이 ALARM 이 되면 이전 상태로 롤백하고, 아니면 UPDATE_COMPLETE 가 되는 흐름](/diagrams/soa-c02-w6-rollback-trigger.svg)
+
 ## Termination Protection: 실수 삭제 방지
 
 ```bash

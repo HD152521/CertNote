@@ -29,6 +29,8 @@ A Log Stream controls concurrency with a monotonically increasing token called t
 
 > ⚠️ **Trap**: The maximum log message size is 256KB. If a JSON object is too large, it is truncated or rejected. If an operator prints a large response body whole into the log, debugging information is lost to truncation. The standard pattern is to store large payloads in S3 and leave only the S3 key in the log.
 
+![The Logs data model: a log group contains one log stream per source, and each stream is an ordered sequence of log events with a timestamp and message](/diagrams/soa-c02-w2-logs-model.svg)
+
 ## Retention Policy: The Default Trap (Never Expire)
 
 **The default retention of a Log Group = "Never Expire"** (kept forever). If the operator doesn't set it explicitly, cost increases without bound. This is one of the cost scenarios that appear in SOA-C02.
@@ -266,6 +268,8 @@ The operator standard. Firehose handles buffering (usually 5 minutes or 5MB), co
 Cost comparison: CloudWatch Logs Storage (\$0.033/GB) → S3 Standard (\$0.025/GB) → S3 Glacier Deep Archive (\$0.00099/GB), cutting cost down to 1/33.
 
 As a hypothetical case, a financial company kept audit logs with a 7-year retention obligation in CloudWatch Logs and was paying \$15,000 a month. After switching to a Subscription → Firehose → S3 Standard 1 year → Glacier Deep Archive 6 years lifecycle, the monthly cost was \$400. A 38x reduction. It is the single largest change an operator can make to reduce retention cost.
+
+![Comparing the two export paths: CreateExportTask is a one-off batch, while a subscription filter through Firehose to S3 streams continuously](/diagrams/soa-c02-w2-logs-export-paths.svg)
 
 ## Logs Anomaly Detection (Launched 2023)
 

@@ -93,6 +93,8 @@ Template YAML
 └─────────────────────────────────────────┘
 ```
 
+![The create-stack stages: parse the template, build the dependency graph, create independent resources in parallel, wait for signals, then CREATE_COMPLETE or rollback](/diagrams/soa-c02-w6-cfn-engine.svg)
+
 ## Template 10 Sections: Only What Operators Need to Know
 
 CloudFormation Template has up to 10 sections. Only `Resources` is required; rest optional. This fact repeats on exams.

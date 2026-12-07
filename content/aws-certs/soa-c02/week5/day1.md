@@ -230,6 +230,8 @@ aws ssm update-document \
 
 가상의 사례로, 2022년, 핀테크 스타트업 B사가 PCI-DSS Level 1 감사를 준비하면서 "모든 서버 접속 세션이 감사 가능해야 한다"는 요구사항을 받았다. 기존 Bastion + SSH 방식으로는 세션 내용 로깅이 어려웠다. Session Manager로 전환하고 KMS 암호화 S3 세션 로그 + CloudWatch Logs를 설정했다. 감사관은 "특정 날짜 특정 운영자가 어떤 명령을 실행했는가"를 S3에서 즉시 조회할 수 있었고, PCI-DSS 10.2.1 요구사항(감사 로그)을 충족했다. 포트 22는 전사 보안 그룹 정책으로 완전 차단됐다.
 
+![운영자의 StartSession 을 SSM 서비스가 인스턴스의 SSM Agent 가 먼저 연 아웃바운드 HTTPS 채널로 중계해 인바운드 포트 없이 접속하고 세션 로그를 남기는 구조](/diagrams/soa-c02-w5-session-manager.svg)
+
 ## Fleet Manager: SSH/RDP 없는 GUI 관리
 
 Fleet Manager는 모든 Managed Instance를 콘솔에서 시각적으로 관리하는 도구다. 핵심은 **SSH나 RDP 연결 없이 인스턴스 내부를 볼 수 있다**는 것이다.

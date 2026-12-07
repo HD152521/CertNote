@@ -233,6 +233,8 @@ aws ssm update-document \
 
 > 📚 **Case Study**: 2022, a fintech startup (Company B) prepared for PCI-DSS Level 1 audit and received the requirement: "all server access sessions must be auditable." The legacy Bastion + SSH approach made session content logging difficult. They switched to Session Manager, configuring KMS-encrypted S3 session logs + CloudWatch Logs. Auditors could immediately query "which commands did operator X run on date Y?" from S3, satisfying PCI-DSS 10.2.1 (audit logging). Port 22 was completely blocked company-wide by security group policy.
 
+![The SSM service relays StartSession over an outbound HTTPS channel opened by the SSM Agent, so no inbound port is open and session logs can be stored](/diagrams/soa-c02-w5-session-manager.svg)
+
 ## Fleet Manager: GUI Management Without SSH/RDP
 
 Fleet Manager visually manages all Managed Instances from the console. The key: **you can see inside instances without SSH or RDP connections.**

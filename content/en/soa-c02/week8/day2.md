@@ -89,6 +89,8 @@ ORDER BY gb DESC
 LIMIT 10;
 ```
 
+![A flow log can be attached to a VPC, subnet or network interface and delivers metadata to CloudWatch Logs, S3 or Data Firehose](/diagrams/soa-c02-w8-flowlogs-attach.svg)
+
 ## Logs Insights Query Patterns — Five Patterns Operators Use Daily
 
 There are repeatedly-used queries in operational environments. Most fall into these five patterns.

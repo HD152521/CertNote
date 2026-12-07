@@ -198,6 +198,8 @@ These two concepts solve most hybrid DNS problems. Exam question "how does on-pr
 
 > 🔍 **Deeper Dive**: Route 53 Resolver internally is same component as VPC's `.2` IP (AmazonProvidedDNS). That DNS resolver auto-enabling when creating VPC is actually a Route 53 Resolver instance. Adding Endpoint is essentially "expose this resolver to outside by allocating ENI." So if VPC's `enableDnsSupport` is off, Resolver Endpoint won't work.
 
+![The outbound endpoint sends VPC queries to on-premises DNS, and the inbound endpoint lets on-premises servers query private hosted zones in the VPC](/diagrams/soa-c02-w8-r53-resolver.svg)
+
 ## Multi-Region DR — Active-Active vs Active-Passive
 
 Multi-Region availability strategy splits into two patterns:

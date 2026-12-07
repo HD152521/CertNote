@@ -93,6 +93,8 @@ Template YAML
 └─────────────────────────────────────────┘
 ```
 
+![템플릿 파싱, 의존성 그래프, 독립 리소스 병렬 생성, CreationPolicy 신호 대기, 결과(CREATE_COMPLETE 또는 롤백)로 이어지는 create-stack 처리 단계](/diagrams/soa-c02-w6-cfn-engine.svg)
+
 ## 템플릿 10대 섹션: 운영자가 알아야 할 것만
 
 CloudFormation Template은 최대 10개 섹션으로 구성된다. 필수는 `Resources`만이고 나머지는 선택이다. 이 사실이 시험에서 반복 출제된다.

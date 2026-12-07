@@ -87,6 +87,8 @@ SQS Daemon receives message, HTTP POSTs to local app (usually port 80); app retu
 
 > 🔍 **Deeper Dive**: SQS Daemon includes HTTP headers: `X-Aws-Sqsd-Msgid`, `X-Aws-Sqsd-Queue`, `X-Aws-Sqsd-First-Received-At`, `X-Aws-Sqsd-Receive-Count`. Apps can examine `Receive-Count` to adapt strategy by retry count (e.g., ≥3 → static analysis → immediate DLQ move). Defining periodic tasks via `cron.yaml` internally creates lock messages for leader election (preventing concurrent runs across instances).
 
+![The SQS daemon polls the queue and POSTs each message to the local app; 200 deletes it, anything else makes it reappear after the visibility timeout](/diagrams/soa-c02-w7-worker-tier.svg)
+
 ## RDS Externalization: Lessons Learned Only After Failure
 
 Creating Beanstalk environment with "Add DB" option generates RDS with environment. Tempting but **environment termination deletes RDS**. Common prod incident: "staging cleanup accidentally deleted prod DB backup."

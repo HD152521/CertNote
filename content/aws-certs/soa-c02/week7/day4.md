@@ -163,6 +163,8 @@ stopped 상태의 EC2는 compute 시간 청구는 없고 EBS 비용만 발생하
 
 `instance-reuse-policy.ReuseOnScaleIn=true`는 흥미로운 옵션이다. ASG가 scale-in할 때 인스턴스를 종료하지 않고 Warm Pool에 반납한다. 다음 scale-out 시 그 인스턴스를 재사용해 더 빠르다. 단 디스크 상태가 그대로 남으므로 application이 idempotent해야 안전하다.
 
+![Warm Pool 의 미리 준비된 인스턴스가 scale out 때 그룹으로 옮겨져 콜드 스타트를 줄이고, ReuseOnScaleIn 이면 scale in 때 풀로 돌아오는 구조](/diagrams/soa-c02-w7-warm-pool.svg)
+
 ## Lifecycle Hook: 종료 전 graceful shutdown의 표준
 
 ASG Lifecycle Hook은 인스턴스 시작·종료 시점에 외부 시스템이 개입할 시간을 준다. Hook이 활성화되면 인스턴스가 `Pending:Wait` 또는 `Terminating:Wait` 상태로 멈춰 있다가 `complete-lifecycle-action` API 호출 또는 timeout 후 다음 단계로 진행한다.

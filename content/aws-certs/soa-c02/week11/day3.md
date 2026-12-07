@@ -42,6 +42,8 @@ OLAP(Online Analytical Processing)는 1990년대 데이터 웨어하우징에서
 
 > ⚠️ **함정**: Cost Allocation Tag 활성화가 소급 안 된다는 점 외에, **태그가 누락된 리소스**도 문제다. 태그를 안 단 리소스의 비용은 "untagged"로 뭉뚱그려져 어느 프로젝트에도 귀속되지 않는다. 이 "태그 미부착 비용"이 크면 비용 분배의 정확도가 무너진다. 그래서 성숙한 조직은 Organizations의 **Tag Policy**로 태그 표준을 조직 전체에 강제하고, 필수 태그 없는 리소스 생성을 SCP나 Config Rule로 막는다. 시험에서 "프로젝트별 비용 추적 시작"이 나오면 핵심은 ① 태그 부여 ② Cost Allocation Tag 활성화 ③ 24~48시간 대기 ④ 가능하면 Tag Policy로 강제다.
 
+![리소스 태그를 비용 할당 태그로 활성화해야 Cost Explorer, Budgets, CUR 에서 쓸 수 있고 활성화는 소급되지 않는다는 흐름](/diagrams/soa-c02-w11-cost-tooling.svg)
+
 ## AWS Budgets — 한도를 정하고, 넘으면 실제로 막는 법
 
 Cost Explorer가 "사후에 비용을 본다"면 Budgets는 "사전에 한도를 정하고 임박·초과 시 행동한다." 네 가지 예산 유형이 있다 — Cost Budget(비용 한도), Usage Budget(사용량 한도, 예: GB·시간), Reservation Budget(RI 활용도), Savings Plans Budget(SP 활용도). 가장 흔한 건 Cost Budget이다.

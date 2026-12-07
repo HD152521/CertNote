@@ -101,6 +101,8 @@ The Configuration change trigger evaluates the Rule right after AWS Config consu
 
 The "Continuous Compliance" concept that Audit Manager automates has its theoretical basis in NIST SP 800-137 "Information Security Continuous Monitoring." The key is the shift from an annual snapshot audit to continuous evidence collection. PCI-DSS v4.0 (released in 2022) changed in the direction of explicitly recommending continuous monitoring, and running Audit Manager Assessments continuously is the standard implementation that meets this requirement.
 
+![For one security group change, CloudTrail shows who called which API, while Config shows the state before and after and the compliance verdict](/diagrams/soa-c02-w4-ct-vs-config.svg)
+
 ## Comparison with Other Cloud Platforms
 
 | Capability | AWS | GCP | Azure |

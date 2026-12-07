@@ -372,6 +372,8 @@ Time 0:15 → MonitoringTime 10 minutes complete, no alarm fired
 
 Rollback Trigger's "finalize after monitoring" pattern is identical to the **Feedback Control Loop** of control theory. It measures the system output (service metrics), compares it with the desired state (normal error rate), and takes a corrective action (rollback) if it deviates. This pattern has its roots in Norbert Wiener's cybernetics theory of the 1940s. In modern software, the same pattern can be seen in the Kubernetes HPA (Horizontal Pod Autoscaler) and AWS Auto Scaling's Step Scaling Policy.
 
+![If a configured alarm goes to ALARM during the update or the monitoring period, the stack rolls back; otherwise it reaches UPDATE_COMPLETE](/diagrams/soa-c02-w6-rollback-trigger.svg)
+
 ## Termination Protection: Preventing Accidental Deletion
 
 ```bash

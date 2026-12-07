@@ -29,6 +29,8 @@ Log Stream은 **Sequence Token**이라는 단조 증가 토큰으로 동시성�
 
 > ⚠️ **함정**: 로그 메시지 최대 크기 256KB. JSON 객체가 너무 크면 잘리거나 거부. 운영자가 큰 응답 본문을 통째로 로그에 찍으면 truncation으로 디버깅 정보를 잃는다. 큰 페이로드는 S3에 저장하고 로그에는 S3 key만 남기는 패턴이 표준.
 
+![Log Group 안에 소스별 Log Stream 이 있고 각 Stream 이 timestamp 와 message 로 된 Log Event 의 순서열이라는 데이터 모델](/diagrams/soa-c02-w2-logs-model.svg)
+
 ## 보존 정책: 디폴트의 함정 (Never Expire)
 
 **Log Group의 기본 보존 = "Never Expire"** (영구 보존). 운영자가 명시적으로 설정하지 않으면 비용이 무한 증가한다. SOA-C02에서 나오는 비용 시나리오 중 하나가 이것.
@@ -266,6 +268,8 @@ aws logs create-export-task \
 비용 비교: CloudWatch Logs Storage(\$0.033/GB) → S3 Standard(\$0.025/GB) → S3 Glacier Deep Archive(\$0.00099/GB)로 비용을 1/33까지 절감.
 
 가상의 사례로, 한 금융 회사가 7년 보존 의무가 있는 감사 로그를 CloudWatch Logs에 두고 있어 월 \$15,000를 내고 있었다. Subscription → Firehose → S3 Standard 1년 → Glacier Deep Archive 6년 lifecycle로 전환 후 월 비용 \$400. 38배 절감. 운영자가 보존 비용을 줄이는 가장 큰 단일 변경이다.
+
+![CreateExportTask 는 일회성 배치 내보내기이고, Subscription Filter 에서 Firehose 를 거쳐 S3 로 가는 경로는 연속 스트리밍이라는 두 경로 비교](/diagrams/soa-c02-w2-logs-export-paths.svg)
 
 ## Logs Anomaly Detection (2023 출시)
 

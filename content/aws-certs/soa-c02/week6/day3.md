@@ -382,6 +382,8 @@ aws cloudformation delete-stack-set \
 # 오류: Stack Instance가 남아있으면 삭제 불가
 ```
 
+![관리 계정의 StackSet 하나가 대상 계정과 리전 조합마다 Stack Instance 를 만들고, Self-Managed 와 Service-Managed 권한 모델이 다르다는 구조](/diagrams/soa-c02-w6-stackset-org.svg)
+
 ## DependsOn: 명시적 의존 관계
 
 CFn은 `!Ref`나 `!GetAtt`로 의존 관계를 자동으로 감지한다. 하지만 논리적으로는 A가 B 이후에 생성되어야 하지만 코드상 참조가 없는 경우 `DependsOn`을 사용한다.

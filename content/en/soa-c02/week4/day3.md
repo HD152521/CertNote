@@ -166,6 +166,8 @@ as resource change by Config.
 
 > 🔍 **Deeper Dive**: Config Rule evaluation trigger and Scope setting. For Configuration Change trigger with `scope` specified, Rule runs only when those resource types change. Example: `restricted-ssh` Rule scoped to `AWS::EC2::SecurityGroup` skips running when other resources (EC2 instances) change. No Scope specified = Rule runs on all resource changes, increasing evaluation cost unnecessarily.
 
+![A configuration-change rule evaluates when a new configuration item is recorded, while a periodic rule evaluates every 1, 3, 6, 12 or 24 hours regardless of changes](/diagrams/soa-c02-w4-config-triggers.svg)
+
 ## Custom Rule: Implement Evaluation Logic with Lambda
 
 Business-specific compliance not covered by AWS Managed Rules uses Custom Rule—Lambda function as evaluation engine.

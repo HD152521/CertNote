@@ -87,6 +87,8 @@ SQS Daemon이 메시지를 받아 로컬 앱에 HTTP POST로 던지고, 앱이 2
 
 SQS Daemon은 메시지를 받을 때 HTTP 헤더에 `X-Aws-Sqsd-Msgid`, `X-Aws-Sqsd-Queue`, `X-Aws-Sqsd-First-Received-At`, `X-Aws-Sqsd-Receive-Count` 등을 넣는다. 앱은 `Receive-Count`를 보고 재시도 횟수에 따라 처리 전략을 바꿀 수 있다(예: 3회 이상이면 정적 분석 → DLQ로 즉시 이동). 또 `cron.yaml`로 정기 작업을 정의하면 SQS Daemon이 내부적으로 잠금 메시지를 만들어 leader election을 한다(여러 인스턴스가 같은 cron을 동시에 돌리지 않도록).
 
+![SQS Daemon 이 큐에서 메시지를 받아 로컬 앱에 HTTP POST 하고 200 이면 삭제, 그 외에는 가시성 제한 시간 뒤 재시도되는 Worker Tier 흐름](/diagrams/soa-c02-w7-worker-tier.svg)
+
 ## RDS 외부화: 한 번 데이고 나서야 배운다
 
 Beanstalk 환경 생성 시 "DB 추가" 옵션을 누르면 RDS가 같이 만들어진다. 편리해 보이지만 **환경이 종료되면 RDS도 같이 삭제**된다. 운영에서 가장 자주 보는 사고가 "스테이징 환경 정리 중 prod DB 백업 누락" 같은 사건이다.

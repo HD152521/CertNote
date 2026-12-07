@@ -672,6 +672,8 @@ Classify missed questions into the three types below and the nature of your weak
 | **Missed qualifier** | Ignoring a condition like "MOST cost-effective" | The habit of reading the question to the end and underlining qualifiers |
 | **Trap option** | Choosing an option that "works but is not the best" | Re-evaluate every option not as "is it possible" but as "is it the most suitable" |
 
+![Wrong answers split into service confusion, missed qualifiers and trap options, each with its own remedy](/diagrams/soa-c02-w12-d4-wrong-answer-types.svg)
+
 ### Prescriptions by Weak Domain
 
 - **Weak in Domain 1** → Re-read Weeks 2, 3, 4 + this week's Day 1, and the data-model differences among CloudWatch/CloudTrail/Config

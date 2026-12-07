@@ -105,6 +105,8 @@ A frequent constraint trip: **backups moved to Cold Storage must stay Cold minim
 
 > ⚠️ **Trap**: "backup created" and "restore succeeds" are different things. AWS Backup Plan automates backup **creation** only; it doesn't verify restore success. Corrupted backups, missing IAM restore permissions, missing dependent resources (security groups, subnets) cause restore to fail when disaster strikes. Use **Restore Testing Plan** to auto-test restores regularly, proving "backup is really alive." Backup never restored is nearly equivalent to backup never made—DR is DR only when restore is proven.
 
+![A backup moves from warm to cold storage after the set days and is deleted after retention; it must stay in cold at least 90 days](/diagrams/soa-c02-w10-backup-lifecycle.svg)
+
 ## Backup Audit Manager—Rules Enforce Backup Policy Compliance, Not People
 
 In hundreds of accounts and thousands of resources, checking "every prod resource really backs up daily?" by hand is impossible. One EC2 tagged wrongly slips backup scope; you discover "no backup" at disaster time. **Backup Audit Manager** automates this surveillance via **Controls (rules)**. Define Controls in a Framework and AWS Backup continuously evaluates environment, reporting violations.

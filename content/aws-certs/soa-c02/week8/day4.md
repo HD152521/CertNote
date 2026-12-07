@@ -198,6 +198,8 @@ Route 53 Health Check는 세 가지 모드를 지원한다.
 
 Route 53 Resolver는 내부적으로 VPC의 `.2` IP(AmazonProvidedDNS)와 같은 컴포넌트다. VPC를 만들면 자동으로 활성화되는 그 DNS resolver가 사실 Route 53 Resolver의 인스턴스다. Endpoint를 추가하는 건 "이 resolver가 외부와도 통신할 수 있게 ENI를 노출"하는 것에 가깝다. 그래서 VPC의 `enableDnsSupport`가 꺼져 있으면 Resolver Endpoint도 동작하지 않는다.
 
+![Outbound 엔드포인트는 VPC 의 쿼리를 온프레미스 DNS 로, Inbound 엔드포인트는 온프레미스의 쿼리를 VPC 의 Private Hosted Zone 으로 보내는 두 방향](/diagrams/soa-c02-w8-r53-resolver.svg)
+
 ## Multi-Region DR — Active-Active vs Active-Passive
 
 Multi-Region 가용성 전략은 두 패턴으로 나뉜다.

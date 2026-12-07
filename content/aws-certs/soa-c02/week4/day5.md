@@ -101,6 +101,8 @@ Configuration change 트리거는 AWS Config가 CloudTrail 이벤트를 소비�
 
 Audit Manager가 자동화하는 "지속적 컴플라이언스(Continuous Compliance)" 개념은 NIST SP 800-137 "Information Security Continuous Monitoring"에서 이론적 기반을 가진다. 연 1회 점검식 감사(snapshot audit)에서 상시 증거 수집(continuous evidence collection)으로의 전환이 핵심이다. PCI-DSS v4.0(2022년 출시)은 연속 모니터링을 명시적으로 권고하는 방향으로 바뀌었고, Audit Manager의 Assessment 상시 실행이 이 요구사항을 충족하는 표준 구현이다.
 
+![같은 보안 그룹 변경에 대해 CloudTrail 은 누가 어떤 API 를 호출했는지, Config 는 변경 전후 상태와 규정 준수 여부를 알려 주는 차이](/diagrams/soa-c02-w4-ct-vs-config.svg)
+
 ## 다른 클라우드 플랫폼과의 비교
 
 | 기능 | AWS | GCP | Azure |

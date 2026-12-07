@@ -215,6 +215,8 @@ Operators manage which Permission Set each user has in which account. User logs 
 
 > 📚 **Case Study**: Company—200 employees, 100 accounts. Employee had avg 8 access keys. Rotation/offboarding misses = dozens of monthly alerts. Identity Center: keys nearly gone, offboard employee = IdP disable = instant all-account lock. IdP group permissions (e.g., "data-engineers: PowerUser all dev, ReadOnly prod") = zero permission change burden.
 
+![An employee signs in once to Identity Center through an external IdP or its own directory, and Permission Sets create IAM roles in each member account](/diagrams/soa-c02-w1-identity-center-flow.svg)
+
 ## ABAC: Tag-Based Permission Grant
 
 For scale, IAM supports ABAC (Attribute-Based Access Control): **grant permissions via tags, not user/role IDs.**
