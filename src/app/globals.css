@@ -128,6 +128,15 @@ html, body {
    같은 다크 카드 톤을 직접 칠하고 있어서 라이트/다크 모두 동일하게 보인다(.article pre 와 같은 전략).
    가로 폭이 넘치면 축소되도록 max-width 만 걸고 height 는 auto 로 둔다. */
 .article img { display: block; max-width: 100%; height: auto; margin: 1.25rem 0; border-radius: 8px; }
+/* 좁은 화면(폰)에서는 760폭 다이어그램을 그대로 줄이면 글자가 5px 안팎이 되어 읽을 수 없다.
+   그림은 최소 폭을 유지하고, 그림만 담긴 문단 안에서 가로로 밀어 보게 한다(표 래퍼와 같은 전략).
+   :has 를 못 쓰는 브라우저에서는 페이지가 옆으로 늘어나지 않도록 규칙 전체를 @supports 로 감쌌다. */
+@supports selector(:has(a)) {
+  @media (max-width: 640px) {
+    .article p:has(> img[src^="/diagrams/"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .article p > img[src^="/diagrams/"] { max-width: none; width: 600px; margin: 0.5rem 0; }
+  }
+}
 .article pre [data-line] { display: block; }
 .article pre [data-highlighted-line] { background: rgba(255, 153, 0, 0.08); }
 /* 표는 래퍼 안에서만 가로 스크롤 — 페이지 전체가 늘어나지 않게. */
