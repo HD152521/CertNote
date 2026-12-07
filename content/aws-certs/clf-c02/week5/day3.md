@@ -38,6 +38,8 @@
 
 ## 네 가지 지원 플랜: Basic → Developer → Business → Enterprise
 
+> **이름이 바뀌는 중이다**: AWS는 2025년 12월부터 지원 플랜 체계를 새로 정리하고 있다. Developer·Business·Enterprise On-Ramp는 신규 가입이 막혔고(기존 고객은 2027-01-01까지 그대로 사용), 새 체계는 **Basic·Business Support+·Enterprise Support·Unified Operations**다. 다만 시험(CLF-C02)은 아직 아래의 옛 네 단계(Basic·Developer·Business·Enterprise) 구조로 출제되니, 여기서는 그 틀을 그대로 익히고 실제 신규 계약 시에는 새 이름을 쓴다는 것만 기억해 두면 된다.
+
 지원 플랜은 위로 갈수록 응답이 빠르고 도움이 깊어지며, 그만큼 비용도 올라간다.
 
 - **Basic**: 모든 계정에 **무료**로 제공. 기술 지원 케이스는 안 되고, 계정·청구 문의와 문서·포럼·일부 Trusted Advisor 점검만 가능.

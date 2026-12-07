@@ -151,7 +151,7 @@ FPR       = FP / (FP + TN)      x-axis of the ROC curve
 | PR-AUC | Extreme imbalance |
 | RMSE / MAE | Sensitive to large errors / robust to outliers (regression) |
 
-Model selection and threshold decision are two separate steps. First choose the "model that ranks well" with a threshold-independent metric like AUC, then set the operating threshold that fits the FP/FN costs afterward. Even if the cost structure changes, you only need to adjust the threshold without retraining. Debugging splits as SageMaker Debugger (tensors, gradients, and overfitting in the training process) and, for bias and explainability, Clarify (group fairness, SHAP).
+Model selection and threshold decision are two separate steps. First choose the "model that ranks well" with a threshold-independent metric like AUC, then set the operating threshold that fits the FP/FN costs afterward. Even if the cost structure changes, you only need to adjust the threshold without retraining. Debugging splits as SageMaker Debugger (tensors, gradients, and overfitting in the training process — closed to new customers, with AWS pointing to MLflow/TensorBoard instead) and, for bias and explainability, Clarify (group fairness, SHAP).
 
 > ⚠️ **Pitfall**: Lowering the threshold raises recall and lowers precision, and raising it raises precision and lowers recall, a **trade-off every time**. "Raise both at once" is impossible through threshold adjustment alone.
 

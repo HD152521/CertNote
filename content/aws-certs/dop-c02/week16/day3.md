@@ -14,7 +14,7 @@
 |------|------|------|------|
 | **예방(Preventive)** | 나쁜 일이 일어나지 못하게 차단 | 사건 이전 | SCP, IAM, Permission Boundary, WAF, Shield |
 | **탐지(Detective)** | 일어난 일을 발견·기록 | 사건 중·직후 | CloudTrail, Config, GuardDuty, Security Hub, Macie, Inspector |
-| **대응(Responsive)** | 발견 후 자동/수동 조치 | 사건 이후 | EventBridge, Lambda, SSM Automation, Step Functions, Incident Manager |
+| **대응(Responsive)** | 발견 후 자동/수동 조치 | 사건 이후 | EventBridge, Lambda, SSM Automation, Step Functions, Incident Manager(2025-11-07부터 신규 고객 가입 불가, 기존 고객은 계속 사용) |
 
 > 이 분류는 보안 분야의 표준 프레임워크에 뿌리를 둔다. **NIST Cybersecurity Framework(CSF)**는 보안 기능을 Identify·Protect·Detect·Respond·Recover의 다섯으로 나누는데, 이는 AWS의 예방(Protect)·탐지(Detect)·대응(Respond/Recover)과 정확히 대응한다. 더 오래된 뿌리는 회계 감사의 **내부 통제(internal control)** 이론으로, 통제를 preventive·detective·corrective로 나눈 것이 1992년 **COSO 프레임워크**다. 핵심 통찰은 **"어떤 단일 범주도 충분하지 않다(defense in depth)"**이다. 예방만 믿으면 우회당했을 때 무방비고(예방은 100%가 아니다), 탐지만 있으면 발견해도 손이 늦으며, 대응만 있으면 막을 수 있던 것도 다 일어난 뒤다. 세 층을 겹치는 **심층 방어(defense in depth)** — 로마 군단의 다중 방벽, 성의 해자+성벽+내성 — 가 보안의 기본 자세다. 시험에서 한 시나리오에 "차단(SCP) + 탐지(GuardDuty) + 자동 수정(Config Remediation)"이 함께 나오는 이유가 이 심층 방어다.
 

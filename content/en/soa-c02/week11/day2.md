@@ -24,6 +24,8 @@ The way Trusted Advisor works is the same idea as **static analysis and linting*
 
 The most commonly tested trap in Trusted Advisor is that "a free account can't see cost optimization checks." This is not a technical constraint but a boundary created by the **AWS Support business model**. The full set of Trusted Advisor checks is effectively a consulting service, and AWS ties this added value to paid Support plans (Business and above).
 
+> **The plan names are changing**: Since December 2025, AWS has been restructuring its Support plan lineup. Developer, Business, and Enterprise On-Ramp are closed to new sign-ups (existing customers keep them until 2027-01-01), and the new lineup is Basic, Business Support+, Enterprise Support, and Unified Operations. The table below uses the classic names the exam (SOA-C02) still tests — the underlying rule (full checks require a paid plan) carries over to the new lineup too.
+
 | Plan | Trusted Advisor access |
 |------|----------------------|
 | **Basic / Developer** | Core checks only (some security + service limits) |

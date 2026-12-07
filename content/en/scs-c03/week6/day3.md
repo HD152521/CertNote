@@ -25,7 +25,7 @@ S3 authorization follows IAM's *default-deny + explicit-deny-wins* model. Every 
 
 ### The Actual Evaluation Order: How to Find Where It Was Blocked
 
-To pinpoint the cause from a single `AccessDenied`, you need to know in what order evaluation takes place. A single request passes through the following gates in turn.
+To pinpoint the cause from a single `AccessDenied`, you need to know in what order evaluation takes place. The numbers below aren't a pipeline you pass through one at a time to reach the next — they're a grouping of gates to check while debugging. **An explicit Deny found anywhere in this list ends the request in a denial immediately, without looking at the rest.**
 
 ```
 S3 request

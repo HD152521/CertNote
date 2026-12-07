@@ -57,7 +57,7 @@ DOP-C02 시험에서는 대부분 Private Registry를 다룬다. Public Gallery�
 
 취약점 스캔의 두 모드는 단순한 기능 차이가 아니라 **스캔 엔진과 데이터 소스의 근본적 차이**다.
 
-**Basic Scanning**: Clair 오픈소스 엔진 사용. Clair는 CVE(Common Vulnerabilities and Exposures) 데이터베이스를 기반으로 OS 패키지(apt, yum, apk)의 알려진 취약점을 검색한다. Push 시 1회 스캔—이미지가 ECR에 올라가는 시점에만 검사한다.
+**Basic Scanning**: 신규 레지스트리는 기본값으로 **AWS 네이티브 스캔 엔진**을 쓴다(기존에 쓰던 Clair 오픈소스 엔진은 지금은 레거시로 분류돼 더 이상 권장되지 않는다 — 계정 설정에서 AWS_NATIVE로 전환하도록 안내된다). 어느 쪽이든 CVE(Common Vulnerabilities and Exposures) 데이터베이스를 기반으로 OS 패키지(apt, yum, apk)의 알려진 취약점을 검색한다. Push 시 1회 스캔—이미지가 ECR에 올라가는 시점에만 검사한다.
 
 **Enhanced Scanning (AWS Inspector)**: Inspector는 Amazon Guard의 취약점 인텔리전스를 포함하는 더 풍부한 데이터베이스를 사용한다. OS 패키지 외에 Python pip, Node.js npm, Java Maven, .NET NuGet 등 언어별 의존성도 스캔한다. **지속 스캔(Continuous Scan)**—이미지가 ECR에 있는 동안 새 CVE가 발표되면 자동으로 재평가한다. 어제 스캔에서 OK였던 이미지가 오늘 새 CVE로 CRITICAL이 될 수 있고, Inspector가 이를 자동으로 감지해 Security Hub와 EventBridge로 알린다.
 

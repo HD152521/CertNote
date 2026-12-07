@@ -44,7 +44,7 @@
 - **용도**: 이상 탐지(비지도). 시계열 스파이크, 희귀 패턴
 - **입력**: CSV, RecordIO-protobuf
 - **출력**: 레코드별 이상 점수(높을수록 이상)
-- **스트리밍**: Kinesis Data Analytics에 `RANDOM_CUT_FOREST` 함수가 내장되어 있어 실시간 이상 탐지가 가능하다
+- **스트리밍**: Kinesis Data Analytics **for SQL Applications**에 `RANDOM_CUT_FOREST` 함수가 내장되어 있어 실시간 이상 탐지가 가능했다. ⚠️ 단, 이 SQL 기반 서비스 자체가 단종 절차에 들어가 신규 애플리케이션 생성이 막혔고 기존 애플리케이션도 삭제가 진행 중이다(AWS는 Managed Service for Apache Flink로의 이전을 안내한다). SageMaker의 RCF 빌트인 알고리즘 자체는 단종이 아니다 — 단종된 건 이 SQL 함수를 품고 있던 레거시 스트리밍 서비스 쪽이다.
 
 ```text
 핵심 하이퍼파라미터:

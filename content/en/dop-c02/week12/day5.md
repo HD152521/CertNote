@@ -39,7 +39,7 @@ The five stages in this picture, **Sense → Route → Respond → Notify → Le
 
 3. **Auto-healing (Day 3)**: the closed loop of control theory (MAPE-K). Lowering MTTR is more cost-effective than raising MTBF. The patterns are restart, replace, isolate, scale, failover, and circuit breaker. Prefer what is built into the platform (ASG ELB health check, `StatusCheckFailed_System` → `ec2:recover`). The three pillars of the safety net (Idempotent, Cooldown, Bounded Action) stop blast radius runaway (the lesson of the 2017 S3 incident), a Circuit Breaker cuts cascading failures, and FIS Game Days verify all of it.
 
-4. **ChatOps & Incident Manager (Day 4)**: the touchpoint with the human organization. Chatbot (the SNS-to-Slack bridge, IAM Role ∩ Guardrail), CodeStar Notifications (the standard for pipeline notifications), Incident Manager (the Incident Command System codified: Response Plan, Escalation, Timeline, PIR), and API Destination (external SaaS integration).
+4. **ChatOps & Incident Manager (Day 4)**: the touchpoint with the human organization. Chatbot (now named Amazon Q Developer in chat applications; the SNS-to-Slack bridge, IAM Role ∩ Guardrail), CodeStar Notifications (the standard for pipeline notifications), Incident Manager (closed to new customers since 2025-11-07; the Incident Command System codified: Response Plan, Escalation, Timeline, PIR), and API Destination (external SaaS integration).
 
 5. **Learn**: a blameless postmortem (the Swiss cheese model and Just Culture) turns data into learning and closes the feedback loop.
 

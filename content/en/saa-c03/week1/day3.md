@@ -100,11 +100,12 @@ The scenario where this is needed is clear: you want to give developers the free
 |---------|------|------|
 | Identity Policy | User/Group/Role | Defines possible permissions |
 | Permissions Boundary | User/Role | Ceiling on possible permissions |
-| SCP | Organizations OU/Account | Account-wide ceiling |
+| SCP | Organizations OU/Account | Ceiling on what identity-based policies can grant |
+| RCP | Organizations OU/Account | Ceiling on what resource-based policies can grant (launched 2024, for data perimeters) |
 | Session Policy | On AssumeRole | Additional narrowing for that session only |
 | Resource Policy | Resource | Resource-side allowance |
 
-Effective permissions = the intersection of the above 5, with explicit Deny winning anywhere. Mathematically it's a structure like `Effective = IdentityPolicy ∩ Boundary ∩ SCP ∩ SessionPolicy ∩ ResourcePolicy`, with `Deny`-first short-circuit evaluation layered on top.
+Effective permissions = the intersection of the above ceilings (Identity · Boundary · SCP · RCP · Session), with explicit Deny winning anywhere. Mathematically it's a structure like `Effective = IdentityPolicy ∩ Boundary ∩ SCP ∩ RCP ∩ SessionPolicy`, with `Deny`-first short-circuit evaluation layered on top. SCP, RCP, the permissions boundary, and the session policy don't "grant" anything — they only narrow the scope that an identity-based or resource-based policy already granted.
 
 ![Each layer (Identity Policy, Permissions Boundary, SCP, Session Policy) can only shrink the scope, and only what survives every layer becomes the effective permission](/diagrams/saa-c03-w1-boundary-intersection.svg)
 
@@ -183,24 +184,31 @@ The key point is that the repo and branch are embedded in the `sub` claim. Even 
 [ Request: principal P, action A, resource R ]
           │
           ▼
-   1. Check Organizations SCP → Deny means done
-          │ Allow
+   0. Check for an explicit Deny everywhere — SCP, RCP, resource-based,
+      identity-based, permissions boundary, session policy. One explicit
+      Deny anywhere ends it immediately. (This comes first, not last.)
+          │ no explicit Deny
           ▼
-   2. Check Resource-based Policy (mandatory if cross-account)
-          │
+   1. Does an applicable Allow exist in the SCP/RCP? (If not, DENY —
+      SCP/RCP grant nothing; they only narrow what identity/resource
+      policies already grant)
+          │ yes
           ▼
-   3. Check Identity-based Policy
-          │
+   2. Does an applicable Allow exist in the identity-based or
+      resource-based policy? (same account: either one suffices /
+      cross-account: in principle both are needed)
+          │ yes
           ▼
-   4. Check Permissions Boundary
-          │
+   3. Is it within the permissions boundary's allowed scope? (only when one
+      is attached to a User/Role; a filter, not a grant)
+          │ within scope
           ▼
-   5. Check Session Policy (on AssumeRole)
-          │
+   4. Is it within the session policy's allowed scope? (only on an
+      AssumeRole session; a filter, not a grant)
+          │ within scope
           ▼
-   6. Deny anywhere → DENY
-   7. All stages passed → ALLOW
-   8. No explicit Allow → DENY (default)
+   5. Passed everything above and found an explicit Allow → ALLOW
+      Found no explicit Allow → DENY (default, implicit deny)
 ```
 
 ![A request must clear explicit Deny, the SCP, identity-based and resource-based policies, the permissions boundary and the session policy in turn to be allowed, and a missing Allow at any gate is an implicit Deny](/diagrams/saa-c03-w1-policy-eval-flow.svg)

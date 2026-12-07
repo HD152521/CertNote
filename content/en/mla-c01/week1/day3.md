@@ -55,7 +55,7 @@ AI services let you use models that AWS has already trained with **a single API 
 | Polly | Text → speech | Speech synthesis (TTS) | "Reads text aloud" |
 | Translate | Text → translated text | Machine translation | "Multilingual support" |
 | Textract | Document image → structured text | OCR, form and table extraction | "Scanned invoices and forms" |
-| Forecast | Time series → future prediction | Demand forecasting | "Demand for next quarter" |
+| Forecast (closed to new customers since 2024-07-29; existing customers only — AWS recommends SageMaker Canvas for new projects) | Time series → future prediction | Demand forecasting | "Demand for next quarter" |
 | Personalize | User behavior → recommendations | Recommendation system | "Personalized recommendations" |
 | Bedrock | Prompt → generated result | Generative AI (LLM) | "Generate a summary", "chatbot" |
 

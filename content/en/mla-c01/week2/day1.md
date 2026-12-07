@@ -60,8 +60,8 @@ When batch is not enough — clickstreams, IoT sensors, real-time fraud detectio
 | Service | Use | Key feature |
 |------|------|------|
 | **Kinesis Data Streams (KDS)** | Low-latency custom stream processing | Shard-based, data retention 1–365 days, consumers process directly |
-| **Kinesis Data Firehose** | Load a stream → storage (S3/Redshift/OpenSearch) | Fully managed, serverless, near-real-time (buffered) |
-| **Kinesis Data Analytics** | Real-time SQL/Flink analytics over streams | Window aggregation |
+| **Kinesis Data Firehose** (current name: Amazon Data Firehose, since 2024-02-09) | Load a stream → storage (S3/Redshift/OpenSearch) | Fully managed, serverless, near-real-time (buffered) |
+| **Kinesis Data Analytics** (current name: Amazon Managed Service for Apache Flink, since 2023-08-30) | Real-time SQL/Flink analytics over streams | Window aggregation |
 | **Kinesis Video Streams** | Video stream ingestion | Input to ML vision pipelines |
 
 **KDS vs Firehose** — this is where the exam splits answers most often.

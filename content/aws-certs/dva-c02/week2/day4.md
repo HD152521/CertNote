@@ -90,26 +90,27 @@ ALB가 지원하는 condition 종류는 host-header, path-pattern, http-request-
 Target group은 단순한 backend 목록이 아니라 각 target에 대한 health state machine을 가진다.
 
 ```
-[Target lifecycle]
+[Target lifecycle] — 공식 상태 값: initial | healthy | unhealthy | unhealthy.draining | draining | unused | unavailable
 
-  initial ──▶  registering ──▶  initial(health check 시작)
-                                       │
-                                       ▼
-                               (interval마다 헬스체크)
-                                       │
-                                       ├──▶ healthy threshold 통과 ──▶  healthy
-                                       └──▶ unhealthy threshold 도달 ──▶ unhealthy
-                                                                          │
-                                                                          ▼
-                                                              deregistering(draining)
-                                                                          │
-                                                                          ▼
-                                                                       unused
+  (등록) ──▶  initial (최초 헬스체크 진행 중 — "registering"은 이 상태의 내부 reason code일 뿐 별도 상태가 아님)
+                │
+                ▼
+        (interval마다 헬스체크)
+                │
+                ├──▶ healthy threshold 통과 ──▶  healthy
+                └──▶ unhealthy threshold 도달 ──▶ unhealthy
+                                                     │
+                            (등록 해제 요청 — healthy/unhealthy 모두 여기로 들어옴)
+                                                     ▼
+                                                  draining (connection draining 진행 중)
+                                                     │
+                                                     ▼
+                                                  unused
 ```
 
 | 파라미터 | 기본값 | 의미 |
 |---------|--------|------|
-| `HealthCheckProtocol` | HTTP | HTTP/HTTPS/TCP |
+| `HealthCheckProtocol` | HTTP | **ALB는 HTTP/HTTPS만**, NLB는 추가로 TCP 지원 |
 | `HealthCheckPath` | `/` | HTTP일 때만 |
 | `HealthCheckIntervalSeconds` | 30 | 체크 주기 |
 | `HealthCheckTimeoutSeconds` | 5 | 응답 대기 |

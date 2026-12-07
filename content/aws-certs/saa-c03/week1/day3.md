@@ -98,11 +98,12 @@ Permissions Boundary는 User나 Role에 첨부하는 **권한의 상한선**이�
 |---------|------|------|
 | Identity Policy | User/Group/Role | 가능한 권한 정의 |
 | Permissions Boundary | User/Role | 가능한 권한의 상한 |
-| SCP | Organizations OU/Account | 계정 전체 상한 |
+| SCP | Organizations OU/Account | 자격 증명 기반 정책이 줄 수 있는 권한의 상한 |
+| RCP | Organizations OU/Account | 리소스 기반 정책이 줄 수 있는 권한의 상한(2024년 출시, 데이터 경계용) |
 | Session Policy | AssumeRole 시 | 그 세션만의 추가 축소 |
 | Resource Policy | 리소스 | 리소스 측 허용 |
 
-실효 권한 = 위 표의 상한 계열(Identity·Boundary·SCP·Session)의 교집합 + 어디든 명시적 Deny 우선. 수학적으로 보면 `Effective = IdentityPolicy ∩ Boundary ∩ SCP ∩ SessionPolicy` 같은 구조이고(같은 계정의 Resource Policy는 교집합이 아니라 Identity Policy와 합집합으로 허용에 더해진다), 그 위에 `Deny` 우선이라는 단락 평가가 얹힌다.
+실효 권한 = 위 표의 상한 계열(Identity·Boundary·SCP·RCP·Session)의 교집합 + 어디든 명시적 Deny 우선. 수학적으로 보면 `Effective = IdentityPolicy ∩ Boundary ∩ SCP ∩ RCP ∩ SessionPolicy` 같은 구조이고(같은 계정의 Resource Policy는 교집합이 아니라 Identity Policy와 합집합으로 허용에 더해진다), 그 위에 `Deny` 우선이라는 단락 평가가 얹힌다. SCP·RCP·Boundary·Session Policy는 전부 "권한을 주는" 정책이 아니라 "권한의 허용 범위를 줄이는" 필터다 — 자격 증명/리소스 기반 정책이 실제로 권한을 부여하고, 나머지는 그 부여분을 깎아낼 뿐이다.
 
 ![각 계층(Identity Policy·Permissions Boundary·SCP·Session Policy)은 범위를 줄이기만 할 수 있고, 모든 계층을 통과한 것만 실효 권한이 된다](/diagrams/saa-c03-w1-boundary-intersection.svg)
 
@@ -181,24 +182,27 @@ AssumeRoleWithWebIdentity는 OIDC 토큰의 서명을 IdP의 JWKS(JSON Web Key S
 [ Request: principal P, action A, resource R ]
           │
           ▼
-   1. Organizations SCP 체크 → Deny면 끝
-          │ Allow
+   0. 명시적 Deny 전수 검사 — SCP·RCP·리소스 기반·자격 증명 기반·
+      권한 경계·세션 정책을 통틀어 Deny가 하나라도 있으면 즉시 DENY
+      (이게 가장 먼저다. 마지막에 확인하는 게 아니다)
+          │ 명시적 Deny 없음
           ▼
-   2. Resource-based Policy 체크 (cross-account면 필수)
-          │
+   1. SCP·RCP에 적용 가능한 Allow가 있는가? (없으면 DENY — SCP·RCP는
+      권한을 주지 않고 자격 증명/리소스 기반 정책의 허용 범위만 줄인다)
+          │ 있음
           ▼
-   3. Identity-based Policy 체크
-          │
+   2. 자격 증명 기반 정책 또는 리소스 기반 정책에 Allow가 있는가?
+      (같은 계정: 둘 중 하나만 있어도 충분 / 교차 계정: 원칙적으로 양쪽 다 필요)
+          │ 있음
           ▼
-   4. Permissions Boundary 체크
-          │
+   3. Permissions Boundary의 허용 범위에 포함되는가? (User/Role에 붙었을 때만, 필터)
+          │ 포함
           ▼
-   5. Session Policy 체크 (AssumeRole 시)
-          │
+   4. Session Policy의 허용 범위에 포함되는가? (AssumeRole 세션일 때만, 필터)
+          │ 포함
           ▼
-   6. 어디든 Deny 있으면 → DENY
-   7. 모든 단계 통과하면 → ALLOW
-   8. 명시 Allow 없으면 → DENY (default)
+   5. 여기까지 통과 + 명시 Allow를 찾았으면 → ALLOW
+      명시 Allow를 못 찾았으면 → DENY (default, 묵시적 거부)
 ```
 
 ![요청은 명시적 Deny, SCP, 자격 증명·리소스 기반 정책, Permissions Boundary, 세션 정책을 차례로 통과해야 Allow 가 되고, 어느 곳에서든 Allow 가 빠지면 암묵적 Deny 가 되는 평가 순서](/diagrams/saa-c03-w1-policy-eval-flow.svg)

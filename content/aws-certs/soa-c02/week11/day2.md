@@ -24,6 +24,8 @@ Trusted Advisor가 작동하는 방식은 소프트웨어 공학의 **정적 분
 
 Trusted Advisor에서 가장 출제되는 함정은 "무료 계정은 비용 최적화 체크를 못 본다"는 것이다. 이건 기술적 제약이 아니라 **AWS Support의 비즈니스 모델**이 만든 경계다. Trusted Advisor의 전체 체크는 사실상 컨설팅 서비스이고, AWS는 이 부가가치를 유료 Support 플랜(Business 이상)에 묶어둔다.
 
+> **플랜 이름이 바뀌는 중이다**: 2025년 12월부터 AWS Support 플랜 체계가 바뀌고 있다. Developer·Business·Enterprise On-Ramp는 신규 가입이 막혔고(기존 고객은 2027-01-01까지 유지), 새 체계는 Basic·Business Support+·Enterprise Support·Unified Operations다. 아래 표는 시험(SOA-C02)이 아직 쓰는 옛 이름 기준이다 — 전체 점검=유료 플랜이라는 구조 자체는 새 체계에서도 그대로 이어진다.
+
 | 플랜 | Trusted Advisor 접근 |
 |------|----------------------|
 | **Basic / Developer** | 핵심 체크만 (보안 일부 + 서비스 한도) |
