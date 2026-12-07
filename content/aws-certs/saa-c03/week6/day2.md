@@ -93,10 +93,12 @@ API Gateway는 백엔드 코드가 인증을 직접 처리하지 않아도 되�
 | 인증 방식 | 적용 가능 | 목적 | 복잡도 |
 |---------|---------|------|------|
 | IAM SigV4 | REST/HTTP | 서비스 간 내부 통신 | 높음 (SDK 필요) |
-| Cognito User Pool | REST | 웹/모바일 사용자 인증 | 중간 |
+| Cognito User Pool **Authorizer**(이 이름의 기능) | REST | 웹/모바일 사용자 인증 | 중간 |
 | Lambda Authorizer | REST/HTTP | 커스텀/레거시 인증 | 높음 (코드 작성) |
 | API Key + Usage Plan | REST만 | 사용량 제어, 파트너 관리 | 낮음 |
-| JWT Authorizer | HTTP만 | 외부 OIDC 인증 | 낮음 (선언적) |
+| JWT Authorizer | HTTP만 | 외부 OIDC 인증(Cognito 포함) | 낮음 (선언적) |
+
+**참고**: "Cognito 사용자는 HTTP API에서 인증 못 한다"로 오해하기 쉽지만 틀렸다. REST API에만 있는 건 "Cognito User Pool Authorizer"라는 **이름의 기능**이고, HTTP API는 그 대신 **JWT Authorizer의 issuer를 Cognito User Pool 엔드포인트(`https://cognito-idp.{region}.amazonaws.com/{userPoolId}`)로 지정**해서 Cognito가 발급한 JWT를 똑같이 검증할 수 있다. 즉 "Cognito 토큰 인증 자체"는 REST·HTTP 둘 다 가능하고, 다른 건 그 기능의 이름과 구현 방식이다.
 
 > ⚠️ **API Key는 보안 인증 수단이 아니다** — "API Key는 보안 인증 수단이다" — 반은 맞고 반은 틀렸다. API Key는 요청자를 식별하고 사용량을 제한하는 목적이 크다. AWS 문서에서도 API Key를 인증(Authentication)이 아니라 사용량 관리(Usage Management) 수단으로 정의한다. API Key만으로는 완전한 보안이 안 된다 — 반드시 HTTPS 전송과 함께 사용해야 하고, 추가 인증(Cognito 또는 Lambda Authorizer)과 병행하는 것을 권장한다. 시험에서 "누가 API를 호출했는지 인증이 필요"하면 Cognito/Lambda Authorizer를, "월별 호출 한도 제한"이면 Usage Plan을 선택한다.
 

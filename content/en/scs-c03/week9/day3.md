@@ -52,16 +52,15 @@ Vulnerability management belongs to NIST's *Identify (ID.RA, risk assessment)* f
 
 ## CVE and Prioritization: Inspector score vs CVSS
 
-Inspector attaches a **CVE** identifier and a **CVSS** base score to discovered vulnerabilities. But prioritizing by plain CVSS alone is noisy. Inspector computes its own **Inspector score** that reflects environmental context:
+Inspector attaches a **CVE** identifier and a **CVSS** base score to discovered vulnerabilities. But prioritizing by plain CVSS alone is noisy. Inspector starts from the CVSS base score and adjusts it up or down using environmental context — **network reachability** (can it be reached from the internet?) and **exploitability** (does a known exploit exist?) — to compute its own **Inspector score**. AWS doesn't publish the exact weighting math, so the block below is a **directional sketch, not a literal multiplication formula**:
 
 ```
-Inspector priority = CVSS base score
-                   × network reachability (can it be reached from the internet?)
-                   × exploitability (does a known exploit exist?)
-                   × ... environmental context
+Inspector priority ≈ CVSS base score,
+                      adjusted (weighted) by environmental context
+                      such as network reachability and exploitability
 ```
 
-Example: even for the same CVSS 9.0, (a) a vulnerability reachable from a port exposed to the internet with a public exploit is the top priority, and (b) an unreachable vulnerability in an isolated subnet is lower priority. This *context-based prioritization* tells the analyst "what to patch first."
+Example: even for the same CVSS 9.0, (a) a vulnerability reachable from a port exposed to the internet with a public exploit is the top priority (score adjusted up), and (b) an unreachable vulnerability in an isolated subnet is lower priority (can score below CVSS when there's no network access). This *context-based prioritization* tells the analyst "what to patch first."
 
 This is *risk-based vulnerability management*. Since you cannot patch thousands of vulnerabilities at once, you weight risk by "exploitability × exposure × impact" to set priority. CVSS is the severity of the vulnerability *itself*, and the Inspector score is the risk *in our environment* — external signals such as EPSS (Exploit Prediction Scoring System) and KEV (Known Exploited Vulnerabilities) are also used in this weighting.
 
@@ -130,7 +129,7 @@ An Inspector finding does not end at "there is a CVE." **Which fields you look a
 
 The judgment from this one case is much more concrete than "it's CRITICAL so it's urgent": *internet reachable + public exploit exists + EPSS 0.97 + production tag + a fix version exists*. All four weighting factors are at their worst and the solution is clear, so this is **top priority without debate**. Conversely, even for the same CVE, if it is `exploitAvailable: NO`, in an isolated subnet, with a dev tag, it can be deferred to the next regular patch cycle.
 
-CVSS, EPSS, and KEV are not substitutes for one another but **three indicators answering different questions**. CVSS says "how bad is it if breached" (impact), EPSS says "what is the probability of actually being breached" (likelihood), and KEV (the Known Exploited Vulnerabilities catalog) says "is it already being used in real attacks" (reality). The typical way vulnerability management fails is lining everything up by CVSS alone — there are thousands of vulnerabilities in the CVSS 9 range, but only a tiny fraction of them are actually exploited. If you call everything urgent, it is the same as nothing being urgent. This is exactly why the Inspector score multiplies in reachability and exploit existence, and **the ability to prioritize is vulnerability management competence**.
+CVSS, EPSS, and KEV are not substitutes for one another but **three indicators answering different questions**. CVSS says "how bad is it if breached" (impact), EPSS says "what is the probability of actually being breached" (likelihood), and KEV (the Known Exploited Vulnerabilities catalog) says "is it already being used in real attacks" (reality). The typical way vulnerability management fails is lining everything up by CVSS alone — there are thousands of vulnerabilities in the CVSS 9 range, but only a tiny fraction of them are actually exploited. If you call everything urgent, it is the same as nothing being urgent. This is exactly why the Inspector score factors in reachability and exploit existence, and **the ability to prioritize is vulnerability management competence**.
 
 A detection finding of type `NETWORK_REACHABILITY` does not mean "there is a CVE." **It occurs even without a vulnerability** — for example, the very fact that an SG leaves a management port open to 0.0.0.0/0 becomes a finding. This is the answer to the situation "Inspector says there is nothing to patch but a finding appeared," and the response is not patching but **fixing the network configuration**. This type is more accurate than a simple SG audit in that it computes "can this port actually be reached from the internet" by combining SGs, NACLs, routing, and the IGW.
 
@@ -275,7 +274,7 @@ Inspector is summarized in the one line "a CVE scanner," but what the exam actua
 
 - **Boundary** — Inspector looks at *weaknesses* and does not see *behavior*. Whether a compromise occurred, malicious files, and sensitive data are the respective domains of GuardDuty, Malware Protection, and Macie. And it only discovers and **does not fix** — remediation is done by SSM Patch Manager or an image rebuild pipeline.
 - **Prerequisites** — EC2 managed by SSM (or agentless), ECR continuous, Lambda code scanning enabled separately. The problem "I turned it on but nothing shows up" is almost always one of these prerequisites missing.
-- **Priority** — Lining up by CVSS alone fails. The intent of the Inspector score is to multiply reachability, exploit existence, fixability, and production tag to convert to *risk in our environment*, and that is the way of judging in practice.
+- **Priority** — Lining up by CVSS alone fails. The intent of the Inspector score is to adjust CVSS using reachability, exploit existence, fixability, and production tag to convert it into *risk in our environment*, and that is the way of judging in practice.
 - **Loop** — There must be a cycle that closes through finding → Security Hub aggregation → EventBridge → automated remediation → rescan for the vulnerability count to fall. A state where only reports pile up and the backlog grows is a failure of process, not of the tool.
 
 For both Equifax and Log4Shell, the problem was not "there was no patch" but **"not knowing where it was."** The essence of continuous scanning is automatically answering the inventory question each time a new CVE appears, and so Inspector is, before being a scanner, an **asset visibility tool**.

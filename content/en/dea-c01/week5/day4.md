@@ -46,7 +46,7 @@ Compression reduces both S3 storage cost and scan cost. The key to choosing a co
 |------|--------|------|-----------|
 | Snappy | Medium | Fast | Yes (inside Parquet/ORC) |
 | Gzip | High | Slow | No, for standalone text |
-| Zstd | High | Fast | Yes |
+| Zstd | High | Fast | Yes, inside Parquet/ORC — usually not as a standalone text file (needs a separately splittable format/library) |
 | Bzip2 | Very high | Very slow | Yes |
 | LZO | Low | Fast | Yes (when indexed) |
 

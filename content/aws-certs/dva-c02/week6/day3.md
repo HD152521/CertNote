@@ -229,6 +229,8 @@ Global Tables 요건: ① DynamoDB Streams 활성화 필수, ② 온디맨드 �
 
 Global Tables에서 강력한 일관성 읽기를 요청하면 현재 리전의 로컬 복제본에서만 강력한 일관성이 보장된다. 다른 리전의 쓰기가 아직 복제되지 않았다면 로컬 강력한 일관성 읽기도 다른 리전의 최신 데이터를 포함하지 않는다.
 
+> **관련 이론**: 위 내용(Streams 필수, 최종적 일관성)은 DynamoDB Global Tables의 기본 모드인 MREC(Multi-Region Eventual Consistency)다. 2025년 GA된 **MRSC(Multi-Region Strong Consistency)** 모드는 정확히 3개 리전에서만 쓸 수 있고 Streams 없이도 동작하며, 어느 리전에서 읽어도 즉시 모든 리전의 최신 값을 강력한 일관성으로 보장한다. 대신 트랜잭션과 TTL 삭제를 지원하지 않는다. 테이블 생성 시 모드를 고르면 이후 변경할 수 없다.
+
 ## PITR(Point-In-Time Recovery) — 35일 롤백 창
 
 PITR은 DynamoDB 테이블을 지난 35일 중 임의의 시점으로 복원할 수 있는 백업 기능이다.

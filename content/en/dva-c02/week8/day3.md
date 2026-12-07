@@ -205,10 +205,10 @@ Approval mechanism details:
 
 - IAM `codepipeline:PutApprovalResult` permission required to approve
 - SNS notification includes approval URL (console-specific deep link)
-- **Auto-reject if no response within 7 days** (timeout)
+- **Auto-reject if no response within 7 days (default)** (timeout)
 - Rejection marks stage Failed, skips subsequent stages
 
-> 🔍 **Going deeper**: Manual Approval's 7-day timeout is immutable hard limit. For shorter/longer timeout, use EventBridge monitoring "STARTED" state → Lambda calling auto-reject N hours later, or approval action polling external system (JIRA, ServiceNow) status.
+> 🔍 **Going deeper**: Manual Approval's timeout defaults to 7 days, but since March 2024 it can be set per action anywhere from 5 minutes to 60 days (`timeoutInMinutes`). Outside that range, use EventBridge monitoring "STARTED" state → Lambda calling auto-reject N hours later, or approval action polling external system (JIRA, ServiceNow) status.
 
 > ⚠️ **Trap**: Can IAM user approving their own change? **Basically yes by default**, but `aws:userId` condition can enforce "approver must differ from changer" (separation of duties). Enterprise compliance usually grants approval rights only to separate group (release manager).
 

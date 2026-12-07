@@ -144,7 +144,7 @@ def get_config():
         return json.loads(r.read())
 ```
 
-`POLL_INTERVAL_SECONDS: 45`는 Extension이 45초마다 AppConfig에서 새 값을 받아온다는 뜻이다. 함수가 초당 수천 번 호출돼도 AppConfig API 호출은 45초에 한 번뿐이다. 캐시 적중이 localhost 호출이라 지연도 거의 없다. EC2·ECS·EKS에서는 같은 Extension을 데몬이나 사이드카로 띄워 동일한 localhost:2772 인터페이스를 쓴다.
+`POLL_INTERVAL_SECONDS: 45`는 독립적으로 돌아가는 타이머가 아니다. **Lambda 함수가 호출될 때마다** Extension이 "마지막으로 받아온 시점에서 45초가 지났는가"를 확인하고, 지났으면 그때 AppConfig를 호출해 새 값을 받아온다(호출이 없으면 폴링 자체도 일어나지 않는다). 함수가 초당 수천 번 호출돼도 호출마다 경과 시간만 확인하므로 실제 AppConfig API 호출은 45초에 한 번꼴로 줄어든다. 캐시 적중이 localhost 호출이라 지연도 거의 없다. EC2·ECS·EKS에서는 같은 Extension을 데몬이나 사이드카로 띄워 동일한 localhost:2772 인터페이스를 쓴다.
 
 폴링 간격은 트레이드오프다. 짧으면 구성 변경이 빨리 반영되지만 AppConfig API 호출(=Configuration Session 비용)과 부하가 늘고, 길면 비용은 줄지만 새 구성 반영이 느려진다. 점진 배포 중에는 폴링 간격이 곧 "각 클라이언트가 새 구성을 받는 해상도"가 되므로, duration보다 충분히 짧게 둬야 점진 곡선이 의도대로 그려진다.
 

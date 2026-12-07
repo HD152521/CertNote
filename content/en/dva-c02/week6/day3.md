@@ -229,6 +229,8 @@ Conflict resolution: if the same item is modified in two Regions at the same tim
 
 If you request a strongly consistent read in Global Tables, strong consistency is guaranteed only on the local replica in the current Region. If a write from another Region hasn't been replicated yet, even a local strongly consistent read does not include the other Region's latest data.
 
+> **Related theory**: the above (Streams required, eventual consistency) describes MREC (Multi-Region Eventual Consistency), the default mode for DynamoDB Global Tables. **MRSC (Multi-Region Strong Consistency)**, GA since 2025, only works across exactly 3 Regions and doesn't need Streams — any Region's read immediately reflects every Region's latest write with strong consistency. In exchange, it doesn't support transactions or TTL deletion. The mode is chosen at table creation and can't be changed afterward.
+
 ## PITR (Point-In-Time Recovery) — The 35-Day Rollback Window
 
 PITR is a backup feature that can restore a DynamoDB table to any point in the past 35 days.

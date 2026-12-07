@@ -13,7 +13,7 @@
 | Compute Savings Plans | ~66% | ★★★★★ (EC2·Fargate·Lambda 통합) | $/시간 | 다양한 컴퓨팅 워크로드 |
 | EC2 Instance Savings Plans | ~72% | ★★★ (family·region 고정) | $/시간 | 특정 family 지속 사용 |
 | Standard RI | ~72% | ★★ (family·OS 고정) | 인스턴스 | family 변경 없는 24시간 가동 |
-| Convertible RI | ~54% | ★★★★ (family·OS 변경 교환) | 인스턴스 | family 변경 예상 |
+| Convertible RI | 최대 ~66% | ★★★★ (family·OS 변경 교환) | 인스턴스 | family 변경 예상 |
 | Zonal RI | ~72% | ★ (특정 AZ) | 인스턴스 | 용량 보장 필요 |
 
 위험 스펙트럼으로 보면: **On-Demand**(AWS가 위험 전부, 0% 할인) → **Convertible RI** → **Compute SP** → **EC2 Instance SP / Standard RI**(고객이 약정 위험 크게 부담, ~72%) → **Spot**(고객이 회수 위험까지 부담, ~90%). 모든 시험 시나리오의 "유연성 vs 할인" 트레이드오프는 워크로드를 이 스펙트럼 어디에 놓을지의 문제다.

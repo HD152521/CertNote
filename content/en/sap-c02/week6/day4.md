@@ -28,7 +28,7 @@ Historically, moving legacy apps from EC2 or on-premises to containers required 
 
 > ⚠️ **Pitfall 2**: A2C containerizing .NET Framework app creates a **Windows Container**. To switch to Linux Container requires **.NET Core (current .NET 8) porting**, which Porting Assistant supports.
 
-### A2C 5-Step Workflow
+### A2C 6-Step Workflow
 
 ```
 1. init        ─── Initialize A2C, set IAM and region

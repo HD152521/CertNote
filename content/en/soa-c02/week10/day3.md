@@ -42,7 +42,7 @@ Read Replica's two powerful uses: First, **Cross-Region Read Replica**—replica
 
 RDS replication is per-instance—Primary generates change logs, sends to other instances, receivers replay. Aurora fundamentally inverted this. **Replication happens at storage layer, not instance.** Aurora clusters separate compute (DB instances) from storage; storage is a **shared distributed volume auto-replicated 6-way across 3 AZs**. Writer and Reader both see this **single shared storage**.
 
-This changes much. RDS Read Replica each holds their own copy, must replay logs, so replication lag is large. Aurora Readers **share storage with Writer**, so no log replay needed—see latest data usually within tens of milliseconds. Storage 6-way replicated, so disk damage (self-healing) auto-recovers; 4/6 alive enables reads, 3/6 enables writes—**quorum** model reaching 99.99% availability.
+This changes much. RDS Read Replica each holds their own copy, must replay logs, so replication lag is large. Aurora Readers **share storage with Writer**, so no log replay needed—see latest data usually within tens of milliseconds. Storage 6-way replicated, so disk damage (self-healing) auto-recovers; **writes need 4 of 6 copies, reads need 3 of 6**—**quorum** model reaching 99.99% availability.
 
 ```
 Aurora Cluster
@@ -52,7 +52,7 @@ Aurora Cluster
 └── Instance Endpoint (individual instance direct)
 
 Storage Layer:
-   6 copies / 3 AZ (automatic, quorum 4/6 read·3/6 write)
+   6 copies / 3 AZ (automatic, quorum 4/6 write·3/6 read)
    Continuous backup to S3
    Self-healing (auto-recover damage blocks)
 ```

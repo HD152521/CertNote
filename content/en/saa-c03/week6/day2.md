@@ -90,15 +90,17 @@ Two types:
 
 **API Key + Usage Plan (REST API only)**: Issue API keys and set per-second/monthly request limits for each key. Used in partner APIs or developer portals. Its purpose is **usage control and billing**, rather than security authentication.
 
-**JWT Authorizer (HTTP API only)**: Supports OIDC Providers other than Cognito. Automatically validates tokens from Auth0, Okta, Firebase, etc. at the API Gateway level. Set up JWT validation declaratively, without a Lambda Authorizer.
+**JWT Authorizer (HTTP API only)**: Validates tokens from any OIDC Provider declaratively, without a Lambda Authorizer — including Cognito (by pointing the issuer at the Cognito User Pool endpoint) as well as Auth0, Okta, Firebase, etc.
 
 | Auth method | Applicable to | Purpose | Complexity |
 |---------|---------|------|------|
 | IAM SigV4 | REST/HTTP | Internal service-to-service comms | High (SDK required) |
-| Cognito User Pool | REST | Web/mobile user authentication | Medium |
+| Cognito User Pool **Authorizer** (this named feature) | REST | Web/mobile user authentication | Medium |
 | Lambda Authorizer | REST/HTTP | Custom/legacy authentication | High (write code) |
 | API Key + Usage Plan | REST only | Usage control, partner management | Low |
-| JWT Authorizer | HTTP only | External OIDC authentication | Low (declarative) |
+| JWT Authorizer | HTTP only | External OIDC authentication, Cognito included | Low (declarative) |
+
+**Note**: it's easy to assume "Cognito users can't authenticate on HTTP API," but that's wrong. Only REST API has a feature actually *named* "Cognito User Pool Authorizer." HTTP API instead points its JWT Authorizer's issuer at the Cognito User Pool endpoint (`https://cognito-idp.{region}.amazonaws.com/{userPoolId}`) and validates Cognito-issued JWTs the same way. Authenticating Cognito tokens is possible on both REST and HTTP — what differs is the name and implementation of the feature that does it.
 
 > ⚠️ **An API Key is not a security authentication mechanism** — "An API Key is a security authentication mechanism" — half right, half wrong. An API Key is largely for identifying the requester and limiting usage. AWS documentation, too, defines an API Key as a Usage Management mechanism, not Authentication. An API Key alone doesn't provide complete security — it must always be used with HTTPS transport, and it's recommended to pair it with additional authentication (Cognito or Lambda Authorizer). On the exam, when "you need to authenticate who called the API," choose Cognito/Lambda Authorizer; when it's "limit the monthly call count," choose a Usage Plan.
 

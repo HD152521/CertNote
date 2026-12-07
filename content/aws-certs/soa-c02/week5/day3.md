@@ -33,19 +33,25 @@ Patch Baseline은 조직의 패치 정책을 코드로 표현한 것이다. "Cri
 
 **AWS 기본 베이스라인의 한계:**
 
-AWS는 각 OS별로 기본 베이스라인을 제공한다(`AWS-DefaultPatchBaseline`, `AWS-AmazonLinux2DefaultPatchBaseline` 등). 이 기본 베이스라인은 `Security` 분류의 `Critical`과 `Important` 패치만 공개 후 7일 뒤 자동 승인한다. PCI-DSS나 HIPAA 컴플라이언스를 요구하는 환경에서는 이것만으로 부족하다.
+AWS는 각 OS별로 기본 베이스라인을 제공한다(`AWS-DefaultPatchBaseline`, `AWS-AmazonLinux2DefaultPatchBaseline` 등). 이 기본 베이스라인들은 **대체로** `Security` 분류의 `Critical`·`Important` 심각도 패치를 공개 후 7일 뒤 자동 승인하지만, **정확한 분류·심각도 조합과 지연일은 OS/버전별 기본 베이스라인마다 조금씩 다르다** — 운영 환경에 적용하기 전에 콘솔의 Approval rules 탭이나 `get-patch-baseline`으로 해당 OS의 실제 규칙을 확인해야 한다. PCI-DSS나 HIPAA 컴플라이언스를 요구하는 환경에서는 기본값만으로 부족한 경우가 많다.
 
 **패치 분류 체계:**
 
-| 분류(Classification) | 내용 | 자동 승인 대상 |
-|---------------------|------|---------------|
-| `Security` | 보안 취약점 수정 | 기본 베이스라인 포함 |
-| `Critical` | 심각한 버그 수정 | 기본 베이스라인 포함 |
-| `Important` | 주요 기능 개선 | 커스텀 베이스라인 필요 |
-| `Moderate` | 중간 우선순위 | 커스텀 베이스라인 필요 |
-| `Low` | 낮은 우선순위 | 일반적으로 제외 |
-| `BugFix` | 버그 수정 (비보안) | 선택적 |
-| `Enhancement` | 기능 개선 | 선택적 |
+패치는 **분류(Classification)**와 **심각도(Severity)** 두 축으로 나뉘는데, 이 둘을 한 표에 섞으면 안 된다(실무에서 가장 흔한 혼동 지점이다).
+
+| 분류(Classification) | 내용 |
+|---------------------|------|
+| `Security` | 보안 취약점 수정 — 기본 베이스라인이 주로 겨냥하는 분류 |
+| `BugFix` | 버그 수정 (비보안) |
+| `Enhancement` | 기능 개선 |
+| `Recommended` 등 | OS/배포판마다 추가 분류가 더 있다 |
+
+| 심각도(Severity) | 기본 베이스라인 자동 승인(대체로 `Security` 분류와 함께일 때) |
+|---------------------|---------------------|
+| `Critical` | 포함되는 경우가 많음 |
+| `Important` | 포함되는 경우가 많음(OS에 따라 다를 수 있음) |
+| `Moderate` | 보통 커스텀 베이스라인 필요 |
+| `Low` | 일반적으로 제외 |
 
 **CVSS Score와 Severity의 관계:**
 

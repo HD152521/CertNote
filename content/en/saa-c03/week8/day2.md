@@ -21,7 +21,9 @@ Automatic rotation works internally by triggering a Lambda function. AWS provide
 2) setSecret
    ├─ Apply the new password to the DB via the RDS API
    │  (change the RDS user's password)
-   ├─ At this point the DB accepts both old + new passwords (brief window)
+   ├─ From that moment, only the new password works on the DB side. A
+   │  connection attempt with the old password during the brief lag can
+   │  be denied (the DB does not accept both at once)
 
 3) testSecret
    ├─ Test-connect to the DB with the new password
@@ -42,7 +44,7 @@ The key insight of this lifecycle is that **AWSCURRENT does not switch immediate
 | `AWSPENDING` | The new secret mid-rotation (awaiting validation) | During the rotation lifecycle |
 | `AWSPREVIOUS` | The immediately prior secret (kept for rollback / transition) | For a period |
 
-> 💡 **Related theory**: Secrets Manager's rotation model is called the **dual-credential pattern**, or **blue-green credentials**. You open a short window where the database or service accepts two credentials simultaneously, and during that window you gradually cut over to the new credential. This works because an RDS user can essentially change its password with `ALTER USER`, and existing connections aren't dropped when the password changes. You'll see the same pattern in Kubernetes Secrets + cert-manager, HashiCorp Vault's dynamic credentials, and elsewhere.
+> 💡 **Related theory**: What you just saw is **single-user rotation** — the password of the same DB account is changed in place with `ALTER USER`. Existing connections aren't dropped, but once the password changes, new connection attempts with the old password stop working (the DB never accepts both at once). If you need a real **blue-green window that accepts two credentials simultaneously**, AWS offers a separate template for that: **alternating-users rotation**, which keeps two separate DB users (e.g. `user1`/`user2`) and only changes the password of whichever one isn't active, so both accounts stay valid through the cutover. You'll see the same alternating pattern in Kubernetes Secrets + cert-manager, HashiCorp Vault's dynamic credentials, and elsewhere.
 
 > 🔍 **Going deeper**: The RDS Proxy + Secrets Manager combination makes automatic rotation one step safer. RDS Proxy sits between the client and RDS doing connection pooling, and it can pull the password directly from Secrets Manager and operate with different credentials on the client side and the DB side. So even when rotation happens, the client only needs to know RDS Proxy's credentials, and RDS Proxy absorbs the backend password change. In environments like Aurora Serverless v2 where the connection count fluctuates frequently, this is a near-mandatory pattern.
 

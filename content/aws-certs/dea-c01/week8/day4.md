@@ -117,6 +117,7 @@ aws glue start-job-run \
 ```
 
 - 위 설정은 "인스턴스 100대까지, 그중 온디맨드는 10대까지, 코어는 17대까지"다. 나머지는 스팟 태스크 노드로 늘어난다.
+- 다만 이 예시는 숫자 관계가 어색하다 — `MaximumCoreCapacityUnits`(17)가 `MaximumOnDemandCapacityUnits`(10)보다 커서, 코어 노드 중 최대 7대가 온디맨드 할당을 초과해 스팟으로 채워질 여지를 남긴다. 바로 아래에서 "코어 노드를 스팟으로 두면 HDFS 데이터가 사라진다"고 경고하는 것과 어긋난다. 코어 노드를 전부 온디맨드로 보장하려면 `MaximumOnDemandCapacityUnits`를 `MaximumCoreCapacityUnits` 이상으로 맞춰야 한다(예: 둘 다 17).
 - Managed Scaling 은 **YARN 기반 애플리케이션**(Spark, Hadoop, Hive, Flink)에서만 동작한다. Presto·HBase 처럼 YARN 을 쓰지 않는 워크로드는 대상이 아니다.
 - Spark 의 동적 리소스 할당을 끄면 Managed Scaling 이 필요 이상으로(최대치까지) 늘릴 수 있다. 기본값인 켜진 상태로 둔다.
 - 스팟은 크게 싸지만 회수될 수 있다. 코어 노드를 스팟으로 두면 회수 때 HDFS 데이터가 함께 사라진다. 데이터를 S3 에 두고(EMRFS) 클러스터를 일시적으로 쓰면 이 위험과 유휴 비용이 함께 줄어든다.

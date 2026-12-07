@@ -59,6 +59,8 @@ T=12h   CDC Lag 0 (caught up with the changes made during the Full Load period)
 T=X     Cutover decision (Lag ≈ 0, stop the app then switch DNS)
 ```
 
+> **Note**: The timeline above simplifies the whole DB as one unit. In reality, each table finishes Full Load at a different time, and DMS **applies a table's cached changes as soon as that specific table's Full Load finishes** (it does not wait for the entire task to finish). Cross-table transactional consistency is only guaranteed once every table's cached changes have been applied.
+
 **Cutover decision criteria**:
 - CDC Lag < 1 second (or below the business-acceptable RPO)
 - All tables verified (row counts match, sample data compared)

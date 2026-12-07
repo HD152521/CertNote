@@ -30,12 +30,12 @@ An RDBMS first thinks about "how to store the data" and later pulls the data out
 
 In key-value patterns (caching search results, storing per-user preferences), when RDBMS lock contention becomes the bottleneck, moving to DynamoDB is an option. On the other hand, complex queries such as search filters and sorting hit DynamoDB's limits, so a separate search engine like Elasticsearch is used alongside it. The point is to know DynamoDB's limits and use it in the right place.
 
-## The Partitioning Mechanism - SHA-256 Hash and Partition Assignment
+## The Partitioning Mechanism - Internal Hash Function and Partition Assignment
 
-When DynamoDB receives a PK value, it internally computes a SHA-256 hash and uses the hash value to decide the partition where the data will be stored. The same PK value is always stored in the same partition.
+When DynamoDB receives a PK value, it internally computes a hash using an internal hash function (AWS does not publish the exact algorithm) and uses the hash value to decide the partition where the data will be stored. The same PK value is always stored in the same partition.
 
 ```
-Partition key → SHA-256 hash → partition determined in the hash space
+Partition key → internal hash function → partition determined in the hash space
                              → stored on that partition's node
 
 Example:

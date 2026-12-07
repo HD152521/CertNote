@@ -48,7 +48,7 @@ DNS + API      light mesh              (Envoy sidecar)
 | Essence | Service Registry | ECS-integrated mesh (lightweight) | Full Service Mesh |
 | Envoy sidecar | None | Auto-injected | Auto-injected |
 | Discovery | DNS or HTTP API | Client-side LB | xDS-based routing |
-| mTLS | None | None (2024) | ACM Private CA integration |
+| mTLS | None | Automatic ACM Private CA-based TLS encryption added starting 2026-11 (per-service certificates identifying caller and receiver) | ACM Private CA integration |
 | Weighted routing (canary) | None | None | Virtual Router weight |
 | Circuit breaker | None | Partial (retries, timeout) | Full support |
 | Observability | None | CloudWatch metrics auto | X-Ray, CloudWatch integration |

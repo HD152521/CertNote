@@ -33,19 +33,23 @@ A Patch Baseline expresses an organization's patch policy as code. If a company 
 
 **Limits of the AWS default baselines:**
 
-AWS provides a default baseline for each OS (`AWS-DefaultPatchBaseline`, `AWS-AmazonLinux2DefaultPatchBaseline`, etc.). These default baselines automatically approve only `Critical` and `Important` patches of the `Security` classification 7 days after release. For environments requiring PCI-DSS or HIPAA compliance, this alone is not enough.
+AWS provides a default baseline for each OS (`AWS-DefaultPatchBaseline`, `AWS-AmazonLinux2DefaultPatchBaseline`, etc.). These default baselines **generally** auto-approve `Critical`/`Important` severity patches in the `Security` classification 7 days after release, but **the exact classification/severity combination and delay differ slightly per OS/version default baseline** — check the Approval rules tab in the console or `get-patch-baseline` for the actual rule before relying on it in production. For environments requiring PCI-DSS or HIPAA compliance, the defaults alone are often not enough.
 
-**Patch classification scheme:**
+**Patches are split along two separate axes — Classification and Severity. Mixing them into one table is the most common point of confusion here.**
 
-| Classification | Content | Auto-approval target |
-|---------------------|------|---------------|
-| `Security` | Security vulnerability fixes | Included in the default baseline |
-| `Critical` | Critical bug fixes | Included in the default baseline |
-| `Important` | Major feature improvements | Custom baseline required |
-| `Moderate` | Medium priority | Custom baseline required |
-| `Low` | Low priority | Generally excluded |
-| `BugFix` | Bug fixes (non-security) | Optional |
-| `Enhancement` | Feature improvements | Optional |
+| Classification | Content |
+|---------------------|------|
+| `Security` | Security vulnerability fixes — what the default baselines mainly target |
+| `BugFix` | Bug fixes (non-security) |
+| `Enhancement` | Feature improvements |
+| `Recommended`, etc. | Each OS/distro adds a few more classifications |
+
+| Severity | Auto-approved by default baselines (usually when paired with `Security` classification) |
+|---------------------|---------------------|
+| `Critical` | Often included |
+| `Important` | Often included (can vary by OS) |
+| `Moderate` | Usually needs a custom baseline |
+| `Low` | Generally excluded |
 
 **Relationship between CVSS Score and Severity:**
 

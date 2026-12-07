@@ -71,7 +71,7 @@ The **AWS S3 us-east-1 major outage of 2017** (about 4 hours) shows the double e
 |------|------|----------------|
 | Rolling | Replace some instances at a time | Small scale, fast rollback not needed |
 | Blue/Green | Create a whole new environment → switch all at once | Mission critical, instant rollback |
-| Canary | Traffic 1%, 10%, 100% gradually | Gradual verification |
+| Canary | Send only 10% first, wait, then shift the remaining 90% at once (100% total) | Gradual verification |
 | Linear | Increase by N% every N minutes | Time-based gradual |
 
 ![How each deployment strategy shifts to the new version: Rolling replaces instances gradually, Blue/Green switches at once, Canary starts with a small share, Linear grows in equal steps](/diagrams/sap-c02-w16-deploy-strategies.svg)

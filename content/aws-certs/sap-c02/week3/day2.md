@@ -119,14 +119,14 @@ AWS는 DX의 복원력 수준을 세 단계로 정의한다. 이 설계가 SAP-C
 
 두 개의 다른 DX Location에 각 1개 회선. 총 2개 회선. 단일 Location 장애에 대응하지만, 각 Location 내의 단일 포트/케이블 장애 시 서비스가 중단될 수 있다.
 
-### Development: 99% SLA + VPN 백업
+### Development: SLA 없음(공식 Development and Test 등급) + VPN 백업
 
 ```
 온프레미스 ─── DX Location A ───── AWS (기본 경로)
 온프레미스 ─── 인터넷 VPN ─────── AWS (백업 경로, BGP로 낮은 우선순위)
 ```
 
-DX 회선 1개와 Site-to-Site VPN 백업의 조합. DX가 다운되면 VPN으로 자동 페일오버. 대역폭은 VPN의 제약을 받지만 비용은 가장 낮다. 비프로덕션 환경이나 중요도가 낮은 워크로드에 적합하다.
+DX 회선 1개와 Site-to-Site VPN 백업의 조합. DX가 다운되면 VPN으로 자동 페일오버. 대역폭은 VPN의 제약을 받지만 비용은 가장 낮다. 비프로덕션 환경이나 중요도가 낮은 워크로드에 적합하다. 참고로 AWS가 공식 발표하는 Resiliency Toolkit의 "Development and Test" 등급(단일 Location 내 별도 장비 2회선)은 장비 장애만 방어하며 **별도 SLA 수치를 publish하지 않는다** — 93~100%대의 구체적인 % 숫자를 외우지 말고 "Maximum(99.99%) > High(99.9%) > Development(SLA 없음)" 순서만 기억하면 된다.
 
 > 🎯 **시나리오**: 글로벌 자동차 제조업체가 한국에서 공장 자동화 데이터(로봇 제어 피드백, 품질 검사 이미지)를 AWS에서 실시간 분석한다. 공장이 멈추면 시간당 수억 원 손실이 발생하므로 DX 연결 장애는 용납할 수 없다. 한국 DX Location은 서울 상암과 가산 두 곳이 있다. Maximum Resiliency 구성으로 각 Location에 2개씩 총 4개 회선을 구성한다. 온프레미스 라우터도 이중화해 SPOF를 제거한다. 비용은 4개 회선이므로 High Resiliency의 2배지만, 공장 중단 비용 대비 정당화된다.
 

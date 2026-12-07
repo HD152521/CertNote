@@ -85,14 +85,14 @@ sm.update_endpoint(
 status = sm.describe_endpoint(EndpointName="churn-endpoint")["EndpointStatus"]
 ```
 
-트래픽 전환 방식(deployment guardrails)은 성격이 다르다.
+트래픽 전환 방식(deployment guardrails)은 성격이 다르다. **Blue/Green 배포 안의 트래픽 전환 모드는 공식적으로 All-at-once·Canary·Linear 세 가지뿐**이고, Rolling은 Blue/Green이 아니라 **별도의 배포 방식(Rolling deployment)**이다 — 새 전체 용량(Green)을 먼저 띄우지 않고, 기존 용량을 지정한 배치 크기만큼씩만 순서대로 교체한다.
 
-| 전환 방식 | 동작 | 언제 쓰나 |
+| 방식 | 동작 | 언제 쓰나 |
 |-----------|------|-----------|
-| All-at-once | 트래픽을 한 번에 전량 신버전으로 | 위험이 낮고 빠르게 끝내고 싶을 때 |
-| Canary | 소량(예: 5%)만 먼저 보내고 관찰 후 나머지 | 신모델 위험이 클 때, 영향 범위를 최소화 |
-| Linear | 정해진 비율씩 단계적으로 이동 | 점진적으로 부하와 오류율을 지켜보고 싶을 때 |
-| Rolling | 기존 용량을 일부씩 교체 | 전체 용량을 두 배로 띄울 여력이 없을 때 |
+| All-at-once (Blue/Green) | 트래픽을 한 번에 전량 신버전으로 | 위험이 낮고 빠르게 끝내고 싶을 때 |
+| Canary (Blue/Green) | 소량(예: 5%)만 먼저 보내고 관찰 후 나머지 | 신모델 위험이 클 때, 영향 범위를 최소화 |
+| Linear (Blue/Green) | 정해진 비율씩 단계적으로 이동 | 점진적으로 부하와 오류율을 지켜보고 싶을 때 |
+| Rolling(별도 배포 방식) | 신·구 용량을 동시에 두 배로 띄우지 않고, 기존 용량을 배치 크기만큼씩 교체 | 전체 용량을 두 배로 띄울 여력이 없을 때 |
 
 > ⚠️ **함정**: "다운타임 없이 새 모델 배포"의 정답은 항상 **새 EndpointConfig + `update_endpoint`**다. ① 엔드포인트 삭제 후 재생성은 주소가 끊겨 다운타임이 생기고, ② Model 리소스만 새로 만들어도 기존 엔드포인트에 자동 반영되지 않으며, ③ 관리형 인스턴스에 직접 접속해 파일을 바꾸는 것은 애초에 불가능한 안티패턴이다. 이 세 개가 오답 보기로 반복 출제된다.
 

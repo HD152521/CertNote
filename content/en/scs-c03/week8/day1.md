@@ -297,8 +297,8 @@ Choosing the wrong `Statistic` neutralizes detection. If you evaluate a count su
 |-------|-----------------------------------|----------------------------|
 | `notBreaching` | Treated as normal | **The default choice for event detection alarms.** Metrics like root usage or policy changes, where "nothing happening is normal" |
 | `breaching` | Treated as a violation | **Heartbeat (liveness) alarms.** When watching "are logs still coming in" — the data stopping is itself the incident |
-| `missing` (default) | Keeps the previous state; INSUFFICIENT_DATA if everything is missing | Ambiguous. An explicit choice is recommended for security alarms |
-| `ignore` | Ignores the gap and keeps the last state | When you want to prevent flapping. Note that ALARM is not cleared automatically |
+| `missing` (default) | If every data point in the evaluation window is missing, the alarm **switches to INSUFFICIENT_DATA** (it does not keep the previous state) | Ambiguous. An explicit choice is recommended for security alarms |
+| `ignore` | Ignores the gap and **keeps whatever state (ALARM/OK) the alarm was already in** | When you want to prevent flapping. Note that ALARM is not cleared automatically |
 
 The second row is decisive in both the exam and practice. **"Log collection has stopped" is itself a security incident.** If an attacker turns off logging, an agent dies, or the permission of the log-delivery role is revoked — all the detection alarms go quiet, and a quiet dashboard looks "safe." The heartbeat alarm is the only device that breaks this silence.
 

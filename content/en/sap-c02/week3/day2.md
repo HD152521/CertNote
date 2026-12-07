@@ -119,14 +119,14 @@ On-premises ─── DX Location B ───┘
 
 Two separate DX Locations with one circuit each. Two circuits total. Defends against single-location failure, but single port/cable failure within each location can cause service interruption.
 
-### Development: 99% SLA + VPN Backup
+### Development: No published SLA (official "Development and Test" tier) + VPN Backup
 
 ```
 On-premises ─── DX Location A ───── AWS (Primary Path)
 On-premises ─── Internet VPN ─────── AWS (Backup Path, Lower Priority via BGP)
 ```
 
-A combination of one DX circuit and Site-to-Site VPN backup. When DX goes down, automatic VPN failover occurs. Bandwidth is constrained by VPN limitations, but cost is lowest. Suitable for non-production environments or low-criticality workloads.
+A combination of one DX circuit and Site-to-Site VPN backup. When DX goes down, automatic VPN failover occurs. Bandwidth is constrained by VPN limitations, but cost is lowest. Suitable for non-production environments or low-criticality workloads. Note: AWS's officially published "Development and Test" Resiliency Toolkit tier (two circuits on separate devices within one location) protects against device failure only and **does not publish an SLA percentage for it** — rather than memorizing a specific number, remember the order: Maximum (99.99%) > High (99.9%) > Development (no published SLA).
 
 > 🎯 **Scenario**: A global automotive manufacturer analyzes factory automation data (robot control feedback, quality inspection images) from South Korean plants on AWS in real-time. When the factory stops, losses reach hundreds of millions of won per hour, making DX connection failure unacceptable. South Korea has two DX Locations: Seoul Sangam and Gasan. Maximum Resiliency configuration places 2 circuits each at both locations, for 4 total. On-premises routers are also redundant, eliminating SPOF. At double the cost of High Resiliency due to 4 circuits, it's justified against factory downtime losses.
 

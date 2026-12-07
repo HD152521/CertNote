@@ -89,10 +89,10 @@ aws cloudformation create-stack-instances \
   }'
 ```
 
-- **MaxConcurrentCount**: How many Stack Instances to process simultaneously. Among 200 accounts × 3 regions = 600 Instances, handle 20 at a time.
+- **MaxConcurrentCount**: How many accounts to process simultaneously **within one region**. With 200 accounts, each target region independently processes 20 at a time (running regions in PARALLEL doesn't pool this count across regions).
 - **MaxConcurrentPercentage**: Specify as ratio (%). Takes precedence over Count if used.
-- **FailureToleranceCount**: Cumulative failure tolerance. When this number is reached, stop entire operation.
-- **FailureTolerancePercentage**: Tolerance as ratio. 2% of 600 Instances = 12 failures allowed.
+- **FailureToleranceCount**: Failure tolerance **within that region**. When a region exceeds this number, CloudFormation stops the operation in that region and **does not even attempt any subsequent region** — it isn't a count that accumulates across regions.
+- **FailureTolerancePercentage**: Tolerance as ratio, calculated per region.
 - **RegionConcurrencyType**: PARALLEL (all regions simultaneously) vs SEQUENTIAL (region by region).
 - **RegionOrder**: When SEQUENTIAL, specify region order explicitly.
 
@@ -107,7 +107,7 @@ How to set these numbers? **Too high bursts CloudFormation API rate limits and L
 
 > 🎯 **Scenario**: "Deploy security baseline to 500 accounts: fail immediately on first 5, then tolerate 1% failure." — Answer is two-stage deployment: Stage 1 canary 5 accounts with FailureToleranceCount=0 (immediate stop at even one failure), Stage 2 remaining 495 with FailureTolerancePercentage=1. CFN StackSets has no built-in canary stage, so you call create-stack-instances twice to construct it yourself.
 
-> 🔍 **Deeper**: When failure reaches FailureToleranceCount, **Stack Instances already in progress continue to completion**. That is, even if the 5th failure occurs in "20 concurrent + 5 tolerance," the running 15 don't stop. Only new Instances stop starting. So actual final failures can exceed FailureToleranceCount. Operators must track operation status via SNS alerts and if needed call stop-stack-set-operation to force-stop.
+> 🔍 **Deeper**: When failure within a region reaches FailureToleranceCount, **Stack Instances already in progress continue to completion**. That is, even if the 5th failure occurs in "20 concurrent + 5 tolerance," the running 15 don't stop. Only new Instances stop starting, and any region not yet attempted is skipped too. So actual final failures can exceed FailureToleranceCount. Operators must track operation status via SNS alerts and if needed call stop-stack-set-operation to force-stop.
 
 ## AccountFilterType — Four Set Operations
 

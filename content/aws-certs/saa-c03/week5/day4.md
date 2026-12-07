@@ -81,7 +81,7 @@ ElastiCache Redis에서는 RDB 기반 백업/스냅샷만 사용할 수 있다. 
 
 Redis Cluster Mode(ElastiCache에서는 "Cluster Mode Enabled")는 데이터를 여러 샤드로 나누어 여러 노드에 분산 저장한다. 16384개의 슬롯을 샤드 수로 나누어 각 샤드에 배정한다. 키의 CRC16 해시 값을 16384로 나눈 나머지가 슬롯 번호가 된다.
 
-Cluster Mode Disabled(기본): 하나의 샤드. 데이터 전체가 Primary 노드에 있고, Read Replica가 복제본을 가진다. 최대 250GB 데이터 제한(노드 크기 한계). Multi-Key 작업에 제약 없음.
+Cluster Mode Disabled(기본): 하나의 샤드. 데이터 전체가 Primary 노드에 있고, Read Replica가 복제본을 가진다. 데이터 용량이 **노드 크기(메모리)에 그대로 묶인다** — 특정 고정값이 아니라 고른 노드 타입의 메모리만큼이고, 현재 가장 큰 노드(`cache.r7g.16xlarge`)는 약 419GiB다. 더 큰 용량이 필요하면 노드를 키우는 것(scale-up)이 한계이므로, 그 한계를 넘으려면 Cluster Mode Enabled로 샤딩(scale-out)해야 한다. Multi-Key 작업에 제약 없음.
 
 Cluster Mode Enabled: 여러 샤드. 각 샤드마다 Primary + Replica. 수 TB까지 확장 가능. Multi-key 작업에 제약(같은 슬롯에 있는 키만 트랜잭션으로 처리).
 

@@ -107,7 +107,7 @@ SigV4 서명 단계:
    - credential scope (date/region/service/aws4_request)
    - SHA256(Canonical Request)
 
-3. Signing Key 유도 (5단계 HMAC)
+3. Signing Key 유도 (4단계 HMAC 체이닝)
    kDate    = HMAC("AWS4" + SecretAccessKey, Date)
    kRegion  = HMAC(kDate, Region)
    kService = HMAC(kRegion, Service)
@@ -120,7 +120,7 @@ SigV4 서명 단계:
 
 ![SigV4는 정규 요청에서 서명할 문자열을 만들고 유도한 서명 키로 서명을 계산해 Authorization 헤더나 쿼리 문자열에 붙인다](/diagrams/dva-c02-w1-sigv4-signing.svg)
 
-SigV4의 5단계 키 유도는 보안 측면에서 의도된 설계다. **kDate**, **kRegion** 등을 분리하면 SecretAccessKey 노출 없이 "이 날짜·이 리전·이 서비스에만 유효한" 중간 키를 만들어 쓸 수 있다. 외부 서비스(예: CloudFront → Lambda@Edge)에 일부 권한만 위임할 때 이 derived key를 전달하는 패턴이 가능. timestamp 15분 skew 제한은 replay attack 방지 — 공격자가 패킷을 가로채도 15분 후엔 못 쓴다. NTP로 클라이언트 시계가 어긋나면 흔히 보는 `SignatureDoesNotMatch` 에러의 원인이다.
+SigV4의 4단계 키 유도 체이닝은 보안 측면에서 의도된 설계다. **kDate**, **kRegion** 등을 분리하면 SecretAccessKey 노출 없이 "이 날짜·이 리전·이 서비스에만 유효한" 중간 키를 만들어 쓸 수 있다. 외부 서비스(예: CloudFront → Lambda@Edge)에 일부 권한만 위임할 때 이 derived key를 전달하는 패턴이 가능. timestamp 15분 skew 제한은 replay attack 방지 — 공격자가 패킷을 가로채도 15분 후엔 못 쓴다. NTP로 클라이언트 시계가 어긋나면 흔히 보는 `SignatureDoesNotMatch` 에러의 원인이다.
 
 2024년 후반 AWS는 **SigV4a**(Signature Version 4 Asymmetric)을 출시했다. ECDSA 기반 비대칭 서명으로, 같은 서명이 여러 리전 endpoint에 동시에 유효하다. **Multi-Region Access Point**(S3)나 cross-region 트래픽에서 매 리전마다 서명을 다시 만들지 않고 한 번에 처리할 수 있게 한다. SigV4가 HMAC 대칭키 기반이라 리전마다 다른 서명을 만들어야 했던 한계를 ECDSA로 풀었다.
 

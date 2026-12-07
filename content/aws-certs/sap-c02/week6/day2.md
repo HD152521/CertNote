@@ -144,6 +144,7 @@ MGN 콘솔에서 각 서버의 Replication Status:
 - **Not Started**: Agent 미설치
 - **Initial Sync**: 초기 동기화 진행 중
 - **Healthy**: 연속 복제 정상 (Lag 정상 범위)
+- **Lagging**: 일시적 지연 (Healthy와 Stalled 사이의 경고 단계)
 - **Stalled**: 복제 지연 심화 (네트워크 문제, Replication Server 이슈)
 - **Disconnected**: Agent 연결 끊김
 

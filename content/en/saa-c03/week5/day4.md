@@ -79,7 +79,7 @@ In ElastiCache Redis, you can use both together for persistence (periodic snapsh
 
 Redis Cluster Mode ("Cluster Mode Enabled" in ElastiCache) divides data into multiple shards distributed across multiple nodes. It divides 16,384 slots by the number of shards and assigns them to each shard. The remainder of the key's CRC16 hash value divided by 16,384 becomes the slot number.
 
-Cluster Mode Disabled (default): One shard. The entire data lives on the Primary node, and Read Replicas hold copies. Up to a 250GB data limit (node-size limit). No restrictions on Multi-Key operations.
+Cluster Mode Disabled (default): One shard. The entire data lives on the Primary node, and Read Replicas hold copies. Data capacity is **tied directly to the node's memory size** — not a fixed number, but whatever the chosen node type provides; the largest node currently available (`cache.r7g.16xlarge`) has about 419GiB. Once you hit that ceiling, scaling up the node is as far as you can go, so going beyond it means sharding via Cluster Mode Enabled (scale-out) instead. No restrictions on Multi-Key operations.
 
 Cluster Mode Enabled: Multiple shards. Each shard has a Primary + Replica. Scales to multiple TB. Restrictions on Multi-key operations (only keys in the same slot can be processed in a transaction).
 

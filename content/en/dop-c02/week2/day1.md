@@ -155,22 +155,36 @@ Pro exams love tool comparisons. You must know exactly how CodeCommit differs fr
 
 In multi-account environments, the standard pattern has CodeCommit in Account A and CodePipeline in Shared Services Account B. For this configuration to work, you must correctly align **three IAM surfaces**:
 
-1. **Account A's CodeCommit Resource Policy**: Declares who can read this repository
-2. **Account B's Pipeline Role's Identity Policy**: States that Role has permission to call CodeCommit
-3. **Pipeline's Source Action's `roleArn`**: Which Role to assume when accessing CodeCommit
+**CodeCommit does not support resource-based policies** the way S3 or KMS do — you cannot attach an "allow this Principal" policy directly to the repository. So cross-account access always works by having **Account B assume an IAM Role created in Account A**. For this configuration to work, you must correctly align **three IAM surfaces**:
+
+1. **Account A's Cross-Account Role**: holds the CodeCommit permission policy, and its trust policy names Account B's Principal
+2. **Account B's Pipeline Role's Identity Policy**: grants permission to call `sts:AssumeRole` on Account A's Cross-Account Role
+3. **Pipeline's Source Action's `roleArn`**: which Role in Account A to assume when accessing CodeCommit
 
 All three must align for cross-account to work. If even one is missing, the error message is cryptic (usually "access denied"), making debugging difficult.
 
 ```json
-// Account A: CodeCommit Repository Resource Policy
+// Account A: trust policy on the Cross-Account Role — lets Account B's Pipeline Role assume it
 {
   "Version": "2012-10-17",
   "Statement": [{
-    "Sid": "CrossAccountReadFromB",
+    "Sid": "TrustAccountBPipelineRole",
     "Effect": "Allow",
     "Principal": {
       "AWS": "arn:aws:iam::B-ACCOUNT-ID:role/CodePipeline-SourceAccess-Role"
     },
+    "Action": "sts:AssumeRole"
+  }]
+}
+```
+
+```json
+// Account A: permission policy on the same Role — grants access to the CodeCommit repository
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "AllowCodeCommitAccess",
+    "Effect": "Allow",
     "Action": [
       "codecommit:GitPull",
       "codecommit:GetBranch",
@@ -186,7 +200,7 @@ All three must align for cross-account to work. If even one is missing, the erro
 ```
 
 ```json
-// Account B: CodePipeline Source Action configuration
+// Account B: CodePipeline Source Action configuration — roleArn points to the Cross-Account Role in Account A
 {
   "name": "Source",
   "actionTypeId": {
@@ -195,7 +209,7 @@ All three must align for cross-account to work. If even one is missing, the erro
     "provider": "CodeCommit",
     "version": "1"
   },
-  "roleArn": "arn:aws:iam::B-ACCOUNT-ID:role/CodePipeline-SourceAccess-Role",
+  "roleArn": "arn:aws:iam::A-ACCOUNT-ID:role/CodeCommit-CrossAccount-Role",
   "configuration": {
     "RepositoryName": "MyApp",
     "BranchName": "main",
@@ -208,7 +222,7 @@ All three must align for cross-account to work. If even one is missing, the erro
 
 > 🔍 **Deep Dive**: CodeCommit's cross-account pattern demonstrates AWS's design philosophy of **separating data plane (Git protocol) from control plane (IAM)**. Git protocol itself uses the HTTPS endpoint directly (public internet), but authentication is handled by IAM, so you need neither VPC peering nor Direct Connect at the network level. This is a frequent exam trap—"VPC Peering required for cross-account CodeCommit access" is always wrong.
 
-> 💡 **Related Theory**: **Dual evaluation** of Resource Policy + Identity Policy is IAM's core principle. In cross-account scenarios, both policies must Allow for access to be granted—"Both policies must allow" rule. Within the same account, only one policy needs to Allow (with certain service exceptions), but cross-account always requires both. This asymmetry, if confusing, warrants re-checking the evaluation order of SCP + Permission Boundary + Resource Policy + Identity Policy.
+> 💡 **Related Theory**: Because CodeCommit has no resource-based policy, its "dual evaluation" looks different from S3/KMS. Account A's Cross-Account Role needs both its **trust policy** (who can assume it) and its **permission policy** (what it can do on CodeCommit) to line up, and Account B's Identity Policy must separately allow `sts:AssumeRole` on that Role — three pieces instead of the usual "resource policy + identity policy both Allow".
 
 > 📚 **Case Study**: A media company operating CodePipeline across multi-accounts added an SCP guardrail saying "no PR can access prod account's CodeCommit". They wrote `codecommit:GitPull` with Deny in the SCP but incorrectly configured `NotPrincipal`, inadvertently blocking even Shared Services' Pipeline Role. Prod deployment was stuck for 30 minutes. Lesson: SCP Deny + NotPrincipal combination is tricky for allowlists—using `aws:PrincipalArn` conditions or `aws:PrincipalOrgID` to explicitly specify positive lists is safer.
 
@@ -247,7 +261,7 @@ The standard mirroring pattern is:
     CodeCommit MyApp-mirror
 ```
 
-> ⚠️ **Trap**: `git push --mirror` **force-pushes all refs** (`refs/heads/*`, `refs/tags/*`, `refs/notes/*` included). If someone pushed directly to the mirror destination, that change would be overwritten. Therefore, the mirror destination must always be read-only (GitPush blocked via Resource Policy).
+> ⚠️ **Trap**: `git push --mirror` **force-pushes all refs** (`refs/heads/*`, `refs/tags/*`, `refs/notes/*` included). If someone pushed directly to the mirror destination, that change would be overwritten. Therefore, the mirror destination must always be read-only (GitPush denied via an IAM identity policy for everyone except the mirror Lambda's Role — CodeCommit has no resource policy to attach this to).
 
 > 💡 **Related Theory**: Git's term "distributed" is easily misunderstood. Git is distributed in data model (merkle DAG) but **workflow is almost always centralized** (GitHub, GitLab, CodeCommit, etc.). True distributed workflow (p2p, mesh) is used by only a tiny fraction like Linux kernel. So the assumption "it's distributed, so replication must be automatic" is broken—if the central host dies, developer local clones survive but CI/CD stops.
 
@@ -273,7 +287,7 @@ CodeGuru Reviewer ML-analyzes PRs to add automated comments. When you associate 
 
 > ⚠️ **Trap Summary**:
 > - **Trap 1**: IAM User access key usable directly in git → impossible. Requires Git Credentials or GRC/Credential Helper.
-> - **Trap 2**: Cross-account needs VPC Peering → unnecessary. IAM/Resource Policy + Pipeline roleArn suffices.
+> - **Trap 2**: Cross-account needs VPC Peering → unnecessary. CodeCommit has no resource policy; Account A's Cross-Account Role + Pipeline roleArn suffices.
 > - **Trap 3**: CodeCommit auto cross-region replicates → doesn't. Lambda mirroring is standard.
 > - **Trap 4**: Approval Rule Template is per-repository → no. Defined at account level + association to repositories.
 > - **Trap 5**: Signup discontinued means existing customers can't create new repos → they can.
@@ -284,7 +298,7 @@ CodeGuru Reviewer ML-analyzes PRs to add automated comments. When you associate 
 1. ⭐ CodeCommit's four authentication methods — Git Credentials (User-only), SSH (User-only), Credential Helper (Role possible), GRC (SSO/MFA). Answer hinges on whether scenario user is IAM User or Role/federation.
 2. ⭐ All git events auto-published to EventBridge — automation entry point. No separate webhook operation.
 3. ⭐ Approval Rule Template is account-level, applied via association to repos. `ApprovalPoolMembers` uses assumed-role ARN patterns.
-4. ⭐ Cross-account = Resource Policy(A) + Identity Policy(B) + Pipeline Source Action's roleArn + KMS Key Policy. Missing even one causes failure.
+4. ⭐ CodeCommit has no resource policy — cross-account = Account A's Role (trust policy + permission policy) + Account B's AssumeRole grant + Pipeline Source Action's roleArn + KMS Key Policy. Missing even one piece causes failure.
 5. ⭐ July 25, 2024 new signup discontinued; existing customers can still create new repos normally. Migration scenarios increasingly appear.
 6. ⭐ No native cross-region replication. EventBridge → Lambda → `git push --mirror` pattern.
 7. ⭐ GitHub Actions → AWS via OIDC + `AssumeRoleWithWebIdentity` is the answer pattern.
@@ -415,4 +429,4 @@ Explanation: Only new customer sign-ups were halted after 2024-07-25. Existing c
 
 ## 📌 Today's Summary
 
-The value of CodeCommit is not the outer shell of "Git hosting made by AWS" but the **combination of the Git protocol with IAM/STS**. This combination makes possible all of the following: ① the four authentication methods, ② native EventBridge events, ③ Approval Rule Templates, and ④ multi-account Resource Policy patterns. Although migration scenarios have increased since new sign-ups were halted in 2024, it remains a frequently tested area on the exam, and it is also good to learn the newly emerging GitHub OIDC federation pattern together. Tomorrow we look more deeply at the Git workflow itself (trunk-based vs GitFlow) and branching strategies on top of CodeCommit.
+The value of CodeCommit is not the outer shell of "Git hosting made by AWS" but the **combination of the Git protocol with IAM/STS**. This combination makes possible all of the following: ① the four authentication methods, ② native EventBridge events, ③ Approval Rule Templates, and ④ multi-account access via an assumed Cross-Account Role (CodeCommit has no resource policy of its own). Although migration scenarios have increased since new sign-ups were halted in 2024, it remains a frequently tested area on the exam, and it is also good to learn the newly emerging GitHub OIDC federation pattern together. Tomorrow we look more deeply at the Git workflow itself (trunk-based vs GitFlow) and branching strategies on top of CodeCommit.

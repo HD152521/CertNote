@@ -117,6 +117,7 @@ Goal: a baseline fitted to the workload profile + auto scaling for the variation
 ```
 
 - The configuration above means "up to 100 instances, of which up to 10 On-Demand, and up to 17 core." The rest grows as Spot task nodes.
+- That said, the numbers here sit awkwardly together — `MaximumCoreCapacityUnits` (17) exceeds `MaximumOnDemandCapacityUnits` (10), leaving room for up to 7 core nodes to be filled with Spot once the On-Demand cap is used up. That contradicts the warning right below, that putting core nodes on Spot can lose HDFS data. To guarantee every core node stays On-Demand, set `MaximumOnDemandCapacityUnits` to at least `MaximumCoreCapacityUnits` (e.g., both at 17).
 - Managed Scaling works only for **YARN-based applications** (Spark, Hadoop, Hive, Flink). Workloads that do not use YARN, such as Presto and HBase, are not covered.
 - If you turn off Spark's dynamic resource allocation, Managed Scaling may scale up more than necessary (to the maximum). Leave it at the default, which is on.
 - Spot is much cheaper but can be reclaimed. If you place core nodes on Spot, HDFS data disappears along with the reclaim. Keeping data in S3 (EMRFS) and using clusters transiently reduces both this risk and idle cost.

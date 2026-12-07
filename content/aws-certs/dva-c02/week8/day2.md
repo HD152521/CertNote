@@ -27,7 +27,7 @@ CodeDeploy는 EC2/온프레미스, Lambda, ECS 세 가지 대상을 지원하는
 
 > ⚠️ **함정**: "ECS에서 In-Place 배포를 사용하려면?"이라는 질문은 함정이다. **ECS는 CodeDeploy로 Blue/Green만 지원**한다. ECS 자체의 rolling update 기능은 CodeDeploy를 안 쓰고 ECS 서비스가 직접 하는 별개 메커니즘이다. 시험에서 "CodeDeploy로 ECS Blue/Green"이 나오면 정답이지만, "CodeDeploy로 ECS In-Place"는 존재하지 않는다.
 
-## EC2 배포의 라이프사이클: 10단계가 정확히 어떻게 흐르는가
+## EC2 배포의 라이프사이클: 정확히 어떻게 흐르는가
 
 EC2 배포의 핵심은 라이프사이클 훅이다. CodeDeploy Agent가 각 단계를 순차적으로 실행하고, 각 단계에서 사용자가 정의한 스크립트가 실패하면 전체 배포가 실패 처리된다.
 
