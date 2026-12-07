@@ -123,6 +123,8 @@ App logs → CloudWatch Logs
  OpenSearch 인덱스 (역인덱스로 검색 가능)
 ```
 
+![CloudWatch Logs 에서 구독 필터와 Firehose 를 거쳐 OpenSearch 로 들어가는 로그 적재 경로](/diagrams/dop-c02-w11-log-ingest-paths.svg)
+
 Subscription Filter가 로그를 실시간으로 빼내 Firehose에 흘리고, Firehose가 버퍼링·배치·재시도를 맡아 OpenSearch에 적재한다. Fluent Bit/Fluentd로 OpenSearch에 직접 보내는 경로도 있지만, Firehose 경로가 관리 부담이 적고 재시도·백프레셔를 자동 처리한다.
 
 ## 정리

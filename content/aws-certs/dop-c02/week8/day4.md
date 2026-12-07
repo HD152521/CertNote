@@ -157,6 +157,8 @@ pipeline.addStage(new AppStage(this, 'Prod', {
 8. SmokeTest
 ```
 
+![CDK Pipelines 의 Source, Build, UpdatePipeline(자기 갱신), PublishAssets 뒤에 Dev, 승인, Prod, SmokeTest 가 이어지는 단계 순서](/diagrams/dop-c02-w8-cdk-pipelines-selfmutate.svg)
+
 3번째 단계가 핵심이다. 만약 개발자가 코드에 새 Stage(예: Staging)를 추가하면, 다음 푸시 시 UpdatePipeline 단계가 파이프라인 자체에 Staging Stage를 추가하고, 그 다음 실행부터 새 Stage가 동작한다. **파이프라인 정의 변경에 별도 도구가 필요 없다**.
 
 > self-mutation은 unix의 `make` bootstrap이나 Lisp의 메타 순환 평가기(Meta-circular Evaluator)와 같은 self-modifying code 패턴이다. 시스템이 자기 자신을 정의하고 진화하는 능력. Tekton Pipelines의 Trigger Templates, ArgoCD의 App-of-Apps 패턴, Spinnaker의 Managed Pipeline Templates도 같은 self-modifying 패턴의 변형들. CDK Pipelines가 GitOps의 핵심 원칙(파이프라인도 코드)을 가장 깔끔하게 구현한 AWS 네이티브 도구.

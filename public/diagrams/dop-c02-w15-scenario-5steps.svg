@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="td155 dd155">
+<title id="td155">Five-step scenario solving procedure</title>
+<desc id="dd155">Mark constraint words, identify the domain, narrow to two candidates, pick one by trade-off, and if under 50 percent sure flag and skip.</desc>
+<defs>
+<marker id="ad155" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="bd155" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad155)}
+.dsh{stroke-dasharray:5 4}
+.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd155)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="box" x="16" y="60" width="130" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="81" y="91" text-anchor="middle">1 Mark</text>
+<text class="m" x="81" y="108" text-anchor="middle">constraint words</text>
+<path class="go" d="M146 95H162"/>
+<rect class="box" x="164" y="60" width="130" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="229" y="91" text-anchor="middle">2 Identify</text>
+<text class="m" x="229" y="108" text-anchor="middle">the domain</text>
+<path class="go" d="M294 95H310"/>
+<rect class="box" x="312" y="60" width="130" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="377" y="91" text-anchor="middle">3 Narrow</text>
+<text class="m" x="377" y="108" text-anchor="middle">to 2 candidates</text>
+<path class="go" d="M442 95H458"/>
+<rect class="box" x="460" y="60" width="130" height="70" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="525" y="91" text-anchor="middle">4 Decide</text>
+<text class="m" x="525" y="108" text-anchor="middle">by trade-off</text>
+<path class="go" d="M590 95H606"/>
+<rect class="box" x="608" y="60" width="130" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="673" y="91" text-anchor="middle">5 Flag &amp; skip</text>
+<text class="m" x="673" y="108" text-anchor="middle">if ≤ 50% sure</text>
+<text class="m" x="380" y="170" text-anchor="middle">Trade-off order: operations burden, cost, security (managed and standard options usually win)</text>
+</svg>

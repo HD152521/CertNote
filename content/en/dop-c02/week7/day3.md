@@ -78,6 +78,8 @@ The invoker inside the Lambda service generates a random number for each request
 
 When a SAM function with `AutoPublishAlias` + `DeploymentPreference` is deployed, CodeDeploy performs the following sequence.
 
+![CodeDeploy shifts a Lambda alias through the PreTraffic hook, weighted split, alarm monitoring and PostTraffic hook, and rolls back if the alarm fires](/diagrams/dop-c02-w7-alias-canary-shift.svg)
+
 ```
 1. CFN updates the Lambda function code (→ $LATEST updated)
 2. CFN calls publish-version → V7 created

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="td145 dd145">
+<title id="td145">Security signals converge in Security Hub then trigger remediation</title>
+<desc id="dd145">GuardDuty, Inspector, Macie, Access Analyzer and Config send findings in ASFF format to Security Hub. EventBridge routes them to SSM Automation runbooks or Lambda for remediation.</desc>
+<defs>
+<marker id="ad145" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="bd145" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad145)}
+.dsh{stroke-dasharray:5 4}
+.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd145)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="418" rx="8"/>
+<rect class="box" x="16" y="20" width="134" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="83" y="46.5" text-anchor="middle">GuardDuty</text>
+<path class="go" d="M83 64L290.9 112"/>
+<rect class="box" x="164" y="20" width="134" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="231" y="46.5" text-anchor="middle">Inspector</text>
+<path class="go" d="M231 64L335.3 112"/>
+<rect class="box" x="312" y="20" width="134" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="379" y="46.5" text-anchor="middle">Macie</text>
+<path class="go" d="M379 64L379.7 112"/>
+<rect class="box" x="460" y="20" width="134" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="527" y="46.5" text-anchor="middle">Access Analyzer</text>
+<path class="go" d="M527 64L424.1 112"/>
+<rect class="box" x="608" y="20" width="134" height="44" rx="6" stroke="#444c56"/>
+<text class="t" x="675" y="46.5" text-anchor="middle">AWS Config</text>
+<path class="go" d="M675 64L468.5 112"/>
+<text class="m" x="392" y="94" text-anchor="start">ASFF</text>
+<rect class="box" x="230" y="116" width="300" height="56" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="140" text-anchor="middle">Security Hub</text>
+<text class="m" x="380" y="157" text-anchor="middle">normalize · dedupe · prioritize</text>
+<path class="go" d="M380 172V210"/>
+<rect class="box" x="280" y="212" width="200" height="44" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="238.5" text-anchor="middle">EventBridge</text>
+<path class="go" d="M330 256L230 296"/>
+<path class="go" d="M430 256L530 296"/>
+<rect class="box" x="100" y="298" width="260" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="230" y="322" text-anchor="middle">SSM Automation</text>
+<text class="m" x="230" y="339" text-anchor="middle">isolate, snapshot, fix</text>
+<rect class="box" x="420" y="298" width="260" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="550" y="322" text-anchor="middle">Lambda</text>
+<text class="m" x="550" y="339" text-anchor="middle">custom remediation</text>
+<text class="m" x="380" y="388" text-anchor="middle">Audit Manager (evidence) and Firewall Manager sit alongside this flow</text>
+</svg>

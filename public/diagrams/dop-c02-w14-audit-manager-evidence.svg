@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="td144 dd144">
+<title id="td144">Audit Manager evidence flow</title>
+<desc id="dd144">CloudTrail, Config and Security Hub supply evidence that Audit Manager maps to framework controls such as SOC 2, HIPAA and PCI DSS. An assessment produces an assessment report for the auditor, stored in S3.</desc>
+<defs>
+<marker id="ad144" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="bd144" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad144)}
+.dsh{stroke-dasharray:5 4}
+.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd144)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="30" width="150" height="48" rx="6" stroke="#444c56"/>
+<text class="t" x="95" y="50" text-anchor="middle">CloudTrail</text>
+<text class="m" x="95" y="67" text-anchor="middle">API activity</text>
+<rect class="box" x="20" y="100" width="150" height="48" rx="6" stroke="#444c56"/>
+<text class="t" x="95" y="120" text-anchor="middle">AWS Config</text>
+<text class="m" x="95" y="137" text-anchor="middle">resource state</text>
+<rect class="box" x="20" y="170" width="150" height="48" rx="6" stroke="#444c56"/>
+<text class="t" x="95" y="190" text-anchor="middle">Security Hub</text>
+<text class="m" x="95" y="207" text-anchor="middle">findings</text>
+<rect class="box" x="260" y="60" width="200" height="130" rx="6" stroke="#f0a35e"/>
+<text class="t" x="360" y="104" text-anchor="middle">Audit Manager</text>
+<text class="m" x="360" y="121" text-anchor="middle">Framework</text>
+<text class="m" x="360" y="138" text-anchor="middle">SOC 2 · HIPAA · PCI DSS</text>
+<text class="m" x="360" y="155" text-anchor="middle">controls ← evidence</text>
+<path class="go" d="M170 54L258 125"/>
+<path class="go" d="M170 124L258 125"/>
+<path class="go" d="M170 194L258 125"/>
+<path class="go" d="M460 125H518"/>
+<rect class="box" x="520" y="60" width="220" height="56" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="630" y="84" text-anchor="middle">Assessment</text>
+<text class="m" x="630" y="101" text-anchor="middle">scope: account(s)</text>
+<path class="go" d="M630 116V140"/>
+<rect class="box" x="520" y="142" width="220" height="48" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="630" y="162" text-anchor="middle">Assessment Report</text>
+<text class="m" x="630" y="179" text-anchor="middle">for the auditor, in S3</text>
+<text class="m" x="380" y="252" text-anchor="middle">Evidence is collected continuously, not gathered by hand at audit time</text>
+</svg>

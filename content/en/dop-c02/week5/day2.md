@@ -40,6 +40,8 @@ This structure has operational costs. For each Spoke account must create CrossAc
 
 For Cross-Account pipeline to function, permission must exist in exactly 4 places. Missing even one causes deployment failure. This chain must be followed in order to understand it.
 
+![A Tooling-account pipeline assumes a Spoke-account role, and the trust policy, bucket policy and KMS key policy must all allow it](/diagrams/dop-c02-w5-hub-spoke-roles.svg)
+
 **Permission chain flow**: CodePipeline → (AssumeRole) → CrossAccountDeployRole → (S3 GetObject) → Artifact → (KMS Decrypt) → Decryption → CloudFormation Deploy
 
 ### 1. Tooling Account — Pipeline Service Role must be able to AssumeRole

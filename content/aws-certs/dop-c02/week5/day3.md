@@ -474,6 +474,8 @@ Deploy (CodeDeploy — traffic cut-over 완료)
 EventBridge → Lambda → Datadog (배포 마커 기록)
 ```
 
+![Source·Build·Test 뒤에 Lambda 스모크 테스트, Step Functions 배포, 수동 승인, Deploy가 이어지는 파이프라인](/diagrams/dop-c02-w5-action-provider-pipeline.svg)
+
 > 🎯 **시나리오**: 한 전자상거래 회사가 블랙프라이데이 직전 배포 프리즈(freeze) 기간을 파이프라인에서 자동 적용해야 한다. 11월 25-27일 사이에는 Manual Approval이 있어도 누군가 "실수로" 승인하면 배포가 실행된다. 더 강력한 방법이 필요하다. 해결책: EventBridge Scheduler로 11월 25일 0시에 파이프라인 비활성화(`disable-stage-transition` API)를 자동 실행하고, 11월 28일 0시에 다시 활성화(`enable-stage-transition`)를 자동 실행한다. Lambda 함수에서 이 API를 호출하도록 스케줄을 설정하면 사람의 실수 없이 배포 프리즈가 자동 적용된다. Manual Approval은 "사람의 판단이 필요한 상황"에만, 정책 강제는 자동화로.
 
 ## 정리

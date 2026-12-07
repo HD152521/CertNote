@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="td135 dd135">
+<title id="td135">Week 13 resilience map</title>
+<desc id="dd135">Four steps: survive an AZ failure with Multi-AZ, Aurora and RDS Proxy; survive a Region failure with Route 53, Global Accelerator, global databases and KMS multi-Region keys; recover with the four DR strategies and AWS Backup; prove it with Resilience Hub and FIS.</desc>
+<defs>
+<marker id="ad135" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="bd135" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad135)}
+.dsh{stroke-dasharray:5 4}
+.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd135)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="t" x="96" y="26" text-anchor="middle">Survive an AZ failure</text>
+<rect class="box" x="16" y="40" width="160" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="96" y="61.5" text-anchor="middle">1</text>
+<rect class="box" x="16" y="86" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="96" y="105.5" text-anchor="middle">RDS Multi-AZ</text>
+<rect class="box" x="16" y="122" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="96" y="141.5" text-anchor="middle">Aurora</text>
+<rect class="box" x="16" y="158" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="96" y="177.5" text-anchor="middle">RDS Proxy</text>
+<rect class="box" x="16" y="194" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="96" y="213.5" text-anchor="middle">ElastiCache Redis</text>
+<path class="go" d="M176 57H200"/>
+<text class="t" x="282" y="26" text-anchor="middle">Survive a Region failure</text>
+<rect class="box" x="202" y="40" width="160" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="282" y="61.5" text-anchor="middle">2</text>
+<rect class="box" x="202" y="86" width="160" height="30" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="282" y="105.5" text-anchor="middle">Route 53</text>
+<rect class="box" x="202" y="122" width="160" height="30" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="282" y="141.5" text-anchor="middle">Global Accelerator</text>
+<rect class="box" x="202" y="158" width="160" height="30" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="282" y="177.5" text-anchor="middle">Aurora Global</text>
+<rect class="box" x="202" y="194" width="160" height="30" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="282" y="213.5" text-anchor="middle">DynamoDB Global Tables</text>
+<rect class="box" x="202" y="230" width="160" height="30" rx="6" stroke="#8ddb8c"/>
+<text class="m" x="282" y="249.5" text-anchor="middle">KMS multi-Region key</text>
+<path class="go" d="M362 57H386"/>
+<text class="t" x="468" y="26" text-anchor="middle">Recover (DR)</text>
+<rect class="box" x="388" y="40" width="160" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="468" y="61.5" text-anchor="middle">3</text>
+<rect class="box" x="388" y="86" width="160" height="30" rx="6" stroke="#f0a35e"/>
+<text class="m" x="468" y="105.5" text-anchor="middle">Backup &amp; Restore</text>
+<rect class="box" x="388" y="122" width="160" height="30" rx="6" stroke="#f0a35e"/>
+<text class="m" x="468" y="141.5" text-anchor="middle">Pilot Light</text>
+<rect class="box" x="388" y="158" width="160" height="30" rx="6" stroke="#f0a35e"/>
+<text class="m" x="468" y="177.5" text-anchor="middle">Warm Standby</text>
+<rect class="box" x="388" y="194" width="160" height="30" rx="6" stroke="#f0a35e"/>
+<text class="m" x="468" y="213.5" text-anchor="middle">Multi-Site</text>
+<rect class="box" x="388" y="230" width="160" height="30" rx="6" stroke="#f0a35e"/>
+<text class="m" x="468" y="249.5" text-anchor="middle">AWS Backup</text>
+<path class="go" d="M548 57H572"/>
+<text class="t" x="654" y="26" text-anchor="middle">Prove it works</text>
+<rect class="box" x="574" y="40" width="160" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="654" y="61.5" text-anchor="middle">4</text>
+<rect class="box" x="574" y="86" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="654" y="105.5" text-anchor="middle">Resilience Hub</text>
+<rect class="box" x="574" y="122" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="654" y="141.5" text-anchor="middle">AWS FIS</text>
+<rect class="box" x="574" y="158" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="654" y="177.5" text-anchor="middle">Stop Conditions</text>
+<rect class="box" x="574" y="194" width="160" height="30" rx="6" stroke="#6cb6ff"/>
+<text class="m" x="654" y="213.5" text-anchor="middle">Game Day</text>
+</svg>

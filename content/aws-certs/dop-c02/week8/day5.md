@@ -187,6 +187,8 @@ D) 6개 요건을 모두 Terraform으로 통일 — 단일 도구 일관성은 �
 
 문제마다 정답을 외우기보다 다음 흐름으로 접근하면 어떤 새 시나리오도 풀린다.
 
+![시험 키워드 여덟 가지와 그에 대응하는 IaC 도구](/diagrams/dop-c02-w8-keyword-to-tool.svg)
+
 **1단계: 키워드 → 축 매핑**
 - "OU 단위 / 멀티 계정 자동" → StackSets 또는 Control Tower
 - "사전 차단 / 위반 막기" → Hooks 또는 Aspects/cdk-nag

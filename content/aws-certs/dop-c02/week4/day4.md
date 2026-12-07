@@ -98,6 +98,8 @@ Step 7: Termination Wait Time (기본 1시간)
 Step 8: Blue Task Set 종료
 ```
 
+![ALB 프로덕션·테스트 리스너와 Blue·Green 타깃 그룹, Hook 순서로 보는 ECS Blue/Green 배포](/diagrams/dop-c02-w4-ecs-bluegreen-flow.svg)
+
 **Test Listener의 정확한 역할:**
 - 선택 사항 (없어도 Blue/Green 동작)
 - 있으면 `AfterAllowTestTraffic` Hook이 사용 가능해짐

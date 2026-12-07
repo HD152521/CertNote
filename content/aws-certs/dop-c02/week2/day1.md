@@ -38,6 +38,8 @@ git config --global credential.UseHttpPath true
 
 CodeCommit이 GitHub과 결정적으로 다른 또 하나의 지점은 **모든 저장소 이벤트가 EventBridge에 기본 발행**된다는 것이다. GitHub은 webhook을 별도로 설정해야 하고, webhook 수신 endpoint를 운영해야 하며, 재시도·서명 검증·중복 방지를 각자 구현해야 한다. CodeCommit은 그 일을 EventBridge가 떠맡는다.
 
+![CodeCommit 저장소 이벤트가 EventBridge 규칙을 거쳐 CodeBuild·CodePipeline·Lambda를 시작하는 구조](/diagrams/dop-c02-w2-codecommit-eventbridge.svg)
+
 발행되는 이벤트 종류는 다음과 같다.
 
 | Event Type | 발생 시점 | 주요 detail 필드 |

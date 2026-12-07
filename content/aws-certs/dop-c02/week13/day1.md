@@ -43,6 +43,8 @@ Aurora Cluster
         4/6 write quorum, 3/6 read quorum
 ```
 
+![RDS Multi-AZ, Multi-AZ DB 클러스터, Aurora 의 복제 구조 비교](/diagrams/dop-c02-w13-multiaz-vs-aurora.svg)
+
 쿼럼 숫자를 보면, 쓰기는 6개 중 **4개**가 확인하면 성공하고(4/6 write quorum), 읽기는 6개 중 **3개**만 있으면 된다(3/6 read quorum). `W(4) + R(3) = 7 > N(6)`이므로 쿼럼 교집합이 보장된다. 모든 읽기가 최신 쓰기를 가진 복사본을 최소 하나 거친다.
 
 이 6/3/2 설계는 Aurora 논문(Verbitski et al., SIGMOD 2017, *"Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases"*)에 설명되어 있다. AZ 하나가 통째로 죽어 복사본 2개를 잃어도 남은 4개로 4/6 쓰기 쿼럼을 채울 수 있다. 같은 상황에서 복사본이 하나 더 죽어 총 3개를 잃어도 남은 3개로 읽을 수 있다(3/6 쿼럼). 이것이 **"AZ+1" 장애 모델**이다. AZ 전체 장애에 더해 디스크 장애 하나가 추가로 나도 데이터 손실이 없다.

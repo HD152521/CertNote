@@ -288,6 +288,8 @@ aws codepipeline enable-stage-transition \
   --transition-type Inbound
 ```
 
+![How artifacts pass between actions through the KMS-encrypted S3 artifact store](/diagrams/dop-c02-w5-artifact-flow.svg)
+
 > 💡 **Related theory**: The 5GB Artifact limit is not merely a size constraint but reflects design philosophy. Pipeline Artifacts are "delivery medium for build results," not "bulk data storage." If build results are several GB, the pattern is typically to put only image URI or S3 path "pointer" in Artifact and store actual bulk output separately in ECR or S3. This pointer pattern is "Configuration as Data" approach, keeping pipeline Artifacts small and fast while storing actual bulk output separately—separation of concerns principle.
 
 > 🎯 **Scenario**: A financial services company wanted to implement "prod deployment only between 9 AM-6 PM KST, but Build/Test stages continue running outside those hours." Implementation: (1) Lambda function triggered by EventBridge schedule—at 6 PM disable Deploy Stage Inbound Transition with `disable-stage-transition`, at 9 AM re-enable with `enable-stage-transition`. (2) While disabled, Source/Build/Test stages continue normally, pre-built Artifacts wait for Transition re-enablement. When Transition re-enables, the most recent waiting Artifact automatically proceeds to Deploy Stage.

@@ -35,6 +35,8 @@ GuardDuty      Inspector   Macie      Access Analyzer       Config
   [멀티계정] Delegated Administrator  │  [멀티리전] Region/Config Aggregator
 ```
 
+![보안 서비스의 Finding 이 Security Hub 로 모이고 EventBridge 를 거쳐 자동 교정으로 이어지는 구조](/diagrams/dop-c02-w14-security-signal-funnel.svg)
+
 핵심 관통 원리는 셋이다. 첫째, **모든 신호가 ASFF로 정규화되어 Security Hub로 수렴**한다 — 도구마다 다른 출력을 하나의 언어로 통일하는 게 자동화의 전제다. 둘째, **자동 대응은 작업의 위험도·가역성에 따라 갈린다** — 안전·가역적이면 완전 자동(Imported→Lambda), 파괴적이면 사람 승인(Custom Action HITL). 셋째, **멀티 계정은 Delegated Administrator, 멀티 리전은 Aggregator라는 직교 축**으로 통합한다.
 
 ## 서비스별 역할 경계 — 헷갈리는 짝 정리

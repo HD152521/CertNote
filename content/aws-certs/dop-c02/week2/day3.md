@@ -64,6 +64,8 @@ Domain (조직 단위, 보통 1-2개)
 
 CodeArtifact의 가장 강력한 기능은 **Upstream chaining**이다. 한 Repository에 Upstream을 연결하면, 그 Repository에 없는 패키지를 Upstream에서 자동으로 가져와 캐시한다.
 
+![패키지 요청이 production, shared-cache, External Connection 순으로 내려가고 캐시되는 흐름](/diagrams/dop-c02-w2-codeartifact-upstream-resolution.svg)
+
 ```
 Build tool (npm install lodash@4.17.21)
     |

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 335" width="760" height="335" role="img" aria-labelledby="td33 dd33">
+<title id="td33">Secrets Manager rotation steps and staging labels</title>
+<desc id="dd33">Single user rotation runs createSecret, setSecret, testSecret and finishSecret. A new version gets AWSPENDING, and at the end it becomes AWSCURRENT while the old version becomes AWSPREVIOUS.</desc>
+<defs>
+<marker id="ard33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agd33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aod33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ard33)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aod33)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#agd33)}
+  .ln{stroke:#768390;stroke-width:1.3;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="333" rx="8"/>
+<rect class="box" x="20" y="30" width="160" height="76" rx="6" stroke="#6cb6ff"/><text class="t" x="100" y="55.5" text-anchor="middle">1 createSecret</text><text class="m" x="100" y="72.5" text-anchor="middle">new password</text><text class="m" x="100" y="89.5" text-anchor="middle">→ AWSPENDING</text><path class="go" d="M180 68 H205"/><rect class="box" x="205" y="30" width="160" height="76" rx="6" stroke="#6cb6ff"/><text class="t" x="285" y="55.5" text-anchor="middle">2 setSecret</text><text class="m" x="285" y="72.5" text-anchor="middle">set new password</text><text class="m" x="285" y="89.5" text-anchor="middle">in the database</text><path class="go" d="M365 68 H390"/><rect class="box" x="390" y="30" width="160" height="76" rx="6" stroke="#6cb6ff"/><text class="t" x="470" y="55.5" text-anchor="middle">3 testSecret</text><text class="m" x="470" y="72.5" text-anchor="middle">connect with</text><text class="m" x="470" y="89.5" text-anchor="middle">new password</text><path class="go" d="M550 68 H575"/><rect class="box" x="575" y="30" width="160" height="76" rx="6" stroke="#8ddb8c"/><text class="t" x="655" y="55.5" text-anchor="middle">4 finishSecret</text><text class="m" x="655" y="72.5" text-anchor="middle">AWSPENDING →</text><text class="m" x="655" y="89.5" text-anchor="middle">AWSCURRENT</text><text class="t" x="380" y="150" text-anchor="middle">Staging labels (single user rotation)</text><text class="m" x="20" y="197" text-anchor="start">before</text><rect class="box" x="150" y="170" width="200" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="250" y="194.5" text-anchor="middle">v1  AWSCURRENT</text><text class="m" x="20" y="247" text-anchor="start">after step 1</text><rect class="box" x="150" y="220" width="200" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="250" y="244.5" text-anchor="middle">v1  AWSCURRENT</text><rect class="box" x="400" y="220" width="200" height="40" rx="6" stroke="#f0a35e"/><text class="t" x="500" y="244.5" text-anchor="middle">v2  AWSPENDING</text><text class="m" x="20" y="297" text-anchor="start">after step 4</text><rect class="box" x="150" y="270" width="200" height="40" rx="6" stroke="#444c56"/><text class="t" x="250" y="294.5" text-anchor="middle">v1  AWSPREVIOUS</text><rect class="box" x="400" y="270" width="200" height="40" rx="6" stroke="#8ddb8c"/><text class="t" x="500" y="294.5" text-anchor="middle">v2  AWSCURRENT</text>
+</svg>

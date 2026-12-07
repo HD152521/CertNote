@@ -8,6 +8,8 @@ Week 5 started from CodePipeline's structural design (Stage/Action/Artifact) and
 
 Every CodePipeline concept connects to "what problem does it solve, and how."
 
+![A Tooling-account pipeline assumes a Spoke-account role, and the trust policy, bucket policy and KMS key policy must all allow it](/diagrams/dop-c02-w5-hub-spoke-roles.svg)
+
 ```
 [Pipeline structure]
 Pipeline > Stage > Action > Artifact

@@ -98,6 +98,8 @@ Step 7: Termination Wait Time (default 1 hour)
 Step 8: Blue Task Set termination
 ```
 
+![ECS Blue/Green deployment with ALB production and test listeners, Blue and Green target groups and the hook order](/diagrams/dop-c02-w4-ecs-bluegreen-flow.svg)
+
 **Precise role of Test Listener:**
 - Optional (Blue/Green works without it)
 - If present, `AfterAllowTestTraffic` Hook becomes available

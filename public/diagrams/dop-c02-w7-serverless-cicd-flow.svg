@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" width="760" height="326" role="img" aria-labelledby="td75 dd75">
+<title id="td75">Serverless CI/CD flow</title>
+<desc id="dd75">Git feeds CodePipeline and CodeBuild (sam build), CloudFormation deploys and publishes a new Lambda version, CodeDeploy shifts alias traffic and watches an alarm, ending at V7 100 percent or a rollback to V6. Complex flows are delegated to Step Functions.</desc>
+<defs>
+<marker id="ard75" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agd75" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aod75" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ard75)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aod75)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#agd75)}
+  .ln{stroke:#768390;stroke-width:1.3;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="324" rx="8"/>
+<rect class="box" x="20" y="24" width="150" height="54" rx="6" stroke="#6cb6ff"/><text class="t" x="95" y="47.0" text-anchor="middle">Git</text><text class="m" x="95" y="64.0" text-anchor="middle">source</text><path class="go" d="M170 51 H205"/><rect class="box" x="205" y="24" width="150" height="54" rx="6" stroke="#6cb6ff"/><text class="t" x="280" y="47.0" text-anchor="middle">CodePipeline</text><text class="m" x="280" y="64.0" text-anchor="middle">orchestrates</text><path class="go" d="M355 51 H390"/><rect class="box" x="390" y="24" width="150" height="54" rx="6" stroke="#6cb6ff"/><text class="t" x="465" y="47.0" text-anchor="middle">CodeBuild</text><text class="m" x="465" y="64.0" text-anchor="middle">sam build</text><path class="go" d="M540 51 H575"/><rect class="box" x="575" y="24" width="150" height="54" rx="6" stroke="#6cb6ff"/><text class="t" x="650" y="47.0" text-anchor="middle">CloudFormation</text><text class="m" x="650" y="64.0" text-anchor="middle">deploy</text><path class="go" d="M630 78 V112"/><rect class="box" x="555" y="112" width="185" height="54" rx="6" stroke="#f0a35e"/><text class="t" x="647.5" y="135.0" text-anchor="middle">Lambda Version V7</text><text class="m" x="647.5" y="152.0" text-anchor="middle">published</text><path class="go" d="M555 139 H500"/><rect class="box" x="300" y="112" width="200" height="54" rx="6" stroke="#f0a35e"/><text class="t" x="400" y="135.0" text-anchor="middle">CodeDeploy</text><text class="m" x="400" y="152.0" text-anchor="middle">alias live: V6 90 / V7 10</text><path class="go" d="M400 166 V196"/><rect class="box" x="300" y="196" width="200" height="50" rx="6" stroke="#444c56"/><text class="t" x="400" y="217.0" text-anchor="middle">Wait + CloudWatch</text><text class="m" x="400" y="234.0" text-anchor="middle">Alarm monitor</text><path class="go" d="M300 221 H180"/><path class="og" d="M300 232 H260 V262 H180"/><rect class="box" x="20" y="196" width="160" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="100" y="217.0" text-anchor="middle">Alarm OK</text><text class="m" x="100" y="234.0" text-anchor="middle">V7 100%</text><rect class="box" x="20" y="262" width="160" height="44" rx="6" stroke="#f0a35e"/><text class="t" x="100" y="280.0" text-anchor="middle">Alarm</text><text class="m" x="100" y="297.0" text-anchor="middle">V6 100% (rollback)</text><rect class="box" x="555" y="196" width="185" height="110" rx="6" stroke="#444c56"/><text class="t" x="647.5" y="221.5" text-anchor="middle">Complex flows</text><text class="m" x="647.5" y="238.5" text-anchor="middle">Step Functions:</text><text class="m" x="647.5" y="255.5" text-anchor="middle">SDK integration,</text><text class="m" x="647.5" y="272.5" text-anchor="middle">TaskToken,</text><text class="m" x="647.5" y="289.5" text-anchor="middle">Distributed Map</text>
+</svg>

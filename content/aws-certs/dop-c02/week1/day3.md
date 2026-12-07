@@ -37,6 +37,8 @@ Linear      GitLab        Actions      CodeGuru       (versioning)    Lambda ali
                           ECR build                                                   Incident Manager
 ```
 
+![SDLC 단계별로 대응하는 AWS 도구를 나열한 지도](/diagrams/dop-c02-w1-sdlc-tool-map.svg)
+
 각 단계의 핵심:
 
 ### Plan (계획)

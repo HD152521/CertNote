@@ -8,6 +8,8 @@ Today we examine why StackSets' two permission models both exist, how the Organi
 
 In distributed systems, fan-out means "propagating one source command to N targets simultaneously." Message queue pub/sub, Kubernetes DaemonSet, Ansible multi-host playbook all follow this pattern. StackSets is the same fan-out, but the difference is (1) targets are **AWS Accounts** (security boundaries), (2) you must pre-establish IAM trust relationships to each target, (3) policy is needed for how to handle partial failures. These three create all the complexity of StackSets.
 
+![A StackSet fans out to per-account, per-Region stack instances, with self-managed and service-managed permission models](/diagrams/dop-c02-w8-stacksets-structure.svg)
+
 ```
 StackSet (defined in Administration account)
    │ Template + Parameters + Operation Preferences

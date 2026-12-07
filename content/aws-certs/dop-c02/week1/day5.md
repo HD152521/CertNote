@@ -44,6 +44,8 @@ Week 1은 추상의 주간이었다. CALMS의 다섯 축, DORA의 네 메트릭,
 - **Cross-account**: STS AssumeRole + ExternalId / Resource policy / RAM
 - **CI/CD**: Shared Services(Hub) → 환경 계정(Spoke) AssumeRole 배포
 
+![권장 OU 계층: Security·Infrastructure·Workloads·Sandbox OU와 그 아래 계정](/diagrams/dop-c02-w1-ou-structure.svg)
+
 ## Week 1 시나리오 풀이 4단계 흐름
 
 시험장에서는 다음 4단계를 의식적으로 거쳐야 한다.

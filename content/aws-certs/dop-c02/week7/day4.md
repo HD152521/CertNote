@@ -168,6 +168,8 @@ Fail        워크플로 실패 종료 (Error 정보 포함)
 
 Step Functions가 다른 워크플로 엔진(Airflow, Argo)과 차별되는 핵심 기능이 **TaskToken** 메커니즘이다. 워크플로를 일시 정지하고 외부 시스템(사람, 다른 서비스)의 응답을 기다린다.
 
+![TaskToken 콜백: 토큰을 외부 시스템에 보내고 일시 정지한 뒤 SendTaskSuccess로 재개하는 순서](/diagrams/dop-c02-w7-tasktoken-callback.svg)
+
 ```json
 "RequestApproval": {
   "Type": "Task",

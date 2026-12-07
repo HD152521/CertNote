@@ -23,6 +23,8 @@ DOP 시험에서 이 영역은 "분 단위가 아닌 초 단위로 다양한 인
 
 EKS의 전통적 오토스케일러인 **Cluster Autoscaler(CA)**는 ASG(Auto Scaling Group)를 전제로 동작한다. 파드가 뜰 자리가 없으면 CA가 ASG의 desired capacity를 늘리고, ASG가 사전 정의된 인스턴스 타입으로 노드를 띄운다. 문제는 (1) ASG라는 중간 계층을 거쳐 느리고(분 단위), (2) 인스턴스 타입이 ASG에 사전 고정돼 유연하지 않다는 것이다.
 
+![Cluster Autoscaler 는 ASG 를 거치고 Karpenter 는 EC2 API 를 직접 호출하는 차이](/diagrams/dop-c02-w15-karpenter-vs-ca.svg)
+
 **Karpenter**(AWS가 2021년 오픈소스로 발표)는 이 구조를 갈아엎는다. ASG를 거치지 않고 **펜딩 파드의 실제 리소스 요구를 보고 EC2 API로 직접 노드를 띄운다.** 어떤 인스턴스 타입이 그 파드들에 가장 잘 맞고 가장 싼지를 실시간으로 계산해(bin-packing), On-Demand·Spot·Graviton을 동적으로 섞는다.
 
 | 항목 | Cluster Autoscaler | Karpenter |

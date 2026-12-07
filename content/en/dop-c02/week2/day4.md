@@ -143,6 +143,8 @@ Runtime
    └─ AWS Config (drift detection)
 ```
 
+![Security checks placed at each stage from pre-commit to runtime](/diagrams/dop-c02-w2-shift-left-pipeline.svg)
+
 ### 5. SLSA Levels and the AWS Tool Mapping
 
 SLSA (Supply-chain Levels for Software Artifacts) is a four-level model Google created after the 2021 SolarWinds incident.

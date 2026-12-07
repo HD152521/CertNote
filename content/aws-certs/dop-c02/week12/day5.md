@@ -31,6 +31,8 @@
                           ▼ (피드백 루프: 새 패턴을 자동 대응에 추가)
 ```
 
+![탐지, 라우팅, 대응 4갈래, 알림, 학습으로 이어지는 인시던트 자동화 전체 흐름](/diagrams/dop-c02-w12-incident-automation-flow.svg)
+
 이 그림의 다섯 단계 — **탐지 → 라우팅 → 대응 → 알림 → 학습** — 가 Week 12 전체의 골격이다. 각 단계의 핵심을 다시 짚는다.
 
 1. **EventBridge(Day 1)** — 자동화의 신경계. EAI/EIP의 메시지 버스·Content-Based Router를 구현해 발신자가 수신자를 모르게 결합도를 끊는다. Event Pattern 매칭은 순차 비교가 아니라 결정 트리(quamina/Rete 계열)로 컴파일되어 규칙 수에 무관하게 빠르고, 부분 일치·배열=OR 의미론을 가진다. Pipes(파이프-필터, 폴링 글루 제거), Scheduler(수백만 스케줄·Flexible Time Window 지터로 thundering herd 방지), Archive/Replay(이벤트 소싱 재처리), at-least-once 전달이라 컨슈머는 멱등해야 한다.

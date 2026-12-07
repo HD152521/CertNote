@@ -112,6 +112,8 @@ AWS는 2025년까지 100% 재생에너지, 2040년까지 net-zero carbon을 약�
 
 W-AF의 진짜 어려운 점은 6 Pillar가 **서로 충돌**한다는 것이다. 어느 하나를 강화하면 다른 하나가 약해진다.
 
+![서로 충돌하는 Well-Architected 기둥 쌍을 선으로 이은 그림](/diagrams/dop-c02-w1-pillar-tradeoffs.svg)
+
 | 충돌 | 설명 | 예시 |
 |------|------|------|
 | Reliability ↔ Cost | Multi-AZ/Region은 안정성을 높이지만 비용 2-3배 | RDS Multi-AZ vs Single-AZ |

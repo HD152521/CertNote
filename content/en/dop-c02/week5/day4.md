@@ -2,6 +2,8 @@
 
 Deploy the same codebase to different environments (staging, prod). Dozens of microservices live in single repository, and each service change must trigger only that service's pipeline. Multiple PRs proceed simultaneously but each PR's build shouldn't cancel another's. These three requirements need complex workarounds with V1 CodePipeline. V2 supports all three natively: input variable system, trigger filters, and Execution Mode respectively.
 
+![Comparison of how consecutive runs are handled in SUPERSEDED, QUEUED and PARALLEL execution modes](/diagrams/dop-c02-w5-execution-modes.svg)
+
 Today we understand why V2's dynamic pipeline features were designed this way, and in what situation to use which feature with concrete scenarios.
 
 > 💡 **Related theory**: V1 to V2 transition is not merely feature addition but philosophy shift. V1 pipeline is "fixed workflow"—same code, same environment, same execution method. V2 is "parameterized workflow"—same pipeline definition executes with different input values. This difference resembles software design's **Template Method Pattern**. If V1 is Concrete Class, V2 is Abstract Class—receives variable injection to express diverse behavior. This direction aligns with Infrastructure as Code's evolution: Terraform's `variable`, Helm's `values.yaml`, CDK's `Props` all share this philosophy. Difference is CodePipeline variables determined at pipeline runtime—each execution has independent variable values.

@@ -18,6 +18,8 @@ GitOps flips this trust boundary. CI builds the image and pushes it to the regis
 
 In push-based deployment, CodeBuild or GitHub Actions runs `aws eks update-kubeconfig` and fires `helm upgrade` or `kubectl apply` directly at the cluster. This means the CI system is inside the cluster's trust boundary. When the system is small, this has the advantage of simplicity, but it becomes a problem when any one of the following three conditions arises.
 
+![Push-based deployment where CI holds cluster credentials versus pull-based GitOps where an in-cluster agent pulls from Git](/diagrams/dop-c02-w6-push-vs-pull.svg)
+
 First, the number of clusters grows. Pushing to 10 clusters requires 10 sets of credentials, and you have to manage a different IAM Role or kubeconfig for each. Second, security audits begin. A SOC2 or PCI-DSS assessor asks "who has access to the production cluster?" An answer of "the CI server has admin credentials" is unfavorable. Third, drift cannot be detected after it occurs. A setting changed directly with `kubectl edit` is not tracked until the next deployment.
 
 Pull-based GitOps redefines the trust boundary around the Git repository. The cluster operator only needs permission to read Git. The exposure of credentials in the reverse direction, from outside into the cluster, disappears.

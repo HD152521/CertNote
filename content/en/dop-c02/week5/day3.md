@@ -474,6 +474,8 @@ Deploy (CodeDeploy — complete traffic cut-over)
 EventBridge → Lambda → Datadog (record deployment marker)
 ```
 
+![A pipeline where a Lambda smoke test, Step Functions deploy, manual approval and Deploy follow Source, Build and Test](/diagrams/dop-c02-w5-action-provider-pipeline.svg)
+
 > 🎯 **Scenario**: E-commerce company wants automatic deployment freeze during Black Friday. Must apply deployment freeze between Nov 25-27 automatically. Manual Approval alone can't work—someone might "accidentally" approve during freeze. Stronger method needed: EventBridge Scheduler schedules two Lambda functions. (1) Nov 25 0:00: Lambda calls `disable-stage-transition` API to block Deploy Stage. (2) Nov 28 0:00: another Lambda calls `enable-stage-transition` to re-enable. Even if pipeline runs, Deploy Stage can't be entered—no human mistake. Deployment freeze automated without humans.
 
 ## Summary

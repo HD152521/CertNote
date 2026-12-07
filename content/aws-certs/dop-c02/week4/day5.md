@@ -81,6 +81,8 @@ Canary vs Linear?
 
 자동 롤백은 "배포가 실패하면 되돌린다"는 단순한 개념처럼 보이지만, 실제로는 세 가지 독립적인 메커니즘이 존재한다.
 
+![자동 롤백을 일으키는 세 가지 트리거와 되돌리는 대상](/diagrams/dop-c02-w4-rollback-triggers.svg)
+
 ### 메커니즘 1: 배포 자체 실패 (Deployment Failure)
 
 CodeDeploy 배포 중 Hook 스크립트가 0이 아닌 exit code를 반환하거나, Agent가 응답하지 않거나, 헬스 체크가 실패하면 배포가 Failed 상태가 된다. 이때 Deployment Group에 "Roll back when a deployment fails"가 활성화돼 있으면 자동 롤백이 시작된다.

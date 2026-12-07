@@ -16,6 +16,8 @@ DOP 시험에서 이 영역은 "감사 증거 자동화 + 민감 데이터 발�
 
 Audit Manager는 사전 정의 **Framework**(SOC2, HIPAA, PCI DSS, GDPR, ISO 27001 등)를 제공한다. Framework는 규제의 컨트롤들을 담고, 각 컨트롤에 대해 **증거를 자동 수집**한다 — CloudTrail(API 활동), Config(리소스 상태), Security Hub(보안 Finding)에서 증거를 끌어와 컨트롤에 매핑한다. 사용자 정의 Framework도 만들 수 있고, 최종적으로 감사인에게 제출할 **Assessment Report**를 생성한다.
 
+![CloudTrail, Config, Security Hub 증거가 프레임워크 컨트롤에 매핑되어 평가 보고서가 되는 흐름](/diagrams/dop-c02-w14-audit-manager-evidence.svg)
+
 ```bash
 aws auditmanager create-assessment --name SOC2-2026 \
   --framework-id <framework-id> \

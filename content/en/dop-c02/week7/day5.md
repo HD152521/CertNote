@@ -74,6 +74,8 @@ update-alias --function-version 7  →  live points to V7
       └─ Distributed Map (large-scale parallelism)
 ```
 
+![Serverless CI/CD flow from Git to a published version, weighted alias shift, and completion or rollback depending on the alarm](/diagrams/dop-c02-w7-serverless-cicd-flow.svg)
+
 ## Easily Confused Comparison Table
 
 | A | B | Distinguishing keyword |

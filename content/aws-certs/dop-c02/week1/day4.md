@@ -64,6 +64,8 @@ Root
 └── Sandbox OU (개인 실험용)
 ```
 
+![권장 OU 계층: Security·Infrastructure·Workloads·Sandbox OU와 그 아래 계정](/diagrams/dop-c02-w1-ou-structure.svg)
+
 이 구조가 AWS 권장 best practice다. 시험에서 "어느 계정에 무엇을 둬야 하나" 시나리오가 나오면 이 패턴을 기준으로 답.
 
 > SCP는 **deny에만 효력**이 있는 정책이다. SCP가 `Allow`라고 적어둬도 그것만으로 권한이 부여되는 게 아니라, IAM 정책으로 권한이 있을 때 SCP가 그것을 "허용"한다는 의미. SCP의 진짜 힘은 `Deny`다. 예를 들어 `Deny ec2:RunInstances if region != ap-northeast-2`는 그 OU의 어느 계정에서도 서울 외 리전에서 EC2를 못 만들게 강제한다. IAM 권한이 아무리 넓어도 SCP가 막으면 못 한다.

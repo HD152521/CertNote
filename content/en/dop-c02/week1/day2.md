@@ -112,6 +112,8 @@ AWS has committed to 100% renewable energy by 2025 and net-zero carbon by 2040. 
 
 The truly hard part of the W-AF is that the 6 Pillars **conflict with each other**. Strengthening one weakens another.
 
+![Well-Architected pillars with lines joining the pairs that conflict](/diagrams/dop-c02-w1-pillar-tradeoffs.svg)
+
 | Conflict | Description | Example |
 |------|------|------|
 | Reliability ↔ Cost | Multi-AZ/Region increases stability but costs 2-3x | RDS Multi-AZ vs Single-AZ |

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 286" width="760" height="286" role="img" aria-labelledby="td62 dd62">
+<title id="td62">CodePipeline to ECS flow</title>
+<desc id="dd62">Source, Build (docker build and push to ECR, producing imagedefinitions.json), Test, Deploy-Staging with ECS Rolling, Manual approval, then Deploy-Prod with ECS Blue/Green through CodeDeploy.</desc>
+<defs>
+<marker id="ard62" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agd62" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aod62" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .box{fill:#2d333b;stroke-width:1.5}
+  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ard62)}
+  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aod62)}
+  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#agd62)}
+  .ln{stroke:#768390;stroke-width:1.3;fill:none}
+  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="284" rx="8"/>
+<rect class="box" x="20" y="30" width="200" height="62" rx="6" stroke="#6cb6ff"/><text class="t" x="120" y="57.0" text-anchor="middle">Source</text><text class="m" x="120" y="74.0" text-anchor="middle">GitHub push</text><rect class="box" x="260" y="30" width="200" height="62" rx="6" stroke="#6cb6ff"/><text class="t" x="360" y="57.0" text-anchor="middle">Build</text><text class="m" x="360" y="74.0" text-anchor="middle">CodeBuild: push image to ECR</text><rect class="box" x="500" y="30" width="200" height="62" rx="6" stroke="#6cb6ff"/><text class="t" x="600" y="57.0" text-anchor="middle">Test</text><text class="m" x="600" y="74.0" text-anchor="middle">CodeBuild</text><rect class="box" x="500" y="180" width="200" height="62" rx="6" stroke="#f0a35e"/><text class="t" x="600" y="207.0" text-anchor="middle">Deploy-Staging</text><text class="m" x="600" y="224.0" text-anchor="middle">ECS Rolling</text><rect class="box" x="260" y="180" width="200" height="62" rx="6" stroke="#8ddb8c"/><text class="t" x="360" y="207.0" text-anchor="middle">Approve</text><text class="m" x="360" y="224.0" text-anchor="middle">Manual approval</text><rect class="box" x="20" y="180" width="200" height="62" rx="6" stroke="#f0a35e"/><text class="t" x="120" y="207.0" text-anchor="middle">Deploy-Prod</text><text class="m" x="120" y="224.0" text-anchor="middle">ECS Blue/Green (CodeDeploy)</text><path class="go" d="M220 61 H258"/><path class="go" d="M460 61 H498"/><path class="go" d="M600 92 V178"/><path class="go" d="M498 211 H462"/><path class="go" d="M258 211 H222"/><text class="m" x="380" y="268" text-anchor="middle">Build also writes imagedefinitions.json (Rolling) or taskdef + appspec (Blue/Green)</text>
+</svg>
