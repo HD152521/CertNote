@@ -85,14 +85,14 @@ sm.update_endpoint(
 status = sm.describe_endpoint(EndpointName="churn-endpoint")["EndpointStatus"]
 ```
 
-The traffic shifting methods (deployment guardrails) differ in character.
+The traffic shifting methods (deployment guardrails) differ in character. **Blue/Green deployment officially has only three traffic-shifting modes: All-at-once, Canary, and Linear.** Rolling isn't a Blue/Green mode at all — it's a **separate deployment type (rolling deployment)** that never stands up a full second (Green) fleet; it just replaces the existing capacity in batches of a size you specify.
 
-| Shifting method | Behavior | When to use |
+| Method | Behavior | When to use |
 |-----------|------|-----------|
-| All-at-once | Moves all traffic to the new version in one step | When risk is low and you want to finish quickly |
-| Canary | Sends only a small share (e.g., 5%) first, then the rest after observing | When the new model is risky and you want to minimize the blast radius |
-| Linear | Moves traffic in steps of a fixed proportion | When you want to watch load and error rate gradually |
-| Rolling | Replaces existing capacity a portion at a time | When you cannot afford to double the full capacity |
+| All-at-once (Blue/Green) | Moves all traffic to the new version in one step | When risk is low and you want to finish quickly |
+| Canary (Blue/Green) | Sends only a small share (e.g., 5%) first, then the rest after observing | When the new model is risky and you want to minimize the blast radius |
+| Linear (Blue/Green) | Moves traffic in steps of a fixed proportion | When you want to watch load and error rate gradually |
+| Rolling (separate deployment type) | Never doubles capacity for both versions at once; replaces existing capacity in specified batch sizes | When you cannot afford to double the full capacity |
 
 > ⚠️ **Pitfall**: The answer to "deploy a new model without downtime" is always **a new EndpointConfig + `update_endpoint`**. ① Deleting and recreating the endpoint cuts the address and causes downtime, ② creating only a new Model resource is not automatically reflected in the existing endpoint, and ③ connecting directly to a managed instance to change files is an anti-pattern that is impossible in the first place. These three repeatedly appear as wrong-answer options.
 

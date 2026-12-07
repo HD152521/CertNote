@@ -2,7 +2,7 @@
 
 The cloud's biggest promise was "pay only for what you use." Yet once you actually run something in production, a paradox appears: a bill built purely on On-Demand can end up more expensive than just buying on-premises servers. That's because you're paying a monthly premium for the privilege of "borrowing instantly, whenever you need it" on a database server you obviously intend to keep running 24/7. AWS's compute discount system — Reserved Instances, Savings Plans, Spot — is the mechanism that resolves this paradox, and at its root is an economic model in which **AWS hands two of the risks it bears from running data centers back to the customer, and gives a discount in exchange**. The first is demand-forecasting risk. AWS has to buy servers ahead of time based on predicted future demand, so when a customer commits to "I'll use this much for 3 years," AWS's forecasting burden drops and it rewards that with a discount. The second is idle-capacity risk. An AWS data center always has unsold spare capacity, and Spot is the practice of dumping it cheaply on the condition that "we can reclaim it at any time."
 
-Instead of listing cost options in a table, this article follows the reasoning — "why Savings Plans came to replace RIs," "the internal signal flow of how a Spot instance gets reclaimed in 2 minutes," "how Graviton produces 40%-cheaper pricing at equal performance" — to get at what the SAA cost domain (20% of the whole) is really asking. Cost problems look like memorization, but they're actually design problems: you map an architectural property of the workload — "its stability, fault tolerance, and commitment-viability" — onto a pricing model.
+Instead of listing cost options in a table, this article follows the reasoning — "why Savings Plans came to replace RIs," "the internal signal flow of how a Spot instance gets reclaimed in 2 minutes," "how Graviton produces up to 40% better price-performance" — to get at what the SAA cost domain (20% of the whole) is really asking. Cost problems look like memorization, but they're actually design problems: you map an architectural property of the workload — "its stability, fault tolerance, and commitment-viability" — onto a pricing model.
 
 ## Why RIs Gave Up Their Seat to Savings Plans
 
@@ -34,7 +34,7 @@ The flow of the reclaim signal is this. When AWS decides to reclaim a particular
 
 The **Mixed Instances Policy** that combines an ASG with Spot is the production standard that ties all of this together. Within a single Auto Scaling Group you mix "an On-Demand baseline + a Spot variable portion" by ratio, diversify the Spot across multiple types, and when a reclaim happens the ASG automatically fills in with another type of Spot or On-Demand. A single ASG simultaneously achieves both goals: "stability via On-Demand/SP, cost via Spot."
 
-## How Graviton Produces 40%-Cheaper Pricing at Equal Performance
+## How Graviton Produces Up to 40% Better Price-Performance at Equal Performance
 
 Graviton is an ARM-based processor AWS designed itself. It uses the ARM architecture instead of Intel/AMD's x86, and delivers up to 40% better price-performance at the same performance tier. How this is possible comes down to a fundamental difference in CPU architecture.
 

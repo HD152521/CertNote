@@ -203,10 +203,10 @@ PARALLEL 모드는 2024년 발표된 새 기능이다. 여러 PR을 동시에 �
 
 - 승인하려면 IAM `codepipeline:PutApprovalResult` 권한 필요
 - SNS 알림에 승인 URL이 포함됨 (콘솔의 specific deep link)
-- **7일 안에 응답 없으면 자동 거부**(timeout)
+- **7일(기본값) 안에 응답 없으면 자동 거부**(timeout)
 - 거부되면 그 stage는 Failed로 표시, 다음 stage 실행 안 됨
 
-Manual Approval의 7일 timeout은 변경 불가능한 하드 리밋이다. 더 짧거나 길게 하고 싶으면 EventBridge로 "STARTED" 상태 모니터링 → Lambda로 N시간 후 자동 reject 호출하는 패턴을 쓴다. 또는 Approval action 대신 Lambda Invoke에서 외부 시스템(JIRA, ServiceNow)의 승인 상태를 polling하는 패턴.
+Manual Approval의 timeout은 기본 7일이지만, 2024년 3월부터 액션별로 5분~60일 사이에서 직접 설정할 수 있다(`timeoutInMinutes`). 그 범위 밖으로 더 짧거나 길게 하고 싶으면 EventBridge로 "STARTED" 상태 모니터링 → Lambda로 N시간 후 자동 reject 호출하는 패턴을 쓴다. 또는 Approval action 대신 Lambda Invoke에서 외부 시스템(JIRA, ServiceNow)의 승인 상태를 polling하는 패턴.
 
 Manual Approval에 권한이 있는 IAM 사용자가 본인이 만든 변경을 본인이 승인할 수 있는가? **기본적으로는 가능**하지만, IAM Condition `aws:userId`로 "변경한 사람과 승인자가 달라야 한다"는 분리(separation of duties)를 강제하려면 추가 IAM 정책이 필요하다. 컴플라이언스가 중요한 환경에서는 별도 그룹(release manager)에만 승인 권한을 부여한다.
 

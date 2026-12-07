@@ -27,7 +27,7 @@ CodeDeploy supports three targets, EC2/on-premises, Lambda, and ECS, and their i
 
 > ⚠️ **Trap**: A question like "How do you use an In-Place deployment on ECS?" is a trap. **With CodeDeploy, ECS supports only Blue/Green.** ECS's own rolling update feature does not use CodeDeploy; it is a separate mechanism that the ECS service performs directly. If "ECS Blue/Green with CodeDeploy" appears on the exam it is a correct answer, but "ECS In-Place with CodeDeploy" does not exist.
 
-## The EC2 Deployment Lifecycle: Exactly How Do the 10 Steps Flow?
+## The EC2 Deployment Lifecycle: Exactly How Does It Flow?
 
 The core of an EC2 deployment is the lifecycle hooks. The CodeDeploy Agent runs each step in order, and if a user-defined script fails in any step, the entire deployment is marked as failed.
 

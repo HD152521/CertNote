@@ -320,7 +320,7 @@ If you attach an existing REST API Lambda to HTTP API v2.0, code like `event["ht
 | Gateway Response customization | ✅ | ❌ | ❌ |
 | X-Ray Tracing | ✅ | ❌ | ❌ |
 | Canary Deployment | ✅ | ❌ | ❌ |
-| VPC Link (Private integration) | NLB only | ALB/NLB/CloudMap | ❌ |
+| VPC Link (Private integration) | NLB (v1)/ALB (v2, since 2025-11) | ALB/NLB/CloudMap | ❌ |
 | Cost (per million calls) | ~$3.50 | ~$1.00 | Connection time & message count |
 | Automatic CORS setup | ❌ (manual) | ✅ | N/A |
 
@@ -403,7 +403,7 @@ The difference in VPC Link support between REST API and HTTP API:
 
 | | REST API VPC Link | HTTP API VPC Link |
 |---|---|---|
-| Supported backends | NLB only | ALB, NLB, Cloud Map |
+| Supported backends | NLB (VPC Link v1). Since 2025-11, VPC Link v2 also supports ALB directly | ALB, NLB, Cloud Map |
 | Creation time | ~20 min | ~20 min |
 | Same account only | ✅ | ✅ |
 | Cross-account | ❌ | ❌ |

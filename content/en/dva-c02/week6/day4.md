@@ -6,8 +6,8 @@ DynamoDB broke the "NoSQL has no transactions" assumption in November 2018. Befo
 
 DynamoDB transactions implement the **2-Phase Commit (2PC)** protocol from distributed database theory. 2PC is an algorithm formalized by Jim Gray in the 1970s — the standard method ensuring atomic commits in distributed systems.
 
-Phase 1 (Prepare): Lock all items in transaction, check all conditions. If even one fails, rollback entire transaction.
-Phase 2 (Commit): Apply actual changes and release locks when all conditions satisfied.
+Phase 1 (Prepare): check all conditions and prepare the changes for every item in the transaction. If even one fails, rollback entire transaction. (Unlike traditional two-phase locking (2PL), DynamoDB does not lock items — a conflicting transaction fails and retries instead of waiting on a lock.)
+Phase 2 (Commit): apply the actual changes when all conditions are satisfied.
 
 Because of this 2-phase process, transactions consume **2× WCU** of standard writes — both Prepare and Commit phases need capacity.
 
@@ -72,7 +72,7 @@ response = dynamodb.transact_write_items(
 | BatchWriteItem | ❌ No atomicity | 25 items | 16MB | 1× WCU |
 | BatchGetItem | ❌ No atomicity | 100 items | 16MB | 1× RCU |
 
-> 💡 **Related theory**: 2PC uses Coordinator-Participant model. Coordinator receives transaction request, sends Prepare messages to each partition storage (Participants). When all respond "ready", Commit is propagated. If any fails, Abort is propagated. 2PC's classical weakness: coordinator failure leaves Participants blocking while holding locks. DynamoDB internally multiplexes coordination layer to mitigate this.
+> 💡 **Related theory**: 2PC uses Coordinator-Participant model. Coordinator receives transaction request, sends Prepare messages to each partition storage (Participants). When all respond "ready", Commit is propagated. If any fails, Abort is propagated. Traditional 2PC's classical weakness is that a coordinator failure leaves Participants blocked while holding locks; DynamoDB avoids this because its participants never acquire locks in the first place (per AWS's published paper, USENIX ATC 2023).
 
 > ⚠️ **Trap**: BatchWriteItem is not atomic. Some of 25 items can succeed, some fail. Failed items are returned in `UnprocessedItems`. Developer must implement retry logic for `UnprocessedItems`. For atomicity, must use TransactWriteItems.
 

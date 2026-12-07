@@ -144,6 +144,7 @@ Replication Status of each server in the MGN console:
 - **Not Started**: Agent not installed
 - **Initial Sync**: Initial sync in progress
 - **Healthy**: Continuous replication normal (Lag within normal range)
+- **Lagging**: Temporary delay (a warning stage between Healthy and Stalled)
 - **Stalled**: Replication lag has worsened (network problem, Replication Server issue)
 - **Disconnected**: Agent connection lost
 

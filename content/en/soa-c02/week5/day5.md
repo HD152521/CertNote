@@ -11,7 +11,7 @@ Today we review the entire Week 5 using real-world scenario formats from exams. 
 3. **Hybrid Activations**: On-premises/other clouds get `mi-xxx` ID same as EC2
 4. **Run Command(one-time) / State Manager(persistent + drift correction) / Maintenance Window(scheduled + order guarantee)** — role division
 5. **Patch Group tag name = exactly "Patch Group"** (with space, case-sensitive)
-6. **AWS default baseline = Security/Critical only** — Important and above needs Custom Baseline
+6. **AWS default baselines generally auto-approve up through Security/Critical and Important severity** (exact scope varies by OS) — going beyond that (Moderate, etc.) or changing the delay (e.g. 14 days) needs a Custom Baseline
 7. **Dev(0 days) → Stage(3 days) → Prod(14 days) gradual apply** = ApproveAfterDays difference
 8. **Parameter Store SecureString = KMS encrypted** — auto-rotation handled by Secrets Manager
 9. **Session Manager = SSH/RDP without keys, port 22 closed, IAM-based, auto-audit sessions**
@@ -81,7 +81,7 @@ Knowing repeated operational mistakes helps avoid exam trap questions.
 | Create Baseline but don't link to Patch Group | Default Baseline patches instead | `register-patch-baseline-for-patch-group` required |
 | Use `NoReboot` instead of `RebootIfNeeded` | InstalledPendingRebootCount accumulates | Maintenance Window includes reboot |
 | Mix up Scan vs Install | Compliance updates without actual patch | Install applies actual patch |
-| Think default Baseline includes Important | Security audit findings | Default Baseline = Security/Critical only |
+| Think default Baseline includes Moderate-and-below severities | Security audit findings | Default Baseline usually stops at Security/Critical+Important (varies by OS) |
 | Think `ApproveAfterDays=0` means instant apply | Understanding error | =0 means "approve immediately upon release" |
 
 > ⚠️ **Pitfall**: `ApproveAfterDays=0` means "approved from the day the patch is released." So the next time Patch Manager runs, any patch that has already been released is applied immediately. If the Maintenance Window runs once a week, the patch lands up to 7 days after release. It does not mean "applied instantly in real time" — it means "on the next Maintenance Window run, apply every patch released on or after its release date."

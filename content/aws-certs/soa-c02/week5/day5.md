@@ -11,7 +11,7 @@ Week 5는 AWS Systems Manager라는 거대한 운영 플랫폼 전체를 훑었�
 3. **Hybrid Activations**: 온프레미스·타 클라우드도 `mi-xxx` ID로 EC2와 동일하게
 4. **Run Command(일회성) / State Manager(지속 + drift 교정) / Maintenance Window(스케줄 + 순서 보장)** — 세 도구의 역할 분담
 5. **Patch Group 태그 이름 = 정확히 "Patch Group"** (공백 포함, 대소문자 구분)
-6. **AWS 기본 베이스라인 = Security/Critical만** — Important 이상은 Custom Baseline
+6. **AWS 기본 베이스라인은 대체로 Security/Critical·Important 심각도까지 자동 승인**(OS별로 정확한 범위가 다르다) — 그 이상(Moderate 등)이나 지연일(14일 등)을 바꾸려면 Custom Baseline
 7. **Dev(0일) → Stage(3일) → Prod(14일) 점진 적용** = ApproveAfterDays 차이
 8. **Parameter Store SecureString = KMS 암호화** — 자동 회전은 Secrets Manager가 담당
 9. **Session Manager = SSH/RDP 키 없이, 포트 22 닫고, IAM 기반, 세션 자동 감사**
@@ -81,7 +81,7 @@ Patch Manager의 "Approval Rules → Maintenance Window → Compliance" 파이�
 | Baseline만 만들고 Patch Group 연결 안 함 | 기본 Baseline으로 패치됨 | `register-patch-baseline-for-patch-group` 필수 |
 | `RebootIfNeeded` 모르고 `NoReboot` 사용 | InstalledPendingRebootCount 누적 | Maintenance Window에서 재부팅 포함 |
 | Scan과 Install 혼동 | 실제 패치 없이 Compliance만 업데이트 | Install이 실제 적용 |
-| 기본 Baseline이 Important 포함한다고 착각 | 보안 감사에서 지적 | 기본 Baseline = Security/Critical만 |
+| 기본 Baseline이 Moderate 이하 심각도까지 포함한다고 착각 | 보안 감사에서 지적 | 기본 Baseline은 보통 Security/Critical·Important까지만(OS마다 다름) |
 | ApproveAfterDays=0이 즉시 적용 의미하지 않음 | 이해 오류 | =0은 승인 즉시 (릴리즈 당일부터) |
 
 > ⚠️ **함정**: `ApproveAfterDays=0`은 "패치가 릴리즈된 당일부터 승인"을 의미한다. 즉 Patch Manager가 다음 번 패치를 실행할 때 그 패치가 이미 릴리즈됐다면 즉시 적용된다. Maintenance Window가 주 1회이면 최대 7일 후에 적용된다. "0일이면 실시간 즉시 적용"이 아니라 "다음 Maintenance Window 실행 시 릴리즈 당일 이후 패치 전부 적용"이다.

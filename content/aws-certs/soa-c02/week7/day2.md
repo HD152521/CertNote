@@ -49,14 +49,16 @@ EC2/On-Premises 배포의 lifecycle hook 13개는 단순 나열이 아니라 **�
 [5] AfterInstall             ← 설치 후 (권한, 심볼릭 링크, 설정 파일 치환)
 [6] ApplicationStart         ← 새 버전 시작 (systemctl start app)
 [7] ValidateService          ← 새 인스턴스 자체 검증 (포트 listen 등)
-─────── Blue-Green only ───────
-[8]  BeforeBlockTraffic      ← 구 인스턴스 트래픽 차단 직전
+─── 로드 밸런서가 붙어 있을 때만(In-place + Blue/Green 둘 다) ───
+[8]  BeforeBlockTraffic      ← 인스턴스 트래픽 차단 직전
 [9]  BlockTraffic            ← AWS 자동 (Target Group deregister)
-[10] AfterBlockTraffic       ← 구 인스턴스 트래픽 차단 직후 (drain 확인)
-[11] BeforeAllowTraffic      ← 새 인스턴스 트래픽 허용 직전 (warm-up)
+[10] AfterBlockTraffic       ← 인스턴스 트래픽 차단 직후 (drain 확인)
+[11] BeforeAllowTraffic      ← 인스턴스 트래픽 허용 직전 (warm-up)
 [12] AllowTraffic            ← AWS 자동 (Target Group register)
-[13] AfterAllowTraffic       ← 새 인스턴스 트래픽 허용 직후 (smoke test)
+[13] AfterAllowTraffic       ← 인스턴스 트래픽 허용 직후 (smoke test)
 ```
+
+> Block/AllowTraffic 6종은 "Blue/Green 전용"이 아니다. **In-place 배포도 배포 그룹에 로드 밸런서(ELB/ALB/NLB)가 연결돼 있으면 같은 6단계를 그대로 거친다** — 배포 전에 해당 인스턴스를 타깃 그룹에서 빼고(deregister), 배포 후 다시 넣는다(register). 로드 밸런서가 없는 In-place 배포에서만 이 6단계가 빠지고 7단계로 끝난다.
 
 순서가 흥미로운 이유는 **BeforeInstall과 AfterInstall이 분리된 까닭**에 있다. 한 단계로 합칠 수 있었지만 굳이 나눈 건 "파일 복사 전에 해야 하는 일"과 "파일 복사 후에 해야 하는 일"이 본질적으로 다르기 때문이다. BeforeInstall은 보통 `/var/www/html` 같은 기존 디렉터리를 백업하거나, 새 버전이 의존하는 시스템 패키지를 설치한다(`yum install nginx`). AfterInstall은 복사된 파일에 권한을 부여하고(`chown -R nginx:nginx`) 환경별 설정 파일을 치환한다(`sed -i 's/PLACEHOLDER/prod-value/'`).
 

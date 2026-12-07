@@ -48,7 +48,7 @@ DNS + API         가벼운 메시 기능              (Envoy 사이드카)
 | 본질 | Service Registry | ECS 통합 메시 (가벼움) | Full Service Mesh |
 | Envoy 사이드카 | 없음 | 자동 주입 | 자동 주입 |
 | 디스커버리 방식 | DNS 또는 HTTP API | 클라이언트 사이드 LB | xDS 기반 라우팅 |
-| mTLS | 없음 | 없음(2024 기준) | ACM Private CA 통합 |
+| mTLS | 없음 | 2026-11부터 ACM Private CA 기반 자동 TLS 암호화 추가(각 서비스가 발신자·수신자를 식별하는 전용 인증서) | ACM Private CA 통합 |
 | 가중치 라우팅 (카나리) | 없음 | 없음 | Virtual Router 가중치 |
 | 서킷 브레이커 | 없음 | 일부(재시도·타임아웃) | 완전 지원 |
 | 관찰성 | 없음 | CloudWatch 메트릭 자동 | X-Ray·CloudWatch 통합 |

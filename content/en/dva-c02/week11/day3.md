@@ -67,7 +67,7 @@ Kinesis is not a single service but a family. The distinction that matters on th
 | Purpose | Real-time processing (direct consumption) | Automatic delivery to a destination (ETL) |
 | Management | Shard management or On-Demand | Fully managed, serverless |
 | Consumer | You write it (Lambda/KCL) | None (automatic to the destination) |
-| Latency | Real time (~200 ms, 70 ms with EFO) | **At least 60 seconds** (buffering) |
+| Latency | Real time (~200 ms, 70 ms with EFO) | Buffer interval 0-900s (default 300s) — 0s delivers within a few seconds; under S3, under-60s intervals raise PUT costs via multipart upload |
 | Reprocessing | Possible (within retention) | Not possible (pass-through) |
 | Retention | 24 hours to 365 days | None (pass-through only) |
 
@@ -88,7 +88,7 @@ The deciding criterion is "do I need to **process the data with my own code**, o
 
 There is a configuration that uses the two services **together**. Real-time analytics is processed immediately with Data Streams + Lambda, while **at the same time** Firehose subscribes to the same stream and archives all the raw data to S3 (to be analyzed later with Athena). Thanks to the "multiple independent consumers" we saw earlier, the real-time consumer and the archive consumer read one stream at the same time without interfering with each other. Streaming CloudWatch Logs to Firehose through a Subscription Filter for long-term retention in S3 is the same ETL pattern.
 
-> ⚠️ **Trap**: Don't be fooled by the word "real-time." Firehose has at least 60 seconds of buffering, so it is **not truly real-time** (Near Real-Time). If you need "immediate processing within 1 second," you must consume Data Streams directly, and Firehose is for cases where "we're going to collect it in S3 for batch analysis anyway, so a 1-minute delay is fine." On the exam, "ultra-low-latency real-time processing" means Data Streams, and "automatic loading into S3 (serverless, minimal code)" means Firehose.
+> ⚠️ **Trap**: Don't be fooled by the word "real-time." Firehose goes through a default buffering step (300 seconds, adjustable down to 0) because **its purpose is fully managed delivery with no code, not replacing Data Streams as a low-latency stream-processing tool** (Near Real-Time). If you need to write your own consumer code for immediate reaction, you must consume Data Streams directly, and Firehose is for cases where you want transformation and loading automated serverlessly. On the exam, "write your own consumer code for ultra-low-latency processing" means Data Streams, and "automatic loading into S3 (serverless, minimal code)" means Firehose.
 
 ## Kinesis vs. SQS vs. SNS: When to Use What
 

@@ -23,7 +23,7 @@
 
 > 💡 **관련 이론**: Unix 철학의 "Do one thing and do it well"이 AWS Code* 시리즈에 직접적으로 반영되어 있다. 각 서비스가 한 단계만 담당하고, 다른 서비스와 IAM·이벤트 기반으로 느슨하게 결합. 이게 GitHub Actions의 "한 yaml에 다 적기"와 대비된다. trade-off: Code* 분리형은 학습 곡선이 가파르지만 fine-grained IAM 제어가 가능, 통합형은 빠르게 시작할 수 있지만 권한 분리가 어렵다.
 
-## SDLC 6단계와 도구 매핑
+## SDLC 7단계와 도구 매핑
 
 ```
 [ SDLC 단계별 AWS 도구 지도 ]

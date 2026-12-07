@@ -101,7 +101,7 @@ This SCP means "usage of any region other than ap-northeast-2 and us-east-1 is f
 
 Control Tower is a service that sets up everything we saw above automatically at once. Launched in 2019, it automatically creates the following:
 
-- The Organizations structure (Management + Security OU + Sandbox OU)
+- The Organizations structure (Management Account + baseline OUs). The Security OU used to be mandatory, but since Landing Zone 4.0 (Nov 2025) it's optional too, so you can define your own OU structure. The Sandbox OU has always been optional and is created only if you select it during setup.
 - Automatic creation of Log Archive and Audit accounts
 - Centralized CloudTrail (all accounts → Log Archive)
 - Centralized Config (aggregated into the Audit account)

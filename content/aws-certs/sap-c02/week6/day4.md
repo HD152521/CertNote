@@ -28,7 +28,7 @@ App2Container는 현재 실행 중인 Java 또는 .NET IIS 앱을 소스 코드 
 
 > ⚠️ **함정 2**: .NET Framework 앱을 A2C로 컨테이너화하면 **Windows Container**가 만들어진다. Linux Container로 바꾸려면 **.NET Core(현재 .NET 8)로 포팅**이 필요하고, 그 작업을 도와주는 것이 Porting Assistant다.
 
-### A2C 5단계 워크플로우
+### A2C 6단계 워크플로우
 
 ```
 1. init        ─── A2C 초기화, IAM/리전 설정

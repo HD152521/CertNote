@@ -49,14 +49,16 @@ EC2/On-Premises lifecycle's 13 hooks aren't mere list—they're **state machine*
 [5] AfterInstall             ← Post-install (permissions, symlinks, config substitution)
 [6] ApplicationStart         ← Start new version (systemctl start app)
 [7] ValidateService          ← Instance self-validation (port listen check)
-─────── Blue-Green only ───────
-[8]  BeforeBlockTraffic      ← Before old instance traffic blockage
+─── Only when a load balancer is attached (both In-place and Blue/Green) ───
+[8]  BeforeBlockTraffic      ← Before the instance's traffic is blocked
 [9]  BlockTraffic            ← AWS automatic (Target Group deregister)
 [10] AfterBlockTraffic       ← After blockage (drain confirmation)
-[11] BeforeAllowTraffic      ← Before new instance traffic enable (warm-up)
+[11] BeforeAllowTraffic      ← Before the instance's traffic is enabled (warm-up)
 [12] AllowTraffic            ← AWS automatic (Target Group register)
 [13] AfterAllowTraffic       ← After enable (smoke test)
 ```
+
+> The six Block/AllowTraffic hooks are not "Blue/Green only." **An in-place deployment goes through the same six steps whenever its deployment group has a load balancer (ELB/ALB/NLB) attached** — the instance is deregistered from the target group before deployment and re-registered after. Only an in-place deployment with no load balancer skips these six steps and ends at step 7.
 
 Order fascinates because **BeforeInstall and AfterInstall split**. Could merge into single stage but didn't—"pre-copy tasks" and "post-copy tasks" fundamentally differ. BeforeInstall typically backs up existing directories (`/var/www/html`) or installs system packages the new version needs (`yum install nginx`). AfterInstall grants permissions on copied files (`chown -R nginx:nginx`) and substitutes environment-specific configs (`sed -i 's/PLACEHOLDER/prod-value/'`).
 

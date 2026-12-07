@@ -10,11 +10,11 @@ SQS는 표준(Standard)과 FIFO 두 가지 큐 타입을 제공하는데, 이 �
 
 | 항목 | 표준(Standard) | FIFO |
 |------|---------------|------|
-| 처리량 | 무제한 (region별 quota만) | 300 msg/s (배치 시 3,000), High Throughput 모드 시 9,000-70,000 |
+| 처리량 | 무제한 (region별 quota만) | 300 msg/s(배치 시 3,000) — High Throughput 모드는 리전별로 다름: us-east-1·us-west-2·eu-west-1은 최대 70,000 TPS(배치 시 최대 700,000 msg/s), 그 외 리전은 최대 24,000 msg/s |
 | 순서 | Best-effort (보통 순서지만 보장 X) | **MessageGroupId 단위로 엄격 FIFO** |
 | 중복 | At-least-once (가끔 중복) | Exactly-once-processing (5분 dedup window) |
 | 큐 이름 | 자유 | `.fifo` 접미사 필수 |
-| 가격 | 저렴 | 약 15-20% 비쌈 |
+| 가격(요청 100만 건당, us-east-1 기준) | $0.40 | $0.50(약 25% 비쌈) |
 | 출시 | 2006년 7월 | 2016년 11월 |
 
 ![표준 큐는 순서가 보장되지 않고 중복 전달될 수 있지만(최소 한 번), FIFO 큐는 MessageGroupId 안에서 순서를 지키고 중복을 제거한다.](/diagrams/saa-c03-w7-standard-vs-fifo.svg)
@@ -23,7 +23,7 @@ SQS는 표준(Standard)과 FIFO 두 가지 큐 타입을 제공하는데, 이 �
 
 at-most-once / at-least-once / exactly-once 세 가지 delivery semantics는 분산 메시징의 고전이다. Kafka 창시자 Jay Kreps의 2017년 글 "Exactly-once Support in Apache Kafka"에서 명확히 정리됐는데, 핵심은 "exactly-once **delivery**는 불가능하지만 exactly-once **processing**은 producer idempotency + transactional write + consumer offset commit의 조합으로 가능하다"는 것이다. SQS FIFO는 이 중 producer-side dedup(`MessageDeduplicationId` 5분 window)과 consumer-side ordering(MessageGroupId)을 제공하지만, "처리 자체의 멱등성"은 여전히 애플리케이션의 책임이다.
 
-> 🔍 **더 깊이**: FIFO 큐의 300 msg/s 제한은 어디서 온 숫자일까. SQS 내부적으로 FIFO는 MessageGroupId를 키로 메시지를 **단일 파티션에 직렬화**한다. 한 그룹 안의 메시지는 반드시 순서대로 처리돼야 하므로 동시 처리가 불가능하고, 따라서 그룹 단위 처리량이 단일 파티션의 한계에 묶인다. 2021년 출시된 **High Throughput FIFO**는 이 제약을 우회하기 위해 "그룹 자체를 여러 파티션에 분산"하는 방식으로 동작하고, 그래서 그룹 수가 충분히 많아야 효과가 나온다(소수의 그룹으로 활성화하면 효과 미미). region에 따라 9,000 ~ 70,000 msg/s까지 가능하다.
+> 🔍 **더 깊이**: FIFO 큐의 300 msg/s 제한은 어디서 온 숫자일까. SQS 내부적으로 FIFO는 MessageGroupId를 키로 메시지를 **단일 파티션에 직렬화**한다. 한 그룹 안의 메시지는 반드시 순서대로 처리돼야 하므로 동시 처리가 불가능하고, 따라서 그룹 단위 처리량이 단일 파티션의 한계에 묶인다. 2021년 출시된 **High Throughput FIFO**는 이 제약을 우회하기 위해 "그룹 자체를 여러 파티션에 분산"하는 방식으로 동작하고, 그래서 그룹 수가 충분히 많아야 효과가 나온다(소수의 그룹으로 활성화하면 효과 미미). 리전에 따라 한계가 다른데, us-east-1·us-west-2·eu-west-1은 최대 70,000 TPS(배치 시 최대 700,000 msg/s), 그 외 리전은 최대 24,000 msg/s까지 가능하다.
 
 **사례**: 2021년 12월 7일, AWS us-east-1에서 약 7시간 동안 내부 네트워크 장치 장애가 발생해 EC2·ELB·Route 53 API, STS, API Gateway, EventBridge, Fargate 등이 영향을 받았다(AWS 공식 회고에는 SQS 언급이 없다). 이런 리전 단위 장애는 한 리전에 큐를 두는 설계가 그 리전과 운명을 같이한다는 점을 보여주고, 그래서 멀티 리전 SQS 패턴(active-active queue + Route 53 health check)이 논의된다. [AWS 공식 회고](https://aws.amazon.com/message/12721/).
 

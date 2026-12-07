@@ -10,11 +10,11 @@ SQS offers two queue types, Standard and FIFO, and the difference between them i
 
 | Aspect | Standard | FIFO |
 |--------|----------|------|
-| Throughput | Unlimited (only per-region quota) | 300 msg/s (3,000 with batching), 9,000-70,000 in High Throughput mode |
+| Throughput | Unlimited (only per-region quota) | 300 msg/s (3,000 with batching) — High Throughput mode varies by region: up to 70,000 TPS (up to 700,000 msg/s with batching) in us-east-1/us-west-2/eu-west-1, up to 24,000 msg/s elsewhere |
 | Ordering | Best-effort (usually ordered but not guaranteed) | **Strict FIFO per MessageGroupId** |
 | Duplication | At-least-once (occasional duplicates) | Exactly-once-processing (5-minute dedup window) |
 | Queue name | Free | `.fifo` suffix required |
-| Price | Cheaper | ~15-20% more expensive |
+| Price (per million requests, us-east-1) | $0.40 | $0.50 (~25% more) |
 | Launched | July 2006 | November 2016 |
 
 ![A Standard queue may deliver out of order and more than once (at-least-once), while a FIFO queue keeps order inside each MessageGroupId and removes duplicates.](/diagrams/en/saa-c03-w7-standard-vs-fifo.svg)
@@ -23,7 +23,7 @@ The fact that the Standard queue stood alone for a full 10 years starting in 200
 
 > 💡 **Related theory**: The three delivery semantics — at-most-once / at-least-once / exactly-once — are a classic of distributed messaging. They were laid out clearly in Kafka creator Jay Kreps's 2017 piece "Exactly-once Support in Apache Kafka," and the core insight is that "exactly-once **delivery** is impossible, but exactly-once **processing** is achievable through the combination of producer idempotency + transactional write + consumer offset commit." SQS FIFO provides the producer-side dedup (`MessageDeduplicationId`, 5-minute window) and consumer-side ordering (MessageGroupId), but "the idempotency of the processing itself" is still the application's responsibility.
 
-> 🔍 **Going deeper**: Where does the FIFO queue's 300 msg/s limit come from? Internally, FIFO **serializes messages onto a single partition** keyed by MessageGroupId. Messages within a group must be processed strictly in order, so concurrent processing is impossible, which ties per-group throughput to the limit of a single partition. **High Throughput FIFO**, launched in 2021, works around this constraint by "distributing the groups themselves across multiple partitions," which is why it only pays off when you have a sufficiently large number of groups (enabling it with a handful of groups yields little benefit). Depending on the region, it can reach 9,000 ~ 70,000 msg/s.
+> 🔍 **Going deeper**: Where does the FIFO queue's 300 msg/s limit come from? Internally, FIFO **serializes messages onto a single partition** keyed by MessageGroupId. Messages within a group must be processed strictly in order, so concurrent processing is impossible, which ties per-group throughput to the limit of a single partition. **High Throughput FIFO**, launched in 2021, works around this constraint by "distributing the groups themselves across multiple partitions," which is why it only pays off when you have a sufficiently large number of groups (enabling it with a handful of groups yields little benefit). The ceiling depends on the region: up to 70,000 TPS (up to 700,000 msg/s with batching) in us-east-1/us-west-2/eu-west-1, up to 24,000 msg/s elsewhere.
 
 > 📚 **Case study**: On December 7, 2021, an internal network failure in AWS us-east-1 lasted about 7 hours and affected a wide range of services including SQS, DynamoDB, and Lambda. What many companies realized at that point was that "SQS is region-resilient, but the SQS endpoint itself depends on the us-east-1 control plane." Robinhood, Disney+, Slack, and Coinbase all went down, and it was after this incident that multi-region SQS patterns (active-active queues + Route 53 health checks) started being seriously discussed. [AWS official post-mortem](https://aws.amazon.com/message/12721/).
 

@@ -89,11 +89,11 @@ aws cloudformation create-stack-instances \
   }'
 ```
 
-- **MaxConcurrentCount**: 동시에 처리할 Stack Instance 개수. 200 계정 × 3 리전 = 600 Instance 중 한 번에 20개씩 진행.
+- **MaxConcurrentCount**: **한 리전 안에서** 동시에 처리할 계정 수. 200계정을 배포 대상 리전 하나마다 한 번에 20개씩 진행(여러 리전을 PARALLEL로 돌리면 리전마다 독립적으로 이 숫자가 적용된다).
 - **MaxConcurrentPercentage**: 비율로 지정(%). Count보다 우선 적용 가능.
-- **FailureToleranceCount**: 누적 실패 허용 개수. 이 숫자에 도달하면 전체 operation 중단.
-- **FailureTolerancePercentage**: 비율로 실패 허용. 600 Instance 중 2%(12개) 실패 허용.
-- **RegionConcurrencyType**: PARALLEL(모든 리전 동시) vs SEQUENTIAL(리전 순차).
+- **FailureToleranceCount**: **해당 리전 안에서** 허용하는 실패 계정 수. 한 리전에서 이 숫자를 넘으면 그 리전의 operation을 중단하고, **이후 순서의 리전은 아예 시도하지 않는다**(리전끼리 누적되는 전체 카운트가 아니다).
+- **FailureTolerancePercentage**: 비율로 실패 허용(리전 단위로 계산).
+- **RegionConcurrencyType**: PARALLEL(모든 리전 동시) vs SEQUENTIAL(리전 순차) — SEQUENTIAL에서 한 리전이 FailureToleranceCount를 넘기면 다음 리전으로 넘어가지 않는다.
 - **RegionOrder**: SEQUENTIAL일 때 리전 순서 명시.
 
 이 숫자들을 어떻게 정해야 할까. **너무 크면 CloudFormation API rate limit과 Lambda concurrency가 터지고**, **너무 작으면 1000 계정 배포에 며칠이 걸린다**. 실무 가이드라인:
@@ -107,7 +107,7 @@ aws cloudformation create-stack-instances \
 
 > 🎯 **시나리오**: "500 계정에 보안 베이스라인을 배포하는데 처음 5개 계정에서 실패가 나면 즉시 전체 중단하고, 그 이후 발생하는 실패는 1%까지 허용". — 답은 두 단계 배포: 1단계 카나리 5 계정에 FailureToleranceCount=0 (한 개라도 실패 시 즉시 중단), 2단계 나머지 495개에 FailureTolerancePercentage=1. CloudFormation StackSets 자체에 카나리 단계가 없으므로 운영자가 두 번 create-stack-instances를 호출해 직접 구성.
 
-> 실패가 FailureToleranceCount에 도달하면 **이미 진행 중인 Stack Instance는 끝까지 진행한다**. 즉 "20개 동시 처리 + 실패 허용 5개"에서 5번째 실패가 나도 진행 중인 나머지 15개는 멈추지 않는다. 새 Instance만 시작되지 않을 뿐. 그래서 실제 최종 실패 수는 FailureToleranceCount보다 클 수 있다는 게 시험 함정. 운영자는 SNS 알람으로 operation status를 추적하면서 필요하면 stop-stack-set-operation으로 강제 중단해야 한다.
+> 한 리전 안에서 실패가 FailureToleranceCount에 도달하면 **이미 진행 중인 Stack Instance는 끝까지 진행한다**. 즉 "20개 동시 처리 + 실패 허용 5개"에서 5번째 실패가 나도 진행 중인 나머지 15개는 멈추지 않는다. 새 Instance만 시작되지 않고, 아직 시도하지 않은 다음 리전도 건너뛴다. 그래서 실제 최종 실패 수는 FailureToleranceCount보다 클 수 있다는 게 시험 함정. 운영자는 SNS 알람으로 operation status를 추적하면서 필요하면 stop-stack-set-operation으로 강제 중단해야 한다.
 
 ## AccountFilterType — 네 가지 집합 연산
 

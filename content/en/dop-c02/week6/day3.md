@@ -292,7 +292,7 @@ It is very common for a Kubernetes Pod to need access to AWS services: reading f
 }
 ```
 
-**EKS Pod Identity** (released in November 2023) is a simplified version of IRSA. You don't need to register an OIDC Provider separately. Instead, you link a ServiceAccount to an IAM Role directly with the `eks:CreatePodIdentityAssociation` API. AWS delivers tokens through the EKS Pod Identity Agent (a DaemonSet). The biggest difference from IRSA is that no Trust Policy setup is needed: you only specify `eks.amazonaws.com` as the Principal in the IAM Role's Trust Policy.
+**EKS Pod Identity** (released in November 2023) is a simplified version of IRSA. You don't need to register an OIDC Provider separately. Instead, you link a ServiceAccount to an IAM Role directly with the `eks:CreatePodIdentityAssociation` API. AWS delivers tokens through the EKS Pod Identity Agent (a DaemonSet). The biggest difference from IRSA is that you don't need to register an OIDC Provider or rework the Trust Policy per cluster: the IAM Role's Trust Policy just has to allow the **`pods.eks.amazonaws.com`** service Principal to call `sts:AssumeRole` and `sts:TagSession`, and that same Trust Policy is reused across every cluster.
 
 ```bash
 # EKS Pod Identity setup (much simpler than IRSA)

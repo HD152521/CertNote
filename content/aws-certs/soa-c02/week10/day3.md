@@ -42,7 +42,7 @@ Read Replica의 강력한 활용 두 가지가 있다. 첫째, **Cross-Region Re
 
 RDS의 복제는 인스턴스 단위다 — Primary 인스턴스가 변경 로그를 만들어 다른 인스턴스로 보내고, 받은 쪽이 재생한다. Aurora는 이 구조를 근본적으로 뒤집었다. **복제를 인스턴스가 아니라 스토리지 계층이 한다.** Aurora 클러스터에서 컴퓨트(DB 인스턴스)와 스토리지가 분리되고, 스토리지는 **3개 AZ에 걸쳐 6벌(6-way)**로 자동 복제되는 공유 분산 볼륨이다. Writer든 Reader든 이 **하나의 공유 스토리지**를 바라본다.
 
-이 설계가 바꾸는 게 많다. RDS Read Replica는 각자 자기 데이터 사본을 갖고 로그를 재생해야 해서 복제 지연이 크지만, Aurora Reader는 Writer와 **같은 스토리지를 공유**하므로 로그를 재생할 필요 없이 보통 수십 ms 안에 최신 데이터를 본다. 스토리지가 6벌이라 디스크 일부가 손상돼도(self-healing) 자동 복구되고, 4/6만 살아 있어도 읽기, 3/6이면 쓰기가 가능한 **quorum** 방식이라 가용성이 99.99%에 이른다.
+이 설계가 바꾸는 게 많다. RDS Read Replica는 각자 자기 데이터 사본을 갖고 로그를 재생해야 해서 복제 지연이 크지만, Aurora Reader는 Writer와 **같은 스토리지를 공유**하므로 로그를 재생할 필요 없이 보통 수십 ms 안에 최신 데이터를 본다. 스토리지가 6벌이라 디스크 일부가 손상돼도(self-healing) 자동 복구되고, **쓰기는 6벌 중 4벌, 읽기는 6벌 중 3벌**만 응답하면 되는 **quorum** 방식이라 가용성이 99.99%에 이른다.
 
 ```
 Aurora Cluster
@@ -52,7 +52,7 @@ Aurora Cluster
 └── Instance Endpoint (개별 인스턴스 직접)
 
 Storage Layer:
-   6 copies / 3 AZ (자동, quorum 4/6 읽기·3/6 쓰기)
+   6 copies / 3 AZ (자동, quorum 4/6 쓰기·3/6 읽기)
    Continuous backup to S3
    Self-healing (손상 블록 자동 복구)
 ```

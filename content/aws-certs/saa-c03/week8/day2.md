@@ -20,8 +20,9 @@ Secrets Manager의 가장 큰 차별점은 **자동 회전(automatic rotation)**
 
 2) setSecret
    ├─ RDS API로 새 비밀번호를 DB에 적용
-   │  (RDS user의 패스워드 변경)
-   ├─ 이 시점 DB는 옛 + 새 비밀번호 둘 다 받음(짧은 기간)
+   │  (RDS user의 패스워드 변경 — 같은 계정의 비밀번호 자체가 바뀜)
+   ├─ DB 쪽은 바뀐 순간부터 새 비밀번호만 유효. 짧은 지연 동안
+   │  옛 비밀번호로 접속 시도하면 거부될 수 있다(둘 다 받는 게 아님)
 
 3) testSecret
    ├─ 새 비밀번호로 DB 연결 테스트
@@ -42,7 +43,7 @@ Secrets Manager의 가장 큰 차별점은 **자동 회전(automatic rotation)**
 | `AWSPENDING` | 회전 중인 새 비밀 (검증 대기) | 회전 라이프사이클 중 |
 | `AWSPREVIOUS` | 직전 비밀 (롤백·전환 대기용) | 일정 기간 |
 
-Secrets Manager의 회전 모델은 **dual-credential pattern** 또는 **Blue/Green credentials** 라고 부른다. 데이터베이스나 서비스가 두 개의 자격증명을 동시에 받아들이는 짧은 윈도우를 두고, 그 윈도우에서 점진적으로 새 자격증명으로 전환한다. 이게 가능한 이유는 RDS user가 본질적으로 ALTER USER로 비밀번호를 바꿀 수 있고, 기존 커넥션은 비밀번호 변경 후에도 끊기지 않기 때문이다. 같은 패턴을 Kubernetes Secrets + cert-manager, HashiCorp Vault의 dynamic credentials 등에서도 볼 수 있다.
+위에서 본 건 **단일 사용자(single user) 회전**이다 — 같은 DB 계정의 비밀번호 자체를 ALTER USER로 바꾼다. 이 방식은 기존 커넥션은 끊기지 않지만, 바뀐 순간부터는 새 연결 시도에 옛 비밀번호가 안 통한다(두 자격증명을 동시에 받는 게 아니다). **두 자격증명을 동시에 받아들이는 Blue/Green 윈도우**가 필요하면 AWS가 제공하는 또 다른 템플릿인 **교대 사용자(alternating users) 회전**을 쓴다 — 두 개의 별도 DB 사용자(예: `user1`/`user2`)를 두고 매번 안 쓰는 쪽의 비밀번호만 바꿔서, 전환 기간 내내 두 계정 다 유효하게 만든다. 같은 교대 패턴을 Kubernetes Secrets + cert-manager, HashiCorp Vault의 dynamic credentials 등에서도 볼 수 있다.
 
 RDS Proxy + Secrets Manager 조합은 자동 회전을 한 단계 더 안전하게 만든다. RDS Proxy가 클라이언트와 RDS 사이에 들어가서 connection pooling을 하고, Secrets Manager에서 비밀번호를 직접 가져와 클라이언트와 DB 양쪽에 다른 자격증명으로 동작할 수 있다. 그래서 회전이 일어나도 클라이언트는 RDS Proxy의 자격증명만 알면 되고, RDS Proxy가 백엔드 비밀번호 변경을 흡수한다. Aurora Serverless v2처럼 connection 수가 자주 변하는 환경에서는 거의 필수 패턴이다.
 

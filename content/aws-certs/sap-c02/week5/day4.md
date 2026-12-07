@@ -12,7 +12,7 @@ Route 53의 Health Check는 겉으로 보면 단순하다. 엔드포인트를 �
 
 판정 로직:
 - 각 Health Checker가 독립적으로 요청을 보낸다
-- 기본 설정에서 Health Checker의 **18% 이상**이 Healthy로 판단하면 전체 상태가 Healthy로 집계된다
+- 기본 설정에서 Health Checker의 **18% 초과**(정확히 18%는 포함 안 됨)가 Healthy로 판단하면 전체 상태가 Healthy로 집계된다
 - 임계치(threshold)는 1~10 사이 설정 가능
 
 ```

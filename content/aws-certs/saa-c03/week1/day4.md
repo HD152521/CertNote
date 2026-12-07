@@ -101,7 +101,7 @@ SCP는 두 가지 전략으로 운영된다. **Deny List 전략**(기본 FullAWS
 
 Control Tower는 위에서 본 모든 걸 한 번에 자동으로 세팅해주는 서비스다. 2019년에 출시됐고, 다음을 자동으로 만든다.
 
-- Organizations 구조 (Management + Security OU + Sandbox OU)
+- Organizations 구조 (Management Account + 기본 OU). 과거엔 Security OU가 필수였지만 Landing Zone 4.0(2025-11)부터는 Security OU도 선택이라 자체 OU 구조를 정의할 수 있다. Sandbox OU는 처음부터 선택 사항으로, 설정 때 고르면 생성된다.
 - Log Archive와 Audit 계정 자동 생성
 - 중앙 집중 CloudTrail (모든 계정 → Log Archive)
 - 중앙 집중 Config (Audit 계정으로 집계)

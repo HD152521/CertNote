@@ -23,7 +23,7 @@ Two patterns are worth noting in this evolution. First, **AWS released the tools
 
 > 💡 **Related theory**: The Unix philosophy of "Do one thing and do it well" is directly reflected in the AWS Code* series. Each service handles one stage only and is loosely coupled to the others via IAM and events. This contrasts with GitHub Actions' "write everything in one yaml" approach. The trade-off: the decomposed Code* model has a steeper learning curve but enables fine-grained IAM control, while the integrated model lets you start fast but makes permission separation hard.
 
-## The Six SDLC Stages and Tool Mapping
+## The Seven SDLC Stages and Tool Mapping
 
 ```
 [ AWS tool map by SDLC stage ]

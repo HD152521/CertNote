@@ -144,7 +144,7 @@ def get_config():
         return json.loads(r.read())
 ```
 
-`POLL_INTERVAL_SECONDS: 45` means the Extension fetches a new value from AppConfig every 45 seconds. Even if the function is invoked thousands of times per second, the AppConfig API is called only once every 45 seconds. A cache hit is a localhost call, so latency is nearly nil too. On EC2, ECS, and EKS, you run the same Extension as a daemon or sidecar and use the same localhost:2772 interface.
+`POLL_INTERVAL_SECONDS: 45` is not an independent background timer. **On every Lambda invocation**, the Extension checks whether 45 seconds have passed since it last fetched, and only then calls AppConfig for a fresh value (if there's no invocation, no polling happens at all). Even if the function is invoked thousands of times per second, each invocation only checks the elapsed time, so the actual AppConfig API calls still work out to roughly once every 45 seconds. A cache hit is a localhost call, so latency is nearly nil too. On EC2, ECS, and EKS, you run the same Extension as a daemon or sidecar and use the same localhost:2772 interface.
 
 The polling interval is a trade-off. A short one reflects configuration changes quickly but increases AppConfig API calls (= Configuration Session cost) and load, while a long one reduces cost but slows the reflection of new configuration. During a gradual deployment, the polling interval becomes "the resolution at which each client receives the new configuration," so you should set it sufficiently shorter than the duration for the gradual curve to be drawn as intended.
 

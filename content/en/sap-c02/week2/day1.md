@@ -54,7 +54,7 @@ Root
 
 > 🔍 **Going deeper**: Organizations' backend is **Eventually Consistent**. SCP changes may take minutes to propagate to all accounts. Don't expect immediate effect after seeing an `attachPolicy` event in CloudTrail. In the Pro exam, "SCP attached directly must block Lambda immediately" is often a trap.
 
-> ⚠️ **Pitfall**: SCPs do not apply to Management accounts (intentional). The root user in Management can delete the Organization itself—nothing SCPs can prevent. Standard practice is (1) enforce MFA hardware token on root, (2) use root-exclusive email as a separate alias, (3) set password recovery to impossible and seal it away.
+> ⚠️ **Pitfall**: SCPs do not apply to Management accounts (intentional). Deleting the Organization (`organizations:DeleteOrganization`) isn't root-only—any IAM user or role in the Management account with that permission can do it too, and since SCPs don't reach the Management account, that permission has to be restricted through IAM policy, not SCP. Standard practice is (1) enforce MFA hardware token on root, (2) use root-exclusive email as a separate alias, (3) set password recovery to impossible and seal it away.
 
 ## OU Design Standard: 5 Core OUs from AWS SRA
 
