@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="xhi1d9jt xhi1d9jd">
+<title id="xhi1d9jt">Regional services versus global services</title>
+<desc id="xhi1d9jd">Regional services such as EC2, RDS, EBS and S3 data live in a Region you choose. Global services such as IAM, Route 53 and CloudFront work worldwide with one setup. For S3 the bucket name is global but the data stays in a Region.</desc>
+<defs><marker id="xhi1d9jma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xhi1d9jmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xhi1d9jmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xhi1d9jmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xhi1d9jma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xhi1d9jmo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xhi1d9jmg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xhi1d9jmd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="250" rx="8"/>
+<rect x="20" y="30" width="350" height="168" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
+<text class="t" x="34" y="54" text-anchor="start">리전 서비스 — 리전을 골라 쓴다</text>
+<rect class="box" x="34" y="68" width="155" height="56" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="111.5" y="91" text-anchor="middle">EC2</text>
+<text class="m" x="111.5" y="110" text-anchor="middle">AZ 에 배치</text>
+<rect class="box" x="201" y="68" width="155" height="56" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="278.5" y="91" text-anchor="middle">RDS</text>
+<text class="m" x="278.5" y="110" text-anchor="middle">AZ 에 배치</text>
+<rect class="box" x="34" y="134" width="155" height="56" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="111.5" y="157" text-anchor="middle">EBS</text>
+<text class="m" x="111.5" y="176" text-anchor="middle">AZ 에 배치</text>
+<rect class="box" x="201" y="134" width="155" height="56" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="278.5" y="157" text-anchor="middle">S3</text>
+<text class="m" x="278.5" y="176" text-anchor="middle">데이터는 선택한 리전</text>
+<rect x="390" y="30" width="350" height="168" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
+<text class="t" x="404" y="54" text-anchor="start">글로벌 서비스 — 전 세계에 하나</text>
+<rect class="box" x="404" y="68" width="155" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="481.5" y="91" text-anchor="middle">IAM</text>
+<text class="m" x="481.5" y="110" text-anchor="middle">계정에 하나</text>
+<rect class="box" x="571" y="68" width="155" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="648.5" y="91" text-anchor="middle">Route 53</text>
+<text class="m" x="648.5" y="110" text-anchor="middle">어디서든 같은 이름</text>
+<rect class="box" x="404" y="134" width="155" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="481.5" y="157" text-anchor="middle">CloudFront</text>
+<text class="m" x="481.5" y="176" text-anchor="middle">전 세계 엣지</text>
+<text class="m" x="380" y="228" text-anchor="middle">S3: 버킷 이름은 글로벌, 데이터는 리전에 저장된다</text>
+</svg>

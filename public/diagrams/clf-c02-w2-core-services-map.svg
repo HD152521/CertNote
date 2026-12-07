@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 304" width="760" height="304" role="img" aria-labelledby="xe5o29kt xe5o29kd">
+<title id="xe5o29kt">Core services map: compute, storage, networking, edge</title>
+<desc id="xe5o29kd">Core AWS services by category. Compute: EC2, ECS and Fargate, Lambda. Storage: S3, EBS, EFS. Networking: VPC, network ACL, NAT gateway. Edge: CloudFront, Route 53, Shield and WAF. Moving right in the compute row, AWS manages more.</desc>
+<defs><marker id="xe5o29kma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xe5o29kmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xe5o29kmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xe5o29kmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xe5o29kma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xe5o29kmo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xe5o29kmg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xe5o29kmd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="302" rx="8"/>
+<rect class="box" x="20" y="22" width="120" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="80" y="51.5" text-anchor="middle">컴퓨팅</text>
+<rect class="box" x="160" y="22" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="250" y="43" text-anchor="middle">EC2</text>
+<text class="m" x="250" y="62" text-anchor="middle">직접 관리하는 서버</text>
+<rect class="box" x="356" y="22" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="446" y="43" text-anchor="middle">ECS / Fargate</text>
+<text class="m" x="446" y="62" text-anchor="middle">컨테이너 실행</text>
+<rect class="box" x="552" y="22" width="180" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="642" y="43" text-anchor="middle">Lambda</text>
+<text class="m" x="642" y="62" text-anchor="middle">서버 없이 코드만</text>
+<rect class="box" x="20" y="84" width="120" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="80" y="113.5" text-anchor="middle">스토리지</text>
+<rect class="box" x="160" y="84" width="180" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="250" y="105" text-anchor="middle">S3</text>
+<text class="m" x="250" y="124" text-anchor="middle">객체</text>
+<rect class="box" x="356" y="84" width="180" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="446" y="105" text-anchor="middle">EBS</text>
+<text class="m" x="446" y="124" text-anchor="middle">EC2 에 붙는 블록 디스크</text>
+<rect class="box" x="552" y="84" width="180" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="642" y="105" text-anchor="middle">EFS</text>
+<text class="m" x="642" y="124" text-anchor="middle">공유 파일 시스템</text>
+<rect class="box" x="20" y="146" width="120" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="80" y="175.5" text-anchor="middle">네트워킹</text>
+<rect class="box" x="160" y="146" width="180" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="250" y="167" text-anchor="middle">VPC</text>
+<text class="m" x="250" y="186" text-anchor="middle">내 전용 네트워크</text>
+<rect class="box" x="356" y="146" width="180" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="446" y="167" text-anchor="middle">NACL</text>
+<text class="m" x="446" y="186" text-anchor="middle">서브넷 방화벽</text>
+<rect class="box" x="552" y="146" width="180" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="642" y="167" text-anchor="middle">NAT gateway</text>
+<text class="m" x="642" y="186" text-anchor="middle">프라이빗의 아웃바운드</text>
+<rect class="box" x="20" y="208" width="120" height="52" rx="6" stroke="#768390"/>
+<text class="t" x="80" y="237.5" text-anchor="middle">엣지</text>
+<rect class="box" x="160" y="208" width="180" height="52" rx="6" stroke="#768390"/>
+<text class="t" x="250" y="229" text-anchor="middle">CloudFront</text>
+<text class="m" x="250" y="248" text-anchor="middle">CDN</text>
+<rect class="box" x="356" y="208" width="180" height="52" rx="6" stroke="#768390"/>
+<text class="t" x="446" y="229" text-anchor="middle">Route 53</text>
+<text class="m" x="446" y="248" text-anchor="middle">DNS</text>
+<rect class="box" x="552" y="208" width="180" height="52" rx="6" stroke="#768390"/>
+<text class="t" x="642" y="229" text-anchor="middle">Shield + WAF</text>
+<text class="m" x="642" y="248" text-anchor="middle">DDoS · 웹 요청 필터</text>
+<text class="m" x="380" y="292" text-anchor="middle">컴퓨팅 행은 오른쪽으로 갈수록 AWS 가 더 많이 관리한다</text>
+</svg>

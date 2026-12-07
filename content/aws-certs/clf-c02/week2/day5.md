@@ -26,6 +26,8 @@
 
 이 표의 분류는 곧 "책임 경계"의 단계이기도 하다. EC2는 OS까지 내가 관리하고, ECS/Fargate는 컨테이너만 신경 쓰며, Lambda는 코드만 올리면 된다. 위로 갈수록 AWS가 더 많이 떠맡는다.
 
+![컴퓨팅(EC2·ECS/Fargate·Lambda), 스토리지(S3·EBS·EFS), 네트워킹(VPC·NACL·NAT 게이트웨이), 엣지(CloudFront·Route 53·Shield·WAF) 핵심 서비스 지도이며 컴퓨팅은 오른쪽일수록 AWS가 더 관리한다.](/diagrams/clf-c02-w2-core-services-map.svg)
+
 여기에 이번 주의 조연들을 붙이면 지도가 촘촘해진다. 스토리지 쪽에는 S3 **스토리지 클래스**와 **Glacier**(장기 보관), **수명 주기 규칙**이, 네트워킹 쪽에는 **NACL**(서브넷 방화벽)과 **NAT 게이트웨이**가, 엣지 쪽에는 **Shield**(DDoS 방어)와 **WAF**(웹 요청 필터링)가 있었다. 조연은 주연과 짝지어 외우면 잊히지 않는다.
 
 ## 컴퓨팅 복습: EC2 vs Lambda vs ECS

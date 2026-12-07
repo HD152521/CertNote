@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 322" width="760" height="322" role="img" aria-labelledby="xdumkx5t xdumkx5d">
+<title id="xdumkx5t">Route 53 routing policies</title>
+<desc id="xdumkx5d">Five Route 53 routing policies: Simple sends one name to one target, Weighted splits traffic by ratio, Latency picks the fastest Region, Failover switches to a standby when the primary is unhealthy, and Geolocation routes by the user country.</desc>
+<defs><marker id="xdumkx5ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xdumkx5mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xdumkx5mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xdumkx5md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xdumkx5ma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xdumkx5mo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xdumkx5mg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xdumkx5md)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="320" rx="8"/>
+<rect class="box" x="190" y="20" width="110" height="270" rx="5" stroke="#768390"/>
+<text class="m" x="245" y="159" text-anchor="middle">example.com</text>
+<rect class="box" x="20" y="20" width="130" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="85" y="46.5" text-anchor="middle">Simple</text>
+<rect class="box" x="350" y="31" width="130" height="20" rx="5" stroke="#8ddb8c"/>
+<text class="m" x="415" y="45" text-anchor="middle">Server</text>
+<path class="go" d="M300 43 L350 41"/>
+<text class="m" x="510" y="47" text-anchor="start">one name, one target</text>
+<rect class="box" x="20" y="76" width="130" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="85" y="102.5" text-anchor="middle">Weighted</text>
+<rect class="box" x="350" y="77" width="130" height="20" rx="5" stroke="#8ddb8c"/>
+<text class="m" x="415" y="91" text-anchor="middle">Server A  90%</text>
+<path class="go" d="M300 99 L350 87"/>
+<rect class="box" x="350" y="101" width="130" height="20" rx="5" stroke="#6cb6ff"/>
+<text class="m" x="415" y="115" text-anchor="middle">Server B  10%</text>
+<path class="go" d="M300 99 L350 111"/>
+<text class="m" x="510" y="103" text-anchor="start">split by ratio (e.g. new version)</text>
+<rect class="box" x="20" y="132" width="130" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="85" y="158.5" text-anchor="middle">Latency</text>
+<rect class="box" x="350" y="133" width="130" height="20" rx="5" stroke="#8ddb8c"/>
+<text class="m" x="415" y="147" text-anchor="middle">Region 1</text>
+<path class="go" d="M300 155 L350 143"/>
+<rect class="box" x="350" y="157" width="130" height="20" rx="5" stroke="#768390"/>
+<text class="m" x="415" y="171" text-anchor="middle">Region 2</text>
+<path class="dim" stroke-dasharray="5 4" d="M300 155 L350 167"/>
+<text class="m" x="510" y="159" text-anchor="start">to the Region that responds fastest</text>
+<rect class="box" x="20" y="188" width="130" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="85" y="214.5" text-anchor="middle">Failover</text>
+<rect class="box" x="350" y="189" width="130" height="20" rx="5" stroke="#8ddb8c"/>
+<text class="m" x="415" y="203" text-anchor="middle">Primary</text>
+<path class="go" d="M300 211 L350 199"/>
+<rect class="box" x="350" y="213" width="130" height="20" rx="5" stroke="#768390"/>
+<text class="m" x="415" y="227" text-anchor="middle">Secondary</text>
+<path class="dim" stroke-dasharray="5 4" d="M300 211 L350 223"/>
+<text class="m" x="510" y="215" text-anchor="start">to the standby if primary fails</text>
+<rect class="box" x="20" y="244" width="130" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="85" y="270.5" text-anchor="middle">Geolocation</text>
+<rect class="box" x="350" y="245" width="130" height="20" rx="5" stroke="#8ddb8c"/>
+<text class="m" x="415" y="259" text-anchor="middle">Server A</text>
+<path class="go" d="M300 267 L350 255"/>
+<rect class="box" x="350" y="269" width="130" height="20" rx="5" stroke="#6cb6ff"/>
+<text class="m" x="415" y="283" text-anchor="middle">Server B</text>
+<path class="go" d="M300 267 L350 279"/>
+<text class="m" x="510" y="271" text-anchor="start">by the user's country</text>
+<text class="m" x="380" y="312" text-anchor="middle">Latency means fastest; Geolocation means where the user comes from</text>
+</svg>

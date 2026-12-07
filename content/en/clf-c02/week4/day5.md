@@ -157,6 +157,8 @@ Easily confused pairs:
 
 Week 4 is the domain where security is a shared responsibility and you choose the customer-side tools appropriately. If you pin down each service's one-line identity and the differences between the confusing pairs, you can prepare for the security domain.
 
+![A security map by question: who can do what (IAM), whose job it is (shared responsibility), stopping outside threats (WAF, Shield), detecting inside threats (GuardDuty, Inspector, Macie into Security Hub), proving compliance (Artifact, Region) and protecting data (encryption, KMS, Secrets Manager).](/diagrams/en/clf-c02-w4-security-map.svg)
+
 ## How This Appears on the Exam: A Keyword → Answer Roundup
 
 In security domain questions, mostly **one or two words in the sentence decide the answer.** The goal of this week's review is to reach a state where, on seeing the expression on the left of the table below, the right comes to mind immediately.

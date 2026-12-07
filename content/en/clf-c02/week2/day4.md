@@ -116,6 +116,8 @@ When you type `www.example.com` into the address bar and press Enter, this is wh
 
 **The important point is that DNS does not deliver the page.** DNS only tells you the address and steps back. Actually exchanging the content is the next step. This distinction becomes the yardstick that separates CloudFront from Route 53 later.
 
+![The browser asks DNS for the address, gets an IP address back, then connects to it directly to fetch the page; a domain name is read right to left as TLD, domain name, subdomain.](/diagrams/en/clf-c02-w2-dns-lookup.svg)
+
 If you read a domain name from right to left, its structure shows.
 
 | Part | Example | Meaning |
@@ -141,6 +143,8 @@ Route 53 doesn't stop at simply converting names into addresses; it provides pol
 | Latency | To the Region that is fastest for the user |
 | Failover | To a standby server if the primary server dies |
 | Geolocation | To different places depending on the user's location |
+
+![Simple sends one name to one target, Weighted splits by ratio, Latency picks the fastest Region, Failover switches to a standby when the primary fails, and Geolocation routes by the user country.](/diagrams/en/clf-c02-w2-route53-policies.svg)
 
 > 🎯 **Scenario**: "We have servers in both the U.S. and Europe and want to send each user to whichever is fastest." → Route 53's latency-based routing. It automatically connects the user to the Region with the fastest response. If it's "I want to switch to a standby if the primary server dies," that's the Failover policy.
 

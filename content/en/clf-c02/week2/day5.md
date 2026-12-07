@@ -26,6 +26,8 @@ If you compress this week's content into four big boxes, it looks like this. **C
 
 The categories in this table are also the stages of the "responsibility boundary." With EC2, you manage everything up to the OS; with ECS/Fargate, you only care about containers; with Lambda, you just upload code. The higher you go, the more AWS takes on.
 
+![A map of core services: compute (EC2, ECS/Fargate, Lambda), storage (S3, EBS, EFS), networking (VPC, NACL, NAT gateway) and edge (CloudFront, Route 53, Shield, WAF); in compute, AWS manages more toward the right.](/diagrams/en/clf-c02-w2-core-services-map.svg)
+
 Adding this week's supporting cast tightens the map. On the storage side there were S3 **storage classes**, **Glacier** (long-term archiving), and **lifecycle rules**; on the networking side, **NACLs** (subnet firewalls) and **NAT gateways**; on the edge side, **Shield** (DDoS protection) and **WAF** (web request filtering). Supporting players are never forgotten if you memorize them paired with the leads.
 
 ## Compute Review: EC2 vs Lambda vs ECS

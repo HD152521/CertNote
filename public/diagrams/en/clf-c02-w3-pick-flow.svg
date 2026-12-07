@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="xa18l3ct xa18l3cd">
+<title id="xa18l3ct">Three steps when every option looks plausible</title>
+<desc id="xa18l3cd">Step 1: decide what the situation is about (data, passing messages, watching, building). Step 2: find the decisive word within that group. Step 3: if still tied, choose the option with the least operational burden.</desc>
+<defs><marker id="xa18l3cma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xa18l3cmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xa18l3cmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xa18l3cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xa18l3cma)}
+.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xa18l3cmo)}
+.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xa18l3cmg)}
+.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xa18l3cmd)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="250" rx="8"/>
+<rect class="box" x="20" y="30" width="220" height="150" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="130" y="79" text-anchor="middle">1. What is it about?</text>
+<text class="m" x="130" y="98" text-anchor="middle">store data → DB family</text>
+<text class="m" x="130" y="112" text-anchor="middle">between services → integration</text>
+<text class="m" x="130" y="126" text-anchor="middle">watch / report → management</text>
+<text class="m" x="130" y="140" text-anchor="middle">build / deploy → IaC, compute</text>
+<path class="go" d="M240 105 L270 105"/>
+<rect class="box" x="270" y="30" width="220" height="150" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="79" text-anchor="middle">2. Decisive word</text>
+<text class="m" x="380" y="98" text-anchor="middle">DB: relational? analytics?</text>
+<text class="m" x="380" y="112" text-anchor="middle">Integration: one or many?</text>
+<text class="m" x="380" y="126" text-anchor="middle">Management: metrics? who? rules?</text>
+<text class="m" x="380" y="140" text-anchor="middle">Deploy: repeatable? serverless?</text>
+<path class="go" d="M490 105 L520 105"/>
+<rect class="box" x="520" y="30" width="220" height="150" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="630" y="93" text-anchor="middle">3. Still tied?</text>
+<text class="m" x="630" y="112" text-anchor="middle">pick the least operational</text>
+<text class="m" x="630" y="126" text-anchor="middle">burden (managed, serverless)</text>
+<text class="m" x="380" y="214" text-anchor="middle">Step 3 is not universal, but it is a useful default for this exam</text>
+</svg>
