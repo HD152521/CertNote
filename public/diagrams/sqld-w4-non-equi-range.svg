@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Non-EQUI join: salary falls into a grade range</title>
+<desc id="d">Each employee of department 30 is matched to the SALGRADE row whose LOSAL to HISAL range contains the salary: JAMES grade 1, MARTIN and WARD grade 2, ALLEN and TURNER grade 3, BLAKE grade 4.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="nequirangeb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="198" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="380" y="24" class="fn" font-size="12">E.SAL BETWEEN S.LOSAL AND S.HISAL   (E.DEPTNO = 30)</text>
+<rect x="30" y="40" width="128" height="44" rx="6" class="k cb"/>
+<text x="94" y="58.625">GRADE 1</text>
+<text x="94" y="74.125">700 ~ 1200</text>
+<line x1="94" y1="84" x2="94" y2="106" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nequirangeb)"/>
+<rect x="36" y="108" width="116" height="26" rx="6" class="k cg"/>
+<text x="94" y="125.2" font-size="12">JAMES 950</text>
+<rect x="170" y="40" width="128" height="44" rx="6" class="k cb"/>
+<text x="234" y="58.625">GRADE 2</text>
+<text x="234" y="74.125">1201 ~ 1400</text>
+<line x1="234" y1="84" x2="234" y2="106" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nequirangeb)"/>
+<rect x="176" y="108" width="116" height="26" rx="6" class="k cg"/>
+<text x="234" y="125.2" font-size="12">MARTIN 1250</text>
+<rect x="176" y="140" width="116" height="26" rx="6" class="k cg"/>
+<text x="234" y="157.2" font-size="12">WARD 1250</text>
+<rect x="310" y="40" width="128" height="44" rx="6" class="k cb"/>
+<text x="374" y="58.625">GRADE 3</text>
+<text x="374" y="74.125">1401 ~ 2000</text>
+<line x1="374" y1="84" x2="374" y2="106" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nequirangeb)"/>
+<rect x="316" y="108" width="116" height="26" rx="6" class="k cg"/>
+<text x="374" y="125.2" font-size="12">TURNER 1500</text>
+<rect x="316" y="140" width="116" height="26" rx="6" class="k cg"/>
+<text x="374" y="157.2" font-size="12">ALLEN 1600</text>
+<rect x="450" y="40" width="128" height="44" rx="6" class="k cb"/>
+<text x="514" y="58.625">GRADE 4</text>
+<text x="514" y="74.125">2001 ~ 3000</text>
+<line x1="514" y1="84" x2="514" y2="106" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nequirangeb)"/>
+<rect x="456" y="108" width="116" height="26" rx="6" class="k cg"/>
+<text x="514" y="125.2" font-size="12">BLAKE 2850</text>
+<rect x="590" y="40" width="128" height="44" rx="6" class="k cb"/>
+<text x="654" y="58.625">GRADE 5</text>
+<text x="654" y="74.125">3001 ~ 9999</text>
+<text x="654" y="120" class="fn">-</text>
+</svg>

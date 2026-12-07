@@ -197,6 +197,8 @@ W2 Day 1 의 EMP 대입 예를 그대로 쓰면 `EMP.EMPNO` 는 주·내부·단
    모두 아니오 → BCNF 만족 (4NF 다치 종속, 5NF 조인 종속은 이름과 대상만)
 ```
 
+![위에서부터 질문을 던져 처음 예가 나오는 곳이 위반 정규형이다](/diagrams/sqld-w8-normalization-questions.svg)
+
 | 엔터티 (주식별자) | 함수 종속 | 판정 |
 |----------------|---------|------|
 | 주문상품 `(ORDER_NO, PROD_NO)` + PROD_NAME | `PROD_NO → PROD_NAME` | 키 일부에 종속 → 2NF 위반, 상품으로 분리 |

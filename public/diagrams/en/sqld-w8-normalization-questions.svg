@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">Normal-form check order</title>
+<desc id="d">Ask the questions from the top; the first yes names the violated form: several values in one cell is 1NF, dependence on part of a composite key is 2NF, dependence between plain attributes is 3NF, a determinant that is not a candidate key is BCNF.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="nquestionso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker><marker id="nquestionsb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="30" y="14" width="400" height="38" rx="6" class="k cb"/>
+<text x="230" y="37.2" font-size="12">Several values in one cell (repeating group)?</text>
+<line x1="430" y1="33" x2="490" y2="33" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
+<text x="460" y="27" class="m fo" font-size="11">Yes</text>
+<rect x="492" y="14" width="238" height="38" rx="6" class="k co"/>
+<text x="611" y="37.2" font-size="12">1NF violated</text>
+<line x1="230" y1="52" x2="230" y2="74" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
+<text x="240" y="68" class="m a" font-size="11">No</text>
+<rect x="30" y="74" width="400" height="38" rx="6" class="k cb"/>
+<text x="230" y="97.2" font-size="12">A plain attribute depends on part of a composite key?</text>
+<line x1="430" y1="93" x2="490" y2="93" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
+<text x="460" y="87" class="m fo" font-size="11">Yes</text>
+<rect x="492" y="74" width="238" height="38" rx="6" class="k co"/>
+<text x="611" y="97.2" font-size="12">2NF violated (partial)</text>
+<line x1="230" y1="112" x2="230" y2="134" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
+<text x="240" y="128" class="m a" font-size="11">No</text>
+<rect x="30" y="134" width="400" height="38" rx="6" class="k cb"/>
+<text x="230" y="157.2" font-size="12">A plain attribute depends on another plain attribute?</text>
+<line x1="430" y1="153" x2="490" y2="153" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
+<text x="460" y="147" class="m fo" font-size="11">Yes</text>
+<rect x="492" y="134" width="238" height="38" rx="6" class="k co"/>
+<text x="611" y="157.2" font-size="12">3NF violated (transitive)</text>
+<line x1="230" y1="172" x2="230" y2="194" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
+<text x="240" y="188" class="m a" font-size="11">No</text>
+<rect x="30" y="194" width="400" height="38" rx="6" class="k cb"/>
+<text x="230" y="217.2" font-size="12">A determinant that is not a candidate key?</text>
+<line x1="430" y1="213" x2="490" y2="213" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionso)"/>
+<text x="460" y="207" class="m fo" font-size="11">Yes</text>
+<rect x="492" y="194" width="238" height="38" rx="6" class="k co"/>
+<text x="611" y="217.2" font-size="12">BCNF violated</text>
+<line x1="230" y1="232" x2="230" y2="254" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#nquestionsb)"/>
+<text x="240" y="248" class="m a" font-size="11">No</text>
+<rect x="30" y="254" width="400" height="38" rx="6" class="k cg"/>
+<text x="230" y="277.375">All No: BCNF satisfied</text>
+</svg>

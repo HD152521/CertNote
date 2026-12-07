@@ -201,6 +201,8 @@ Normal forms are decided by the shape of functional dependencies (`X → Y`, whe
    All no → satisfies BCNF (for 4NF multivalued dependency and 5NF join dependency, only the names and targets)
 ```
 
+![Ask the questions from the top; the first yes names the violated normal form](/diagrams/en/sqld-w8-normalization-questions.svg)
+
 | Entity (primary identifier) | Functional dependency | Judgment |
 |----------------|---------|------|
 | Order item `(ORDER_NO, PROD_NO)` + PROD_NAME | `PROD_NO → PROD_NAME` | Depends on part of the key → violates 2NF, split out into product |

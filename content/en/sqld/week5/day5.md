@@ -133,6 +133,8 @@ PRESIDENT                  5000          1
 - On the second line, G_M is **1**. It is the job subtotal with MGR folded away, so NULL is displayed.
 - You cannot separate the two lines with `MGR IS NULL`, because MGR is NULL on both.
 
+![Both PRESIDENT rows show NULL for MGR, but GROUPING(MGR)=0 is a data NULL and 1 is a subtotal](/diagrams/en/sqld-w5-grouping-flag.svg)
+
 | GROUPING(column) | Meaning | Value seen in that column |
 |------------|----|---------------|
 | 0 | A row grouped by the actual value of that column | The data value (NULL if it was NULL originally) |

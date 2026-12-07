@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 232" width="760" height="232" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">AND 가 OR 보다 먼저 묶인다</title>
+<desc id="d">괄호가 없으면 JOB=MANAGER AND SAL&gt;2900 이 먼저 묶여 SALESMAN 4명과 JONES 의 5행이 나오고, OR 조건을 괄호로 묶으면 JONES 1행만 나온다.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="precedenceo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker><marker id="precedenceg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="230" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="12" width="350" height="206" rx="6" class="k cn" stroke-opacity="0.35"/>
+<rect x="390" y="12" width="350" height="206" rx="6" class="k cn" stroke-opacity="0.35"/>
+<text x="195" y="34" class="fo">괄호 없음 — AND 가 먼저</text>
+<text x="565" y="34" class="fg">괄호로 OR 을 먼저</text>
+<rect x="45" y="48" width="300" height="30" rx="6" class="k cb"/>
+<text x="195" y="67.375">JOB = 'SALESMAN'</text>
+<text x="195" y="98" class="fn">OR</text>
+<rect x="45" y="106" width="300" height="40" rx="6" class="k co" stroke-dasharray="4 3"/>
+<text x="195" y="130.375">JOB = 'MANAGER' AND SAL &gt; 2900</text>
+<line x1="195" y1="146" x2="195" y2="168" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#precedenceo)"/>
+<rect x="95" y="170" width="200" height="40" rx="6" class="k co"/>
+<text x="195" y="186.625">5행</text>
+<text x="195" y="202.125">SALESMAN 4명 + JONES</text>
+<rect x="415" y="48" width="300" height="30" rx="6" class="k cg" stroke-dasharray="4 3"/>
+<text x="565" y="67.375">JOB = 'SALESMAN' OR JOB = 'MANAGER'</text>
+<text x="565" y="98" class="fn">AND</text>
+<rect x="415" y="106" width="300" height="40" rx="6" class="k cb"/>
+<text x="565" y="130.375">SAL &gt; 2900</text>
+<line x1="565" y1="146" x2="565" y2="168" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#precedenceg)"/>
+<rect x="465" y="170" width="200" height="40" rx="6" class="k cg"/>
+<text x="565" y="186.625">1행</text>
+<text x="565" y="202.125">JONES</text>
+</svg>

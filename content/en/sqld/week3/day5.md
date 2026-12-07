@@ -229,6 +229,8 @@ TURNER     SALESMAN        1500
 
 - It is actually read as `JOB = 'SALESMAN' OR (JOB = 'MANAGER' AND SAL > 2900)`. That's why all four low-paid SALESMEN came out.
 
+![Without parentheses AND binds first and returns four SALESMAN plus JONES; parentheses around the OR condition return only JONES](/diagrams/en/sqld-w3-operator-precedence.svg)
+
 If you wanted "SALESMAN or MANAGER with salary over 2900," group the OR first with parentheses.
 
 ```sql

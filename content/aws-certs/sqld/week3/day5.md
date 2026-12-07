@@ -229,6 +229,8 @@ TURNER     SALESMAN        1500
 
 - 실제로는 `JOB = 'SALESMAN' OR (JOB = 'MANAGER' AND SAL > 2900)` 으로 읽힌다. 그래서 급여가 낮은 SALESMAN 네 명이 모두 나왔다.
 
+![괄호가 없으면 AND 가 먼저 묶여 SALESMAN 네 명과 JONES 가 나오고, 괄호로 OR 을 먼저 묶으면 JONES 한 명만 나온다](/diagrams/sqld-w3-operator-precedence.svg)
+
 "SALESMAN 이나 MANAGER 중 급여가 2900 초과"를 원했다면 괄호로 OR 을 먼저 묶는다.
 
 ```sql

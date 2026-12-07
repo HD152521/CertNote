@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 215" width="760" height="215" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<title id="t">The three modeling stages</title>
+<desc id="d">From conceptual to logical to physical modeling the abstraction level drops and the model gets closer to a specific DBMS, shown with shopping-mall examples.</desc>
+<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
+<defs><marker id="lingstagesn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390" fill-opacity=".85"/></marker></defs>
+<rect x="1" y="1" width="758" height="213" rx="8" fill="#22272e" stroke="#373e47"/>
+<text x="30" y="26" class="m a" font-size="12">High abstraction</text>
+<text x="730" y="26" class="m e" font-size="12">Low abstraction</text>
+<line x1="150" y1="22" x2="610" y2="22" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#lingstagesn)"/>
+<rect x="30" y="44" width="200" height="64" rx="6" class="k cb"/>
+<text x="130" y="72.625">Conceptual</text>
+<text x="130" y="88.125">core entities and relations</text>
+<rect x="280" y="44" width="200" height="64" rx="6" class="k co"/>
+<text x="380" y="72.625">Logical</text>
+<text x="380" y="88.125">keys, attributes</text>
+<rect x="530" y="44" width="200" height="64" rx="6" class="k cg"/>
+<text x="630" y="72.625">Physical</text>
+<text x="630" y="88.125">tables, types, indexes</text>
+<line x1="230" y1="76" x2="278" y2="76" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#lingstagesn)"/>
+<line x1="480" y1="76" x2="528" y2="76" stroke="#768390" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#lingstagesn)"/>
+<text x="130" y="134" class="m" font-size="11.5">Customer - Order - Product</text>
+<text x="380" y="134" class="m" font-size="11.5">primary keys, M:N resolved by order item</text>
+<text x="630" y="134" class="m" font-size="11.5">ORDERS, ORDER_DT DATE</text>
+<text x="380" y="170" class="fo" font-size="12">Not tied to a DBMS</text>
+<text x="630" y="170" class="fg" font-size="12">Tailored to a DBMS</text>
+<text x="380" y="198" class="m" font-size="11.5">Normalization is logical; denormalization is mostly weighed in the physical stage</text>
+</svg>

@@ -59,6 +59,8 @@ SELECT COUNT(*) AS CNT FROM EMP WHERE ROWNUM = 2;
 2. 첫 행이 떨어졌으니 번호는 늘지 않는다. 두 번째 행도 후보 번호 1 을 받고 떨어진다.
 3. 14행 모두 1 을 받고 떨어진다. 2번은 끝내 나오지 않는다.
 
+![ROWNUM = 2 는 모든 행이 후보 번호 1 을 받고 탈락해 0행이고, ROWNUM <= 3 은 행 1~3 이 통과해 3행이다](/diagrams/sqld-w6-rownum-eq2.svg)
+
 같은 이유로 1을 포함하지 않는 조건은 모두 0행이다.
 
 ```sql

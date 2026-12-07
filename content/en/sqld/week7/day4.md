@@ -222,6 +222,8 @@ Table dropped.
 - We did not write COMMIT after the INSERT, but running `CREATE TABLE T_LOG` committed it along with itself. Even after ROLLBACK, there are 5 rows.
 - It is the same even for DDL on another table that seems unrelated. TRUNCATE, ALTER, DROP, and GRANT all have the same effect.
 
+![A CREATE TABLE after an uncommitted INSERT commits implicitly, so the ROLLBACK has nothing to undo](/diagrams/en/sqld-w7-ddl-implicit-commit.svg)
+
 | When it is automatically COMMITted | When it is automatically ROLLed BACK |
 |---------------------|----------------------|
 | Running DDL (CREATE, ALTER, DROP, TRUNCATE, RENAME) | When the session ends abnormally |

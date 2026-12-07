@@ -83,6 +83,8 @@ A          B          C
 - Adding one month to January 31 gives a non-existent February 31, so the result is the **last day of February** (the 28th).
 - February 28 is the last day of its month. Starting from a last day gives a last day, so the result is **March 31**, not March 28.
 
+![ADD_MONTHS from January 31 lands on the last day of February, and from the last day February 28 lands on the last day of March](/diagrams/en/sqld-w3-add-months-month-end.svg)
+
 ### MONTHS_BETWEEN
 
 ```sql
