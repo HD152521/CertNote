@@ -97,6 +97,8 @@ Depending on the textbook, this classification is explained along two axes. The 
 - Since you can't put multiple values into one cell, a multi-valued attribute is split off into a **separate entity** in the relational model. A customer's multiple shipping addresses become a "Customer Shipping Address" entity.
 - Some textbooks bundle these in a single line as "single attribute / composite attribute / multi-valued attribute." More than the terms, the criteria for judgment are distinguishing "can it be split?" from "are there multiple values?"
 
+![Attributes are classified by nature (basic, designed, derived), by composition (PK, FK, regular), and by splittability and number of values.](/diagrams/en/sqld-w1-attribute-classes.svg)
+
 ## Domain
 
 A domain is **the range of values each attribute can take**.

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="cft cfd">
+<title id="cft">What each COUNT form counts</title>
+<desc id="cfd">COUNT(*) counts all 14 rows, COUNT(COMM) the 4 non-NULL values, COUNT(MGR) 13, COUNT(DISTINCT JOB) the 5 distinct jobs. Dashed cells are NULL.</desc>
+<defs><marker id="cf6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="cff0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="cf8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="280" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="m" x="20" y="32">SELECT COUNT(*), COUNT(COMM), COUNT(MGR), COUNT(DISTINCT JOB) FROM EMP</text>
+<text class="t" x="20" y="73">COUNT(*)</text>
+<path d="M210 54h30v28h-30zM244 54h30v28h-30zM278 54h30v28h-30zM312 54h30v28h-30zM346 54h30v28h-30zM380 54h30v28h-30zM414 54h30v28h-30zM448 54h30v28h-30zM482 54h30v28h-30zM516 54h30v28h-30zM550 54h30v28h-30zM584 54h30v28h-30zM618 54h30v28h-30zM652 54h30v28h-30z" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="700" y="73" style="fill:#8ddb8c">→ 14</text>
+<text class="t" x="20" y="121">COUNT(COMM)</text>
+<path d="M210 102h30v28h-30zM244 102h30v28h-30zM278 102h30v28h-30zM312 102h30v28h-30z" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<path d="M346 102h30v28h-30zM380 102h30v28h-30zM414 102h30v28h-30zM448 102h30v28h-30zM482 102h30v28h-30zM516 102h30v28h-30zM550 102h30v28h-30zM584 102h30v28h-30zM618 102h30v28h-30zM652 102h30v28h-30z" fill="none" stroke="#768390" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text class="t" x="700" y="121" style="fill:#8ddb8c">→ 4</text>
+<text class="t" x="20" y="169">COUNT(MGR)</text>
+<path d="M210 150h30v28h-30zM244 150h30v28h-30zM278 150h30v28h-30zM312 150h30v28h-30zM346 150h30v28h-30zM380 150h30v28h-30zM414 150h30v28h-30zM448 150h30v28h-30zM482 150h30v28h-30zM516 150h30v28h-30zM550 150h30v28h-30zM584 150h30v28h-30zM618 150h30v28h-30z" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<path d="M652 150h30v28h-30z" fill="none" stroke="#768390" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text class="t" x="700" y="169" style="fill:#8ddb8c">→ 13</text>
+<text class="t" x="20" y="217">COUNT(DISTINCT JOB)</text>
+<rect x="210" y="198" width="88" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="m" x="254" y="216" text-anchor="middle">CLERK</text>
+<rect x="306" y="198" width="88" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="m" x="350" y="216" text-anchor="middle">SALESMAN</text>
+<rect x="402" y="198" width="88" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="m" x="446" y="216" text-anchor="middle">MANAGER</text>
+<rect x="498" y="198" width="88" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="m" x="542" y="216" text-anchor="middle">ANALYST</text>
+<rect x="594" y="198" width="88" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="m" x="638" y="216" text-anchor="middle">PRESIDENT</text>
+<text class="t" x="700" y="217" style="fill:#8ddb8c">→ 5</text>
+<rect x="210" y="246" width="30" height="22" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<rect x="250" y="246" width="30" height="22" rx="6" fill="none" stroke="#768390" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text class="m" x="290" y="262">NULL</text>
+</svg>

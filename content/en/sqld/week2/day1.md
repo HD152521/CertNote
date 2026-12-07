@@ -87,6 +87,8 @@ Applying this to EMP and DEPT gives the following.
 - In the employee entity, the national ID number also distinguishes people. Even so, the primary identifier is the employee number, because the employee number is the value referenced across all company business.
 - A secondary identifier is used as a **search condition or a unique constraint (UNIQUE)**. Other entities do not take this value as an FK.
 
+![Identifiers split into two kinds on each of four criteria: representativeness, origin, attribute count and substitution.](/diagrams/en/sqld-w2-identifier-axes.svg)
+
 ## Identifying and Non-Identifying Relationships
 
 The parent entity's primary identifier travels down to the child through the relationship. The name of the relationship depends on **what role** the attribute that came down plays inside the child.

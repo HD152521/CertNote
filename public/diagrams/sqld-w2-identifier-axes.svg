@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" width="760" height="312" role="img" aria-labelledby="iat iad">
+<title id="iat">식별자 분류 4가지 기준</title>
+<desc id="iad">대표성, 생성 여부, 속성 수, 대체 여부 네 기준에서 각각 두 종류로 나뉜다.</desc>
+<defs><marker id="ia6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="iaf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="ia8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="310" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="30">하나의 식별자가 네 가지 기준으로 각각 이름이 붙는다</text>
+<rect x="15" y="48" width="172" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="101" y="67" text-anchor="middle" style="fill:#6cb6ff">대표성</text>
+<rect x="15" y="88" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="25" y="110">주식별자</text>
+<text class="m" x="25" y="130">참조 관계를 맺는다</text>
+<rect x="15" y="154" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="25" y="176">보조식별자</text>
+<text class="m" x="25" y="196">참조에 쓰지 않는다</text>
+<rect x="202" y="48" width="172" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="288" y="67" text-anchor="middle" style="fill:#6cb6ff">생성 여부</text>
+<rect x="202" y="88" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="212" y="110">내부식별자</text>
+<text class="m" x="212" y="130">엔터티 안에서 생성</text>
+<rect x="202" y="154" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="212" y="176">외부식별자</text>
+<text class="m" x="212" y="196">관계로 받아 온 것(FK)</text>
+<rect x="389" y="48" width="172" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="475" y="67" text-anchor="middle" style="fill:#6cb6ff">속성 수</text>
+<rect x="389" y="88" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="399" y="110">단일식별자</text>
+<text class="m" x="399" y="130">속성 1개</text>
+<rect x="389" y="154" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="399" y="176">복합식별자</text>
+<text class="m" x="399" y="196">속성 2개 이상</text>
+<rect x="576" y="48" width="172" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="662" y="67" text-anchor="middle" style="fill:#6cb6ff">대체 여부</text>
+<rect x="576" y="88" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="586" y="110">본질식별자</text>
+<text class="m" x="586" y="130">업무에서 생긴 것</text>
+<rect x="576" y="154" width="172" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="586" y="176">인조식별자</text>
+<text class="m" x="586" y="196">인위적으로 만든 것</text>
+<rect x="15" y="226" width="730" height="70" rx="6" fill="#22272e" stroke="#373e47" stroke-width="1.5"/>
+<text class="m" x="27" y="248">예)</text>
+<text class="m" x="60" y="248">EMP.EMPNO = 주식별자 · 내부 · 단일 · 본질</text>
+<text class="m" x="60" y="268">EMP.DEPTNO = DEPT에서 받아 온 외부식별자(물리 모델의 FK)</text>
+<text class="m" x="60" y="288">(주문번호, 상품번호) = 복합식별자</text>
+</svg>
