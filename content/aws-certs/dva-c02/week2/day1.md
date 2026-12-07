@@ -131,6 +131,8 @@ Cluster placement는 인스턴스 간 10 Gbps full-bisection bandwidth를 제공
 
 Partition placement는 Cassandra·HBase 같은 분산 시스템의 rack awareness와 동일한 발상이다. 각 파티션은 서로 다른 랙·전원·네트워크 스위치에 매핑된다. 데이터 복제본을 다른 파티션에 두면 한 파티션이 죽어도 데이터가 살아남는다. AWS는 AZ당 최대 7개 파티션을 지원하므로, 7개 복제본까지 자연스럽게 격리할 수 있다.
 
+![Cluster는 한 랙에 몰아 지연을 줄이고, Spread는 인스턴스마다 다른 랙에 두며, Partition은 랙 그룹 단위로 나누는 세 가지 배치 전략](/diagrams/dva-c02-w2-placement-groups.svg)
+
 ## 가격 모델 4가지
 
 | 모델 | 비용 | 보장 | 적합한 용도 |

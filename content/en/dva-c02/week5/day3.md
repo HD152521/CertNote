@@ -156,6 +156,8 @@ There are two kinds of VPC Endpoints.
 
 Exam scenario: "Access S3 from EC2 without a NAT Gateway" → Gateway Endpoint (free). "Access S3 from on-premises via a private IP" → Interface Endpoint.
 
+![Comparing the route-table Gateway endpoint with the ENI-based Interface endpoint by cost and on-premises reach](/diagrams/dva-c02-w5-s3-endpoint-types.svg)
+
 ## The Hidden Trap of Cross-Account KMS Encryption
 
 When uploading or downloading an SSE-KMS-encrypted object from a different account, additional permission configuration is required.

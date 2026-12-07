@@ -87,6 +87,8 @@ Separating `fixed_target` (guaranteed traces per second) and `rate` (subsequent 
 
 > 📚 **Case study**: X-Ray Insights automatically detects anomalies (response time spikes, error rate rises) via ML on this sampled data, sending alerts via EventBridge. Interesting that anomaly detection works despite only 5% sampling; statistically, a 5% sample suffices to detect distribution shifts (average vs. normal) — fundamental statistics principle applied to operations monitoring.
 
+![X-Ray traces the first request each second plus 5% of the rest, with per-path rules overriding the default](/diagrams/dva-c02-w10-xray-sampling-reservoir.svg)
+
 ## Wrapping Up
 
 X-Ray overcomes CloudWatch's limitation — "metrics tell what's slow, not where" — by assigning each request a trace ID and reconstructing scattered records via causal relationships. The model comes from Google's 2010 Dapper; context propagation (`X-Amzn-Trace-Id` header) is the heart stitching service boundaries. Lambda is a toggle and EC2 is a daemon — "who sends UDP 2000 spans to X-Ray" difference only. Annotation and Metadata split by indexing; sampling answers the fundamental constraint "observation disturbs." `fixed_target + rate` separation balances traffic scales.

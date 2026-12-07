@@ -149,6 +149,8 @@ Enabling Cluster Mode puts **constraints on transactions and multi-key operation
 
 > ⚠️ **Trap**: When migrating to Cluster Mode Enabled, the **client library must support the Cluster protocol.** For Java, the Jedis Cluster client; for Python, `redis-py-cluster` (or RedisCluster in `redis-py 4.x`). Connecting to the cluster endpoint with an ordinary Redis client errors out because it can't handle MOVED/ASK redirects. On the exam, "after migrating to ElastiCache, some commands fail" → check the client's cluster support.
 
+![A key maps to a slot via CRC16 mod 16384 and the slot range decides which shard (primary and replica) holds it](/diagrams/dva-c02-w7-redis-hash-slots.svg)
+
 ## Redis Persistence: The RDB and AOF Trade-off
 
 The reason Redis offers persistence options even though it is in-memory is to avoid a **cache cold start on restart**. If the cache is empty, all requests rush to the DB and cause a thundering herd incident. There are two persistence mechanisms.

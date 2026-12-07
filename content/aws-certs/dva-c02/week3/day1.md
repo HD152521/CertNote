@@ -152,6 +152,8 @@ aws lambda create-function \
 
 > ⚠️ **함정**: VPC에 연결된 Lambda는 **인터넷에 직접 접근할 수 없다**. 퍼블릭 서브넷에 놓아도 마찬가지다 — Lambda는 ENI를 통해 VPC에 들어가지만, 공인 IP를 받지 않는다. 인터넷이 필요하면 NAT Gateway + 프라이빗 서브넷, 또는 VPC Endpoint(AWS 서비스용)가 필요하다. "Lambda가 Secrets Manager에 못 붙어요"라는 시나리오에서 VPC Lambda에 VPC Endpoint가 없는 경우가 함정이 되기 쉽다.
 
+![VPC에 연결된 Lambda는 Hyperplane ENI를 거쳐 VPC 리소스·엔드포인트·NAT로 나가며 공인 IP가 없어 직접 인터넷에는 못 나간다](/diagrams/dva-c02-w3-vpc-lambda-egress.svg)
+
 ## Lambda 권한 모델: 두 가지 정책
 
 Lambda 함수와 관련된 IAM 정책은 성격이 완전히 다른 두 종류다.

@@ -157,6 +157,8 @@ aws lambda update-function-configuration \
 
 레이어도 버전 번호가 있으며 불변이다. 삭제된 레이어 버전이라도 이미 그 버전을 참조하고 있는 함수에서는 계속 동작한다(함수 실행 환경에 캐시되어 있기 때문). 레이어를 다른 계정과 공유하려면 `lambda:GetLayerVersion` 권한을 해당 계정 또는 전체에 부여하는 리소스 기반 정책을 레이어에 설정한다.
 
+![함수 코드와 최대 5개 레이어가 별도 패키지로 만들어져 실행 환경의 /opt 아래 런타임별 경로로 합쳐지는 구조](/diagrams/dva-c02-w3-layers-opt-merge.svg)
+
 ## 환경 변수: 코드와 구성의 분리
 
 환경 변수는 코드를 수정하지 않고 함수 동작을 바꾸는 가장 간단한 방법이다. Twelve-Factor App 원칙의 세 번째 요소 — "Config in the Environment" — 를 Lambda에서 구현한 것이다.

@@ -242,6 +242,8 @@ Required configuration:
 
 > 📚 **Case study**: AWS re:Invent 2022 session DOP312, Liberty Mutual operates 350+ AWS accounts, unified all application deployments from single source account via CodePipeline cross-account. Key insight: "account boundary limits blast radius, role chain keeps automation."
 
+![The pipeline in the source account assumes a deploy role in the target account, and both the artifact bucket policy and KMS key policy must allow the target account](/diagrams/dva-c02-w8-cross-account-deploy.svg)
+
 ## EventBridge Integration: Pipeline State as External Stream
 
 All CodePipeline state changes (start, stage advance, success, failure) auto-publish to EventBridge. Standard hook for notifications, metrics, automation.

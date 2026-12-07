@@ -103,6 +103,8 @@ A filter policy implements the **Content-Based Router** pattern on the broker (S
 - SNS embeds routing rules in the topic as subscription attributes, so the broker does the routing without additional infrastructure.
 - However, the expressiveness of the filter is more limited than EventBridge's event patterns, so if complex conditional routing is needed, EventBridge is more suitable.
 
+![SNS evaluates each subscription filter policy before delivery, sending the message only to matching queues](/diagrams/dva-c02-w11-sns-filter-routing.svg)
+
 ## SNS FIFO: Guaranteeing Order at Both Ends
 
 Just as SQS has FIFO, SNS has FIFO topics. The topic name gets the `.fifo` suffix, and it can be **subscribed to only by SQS FIFO queues**. This is because both ends must be FIFO for the order guarantee to remain unbroken from publishing to consumption. Even if SNS FIFO pushes in order, if the receiving side is standard SQS, the order breaks there.

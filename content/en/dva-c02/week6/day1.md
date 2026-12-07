@@ -129,6 +129,8 @@ Reads multiple items atomically. Consumption: 2 RCU per 4KB. Uses the `TransactG
 
 > ⚠️ **Pitfall**: **A GSI does not support strongly consistent reads.** Only eventual consistency is possible. This is because a GSI is replicated asynchronously - even after a write to the base table completes, there is a short delay before it is reflected in the GSI. If you need strong consistency, you must use the base table or an LSI.
 
+![Strongly consistent reads go to the leader and eventually consistent reads to any replica, with different RCU costs per read type](/diagrams/dva-c02-w6-read-consistency-paths.svg)
+
 ## The DynamoDB Expression System - The Roles of the 5 Expressions
 
 DynamoDB handles conditions, updates, and filters with Expressions instead of SQL. It is important not to confuse the 5 expressions.

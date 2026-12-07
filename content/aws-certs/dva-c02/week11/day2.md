@@ -103,6 +103,8 @@ sns.set_subscription_attributes(
 - SNS는 라우팅 규칙을 구독 속성으로 토픽에 내장시켜, 추가 인프라 없이 브로커가 라우팅하게 했다.
 - 다만 필터의 표현력은 EventBridge의 이벤트 패턴보다 제한적이라, 복잡한 조건 라우팅이 필요하면 EventBridge가 더 적합하다.
 
+![SNS가 구독별 필터 정책을 전달 전에 평가해 일치하는 큐에만 메시지를 보내고 나머지는 걸러내는 흐름](/diagrams/dva-c02-w11-sns-filter-routing.svg)
+
 ## SNS FIFO: 순서를 양 끝단에서 보장하다
 
 SQS에 FIFO가 있듯 SNS에도 FIFO 토픽이 있다. 토픽 이름에 `.fifo` 접미사가 붙고, **SQS FIFO 큐에만 구독**할 수 있다. 순서 보장이 발행부터 소비까지 끊기지 않으려면 양 끝단이 모두 FIFO여야 하기 때문이다. SNS FIFO가 순서대로 푸시해도 받는 쪽이 표준 SQS면 거기서 순서가 깨진다.
