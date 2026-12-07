@@ -99,6 +99,8 @@ Layer 1 ─ Savings Plans / RI (~72%) ──── 24/7 stable baseline
             Predictable always-on operation    (60-70% of total)
 ```
 
+![Three layers: commitments for the baseline, On-Demand for variable load, Spot for interruptible work](/diagrams/soa-c02-w11-three-layers.svg)
+
 The core design principle is **"commitments only for the baseline."** SPs and RIs require paying the commitment amount whether you use it or not (use it or lose it), so you should commit only to the minimum usage (baseline) that never drops. The variable portion that fluctuates above the baseline goes to On-Demand, and the part of it that is stateless and tolerates reclamation goes down to Spot. **Mixed Instances ASG** is the standard tool that implements this On-Demand + Spot mix in a single group - `OnDemandBaseCapacity` guarantees the minimum On-Demand and Spot fills above it.
 
 Finally, **Capacity Reservation** must not be confused with a commitment. Capacity Reservation is **a capacity guarantee, not a discount** - it secures instance capacity in a specific AZ, and the price is the same as On-Demand (combine with an SP/RI to also get a discount). It is used for guaranteeing immediate availability of a DR site, preparing for Black Friday, and dealing with availability shortages of new instance types. You are buying not a "discount" but "the ability to definitely launch an instance at that moment."

@@ -17,6 +17,8 @@ Week 5는 AWS Systems Manager라는 거대한 운영 플랫폼 전체를 훑었�
 9. **Session Manager = SSH/RDP 키 없이, 포트 22 닫고, IAM 기반, 세션 자동 감사**
 10. **Automation Runbook = 멀티 스텝 워크플로** — Config Auto Remediation, EventBridge 트리거
 
+![인스턴스가 SSM 관리 대상이 되려면 에이전트, IAM 역할, 네트워크 도달이 모두 필요하다는 조건](/diagrams/soa-c02-w5-ssm-agent-path.svg)
+
 > 💡 **관련 이론**: SSM은 분산 시스템의 "Control Plane vs Data Plane" 분리 아키텍처를 정확히 구현한다. SSM API 계층(명령 등록, 상태 조회)이 Control Plane이고, SSM Agent(실제 명령 실행, heartbeat)가 Data Plane이다. Control Plane 장애(SSM 서비스 이슈)는 이미 진행 중인 Agent 작업에 영향을 주지 않는다. Werner Vogels(AWS CTO)가 re:Invent에서 반복하는 "control plane/data plane separation"의 실제 구현 사례다.
 
 ## 비교표: 헷갈리는 개념 정리

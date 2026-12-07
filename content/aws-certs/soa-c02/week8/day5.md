@@ -272,6 +272,8 @@ D) TGW를 Prod용·Dev용 두 개로 분리하고 Shared VPC를 양쪽 TGW에 �
     └── PrivateLink Endpoint Service (NLB + Allowed Principals)
 ```
 
+![외부 인터넷은 NAT Gateway, S3와 DynamoDB는 Gateway Endpoint, 그 밖의 서비스는 Interface Endpoint로 나가는 경로](/diagrams/soa-c02-w8-egress-paths.svg)
+
 **"연결성 문제다"**
 
 ```

@@ -72,6 +72,8 @@ RPO는 백업 주기로 결정된다. 6시간마다 백업하면 최악의 경�
 | **Warm Standby** | 분 이내 | 초~분 | 비쌈 | 축소판 전체 스택 상시 가동, 장애 시 확장 |
 | **Multi-Site Active-Active** | ~0 | ~0 | 가장 비쌈 | 모든 리전이 항상 트래픽 처리 |
 
+![Backup and Restore부터 Active-Active까지 비용이 오를수록 RTO와 RPO가 줄어드는 DR 전략 스펙트럼](/diagrams/soa-c02-w10-dr-spectrum.svg)
+
 핵심 trade-off는 명확하다 — **RTO·RPO를 0에 가깝게 할수록 비용이 기하급수적으로 오른다.** Active-Active는 RTO/RPO 0에 수렴하지만 인프라를 두 배로 상시 가동해야 한다. 시험은 거의 항상 "비용 대비 적정한 전략"을 묻는다 — "분 단위 복구 + 적당한 비용"이면 Pilot Light, "거의 무중단 + 비용 감수"면 Warm Standby나 Active-Active다.
 
 > ⚠️ **함정**: RTO와 RPO를 섞어 쓰면 답이 틀린다. "데이터 손실을 최소화"는 RPO 이야기(복제 주기), "다운타임을 최소화"는 RTO 이야기(전환 속도)다. 예를 들어 "금융 거래라 단 1건의 데이터 손실도 안 된다"면 RPO≈0이 요구되어 동기 복제(Multi-AZ 동기, Aurora 연속 백업)가 필요하고, "복구가 몇 시간 걸려도 되지만 데이터는 다 살려야 한다"면 RPO는 작되 RTO는 커도 되므로 Backup & Restore로 충분하다. 두 숫자가 따로 주어졌을 때 어느 쪽이 비싼 메커니즘을 강제하는지 보는 것이 함정 회피의 핵심이다.

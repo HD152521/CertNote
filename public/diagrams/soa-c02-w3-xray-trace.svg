@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-labelledby="tm3 dm3">
+<title id="tm3">X-Ray trace structure</title>
+<desc id="dm3">A trace contains one segment per service on the request path, and each segment contains subsegments for downstream calls. In the example the HTTPS call to payment-api is the bottleneck and the RDS query inside payment-service is the root cause.</desc>
+<defs>
+<marker id="abm3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agm3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aom3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.s{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#abm3)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aom3)}
+.ag{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#agm3)}
+.ln{stroke:#768390;stroke-width:1.2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="388" rx="8"/>
+<rect x="14" y="40" width="732" height="336" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="28" y="60" text-anchor="start" style="fill:#6cb6ff">Trace (one request, header X-Amzn-Trace-Id)</text><rect class="box" x="34" y="76" width="330" height="32" rx="6" stroke="#6cb6ff"/><text class="s" x="199" y="96" text-anchor="middle">Segment: API Gateway</text><rect class="box" x="60" y="118" width="330" height="32" rx="6" stroke="#6cb6ff"/><text class="s" x="225" y="138" text-anchor="middle">Segment: Lambda order-service</text><path class="ln" d="M47 108 V134 H60"/><rect class="box" x="86" y="160" width="330" height="32" rx="6" stroke="#8ddb8c"/><text class="s" x="251" y="180" text-anchor="middle">Subsegment: DynamoDB GetItem</text><path class="ln" d="M73 150 V176 H86"/><rect class="box" x="86" y="202" width="330" height="32" rx="6" stroke="#8ddb8c"/><text class="s" x="251" y="222" text-anchor="middle">Subsegment: SQS SendMessage</text><path class="ln" d="M73 192 V218 H86"/><rect class="box" x="86" y="244" width="330" height="32" rx="6" stroke="#f0a35e"/><text class="s" x="251" y="264" text-anchor="middle">Subsegment: HTTPS call to payment-api</text><path class="ln" d="M73 234 V260 H86"/><text class="s" x="428" y="265" text-anchor="start" style="fill:#f0a35e">bottleneck</text><rect class="box" x="112" y="286" width="330" height="32" rx="6" stroke="#6cb6ff"/><text class="s" x="277" y="306" text-anchor="middle">Segment: Lambda payment-service</text><path class="ln" d="M99 276 V302 H112"/><rect class="box" x="138" y="328" width="330" height="32" rx="6" stroke="#f0a35e"/><text class="s" x="303" y="348" text-anchor="middle">Subsegment: RDS Query</text><path class="ln" d="M125 318 V344 H138"/><text class="s" x="480" y="349" text-anchor="start" style="fill:#f0a35e">root cause</text><text class="m" x="500" y="110" text-anchor="start">Segment = work done by one service</text><text class="m" x="500" y="130" text-anchor="start">Subsegment = a call inside it (SDK, DB, HTTP)</text>
+</svg>

@@ -14,6 +14,8 @@ VPC를 만들고 인스턴스를 띄우면 트래픽이 흐르기 시작한다. 
 | Traffic Mirroring | 실제 패킷 (payload 포함) | 비쌈 (트래픽 복제) | 무엇이 흐르는가 |
 | Reachability Analyzer | 시뮬레이션 (정책·라우팅 평가) | 분석당 과금 | 닿을 수 있는가 |
 
+![Flow Logs, Traffic Mirroring, Reachability Analyzer가 보는 데이터, 답하는 질문, 깊이, 비용 비교](/diagrams/soa-c02-w8-flowlogs-vs-mirror.svg)
+
 이 세 가지가 OSI 모델의 다른 레이어를 본다. Flow Logs는 L3/L4까지(IP, 포트, 프로토콜), Traffic Mirroring은 L7까지 다 본다(HTTP 헤더, 본문), Reachability Analyzer는 패킷 자체를 보지 않고 **정책 그래프**를 본다(SG, NACL, Route Table, IGW의 연결 관계). 도구를 고를 땐 "어느 추상화 레벨의 답이 필요한가"를 먼저 물어야 한다.
 
 > 💡 **관련 이론**: 네트워크 관측의 세 추상화는 1990년대 NetFlow(Cisco, 1996)와 sFlow(InMon, 2001)의 등장에서 시작됐다. NetFlow는 flow-level 메타데이터(AWS Flow Logs의 직계 조상)를, sFlow는 패킷 샘플링을 표준화했다. 그 후 IETF가 IPFIX(RFC 7011, 2008)로 NetFlow를 정식 표준화했고, AWS Flow Logs는 IPFIX와 매우 유사한 필드 구조를 갖는다. Traffic Mirroring은 Cisco SPAN/RSPAN(원격 스위치 포트 미러링)과 같은 모델이고, Reachability Analyzer는 학술계의 "Network Verification"(NetKAT, Batfish 등) 흐름의 AWS 구현이다.

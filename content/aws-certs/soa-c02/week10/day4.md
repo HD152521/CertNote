@@ -82,6 +82,8 @@ S3에 올린 데이터는 시간이 지날수록 접근 빈도가 떨어진다. 
 - **Volume Gateway** — iSCSI 블록 볼륨을 제공한다. **Cached 모드**는 자주 쓰는 블록만 로컬, 전체는 S3(로컬 스토리지 절약). **Stored 모드**는 전체를 로컬에 두고 S3로 비동기 백업(저지연 우선 + 클라우드 백업).
 - **Tape Gateway** — 가상 테이프 라이브러리(VTL)를 제공한다. Veritas·NetBackup 같은 기존 백업 SW가 물리 테이프인 줄 알고 쓰지만 실제론 S3→Glacier로 저장된다. 물리 테이프 인프라를 클라우드로 대체하는 데 쓴다.
 
+![File, Volume, Tape Gateway가 온프레미스 프로토콜을 AWS 저장소에 연결하는 구조](/diagrams/soa-c02-w10-gateway-types.svg)
+
 Storage Gateway의 로컬 캐시 + 원격 저장 구조는 컴퓨터 시스템 전반의 **캐싱 계층(memory hierarchy)** 원리 그대로다. CPU 캐시가 자주 쓰는 데이터를 빠른 SRAM에 두고 나머지를 느린 메모리/디스크에 두듯, File/Volume Gateway(Cached)는 hot 데이터를 로컬에, cold 데이터를 S3에 둔다. 이게 작동하는 건 데이터 접근에 **지역성(locality of reference)**이 있기 때문 — 최근 쓴 데이터를 또 쓸 확률(temporal locality)이 높아 작은 로컬 캐시로도 대부분의 접근을 빠르게 처리할 수 있다. CDN, OS page cache, DB buffer pool, 그리고 Storage Gateway가 모두 같은 지역성 가정 위에 선다.
 
 ## Elastic Disaster Recovery (DRS) — 서버 통째로를 분 단위로 켜다

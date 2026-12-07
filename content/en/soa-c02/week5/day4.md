@@ -285,6 +285,8 @@ done
 
 Automation Runbook (SSM Document Type: Automation) bundles multi-step tasks with sequencing, conditionals, and loops into a workflow engine. It transforms complex manual work like "patch EC2, reboot, health check post-reboot, rollback on failure" into code.
 
+![Several triggers starting an SSM Automation runbook that runs step by step](/diagrams/soa-c02-w5-automation-runbook.svg)
+
 **Runbook Action Types:**
 
 | Action | Purpose |

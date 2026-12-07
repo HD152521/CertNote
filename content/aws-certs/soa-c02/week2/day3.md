@@ -16,6 +16,8 @@ fields    @timestamp, @message    ← 출력할 필드 선택
 
 이 5개 명령(`fields`, `filter`, `stats`, `sort`, `limit`) + `parse`(정규식 / glob으로 메시지에서 필드 추출) + `display`(특정 필드만 표시) + `dedup`(중복 제거)이 운영자 사용의 95%를 차지. SQL과 다른 점은 **파이프 방식**이라 단계별 변환이 명확하고, 자동 발견되는 필드(예: `@duration`, `@type`, `@billedDuration`)와 사용자 필드를 동시에 다룬다는 것.
 
+![fields, filter, stats, sort, limit 다섯 단계가 파이프로 이어지는 Logs Insights 쿼리](/diagrams/soa-c02-w2-insights-pipeline.svg)
+
 ### 자동 발견 필드(`@`-prefixed)
 
 | 필드 | 출처 | 의미 |

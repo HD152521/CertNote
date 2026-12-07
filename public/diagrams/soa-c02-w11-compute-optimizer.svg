@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="tm18 dm18">
+<title id="tm18">Compute Optimizer inputs and findings</title>
+<desc id="dm18">Compute Optimizer reads the last 14 days of CloudWatch metrics, looking at percentile distributions. Memory is available only if the CloudWatch Agent publishes it. It labels resources over-provisioned, optimized or under-provisioned.</desc>
+<defs>
+<marker id="abm18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agm18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aom18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.s{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#abm18)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aom18)}
+.ag{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#agm18)}
+.ln{stroke:#768390;stroke-width:1.2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="20" y="50" width="200" height="110" rx="6" stroke="#6cb6ff"/><text class="t" x="120" y="83.5" text-anchor="middle">CloudWatch metrics</text><text class="m" x="120" y="100.5" text-anchor="middle">CPU, network, disk</text><text class="m" x="120" y="117.5" text-anchor="middle">memory only via</text><text class="m" x="120" y="134.5" text-anchor="middle">CloudWatch Agent</text><rect class="box" x="280" y="50" width="200" height="110" rx="6" stroke="#f0a35e"/><text class="t" x="380" y="83.5" text-anchor="middle">Compute Optimizer</text><text class="m" x="380" y="100.5" text-anchor="middle">last 14 days</text><text class="m" x="380" y="117.5" text-anchor="middle">percentile distribution,</text><text class="m" x="380" y="134.5" text-anchor="middle">not only the average</text><path class="ab" d="M222 105 H278"/><rect class="box" x="540" y="34" width="200" height="54" rx="6" stroke="#8ddb8c"/><text class="t" x="640" y="56.5" text-anchor="middle">Over-provisioned</text><text class="m" x="640" y="73.5" text-anchor="middle">downsize</text><path class="ag" d="M482 105 L538 61"/><rect class="box" x="540" y="100" width="200" height="54" rx="6" stroke="#6cb6ff"/><text class="t" x="640" y="122.5" text-anchor="middle">Optimized</text><text class="m" x="640" y="139.5" text-anchor="middle">keep</text><path class="ag" d="M482 105 L538 127"/><rect class="box" x="540" y="166" width="200" height="54" rx="6" stroke="#f0a35e"/><text class="t" x="640" y="188.5" text-anchor="middle">Under-provisioned</text><text class="m" x="640" y="205.5" text-anchor="middle">upsize / change family</text><path class="ag" d="M482 105 L538 193"/><text class="m" x="20" y="226" text-anchor="start">Without the Agent, memory is unknown and the advice is based on CPU and network only.</text>
+</svg>

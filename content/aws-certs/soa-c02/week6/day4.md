@@ -25,6 +25,8 @@ Service Catalog의 해법은 **Launch Constraint Role**이다. 개발자는 카�
 | **Template Constraint** | Parameter 허용 값 제한 | 인스턴스 크기 등 제약 |
 | **TagOptions** | 계정 전체 표준 태그 라이브러리 | 조직 태깅 표준 적용 |
 
+![Portfolio의 Product와 제약, 개발자가 시작하면 Launch Constraint Role이 스택을 만드는 구조](/diagrams/soa-c02-w6-service-catalog.svg)
+
 **Service Catalog 실전 CLI 워크플로:**
 
 ```bash

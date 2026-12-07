@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="tm22 dm22">
+<title id="tm22">Cost optimization order</title>
+<desc id="dm22">First right-size with Compute Optimizer, then commit with Savings Plans or Reserved Instances to the baseline, cover variable load with On-Demand and Spot, and keep monitoring with Cost Explorer, Budgets, Utilization and Coverage.</desc>
+<defs>
+<marker id="abm22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agm22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aom22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.s{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#abm22)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aom22)}
+.ag{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#agm22)}
+.ln{stroke:#768390;stroke-width:1.2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start">Order matters</text><rect class="box" x="20" y="56" width="160" height="90" rx="6" stroke="#6cb6ff"/><text class="s" x="100" y="88" text-anchor="middle">1 Right Sizing</text><text class="m" x="100" y="105" text-anchor="middle">Compute Optimizer</text><text class="m" x="100" y="122" text-anchor="middle">gp2 to gp3</text><path class="ab" d="M182 101 H200"/><rect class="box" x="202" y="56" width="160" height="90" rx="6" stroke="#f0a35e"/><text class="s" x="282" y="88" text-anchor="middle">2 Commitments</text><text class="m" x="282" y="105" text-anchor="middle">Savings Plans / RI</text><text class="m" x="282" y="122" text-anchor="middle">baseline only</text><path class="ab" d="M364 101 H382"/><rect class="box" x="384" y="56" width="160" height="90" rx="6" stroke="#f0a35e"/><text class="s" x="464" y="88" text-anchor="middle">3 Variable load</text><text class="m" x="464" y="105" text-anchor="middle">On-Demand + Spot</text><text class="m" x="464" y="122" text-anchor="middle">capacityOptimized</text><path class="ab" d="M546 101 H564"/><rect class="box" x="566" y="56" width="160" height="90" rx="6" stroke="#8ddb8c"/><text class="s" x="646" y="88" text-anchor="middle">4 Keep watching</text><text class="m" x="646" y="105" text-anchor="middle">Cost Explorer, Budgets</text><text class="m" x="646" y="122" text-anchor="middle">Utilization, Coverage</text><text class="m" x="20" y="182" text-anchor="start">Right size first: a commitment on the wrong size locks in the wrong cost.</text>
+</svg>

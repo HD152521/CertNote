@@ -403,6 +403,8 @@ SOA operator's situation-based tool choice:
 | ML-based anomaly detection | Trail Insights | Use out-of-box, no implementation |
 | Real-time event automation | EventBridge (Trail-agnostic) | CloudTrail auto-feeds EventBridge |
 
+![Comparison of CloudTrail Lake querying an Event Data Store directly versus the Athena path over S3 logs](/diagrams/soa-c02-w4-lake-vs-athena.svg)
+
 ---
 
 ## 📝 Practice Questions

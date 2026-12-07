@@ -46,6 +46,8 @@ Week 4의 도구들은 CloudWatch와는 다른 질문에 답한다. CloudWatch�
                          → PDF/CSV 보고서 출력
 ```
 
+![CloudTrail은 누가 했는지, Config는 무엇이 바뀌었는지를 기록하고 Audit Manager가 둘의 증거를 모으는 구조](/diagrams/soa-c02-w4-audit-stack.svg)
+
 > 💡 **관련 이론**: 이 스택의 설계는 보안 공학의 **심층 방어(Defense in Depth)** 원칙과 **감사 추적(Audit Trail)** 이론을 구현한다. NIST SP 800-92 "Guide to Computer Security Log Management"는 "누가 무엇을 언제 했는지 항상 재구성 가능해야 한다(accountability)"를 핵심 원칙으로 제시한다. CloudTrail이 이 accountability를 위한 원본 데이터를, Log File Validation이 tamper-evidence를, Config가 상태 추적을, Audit Manager가 컴플라이언스 보고를 담당하는 계층 구조다.
 
 ## 핵심 비교표

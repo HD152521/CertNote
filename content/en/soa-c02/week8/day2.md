@@ -14,6 +14,8 @@ The three tools can be summarized in one table:
 | Traffic Mirroring | Actual packets (payload included) | Moderate (traffic replication) | What flows |
 | Reachability Analyzer | Simulation (policy & routing evaluation) | Per-analysis charge | Can reach or not |
 
+![Flow Logs, Traffic Mirroring and Reachability Analyzer compared by data, question, depth and cost](/diagrams/soa-c02-w8-flowlogs-vs-mirror.svg)
+
 These three observe different layers of the OSI model. Flow Logs see up to L3/L4 (IP, port, protocol); Traffic Mirroring sees all the way to L7 (HTTP headers, body); Reachability Analyzer doesn't look at packets themselves but examines **policy graphs** (connections between SG, NACL, Route Table, IGW). When choosing a tool, you must first ask "what abstraction level's answer do I need?"
 
 > 💡 **Related Theory**: The three levels of network observation started in the 1990s with NetFlow (Cisco, 1996) and sFlow (InMon, 2001). NetFlow standardized flow-level metadata (the direct ancestor of AWS Flow Logs); sFlow standardized packet sampling. Later, IETF formalized NetFlow as IPFIX (RFC 7011, 2008), and AWS Flow Logs has a field structure very similar to IPFIX. Traffic Mirroring follows the same model as Cisco SPAN/RSPAN (remote switch port mirroring), while Reachability Analyzer is AWS's implementation of the academic "Network Verification" flow (NetKAT, Batfish, etc.).

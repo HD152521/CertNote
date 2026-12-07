@@ -24,6 +24,8 @@ Internally, Compute Optimizer does not look only at averages. It looks at the **
 | **Under-provisioned** | The vessel is too small: risk of performance degradation from resource shortage | Upsize or change family |
 | **Optimized** | Right-sized: headroom is appropriate | Keep |
 
+![Compute Optimizer turning CloudWatch metrics into over-provisioned, optimized or under-provisioned findings](/diagrams/soa-c02-w11-compute-optimizer.svg)
+
 Supported targets started with EC2 instances and gradually widened: EC2 Auto Scaling Groups, EBS volumes, Lambda functions, ECS Fargate services, RDS DB instances, and even commercial software licenses (core count optimization for SQL Server and so on). Basic analysis is free, and the Enhanced tier (for EC2, paid) provides external metrics integration and a longer lookback.
 
 Compute Optimizer's biggest blind spot is **memory**. EC2's standard CloudWatch metrics include CPU, network, and disk but have **no memory utilization**. The reason is that, at the hypervisor level, you cannot look inside the guest OS's memory usage: the hypervisor knows how much physical memory it allocated to the VM but not how much the OS uses inside (whether it is cache or real usage). So to get memory metrics you must **install the CloudWatch Agent inside the guest OS** and push `mem_used_percent` directly. Without the Agent, Compute Optimizer leaves memory as an "unknown value" and recommends from CPU and network alone, and in this case a dangerous misjudgment occurs: it advises downsizing a memory-bound workload (for example, Redis, or an app with a large JVM heap) by looking only at CPU. If in operations a Compute Optimizer recommendation seems really strange, nine times out of ten the Agent is missing and memory is left out.

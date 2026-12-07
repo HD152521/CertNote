@@ -116,6 +116,8 @@ Trace (entire request)
                   └─ Subsegment: RDS Query (230ms)  ← root cause
 ```
 
+![Trace nesting segments per service and subsegments per call, with the bottleneck highlighted](/diagrams/soa-c02-w3-xray-trace.svg)
+
 When this tree structure is visualized as a Service Map, you immediately understand which service causes delays.
 
 ## X-Ray Sampling Rule: Balancing Cost and Precision

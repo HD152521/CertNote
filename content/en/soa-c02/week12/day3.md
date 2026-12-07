@@ -29,6 +29,8 @@ Internet
 [EC2 instance] ── The OS firewall (iptables, etc.) is yet another separate layer
 ```
 
+![Inbound packet checkpoints: IGW, route table, NACL, security group, OS firewall](/diagrams/soa-c02-w12-inbound-checkpoints.svg)
+
 This order matters because it becomes the decision tree for troubleshooting. If "I can't connect to the EC2 instance," ask from the top: does it have a public IP? Is there a route in the route table? Does the NACL block that port? Does the SG allow it? If the response isn't coming back, suspect the NACL **outbound** (ephemeral port). Walking through the checkpoints in order narrows down where it is blocked.
 
 > 💡 **Related theory**: This multi-layer inspection structure is an implementation of the network security principle of **Defense in Depth**. This concept, which comes from military strategy, says "don't rely on a single line of defense; put multiple independent layers in place." The NACL (subnet) and the SG (instance) deliberately operate at **different layers with different models**, so that if one is misconfigured the other can still block. The NACL casts a coarse net over the whole subnet (for example, blocking a specific malicious IP range), while the SG does precise per-instance allowing. If the two used the same model, defense in depth would be pointless. The differences (stateless vs stateful, deny possible vs allow only) are what make the two layers independent.

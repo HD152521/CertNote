@@ -82,6 +82,8 @@ Three types split by protocol and purpose:
 - **Volume Gateway**—provides iSCSI block volumes. **Cached mode**: frequent blocks local, whole on S3 (local storage saving). **Stored mode**: whole local, async S3 backup (low-latency priority + cloud backup).
 - **Tape Gateway**—provides virtual tape library (VTL). Veritas/NetBackup legacy backup software thinks physical tape but actually stores via S3→Glacier. Replaces physical tape infra with cloud.
 
+![File, Volume and Tape Gateway connecting on-premises protocols to AWS storage](/diagrams/soa-c02-w10-gateway-types.svg)
+
 > 💡 **Related Theory**: Storage Gateway's local cache + remote storage is computer systems' **memory hierarchy** principle exactly. CPU cache keeps frequently-used data in fast SRAM, rest in slow memory/disk. File/Volume Gateway (Cached) keeps hot data local, cold on S3. Works because data access has **locality of reference**—recent data reuse probability (temporal locality) is high; small local cache handles most accesses fast. CDN, OS page cache, DB buffer pool, Storage Gateway all stand on locality assumption.
 
 ## Elastic Disaster Recovery (DRS)—Boot Entire Server Within Minutes

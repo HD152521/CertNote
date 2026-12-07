@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="tm25 dm25">
+<title id="tm25">Five-step exam question flow</title>
+<desc id="dm25">Read the whole question including qualifier words, pick out scenario keywords, eliminate clearly wrong options, let the qualifier decide between the remaining two, and flag the question if unsure while still leaving an answer.</desc>
+<defs>
+<marker id="abm25" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agm25" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aom25" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.s{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#abm25)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aom25)}
+.ag{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#agm25)}
+.ln{stroke:#768390;stroke-width:1.2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<text class="t" x="20" y="34" text-anchor="start">Five-step question solving</text><rect class="box" x="20" y="56" width="128" height="100" rx="6" stroke="#6cb6ff"/><text class="s" x="84" y="84.5" text-anchor="middle">1 Read all</text><text class="m" x="84" y="101.5" text-anchor="middle">qualifiers:</text><text class="m" x="84" y="118.5" text-anchor="middle">MOST cost-eff.,</text><text class="m" x="84" y="135.5" text-anchor="middle">LEAST overhead</text><path class="ab" d="M150 106 H164"/><rect class="box" x="166" y="56" width="128" height="100" rx="6" stroke="#6cb6ff"/><text class="s" x="230" y="84.5" text-anchor="middle">2 Keywords</text><text class="m" x="230" y="101.5" text-anchor="middle">automatically,</text><text class="m" x="230" y="118.5" text-anchor="middle">auditable,</text><text class="m" x="230" y="135.5" text-anchor="middle">near real time</text><path class="ab" d="M296 106 H310"/><rect class="box" x="312" y="56" width="128" height="100" rx="6" stroke="#f0a35e"/><text class="s" x="376" y="93" text-anchor="middle">3 Eliminate</text><text class="m" x="376" y="110" text-anchor="middle">drop the clearly</text><text class="m" x="376" y="127" text-anchor="middle">wrong options</text><path class="ab" d="M442 106 H456"/><rect class="box" x="458" y="56" width="128" height="100" rx="6" stroke="#f0a35e"/><text class="s" x="522" y="93" text-anchor="middle">4 Qualifier</text><text class="m" x="522" y="110" text-anchor="middle">decides between</text><text class="m" x="522" y="127" text-anchor="middle">the last two</text><path class="ab" d="M588 106 H602"/><rect class="box" x="604" y="56" width="128" height="100" rx="6" stroke="#8ddb8c"/><text class="s" x="668" y="93" text-anchor="middle">5 Unsure?</text><text class="m" x="668" y="110" text-anchor="middle">answer, then flag</text><text class="m" x="668" y="127" text-anchor="middle">never leave blank</text>
+</svg>

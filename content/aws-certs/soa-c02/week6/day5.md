@@ -34,6 +34,8 @@ CloudFormation 운영 플랫폼
  AutoScalingRollingUpdate           - AppRegistry (자산 그룹화)
 ```
 
+![ROLLBACK_COMPLETE, UPDATE_ROLLBACK_FAILED, DELETE_FAILED 상태와 각각의 복구 방법](/diagrams/soa-c02-w6-stack-recovery.svg)
+
 ## 핵심 비교표: 혼동하기 쉬운 개념들
 
 **스택 패턴 비교:**

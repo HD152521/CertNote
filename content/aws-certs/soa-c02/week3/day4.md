@@ -116,6 +116,8 @@ Trace (전체 요청)
                   └─ Subsegment: RDS Query (230ms)  ← 근본 원인
 ```
 
+![Trace 안에 서비스별 Segment와 호출별 Subsegment가 중첩된 구조와 병목 위치](/diagrams/soa-c02-w3-xray-trace.svg)
+
 이 트리 구조를 Service Map으로 시각화하면 어느 서비스에서 지연이 발생하는지 즉각 파악된다.
 
 ## X-Ray Sampling Rule: 비용과 정밀도의 균형

@@ -50,6 +50,8 @@ The operator's daily debugging flow runs over this map in the following order.
 5. **Suspect an account-level security violation**: Config + GuardDuty + Security Hub findings
 6. **Post-recovery follow-up**: TAM/support case / RCA documentation / strengthen Config rules
 
+![Six-step debugging flow from capturing the symptom through CloudTrail, permission, infrastructure and security checks to post-incident review](/diagrams/soa-c02-w1-debug-flow.svg)
+
 With this flow in your head, one line saying "there's an outage" automatically determines "which console screen to open within 5 minutes." Exam questions like "which tool do you check first?" are almost always answered from this table.
 
 ## Pitfall Collection: 6 Mistakes Operators Keep Repeating

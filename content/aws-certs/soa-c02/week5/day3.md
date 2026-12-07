@@ -403,6 +403,8 @@ Patch Manager 표준 운영 흐름
   └── Inspector 연계로 CVE 우선순위 패치
 ```
 
+![Patch Baseline, Patch Group 태그, RunPatchBaseline의 Scan 또는 Install, Compliance 확인으로 이어지는 패치 흐름](/diagrams/soa-c02-w5-patch-flow.svg)
+
 ## 📝 연습 문제
 
 **문제 1.** 회사 보안팀이 "EC2에 Critical 보안 패치를 공개 후 7일 이내에 적용해야 한다"는 정책을 수립했다. Patch Baseline에서 이 정책을 어떻게 구현하는가?

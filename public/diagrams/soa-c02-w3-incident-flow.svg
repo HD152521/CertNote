@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tm4 dm4">
+<title id="tm4">Incident response tool order</title>
+<desc id="dm4">During an API latency incident, move from broad to narrow: Composite Alarm fires, Dashboard shows scope, ServiceLens Service Map finds the slow service, X-Ray trace subsegments pinpoint the bottleneck, View Logs shows that execution, and Synthetics Canary shows endpoint availability.</desc>
+<defs>
+<marker id="abm4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="agm4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="aom4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.s{fill:#adbac7;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#abm4)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#aom4)}
+.ag{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#agm4)}
+.ln{stroke:#768390;stroke-width:1.2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="30" y="64" width="220" height="86" rx="6" stroke="#6cb6ff"/><text class="t" x="140" y="94" text-anchor="middle">Composite Alarm</text><text class="m" x="140" y="111" text-anchor="middle">ALB latency AND</text><text class="m" x="140" y="128" text-anchor="middle">EC2 CPU high</text><text class="s" x="40" y="59" text-anchor="start" style="fill:#6cb6ff">1</text><rect class="box" x="270" y="64" width="220" height="86" rx="6" stroke="#6cb6ff"/><text class="t" x="380" y="94" text-anchor="middle">Dashboard</text><text class="m" x="380" y="111" text-anchor="middle">ALB metrics, EC2 CPU</text><text class="m" x="380" y="128" text-anchor="middle">Agent: mem, disk</text><text class="s" x="280" y="59" text-anchor="start" style="fill:#6cb6ff">2</text><rect class="box" x="510" y="64" width="220" height="86" rx="6" stroke="#6cb6ff"/><text class="t" x="620" y="94" text-anchor="middle">ServiceLens</text><text class="m" x="620" y="111" text-anchor="middle">Service Map: which</text><text class="m" x="620" y="128" text-anchor="middle">service is slow?</text><text class="s" x="520" y="59" text-anchor="start" style="fill:#6cb6ff">3</text><rect class="box" x="510" y="194" width="220" height="86" rx="6" stroke="#f0a35e"/><text class="t" x="620" y="224" text-anchor="middle">X-Ray trace</text><text class="m" x="620" y="241" text-anchor="middle">subsegment shows</text><text class="m" x="620" y="258" text-anchor="middle">the bottleneck</text><text class="s" x="520" y="189" text-anchor="start" style="fill:#6cb6ff">4</text><rect class="box" x="270" y="194" width="220" height="86" rx="6" stroke="#f0a35e"/><text class="t" x="380" y="224" text-anchor="middle">View Logs</text><text class="m" x="380" y="241" text-anchor="middle">CloudWatch Logs of</text><text class="m" x="380" y="258" text-anchor="middle">that execution</text><text class="s" x="280" y="189" text-anchor="start" style="fill:#6cb6ff">5</text><rect class="box" x="30" y="194" width="220" height="86" rx="6" stroke="#8ddb8c"/><text class="t" x="140" y="224" text-anchor="middle">Synthetics Canary</text><text class="m" x="140" y="241" text-anchor="middle">user endpoint</text><text class="m" x="140" y="258" text-anchor="middle">availability</text><text class="s" x="40" y="189" text-anchor="start" style="fill:#6cb6ff">6</text><path class="ab" d="M250 107 H268"/><path class="ab" d="M490 107 H508"/><path class="ab" d="M620 150 V192"/><path class="ab" d="M508 237 H490"/><path class="ab" d="M268 237 H250"/>
+</svg>

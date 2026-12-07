@@ -51,6 +51,8 @@ EventBridge Rule (source: aws.trustedadvisor, detail.status: [ERROR, WARN])
    └──► OpsCenter OpsItem → Create a trackable work item
 ```
 
+![Trusted Advisor results flowing through an EventBridge rule to SNS, Lambda, SSM and OpsCenter](/diagrams/soa-c02-w11-ta-eventbridge.svg)
+
 Here a design judgment splits - **how far to take auto-remediation.** "Automatically closing 0.0.0.0/0 SSH" seems safe, but if it was an intended temporary access, automatic blocking disrupts operations. So mature organizations usually auto-remediate only "high-risk and clear violations (public S3, no Root MFA)" and leave ambiguous items at alerts + OpsItem creation, preserving human judgment.
 
 A common cause of many large breaches, such as the 2017 consulting firm Accenture, 2017 Verizon, and a 2019 US telecom, was an **S3 bucket misconfigured as public**. Buckets containing sensitive data were exposed to the internet, and security researchers or attackers discovered them by scanning. The lesson of these incidents is that "configuration mistakes will inevitably happen," which is why **public S3 bucket detection** is included in Trusted Advisor's free checks. Furthermore, AWS subsequently released S3 Block Public Access (account- and bucket-level blocking), Access Analyzer (external access analysis), and Macie (automatic sensitive data detection) in succession. Trusted Advisor's public S3 check is the outermost, cheapest first net of this defense layer - if you also attach automatic alerts through EventBridge, the ops team knows the moment an exposure occurs.

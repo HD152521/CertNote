@@ -25,6 +25,8 @@ Service Catalog's solution is the **Launch Constraint Role**. A developer clicks
 | **Template Constraint** | Restricts allowed Parameter values | Constraints such as instance size |
 | **TagOptions** | A library of standard tags across the account | Applies the organization's tagging standard |
 
+![Portfolio with products and constraints, where a developer launch makes the Launch Constraint Role create the stack](/diagrams/soa-c02-w6-service-catalog.svg)
+
 **A hands-on Service Catalog CLI workflow:**
 
 ```bash

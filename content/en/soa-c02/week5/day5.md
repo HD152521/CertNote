@@ -17,6 +17,8 @@ Today we review the entire Week 5 using real-world scenario formats from exams. 
 9. **Session Manager = SSH/RDP without keys, port 22 closed, IAM-based, auto-audit sessions**
 10. **Automation Runbook = multi-step workflow** — Config Auto Remediation, EventBridge trigger
 
+![The three conditions for an instance to become SSM managed: agent, IAM role and network reach](/diagrams/soa-c02-w5-ssm-agent-path.svg)
+
 > 💡 **Related theory**: SSM is a precise implementation of the "control plane vs. data plane" separation architecture used in distributed systems. The SSM API layer (registering commands, querying status) is the control plane; the SSM Agent (actually executing commands, sending heartbeats) is the data plane. A control plane failure (an SSM service issue) does not affect Agent tasks that are already running. This is exactly the "control plane / data plane separation" that AWS CTO Werner Vogels returns to in every re:Invent keynote — and SSM is a real-world implementation of it.
 
 ## Comparison Table: Clarifying Confusing Concepts

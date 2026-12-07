@@ -165,6 +165,8 @@ GCP의 Ops Agent는 CloudWatch Agent와 구조적으로 유사하지만, 내부 
 6. Synthetics Canary 결과 → 사용자 엔드포인트 가용성 현황 확인
 ```
 
+![Composite Alarm에서 Dashboard, ServiceLens, X-Ray, 로그, Canary 순으로 넓게 보다 좁혀 가는 장애 대응 순서](/diagrams/soa-c02-w3-incident-flow.svg)
+
 이 대응 순서는 "Breadth-First Search → Depth-First" 전략이다. 처음에는 넓게(대시보드, 전체 서비스 맵) 보다가, 범위를 좁혀(특정 서비스 Trace) 깊이 파고든다(Subsegment, 로그). 이것이 Google SRE가 권고하는 "structured troubleshooting"의 핵심: 증상에서 원인으로, 넓은 가설에서 좁은 가설로.
 
 ---

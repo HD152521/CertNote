@@ -24,6 +24,8 @@ Compute Optimizer의 권장은 "최근 14일간의 CloudWatch 메트릭"을 입�
 | **Under-provisioned** | 그릇이 너무 작음 — 자원 부족으로 성능 저하 위험 | 업사이즈 또는 패밀리 변경 |
 | **Optimized** | 적정 — 헤드룸이 알맞음 | 유지 |
 
+![CloudWatch 메트릭을 입력으로 Compute Optimizer가 과다, 적정, 부족 프로비저닝을 판정하는 흐름](/diagrams/soa-c02-w11-compute-optimizer.svg)
+
 지원 대상은 EC2 인스턴스에서 시작해 점점 넓어졌다 — EC2 Auto Scaling Group, EBS 볼륨, Lambda 함수, ECS Fargate Service, RDS DB 인스턴스, 그리고 상용 소프트웨어 라이선스(SQL Server 등 코어 수 최적화)까지. 기본 분석은 무료이고, Enhanced 등급(EC2 대상, 유료)은 외부 메트릭 통합과 더 긴 룩백을 제공한다.
 
 Compute Optimizer의 가장 큰 맹점은 **메모리**다. EC2의 표준 CloudWatch 메트릭에는 CPU·네트워크·디스크는 있지만 **메모리 사용률이 없다.** 이유는 하이퍼바이저 레벨에서 게스트 OS 내부의 메모리 사용량을 들여다볼 수 없기 때문이다 — 하이퍼바이저는 VM에 할당한 물리 메모리 양은 알아도, 그 안에서 OS가 얼마나 쓰는지(캐시인지 실사용인지)는 모른다. 그래서 메모리 메트릭은 **CloudWatch Agent를 게스트 OS 안에 설치**해 `mem_used_percent`를 직접 푸시해야 얻을 수 있다. Agent가 없으면 Compute Optimizer는 메모리를 "모르는 값"으로 두고 CPU·네트워크만으로 권장하는데, 이때 메모리 바운드 워크로드(예: Redis, JVM 힙이 큰 앱)를 CPU만 보고 다운사이즈하라고 권하는 위험한 오판이 나온다. 운영에서 "Compute Optimizer 권장이 영 이상하다" 싶으면 십중팔구 Agent가 없어 메모리가 빠진 것이다.

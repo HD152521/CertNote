@@ -403,6 +403,8 @@ SOA 운영자 관점에서 상황별 최적 도구 선택:
 | ML 기반 이상 탐지 | Trail Insights | 별도 구현 없이 바로 사용 |
 | 실시간 이벤트 대응 자동화 | EventBridge (Trail 무관) | CloudTrail 이벤트 자동 수신 |
 
+![CloudTrail Lake는 이벤트 데이터 스토어를 바로 SQL로 조회하고 Athena 경로는 S3 로그를 조회한다는 비교](/diagrams/soa-c02-w4-lake-vs-athena.svg)
+
 ---
 
 ## 📝 연습 문제
