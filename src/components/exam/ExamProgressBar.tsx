@@ -42,21 +42,21 @@ export function ExamProgressBar({
         </span>
         <div className="flex items-center gap-2">
           {timeLeft !== null && (
-            <span className={cn('flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm font-mono tabular-nums',
-              isLow ? 'border-danger/50 bg-danger/10 text-danger' : 'border-border text-fg-muted')}>
+            <span className={cn('flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-mono font-medium tabular-nums shadow-sm',
+              isLow ? 'border-danger/50 bg-danger/10 text-danger shadow-danger/20' : 'border-border bg-bg-elevated text-fg-muted')}>
               <Clock className="h-3.5 w-3.5" /> {fmtTime(timeLeft)}
             </span>
           )}
           <button type="button" onClick={onToggle} aria-expanded={open}
-            className="flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-sm text-fg-muted transition hover:text-fg">
+            className="flex items-center gap-1 rounded-full border border-border bg-bg-elevated px-2.5 py-1 text-sm text-fg-muted shadow-sm transition hover:-translate-y-0.5 hover:text-fg hover:shadow-md">
             {lang === 'en' ? 'Questions' : '번호판'} <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
           </button>
         </div>
       </div>
       <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answeredCount}
         aria-label={lang === 'en' ? 'Answered progress' : '응답 진행률'}
-        className="h-0.5 w-full overflow-hidden rounded-full bg-border">
-        <div className="h-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
+        className="h-1 w-full overflow-hidden rounded-full bg-border">
+        <div className="h-full rounded-full bg-gradient-to-r from-accent/70 to-accent shadow-[0_0_8px_var(--accent)] transition-[width]" style={{ width: `${pct}%` }} />
       </div>
       {open && (
         <div className="max-h-[45dvh] overflow-y-auto border-t border-border py-3">
@@ -70,9 +70,9 @@ export function ExamProgressBar({
                   aria-label={lang === 'en'
                     ? `Question ${i + 1}${done ? ', answered' : ''}${isMarked ? ', flagged' : ''}`
                     : `${i + 1}번 문제${done ? ', 답함' : ''}${isMarked ? ', 마킹됨' : ''}`}
-                  className={cn('relative h-11 rounded text-xs font-mono tabular-nums transition',
-                    i === idx ? 'ring-2 ring-accent' : '',
-                    done ? 'bg-accent/15 text-fg' : 'bg-bg-subtle text-fg-faint hover:text-fg')}>
+                  className={cn('relative h-11 rounded-md text-xs font-mono tabular-nums shadow-sm transition hover:-translate-y-0.5 hover:shadow-md',
+                    i === idx ? 'ring-2 ring-accent ring-offset-1 ring-offset-bg' : '',
+                    done ? 'bg-gradient-to-br from-accent/20 to-accent/10 text-fg' : 'bg-bg-subtle text-fg-faint hover:text-fg')}>
                   {i + 1}
                   {isMarked && <Flag className="absolute -right-1 -top-1 h-2.5 w-2.5 text-warning" />}
                 </button>
@@ -86,7 +86,7 @@ export function ExamProgressBar({
           </div>
           {!isLast && (
             <button type="button" onClick={onSubmitEarly} disabled={submitting}
-              className="mt-3 w-full rounded-md border border-border-strong px-3 py-2 text-sm text-fg-muted transition hover:text-fg disabled:opacity-50">
+              className="mt-3 w-full rounded-lg border border-border-strong bg-bg-elevated px-3 py-2 text-sm text-fg-muted shadow-sm transition hover:-translate-y-0.5 hover:text-fg hover:shadow-md disabled:opacity-50">
               {lang === 'en' ? 'Submit Now' : '지금 제출하기'}
             </button>
           )}
