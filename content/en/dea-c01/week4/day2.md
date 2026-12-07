@@ -205,6 +205,8 @@ The example above used only `cast:string`, but there are four ways to resolve a 
 
 To use a different strategy per column, specify it like `specs=[("amount", "cast:double"), ("code", "project:string")]`. `choice="MATCH_CATALOG"` casts to the types defined in the Catalog table.
 
+![A mixed int and string amount column resolved by cast:string, make_cols, make_struct and project:int, with the resulting column shapes](/diagrams/dea-c01-w4-resolvechoice-four.svg)
+
 ## When Glue ETL Is Not the Answer
 
 | Clue | Choice | Reason |

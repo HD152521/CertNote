@@ -101,6 +101,8 @@ When creating a Role, you define two policies at once.
 
 > ⚠️ **Pitfall**: On the Pro exam, when a scenario says "**we need to let a third-party SaaS access our AWS account**," the answer is almost always **Cross-Account Role + ExternalId**. Creating an IAM User and handing out access keys is a wrong answer (access keys are static and hard to revoke). SaaS providers like Datadog, Snowflake, and Splunk all use this pattern.
 
+![Sequence where a third-party SaaS calls AssumeRole with an ExternalId, STS checks the trust policy, and returns temporary credentials](/diagrams/sap-c02-w1-sts-externalid-flow.svg)
+
 ## The Two Branches of Federation: SAML and OIDC
 
 Enterprises have their own identity systems (Active Directory, Okta, Azure AD). Rather than recreating these in AWS each time, you **federate** them.

@@ -102,6 +102,8 @@ Canary: "fixed rate → stability check → 100%" (two-stage). Linear: "gradual 
 
 > ⚠️ **Gotcha**: Lambda weights decide per invocation—"User A always V2" false. "This call 90% V1, 10% V2" true. Same user can hop V1 → V2 → V1, breaking session state / cache consistency. Need sticky user routing? API Gateway routes by user ID to separate aliases.
 
+![Canary10Percent5Minutes sends 10% to V2 for 5 minutes then 100%; Linear10PercentEvery1Minute adds 10% every minute and reaches 100% at 10 minutes.](/diagrams/en/soa-c02-w7-lambda-alias-shift.svg)
+
 ## ECS Blue-Green: Two Target Groups and Test Listener
 
 ECS Blue-Green leverages ALB's **two Target Groups + two Listeners**. Traffic switch = ALB listener rule change, no DNS TTL delay.

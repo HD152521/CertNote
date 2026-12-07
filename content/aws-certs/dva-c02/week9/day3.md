@@ -49,6 +49,8 @@ JWT(JSON Web Token)는 `Header.Payload.Signature` 세 부분을 점으로 이은
 
 > ⚠️ **함정**: API Gateway에 **Cognito Authorizer**를 붙이면 기본적으로 **ID Token**을 검증한다. 반면 HTTP API의 **JWT Authorizer**는 보통 **Access Token**을 검증하며 scope 기반 인가를 내장 지원한다. 시험에서 "REST API + Cognito Authorizer → ID Token", "HTTP API + JWT Authorizer → Access Token + scope"의 조합을 묻는다. 토큰 종류를 헷갈리면 검증이 실패한다.
 
+![ID·Access·Refresh 세 토큰의 담긴 정보와 기본 만료, 그리고 REST API와 HTTP API 권한 부여자가 검증하는 토큰의 대응](/diagrams/dva-c02-w9-cognito-three-tokens.svg)
+
 ## User Pool의 인증 흐름: 비밀번호를 네트워크에 안 흘리는 SRP
 
 User Pool은 여러 인증 흐름(Auth Flow)을 지원하는데, 그중 권장되는 `USER_SRP_AUTH`는 비밀번호를 네트워크로 전송하지 않는다.

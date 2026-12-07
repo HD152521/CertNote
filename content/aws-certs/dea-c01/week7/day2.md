@@ -108,6 +108,8 @@ SELECT order_id, amount FROM orders WHERE dt = '2026-06-26';
 
 > 💡 **관련 이론**: CSV 를 Parquet + 압축으로 바꾸면 "컬럼 프로젝션(필요한 컬럼만)", "압축(같은 타입 값이 모여 잘 줄어듦)", "통계 기반 건너뛰기"가 한꺼번에 적용된다. 그래서 포맷 변환은 Athena 비용 문제에서 가장 먼저 꺼내는 카드다. 파티션은 그다음, 쿼리 수정은 그 위에 얹는다.
 
+![하루치 두 컬럼 집계에서 CSV 파티션 없음은 모든 칸, CSV 날짜 파티션은 하루치 전체 컬럼, Parquet 날짜 파티션은 하루치 필요한 두 컬럼만 스캔하는 차이를 칸으로 보여 주는 그림](/diagrams/dea-c01-w7-athena-scan-grid.svg)
+
 ## CTAS 와 INSERT INTO
 
 **CTAS(CREATE TABLE AS SELECT)** 는 쿼리 결과를 새 S3 위치에 쓰고 테이블로 등록한다.

@@ -97,6 +97,8 @@ torch.save(model.state_dict(), os.path.join(args.model_dir, 'model.pth'))
 
 > ⚠️ **함정**: 모델을 아무 곳에나 저장하면 SageMaker가 S3로 올려주지 않는다. 반드시 `SM_MODEL_DIR`(컨테이너 안 `/opt/ml/model`)에 저장해야 학습 종료 시 자동으로 S3 출력 경로로 압축·업로드된다. 마찬가지로 학습 데이터는 `fit()`에 준 채널 이름과 `SM_CHANNEL_<채널명>` 환경 변수가 짝을 이룬다.
 
+![S3의 학습 데이터는 컨테이너의 /opt/ml/input/data/training(SM_CHANNEL_TRAINING)에 놓이고, train.py가 /opt/ml/model(SM_MODEL_DIR)에 저장한 모델이 model.tar.gz로 S3에 올라간다.](/diagrams/mla-c01-w5-container-paths.svg)
+
 ### 데이터 입력 모드 — 시작 지연을 좌우한다
 
 같은 스크립트라도 S3 데이터를 어떻게 읽어 오느냐로 시작 지연과 처리량이 달라진다.

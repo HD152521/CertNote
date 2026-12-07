@@ -18,6 +18,8 @@ Savings Plans come in two kinds, and this distinction is an exam regular. A **Co
 
 It also helps to know the discount application order. When the AWS billing engine applies discounts to hourly usage, it burns down commitments starting from the most specific — **RI → EC2 Instance SP → Compute SP → On-Demand**. The more specific the commitment, the narrower its applicable scope and thus the greater the "risk of being wasted," so it's filled first. Because of this priority, if you hold both RIs and SPs, the RI is consumed first and the SP catches the remaining usage.
 
+![Compute Savings Plans keep the discount across family, region, size and OS and also cover Fargate and Lambda, while EC2 Instance Savings Plans fix family and region and keep only size and OS flexible](/diagrams/saa-c03-w10-sp-coverage-matrix.svg)
+
 ## The Internal Mechanism by Which a Spot Instance Is Reclaimed in 2 Minutes
 
 Spot instances offer the dramatic price of up to 90% off, but in exchange AWS can **reclaim them at any time with 2 minutes' notice**. Understanding this "2 minutes" figure and the flow of the reclaim signal reveals the essence of Spot design.

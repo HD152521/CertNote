@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 238" width="760" height="238" role="img" aria-labelledby="hct hcd">
+<title id="hct">튜닝 비용을 줄이는 세 가지 방법</title>
+<desc id="hcd">튜닝 비용은 작업 수 곱하기 작업당 비용이며, 작업 수 축소, 조기 중지, Spot 으로 줄인다.</desc>
+<defs><marker id="hc6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="hcf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="hc8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="236" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="30">튜닝 비용은 곱셈으로 커진다</text>
+<rect x="20" y="46" width="220" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="130" y="70" text-anchor="middle">max_jobs</text>
+<text class="m" x="130" y="90" text-anchor="middle">총 학습 작업 수</text>
+<text class="t" x="265" y="82" text-anchor="middle">×</text>
+<rect x="290" y="46" width="220" height="56" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="400" y="70" text-anchor="middle">작업당 비용</text>
+<text class="m" x="400" y="90" text-anchor="middle">인스턴스 · 시간</text>
+<text class="t" x="535" y="82" text-anchor="middle">=</text>
+<rect x="560" y="46" width="180" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="650" y="80" text-anchor="middle" style="fill:#f0a35e">튜닝 총비용</text>
+<rect x="20" y="150" width="230" height="70" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="32" y="174" style="fill:#8ddb8c">작업 수 줄이기</text>
+<text class="m" x="32" y="196">범위를 좁히고 max_jobs를 줄인다</text>
+<rect x="270" y="150" width="230" height="70" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="282" y="174" style="fill:#8ddb8c">early_stopping_type</text>
+<text class="m" x="282" y="196">가망 없는 작업을 중간에 끊는다</text>
+<rect x="520" y="150" width="220" height="70" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="532" y="174" style="fill:#8ddb8c">Spot 학습</text>
+<text class="m" x="532" y="196">튜닝의 개별 학습에도 적용</text>
+<path d="M135 148V104" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#hc8ddb8c)"/>
+<path d="M385 148L395 104" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#hc8ddb8c)"/>
+<path d="M630 148L450 104" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#hc8ddb8c)"/>
+</svg>

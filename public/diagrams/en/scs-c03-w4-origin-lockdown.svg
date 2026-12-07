@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="tinlockdown dinlockdown">
+<title id="tinlockdown">Locking the origin to CloudFront only</title>
+<desc id="dinlockdown">Users reach the origin through CloudFront with a secret header; a direct attack on the origin is blocked by the prefix list and header check.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs><marker id="inlockdowng" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker><marker id="inlockdownr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker></defs>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="35" width="120" height="50" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="80" y="64" text-anchor="middle">Regular user</text>
+<rect x="20" y="150" width="120" height="50" rx="6" fill="#f47067" fill-opacity=".12" stroke="#f47067" stroke-opacity=".7" />
+<text class="t" x="80" y="179" text-anchor="middle">Attacker</text>
+<rect x="235" y="25" width="180" height="90" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="t" x="325" y="57" text-anchor="middle">CloudFront + WAF</text>
+<text class="m" x="325" y="74" text-anchor="middle">adds secret header</text>
+<text class="m" x="325" y="91" text-anchor="middle">X-Origin-Verify</text>
+<rect x="560" y="55" width="180" height="120" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
+<text class="t" x="650" y="102" text-anchor="middle">Origin ALB</text>
+<text class="m" x="650" y="119" text-anchor="middle">SG: CloudFront IPs only</text>
+<text class="m" x="650" y="136" text-anchor="middle">verifies the header</text>
+<line x1="140" y1="60" x2="235" y2="60" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#inlockdowng)"/>
+<line x1="415" y1="70" x2="560" y2="90" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#inlockdowng)"/>
+<line x1="140" y1="175" x2="560" y2="150" stroke="#f47067" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#inlockdownr)"/>
+<text class="s" x="350" y="187" text-anchor="middle">direct hit on origin DNS / IP</text>
+<text class="s" x="350" y="148" text-anchor="middle">blocked (network path + header)</text>
+<text class="m" x="380" y="232" text-anchor="middle">Hiding the origin name is only a supplement: it cannot be undone once it leaked into DNS or CT logs</text>
+<text class="m" x="380" y="252" text-anchor="middle">The real controls are two: prefix list narrows the network path, secret header authenticates the request</text>
+</svg>

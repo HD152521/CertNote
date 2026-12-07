@@ -84,6 +84,8 @@ There are two ways out. **T3 Unlimited mode** keeps bursting even when credits r
 
 > ⚠️ **Trap**: A T instance's baseline differs by size (5% for t3.nano, 20% for t3.medium, 40% for t3.xlarge, and so on). The principle is not "it's a T instance so slow is fine" but **steady load = no T**. If the exam asks "we put a production workload on t3 and performance drops sharply after a while," the answer is CPU credit exhaustion, and the fix is changing to the M/C family, not switching to Unlimited mode (because cost leaks).
 
+![Below baseline credits accrue, above it they are spent while bursting, and when they run out CPU is pinned at the baseline.](/diagrams/en/soa-c02-w11-t-credits.svg)
+
 ## EBS Is Also a Right Sizing Target - Non-Disruptive Conversion from gp2 to gp3
 
 Right Sizing is not applied only to instances. Compute Optimizer also analyzes **EBS volumes** and gives one of the most common recommendations: **converting gp2 → gp3**. This is an optimization that is close to free points on both the SOA exam and in practice.

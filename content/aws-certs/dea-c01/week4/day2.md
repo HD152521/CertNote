@@ -205,6 +205,8 @@ orders = glueContext.create_dynamic_frame.from_catalog(
 
 컬럼마다 다른 전략을 쓰려면 `specs=[("amount", "cast:double"), ("code", "project:string")]`처럼 지정한다. `choice="MATCH_CATALOG"`는 Catalog 테이블에 정의된 타입에 맞춰 캐스팅한다.
 
+![int 와 string 이 섞인 amount 열을 cast:string, make_cols, make_struct, project:int 로 풀면 각각 문자열 열, 타입별 두 열, 구조체 열, int 값만 남은 열이 되는 결과](/diagrams/dea-c01-w4-resolvechoice-four.svg)
+
 ## Glue ETL이 답이 아닐 때
 
 | 단서 | 선택 | 이유 |

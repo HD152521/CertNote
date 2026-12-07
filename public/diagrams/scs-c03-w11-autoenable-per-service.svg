@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 212" width="760" height="212" role="img" aria-labelledby="tperservice dperservice">
+<title id="tperservice">자동 등록은 서비스마다 따로 켜야 한다</title>
+<desc id="dperservice">위임 관리자에서 GuardDuty, Security Hub, Config 의 자동 등록을 각각 켜야 하며, 하나를 빠뜨리면 그 서비스만 신규 계정에서 꺼진 채 남는다.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs><marker id="perserviceg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker><marker id="perserviceo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker></defs>
+<rect x="1" y="1" width="758" height="210" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="55" width="200" height="90" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="t" x="120" y="95.5" text-anchor="middle">위임 관리자</text>
+<text class="m" x="120" y="112.5" text-anchor="middle">서비스마다 auto-enable</text>
+<rect x="300" y="20" width="150" height="36" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="375" y="42" text-anchor="middle">GuardDuty</text>
+<rect x="300" y="74" width="150" height="36" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="375" y="96" text-anchor="middle">Security Hub</text>
+<rect x="300" y="128" width="150" height="36" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="375" y="150" text-anchor="middle">Config</text>
+<line x1="220" y1="85" x2="300" y2="38" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#perserviceg)"/>
+<line x1="220" y1="100" x2="300" y2="92" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#perserviceg)"/>
+<line x1="220" y1="115" x2="300" y2="146" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#perserviceo)"/>
+<rect x="530" y="20" width="210" height="36" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
+<text class="m" x="635" y="42" text-anchor="middle">신규 계정: 자동 활성화</text>
+<rect x="530" y="74" width="210" height="36" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
+<text class="m" x="635" y="96" text-anchor="middle">신규 계정: 자동 활성화</text>
+<rect x="530" y="128" width="210" height="36" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="m" x="635" y="150" text-anchor="middle">신규 계정: 조용히 꺼진 채</text>
+<line x1="450" y1="38" x2="530" y2="38" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#perserviceg)"/>
+<line x1="450" y1="92" x2="530" y2="92" stroke="#8ddb8c" stroke-width="1.5" marker-end="url(#perserviceg)"/>
+<line x1="450" y1="146" x2="530" y2="146" stroke="#f0a35e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#perserviceo)"/>
+<text class="m" x="380" y="192" text-anchor="middle">예시: 세 번째 스위치만 빠뜨리면 그 서비스만 신규 계정에서 꺼진 채 남는다</text>
+</svg>

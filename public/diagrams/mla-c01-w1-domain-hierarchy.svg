@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dmt dmd">
+<title id="dmt">Studio 도메인과 사용자 프로필 구조</title>
+<desc id="dmd">도메인이 VPC·인증·EFS를 묶고, 그 안의 사용자 프로필은 각자 IAM 역할을 가지며 공유 스페이스에서 협업한다.</desc>
+<defs><marker id="dm6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="dmf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="dm8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="24" width="720" height="232" rx="6" fill="#22272e" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="36" y="50" style="fill:#6cb6ff">Domain</text>
+<text class="m" x="110" y="50">조직·팀 단위 경계</text>
+<rect x="36" y="64" width="688" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="380" y="85" text-anchor="middle" style="fill:#8ddb8c">공유: VPC · 인증 방식 · EFS 스토리지 · 기본 설정</text>
+<rect x="36" y="114" width="224" height="128" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="48" y="140" style="fill:#f0a35e">User Profile</text>
+<text class="t" x="48" y="164">data-scientist-kim</text>
+<text class="m" x="48" y="190">IAM 역할 A: 학습 권한</text>
+<rect x="268" y="114" width="224" height="128" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="280" y="140" style="fill:#f0a35e">User Profile</text>
+<text class="t" x="280" y="164">ml-engineer-lee</text>
+<text class="m" x="280" y="190">IAM 역할 B: 학습 + 배포</text>
+<rect x="500" y="114" width="224" height="128" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="512" y="140" style="fill:#6cb6ff">Shared Space</text>
+<text class="t" x="512" y="164">team-collab</text>
+<text class="m" x="512" y="190">여러 사용자가 함께 쓰는 공간</text>
+<text class="m" x="48" y="228">홈 디렉터리 · 개인 설정</text>
+<text class="m" x="280" y="228">홈 디렉터리 · 개인 설정</text>
+<text class="m" x="36" y="280">도메인 네트워크 모드: VPC only(인터넷 차단, PrivateLink) 또는 Public internet</text>
+</svg>

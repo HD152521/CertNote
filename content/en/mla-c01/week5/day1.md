@@ -97,6 +97,8 @@ torch.save(model.state_dict(), os.path.join(args.model_dir, 'model.pth'))
 
 > ⚠️ **Pitfall**: If you save the model anywhere else, SageMaker will not upload it to S3. You must save it to `SM_MODEL_DIR` (`/opt/ml/model` inside the container) so that it is automatically compressed and uploaded to the S3 output path when training ends. Likewise, the channel name given to `fit()` and the `SM_CHANNEL_<channel name>` environment variable are paired with each other for the training data.
 
+![Training data from S3 lands in /opt/ml/input/data/training (SM_CHANNEL_TRAINING), and the model train.py saves to /opt/ml/model (SM_MODEL_DIR) is uploaded to S3 as model.tar.gz.](/diagrams/mla-c01-w5-container-paths.svg)
+
 ### Data Input Modes — They Decide the Start-Up Delay
 
 Even with the same script, how the S3 data is read in changes the start-up delay and throughput.

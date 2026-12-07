@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-labelledby="t12a d12a">
+<title id="t12a">Three EC2 failure types and the matching recovery</title>
+<desc id="d12a">An application hang with a live OS is caught by the ELB health check and the Auto Scaling group replaces the instance. A host hardware failure raises StatusCheckFailed_System, a CloudWatch alarm over consecutive periods triggers ec2:recover, which keeps instance ID, ENI, IP and EBS. A failure inside the instance raises StatusCheckFailed_Instance, which recover does not fix; reboot or replace is the answer.</desc>
+<defs>
+<marker id="a12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a12a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="282" rx="8"/>
+<rect class="box" x="20" y="20" width="165" height="72" rx="6" stroke="#444c56"/>
+<text class="t" x="102" y="50" text-anchor="middle">App hung</text>
+<text class="m" x="102" y="70" text-anchor="middle">OS up, app dead</text>
+<rect class="box" x="205" y="20" width="175" height="72" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="292" y="50" text-anchor="middle">ELB health check</text>
+<text class="m" x="292" y="70" text-anchor="middle">HTTP 200 expected</text>
+<path class="go" d="M380 56H403"/>
+<rect class="box" x="405" y="20" width="150" height="72" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="480" y="50" text-anchor="middle">ASG: unhealthy</text>
+<text class="m" x="480" y="70" text-anchor="middle">after grace period</text>
+<path class="go" d="M555 56H578"/>
+<rect class="box" x="580" y="20" width="160" height="72" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="660" y="50" text-anchor="middle">Replace instance</text>
+<text class="m" x="660" y="70" text-anchor="middle">terminate + launch</text>
+<rect class="box" x="20" y="106" width="165" height="72" rx="6" stroke="#444c56"/>
+<text class="t" x="102" y="136" text-anchor="middle">Host fails</text>
+<text class="m" x="102" y="156" text-anchor="middle">AWS hardware, network</text>
+<rect class="box" x="205" y="106" width="175" height="72" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="292" y="136" text-anchor="middle">System check fail</text>
+<text class="m" x="292" y="156" text-anchor="middle">StatusCheckFailed_System</text>
+<path class="go" d="M380 142H403"/>
+<rect class="box" x="405" y="106" width="150" height="72" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="480" y="136" text-anchor="middle">Alarm</text>
+<text class="m" x="480" y="156" text-anchor="middle">2 periods in a row</text>
+<path class="go" d="M555 142H578"/>
+<rect class="box" x="580" y="106" width="160" height="72" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="660" y="136" text-anchor="middle">ec2:recover</text>
+<text class="m" x="660" y="156" text-anchor="middle">same ID, ENI, IP, EBS</text>
+<rect class="box" x="20" y="192" width="165" height="72" rx="6" stroke="#444c56"/>
+<text class="t" x="102" y="222" text-anchor="middle">Inside instance</text>
+<text class="m" x="102" y="242" text-anchor="middle">OS / app / config</text>
+<rect class="box" x="205" y="192" width="175" height="72" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="292" y="222" text-anchor="middle">Instance check</text>
+<text class="m" x="292" y="242" text-anchor="middle">StatusCheckFailed_Instance</text>
+<path class="go" d="M380 228H403"/>
+<rect class="box" x="405" y="192" width="150" height="72" rx="6" stroke="#f0a35e"/>
+<text class="t" x="480" y="222" text-anchor="middle">recover: no help</text>
+<text class="m" x="480" y="242" text-anchor="middle">not a host problem</text>
+<path class="go" d="M555 228H578"/>
+<rect class="box" x="580" y="192" width="160" height="72" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="660" y="222" text-anchor="middle">Reboot / replace</text>
+<text class="m" x="660" y="242" text-anchor="middle">the right answer</text>
+</svg>

@@ -61,6 +61,8 @@ Stop Condition은 안전 공학의 **자동 안전 정지(fail-safe / dead-man's
 
 DRS의 강점은 **블록 레벨 연속 복제 + 반복 가능한 Drill**이다. DR 사이트를 실제로 띄워 테스트(drill)한 뒤 다시 대기 상태로 돌릴 수 있어, "DR이 실제로 작동하는가"를 production에 영향 없이 정기 검증할 수 있다. 또 DRS는 복제된 데이터를 평소엔 저렴한 staging 영역에 보관하다가 페일오버 시점에만 실제 인스턴스로 변환(convert)하므로, Pilot Light에 가까운 비용 효율을 가진다. 시험에서 "온프레 + AWS 지속 DR + 정기 drill"은 DRS, "온프레 → AWS 영구 이전"은 MGN으로 정확히 갈린다.
 
+![MGN은 복제·테스트·한 번의 컷오버 후 소스를 폐기하고 DRS는 상시 복제와 반복 가능한 드릴로 장애 시에만 인스턴스를 띄우는 흐름 비교](/diagrams/sap-c02-w14-mgn-vs-drs-flow.svg)
+
 ## Route 53 ARC — Failover의 정밀 통제
 
 자동 Health Check 기반 페일오버는 빠르지만, 미션 크리티컬 시스템에서는 **false positive(일시적 네트워크 흔들림을 장애로 오판)로 인한 불필요한 페일오버**가 더 위험할 수 있다. **Route 53 Application Recovery Controller(ARC)**는 이 통제를 정밀화한다.

@@ -103,6 +103,8 @@ SELECT COUNT(DISTINCT MGR) AS M1, COUNT(MGR) AS M2 FROM EMP;
 - MGR 값은 7902·7698·7839·7566·7782·7788 여섯 가지다. KING 의 NULL 은 종류로도 세지 않는다.
 - `COUNT(DISTINCT 열)`은 "중복 제거 후 개수"이고, 그 전에 NULL 부터 걸러진다.
 
+![EMP 14행에서 COUNT(*)는 14, COUNT(COMM)은 NULL을 뺀 4, COUNT(MGR)은 13, COUNT(DISTINCT JOB)은 서로 다른 직무 5를 센다.](/diagrams/sqld-w4-count-faces.svg)
+
 ## 집계 함수는 NULL 을 건너뛴다
 
 `COUNT(*)`를 뺀 모든 집계 함수는 **NULL 인 행을 아예 없는 것처럼** 다룬다. 이 성질이 평균에서 결과를 바꾼다.

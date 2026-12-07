@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="ift ifd">
+<title id="ift">Input format by built-in algorithm</title>
+<desc id="ifd">XGBoost takes CSV or libsvm, many algorithms prefer RecordIO-protobuf, DeepAR uses JSON Lines, BlazingText uses text, and Image Classification uses RecordIO or image files.</desc>
+<defs><marker id="if6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="iff0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="if8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="338" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="m" x="291" y="59" text-anchor="middle">CSV</text>
+<text class="m" x="373" y="52" text-anchor="middle">RecordIO-</text>
+<text class="m" x="373" y="66" text-anchor="middle">protobuf</text>
+<text class="m" x="455" y="59" text-anchor="middle">libsvm</text>
+<text class="m" x="537" y="59" text-anchor="middle">JSON Lines</text>
+<text class="m" x="619" y="59" text-anchor="middle">text</text>
+<text class="m" x="701" y="52" text-anchor="middle">image +</text>
+<text class="m" x="701" y="66" text-anchor="middle">list</text>
+<rect x="20" y="76" width="225" height="26" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="30" y="94">XGBoost</text>
+<circle cx="291" cy="89" r="7" fill="#6cb6ff"/>
+<circle cx="455" cy="89" r="7" fill="#6cb6ff"/>
+<rect x="20" y="108" width="225" height="26" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="30" y="126">Linear Learner</text>
+<circle cx="291" cy="121" r="6" fill="none" stroke="#768390" stroke-width="1.5"/>
+<circle cx="373" cy="121" r="7" fill="#6cb6ff"/>
+<rect x="20" y="140" width="225" height="26" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="30" y="158">K-Means / PCA</text>
+<circle cx="291" cy="153" r="6" fill="none" stroke="#768390" stroke-width="1.5"/>
+<circle cx="373" cy="153" r="7" fill="#6cb6ff"/>
+<rect x="20" y="172" width="225" height="26" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="30" y="190">Factorization Machines</text>
+<circle cx="373" cy="185" r="7" fill="#6cb6ff"/>
+<rect x="20" y="204" width="225" height="26" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="30" y="222">DeepAR</text>
+<circle cx="537" cy="217" r="7" fill="#6cb6ff"/>
+<rect x="20" y="236" width="225" height="26" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="30" y="254">BlazingText</text>
+<circle cx="619" cy="249" r="7" fill="#6cb6ff"/>
+<rect x="20" y="268" width="225" height="26" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="30" y="286">Image Classification</text>
+<circle cx="373" cy="281" r="7" fill="#6cb6ff"/>
+<circle cx="701" cy="281" r="7" fill="#6cb6ff"/>
+<circle cx="30" cy="318" r="6" fill="#6cb6ff"/>
+<text class="m" x="44" y="322">main format</text>
+<circle cx="170" cy="318" r="5.5" fill="none" stroke="#768390" stroke-width="1.5"/>
+<text class="m" x="184" y="322">also supported</text>
+<text class="m" x="300" y="322">XGBoost CSV: label in first column, no header · BlazingText: __label__ prefix</text>
+<text class="t" x="20" y="30">Input format by algorithm</text>
+</svg>

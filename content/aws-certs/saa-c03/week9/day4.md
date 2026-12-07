@@ -30,6 +30,8 @@ X-Ray의 가장 강력한 출력물은 **Service Map**이다. 수집된 트레�
 
 X-Ray의 신형 통합인 **CloudWatch Application Signals**는 트레이싱을 한 단계 위로 끌어올린다. 기존 X-Ray가 "이 트레이스가 왜 느렸나"라는 개별 진단이라면, Application Signals는 OTel 계측에서 자동으로 SLI(지연·에러율·처리량)를 뽑아 SLO(예: "p99 지연 < 300ms를 99.9% 충족") 추적까지 해준다. 즉 트레이스라는 raw 데이터에서 서비스 수준 목표라는 경영 지표를 자동 생성한다. SAA에서 "SLO를 자동으로 추적하고 위반 시 경보"라는 최신 시나리오의 정답 신호다.
 
+![X-Ray SDK로 계측한 앱은 UDP로 로컬 데몬에 보내고 데몬이 배치로 X-Ray에 올리며, Lambda는 데몬이 내장돼 있고, OpenTelemetry는 ADOT를 거친다](/diagrams/saa-c03-w9-xray-delivery-path.svg)
+
 ## 모든 요청을 추적하지 않는 이유 — 샘플링의 통계학
 
 X-Ray는 기본적으로 들어오는 모든 요청을 추적하지 않는다. 기본 샘플링 규칙은 "초당 첫 1개 요청 + 그 외 요청의 5%"다. 처음 보면 인색해 보이지만, 여기엔 비용과 통계 양쪽의 합리가 있다.

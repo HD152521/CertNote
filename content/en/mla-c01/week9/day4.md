@@ -108,6 +108,8 @@ tuner = HyperparameterTuner(
 - You can also apply Spot to each individual training job in tuning (if you set it on the Estimator, tuning follows that setting).
 - Detecting by rule that training is diverging or heading toward overfitting and **automatically stopping the job** is also a mechanism to cut waste (Debugger rules).
 
+![Tuning cost is the number of jobs times the cost per job, and it shrinks with a lower max_jobs, early_stopping_type, and Spot training.](/diagrams/en/mla-c01-w9-tuning-cost-levers.svg)
+
 ## Eliminating Idle Cost with Inference Options
 
 The big picture of inference cost is "eliminating the always-on cost of periods with zero traffic" (connected to the Week 6 review).

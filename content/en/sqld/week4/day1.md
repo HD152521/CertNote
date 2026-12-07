@@ -103,6 +103,8 @@ SELECT COUNT(DISTINCT MGR) AS M1, COUNT(MGR) AS M2 FROM EMP;
 - The MGR values are six distinct ones: 7902, 7698, 7839, 7566, 7782, and 7788. KING's NULL is not counted as a kind of value either.
 - `COUNT(DISTINCT column)` is "the count after removing duplicates", and NULL is filtered out before that.
 
+![On the 14-row EMP table, COUNT(*) gives 14, COUNT(COMM) gives 4 after skipping NULL, COUNT(MGR) gives 13, and COUNT(DISTINCT JOB) gives 5 distinct jobs.](/diagrams/sqld-w4-count-faces.svg)
+
 ## Aggregate Functions Skip NULL
 
 Every aggregate function except `COUNT(*)` treats **rows with NULL as if they did not exist**. This property changes the result of an average.

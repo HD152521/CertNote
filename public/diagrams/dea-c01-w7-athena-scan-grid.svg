@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tw7scan dw7scan">
+<title id="tw7scan">Which cells Athena scans for one-day, two-column query</title>
+<desc id="dw7scan">CSV without partitions scans every cell. CSV with a date partition scans one day but all columns. Parquet with a date partition scans one day and only the two needed columns.</desc>
+<defs><marker id="aw7scan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.on,.off{width:26px;height:20px;rx:3px;stroke-width:1}.on{fill:#f0a35e;stroke:#f0a35e}.off{fill:#22272e;stroke:#444c56}</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<text class="m" x="380" y="30" text-anchor="middle">Query: aggregate 2 columns (A, C) for one day (dt=2)</text>
+<rect class="box" x="20" y="44" width="230" height="220" rx="6" stroke="#444c56"/>
+<text class="t" x="135" y="68" text-anchor="middle">CSV + no partition</text>
+<text class="m" x="79" y="98" text-anchor="middle">A</text>
+<text class="m" x="109" y="98" text-anchor="middle">B</text>
+<text class="m" x="139" y="98" text-anchor="middle">C</text>
+<text class="m" x="169" y="98" text-anchor="middle">D</text>
+<text class="m" x="199" y="98" text-anchor="middle">E</text>
+<text class="m" x="54" y="119" text-anchor="end">dt=1</text>
+<rect class="on" x="66" y="104"/>
+<rect class="on" x="96" y="104"/>
+<rect class="on" x="126" y="104"/>
+<rect class="on" x="156" y="104"/>
+<rect class="on" x="186" y="104"/>
+<text class="m" x="54" y="143" text-anchor="end">dt=2</text>
+<rect class="on" x="66" y="128"/>
+<rect class="on" x="96" y="128"/>
+<rect class="on" x="126" y="128"/>
+<rect class="on" x="156" y="128"/>
+<rect class="on" x="186" y="128"/>
+<text class="m" x="54" y="167" text-anchor="end">dt=3</text>
+<rect class="on" x="66" y="152"/>
+<rect class="on" x="96" y="152"/>
+<rect class="on" x="126" y="152"/>
+<rect class="on" x="156" y="152"/>
+<rect class="on" x="186" y="152"/>
+<text class="m" x="54" y="191" text-anchor="end">dt=4</text>
+<rect class="on" x="66" y="176"/>
+<rect class="on" x="96" y="176"/>
+<rect class="on" x="126" y="176"/>
+<rect class="on" x="156" y="176"/>
+<rect class="on" x="186" y="176"/>
+<text class="m" x="135" y="224" text-anchor="middle">all cells scanned</text>
+<text class="t" x="135" y="244" text-anchor="middle" style="fill:#f0a35e">most bytes</text>
+<rect class="box" x="270" y="44" width="230" height="220" rx="6" stroke="#444c56"/>
+<text class="t" x="385" y="68" text-anchor="middle">CSV + date partition</text>
+<text class="m" x="329" y="98" text-anchor="middle">A</text>
+<text class="m" x="359" y="98" text-anchor="middle">B</text>
+<text class="m" x="389" y="98" text-anchor="middle">C</text>
+<text class="m" x="419" y="98" text-anchor="middle">D</text>
+<text class="m" x="449" y="98" text-anchor="middle">E</text>
+<text class="m" x="304" y="119" text-anchor="end">dt=1</text>
+<rect class="off" x="316" y="104"/>
+<rect class="off" x="346" y="104"/>
+<rect class="off" x="376" y="104"/>
+<rect class="off" x="406" y="104"/>
+<rect class="off" x="436" y="104"/>
+<text class="m" x="304" y="143" text-anchor="end">dt=2</text>
+<rect class="on" x="316" y="128"/>
+<rect class="on" x="346" y="128"/>
+<rect class="on" x="376" y="128"/>
+<rect class="on" x="406" y="128"/>
+<rect class="on" x="436" y="128"/>
+<text class="m" x="304" y="167" text-anchor="end">dt=3</text>
+<rect class="off" x="316" y="152"/>
+<rect class="off" x="346" y="152"/>
+<rect class="off" x="376" y="152"/>
+<rect class="off" x="406" y="152"/>
+<rect class="off" x="436" y="152"/>
+<text class="m" x="304" y="191" text-anchor="end">dt=4</text>
+<rect class="off" x="316" y="176"/>
+<rect class="off" x="346" y="176"/>
+<rect class="off" x="376" y="176"/>
+<rect class="off" x="406" y="176"/>
+<rect class="off" x="436" y="176"/>
+<text class="m" x="385" y="224" text-anchor="middle">1 day, all columns</text>
+<text class="t" x="385" y="244" text-anchor="middle" style="fill:#6cb6ff">fewer bytes</text>
+<rect class="box" x="520" y="44" width="230" height="220" rx="6" stroke="#444c56"/>
+<text class="t" x="635" y="68" text-anchor="middle">Parquet + date partition</text>
+<text class="m" x="579" y="98" text-anchor="middle">A</text>
+<text class="m" x="609" y="98" text-anchor="middle">B</text>
+<text class="m" x="639" y="98" text-anchor="middle">C</text>
+<text class="m" x="669" y="98" text-anchor="middle">D</text>
+<text class="m" x="699" y="98" text-anchor="middle">E</text>
+<text class="m" x="554" y="119" text-anchor="end">dt=1</text>
+<rect class="off" x="566" y="104"/>
+<rect class="off" x="596" y="104"/>
+<rect class="off" x="626" y="104"/>
+<rect class="off" x="656" y="104"/>
+<rect class="off" x="686" y="104"/>
+<text class="m" x="554" y="143" text-anchor="end">dt=2</text>
+<rect class="on" x="566" y="128"/>
+<rect class="off" x="596" y="128"/>
+<rect class="on" x="626" y="128"/>
+<rect class="off" x="656" y="128"/>
+<rect class="off" x="686" y="128"/>
+<text class="m" x="554" y="167" text-anchor="end">dt=3</text>
+<rect class="off" x="566" y="152"/>
+<rect class="off" x="596" y="152"/>
+<rect class="off" x="626" y="152"/>
+<rect class="off" x="656" y="152"/>
+<rect class="off" x="686" y="152"/>
+<text class="m" x="554" y="191" text-anchor="end">dt=4</text>
+<rect class="off" x="566" y="176"/>
+<rect class="off" x="596" y="176"/>
+<rect class="off" x="626" y="176"/>
+<rect class="off" x="656" y="176"/>
+<rect class="off" x="686" y="176"/>
+<text class="m" x="635" y="224" text-anchor="middle">1 day, 2 columns only</text>
+<text class="t" x="635" y="244" text-anchor="middle" style="fill:#8ddb8c">fewest bytes</text>
+<rect x="20" y="276" width="14" height="10" rx="2" fill="#f0a35e"/>
+<text class="m" x="42" y="285" text-anchor="start">= bytes scanned (what Athena bills)</text>
+</svg>

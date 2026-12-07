@@ -232,6 +232,8 @@ LOCAL 모드는 다시 세 가지 하위 옵션이 있다.
 
 LOCAL 캐시는 "같은 빌드 호스트가 재할당될 때만" 작동하는데, CodeBuild는 빌드 종료 후 호스트를 일정 시간 warm pool에 유지하다 재사용한다. 즉 빌드가 자주 발생하는 프로젝트는 LOCAL 캐시 hit율이 높고, 한가한 프로젝트는 거의 매번 miss다. 24/7 production CI/CD에는 LOCAL이 충분하지만, 야간/주말에만 도는 빌드라면 S3 캐시가 더 안정적이다.
 
+![NO_CACHE, 빌드 호스트에 저장하는 LOCAL, S3 버킷에 저장하는 세 가지 CodeBuild 캐시 모드와 LOCAL의 하위 옵션](/diagrams/dva-c02-w8-codebuild-cache-modes.svg)
+
 ## CodeCommit Triggers vs Notifications
 
 CodeCommit에서 이벤트가 발생했을 때 알리는 방법은 두 가지다.

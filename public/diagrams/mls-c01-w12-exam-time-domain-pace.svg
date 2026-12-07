@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="tmlspace dmlspace">
+<title id="tmlspace">MLS-C01 시험 시간과 도메인별 페이스</title>
+<desc id="dmlspace">180분은 1패스 130분, 2패스 약 40분, 마지막 10분으로 나눈다. 도메인 비중은 데이터 엔지니어링 20%, EDA 24%, 모델링 36%, 운영 20%이며 모델링에 시간을 몰아준다.</desc>
+<defs><marker id="amlspace" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
+<text class="m" x="20" y="30" text-anchor="start">180분 배분</text>
+<rect x="20" y="42" width="520.0" height="40" rx="5" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="280" y="60" text-anchor="middle" style="fill:#6cb6ff">1패스 130분</text>
+<text class="m" x="280" y="75" text-anchor="middle">65문항 x 약 2분, 헷갈리면 즉답 + 플래그</text>
+<rect x="540" y="42" width="160.0" height="40" rx="5" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="620" y="60" text-anchor="middle" style="fill:#f0a35e">2패스 약 40분</text>
+<text class="m" x="620" y="75" text-anchor="middle">플래그 재검토</text>
+<rect x="700" y="42" width="40.0" height="40" rx="5" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="m" x="740" y="102" text-anchor="end">마지막 10분: 마킹 누락 확인</text>
+<text class="m" x="20" y="138" text-anchor="start">도메인 비중 · 환산 문항 · 권장 페이스</text>
+<text class="t" x="20" y="174" text-anchor="start">1. 데이터 엔지니어링</text>
+<rect x="210" y="156" width="160" height="26" rx="4" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="380" y="175" text-anchor="start" style="fill:#6cb6ff">20%</text>
+<text class="m" x="422" y="175" text-anchor="start">약 13문항 · 1~1.5분</text>
+<text class="t" x="20" y="220" text-anchor="start">2. 탐색적 데이터 분석</text>
+<rect x="210" y="202" width="192" height="26" rx="4" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="412" y="221" text-anchor="start" style="fill:#6cb6ff">24%</text>
+<text class="m" x="454" y="221" text-anchor="start">약 16문항 · 1.5~2분</text>
+<text class="t" x="20" y="266" text-anchor="start">3. 모델링</text>
+<rect x="210" y="248" width="288" height="26" rx="4" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="508" y="267" text-anchor="start" style="fill:#f0a35e">36%</text>
+<text class="m" x="550" y="267" text-anchor="start">약 23문항 · 2~3분</text>
+<text class="t" x="20" y="312" text-anchor="start">4. ML 구현 및 운영</text>
+<rect x="210" y="294" width="160" height="26" rx="4" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="380" y="313" text-anchor="start" style="fill:#6cb6ff">20%</text>
+<text class="m" x="422" y="313" text-anchor="start">약 13문항 · 1.5~2분</text>
+</svg>

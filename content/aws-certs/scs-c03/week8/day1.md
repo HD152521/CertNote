@@ -325,6 +325,8 @@ aws cloudwatch put-metric-alarm \
 
 이 알람에서만은 `defaultValue`를 **설정하지 않는다.** 이유가 중요하다 — `defaultValue=0`을 주면 로그가 끊겨도 0이라는 데이터포인트가 계속 생성되어, 결측이 발생하지 않고 따라서 `breaching`이 절대 트리거되지 않는다. 다만 이 경우 `LessThanThreshold 1`이 대신 발동하므로 결과적으로는 잡힌다. 두 경로를 다 열어 두려면 결측 처리를 `breaching`으로 두고 `defaultValue`는 생략하는 조합이 안전하다. **다른 모든 알람과 정확히 반대의 설정**이라는 점이 이 알람의 정체성이다.
 
+![이벤트 탐지에는 notBreaching, 로그 생존 확인에는 breaching 을 쓰고, 카운트 기반 탐지는 Sum 통계를 쓴다.](/diagrams/scs-c03-w8-missing-data-choice.svg)
+
 ### N of M: 오탐과 놓침 사이의 눈금
 
 `--evaluation-periods M`과 `--datapoints-to-alarm N`의 조합이 알람의 성격을 결정한다.

@@ -392,6 +392,8 @@ The moment you turn automatic remediation on, it becomes *a new cause of operati
 
 The criterion when designing automatic response is "is this action **reversible**?" Reversible actions (disabling an access key, swapping in an isolation SG, creating a snapshot, invalidating a session) are safe to automate — even if it is a false positive, they are recovered within minutes. For irreversible actions (terminating an instance, deleting a user, deleting a resource), automating means a single false positive is an outage. That is why mature organizations split them: **reversible actions are automatic, irreversible actions go through an approval gate** (a Step Functions wait state + approval callback). One more thing — for the automated-response Lambda to act in member accounts, a *cross-account response role* must be deployed in each account beforehand, and that role is very powerful. The standard is to narrow its trust policy to a specific Lambda execution role in the security account and block deletion and modification of that role with an SCP. **Because the response role is itself the highest-privilege channel, the security of response automation becomes the ceiling of the whole organization's security.**
 
+![Auto-enable is set separately for GuardDuty, Security Hub and Config in the delegated admin; skipping one leaves only that service off in new accounts.](/diagrams/en/scs-c03-w11-autoenable-per-service.svg)
+
 ## Pitfall Summary
 
 - Firewall Manager works only when *Config is enabled*. Without Config, compliance evaluation and remediation are impossible.

@@ -242,6 +242,8 @@ S3 SSE-KMS는 객체별 암호화 컨텍스트로 버킷 ARN과 객체 키를 �
 
 반대로 "테넌트별로 *암호학적* 격리와 개별 crypto-shredding(특정 테넌트만 데이터를 즉시 파기)이 요구된다"면 컨텍스트만으로는 부족하다. 컨텍스트 격리는 *정책이 강제하는 논리적 격리*라서, 키를 쓸 수 있는 관리자는 컨텍스트를 바꿔가며 모두 풀 수 있다. "테넌트 하나를 삭제하면 그 데이터가 즉시 복호화 불가여야 한다"는 요구가 있으면 테넌트별 키가 정답이다. 요구 문장에서 *격리 수준*과 *파기 단위*를 구분해 읽어야 한다.
 
+![tenant=acme 컨텍스트로 암호화한 암호문은 같은 컨텍스트로만 복호화되고, 다르면 InvalidCiphertextException 이 난다. 컨텍스트는 평문으로 CloudTrail 에 남는다.](/diagrams/scs-c03-w5-encryption-context.svg)
+
 ## S3 버킷 키(Bucket Key): KMS 호출 비용 최적화
 
 S3 SSE-KMS에서 객체마다 `GenerateDataKey`/`Decrypt`를 호출하면 KMS API 비용과 요청 한도가 부담이다. **S3 Bucket Key**를 켜면 S3가 버킷 수준에서 단기 버킷 키를 받아 그것으로 다수 객체의 데이터 키를 로컬 파생한다. KMS API 호출이 최대 99% 줄어 비용·throttling을 완화한다.

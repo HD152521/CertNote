@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="act acd">
+<title id="act">Three ways to classify attributes</title>
+<desc id="acd">Classification by nature (basic, designed, derived), by composition (PK, FK, regular), and by splittability and number of values.</desc>
+<defs><marker id="ac6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="acf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="ac8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="30">An attribute is classified three ways, by three criteria</text>
+<rect x="15" y="48" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="85" y="87" text-anchor="middle" style="fill:#6cb6ff">By nature</text>
+<rect x="170" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="180" y="74">Basic</text>
+<text class="m" x="180" y="98">Product name, order date</text>
+<rect x="366" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="376" y="74">Designed</text>
+<text class="m" x="376" y="98">Status code, serial no.</text>
+<rect x="562" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="572" y="74">Derived</text>
+<text class="m" x="572" y="98">Order total (computed)</text>
+<rect x="15" y="132" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="85" y="171" text-anchor="middle" style="fill:#6cb6ff">By composition</text>
+<rect x="170" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="180" y="158">PK</text>
+<text class="m" x="180" y="182">Order no.</text>
+<rect x="366" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="376" y="158">FK</text>
+<text class="m" x="376" y="182">Customer ID (from Customer)</text>
+<rect x="562" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="572" y="158">Regular</text>
+<text class="m" x="572" y="182">Address, payment amount</text>
+<rect x="15" y="216" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="85" y="255" text-anchor="middle" style="fill:#6cb6ff">Split / values</text>
+<rect x="170" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="180" y="242">Simple · Composite</text>
+<text class="m" x="180" y="266">Quantity / address parts</text>
+<rect x="366" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="376" y="242">Single-valued</text>
+<text class="m" x="376" y="266">Date of birth</text>
+<rect x="562" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="572" y="242">Multi-valued</text>
+<text class="m" x="572" y="266">Many addresses → own entity</text>
+</svg>

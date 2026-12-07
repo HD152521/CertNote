@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" width="760" height="255" role="img" aria-labelledby="tvszonename dvszonename">
+<title id="tvszonename">ZoneName 은 계정마다 다르고 ZoneId 는 같다</title>
+<desc id="dvszonename">같은 ap-northeast-2a 라도 계정에 따라 다른 물리 AZ 에 대응될 수 있어서, 계정 간 AZ 를 맞출 때는 ZoneId 로 비교한다.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs><marker id="vszonenamem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker><marker id="vszonenameo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker></defs>
+<rect x="1" y="1" width="758" height="253" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="100" y="30" text-anchor="middle">우리 계정</text>
+<text class="t" x="660" y="30" text-anchor="middle">협력사 계정(예시)</text>
+<text class="t" x="380" y="30" text-anchor="middle">물리 AZ (ZoneId)</text>
+<rect x="20" y="50" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="100" y="71" text-anchor="middle">ap-northeast-2a</text>
+<rect x="20" y="100" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="100" y="121" text-anchor="middle">ap-northeast-2b</text>
+<rect x="20" y="150" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="100" y="171" text-anchor="middle">ap-northeast-2c</text>
+<rect x="300" y="50" width="160" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="m" x="380" y="71" text-anchor="middle">apne2-az1</text>
+<rect x="300" y="100" width="160" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="m" x="380" y="121" text-anchor="middle">apne2-az2</text>
+<rect x="300" y="150" width="160" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="m" x="380" y="171" text-anchor="middle">apne2-az3</text>
+<rect x="580" y="50" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="660" y="71" text-anchor="middle">ap-northeast-2a</text>
+<rect x="580" y="100" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="660" y="121" text-anchor="middle">ap-northeast-2b</text>
+<rect x="580" y="150" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="660" y="171" text-anchor="middle">ap-northeast-2c</text>
+<line x1="180" y1="67" x2="300" y2="67" stroke="#768390" stroke-width="1.5" marker-end="url(#vszonenamem)"/>
+<line x1="180" y1="117" x2="300" y2="117" stroke="#768390" stroke-width="1.5" marker-end="url(#vszonenamem)"/>
+<line x1="180" y1="167" x2="300" y2="167" stroke="#768390" stroke-width="1.5" marker-end="url(#vszonenamem)"/>
+<line x1="580" y1="67" x2="460" y2="167" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#vszonenameo)"/>
+<line x1="580" y1="117" x2="460" y2="67" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#vszonenameo)"/>
+<line x1="580" y1="167" x2="460" y2="117" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#vszonenameo)"/>
+<text class="m" x="380" y="215" text-anchor="middle">ZoneName 은 계정마다 셔플된다: 같은 이름이 다른 물리 AZ 일 수 있다 (오른쪽 매핑은 예시)</text>
+<text class="m" x="380" y="235" text-anchor="middle">ZoneId 는 모든 계정에서 같다: 계정 간 같은 AZ 로 맞출 때(Peering·PrivateLink)는 ZoneId 로 매칭한다</text>
+</svg>

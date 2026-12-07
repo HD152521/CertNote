@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="act acd">
+<title id="act">속성 분류 세 기준</title>
+<desc id="acd">특성(기본·설계·파생), 엔터티 구성 방식(PK·FK·일반), 분해 가능 여부와 값 개수 기준의 분류.</desc>
+<defs><marker id="ac6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="acf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="ac8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="30">속성은 보는 기준에 따라 세 번 분류된다</text>
+<rect x="15" y="48" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="85" y="87" text-anchor="middle" style="fill:#6cb6ff">특성 기준</text>
+<rect x="170" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="180" y="74">기본 속성</text>
+<text class="m" x="180" y="98">상품명, 주문일자</text>
+<rect x="366" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="376" y="74">설계 속성</text>
+<text class="m" x="376" y="98">주문상태코드, 일련번호</text>
+<rect x="562" y="48" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="572" y="74">파생 속성</text>
+<text class="m" x="572" y="98">주문총금액(계산값)</text>
+<rect x="15" y="132" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="85" y="171" text-anchor="middle" style="fill:#6cb6ff">구성 방식 기준</text>
+<rect x="170" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="180" y="158">PK 속성</text>
+<text class="m" x="180" y="182">주문번호</text>
+<rect x="366" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="376" y="158">FK 속성</text>
+<text class="m" x="376" y="182">고객번호(고객에서 옴)</text>
+<rect x="562" y="132" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="572" y="158">일반 속성</text>
+<text class="m" x="572" y="182">배송지주소, 결제금액</text>
+<rect x="15" y="216" width="140" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="85" y="255" text-anchor="middle" style="fill:#6cb6ff">분해·값 개수 기준</text>
+<rect x="170" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="180" y="242">단순 · 복합</text>
+<text class="m" x="180" y="266">주문수량 / 주소(시·구·동)</text>
+<rect x="366" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="376" y="242">단일값</text>
+<text class="m" x="376" y="266">생년월일</text>
+<rect x="562" y="216" width="186" height="68" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="572" y="242">다중값</text>
+<text class="m" x="572" y="266">여러 배송지 → 별도 엔터티</text>
+</svg>

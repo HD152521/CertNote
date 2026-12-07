@@ -171,6 +171,8 @@ The four look equal, but in practice there is an order. **Compliance is not up f
 ④ Compare costs and decide
 ```
 
+![Compliance filters the candidate Regions first, then latency, service availability and cost are traded off](/diagrams/en/clf-c02-w4-region-pick-order.svg)
+
 ## How It Shows Up on the Exam
 
 Compliance questions are formulaic in wording, so catching just the table below solves most of them.

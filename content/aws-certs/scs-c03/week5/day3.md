@@ -149,6 +149,8 @@ grant vs 키 정책 vs IAM의 선택 기준 — *영구적이고 사람이 검�
 
 `RevokeGrant`와 `RetireGrant`는 둘 다 grant를 없애지만 *누가 부르는가*와 *의도*가 다르다. `RevokeGrant`는 키에 대한 `kms:RevokeGrant` 권한을 가진 **관리 주체**가 "이 권한을 강제로 회수한다"는 의미로 부른다 — 사고 대응의 도구다. `RetireGrant`는 grant를 만들 때 지정한 `RetiringPrincipal`이나 grantee가 "이제 이 권한이 필요 없다"며 스스로 반납하는 것으로, 작업이 끝난 뒤의 정상적인 뒷정리다. 설계상 시사점은 명확하다. **사고 대응 경로(revoke)와 정상 종료 경로(retire)를 다른 주체에게 준다.** 배치 잡에는 자기 grant를 retire할 권한만 주고, 강제 회수 권한은 보안팀 역할에만 남긴다.
 
+![create-grant 가 GrantToken 과 GrantId 를 돌려주고, grantee 는 허용된 작업만 쓰며, retire-grant 또는 revoke-grant 로 회수한다.](/diagrams/scs-c03-w5-grant-lifecycle.svg)
+
 ## kms:ViaService 조건: 키 사용 경로 제한
 
 `kms:ViaService`는 "이 KMS 작업이 *특정 AWS 서비스를 통해서만* 요청될 때 허용"하는 조건이다. 즉 사용자가 KMS를 직접 호출하는 것은 막고, 지정한 서비스(예: S3, EBS)가 사용자를 대신해 호출할 때만 허용한다.

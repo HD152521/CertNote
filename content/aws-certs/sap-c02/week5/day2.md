@@ -121,6 +121,8 @@ AWS는 이 제한을 우회하기 위해 **Alias 레코드**를 만들었다. Al
 
 RFC 2181에서 DNS는 CNAME이 있는 레코드에 다른 레코드를 추가하는 것을 금지한다("CNAME and other data"). Zone Apex에는 반드시 NS와 SOA가 있어야 하므로 CNAME을 apex에 두면 그 도메인 전체가 broken이 된다. AWS Alias는 이것을 내부적으로 A 레코드처럼 처리해 표준 위반 없이 apex에서 ALB를 가리킬 수 있다.
 
+![Zone Apex에는 SOA·NS가 있어 CNAME이 불가능하고 Alias는 A 레코드처럼 응답해 AWS 리소스를 가리킬 수 있다는 대비](/diagrams/sap-c02-w5-alias-vs-cname-apex.svg)
+
 ## Health Check 4종: 알고리즘과 사용법
 
 ### Endpoint Health Check

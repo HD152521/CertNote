@@ -137,6 +137,8 @@ Need per-UserId analysis? That's Logs Insights filter `user_id = "..."`, not met
 
 > ⚠️ **Trap**: Most subtle cardinality bomb: **putting error messages or URL paths as dimensions**. If dimension holds `/orders/{order_id}` with ID embedded, every order gets different path = infinite cardinality. Same if error messages contain timestamps/IDs—each message becomes unique dimension. Fix: **normalize before using as dimension**—convert `/orders/{id}` (placeholder substituting variables) to finite cardinality. Prometheus operates rule #1: "don't put IDs·emails·raw URLs in labels." Always ask: "do unique values in this dimension grow unbounded over time?"
 
+![Low-cardinality values stay metric dimensions, high-cardinality values such as UserId move to log fields, and URL paths are normalized first](/diagrams/dop-c02-w10-cardinality-dimension-vs-field.svg)
+
 ## Cost vs Visibility — Observability's Root Trade-Off
 
 Observability isn't free. More visibility costs more. Conscious trade-off management is operational maturity.

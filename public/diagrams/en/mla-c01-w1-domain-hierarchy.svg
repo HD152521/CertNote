@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="dmt dmd">
+<title id="dmt">Studio domain and user profile structure</title>
+<desc id="dmd">A domain bundles VPC, authentication and EFS; user profiles inside it each carry their own IAM role, and shared spaces support collaboration.</desc>
+<defs><marker id="dm6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="dmf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="dm8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="24" width="720" height="232" rx="6" fill="#22272e" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="36" y="50" style="fill:#6cb6ff">Domain</text>
+<text class="m" x="110" y="50">organization or team boundary</text>
+<rect x="36" y="64" width="688" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="380" y="85" text-anchor="middle" style="fill:#8ddb8c">Shared: VPC · authentication · EFS storage · defaults</text>
+<rect x="36" y="114" width="224" height="128" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="48" y="140" style="fill:#f0a35e">User Profile</text>
+<text class="t" x="48" y="164">data-scientist-kim</text>
+<text class="m" x="48" y="190">IAM role A: training</text>
+<rect x="268" y="114" width="224" height="128" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="280" y="140" style="fill:#f0a35e">User Profile</text>
+<text class="t" x="280" y="164">ml-engineer-lee</text>
+<text class="m" x="280" y="190">IAM role B: training + deploy</text>
+<rect x="500" y="114" width="224" height="128" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="512" y="140" style="fill:#6cb6ff">Shared Space</text>
+<text class="t" x="512" y="164">team-collab</text>
+<text class="m" x="512" y="190">workspace used together</text>
+<text class="m" x="48" y="228">home directory · personal settings</text>
+<text class="m" x="280" y="228">home directory · personal settings</text>
+<text class="m" x="36" y="280">Domain network mode: VPC only (no internet, PrivateLink) or Public internet</text>
+</svg>

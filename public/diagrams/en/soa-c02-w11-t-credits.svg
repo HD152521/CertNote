@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t11tcredits d11tcredits">
+<title id="t11tcredits">T instance CPU credits: accrue, spend, exhaust</title>
+<desc id="d11tcredits">Below baseline credits accrue, above it they are spent while bursting, and when they run out CPU is pinned at the baseline.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<line x1="60" y1="190" x2="700" y2="190" stroke="#373e47"/><line x1="60" y1="30" x2="60" y2="190" stroke="#373e47"/>
+<text class="s" x="54" y="34" text-anchor="end">100%</text>
+<text class="s" x="54" y="162" text-anchor="end">20%</text>
+<text class="s" x="54" y="194" text-anchor="end">0</text>
+<line x1="60" y1="158" x2="700" y2="158" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="s" x="696" y="153" text-anchor="end">baseline (t3.medium, per vCPU)</text>
+<polyline points="60,174 220,174 220,30 440,30 440,158 700,158" fill="none" stroke="#6cb6ff" stroke-width="2.2"/>
+<text class="s" x="140" y="150" text-anchor="middle">below: credits accrue</text>
+<text class="s" x="330" y="46" text-anchor="middle">above: spends credits</text>
+<text class="s" x="570" y="178" text-anchor="middle">credits exhausted: pinned at baseline</text>
+<text class="m" x="380" y="222" text-anchor="middle">Schematic, not measured data. For steady load move to M or C family; Unlimited bills the overage</text>
+<text class="m" x="380" y="242" text-anchor="middle">"CPU suddenly capped at 20% after a while" = CPU credit exhaustion</text>
+</svg>

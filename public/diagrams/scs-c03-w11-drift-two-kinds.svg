@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="tfttwokinds dfttwokinds">
+<title id="tfttwokinds">랜딩 존 드리프트와 계정 드리프트의 차이</title>
+<desc id="dfttwokinds">랜딩 존 드리프트는 조직 전체를 막고 랜딩 존 재적용으로, 계정 드리프트는 해당 계정만 영향을 주며 계정 재등록으로 복구한다.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs></defs>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="130" y="18" width="300" height="34" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="t" x="280" y="39" text-anchor="middle">랜딩 존 수준 드리프트</text>
+<rect x="440" y="18" width="300" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="t" x="590" y="39" text-anchor="middle">계정 수준 드리프트</text>
+<text class="m" x="20" y="90" text-anchor="start">예시</text>
+<rect x="130" y="62" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="88" text-anchor="middle">관리형 SCP 수동 편집·삭제, 핵심 OU 삭제</text>
+<rect x="440" y="62" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="88" text-anchor="middle">관리 OU 밖으로 이동, 실행 역할 삭제</text>
+<text class="m" x="20" y="142" text-anchor="start">영향</text>
+<rect x="130" y="114" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="140" text-anchor="middle">조직 전체: 컨트롤 적용·계정 발급 중단</text>
+<rect x="440" y="114" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="140" text-anchor="middle">해당 계정만 비준수·갱신 실패</text>
+<text class="m" x="20" y="194" text-anchor="start">복구</text>
+<rect x="130" y="166" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="192" text-anchor="middle">랜딩 존 재적용(Reset/Repair)</text>
+<rect x="440" y="166" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="192" text-anchor="middle">계정 재등록(Re-register/Update)</text>
+<text class="m" x="20" y="246" text-anchor="start">예방</text>
+<rect x="130" y="218" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="280" y="244" text-anchor="middle">Control Tower 소유 리소스 변경을 SCP 로 제한</text>
+<rect x="440" y="218" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="590" y="244" text-anchor="middle">계정 이동·역할 삭제를 SCP 로 제한</text>
+<text class="m" x="380" y="290" text-anchor="middle">원칙: Control Tower 가 관리하는 리소스는 콘솔에서 직접 손대지 않는다</text>
+</svg>

@@ -102,6 +102,8 @@ The most frequently confused point is **stateful vs stateless**. SG being statef
 
 > 🎯 **Scenario**: "An EC2 instance built from a custom AMI can't be pinged from outside. The SG has ICMP All Allow. What's the problem?" — The answer is usually (1) the NACL blocks ICMP, (2) the OS firewall (iptables/firewalld) blocks it, or (3) 169.254.169.254 going to instance metadata rejects ICMP (a security feature). A missing NACL rule is the most common.
 
+![Request and reply path from client through the stateless NACL and stateful Security Group to EC2, where only the NACL needs an outbound rule for ports 1024-65535](/diagrams/sap-c02-w1-sg-nacl-return-path.svg)
+
 ## VPC Endpoints: The Two Branches of Private Traffic
 
 By default, going from EC2 to S3 traverses the internet (IGW). Even for S3 in the same region, going through the IGW means (1) cost, (2) security risk, (3) increased latency. So you create a private path with a **VPC Endpoint**.

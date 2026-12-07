@@ -108,6 +108,8 @@ SELECT order_id, amount FROM orders WHERE dt = '2026-06-26';
 
 > 💡 **Related Theory**: Converting CSV to Parquet + compression applies "column projection (only the needed columns)," "compression (values of the same type sit together and shrink well)," and "statistics-based skipping" all at once. That is why format conversion is the first card played on an Athena cost problem. Partitions come next, and query fixes are layered on top.
 
+![Grid showing which day-and-column cells Athena scans for a one-day, two-column query on CSV without partitions, CSV with a date partition, and Parquet with a date partition](/diagrams/dea-c01-w7-athena-scan-grid.svg)
+
 ## CTAS and INSERT INTO
 
 **CTAS (CREATE TABLE AS SELECT)** writes query results to a new S3 location and registers it as a table.

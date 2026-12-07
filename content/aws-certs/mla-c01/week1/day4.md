@@ -62,6 +62,8 @@ Domain (조직/팀 경계, VPC·EFS·인증 공유)
 
 도메인 생성 시 네트워크 모드를 고른다. **VPC only** 모드는 모든 트래픽이 고객 VPC를 통하므로 인터넷을 차단하고 PrivateLink로 SageMaker API에 닿게 할 수 있다 — 규제·보안 환경의 표준이다. **Public internet** 모드는 AWS 관리 네트워크로 편하지만 통제가 약하다. 금융·의료 시나리오에서 "데이터가 인터넷에 노출되면 안 된다"가 나오면 VPC only가 답이다.
 
+![도메인이 VPC·인증·EFS를 묶고, 그 안의 사용자 프로필은 각자 IAM 역할을 가지며 공유 스페이스에서 함께 작업한다.](/diagrams/mla-c01-w1-domain-hierarchy.svg)
+
 ## 학습(Training): 일시적 컨테이너에서 일어난다
 
 SageMaker 학습의 핵심 메커니즘은 **학습 작업(Training Job)**이다. 학습을 요청하면 SageMaker가 다음 순서로 처리한다.

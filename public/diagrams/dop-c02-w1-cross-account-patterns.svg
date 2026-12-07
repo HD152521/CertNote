@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t1x d1x">
+<title id="t1x">Three cross-account access patterns</title>
+<desc id="d1x">Pattern 1: an account A role calls sts:AssumeRole and receives temporary credentials for a role in account B, whose trust policy names account A. Pattern 2: account A accesses an S3, SNS, SQS or KMS resource in account B directly because the resource policy names account A. Pattern 3: account B shares resources such as a subnet or Transit Gateway with account A through RAM.</desc>
+<defs>
+<marker id="a1x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a1x)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="t" x="135" y="36" text-anchor="middle">1  STS AssumeRole</text>
+<rect class="box" x="45" y="52" width="180" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="135" y="80" text-anchor="middle">Account A role</text>
+<path class="go" d="M135 98V150"/>
+<text class="m" x="145" y="128">sts:AssumeRole</text>
+<rect class="box" x="45" y="152" width="180" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="135" y="180" text-anchor="middle">Account B role</text>
+<text class="m" x="135" y="226" text-anchor="middle">trust policy in B names A</text>
+<text class="m" x="135" y="244" text-anchor="middle">ExternalId: confused deputy guard</text>
+<text class="t" x="380" y="36" text-anchor="middle">2  Resource-based policy</text>
+<rect class="box" x="290" y="52" width="180" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="80" text-anchor="middle">Account A principal</text>
+<path class="go" d="M380 98V150"/>
+<text class="m" x="390" y="128">direct access</text>
+<rect class="box" x="290" y="152" width="180" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="180" text-anchor="middle">S3 / SNS / SQS / KMS</text>
+<text class="m" x="380" y="226" text-anchor="middle">policy attached to the resource</text>
+<text class="m" x="380" y="244" text-anchor="middle">names account A, no role switch</text>
+<text class="t" x="625" y="36" text-anchor="middle">3  RAM share</text>
+<rect class="box" x="535" y="52" width="180" height="46" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="625" y="80" text-anchor="middle">Account B (owner)</text>
+<path class="go" d="M625 98V150"/>
+<text class="m" x="635" y="128">RAM share</text>
+<rect class="box" x="535" y="152" width="180" height="46" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="625" y="180" text-anchor="middle">Account A</text>
+<text class="m" x="625" y="226" text-anchor="middle">subnet, Transit Gateway ...</text>
+<text class="m" x="625" y="244" text-anchor="middle">shared, not copied</text>
+<path d="M255 40V262M500 40V262" stroke="#373e47" stroke-width="1" stroke-dasharray="3 4" fill="none"/>
+</svg>

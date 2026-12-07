@@ -236,6 +236,8 @@ Manual Approval에 권한이 있는 IAM 사용자가 본인이 만든 변경을 
 3. **KMS CMK**: 양쪽 계정에서 사용 가능하도록 Key Policy 설정 (artifact는 KMS로 암호화돼야 cross-account 전달 가능)
 4. **S3 Artifact Bucket**: Bucket policy에 Target 계정 read 권한
 
+![소스 계정의 파이프라인이 대상 계정의 배포 역할을 맡고 아티팩트 버킷 정책과 KMS 키 정책이 대상 계정을 허용해야 하는 권한 사슬](/diagrams/dva-c02-w8-cross-account-deploy.svg)
+
 ## EventBridge 통합: 파이프라인 상태를 외부로 흘리는 표준
 
 CodePipeline의 모든 상태 변경(시작, 단계 진행, 성공, 실패)은 EventBridge로 자동 발행된다. 알림·메트릭·자동화의 표준 hook.

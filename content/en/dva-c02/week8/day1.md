@@ -232,6 +232,8 @@ LOCAL mode has three sub-options:
 
 > 🔍 **Going deeper**: LOCAL cache only works when "the same build host is reassigned," and CodeBuild keeps hosts in a warm pool for a certain time after build completion before reusing them. That is, projects with frequent builds have high LOCAL cache hit rate, while idle projects almost always miss. LOCAL is sufficient for 24/7 production CI/CD, but for builds running only at night/weekends, S3 cache is more stable.
 
+![The three CodeBuild cache modes: NO_CACHE, LOCAL on the build host with its sub-modes, and S3 in a bucket](/diagrams/dva-c02-w8-codebuild-cache-modes.svg)
+
 ## CodeCommit Triggers vs Notifications
 
 When an event occurs in CodeCommit, there are two ways to notify.

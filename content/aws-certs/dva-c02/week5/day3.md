@@ -156,6 +156,8 @@ VPC Endpoint는 두 종류다.
 
 시험 시나리오: "EC2에서 NAT Gateway 없이 S3에 접근" → Gateway Endpoint(무료). "온프레미스에서 Private IP로 S3에 접근" → Interface Endpoint.
 
+![라우팅 테이블 방식의 Gateway 엔드포인트와 ENI 방식의 Interface 엔드포인트를 비용과 온프레미스 접근 기준으로 비교](/diagrams/dva-c02-w5-s3-endpoint-types.svg)
+
 ## Cross-Account KMS 암호화의 숨은 함정
 
 다른 계정에서 SSE-KMS로 암호화된 객체를 업로드하거나 다운로드할 때는 추가적인 권한 설정이 필요하다.

@@ -108,6 +108,8 @@ tuner = HyperparameterTuner(
 - 튜닝 작업의 개별 학습에도 Spot을 적용할 수 있다(Estimator에 설정하면 튜닝이 그 설정을 따른다).
 - 학습이 발산하거나 과적합으로 치닫는 걸 규칙으로 감지해 **작업을 자동 중지**시키는 것도 낭비를 끊는 장치다(Debugger 규칙).
 
+![튜닝 비용은 작업 수 곱하기 작업당 비용이며, max_jobs 축소, early_stopping_type, Spot 학습으로 줄인다.](/diagrams/mla-c01-w9-tuning-cost-levers.svg)
+
 ## 추론 옵션으로 유휴 비용 없애기
 
 추론 비용의 큰 그림은 "트래픽이 0인 구간의 always-on 비용을 없애는 것"이다(Week 6 복습과 연결).

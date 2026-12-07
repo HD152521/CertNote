@@ -133,6 +133,8 @@ In other words, ECS/EKS and Fargate are not options on the same layer but **answ
 
 "AWS-style container management" → ECS, "standard Kubernetes" → EKS, "run just containers without server management" → Fargate. At the CLF level, rather than deep operations, the one-line differences among these three are what's asked.
 
+![Columns pick the orchestrator (ECS or EKS), rows pick who manages the servers (EC2 or Fargate), giving four combinations](/diagrams/en/clf-c02-w3-container-two-choices.svg)
+
 ## Serverless: Lambda
 
 **Serverless** is a model in which we don't manage servers at all and pay only for code execution. The representative is **AWS Lambda**. Once you upload code, it runs only when an event (a file upload, an API call, etc.) occurs, and you are billed only for the time it ran. If there's no traffic, the cost is close to zero too.

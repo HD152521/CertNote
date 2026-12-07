@@ -18,6 +18,8 @@ It is accurate to view ACM certificates in three kinds.
 
 > ⚠️ **Trap**: **ACM does not renew imported certificates.** ACM only tells you when it expires (expiry-approaching event, `DaysToExpiry` metric); renewal is entirely the user's responsibility. The misconception "we uploaded it to ACM, so it renews automatically" is the point that leads to real outages, and the exam asks it in the form "we imported an external CA certificate into ACM and it expired." If you need automatic renewal, you must move to an ACM-issued public certificate or a Private CA certificate.
 
+![Public and private certificates renew automatically; imported ones do not. Only private certificates allow private key export.](/diagrams/en/scs-c03-w6-acm-cert-kinds.svg)
+
 ### Domain Validation: DNS vs Email
 
 When issuing a public certificate, you must prove ownership of the domain:

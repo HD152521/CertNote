@@ -291,6 +291,8 @@ aws identitystore list-groups --identity-store-id d-1234567890
 
 The existence of `put-permissions-boundary-to-permission-set` is the bridge connecting day 2 and day 4. With Identity Center, the permissions granted to people are standardized into a single Permission Set, but if that Permission Set is broad like `PowerUserAccess`, room for privilege escalation still remains. Attaching a **customer managed permissions boundary** to the Permission Set puts a ceiling on sessions that come in through SSO as well. "We adopted SSO, so we no longer need boundaries" is a misconception - federation is a tool for organizing *identity*, and boundaries are a tool for restricting *permissions*, so neither replaces the other.
 
+![An external IdP connects to Identity Center over SAML and SCIM; each group, permission set and account assignment creates an AWSReservedSSO role in the member account.](/diagrams/en/scs-c03-w2-identity-center-wiring.svg)
+
 ### Identity Center vs. IAM Users vs. Direct SAML
 
 | Item | IAM users | Direct SAML federation | IAM Identity Center |

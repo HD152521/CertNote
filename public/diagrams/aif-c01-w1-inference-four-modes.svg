@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-labelledby="inf-t inf-d">
+<title id="inf-t">추론을 내보내는 네 가지 방식</title>
+<desc id="inf-d">실시간은 즉시 응답이 필요할 때, 배치는 대량을 주기적으로 처리할 때, 비동기는 큰 입력과 긴 처리 시간일 때, 서버리스는 요청이 간헐적이고 불규칙할 때 쓴다.</desc>
+<defs><marker id="infb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="info" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="infg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="infd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#6cb6ff;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.w{fill:#f0a35e;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#infb)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#info)}
+.ag{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#infg)}
+.ad{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#infd)}
+.ln{stroke:#768390;stroke-width:1.5;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="252" rx="8"/>
+<text class="m" x="380" y="26" text-anchor="middle">예측을 언제까지 받아야 하는가에 따라 갈린다</text><rect class="box" x="20" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="104" y="66" text-anchor="middle">실시간</text><text class="m" x="104" y="82" text-anchor="middle">Real-time</text><text class="c" x="104" y="108" text-anchor="middle">즉시 · 낮은 지연</text><path class="ln" d="M36 122 H172"/><text class="m" x="104" y="144" text-anchor="middle">항상 켜 둔</text><text class="m" x="104" y="160" text-anchor="middle">엔드포인트가 응답</text><text class="m" x="104" y="196" text-anchor="middle">예: 결제 사기 판정</text><rect class="box" x="208" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="292" y="66" text-anchor="middle">배치</text><text class="m" x="292" y="82" text-anchor="middle">Batch</text><text class="c" x="292" y="108" text-anchor="middle">대량 · 주기적</text><path class="ln" d="M224 122 H360"/><text class="m" x="292" y="144" text-anchor="middle">상시 엔드포인트</text><text class="m" x="292" y="160" text-anchor="middle">없이 작업 실행</text><text class="m" x="292" y="196" text-anchor="middle">예: 밤마다 점수 계산</text><rect class="box" x="396" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="480" y="66" text-anchor="middle">비동기</text><text class="m" x="480" y="82" text-anchor="middle">Asynchronous</text><text class="c" x="480" y="108" text-anchor="middle">큰 입력 · 긴 처리</text><path class="ln" d="M412 122 H548"/><text class="m" x="480" y="144" text-anchor="middle">요청을 대기열에</text><text class="m" x="480" y="160" text-anchor="middle">쌓아 차례로 처리</text><text class="m" x="480" y="196" text-anchor="middle">예: 긴 영상 분석</text><rect class="box" x="584" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="668" y="66" text-anchor="middle">서버리스</text><text class="m" x="668" y="82" text-anchor="middle">Serverless</text><text class="c" x="668" y="108" text-anchor="middle">간헐적 · 불규칙</text><path class="ln" d="M600 122 H736"/><text class="m" x="668" y="144" text-anchor="middle">인스턴스 관리 없이</text><text class="m" x="668" y="160" text-anchor="middle">쓴 만큼만 과금</text><text class="m" x="668" y="196" text-anchor="middle">예: 가끔 쓰는 도구</text><text class="m" x="380" y="238" text-anchor="middle">Amazon SageMaker AI 추론 옵션 기준</text>
+</svg>

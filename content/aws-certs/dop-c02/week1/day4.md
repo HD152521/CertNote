@@ -222,6 +222,8 @@ AssumeRole 없이도 cross-account 접근 가능. 다만 S3, SNS, SQS, KMS, Lamb
 
 VPC, Subnet, Transit Gateway, License Manager 등 일부 자원은 RAM으로 다른 계정과 공유 가능. 시험에서는 "Transit Gateway를 여러 계정이 공유" 시나리오로 나온다.
 
+![교차 계정 접근 세 가지 패턴: STS AssumeRole, 리소스 기반 정책, RAM 공유](/diagrams/dop-c02-w1-cross-account-patterns.svg)
+
 ## CloudTrail Organization Trail — 모든 계정 감사를 한 곳에
 
 CloudTrail은 기본적으로 계정별인데, **Organization Trail**을 사용하면 management 계정에서 한 번에 모든 멤버 계정의 API 호출을 캡처해 한 S3 bucket에 저장한다. Log Archive 계정이 이 bucket의 owner.

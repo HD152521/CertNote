@@ -148,6 +148,8 @@ Organizations 안에서 같은 회사 계정끼리 리소스를 공유할 때 �
 
 RAM으로 VPC 서브넷을 공유받은 계정은 그 서브넷에 ENI/EC2를 직접 만들 수 있지만, 서브넷 자체의 라우팅·NACL은 못 건드린다. 즉 네트워크 설계와 워크로드 운영을 깔끔히 분리할 수 있다. 이 패턴이 "Networking 계정"이라는 개념의 핵심이다. 단, 공유 VPC 안에서 만든 ENI의 비용은 ENI 소유 계정이 지불하지만, NAT Gateway·Transit Gateway 같은 인프라 비용은 Networking 계정이 부담한다 — 이 비용 분리를 사전에 합의해두지 않으면 부서 간 회계 문제가 생긴다.
 
+![네트워킹 계정이 서브넷을 RAM으로 공유하면 워크로드 계정은 그 서브넷에 EC2와 ENI를 만들지만 라우팅과 NACL은 소유 계정만 관리한다](/diagrams/saa-c03-w1-ram-shared-subnet.svg)
+
 ## Consolidated Billing의 진짜 이득
 
 Organizations에 가입하면 자동으로 통합 결제(Consolidated Billing)가 활성화된다. 효과는 단순한 청구서 통합이 아니다.

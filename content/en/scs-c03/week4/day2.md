@@ -270,6 +270,8 @@ The leak path most often overlooked in origin concealment is **past DNS records 
 
 > 🎯 **Scenario**: "We deployed CloudFront and WAF, yet the application keeps going down from L7 floods. On investigation, the attack traffic barely shows up in the CloudFront logs." If this comes up, the cause is not the rules but the **path**. The attacker is hitting the origin ALB's DNS name or IP directly, so the entire edge control has become meaningless. The answer is not to tighten rules further but to **lock the origin with the CloudFront-only prefix list + secret header verification.** An option saying "strengthen the WAF rules" doesn't touch the cause of the problem and is wrong.
 
+![Users reach the origin through CloudFront with a secret header; a direct attack on the origin is blocked by the prefix list and header check.](/diagrams/en/scs-c03-w4-origin-lockdown.svg)
+
 ## Visibility and Response Metrics
 
 Shield Advanced provides attack metrics in CloudWatch: `DDoSDetected` (0/1), `DDoSAttackBitsPerSecond`, `DDoSAttackPacketsPerSecond`, `DDoSAttackRequestsPerSecond`. Tie these into alarms and link them with SNS and SRT proactive engagement. Shield also records the start/end of attack events and mitigation details as events to help post-incident analysis.

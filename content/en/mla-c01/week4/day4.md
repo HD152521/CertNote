@@ -42,6 +42,8 @@ On the exam, "quickly start with a proven model with almost no code" calls to mi
 
 The value of JumpStart lies in "reuse of representation learning". A model trained on large-scale data already knows general features (edges and textures in images, grammar and meaning in language). This knowledge is commonly useful for most downstream tasks. So instead of making it learn from scratch, bringing in a model that already knows is the key reason you get high performance even with little data and cost.
 
+![A JumpStart model is either deployed as is with JumpStartModel, or fit on your own domain data with JumpStartEstimator and then deployed.](/diagrams/en/mla-c01-w4-jumpstart-paths.svg)
+
 ## Transfer Learning
 
 **Transfer learning** is a technique that carries knowledge learned in one task over to another related task. JumpStart fine-tuning is exactly an implementation of transfer learning. Typically, the front part of the pre-trained model (the general feature extractor) is left as is, and only the back part (the task-specific classification layer) is retrained with my data.

@@ -69,6 +69,8 @@ aws inspector2 enable --resource-types EC2 ECR LAMBDA
 
 > Log4Shell 이후 부상한 **SLSA(Supply-chain Levels for Software Artifacts, "살사"로 발음)**는 구글이 2021년 제안한 소프트웨어 공급망 무결성 프레임워크다. 빌드 출처(provenance)를 증명해 "이 아티팩트가 정말 신뢰된 소스에서, 변조 없이 빌드됐는가"를 보장한다(레벨 1~4). ECR은 이미지 서명(AWS Signer), 이미지 불변 태그(immutable tags), Inspector 향상 스캔(enhanced scanning)을 묶어 공급망 보안을 강화한다. DOP 맥락에선 "ECR 푸시 시 자동 CVE 스캔(Inspector enhanced scanning) + 서명 검증 + 불변 태그"가 컨테이너 공급망 보안의 표준 패턴이다.
 
+![Inspector v2가 인벤토리와 CVE 피드를 대조하고 새 CVE 발표 시 기존 자산을 재평가해 Security Hub로 보낸다](/diagrams/dop-c02-w14-inspector-continuous-scan.svg)
+
 ## IAM Access Analyzer — 최소 권한을 데이터로 증명
 
 IAM Access Analyzer는 네 가지 일을 한다.

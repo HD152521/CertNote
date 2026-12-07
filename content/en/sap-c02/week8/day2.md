@@ -137,6 +137,8 @@ Catch is for compensation branches (Saga's compensating transactions). Using `Re
 
 > 💡 **Related Theory**: Exponential backoff + jitter is a standard pattern in distributed systems. AWS blog "Exponential Backoff And Jitter" (2015) is the shortest and clearest explanation. The core insight is that when many clients retry, they all come back at the same time causing thundering herd, so jitter spreads them out. Step Functions's JitterStrategy implements this as managed. Feature added 2023.
 
+![Flow where a failing Task is retried at 2, 4 and 8 seconds and, once attempts are exhausted, Catch routes to the compensation state](/diagrams/sap-c02-w8-sf-retry-then-catch.svg)
+
 ## Saga's Real-World Implementation — Order Processing Example
 
 ```

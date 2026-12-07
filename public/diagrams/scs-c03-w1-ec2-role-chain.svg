@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 225" width="760" height="225" role="img" aria-labelledby="t2rolechain d2rolechain">
+<title id="t2rolechain">EC2 에 역할을 붙이는 구성 요소</title>
+<desc id="d2rolechain">신뢰 정책과 권한 정책이 IAM 역할을 이루고, 역할을 인스턴스 프로파일로 감싸 EC2 에 부착한다.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs><marker id="2rolechainm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<rect x="1" y="1" width="758" height="223" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="20" width="200" height="62" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="120" y="46.5" text-anchor="middle">① 신뢰 정책</text>
+<text class="m" x="120" y="63.5" text-anchor="middle">Principal: ec2.amazonaws.com</text>
+<rect x="20" y="100" width="200" height="62" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="t" x="120" y="126.5" text-anchor="middle">② 권한 정책</text>
+<text class="m" x="120" y="143.5" text-anchor="middle">s3:GetObject, s3:ListBucket</text>
+<rect x="290" y="45" width="140" height="90" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="t" x="360" y="85.5" text-anchor="middle">IAM 역할</text>
+<text class="m" x="360" y="102.5" text-anchor="middle">AppInstanceRole</text>
+<line x1="220" y1="51" x2="290" y2="75" stroke="#768390" stroke-width="1.5" marker-end="url(#2rolechainm)"/>
+<line x1="220" y1="131" x2="290" y2="105" stroke="#768390" stroke-width="1.5" marker-end="url(#2rolechainm)"/>
+<rect x="490" y="45" width="120" height="90" rx="6" fill="#f0a35e" fill-opacity=".12" stroke="#f0a35e" stroke-opacity=".7" />
+<text class="t" x="550" y="85.5" text-anchor="middle">③ 인스턴스</text>
+<text class="m" x="550" y="102.5" text-anchor="middle">프로파일</text>
+<line x1="430" y1="90" x2="490" y2="90" stroke="#768390" stroke-width="1.5" marker-end="url(#2rolechainm)"/>
+<rect x="650" y="45" width="90" height="90" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".7" />
+<text class="t" x="695" y="85.5" text-anchor="middle">EC2</text>
+<text class="m" x="695" y="102.5" text-anchor="middle">부착</text>
+<line x1="610" y1="90" x2="650" y2="90" stroke="#768390" stroke-width="1.5" marker-end="url(#2rolechainm)"/>
+<text class="m" x="380" y="185" text-anchor="middle">EC2 에 붙는 것은 역할이 아니라 인스턴스 프로파일이다 (콘솔은 같은 이름으로 자동 생성, CLI·IaC 는 따로 만든다)</text>
+<text class="m" x="380" y="205" text-anchor="middle">④ 확인: 인스턴스 안에서 aws sts get-caller-identity 가 assumed-role ARN 을 돌려주면 정상</text>
+</svg>

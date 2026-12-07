@@ -222,6 +222,8 @@ Cross-account access is possible even without AssumeRole. However, only some ser
 
 Some resources — VPCs, Subnets, Transit Gateways, License Manager — can be shared with other accounts via RAM. On the exam it frequently appears in "share a Transit Gateway across multiple accounts" scenarios.
 
+![The three cross-account patterns: STS AssumeRole, resource-based policy and RAM sharing](/diagrams/dop-c02-w1-cross-account-patterns.svg)
+
 ## CloudTrail Organization Trail — All Account Auditing in One Place
 
 CloudTrail is per-account by default, but with an **Organization Trail**, the management account captures the API calls of every member account at once and stores them in a single S3 bucket. The Log Archive account is that bucket's owner.

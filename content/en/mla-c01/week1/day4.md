@@ -62,6 +62,8 @@ This hierarchy appears on the exam because of permission separation. You map a d
 
 When creating a domain you choose a network mode. **VPC only** mode sends all traffic through the customer VPC, so you can block the internet and reach the SageMaker API through PrivateLink — it is the standard for regulated and security-sensitive environments. **Public internet** mode runs over an AWS-managed network, which is convenient but offers weaker control. If "data must not be exposed to the internet" appears in a financial or healthcare scenario, VPC only is the answer.
 
+![A domain bundles VPC, authentication and EFS; user profiles inside it each carry their own IAM role, and a shared space is where users work together.](/diagrams/en/mla-c01-w1-domain-hierarchy.svg)
+
 ## Training: It Happens in an Ephemeral Container
 
 The core mechanism of SageMaker training is the **Training Job**. When you request training, SageMaker processes it in the following order.

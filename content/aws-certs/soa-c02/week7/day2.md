@@ -102,6 +102,8 @@ Lambda Canary가 가장 빛났던 사례는 Coca-Cola Freestyle 음료 디스펜
 
 > ⚠️ **함정**: Lambda 가중치는 호출 단위로 결정된다 — "사용자 A는 항상 V2"가 아니라 "이번 호출은 90% 확률로 V1, 10% 확률로 V2"다. 같은 사용자가 V1 → V2 → V1 사이를 오갈 수 있어 세션 상태나 캐시 일관성을 가정하면 깨진다. 사용자별 sticky routing이 필요하면 API Gateway에서 사용자 ID 기반으로 별도 alias를 라우팅해야 한다.
 
+![Canary10Percent5Minutes 는 V2 에 10%를 5분 보낸 뒤 100%로 올리고, Linear10PercentEvery1Minute 는 1분마다 10%씩 늘려 10분에 100%가 된다.](/diagrams/soa-c02-w7-lambda-alias-shift.svg)
+
 ## ECS Blue/Green: Target Group 두 개와 Test Listener
 
 ECS Blue/Green은 ALB의 **두 Target Group + 두 Listener** 구조를 활용한다. 트래픽 전환이 ALB 리스너 규칙 변경 한 번으로 끝나므로 DNS TTL 같은 외부 지연이 없다.

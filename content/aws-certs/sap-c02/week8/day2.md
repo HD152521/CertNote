@@ -137,6 +137,8 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
 
 지수 백오프 + jitter는 분산 시스템의 표준 패턴이다. AWS 블로그 "Exponential Backoff And Jitter"(2015)가 가장 짧고 명확한 설명. 핵심 통찰은 "재시도하는 클라이언트가 많으면 모두 같은 시간에 다시 몰려와 thundering herd가 생기므로, jitter로 분산해야 한다"는 것. Step Functions의 JitterStrategy는 이를 매니지드로 구현. 2023년 추가된 기능.
 
+![Task가 에러를 내면 Retry가 2초·4초·8초 간격으로 재시도하고, 횟수를 소진하면 Catch가 보상 상태로 분기하는 흐름](/diagrams/sap-c02-w8-sf-retry-then-catch.svg)
+
 ## Saga의 실전 구현 — 주문 처리 예시
 
 ```

@@ -54,6 +54,8 @@ X-Ray의 맥락에서 reservoir는 변형되어 쓰인다 — "**매 초마다 �
 
 > ⚠️ **함정**: 샘플링 규칙은 **X-Ray 서비스가 중앙에서 관리하고 SDK가 폴링으로 가져온다**. SDK는 약 10초마다 X-Ray에 규칙을 받아오고(`GetSamplingRules`), reservoir 할당량을 보고·요청한다(`GetSamplingTargets`). 즉 규칙을 바꿔도 모든 인스턴스에 반영되기까지 수 초의 지연이 있다. 또한 reservoir는 **계정·리전 전체에 걸쳐 분산 조율**된다 — 각 SDK 인스턴스가 자기 몫의 reservoir 할당량을 X-Ray로부터 받아오므로, 인스턴스가 100대여도 reservoir 100이 100×100이 되지 않고 전체 합이 100으로 유지된다. 이 분산 조율을 모르면 "Reservoir를 10으로 했는데 왜 초당 수백 건이 잡히나"(여러 인스턴스 합산 오해)나 "규칙을 바꿨는데 즉시 안 변한다"(폴링 지연) 같은 혼란이 생긴다.
 
+![샘플링 규칙은 Priority 오름차순으로 평가되어 처음 매칭되는 규칙이 적용되고, 마지막에 Default 규칙이 받친다](/diagrams/dop-c02-w11-sampling-rule-priority.svg)
+
 ## Group — 거대한 Service Map을 슬라이스하다
 
 수백 개 서비스가 도는 조직에서 Service Map은 한 화면에 다 안 들어오는 거미줄이 된다. **X-Ray Group**은 필터 표현식으로 전체 Service Map의 부분집합을 잘라낸 뷰다.

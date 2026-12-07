@@ -149,6 +149,8 @@ The criterion for choosing among grant vs key policy vs IAM - *broad permissions
 
 `RevokeGrant` and `RetireGrant` both remove a grant, but *who calls them* and the *intent* differ. `RevokeGrant` is called by an **administrative principal** holding the `kms:RevokeGrant` permission on the key, meaning "forcibly take back this permission" - it is an incident response tool. `RetireGrant` is when the `RetiringPrincipal` specified at grant creation, or the grantee, hands the grant back on its own saying "I no longer need this permission," which is the normal cleanup after the work is done. The design implication is clear. **Give the incident response path (revoke) and the normal termination path (retire) to different principals.** Give a batch job only the permission to retire its own grant, and keep the forced-revocation permission only for the security team's role.
 
+![create-grant returns a GrantToken and GrantId; the grantee can use only the listed operations; the grant ends with retire-grant or revoke-grant.](/diagrams/en/scs-c03-w5-grant-lifecycle.svg)
+
 ## The kms:ViaService Condition: Restricting the Key Usage Path
 
 `kms:ViaService` is a condition that "allows this KMS operation *only when it is requested through a specific AWS service.*" In other words, it blocks users from calling KMS directly and allows it only when a specified service (for example, S3 or EBS) calls on the user's behalf.

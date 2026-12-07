@@ -149,6 +149,8 @@ Cluster Mode를 켜면 **트랜잭션과 multi-key 연산에 제약**이 생긴�
 
 > ⚠️ **함정**: Cluster Mode Enabled로 마이그레이션할 때 **클라이언트 라이브러리가 Cluster protocol을 지원**해야 한다. Java면 Jedis Cluster 클라이언트, Python이면 `redis-py-cluster`(또는 `redis-py 4.x`의 RedisCluster). 일반 Redis 클라이언트로 클러스터 endpoint에 접속하면 MOVED/ASK redirect를 처리 못 해 에러가 난다. 시험에서 "ElastiCache로 마이그레이션했더니 일부 명령이 실패" → 클라이언트 cluster 지원 확인.
 
+![키를 CRC16 mod 16384로 슬롯에 매핑하고 슬롯 범위를 가진 샤드(프라이머리와 레플리카)로 보내는 흐름](/diagrams/dva-c02-w7-redis-hash-slots.svg)
+
 ## Redis 영속성: RDB와 AOF의 trade-off
 
 Redis가 인메모리지만 영속성 옵션을 제공하는 이유는 **재시작 시 캐시 콜드 스타트**를 피하기 위해서다. 캐시가 비어 있으면 모든 요청이 DB로 몰려 thundering herd 사고가 난다. 영속성 메커니즘은 두 가지.

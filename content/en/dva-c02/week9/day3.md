@@ -49,6 +49,8 @@ User Pool login success returns three token types. Distinguishing them is freque
 
 > ⚠️ **Trap**: API Gateway's **Cognito Authorizer** defaults to **ID Token**, while HTTP API's **JWT Authorizer** typically validates **Access Token** (scope-aware). This token-type difference is exam gold. REST API + Cognito Authorizer = ID Token; HTTP API + JWT Authorizer = Access Token. Token mismatch fails validation.
 
+![What the ID, Access and Refresh tokens carry, their default lifetimes, and which API authorizer verifies which token](/diagrams/dva-c02-w9-cognito-three-tokens.svg)
+
 ## User Pool Auth Flow: SRP Doesn't Send Passwords Over Network
 
 User Pool supports multiple auth flows; the recommended `USER_SRP_AUTH` never transmits the password itself.

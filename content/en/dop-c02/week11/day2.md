@@ -54,6 +54,8 @@ The essence of this design is "**expensive, important paths captured early with 
 
 > ⚠️ **Pitfall**: Sampling rules are **managed centrally by X-Ray, fetched by SDK polling**. The SDK fetches rules from X-Ray about every 10 seconds (`GetSamplingRules`), reporting and requesting its share of reservoir allocation (`GetSamplingTargets`). So even when you change rules, there's a few-second delay before all instances reflect it. Also, reservoir is **orchestrated distributed across account and region** — each SDK instance requests its allocated reservoir share from X-Ray, so even with 100 instances, the total reservoir stays 100, not 100×100. Not understanding this distributed coordination causes confusion like "I set Reservoir to 10 but hundreds of traces per second" (misunderstanding multi-instance summation) or "I changed the rule but it didn't change instantly" (polling delay).
 
+![Sampling rules are evaluated in ascending priority, the first match wins, and the Default rule catches the rest](/diagrams/dop-c02-w11-sampling-rule-priority.svg)
+
 ## Group — Slicing a Massive Service Map
 
 In large organizations with hundreds of services running, the Service Map becomes an spider web that doesn't fit on one screen. **X-Ray Group** is a filtered view that cuts a subset of the entire Service Map using filter expressions.

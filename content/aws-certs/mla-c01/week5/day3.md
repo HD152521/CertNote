@@ -36,6 +36,8 @@
 
 이 분리는 관측가능성(observability)의 두 층위에 대응한다. Debugger는 모델이라는 "수학적 프로세스"의 내부 상태(텐서)를 본다 — 그래디언트가 소실되면 학습이 멈추고 폭발하면 발산한다. Profiler는 그 프로세스가 돌아가는 "물리적 자원"의 사용 패턴을 본다 — GPU가 데이터를 기다리며 노는지, 전처리가 CPU를 묶고 있는지. 두 층위를 같이 봐야 "왜 학습이 안 되는가"와 "왜 비싼가"를 동시에 푼다.
 
+![손실·정확도 이상은 Debugger, 학습은 되지만 느리고 비싼 증상은 Profiler, 작업 상태와 추세는 CloudWatch로 본다.](/diagrams/mla-c01-w5-symptom-layers.svg)
+
 ## SageMaker Debugger: 모델 내부를 본다
 
 Debugger는 학습 중 텐서(그래디언트, 가중치, 손실 등)를 정기적으로 S3에 저장하고, 미리 정의된 **내장 규칙(built-in rule)**으로 이상을 감지한다.

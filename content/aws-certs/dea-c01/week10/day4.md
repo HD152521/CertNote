@@ -123,6 +123,8 @@ AWS 시험의 오답은 "틀린 답"이 아니라 "덜 적합한 답"인 경우�
 | 오래된 데이터를 싸게 보관 → Lifecycle | "접근 패턴을 알 수 없다" | Intelligent-Tiering |
 | 수 초짜리 파일 변환 → Lambda | "변환에 30분이 걸린다" | Glue 잡 |
 
+![기본 답 Firehose 와 Athena 가 "여러 앱이 각자 읽는다", "기존 Kafka 프로듀서", "키워드 전문 검색", "Redshift 테이블과 조인" 같은 단어 하나로 Kinesis Data Streams, MSK, OpenSearch Service, Redshift Spectrum 으로 바뀌는 대응](/diagrams/dea-c01-w10-word-shifts-answer.svg)
+
 ## 그 서비스에 없는 손잡이
 
 장애·최적화 문항의 오답은 "그 서비스가 실제로 갖고 있지 않은 조절 수단"을 말하는 경우가 많다. 아래 문장이 보기에 나오면 바로 지운다.

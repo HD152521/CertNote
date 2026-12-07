@@ -141,6 +141,8 @@ Cluster placement provides 10 Gbps full-bisection bandwidth between instances, m
 
 > 🔍 **Going deeper**: Partition placement is the same idea as the rack awareness of distributed systems like Cassandra and HBase. Each partition maps to a different rack, power source, and network switch. Put data replicas in different partitions and the data survives even if one partition dies. AWS supports up to 7 partitions per AZ, so you can naturally isolate up to 7 replicas.
 
+![Cluster packs instances on one rack, Spread puts each on its own rack, and Partition splits them into separate rack groups](/diagrams/dva-c02-w2-placement-groups.svg)
+
 ## The 4 Pricing Models
 
 | Model | Cost | Guarantee | Suitable use |

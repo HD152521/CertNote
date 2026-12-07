@@ -101,6 +101,8 @@ Role을 만들 때 두 가지 정책을 동시에 정의한다.
 
 > ⚠️ **함정**: Pro 시험에서 "**third-party SaaS가 우리 AWS 계정에 접근하게 하려면**"이라는 시나리오가 나오면 답은 거의 항상 **Cross-Account Role + ExternalId**다. IAM User를 만들어 액세스 키를 주는 답은 오답이다(액세스 키는 정적이고 회수 어려움). Datadog, Snowflake, Splunk 같은 SaaS가 모두 이 패턴을 쓴다.
 
+![서드파티 SaaS가 ExternalId와 함께 AssumeRole을 호출하고 STS가 신뢰 정책을 확인한 뒤 임시 자격증명을 돌려주는 순서](/diagrams/sap-c02-w1-sts-externalid-flow.svg)
+
 ## Federation의 두 갈래: SAML과 OIDC
 
 엔터프라이즈는 자체 ID 시스템(Active Directory, Okta, Azure AD)을 가지고 있다. 이걸 AWS에 매번 다시 만들지 않고 **연합(Federation)**한다.

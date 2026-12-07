@@ -171,6 +171,8 @@ Now it becomes self-evident why cross-account requires two layers of permissions
 
 > KMS permissions have, besides the Key Policy and IAM Policy, a third mechanism called a **Grant**. A Grant gives a specific principal temporary, fine-grained permission to use a key, and lets you give and revoke permission at runtime without touching the Policy. Secrets Manager sometimes uses Grants internally when giving a rotation Lambda permission to use a key. Think of the Key Policy as the constitution of "who can use this key," the IAM Policy as the civil law of "which keys can my principal use," and the Grant as a temporary delegation that is "lent out briefly at runtime." The most confusing point is that a KMS key is usable only when the Key Policy and IAM Policy **both allow** it — one side alone is not enough.
 
+![Cross-account secret sharing needs the secret policy, the KMS key policy and the consumer IAM policy, and fails with the AWS managed key](/diagrams/dop-c02-w9-cross-account-secret-kms.svg)
+
 ## Cross-Region Replication and Caching — Wrapping Up Availability and Cost
 
 If a secret exists in only one Region, it is a problem when that Region fails or when a multi-Region app has to read the secret in another Region. Secrets Manager replicates secrets to other Regions.

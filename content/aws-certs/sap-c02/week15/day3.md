@@ -31,6 +31,8 @@ PCI DSS는 **카드 번호(PAN)를 저장할 때 반드시 암호화·토큰화�
 
 > ⚠️ **함정**: "키 자체 관리 = 무조건 CloudHSM"으로 외우면 과설계다. 대부분의 규제(PCI·SOX 포함)는 **고객 관리 CMK(Customer Managed Key)**로 충분히 충족된다 — 키 정책·로테이션·접근 감사를 고객이 통제하기 때문이다. CloudHSM이 진짜 필요한 경우는 (1) FIPS 140-2 Level 3 단일 테넌트가 계약·규제로 명시되거나, (2) 키를 AWS와 절대 공유 불가하거나, (3) PIN·마스터 키 등 HSM 고유 기능이 필요할 때다. 시험에서 단순히 "CMK 필수"면 KMS CMK, "단일 테넌트 HSM·완전 소유"가 명시되면 CloudHSM이다.
 
+![KMS, KMS Custom Key Store, CloudHSM을 통제 범위와 운영 부담이 커지는 순서로 비교한 그림](/diagrams/sap-c02-w15-key-custody-ladder.svg)
+
 ## 격리 네트워크 — Inspection VPC와 중앙 검사
 
 금융은 "모든 트래픽을 검사하라"고 요구한다. 이를 구현하는 패턴이 **Transit Gateway + Inspection VPC + Network Firewall**다. 모든 스포크 VPC와 온프레 트래픽이 TGW를 거쳐 중앙 Inspection VPC로 모이고, 거기서 **AWS Network Firewall**이 IDS/IPS·도메인 필터링·TLS 검사를 수행한 뒤 다시 목적지로 라우팅된다.

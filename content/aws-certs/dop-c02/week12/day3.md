@@ -60,6 +60,8 @@ aws cloudwatch put-metric-alarm --alarm-name EC2Recover \
 
 > ⚠️ **함정**: `StatusCheckFailed_System`(AWS 인프라 장애, `ec2:recover`로 해결)과 `StatusCheckFailed_Instance`(OS·앱·네트워크 설정 등 인스턴스 내부 문제, recover로 해결 안 됨)를 혼동하면 안 된다. 내부 문제는 recover가 아니라 reboot/replace가 답이다. 또한 `evaluation-periods 2`처럼 1회가 아닌 연속 다회 위반을 요구하는 것은 의도된 이력현상이다 — 단발성 측정 잡음(metric noise)에 반응해 멀쩡한 인스턴스를 건드리지 않게 한다. 시험에서 "왜 자동 복구가 너무 자주 트리거되나"의 답은 종종 "evaluation-periods가 너무 짧거나 1이다"이다.
 
+![앱 행, 호스트 장애, 인스턴스 내부 장애 세 경우의 감지와 복구 경로](/diagrams/dop-c02-w12-asg-ec2-self-healing-lanes.svg)
+
 ## 안전망의 3대 기둥 — Idempotent, Cooldown, Bounded Action
 
 자동 복구의 위험은 "복구가 안 되는 것"이 아니라 "복구가 폭주하는 것"이다. 제어 이론으로 말하면 **양성 피드백 루프**(positive feedback loop)에 빠지는 것 — 동작이 문제를 키우고, 커진 문제가 더 큰 동작을 부른다. 이를 막는 세 안전장치가 시험 범위에 든다.

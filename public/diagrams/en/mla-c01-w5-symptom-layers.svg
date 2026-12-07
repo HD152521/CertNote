@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="slt sld">
+<title id="slt">From symptom to tool</title>
+<desc id="sld">Training-quality symptoms go to Debugger, resource inefficiency to Profiler, and job status and trends to CloudWatch.</desc>
+<defs><marker id="sl6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="slf0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="sl8ddb8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="30">Classify the symptom by layer, then pick the tool</text>
+<rect x="20" y="50" width="250" height="60" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="145" y="86" text-anchor="middle">Loss or accuracy looks wrong</text>
+<path d="M272 80H298" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#sl6cb6ff)"/>
+<rect x="300" y="50" width="130" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="365" y="86" text-anchor="middle" style="fill:#6cb6ff">Model layer</text>
+<path d="M432 80H458" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#sl6cb6ff)"/>
+<rect x="460" y="50" width="280" height="60" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="472" y="76" style="fill:#6cb6ff">Debugger</text>
+<text class="m" x="472" y="96">Tensors to S3; alert or stop on rule violation</text>
+<rect x="20" y="128" width="250" height="60" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="145" y="164" text-anchor="middle">Trains, but slow or costly</text>
+<path d="M272 158H298" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#slf0a35e)"/>
+<rect x="300" y="128" width="130" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="365" y="164" text-anchor="middle" style="fill:#f0a35e">Resource layer</text>
+<path d="M432 158H458" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#slf0a35e)"/>
+<rect x="460" y="128" width="280" height="60" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="472" y="154" style="fill:#f0a35e">Profiler</text>
+<text class="m" x="472" y="174">GPU, CPU, I/O usage → bottleneck report</text>
+<rect x="20" y="206" width="250" height="60" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="145" y="242" text-anchor="middle">Job status and overall trends</text>
+<path d="M272 236H298" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#sl8ddb8c)"/>
+<rect x="300" y="206" width="130" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="365" y="242" text-anchor="middle" style="fill:#8ddb8c">Operations layer</text>
+<path d="M432 236H458" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#sl8ddb8c)"/>
+<rect x="460" y="206" width="280" height="60" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
+<text class="t" x="472" y="232" style="fill:#8ddb8c">CloudWatch</text>
+<text class="m" x="472" y="252">Metrics, logs, alarms</text>
+</svg>

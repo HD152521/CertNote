@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t11s d11s">
+<title id="t11s">X-Ray sampling rules evaluated by priority</title>
+<desc id="d11s">Rules are evaluated in ascending priority and the first match wins. Priority 100 matches /checkout/* with reservoir 100 and rate 100 percent. Priority 200 matches /health with reservoir 0 and rate 0 percent. The Default rule at priority 9000 matches everything else with reservoir 1 and rate 5 percent.</desc>
+<defs>
+<marker id="a11s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.dn{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#a11s)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="278" rx="8"/>
+<text class="m" x="70" y="34">Priority</text>
+<text class="m" x="150" y="34">Match</text>
+<text class="m" x="320" y="34">Reservoir</text>
+<text class="m" x="450" y="34">Fixed rate</text>
+<text class="m" x="580" y="34">Result</text>
+<rect class="box" x="50" y="44" width="690" height="42" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="70" y="70">100</text>
+<text class="t" x="150" y="70">/checkout/*</text>
+<text class="t" x="320" y="70">100</text>
+<text class="t" x="450" y="70">100%</text>
+<text class="t" x="580" y="70">trace all</text>
+<rect class="box" x="50" y="108" width="690" height="42" rx="6" stroke="#f0a35e"/>
+<text class="t" x="70" y="134">200</text>
+<text class="t" x="150" y="134">/health</text>
+<text class="t" x="320" y="134">0</text>
+<text class="t" x="450" y="134">0%</text>
+<text class="t" x="580" y="134">excluded</text>
+<rect class="box" x="50" y="172" width="690" height="42" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="70" y="198">9000</text>
+<text class="t" x="150" y="198">Default  *</text>
+<text class="t" x="320" y="198">1</text>
+<text class="t" x="450" y="198">5%</text>
+<text class="t" x="580" y="198">5% of the rest</text>
+<path class="dn" d="M30 50V210"/>
+<text class="m" x="20" y="232" >low number first</text>
+<path class="dn" d="M110 88V106"/>
+<text class="m" x="120" y="102">no match</text>
+<path class="dn" d="M110 152V170"/>
+<text class="m" x="120" y="166">no match</text>
+<text class="m" x="50" y="258">First matching rule wins: specific paths get low numbers, the catch-all gets the highest.</text>
+</svg>

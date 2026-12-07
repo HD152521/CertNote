@@ -432,6 +432,8 @@ What you attach when giving a role to EC2 is not the role itself but an **instan
 
 In production, "why is access denied" is usually one of four: ① implicit Deny (no one Allows), ② a hidden Deny in an SCP, ③ exceeding the Permissions Boundary, ④ only one side allowing in cross-account. The habit of first checking "which role am I right now" with `aws sts get-caller-identity` cuts debugging time in half. CloudTrail's `AccessDenied` events leave clues about which policy caused it.
 
+![A trust policy and a permission policy form the IAM role; the role is wrapped in an instance profile and attached to EC2.](/diagrams/en/scs-c03-w1-ec2-role-chain.svg)
+
 ## IAM Access Analyzer: Detecting Unintended External Exposure
 
 IAM Access Analyzer analyzes resource policies and automatically finds **resources that allow access beyond the account or organization boundary**. It generates a finding if S3 buckets, IAM roles, KMS keys, Lambda functions, and so on are open to external principals.

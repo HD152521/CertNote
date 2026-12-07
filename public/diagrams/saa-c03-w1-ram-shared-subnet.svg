@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="ram-t ram-d">
+<title id="ram-t">Sharing a VPC subnet with AWS RAM</title>
+<desc id="ram-d">The networking account owns the VPC, route tables, NACLs and Transit Gateway and shares a subnet through AWS RAM. Workload accounts A and B create EC2 instances and ENIs in the shared subnet but cannot change its routing or NACL.</desc>
+<defs><marker id="ramb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ramo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="ramg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="ramd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#6cb6ff;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.w{fill:#f0a35e;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ramb)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ramo)}
+.ag{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ramg)}
+.ad{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#ramd)}
+.ln{stroke:#768390;stroke-width:1.5;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="36" width="300" height="236" rx="6" stroke="#6cb6ff"/><text class="c" x="170" y="58" text-anchor="middle">Networking account (owner)</text><rect class="box" x="40" y="72" width="260" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="170" y="94" text-anchor="middle">Shared subnet</text><text class="m" x="170" y="110" text-anchor="middle">in the VPC</text><rect class="box" x="40" y="136" width="260" height="52" rx="6" stroke="#768390"/><text class="t" x="170" y="158" text-anchor="middle">Route table · NACL</text><text class="m" x="170" y="174" text-anchor="middle">managed by the owner only</text><rect class="box" x="40" y="200" width="260" height="52" rx="6" stroke="#768390"/><text class="t" x="170" y="222" text-anchor="middle">Transit Gateway</text><text class="m" x="170" y="238" text-anchor="middle">also shareable via RAM</text><path class="ln" d="M300 98 H380"/><path class="ln" d="M380 98 V218"/><path class="ag" d="M380 98 H436"/><path class="ag" d="M380 218 H436"/><text class="m" x="340" y="90" text-anchor="middle">AWS RAM</text><rect class="box" x="440" y="48" width="300" height="100" rx="6" stroke="#f0a35e"/><text class="c" x="590" y="70" text-anchor="middle">Workload account A</text><rect class="box" x="460" y="82" width="260" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="590" y="104" text-anchor="middle">EC2 · ENI</text><text class="m" x="590" y="120" text-anchor="middle">created in the shared subnet</text><rect class="box" x="440" y="168" width="300" height="100" rx="6" stroke="#f0a35e"/><text class="c" x="590" y="190" text-anchor="middle">Workload account B</text><rect class="box" x="460" y="202" width="260" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="590" y="224" text-anchor="middle">EC2 · ENI</text><text class="m" x="590" y="240" text-anchor="middle">created in the shared subnet</text>
+</svg>

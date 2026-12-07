@@ -66,6 +66,8 @@ KMS의 이 모델은 보안 이론의 **fail-safe defaults(안전한 기본값)*
 
 **Grant vs Key Policy 수정**의 선택은 "변경 빈도·세분화·자동화"로 갈린다. Key Policy는 키당 32KB 크기 제한이 있고, 수정하려면 `PutKeyPolicy` 권한이 필요하며 변경이 감사 로그에 남는다. 수백 개의 단기 위임을 Key Policy에 다 적으면 금세 한도를 넘고 관리가 불가능하다. **Grant**는 이를 위한 메커니즘 — 프로그래밍적으로 생성/회수 가능하고, 특정 작업(`Encrypt`만 등)으로 세분화하며, `GrantToken`으로 즉시 효력이 발생하고(정책 전파 지연 없음), 작업이 끝나면 `RetireGrant`로 자동 회수된다. AWS 서비스 통합(EBS, RDS, Redshift 등)이 내부적으로 Grant를 쓰는 이유가 이것이다. 시험에서 "서비스가 일시적으로 키를 사용 후 즉시 회수" "세분화된 임시 위임"은 Grant가 정답이다.
 
+![KMS 접근이 허용되는 세 경로(Key Policy 직접 허용, 계정 루트 위임+IAM 허용, Grant)와 어느 경로도 없으면 암묵적 거부](/diagrams/sap-c02-w11-kms-access-paths.svg)
+
 ## 키 로테이션 — 자동·수동·BYOK의 차이
 
 키 로테이션은 "오래된 키일수록 노출 위험이 누적된다"는 전제에서 나온 보안 관행이다. KMS의 로테이션은 세 가지로 나뉜다.

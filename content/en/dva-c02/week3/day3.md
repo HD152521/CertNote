@@ -161,6 +161,8 @@ aws lambda update-function-configuration \
 
 > 🔍 **Going deeper**: Layers also have version numbers and are immutable. Even a deleted layer version keeps working in functions that already reference that version (because it is cached in the function's execution environment). To share a layer with another account, set a resource-based policy on the layer granting `lambda:GetLayerVersion` to that account or to everyone.
 
+![Function code and up to five layers are separate packages that merge under /opt in the execution environment](/diagrams/dva-c02-w3-layers-opt-merge.svg)
+
 ## Environment Variables: Separating Code From Configuration
 
 Environment variables are the simplest way to change a function's behavior without modifying code. They are Lambda's implementation of the third factor of the Twelve-Factor App principles — "Config in the Environment".

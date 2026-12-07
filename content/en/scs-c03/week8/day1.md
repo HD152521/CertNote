@@ -325,6 +325,8 @@ aws cloudwatch put-metric-alarm \
 
 For this alarm alone, we **do not set** `defaultValue`. The reason matters — if you give `defaultValue=0`, a data point of 0 keeps being generated even when logs stop, so no gap occurs and therefore `breaching` is never triggered. In this case, however, `LessThanThreshold 1` fires instead, so it is caught in the end. To keep both paths open, the safe combination is to set missing-data handling to `breaching` and omit `defaultValue`. The identity of this alarm is that it is **exactly the opposite setting from every other alarm**.
 
+![Use notBreaching for event detection and breaching for log heartbeat alarms; count-based detection needs the Sum statistic.](/diagrams/en/scs-c03-w8-missing-data-choice.svg)
+
 ### N of M: The Scale Between False Positives and Misses
 
 The combination of `--evaluation-periods M` and `--datapoints-to-alarm N` determines the character of an alarm.

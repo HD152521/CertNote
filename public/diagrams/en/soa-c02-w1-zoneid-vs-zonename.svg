@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" width="760" height="255" role="img" aria-labelledby="tvszonename dvszonename">
+<title id="tvszonename">ZoneName differs per account, ZoneId does not</title>
+<desc id="dvszonename">The same ap-northeast-2a can map to different physical AZs in different accounts, so compare ZoneId when aligning AZs across accounts.</desc>
+<style>
+.t{fill:#adbac7;font:600 14px system-ui,"Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,"Malgun Gothic",sans-serif}
+.s{fill:#768390;font:400 10.5px system-ui,"Malgun Gothic",sans-serif}
+</style>
+<defs><marker id="vszonenamem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker><marker id="vszonenameo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker></defs>
+<rect x="1" y="1" width="758" height="253" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="100" y="30" text-anchor="middle">Our account</text>
+<text class="t" x="660" y="30" text-anchor="middle">Partner account (example)</text>
+<text class="t" x="380" y="30" text-anchor="middle">Physical AZ (ZoneId)</text>
+<rect x="20" y="50" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="100" y="71" text-anchor="middle">ap-northeast-2a</text>
+<rect x="20" y="100" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="100" y="121" text-anchor="middle">ap-northeast-2b</text>
+<rect x="20" y="150" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="100" y="171" text-anchor="middle">ap-northeast-2c</text>
+<rect x="300" y="50" width="160" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="m" x="380" y="71" text-anchor="middle">apne2-az1</text>
+<rect x="300" y="100" width="160" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="m" x="380" y="121" text-anchor="middle">apne2-az2</text>
+<rect x="300" y="150" width="160" height="34" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".7" />
+<text class="m" x="380" y="171" text-anchor="middle">apne2-az3</text>
+<rect x="580" y="50" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="660" y="71" text-anchor="middle">ap-northeast-2a</text>
+<rect x="580" y="100" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="660" y="121" text-anchor="middle">ap-northeast-2b</text>
+<rect x="580" y="150" width="160" height="34" rx="6" fill="#2d333b" stroke="#373e47" />
+<text class="m" x="660" y="171" text-anchor="middle">ap-northeast-2c</text>
+<line x1="180" y1="67" x2="300" y2="67" stroke="#768390" stroke-width="1.5" marker-end="url(#vszonenamem)"/>
+<line x1="180" y1="117" x2="300" y2="117" stroke="#768390" stroke-width="1.5" marker-end="url(#vszonenamem)"/>
+<line x1="180" y1="167" x2="300" y2="167" stroke="#768390" stroke-width="1.5" marker-end="url(#vszonenamem)"/>
+<line x1="580" y1="67" x2="460" y2="167" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#vszonenameo)"/>
+<line x1="580" y1="117" x2="460" y2="67" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#vszonenameo)"/>
+<line x1="580" y1="167" x2="460" y2="117" stroke="#f0a35e" stroke-width="1.5" marker-end="url(#vszonenameo)"/>
+<text class="m" x="380" y="215" text-anchor="middle">ZoneName is shuffled per account: the same name can be a different physical AZ (right mapping is an example)</text>
+<text class="m" x="380" y="235" text-anchor="middle">ZoneId is the same in every account: match on it across accounts (Peering, PrivateLink)</text>
+</svg>

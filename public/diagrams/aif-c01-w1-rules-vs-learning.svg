@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-labelledby="rl-t rl-d">
+<title id="rl-t">전통적 프로그래밍과 머신러닝의 입출력</title>
+<desc id="rl-d">전통적 프로그래밍은 데이터와 사람이 쓴 규칙을 넣어 결과를 얻고, 머신러닝은 데이터와 정답 예시를 넣어 규칙(모델)을 얻는다.</desc>
+<defs><marker id="rlb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="rlo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="rlg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="rld" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#6cb6ff;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.w{fill:#f0a35e;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#rlb)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#rlo)}
+.ag{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#rlg)}
+.ad{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#rld)}
+.ln{stroke:#768390;stroke-width:1.5;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="252" rx="8"/>
+<text class="m" x="24" y="46" text-anchor="start">전통적 프로그래밍</text><rect class="box" x="20" y="54" width="130" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="85" y="83" text-anchor="middle">데이터</text><text class="t" x="160" y="84" text-anchor="middle">+</text><rect class="box" x="170" y="54" width="170" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="255" y="83" text-anchor="middle">규칙(사람이 작성)</text><path class="ab" d="M340 79 H396"/><rect class="box" x="400" y="54" width="120" height="50" rx="6" stroke="#768390"/><text class="t" x="460" y="83" text-anchor="middle">컴퓨터 실행</text><path class="ab" d="M520 79 H576"/><rect class="box" x="580" y="54" width="160" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="660" y="83" text-anchor="middle">결과(답)</text><text class="m" x="24" y="142" text-anchor="start">머신러닝</text><rect class="box" x="20" y="150" width="130" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="85" y="179" text-anchor="middle">데이터</text><text class="t" x="160" y="180" text-anchor="middle">+</text><rect class="box" x="170" y="150" width="170" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="255" y="179" text-anchor="middle">정답(예시)</text><path class="ab" d="M340 175 H396"/><rect class="box" x="400" y="150" width="120" height="50" rx="6" stroke="#768390"/><text class="t" x="460" y="179" text-anchor="middle">학습</text><path class="ab" d="M520 175 H576"/><rect class="box" x="580" y="150" width="160" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="660" y="179" text-anchor="middle">규칙(모델)</text><text class="m" x="380" y="236" text-anchor="middle">입력과 출력이 뒤바뀐다: 규칙을 넣으면 답이 나오고, 답을 넣으면 규칙이 나온다</text>
+</svg>

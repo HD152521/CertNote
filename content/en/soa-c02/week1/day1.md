@@ -73,6 +73,8 @@ aws ec2 describe-availability-zones --region ap-northeast-2 \
 
 Why does this matter to an operator? When **connecting with another account via VPC Peering or PrivateLink**, if you want to "place them in the same AZ to save cross-AZ cost and latency," you must match by ZoneId. If you match by ZoneName only, they actually attach to different physical AZs, latency grows by 1 ms, and data transfer cost is incurred. In SOA-C02 scenario questions, a question such as "how do you reduce cross-AZ cost between two accounts?" tests this ZoneId matching.
 
+![The same ap-northeast-2a can map to different physical AZs in different accounts, so compare ZoneId when aligning AZs across accounts.](/diagrams/en/soa-c02-w1-zoneid-vs-zonename.svg)
+
 ## Edge and Special Infrastructure: 4 Things Operators Should Know
 
 In the operator exam, edge infrastructure usually appears in the form "how do you reduce latency in this scenario?" or "where should you apply the WAF rules?"

@@ -106,6 +106,8 @@ aws elbv2 deregister-targets \
 
 `--no-should-decrement-desired-capacity`와 `--should-decrement-desired-capacity`의 차이를 묻는 보기가 나오면, **조사 중 서비스 용량을 유지하려면 감소시키지 않는 쪽**이 정답이다.
 
+![보안 그룹 교체는 침해 인스턴스의 ENI 에만 적용돼 이웃에 영향이 없고, NACL 차단은 같은 서브넷의 정상 인스턴스까지 막는다.](/diagrams/scs-c03-w10-isolation-scope.svg)
+
 ### 격리 후에도 조사 통로는 남겨야 한다
 
 완전 차단은 깔끔하지만, 그 순간부터 메모리 덤프도 명령 실행도 불가능해진다. Systems Manager Agent는 `ssm`·`ssmmessages`·`ec2messages` 엔드포인트로 **아웃바운드 443**을 열어야 동작하는데, 격리 SG가 아웃바운드를 전부 막으면 Session Manager와 Run Command가 함께 끊긴다.
