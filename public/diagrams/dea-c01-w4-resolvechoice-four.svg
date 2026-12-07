@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="tw4resolve dw4resolve">
+<title id="tw4resolve">ResolveChoice four strategies on one mixed-type column</title>
+<desc id="dw4resolve">A column amount holds an int value 12 and a string value N/A. cast:string turns both into strings, make_cols splits it into amount_int and amount_string, make_struct keeps both types in a struct, and project:int keeps only int values and drops N/A.</desc>
+<defs><marker id="aw4resolve" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="20" y="44" width="160" height="266" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="100" y="70" text-anchor="middle" style="fill:#6cb6ff">amount</text>
+<text class="m" x="100" y="88" text-anchor="middle">choice type: int | string</text>
+<rect class="box" x="44" y="110" width="112" height="48" rx="6" stroke="#444c56"/>
+<text class="t" x="100" y="132" text-anchor="middle">12</text>
+<text class="m" x="100" y="148" text-anchor="middle">int</text>
+<rect class="box" x="44" y="176" width="112" height="48" rx="6" stroke="#f0a35e"/>
+<text class="t" x="100" y="198" text-anchor="middle" style="fill:#f0a35e">"N/A"</text>
+<text class="m" x="100" y="214" text-anchor="middle">string</text>
+<text class="m" x="100" y="262" text-anchor="middle">one column,</text>
+<text class="m" x="100" y="278" text-anchor="middle">two types</text>
+<path d="M180 177L250 72" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="252" y="44" width="150" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="327" y="77" text-anchor="middle" style="fill:#f0a35e">cast:string</text>
+<path d="M402 72H430" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="432" y="44" width="308" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="586" y="68" text-anchor="middle" style="fill:#8ddb8c">amount (string)</text>
+<text class="m" x="586" y="87" text-anchor="middle">"12"   "N/A"</text>
+<path d="M180 177L250 142" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="252" y="114" width="150" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="327" y="147" text-anchor="middle" style="fill:#f0a35e">make_cols</text>
+<path d="M402 142H430" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="432" y="114" width="308" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="586" y="138" text-anchor="middle" style="fill:#8ddb8c">amount_int: 12   —</text>
+<text class="m" x="586" y="157" text-anchor="middle">amount_string: —   "N/A"</text>
+<path d="M180 177L250 212" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="252" y="184" width="150" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="327" y="217" text-anchor="middle" style="fill:#f0a35e">make_struct</text>
+<path d="M402 212H430" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="432" y="184" width="308" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="586" y="208" text-anchor="middle" style="fill:#8ddb8c">amount: { int, string }</text>
+<text class="m" x="586" y="227" text-anchor="middle">both types kept in one struct</text>
+<path d="M180 177L250 282" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="252" y="254" width="150" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="327" y="287" text-anchor="middle" style="fill:#f0a35e">project:int</text>
+<path d="M402 282H430" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw4resolve)"/>
+<rect class="box" x="432" y="254" width="308" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="586" y="278" text-anchor="middle" style="fill:#8ddb8c">amount (int): 12</text>
+<text class="m" x="586" y="297" text-anchor="middle">"N/A" dropped</text>
+</svg>

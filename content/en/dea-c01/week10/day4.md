@@ -123,6 +123,8 @@ Look at how the correct answer shifts when a single word is added to the same si
 | Keep old data cheaply → Lifecycle | "The access pattern cannot be known" | Intelligent-Tiering |
 | Convert a file in a few seconds → Lambda | "The conversion takes 30 minutes" | Glue job |
 
+![How one added phrase moves the answer: Firehose becomes Kinesis Data Streams or MSK, and Athena becomes OpenSearch Service or Redshift Spectrum](/diagrams/en/dea-c01-w10-word-shifts-answer.svg)
+
 ## Knobs the Service Does Not Have
 
 The wrong answers in failure and optimization questions often name "a control knob the service does not actually have." If the sentences below appear in a choice, eliminate it right away.

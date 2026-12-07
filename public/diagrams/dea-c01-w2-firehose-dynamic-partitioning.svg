@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="tw2dynpart dw2dynpart">
+<title id="tw2dynpart">Firehose dynamic partitioning flow</title>
+<desc id="dw2dynpart">Records are read for partition keys by inline jq parsing or a Lambda. Each key combination gets its own buffer and S3 prefix. A stream has 500 active partitions by default, so keys with few values such as dt, region or tenant fit and high-cardinality keys such as user_id do not.</desc>
+<defs><marker id="aw2dynpart" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
+<rect class="box" x="20" y="44" width="210" height="150" rx="6" stroke="#444c56"/>
+<text class="t" x="125" y="66" text-anchor="middle">Incoming records</text>
+<text class="m" x="125" y="100" text-anchor="middle">{customer_id: A, dt: D1}</text>
+<text class="m" x="125" y="128" text-anchor="middle">{customer_id: B, dt: D1}</text>
+<text class="m" x="125" y="156" text-anchor="middle">{customer_id: A, dt: D2}</text>
+<path d="M230 119H282" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw2dynpart)"/>
+<rect class="box" x="284" y="74" width="170" height="90" rx="6" stroke="#f0a35e"/>
+<text class="t" x="369" y="104" text-anchor="middle" style="fill:#f0a35e">Extract keys</text>
+<text class="m" x="369" y="126" text-anchor="middle">inline parsing (jq)</text>
+<text class="m" x="369" y="144" text-anchor="middle">or Lambda</text>
+<path d="M454 119L506 66" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw2dynpart)"/>
+<rect class="box" x="508" y="44" width="232" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="624" y="62" text-anchor="middle" style="fill:#8ddb8c">customer_id=A/dt=D1/</text>
+<text class="m" x="624" y="78" text-anchor="middle">own buffer, own S3 prefix</text>
+<path d="M454 119L506 118" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw2dynpart)"/>
+<rect class="box" x="508" y="96" width="232" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="624" y="114" text-anchor="middle" style="fill:#8ddb8c">customer_id=B/dt=D1/</text>
+<text class="m" x="624" y="130" text-anchor="middle">own buffer, own S3 prefix</text>
+<path d="M454 119L506 170" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw2dynpart)"/>
+<rect class="box" x="508" y="148" width="232" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="624" y="166" text-anchor="middle" style="fill:#8ddb8c">customer_id=A/dt=D2/</text>
+<text class="m" x="624" y="182" text-anchor="middle">own buffer, own S3 prefix</text>
+<rect class="box" x="20" y="214" width="350" height="86" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="195" y="238" text-anchor="middle" style="fill:#6cb6ff">Active partitions</text>
+<text class="m" x="195" y="260" text-anchor="middle">default 500 per stream (raise by request)</text>
+<text class="m" x="195" y="280" text-anchor="middle">overflow records go to the error prefix</text>
+<rect class="box" x="390" y="214" width="350" height="86" rx="6" stroke="#f0a35e"/>
+<text class="t" x="565" y="238" text-anchor="middle" style="fill:#f0a35e">Pick keys with few values</text>
+<text class="m" x="565" y="260" text-anchor="middle">OK: dt, region, tenant</text>
+<text class="m" x="565" y="280" text-anchor="middle">avoid: user_id (limit hit, tiny files)</text>
+</svg>

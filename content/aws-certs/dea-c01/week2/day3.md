@@ -192,6 +192,8 @@ ErrorOutputPrefix:
 - 동적 파티셔닝에서는 전달 지연이 설정한 버퍼 시간의 최대 1.5배까지 늘 수 있고, 제로 버퍼링은 쓸 수 없다. 처리한 데이터량에 따른 추가 요금도 붙는다.
 - 접두사를 `key=value/` 형태(Hive 스타일)로 쓰면 Athena·Glue 가 파티션으로 인식한다.
 
+![들어온 레코드에서 파티션 키를 jq 또는 Lambda 로 뽑아 customer_id 와 dt 조합마다 별도 버퍼와 S3 접두사로 나누고, 활성 파티션 기본 500개 한도 때문에 값 종류가 적은 키를 고르는 흐름](/diagrams/dea-c01-w2-firehose-dynamic-partitioning.svg)
+
 ## 전달 보장과 목적지별 실패 처리
 
 "Firehose 는 데이터를 잃지 않는다"는 절반만 맞다. 실패 종류에 따라 행방이 다르다.

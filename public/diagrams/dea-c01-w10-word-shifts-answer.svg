@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="tw10words dw10words">
+<title id="tw10words">단어 하나가 바꾸는 정답</title>
+<desc id="dw10words">스트림 적재의 기본 답 Firehose 는 여러 앱이 각자 읽는다면 Kinesis Data Streams, 기존 Kafka 프로듀서라면 MSK 로 바뀐다. S3 SQL 조회의 기본 답 Athena 는 키워드 전문 검색이면 OpenSearch, Redshift 테이블과 조인이면 Redshift Spectrum 으로 바뀐다.</desc>
+<defs><marker id="aw10words" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<text class="m" x="20" y="32" text-anchor="start">기본 상황과 답</text>
+<text class="m" x="272" y="32" text-anchor="start">더해진 단어</text>
+<text class="m" x="562" y="32" text-anchor="start">바뀐 답</text>
+<rect class="box" x="20" y="46" width="200" height="56" rx="6" stroke="#444c56"/>
+<text class="m" x="120" y="68" text-anchor="middle">스트림을 S3 에 적재</text>
+<text class="t" x="120" y="88" text-anchor="middle" style="fill:#6cb6ff">Firehose</text>
+<path d="M220 74H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="262" y="46" width="250" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="387" y="79" text-anchor="middle" style="fill:#f0a35e">+ 여러 앱이 각자 읽는다</text>
+<path d="M512 74H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="552" y="46" width="188" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="646" y="72" text-anchor="middle" style="fill:#8ddb8c">Kinesis Data Streams</text>
+<text class="m" x="646" y="90" text-anchor="middle">+ Firehose</text>
+<rect class="box" x="20" y="116" width="200" height="56" rx="6" stroke="#444c56"/>
+<text class="m" x="120" y="138" text-anchor="middle">스트림을 S3 에 적재</text>
+<text class="t" x="120" y="158" text-anchor="middle" style="fill:#6cb6ff">Firehose</text>
+<path d="M220 144H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="262" y="116" width="250" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="387" y="149" text-anchor="middle" style="fill:#f0a35e">+ 기존 Kafka 프로듀서 그대로</text>
+<path d="M512 144H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="552" y="116" width="188" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="646" y="149" text-anchor="middle" style="fill:#8ddb8c">MSK</text>
+<rect class="box" x="20" y="186" width="200" height="56" rx="6" stroke="#444c56"/>
+<text class="m" x="120" y="208" text-anchor="middle">S3 로그를 SQL 로 조회</text>
+<text class="t" x="120" y="228" text-anchor="middle" style="fill:#6cb6ff">Athena</text>
+<path d="M220 214H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="262" y="186" width="250" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="387" y="219" text-anchor="middle" style="fill:#f0a35e">+ 키워드 전문 검색</text>
+<path d="M512 214H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="552" y="186" width="188" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="646" y="219" text-anchor="middle" style="fill:#8ddb8c">OpenSearch Service</text>
+<rect class="box" x="20" y="256" width="200" height="56" rx="6" stroke="#444c56"/>
+<text class="m" x="120" y="278" text-anchor="middle">S3 로그를 SQL 로 조회</text>
+<text class="t" x="120" y="298" text-anchor="middle" style="fill:#6cb6ff">Athena</text>
+<path d="M220 284H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="262" y="256" width="250" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="387" y="289" text-anchor="middle" style="fill:#f0a35e">+ Redshift 테이블과 조인</text>
+<path d="M512 284H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect class="box" x="552" y="256" width="188" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="646" y="289" text-anchor="middle" style="fill:#8ddb8c">Redshift Spectrum</text>
+</svg>

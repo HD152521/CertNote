@@ -192,6 +192,8 @@ Partition key extraction (inline parsing, jq expressions)
 - With dynamic partitioning, delivery latency can grow up to 1.5 times the configured buffer time, and zero buffering cannot be used. An additional charge based on the amount of data processed also applies.
 - If you write the prefix in `key=value/` form (Hive style), Athena and Glue recognize it as partitions.
 
+![Firehose dynamic partitioning: keys extracted by jq or Lambda, one buffer and S3 prefix per key combination, and the 500 active partition default favoring low-cardinality keys](/diagrams/dea-c01-w2-firehose-dynamic-partitioning.svg)
+
 ## Delivery Guarantees and Failure Handling by Destination
 
 "Firehose never loses data" is only half true. Where the data ends up differs by the kind of failure.
