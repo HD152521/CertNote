@@ -24,6 +24,8 @@ Machine learning is powerful, but it is not a cure-all. In practice, cases are c
 
 Traditional programming is `data + rules → results`, and machine learning is `data + results → rules`. It is easy to remember if you think of it as the input and output being swapped.
 
+![Traditional programming takes data and rules to produce results, while machine learning takes data and example answers to produce rules, the model](/diagrams/en/aif-c01-w1-rules-vs-learning.svg)
+
 ## Problems Where Machine Learning Fits
 
 The more of the following conditions are met, the better a choice machine learning is.

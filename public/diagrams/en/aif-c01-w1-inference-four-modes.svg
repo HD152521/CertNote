@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-labelledby="inf-t inf-d">
+<title id="inf-t">Four ways to serve inference</title>
+<desc id="inf-d">Real-time for instant answers, batch for bulk scheduled scoring, asynchronous for large inputs and long processing, and serverless for sporadic, unpredictable traffic.</desc>
+<defs><marker id="infb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="info" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="infg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="infd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#6cb6ff;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.w{fill:#f0a35e;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#infb)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#info)}
+.ag{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#infg)}
+.ad{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#infd)}
+.ln{stroke:#768390;stroke-width:1.5;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="252" rx="8"/>
+<text class="m" x="380" y="26" text-anchor="middle">The choice depends on how soon you need the prediction</text><rect class="box" x="20" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="104" y="66" text-anchor="middle">Real-time</text><text class="c" x="104" y="108" text-anchor="middle">Instant · low latency</text><path class="ln" d="M36 122 H172"/><text class="m" x="104" y="144" text-anchor="middle">Always-on endpoint</text><text class="m" x="104" y="160" text-anchor="middle">answers each request</text><text class="m" x="104" y="196" text-anchor="middle">e.g. fraud check at pay</text><rect class="box" x="208" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="292" y="66" text-anchor="middle">Batch</text><text class="c" x="292" y="108" text-anchor="middle">Bulk · scheduled</text><path class="ln" d="M224 122 H360"/><text class="m" x="292" y="144" text-anchor="middle">No standing endpoint;</text><text class="m" x="292" y="160" text-anchor="middle">run a job and finish</text><text class="m" x="292" y="196" text-anchor="middle">e.g. nightly churn scores</text><rect class="box" x="396" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="480" y="66" text-anchor="middle">Asynchronous</text><text class="c" x="480" y="108" text-anchor="middle">Large input · long run</text><path class="ln" d="M412 122 H548"/><text class="m" x="480" y="144" text-anchor="middle">Requests queue up</text><text class="m" x="480" y="160" text-anchor="middle">and are processed</text><text class="m" x="480" y="196" text-anchor="middle">e.g. long video analysis</text><rect class="box" x="584" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="668" y="66" text-anchor="middle">Serverless</text><text class="c" x="668" y="108" text-anchor="middle">Spiky · unpredictable</text><path class="ln" d="M600 122 H736"/><text class="m" x="668" y="144" text-anchor="middle">No instances to manage,</text><text class="m" x="668" y="160" text-anchor="middle">pay per use</text><text class="m" x="668" y="196" text-anchor="middle">e.g. rarely used tool</text><text class="m" x="380" y="238" text-anchor="middle">Based on Amazon SageMaker AI inference options</text>
+</svg>

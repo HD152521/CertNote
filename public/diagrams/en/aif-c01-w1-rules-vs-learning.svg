@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-labelledby="rl-t rl-d">
+<title id="rl-t">Inputs and outputs: traditional programming vs machine learning</title>
+<desc id="rl-d">Traditional programming takes data plus hand-written rules and produces results. Machine learning takes data plus example answers and produces rules, which is the model.</desc>
+<defs><marker id="rlb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="rlo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="rlg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="rld" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.c{fill:#6cb6ff;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.w{fill:#f0a35e;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#rlb)}
+.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#rlo)}
+.ag{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#rlg)}
+.ad{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#rld)}
+.ln{stroke:#768390;stroke-width:1.5;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="252" rx="8"/>
+<text class="m" x="24" y="46" text-anchor="start">Traditional programming</text><rect class="box" x="20" y="54" width="130" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="85" y="83" text-anchor="middle">Data</text><text class="t" x="160" y="84" text-anchor="middle">+</text><rect class="box" x="170" y="54" width="170" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="255" y="83" text-anchor="middle">Rules (hand-written)</text><path class="ab" d="M340 79 H396"/><rect class="box" x="400" y="54" width="120" height="50" rx="6" stroke="#768390"/><text class="t" x="460" y="83" text-anchor="middle">Program runs</text><path class="ab" d="M520 79 H576"/><rect class="box" x="580" y="54" width="160" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="660" y="83" text-anchor="middle">Results (answers)</text><text class="m" x="24" y="142" text-anchor="start">Machine learning</text><rect class="box" x="20" y="150" width="130" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="85" y="179" text-anchor="middle">Data</text><text class="t" x="160" y="180" text-anchor="middle">+</text><rect class="box" x="170" y="150" width="170" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="255" y="179" text-anchor="middle">Answers (examples)</text><path class="ab" d="M340 175 H396"/><rect class="box" x="400" y="150" width="120" height="50" rx="6" stroke="#768390"/><text class="t" x="460" y="179" text-anchor="middle">Learning</text><path class="ab" d="M520 175 H576"/><rect class="box" x="580" y="150" width="160" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="660" y="179" text-anchor="middle">Rules (= model)</text><text class="m" x="380" y="236" text-anchor="middle">Inputs and outputs swap: rules in gives answers, answers in gives rules</text>
+</svg>

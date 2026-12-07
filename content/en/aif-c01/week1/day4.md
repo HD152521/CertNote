@@ -72,6 +72,8 @@ How you serve inference depends on "**by when** the prediction is needed." The e
 - Clues for telling them apart: "**immediate, low latency**" → real-time, "**bulk, periodic, offline**" → batch, "**large payload, long processing time**" → asynchronous, "**intermittent, unpredictable traffic**" → serverless.
 - A common mistake is choosing a real-time endpoint for "produce scores for all customers once a day." You only pay for keeping it on all day.
 
+![Inference is served real-time for instant answers, batch for bulk scheduled work, asynchronous for large inputs and long runs, and serverless for spiky traffic](/diagrams/en/aif-c01-w1-inference-four-modes.svg)
+
 ## 3. Feature and Label
 
 - **Feature**: the **input information** used for prediction. Also called a variable or an attribute.
