@@ -54,6 +54,8 @@ Budgets의 진짜 시험 포인트는 단순 알림이 아니라 **Budgets Actio
 
 Budgets의 한계는 **결제 데이터 갱신 지연(billing latency)**이다. AWS 청구 데이터는 보통 수 시간 단위로 갱신되므로 Budgets는 실시간이 아니다 — "임계 초과 후 차단"과 "초과 발생" 사이에 시차가 있다. 이는 분산 청구 시스템의 **최종 일관성(eventual consistency)** 특성이다. 그래서 진짜 하드 캡(절대 못 넘게)이 필요하면 Budgets만으로는 부족하고, 사전에 SCP로 리소스 타입·리전·서비스 자체를 금지하는 예방적(preventive) 통제를 함께 둔다. 시험에서 "예산을 절대 못 넘게 보장"이면 사후 탐지형 Budgets가 아니라 예방형 SCP/Service Quotas 쪽 신호를 의심한다.
 
+![예산 임계치에서 Budgets Action이 IAM Deny 정책·SCP·인스턴스 중지를 실행하는 흐름과 알림만 하는 CloudWatch 알람의 대비](/diagrams/sap-c02-w12-budgets-action-flow.svg)
+
 ## CUR — 가장 깊은 진실, 그리고 분석 파이프라인
 
 CUR(Cost and Usage Report)은 AWS 청구의 **원본 사실 테이블**이다. 시간 단위로, 약 200개 컬럼에 걸쳐 모든 청구 항목을 기록한다. CUR은 그 자체로 화면이 없다 — S3에 (보통 Parquet으로) 떨어지고, **Athena·Redshift·QuickSight**로 쿼리·시각화한다.

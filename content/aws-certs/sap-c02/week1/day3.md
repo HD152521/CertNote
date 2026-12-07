@@ -102,6 +102,8 @@ stateful 방화벽은 1992년 Check Point가 FireWall-1에서 처음 상용화�
 
 > 🎯 **시나리오**: "Custom AMI로 만든 EC2가 외부에서 ping이 안 된다. SG에는 ICMP All Allow가 있다. 무엇이 문제인가?" — 답은 보통 (1) NACL이 ICMP 차단, (2) OS 방화벽(iptables/firewalld)이 차단, (3) 인스턴스 메타데이터로 가는 169.254.169.254가 ICMP를 거부(보안 기능). NACL 누락이 가장 흔하다.
 
+![NACL은 stateless라 응답 포트 1024-65535를 outbound에서 허용해야 하고 SG는 stateful이라 응답이 자동 허용되는 요청·응답 경로](/diagrams/sap-c02-w1-sg-nacl-return-path.svg)
+
 ## VPC Endpoint: 사설 트래픽의 두 갈래
 
 EC2에서 S3로 갈 때 기본적으로 인터넷(IGW)을 거친다. 같은 리전의 S3인데도 IGW를 거치면 (1) 비용 발생, (2) 보안 위험, (3) latency 증가. 그래서 **VPC Endpoint**로 사설 경로를 만든다.

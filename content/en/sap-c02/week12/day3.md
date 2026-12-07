@@ -54,6 +54,8 @@ What **Budgets Action** can do automatically when a threshold is exceeded:
 
 The limitation of Budgets is **billing latency**. AWS billing data is usually refreshed on the order of hours, so Budgets is not real time - there is a time gap between "blocking after the threshold is exceeded" and "the overrun occurring." This is the **eventual consistency** characteristic of a distributed billing system. So if you need a true hard cap (can never be exceeded), Budgets alone is not enough, and you also put in preventive controls that prohibit resource types, Regions, or services themselves in advance with SCPs. On the exam, if it says "guarantee the budget can never be exceeded," suspect a preventive SCP/Service Quotas signal rather than the after-the-fact detective Budgets.
 
+![Flow where a budget threshold triggers a Budgets Action applying an IAM Deny policy, an SCP or stopping instances, contrasted with a notification-only CloudWatch alarm](/diagrams/sap-c02-w12-budgets-action-flow.svg)
+
 ## CUR - The Deepest Truth, and the Analytics Pipeline
 
 CUR (Cost and Usage Report) is the **original fact table** of AWS billing. It records all billing line items hourly across about 200 columns. CUR itself has no screen - it lands in S3 (usually as Parquet) and is queried and visualized with **Athena, Redshift, and QuickSight**.

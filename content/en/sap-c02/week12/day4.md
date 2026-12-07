@@ -26,6 +26,8 @@ The **economics of Intelligent-Tiering** have a subtle break-even point. A per-o
 
 > ⚠️ **Pitfall**: One Zone-IA stores in a single AZ, so if that AZ is lost the data is gone. "Put all backups in One Zone-IA to cut cost" is an anti-pattern: you must not put non-regenerable originals in One Zone. Use One Zone-IA only for "copies that can be regenerated because the original is elsewhere" (for example, a cache of a replica from another Region, or intermediate transcoding outputs).
 
+![S3 storage classes from hot to cold with minimum storage durations of 30, 90 and 180 days and their retrieval times](/diagrams/sap-c02-w12-s3-class-min-duration.svg)
+
 ## Lifecycle and Storage Lens - Automating Tier Movement and Visibility
 
 You can't move objects manually. A **Lifecycle policy** automatically runs "N days after creation → IA, M days → Glacier, K days → expire." One item people often forget here is **Incomplete Multipart Upload Cleanup**. When a multipart upload fails midway, partial chunks keep being stored and cost accumulates invisibly. Putting a "clean up incomplete multipart uploads after 7 days" rule in Lifecycle is standard.

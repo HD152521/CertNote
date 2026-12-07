@@ -66,6 +66,8 @@ This KMS model implements the **fail-safe defaults** principle of security theor
 
 Choosing **Grant vs modifying the Key Policy** comes down to "change frequency, granularity, and automation." A Key Policy has a 32KB size limit per key, modifying it requires `PutKeyPolicy` permission, and the change is left in the audit log. Writing hundreds of short-lived delegations into the Key Policy quickly exceeds the limit and becomes unmanageable. **Grants** are the mechanism for this: they can be created/revoked programmatically, narrowed to specific operations (`Encrypt` only, etc.), take effect immediately via a `GrantToken` (no policy propagation delay), and are revoked automatically with `RetireGrant` when the work is done. This is why AWS service integrations (EBS, RDS, Redshift, etc.) use Grants internally. On the exam, "a service uses the key temporarily and it is revoked immediately" and "fine-grained temporary delegation" are answered by Grants.
 
+![The three paths that allow KMS access: key policy naming the principal, key policy delegating to the account root plus an IAM Allow, or a grant; otherwise implicit deny](/diagrams/sap-c02-w11-kms-access-paths.svg)
+
 ## Key Rotation - The Differences Among Automatic, Manual, and BYOK
 
 Key rotation is a security practice that comes from the premise that "the older a key, the more its exposure risk accumulates." KMS rotation falls into three kinds.

@@ -26,6 +26,8 @@ S3 비용의 핵심은 "얼마나 자주, 얼마나 빨리 꺼내느냐"에 따�
 
 > ⚠️ **함정**: One Zone-IA는 단일 AZ 저장이라 그 AZ가 소실되면 데이터가 사라진다. "비용을 줄이려고 모든 백업을 One Zone-IA로"는 안티패턴이다 — 재생성 불가능한 원본을 One Zone에 두면 안 된다. One Zone-IA는 "원본이 다른 곳에 있어 재생성 가능한 사본"(예: 다른 리전 복제본의 캐시, 트랜스코딩 중간 산출물)에만 쓴다.
 
+![S3 스토리지 클래스별 최소 보관 기간(30·90·180일)과 검색 지연을 위(자주 접근)에서 아래(보관)로 나열한 그림](/diagrams/sap-c02-w12-s3-class-min-duration.svg)
+
 ## Lifecycle·Storage Lens — 계층 이동의 자동화와 가시성
 
 수동으로 객체를 옮길 수는 없다. **Lifecycle 정책**이 "생성 후 N일 → IA, M일 → Glacier, K일 → 만료"를 자동 실행한다. 여기에 자주 잊는 항목 하나 — **Incomplete Multipart Upload Cleanup**이다. 멀티파트 업로드가 중간에 실패하면 partial chunk가 계속 저장돼 보이지 않게 비용이 쌓인다. Lifecycle에 "7일 후 미완료 멀티파트 정리" 규칙을 넣는 게 표준이다.

@@ -60,6 +60,8 @@ Key distinction: **"move and done (MGN) vs continuously maintain (DRS)?"** On-pr
 
 > 🔍 **Deeper Dive**: DRS's strength is **block-level continuous replication + repeatable drills**. Can spin up DR site, test (drill), return to standby—validate "does DR actually work?" regularly without production impact. DRS keeps replicated data in cheap staging area normally, converts to instances only on failover (similar to Pilot Light cost efficiency). In exams, "on-prem + AWS sustained DR + regular drills" = DRS; "on-prem → AWS permanent" = MGN—clear split.
 
+![Comparison of MGN replicate, test, one-time cutover, retire source with DRS continuous replication, repeatable drills and failover only on disaster](/diagrams/sap-c02-w14-mgn-vs-drs-flow.svg)
+
 ## Route 53 ARC — Failover Precision Control
 
 Auto health-check failover is fast, but for mission-critical systems, **false positive (misinterpreting transient network flutter as failure) causing unnecessary failover** can be riskier. **Route 53 Application Recovery Controller (ARC)** refines this control.

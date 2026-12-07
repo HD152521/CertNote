@@ -121,6 +121,8 @@ Set `EvaluateTargetHealth=true` to automatically skip Alias records when ALB or 
 
 > 💡 **Related Theory**: RFC 2181 forbids adding other records to records that contain CNAME ("CNAME and other data"). Zone Apex must have NS and SOA, so CNAME at apex breaks the entire domain. AWS Alias internally treats this as A record, allowing apex to point to ALB without violating standards.
 
+![Contrast at the zone apex: CNAME cannot coexist with SOA and NS, while an Alias answers like an A record and can point to AWS resources](/diagrams/sap-c02-w5-alias-vs-cname-apex.svg)
+
 ## Health Check 4 Types: Algorithms and Usage
 
 ### Endpoint Health Check
