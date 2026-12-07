@@ -317,6 +317,8 @@ Resolver Endpoint는 고가용성을 위해 최소 2개 AZ에 생성하는 것�
     └── DNSSEC 서명 활성화
 ```
 
+![온프레미스 DNS와 VPC가 Resolver Inbound·Outbound Endpoint와 규칙으로 서로의 이름을 해석하는 하이브리드 DNS 구성](/diagrams/sap-c02-w5-hybrid-dns-full.svg)
+
 > 🎯 **시나리오**: 한 글로벌 제조회사가 서울 온프레미스 데이터센터와 AWS ap-northeast-2(VPC 3개)를 Direct Connect로 연결했다. 요구사항: (1) 온프레미스 Linux 서버가 AWS 내 ECS 서비스 디스커버리 도메인을 해석해야 한다. (2) AWS VPC 내 EC2가 온프레미스 Oracle RAC(rac01.mfg.corp)를 해석해야 한다. (3) 인터넷 사용자는 CloudFront를 통해 접근한다. 설계: Inbound Endpoint(온프레→AWS 방향), Outbound Endpoint + Forwarding Rule(AWS→온프레), Public Hosted Zone + CloudFront(인터넷 사용자). 모든 DNS 경로가 Direct Connect를 통해 인터넷을 우회한다.
 
 ## Multi-Value Answer 심화: 왜 ELB의 대안이 아닌가

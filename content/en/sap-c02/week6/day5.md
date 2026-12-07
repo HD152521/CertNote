@@ -37,6 +37,8 @@ Question 7: Redesign architecture to microservices/serverless?
   YES → Refactor/Re-architect (A2C, Refactor Spaces, Lambda redevelopment)
 ```
 
+![Decision tree that asks seven questions in order to pick the R, from Retire to Refactor](/diagrams/sap-c02-w6-7r-decision-tree.svg)
+
 > ⚠️ **Critical Distinction**: Replatform vs Refactor boundary.
 > - Replatform: **code unchanged**, replace infrastructure layer only. "Oracle → Aurora (code unmodified)", "EC2-based app → ECS (Docker only)"
 > - Refactor: **code also changes**, architecture redesigned. "Monolith → Lambda+DynamoDB", "REST API → event-driven architecture"
@@ -222,6 +224,8 @@ Organize enterprise migration end-to-end pipeline:
   Trusted Advisor (overall recommendations)
   Well-Architected Tool (6 Pillar review)
 ```
+
+![The five migration phases Discover, Plan, Migrate, Modernize and Optimize and the tools used in each](/diagrams/sap-c02-w6-migration-pipeline-tools.svg)
 
 ## Key Comparison Table: Pre-Exam Check
 

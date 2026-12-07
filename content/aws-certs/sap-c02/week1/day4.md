@@ -241,6 +241,8 @@ SpotAllocationStrategy 4종 — `lowest-price`는 가장 싼 풀에서 가져오
 | Spread | 다른 rack | 격리, 7개/AZ 제한 |
 | Partition | 7개 partition까지 | HDFS, Cassandra, Kafka |
 
+![Cluster는 한곳에 밀집, Spread는 서로 다른 rack, Partition은 partition 단위로 분리하는 배치 비교](/diagrams/sap-c02-w1-placement-groups.svg)
+
 (가상 사례) 한 ML 회사가 분산 트레이닝에 Cluster Placement Group + p4d.24xlarge × 64 + EFA 사용. 400Gbps EFA(Elastic Fabric Adapter)는 OS bypass + RDMA로 GPU 간 통신이 NVLink 수준에 근접. AllReduce 시간이 PyTorch DDP에서 1초 미만. 단 Cluster PG는 같은 AZ에 묶이므로 AZ 장애에 취약하고, 단일 PG에서 capacity 부족하면 InsufficientInstanceCapacity 에러 발생 — pre-warming이 필요한 이유.
 
 Partition Placement Group은 HDFS의 rack awareness와 정확히 매핑된다. HDFS는 데이터 블록을 3개 복제할 때 (1) 같은 노드, (2) 같은 rack 다른 노드, (3) 다른 rack에 두는 정책을 쓴다. Partition PG에서 partition을 7개 만들면 HDFS가 7개 rack으로 인식해 자동 분산 복제한다. Cassandra도 같은 원리로 multi-DC replication을 흉내낼 수 있다.

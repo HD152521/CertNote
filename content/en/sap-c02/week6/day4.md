@@ -175,6 +175,8 @@ API Gateway (Refactor Spaces managed)
     └── /* → existing monolith (ALB → EC2)
 ```
 
+![Strangler fig structure where the Refactor Spaces API Gateway routes requests by path to new services and the existing monolith](/diagrams/sap-c02-w6-refactor-spaces-strangler.svg)
+
 Develop new features as microservices, then add routing rules to Refactor Spaces. Gradually monolith's endpoints are replaced, and when no traffic reaches the monolith, decommission it.
 
 **Refactor Spaces vs manual API Gateway setup**:

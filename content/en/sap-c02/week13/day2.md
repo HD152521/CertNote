@@ -81,6 +81,8 @@ Role division among detection tools is exam gold. **GuardDuty** analyzes VPC Flo
 
 SAP exam security scenarios almost always assume a **multi-account Organization**. The core pattern is **Delegated Administrator**—delegate security tools (GuardDuty, Security Hub, Macie, Config) not to the management account but to a dedicated **Security account**, from which you view the aggregated detection results for the entire Org.
 
+![The management account delegates security tooling to a dedicated Security account (Delegated Admin), which runs detection and response for all member accounts](/diagrams/sap-c02-w13-delegated-admin-security.svg)
+
 ```
 [Organizations Management Account]
    │ (delegate)

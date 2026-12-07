@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="twzvo7 dwzvo7">
+<title id="twzvo7">Serverless startup stack and its scaling limits</title>
+<desc id="dwzvo7">Users reach a CloudFront and S3 single-page app, then API Gateway, Lambda and DynamoDB. Lambda has a concurrency limit and cold starts, and DynamoDB can have hot partitions when keys are skewed; a Lambda burst can also overwhelm downstream resources.</desc>
+<defs>
+<marker id="awzvo7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gwzvo7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="owzvo7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="20" y="36" width="120" height="64" rx="6" stroke="#444c56"/>
+<text class="t" x="80" y="72.5" text-anchor="middle">Users</text>
+<rect class="box" x="168" y="36" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="228" y="64" text-anchor="middle">CloudFront</text>
+<text class="m" x="228" y="81" text-anchor="middle">+ S3 (SPA)</text>
+<rect class="box" x="316" y="36" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="376" y="72.5" text-anchor="middle">API Gateway</text>
+<rect class="box" x="464" y="36" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="524" y="64" text-anchor="middle">Lambda</text>
+<text class="m" x="524" y="81" text-anchor="middle">one env per request</text>
+<rect class="box" x="612" y="36" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="672" y="64" text-anchor="middle">DynamoDB</text>
+<text class="m" x="672" y="81" text-anchor="middle">auto-split partitions</text>
+<path class="ln" d="M140 68 L166 68" stroke="#6cb6ff" marker-end="url(#awzvo7)"/>
+<path class="ln" d="M288 68 L314 68" stroke="#6cb6ff" marker-end="url(#awzvo7)"/>
+<path class="ln" d="M436 68 L462 68" stroke="#6cb6ff" marker-end="url(#awzvo7)"/>
+<path class="ln" d="M584 68 L610 68" stroke="#6cb6ff" marker-end="url(#awzvo7)"/>
+<rect class="box" x="464" y="140" width="120" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="524" y="157.5" text-anchor="middle">Lambda walls</text>
+<text class="m" x="524" y="174.5" text-anchor="middle">concurrency limit</text>
+<text class="m" x="524" y="191.5" text-anchor="middle">cold start</text>
+<rect class="box" x="612" y="140" width="120" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="672" y="157.5" text-anchor="middle">DynamoDB wall</text>
+<text class="m" x="672" y="174.5" text-anchor="middle">hot partition</text>
+<text class="m" x="672" y="191.5" text-anchor="middle">if keys skew</text>
+<path class="ln" d="M524 100 L524 138" stroke="#f0a35e" marker-end="url(#owzvo7)"/>
+<path class="ln" d="M672 100 L672 138" stroke="#f0a35e" marker-end="url(#owzvo7)"/>
+<text class="m" x="380" y="232" text-anchor="middle">a Lambda burst can overwhelm downstream resources that cannot keep up</text>
+</svg>

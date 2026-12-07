@@ -48,6 +48,8 @@ VPC (10.0.0.0/16)
     └── Private Subnet 10.0.13.0/24 → Route Table: PrivateRT-C
 ```
 
+![VPC의 세 AZ에 퍼블릭·프라이빗 서브넷이 놓이고 서브넷마다 라우팅 테이블 하나가 붙는 구조](/diagrams/sap-c02-w1-vpc-az-subnet-routetable.svg)
+
 퍼블릭 서브넷과 프라이빗 서브넷의 구별은 콘솔에 별도 토글이 있는 게 아니라 **라우팅 테이블이 IGW로 가는지 NAT GW로 가는지**의 차이일 뿐이다.
 
 | 종류 | 정의 | 사용처 |

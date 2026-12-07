@@ -81,6 +81,8 @@ Security 기둥을 이해하려면 **책임 공유 모델(Shared Responsibility 
 
 SAP 시험의 보안 시나리오는 거의 항상 **멀티 계정 Organization** 전제다. 핵심 패턴은 **위임 관리자(Delegated Administrator)**다 — 보안 도구(GuardDuty·Security Hub·Macie·Config)를 관리 계정이 아닌 전용 **Security 계정**에 위임해, 그 계정에서 Org 전체의 탐지 결과를 한곳에 모아 본다.
 
+![Organizations 관리 계정이 보안 도구 관리를 전용 Security 계정(위임 관리자)에 위임하고, 그 계정이 모든 멤버 계정의 탐지·대응을 일괄 운영](/diagrams/sap-c02-w13-delegated-admin-security.svg)
+
 ```
 [Organizations 관리 계정]
    │ (위임)

@@ -78,6 +78,8 @@ sts:AssumeRole (automatic) → the IAM Role in that account
 Use the console or CLI (automatically renewed when the session expires)
 ```
 
+![Flow from an Okta user picking an account and Permission Set in the IDC portal to an automatic sts:AssumeRole and console or CLI access](/diagrams/sap-c02-w2-idc-user-account-flow.svg)
+
 ## External IdP Integration
 
 | IdP | User synchronization | Authentication protocol |

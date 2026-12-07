@@ -125,6 +125,8 @@ User (Seoul)          User (London)
            (failover switch)
 ```
 
+![Active-Active structure with two Regions serving at once under Route 53 latency-based routing, each with ALB, containers, Aurora and a DynamoDB global table](/diagrams/sap-c02-w5-multiregion-active-active.svg)
+
 During failure: Route 53 Health Check detects ap-northeast-2 ALB failure → exclude that record → all traffic routes to eu-west-1. Aurora: promote Secondary to Primary (< 1 minute). ARC Safety Rule enforces "disable ap-northeast-2 only when eu-west-1 is alive."
 
 > 📚 **Case Study**: Netflix's multi-region strategy (Chaos Engineering, 2011~). Netflix used Chaos Monkey to randomly terminate instances in production. Later, Chaos Kong tested shutting down entire regions. This process revealed Active-Active vulnerabilities (DynamoDB conflicts, session stickiness issues, Cassandra replication delays) and fixed them. Lesson: multi-region isn't complete from design alone. Real failure drills are needed for RTO/RPO numbers to become reality.

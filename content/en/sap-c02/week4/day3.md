@@ -101,6 +101,8 @@ Is it file/object data transfer?
       └── YES → AWS Storage Gateway
 ```
 
+![Selection flow: DMS for databases, MGN for servers, and DataSync, Snow Family or Storage Gateway for file and object data depending on bandwidth, size and mount needs](/diagrams/sap-c02-w4-data-transfer-decision-flow.svg)
+
 **Network vs Snow Breakeven Calculation**:
 ```
 Breakeven = Data size (TB) ÷ (Line speed (Gbps) × 86400 × days / 8 / 1024)

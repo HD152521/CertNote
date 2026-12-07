@@ -64,6 +64,9 @@ DMS의 무중단 비결은 **CDC가 소스 DB의 트랜잭션 로그를 읽는 �
 
 ## 현대화 패턴 — 모놀리스를 안전하게 분해하기
 
+
+![Strangler Fig 패턴: API Gateway가 기능별로 옛 기능은 모놀리스로, 새 기능은 Lambda·Fargate로 보내며 기능을 하나씩 옮긴다](/diagrams/sap-c02-w16-strangler-fig.svg)
+
 ### Strangler Fig 패턴 — 점진 교살
 
 모놀리스를 한 번에 재작성(빅뱅)하는 것은 고위험이다(Knight Capital·여러 ERP 재작성 실패가 증명). **Strangler Fig 패턴**(Martin Fowler, 2004 — 무화과나무가 숙주를 감싸 서서히 교살하는 데서 유래)은 모놀리스를 그대로 두고 새 기능부터 마이크로서비스로 만들어, API Gateway/Proxy로 요청을 옛 모놀리스 또는 새 서비스로 분기한다. 시간이 지나며 기능이 하나씩 새 서비스로 이동해 모놀리스가 "교살"된다.

@@ -8,6 +8,8 @@ On the SAP-C02 exam, KMS appears as architectural decisions: "which key type sho
 
 A common misconception is that "KMS encrypts my data." In fact KMS does **not** directly encrypt your large data (multi-GB S3 objects, EBS volumes). KMS's `Encrypt` API accepts only up to 4KB. So how does huge data get encrypted? The answer is **envelope encryption**.
 
+![Envelope encryption: KMS issues and decrypts the data key (DEK), while the data itself is encrypted and decrypted locally with the plaintext DEK](/diagrams/sap-c02-w11-envelope-encryption.svg)
+
 The flow is this. When encrypting data, you call `GenerateDataKey` on KMS, and KMS returns two things: (1) a **plaintext data key (plaintext DEK)**, the AES-256 key actually used to encrypt the data, and (2) an **encrypted data key (encrypted DEK)**, that DEK wrapped with your KMS master key (CMK). The application quickly encrypts the data locally with the plaintext DEK, then **discards the plaintext DEK from memory immediately**, and stores only the encrypted DEK next to the encrypted data.
 
 ```

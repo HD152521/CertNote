@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="txghig dxghig">
+<title id="txghig">Integrated SOC architecture</title>
+<desc id="dxghig">GuardDuty, Inspector, Macie and IAM Access Analyzer send findings to Security Hub, which aggregates them in ASFF and runs standards checks based on Config rules. From there Detective provides graph investigation, EventBridge drives automated response through Lambda, SNS or SOAR, and Audit Manager collects audit evidence. Config and CloudTrail or CloudTrail Lake supply the underlying data.</desc>
+<defs>
+<marker id="axghig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gxghig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oxghig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="418" rx="8"/>
+<rect class="box" x="20" y="20" width="150" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="95" y="50.5" text-anchor="middle">GuardDuty</text>
+<rect class="box" x="210" y="20" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="285" y="50.5" text-anchor="middle">Inspector</text>
+<rect class="box" x="400" y="20" width="150" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="475" y="50.5" text-anchor="middle">Macie</text>
+<rect class="box" x="590" y="20" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="665" y="50.5" text-anchor="middle">IAM Access Analyzer</text>
+<path class="ln" d="M95 72 L95 118" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<path class="ln" d="M285 72 L285 118" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<path class="ln" d="M475 72 L475 118" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<path class="ln" d="M665 72 L665 118" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<rect class="box" x="20" y="120" width="720" height="54" rx="6" stroke="#f0a35e"/>
+<text class="t" x="380" y="143" text-anchor="middle">Security Hub</text>
+<text class="m" x="380" y="160" text-anchor="middle">ASFF aggregation; standards checks (Config rule based)</text>
+<rect class="box" x="20" y="226" width="200" height="54" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="120" y="249" text-anchor="middle">Detective</text>
+<text class="m" x="120" y="266" text-anchor="middle">graph investigation</text>
+<rect class="box" x="280" y="226" width="200" height="54" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="249" text-anchor="middle">EventBridge</text>
+<text class="m" x="380" y="266" text-anchor="middle">automated response</text>
+<rect class="box" x="540" y="226" width="200" height="54" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="640" y="249" text-anchor="middle">Audit Manager</text>
+<text class="m" x="640" y="266" text-anchor="middle">audit evidence, reports</text>
+<path class="ln" d="M120 174 L120 224" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<path class="ln" d="M380 174 L380 224" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<path class="ln" d="M640 174 L640 224" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<rect class="box" x="280" y="310" width="200" height="44" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="336.5" text-anchor="middle">Lambda, SNS, SOAR</text>
+<path class="ln" d="M380 280 L380 308" stroke="#6cb6ff" marker-end="url(#axghig)"/>
+<rect class="box" x="20" y="370" width="720" height="38" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="393.5" text-anchor="middle">Foundation data: Config (config changes) + CloudTrail / Lake (API logs)</text>
+</svg>

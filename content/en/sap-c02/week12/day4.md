@@ -54,6 +54,8 @@ The point that **Cross-AZ traffic is billed in both directions** is the one most
 
 A NAT Gateway is used when resources in a private subnet communicate outbound to the internet. The problem is **double billing**: an hourly charge (billed just for running) plus a throughput charge (per GB) apply together.
 
+![Three outbound paths from a private subnet: free Gateway Endpoint for S3 and DynamoDB, Interface Endpoint for other AWS services, NAT Gateway only for real external traffic](/diagrams/sap-c02-w12-nat-cost-paths.svg)
+
 - Hourly: about $0.045/hour → about $32 a month (x the number of AZs if one per AZ)
 - Throughput: about $0.045/GB
 

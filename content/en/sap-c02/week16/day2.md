@@ -8,6 +8,8 @@ Today we organize Domain 2 into four axes - compute, data, events, and availabil
 
 The history of AWS compute is **a history of climbing the abstraction ladder one rung at a time**. It started in 2006 with EC2 (virtual machines) and evolved to Lambda (functions) in 2014 and Fargate (serverless containers) in 2017. Each stage reduced the "surface area the customer must manage" - with EC2 you handle the OS, patching, and scaling yourself, with Fargate only the container, and with Lambda only the code.
 
+![Compute decision flow: Lambda or Fargate if serverless fits, otherwise ECS or EKS for container orchestration, otherwise EC2](/diagrams/sap-c02-w16-compute-abstraction-ladder.svg)
+
 ```
 Serverless possible? Yes → Lambda (events, short tasks) / Fargate (containers, long-running)
    │ No

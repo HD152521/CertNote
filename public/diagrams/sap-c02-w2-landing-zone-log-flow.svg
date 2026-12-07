@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t2c d2c">
+<title id="t2c">Landing Zone: where logs, findings and policies flow</title>
+<desc id="d2c">The Management Account pushes policies and deployments (SCP, StackSets) down to the member accounts. Workload and infrastructure accounts send logs and evidence (CloudTrail, Config) one way to the Log Archive account, and send detection results to the Audit account. Log Archive and Audit sit in the Core OU.</desc>
+<defs><marker id="a2c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="a2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="a2e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.b{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a2c)}
+.o{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#a2d)}
+.g{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#a2e)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="190" y="16" width="380" height="64" rx="8" stroke="#f0a35e"/>
+<text class="t" x="380" y="40" text-anchor="middle">Management Account</text><text class="m" x="380" y="60" text-anchor="middle">Organizations / SCP · Control Tower · Identity Center</text>
+<rect class="box" x="20" y="150" width="270" height="160" rx="8" stroke="#444c56" stroke-dasharray="5 4"/><text class="t" x="34" y="172">Core OU</text>
+<rect class="box" x="36" y="184" width="238" height="52" rx="6" stroke="#8ddb8c"/><text class="t" x="155" y="206" text-anchor="middle">Log Archive</text><text class="m" x="155" y="224" text-anchor="middle">S3 Object Lock (WORM)</text>
+<rect class="box" x="36" y="246" width="238" height="52" rx="6" stroke="#6cb6ff"/><text class="t" x="155" y="268" text-anchor="middle">Audit</text><text class="m" x="155" y="286" text-anchor="middle">Security Hub, GuardDuty, SNS</text>
+<rect class="box" x="420" y="150" width="320" height="148" rx="8" stroke="#444c56"/>
+<text class="t" x="580" y="174" text-anchor="middle">Member accounts</text>
+<text class="m" x="580" y="200" text-anchor="middle">Infrastructure: Network (TGW, DNS, DX)</text>
+<text class="m" x="580" y="222" text-anchor="middle">Workloads: Prod / Non-Prod</text>
+<path class="o" d="M380 80 V118 H155 V148"/><path class="o" d="M380 118 H580 V148"/>
+<text class="m" x="392" y="106">SCP, StackSets (down only)</text>
+<path class="b" d="M418 210 H278"/><text class="m" x="348" y="202" text-anchor="middle">CloudTrail, Config</text>
+<path class="g" d="M418 272 H278"/><text class="m" x="348" y="264" text-anchor="middle">findings</text>
+</svg>

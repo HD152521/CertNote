@@ -27,6 +27,8 @@ Service coverage is broad—EBS, EC2 (AMI), RDS, Aurora, DynamoDB, EFS, FSx, S3,
 
 Even existing backups won't protect if someone (malicious insider, ransomware, accident) can delete them. **Vault Lock** locks backups in a Vault with policy, preventing deletion and modification. The difference between two modes is exam-critical.
 
+![The two Vault Lock modes: Governance can be unlocked by an administrator with IAM permission, while Compliance becomes final after the cooling-off period and not even root can change or delete](/diagrams/sap-c02-w14-vault-lock-modes.svg)
+
 | Mode | Changeable After Lock | Use Case |
 |------|----------------------|----------|
 | **Governance** | Yes, if admin has IAM permissions (`backup:DeleteRecoveryPoint` etc.) | Internal governance, accident prevention |

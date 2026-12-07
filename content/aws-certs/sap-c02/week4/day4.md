@@ -118,6 +118,8 @@ EKS on Outposts는 Outposts 하드웨어 위에서 EKS 제어 평면과 워커 �
 | 운영 복잡성 | 높음 (CP 운영 포함) | 낮음 (CP는 AWS) | 중간 (하드웨어 관리 필요) |
 | 비용 | 구독료(지원 받을 경우) + 하드웨어 | ECS 태스크 요금 | Outposts + EKS 요금 |
 
+![ECS Anywhere, EKS on Outposts(extended·local), EKS Anywhere의 제어 평면이 Region과 고객 시설 중 어디에 있는지 비교](/diagrams/sap-c02-w4-anywhere-control-plane-location.svg)
+
 ## EKS Connector: 모든 Kubernetes를 단일 창에서
 
 EKS Connector는 EKS Anywhere나 다른 Kubernetes 배포판(GKE, AKS, On-Prem K8s)을 AWS 콘솔에서 가시화하는 기능이다. Connector 에이전트를 클러스터에 설치하면 클러스터 정보, 워크로드 상태, 네임스페이스가 EKS 콘솔에 표시된다.

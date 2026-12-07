@@ -130,6 +130,8 @@ For Private DNS to work, both VPC settings must be enabled:
 
 To expose custom services to Consumer VPCs or other accounts via PrivateLink, **create Endpoint Service**.
 
+![PrivateLink: a consumer VPC's Interface Endpoint (ENI) connects privately to the producer's Endpoint Service and the service behind its NLB](/diagrams/sap-c02-w3-privatelink-producer-consumer.svg)
+
 ```bash
 # 1. Create NLB (Network-level load balancing)
 aws elbv2 create-load-balancer \

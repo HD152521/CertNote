@@ -37,6 +37,8 @@ Replication Instance (EC2)        │
   └── Apply transformation rules ─┘
 ```
 
+![DMS structure from a source endpoint through a migration task on a replication instance to a target endpoint, with SCT handling schema conversion](/diagrams/dea-c01-w3-dms-architecture.svg)
+
 **Replication Instance**: EC2-based. The CPU and memory for conversion work run on this instance. Choosing the size matters.
 - Small scale (< 1TB): dms.t3.medium
 - Medium scale (1-5TB): dms.c5.large

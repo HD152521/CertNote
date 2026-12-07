@@ -54,6 +54,8 @@ AWS 네트워크 요금의 첫 번째 원칙: **들어오는 것(ingress)은 대
 
 NAT Gateway는 프라이빗 서브넷의 리소스가 인터넷으로 outbound 통신할 때 쓰인다. 문제는 **이중 과금** — 시간당 요금(가동만 해도 부과) + 처리량 요금(GB당)이 함께 붙는다는 점이다.
 
+![프라이빗 서브넷의 outbound 경로 3가지: S3·DynamoDB는 무료 Gateway Endpoint, 다른 AWS 서비스는 Interface Endpoint, 진짜 외부 통신만 NAT Gateway](/diagrams/sap-c02-w12-nat-cost-paths.svg)
+
 - 시간당: 약 $0.045/시간 → 한 달 약 $32 (AZ마다 1개면 ×AZ 수)
 - 처리량: 약 $0.045/GB
 

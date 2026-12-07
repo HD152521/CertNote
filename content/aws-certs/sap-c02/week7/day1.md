@@ -35,6 +35,8 @@ ECS와 K8s의 가장 큰 설계 철학 차이는 **API의 풍부함**이다. K8s
         └─────────────────────────────────────────┘
 ```
 
+![AWS가 관리하는 ECS·EKS 컨트롤 플레인과 EC2·Fargate·Anywhere 세 가지 데이터 플레인](/diagrams/sap-c02-w7-container-control-data-plane.svg)
+
 | 차원 | ECS | EKS | Fargate |
 |------|-----|-----|---------|
 | 컨트롤 플레인 비용 | 무료 | 시간당 $0.10 (월 ~$73) | 해당 없음 (옵션) |

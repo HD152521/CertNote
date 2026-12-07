@@ -105,6 +105,8 @@ When creating a Role, you define two policies at once.
 
 Enterprises have their own identity systems (Active Directory, Okta, Azure AD). Rather than recreating these in AWS each time, you **federate** them.
 
+![Two flows: SAML uses a signed SAMLResponse and OIDC uses an id_token (JWT) to get temporary credentials from STS](/diagrams/sap-c02-w1-federation-saml-oidc.svg)
+
 ### SAML 2.0-Based Federation
 
 SAML (Security Assertion Markup Language) 2.0 is an XML-based authentication and authorization protocol adopted as an OASIS standard in 2005.

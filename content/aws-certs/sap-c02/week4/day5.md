@@ -46,6 +46,8 @@ SAP-C02 시험에서 하이브리드 클라우드 문제는 보통 세 가지 �
   └── 여러 K8s 클러스터 단일 콘솔 가시화 → EKS Connector
 ```
 
+![Week 4 하이브리드 문제를 다섯 질문과 그에 맞는 서비스로 연결한 지도](/diagrams/sap-c02-w4-hybrid-questions-to-services.svg)
+
 Week 4 서비스들은 서로 다른 레이어에서 "AWS 경계"를 확장한다. Outposts는 **L1-L7 전체 스택**을 고객 시설에 이식한다. Local Zones와 Wavelength는 **L1-L3(인프라)**를 도시/기지국으로 옮긴다. Storage Gateway는 **L4-L7(서비스 프로토콜)**인 NFS/SMB/iSCSI를 온프레미스에 유지하면서 백엔드를 S3/Glacier로 대체한다. Snow Family는 **물리 계층(L0)**인 데이터 운반체 자체를 대체한다. EKS/ECS Anywhere는 **제어 평면 위치**를 조정해 AWS 운영 방식을 온프레미스에 확장한다. 이 레이어별 분류를 이해하면 어떤 제약이 어떤 서비스를 필요로 하는지 직관적으로 파악된다.
 
 ---

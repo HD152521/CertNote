@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t5e d5e">
+<title id="t5e">Choosing between CloudFront, Global Accelerator and Route 53</title>
+<desc id="d5e">UDP traffic, static IP addresses for allow-lists or BYOIP, and failover that bypasses DNS caching point to Global Accelerator. Caching, WAF, signed URLs or cookies, field-level encryption and Lambda@Edge point to CloudFront. A plain HTTP API that needs neither caching nor fixed IPs is served most cheaply by Route 53 latency-based routing.</desc>
+<defs><marker id="a5g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a5g)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<text class="m" x="20" y="28">If the need is ...</text><text class="m" x="440" y="28">... pick</text>
+<rect class="box" x="16" y="40" width="380" height="42" rx="8" stroke="#444c56"/><text class="t" x="30" y="66">UDP protocol</text>
+<rect class="box" x="16" y="92" width="380" height="42" rx="8" stroke="#444c56"/><text class="t" x="30" y="118">Static IPs (allow-list, BYOIP)</text>
+<rect class="box" x="16" y="144" width="380" height="42" rx="8" stroke="#444c56"/><text class="t" x="30" y="170">Failover that bypasses DNS cache</text>
+<rect class="box" x="16" y="196" width="380" height="68" rx="8" stroke="#444c56"/><text class="t" x="30" y="220">Caching, WAF, signed URL / cookies</text><text class="m" x="30" y="242">field-level encryption, Lambda@Edge</text>
+<rect class="box" x="16" y="274" width="380" height="42" rx="8" stroke="#444c56"/><text class="t" x="30" y="300" style="font-size:13px">Plain HTTP API, no cache, no fixed IP</text>
+<rect class="box" x="440" y="40" width="304" height="146" rx="8" stroke="#f0a35e"/><text class="t" x="592" y="120" text-anchor="middle" style="fill:#f0a35e">Global Accelerator</text><text class="m" x="592" y="142" text-anchor="middle">anycast static IPs, packet level</text>
+<rect class="box" x="440" y="196" width="304" height="68" rx="8" stroke="#6cb6ff"/><text class="t" x="592" y="236" text-anchor="middle" style="fill:#6cb6ff">CloudFront</text>
+<rect class="box" x="440" y="274" width="304" height="42" rx="8" stroke="#8ddb8c"/><text class="t" x="592" y="300" text-anchor="middle" style="fill:#8ddb8c;font-size:13px">Route 53 latency-based</text>
+<path class="go" d="M396 61 H438"/><path class="go" d="M396 113 H438"/><path class="go" d="M396 165 H438"/><path class="go" d="M396 230 H438"/><path class="go" d="M396 295 H438"/>
+</svg>

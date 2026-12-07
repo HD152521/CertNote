@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t7c d7c">
+<title id="t7c">Cloud Map, ECS Service Connect and App Mesh: from registry to full mesh</title>
+<desc id="d7c">Three options from simple to rich. Cloud Map is a pure service registry using DNS or an API, with no sidecar. ECS Service Connect adds standard ECS service discovery and a lightweight mesh, with an Envoy sidecar injected automatically. App Mesh is a full service mesh with an Envoy sidecar, routing, mTLS, circuit breaking and observability.</desc>
+<defs><marker id="a7d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a7d)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="m" x="20" y="28">simple</text><text class="m" x="740" y="28" text-anchor="end">rich</text>
+<path class="go" d="M62 24 H690" style="stroke-width:1.2;stroke:#768390"/>
+<rect class="box" x="20" y="44" width="220" height="170" rx="8" stroke="#8ddb8c"/><text class="t" x="34" y="70">Cloud Map</text>
+<text class="m" x="34" y="94">pure service registry</text><text class="m" x="34" y="114">DNS or HTTP API</text><text class="m" x="34" y="144">no Envoy sidecar</text>
+<rect class="box" x="270" y="44" width="220" height="170" rx="8" stroke="#6cb6ff"/><text class="t" x="284" y="70">ECS Service Connect</text>
+<text class="m" x="284" y="94">standard ECS discovery</text><text class="m" x="284" y="114">+ lightweight mesh</text><text class="m" x="284" y="144">Envoy sidecar auto-injected</text>
+<rect class="box" x="520" y="44" width="220" height="170" rx="8" stroke="#f0a35e"/><text class="t" x="534" y="70">App Mesh</text>
+<text class="m" x="534" y="94">full service mesh</text><text class="m" x="534" y="114">Envoy sidecar auto-injected</text><text class="m" x="534" y="144">routing · mTLS</text><text class="m" x="534" y="164">circuit breaker · observability</text>
+</svg>

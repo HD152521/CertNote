@@ -72,6 +72,8 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 "배치 처리 부분 실패만 재시도"        → Lambda ESM ReportBatchItemFailures
 ```
 
+![Week 8 서버리스·이벤트 구성요소 지도: 이벤트 소스가 EventBridge·SNS·SQS·Kinesis 중 하나를 거쳐 Lambda·Step Functions 등 소비자로 전달된다](/diagrams/sap-c02-w8-messaging-roles-map.svg)
+
 ## SAP 시험 함정 정리
 
 1. **Task Role vs Task Execution Role** (ECS/Fargate) — 앱 권한은 Task Role, 인프라(ECR Pull, Logs) 권한은 Execution Role

@@ -72,6 +72,8 @@ The decisive difference between FSx File Gateway and S3 File Gateway: **Active D
 
 Volume Gateway provides block storage volumes to on-premises servers via iSCSI (Internet Small Computer Systems Interface) protocol. Servers can format these volumes like regular disks and mount file systems on them.
 
+![Cached mode keeps S3 as the primary store with a local cache; Stored mode keeps all data locally with asynchronous backup to S3](/diagrams/sap-c02-w4-volume-gateway-cached-vs-stored.svg)
+
 > 💡 **Related Theory**: iSCSI (RFC 7143) is a protocol for transmitting SCSI commands over TCP/IP networks. Just as physical disks are written via SCSI commands, remote storage is accessed via iSCSI. An Initiator (client, on-premises server) sends SCSI commands to a Target (server, Storage Gateway), which processes block I/O and returns results. Thanks to this abstraction, the operating system treats iSCSI volumes identically to local disks.
 
 ### Cached Mode vs Stored Mode

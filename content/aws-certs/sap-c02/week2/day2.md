@@ -313,6 +313,8 @@ SCP는 IAM 정책과 문법이 같아 보이지만 **의도적으로 좁혀진 �
      (형제 OU의 정책은 상속되지 않는다)
 ```
 
+![Root·Workloads·Prod의 SCP가 교집합으로 계정의 권한 천장을 좁히고 형제 OU(Sandbox)의 SCP는 적용되지 않는 모습](/diagrams/sap-c02-w2-scp-inheritance-ceiling.svg)
+
 위 그림에서 중요한 건 **"한 번 닫힌 문은 아래에서 열 수 없다"**는 방향성이다. Prod OU에 `Allow: ec2:*`를 아무리 넣어도 Root의 리전 Deny는 그대로 살아 있다. 이유는 명시적 Deny가 IAM 평가 전체에서 최우선이기 때문이다. 반대로 Allow-list 전략에서는 **각 층이 모두 Allow해야** 통과한다 — Root에서 `s3:*`를 Allow하고 하위 OU에서 `ec2:*`만 Allow하면, 그 하위 OU 계정에서는 S3가 안 된다(교집합이 비었다). 이 두 방향의 비대칭이 SCP 디버깅을 어렵게 만드는 근본 원인이다.
 
 ## 무중단 SCP 도입 순서: 운영 중인 Org에 Deny-list를 얹기

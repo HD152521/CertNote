@@ -24,6 +24,8 @@ AWS 보안은 단일 서비스로 끝나지 않는다. 11주차에 본 모든 �
    ── 기반: Config(설정 평가) + CloudTrail(API 로그)
 ```
 
+![보안 4 레이어: 엣지·DDoS 방어, 암호화, 탐지, 통합 관제가 겹겹이 쌓이고 Config와 CloudTrail이 기반을 이룬다](/diagrams/sap-c02-w11-security-four-layers.svg)
+
 이 4 레이어 구조는 보안의 **defense in depth(다층 방어)** 원칙의 구현이다. NIST SP 800-53과 사이버 킬 체인 모델이 공통으로 강조하는 바 — 단일 통제는 반드시 뚫린다는 전제하에 여러 독립 계층을 쌓아 한 계층이 뚫려도 다음이 막게 한다. 2019년 Capital One 침해가 이를 역설적으로 증명한다: WAF 오설정(L4) → SSRF로 IMDS 자격 증명 탈취 → S3 대량 유출. 만약 GuardDuty(L2, 비정상 행동 탐지)와 더 엄격한 IAM 최소 권한이 함께 작동했다면 체인이 끊겼을 것이다. Pro 시험이 "한 시나리오에 여러 레이어"를 묻는 이유가 이것이다 — 실무 보안은 레이어 하나로 끝나지 않는다.
 
 ## Layer 1: 암호화 — KMS · CloudHSM

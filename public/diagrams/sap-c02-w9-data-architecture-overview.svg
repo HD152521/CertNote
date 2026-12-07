@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-labelledby="temnz6 demnz6">
+<title id="temnz6">Data architecture on one page</title>
+<desc id="demnz6">Data flows from ingest through S3 zones, the Glue Data Catalog hub, processing, loading and analysis. Lake Formation permissions, MWAA or Step Functions orchestration, and DataZone and Glue Data Quality governance span all layers.</desc>
+<defs>
+<marker id="aemnz6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gemnz6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oemnz6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="344" rx="8"/>
+<rect class="box" x="20" y="24" width="100" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="70" y="47.5" text-anchor="middle">Ingest</text>
+<rect class="box" x="140" y="24" width="400" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="340" y="47.5" text-anchor="middle">Kinesis (KDS / Firehose), MSK, DMS</text>
+<path class="ln" d="M70 62 L70 75" stroke="#6cb6ff" marker-end="url(#aemnz6)"/>
+<rect class="box" x="20" y="76" width="100" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="70" y="99.5" text-anchor="middle">Storage</text>
+<rect class="box" x="140" y="76" width="400" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="340" y="99.5" text-anchor="middle">S3 Raw &gt; Curated &gt; Trusted</text>
+<path class="ln" d="M70 114 L70 127" stroke="#6cb6ff" marker-end="url(#aemnz6)"/>
+<rect class="box" x="20" y="128" width="100" height="38" rx="6" stroke="#f0a35e"/>
+<text class="t" x="70" y="151.5" text-anchor="middle">Catalog</text>
+<rect class="box" x="140" y="128" width="400" height="38" rx="6" stroke="#f0a35e"/>
+<text class="t" x="340" y="151.5" text-anchor="middle">Glue Data Catalog (hub for all engines)</text>
+<path class="ln" d="M70 166 L70 179" stroke="#6cb6ff" marker-end="url(#aemnz6)"/>
+<rect class="box" x="20" y="180" width="100" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="70" y="203.5" text-anchor="middle">Process</text>
+<rect class="box" x="140" y="180" width="400" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="340" y="203.5" text-anchor="middle">Glue, EMR, Athena (CTAS)</text>
+<path class="ln" d="M70 218 L70 231" stroke="#6cb6ff" marker-end="url(#aemnz6)"/>
+<rect class="box" x="20" y="232" width="100" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="70" y="255.5" text-anchor="middle">Load</text>
+<rect class="box" x="140" y="232" width="400" height="38" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="340" y="255.5" text-anchor="middle">Redshift, OpenSearch, S3 Curated</text>
+<path class="ln" d="M70 270 L70 283" stroke="#6cb6ff" marker-end="url(#aemnz6)"/>
+<rect class="box" x="20" y="284" width="100" height="38" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="70" y="307.5" text-anchor="middle">Analyze</text>
+<rect class="box" x="140" y="284" width="400" height="38" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="340" y="307.5" text-anchor="middle">Athena, Redshift, QuickSight, SageMaker</text>
+<rect class="box" x="570" y="24" width="170" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="655" y="50" text-anchor="middle">Lake Formation</text>
+<text class="m" x="655" y="67" text-anchor="middle">row / column / cell</text>
+<rect class="box" x="570" y="106" width="170" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="655" y="132" text-anchor="middle">MWAA, Step Functions</text>
+<text class="m" x="655" y="149" text-anchor="middle">orchestration</text>
+<rect class="box" x="570" y="188" width="170" height="60" rx="6" stroke="#444c56"/>
+<text class="t" x="655" y="214" text-anchor="middle">DataZone,</text>
+<text class="m" x="655" y="231" text-anchor="middle">Glue Data Quality</text>
+<text class="m" x="655" y="276" text-anchor="middle">permissions, orchestration,</text>
+<text class="m" x="655" y="294" text-anchor="middle">governance span every layer</text>
+</svg>

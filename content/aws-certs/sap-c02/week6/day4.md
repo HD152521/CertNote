@@ -175,6 +175,8 @@ API Gateway (Refactor Spaces 관리)
     └── /* → 기존 모놀리식 (ALB → EC2)
 ```
 
+![Refactor Spaces의 API Gateway가 경로별로 새 서비스와 기존 모놀리식에 요청을 나누는 Strangler Fig 구조](/diagrams/sap-c02-w6-refactor-spaces-strangler.svg)
+
 신규 기능을 마이크로서비스로 개발하면 Refactor Spaces에 라우팅 규칙을 추가한다. 점진적으로 모놀리식의 엔드포인트가 새 서비스로 교체되고, 결국 모놀리식으로 향하는 트래픽이 없어지면 모놀리식을 폐기한다.
 
 **Refactor Spaces vs 직접 API Gateway 구성**:

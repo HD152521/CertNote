@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t3c d3c">
+<title id="t3c">Site-to-Site VPN: two IPsec tunnels per connection</title>
+<desc id="d3c">The on-premises Customer Gateway builds two IPsec tunnels. Tunnel 1 ends at AWS VPN endpoint 1 in AZ-a and Tunnel 2 at endpoint 2 in AZ-b. Both endpoints lead to the same VGW or Transit Gateway. With BGP both tunnels can carry traffic.</desc>
+<defs><marker id="a3c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:2;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="box" x="20" y="84" width="150" height="80" rx="8" stroke="#8ddb8c"/><text class="t" x="95" y="118" text-anchor="middle">Customer</text><text class="t" x="95" y="138" text-anchor="middle">Gateway</text>
+<text class="m" x="95" y="182" text-anchor="middle">on-premises router</text>
+<rect class="box" x="400" y="40" width="170" height="64" rx="8" stroke="#6cb6ff"/><text class="t" x="485" y="68" text-anchor="middle">VPN endpoint 1</text><text class="m" x="485" y="88" text-anchor="middle">AZ-a</text>
+<rect class="box" x="400" y="148" width="170" height="64" rx="8" stroke="#6cb6ff"/><text class="t" x="485" y="176" text-anchor="middle">VPN endpoint 2</text><text class="m" x="485" y="196" text-anchor="middle">AZ-b</text>
+<rect class="box" x="620" y="84" width="120" height="80" rx="8" stroke="#f0a35e"/><text class="t" x="680" y="118" text-anchor="middle">VGW</text><text class="m" x="680" y="138" text-anchor="middle">or</text><text class="t" x="680" y="156" text-anchor="middle">TGW</text>
+<path class="go" d="M170 104 L398 72"/><path class="go" d="M170 144 L398 180"/>
+<text class="m" x="270" y="76" text-anchor="middle" transform="rotate(-8 270 76)">IPsec Tunnel 1 (IKEv2)</text>
+<text class="m" x="270" y="190" text-anchor="middle" transform="rotate(10 270 190)">IPsec Tunnel 2 (IKEv2)</text>
+<path class="go" d="M570 72 L618 110"/><path class="go" d="M570 180 L618 138"/>
+</svg>

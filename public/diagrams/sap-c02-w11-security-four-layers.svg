@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336" width="760" height="336" role="img" aria-labelledby="t4j9yk d4j9yk">
+<title id="t4j9yk">Four security layers</title>
+<desc id="d4j9yk">Edge and DDoS defence: Route 53 DNS Firewall, CloudFront with WAF and Shield, ALB with WAF, VPC Network Firewall and Firewall Manager. Encryption: KMS and CloudHSM. Detection: Macie for S3 content, GuardDuty for behavior, Inspector for vulnerabilities. Integrated monitoring: Security Hub for current posture, Detective for past investigation, Audit Manager for compliance proof, on top of Config and CloudTrail.</desc>
+<defs>
+<marker id="a4j9yk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g4j9yk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o4j9yk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="334" rx="8"/>
+<rect class="box" x="20" y="20" width="170" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="105" y="50.5" text-anchor="middle">Edge / DDoS</text>
+<rect class="box" x="210" y="20" width="530" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="475" y="42" text-anchor="middle">Route 53 DNS Firewall, CloudFront (WAF, Shield), ALB (WAF),</text>
+<text class="m" x="475" y="59" text-anchor="middle">VPC Network Firewall, Firewall Manager</text>
+<rect class="box" x="20" y="84" width="170" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="105" y="114.5" text-anchor="middle">Encryption</text>
+<rect class="box" x="210" y="84" width="530" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="475" y="114.5" text-anchor="middle">KMS (envelope encryption, MRK), CloudHSM</text>
+<rect class="box" x="20" y="148" width="170" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="105" y="178.5" text-anchor="middle">Detection</text>
+<rect class="box" x="210" y="148" width="530" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="475" y="178.5" text-anchor="middle">Macie (S3 content), GuardDuty (behavior), Inspector (vulnerabilities)</text>
+<rect class="box" x="20" y="212" width="170" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="105" y="242.5" text-anchor="middle">Integrated monitoring</text>
+<rect class="box" x="210" y="212" width="530" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="475" y="242.5" text-anchor="middle">Security Hub (now), Detective (past), Audit Manager (proof)</text>
+<rect class="box" x="20" y="282" width="720" height="34" rx="6" stroke="#444c56"/>
+<text class="t" x="380" y="303.5" text-anchor="middle">Foundation: Config + CloudTrail</text>
+</svg>

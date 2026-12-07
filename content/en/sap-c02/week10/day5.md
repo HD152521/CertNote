@@ -23,6 +23,8 @@ This layered structure transplants the universal evolution pattern of computing 
 
 The order to go through in your head when solving an ML/AI scenario:
 
+![Four top-down questions for ML/AI scenarios: Managed AI if already solved, Bedrock if generative, SageMaker for a custom model, MLOps for quality after launch](/diagrams/sap-c02-w10-ml-ai-decision-flow.svg)
+
 1. **Is it an already-solved problem?** (OCR, speech, sentiment, translation, recommendation) → a Managed AI service (do not build it yourself)
 2. **Is it generative/conversational/internal knowledge?** → Bedrock. If based on internal documents, RAG (Knowledge Bases); fine-tuning is almost always wrong
 3. **Do you need to train and serve a custom model?** → SageMaker. Decide the inference pattern (4 types) and training cost (Spot + Checkpoint)

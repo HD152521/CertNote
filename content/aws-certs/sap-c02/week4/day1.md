@@ -115,6 +115,8 @@ Wavelength Zone은 통신사 파트너(Verizon, KDDI, SK Telecom, Deutsche Telek
 | 하드웨어 관리 | AWS (고객 시설 보안은 고객) | 완전 AWS | AWS + 통신사 |
 | 비용 모델 | 랙/서버 임대료 + EC2 시간당 | 일반 EC2 요금 + 추가 | 일반 EC2 요금 + 추가 |
 
+![Region을 기준으로 Outposts는 고객 데이터센터, Local Zones는 도시 시설, Wavelength는 통신사 5G 시설에 AWS를 두는 위치 비교](/diagrams/sap-c02-w4-outposts-localzone-wavelength.svg)
+
 ## GCP, Azure와의 비교
 
 | 항목 | AWS Outposts | GCP Distributed Cloud | Azure Stack Hub |

@@ -56,6 +56,8 @@ Performance's five principles are "democratize latest tech (managed), global rea
 Client → CloudFront(edge) → API GW Cache → ElastiCache/DAX(app) → DB(source)
 ```
 
+![Caching layers from client through CloudFront, API Gateway cache and ElastiCache/DAX to the database; the earlier a layer answers, the fewer requests reach the origin](/diagrams/sap-c02-w13-caching-layers.svg)
+
 Each layer keeps frequently-used data in faster, cheaper storage, reducing requests reaching the slow, expensive source (DB). This is **caching's essence — layering via locality principle.**
 
 > 💡 **Related Theory**: Caching mirrors **memory hierarchy** and **principle of locality** from computer architecture into distributed systems. Just as CPU L1/L2/L3 cache → RAM → disk tiers ("closer = faster and smaller and more expensive"), CloudFront → ElastiCache → DB follows the same structure. Cache efficiency depends on **temporal locality** (recently-used data used again) and **spatial locality** (nearby data used together). Cache strategies (write-through, write-back, cache-aside) and invalidation are identical to OS and DB cache theory. The joke "cache invalidation is one of two hardest problems in CS" applies to distributed caching too—DAX and ElastiCache TTL/invalidation design is key to consistency.

@@ -48,6 +48,8 @@ VPC (10.0.0.0/16)
     └── Private Subnet 10.0.13.0/24 → Route Table: PrivateRT-C
 ```
 
+![A VPC across three AZs with public and private subnets, each subnet attached to exactly one route table](/diagrams/sap-c02-w1-vpc-az-subnet-routetable.svg)
+
 The distinction between a Public Subnet and a Private Subnet is not a separate toggle in the console — it is simply **whether the route table points to an IGW or a NAT GW**.
 
 | Type | Definition | Used for |

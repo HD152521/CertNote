@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="tqhmpr dqhmpr">
+<title id="tqhmpr">Well-Architected Tool workflow</title>
+<desc id="dqhmpr">Six steps: define the workload, choose a Lens, answer the pillar questions, HRI and MRI issues are derived automatically, an Improvement Plan is generated, and a Milestone snapshot is saved so later reviews can be compared.</desc>
+<defs>
+<marker id="aqhmpr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gqhmpr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oqhmpr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="234" rx="8"/>
+<rect class="box" x="20" y="30" width="200" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="120" y="56" text-anchor="middle">1 Define workload</text>
+<text class="m" x="120" y="73" text-anchor="middle">name, environment, region, owner</text>
+<rect class="box" x="280" y="30" width="200" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="380" y="56" text-anchor="middle">2 Choose Lens</text>
+<text class="m" x="380" y="73" text-anchor="middle">AWS Lens + domain Lenses</text>
+<rect class="box" x="540" y="30" width="200" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="640" y="56" text-anchor="middle">3 Answer questions</text>
+<text class="m" x="640" y="73" text-anchor="middle">best-practice checks per pillar</text>
+<rect class="box" x="540" y="140" width="200" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="640" y="166" text-anchor="middle">4 HRI / MRI derived</text>
+<text class="m" x="640" y="183" text-anchor="middle">automatically from answers</text>
+<rect class="box" x="280" y="140" width="200" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="380" y="166" text-anchor="middle">5 Improvement Plan</text>
+<text class="m" x="380" y="183" text-anchor="middle">with docs and solution links</text>
+<rect class="box" x="20" y="140" width="200" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="120" y="166" text-anchor="middle">6 Save Milestone</text>
+<text class="m" x="120" y="183" text-anchor="middle">snapshot, compare progress</text>
+<path class="ln" d="M220 60 L278 60" stroke="#6cb6ff" marker-end="url(#aqhmpr)"/>
+<path class="ln" d="M480 60 L538 60" stroke="#6cb6ff" marker-end="url(#aqhmpr)"/>
+<path class="ln" d="M640 90 L640 138" stroke="#6cb6ff" marker-end="url(#aqhmpr)"/>
+<path class="ln" d="M538 170 L482 170" stroke="#768390" marker-end="url(#gqhmpr)"/>
+<path class="ln" d="M278 170 L222 170" stroke="#768390" marker-end="url(#gqhmpr)"/>
+</svg>

@@ -35,6 +35,9 @@ SCP는 **권한을 부여하지 않는다 — 오직 상한선(permission ceilin
 
 ## 영역 2: 네트워크 — 라우팅 이론과 멀티 VPC
 
+
+![VPC Peering 메시는 N(N-1)/2개 연결이 필요하지만 Transit Gateway 허브는 VPC당 어태치먼트 1개로 충분하다](/diagrams/sap-c02-w16-peering-mesh-vs-tgw.svg)
+
 ### VPC 연결 매트릭스
 
 | 방식 | 적합 규모 | 전이 | 사용처 |

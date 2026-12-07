@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 316" width="760" height="316" role="img" aria-labelledby="tejmhj dejmhj">
+<title id="tejmhj">Delegated administrator security account</title>
+<desc id="dejmhj">The Organizations management account delegates security administration to a dedicated Security account. That Delegated Admin account runs GuardDuty, Security Hub, Macie and an EventBridge to Lambda auto-response across all member accounts, which feed their findings in.</desc>
+<defs>
+<marker id="aejmhj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gejmhj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oejmhj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="314" rx="8"/>
+<rect class="box" x="20" y="26" width="260" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="150" y="50" text-anchor="middle">Organizations</text>
+<text class="m" x="150" y="67" text-anchor="middle">management account</text>
+<path class="ln" d="M150 82 L150 126" stroke="#6cb6ff" marker-end="url(#aejmhj)"/>
+<text class="m" x="160" y="110" text-anchor="start">delegate</text>
+<rect x="20" y="128" width="500" height="170" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="34" y="150" style="fill:#6cb6ff">Security account (Delegated Admin)</text>
+<rect class="box" x="36" y="162" width="230" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="151" y="184" text-anchor="middle">GuardDuty</text>
+<text class="m" x="151" y="201" text-anchor="middle">threats, all accounts</text>
+<rect class="box" x="274" y="162" width="230" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="389" y="184" text-anchor="middle">Security Hub</text>
+<text class="m" x="389" y="201" text-anchor="middle">scores, all accounts</text>
+<rect class="box" x="36" y="228" width="230" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="151" y="250" text-anchor="middle">Macie</text>
+<text class="m" x="151" y="267" text-anchor="middle">S3 sensitive data</text>
+<rect class="box" x="274" y="228" width="230" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="389" y="250" text-anchor="middle">EventBridge &gt; Lambda</text>
+<text class="m" x="389" y="267" text-anchor="middle">auto isolate / respond</text>
+<rect class="box" x="580" y="162" width="160" height="118" rx="6" stroke="#444c56"/>
+<text class="t" x="660" y="208.5" text-anchor="middle">Member accounts</text>
+<text class="m" x="660" y="225.5" text-anchor="middle">all accounts</text>
+<text class="m" x="660" y="242.5" text-anchor="middle">in the Organization</text>
+<path class="ln" d="M580 221 L522 221" stroke="#6cb6ff" marker-end="url(#aejmhj)"/>
+<text class="m" x="551" y="213" text-anchor="middle">findings</text>
+</svg>

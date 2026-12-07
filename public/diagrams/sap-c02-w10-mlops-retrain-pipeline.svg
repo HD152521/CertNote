@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="tojlae dojlae">
+<title id="tojlae">Automated MLOps retraining loop</title>
+<desc id="dojlae">A SageMaker Pipeline runs processing, training, evaluation and a condition step. A passing model is registered as Pending in the Model Registry, goes through manual approval, and an EventBridge rule and Lambda deploy it to the endpoint. Model Monitor watches for drift, and when drift crosses the threshold EventBridge re-runs the pipeline.</desc>
+<defs>
+<marker id="aojlae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gojlae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oojlae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="t" x="20" y="30" style="fill:#6cb6ff">SageMaker Pipeline (DAG)</text>
+<rect class="box" x="20" y="44" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="95" y="66" text-anchor="middle">Processing</text>
+<text class="m" x="95" y="83" text-anchor="middle">feature engineering</text>
+<rect class="box" x="210" y="44" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="285" y="66" text-anchor="middle">Training</text>
+<text class="m" x="285" y="83" text-anchor="middle">Spot + checkpoint</text>
+<rect class="box" x="400" y="44" width="150" height="52" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="475" y="66" text-anchor="middle">Evaluation</text>
+<text class="m" x="475" y="83" text-anchor="middle">metrics</text>
+<rect class="box" x="590" y="44" width="150" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="665" y="66" text-anchor="middle">Condition</text>
+<text class="m" x="665" y="83" text-anchor="middle">accuracy &gt; threshold?</text>
+<path class="ln" d="M170 70 L208 70" stroke="#6cb6ff" marker-end="url(#aojlae)"/>
+<path class="ln" d="M360 70 L398 70" stroke="#6cb6ff" marker-end="url(#aojlae)"/>
+<path class="ln" d="M550 70 L588 70" stroke="#6cb6ff" marker-end="url(#aojlae)"/>
+<path class="ln" d="M665 96 L665 188" stroke="#f0a35e" marker-end="url(#oojlae)"/>
+<text class="m" x="675" y="146" text-anchor="start">yes</text>
+<rect class="box" x="590" y="190" width="150" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="665" y="212" text-anchor="middle">Model Registry</text>
+<text class="m" x="665" y="229" text-anchor="middle">status: Pending</text>
+<rect class="box" x="400" y="190" width="150" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="475" y="212" text-anchor="middle">Manual approval</text>
+<text class="m" x="475" y="229" text-anchor="middle">governance gate</text>
+<rect class="box" x="210" y="190" width="150" height="52" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="285" y="212" text-anchor="middle">Deploy</text>
+<text class="m" x="285" y="229" text-anchor="middle">EventBridge + Lambda</text>
+<rect class="box" x="20" y="190" width="150" height="52" rx="6" stroke="#f0a35e"/>
+<text class="t" x="95" y="212" text-anchor="middle">Model Monitor</text>
+<text class="m" x="95" y="229" text-anchor="middle">drift watch</text>
+<path class="ln" d="M590 216 L552 216" stroke="#768390" marker-end="url(#gojlae)"/>
+<path class="ln" d="M400 216 L362 216" stroke="#768390" marker-end="url(#gojlae)"/>
+<path class="ln" d="M210 216 L172 216" stroke="#768390" marker-end="url(#gojlae)"/>
+<path class="ln" d="M95 190 L95 98" stroke="#f0a35e" marker-end="url(#oojlae)"/>
+<text class="m" x="103" y="150">drift over threshold:</text>
+<text class="m" x="103" y="167">EventBridge re-runs pipeline</text>
+<text class="m" x="380" y="274" text-anchor="middle">loop closes: monitoring feeds retraining</text>
+</svg>

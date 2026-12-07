@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t1f d1f">
+<title id="t1f">Three-layer thinking: IAM, then VPC, then Compute</title>
+<desc id="d1f">Check a Pro scenario layer by layer. Layer 1 IAM asks who gets access (SCP, permission boundary, IAM, resource policy, federation, STS, ABAC, cross-account role). Layer 2 VPC asks where traffic flows (CIDR, subnet, route table, SG and NACL, VPC endpoint, PrivateLink, Transit Gateway, Direct Connect, VPN). Layer 3 Compute asks what processes it (EC2, EBS, ELB, ASG).</desc>
+<defs><marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a1g)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="20" y="18" width="720" height="86" rx="8" stroke="#6cb6ff"/>
+<text class="t" x="36" y="42" style="fill:#6cb6ff">Layer 1: IAM</text><text class="m" x="150" y="42">Who gets access?</text>
+<text class="m" x="36" y="66">SCP · Permission Boundary · IAM policy · Resource policy</text>
+<text class="m" x="36" y="86">Federation (SAML/OIDC) · STS · ABAC · Cross-account role + ExternalId</text>
+<rect class="box" x="20" y="124" width="720" height="86" rx="8" stroke="#f0a35e"/>
+<text class="t" x="36" y="148" style="fill:#f0a35e">Layer 2: VPC</text><text class="m" x="150" y="148">Where does traffic flow?</text>
+<text class="m" x="36" y="172">CIDR · Subnet · Route Table · SG (stateful) + NACL (stateless)</text>
+<text class="m" x="36" y="192">VPC Endpoint · PrivateLink · Transit Gateway · Direct Connect · VPN</text>
+<rect class="box" x="20" y="230" width="720" height="86" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="36" y="254" style="fill:#8ddb8c">Layer 3: Compute</text><text class="m" x="170" y="254">What processes it?</text>
+<text class="m" x="36" y="278">EC2 family / pricing / Nitro / Graviton · EBS type, Snapshot, FSR</text>
+<text class="m" x="36" y="298">ELB (ALB/NLB/GLB/CLB) · ASG (Target/Step/Predictive/Warm Pool)</text>
+<path class="go" d="M700 104 V122"/><path class="go" d="M700 210 V228"/>
+</svg>

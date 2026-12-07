@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t1q16j d1q16j">
+<title id="t1q16j">Private subnet outbound paths and what each costs</title>
+<desc id="d1q16j">From a private subnet, traffic to S3 or DynamoDB can use a Gateway Endpoint with no extra charge. Traffic to services such as KMS, SQS, SNS, ECR and Logs can use an Interface Endpoint billed hourly plus per GB. Only truly external traffic should use the NAT Gateway, which bills hourly plus per GB processed.</desc>
+<defs>
+<marker id="a1q16j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g1q16j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o1q16j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="40" width="140" height="210" rx="6" stroke="#444c56"/>
+<text class="t" x="90" y="124" text-anchor="middle">Private subnet</text>
+<text class="m" x="90" y="141" text-anchor="middle"></text>
+<text class="m" x="90" y="158" text-anchor="middle">resources</text>
+<text class="m" x="90" y="175" text-anchor="middle">Lambda, ECS, EC2</text>
+<rect class="box" x="230" y="40" width="210" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="335" y="57.5" text-anchor="middle">Gateway Endpoint</text>
+<text class="m" x="335" y="74.5" text-anchor="middle">S3, DynamoDB only</text>
+<text class="m" x="335" y="91.5" text-anchor="middle">no extra charge</text>
+<rect class="box" x="230" y="115" width="210" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="335" y="132.5" text-anchor="middle">Interface Endpoint</text>
+<text class="m" x="335" y="149.5" text-anchor="middle">hourly + per GB</text>
+<text class="m" x="335" y="166.5" text-anchor="middle"></text>
+<rect class="box" x="230" y="190" width="210" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="335" y="207.5" text-anchor="middle">NAT Gateway</text>
+<text class="m" x="335" y="224.5" text-anchor="middle">hourly + per GB processed</text>
+<text class="m" x="335" y="241.5" text-anchor="middle"></text>
+<path class="ln" d="M160 70 L228 70" stroke="#6cb6ff" marker-end="url(#a1q16j)"/>
+<path class="ln" d="M160 145 L228 145" stroke="#6cb6ff" marker-end="url(#a1q16j)"/>
+<path class="ln" d="M160 220 L228 220" stroke="#6cb6ff" marker-end="url(#a1q16j)"/>
+<rect class="box" x="510" y="40" width="230" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="625" y="74.5" text-anchor="middle">S3, DynamoDB</text>
+<rect class="box" x="510" y="115" width="230" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="625" y="149.5" text-anchor="middle">KMS, SQS, SNS, ECR, Logs ...</text>
+<rect class="box" x="510" y="190" width="230" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="625" y="216" text-anchor="middle">Internet</text>
+<text class="m" x="625" y="233" text-anchor="middle">only real external traffic</text>
+<path class="ln" d="M440 70 L508 70" stroke="#6cb6ff" marker-end="url(#a1q16j)"/>
+<path class="ln" d="M440 145 L508 145" stroke="#6cb6ff" marker-end="url(#a1q16j)"/>
+<path class="ln" d="M440 220 L508 220" stroke="#6cb6ff" marker-end="url(#a1q16j)"/>
+<text class="m" x="380" y="278" text-anchor="middle">AWS-service traffic through NAT is pure waste</text>
+</svg>

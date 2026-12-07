@@ -89,6 +89,8 @@ Pro 시나리오를 풀 때 **3개 레이어 순서대로** 점검하면 빠진 
 └──────────────────────────────────────────────────┘
 ```
 
+![IAM(누가) → VPC(어디로) → Compute(무엇이) 순서로 점검하는 3-layer 사고법](/diagrams/sap-c02-w1-three-layer-thinking.svg)
+
 > 💡 **관련 이론**: 이 3-layer는 **Saltzer-Schroeder의 보안 원칙 8개**(1975) 중 "Complete Mediation"과 "Defense in Depth"를 그대로 구현한 형태다. 모든 요청은 (1) IAM에서 권한 검사, (2) VPC에서 네트워크 격리, (3) Compute에서 워크로드 실행이라는 세 게이트를 거친다. 한 게이트가 뚫려도 다른 게이트가 막아준다. Capital One 사고는 SSRF로 IAM 게이트를 뚫었지만, 만약 VPC Endpoint Policy까지 적용했다면 S3 접근이 차단됐을 것이다.
 
 > 🔍 **더 깊이**: 세 레이어 사이에는 **경계 변환(boundary translation)**이 있다. IAM의 Principal ARN이 VPC의 Source IP로 바뀌고(NAT 경유 시 외부에 같은 IP로 보임), Compute에서는 인스턴스 메타데이터의 IAM Role로 다시 변환된다. 이 변환 과정에서 정보가 흐려지므로, 멀티 계정 환경에서 CloudTrail로 추적할 때 user-agent + source IP + role session name을 모두 봐야 한다. 단일 변수로는 누가 한 짓인지 모를 수 있다.

@@ -101,6 +101,8 @@ SAP-C02에 나오는 "어떤 데이터 전송 방법을 쓸 것인가" 문제를
       └── YES → AWS Storage Gateway
 ```
 
+![DB는 DMS, 서버는 MGN, 파일·오브젝트는 대역폭·크기·마운트 필요에 따라 DataSync·Snow Family·Storage Gateway로 가르는 선택 흐름](/diagrams/sap-c02-w4-data-transfer-decision-flow.svg)
+
 **네트워크 vs Snow 전환점 계산**:
 ```
 전환점 = 데이터 크기(TB) ÷ (회선 속도(Gbps) × 86400 × 일수 / 8 / 1024)

@@ -16,6 +16,8 @@ The DX connection provisioning process follows this path: You request a connecti
 
 On top of a DX physical connection, you place logical VIFs (Virtual Interface). A VIF consists of a VLAN and BGP peering, with three types based on purpose.
 
+![A Private VIF reaches one VPC through a VGW, a Public VIF reaches AWS public services, and a Transit VIF reaches many VPCs through a DX Gateway and TGWs](/diagrams/sap-c02-w3-dx-vif-types.svg)
+
 ### Private VIF: Private IP Access to a Single VPC
 
 Private VIF is used when accessing private IP addresses of a specific VPC (e.g., 10.x.x.x) from on-premises. It establishes BGP sessions with the VGW (Virtual Private Gateway) connected to the VPC.

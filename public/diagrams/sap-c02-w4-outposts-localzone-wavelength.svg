@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t4a d4a">
+<title id="t4a">Outposts, Local Zones and Wavelength extend a Region to different places</title>
+<desc id="d4a">The AWS Region is the center. Outposts puts AWS hardware in the customer's data center or building and connects to the Region over a service link. Local Zones are AWS-operated facilities in a metro area connected over the backbone. Wavelength places AWS inside a telecom provider's 5G facility reached over the 5G network.</desc>
+<defs><marker id="a4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a4a)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
+<rect class="box" x="290" y="20" width="180" height="70" rx="10" stroke="#6cb6ff" style="stroke-width:2.5"/><text class="t" x="380" y="52" text-anchor="middle">AWS Region</text><text class="m" x="380" y="72" text-anchor="middle">control plane, parent</text>
+<rect class="box" x="20" y="170" width="215" height="110" rx="8" stroke="#f0a35e"/><text class="t" x="127" y="196" text-anchor="middle" style="fill:#f0a35e">Outposts</text><text class="m" x="127" y="220" text-anchor="middle">AWS hardware in the</text><text class="m" x="127" y="238" text-anchor="middle">customer's data center</text><text class="m" x="127" y="262" text-anchor="middle">on-prem LAN via LGW</text>
+<rect class="box" x="272" y="170" width="215" height="110" rx="8" stroke="#8ddb8c"/><text class="t" x="380" y="196" text-anchor="middle" style="fill:#8ddb8c">Local Zones</text><text class="m" x="380" y="220" text-anchor="middle">AWS-operated facility</text><text class="m" x="380" y="238" text-anchor="middle">in a metro area</text>
+<rect class="box" x="525" y="170" width="215" height="110" rx="8" stroke="#6cb6ff"/><text class="t" x="632" y="196" text-anchor="middle">Wavelength</text><text class="m" x="632" y="220" text-anchor="middle">AWS inside a telecom</text><text class="m" x="632" y="238" text-anchor="middle">provider's 5G facility</text>
+<path class="go" d="M170 168 L300 92" style="marker-end:none"/><path class="go" d="M380 168 V92" style="marker-end:none"/><path class="go" d="M590 168 L460 92" style="marker-end:none"/>
+<text class="m" x="196" y="122" text-anchor="middle" transform="rotate(-30 196 122)">service link</text>
+<text class="m" x="392" y="136">parent Region backbone</text>
+<text class="m" x="568" y="124" text-anchor="middle" transform="rotate(28 568 124)">5G network</text>
+</svg>

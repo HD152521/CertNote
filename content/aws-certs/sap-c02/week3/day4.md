@@ -130,6 +130,8 @@ Private DNS 활성화는 내부적으로 **Route 53 Private Hosted Zone**을 자
 
 자체 서비스를 다른 VPC 또는 다른 계정의 Consumer에게 PrivateLink로 노출하려면 **Endpoint Service**를 생성해야 한다.
 
+![소비자 VPC의 Interface Endpoint(ENI)가 제공자 VPC의 Endpoint Service와 NLB 뒤 서비스로 사설 연결되는 PrivateLink 구조](/diagrams/sap-c02-w3-privatelink-producer-consumer.svg)
+
 ```bash
 # 1. 서비스 앞에 NLB 생성 (TCP 레벨 로드밸런싱)
 aws elbv2 create-load-balancer \

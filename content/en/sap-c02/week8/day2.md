@@ -152,6 +152,8 @@ Catch is for compensation branches (Saga's compensating transactions). Using `Re
 [NotifyCustomer]
 ```
 
+![Order saga: on a failure at any step, a compensation chain (RefundPayment, RestoreInventory, CancelOrder) unwinds the completed steps.](/diagrams/sap-c02-w8-saga-compensation-flow.svg)
+
 Each step's Catch calls compensation chain. Expressed in ASL:
 
 ```json

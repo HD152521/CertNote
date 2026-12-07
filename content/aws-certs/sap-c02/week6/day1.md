@@ -13,6 +13,8 @@ SAP-C02 도메인 3(마이그레이션·현대화)은 단순히 도구 이름을
 Retire | Retain | Relocate | Rehost | Repurchase | Replatform | Refactor
 ```
 
+![Retire·Retain은 이전하지 않고, Rehost·Replatform·Refactor는 변화가 커지는 이전, Relocate·Repurchase는 다른 방식의 이전으로 나눈 7R 그림](/diagrams/saa-c03-w11-7r.svg)
+
 | R | 정의 | 변화 크기 | 노력 | 대표 도구 | ROI 발현 시점 |
 |---|------|---------|------|----------|------------|
 | **Retire** | 더 이상 필요 없는 시스템 폐기 | 없음 | 최소 | ADS 발견 후 결정 | 즉시 (비용 제거) |

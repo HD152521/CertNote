@@ -72,6 +72,8 @@ FSx File Gateway가 S3 File Gateway와 다른 결정적 차이: **Active Directo
 
 Volume Gateway는 iSCSI(Internet Small Computer Systems Interface) 프로토콜로 온프레미스 서버에 블록 스토리지 볼륨을 제공한다. 서버는 이 볼륨을 일반 디스크처럼 포맷하고 파일시스템을 올릴 수 있다.
 
+![Cached 모드는 S3가 주 저장소이고 로컬은 캐시, Stored 모드는 전체 데이터가 로컬에 있고 S3에 비동기 백업](/diagrams/sap-c02-w4-volume-gateway-cached-vs-stored.svg)
+
 iSCSI(RFC 7143)는 SCSI 명령을 TCP/IP 네트워크 위에서 전송하는 프로토콜이다. 물리 디스크에 SCSI 명령으로 데이터를 쓰는 것처럼, iSCSI로 원격 스토리지에 접근한다. Initiator(클라이언트, 온프레미스 서버)가 Target(서버, Storage Gateway)에 SCSI 명령을 보내면 Target이 블록 I/O를 처리하고 결과를 반환한다. 이 추상화 덕분에 운영체제는 iSCSI 볼륨을 로컬 디스크와 동일하게 취급한다.
 
 ### Cached Mode vs Stored Mode

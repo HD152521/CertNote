@@ -152,6 +152,8 @@ Catch는 보상 분기(Saga의 보상 트랜잭션)에 쓴다. `ResultPath`로 �
 [NotifyCustomer]
 ```
 
+![어느 단계에서 실패해도 보상 체인(RefundPayment, RestoreInventory, CancelOrder)이 완료된 단계를 되돌리는 주문 Saga](/diagrams/sap-c02-w8-saga-compensation-flow.svg)
+
 각 단계의 Catch가 보상 체인을 호출하는 구조. ASL로 표현하면:
 
 ```json

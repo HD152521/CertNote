@@ -24,6 +24,8 @@ Origin Shield — 선택적 추가 캐시 계층 (특정 AWS 리전 1곳)
 Origin (S3, ALB, API Gateway, Custom HTTP 등)
 ```
 
+![사용자 요청이 Edge Location, Regional Edge Cache, (선택) Origin Shield를 거쳐 Origin까지 가는 캐시 계층](/diagrams/sap-c02-w5-cloudfront-cache-layers.svg)
+
 **왜 이 계층이 중요한가?** Origin Shield 없이 400개 PoP가 모두 직접 Origin을 호출하면, 동시 Cache Miss 시 Origin에 400개 요청이 쏟아진다. Origin Shield가 추가 캐싱 레이어로 동작해 Origin 부하를 최대 99% 감소시킬 수 있다. 이것이 글로벌 서비스에서 Origin Shield를 쓰는 이유다.
 
 Cache Stampede(Thundering Herd) 문제. 인기 있는 캐시 항목이 동시에 만료되면, 수많은 요청이 동시에 Origin으로 몰리는 현상이다. 해결책: (1) Cache-Control stale-while-revalidate: 만료 후에도 stale 응답을 제공하면서 백그라운드에서 갱신. (2) Request Collapsing: CloudFront는 동시 Cache Miss를 "하나의 Origin 요청"으로 합친다(기본 동작). (3) Origin Shield로 지역별 Cache Miss를 한 층에서 흡수.

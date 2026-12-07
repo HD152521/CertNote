@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="ttfand dtfand">
+<title id="ttfand">FIS experiment with a Stop Condition</title>
+<desc id="dtfand">An FIS experiment template defines Targets and Actions and injects faults into the target resources. A Stop Condition linked to a CloudWatch alarm watches the resources; when the alarm fires, FIS stops all running actions.</desc>
+<defs>
+<marker id="atfand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gtfand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="otfand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect x="20" y="26" width="420" height="134" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="34" y="48" style="fill:#6cb6ff">Experiment template</text>
+<rect class="box" x="36" y="66" width="184" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="128" y="97" text-anchor="middle">Targets</text>
+<text class="m" x="128" y="114" text-anchor="middle">which resources</text>
+<rect class="box" x="240" y="66" width="184" height="70" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="332" y="97" text-anchor="middle">Actions</text>
+<text class="m" x="332" y="114" text-anchor="middle">what fault to inject</text>
+<rect class="box" x="590" y="66" width="150" height="70" rx="6" stroke="#f0a35e"/>
+<text class="t" x="665" y="97" text-anchor="middle">Target resources</text>
+<text class="m" x="665" y="114" text-anchor="middle">EC2, RDS, ...</text>
+<path class="ln" d="M442 101 L588 101" stroke="#6cb6ff" marker-end="url(#atfand)"/>
+<text class="m" x="515" y="92" text-anchor="middle">inject faults</text>
+<rect class="box" x="590" y="206" width="150" height="56" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="665" y="230" text-anchor="middle">CloudWatch Alarm</text>
+<text class="m" x="665" y="247" text-anchor="middle">e.g. error rate high</text>
+<path class="ln" d="M665 136 L665 204" stroke="#768390" marker-end="url(#gtfand)"/>
+<text class="m" x="675" y="176" text-anchor="start">watches</text>
+<rect class="box" x="270" y="206" width="170" height="56" rx="6" stroke="#f0a35e"/>
+<text class="t" x="355" y="230" text-anchor="middle">Stop Condition</text>
+<text class="m" x="355" y="247" text-anchor="middle">linked to alarm</text>
+<path class="ln" d="M588 234 L442 234" stroke="#768390" marker-end="url(#gtfand)"/>
+<text class="m" x="515" y="226" text-anchor="middle">alarm fires</text>
+<path class="ln" d="M355 206 L355 162" stroke="#f0a35e" marker-end="url(#otfand)"/>
+<text class="m" x="365" y="188" text-anchor="start">stop all actions</text>
+</svg>

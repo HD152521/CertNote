@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t4d d4d">
+<title id="t4d">Where the control plane runs: ECS Anywhere, EKS Anywhere and EKS on Outposts</title>
+<desc id="d4d">ECS Anywhere keeps the control plane in the AWS Region while tasks run on customer hardware. EKS on Outposts in extended mode keeps the control plane in the Region with nodes on Outposts; in local mode the control plane also runs on Outposts. EKS Anywhere runs both the control plane and the workers on customer hardware.</desc>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<text class="t" x="20" y="32" style="fill:#6cb6ff">AWS Region</text>
+<text class="t" x="740" y="156" text-anchor="end" style="fill:#8ddb8c">Customer site</text>
+<line x1="20" y1="132" x2="740" y2="132" stroke="#373e47" stroke-dasharray="5 4"/>
+
+
+<rect class="box" x="20" y="48" width="150" height="62" rx="8" stroke="#6cb6ff"/><text class="t" x="95" y="74" text-anchor="middle">ECS control</text><text class="m" x="95" y="94" text-anchor="middle">managed by AWS</text>
+<rect class="box" x="200" y="48" width="170" height="62" rx="8" stroke="#6cb6ff"/><text class="t" x="285" y="74" text-anchor="middle">EKS control plane</text><text class="m" x="285" y="94" text-anchor="middle">Outposts extended</text>
+<rect class="box" x="20" y="176" width="150" height="86" rx="8" stroke="#8ddb8c"/><text class="t" x="95" y="202" text-anchor="middle">ECS Anywhere</text><text class="m" x="95" y="224" text-anchor="middle">tasks on customer</text><text class="m" x="95" y="242" text-anchor="middle">hardware</text>
+<rect class="box" x="200" y="176" width="170" height="86" rx="8" stroke="#8ddb8c"/><text class="t" x="285" y="202" text-anchor="middle">EKS on Outposts</text><text class="m" x="285" y="224" text-anchor="middle">extended: nodes on</text><text class="m" x="285" y="242" text-anchor="middle">Outposts</text>
+<rect class="box" x="400" y="176" width="170" height="86" rx="8" stroke="#f0a35e"/><text class="t" x="485" y="202" text-anchor="middle">EKS on Outposts</text><text class="m" x="485" y="224" text-anchor="middle">local: control plane</text><text class="m" x="485" y="242" text-anchor="middle">and nodes on Outposts</text>
+<rect class="box" x="590" y="176" width="150" height="86" rx="8" stroke="#f0a35e"/><text class="t" x="665" y="202" text-anchor="middle">EKS Anywhere</text><text class="m" x="665" y="224" text-anchor="middle">control plane and</text><text class="m" x="665" y="242" text-anchor="middle">workers on customer</text>
+<path d="M95 110 V174 M285 110 V174" stroke="#6cb6ff" stroke-width="1.6" fill="none" stroke-dasharray="5 3"/>
+<text class="m" x="104" y="150">manages</text><text class="m" x="294" y="150">manages</text>
+</svg>

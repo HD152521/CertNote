@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t3b d3b">
+<title id="t3b">Direct Connect virtual interface types and what they reach</title>
+<desc id="d3b">On top of one Direct Connect link, a Private VIF peers over BGP with a VGW and reaches a single VPC. A Public VIF reaches AWS public services such as S3 and DynamoDB without the internet. A Transit VIF peers with a DX Gateway, which connects to Transit Gateways in several Regions and the many VPCs behind them.</desc>
+<defs><marker id="a3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a3b)}
+</style>
+<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
+<rect class="box" x="16" y="30" width="112" height="270" rx="8" stroke="#8ddb8c"/>
+<text class="t" x="72" y="130" text-anchor="middle">On-prem</text><text class="t" x="72" y="150" text-anchor="middle">router</text><text class="m" x="72" y="174" text-anchor="middle">DX link</text><text class="m" x="72" y="192" text-anchor="middle">+ BGP</text>
+<text class="t" x="148" y="50" style="fill:#6cb6ff">Private VIF</text>
+<rect class="box" x="290" y="40" width="110" height="40" rx="6" stroke="#444c56"/><text class="t" x="345" y="65" text-anchor="middle">VGW</text>
+<rect class="box" x="460" y="40" width="120" height="40" rx="6" stroke="#6cb6ff"/><text class="t" x="520" y="65" text-anchor="middle">single VPC</text>
+<path class="go" d="M128 60 H288"/><path class="go" d="M400 60 H458"/>
+<text class="t" x="148" y="150" style="fill:#f0a35e">Public VIF</text>
+<rect class="box" x="460" y="140" width="190" height="40" rx="6" stroke="#f0a35e"/><text class="t" x="555" y="165" text-anchor="middle">S3, DynamoDB, SQS ...</text>
+<path class="go" d="M128 160 H458"/>
+<text class="m" x="290" y="196">AWS public services, no internet</text>
+<text class="t" x="148" y="242" style="fill:#8ddb8c">Transit VIF</text>
+<rect class="box" x="270" y="234" width="110" height="40" rx="6" stroke="#444c56"/><text class="t" x="325" y="259" text-anchor="middle">DX Gateway</text>
+<rect class="box" x="430" y="212" width="100" height="36" rx="6" stroke="#444c56"/><text class="t" x="480" y="235" text-anchor="middle">TGW</text>
+<rect class="box" x="430" y="262" width="100" height="36" rx="6" stroke="#444c56"/><text class="t" x="480" y="285" text-anchor="middle">TGW</text>
+<rect class="box" x="580" y="212" width="160" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="660" y="235" text-anchor="middle">VPCs, Region 1</text>
+<rect class="box" x="580" y="262" width="160" height="36" rx="6" stroke="#6cb6ff"/><text class="t" x="660" y="285" text-anchor="middle">VPCs, Region 2</text>
+<path class="go" d="M128 254 H268"/><path class="go" d="M380 246 L428 230"/><path class="go" d="M380 262 L428 278"/><path class="go" d="M530 230 H578"/><path class="go" d="M530 280 H578"/>
+</svg>

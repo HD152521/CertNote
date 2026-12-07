@@ -74,6 +74,8 @@ The **AWS S3 us-east-1 major outage of 2017** (about 4 hours) shows the double e
 | Canary | Traffic 1%, 10%, 100% gradually | Gradual verification |
 | Linear | Increase by N% every N minutes | Time-based gradual |
 
+![How each deployment strategy shifts to the new version: Rolling replaces instances gradually, Blue/Green switches at once, Canary starts with a small share, Linear grows in equal steps](/diagrams/sap-c02-w16-deploy-strategies.svg)
+
 **CodeDeploy Lambda Canary** increases traffic gradually starting from 1% while monitoring CloudWatch alarms, and automatically rolls back when an alarm fires. The key pitfall is that **two versions run simultaneously during Canary and Blue/Green**, so the DB schema must be backward-compatible - if you delete or rename a column, the old version breaks. So you use the "expand and contract" pattern (first add the column → both versions work → remove the old column later). "Zero-downtime deployment + instant rollback" is Blue/Green, and "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary.
 
 ### IaC Tools

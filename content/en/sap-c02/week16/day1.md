@@ -35,6 +35,9 @@ The **Capital One data breach** of 2019 (about 106 million people) occurred thro
 
 ## Area 2: Networking: Routing Theory and Multi-VPC
 
+
+![A VPC Peering mesh needs N(N-1)/2 connections, while a Transit Gateway hub needs one attachment per VPC](/diagrams/sap-c02-w16-peering-mesh-vs-tgw.svg)
+
 ### VPC Connectivity Matrix
 
 | Method | Suitable scale | Transitive | Used for |

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="tq15lv dq15lv">
+<title id="tq15lv">CUR analytics pipeline</title>
+<desc id="dq15lv">A CUR or Data Exports definition delivers data to an S3 bucket in Parquet. A Glue Crawler or an Athena table makes it queryable, Athena SQL does deep analysis down to usage type, and QuickSight shows FinOps dashboards.</desc>
+<defs>
+<marker id="aq15lv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gq15lv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="oq15lv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<rect class="box" x="20" y="50" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="80" y="78" text-anchor="middle">CUR /</text>
+<text class="m" x="80" y="95" text-anchor="middle">Data Exports</text>
+<rect class="box" x="168" y="50" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="228" y="78" text-anchor="middle">S3 bucket</text>
+<text class="m" x="228" y="95" text-anchor="middle">Parquet</text>
+<rect class="box" x="316" y="50" width="120" height="64" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="376" y="78" text-anchor="middle">Glue Crawler</text>
+<text class="m" x="376" y="95" text-anchor="middle">/ Athena table</text>
+<rect class="box" x="464" y="50" width="120" height="64" rx="6" stroke="#f0a35e"/>
+<text class="t" x="524" y="78" text-anchor="middle">Athena SQL</text>
+<text class="m" x="524" y="95" text-anchor="middle">by UsageType</text>
+<rect class="box" x="612" y="50" width="120" height="64" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="672" y="78" text-anchor="middle">QuickSight</text>
+<text class="m" x="672" y="95" text-anchor="middle">FinOps dashboard</text>
+<path class="ln" d="M140 82 L166 82" stroke="#6cb6ff" marker-end="url(#aq15lv)"/>
+<path class="ln" d="M288 82 L314 82" stroke="#6cb6ff" marker-end="url(#aq15lv)"/>
+<path class="ln" d="M436 82 L462 82" stroke="#6cb6ff" marker-end="url(#aq15lv)"/>
+<path class="ln" d="M584 82 L610 82" stroke="#6cb6ff" marker-end="url(#aq15lv)"/>
+<text class="m" x="380" y="156" text-anchor="middle">the raw fact table of billing, analyzed with SQL</text>
+</svg>

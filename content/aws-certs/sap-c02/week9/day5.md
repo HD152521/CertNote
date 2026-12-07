@@ -22,6 +22,8 @@ Week 9는 "데이터를 어디에 저장하고, 어떻게 처리하고, 누가 �
 [거버넌스] DataZone(마켓플레이스) / Glue Data Quality(DQDL)
 ```
 
+![수집부터 분석까지 6단계 데이터 파이프라인과 모든 단계를 가로지르는 권한·오케스트레이션·거버넌스 계층](/diagrams/sap-c02-w9-data-architecture-overview.svg)
+
 이 그림의 핵심은 **Glue Data Catalog가 중앙 허브**라는 것이다. S3의 같은 Parquet 파일을 Athena가 SQL로, EMR Spark가 변환으로, Redshift Spectrum이 조인으로 모두 "같은 테이블"로 본다. 메타데이터를 한 곳에 통합하고 처리 엔진을 갈아끼우는 이 분리가 레이크하우스의 본질이다.
 
 ## 경계선 정리 — 시험이 노리는 헷갈림 7쌍

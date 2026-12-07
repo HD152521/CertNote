@@ -206,6 +206,8 @@ Route 53 Resolver (within VPC)
     └── Outbound Rule: corp.example.com → 192.168.1.53 (on-premises DNS)
 ```
 
+![Layered Route 53 routing: Geolocation splits Korea from the rest, Korea then uses Failover and the rest uses a Weighted canary](/diagrams/sap-c02-w5-route53-layered-routing.svg)
+
 > 🎯 **Scenario**: A global SaaS company operates multi-region Active-Active. "Korean users must use only ap-northeast-2 by regulation, other users select closest region, with automatic failover during regional failure. Canary deployment also required." — Configuration: Korea → Geolocation(ap-northeast-2), others → Geolocation Default → LBR. Weighted canary within each region. Failover attached to each record.
 
 ## Private Hosted Zone Design

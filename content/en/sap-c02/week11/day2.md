@@ -65,6 +65,8 @@ When Log4Shell (CVE-2021-44228) broke in December 2021, almost every server usin
 
 Operating on the Findings of the three services by looking at each separately is impossible. So **Security Hub** consolidates all Findings into the standard schema **ASFF (AWS Security Finding Format)**, and **EventBridge** uses a Finding as a trigger to launch automated response (Lambda, SNS, Step Functions).
 
+![Macie, GuardDuty and Inspector read different data; Security Hub aggregates their findings in ASFF and EventBridge triggers automated response](/diagrams/sap-c02-w11-findings-aggregation.svg)
+
 ```
 Macie Finding     ─┐
 GuardDuty Finding ─┼──▶ Security Hub (ASFF integration) ──▶ EventBridge Rule ──▶ Lambda / SNS / SOAR

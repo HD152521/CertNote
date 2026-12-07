@@ -8,6 +8,8 @@ SAP-C02 시험에서 KMS는 "어떤 키 유형을 골라야 하나", "Key Policy
 
 흔한 오해는 "KMS가 내 데이터를 암호화한다"는 것이다. 사실 KMS는 당신의 큰 데이터(수 GB의 S3 객체, EBS 볼륨)를 직접 암호화하지 **않는다**. KMS의 `Encrypt` API는 최대 4KB까지만 받는다. 그렇다면 거대한 데이터는 어떻게 암호화되는가? 답이 **봉투 암호화(envelope encryption)**다.
 
+![봉투 암호화: KMS가 데이터 키(DEK)를 발급·복호화하고 실제 데이터는 로컬에서 평문 DEK로 암·복호화한다](/diagrams/sap-c02-w11-envelope-encryption.svg)
+
 흐름은 이렇다. 데이터를 암호화할 때 KMS에 `GenerateDataKey`를 호출하면, KMS는 두 가지를 돌려준다. (1) **평문 데이터 키(plaintext DEK)** — 실제로 데이터를 암호화하는 데 쓸 AES-256 키, (2) **암호화된 데이터 키(encrypted DEK)** — 그 DEK를 당신의 KMS 마스터 키(CMK)로 감싼 버전. 애플리케이션은 평문 DEK로 데이터를 빠르게 로컬 암호화한 뒤, **평문 DEK는 메모리에서 즉시 폐기**하고, 암호화된 데이터 옆에 암호화된 DEK만 저장한다.
 
 ```

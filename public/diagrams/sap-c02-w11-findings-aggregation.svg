@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="tdvpr0 ddvpr0">
+<title id="tdvpr0">Detection trio feeding Security Hub and EventBridge</title>
+<desc id="ddvpr0">Macie reads S3 object contents, GuardDuty reads VPC Flow Logs, CloudTrail and DNS logs, and Inspector scans software on EC2, ECR and Lambda. Their findings are unified by Security Hub in ASFF, and an EventBridge rule triggers Lambda, SNS or SOAR for automated response.</desc>
+<defs>
+<marker id="advpr0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="gdvpr0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="odvpr0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
+<rect class="box" x="20" y="36" width="250" height="60" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="145" y="62" text-anchor="middle">Macie</text>
+<text class="m" x="145" y="79" text-anchor="middle">S3 object contents</text>
+<rect class="box" x="20" y="114" width="250" height="60" rx="6" stroke="#f0a35e"/>
+<text class="t" x="145" y="140" text-anchor="middle">GuardDuty</text>
+<text class="m" x="145" y="157" text-anchor="middle">Flow Logs, CloudTrail, DNS logs</text>
+<rect class="box" x="20" y="192" width="250" height="60" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="145" y="218" text-anchor="middle">Inspector</text>
+<text class="m" x="145" y="235" text-anchor="middle">software on EC2, ECR, Lambda</text>
+<rect class="box" x="320" y="36" width="130" height="216" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="385" y="131.5" text-anchor="middle">Security Hub</text>
+<text class="m" x="385" y="148.5" text-anchor="middle">ASFF</text>
+<text class="m" x="385" y="165.5" text-anchor="middle">one schema</text>
+<path class="ln" d="M270 66 L318 66" stroke="#6cb6ff" marker-end="url(#advpr0)"/>
+<text class="m" x="294" y="60" text-anchor="middle">finding</text>
+<path class="ln" d="M270 144 L318 144" stroke="#6cb6ff" marker-end="url(#advpr0)"/>
+<text class="m" x="294" y="138" text-anchor="middle">finding</text>
+<path class="ln" d="M270 222 L318 222" stroke="#6cb6ff" marker-end="url(#advpr0)"/>
+<text class="m" x="294" y="216" text-anchor="middle">finding</text>
+<rect class="box" x="510" y="100" width="110" height="88" rx="6" stroke="#f0a35e"/>
+<text class="t" x="565" y="140" text-anchor="middle">EventBridge</text>
+<text class="m" x="565" y="157" text-anchor="middle">rule</text>
+<path class="ln" d="M450 144 L508 144" stroke="#6cb6ff" marker-end="url(#advpr0)"/>
+<rect class="box" x="660" y="100" width="80" height="88" rx="6" stroke="#8ddb8c"/>
+<text class="t" x="700" y="131.5" text-anchor="middle">Lambda</text>
+<text class="m" x="700" y="148.5" text-anchor="middle">SNS</text>
+<text class="m" x="700" y="165.5" text-anchor="middle">SOAR</text>
+<path class="ln" d="M620 144 L658 144" stroke="#6cb6ff" marker-end="url(#advpr0)"/>
+<text class="m" x="380" y="278" text-anchor="middle">isolate, snapshot, notify without human steps</text>
+</svg>

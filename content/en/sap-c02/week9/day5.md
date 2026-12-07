@@ -22,6 +22,8 @@ Week 9 covered "where data is stored, how it's processed, who sees what, and how
 [Govern]   DataZone (marketplace) / Glue Data Quality (DQDL)
 ```
 
+![Six-stage data pipeline from ingest to analysis, with permissions, orchestration and governance spanning all stages](/diagrams/sap-c02-w9-data-architecture-overview.svg)
+
 The core of this picture: **Glue Data Catalog is the central hub**. The same Parquet file in S3 is seen as the same table by Athena (SQL), EMR Spark (transform), and Redshift Spectrum (join). This separation of unified metadata with swappable processing engines is the essence of the lakehouse.
 
 ## Boundary Clarification — 7 Pairs of Confusions the Exam Exploits

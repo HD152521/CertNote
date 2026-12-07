@@ -67,6 +67,8 @@ The key insight is that all three clouds share the same 4-layer structure: "broa
 
 If operations teams manually apply recommendations each time, they''ll fall behind as scale grows. SAP exams ask you to design a "safe pipeline for auto-applying recommendations." The standard pattern is:
 
+![Automatic rightsizing: Compute Optimizer recommendations are exported to S3, filtered by Lambda, and applied to EC2, ASG or EBS only after an approval gate](/diagrams/sap-c02-w12-auto-rightsizing-pipeline.svg)
+
 ```
 [CloudWatch + CW Agent Metrics]  ← Agent required for memory recommendations
         ↓ Collect 14+ days

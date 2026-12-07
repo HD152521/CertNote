@@ -52,6 +52,8 @@ Model Registry의 승인 게이트는 규제 산업(금융·의료)에서 특히
 
 이 모든 조각을 엮으면 자가 치유(self-healing) ML 시스템이 된다.
 
+![SageMaker Pipeline이 학습·평가·조건 검사를 거쳐 모델을 등록·승인·배포하고, Model Monitor가 드리프트를 감지하면 파이프라인을 다시 실행하는 재학습 루프](/diagrams/sap-c02-w10-mlops-retrain-pipeline.svg)
+
 ```
 [CodeCommit/Git] → [CodePipeline] → [SageMaker Pipeline (DAG)]
        │

@@ -27,6 +27,8 @@ AWS Backup과 서비스 네이티브 백업은 공존한다. RDS는 AWS Backup �
 
 백업이 존재해도 누군가(악의적 내부자·랜섬웨어·실수)가 지울 수 있다면 진정한 보호가 아니다. **Vault Lock**은 Vault에 보관된 백업을 정책으로 잠가 삭제·변경을 막는다. 두 모드의 차이가 시험의 핵심이다.
 
+![Vault Lock 두 모드: Governance는 IAM 권한이 있는 관리자가 해제할 수 있고, Compliance는 유예 기간 뒤 root조차 변경·삭제할 수 없다](/diagrams/sap-c02-w14-vault-lock-modes.svg)
+
 | 모드 | 잠금 후 변경 가능 여부 | 사용처 |
 |------|----------------------|--------|
 | **Governance** | IAM 권한(`backup:DeleteRecoveryPoint` 등 특정 권한)이 있으면 관리자가 해제·삭제 가능 | 내부 거버넌스·실수 방지 |

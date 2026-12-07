@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 316" width="760" height="316" role="img" aria-labelledby="t7tkd2 d7tkd2">
+<title id="t7tkd2">The 7R migration strategies grouped by effort</title>
+<desc id="d7tkd2">Do not move: Retire and Retain. Move as is: Rehost with MGN and Relocate with VMware Cloud on AWS. Change something: Repurchase to SaaS, Replatform with DMS, and Refactor to cloud-native with DMS and SCT. Effort and cloud benefit grow from left to right.</desc>
+<defs>
+<marker id="a7tkd2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
+<marker id="g7tkd2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
+<marker id="o7tkd2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
+</defs>
+<style>
+.card{fill:#22272e;stroke:#373e47}
+.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.box{fill:#2d333b;stroke-width:1.5}
+.ln{stroke-width:1.8;fill:none}
+</style>
+<rect class="card" x="1" y="1" width="758" height="314" rx="8"/>
+<rect x="20" y="20" width="210" height="240" rx="10" fill="none" stroke="#768390" stroke-width="1.6"/>
+<text class="t" x="34" y="42" style="fill:#768390">Do not move</text>
+<rect class="box" x="36" y="56" width="178" height="58" rx="6" stroke="#444c56"/>
+<text class="t" x="125" y="81" text-anchor="middle">Retire</text>
+<text class="m" x="125" y="98" text-anchor="middle">stop using it</text>
+<rect class="box" x="36" y="124" width="178" height="58" rx="6" stroke="#444c56"/>
+<text class="t" x="125" y="149" text-anchor="middle">Retain</text>
+<text class="m" x="125" y="166" text-anchor="middle">not moving yet</text>
+<rect x="250" y="20" width="230" height="240" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="t" x="264" y="42" style="fill:#6cb6ff">Move as is</text>
+<rect class="box" x="266" y="56" width="198" height="58" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="365" y="72.5" text-anchor="middle">Rehost</text>
+<text class="m" x="365" y="89.5" text-anchor="middle">lift &amp; shift</text>
+<text class="m" x="365" y="106.5" text-anchor="middle">MGN</text>
+<rect class="box" x="266" y="124" width="198" height="58" rx="6" stroke="#6cb6ff"/>
+<text class="t" x="365" y="149" text-anchor="middle">Relocate</text>
+<text class="m" x="365" y="166" text-anchor="middle">VMware Cloud on AWS</text>
+<rect x="500" y="20" width="240" height="240" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="t" x="514" y="42" style="fill:#f0a35e">Change something</text>
+<rect class="box" x="516" y="56" width="208" height="58" rx="6" stroke="#f0a35e"/>
+<text class="t" x="620" y="81" text-anchor="middle">Repurchase</text>
+<text class="m" x="620" y="98" text-anchor="middle">replace with SaaS</text>
+<rect class="box" x="516" y="124" width="208" height="58" rx="6" stroke="#f0a35e"/>
+<text class="t" x="620" y="140.5" text-anchor="middle">Replatform</text>
+<text class="m" x="620" y="157.5" text-anchor="middle">light changes, managed</text>
+<text class="m" x="620" y="174.5" text-anchor="middle">DMS (Oracle &gt; RDS)</text>
+<rect class="box" x="516" y="192" width="208" height="58" rx="6" stroke="#f0a35e"/>
+<text class="t" x="620" y="208.5" text-anchor="middle">Refactor</text>
+<text class="m" x="620" y="225.5" text-anchor="middle">cloud-native redesign</text>
+<text class="m" x="620" y="242.5" text-anchor="middle">DMS + SCT (Oracle &gt; Aurora)</text>
+<path class="ln" d="M20 292 L740 292" stroke="#768390" marker-end="url(#g7tkd2)"/>
+<text class="m" x="20" y="284">low effort</text>
+<text class="m" x="740" y="284" text-anchor="end">high effort, most cloud benefit</text>
+</svg>
