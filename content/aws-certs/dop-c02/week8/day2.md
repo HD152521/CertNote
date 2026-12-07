@@ -96,6 +96,8 @@ aws cloudformation create-stack-instances \
 - **RegionConcurrencyType**: PARALLEL(모든 리전 동시) vs SEQUENTIAL(리전 순차) — SEQUENTIAL에서 한 리전이 FailureToleranceCount를 넘기면 다음 리전으로 넘어가지 않는다.
 - **RegionOrder**: SEQUENTIAL일 때 리전 순서 명시.
 
+![Region A는 실패 허용치 안에서 끝나고, Region B는 허용치를 넘기면 이미 시작된 인스턴스는 끝까지 진행하되 새 인스턴스만 멈추며, SEQUENTIAL이면 그 뒤 Region C·D는 아예 시도되지 않는다](/diagrams/dop-c02-w8-stacksets-operation-prefs.svg)
+
 이 숫자들을 어떻게 정해야 할까. **너무 크면 CloudFormation API rate limit과 Lambda concurrency가 터지고**, **너무 작으면 1000 계정 배포에 며칠이 걸린다**. 실무 가이드라인:
 
 | 환경 규모 | MaxConcurrentCount | FailureTolerance | Region 전략 |

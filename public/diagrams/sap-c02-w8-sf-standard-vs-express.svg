@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t1 d1">
+<title id="t1">Three execution guarantees: exactly-once, at-least-once, at-most-once</title>
+<desc id="d1">Standard gives exactly-once: one execution runs once, no duplicates, no drops. Express Async gives at-least-once: a failed attempt is retried, so a duplicate execution is possible — the task must be idempotent. Express Sync gives at-most-once: a failed attempt is never retried, so the task may simply be dropped.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .std{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .async{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .sync{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
+  .run{fill:#6cb6ff;fill-opacity:.25;stroke:#6cb6ff;stroke-opacity:.7}
+  .fail{fill:#373e47;stroke:#768390;stroke-dasharray:3,2}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .l{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
+
+<rect class="std" x="20" y="20" width="230" height="226" rx="6"/>
+<text class="l" x="135" y="42">Standard — exactly-once</text>
+<rect class="run" x="60" y="60" width="150" height="30" rx="4"/>
+<text class="m" x="135" y="80" fill="#adbac7">runs once</text>
+<text class="m" x="135" y="105">on failure: internal retry</text>
+<text class="m" x="135" y="120">keeps the same execution ID</text>
+<text class="m" x="135" y="145">no duplicate, no drop —</text>
+<text class="m" x="135" y="160">safe even for non-idempotent</text>
+<text class="m" x="135" y="175">tasks (e.g. charge a card once)</text>
+
+<rect class="async" x="265" y="20" width="230" height="226" rx="6"/>
+<text class="l" x="380" y="42">Express Async — at-least-once</text>
+<rect class="run" x="305" y="60" width="150" height="30" rx="4"/>
+<rect class="fail" x="305" y="98" width="150" height="24" rx="4"/>
+<text class="m" x="380" y="114" fill="#768390">attempt fails</text>
+<rect class="run" x="305" y="130" width="150" height="30" rx="4"/>
+<text class="m" x="380" y="150" fill="#adbac7">retried → runs again</text>
+<text class="m" x="380" y="180">a duplicate execution is</text>
+<text class="m" x="380" y="195">possible → the task must be</text>
+<text class="m" x="380" y="210">idempotent (e.g. upsert, not</text>
+<text class="m" x="380" y="225">"increment by 1")</text>
+
+<rect class="sync" x="510" y="20" width="230" height="226" rx="6"/>
+<text class="l" x="625" y="42">Express Sync — at-most-once</text>
+<rect class="run" x="550" y="60" width="150" height="30" rx="4"/>
+<rect class="fail" x="550" y="98" width="150" height="24" rx="4"/>
+<text class="m" x="625" y="114" fill="#768390">attempt fails</text>
+<text class="m" x="625" y="140">→ not retried, execution</text>
+<text class="m" x="625" y="155">simply ends — may run</text>
+<text class="m" x="625" y="170">zero times for that call</text>
+<text class="m" x="625" y="195">caller must handle the</text>
+<text class="m" x="625" y="210">possible drop itself</text>
+</svg>

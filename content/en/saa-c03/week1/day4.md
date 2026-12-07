@@ -109,6 +109,8 @@ Control Tower is a service that sets up everything we saw above automatically at
 - Account Factory (self-service account provisioning)
 - **Guardrails**: Predefined bundles of SCPs + Config Rules
 
+![The Management, Log Archive, and Audit accounts are always created, but the Security OU and Sandbox OU are both optional since Landing Zone 4.0 (Nov 2025)](/diagrams/saa-c03-w1-landing-zone.svg)
+
 Guardrails come in two kinds: **Preventive** (SCP-based, blocks in advance) and **Detective** (Config Rule-based, detects after the fact). For example:
 
 | Guardrail | Kind | Effect |

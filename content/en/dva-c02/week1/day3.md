@@ -155,6 +155,8 @@ The IAM evaluation order is the thing most frequently tested and most frequently
 4. Session policy — the scope narrowed inline at AssumeRole time (a filter).
 ```
 
+![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/dva-c02-w1-policy-eval-order.svg)
+
 The key point is that an Explicit Deny is checked **first, not last**, across all six policy types above, and it beats every Allow wherever it appears. The second key point is that SCPs, RCPs, and Permission Boundaries **set upper limits** (they only subtract, never grant permissions) — but that doesn't mean they only matter when they contain a Deny statement. The most common mistake organizations make when introducing SCPs is believing "we wrote an Allow in the SCP, so permission is granted" — but the opposite misconception, "SCPs only act through Deny statements," is equally wrong. An SCP or RCP with no applicable Allow in its scope denies the action by itself, with no Deny statement needed.
 
 ## Wrapping Up

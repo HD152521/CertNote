@@ -50,6 +50,8 @@ Compression reduces both S3 storage cost and scan cost. The key to choosing a co
 | Bzip2 | Very high | Very slow | Yes |
 | LZO | Low | Fast | Yes (when indexed) |
 
+![Bzip2 and indexed LZO split even as standalone files, but Snappy and Zstd only split inside a Parquet/ORC container (the container's block layout gives the split points), and standalone Gzip doesn't split at all](/diagrams/dea-c01-w5-splittable-compression.svg)
+
 Why does splittability matter? Distributed engines (Spark/Hive) split a large file so that multiple workers read it in parallel. **With a non-splittable codec (standalone Gzip text), one worker must read the entire file, which kills parallelism.** That is why one huge Gzip CSV is the worst combination.
 
 The standard practice is **Parquet + Snappy**. Snappy is applied per column chunk inside Parquet, and the file itself is splittable at the block level, so you get both parallelism and compression. If you want a better compression ratio, Zstd is a good modern alternative.

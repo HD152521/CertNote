@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t1 d1">
+<title id="t1">Splittable as a standalone file versus splittable only inside a container format</title>
+<desc id="d1">Bzip2 and indexed LZO are splittable on their own as plain files. Snappy and Zstd are splittable only when used inside a block-based container format like Parquet or ORC, not as a standalone compressed text file. Gzip is not splittable at all as a standalone file.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .yes{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.6}
+  .cond{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .no{fill:#373e47;stroke:#768390}
+  .l{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+
+<rect class="yes" x="30" y="30" width="200" height="160" rx="6"/>
+<text class="l" x="130" y="52">Splittable as a plain file</text>
+<text class="m" x="130" y="85">Bzip2</text>
+<text class="m" x="130" y="105">LZO (with an index)</text>
+<text class="m" x="130" y="135">a single worker can start</text>
+<text class="m" x="130" y="148">reading from any block</text>
+
+<rect class="cond" x="280" y="30" width="200" height="160" rx="6"/>
+<text class="l" x="380" y="52">Splittable only inside</text>
+<text class="l" x="380" y="68">Parquet / ORC</text>
+<text class="m" x="380" y="100">Snappy</text>
+<text class="m" x="380" y="120">Zstd</text>
+<text class="m" x="380" y="150">the container's own block</text>
+<text class="m" x="380" y="163">layout provides the split</text>
+<text class="m" x="380" y="176">points, not the codec</text>
+
+<rect class="no" x="530" y="30" width="200" height="160" rx="6"/>
+<text class="l" x="630" y="52">Not splittable</text>
+<text class="m" x="630" y="85">Gzip as a standalone file</text>
+<text class="m" x="630" y="115">one worker must read</text>
+<text class="m" x="630" y="128">the whole file alone</text>
+<text class="m" x="630" y="158">worst pairing: a single</text>
+<text class="m" x="630" y="171">giant Gzip CSV</text>
+
+<text class="m" x="380" y="212">The practical default: Parquet + Snappy — the file format gives the split, the codec gives the ratio</text>
+</svg>

@@ -54,6 +54,8 @@ The higher up the support plans go, the faster the response and the deeper the h
 | Business | Paid (mid) | 24/7 phone, chat, email | Full Trusted Advisor, for production |
 | Enterprise | Paid (high) | 24/7 + shortest response | TAM, concierge, mission-critical |
 
+![A rising staircase: Basic (free) → Developer (email) → Business (24/7 + Trusted Advisor) → Enterprise (TAM) — the exam answer is the lowest step that still meets the requirement](/diagrams/clf-c02-w5-support-plans-ladder.svg)
+
 **To use an analogy, it is a mobile carrier's pricing tiers, or the ticket grades at an amusement park.** Even when you enter the same park, the wait is different for a regular admission ticket and a priority-boarding pass; in the same way, even when you use the same AWS, **where you stand in the line** changes with your support plan. The important point is that it is not the performance or features of the services themselves that change.
 
 What actually separates the four tiers becomes clear when you look at it along **three axes**.

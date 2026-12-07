@@ -108,6 +108,8 @@ Target group은 단순한 backend 목록이 아니라 각 target에 대한 healt
                                                   unused
 ```
 
+![initial에서 healthy/unhealthy로 갈라지고, 등록 해제되면 둘 다 draining을 거쳐 unused로 간다 — ALB가 아예 접근 못 하면 unavailable](/diagrams/dva-c02-w2-target-health-states.svg)
+
 | 파라미터 | 기본값 | 의미 |
 |---------|--------|------|
 | `HealthCheckProtocol` | HTTP | **ALB는 HTTP/HTTPS만**, NLB는 추가로 TCP 지원 |

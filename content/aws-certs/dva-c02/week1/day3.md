@@ -144,6 +144,8 @@ IAM 평가 순서는 시험에서 헷갈리기 쉬운 부분이다. AWS는 [공�
 4. Session policy — AssumeRole 시 inline으로 좁힌 범위(필터).
 ```
 
+![Explicit Deny가 여섯 종류 정책 전체를 통틀어 가장 먼저 확인되고, 그다음에야 SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy 순서로 상한 필터가 적용된다 — Resource/Identity Policy만이 실제로 Allow를 부여한다](/diagrams/dva-c02-w1-policy-eval-order.svg)
+
 Explicit Deny는 **맨 마지막이 아니라 가장 먼저**, 여섯 가지 정책 유형을 통틀어 확인되고 모든 Allow를 이긴다는 점이 핵심이다. 그리고 SCP·RCP·Permission Boundary는 **상한을 정한다**는 점(권한을 부여하지 않고 차감만 한다)도 핵심이다. 다만 "상한을 정한다"가 "Deny만 본다"는 뜻은 아니다 — SCP를 처음 도입할 때 흔한 오해가 "SCP에 Allow를 적었으니 권한이 생긴다"는 것인데, 반대로 "SCP는 Deny 문장만 영향을 준다"도 똑같이 틀린 오해다. SCP·RCP도 적용 범위 안에 해당 액션을 허용하는 Allow가 없으면 그 자체로(Deny 문장 없이도) 거부된다.
 
 ## 정리
