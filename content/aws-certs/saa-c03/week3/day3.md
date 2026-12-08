@@ -35,15 +35,15 @@ ALB가 실제로 처리하는 라우팅 규칙의 범위:
 7. Weighted:        A/B 테스트 (TG-A 90%, TG-B 10%)
 ```
 
-![ALB 는 호스트·경로·헤더·쿼리·소스 IP·가중치 규칙으로 요청을 Target Group 에 보내고, 타겟은 instance·ip·lambda·alb 유형이 될 수 있다.](/diagrams/saa-c03-w3-alb-listener-rule-tg.svg)
+![ALB 는 호스트·경로·헤더·쿼리·소스 IP·가중치 규칙으로 요청을 Target Group 에 보내고, 타겟은 instance·ip·lambda 유형이 될 수 있다(alb 유형은 NLB 대상 그룹 전용).](/diagrams/saa-c03-w3-alb-listener-rule-tg.svg)
 
 이 중 Weighted 라우팅은 카나리 배포(Canary Deployment)나 A/B 테스트에서 핵심이다. 새 버전을 10%의 트래픽에만 노출하다가 문제가 없으면 100%로 올리는 패턴이다.
 
-**ALB의 Target Type**:
+**Target Group의 Target Type** (ALB 대상 그룹은 instance·ip·lambda):
 - `instance`: EC2 인스턴스 ID로 등록. 인스턴스의 보안 그룹에서 ALB SG를 허용해야 한다.
 - `ip`: 특정 IP 주소. VPC 내 IP(ECS 태스크, RDS, 온프레미스 Direct Connect IP)에 라우팅.
 - `lambda`: Lambda 함수를 HTTP 엔드포인트로 노출. 서버리스 API에 활용.
-- `alb`: ALB를 NLB의 타겟으로 등록 가능 (중첩 구조).
+- `alb`: NLB 대상 그룹 전용. ALB를 NLB의 타겟으로 등록한다 (ALB 대상 그룹에는 쓸 수 없다).
 
 ALB는 TLS 종료(Termination)와 재-암호화(Re-encryption)를 지원한다. 클라이언트 ↔ ALB는 HTTPS, ALB ↔ 백엔드는 HTTP(더 단순)로 구성하거나, 양쪽 모두 HTTPS로 구성할 수 있다. ALB에서 ACM(AWS Certificate Manager) 인증서를 사용하면 인증서 갱신이 자동화된다. SNI(Server Name Indication, RFC 6066)를 지원해 하나의 ALB에 여러 도메인의 인증서를 등록할 수 있다. 예전 CLB는 SNI를 지원하지 않아 도메인별 CLB가 필요했다.
 

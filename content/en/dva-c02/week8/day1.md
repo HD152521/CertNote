@@ -130,11 +130,11 @@ phases:
 
   post_build:
     commands:
-      - printf '[{"name":"app","imageUri":"%s"}]' $REPO_URI:$IMAGE_TAG > imagedefinitions.json
+      - printf '{"ImageURI":"%s"}' $REPO_URI:$IMAGE_TAG > imageDetail.json
 
 artifacts:
   files:
-    - imagedefinitions.json
+    - imageDetail.json
     - appspec.yml
     - taskdef.json
   discard-paths: yes
@@ -226,9 +226,9 @@ VPC mode trade-off: Internet outbound disappears, so explicit routing via NAT Ga
 
 LOCAL mode has three sub-options:
 
-- `DOCKER_LAYER_CACHE`: Layer cache for Docker image builds. Requires `privileged: true`.
-- `SOURCE_CACHE`: Git metadata cache. Shallow clone effect.
-- `CUSTOM_CACHE`: Paths specified in `cache.paths`.
+- `LOCAL_DOCKER_LAYER_CACHE`: Layer cache for Docker image builds. Requires `privileged: true`.
+- `LOCAL_SOURCE_CACHE`: Git metadata cache. Shallow clone effect.
+- `LOCAL_CUSTOM_CACHE`: Paths specified in `cache.paths`.
 
 > 🔍 **Going deeper**: LOCAL cache only works when "the same build host is reassigned," and CodeBuild keeps hosts in a warm pool for a certain time after build completion before reusing them. That is, projects with frequent builds have high LOCAL cache hit rate, while idle projects almost always miss. LOCAL is sufficient for 24/7 production CI/CD, but for builds running only at night/weekends, S3 cache is more stable.
 

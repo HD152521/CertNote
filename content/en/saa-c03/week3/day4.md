@@ -138,14 +138,16 @@ EC2:Terminating:Proceed
 EC2:Terminated
 ```
 
-![On scale out the hook action runs in Pending:Wait and on scale in in Terminating:Wait, and the instance moves on after the action completes or times out](/diagrams/en/saa-c03-w3-lifecycle-hooks.svg)
+![On scale out the hook action runs in Pending:Wait and on scale in in Terminating:Wait, and the instance moves on after the action completes or times out (a launch hook ending in ABANDON terminates the instance)](/diagrams/en/saa-c03-w3-lifecycle-hooks.svg)
+
+On timeout the hook's DefaultResult applies, and it defaults to `ABANDON`. If a launch hook ends in ABANDON, the instance is terminated instead of reaching InService. A termination hook ends in termination either way; ABANDON also skips any remaining hooks.
 
 **Launch-time (Pending:Wait) usage patterns**:
 1. Install additional software via SSM
 2. Fetch application config files from Parameter Store and apply them
 3. Cache warm-up (Redis, local cache)
 4. Register with deployment tooling
-5. Signal `complete-lifecycle-action SUCCESS` once ready
+5. Signal `complete-lifecycle-action --lifecycle-action-result CONTINUE` once ready
 
 **Termination-time (Terminating:Wait) usage patterns**:
 1. Wait for in-flight requests to complete (separate from ELB Deregistration Delay)

@@ -32,7 +32,7 @@ If you keep a single log as just one line, throughput is tied to the ceiling of 
 | Write | 1 MB/s or 1,000 records/s |
 | Read (Classic) | 2 MB/s or 5 GetRecords calls/s (shared by all consumers) |
 | Read (Enhanced Fan-Out) | 2 MB/s **dedicated per consumer** |
-| Maximum record size | 1 MB |
+| Maximum record size | 1 MiB by default (up to 10 MiB via stream setting, since Oct 2025) |
 | Retention | 24 hours to 365 days |
 
 The key here is the **partition key**. When a producer specifies a partition key while sending a record, Kinesis hashes that key to decide which shard it goes to. **Records with the same partition key always go to the same shard**, and order is preserved within a single shard. So "if you use the order ID as the partition key, events for the same order are processed in order, while different orders are spread across multiple shards and processed in parallel." It is the same idea as MessageGroupId in SQS FIFO.

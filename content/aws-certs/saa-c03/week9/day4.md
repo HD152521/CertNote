@@ -1,6 +1,6 @@
 # Day 4 - X-Ray·Trusted Advisor·Health Dashboard: 한 요청이 여러 서비스를 지날 때 누가 느린지 어떻게 아는가
 
-마이크로서비스로 시스템을 쪼개면 얻는 게 있고 잃는 게 있다. 얻는 건 독립 배포와 확장이고, 잃는 건 "전체 그림"이다. 모놀리식 시절엔 느린 요청이 있으면 스택 트레이스 하나로 어느 함수가 병목인지 보였다. 그런데 요청 하나가 API Gateway → Lambda → DynamoDB → 외부 결제 API → SNS → 또 다른 Lambda를 지나가면, 각 서비스의 로그는 자기가 본 조각만 안다. Lambda 로그는 "나는 200ms 걸렸다"고 하고, DynamoDB 메트릭은 "나는 5ms였다"고 하는데, 사용자는 3초를 기다렸다. 그 나머지 2.8초가 어디서 샜는지는 어느 한 서비스도 모른다. 이 "조각난 진실을 하나로 꿰는" 문제가 분산 트레이싱(distributed tracing)이 풀려는 것이고, AWS에서 그 도구가 **X-Ray**다.
+마이크로서비스로 시스템을 쪼개면 얻는 게 있고 잃는 게 있다. 얻는 건 독립 배포와 확장이고, 잃는 건 "전체 그림"이다. 모놀리식 시절엔 느린 요청이 있으면 스택 트레이스 하나로 어느 함수가 병목인지 보였다. 그런데 요청 하나가 API Gateway → Lambda → DynamoDB → 외부 결제 API → SNS → 또 다른 Lambda를 지나가면, 각 서비스의 로그는 자기가 본 조각만 안다. Lambda 로그는 "총 3초 걸렸다"고만 하고, DynamoDB 메트릭은 "나는 5ms였다"고 하는데, 사용자는 3초를 기다렸다. 그 나머지 2.8초가 어디서 샜는지는 어느 한 서비스도 모른다. 이 "조각난 진실을 하나로 꿰는" 문제가 분산 트레이싱(distributed tracing)이 풀려는 것이고, AWS에서 그 도구가 **X-Ray**다.
 
 이 글은 X-Ray가 어떻게 한 요청의 전체 여정을 하나의 트레이스로 재구성하는지, 왜 모든 요청을 추적하지 않고 샘플링하는지, 그리고 X-Ray와 짝을 이루는 운영 도구인 **Trusted Advisor**(모범 사례 권고)·**Health Dashboard**(AWS 측 사고)·**Compute Optimizer**(ML 기반 right-sizing)가 각각 어떤 질문에 답하는지를 따라간다. SAA 시험은 이 네 도구를 "내 코드의 지연 / 환경의 권고 / AWS의 사고 / 자원의 크기"라는 서로 다른 질문에 매핑하는 능력을 반복해서 묻는다.
 
@@ -10,7 +10,7 @@
 
 분산 트레이싱의 핵심 발상은 의외로 단순하다. 요청이 시스템에 들어오는 첫 지점에서 고유한 **Trace ID**를 발급하고, 그 ID를 요청이 거쳐가는 모든 서비스에 따라다니게 하는 것이다. 각 서비스는 자기가 처리한 구간을 "이 Trace ID의 한 조각"으로 기록한다. 나중에 같은 Trace ID를 가진 조각들을 시간순으로 모으면, 흩어진 로그가 하나의 연속된 여정으로 재구성된다.
 
-X-Ray의 용어로 이 조각이 **Segment**다. 한 서비스(예: Lambda 함수)가 요청을 받아 응답을 돌려주기까지의 전체 작업이 하나의 Segment이고, 그 안에서 외부 호출(DynamoDB 쿼리, HTTP 요청)은 **Subsegment**로 더 잘게 쪼개진다. 그래서 하나의 트레이스는 `Segment(API GW) → Segment(Lambda) → Subsegment(DynamoDB) + Subsegment(외부 API)` 같은 트리 구조가 된다. 각 노드에는 시작 시각·소요 시간·에러 여부가 붙어 있어서, "Lambda는 200ms인데 그 안의 외부 API Subsegment가 2.8초"라는 게 한눈에 보인다.
+X-Ray의 용어로 이 조각이 **Segment**다. 한 서비스(예: Lambda 함수)가 요청을 받아 응답을 돌려주기까지의 전체 작업이 하나의 Segment이고, 그 안에서 외부 호출(DynamoDB 쿼리, HTTP 요청)은 **Subsegment**로 더 잘게 쪼개진다. 그래서 하나의 트레이스는 `Segment(API GW) → Segment(Lambda) → Subsegment(DynamoDB) + Subsegment(외부 API)` 같은 트리 구조가 된다. 각 노드에는 시작 시각·소요 시간·에러 여부가 붙어 있어서, "Lambda Segment 3초 중 외부 API Subsegment가 2.8초"라는 게 한눈에 보인다.
 
 이 Trace ID 전파(context propagation) 방식은 X-Ray가 발명한 게 아니라 Google이 2010년 발표한 논문 **Dapper**에서 정립된 모델이다. Dapper는 "trace는 span의 트리이고, 각 span은 부모 span ID를 들고 다닌다"는 구조를 제시했고, 이후 Zipkin(Twitter), Jaeger(Uber)가 이를 오픈소스로 구현했다. X-Ray의 Segment/Subsegment는 Dapper의 span에 해당한다. 즉 X-Ray는 분산 트레이싱의 표준 모델을 AWS 관리형으로 구현한 것이고, 그래서 OpenTelemetry 같은 표준 trace context와 상호 변환이 가능하다.
 

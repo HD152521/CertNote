@@ -116,7 +116,7 @@ table.update_item(
     Key={'productId': 'P001'},
     UpdateExpression='SET quantity = quantity - :qty',
     ConditionExpression='quantity >= :qty',
-    ExpressionAttributeValues={':qty': {'N': '1'}}
+    ExpressionAttributeValues={':qty': 1}
 )
 ```
 

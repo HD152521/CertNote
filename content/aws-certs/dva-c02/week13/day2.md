@@ -107,7 +107,7 @@ Write-Through: 쓰기 시 캐시도 업데이트
 | 함정 | 정답 |
 |------|------|
 | "Multi-AZ Standby 읽기?" | **불가** (Cluster Deployment는 가능) |
-| "Read Replica 최대?" | RDS 5 / Aurora **15** |
+| "Read Replica 최대?" | RDS **15** (Oracle은 5) / Aurora **15** |
 | "기존 RDS 암호화 변경?" | 스냅샷 → 암호화 복사 → 새 DB |
 | "Aurora 사본?" | **3 AZ × 2 = 6** |
 | "Aurora 쓰기 정족수?" | **4/6** |
@@ -153,7 +153,7 @@ Write-Through: 쓰기 시 캐시도 업데이트
 
 "조인" · "트랜잭션" · "SQL" · "기존 애플리케이션 이관"
         └─▶ RDS ── 가용성? → Multi-AZ(동기·자동 페일오버)
-                 ├─ 읽기 확장? → Read Replica(비동기, RDS 5 / Aurora 15)
+                 ├─ 읽기 확장? → Read Replica(비동기, RDS·Aurora 15, Oracle 5)
                  ├─ 커넥션 폭주(Lambda)? → RDS Proxy
                  └─ 간헐적·예측 불가 → Aurora Serverless
 

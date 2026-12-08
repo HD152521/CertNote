@@ -30,7 +30,7 @@ User Pool login success returns three token types. Distinguishing them is freque
 |------|-----------|---------|----------|
 | **ID Token** | User identity (sub, email, name, groups) | "Prove this person's identity" | 1 hour |
 | **Access Token** | OAuth scope, user identifier | "What actions are authorized?" | 1 hour |
-| **Refresh Token** | (opaque) | Renew ID/Access tokens | 30 days (configurable 1 day–10 years) |
+| **Refresh Token** | (opaque) | Renew ID/Access tokens | 30 days (configurable 60 minutes–10 years) |
 
 ```json
 // ID Token payload (decoded)

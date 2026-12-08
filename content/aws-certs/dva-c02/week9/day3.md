@@ -30,7 +30,7 @@ User Pool 로그인에 성공하면 세 가지 토큰을 받는다. 셋의 역�
 |------|-----------|------|-----------|
 | **ID Token** | 사용자 신원(sub, email, name, groups) | "이 사람이 누구인지" 증명 | 1시간 |
 | **Access Token** | OAuth scope, 사용자 식별자 | "어떤 작업이 인가됐는지" | 1시간 |
-| **Refresh Token** | (불투명) | ID/Access 토큰 갱신 | 30일(1일~10년 설정) |
+| **Refresh Token** | (불투명) | ID/Access 토큰 갱신 | 30일(60분~10년 설정) |
 
 ```json
 // ID Token 페이로드 (디코딩 시)

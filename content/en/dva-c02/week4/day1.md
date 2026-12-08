@@ -97,7 +97,7 @@ Once you understand these six stages, API Gateway troubleshooting becomes easy.
 - A 401/403 → check the auth layer in [2]
 - A 400 → request validation failure in [2] (parameter / model)
 - 502 Bad Gateway → backend error in [4] (Lambda error or format problem)
-- 504 Timeout → backend timeout in [4] (Lambda 30-second limit exceeded)
+- 504 Timeout → backend timeout in [4] (API Gateway integration timeout exceeded: 29 seconds by default for REST APIs; Lambda's own limit is up to 15 minutes)
 
 ## The Three Endpoint Types and How to Choose
 

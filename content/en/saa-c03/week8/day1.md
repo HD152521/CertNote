@@ -25,7 +25,7 @@ The most important exam keyword in this classification is "who can write the pol
 
 KMS's most important operational pattern — and the concept that appears most often on the exam — is **envelope encryption**. The name is simple, but understanding the trade-off hiding behind it is half of the SAA security domain.
 
-The KMS `Encrypt` API accepts at most **4KB** of data at a time. So how do you encrypt a 4MB PDF or a 4TB EBS volume? If the answer were "call the KMS API a million times, 4KB at a time," a single 4TB EBS encryption would run up more than $30,000 in KMS call charges alone, and throughput would hit the KMS API limits (thousands to tens of thousands per second per region), making it practically impossible. AWS solves this with envelope encryption.
+The KMS `Encrypt` API accepts at most **4KB** of data at a time. So how do you encrypt a 4MB PDF or a 4TB EBS volume? If the answer were "call the KMS API about a billion times, 4KB at a time," a single 4TB EBS encryption would run up more than $3,000 in KMS call charges alone, and throughput would hit the KMS API limits (thousands to tens of thousands per second per region), making it practically impossible. AWS solves this with envelope encryption.
 
 ```
 [ Envelope encryption flow ]
@@ -70,12 +70,12 @@ Requester: arn:aws:iam::111:role/app-role calls Decrypt
 
 Step 1: Evaluate the Key Policy
    ├─ Does a statement allow app-role "directly" as Principal?
-   │  YES → ALLOW right there (no IAM policy needed, key policy alone settles it)
+   │  YES → ALLOW right there (no IAM Allow needed; an explicit IAM Deny still wins)
    │
    └─ Is the Principal only the default delegation statement for the
       account root ("arn:...:root", Action "kms:*")?
       YES → delegates to the IAM policy, go to Step 2
-      NO  → DENY (doesn't even check the IAM policy)
+      NO  → DENY (an IAM Allow has no effect)
 
 Step 2: Evaluate the IAM Policy (only if Step 1 delegated via root —
         if app-role was named directly in the key policy, this step
@@ -89,7 +89,7 @@ Step 3: Evaluate Grants (optional)
    │  (e.g., RDS auto-creates a KMS grant during backup)
 ```
 
-![If the key policy names the caller directly, access is decided right there as ALLOW and IAM is never consulted; with only the default root-delegation statement, it moves on to the IAM policy step, which must also Allow](/diagrams/en/saa-c03-w8-key-access-3way.svg)
+![If the key policy names the caller directly, access is decided right there as ALLOW and no IAM Allow is needed (an explicit Deny still wins); with only the default root-delegation statement, it moves on to the IAM policy step, which must also Allow](/diagrams/en/saa-c03-w8-key-access-3way.svg)
 
 The `"Principal":"AWS":"arn:aws:iam::111:root", "Action":"kms:*"` statement that gets added automatically to the default key policy is precisely the heart of "delegate to the IAM policy." Without this statement, you'd have to enumerate every user directly in the key policy. So if you accidentally omit this statement when creating a key, you end up in a state where the key can't be used no matter how much permission you later grant via IAM policy. Even more dangerous is the case where you "remove even root's permission from the key policy" — this turns the key into a **zombie key whose policy nobody can modify**. It can only be recovered by opening a ticket with AWS Support.
 

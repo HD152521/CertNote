@@ -33,8 +33,7 @@ Features not available on HTTP API:
 - API Key + Usage Plan (REST only)
 - Response caching (REST only)
 - Request/response transformation (REST only)
-- Direct AWS service integration (REST only)
-- mTLS (REST only)
+- Arbitrary direct AWS service integration + VTL mapping (REST only; HTTP API offers first-class integrations for only some services such as EventBridge, SQS, Kinesis, Step Functions and AppConfig)
 
 ### WebSocket API
 
@@ -66,7 +65,7 @@ WebSocket:    Client ←──────── persistent connection (connecti
 | Response caching | O | X | X |
 | JWT Authorizer | Cognito only (rest via Lambda) | O (all OIDC) | X |
 | Request/response transformation | O (VTL) | X | X |
-| Direct AWS service integration | O | X | X |
+| Direct AWS service integration | O | Some (SQS, EventBridge, etc.) | O |
 | VPC Link support | NLB only | NLB/ALB | X |
 | mTLS | O | O | X |
 
@@ -349,7 +348,7 @@ D) HTTP API + direct AWS Service integration
 
 **Answer: B**
 
-Explanation: REST API's AWS Service integration can call AWS services like DynamoDB, SQS, and Kinesis directly without Lambda. Request/response transformation is handled with a VTL (Velocity Template Language) Mapping Template. Transforming the client's JSON into the DynamoDB PutItem API format is the core role of this combination. HTTP API doesn't support direct AWS Service integration or Mapping Templates, so A and D are impossible.
+Explanation: REST API's AWS Service integration can call AWS services like DynamoDB, SQS, and Kinesis directly without Lambda. Request/response transformation is handled with a VTL (Velocity Template Language) Mapping Template. Transforming the client's JSON into the DynamoDB PutItem API format is the core role of this combination. HTTP API integrates directly with only some services (SQS, EventBridge, etc.) and supports neither DynamoDB nor Mapping Templates, so D is impossible. A uses Lambda, which the requirement rules out.
 
 ---
 

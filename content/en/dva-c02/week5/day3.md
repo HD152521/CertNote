@@ -111,7 +111,7 @@ AWS fully manages the keys. Key generation, rotation, and storage are all AWS's 
 The customer manages the keys in AWS KMS. Header: `x-amz-server-side-encryption: aws:kms`. Fine-grained access control is possible through KMS key policies, and all key usage is logged in CloudTrail. The downside is that it calls the KMS API on every encryption/decryption — there is a limit of 5,500–30,000 requests per second, which becomes a bottleneck in high-performance environments.
 
 **DSSE-KMS (Dual-layer SSE with KMS)**:
-Applies two independent encryption layers. It is a defense/government option that meets FIPS 140-3 Level 3 requirements.
+Applies two independent encryption layers. It is the option for regulations that mandate multilayer encryption (mainly defense and government).
 
 **SSE-C (Server-Side Encryption with Customer Keys)**:
 The customer provides the key and AWS performs the encryption. AWS does not store the key. You must pass the key in a header on every request. **HTTPS is required** — sending the key over HTTP exposes it on the network. The key is verified with a SHA-256 hash and discarded immediately after encryption.

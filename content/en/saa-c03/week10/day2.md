@@ -26,7 +26,7 @@ Here's how it works. For an object placed in Intelligent-Tiering, S3 **tracks th
 
 > 💡 **Related theory**: This is the same idea as an operating system's page cache and LRU (Least Recently Used) algorithm. Just as an OS "evicts recently unused memory pages to disk and pulls them back when used again," Intelligent-Tiering automatically moves objects between hot and cold tiers on an LRU basis. It's the memory hierarchy — where CPU cache tiers (L1/L2/L3/RAM/disk) are automatically placed by access frequency — transplanted directly onto storage. Frequently used goes to the fast, expensive place; unused goes to the slow, cheap place — the universal principle of computing.
 
-> ⚠️ **Pitfall**: Intelligent-Tiering isn't all-powerful. Because there's a per-object monitoring fee, for **millions of very small objects** (e.g., thumbnails under 128KB) the monitoring cost overwhelms the storage cost — a loss. AWS, aware of this, excludes small objects from automatic tier movement, but there are still cases where "if you know the pattern, an explicit Lifecycle rule is cheaper." If the access pattern is **clearly predictable**, it's better to set a Lifecycle rule yourself than to pay Intelligent-Tiering's fee.
+> ⚠️ **Pitfall**: Intelligent-Tiering isn't all-powerful. Because there's a per-object monitoring fee, for **millions of small objects** just over 128KB the fee can outweigh what tiering saves. Objects under 128KB are not monitored or auto-tiered, so they incur no fee but always pay the Frequent Access rate and gain nothing. If the access pattern is **clearly predictable**, it's better to set a Lifecycle rule yourself than to pay Intelligent-Tiering's fee.
 
 ## Lifecycle Rules: Explicit Lifecycle Automation
 

@@ -93,7 +93,7 @@ AMI는 **리전 단위**로 존재한다. us-east-1에서 만든 AMI를 ap-north
 
 EC2 인스턴스를 시작하면 다음 순서로 부팅된다.
 
-![EC2 시작 시퀀스 6단계: 인스턴스 할당, ENI 연결, AMI 부팅, cloud-init의 IMDS 조회, user data 실행, SSH/RDP 시작](/diagrams/dva-c02-w2-ec2-boot-sequence.svg)
+![EC2 시작 시퀀스 6단계: 인스턴스 할당, ENI 연결, AMI 부팅, cloud-init의 IMDS 조회, SSH/RDP 접속 가능, user data 실행](/diagrams/dva-c02-w2-ec2-boot-sequence.svg)
 
 ```
 1. Nitro hypervisor가 인스턴스 할당, EBS 볼륨 attach
@@ -101,11 +101,11 @@ EC2 인스턴스를 시작하면 다음 순서로 부팅된다.
 3. AMI에서 부팅 (BIOS/UEFI → bootloader → kernel)
 4. cloud-init이 IMDS에서 메타데이터 조회
    - hostname, security groups, IAM role 등
-5. cloud-init이 user-data 실행 (#!/bin/bash 또는 cloud-config YAML)
-6. SSH/RDP 서비스 시작
+5. SSH/RDP 접속 가능 (user data 완료를 기다리지 않는다)
+6. user-data 실행 (#!/bin/bash 또는 cloud-config YAML, Linux는 cloud-init의 마지막 단계)
 ```
 
-User data는 인스턴스 시작 시 한 번만(기본) 실행되는 부트스트랩 스크립트다. 흔한 패턴은 SSM Agent 설치, 애플리케이션 코드 다운로드, 시크릿 주입.
+User data는 인스턴스 시작 시 한 번만(기본) 실행되는 부트스트랩 스크립트다. 부팅 후반에 실행되므로 SSH 접속이 된다고 해서 스크립트가 끝난 것은 아니다. 흔한 패턴은 SSM Agent 설치, 애플리케이션 코드 다운로드, 시크릿 주입.
 
 ```bash
 #!/bin/bash
@@ -119,7 +119,7 @@ systemctl enable --now httpd
 
 ## Placement Group: 인스턴스를 어디에 둘지
 
-인스턴스가 같은 AZ 안에서 **어떻게 분산되는지**를 제어하는 옵션이다.
+인스턴스가 하드웨어 위에 **어떻게 모이거나 분산되는지**를 제어하는 옵션이다. Cluster는 한 AZ 안에서만 가능하고, Spread와 Partition은 같은 리전의 여러 AZ에 걸칠 수 있다.
 
 | 종류 | 배치 전략 | 사용처 |
 |------|------|------|

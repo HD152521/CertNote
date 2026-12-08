@@ -202,7 +202,7 @@ Secrets Manager는 RDS 비밀번호를 저장하고, AWS가 제공하는 회전 
   1. AWSPENDING 값으로 RDS 비밀번호 변경 시도 (setSecret)
   2. 검증: AWSPENDING으로 DB connection 성공 확인
   3. 라벨 스왑: AWSPENDING → AWSCURRENT, 기존은 AWSPREVIOUS로 강등
-  4. AWSPREVIOUS도 한동안 유효 (롤백 대비)
+  4. AWSPREVIOUS 라벨은 옛 값을 보관 (단일 사용자 회전이면 DB에서는 옛 비밀번호가 더는 통하지 않는다)
 
 애플리케이션 측:
   - 매 요청마다 Secrets Manager에서 비밀 fetch (또는 캐시 + TTL)

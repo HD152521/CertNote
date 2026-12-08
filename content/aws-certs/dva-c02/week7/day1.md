@@ -145,13 +145,13 @@ Read Replica의 비동기 복제는 분산 시스템의 **eventually consistent*
 
 DVA 시험에서 RDS Proxy는 Lambda 시나리오의 정답 후보로 나온다. **Lambda + RDS 조합의 대표적인 안티패턴**을 해결하는 도구이기 때문이다.
 
-문제 상황: Lambda는 요청당 컨테이너가 생기고 죽는다. 동시 호출이 1,000개 들어오면 Lambda 1,000개가 각자 RDS에 새 TCP 연결을 만든다. MySQL은 connection 하나당 메모리 ~256KB ~ 1MB를 쓰고, max_connections는 인스턴스 클래스에 따라 100-1,000 수준이다. 즉 burst 트래픽 한 번에 RDS가 "Too many connections" 에러를 내며 멈춘다.
+문제 상황: Lambda는 동시에 처리하는 요청마다 별도의 실행 환경을 쓴다(환경은 재사용되지만 동시 요청끼리 공유하지 않는다). 동시 호출이 1,000개 들어오면 Lambda 1,000개가 각자 RDS에 새 TCP 연결을 만든다. MySQL은 connection 하나당 메모리 ~256KB ~ 1MB를 쓰고, max_connections는 인스턴스 클래스에 따라 100-1,000 수준이다. 즉 burst 트래픽 한 번에 RDS가 "Too many connections" 에러를 내며 멈춘다.
 
 RDS Proxy는 그 사이에 **connection pool**을 둔다. Lambda는 proxy에 연결하고, proxy는 RDS에 미리 만들어둔 connection들을 재사용한다. 결과: RDS의 실제 connection 수는 proxy pool 크기로 고정되고, Lambda 동시성과 디커플링된다.
 
 | 효과 | 수치 |
 |------|------|
-| Connection 재사용 | RDS connection 사용량 최대 66% 감소 |
+| Connection 재사용 | 풀링·멀티플렉싱으로 DB connection 수 감소 (감소 폭은 워크로드에 따라 다름) |
 | 페일오버 시간 | 클라이언트가 체감하는 페일오버 시간 66% 단축 |
 | IAM 인증 통합 | Lambda 실행 역할로 DB 접근 |
 | Secrets Manager 통합 | 비밀번호 자동 회전 지원 |
@@ -220,7 +220,7 @@ C) RDS Proxy를 도입해 connection pooling
 D) DynamoDB로 마이그레이션
 
 **정답: C**
-해설: RDS Proxy는 정확히 이 문제(Lambda 폭증 → connection exhaustion)를 해결하려고 만들어진 서비스다. Connection 재사용으로 RDS 실제 connection 사용량 최대 66% 감소, 인스턴스 크기 유지 가능. A)는 비용이 크게 증가하고 근본 문제를 해결하지 않음(트래픽 더 커지면 또 터짐). B)는 throughput을 인위적으로 제한하는 비즈니스적 손해. D)는 데이터 모델 자체 변경이 필요한 과도한 솔루션. 시험에서 "Lambda + RDS + connection 문제"는 거의 무조건 RDS Proxy가 답.
+해설: RDS Proxy는 정확히 이 문제(Lambda 폭증 → connection exhaustion)를 해결하려고 만들어진 서비스다. Connection 재사용으로 RDS 실제 connection 수를 크게 줄여, 인스턴스 크기 유지 가능. A)는 비용이 크게 증가하고 근본 문제를 해결하지 않음(트래픽 더 커지면 또 터짐). B)는 throughput을 인위적으로 제한하는 비즈니스적 손해. D)는 데이터 모델 자체 변경이 필요한 과도한 솔루션. 시험에서 "Lambda + RDS + connection 문제"는 거의 무조건 RDS Proxy가 답.
 
 ---
 

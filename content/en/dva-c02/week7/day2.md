@@ -202,7 +202,7 @@ Rotation in progress:
   1. Try changing the RDS password to the AWSPENDING value (setSecret)
   2. Verify: confirm a DB connection succeeds with AWSPENDING
   3. Label swap: AWSPENDING → AWSCURRENT, the old one demoted to AWSPREVIOUS
-  4. AWSPREVIOUS stays valid for a while (in case of rollback)
+  4. AWSPREVIOUS keeps the old value (with single-user rotation the database no longer accepts the old password)
 
 On the application side:
   - Fetch the secret from Secrets Manager on every request (or cache + TTL)

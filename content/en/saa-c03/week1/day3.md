@@ -36,7 +36,7 @@ The expiry defaults to 1 hour, and each Role can set `MaxSessionDuration` betwee
 
 Two kinds of policy attach to a Role: the **Permissions Policy** (what this Role can do) and the **Trust Policy** (who can borrow this Role). The Trust Policy is effectively the Role's Resource Policy.
 
-![To borrow a role, both the caller's IAM policy and the role's Trust Policy must allow sts:AssumeRole; STS then issues temporary credentials and the role's permissions policy limits what they can do.](/diagrams/en/saa-c03-w1-sts-assume-role.svg)
+![To borrow a role across accounts, both the caller's IAM policy and the role's Trust Policy must allow sts:AssumeRole (within one account, a Trust Policy that names the caller directly is enough); STS then issues temporary credentials and the role's permissions policy limits what they can do.](/diagrams/en/saa-c03-w1-sts-assume-role.svg)
 
 ```json
 {

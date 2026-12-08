@@ -127,7 +127,7 @@ ElastiCache Redis has two topologies.
 ```
 Key "user:123"
    ↓ CRC16
-Slot 5474
+Slot 12893
    ↓ mapping table
 Shard 3
    ↓

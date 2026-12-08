@@ -64,7 +64,7 @@ WebSocket:    클라이언트 ←──────── 영구 연결 (connect
 | 응답 캐싱 | O | X | X |
 | JWT Authorizer | Cognito만 (Lambda로 나머지) | O (모든 OIDC) | X |
 | 요청/응답 변환 | O (VTL) | X | X |
-| AWS 서비스 직접 통합 | O | X | X |
+| AWS 서비스 직접 통합 | O | 일부(SQS·EventBridge 등) | O |
 | VPC Link 지원 | NLB (2025-11~ 내부 ALB도 가능) | NLB/ALB | X |
 | mTLS | O | O | X |
 
@@ -347,7 +347,7 @@ D) HTTP API + AWS Service 직접 통합
 
 **정답: B**
 
-해설: REST API의 AWS Service 통합은 Lambda 없이 DynamoDB, SQS, Kinesis 등 AWS 서비스를 직접 호출할 수 있다. 요청/응답 변환은 VTL(Velocity Template Language) Mapping Template으로 처리한다. 클라이언트의 JSON을 DynamoDB PutItem API 형식으로 변환하는 것이 이 조합의 핵심 역할이다. HTTP API는 AWS Service 직접 통합과 Mapping Template을 지원하지 않으므로 A와 D는 불가능하다.
+해설: REST API의 AWS Service 통합은 Lambda 없이 DynamoDB, SQS, Kinesis 등 AWS 서비스를 직접 호출할 수 있다. 요청/응답 변환은 VTL(Velocity Template Language) Mapping Template으로 처리한다. 클라이언트의 JSON을 DynamoDB PutItem API 형식으로 변환하는 것이 이 조합의 핵심 역할이다. HTTP API의 AWS 서비스 통합은 일부 서비스(SQS·EventBridge 등)뿐이고 DynamoDB와 Mapping Template은 지원하지 않으므로 D는 불가능하다. A는 Lambda를 쓰므로 조건에 맞지 않는다.
 
 ---
 

@@ -145,13 +145,13 @@ The two features **can be used together**. A common production combination is "M
 
 On the DVA exam, RDS Proxy appears as a correct-answer candidate in Lambda scenarios. This is because it resolves the **classic anti-pattern of the Lambda + RDS combination**.
 
-The problem: Lambda spawns and dies a container per request. If 1,000 concurrent invocations arrive, 1,000 Lambda functions each open a new TCP connection to RDS. MySQL uses roughly 256 KB to 1 MB of memory per connection, and max_connections is around 100-1,000 depending on the instance class. In other words, a single burst of traffic makes RDS stall with a "Too many connections" error.
+The problem: Lambda uses a separate execution environment for each concurrent request (environments are reused, but concurrent requests never share one). If 1,000 concurrent invocations arrive, 1,000 Lambda functions each open a new TCP connection to RDS. MySQL uses roughly 256 KB to 1 MB of memory per connection, and max_connections is around 100-1,000 depending on the instance class. In other words, a single burst of traffic makes RDS stall with a "Too many connections" error.
 
 RDS Proxy places a **connection pool** in between. Lambda connects to the proxy, and the proxy reuses connections it has pre-established to RDS. Result: RDS's actual connection count is fixed at the proxy pool size and decoupled from Lambda concurrency.
 
 | Effect | Figure |
 |------|------|
-| Connection reuse | Up to 66% reduction in RDS connection usage |
+| Connection reuse | Fewer DB connections through pooling and multiplexing (the reduction depends on the workload) |
 | Failover time | 66% reduction in failover time as experienced by clients |
 | IAM authentication integration | DB access with the Lambda execution role |
 | Secrets Manager integration | Supports automatic password rotation |
@@ -220,7 +220,7 @@ C) Introduce RDS Proxy for connection pooling
 D) Migrate to DynamoDB
 
 **Answer: C**
-Explanation: RDS Proxy is a service built precisely to solve this problem (Lambda surge -> connection exhaustion). Connection reuse reduces RDS's actual connection usage by up to 66% and lets you keep the instance size. A) raises cost significantly and does not fix the root problem (it will blow up again if traffic grows). B) artificially limits throughput, which is a business loss. D) is an excessive solution that requires changing the data model itself. In the exam, "Lambda + RDS + connection problem" is almost always RDS Proxy.
+Explanation: RDS Proxy is a service built precisely to solve this problem (Lambda surge -> connection exhaustion). Connection reuse sharply reduces the number of actual RDS connections and lets you keep the instance size. A) raises cost significantly and does not fix the root problem (it will blow up again if traffic grows). B) artificially limits throughput, which is a business loss. D) is an excessive solution that requires changing the data model itself. In the exam, "Lambda + RDS + connection problem" is almost always RDS Proxy.
 
 ---
 

@@ -111,7 +111,7 @@ Drawing a production-grade CI/CD in which all of this week's services work toget
               ▼
 [CodeCommit (or GitHub via Code Connection)]
               │
-              │ EventBridge triggers immediately
+              │ change detected (CodeCommit: EventBridge rule / GitHub: connection webhook)
               ▼
 [CodePipeline V2 "myapp-pipeline"]
    │
@@ -128,8 +128,8 @@ Drawing a production-grade CI/CD in which all of this week's services work toget
    │             - install: nodejs 20, docker
    │             - pre_build: ECR login, IMAGE_TAG export
    │             - build: docker build & push to ECR
-   │             - post_build: imagedefinitions.json
-   │             (output: BuildOutput with imagedefinitions.json)
+   │             - post_build: write imageDetail.json
+   │             (output: imageDetail.json, taskdef.json, appspec.yaml)
    │
    ├── Stage 4: Deploy-Staging
    │     Action: ECS CodeDeploy Blue/Green

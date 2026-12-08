@@ -149,7 +149,7 @@ MFA Delete: 루트 계정만 설정/해제 가능
 SSE-S3:    AWS 완전 관리, 기본값, 무료, 감사 로그 없음
 SSE-KMS:   KMS 키 정책, CloudTrail 감사, KMS API 한도 주의
            → S3 Bucket Key로 최대 99% KMS 비용 절감
-DSSE-KMS:  이중 암호화, FIPS 140-3 Level 3, 정부/국방
+DSSE-KMS:  이중 암호화, 다층 암호화 규정 대응, 정부/국방
 SSE-C:     고객이 키 제공, HTTPS 필수, AWS에 키 미저장
 CSE:       클라이언트가 직접 암호화, 최고 보안
 ```

@@ -49,7 +49,7 @@ On multiple-response questions you only earn credit if you **match the required 
 - Domain 4 is the smallest at 12%, but pricing models and cost tools are an area where **the answers are clear-cut**, so the return on investment is good. Dropping points here would be a waste.
 - Use the weights not to decide "what more to study" but to **predict which domains will produce many questions** in the exam room. Today is already too late to expand your studying.
 
-> ⚠️ **Pitfall**: It is a mistake to think "Domain 4 is only 12%, so I can skip it." On a 65-question exam, nearly ten questions come from here, and the margin above the passing line is not that large. On top of that, pricing models (On-Demand, commitment, Spot) and cost tools (up-front estimates, after-the-fact analysis, budget alerts) are the kind of material where **memorizing gets you the answer right away**, so there is no reason to give it up.
+> ⚠️ **Pitfall**: It is a mistake to think "Domain 4 is only 12%, so I can skip it." Of the 50 scored questions, about six come from here (even applied to all 65 it is only about eight), and the margin above the passing line is not that large. On top of that, pricing models (On-Demand, commitment, Spot) and cost tools (up-front estimates, after-the-fact analysis, budget alerts) are the kind of material where **memorizing gets you the answer right away**, so there is no reason to give it up.
 
 ## Time Allocation Strategy
 

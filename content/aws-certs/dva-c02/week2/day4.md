@@ -108,7 +108,7 @@ Target group은 단순한 backend 목록이 아니라 각 target에 대한 healt
                                                   unused
 ```
 
-![initial에서 healthy/unhealthy로 갈라지고, 등록 해제되면 둘 다 draining을 거쳐 unused로 간다 — ALB가 아예 접근 못 하면 unavailable](/diagrams/dva-c02-w2-target-health-states.svg)
+![initial에서 healthy/unhealthy로 갈라지고, 등록 해제되면 둘 다 draining을 거쳐 unused로 간다 — 헬스 체크가 꺼져 있으면 unavailable](/diagrams/dva-c02-w2-target-health-states.svg)
 
 | 파라미터 | 기본값 | 의미 |
 |---------|--------|------|
@@ -123,7 +123,7 @@ Target group은 단순한 backend 목록이 아니라 각 target에 대한 healt
 
 이 파라미터들의 의미를 알아야 계산 문제를 풀 수 있다. 예를 들어 `HealthyThresholdCount=5, IntervalSeconds=30`이면 새 인스턴스가 healthy로 인정받는 데 최소 150초가 걸린다. 그래서 ASG의 `HealthCheckGracePeriod`는 이 값보다 커야 한다(보통 300초).
 
-**Deregistration delay (connection draining)**: target이 unhealthy로 판단되거나 ASG가 scale-in할 때, ALB는 즉시 그 target에 새 요청을 안 보내지만 **in-flight 요청이 끝날 때까지** 300초(기본) 동안 기다린다. 0으로 설정하면 502 발생 위험, 너무 길면 scale-in이 지연된다. ASG의 lifecycle hook과 결합하면 정확한 graceful shutdown 가능.
+**Deregistration delay (connection draining)**: target을 등록 해제할 때(ASG의 scale-in이나 unhealthy 인스턴스 교체 포함) 적용된다. unhealthy 판정만으로는 등록이 해제되지 않는다. 등록 해제가 시작되면 ALB는 즉시 그 target에 새 요청을 안 보내지만 **in-flight 요청이 끝날 때까지** 300초(기본) 동안 기다린다. 0으로 설정하면 502 발생 위험, 너무 길면 scale-in이 지연된다. ASG의 lifecycle hook과 결합하면 정확한 graceful shutdown 가능.
 
 Health check의 종류는 두 가지다. ① **ELB-based** (기본): target group 자체의 health check가 직접 결정. ② **ASG-driven**: ASG가 `HealthCheckType=ELB`일 때 ELB의 health 결과를 사용. 후자가 켜져 있으면 ELB가 unhealthy로 판단한 인스턴스를 ASG가 자동으로 종료하고 새 인스턴스를 생성한다. 이게 "self-healing" 동작의 핵심. 켜져 있지 않으면 ELB는 traffic을 안 보내지만 인스턴스 자체는 계속 살아 있어 비용이 낭비된다.
 

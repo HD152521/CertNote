@@ -19,7 +19,7 @@ An account is AWS's "strongest unit of security boundary." VPCs, IAM, costs, and
 
 AWS's standard recommended pattern is the **AWS Multi-Account Strategy** (SRA, Security Reference Architecture), and the core is separating like this:
 
-- **Management Account**: The Organizations root. Billing and SCP management only. No workloads.
+- **Management Account**: The account that created the organization (not the same thing as the Root, the top-level container). Billing and SCP management only. No workloads.
 - **Log Archive**: Centrally aggregates CloudTrail and Config logs from all accounts. WORM (Write-Once Read-Many) configuration.
 - **Audit/Security**: Delegated administrator for GuardDuty, Security Hub, Macie.
 - **Production / Staging / Dev**: Accounts per environment.
@@ -34,8 +34,9 @@ AWS's standard recommended pattern is the **AWS Multi-Account Strategy** (SRA, S
 Organizations is a service that groups multiple AWS accounts into a tree structure.
 
 ```
-[ Management Account (root) ]
+[ Root (top-level container of the organization) ]
         │
+        ├── Account: Management
         ├── OU: Security
         │     ├── Account: Log Archive
         │     └── Account: Audit
@@ -50,7 +51,7 @@ Organizations is a service that groups multiple AWS accounts into a tree structu
               └── Account: dev-individual-1
 ```
 
-![The management account roots a tree of OUs and accounts, and an SCP attached to a parent OU is inherited by everything beneath it.](/diagrams/en/saa-c03-w1-org-hierarchy.svg)
+![The organization root heads a tree of OUs and accounts, and an SCP attached to a parent OU is inherited by everything beneath it.](/diagrams/en/saa-c03-w1-org-hierarchy.svg)
 
 An OU (Organizational Unit) is a folder for accounts. Maximum tree depth is 5 levels. An account is subject to SCPs wherever it sits in the OU tree (a parent OU's SCPs are inherited by all children). Move an account's position in the tree and the applicable SCP set changes automatically. This property — "governance changes just by moving OUs" — is an AWS strength absent from other clouds' IAM.
 
@@ -102,14 +103,14 @@ This SCP means "usage of any region other than ap-northeast-2 and us-east-1 is f
 Control Tower is a service that sets up everything we saw above automatically at once. Launched in 2019, it automatically creates the following:
 
 - The Organizations structure (Management Account + baseline OUs). The Security OU used to be mandatory, but since Landing Zone 4.0 (Nov 2025) it's optional too, so you can define your own OU structure. The Sandbox OU has always been optional and is created only if you select it during setup.
-- Automatic creation of Log Archive and Audit accounts
-- Centralized CloudTrail (all accounts → Log Archive)
-- Centralized Config (aggregated into the Audit account)
+- Setup of Log Archive and Audit accounts (since 4.0 the service integrations such as logging and security roles are optional, so disabling them skips that setup)
+- Centralized CloudTrail (all accounts → Log Archive, when the integration is enabled)
+- Centralized Config (aggregated into the Audit account, when the integration is enabled)
 - IAM Identity Center integration
 - Account Factory (self-service account provisioning)
 - **Guardrails**: Predefined bundles of SCPs + Config Rules
 
-![The Management, Log Archive, and Audit accounts are always created, but the Security OU and Sandbox OU are both optional since Landing Zone 4.0 (Nov 2025)](/diagrams/en/saa-c03-w1-landing-zone.svg)
+![The default layout puts Log Archive and Audit accounts alongside the Management account; since Landing Zone 4.0 (Nov 2025) the service integrations and the Security OU are optional (the Sandbox OU always was)](/diagrams/en/saa-c03-w1-landing-zone.svg)
 
 Guardrails come in two kinds: **Preventive** (SCP-based, blocks in advance) and **Detective** (Config Rule-based, detects after the fact). For example:
 

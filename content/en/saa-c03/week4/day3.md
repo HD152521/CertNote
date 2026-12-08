@@ -146,7 +146,7 @@ It's the strongest security, but application code complexity is high, and you ca
 
 ### DSSE-KMS: Double Encryption
 
-DSSE-KMS encrypts data twice with KMS keys. It was designed for FIPS 140-3 regulations and certain data requirements of US government agencies. For an ordinary enterprise it's overkill.
+DSSE-KMS encrypts data twice with KMS keys. It was designed for regulations that require multilayer encryption and certain data requirements of US government agencies. For an ordinary enterprise it's overkill.
 
 ## Object Ownership: The End of ACLs
 

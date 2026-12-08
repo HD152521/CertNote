@@ -29,14 +29,13 @@ To emphasize once more: AWS's entire security model is **deny-by-default**. With
 
 The most common scenario. Simply "attach an IAM Role" is not always the answer. Let's cover all the possible causes.
 
-![A checklist showing where an EC2 request to S3 fails: instance profile, role policy, bucket-side Deny or BPA, KMS permissions with each symptom, and the timeout when there is no NAT or endpoint](/diagrams/en/dva-c02-w1-ec2-s3-checks.svg)
+![A checklist showing where an EC2 request to S3 fails: instance profile, role policy, bucket-side Deny, KMS permissions with each symptom, and the timeout when there is no NAT or endpoint](/diagrams/en/dva-c02-w1-ec2-s3-checks.svg)
 
 | Cause | Symptom | Fix |
 |------|------|------|
 | IAM Role not attached | "Unable to locate credentials" | Grant an instance profile |
 | Role policy lacks S3 permissions | `AccessDenied` | Add s3:GetObject etc. |
 | Explicit Deny in the S3 bucket policy | `AccessDenied` | Review the bucket policy |
-| S3 Block Public Access + wrong policy | `AccessDenied` | Reconfigure BPA or the policy |
 | Private subnet without a VPC Endpoint | timeout | Add an S3 Gateway Endpoint |
 | Object encrypted with a KMS key + no KMS permission | `AccessDenied` (KMS) | KMS Key Policy + IAM kms:Decrypt |
 
@@ -195,7 +194,7 @@ C) Inject IAM root credentials into the instance to check whether it works — p
 D) Restart the EC2 instance to refresh the instance profile credential cache — AccessDenied is a permission problem, not a cache problem, so this is irrelevant
 
 **Answer: B**
-Explanation: Debugging AccessDenied always starts with "who am I calling as?". `get-caller-identity` shows the ARN; verifying it is the expected Role gives you the starting point for tracing permissions. Then check that ARN's permissions with the IAM Policy Simulator, check KMS permissions if the object is KMS-encrypted, and review the S3 Block Public Access settings. A is the road to a security incident.
+Explanation: Debugging AccessDenied always starts with "who am I calling as?". `get-caller-identity` shows the ARN; verifying it is the expected Role gives you the starting point for tracing permissions. Then check that ARN's permissions with the IAM Policy Simulator, check KMS permissions if the object is KMS-encrypted, and review the bucket policy for an explicit Deny. A is the road to a security incident.
 
 ---
 

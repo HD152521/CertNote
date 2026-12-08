@@ -35,15 +35,15 @@ The range of routing rules ALB actually handles:
 7. Weighted:        A/B testing (TG-A 90%, TG-B 10%)
 ```
 
-![The ALB routes requests to a target group by host, path, header, query string, source IP or weight rules, and targets can be of type instance, ip, lambda or alb.](/diagrams/en/saa-c03-w3-alb-listener-rule-tg.svg)
+![The ALB routes requests to a target group by host, path, header, query string, source IP or weight rules, and targets can be of type instance, ip or lambda (the alb type is only for NLB target groups).](/diagrams/en/saa-c03-w3-alb-listener-rule-tg.svg)
 
 Of these, weighted routing is central to canary deployments and A/B testing. It's the pattern where you expose a new version to only 10% of traffic and, if there are no problems, ramp it up to 100%.
 
-**ALB Target Types**:
+**Target Group Target Types** (ALB target groups take instance, ip and lambda):
 - `instance`: Register by EC2 instance ID. The instance's security group must allow the ALB SG.
 - `ip`: A specific IP address. Routes to IPs inside the VPC (ECS tasks, RDS, on-premises Direct Connect IPs).
 - `lambda`: Exposes a Lambda function as an HTTP endpoint. Used for serverless APIs.
-- `alb`: An ALB can be registered as a target of an NLB (nested structure).
+- `alb`: Only for NLB target groups; registers an ALB as the target of an NLB (not usable in an ALB target group).
 
 > 🔍 **Going deeper**: ALB supports TLS termination and re-encryption. You can configure client ↔ ALB as HTTPS and ALB ↔ backend as HTTP (simpler), or both sides as HTTPS. Using an ACM (AWS Certificate Manager) certificate on the ALB automates certificate renewal. It supports SNI (Server Name Indication, RFC 6066), so you can register certificates for multiple domains on a single ALB. The old CLB didn't support SNI, so you needed a separate CLB per domain.
 

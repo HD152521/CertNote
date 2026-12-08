@@ -29,14 +29,13 @@ AWS의 모든 보안 모델은 **deny-by-default**다. 어떤 자원에 대해�
 
 대표적인 시나리오다. 단순히 "IAM Role을 attach해라"가 항상 답은 아니다. 가능한 원인은 다음과 같다.
 
-![EC2에서 S3 접근이 실패하는 지점을 순서대로 보여 주는 점검표: 인스턴스 프로파일, 역할 정책, 버킷 쪽 Deny·BPA, KMS 권한과 각 증상, 그리고 NAT/엔드포인트가 없을 때의 타임아웃](/diagrams/dva-c02-w1-ec2-s3-checks.svg)
+![EC2에서 S3 접근이 실패하는 지점을 순서대로 보여 주는 점검표: 인스턴스 프로파일, 역할 정책, 버킷 쪽 Deny, KMS 권한과 각 증상, 그리고 NAT/엔드포인트가 없을 때의 타임아웃](/diagrams/dva-c02-w1-ec2-s3-checks.svg)
 
 | 원인 | 증상 | 해결 |
 |------|------|------|
 | IAM Role 미attach | "Unable to locate credentials" | 인스턴스 프로파일 부여 |
 | Role 정책에 S3 권한 없음 | `AccessDenied` | s3:GetObject 등 추가 |
 | S3 버킷 정책의 Explicit Deny | `AccessDenied` | bucket policy 검토 |
-| S3 Block Public Access + 잘못된 정책 | `AccessDenied` | BPA 또는 정책 재구성 |
 | VPC Endpoint 없이 프라이빗 서브넷 | timeout | S3 Gateway Endpoint 추가 |
 | KMS 키로 암호화된 객체 + KMS 권한 없음 | `AccessDenied` (KMS) | KMS Key Policy + IAM kms:Decrypt |
 
@@ -195,7 +194,7 @@ C) IAM Root 자격증명을 인스턴스에 주입해 동작 여부를 확인 �
 D) EC2 인스턴스를 재시작해 인스턴스 프로파일 자격증명 캐시를 갱신 — AccessDenied는 캐시가 아니라 권한 문제라 무관
 
 **정답: B**
-해설: AccessDenied의 디버깅은 항상 "내가 누구로 호출하고 있는가"부터 시작한다. `get-caller-identity`는 ARN을 보여주는데, 예상한 Role이 맞는지 확인하면 권한 추적의 출발점이 된다. 그 다음 IAM Policy Simulator로 그 ARN의 권한을 점검, KMS 암호화 객체라면 KMS 권한도 확인, S3 Block Public Access 설정도 검토. A는 보안 사고로 가는 길.
+해설: AccessDenied의 디버깅은 항상 "내가 누구로 호출하고 있는가"부터 시작한다. `get-caller-identity`는 ARN을 보여주는데, 예상한 Role이 맞는지 확인하면 권한 추적의 출발점이 된다. 그 다음 IAM Policy Simulator로 그 ARN의 권한을 점검, KMS 암호화 객체라면 KMS 권한도 확인, 버킷 정책의 명시적 Deny도 검토. A는 보안 사고로 가는 길.
 
 ---
 

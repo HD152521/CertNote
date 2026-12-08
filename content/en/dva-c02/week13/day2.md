@@ -107,7 +107,7 @@ Write-Through: Cache is also updated on write
 | Trap | Answer |
 |------|--------|
 | "Multi-AZ Standby read?" | **Not possible** (possible with Cluster Deployment) |
-| "Read Replica max?" | RDS 5 / Aurora **15** |
+| "Read Replica max?" | RDS **15** (Oracle: 5) / Aurora **15** |
 | "Existing RDS encryption change?" | Snapshot → encrypted copy → new DB |
 | "Aurora copies?" | **3 AZ × 2 = 6** |
 | "Aurora write quorum?" | **4/6** |
@@ -153,7 +153,7 @@ Words to look for first in the requirement sentence
 
 "join" · "transaction" · "SQL" · "migrating an existing application"
         └─▶ RDS ── Availability? → Multi-AZ (synchronous, automatic failover)
-                 ├─ Read scaling? → Read Replica (asynchronous, RDS 5 / Aurora 15)
+                 ├─ Read scaling? → Read Replica (asynchronous, RDS/Aurora 15, Oracle 5)
                  ├─ Connection storm (Lambda)? → RDS Proxy
                  └─ Intermittent, unpredictable → Aurora Serverless
 

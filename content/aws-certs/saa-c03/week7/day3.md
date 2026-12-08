@@ -171,7 +171,8 @@ Source (Pull-based)            Filter      Enrich            Target
 SQS / Kinesis Stream    →    JSON  →    Lambda     →     SQS / SNS
 DynamoDB Streams              pattern    Step Functions      Step Functions
 MSK / Self-managed Kafka                 API Destination     Lambda
-Amazon MQ                                EventBridge Bus     ECS / Batch
+Amazon MQ                                                    ECS / Batch
+                                                             EventBridge Bus
                                                              Kinesis / Firehose
                                                              SageMaker Pipeline
                                                              Many more

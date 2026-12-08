@@ -63,13 +63,13 @@ cloudwatch.put_metric_alarm(
 
 An alarm has three states: `OK` (normal), `ALARM` (threshold violated), `INSUFFICIENT_DATA` (cannot evaluate). Here `EvaluationPeriods=2` is critical — hitting 80% once doesn't trigger the alarm; **2 consecutive periods** must violate the threshold for the state to transition. This debouncing prevents over-reaction to transient spikes. More precisely, "M of N" evaluation (`DatapointsToAlarm`) allows conditions like "3 of the last 5 violated."
 
-Actions fire when the alarm *enters* the `ALARM` state (at the state transition point). Actions include SNS publishing, triggering Auto Scaling policies, stopping/restarting/recovering EC2 instances, creating Systems Manager tasks, etc. A common misunderstanding here is "the alarm directly does Auto Scaling," but precisely it's the alarm *triggers* an Auto Scaling **policy** and that policy adjusts capacity.
+Actions fire when the alarm *enters* the `ALARM` state (at the state transition point). Actions include SNS publishing, triggering Auto Scaling policies, stopping/restarting/recovering EC2 instances, creating Systems Manager tasks, etc. A common misunderstanding here is "the alarm directly does Auto Scaling," but precisely it's the alarm *triggers* an Auto Scaling **policy** and that policy adjusts capacity. Most actions run only once, when the state changes, but **Auto Scaling actions are invoked again every minute while the alarm stays in that state**.
 
 > ⚠️ **Trap**: "Auto-scale out when CPU exceeds 80%" — the correct answer is "CloudWatch Alarm → Auto Scaling Policy connection." Choices to connect directly via EventBridge or implement directly with Lambda are marked wrong — technically possible but not the AWS-intended standard path. The exam asks for "the most appropriate way."
 
 > 🔍 **Going deeper**: **Composite Alarms** bundle single alarms together to prevent "alarm storms." When a single database failure triggers 50 dependent service alarms simultaneously, operators must find the real root cause buried in 50 notifications. Composite alarms apply AND/OR logic like "if DB alarm is in ALARM, suppress downstream service alarms" to ensure only the root cause reaches operators. This is SRE's correlation-based alert suppression pattern built into CloudWatch.
 
-![An alarm cycles between OK, ALARM, and INSUFFICIENT_DATA, firing actions exactly at the moment of a state transition](/diagrams/en/dva-c02-w10-alarm-states.svg)
+![An alarm cycles between OK, ALARM, and INSUFFICIENT_DATA, firing actions at the moment of a state transition (Auto Scaling actions repeat while the state lasts)](/diagrams/en/dva-c02-w10-alarm-states.svg)
 
 ## Logs Also Become Metrics: Metric Filter and EMF
 
