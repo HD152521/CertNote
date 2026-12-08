@@ -239,7 +239,7 @@ C) Switch to Batch Transform
 D) Move to Trainium instances  
 
 **Answer: A**  
-Explanation: Elastic Inference attaches only as much fractional GPU acceleration as needed to a low-cost CPU instance, reducing cost compared with a full GPU. Quantization (B) requires changing the model, Batch (C) is not an online inference scenario, and Trainium (D) is for training.
+Explanation: Elastic Inference attaches only as much fractional GPU acceleration as needed to a low-cost CPU instance, reducing cost compared with a full GPU. Quantization (B) requires changing the model, Batch (C) is not an online inference scenario, and Trainium (D) is for training. Note that Elastic Inference is closed to new customers and cannot be used in real designs; this question reflects the older exam scope.
 
 ---
 

@@ -75,7 +75,7 @@ D) Choose the deployment Region of the Provider Lambda — only a factor decidin
 
 **Answer: B**
 
-Explanation: Three core pitfalls of operating Custom Resources. (1) If the response is missing, CFN waits 1 hour (up to 3 days) and the Stack is stuck, (2) a changed PhysicalResourceId triggers automatic resource replacement (the pattern of the 2020 fintech payment API key incident), (3) CDK Provider's isComplete is used to work around Lambda's 15-minute limit. All three come up repeatedly on the exam and in practice. AWS recommends using the `cfn-response` Python module and the CDK Provider, whose boilerplate abstracts the three pitfalls above. Custom Resources that fill the CFN lag for newly launched services are a common pattern, so operational stability is itself the measure of the company's credibility.
+Explanation: Three core pitfalls of operating Custom Resources. (1) If the response is missing, CFN waits 1 hour (up to 3 days) and the Stack is stuck, (2) a changed PhysicalResourceId triggers automatic resource replacement (the pattern of the 2020 fintech payment API key incident), (3) CDK Provider's isComplete is used to work around Lambda's timeout limit (now 30 minutes; exams may still assume 15). All three come up repeatedly on the exam and in practice. AWS recommends using the `cfn-response` Python module and the CDK Provider, whose boilerplate abstracts the three pitfalls above. Custom Resources that fill the CFN lag for newly launched services are a common pattern, so operational stability is itself the measure of the company's credibility.
 
 ---
 

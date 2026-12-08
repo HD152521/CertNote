@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 354" width="760" height="354" role="img" aria-labelledby="t d">
+<title id="t">One web access</title>
+<desc id="d">Name resolution, routing decision, ARP, encapsulation, routing and TCP connection.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="352" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 9 map: typing www.example.com in the browser</text>
+<rect x="20" y="44" width="200" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="120" y="66" text-anchor="middle" style="fill:#6cb6ff">1 name -&gt; IP</text>
+<text class="m" x="240" y="65">/etc/hosts, then the DNS server in /etc/resolv.conf (port 53)</text>
+<path d="M120 78L120 92" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="92" width="200" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="120" y="114" text-anchor="middle" style="fill:#6cb6ff">2 local or remote?</text>
+<text class="m" x="240" y="113">compare using the netmask; remote goes to the default gateway</text>
+<path d="M120 126L120 140" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="140" width="200" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="120" y="162" text-anchor="middle" style="fill:#8ddb8c">3 IP -&gt; MAC</text>
+<text class="m" x="240" y="161">ARP asks for the gateway MAC</text>
+<path d="M120 174L120 188" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="188" width="200" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="120" y="210" text-anchor="middle" style="fill:#8ddb8c">4 encapsulate</text>
+<text class="m" x="240" y="209">MAC | IP | TCP | data</text>
+<path d="M120 222L120 236" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="236" width="200" height="34" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="120" y="258" text-anchor="middle" style="fill:#f0a35e">5 route</text>
+<text class="m" x="240" y="257">routers read the IP; MAC changes at every hop</text>
+<path d="M120 270L120 284" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="284" width="200" height="34" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="120" y="306" text-anchor="middle" style="fill:#f0a35e">6 connect + request</text>
+<text class="m" x="240" y="305">TCP 3-way handshake, then HTTP to port 80</text>
+<text class="m" x="380" y="336" text-anchor="middle">Simplified: the TCP handshake frames themselves also travel as in steps 3-5.</text>
+</svg>

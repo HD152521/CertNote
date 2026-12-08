@@ -165,7 +165,7 @@ D) Switch to Firehose
 
 **Answer: B**
 
-Explanation: Classic reads have **all consumers share** 2 MB/s per shard, and because of polling the latency is also high (with 3 consumers, about 0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s pipe via HTTP/2 push, so even as consumers increase they read without interfering with each other at about 70 ms latency. A) The shared approach splits throughput and has high latency. C) Adding shards doesn't fundamentally fix it, since classic reads are still shared. D) Firehose has 60 seconds of buffering, so it is unsuitable for a low-latency requirement.
+Explanation: Classic reads have **all consumers share** 2 MB/s per shard, and because of polling the latency is also high (with 3 consumers, about 0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s pipe via HTTP/2 push, so even as consumers increase they read without interfering with each other at about 70 ms latency. A) The shared approach splits throughput and has high latency. C) Adding shards doesn't fundamentally fix it, since classic reads are still shared. D) Firehose buffers and delivers in batches, so it is unsuitable for consumers that need latency in the tens of milliseconds.
 
 ---
 
@@ -205,7 +205,7 @@ Explanation: Kinesis is an **append-only log**, so data does not disappear when 
 
 A) It delivers immediately (milliseconds)
 
-B) It has at least 60 seconds of buffering, so it is Near Real-Time and unsuitable for ultra-low-latency real-time processing
+B) It buffers and delivers in batches, so it is Near Real-Time and unsuitable for ultra-low-latency real-time processing
 
 C) It is always delayed by 1 hour
 
@@ -213,7 +213,7 @@ D) It has no delay and also allows reprocessing
 
 **Answer: B**
 
-Explanation: Firehose buffers data by size (1 to 128 MB) or time (60 to 900 seconds) and then delivers it in batches, so there is a delay of **at least 60 seconds** (Near Real-Time). If you need "immediate processing within 1 second," you must consume Data Streams directly. A is closer to Data Streams (EFO ~70 ms). C) 1 hour is far off, even larger than the maximum buffering (900 seconds = 15 minutes). D) Firehose is pass-through, so it has no retention or reprocessing.
+Explanation: Firehose buffers data by size (1 to 128 MB) or time (0 to 900 seconds, default 300) and then delivers it in batches, making it a **Near Real-Time** service; even with a 0-second interval, delivery takes a few seconds (exam items may still assume the old 60-second minimum). If you need "immediate processing within 1 second," you must consume Data Streams directly. A is closer to Data Streams (EFO ~70 ms). C) 1 hour is far off, even larger than the maximum buffering (900 seconds = 15 minutes). D) Firehose is pass-through, so it has no retention or reprocessing.
 
 ---
 

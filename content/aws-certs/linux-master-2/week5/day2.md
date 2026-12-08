@@ -61,6 +61,8 @@ echo "Today is $(date +%F)"   # 위와 같다
 
 ## 셸 변수 vs 환경 변수
 
+![export한 변수만 자식 프로세스에 복사되는 구조](/diagrams/linux-master-2-w5-var-inheritance.svg)
+
 ```text
    현재 셸
    ├── NAME=linux        (셸 변수)   ─┐

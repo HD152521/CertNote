@@ -399,7 +399,7 @@ C) AWS Fargate 단독 — 오케스트레이션 없이 직접 컨테이너 실�
 D) EC2에 직접 Kubernetes 설치 — 완전한 제어권
 
 **정답: B**
-EKS는 업스트림 Kubernetes와 호환되므로 동일한 YAML 매니페스트를 GKE, 온프레미스, EKS에서 최소 수정으로 사용할 수 있다. ECS는 AWS 전용 개념이라 이식성이 없다. D는 컨트롤 플레인 관리 부담이 크다. Fargate 단독은 오케스트레이션 레이어가 없다.
+해설: EKS는 업스트림 Kubernetes와 호환되므로 동일한 YAML 매니페스트를 GKE, 온프레미스, EKS에서 최소 수정으로 사용할 수 있다. ECS는 AWS 전용 개념이라 이식성이 없다. D는 컨트롤 플레인 관리 부담이 크다. Fargate 단독은 오케스트레이션 레이어가 없다.
 
 ---
 
@@ -411,7 +411,7 @@ C) Task Definition의 Task Role(태스크 역할)에 S3 읽기와 DynamoDB 쓰�
 D) Task Execution Role에 S3 읽기와 DynamoDB 쓰기 권한 추가
 
 **정답: C**
-Task Role은 컨테이너 안의 애플리케이션 코드가 AWS 서비스를 호출하는 권한이다. Task Execution Role(D)은 ECS 에이전트가 ECR에서 이미지를 pull하고 로그를 전송하는 권한으로 애플리케이션 코드의 AWS 접근과 다르다. A는 Fargate에는 EC2 인스턴스가 없다. B는 하드코딩은 보안 위험이 크다.
+해설: Task Role은 컨테이너 안의 애플리케이션 코드가 AWS 서비스를 호출하는 권한이다. Task Execution Role(D)은 ECS 에이전트가 ECR에서 이미지를 pull하고 로그를 전송하는 권한으로 애플리케이션 코드의 AWS 접근과 다르다. A는 Fargate에는 EC2 인스턴스가 없다. B는 하드코딩은 보안 위험이 크다.
 
 ---
 
@@ -423,7 +423,7 @@ C) awsvpc 모드 (각 태스크에 ENI와 전용 IP 할당, Target Group IP 타�
 D) overlay 모드 (Docker Swarm 네트워크)
 
 **정답: C**
-Fargate는 awsvpc 모드만 지원한다. awsvpc 모드에서 각 태스크는 자체 ENI와 프라이빗 IP를 가지고, ALB Target Group을 IP 타입으로 설정하면 ECS 서비스가 태스크 시작 시 자동으로 IP를 등록하고 종료 시 해제한다. A와 B는 EC2 Launch Type에서만 사용 가능하다. D는 ECS에서 지원하지 않는다.
+해설: Fargate는 awsvpc 모드만 지원한다. awsvpc 모드에서 각 태스크는 자체 ENI와 프라이빗 IP를 가지고, ALB Target Group을 IP 타입으로 설정하면 ECS 서비스가 태스크 시작 시 자동으로 IP를 등록하고 종료 시 해제한다. A와 B는 EC2 Launch Type에서만 사용 가능하다. D는 ECS에서 지원하지 않는다.
 
 ---
 
@@ -435,7 +435,7 @@ C) 환경변수에 각 Pod별 IAM Access Key를 설정
 D) 노드를 분리해서 각 노드에 다른 Instance Profile 적용
 
 **정답: B**
-IRSA는 EKS에서 Pod 단위로 IAM 권한을 부여하는 표준 방법이다. 각 Pod의 Service Account에 독립적인 IAM Role을 연결해 같은 노드에 있어도 각 Pod가 자신의 Role 권한만 갖는다. A는 같은 노드의 모든 Pod가 두 가지 권한을 모두 가지게 되어 최소 권한 원칙 위반. C는 자격증명 노출 위험. D는 노드 분리는 비용이 크고 확장성이 없다.
+해설: IRSA는 EKS에서 Pod 단위로 IAM 권한을 부여하는 표준 방법이다. 각 Pod의 Service Account에 독립적인 IAM Role을 연결해 같은 노드에 있어도 각 Pod가 자신의 Role 권한만 갖는다. A는 같은 노드의 모든 Pod가 두 가지 권한을 모두 가지게 되어 최소 권한 원칙 위반. C는 자격증명 노출 위험. D는 노드 분리는 비용이 크고 확장성이 없다.
 
 ---
 
@@ -447,7 +447,7 @@ C) ECS + EC2 Launch Type
 D) EKS + Fargate
 
 **정답: B**
-Kubernetes 경험이 없고 노드 관리를 원하지 않는다. ECS는 더 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ECS + Fargate 조합이 운영 부담이 가장 적으면서 빠르게 프로덕션 배포가 가능하다. A와 D는 Kubernetes 학습 곡선이 있다. C는 EC2 노드를 직접 관리해야 한다.
+해설: Kubernetes 경험이 없고 노드 관리를 원하지 않는다. ECS는 더 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ECS + Fargate 조합이 운영 부담이 가장 적으면서 빠르게 프로덕션 배포가 가능하다. A와 D는 Kubernetes 학습 곡선이 있다. C는 EC2 노드를 직접 관리해야 한다.
 
 ---
 
@@ -459,7 +459,7 @@ C) ECS + Fargate (Firecracker MicroVM 기반)
 D) EKS + Managed Node Groups + DaemonSet
 
 **정답: C**
-Fargate는 각 태스크를 Firecracker MicroVM에서 실행하여 커널 수준에서 완전히 격리된다. 다른 태스크와 호스트 커널을 공유하지 않으므로 커널 취약점이 다른 태스크에 영향을 줄 수 없다. A와 B는 EC2 위에서 여러 태스크가 같은 커널을 공유한다. D도 EC2 노드 위에서 Pod들이 같은 커널을 공유한다. 커널 수준 격리가 명시적 요구사항일 때는 Fargate가 정답이다.
+해설: Fargate는 각 태스크를 Firecracker MicroVM에서 실행하여 커널 수준에서 완전히 격리된다. 다른 태스크와 호스트 커널을 공유하지 않으므로 커널 취약점이 다른 태스크에 영향을 줄 수 없다. A와 B는 EC2 위에서 여러 태스크가 같은 커널을 공유한다. D도 EC2 노드 위에서 Pod들이 같은 커널을 공유한다. 커널 수준 격리가 명시적 요구사항일 때는 Fargate가 정답이다.
 
 ---
 
@@ -471,6 +471,6 @@ C) com.amazonaws.region.ecr.api + S3 Gateway Endpoint
 D) NAT Gateway를 통해 인터넷으로 ECR 접근
 
 **정답: B**
-ECR VPC Endpoint는 세 가지가 모두 필요하다. `ecr.api`는 ECR API 호출(인증, 이미지 메타데이터), `ecr.dkr`는 Docker 이미지 레이어 전송에 필요하다. S3 Gateway Endpoint는 ECR이 실제 이미지 레이어를 S3에 저장하기 때문에 필수다. 이 중 하나라도 없으면 프라이빗 서브넷에서 이미지 pull이 실패한다. D는 NAT Gateway를 통해 인터넷 경유가 가능하지만 보안 요구사항(인터넷 비통과)을 충족하지 못한다.
+해설: ECR VPC Endpoint는 세 가지가 모두 필요하다. `ecr.api`는 ECR API 호출(인증, 이미지 메타데이터), `ecr.dkr`는 Docker 이미지 레이어 전송에 필요하다. S3 Gateway Endpoint는 ECR이 실제 이미지 레이어를 S3에 저장하기 때문에 필수다. 이 중 하나라도 없으면 프라이빗 서브넷에서 이미지 pull이 실패한다. D는 NAT Gateway를 통해 인터넷 경유가 가능하지만 보안 요구사항(인터넷 비통과)을 충족하지 못한다.
 
 ---

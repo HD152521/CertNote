@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="w6-week-map-t w6-week-map-d">
+<title id="w6-week-map-t">Week 6 map: start, control, schedule</title>
+<desc id="w6-week-map-d">systemd as PID 1 starts services, processes are observed and signalled, and cron or at start work on schedule.</desc>
+<defs><marker id="w6-week-map-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w6-week-map-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="b" x="280" y="20" width="200" height="56" stroke="#6cb6ff"/>
+<text class="t" x="380" y="44">PID 1: systemd  (D3)</text>
+<text class="c" x="380" y="62">systemctl journalctl</text>
+<rect class="b" x="20" y="110" width="220" height="70" stroke="#8ddb8c"/>
+<text class="t" x="130" y="132">services / daemons</text>
+<text class="c" x="130" y="150">D2  sshd httpd crond</text>
+<text class="c" x="130" y="168">D3  unit, target</text>
+<rect class="b" x="280" y="110" width="200" height="70" stroke="#dcbdfb"/>
+<text class="t" x="380" y="132">process life  (D2)</text>
+<text class="c" x="380" y="150">fork exec exit wait</text>
+<text class="m" x="380" y="168">zombie / orphan</text>
+<rect class="b" x="520" y="110" width="220" height="70" stroke="#f0a35e"/>
+<text class="t" x="630" y="132">scheduled work  (D4)</text>
+<text class="c" x="630" y="150">cron: repeat</text>
+<text class="c" x="630" y="168">at / batch: once</text>
+<path class="a" d="M380 76 L130 108"/>
+<path class="a" d="M380 76 L380 108"/>
+<path class="a" d="M380 76 L630 108"/>
+<text class="t" x="380" y="206">observe and control any of them (D1):  ps  top  pstree  kill 15 then 9  nice</text>
+</svg>

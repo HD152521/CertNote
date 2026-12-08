@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="w2-week-map-t w2-week-map-d">
+<title id="w2-week-map-t">Week 2 map: one command-line workflow</title>
+<desc id="w2-week-map-d">find locates files, grep sed awk sort process text, vi edits them, tar and gzip pack them, with man and apropos for help.</desc>
+<defs><marker id="w2-week-map-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w2-week-map-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="b" x="20" y="30" width="156" height="90" stroke="#6cb6ff"/>
+<text class="t" x="98" y="62">D1 find files</text>
+<text class="c" x="98" y="80">cd ls cp mv rm</text>
+<text class="c" x="98" y="98">find locate</text>
+<path class="a" d="M178 75 L206 75"/>
+<rect class="b" x="208" y="30" width="156" height="90" stroke="#8ddb8c"/>
+<text class="t" x="286" y="62">D2 process text</text>
+<text class="c" x="286" y="80">grep sed awk</text>
+<text class="c" x="286" y="98">sort uniq cut</text>
+<path class="a" d="M366 75 L394 75"/>
+<rect class="b" x="396" y="30" width="156" height="90" stroke="#dcbdfb"/>
+<text class="t" x="474" y="62">D3 edit</text>
+<text class="c" x="474" y="80">vi / vim</text>
+<text class="c" x="474" y="98">nano emacs</text>
+<path class="a" d="M554 75 L582 75"/>
+<rect class="b" x="584" y="30" width="156" height="90" stroke="#f0a35e"/>
+<text class="t" x="662" y="62">D4 pack</text>
+<text class="c" x="662" y="80">tar zip</text>
+<text class="c" x="662" y="98">gzip bzip2 xz</text>
+<rect class="b" x="20" y="140" width="720" height="30" stroke="#768390"/>
+<text class="c" x="380" y="160">|  pipe: stdout of one tool becomes stdin of the next</text>
+<rect class="b" x="20" y="178" width="720" height="30" stroke="#768390"/>
+<text class="t" x="380" y="198">D4 help:  man / info / whatis (man -f) / apropos (man -k)</text>
+</svg>

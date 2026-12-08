@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 218" width="760" height="218" role="img" aria-labelledby="t d">
+<title id="t">Variable inheritance</title>
+<desc id="d">Only exported variables are copied into a child process.</desc>
+<defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="216" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">export decides what a child process receives (a copy, one way)</text>
+<rect x="20" y="44" width="300" height="130" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="170" y="66" text-anchor="middle" style="fill:#6cb6ff">parent shell</text>
+<rect x="40" y="80" width="260" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="170" y="103" text-anchor="middle">NAME=linux  (shell var)</text>
+<rect x="40" y="126" width="260" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="170" y="149" text-anchor="middle" style="fill:#8ddb8c">export AGE=30</text>
+<rect x="440" y="44" width="300" height="130" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="590" y="66" text-anchor="middle">child: bash, script.sh</text>
+<rect x="460" y="80" width="260" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="590" y="103" text-anchor="middle">$NAME is empty</text>
+<rect x="460" y="126" width="260" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="590" y="149" text-anchor="middle" style="fill:#8ddb8c">$AGE is 30</text>
+<path d="M300 98L384 98" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="t" x="398" y="103" text-anchor="middle" style="fill:#f0a35e">X</text>
+<path d="M300 144L460 144" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)"/>
+<text class="m" x="380" y="138" text-anchor="middle" style="fill:#8ddb8c">copy</text>
+<text class="m" x="380" y="200" text-anchor="middle">Changes in the child never flow back. set lists all variables; env lists exported only.</text>
+</svg>

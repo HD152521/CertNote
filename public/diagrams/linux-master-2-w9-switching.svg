@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 302" width="760" height="302" role="img" aria-labelledby="t d">
+<title id="t">Switching methods</title>
+<desc id="d">Circuit switching reserves a path; packet switching stores and forwards addressed packets.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="300" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Circuit switching vs packet switching</text>
+<text class="t" x="20" y="56" style="fill:#6cb6ff">circuit: reserve a path first (PSTN)</text>
+<rect x="20" y="66" width="224" height="38" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="132" y="90" text-anchor="middle">1 set up circuit</text>
+<path d="M244 85L268 85" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="268" y="66" width="224" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="380" y="90" text-anchor="middle" style="fill:#6cb6ff">2 send on that path only</text>
+<path d="M492 85L516 85" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="516" y="66" width="224" height="38" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="628" y="90" text-anchor="middle">3 release</text>
+<text class="t" x="20" y="134" style="fill:#8ddb8c">packet: split, address each piece, share the links (PSDN)</text>
+<rect x="20" y="144" width="162" height="38" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="101" y="168" text-anchor="middle">1 split</text>
+<path d="M182 163L206 163" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="206" y="144" width="162" height="38" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="287" y="168" text-anchor="middle">2 add address</text>
+<path d="M368 163L392 163" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="392" y="144" width="162" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="473" y="168" text-anchor="middle" style="fill:#8ddb8c">3 store and forward</text>
+<path d="M554 163L578 163" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="578" y="144" width="162" height="38" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="659" y="168" text-anchor="middle">4 reassemble</text>
+<rect x="20" y="204" width="236" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="138" y="221" text-anchor="middle" style="fill:#6cb6ff">packet type</text>
+<rect x="260" y="204" width="236" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="378" y="221" text-anchor="middle" style="fill:#6cb6ff">path</text>
+<rect x="500" y="204" width="236" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="618" y="221" text-anchor="middle" style="fill:#6cb6ff">arrival order</text>
+<rect x="20" y="232" width="236" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="138" y="249" text-anchor="middle">datagram</text>
+<rect x="260" y="232" width="236" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="378" y="249" text-anchor="middle">may differ per packet</text>
+<rect x="500" y="232" width="236" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="618" y="249" text-anchor="middle">may change</text>
+<rect x="20" y="260" width="236" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="138" y="277" text-anchor="middle">virtual circuit</text>
+<rect x="260" y="260" width="236" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="378" y="277" text-anchor="middle">same logical path</text>
+<rect x="500" y="260" width="236" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="618" y="277" text-anchor="middle">kept</text>
+</svg>

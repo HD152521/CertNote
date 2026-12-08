@@ -240,7 +240,7 @@ C) IP Insights
 D) BlazingText supervised  
 
 **정답: B**  
-해설: 레이블 없는 수치 스트림의 실시간 이상 탐지는 Kinesis Data Analytics에 내장된 RANDOM_CUT_FOREST 함수가 정석이다. PCA+K-Means(A)는 이상탐지 전용이 아니고, IP Insights(C)는 엔티티-IP 관계 특화, BlazingText(D)는 텍스트 분류용이다.
+해설: 레이블 없는 수치 스트림의 실시간 이상 탐지는 Kinesis Data Analytics에 내장된 RANDOM_CUT_FOREST 함수가 시험의 정석 답이다. PCA+K-Means(A)는 이상탐지 전용이 아니고, IP Insights(C)는 엔티티-IP 관계 특화, BlazingText(D)는 텍스트 분류용이다. 단, Kinesis Data Analytics for SQL은 단종되어(신규 생성 불가) 실제 설계에는 Managed Service for Apache Flink를 쓴다. 시험 문항은 옛 서술 기준일 수 있다.
 
 ---
 

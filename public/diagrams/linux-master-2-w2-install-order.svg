@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 246" width="760" height="246" role="img" aria-labelledby="t d">
+<title id="t">Installation order</title>
+<desc id="d">Seven installation steps; partitioning is the step that is hardest to undo.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="244" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Installation order</text>
+<rect x="20" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="101" y="72" text-anchor="middle">1 Boot media</text>
+<text class="m" x="101" y="89" text-anchor="middle">DVD, USB, PXE</text>
+<path d="M182 75L206 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="206" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="287" y="72" text-anchor="middle">2 Locale</text>
+<text class="m" x="287" y="89" text-anchor="middle">keyboard, time zone</text>
+<path d="M368 75L392 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="392" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="473" y="72" text-anchor="middle" style="fill:#f0a35e">3 Partition</text>
+<text class="m" x="473" y="89" text-anchor="middle">hardest to undo</text>
+<path d="M554 75L578 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="578" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="659" y="72" text-anchor="middle">4 Network</text>
+<text class="m" x="659" y="89" text-anchor="middle">hostname</text>
+<path d="M650 106L650 122L132 122L132 140" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="140" width="224" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="132" y="168" text-anchor="middle">5 Packages</text>
+<text class="m" x="132" y="185" text-anchor="middle">server / desktop / minimal</text>
+<path d="M244 171L268 171" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="268" y="140" width="224" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="380" y="168" text-anchor="middle">6 Accounts</text>
+<text class="m" x="380" y="185" text-anchor="middle">root password, user</text>
+<path d="M492 171L516 171" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="516" y="140" width="224" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="628" y="168" text-anchor="middle" style="fill:#6cb6ff">7 Install</text>
+<text class="m" x="628" y="185" text-anchor="middle">then reboot</text>
+<text class="m" x="380" y="228" text-anchor="middle">Unattended: Kickstart (Red Hat) · preseed (Debian) · AutoYaST (SUSE) answer steps 2-6 from a file</text>
+</svg>

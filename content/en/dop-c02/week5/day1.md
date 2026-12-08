@@ -64,7 +64,7 @@ CodePipeline's 6 Action categories (Source/Build/Test/Deploy/Approval/Invoke) ar
 
 Source category exists separately because the source system is outside CodePipeline and requires special integration—Webhook/polling to detect changes. Deploy category has many Providers because "deployment" means entirely different things depending on target—deploying to EC2 vs updating CloudFormation Stack vs refreshing ECS Service are completely different API calls.
 
-> 🔍 **Deeper**: Lambda and Step Functions in Invoke category mean more than simply "execute custom logic." Lambda has a 15-minute limit while Step Functions can theoretically run for 1 year (365 days). The **Saga pattern** from AWS's distributed systems papers (Amazon Builders' Library's "Using sagas for data consistency")—handling complex distributed transactions with compensating transactions—is implemented via Step Functions Invoke Action. A typical case is rolling back an already-deployed region when another region fails in multi-region deployment.
+> 🔍 **Deeper**: Lambda and Step Functions in Invoke category mean more than simply "execute custom logic." Lambda has a 30-minute limit (exam questions may still assume 15) while Step Functions can theoretically run for 1 year (365 days). The **Saga pattern** from AWS's distributed systems papers (Amazon Builders' Library's "Using sagas for data consistency")—handling complex distributed transactions with compensating transactions—is implemented via Step Functions Invoke Action. A typical case is rolling back an already-deployed region when another region fails in multi-region deployment.
 
 ## Artifact Storage: Specific Behavior of S3 + KMS
 

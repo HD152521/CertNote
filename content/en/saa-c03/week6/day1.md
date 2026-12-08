@@ -205,7 +205,7 @@ Lambda's key spec limits come up often on the exam, so they need to be memorized
 
 | Item | Limit |
 |------|------|
-| Max execution time | 15 minutes |
+| Max execution time | 30 minutes (exam questions may still assume 15) |
 | Memory | 128MB - 10,240MB (in 64MB increments) |
 | /tmp storage | 512MB - 10,240MB |
 | Max package size (ZIP, upload) | 50MB |
@@ -214,7 +214,7 @@ Lambda's key spec limits come up often on the exam, so they need to be memorized
 | Concurrency per account (default) | 1000 (increasable) |
 | Environment variables | Up to 4KB |
 | Max payload (synchronous) | 6MB (request) / 6MB (response) |
-| Max payload (asynchronous) | 256KB |
+| Max payload (asynchronous) | 1MB (since October 2025; previously 256KB) |
 | Max number of layers | 5 |
 | Max layer size (unzipped) | 250MB (function + all layers combined) |
 
@@ -226,14 +226,14 @@ Comparison with other FaaS (Function as a Service) offerings:
 
 | Item | AWS Lambda | GCP Cloud Functions | Azure Functions |
 |------|-----------|--------------------|-----------------| 
-| Max execution time | 15 minutes | 60 min (HTTP), 10 min (Background) | 230s (default), unlimited (Premium) |
+| Max execution time | 30 minutes (15 on older exam items) | 60 min (HTTP), 10 min (Background) | 230s (default), unlimited (Premium) |
 | Memory | 128MB-10GB | 128MB-16GB | 128MB-14GB |
 | Cold start minimization | Provisioned Concurrency, SnapStart | Min Instances | Premium Plan (always warm) |
 | Container image | O (10GB) | O | O |
 | Local testing | SAM CLI, LocalStack | Functions Framework | Azure Functions Core Tools |
 | Triggers | 200+ event sources | 30+ | 10+ bindings |
 
-> ⚠️ **The practical implication of Lambda's 15-minute limit** — Although "Lambda runs up to 15 minutes" is allowed, Lambda isn't always the right fit for work that fills the full 15 minutes. Work that's hard to re-run on failure — like DB migrations or large-file processing — is safer on ECS Fargate or a Step Functions + Lambda combination. Since Lambda is stateless, work that fails needs logic to track how far it got before retrying. Long-running work: ECS/Fargate. Complex error handling and retries: Step Functions. Event responses processable within 15 minutes: Lambda.
+> ⚠️ **The practical implication of Lambda's time limit** — Although "Lambda runs up to 30 minutes" is allowed (exam questions may still assume 15), Lambda isn't always the right fit for work that fills the whole limit. Work that's hard to re-run on failure — like DB migrations or large-file processing — is safer on ECS Fargate or a Step Functions + Lambda combination. Since Lambda is stateless, work that fails needs logic to track how far it got before retrying. Long-running work: ECS/Fargate. Complex error handling and retries: Step Functions. Event responses processable within 30 minutes (15 on older exam items): Lambda.
 
 ## Hands-On With Lambda's Core Operations via the CLI
 

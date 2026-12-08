@@ -154,6 +154,8 @@ rm -rf directory            # Force recursive delete of a directory (most danger
 
 ## Finding Files: find and locate
 
+![find walks the live filesystem, while locate queries the database built by updatedb](/diagrams/linux-master-1-w2-find-vs-locate.svg)
+
 - File searching splits into two main branches — `find`, which searches the disk in real time, and `locate`, which queries a pre-built database.
 - `find` is powerful but has a distinctive syntax. The basic form is `find [path] [condition] [action]`.
 

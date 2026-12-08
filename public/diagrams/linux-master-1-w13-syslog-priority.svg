@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="lm1w13d4-t lm1w13d4-d">
+<title id="lm1w13d4-t">rsyslog priority selectors</title>
+<desc id="lm1w13d4-d">Priorities rise from debug to emerg. mail.warning records warning and above, mail.=warning only warning, and mail.none excludes mail.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="130" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="166" y="45.5">debug</text>
+<rect x="207" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="243" y="45.5">info</text>
+<rect x="284" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="320" y="45.5">notice</text>
+<rect x="361" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="397" y="45.5">warning</text>
+<rect x="438" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="474" y="45.5">err</text>
+<rect x="515" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="551" y="45.5">crit</text>
+<rect x="592" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="628" y="45.5">alert</text>
+<rect x="669" y="24" width="72" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="705" y="45.5">emerg</text>
+<text class="m" x="68" y="46">low -&gt; high</text>
+<text class="c" x="24" y="100" style="text-anchor:start">mail.warning</text>
+<rect x="361" y="80" width="72" height="30" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="397" y="99.5">yes</text>
+<rect x="438" y="80" width="72" height="30" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="474" y="99.5">yes</text>
+<rect x="515" y="80" width="72" height="30" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="551" y="99.5">yes</text>
+<rect x="592" y="80" width="72" height="30" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="628" y="99.5">yes</text>
+<rect x="669" y="80" width="72" height="30" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="705" y="99.5">yes</text>
+<text class="c" x="24" y="142" style="text-anchor:start">mail.=warning</text>
+<rect x="361" y="122" width="72" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="397" y="141.5">yes</text>
+<text class="c" x="24" y="184" style="text-anchor:start">mail.*</text>
+<rect x="130" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="166" y="183.5">yes</text>
+<rect x="207" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="243" y="183.5">yes</text>
+<rect x="284" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="320" y="183.5">yes</text>
+<rect x="361" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="397" y="183.5">yes</text>
+<rect x="438" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="474" y="183.5">yes</text>
+<rect x="515" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="551" y="183.5">yes</text>
+<rect x="592" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="628" y="183.5">yes</text>
+<rect x="669" y="164" width="72" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="705" y="183.5">yes</text>
+<text class="c" x="24" y="226" style="text-anchor:start">mail.none</text>
+<text class="m" x="437" y="226" style="fill:#f47067">nothing from mail is written (used to exclude it from *.info)</text>
+</svg>

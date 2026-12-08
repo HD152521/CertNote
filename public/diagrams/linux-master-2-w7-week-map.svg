@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t d">
+<title id="t">Week 7 map</title>
+<desc id="d">RPM and DEB tools, source and archive handling, device files and peripheral systems.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 7 map: packages and devices</text>
+<rect x="20" y="42" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="68" text-anchor="middle" style="fill:#6cb6ff">RPM family</text>
+<rect x="168" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="60" text-anchor="middle">rpm -i -U -e -q</text>
+<text class="m" x="260" y="77" text-anchor="middle">.rpm</text>
+<rect x="361" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="60" text-anchor="middle">yum / dnf / zypper</text>
+<text class="m" x="453" y="77" text-anchor="middle">resolve deps</text>
+<rect x="554" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="68" text-anchor="middle">/etc/yum.repos.d/</text>
+<rect x="20" y="94" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="120" text-anchor="middle" style="fill:#8ddb8c">DEB family</text>
+<rect x="168" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="112" text-anchor="middle">dpkg -i -r -P -l</text>
+<text class="m" x="260" y="129" text-anchor="middle">.deb</text>
+<rect x="361" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="112" text-anchor="middle">apt update</text>
+<text class="m" x="453" y="129" text-anchor="middle">then upgrade</text>
+<rect x="554" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="120" text-anchor="middle">sources.list</text>
+<rect x="20" y="146" width="140" height="42" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="90" y="172" text-anchor="middle" style="fill:#f0a35e">source / archive</text>
+<rect x="168" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="172" text-anchor="middle">configure, make</text>
+<rect x="361" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="172" text-anchor="middle">tar -cvf / -xvf</text>
+<rect x="554" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="172" text-anchor="middle">-z gz -j bz2 -J xz</text>
+<rect x="20" y="198" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="224" text-anchor="middle" style="fill:#6cb6ff">devices /dev</text>
+<rect x="168" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="216" text-anchor="middle">b = block</text>
+<text class="m" x="260" y="233" text-anchor="middle">disk, USB</text>
+<rect x="361" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="216" text-anchor="middle">c = character</text>
+<text class="m" x="453" y="233" text-anchor="middle">keyboard, tty</text>
+<rect x="554" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="216" text-anchor="middle">udev, lsblk</text>
+<text class="m" x="646" y="233" text-anchor="middle">lspci, dmesg</text>
+<rect x="20" y="250" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="276" text-anchor="middle" style="fill:#8ddb8c">peripherals</text>
+<rect x="168" y="250" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="268" text-anchor="middle">CUPS: print</text>
+<text class="m" x="260" y="285" text-anchor="middle">port 631</text>
+<rect x="361" y="250" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="268" text-anchor="middle">ALSA: sound</text>
+<text class="m" x="453" y="285" text-anchor="middle">alsamixer</text>
+<rect x="554" y="250" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="268" text-anchor="middle">SANE: scan</text>
+<text class="m" x="646" y="285" text-anchor="middle">scanimage</text>
+</svg>

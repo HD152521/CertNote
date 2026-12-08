@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="w5-raid-layouts-t w5-raid-layouts-d">
+<title id="w5-raid-layouts-t">Block layout of RAID 0, 1, 5, 6 and 10</title>
+<desc id="w5-raid-layouts-d">RAID 0 stripes, RAID 1 mirrors, RAID 5 rotates one parity block, RAID 6 rotates two, RAID 10 stripes across mirrored pairs.</desc>
+<defs><marker id="w5-raid-layouts-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w5-raid-layouts-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<text class="t" x="48" y="28">RAID 0</text>
+<rect class="b" x="20" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="33" y="63">A1</text>
+<text class="c" x="33" y="94">A3</text>
+<text class="c" x="33" y="125">A5</text>
+<rect class="b" x="50" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="63" y="63">A2</text>
+<text class="c" x="63" y="94">A4</text>
+<text class="c" x="63" y="125">A6</text>
+<text class="m" x="48" y="166">min 2</text>
+<text class="m" x="48" y="184">lose: 0</text>
+<text class="t" x="142" y="28">RAID 1</text>
+<rect class="b" x="114" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="127" y="63">A1</text>
+<text class="c" x="127" y="94">A2</text>
+<text class="c" x="127" y="125">A3</text>
+<rect class="b" x="144" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="157" y="63">A1</text>
+<text class="c" x="157" y="94">A2</text>
+<text class="c" x="157" y="125">A3</text>
+<text class="m" x="142" y="166">min 2</text>
+<text class="m" x="142" y="184">lose: 1</text>
+<text class="t" x="251" y="28">RAID 5</text>
+<rect class="b" x="208" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="221" y="63">A1</text>
+<text class="c" x="221" y="94">B1</text>
+<text class="c" x="221" y="125" style="fill:#f0a35e">P</text>
+<rect class="b" x="238" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="251" y="63">A2</text>
+<text class="c" x="251" y="94" style="fill:#f0a35e">P</text>
+<text class="c" x="251" y="125">C1</text>
+<rect class="b" x="268" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="281" y="63" style="fill:#f0a35e">P</text>
+<text class="c" x="281" y="94">B2</text>
+<text class="c" x="281" y="125">C2</text>
+<text class="m" x="251" y="166">min 3</text>
+<text class="m" x="251" y="184">lose: 1</text>
+<text class="t" x="390" y="28">RAID 6</text>
+<rect class="b" x="332" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="345" y="63">A1</text>
+<text class="c" x="345" y="94">B1</text>
+<text class="c" x="345" y="125" style="fill:#f0a35e">P</text>
+<rect class="b" x="362" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="375" y="63">A2</text>
+<text class="c" x="375" y="94" style="fill:#f0a35e">P</text>
+<text class="c" x="375" y="125" style="fill:#f0a35e">Q</text>
+<rect class="b" x="392" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="405" y="63" style="fill:#f0a35e">P</text>
+<text class="c" x="405" y="94" style="fill:#f0a35e">Q</text>
+<text class="c" x="405" y="125">C1</text>
+<rect class="b" x="422" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="435" y="63" style="fill:#f0a35e">Q</text>
+<text class="c" x="435" y="94">B2</text>
+<text class="c" x="435" y="125">C2</text>
+<text class="m" x="390" y="166">min 4</text>
+<text class="m" x="390" y="184">lose: 2</text>
+<text class="t" x="554" y="28">RAID 10</text>
+<rect class="b" x="496" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="509" y="63">A1</text>
+<text class="c" x="509" y="94">A3</text>
+<text class="c" x="509" y="125">A5</text>
+<rect class="b" x="526" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="539" y="63">A1</text>
+<text class="c" x="539" y="94">A3</text>
+<text class="c" x="539" y="125">A5</text>
+<rect class="b" x="556" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="569" y="63">A2</text>
+<text class="c" x="569" y="94">A4</text>
+<text class="c" x="569" y="125">A6</text>
+<rect class="b" x="586" y="40" width="26" height="100" stroke="#768390"/>
+<text class="c" x="599" y="63">A2</text>
+<text class="c" x="599" y="94">A4</text>
+<text class="c" x="599" y="125">A6</text>
+<text class="m" x="554" y="166">min 4</text>
+<text class="m" x="554" y="184">lose: 1 per mirror pair</text>
+<text class="t" x="380" y="222">orange = parity (P, Q); only RAID 5 and 6 use parity</text>
+<text class="m" x="380" y="240">usable (N disks): RAID 0 = N, RAID 1 and 10 = half, RAID 5 = N-1, RAID 6 = N-2</text>
+</svg>

@@ -10,6 +10,8 @@
 
 ## The Whole Flow at a Glance — From Disk to Operation
 
+![Week 5 map of the storage stack from disks to mounted filesystems](/diagrams/linux-master-1-w5-week-map.svg)
+
 ```
 [Physical disk]
    │  fdisk/gdisk/parted (partitioning)

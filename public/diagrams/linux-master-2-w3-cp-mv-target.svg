@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 216" width="760" height="216" role="img" aria-labelledby="t d">
+<title id="t">cp and mv target</title>
+<desc id="d">If the destination directory exists the source goes inside it, otherwise it takes the destination name.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="214" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">cp -r docs backup: the result depends on whether backup exists</text>
+<rect x="20" y="44" width="350" height="128" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="195" y="66" text-anchor="middle" style="fill:#6cb6ff">backup does NOT exist</text>
+<rect x="390" y="44" width="350" height="128" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="565" y="66" text-anchor="middle" style="fill:#f0a35e">backup IS a directory</text>
+<rect x="40" y="82" width="130" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="105" y="104" text-anchor="middle">backup/</text>
+<text class="m" x="185" y="104">= the copy of docs</text>
+<rect x="70" y="128" width="130" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="135" y="150" text-anchor="middle">files of docs</text>
+<path d="M52 116L52 145L70 145" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="410" y="82" width="130" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="475" y="104" text-anchor="middle">backup/</text>
+<rect x="440" y="128" width="130" height="34" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="505" y="150" text-anchor="middle" style="fill:#f0a35e">docs/</text>
+<path d="M422 116L422 145L440 145" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="585" y="150">copied inside</text>
+<text class="m" x="380" y="198" text-anchor="middle">mv docs backup follows the same rule: rename (left) or move inside (right)</text>
+</svg>

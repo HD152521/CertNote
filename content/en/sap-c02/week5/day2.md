@@ -142,7 +142,7 @@ Use when expressing complex service dependencies. Can bundle up to 255 Health Ch
 
 ### CloudWatch Alarm Health Check
 
-Route 53 indirectly judges status of resources it can't poll directly (example: RDS in VPC Private Subnet). When CloudWatch Metric Alarm enters ALARM state, Health Check also becomes Unhealthy.
+Route 53 indirectly judges status of resources its public health checkers can't poll directly (example: RDS in VPC Private Subnet); since November 2026, private endpoint health checks can also check them directly. When CloudWatch Metric Alarm enters ALARM state, Health Check also becomes Unhealthy.
 
 ### Route 53 ARC Routing Control
 

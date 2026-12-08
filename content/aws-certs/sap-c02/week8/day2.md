@@ -1,6 +1,6 @@
 # Day 2 - Step Functions: 분산 워크플로우의 상태 모델과 Saga 패턴
 
-Lambda 함수를 처음 한두 개 만들어 쓰다 보면, 어느 순간 "이걸 순서대로 묶고, 실패하면 보상하고, 외부 승인을 기다리고 싶다"는 요구가 생긴다. 처음에는 한 Lambda가 다른 Lambda를 호출하는 방식으로 풀고 싶어진다. 그러나 그 순간부터 함수 chain의 timeout(15분), 실패 시 어느 단계에서 멈췄는지 모르는 가시성 문제, 재시도와 보상 로직이 코드 안에 흩어지는 유지보수 문제가 한꺼번에 생긴다.
+Lambda 함수를 처음 한두 개 만들어 쓰다 보면, 어느 순간 "이걸 순서대로 묶고, 실패하면 보상하고, 외부 승인을 기다리고 싶다"는 요구가 생긴다. 처음에는 한 Lambda가 다른 Lambda를 호출하는 방식으로 풀고 싶어진다. 그러나 그 순간부터 함수 chain의 timeout(30분, 시험 문항은 15분 기준일 수 있음), 실패 시 어느 단계에서 멈췄는지 모르는 가시성 문제, 재시도와 보상 로직이 코드 안에 흩어지는 유지보수 문제가 한꺼번에 생긴다.
 
 Step Functions는 이 모든 문제를 "**상태 머신을 인프라로 만든다**"는 방식으로 푼다. 워크플로우의 각 단계는 state가 되고, 전이는 선언적 JSON(ASL — Amazon States Language)으로 표현된다. AWS는 그 상태를 영속적으로 저장하고, 실패하면 정확히 어느 상태에서 멈췄는지 보여주고, 보상 분기를 매니지드로 실행한다. SAP 시험에서 "장기 워크플로우", "Saga", "여러 서비스 오케스트레이션" 키워드가 나오면 거의 Step Functions가 답이다.
 
@@ -284,7 +284,7 @@ C) Standard with Distributed Map
 D) Lambda chain without Step Functions
 
 **정답: B**
-해설: 초당 5,000건의 고빈도 + 5분 안에 끝나는 짧은 워크플로우는 Express의 정확한 sweet spot. Standard는 상태 전이당 과금($25/M)이라 초당 5,000건×4단계×3,600×24×30 = 월 5조 전이로 천문학적 비용. Express는 호출 + 시간당 과금으로 100분의 1 수준. C(Distributed Map)는 단일 워크플로우 안에서 병렬이 필요할 때이고, 이 시나리오는 워크플로우 인스턴스 자체가 많은 것. D(Lambda chain)는 가시성·재시도·보상 처리가 코드로 흩어져 운영 부담이 큼. 추가: Coca-Cola, Snap 등 IoT 사례는 모두 Express + S3 archive 패턴이 표준.
+해설: 초당 5,000건의 고빈도 + 5분 안에 끝나는 짧은 워크플로우는 Express의 정확한 sweet spot. Standard는 상태 전이당 과금($25/M)이라 초당 5,000건×4단계×3,600×24×30 = 월 약 518억 전이로, 약 130만 달러에 이른다. Express는 호출 + 실행 시간·메모리 과금이라 64MB 기준 대략 10분의 1 수준. C(Distributed Map)는 단일 워크플로우 안에서 병렬이 필요할 때이고, 이 시나리오는 워크플로우 인스턴스 자체가 많은 것. D(Lambda chain)는 가시성·재시도·보상 처리가 코드로 흩어져 운영 부담이 큼. 추가: Coca-Cola, Snap 등 IoT 사례는 모두 Express + S3 archive 패턴이 표준.
 
 ---
 
@@ -296,7 +296,7 @@ C) EventBridge Rule chain
 D) SQS DLQ로 실패 이벤트 격리
 
 **정답: B**
-해설: 분산 트랜잭션의 보상은 Saga 패턴이고, Step Functions에서는 각 Task의 Catch가 별도 보상 state로 분기하는 형태로 구현. A는 보상 로직이 코드에 흩어져 가시성과 유지보수가 어렵고, Lambda 15분 timeout도 제약. C(EventBridge chain)는 가능하지만 워크플로우 인스턴스 추적과 영속 상태가 없음. D는 실패 격리이지 보상이 아님. Standard를 쓰는 이유는 보상 워크플로우가 며칠 걸릴 수 있고, 1년까지 실행 가능하기 때문. 추가: 보상 트랜잭션은 idempotent해야 하고, `idempotencyKey`를 입력에 포함시키는 패턴이 표준.
+해설: 분산 트랜잭션의 보상은 Saga 패턴이고, Step Functions에서는 각 Task의 Catch가 별도 보상 state로 분기하는 형태로 구현. A는 보상 로직이 코드에 흩어져 가시성과 유지보수가 어렵고, Lambda 실행 시간 한도(현재 30분, 시험 문항은 15분 기준일 수 있음)도 제약. C(EventBridge chain)는 가능하지만 워크플로우 인스턴스 추적과 영속 상태가 없음. D는 실패 격리이지 보상이 아님. Standard를 쓰는 이유는 보상 워크플로우가 며칠 걸릴 수 있고, 1년까지 실행 가능하기 때문. 추가: 보상 트랜잭션은 idempotent해야 하고, `idempotencyKey`를 입력에 포함시키는 패턴이 표준.
 
 ---
 
@@ -320,7 +320,7 @@ C) Lambda inside Lambda loop
 D) ECS Batch with 1M tasks
 
 **정답: B**
-해설: 표준 Map은 동시 40개 제한, Distributed Map은 10,000 병렬 + ItemReader로 S3 list 직접 가능. Express child execution으로 비용·속도 최적화. A는 동시 40개라 100만 처리에 너무 느림. C는 Lambda 15분 timeout과 페이로드 한도 위반. D는 컨테이너 부팅 비용이 Lambda보다 훨씬 크고 운영 부담 큼. 함정: Distributed Map은 ItemReader로 S3 list, CSV, JSON Lines를 직접 source로 쓸 수 있어 사전 처리 불필요. ResultWriter로 자동 집계까지. 추가 학습: re:Invent 2022 발표.
+해설: 표준 Map은 동시 40개 제한, Distributed Map은 10,000 병렬 + ItemReader로 S3 list 직접 가능. Express child execution으로 비용·속도 최적화. A는 동시 40개라 100만 처리에 너무 느림. C는 Lambda 실행 시간(현재 30분, 시험 문항은 15분 기준일 수 있음)과 페이로드 한도에 걸림. D는 컨테이너 부팅 비용이 Lambda보다 훨씬 크고 운영 부담 큼. 함정: Distributed Map은 ItemReader로 S3 list, CSV, JSON Lines를 직접 source로 쓸 수 있어 사전 처리 불필요. ResultWriter로 자동 집계까지. 추가 학습: re:Invent 2022 발표.
 
 ---
 

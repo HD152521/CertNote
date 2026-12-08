@@ -141,7 +141,7 @@ Beyond this, scaling increases +500 per minute gradually. So a workload needing 
 
 On the surface, Lambda promises "just write code and it runs," but production operations are shaped by micro VM isolation, Hyperplane ENI, CRaC snapshots, and concurrency pooling, all determining cost and latency. Frequently tested exam scenarios map to four categories: "cold start (SnapStart vs PC vs init optimization)," "concurrency isolation (Reserved)," "VPC + DB connections (RDS Proxy)," and "ARM migration."
 
-Next day, we'll see Step Functions, which lets you chain Lambda functions into workflows. The key next topic is how Step Functions supplements Lambda's limits (15-minute timeout, simple retry model).
+Next day, we'll see Step Functions, which lets you chain Lambda functions into workflows. The key next topic is how Step Functions supplements Lambda's limits (30-minute timeout, 15 on older exam items; simple retry model).
 
 ---
 

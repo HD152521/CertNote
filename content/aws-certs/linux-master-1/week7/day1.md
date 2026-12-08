@@ -6,7 +6,7 @@
 - 뼈대는 **2계층 × 2계열**. 저수준(rpm, dpkg)은 단일 패키지 파일만 다루고 의존성을 자동 해결하지 못하며, 고수준(yum/dnf, apt)은 저장소에서 의존성까지 자동 처리한다.
 - Red Hat 계열 = `.rpm` + rpm/yum/dnf, Debian 계열 = `.deb` + dpkg/apt. 명령이 1:1로 대응한다 — `rpm -ivh ↔ dpkg -i`, `yum install ↔ apt install`, `rpm -qa ↔ dpkg -l`.
 - 시험 3대 함정: `apt update`는 설치가 아니라 **목록(인덱스) 갱신**, `rpm -qf`(파일→패키지)와 `rpm -ql`(패키지→파일)의 방향, dpkg `-l`(설치 목록)/`-L`(파일 목록) 대소문자.
-- 삭제도 갈린다 — `dpkg -r`은 설정 파일을 남기고, `dpkg -P`(Purge)는 설정까지 지운다. `rpm -e`에는 이 구분이 없다.
+- 삭제도 갈린다 — `dpkg -r`은 설정 파일을 남기고, `dpkg -P`(Purge)는 설정까지 지운다. `rpm -e`에는 이런 선택 옵션이 없고, 수정한 설정 파일만 `.rpmsave`로 남긴다.
 
 ## RPM — Red Hat 계열의 저수준 패키지 도구
 
@@ -67,6 +67,8 @@ rpm -qf /bin/ls                # ls는 어느 패키지 소속?
 ```
 
 ## YUM / DNF — 의존성을 자동 해결하는 고수준 도구
+
+![Red Hat 계열과 Debian 계열의 고수준, 저수준 패키지 도구 계층](/diagrams/linux-master-1-w7-package-layers.svg)
 
 - **YUM**(Yellowdog Updater Modified): `rpm`의 **의존성 지옥(dependency hell)**을 풀기 위해 등장했다. 후속이 **DNF**(Dandified YUM).
 - 명령 체계가 거의 같아 `yum`을 `dnf`로 바꿔도 대부분 동작한다. RHEL 8부터 기본은 DNF이며 `yum`은 dnf의 심볼릭 링크다.
@@ -135,13 +137,13 @@ dpkg -s nginx                       # 패키지 상태·정보(status)
 | 작업 | RPM 명령 | dpkg 명령 |
 |------|----------|-----------|
 | 설치 | `rpm -ivh pkg.rpm` | `dpkg -i pkg.deb` |
-| 삭제(설정 유지) | `rpm -e pkg` | `dpkg -r pkg` |
+| 삭제(수정한 설정 보존) | `rpm -e pkg` (`.rpmsave`) | `dpkg -r pkg` |
 | 완전 삭제 | (해당 없음) | `dpkg -P pkg` |
 | 전체 목록 | `rpm -qa` | `dpkg -l` |
 | 패키지의 파일 | `rpm -ql pkg` | `dpkg -L pkg` |
 | 파일→패키지 | `rpm -qf 파일` | `dpkg -S 파일` |
 
-dpkg에서 `-r`(remove)과 `-P`(Purge)의 차이가 있다. `-r`은 프로그램 파일만 지우고 **설정 파일(/etc 아래)은 남긴다** — 나중에 재설치할 때 설정을 보존하기 위함이다. `-P`(Purge)는 설정 파일까지 완전히 제거한다. RPM에는 이 구분이 없다(`rpm -e`는 설정도 함께 제거).
+dpkg에서 `-r`(remove)과 `-P`(Purge)의 차이가 있다. `-r`은 프로그램 파일만 지우고 **설정 파일(/etc 아래)은 남긴다** — 나중에 재설치할 때 설정을 보존하기 위함이다. `-P`(Purge)는 설정 파일까지 완전히 제거한다. RPM에는 이런 선택 옵션이 없다. `rpm -e`는 손대지 않은 설정 파일은 지우고, 사용자가 수정한 설정 파일(`%config`)은 `파일명.rpmsave`로 남긴다.
 
 대소문자에 주의해야 한다. `dpkg -l`(소문자 L)은 **설치 목록**, `dpkg -L`(대문자 L)은 **특정 패키지가 깐 파일 목록**이다. `rpm`에서 `-ql`과 `-qa`가 갈리는 지점이 dpkg에서는 `-L`과 `-l`의 대소문자로 갈린다. 시험에서 이 대소문자를 바꾼 오답이 있다.
 

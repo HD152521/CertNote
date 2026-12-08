@@ -536,7 +536,7 @@ D) RDS로 서비스 간 데이터 공유
 ### 숫자 모음
 
 ```
-Lambda     메모리 10240MB · 타임아웃 15분 · /tmp 10GB · Layer 5개 · ZIP 250MB · 컨테이너 10GB
+Lambda     메모리 10240MB · 타임아웃 30분(시험 기준 15분) · /tmp 10GB · Layer 5개 · ZIP 250MB · 컨테이너 10GB
            동시성 1000 (기본) · 비동기 재시도 2회 · 동기 payload 6MB · 비동기 1MB · 스트리밍 200MB
 DynamoDB   항목 400KB · 트랜잭션 100개·4MB · LSI 5개·생성시만 · GSI 20개·언제든
            Streams 24h · Burst 5분 · 파티션당 3000 RCU + 1000 WCU

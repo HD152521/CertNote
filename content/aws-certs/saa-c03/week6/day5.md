@@ -26,7 +26,7 @@
 
 | 항목 | 값 |
 |------|-----|
-| 최대 실행 시간 | 15분 |
+| 최대 실행 시간 | 30분(시험 문항은 15분 기준일 수 있음) |
 | 최대 메모리 | 10,240 MB (10 GB) |
 | 최대 동시 실행 (리전) | 기본 1,000 (증가 가능) |
 | 스케일링 속도 | 함수당 10초마다 +1,000 실행 환경 |
@@ -214,7 +214,7 @@ C) Lambda 함수의 메모리를 최대(10GB)로 올려 초기화 시간을 단�
 D) Lambda 함수를 EC2 기반으로 마이그레이션한다
 
 **정답: B**
-Provisioned Concurrency는 워밍된 실행 환경을 미리 준비해 콜드 스타트를 0ms로 만든다. Application Auto Scaling을 사용하면 오전 8시 55분에 자동으로 Provisioned Concurrency를 늘리고, 피크 이후 줄일 수 있다. Reserved Concurrency(A)는 격리 목적이고 콜드 스타트를 해결하지 않는다. 메모리 증가(C)는 콜드 스타트를 줄이지만 근본 해결책이 아니다.
+해설: Provisioned Concurrency는 워밍된 실행 환경을 미리 준비해 콜드 스타트를 0ms로 만든다. Application Auto Scaling을 사용하면 오전 8시 55분에 자동으로 Provisioned Concurrency를 늘리고, 피크 이후 줄일 수 있다. Reserved Concurrency(A)는 격리 목적이고 콜드 스타트를 해결하지 않는다. 메모리 증가(C)는 콜드 스타트를 줄이지만 근본 해결책이 아니다.
 
 ---
 
@@ -226,7 +226,7 @@ C) WebSocket API + $connect 핸들러
 D) HTTP API + JWT Authorizer
 
 **정답: B**
-API Key와 Usage Plan은 REST API의 고유 기능이다. Usage Plan에서 Throttle(초당 요청 제한)과 Quota(기간별 총 요청 수 제한)를 설정하고, 파트너별 API Key와 연결한다. Usage Plan은 파트너별 사용량 추적 데이터도 제공한다. HTTP API(A, D)는 API Key와 Usage Plan을 지원하지 않는다. WebSocket(C)은 실시간 양방향 통신용이다.
+해설: API Key와 Usage Plan은 REST API의 고유 기능이다. Usage Plan에서 Throttle(초당 요청 제한)과 Quota(기간별 총 요청 수 제한)를 설정하고, 파트너별 API Key와 연결한다. Usage Plan은 파트너별 사용량 추적 데이터도 제공한다. HTTP API(A, D)는 API Key와 Usage Plan을 지원하지 않는다. WebSocket(C)은 실시간 양방향 통신용이다.
 
 ---
 
@@ -238,7 +238,7 @@ C) Step Functions Express (고처리량, 비용 효율적)
 D) EventBridge 이벤트 체인 (각 서비스가 이벤트를 발행하고 구독)
 
 **정답: B**
-결제 청구의 exactly-once 보장 → Step Functions Standard(at-least-once가 아닌 exactly-once). 실패 시 보상 트랜잭션(환불, 재고 복원) → Saga 패턴(Catch + 보상 트랜잭션 상태). Express(C)는 at-least-once로 결제가 중복 실행될 수 있다. SQS Lambda 체인(A)은 정확한 실행 순서와 보상 트랜잭션 관리가 복잡하다. EventBridge 체인(D)은 실행 상태 추적과 보상이 어렵다.
+해설: 결제 청구의 exactly-once 보장 → Step Functions Standard(at-least-once가 아닌 exactly-once). 실패 시 보상 트랜잭션(환불, 재고 복원) → Saga 패턴(Catch + 보상 트랜잭션 상태). Express(C)는 at-least-once로 결제가 중복 실행될 수 있다. SQS Lambda 체인(A)은 정확한 실행 순서와 보상 트랜잭션 관리가 복잡하다. EventBridge 체인(D)은 실행 상태 추적과 보상이 어렵다.
 
 ---
 
@@ -250,7 +250,7 @@ C) AppSync GraphQL + Subscription
 D) SNS + 클라이언트가 HTTP Long Polling
 
 **정답: C**
-AppSync GraphQL Subscription(C)은 관리형 실시간 WebSocket 연결을 제공하고, DynamoDB 변경을 자동으로 클라이언트에 push할 수 있다. 인프라 관리가 적고 GraphQL 쿼리와 실시간을 통합한다. API Gateway WebSocket(B)도 유효하지만 connectionId 관리와 push 로직을 직접 구현해야 한다. 폴링(A, D)은 실시간이 아니고 불필요한 요청이 많다.
+해설: AppSync GraphQL Subscription(C)은 관리형 실시간 WebSocket 연결을 제공하고, DynamoDB 변경을 자동으로 클라이언트에 push할 수 있다. 인프라 관리가 적고 GraphQL 쿼리와 실시간을 통합한다. API Gateway WebSocket(B)도 유효하지만 connectionId 관리와 push 로직을 직접 구현해야 한다. 폴링(A, D)은 실시간이 아니고 불필요한 요청이 많다.
 
 ---
 
@@ -262,7 +262,7 @@ C) `ecr.api` Interface Endpoint + `ecr.dkr` Interface Endpoint + S3 Gateway Endp
 D) ECR Public Registry를 사용해 VPC Endpoint 없이 접근
 
 **정답: C**
-ECR 프라이빗 VPC 접근에는 세 가지 Endpoint가 모두 필요하다. `ecr.api`는 ECR API 호출(인증, 이미지 메타데이터), `ecr.dkr`는 Docker 이미지 레이어 전송, S3 Gateway Endpoint는 ECR이 이미지 레이어를 S3에 저장하기 때문에 필수다. 하나라도 없으면 이미지 pull이 실패한다. A는 인터넷 경유이므로 요구사항 불충족.
+해설: ECR 프라이빗 VPC 접근에는 세 가지 Endpoint가 모두 필요하다. `ecr.api`는 ECR API 호출(인증, 이미지 메타데이터), `ecr.dkr`는 Docker 이미지 레이어 전송, S3 Gateway Endpoint는 ECR이 이미지 레이어를 S3에 저장하기 때문에 필수다. 하나라도 없으면 이미지 pull이 실패한다. A는 인터넷 경유이므로 요구사항 불충족.
 
 ---
 
@@ -274,7 +274,7 @@ C) IRSA로 각 Pod의 Service Account에 별도 IAM Role을 연결
 D) Kubernetes Secret에 IAM 자격증명을 저장
 
 **정답: C**
-IRSA는 OIDC 토큰을 통해 Pod별로 독립된 IAM Role을 사용하게 한다. 같은 노드에 있어도 각 Pod는 자신의 Service Account에 연결된 Role의 권한만 갖는다. A는 같은 노드의 모든 Pod가 두 권한을 모두 갖게 되어 최소 권한 위반. B와 D는 자격증명 노출 위험이 있고 자동 갱신이 안 된다.
+해설: IRSA는 OIDC 토큰을 통해 Pod별로 독립된 IAM Role을 사용하게 한다. 같은 노드에 있어도 각 Pod는 자신의 Service Account에 연결된 Role의 권한만 갖는다. A는 같은 노드의 모든 Pod가 두 권한을 모두 갖게 되어 최소 권한 위반. B와 D는 자격증명 노출 위험이 있고 자동 갱신이 안 된다.
 
 ---
 
@@ -286,7 +286,7 @@ C) Step Functions Standard + Distributed Map (ToleratedFailurePercentage=5)
 D) AWS Batch + ECS Fargate
 
 **정답: C**
-Step Functions Distributed Map은 최대 10,000개의 병렬 자식 워크플로를 실행하며, S3 파일 목록을 직접 입력으로 받을 수 있다. `ToleratedFailurePercentage=5`로 실패율 5% 초과 시 전체 실행을 실패로 처리하고, CloudWatch Events로 알림을 트리거할 수 있다. A는 순차 처리로 100만 개 처리가 너무 오래 걸린다. B는 SQS + Lambda도 가능하지만 실패율 임계치 제어가 복잡하다. D는 배치 컴퓨팅에 적합하지만 실패율 제어 로직을 직접 구현해야 한다.
+해설: Step Functions Distributed Map은 최대 10,000개의 병렬 자식 워크플로를 실행하며, S3 파일 목록을 직접 입력으로 받을 수 있다. `ToleratedFailurePercentage=5`로 실패율 5% 초과 시 전체 실행을 실패로 처리하고, CloudWatch Events로 알림을 트리거할 수 있다. A는 순차 처리로 100만 개 처리가 너무 오래 걸린다. B는 SQS + Lambda도 가능하지만 실패율 임계치 제어가 복잡하다. D는 배치 컴퓨팅에 적합하지만 실패율 제어 로직을 직접 구현해야 한다.
 
 ---
 
@@ -298,7 +298,7 @@ C) EventBridge 스케줄러로 5일 후 알림 Lambda 실행
 D) Step Functions Express + waitForTaskToken
 
 **정답: B**
-waitForTaskToken은 외부 시스템이나 사람의 응답을 기다리는 패턴이다. Step Functions Standard로 최대 1년까지 대기 가능(Express는 5분 한계 — D는 오답). `TimeoutSeconds`를 5일(432,000초)로 설정하면 응답 없을 때 `States.Timeout` 오류가 발생하고, `Catch`로 에스컬레이션 Lambda를 호출한다(`HeartbeatSeconds`는 작업자가 `SendTaskHeartbeat`를 주기적으로 보내는 용도이지 응답 기한 설정이 아니다. 영업일 계산이 필요하면 별도 로직이 필요하다). A는 5일 간격 폴링이 복잡하고 상태 관리가 어렵다. C는 단순하지만 워크플로 상태 추적이 불가능하다.
+해설: waitForTaskToken은 외부 시스템이나 사람의 응답을 기다리는 패턴이다. Step Functions Standard로 최대 1년까지 대기 가능(Express는 5분 한계 — D는 오답). `TimeoutSeconds`를 5일(432,000초)로 설정하면 응답 없을 때 `States.Timeout` 오류가 발생하고, `Catch`로 에스컬레이션 Lambda를 호출한다(`HeartbeatSeconds`는 작업자가 `SendTaskHeartbeat`를 주기적으로 보내는 용도이지 응답 기한 설정이 아니다. 영업일 계산이 필요하면 별도 로직이 필요하다). A는 5일 간격 폴링이 복잡하고 상태 관리가 어렵다. C는 단순하지만 워크플로 상태 추적이 불가능하다.
 
 ---
 
@@ -310,7 +310,7 @@ C) ECS + EC2 Launch Type + ASG
 D) EKS + Fargate Profiles
 
 **정답: B**
-ECS는 Kubernetes보다 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ALB와 ECS Service의 통합으로 트래픽 분산과 자동 스케일링을 쉽게 구성할 수 있다. A와 D는 Kubernetes 학습 곡선이 있다. C는 EC2 노드(ASG)를 직접 관리해야 해서 운영 부담이 크다.
+해설: ECS는 Kubernetes보다 단순한 개념 모델이고, Fargate는 노드 관리가 불필요하다. ALB와 ECS Service의 통합으로 트래픽 분산과 자동 스케일링을 쉽게 구성할 수 있다. A와 D는 Kubernetes 학습 곡선이 있다. C는 EC2 노드(ASG)를 직접 관리해야 해서 운영 부담이 크다.
 
 ---
 
@@ -322,7 +322,7 @@ C) 단일 Lambda 함수 + 런타임에 STS AssumeRole로 테넌트별 IAM Role �
 D) 테넌트별 ECS Fargate 서비스 배포 + Task Role로 격리
 
 **정답: C**
-단일 Lambda 함수에서 API Key나 JWT 클레임으로 테넌트를 식별한 뒤, STS `AssumeRole`로 테넌트별 IAM Role을 가져와 해당 테넌트의 DynamoDB와 S3에만 접근한다. Provisioned Concurrency로 콜드 스타트를 방지한다. A는 테넌트가 수백~수천 개면 Lambda 함수도 수천 개가 되어 관리 불가. B의 Instance Profile은 모든 테넌트 리소스에 접근 가능해 격리 실패. D는 테넌트별 Fargate 서비스는 비용이 매우 크다.
+해설: 단일 Lambda 함수에서 API Key나 JWT 클레임으로 테넌트를 식별한 뒤, STS `AssumeRole`로 테넌트별 IAM Role을 가져와 해당 테넌트의 DynamoDB와 S3에만 접근한다. Provisioned Concurrency로 콜드 스타트를 방지한다. A는 테넌트가 수백~수천 개면 Lambda 함수도 수천 개가 되어 관리 불가. B의 Instance Profile은 모든 테넌트 리소스에 접근 가능해 격리 실패. D는 테넌트별 Fargate 서비스는 비용이 매우 크다.
 
 ---
 
@@ -334,7 +334,7 @@ C) Lambda 내부에서 try/catch로 성공 시 EventBridge put-events, 실패 �
 D) CloudWatch Logs Insights로 실패 패턴을 분석하고 수동 재처리
 
 **정답: B**
-Lambda Destinations는 성공과 실패 모두를 처리할 수 있다. 성공 시 EventBridge로 후속 파이프라인을 시작하고, 실패 시 SQS로 재처리 큐에 넣는다. DLQ(A)는 실패만 처리 가능하고 성공 대상을 설정할 수 없다. C는 가능하지만 애플리케이션 코드에 인프라 라우팅 로직이 포함되어 관리가 복잡하다. D는 자동화가 아니다.
+해설: Lambda Destinations는 성공과 실패 모두를 처리할 수 있다. 성공 시 EventBridge로 후속 파이프라인을 시작하고, 실패 시 SQS로 재처리 큐에 넣는다. DLQ(A)는 실패만 처리 가능하고 성공 대상을 설정할 수 없다. C는 가능하지만 애플리케이션 코드에 인프라 라우팅 로직이 포함되어 관리가 복잡하다. D는 자동화가 아니다.
 
 ---
 
@@ -346,6 +346,6 @@ C) (1) Express, (2) Express
 D) (1) Standard, (2) Express
 
 **정답: B**
-(1) 주문 상태 조회: 초당 50,000건 고처리량 + 3초 이내 완료 → Express(100K req/s 지원, 5분 한계 충분, 실행 횟수 과금으로 고처리량에서 Standard보다 저렴). (2) 보고서 생성: 20분 소요 → Express의 최대 5분 한계를 초과 → Standard 필수. Standard는 1년까지 실행 가능하며 보고서 완료를 추적하기에 적합하다. D(Standard + Express)는 20분 보고서를 Express로 처리하려 해서 한계 초과 오류.
+해설: (1) 주문 상태 조회: 초당 50,000건 고처리량 + 3초 이내 완료 → Express(100K req/s 지원, 5분 한계 충분, 실행 횟수 과금으로 고처리량에서 Standard보다 저렴). (2) 보고서 생성: 20분 소요 → Express의 최대 5분 한계를 초과 → Standard 필수. Standard는 1년까지 실행 가능하며 보고서 완료를 추적하기에 적합하다. D(Standard + Express)는 20분 보고서를 Express로 처리하려 해서 한계 초과 오류.
 
 ---

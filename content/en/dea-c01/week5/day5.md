@@ -5,7 +5,7 @@
 - Choose a transformation engine by **scale and operational burden**: Lambda (immediate processing of small files, Firehose transformation, glue code; failures isolated to a DLQ), Glue (serverless ETL), EMR Serverless (big data without a cluster), EMR on EC2 (scale, control, ecosystem).
 - Orchestration splits into **Step Functions** (AWS-native serverless), **MWAA** (Airflow assets, multiple environments), and **Glue Workflows** (Glue only).
 - The essence of optimization is reducing the data to read. Check in this order: columnar format → splittable compression → low-cardinality partitions → 128 MB to 1 GB files.
-- Limits decide the choice. Lambda is 15 minutes per invocation and 10 GB of memory; Step Functions Express is 5 minutes and cannot use wait-for-job-completion (`.sync`).
+- Limits decide the choice. Lambda is 30 minutes per invocation (exam questions may still assume 15) and 10 GB of memory; Step Functions Express is 5 minutes and cannot use wait-for-job-completion (`.sync`).
 - The standard for EMR cost is spot Task nodes, data in S3 (EMRFS), and Transient clusters launched only while working.
 
 ## Week 5 Map at a Glance
@@ -28,7 +28,7 @@ The core of Days 1-2 is the "trade-off between job scale and operational burden.
 
 | Engine | Scale | Operational burden | Decisive clue |
 |------|------|-----------|-------------|
-| Lambda | Small (15 min/10 GB) | Very low | "event-driven", "immediately transform small files" |
+| Lambda | Small (30 min/10 GB; 15 min on older exam items) | Very low | "event-driven", "immediately transform small files" |
 | Glue | Medium to large | Low (serverless) | "serverless ETL", "fast development", "DPU billing" |
 | EMR Serverless | Large | Low | "big data, don't want to manage clusters" |
 | EMR on EC2 | Very large | High | "Hive/HBase/Presto", "spot cost control", "fine-grained tuning" |
@@ -93,7 +93,7 @@ Wrong answers on engine-selection questions are usually eliminated by limits. Le
 | Item | Lambda | Glue Spark Job | EMR on EC2 | EMR Serverless |
 |------|--------|----------------|------------|----------------|
 | Execution unit | Function invocation | Job run | Cluster + Step | Application + Job run |
-| Time limit | 15 minutes per invocation | Timeout setting (up to 7 days) | While the cluster is up | Per Job run |
+| Time limit | 30 minutes per invocation (15 on older exam items) | Timeout setting (up to 7 days) | While the cluster is up | Per Job run |
 | Memory | 128 MB to 10,240 MB | Determined by worker type (G.1X is 16 GB) | Determined by instance type | Determined by worker size |
 | Idle cost | None | None | Incurred while the cluster is up | None (incurred if you keep pre-initialized capacity) |
 | Long-running services (HBase, etc.) | Not possible | Not possible | Possible | Not possible (for running Spark and Hive jobs) |
@@ -158,7 +158,7 @@ Pipeline-failure questions ask "which layer retries, and where does the failure 
 
 | Scenario | Choice eliminated first | Selection |
 |----------|--------------------|------|
-| Converting one 5 GB CSV file to Parquet takes about 30 minutes | Lambda (exceeds 15 minutes) | Glue Job |
+| Converting one 5 GB CSV file to Parquet takes about 45 minutes | Lambda (exceeds the 30-minute limit) | Glue Job |
 | Tens of 1 MB JSON files arrive in S3 per second, each validated and moved | Glue (launching a Job per item is excessive) | Lambda + concurrency limit + DLQ |
 | Run three Glue Jobs in order and send a notification on failure. We do not want to keep infrastructure | MWAA (always-on cost), Express (cannot wait for completion) | Step Functions Standard |
 | Just chain crawler → Glue Job → crawler | MWAA | Glue Workflows |
@@ -194,7 +194,7 @@ C) AWS Glue
 D) Amazon Athena  
 
 **Answer: A**  
-Explanation: Support for a variety of big data ecosystem tools (Hive/HBase), cost control through Spot, and fine-grained cluster tuning are all strengths of EMR on EC2. Lambda has the 15-minute limit, Glue is a serverless abstraction with limited fine-grained control, and Athena is a query service that does not fit this requirement.
+Explanation: Support for a variety of big data ecosystem tools (Hive/HBase), cost control through Spot, and fine-grained cluster tuning are all strengths of EMR on EC2. Lambda has the timeout limit (now 30 minutes; exams may still assume 15), Glue is a serverless abstraction with limited fine-grained control, and Athena is a query service that does not fit this requirement.
 
 ---
 
@@ -206,7 +206,7 @@ C) Amazon Kinesis
 D) AWS Step Functions  
 
 **Answer: D**  
-Explanation: Everything consists of AWS services, branching (Choice) and retries (Retry/Catch) are handled declaratively, and low-operations serverless is desired, so Step Functions is optimal. Choose MWAA when Airflow assets or multi-environment coordination are the clue; a single Lambda has the 15-minute limit and lacks visibility; and Kinesis is a streaming ingestion tool.
+Explanation: Everything consists of AWS services, branching (Choice) and retries (Retry/Catch) are handled declaratively, and low-operations serverless is desired, so Step Functions is optimal. Choose MWAA when Airflow assets or multi-environment coordination are the clue; a single Lambda has the timeout limit (now 30 minutes; exams may still assume 15) and lacks visibility; and Kinesis is a streaming ingestion tool.
 
 ---
 

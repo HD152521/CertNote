@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="lm1w10d3-t lm1w10d3-d">
+<title id="lm1w10d3-t">SSH port forwarding directions</title>
+<desc id="lm1w10d3-d">With -L the listening port is on the local machine and connections exit from the SSH server side. With -R the listening port is on the SSH server and connections come back to the local side. With -D the local port acts as a SOCKS proxy.</desc>
+<defs><marker id="lm1w10d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w10d3-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w10d3-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="lm1w10d3-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dcbdfb"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="328" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="110" y="26">my machine (ssh client)</text>
+<text class="t" x="430" y="26">SSH server (gateway)</text>
+<text class="t" x="660" y="26">target</text>
+<text class="c" x="24" y="56" style="text-anchor:start">ssh -L 8080:db.internal:3306 alice@gateway</text>
+<rect x="24" y="66" width="172" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="110" y="88.5">listen :8080</text>
+<rect x="344" y="66" width="172" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="430" y="88.5">sshd</text>
+<rect x="584" y="66" width="152" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="660" y="88.5">db.internal:3306</text>
+<path d="M196 84L342 84" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w10d3-g)"/>
+<text class="m" x="270" y="76" style="fill:#8ddb8c">encrypted</text>
+<path d="M516 84L582 84" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w10d3-n)"/>
+<text class="c" x="24" y="140" style="text-anchor:start">ssh -R 9090:localhost:80 user@gw</text>
+<rect x="24" y="150" width="172" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="110" y="172.5">local web :80</text>
+<rect x="344" y="150" width="172" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="430" y="172.5">listen :9090</text>
+<rect x="584" y="150" width="152" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="660" y="172.5">remote user</text>
+<path d="M584 168L518 168" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w10d3-n)"/>
+<path d="M344 168L198 168" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w10d3-o)"/>
+<text class="m" x="270" y="160" style="fill:#f0a35e">encrypted</text>
+<text class="c" x="24" y="224" style="text-anchor:start">ssh -D 1080 alice@gateway</text>
+<rect x="24" y="234" width="172" height="36" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="110" y="256.5">SOCKS :1080</text>
+<rect x="344" y="234" width="172" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="430" y="256.5">sshd</text>
+<rect x="584" y="234" width="152" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="660" y="256.5">any destination</text>
+<path d="M196 252L342 252" fill="none" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#lm1w10d3-p)"/>
+<text class="m" x="270" y="244" style="fill:#dcbdfb">encrypted</text>
+<path d="M516 252L582 252" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w10d3-n)"/>
+<text class="m" x="380" y="306">the side that LISTENS tells you which option: L = here, R = there</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="lm1w8d4-t lm1w8d4-d">
+<title id="lm1w8d4-t">Collision domains and broadcast domains</title>
+<desc id="lm1w8d4-d">A router separates two broadcast domains. A hub shares one collision domain among all hosts; a switch gives each port its own collision domain but still forwards broadcasts to all ports.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="20" width="300" height="230" rx="8" fill="none" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="t" x="170" y="42" style="fill:#f0a35e">broadcast domain A</text>
+<rect x="440" y="20" width="300" height="230" rx="8" fill="none" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="t" x="590" y="42" style="fill:#f0a35e">broadcast domain B</text>
+<rect x="325" y="62" width="110" height="44" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="380" y="80">Router</text><text class="m" x="380" y="97">L3 / IP</text>
+<rect x="110" y="62" width="130" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="175" y="80">Switch</text><text class="m" x="175" y="97">L2 / MAC</text>
+<rect x="520" y="62" width="130" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="585" y="80">Hub</text><text class="m" x="585" y="97">L1 / signal</text>
+<path d="M240 84L325 84" fill="none" stroke="#768390" stroke-width="1.6"/>
+<path d="M435 84L520 84" fill="none" stroke="#768390" stroke-width="1.6"/>
+<path d="M175 106L75 170" fill="none" stroke="#768390" stroke-width="1.6"/>
+<rect x="36" y="162" width="78" height="50" rx="8" fill="none" stroke="#6cb6ff" stroke-dasharray="5 4"/>
+<rect x="45" y="170" width="60" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="75" y="191.5">PC</text>
+<path d="M585 106L495 178" fill="none" stroke="#768390" stroke-width="1.6"/>
+<rect x="465" y="178" width="60" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="495" y="199.5">PC</text>
+<path d="M175 106L170 170" fill="none" stroke="#768390" stroke-width="1.6"/>
+<rect x="131" y="162" width="78" height="50" rx="8" fill="none" stroke="#6cb6ff" stroke-dasharray="5 4"/>
+<rect x="140" y="170" width="60" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="170" y="191.5">PC</text>
+<path d="M585 106L590 178" fill="none" stroke="#768390" stroke-width="1.6"/>
+<rect x="560" y="178" width="60" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="590" y="199.5">PC</text>
+<path d="M175 106L265 170" fill="none" stroke="#768390" stroke-width="1.6"/>
+<rect x="226" y="162" width="78" height="50" rx="8" fill="none" stroke="#6cb6ff" stroke-dasharray="5 4"/>
+<rect x="235" y="170" width="60" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="265" y="191.5">PC</text>
+<path d="M585 106L685 178" fill="none" stroke="#768390" stroke-width="1.6"/>
+<rect x="655" y="178" width="60" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="685" y="199.5">PC</text>
+<rect x="452" y="166" width="276" height="56" rx="8" fill="none" stroke="#8ddb8c" stroke-dasharray="5 4"/>
+<text class="m" x="170" y="237" style="fill:#6cb6ff">3 collision domains (one per port)</text>
+<text class="m" x="590" y="237" style="fill:#8ddb8c">1 shared collision domain</text>
+<text class="m" x="380" y="278">a switch floods broadcasts to every port; only a router (or VLAN) splits them</text>
+</svg>

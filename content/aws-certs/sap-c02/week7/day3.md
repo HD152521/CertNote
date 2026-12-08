@@ -205,7 +205,7 @@ SOCI의 lazy loading 발상은 **demand paging**(OS 가상 메모리)에서 왔�
 - 가변 + Spiky + 5분 이상 = Fargate
 - 100ms~5분 이벤트 처리 = Lambda (단, 메모리 10GB 이하)
 
-Lambda는 2020년부터 메모리 10GB · 6 vCPU · 15분 실행이 가능해져 일부 Fargate 워크로드를 대체 가능해졌다. 그래도 백오피스 API처럼 connection pool을 유지해야 하는 패턴은 여전히 Fargate가 유리하다.
+Lambda는 2020년부터 메모리 10GB · 6 vCPU를 쓸 수 있고, 실행 시간 상한도 현재 30분(오랫동안 15분이었으며 시험 문항은 15분 기준일 수 있음)이라 일부 Fargate 워크로드를 대체할 수 있다. 그래도 백오피스 API처럼 connection pool을 유지해야 하는 패턴은 여전히 Fargate가 유리하다.
 
 2023년 한 로그 분석 회사가 batch 잡 일부를 Fargate에서 Lambda로 옮긴 사례. 처리 시간 평균 3분, 호출 빈도 시간당 200회, 메모리 4GB. Fargate에서는 평균 2개 Task가 항상 떠 있어 유휴 비용이 컸지만, Lambda는 실행 시간만 청구되어 월 비용이 약 60% 줄었다. 다만 Lambda 콜드 스타트(VPC 연결 시 1~2초)를 받아들일 수 있어야 했다.
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="lm1w12d2-t lm1w12d2-d">
+<title id="lm1w12d2-t">Field order of crontab and fstab</title>
+<desc id="lm1w12d2-d">A crontab line has minute, hour, day of month, month, day of week and command. An fstab line has device, mount point, type, options, dump and fsck order.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="24" y="28" style="text-anchor:start">crontab  (/etc/crontab adds a user field before the command)</text>
+<rect x="24" y="40" width="112" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="80" y="61.5">30</text>
+<text class="m" x="80" y="94">minute 0-59</text>
+<rect x="144" y="40" width="112" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="200" y="61.5">2</text>
+<text class="m" x="200" y="94">hour 0-23</text>
+<rect x="264" y="40" width="112" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="320" y="61.5">*</text>
+<text class="m" x="320" y="94">day 1-31</text>
+<rect x="384" y="40" width="112" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="440" y="61.5">*</text>
+<text class="m" x="440" y="94">month 1-12</text>
+<rect x="504" y="40" width="112" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="560" y="61.5">1-5</text>
+<text class="m" x="560" y="94">weekday 0-7</text>
+<rect x="624" y="40" width="112" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="680" y="61.5">/backup.sh</text>
+<text class="m" x="680" y="94">command</text>
+<text class="t" x="24" y="140" style="text-anchor:start">/etc/fstab</text>
+<rect x="24" y="152" width="112" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="80" y="173.5">/dev/sdb1</text>
+<text class="m" x="80" y="206">1 device</text>
+<rect x="144" y="152" width="112" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="200" y="173.5">/data</text>
+<text class="m" x="200" y="206">2 mount point</text>
+<rect x="264" y="152" width="112" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="320" y="173.5">ext4</text>
+<text class="m" x="320" y="206">3 type</text>
+<rect x="384" y="152" width="112" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="440" y="173.5">defaults</text>
+<text class="m" x="440" y="206">4 options</text>
+<rect x="504" y="152" width="112" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="560" y="173.5">0</text>
+<text class="m" x="560" y="206">5 dump</text>
+<rect x="624" y="152" width="112" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="680" y="173.5">2</text>
+<text class="m" x="680" y="206">6 fsck order</text>
+<text class="m" x="380" y="244" style="fill:#f0a35e">fsck order: 1 = root filesystem, 2 = others, 0 = skip</text>
+</svg>

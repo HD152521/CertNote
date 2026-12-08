@@ -119,6 +119,8 @@ sudo make install
 
 ## ldd · ldconfig · /etc/ld.so.conf — 동적 링커 다루기
 
+![ldconfig 가 만든 캐시를 동적 링커가 참조해 .so 를 적재하는 과정](/diagrams/linux-master-1-w7-dynamic-linker.svg)
+
 - 동적 라이브러리는 "실행 시 로드"되므로 관리 도구가 두 가지 질문에 답해야 한다.
   - **실행 파일이 어떤 `.so`를 필요로 하는가** → `ldd`
   - **그 `.so`를 어디서 찾을 것인가** → `/etc/ld.so.conf` + `ldconfig`

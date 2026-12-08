@@ -10,6 +10,8 @@
 
 ## 요점 도식
 
+![패키지 계열과 장치를 모은 7주차 지도](/diagrams/linux-master-2-w7-week-map.svg)
+
 ```text
    패키지
      RPM 계열   레드햇 · CentOS · 페도라 · SUSE      .rpm

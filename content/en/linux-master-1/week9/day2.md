@@ -30,6 +30,8 @@ What DHCP gives is not ownership but a **lease**. It lends the address only for 
 
 ## DORA — The DHCP 4-Step Handshake
 
+![DHCP lease in four steps: DISCOVER, OFFER, REQUEST, ACK](/diagrams/linux-master-1-w9-dora.svg)
+
 - The process by which a client gets an IP has four steps, called **DORA** after the initial letters.
 - Memorize the **order and direction** precisely.
 

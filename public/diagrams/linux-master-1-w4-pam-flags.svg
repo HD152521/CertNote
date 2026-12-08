@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="w4-pam-flags-t w4-pam-flags-d">
+<title id="w4-pam-flags-t">PAM control flags</title>
+<desc id="w4-pam-flags-d">required failure is remembered while the stack continues, requisite failure stops at once, sufficient success returns at once.</desc>
+<defs><marker id="w4-pam-flags-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w4-pam-flags-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="t" x="100" y="30">control flag</text>
+<text class="t" x="340" y="30" style="fill:#8ddb8c">module succeeds</text>
+<text class="t" x="605" y="30" style="fill:#f47067">module fails</text>
+<rect class="b" x="20" y="42" width="160" height="32" stroke="#6cb6ff"/>
+<text class="c" x="100" y="62">required</text>
+<rect class="b" x="210" y="42" width="260" height="32" stroke="#768390"/>
+<text class="m" x="340" y="62">continue</text>
+<rect class="b" x="480" y="42" width="260" height="32" stroke="#f0a35e"/>
+<text class="m" x="610" y="62">final result = fail, but keep running</text>
+<rect class="b" x="20" y="82" width="160" height="32" stroke="#6cb6ff"/>
+<text class="c" x="100" y="102">requisite</text>
+<rect class="b" x="210" y="82" width="260" height="32" stroke="#768390"/>
+<text class="m" x="340" y="102">continue</text>
+<rect class="b" x="480" y="82" width="260" height="32" stroke="#f47067"/>
+<text class="m" x="610" y="102">stop now, return fail</text>
+<rect class="b" x="20" y="122" width="160" height="32" stroke="#6cb6ff"/>
+<text class="c" x="100" y="142">sufficient</text>
+<rect class="b" x="210" y="122" width="260" height="32" stroke="#8ddb8c"/>
+<text class="m" x="340" y="142">return success now *</text>
+<rect class="b" x="480" y="122" width="260" height="32" stroke="#768390"/>
+<text class="m" x="610" y="142">ignore, continue</text>
+<rect class="b" x="20" y="162" width="160" height="32" stroke="#6cb6ff"/>
+<text class="c" x="100" y="182">optional</text>
+<rect class="b" x="210" y="162" width="260" height="32" stroke="#768390"/>
+<text class="m" x="340" y="182">usually no effect</text>
+<rect class="b" x="480" y="162" width="260" height="32" stroke="#768390"/>
+<text class="m" x="610" y="182">usually no effect</text>
+<text class="m" x="380" y="218">* only if no earlier required module failed; later modules of that type are skipped</text>
+</svg>

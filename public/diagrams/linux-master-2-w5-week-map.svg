@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 286" width="760" height="286" role="img" aria-labelledby="t d">
+<title id="t">Shell session map</title>
+<desc id="d">Login, configuration, variables, prompt, expansion, redirection, execution, exit status and logout.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="284" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 5 map: one shell session from login to logout</text>
+<rect x="20" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="101" y="72" text-anchor="middle" style="fill:#6cb6ff">1 login shell</text>
+<text class="m" x="101" y="89" text-anchor="middle">passwd field 7</text>
+<path d="M182 75L206 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="206" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="287" y="72" text-anchor="middle" style="fill:#6cb6ff">2 read config</text>
+<text class="m" x="287" y="89" text-anchor="middle">profile, bashrc</text>
+<path d="M368 75L392 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="392" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="473" y="72" text-anchor="middle" style="fill:#6cb6ff">3 variables</text>
+<text class="m" x="473" y="89" text-anchor="middle">PATH HOME PS1</text>
+<path d="M554 75L578 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="578" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="659" y="72" text-anchor="middle" style="fill:#6cb6ff">4 prompt</text>
+<text class="m" x="659" y="89" text-anchor="middle">waits for input</text>
+<path d="M653 106L653 122L106 122L106 140" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="140" width="162" height="62" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="101" y="168" text-anchor="middle" style="fill:#f0a35e">5 expand</text>
+<text class="m" x="101" y="185" text-anchor="middle">alias, *, $VAR</text>
+<path d="M182 171L206 171" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="206" y="140" width="162" height="62" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="287" y="168" text-anchor="middle" style="fill:#f0a35e">6 redirect</text>
+<text class="m" x="287" y="185" text-anchor="middle">&gt;  2&gt;  |</text>
+<path d="M368 171L392 171" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="392" y="140" width="162" height="62" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="473" y="168" text-anchor="middle" style="fill:#8ddb8c">7 run</text>
+<text class="m" x="473" y="185" text-anchor="middle">found via PATH</text>
+<path d="M554 171L578 171" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="578" y="140" width="162" height="62" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="659" y="168" text-anchor="middle" style="fill:#8ddb8c">8 status</text>
+<text class="m" x="659" y="185" text-anchor="middle">$?, prompt again</text>
+<rect x="250" y="228" width="260" height="40" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="380" y="253" text-anchor="middle">9 logout: ~/.bash_logout</text>
+<path d="M653 202L510 248" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+</svg>

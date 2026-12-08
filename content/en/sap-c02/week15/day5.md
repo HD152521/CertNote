@@ -103,7 +103,7 @@ D) Local Zones (low-latency edge compute)
 
 **Answer: B**
 
-Explanation: **GovCloud (US)** is an isolated separate partition that meets FedRAMP High and DoD SRG IL2-5, is **operated and accessed only by US citizens and permanent residents**, and satisfies ITAR requirements (separate Regions, accounts, and console). The ordinary Regions in A and C do not meet FedRAMP High or the ITAR personnel restriction. D is low-latency edge compute, not a compliance-isolated environment. Trap: "FedRAMP High, DoD, US-person operation, ITAR" means GovCloud.
+Explanation: **GovCloud (US)** is an isolated separate partition that meets FedRAMP High and DoD SRG IL2-5, is **administered on the AWS side only by US citizens**, with accounts limited to screened US persons (citizens, permanent residents, and so on), which supports ITAR requirements (separate Regions, accounts, and console). The ordinary Regions in A and C do not meet FedRAMP High or the ITAR personnel restriction. D is low-latency edge compute, not a compliance-isolated environment. Trap: "FedRAMP High, DoD, US-person operation, ITAR" means GovCloud.
 
 ---
 

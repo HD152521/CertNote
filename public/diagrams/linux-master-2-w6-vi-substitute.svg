@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 294" width="760" height="294" role="img" aria-labelledby="t d">
+<title id="t">vi substitute</title>
+<desc id="d">Percent selects the lines, g selects every match within a line.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="292" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Anatomy of :%s/old/new/g</text>
+<rect x="20" y="44" width="115" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="77" y="69" text-anchor="middle" style="fill:#6cb6ff">:</text>
+<text class="m" x="77" y="102" text-anchor="middle">ex mode</text>
+<rect x="141" y="44" width="115" height="40" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="198" y="69" text-anchor="middle" style="fill:#f0a35e">%</text>
+<text class="m" x="198" y="102" text-anchor="middle">lines: whole file</text>
+<rect x="262" y="44" width="115" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="319" y="69" text-anchor="middle" style="fill:#6cb6ff">s</text>
+<text class="m" x="319" y="102" text-anchor="middle">substitute</text>
+<rect x="383" y="44" width="115" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="440" y="69" text-anchor="middle" style="fill:#6cb6ff">old</text>
+<text class="m" x="440" y="102" text-anchor="middle">search</text>
+<rect x="504" y="44" width="115" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="561" y="69" text-anchor="middle" style="fill:#6cb6ff">new</text>
+<text class="m" x="561" y="102" text-anchor="middle">replacement</text>
+<rect x="625" y="44" width="115" height="40" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="682" y="69" text-anchor="middle" style="fill:#f0a35e">g</text>
+<text class="m" x="682" y="102" text-anchor="middle">all in each line</text>
+<rect x="20" y="118" width="176" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="108" y="135" text-anchor="middle" style="fill:#6cb6ff">cursor on line 1</text>
+<rect x="200" y="118" width="266" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="333" y="135" text-anchor="middle" style="fill:#6cb6ff">line 1</text>
+<rect x="470" y="118" width="266" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="603" y="135" text-anchor="middle" style="fill:#6cb6ff">line 2</text>
+<rect x="20" y="146" width="176" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="108" y="163" text-anchor="middle">:s/a/A/</text>
+<rect x="200" y="146" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="333" y="163" text-anchor="middle">bAnana apple</text>
+<rect x="470" y="146" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="603" y="163" text-anchor="middle">grape banana</text>
+<rect x="20" y="174" width="176" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="108" y="191" text-anchor="middle">:s/a/A/g</text>
+<rect x="200" y="174" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="333" y="191" text-anchor="middle">bAnAnA Apple</text>
+<rect x="470" y="174" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="603" y="191" text-anchor="middle">grape banana</text>
+<rect x="20" y="202" width="176" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="108" y="219" text-anchor="middle">:%s/a/A/</text>
+<rect x="200" y="202" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="333" y="219" text-anchor="middle">bAnana apple</text>
+<rect x="470" y="202" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="603" y="219" text-anchor="middle">grApe banana</text>
+<rect x="20" y="230" width="176" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="108" y="247" text-anchor="middle">:%s/a/A/g</text>
+<rect x="200" y="230" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="333" y="247" text-anchor="middle">bAnAnA Apple</text>
+<rect x="470" y="230" width="266" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="603" y="247" text-anchor="middle">grApe bAnAnA</text>
+<text class="m" x="380" y="276" text-anchor="middle">before:  line 1 = banana apple  |  line 2 = grape banana</text>
+</svg>

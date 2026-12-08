@@ -276,9 +276,7 @@ C) EKS Pod Identity
 D) Inject access keys with Secrets Manager
 
 **Answer: C**
-EKS Pods need S3 access. The ops team maintains Pod-per-IAM as standard while operating 30+ clusters. Easiest method to reuse the same IAM Role across clusters?
-
-Two keywords to decompose: "Pod-per-IAM" satisfies both IRSA and Pod Identity, but "reuse Role across multiple clusters" is decisive. IRSA requires per-cluster OIDC Provider registration in IAM and per-cluster Trust Policy. Pod Identity trusts single principal (`pods.eks.amazonaws.com`) so identical Roles reuse across all clusters. A violates least privilege (all Pods share permissions). D carries key rotation and exposure risks. Advanced learning: if "standard OIDC compliance" or "multi-cloud friendly" are emphasized, IRSA becomes the answer.
+Explanation: Two keywords to decompose: "Pod-per-IAM" satisfies both IRSA and Pod Identity, but "reuse Role across multiple clusters" is decisive. IRSA requires per-cluster OIDC Provider registration in IAM and per-cluster Trust Policy. Pod Identity trusts single principal (`pods.eks.amazonaws.com`) so identical Roles reuse across all clusters. A violates least privilege (all Pods share permissions). D carries key rotation and exposure risks. Advanced learning: if "standard OIDC compliance" or "multi-cloud friendly" are emphasized, IRSA becomes the answer.
 
 ---
 
@@ -290,9 +288,7 @@ C) Karpenter
 D) EKS Managed Node Group + Spot Allocation
 
 **Answer: C**
-An EKS cluster handling variable traffic must satisfy all: ① scale-out within 1min ② dynamically select instance type per Pod requests ③ auto-handle Spot mixing ④ auto-consolidate underutilized nodes. Which tool?
-
-Karpenter alone satisfies all four. CA bounds to ASG with fixed instance types, scale-out taking minutes. HPA adjusts Pod count, not node provisioning—different layer. MNG + Spot lacks Karpenter's consolidation and rebalancing. Trap: "Isn't Karpenter EKS-only?" No—CNCF Sandbox project works on Azure/GCP, but SAP exams cover EKS Provider scenarios only. Bonus: Karpenter Consolidation respects PDB, safe to apply.
+Explanation: Karpenter alone satisfies all four. CA bounds to ASG with fixed instance types, scale-out taking minutes. HPA adjusts Pod count, not node provisioning—different layer. MNG + Spot lacks Karpenter's consolidation and rebalancing. Trap: "Isn't Karpenter EKS-only?" No—CNCF Sandbox project works on Azure/GCP, but SAP exams cover EKS Provider scenarios only. Bonus: Karpenter Consolidation respects PDB, safe to apply.
 
 ---
 
@@ -304,9 +300,7 @@ C) Replace with the Calico CNI
 D) Configure Custom Networking
 
 **Answer: B**
-EKS nodes have ample CPU/memory, but new Pods stop scheduling. Resource isn't the limit. Least ops burden solution?
-
-Symptom is clear: AWS VPC CNI assigns VPC IPs directly to Pods, limited by each instance's ENI slot count (t3.medium ~17). Prefix Delegation assigns /28 prefixes (16 IPs) per ENI, multiplying slots 16×, e.g., t3.medium 17 → 110. Environment variable single-line change (`ENABLE_PREFIX_DELEGATION=true`) applies. A is possible but requires node replacement and cost increase. C is CNI swap causing large operational change; VPC SG/routing integration may break. D demands separate subnet/routing design. Bonus: Confirm VPC subnet has available IP space before applying Prefix Delegation.
+Explanation: Symptom is clear: AWS VPC CNI assigns VPC IPs directly to Pods, limited by each instance's ENI slot count (t3.medium ~17). Prefix Delegation assigns /28 prefixes (16 IPs) per ENI, multiplying slots 16×, e.g., t3.medium 17 → 110. Environment variable single-line change (`ENABLE_PREFIX_DELEGATION=true`) applies. A is possible but requires node replacement and cost increase. C is CNI swap causing large operational change; VPC SG/routing integration may break. D demands separate subnet/routing design. Bonus: Confirm VPC subnet has available IP space before applying Prefix Delegation.
 
 ---
 
@@ -318,9 +312,7 @@ C) GPU workloads
 D) Per-Pod IAM Roles through IRSA
 
 **Answer: D**
-Which is **available** in EKS Fargate Profile?
-
-Fargate Profile lacks node concept (micro-VM based), so A (node-guaranteed DaemonSet), B (node HostPath), C (GPU instances) all unsupported. IRSA is K8s ServiceAccount → IAM Role mapping, independent of node presence, so works identically on Fargate Profiles. Bonus: Fargate Pods use Pod Identity Agent the same way. Trap: Don't pick "Fargate means no IAM" as a wrong answer.
+Explanation: Fargate Profile lacks node concept (micro-VM based), so A (node-guaranteed DaemonSet), B (node HostPath), C (GPU instances) all unsupported. IRSA is K8s ServiceAccount → IAM Role mapping, independent of node presence, so works identically on Fargate Profiles. Bonus: Fargate Pods use Pod Identity Agent the same way. Trap: Don't pick "Fargate means no IAM" as a wrong answer.
 
 ---
 
@@ -332,9 +324,7 @@ C) Upgrade the Control Plane one step at a time, 1.22 → 1.23 → 1.24, checkin
 D) Create a new 1.24 cluster and migrate the workloads
 
 **Answer: C**
-Upgrading EKS from 1.22 to 1.24. Most accurate procedure?
-
-EKS upgrades one minor version at a time only; node groups tolerate Control Plane ±1 minor difference. A is API-rejected. B risks node ahead of Control Plane, breaking compatibility. D is possible but incurs ops burden, downtime, and SAP exams favor less burdensome standard procedures. Bonus: Each stage requires VPC CNI, CoreDNS, kube-proxy compatible version upgrade. EBS CSI Driver is de facto required 1.23+.
+Explanation: EKS upgrades one minor version at a time only; node groups tolerate Control Plane ±1 minor difference. A is API-rejected. B risks node ahead of Control Plane, breaking compatibility. D is possible but incurs ops burden, downtime, and SAP exams favor less burdensome standard procedures. Bonus: Each stage requires VPC CNI, CoreDNS, kube-proxy compatible version upgrade. EBS CSI Driver is de facto required 1.23+.
 
 ---
 
@@ -346,9 +336,7 @@ C) Switch to ECS Fargate
 D) EKS Anywhere
 
 **Answer: B**
-A company operates 50 EKS clusters, quarterly upgrades difficult. Wants AWS to handle not just control plane but nodes and Addons. Newest option?
-
-**EKS Auto Mode** (GA 2024) manages Control Plane, node groups, Karpenter, core Addons—users manage Workload YAML only. A requires users operating Karpenter and Addons. C abandons K8s standard. D reverses direction, taking control plane on-premises. Bonus: Auto Mode costs slightly more, but 50-cluster ops payback happens fast.
+Explanation: **EKS Auto Mode** (GA 2024) manages Control Plane, node groups, Karpenter, core Addons—users manage Workload YAML only. A requires users operating Karpenter and Addons. C abandons K8s standard. D reverses direction, taking control plane on-premises. Bonus: Auto Mode costs slightly more, but 50-cluster ops payback happens fast.
 
 ---
 
@@ -360,9 +348,7 @@ C) No VPC Endpoint is configured
 D) Port 443 is blocked in the security group
 
 **Answer: B**
-EKS Pod pulls ECR images successfully, but application code calling DynamoDB gets AccessDenied. Root cause?
-
-Image pulls route through the node's kubelet calling ECR using Node Instance Profile—successful, so no issue there. Application code AWS API calls use **IRSA-mapped IAM Role**. Missing DynamoDB permission on ServiceAccount's mapped IAM Role. A is contradicted by successful image pull. C is latency/cost optimization, irrelevant to permissions. D would cause timeout, not AccessDenied. Bonus: same pattern appears in EKS as IRSA vs. Node Instance Profile as ECS Task Role vs. Execution Role.
+Explanation: Image pulls route through the node's kubelet calling ECR using Node Instance Profile—successful, so no issue there. Application code AWS API calls use **IRSA-mapped IAM Role**. Missing DynamoDB permission on ServiceAccount's mapped IAM Role. A is contradicted by successful image pull. C is latency/cost optimization, irrelevant to permissions. D would cause timeout, not AccessDenied. Bonus: same pattern appears in EKS as IRSA vs. Node Instance Profile as ECS Task Role vs. Execution Role.
 
 ---
 

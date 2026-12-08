@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t d">
+<title id="t">passwd fields</title>
+<desc id="d">The seven fields of a passwd entry; the x in field two points to /etc/shadow.</desc>
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="198" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">One /etc/passwd line: 7 fields separated by ":"</text>
+<rect x="20" y="44" width="85" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="62" y="69" text-anchor="middle" style="fill:#6cb6ff">user</text>
+<text class="m" x="62" y="104" text-anchor="middle">1 name</text>
+<rect x="110" y="44" width="95" height="40" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="157" y="69" text-anchor="middle" style="fill:#f0a35e">x</text>
+<text class="m" x="157" y="104" text-anchor="middle">2 password</text>
+<rect x="210" y="44" width="75" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="247" y="69" text-anchor="middle" style="fill:#6cb6ff">1000</text>
+<text class="m" x="247" y="104" text-anchor="middle">3 UID</text>
+<rect x="290" y="44" width="75" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="327" y="69" text-anchor="middle" style="fill:#6cb6ff">1000</text>
+<text class="m" x="327" y="104" text-anchor="middle">4 GID</text>
+<rect x="370" y="44" width="110" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="425" y="69" text-anchor="middle" style="fill:#6cb6ff">Test User</text>
+<text class="m" x="425" y="104" text-anchor="middle">5 comment</text>
+<rect x="485" y="44" width="140" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="555" y="69" text-anchor="middle" style="fill:#6cb6ff">/home/user</text>
+<text class="m" x="555" y="104" text-anchor="middle">6 home</text>
+<rect x="630" y="44" width="110" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="685" y="69" text-anchor="middle" style="fill:#6cb6ff">/bin/bash</text>
+<text class="m" x="685" y="104" text-anchor="middle">7 shell</text>
+<rect x="60" y="134" width="260" height="48" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="190" y="155" text-anchor="middle" style="fill:#f0a35e">/etc/shadow</text>
+<text class="m" x="190" y="172" text-anchor="middle">password hash, root only</text>
+<path d="M157 112L170 134" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="360" y="163">UID 0 = root privileges, whatever the name</text>
+</svg>

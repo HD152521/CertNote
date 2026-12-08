@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="w5-journal-ordered-t w5-journal-ordered-d">
+<title id="w5-journal-ordered-t">Journaling in data=ordered mode</title>
+<desc id="w5-journal-ordered-d">Data blocks are written first, then metadata goes to the journal and is committed, then metadata is written to its final place.</desc>
+<defs><marker id="w5-journal-ordered-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w5-journal-ordered-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="b" x="20" y="34" width="156" height="60" stroke="#8ddb8c"/>
+<text class="t" x="98" y="60">1. data</text>
+<text class="m" x="98" y="78">to final blocks</text>
+<path class="a" d="M178 64 L206 64"/>
+<rect class="b" x="208" y="34" width="156" height="60" stroke="#6cb6ff"/>
+<text class="t" x="286" y="60">2. metadata</text>
+<text class="m" x="286" y="78">into journal</text>
+<path class="a" d="M366 64 L394 64"/>
+<rect class="b" x="396" y="34" width="156" height="60" stroke="#dcbdfb"/>
+<text class="t" x="474" y="60">3. commit</text>
+<text class="m" x="474" y="78">transaction sealed</text>
+<path class="a" d="M554 64 L582 64"/>
+<rect class="b" x="584" y="34" width="156" height="60" stroke="#768390"/>
+<text class="t" x="662" y="60">4. checkpoint</text>
+<text class="m" x="662" y="78">metadata to disk</text>
+<text class="t" x="380" y="126" style="fill:#f47067">crash before commit: the transaction is discarded</text>
+<text class="t" x="380" y="150" style="fill:#8ddb8c">crash after commit: journal is replayed at mount</text>
+<text class="m" x="380" y="182">ordered guarantees metadata consistency, not that your last writes survive</text>
+<text class="m" x="380" y="202">journal mode also journals data; writeback does not order data before commit</text>
+</svg>

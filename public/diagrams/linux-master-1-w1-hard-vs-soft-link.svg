@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="w1-hard-vs-soft-link-t w1-hard-vs-soft-link-d">
+<title id="w1-hard-vs-soft-link-t">Hard link and symbolic link at inode level</title>
+<desc id="w1-hard-vs-soft-link-d">Two directory entries of a hard link point to one inode; a symbolic link has its own inode that stores the path of the target name.</desc>
+<defs><marker id="w1-hard-vs-soft-link-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w1-hard-vs-soft-link-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<text class="t" x="100" y="26">directory entries</text>
+<rect class="b" x="24" y="40" width="152" height="36" stroke="#6cb6ff"/>
+<text class="c" x="100" y="62">orig.txt</text>
+<rect class="b" x="24" y="100" width="152" height="36" stroke="#6cb6ff"/>
+<text class="c" x="100" y="122">hard.txt</text>
+<rect class="b" x="24" y="182" width="152" height="36" stroke="#f0a35e"/>
+<text class="c" x="100" y="204">soft.txt</text>
+<rect class="b" x="300" y="56" width="180" height="66" stroke="#8ddb8c"/>
+<text class="t" x="390" y="76">inode 101</text>
+<text class="m" x="390" y="94">link count = 2</text>
+<text class="m" x="390" y="112">perm, owner, size</text>
+<rect class="b" x="580" y="65" width="150" height="48" stroke="#768390"/>
+<text class="t" x="655" y="84">data blocks</text>
+<text class="m" x="655" y="102">"hello"</text>
+<rect class="b" x="300" y="176" width="180" height="50" stroke="#f0a35e"/>
+<text class="t" x="390" y="196">inode 202</text>
+<text class="c" x="390" y="214">path: "orig.txt"</text>
+<path class="a" d="M176 58 L298 78"/>
+<path class="a" d="M176 118 L298 100"/>
+<path class="a" d="M480 89 L578 89"/>
+<path class="a" d="M176 200 L298 200"/>
+<path class="a" d="M390 176 L390 146 L180 66" stroke-dasharray="4 4"/>
+<text class="t" x="600" y="188" style="fill:#f47067">rm orig.txt:</text>
+<text class="m" x="600" y="208">hard.txt still reads (count 1)</text>
+<text class="m" x="600" y="226">soft.txt dangles</text>
+</svg>

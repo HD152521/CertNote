@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="lm1w10d5-t lm1w10d5-d">
+<title id="lm1w10d5-t">Week 10 map: services and ports</title>
+<desc id="lm1w10d5-d">Mail uses SMTP 25, POP3 110 and IMAP 143. FTP uses 21 and 20. SSH and SFTP use 22, Telnet 23. VNC uses 5900 plus the display number.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="278" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="24" width="168" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="104" y="48.5">Mail</text>
+<rect x="20" y="78" width="168" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="104" y="100.5">SMTP 25 (465/587)</text>
+<rect x="20" y="122" width="168" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="104" y="144.5">POP3 110 (995)</text>
+<rect x="20" y="166" width="168" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="104" y="188.5">IMAP 143 (993)</text>
+<text class="m" x="104" y="228">send / receive differ</text>
+<rect x="204" y="24" width="168" height="40" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="288" y="48.5">File transfer</text>
+<rect x="204" y="78" width="168" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="288" y="100.5">control 21</text>
+<rect x="204" y="122" width="168" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="288" y="144.5">active data 20</text>
+<rect x="204" y="166" width="168" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="288" y="188.5">FTPS 990</text>
+<text class="m" x="288" y="228">two channels</text>
+<rect x="388" y="24" width="168" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="472" y="48.5">Remote shell</text>
+<rect x="388" y="78" width="168" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="472" y="100.5">SSH 22</text>
+<rect x="388" y="122" width="168" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="472" y="144.5">SFTP / scp 22</text>
+<rect x="388" y="166" width="168" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="472" y="188.5">Telnet 23 (plain)</text>
+<text class="m" x="472" y="228">one encrypted port</text>
+<rect x="572" y="24" width="168" height="40" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="656" y="48.5">Remote GUI</text>
+<rect x="572" y="78" width="168" height="36" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="656" y="100.5">VNC 5900+N</text>
+<rect x="572" y="122" width="168" height="36" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="656" y="144.5">X11 via ssh -X</text>
+<rect x="572" y="166" width="168" height="36" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="656" y="188.5">DISPLAY</text>
+<text class="m" x="656" y="228">who owns the screen</text>
+<text class="c" x="380" y="262">troubleshoot: ss -tlnp -&gt; systemctl status -&gt; reach the port -&gt; firewall -&gt; logs</text>
+</svg>

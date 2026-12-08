@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="lm1w14d3-t lm1w14d3-d">
+<title id="lm1w14d3-t">Service, daemon, port and config file</title>
+<desc id="lm1w14d3-d">The daemon, port and configuration file of the main network services on a Red Hat style system.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="338" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="75" y="28">service</text>
+<text class="t" x="215" y="28">daemon</text>
+<text class="t" x="355" y="28">port</text>
+<text class="t" x="590" y="28">config file</text>
+<rect x="20" y="40" width="110" height="33" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="61">DNS</text>
+<rect x="140" y="40" width="150" height="33" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="215" y="61">named</text>
+<rect x="300" y="40" width="110" height="33" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="355" y="61">53</text>
+<rect x="420" y="40" width="320" height="33" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="580" y="61">/etc/named.conf</text>
+<rect x="20" y="79" width="110" height="33" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="100">Web</text>
+<rect x="140" y="79" width="150" height="33" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="215" y="100">httpd</text>
+<rect x="300" y="79" width="110" height="33" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="355" y="100">80 / 443</text>
+<rect x="420" y="79" width="320" height="33" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="580" y="100">/etc/httpd/conf/httpd.conf</text>
+<rect x="20" y="118" width="110" height="33" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="139">DHCP</text>
+<rect x="140" y="118" width="150" height="33" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="215" y="139">dhcpd</text>
+<rect x="300" y="118" width="110" height="33" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="355" y="139">67 / 68</text>
+<rect x="420" y="118" width="320" height="33" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="580" y="139">/etc/dhcp/dhcpd.conf</text>
+<rect x="20" y="157" width="110" height="33" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="178">SSH</text>
+<rect x="140" y="157" width="150" height="33" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="215" y="178">sshd</text>
+<rect x="300" y="157" width="110" height="33" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="355" y="178">22</text>
+<rect x="420" y="157" width="320" height="33" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="580" y="178">/etc/ssh/sshd_config</text>
+<rect x="20" y="196" width="110" height="33" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="217">FTP</text>
+<rect x="140" y="196" width="150" height="33" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="215" y="217">vsftpd</text>
+<rect x="300" y="196" width="110" height="33" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="355" y="217">21 / 20</text>
+<rect x="420" y="196" width="320" height="33" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="580" y="217">/etc/vsftpd/vsftpd.conf</text>
+<rect x="20" y="235" width="110" height="33" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="256">Mail (SMTP)</text>
+<rect x="140" y="235" width="150" height="33" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="215" y="256">postfix</text>
+<rect x="300" y="235" width="110" height="33" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="355" y="256">25</text>
+<rect x="420" y="235" width="320" height="33" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="580" y="256">/etc/postfix/main.cf</text>
+<rect x="20" y="274" width="110" height="33" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="295">NTP</text>
+<rect x="140" y="274" width="150" height="33" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="215" y="295">chronyd</text>
+<rect x="300" y="274" width="110" height="33" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="355" y="295">123</text>
+<rect x="420" y="274" width="320" height="33" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="580" y="295">/etc/chrony.conf</text>
+<text class="m" x="380" y="330">check what is really listening with ss -tlnp (UDP: ss -ulnp)</text>
+</svg>

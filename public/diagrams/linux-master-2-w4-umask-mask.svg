@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" width="760" height="226" role="img" aria-labelledby="t d">
+<title id="t">umask as a mask</title>
+<desc id="d">The write and execute bits set in umask 033 are cleared from 666, giving 644.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="224" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">umask 033 turns bits OFF; it is not plain subtraction</text>
+<rect x="20" y="44" width="196" height="26" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="118" y="61" text-anchor="middle" style="fill:#6cb6ff"></text>
+<rect x="220" y="44" width="166" height="26" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="303" y="61" text-anchor="middle" style="fill:#6cb6ff">user</text>
+<rect x="390" y="44" width="166" height="26" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="473" y="61" text-anchor="middle" style="fill:#6cb6ff">group</text>
+<rect x="560" y="44" width="166" height="26" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="643" y="61" text-anchor="middle" style="fill:#6cb6ff">other</text>
+<rect x="20" y="74" width="196" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="118" y="91" text-anchor="middle">file base 666</text>
+<rect x="220" y="74" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="303" y="91" text-anchor="middle">rw-</text>
+<rect x="390" y="74" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="473" y="91" text-anchor="middle">rw-</text>
+<rect x="560" y="74" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="643" y="91" text-anchor="middle">rw-</text>
+<rect x="20" y="104" width="196" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="118" y="121" text-anchor="middle">umask 033</text>
+<rect x="220" y="104" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="303" y="121" text-anchor="middle">---</text>
+<rect x="390" y="104" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="473" y="121" text-anchor="middle" style="fill:#f0a35e">-wx</text>
+<rect x="560" y="104" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="643" y="121" text-anchor="middle" style="fill:#f0a35e">-wx</text>
+<rect x="20" y="134" width="196" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="118" y="151" text-anchor="middle" style="fill:#8ddb8c">result 644</text>
+<rect x="220" y="134" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="303" y="151" text-anchor="middle">rw-</text>
+<rect x="390" y="134" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="473" y="151" text-anchor="middle">r--</text>
+<rect x="560" y="134" width="166" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="643" y="151" text-anchor="middle">r--</text>
+<text class="m" x="380" y="188" text-anchor="middle" style="fill:#f0a35e">x was never in the file base, so only w disappears (666 - 033 = 633 is wrong).</text>
+<text class="m" x="380" y="208" text-anchor="middle">Directory base is 777: with umask 033 the result is 744.</text>
+</svg>

@@ -28,7 +28,7 @@
 
 ## Day 2 복습: NFS — 유닉스 표준 공유
 
-- NFS는 **RPC 기반**이라 포트 매퍼 **`rpcbind`(포트 111)**가 반드시 살아 있어야 한다.
+- NFS는 **RPC 기반**이라 NFSv3까지는 포트 매퍼 **`rpcbind`(포트 111)**가 반드시 살아 있어야 한다(NFSv4는 2049만 사용).
 - 서버 설정은 `/etc/exports` 하나로, "디렉터리 클라이언트(옵션)" 형식이다.
 
 ```
@@ -82,6 +82,8 @@
 
 ## 헷갈리기 쉬운 핵심 비교 한눈에
 
+![공유(Samba, NFS)와 방어 계층(방화벽, TCP Wrapper, SELinux, 로그와 IDS)을 묶은 11주차 지도](/diagrams/linux-master-1-w11-week-map.svg)
+
 | 헷갈림 | 정답 |
 |--------|------|
 | smbd vs nmbd | smbd=공유·인증(139/445), nmbd=이름해석(137/138) |
@@ -101,7 +103,7 @@
 
 - **SMB/CIFS** : 윈도의 파일 공유 프로토콜. Samba가 리눅스에서 이것을 구현한다.
 - **smbd / nmbd** : Samba의 공유·인증 데몬(TCP 139/445) / NetBIOS 이름 해석 데몬(UDP 137/138).
-- **rpcbind** : RPC 서비스의 포트를 알려주는 포트 매퍼(111). NFS 동작의 전제 조건이다.
+- **rpcbind** : RPC 서비스의 포트를 알려주는 포트 매퍼(111). NFSv3 동작의 전제 조건이다.
 - **/etc/exports** : NFS 서버가 "어떤 디렉터리를 누구에게 어떤 권한으로" 내보낼지 적는 파일.
 - **root_squash** : NFS에서 클라이언트의 root를 익명 사용자로 강등하는 기본 보안 옵션.
 - **체인(chain)** : iptables에서 패킷 방향별 규칙 묶음. INPUT·OUTPUT·FORWARD 세 가지.
@@ -253,7 +255,7 @@ D) httpd, 80
 
 **정답: B**
 
-해설: NFS는 RPC 기반이므로 포트 매퍼 `rpcbind`(포트 111)가 살아 있어야 한다. rpcbind가 죽었거나 방화벽에서 111이 막히면 NFS 마운트가 실패한다. `smbd`는 Samba, `named`는 DNS, `httpd`는 웹 서버용이다.
+해설: NFS(v3까지)는 RPC 기반이므로 포트 매퍼 `rpcbind`(포트 111)가 살아 있어야 한다. rpcbind가 죽었거나 방화벽에서 111이 막히면 NFS 마운트가 실패한다. `smbd`는 Samba, `named`는 DNS, `httpd`는 웹 서버용이다.
 
 ---
 

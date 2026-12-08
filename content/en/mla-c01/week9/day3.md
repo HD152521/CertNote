@@ -264,7 +264,7 @@ C) Turn off S3 versioning
 D) Increase the instance type  
 
 **Answer: B**  
-Explanation: To read an object encrypted with SSE-KMS, besides S3 permission, the KMS key decryption permission must be allowed in both the IAM policy and the key policy, so you must grant `kms:Decrypt` to the role and also allow the role in the key policy. A worsens security, and C and D are unrelated to decryption permission and don't solve the problem.
+Explanation: To read an object encrypted with SSE-KMS, besides S3 permission, KMS key decryption permission is required, so you grant `kms:Decrypt` to the role and make sure the key policy permits it. If the default key policy (account-root delegation) is kept, the role's IAM policy is enough; if that statement was removed or access is cross-account, the key policy must also name the role. B works in either configuration. A worsens security, and C and D are unrelated to decryption permission and don't solve the problem.
 
 ---
 

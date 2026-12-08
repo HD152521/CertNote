@@ -419,7 +419,7 @@ C) Manually add every Critical patch to Approved Patches
 D) The AWS default baseline handles this policy automatically
 
 **Answer: B**
-Explanation: You must specify CLASSIFICATION and SEVERITY together. CLASSIFICATION=Security targets only security-related patches, and SEVERITY=Critical selects only the Critical ones among them. ApproveAfterDays=7 automatically approves patches 7 days after release. The AWS default baseline (D) uses a different waiting period per patch rather than 7 days, and does not include Important.
+Explanation: You must specify CLASSIFICATION and SEVERITY together. CLASSIFICATION=Security targets only security-related patches, and SEVERITY=Critical selects only the Critical ones among them. ApproveAfterDays=7 automatically approves patches 7 days after release. The AWS default baseline (D) has approval rules and wait periods that vary by OS, often approves Important patches as well, and cannot be edited, so it does not guarantee this requirement.
 
 ---
 

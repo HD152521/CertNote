@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 215" width="760" height="215" role="img" aria-labelledby="w1-license-spectrum-t w1-license-spectrum-d">
+<title id="w1-license-spectrum-t">License spectrum: what must be disclosed</title>
+<desc id="w1-license-spectrum-d">GPL requires the whole derivative work under GPL, LGPL only the library part, Apache 2.0 and MIT or BSD require no source disclosure.</desc>
+<defs><marker id="w1-license-spectrum-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w1-license-spectrum-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="213" rx="8"/>
+<text class="t" x="20" y="28" style="text-anchor:start;fill:#f0a35e">strong copyleft</text>
+<text class="t" x="740" y="28" style="text-anchor:end;fill:#8ddb8c">permissive</text>
+<path class="a" d="M130 24 L650 24"/>
+<rect class="b" x="20" y="44" width="170" height="112" stroke="#f0a35e"/>
+<text class="t" x="105" y="78">GPL</text>
+<text class="m" x="105" y="96">derivative work:</text>
+<text class="m" x="105" y="114">whole source</text>
+<text class="m" x="105" y="132">under GPL</text>
+<rect class="b" x="203" y="44" width="170" height="112" stroke="#dcbdfb"/>
+<text class="t" x="288" y="78">LGPL</text>
+<text class="m" x="288" y="96">library changes:</text>
+<text class="m" x="288" y="114">disclose</text>
+<text class="m" x="288" y="132">dynamic link app: closed OK</text>
+<rect class="b" x="386" y="44" width="170" height="112" stroke="#8ddb8c"/>
+<text class="t" x="471" y="78">Apache 2.0</text>
+<text class="m" x="471" y="96">no source duty</text>
+<text class="m" x="471" y="114">keep notices</text>
+<text class="m" x="471" y="132">+ patent grant</text>
+<rect class="b" x="569" y="44" width="170" height="112" stroke="#8ddb8c"/>
+<text class="t" x="654" y="78">MIT / BSD</text>
+<text class="m" x="654" y="96">no source duty</text>
+<text class="m" x="654" y="114">keep copyright</text>
+<text class="m" x="654" y="132">closed source OK</text>
+<text class="m" x="105" y="182">e.g. Linux kernel (v2)</text>
+<text class="m" x="288" y="182">e.g. glibc</text>
+<text class="m" x="471" y="182">e.g. Android, Kubernetes</text>
+<text class="m" x="380" y="202">duties apply when you distribute the software</text>
+</svg>

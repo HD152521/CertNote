@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="w4-week-map-t w4-week-map-d">
+<title id="w4-week-map-t">Week 4 map: accounts and permissions</title>
+<desc id="w4-week-map-d">Account files are maintained by commands; the resulting UID and GID are checked against permission bits, special bits and ACLs.</desc>
+<defs><marker id="w4-week-map-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w4-week-map-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<rect class="b" x="20" y="30" width="210" height="80" stroke="#6cb6ff"/>
+<text class="t" x="125" y="56">D1 account files</text>
+<text class="c" x="125" y="74">passwd shadow</text>
+<text class="c" x="125" y="92">group gshadow</text>
+<rect class="b" x="275" y="30" width="210" height="80" stroke="#8ddb8c"/>
+<text class="t" x="380" y="56">D2 commands</text>
+<text class="c" x="380" y="74">useradd usermod chage</text>
+<text class="c" x="380" y="92">su sudo PAM LDAP</text>
+<rect class="b" x="530" y="30" width="210" height="80" stroke="#dcbdfb"/>
+<text class="t" x="635" y="56">identity</text>
+<text class="m" x="635" y="74">process carries</text>
+<text class="m" x="635" y="92">UID, GID, groups</text>
+<path class="a" d="M273 70 L232 70"/>
+<text class="m" x="253" y="62">edit</text>
+<path class="a" d="M485 70 L528 70"/>
+<path class="a" d="M635 110 L635 138"/>
+<rect class="b" x="530" y="140" width="210" height="52" stroke="#f0a35e"/>
+<text class="t" x="635" y="162">D3 rwx, octal, umask</text>
+<text class="c" x="635" y="180">chmod chown</text>
+<rect class="b" x="275" y="140" width="210" height="52" stroke="#f47067"/>
+<text class="t" x="380" y="162">D4 special bits</text>
+<text class="c" x="380" y="180">SUID SGID sticky</text>
+<rect class="b" x="20" y="140" width="210" height="52" stroke="#768390"/>
+<text class="t" x="125" y="162">D4 ACL</text>
+<text class="c" x="125" y="180">getfacl setfacl</text>
+<path class="a" d="M528 166 L487 166"/>
+<path class="a" d="M273 166 L232 166"/>
+</svg>

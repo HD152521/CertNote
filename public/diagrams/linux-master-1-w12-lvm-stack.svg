@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="lm1w12d3-t lm1w12d3-d">
+<title id="lm1w12d3-t">LVM layers and the extend order</title>
+<desc id="lm1w12d3-d">Disks become physical volumes, which are pooled into a volume group, from which logical volumes are cut. Extending needs vgextend, lvextend and then resizing the filesystem.</desc>
+<defs><marker id="lm1w12d3-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w12d3-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="24" y="38" style="text-anchor:start">filesystem</text>
+<text class="t" x="24" y="98" style="text-anchor:start">LV  (lvcreate)</text>
+<text class="t" x="24" y="168" style="text-anchor:start">VG  (vgcreate)</text>
+<text class="t" x="24" y="238" style="text-anchor:start">PV  (pvcreate)</text>
+<rect x="160" y="18" width="220" height="34" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="270" y="39.5">ext4 on /app</text>
+<rect x="160" y="76" width="220" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="270" y="99.5">/dev/vg_data/lv_app</text>
+<rect x="392" y="76" width="128" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="456" y="99.5">free space</text>
+<rect x="160" y="144" width="360" height="40" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="340" y="168.5">vg_data  (one storage pool)</text>
+<rect x="160" y="214" width="112" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="216" y="238.5">/dev/sdb</text>
+<rect x="284" y="214" width="112" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="340" y="238.5">/dev/sdc</text>
+<rect x="408" y="214" width="112" height="40" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="464" y="238.5">/dev/sdd (new)</text>
+<path d="M216 214L216 186" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w12d3-n)"/>
+<path d="M340 214L340 186" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w12d3-n)"/>
+<path d="M464 214L464 186" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w12d3-o)"/>
+<path d="M270 144L270 116" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w12d3-n)"/>
+<path d="M270 76L270 54" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w12d3-n)"/>
+<text class="c" x="550" y="238" style="text-anchor:start;fill:#f0a35e">1  vgextend: grow pool</text>
+<text class="c" x="550" y="100" style="text-anchor:start;fill:#f0a35e">2  lvextend: grow LV</text>
+<text class="c" x="550" y="40" style="text-anchor:start;fill:#f0a35e">3  resize2fs (ext)</text>
+<text class="c" x="563" y="56" style="text-anchor:start;fill:#f0a35e">xfs_growfs (xfs)</text>
+<text class="m" x="380" y="284">skipping step 3 leaves df unchanged (lvextend -r does 2 and 3 together)</text>
+</svg>

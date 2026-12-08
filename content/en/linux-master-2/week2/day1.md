@@ -131,6 +131,8 @@ Virtualization:                  VT-x
 
 ## The Order of the Installation Process
 
+![The seven installation steps and unattended install methods](/diagrams/linux-master-2-w2-install-order.svg)
+
 Most distributions follow this flow.
 
 ```text

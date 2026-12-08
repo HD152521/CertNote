@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="w4-umask-bits-t w4-umask-bits-d">
+<title id="w4-umask-bits-t">umask switches permission bits off</title>
+<desc id="w4-umask-bits-d">With umask 027, files start at 666 and become 640, directories start at 777 and become 750.</desc>
+<defs><marker id="w4-umask-bits-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w4-umask-bits-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<text class="t" x="195" y="30">new file</text>
+<rect class="b" x="20" y="44" width="350" height="38" stroke="#768390"/>
+<text class="m" x="80" y="68">max default</text>
+<text class="c" x="160" y="68">666</text>
+<text class="c" x="275" y="68">rw-  rw-  rw-</text>
+<rect class="b" x="20" y="94" width="350" height="38" stroke="#f47067"/>
+<text class="m" x="80" y="118">umask</text>
+<text class="c" x="160" y="118">027</text>
+<text class="c" x="275" y="118">---  -w-  rwx</text>
+<rect class="b" x="20" y="144" width="350" height="38" stroke="#8ddb8c"/>
+<text class="m" x="80" y="168">result</text>
+<text class="c" x="160" y="168">640</text>
+<text class="c" x="275" y="168">rw-  r--  ---</text>
+<text class="t" x="565" y="30">new directory</text>
+<rect class="b" x="390" y="44" width="350" height="38" stroke="#768390"/>
+<text class="m" x="450" y="68">max default</text>
+<text class="c" x="530" y="68">777</text>
+<text class="c" x="645" y="68">rwx  rwx  rwx</text>
+<rect class="b" x="390" y="94" width="350" height="38" stroke="#f47067"/>
+<text class="m" x="450" y="118">umask</text>
+<text class="c" x="530" y="118">027</text>
+<text class="c" x="645" y="118">---  -w-  rwx</text>
+<rect class="b" x="390" y="144" width="350" height="38" stroke="#8ddb8c"/>
+<text class="m" x="450" y="168">result</text>
+<text class="c" x="530" y="168">750</text>
+<text class="c" x="645" y="168">rwx  r-x  ---</text>
+<text class="t" x="380" y="212">result = default AND NOT umask  (bits set in the umask are cleared)</text>
+<text class="m" x="380" y="230">column order: owner, group, other</text>
+</svg>

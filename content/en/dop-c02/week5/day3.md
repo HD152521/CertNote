@@ -2,7 +2,7 @@
 
 CodePipeline's four categories—Source/Build/Test/Deploy—can't cover every situation. You need external API calls for approval tokens before deployment, or multi-region deployment requiring sequential progression with smoke tests between regions, or production deployment requiring operations team button-press from Slack. The expansion points are handled by Invoke category (Lambda, Step Functions) and Approval category (Manual Approval).
 
-These three Action Providers frequently appear as combination questions in DOP-C02. When keywords like "exceeds 15 minutes," "complex condition branching," "Slack approval" appear, you must instantly judge which of three Providers to use. Today we establish that judgment criterion.
+These three Action Providers frequently appear as combination questions in DOP-C02. When keywords like "exceeds 15 minutes" (exam wording; the current Lambda limit is 30 minutes), "complex condition branching," "Slack approval" appear, you must instantly judge which of three Providers to use. Today we establish that judgment criterion.
 
 > 💡 **Related theory**: CodePipeline's Action Provider extension model is service-level implementation of "Open/Closed Principle." The pipeline itself remains unmodified (Closed), while functionality expands by adding new Providers (Open). Lambda Invoke is the most powerful form of this expansion—an escape hatch to execute arbitrary code. This design allows CodePipeline to integrate with dozens of third-party tools, and AWS doesn't need to build official Providers for every external system—Lambda permits "infinite expansion" via abstraction.
 
@@ -93,7 +93,7 @@ def handler(event, context):
         )
 ```
 
-> ⚠️ **Pitfall**: Even if Lambda function executes normally, if `put_job_success_result` isn't called, pipeline stays "In Progress." Lambda's execution result (success/failure) and CodePipeline report are completely separate. Additionally, Lambda function's timeout (max 15 minutes) can occur before CodePipeline Action timeout—if function times out, `put_job_failure_result` also never gets called and pipeline hangs. This "double timeout trap" is the most frequent issue using Lambda for long jobs. Must use async pattern or switch to Step Functions.
+> ⚠️ **Pitfall**: Even if Lambda function executes normally, if `put_job_success_result` isn't called, pipeline stays "In Progress." Lambda's execution result (success/failure) and CodePipeline report are completely separate. Additionally, Lambda function's timeout (max 30 minutes; exam questions may still assume 15) can occur before CodePipeline Action timeout—if function times out, `put_job_failure_result` also never gets called and pipeline hangs. This "double timeout trap" is the most frequent issue using Lambda for long jobs. Must use async pattern or switch to Step Functions.
 
 **Async Lambda pattern**: Immediately report success and handle actual work in separate async system.
 
@@ -122,9 +122,9 @@ def handler(event, context):
 
 > 💡 **Related theory**: Async Lambda pattern has two variants: "Fire and Forget" and "Callback." The example above is "Fire and Forget" from pipeline perspective—immediately declare success without reflecting async job result back to pipeline. If async job result must continue/halt pipeline, use Step Functions's WaitForTaskToken pattern instead. Selection criterion: "must async job failure halt pipeline?" If not (Slack message send), use Fire and Forget. If yes (external approval or validation), use WaitForTaskToken.
 
-## Step Functions Action: Breaking the 15-Minute Barrier
+## Step Functions Action: Breaking the Lambda Time Limit
 
-For work exceeding Lambda's 15-minute limit, or complex workflows needing if/else branching, parallel execution, retry, wait—use Step Functions Action.
+For work exceeding Lambda's 30-minute limit (exam questions may still assume 15), or complex workflows needing if/else branching, parallel execution, retry, wait—use Step Functions Action.
 
 ```json
 {
@@ -438,7 +438,7 @@ Custom Action Provider's core is **Poll-based architecture**. Not Push method (C
 
 | Criterion | Lambda Invoke | Step Functions Invoke |
 |---|---|---|
-| **Execution Time** | 15 minutes max | Theoretically 1 year (365 days) |
+| **Execution Time** | 30 minutes max (15 on older exam items) | Theoretically 1 year (365 days) |
 | **Complexity** | Simple linear logic | Branching (Choice), parallel (Parallel), retry (Retry), wait (Wait) |
 | **State Management** | Direct inside Lambda | State Machine manages state |
 | **Visibility** | CloudWatch Logs | Step Functions Console (visual execution graph) |
@@ -447,7 +447,7 @@ Custom Action Provider's core is **Poll-based architecture**. Not Push method (C
 | **Human Involvement** | Awkward (needs separate mechanism) | Natural via waitForTaskToken |
 | **External Service Integration** | boto3 direct call | Optimized Integrations (ECS, SQS directly) |
 
-Selection rule: **15 minutes or less + simple logic → Lambda. Otherwise → Step Functions.**
+Selection rule: **30 minutes or less (15 on older exam items) + simple logic → Lambda. Otherwise → Step Functions.**
 
 > 📚 **Case study**: Lyft's deployment platform architecture. Lyft runs hundreds of microservices deploying hundreds per day with "automation + human judgment balance" as core principle. Lambda runs auto smoke tests, Step Functions gradually raises canary traffic, Manual Approval restricted to "automation-undecidable business events" like error rate spike. "Person gates only when automation can't judge." This principle matches DOP-C02 exam scenario answer selection. Lyft's deployment speed improved 40%, deployment-related incidents decreased 60%.
 
@@ -480,9 +480,9 @@ EventBridge → Lambda → Datadog (record deployment marker)
 
 ## Summary
 
-Lambda Invoke Action is escape hatch to integrate arbitrary code. Requires `put_job_success/failure_result` call and has 15-minute limit. Step Functions Invoke breaks this limit for complex workflows, Saga pattern, external event wait (WaitForTaskToken). Manual Approval integrates automation-undecidable business decisions with SNS → Chatbot → Slack chain enabling direct Slack approval. EventBridge routes pipeline events to external systems (PagerDuty, Jira, Datadog).
+Lambda Invoke Action is escape hatch to integrate arbitrary code. Requires `put_job_success/failure_result` call and has a 30-minute limit (15 on older exam items). Step Functions Invoke breaks this limit for complex workflows, Saga pattern, external event wait (WaitForTaskToken). Manual Approval integrates automation-undecidable business decisions with SNS → Chatbot → Slack chain enabling direct Slack approval. EventBridge routes pipeline events to external systems (PagerDuty, Jira, Datadog).
 
-Custom Action Provider integrates internal-network systems via Poll-based method. Three Providers' selection criterion: Lambda (15 min or less + simple) → Step Functions (complex/long + auto logic) → Manual Approval (auto-undecidable + human decision).
+Custom Action Provider integrates internal-network systems via Poll-based method. Three Providers' selection criterion: Lambda (30 min or less, 15 on older exam items + simple) → Step Functions (complex/long + auto logic) → Manual Approval (auto-undecidable + human decision).
 
 ---
 
@@ -508,7 +508,7 @@ C) A person decides on the rollback with a manual approval action
 D) CodeDeploy automatic rollback  
 
 **Answer: B**  
-Explanation: A multi-Region deployment with rollback on partial failure is a textbook case of the Saga pattern. With a combination of the Step Functions Parallel state + Catch, you can deploy to each Region in parallel and, if a particular Region fails, run a compensating rollback on the Regions that already succeeded. It can be implemented with Lambda (A) as well, but the 15-minute limit and state management complexity are problems. CodeDeploy (D) handles rollback only within that service and cannot coordinate across Regions.
+Explanation: A multi-Region deployment with rollback on partial failure is a textbook case of the Saga pattern. With a combination of the Step Functions Parallel state + Catch, you can deploy to each Region in parallel and, if a particular Region fails, run a compensating rollback on the Regions that already succeeded. It can be implemented with Lambda (A) as well, but the timeout limit (now 30 minutes; exams may still assume 15) and state management complexity are problems. CodeDeploy (D) handles rollback only within that service and cannot coordinate across Regions.
 
 ---
 
@@ -524,15 +524,15 @@ Explanation: The manual approval action publishes a notification to SNS, and Cha
 
 ---
 
-**Question 4.** A Lambda invoke action needs 20 minutes of work time. How should this be handled?
+**Question 4.** A Lambda invoke action needs 40 minutes of work time. How should this be handled?
 
-A) Set the Lambda timeout to 20 minutes  
-B) Change to a Step Functions action and call Lambda inside the state machine  
+A) Set the Lambda timeout to 40 minutes  
+B) Change to a Step Functions action and split the work across Lambda calls inside the state machine  
 C) Change to a CodeBuild action  
 D) Split it into two Lambda invoke actions  
 
 **Answer: B**  
-Explanation: The maximum Lambda execution time is 15 minutes. A 20-minute job is not possible with Lambda alone (A is not possible). Step Functions can in theory handle workflows of up to 1 year. Inside the state machine you can call Lambda multiple times, or integrate directly with ECS tasks, Batch jobs, and so on. D is not practical because there is no way to pass state between the two Lambda functions.
+Explanation: The maximum Lambda execution time is now 30 minutes (exam items may still assume the old 15). A 40-minute job is not possible in a single Lambda invocation (A is not possible). Step Functions can in theory handle workflows of up to 1 year. Inside the state machine you can call Lambda multiple times, or integrate directly with ECS tasks, Batch jobs, and so on. D is not practical because there is no way to pass state between the two Lambda functions.
 
 ---
 

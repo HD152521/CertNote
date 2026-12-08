@@ -57,7 +57,7 @@
 | SQS/Kinesis 폴링 → 필터 → 보강 → 타겟 | EventBridge Pipes | Rule은 푸시 전용, 폴링 소스 미지원 |
 | 수백만 사용자별 cron 스케줄 | EventBridge Scheduler | CloudWatch cron은 규칙 수 한계 |
 | 단순 격리/재시작 자동 복구 | Lambda (안전망 3종 필수) | 복잡 분기엔 부적합 |
-| 분기·대기·재시도·보상 복구 | Step Functions (Saga) | Lambda는 15분·상태유실 |
+| 분기·대기·재시도·보상 복구 | Step Functions (Saga) | Lambda는 30분(시험 기준 15분) 상한·상태유실 |
 | 표준 운영 절차 + 사람 승인 게이트 | SSM Automation Runbook | aws:approve가 핵심 |
 | EC2 하부 하드웨어 장애 복구 | `StatusCheckFailed_System`→`ec2:recover` | Lambda 직접 구현은 검증 안 됨 |
 | ASG 인스턴스 자동 교체 | health-check-type ELB + Grace Period | EC2 status만으론 좀비 못 잡음 |
@@ -205,7 +205,7 @@ D) cron으로 매분 폴링하는 Lambda가 현재 복구 단계를 확인해 �
 
 **정답: B**
 
-해설: 분기·대기·재시도·보상이 얽힌 워크플로는 Step Functions가 적합하다 — 각 단계에 Retry(백오프)와 Catch(보상 트랜잭션)를 선언적으로 붙이고, 워크플로 상태를 서비스가 보존하며, 실행 이력이 시각화돼 사후 분석이 쉽다. 이는 분산 트랜잭션을 보상 가능한 단계로 쪼갠 Saga 패턴의 구현이다. 단일 Lambda(A)는 15분 제한·상태 유실·sleep 비용 문제가 있고, EventBridge 체인(C)은 분기/대기/보상 표현이 빈약하다.
+해설: 분기·대기·재시도·보상이 얽힌 워크플로는 Step Functions가 적합하다 — 각 단계에 Retry(백오프)와 Catch(보상 트랜잭션)를 선언적으로 붙이고, 워크플로 상태를 서비스가 보존하며, 실행 이력이 시각화돼 사후 분석이 쉽다. 이는 분산 트랜잭션을 보상 가능한 단계로 쪼갠 Saga 패턴의 구현이다. 단일 Lambda(A)는 실행 시간 제한(현재 30분, 시험은 15분 기준일 수 있음)·상태 유실·sleep 비용 문제가 있고, EventBridge 체인(C)은 분기/대기/보상 표현이 빈약하다.
 
 ---
 

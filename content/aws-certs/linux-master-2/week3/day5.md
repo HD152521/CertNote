@@ -10,6 +10,8 @@
 
 ## 명령어 한 장
 
+![이동, 파일 변경, 검색, 계정으로 묶은 3주차 명령어 지도](/diagrams/linux-master-2-w3-week-map.svg)
+
 ```text
   위치          pwd · cd · ls
     │

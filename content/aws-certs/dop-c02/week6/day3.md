@@ -610,7 +610,7 @@ D) CodeDeploy를 EKS와 통합하여 Blue/Green 배포
 
 **정답: B**
 
-Pull-based GitOps의 핵심 보안 원리다. CodeBuild는 애플리케이션 코드 저장소와 manifests 저장소에 접근하면 충분하다. 클러스터에 대한 쓰기 권한은 클러스터 내부의 ArgoCD가 갖는다. 외부→클러스터 방향의 자격 증명 노출이 없다.
+해설: Pull-based GitOps의 핵심 보안 원리다. CodeBuild는 애플리케이션 코드 저장소와 manifests 저장소에 접근하면 충분하다. 클러스터에 대한 쓰기 권한은 클러스터 내부의 ArgoCD가 갖는다. 외부→클러스터 방향의 자격 증명 노출이 없다.
 
 왜 다른 옵션이 틀렸는가: A는 보안 요구사항 위반. C는 Lambda도 결국 클러스터 자격 증명이 필요하다. D는 CodeDeploy가 EKS를 지원하지 않는다.
 
@@ -625,7 +625,7 @@ D) selfHeal은 노드 장애 복구, prune은 Pod 재시작
 
 **정답: B**
 
-`selfHeal`은 누군가 `kubectl edit`이나 `kubectl patch`로 직접 클러스터를 수정했을 때 ArgoCD가 자동으로 Git 상태로 되돌리는 기능이다. `prune`은 Git 저장소에서 특정 manifest 파일을 삭제했을 때, 그 파일로 생성된 K8s 리소스도 클러스터에서 삭제하는 기능이다. 두 옵션은 독립적이며 각각 활성화해야 한다.
+해설: `selfHeal`은 누군가 `kubectl edit`이나 `kubectl patch`로 직접 클러스터를 수정했을 때 ArgoCD가 자동으로 Git 상태로 되돌리는 기능이다. `prune`은 Git 저장소에서 특정 manifest 파일을 삭제했을 때, 그 파일로 생성된 K8s 리소스도 클러스터에서 삭제하는 기능이다. 두 옵션은 독립적이며 각각 활성화해야 한다.
 
 왜 다른 옵션이 틀렸는가: A는 selfHeal과 prune의 역할이 뒤바뀜. C는 완전히 다른 기능. D는 Kubernetes 자체 기능(liveness probe)과 혼동.
 
@@ -640,7 +640,7 @@ D) EC2 Instance Profile에 IAM Role 연결
 
 **정답: D**
 
-IRSA는 EC2 Instance Profile을 사용하지 않는다. IRSA의 핵심은 OIDC 연동 — EKS가 ServiceAccount 토큰을 JWT로 발급하고, Pod의 AWS SDK가 이 토큰으로 STS `AssumeRoleWithWebIdentity`를 호출한다. Instance Profile은 노드 전체에 적용되는 레거시 방식이다.
+해설: IRSA는 EC2 Instance Profile을 사용하지 않는다. IRSA의 핵심은 OIDC 연동 — EKS가 ServiceAccount 토큰을 JWT로 발급하고, Pod의 AWS SDK가 이 토큰으로 STS `AssumeRoleWithWebIdentity`를 호출한다. Instance Profile은 노드 전체에 적용되는 레거시 방식이다.
 
 왜 다른 옵션이 틀렸는가: A, B, C는 모두 IRSA의 필수 단계다. OIDC Provider 등록(A) → Trust Policy 설정(B) → SA annotation 추가(C) → Pod이 자동으로 STS AssumeRole 수행.
 
@@ -655,7 +655,7 @@ D) CA는 Spot 인스턴스를 지원하지 않음
 
 **정답: C**
 
-Karpenter의 핵심 혁신은 ASG를 우회하는 것이다. CA는 반드시 ASG를 통해 노드를 추가하므로, ASG에 사전 정의된 인스턴스 타입만 사용할 수 있다. Karpenter는 EC2 Fleet API를 직접 호출하므로 수십 가지 인스턴스 타입 중 Pending Pod의 요구사항에 가장 적합한 것을 실시간으로 선택한다. 이로 인해 프로비저닝 속도도 Karpenter가 훨씬 빠르다(분 단위 vs 초 단위).
+해설: Karpenter의 핵심 혁신은 ASG를 우회하는 것이다. CA는 반드시 ASG를 통해 노드를 추가하므로, ASG에 사전 정의된 인스턴스 타입만 사용할 수 있다. Karpenter는 EC2 Fleet API를 직접 호출하므로 수십 가지 인스턴스 타입 중 Pending Pod의 요구사항에 가장 적합한 것을 실시간으로 선택한다. 이로 인해 프로비저닝 속도도 Karpenter가 훨씬 빠르다(분 단위 vs 초 단위).
 
 왜 다른 옵션이 틀렸는가: A는 Karpenter는 EKS 전용. B는 설명이 뒤바뀜. D는 CA도 Spot ASG를 지원하지만 방식이 다름.
 
@@ -670,7 +670,7 @@ D) 클러스터의 다른 Deployment를 일시 정지
 
 **정답: B**
 
-`--atomic`은 `--wait`를 암묵적으로 포함하며, 업그레이드된 Pod이 `--timeout`(기본 5분) 내에 Ready 상태가 되지 않으면 자동으로 이전 Helm 릴리스로 롤백한다. ECS Blue/Green의 자동 롤백과 개념적으로 동일하지만 Kubernetes와 Helm의 기본 메커니즘으로 구현된다.
+해설: `--atomic`은 `--wait`를 암묵적으로 포함하며, 업그레이드된 Pod이 `--timeout`(기본 5분) 내에 Ready 상태가 되지 않으면 자동으로 이전 Helm 릴리스로 롤백한다. ECS Blue/Green의 자동 롤백과 개념적으로 동일하지만 Kubernetes와 Helm의 기본 메커니즘으로 구현된다.
 
 왜 다른 옵션이 틀렸는가: A는 Helm의 개념이 아님. C는 트랜잭션 배포는 Helm이 지원하지 않음. D는 다른 Deployment에 영향을 주지 않음.
 
@@ -685,7 +685,7 @@ D) Fargate 프로필을 사용하여 서버리스 Pod 실행
 
 **정답: B**
 
-Karpenter는 Pending Pod들을 일괄 분석하여 최소한의 노드로 모든 Pod을 스케줄할 수 있는 인스턴스 타입 조합을 찾는다. 이 스케줄링 인식(scheduling-aware) 특성이 Karpenter의 핵심이다. CA는 Pod별로 반응하지만 Karpenter는 Pending Pod 집합을 전체적으로 최적화한다.
+해설: Karpenter는 Pending Pod들을 일괄 분석하여 최소한의 노드로 모든 Pod을 스케줄할 수 있는 인스턴스 타입 조합을 찾는다. 이 스케줄링 인식(scheduling-aware) 특성이 Karpenter의 핵심이다. CA는 Pod별로 반응하지만 Karpenter는 Pending Pod 집합을 전체적으로 최적화한다.
 
 왜 다른 옵션이 틀렸는가: A는 CA의 동작 방식. C는 CA의 ASG 기반 점진적 확장. D는 Fargate는 별개의 서버리스 옵션으로 Karpenter와 무관.
 
@@ -700,7 +700,7 @@ D) 다음 정기 배포 때까지 변경이 유지됨
 
 **정답: B**
 
-`selfHeal: true`는 ArgoCD의 핵심 GitOps 기능이다. application-controller가 클러스터의 live state와 Git 상태를 비교하며(Git 저장소 폴링은 기본 120초에 최대 60초 지터가 더해져 최대 약 3분), live state가 Git과 달라지면 Git 상태로 되돌리는 sync를 실행한다(실패 시 self-heal timeout, 기본 5초 후 재시도). 운영자의 `kubectl edit` 변경은 이렇게 자동으로 복원된다. 이것이 "Git이 진실의 단일 출처"라는 GitOps 원칙의 구체적 구현이다.
+해설: `selfHeal: true`는 ArgoCD의 핵심 GitOps 기능이다. application-controller가 클러스터의 live state와 Git 상태를 비교하며(Git 저장소 폴링은 기본 120초에 최대 60초 지터가 더해져 최대 약 3분), live state가 Git과 달라지면 Git 상태로 되돌리는 sync를 실행한다(실패 시 self-heal timeout, 기본 5초 후 재시도). 운영자의 `kubectl edit` 변경은 이렇게 자동으로 복원된다. 이것이 "Git이 진실의 단일 출처"라는 GitOps 원칙의 구체적 구현이다.
 
 왜 다른 옵션이 틀렸는가: A는 Manual sync 설정에서의 Slack 알림과 혼동. C는 ArgoCD는 Git을 읽기만 하며 쓰지 않는다(Image Updater는 별도 도구). D는 selfHeal이 없을 때의 동작.
 

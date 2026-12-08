@@ -35,6 +35,8 @@ FQDN(Fully Qualified Domain Name, 정규화된 도메인 이름)은 맨 끝의 �
 
 ## 재귀 질의 vs 반복 질의 — 누가 끝까지 책임지는가
 
+![PC는 로컬 DNS에 재귀 질의를 한 번 보내고, 로컬 DNS는 루트, TLD, 권한 서버에 차례로 반복 질의한다](/diagrams/linux-master-1-w9-dns-query-chain.svg)
+
 - DNS 질의에는 **두 가지 방식**이 있고, 이 구분을 묻는다.
 
 | 구분 | 재귀 질의(Recursive) | 반복 질의(Iterative) |

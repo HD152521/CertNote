@@ -126,6 +126,8 @@ head --lines=5 a.txt     # long form + value — same meaning
 
 ## Where the Shell Looks for Commands
 
+![Command lookup order: alias, builtin, then PATH](/diagrams/linux-master-2-w3-command-lookup.svg)
+
 The reason typing just `ls` works is that the shell **searches the directories listed in the `PATH` variable from the front, one by one,** looking for an executable file with the same name.
 
 ```bash

@@ -83,6 +83,8 @@ export HISTCONTROL=ignoredups   # 연속 중복 명령은 한 번만 저장
 
 ## 작업 제어: 포그라운드, 백그라운드, 그리고 job
 
+![Ctrl-Z, bg, fg 로 오가는 포그라운드, 정지, 백그라운드 작업 상태](/diagrams/linux-master-1-w3-job-states.svg)
+
 - 명령을 실행하면 기본적으로 **포그라운드(foreground)**로 동작한다 — 끝날 때까지 셸은 다음 입력을 받지 않는다.
 - 시간이 오래 걸리는 작업은 **백그라운드(background)**로 보내 셸을 계속 쓸 수 있다.
 

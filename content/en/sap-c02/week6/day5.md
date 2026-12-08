@@ -256,7 +256,7 @@ C) App2Container (all) + DMS (DB)
 D) Refactor Spaces (all) + Babelfish (DB)
 
 **Answer: B**
-700 app servers = Rehost → MGN (block-level replication, no code change). 100 Oracle DB → Aurora PG = Replatform → DMS (data replication) + SCT (heterogeneous schema and PL/SQL conversion). A: Oracle license cost continues, no TCO improvement. C: A2C targets apps only, DB servers unsuitable. D: Refactor Spaces is monolith→microservices tool; Babelfish is SQL Server compatible (Oracle unsupported).
+Explanation: 700 app servers = Rehost → MGN (block-level replication, no code change). 100 Oracle DB → Aurora PG = Replatform → DMS (data replication) + SCT (heterogeneous schema and PL/SQL conversion). A: Oracle license cost continues, no TCO improvement. C: A2C targets apps only, DB servers unsuitable. D: Refactor Spaces is monolith→microservices tool; Babelfish is SQL Server compatible (Oracle unsupported).
 
 ---
 
@@ -268,7 +268,7 @@ C) Retire (decommission)
 D) Repurchase (SaaS conversion)
 
 **Answer: C**
-"Unused systems" = Retire. ADS found CPU < 3% + no traffic + 2-year no login means systems effectively abandoned. Transferring unused systems to cloud wastes cost. Retain needs explicit reasons (regulation, dependency, no migration ROI). Simple abandonment = Retire. Pre-migration Retire judgment reduces transfer targets to 2,500—itself cost optimization.
+Explanation: "Unused systems" = Retire. ADS found CPU < 3% + no traffic + 2-year no login means systems effectively abandoned. Transferring unused systems to cloud wastes cost. Retain needs explicit reasons (regulation, dependency, no migration ROI). Simple abandonment = Retire. Pre-migration Retire judgment reduces transfer targets to 2,500—itself cost optimization.
 
 ---
 
@@ -280,7 +280,7 @@ C) Aurora PostgreSQL Babelfish (DB) + MGN (app EC2)
 D) DMS+SCT (DB) + Refactor Spaces (app)
 
 **Answer: C**
-Minimal code change + SQL Server license removal = Babelfish. .NET app connecting via SQL Server driver to Babelfish runs T-SQL as-is. App servers → MGN for EC2 Rehost (no code change). A: Porting Assistant → .NET Core porting requires code modification (low dev resource condition unmet). B: SQL Server license continues (goal unmet). D: SCT conversion effort + Refactor Spaces development cost incurred.
+Explanation: Minimal code change + SQL Server license removal = Babelfish. .NET app connecting via SQL Server driver to Babelfish runs T-SQL as-is. App servers → MGN for EC2 Rehost (no code change). A: Porting Assistant → .NET Core porting requires code modification (low dev resource condition unmet). B: SQL Server license continues (goal unmet). D: SCT conversion effort + Refactor Spaces development cost incurred.
 
 ---
 
@@ -292,7 +292,7 @@ C) AWS Pricing Calculator + Compute Optimizer
 D) AWS Budgets + AWS Config
 
 **Answer: B**
-5-year TCO comparison = Migration Evaluator. Analyzes current on-premises cost, calculates expected AWS post-migration cost, presents 5-year savings. Per-server 7R auto-recommendation = Migration Hub Strategy Recommendations. Based on ADS data, auto-recommends Retire/Retain/Rehost/Replatform per server. Cost Explorer analyzes already-AWS spending; Trusted Advisor recommends operating environments—both differ from migration Assess phase.
+Explanation: 5-year TCO comparison = Migration Evaluator. Analyzes current on-premises cost, calculates expected AWS post-migration cost, presents 5-year savings. Per-server 7R auto-recommendation = Migration Hub Strategy Recommendations. Based on ADS data, auto-recommends Retire/Retain/Rehost/Replatform per server. Cost Explorer analyzes already-AWS spending; Trusted Advisor recommends operating environments—both differ from migration Assess phase.
 
 ---
 
@@ -304,7 +304,7 @@ C) Immediately Refactor all 500 VMs to Lambda + DynamoDB serverless redesign
 D) Keep VMC, only Compute Optimizer Right-Sizing to review cost
 
 **Answer: B**
-Relocate → Rehost is natural cloud journey next step. VMC is intermediate stage for rapid on-premises VMware transfer to AWS. EC2 native transfer removes VMware license. MGN installs agents on VMs running atop VMC and operates. C: Immediate Refactor requires massive development cost/time, unsuitable as "next step."
+Explanation: Relocate → Rehost is natural cloud journey next step. VMC is intermediate stage for rapid on-premises VMware transfer to AWS. EC2 native transfer removes VMware license. MGN installs agents on VMs running atop VMC and operates. C: Immediate Refactor requires massive development cost/time, unsuitable as "next step."
 
 ---
 
@@ -316,7 +316,7 @@ C) Amazon API Gateway (manual setup)
 D) AWS Cloud Map
 
 **Answer: B**
-Strangler Fig pattern + gradual monolith-to-microservice traffic transition = Refactor Spaces. Register new order service URL in Refactor Spaces, auto-configures API Gateway and VPC links. Adjust traffic ratio (e.g., 10% → 50% → 100%) from console. App Mesh: microservices environment service-to-service traffic management; Cloud Map: service registration/discovery.
+Explanation: Strangler Fig pattern + gradual monolith-to-microservice traffic transition = Refactor Spaces. Register new order service URL in Refactor Spaces, auto-configures API Gateway and VPC links. Adjust traffic ratio (e.g., 10% → 50% → 100%) from console. App Mesh: microservices environment service-to-service traffic management; Cloud Map: service registration/discovery.
 
 ---
 
@@ -328,7 +328,7 @@ C) ADS Discovery Agent (install per VM)
 D) AWS Systems Manager Inventory
 
 **Answer: B**
-VMware vCenter + agentless + CPU/memory/network dependency = ADS Agentless Collector. Deploy virtual appliance in vCenter, collects all VMware VM metrics and TCP connections without agents at ESXi level. Fleet Advisor: DB specialized; Discovery Agent: per-VM install (agentless condition unmet); SSM Inventory: AWS EC2 only.
+Explanation: VMware vCenter + agentless + CPU/memory/network dependency = ADS Agentless Collector. Deploy virtual appliance in vCenter, collects all VMware VM metrics and TCP connections without agents at ESXi level. Fleet Advisor: DB specialized; Discovery Agent: per-VM install (agentless condition unmet); SSM Inventory: AWS EC2 only.
 
 ---
 
@@ -340,7 +340,7 @@ C) SCT only (stored procedure conversion)
 D) MGN server-as-is
 
 **Answer: B**
-MySQL → Aurora MySQL = homogeneous engine (MySQL compatible). SCT is heterogeneous engine schema and code conversion tool. Aurora MySQL compatible with MySQL 5.7/8.0, so MySQL stored procedures, triggers, views run mostly as-is. DMS Full Load + CDC only needed. D: MGN technically possible but DMS is DB migration Best Practice (transaction consistency guaranteed).
+Explanation: MySQL → Aurora MySQL = homogeneous engine (MySQL compatible). SCT is heterogeneous engine schema and code conversion tool. Aurora MySQL compatible with MySQL 5.7/8.0, so MySQL stored procedures, triggers, views run mostly as-is. DMS Full Load + CDC only needed. D: MGN technically possible but DMS is DB migration Best Practice (transaction consistency guaranteed).
 
 ---
 
@@ -352,7 +352,7 @@ C) AWS Service Catalog
 D) AWS Config + Systems Manager
 
 **Answer: B**
-Unified migration progress tracking = Migration Hub. Wave-by-wave state management and stage workflow automation (Test Launch → manual approval → Cutover → validation) = Migration Hub Orchestrator. CloudWatch: operational metric monitoring; Service Catalog: product catalog; Config+SSM: compliance and operations.
+Explanation: Unified migration progress tracking = Migration Hub. Wave-by-wave state management and stage workflow automation (Test Launch → manual approval → Cutover → validation) = Migration Hub Orchestrator. CloudWatch: operational metric monitoring; Service Catalog: product catalog; Config+SSM: compliance and operations.
 
 ---
 
@@ -364,7 +364,7 @@ C) AWS Trusted Advisor (cost category)
 D) AWS Pricing Calculator
 
 **Answer: B**
-Actual CPU/memory/network usage pattern based instance Right-Sizing recommendation = Compute Optimizer. Analyzes CloudWatch metrics for min 2 weeks, provides specific recommendations (e.g., m5.2xlarge → m5.large). Cost Explorer: cost trend analysis, not instance type recommendation. Trusted Advisor cost category: finds idle instances but Compute Optimizer more detailed type recommendation.
+Explanation: Actual CPU/memory/network usage pattern based instance Right-Sizing recommendation = Compute Optimizer. Analyzes CloudWatch metrics for min 2 weeks, provides specific recommendations (e.g., m5.2xlarge → m5.large). Cost Explorer: cost trend analysis, not instance type recommendation. Trusted Advisor cost category: finds idle instances but Compute Optimizer more detailed type recommendation.
 
 ---
 
@@ -376,7 +376,7 @@ C) AWS doesn't support on-premises as DR target; use different AWS region
 D) AWS DataSync copy EC2 EBS volume data to on-premises NFS, schedule-based periodic
 
 **Answer: B**
-DRS supports not only on-premises source case but also AWS EC2 source, on-premises (or different AWS region) as DR target reverse direction. "AWS to On-Prem DR" pattern. MGN: one-way migration tool, unsuitable for continuous DR replication. DataSync: file/object storage transfer tool, not server DR replication.
+Explanation: DRS supports not only on-premises source case but also AWS EC2 source, on-premises (or different AWS region) as DR target reverse direction. "AWS to On-Prem DR" pattern. MGN: one-way migration tool, unsuitable for continuous DR replication. DataSync: file/object storage transfer tool, not server DR replication.
 
 ---
 
@@ -388,6 +388,6 @@ C) Install Aurora on same server as Oracle for real-time replication
 D) Snowball Edge offline transfer, then switch
 
 **Answer: B**
-Minimal-downtime DB migration standard pattern: (1) SCT schema conversion, (2) DMS Full Load transfers 10TB (source continues), (3) Post-Full Load, DMS CDC continuously applies changes, (4) When lag shrinks to seconds → brief app stop → final CDC reflection → Aurora connection switch. Total downtime: minutes to tens of minutes. A: Full Load only, all source writes during 10TB transfer lost → downtime entire transfer duration (tens of hours). D: Snowball for S3 data transfer; DB unsupported.
+Explanation: Minimal-downtime DB migration standard pattern: (1) SCT schema conversion, (2) DMS Full Load transfers 10TB (source continues), (3) Post-Full Load, DMS CDC continuously applies changes, (4) When lag shrinks to seconds → brief app stop → final CDC reflection → Aurora connection switch. Total downtime: minutes to tens of minutes. A: Full Load only, all source writes during 10TB transfer lost → downtime entire transfer duration (tens of hours). D: Snowball for S3 data transfer; DB unsupported.
 
 ---

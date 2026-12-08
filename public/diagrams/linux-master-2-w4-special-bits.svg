@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 212" width="760" height="212" role="img" aria-labelledby="t d">
+<title id="t">Special permission bits</title>
+<desc id="d">SetUID, SetGID and sticky bit with their values, positions and typical examples.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="210" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">The fourth digit: special permissions sit on the x slots</text>
+<text class="t" x="380" y="52" text-anchor="middle">chmod [special][user][group][other], e.g. 4755, 2775, 1777</text>
+<rect x="20" y="66" width="232" height="80" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="136" y="95" text-anchor="middle" style="fill:#6cb6ff">SetUID = 4</text>
+<text class="m" x="136" y="112" text-anchor="middle">rwsr-xr-x</text>
+<text class="m" x="136" y="128" text-anchor="middle">run as the file owner</text>
+<text class="m" x="136" y="166" text-anchor="middle">/usr/bin/passwd</text>
+<rect x="264" y="66" width="232" height="80" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="380" y="95" text-anchor="middle" style="fill:#8ddb8c">SetGID = 2</text>
+<text class="m" x="380" y="112" text-anchor="middle">rwxrwsr-x</text>
+<text class="m" x="380" y="128" text-anchor="middle">dir: inherit the group</text>
+<text class="m" x="380" y="166" text-anchor="middle">shared project dir</text>
+<rect x="508" y="66" width="232" height="80" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="624" y="95" text-anchor="middle" style="fill:#f0a35e">Sticky = 1</text>
+<text class="m" x="624" y="112" text-anchor="middle">rwxrwxrwt</text>
+<text class="m" x="624" y="128" text-anchor="middle">dir: delete only your own</text>
+<text class="m" x="624" y="166" text-anchor="middle">/tmp</text>
+<text class="m" x="380" y="194" text-anchor="middle" style="fill:#f0a35e">Capital S or T: the special bit is set but the x underneath is missing.</text>
+</svg>

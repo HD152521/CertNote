@@ -2,7 +2,7 @@
 
 CodePipeline의 Source/Build/Test/Deploy 4종만으로 커버할 수 없는 상황이 있다. 배포 전에 외부 API를 호출해서 승인 토큰을 받아야 한다거나, 멀티 리전 배포를 순차적으로 진행하면서 각 리전에서 스모크 테스트를 통과해야 다음으로 이동해야 한다거나, 운영팀이 Slack에서 버튼을 눌러야만 프로덕션 배포가 진행되어야 한다거나. 이 확장 지점을 담당하는 것이 Invoke 카테고리(Lambda, Step Functions)와 Approval 카테고리(Manual Approval)다.
 
-이 세 가지 Action Provider는 DOP-C02에서 자주 조합 문제로 나온다. "15분이 초과하는 작업", "복잡한 조건 분기", "Slack 승인" 같은 키워드가 나오면 세 Provider 중 어느 것을 쓸지 즉각 판단할 수 있어야 한다. 그 판단 기준을 오늘 잡는다.
+이 세 가지 Action Provider는 DOP-C02에서 자주 조합 문제로 나온다. "15분이 초과하는 작업"(시험 표현. 현재 Lambda 상한은 30분), "복잡한 조건 분기", "Slack 승인" 같은 키워드가 나오면 세 Provider 중 어느 것을 쓸지 즉각 판단할 수 있어야 한다. 그 판단 기준을 오늘 잡는다.
 
 > CodePipeline의 Action Provider 확장 모델은 "Open/Closed Principle"의 서비스 레벨 구현이다. 파이프라인 자체는 수정하지 않고(Closed), 새로운 Provider를 추가함으로써 기능을 확장(Open)한다. Lambda Invoke는 이 확장의 가장 강력한 형태—임의 코드를 실행할 수 있는 탈출구(escape hatch)다. 이 설계가 CodePipeline이 수십 가지 서드파티 도구와 통합 가능한 이유이며, AWS가 모든 외부 시스템에 대한 공식 Provider를 만들 필요 없이 Lambda를 통해 "무한 확장"을 허용하는 방식이다.
 
@@ -93,7 +93,7 @@ def handler(event, context):
         )
 ```
 
-> ⚠️ **함정**: Lambda 함수가 정상적으로 실행을 마쳐도 `put_job_success_result`를 호출하지 않으면 파이프라인이 계속 "In Progress" 상태로 남는다. Lambda 자체의 실행 결과(성공/실패)와 CodePipeline에 대한 보고는 완전히 별개다. 또한 Lambda 함수 자체의 타임아웃(최대 15분)이 CodePipeline Action의 타임아웃보다 먼저 발생할 수 있다—함수가 타임아웃으로 죽으면 `put_job_failure_result`도 호출되지 않아 파이프라인이 멈춘다. 이 "이중 타임아웃 함정"은 긴 작업에 Lambda를 사용할 때 가장 자주 발생하는 문제다. 비동기 패턴을 사용하거나 Step Functions으로 전환해야 한다.
+> ⚠️ **함정**: Lambda 함수가 정상적으로 실행을 마쳐도 `put_job_success_result`를 호출하지 않으면 파이프라인이 계속 "In Progress" 상태로 남는다. Lambda 자체의 실행 결과(성공/실패)와 CodePipeline에 대한 보고는 완전히 별개다. 또한 Lambda 함수 자체의 타임아웃(최대 30분, 시험 문항은 15분 기준일 수 있음)이 CodePipeline Action의 타임아웃보다 먼저 발생할 수 있다—함수가 타임아웃으로 죽으면 `put_job_failure_result`도 호출되지 않아 파이프라인이 멈춘다. 이 "이중 타임아웃 함정"은 긴 작업에 Lambda를 사용할 때 가장 자주 발생하는 문제다. 비동기 패턴을 사용하거나 Step Functions으로 전환해야 한다.
 
 **비동기 Lambda 패턴**: 즉시 성공을 보고하고 실제 작업은 다른 비동기 시스템에서 처리하는 방식.
 
@@ -122,9 +122,9 @@ def handler(event, context):
 
 > 비동기 Lambda 패턴은 "Fire and Forget"과 "Callback" 두 가지 변형이 있다. 위 예시는 파이프라인 관점에서 "Fire and Forget"—즉시 성공을 선언하고 비동기 작업의 결과를 파이프라인에 반영하지 않는다. 만약 비동기 작업의 결과로 파이프라인을 계속/중단해야 한다면 Step Functions의 WaitForTaskToken 패턴을 사용해야 한다. 두 패턴의 선택 기준은 "비동기 작업의 실패가 파이프라인을 중단시켜야 하는가"다. 알림(Slack 메시지 발송) 같이 실패해도 배포를 계속해야 하면 Fire and Forget, 외부 승인이나 검증 같이 실패하면 배포를 중단해야 하면 WaitForTaskToken을 쓴다.
 
-## Step Functions Action: 15분 벽을 넘는 방법
+## Step Functions Action: Lambda 시간 한도를 넘는 방법
 
-Lambda의 15분 제한을 넘어서는 작업, 또는 if/else 분기, 병렬 실행, 재시도, 대기 같은 복잡한 워크플로가 필요할 때 Step Functions Action을 쓴다.
+Lambda의 30분 제한(시험 문항은 15분 기준일 수 있음)을 넘어서는 작업, 또는 if/else 분기, 병렬 실행, 재시도, 대기 같은 복잡한 워크플로가 필요할 때 Step Functions Action을 쓴다.
 
 ```json
 {
@@ -438,7 +438,7 @@ Custom Action Provider는 **Poll 기반 아키텍처**로 동작한다. Push 방
 
 | 기준 | Lambda Invoke | Step Functions Invoke |
 |------|--------------|----------------------|
-| **작업 시간** | 15분 이하 | 이론상 1년(365일) |
+| **작업 시간** | 30분 이하(시험 기준 15분) | 이론상 1년(365일) |
 | **복잡도** | 단순 선형 로직 | 분기(Choice), 병렬(Parallel), 재시도(Retry), 대기(Wait) |
 | **상태 관리** | Lambda 내부에서 직접 | State Machine이 상태 관리 |
 | **가시성** | CloudWatch Logs | Step Functions Console (시각적 실행 그래프) |
@@ -447,7 +447,7 @@ Custom Action Provider는 **Poll 기반 아키텍처**로 동작한다. Push 방
 | **인간 개입** | 어색 (별도 메커니즘 필요) | waitForTaskToken으로 자연스럽게 |
 | **외부 서비스 통합** | boto3 직접 호출 | Optimized Integrations(ECS, SQS 등 직접 통합) |
 
-선택 규칙: **15분 이하 + 단순 로직 → Lambda. 그 외 → Step Functions.**
+선택 규칙: **30분(시험 기준 15분) 이하 + 단순 로직 → Lambda. 그 외 → Step Functions.**
 
 > Lyft의 배포 플랫폼 아키텍처. Lyft는 수백 개의 마이크로서비스를 하루에 수백 번 배포하면서 "자동화 + 사람 판단의 조화"를 핵심 원칙으로 삼았다. Lambda로 자동 스모크 테스트를 실행하고, Step Functions로 카나리 트래픽을 점진적으로 올리며, Manual Approval은 "10% 이상 에러율 상승" 같은 자동 감지가 불가한 비즈니스 이벤트에만 제한적으로 사용했다. "사람이 게이트가 되는 것은 자동화가 판단할 수 없을 때만"이라는 원칙이 DOP-C02 시험 시나리오의 답 선택 기준과 정확히 일치한다. Lyft의 배포 속도는 이 자동화 덕분에 40% 향상됐고, 배포 관련 장애는 60% 감소했다.
 
@@ -480,9 +480,9 @@ EventBridge → Lambda → Datadog (배포 마커 기록)
 
 ## 정리
 
-Lambda Invoke Action은 임의 코드를 파이프라인에 통합하는 탈출구다. 단, `put_job_success/failure_result` 호출이 필수이고 15분 한도가 있다. Step Functions Invoke Action은 이 한도를 넘어서는 복잡한 워크플로, Saga 패턴, 외부 이벤트 대기(WaitForTaskToken)에 사용된다. Manual Approval은 자동화가 판단할 수 없는 비즈니스 결정을 파이프라인에 통합하며, SNS → Chatbot → Slack 체인으로 Slack 직접 승인이 가능하다. EventBridge는 파이프라인 이벤트를 외부 시스템(PagerDuty, Jira, Datadog)에 연결하는 범용 라우터다.
+Lambda Invoke Action은 임의 코드를 파이프라인에 통합하는 탈출구다. 단, `put_job_success/failure_result` 호출이 필수이고 30분(시험 기준 15분) 한도가 있다. Step Functions Invoke Action은 이 한도를 넘어서는 복잡한 워크플로, Saga 패턴, 외부 이벤트 대기(WaitForTaskToken)에 사용된다. Manual Approval은 자동화가 판단할 수 없는 비즈니스 결정을 파이프라인에 통합하며, SNS → Chatbot → Slack 체인으로 Slack 직접 승인이 가능하다. EventBridge는 파이프라인 이벤트를 외부 시스템(PagerDuty, Jira, Datadog)에 연결하는 범용 라우터다.
 
-Custom Action Provider는 내부망 시스템처럼 외부 접근이 불가한 대상을 Poll 기반으로 통합하는 방법이다. 세 Provider의 선택 기준: Lambda(15분 이하 + 단순) → Step Functions(복잡/장기 + 자동 로직) → Manual Approval(자동화 판단 불가 + 사람 결정).
+Custom Action Provider는 내부망 시스템처럼 외부 접근이 불가한 대상을 Poll 기반으로 통합하는 방법이다. 세 Provider의 선택 기준: Lambda(30분 이하, 시험 기준 15분 + 단순) → Step Functions(복잡/장기 + 자동 로직) → Manual Approval(자동화 판단 불가 + 사람 결정).
 
 ---
 
@@ -508,7 +508,7 @@ C) Manual Approval Action으로 사람이 롤백 결정
 D) CodeDeploy의 자동 롤백  
 
 **정답: B**  
-해설: 멀티 리전 배포 + 부분 실패 시 롤백은 Saga 패턴의 교과서적 사례다. Step Functions의 Parallel State + Catch 조합으로 각 리전 배포를 병렬로 진행하면서, 특정 리전이 실패하면 이미 성공한 리전에 보상 롤백을 실행할 수 있다. Lambda(A)로도 구현할 수 있지만 15분 한도와 상태 관리 복잡성이 문제다. CodeDeploy(D)는 해당 서비스 내 롤백만 담당하고 멀티 리전 조율이 불가하다.
+해설: 멀티 리전 배포 + 부분 실패 시 롤백은 Saga 패턴의 교과서적 사례다. Step Functions의 Parallel State + Catch 조합으로 각 리전 배포를 병렬로 진행하면서, 특정 리전이 실패하면 이미 성공한 리전에 보상 롤백을 실행할 수 있다. Lambda(A)로도 구현할 수 있지만 실행 시간 한도(현재 30분, 시험은 15분 기준일 수 있음)와 상태 관리 복잡성이 문제다. CodeDeploy(D)는 해당 서비스 내 롤백만 담당하고 멀티 리전 조율이 불가하다.
 
 ---
 
@@ -524,15 +524,15 @@ D) Step Functions waitForTaskToken으로 Slack 봇 연결
 
 ---
 
-**문제 4.** Lambda Invoke Action에서 작업 시간이 20분 필요하다. 어떻게 처리해야 하는가?
+**문제 4.** Lambda Invoke Action에서 작업 시간이 40분 필요하다. 어떻게 처리해야 하는가?
 
-A) Lambda timeout을 20분으로 설정한다  
-B) Step Functions Action으로 변경하고 State Machine 안에서 Lambda 호출  
+A) Lambda timeout을 40분으로 설정한다  
+B) Step Functions Action으로 변경하고 State Machine 안에서 작업을 나눠 Lambda 호출  
 C) CodeBuild Action으로 변경  
 D) 두 개의 Lambda Invoke Action으로 분리  
 
 **정답: B**  
-해설: Lambda의 최대 실행 시간은 15분이다. 20분 작업은 Lambda 단독으로 불가능하다(A는 불가). Step Functions는 이론상 최대 1년의 워크플로를 처리할 수 있다. State Machine 안에서 Lambda를 여러 번 호출하거나, ECS Task, Batch Job 등을 직접 통합할 수 있다. D는 두 Lambda 사이에 상태를 전달하는 방법이 없어서 실용적이지 않다.
+해설: Lambda의 최대 실행 시간은 현재 30분이다(시험 문항은 옛 값 15분 기준일 수 있다). 40분 작업은 단일 Lambda 호출로 불가능하다(A는 불가). Step Functions는 이론상 최대 1년의 워크플로를 처리할 수 있다. State Machine 안에서 Lambda를 여러 번 호출하거나, ECS Task, Batch Job 등을 직접 통합할 수 있다. D는 두 Lambda 사이에 상태를 전달하는 방법이 없어서 실용적이지 않다.
 
 ---
 

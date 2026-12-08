@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="w1-week-map-t w1-week-map-d">
+<title id="w1-week-map-t">Week 1 map: from power-on to files</title>
+<desc id="w1-week-map-d">Boot flow from firmware to shell, with licenses and distributions underneath and the file hierarchy with inodes on top.</desc>
+<defs><marker id="w1-week-map-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w1-week-map-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="b" x="20" y="34" width="128" height="52" stroke="#6cb6ff"/>
+<text class="t" x="84" y="56">firmware</text>
+<text class="m" x="84" y="74">D3</text>
+<path class="a" d="M150 60 L166 60"/>
+<rect class="b" x="168" y="34" width="128" height="52" stroke="#6cb6ff"/>
+<text class="t" x="232" y="56">GRUB2</text>
+<text class="m" x="232" y="74">D3</text>
+<path class="a" d="M298 60 L314 60"/>
+<rect class="b" x="316" y="34" width="128" height="52" stroke="#6cb6ff"/>
+<text class="t" x="380" y="56">kernel</text>
+<text class="m" x="380" y="74">D1 D3</text>
+<path class="a" d="M446 60 L462 60"/>
+<rect class="b" x="464" y="34" width="128" height="52" stroke="#6cb6ff"/>
+<text class="t" x="528" y="56">systemd</text>
+<text class="m" x="528" y="74">D3</text>
+<path class="a" d="M594 60 L610 60"/>
+<rect class="b" x="612" y="34" width="128" height="52" stroke="#8ddb8c"/>
+<text class="t" x="676" y="56">shell</text>
+<text class="m" x="676" y="74">D1</text>
+<rect class="b" x="20" y="108" width="232" height="56" stroke="#dcbdfb"/>
+<text class="t" x="136" y="132">disk layout (D3)</text>
+<text class="m" x="136" y="150">partitions: MBR / GPT</text>
+<rect class="b" x="264" y="108" width="232" height="56" stroke="#f0a35e"/>
+<text class="t" x="380" y="132">inside the kernel (D1)</text>
+<text class="m" x="380" y="150">Ring 0, system call, LKM</text>
+<rect class="b" x="508" y="108" width="232" height="56" stroke="#8ddb8c"/>
+<text class="t" x="624" y="132">run a command (D1)</text>
+<text class="m" x="624" y="150">fork - exec - wait</text>
+<rect class="b" x="20" y="180" width="354" height="52" stroke="#768390"/>
+<text class="t" x="197" y="202">FHS single tree, file types, inode, links (D4)</text>
+<text class="m" x="197" y="220">everything is a file</text>
+<rect class="b" x="386" y="180" width="354" height="52" stroke="#768390"/>
+<text class="t" x="563" y="202">GPL / BSD licenses, distro families (D2)</text>
+<text class="m" x="563" y="220">rpm + dnf, deb + apt, SUSE zypper</text>
+</svg>

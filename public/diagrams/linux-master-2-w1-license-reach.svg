@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 294" width="760" height="294" role="img" aria-labelledby="t d">
+<title id="t">License reach</title>
+<desc id="d">AGPL, GPL, LGPL, MPL, Apache and BSD/MIT compared by what source must be disclosed.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="292" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">How far does the source-disclosure duty reach?</text>
+<rect x="20" y="44" width="126" height="26" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="83" y="61" text-anchor="middle" style="fill:#6cb6ff">License</text>
+<rect x="150" y="44" width="216" height="26" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="258" y="61" text-anchor="middle" style="fill:#6cb6ff">Family</text>
+<rect x="370" y="44" width="366" height="26" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="553" y="61" text-anchor="middle" style="fill:#6cb6ff">What must stay open</text>
+<rect x="20" y="74" width="126" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="83" y="91" text-anchor="middle">AGPL</text>
+<rect x="150" y="74" width="216" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="258" y="91" text-anchor="middle">copyleft (network)</text>
+<rect x="370" y="74" width="366" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="553" y="91" text-anchor="middle">modified source, even for network-only use</text>
+<rect x="20" y="104" width="126" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="83" y="121" text-anchor="middle">GPL v2 / v3</text>
+<rect x="150" y="104" width="216" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="258" y="121" text-anchor="middle">strong copyleft</text>
+<rect x="370" y="104" width="366" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="553" y="121" text-anchor="middle">the whole combined work</text>
+<rect x="20" y="134" width="126" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="83" y="151" text-anchor="middle">LGPL</text>
+<rect x="150" y="134" width="216" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="258" y="151" text-anchor="middle">weak copyleft (library)</text>
+<rect x="370" y="134" width="366" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="553" y="151" text-anchor="middle">library changes, not code that only links</text>
+<rect x="20" y="164" width="126" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="83" y="181" text-anchor="middle">MPL</text>
+<rect x="150" y="164" width="216" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="258" y="181" text-anchor="middle">weak copyleft (file)</text>
+<rect x="370" y="164" width="366" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="553" y="181" text-anchor="middle">only the modified files</text>
+<rect x="20" y="194" width="126" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="83" y="211" text-anchor="middle">Apache 2.0</text>
+<rect x="150" y="194" width="216" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="258" y="211" text-anchor="middle">permissive + patent grant</text>
+<rect x="370" y="194" width="366" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="553" y="211" text-anchor="middle">nothing: keep notices</text>
+<rect x="20" y="224" width="126" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="83" y="241" text-anchor="middle">BSD / MIT</text>
+<rect x="150" y="224" width="216" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="258" y="241" text-anchor="middle">permissive</text>
+<rect x="370" y="224" width="366" height="26" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="553" y="241" text-anchor="middle">nothing: keep notices</text>
+<text class="m" x="380" y="276" text-anchor="middle">GPL / LGPL / MPL duties start when you distribute; AGPL also covers network service.</text>
+</svg>

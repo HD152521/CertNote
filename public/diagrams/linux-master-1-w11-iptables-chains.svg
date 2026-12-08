@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="lm1w11d3-t lm1w11d3-d">
+<title id="lm1w11d3-t">iptables filter chains and rule matching</title>
+<desc id="lm1w11d3-d">Incoming packets are routed to INPUT if destined for this host or FORWARD if passing through; locally generated packets use OUTPUT. Rules are checked top to bottom and the chain policy applies when none match.</desc>
+<defs><marker id="lm1w11d3-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w11d3-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lm1w11d3-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="338" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="16" y="46" width="100" height="40" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="66" y="70.5">packet in</text>
+<rect x="160" y="46" width="120" height="40" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="220" y="62">routing</text><text class="m" x="220" y="79">for me?</text>
+<path d="M116 66L158 66" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d3-n)"/>
+<rect x="330" y="20" width="110" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="385" y="43.5">INPUT</text>
+<rect x="480" y="20" width="130" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="545" y="43.5">local process</text>
+<rect x="646" y="20" width="96" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="694" y="43.5">OUTPUT</text>
+<path d="M280 58L328 40" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w11d3-b)"/>
+<text class="m" x="300" y="36">yes</text>
+<path d="M440 39L478 39" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d3-n)"/>
+<path d="M610 39L644 39" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d3-n)"/>
+<rect x="330" y="92" width="110" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="385" y="115.5">FORWARD</text>
+<path d="M280 76L328 108" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w11d3-o)"/>
+<text class="m" x="298" y="108">no</text>
+<rect x="646" y="92" width="96" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="694" y="115.5">packet out</text>
+<path d="M440 111L644 111" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w11d3-o)"/>
+<path d="M694 58L694 90" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w11d3-b)"/>
+<text class="t" x="24" y="162" style="text-anchor:start">inside one chain: first matching terminating rule wins</text>
+<rect x="24" y="176" width="330" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="189" y="198.5">1  --dport 22 -j ACCEPT</text>
+<rect x="24" y="220" width="330" height="36" rx="6" fill="#2d333b" stroke="#f47067" stroke-width="1.5"/><text class="t" x="189" y="242.5">2  -s 192.168.1.50 -j DROP</text>
+<rect x="24" y="264" width="330" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="189" y="286.5">no match -&gt; policy (-P INPUT DROP)</text>
+<path d="M368 180L368 296" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d3-n)"/>
+<text class="c" x="390" y="196" style="text-anchor:start">-I inserts at the top</text>
+<text class="c" x="390" y="220" style="text-anchor:start">-A appends at the bottom</text>
+<text class="m" x="390" y="256" style="text-anchor:start">LOG is not terminating: it continues</text>
+<text class="m" x="390" y="284" style="text-anchor:start;fill:#f0a35e">allow SSH before setting policy DROP</text>
+</svg>

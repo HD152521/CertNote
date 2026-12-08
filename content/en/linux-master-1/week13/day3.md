@@ -189,7 +189,7 @@ fi
 - The key here is getting the following combination exactly right.
 - `-z` (empty argument check), `! -d` (directory does not exist), `$(date +%Y%m%d)` (command substitution), `$?` (confirm tar succeeded), `tar czf` (c create, z gzip, f file).
 
-In `[ -z "$SRC" ]`, if you do not wrap the variable in `"double quotes"`, an empty argument turns it into `[ -z ]` and causes a syntax error. Always protect variables with quotes.
+In `[ -z "$SRC" ]`, if you do not wrap the variable in `"double quotes"`, a value containing spaces is split into words and causes errors such as `[: too many arguments` or `binary operator expected`. An empty value turns it into `[ -z ]`, which is not an error and is true only by coincidence, while `[ -n $SRC ]` in the same situation is true even though the value is empty. Always protect variables with quotes.
 
 ## Practical Example 2: Creating Users in Bulk
 
@@ -221,6 +221,8 @@ done < "$USERLIST"                              # File as input
 **Reading a file line by line**: `while read line; do ... done < file`. The redirection `< file` attaches after `done`, which is easy to make a blank on the exam.
 
 ## Practical Example 3: Log Parsing
+
+![Sort to group equal values, uniq -c to count them, sort -rn to order by count](/diagrams/linux-master-1-w13-frequency-pipeline.svg)
 
 - This is the pattern of counting specific patterns in a log.
 - Combining with text processing tools is the key.

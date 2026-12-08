@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="lm1w12d4-t lm1w12d4-d">
+<title id="lm1w12d4-t">Shell job control states</title>
+<desc id="lm1w12d4-d">A command starts in the foreground or, with an ampersand, in the background. Ctrl+Z stops a foreground job; bg resumes it in the background and fg brings it to the foreground. Ctrl+C or kill ends it.</desc>
+<defs><marker id="lm1w12d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w12d4-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="lm1w12d4-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lm1w12d4-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="40" y="56" width="180" height="50" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="130" y="77">Foreground</text><text class="m" x="130" y="94">running</text>
+<rect x="540" y="56" width="180" height="50" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="630" y="77">Background</text><text class="m" x="630" y="94">running</text>
+<rect x="290" y="176" width="180" height="50" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="380" y="197">Stopped</text><text class="m" x="380" y="214">suspended</text>
+<path d="M540 70L222 70" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w12d4-g)"/>
+<text class="c" x="380" y="62">fg %1</text>
+<path d="M140 106L288 190" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w12d4-o)"/>
+<text class="c" x="170" y="158">Ctrl+Z</text>
+<path d="M330 176L220 110" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w12d4-b)"/>
+<text class="c" x="312" y="130">fg %1</text>
+<path d="M470 190L620 108" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w12d4-g)"/>
+<text class="c" x="580" y="158">bg %1</text>
+<text class="c" x="130" y="32">command</text>
+<path d="M130 38L130 54" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w12d4-n)"/>
+<text class="c" x="630" y="32">command &amp;</text>
+<path d="M630 38L630 54" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w12d4-n)"/>
+<text class="m" x="380" y="250">Ctrl+C ends a foreground job; kill %1 ends any job; jobs lists them</text>
+<text class="m" x="380" y="272">nohup command &amp; keeps running after logout</text>
+</svg>

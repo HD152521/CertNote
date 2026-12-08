@@ -40,7 +40,7 @@ Q5. Cost optimization
      └─ ARM compatible → Graviton +20% savings
 
 Q6. Service-to-service communication
-     ├─ Full mesh (mTLS, canary) → App Mesh
+     ├─ Full mesh (mTLS, route weights) → App Mesh (exam basis; support ended 2026-09-30)
      ├─ Lightweight mesh for ECS → Service Connect
      └─ Discovery only → Cloud Map
 ```
@@ -133,7 +133,7 @@ C) Cloud Map + manual client LB
 D) ALB per Service
 
 **Answer: B**
-Explanation: Service Connect provides automatic Envoy injection, automatic Cloud Map registration, retries, and metrics by default through one block of ECS Service options. A is a full mesh with a larger operational burden. C makes every integration manual. D means 30 ALBs for 30 services, with a large cost and operational burden. Branch: if weighted canary, mTLS, and circuit breakers are needed, App Mesh is the answer.
+Explanation: Service Connect provides automatic Envoy injection, automatic Cloud Map registration, retries, and metrics by default through one block of ECS Service options. A is a full mesh with a larger operational burden. C makes every integration manual. D means 30 ALBs for 30 services, with a large cost and operational burden. Branch: if declared route weights, mTLS, and circuit breaker policies are needed, App Mesh is the answer on the exam (App Mesh support ended 2026-09-30; Service Connect also supports ECS built-in canary, linear, and blue/green deployments).
 
 ---
 
@@ -272,7 +272,7 @@ Containers are the core tool of Replatform and Refactor. Wrapping a monolithic .
 | **Cluster Autoscaler** vs **Karpenter** | "Simple ASG" → CA, "Fast, consolidation, automatic Spot" → Karpenter |
 | **IRSA** vs **Pod Identity** | "OIDC standard, multi-cloud" → IRSA, "Reuse across multiple clusters" → Pod Identity |
 | **Cloud Map** vs **Service Connect** | "Discovery only" → Cloud Map, "ECS + Envoy, metrics" → Service Connect |
-| **Service Connect** vs **App Mesh** | "Lightweight" → Service Connect, "mTLS, canary, circuit breaker" → App Mesh |
+| **Service Connect** vs **App Mesh** | "Lightweight" → Service Connect, "mTLS, canary, circuit breaker" → App Mesh (exam basis; App Mesh support ended 2026-09-30, and Service Connect also offers ECS built-in canary and outlier detection) |
 | **App Runner** vs **ECS Fargate** | "PaaS, zero operations" → App Runner, "Fine-grained control, mesh" → ECS Fargate |
 | **ECS Anywhere** vs **EKS Anywhere** | "Control plane in AWS" → ECS Anywhere, "Control plane on-premises, air-gapped" → EKS Anywhere |
 | **EC2 Instance SP** vs **Compute SP** | "Maximum discount, EC2 only" → EC2 SP, "Flexibility, multiple services" → Compute SP |

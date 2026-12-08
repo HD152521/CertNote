@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="lm1w8d5-t lm1w8d5-d">
+<title id="lm1w8d5-t">Week 8 map: layer, address, device, protocol, tool</title>
+<desc id="lm1w8d5-d">Layer 7 application uses dig; layer 4 transport uses ports and ss; layer 3 uses IP, routers and ping; layer 2 uses MAC, switches and arp; layer 1 uses cables and hubs.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="85" y="28">layer</text>
+<text class="t" x="232" y="28">address / unit</text>
+<text class="t" x="379" y="28">device</text>
+<text class="t" x="526" y="28">protocol</text>
+<text class="t" x="673" y="28">tool</text>
+<rect x="16" y="40" width="140" height="38" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="86" y="63.5">7 Application</text>
+<rect x="163" y="40" width="140" height="38" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="233" y="63.5">data</text>
+<rect x="310" y="40" width="140" height="38" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="380" y="63.5">L7 switch</text>
+<rect x="457" y="40" width="140" height="38" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="527" y="63.5">HTTP DNS DHCP</text>
+<rect x="604" y="40" width="140" height="38" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="674" y="63.5">dig, nslookup</text>
+<rect x="16" y="86" width="140" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="86" y="109.5">4 Transport</text>
+<rect x="163" y="86" width="140" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="233" y="109.5">port / segment</text>
+<rect x="310" y="86" width="140" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="380" y="109.5">L4 switch</text>
+<rect x="457" y="86" width="140" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="527" y="109.5">TCP, UDP</text>
+<rect x="604" y="86" width="140" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="674" y="109.5">ss, netstat</text>
+<rect x="16" y="132" width="140" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="86" y="155.5">3 Network</text>
+<rect x="163" y="132" width="140" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="233" y="155.5">IP / packet</text>
+<rect x="310" y="132" width="140" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="380" y="155.5">router</text>
+<rect x="457" y="132" width="140" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="527" y="155.5">IP, ICMP</text>
+<rect x="604" y="132" width="140" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="674" y="155.5">ping, traceroute</text>
+<rect x="16" y="178" width="140" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="86" y="201.5">2 Data link</text>
+<rect x="163" y="178" width="140" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="233" y="201.5">MAC / frame</text>
+<rect x="310" y="178" width="140" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="380" y="201.5">switch, bridge</text>
+<rect x="457" y="178" width="140" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="527" y="201.5">Ethernet, ARP</text>
+<rect x="604" y="178" width="140" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="674" y="201.5">arp, ip neigh</text>
+<rect x="16" y="224" width="140" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="86" y="247.5">1 Physical</text>
+<rect x="163" y="224" width="140" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="233" y="247.5">bit</text>
+<rect x="310" y="224" width="140" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="380" y="247.5">hub, repeater</text>
+<rect x="457" y="224" width="140" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="527" y="247.5">-</text>
+<rect x="604" y="224" width="140" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="674" y="247.5">cable, link LED</text>
+<text class="m" x="380" y="282">ask &quot;which layer?&quot; first and the tool follows</text>
+</svg>

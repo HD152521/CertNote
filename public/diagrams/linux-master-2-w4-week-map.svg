@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t d">
+<title id="t">Week 4 permission map</title>
+<desc id="d">Decide the permission column, the target type and deletion rules, plus the commands of the week.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 4 map: can this user do it?</text>
+<rect x="20" y="44" width="224" height="66" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="132" y="66" text-anchor="middle" style="fill:#6cb6ff">Which column?</text>
+<text class="m" x="132" y="83" text-anchor="middle">owner, group, other</text>
+<text class="m" x="132" y="99" text-anchor="middle">only one applies</text>
+<path d="M244 77L268 77" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="268" y="44" width="224" height="66" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="380" y="66" text-anchor="middle" style="fill:#8ddb8c">File or directory?</text>
+<text class="m" x="380" y="83" text-anchor="middle">dir x = enter</text>
+<text class="m" x="380" y="99" text-anchor="middle">dir w = add/remove</text>
+<path d="M492 77L516 77" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="516" y="44" width="224" height="66" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="628" y="66" text-anchor="middle" style="fill:#f0a35e">Deleting?</text>
+<text class="m" x="628" y="83" text-anchor="middle">parent dir w + x</text>
+<text class="m" x="628" y="99" text-anchor="middle">sticky: owners only</text>
+<rect x="20" y="126" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="152" text-anchor="middle" style="fill:#6cb6ff">change</text>
+<rect x="168" y="126" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="144" text-anchor="middle">chmod</text>
+<text class="m" x="260" y="161" text-anchor="middle">owner or root</text>
+<rect x="361" y="126" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="144" text-anchor="middle">chown</text>
+<text class="m" x="453" y="161" text-anchor="middle">owner change: root</text>
+<rect x="554" y="126" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="144" text-anchor="middle">umask</text>
+<text class="m" x="646" y="161" text-anchor="middle">file 666, dir 777</text>
+<rect x="20" y="178" width="140" height="42" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="90" y="204" text-anchor="middle" style="fill:#f0a35e">special</text>
+<rect x="168" y="178" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="196" text-anchor="middle">SetUID 4</text>
+<text class="m" x="260" y="213" text-anchor="middle">passwd</text>
+<rect x="361" y="178" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="196" text-anchor="middle">SetGID 2</text>
+<text class="m" x="453" y="213" text-anchor="middle">team dir</text>
+<rect x="554" y="178" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="196" text-anchor="middle">Sticky 1</text>
+<text class="m" x="646" y="213" text-anchor="middle">/tmp</text>
+<rect x="20" y="230" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="256" text-anchor="middle" style="fill:#8ddb8c">file systems</text>
+<rect x="168" y="230" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="248" text-anchor="middle">mount / umount</text>
+<text class="m" x="260" y="265" text-anchor="middle">/etc/fstab</text>
+<rect x="361" y="230" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="248" text-anchor="middle">df</text>
+<text class="m" x="453" y="265" text-anchor="middle">per file system</text>
+<rect x="554" y="230" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="248" text-anchor="middle">du</text>
+<text class="m" x="646" y="265" text-anchor="middle">per path</text>
+</svg>

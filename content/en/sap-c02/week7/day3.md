@@ -205,7 +205,7 @@ Placing identical workload among three compute options is SAP's canonical scenar
 - Variable + Spiky + 5min+ = Fargate
 - 100ms-5min events = Lambda (max 10GB memory)
 
-Lambda since 2020 supports 10GB memory, 6 vCPU, 15-minute execution, replacing some Fargate. Back-office APIs requiring connection pools still favor Fargate.
+Lambda since 2020 supports 10GB memory and 6 vCPU, and its execution limit is now 30 minutes (long 15 minutes, which exam questions may still assume), so it can replace some Fargate. Back-office APIs requiring connection pools still favor Fargate.
 
 > 📚 **Case Study**: 2023, a log analysis company moved some batch jobs from Fargate to Lambda. Job duration: 3min average; frequency: 200/hour; memory: 4GB. Fargate: 2 Tasks always-on, idle costs high. Lambda: billed only for execution, slashing monthly cost ~60%. Tradeoff: Lambda cold-start (VPC connection 1-2s) acceptable.
 
@@ -260,9 +260,7 @@ C) Compute Savings Plans commitment for 5 Tasks + Capacity Provider (base=2 FARG
 D) EC2 Launch Type + Reserved Instance
 
 **Answer: C**
-A SaaS operates back-office API on ECS Fargate. Average traffic needs 5 Tasks; marketing campaigns spike to 30. 1-year commitment possible; some reclamation tolerable. Cost-optimal config?
-
-Two traffic profiles (stable 5-baseline + variable spike) matched with two discount levers: SP anchors stable portion, Spot handles variable. base=2 On-Demand ensures minimum availability on Spot reclamation. A: EC2 Instance SP doesn't apply to Fargate. B: All Spot risks simultaneous reclamation outage. D: EC2 RI inefficient against spike variability. Trap: "Can't use Spot and SP together" is false—different resources, so naturally coexist.
+Explanation: Two traffic profiles (stable 5-baseline + variable spike) matched with two discount levers: SP anchors stable portion, Spot handles variable. base=2 On-Demand ensures minimum availability on Spot reclamation. A: EC2 Instance SP doesn't apply to Fargate. B: All Spot risks simultaneous reclamation outage. D: EC2 RI inefficient against spike variability. Trap: "Can't use Spot and SP together" is false—different resources, so naturally coexist.
 
 ---
 
@@ -274,9 +272,7 @@ C) Fargate does not support memory of 8 GB or more
 D) The Task Role is not set
 
 **Answer: B**
-Fargate Task Definition setting cpu=512 (0.5 vCPU), memory=8192 (8GB) fails registration. Root cause?
-
-Fargate's vCPU-memory matrix: 0.5 vCPU allows only 1-4GB. Need 8GB? Increase vCPU to 1 (1 vCPU + 2-8GB). Matrix stems from Fargate's underlying EC2 families' vCPU-memory ratios (1:2, 1:4, 1:8). A: Unit notation (8192 vs. 8GB) unrelated to registration failure. C: Up to 16GB supported, so false. D: Registration independent of Task Role. Trap: Attempt increasing only memory while keeping vCPU—typical wrong-answer pattern.
+Explanation: Fargate's vCPU-memory matrix: 0.5 vCPU allows only 1-4GB. Need 8GB? Increase vCPU to 1 (1 vCPU + 2-8GB). Matrix stems from Fargate's underlying EC2 families' vCPU-memory ratios (1:2, 1:4, 1:8). A: Unit notation (8192 vs. 8GB) unrelated to registration failure. C: Up to 16GB supported, so false. D: Registration independent of Task Role. Trap: Attempt increasing only memory while keeping vCPU—typical wrong-answer pattern.
 
 ---
 
@@ -288,9 +284,7 @@ C) Replicate to another Region with ECR Replication
 D) Apply Compute Savings Plans
 
 **Answer: B**
-Fargate cold-start averages 60 seconds. Image: 4GB, ML inference. Most effective startup reduction?
-
-SOCI standardizes lazy-loading for large images. Container reads only actual-need files from network; rest fetches backgrounded, reducing startup 50-80%. 4GB ML image is SOCI's sweet spot. A: Pre-sizing desired count doesn't solve cold-start (warm-up ≠ cold avoidance). C: Same-region Pull speed unaffected by replication. D: Cost discount, not speed. Trap: "Shrink image itself" is correct but impractical for ML models/libraries—SOCI more realistic.
+Explanation: SOCI standardizes lazy-loading for large images. Container reads only actual-need files from network; rest fetches backgrounded, reducing startup 50-80%. 4GB ML image is SOCI's sweet spot. A: Pre-sizing desired count doesn't solve cold-start (warm-up ≠ cold avoidance). C: Same-region Pull speed unaffected by replication. D: Cost discount, not speed. Trap: "Shrink image itself" is correct but impractical for ML models/libraries—SOCI more realistic.
 
 ---
 
@@ -302,9 +296,7 @@ C) Standard Reserved Instance
 D) Convertible Reserved Instance
 
 **Answer: B**
-Company uses EC2 and Fargate simultaneously. Needs 1-year commitment discount applying to both; discount persists during EC2-to-Fargate workload migration. Which commitment?
-
-Only Compute SP applies across EC2 + Fargate + Lambda, auto-tracking through migration. A: EC2 Instance SP (family, region fixed) excludes Fargate. C/D: RI is EC2-only, billing model (capacity reservation vs. pure discount) differs from SP. Bonus: Compute SP's auto-application requires no instance specification or modification.
+Explanation: Only Compute SP applies across EC2 + Fargate + Lambda, auto-tracking through migration. A: EC2 Instance SP (family, region fixed) excludes Fargate. C/D: RI is EC2-only, billing model (capacity reservation vs. pure discount) differs from SP. Bonus: Compute SP's auto-application requires no instance specification or modification.
 
 ---
 
@@ -316,9 +308,7 @@ C) Fargate Spot
 D) EC2 + Reserved Instance
 
 **Answer: A**
-ML inference workload: 100ms average processing, 50k/hour calls, 3GB memory. Most cost-efficient compute?
-
-Lambda's 1ms billing dominates short, frequent calls. 100ms × 50k = 5,000s/hour = 1.4 hours' billed time. Fargate (B, C): 1-minute floor + Task overhead while idle = higher cost. EC2 (D): 1 instance × 24h = always-on highest cost. Trap: 3GB within Lambda's 10GB limit. Over-limit or cold-start sensitivity shifts to Fargate. Bonus: Lambda Provisioned Concurrency nearly eliminates cold-start.
+Explanation: Lambda's 1ms billing dominates short, frequent calls. 100ms × 50k = 5,000s/hour = 1.4 hours' billed time. Fargate (B, C): 1-minute floor + Task overhead while idle = higher cost. EC2 (D): 1 instance × 24h = always-on highest cost. Trap: 3GB within Lambda's 10GB limit. Over-limit or cold-start sensitivity shifts to Fargate. Bonus: Lambda Provisioned Concurrency nearly eliminates cold-start.
 
 ---
 
@@ -330,9 +320,7 @@ C) Leave the application as is and just set a short ALB Health Check
 D) Replace Fargate Spot with Lambda
 
 **Answer: B**
-Fargate Spot Task receives SIGTERM. Standard pattern ensuring 2-minute graceful shutdown?
-
-Standard: dual config. Extend `stopTimeout` (default 30s, max 120s) letting ECS wait until SIGKILL. Application code: SIGTERM handler executing ① reject new requests ② complete in-flight responses ③ ALB Target Group deregister ④ SQS message visibility timeout reset ⑤ close DB. A: Ignores graceful shutdown entirely. C: ALB alone can't guarantee in-flight requests. D: Overkill workload replacement. Pinterest case identical.
+Explanation: Standard: dual config. Extend `stopTimeout` (default 30s, max 120s) letting ECS wait until SIGKILL. Application code: SIGTERM handler executing ① reject new requests ② complete in-flight responses ③ ALB Target Group deregister ④ SQS message visibility timeout reset ⑤ close DB. A: Ignores graceful shutdown entirely. C: ALB alone can't guarantee in-flight requests. D: Overkill workload replacement. Pinterest case identical.
 
 ---
 
@@ -344,9 +332,7 @@ C) EC2 Launch Type + Compute SP for 1 year + Bin Packing
 D) Convert to Lambda
 
 **Answer: C**
-Fargate Task: average 60% utilization, 24/7 operation. 8 Tasks always-on. 1-year commitment possible. Most cost-advantageous?
-
-60% utilization + 24/7 + steady load = EC2's domain. Bin-packing spreads multiple Tasks per node, unit cost lower; Compute SP adds 1-year commitment discount. A: Fargate ~2× pricier per vCPU than EC2; even with identical SP, EC2 wins. B: 24/7 stable load + Spot reclamation risk mismatched. D: 24/7 + 8 Tasks → Lambda conversion yields low call frequency, poor efficiency. Trap: Price-list-only view chooses "Fargate + SP" wrongly. 24/7 + high utilization = EC2 superior.
+Explanation: 60% utilization + 24/7 + steady load = EC2's domain. Bin-packing spreads multiple Tasks per node, unit cost lower; Compute SP adds 1-year commitment discount. A: Fargate ~2× pricier per vCPU than EC2; even with identical SP, EC2 wins. B: 24/7 stable load + Spot reclamation risk mismatched. D: 24/7 + 8 Tasks → Lambda conversion yields low call frequency, poor efficiency. Trap: Price-list-only view chooses "Fargate + SP" wrongly. 24/7 + high utilization = EC2 superior.
 
 ---
 

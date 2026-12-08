@@ -37,6 +37,8 @@ ls -l /dev/sda /dev/tty0 /dev/null
 
 ## udev — 동적 장치 관리
 
+![장치 연결에서 uevent, udev 규칙, /dev 장치 파일 생성까지와 b, c 장치 비교](/diagrams/linux-master-1-w7-udev-flow.svg)
+
 - `udev`(userspace /dev)는 **장치가 꽂히거나 빠질 때 `/dev` 아래 장치 파일을 자동으로 만들고 지우는** 사용자 공간 데몬이다.
 - 흐름: 커널이 새 하드웨어를 감지 → 이벤트(uevent) 발송 → udev가 규칙에 따라 장치 파일 생성 + 이름·권한·심볼릭 링크 부여.
 

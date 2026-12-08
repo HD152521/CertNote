@@ -70,13 +70,13 @@ find / -name "passwd" -type f     # 일반 파일만 (-type f)
 find /var -type d -name "log"     # 디렉터리만 (-type d)
 
 # find: 시간/크기 조건
-find /tmp -mtime +7               # 7일보다 오래 전 수정된 파일
+find /tmp -mtime +7               # 7일보다 오래 전 수정된 파일 (24시간 단위 버림 → 만 8일 이상)
 find /tmp -mtime -1               # 24시간 이내 수정된 파일
 find / -size +100M                # 100MB보다 큰 파일
 find /home -size +1G -type f      # 1GB 넘는 일반 파일
 
 # find: 권한/소유자 조건
-find / -perm 4755                 # SetUID 설정된 파일
+find / -perm -4000                # SetUID 설정된 파일 (-4000: 해당 비트 포함)
 find /home -user alice            # alice 소유 파일
 find /data -group staff           # staff 그룹 파일
 
@@ -163,6 +163,8 @@ renice -n 5 -p 1234   # 실행 중인 1234의 우선순위 변경
 ```
 
 ## 파일 명령어: ls / ln / 기타
+
+![하드 링크는 원본과 같은 inode를 가리키고, 심볼릭 링크는 별도 inode에 원본 경로를 담아 원본을 지우면 깨진다](/diagrams/linux-master-1-w12-hard-vs-symlink.svg)
 
 ```bash
 # ls: 목록 보기

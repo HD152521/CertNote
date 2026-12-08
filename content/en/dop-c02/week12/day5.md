@@ -55,7 +55,7 @@ The exam asks "which service fits this situation?" Let us sort out the confusing
 | SQS/Kinesis polling → filter → enrich → target | EventBridge Pipes | Rules are push-only and do not support polling sources |
 | Per-user cron schedules for millions of users | EventBridge Scheduler | CloudWatch cron hits the rule count limit |
 | Simple isolate/restart auto-recovery | Lambda (the 3 safety nets are mandatory) | Unsuitable for complex branching |
-| Recovery with branching, waiting, retries, and compensation | Step Functions (Saga) | Lambda has the 15-minute limit and loses state |
+| Recovery with branching, waiting, retries, and compensation | Step Functions (Saga) | Lambda has the 30-minute limit (15 on older exam items) and loses state |
 | Standard operating procedure + human approval gate | SSM Automation Runbook | aws:approve is the key |
 | Recovery from underlying EC2 hardware failure | `StatusCheckFailed_System` → `ec2:recover` | A hand-built Lambda is not verified |
 | Automatic replacement of ASG instances | health-check-type ELB + Grace Period | EC2 status alone cannot catch zombies |
@@ -203,7 +203,7 @@ D) A Lambda polling every minute by cron checks the current recovery stage and d
 
 **Answer: B**
 
-Explanation: Step Functions suits workflows where branching, waiting, retries, and compensation are intertwined: you attach Retry (backoff) and Catch (compensating transactions) declaratively to each step, the service preserves the workflow state, and the execution history is visualized, which makes post-incident analysis easy. It is an implementation of the Saga pattern, which breaks a distributed transaction into compensable steps. A single Lambda (A) has the 15-minute limit, lost state, and sleep costs, and an EventBridge chain (C) is weak at expressing branching, waiting, and compensation.
+Explanation: Step Functions suits workflows where branching, waiting, retries, and compensation are intertwined: you attach Retry (backoff) and Catch (compensating transactions) declaratively to each step, the service preserves the workflow state, and the execution history is visualized, which makes post-incident analysis easy. It is an implementation of the Saga pattern, which breaks a distributed transaction into compensable steps. A single Lambda (A) has the timeout limit (now 30 minutes; exams may still assume 15), lost state, and sleep costs, and an EventBridge chain (C) is weak at expressing branching, waiting, and compensation.
 
 ---
 

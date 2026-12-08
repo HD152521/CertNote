@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 302" width="760" height="302" role="img" aria-labelledby="t d">
+<title id="t">Bash startup files</title>
+<desc id="d">Login shells read profile files first; non-login shells start at bashrc.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="300" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Which startup files bash reads</text>
+<text class="t" x="190" y="52" text-anchor="middle" style="fill:#6cb6ff">login: console, ssh, su -</text>
+<text class="t" x="570" y="52" text-anchor="middle" style="fill:#8ddb8c">non-login: new terminal, bash</text>
+<rect x="70" y="64" width="240" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="190" y="86" text-anchor="middle" style="fill:#6cb6ff">/etc/profile</text>
+<path d="M190 98L190 116" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="70" y="116" width="240" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="190" y="138" text-anchor="middle" style="fill:#6cb6ff">~/.bash_profile</text>
+<path d="M190 150L190 168" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="70" y="168" width="240" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="190" y="190" text-anchor="middle">~/.bashrc</text>
+<path d="M190 202L190 220" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="70" y="220" width="240" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="190" y="242" text-anchor="middle">/etc/bashrc</text>
+<rect x="450" y="168" width="240" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="570" y="190" text-anchor="middle" style="fill:#8ddb8c">~/.bashrc</text>
+<path d="M570 202L570 220" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="450" y="220" width="240" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="570" y="242" text-anchor="middle">/etc/bashrc</text>
+<text class="m" x="570" y="100" text-anchor="middle">does not read /etc/profile</text>
+<text class="m" x="570" y="118" text-anchor="middle">or ~/.bash_profile</text>
+<text class="m" x="380" y="284" text-anchor="middle">No ~/.bash_profile: ~/.bash_login, then ~/.profile. A line in the profile calls .bashrc.</text>
+</svg>

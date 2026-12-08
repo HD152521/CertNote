@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="t d">
+<title id="t">Redirection order</title>
+<desc id="d">Putting 2&gt;&amp;1 after the file redirect sends both streams to the file; before it, errors stay on screen.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="234" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Redirections run left to right: 2&gt;&amp;1 copies where 1 points NOW</text>
+<text class="t" x="20" y="58" style="fill:#8ddb8c">cmd &gt; out.txt 2&gt;&amp;1</text>
+<rect x="20" y="68" width="224" height="54" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="132" y="92" text-anchor="middle">step 1</text>
+<text class="m" x="132" y="109" text-anchor="middle">1 -&gt; out.txt</text>
+<path d="M244 95L268 95" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="268" y="68" width="224" height="54" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="380" y="92" text-anchor="middle">step 2</text>
+<text class="m" x="380" y="109" text-anchor="middle">2 -&gt; same as 1: out.txt</text>
+<path d="M492 95L516 95" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="516" y="68" width="224" height="54" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="628" y="92" text-anchor="middle" style="fill:#8ddb8c">result</text>
+<text class="m" x="628" y="109" text-anchor="middle">both in out.txt</text>
+<text class="t" x="20" y="154" style="fill:#f0a35e">cmd 2&gt;&amp;1 &gt; out.txt</text>
+<rect x="20" y="164" width="224" height="54" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="132" y="188" text-anchor="middle">step 1</text>
+<text class="m" x="132" y="205" text-anchor="middle">2 -&gt; same as 1: screen</text>
+<path d="M244 191L268 191" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="268" y="164" width="224" height="54" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="380" y="188" text-anchor="middle">step 2</text>
+<text class="m" x="380" y="205" text-anchor="middle">1 -&gt; out.txt</text>
+<path d="M492 191L516 191" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="516" y="164" width="224" height="54" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="628" y="188" text-anchor="middle" style="fill:#f0a35e">result</text>
+<text class="m" x="628" y="205" text-anchor="middle">errors stay on screen</text>
+</svg>

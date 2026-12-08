@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="lm1w11d1-t lm1w11d1-d">
+<title id="lm1w11d1-t">Samba access passes two permission gates</title>
+<desc id="lm1w11d1-d">A client is authenticated with the Samba password, then must be allowed by smb.conf share settings, and also by Linux file permissions on the directory.</desc>
+<defs><marker id="lm1w11d1-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w11d1-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f47067"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="228" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="66" width="130" height="68" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="85" y="87.5">Client</text><text class="m" x="85" y="104.5">smbclient</text><text class="m" x="85" y="121.5">or Windows</text>
+<rect x="200" y="66" width="160" height="68" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="280" y="87.5">Samba login</text><text class="m" x="280" y="104.5">smbpasswd -a</text><text class="m" x="280" y="121.5">(Linux user first)</text>
+<rect x="410" y="66" width="140" height="68" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="480" y="87.5">Gate 1</text><text class="m" x="480" y="104.5">smb.conf</text><text class="m" x="480" y="121.5">valid users</text>
+<rect x="600" y="66" width="140" height="68" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="670" y="87.5">Gate 2</text><text class="m" x="670" y="104.5">chmod / chgrp</text><text class="m" x="670" y="121.5">on the directory</text>
+<path d="M150 100L198 100" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d1-n)"/>
+<path d="M360 100L408 100" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d1-n)"/>
+<path d="M550 100L598 100" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d1-n)"/>
+<text class="t" x="575" y="40">both must allow</text>
+<path d="M480 134L480 168" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w11d1-r)"/>
+<path d="M670 134L670 168" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w11d1-r)"/>
+<text class="m" x="575" y="188" style="fill:#f47067">either one denies -&gt; access denied</text>
+<text class="m" x="190" y="188">check syntax with testparm</text>
+</svg>

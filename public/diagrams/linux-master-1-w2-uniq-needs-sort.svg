@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="w2-uniq-needs-sort-t w2-uniq-needs-sort-d">
+<title id="w2-uniq-needs-sort-t">uniq removes only adjacent duplicates</title>
+<desc id="w2-uniq-needs-sort-d">Running uniq on unsorted lines a, a, b, a keeps two copies of a; sorting first groups them so only one remains.</desc>
+<defs><marker id="w2-uniq-needs-sort-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w2-uniq-needs-sort-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<text class="c" x="75" y="30">input</text>
+<rect class="b" x="30" y="42" width="90" height="28" stroke="#768390"/>
+<text class="c" x="75" y="60">a</text>
+<rect class="b" x="30" y="76" width="90" height="28" stroke="#768390"/>
+<text class="c" x="75" y="94">a</text>
+<rect class="b" x="30" y="110" width="90" height="28" stroke="#768390"/>
+<text class="c" x="75" y="128">b</text>
+<rect class="b" x="30" y="144" width="90" height="28" stroke="#768390"/>
+<text class="c" x="75" y="162">a</text>
+<text class="c" x="245" y="30">| uniq</text>
+<rect class="b" x="200" y="42" width="90" height="28" stroke="#f47067"/>
+<text class="c" x="245" y="60">a</text>
+<rect class="b" x="200" y="76" width="90" height="28" stroke="#f47067"/>
+<text class="c" x="245" y="94">b</text>
+<rect class="b" x="200" y="110" width="90" height="28" stroke="#f47067"/>
+<text class="c" x="245" y="128">a</text>
+<text class="c" x="485" y="30">| sort</text>
+<rect class="b" x="440" y="42" width="90" height="28" stroke="#6cb6ff"/>
+<text class="c" x="485" y="60">a</text>
+<rect class="b" x="440" y="76" width="90" height="28" stroke="#6cb6ff"/>
+<text class="c" x="485" y="94">a</text>
+<rect class="b" x="440" y="110" width="90" height="28" stroke="#6cb6ff"/>
+<text class="c" x="485" y="128">a</text>
+<rect class="b" x="440" y="144" width="90" height="28" stroke="#6cb6ff"/>
+<text class="c" x="485" y="162">b</text>
+<text class="c" x="655" y="30">| uniq</text>
+<rect class="b" x="610" y="42" width="90" height="28" stroke="#8ddb8c"/>
+<text class="c" x="655" y="60">a</text>
+<rect class="b" x="610" y="76" width="90" height="28" stroke="#8ddb8c"/>
+<text class="c" x="655" y="94">b</text>
+<path class="a" d="M126 90 L194 90"/>
+<path class="a" d="M536 90 L604 90"/>
+<text class="t" x="245" y="200" style="fill:#f47067">a still appears twice</text>
+<text class="t" x="605" y="200" style="fill:#8ddb8c">sort | uniq  (or sort -u)</text>
+<text class="m" x="380" y="226">uniq compares each line only with the line just before it</text>
+</svg>

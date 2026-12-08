@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="lm1w9d2-t lm1w9d2-d">
+<title id="lm1w9d2-t">DHCP DORA exchange</title>
+<desc id="lm1w9d2-d">Discover and Request are broadcast by the client, Offer and Ack come from the server. Server uses UDP 67, client UDP 68. A relay agent is needed across routers.</desc>
+<defs><marker id="lm1w9d2-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lm1w9d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="318" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="60" y="18" width="180" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="150" y="36">Client</text><text class="m" x="150" y="53">UDP 68</text>
+<rect x="520" y="18" width="180" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="610" y="36">DHCP server</text><text class="m" x="610" y="53">UDP 67</text>
+<path d="M150 62L150 262" fill="none" stroke="#768390" stroke-width="1.6"/>
+<path d="M610 62L610 262" fill="none" stroke="#768390" stroke-width="1.6"/>
+<path d="M150 92L608 92" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w9d2-b)"/>
+<text class="c" x="380" y="84">D  DISCOVER  (broadcast, source 0.0.0.0)</text>
+<path d="M610 132L152 132" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w9d2-g)"/>
+<text class="c" x="380" y="124">O  OFFER  (proposed IP)</text>
+<path d="M150 172L608 172" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w9d2-b)"/>
+<text class="c" x="380" y="164">R  REQUEST  (broadcast, names the chosen server)</text>
+<path d="M610 212L152 212" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w9d2-g)"/>
+<text class="c" x="380" y="204">A  ACK  (lease confirmed)</text>
+<rect x="60" y="232" width="180" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="150" y="251.5">IP usable (lease)</text>
+<text class="m" x="380" y="290" style="fill:#f0a35e">broadcasts stop at a router: another subnet needs a DHCP relay agent</text>
+<text class="m" x="380" y="308">no answer at all -&gt; client self-assigns 169.254.x.x</text>
+</svg>

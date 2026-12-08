@@ -37,7 +37,7 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 - **Visibility Timeout**, **Long Polling**, **DLQ + maxReceiveCount**
 - **SNS Fan-out + Message Filtering** + **FIFO Topic**(2020)
 - **Kinesis Data Streams**: 재처리·다중 consumer, **Shard + Partition Key**, **EFO**
-- **Firehose**(60~900초 buffer + Lambda 변환), **MSK**(Kafka 이식성)
+- **Firehose**(0~900초 buffer + Lambda 변환), **MSK**(Kafka 이식성)
 - **Lambda ESM**: BatchSize, **ReportBatchItemFailures** partial batch
 
 ## 결정 트리 — 시나리오 키워드 → 도구 매핑
@@ -123,7 +123,7 @@ C) Lambda chain + try/catch + DynamoDB에 단계별 상태 기록 후 환불·�
 D) EventBridge Pipes + Lambda enrichment으로 결제→재고→배송을 순차 라우팅
 
 **정답: B**
-해설: 며칠 걸릴 수 있는 워크플로우는 Express의 5분 한도 초과 → Standard. Saga 보상은 각 Task의 Catch가 별도 보상 state로 분기. 외부 webhook 대기는 `.waitForTaskToken`이 정확한 패턴(token 발급 → SNS로 알림 → webhook receiver Lambda가 `SendTaskSuccess` 호출). A는 5분 한도 초과. C는 Lambda 15분 timeout + 보상 로직이 코드에 흩어짐 + 가시성 부족. D는 1:1 라우팅이지 복잡 워크플로우가 아님. 함정: "장기 + 보상 + 외부 콜백"이면 Standard + Catch + waitForTaskToken 3-패턴.
+해설: 며칠 걸릴 수 있는 워크플로우는 Express의 5분 한도 초과 → Standard. Saga 보상은 각 Task의 Catch가 별도 보상 state로 분기. 외부 webhook 대기는 `.waitForTaskToken`이 정확한 패턴(token 발급 → SNS로 알림 → webhook receiver Lambda가 `SendTaskSuccess` 호출). A는 5분 한도 초과. C는 Lambda 실행 시간 한도(현재 30분, 시험은 15분 기준일 수 있음) + 보상 로직이 코드에 흩어짐 + 가시성 부족. D는 1:1 라우팅이지 복잡 워크플로우가 아님. 함정: "장기 + 보상 + 외부 콜백"이면 Standard + Catch + waitForTaskToken 3-패턴.
 
 ---
 
@@ -195,7 +195,7 @@ C) AWS Batch에 100만 task 제출 + Fargate Spot + array job으로 병렬 처�
 D) 오케스트레이터 Lambda가 100만 파일을 청크로 나눠 자식 Lambda를 재귀 호출
 
 **정답: B**
-해설: Distributed Map은 10,000 child execution 병렬 + S3 list/CSV/JSONL을 ItemReader로 직접 source + ResultWriter로 S3 자동 집계. Express child execution으로 비용·속도 최적화. A는 동시 40개 제한이라 100만 처리 너무 느림. C(AWS Batch)는 task당 컨테이너 부팅 비용이 5~30초 짧은 작업엔 Lambda보다 훨씬 크고 큐잉·스케줄 운영 부담. D는 Lambda 15분 timeout + 페이로드 한도 + 재귀 호출 가시성 부족. 함정: "대규모 병렬 + S3 source + 집계 결과"는 거의 Distributed Map. ECS Fargate Task를 child가 호출하는 패턴(.sync)도 자주.
+해설: Distributed Map은 10,000 child execution 병렬 + S3 list/CSV/JSONL을 ItemReader로 직접 source + ResultWriter로 S3 자동 집계. Express child execution으로 비용·속도 최적화. A는 동시 40개 제한이라 100만 처리 너무 느림. C(AWS Batch)는 task당 컨테이너 부팅 비용이 5~30초 짧은 작업엔 Lambda보다 훨씬 크고 큐잉·스케줄 운영 부담. D는 Lambda 실행 시간 한도(현재 30분, 시험은 15분 기준일 수 있음) + 페이로드 한도 + 재귀 호출 가시성 부족. 함정: "대규모 병렬 + S3 source + 집계 결과"는 거의 Distributed Map. ECS Fargate Task를 child가 호출하는 패턴(.sync)도 자주.
 
 ---
 

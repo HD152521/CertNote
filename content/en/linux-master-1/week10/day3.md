@@ -130,6 +130,8 @@ scp's port option is **uppercase `-P`**, while ssh's port option is **lowercase 
 
 ## SSH Port Forwarding (Tunneling) — The Magic of the Encrypted Tunnel
 
+![-L listens locally and forwards beyond the server, -R listens on the server and forwards back, -D opens a local SOCKS proxy](/diagrams/linux-master-1-w10-ssh-forwarding.svg)
+
 - SSH can **carry other connections inside its encrypted tunnel**. It is powerful for bypassing firewalls and for safe access.
 
 | Type | Command option | Behavior |

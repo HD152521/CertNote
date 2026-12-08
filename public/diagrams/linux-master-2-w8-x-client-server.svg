@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 246" width="760" height="246" role="img" aria-labelledby="t d">
+<title id="t">X server and client</title>
+<desc id="d">The X server owns the display; clients send requests and receive replies, events and errors.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="244" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">X Window: the side with the screen is the SERVER</text>
+<rect x="20" y="50" width="200" height="150" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="120" y="106" text-anchor="middle" style="fill:#6cb6ff">X server</text>
+<text class="m" x="120" y="123" text-anchor="middle">your PC</text>
+<text class="m" x="120" y="139" text-anchor="middle">screen, keyboard,</text>
+<text class="m" x="120" y="155" text-anchor="middle">mouse</text>
+<rect x="540" y="50" width="200" height="150" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="640" y="106" text-anchor="middle" style="fill:#8ddb8c">X client</text>
+<text class="m" x="640" y="123" text-anchor="middle">xterm, gedit</text>
+<text class="m" x="640" y="139" text-anchor="middle">the application,</text>
+<text class="m" x="640" y="155" text-anchor="middle">maybe remote</text>
+<path d="M540 76L220 76" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)"/>
+<text class="m" x="380" y="70" text-anchor="middle" style="fill:#8ddb8c">1 Request: draw a window</text>
+<path d="M220 112L540 112" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="m" x="380" y="106" text-anchor="middle" style="fill:#6cb6ff">2 Reply: window size is ...</text>
+<path d="M220 148L540 148" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="m" x="380" y="142" text-anchor="middle" style="fill:#6cb6ff">3 Event: key A pressed</text>
+<path d="M220 184L540 184" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="m" x="380" y="178" text-anchor="middle" style="fill:#6cb6ff">4 Error: no such window</text>
+<text class="m" x="380" y="228" text-anchor="middle">Only requests go client -&gt; server; the other three come from the server.</text>
+</svg>

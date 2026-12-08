@@ -245,7 +245,7 @@ Multiple consumers simultaneously reading same stream → EFO. Biggest Kinesis/S
 Firehose sounds like Kinesis Data Streams but differs fundamentally. It **auto-delivers to destination**.
 
 - **Destinations**: S3, Redshift, OpenSearch, Splunk, Datadog, MongoDB Atlas, 3rd-party HTTP endpoint
-- **Buffering**: By time (60–900s) or size (1–128MB) batches
+- **Buffering**: By time (0–900s; the minimum used to be 60s) or size (1–128MB) batches
 - **Transform**: Lambda-triggered ETL, auto Parquet/ORC
 - **Compression**: GZIP, Snappy
 
@@ -416,6 +416,6 @@ Explanation: ReportBatchItemFailures is the partial batch response feature of La
 4. **DLQ + maxReceiveCount** = isolating permanent failures, recovery with redrive
 5. **SNS Topic + SQS subscription** = the standard for fan-out, **Message Filtering** + **FIFO Topic** (2020)
 6. **Kinesis Data Streams** = reprocessing + multiple consumers, **Shard + Partition Key**, **EFO** dedicated 2 MB/s
-7. **Firehose** = automatic delivery to S3/Redshift/OpenSearch (60-900 second buffer + transformation)
+7. **Firehose** = automatic delivery to S3/Redshift/OpenSearch (0-900 second buffer + transformation)
 8. **MSK** = Kafka standard portability, **MSK Serverless** (2022)
 9. **Lambda ESM**: BatchSize, MaximumBatchingWindow, ParallelizationFactor, **ReportBatchItemFailures**

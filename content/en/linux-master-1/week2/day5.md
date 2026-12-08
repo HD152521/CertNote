@@ -10,6 +10,8 @@
 
 ## Day 1 Recap: Files and Directories
 
+![Week 2 map of the command-line workflow: find, process, edit and pack](/diagrams/linux-master-1-w2-week-map.svg)
+
 **The command-line mindset.** The essence of the command line is "connect small tools with pipes." Instead of one giant program handling everything, you assemble complex jobs by chaining simple tools like `find`, `grep`, `sort`, and `awk` with `|`. The commands you learned this week are all parts for this assembly.
 
 - Paths come in two kinds: an **absolute path** that starts from the root (`/`) and a **relative path** based on your current location.
@@ -31,7 +33,7 @@
 | `which` | Find a command's path | `-a` |
 
 > ⚠️ **Pitfall roundup: Day 1**
-> Copying a directory requires `cp -r` (error without it), `rmdir` deletes only empty directories, not `gzip` but `rm` has no recycle bin, and `locate` is DB-based so it may not find the newest files. In `find`'s `-exec`, `{}` is the file-name substitution and `\;` is the end of the command.
+> Copying a directory requires `cp -r` (error without it), `rmdir` deletes only empty directories, `rm` has no recycle bin (deletion is immediate), and `locate` is DB-based so it may not find the newest files. In `find`'s `-exec`, `{}` is the file-name substitution and `\;` is the end of the command.
 
 ## Day 2 Recap: Text Processing
 

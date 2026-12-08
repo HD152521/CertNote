@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="w3-job-states-t w3-job-states-d">
+<title id="w3-job-states-t">Job control states</title>
+<desc id="w3-job-states-d">Ctrl-Z stops a foreground job, bg resumes it in the background, fg brings it back, Ctrl-C terminates it.</desc>
+<defs><marker id="w3-job-states-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w3-job-states-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="b" x="30" y="40" width="180" height="56" stroke="#6cb6ff"/>
+<text class="t" x="120" y="64">foreground</text>
+<text class="m" x="120" y="82">shell waits</text>
+<rect class="b" x="550" y="40" width="180" height="56" stroke="#8ddb8c"/>
+<text class="t" x="640" y="64">background</text>
+<text class="m" x="640" y="82">prompt is free</text>
+<rect class="b" x="290" y="160" width="180" height="56" stroke="#f0a35e"/>
+<text class="t" x="380" y="184">stopped</text>
+<text class="m" x="380" y="202">suspended, not dead</text>
+<path class="a" d="M150 96 L150 188 L288 188"/>
+<text class="c" x="160" y="140" style="text-anchor:start">Ctrl-Z (SIGTSTP)</text>
+<path class="a" d="M470 188 L640 188 L640 98"/>
+<text class="c" x="630" y="140" style="text-anchor:end">bg %1</text>
+<path class="a" d="M548 56 L212 56"/>
+<text class="c" x="380" y="48">fg %1</text>
+<path class="a" d="M355 158 L212 90"/>
+<text class="c" x="300" y="112" style="text-anchor:start">fg %1</text>
+<text class="c" x="640" y="24">cmd &amp;</text>
+<path class="a" d="M640 28 L640 38"/>
+<text class="c" x="120" y="24">cmd</text>
+<path class="a" d="M120 28 L120 38"/>
+<text class="m" x="20" y="236" style="text-anchor:start;fill:#f47067">foreground + Ctrl-C (SIGINT): terminated</text>
+<text class="m" x="740" y="236" style="text-anchor:end">terminal closed: SIGHUP (nohup / disown)</text>
+</svg>

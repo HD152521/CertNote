@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="w5-lvm-layers-t w5-lvm-layers-d">
+<title id="w5-lvm-layers-t">LVM layers and online extension</title>
+<desc id="w5-lvm-layers-d">Physical volumes are pooled into a volume group, logical volumes are carved from it, and filesystems sit on the logical volumes.</desc>
+<defs><marker id="w5-lvm-layers-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w5-lvm-layers-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect class="b" x="20" y="18" width="230" height="32" stroke="#768390"/>
+<text class="c" x="135" y="38">ext4 on /home</text>
+<rect class="b" x="270" y="18" width="230" height="32" stroke="#768390"/>
+<text class="c" x="385" y="38">xfs on /var</text>
+<rect class="b" x="20" y="64" width="230" height="40" stroke="#8ddb8c"/>
+<text class="t" x="135" y="88">LV  lv_home</text>
+<rect class="b" x="270" y="64" width="230" height="40" stroke="#8ddb8c"/>
+<text class="t" x="385" y="88">LV  lv_var</text>
+<rect class="b" x="20" y="118" width="720" height="40" stroke="#dcbdfb"/>
+<text class="t" x="380" y="142">VG  myvg  (pool of extents; free space stays here)</text>
+<rect class="b" x="20" y="172" width="220" height="46" stroke="#6cb6ff"/>
+<text class="t" x="130" y="190">PV</text>
+<text class="c" x="130" y="208">/dev/sdb1</text>
+<rect class="b" x="270" y="172" width="220" height="46" stroke="#6cb6ff"/>
+<text class="t" x="380" y="190">PV</text>
+<text class="c" x="380" y="208">/dev/sdc1</text>
+<rect class="b" x="520" y="172" width="220" height="46" stroke="#6cb6ff"/>
+<text class="t" x="630" y="190">PV</text>
+<text class="c" x="630" y="208">/dev/sdd1</text>
+<rect class="b" x="520" y="18" width="220" height="86" stroke="#f0a35e"/>
+<text class="t" x="630" y="38">grow a volume</text>
+<text class="c" x="630" y="56">1 lvextend</text>
+<text class="c" x="630" y="74">2 resize2fs &lt;dev&gt;</text>
+<text class="c" x="630" y="92">  xfs_growfs &lt;mnt&gt;</text>
+<text class="m" x="380" y="240">create: pvcreate, vgcreate, lvcreate   |   VG full: pvcreate, then vgextend</text>
+</svg>

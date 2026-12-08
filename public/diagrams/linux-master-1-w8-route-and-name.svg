@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="lm1w8d2-t lm1w8d2-d">
+<title id="lm1w8d2-t">Name resolution, then routing</title>
+<desc id="lm1w8d2-d">A name is looked up in /etc/hosts and then DNS, following nsswitch.conf. The resulting IP is matched against the routing table: same subnet is delivered directly, anything else goes to the default gateway.</desc>
+<defs><marker id="lm1w8d2-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w8d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w8d2-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="318" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="24" y="28" style="text-anchor:start">1. name -&gt; IP   (nsswitch.conf: hosts: files dns)</text>
+<rect x="24" y="42" width="170" height="50" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="109" y="71.5">web.example.com</text>
+<path d="M194 67L254 67" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w8d2-n)"/>
+<rect x="256" y="42" width="190" height="50" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="351" y="63">/etc/hosts</text><text class="m" x="351" y="80">checked first</text>
+<path d="M446 67L536 67" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w8d2-n)"/>
+<text class="m" x="491" y="59">not found</text>
+<rect x="538" y="42" width="198" height="50" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="637" y="63">DNS server</text><text class="m" x="637" y="80">/etc/resolv.conf</text>
+<text class="t" x="24" y="132" style="text-anchor:start">2. IP -&gt; path   (ip route)</text>
+<rect x="270" y="144" width="220" height="46" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="380" y="171.5">destination IP</text>
+<path d="M320 190L200 232" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w8d2-g)"/>
+<text class="m" x="215" y="205" style="fill:#8ddb8c">same subnet</text>
+<path d="M440 190L560 232" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w8d2-o)"/>
+<text class="m" x="550" y="205" style="fill:#f0a35e">other network</text>
+<rect x="60" y="234" width="280" height="62" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="200" y="261">deliver directly on eth0</text><text class="m" x="200" y="278">192.168.1.0/24 dev eth0</text>
+<rect x="420" y="234" width="280" height="62" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="560" y="261">send to default gateway</text><text class="m" x="560" y="278">default via 192.168.1.1</text>
+</svg>

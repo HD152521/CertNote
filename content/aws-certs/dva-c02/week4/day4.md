@@ -484,7 +484,7 @@ C) `$default` 라우트로 폴백된다
 D) 연결이 수립되지만 `$disconnect`가 즉시 호출된다
 
 **정답: B**  
-`$connect` Lambda가 4XX 또는 5XX를 반환하면 WebSocket 핸드셰이크가 거부된다. 연결 자체가 수립되지 않는다. 이를 이용해 `$connect`에서 인증 로직을 구현할 수 있다 — JWT 토큰을 쿼리 파라미터로 받아 검증하고 유효하지 않으면 403을 반환하는 방식이다.
+해설: `$connect` Lambda가 4XX 또는 5XX를 반환하면 WebSocket 핸드셰이크가 거부된다. 연결 자체가 수립되지 않는다. 이를 이용해 `$connect`에서 인증 로직을 구현할 수 있다 — JWT 토큰을 쿼리 파라미터로 받아 검증하고 유효하지 않으면 403을 반환하는 방식이다.
 
 ---
 
@@ -497,7 +497,7 @@ C) `$disconnect` 라우트를 수동으로 트리거한다
 D) API Gateway에 connectionId 갱신을 요청한다
 
 **정답: B**  
-`GoneException`(HTTP 410)은 해당 connectionId의 WebSocket 연결이 영구적으로 끊어졌음을 의미한다. connectionId는 재사용되지 않으므로 재시도는 의미가 없다. 즉시 DynamoDB에서 해당 connectionId를 삭제해 이후 브로드캐스트에서 불필요한 API 호출이 발생하지 않도록 해야 한다.
+해설: `GoneException`(HTTP 410)은 해당 connectionId의 WebSocket 연결이 영구적으로 끊어졌음을 의미한다. connectionId는 재사용되지 않으므로 재시도는 의미가 없다. 즉시 DynamoDB에서 해당 connectionId를 삭제해 이후 브로드캐스트에서 불필요한 API 호출이 발생하지 않도록 해야 한다.
 
 ---
 
@@ -510,7 +510,7 @@ C) IAM 권한 문제다. Lambda 실행 역할에 권한을 추가한다
 D) HTTP API는 Lambda Proxy 통합을 지원하지 않는다
 
 **정답: B**  
-HTTP API는 기본적으로 Payload Format Version 2.0을 사용한다. v2.0은 `httpMethod` 대신 `requestContext.http.method`를 사용하고, `routeKey` 등 새로운 필드를 포함한다. 통합 설정에서 `payloadFormatVersion: "1.0"`으로 변경하면 기존 REST API 이벤트 구조와 동일해진다.
+해설: HTTP API는 기본적으로 Payload Format Version 2.0을 사용한다. v2.0은 `httpMethod` 대신 `requestContext.http.method`를 사용하고, `routeKey` 등 새로운 필드를 포함한다. 통합 설정에서 `payloadFormatVersion: "1.0"`으로 변경하면 기존 REST API 이벤트 구조와 동일해진다.
 
 ---
 
@@ -523,7 +523,7 @@ C) REST API에 Resource Policy로 Auth0 IP를 허용한다
 D) Lambda Authorizer 없이는 외부 JWT 검증이 불가능하다
 
 **정답: B**  
-HTTP API의 JWT Authorizer는 OIDC 표준을 따르는 모든 공급자를 지원한다. Auth0의 경우 `issuer: "https://{your-domain}.auth0.com/"`, `audience: ["{your-api-identifier}"]`를 지정하면 Lambda 코드 없이 JWT 검증이 가능하다. REST API의 Cognito User Pool Authorizer는 Cognito만 지원한다.
+해설: HTTP API의 JWT Authorizer는 OIDC 표준을 따르는 모든 공급자를 지원한다. Auth0의 경우 `issuer: "https://{your-domain}.auth0.com/"`, `audience: ["{your-api-identifier}"]`를 지정하면 Lambda 코드 없이 JWT 검증이 가능하다. REST API의 Cognito User Pool Authorizer는 Cognito만 지원한다.
 
 ---
 
@@ -536,7 +536,7 @@ C) Lambda Response Streaming + Function URL (SSE 패턴)
 D) SQS + 클라이언트 폴링
 
 **정답: C**  
-서버 → 클라이언트 단방향 스트리밍에는 SSE 패턴이 WebSocket보다 단순하다. Lambda의 Response Streaming을 활용하면 Function URL과 조합해 `text/event-stream` 형식으로 실시간 데이터를 스트리밍할 수 있다. WebSocket은 양방향 통신이 필요한 경우에 사용하고, DynamoDB 연결 레지스트리 관리 등 추가 복잡도가 따른다.
+해설: 서버 → 클라이언트 단방향 스트리밍에는 SSE 패턴이 WebSocket보다 단순하다. Lambda의 Response Streaming을 활용하면 Function URL과 조합해 `text/event-stream` 형식으로 실시간 데이터를 스트리밍할 수 있다. WebSocket은 양방향 통신이 필요한 경우에 사용하고, DynamoDB 연결 레지스트리 관리 등 추가 복잡도가 따른다.
 
 ---
 
@@ -549,7 +549,7 @@ C) HTTP API는 CloudFront를 통해 캐싱해서 실제 API 호출 수가 적다
 D) HTTP API는 샘플링을 통해 일부 요청만 처리한다
 
 **정답: B**  
-HTTP API의 낮은 비용과 낮은 지연 시간은 단순화된 처리 파이프라인에서 기인한다. REST API가 지원하는 VTL 매핑, 응답 캐싱, 사용량 플랜 평가, Gateway Response 커스터마이즈, X-Ray 통합 등의 미들웨어 레이어를 HTTP API는 포함하지 않는다. 기능을 줄여 속도와 비용을 개선한 트레이드오프다.
+해설: HTTP API의 낮은 비용과 낮은 지연 시간은 단순화된 처리 파이프라인에서 기인한다. REST API가 지원하는 VTL 매핑, 응답 캐싱, 사용량 플랜 평가, Gateway Response 커스터마이즈, X-Ray 통합 등의 미들웨어 레이어를 HTTP API는 포함하지 않는다. 기능을 줄여 속도와 비용을 개선한 트레이드오프다.
 
 ---
 
@@ -562,4 +562,4 @@ C) Idle Timeout 30분, Max Duration 24시간 → 연결이 유지된다
 D) Idle Timeout 10분, Max Duration 2시간 → 연결 강제 종료, $disconnect 실행 보장 안됨
 
 **정답: D**  
-Idle Timeout은 10분(메시지나 Ping이 없을 때), Maximum Connection Duration은 2시간이다. 이 한도 초과 시 연결이 강제 종료되며, `$disconnect` 라우트 실행이 **보장되지 않는다**. 따라서 DynamoDB TTL을 연결 최대 시간에 맞춰 설정해 비정상 종료된 stale 연결을 자동 정리해야 한다.
+해설: Idle Timeout은 10분(메시지나 Ping이 없을 때), Maximum Connection Duration은 2시간이다. 이 한도 초과 시 연결이 강제 종료되며, `$disconnect` 라우트 실행이 **보장되지 않는다**. 따라서 DynamoDB TTL을 연결 최대 시간에 맞춰 설정해 비정상 종료된 stale 연결을 자동 정리해야 한다.

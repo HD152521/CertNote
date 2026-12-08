@@ -6,7 +6,7 @@
 - The backbone is **2 layers × 2 families**. The low-level tools (rpm, dpkg) handle only a single package file and cannot resolve dependencies automatically, while the high-level tools (yum/dnf, apt) fetch dependencies automatically from repositories.
 - Red Hat family = `.rpm` + rpm/yum/dnf, Debian family = `.deb` + dpkg/apt. The commands map 1:1 — `rpm -ivh ↔ dpkg -i`, `yum install ↔ apt install`, `rpm -qa ↔ dpkg -l`.
 - The 3 big exam traps: `apt update` is not an installation but an **update of the package list (index)**; the direction of `rpm -qf` (file→package) versus `rpm -ql` (package→files); and the case of dpkg `-l` (installed list) versus `-L` (file list).
-- Removal splits too — `dpkg -r` leaves the configuration files behind, while `dpkg -P` (Purge) removes the configuration as well. `rpm -e` makes no such distinction.
+- Removal splits too — `dpkg -r` leaves the configuration files behind, while `dpkg -P` (Purge) removes the configuration as well. `rpm -e` offers no such choice; it keeps only modified configuration files, as `.rpmsave`.
 
 ## RPM — The Low-Level Package Tool of the Red Hat Family
 
@@ -67,6 +67,8 @@ rpm -qf /bin/ls                # which package does ls belong to?
 ```
 
 ## YUM / DNF — High-Level Tools That Resolve Dependencies Automatically
+
+![High-level and low-level package tools in the Red Hat and Debian families](/diagrams/linux-master-1-w7-package-layers.svg)
 
 - **YUM** (Yellowdog Updater Modified): appeared to solve `rpm`'s **dependency hell**. Its successor is **DNF** (Dandified YUM).
 - The command set is nearly identical, so replacing `yum` with `dnf` works in most cases. From RHEL 8 on, the default is DNF, and `yum` is a symbolic link to dnf.
@@ -135,13 +137,13 @@ dpkg -s nginx                       # package status and information (status)
 | Task | RPM command | dpkg command |
 |------|----------|-----------|
 | Install | `rpm -ivh pkg.rpm` | `dpkg -i pkg.deb` |
-| Remove (keep configuration) | `rpm -e pkg` | `dpkg -r pkg` |
+| Remove (keep edited configuration) | `rpm -e pkg` (`.rpmsave`) | `dpkg -r pkg` |
 | Complete removal | (not applicable) | `dpkg -P pkg` |
 | Full list | `rpm -qa` | `dpkg -l` |
 | Files of a package | `rpm -ql pkg` | `dpkg -L pkg` |
 | File→package | `rpm -qf file` | `dpkg -S file` |
 
-dpkg distinguishes between `-r` (remove) and `-P` (Purge). `-r` removes only the program files and **keeps the configuration files (under /etc)** — so that your settings are preserved when you reinstall later. `-P` (Purge) removes even the configuration files completely. RPM has no such distinction (`rpm -e` removes the configuration too).
+dpkg distinguishes between `-r` (remove) and `-P` (Purge). `-r` removes only the program files and **keeps the configuration files (under /etc)** — so that your settings are preserved when you reinstall later. `-P` (Purge) removes even the configuration files completely. RPM offers no such choice: `rpm -e` deletes untouched configuration files and keeps the ones you modified (`%config`) as `filename.rpmsave`.
 
 Watch the letter case. `dpkg -l` (lowercase L) is the **installed list**, and `dpkg -L` (uppercase L) is the **list of files installed by a specific package**. Where `rpm` separates `-ql` from `-qa`, dpkg separates `-L` from `-l` by case alone. The exam includes wrong answers with this case swapped.
 

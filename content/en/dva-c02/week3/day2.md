@@ -316,7 +316,7 @@ Internal behavior: on the first invocation, it stores the event ID (by default a
 | Retry | Caller's responsibility | Automatic 0–2 times | Configurable |
 | Error handling | Caller handles directly | DLQ / Destinations | SQS DLQ, On Failure |
 | Ordering guarantee | None | None | Per shard/partition |
-| Max delivery size | 6MB (sync) | 256KB (async) | Batch size limit |
+| Max delivery size | 6MB (sync) | 1MB (async; 256KB before October 2025) | Batch size limit |
 | DLQ applies | ❌ | ✅ Lambda DLQ | SQS's own DLQ |
 
 ![A comparison of who invokes and who retries in synchronous, asynchronous and event source mapping invocations](/diagrams/dva-c02-w3-invocation-models.svg)

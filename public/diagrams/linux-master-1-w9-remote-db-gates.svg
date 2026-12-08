@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="lm1w9d6-t lm1w9d6-d">
+<title id="lm1w9d6-t">Remote database connection checks</title>
+<desc id="lm1w9d6-d">A remote client must pass a running daemon, an open firewall port 3306 and a non-loopback bind-address (otherwise Can not connect), then a matching user at host account and privileges (otherwise Access denied).</desc>
+<defs><marker id="lm1w9d6-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="16" y="50" width="436" height="120" rx="8" fill="none" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="t" x="234" y="40" style="fill:#f0a35e">fails here: Can't connect (outside the DB)</text>
+<rect x="464" y="50" width="280" height="120" rx="8" fill="none" stroke="#f47067" stroke-dasharray="5 4"/>
+<text class="t" x="604" y="40" style="fill:#f47067">fails here: Access denied</text>
+<rect x="28" y="76" width="122" height="68" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="89" y="97.5">daemon</text><text class="m" x="89" y="114.5">systemctl</text><text class="m" x="89" y="131.5">status mariadb</text>
+<rect x="173" y="76" width="122" height="68" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="234" y="97.5">firewall</text><text class="m" x="234" y="114.5">3306/tcp</text><text class="m" x="234" y="131.5">open?</text>
+<rect x="318" y="76" width="122" height="68" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="379" y="97.5">bind-address</text><text class="m" x="379" y="114.5">not</text><text class="m" x="379" y="131.5">127.0.0.1</text>
+<rect x="476" y="76" width="122" height="68" rx="6" fill="#2d333b" stroke="#f47067" stroke-width="1.5"/><text class="t" x="537" y="97.5">account</text><text class="m" x="537" y="114.5">'web'@'%'</text><text class="m" x="537" y="131.5">password</text>
+<rect x="614" y="76" width="118" height="68" rx="6" fill="#2d333b" stroke="#f47067" stroke-width="1.5"/><text class="t" x="673" y="97.5">privileges</text><text class="m" x="673" y="114.5">SHOW</text><text class="m" x="673" y="131.5">GRANTS</text>
+<path d="M150 110L171 110" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d6-n)"/>
+<path d="M295 110L316 110" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d6-n)"/>
+<path d="M440 110L474 110" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d6-n)"/>
+<path d="M598 110L612 110" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d6-n)"/>
+<text class="c" x="380" y="210">'web'@'localhost' and 'web'@'%' are two different accounts</text>
+<text class="m" x="380" y="240">restart the service after editing bind-address in my.cnf</text>
+</svg>

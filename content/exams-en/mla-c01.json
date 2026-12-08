@@ -906,7 +906,7 @@
   {
     "number": 38,
     "domain": "Deployment and Orchestration of ML Workflows",
-    "prompt": "A medical imaging company runs inference on CT files of up to 600 MB each as input. One file is a single input unit that cannot be split, processing takes up to 20 minutes, and the result only needs to be received within 30 minutes of the request. There are an average of a few dozen inference requests per day, and the company does not want to pay for instance costs during hours with no requests. A structure in which the calling application holds a connection open for a long time must also be avoided, and the result may be received as a file in Amazon S3. The calling application may fetch the result from S3 after receiving a notification, waiting in a queue for a few minutes when requests are concentrated is acceptable, and the model runs on a single GPU instance. Which deployment method is MOST appropriate?",
+    "prompt": "A medical imaging company runs inference on CT files of up to 600 MB each as input. One file is a single input unit that cannot be split, processing takes up to 40 minutes, and the result only needs to be received within 1 hour of the request. There are an average of a few dozen inference requests per day, and the company does not want to pay for instance costs during hours with no requests. A structure in which the calling application holds a connection open for a long time must also be avoided, and the result may be received as a file in Amazon S3. The calling application may fetch the result from S3 after receiving a notification, waiting in a queue for a few minutes when requests are concentrated is acceptable, and the model runs on a single GPU instance. Which deployment method is MOST appropriate?",
     "choices": [
       {
         "label": "A",
@@ -918,14 +918,14 @@
       },
       {
         "label": "C",
-        "text": "Load the model into an AWS Lambda function and invoke it through Amazon API Gateway so that there is no cost when there are no requests, and run the 20-minute processing in one invocation."
+        "text": "Load the model into an AWS Lambda function and invoke it through Amazon API Gateway so that there is no cost when there are no requests, and run the 40-minute processing in one invocation."
       },
       {
         "label": "D",
         "text": "Start a new Batch Transform job for each request, send one 600 MB file at a time, terminate the instances when processing ends, and write the results to Amazon S3."
       }
     ],
-    "explanation": "The correct answer is an asynchronous inference endpoint. It supports large payloads (up to 1 GB) and long processing times (up to 1 hour), queues requests and writes results to Amazon S3 so the caller does not hold a connection open, and the instance count can be scaled down to 0, so there is no idle cost. B: A real-time endpoint requires holding the connection and incurs always-on instance cost. C: Lambda has a maximum execution time of 15 minutes, so it cannot perform 20 minutes of processing. D: Batch Transform would have to send the unsplittable file as a single request, but MaxPayloadInMB, which sets the request size, cannot exceed 100 MB, so it cannot process a 600 MB input."
+    "explanation": "The correct answer is an asynchronous inference endpoint. It supports large payloads (up to 1 GB) and long processing times (up to 1 hour), queues requests and writes results to Amazon S3 so the caller does not hold a connection open, and the instance count can be scaled down to 0, so there is no idle cost. B: A real-time endpoint requires holding the connection and incurs always-on instance cost. C: Lambda has a maximum execution time of 30 minutes (exam questions may still assume the earlier 15-minute limit), so it cannot perform 40 minutes of processing. D: Batch Transform would have to send the unsplittable file as a single request, but MaxPayloadInMB, which sets the request size, cannot exceed 100 MB, so it cannot process a 600 MB input."
   },
   {
     "number": 39,

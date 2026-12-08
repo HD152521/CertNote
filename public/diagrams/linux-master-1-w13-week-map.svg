@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="lm1w13d5-t lm1w13d5-d">
+<title id="lm1w13d5-t">Week 13 map: four task areas</title>
+<desc id="lm1w13d5-d">Network setup, service configuration, shell scripting and security, each with its key commands.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="22" width="168" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="104" y="45.5">Day 1 network</text>
+<rect x="20" y="70" width="168" height="124" rx="8" fill="none" stroke="#6cb6ff" stroke-dasharray="5 4"/>
+<text class="c" x="104" y="94">ip addr / ip route</text>
+<text class="c" x="104" y="122">nmcli con up</text>
+<text class="c" x="104" y="150">ONBOOT=yes</text>
+<text class="c" x="104" y="178">ping, dig, ss</text>
+<rect x="204" y="22" width="168" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="288" y="45.5">Day 2 services</text>
+<rect x="204" y="70" width="168" height="124" rx="8" fill="none" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="c" x="288" y="94">DocumentRoot</text>
+<text class="c" x="288" y="122">SOA Serial</text>
+<text class="c" x="288" y="150">range</text>
+<text class="c" x="288" y="178">PermitRootLogin</text>
+<rect x="388" y="22" width="168" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="472" y="45.5">Day 3 shell</text>
+<rect x="388" y="70" width="168" height="124" rx="8" fill="none" stroke="#8ddb8c" stroke-dasharray="5 4"/>
+<text class="c" x="472" y="94">name=value</text>
+<text class="c" x="472" y="122">[ -f &quot;$1&quot; ]</text>
+<text class="c" x="472" y="150">fi / done / esac</text>
+<text class="c" x="472" y="178">uniq -c</text>
+<rect x="572" y="22" width="168" height="38" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="656" y="45.5">Day 4 security</text>
+<rect x="572" y="70" width="168" height="124" rx="8" fill="none" stroke="#dcbdfb" stroke-dasharray="5 4"/>
+<text class="c" x="656" y="94">iptables -A / -I</text>
+<text class="c" x="656" y="122">--permanent, --reload</text>
+<text class="c" x="656" y="150">chcon, restorecon</text>
+<text class="c" x="656" y="178">facility.priority</text>
+<text class="m" x="380" y="226">for every task ask: which area? temporary or persistent? which file or command?</text>
+</svg>

@@ -44,7 +44,7 @@ Aurora Global Database의 비동기 복제는 **WAL(Write-Ahead Logging)** 기�
 
 ### R53 ARC SafetyRule: 자동 페일오버의 안전장치
 
-자동 Failover는 빠르지만 위험하다. "DB Replication Lag이 클 때 자동 Failover가 발동하면 5분치 데이터가 날아간다"는 시나리오가 실제 사고다. R53 ARC는 수동 전환 + SafetyRule로 이를 방지한다.
+자동 Failover는 빠르지만 위험하다. "DB Replication Lag이 클 때 자동 Failover가 발동하면 5분치 데이터가 날아간다"는 시나리오가 대표적인 위험이다. R53 ARC는 수동 전환 + SafetyRule로 이를 방지한다.
 
 ```
 R53 ARC SafetyRule 예시:
@@ -63,8 +63,6 @@ GATING RULE: "replication-healthy" Routing Control이 ON이어야만
 SafetyRule은 **Gating Rule** + **Assertion Rule** 두 종류다:
 - Assertion Rule: 하나의 Routing Control 집합이 항상 특정 수량 조건(예: 최소 1개 ON)을 만족하도록 보장
 - Gating Rule: 게이트 역할의 Routing Control이 ON일 때만 대상 Routing Control들을 켤 수 있게 허용(선제 조건)
-
-Amazon 내부 시스템에서 나온 설계 원칙. 2019년 Amazon Shopping Cart 서비스가 자동 Failover로 인해 Secondary에 데이터 불일치가 발생했다. 이후 Amazon은 "DB Lag을 인간이 확인하고 안전 시 수동 전환"하는 원칙을 도입했고, 이것이 R53 ARC의 설계 철학이 됐다. ARC는 "자동화가 항상 옳지 않다"는 교훈의 산물이다.
 
 ## CloudFront + Global Accelerator 선택 공식
 
@@ -206,12 +204,12 @@ RTO ~0, 동시 서빙?
 **문제 1.** 한 글로벌 핀테크 회사가 us-east-1(Primary)과 ap-northeast-2(Secondary)로 Aurora Global Database를 운영한다. 장애 시 데이터 손실을 5초 이내로 제한해야 한다. 운영팀이 DB Replication Lag을 모니터링하다가 Lag이 급증하면 자동 페일오버를 막고 싶다. 어떤 구성이 가장 적합한가?
 
 A) Route 53 Failover Health Check (자동 전환)
-B) R53 ARC Safety Rule로 AuroraGlobalDBReplicationLag > 5초이면 페일오버 금지 + 수동 Routing Control
+B) CloudWatch 알람(AuroraGlobalDBReplicationLag > 5초) → Lambda가 게이트용 Routing Control을 OFF → R53 ARC Gating Rule로 페일오버 차단 + 수동 Routing Control
 C) CloudWatch Alarm → Lambda → Route 53 레코드 자동 변경
 D) DynamoDB Global Tables로 DB 교체
 
 **정답: B**
-해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. SafetyRule의 Assertion Control로 Lag 조건을 설정하고, 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(A, C)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. D는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
+해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. ARC SafetyRule은 CloudWatch 지표를 직접 평가하지 못하므로, 알람 → Lambda로 게이트용 Routing Control을 끄고 Gating Rule이 그 상태를 참조하게 한다. 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(A, C)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. D는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
 
 ---
 
@@ -259,7 +257,7 @@ C) 예. Aurora Storage Layer 특성상 항상 1초 미만의 데이터 손실(RP
 D) 전환 자체가 진행 중 트랜잭션 충돌로 실패해, Secondary를 수동 promote한 뒤 재시도해야 한다
 
 **정답: B**
-해설: Aurora Global Database의 Managed Planned Failover는 Aurora가 Secondary를 Primary와 완전히 동기화한 후 Primary를 강등하고 Secondary를 승격한다. RPO = 0, 데이터 손실 없음. 반면 Unplanned Failover(재해 상황, Primary 갑자기 죽음)는 Replication Lag만큼 데이터 손실이 발생할 수 있다. 이 차이가 시험에서 자주 출제된다.
+해설: Aurora Global Database의 Managed Planned Failover는 Aurora가 Secondary를 Primary와 완전히 동기화한 후 Primary를 강등하고 Secondary를 승격한다. RPO = 0, 데이터 손실 없음. 반면 Unplanned Failover(재해 상황, Primary 갑자기 죽음)는 Replication Lag만큼 데이터 손실이 발생할 수 있다. 이 차이가 시험에서 자주 출제된다. (현재 AWS 명칭은 계획된 전환이 Switchover다.)
 
 ---
 

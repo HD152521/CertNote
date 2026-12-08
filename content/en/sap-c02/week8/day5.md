@@ -37,7 +37,7 @@ Today consolidates week 8 into 12 comprehensive scenarios. Each scenario asks no
 - **Visibility Timeout**, **Long Polling**, **DLQ + maxReceiveCount**
 - **SNS Fan-out + Message Filtering** + **FIFO Topic** (2020)
 - **Kinesis Data Streams**: replay + multi-consumer, **Shard + Partition Key**, **EFO**
-- **Firehose** (60–900s buffer + Lambda transform), **MSK** (Kafka portability)
+- **Firehose** (0–900s buffer + Lambda transform), **MSK** (Kafka portability)
 - **Lambda ESM**: BatchSize, **ReportBatchItemFailures** partial batch
 
 ## Decision Tree — Scenario Keywords → Tool Mapping
@@ -123,7 +123,7 @@ C) Lambda chain + try/catch + DynamoDB state per step + call refund/restore comp
 D) EventBridge Pipes + Lambda enrichment routing payment→inventory→shipping sequentially
 
 **Answer: B**
-Explanation: A workflow that can run for days exceeds the Express 5-minute limit, so Standard is required. Saga compensation branches from each Task’s Catch into a separate compensating state. Waiting on an external webhook is exactly the `.waitForTaskToken` pattern (issue a token → notify via SNS → the webhook receiver Lambda calls `SendTaskSuccess`). A exceeds the 5-minute limit. C runs into the Lambda 15-minute timeout, scatters compensation logic across code, and lacks visibility. D is 1:1 routing, not a complex workflow. Trap: "long-running + compensation + external callback" means the three-part pattern Standard + Catch + waitForTaskToken.
+Explanation: A workflow that can run for days exceeds the Express 5-minute limit, so Standard is required. Saga compensation branches from each Task’s Catch into a separate compensating state. Waiting on an external webhook is exactly the `.waitForTaskToken` pattern (issue a token → notify via SNS → the webhook receiver Lambda calls `SendTaskSuccess`). A exceeds the 5-minute limit. C runs into the Lambda timeout (now 30 minutes; exams may still assume 15), scatters compensation logic across code, and lacks visibility. D is 1:1 routing, not a complex workflow. Trap: "long-running + compensation + external callback" means the three-part pattern Standard + Catch + waitForTaskToken.
 
 ---
 
@@ -195,7 +195,7 @@ C) AWS Batch submit 1M tasks + Fargate Spot + array job parallel
 D) Orchestrator Lambda chunks 1M files, recursively calls child Lambdas
 
 **Answer: B**
-Explanation: Distributed Map runs 10,000 child executions in parallel, sources S3 listings/CSV/JSONL directly through ItemReader, and aggregates results to S3 automatically with ResultWriter. Express child executions optimize cost and speed. A is capped at 40 concurrent iterations, far too slow for 1M items. C (AWS Batch) pays a container boot cost per task that is far larger than Lambda for 5–30 second jobs, plus queueing and scheduling overhead. D hits the Lambda 15-minute timeout and payload limits, with poor visibility into recursive invocations. Trap: "massive parallelism + S3 source + aggregated results" almost always means Distributed Map. The pattern where children invoke ECS Fargate tasks (.sync) is also common.
+Explanation: Distributed Map runs 10,000 child executions in parallel, sources S3 listings/CSV/JSONL directly through ItemReader, and aggregates results to S3 automatically with ResultWriter. Express child executions optimize cost and speed. A is capped at 40 concurrent iterations, far too slow for 1M items. C (AWS Batch) pays a container boot cost per task that is far larger than Lambda for 5–30 second jobs, plus queueing and scheduling overhead. D hits the Lambda timeout (now 30 minutes; exams may still assume 15) and payload limits, with poor visibility into recursive invocations. Trap: "massive parallelism + S3 source + aggregated results" almost always means Distributed Map. The pattern where children invoke ECS Fargate tasks (.sync) is also common.
 
 ---
 

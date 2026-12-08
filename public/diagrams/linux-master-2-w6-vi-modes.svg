@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 288" width="760" height="288" role="img" aria-labelledby="t d">
+<title id="t">vi mode transitions</title>
+<desc id="d">Command mode switches to insert mode with i and to ex mode with colon; ESC returns.</desc>
+<defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="286" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">vi modes: insert and ex are reached from command mode</text>
+<rect x="280" y="48" width="200" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="380" y="75" text-anchor="middle" style="fill:#6cb6ff">command mode</text>
+<text class="m" x="380" y="92" text-anchor="middle">vi starts here</text>
+<rect x="40" y="184" width="220" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="150" y="211" text-anchor="middle" style="fill:#8ddb8c">insert mode</text>
+<text class="m" x="150" y="228" text-anchor="middle">type text</text>
+<rect x="500" y="184" width="220" height="60" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="610" y="211" text-anchor="middle" style="fill:#f0a35e">ex (last line) mode</text>
+<text class="m" x="610" y="228" text-anchor="middle">save, quit, replace</text>
+<path d="M290 108L120 184" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)"/>
+<text class="m" x="150" y="140" text-anchor="middle" style="fill:#8ddb8c">i a o I A O</text>
+<path d="M210 184L340 108" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)"/>
+<text class="m" x="310" y="160" text-anchor="middle" style="fill:#8ddb8c">ESC</text>
+<path d="M420 108L550 184" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="450" y="160" text-anchor="middle" style="fill:#f0a35e">:</text>
+<path d="M640 184L470 108" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="610" y="140" text-anchor="middle" style="fill:#f0a35e">Enter / ESC</text>
+<text class="m" x="380" y="270" text-anchor="middle">no direct path between insert mode and ex mode</text>
+</svg>

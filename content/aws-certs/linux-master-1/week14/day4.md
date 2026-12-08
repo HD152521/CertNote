@@ -189,6 +189,8 @@ mount /dev/sdb1 /data # 임시 마운트
 
 ## 작업형 핵심 12: 부팅·복구 시나리오
 
+![GRUB에서 rd.break로 진입해 remount, chroot, passwd, autorelabel 순으로 root 암호를 복구한다](/diagrams/linux-master-1-w14-root-reset.svg)
+
 - 장애 복구는 고난도 작업형이다. 핵심 상황을 정리한다.
 
 | 상황 | 대응 |

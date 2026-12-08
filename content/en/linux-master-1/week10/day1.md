@@ -10,6 +10,8 @@
 
 ## The 3 Components of a Mail System — MTA, MDA, MUA
 
+![Mail travels by SMTP between MUA and MTAs, the MDA stores it in the mailbox, and the recipient reads it with POP3 or IMAP](/diagrams/linux-master-1-w10-mail-flow.svg)
+
 - Mail isn't exchanged directly by people; it is delivered by **a relay of three programs with separate roles**.
 
 | Component | Full name | Role | Typical programs |

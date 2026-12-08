@@ -92,7 +92,7 @@ Caching is a lever that improves availability, performance, and cost at the same
 | Keyword | Answer | One-line rationale |
 |--------|-----|-----------|
 | "Minimal operations, events, short tasks" | Lambda | Function units, zero idle cost |
-| "Serverless containers, long-running" | Fargate | No 15-minute limit |
+| "Serverless containers, long-running" | Fargate | No Lambda 30-minute limit (15 on older exam items) |
 | "Eliminate Lambda latency variability" | Provisioned Concurrency | microVM pre-warming |
 | "Lambda + RDS connection explosion" | RDS Proxy | Connection pooling |
 | "Long-running, complex workflow, error handling" | Step Functions | State machine |

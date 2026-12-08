@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 182" width="760" height="182" role="img" aria-labelledby="t d">
+<title id="t">rwx and octal</title>
+<desc id="d">User, group and other each have rwx bits that add up to one octal digit.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="180" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">chmod 754: three groups of rwx bits</text>
+<rect x="20" y="48" width="90" height="64" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="65" y="77" text-anchor="middle">-</text>
+<text class="m" x="65" y="94" text-anchor="middle">file type</text>
+<rect x="130" y="48" width="190" height="64" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="225" y="77" text-anchor="middle" style="fill:#6cb6ff">r w x</text>
+<text class="m" x="225" y="94" text-anchor="middle">user (owner)</text>
+<text class="t" x="225" y="134" text-anchor="middle" style="fill:#6cb6ff">4+2+1 = 7</text>
+<rect x="335" y="48" width="190" height="64" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="430" y="77" text-anchor="middle" style="fill:#8ddb8c">r - x</text>
+<text class="m" x="430" y="94" text-anchor="middle">group</text>
+<text class="t" x="430" y="134" text-anchor="middle" style="fill:#8ddb8c">4+0+1 = 5</text>
+<rect x="540" y="48" width="190" height="64" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="635" y="77" text-anchor="middle" style="fill:#f0a35e">r - -</text>
+<text class="m" x="635" y="94" text-anchor="middle">other</text>
+<text class="t" x="635" y="134" text-anchor="middle" style="fill:#f0a35e">4+0+0 = 4</text>
+<text class="m" x="380" y="164" text-anchor="middle">Only ONE column applies: owner? else group member? else other.   r=4 w=2 x=1</text>
+</svg>

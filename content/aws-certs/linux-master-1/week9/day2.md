@@ -30,6 +30,8 @@ DHCP가 주는 것은 소유가 아니라 **임대(lease)**다. 일정 기간(le
 
 ## DORA — DHCP 4단계 핸드셰이크
 
+![클라이언트의 DISCOVER, 서버의 OFFER, 클라이언트의 REQUEST, 서버의 ACK 순서로 IP를 임대받는다](/diagrams/linux-master-1-w9-dora.svg)
+
 - 클라이언트가 IP를 받는 과정은 네 단계이며, 머리글자를 따 **DORA**라 부른다.
 - **순서와 방향**을 정확히 외운다.
 

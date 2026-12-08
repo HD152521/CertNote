@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t d">
+<title id="t">Internet service map</title>
+<desc id="d">Web, mail, DNS, remote access, transfer and file sharing services with ports.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="308" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 10 map: internet services and ports</text>
+<rect x="20" y="42" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="68" text-anchor="middle" style="fill:#6cb6ff">web</text>
+<rect x="168" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="68" text-anchor="middle">HTTP 80</text>
+<rect x="361" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="68" text-anchor="middle">HTTPS 443</text>
+<rect x="554" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="68" text-anchor="middle">Apache, Nginx</text>
+<rect x="20" y="94" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="120" text-anchor="middle" style="fill:#8ddb8c">mail</text>
+<rect x="168" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="112" text-anchor="middle">SMTP 25</text>
+<text class="m" x="260" y="129" text-anchor="middle">send, relay</text>
+<rect x="361" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="112" text-anchor="middle">POP3 110</text>
+<text class="m" x="453" y="129" text-anchor="middle">download</text>
+<rect x="554" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="112" text-anchor="middle">IMAP 143</text>
+<text class="m" x="646" y="129" text-anchor="middle">keep on server</text>
+<rect x="20" y="146" width="140" height="42" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="90" y="172" text-anchor="middle" style="fill:#f0a35e">name</text>
+<rect x="168" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="164" text-anchor="middle">DNS 53</text>
+<text class="m" x="260" y="181" text-anchor="middle">BIND (named)</text>
+<rect x="361" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="164" text-anchor="middle">A AAAA MX</text>
+<text class="m" x="453" y="181" text-anchor="middle">CNAME NS PTR</text>
+<rect x="554" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="164" text-anchor="middle">dig, host</text>
+<text class="m" x="646" y="181" text-anchor="middle">nslookup</text>
+<rect x="20" y="198" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="224" text-anchor="middle" style="fill:#6cb6ff">remote / transfer</text>
+<rect x="168" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="216" text-anchor="middle">SSH 22</text>
+<text class="m" x="260" y="233" text-anchor="middle">scp, sftp</text>
+<rect x="361" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="216" text-anchor="middle">TELNET 23</text>
+<text class="m" x="453" y="233" text-anchor="middle">plain text</text>
+<rect x="554" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="216" text-anchor="middle">FTP 21 / 20</text>
+<text class="m" x="646" y="233" text-anchor="middle">control / data</text>
+<rect x="20" y="250" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="276" text-anchor="middle" style="fill:#8ddb8c">share / others</text>
+<rect x="168" y="250" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="268" text-anchor="middle">NFS, Samba</text>
+<text class="m" x="260" y="285" text-anchor="middle">Unix / Windows</text>
+<rect x="361" y="250" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="268" text-anchor="middle">DHCP, NTP</text>
+<text class="m" x="453" y="285" text-anchor="middle">address / time</text>
+<rect x="554" y="250" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="268" text-anchor="middle">SNMP, LDAP</text>
+<text class="m" x="646" y="285" text-anchor="middle">manage / directory</text>
+</svg>

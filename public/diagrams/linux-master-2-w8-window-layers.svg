@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="t d">
+<title id="t">Window layers</title>
+<desc id="d">Which component handles each part of a window in GNOME and KDE.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="280" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 8 map: one window, layer by layer</text>
+<rect x="20" y="44" width="316" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="178" y="61" text-anchor="middle" style="fill:#6cb6ff">layer</text>
+<rect x="340" y="44" width="196" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="438" y="61" text-anchor="middle" style="fill:#6cb6ff">GNOME</text>
+<rect x="540" y="44" width="196" height="24" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="638" y="61" text-anchor="middle" style="fill:#6cb6ff">KDE</text>
+<rect x="20" y="72" width="316" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="178" y="89" text-anchor="middle">display manager (login screen)</text>
+<rect x="340" y="72" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="438" y="89" text-anchor="middle">GDM</text>
+<rect x="540" y="72" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="638" y="89" text-anchor="middle">SDDM</text>
+<rect x="20" y="100" width="316" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="178" y="117" text-anchor="middle">desktop environment (panel, menu)</text>
+<rect x="340" y="100" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="438" y="117" text-anchor="middle">GNOME</text>
+<rect x="540" y="100" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="638" y="117" text-anchor="middle">KDE Plasma</text>
+<rect x="20" y="128" width="316" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="178" y="145" text-anchor="middle">window manager (title bar, border)</text>
+<rect x="340" y="128" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="438" y="145" text-anchor="middle">Mutter</text>
+<rect x="540" y="128" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="638" y="145" text-anchor="middle">KWin</text>
+<rect x="20" y="156" width="316" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="178" y="173" text-anchor="middle">toolkit (widgets inside)</text>
+<rect x="340" y="156" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="438" y="173" text-anchor="middle">GTK+</text>
+<rect x="540" y="156" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="638" y="173" text-anchor="middle">Qt</text>
+<rect x="20" y="184" width="316" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="178" y="201" text-anchor="middle">application = X client</text>
+<rect x="340" y="184" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="438" y="201" text-anchor="middle">gedit</text>
+<rect x="540" y="184" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="638" y="201" text-anchor="middle">Kate</text>
+<rect x="20" y="212" width="316" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="178" y="229" text-anchor="middle">low-level library</text>
+<rect x="340" y="212" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="438" y="229" text-anchor="middle">Xlib / XCB</text>
+<rect x="540" y="212" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="638" y="229" text-anchor="middle">Xlib / XCB</text>
+<rect x="20" y="240" width="316" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="178" y="257" text-anchor="middle">X server (draws, delivers input)</text>
+<rect x="340" y="240" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="438" y="257" text-anchor="middle">X.org Server</text>
+<rect x="540" y="240" width="196" height="24" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="638" y="257" text-anchor="middle">X.org Server</text>
+</svg>

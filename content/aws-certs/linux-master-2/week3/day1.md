@@ -126,6 +126,8 @@ head --lines=5 a.txt     # 긴 형 + 값 — 같은 뜻
 
 ## 셸은 명령을 어디서 찾나
 
+![별칭, 내장 명령, PATH 순서로 명령을 찾는 흐름](/diagrams/linux-master-2-w3-command-lookup.svg)
+
 `ls`라고만 쳐도 실행되는 것은, 셸이 **`PATH` 변수에 적힌 디렉터리를 앞에서부터 차례로 뒤져** 같은 이름의 실행 파일을 찾아 주기 때문이다.
 
 ```bash

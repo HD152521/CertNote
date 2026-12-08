@@ -11,7 +11,7 @@ Execution environment
 ├── Runtimes: Python 3.12/3.11/3.10, Node.js 20/18, Java 21/17/11/8
 │          Go 1.x, .NET 8/6, Ruby 3.3, Custom Runtime
 ├── Memory: 128MB – 10,240MB (64MB steps, 1,769MB = 1 vCPU)
-├── Timeout: 1s – 900s (15 min)
+├── Timeout: 1s – 1,800s (30 min; exam: 15 min)
 ├── /tmp: 512MB – 10,240MB
 ├── Environment variables: 4KB total
 └── Deployment
@@ -22,7 +22,7 @@ Execution environment
 
 Payload
 ├── Synchronous (request/response): 6MB
-├── Asynchronous: 256KB
+├── Asynchronous: 1MB (raised from 256KB in October 2025)
 └── Response Streaming: 20MB
 
 Concurrency

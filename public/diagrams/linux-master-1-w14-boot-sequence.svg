@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="lm1w14d1-t lm1w14d1-d">
+<title id="lm1w14d1-t">Boot sequence and systemd targets</title>
+<desc id="lm1w14d1-d">Firmware, GRUB, kernel, initramfs, then systemd as PID 1 which brings the system to a target such as multi-user or graphical.</desc>
+<defs><marker id="lm1w14d1-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w14d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="16" y="40" width="108" height="46" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="70" y="67.5">BIOS / UEFI</text>
+<path d="M124 63L138 63" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d1-n)"/>
+<rect x="140" y="40" width="108" height="46" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="194" y="67.5">GRUB</text>
+<path d="M248 63L262 63" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d1-n)"/>
+<rect x="264" y="40" width="108" height="46" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="318" y="67.5">kernel</text>
+<path d="M372 63L386 63" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d1-n)"/>
+<rect x="388" y="40" width="108" height="46" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="442" y="67.5">initramfs</text>
+<path d="M496 63L510 63" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d1-n)"/>
+<rect x="512" y="40" width="108" height="46" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="566" y="67.5">systemd PID 1</text>
+<path d="M620 63L634 63" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d1-n)"/>
+<rect x="636" y="40" width="108" height="46" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="690" y="67.5">target</text>
+<text class="c" x="194" y="108">/etc/default/grub</text>
+<rect x="40" y="150" width="120" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="100" y="172.5">0 poweroff</text>
+<rect x="180" y="150" width="120" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="240" y="172.5">1 rescue</text>
+<rect x="320" y="150" width="120" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="380" y="172.5">3 multi-user</text>
+<rect x="460" y="150" width="120" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="520" y="172.5">5 graphical</text>
+<rect x="600" y="150" width="120" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="660" y="172.5">6 reboot</text>
+<path d="M690 86L690 130L380 130L380 148" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w14d1-g)"/>
+<text class="m" x="380" y="212">runlevel number = systemd target (name.target)</text>
+<text class="c" x="380" y="232">systemctl get-default / set-default</text>
+</svg>

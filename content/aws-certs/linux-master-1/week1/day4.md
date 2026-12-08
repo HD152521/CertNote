@@ -117,6 +117,8 @@ df -i                      # 파일시스템별 inode 사용량
 
 ## 하드링크 vs 심볼릭링크 — 핵심 비교
 
+![하드링크는 같은 inode 를 가리키고 심볼릭 링크는 경로를 담은 별도 inode 를 가진다](/diagrams/linux-master-1-w1-hard-vs-soft-link.svg)
+
 1급 시험 범위에 드는 핵심 주제다.
 
 - **하드링크(hard link)** = **같은 inode를 가리키는 또 다른 이름**.

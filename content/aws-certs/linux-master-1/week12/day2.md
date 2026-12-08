@@ -97,6 +97,8 @@ fstab의 **6번째 필드는 fsck 검사 순서**다. 루트 파일시스템(`/`
 
 ## 작업 스케줄: crontab 관련 파일
 
+![crontab의 시간 5필드와 /etc/fstab의 6필드 순서를 자리별로 보여준다](/diagrams/linux-master-1-w12-field-order.svg)
+
 ```bash
 # 시스템 crontab
 /etc/crontab              # 시스템 전역 cron 설정(사용자 필드 있음)

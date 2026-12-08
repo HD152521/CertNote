@@ -10,6 +10,8 @@
 
 ## 부팅의 여섯 단계
 
+![펌웨어, GRUB2, 커널, initramfs, systemd로 이어지는 부팅 6단계](/diagrams/linux-master-2-w2-boot-sequence.svg)
+
 ```text
  1. 전원 인가
         ▼

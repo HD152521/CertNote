@@ -99,6 +99,8 @@ alice@192.168.0.10's password:
 
 ### 능동 모드와 수동 모드
 
+![FTP 능동 모드와 수동 모드의 데이터 연결 방향 비교](/diagrams/linux-master-2-w10-ftp-modes.svg)
+
 ```text
    능동(Active)                       수동(Passive)
 

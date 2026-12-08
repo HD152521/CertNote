@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="w7-vm-vs-container-t w7-vm-vs-container-d">
+<title id="w7-vm-vs-container-t">Virtual machine versus container</title>
+<desc id="w7-vm-vs-container-d">Each virtual machine runs its own guest kernel on a hypervisor; containers share the host kernel, isolated by namespaces and cgroups.</desc>
+<defs><marker id="w7-vm-vs-container-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w7-vm-vs-container-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<text class="t" x="195" y="26" style="fill:#6cb6ff">virtual machines</text>
+<text class="t" x="565" y="26" style="fill:#8ddb8c">containers</text>
+<rect class="b" x="20" y="38" width="170" height="34" stroke="#768390"/>
+<text class="t" x="105" y="60">app + libs</text>
+<rect class="b" x="20" y="78" width="170" height="34" stroke="#6cb6ff"/>
+<text class="t" x="105" y="100">guest kernel</text>
+<rect class="b" x="200" y="38" width="170" height="34" stroke="#768390"/>
+<text class="t" x="285" y="60">app + libs</text>
+<rect class="b" x="200" y="78" width="170" height="34" stroke="#6cb6ff"/>
+<text class="t" x="285" y="100">guest kernel</text>
+<rect class="b" x="20" y="118" width="350" height="76" stroke="#dcbdfb"/>
+<text class="t" x="195" y="152">hypervisor</text>
+<text class="m" x="195" y="170">KVM: the host Linux kernel itself</text>
+<rect class="b" x="390" y="78" width="110" height="34" stroke="#768390"/>
+<text class="t" x="445" y="100">app + libs</text>
+<rect class="b" x="390" y="118" width="110" height="34" stroke="#8ddb8c"/>
+<text class="t" x="445" y="140">isolation</text>
+<rect class="b" x="510" y="78" width="110" height="34" stroke="#768390"/>
+<text class="t" x="565" y="100">app + libs</text>
+<rect class="b" x="510" y="118" width="110" height="34" stroke="#8ddb8c"/>
+<text class="t" x="565" y="140">isolation</text>
+<rect class="b" x="630" y="78" width="110" height="34" stroke="#768390"/>
+<text class="t" x="685" y="100">app + libs</text>
+<rect class="b" x="630" y="118" width="110" height="34" stroke="#8ddb8c"/>
+<text class="t" x="685" y="140">isolation</text>
+<rect class="b" x="390" y="160" width="350" height="34" stroke="#6cb6ff"/>
+<text class="t" x="565" y="182">one shared Linux kernel</text>
+<rect class="b" x="20" y="202" width="720" height="30" stroke="#768390"/>
+<text class="t" x="380" y="222">hardware</text>
+<text class="m" x="380" y="250">namespace = what a process can see   |   cgroup = how much it can use</text>
+</svg>

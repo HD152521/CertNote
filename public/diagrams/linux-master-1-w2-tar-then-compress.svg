@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="w2-tar-then-compress-t w2-tar-then-compress-d">
+<title id="w2-tar-then-compress-t">Archive first, then compress</title>
+<desc id="w2-tar-then-compress-d">tar bundles many files into one archive, then gzip, bzip2 or xz shrinks it; c creates, x extracts, t lists.</desc>
+<defs><marker id="w2-tar-then-compress-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w2-tar-then-compress-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<rect class="b" x="24" y="40" width="150" height="80" stroke="#768390"/>
+<text class="t" x="99" y="66">dir/</text>
+<text class="c" x="99" y="84">a.txt b.txt</text>
+<text class="c" x="99" y="102">c.log</text>
+<rect class="b" x="300" y="54" width="160" height="52" stroke="#6cb6ff"/>
+<text class="t" x="380" y="76">backup.tar</text>
+<text class="m" x="380" y="94">bundled, not smaller</text>
+<rect class="b" x="590" y="28" width="146" height="32" stroke="#8ddb8c"/>
+<text class="c" x="663" y="48">.tar.gz  (z)</text>
+<rect class="b" x="590" y="66" width="146" height="32" stroke="#f0a35e"/>
+<text class="c" x="663" y="86">.tar.bz2 (j)</text>
+<rect class="b" x="590" y="104" width="146" height="32" stroke="#dcbdfb"/>
+<text class="c" x="663" y="124">.tar.xz  (J)</text>
+<path class="a" d="M174 80 L298 80"/>
+<text class="m" x="236" y="70">tar (archive)</text>
+<path class="a" d="M460 80 L588 44"/>
+<path class="a" d="M460 80 L588 82"/>
+<path class="a" d="M460 80 L588 120"/>
+<text class="m" x="662" y="156">gzip: fast / xz: smallest</text>
+<rect class="b" x="24" y="170" width="230" height="52" stroke="#8ddb8c"/>
+<text class="c" x="139" y="192">tar czf x.tar.gz dir/</text>
+<text class="m" x="139" y="210">create</text>
+<rect class="b" x="265" y="170" width="230" height="52" stroke="#6cb6ff"/>
+<text class="c" x="380" y="192">tar xzf x.tar.gz</text>
+<text class="m" x="380" y="210">extract</text>
+<rect class="b" x="506" y="170" width="230" height="52" stroke="#768390"/>
+<text class="c" x="621" y="192">tar tzf x.tar.gz</text>
+<text class="m" x="621" y="210">list only</text>
+</svg>

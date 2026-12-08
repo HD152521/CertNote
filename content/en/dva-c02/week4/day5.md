@@ -129,7 +129,7 @@ C) Verify the partner ID in a Lambda Authorizer and atomically record the call c
 D) Limit the request count per partner IP with an `aws:SourceIp` condition in an API Gateway resource policy — a resource policy is only allow/deny access control and has no rate limit/quota functionality  
 
 **Answer: B**  
-Usage Plans are a feature designed to apply throttling (rateLimit/burstLimit) and quota at the API-Key level. By creating a separate plan for Partner A and B and linking each partner's API Key to the appropriate plan, you can apply differentiated limits with a single REST API and stage. A's multiple stages add unnecessary complexity, and C has high self-implementation cost plus atomicity problems. D's resource policy is for IP-based access control and has no request-count limiting.
+Explanation: Usage Plans are a feature designed to apply throttling (rateLimit/burstLimit) and quota at the API-Key level. By creating a separate plan for Partner A and B and linking each partner's API Key to the appropriate plan, you can apply differentiated limits with a single REST API and stage. A's multiple stages add unnecessary complexity, and C has high self-implementation cost plus atomicity problems. D's resource policy is for IP-based access control and has no request-count limiting.
 
 ---
 
@@ -142,7 +142,7 @@ C) The client is exceeding limits and 429 throttling is occurring — if it were
 D) A CloudWatch Logs misconfiguration is inflating the recorded Latency/IntegrationLatency metrics above their real values — a pattern where both metrics consistently converge on 29 seconds is a classic signal of a real backend timeout  
 
 **Answer: B**  
-`Latency ≈ IntegrationLatency ≈ 29 seconds` indicates that the backend (Lambda) is delaying its response and hitting the API Gateway integration timeout (max 29 seconds), returning a 504 Gateway Timeout. A large `IntegrationLatency` means the backend is the bottleneck. Since there's a dependency on an external payment service, the payment service's response delay is likely blocking the Lambda. Solution: set a separate timeout on the payment service call in Lambda, and adopt an async processing pattern (Lambda → SQS → payment-processing Lambda).
+Explanation: `Latency ≈ IntegrationLatency ≈ 29 seconds` indicates that the backend (Lambda) is delaying its response and hitting the API Gateway integration timeout (max 29 seconds), returning a 504 Gateway Timeout. A large `IntegrationLatency` means the backend is the bottleneck. Since there's a dependency on an external payment service, the payment service's response delay is likely blocking the Lambda. Solution: set a separate timeout on the payment service call in Lambda, and adopt an async processing pattern (Lambda → SQS → payment-processing Lambda).
 
 ---
 
@@ -155,7 +155,7 @@ C) Write a VTL mapping template in the Integration Response to transform the Dyn
 D) Migrating the REST API to HTTP API automatically strips the type wrappers in DynamoDB direct integration — HTTP API doesn't support VTL or direct AWS service integration, so this scenario itself is impossible  
 
 **Answer: C**  
-DynamoDB responds in a format that includes its type system (`"S"`, `"N"`, `"BOOL"`, etc.). In the Integration Response VTL mapping template, you can extract each field with something like `$input.path('$.Item.name.S')` to generate clean JSON. A throws away the advantage of the Lambda-free direct integration. D is wrong because HTTP API doesn't support VTL mapping — DynamoDB direct integration is itself impossible on HTTP API.
+Explanation: DynamoDB responds in a format that includes its type system (`"S"`, `"N"`, `"BOOL"`, etc.). In the Integration Response VTL mapping template, you can extract each field with something like `$input.path('$.Item.name.S')` to generate clean JSON. A throws away the advantage of the Lambda-free direct integration. D is wrong because HTTP API doesn't support VTL mapping — DynamoDB direct integration is itself impossible on HTTP API.
 
 ---
 
@@ -168,7 +168,7 @@ C) Switching from the Cognito Authorizer to a Lambda Authorizer automatically se
 D) Switching the REST API to HTTP API applies per-token caching by default — HTTP API doesn't support response caching at all, so it can't be a solution  
 
 **Answer: A**  
-The default value of an API Gateway cache key is the request path and method. If you don't include the `Authorization` header or user ID in the cache key, the first response of one user is stored in the cache and every subsequent user receives that same cached value. Adding the `Authorization` header to the cache key in the stage settings creates independent cache entries per user. Note, however, that doing so creates as many cache entries as there are unique tokens, so you must consider the cache size.
+Explanation: The default value of an API Gateway cache key is the request path and method. If you don't include the `Authorization` header or user ID in the cache key, the first response of one user is stored in the cache and every subsequent user receives that same cached value. Adding the `Authorization` header to the cache key in the stage settings creates independent cache entries per user. Note, however, that doing so creates as many cache entries as there are unique tokens, so you must consider the cache size.
 
 ---
 
@@ -181,7 +181,7 @@ C) Lambda Response Streaming + Function URL (SSE pattern)
 D) Deliver events with SNS + SQS + Lambda + REST API long polling — too many components, overly complex, and unsuitable for real-time push to a browser  
 
 **Answer: C**  
-For server → client one-way streaming, the SSE pattern is simpler and cheaper than WebSocket. With Lambda Response Streaming you can incrementally deliver a response with the `text/event-stream` Content-Type. WebSocket (A) is suitable when bidirectional communication is needed and brings additional complexity such as a DynamoDB connection registry and broadcast logic. For one-way notifications only, C is simpler and cheaper.
+Explanation: For server → client one-way streaming, the SSE pattern is simpler and cheaper than WebSocket. With Lambda Response Streaming you can incrementally deliver a response with the `text/event-stream` Content-Type. WebSocket (A) is suitable when bidirectional communication is needed and brings additional complexity such as a DynamoDB connection registry and broadcast logic. For one-way notifications only, C is simpler and cheaper.
 
 ---
 
@@ -194,7 +194,7 @@ C) Enable X-Ray tracing to analyze per-request-path latency and the blocking poi
 D) Switch the WAF Web ACL to count mode and enable CloudWatch Logs  
 
 **Answer: D**  
-WAF's count mode doesn't actually block on a rule; it only records matches. This lets you analyze false positives (blocking of legitimate requests) without actual blocking. Configuring WAF logging to Kinesis Firehose or CloudWatch Logs lets you see detailed information about blocked/counted requests (IP, request URI, matched rule, etc.). After the rules stabilize, switching to block mode is the standard approach for WAF rule deployment.
+Explanation: WAF's count mode doesn't actually block on a rule; it only records matches. This lets you analyze false positives (blocking of legitimate requests) without actual blocking. Configuring WAF logging to Kinesis Firehose or CloudWatch Logs lets you see detailed information about blocked/counted requests (IP, request URI, matched rule, etc.). After the rules stabilize, switching to block mode is the standard approach for WAF rule deployment.
 
 ---
 
@@ -207,7 +207,7 @@ C) Function URL (automatic CORS + IAM auth) to expose each Lambda directly — o
 D) Handle requests by maintaining a persistent connection with the client via WebSocket API — a bidirectional protocol unsuitable for a request-response REST backend, and it doesn't support JWT Authorizer or automatic CORS  
 
 **Answer: B**  
-HTTP API satisfies all four requirements: (1) about 70% cheaper than REST API, (2) native Cognito JWT validation via the JWT Authorizer, (3) automatic CORS setup support, (4) custom domain support. Function URL can only expose a single function, can't route multiple API paths, and has limited custom domain support.
+Explanation: HTTP API satisfies all four requirements: (1) about 70% cheaper than REST API, (2) native Cognito JWT validation via the JWT Authorizer, (3) automatic CORS setup support, (4) custom domain support. Function URL can only expose a single function, can't route multiple API paths, and has limited custom domain support.
 
 ---
 
@@ -220,7 +220,7 @@ C) Wait until the Authorizer cache TTL of 300 seconds expires and let it be inva
 D) Redeploy the API Gateway stage to forcibly clear the Authorizer cache — redeploying doesn't clear the Authorizer result cache, so the cached token keeps passing  
 
 **Answer: B**  
-A Lambda Authorizer's TTL cache stores the response for a token it previously judged valid. Even if you add the token to a blacklist, if the 300-second TTL remains, the cached Allow policy keeps being used. To invalidate immediately, set the Authorizer TTL to 0 to disable caching and modify the code to check the internal Lambda blacklist. Leaving the TTL at 0 permanently invokes Lambda on every request, so after handling the invalidation you should restore the TTL.
+Explanation: A Lambda Authorizer's TTL cache stores the response for a token it previously judged valid. Even if you add the token to a blacklist, if the 300-second TTL remains, the cached Allow policy keeps being used. To invalidate immediately, set the Authorizer TTL to 0 to disable caching and modify the code to check the internal Lambda blacklist. Leaving the TTL at 0 permanently invokes Lambda on every request, so after handling the invalidation you should restore the TTL.
 
 ---
 
@@ -233,7 +233,7 @@ C) Create a separate DynamoDB table per chat room and store connections separate
 D) Keep a chat-room-to-connection mapping in ElastiCache Redis and look it up — it's fast, but it requires additional infrastructure/cost/operations in the form of an ElastiCache cluster, which is excessive for this requirement  
 
 **Answer: B**  
-Using a GSI (Global Secondary Index) lets you Query with the chat room ID as the Partition Key, enabling an O(k) Query (k = the number of connections in that chat room) instead of an O(n) Scan. Scan (A) reads the entire table, so cost and time grow linearly. The larger the number of connections, the bigger the performance gap between Scan and GSI Query. D is also valid but requires the additional infrastructure (ElastiCache) cost and management.
+Explanation: Using a GSI (Global Secondary Index) lets you Query with the chat room ID as the Partition Key, enabling an O(k) Query (k = the number of connections in that chat room) instead of an O(n) Scan. Scan (A) reads the entire table, so cost and time grow linearly. The larger the number of connections, the bigger the performance gap between Scan and GSI Query. D is also valid but requires the additional infrastructure (ElastiCache) cost and management.
 
 ---
 
@@ -246,7 +246,7 @@ C) The Lambda execution role is missing `execute-api`-related permissions, so ac
 D) You must parse the `X-Forwarded-For` header directly instead of sourceIp and extract the first IP — it's possible, but v2.0 provides sourceIp, so header parsing is an unnecessary workaround  
 
 **Answer: B**  
-HTTP API uses Payload Format Version 2.0 by default. In v2.0 the request context structure changed: `requestContext.identity` is gone, and the client IP moved to `requestContext.http.sourceIp`. There are two solutions: specify `payloadFormatVersion: "1.0"` in the Lambda integration settings to receive v1.0 (REST API-compatible) events, or modify the Lambda code to match the v2.0 structure.
+Explanation: HTTP API uses Payload Format Version 2.0 by default. In v2.0 the request context structure changed: `requestContext.identity` is gone, and the client IP moved to `requestContext.http.sourceIp`. There are two solutions: specify `payloadFormatVersion: "1.0"` in the Lambda integration settings to receive v1.0 (REST API-compatible) events, or modify the Lambda code to match the v2.0 structure.
 
 ---
 

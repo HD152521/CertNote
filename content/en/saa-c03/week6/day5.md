@@ -26,7 +26,7 @@ The theme of Week 6 was "managed compute." AWS keeps absorbing more of the burde
 
 | Item | Value |
 |------|-----|
-| Maximum execution time | 15 minutes |
+| Maximum execution time | 30 minutes (exam questions may still assume 15) |
 | Maximum memory | 10,240 MB (10 GB) |
 | Maximum concurrent executions (Region) | Default 1,000 (can be increased) |
 | Burst Concurrency | 500-3,000/min (varies by Region) |
@@ -214,7 +214,7 @@ C) Raise the Lambda function's memory to the maximum (10GB) to shorten initializ
 D) Migrate the Lambda function to EC2
 
 **Answer: B**
-Provisioned Concurrency prepares warm execution environments in advance, making the cold start 0ms. With Application Auto Scaling, you can automatically increase Provisioned Concurrency at 8:55 AM and reduce it after the peak. Reserved Concurrency (A) is for isolation and does not fix cold starts. Increasing memory (C) reduces cold start time but is not a fundamental fix.
+Explanation: Provisioned Concurrency prepares warm execution environments in advance, making the cold start 0ms. With Application Auto Scaling, you can automatically increase Provisioned Concurrency at 8:55 AM and reduce it after the peak. Reserved Concurrency (A) is for isolation and does not fix cold starts. Increasing memory (C) reduces cold start time but is not a fundamental fix.
 
 ---
 
@@ -226,7 +226,7 @@ C) WebSocket API + $connect handler
 D) HTTP API + JWT Authorizer
 
 **Answer: B**
-API Keys and Usage Plans are features unique to REST API. In a Usage Plan you set Throttle (requests per second limit) and Quota (total requests per period limit), and associate them with per-partner API Keys. A Usage Plan also provides per-partner usage tracking data. HTTP API (A, D) does not support API Keys and Usage Plans. WebSocket (C) is for real-time two-way communication.
+Explanation: API Keys and Usage Plans are features unique to REST API. In a Usage Plan you set Throttle (requests per second limit) and Quota (total requests per period limit), and associate them with per-partner API Keys. A Usage Plan also provides per-partner usage tracking data. HTTP API (A, D) does not support API Keys and Usage Plans. WebSocket (C) is for real-time two-way communication.
 
 ---
 
@@ -238,7 +238,7 @@ C) Step Functions Express (high throughput, cost-effective)
 D) EventBridge event chain (each service publishes and subscribes to events)
 
 **Answer: B**
-Exactly-once guarantee for the payment charge → Step Functions Standard (exactly-once, not at-least-once). Compensating transactions on failure (refund, inventory restoration) → Saga pattern (Catch + compensating transaction states). Express (C) is at-least-once, so the payment could run more than once. An SQS Lambda chain (A) makes exact execution order and compensating transaction management complex. An EventBridge chain (D) makes tracking execution state and compensation difficult.
+Explanation: Exactly-once guarantee for the payment charge → Step Functions Standard (exactly-once, not at-least-once). Compensating transactions on failure (refund, inventory restoration) → Saga pattern (Catch + compensating transaction states). Express (C) is at-least-once, so the payment could run more than once. An SQS Lambda chain (A) makes exact execution order and compensating transaction management complex. An EventBridge chain (D) makes tracking execution state and compensation difficult.
 
 ---
 
@@ -250,7 +250,7 @@ C) AppSync GraphQL + Subscription
 D) SNS + client HTTP Long Polling
 
 **Answer: C**
-AppSync GraphQL Subscription (C) provides managed real-time WebSocket connections and can automatically push DynamoDB changes to clients. It requires little infrastructure management and integrates GraphQL queries with real-time. API Gateway WebSocket (B) is also valid, but you must implement connectionId management and push logic yourself. Polling (A, D) is not real-time and generates many unnecessary requests.
+Explanation: AppSync GraphQL Subscription (C) provides managed real-time WebSocket connections and can automatically push DynamoDB changes to clients. It requires little infrastructure management and integrates GraphQL queries with real-time. API Gateway WebSocket (B) is also valid, but you must implement connectionId management and push logic yourself. Polling (A, D) is not real-time and generates many unnecessary requests.
 
 ---
 
@@ -262,7 +262,7 @@ C) `ecr.api` Interface Endpoint + `ecr.dkr` Interface Endpoint + S3 Gateway Endp
 D) Use the ECR Public Registry and access it without VPC Endpoints
 
 **Answer: C**
-Private VPC access to ECR requires all three Endpoints. `ecr.api` is for ECR API calls (authentication, image metadata), `ecr.dkr` is for transferring Docker image layers, and the S3 Gateway Endpoint is required because ECR stores image layers in S3. If any one is missing, image pulls fail. A goes over the internet, so it does not meet the requirement.
+Explanation: Private VPC access to ECR requires all three Endpoints. `ecr.api` is for ECR API calls (authentication, image metadata), `ecr.dkr` is for transferring Docker image layers, and the S3 Gateway Endpoint is required because ECR stores image layers in S3. If any one is missing, image pulls fail. A goes over the internet, so it does not meet the requirement.
 
 ---
 
@@ -274,7 +274,7 @@ C) Use IRSA to attach a separate IAM Role to each Pod's Service Account
 D) Store IAM credentials in a Kubernetes Secret
 
 **Answer: C**
-IRSA lets each Pod use an independent IAM Role through an OIDC token. Even on the same node, each Pod has only the permissions of the Role attached to its own Service Account. A gives every Pod on the same node both permissions, violating least privilege. B and D risk credential exposure and do not auto-rotate.
+Explanation: IRSA lets each Pod use an independent IAM Role through an OIDC token. Even on the same node, each Pod has only the permissions of the Role attached to its own Service Account. A gives every Pod on the same node both permissions, violating least privilege. B and D risk credential exposure and do not auto-rotate.
 
 ---
 
@@ -286,7 +286,7 @@ C) Step Functions Standard + Distributed Map (ToleratedFailurePercentage=5)
 D) AWS Batch + ECS Fargate
 
 **Answer: C**
-Step Functions Distributed Map runs up to 10,000 parallel child workflows and can take an S3 file listing directly as input. With `ToleratedFailurePercentage=5`, the whole execution is treated as failed when the failure rate exceeds 5%, and you can trigger a notification through CloudWatch Events. A processes sequentially, so 1 million files takes far too long. B, SQS + Lambda, is also possible, but controlling a failure rate threshold is complex. D suits batch computing, but you would have to implement the failure rate control logic yourself.
+Explanation: Step Functions Distributed Map runs up to 10,000 parallel child workflows and can take an S3 file listing directly as input. With `ToleratedFailurePercentage=5`, the whole execution is treated as failed when the failure rate exceeds 5%, and you can trigger a notification through CloudWatch Events. A processes sequentially, so 1 million files takes far too long. B, SQS + Lambda, is also possible, but controlling a failure rate threshold is complex. D suits batch computing, but you would have to implement the failure rate control logic yourself.
 
 ---
 
@@ -298,7 +298,7 @@ C) Run a notification Lambda 5 days later with EventBridge Scheduler
 D) Step Functions Express + waitForTaskToken
 
 **Answer: B**
-waitForTaskToken is a pattern for waiting on a response from an external system or a person. Step Functions Standard can wait up to 1 year (Express has a 5-minute limit, so D is wrong). If you set `HeartbeatSeconds` to 5 business days, a `States.HeartbeatTimeout` error occurs when there is no response, and `Catch` invokes the escalation Lambda. A requires complex 5-day interval polling and makes state management difficult. C is simple but cannot track workflow state.
+Explanation: waitForTaskToken is a pattern for waiting on a response from an external system or a person. Step Functions Standard can wait up to 1 year (Express has a 5-minute limit, so D is wrong). If you set `HeartbeatSeconds` to 5 business days, a `States.HeartbeatTimeout` error occurs when there is no response, and `Catch` invokes the escalation Lambda. A requires complex 5-day interval polling and makes state management difficult. C is simple but cannot track workflow state.
 
 ---
 
@@ -310,7 +310,7 @@ C) ECS + EC2 Launch Type + ASG
 D) EKS + Fargate Profiles
 
 **Answer: B**
-ECS has a simpler conceptual model than Kubernetes, and Fargate removes the need for node management. Integrating ALB with the ECS Service makes traffic distribution and automatic scaling easy to set up. A and D have a Kubernetes learning curve. C requires managing EC2 nodes (ASG) directly, which is a heavy operational burden.
+Explanation: ECS has a simpler conceptual model than Kubernetes, and Fargate removes the need for node management. Integrating ALB with the ECS Service makes traffic distribution and automatic scaling easy to set up. A and D have a Kubernetes learning curve. C requires managing EC2 nodes (ASG) directly, which is a heavy operational burden.
 
 ---
 
@@ -322,7 +322,7 @@ C) A single Lambda function + switch to a per-tenant IAM Role at runtime with ST
 D) Deploy a per-tenant ECS Fargate service + isolate with Task Roles
 
 **Answer: C**
-In a single Lambda function, identify the tenant from the API Key or JWT claims, then fetch the per-tenant IAM Role with STS `AssumeRole` and access only that tenant's DynamoDB and S3. Provisioned Concurrency prevents cold starts. A becomes thousands of Lambda functions if there are hundreds to thousands of tenants, which is unmanageable. In B, the Instance Profile can access every tenant's resources, so isolation fails. D, a Fargate service per tenant, is very costly.
+Explanation: In a single Lambda function, identify the tenant from the API Key or JWT claims, then fetch the per-tenant IAM Role with STS `AssumeRole` and access only that tenant's DynamoDB and S3. Provisioned Concurrency prevents cold starts. A becomes thousands of Lambda functions if there are hundreds to thousands of tenants, which is unmanageable. In B, the Instance Profile can access every tenant's resources, so isolation fails. D, a Fargate service per tenant, is very costly.
 
 ---
 
@@ -334,7 +334,7 @@ C) Inside the Lambda, use try/catch to call EventBridge put-events on success an
 D) Analyze failure patterns with CloudWatch Logs Insights and reprocess manually
 
 **Answer: B**
-Lambda Destinations can handle both success and failure. On success it starts the downstream pipeline through EventBridge, and on failure it puts the event in an SQS reprocessing queue. A DLQ (A) handles only failures and cannot set a success target. C is possible, but infrastructure routing logic ends up in the application code, making it complex to manage. D is not automated.
+Explanation: Lambda Destinations can handle both success and failure. On success it starts the downstream pipeline through EventBridge, and on failure it puts the event in an SQS reprocessing queue. A DLQ (A) handles only failures and cannot set a success target. C is possible, but infrastructure routing logic ends up in the application code, making it complex to manage. D is not automated.
 
 ---
 
@@ -346,6 +346,6 @@ C) (1) Express, (2) Express
 D) (1) Standard, (2) Express
 
 **Answer: B**
-(1) Order status lookup: high throughput of 50,000 per second + completes within 3 seconds → Express (supports 100K req/s, the 5-minute limit is sufficient, and execution-count billing is cheaper than Standard at high throughput). (2) Report generation: takes 20 minutes → exceeds Express's 5-minute maximum → Standard is required. Standard can run for up to 1 year and suits tracking report completion. D (Standard + Express) tries to handle the 20-minute report with Express, which exceeds the limit and errors out.
+Explanation: (1) Order status lookup: high throughput of 50,000 per second + completes within 3 seconds → Express (supports 100K req/s, the 5-minute limit is sufficient, and execution-count billing is cheaper than Standard at high throughput). (2) Report generation: takes 20 minutes → exceeds Express's 5-minute maximum → Standard is required. Standard can run for up to 1 year and suits tracking report completion. D (Standard + Express) tries to handle the 20-minute report with Express, which exceeds the limit and errors out.
 
 ---

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 182" width="760" height="182" role="img" aria-labelledby="t d">
+<title id="t">find time signs</title>
+<desc id="d">Minus selects newer files, a bare number selects exactly that day, plus selects older files.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="180" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">find -mtime: what -7, 7 and +7 select (age in whole 24-hour days)</text>
+<rect x="30" y="52" width="310" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="185" y="77" text-anchor="middle" style="fill:#8ddb8c">-mtime -7 : age 0 to 6</text>
+<rect x="348" y="52" width="130" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="413" y="77" text-anchor="middle" style="fill:#6cb6ff">-mtime 7</text>
+<rect x="486" y="52" width="250" height="40" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="611" y="77" text-anchor="middle" style="fill:#f0a35e">-mtime +7 : 8 or more</text>
+<path d="M30 112L736 112" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="m" x="30" y="134">now (newer)</text>
+<text class="m" x="736" y="134" text-anchor="end">older</text>
+<text class="m" x="344" y="134" text-anchor="middle">7</text>
+<text class="m" x="482" y="134" text-anchor="middle">8</text>
+<text class="m" x="380" y="164" text-anchor="middle">The fraction of a day is dropped. -mmin counts minutes; -size uses the same + / - signs.</text>
+</svg>

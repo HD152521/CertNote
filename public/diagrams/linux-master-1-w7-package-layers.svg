@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="w7-package-layers-t w7-package-layers-d">
+<title id="w7-package-layers-t">Package tools: two layers, two families</title>
+<desc id="w7-package-layers-d">High-level tools resolve dependencies from repositories and hand packages to the low-level tool, which records them in a database.</desc>
+<defs><marker id="w7-package-layers-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w7-package-layers-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<text class="t" x="220" y="24" style="fill:#f47067">Red Hat family (.rpm)</text>
+<text class="t" x="540" y="24" style="fill:#dcbdfb">Debian family (.deb)</text>
+<rect class="b" x="90" y="36" width="260" height="30" stroke="#768390"/>
+<text class="t" x="220" y="56">repository</text>
+<rect class="b" x="90" y="86" width="260" height="44" stroke="#f47067"/>
+<text class="c" x="220" y="104">yum / dnf</text>
+<text class="m" x="220" y="122">resolves dependencies</text>
+<rect class="b" x="90" y="150" width="260" height="44" stroke="#f47067"/>
+<text class="c" x="220" y="168">rpm</text>
+<text class="m" x="220" y="186">one package file, no resolving</text>
+<rect class="b" x="90" y="214" width="260" height="30" stroke="#768390"/>
+<text class="t" x="220" y="234">RPM database</text>
+<path class="a" d="M220 66 L220 85"/>
+<path class="a" d="M220 130 L220 149"/>
+<path class="a" d="M220 194 L220 213"/>
+<rect class="b" x="410" y="36" width="260" height="30" stroke="#768390"/>
+<text class="t" x="540" y="56">repository</text>
+<rect class="b" x="410" y="86" width="260" height="44" stroke="#dcbdfb"/>
+<text class="c" x="540" y="104">apt</text>
+<text class="m" x="540" y="122">resolves dependencies</text>
+<rect class="b" x="410" y="150" width="260" height="44" stroke="#dcbdfb"/>
+<text class="c" x="540" y="168">dpkg</text>
+<text class="m" x="540" y="186">one package file, no resolving</text>
+<rect class="b" x="410" y="214" width="260" height="30" stroke="#768390"/>
+<text class="t" x="540" y="234">dpkg database</text>
+<path class="a" d="M540 66 L540 85"/>
+<path class="a" d="M540 130 L540 149"/>
+<path class="a" d="M540 194 L540 213"/>
+<text class="t" x="46" y="112">high</text>
+<text class="t" x="46" y="176">low</text>
+</svg>

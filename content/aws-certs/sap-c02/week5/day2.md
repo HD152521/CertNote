@@ -142,7 +142,7 @@ Route 53 Health Check는 **전 세계 10여 개 PoP에서 동시 폴링**한다.
 
 ### CloudWatch Alarm Health Check
 
-Route 53이 직접 폴링할 수 없는 내부 리소스(예: VPC Private Subnet의 RDS)의 상태를 간접 판단한다. CloudWatch Metric Alarm이 ALARM 상태가 되면 Health Check도 Unhealthy로 간주한다.
+퍼블릭 Health Checker가 직접 폴링할 수 없는 내부 리소스(예: VPC Private Subnet의 RDS)의 상태를 간접 판단한다(2026년 11월부터는 Private Endpoint Health Check로 직접 확인하는 방법도 있다). CloudWatch Metric Alarm이 ALARM 상태가 되면 Health Check도 Unhealthy로 간주한다.
 
 ### Route 53 ARC Routing Control
 

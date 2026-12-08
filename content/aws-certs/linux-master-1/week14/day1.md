@@ -63,6 +63,8 @@
 
 ## 약점 정리 4: 부팅 — 런레벨과 systemd 타깃
 
+![BIOS/UEFI, GRUB, 커널, initramfs, systemd(PID 1), 타깃으로 이어지는 부팅 순서](/diagrams/linux-master-1-w14-boot-sequence.svg)
+
 - 부팅 순서와 **SysV 런레벨 ↔ systemd 타깃** 매핑은 시험 범위에 든다.
 
 | 런레벨 | systemd 타깃 | 의미 |

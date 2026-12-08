@@ -10,6 +10,8 @@
 
 ## The Archive Standard: tar
 
+![tar bundles files before gzip, bzip2 or xz compresses them, with czf, xzf and tzf](/diagrams/linux-master-1-w2-tar-then-compress.svg)
+
 Bundling hundreds of files for backup, shrinking them for transfer, or unpacking a compressed file you received — these come up constantly. The starting point is `tar`.
 
 **Archiving and compression are different.** **Archiving** is the job of bundling multiple files and directories into a single file. It only bundles; the size barely decreases. **Compression** is the job of removing redundant patterns in data to reduce file size. `tar` is an archiving tool, and `gzip`/`bzip2`/`xz` are compression tools. Combining the two lets you make "many files, bundled and small."

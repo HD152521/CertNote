@@ -10,6 +10,8 @@
 
 ## Day 1 Review: The Shell, Variables, and Initialization Files
 
+![Week 3 map: environment, data flow, job control and scripting](/diagrams/linux-master-1-w3-week-map.svg)
+
 - The shell is the command interpreter between the kernel and the user.
 - Types split into the Bourne family (`sh` → `ksh` → `bash` → `zsh`) and the C family (`csh` → `tcsh`), and **bash is the standard Linux login shell**.
 - It was csh that first introduced alias and history.
@@ -24,7 +26,7 @@
 The read order of initialization files differs by shell type.
 
 - **Login shell**: `/etc/profile` → (the first one of `~/.bash_profile` → `~/.bash_login` → `~/.profile`) → `~/.bash_logout` at logout
-- **Non-login interactive shell**: `/etc/bashrc` → `~/.bashrc`
+- **Non-login interactive shell**: `~/.bashrc` (the RHEL family sources `/etc/bashrc` from inside it; the Debian family reads `/etc/bash.bashrc` directly first)
 - To apply a change immediately, use `source` or `.` (dot). `bash file` applies only in a new child shell, so it has no effect.
 
 > 💡 **Concept**: A one-line summary of the key point — **`.bash_profile` once at login, `.bashrc` every time a shell is launched.** So the convention is to put aliases and functions in `.bashrc` and environment variables in `.bash_profile`.

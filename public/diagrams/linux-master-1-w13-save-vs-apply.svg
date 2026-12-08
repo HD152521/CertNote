@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="lm1w13d1-t lm1w13d1-d">
+<title id="lm1w13d1-t">nmcli: saving is not applying</title>
+<desc id="lm1w13d1-d">nmcli con modify writes the saved profile only; nmcli con up applies it to the running interface. ip addr add changes only the running state, which is lost on reboot.</desc>
+<defs><marker id="lm1w13d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w13d1-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="40" y="90" width="250" height="80" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="165" y="117.5">Saved profile (disk)</text><text class="m" x="165" y="134.5">NetworkManager connection</text><text class="m" x="165" y="151.5">ifcfg-* / *.nmconnection</text>
+<rect x="470" y="90" width="250" height="80" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="595" y="117.5">Running state (memory)</text><text class="m" x="595" y="134.5">address, route on eth0</text><text class="m" x="595" y="151.5">lost on reboot</text>
+<path d="M290 112L468 112" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w13d1-g)"/>
+<text class="c" x="380" y="103">nmcli con up</text>
+<text class="m" x="380" y="130">boot (ONBOOT=yes)</text>
+<text class="c" x="165" y="34">nmcli con modify</text>
+<path d="M165 42L165 88" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w13d1-g)"/>
+<text class="c" x="595" y="34">ip addr add / ip route add</text>
+<path d="M595 42L595 88" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w13d1-o)"/>
+<text class="m" x="165" y="200" style="fill:#8ddb8c">survives reboot</text>
+<text class="m" x="595" y="200" style="fill:#f0a35e">immediate, temporary</text>
+<text class="m" x="380" y="244">&quot;keep after reboot&quot; in a task means change the saved profile</text>
+</svg>

@@ -130,6 +130,8 @@ testparm                           # check smb.conf syntax
 
 ### NFS vs Samba
 
+![NFS and Samba compared by peer, protocol and configuration file](/diagrams/linux-master-2-w10-nfs-samba.svg)
+
 | Aspect | **NFS** | **Samba** |
 |------|--------|---------------|
 | Counterpart | **Unix/Linux** | **Windows** |

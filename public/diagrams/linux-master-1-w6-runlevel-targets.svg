@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="w6-runlevel-targets-t w6-runlevel-targets-d">
+<title id="w6-runlevel-targets-t">SysV runlevels mapped to systemd targets</title>
+<desc id="w6-runlevel-targets-d">Runlevel 0 is poweroff, 1 rescue, 2 3 4 multi-user, 5 graphical, 6 reboot.</desc>
+<defs><marker id="w6-runlevel-targets-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w6-runlevel-targets-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<text class="t" x="100" y="26">SysV runlevel</text>
+<text class="t" x="430" y="26">systemd target</text>
+<rect class="b" x="20" y="38" width="160" height="30" stroke="#f47067"/>
+<text class="c" x="100" y="58">0</text>
+<rect class="b" x="310" y="38" width="240" height="30" stroke="#f47067"/>
+<text class="c" x="430" y="58">poweroff.target</text>
+<path class="a" d="M180 53 L308 53"/>
+<text class="m" x="570" y="57" style="text-anchor:start">halt</text>
+<rect class="b" x="20" y="74" width="160" height="30" stroke="#f0a35e"/>
+<text class="c" x="100" y="94">1</text>
+<rect class="b" x="310" y="74" width="240" height="30" stroke="#f0a35e"/>
+<text class="c" x="430" y="94">rescue.target</text>
+<path class="a" d="M180 89 L308 89"/>
+<text class="m" x="570" y="93" style="text-anchor:start">single user, repair</text>
+<rect class="b" x="20" y="110" width="160" height="30" stroke="#8ddb8c"/>
+<text class="c" x="100" y="130">2  3  4</text>
+<rect class="b" x="310" y="110" width="240" height="30" stroke="#8ddb8c"/>
+<text class="c" x="430" y="130">multi-user.target</text>
+<path class="a" d="M180 125 L308 125"/>
+<text class="m" x="570" y="129" style="text-anchor:start">text mode (servers)</text>
+<rect class="b" x="20" y="146" width="160" height="30" stroke="#6cb6ff"/>
+<text class="c" x="100" y="166">5</text>
+<rect class="b" x="310" y="146" width="240" height="30" stroke="#6cb6ff"/>
+<text class="c" x="430" y="166">graphical.target</text>
+<path class="a" d="M180 161 L308 161"/>
+<text class="m" x="570" y="165" style="text-anchor:start">GUI</text>
+<rect class="b" x="20" y="182" width="160" height="30" stroke="#f47067"/>
+<text class="c" x="100" y="202">6</text>
+<rect class="b" x="310" y="182" width="240" height="30" stroke="#f47067"/>
+<text class="c" x="430" y="202">reboot.target</text>
+<path class="a" d="M180 197 L308 197"/>
+<text class="m" x="570" y="201" style="text-anchor:start">restart</text>
+<text class="m" x="380" y="236">now: systemctl isolate X   |   next boot: set-default X   |   never default to 0 or 6</text>
+</svg>

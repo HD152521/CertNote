@@ -199,9 +199,7 @@ C) App Runner
 D) ECS Anywhere
 
 **Answer: B**
-Explanation: A global fintech deploys identical K8s workloads across AWS, GCP, and on-premises data centers. The ops team wants to minimize control plane operational burden (etcd backup, version upgrades) on AWS. Which combination best meets this requirement?
-
-Two keywords to decompose: "K8s standard + multi-cloud portability" → EKS (K8s API), "minimize control plane ops burden" → AWS-managed → EKS control plane. ECS (A, D) is AWS-proprietary, breaking portability. App Runner (C) is incompatible with K8s manifests. Advanced learning: further portability through standardizing with Workload Identity Federation instead of IRSA, or abstracting secrets management via External Secrets Operator.
+Explanation: Two keywords to decompose: "K8s standard + multi-cloud portability" → EKS (K8s API), "minimize control plane ops burden" → AWS-managed → EKS control plane. ECS (A, D) is AWS-proprietary, breaking portability. App Runner (C) is incompatible with K8s manifests. Advanced learning: further portability through standardizing with Workload Identity Federation instead of IRSA, or abstracting secrets management via External Secrets Operator.
 
 ---
 
@@ -213,9 +211,7 @@ C) No VPC Endpoint is configured
 D) Port 443 is blocked in the security group
 
 **Answer: B**
-An ECS Task pulls images from ECR successfully, but application code calling S3 GetObject encounters AccessDenied. Root cause?
-
-Image pull success means Task Execution Role's ECR/CloudWatch permissions are configured correctly. Application code's AWS API calls use **Task Role** (= `taskRoleArn`). Confusing Task Role and Execution Role costs exam points. A addresses infrastructure ops, irrelevant here. C (VPC Endpoint) is latency/cost optimization; missing it doesn't break functionality (NAT works). D (security group) would cause timeout, not AccessDenied. Bonus: same pattern in EKS appears as Node Role vs. IRSA.
+Explanation: Image pull success means Task Execution Role's ECR/CloudWatch permissions are configured correctly. Application code's AWS API calls use **Task Role** (= `taskRoleArn`). Confusing Task Role and Execution Role costs exam points. A addresses infrastructure ops, irrelevant here. C (VPC Endpoint) is latency/cost optimization; missing it doesn't break functionality (NAT works). D (security group) would cause timeout, not AccessDenied. Bonus: same pattern in EKS appears as Node Role vs. IRSA.
 
 ---
 
@@ -227,9 +223,7 @@ C) App Runner
 D) Elastic Beanstalk
 
 **Answer: C**
-A media startup seeks minimal-ops auto-build, deploy, and HTTPS endpoint with a single code push. Sidecars, service mesh, advanced VPC integration aren't needed. Which service fits?
-
-App Runner is the simplest PaaS—point to GitHub repo or ECR image, and build/deploy/domain/auto-scaling are all handled. A requires more ops (ALB, Target Group, Service Definition manual setup). B is heavy (K8s + GitOps). D (Beanstalk) is heavier and EC2-based; App Runner is newer and simpler for containers. Trap: "isn't EC2 Fargate cheaper?" Yes, but App Runner trades higher per-unit cost for lower ops burden. SAP emphasizes ops burden over cost here.
+Explanation: App Runner is the simplest PaaS—point to GitHub repo or ECR image, and build/deploy/domain/auto-scaling are all handled. A requires more ops (ALB, Target Group, Service Definition manual setup). B is heavy (K8s + GitOps). D (Beanstalk) is heavier and EC2-based; App Runner is newer and simpler for containers. Trap: "isn't EC2 Fargate cheaper?" Yes, but App Runner trades higher per-unit cost for lower ops burden. SAP emphasizes ops burden over cost here.
 
 ---
 
@@ -241,9 +235,7 @@ C) base=2 FARGATE, weight FARGATE=1 + FARGATE_SPOT=4
 D) EC2 Launch Type + Reserved Instance
 
 **Answer: C**
-An ECS back-office API has highly variable traffic, nearly zero at dawn. Want both some availability and cost savings. Which Capacity Provider setup?
-
-base=2 maintains 2 stable Fargate Tasks (Spot reclamation won't cause outage) + 80% Spot above that for cost reduction. A is worst cost-wise. B risks simultaneous Spot reclamation and outage. D incurs EC2 costs even at zero dawn traffic, poor for variable loads. Bonus: extend `STOPTIMEOUT` to 60-120s and implement SIGTERM handlers for Spot termination readiness.
+Explanation: base=2 maintains 2 stable Fargate Tasks (Spot reclamation won't cause outage) + 80% Spot above that for cost reduction. A is worst cost-wise. B risks simultaneous Spot reclamation and outage. D incurs EC2 costs even at zero dawn traffic, poor for variable loads. Bonus: extend `STOPTIMEOUT` to 60-120s and implement SIGTERM handlers for Spot termination readiness.
 
 ---
 
@@ -255,9 +247,7 @@ C) Outposts
 D) Snowball Edge
 
 **Answer: B**
-A manufacturer operates container workloads on 100 factory gateways. Some factories go internet-down for days. Control plane must operate inside the factory. Which service fits?
-
-"Internet down, control plane autonomous" = control plane must be on-prem. EKS Anywhere is exactly this (control plane + data plane both on-prem). ECS Anywhere (A) has cloud-based control plane; internet loss halts new deployments/scaling. Outposts (C) puts AWS hardware in customer facilities but still requires region control plane contact. Snowball Edge (D) is for data transfer, irrelevant. Bonus: EKS Anywhere uses EKS-D (EKS Distro) open-source K8s internally, ensuring identical versions and behavior cloud and on-prem.
+Explanation: "Internet down, control plane autonomous" = control plane must be on-prem. EKS Anywhere is exactly this (control plane + data plane both on-prem). ECS Anywhere (A) has cloud-based control plane; internet loss halts new deployments/scaling. Outposts (C) puts AWS hardware in customer facilities but still requires region control plane contact. Snowball Edge (D) is for data transfer, irrelevant. Bonus: EKS Anywhere uses EKS-D (EKS Distro) open-source K8s internally, ensuring identical versions and behavior cloud and on-prem.
 
 ---
 
@@ -269,9 +259,7 @@ C) IRSA (IAM Roles for Service Accounts) or EKS Pod Identity
 D) Allow the node IPs in the S3 bucket policy
 
 **Answer: C**
-An EKS Pod needs S3 access. The ops team wants "minimum permissions per Pod." Safest method?
-
-A shares permissions across all Pods on the node, violating least privilege (large blast radius). B has key rotation challenges, risks key exposure in code/logs. D uses IP-based access control (not IAM), unfit for mobile EKS Pods, not least-privilege. C is correct: IRSA maps ServiceAccount → IAM Role via OIDC safely. Pod Identity is IRSA's successor (2023), simpler trust model. Bonus: 2019 Capital One breach was partly due to overpowered EC2 Instance Profiles.
+Explanation: A shares permissions across all Pods on the node, violating least privilege (large blast radius). B has key rotation challenges, risks key exposure in code/logs. D uses IP-based access control (not IAM), unfit for mobile EKS Pods, not least-privilege. C is correct: IRSA maps ServiceAccount → IAM Role via OIDC safely. Pod Identity is IRSA's successor (2023), simpler trust model. Bonus: 2019 Capital One breach was partly due to overpowered EC2 Instance Profiles.
 
 ---
 
@@ -283,9 +271,7 @@ C) ECS Exec (`aws ecs execute-command`)
 D) Connect with the Cloud9 IDE
 
 **Answer: C**
-Must debug by shelling into an ECS container. Company security forbids SSH keys; all sessions must be audit-logged. Most suitable method?
-
-ECS Exec provides SSH-free container shell via SSM Session Manager, with all sessions logged to CloudTrail. Optional S3/CloudWatch Logs full session storage. A violates SSH policy. B accesses node OS, not container internals, high ops burden. D (Cloud9) is an IDE, not container shell access. Bonus: enable ECS Exec by setting `enableExecuteCommand=true` in Task Definition and granting Task Role `ssmmessages:*` permissions.
+Explanation: ECS Exec provides SSH-free container shell via SSM Session Manager, with all sessions logged to CloudTrail. Optional S3/CloudWatch Logs full session storage. A violates SSH policy. B accesses node OS, not container internals, high ops burden. D (Cloud9) is an IDE, not container shell access. Bonus: enable ECS Exec by setting `enableExecuteCommand=true` in Task Definition and granting Task Role `ssmmessages:*` permissions.
 
 ---
 

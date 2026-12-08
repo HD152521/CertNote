@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="w4-special-bits-t w4-special-bits-d">
+<title id="w4-special-bits-t">Special permission bits and where they appear</title>
+<desc id="w4-special-bits-d">SetUID shows as s in the owner execute slot, SetGID as s in the group slot, sticky as t in the other slot.</desc>
+<defs><marker id="w4-special-bits-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w4-special-bits-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<rect class="b" x="20" y="20" width="230" height="40" stroke="#f47067"/>
+<text class="t" x="135" y="44">SetUID = 4</text>
+<rect class="b" x="20" y="70" width="230" height="66" stroke="#768390"/>
+<text class="c" x="135" y="98">/usr/bin/passwd</text>
+<text class="c" x="135" y="116">-rwsr-xr-x  (4755)</text>
+<text class="m" x="135" y="164">runs with the</text>
+<text class="m" x="135" y="182">file owner's rights</text>
+<rect class="b" x="265" y="20" width="230" height="40" stroke="#dcbdfb"/>
+<text class="t" x="380" y="44">SetGID = 2</text>
+<rect class="b" x="265" y="70" width="230" height="66" stroke="#768390"/>
+<text class="c" x="380" y="98">/shared</text>
+<text class="c" x="380" y="116">drwxrwsr-x  (2775)</text>
+<text class="m" x="380" y="164">new files inherit</text>
+<text class="m" x="380" y="182">the directory's group</text>
+<rect class="b" x="510" y="20" width="230" height="40" stroke="#8ddb8c"/>
+<text class="t" x="625" y="44">Sticky = 1</text>
+<rect class="b" x="510" y="70" width="230" height="66" stroke="#768390"/>
+<text class="c" x="625" y="98">/tmp</text>
+<text class="c" x="625" y="116">drwxrwxrwt  (1777)</text>
+<text class="m" x="625" y="164">only the owner (or dir</text>
+<text class="m" x="625" y="182">owner, root) may delete</text>
+<text class="t" x="380" y="214">leading octal digit: SetUID 4 + SetGID 2 + Sticky 1</text>
+<text class="m" x="380" y="236">capital S or T: special bit set but the underlying x is missing</text>
+</svg>

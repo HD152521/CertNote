@@ -242,7 +242,7 @@ C) SageMaker Ground Truth
 D) SageMaker Debugger  
 
 **정답: D**  
-해설: 기울기 소실/폭발·과적합 등 학습 과정의 텐서를 실시간 포착하고 규칙으로 자동 중단까지 하는 것은 Debugger다. Clarify(A)는 편향/설명, Model Monitor(B)는 운영 드리프트, Ground Truth(C)는 라벨링 서비스다.
+해설: 기울기 소실/폭발·과적합 등 학습 과정의 텐서를 실시간 포착하고 규칙으로 자동 중단까지 하는 것은 Debugger다. Clarify(A)는 편향/설명, Model Monitor(B)는 운영 드리프트, Ground Truth(C)는 라벨링 서비스다. 참고로 Debugger는 현재 신규 고객이 사용할 수 없으며, 시험 문항은 이를 전제로 하지 않을 수 있다.
 
 ---
 

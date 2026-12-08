@@ -287,7 +287,7 @@ C) 2개 DX Location에서 각 2개씩 총 4개 회선 + 온프레미스 이중 �
 D) 단일 DX Location 1개 회선 + Site-to-Site VPN 백업
 
 **정답: C**
-해설: Maximum Resiliency(99.99% SLA)는 AWS가 명시한 최고 수준의 복원력 구성이다. A의 LAG는 같은 Location 내 다중 포트를 묶는 것으로 Location 전체 장애에 무력하다. B의 2 Location 2 회선은 High Resiliency(99.9%)로, 각 Location 내 포트/케이블 장애 시 서비스가 중단될 수 있다. D는 Development(99%) 수준이다. C가 단일 Location 장애와 단일 포트/케이블 장애 모두를 방어하는 Maximum Resiliency다. AWS DX Resiliency Toolkit이 이 구성을 자동으로 검증한다.
+해설: Maximum Resiliency(99.99% SLA)는 AWS가 명시한 최고 수준의 복원력 구성이다. A의 LAG는 같은 Location 내 다중 포트를 묶는 것으로 Location 전체 장애에 무력하다. B의 2 Location 2 회선은 High Resiliency(99.9%)로, 각 Location 내 포트/케이블 장애 시 서비스가 중단될 수 있다. D는 DX 1회선 + VPN 백업의 비용 우선 구성(Development 수준, 공식 SLA 수치 없음)이다. C가 단일 Location 장애와 단일 포트/케이블 장애 모두를 방어하는 Maximum Resiliency다. AWS DX Resiliency Toolkit이 이 구성을 자동으로 검증한다.
 
 ---
 

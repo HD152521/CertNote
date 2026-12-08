@@ -6,7 +6,7 @@
 - 셸은 **본 계열(sh→ksh→bash→zsh)**과 **C 계열(csh→tcsh)**로 갈린다. 리눅스 표준은 bash.
 - 변수는 `export` 여부로 갈린다 — **셸 변수는 자식에게 상속 안 됨**, **환경 변수는 상속됨**(부모로는 절대 안 감).
 - `set`(셸+환경+함수) · `env`(환경만) · `export`(승격)의 범위 차이가 출제 포인트다.
-- 초기화 파일: 로그인 셸은 `/etc/profile → ~/.bash_profile`, 대화형 셸은 `/etc/bashrc → ~/.bashrc`. 즉시 적용은 `source`.
+- 초기화 파일: 로그인 셸은 `/etc/profile → ~/.bash_profile`, 비로그인 대화형 셸은 `~/.bashrc`(RHEL 계열은 이 파일이 `/etc/bashrc`를 불러온다). 즉시 적용은 `source`.
 
 ## 셸이란 무엇인가: 커널과 사용자 사이의 통역사
 
@@ -158,6 +158,8 @@ export PATH=/opt/myapp/bin:$PATH
 
 ## 셸 초기화 파일: 누가, 언제, 어떤 순서로 읽히는가
 
+![로그인 셸과 비로그인 대화형 셸이 읽는 초기화 파일 순서](/diagrams/linux-master-1-w3-startup-files.svg)
+
 bash가 시작될 때 어떤 설정 파일을 읽는지는 **(1) 로그인 셸인지 (2) 대화형인지**에 따라 달라진다. 1급 시험 범위에 든다.
 
 ### 전역 설정 vs 사용자 설정
@@ -189,11 +191,13 @@ fi
 
 ### 비로그인 대화형 셸의 읽기 순서
 
-터미널 에뮬레이터에서 새 탭을 여는 것처럼 **로그인을 거치지 않는 대화형 셸**은 다음만 읽는다.
+터미널 에뮬레이터에서 새 탭을 여는 것처럼 **로그인을 거치지 않는 대화형 셸**은 배포판에 따라 다음과 같이 읽는다.
 
 ```text
-1. /etc/bashrc  (또는 /etc/bash.bashrc, 전역)
-2. ~/.bashrc    (사용자)
+RHEL 계열:   ~/.bashrc            (사용자)
+               └─ /etc/bashrc     (전역, ~/.bashrc 안에서 source)
+Debian 계열: /etc/bash.bashrc     (전역, bash가 직접 읽음)
+             ~/.bashrc            (사용자)
 ```
 
 정리하면 — **`.bash_profile`은 로그인할 때 한 번**, **`.bashrc`는 셸을 새로 띄울 때마다** 읽힌다. 그래서 alias나 함수처럼 "모든 셸에서 매번 필요한 설정"은 `.bashrc`에, 환경 변수처럼 "로그인 시 한 번 설정하면 자식에게 상속되는 설정"은 `.bash_profile`에 두는 것이 관례다.
@@ -201,7 +205,7 @@ fi
 | 파일 | 범위 | 실행 시점 |
 |------|------|-----------|
 | `/etc/profile` | 전역 | 로그인 셸 시작 시 (전체 사용자) |
-| `/etc/bashrc` | 전역 | 대화형 셸 시작 시 (전체 사용자) |
+| `/etc/bashrc` | 전역 | `~/.bashrc`가 불러올 때 (RHEL 계열, 전체 사용자) |
 | `~/.bash_profile` | 개인 | 로그인 셸 시작 시 |
 | `~/.bashrc` | 개인 | 대화형 셸 시작 시 |
 | `~/.bash_logout` | 개인 | 로그아웃 시 |
@@ -321,6 +325,6 @@ C) `~/.bashrc`
 D) `~/.bash_logout`
 
 **정답: C**
-해설: 비로그인 대화형 셸은 전역 `/etc/bashrc` 다음에 사용자의 `~/.bashrc`를 읽는다. `~/.bash_profile`과 `~/.bash_login`은 로그인 셸이 읽는 파일이고, `~/.bash_logout`은 로그아웃할 때 실행되는 파일이다. 그래서 alias나 함수처럼 매 셸마다 필요한 설정은 `~/.bashrc`에 두는 것이 관례이며, 로그인 셸에서도 적용되도록 `.bash_profile`이 `.bashrc`를 source하도록 작성해 둔다.
+해설: 비로그인 대화형 셸은 사용자의 `~/.bashrc`를 읽는다(RHEL 계열은 그 안에서 전역 `/etc/bashrc`를 불러온다). `~/.bash_profile`과 `~/.bash_login`은 로그인 셸이 읽는 파일이고, `~/.bash_logout`은 로그아웃할 때 실행되는 파일이다. 그래서 alias나 함수처럼 매 셸마다 필요한 설정은 `~/.bashrc`에 두는 것이 관례이며, 로그인 셸에서도 적용되도록 `.bash_profile`이 `.bashrc`를 source하도록 작성해 둔다.
 
 ---

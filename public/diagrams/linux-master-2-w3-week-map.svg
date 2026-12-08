@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 258" width="760" height="258" role="img" aria-labelledby="t d">
+<title id="t">Week 3 command map</title>
+<desc id="d">Commands grouped into navigation, file changes, searching and accounts.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="256" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 3 map: commands by job</text>
+<rect x="20" y="42" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="68" text-anchor="middle" style="fill:#6cb6ff">move / look</text>
+<rect x="168" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="68" text-anchor="middle">pwd cd ls</text>
+<rect x="361" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="68" text-anchor="middle">cat less</text>
+<rect x="554" y="42" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="68" text-anchor="middle">head tail -f</text>
+<rect x="20" y="94" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="120" text-anchor="middle" style="fill:#6cb6ff">change</text>
+<rect x="168" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="120" text-anchor="middle">touch, mkdir -p</text>
+<rect x="361" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="120" text-anchor="middle">cp -r, mv</text>
+<rect x="554" y="94" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="120" text-anchor="middle">rm -r, ln -s</text>
+<rect x="20" y="146" width="140" height="42" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="90" y="172" text-anchor="middle" style="fill:#f0a35e">search</text>
+<rect x="168" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="164" text-anchor="middle">find</text>
+<text class="m" x="260" y="181" text-anchor="middle">files, path first</text>
+<rect x="361" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="164" text-anchor="middle">grep</text>
+<text class="m" x="453" y="181" text-anchor="middle">text inside</text>
+<rect x="554" y="146" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="164" text-anchor="middle">wc -l, |</text>
+<text class="m" x="646" y="181" text-anchor="middle">count, chain</text>
+<rect x="20" y="198" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="224" text-anchor="middle" style="fill:#8ddb8c">accounts</text>
+<rect x="168" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="216" text-anchor="middle">useradd -m</text>
+<text class="m" x="260" y="233" text-anchor="middle">usermod -aG</text>
+<rect x="361" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="216" text-anchor="middle">/etc/passwd</text>
+<text class="m" x="453" y="233" text-anchor="middle">/etc/shadow</text>
+<rect x="554" y="198" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="216" text-anchor="middle">su / sudo</text>
+<text class="m" x="646" y="233" text-anchor="middle">target pw / own pw</text>
+</svg>

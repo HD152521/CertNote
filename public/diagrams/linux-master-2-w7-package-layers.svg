@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 288" width="760" height="288" role="img" aria-labelledby="t d">
+<title id="t">Package tool layers</title>
+<desc id="d">yum, dnf and apt fetch from repositories and resolve dependencies, then rpm or dpkg installs files.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="286" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">High-level tools sit on top of low-level tools</text>
+<rect x="20" y="50" width="200" height="56" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="120" y="75" text-anchor="middle">repository</text>
+<text class="m" x="120" y="92" text-anchor="middle">packages + metadata</text>
+<rect x="300" y="50" width="260" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="430" y="75" text-anchor="middle" style="fill:#6cb6ff">yum / dnf / apt</text>
+<text class="m" x="430" y="92" text-anchor="middle">download, resolve deps</text>
+<path d="M220 78L300 78" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="300" y="140" width="260" height="56" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="430" y="165" text-anchor="middle" style="fill:#8ddb8c">rpm / dpkg</text>
+<text class="m" x="430" y="182" text-anchor="middle">handles package files</text>
+<path d="M430 106L430 140" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="300" y="230" width="260" height="40" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="430" y="255" text-anchor="middle">installed files + package DB</text>
+<path d="M430 196L430 230" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="140" width="200" height="56" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="120" y="165" text-anchor="middle">local .rpm / .deb</text>
+<text class="m" x="120" y="182" text-anchor="middle">given directly</text>
+<path d="M220 168L300 168" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="580" y="164">missing dependency?</text>
+<text class="m" x="580" y="182">reports it, does not fetch</text>
+</svg>

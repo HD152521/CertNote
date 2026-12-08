@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="w2-find-vs-locate-t w2-find-vs-locate-d">
+<title id="w2-find-vs-locate-t">find versus locate</title>
+<desc id="w2-find-vs-locate-d">find walks the live directory tree on every run; locate queries a database that updatedb refreshes periodically.</desc>
+<defs><marker id="w2-find-vs-locate-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w2-find-vs-locate-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="b" x="24" y="38" width="150" height="48" stroke="#6cb6ff"/>
+<text class="c" x="99" y="66">find . -name</text>
+<rect class="b" x="300" y="38" width="200" height="48" stroke="#8ddb8c"/>
+<text class="t" x="400" y="58">live filesystem</text>
+<text class="m" x="400" y="76">walks directories now</text>
+<path class="a" d="M174 62 L298 62"/>
+<text class="t" x="630" y="58" style="fill:#8ddb8c">current result</text>
+<text class="m" x="630" y="76">slower on big trees</text>
+<rect class="b" x="24" y="136" width="150" height="48" stroke="#f0a35e"/>
+<text class="c" x="99" y="164">locate name</text>
+<rect class="b" x="300" y="136" width="200" height="48" stroke="#dcbdfb"/>
+<text class="t" x="400" y="156">database</text>
+<text class="m" x="400" y="174">mlocate.db / plocate.db</text>
+<path class="a" d="M174 160 L298 160"/>
+<path class="a" d="M400 88 L400 134"/>
+<text class="c" x="410" y="116" style="text-anchor:start">updatedb (periodic or manual)</text>
+<text class="t" x="630" y="156" style="fill:#f0a35e">fast</text>
+<text class="m" x="630" y="174">new files missing,</text>
+<text class="m" x="630" y="190">deleted files may remain</text>
+</svg>

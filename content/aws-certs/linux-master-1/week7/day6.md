@@ -25,7 +25,7 @@
 
 ```bash
 grep -E 'vmx|svm' /proc/cpuinfo     # Intel=vmx, AMD=svm 플래그가 보이면 지원
-grep -c -E 'vmx|svm' /proc/cpuinfo  # 지원 논리 코어 수(0이면 미지원 또는 BIOS 비활성)
+grep -c -E 'vmx|svm' /proc/cpuinfo  # 일치한 줄 수(0이면 미지원 또는 BIOS 비활성). 'vmx flags' 줄도 세므로 코어 수는 아님
 ```
 
 ## 하이퍼바이저 Type 1 vs Type 2
@@ -123,6 +123,8 @@ virt-install --name vm1 --memory 2048 --vcpus 2 \
 ```
 
 ## 컨테이너 — 커널을 공유하는 격리
+
+![게스트 커널을 두는 가상 머신과 호스트 커널을 공유하는 컨테이너의 구조 비교](/diagrams/linux-master-1-w7-vm-vs-container.svg)
 
 - 컨테이너는 **게스트 OS를 띄우지 않는다.**
 - 호스트 커널을 그대로 쓰면서 **커널의 두 기능**으로 프로세스를 가둔다.
@@ -222,7 +224,7 @@ CMD ["python3", "app.py"]
 
 ```bash
 # 직접 쳐보기 — 가상화 지원과 격리 기능 관찰 (안전: 조회 위주)
-grep -c -E 'vmx|svm' /proc/cpuinfo    # CPU 가상화 지원 코어 수(0이면 미지원)
+grep -c -E 'vmx|svm' /proc/cpuinfo    # 0보다 크면 CPU 가상화 지원(줄 수일 뿐 코어 수는 아님)
 lsmod | grep kvm                       # KVM 모듈 적재 여부
 ls -l /dev/kvm 2>/dev/null || echo "KVM 미사용"
 lsns | head                            # 시스템의 namespace 목록

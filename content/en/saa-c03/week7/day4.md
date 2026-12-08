@@ -100,13 +100,13 @@ Firehose Stream
    ├─ (optional) Lambda transform (JSON → enriched)
    ├─ (optional) Format Conversion (JSON → Parquet/ORC)
    ├─ (optional) Dynamic Partitioning (data-driven S3 prefix)
-   ├─ Buffering (60s ~ 900s OR 1MB ~ 128MB, whichever comes first)
+   ├─ Buffering (0s ~ 900s OR 1MB ~ 128MB, whichever comes first)
    │
    └─ Sink (S3 / Redshift via S3 / OpenSearch / Splunk / HTTP / Snowflake)
         + (optional) backup S3 (for transform failures or all raw records)
 ```
 
-Firehose is **near-real-time**. It's not truly real-time — there's a buffering interval (minimum 60 seconds). This is an exam trap: "real-time analytics = Firehose" is never the correct answer — for "real-time" the right choice is KDS + Lambda or Managed Flink. Firehose's keyword is "minute-level loading."
+Firehose is **near-real-time**. It's not truly real-time — it buffers before delivery (S3 buffer interval 0–900 seconds, default 300; the minimum used to be 60, so exam questions may still assume "at least 60 seconds"). This is an exam trap: "real-time analytics = Firehose" is never the correct answer — for "real-time" the right choice is KDS + Lambda or Managed Flink. Firehose's keyword is "minute-level loading."
 
 Firehose's real value is: ① automatic buffering, ② automatic transformation (Lambda), ③ automatic format conversion (Parquet/ORC), ④ dynamic partitioning (auto-generating S3 prefixes like `year=2026/month=05/day=27`), ⑤ failure isolation (automatically saving transform-failed data to a separate S3 backup bucket). Building all this yourself is hundreds of lines of Lambda; Firehose is a few lines of config.
 

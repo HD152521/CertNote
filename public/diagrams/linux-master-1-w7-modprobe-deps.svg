@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="w7-modprobe-deps-t w7-modprobe-deps-d">
+<title id="w7-modprobe-deps-t">insmod versus modprobe</title>
+<desc id="w7-modprobe-deps-d">insmod loads only the given file and fails on missing symbols; modprobe reads modules.dep and loads dependencies first.</desc>
+<defs><marker id="w7-modprobe-deps-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w7-modprobe-deps-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="b" x="20" y="30" width="230" height="40" stroke="#f47067"/>
+<text class="c" x="135" y="54">insmod /path/A.ko</text>
+<rect class="b" x="330" y="30" width="130" height="40" stroke="#768390"/>
+<text class="t" x="395" y="54">loads A only</text>
+<rect class="b" x="540" y="30" width="200" height="40" stroke="#f47067"/>
+<text class="t" x="640" y="46">fails: Unknown symbol</text>
+<text class="m" x="640" y="64">B is not loaded</text>
+<path class="a" d="M250 50 L328 50"/>
+<path class="a" d="M460 50 L538 50"/>
+<rect class="b" x="20" y="118" width="230" height="40" stroke="#8ddb8c"/>
+<text class="c" x="135" y="142">modprobe A</text>
+<rect class="b" x="330" y="118" width="130" height="40" stroke="#6cb6ff"/>
+<text class="c" x="395" y="134">modules.dep</text>
+<text class="m" x="395" y="152">A needs B</text>
+<rect class="b" x="540" y="118" width="80" height="40" stroke="#8ddb8c"/>
+<text class="t" x="580" y="142">1. B</text>
+<rect class="b" x="660" y="118" width="80" height="40" stroke="#8ddb8c"/>
+<text class="t" x="700" y="142">2. A</text>
+<path class="a" d="M250 138 L328 138"/>
+<path class="a" d="M460 138 L538 138"/>
+<path class="a" d="M620 138 L658 138"/>
+<text class="c" x="395" y="184">built by depmod -a</text>
+<path class="a" d="M395 170 L395 160"/>
+<text class="m" x="380" y="206">modprobe takes a module name; insmod takes a file path  (modprobe -r removes, honoring dependencies)</text>
+</svg>

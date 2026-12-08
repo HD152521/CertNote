@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="w2-vi-modes-t w2-vi-modes-d">
+<title id="w2-vi-modes-t">vi modes and the keys that switch them</title>
+<desc id="w2-vi-modes-d">vi starts in command mode; i a o enter insert mode and Esc returns; colon enters last-line mode for save, quit and substitute.</desc>
+<defs><marker id="w2-vi-modes-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w2-vi-modes-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<rect class="b" x="290" y="70" width="180" height="70" stroke="#6cb6ff"/>
+<text class="t" x="380" y="92">command mode</text>
+<text class="m" x="380" y="110">start here</text>
+<text class="c" x="380" y="128">dd yy p u /text</text>
+<rect class="b" x="20" y="70" width="170" height="70" stroke="#8ddb8c"/>
+<text class="t" x="105" y="100">insert mode</text>
+<text class="m" x="105" y="118">type text</text>
+<rect class="b" x="570" y="70" width="170" height="70" stroke="#dcbdfb"/>
+<text class="t" x="655" y="92">last-line (ex)</text>
+<text class="c" x="655" y="110">:w :q! :wq :x</text>
+<text class="c" x="655" y="128">:%s/a/b/g</text>
+<path class="a" d="M288 86 L192 86"/>
+<text class="c" x="240" y="76">i a o I A O</text>
+<path class="a" d="M192 124 L288 124"/>
+<text class="c" x="240" y="142">Esc</text>
+<path class="a" d="M472 86 L568 86"/>
+<text class="c" x="520" y="76">:</text>
+<path class="a" d="M568 124 L472 124"/>
+<text class="c" x="520" y="142">Enter / Esc</text>
+<text class="c" x="380" y="36">$ vi file</text>
+<path class="a" d="M380 42 L380 68"/>
+<text class="m" x="380" y="180">no direct jump between insert and last-line: go through command mode</text>
+<text class="m" x="380" y="206">i before cursor, a after, I line start, A line end, o below, O above</text>
+</svg>

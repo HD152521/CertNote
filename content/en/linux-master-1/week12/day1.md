@@ -70,13 +70,13 @@ find / -name "passwd" -type f     # regular files only (-type f)
 find /var -type d -name "log"     # directories only (-type d)
 
 # find: time/size conditions
-find /tmp -mtime +7               # files modified more than 7 days ago
+find /tmp -mtime +7               # modified more than 7 days ago (whole 24h units, so at least 8 days)
 find /tmp -mtime -1               # files modified within the last 24 hours
 find / -size +100M                # files larger than 100MB
 find /home -size +1G -type f      # regular files over 1GB
 
 # find: permission/owner conditions
-find / -perm 4755                 # files with SetUID set
+find / -perm -4000                # files with SetUID set (-4000: bit is included)
 find /home -user alice            # files owned by alice
 find /data -group staff           # files in the staff group
 
@@ -163,6 +163,8 @@ renice -n 5 -p 1234   # change the priority of running process 1234
 ```
 
 ## File Commands: ls / ln / Others
+
+![A hard link shares the inode of the original; a symbolic link has its own inode holding the path and dangles when the original is removed](/diagrams/linux-master-1-w12-hard-vs-symlink.svg)
 
 ```bash
 # ls: list

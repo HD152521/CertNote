@@ -70,6 +70,8 @@ route add -net 10.0.0.0 netmask 255.255.255.0 gw 192.168.10.254  # 정적 경로
 
 ## nmcli — NetworkManager의 명령행 관문
 
+![nmcli con modify는 프로파일에 저장만 하고 nmcli con up이 실행 상태에 적용한다. ip addr add는 실행 상태만 바꾼다](/diagrams/linux-master-1-w13-save-vs-apply.svg)
+
 - RHEL 7 이후 표준 관리자는 **NetworkManager**이고, 그 CLI가 `nmcli`다.
 - nmcli로 만든 설정은 **영구적**이라는 점이 `ip` 명령과 결정적으로 다르다.
 

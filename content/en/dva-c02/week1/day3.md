@@ -184,12 +184,12 @@ Explanation: The External ID prevents the confused deputy problem. If you trust 
 **Question 2.** In a Lambda function, `boto3.client('s3').list_buckets()` returned an `ExpiredToken` error. What is the most likely cause?
 
 A) The Lambda function's IAM Role is misconfigured
-B) The Lambda ran for over 8 hours and failed to refresh its STS credentials (Lambda max is 15 minutes)
+B) The Lambda ran for over 8 hours and failed to refresh its STS credentials (Lambda max is 30 minutes; exams may still assume 15)
 C) The Lambda function code called `assume_role` internally and used the returned temporary credentials more than 1 hour later
 D) The S3 bucket is in a different region
 
 **Answer: C**
-Explanation: The credentials a Lambda function receives automatically via an IMDS-like mechanism are automatically refreshed by the SDK before expiration. But temporary credentials obtained by explicitly calling `sts.assume_role()` inside your code are not auto-refreshed. They expire after 1 hour. Solutions: use the SDK's `boto3.Session(profile_name='...')`, specify a longer `DurationSeconds` (up to 12 hours) at `sts.assume_role`, or track the expiration time and re-issue. B is an impossible scenario since Lambda's max execution time is 15 minutes.
+Explanation: The credentials a Lambda function receives automatically via an IMDS-like mechanism are automatically refreshed by the SDK before expiration. But temporary credentials obtained by explicitly calling `sts.assume_role()` inside your code are not auto-refreshed. They expire after 1 hour. Solutions: use the SDK's `boto3.Session(profile_name='...')`, specify a longer `DurationSeconds` (up to 12 hours) at `sts.assume_role`, or track the expiration time and re-issue. B is an impossible scenario since Lambda's max execution time is 30 minutes (exams may still assume 15).
 
 ---
 

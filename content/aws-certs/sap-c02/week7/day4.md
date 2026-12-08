@@ -48,12 +48,12 @@ DNS + API         가벼운 메시 기능              (Envoy 사이드카)
 | 본질 | Service Registry | ECS 통합 메시 (가벼움) | Full Service Mesh |
 | Envoy 사이드카 | 없음 | 자동 주입 | 자동 주입 |
 | 디스커버리 방식 | DNS 또는 HTTP API | 클라이언트 사이드 LB | xDS 기반 라우팅 |
-| mTLS | 없음 | 2026-11부터 ACM Private CA 기반 자동 TLS 암호화 추가(각 서비스가 발신자·수신자를 식별하는 전용 인증서) | ACM Private CA 통합 |
-| 가중치 라우팅 (카나리) | 없음 | 없음 | Virtual Router 가중치 |
-| 서킷 브레이커 | 없음 | 일부(재시도·타임아웃) | 완전 지원 |
+| mTLS | 없음 | mTLS는 없음. 2024년 1월부터 ACM Private CA 기반 자동 TLS 암호화 지원 | ACM Private CA 통합 |
+| 가중치 라우팅 (카나리) | 없음 | 라우트 가중치 선언은 없음. ECS 내장 blue/green·linear·canary 배포의 트래픽 전환은 지원 | Virtual Router 가중치 |
+| 서킷 브레이커 | 없음 | 일부(재시도·타임아웃·outlier detection) | 완전 지원 |
 | 관찰성 | 없음 | CloudWatch 메트릭 자동 | X-Ray·CloudWatch 통합 |
 | 사용 시기 | 단순 디스커버리만 | ECS 표준, 운영 부담 작게 | 풀 메시 기능 필요할 때 |
-| EOL | 활발 | 활발 (2022 GA) | 2026.9 EOL 예정 |
+| EOL | 활발 | 활발 (2022 GA) | 2026-09-30 지원 종료 |
 
 세 서비스의 관계는 "Cloud Map은 가장 단순한 레지스트리, Service Connect는 그 위에 Envoy를 자동으로 얹은 가벼운 메시, App Mesh는 풀 기능 메시"로 요약할 수 있다.
 
@@ -110,7 +110,7 @@ aws ecs update-service \
 
 Service Connect의 장점은 **운영 부담이 작다**는 점이다. App Mesh처럼 Virtual Service·Virtual Router·Virtual Node를 매니페스트로 작성할 필요 없이, ECS Service 옵션 한 블록으로 끝난다. CloudWatch에 자동으로 흘러가는 메트릭(트래픽량·에러율·지연시간)도 기본 대시보드로 제공된다.
 
-단점은 풀 메시 기능이 없다는 점이다. **가중치 기반 카나리·서킷 브레이커·mTLS는 미지원**(2024 기준). 이게 필요하면 App Mesh로 가거나, ECS와 EKS를 같이 쓴다면 EKS + Istio를 쓰는 게 패턴이다.
+단점은 풀 메시 기능이 없다는 점이다. **라우트 가중치 직접 선언·App Mesh식 서킷 브레이커 정책·mTLS는 없다.** 다만 ECS 내장 canary·linear·blue/green 배포, outlier detection, TLS 암호화(2024년 1월~)는 지원한다. 풀 메시 기능이 필요하면 예전에는 App Mesh였고, 지원이 종료된 지금은 EKS + Istio를 쓰는 게 패턴이다.
 
 클라이언트 사이드 로드밸런싱은 서버 사이드(ALB)와 비교하면 **추가 hop이 없다**는 장점이 있다. ALB를 거치면 client → ALB → server로 2 hop이고, 클라이언트 사이드는 client → server 1 hop이다. 마이크로서비스 호출 체인이 깊을수록(5~10 서비스) 누적 지연 시간 차이가 커진다. 같은 발상이 gRPC의 Round Robin·xDS resolver에도 있다. 단점은 클라이언트가 서버 목록을 직접 알아야 한다는 점인데, 이걸 Cloud Map이 자동 갱신해서 해결한다.
 
@@ -187,7 +187,7 @@ App Mesh는 ACM Private CA와 통합해 mTLS를 거의 자동으로 구현한다
 
 mTLS의 신뢰 모델은 **PKI(Public Key Infrastructure)**의 X.509 인증서 체인 검증이다. CA가 최상위에서 신뢰의 뿌리(root of trust)가 되고, 그 아래 발급된 인증서들은 CA의 서명으로 진위성이 보장된다. 회사 내부에서만 쓰는 사설 CA는 ACM Private CA(AWS), HashiCorp Vault, GoogleCA(GCP) 등이 제공한다. 인증서 수명을 짧게 잡는 발상은 SPIFFE/SPIRE 프로젝트(CNCF)에서도 같은 방향이고, 만료 회전이 자동이라 키 회전 운영 부담이 0에 가깝다.
 
-> 🎯 **시나리오**: "한 금융사가 마이크로서비스 50개 사이의 모든 통신을 mTLS로 암호화하려 한다. 인증서 수동 회전은 운영 부담이 크다. 어떤 조합이 적합한가?" — 답은 **App Mesh + ACM Private CA**(시험 출제 시점 기준). App Mesh가 EOL 예정이라는 점은 실무 관점이지만, SAP 시험은 출제 시점의 정답을 묻는다. 신규 도입이라면 Istio + cert-manager + ACM Private CA가 실무 표준이지만 SAP가 묻는 정답은 여전히 App Mesh다.
+> 🎯 **시나리오**: "한 금융사가 마이크로서비스 50개 사이의 모든 통신을 mTLS로 암호화하려 한다. 인증서 수동 회전은 운영 부담이 크다. 어떤 조합이 적합한가?" — 답은 **App Mesh + ACM Private CA**(시험 출제 시점 기준). App Mesh 지원이 2026-09-30에 종료됐다는 점은 실무 관점이지만, SAP 시험은 출제 시점의 정답을 묻는다. 신규 도입이라면 Istio + cert-manager + ACM Private CA가 실무 표준이지만 SAP가 묻는 정답은 여전히 App Mesh다.
 
 ## 카나리 배포 — 가중치 라우팅과 CodeDeploy Blue/Green
 
@@ -201,7 +201,7 @@ mTLS의 신뢰 모델은 **PKI(Public Key Infrastructure)**의 X.509 인증서 �
 
 App Mesh는 가장 세밀한 제어가 가능하다. 헤더 기반 라우팅까지 결합하면 "내부 직원만 v2 사용" 같은 패턴도 만든다. ALB는 단순한 90:10 weighted target group으로 비슷한 패턴을 만들지만 헤더 기반 분기는 제한적이다. CodeDeploy는 ALB 위에 배포 자동화 레이어를 얹어 "10% → 30% → 100%" 같은 정해진 패턴을 자동 실행한다.
 
-ECS Service Connect는 가중치 라우팅을 직접 지원하지 않으므로, 카나리가 필요하면 CodeDeploy Blue/Green과 결합하는 게 표준이다.
+ECS Service Connect는 App Mesh처럼 라우트 가중치를 직접 선언하지는 않지만, ECS 내장 배포 전략(배포 컨트롤러 `ECS`)의 blue/green·linear·canary에서 트래픽 전환 수단으로 쓸 수 있다. 반대로 CodeDeploy 기반 blue/green 배포를 쓰는 서비스는 Service Connect를 지원하지 않는다. 옛 자료와 시험 문항은 "Service Connect는 카나리 미지원"을 전제할 수 있다. 아래는 Service Connect 없이 ALB를 쓰는 CodeDeploy Blue/Green 흐름이다.
 
 ```
 [CodeDeploy Blue/Green + ALB]
@@ -254,7 +254,7 @@ ECS Service Connect는 가중치 라우팅을 직접 지원하지 않으므로, 
 
 | 차원 | AWS | GCP | Azure |
 |------|-----|-----|-------|
-| 매니지드 메시 | App Mesh (EOL 예정), Service Connect | Anthos Service Mesh (Istio 기반) | Service Mesh (Open Service Mesh, OSM) |
+| 매니지드 메시 | App Mesh (2026-09-30 지원 종료), Service Connect | Anthos Service Mesh (Istio 기반) | Service Mesh (Open Service Mesh, OSM) |
 | 디스커버리 | Cloud Map | Service Directory | Azure Service Fabric |
 | Envoy 통합 | 가능 (App Mesh, Service Connect) | 표준 | 표준 |
 | Istio 매니지드 | EKS Add-on | Anthos Service Mesh | AKS Open Service Mesh (Deprecated 2024) |
@@ -281,7 +281,7 @@ C) Cloud Map만
 D) Route 53 Weighted Routing
 
 **정답: B**
-해설: 풀 메시 기능 세 가지(mTLS·가중치 카나리·서킷 브레이커)는 App Mesh의 영역이다. ACM Private CA로 단명 mTLS 인증서 발급·자동 회전, Virtual Router로 5% 가중치 카나리, Virtual Node에 서킷 브레이커 정책. A는 ACM Public은 외부 도메인용이고 ALB는 서킷 브레이커 없음. C는 디스커버리만, 메시 기능 없음. D는 DNS 레벨 가중치라 1% 단위 제어·서킷 브레이커 불가. 실무 추가: App Mesh EOL(2026.9) 이후 신규는 EKS + Istio가 표준이지만, SAP 시험은 출제 시점 정답을 묻는다.
+해설: 풀 메시 기능 세 가지(mTLS·가중치 카나리·서킷 브레이커)는 App Mesh의 영역이다. ACM Private CA로 단명 mTLS 인증서 발급·자동 회전, Virtual Router로 5% 가중치 카나리, Virtual Node에 서킷 브레이커 정책. A는 ACM Public은 외부 도메인용이고 ALB는 서킷 브레이커 없음. C는 디스커버리만, 메시 기능 없음. D는 DNS 레벨 가중치라 1% 단위 제어·서킷 브레이커 불가. 실무 추가: App Mesh는 2026-09-30 지원이 종료되어 신규는 EKS + Istio 등이 대안이지만, 시험 문항은 출제 시점 기준 답을 묻는다.
 
 ---
 
@@ -341,7 +341,7 @@ C) Self-signed 인증서 수동 회전
 D) IAM Access Key
 
 **정답: B**
-해설: ACM Private CA에서 단명 인증서 발급·자동 회전, App Mesh가 Envoy 사이드카에 자동 주입해 mTLS 양방향 검증. A는 Public이라 외부 도메인용이고 단명 회전 패턴이 아님. C는 수동 회전이라 운영 부담 거대·인적 실수 위험. D는 IAM이고 mTLS와 무관. 추가 학습: 인증서 수명을 짧게 잡는 발상은 SPIFFE/SPIRE 프로젝트의 핵심 원리이기도 함. EKS + cert-manager + ACM Private CA 조합으로 같은 패턴 구현 가능.
+해설: ACM Private CA에서 단명 인증서 발급·자동 회전, App Mesh가 Envoy 사이드카에 자동 주입해 mTLS 양방향 검증. A는 Public이라 외부 도메인용이고 단명 회전 패턴이 아님. C는 수동 회전이라 운영 부담 거대·인적 실수 위험. D는 IAM이고 mTLS와 무관. 추가 학습: 인증서 수명을 짧게 잡는 발상은 SPIFFE/SPIRE 프로젝트의 핵심 원리이기도 함. EKS + cert-manager + ACM Private CA 조합으로 같은 패턴 구현 가능. 참고: App Mesh는 2026-09-30 지원이 종료됐고, 시험 문항은 옛 기준일 수 있다.
 
 ---
 
@@ -349,11 +349,11 @@ D) IAM Access Key
 
 A) Cloud Map 자동 등록
 B) Envoy 사이드카 자동 주입
-C) 1% 단위 가중치 기반 카나리 라우팅
+C) App Mesh Virtual Router처럼 라우트에 가중치를 직접 선언하는 카나리 라우팅
 D) CloudWatch 메트릭 자동 emit
 
 **정답: C**
-해설: Service Connect는 가벼운 메시로 디스커버리·메트릭·재시도·타임아웃은 기본 제공하지만, 1% 단위 가중치 라우팅·카나리는 미지원. 카나리가 필요하면 CodeDeploy Blue/Green + ALB Weighted Target Group, 또는 App Mesh로 가야 한다. A, B, D는 모두 Service Connect 자동 제공. 함정: "Service Connect가 메시면 카나리도 되겠지" 추측. 가벼운 메시와 풀 메시의 차이가 정확히 이 지점이다.
+해설: Service Connect는 가벼운 메시로 디스커버리·메트릭·재시도·타임아웃은 기본 제공하지만, App Mesh처럼 라우트 가중치를 직접 선언하는 기능은 없다. 다만 ECS 내장 배포 전략(canary·linear·blue/green)에서는 Service Connect로 트래픽을 점진 전환할 수 있다(CodeDeploy 방식과는 함께 못 씀). A, B, D는 모두 Service Connect 자동 제공. 옛 자료와 시험 문항은 "Service Connect는 카나리 미지원"을 전제할 수 있다.
 
 ---
 
@@ -363,6 +363,6 @@ D) CloudWatch 메트릭 자동 emit
 2. **Cloud Map = 레지스트리**, **Service Connect = ECS 표준 메시**(Envoy 자동), **App Mesh = 풀 메시**(EOL 2026.9)
 3. **East-West는 메시**, **North-South는 ALB/API Gateway**, 책임 분담 명확히
 4. **mTLS = ACM Private CA + App Mesh**, 단명 인증서 자동 회전이 Zero Trust 핵심
-5. **카나리 = Virtual Router 가중치** 또는 ALB Weighted Target Group, ECS Service Connect는 가중치 미지원 → CodeDeploy 결합
+5. **카나리 = Virtual Router 가중치** 또는 ALB Weighted Target Group, ECS Service Connect는 ECS 내장 canary·linear 배포를 지원(CodeDeploy 방식과는 함께 못 씀)
 6. **App Mesh EOL** 이후 신규 도입은 Istio + Envoy + cert-manager가 실무 표준
 7. **클라우드 메시 흐름은 Istio 단일 표준화**, GCP·Azure·AWS 모두 같은 방향

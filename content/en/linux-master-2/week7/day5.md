@@ -10,6 +10,8 @@
 
 ## Key Points Diagram
 
+![Week 7 map of package families and devices](/diagrams/linux-master-2-w7-week-map.svg)
+
 ```text
    Packages
      RPM family   Red Hat · CentOS · Fedora · SUSE      .rpm

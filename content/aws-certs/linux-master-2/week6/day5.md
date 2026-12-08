@@ -10,6 +10,8 @@
 
 ## 요점 도식
 
+![vi, 프로세스, 시그널, 작업 예약을 모은 6주차 지도](/diagrams/linux-master-2-w6-week-map.svg)
+
 ```text
    에디터
      라인 에디터    ed · ex · sed

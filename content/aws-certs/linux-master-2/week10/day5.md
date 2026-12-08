@@ -10,6 +10,8 @@
 
 ## 서비스 한 장
 
+![서비스와 포트 번호를 묶은 10주차 지도](/diagrams/linux-master-2-w10-week-map.svg)
+
 ```text
    웹      HTTP 80 · HTTPS 443       서버 Apache · Nginx
                                      브라우저 Firefox · Chrome · Lynx(텍스트)

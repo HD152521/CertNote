@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 308" width="760" height="308" role="img" aria-labelledby="t d">
+<title id="t">Remote GUI session</title>
+<desc id="d">Name resolution, an SSH connection and X forwarding in one scene.</desc>
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="306" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">One ssh -X session touches W8, W9 and W10</text>
+<rect x="20" y="44" width="300" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="170" y="69" text-anchor="middle" style="fill:#6cb6ff">my PC (you sit here)</text>
+<rect x="440" y="44" width="300" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="590" y="69" text-anchor="middle" style="fill:#8ddb8c">www.example.com</text>
+<rect x="20" y="100" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="170" y="119" text-anchor="middle">1 name -&gt; IP</text>
+<text class="m" x="170" y="136" text-anchor="middle">/etc/hosts, then DNS 53</text>
+<rect x="20" y="160" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="170" y="187" text-anchor="middle">2 ssh client</text>
+<rect x="440" y="160" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="590" y="187" text-anchor="middle">sshd (SSH server)</text>
+<path d="M320 182L440 182" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="380" y="176" text-anchor="middle" style="fill:#f0a35e">TCP 22</text>
+<rect x="20" y="220" width="300" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="170" y="239" text-anchor="middle" style="fill:#6cb6ff">3 X server</text>
+<text class="m" x="170" y="256" text-anchor="middle">screen, keyboard, mouse</text>
+<rect x="440" y="220" width="300" height="44" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="590" y="247" text-anchor="middle">gedit (X client)</text>
+<path d="M440 242L320 242" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="380" y="236" text-anchor="middle" style="fill:#f0a35e">SSH tunnel</text>
+<text class="m" x="380" y="290" text-anchor="middle">Roles cross over: the remote host is the SSH server, but your PC is the X server.</text>
+</svg>

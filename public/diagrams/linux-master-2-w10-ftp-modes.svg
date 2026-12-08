@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 234" width="760" height="234" role="img" aria-labelledby="t d">
+<title id="t">FTP modes</title>
+<desc id="d">In active mode the server opens the data connection from port 20; in passive mode the client opens it.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="232" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">FTP: only who opens the DATA connection changes</text>
+<rect x="20" y="44" width="350" height="150" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="195" y="64" text-anchor="middle" style="fill:#f0a35e">active mode</text>
+<rect x="34" y="76" width="80" height="104" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="74" y="133" text-anchor="middle">client</text>
+<rect x="276" y="76" width="80" height="104" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="316" y="133" text-anchor="middle">server</text>
+<path d="M114 100L276 100" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="m" x="195" y="94" text-anchor="middle" style="fill:#6cb6ff">control to port 21</text>
+<rect x="390" y="44" width="350" height="150" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="565" y="64" text-anchor="middle" style="fill:#8ddb8c">passive mode</text>
+<rect x="404" y="76" width="80" height="104" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="444" y="133" text-anchor="middle">client</text>
+<rect x="646" y="76" width="80" height="104" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="686" y="133" text-anchor="middle">server</text>
+<path d="M484 100L646 100" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="m" x="565" y="94" text-anchor="middle" style="fill:#6cb6ff">control to port 21</text>
+<path d="M276 156L114 156" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="195" y="146" text-anchor="middle" style="fill:#f0a35e">data from port 20</text>
+<path d="M484 156L646 156" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)"/>
+<text class="m" x="565" y="146" text-anchor="middle" style="fill:#8ddb8c">data to a high port</text>
+<text class="m" x="195" y="216" text-anchor="middle">server dials in: client firewall may block</text>
+<text class="m" x="565" y="216" text-anchor="middle">client dials out: passes firewalls</text>
+</svg>

@@ -63,6 +63,8 @@
 
 ## Weak Point 4: Boot — Runlevels and systemd Targets
 
+![Boot order: BIOS/UEFI, GRUB, kernel, initramfs, systemd (PID 1), target](/diagrams/linux-master-1-w14-boot-sequence.svg)
+
 - The boot sequence and the **SysV runlevel ↔ systemd target** mapping are within the scope of the exam.
 
 | Runlevel | systemd Target | Meaning |

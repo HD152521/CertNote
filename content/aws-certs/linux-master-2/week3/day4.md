@@ -20,6 +20,8 @@
 
 ### /etc/passwd 한 줄 읽기
 
+![/etc/passwd 한 줄의 7개 필드와 /etc/shadow의 관계](/diagrams/linux-master-2-w3-passwd-fields.svg)
+
 ```text
    user:x:1000:1000:Test User:/home/user:/bin/bash
      │  │  │    │       │          │          │

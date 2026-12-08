@@ -115,6 +115,8 @@ The `ifcfg-` file is the method Red Hat has used for a long time, and recent RHE
 
 ## Gateways and Routing — The Way Out
 
+![A name becomes an IP via /etc/hosts then DNS; a same-subnet IP is delivered directly, anything else goes to the default gateway](/diagrams/linux-master-1-w8-route-and-name.svg)
+
 - Hosts within the same network (subnet) communicate **directly**.
 - **To reach a different network, traffic must go through a gateway (router).**
 - The **routing table** decides "which path to send traffic on to reach which destination".

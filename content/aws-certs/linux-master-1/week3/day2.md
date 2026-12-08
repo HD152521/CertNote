@@ -40,6 +40,8 @@ ls -l >> filelist.txt      # stdout을 파일에 (이어쓰기)
 
 ## 에러 리다이렉션: 2> 와 stdout/stderr 분리
 
+![> out 2>&1 과 2>&1 > out 에서 파일 디스크립터 1, 2 가 단계별로 가리키는 곳](/diagrams/linux-master-1-w3-redirect-order.svg)
+
 - 에러 메시지(stderr, FD 2)는 `2>`로 따로 보낼 수 있다.
 - `/dev/null`은 **무엇을 써도 사라지는 특수 장치**로, "출력을 버린다"는 의미로 쓴다.
 

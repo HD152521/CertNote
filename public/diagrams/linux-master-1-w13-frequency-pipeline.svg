@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="lm1w13d3-t lm1w13d3-d">
+<title id="lm1w13d3-t">sort | uniq -c | sort -rn counts occurrences</title>
+<desc id="lm1w13d3-d">Extracted IP lines are sorted so equal values become adjacent, uniq -c counts each group, and sort -rn orders the counts from largest to smallest.</desc>
+<defs><marker id="lm1w13d3-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="24" width="156" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="98" y="46.5">grep | awk</text>
+<rect x="20" y="72" width="156" height="150" rx="8" fill="none" stroke="#768390" stroke-dasharray="5 4"/>
+<text class="c" x="98" y="94">10.0.0.7</text>
+<text class="c" x="98" y="116">10.0.0.9</text>
+<text class="c" x="98" y="138">10.0.0.7</text>
+<text class="c" x="98" y="160">10.0.0.5</text>
+<text class="c" x="98" y="182">10.0.0.9</text>
+<text class="c" x="98" y="204">10.0.0.9</text>
+<text class="m" x="98" y="246">raw values</text>
+<path d="M178 42L206 42" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d3-n)"/>
+<rect x="208" y="24" width="156" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="286" y="46.5">sort</text>
+<rect x="208" y="72" width="156" height="150" rx="8" fill="none" stroke="#6cb6ff" stroke-dasharray="5 4"/>
+<text class="c" x="286" y="94">10.0.0.5</text>
+<text class="c" x="286" y="116">10.0.0.7</text>
+<text class="c" x="286" y="138">10.0.0.7</text>
+<text class="c" x="286" y="160">10.0.0.9</text>
+<text class="c" x="286" y="182">10.0.0.9</text>
+<text class="c" x="286" y="204">10.0.0.9</text>
+<text class="m" x="286" y="246">equal = adjacent</text>
+<path d="M366 42L394 42" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d3-n)"/>
+<rect x="396" y="24" width="156" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="474" y="46.5">uniq -c</text>
+<rect x="396" y="72" width="156" height="150" rx="8" fill="none" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="c" x="474" y="94">1 10.0.0.5</text>
+<text class="c" x="474" y="116">2 10.0.0.7</text>
+<text class="c" x="474" y="138">3 10.0.0.9</text>
+<text class="m" x="474" y="246">count groups</text>
+<path d="M554 42L582 42" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d3-n)"/>
+<rect x="584" y="24" width="156" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="662" y="46.5">sort -rn</text>
+<rect x="584" y="72" width="156" height="150" rx="8" fill="none" stroke="#8ddb8c" stroke-dasharray="5 4"/>
+<text class="c" x="662" y="94">3 10.0.0.9</text>
+<text class="c" x="662" y="116">2 10.0.0.7</text>
+<text class="c" x="662" y="138">1 10.0.0.5</text>
+<text class="m" x="662" y="246">largest first</text>
+<text class="m" x="380" y="280" style="fill:#f0a35e">uniq only merges ADJACENT lines, so sort must come first</text>
+</svg>

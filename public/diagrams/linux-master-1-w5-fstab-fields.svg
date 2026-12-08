@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="w5-fstab-fields-t w5-fstab-fields-d">
+<title id="w5-fstab-fields-t">The six fields of /etc/fstab</title>
+<desc id="w5-fstab-fields-d">Device, mount point, type, options, dump flag and fsck pass number, with examples for a data filesystem, root and swap.</desc>
+<defs><marker id="w5-fstab-fields-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w5-fstab-fields-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<rect class="b" x="20" y="22" width="134" height="34" stroke="#6cb6ff"/>
+<text class="t" x="87" y="44">1 device</text>
+<rect class="b" x="160" y="22" width="134" height="34" stroke="#6cb6ff"/>
+<text class="t" x="227" y="44">2 mount point</text>
+<rect class="b" x="300" y="22" width="114" height="34" stroke="#6cb6ff"/>
+<text class="t" x="357" y="44">3 type</text>
+<rect class="b" x="420" y="22" width="134" height="34" stroke="#6cb6ff"/>
+<text class="t" x="487" y="44">4 options</text>
+<rect class="b" x="560" y="22" width="84" height="34" stroke="#6cb6ff"/>
+<text class="t" x="602" y="44">5 dump</text>
+<rect class="b" x="650" y="22" width="90" height="34" stroke="#6cb6ff"/>
+<text class="t" x="695" y="44">6 pass</text>
+<rect class="b" x="20" y="64" width="134" height="32" stroke="#768390"/>
+<text class="c" x="87" y="84">UUID=abc</text>
+<rect class="b" x="160" y="64" width="134" height="32" stroke="#768390"/>
+<text class="c" x="227" y="84">/data</text>
+<rect class="b" x="300" y="64" width="114" height="32" stroke="#768390"/>
+<text class="c" x="357" y="84">ext4</text>
+<rect class="b" x="420" y="64" width="134" height="32" stroke="#768390"/>
+<text class="c" x="487" y="84">defaults</text>
+<rect class="b" x="560" y="64" width="84" height="32" stroke="#768390"/>
+<text class="c" x="602" y="84">0</text>
+<rect class="b" x="650" y="64" width="90" height="32" stroke="#768390"/>
+<text class="c" x="695" y="84">2</text>
+<rect class="b" x="20" y="102" width="134" height="32" stroke="#768390"/>
+<text class="c" x="87" y="122">UUID=def</text>
+<rect class="b" x="160" y="102" width="134" height="32" stroke="#768390"/>
+<text class="c" x="227" y="122">/</text>
+<rect class="b" x="300" y="102" width="114" height="32" stroke="#768390"/>
+<text class="c" x="357" y="122">ext4</text>
+<rect class="b" x="420" y="102" width="134" height="32" stroke="#768390"/>
+<text class="c" x="487" y="122">defaults</text>
+<rect class="b" x="560" y="102" width="84" height="32" stroke="#768390"/>
+<text class="c" x="602" y="122">0</text>
+<rect class="b" x="650" y="102" width="90" height="32" stroke="#768390"/>
+<text class="c" x="695" y="122">1</text>
+<rect class="b" x="20" y="140" width="134" height="32" stroke="#768390"/>
+<text class="c" x="87" y="160">/dev/sdb2</text>
+<rect class="b" x="160" y="140" width="134" height="32" stroke="#768390"/>
+<text class="c" x="227" y="160">none</text>
+<rect class="b" x="300" y="140" width="114" height="32" stroke="#768390"/>
+<text class="c" x="357" y="160">swap</text>
+<rect class="b" x="420" y="140" width="134" height="32" stroke="#768390"/>
+<text class="c" x="487" y="160">sw</text>
+<rect class="b" x="560" y="140" width="84" height="32" stroke="#768390"/>
+<text class="c" x="602" y="160">0</text>
+<rect class="b" x="650" y="140" width="90" height="32" stroke="#768390"/>
+<text class="c" x="695" y="160">0</text>
+<text class="m" x="380" y="198">pass: 1 = root, 2 = other filesystems, 0 = no fsck   |   verify with mount -a before reboot</text>
+</svg>

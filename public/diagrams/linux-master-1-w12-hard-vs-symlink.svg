@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="lm1w12d1-t lm1w12d1-d">
+<title id="lm1w12d1-t">Hard link vs symbolic link</title>
+<desc id="lm1w12d1-d">The original name and a hard link both point to the same inode. A symbolic link has its own inode that stores the path of the original name, so removing the original leaves it dangling.</desc>
+<defs><marker id="lm1w12d1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lm1w12d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w12d1-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dcbdfb"/></marker><marker id="lm1w12d1-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="24" y="40" width="150" height="40" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="99" y="64.5">orig.txt</text>
+<rect x="24" y="110" width="150" height="40" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="99" y="134.5">hard.txt</text>
+<rect x="24" y="190" width="150" height="40" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="99" y="214.5">soft.txt</text>
+<rect x="300" y="70" width="160" height="60" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="380" y="96">inode 1001</text><text class="m" x="380" y="113">link count 2</text>
+<rect x="580" y="70" width="160" height="60" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="660" y="96">data blocks</text><text class="m" x="660" y="113">&quot;original&quot;</text>
+<path d="M174 60L298 88" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w12d1-b)"/>
+<path d="M174 130L298 112" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w12d1-g)"/>
+<path d="M460 100L578 100" fill="none" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#lm1w12d1-p)"/>
+<rect x="300" y="180" width="160" height="60" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="380" y="206">inode 2002</text><text class="m" x="380" y="223">path: &quot;orig.txt&quot;</text>
+<path d="M174 210L298 210" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w12d1-o)"/>
+<path d="M300 190L240 170L150 82" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w12d1-o)"/>
+<text class="t" x="600" y="180">rm orig.txt:</text>
+<text class="m" x="600" y="202" style="fill:#8ddb8c">hard.txt still reads the data</text>
+<text class="m" x="600" y="222" style="fill:#f0a35e">soft.txt is dangling</text>
+<text class="c" x="380" y="28">ln = hard (same filesystem, no directories)   ln -s = symbolic</text>
+</svg>

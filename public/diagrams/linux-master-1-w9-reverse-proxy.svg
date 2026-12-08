@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="lm1w9d4-t lm1w9d4-d">
+<title id="lm1w9d4-t">Nginx reverse proxy with an upstream group</title>
+<desc id="lm1w9d4-d">The client only sees Nginx on port 80. The server block location uses proxy_pass to forward requests to the upstream group, distributing round robin to two backends.</desc>
+<defs><marker id="lm1w9d4-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w9d4-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lm1w9d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="100" width="110" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="75" y="132.5">Client</text>
+<rect x="200" y="40" width="250" height="180" rx="8" fill="none" stroke="#dcbdfb" stroke-dasharray="5 4"/>
+<text class="t" x="325" y="62" style="fill:#dcbdfb">Nginx :80</text>
+<rect x="220" y="74" width="210" height="50" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="325" y="95">server { listen 80 }</text><text class="m" x="325" y="112">server_name</text>
+<rect x="220" y="144" width="210" height="58" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="325" y="169">location /</text><text class="m" x="325" y="186">proxy_pass http://backend</text>
+<path d="M325 124L325 142" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d4-n)"/>
+<path d="M130 120L218 100" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w9d4-b)"/>
+<rect x="520" y="40" width="220" height="180" rx="8" fill="none" stroke="#8ddb8c" stroke-dasharray="5 4"/>
+<text class="t" x="630" y="62" style="fill:#8ddb8c">upstream backend</text>
+<rect x="545" y="78" width="170" height="50" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="630" y="107.5">127.0.0.1:8080</text>
+<rect x="545" y="150" width="170" height="50" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="630" y="179.5">127.0.0.1:8081</text>
+<path d="M430 166L543 106" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w9d4-g)"/>
+<path d="M430 180L543 175" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w9d4-g)"/>
+<text class="m" x="380" y="248">default distribution is round robin (or least_conn, ip_hash)</text>
+</svg>

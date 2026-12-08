@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 296" width="760" height="296" role="img" aria-labelledby="t d">
+<title id="t">CUPS print path</title>
+<desc id="d">lpr submits to cupsd, which filters the document and sends it through a backend to the printer.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="294" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Path of one print job in CUPS</text>
+<rect x="20" y="44" width="220" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="130" y="66" text-anchor="middle">lpr report.txt</text>
+<text class="m" x="260" y="65">hands over the job and returns at once</text>
+<path d="M130 78L130 94" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="94" width="220" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="130" y="116" text-anchor="middle" style="fill:#6cb6ff">cupsd (scheduler)</text>
+<text class="m" x="260" y="115">queues it in /var/spool/cups with a job number</text>
+<path d="M130 128L130 144" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="144" width="220" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="130" y="166" text-anchor="middle" style="fill:#6cb6ff">filter</text>
+<text class="m" x="260" y="165">converts to the printer format (uses PPD)</text>
+<path d="M130 178L130 194" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="194" width="220" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="130" y="216" text-anchor="middle" style="fill:#6cb6ff">backend</text>
+<text class="m" x="260" y="215">usb · ipp · lpd · socket</text>
+<path d="M130 228L130 244" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="244" width="220" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="130" y="266" text-anchor="middle" style="fill:#8ddb8c">printer</text>
+<text class="m" x="260" y="265">lpq shows the queue, lprm removes a job</text>
+</svg>

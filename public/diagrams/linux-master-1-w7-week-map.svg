@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="w7-week-map-t w7-week-map-d">
+<title id="w7-week-map-t">Week 7 map: low-level and high-level tools, backup levels</title>
+<desc id="w7-week-map-d">Packages and modules each have a low and high level tool; backup tools work on files, filesystems or blocks.</desc>
+<defs><marker id="w7-week-map-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w7-week-map-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
+<text class="t" x="190" y="26">manage software and kernel</text>
+<rect class="b" x="20" y="40" width="90" height="32" stroke="#768390"/>
+<text class="t" x="65" y="60">D1 RPM</text>
+<rect class="b" x="120" y="40" width="100" height="32" stroke="#f0a35e"/>
+<text class="c" x="170" y="60">rpm</text>
+<rect class="b" x="254" y="40" width="106" height="32" stroke="#8ddb8c"/>
+<text class="c" x="307" y="60">yum / dnf</text>
+<path class="a" d="M220 56 L252 56"/>
+<rect class="b" x="20" y="80" width="90" height="32" stroke="#768390"/>
+<text class="t" x="65" y="100">D1 DEB</text>
+<rect class="b" x="120" y="80" width="100" height="32" stroke="#f0a35e"/>
+<text class="c" x="170" y="100">dpkg</text>
+<rect class="b" x="254" y="80" width="106" height="32" stroke="#8ddb8c"/>
+<text class="c" x="307" y="100">apt</text>
+<path class="a" d="M220 96 L252 96"/>
+<rect class="b" x="20" y="120" width="90" height="32" stroke="#768390"/>
+<text class="t" x="65" y="140">D3 module</text>
+<rect class="b" x="120" y="120" width="100" height="32" stroke="#f0a35e"/>
+<text class="c" x="170" y="140">insmod</text>
+<rect class="b" x="254" y="120" width="106" height="32" stroke="#8ddb8c"/>
+<text class="c" x="307" y="140">modprobe</text>
+<path class="a" d="M220 136 L252 136"/>
+<text class="t" x="570" y="26">backup: level of operation  (D5)</text>
+<rect class="b" x="400" y="40" width="140" height="32" stroke="#6cb6ff"/>
+<text class="t" x="470" y="60">files</text>
+<rect class="b" x="550" y="40" width="190" height="32" stroke="#6cb6ff"/>
+<text class="c" x="645" y="60">tar  rsync  cpio</text>
+<rect class="b" x="400" y="80" width="140" height="32" stroke="#dcbdfb"/>
+<text class="t" x="470" y="100">filesystem</text>
+<rect class="b" x="550" y="80" width="190" height="32" stroke="#dcbdfb"/>
+<text class="c" x="645" y="100">dump / restore</text>
+<rect class="b" x="400" y="120" width="140" height="32" stroke="#f47067"/>
+<text class="t" x="470" y="140">block device</text>
+<rect class="b" x="550" y="120" width="190" height="32" stroke="#f47067"/>
+<text class="c" x="645" y="140">dd</text>
+<rect class="b" x="20" y="178" width="354" height="52" stroke="#768390"/>
+<text class="t" x="197" y="200">D2 build from source</text>
+<text class="c" x="197" y="218">configure, make, make install</text>
+<rect class="b" x="386" y="178" width="354" height="52" stroke="#768390"/>
+<text class="t" x="563" y="200">D4 devices and services</text>
+<text class="c" x="563" y="218">/dev udev CUPS ALSA SANE</text>
+</svg>

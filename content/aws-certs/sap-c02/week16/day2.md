@@ -92,7 +92,7 @@ Kinesis vs SQS의 본질 차이는 **"소비 후 삭제 vs 보존 후 재생"**�
 | 키워드 | 답 | 한 줄 근거 |
 |--------|-----|-----------|
 | "운영 부담 최소·이벤트·짧은 작업" | Lambda | 함수 단위, 유휴 비용 0 |
-| "서버리스 컨테이너·장시간" | Fargate | 15분 제한 없음 |
+| "서버리스 컨테이너·장시간" | Fargate | Lambda의 30분(시험 기준 15분) 제한 없음 |
 | "Lambda 지연 변동 제거" | Provisioned Concurrency | microVM 사전 워밍 |
 | "Lambda + RDS 커넥션 폭발" | RDS Proxy | 커넥션 풀링 |
 | "장시간·복잡 워크플로·에러 처리" | Step Functions | 상태 머신 |

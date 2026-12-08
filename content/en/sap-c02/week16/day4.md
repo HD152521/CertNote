@@ -185,7 +185,7 @@ D) Control traffic with Step Functions
 
 **Answer: B**
 
-Explanation: CodeDeploy Lambda Canary increases traffic gradually 1%→10%→100% (or Linear) while monitoring CloudWatch alarms and automatically rolls back when an alarm fires - it automatically orchestrates the Lambda Alias weight shift. A (manual Alias adjustment) makes people do the gradual shift and automatic rollback, a heavy operational burden. C and D can split traffic, but alarm-linked automatic rollback and gradual deployment automation are not as smooth as with CodeDeploy. Pitfall: "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary. Note: two versions run simultaneously during Canary, so they must be backward-compatible.
+Explanation: CodeDeploy Lambda Canary sends a small share of traffic first and then shifts the rest at once (predefined configs start at 10%; starting at 1% needs a custom deployment configuration; use Linear for multiple steps) while monitoring CloudWatch alarms and automatically rolls back when an alarm fires - it automatically orchestrates the Lambda Alias weight shift. A (manual Alias adjustment) makes people do the gradual shift and automatic rollback, a heavy operational burden. C and D can split traffic, but alarm-linked automatic rollback and gradual deployment automation are not as smooth as with CodeDeploy. Pitfall: "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary. Note: two versions run simultaneously during Canary, so they must be backward-compatible.
 
 ---
 

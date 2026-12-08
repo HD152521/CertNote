@@ -30,6 +30,8 @@
 
 ### The Path One Print Job Takes
 
+![A print job from lpr through cupsd, filter and backend to the printer](/diagrams/linux-master-2-w7-print-path.svg)
+
 ```text
    lpr report.txt
         │  print request

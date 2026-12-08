@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t d">
+<title id="t">Process states</title>
+<desc id="d">Running processes sleep, stop on a signal, or exit and remain zombies until the parent reaps them.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Process states and what moves a process between them</text>
+<rect x="30" y="100" width="150" height="54" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="105" y="124" text-anchor="middle" style="fill:#8ddb8c">R  running</text>
+<text class="m" x="105" y="141" text-anchor="middle">or runnable</text>
+<rect x="300" y="40" width="180" height="50" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="390" y="62" text-anchor="middle">S  sleeping</text>
+<text class="m" x="390" y="79" text-anchor="middle">interruptible wait</text>
+<rect x="300" y="102" width="180" height="50" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="390" y="124" text-anchor="middle">D  sleep</text>
+<text class="m" x="390" y="141" text-anchor="middle">uninterruptible (I/O)</text>
+<rect x="300" y="184" width="180" height="50" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="390" y="214" text-anchor="middle" style="fill:#f0a35e">T  stopped</text>
+<rect x="570" y="170" width="170" height="54" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="655" y="194" text-anchor="middle" style="fill:#f0a35e">Z  zombie</text>
+<text class="m" x="655" y="211" text-anchor="middle">not yet reaped</text>
+<path d="M180 108L300 66" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)" marker-start="url(#mb)"/>
+<path d="M180 127L300 127" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)" marker-start="url(#mb)"/>
+<path d="M150 154L300 196" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="238" y="166" style="fill:#f0a35e">STOP / Ctrl+Z</text>
+<path d="M300 224L70 224L70 154" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)"/>
+<text class="m" x="185" y="242" text-anchor="middle" style="fill:#8ddb8c">CONT</text>
+<path d="M105 100L105 32L655 32L655 170" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="m" x="663" y="110" style="fill:#6cb6ff">exit</text>
+<text class="m" x="380" y="272" text-anchor="middle">15 TERM: polite, default. 9 KILL: cannot be caught. A zombie is already dead: fix its parent.</text>
+</svg>

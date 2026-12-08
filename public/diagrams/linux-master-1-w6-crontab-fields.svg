@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="w6-crontab-fields-t w6-crontab-fields-d">
+<title id="w6-crontab-fields-t">crontab time fields</title>
+<desc id="w6-crontab-fields-d">Five fields minute, hour, day of month, month, day of week; the system crontab adds a user field before the command.</desc>
+<defs><marker id="w6-crontab-fields-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w6-crontab-fields-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<rect class="b" x="20" y="22" width="80" height="40" stroke="#6cb6ff"/>
+<text class="c" x="60" y="46">30</text>
+<text class="t" x="60" y="82">minute</text>
+<text class="m" x="60" y="100">0-59</text>
+<rect class="b" x="110" y="22" width="80" height="40" stroke="#6cb6ff"/>
+<text class="c" x="150" y="46">2</text>
+<text class="t" x="150" y="82">hour</text>
+<text class="m" x="150" y="100">0-23</text>
+<rect class="b" x="200" y="22" width="80" height="40" stroke="#6cb6ff"/>
+<text class="c" x="240" y="46">*</text>
+<text class="t" x="240" y="82">day</text>
+<text class="m" x="240" y="100">1-31</text>
+<rect class="b" x="290" y="22" width="80" height="40" stroke="#6cb6ff"/>
+<text class="c" x="330" y="46">*</text>
+<text class="t" x="330" y="82">month</text>
+<text class="m" x="330" y="100">1-12</text>
+<rect class="b" x="380" y="22" width="80" height="40" stroke="#6cb6ff"/>
+<text class="c" x="420" y="46">1</text>
+<text class="t" x="420" y="82">weekday</text>
+<text class="m" x="420" y="100">0-7</text>
+<rect class="b" x="475" y="22" width="265" height="40" stroke="#8ddb8c"/>
+<text class="c" x="607.5" y="46">/weekly.sh</text>
+<text class="t" x="607" y="82">command</text>
+<text class="m" x="607" y="100">every Monday at 02:30</text>
+<rect class="b" x="20" y="122" width="720" height="42" stroke="#dcbdfb"/>
+<text class="c" x="380" y="148">/etc/crontab, /etc/cron.d:   0 4 * * *   root   /usr/local/bin/cleanup.sh</text>
+<text class="t" x="380" y="188">system crontabs add a user field; crontab -e does not</text>
+<text class="m" x="380" y="210">both day and weekday restricted = OR:  0 0 13 * 5  runs on the 13th and on every Friday</text>
+<text class="m" x="380" y="228">weekday 0 and 7 are both Sunday</text>
+</svg>

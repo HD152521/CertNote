@@ -156,7 +156,7 @@ Hooks:
 | `BeforeAllowTraffic` | Immediately before Production traffic shift | Final validation, cache warming |
 | `AfterAllowTraffic` | After Production traffic shift completes | Smoke test, monitoring verification |
 
-> 🔍 **Going deeper**: ECS AppSpec Hook Lambda serves the same role as EC2 AppSpec Shell scripts, but Lambda's timeout is capped at 15 minutes. Integration tests exceeding 15 minutes (e.g., database migration validation) use an async pattern: Hook Lambda triggers Step Functions and reports completion when it receives the signal. Alternatively, set Hook Timeout to 3600 seconds (1 hour) and have Lambda poll for external system completion.
+> 🔍 **Going deeper**: ECS AppSpec Hook Lambda serves the same role as EC2 AppSpec Shell scripts, but Lambda's timeout is capped at 30 minutes (exam questions may still assume 15). Integration tests exceeding that limit (e.g., database migration validation) use an async pattern: Hook Lambda triggers Step Functions and reports completion when it receives the signal. Alternatively, set Hook Timeout to 3600 seconds (1 hour) and have Lambda poll for external system completion.
 
 ---
 

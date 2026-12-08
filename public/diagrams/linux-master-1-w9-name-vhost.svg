@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="lm1w9d3-t lm1w9d3-d">
+<title id="lm1w9d3-t">Name-based virtual hosts</title>
+<desc id="lm1w9d3-d">Two names resolve to one IP. Apache reads the Host header and picks the VirtualHost whose ServerName matches; with no match the first defined VirtualHost answers.</desc>
+<defs><marker id="lm1w9d3-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lm1w9d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w9d3-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="268" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="40" width="210" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="125" y="66.5">Host: www.site-a.com</text>
+<rect x="20" y="108" width="210" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="125" y="134.5">Host: www.site-b.com</text>
+<rect x="20" y="176" width="210" height="44" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="125" y="202.5">no matching name</text>
+<rect x="300" y="100" width="140" height="60" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="370" y="126">httpd *:80</text><text class="m" x="370" y="143">one IP</text>
+<path d="M230 62L298 112" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w9d3-b)"/>
+<path d="M230 130L298 130" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w9d3-g)"/>
+<path d="M230 198L298 150" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d3-n)"/>
+<rect x="510" y="40" width="230" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="625" y="64">&lt;VirtualHost&gt; site-a (1st)</text><text class="m" x="625" y="81">/var/www/site-a</text>
+<rect x="510" y="124" width="230" height="56" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="625" y="148">&lt;VirtualHost&gt; site-b</text><text class="m" x="625" y="165">/var/www/site-b</text>
+<path d="M440 112L508 68" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w9d3-b)"/>
+<path d="M440 132L508 150" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w9d3-g)"/>
+<path d="M370 100L370 24L625 24L625 38" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d3-n)"/>
+<text class="m" x="380" y="250">unmatched requests fall to the FIRST defined VirtualHost (site-a)</text>
+</svg>

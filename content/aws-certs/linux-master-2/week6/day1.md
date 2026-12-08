@@ -47,6 +47,8 @@
 
 ## 세 가지 모드
 
+![vi의 명령, 입력, ex 모드 전환도](/diagrams/linux-master-2-w6-vi-modes.svg)
+
 ```text
               ┌──────────────────┐
               │    명령 모드      │  ← 시작하면 여기

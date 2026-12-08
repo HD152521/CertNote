@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="lm1w11d4-t lm1w11d4-d">
+<title id="lm1w11d4-t">SELinux checks after normal permissions</title>
+<desc id="lm1w11d4-d">A request from the httpd process must pass DAC rwx permissions and then the SELinux type rule. httpd_t may read httpd_sys_content_t; a file with another type is denied in enforcing mode and only logged in permissive mode.</desc>
+<defs><marker id="lm1w11d4-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w11d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w11d4-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f47067"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="70" width="150" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="95" y="96">httpd process</text><text class="m" x="95" y="113">type: httpd_t</text>
+<rect x="230" y="70" width="130" height="60" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="295" y="96">DAC</text><text class="m" x="295" y="113">rwx / owner</text>
+<rect x="420" y="70" width="150" height="60" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="495" y="96">MAC (SELinux)</text><text class="m" x="495" y="113">type allowed?</text>
+<path d="M170 100L228 100" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d4-n)"/>
+<path d="M360 100L418 100" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d4-n)"/>
+<text class="m" x="390" y="92">pass</text>
+<rect x="600" y="24" width="142" height="66" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="671" y="44.5">allowed</text><text class="m" x="671" y="61.5">httpd_sys_</text><text class="m" x="671" y="78.5">content_t</text>
+<rect x="600" y="120" width="142" height="66" rx="6" fill="#2d333b" stroke="#f47067" stroke-width="1.5"/><text class="t" x="671" y="140.5">denied</text><text class="m" x="671" y="157.5">other type</text><text class="m" x="671" y="174.5">e.g. /srv copy</text>
+<path d="M570 90L598 62" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w11d4-g)"/>
+<path d="M570 112L598 146" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w11d4-r)"/>
+<text class="m" x="380" y="176" style="fill:#f0a35e">permissive: log only, still allowed</text>
+<text class="c" x="380" y="220">chcon (temporary)  |  semanage fcontext + restorecon (persistent)</text>
+<text class="c" x="380" y="242">context = user:role:type:level</text>
+</svg>

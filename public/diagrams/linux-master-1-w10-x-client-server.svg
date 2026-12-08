@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="lm1w10d4-t lm1w10d4-d">
+<title id="lm1w10d4-t">X Window: server and client are reversed</title>
+<desc id="lm1w10d4-d">The X server runs on the machine with the screen, keyboard and mouse. The application, even on a remote host, is the X client and sends drawing requests to the display named by DISPLAY.</desc>
+<defs><marker id="lm1w10d4-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="lm1w10d4-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="40" width="300" height="150" rx="8" fill="none" stroke="#6cb6ff" stroke-dasharray="5 4"/>
+<text class="t" x="170" y="28">in front of the user</text>
+<rect x="440" y="40" width="300" height="150" rx="8" fill="none" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="t" x="590" y="28">remote host</text>
+<rect x="50" y="66" width="240" height="98" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="170" y="102.5">X SERVER</text><text class="m" x="170" y="119.5">owns screen, keyboard, mouse</text><text class="m" x="170" y="136.5">draws the windows</text>
+<rect x="470" y="66" width="240" height="98" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="590" y="102.5">X CLIENT</text><text class="m" x="590" y="119.5">application: xclock, browser</text><text class="m" x="590" y="136.5">asks &quot;draw this&quot;</text>
+<path d="M470 98L292 98" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w10d4-o)"/>
+<text class="m" x="380" y="89" style="fill:#f0a35e">draw requests</text>
+<path d="M290 136L468 136" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w10d4-b)"/>
+<text class="m" x="380" y="154" style="fill:#6cb6ff">key / mouse events</text>
+<text class="c" x="380" y="215">DISPLAY = host:display.screen   (:0 local, ssh -X gives localhost:10.0)</text>
+<text class="m" x="380" y="240">access control: xhost (per host) vs xauth (cookie)</text>
+</svg>

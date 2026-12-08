@@ -102,6 +102,8 @@ awk '{sum += $1} END {print sum}' n.txt  # 1열 합계 계산
 
 ## 정렬과 중복 제거: sort, uniq
 
+![uniq 는 연속된 중복만 지우므로 sort 로 먼저 모아야 한다](/diagrams/linux-master-1-w2-uniq-needs-sort.svg)
+
 ```bash
 sort file.txt           # 알파벳 순(사전식) 정렬
 sort -r file.txt        # 역순 정렬(reverse)

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d">
+<title id="t">Network troubleshooting ladder</title>
+<desc id="d">Ping loopback, own address, gateway, external IP and a name in that order.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Troubleshoot from near to far: the first failure points to the cause</text>
+<rect x="20" y="44" width="56" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="48" y="61" text-anchor="middle" style="fill:#6cb6ff">#</text>
+<rect x="80" y="44" width="256" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="208" y="61" text-anchor="middle" style="fill:#6cb6ff">test</text>
+<rect x="340" y="44" width="396" height="28" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="538" y="61" text-anchor="middle" style="fill:#6cb6ff">if it fails, suspect</text>
+<rect x="20" y="76" width="56" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="48" y="93" text-anchor="middle">1</text>
+<rect x="80" y="76" width="256" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="208" y="93" text-anchor="middle">ping 127.0.0.1</text>
+<rect x="340" y="76" width="396" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="538" y="93" text-anchor="middle">the local network stack</text>
+<rect x="20" y="108" width="56" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="48" y="125" text-anchor="middle">2</text>
+<rect x="80" y="108" width="256" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="208" y="125" text-anchor="middle">ping own IP</text>
+<rect x="340" y="108" width="396" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="538" y="125" text-anchor="middle">address not on the interface: ip addr</text>
+<rect x="20" y="140" width="56" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="48" y="157" text-anchor="middle">3</text>
+<rect x="80" y="140" width="256" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="208" y="157" text-anchor="middle">ping gateway</text>
+<rect x="340" y="140" width="396" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="538" y="157" text-anchor="middle">cable, IP / netmask</text>
+<rect x="20" y="172" width="56" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="48" y="189" text-anchor="middle">4</text>
+<rect x="80" y="172" width="256" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="208" y="189" text-anchor="middle">ping 8.8.8.8</text>
+<rect x="340" y="172" width="396" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="538" y="189" text-anchor="middle">default gateway: ip route</text>
+<rect x="20" y="204" width="56" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="48" y="221" text-anchor="middle">5</text>
+<rect x="80" y="204" width="256" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="208" y="221" text-anchor="middle">ping www.example.com</text>
+<rect x="340" y="204" width="396" height="28" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="m" x="538" y="221" text-anchor="middle">DNS: /etc/resolv.conf</text>
+</svg>

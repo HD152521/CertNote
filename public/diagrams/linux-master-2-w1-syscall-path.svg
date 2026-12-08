@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t d">
+<title id="t">System call path</title>
+<desc id="d">bash starts cat, cat asks the kernel through system calls, and only the kernel touches hardware.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="318" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">cat memo.txt: a request crosses from user mode into kernel mode</text>
+<rect x="20" y="44" width="340" height="56" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="190" y="69" text-anchor="middle">bash (shell)</text>
+<text class="m" x="190" y="86" text-anchor="middle">parses the line, starts cat</text>
+<rect x="400" y="44" width="340" height="56" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="570" y="69" text-anchor="middle">cat (application)</text>
+<text class="m" x="570" y="86" text-anchor="middle">user mode: wants the file</text>
+<path d="M360 72L400 72" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="124" width="720" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-dasharray="5 4"/>
+<text class="t" x="380" y="146" text-anchor="middle" style="fill:#f0a35e">system calls:  open()   read()   write()</text>
+<path d="M570 100L570 124" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<rect x="20" y="182" width="720" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="380" y="207" text-anchor="middle" style="fill:#6cb6ff">Linux kernel (kernel mode)</text>
+<text class="m" x="380" y="224" text-anchor="middle">process · memory · file system · device · network</text>
+<path d="M570 158L570 182" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<rect x="20" y="262" width="720" height="40" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="380" y="287" text-anchor="middle">hardware: CPU · RAM · disk · NIC</text>
+<path d="M380 238L380 262" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)" marker-start="url(#mb)"/>
+</svg>

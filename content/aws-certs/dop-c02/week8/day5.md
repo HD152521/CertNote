@@ -75,7 +75,7 @@ D) Provider Lambda의 배포 Region 선택 — 자원 위치 결정 요소일 �
 
 **정답: B**
 
-해설: Custom Resource 운영의 세 가지 핵심 함정. (1) 응답 누락 시 CFN 1시간(최대 3일) 대기 → Stack 묶임, (2) PhysicalResourceId 변경 시 자동 자원 교체(2020년 핀테크 결제 API key 사고 패턴), (3) Lambda 15분 한계 회피에 CDK Provider isComplete. 셋 다 시험과 실무에서 반복 출제. AWS는 `cfn-response` Python 모듈과 CDK Provider 사용을 권장 — boilerplate가 위 세 함정을 추상화. 신규 서비스 CFN 시차를 메우는 Custom Resource는 흔한 패턴이라 운영 안정성이 곧 회사 신뢰의 지표.
+해설: Custom Resource 운영의 세 가지 핵심 함정. (1) 응답 누락 시 CFN 1시간(최대 3일) 대기 → Stack 묶임, (2) PhysicalResourceId 변경 시 자동 자원 교체(2020년 핀테크 결제 API key 사고 패턴), (3) Lambda 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음) 회피에 CDK Provider isComplete. 셋 다 시험과 실무에서 반복 출제. AWS는 `cfn-response` Python 모듈과 CDK Provider 사용을 권장 — boilerplate가 위 세 함정을 추상화. 신규 서비스 CFN 시차를 메우는 Custom Resource는 흔한 패턴이라 운영 안정성이 곧 회사 신뢰의 지표.
 
 ---
 

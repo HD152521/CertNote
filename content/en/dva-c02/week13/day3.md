@@ -392,7 +392,8 @@ B) Envelope Encryption (GenerateDataKey)
 C) Use S3 SSE-S3  
 D) Not possible  
 
-**Answer: B** - KMS direct encryption has 4KB limit, so 100MB file requires Envelope Encryption.
+**Answer: B**  
+Explanation: KMS direct encryption has 4KB limit, so 100MB file requires Envelope Encryption.
 
 ---
 
@@ -403,7 +404,8 @@ B) CloudTrail
 C) X-Ray  
 D) VPC Flow Logs  
 
-**Answer: C** - X-Ray distributed tracing records execution time of each service as segments to identify bottlenecks.
+**Answer: C**  
+Explanation: X-Ray distributed tracing records execution time of each service as segments to identify bottlenecks.
 
 ---
 
@@ -414,7 +416,8 @@ B) CodeDeploy Canary or Linear
 C) CloudFormation update  
 D) Manual deployment  
 
-**Answer: B** - CodeDeploy Canary/Linear gradually shifts traffic and auto-rollbacks on error detection.
+**Answer: B**  
+Explanation: CodeDeploy Canary/Linear gradually shifts traffic and auto-rollbacks on error detection.
 
 ---
 
@@ -425,7 +428,8 @@ B) CloudTrail + EventBridge + SNS
 C) GuardDuty  
 D) Config rule  
 
-**Answer: B** - Detect root login from CloudTrail, send instant notification via EventBridge→SNS.
+**Answer: B**  
+Explanation: Detect root login from CloudTrail, send instant notification via EventBridge→SNS.
 
 ---
 
@@ -436,7 +440,8 @@ B) ssm:GetParameter API with --with-decryption option
 C) Call KMS decrypt API directly  
 D) Use Secrets Manager API  
 
-**Answer: B** - GetParameter API with `--with-decryption` returns KMS-decrypted value.
+**Answer: B**  
+Explanation: GetParameter API with `--with-decryption` returns KMS-decrypted value.
 
 ---
 
@@ -447,7 +452,8 @@ B) Environment variable as plain text
 C) Reference Secrets Manager ARN in secrets-manager section  
 D) Save to S3 file then download  
 
-**Answer: C** - buildspec.yml `env.secrets-manager` section references Secrets Manager ARN for safe injection.
+**Answer: C**  
+Explanation: buildspec.yml `env.secrets-manager` section references Secrets Manager ARN for safe injection.
 
 ---
 
@@ -458,7 +464,8 @@ B) Set environment variables in .ebextensions with option_settings
 C) Store config file in S3  
 D) Hardcode in app  
 
-**Answer: B** - `.ebextensions/*.config` `option_settings` allows different environment variables per environment.
+**Answer: B**  
+Explanation: `.ebextensions/*.config` `option_settings` allows different environment variables per environment.
 
 ---
 
@@ -469,7 +476,8 @@ B) Store orderId in Annotation
 C) Print orderId in logs  
 D) Use CloudWatch dashboard  
 
-**Answer: B** - X-Ray Annotations are indexed for filtering. Metadata is not indexed and cannot filter.
+**Answer: B**  
+Explanation: X-Ray Annotations are indexed for filtering. Metadata is not indexed and cannot filter.
 
 ---
 

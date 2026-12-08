@@ -59,6 +59,8 @@ find / -name "*.conf" 2> /dev/null          # discard errors
 
 ### The Order of `2>&1` Matters
 
+![How the position of 2>&1 changes where standard error goes](/diagrams/linux-master-2-w5-redirect-order.svg)
+
 ```bash
 ls /etc /nodir > out.txt 2>&1     # both output and error go to out.txt
 ls /etc /nodir 2>&1 > out.txt     # only output goes to out.txt, error still on screen

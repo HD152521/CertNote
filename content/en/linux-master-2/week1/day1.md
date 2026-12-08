@@ -97,6 +97,8 @@ After the even/odd rule went away, the official kernel site (kernel.org) classif
 
 ## User Mode and Kernel Mode: The Door a System Call Passes Through
 
+![How a cat command crosses into kernel mode through system calls to reach hardware](/diagrams/linux-master-2-w1-syscall-path.svg)
+
 The rule that "an upper layer cannot touch the layer below it directly" is not a mere convention; it is a **distinction enforced by the CPU**.
 
 | Category | User mode | Kernel mode |

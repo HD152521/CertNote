@@ -10,6 +10,8 @@
 
 ## Network Devices by OSI Layer — The Layer Determines the Capability
 
+![A router separates broadcast domains; a hub shares one collision domain while a switch gives each port its own](/diagrams/linux-master-1-w8-domains.svg)
+
 | Device | Operating layer | Core function | Limits / characteristics |
 |------|-----------|-----------|-----------|
 | Repeater | 1 (Physical) | Amplifies and regenerates weakened signals | Only boosts the signal, no ability to discriminate |

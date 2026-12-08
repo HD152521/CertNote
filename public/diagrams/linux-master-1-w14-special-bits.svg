@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="lm1w14d2-t lm1w14d2-d">
+<title id="lm1w14d2-t">Special permission bits</title>
+<desc id="lm1w14d2-d">SetUID shows as s in the owner execute position, SetGID as s in the group execute position and the sticky bit as t in the others execute position. Without execute permission they show as capital S or T.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="250" y="28">owner</text>
+<text class="t" x="370" y="28">group</text>
+<text class="t" x="490" y="28">others</text>
+<text class="c" x="24" y="62" style="text-anchor:start">4755 SetUID</text>
+<rect x="200" y="40" width="100" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="250" y="62.5">rws</text>
+<rect x="320" y="40" width="100" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="370" y="62.5">r-x</text>
+<rect x="440" y="40" width="100" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="490" y="62.5">r-x</text>
+<text class="m" x="570" y="62" style="text-anchor:start">/usr/bin/passwd</text>
+<text class="c" x="24" y="114" style="text-anchor:start">2755 SetGID</text>
+<rect x="200" y="92" width="100" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="250" y="114.5">rwx</text>
+<rect x="320" y="92" width="100" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="370" y="114.5">r-s</text>
+<rect x="440" y="92" width="100" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="490" y="114.5">r-x</text>
+<text class="m" x="570" y="114" style="text-anchor:start">group inherit on dirs</text>
+<text class="c" x="24" y="166" style="text-anchor:start">1777 Sticky</text>
+<rect x="200" y="144" width="100" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="250" y="166.5">rwx</text>
+<rect x="320" y="144" width="100" height="36" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="370" y="166.5">rwx</text>
+<rect x="440" y="144" width="100" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="490" y="166.5">rwt</text>
+<text class="m" x="570" y="166" style="text-anchor:start">/tmp</text>
+<text class="c" x="380" y="222">lowercase s / t = x is also set;  capital S / T = x is missing</text>
+<text class="m" x="380" y="248">leading digit: SetUID 4 + SetGID 2 + Sticky 1</text>
+<text class="m" x="380" y="270">umask 022 -&gt; new files 644, new directories 755</text>
+</svg>

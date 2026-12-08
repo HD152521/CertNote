@@ -146,7 +146,7 @@ What tends to become a wrong answer in this track is the option where "both seem
 
 | Service | Conditions to choose it | Conditions not to choose it |
 |------|------|------|
-| Lambda | Lightweight transformation at the unit of one file or one event | Jobs where a single run exceeds 15 minutes (the function timeout ceiling), large-scale joins |
+| Lambda | Lightweight transformation at the unit of one file or one event | Jobs where a single run exceeds 30 minutes (the function timeout ceiling; exam questions may still assume 15 minutes), large-scale joins |
 | Glue ETL | Serverless Spark, integrated with the catalog, crawlers, and bookmarks | When you need to fine-tune cluster settings, frameworks other than Spark |
 | EMR | Multiple frameworks such as Spark, Hive, Presto, HBase; direct control of instances and settings; migrating existing Hadoop code | When "least operational overhead" is the condition (except EMR Serverless) |
 | Athena (CTAS/INSERT INTO) | Transformations that finish with SQL alone, format conversion | Complex procedural logic, calling external systems |

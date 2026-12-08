@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-labelledby="t d">
+<title id="t">Boot sequence</title>
+<desc id="d">Firmware, GRUB2, kernel, initramfs and systemd run in order until login.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="344" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Boot sequence: who loads whom</text>
+<rect x="20" y="44" width="230" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="135" y="66" text-anchor="middle">1 Power on</text>
+<path d="M135 78L135 94" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="94" width="230" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="135" y="116" text-anchor="middle">2 Firmware: BIOS / UEFI</text>
+<text class="m" x="270" y="115">POST, pick boot device (BIOS: MBR / UEFI: ESP)</text>
+<path d="M135 128L135 144" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="144" width="230" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="135" y="166" text-anchor="middle" style="fill:#6cb6ff">3 Boot loader: GRUB2</text>
+<text class="m" x="270" y="165">loads vmlinuz and initramfs from /boot into memory</text>
+<path d="M135 178L135 194" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="194" width="230" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="135" y="216" text-anchor="middle" style="fill:#6cb6ff">4 Kernel</text>
+<text class="m" x="270" y="215">initializes hardware</text>
+<path d="M135 228L135 244" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="244" width="230" height="34" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="135" y="266" text-anchor="middle" style="fill:#f0a35e">5 initramfs</text>
+<text class="m" x="270" y="265">temporary root with drivers to mount the real /</text>
+<path d="M135 278L135 294" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="294" width="230" height="34" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="135" y="316" text-anchor="middle" style="fill:#8ddb8c">6 systemd (PID 1)</text>
+<text class="m" x="270" y="315">starts services, then the login prompt</text>
+</svg>

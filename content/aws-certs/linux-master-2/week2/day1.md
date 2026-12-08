@@ -129,6 +129,8 @@ Virtualization:                  VT-x
 
 ## 설치 과정의 순서
 
+![설치 7단계 순서와 자동 설치 방식](/diagrams/linux-master-2-w2-install-order.svg)
+
 대부분의 배포판이 이 흐름을 따른다.
 
 ```text

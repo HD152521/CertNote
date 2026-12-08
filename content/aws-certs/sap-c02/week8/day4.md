@@ -245,7 +245,7 @@ Partition key 선택이 핵심이다. 잘못 고르면 **hot shard**가 생긴�
 Firehose는 Kinesis Data Streams과 이름은 비슷하지만 본질이 다르다. **목적지에 자동 배달**하는 서비스.
 
 - **목적지**: S3, Redshift, OpenSearch, Splunk, Datadog, MongoDB Atlas, 3rd party HTTP endpoint
-- **버퍼링**: 시간(60~900초) 또는 크기(1~128MB) 기준으로 배치
+- **버퍼링**: 시간(0~900초, 과거 최소 60초) 또는 크기(1~128MB) 기준으로 배치
 - **변환**: Lambda 호출로 ETL, Parquet/ORC 자동 변환
 - **압축**: GZIP, Snappy
 
@@ -416,6 +416,6 @@ D) BatchSize=1로 설정
 4. **DLQ + maxReceiveCount** = 영구 실패 격리, redrive로 복구
 5. **SNS Topic + SQS subscription** = fan-out 표준, **Message Filtering** + **FIFO Topic**(2020)
 6. **Kinesis Data Streams** = 재처리 + 다중 소비자, **Shard + Partition Key**, **EFO** 2MB/s 전용
-7. **Firehose** = S3/Redshift/OpenSearch 자동 배달(60~900초 buffer + 변환)
+7. **Firehose** = S3/Redshift/OpenSearch 자동 배달(0~900초 buffer + 변환)
 8. **MSK** = Kafka 표준 이식성, **MSK Serverless**(2022)
 9. **Lambda ESM**: BatchSize, MaximumBatchingWindow, ParallelizationFactor, **ReportBatchItemFailures**

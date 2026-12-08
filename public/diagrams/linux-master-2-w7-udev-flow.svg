@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t d">
+<title id="t">udev flow</title>
+<desc id="d">The kernel reports a device event and udev creates the device file according to rules.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="208" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">udev creates and removes /dev files as devices come and go</text>
+<rect x="20" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="101" y="72" text-anchor="middle">USB plugged in</text>
+<text class="m" x="101" y="89" text-anchor="middle">hardware</text>
+<path d="M182 75L206 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="206" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="287" y="72" text-anchor="middle" style="fill:#6cb6ff">kernel detects</text>
+<text class="m" x="287" y="89" text-anchor="middle">sends an event</text>
+<path d="M368 75L392 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="392" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="473" y="72" text-anchor="middle" style="fill:#6cb6ff">udev</text>
+<text class="m" x="473" y="89" text-anchor="middle">systemd-udevd</text>
+<path d="M554 75L578 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="578" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="659" y="72" text-anchor="middle" style="fill:#8ddb8c">/dev/sdb</text>
+<text class="m" x="659" y="89" text-anchor="middle">owner, mode, links</text>
+<rect x="392" y="140" width="200" height="52" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="492" y="163" text-anchor="middle" style="fill:#f0a35e">rules</text>
+<text class="m" x="492" y="180" text-anchor="middle">/etc/udev/rules.d/</text>
+<path d="M463 140L463 106" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="20" y="160">unplug: the kernel sends an event again</text>
+<text class="m" x="20" y="178">and udev removes the device file</text>
+</svg>

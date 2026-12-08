@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 188" width="760" height="188" role="img" aria-labelledby="t d">
+<title id="t">Command lookup</title>
+<desc id="d">Alias, then function or builtin, then PATH directories, otherwise command not found.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="186" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">How bash resolves the command word you type</text>
+<text class="m" x="380" y="52" text-anchor="middle">checked left to right: the first match wins</text>
+<rect x="20" y="62" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="101" y="90" text-anchor="middle" style="fill:#6cb6ff">alias?</text>
+<text class="m" x="101" y="107" text-anchor="middle">ll = ls -l</text>
+<path d="M182 93L206 93" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="206" y="62" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="287" y="90" text-anchor="middle" style="fill:#6cb6ff">function / builtin?</text>
+<text class="m" x="287" y="107" text-anchor="middle">cd, history, exit</text>
+<path d="M368 93L392 93" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="392" y="62" width="162" height="62" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="473" y="90" text-anchor="middle" style="fill:#f0a35e">search PATH</text>
+<text class="m" x="473" y="107" text-anchor="middle">left to right</text>
+<path d="M554 93L578 93" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="578" y="62" width="162" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="659" y="90" text-anchor="middle">else</text>
+<text class="m" x="659" y="107" text-anchor="middle">command not found</text>
+<text class="m" x="380" y="150" text-anchor="middle" style="fill:#f0a35e">The current directory is not in PATH: run a local script as ./script.sh</text>
+<text class="m" x="380" y="170" text-anchor="middle">type NAME tells which kind it is; which NAME searches PATH</text>
+</svg>

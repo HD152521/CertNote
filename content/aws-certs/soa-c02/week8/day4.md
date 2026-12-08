@@ -220,7 +220,7 @@ Multi-Region 가용성 전략은 두 패턴으로 나뉜다.
 
 대부분 회사는 비용 때문에 Active-Passive로 시작한다. SLA가 99.99% 이상 요구되거나 글로벌 사용자가 많으면 Active-Active로 진화. 두 전략 모두 Route 53이 라우팅 컴포넌트로 들어가고, Health Check가 페일오버 결정을 한다.
 
-2017년 AWS S3 us-east-1 장애 때 많은 회사가 영향을 받았는데, Netflix는 거의 영향이 없었다. 이유는 Netflix가 Multi-Region Active-Active로 운영하면서 Route 53과 Global Accelerator 조합으로 즉시 트래픽을 다른 리전으로 옮겼기 때문. 반면 단일 리전이거나 Active-Passive였던 회사들은 페일오버 자체에 30분-2시간이 걸려 다운타임이 길었다. 이 사건 이후 AWS는 "Region 단위 격리"를 더 강조하기 시작했고, Route 53 Application Recovery Controller(2020년 출시)로 페일오버 자동화를 강화했다.
+2017년 AWS S3 us-east-1 장애 때 많은 회사가 영향을 받았는데, Netflix는 거의 영향이 없었다. 이유는 Netflix가 Multi-Region Active-Active로 운영하면서 Route 53과 Global Accelerator 조합으로 즉시 트래픽을 다른 리전으로 옮겼기 때문. 반면 단일 리전이거나 Active-Passive였던 회사들은 페일오버 자체에 30분-2시간이 걸려 다운타임이 길었다. 이 사건 이후 AWS는 "Region 단위 격리"를 더 강조하기 시작했고, Route 53 Application Recovery Controller(2021년 7월 출시)로 페일오버 자동화를 강화했다.
 
 ## 정리
 

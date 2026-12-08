@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="lm1w14d4-t lm1w14d4-d">
+<title id="lm1w14d4-t">Resetting a lost root password with rd.break</title>
+<desc id="lm1w14d4-d">Add rd.break to the kernel line in GRUB, remount sysroot read-write, chroot into it, run passwd, create the autorelabel file, then exit twice.</desc>
+<defs><marker id="lm1w14d4-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="14" y="50" width="132" height="82" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="80" y="78.5">1 GRUB</text><text class="m" x="80" y="95.5">edit kernel line</text><text class="m" x="80" y="112.5">add rd.break</text>
+<path d="M146 91L162 91" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d4-n)"/>
+<rect x="164" y="50" width="132" height="82" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="230" y="78.5">2 remount</text><text class="m" x="230" y="95.5">mount -o</text><text class="m" x="230" y="112.5">remount,rw /sysroot</text>
+<path d="M296 91L312 91" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d4-n)"/>
+<rect x="314" y="50" width="132" height="82" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="380" y="78.5">3 chroot</text><text class="m" x="380" y="95.5">chroot /sysroot</text><text class="m" x="380" y="112.5">enter real root</text>
+<path d="M446 91L462 91" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d4-n)"/>
+<rect x="464" y="50" width="132" height="82" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="530" y="78.5">4 passwd</text><text class="m" x="530" y="95.5">passwd</text><text class="m" x="530" y="112.5">set new password</text>
+<path d="M596 91L612 91" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w14d4-n)"/>
+<rect x="614" y="50" width="132" height="82" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="680" y="78.5">5 relabel</text><text class="m" x="680" y="95.5">touch</text><text class="m" x="680" y="112.5">/.autorelabel</text>
+<text class="c" x="380" y="172">then exit twice to continue booting</text>
+<text class="m" x="380" y="200" style="fill:#f0a35e">skip /.autorelabel with SELinux enforcing and login can fail</text>
+<text class="m" x="380" y="224">single / rescue mode on RHEL 7+ still asks for the root password</text>
+</svg>

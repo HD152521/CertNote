@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="lm1w8d3-t lm1w8d3-d">
+<title id="lm1w8d3-t">Diagnosis ladder: the first failing step locates the fault</title>
+<desc id="lm1w8d3-d">ping loopback, then gateway, then an external IP, then a domain name, then check listening ports with ss. Each failure points to a different cause.</desc>
+<defs><marker id="lm1w8d3-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w8d3-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f47067"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="328" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="180" y="26">check (in order)</text>
+<text class="t" x="560" y="26">if it fails here, suspect</text>
+<rect x="40" y="40" width="280" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="180" y="62.5">ping 127.0.0.1</text>
+<path d="M180 76L180 95" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w8d3-n)"/>
+<path d="M322 58L418 58" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w8d3-r)"/>
+<rect x="420" y="40" width="300" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="570" y="62.5">local TCP/IP stack</text>
+<rect x="40" y="96" width="280" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="180" y="118.5">ping 192.168.1.1 (gateway)</text>
+<path d="M180 132L180 151" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w8d3-n)"/>
+<path d="M322 114L418 114" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w8d3-r)"/>
+<rect x="420" y="96" width="300" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="570" y="118.5">local link, IP settings (L2/L3)</text>
+<rect x="40" y="152" width="280" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="180" y="174.5">ping 8.8.8.8</text>
+<path d="M180 188L180 207" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w8d3-n)"/>
+<path d="M322 170L418 170" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w8d3-r)"/>
+<rect x="420" y="152" width="300" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="570" y="174.5">routing or firewall beyond gateway</text>
+<rect x="40" y="208" width="280" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="180" y="230.5">ping google.com</text>
+<path d="M180 244L180 263" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w8d3-n)"/>
+<path d="M322 226L418 226" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w8d3-r)"/>
+<rect x="420" y="208" width="300" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="570" y="230.5">DNS</text>
+<rect x="40" y="264" width="280" height="36" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="180" y="286.5">ss -tlnp</text>
+<path d="M322 282L418 282" fill="none" stroke="#f47067" stroke-width="1.6" marker-end="url(#lm1w8d3-r)"/>
+<rect x="420" y="264" width="300" height="36" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="570" y="286.5">service is not listening</text>
+</svg>

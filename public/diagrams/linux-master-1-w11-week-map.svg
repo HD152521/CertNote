@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="lm1w11d5-t lm1w11d5-d">
+<title id="lm1w11d5-t">Week 11 map: sharing and defense</title>
+<desc id="lm1w11d5-d">Sharing is Samba for Windows mixed networks and NFS for Linux only. Defense layers are firewall, TCP Wrapper, SELinux, and logs with intrusion detection.</desc>
+<defs><marker id="lm1w11d5-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="180" y="28" style="fill:#6cb6ff">Sharing</text>
+<text class="t" x="560" y="28" style="fill:#f0a35e">Defense in depth (outside -&gt; inside)</text>
+<rect x="24" y="42" width="312" height="84" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="180" y="71.5">Samba (Windows + Linux)</text><text class="m" x="180" y="88.5">smb.conf, testparm, smbpasswd</text><text class="m" x="180" y="105.5">smbd 139/445, nmbd 137/138</text>
+<rect x="24" y="142" width="312" height="84" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="180" y="171.5">NFS (Linux / Unix)</text><text class="m" x="180" y="188.5">/etc/exports, exportfs -ra</text><text class="m" x="180" y="205.5">rpcbind 111, nfs 2049</text>
+<rect x="400" y="42" width="340" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="570" y="65.5">firewall: iptables / firewalld</text>
+<path d="M570 80L570 91" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d5-n)"/>
+<rect x="408" y="92" width="324" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="570" y="115.5">TCP Wrapper: allow, then deny (legacy)</text>
+<path d="M570 130L570 141" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d5-n)"/>
+<rect x="416" y="142" width="308" height="38" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="570" y="165.5">SELinux: type enforcement (MAC)</text>
+<path d="M570 180L570 191" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w11d5-n)"/>
+<rect x="424" y="192" width="292" height="38" rx="6" fill="#2d333b" stroke="#f47067" stroke-width="1.5"/><text class="t" x="570" y="215.5">logs: rsyslog, logrotate; IDS, fail2ban</text>
+<text class="m" x="380" y="268">traps: space before ( in exports | --permanent needs --reload | setenforce cannot disable</text>
+</svg>

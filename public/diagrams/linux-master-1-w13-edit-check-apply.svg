@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="lm1w13d2-t lm1w13d2-d">
+<title id="lm1w13d2-t">Edit, validate, apply for each service</title>
+<desc id="lm1w13d2-d">Each service has a configuration file, a syntax check and an apply command. NFS uses exportfs -ra instead of a restart.</desc>
+<defs><marker id="lm1w13d2-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="328" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="160" y="28">1 edit</text>
+<text class="t" x="440" y="28">2 validate</text>
+<text class="t" x="640" y="28">3 apply</text>
+<rect x="20" y="40" width="280" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="160" y="63.5">/etc/httpd/conf/httpd.conf</text>
+<rect x="330" y="40" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="440" y="63.5">httpd -t</text>
+<rect x="580" y="40" width="160" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="660" y="63.5">restart httpd</text>
+<path d="M300 59L328 59" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<path d="M550 59L578 59" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<rect x="20" y="88" width="280" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="160" y="111.5">/etc/named.conf + zone</text>
+<rect x="330" y="88" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="440" y="111.5">named-checkconf / -checkzone</text>
+<rect x="580" y="88" width="160" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="660" y="111.5">restart named</text>
+<path d="M300 107L328 107" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<path d="M550 107L578 107" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<rect x="20" y="136" width="280" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="160" y="159.5">/etc/samba/smb.conf</text>
+<rect x="330" y="136" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="440" y="159.5">testparm</text>
+<rect x="580" y="136" width="160" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="660" y="159.5">restart smb</text>
+<path d="M300 155L328 155" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<path d="M550 155L578 155" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<rect x="20" y="184" width="280" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="160" y="207.5">/etc/ssh/sshd_config</text>
+<rect x="330" y="184" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="440" y="207.5">sshd -t</text>
+<rect x="580" y="184" width="160" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="660" y="207.5">restart sshd</text>
+<path d="M300 203L328 203" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<path d="M550 203L578 203" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<rect x="20" y="232" width="280" height="38" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="160" y="255.5">/etc/exports</text>
+<rect x="330" y="232" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="440" y="255.5">exportfs -v (after apply)</text>
+<rect x="580" y="232" width="160" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="660" y="255.5">exportfs -ra</text>
+<path d="M300 251L328 251" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<path d="M550 251L578 251" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w13d2-n)"/>
+<text class="m" x="380" y="300">&quot;restart X&quot; = systemctl restart X; then verify with systemctl status and ss -tuln</text>
+</svg>

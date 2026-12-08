@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="lm1w12d5-t lm1w12d5-d">
+<title id="lm1w12d5-t">Week 12 map: now vs persistent</title>
+<desc id="lm1w12d5-d">Pairs of commands that act now against settings that persist or repeat: mount and fstab, systemctl start and enable, at and crontab, sysctl -w and sysctl.conf.</desc>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="288" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="130" y="28">task</text>
+<text class="t" x="370" y="28" style="fill:#f0a35e">now / once</text>
+<text class="t" x="610" y="28" style="fill:#8ddb8c">persistent / repeating</text>
+<rect x="20" y="40" width="220" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="130" y="63.5">mount disk</text>
+<rect x="260" y="40" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="370" y="63.5">mount /dev/sdb1 /data</text>
+<rect x="500" y="40" width="240" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="620" y="63.5">/etc/fstab</text>
+<rect x="20" y="86" width="220" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="130" y="109.5">run service</text>
+<rect x="260" y="86" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="370" y="109.5">systemctl start</text>
+<rect x="500" y="86" width="240" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="620" y="109.5">systemctl enable</text>
+<rect x="20" y="132" width="220" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="130" y="155.5">schedule job</text>
+<rect x="260" y="132" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="370" y="155.5">at 10:30</text>
+<rect x="500" y="132" width="240" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="620" y="155.5">crontab -e</text>
+<rect x="20" y="178" width="220" height="38" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="130" y="201.5">kernel parameter</text>
+<rect x="260" y="178" width="220" height="38" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="370" y="201.5">sysctl -w</text>
+<rect x="500" y="178" width="240" height="38" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="620" y="201.5">/etc/sysctl.conf + sysctl -p</text>
+<text class="c" x="380" y="250">orders: fdisk -&gt; mkfs -&gt; mount -&gt; fstab   |   pvcreate -&gt; vgcreate -&gt; lvcreate</text>
+<text class="m" x="380" y="272">fields: passwd 7, shadow 9, group 4, fstab 6</text>
+</svg>

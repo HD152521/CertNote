@@ -10,6 +10,8 @@
 
 ## Special Permissions — The Fourth Octal Digit
 
+![Octal values, ls positions and effects of SetUID, SetGID and the sticky bit](/diagrams/linux-master-1-w4-special-bits.svg)
+
 There are problems the 9 bits alone cannot solve. How does a regular user modify `/etc/shadow`, which only root can write? `/tmp` is writable by everyone, so why can't you delete other people's files? What if you want to give different permissions to just two people?
 
 - When you write four digits of octal in `chmod`, the leading digit is the special permission. The weights are **SetUID=4, SetGID=2, Sticky=1**.

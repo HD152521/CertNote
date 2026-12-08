@@ -154,6 +154,8 @@ rm -rf directory            # 디렉터리 강제 재귀 삭제 (가장 위험)
 
 ## 파일 찾기: find과 locate
 
+![find 는 실제 디렉터리를 탐색하고 locate 는 updatedb 가 만든 데이터베이스를 조회한다](/diagrams/linux-master-1-w2-find-vs-locate.svg)
+
 - 파일 찾기는 크게 두 갈래 — 실시간으로 디스크를 탐색하는 `find`, 미리 만들어진 데이터베이스를 조회하는 `locate`.
 - `find`는 강력하지만 문법이 독특하다. 기본 형식은 `find [경로] [조건] [동작]`.
 

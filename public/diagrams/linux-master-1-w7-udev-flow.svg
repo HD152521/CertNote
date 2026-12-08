@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="w7-udev-flow-t w7-udev-flow-d">
+<title id="w7-udev-flow-t">From hardware to a /dev node</title>
+<desc id="w7-udev-flow-d">The kernel detects a device and emits a uevent; udev applies rules to the device node, which is block or character type.</desc>
+<defs><marker id="w7-udev-flow-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w7-udev-flow-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<rect class="b" x="20" y="30" width="156" height="56" stroke="#768390"/>
+<text class="t" x="98" y="54">plug in</text>
+<text class="m" x="98" y="72">USB disk</text>
+<path class="a" d="M178 58 L206 58"/>
+<rect class="b" x="208" y="30" width="156" height="56" stroke="#6cb6ff"/>
+<text class="t" x="286" y="54">kernel</text>
+<text class="m" x="286" y="72">driver + uevent</text>
+<path class="a" d="M366 58 L394 58"/>
+<rect class="b" x="396" y="30" width="156" height="56" stroke="#dcbdfb"/>
+<text class="t" x="474" y="54">udev</text>
+<text class="c" x="474" y="72">rules.d</text>
+<path class="a" d="M554 58 L582 58"/>
+<rect class="b" x="584" y="30" width="156" height="56" stroke="#8ddb8c"/>
+<text class="t" x="662" y="54">/dev node</text>
+<text class="c" x="662" y="72">sdb1 + symlink</text>
+<text class="m" x="474" y="108">persistent name, owner, mode</text>
+<rect class="b" x="20" y="128" width="354" height="66" stroke="#8ddb8c"/>
+<text class="t" x="197" y="148">b = block device</text>
+<text class="m" x="197" y="166">random access in blocks: disk, USB, CD</text>
+<text class="m" x="197" y="184">can hold a filesystem (mount)</text>
+<rect class="b" x="386" y="128" width="354" height="66" stroke="#f0a35e"/>
+<text class="t" x="563" y="148">c = character device</text>
+<text class="m" x="563" y="166">byte stream: terminal, keyboard</text>
+<text class="m" x="563" y="184">cannot be mounted</text>
+<text class="c" x="380" y="216">brw-rw---- 8, 1  = major 8 (driver), minor 1 (which device)</text>
+</svg>

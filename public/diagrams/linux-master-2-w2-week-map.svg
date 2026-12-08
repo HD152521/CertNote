@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="t d">
+<title id="t">Disk to login</title>
+<desc id="d">Partition, format, mount and record in fstab, then the boot chain reaches login.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="280" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 2 map: from raw disk to login</text>
+<rect x="20" y="64" width="150" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="95" y="92" text-anchor="middle">Disk</text>
+<text class="m" x="95" y="109" text-anchor="middle">/dev/sda</text>
+<path d="M170 95L210 95" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="210" y="64" width="150" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="285" y="92" text-anchor="middle" style="fill:#6cb6ff">Partition</text>
+<text class="m" x="285" y="109" text-anchor="middle">/dev/sda1</text>
+<path d="M360 95L400 95" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="400" y="64" width="150" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="475" y="92" text-anchor="middle" style="fill:#6cb6ff">File system</text>
+<text class="m" x="475" y="109" text-anchor="middle">ext4, XFS</text>
+<path d="M550 95L590 95" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="590" y="64" width="150" height="62" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="665" y="92" text-anchor="middle" style="fill:#8ddb8c">Directory tree</text>
+<text class="m" x="665" y="109" text-anchor="middle">/, /home</text>
+<text class="m" x="200" y="52" text-anchor="middle" style="fill:#f0a35e">fdisk / gdisk / parted</text>
+<text class="m" x="380" y="52" text-anchor="middle" style="fill:#f0a35e">mkfs.ext4</text>
+<text class="m" x="560" y="52" text-anchor="middle" style="fill:#f0a35e">mount</text>
+<path d="M200 56L200 90" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<path d="M380 56L380 90" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<path d="M560 56L560 90" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<rect x="520" y="150" width="220" height="40" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="630" y="175" text-anchor="middle">/etc/fstab = permanent</text>
+<path d="M650 126L650 150" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<text class="t" x="20" y="218">then boot:</text>
+<rect x="20" y="228" width="124" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="82" y="251" text-anchor="middle">BIOS/UEFI</text>
+<path d="M144 246L168 246" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="168" y="228" width="124" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="230" y="251" text-anchor="middle">GRUB2</text>
+<path d="M292 246L316 246" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="316" y="228" width="124" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="378" y="251" text-anchor="middle">kernel</text>
+<path d="M440 246L464 246" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="464" y="228" width="124" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="526" y="251" text-anchor="middle">initramfs</text>
+<path d="M588 246L612 246" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="612" y="228" width="124" height="36" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="674" y="251" text-anchor="middle" style="fill:#8ddb8c">systemd</text>
+</svg>

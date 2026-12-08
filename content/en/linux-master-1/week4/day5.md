@@ -10,6 +10,8 @@
 
 ## The Four Account Files — Review of Fields and Permissions
 
+![Week 4 map: account files, management commands, permissions, special bits and ACL](/diagrams/linux-master-1-w4-week-map.svg)
+
 This week covered the **skeleton** of Linux security. We connect the four pieces (account files → management commands → permission arithmetic → special permissions and ACLs) into a single picture.
 
 | File | Permissions | Field Count | Key Fields | Partner |
@@ -193,7 +195,7 @@ D) 770 (rwxrwx---)
 
 **Answer: A**
 
-Explanation: A directory starts from 777, and subtracting umask 027 gives 750 (rwxr-x---). C (640) is the file permission (666-027) under the same umask, B is the directory when umask is 022, and D is the directory when umask is 007. Directories start from 777 and files from 666.
+Explanation: A directory starts from 777, and subtracting umask 027 gives 750 (rwxr-x---). C (640) is the file permission (666 with the 027 bits cleared) under the same umask, B is the directory when umask is 022, and D is the directory when umask is 007. Directories start from 777 and files from 666.
 
 ---
 

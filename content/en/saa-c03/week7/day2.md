@@ -16,7 +16,7 @@ The subscribable protocols have kept growing over time. At launch in 2010 it was
 | Ordering | Best-effort | Strict per MessageGroupId |
 | Duplication | At-least-once delivery | 5-minute dedup window |
 | Subscribable | SQS, Lambda, Email, SMS, HTTP, Mobile Push, Firehose, EventBridge | **SQS FIFO, Lambda (2023+)** only |
-| Message size | 256KB (more with Extended Library) | 256KB |
+| Message size | 256KB by default (up to 1 MiB via the topic's MaximumMessageSize setting, announced September 2026; when set, only SQS, Lambda, and Firehose subscriptions are allowed; Extended Library beyond that) | 256KB by default |
 | Launched | April 2010 | October 2020 |
 
 Standard SNS is at-least-once + best-effort ordering, similar to SQS Standard, and FIFO was launched belatedly in 2020 to pair with SQS FIFO. The fact that SNS FIFO can only take SQS FIFO as a subscription is an exam trap — email and HTTP are channels where ordering/duplication guarantees are inherently impossible (email can be reordered by SMTP relays, HTTP retries on 4xx/5xx), so FIFO semantics break down.

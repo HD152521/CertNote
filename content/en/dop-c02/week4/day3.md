@@ -245,7 +245,7 @@ def handler(event, context):
     )
 ```
 
-> ⚠️ **Pitfall**: The Hook Lambda's execution result (success/failure) and the result reported via `PutLifecycleEventHookExecutionStatus` are separate. Even if Hook Lambda terminates normally (exit 0), if `PutLifecycleEventHookExecutionStatus` is not called, CodeDeploy doesn't know the Hook result. You must report `Succeeded` or `Failed` via API call. Hook Lambda execution timeout (15 min) is shorter than CodeDeploy Hook Timeout (3600 sec), so complete reporting before Lambda timeout.
+> ⚠️ **Pitfall**: The Hook Lambda's execution result (success/failure) and the result reported via `PutLifecycleEventHookExecutionStatus` are separate. Even if Hook Lambda terminates normally (exit 0), if `PutLifecycleEventHookExecutionStatus` is not called, CodeDeploy doesn't know the Hook result. You must report `Succeeded` or `Failed` via API call. Hook Lambda execution timeout (max 30 min; 15 on older exam items) is shorter than CodeDeploy Hook Timeout (3600 sec), so complete reporting before Lambda timeout.
 
 > 💡 **Related theory**: Pre/Post Hook is the **Deployment Gate** pattern. "If the automated quality gate doesn't pass, don't proceed to the next step." This corresponds to "validation automation" in CALMS's Automation axis. Instead of manual post-deployment verification, the Hook validates automatically and auto-rolls back on failure. This pattern directly reduces DORA's Change Failure Rate.
 

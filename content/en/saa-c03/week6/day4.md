@@ -399,7 +399,7 @@ C) AWS Fargate alone — run containers directly without orchestration
 D) Install Kubernetes directly on EC2 — full control
 
 **Answer: B**
-EKS is compatible with upstream Kubernetes, so you can use the same YAML manifests on GKE, on-premises, and EKS with minimal changes. ECS is an AWS-only concept and has no portability. D carries a heavy burden of managing the control plane. Fargate alone has no orchestration layer.
+Explanation: EKS is compatible with upstream Kubernetes, so you can use the same YAML manifests on GKE, on-premises, and EKS with minimal changes. ECS is an AWS-only concept and has no portability. D carries a heavy burden of managing the control plane. Fargate alone has no orchestration layer.
 
 ---
 
@@ -411,7 +411,7 @@ C) Grant S3 read and DynamoDB write permissions to the Task Role in the Task Def
 D) Add S3 read and DynamoDB write permissions to the Task Execution Role
 
 **Answer: C**
-The Task Role is the permission the application code inside the container uses to call AWS services. The Task Execution Role (D) is the permission for the ECS agent to pull images from ECR and send logs, which is different from the application code's AWS access. For A, Fargate has no EC2 instances. For B, hardcoding is a major security risk.
+Explanation: The Task Role is the permission the application code inside the container uses to call AWS services. The Task Execution Role (D) is the permission for the ECS agent to pull images from ECR and send logs, which is different from the application code's AWS access. For A, Fargate has no EC2 instances. For B, hardcoding is a major security risk.
 
 ---
 
@@ -423,7 +423,7 @@ C) awsvpc mode (assigns an ENI and dedicated IP to each task, Target Group IP ty
 D) overlay mode (Docker Swarm network)
 
 **Answer: C**
-Fargate supports only awsvpc mode. In awsvpc mode each task has its own ENI and private IP, and if you set the ALB Target Group to the IP type, the ECS service automatically registers the IP when a task starts and deregisters it when the task stops. A and B can be used only with the EC2 Launch Type. D is not supported by ECS.
+Explanation: Fargate supports only awsvpc mode. In awsvpc mode each task has its own ENI and private IP, and if you set the ALB Target Group to the IP type, the ECS service automatically registers the IP when a task starts and deregisters it when the task stops. A and B can be used only with the EC2 Launch Type. D is not supported by ECS.
 
 ---
 
@@ -435,7 +435,7 @@ C) Set a per-Pod IAM Access Key in environment variables
 D) Separate the nodes and apply a different Instance Profile to each node
 
 **Answer: B**
-IRSA is the standard way to grant IAM permissions per Pod in EKS. By attaching an independent IAM Role to each Pod's Service Account, each Pod has only its own Role's permissions even on the same node. A gives every Pod on the same node both permissions, violating the principle of least privilege. C risks credential exposure. D, separating nodes, is costly and does not scale.
+Explanation: IRSA is the standard way to grant IAM permissions per Pod in EKS. By attaching an independent IAM Role to each Pod's Service Account, each Pod has only its own Role's permissions even on the same node. A gives every Pod on the same node both permissions, violating the principle of least privilege. C risks credential exposure. D, separating nodes, is costly and does not scale.
 
 ---
 
@@ -447,7 +447,7 @@ C) ECS + EC2 Launch Type
 D) EKS + Fargate
 
 **Answer: B**
-The team has no Kubernetes experience and does not want to manage nodes. ECS has a simpler conceptual model, and Fargate removes the need for node management. The ECS + Fargate combination has the least operational burden while allowing a fast production deployment. A and D have a Kubernetes learning curve. C requires managing EC2 nodes directly.
+Explanation: The team has no Kubernetes experience and does not want to manage nodes. ECS has a simpler conceptual model, and Fargate removes the need for node management. The ECS + Fargate combination has the least operational burden while allowing a fast production deployment. A and D have a Kubernetes learning curve. C requires managing EC2 nodes directly.
 
 ---
 
@@ -459,7 +459,7 @@ C) ECS + Fargate (Firecracker MicroVM-based)
 D) EKS + Managed Node Groups + DaemonSet
 
 **Answer: C**
-Fargate runs each task in a Firecracker MicroVM, so it is fully isolated at the kernel level. Because it does not share the host kernel with other tasks, a kernel vulnerability cannot affect other tasks. In A and B, multiple tasks on EC2 share the same kernel. In D, Pods on EC2 nodes also share the same kernel. When kernel-level isolation is an explicit requirement, Fargate is the answer.
+Explanation: Fargate runs each task in a Firecracker MicroVM, so it is fully isolated at the kernel level. Because it does not share the host kernel with other tasks, a kernel vulnerability cannot affect other tasks. In A and B, multiple tasks on EC2 share the same kernel. In D, Pods on EC2 nodes also share the same kernel. When kernel-level isolation is an explicit requirement, Fargate is the answer.
 
 ---
 
@@ -471,6 +471,6 @@ C) com.amazonaws.region.ecr.api + S3 Gateway Endpoint
 D) Access ECR over the internet through a NAT Gateway
 
 **Answer: B**
-ECR VPC Endpoints require all three. `ecr.api` is needed for ECR API calls (authentication, image metadata), and `ecr.dkr` for Docker image layer transfer. The S3 Gateway Endpoint is required because ECR actually stores image layers in S3. If any one of these is missing, image pulls from a private subnet fail. D can reach the internet through a NAT Gateway, but it does not meet the security requirement (no internet traversal).
+Explanation: ECR VPC Endpoints require all three. `ecr.api` is needed for ECR API calls (authentication, image metadata), and `ecr.dkr` for Docker image layer transfer. The S3 Gateway Endpoint is required because ECR actually stores image layers in S3. If any one of these is missing, image pulls from a private subnet fail. D can reach the internet through a NAT Gateway, but it does not meet the security requirement (no internet traversal).
 
 ---

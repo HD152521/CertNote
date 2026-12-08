@@ -103,6 +103,8 @@ service smb start
 
 ## 공유 정의: 섹션별 지시어 정밀 해부
 
+![Samba 인증 뒤 smb.conf 권한과 리눅스 파일시스템 권한을 둘 다 통과해야 접근된다](/diagrams/linux-master-1-w11-samba-two-gates.svg)
+
 - 개별 공유 섹션에서 자주 쓰는 지시어를 정확히 알아야 실기에서 빈칸을 채울 수 있다.
 
 | 지시어 | 의미 | 예 |

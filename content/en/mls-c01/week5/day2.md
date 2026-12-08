@@ -223,12 +223,12 @@ In the next article we cover the deadliest enemy of EDA and validation: **data l
 **Question 1.** There is a strong U-shaped (nonlinear) relationship between two variables, yet the Pearson correlation coefficient came out near 0. Which method better captures the strength of the relationship?
 
 A) Reduce the sample size  
-B) Check the nonlinear relationship with a rank-based correlation such as Spearman and a scatter plot  
+B) Check the shape with a scatter plot and assess the strength with a measure that captures nonlinear dependence (for example, mutual information)  
 C) Conclude there is no relationship because the Pearson value is 0  
 D) Standardize the two variables and recompute Pearson  
 
 **Answer: B**  
-Explanation: Pearson measures only linear relationships, so it can report a strong nonlinear relationship such as a U shape as near 0. The right approach is to check the shape with a scatter plot and also look at measures such as Spearman that capture monotonic relationships. You must not conclude "no relationship" from Pearson alone (C), and standardization is a linear transformation that does not change the Pearson value (D).
+Explanation: Pearson measures only linear relationships, so it can report a strong nonlinear relationship such as a U shape as near 0. The right approach is to check the shape with a scatter plot and also look at measures such as mutual information that capture nonlinear dependence (Spearman measures monotonic relationships, so it can also be near 0 for a symmetric U shape). You must not conclude "no relationship" from Pearson alone (C), and standardization is a linear transformation that does not change the Pearson value (D).
 
 ---
 

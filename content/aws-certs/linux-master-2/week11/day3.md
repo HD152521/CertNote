@@ -121,6 +121,8 @@
 
 ## 클라우드 컴퓨팅
 
+![IaaS, PaaS, SaaS에서 층별 관리 주체 비교](/diagrams/linux-master-2-w11-cloud-models.svg)
+
 | 모델 | 제공하는 것 | 예 |
 |------|-----------|-----|
 | **IaaS** | **Infrastructure** — 서버·저장소·네트워크 | AWS EC2 |

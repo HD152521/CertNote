@@ -143,6 +143,8 @@ setsebool -P httpd_can_network_connect on    # -P=영구
 
 ## rsyslog — 로그를 facility.priority로 분류
 
+![facility.priority는 지정 수준 이상을 기록하고, =는 그 수준만, none은 제외한다](/diagrams/linux-master-1-w13-syslog-priority.svg)
+
 - `/etc/rsyslog.conf`(또는 `/etc/rsyslog.d/*.conf`)가 로그를 분배한다.
 - 형식은 `facility.priority  대상`이다.
 
@@ -196,7 +198,7 @@ systemctl restart rsyslog
     missingok               # 파일 없어도 오류 안 냄
     notifempty              # 비어 있으면 순환 안 함
     create 0640 root root   # 새 로그 파일 권한·소유자
-    size 100M               # (선택) 크기 기준 순환
+    maxsize 100M            # (선택) 주기 전이라도 100M 넘으면 순환
     postrotate              # 순환 후 실행할 명령
         systemctl reload rsyslog > /dev/null 2>&1 || true
     endscript
@@ -208,7 +210,8 @@ systemctl restart rsyslog
 | `daily`/`weekly`/`monthly` | 순환 주기 |
 | `rotate N` | 보관할 세대 수 |
 | `compress` | gzip 압축 |
-| `size` | 크기 기준 순환 |
+| `size` | 크기만 기준으로 순환 (주기 지시어와 함께 쓸 수 없고 뒤에 적은 쪽이 적용) |
+| `maxsize` / `minsize` | 주기 전이라도 크기 초과 시 순환 / 주기가 돼도 크기를 넘어야 순환 |
 | `create` | 새 파일 권한·소유 |
 | `postrotate`...`endscript` | 순환 후 명령 |
 

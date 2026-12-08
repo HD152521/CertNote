@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-labelledby="t d">
+<title id="t">X11 forwarding</title>
+<desc id="d">The remote program draws to a proxy display and sshd carries it through SSH to the local X server.</desc>
+<defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="252" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">ssh -X: X traffic travels inside the SSH connection</text>
+<rect x="20" y="44" width="300" height="170" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="170" y="64" text-anchor="middle" style="fill:#6cb6ff">my PC</text>
+<rect x="440" y="44" width="300" height="170" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="590" y="64" text-anchor="middle" style="fill:#8ddb8c">remote server</text>
+<rect x="50" y="76" width="240" height="46" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="170" y="104" text-anchor="middle">real X server  :0</text>
+<rect x="50" y="156" width="240" height="44" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="170" y="183" text-anchor="middle">ssh -X client</text>
+<rect x="470" y="76" width="240" height="46" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="590" y="96" text-anchor="middle">xclock (X client)</text>
+<text class="m" x="590" y="113" text-anchor="middle">DISPLAY=localhost:10.0</text>
+<rect x="470" y="156" width="240" height="44" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="590" y="183" text-anchor="middle">sshd proxy display :10</text>
+<path d="M590 122L590 156" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)"/>
+<path d="M470 178L290 178" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="380" y="172" text-anchor="middle" style="fill:#f0a35e">encrypted SSH</text>
+<path d="M170 156L170 122" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="380" y="236" text-anchor="middle">Do not overwrite DISPLAY by hand; no xhost + needed. Server side: X11Forwarding yes.</text>
+</svg>

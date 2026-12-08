@@ -8,7 +8,7 @@ Route 53의 Health Check는 겉으로 보면 단순하다. 엔드포인트를 �
 
 ### Endpoint Health Check
 
-가장 기본 유형이다. Route 53의 전 세계 Health Checker 위치(us-east-1, eu-west-1, ap-southeast-1 등 약 15개 리전)에서 대상 엔드포인트(IP 또는 도메인)로 직접 요청을 보낸다.
+가장 기본 유형이다. Route 53의 전 세계 Health Checker 위치(Route 53 API 문서 기준 us-east-1, eu-west-1, ap-southeast-1 등 8개 리전)에서 대상 엔드포인트(IP 또는 도메인)로 직접 요청을 보낸다.
 
 판정 로직:
 - 각 Health Checker가 독립적으로 요청을 보낸다
@@ -16,22 +16,20 @@ Route 53의 Health Check는 겉으로 보면 단순하다. 엔드포인트를 �
 - 임계치(threshold)는 1~10 사이 설정 가능
 
 ```
-Health Checker 위치 (15개):
-us-east-1, us-west-1, us-west-2, eu-west-1, eu-west-2,
-eu-west-3, eu-central-1, ap-southeast-1, ap-southeast-2,
-ap-northeast-1, ap-northeast-2, ap-northeast-3,
-sa-east-1, ca-central-1, ap-south-1
+Health Checker 리전 (8개. 지정하지 않으면 전부 사용, 지정할 때는 최소 3개):
+us-east-1, us-west-1, us-west-2, eu-west-1,
+ap-southeast-1, ap-southeast-2, ap-northeast-1, sa-east-1
 
-기본 판정:
-Healthy Checker 수 >= 3 (15의 18%) → 전체 Healthy
-Healthy Checker 수 < 3 → 전체 Unhealthy
+기본 판정 (리전 수가 아니라 개별 Checker의 비율):
+Healthy로 본 Checker > 18% → 전체 Healthy
+Healthy로 본 Checker ≤ 18% → 전체 Unhealthy
 ```
 
 분산 Health Check 설계는 **Byzantine Fault Tolerance**의 경량 버전이다. 단일 모니터가 장애를 보고하면 모니터 자체의 네트워크 문제일 수 있다. 다수결(quorum)로 판정하면 "모니터 장애"와 "실제 서비스 장애"를 구분할 수 있다. 18% 임계치는 "대부분의 리전에서 접근 불가"일 때만 Unhealthy로 판정해 오탐(false positive)을 줄이는 설계다.
 
-**Private Endpoint Health Check의 제약**: Route 53 Health Checker는 퍼블릭 인터넷에서 온다. VPC 내 private 리소스(프라이빗 IP, 인터넷 비연결 인스턴스)에는 직접 도달할 수 없다.
+**Private 리소스의 Health Check**: 일반(퍼블릭) Health Checker는 퍼블릭 인터넷에서 오므로 VPC 내 private 리소스(프라이빗 IP, 인터넷 비연결 인스턴스)에는 도달할 수 없다. 2026년 11월부터는 **Private Endpoint Health Check**도 지원된다. VPC에 Health Check Source(서로 다른 AZ의 서브넷 3개와 보안 그룹)를 만들면 Route 53이 그 VPC 안에서 private IP·도메인을 HTTP/HTTPS/TCP로 직접 확인한다.
 
-해결책: **CloudWatch Alarm과 연동**한다. CloudWatch가 내부 메트릭을 수집하고, Alarm 상태(OK/ALARM)를 Health Check의 판정 기준으로 사용한다.
+그 전부터 쓰던 방법이자 시험이 주로 전제하는 방법은 **CloudWatch Alarm 연동**이다. CloudWatch가 내부 메트릭을 수집하고, Alarm 상태(OK/ALARM)를 Health Check의 판정 기준으로 사용한다.
 
 ```
 [VPC 내 Private EC2]
@@ -47,7 +45,7 @@ Route 53 Health Check (CloudWatch Alarm 연동)
 Route 53 Failover 라우팅 작동
 ```
 
-> ⚠️ **함정**: Private Endpoint에서 Health Check 없이 Failover 라우팅 레코드를 만들면, Route 53이 상태를 알 수 없어 Primary가 실제로 죽어도 Failover가 발동하지 않는다. Private 환경에서 반드시 CloudWatch Alarm 연동을 써야 한다.
+> ⚠️ **함정**: Private Endpoint에서 Health Check 없이 Failover 라우팅 레코드를 만들면, Route 53이 상태를 알 수 없어 Primary가 실제로 죽어도 Failover가 발동하지 않는다. Private 환경에서는 Private Endpoint Health Check나 CloudWatch Alarm 연동 중 하나를 반드시 연결해야 한다.
 
 ### Calculated Health Check (계산형)
 
@@ -376,7 +374,7 @@ DR 시나리오에서 "Route 53 Failover 후 전환 속도가 느리다"면, TTL
 
 ## 📝 연습 문제
 
-**문제 1.** 한 회사가 Route 53 Failover 라우팅으로 Primary(us-east-1 ALB)와 Secondary(us-west-2 ALB)를 구성했다. Primary가 죽으면 Secondary로 자동 전환되어야 한다. 그런데 ALB는 VPC 내부에 있고 퍼블릭 IP가 없다. Route 53 Health Check를 어떻게 구성하는가?
+**문제 1.** 한 회사가 Route 53 Failover 라우팅으로 Primary(us-east-1 ALB)와 Secondary(us-west-2 ALB)를 구성했다. Primary가 죽으면 Secondary로 자동 전환되어야 한다. 그런데 ALB는 VPC 내부에 있고 퍼블릭 IP가 없으며, 회사는 VPC에 Health Check Source를 만들지 않으려 한다. Route 53 Health Check를 어떻게 구성하는가?
 
 A) Route 53 Health Checker가 ALB의 DNS를 직접 폴링한다
 B) CloudWatch Alarm(ALB Target Group Unhealthy Host Count > 0)을 Health Check에 연동한다
@@ -384,7 +382,7 @@ C) ALB에 퍼블릭 IP를 붙이고 Health Check를 구성한다
 D) 내부 ALB는 Health Check가 불필요하다
 
 **정답: B**
-해설: Route 53 Health Checker는 퍼블릭 인터넷에서 엔드포인트를 폴링한다. 하지만 ALB가 인터넷에서 접근 가능한 도메인을 가진다면 A도 작동한다. 단 문제에서 "VPC 내부, 퍼블릭 IP 없음"이라면 Health Checker가 도달할 수 없다. CloudWatch Alarm(ALB의 HealthyHostCount 또는 UnhealthyHostCount)을 Health Check에 연동하는 것이 Private 엔드포인트의 표준 패턴이다.
+해설: 일반(퍼블릭) Health Checker는 퍼블릭 인터넷에서 엔드포인트를 폴링하므로 "VPC 내부, 퍼블릭 IP 없음"인 ALB에는 도달할 수 없다. CloudWatch Alarm(ALB의 HealthyHostCount 또는 UnhealthyHostCount)을 Health Check에 연동하면 된다. 2026년 11월부터는 Health Check Source를 쓰는 Private Endpoint Health Check로 직접 확인할 수도 있지만, 이 문제는 Source를 만들지 않는 조건이며 시험은 이전 동작을 전제할 수 있다.
 
 ---
 

@@ -27,5 +27,5 @@
 <text x="20" y="192" text-anchor="start" class="m">2 Transform: AWS_PROXY passes the whole request as the event</text>
 <text x="20" y="214" text-anchor="start" class="m">3 Access: the execution role gives the function its AWS permission</text>
 <text x="20" y="250" text-anchor="start" class="l">Timeout budget: the API Gateway integration limit (default 29 s) is shorter</text>
-<text x="20" y="272" text-anchor="start" class="l">than the Lambda maximum (900 s), so the shorter limit decides</text>
+<text x="20" y="272" text-anchor="start" class="l">than the Lambda maximum (1,800 s), so the shorter limit decides</text>
 </svg>

@@ -75,6 +75,8 @@
 
 ### 조회가 실제로 흘러가는 길
 
+![캐싱 서버가 루트, TLD, 권한 서버에 차례로 묻는 DNS 조회](/diagrams/linux-master-2-w10-dns-query.svg)
+
 `www.example.com`을 처음 물었을 때 캐싱 서버가 하는 일이다.
 
 ```text

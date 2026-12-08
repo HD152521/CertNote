@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="t d">
+<title id="t">Linux lineage</title>
+<desc id="d">Unix, GNU, MINIX and the Linux kernel lead to GNU/Linux distribution families.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="280" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Week 1 map: where the Linux system comes from</text>
+<rect x="20" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="101" y="64" text-anchor="middle">1969 Unix</text>
+<text class="m" x="101" y="81" text-anchor="middle">Thompson, Ritchie</text>
+<text class="m" x="101" y="97" text-anchor="middle">Bell Labs</text>
+<path d="M182 75L206 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="206" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="287" y="64" text-anchor="middle" style="fill:#8ddb8c">1983 GNU</text>
+<text class="m" x="287" y="81" text-anchor="middle">Stallman</text>
+<text class="m" x="287" y="97" text-anchor="middle">tools first</text>
+<path d="M368 75L392 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="392" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="473" y="64" text-anchor="middle">1987 MINIX</text>
+<text class="m" x="473" y="81" text-anchor="middle">Tanenbaum</text>
+<text class="m" x="473" y="97" text-anchor="middle">teaching OS</text>
+<path d="M554 75L578 75" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="578" y="44" width="162" height="62" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="659" y="64" text-anchor="middle" style="fill:#6cb6ff">1991 Linux</text>
+<text class="m" x="659" y="81" text-anchor="middle">Torvalds</text>
+<text class="m" x="659" y="97" text-anchor="middle">kernel</text>
+<path d="M380 106L380 130" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="150" y="130" width="460" height="44" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="380" y="157" text-anchor="middle" style="fill:#f0a35e">GNU tools + Linux kernel = GNU/Linux</text>
+<rect x="20" y="200" width="224" height="64" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="132" y="221" text-anchor="middle">Red Hat family</text>
+<text class="m" x="132" y="238" text-anchor="middle">RHEL, Fedora</text>
+<text class="m" x="132" y="254" text-anchor="middle">dnf / rpm</text>
+<path d="M380 174L132 200" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="268" y="200" width="224" height="64" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="380" y="221" text-anchor="middle">Debian family</text>
+<text class="m" x="380" y="238" text-anchor="middle">Debian, Ubuntu</text>
+<text class="m" x="380" y="254" text-anchor="middle">apt / dpkg</text>
+<path d="M380 174L380 200" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="516" y="200" width="224" height="64" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="628" y="221" text-anchor="middle">SUSE family</text>
+<text class="m" x="628" y="238" text-anchor="middle">SLES, openSUSE</text>
+<text class="m" x="628" y="254" text-anchor="middle">zypper / rpm</text>
+<path d="M380 174L628 200" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+</svg>

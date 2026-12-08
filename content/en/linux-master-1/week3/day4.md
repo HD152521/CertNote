@@ -10,11 +10,13 @@
 
 ## shebang: Who Will Interpret This File
 
+![Executing a script uses a child shell, while source runs it in the current shell](/diagrams/linux-master-1-w3-exec-vs-source.svg)
+
 If you do daily backups and log cleanup by hand every time, people get tired and make mistakes. A shell script is an interpreted program that the shell reads and executes one line at a time, with no separate compilation. This area is **the center of the Level 1 practical exam**.
 
 - The line at the **very top** of a script file that begins with `#!` is called the **shebang** (also hashbang).
 - It tells the kernel which interpreter to use to run this file.
-- Without a shebang, the file runs in the current shell, and the syntax may break in a different shell. It is best to always state it explicitly.
+- Without a shebang, the calling shell decides which interpreter is used (bash runs it in a new child bash; other shells may use `/bin/sh`). It does not run inside the current shell, and the syntax may break depending on the caller. It is best to always state it explicitly.
 
 ```bash
 #!/bin/bash

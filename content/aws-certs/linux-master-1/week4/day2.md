@@ -182,6 +182,8 @@ groups                             # 내가 sudo/wheel 그룹에 속했는지
 
 ## PAM — 인증을 모듈로 분리하는 틀
 
+![PAM 제어 플래그 required, requisite, sufficient, optional 의 성공과 실패 처리](/diagrams/linux-master-1-w4-pam-flags.svg)
+
 - `login`·`sshd`·`su`·`sudo`·`passwd`는 모두 "이 사람이 맞는가"를 확인한다. 프로그램마다 shadow를 직접 읽도록 짜면 인증 방식 하나 바꿀 때 전부를 고쳐야 한다.
 - **PAM**(Pluggable Authentication Modules, 착탈식 인증 모듈)은 **인증 로직을 공유 라이브러리(`.so` 모듈)로 떼어내고 프로그램은 "인증해 달라"고 요청만 하게** 만든 구조다.
 - 설정은 **서비스 이름별 파일**로 `/etc/pam.d/` 아래에 놓인다(구형은 단일 파일 `/etc/pam.conf`).

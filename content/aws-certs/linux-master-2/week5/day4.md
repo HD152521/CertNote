@@ -59,6 +59,8 @@ find / -name "*.conf" 2> /dev/null          # 에러를 버리기
 
 ### `2>&1`은 적는 순서가 중요하다
 
+![2>&1의 위치에 따라 표준 에러의 도착지가 달라지는 과정](/diagrams/linux-master-2-w5-redirect-order.svg)
+
 ```bash
 ls /etc /nodir > out.txt 2>&1     # 출력과 에러가 모두 out.txt 로 간다
 ls /etc /nodir 2>&1 > out.txt     # 출력만 out.txt 로, 에러는 여전히 화면에

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t d">
+<title id="t">NFS and Samba</title>
+<desc id="d">NFS uses RPC between Unix systems; Samba speaks SMB/CIFS with Windows.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="228" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">NFS vs Samba: both mount a remote directory</text>
+<rect x="20" y="44" width="230" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="135" y="71" text-anchor="middle" style="fill:#6cb6ff">NFS server</text>
+<text class="m" x="135" y="88" text-anchor="middle">/etc/exports, nfsd</text>
+<rect x="540" y="44" width="200" height="60" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="640" y="71" text-anchor="middle">Linux / Unix client</text>
+<text class="m" x="640" y="88" text-anchor="middle">uses the share</text>
+<path d="M250 74L540 74" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)" marker-start="url(#mb)"/>
+<text class="m" x="395" y="68" text-anchor="middle" style="fill:#6cb6ff">RPC, port 2049</text>
+<rect x="20" y="124" width="230" height="60" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="135" y="151" text-anchor="middle" style="fill:#8ddb8c">Samba server</text>
+<text class="m" x="135" y="168" text-anchor="middle">smb.conf, smbd nmbd</text>
+<rect x="540" y="124" width="200" height="60" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="640" y="151" text-anchor="middle">Windows client</text>
+<text class="m" x="640" y="168" text-anchor="middle">uses the share</text>
+<path d="M250 154L540 154" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#mg)" marker-start="url(#mg)"/>
+<text class="m" x="395" y="148" text-anchor="middle" style="fill:#8ddb8c">SMB/CIFS 139, 445</text>
+<text class="m" x="380" y="212" text-anchor="middle">on Linux:  mount -t nfs server:/data /mnt  |  mount -t cifs //server/share /mnt</text>
+</svg>

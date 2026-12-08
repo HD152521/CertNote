@@ -48,12 +48,12 @@ DNS + API      light mesh              (Envoy sidecar)
 | Essence | Service Registry | ECS-integrated mesh (lightweight) | Full Service Mesh |
 | Envoy sidecar | None | Auto-injected | Auto-injected |
 | Discovery | DNS or HTTP API | Client-side LB | xDS-based routing |
-| mTLS | None | Automatic ACM Private CA-based TLS encryption added starting 2026-11 (per-service certificates identifying caller and receiver) | ACM Private CA integration |
-| Weighted routing (canary) | None | None | Virtual Router weight |
-| Circuit breaker | None | Partial (retries, timeout) | Full support |
+| mTLS | None | No mTLS; automatic ACM Private CA-based TLS encryption since January 2024 | ACM Private CA integration |
+| Weighted routing (canary) | None | No declared route weights; supports traffic shifting in ECS built-in blue/green, linear, and canary deployments | Virtual Router weight |
+| Circuit breaker | None | Partial (retries, timeout, outlier detection) | Full support |
 | Observability | None | CloudWatch metrics auto | X-Ray, CloudWatch integration |
 | Use when | Simple discovery only | ECS standard, low ops | Full mesh features needed |
-| EOL status | Active | Active (2022 GA) | EOL 2026.9 planned |
+| EOL status | Active | Active (2022 GA) | Support ended 2026-09-30 |
 
 Relationship summary: "Cloud Map simplest registry, Service Connect Envoy auto-stacked lightweight mesh, App Mesh full-featured mesh."
 
@@ -110,7 +110,7 @@ After, other ECS Services in same namespace call `http://myapp/...`, Envoy autom
 
 Service Connect advantage: **low operational burden**. No need writing Virtual Service, Router, Node manifests like App Mesh; ECS Service option block suffices. Metrics auto-flowing to CloudWatch (traffic, error rate, latency) come as default dashboard.
 
-Downside: **no full-mesh features**. Weighted-canary, circuit breaker, mTLS unsupported (2024). Need them? Switch to App Mesh, or if mixing ECS+EKS, add EKS + Istio.
+Downside: **no full-mesh features**. There are no declared route weights, App Mesh-style circuit breaker policies, or mTLS. ECS built-in canary, linear, and blue/green deployments, outlier detection, and TLS encryption (since January 2024) are supported. For full-mesh features the answer used to be App Mesh; now that its support has ended, the pattern is EKS + Istio.
 
 > 💡 **Related Theory**: Client-side load-balancing has **no extra hop** vs. server-side (ALB). ALB adds hop: client → ALB → server (2 hops); client-side: client → server (1 hop). Deep call chains (5-10 services) accumulate latency. gRPC's Round Robin and xDS resolvers use same thinking. Downside: client knows server list directly. Cloud Map auto-refresh solves this.
 
@@ -187,7 +187,7 @@ Three value points:
 
 > 💡 **Related Theory**: mTLS trust model uses **PKI (Public Key Infrastructure)** X.509 cert chain validation. CA roots trust at top; issued certs beneath carry CA signature proving authenticity. Private CAs within company: ACM Private CA (AWS), HashiCorp Vault, Google CA (GCP). Short cert lifetime concept mirrors SPIFFE/SPIRE (CNCF) same direction; auto-rotation eliminates manual key management burden.
 
-> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh EOL is operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
+> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ending on 2026-09-30 is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
 
 ## Canary Deployment — Weighted Routing and CodeDeploy Blue/Green
 
@@ -201,7 +201,7 @@ Routing new versions to partial traffic deploys via mesh, load balancer, or Code
 
 App Mesh offers finest control. Combined with header-routing: "internal employees only use v2" patterns. ALB simple 90:10 weighted target group matches roughly; header splits limited. CodeDeploy overlays deploy automation on ALB, auto-executing "10% → 30% → 100%" preset patterns.
 
-ECS Service Connect doesn't directly support weighted routing, so canary needs CodeDeploy Blue/Green + ALB Weighted Target Group.
+ECS Service Connect doesn't let you declare route weights the way App Mesh does, but it can carry the traffic shift in ECS built-in deployment strategies (deployment controller `ECS`): blue/green, linear, and canary. Conversely, services using CodeDeploy-based blue/green don't support Service Connect. Older material and exam items may still assume "Service Connect has no canary." The flow below is CodeDeploy Blue/Green with an ALB, without Service Connect.
 
 ```
 [CodeDeploy Blue/Green + ALB]
@@ -254,7 +254,7 @@ Mesh handles East-West (inter-service), ALB/NLB/API Gateway handle North-South (
 
 | Dimension | AWS | GCP | Azure |
 |-----------|-----|-----|-------|
-| Managed mesh | App Mesh (EOL planned), Service Connect | Anthos Service Mesh (Istio-based) | Service Mesh (Open Service Mesh, OSM) |
+| Managed mesh | App Mesh (support ended 2026-09-30), Service Connect | Anthos Service Mesh (Istio-based) | Service Mesh (Open Service Mesh, OSM) |
 | Discovery | Cloud Map | Service Directory | Azure Service Fabric |
 | Envoy integration | Available (App Mesh, Service Connect) | Standard | Standard |
 | Managed Istio | EKS Add-on | Anthos Service Mesh | AKS OSM (Deprecated 2024) |
@@ -281,9 +281,7 @@ C) Cloud Map only
 D) Route 53 Weighted Routing
 
 **Answer: B**
-A fintech runs 30 microservices on ECS Fargate. Must satisfy all: ① all comms mTLS ② new versions 5% canary traffic ③ per-service circuit breaker. Which tools?
-
-Three full-mesh features (mTLS, weighted canary, circuit breaker) = App Mesh domain. ACM Private CA short-lived certs auto-rotation, Virtual Router 5% canary weighting, Virtual Node circuit breaker policy. A: ACM Public external-domain-only, ALB lacks circuit breaker. C: discovery only, no mesh features. D: DNS-level weighting—1% granularity/circuit breaker impossible. Operations note: App Mesh EOL (2026.9) → new adoption standard EKS + Istio; SAP exams ask era-correct answers.
+Explanation: Three full-mesh features (mTLS, weighted canary, circuit breaker) = App Mesh domain. ACM Private CA short-lived certs auto-rotation, Virtual Router 5% canary weighting, Virtual Node circuit breaker policy. A: ACM Public external-domain-only, ALB lacks circuit breaker. C: discovery only, no mesh features. D: DNS-level weighting—1% granularity/circuit breaker impossible. Operations note: App Mesh support ended on 2026-09-30, so new adoption uses alternatives such as EKS + Istio; SAP exams ask era-correct answers.
 
 ---
 
@@ -295,9 +293,7 @@ C) Cloud Map + manual client LB
 D) ALB per Service
 
 **Answer: B**
-Simple discovery, retries, CloudWatch metrics auto-provided, minimum ops burden for inter-microservice comms in ECS Cluster?
-
-Service Connect: Single ECS Service block enables Envoy auto-inject, Cloud Map auto-register, retries, CloudWatch metrics standard. A: Full mesh bigger ops burden (Virtual Service/Router/Node manifests). C: All manual integration. D: 30 services = 30 ALBs, cost and ops burden high. Trap: "Mesh = App Mesh" simple matching. Service Connect is lightweight standard mesh for ECS.
+Explanation: Service Connect: Single ECS Service block enables Envoy auto-inject, Cloud Map auto-register, retries, CloudWatch metrics standard. A: Full mesh bigger ops burden (Virtual Service/Router/Node manifests). C: All manual integration. D: 30 services = 30 ALBs, cost and ops burden high. Trap: "Mesh = App Mesh" simple matching. Service Connect is lightweight standard mesh for ECS.
 
 ---
 
@@ -309,9 +305,7 @@ C) Cloud Map Public Namespace
 D) NLB
 
 **Answer: B**
-External HTTPS ingress + JWT auth, rate limiting needed. Internal East-West uses mesh. Most fitting external ingress service?
-
-External ingress + auth + rate-limiting = API Gateway domain. Cognito integration JWT validates, usage plan rate-limits. A: East-West mesh, external ingress unsuitable. C: discovery, not ingress. D: L4 ingress—no HTTP auth, rate-limit. Bonus: API Gateway can act as mesh ingress gateway, substituting service mesh ingress pattern.
+Explanation: External ingress + auth + rate-limiting = API Gateway domain. Cognito integration JWT validates, usage plan rate-limits. A: East-West mesh, external ingress unsuitable. C: discovery, not ingress. D: L4 ingress—no HTTP auth, rate-limit. Bonus: API Gateway can act as mesh ingress gateway, substituting service mesh ingress pattern.
 
 ---
 
@@ -323,9 +317,7 @@ C) A/B Test
 D) Shadow Deployment
 
 **Answer: B**
-App Mesh Virtual Router: start v1=100, v2=0; hourly increment v2 by 10%. This pattern name?
-
-Gradual weight increase = canary. Blue/Green: 0% → 100% one switch (fast rollback advantage). A/B Test: user segment split (behavioral measurement, not performance). Shadow: traffic replicate (v2 doesn't impact responses, processes same requests for validation). Trap: Blue/Green confused with canary. CodeDeploy "Linear," "Canary" options implement gradual canary pattern.
+Explanation: Gradual weight increase = canary. Blue/Green: 0% → 100% one switch (fast rollback advantage). A/B Test: user segment split (behavioral measurement, not performance). Shadow: traffic replicate (v2 doesn't impact responses, processes same requests for validation). Trap: Blue/Green confused with canary. CodeDeploy "Linear," "Canary" options implement gradual canary pattern.
 
 ---
 
@@ -337,9 +329,7 @@ C) IPv6 only
 D) Automatically queryable from all VPCs across AWS
 
 **Answer: B**
-Cloud Map Private DNS Namespace behavior?
-
-Private Namespace auto-creates internal Route 53 Private Hosted Zone, connected to specified VPC only for queries within. Other VPCs need VPC Peering, Transit Gateway + Private Hosted Zone sharing. A: Public Namespace behavior. C: separate option. D: not auto. Trap: forget VPC connection → query failure hard to debug.
+Explanation: Private Namespace auto-creates internal Route 53 Private Hosted Zone, connected to specified VPC only for queries within. Other VPCs need VPC Peering, Transit Gateway + Private Hosted Zone sharing. A: Public Namespace behavior. C: separate option. D: not auto. Trap: forget VPC connection → query failure hard to debug.
 
 ---
 
@@ -351,9 +341,7 @@ C) Manual rotation of self-signed certificates
 D) IAM Access Key
 
 **Answer: B**
-Protect all microservice comms mTLS, certs 24h short-lived, auto-rotate. Most fitting combo?
-
-ACM Private CA issues short-lived certs with auto-rotation; App Mesh injects Envoy sidecar bilateral mTLS verify. A: Public cert external-domain; no short-lived rotation pattern. C: manual rotation big ops burden, human error risk. D: IAM, mTLS unrelated. Bonus: short cert lifetime core to SPIFFE/SPIRE principles. EKS + cert-manager + ACM Private CA implements same pattern.
+Explanation: ACM Private CA issues short-lived certs with auto-rotation; App Mesh injects Envoy sidecar bilateral mTLS verify. A: Public cert external-domain; no short-lived rotation pattern. C: manual rotation big ops burden, human error risk. D: IAM, mTLS unrelated. Bonus: short cert lifetime core to SPIFFE/SPIRE principles. EKS + cert-manager + ACM Private CA implements same pattern. Note: App Mesh support ended on 2026-09-30; exam items may still assume it.
 
 ---
 
@@ -361,13 +349,11 @@ ACM Private CA issues short-lived certs with auto-rotation; App Mesh injects Env
 
 A) Automatic Cloud Map registration
 B) Automatic Envoy sidecar injection
-C) Canary routing based on 1% weight increments
+C) Canary routing by declaring route weights directly, as in an App Mesh Virtual Router
 D) Automatic emission of CloudWatch metrics
 
 **Answer: C**
-Which feature does ECS Service Connect NOT directly support?
-
-Service Connect is lightweight mesh: discovery, metrics, retries, timeouts standard; 1% weighted canary routing unsupported. Canary needs CodeDeploy Blue/Green + ALB Weighted Target Group, or App Mesh. A, B, D all Service Connect auto-provides. Trap: "Mesh → must do canary." Lightweight vs. full-mesh distinction exactly here.
+Explanation: Service Connect is lightweight mesh: discovery, metrics, retries, timeouts standard; no directly declared route weights as in App Mesh. However, ECS built-in deployment strategies (canary, linear, blue/green) can shift traffic through Service Connect (not combinable with CodeDeploy). A, B, D all Service Connect auto-provides. Older material and exam items may still assume "Service Connect has no canary."
 
 ---
 
@@ -377,6 +363,6 @@ Service Connect is lightweight mesh: discovery, metrics, retries, timeouts stand
 2. **Cloud Map = registry**, **Service Connect = ECS standard mesh** (Envoy auto), **App Mesh = full mesh** (EOL 2026.9)
 3. **East-West = mesh**, **North-South = ALB/API Gateway**, clear responsibility division
 4. **mTLS = ACM Private CA + App Mesh**, short-lived auto-rotation core to Zero Trust
-5. **Canary = Virtual Router weight** or ALB Weighted Target Group, Service Connect no weight support → CodeDeploy combo
+5. **Canary = Virtual Router weight** or ALB Weighted Target Group, Service Connect works with ECS built-in canary/linear deployments (not with CodeDeploy blue/green)
 6. **Post-App Mesh EOL**, new adoption = Istio + Envoy + cert-manager operational standard
 7. **Cloud mesh trend = Istio single standardization**, GCP·Azure·AWS same direction

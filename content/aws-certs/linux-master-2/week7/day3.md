@@ -141,6 +141,8 @@ hello
 
 ## udev — 장치 파일을 자동으로
 
+![장치를 꽂으면 커널과 udev를 거쳐 /dev 파일이 생기는 흐름](/diagrams/linux-master-2-w7-udev-flow.svg)
+
 예전에는 `/dev` 아래에 **쓰지도 않을 장치 파일이 수천 개** 미리 만들어져 있었다.
 
 ```text

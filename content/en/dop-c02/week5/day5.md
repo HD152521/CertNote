@@ -2,7 +2,7 @@
 
 Week 5 started from CodePipeline's structural design (Stage/Action/Artifact) and covered the Cross-Account IAM chain, the Lambda/Step Functions/Manual Approval extensions, and V2's dynamic features. Today we integrate all of it in exam-scenario format. Each question isn't about a single concept but is built at the intersection of several concepts—which is how the real DOP-C02 asks.
 
-> 💡 **Related theory**: CodePipeline questions on the DOP-C02 exam ask "what do you choose in which situation" rather than "what features exist." It is effective to memorize the keywords of the selection criteria. "Over 15 minutes" → Step Functions. "Slack approval" → Manual Approval + Chatbot. "Automatic integration with an external system" → EventBridge. "Monorepo path filter" → V2 filePaths. "Preserve every commit's history" → QUEUED. "Deploy only the last commit" → SUPERSEDED. "KMS Access Denied" → missing KMS Key Policy. Training yourself to recognize these keyword-answer pairs saves exam time.
+> 💡 **Related theory**: CodePipeline questions on the DOP-C02 exam ask "what do you choose in which situation" rather than "what features exist." It is effective to memorize the keywords of the selection criteria. "Over 15 minutes" (exam wording; the current Lambda limit is 30 minutes) → Step Functions. "Slack approval" → Manual Approval + Chatbot. "Automatic integration with an external system" → EventBridge. "Monorepo path filter" → V2 filePaths. "Preserve every commit's history" → QUEUED. "Deploy only the last commit" → SUPERSEDED. "KMS Access Denied" → missing KMS Key Policy. Training yourself to recognize these keyword-answer pairs saves exam time.
 
 ## Week 5 Key Concept Map
 
@@ -30,8 +30,8 @@ Pipeline > Stage > Action > Artifact
     └── Most often missed. Fails at the decryption step after S3 access succeeds
 
 [Action Provider selection]
-Lambda (< 15 min, simple) → put_job_result required → asynchronous pattern
-Step Functions (15 min+, complex) → Saga pattern, WaitForTaskToken, Parallel
+Lambda (≤ 30 min, exam 15 min, simple) → put_job_result required → asynchronous pattern
+Step Functions (30 min+, exam 15 min+, complex) → Saga pattern, WaitForTaskToken, Parallel
 Manual Approval → SNS → Chatbot → Slack → PutApprovalResult
 Custom Provider → Poll-based → integrating internal-network systems
 EventBridge → external systems (PagerDuty, Jira, Datadog)
@@ -56,7 +56,7 @@ CDK Pipelines → self-mutating, crossAccountKeys automation, Wave parallel depl
 | Action roleArn | Configuration.RoleArn | Who executes the Action vs. who creates CFN resources |
 | SUPERSEDED | QUEUED | Deploy only the latest vs. all commit history |
 | QUEUED | PARALLEL | Sequential preservation vs. concurrent independence |
-| Lambda Invoke | Step Functions Invoke | Simple, 15 minutes or less vs. complex/long-running |
+| Lambda Invoke | Step Functions Invoke | Simple, 30 minutes or less (15 on older exam items) vs. complex/long-running |
 | Manual Approval | beforeEntry condition | Human judgment vs. automated gate |
 | Branch Protection (GitHub) | Manual Approval | Code merge gate vs. deployment gate |
 | CodeStar Notifications | EventBridge | Slack/SNS notifications vs. general-purpose event routing |
@@ -64,7 +64,7 @@ CDK Pipelines → self-mutating, crossAccountKeys automation, Wave parallel depl
 | CAPABILITY_IAM | CAPABILITY_NAMED_IAM | Auto-named IAM resources vs. explicitly named IAM resources |
 | SERVICE_MANAGED StackSet | SELF_MANAGED StackSet | Organizations-integrated automation vs. manual Role setup |
 
-> ⚠️ **Trap**: Patterns of "trap" options used on the exam. (1) A Cross-Account deployment KMS error → even if there's an option that modifies the S3 bucket policy, the KMS Key Policy is the correct answer. (2) "A task over 15 minutes" → extending the Lambda timeout (impossible, maximum 15 minutes) shows up as an option. (3) "Slack approval by senior engineers only" → modifying the Chatbot IAM Role shows up as an option, but Chatbot cannot map IAM per user. (4) "Build every commit + deploy only the last" → SUPERSEDED shows up as an option, but SUPERSEDED cancels the builds of earlier commits. You need training to recognize these traps.
+> ⚠️ **Trap**: Patterns of "trap" options used on the exam. (1) A Cross-Account deployment KMS error → even if there's an option that modifies the S3 bucket policy, the KMS Key Policy is the correct answer. (2) "A task over 15 minutes" (exam basis; the current limit is 30) → extending the Lambda timeout past its maximum (impossible) shows up as an option. (3) "Slack approval by senior engineers only" → modifying the Chatbot IAM Role shows up as an option, but Chatbot cannot map IAM per user. (4) "Build every commit + deploy only the last" → SUPERSEDED shows up as an option, but SUPERSEDED cancels the builds of earlier commits. You need training to recognize these traps.
 
 > A troubleshooting methodology for the 4-part permission chain. Check in order. (1) Did AssumeRole succeed? → In CloudTrail, check the "AssumeRole" event and its errorCode field. (2) Did S3 access succeed? → In CloudTrail, check the "GetObject" event and whether accessDenied occurred. (3) Did KMS decryption succeed? → In CloudTrail, check the "Decrypt" event and whether there was an error. (4) Did the CloudFormation API call succeed? → In CloudTrail, check the "CreateStack/UpdateStack" event. Permissions are in place up to the step before the one that errored. With this methodology you can pinpoint a KMS problem at step 3. CloudTrail's `errorCode: AccessDenied` and `errorMessage: User: ... is not authorized to perform: kms:Decrypt` are clear evidence.
 
@@ -206,7 +206,7 @@ Explanation: SERVICE_MANAGED StackSets work integrated with AWS Organizations. T
 
 ---
 
-**Question 12.** A team faces the problem "a Lambda Invoke Action calls an external deployment system and it takes 45 minutes to complete." Which of the following is an INCORRECT way to get around Lambda's 15-minute limit while making the pipeline wait for the 45-minute completion?
+**Question 12.** A team faces the problem "a Lambda Invoke Action calls an external deployment system and it takes 45 minutes to complete." Which of the following is an INCORRECT way to get around Lambda's execution time limit while making the pipeline wait for the 45-minute completion?
 
 A) Switch to a Step Functions Action — handle the 45-minute work inside the State Machine  
 B) Set the Lambda timeout to 45 minutes and keep the existing approach  
@@ -214,7 +214,7 @@ C) Lambda immediately dispatches the work to SQS and calls put_job_success_resul
 D) Lambda immediately starts a Step Functions WaitForTaskToken execution and calls put_job_success_result → 45 minutes later the external system calls Step Functions' SendTaskSuccess  
 
 **Answer: B**  
-Explanation: Lambda's maximum execution time is 15 minutes (900 seconds). It cannot be extended to 45 minutes with any setting. B is the incorrect statement. The rest are all valid workarounds. A (Step Functions) can handle 45 minutes directly. C (asynchronous fire and forget) has the pipeline treat it as success without waiting for completion. D is an advanced pattern in which Lambda starts Step Functions and Step Functions' WaitForTaskToken waits for the 45 minutes.
+Explanation: A Lambda function's maximum execution time is now 30 minutes (1,800 seconds); exam items may still assume the old 15. A standard Lambda function cannot be configured to run for 45 minutes. B is the incorrect statement. The rest are all valid workarounds. A (Step Functions) can handle 45 minutes directly. C (asynchronous fire and forget) has the pipeline treat it as success without waiting for completion. D is an advanced pattern in which Lambda starts Step Functions and Step Functions' WaitForTaskToken waits for the 45 minutes.
 
 ---
 
@@ -235,8 +235,8 @@ Explanation: Lambda's maximum execution time is 15 minutes (900 seconds). It can
 - [ ] CAPABILITY_IAM vs. CAPABILITY_NAMED_IAM
 
 ### Action Provider selection
-- [ ] Lambda: 15 minutes or less, simple logic, put_job_result required
-- [ ] Step Functions: over 15 minutes, branching/parallel/retry, Saga pattern, WaitForTaskToken
+- [ ] Lambda: 30 minutes or less (15 on older exam items), simple logic, put_job_result required
+- [ ] Step Functions: over 30 minutes (15 on older exam items), branching/parallel/retry, Saga pattern, WaitForTaskToken
 - [ ] Manual Approval: SNS → Chatbot → Slack, default timeout 7 days
 - [ ] EventBridge: external system integration (PagerDuty, Jira, Datadog)
 - [ ] Custom Provider: poll-based, integrating internal-network systems

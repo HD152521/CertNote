@@ -49,6 +49,8 @@
 
 ## 치환
 
+![치환 명령의 구조와 %와 g에 따른 결과 비교](/diagrams/linux-master-2-w6-vi-substitute.svg)
+
 ```text
    :  %  s / 서울 / 부산 / g
    │  │  │    │      │     │

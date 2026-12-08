@@ -105,7 +105,7 @@ If you can complete the sentence out loud, that line passes. Go back to the rele
 □ The cause of a hot shard and the only fundamental fix? (→ key skew, redesign the partition key)
 □ The three conditions for a bookmark to work? (→ Enable, transformation_ctx, job.commit())
 □ The difference between a bookmark and CDC? (→ new rows only / including UPDATEs and DELETEs)
-□ The criterion for a transformation Lambda cannot handle? (→ over 15 minutes)
+□ The criterion for a transformation Lambda cannot handle? (→ over 30 minutes; exam questions may still assume 15)
 □ Three cues for choosing EMR over Glue? (→ large scale, fine-grained tuning and Spot, existing Spark/Hive)
 □ The cue that separates Step Functions from MWAA? (→ existing Airflow assets)
 

@@ -40,6 +40,8 @@ ls -l >> filelist.txt      # stdout to a file (append)
 
 ## Error Redirection: 2> and Separating stdout/stderr
 
+![Where file descriptors 1 and 2 point, step by step, for the two orders of 2>&1](/diagrams/linux-master-1-w3-redirect-order.svg)
+
 - Error messages (stderr, FD 2) can be sent separately with `2>`.
 - `/dev/null` is a **special device where anything written simply disappears**, used to mean "discard the output".
 

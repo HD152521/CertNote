@@ -100,13 +100,13 @@ Firehose Stream
    ├─ (옵션) Lambda 변환 (JSON → 가공)
    ├─ (옵션) Format Conversion (JSON → Parquet/ORC)
    ├─ (옵션) Dynamic Partitioning (S3 prefix를 데이터 기반으로)
-   ├─ 버퍼링 (60s ~ 900s OR 1MB ~ 128MB, 둘 중 먼저 도달)
+   ├─ 버퍼링 (0s ~ 900s OR 1MB ~ 128MB, 둘 중 먼저 도달)
    │
    └─ Sink (S3 / Redshift via S3 / OpenSearch / Splunk / HTTP / Snowflake)
         + (옵션) 백업 S3 (변환 실패 또는 모든 원본 보관)
 ```
 
-Firehose는 **near-real-time**이다. 진짜 실시간이 아니라 버퍼링 시간(최소 60초)이 있다. 이게 시험 함정인데 "실시간 분석 = Firehose"가 정답이 되는 경우는 없다 — "실시간"이면 KDS + Lambda 또는 Managed Flink가 맞다. Firehose는 "분 단위 적재"가 키워드다.
+Firehose는 **near-real-time**이다. 진짜 실시간이 아니라 버퍼링 후 전달한다(S3 목적지 버퍼 간격 0~900초, 기본 300초. 과거 최소값이 60초여서 시험 문항은 "최소 60초"를 전제할 수 있다). 이게 시험 함정인데 "실시간 분석 = Firehose"가 정답이 되는 경우는 없다 — "실시간"이면 KDS + Lambda 또는 Managed Flink가 맞다. Firehose는 "분 단위 적재"가 키워드다.
 
 Firehose의 진짜 가치는 ① 버퍼링 자동, ② 변환 자동(Lambda), ③ 포맷 변환 자동(Parquet/ORC), ④ 동적 파티셔닝(S3 prefix를 `year=2026/month=05/day=27` 식으로 자동 생성), ⑤ 실패 격리(변환 실패 데이터를 별도 S3 백업 버킷에 자동 저장). 이걸 다 직접 짜면 Lambda 수백 줄인데 Firehose는 설정 몇 줄.
 

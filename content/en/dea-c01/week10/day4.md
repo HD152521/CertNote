@@ -152,7 +152,7 @@ Numbers get mixed up if memorized separately. Look at them grouped with the ones
 | Group | Values |
 |------|------|
 | Retention period | Kinesis Data Streams 24 hours by default, 365 days maximum / DynamoDB Streams fixed at 24 hours / SQS 4 days by default, 14 days maximum / CloudTrail event history 90 days |
-| Execution time limit | Lambda 15 minutes / Firehose transformation Lambda 5 minutes / Step Functions Express 5 minutes / Step Functions Standard 1 year |
+| Execution time limit | Lambda 30 minutes (exam questions may still assume 15) / Firehose transformation Lambda 5 minutes / Step Functions Express 5 minutes / Step Functions Standard 1 year |
 | Firehose S3 buffer | Size 1 to 128 MB (default 5 MB), interval 0 to 900 seconds (default 300 seconds), delivers when whichever fills first. Minimum 64 MB if format conversion is on |
 | Kinesis shard | Write 1 MB/s or 1,000 records/s, read 2 MB/s (shared). Enhanced fan-out is 2 MB/s per consumer |
 | S3 minimum storage duration | Standard-IA and One Zone-IA 30 days / Glacier Instant and Flexible Retrieval 90 days / Glacier Deep Archive 180 days |

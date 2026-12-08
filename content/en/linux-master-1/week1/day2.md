@@ -41,6 +41,8 @@ What got Stallman started on the free software movement was a trivial incident. 
 
 ## Comparing the Major Open Source Licenses
 
+![Source disclosure duties of GPL, LGPL, Apache 2.0 and MIT/BSD, from strong copyleft to permissive](/diagrams/linux-master-1-w1-license-spectrum.svg)
+
 Licenses are broadly divided into the **copyleft family (GPL)** and the **permissive family (BSD, MIT, Apache)**. On the exam, the key is to correctly distinguish whether there is a "derivative work disclosure obligation."
 
 | License | Family | Source disclosure of derivatives | Features |
@@ -112,7 +114,7 @@ dnf remove httpd
 dnf search keyword
 ```
 
-The name "Fedora" comes from the red fedora hat in the Red Hat logo. Fedora serves as Red Hat's laboratory. Once the latest technology proven here stabilizes, it goes into RHEL. In other words, technology flows down in the order Fedora → RHEL → CentOS (clone).
+The name "Fedora" comes from the red fedora hat in the Red Hat logo. Fedora serves as Red Hat's laboratory. The latest technology proven here goes into RHEL by way of CentOS Stream. In other words, it flows Fedora → CentOS Stream → RHEL → Rocky/AlmaLinux (clones). The old CentOS Linux was a clone that followed RHEL but has reached end of life; today's CentOS Stream is upstream of RHEL.
 
 ## The Debian Family — The World of DEB and APT
 

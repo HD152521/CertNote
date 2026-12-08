@@ -217,6 +217,8 @@ gedit                      # 서버의 프로그램인데 내 화면에 뜬다
 
 ### ssh -X 안에서 벌어지는 일
 
+![ssh -X에서 X 통신이 SSH 연결을 타고 내 화면에 도착하는 구조](/diagrams/linux-master-2-w8-ssh-x-forwarding.svg)
+
 ```text
 $ ssh -X alice@192.168.0.20
 $ echo $DISPLAY

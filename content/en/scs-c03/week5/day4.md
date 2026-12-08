@@ -399,7 +399,7 @@ C) Rotation automatically re-encrypts existing data with the new key
 D) Asymmetric keys are also rotated automatically in the same way  
 
 **Answer: B**  
-Explanation: Automatic rotation transparently refreshes only the key material while the key identifier stays the same, so no application change is needed, and the old key material is retained so past data can still be decrypted. It does not re-encrypt existing data with the new key. Automatic rotation is not possible for asymmetric keys or BYOK.
+Explanation: Automatic rotation transparently refreshes only the key material while the key identifier stays the same, so no application change is needed, and the old key material is retained so past data can still be decrypted. It does not re-encrypt existing data with the new key. Automatic rotation is not possible for asymmetric keys or BYOK (although symmetric BYOK keys do support on-demand rotation).
 
 ---
 

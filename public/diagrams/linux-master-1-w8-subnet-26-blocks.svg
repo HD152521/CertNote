@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="lm1w8d1-t lm1w8d1-d">
+<title id="lm1w8d1-t">192.168.1.0/24 split into /26 blocks</title>
+<desc id="lm1w8d1-d">Four blocks of 64 addresses. In each block the first address is the network address, the last is broadcast, and 62 are usable. 192.168.1.100 falls in the 64 block.</desc>
+<defs><marker id="lm1w8d1-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="218" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="380" y="28">/26 : block size 64, usable 2^6 - 2 = 62</text>
+<rect x="24" y="48" width="172" height="118" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
+<text class="t" x="110" y="74">.0/26</text>
+<text class="c" x="110" y="108">network .0</text>
+<text class="c" x="110" y="134">hosts .1 - .62</text>
+<text class="c" x="110" y="154">broadcast .63</text>
+<rect x="204" y="48" width="172" height="118" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
+<text class="t" x="290" y="74">.64/26</text>
+<text class="c" x="290" y="108">network .64</text>
+<text class="c" x="290" y="134">hosts .65 - .126</text>
+<text class="c" x="290" y="154">broadcast .127</text>
+<rect x="384" y="48" width="172" height="118" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
+<text class="t" x="470" y="74">.128/26</text>
+<text class="c" x="470" y="108">network .128</text>
+<text class="c" x="470" y="134">hosts .129 - .190</text>
+<text class="c" x="470" y="154">broadcast .191</text>
+<rect x="564" y="48" width="172" height="118" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/>
+<text class="t" x="650" y="74">.192/26</text>
+<text class="c" x="650" y="108">network .192</text>
+<text class="c" x="650" y="134">hosts .193 - .254</text>
+<text class="c" x="650" y="154">broadcast .255</text>
+<path d="M290 192L290 169" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w8d1-o)"/>
+<text class="c" x="290" y="208">192.168.1.100 -&gt; network .64, broadcast .127</text>
+</svg>

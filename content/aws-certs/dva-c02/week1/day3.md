@@ -173,12 +173,12 @@ D) S3 presigned URL을 SaaS에게 매시간 갱신해 전달
 **문제 2.** Lambda 함수에서 `boto3.client('s3').list_buckets()`가 `ExpiredToken` 에러를 반환했다. 가장 가능성 높은 원인은?
 
 A) Lambda 함수의 IAM Role이 잘못 설정됐다
-B) Lambda가 8시간 넘게 실행되면서 STS 자격증명 갱신에 실패했다 (Lambda max 15분)
+B) Lambda가 8시간 넘게 실행되면서 STS 자격증명 갱신에 실패했다 (Lambda 최대 실행 시간은 30분, 시험은 15분 기준일 수 있음)
 C) Lambda 함수 코드 내부에서 `assume_role`을 호출하고 받은 임시 자격증명을 1시간 이상 후에 사용했다
 D) S3 버킷이 다른 리전에 있다
 
 **정답: C**
-해설: Lambda 함수가 IMDS-like 메커니즘으로 자동으로 받는 자격증명은 SDK가 만료 전 자동 갱신한다. 하지만 코드 안에서 명시적으로 `sts.assume_role()`을 호출해 받은 임시 자격증명은 자동 갱신되지 않는다. 1시간이 지나면 만료된다. 해결책은 SDK의 `boto3.Session(profile_name='...')` 또는 `sts.assume_role` 시 더 긴 `DurationSeconds`(최대 12시간)를 명시하거나, 만료 시간 추적 후 재발급. B는 Lambda max 실행 시간이 15분이라 불가능한 시나리오.
+해설: Lambda 함수가 IMDS-like 메커니즘으로 자동으로 받는 자격증명은 SDK가 만료 전 자동 갱신한다. 하지만 코드 안에서 명시적으로 `sts.assume_role()`을 호출해 받은 임시 자격증명은 자동 갱신되지 않는다. 1시간이 지나면 만료된다. 해결책은 SDK의 `boto3.Session(profile_name='...')` 또는 `sts.assume_role` 시 더 긴 `DurationSeconds`(최대 12시간)를 명시하거나, 만료 시간 추적 후 재발급. B는 Lambda 최대 실행 시간이 30분(시험은 15분 기준일 수 있음)이라 불가능한 시나리오.
 
 ---
 

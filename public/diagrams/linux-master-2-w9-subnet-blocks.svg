@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t d">
+<title id="t">Subnet blocks</title>
+<desc id="d">A /26 splits the last octet into four blocks of 64; address .100 is in the .64 block.</desc>
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="238" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">/26 on 192.168.10.0: block size 256 - 192 = 64</text>
+<rect x="20" y="48" width="176" height="96" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="108" y="77" text-anchor="middle" style="fill:#6cb6ff">.0 network</text>
+<text class="m" x="108" y="94" text-anchor="middle">hosts .1 - .62</text>
+<text class="m" x="108" y="110" text-anchor="middle">62 usable</text>
+<text class="m" x="108" y="126" text-anchor="middle">.63 broadcast</text>
+<rect x="201" y="48" width="176" height="96" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="289" y="77" text-anchor="middle" style="fill:#f0a35e">.64 network</text>
+<text class="m" x="289" y="94" text-anchor="middle">hosts .65 - .126</text>
+<text class="m" x="289" y="110" text-anchor="middle">62 usable</text>
+<text class="m" x="289" y="126" text-anchor="middle">.127 broadcast</text>
+<rect x="382" y="48" width="176" height="96" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="470" y="77" text-anchor="middle" style="fill:#6cb6ff">.128 network</text>
+<text class="m" x="470" y="94" text-anchor="middle">hosts .129 - .190</text>
+<text class="m" x="470" y="110" text-anchor="middle">62 usable</text>
+<text class="m" x="470" y="126" text-anchor="middle">.191 broadcast</text>
+<rect x="563" y="48" width="176" height="96" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="651" y="77" text-anchor="middle" style="fill:#6cb6ff">.192 network</text>
+<text class="m" x="651" y="94" text-anchor="middle">hosts .193 - .254</text>
+<text class="m" x="651" y="110" text-anchor="middle">62 usable</text>
+<text class="m" x="651" y="126" text-anchor="middle">.255 broadcast</text>
+<path d="M289 178L289 146" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="t" x="289" y="196" text-anchor="middle" style="fill:#f0a35e">192.168.10.100 falls here</text>
+<text class="m" x="380" y="222" text-anchor="middle">network = multiple of the block; broadcast = next block - 1; hosts = block - 2</text>
+</svg>

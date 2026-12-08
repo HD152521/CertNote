@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t d">
+<title id="t">Encapsulation</title>
+<desc id="d">Data gains a TCP header, an IP header and an Ethernet header with trailer on the way down.</desc>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="278" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Encapsulation: each layer adds its own header</text>
+<text class="t" x="20" y="66">7-5 application</text>
+<rect x="480" y="44" width="110" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="535" y="66" text-anchor="middle" style="fill:#6cb6ff">data</text>
+<text class="t" x="680" y="66" style="fill:#8ddb8c">data</text>
+<text class="t" x="20" y="108">4 transport</text>
+<rect x="402" y="86" width="74" height="34" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="439" y="108" text-anchor="middle" style="fill:#f0a35e">TCP</text>
+<rect x="480" y="86" width="110" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="535" y="108" text-anchor="middle" style="fill:#6cb6ff">data</text>
+<text class="t" x="680" y="108" style="fill:#8ddb8c">segment</text>
+<text class="t" x="20" y="150">3 network</text>
+<rect x="324" y="128" width="74" height="34" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="361" y="150" text-anchor="middle" style="fill:#f0a35e">IP</text>
+<rect x="402" y="128" width="74" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="439" y="150" text-anchor="middle">TCP</text>
+<rect x="480" y="128" width="110" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="535" y="150" text-anchor="middle" style="fill:#6cb6ff">data</text>
+<text class="t" x="680" y="150" style="fill:#8ddb8c">packet</text>
+<text class="t" x="20" y="192">2 data link</text>
+<rect x="246" y="170" width="74" height="34" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="283" y="192" text-anchor="middle" style="fill:#f0a35e">MAC</text>
+<rect x="324" y="170" width="74" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="361" y="192" text-anchor="middle">IP</text>
+<rect x="402" y="170" width="74" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="439" y="192" text-anchor="middle">TCP</text>
+<rect x="480" y="170" width="110" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="535" y="192" text-anchor="middle" style="fill:#6cb6ff">data</text>
+<rect x="594" y="170" width="60" height="34" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="624" y="192" text-anchor="middle">FCS</text>
+<text class="t" x="680" y="192" style="fill:#8ddb8c">frame</text>
+<text class="t" x="20" y="230">1 physical</text>
+<text class="m" x="480" y="230">0101101001... signals</text>
+<text class="t" x="680" y="230" style="fill:#8ddb8c">bits</text>
+<text class="m" x="380" y="262" text-anchor="middle">Header addresses: TCP = port, IP = IP address, MAC = hardware address</text>
+</svg>

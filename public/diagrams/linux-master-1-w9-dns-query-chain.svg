@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="lm1w9d1-t lm1w9d1-d">
+<title id="lm1w9d1-t">Recursive and iterative DNS queries</title>
+<desc id="lm1w9d1-d">The client sends one recursive query to the local resolver. The resolver queries root, the com TLD and the authoritative server iteratively, then returns the final IP.</desc>
+<defs><marker id="lm1w9d1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="lm1w9d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w9d1-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="24" y="118" width="110" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="79" y="142">PC</text><text class="m" x="79" y="159">client</text>
+<rect x="250" y="118" width="150" height="56" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="325" y="142">Local DNS</text><text class="m" x="325" y="159">resolver + cache</text>
+<path d="M134 134L248 134" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w9d1-b)"/>
+<text class="m" x="191" y="125" style="fill:#6cb6ff">1 recursive</text>
+<path d="M250 160L136 160" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w9d1-g)"/>
+<text class="m" x="191" y="180" style="fill:#8ddb8c">5 final IP</text>
+<rect x="560" y="24" width="176" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="648" y="48">Root  .</text><text class="m" x="648" y="65">&quot;ask com servers&quot;</text>
+<rect x="560" y="118" width="176" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="648" y="142">TLD  com.</text><text class="m" x="648" y="159">&quot;ask example.com NS&quot;</text>
+<rect x="560" y="212" width="176" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="648" y="236">Authoritative</text><text class="m" x="648" y="253">www = 93.184.216.34</text>
+<path d="M400 126L558 46" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w9d1-o)"/>
+<text class="m" x="462" y="72" style="fill:#f0a35e">2 iterative</text>
+<path d="M402 146L558 146" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w9d1-o)"/>
+<text class="m" x="480" y="138" style="fill:#f0a35e">3 iterative</text>
+<path d="M400 166L558 236" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#lm1w9d1-o)"/>
+<text class="m" x="462" y="220" style="fill:#f0a35e">4 iterative</text>
+<text class="m" x="255" y="276">answer is cached for the record TTL</text>
+</svg>

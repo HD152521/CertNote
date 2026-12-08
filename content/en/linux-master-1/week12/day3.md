@@ -6,7 +6,7 @@
 - Four steps to add a disk: **partition (fdisk) → format (mkfs) → mount (mount) → register in fstab**. If the requirement says "persists after reboot", fstab is mandatory.
 - LVM is built in the order **pvcreate → vgcreate → lvcreate**, and removed in the reverse order.
 - Capacity expansion is **vgextend (grow the pool) → lvextend (grow the LV) → resize2fs/xfs_growfs (grow the filesystem)**. If you skip the last step, the capacity does not increase.
-- umask is a **mask subtracted from the defaults** - from 666 for files and 777 for directories. `022` → 644 / 755.
+- umask is a **mask that switches off permission bits from the defaults** - 666 for files and 777 for directories. `022` → 644 / 755.
 - Special permissions: **SetUID 4000** (run with the owner's privileges), **SetGID 2000** (group inheritance), **Sticky 1000** (delete only your own files). `/tmp`=1777, `passwd`=4755.
 
 ## General Disk Work: Partition → Filesystem → Mount → fstab
@@ -63,6 +63,8 @@ free -h                  # memory and swap usage
 To check mount information, use `mount` (current mount list), `df -h` (capacity and usage), `lsblk` (device tree), and `blkid` (UUID and type). To mount by UUID, find the UUID with `blkid` and write it in fstab in the form `UUID=...`. Device names (`/dev/sdb1`) can change when disks are added, so UUIDs are safer.
 
 ## LVM Work: PV → VG → LV → Expansion
+
+![PVs pool into a VG and LVs are cut from it; extend with vgextend, lvextend, then resize the filesystem](/diagrams/linux-master-1-w12-lvm-stack.svg)
 
 - LVM is a layered structure for flexibly combining and dividing disks.
 - You stack it in the order **physical volume (PV) → volume group (VG) → logical volume (LV)**.
@@ -134,7 +136,7 @@ umask              # print the current umask (e.g. 0022)
 umask 022          # set umask
 umask 027          # stricter
 
-# Calculation: subtract umask from the file default 666 and directory default 777
+# Calculation: clear the umask bits from the file default 666 and directory default 777
 # umask 022 → file 644 (rw-r--r--), directory 755 (rwxr-xr-x)
 # umask 077 → file 600 (rw-------), directory 700 (rwx------)
 ```
@@ -146,7 +148,7 @@ umask 027          # stricter
 | 077 | 600 | 700 |
 | 002 | 664 | 775 |
 
-umask is a "mask that is **subtracted** from the default permissions". For files, subtract the umask from 666; for directories, from 777. With umask 022, a file becomes 666-022=644 and a directory 777-022=755. The reason files don't get the execute bit (x) by default is that the starting value is 666.
+umask is a "mask that **switches off** its bits in the default permissions". The set bits are cleared from 666 for files and from 777 for directories. With umask 022, a file becomes 644 and a directory 755. For common values such as 022 and 077 plain subtraction (666-022=644) gives the same result, but not always: with 027 a file is 640, not 666-027=637. The reason files don't get the execute bit (x) by default is that the starting value is 666.
 
 ### Special Permissions: SetUID / SetGID / Sticky bit
 

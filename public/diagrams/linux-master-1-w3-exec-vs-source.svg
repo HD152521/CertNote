@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="w3-exec-vs-source-t w3-exec-vs-source-d">
+<title id="w3-exec-vs-source-t">Running a script versus sourcing it</title>
+<desc id="w3-exec-vs-source-d">Executing a script starts a child shell whose variables vanish on exit; source runs it inside the current shell so variables stay.</desc>
+<defs><marker id="w3-exec-vs-source-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
+<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w3-exec-vs-source-m)}</style>
+<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<text class="c" x="20" y="28" style="text-anchor:start;fill:#f0a35e">./script.sh  or  bash script.sh</text>
+<rect class="b" x="20" y="40" width="160" height="50" stroke="#6cb6ff"/>
+<text class="t" x="100" y="70">current shell</text>
+<rect class="b" x="300" y="40" width="180" height="50" stroke="#f0a35e"/>
+<text class="t" x="390" y="60">child shell</text>
+<text class="c" x="390" y="78">X=1 set here</text>
+<rect class="b" x="580" y="40" width="160" height="50" stroke="#6cb6ff"/>
+<text class="t" x="660" y="60">current shell</text>
+<text class="c" x="660" y="78">X is empty</text>
+<path class="a" d="M180 65 L298 65"/>
+<text class="m" x="239" y="56">new process</text>
+<path class="a" d="M480 65 L578 65"/>
+<text class="m" x="529" y="56">exit</text>
+<text class="c" x="20" y="128" style="text-anchor:start;fill:#8ddb8c">source script.sh  or  . script.sh</text>
+<rect class="b" x="20" y="140" width="160" height="50" stroke="#6cb6ff"/>
+<text class="t" x="100" y="170">current shell</text>
+<rect class="b" x="300" y="140" width="180" height="50" stroke="#8ddb8c"/>
+<text class="t" x="390" y="160">same shell</text>
+<text class="m" x="390" y="178">reads the file</text>
+<rect class="b" x="580" y="140" width="160" height="50" stroke="#8ddb8c"/>
+<text class="t" x="660" y="160">current shell</text>
+<text class="c" x="660" y="178">X=1 remains</text>
+<path class="a" d="M180 165 L298 165"/>
+<path class="a" d="M480 165 L578 165"/>
+<text class="m" x="380" y="216">variables never flow from a child back to its parent</text>
+</svg>

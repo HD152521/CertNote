@@ -287,7 +287,7 @@ C) 2 circuits each from 2 DX Locations, 4 total circuits + redundant on-premises
 D) 1 circuit in single DX Location + Site-to-Site VPN backup
 
 **Answer: C**
-Explanation: Maximum Resiliency (99.99% SLA) is AWS's highest resilience configuration level. A's LAG bundles multiple ports within the same location, powerless against location-wide failure. B's 2-location 2-circuit is High Resiliency (99.9%), where single port/cable failure in each location can cause service interruption. D is Development (99%) level. C is Maximum Resiliency defending against both single-location and single-port/cable failure. AWS DX Resiliency Toolkit automatically validates this configuration.
+Explanation: Maximum Resiliency (99.99% SLA) is AWS's highest resilience configuration level. A's LAG bundles multiple ports within the same location, powerless against location-wide failure. B's 2-location 2-circuit is High Resiliency (99.9%), where single port/cable failure in each location can cause service interruption. D is a cost-first setup of one DX circuit plus VPN backup (Development level, no published SLA figure). C is Maximum Resiliency defending against both single-location and single-port/cable failure. AWS DX Resiliency Toolkit automatically validates this configuration.
 
 ---
 

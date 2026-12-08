@@ -400,7 +400,7 @@ A) Lambda alone  B) Step Functions Standard  C) Express only  D) SSM Run Command
 
 **Answer: B**
 
-Explanation: Step Functions Standard provides multi-step, branching, retries, long execution, and execution history for auditing. Lambda alone (A) has the 15-minute and state-management limits, and Express (C) is for short, high-frequency use (limited audit history).
+Explanation: Step Functions Standard provides multi-step, branching, retries, long execution, and execution history for auditing. Lambda alone (A) has the timeout (now 30 minutes; exams may still assume 15) and state-management limits, and Express (C) is for short, high-frequency use (limited audit history).
 
 ---
 

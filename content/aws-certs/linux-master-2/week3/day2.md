@@ -207,6 +207,8 @@ mv old.txt new.txt      # 이름 변경
 
 ### 대상이 이미 있을 때 결과가 달라진다
 
+![대상 디렉터리가 있는지에 따라 달라지는 cp와 mv의 결과](/diagrams/linux-master-2-w3-cp-mv-target.svg)
+
 `cp`와 `mv`는 **마지막 인자가 이미 있는 디렉터리인지**에 따라 동작이 갈린다.
 
 | 명령 | `backup`이 **없을** 때 | `backup`이 **있는 디렉터리**일 때 |

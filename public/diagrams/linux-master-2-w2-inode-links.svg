@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="t d">
+<title id="t">Inode and links</title>
+<desc id="d">a.txt and hard.txt share inode 1311, while soft.txt has its own inode holding the path a.txt.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="280" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Name -&gt; inode -&gt; data: hard link vs symbolic link</text>
+<text class="m" x="30" y="54">directory entries (names)</text>
+<text class="m" x="300" y="54">inodes (metadata)</text>
+<text class="m" x="580" y="54">data blocks</text>
+<rect x="30" y="66" width="160" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="110" y="89" text-anchor="middle">a.txt</text>
+<rect x="30" y="112" width="160" height="36" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="110" y="135" text-anchor="middle">hard.txt</text>
+<rect x="30" y="178" width="160" height="36" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="110" y="201" text-anchor="middle" style="fill:#f0a35e">soft.txt</text>
+<rect x="300" y="82" width="200" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="400" y="107" text-anchor="middle" style="fill:#6cb6ff">inode 1311</text>
+<text class="m" x="400" y="124" text-anchor="middle">link count 2</text>
+<rect x="300" y="168" width="200" height="56" rx="6" fill="#2d333b" stroke="#f0a35e"/>
+<text class="t" x="400" y="193" text-anchor="middle" style="fill:#f0a35e">inode 1312</text>
+<text class="m" x="400" y="210" text-anchor="middle">type l (symlink)</text>
+<rect x="580" y="82" width="160" height="56" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="660" y="115" text-anchor="middle">"hello"</text>
+<rect x="580" y="168" width="160" height="56" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="660" y="193" text-anchor="middle">text "a.txt"</text>
+<text class="m" x="660" y="210" text-anchor="middle">a path only</text>
+<path d="M190 84L300 102" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<path d="M190 130L300 118" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<path d="M190 196L300 196" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<path d="M500 110L580 110" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<path d="M500 196L580 196" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<path d="M660 224L660 244L12 244L12 84L30 84" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#mo)"/>
+<text class="m" x="380" y="264" text-anchor="middle" style="fill:#f0a35e">soft.txt follows the NAME a.txt: remove that name and it dangles; hard.txt still works</text>
+</svg>

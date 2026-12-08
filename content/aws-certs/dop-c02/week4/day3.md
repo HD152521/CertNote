@@ -245,7 +245,7 @@ def handler(event, context):
     )
 ```
 
-> ⚠️ **함정**: Hook Lambda의 실행 결과(Lambda invocation 성공/실패)와 `PutLifecycleEventHookExecutionStatus`로 보고하는 결과는 별개다. Hook Lambda가 정상 종료(exit 0)되어도, `PutLifecycleEventHookExecutionStatus`를 호출하지 않으면 CodeDeploy는 Hook 결과를 모른다. 반드시 API 호출로 `Succeeded` 또는 `Failed`를 보고해야 한다. Hook Lambda 실행 타임아웃(15분)이 CodeDeploy Hook Timeout(3600초)보다 짧으므로, Lambda 타임아웃 전에 보고를 완료해야 한다.
+> ⚠️ **함정**: Hook Lambda의 실행 결과(Lambda invocation 성공/실패)와 `PutLifecycleEventHookExecutionStatus`로 보고하는 결과는 별개다. Hook Lambda가 정상 종료(exit 0)되어도, `PutLifecycleEventHookExecutionStatus`를 호출하지 않으면 CodeDeploy는 Hook 결과를 모른다. 반드시 API 호출로 `Succeeded` 또는 `Failed`를 보고해야 한다. Hook Lambda 실행 타임아웃(최대 30분, 시험 기준 15분)이 CodeDeploy Hook Timeout(3600초)보다 짧으므로, Lambda 타임아웃 전에 보고를 완료해야 한다.
 
 > Pre/Post Hook은 **Deployment Gate** 패턴이다. "자동화된 품질 게이트가 통과하지 않으면 다음 단계로 진행하지 않는다"는 원칙이다. CALMS의 Automation 축에서 "검증 자동화"가 여기에 해당한다. 사람이 배포 후 수동으로 확인하는 대신, Hook이 자동으로 검증하고 실패하면 자동 롤백한다. 이 패턴이 DORA의 Change Failure Rate를 줄이는 직접 수단이다.
 

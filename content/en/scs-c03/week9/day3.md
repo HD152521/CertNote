@@ -323,7 +323,7 @@ C) The priority of the two vulnerabilities is always the same
 D) The more recently discovered vulnerability always takes priority  
 
 **Answer: B**  
-Explanation: The Inspector score weights risk by multiplying the CVSS base score by environmental context such as network reachability and exploitability. Even with the same CVSS, a vulnerability that is internet-reachable and has a public exploit carries much greater real risk, so it has higher priority. An unreachable vulnerability is lower priority, and priority is not determined merely by when it was discovered.
+Explanation: The Inspector score is derived by adjusting (weighting) the CVSS base score with environmental context such as network reachability and exploitability (the exact formula is not published). Even with the same CVSS, a vulnerability that is internet-reachable and has a public exploit carries much greater real risk, so it has higher priority. An unreachable vulnerability is lower priority, and priority is not determined merely by when it was discovered.
 
 ---
 

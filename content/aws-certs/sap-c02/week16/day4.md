@@ -185,7 +185,7 @@ D) Step Functions로 트래픽 제어
 
 **정답: B**
 
-해설: CodeDeploy Lambda Canary는 트래픽을 1%→10%→100%(또는 Linear)로 점진 증가시키며 CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다 — Lambda Alias 가중치 전환을 자동 오케스트레이션한다. A(수동 Alias 조정)는 점진·자동 롤백을 사람이 해야 해 운영 부담이 크다. C·D는 트래픽 분기는 되지만 알람 연동 자동 롤백·점진 배포 자동화가 CodeDeploy만큼 매끄럽지 않다. 함정: "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary. 주의: Canary 중 두 버전 동시 동작이므로 backward-compatible해야 한다.
+해설: CodeDeploy Lambda Canary는 일부 트래픽을 먼저 보낸 뒤 나머지를 한 번에 전환하며(사전 정의는 10% 먼저, 1%부터 시작하려면 커스텀 배포 구성; 여러 단계로 늘리려면 Linear) CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다 — Lambda Alias 가중치 전환을 자동 오케스트레이션한다. A(수동 Alias 조정)는 점진·자동 롤백을 사람이 해야 해 운영 부담이 크다. C·D는 트래픽 분기는 되지만 알람 연동 자동 롤백·점진 배포 자동화가 CodeDeploy만큼 매끄럽지 않다. 함정: "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary. 주의: Canary 중 두 버전 동시 동작이므로 backward-compatible해야 한다.
 
 ---
 

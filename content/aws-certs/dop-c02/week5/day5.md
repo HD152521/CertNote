@@ -2,7 +2,7 @@
 
 Week 5는 CodePipeline의 구조적 설계(Stage/Action/Artifact)에서 출발해, Cross-Account IAM 체인, Lambda/Step Functions/Manual Approval 확장, V2의 동적 기능까지를 다뤘다. 오늘은 이 내용을 시험 시나리오 형식으로 통합한다. 각 문제는 단일 개념이 아니라 여러 개념의 교차점에서 출제된다—실제 DOP-C02가 묻는 방식이다.
 
-> 💡 **관련 이론**: DOP-C02 시험의 CodePipeline 문제는 "어떤 기능이 있는가"보다 "어떤 상황에서 무엇을 선택하는가"를 묻는다. 선택 기준의 키워드를 외워두는 것이 효과적이다. "15분 초과" → Step Functions. "Slack 승인" → Manual Approval + Chatbot. "외부 시스템 자동 연동" → EventBridge. "모노레포 경로 필터" → V2 filePaths. "모든 commit 이력 보존" → QUEUED. "마지막 commit만 배포" → SUPERSEDED. "KMS Access Denied" → KMS Key Policy 누락. 이 키워드-답 쌍을 인식하는 훈련이 시험 시간을 줄인다.
+> 💡 **관련 이론**: DOP-C02 시험의 CodePipeline 문제는 "어떤 기능이 있는가"보다 "어떤 상황에서 무엇을 선택하는가"를 묻는다. 선택 기준의 키워드를 외워두는 것이 효과적이다. "15분 초과"(시험 표현. 현재 Lambda 상한은 30분) → Step Functions. "Slack 승인" → Manual Approval + Chatbot. "외부 시스템 자동 연동" → EventBridge. "모노레포 경로 필터" → V2 filePaths. "모든 commit 이력 보존" → QUEUED. "마지막 commit만 배포" → SUPERSEDED. "KMS Access Denied" → KMS Key Policy 누락. 이 키워드-답 쌍을 인식하는 훈련이 시험 시간을 줄인다.
 
 ## Week 5 핵심 개념 지도
 
@@ -30,8 +30,8 @@ Pipeline > Stage > Action > Artifact
     └── 가장 자주 빠지는 것. S3 접근 성공 후 암호화 해제 단계에서 실패
 
 [Action Provider 선택]
-Lambda (< 15분, 단순) → put_job_result 필수 → 비동기 패턴
-Step Functions (15분+, 복잡) → Saga 패턴, WaitForTaskToken, Parallel
+Lambda (≤ 30분, 시험 기준 15분, 단순) → put_job_result 필수 → 비동기 패턴
+Step Functions (30분+, 시험 기준 15분+, 복잡) → Saga 패턴, WaitForTaskToken, Parallel
 Manual Approval → SNS → Chatbot → Slack → PutApprovalResult
 Custom Provider → Poll 기반 → 내부망 시스템 연동
 EventBridge → 외부 시스템 (PagerDuty, Jira, Datadog)
@@ -56,7 +56,7 @@ CDK Pipelines → self-mutating, crossAccountKeys 자동화, Wave 병렬 배포
 | Action roleArn | Configuration.RoleArn | Action 실행 주체 vs CFN 리소스 생성 주체 |
 | SUPERSEDED | QUEUED | 최신만 배포 vs 모든 commit 이력 |
 | QUEUED | PARALLEL | 순차 보존 vs 동시 독립 |
-| Lambda Invoke | Step Functions Invoke | 15분 이하 단순 vs 복잡/장기 |
+| Lambda Invoke | Step Functions Invoke | 30분(시험 기준 15분) 이하 단순 vs 복잡/장기 |
 | Manual Approval | beforeEntry 조건 | 사람 판단 vs 자동화 게이트 |
 | Branch Protection (GitHub) | Manual Approval | 코드 머지 게이트 vs 배포 게이트 |
 | CodeStar Notifications | EventBridge | Slack/SNS 알림 vs 범용 이벤트 라우팅 |
@@ -64,7 +64,7 @@ CDK Pipelines → self-mutating, crossAccountKeys 자동화, Wave 병렬 배포
 | CAPABILITY_IAM | CAPABILITY_NAMED_IAM | 자동 명명 IAM 리소스 vs 명시적 명명 IAM 리소스 |
 | SERVICE_MANAGED StackSet | SELF_MANAGED StackSet | Organizations 연동 자동화 vs 수동 Role 설정 |
 
-> ⚠️ **함정**: 시험에서 쓰이는 "트랩" 선택지 패턴. (1) Cross-Account 배포 KMS 오류 → S3 버킷 정책을 수정하는 선택지가 있어도 KMS Key Policy가 정답인 경우. (2) "15분 초과 작업" → Lambda timeout 연장(불가능, 최대 15분)이 선택지로 등장. (3) "Slack 승인을 시니어 엔지니어만" → Chatbot IAM Role 수정이 선택지로 등장하지만 Chatbot은 사용자별 IAM 매핑 불가. (4) "모든 commit 빌드 + 마지막만 배포" → SUPERSEDED가 선택지로 등장하지만 SUPERSEDED는 이전 commit 빌드를 취소함. 이 트랩을 인식하는 훈련이 필요하다.
+> ⚠️ **함정**: 시험에서 쓰이는 "트랩" 선택지 패턴. (1) Cross-Account 배포 KMS 오류 → S3 버킷 정책을 수정하는 선택지가 있어도 KMS Key Policy가 정답인 경우. (2) "15분 초과 작업"(시험 기준. 현재 상한은 30분) → Lambda timeout을 상한 넘게 연장(불가능)이 선택지로 등장. (3) "Slack 승인을 시니어 엔지니어만" → Chatbot IAM Role 수정이 선택지로 등장하지만 Chatbot은 사용자별 IAM 매핑 불가. (4) "모든 commit 빌드 + 마지막만 배포" → SUPERSEDED가 선택지로 등장하지만 SUPERSEDED는 이전 commit 빌드를 취소함. 이 트랩을 인식하는 훈련이 필요하다.
 
 > 4종 권한 체인 트러블슈팅 방법론. 순서대로 확인한다. (1) AssumeRole 성공 여부 → CloudTrail에서 "AssumeRole" 이벤트, errorCode 필드 확인. (2) S3 접근 성공 여부 → CloudTrail에서 "GetObject" 이벤트, accessDenied 여부. (3) KMS 복호화 성공 여부 → CloudTrail에서 "Decrypt" 이벤트, 에러 여부. (4) CloudFormation API 호출 성공 여부 → CloudTrail에서 "CreateStack/UpdateStack" 이벤트. 에러가 발생한 단계의 이전 단계까지는 권한이 있다. 이 방법론으로 KMS 문제를 3번에서 정확히 찾을 수 있다. CloudTrail의 `errorCode: AccessDenied`와 `errorMessage: User: ... is not authorized to perform: kms:Decrypt`가 명확한 증거다.
 
@@ -206,7 +206,7 @@ D) StackSet의 MaxConcurrentPercentage가 너무 높아 동시 배포 한도를 
 
 ---
 
-**문제 12.** 한 팀이 "Lambda Invoke Action에서 외부 배포 시스템을 호출하고 완료까지 45분이 걸린다"는 문제에 직면했다. Lambda의 15분 한도를 우회하면서 파이프라인이 45분 완료를 기다리게 하는 방법으로 잘못된 것은?
+**문제 12.** 한 팀이 "Lambda Invoke Action에서 외부 배포 시스템을 호출하고 완료까지 45분이 걸린다"는 문제에 직면했다. Lambda의 실행 시간 한도를 우회하면서 파이프라인이 45분 완료를 기다리게 하는 방법으로 잘못된 것은?
 
 A) Step Functions Action으로 전환 — State Machine 안에서 45분 작업을 처리  
 B) Lambda timeout을 45분으로 설정 후 기존 방식 유지  
@@ -214,7 +214,7 @@ C) Lambda가 즉시 SQS에 작업을 디스패치하고 put_job_success_result�
 D) Lambda가 즉시 Step Functions WaitForTaskToken 실행을 시작하고 put_job_success_result 호출 → 45분 후 외부 시스템이 Step Functions의 SendTaskSuccess 호출  
 
 **정답: B**  
-해설: Lambda의 최대 실행 시간은 15분(900초)이다. 어떤 설정으로도 45분으로 연장할 수 없다. B가 잘못된 설명이다. 나머지는 모두 유효한 우회 방법이다. A(Step Functions)는 45분을 직접 처리할 수 있다. C(비동기 Fire and Forget)는 파이프라인이 완료를 기다리지 않고 성공으로 처리한다. D는 Lambda가 Step Functions를 시작하고, Step Functions WaitForTaskToken으로 45분을 기다리는 고급 패턴이다.
+해설: Lambda 함수의 최대 실행 시간은 현재 30분(1,800초)이다(시험 문항은 옛 값 15분 기준일 수 있다). 일반 Lambda 함수는 설정으로 45분까지 늘릴 수 없다. B가 잘못된 설명이다. 나머지는 모두 유효한 우회 방법이다. A(Step Functions)는 45분을 직접 처리할 수 있다. C(비동기 Fire and Forget)는 파이프라인이 완료를 기다리지 않고 성공으로 처리한다. D는 Lambda가 Step Functions를 시작하고, Step Functions WaitForTaskToken으로 45분을 기다리는 고급 패턴이다.
 
 ---
 
@@ -235,8 +235,8 @@ D) Lambda가 즉시 Step Functions WaitForTaskToken 실행을 시작하고 put_j
 - [ ] CAPABILITY_IAM vs CAPABILITY_NAMED_IAM
 
 ### Action Provider 선택
-- [ ] Lambda: 15분 이하, 단순 로직, put_job_result 필수
-- [ ] Step Functions: 15분 초과, 분기/병렬/재시도, Saga 패턴, WaitForTaskToken
+- [ ] Lambda: 30분(시험 기준 15분) 이하, 단순 로직, put_job_result 필수
+- [ ] Step Functions: 30분(시험 기준 15분) 초과, 분기/병렬/재시도, Saga 패턴, WaitForTaskToken
 - [ ] Manual Approval: SNS → Chatbot → Slack, 기본 타임아웃 7일
 - [ ] EventBridge: 외부 시스템 연동 (PagerDuty, Jira, Datadog)
 - [ ] Custom Provider: Poll 기반, 내부망 시스템 연동

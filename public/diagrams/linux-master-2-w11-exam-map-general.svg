@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t d">
+<title id="t">Exam map part 1</title>
+<desc id="d">The two exams and the topics of weeks one to seven.</desc>
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>.t{fill:#adbac7;font:600 14px system-ui,sans-serif}.m{fill:#768390;font:400 12px system-ui,sans-serif}</style>
+<rect x="1" y="1" width="758" height="338" rx="8" fill="#22272e" stroke="#373e47"/>
+<text class="t" x="20" y="28">Exam structure and where W1-W7 sit</text>
+<rect x="20" y="44" width="340" height="66" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="190" y="66" text-anchor="middle" style="fill:#6cb6ff">1st exam: Linux general</text>
+<text class="m" x="190" y="83" text-anchor="middle">50 questions, 60 min</text>
+<text class="m" x="190" y="99" text-anchor="middle">W1-W3</text>
+<rect x="400" y="44" width="340" height="66" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="570" y="66" text-anchor="middle" style="fill:#8ddb8c">2nd exam: operation + usage</text>
+<text class="m" x="570" y="83" text-anchor="middle">80 questions, 100 min</text>
+<text class="m" x="570" y="99" text-anchor="middle">W4-W7 and W8-W11</text>
+<path d="M360 77L400 77" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#mb)"/>
+<rect x="20" y="124" width="140" height="42" rx="6" fill="#2d333b" stroke="#6cb6ff"/>
+<text class="t" x="90" y="150" text-anchor="middle" style="fill:#6cb6ff">general W1-W3</text>
+<rect x="168" y="124" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="150" text-anchor="middle">kernel, license</text>
+<rect x="361" y="124" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="150" text-anchor="middle">partition, boot</text>
+<rect x="554" y="124" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="150" text-anchor="middle">basic commands</text>
+<rect x="20" y="176" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="202" text-anchor="middle" style="fill:#8ddb8c">permission W4</text>
+<rect x="168" y="176" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="202" text-anchor="middle">octal, umask</text>
+<rect x="361" y="176" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="202" text-anchor="middle">SUID SGID sticky</text>
+<rect x="554" y="176" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="202" text-anchor="middle">mount, df, du</text>
+<rect x="20" y="228" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="254" text-anchor="middle" style="fill:#8ddb8c">shell, vi W5-W6</text>
+<rect x="168" y="228" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="254" text-anchor="middle">env, redirect</text>
+<rect x="361" y="228" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="254" text-anchor="middle">vi, signals</text>
+<rect x="554" y="228" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="254" text-anchor="middle">cron, at</text>
+<rect x="20" y="280" width="140" height="42" rx="6" fill="#2d333b" stroke="#8ddb8c"/>
+<text class="t" x="90" y="306" text-anchor="middle" style="fill:#8ddb8c">pkg, device W7</text>
+<rect x="168" y="280" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="260" y="306" text-anchor="middle">rpm / dpkg</text>
+<rect x="361" y="280" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="453" y="306" text-anchor="middle">tar, source</text>
+<rect x="554" y="280" width="185" height="42" rx="6" fill="#2d333b" stroke="#373e47"/>
+<text class="t" x="646" y="306" text-anchor="middle">/dev, CUPS</text>
+</svg>

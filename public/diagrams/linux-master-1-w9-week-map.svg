@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="lm1w9d5-t lm1w9d5-d">
+<title id="lm1w9d5-t">Week 9 map: one web request across the services</title>
+<desc id="lm1w9d5-d">DHCP gives the PC an address, DNS resolves the name, Nginx receives the request and proxies dynamic work to Apache, while chrony keeps server clocks in sync.</desc>
+<defs><marker id="lm1w9d5-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="36" width="156" height="104" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="98" y="67">1 DHCP</text><text class="m" x="98" y="84">67/68 UDP</text><text class="m" x="98" y="101">dhcpd</text><text class="m" x="98" y="118">IP, gateway, DNS</text>
+<path d="M176 88L206 88" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d5-n)"/>
+<rect x="208" y="36" width="156" height="104" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="286" y="67">2 DNS</text><text class="m" x="286" y="84">53 UDP/TCP</text><text class="m" x="286" y="101">named</text><text class="m" x="286" y="118">name -&gt; IP</text>
+<path d="M364 88L394 88" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d5-n)"/>
+<rect x="396" y="36" width="156" height="104" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="474" y="67">3 Nginx</text><text class="m" x="474" y="84">80/443</text><text class="m" x="474" y="101">nginx</text><text class="m" x="474" y="118">static, proxy</text>
+<path d="M552 88L582 88" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d5-n)"/>
+<rect x="584" y="36" width="156" height="104" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/><text class="t" x="662" y="67">4 Apache</text><text class="m" x="662" y="84">80/443</text><text class="m" x="662" y="101">httpd</text><text class="m" x="662" y="118">dynamic content</text>
+<rect x="208" y="180" width="532" height="48" rx="6" fill="#2d333b" stroke="#768390" stroke-width="1.5"/><text class="t" x="474" y="200">NTP 123 UDP (chronyd)</text><text class="m" x="474" y="217">keeps logs and certificate checks consistent</text>
+<path d="M286 180L286 142" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d5-n)"/>
+<path d="M474 180L474 142" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d5-n)"/>
+<path d="M662 180L662 142" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w9d5-n)"/>
+<text class="m" x="104" y="206">underneath all</text>
+</svg>

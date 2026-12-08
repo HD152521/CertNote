@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="lm1w10d1-t lm1w10d1-d">
+<title id="lm1w10d1-t">Mail path: SMTP to send, POP3 or IMAP to read</title>
+<desc id="lm1w10d1-d">The sender MUA hands mail by SMTP to its MTA, which relays by SMTP to the receiving MTA. The MDA stores it in the mailbox, and the recipient MUA reads it with POP3 or IMAP.</desc>
+<defs><marker id="lm1w10d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="lm1w10d1-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="lm1w10d1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
+<style>
+text{text-anchor:middle}
+.t{fill:#adbac7;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}
+.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}
+</style>
+<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
+<rect x="20" y="40" width="130" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="85" y="64">Sender MUA</text><text class="m" x="85" y="81">mail client</text>
+<rect x="220" y="40" width="130" height="56" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="285" y="64">Sending MTA</text><text class="m" x="285" y="81">Postfix</text>
+<rect x="420" y="40" width="130" height="56" rx="6" fill="#2d333b" stroke="#dcbdfb" stroke-width="1.5"/><text class="t" x="485" y="64">Receiving MTA</text><text class="m" x="485" y="81">Postfix</text>
+<rect x="620" y="40" width="120" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="680" y="64">MDA</text><text class="m" x="680" y="81">local delivery</text>
+<path d="M150 68L218 68" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w10d1-g)"/>
+<text class="t" x="184" y="58" style="fill:#8ddb8c">SMTP</text>
+<text class="m" x="184" y="86">587/25</text>
+<path d="M350 68L418 68" fill="none" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#lm1w10d1-g)"/>
+<text class="t" x="384" y="58" style="fill:#8ddb8c">SMTP</text>
+<text class="m" x="384" y="86">25</text>
+<path d="M550 68L618 68" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w10d1-n)"/>
+<rect x="620" y="160" width="120" height="56" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="680" y="184">Mailbox</text><text class="m" x="680" y="201">Maildir / mbox</text>
+<path d="M680 96L680 158" fill="none" stroke="#768390" stroke-width="1.6" marker-end="url(#lm1w10d1-n)"/>
+<rect x="220" y="160" width="130" height="56" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="285" y="184">Recipient MUA</text><text class="m" x="285" y="201">mail client</text>
+<path d="M620 188L352 188" fill="none" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#lm1w10d1-b)"/>
+<text class="m" x="486" y="178" style="fill:#6cb6ff">POP3 110: download, then delete</text>
+<text class="m" x="486" y="207" style="fill:#6cb6ff">IMAP 143: keep on server, sync</text>
+<text class="m" x="380" y="246">sending pushes with SMTP; reading pulls with POP3 / IMAP</text>
+</svg>

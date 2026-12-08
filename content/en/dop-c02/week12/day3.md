@@ -125,7 +125,7 @@ The three states are the key. **Closed** is normal: calls pass through. When fai
 
 ## Complex Recovery as a Workflow — Step Functions
 
-Simple recovery (quarantine, restart) is fine with a single Lambda, but recovery that intertwines **branching, waiting, retrying, and compensation**, like "RDS failover → wait for failover to complete → invalidate cache → verify health check → report to Slack → create ticket," should not be crammed into one Lambda function. Lambda has a 15-minute maximum, loses intermediate state, and makes you write retry logic yourself. **Step Functions** is the answer.
+Simple recovery (quarantine, restart) is fine with a single Lambda, but recovery that intertwines **branching, waiting, retrying, and compensation**, like "RDS failover → wait for failover to complete → invalidate cache → verify health check → report to Slack → create ticket," should not be crammed into one Lambda function. Lambda has a 30-minute maximum (exam questions may still assume 15), loses intermediate state, and makes you write retry logic yourself. **Step Functions** is the answer.
 
 ```
 [Detect] → [RDS Failover] → [Wait 60s] → [Verify Health]
@@ -221,7 +221,7 @@ D) A Lambda that polls every minute with cron
 
 **Answer: B**
 
-Explanation: Step Functions suits workflows that intertwine branching, waiting, retrying, and compensation: you declaratively attach Retry (backoff) and Catch (compensating transaction) to each step, the service preserves the workflow state, and the execution history is visualized for easy post-incident analysis. This is an implementation of the Saga pattern, which splits a distributed transaction into compensable steps. A single Lambda (A) has the 15-minute limit, state loss, and manual retry logic problems, and waiting with sleep blows up cost and timeouts. An EventBridge chain (C) is poor at expressing branching, waiting, and compensation.
+Explanation: Step Functions suits workflows that intertwine branching, waiting, retrying, and compensation: you declaratively attach Retry (backoff) and Catch (compensating transaction) to each step, the service preserves the workflow state, and the execution history is visualized for easy post-incident analysis. This is an implementation of the Saga pattern, which splits a distributed transaction into compensable steps. A single Lambda (A) has the timeout limit (now 30 minutes; exams may still assume 15), state loss, and manual retry logic problems, and waiting with sleep blows up cost and timeouts. An EventBridge chain (C) is poor at expressing branching, waiting, and compensation.
 
 ---
 

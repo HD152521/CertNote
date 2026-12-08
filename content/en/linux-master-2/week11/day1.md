@@ -37,6 +37,8 @@
 
 ## The Three Types of Clusters
 
+![Structure of HPC, high availability and load balancing clusters](/diagrams/linux-master-2-w11-cluster-types.svg)
+
 | Type | Purpose | Keywords |
 |------|------|-------|
 | **HPC cluster** (High Performance Computing) | **Fast computation** | Parallel processing, supercomputer |

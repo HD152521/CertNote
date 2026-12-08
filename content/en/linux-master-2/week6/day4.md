@@ -116,6 +116,8 @@ MiB Mem :   3736.5 total,   2105.3 free,    820.4 used,    810.8 buff/cache
 
 ### Process State Letters
 
+![Transitions between process states R, S, D, T and Z](/diagrams/linux-master-2-w6-process-states.svg)
+
 | Letter | State |
 |------|------|
 | **`R`** | Running |
