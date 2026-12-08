@@ -42,7 +42,7 @@ For global users, **CloudFront + S3 (SPA static hosting)** is the standard. Clou
 
 | Item | CloudFront Functions | Lambda@Edge |
 |------|---------------------|-------------|
-| **Execution location** | Edge locations (218+) | Regional edge caches (13) |
+| **Execution location** | Edge locations (750+ POPs) | Regional edge caches (15) |
 | **Runtime** | Lightweight JS | Node.js/Python |
 | **Latency** | Under 1 ms | A few ms to tens of ms |
 | **Use** | Header manipulation, redirects, URL rewriting | Heavy logic, external calls, body manipulation |
