@@ -98,6 +98,8 @@ EMP는 이런 레거시 앱에 **호환성 패키지(Compatibility Shim)**를 �
 
 ## Migration Hub: 전사 마이그레이션의 콘트롤 타워
 
+> ⚠️ **제공 현황**: Migration Hub는 2025년 11월 7일부터 신규 고객을 받지 않는다(기존 고객은 계속 사용, AWS는 AWS Transform 안내).
+
 Migration Hub는 마이그레이션 도구가 아니라 **통합 추적 대시보드**다. MGN, DMS, ADS, 파트너 도구들의 진행 상황을 한 콘솔에서 본다.
 
 ### 핵심 기능
@@ -154,6 +156,8 @@ ADS가 기술 인벤토리라면, Migration Evaluator는 재무 인벤토리다.
 - Pricing Calculator: 특정 AWS 구성의 비용을 견적하는 일반 도구
 
 ## Refactor Spaces: Strangler Fig 매니지드 구현
+
+> ⚠️ **제공 현황**: Refactor Spaces는 2025년 11월 7일부터 신규 고객을 받지 않는다(AWS는 AWS Transform 안내).
 
 Refactor Spaces는 모놀리식 앱을 마이크로서비스로 점진적으로 전환하는 Strangler Fig 패턴을 AWS 매니지드 서비스로 제공한다.
 

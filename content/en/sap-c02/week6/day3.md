@@ -183,6 +183,8 @@ The DMS → S3 → Athena pattern. When DMS stores the changes of an operational
 
 ## DMS Fleet Advisor: Auto-Discovery of the DB Portfolio
 
+> ⚠️ **End of support**: AWS ended support for DMS Fleet Advisor on May 20, 2026 (it recommends Migration Evaluator instead). What follows reflects exam concepts.
+
 In a large enterprise, there are cases where they cannot even tell which DBs exist where and how many. DMS Fleet Advisor automatically discovers DB instances on the network and generates migration recommendations.
 
 **How it works**:

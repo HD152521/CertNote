@@ -116,6 +116,8 @@ Outposts에서 생성 가능한 서비스 (부분):
 
 ## Snow Family vs DataSync 심화
 
+> ⚠️ **제공 현황**: Snowcone은 단종(2024-11)됐고 Snowball Edge는 신규 고객에게 제공되지 않는다(2025-11-07부터). 아래는 시험 개념 기준이다.
+
 ### 선택 기준 계산식
 
 ```
@@ -132,7 +134,7 @@ Snow Family 선택 기준:
 
 실전 계산 예시:
   회선 100Mbps × 60% = 60Mbps = 7.5MB/s
-  100TB ÷ 7.5MB/s = 13,653,333초 ≈ 158시간 ≈ 6.6일
+  100TB ÷ 7.5MB/s = 13,653,333초 ≈ 3,793시간 ≈ 158일
   
   회선 1Gbps × 60% = 600Mbps = 75MB/s  
   100TB ÷ 75MB/s = 1,365,333초 ≈ 15.8일
@@ -272,7 +274,7 @@ D) Storage Gateway S3 File + 위성 연결
 
 **정답: B**
 
-해설: 두 요건이 동시에 필요하다: (1) 네트워크 없는 환경의 대용량 데이터 수집, (2) 현장 ML 추론. Snowball Edge Compute Optimized는 28TB 스토리지 + 52 vCPU + 208GB RAM + NVIDIA V100 GPU를 내장해 현장에서 ML 추론을 실행하고 데이터를 수집한 뒤 플랫폼 공급선 편에 AWS로 배송한다. S3-compatible API가 온디바이스에서 동작해 기존 애플리케이션 수정이 최소화된다. Snowcone(C)은 14TB 이하 소규모이므로 250TB 수집에 부적합하다. 위성 인터넷(A, D)는 오프쇼어 플랫폼에서 250TB를 전송하기에 대역폭이 턱없이 부족하다(Starlink 100Mbps × 60% × 전송 시간 = 수 주).
+해설: 두 요건이 동시에 필요하다: (1) 네트워크 없는 환경의 대용량 데이터 수집, (2) 현장 ML 추론. Snowball Edge Compute Optimized는 28TB 스토리지 + 52 vCPU + 208GB RAM + NVIDIA V100 GPU를 내장해 현장에서 ML 추론을 실행하고 데이터를 수집한 뒤 플랫폼 공급선 편에 AWS로 배송한다. S3-compatible API가 온디바이스에서 동작해 기존 애플리케이션 수정이 최소화된다. Snowcone(C)은 14TB 이하 소규모이므로 250TB 수집에 부적합하다. 위성 인터넷(A, D)는 오프쇼어 플랫폼에서 250TB를 전송하기에 대역폭이 턱없이 부족하다(Starlink 100Mbps × 60%로 250TB를 보내면 약 386일, 1년 이상).
 
 ---
 

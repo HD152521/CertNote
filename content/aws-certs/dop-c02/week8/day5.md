@@ -68,14 +68,14 @@ D) 전체를 Terraform으로 마이그레이션 — tfstate 참조로 잠금은 
 
 **문제 4.** 한 회사가 신규 출시된 AWS Bedrock 모델을 CloudFormation에 코드화하려는데 일부 deep feature가 아직 CFN 지원이 안 됨을 확인했다. 그 부분만 Custom Resource Lambda로 처리하려 한다. 운영 안정성을 위해 가장 중요한 설계 요소는?
 
-A) Lambda 메모리 크기를 넉넉히 할당 — 처리 속도에는 영향을 주지만 ResponseURL 응답 누락 시 Stack이 최대 3일 묶이는 핵심 위험과는 무관
+A) Lambda 메모리 크기를 넉넉히 할당 — 처리 속도에는 영향을 주지만 ResponseURL 응답 누락 시 Stack이 최대 1시간 묶이는 핵심 위험과는 무관
 B) Lambda가 모든 분기(Create/Update/Delete + 예외)에서 ResponseURL에 반드시 PUT 응답 + PhysicalResourceId 동일성 키 유지(Update에서 새 ID 반환 시 자동 자원 교체 발생) + 장시간 작업은 CDK Provider framework의 isComplete 패턴으로 Step Functions polling
 C) Lambda 호출 비용 최적화 — 부수적 비용 항목일 뿐 Custom Resource의 응답 프로토콜·PhysicalResourceId 안정성 같은 운영 안정성 요소가 아님
 D) Provider Lambda의 배포 Region 선택 — 자원 위치 결정 요소일 뿐 CFN이 Stack을 멈추거나 자원을 교체하는 실패 모드와 직접 관련이 없음
 
 **정답: B**
 
-해설: Custom Resource 운영의 세 가지 핵심 함정. (1) 응답 누락 시 CFN 1시간(최대 3일) 대기 → Stack 묶임, (2) PhysicalResourceId 변경 시 자동 자원 교체(2020년 핀테크 결제 API key 사고 패턴), (3) Lambda 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음) 회피에 CDK Provider isComplete. 셋 다 시험과 실무에서 반복 출제. AWS는 `cfn-response` Python 모듈과 CDK Provider 사용을 권장 — boilerplate가 위 세 함정을 추상화. 신규 서비스 CFN 시차를 메우는 Custom Resource는 흔한 패턴이라 운영 안정성이 곧 회사 신뢰의 지표.
+해설: Custom Resource 운영의 세 가지 핵심 함정. (1) 응답 누락 시 CFN 최대 1시간 대기 → Stack 묶임, (2) PhysicalResourceId 변경 시 자동 자원 교체(2020년 핀테크 결제 API key 사고 패턴), (3) Lambda 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음) 회피에 CDK Provider isComplete. 셋 다 시험과 실무에서 반복 출제. AWS는 `cfn-response` Python 모듈과 CDK Provider 사용을 권장 — boilerplate가 위 세 함정을 추상화. 신규 서비스 CFN 시차를 메우는 Custom Resource는 흔한 패턴이라 운영 안정성이 곧 회사 신뢰의 지표.
 
 ---
 

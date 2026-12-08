@@ -312,7 +312,7 @@ The first principle of audit log design is *completeness*. In a security inciden
 
 ## Organization Trail: Audit Across Multiple Accounts at Once
 
-If you create an **organization trail** from the AWS Organizations management account (or a delegated administrator), the same trail is automatically applied to *all member accounts* of the organization. A member account administrator can neither view nor turn off this trail (it can be exposed read-only, but cannot be deleted or changed). When a new account joins the organization, it is included automatically.
+If you create an **organization trail** from the AWS Organizations management account (or a delegated administrator), the same trail is automatically applied to *all member accounts* of the organization. Users in member accounts who have CloudTrail permissions can see this trail in the console or with `describe-trails`, but they cannot turn it off, delete it, or change it. When a new account joins the organization, it is included automatically.
 
 ![An organization trail gathers events from every member account into one central S3 bucket, with logs and digests under separate prefixes](/diagrams/en/scs-c03-w7-org-trail-flow.svg)
 

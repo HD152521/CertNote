@@ -239,7 +239,7 @@ MixedInstancesPolicy:
 
 | Type | Placement | Suited workloads |
 |------|------|----------------|
-| Cluster | Same AZ, same rack | HPC, low latency (NIC 25/100/400Gbps EFA) |
+| Cluster | Same AZ, same high-bandwidth network segment | HPC, low latency (NIC 25/100/400Gbps EFA) |
 | Spread | Different racks | Isolation, limit 7/AZ |
 | Partition | Up to 7 partitions | HDFS, Cassandra, Kafka |
 
@@ -315,7 +315,7 @@ C) Partition Placement Group
 D) Multi-AZ ASG
 
 **Answer: B**
-Explanation: Bundle in the same AZ and same rack to minimize latency. EFA (Elastic Fabric Adapter) enables RDMA-level communication via OS bypass. 400Gbps NIC. Same AZ means lower availability (HPC is usually stateless and re-runnable). Trade-off: Spread is limited to 7/AZ for isolation/availability; Partition is for rack-aware distributed systems like HDFS and Cassandra.
+Explanation: Pack instances into the same high-bandwidth network segment of one AZ to minimize latency (not confined to a single rack). EFA (Elastic Fabric Adapter) enables RDMA-level communication via OS bypass. 400Gbps NIC. Same AZ means lower availability (HPC is usually stateless and re-runnable). Trade-off: Spread is limited to 7/AZ for isolation/availability; Partition is for rack-aware distributed systems like HDFS and Cassandra.
 
 ---
 

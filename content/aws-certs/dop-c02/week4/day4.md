@@ -59,7 +59,7 @@ aws ecs update-service \
 
 ---
 
-## ECS Blue/Green 배포 흐름: 7단계 이해
+## ECS Blue/Green 배포 흐름: 단계별 이해
 
 ```
 ECS Blue/Green with CodeDeploy
@@ -69,33 +69,36 @@ ECS Blue/Green with CodeDeploy
 ALB Production Listener (443) → TG-Blue (Task Set 1, 현재 버전) [100%]
 ALB Test Listener (8443, 선택) → TG-Green (미연결)
 
-Step 1: CreateDeployment (CodeDeploy가 Green Task Set 생성)
+Step 1: BeforeInstall Hook (선택)
+  → CreateDeployment 직후, Green Task Set을 만들기 전 사전 준비
+
+Step 2: Install — Green Task Set 생성
   → 새 Task Definition 기반으로 Green Task Set 생성
   → Task들이 TG-Green에 등록
-  → Health Check 통과 대기 (실패 시 즉시 실패 처리)
+  → Health Check 통과 대기 (실패 시 실패 처리)
 
-Step 2: BeforeInstall Hook (선택)
-  → Green Task Set 생성 전 사전 준비
+Step 3: AfterInstall Hook (선택)
+  → Green Task Set 생성 후, 테스트 트래픽을 받기 전 검증
 
-Step 3: AfterAllowTestTraffic Hook (Test Listener 연결 후)
+Step 4: AfterAllowTestTraffic Hook (Test Listener 연결 후)
   → ALB Test Listener (8443) → TG-Green 연결
   → Hook Lambda가 8443 포트로 새 버전 직접 테스트
   → 성공/실패 보고
 
-Step 4: BeforeAllowTraffic Hook
+Step 5: BeforeAllowTraffic Hook
   → Production 트래픽 시프트 직전 최종 검증
 
-Step 5: Production 트래픽 시프트
+Step 6: Production 트래픽 시프트
   → ALB Production Listener: TG-Blue(90%) + TG-Green(10%)  [Canary]
   → 알람 모니터링 → TG-Green(100%)
 
-Step 6: AfterAllowTraffic Hook
+Step 7: AfterAllowTraffic Hook
   → 시프트 완료 후 통합 검증
 
-Step 7: Termination Wait Time (기본 1시간)
+Step 8: Termination Wait Time (기본 1시간)
   → Blue Task Set 보존 → 이 기간 내 즉시 롤백 가능
 
-Step 8: Blue Task Set 종료
+Step 9: Blue Task Set 종료
 ```
 
 ![ALB 프로덕션·테스트 리스너와 Blue·Green 타깃 그룹, Hook 순서로 보는 ECS Blue/Green 배포](/diagrams/dop-c02-w4-ecs-bluegreen-flow.svg)

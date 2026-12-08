@@ -14,7 +14,7 @@ To diagnose latency, first draw where a request travels. CloudWatch metrics corr
 
 ```text
  [Client]
-      │  ①  Network · front end (API Gateway / Lambda)   ← not visible in CloudWatch → X-Ray
+      │  ①  Network · front end (API Gateway / Lambda)   ← outside endpoint metrics (own metrics, X-Ray)
       ▼
  ┌───────────────────────────────────────────┐
  │  SageMaker endpoint                          │

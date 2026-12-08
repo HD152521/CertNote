@@ -117,7 +117,7 @@ AWS는 이 제한을 우회하기 위해 **Alias 레코드**를 만들었다. Al
 | TTL | AWS가 자동 관리 | 사용자 설정 |
 | Health Check 평가 | ✅ EvaluateTargetHealth | ❌ |
 
-`EvaluateTargetHealth=true`로 설정하면 ALB나 CloudFront가 비정상일 때 Alias가 자동으로 그 레코드를 건너뛴다. Failover 정책과 함께 쓰면 ALB 레벨 장애도 Route 53이 감지할 수 있다.
+`EvaluateTargetHealth=true`로 설정하면 ALB 같은 대상이 비정상일 때 Alias가 자동으로 그 레코드를 건너뛴다. 단, CloudFront 배포를 가리키는 Alias에는 true로 설정할 수 없다. Failover 정책과 함께 쓰면 ALB 레벨 장애도 Route 53이 감지할 수 있다.
 
 RFC 2181에서 DNS는 CNAME이 있는 레코드에 다른 레코드를 추가하는 것을 금지한다("CNAME and other data"). Zone Apex에는 반드시 NS와 SOA가 있어야 하므로 CNAME을 apex에 두면 그 도메인 전체가 broken이 된다. AWS Alias는 이것을 내부적으로 A 레코드처럼 처리해 표준 위반 없이 apex에서 ALB를 가리킬 수 있다.
 

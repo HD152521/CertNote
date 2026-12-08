@@ -47,16 +47,20 @@ Slack에서 직접 AWS 명령을 실행할 수 있다는 점이 ChatOps의 양�
 
 명령이 모든 채널 멤버에게 보이므로 **감사가 자동**으로 되고 동료 검토(peer review)가 즉석에서 일어나지만, 동시에 누군가 실수로 `@aws ec2 terminate-instances`를 칠 위험도 생긴다.
 
-> ⚠️ **함정**: Chatbot 명령의 실제 권한은 **두 IAM 레이어의 교집합**으로 결정된다 — 채널 구성의 IAM Role과, 추가로 설정하는 **Guardrail Policy**(채널 가드레일)다. Guardrail은 명시적 Deny로 작동해, IAM Role이 아무리 넓어도 가드레일이 막은 것은 못 한다. 그래서 "Role은 운영 편의상 넓게, Guardrail로 위험 동작만 Deny"가 정석이다. 흔한 실수는 Role만 좁히려다 운영에 필요한 read 권한까지 막거나, 반대로 Guardrail 없이 Role만 믿어 위험 명령을 열어두는 것이다.
+> ⚠️ **함정**: Chatbot 명령의 실제 권한은 **두 IAM 레이어의 교집합**으로 결정된다 — 채널 구성의 IAM Role과, 추가로 설정하는 **Guardrail Policy**(채널 가드레일)다. Guardrail은 권한을 주지 않고 상한만 정하므로, IAM Role이 아무리 넓어도 가드레일이 허용하지 않은 것(명시적 Deny 포함)은 못 한다. 그래서 "Role은 운영 편의상 넓게, Guardrail로 위험 동작만 Deny"가 정석이다. 흔한 실수는 Role만 좁히려다 운영에 필요한 read 권한까지 막거나, 반대로 Guardrail 없이 Role만 믿어 위험 명령을 열어두는 것이다.
 
 ## Guardrail Policy — Slack에서 prod를 지우지 못하게
 
-채팅창은 오타와 충동이 위험해지는 공간이다. **Guardrail Policy**는 Chatbot 채널에 거는 명시적 Deny 정책으로, IAM Role의 권한과 무관하게 위험 명령을 봉쇄한다.
+채팅창은 오타와 충동이 위험해지는 공간이다. **Guardrail Policy**는 Chatbot 채널에서 쓸 수 있는 권한의 상한을 정하는 정책으로, IAM Role의 권한이 넓어도 위험 명령을 봉쇄한다. 실제 권한은 역할과의 교집합이라 Deny만 적으면 모든 명령이 막힌다. 그래서 허용 범위(Allow)를 두고 그 위에 위험 동작을 Deny 한다.
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [{
+    "Effect": "Allow",
+    "Action": "*",
+    "Resource": "*"
+  }, {
     "Effect": "Deny",
     "Action": [
       "ec2:TerminateInstances", "ec2:Delete*",
@@ -70,7 +74,7 @@ Slack에서 직접 AWS 명령을 실행할 수 있다는 점이 ChatOps의 양�
 
 설계 원칙은 **읽기는 자유, 쓰기는 파이프라인으로**다. Slack에서 직접 하는 명령은 진단(describe·list·get)에 한정하고, 실제 변경(배포·삭제·설정 변경)은 승인 게이트가 있는 CodePipeline이나 SSM Automation Runbook을 거치게 한다. 이는 인간이 직접 손대는 비가역 동작의 blast radius를 최소화하는, Day 3에서 본 "되돌릴 수 없는 동작은 게이트 뒤에" 원칙의 ChatOps 버전이다.
 
-> Guardrail Policy는 AWS IAM의 **명시적 Deny 우선**(explicit deny always wins) 평가 모델을 활용한 것이다. IAM 권한 평가는 "명시적 Deny가 하나라도 있으면 무조건 거부, 없으면 명시적 Allow를 찾고, 그것도 없으면 묵시적 거부"로 작동한다. 이 구조 덕에 Guardrail의 Deny는 그 위의 어떤 Allow보다도 우선한다 — Organizations의 **SCP**(Service Control Policy)가 계정 전체에 거는 가드레일과 정확히 같은 메커니즘이다. 두 경우 모두 "권한 부여(grant)가 아니라 권한 천장(ceiling)을 정의한다"는 것이 핵심이다. 즉 Guardrail은 무엇을 허용하는 게 아니라, 무엇은 절대 안 되는지를 정의하는 **최대 권한 경계**(permissions boundary)의 한 형태다.
+> Guardrail Policy의 Deny에는 AWS IAM의 **명시적 Deny 우선**(explicit deny always wins) 평가 모델이 그대로 적용된다. IAM 권한 평가는 "명시적 Deny가 하나라도 있으면 무조건 거부, 없으면 명시적 Allow를 찾고, 그것도 없으면 묵시적 거부"로 작동한다. 이 구조 덕에 Guardrail의 Deny는 그 위의 어떤 Allow보다도 우선한다 — Organizations의 **SCP**(Service Control Policy)가 계정 전체에 거는 가드레일과 정확히 같은 메커니즘이다. 두 경우 모두 "권한 부여(grant)가 아니라 권한 천장(ceiling)을 정의한다"는 것이 핵심이다. 즉 Guardrail은 그 자체로 권한을 주지 않고, 역할이 허용해도 가드레일 범위 밖이면 거부되는 **최대 권한 경계**(permissions boundary)의 한 형태다.
 
 ## CodeStar Notifications — 파이프라인 알림의 표준 경로
 
@@ -167,7 +171,7 @@ Chatbot은 SNS 메시지가 특정 스키마를 따르면 단순 텍스트가 �
 
 ## 정리
 
-오늘 본 그림은 다섯 가지다. 첫째, **ChatOps는 명령·알림·논의·문서를 한 채널에 모아 단일 진실 공간**을 만들어, 대응자 간 공유 인식을 직렬화하고 협응 비용·컨텍스트 스위칭을 줄인다(GitHub Hubot 시초, 분산 합의의 공유 로그 사상). 둘째, **AWS Chatbot은 SNS-채널 다리**이며, 명령 권한은 IAM Role과 Guardrail Policy(명시적 Deny 우선)의 교집합으로 결정돼 "읽기는 자유, 쓰기는 파이프라인으로"가 정석이다. 셋째, **CodeStar Notifications가 Pipeline/Build/Deploy 알림의 표준 경로**(과도한 글루 코드 불필요)다. 넷째, **Incident Manager는 ICS(사건 지휘 체계)를 코드화**해 Response Plan·Engagement·Escalation·Timeline·PIR로 비상 대응을 자동화하고, 외부 SaaS는 SNS/API Destination으로 통합한다. 다섯째, **비난 없는 포스트모템**은 안전 문화(스위스 치즈 모델·Just Culture)의 핵심으로, 도구가 모은 데이터를 학습으로 전환해 장기 MTTR을 줄인다.
+오늘 본 그림은 다섯 가지다. 첫째, **ChatOps는 명령·알림·논의·문서를 한 채널에 모아 단일 진실 공간**을 만들어, 대응자 간 공유 인식을 직렬화하고 협응 비용·컨텍스트 스위칭을 줄인다(GitHub Hubot 시초, 분산 합의의 공유 로그 사상). 둘째, **AWS Chatbot은 SNS-채널 다리**이며, 명령 권한은 IAM Role과 Guardrail Policy(권한 상한)의 교집합으로 결정돼 "읽기는 자유, 쓰기는 파이프라인으로"가 정석이다. 셋째, **CodeStar Notifications가 Pipeline/Build/Deploy 알림의 표준 경로**(과도한 글루 코드 불필요)다. 넷째, **Incident Manager는 ICS(사건 지휘 체계)를 코드화**해 Response Plan·Engagement·Escalation·Timeline·PIR로 비상 대응을 자동화하고, 외부 SaaS는 SNS/API Destination으로 통합한다. 다섯째, **비난 없는 포스트모템**은 안전 문화(스위스 치즈 모델·Just Culture)의 핵심으로, 도구가 모은 데이터를 학습으로 전환해 장기 MTTR을 줄인다.
 
 다음 글에서는 Week 12 전체 — EventBridge·SSM Automation·Auto-healing·ChatOps·Incident Manager를 하나의 인시던트 자동화 파이프라인으로 엮어, 실전 시나리오로 통합 점검한다.
 
@@ -203,7 +207,7 @@ D) 명령 실행 기능을 비활성화하고 알림만 받는다
 
 **정답: B**
 
-해설: Chatbot 명령의 실제 권한은 IAM Role과 Guardrail Policy의 교집합이다. Guardrail은 명시적 Deny로 작동해(IAM의 explicit-deny-always-wins 평가 모델), Role이 아무리 넓어도 가드레일이 막은 것은 못 한다. 그래서 "Role은 운영 편의상 넓게, Guardrail로 위험 동작만 Deny"가 정석이며, 이는 Organizations SCP와 같은 권한 천장(ceiling) 메커니즘이다. Role을 read-only로 좁히면(A) 운영에 필요한 권한까지 잃고, 명령 비활성화(D)는 ChatOps 이점을 버린다. 채널 비공개(C)는 권한과 무관하다.
+해설: Chatbot 명령의 실제 권한은 IAM Role과 Guardrail Policy의 교집합이다. Guardrail은 권한의 상한이고 그 안의 명시적 Deny는 항상 이기므로(explicit deny always wins), Role이 아무리 넓어도 가드레일이 막은 것은 못 한다. 그래서 "Role은 운영 편의상 넓게, Guardrail로 위험 동작만 Deny"가 정석이며, 이는 Organizations SCP와 같은 권한 천장(ceiling) 메커니즘이다. Role을 read-only로 좁히면(A) 운영에 필요한 권한까지 잃고, 명령 비활성화(D)는 ChatOps 이점을 버린다. 채널 비공개(C)는 권한과 무관하다.
 
 ---
 

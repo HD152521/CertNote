@@ -31,7 +31,7 @@ Even existing backups won't protect if someone (malicious insider, ransomware, a
 
 | Mode | Changeable After Lock | Use Case |
 |------|----------------------|----------|
-| **Governance** | Yes, if admin has IAM permissions (`backup:DeleteRecoveryPoint` etc.) | Internal governance, accident prevention |
+| **Governance** | An admin with the IAM permission (`backup:DeleteBackupVaultLockConfiguration`) can remove the lock (then delete) | Internal governance, accident prevention |
 | **Compliance** | No—**even AWS root cannot** change/delete after lock confirmation, immutable until retention ends | SEC, FINRA, HIPAA regulatory WORM |
 
 Key is **Compliance mode's irreversibility**. Compliance Lock has `changeable-for-days` grace period; during it, settings can adjust/cancel, but once grace expires and lock confirms, **absolutely no one—not AWS headquarters root, not support—can delete backups or reduce retention**. This immutability itself becomes regulatory compliance evidence.

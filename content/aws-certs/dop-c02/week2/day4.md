@@ -41,7 +41,7 @@
 | **CodeGuru Security** | PR/Build 시 | 다언어 보안 패턴 | Finding (CWE/CVSS 매핑) | ❌ (외부 게이트 필요) |
 | **CodeGuru Profiler** | 런타임 | Java/Python/Node 프로세스 | Flame graph, 비용 최적화 권고 | ❌ (관찰성) |
 
-> Reviewer와 Security는 2024년부터 통합 강화. Security가 Bedrock LLM 기반으로 더 빠르게 발전. CodeGuru Reviewer Java/Python 분석은 2025년 6월 종료 예정 → CodeGuru Security와 Amazon Q Developer가 후속.
+> ⚠️ **서비스 상태**: CodeGuru Security는 2025년 11월 20일에 지원이 종료됐고, CodeGuru Reviewer는 2025년 11월 7일부터 새 저장소 연결을 만들 수 없다(기존 연결만 동작). 새 파이프라인에는 Amazon Q Developer 코드 리뷰나 Amazon Inspector Code Security를 쓴다. 아래의 두 서비스 설명은 기존 연결을 운영하거나 이 서비스가 나오는 지문을 읽기 위한 것이다.
 
 **저장소 연결 방법:**
 - CodeCommit / GitHub / GitLab / Bitbucket / S3 저장소를 **Associate** API로 등록
@@ -75,8 +75,8 @@ aws signer put-signing-profile \
 
 **Lambda Code Signing Config:**
 - `UntrustedArtifactOnDeployment`: `Warn` 또는 `Enforce`
-- `Enforce`: 서명되지 않거나 신뢰하지 않은 Profile로 서명된 코드는 배포 거부 (CodeSigningConfigNotFoundException)
-- `Warn`: 경고만 CloudWatch Logs에 기록, 배포는 진행
+- `Enforce`: 서명되지 않거나 신뢰하지 않은 Profile로 서명된 코드는 배포 거부 (CodeVerificationFailedException)
+- `Warn`(기본값): 경고만 남기고(CloudWatch 지표 `SignatureValidationErrors`, CloudTrail 기록) 배포는 진행. 단, 무결성 검사 실패는 `Warn`이어도 차단된다(InvalidCodeSignatureException)
 
 > ⚠️ **함정**: `Warn` 모드를 "테스트용"으로 켜놓고 prod에 그대로 두는 사고가 흔하다. Capital One 사후 분석에서도 "보안 도구는 있었지만 차단 모드가 아니었다"는 패턴이 반복적으로 등장. 시험에서 "서명 검증 강제"가 키워드면 반드시 Enforce.
 
@@ -211,11 +211,11 @@ Developer → CodeBuild 빌드 → S3에 zip 업로드
                                 |
                                 v
                   Lambda가 Signing Profile 검증
-                  Untrusted → CodeSigningConfigNotFoundException
+                  Untrusted → CodeVerificationFailedException
                   Trusted   → 정상 배포
 ```
 
-> ⚠️ **함정**: `UntrustedArtifactOnDeployment=Warn`은 CloudWatch Logs에 경고만 남기고 배포는 진행한다. 실제 배포 차단은 `Enforce`다. 시험에서 "강제(strict)"가 키워드면 Enforce.
+> ⚠️ **함정**: `UntrustedArtifactOnDeployment=Warn`은 경고(CloudWatch 지표·CloudTrail)만 남기고 배포는 진행한다. 실제 배포 차단은 `Enforce`다. 시험에서 "강제(strict)"가 키워드면 Enforce.
 
 ![빌드한 zip 을 AWS Signer 서명 작업으로 서명하고, Code Signing Config 가 걸린 Lambda 배포에서 서명을 검증해 Enforce 면 배포를 거부하고 Warn 이면 로그만 남기는 흐름](/diagrams/dop-c02-w2-lambda-code-signing.svg)
 
@@ -244,7 +244,7 @@ EKS에서 이미지 정책 강제는 **`ratify` admission webhook**(AWS Signer) 
 - 라인 수 기준 과금 (월별, 100K LOC 기준 $30 + 추가 라인당)
 - Bedrock 기반 LLM 추가 인사이트 (2024+)
 - 빌드 차단 안 함 — PR 코멘트만. 강제하려면 ① Approval Rule + 봇 검사 ② CodeBuild status check
-- **한계**: Java/Python 외 언어는 CodeGuru Security로 (TypeScript, JavaScript, C#, Go, Ruby 지원)
+- **한계**: Java/Python만 지원하고 새 저장소 연결도 막혔다. 새로 구성한다면 Amazon Q Developer 코드 리뷰나 Inspector Code Security를 쓴다
 
 ### Inspector vs Trivy vs Snyk
 
@@ -253,9 +253,9 @@ EKS에서 이미지 정책 강제는 **`ratify` admission webhook**(AWS Signer) 
 | **Inspector** | ECR/EC2/Lambda 네이티브, Security Hub 자동, 24h 재스캔 | 가장 강함 | 자원 단위 |
 | **Trivy** | OSS 무료, IaC/SBOM/이미지 다목적, 빠름 | CodeBuild 실행 | 무료 |
 | **Snyk** | 개발자 친화 UX, IDE 통합, 자동 fix PR | 외부 SaaS, AWS Marketplace | 라이선스 |
-| **CodeGuru Security** | LLM 기반 코드 분석, 다언어 | 네이티브 | 라인 단위 |
+| **CodeGuru Security** (2025-11-20 지원 종료) | LLM 기반 코드 분석, 다언어 | 네이티브 | 라인 단위 |
 
-조합 패턴: PR 단계 CodeGuru Security(SAST) + Build 단계 Trivy(이미지) + ECR push Inspector + Runtime GuardDuty.
+조합 패턴: PR 단계 Amazon Q Developer 코드 리뷰(SAST) + Build 단계 Trivy(이미지) + ECR push Inspector + Runtime GuardDuty.
 
 ### 관련 서비스 Cross-Reference
 
@@ -364,8 +364,8 @@ aws lambda put-function-code-signing-config \
 
 **서명되지 않은 코드 배포 시도 시 (Enforce 모드):**
 ```
-An error occurred (CodeSigningConfigNotFoundException) when calling UpdateFunctionCode:
-  Code signing config not found, or artifact is not signed by trusted publisher
+An error occurred (CodeVerificationFailedException) when calling UpdateFunctionCode:
+  (서명 검증 실패 — Enforce 정책이 배포를 차단)
 ```
 
 ### CodeBuild에서 Trivy + SBOM 통합 예시
@@ -404,19 +404,19 @@ C) Inspector — PR의 코드 변경에서 CVE와 의존성 취약점을 정적 
 D) GuardDuty — 커밋 이벤트를 받아 악성 코드 패턴을 위협 탐지로 분석
 
 **정답: B**
-해설: Profiler는 런타임 성능, Inspector는 의존성·이미지·OS, GuardDuty는 런타임 위협. PR 단계 코드 분석은 Reviewer(품질) + Security(보안). 둘 다 같은 Associate API로 저장소를 등록하고 PR 시 자동 분석.
+해설: Profiler는 런타임 성능, Inspector는 의존성·이미지·OS, GuardDuty는 런타임 위협. PR 단계 코드 분석은 Reviewer(품질) + Security(보안). 둘 다 같은 Associate API로 저장소를 등록하고 PR 시 자동 분석. 단, 지금은 CodeGuru Security가 지원 종료됐고 Reviewer는 새 저장소 연결을 받지 않으므로, 실제 새 구성에는 Amazon Q Developer 코드 리뷰를 쓴다.
 
 ---
 
 **문제 2.** Lambda 배포에 서명 검증을 강제하려면 어떤 설정이 필요한가?
 
-A) `UntrustedArtifactOnDeployment=Warn` — 미신뢰 코드 배포 시 CloudWatch Logs에 경고 기록
+A) `UntrustedArtifactOnDeployment=Warn` — 미신뢰 코드 배포 시 경고 기록
 B) `UntrustedArtifactOnDeployment=Enforce`
 C) 서명 검증 로직을 담은 Lambda Layer를 추가해 런타임에 무결성 확인
 D) Provisioned Concurrency를 활성화해 서명된 버전만 미리 초기화되게 고정
 
 **정답: B**
-해설: Warn은 경고만 CloudWatch Logs에 남기고 배포는 진행, Enforce가 실제 차단(CodeSigningConfigNotFoundException). 시험에서 "강제"·"strict"·"reject untrusted code" 키워드는 Enforce.
+해설: Warn은 경고만 남기고 배포는 진행, Enforce가 실제 차단(CodeVerificationFailedException). 시험에서 "강제"·"strict"·"reject untrusted code" 키워드는 Enforce.
 
 ---
 

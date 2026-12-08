@@ -16,7 +16,7 @@ The core of S3 cost is a structure that trades storage unit price against retrie
 | One Zone-IA | 30 days | Per GB | **Single AZ** | Regenerable data |
 | Glacier Instant Retrieval | 90 days | Per GB (instant) | Multi-AZ | Once a quarter, needed instantly |
 | Glacier Flexible Retrieval | 90 days | Per GB (minutes to hours) | Multi-AZ | Once a year, waiting OK |
-| Glacier Deep Archive | 180 days | Per GB (12+ hours) | Multi-AZ | Long-term regulatory retention |
+| Glacier Deep Archive | 180 days | Per GB (Standard within 12 h · Bulk within 48 h) | Multi-AZ | Long-term regulatory retention |
 
 The most important trap is the **minimum storage duration**. If you put an object in Standard-IA and delete it after 10 days, you pay for 30 days of storage (an early deletion charge). So moving short-lived, frequently changing data to IA is actually a loss.
 

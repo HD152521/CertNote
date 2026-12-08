@@ -241,6 +241,8 @@ JONES      RESEARCH                4
 
 An EQUI join throws away DEPT 40, which has no match. To keep every row of one table even without a match, you use an outer join. In Oracle's notation, you attach **`(+)` to the column on the side that will be filled with NULL because it has no match**.
 
+![EQUI join drops department 40, while the Oracle (+) outer join keeps it with a NULL employee name](/diagrams/en/sqld-w4-outer-join.svg)
+
 ```sql
 SELECT D.DEPTNO, D.DNAME, E.ENAME
 FROM EMP E, DEPT D

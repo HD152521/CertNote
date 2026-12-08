@@ -182,11 +182,11 @@ ECR ────[manifest + index]────► Task 즉시 실행
 
 ![이미지 전체를 받는 기존 Pull과 필요한 파일만 가져오는 SOCI 지연 로딩의 비교](/diagrams/sap-c02-w7-fargate-soci-pull.svg)
 
-SOCI는 ECR이 별도 인덱스를 미리 만들어두는 방식이라 사용자 측 변경이 거의 없다. Fargate Task Definition에서 자동 적용된다.
+SOCI 인덱스는 ECR이 알아서 만들어 주지 않는다. `soci-snapshotter` CLI나 CloudFormation SOCI Index Builder로 생성해 이미지와 같은 ECR 리포지토리에 저장해야 한다(Index Manifest v2는 생성 후 이미지 재푸시 필요). 인덱스가 있으면 Fargate(Linux 플랫폼 1.4.0)가 자동으로 감지하므로 Task Definition에는 별도 설정이 없다.
 
 SOCI의 lazy loading 발상은 **demand paging**(OS 가상 메모리)에서 왔다. OS는 프로세스 메모리 전체를 한 번에 로드하지 않고 페이지 폴트가 날 때만 가져온다. 컨테이너 이미지의 파일 시스템도 마찬가지로 실제 읽히는 파일이 전체의 일부일 뿐이라는 관찰에서 출발했다. 학술적으로는 ATC 2016의 "Slacker: Fast Distribution with Lazy Docker Containers" 논문이 같은 발상을 먼저 제안했고, SOCI는 이걸 OCI 표준 위에 구현한 셈이다.
 
-> ⚠️ **함정**: SOCI는 큰 이미지일수록 효과가 크고, 작은 이미지(100MB 이하)에서는 인덱스 오버헤드가 더 크다. "모든 이미지에 SOCI를 켜라"는 보기는 오답이다. 작은 이미지는 그냥 받는 게 빠르다.
+> ⚠️ **함정**: SOCI는 큰 이미지일수록 효과가 크고, 작은 이미지는 단축 효과를 보기 어렵다(AWS는 압축 크기 250MiB를 넘는 이미지에 권장). "모든 이미지에 SOCI를 켜라"는 보기는 오답이다. 작은 이미지는 그냥 받는 게 빠르다.
 
 ## Lambda vs Fargate vs EC2의 비용 분기점
 

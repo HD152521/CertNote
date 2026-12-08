@@ -96,9 +96,9 @@ The evaluation rule is **"M out of N"**. This config says "if 2 out of the last 
 
 | Value | Meaning | Use Case |
 |-------|---------|----------|
-| `notBreaching` (default) | No data = normal | Sparse metrics (rare events) |
+| `notBreaching` | No data = normal | Sparse metrics (rare events) |
 | `breaching` | No data = breach | "Heartbeat gone = disaster" |
-| `missing` | Excluded from evaluation | Withhold judgment |
+| `missing` (default) | Left as missing (INSUFFICIENT_DATA if the whole evaluation range is empty) | Withhold judgment |
 | `ignore` | Keep current state | Prevent state flapping |
 
 > 💡 **Related Theory**: Alarm "M out of N" + missing data handling is like signal processing's **debouncing/hysteresis**. An electric switch, if it receives noisy bounce signals from contact chatter, will toggle on/off dozens of times, so we apply debounce to accept only states stable for a time. Alarm's `datapoints-to-alarm` is temporal debounce; comparison operator + separate OK threshold is hysteresis. Statistically: balancing false positives (Type I error) and false negatives (Type II error). Too sensitive = noise, too dull = missed anomalies. Good alarm design picks the right point on that spectrum for your SLO.

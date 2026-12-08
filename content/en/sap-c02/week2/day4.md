@@ -18,7 +18,7 @@ Today we cover the structure of IAM Identity Center, how Permission Sets work, a
 
 SSO started in the 1990s with SAML (Security Assertion Markup Language). SAML 2.0 became an OASIS standard in 2005; it exchanges XML-based assertions so that a single login gives access to multiple services. In the 2010s, OIDC (OpenID Connect, JWT-based) and OAuth 2.0 rose because they are friendly to mobile and SPAs. IDC supports both SAML 2.0 and OIDC, so it is compatible with the IdP ecosystems on both sides. SCIM (RFC 7644, 2015) is the standard for automatic user and group synchronization, and it is the mechanism by which IDC automatically reflects user changes from an external IdP.
 
-In the earlier AWS SSO days, IDC used some features of **AWS Managed Microsoft AD**, but after the 2022 rebrand it was separated onto its own backend. Internally it works as (1) a Cognito User Pool variant, (2) a wrapper around the STS AssumeRole API, and (3) a Permission Set abstraction layer. When a Permission Set is attached, the backend automatically creates an `AWSReservedSSO_<PermissionSet>_<random>` IAM Role in each member account, and when a user selects an account in the SSO portal, they AssumeRole that Role.
+In the earlier AWS SSO days, IDC used some features of **AWS Managed Microsoft AD**, but after the 2022 rebrand it was separated onto its own backend. Account access works through the Permission Set abstraction and temporary STS credentials. When a Permission Set is attached, the backend automatically creates an `AWSReservedSSO_<PermissionSet>_<random>` IAM Role in each member account, The Role's trust policy trusts the SAML provider that IDC creates, and when a user selects an account in the SSO portal, temporary credentials for that Role are issued through SAML federation (not by calling `sts:AssumeRole` directly).
 
 ## Core Components
 
@@ -72,13 +72,13 @@ Okta user (developers group)
 IDC portal (https://d-xxxx.awsapps.com/start)
    │
    ▼  Choose account + Permission Set
-sts:AssumeRole (automatic) → the IAM Role in that account
+SAML federation (automatic) → temporary credentials for the IAM Role in that account
    │
    ▼
-Use the console or CLI (automatically renewed when the session expires)
+Use the console or CLI (CLI v2 SSO profiles refresh credentials automatically while the portal session is active)
 ```
 
-![Flow from an Okta user picking an account and Permission Set in the IDC portal to an automatic sts:AssumeRole and console or CLI access](/diagrams/en/sap-c02-w2-idc-user-account-flow.svg)
+![Flow from an Okta user picking an account and Permission Set in the IDC portal to automatically issued temporary credentials for that Role and console or CLI access](/diagrams/en/sap-c02-w2-idc-user-account-flow.svg)
 
 ## External IdP Integration
 
@@ -152,7 +152,7 @@ ABAC (Attribute-Based Access Control) is a model formalized in NIST SP 800-162 (
 |---|-----|---------|
 | Target | **Employees and administrators** (console, CLI) | **Customer users** (app sign-up) |
 | Used for | Multi-account SSO | Social login, app authentication |
-| Authentication flow | SAML/OIDC + STS AssumeRole | OAuth 2.0 + JWT |
+| Authentication flow | SAML 2.0 federation + temporary STS credentials | OAuth 2.0 + JWT |
 | Price | Free | $0.0055 per user per month |
 | Key features | Permission Sets, multiple AWS accounts | User Pool, Identity Pool, Social Login |
 
@@ -423,7 +423,7 @@ C) Resource Policy updated
 D) SCP created
 
 **Answer: B**
-Explanation: IDC backend auto-creates IAM Role. User selecting account in SSO portal = AssumeRole-ing that Role. Role name format: `AWSReservedSSO_<PermissionSet>_<random>`.
+Explanation: IDC backend auto-creates IAM Role. Selecting an account in the SSO portal gives the user temporary credentials for that Role. Role name format: `AWSReservedSSO_<PermissionSet>_<random>`.
 
 ---
 

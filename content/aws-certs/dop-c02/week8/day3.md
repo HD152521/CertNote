@@ -74,7 +74,7 @@ def handler(event, context):
     urllib.request.urlopen(req)
 ```
 
-> ⚠️ **함정**: Lambda가 어떤 예외에도 응답을 보내지 못하면 CFN은 **기본 1시간**(설정으로 최대 3일까지) 동안 대기한다. 그 동안 스택 전체가 `CREATE_IN_PROGRESS` 또는 `UPDATE_IN_PROGRESS` 상태로 묶이고, 다른 변경도 막힌다. 그래서 모든 Custom Resource Lambda는 **반드시 try/finally로 응답을 보장**해야 한다. AWS 공식 가이드는 `cfn-response` Python 모듈 또는 `aws-cdk-lib`의 Provider framework 사용을 권장하는데, 둘 다 응답 누락을 방지하는 boilerplate를 추상화한다.
+> ⚠️ **함정**: Lambda가 어떤 예외에도 응답을 보내지 못하면 CFN은 **최대 1시간** 동안 대기한다(`ServiceTimeout`은 1~3600초이고 기본값이 상한인 3600초라, 줄일 수만 있다). 그 동안 스택 전체가 `CREATE_IN_PROGRESS` 또는 `UPDATE_IN_PROGRESS` 상태로 묶이고, 다른 변경도 막힌다. 그래서 모든 Custom Resource Lambda는 **반드시 try/finally로 응답을 보장**해야 한다. AWS 공식 가이드는 `cfn-response` Python 모듈 또는 `aws-cdk-lib`의 Provider framework 사용을 권장하는데, 둘 다 응답 누락을 방지하는 boilerplate를 추상화한다.
 
 ![CloudFormation이 Lambda를 이벤트로 호출하고, Lambda는 return 값이 아니라 사전 서명된 S3 ResponseURL에 결과를 PUT하며, CloudFormation은 그 URL을 polling해 결과를 받는다](/diagrams/dop-c02-w8-custom-resource-sequence.svg)
 
@@ -128,7 +128,7 @@ const provider = new Provider(this, 'Provider', {
   onEventHandler: onEvent,
   isCompleteHandler: isComplete,
   queryInterval: cdk.Duration.minutes(1),    // 1분마다 isComplete 호출
-  totalTimeout: cdk.Duration.hours(2),       // 최대 2시간 대기
+  totalTimeout: cdk.Duration.hours(1),       // 상한 1시간
 });
 
 new CustomResource(this, 'EcrReplica', {
@@ -139,7 +139,7 @@ new CustomResource(this, 'EcrReplica', {
 
 내부적으로 Provider framework는 Step Functions를 자동 생성한다. onEvent가 작업을 시작하면 Step Functions가 isComplete를 주기적으로 호출하면서 polling하고, 완료되면 CFN ResponseURL에 결과를 PUT한다. 운영자는 Step Functions를 직접 만들지 않고 두 Lambda만 작성하면 된다 — **Lambda 실행 시간 한계(30분, 시험 기준 15분)를 회피하는 가장 깔끔한 패턴**.
 
-> 🎯 **시나리오**: "Custom Resource로 RDS 스냅샷을 다른 리전으로 복사하고 완료될 때까지 스택을 대기시켜야 한다. 스냅샷 복사는 1시간 이상 걸릴 수 있다." — 답은 CDK Provider framework + isComplete 패턴. onEvent에서 `copy-db-snapshot` 호출하고, isComplete에서 `describe-db-snapshots`로 상태 확인. queryInterval=2분, totalTimeout=2시간. 직접 작성하면 Lambda 30분(시험 기준 15분) 한계로 불가능하고, Step Functions를 수동 작성하면 복잡도 증가.
+> 🎯 **시나리오**: "Custom Resource로 RDS 스냅샷을 다른 리전으로 복사하고 완료될 때까지 스택을 대기시켜야 한다. 스냅샷 복사는 수십 분 걸릴 수 있다." — 답은 CDK Provider framework + isComplete 패턴. onEvent에서 `copy-db-snapshot` 호출하고, isComplete에서 `describe-db-snapshots`로 상태 확인. queryInterval=2분, totalTimeout=1시간(상한). 1시간을 넘기는 작업은 Custom Resource로 기다릴 수 없으므로 WaitCondition(최대 12시간)이나 스택 밖 워크플로로 분리한다. 직접 작성하면 Lambda 30분(시험 기준 15분) 한계로 불가능하고, Step Functions를 수동 작성하면 복잡도 증가.
 
 ## CloudFormation Hooks — Proactive Guardrail
 
@@ -280,7 +280,7 @@ Pipeline이 Change Set만 만들고 멈춘다 → 운영자가 CFN 콘솔에서 
 **문제 1.** Custom Resource Lambda가 어떤 분기에서도 ResponseURL에 응답을 보내지 못하면 발생하는 일은?
 
 A) 자동 성공으로 처리
-B) CFN이 기본 1시간(설정 시 최대 3일) 대기 후 Stack을 실패 처리 — 그동안 전체 Stack이 IN_PROGRESS로 묶임
+B) CFN이 최대 1시간(`ServiceTimeout` 기본값) 대기 후 Stack을 실패 처리 — 그동안 전체 Stack이 IN_PROGRESS로 묶임
 C) 자동 재시도 3회
 D) Layer로 자동 우회
 

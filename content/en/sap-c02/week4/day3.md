@@ -6,11 +6,13 @@ In 1988, computer scientist Andrew Tanenbaum left us with a famous quote: "Never
 
 Early in cloud migration, projects failed attempting to transfer everything over the network. Enterprises with petabyte-scale data, even with 10Gbps DX, required 22-30 days in practice to transfer 1PB (11 days theoretically). Network instability during transfer made it even longer. Some environments like maritime, remote regions, and military areas made stable network connections impossible.
 
-> 💡 **Related Theory**: Physical data movement efficiency is calculated through **simple comparison**. Effective throughput = nominal bandwidth × efficiency (usually 50-70%). Effective throughput of a 100Mbps line ≈ 50-70Mbps. Transferring 1TB at 100Mbps effective ≈ 22 hours. 1PB ≈ 2,200 hours = 92 days. Shipping the same 1PB via 13 Snowball Edges (each 80TB) takes approximately 2 weeks round-trip. This threshold is approximately the 10TB/100Mbps combination. With 1Gbps connection, the threshold moves to 100TB.
+> 💡 **Related Theory**: Physical data movement efficiency is calculated through **simple comparison**. Effective throughput = nominal bandwidth × efficiency (usually 50-70%). Effective throughput of a 100Mbps line ≈ 50-70Mbps. Transferring 1TB at 100Mbps effective ≈ 22 hours. 1PB ≈ 22,000 hours = about 926 days. Shipping the same 1PB via 13 Snowball Edges (each 80TB) takes approximately 2 weeks round-trip. This threshold is approximately the 10TB/100Mbps combination. With 1Gbps connection, the threshold moves to 100TB.
 
 AWS Snow Family was first announced at re:Invent 2015. Initially a simple data movement device, it evolved to include edge computing (EC2, Lambda execution), GPU options (ML inference), and miniaturization (Snowcone).
 
 ## Snow Family 3 Types Comparison
+
+> ⚠️ **Availability**: Snowcone was discontinued on November 12, 2024, and Snowball Edge has not been available to new customers since November 7, 2025 (existing customers can keep using it). For new customers AWS points to DataSync (online), Data Transfer Terminal (physical drop-off), partner solutions, and Outposts for edge computing. What follows reflects exam concepts and existing customers.
 
 ### Snowcone: The Smallest Edge Device
 
@@ -105,19 +107,19 @@ Is it file/object data transfer?
 
 **Network vs Snow Breakeven Calculation**:
 ```
-Breakeven = Data size (TB) ÷ (Line speed (Gbps) × 86400 × days / 8 / 1024)
+Transfer days = Data size (TB) × 8,000 ÷ (Effective speed (Gbps) × 86,400)
 
 Example: 500TB data, 100Mbps line:
 Effective speed = 100Mbps × 0.6 = 60Mbps = 0.06Gbps
-500TB / (0.06 × 86400 / 8 / 1024 × time units) ≈ 926 hours ≈ 38 days
+500 × 8,000 ÷ (0.06 × 86,400) ≈ 772 days (about 2.1 years)
 
 Snow (7 Snowballs × 80TB = 560TB):
 Shipping + data loading + return + AWS import ≈ 14-21 days
 
-→ Snow is 2x faster
+→ Snow is roughly 37-55x faster
 ```
 
-> 📚 **Case Study**: South Korea's meteorological agency migrated 30 years of weather radar data (approximately 2PB) from on-premises to AWS S3. Only 20% of the existing 10Gbps internal line was available for migration, resulting in effective 2Gbps. Transferring 2PB at 2Gbps = approximately 23 days (theory) + retransmission allowance = approximately 40 days. 26 Snowball Edges in 4 batches completed in approximately 3 weeks. A hybrid pattern using DataSync for subsequent new data synchronization was employed.
+> 📚 **Case Study**: South Korea's meteorological agency migrated 30 years of weather radar data (approximately 2PB) from on-premises to AWS S3. Only 20% of the existing 10Gbps internal line was available for migration, resulting in effective 2Gbps. Transferring 2PB at 2Gbps = approximately 93 days (theory), and more than 100 days with a retransmission allowance. 26 Snowball Edges in 4 batches completed in approximately 3 weeks. A hybrid pattern using DataSync for subsequent new data synchronization was employed.
 
 ## DataSync Deep Dive: More Than Simple Copying
 
@@ -220,7 +222,7 @@ C) Transfer the full 800 TB with Storage Gateway S3 File
 D) Add Site-to-Site VPN + DataSync acceleration
 
 **Answer: B**
-Explanation: Transferring 800 TB at 1 Gbps × 70% effective = 700 Mbps takes about 25 days. Deploying 10 Snowball Edge devices (800 TB) at the same time completes in about 10-14 days: 3-4 days of data loading + 7 days of round-trip shipping. An initial transfer twice as fast is possible. Automating weekly incremental DataSync synchronization afterward minimizes the operational burden. Transferring 800 TB with DataSync alone (A) takes more than 25 days and the migration occupies a large part of the DX bandwidth. Storage Gateway (C) is a service for persistent mounting and is not optimized for large one-time transfers. Adding VPN (D) does not help because its bandwidth is lower than DX.
+Explanation: Transferring 800 TB at 1 Gbps × 70% effective = 700 Mbps takes about 106 days. Deploying 10 Snowball Edge devices (800 TB) at the same time completes in about 10-14 days: 3-4 days of data loading + 7 days of round-trip shipping. That makes the initial transfer more than 7 times faster. Automating weekly incremental DataSync synchronization afterward minimizes the operational burden. Transferring 800 TB with DataSync alone (A) takes more than 100 days and the migration occupies a large part of the DX bandwidth. Storage Gateway (C) is a service for persistent mounting and is not optimized for large one-time transfers. Adding VPN (D) does not help because its bandwidth is lower than DX.
 
 ---
 

@@ -92,11 +92,13 @@ SafetyRule은 **Gating Rule** + **Assertion Rule** 두 종류다:
 ![UDP·고정 IP·DNS 캐시 우회는 Global Accelerator, 캐싱·WAF·서명 URL은 CloudFront, 단순 HTTP는 Route 53로 가르는 선택 그림](/diagrams/sap-c02-w5-cloudfront-vs-ga-selection.svg)
 
 **비용 비교 (월 100GB 트래픽 기준)**:
-- Route 53 LBR: 쿼리당 $0.0000004 → 100만 쿼리 = $0.40
+- Route 53 LBR: 100만 쿼리당 $0.60 (일반 쿼리는 $0.40, AWS 리소스를 가리키는 Alias 쿼리는 무료)
 - CloudFront: Data Transfer Out $0.085/GB × 100GB = $8.50 (캐시 없으면 Origin 요금 추가)
 - AGA: 고정 $18/월 + $0.015~0.035/GB × 100GB = $20~$21.50
 
 소량 트래픽에서 AGA 고정비 $18이 부담될 수 있지만, 고정 IP와 패킷 레벨 전환이 필요하면 선택의 여지가 없다.
+
+> ⚠️ **참고**: CloudFront도 Anycast 고정 IP 목록(Anycast static IPs)을 요청해 배포에 연결할 수 있다. HTTP(S) 콘텐츠에서 허용 목록용 고정 IP만 필요하다면 이것도 선택지다. UDP·임의 TCP는 여전히 AGA의 영역이다.
 
 > 🔍 **더 깊이**: CloudFront + AGA 조합 패턴. **AGA의 엔드포인트는 ALB·NLB·EC2·EIP뿐이라 CloudFront 배포를 AGA 뒤에 둘 수 없다**(AGA → CloudFront로 트래픽을 포워딩하는 구성은 불가능하다). 고정 IP(AGA)와 HTTP 캐싱(CloudFront)이 둘 다 필요하면, 같은 ALB를 **두 개의 병렬 입구**로 쓴다 — 기업 고객처럼 고정 IP 화이트리스트가 필요한 트래픽은 AGA를 거쳐 그 ALB로, 일반 공개 웹 트래픽은 CloudFront(오리진이 같은 ALB)를 거쳐 캐싱·WAF·Lambda@Edge를 받는다. 즉 AGA와 CloudFront는 같은 오리진을 공유하는 두 갈래 경로이지, 한쪽이 다른 쪽의 앞단이 되는 구조가 아니다.
 

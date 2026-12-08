@@ -244,7 +244,7 @@ C) Cluster Placement Group + EFA
 D) Cross-AZ Auto Scaling
 
 **Answer: C**
-Explanation: A Cluster PG groups instances in the same AZ and the same rack to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; B (Partition) is for large-scale distributed storage (HDFS); and D (Cross-AZ) slows communication because of inter-AZ latency.
+Explanation: A Cluster PG packs instances into the same high-bandwidth network segment of one AZ to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; B (Partition) is for large-scale distributed storage (HDFS); and D (Cross-AZ) slows communication because of inter-AZ latency.
 
 ---
 

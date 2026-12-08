@@ -6,7 +6,7 @@ There are two main ways to connect an on-premises data center with AWS. VPN, whi
 
 Direct Connect connects on-premises equipment and an AWS DX Location (physical colocation facility) via a **dedicated fiber optic cable**. This cable passes through no shared internet infrastructure. Connection from the AWS DX Location to AWS networks goes through AWS's directly operated backbone.
 
-> 💡 **Related Theory**: DWDM (Dense Wavelength Division Multiplexing, RFC 6241) multiplexes light of different wavelengths (colors) on a single fiber to operate tens of independent channels. AWS DX's 100Gbps circuit uses DWDM technology to bundle 10Gbps channels (10 channels × 10Gbps) on a single physical cable. This is why DX circuits sharing the same cable path can be a single point of failure.
+> 💡 **Related Theory**: DWDM (Dense Wavelength Division Multiplexing) multiplexes light of different wavelengths (colors) on a single fiber to operate tens of independent channels. The 100GBASE-LR4 transceiver that a 100Gbps DX port requires likewise multiplexes four wavelengths. Because carriers can run several circuits over one fiber cable by wavelength multiplexing, DX circuits sharing the same cable path can be a single point of failure.
 
 The DX connection provisioning process follows this path: You request a connection in the AWS console and receive a LOA-CFA (Letter of Authorization — Connecting Facility Assignment) document from the DX Location. Submit this document to the DX Location operator (colocation facility), and a Cross Connect is installed. The on-premises router to DX Location physical circuit is then configured by a separate telecom carrier (AT&T, Verizon, KT, etc.). The entire process takes **weeks to months** because of this physical construction phase.
 
@@ -88,7 +88,7 @@ Bond Interface ─┐
                                  └── (If Port 1 fails, Port 2 auto-handles all traffic)
 ```
 
-> 💡 **Related Theory**: LACP (RFC 4127) is a negotiation-based link aggregation protocol. Both sides exchange LACP PDUs (Protocol Data Units) to negotiate ports participating in the aggregate. AWS DX LAG can only bundle ports on the same AWS device within the same DX Location. There's a maximum of 4 ports with identical bandwidth. That is, 4 × 10Gbps ports can create a maximum logical 40Gbps interface. However, while LACP reacts quickly to physical failures (port damage, cable cut), it needs BGP and BFD for path-level failures (entire DX Location down).
+> 💡 **Related Theory**: LACP (IEEE 802.1AX, formerly 802.3ad) is a negotiation-based link aggregation protocol. Both sides exchange LACP PDUs (Protocol Data Units) to negotiate ports participating in the aggregate. AWS DX LAG can only bundle ports on the same AWS device within the same DX Location. There's a maximum of 4 ports with identical bandwidth. That is, 4 × 10Gbps ports can create a maximum logical 40Gbps interface. However, while LACP reacts quickly to physical failures (port damage, cable cut), it needs BGP and BFD for path-level failures (entire DX Location down).
 
 Understanding LAG's limitations is critical. LAG only works **within the same DX Location**. Circuits from different DX Locations cannot be bundled with LAG. Therefore, LAG is effective for bandwidth expansion and single-port failure defense, but powerless against facility-wide DX Location failures (facility fire, network equipment total shutdown).
 
@@ -255,7 +255,7 @@ aws directconnect associate-mac-sec-key \
 
 ## Jumbo Frame: Large Data Transfer Optimization
 
-DX supports MTU 1500 (default) and 9001 bytes (jumbo frame). When transmitting large volumes of data, enabling jumbo frames reduces packet header overhead and increases effective bandwidth. However, all network equipment on the path (VPC, TGW, DX Location) must support the same MTU. MTU mismatch causes packet fragmentation or PMTUD (Path MTU Discovery) failure, triggering connection problems.
+DX supports MTU 1500 (default) and jumbo frames. Jumbo frames are available only on private VIFs (9001) and transit VIFs (8500), not on public VIFs. When transmitting large volumes of data, enabling jumbo frames reduces packet header overhead and increases effective bandwidth. However, all network equipment on the path (VPC, TGW, DX Location) must support the same MTU. MTU mismatch causes packet fragmentation or PMTUD (Path MTU Discovery) failure, triggering connection problems.
 
 > ⚠️ **Pitfall**: When traversing TGW, TGW supports 8500 MTU. Therefore, even if DX uses 9001 MTU, when traversing TGW, TGW limits it to 8500. VPC ENI supports 9001 MTU, but TGW transit effectively limits it to 8500. Not knowing this and setting 9001 causes fragmentation on TGW transit traffic, resulting in performance degradation.
 
@@ -341,12 +341,12 @@ Explanation: SiteLink provides direct on-premises ↔ on-premises communication 
 
 **Question 7.** An enterprise transfers 100TB of large-scale ML training data from on-premises to S3 over a single 10Gbps DX circuit. To maximize transfer efficiency:
 
-A) Enable Jumbo Frames (MTU 9001) + S3 Multipart Upload
+A) Set up a Public VIF + upload in parallel with S3 Multipart Upload
 B) Use Snowball Edge for physical transfer
 C) Public VIF alone is sufficient, optimization unnecessary
 D) Access S3 via TGW
 
 **Answer: A**
-Explanation: S3 is accessible via Public VIF through DX. Enabling Jumbo Frames (MTU 9001) reduces packet header overhead, improving effective throughput on 10Gbps circuit. S3 Multipart Upload splits large files into parallel chunks for transfer, maximizing throughput. Snowball Edge (B) is for scenarios where no internet connectivity exists or DX bandwidth is insufficient, comparing whether physical shipment is faster. 100TB over 10Gbps takes approximately 22 hours (theoretical), requiring comparison with Snowball shipping time. TGW transit (D) limits MTU to 8500 and adds unnecessary hops.
+Explanation: S3 is accessible via Public VIF through DX (jumbo frames are not supported on public VIFs). S3 Multipart Upload splits large files into parallel chunks for transfer, maximizing throughput. Snowball Edge (B) is for scenarios where no internet connectivity exists or DX bandwidth is insufficient, comparing whether physical shipment is faster. 100TB over 10Gbps takes approximately 22 hours (theoretical), requiring comparison with Snowball shipping time. TGW transit (D) limits MTU to 8500 and adds unnecessary hops.
 
 ---

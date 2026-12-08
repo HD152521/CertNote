@@ -64,7 +64,7 @@ Bus 위의 이벤트는 **Rule**이 매칭해서 **Target**으로 보낸다. 한
 - **IP address**: CIDR 매칭
 - **Equals-ignore-case**(2023): 대소문자 무시
 
-Target은 200+ AWS 서비스 + API Destination(외부 HTTPS) + 다른 Bus + Pipes 등이 가능. Target별로 IAM Role을 지정해 최소 권한.
+Target은 200+ AWS 서비스 + API Destination(외부 HTTPS) + 다른 Bus 등이 가능(Pipes는 Rule의 Target이 아니라, SQS·Kinesis·DynamoDB Streams 같은 소스를 직접 읽는 별도 기능이다). Target별로 IAM Role을 지정해 최소 권한.
 
 ![Default·Custom·Partner 세 종류의 Bus에서 들어온 이벤트를 Rule의 패턴이 매칭하고, 매칭된 이벤트는 한 Rule당 최대 5개 Target으로 전달된다](/diagrams/sap-c02-w8-eventbridge-bus-rule-target.svg)
 

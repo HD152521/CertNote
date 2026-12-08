@@ -206,7 +206,7 @@ StackSets는 단일 CloudFormation 템플릿을 여러 계정/리전에 동시�
 
 `SERVICE_MANAGED`는 Organizations 관리 계정 또는 Delegated Admin 계정에서만 사용 가능하다. Organizations가 자동으로 필요한 Role을 생성해주므로 수동 Role 설정이 필요 없다. `OrganizationsAutoDeployment: Enabled`와 함께 사용하면 새 계정이 OU에 추가될 때 자동으로 StackSet 인스턴스를 생성한다—Landing Zone 자동화의 핵심이다.
 
-> StackSets의 배포 전략은 카나리 배포의 조직 수준 버전이다. 단일 서비스의 Canary 배포(트래픽의 1% → 10% → 100%)처럼, StackSets는 "계정의 10% → 50% → 100%" 순서로 배포를 확산시킬 수 있다. `MaxConcurrentPercentage`는 동시에 몇 %의 계정에 배포할지(속도 제어), `FailureTolerancePercentage`는 몇 %가 실패해도 계속 진행할지(안전 제어)다. 100개 계정에서 `MaxConcurrentPercentage=50, FailureTolerancePercentage=20`이면: 동시에 50개 배포, 20개까지 실패해도 계속 진행, 21개 실패 시 전체 중단. AWS Control Tower도 내부적으로 이 메커니즘을 사용한다.
+> StackSets의 배포 전략은 카나리 배포의 조직 수준 버전이다. 단일 서비스의 Canary 배포(트래픽의 1% → 10% → 100%)처럼, StackSets는 "계정의 10% → 50% → 100%" 순서로 배포를 확산시킬 수 있다. `MaxConcurrentPercentage`는 동시에 몇 %의 계정에 배포할지(속도 제어), `FailureTolerancePercentage`는 몇 %가 실패해도 계속 진행할지(안전 제어)다. 100개 계정에서 `MaxConcurrentPercentage=50, FailureTolerancePercentage=20`이면: 동시 배포 상한 50개, 20개까지 실패해도 계속 진행, 21개 실패 시 전체 중단. 단, 기본 동시성 모드(`STRICT_FAILURE_TOLERANCE`)에서는 실제 동시성이 '허용 실패 수 + 1'(여기서는 21개)을 넘지 않는다. AWS Control Tower도 내부적으로 이 메커니즘을 사용한다.
 
 > Goldman Sachs의 Account Factory 자동화. 2021년 re:Invent에서 공개된 사례로, 1,000개 이상의 AWS 계정에 IAM Password Policy, CloudTrail, Config Rules, S3 Block Public Access를 자동 배포하는 "Account Baseline Pipeline"을 구축했다. CodePipeline + StackSets(SERVICE_MANAGED) + Organizations AutoDeployment 조합으로 신규 계정 온보딩 시간을 2-3일에서 30분 이내로 단축했다. 핵심은 Security OU에 `OrganizationsAutoDeployment: Enabled`로 설정한 StackSet—새 계정이 Security OU에 들어오는 순간 Baseline이 자동 적용된다.
 
@@ -494,9 +494,9 @@ D) aws:RequestedRegion
 **문제 7.** CloudFormation StackSet의 `MaxConcurrentPercentage: 50`과 `FailureTolerancePercentage: 20`이 100개 계정에 적용될 때의 동작은?
 
 A) 전체를 50개씩 두 번 배포하고, 실패 계정이 20%를 초과하면 즉시 전체 중단한다  
-B) 동시에 50개 계정에 배포하고, 최대 20개 계정이 실패해도 나머지 계정에 계속 배포한다  
+B) 동시 배포 상한을 50개 계정으로 두고, 최대 20개 계정이 실패해도 나머지 계정에 계속 배포한다  
 C) 20개 계정에 먼저 배포 후 50개로 확대한다  
 D) 50개 완료 시 수동 승인을 요청한다  
 
 **정답: B**  
-해설: MaxConcurrentPercentage는 동시에 배포하는 계정의 비율(속도 제어), FailureTolerancePercentage는 얼마나 많은 계정이 실패해도 계속 진행할지의 허용치(안정성 제어)다. 100개 계정에서: 동시에 50개 계정에 배포 시작, 20개 계정(20%)이 실패해도 나머지 계정에 계속 배포, 21개 계정이 실패하면 배포를 중단하고 실패로 표시. 두 파라미터는 독립적으로 작동한다—MaxConcurrentPercentage는 "얼마나 빠르게", FailureTolerancePercentage는 "얼마나 관대하게"를 제어한다.
+해설: MaxConcurrentPercentage는 동시에 배포하는 계정의 비율(속도 제어), FailureTolerancePercentage는 얼마나 많은 계정이 실패해도 계속 진행할지의 허용치(안정성 제어)다. 100개 계정에서: 동시 배포 상한은 50개, 20개 계정(20%)이 실패해도 나머지 계정에 계속 배포, 21개 계정이 실패하면 배포를 중단하고 실패로 표시. MaxConcurrentPercentage는 "얼마나 빠르게", FailureTolerancePercentage는 "얼마나 관대하게"를 제어한다. 다만 완전히 독립적이지는 않다 — 기본 `STRICT_FAILURE_TOLERANCE` 모드에서는 실제 동시성이 허용 실패 수 + 1(21개)로 제한되고, `SOFT_FAILURE_TOLERANCE`여야 설정한 50개까지 동시에 진행한다.

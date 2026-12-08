@@ -264,7 +264,7 @@ C) Asynchronous inference
 D) Batch Transform  
 
 **Answer: C**  
-Explanation: A 250 MB payload and 8 minutes of processing exceed the real-time/serverless limits (6 MB, 4 MB / 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 matches asynchronous inference (up to 1 GB and 60 minutes) exactly. A and B are eliminated by payload and time constraints, and D is a bulk method over an entire dataset, which differs from the "individual request" pattern.
+Explanation: A 250 MB payload and 8 minutes of processing exceed the real-time/serverless limits (25 MB, 4 MB / 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 matches asynchronous inference (up to 1 GB and 60 minutes) exactly. A and B are eliminated by payload and time constraints, and D is a bulk method over an entire dataset, which differs from the "individual request" pattern.
 
 ---
 

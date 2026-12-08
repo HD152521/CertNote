@@ -273,6 +273,8 @@ SELECT COUNT(*) FROM EMP WHERE MGR NOT IN (7698, 7839, NULL);
          0
 ```
 
+![NOT IN expands into AND conditions, so the UNKNOWN from comparing with NULL leaves 0 rows, while IN expands into OR and still finds matches](/diagrams/en/sqld-w3-not-in-null.svg)
+
 Conversely, `IN` is joined with OR, so even with NULL mixed in, the search works normally on the remaining values.
 
 ```sql

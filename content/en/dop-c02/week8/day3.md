@@ -74,7 +74,7 @@ def handler(event, context):
     urllib.request.urlopen(req)
 ```
 
-> ⚠️ **Pitfall**: If Lambda fails to send response through any exception path, CFN waits **1 hour by default** (configurable up to 3 days). That entire time the Stack remains `CREATE_IN_PROGRESS` or `UPDATE_IN_PROGRESS`, blocking other changes. So all Custom Resource Lambdas must **guarantee response in try/finally**. AWS official guides recommend using `cfn-response` Python module or `aws-cdk-lib` Provider framework, both abstracting boilerplate for response guarantee.
+> ⚠️ **Pitfall**: If Lambda fails to send response through any exception path, CFN waits **up to 1 hour** (`ServiceTimeout` accepts 1-3600 seconds and the default, 3600, is also the maximum, so you can only shorten it). That entire time the Stack remains `CREATE_IN_PROGRESS` or `UPDATE_IN_PROGRESS`, blocking other changes. So all Custom Resource Lambdas must **guarantee response in try/finally**. AWS official guides recommend using `cfn-response` Python module or `aws-cdk-lib` Provider framework, both abstracting boilerplate for response guarantee.
 
 ![CloudFormation invokes the Lambda as an event; the Lambda does not return a value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL for the result](/diagrams/en/dop-c02-w8-custom-resource-sequence.svg)
 
@@ -128,7 +128,7 @@ const provider = new Provider(this, 'Provider', {
   onEventHandler: onEvent,
   isCompleteHandler: isComplete,
   queryInterval: cdk.Duration.minutes(1),    // Poll isComplete every 1 min
-  totalTimeout: cdk.Duration.hours(2),       // Max 2 hour wait
+  totalTimeout: cdk.Duration.hours(1),       // 1 hour is the maximum
 });
 
 new CustomResource(this, 'EcrReplica', {
@@ -139,7 +139,7 @@ new CustomResource(this, 'EcrReplica', {
 
 Internally Provider framework auto-creates Step Functions. onEvent starts work, Step Functions periodically calls isComplete polling, when complete sends result to CFN ResponseURL. Operators write only two Lambdas without manually building Step Functions — **cleanest pattern bypassing Lambda's 30-minute limit (15 on older exam items)**.
 
-> 🎯 **Scenario**: "Custom Resource copies RDS snapshot to different region then wait until Stack completes. Snapshot copy takes 1+ hour." — Answer is CDK Provider + isComplete pattern. Call `copy-db-snapshot` in onEvent, check `describe-db-snapshots` in isComplete. queryInterval=2min, totalTimeout=2hrs. Direct implementation impossible due to Lambda 30-min limit (15 on older exam items), manual Step Functions adds complexity.
+> 🎯 **Scenario**: "Custom Resource copies RDS snapshot to different region then wait until Stack completes. Snapshot copy can take tens of minutes." — Answer is CDK Provider + isComplete pattern. Call `copy-db-snapshot` in onEvent, check `describe-db-snapshots` in isComplete. queryInterval=2min, totalTimeout=1hr (the maximum). A custom resource cannot wait on work longer than 1 hour, so move that to a WaitCondition (up to 12 hours) or a workflow outside the stack. Direct implementation impossible due to Lambda 30-min limit (15 on older exam items), manual Step Functions adds complexity.
 
 ## CloudFormation Hooks — Proactive Guardrail
 
@@ -281,7 +281,7 @@ Next we explore **CDK** itself. SAM applied Transform Macro abstraction over YAM
 **Question 1.** What happens if a custom resource Lambda fails to send a response to the ResponseURL in any branch?
 
 A) It is treated as an automatic success
-B) CFN waits for 1 hour by default (up to 3 days if configured) and then marks the stack as failed — meanwhile the entire stack is stuck in IN_PROGRESS
+B) CFN waits for up to 1 hour (the `ServiceTimeout` default) and then marks the stack as failed — meanwhile the entire stack is stuck in IN_PROGRESS
 C) Automatic retry 3 times
 D) Automatically bypassed through a layer
 

@@ -183,6 +183,8 @@ DMS → S3 → Athena 패턴. DMS가 운영 DB의 변경을 S3에 Parquet 형식
 
 ## DMS Fleet Advisor: DB 포트폴리오 자동 발견
 
+> ⚠️ **제공 종료**: AWS는 2026년 5월 20일부로 DMS Fleet Advisor 지원을 종료했다(대안으로 Migration Evaluator 안내). 아래는 시험 개념 기준이다.
+
 대규모 엔터프라이즈에서는 어디에 어떤 DB가 몇 개 있는지조차 파악이 안 되는 경우가 있다. DMS Fleet Advisor는 네트워크에서 DB 인스턴스를 자동 발견하고 마이그레이션 권장사항을 생성한다.
 
 **동작 방식**:

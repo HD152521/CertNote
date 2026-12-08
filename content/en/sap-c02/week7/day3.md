@@ -182,11 +182,11 @@ ECR ────[manifest + index]────► Task execute immediately
 
 ![Comparison of a traditional full image pull with SOCI lazy loading that fetches only the needed files](/diagrams/en/sap-c02-w7-fargate-soci-pull.svg)
 
-SOCI requires ECR pre-indexing; user-side changes minimal. Fargate Task Definition auto-applies.
+ECR does not create the SOCI index for you. You generate it with the `soci-snapshotter` CLI or the CloudFormation SOCI Index Builder and store it in the same ECR repository as the image (with Index Manifest v2, re-push the image after generating it). Once the index exists, Fargate (Linux platform 1.4.0) detects it automatically, so the task definition needs no extra setting.
 
 > 🔍 **Deeper Dive**: SOCI's lazy-load concept derives from **demand paging** (OS virtual memory). OS doesn't load entire process memory upfront; pages only load on fault. Container filesystem similarly: only subset of files read in practice. Academia covered this in ATC 2016's "Slacker: Fast Distribution with Lazy Docker Containers"; SOCI implements it atop OCI standard.
 
-> ⚠️ **Trap**: SOCI's benefit scales with image size; small images (<100MB) see index overhead exceed gains. "Enable SOCI on all images" is wrong. Small images are faster fetched directly.
+> ⚠️ **Trap**: SOCI's benefit scales with image size; small images are unlikely to start faster (AWS recommends it for images over 250 MiB compressed). "Enable SOCI on all images" is wrong. Small images are faster fetched directly.
 
 ## Lambda vs. Fargate vs. EC2 Cost Breakpoints
 

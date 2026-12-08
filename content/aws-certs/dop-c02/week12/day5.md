@@ -173,7 +173,7 @@ D) Chatbot의 명령 실행(run command) 기능을 끄고 조회·알림 수신 
 
 **정답: B**
 
-해설: Chatbot 명령 권한은 IAM Role과 Guardrail Policy의 교집합이다. Guardrail은 IAM의 explicit-deny-always-wins 평가 모델로 작동해, Role이 아무리 넓어도 가드레일이 막은 것은 못 한다 — Organizations SCP와 같은 권한 천장(ceiling) 메커니즘이다. 그래서 "Role은 넓게, Guardrail로 위험 동작만 Deny, 쓰기는 파이프라인으로"가 정석이다. Role을 read-only로(A) 좁히면 운영에 필요한 권한까지 잃고, 명령 비활성화(D)는 ChatOps 이점을 버린다. 채널 비공개(C)는 권한과 무관하다.
+해설: Chatbot 명령 권한은 IAM Role과 Guardrail Policy의 교집합이다. Guardrail은 권한의 상한이고 명시적 Deny는 항상 이기므로(explicit deny always wins), Role이 아무리 넓어도 가드레일이 막은 것은 못 한다 — Organizations SCP와 같은 권한 천장(ceiling) 메커니즘이다. 그래서 "Role은 넓게, Guardrail로 위험 동작만 Deny, 쓰기는 파이프라인으로"가 정석이다. Role을 read-only로(A) 좁히면 운영에 필요한 권한까지 잃고, 명령 비활성화(D)는 ChatOps 이점을 버린다. 채널 비공개(C)는 권한과 무관하다.
 
 ---
 

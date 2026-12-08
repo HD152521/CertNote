@@ -140,7 +140,7 @@ aws ssm register-task-with-maintenance-window \
 
 > Patch Baseline에는 승인 규칙(approval rules) 외에 **명시적 승인/거부 목록**(approved patches / rejected patches)도 있다. 특정 KB 번호나 패키지를 무조건 거부하거나, 승인 규칙에 안 걸려도 강제로 승인할 수 있다. 예를 들어 "이 커널 패치는 우리 드라이버와 충돌하니 영구 거부"를 rejected patches에 박아두면, 승인 규칙이 아무리 7일 지나도 그 패치는 절대 안 깔린다. 반대로 긴급 제로데이가 터지면 `ApproveAfterDays`를 기다리지 않고 approved patches에 직접 넣어 즉시 적용한다. 승인 규칙은 평시 자동화, 명시적 목록은 예외 처리라는 역할 분담이다.
 
-> ⚠️ **함정**: Patch Group 태그의 키는 정확히 `Patch Group`(공백 포함, 대소문자 정확히)이어야 한다. `PatchGroup`(공백 없음)이나 `patch group`(소문자)으로 붙이면 Patch Manager가 인식하지 못하고, 인스턴스가 default baseline으로 패치되거나 아예 패치 대상에서 빠진다. AWS 문서에 박혀 있는 예약 태그 키라 자유롭게 바꿀 수 없다. "패치가 의도한 baseline 대신 default로 적용된다"는 증상은 거의 항상 이 태그 키 오타다.
+> ⚠️ **함정**: Patch Group 태그의 키는 `Patch Group`(공백 포함) 또는 `PatchGroup`(공백 없음) 중 하나여야 한다. 태그 키는 대소문자를 구분하므로 `patch group`처럼 붙이면 인식되지 않고, 인스턴스에는 의도한 baseline 대신 default baseline이 적용된다. EC2 인스턴스 메타데이터의 태그 접근(allow tags in instance metadata)을 켰다면 키에 공백을 쓸 수 없으므로 `PatchGroup`을 써야 한다.
 
 ![Patch Baseline 이 승인 규칙을, Patch Group 태그가 대상 인스턴스를, Maintenance Window 가 시각을 정하고 Run Command 로 Scan 또는 Install 을 실행하는 흐름](/diagrams/dop-c02-w9-patch-manager-flow.svg)
 

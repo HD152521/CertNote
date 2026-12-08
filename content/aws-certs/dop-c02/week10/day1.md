@@ -96,9 +96,9 @@ aws cloudwatch put-metric-alarm \
 
 | 값 | 의미 | 쓰임 |
 |------|------|------|
-| `notBreaching` (기본) | 데이터 없음 = 정상 | 가끔만 발생하는 sparse 지표 |
+| `notBreaching` | 데이터 없음 = 정상 | 가끔만 발생하는 sparse 지표 |
 | `breaching` | 데이터 없음 = 위반 | "하트비트가 끊기면 곧 장애" |
-| `missing` | 평가에서 제외 | 데이터 유무로 판단 보류 |
+| `missing` (기본) | 결측 그대로 둠(평가 범위 전체가 비면 INSUFFICIENT_DATA) | 데이터 유무로 판단 보류 |
 | `ignore` | 현재 상태 유지 | 상태 플래핑 방지 |
 
 > 알람의 "M out of N" + missing data 처리는 신호 처리의 **디바운싱(debouncing)/히스테리시스(hysteresis)** 와 같은 발상이다. 전기 스위치가 접점에서 미세하게 튀는(chatter) 신호를 그대로 받으면 on/off가 수십 번 반복되므로, 일정 시간 안정된 상태만 인정하는 디바운스를 건다. 알람의 datapoints-to-alarm은 시간축 디바운스, comparison-operator + 별도의 OK 임계는 히스테리시스다. 통계적으로는 거짓 양성(false positive)과 거짓 음성(false negative)의 균형 — 너무 민감하면 노이즈(1종 오류), 너무 둔하면 놓침(2종 오류). 좋은 알람 설계는 이 둘 사이에서 SLO에 맞는 지점을 고르는 일이다.

@@ -98,6 +98,8 @@ EMP applies **compatibility packages (Compatibility Shim)** to legacy apps, enab
 
 ## Migration Hub: Enterprise Migration Control Tower
 
+> ⚠️ **Availability**: Migration Hub has been closed to new customers since November 7, 2025 (existing customers can keep using it; AWS points to AWS Transform).
+
 Migration Hub isn't a migration tool—it's a **unified tracking dashboard**. See progress from MGN, DMS, ADS, and partner tools in one console.
 
 ### Core Capabilities
@@ -154,6 +156,8 @@ If ADS is technical inventory, Migration Evaluator is financial inventory.
 - Pricing Calculator: general tool estimating cost for specific AWS configuration
 
 ## Refactor Spaces: Managed Strangler Fig Implementation
+
+> ⚠️ **Availability**: Refactor Spaces has been closed to new customers since November 7, 2025 (AWS points to AWS Transform).
 
 Refactor Spaces provides the Strangler Fig pattern for gradual monolith-to-microservices conversion as an AWS managed service.
 

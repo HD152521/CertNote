@@ -32,7 +32,7 @@ Step Functions uses the same ASL language but splits into two execution modes.
 | Use cases | Order processing, ETL, ML pipelines, human approval | IoT event processing, microservice one-shot, API backend |
 | Visibility | Complete execution graph + state visualization in console | CloudWatch Logs-based (no execution graph) |
 
-![Standard retries internally under the same execution ID so it completes exactly once even after a failure, Express Async retries after a failure so a duplicate execution is possible (needs idempotency), and Express Sync never retries so the task may simply not run at all](/diagrams/en/sap-c02-w8-sf-standard-vs-express.svg)
+![Standard resumes from persisted state and runs each state exactly once (a failed state is re-run only if you define Retry), Express Async is at-least-once so duplicates are possible (needs idempotency), and Express Sync is at-most-once and is never re-run automatically](/diagrams/en/sap-c02-w8-sf-standard-vs-express.svg)
 
 Express launched in 2019 and costs about 1/100th of Standard. It's tailored to patterns of short, fast workflows running very frequently. If you have 1000+ concurrent executions at once, use Express; if it's a multi-day long-running workflow, use Standard.
 

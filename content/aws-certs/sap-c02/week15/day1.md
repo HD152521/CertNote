@@ -24,7 +24,7 @@ Control Tower는 이 모든 것(Organizations·SCP·IAM Identity Center·CloudTr
 
 ## 7R 마이그레이션 전략 — 워크로드마다 다른 길
 
-AWS가 정리한 마이그레이션 7R은 단순한 용어 모음이 아니라 **각 워크로드를 어떻게 처리할지 결정하는 의사결정 트리**다. 원래 Gartner가 5R(2010)을 제시했고, AWS가 여기에 Relocate와 Retire를 더해 7R로 확장했다.
+AWS가 정리한 마이그레이션 7R은 단순한 용어 모음이 아니라 **각 워크로드를 어떻게 처리할지 결정하는 의사결정 트리**다. 원래 Gartner가 5R(2011)을 제시했고, AWS가 2016년 이를 바탕으로 6R(Rehost·Replatform·Repurchase·Refactor·Retire·Retain)를 정리한 뒤 Relocate를 더해 7R가 됐다.
 
 ![7R 마이그레이션 전략: 옮기지 않는 것(Retire·Retain), 그대로 옮기는 것(Rehost·Relocate), 바꾸며 옮기는 것(Repurchase·Replatform·Refactor)](/diagrams/sap-c02-w15-7r-strategies.svg)
 

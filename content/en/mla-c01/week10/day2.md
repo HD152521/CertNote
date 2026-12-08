@@ -43,7 +43,7 @@ Choose among the 4 inference options not by algorithm but by **request pattern**
 
 | Option | Response | Traffic | Payload/time | Always-on cost |
 |------|------|--------|---------------|----------------|
-| Real-time | Sync, ms to seconds | Steady | <6MB, <60 s | Yes (at least 1 instance) |
+| Real-time | Sync, ms to seconds | Steady | <25MB, <60 s | Yes (at least 1 instance) |
 | Serverless | Sync, ms to seconds | Intermittent | <4MB, <60 s | None (scales to 0) |
 | Asynchronous | Queue-based | Variable, long processing | <1GB, <60 min | None (scales to 0) |
 | Batch transform | Per job | Bulk | Entire dataset | None (ends when finished) |

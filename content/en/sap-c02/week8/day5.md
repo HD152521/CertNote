@@ -9,7 +9,7 @@ Today consolidates week 8 into 12 comprehensive scenarios. Each scenario asks no
 ### Lambda (Day 1)
 - **Firecracker micro VMs**, warmed in **Slot pool**, cold start is 4 stages: download/runtime/init/JIT
 - **3 concurrency types**: Account limit (1,000) / Reserved (isolation+ceiling) / Provisioned (warm, cost)
-- **SnapStart** (CRaC-based): Java/Python/.NET, **no extra cost for Java (cache and restore charges for Python/.NET)**, watch init uniqueness
+- **SnapStart** (Firecracker snapshot-based): Java/Python/.NET, **no extra cost for Java (cache and restore charges for Python/.NET)**, watch init uniqueness
 - **Hyperplane ENI** (2019~): VPC integration shares ENI, **RDS Proxy** solves connection surge
 - **Async retry** 2x + **Destinations** (SNS/SQS/EB/Lambda)
 - **Function URL** (bypass API GW), **Container Image 10GB** + lazy loading, **Graviton2 ARM 20%↓**
@@ -276,7 +276,7 @@ Explanation: ReportBatchItemFailures is the Lambda ESM partial batch response fe
 ## Pre-Exam Checklist
 
 - [ ] Can explain Lambda cold start 4 stages (download/runtime/init/JIT)
-- [ ] Understand SnapStart mechanics (CRaC snapshot + restore) and uniqueness trap
+- [ ] Understand SnapStart mechanics (microVM snapshot + restore) and uniqueness trap
 - [ ] Explain Reserved vs Provisioned vs account limit in one sentence
 - [ ] Know how RDS Proxy solves connection surge
 - [ ] Standard vs Express pricing model and split criteria

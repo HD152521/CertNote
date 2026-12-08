@@ -70,7 +70,7 @@ Each layer keeps frequently-used data in faster, cheaper storage, reducing reque
 
 HPC (high-performance computing) and distributed ML training exchange gradients every step across hundreds of nodes, so **inter-node communication latency governs overall performance**. Here, the physics of light speed and network stack overhead determines design.
 
-- **Cluster Placement Group**: Physically pack instances in the same AZ and same rack to minimize inter-node latency and maximize bandwidth. Trade-off: lower availability (single-rack failure kills all—acceptable for HPC since jobs restart).
+- **Cluster Placement Group**: Place instances close together in the same high-bandwidth network segment of one AZ (not confined to a single rack) to minimize inter-node latency and maximize bandwidth. Trade-off: lower availability (instances share the impact of AZ or nearby hardware failures—acceptable for HPC since jobs restart).
 - **EFA (Elastic Fabric Adapter)**: OS-bypass lets users access NIC directly from user space, providing RDMA-level ultra-low latency for HPC communication libraries like MPI and NCCL.
 - **FSx for Lustre**: Parallel filesystem with hundreds of GB/s throughput, integrated with S3 to supply large datasets at speed.
 

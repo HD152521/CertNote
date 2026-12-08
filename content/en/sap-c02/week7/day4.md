@@ -116,6 +116,8 @@ Downside: **no full-mesh features**. There are no declared route weights, App Me
 
 ## AWS App Mesh — Full-Featured Mesh and Its EOL
 
+> ⚠️ **End of support**: App Mesh support ended on September 30, 2026; the console and App Mesh resources are no longer accessible. What follows is for understanding the concepts.
+
 App Mesh (2019) is full service mesh using Envoy as data plane. Abstraction model: 4 layers.
 
 ```

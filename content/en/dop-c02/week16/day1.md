@@ -73,7 +73,7 @@ If you stop separating Domains 1 and 2 and tie them into the single flow by whic
 
 ```
 Developer commit (GitHub / CodeCommit-legacy)
-   │  CodeConnections (OIDC, no static keys)
+   │  CodeConnections (GitHub App, no static keys)
    ▼
 CodePipeline V2 (Hub in the Tooling account)
    ├─ Source   : variables/triggers (filePaths, branch filters)

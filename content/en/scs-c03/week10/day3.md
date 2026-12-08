@@ -171,7 +171,7 @@ The large-scale data breach at **Uber** in 2016 shows the proposition of this un
 
 ## Scenario 2: Root Account Compromise (the Worst)
 
-The root account *ignores all IAM policies*, can be restricted only partially even by *SCPs*, and some operations (closing the account, changing the support plan, etc.) can be done only by root. On compromise, the blast radius is the entire account.
+The root user *cannot be restricted by IAM identity-based policies*; SCPs *do apply to the root of member accounts (apart from a few exempt tasks) but not to the root of the management account*; and some operations (closing the account, changing the support plan, etc.) can be done only by root. On compromise, the blast radius is the entire account.
 
 ```
 Root compromise response playbook
@@ -196,7 +196,7 @@ Root compromise response playbook
 }
 ```
 
-Root is the archetypal *break-glass account*. Seal it in normal times, and monitor so that its use is itself an event. That root has exactly one exception to bypassing SCPs (the management account's root is not subject to SCPs) is the structural reason root protection must be prioritized above any other credential.
+Root is the archetypal *break-glass account*. Seal it in normal times, and monitor so that its use is itself an event. That the management account's root is not subject to SCPs is the structural reason root protection must be prioritized above any other credential.
 
 The point at which root response differs fundamentally from other credentials lies in the **rationale for the order**. It is not about why you should do MFA before password, or backdoor removal before MFA; rather, the three must proceed virtually at the same time, and among them **confirming control of the account recovery channels (email, phone) is the real step zero.**
 
@@ -242,7 +242,7 @@ Step 5  Rebuild the root seal: hardware MFA, no access keys, root usage detectio
 }
 ```
 
-This SCP comes with a decisive caveat. **SCPs do not apply to principals in the organization's management account, so the management account's root cannot be blocked by this policy.** That is why the management account's root must be protected not by policy but by *physical controls* (hardware MFA, separately stored credentials, immediate alarm on use). This is why a choice saying "just restrict root with an IAM policy or SCP" is wrong: it works partially for member accounts and does not work for the management account, which is the most dangerous.
+This SCP comes with a decisive caveat. **SCPs do not apply to principals in the organization's management account, so the management account's root cannot be blocked by this policy.** That is why the management account's root must be protected not by policy but by *physical controls* (hardware MFA, separately stored credentials, immediate alarm on use). This is why a choice saying "just restrict root with an IAM policy or SCP" is wrong: SCPs do work on member account root users, but not on the management account, which is the most dangerous.
 
 There is also a structural solution. If you enable **centralized root access management** in AWS Organizations, you can remove the member accounts' root credentials (password, MFA, access keys) themselves, and when the few operations only root can perform are needed, you replace them by obtaining a short-term root session from the management account side. **Making sure there are no root credentials in each account to neutralize** is the strongest prevention for this type of incident.
 

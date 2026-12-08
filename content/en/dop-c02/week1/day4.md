@@ -220,7 +220,7 @@ Cross-account access is possible even without AssumeRole. However, only some ser
 
 ### Pattern 3: RAM (Resource Access Manager)
 
-Some resources — VPCs, Subnets, Transit Gateways, License Manager — can be shared with other accounts via RAM. On the exam it frequently appears in "share a Transit Gateway across multiple accounts" scenarios.
+Some resources — Subnets, Transit Gateways, License Manager — can be shared with other accounts via RAM (a VPC itself is not shareable; you share subnets inside it). On the exam it frequently appears in "share a Transit Gateway across multiple accounts" scenarios.
 
 ![The three cross-account patterns: STS AssumeRole, resource-based policy and RAM sharing](/diagrams/en/dop-c02-w1-cross-account-patterns.svg)
 

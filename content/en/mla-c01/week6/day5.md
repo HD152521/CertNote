@@ -47,7 +47,7 @@ Let's burn Day 1's key table into memory once more.
 
 | Option | Response | Traffic | Payload / time | Always-on cost |
 |------|------|--------|---------------|----------------|
-| Real-time | Synchronous, ms to seconds | Steady | <6MB, <60 seconds | Yes (minimum 1 instance) |
+| Real-time | Synchronous, ms to seconds | Steady | <25MB, <60 seconds | Yes (minimum 1 instance) |
 | Serverless | Synchronous, ms to seconds | Sporadic | <4MB, <60 seconds | None (scales to 0) |
 | Asynchronous | Queue-based asynchronous | Variable, long processing | <1GB, <60 minutes | None (scales to 0) |
 | Batch transform | Per job | Bulk | Entire dataset | None (shuts down when finished) |
@@ -57,7 +57,7 @@ Selection decision tree
 Is an immediate response required?
  ├─ No → Bulk run over the whole dataset? → Yes: batch transform / No (individual requests, large payload, long processing): asynchronous
  └─ Yes → Is traffic steady? → Yes: real-time / No (sporadic, cold start acceptable): serverless
-Extra constraint: payload >6MB or processing >60 seconds → real-time/serverless are out; go to asynchronous/batch
+Extra constraint: payload >25MB (serverless 4MB) or processing >60 seconds → that option is out; go to asynchronous/batch
 ```
 
 > 💡 **Related theory**: At the root of the four options is the triangle trade-off of "always-on cost vs. latency vs. throughput." Real-time has the lowest latency but a constant cost; serverless has a cost near 0 but cold-start latency; asynchronous suits large jobs but adds queue delay; batch has the highest throughput but zero immediacy. The exam hides which of these three to prioritize inside the scenario. "Within 50ms" means latency first (real-time), "lots of idle time, so the cost is wasteful" means cost first (serverless), and "process 1 million records overnight" means throughput first (batch).
@@ -160,7 +160,7 @@ These are the wrong choices that appear repeatedly in the exam.
 | Validate the new model with a 50:50 A/B | Half of the users actually receive the new model's responses | Shadow testing |
 | Consolidate models of different frameworks into an MME | An MME has only one container | MCE |
 | Batch is slow, so keep adding instances | It has no effect if the input cannot be split | Input sharding + `split_type` |
-| Process a 200MB, 5-minute request in real-time | Exceeds the 6MB / 60-second limit | Asynchronous inference |
+| Process a 200MB, 5-minute request in real-time | Exceeds the 25MB / 60-second limit | Asynchronous inference |
 
 ## Symptom → Cause → Action Summary
 
@@ -176,7 +176,7 @@ These are the wrong choices that appear repeatedly in the exam.
 
 ## One-Line Checklist
 
-- [ ] Can you state the payload and processing time limits of the four options (6MB, 4MB, 1GB / 60 seconds, 60 seconds, 60 minutes)?
+- [ ] Can you state the payload and processing time limits of the four options (25MB, 4MB, 1GB / 60 seconds, 60 seconds, 60 minutes)?
 - [ ] Can you explain "real-time cannot be reduced to 0" along with the reason?
 - [ ] Can you state the zero-downtime deployment procedure (new Config → `update_endpoint`) in order?
 - [ ] Can you distinguish A/B from shadow by "whether the response goes to users"?
@@ -208,7 +208,7 @@ C) Asynchronous inference
 D) Batch transform  
 
 **Answer: C**  
-Explanation: A 300 MB payload and 10 minutes of processing exceed the real-time/serverless limits (6 MB / 4 MB payload, 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 exactly matches asynchronous inference (up to 1 GB, 60 minutes). A and B are eliminated by the payload and time constraints, and D processes a whole dataset in bulk, which differs from the "individual request" pattern.
+Explanation: A 300 MB payload and 10 minutes of processing exceed the real-time/serverless limits (25 MB / 4 MB payload, 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 exactly matches asynchronous inference (up to 1 GB, 60 minutes). A and B are eliminated by the payload and time constraints, and D processes a whole dataset in bulk, which differs from the "individual request" pattern.
 
 ---
 

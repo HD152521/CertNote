@@ -283,6 +283,8 @@ Table dropped.
 | JONES, BLAKE | Not in the target (NOT MATCHED) | INSERT | 5% of salary |
 | (MILLER, not in the source) | Not in the source | Left alone | Still 0 |
 
+![For each source row, a match on the ON condition runs UPDATE and no match runs INSERT; rows only in the target are left alone](/diagrams/en/sqld-w7-merge-flow.svg)
+
 - The feedback `4 rows merged.` is the sum of 2 UPDATE rows and 2 INSERT rows.
 - MERGE is driven by the source. MILLER, who exists only in the target, is neither deleted nor changed.
 - You do not write the table name again inside the UPDATE and INSERT clauses. They continue directly as `UPDATE SET …` and `INSERT (…) VALUES (…)`.

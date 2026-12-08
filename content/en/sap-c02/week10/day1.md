@@ -30,9 +30,9 @@ The reason SageMaker's inference options split into 4 types isn't marketing—it
 
 ![Real-Time stays always on for low-latency sync responses, Serverless scales to zero but pays a cold start, Async queues up to 1GB and up to an hour of heavy per-request work, and Batch Transform runs no endpoint at all, sweeping an entire dataset once](/diagrams/en/sap-c02-w10-inference-endpoint-four-types.svg)
 
-> 🎯 **Scenario**: "A user uploads a 500MB satellite image; the model analyzes it with ~3 minutes inference latency. Synchronous HTTP response would timeout. Traffic is ~dozens of requests daily, irregular. What's the optimal setup?" — Answer: **Async Inference**. Why: (1) 500MB payload exceeds Real-Time/Serverless's 6MB limit but fits Async's 1GB limit, (2) 3-minute inference exceeds sync response; Async's queue-based nature handles it, (3) irregular traffic means Async can scale to zero. Batch Transform also handles large payloads but processes entire datasets, not individual request-response patterns—wrong fit here. Trap: "large payload + long inference + per-request" = Async; "full dataset batch" = Batch.
+> 🎯 **Scenario**: "A user uploads a 500MB satellite image; the model analyzes it with ~3 minutes inference latency. Synchronous HTTP response would timeout. Traffic is ~dozens of requests daily, irregular. What's the optimal setup?" — Answer: **Async Inference**. Why: (1) 500MB payload exceeds the Real-Time (25MB) and Serverless (4MB) limits but fits Async's 1GB limit, (2) 3-minute inference exceeds sync response; Async's queue-based nature handles it, (3) irregular traffic means Async can scale to zero. Batch Transform also handles large payloads but processes entire datasets, not individual request-response patterns—wrong fit here. Trap: "large payload + long inference + per-request" = Async; "full dataset batch" = Batch.
 
-> ⚠️ **Trap**: Real-Time and Serverless payload limits are 6MB, and response timeout is 60 seconds. If you think "just send the large file to a real-time endpoint," you'll fail the exam. Anything over 6MB or exceeding 60 seconds must go to Async or Batch. Also, Serverless Inference doesn't support GPUs (as of 2024, mostly CPU/limited), so heavy deep learning inference needs Real-Time GPU endpoints.
+> ⚠️ **Trap**: Payload limits are 25MB for Real-Time and 4MB for Serverless, and the response timeout is 60 seconds (8 minutes for Real-Time streaming responses). If you think "just send the large file to a real-time endpoint," you'll fail the exam. Anything over those limits or exceeding 60 seconds must go to Async or Batch. Also, Serverless Inference doesn't support GPUs (as of 2024, mostly CPU/limited), so heavy deep learning inference needs Real-Time GPU endpoints.
 
 ## Multi-Model / Multi-Container — Multiple Models in One Endpoint
 
@@ -90,7 +90,7 @@ C) Async Inference
 D) Multi-Model Endpoint
 
 **Answer: C**
-Explanation: Async Inference accepts requests through a queue, writes results to S3, notifies through SNS, and supports payloads up to 1 GB and long processing times. 800 MB (over the 6 MB limit) and 5-minute inference (over the 60-second timeout) exceed the payload/timeout limits of both Real-Time (A) and Serverless (B), so they are not possible. Async can also scale down to zero with irregular traffic. D (Multi-Model) is a cost-optimization technique that hosts multiple models on one endpoint; it is not the answer to a large-payload/long-inference problem. Trap: "large payload + long inference + per-request processing" is always Async.
+Explanation: Async Inference accepts requests through a queue, writes results to S3, notifies through SNS, and supports payloads up to 1 GB and long processing times. 800 MB (over the 25 MB Real-Time and 4 MB Serverless limits) and 5-minute inference (over the 60-second timeout) exceed the payload/timeout limits of both Real-Time (A) and Serverless (B), so they are not possible. Async can also scale down to zero with irregular traffic. D (Multi-Model) is a cost-optimization technique that hosts multiple models on one endpoint; it is not the answer to a large-payload/long-inference problem. Trap: "large payload + long inference + per-request processing" is always Async.
 
 ---
 
@@ -170,7 +170,7 @@ Explanation: Inferentia (Inf1/Inf2) is an inference-specific ASIC designed by AW
 
 1. **ML lifecycle is circular** — Deploy isn't the end; Monitor→drift→Retrain. "Breaks in production" problems are answered by infrastructure (Feature Store/Monitor/Pipelines)
 2. **4 inference endpoint types** — Real-Time (low-latency sync), Serverless (variable + cold-start OK), Async (1GB+ payload + long inference), Batch (full-dataset)
-3. **Payload/timeout limits** — Real-Time/Serverless cap at 6MB·60s. Exceeding these requires Async/Batch
+3. **Payload/timeout limits** — Real-Time caps at 25MB and Serverless at 4MB, with 60s. Exceeding these requires Async/Batch
 4. **Multi-Model Endpoint** — Multiple infrequently-used models share instance memory like cache, cutting costs (long-tail traffic)
 5. **Managed Spot + Checkpoint** — 90% training reduction; reclaimed instances resume from last checkpoint. Checkpoint is essential
 6. **Specialized chips** — Inferentia (inference), Trainium (training), Graviton (general CPU). Neo provides compilation optimization

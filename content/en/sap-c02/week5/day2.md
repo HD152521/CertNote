@@ -117,7 +117,7 @@ AWS created **Alias records** to circumvent this restriction. Alias is AWS-speci
 | TTL | AWS auto-manages | User-configured |
 | Health Check evaluation | ✅ EvaluateTargetHealth | ❌ |
 
-Set `EvaluateTargetHealth=true` to automatically skip Alias records when ALB or CloudFront is unhealthy. Used with Failover policy, Route 53 can detect ALB-level failures.
+Set `EvaluateTargetHealth=true` to automatically skip Alias records when a target such as an ALB is unhealthy. You cannot set it to true for an Alias that points to a CloudFront distribution. Used with Failover policy, Route 53 can detect ALB-level failures.
 
 > 💡 **Related Theory**: RFC 2181 forbids adding other records to records that contain CNAME ("CNAME and other data"). Zone Apex must have NS and SOA, so CNAME at apex breaks the entire domain. AWS Alias internally treats this as A record, allowing apex to point to ALB without violating standards.
 

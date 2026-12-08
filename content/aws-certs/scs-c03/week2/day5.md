@@ -8,7 +8,7 @@ Specialty 시험의 진짜 난이도는 "SCP가 뭐냐"가 아니라 "SCP·Bound
 
 한 직원이 멀티 계정 환경에서 S3 객체 하나를 읽으려 할 때, 그 요청은 다음 관문을 모두 통과해야 한다.
 
-![SAML 로그인 사용자의 요청이 STS 임시 자격 증명을 받은 뒤 명시적 Deny 확인과 SCP, 리소스·신원 정책, 경계, 세션 정책, ABAC 조건을 모두 통과해야 S3 객체를 읽는다](/diagrams/scs-c03-w2-request-gates.svg)
+![SAML 로그인 사용자의 요청이 STS 임시 자격 증명을 받은 뒤 명시적 Deny 확인과 SCP, 리소스 또는 신원 정책(교차 계정이면 둘 다), 경계, 세션 정책, ABAC 조건을 모두 통과해야 S3 객체를 읽는다](/diagrams/scs-c03-w2-request-gates.svg)
 
 ```
 [직원] alice — IdP에서 SAML 로그인 (day4)
@@ -20,8 +20,8 @@ Specialty 시험의 진짜 난이도는 "SCP가 뭐냐"가 아니라 "SCP·Bound
 ┌──────────── 평가 엔진 (day1) ────────────┐
 │ 0. Explicit Deny 어디든 있나? → 있으면 끝   │
 │ 1. SCP가 허용? (계정 가드레일, day3)        │
-│ 2. Resource Policy(버킷 정책)가 허용?       │
-│ 3. Identity Policy(Permission Set)가 허용?  │
+│ 2·3. 버킷 정책 / Identity Policy가 허용?    │
+│   같은 계정=한쪽만, 교차 계정=둘 다         │
 │ 4. Permission Boundary가 허용? (day2)       │
 │ 5. Session Policy가 허용? (day4)            │
 │ 6. ABAC 조건: 태그 일치? (day4)             │
@@ -70,7 +70,7 @@ Specialty 시험의 진짜 난이도는 "SCP가 뭐냐"가 아니라 "SCP·Bound
 |----|--------------------|--------------------------------------|
 | SCP | 통과 (`FullAWSAccess` 기본) | 탈락 (Allow 리스트 전략일 때) |
 | 리소스 정책 | 같은 계정: 무해 / **교차 계정: 탈락** | 같은 계정: 무해 / 교차 계정: 탈락 |
-| Identity 정책 | **탈락** (권한의 원천이 없음) | 탈락 |
+| Identity 정책 | **탈락** (단, 같은 계정에서 리소스 정책이 직접 허용하면 통과) | 왼쪽과 동일 |
 | 권한 경계 | 통과 (경계 미부착) | **탈락** |
 | 세션 정책 | 통과 (전달 안 됨) | **탈락** |
 

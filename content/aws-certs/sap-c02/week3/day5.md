@@ -271,7 +271,7 @@ D) CloudFront를 Lambda 앞에 배치해 캐싱으로 부하 감소
 
 **정답: A**
 
-해설: VGW는 ECMP 미지원으로 최대 1.25Gbps(Active 터널 1개). TGW로 교체하고 ECMP 활성화 + VPN 연결 4개(각 2터널, Active-Active) = 총 8터널 병렬 = 이론상 10Gbps까지 확장 가능하다. 이 작업은 며칠 내 완료 가능하다. 핵심은 VGW→TGW 전환이 ECMP를 사용 가능하게 한다는 점이다. Client VPN(B)은 개별 사용자 단말용이며 사이트 간 고대역폭 연결에 부적합하다. Hosted Connection(C)도 수 주가 걸리고 DX 설치 자체가 6개월이라고 했으니 긴급 신청도 시간이 부족하다. CloudFront(D)는 HTTP 캐싱이지 재고 시스템의 실시간 데이터 동기화 대역폭 문제를 해결하지 않는다.
+해설: VGW는 ECMP 미지원으로 AWS→온프레미스 최대 1.25Gbps. TGW로 교체하고 ECMP 활성화 + VPN 연결 4개(각 2터널, Active-Active) = 총 8터널 병렬 = 이론상 10Gbps까지 확장 가능하다. 이 작업은 며칠 내 완료 가능하다. 핵심은 VGW→TGW 전환이 ECMP를 사용 가능하게 한다는 점이다. Client VPN(B)은 개별 사용자 단말용이며 사이트 간 고대역폭 연결에 부적합하다. Hosted Connection(C)도 수 주가 걸리고 DX 설치 자체가 6개월이라고 했으니 긴급 신청도 시간이 부족하다. CloudFront(D)는 HTTP 캐싱이지 재고 시스템의 실시간 데이터 동기화 대역폭 문제를 해결하지 않는다.
 
 ---
 
@@ -362,7 +362,7 @@ D) VGW도 ECMP를 지원하므로 TGW로 교체할 필요가 없다
 
 **정답: B**
 
-해설: TGW의 ECMP는 **VPN Attachment(Site-to-Site VPN)**에서 동작하며, 여러 VPN 연결의 터널을 Active-Active로 병렬 사용한다. 각 VPN 연결은 2개 터널(Active-Active)을 가지고, VPN 연결 N개를 TGW에 연결하면 2N개 터널이 ECMP로 동작한다. 단일 터널은 최대 1.25Gbps이므로 4개 VPN 연결(8터널)이면 이론상 10Gbps다. VGW(D)는 ECMP를 지원하지 않고 Active-Standby 터널만 사용한다. A는 VPC Attachment 간 ECMP가 아니라 VPN Attachment ECMP다. C에서 단일 VPN 연결은 2터널이므로 4터널이 되려면 VPN 연결 2개가 필요하고, 최대 10Gbps는 VPN 연결 4개 기준이다.
+해설: TGW의 ECMP는 **VPN Attachment(Site-to-Site VPN)**에서 동작하며, 여러 VPN 연결의 터널을 Active-Active로 병렬 사용한다. 각 VPN 연결은 2개 터널(Active-Active)을 가지고, VPN 연결 N개를 TGW에 연결하면 2N개 터널이 ECMP로 동작한다. 단일 터널은 최대 1.25Gbps이므로 4개 VPN 연결(8터널)이면 이론상 10Gbps다. VGW(D)는 ECMP를 지원하지 않아 AWS→온프레미스 트래픽을 터널 하나로만 보낸다. A는 VPC Attachment 간 ECMP가 아니라 VPN Attachment ECMP다. C에서 단일 VPN 연결은 2터널이므로 4터널이 되려면 VPN 연결 2개가 필요하고, 최대 10Gbps는 VPN 연결 4개 기준이다.
 
 ---
 

@@ -73,7 +73,7 @@ Compute Optimizer는 단순히 "더 작게"만 권하지 않는다. **세대 현
 [CloudWatch + CW Agent 메트릭]  ← 메모리 권고 위해 Agent 필수
         ↓ 14일+ 수집
 [Compute Optimizer ML 분석]
-        ↓ 일일 Export (recommendation export to S3)
+        ↓ EventBridge Scheduler가 매일 Export API 호출 (S3로 내보내기)
 [S3 (권고 CSV/Parquet)]
         ↓ 트리거
 [EventBridge Scheduler → Lambda 파싱·필터]
@@ -89,7 +89,7 @@ Compute Optimizer는 단순히 "더 작게"만 권하지 않는다. **세대 현
 
 ASG 환경에서는 인스턴스를 직접 stop/modify하면 안 된다 — ASG가 헬스 체크에서 "비정상"으로 판단해 종료하고 desired capacity를 맞추려 새로 띄운다. 올바른 방법은 **Launch Template의 새 버전**을 만들어 권장 타입을 넣고, **Instance Refresh**로 롤링 교체하는 것이다. Instance Refresh는 `MinHealthyPercentage`를 지켜가며 점진적으로 교체해 무중단에 가깝고, `checkpoints`로 일부만 교체 후 검증하는 단계적 롤아웃도 가능하다. 더 정교하게는 **Mixed Instances Policy + attribute-based instance selection(ABIS)**으로 "vCPU 4·메모리 8GB 이상" 같은 속성을 주고 ASG가 적합 타입을 알아서 고르게 할 수도 있다. 시험에서 "ASG 인스턴스 rightsizing"의 정답에 "인스턴스 직접 modify"가 있으면 함정이고, "Launch Template 갱신 + Instance Refresh"가 정답이다.
 
-(가상 사례) 한 전자상거래 기업은 수천 대 EC2를 운영하며 분기마다 수동으로 rightsizing을 시도했지만, 검토 속도가 인프라 증가 속도를 못 따라가 만성적으로 30% 이상 과프로비저닝 상태였다(약정만 사고 정작 크기는 안 줄여 약정 위에 낭비가 쌓인 전형). 해법은 Compute Optimizer 권고를 S3로 일일 Export → Lambda가 "performance risk Very Low + Over-provisioned" 권고만 필터 → 비프로덕션은 자동 적용, 프로덕션은 Slack 승인 후 적용하는 파이프라인이었다. 6개월 만에 컴퓨팅 비용 약 22% 절감. 교훈: rightsizing은 일회성 프로젝트가 아니라 **지속 운영(continuous)**이어야 하며, 자동화 없이는 규모에서 반드시 뒤처진다.
+(가상 사례) 한 전자상거래 기업은 수천 대 EC2를 운영하며 분기마다 수동으로 rightsizing을 시도했지만, 검토 속도가 인프라 증가 속도를 못 따라가 만성적으로 30% 이상 과프로비저닝 상태였다(약정만 사고 정작 크기는 안 줄여 약정 위에 낭비가 쌓인 전형). 해법은 스케줄러가 매일 내보내기 API를 호출해 Compute Optimizer 권고를 S3로 Export → Lambda가 "performance risk Very Low + Over-provisioned" 권고만 필터 → 비프로덕션은 자동 적용, 프로덕션은 Slack 승인 후 적용하는 파이프라인이었다. 6개월 만에 컴퓨팅 비용 약 22% 절감. 교훈: rightsizing은 일회성 프로젝트가 아니라 **지속 운영(continuous)**이어야 하며, 자동화 없이는 규모에서 반드시 뒤처진다.
 
 반대 방향의 실패 사례도 시험 사고에 유용하다. 한 핀테크는 평균 CPU만 보고 야간 배치 인스턴스를 m5.2xlarge → m5.large로 일괄 다운사이즈했다가, 매일 02:00 정산 배치에서 메모리 부족으로 OOM이 연쇄 발생했다. 원인은 CW Agent 미설치로 메모리 메트릭이 없어 Compute Optimizer가 메모리 권고를 못 냈고, 운영팀이 CPU 권고만 보고 사이즈를 줄인 것. 교훈: 메모리 메트릭 없이 CPU만 보고 다운사이즈하는 것은 안티패턴이며, 배치성 spike 워크로드는 백분위·시간대 패턴을 반드시 확인해야 한다.
 

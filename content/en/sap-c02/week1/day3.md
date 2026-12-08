@@ -85,7 +85,7 @@ A commonly missed trap. **A NAT Gateway is an AZ-local resource**, so the proper
 | Scope | ENI (instance) | Subnet |
 | State | **Stateful** (return traffic auto-allowed) | **Stateless** (must be explicit both ways) |
 | Evaluation | All rules evaluated, allow only | Numbered order, allow/deny |
-| Default behavior | inbound deny, outbound allow | inbound deny, outbound deny |
+| Default behavior | inbound deny, outbound allow | Default NACL: allow all / new custom NACL: deny all |
 | Rule count | 60 inbound + 60 outbound (expandable) | 20 in + 20 out (soft limit up to 40) |
 
 The most frequently confused point is **stateful vs stateless**. SG being stateful means the return of a packet that came inbound is automatically allowed without checking outbound rules. Conversely, NACLs are stateless, so return traffic must also be explicitly allowed in the outbound rules.
@@ -100,7 +100,7 @@ The most frequently confused point is **stateful vs stateless**. SG being statef
 
 > 💡 **Related theory**: The stateful firewall is a concept first commercialized by Check Point in FireWall-1 in 1992. Traditional stateless packet filters had to inspect every packet individually, but stateful firewalls maintain a connection table keyed by the TCP 5-tuple (src IP, src port, dst IP, dst port, protocol) to automatically match return packets. AWS SGs work on the same principle. Note that the connection table consumes memory, so there is a limit to how many connections a single EC2 instance can maintain concurrently (typically hundreds of thousands).
 
-> 🎯 **Scenario**: "An EC2 instance built from a custom AMI can't be pinged from outside. The SG has ICMP All Allow. What's the problem?" — The answer is usually (1) the NACL blocks ICMP, (2) the OS firewall (iptables/firewalld) blocks it, or (3) 169.254.169.254 going to instance metadata rejects ICMP (a security feature). A missing NACL rule is the most common.
+> 🎯 **Scenario**: "An EC2 instance built from a custom AMI can't be pinged from outside. The SG has ICMP All Allow. What's the problem?" — The answer is usually (1) the NACL blocks ICMP, (2) the OS firewall (iptables/firewalld) blocks it, or (3) there is no public IP, or the subnet route table has no route to an IGW. The VPC's default NACL allows everything, so suspect the NACL when a custom NACL is attached or its rules were changed.
 
 ![Request and reply path from client through the stateless NACL and stateful Security Group to EC2, where only the NACL needs an outbound rule for ports 1024-65535](/diagrams/en/sap-c02-w1-sg-nacl-return-path.svg)
 

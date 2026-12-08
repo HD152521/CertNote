@@ -271,7 +271,7 @@ D) Place CloudFront before Lambda for caching
 
 **Answer: A**
 
-Explanation: VGW unsupported ECMP = max 1.25Gbps (active tunnel 1). TGW + enable ECMP + 4 VPN connections (2 tunnels each, Active-Active) = 8 tunnels parallel = theoretical 10Gbps. Completable within days. Key: VGW→TGW switch enables ECMP. Client VPN (B) for individual users not inter-site high-bandwidth. Hosted Connection (C) takes weeks; DX itself 6 months. CloudFront (D) HTTP caching doesn't solve real-time inventory sync bandwidth.
+Explanation: VGW unsupported ECMP = max 1.25Gbps from AWS to on premises. TGW + enable ECMP + 4 VPN connections (2 tunnels each, Active-Active) = 8 tunnels parallel = theoretical 10Gbps. Completable within days. Key: VGW→TGW switch enables ECMP. Client VPN (B) for individual users not inter-site high-bandwidth. Hosted Connection (C) takes weeks; DX itself 6 months. CloudFront (D) HTTP caching doesn't solve real-time inventory sync bandwidth.
 
 ---
 
@@ -362,7 +362,7 @@ D) VGW also supports ECMP; no TGW replacement needed
 
 **Answer: B**
 
-Explanation: TGW ECMP operates **VPN Attachment** (Site-to-Site VPN), using multiple VPN connection tunnels Active-Active parallel. Each VPN connection 2 tunnels (Active-Active), N VPN connections = 2N tunnels ECMP. Single tunnel max 1.25Gbps; 4 VPN connections (8 tunnels) theoretical 10Gbps. VGW (D) unsupported ECMP, only Active-Standby. A VPN not inter-VPC. C single VPN is 2 tunnels requiring VPN connections 2 for 4 tunnels; 4 VPN connections 10Gbps.
+Explanation: TGW ECMP operates **VPN Attachment** (Site-to-Site VPN), using multiple VPN connection tunnels Active-Active parallel. Each VPN connection 2 tunnels (Active-Active), N VPN connections = 2N tunnels ECMP. Single tunnel max 1.25Gbps; 4 VPN connections (8 tunnels) theoretical 10Gbps. VGW (D) does not support ECMP and sends AWS-to-on-prem traffic over only one tunnel. A VPN not inter-VPC. C single VPN is 2 tunnels requiring VPN connections 2 for 4 tunnels; 4 VPN connections 10Gbps.
 
 ---
 

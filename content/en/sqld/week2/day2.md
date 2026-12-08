@@ -123,6 +123,8 @@ The fix is to **separate the product name into a product table** together with i
 | 4NF | BCNF + no multivalued dependencies | Multivalued dependency | Separate two independent multivalued attributes into their own entities |
 | 5NF | 4NF + no join dependencies | Join dependency | Separate the join dependencies that do not go through a candidate key |
 
+![A staircase from 1NF to BCNF showing what each step removes](/diagrams/en/sqld-w2-normalization-steps.svg)
+
 - A 2NF violation can occur **only with a composite primary identifier**. If the primary identifier is a single attribute, it cannot "depend on only part of it."
 - An atomic value in 1NF is "a single value that needs no further splitting." What counts as atomic is decided by the business.
 

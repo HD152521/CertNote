@@ -35,9 +35,9 @@
    │
    ▼ (Day1 Speed Layer)
 [Managed Flink]  Event time + Watermark + Tumbling window
-   │  체크포인트로 exactly-once 처리
-   ├─→ OpenSearch (실시간 대시보드)
-   └─→ 실패 레코드 → (Day2) SQS DLQ / OnFailure destination
+   │  체크포인트로 내부 상태 exactly-once
+   ├─→ OpenSearch (대시보드, at-least-once·문서 ID로 멱등)
+   └─→ 실패 레코드 → 앱 코드(side output)로 분리 → (Day2) SQS DLQ
 ```
 
 ![RDS 변경이 DMS와 Kinesis를 거쳐 Firehose·S3 배치 경로와 Flink 실시간 경로로 갈라지는 한 파이프라인](/diagrams/dea-c01-w3-ingestion-pipeline.svg)

@@ -38,9 +38,9 @@ Request arrives
   ├─ prio 5  RateBased(/login, per key)  ──Block─→ [block immediately]
   │                                     └no match─┐
   ├─ prio 10 Managed group Common        ──Block─→ [block immediately]
-  │           (inside the group, rules are evaluated by their own priority and attach labels)
+  │           (override the rule to be excepted to Count → label only, continue)
   │                                     └no match─┐
-  ├─ prio 20 LabelMatch-based exception handling  ──Allow/Count─→ (if Count, continue)
+  ├─ prio 20 LabelMatch, minus the excepted path ──Block─→ [block if it matches]
   │                                     └no match─┐
   └────────────────────────→ [Default Action: Allow or Block]
 
@@ -189,22 +189,25 @@ Do not confuse `OverrideAction` (rule group level) with `Action` (individual rul
 
 ## Labels: A Channel for Passing Information Between Rules
 
-The most practical device in WAFv2's design is the **label**. When a rule matches, it can attach a string label to the request, and a later rule can read that label with a `LabelMatchStatement` to make its decision. Managed rule groups automatically attach a standard label for each rule they match (in the form `awswaf:managed:aws:<group>:<rule>`), so even if you can't modify the inside of the group, **you can build exceptions based on "what the group flagged it for."**
+The most practical device in WAFv2's design is the **label**. When a rule matches, it can attach a string label to the request, and a later rule can read that label with a `LabelMatchStatement` to make its decision. Managed rule groups automatically attach a standard label for each rule they match (in the form `awswaf:managed:aws:<group>:<rule>`), so even if you can't modify the inside of the group, **you can build exceptions based on "what the group flagged it for."** However, if that rule is still set to Block, the request ends inside the group and never reaches your later rule. First override the rule you want to except to Count with `RuleActionOverrides`.
 
 ```json
 {
   "Rules": [
     {
-      "Name": "AWS-Common-CountOnly",
+      "Name": "AWS-Common",
       "Priority": 10,
-      "OverrideAction": { "Count": {} },
+      "OverrideAction": { "None": {} },
       "Statement": {
         "ManagedRuleGroupStatement": {
           "VendorName": "AWS",
-          "Name": "AWSManagedRulesCommonRuleSet"
+          "Name": "AWSManagedRulesCommonRuleSet",
+          "RuleActionOverrides": [
+            { "Name": "SizeRestrictions_BODY", "ActionToUse": { "Count": {} } }
+          ]
         }
       },
-      "VisibilityConfig": { "SampledRequestsEnabled": true, "CloudWatchMetricsEnabled": true, "MetricName": "CommonCount" }
+      "VisibilityConfig": { "SampledRequestsEnabled": true, "CloudWatchMetricsEnabled": true, "MetricName": "AWSCommon" }
     },
     {
       "Name": "BlockCommonExceptAdminUpload",
@@ -212,7 +215,7 @@ The most practical device in WAFv2's design is the **label**. When a rule matche
       "Statement": {
         "AndStatement": {
           "Statements": [
-            { "LabelMatchStatement": { "Scope": "LABEL", "Key": "awswaf:managed:aws:core-rule-set:SizeRestrictions_BODY" } },
+            { "LabelMatchStatement": { "Scope": "LABEL", "Key": "awswaf:managed:aws:core-rule-set:SizeRestrictions_Body" } },
             { "NotStatement": {
                 "Statement": {
                   "ByteMatchStatement": {
@@ -233,7 +236,7 @@ The most practical device in WAFv2's design is the **label**. When a rule matche
 }
 ```
 
-Here is what these two rules do together. The managed group is dropped to `Count` so that it **never blocks on its own** (it only attaches labels), and the own rule right after it blocks only when "the `SizeRestrictions_BODY` label is attached **and** the request is *not* on the `/admin/upload` path." As a result, only the one legitimate admin path where large uploads are valid becomes an exception, and the managed rule's protection stays intact on all other paths.
+Here is what these two rules do together. Only the `SizeRestrictions_BODY` rule in the managed group is dropped to `Count`, so that **this one rule attaches its label without blocking** (the other rules still Block), and the own rule right after it blocks only when "the `SizeRestrictions_BODY` label is attached **and** the request is *not* on the `/admin/upload` path." As a result, only the one legitimate admin path where large uploads are valid becomes an exception, and the managed rule's protection stays intact on all other paths.
 
 Labels introduced *message passing between stateless pipeline stages* into the rule engine. Each rule still judges the request independently, but once later stages can read the annotations that earlier stages left, "detection (what did it trip on)" and "policy decision (so what should we do about it)" get separated. This separation matters because detection logic is an asset that AWS keeps improving as a managed service, while policy decisions differ by organization. Without labels, one exception would force you to turn off the entire managed group, and at that moment you would lose the benefit of the continuous threat intelligence AWS provides, all at once. **An answer that turns off a managed group wholesale is usually wrong on the exam.**
 
@@ -258,7 +261,7 @@ What actually eats time in WAF operations is not creating rules but *safely loos
    Malicious   → switch to Block as is (no exception needed)
         │
 4) Design the exception "as narrowly as possible" — preferred in this order
-   (a) LabelMatch + path/header condition to neutralize just that one rule  ← best
+   (a) That rule to Count + LabelMatch rule blocking all but the exception ← best
    (b) RuleActionOverrides to keep only a specific rule at Count
    (c) ScopeDownStatement to narrow what the group itself evaluates
    (d) Blanket IPSet allow                                        ← last resort, avoid if possible
@@ -298,7 +301,7 @@ aws wafv2 update-web-acl --name prod-edge-acl --scope CLOUDFRONT --id abc-123 \
 
 `update-web-acl` **replaces the entire rules array wholesale.** It is not a partial-update API, so you have to fetch the current configuration with `get-web-acl`, modify it, and send everything back. If you slip here, rules that another team added silently disappear. Also, `LockToken` is an optimistic locking mechanism — if someone else changed it in the meantime, the token is invalidated and the request is rejected. Because of this structure, **managing WAF rules with IaC (CloudFormation/Terraform) is practically mandatory** rather than doing it by hand in the console.
 
-> 🎯 **Scenario**: "After introducing a new managed rule group, only one customer company's API calls are blocked. We must keep inspecting that customer's traffic but release only the problem rule." If this comes up, the skeleton of the correct answer is **to drop the problem rule to Count with `RuleActionOverrides`, or to create a narrow exception with label matching + a condition (that API path/header).** Options such as "remove the group" or "allow that customer's IPs wholesale with an IPSet" lose more protection than necessary and are wrong. The exam almost always takes the *narrowest exception* as the correct answer.
+> 🎯 **Scenario**: "After introducing a new managed rule group, only one customer company's API calls are blocked. We must keep inspecting that customer's traffic but release only the problem rule." If this comes up, the skeleton of the correct answer is **to drop the problem rule to Count with `RuleActionOverrides` and, where needed, create a narrow exception with label matching + a condition (that API path/header).** Options such as "remove the group" or "allow that customer's IPs wholesale with an IPSet" lose more protection than necessary and are wrong. The exam almost always takes the *narrowest exception* as the correct answer.
 
 ![WAF false-positive workflow: deploy in Count, observe, switch malicious matches to Block, and give legitimate matches the narrowest exception before blocking](/diagrams/en/scs-c03-w4-waf-count-to-block.svg)
 

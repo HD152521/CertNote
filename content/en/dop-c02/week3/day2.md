@@ -35,11 +35,10 @@ aws codebuild update-project \
   --name myproj \
   --cache type=S3,location=my-build-cache-bucket/prefix
 
-# Local cache + S3 combination
+# Switch to local cache (a project has one cache type: S3 and LOCAL cannot be combined)
 aws codebuild update-project \
   --name myproj \
-  --cache type=LOCAL,modes=LOCAL_CUSTOM_CACHE,LOCAL_SOURCE_CACHE \
-  --no-cache-modes  # reset
+  --cache '{"type":"LOCAL","modes":["LOCAL_CUSTOM_CACHE","LOCAL_SOURCE_CACHE"]}'
 ```
 
 > ⚠️ **Pitfall**: Putting `node_modules/**/*` into the S3 cache feels fast at first, but once `node_modules` exceeds 100 MB, S3 upload/download time can exceed the npm install time. Some teams genuinely get slower after enabling caching. Never add a cache without measuring. Compare CloudWatch's `BuildDuration` and `DownloadSourceDuration` before and after.

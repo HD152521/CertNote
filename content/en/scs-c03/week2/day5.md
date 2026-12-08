@@ -8,7 +8,7 @@ The real difficulty of the Specialty exam is not "what is an SCP?" but tracing "
 
 When an employee in a multi-account environment tries to read a single S3 object, the request has to pass every one of the following gates.
 
-![A SAML user's request gets temporary credentials from STS, then must clear the explicit-Deny check and the SCP, resource and identity policies, boundary, session policy and ABAC condition to read the S3 object](/diagrams/en/scs-c03-w2-request-gates.svg)
+![A SAML user's request gets temporary credentials from STS, then must clear the explicit-Deny check and the SCP, the resource or identity policy (both if cross-account), boundary, session policy and ABAC condition to read the S3 object](/diagrams/en/scs-c03-w2-request-gates.svg)
 
 ```
 [Employee] alice — SAML login at the IdP (day4)
@@ -20,8 +20,8 @@ When an employee in a multi-account environment tries to read a single S3 object
 ┌──────────── Evaluation engine (day1) ────────────┐
 │ 0. Is there an Explicit Deny anywhere? → if so, done │
 │ 1. Does the SCP allow it? (account guardrail, day3)  │
-│ 2. Does the Resource Policy (bucket policy) allow it?│
-│ 3. Does the Identity Policy (Permission Set) allow it?│
+│ 2·3. Does the bucket / Identity Policy allow it?     │
+│   same account=either one, cross-account=both        │
 │ 4. Does the Permission Boundary allow it? (day2)     │
 │ 5. Does the Session Policy allow it? (day4)          │
 │ 6. ABAC condition: do the tags match? (day4)         │
@@ -70,7 +70,7 @@ There are three rules to follow when using this worksheet.
 |-------|-----------------------------|--------------------------------------------------------|
 | SCP | Pass (`FullAWSAccess` default) | Fail (when using an Allow-list strategy) |
 | Resource policy | Same account: harmless / **Cross-account: fail** | Same account: harmless / Cross-account: fail |
-| Identity policy | **Fail** (no source of permission) | Fail |
+| Identity policy | **Fail** (unless a resource policy grants it directly in the same account) | Same as left |
 | Permission boundary | Pass (no boundary attached) | **Fail** |
 | Session policy | Pass (not passed) | **Fail** |
 

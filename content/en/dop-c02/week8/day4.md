@@ -99,16 +99,16 @@ This single line creates:
 Core design is **permission separation**. CFN execution role (`cfn-exec-role`) has strongest permissions (AdministratorAccess default), but only CloudFormation service assumes it. Deploy role that people/pipelines assume has narrower permissions — can't create resources directly, only via CloudFormation.
 
 ```bash
-# Cross-account: Tooling trusts Dev/Prod to bootstrap
+# Cross-account: bootstrap Dev/Prod so that they trust Tooling
 cdk bootstrap aws://DEV-ACCT/ap-northeast-2 \
   --trust TOOLING-ACCT \
   --trust-for-lookup TOOLING-ACCT \
   --cloudformation-execution-policies arn:aws:iam::aws:policy/AdministratorAccess
 ```
 
-`--trust TOOLING-ACCT` sets trust policy so Dev account's deploy role can assume Tooling account's ID. This enables CDK Pipelines from one Tooling account deploying to multiple environment accounts.
+`--trust TOOLING-ACCT` adds the Tooling account to the trust policy of the Dev account's deploy role (and publishing roles), so principals in Tooling can assume them. The direction is "Dev trusts Tooling." This enables CDK Pipelines from one Tooling account deploying to multiple environment accounts.
 
-> 🔍 **Deeper**: bootstrap has versions — `CdkBootstrap` SSM Parameter stores version number, `cdk deploy` checks for compatibility. Old bootstrap can't use new features (e.g., CFN Bucket KMS encryption enhancements). AWS regularly updates bootstrap versions, so operational standards include "quarterly `cdk bootstrap` re-run."
+> 🔍 **Deeper**: bootstrap has versions — the SSM Parameter `/cdk-bootstrap/hnb659fds/version` (`hnb659fds` is the default qualifier) stores the version number, `cdk deploy` checks for compatibility. Old bootstrap can't use new features (e.g., CFN Bucket KMS encryption enhancements). AWS regularly updates bootstrap versions, so operational standards include "quarterly `cdk bootstrap` re-run."
 
 > ⚠️ **Pitfall**: bootstrap's cfn-exec-role defaulting to AdministratorAccess frequently criticized from security perspective. Prod should use `--cloudformation-execution-policies` specifying narrower policies (company standard PowerUser + explicit deny). Otherwise any CDK code change deploys to prod with full permissions, defeating change control.
 

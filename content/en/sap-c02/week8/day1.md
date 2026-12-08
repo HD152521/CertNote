@@ -45,10 +45,10 @@ The largest component is **Init Code**. A Java Spring Boot function can lose 2~3
 **SnapStart's Operating Principle:**
 1. When publishing a function version, AWS executes Init once.
 2. At that moment, AWS captures and encrypts the micro VM memory and disk state as a snapshot.
-3. On the next cold start, instead of re-executing init, the snapshot is restored via the **CRaC (Coordinated Restore at Checkpoint)** mechanism.
+3. On the next cold start, instead of re-executing init, Lambda resumes the execution environment from the **Firecracker microVM snapshot**.
 4. After restoration, the handler executes immediately.
 
-> 💡 **Related Theory**: CRaC is an official OpenJDK project that standardizes checkpoint and restore of Java JVM process state. It's based on CRIU (Checkpoint/Restore In Userspace), a Linux kernel feature. SnapStart adopted CRaC, first for Java, then extended to Python and .NET in 2024. The core model follows a general distributed systems optimization pattern: **"initialize once, run infinitely."**
+> 💡 **Related Theory**: A SnapStart snapshot is not a process-level checkpoint (as with CRIU) but the memory and disk state of the whole microVM. CRaC (Coordinated Restore at Checkpoint) is an OpenJDK project, and SnapStart's Java runtime supports its runtime-hook API. SnapStart came first to Java, then extended to Python and .NET in 2024. The core model follows a general distributed systems optimization pattern: **"initialize once, run infinitely."**
 
 > 🔍 **Deeper Dive**: For Java managed runtimes SnapStart carries no additional cost because AWS benefits from better compute efficiency (Python and .NET incur snapshot cache and restore charges). Executing init on every cold start costs more CPU, memory, and network than restoring a pre-built snapshot from page cache. However, a pitfall exists: the snapshot **copies memory and disk state identically**, so random seeds, unique IDs, and DB connection TCP states created during init are identical across all restorations. That's why SnapStart guidelines emphasize "don't generate uniqueness state during init," and provide Crac.Resource interface hooks for beforeCheckpoint/afterRestore.
 
@@ -139,7 +139,7 @@ Beyond this, scaling increases +500 per minute gradually. So a workload needing 
 
 ## Summary
 
-On the surface, Lambda promises "just write code and it runs," but production operations are shaped by micro VM isolation, Hyperplane ENI, CRaC snapshots, and concurrency pooling, all determining cost and latency. Frequently tested exam scenarios map to four categories: "cold start (SnapStart vs PC vs init optimization)," "concurrency isolation (Reserved)," "VPC + DB connections (RDS Proxy)," and "ARM migration."
+On the surface, Lambda promises "just write code and it runs," but production operations are shaped by micro VM isolation, Hyperplane ENI, microVM snapshots, and concurrency pooling, all determining cost and latency. Frequently tested exam scenarios map to four categories: "cold start (SnapStart vs PC vs init optimization)," "concurrency isolation (Reserved)," "VPC + DB connections (RDS Proxy)," and "ARM migration."
 
 Next day, we'll see Step Functions, which lets you chain Lambda functions into workflows. The key next topic is how Step Functions supplements Lambda's limits (30-minute timeout, 15 on older exam items; simple retry model).
 
@@ -235,7 +235,7 @@ Explanation: Graviton2 (arm64) provides about a 20% price discount + 19% perform
 
 1. **Firecracker micro VM** isolation, warmed up from a slot pool → cold start decomposition (download/runtime/Init/JIT)
 2. **Three kinds of concurrency**: account limit (1,000 default) / Reserved (isolation + cap) / Provisioned (warm, incurs cost)
-3. **SnapStart** (CRaC-based) — Java (no extra cost)/Python/.NET (cache and restore charges), watch init uniqueness
+3. **SnapStart** (Firecracker snapshot-based) — Java (no extra cost)/Python/.NET (cache and restore charges), watch init uniqueness
 4. **Hyperplane ENI** (2019~) — ENIs are shared for VPC integration, **RDS Proxy** resolves connection surges
 5. **Asynchronous retries**: 2 automatic retries + rich routing with **Destinations** (SNS/SQS/EB/Lambda)
 6. **Function URL** — simple HTTPS that bypasses API GW, IAM authentication only

@@ -116,6 +116,8 @@ Services that can be created on Outposts (partial):
 
 ## Snow Family vs DataSync Deep Dive
 
+> ⚠️ **Availability**: Snowcone is discontinued (November 2024) and Snowball Edge is closed to new customers (since November 7, 2025). What follows reflects exam concepts.
+
 ### Selection Criteria Formulas
 
 ```
@@ -132,7 +134,7 @@ Snow Family selection criteria:
 
 Worked example:
   Line 100Mbps × 60% = 60Mbps = 7.5MB/s
-  100TB ÷ 7.5MB/s = 13,653,333 seconds ≈ 158 hours ≈ 6.6 days
+  100TB ÷ 7.5MB/s = 13,653,333 seconds ≈ 3,793 hours ≈ 158 days
   
   Line 1Gbps × 60% = 600Mbps = 75MB/s  
   100TB ÷ 75MB/s = 1,365,333 seconds ≈ 15.8 days
@@ -272,7 +274,7 @@ D) Storage Gateway S3 File + satellite connection
 
 **Answer: B**
 
-Explanation: Two requirements are needed at the same time: (1) large-scale data collection in an environment without a network, and (2) on-site ML inference. Snowball Edge Compute Optimized has 28TB of storage + 52 vCPU + 208GB RAM + an NVIDIA V100 GPU built in, so it runs ML inference on site, collects the data, and then is shipped to AWS on the platform's supply vessel. The S3-compatible API runs on-device, minimizing changes to existing applications. Snowcone (C) is small at 14TB or less and unsuitable for collecting 250TB. Satellite internet (A, D) has hopelessly insufficient bandwidth for transferring 250TB from an offshore platform (Starlink 100Mbps × 60% × transfer time = several weeks).
+Explanation: Two requirements are needed at the same time: (1) large-scale data collection in an environment without a network, and (2) on-site ML inference. Snowball Edge Compute Optimized has 28TB of storage + 52 vCPU + 208GB RAM + an NVIDIA V100 GPU built in, so it runs ML inference on site, collects the data, and then is shipped to AWS on the platform's supply vessel. The S3-compatible API runs on-device, minimizing changes to existing applications. Snowcone (C) is small at 14TB or less and unsuitable for collecting 250TB. Satellite internet (A, D) has hopelessly insufficient bandwidth for transferring 250TB from an offshore platform (250TB at Starlink 100Mbps × 60% takes about 386 days, more than a year).
 
 ---
 

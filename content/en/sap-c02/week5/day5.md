@@ -94,11 +94,13 @@ Selection Algorithm:
 ![Selection picture: UDP, static IPs and DNS-cache bypass go to Global Accelerator, caching, WAF and signed URLs to CloudFront, plain HTTP to Route 53](/diagrams/en/sap-c02-w5-cloudfront-vs-ga-selection.svg)
 
 **Cost Comparison (100GB traffic/month)**:
-- Route 53 LBR: $0.0000004 per query → 1M queries = $0.40
+- Route 53 LBR: $0.60 per 1M queries (standard queries are $0.40; Alias queries to AWS resources are free)
 - CloudFront: Data Transfer Out $0.085/GB × 100GB = $8.50 (add Origin fees without cache)
 - AGA: fixed $18/month + $0.015~0.035/GB × 100GB = $20~$21.50
 
 Small traffic makes AGA $18 fixed cost burden, but static IP + packet-level switch requirement leaves no choice.
+
+> ⚠️ **Note**: CloudFront can also provide Anycast static IP lists that you attach to a distribution. If HTTP(S) content only needs fixed IPs for allowlisting, that is an option too. UDP and arbitrary TCP remain AGA territory.
 
 > **Deeper**: CloudFront + AGA combo pattern. **AGA's only endpoint types are ALB, NLB, EC2, and EIP — a CloudFront distribution can never sit behind AGA** (there's no way to forward AGA traffic into CloudFront). If you need both a static IP (AGA) and HTTP caching (CloudFront), run the same ALB as **two parallel front doors**: traffic that needs a static-IP allowlist (e.g. enterprise customers) goes through AGA to that ALB, while general public web traffic goes through CloudFront (origin = the same ALB) for caching/WAF/Lambda@Edge. AGA and CloudFront share an origin as two separate paths — neither sits in front of the other.
 

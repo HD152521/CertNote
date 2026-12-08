@@ -52,19 +52,19 @@ Route 53 Failover routing kicks in
 It combines the statuses of several child Health Checks with logical operations to determine the parent status.
 
 ```
-Calculated HC (overall service decision)
-    ├── HC-A: API server (AND required)
-    ├── HC-B: DB server (AND required)
-    └── HC-C: CDN server (OR — only one needs to be alive)
+Calculated HC (overall service decision: AND)
+    ├── HC-A: API server
+    ├── HC-B: DB server
+    └── HC-C: auth server
 
-Setting: "Overall Healthy if HC-A AND HC-B are Healthy and at least 1 of HC-C is Healthy"
+Setting: "all Healthy (AND)" — you can instead choose "one or more (OR)" or "at least M of N"
 ```
 
-**Up to 256 child Health Checks** can be combined. AND/OR/NOT operations are supported.
+**Up to 256 child Health Checks** can be combined. You choose AND, OR, or at least M of N. There is no NOT operator; use the Invert health check status option to flip a result. A Calculated HC cannot monitor other calculated health checks.
 
 In SAP scenarios, the Calculated Health Check maps to the requirement "in a multi-tier application, have Route 53 send traffic only when every tier is healthy."
 
-With a Calculated HC, in Failover routing you can use a trick to force the parent HC to Unhealthy when you "deliberately want to shift traffic to another Region." The actual service is alive, but if you disable one child HC in the Calculated HC to make the parent Unhealthy, Route 53 switches to the Secondary. This is a pattern for shifting only the traffic during planned maintenance without taking the service down.
+With a Calculated HC, in Failover routing you can use a trick to force the parent HC to Unhealthy when you "deliberately want to shift traffic to another Region." The actual service is alive, but if you turn on Invert health check status on the parent HC so that it reports Unhealthy, Route 53 switches to the Secondary. Disabling a child HC does not work for this (a disabled child is treated as healthy). This is a pattern for shifting only the traffic during planned maintenance without taking the service down.
 
 ### CloudWatch Alarm Health Check
 
@@ -78,7 +78,7 @@ Instead of Health Checkers reaching the endpoint directly, it reads the CloudWat
 
 If you set the INSUFFICIENT_DATA state to Unhealthy, Failover also triggers when the CloudWatch agent dies. It's a more conservative setting.
 
-![The three Route 53 health check types: Endpoint (checkers in many Regions probe the target), Calculated (child checks combined with AND/OR/NOT) and CloudWatch alarm (reads alarm state)](/diagrams/en/sap-c02-w5-route53-health-check-types.svg)
+![The three Route 53 health check types: Endpoint (checkers in many Regions probe the target), Calculated (child checks combined with AND/OR/at-least-N) and CloudWatch alarm (reads alarm state)](/diagrams/en/sap-c02-w5-route53-health-check-types.svg)
 
 ## DNSSEC: The Substance of RFC 4033-4035
 

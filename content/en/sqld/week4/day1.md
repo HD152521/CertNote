@@ -199,6 +199,8 @@ ORDER BY DEPTNO;
         30          6       9400       1567
 ```
 
+![Rows with the same DEPTNO 10, 20 or 30 collapse into one result row per group carrying COUNT and SUM](/diagrams/en/sqld-w4-group-by-collapse.svg)
+
 - EMP has three DEPTNO values (10, 20, 30), so the result has 3 rows.
 - The DEPT table has a 40, but **EMP has no row with 40**, so no group is created. To make 40 appear you need the outer joins in Day 4 and 5.
 

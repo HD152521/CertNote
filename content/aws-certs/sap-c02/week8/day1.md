@@ -45,10 +45,10 @@ Reserved와 PC는 동시에 쓸 수 있다. 예를 들어 "이 함수는 Reserve
 **SnapStart의 동작 원리:**
 1. 함수 버전을 publish할 때 AWS가 Init까지 한 번 실행한다.
 2. 그 시점의 micro VM 메모리 + 디스크 상태를 스냅샷으로 캡처해 암호화 저장한다.
-3. 새 콜드 스타트가 오면 init을 다시 실행하지 않고 스냅샷을 **CRaC(Coordinated Restore at Checkpoint)** 메커니즘으로 복원한다.
+3. 새 콜드 스타트가 오면 init을 다시 실행하지 않고 **Firecracker microVM 스냅샷**에서 실행 환경을 재개한다.
 4. 복원 후 핸들러가 즉시 실행된다.
 
-CRaC는 OpenJDK의 공식 프로젝트로, Java JVM 프로세스의 상태를 체크포인트로 저장·복원하는 표준이다. CRIU(Checkpoint/Restore In Userspace)라는 Linux 커널 기능을 기반으로 한다. SnapStart는 CRaC를 채택해 Java에 먼저 적용했고, 2024년 Python·.NET로 확장됐다. 이 모델은 **"초기화는 한 번, 실행은 무한"**이라는 분산 시스템의 일반적 최적화 패턴을 따른다.
+SnapStart의 스냅샷은 프로세스 단위 체크포인트(CRIU 방식)가 아니라 microVM 전체의 메모리·디스크 상태다. CRaC(Coordinated Restore at Checkpoint)는 OpenJDK 프로젝트이며, SnapStart의 Java 런타임은 그 런타임 훅 API를 지원한다. SnapStart는 Java에 먼저 적용됐고, 2024년 Python·.NET로 확장됐다. 이 모델은 **"초기화는 한 번, 실행은 무한"**이라는 분산 시스템의 일반적 최적화 패턴을 따른다.
 
 Java 관리형 런타임에서 SnapStart에 추가 비용이 없는 이유는 AWS 입장에서도 컴퓨팅 효율이 더 좋기 때문이다. 매 콜드 스타트마다 init을 실행하는 것보다, 한 번 만든 스냅샷을 page cache에서 복원하는 게 CPU·메모리·네트워크 모두 저렴하다. 다만 함정이 있다. 스냅샷은 **메모리·디스크 상태를 그대로 복사**하므로 init 단계에서 생성한 난수 시드, 고유 ID, DB connection의 TCP 상태가 모든 복원본에 동일하게 들어간다. 그래서 SnapStart 가이드는 "init에서 uniqueness state를 만들지 말 것"을 강조하고, `Crac.Resource` 인터페이스로 `beforeCheckpoint`/`afterRestore` 훅을 제공한다.
 
@@ -139,7 +139,7 @@ Lambda는 동시성 한도(예: 1000)까지 무한정 즉시 스케일링되지 
 
 ## 정리
 
-Lambda는 표면적으로는 "코드만 쓰면 알아서 돈다"는 약속이지만, production 운영에서는 micro VM 격리·Hyperplane ENI·CRaC 스냅샷·동시성 풀 같은 내부 모델이 비용과 latency를 결정한다. 시험에 나오는 시나리오는 "콜드 스타트(SnapStart vs PC vs init 최적화)", "동시성 격리(Reserved)", "VPC + DB 연결(RDS Proxy)", "ARM 전환" 네 가지 카테고리에 거의 다 매핑된다.
+Lambda는 표면적으로는 "코드만 쓰면 알아서 돈다"는 약속이지만, production 운영에서는 micro VM 격리·Hyperplane ENI·microVM 스냅샷·동시성 풀 같은 내부 모델이 비용과 latency를 결정한다. 시험에 나오는 시나리오는 "콜드 스타트(SnapStart vs PC vs init 최적화)", "동시성 격리(Reserved)", "VPC + DB 연결(RDS Proxy)", "ARM 전환" 네 가지 카테고리에 거의 다 매핑된다.
 
 다음 day에서는 Step Functions로 Lambda를 여러 개 묶어 워크플로우를 만드는 방법을 본다. 비동기 호출의 한계(30분 timeout(시험 기준 15분), 재시도 모델의 단순함)를 Step Functions가 어떻게 보완하는지가 다음 글의 핵심이다.
 
@@ -235,7 +235,7 @@ D) Container Image로 전환
 
 1. **Firecracker micro VM**으로 격리, Slot 풀에서 워밍업 → 콜드 스타트 분해(다운로드/런타임/Init/JIT)
 2. **동시성 3종**: 계정 한도(1,000 기본) / Reserved(격리+상한) / Provisioned(따뜻함, 비용 발생)
-3. **SnapStart**(CRaC 기반) — Java(추가 비용 없음)/Python/.NET(캐시·복원 요금), init uniqueness 주의
+3. **SnapStart**(Firecracker 스냅샷 기반) — Java(추가 비용 없음)/Python/.NET(캐시·복원 요금), init uniqueness 주의
 4. **Hyperplane ENI**(2019~) — VPC 통합 시 ENI 공유, **RDS Proxy**로 connection 폭증 해결
 5. **비동기 재시도** 2회 자동 + **Destinations**(SNS/SQS/EB/Lambda)로 풍부 라우팅
 6. **Function URL** — API GW 우회 단순 HTTPS, IAM 인증만

@@ -195,7 +195,7 @@ When several choices say "handles sensitive information," separate them by **whe
 - Macie sends findings to EventBridge. "If PII is found, quarantine and notify automatically" is the combination Macie → EventBridge → Lambda/SNS.
 - A data sovereignty requirement ("backups and replicas must not go to a disallowed Region") is a matter of **blocking**, not detection. Apply a policy that denies operations in that Region using a Region condition (`aws:RequestedRegion`).
 
-## The Three Gates a Single Query Must Pass
+## The Three Permission Gates a Single Query Must Pass
 
 A confusing type in security questions is "I granted the permission but still get `AccessDenied`." A single query that reads a Lake Formation managed table with Athena passes through three layers in turn.
 
@@ -208,6 +208,8 @@ A confusing type in security questions is "I granted the permission but still ge
 ```
 
 ![An Athena query passing six gates: transport, IAM, Lake Formation, KMS, returned scope, and audit logging](/diagrams/en/dea-c01-w9-request-gates.svg)
+
+The figure shows six steps. A transport encryption (TLS) condition comes before the three permission gates above (IAM, Lake Formation, KMS), and the returned scope (data filters, masking) and the audit record (CloudTrail) follow them.
 
 - For data in a location registered with Lake Formation, you do not give the user role S3 read permissions directly. Instead, `lakeformation:GetDataAccess` must be in IAM. The bucket where query results are written is separate, so S3 permissions on that side are still required.
 - Unregistered locations are controlled the old way, by IAM and bucket policies alone. **Hybrid access mode** enforces Lake Formation permissions only on principals that have opted in for the same table, while the rest keep accessing through IAM permissions, which lets you migrate gradually without breaking existing workloads.

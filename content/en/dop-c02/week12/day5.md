@@ -173,7 +173,7 @@ D) Turn off Chatbot's command execution (run command) feature and use it only fo
 
 **Answer: B**
 
-Explanation: Chatbot command permission is the intersection of the IAM Role and the Guardrail Policy. A Guardrail works with IAM's explicit-deny-always-wins evaluation model, so however broad the Role is, it cannot do what the guardrail blocks. It is a permission ceiling mechanism just like an Organizations SCP. That is why the standard is "keep the Role broad, Deny only dangerous actions with the Guardrail, and do writes through the pipeline." Narrowing the Role to read-only (A) loses even the permissions needed for operations, and disabling commands (D) throws away the benefits of ChatOps. Making the channel private (C) has nothing to do with permissions.
+Explanation: Chatbot command permission is the intersection of the IAM Role and the Guardrail Policy. A Guardrail is an upper bound and an explicit Deny always wins, so however broad the Role is, it cannot do what the guardrail blocks. It is a permission ceiling mechanism just like an Organizations SCP. That is why the standard is "keep the Role broad, Deny only dangerous actions with the Guardrail, and do writes through the pipeline." Narrowing the Role to read-only (A) loses even the permissions needed for operations, and disabling commands (D) throws away the benefits of ChatOps. Making the channel private (C) has nothing to do with permissions.
 
 ---
 

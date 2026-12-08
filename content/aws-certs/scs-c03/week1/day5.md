@@ -54,7 +54,7 @@ Week 1은 SCS-C03의 토대를 깔았다. 공동 책임 모델과 6개 도메인
 - ABAC: `aws:PrincipalTag == aws:ResourceTag`로 정책 수 일정 유지
 - 권한을 **주는** 것은 Identity·Resource 정책뿐. SCP·경계·세션 정책은 **천장만** 정한다
 - `NotAction`은 **Deny와만** 결합한다(Allow와 쓰면 새 서비스가 자동으로 허용됨)
-- 리소스 정책 미지원 서비스(EC2·DynamoDB·RDS)의 교차 계정은 **역할을 맡는 방식**으로
+- 리소스 정책 미지원 대상(EC2 인스턴스·RDS DB 인스턴스 등)의 교차 계정은 **역할을 맡는 방식**으로
 
 ### STS·자격 증명 (Day 4)
 

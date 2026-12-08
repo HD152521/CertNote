@@ -64,7 +64,7 @@ This rule matches only events where source is `myapp.orders`, detail-type is `Or
 - **IP address**: CIDR matching
 - **Equals-ignore-case** (2023): Case-insensitive matching
 
-Targets can be 200+ AWS services + API Destination (external HTTPS) + other buses + Pipes, etc. Specify IAM Role per target for least privilege.
+Targets can be 200+ AWS services + API Destination (external HTTPS) + other buses, etc. (Pipes is not a rule target; it is a separate feature that reads sources such as SQS, Kinesis, and DynamoDB Streams directly). Specify IAM Role per target for least privilege.
 
 ![Events from a Default, Custom, or Partner bus are matched by a Rule's pattern and dispatched to up to five targets per rule](/diagrams/en/sap-c02-w8-eventbridge-bus-rule-target.svg)
 

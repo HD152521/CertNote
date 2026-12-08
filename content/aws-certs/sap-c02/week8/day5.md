@@ -9,7 +9,7 @@ Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하�
 ### Lambda (Day 1)
 - **Firecracker micro VM** 위 실행, **Slot 풀**에서 워밍업, 콜드 스타트는 다운로드/런타임/Init/JIT 4단계
 - **동시성 3종**: 계정 한도(1,000) / Reserved(격리+상한) / Provisioned(따뜻함, 비용)
-- **SnapStart**(CRaC 기반): Java/Python/.NET, **Java는 추가 비용 없음(Python/.NET은 캐시·복원 요금)**, init uniqueness 주의
+- **SnapStart**(Firecracker 스냅샷 기반): Java/Python/.NET, **Java는 추가 비용 없음(Python/.NET은 캐시·복원 요금)**, init uniqueness 주의
 - **Hyperplane ENI**(2019~): VPC 통합 시 ENI 공유, **RDS Proxy**로 connection 폭증 해결
 - **비동기 재시도** 2회 + **Destinations**(SNS/SQS/EB/Lambda)
 - **Function URL** (API GW 우회), **Container Image 10GB** + lazy loading, **Graviton2 ARM 20%↓**
@@ -276,7 +276,7 @@ D) DLQ에 즉시 보내기
 ## 시험 직전 체크리스트
 
 - [ ] Lambda 콜드 스타트 4단계(다운로드/런타임/Init/JIT)를 설명할 수 있다
-- [ ] SnapStart 동작 원리(CRaC 스냅샷 + 복원)와 uniqueness 함정을 안다
+- [ ] SnapStart 동작 원리(microVM 스냅샷 + 복원)와 uniqueness 함정을 안다
 - [ ] Reserved vs Provisioned vs 계정 한도의 차이를 한 줄로 설명할 수 있다
 - [ ] RDS Proxy가 connection 폭증을 어떻게 푸는지 안다
 - [ ] Step Functions Standard vs Express의 가격 모델과 분기 기준

@@ -54,7 +54,7 @@ Sentences like "**block** it with GuardDuty" or "**prevent** it with Config" are
 - ABAC: `aws:PrincipalTag == aws:ResourceTag` keeps the number of policies constant
 - Only Identity and Resource policies **grant** permissions. SCPs, boundaries, and session policies **only set the ceiling**
 - `NotAction` is combined **only with Deny** (used with Allow, new services are automatically allowed)
-- For cross-account access to services without resource policy support (EC2, DynamoDB, RDS), use **assuming a role**
+- For cross-account access to targets without resource policy support (EC2 instances, RDS DB instances, etc.), use **assuming a role**
 
 ### STS and Credentials (Day 4)
 

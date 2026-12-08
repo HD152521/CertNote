@@ -39,7 +39,7 @@ StackSets에는 Self-managed와 Service-managed 두 권한 모델이 있는데, 
 
 Self-managed의 닭과 달걀: "StackSets로 멀티 계정에 IAM Role 배포"가 첫 번째 사용 사례인데, **그 배포를 위한 IAM Role을 각 계정에 미리 만들어야 한다**. 200개 계정에 손으로 IAM Role 만들 거면 StackSets 쓸 이유가 없다. 그래서 **현실에서 Self-managed는 Organizations를 안 쓰는 환경(예: 회사 정책상 Organizations 도입 불가, M&A로 인수된 별도 AWS 계정)에만 의미가 있다**.
 
-Service-managed는 이 모순을 AWS Organizations의 신뢰 체인으로 해결한다. Organizations Management Account가 "StackSets에 Trusted Access"를 부여하면 AWS가 자동으로 모든 멤버 계정에 `AWSCloudFormationStackSetExecutionRole`을 자동 프로비저닝한다. 운영자는 IAM 신뢰 관계를 직접 만지지 않는다.
+Service-managed는 이 모순을 AWS Organizations의 신뢰 체인으로 해결한다. Organizations Management Account가 "StackSets에 Trusted Access"를 부여하면 StackSets가 배포 대상 멤버 계정에 필요한 역할(기본 실행 역할 `stacksets-exec-*`)을 자동으로 만든다. 운영자는 IAM 신뢰 관계를 직접 만지지 않는다.
 
 ```bash
 # 한 번만: Organizations에서 StackSets Trusted Access 활성화
@@ -49,7 +49,7 @@ aws organizations enable-aws-service-access \
 # 이후 Service-managed로 만든 모든 StackSet이 자동으로 멤버 계정에 IAM 자동 생성
 ```
 
-> Service-managed의 자동 IAM Role은 **`AWSReservedSSO_*` 패턴이 아닌 AWS 관리형 서비스 연결 역할(Service-Linked Role, SLR)** 메커니즘으로 만들어진다. SLR은 사용자가 삭제할 수 없고(서비스가 의존성 검사), 권한 변경도 제한된다. 이게 보안상 이점인 동시에 제약이다 — 자동 생성된 역할을 임의로 수정하려는 시도는 차단되며, 의도적으로 자체 역할을 쓰려면 Self-managed로 전환해야 한다. 신뢰의 출발점이 Organizations 신뢰 관계(`organizations.amazonaws.com`)에서 시작되므로 Org 외부에서 이 역할로 가장(assume) 불가능.
+> Service-managed의 역할은 두 겹이다. 각 멤버 계정에는 **서비스 연결 역할(Service-Linked Role, SLR)** `AWSServiceRoleForCloudFormationStackSetsOrgMember`가 생기고, 이 역할은 서비스 principal `member.org.stacksets.cloudformation.amazonaws.com`만 맡을 수 있다(관리 계정 쪽은 `AWSServiceRoleForCloudFormationStackSetsOrgAdmin`, principal `stacksets.cloudformation.amazonaws.com`). 스택 리소스를 실제로 만드는 것은 기본 실행 역할 `stacksets-exec-*`이며 `AdministratorAccess`가 붙는다. 권한을 좁히려면 실행 역할 템플릿으로 커스텀 실행 역할을 지정한다.
 
 > ⚠️ **함정**: Self-managed에서 Administration Role의 trust policy에 "Administration 계정 ID"가 박혀 있고, Execution Role의 trust policy에는 "Administration 계정만 신뢰"가 박혀 있다. 회사가 인수합병으로 Administration 계정 자체를 옮기는 순간 모든 멤버 계정의 Execution Role trust를 일괄 갱신해야 한다 — Self-managed의 가장 큰 운영 부담. Service-managed는 Organizations가 신뢰 체인을 추상화해 이 문제가 없다.
 
@@ -82,23 +82,23 @@ aws cloudformation create-stack-instances \
   --regions ap-northeast-2 us-east-1 eu-west-1 \
   --operation-preferences '{
     "RegionConcurrencyType":"PARALLEL",
+    "ConcurrencyMode":"SOFT_FAILURE_TOLERANCE",
     "MaxConcurrentCount":20,
-    "MaxConcurrentPercentage":10,
-    "FailureToleranceCount":5,
-    "FailureTolerancePercentage":2
+    "FailureToleranceCount":5
   }'
 ```
 
 - **MaxConcurrentCount**: **한 리전 안에서** 동시에 처리할 계정 수. 200계정을 배포 대상 리전 하나마다 한 번에 20개씩 진행(여러 리전을 PARALLEL로 돌리면 리전마다 독립적으로 이 숫자가 적용된다).
-- **MaxConcurrentPercentage**: 비율로 지정(%). Count보다 우선 적용 가능.
+- **MaxConcurrentPercentage**: 비율로 지정(%). `MaxConcurrentCount`와 둘 중 하나만 지정할 수 있다.
 - **FailureToleranceCount**: **해당 리전 안에서** 허용하는 실패 계정 수. 한 리전에서 이 숫자를 넘으면 그 리전의 operation을 중단하고, **이후 순서의 리전은 아예 시도하지 않는다**(리전끼리 누적되는 전체 카운트가 아니다).
-- **FailureTolerancePercentage**: 비율로 실패 허용(리전 단위로 계산).
+- **FailureTolerancePercentage**: 비율로 실패 허용(리전 단위로 계산). `FailureToleranceCount`와 둘 중 하나만 지정할 수 있다.
+- **ConcurrencyMode**: 기본값 `STRICT_FAILURE_TOLERANCE`에서는 실제 동시성이 `FailureToleranceCount + 1`을 넘지 않는다(위 숫자라면 20이 아니라 최대 6). 설정한 동시성을 그대로 쓰려면 `SOFT_FAILURE_TOLERANCE`를 지정한다.
 - **RegionConcurrencyType**: PARALLEL(모든 리전 동시) vs SEQUENTIAL(리전 순차) — SEQUENTIAL에서 한 리전이 FailureToleranceCount를 넘기면 다음 리전으로 넘어가지 않는다.
 - **RegionOrder**: SEQUENTIAL일 때 리전 순서 명시.
 
 ![Region A는 실패 허용치 안에서 끝나고, Region B는 허용치를 넘기면 이미 시작된 인스턴스는 끝까지 진행하되 새 인스턴스만 멈추며, SEQUENTIAL이면 그 뒤 Region C·D는 아예 시도되지 않는다](/diagrams/dop-c02-w8-stacksets-operation-prefs.svg)
 
-이 숫자들을 어떻게 정해야 할까. **너무 크면 CloudFormation API rate limit과 Lambda concurrency가 터지고**, **너무 작으면 1000 계정 배포에 며칠이 걸린다**. 실무 가이드라인:
+이 숫자들을 어떻게 정해야 할까(아래 표의 동시성 값은 `SOFT_FAILURE_TOLERANCE` 기준이다). **너무 크면 CloudFormation API rate limit과 Lambda concurrency가 터지고**, **너무 작으면 1000 계정 배포에 며칠이 걸린다**. 실무 가이드라인:
 
 | 환경 규모 | MaxConcurrentCount | FailureTolerance | Region 전략 |
 |----------|---------------------|------------------|------------|
@@ -109,7 +109,7 @@ aws cloudformation create-stack-instances \
 
 > 🎯 **시나리오**: "500 계정에 보안 베이스라인을 배포하는데 처음 5개 계정에서 실패가 나면 즉시 전체 중단하고, 그 이후 발생하는 실패는 1%까지 허용". — 답은 두 단계 배포: 1단계 카나리 5 계정에 FailureToleranceCount=0 (한 개라도 실패 시 즉시 중단), 2단계 나머지 495개에 FailureTolerancePercentage=1. CloudFormation StackSets 자체에 카나리 단계가 없으므로 운영자가 두 번 create-stack-instances를 호출해 직접 구성.
 
-> 한 리전 안에서 실패가 FailureToleranceCount에 도달하면 **이미 진행 중인 Stack Instance는 끝까지 진행한다**. 즉 "20개 동시 처리 + 실패 허용 5개"에서 5번째 실패가 나도 진행 중인 나머지 15개는 멈추지 않는다. 새 Instance만 시작되지 않고, 아직 시도하지 않은 다음 리전도 건너뛴다. 그래서 실제 최종 실패 수는 FailureToleranceCount보다 클 수 있다는 게 시험 함정. 운영자는 SNS 알람으로 operation status를 추적하면서 필요하면 stop-stack-set-operation으로 강제 중단해야 한다.
+> 한 리전 안에서 실패가 FailureToleranceCount를 넘으면 **이미 진행 중인 Stack Instance는 끝까지 진행한다**. 즉 `SOFT_FAILURE_TOLERANCE`로 "20개 동시 처리 + 실패 허용 5개"를 돌리다 6번째 실패가 나도, 이미 진행 중인 나머지는 멈추지 않는다. 새 Instance만 시작되지 않고, 아직 시도하지 않은 다음 리전도 건너뛴다. 그래서 실제 최종 실패 수는 FailureToleranceCount보다 클 수 있다는 게 시험 함정. 운영자는 SNS 알람으로 operation status를 추적하면서 필요하면 stop-stack-set-operation으로 강제 중단해야 한다.
 
 ## AccountFilterType — 네 가지 집합 연산
 
@@ -184,7 +184,7 @@ Control Tower는 내부적으로 StackSets를 사용하며 그 결과 멤버 계
 # 트리거
 aws cloudformation detect-stack-set-drift \
   --stack-set-name BaselineGuardrails \
-  --operation-preferences MaxConcurrentCount=10
+  --operation-preferences MaxConcurrentCount=10,ConcurrencyMode=SOFT_FAILURE_TOLERANCE
 
 # Operation 상태 추적
 aws cloudformation describe-stack-set-operation \
@@ -220,7 +220,7 @@ D) 각 계정에 IAM Role을 사전 생성한 후 stage별 호출
 
 **정답: B**
 
-해설: Service-managed는 Org Trusted Access를 통해 AWS가 자동으로 멤버 계정에 Execution Role(Service-Linked Role)을 프로비저닝한다. AutoDeployment Enabled가 켜지면 OU에 신규 계정이 가입하는 순간 모든 Stack Instance가 자동 생성. Self-managed(A,D)는 사전 IAM 필요로 닭과 달걀 문제. Lambda 직접 호출(C)은 멱등성·실패처리·동시성 정책을 직접 구현해야 해서 비효율.
+해설: Service-managed는 Org Trusted Access를 통해 StackSets가 멤버 계정에 필요한 역할(서비스 연결 역할과 실행 역할 `stacksets-exec-*`)을 자동으로 만든다. AutoDeployment Enabled가 켜지면 OU에 신규 계정이 가입하는 순간 모든 Stack Instance가 자동 생성. Self-managed(A,D)는 사전 IAM 필요로 닭과 달걀 문제. Lambda 직접 호출(C)은 멱등성·실패처리·동시성 정책을 직접 구현해야 해서 비효율.
 
 ---
 
