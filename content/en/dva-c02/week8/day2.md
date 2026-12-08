@@ -31,7 +31,7 @@ CodeDeploy supports three targets, EC2/on-premises, Lambda, and ECS, and their i
 
 The core of an EC2 deployment is the lifecycle hooks. The CodeDeploy Agent runs each step in order, and if a user-defined script fails in any step, the entire deployment is marked as failed.
 
-![The seven in-place CodeDeploy events in order, which run user scripts versus the agent, and that ApplicationStop runs the previous revision's script](/diagrams/dva-c02-w8-codedeploy-lifecycle.svg)
+![The seven in-place CodeDeploy events in order, which run user scripts versus the agent, and that ApplicationStop runs the previous revision's script](/diagrams/en/dva-c02-w8-codedeploy-lifecycle.svg)
 
 ```
 In-Place deployment (7 steps)
@@ -46,8 +46,8 @@ In-Place deployment (7 steps)
 
 Blue/Green deployment (additional steps)
 ==========================
-Blue instance: 1~7 + BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic
-Green instance: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
+Blue (original) instance: only BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic
+Green (replacement) instance: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
 ```
 
 `DownloadBundle` and `Install` are internal agent steps that cannot be customized by the user. If you don't know this, it's easy to misunderstand, thinking "I tried to fetch the files in advance in BeforeInstall but it didn't work." The bundle is packaged as zip/tar, and the agent unpacks it to `/opt/codedeploy-agent/deployment-root/<deployment-group-id>/<deployment-id>/deployment-archive`. BeforeInstall can access that unpacked directory, but it is the state just before files are copied to the destination (for example `/var/www/html`).

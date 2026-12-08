@@ -1,46 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tletimeline dletimeline">
-<title id="tletimeline">S3 lifecycle rule timeline for the raw prefix</title>
-<desc id="dletimeline">Example rule for the raw prefix: objects start in Standard, move to Standard-IA after 30 days, Glacier after 90 days, Deep Archive after 365 days, and expire after 2555 days. Transitions only go downward and cannot go back up.</desc>
-<defs>
-<marker id="letimelineb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="letimelineg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
-<marker id="letimelineo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.n{font:700 12px system-ui,sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
-<text class="t" x="24" y="34">Example rule: prefix raw/  (age in days since creation)</text>
-<path d="M40 130H730" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="40" y="64" width="112" height="44" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="96" y="91" text-anchor="middle">Standard</text>
-<rect class="box" x="170" y="64" width="112" height="44" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="226" y="91" text-anchor="middle">Standard-IA</text>
-<rect class="box" x="330" y="64" width="112" height="44" rx="6" stroke="#f0a35e"/>
-<text class="t" x="386" y="91" text-anchor="middle">Glacier</text>
-<rect class="box" x="520" y="64" width="112" height="44" rx="6" stroke="#f0a35e"/>
-<text class="t" x="576" y="91" text-anchor="middle">Deep Archive</text>
-<path d="M96 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="96" y="150" text-anchor="middle">day 0</text>
-<path d="M226 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="226" y="150" text-anchor="middle">day 30</text>
-<path d="M386 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="386" y="150" text-anchor="middle">day 90</text>
-<path d="M576 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="576" y="150" text-anchor="middle">day 365</text>
-<rect class="box" x="684" y="64" width="56" height="44" rx="6" stroke="#e5534b"/>
-<text class="t" x="712" y="91" text-anchor="middle">Expire</text>
-<path d="M712 108V130" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="712" y="150" text-anchor="middle">day 2555</text>
-<path d="M152 86H168" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#letimelineb)"/>
-<path d="M282 86H328" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#letimelineg)"/>
-<path d="M442 86H518" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#letimelineo)"/>
-<path d="M632 86H682" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#letimelineo)"/>
-<text class="m" x="24" y="206">Waterfall: Standard &gt; Standard-IA &gt; Intelligent-Tiering &gt; One Zone-IA &gt; Glacier Instant</text>
-<text class="m" x="24" y="224">&gt; Glacier Flexible &gt; Deep Archive. Skipping down is allowed; moving back up is not.</text>
-<text class="m" x="24" y="262">Also in this config: clean up incomplete multipart uploads after 7 days.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' font-size="13" font-weight="500" fill="#cdd9e5" text-anchor="middle">
+<title id="t">raw/ 프리픽스 수명주기 규칙의 타임라인</title><desc id="d">객체는 Standard에서 시작해 30일에 Standard-IA, 90일에 Glacier, 365일에 Deep Archive로 내려가고 2555일에 만료된다. 전환은 아래로만 가며 건너뛸 수 있지만 거슬러 올라갈 수 없다.</desc>
+<rect x="1" y="1" width="758" height="398" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="24" y="32" font-size="14" font-weight="700" text-anchor="start">예시 규칙: raw/ 프리픽스 (생성 후 지난 날수)</text><rect x="24" y="100" width="137" height="180" rx="6" fill="#e0823d" fill-opacity="0.18" stroke="#e0823d"/><g transform="translate(92 72) scale(0.85)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#e0823d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="92" y="122" fill="#e0823d" font-size="14" font-weight="700">Standard</text><text x="92" y="141" fill="#909dab" font-size="12">자주 읽음</text><circle cx="28" cy="294" r="5" fill="#e0823d"/><text x="22" y="317" text-anchor="start">0일</text><rect x="167" y="142" width="137" height="138" rx="6" fill="#57ab5a" fill-opacity="0.18" stroke="#57ab5a"/><g transform="translate(235 114) scale(0.85)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="235" y="164" fill="#57ab5a" font-size="14" font-weight="700">Standard-IA</text><text x="235" y="183" fill="#909dab" font-size="12">가끔 읽음</text><circle cx="171" cy="294" r="5" fill="#57ab5a"/><text x="171" y="317" text-anchor="middle">30일</text><path d="M127 82L198.4 103.4" stroke="#57ab5a" stroke-width="2.5" fill="none"/><path d="M207 106L198.2 97.1L194.7 108.6z" fill="#57ab5a"/><rect x="310" y="184" width="137" height="96" rx="6" fill="#539bf5" fill-opacity="0.18" stroke="#539bf5"/><g transform="translate(378 156) scale(0.85)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="378" y="206" fill="#539bf5" font-size="14" font-weight="700">Glacier</text><text x="378" y="225" fill="#909dab" font-size="12">보관</text><circle cx="314" cy="294" r="5" fill="#539bf5"/><text x="314" y="317" text-anchor="middle">90일</text><path d="M270 124L341.4 145.4" stroke="#539bf5" stroke-width="2.5" fill="none"/><path d="M350 148L341.2 139.1L337.7 150.6z" fill="#539bf5"/><rect x="453" y="226" width="137" height="54" rx="6" fill="#b083f0" fill-opacity="0.18" stroke="#b083f0"/><g transform="translate(521 198) scale(0.85)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="521" y="248" fill="#b083f0" font-size="14" font-weight="700">Deep Archive</text><text x="521" y="267" fill="#909dab" font-size="12">장기 보관</text><circle cx="457" cy="294" r="5" fill="#b083f0"/><text x="457" y="317" text-anchor="middle">365일</text><path d="M413 166L484.4 187.4" stroke="#b083f0" stroke-width="2.5" fill="none"/><path d="M493 190L484.2 181.1L480.7 192.6z" fill="#b083f0"/><path d="M28 294H668" fill="none" stroke="#545d68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(668 250)"><path d="M-16 -14h32l-4 36h-24zM-20 -14h40M-6 -20h12M-6 -4v18M6 -4v18" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="668" cy="294" r="5" fill="#e5534b"/><path d="M604 202L641.9 220.1" stroke="#e5534b" stroke-width="2.5" fill="none"/><path d="M650 224L642.7 213.8L637.5 224.7z" fill="#e5534b"/><text x="690" y="212" fill="#e5534b" font-size="14" font-weight="700">만료(삭제)</text><text x="668" y="317">2555일</text><text x="590" y="70" font-size="14" font-weight="700">내려가기만 한다</text><text x="590" y="90" fill="#909dab" font-size="12">건너뛰기는 가능</text><text x="590" y="108" fill="#909dab" font-size="12">거슬러 올라가기는 불가</text><text x="380" y="346" fill="#cdd9e5" font-size="12">Standard → Standard-IA → Intelligent-Tiering → One Zone-IA → Glacier Instant</text><text x="380" y="364" fill="#cdd9e5" font-size="12">→ Glacier Flexible → Deep Archive</text><text x="380" y="386" fill="#909dab" font-size="12">이 설정에는 미완료 멀티파트 업로드를 7일 뒤 정리하는 규칙도 있다</text>
 </svg>

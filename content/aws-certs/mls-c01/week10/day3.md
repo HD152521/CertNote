@@ -239,7 +239,7 @@ C) Batch Transform으로 전환
 D) Trainium 인스턴스로 이전  
 
 **정답: A**  
-해설: Elastic Inference는 저렴한 CPU 인스턴스에 필요한 만큼의 부분 GPU 가속만 붙여, 풀 GPU 대비 비용을 절감하는 방식이다. 양자화(B)는 모델 변경이 필요하고, Batch(C)는 온라인 추론 시나리오가 아니며, Trainium(D)은 학습용이다.
+해설: Elastic Inference는 저렴한 CPU 인스턴스에 필요한 만큼의 부분 GPU 가속만 붙여, 풀 GPU 대비 비용을 절감하는 방식이다. 양자화(B)는 모델 변경이 필요하고, Batch(C)는 온라인 추론 시나리오가 아니며, Trainium(D)은 학습용이다. 단, Elastic Inference는 신규 고객 가입이 중단되어 실제 설계에는 쓸 수 없다. 이 문항은 옛 시험 범위 기준이다.
 
 ---
 

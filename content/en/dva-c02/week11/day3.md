@@ -32,7 +32,7 @@ If you keep a single log as just one line, throughput is tied to the ceiling of 
 | Write | 1 MB/s or 1,000 records/s |
 | Read (Classic) | 2 MB/s or 5 GetRecords calls/s (shared by all consumers) |
 | Read (Enhanced Fan-Out) | 2 MB/s **dedicated per consumer** |
-| Maximum record size | 1 MB |
+| Maximum record size | 1 MiB by default (up to 10 MiB via stream setting, since Oct 2025) |
 | Retention | 24 hours to 365 days |
 
 The key here is the **partition key**. When a producer specifies a partition key while sending a record, Kinesis hashes that key to decide which shard it goes to. **Records with the same partition key always go to the same shard**, and order is preserved within a single shard. So "if you use the order ID as the partition key, events for the same order are processed in order, while different orders are spread across multiple shards and processed in parallel." It is the same idea as MessageGroupId in SQS FIFO.
@@ -48,7 +48,7 @@ kinesis.put_record(
 )
 ```
 
-![Hashing the partition key picks a shard; the same key always lands on the same shard, preserving order, while other keys spread across shards for parallelism](/diagrams/dva-c02-w11-kinesis-shards.svg)
+![Hashing the partition key picks a shard; the same key always lands on the same shard, preserving order, while other keys spread across shards for parallelism](/diagrams/en/dva-c02-w11-kinesis-shards.svg)
 
 > ⚠️ **Trap**: Poor partition key design creates a **hot shard**. For example, if you give every record the same partition key, they all pile onto one shard, and even though the other shards sit idle, that one shard is capped at 1 MB/s and raises `ProvisionedThroughputExceededException`. On the exam, the symptom "only a specific shard is throttled" is a clue pointing to a skewed partition key. The fix is to design keys so they are spread evenly (high cardinality). It is the same structure as DynamoDB's hot partition problem; both are common pitfalls of "systems that distribute by key hash."
 
@@ -165,7 +165,7 @@ D) Switch to Firehose
 
 **Answer: B**
 
-Explanation: Classic reads have **all consumers share** 2 MB/s per shard, and because of polling the latency is also high (with 3 consumers, about 0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s pipe via HTTP/2 push, so even as consumers increase they read without interfering with each other at about 70 ms latency. A) The shared approach splits throughput and has high latency. C) Adding shards doesn't fundamentally fix it, since classic reads are still shared. D) Firehose has 60 seconds of buffering, so it is unsuitable for a low-latency requirement.
+Explanation: Classic reads have **all consumers share** 2 MB/s per shard, and because of polling the latency is also high (with 3 consumers, about 0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s pipe via HTTP/2 push, so even as consumers increase they read without interfering with each other at about 70 ms latency. A) The shared approach splits throughput and has high latency. C) Adding shards doesn't fundamentally fix it, since classic reads are still shared. D) Firehose buffers and delivers in batches, so it is unsuitable for consumers that need latency in the tens of milliseconds.
 
 ---
 
@@ -205,7 +205,7 @@ Explanation: Kinesis is an **append-only log**, so data does not disappear when 
 
 A) It delivers immediately (milliseconds)
 
-B) It has at least 60 seconds of buffering, so it is Near Real-Time and unsuitable for ultra-low-latency real-time processing
+B) It buffers and delivers in batches, so it is Near Real-Time and unsuitable for ultra-low-latency real-time processing
 
 C) It is always delayed by 1 hour
 
@@ -213,7 +213,7 @@ D) It has no delay and also allows reprocessing
 
 **Answer: B**
 
-Explanation: Firehose buffers data by size (1 to 128 MB) or time (60 to 900 seconds) and then delivers it in batches, so there is a delay of **at least 60 seconds** (Near Real-Time). If you need "immediate processing within 1 second," you must consume Data Streams directly. A is closer to Data Streams (EFO ~70 ms). C) 1 hour is far off, even larger than the maximum buffering (900 seconds = 15 minutes). D) Firehose is pass-through, so it has no retention or reprocessing.
+Explanation: Firehose buffers data by size (1 to 128 MB) or time (0 to 900 seconds, default 300) and then delivers it in batches, making it a **Near Real-Time** service; even with a 0-second interval, delivery takes a few seconds (exam items may still assume the old 60-second minimum). If you need "immediate processing within 1 second," you must consume Data Streams directly. A is closer to Data Streams (EFO ~70 ms). C) 1 hour is far off, even larger than the maximum buffering (900 seconds = 15 minutes). D) Firehose is pass-through, so it has no retention or reprocessing.
 
 ---
 

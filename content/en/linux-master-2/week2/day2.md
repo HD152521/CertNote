@@ -55,6 +55,8 @@ GPT discards this structure and puts a generous, separate table at the front of 
 
 ### The Three Kinds of MBR Partitions
 
+![MBR layout with primary, extended and logical partitions numbered from 5](/diagrams/en/linux-master-2-w2-mbr-layout.svg)
+
 ```text
   ┌──────────────────────────────────────────────┐
   │  Primary partitions   up to 4                  │

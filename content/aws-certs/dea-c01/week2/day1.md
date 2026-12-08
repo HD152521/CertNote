@@ -98,6 +98,8 @@ aws transfer create-server \
 | Snowball Edge | ~80TB | 대량 마이그레이션, 엣지 컴퓨팅 |
 | Snowmobile | ~100PB | (사실상 단종) 초대형 데이터센터 이전 |
 
+> 참고(가용성): Snowcone은 2024년 11월에 단종됐고, Snowball Edge도 2025년 11월부터 **신규 고객은 주문할 수 없다**(기존 고객은 계속 사용). AWS는 신규 고객에게 DataSync, AWS Data Transfer Terminal, 파트너 솔루션을 안내한다. 시험 문항에는 여전히 Snow 패밀리가 나올 수 있다.
+
 - 장비를 받아 데이터를 채운 뒤 반송하면 AWS가 S3로 적재한다.
 - 전송 중에는 256비트 암호화로 보호된다.
 

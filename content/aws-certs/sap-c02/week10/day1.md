@@ -30,9 +30,9 @@ SageMaker의 추론 옵션이 4종으로 갈라지는 건 마케팅이 아니라
 
 ![Real-Time은 상시 가동으로 저지연 동기 응답을, Serverless는 0으로 스케일되되 콜드 스타트를 감수, Async는 큐를 거쳐 1GB·최대 1시간의 무거운 요청별 처리를, Batch Transform은 엔드포인트 없이 데이터셋 전체를 한 번에 처리한다](/diagrams/sap-c02-w10-inference-endpoint-four-types.svg)
 
-> 🎯 **시나리오**: "사용자가 500MB 위성 이미지를 업로드하면 모델이 분석하는데 추론에 약 3분이 걸린다. 동기 HTTP 응답으로는 타임아웃이 난다. 트래픽은 하루 수십 건으로 불규칙하다. 최적 구성은?" — 답은 **Async Inference**. 이유: (1) 500MB 페이로드 → Real-Time/Serverless의 6MB 페이로드 한계를 초과하지만 Async의 1GB 한계 내, (2) 3분 추론 → 동기 응답 불가, Async는 큐 기반이라 OK, (3) 불규칙 트래픽 → Async는 0으로 스케일 다운 가능. Batch Transform도 큰 페이로드를 처리하지만 "사용자가 업로드하면 그 건만 처리"하는 요청-응답형이 아니라 데이터셋 전체 일괄 처리형이라 이 시나리오엔 부적합. 함정: "큰 페이로드 + 긴 추론 + 요청별 처리"는 Async, "데이터셋 전체 일괄"은 Batch.
+> 🎯 **시나리오**: "사용자가 500MB 위성 이미지를 업로드하면 모델이 분석하는데 추론에 약 3분이 걸린다. 동기 HTTP 응답으로는 타임아웃이 난다. 트래픽은 하루 수십 건으로 불규칙하다. 최적 구성은?" — 답은 **Async Inference**. 이유: (1) 500MB 페이로드 → Real-Time(25MB)·Serverless(4MB)의 페이로드 한계를 초과하지만 Async의 1GB 한계 내, (2) 3분 추론 → 동기 응답 불가, Async는 큐 기반이라 OK, (3) 불규칙 트래픽 → Async는 0으로 스케일 다운 가능. Batch Transform도 큰 페이로드를 처리하지만 "사용자가 업로드하면 그 건만 처리"하는 요청-응답형이 아니라 데이터셋 전체 일괄 처리형이라 이 시나리오엔 부적합. 함정: "큰 페이로드 + 긴 추론 + 요청별 처리"는 Async, "데이터셋 전체 일괄"은 Batch.
 
-> ⚠️ **함정**: Real-Time과 Serverless의 페이로드 한계는 6MB, 응답 타임아웃은 60초다. "큰 파일을 실시간 엔드포인트로 보내면 되지 않나"라고 생각하면 시험에서 틀린다. 6MB를 넘는 입력이나 60초를 넘는 추론은 무조건 Async 또는 Batch로 가야 한다. 또 Serverless Inference는 GPU를 지원하지 않으므로(2024 기준 대부분 CPU/제한적), 무거운 딥러닝 추론에는 Real-Time GPU 엔드포인트가 필요하다.
+> ⚠️ **함정**: 페이로드 한계는 Real-Time 25MB, Serverless 4MB이고, 응답 타임아웃은 60초다(Real-Time 스트리밍 응답은 8분). "큰 파일을 실시간 엔드포인트로 보내면 되지 않나"라고 생각하면 시험에서 틀린다. 이 한계를 넘는 입력이나 60초를 넘는 추론은 무조건 Async 또는 Batch로 가야 한다. 또 Serverless Inference는 GPU를 지원하지 않으므로(2024 기준 대부분 CPU/제한적), 무거운 딥러닝 추론에는 Real-Time GPU 엔드포인트가 필요하다.
 
 ## Multi-Model / Multi-Container — 한 엔드포인트에 여러 모델
 
@@ -90,7 +90,7 @@ C) Async Inference
 D) Multi-Model Endpoint
 
 **정답: C**
-해설: Async Inference는 큐 기반으로 요청을 받아 결과를 S3에 쓰고 SNS로 알리며, 최대 1GB 페이로드와 긴 처리 시간을 지원한다. 800MB(>6MB 한계)와 5분 추론(>60초 타임아웃)은 Real-Time(A)·Serverless(B)의 페이로드/타임아웃 한계를 모두 초과하므로 불가하다. Async는 불규칙 트래픽에서 0으로 스케일 다운도 가능. D(Multi-Model)는 여러 모델을 한 엔드포인트에 올리는 비용 최적화 기법이지 큰 페이로드/긴 추론 문제의 답이 아니다. 함정: "큰 페이로드 + 긴 추론 + 요청별 처리"는 무조건 Async.
+해설: Async Inference는 큐 기반으로 요청을 받아 결과를 S3에 쓰고 SNS로 알리며, 최대 1GB 페이로드와 긴 처리 시간을 지원한다. 800MB(Real-Time 25MB·Serverless 4MB 한계 초과)와 5분 추론(>60초 타임아웃)은 Real-Time(A)·Serverless(B)의 페이로드/타임아웃 한계를 모두 초과하므로 불가하다. Async는 불규칙 트래픽에서 0으로 스케일 다운도 가능. D(Multi-Model)는 여러 모델을 한 엔드포인트에 올리는 비용 최적화 기법이지 큰 페이로드/긴 추론 문제의 답이 아니다. 함정: "큰 페이로드 + 긴 추론 + 요청별 처리"는 무조건 Async.
 
 ---
 
@@ -170,7 +170,7 @@ D) F1 FPGA
 
 1. **ML 라이프사이클은 순환** — Deploy가 끝이 아니라 Monitor→drift→Retrain. "운영에서 깨지는" 문제는 인프라(Feature Store/Monitor/Pipelines)가 답
 2. **추론 엔드포인트 4종** — Real-Time(저지연 동기), Serverless(가변+콜드OK), Async(큰 페이로드 1GB+긴 추론), Batch(데이터셋 일괄)
-3. **페이로드/타임아웃 한계** — Real-Time/Serverless는 6MB·60초. 초과 시 Async/Batch
+3. **페이로드/타임아웃 한계** — Real-Time 25MB·Serverless 4MB, 60초. 초과 시 Async/Batch
 4. **Multi-Model Endpoint** — 다수의 가끔 쓰는 모델을 메모리 캐시처럼 공유해 비용 절감(긴 꼬리 트래픽)
 5. **Managed Spot + Checkpoint** — 학습 90% 절감, 회수 시 마지막 체크포인트부터 재개. 체크포인트 없으면 무의미
 6. **전용 칩** — Inferentia(추론), Trainium(학습), Graviton(범용 CPU). Neo로 컴파일 최적화

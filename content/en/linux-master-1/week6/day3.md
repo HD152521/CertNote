@@ -37,6 +37,8 @@ The only difference between runlevels 3 and 5 is **the presence of a GUI (X Wind
 
 ## The Arrival of systemd and Targets
 
+![Mapping of SysV runlevels 0 to 6 onto systemd targets](/diagrams/en/linux-master-1-w6-runlevel-targets.svg)
+
 - systemd arrived to overcome the limits of init (**slow sequential boot, poor dependency management**).
 - Its features: it starts services **in parallel**, manages dependencies explicitly, and unifies everything under a single concept called the **unit**.
 - Distributions that adopted it: RHEL 7+, CentOS 7+, Ubuntu 16.04+, Fedora, and every other modern distribution.

@@ -14,7 +14,7 @@ A model creates business value only once it is **deployed** — in a form that r
 
 | Option | Response form | Traffic pattern | Payload/duration | When cost is incurred |
 |------|----------|------------|-------------------|---------------|
-| Real-time | Synchronous, immediate (ms to seconds) | Steady and predictable | Small (<6MB), <60 seconds | The entire time the instances are running |
+| Real-time | Synchronous, immediate (ms to seconds) | Steady and predictable | Up to 25MB, <60 seconds | The entire time the instances are running |
 | Serverless | Synchronous, immediate | Intermittent and unpredictable, drops to 0 | Small (<4MB), <60 seconds | Only the time spent processing requests |
 | Asynchronous | Asynchronous, queue-based | Variable, long processing allowed | Large (up to 1GB), <60 minutes | Only when there is work in the queue |
 | Batch Transform | Asynchronous, per job | Periodic, bulk | Very large (the whole dataset) | Only the time the job runs |
@@ -61,7 +61,7 @@ Instances that are always on behind an HTTPS endpoint receive requests and respo
 - The instances you specify run 24 hours a day → hourly cost even with no traffic
 - Lowest latency, consistent performance
 - Auto Scaling can adjust the instance count as traffic rises and falls — but **at least 1 instance is kept** (0 is not possible)
-- Constraints: payload of 6MB or less, response within 60 seconds
+- Constraints: payload of 25MB or less, response within 60 seconds (8 minutes for streaming responses)
 - Suitable cases: online services such as recommendation systems, fraud detection, and chatbots where **the user is waiting for the result**
 
 → If traffic is steady and latency-sensitive, real-time is the default choice.
@@ -106,7 +106,7 @@ response = runtime.invoke_endpoint_async(
 output_location = response["OutputLocation"]  # S3 path where the result will be stored
 ```
 
-Asynchronous inference fills the middle ground between real-time and batch. Like real-time, the endpoint stays alive and you call it per individual request, but a queue absorbs request bursts and allows large payloads and long processing times. "An endpoint is needed (individual calls), but the payload exceeds 6MB or processing exceeds 60 seconds so the real-time constraints can't be met" → that is the classic signal that async is the answer.
+Asynchronous inference fills the middle ground between real-time and batch. Like real-time, the endpoint stays alive and you call it per individual request, but a queue absorbs request bursts and allows large payloads and long processing times. "An endpoint is needed (individual calls), but the payload exceeds 25MB or processing exceeds 60 seconds so the real-time constraints can't be met" → that is the classic signal that async is the answer.
 
 ## Batch Transform — The Whole Dataset at Once
 
@@ -140,7 +140,7 @@ When numbers appear in a scenario, it is faster to narrow the candidates by cons
 
 | Constraint | Real-time | Serverless | Asynchronous | Batch Transform |
 |------|--------|----------|--------|-----------|
-| Max payload | 6MB | 4MB | 1GB | Per dataset (S3) |
+| Max payload | 25MB | 4MB | 1GB | Per dataset (S3) |
 | Max processing time | 60 seconds | 60 seconds | 60 minutes | Per job (long runs possible) |
 | Scale to 0 | Not possible (minimum 1) | Possible | Possible | Not applicable (terminates when done) |
 | GPU instances | Supported | Not supported | Supported | Supported |
@@ -159,11 +159,11 @@ When numbers appear in a scenario, it is faster to narrow the candidates by cons
    └─ Yes ─┬─ Is traffic steady?                          ──▶ Real-time endpoint
            └─ Intermittent + cold start tolerated?        ──▶ Serverless inference
 
-② Recheck the constraints: payload > 6MB or processing > 60 seconds
-   → Real-time/serverless are out → Asynchronous (1GB·60 min) or Batch Transform
+② Recheck: payload > 25MB (serverless 4MB) or processing > 60 seconds
+   → That option is out → Asynchronous (1GB·60 min) or Batch Transform
 ```
 
-![A decision tree that picks batch transform, asynchronous, real-time or serverless inference by response need, data scale and traffic pattern.](/diagrams/mla-c01-w6-inference-decision-tree.svg)
+![A decision tree that picks batch transform, asynchronous, real-time or serverless inference by response need, data scale and traffic pattern.](/diagrams/en/mla-c01-w6-inference-decision-tree.svg)
 
 ## Scenario Keyword → Answer Mapping
 
@@ -182,7 +182,7 @@ When numbers appear in a scenario, it is faster to narrow the candidates by cons
 |-----------|------|------|
 | Only the first serverless request is several seconds slow | Cold start (container and model load) | Pre-warm with Provisioned Concurrency, or switch to real-time |
 | Real-time endpoint cost is excessive | Instances run permanently even during idle time | Serverless or async for intermittent traffic; batch for bulk jobs |
-| Calls fail with timeout or payload errors | Exceeded 60 seconds or 6MB (4MB for serverless) | Move to asynchronous inference (1GB·60 min) or Batch Transform |
+| Calls fail with timeout or payload errors | Exceeded 60 seconds or 25MB (4MB for serverless) | Move to asynchronous inference (1GB·60 min) or Batch Transform |
 | A batch job doesn't get faster even with more instances | The input is a single large file that can't be split | Shard the input into multiple files and specify `split_type` |
 | I can't tell when I'll receive the async result | The structure doesn't return a response immediately | Subscribe to the SNS completion notification + check `OutputLocation` |
 
@@ -235,7 +235,7 @@ C) Asynchronous inference
 D) Batch transform  
 
 **Answer: C**  
-Explanation: A 200 MB payload exceeds the real-time/serverless limits (6 MB / 4 MB) and 5 minutes of processing exceeds the 60-second constraint. Asynchronous inference supports payloads up to 1 GB and 60 minutes of processing and handles individual requests through a queue, so it fits this scenario exactly. A and B are eliminated by the payload and time constraints, and D processes a whole dataset in bulk, which differs from the "individual request" pattern.
+Explanation: A 200 MB payload exceeds the real-time/serverless limits (25 MB / 4 MB) and 5 minutes of processing exceeds the 60-second constraint. Asynchronous inference supports payloads up to 1 GB and 60 minutes of processing and handles individual requests through a queue, so it fits this scenario exactly. A and B are eliminated by the payload and time constraints, and D processes a whole dataset in bulk, which differs from the "individual request" pattern.
 
 ---
 

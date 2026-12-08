@@ -13,7 +13,7 @@ No change ◄──────────────────────�
 Retire | Retain | Relocate | Rehost | Repurchase | Replatform | Refactor
 ```
 
-![The 7Rs grouped: Retire and Retain do not migrate, Rehost, Replatform and Refactor move with increasing change, Relocate and Repurchase are other ways to move](/diagrams/saa-c03-w11-7r.svg)
+![The 7Rs grouped: Retire and Retain do not migrate, Rehost, Replatform and Refactor move with increasing change, Relocate and Repurchase are other ways to move](/diagrams/en/saa-c03-w11-7r.svg)
 
 | R | Definition | Change Magnitude | Effort | Representative Tool | ROI Timeline |
 |---|------|---------|------|----------|------------|
@@ -223,7 +223,7 @@ C) Physical servers: Refactor, VMware: Retain
 D) Both Repurchase
 
 **Answer: B**
-Physical servers to EC2 without code changes = Rehost (MGN). VMware environment transfer with vCenter/vMotion as-is = Relocate (VMware Cloud on AWS). Relocate is specific to VMware vSphere environments.
+Explanation: Physical servers to EC2 without code changes = Rehost (MGN). VMware environment transfer with vCenter/vMotion as-is = Relocate (VMware Cloud on AWS). Relocate is specific to VMware vSphere environments.
 
 ---
 
@@ -235,7 +235,7 @@ C) Rehost (get to cloud quickly)
 D) Repurchase (SaaS replacement)
 
 **Answer: B**
-Unused systems = Retire. Retain means "intentionally keeping on-premises for a reason." Keeping unused systems on-premises is unnecessary cost. Decommissioning is the most direct cost saving.
+Explanation: Unused systems = Retire. Retain means "intentionally keeping on-premises for a reason." Keeping unused systems on-premises is unnecessary cost. Decommissioning is the most direct cost saving.
 
 ---
 
@@ -247,7 +247,7 @@ C) Refactor (complete redesign)
 D) Retain (keep Oracle licensing)
 
 **Answer: B**
-Database engine change (Oracle → Aurora PG) + no code changes = Replatform. SCT converts schema and PL/SQL, DMS Full Load + CDC for seamless migration. Rehost keeps running Oracle on EC2, maintaining licensing costs.
+Explanation: Database engine change (Oracle → Aurora PG) + no code changes = Replatform. SCT converts schema and PL/SQL, DMS Full Load + CDC for seamless migration. Rehost keeps running Oracle on EC2, maintaining licensing costs.
 
 ---
 
@@ -259,7 +259,7 @@ C) Repurchase (e.g., Salesforce)
 D) Refactor
 
 **Answer: C**
-Functionality replaceable by commercial SaaS = Repurchase. CRM has mature SaaS solutions like Salesforce and HubSpot. Repurchase eliminates IT maintenance burden by transferring it to the vendor.
+Explanation: Functionality replaceable by commercial SaaS = Repurchase. CRM has mature SaaS solutions like Salesforce and HubSpot. Repurchase eliminates IT maintenance burden by transferring it to the vendor.
 
 ---
 
@@ -271,7 +271,7 @@ C) AWS Control Tower alone
 D) AWS Personal Health Dashboard
 
 **Answer: B**
-Large-scale migration + AWS funding + partner consulting = MAP. MAP is a three-stage program (Assess/Mobilize/Migrate) providing funding incentives, credits, and tools as a package. Trusted Advisor and Control Tower are individual tools, not programs.
+Explanation: Large-scale migration + AWS funding + partner consulting = MAP. MAP is a three-stage program (Assess/Mobilize/Migrate) providing funding incentives, credits, and tools as a package. Trusted Advisor and Control Tower are individual tools, not programs.
 
 ---
 
@@ -283,7 +283,7 @@ C) AWS Pricing Calculator
 D) AWS Compute Optimizer
 
 **Answer: B**
-Migration financial business case = Migration Evaluator. Compares current on-premises costs vs 5-year AWS TCO after migration. Cost Explorer analyzes already-deployed AWS spending; Pricing Calculator estimates new workload costs.
+Explanation: Migration financial business case = Migration Evaluator. Compares current on-premises costs vs 5-year AWS TCO after migration. Cost Explorer analyzes already-deployed AWS spending; Pricing Calculator estimates new workload costs.
 
 ---
 
@@ -295,6 +295,6 @@ C) AWS Porting Assistant for .NET
 D) AWS Copilot CLI
 
 **Answer: B**
-Containerize running Java (Tomcat) app without source code → App2Container. A2C analyzes running processes and auto-generates Dockerfile + ECS/EKS manifests. MGN does Rehost of entire VMs to EC2; Porting Assistant converts .NET Framework to .NET Core.
+Explanation: Containerize running Java (Tomcat) app without source code → App2Container. A2C analyzes running processes and auto-generates Dockerfile + ECS/EKS manifests. MGN does Rehost of entire VMs to EC2; Porting Assistant converts .NET Framework to .NET Core.
 
 ---

@@ -152,7 +152,7 @@ On the exam, these four (plus the billing dashboard) always appear together in t
 | CUR | Exporting the most detailed raw billing data to S3 | After the fact (precise) | Process it yourself with analysis tools |
 | Cost allocation tags | Labels that divide costs by team and project | Prerequisite | Attach tags and activate them |
 
-![Cost allocation tags are the prerequisite; Cost Explorer analyzes after the fact, Budgets warns in advance, and CUR is the most detailed raw data](/diagrams/clf-c02-w5-cost-tools-flow.svg)
+![Cost allocation tags are the prerequisite; Cost Explorer analyzes after the fact, Budgets warns in advance, and CUR is the most detailed raw data](/diagrams/en/clf-c02-w5-cost-tools-flow.svg)
 
 **Without tags you can't divide, without Cost Explorer you can't see, without Budgets you find out late, and without CUR you can't dig deep.** The four don't replace one another.
 

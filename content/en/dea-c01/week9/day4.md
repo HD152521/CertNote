@@ -83,7 +83,7 @@ Lineage is a record of where data came from, what transformations it went throug
 | Control mechanism | Subscription agreement, data grants | Analysis rules, differential privacy, cryptographic computing | Objects added to the datashare and GRANTs | Column/row filters, LF-Tags |
 | Clue for choosing | "Regularly receive a third-party dataset" | "Each other's raw customer data must not be exposed" | "Latest data from another cluster without copying" | "Share tables to another account with fine granularity" |
 
-![The four sharing options (Data Exchange, Clean Rooms, Redshift datashare, Lake Formation cross-account) compared by raw-row exposure, data movement and control](/diagrams/dea-c01-w9-data-sharing-compare.svg)
+![The four sharing options (Data Exchange, Clean Rooms, Redshift datashare, Lake Formation cross-account) compared by raw-row exposure, data movement and control](/diagrams/en/dea-c01-w9-data-sharing-compare.svg)
 
 ### AWS Data Exchange
 

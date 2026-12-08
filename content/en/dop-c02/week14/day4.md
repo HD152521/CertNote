@@ -14,6 +14,8 @@ Traditional compliance audits were **events** — auditors would arrive quarterl
 
 ## AWS Audit Manager — Auto-Mapping Evidence to Controls
 
+![](/diagrams/en/dop-c02-w14-audit-manager-evidence.svg)
+
 Audit Manager provides pre-defined **Frameworks** (SOC2, HIPAA, PCI DSS, GDPR, ISO 27001, etc.). A Framework contains the regulatory controls, and for each control, **evidence is automatically collected** — pulling evidence from CloudTrail (API activity), Config (resource state), and Security Hub (security findings) and mapping it to the control. Custom Frameworks can also be created, and ultimately an **Assessment Report** is generated for auditors.
 
 ```bash
@@ -67,7 +69,7 @@ aws inspector2 enable --resource-types EC2 ECR LAMBDA
 
 > 🔍 **Deeper**: Post-Log4Shell, **SLSA** (Google 2021) is a software supply-chain integrity framework. It proves build provenance, ensuring "this artifact really built from trusted source without tampering" (levels 1-4). ECR already combines image signing (AWS Signer), immutable tags, and Inspector enhanced scanning to harden container supply chains. In DOP context, "ECR push with automatic CVE scan (Inspector enhanced scanning) + signature validation + immutable tags" is the container supply-chain security standard pattern.
 
-![Inspector v2 matches inventory against the CVE feed, re-evaluates existing assets when a new CVE is published, and sends findings to Security Hub](/diagrams/dop-c02-w14-inspector-continuous-scan.svg)
+![Inspector v2 matches inventory against the CVE feed, re-evaluates existing assets when a new CVE is published, and sends findings to Security Hub](/diagrams/en/dop-c02-w14-inspector-continuous-scan.svg)
 
 ## IAM Access Analyzer — Proving Least Privilege with Data
 

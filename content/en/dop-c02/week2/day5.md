@@ -36,7 +36,7 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 4. **CodeGuru Reviewer/Security/Profiler**: three tools with different timing and targets. Reviewer/Security work at the PR, Profiler at runtime
 5. **AWS Signer**: only Lambda's Enforce mode actually blocks unverified code. For containers, Notary v2
 
-![GitHub Actions OIDC flow that obtains temporary credentials without long-lived keys](/diagrams/dop-c02-w2-github-oidc-flow.svg)
+![GitHub Actions OIDC flow that obtains temporary credentials without long-lived keys](/diagrams/en/dop-c02-w2-github-oidc-flow.svg)
 
 ### Comparison Table of Easily Confused Items
 
@@ -51,7 +51,7 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 | CodeGuru Reviewer | CodeGuru Security | Quality vs security (both at PR time, neither blocks) |
 | Inspector Standard | Inspector Enhanced (ECR) | Standard covers only the OS; Enhanced covers OS + language dependencies + 24h rescan |
 | AWS Signer | cosign (Sigstore) | KMS-backed vs OIDC keyless, enterprise vs OSS |
-| Lambda Signer Warn | Lambda Signer Enforce | Only Enforce actually blocks (CodeSigningConfigNotFoundException) |
+| Lambda Signer Warn | Lambda Signer Enforce | Only Enforce actually blocks (CodeVerificationFailedException) |
 | AWS Signer for Lambda | for Containers (Notary v2) | The platform_id differs, and so does the verification point |
 | SAST | SCA | The code itself vs dependencies |
 | SBOM CycloneDX | SPDX | OWASP vs Linux Foundation, both standards |

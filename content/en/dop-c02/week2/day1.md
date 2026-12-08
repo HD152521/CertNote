@@ -38,7 +38,7 @@ git config --global credential.UseHttpPath true
 
 The point where CodeCommit **decisively differs** from GitHub is that **all repository events are natively published to EventBridge by default**. GitHub requires separate webhook setup, you must operate a webhook reception endpoint, and you implement retry, signature verification, and deduplication yourself. CodeCommit delegates that work to EventBridge.
 
-![CodeCommit repository events flow through EventBridge rules to start CodeBuild, CodePipeline or Lambda](/diagrams/dop-c02-w2-codecommit-eventbridge.svg)
+![CodeCommit repository events flow through EventBridge rules to start CodeBuild, CodePipeline or Lambda](/diagrams/en/dop-c02-w2-codecommit-eventbridge.svg)
 
 The types of events published are:
 
@@ -333,13 +333,13 @@ Explanation: For EC2, an Instance Profile/IAM Role is the standard. The Credenti
 
 **Question 3.** An Account B CodePipeline wants to use Account A's CodeCommit as its source. Which of the following is NOT required?
 
-A) In Account A's CodeCommit Resource Policy, allow Account B's Pipeline Role as the Principal
+A) Create an IAM Role in Account A that has CodeCommit permissions and trusts Account B's Pipeline Role
 B) Specify a `roleArn` for cross-account access in the Account B CodePipeline Source Action
-C) Grant CodeCommit permissions such as `codecommit:GitPull` in the Identity Policy of the Account B Pipeline Role
+C) Allow `sts:AssumeRole` on that Account A Role in the Identity Policy of the Account B Pipeline Role
 D) Configure a private network path between the two accounts' VPCs with Direct Connect or VPC Peering
 
 **Answer: D**
-Explanation: CodeCommit cross-account works with just IAM/Resource Policy + roleArn. No additional connectivity is needed on the network side (public endpoint + SigV4). A KMS key policy is also additionally required, but D is never necessary.
+Explanation: CodeCommit has no resource-based policies, so cross-account access works through an IAM Role in Account A + permission to AssumeRole it + roleArn. No additional connectivity is needed on the network side (public endpoint + SigV4). A KMS key policy is also additionally required, but D is never necessary.
 
 ---
 
@@ -359,7 +359,7 @@ Explanation: EventBridge is the standard. `pullRequestMergedStatusUpdated` can a
 
 A) Apply `codecommit:GitPush` Deny + `Condition: codecommit:References = refs/heads/main` to all developer Roles through an IAM Policy
 B) Create only an Approval Rule Template to enforce 2 approvals for main, and let that rule also block direct pushes
-C) Switch the whole repository to read-only through a Resource Policy and have only administrators perform merges
+C) Switch the developer Roles' IAM policies to read-only for the whole repository and have only administrators perform merges
 D) A Lambda function receives main push events and automatically reverts after the fact any commits that arrived without a PR
 
 **Answer: A**
@@ -387,7 +387,7 @@ C) Enable Cross-Region Replication on the S3 that holds the repository data and 
 D) Replicate the repository metadata with an RDS Cross-Region Read Replica and serve reads from the DR Region
 
 **Answer: B**
-Explanation: CodeCommit has no native cross-region support. Lambda mirroring is the standard. The mirror destination must block pushes (read-only) with a Resource Policy to prevent data from being overwritten.
+Explanation: CodeCommit has no native cross-region support. Lambda mirroring is the standard. The mirror destination must be read-only, with an IAM policy denying pushes from everyone except the mirroring Lambda's Role, to prevent data from being overwritten.
 
 ---
 

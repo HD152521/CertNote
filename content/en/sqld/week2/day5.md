@@ -212,7 +212,7 @@ After the exercise, we dropped both tables with `DROP TABLE … PURGE`.
 | Indexes | One PK index | PK + UNIQUE on natural columns, so **there can be two** |
 | Inheritance to children | Several columns go down | Only one column goes down |
 
-![The surrogate-key table accepts the same row twice, while the natural-key PK table rejects the second INSERT](/diagrams/sqld-w2-surrogate-vs-natural.svg)
+![The surrogate-key table accepts the same row twice, while the natural-key PK table rejects the second INSERT](/diagrams/en/sqld-w2-surrogate-vs-natural.svg)
 
 - That is why textbooks conclude that you should use the natural identifier if it is not complicated, and consider a surrogate identifier when it has too many attributes.
 

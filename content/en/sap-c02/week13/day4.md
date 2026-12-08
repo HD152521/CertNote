@@ -64,7 +64,7 @@ Sustainability's (added 2021) six principles are "understand impact, set targets
 
 Cost and Sustainability usually align but pro exams trap on misalignment.
 
-![Cost versus sustainability: Graviton and idle shutdown improve both, a renewable region changes cost, and FSx for Lustre or excess Multi-Region accept higher cost](/diagrams/sap-c02-w13-cost-vs-carbon-tradeoff.svg)
+![Cost versus sustainability: Graviton and idle shutdown improve both, a renewable region changes cost, and FSx for Lustre or excess Multi-Region accept higher cost](/diagrams/en/sap-c02-w13-cost-vs-carbon-tradeoff.svg)
 
 | Action | Cost | Sustainability | Note |
 |--------|------|----------------|------|

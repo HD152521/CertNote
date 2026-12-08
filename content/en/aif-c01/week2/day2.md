@@ -36,7 +36,7 @@ You don't use all the data you collect for training. In a word, it is **"to take
 | Validation | Used mid-training to tune and check settings | Checking with a practice test |
 | Test | Used once to measure final performance | The real exam |
 
-![One dataset split into training, validation and test sets, with the test set kept hidden and used once at the end](/diagrams/aif-c01-w2-data-split.svg)
+![One dataset split into training, validation and test sets, with the test set kept hidden and used once at the end](/diagrams/en/aif-c01-w2-data-split.svg)
 
 - If a student saw the exam questions in advance, the score wouldn't show real ability.
 - Likewise, measuring a model on the data it trained on only shows **"it repeated what it memorized"**, which is meaningless.

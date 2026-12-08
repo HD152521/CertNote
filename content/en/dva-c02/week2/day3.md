@@ -8,7 +8,7 @@ Today we follow the path from EBS's internal architecture (why it's tied to an A
 
 If you understand EBS simply as "a disk attached to EC2," you've seen only half of it. In reality, EBS stores data in a **separate distributed storage fleet inside the AZ**, and the EC2 instance accesses that fleet across the network using an iSCSI-like protocol. That's why an EBS volume is **AZ-dependent**, and moving it to another AZ requires 3 steps: ① create a snapshot (stored in S3) → ② create a volume from the snapshot in the new AZ → ③ attach.
 
-![An EBS volume is tied to one AZ, so data moves to another AZ through a snapshot stored in S3 and a new volume there](/diagrams/dva-c02-w2-ebs-az-snapshot.svg)
+![An EBS volume is tied to one AZ, so data moves to another AZ through a snapshot stored in S3 and a new volume there](/diagrams/en/dva-c02-w2-ebs-az-snapshot.svg)
 
 ```
 [EC2 in AZ-a]

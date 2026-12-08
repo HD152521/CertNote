@@ -312,7 +312,7 @@ Trail은 단일 리전 또는 **멀티리전(multi-region)**으로 만든다. �
 
 ## 조직 트레일(Organization Trail): 다계정 일괄 감사
 
-AWS Organizations 관리 계정(또는 위임 관리자)에서 **organization trail**을 만들면, 조직의 *모든 멤버 계정*에 동일한 trail이 자동으로 적용된다. 멤버 계정 관리자는 이 trail을 보거나 끌 수 없다(읽기 전용으로도 노출 가능하지만 삭제·변경 불가). 새 계정이 조직에 합류하면 자동으로 포함된다.
+AWS Organizations 관리 계정(또는 위임 관리자)에서 **organization trail**을 만들면, 조직의 *모든 멤버 계정*에 동일한 trail이 자동으로 적용된다. CloudTrail 권한이 있는 멤버 계정 사용자는 콘솔이나 `describe-trails`로 이 trail을 볼 수 있지만, 끄거나 삭제하거나 변경할 수는 없다. 새 계정이 조직에 합류하면 자동으로 포함된다.
 
 ![조직 트레일은 모든 멤버 계정의 이벤트를 하나의 중앙 S3 버킷에 로그와 digest로 나눠 쌓는다](/diagrams/scs-c03-w7-org-trail-flow.svg)
 

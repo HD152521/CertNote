@@ -41,6 +41,8 @@
 
 ## 주요 오픈소스 라이선스 비교
 
+![GPL, LGPL, Apache 2.0, MIT/BSD 의 소스 공개 의무를 강한 카피레프트에서 허용적 순으로 비교](/diagrams/linux-master-1-w1-license-spectrum.svg)
+
 라이선스는 크게 **카피레프트 계열(GPL)**과 **허용적(permissive) 계열(BSD, MIT, Apache)**로 나뉜다. 시험에서는 "파생물 공개 의무"의 유무를 정확히 구분하는 것이 핵심이다.
 
 | 라이선스 | 계열 | 파생물 소스 공개 | 특징 |
@@ -112,7 +114,7 @@ dnf remove httpd
 dnf search keyword
 ```
 
-"Fedora"라는 이름은 레드햇 로고의 빨간 중절모(fedora hat)에서 왔다. Fedora는 레드햇의 실험실 역할을 한다. 여기서 검증된 최신 기술이 안정화되면 RHEL에 들어간다. 즉 Fedora → RHEL → CentOS(클론)로 기술이 흘러내려가는 구조다.
+"Fedora"라는 이름은 레드햇 로고의 빨간 중절모(fedora hat)에서 왔다. Fedora는 레드햇의 실험실 역할을 한다. 여기서 검증된 최신 기술이 CentOS Stream을 거쳐 RHEL에 들어간다. 즉 Fedora → CentOS Stream → RHEL → Rocky·AlmaLinux(클론) 순으로 흐른다. 과거의 CentOS Linux는 RHEL을 뒤따르는 클론이었지만 지원이 끝났고, 지금의 CentOS Stream은 RHEL의 상류(upstream)다.
 
 ## 데비안(Debian) 계열 — DEB와 APT의 세계
 

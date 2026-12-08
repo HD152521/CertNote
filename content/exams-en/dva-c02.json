@@ -361,7 +361,7 @@
     "text": "Implement a chain in which a Lambda function directly invokes the next Lambda function, and handle the approval wait by repeated polling inside the function."
    }
   ],
-  "explanation": "The correct answer is a Standard workflow. Standard workflows run for up to 1 year and use an exactly-once execution model, which suits non-idempotent tasks such as payment, and they support the callback (.waitForTaskToken) pattern and execution history lookup. Express workflows run for up to 5 minutes, asynchronous ones use at-least-once execution, and they do not support the callback pattern, so they violate both the 3-day approval wait and the run-only-once requirement. A Lambda chain with polling cannot wait 3 days inside a function that has a maximum run time of 15 minutes, and you would have to implement state management and error handling yourself, which is a heavy operational burden."
+  "explanation": "The correct answer is a Standard workflow. Standard workflows run for up to 1 year and use an exactly-once execution model, which suits non-idempotent tasks such as payment, and they support the callback (.waitForTaskToken) pattern and execution history lookup. Express workflows run for up to 5 minutes, asynchronous ones use at-least-once execution, and they do not support the callback pattern, so they violate both the 3-day approval wait and the run-only-once requirement. A Lambda chain with polling cannot wait 3 days inside a function that has a maximum run time of 30 minutes (exam questions may still assume the earlier 15-minute limit), and you would have to implement state management and error handling yourself, which is a heavy operational burden."
  },
  {
   "number": 16,

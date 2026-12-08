@@ -264,6 +264,8 @@ tar -ztvf backup.tar.gz                # 풀지 않고 안에 무엇이 있는�
 
 ## 소스로 설치하기
 
+![소스 설치 단계와 각 단계에서 나는 대표 오류](/diagrams/linux-master-2-w7-source-install.svg)
+
 패키지가 없거나 옵션을 직접 정해야 할 때는 소스를 컴파일한다.
 
 ```text

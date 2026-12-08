@@ -10,6 +10,8 @@
 
 ## The Commands on One Page
 
+![Week 3 command map: navigation, file changes, search and accounts](/diagrams/en/linux-master-2-w3-week-map.svg)
+
 ```text
   Location      pwd · cd · ls
     │

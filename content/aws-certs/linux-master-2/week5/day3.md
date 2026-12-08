@@ -99,6 +99,8 @@ ls -a /etc/skel
 
 ## 읽는 순서
 
+![로그인 셸과 비로그인 셸이 설정 파일을 읽는 순서 비교](/diagrams/linux-master-2-w5-startup-files.svg)
+
 ### 로그인 셸
 
 콘솔 로그인, SSH 접속, `su -` 일 때다.

@@ -83,7 +83,7 @@ The value of this table is "recalling the answer before seeing the choices." Exa
 
 Distinguishing the pairs that are easy to mix up clearly looks like this.
 
-![Clarify is a one-off bias and explanation analysis before deployment, Model Monitor watches continuously in production, and its bias and attribution drift monitors use Clarify.](/diagrams/mla-c01-w10-monitor-vs-clarify.svg)
+![Clarify is a one-off bias and explanation analysis before deployment, Model Monitor watches continuously in production, and its bias and attribution drift monitors use Clarify.](/diagrams/en/mla-c01-w10-monitor-vs-clarify.svg)
 
 | Confusable pair | Distinguishing criterion |
 |----------|-----------|

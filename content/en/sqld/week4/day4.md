@@ -175,7 +175,7 @@ BLAKE            2850          4
 - EMP and SALGRADE have no columns with the same values. We paired the rows that fall in the range with `BETWEEN`.
 - The ranges do not overlap, so each employee is paired with exactly one grade.
 
-![Non-EQUI join: each employee is paired with the SALGRADE row whose LOSAL to HISAL range contains the salary](/diagrams/sqld-w4-non-equi-range.svg)
+![Non-EQUI join: each employee is paired with the SALGRADE row whose LOSAL to HISAL range contains the salary](/diagrams/en/sqld-w4-non-equi-range.svg)
 
 Counting the headcount by grade means using a Non-EQUI join together with GROUP BY.
 
@@ -240,6 +240,8 @@ JONES      RESEARCH                4
 ## Oracle Outer Join (+)
 
 An EQUI join throws away DEPT 40, which has no match. To keep every row of one table even without a match, you use an outer join. In Oracle's notation, you attach **`(+)` to the column on the side that will be filled with NULL because it has no match**.
+
+![EQUI join drops department 40, while the Oracle (+) outer join keeps it with a NULL employee name](/diagrams/en/sqld-w4-outer-join.svg)
 
 ```sql
 SELECT D.DEPTNO, D.DNAME, E.ENAME

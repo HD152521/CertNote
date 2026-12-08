@@ -38,6 +38,8 @@
 
 ## From Login to Logout — The Week as One Flow
 
+![Week 5 map of what the shell does from login to logout](/diagrams/en/linux-master-2-w5-week-map.svg)
+
 What we learned separately over four days is really **the order of what the shell does in a day**.
 
 ```text

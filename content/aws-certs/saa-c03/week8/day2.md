@@ -26,7 +26,7 @@ Secrets Manager의 가장 큰 차별점은 **자동 회전(automatic rotation)**
 
 3) testSecret
    ├─ 새 비밀번호로 DB 연결 테스트
-   │  실패하면 롤백
+   │  실패하면 회전 중단 (AWSCURRENT 유지)
 
 4) finishSecret
    ├─ AWSPENDING → AWSCURRENT 승격
@@ -35,7 +35,7 @@ Secrets Manager의 가장 큰 차별점은 **자동 회전(automatic rotation)**
 
 ![회전 Lambda 의 네 단계에서 새 버전이 AWSPENDING 으로 저장되고, 마지막 finishSecret 에서 AWSCURRENT 라벨이 새 버전으로 옮겨 가며 옛 버전은 AWSPREVIOUS 가 되는 흐름](/diagrams/saa-c03-w8-secret-rotation.svg)
 
-이 라이프사이클의 핵심 통찰은 **AWSCURRENT가 즉시 바뀌지 않고 testSecret이 성공한 후에만 승격된다** 는 점이다. 만약 새 비밀번호 생성은 됐지만 DB 적용이 실패하면, AWSCURRENT는 옛 비밀번호 그대로 유지되므로 애플리케이션이 멈추지 않는다. 또한 AWSPREVIOUS가 일정 기간 살아 있으므로, 회전 시점에 마침 활성 커넥션을 들고 있던 클라이언트도 다음 reconnect 때까지는 옛 비밀번호로 계속 동작한다. 이게 "다운타임 없는 회전"이 가능한 이유다.
+이 라이프사이클의 핵심 통찰은 **AWSCURRENT가 즉시 바뀌지 않고 testSecret이 성공한 후에만 승격된다** 는 점이다. 만약 새 비밀번호 생성은 됐지만 DB 적용이 실패하면, AWSCURRENT는 옛 비밀번호 그대로 유지되므로 애플리케이션이 멈추지 않는다. 회전 중에 이미 열려 있던 DB 커넥션은 끊기지 않는다. 다만 기본 단일 사용자 회전에서는 DB 비밀번호가 바뀐 뒤의 새 접속에 옛 비밀번호가 통하지 않으므로 재시도 로직이 필요하고, 옛·새 자격 증명을 함께 유효하게 두려면 교대 사용자(alternating users) 전략을 쓴다.
 
 | 버전 라벨 | 의미 | 수명 |
 |----------|------|------|
@@ -47,7 +47,7 @@ Secrets Manager의 가장 큰 차별점은 **자동 회전(automatic rotation)**
 
 RDS Proxy + Secrets Manager 조합은 자동 회전을 한 단계 더 안전하게 만든다. RDS Proxy가 클라이언트와 RDS 사이에 들어가서 connection pooling을 하고, Secrets Manager에서 비밀번호를 직접 가져와 클라이언트와 DB 양쪽에 다른 자격증명으로 동작할 수 있다. 그래서 회전이 일어나도 클라이언트는 RDS Proxy의 자격증명만 알면 되고, RDS Proxy가 백엔드 비밀번호 변경을 흡수한다. Aurora Serverless v2처럼 connection 수가 자주 변하는 환경에서는 거의 필수 패턴이다.
 
-**사례(가상)**: 2020년 한 모바일 게임 회사가 Aurora MySQL 비밀번호를 90일마다 수동으로 회전하던 운영 절차를 Secrets Manager 자동 회전으로 전환했다. 그 전에는 회전 시점마다 SRE가 새 비밀번호를 ConfigMap에 반영하고 Pod를 재배포했는데, 한 번 실패하면 대규모 장애가 났다. Secrets Manager 도입 후 회전 절차가 완전 자동화됐고, 회전 실패 시 testSecret 단계에서 자동 롤백돼 운영 사고가 18개월간 0건이 됐다. 다만 한 번 트러블슈팅에 어려움을 겪은 건 "회전 Lambda가 RDS와 다른 VPC에 있어 네트워크 문제로 setSecret 실패"였는데, Lambda를 RDS와 같은 VPC subnet에 배치하는 게 운영 표준이 됐다.
+**사례(가상)**: 2020년 한 모바일 게임 회사가 Aurora MySQL 비밀번호를 90일마다 수동으로 회전하던 운영 절차를 Secrets Manager 자동 회전으로 전환했다. 그 전에는 회전 시점마다 SRE가 새 비밀번호를 ConfigMap에 반영하고 Pod를 재배포했는데, 한 번 실패하면 대규모 장애가 났다. Secrets Manager 도입 후 회전 절차가 완전 자동화됐고, 회전이 실패해도 testSecret 단계에서 멈춰 AWSCURRENT가 유지돼 운영 사고가 18개월간 0건이 됐다. 다만 한 번 트러블슈팅에 어려움을 겪은 건 "회전 Lambda가 RDS와 다른 VPC에 있어 네트워크 문제로 setSecret 실패"였는데, Lambda를 RDS와 같은 VPC subnet에 배치하는 게 운영 표준이 됐다.
 
 ## Parameter Store: 비용 0의 구성 저장소
 
@@ -249,7 +249,7 @@ D) EC2 환경 변수에 비밀번호 박고 cron으로 회전
 
 **정답: B**
 
-해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있고, AWSPENDING → testSecret → AWSCURRENT 승격의 4단계 라이프사이클로 다운타임 없는 회전을 보장한다. testSecret 실패 시 자동 롤백되므로 운영 안전성도 높다. A는 직접 dual-credential 패턴을 구현해야 해서 위험. C는 회전 자동화 안 됨. D는 보안 안티패턴.
+해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있고, AWSPENDING → testSecret → AWSCURRENT 승격의 4단계 라이프사이클로 다운타임 없는 회전을 보장한다. testSecret이 실패하면 AWSCURRENT가 옮겨지지 않으므로 운영 안전성도 높다. A는 직접 dual-credential 패턴을 구현해야 해서 위험. C는 회전 자동화 안 됨. D는 보안 안티패턴.
 
 ---
 

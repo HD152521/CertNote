@@ -182,6 +182,8 @@ groups                             # whether I belong to the sudo/wheel group
 
 ## PAM — A Framework That Separates Authentication into Modules
 
+![What the PAM flags required, requisite, sufficient and optional do on success and failure](/diagrams/en/linux-master-1-w4-pam-flags.svg)
+
 - `login`·`sshd`·`su`·`sudo`·`passwd` all verify "is this the right person." If each program is written to read shadow directly, you would have to fix all of them to change a single authentication method.
 - **PAM** (Pluggable Authentication Modules) is a structure that **splits the authentication logic out into shared libraries (`.so` modules) so that programs only make a request to "please authenticate."**
 - The configuration lives under `/etc/pam.d/` as **per-service-name files** (the older form is the single file `/etc/pam.conf`).

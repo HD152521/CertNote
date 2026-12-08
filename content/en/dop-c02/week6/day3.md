@@ -18,7 +18,7 @@ GitOps flips this trust boundary. CI builds the image and pushes it to the regis
 
 In push-based deployment, CodeBuild or GitHub Actions runs `aws eks update-kubeconfig` and fires `helm upgrade` or `kubectl apply` directly at the cluster. This means the CI system is inside the cluster's trust boundary. When the system is small, this has the advantage of simplicity, but it becomes a problem when any one of the following three conditions arises.
 
-![Push-based deployment where CI holds cluster credentials versus pull-based GitOps where an in-cluster agent pulls from Git](/diagrams/dop-c02-w6-push-vs-pull.svg)
+![Push-based deployment where CI holds cluster credentials versus pull-based GitOps where an in-cluster agent pulls from Git](/diagrams/en/dop-c02-w6-push-vs-pull.svg)
 
 First, the number of clusters grows. Pushing to 10 clusters requires 10 sets of credentials, and you have to manage a different IAM Role or kubeconfig for each. Second, security audits begin. A SOC2 or PCI-DSS assessor asks "who has access to the production cluster?" An answer of "the CI server has admin credentials" is unfavorable. Third, drift cannot be detected after it occurs. A setting changed directly with `kubectl edit` is not tracked until the next deployment.
 
@@ -305,7 +305,7 @@ aws eks create-pod-identity-association \
 
 **IRSA vs Pod Identity exam points**: IRSA has been supported since EKS 1.13 and is widely used in existing clusters. Pod Identity requires EKS 1.24+, and its advantage is simpler setup. The exam includes questions that ask about the 3 steps of IRSA: OIDC Provider registration → Trust Policy → ServiceAccount annotation.
 
-![IRSA goes through an OIDC provider, trust policy and ServiceAccount annotation to call AssumeRoleWithWebIdentity, while Pod Identity uses an association and a node agent to hand out credentials](/diagrams/dop-c02-w6-irsa-vs-pod-identity.svg)
+![IRSA goes through an OIDC provider, trust policy and ServiceAccount annotation to call AssumeRoleWithWebIdentity, while Pod Identity uses an association and a node agent to hand out credentials](/diagrams/en/dop-c02-w6-irsa-vs-pod-identity.svg)
 
 ---
 
@@ -610,7 +610,7 @@ D) Integrate CodeDeploy with EKS for Blue/Green deployment
 
 **Answer: B**
 
-This is the core security principle of pull-based GitOps. CodeBuild only needs access to the application code repository and the manifests repository. Write permission to the cluster is held by ArgoCD inside the cluster. There is no exposure of credentials in the outside-to-cluster direction.
+Explanation: This is the core security principle of pull-based GitOps. CodeBuild only needs access to the application code repository and the manifests repository. Write permission to the cluster is held by ArgoCD inside the cluster. There is no exposure of credentials in the outside-to-cluster direction.
 
 Why the other options are wrong: A violates the security requirement. In C, Lambda also ultimately needs cluster credentials. In D, CodeDeploy does not support EKS.
 
@@ -625,7 +625,7 @@ D) selfHeal recovers from node failures, and prune restarts Pods
 
 **Answer: B**
 
-`selfHeal` is the feature by which ArgoCD automatically reverts to the Git state when someone modifies the cluster directly with `kubectl edit` or `kubectl patch`. `prune` is the feature that, when a particular manifest file is deleted from the Git repository, also deletes the K8s resources created from that file from the cluster. The two options are independent and must each be enabled.
+Explanation: `selfHeal` is the feature by which ArgoCD automatically reverts to the Git state when someone modifies the cluster directly with `kubectl edit` or `kubectl patch`. `prune` is the feature that, when a particular manifest file is deleted from the Git repository, also deletes the K8s resources created from that file from the cluster. The two options are independent and must each be enabled.
 
 Why the other options are wrong: A swaps the roles of selfHeal and prune. C: they are entirely different features. D confuses them with Kubernetes' own feature (liveness probe).
 
@@ -640,7 +640,7 @@ D) Attach the IAM Role to an EC2 Instance Profile
 
 **Answer: D**
 
-IRSA does not use an EC2 Instance Profile. The core of IRSA is OIDC federation: EKS issues the ServiceAccount token as a JWT, and the Pod's AWS SDK uses this token to call STS `AssumeRoleWithWebIdentity`. An Instance Profile is a legacy approach that applies to the entire node.
+Explanation: IRSA does not use an EC2 Instance Profile. The core of IRSA is OIDC federation: EKS issues the ServiceAccount token as a JWT, and the Pod's AWS SDK uses this token to call STS `AssumeRoleWithWebIdentity`. An Instance Profile is a legacy approach that applies to the entire node.
 
 Why the other options are wrong: A, B, and C are all required steps of IRSA. Register the OIDC Provider (A) → set the Trust Policy (B) → add the SA annotation (C) → the Pod automatically performs STS AssumeRole.
 
@@ -655,7 +655,7 @@ D) CA does not support Spot Instances
 
 **Answer: C**
 
-Karpenter's core innovation is bypassing ASGs. CA must add nodes through an ASG, so it can use only the instance types predefined in the ASG. Karpenter calls the EC2 Fleet API directly, so it chooses in real time, from dozens of instance types, the one that best fits the Pending Pods' requirements. As a result, provisioning is also much faster with Karpenter (minutes vs seconds).
+Explanation: Karpenter's core innovation is bypassing ASGs. CA must add nodes through an ASG, so it can use only the instance types predefined in the ASG. Karpenter calls the EC2 Fleet API directly, so it chooses in real time, from dozens of instance types, the one that best fits the Pending Pods' requirements. As a result, provisioning is also much faster with Karpenter (minutes vs seconds).
 
 Why the other options are wrong: A: Karpenter is EKS-only. B has the explanation reversed. D: CA also supports Spot ASGs, but in a different way.
 
@@ -670,7 +670,7 @@ D) Pauses other Deployments in the cluster
 
 **Answer: B**
 
-`--atomic` implicitly includes `--wait`, and if the upgraded Pods do not reach the Ready state within `--timeout` (default 5 minutes), it automatically rolls back to the previous Helm release. It is conceptually the same as the automatic rollback of ECS Blue/Green, but it is implemented with the basic mechanisms of Kubernetes and Helm.
+Explanation: `--atomic` implicitly includes `--wait`, and if the upgraded Pods do not reach the Ready state within `--timeout` (default 5 minutes), it automatically rolls back to the previous Helm release. It is conceptually the same as the automatic rollback of ECS Blue/Green, but it is implemented with the basic mechanisms of Kubernetes and Helm.
 
 Why the other options are wrong: A is not a Helm concept. In C, Helm does not support transactional deployment. D does not affect other Deployments.
 
@@ -685,7 +685,7 @@ D) Runs serverless Pods using a Fargate profile
 
 **Answer: B**
 
-Karpenter analyzes the Pending Pods in a batch and finds the combination of instance types that can schedule all the Pods on the fewest nodes. This scheduling-aware characteristic is the heart of Karpenter. CA reacts Pod by Pod, but Karpenter optimizes the whole set of Pending Pods together.
+Explanation: Karpenter analyzes the Pending Pods in a batch and finds the combination of instance types that can schedule all the Pods on the fewest nodes. This scheduling-aware characteristic is the heart of Karpenter. CA reacts Pod by Pod, but Karpenter optimizes the whole set of Pending Pods together.
 
 Why the other options are wrong: A is how CA behaves. C is CA's gradual ASG-based expansion. D: Fargate is a separate serverless option unrelated to Karpenter.
 
@@ -700,7 +700,7 @@ D) The change persists until the next regular deployment
 
 **Answer: B**
 
-`selfHeal: true` is a core GitOps feature of ArgoCD. The application-controller compares the cluster's live state with the Git state (Git polling defaults to 120 seconds plus up to 60 seconds of jitter, so at most about 3 minutes), and when the live state deviates from Git it runs a sync that reverts it to the Git state (retried after the self-heal timeout, 5 seconds by default). The operator's `kubectl edit` change is reverted this way. This is the concrete implementation of the GitOps principle that "Git is the single source of truth."
+Explanation: `selfHeal: true` is a core GitOps feature of ArgoCD. The application-controller compares the cluster's live state with the Git state (Git polling defaults to 120 seconds plus up to 60 seconds of jitter, so at most about 3 minutes), and when the live state deviates from Git it runs a sync that reverts it to the Git state (retried after the self-heal timeout, 5 seconds by default). The operator's `kubectl edit` change is reverted this way. This is the concrete implementation of the GitOps principle that "Git is the single source of truth."
 
 Why the other options are wrong: A confuses this with Slack notifications under a manual sync setup. In C, ArgoCD only reads Git and never writes to it (Image Updater is a separate tool). D is the behavior when selfHeal is not set.
 

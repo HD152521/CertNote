@@ -74,9 +74,9 @@ cloudwatch.put_metric_alarm(
 
 알람은 `OK`(정상), `ALARM`(임계값 위반), `INSUFFICIENT_DATA`(평가 불가) 세 상태를 가진다. `EvaluationPeriods=2`는 한 번 80%를 찍었다고 바로 알람이 울리지 않고 **연속 2개 기간**이 위반해야 상태가 전환된다는 뜻이다. 일시적 스파이크에 과민 반응하지 않게 하는 디바운싱(debouncing)이다. 더 정밀하게는 "M of N" 평가(`DatapointsToAlarm`)로 "최근 5개 중 3개가 위반하면" 같은 조건도 만들 수 있다.
 
-알람이 `ALARM` 상태로 *진입하는 순간*(상태 전환 시점)에 액션이 발화된다. 액션은 SNS 발행, Auto Scaling 정책 트리거, EC2 인스턴스 중지/재시작/복구, Systems Manager 작업 생성 등이다. "알람이 Auto Scaling을 직접 한다"는 오해가 흔하지만, 정확히는 알람이 Auto Scaling **정책**을 호출하고 그 정책이 용량을 조정한다.
+알람이 `ALARM` 상태로 *진입하는 순간*(상태 전환 시점)에 액션이 발화된다. 액션은 SNS 발행, Auto Scaling 정책 트리거, EC2 인스턴스 중지/재시작/복구, Systems Manager 작업 생성 등이다. "알람이 Auto Scaling을 직접 한다"는 오해가 흔하지만, 정확히는 알람이 Auto Scaling **정책**을 호출하고 그 정책이 용량을 조정한다. 대부분의 액션은 상태가 바뀔 때 한 번만 실행되지만, **Auto Scaling 액션은 알람이 그 상태에 머무는 동안 1분마다 반복 호출**된다.
 
-![알람은 OK, ALARM, INSUFFICIENT_DATA 세 상태를 오가며, 상태가 전환되는 순간 액션이 발화된다](/diagrams/dva-c02-w10-alarm-states.svg)
+![알람은 OK, ALARM, INSUFFICIENT_DATA 세 상태를 오가며, 상태가 전환되는 순간 액션이 발화된다(Auto Scaling 액션은 상태가 유지되는 동안 반복)](/diagrams/dva-c02-w10-alarm-states.svg)
 
 > ⚠️ **함정**: "CPU 80% 초과 시 자동 스케일 아웃"의 정답은 "CloudWatch 알람 → Auto Scaling 정책 연결"이다. EventBridge로 직접 연결하거나 Lambda로 직접 구현하는 선택지는 오답으로 출제된다. 기술적으로 가능은 하지만 AWS가 의도한 표준 경로가 아니고 불필요하게 복잡하다. 시험은 "가장 적합한 방법"을 묻는다.
 

@@ -10,6 +10,8 @@
 
 ## Day 1 복습: 셸과 변수, 초기화 파일
 
+![Week 3 지도: 환경, 데이터 흐름, 작업 제어, 스크립트의 연결](/diagrams/linux-master-1-w3-week-map.svg)
+
 - 셸은 커널과 사용자 사이의 명령 해석기다.
 - 종류는 본 계열(`sh` → `ksh` → `bash` → `zsh`)과 C 계열(`csh` → `tcsh`)로 나뉘고, **bash가 리눅스 표준 로그인 셸**이다.
 - alias와 history를 처음 도입한 건 csh다.
@@ -24,7 +26,7 @@
 초기화 파일 읽기 순서는 셸의 종류에 따라 다르다.
 
 - **로그인 셸**: `/etc/profile` → (`~/.bash_profile` → `~/.bash_login` → `~/.profile` 중 첫 번째 하나) → 로그아웃 시 `~/.bash_logout`
-- **비로그인 대화형 셸**: `/etc/bashrc` → `~/.bashrc`
+- **비로그인 대화형 셸**: `~/.bashrc` (RHEL 계열은 그 안에서 `/etc/bashrc`를 불러오고, Debian 계열은 `/etc/bash.bashrc`를 먼저 직접 읽음)
 - 변경을 즉시 반영하려면 `source` 또는 `.`(점)을 쓴다. `bash file`은 새 자식 셸에서만 적용되므로 효과가 없다.
 
 > 💡 **개념**: 핵심 한 줄 요약 — **`.bash_profile`은 로그인 시 한 번, `.bashrc`는 셸 띄울 때마다.** 그래서 alias·함수는 `.bashrc`에, 환경 변수는 `.bash_profile`에 두는 것이 관례다.

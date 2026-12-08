@@ -72,6 +72,8 @@
 
 ## 라이선스의 두 갈래
 
+![라이선스별 소스 공개 의무 범위 비교(AGPL, GPL, LGPL, MPL, Apache, BSD·MIT)](/diagrams/linux-master-2-w1-license-reach.svg)
+
 ```text
                     오픈소스 라이선스
                             │

@@ -1,34 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t3 d3">
-<title id="t3">TO_CHAR·TO_DATE·TO_NUMBER 명시적 변환</title>
-<desc id="d3">NUMBER와 VARCHAR2 사이는 TO_CHAR로 가고 TO_NUMBER로 돌아오며, VARCHAR2와 DATE 사이는 TO_DATE로 가고 TO_CHAR로 돌아온다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
-  .r{fill:#adbac7;font:600 13px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .fn{fill:#f0a35e;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .fn2{fill:#8ddb8c;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
-
-<rect class="bx" x="40" y="80" width="140" height="44" rx="6"/>
-<text class="r" x="110" y="107">NUMBER</text>
-<rect class="bx" x="310" y="80" width="140" height="44" rx="6"/>
-<text class="r" x="380" y="107">VARCHAR2</text>
-<rect class="bx" x="580" y="80" width="140" height="44" rx="6"/>
-<text class="r" x="650" y="107">DATE</text>
-
-<line x1="180" y1="92" x2="310" y2="92" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#af)"/>
-<text class="fn" x="245" y="82">TO_CHAR</text>
-<line x1="310" y1="112" x2="180" y2="112" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#ag)"/>
-<text class="fn2" x="245" y="130">TO_NUMBER</text>
-
-<line x1="450" y1="92" x2="580" y2="92" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#af)"/>
-<text class="fn" x="515" y="82">TO_DATE</text>
-<line x1="580" y1="112" x2="450" y2="112" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#ag)"/>
-<text class="fn2" x="515" y="130">TO_CHAR</text>
-
-<defs>
-<marker id="af" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
-<marker id="ag" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">TO_CHAR·TO_DATE·TO_NUMBER 명시적 변환</title><desc id="d">NUMBER와 VARCHAR2 사이는 TO_CHAR로 가고 TO_NUMBER로 돌아오며, VARCHAR2와 DATE 사이는 TO_DATE로 가고 TO_CHAR로 돌아온다.</desc>
+<rect x="1" y="1" width="758" height="282" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="34" font-size="15" font-weight="700">문자가 가운데 환승역이다</text><rect x="70" y="92" width="92" height="116" rx="12" fill="#2d333b" stroke="#539bf5" stroke-width="3"/><rect x="80" y="102" width="72" height="30" rx="6" fill="#1c2128"/><text x="146" y="123" font-size="16" font-weight="700" text-anchor="end" font-family="ui-monospace,Consolas,monospace">1234</text><rect x="82" y="140" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="107" y="140" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="132" y="140" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="82" y="160" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="107" y="160" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="132" y="160" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="82" y="180" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="107" y="180" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><rect x="132" y="180" width="18" height="14" rx="3" fill="#539bf5" fill-opacity="0.6"/><path d="M326 112h108v80H326l-24 -40z" fill="#2d333b" stroke="#e0823d" stroke-width="3" stroke-linejoin="round"/><circle cx="322" cy="152" r="5" fill="#e0823d"/><text x="383" y="158" font-size="18" font-weight="700" font-family="ui-monospace,Consolas,monospace">'1234'</text><rect x="596" y="102" width="100" height="100" rx="10" fill="#2d333b" stroke="#57ab5a" stroke-width="3"/><rect x="596" y="102" width="100" height="26" rx="8" fill="#57ab5a"/><path d="M620 94v16M672 94v16" fill="none" stroke="#cdd9e5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="646" y="162" font-size="20" font-weight="800">11-03</text><text x="646" y="186" fill="#909dab">2026</text><text x="116" y="236" fill="#539bf5" font-size="14" font-weight="700">숫자 NUMBER</text><text x="380" y="236" fill="#e0823d" font-size="14" font-weight="700">문자 VARCHAR2</text><text x="646" y="236" fill="#57ab5a" font-size="14" font-weight="700">날짜 DATE</text><path d="M170 120Q235 60 300 120" fill="none" stroke="#e0823d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#e0823d" transform="translate(304 122.4) rotate(28)"/><rect x="179" y="74" width="112" height="26" rx="13" fill="#1c2128" stroke="#e0823d"/><text x="235" y="92" font-weight="700" font-family="ui-monospace,Consolas,monospace">TO_CHAR</text><path d="M300 184Q235 244 170 184" fill="none" stroke="#539bf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#539bf5" transform="translate(166 181.6) rotate(-152)"/><rect x="179" y="196" width="112" height="26" rx="13" fill="#1c2128" stroke="#539bf5"/><text x="235" y="214" font-weight="700" font-family="ui-monospace,Consolas,monospace">TO_NUMBER</text><path d="M446 120Q517 60 588 120" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#57ab5a" transform="translate(592 122.4) rotate(28)"/><rect x="461" y="74" width="112" height="26" rx="13" fill="#1c2128" stroke="#57ab5a"/><text x="517" y="92" font-weight="700" font-family="ui-monospace,Consolas,monospace">TO_DATE</text><path d="M588 184Q517 244 446 184" fill="none" stroke="#e0823d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#e0823d" transform="translate(442 181.6) rotate(-152)"/><rect x="461" y="196" width="112" height="26" rx="13" fill="#1c2128" stroke="#e0823d"/><text x="517" y="214" font-weight="700" font-family="ui-monospace,Consolas,monospace">TO_CHAR</text><text x="380" y="266" fill="#909dab" font-size="12.5">TO_(도착지): 이름이 곧 바뀐 뒤의 타입이다</text></svg>

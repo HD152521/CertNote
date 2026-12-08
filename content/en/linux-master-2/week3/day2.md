@@ -207,6 +207,8 @@ mv old.txt new.txt      # rename
 
 ### The Result Differs When the Target Already Exists
 
+![cp and mv results depending on whether the target directory exists](/diagrams/en/linux-master-2-w3-cp-mv-target.svg)
+
 `cp` and `mv` behave differently depending on **whether the last argument is an existing directory**.
 
 | Command | When `backup` **doesn't exist** | When `backup` **is an existing directory** |

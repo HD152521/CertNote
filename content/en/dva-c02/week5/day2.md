@@ -6,7 +6,7 @@ When they first learn S3 versioning, many developers brush past it thinking "oh,
 
 In an S3 bucket with versioning enabled, an object is stored not as a simple key-value pair but as a combination of **key + version ID**. The version ID is an opaque string that S3 auto-generates (e.g., `versionId: "3/L4kqtJlcpXrALLEAjahyKwzSEFI.B`), and a new version is created on every PUT request.
 
-![With versioning, PUT creates versions, DELETE adds a delete marker, and removing the marker makes the previous version current again](/diagrams/dva-c02-w5-versioning-delete-marker.svg)
+![With versioning, PUT creates versions, DELETE adds a delete marker, and removing the marker makes the previous version current again](/diagrams/en/dva-c02-w5-versioning-delete-marker.svg)
 
 An object uploaded when versioning was not enabled has a version ID of `null`. Even if you enable versioning later, the version ID of existing objects remains `null`. This point often causes confusion in practice — people ask why existing files have no versions even though versioning was turned on.
 

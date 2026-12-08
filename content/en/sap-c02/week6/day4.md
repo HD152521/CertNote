@@ -98,6 +98,8 @@ EMP applies **compatibility packages (Compatibility Shim)** to legacy apps, enab
 
 ## Migration Hub: Enterprise Migration Control Tower
 
+> ⚠️ **Availability**: Migration Hub has been closed to new customers since November 7, 2025 (existing customers can keep using it; AWS points to AWS Transform).
+
 Migration Hub isn't a migration tool—it's a **unified tracking dashboard**. See progress from MGN, DMS, ADS, and partner tools in one console.
 
 ### Core Capabilities
@@ -155,6 +157,8 @@ If ADS is technical inventory, Migration Evaluator is financial inventory.
 
 ## Refactor Spaces: Managed Strangler Fig Implementation
 
+> ⚠️ **Availability**: Refactor Spaces has been closed to new customers since November 7, 2025 (AWS points to AWS Transform).
+
 Refactor Spaces provides the Strangler Fig pattern for gradual monolith-to-microservices conversion as an AWS managed service.
 
 ### Why Strangler Fig?
@@ -175,7 +179,7 @@ API Gateway (Refactor Spaces managed)
     └── /* → existing monolith (ALB → EC2)
 ```
 
-![Strangler fig structure where the Refactor Spaces API Gateway routes requests by path to new services and the existing monolith](/diagrams/sap-c02-w6-refactor-spaces-strangler.svg)
+![Strangler fig structure where the Refactor Spaces API Gateway routes requests by path to new services and the existing monolith](/diagrams/en/sap-c02-w6-refactor-spaces-strangler.svg)
 
 Develop new features as microservices, then add routing rules to Refactor Spaces. Gradually monolith's endpoints are replaced, and when no traffic reaches the monolith, decommission it.
 
@@ -220,7 +224,7 @@ C) AWS Porting Assistant for .NET
 D) AWS Copilot CLI (ECS/EKS deployment tool)
 
 **Answer: B**
-JBoss Java app containerization → A2C. A2C supports JBoss including Java application servers, auto-generates Dockerfile + EKS Deployment YAML by analyzing running processes without source code. MGN transfers OS wholesale to EC2 (not containerization); Porting Assistant is .NET-only; Copilot deploys already-containerized apps to ECS.
+Explanation: JBoss Java app containerization → A2C. A2C supports JBoss including Java application servers, auto-generates Dockerfile + EKS Deployment YAML by analyzing running processes without source code. MGN transfers OS wholesale to EC2 (not containerization); Porting Assistant is .NET-only; Copilot deploys already-containerized apps to ECS.
 
 ---
 
@@ -232,7 +236,7 @@ C) MGN migrate to Windows EC2, then containerize
 D) Refactor Spaces separate into microservices
 
 **Answer: B**
-Linux ECS requires .NET Core (cross-platform). .NET Framework is Windows-only, so first use Porting Assistant to analyze .NET 8 compatibility and port. A2C can only create Windows Containers from .NET Framework IIS (not Linux). After porting, use A2C or write Dockerfile for Linux Container.
+Explanation: Linux ECS requires .NET Core (cross-platform). .NET Framework is Windows-only, so first use Porting Assistant to analyze .NET 8 compatibility and port. A2C can only create Windows Containers from .NET Framework IIS (not Linux). After porting, use A2C or write Dockerfile for Linux Container.
 
 ---
 
@@ -244,7 +248,7 @@ C) AWS Systems Manager OpsCenter
 D) AWS Service Catalog
 
 **Answer: B**
-Multi-tool migration progress unified tracking → Migration Hub. After home region setup, MGN, DMS, partner tool progress aggregates in Migration Hub. CloudWatch is operational monitoring; OpsCenter is operational incident management.
+Explanation: Multi-tool migration progress unified tracking → Migration Hub. After home region setup, MGN, DMS, partner tool progress aggregates in Migration Hub. CloudWatch is operational monitoring; OpsCenter is operational incident management.
 
 ---
 
@@ -256,7 +260,7 @@ C) AWS API Gateway (manual config)
 D) AWS Cloud Map (service discovery)
 
 **Answer: B**
-Strangler Fig pattern managed implementation → Refactor Spaces. Auto-configures API Gateway, VPC Link, Route 53; easily add routing rules for new microservices. App Mesh manages service-to-service communication for existing microservices; Cloud Map provides service registration/discovery.
+Explanation: Strangler Fig pattern managed implementation → Refactor Spaces. Auto-configures API Gateway, VPC Link, Route 53; easily add routing rules for new microservices. App Mesh manages service-to-service communication for existing microservices; Cloud Map provides service registration/discovery.
 
 ---
 
@@ -268,7 +272,7 @@ C) DMS Fleet Advisor
 D) Migration Hub Strategy Recommendations
 
 **Answer: B**
-vCenter environment + agentless → ADS Agentless Collector. Deploy virtual appliance in vCenter to collect all VMware VM metrics without agents. Discovery Agent requires OS installation; Fleet Advisor DB-specialized; Strategy Recommendations analyzes then recommends.
+Explanation: vCenter environment + agentless → ADS Agentless Collector. Deploy virtual appliance in vCenter to collect all VMware VM metrics without agents. Discovery Agent requires OS installation; Fleet Advisor DB-specialized; Strategy Recommendations analyzes then recommends.
 
 ---
 
@@ -280,7 +284,7 @@ C) AWS Migration Evaluator
 D) AWS Budgets
 
 **Answer: C**
-On-premises vs AWS post-migration 5-year TCO comparison → Migration Evaluator (formerly TSO Logic). Input on-premises cost items, returns Right-Sized AWS configuration and cost, generating business case report. Pricing Calculator estimates specific AWS config (no current-state comparison); Cost Explorer analyzes already-deployed AWS spending.
+Explanation: On-premises vs AWS post-migration 5-year TCO comparison → Migration Evaluator (formerly TSO Logic). Input on-premises cost items, returns Right-Sized AWS configuration and cost, generating business case report. Pricing Calculator estimates specific AWS config (no current-state comparison); Cost Explorer analyzes already-deployed AWS spending.
 
 ---
 
@@ -292,6 +296,6 @@ C) AWS Migration Hub
 D) AWS Activate (startup program)
 
 **Answer: B**
-Large migration + partner expert + AWS credits + Landing Zone support → MAP. MAP provides Assess/Mobilize/Migrate 3-stage package with funding incentives, partners, and tools. AWS Activate is startup-only; Professional Services is MAP-separate contract; Migration Hub is tracking tool.
+Explanation: Large migration + partner expert + AWS credits + Landing Zone support → MAP. MAP provides Assess/Mobilize/Migrate 3-stage package with funding incentives, partners, and tools. AWS Activate is startup-only; Professional Services is MAP-separate contract; Migration Hub is tracking tool.
 
 ---

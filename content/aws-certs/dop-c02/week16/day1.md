@@ -73,7 +73,7 @@ AWS의 개발자 도구 — CodeCommit, CodeBuild, CodeDeploy, CodePipeline — 
 
 ```
 개발자 커밋 (GitHub / CodeCommit-레거시)
-   │  CodeConnections(OIDC, 정적 키 없음)
+   │  CodeConnections(GitHub App, 정적 키 없음)
    ▼
 CodePipeline V2 (Tooling 계정 Hub)
    ├─ Source   : 변수/트리거(filePaths·branch 필터)

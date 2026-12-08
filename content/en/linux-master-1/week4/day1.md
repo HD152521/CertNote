@@ -50,7 +50,7 @@ The name GECOS comes from the General Electric Comprehensive Operating System of
 ## /etc/shadow — Password Hashes and Aging Policy
 
 - `/etc/shadow` is the **secret vault for passwords**, separated from passwd.
-- Its permissions are tightly locked to `400` or `640` (readable only by root or the shadow group).
+- Its permissions are tightly locked: `000`/`400` (RHEL defaults to 000, root only) or `640 root:shadow` on the Debian family (the shadow group can read).
 - One line has **9 fields**. This is the biggest battleground for practical short-answer questions.
 
 ```bash
@@ -151,6 +151,8 @@ At one university computer lab, a teaching assistant removed a student from a gr
 
 ## The Four Files on One Page — Consistency Map
 
+![How passwd pairs with shadow and group with gshadow, linked through the GID](/diagrams/en/linux-master-1-w4-account-files.svg)
+
 - The four files are bundled into two pairs. **passwd↔shadow** (users), **group↔gshadow** (groups).
 - The public files (passwd, group, `644`) hold only identity and membership; the secret files (shadow, gshadow, `400`) hold only hashes and policy.
 - This separation is the heart of the shadow security model.
@@ -158,11 +160,11 @@ At one university computer lab, a teaching assistant removed a student from a gr
 | File | Permissions | Field Count | Key Content | Partner |
 |------|------|---------|-----------|-----|
 | /etc/passwd | 644 | 7 | UID·GID·home·shell | shadow |
-| /etc/shadow | 400/640 | 9 | Hash·password aging | passwd |
+| /etc/shadow | 000/400 (Debian 640) | 9 | Hash·password aging | passwd |
 | /etc/group | 644 | 4 | GID·secondary members | gshadow |
-| /etc/gshadow | 400 | 4 | Group password·administrators | group |
+| /etc/gshadow | 400 (Debian 640) | 4 | Group password·administrators | group |
 
-- The **field counts (7-9-4-4)** and **permissions (644-400-644-400)** in this table become short-answer questions by themselves. passwd=7, shadow=9, group/gshadow=4.
+- The **field counts (7-9-4-4)** and **permissions (644-400-644-400)** in this table become short-answer questions by themselves. passwd=7, shadow=9, group/gshadow=4. Permissions on the secret files differ by distribution; the Debian family uses `640 root:shadow` for shadow and gshadow.
 
 ## 📖 Glossary
 

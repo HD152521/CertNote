@@ -25,7 +25,7 @@ Do you need a backend?
               └── AWS (Service Integration) + VTL mapping
 ```
 
-![A decision tree that picks MOCK, AWS_PROXY, AWS, HTTP_PROXY or HTTP by backend type and whether transformation is needed](/diagrams/dva-c02-w4-integration-decision.svg)
+![A decision tree that picks MOCK, AWS_PROXY, AWS, HTTP_PROXY or HTTP by backend type and whether transformation is needed](/diagrams/en/dva-c02-w4-integration-decision.svg)
 
 ## AWS_PROXY (Lambda Proxy): Why It's the Most Widely Used
 

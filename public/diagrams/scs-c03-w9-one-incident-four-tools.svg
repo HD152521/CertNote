@@ -1,48 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" width="760" height="266" role="img" aria-labelledby="fot fod">
-<title id="fot">Four detection tools in one incident</title>
-<desc id="fod">In one incident Inspector flags a critical CVE on an internet-reachable instance as a patch priority, GuardDuty detects SSH brute force followed by unusual outbound traffic, Detective investigates role reconnaissance and possible lateral movement, and EventBridge triggers Lambda or SSM to isolate, snapshot, revoke credentials and open a ticket. Security Hub aggregates the Inspector and GuardDuty findings.</desc>
-<defs><marker id="fob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="fog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker><marker id="foo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="fok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#fob)}
-.ag{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#fog);stroke-dasharray:4 3}
-.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#foo)}
-.ak{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#fok)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="264" rx="8"/>
-<text class="t" x="95" y="28" text-anchor="middle">Prevent</text>
-<rect class="box" x="14" y="40" width="162" height="120" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="95" y="77.5" text-anchor="middle">Inspector</text>
-<text class="m" x="95" y="95.5" text-anchor="middle">critical CVE in OpenSSL</text>
-<text class="m" x="95" y="113.5" text-anchor="middle">+ reachable from internet</text>
-<text class="m" x="95" y="131.5" text-anchor="middle">= patch first</text>
-<path class="ag" d="M176 100 L204 100"/>
-<text class="t" x="285" y="28" text-anchor="middle">Detect</text>
-<rect class="box" x="204" y="40" width="162" height="120" rx="6" stroke="#f0a35e"/>
-<text class="t" x="285" y="77.5" text-anchor="middle">GuardDuty</text>
-<text class="m" x="285" y="95.5" text-anchor="middle">SSH brute force, then</text>
-<text class="m" x="285" y="113.5" text-anchor="middle">unusual outbound</text>
-<text class="m" x="285" y="131.5" text-anchor="middle">traffic</text>
-<path class="ag" d="M366 100 L394 100"/>
-<text class="t" x="475" y="28" text-anchor="middle">Investigate</text>
-<rect class="box" x="394" y="40" width="162" height="120" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="475" y="77.5" text-anchor="middle">Detective</text>
-<text class="m" x="475" y="95.5" text-anchor="middle">role recon in new Region</text>
-<text class="m" x="475" y="113.5" text-anchor="middle">same IP, other hosts:</text>
-<text class="m" x="475" y="131.5" text-anchor="middle">lateral movement?</text>
-<path class="ag" d="M556 100 L584 100"/>
-<text class="t" x="665" y="28" text-anchor="middle">Respond</text>
-<rect class="box" x="584" y="40" width="162" height="120" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="665" y="77.5" text-anchor="middle">EventBridge</text>
-<text class="m" x="665" y="95.5" text-anchor="middle">isolate SG, snapshot,</text>
-<text class="m" x="665" y="113.5" text-anchor="middle">revoke credentials,</text>
-<text class="m" x="665" y="131.5" text-anchor="middle">ticket (Lambda / SSM)</text>
-<rect class="box" x="14" y="206" width="732" height="44" rx="6" stroke="#8ddb8c"/>
-<text class="m" x="380" y="232.5" text-anchor="middle" style="fill:#adbac7">Security Hub aggregates Inspector and GuardDuty findings, then triggers EventBridge automation</text>
-<path class="ag" d="M95 160 L95 206"/>
-<path class="ag" d="M285 160 L285 206"/>
-<path class="ag" d="M665 206 L665 160"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">한 사건, 네 도구의 이어달리기</title><desc id="d">Inspector가 인터넷에서 닿는 치명적 CVE를 알리고, GuardDuty가 SSH 무차별 대입과 비정상 아웃바운드를 잡는다. Detective가 횡적 이동을 조사하고 EventBridge가 격리, 스냅샷, 자격증명 회수를 실행한다. Security Hub는 Inspector와 GuardDuty 결과를 모은다.</desc>
+<rect x="1" y="1" width="758" height="358" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M60 100H706" fill="none" stroke="#444c56" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 100H706" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 10"/><path d="M726 100l-20 -14v28z" fill="#57ab5a"/><text x="100" y="40" fill="#b083f0" font-size="14" font-weight="700" text-anchor="middle">미리 보기</text><circle cx="100" cy="100" r="38" fill="#22272e" stroke="#b083f0" stroke-width="4"/><g transform="translate(100 100) scale(0.95)" fill="none" stroke="#b083f0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="0" cy="4" rx="11" ry="15" fill="#2d333b"/><circle cx="0" cy="-15" r="6"/><path d="M0 -11v30M-11 -3l-10 -6M-11 5h-12M-10 12l-10 8M11 -3l10 -6M11 5h12M10 12l10 8"/></g><text x="100" y="168" fill="#b083f0" font-size="15" font-weight="700" text-anchor="middle">Inspector</text><text x="100" y="192" fill="#cdd9e5" font-size="12.5" text-anchor="middle">OpenSSL 치명적 CVE</text><text x="100" y="211" fill="#cdd9e5" font-size="12.5" text-anchor="middle">+ 인터넷에서 닿음</text><text x="100" y="230" fill="#cdd9e5" font-size="12.5" text-anchor="middle">→ 먼저 패치</text><text x="287" y="40" fill="#e0823d" font-size="14" font-weight="700" text-anchor="middle">탐지</text><circle cx="287" cy="100" r="38" fill="#22272e" stroke="#e0823d" stroke-width="4"/><g transform="translate(287 100) scale(0.95)" fill="none" stroke="#e0823d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-17 12h34l-5 -8v-9a12 12 0 0 0 -24 0v9z" fill="#2d333b"/><path d="M-5 18q5 5 10 0M0 -17v-4"/></g><text x="287" y="168" fill="#e0823d" font-size="15" font-weight="700" text-anchor="middle">GuardDuty</text><text x="287" y="192" fill="#cdd9e5" font-size="12.5" text-anchor="middle">SSH 무차별 대입 뒤</text><text x="287" y="211" fill="#cdd9e5" font-size="12.5" text-anchor="middle">비정상 아웃바운드</text><text x="474" y="40" fill="#539bf5" font-size="14" font-weight="700" text-anchor="middle">조사</text><circle cx="474" cy="100" r="38" fill="#22272e" stroke="#539bf5" stroke-width="4"/><g transform="translate(474 100) scale(0.95)" fill="none" stroke="#539bf5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="-4" cy="-4" r="15" fill="#2d333b"/><path d="M7 7l14 14" stroke-width="5"/></g><text x="474" y="168" fill="#539bf5" font-size="15" font-weight="700" text-anchor="middle">Detective</text><text x="474" y="192" fill="#cdd9e5" font-size="12.5" text-anchor="middle">새 리전에서 IAM 정찰</text><text x="474" y="211" fill="#cdd9e5" font-size="12.5" text-anchor="middle">같은 IP가 다른 서버에도</text><text x="474" y="230" fill="#cdd9e5" font-size="12.5" text-anchor="middle">→ 횡적 이동?</text><text x="661" y="40" fill="#57ab5a" font-size="14" font-weight="700" text-anchor="middle">대응</text><circle cx="661" cy="100" r="38" fill="#22272e" stroke="#57ab5a" stroke-width="4"/><g transform="translate(661 100) scale(0.95)" fill="none" stroke="#57ab5a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle r="12" fill="#2d333b"/><circle r="4"/><path d="M0 -20v7M0 13v7M-20 0h7M13 0h7M-14 -14l5 5M9 9l5 5M14 -14l-5 5M-9 9l-5 5"/></g><text x="661" y="168" fill="#57ab5a" font-size="15" font-weight="700" text-anchor="middle">EventBridge</text><text x="661" y="192" fill="#cdd9e5" font-size="12.5" text-anchor="middle">Lambda/SSM 실행</text><text x="661" y="211" fill="#cdd9e5" font-size="12.5" text-anchor="middle">격리 SG · 스냅샷</text><text x="661" y="230" fill="#cdd9e5" font-size="12.5" text-anchor="middle">자격증명 회수 · 티켓</text><path d="M100 254v18H287v-18M194 272v16" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(194 310) scale(0.85)" fill="none" stroke="#b083f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-26 -20h52l-19 22v18l-14 -7v-11z" fill="#2d333b"/></g><text x="222" y="306" fill="#b083f0" font-size="13" font-weight="700">Security Hub</text><text x="222" y="324" fill="#909dab" font-size="12">Inspector·GuardDuty 결과를 모음</text><path d="M452 310L661 310L661 272" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M661 262L655 272L667 272Z" fill="#57ab5a"/><text x="560" y="300" fill="#909dab" font-size="12.5" text-anchor="middle">EventBridge를 트리거</text>
 </svg>

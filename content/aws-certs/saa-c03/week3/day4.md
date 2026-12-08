@@ -137,14 +137,16 @@ EC2:Terminating:Proceed
 EC2:Terminated
 ```
 
-![스케일 아웃 때는 Pending:Wait, 스케일 인 때는 Terminating:Wait 에서 Lifecycle Hook 동작이 실행되고 완료 또는 타임아웃 후 다음 상태로 넘어가는 전이](/diagrams/saa-c03-w3-lifecycle-hooks.svg)
+![스케일 아웃 때는 Pending:Wait, 스케일 인 때는 Terminating:Wait 에서 Lifecycle Hook 동작이 실행되고 완료 또는 타임아웃 후 다음 상태로 넘어가는 전이(시작 훅이 ABANDON이면 종료)](/diagrams/saa-c03-w3-lifecycle-hooks.svg)
+
+타임아웃이 되면 훅의 DefaultResult를 따르며 기본값은 `ABANDON`이다. 시작 훅이 ABANDON이면 인스턴스는 InService가 되지 않고 종료된다. 종료 훅은 CONTINUE든 ABANDON이든 결국 종료되며, ABANDON이면 남은 훅을 건너뛴다.
 
 **시작 시(Pending:Wait) 활용 패턴**:
 1. SSM을 통해 추가 소프트웨어 설치
 2. 애플리케이션 설정 파일을 Parameter Store에서 가져와 적용
 3. 캐시 워밍업(Redis, 로컬 캐시)
 4. 배포 도구 등록
-5. 준비 완료 후 `complete-lifecycle-action SUCCESS` 신호
+5. 준비 완료 후 `complete-lifecycle-action --lifecycle-action-result CONTINUE` 신호
 
 **종료 시(Terminating:Wait) 활용 패턴**:
 1. 진행 중인 요청 완료 대기(ELB Deregistration Delay와 별개)

@@ -35,7 +35,7 @@ Yesterday we tied together data and models. Today we organize the second-half do
       CloudWatch alarm → SNS → retraining trigger
 ```
 
-![Domain 3 runs from Registry to endpoint deployment, domain 4 from data capture and Model Monitor to alarms and a retraining trigger, with IAM, VPC and KMS for security.](/diagrams/mla-c01-w10-domain34-map.svg)
+![Domain 3 runs from Registry to endpoint deployment, domain 4 from data capture and Model Monitor to alarms and a retraining trigger, with IAM, VPC and KMS for security.](/diagrams/en/mla-c01-w10-domain34-map.svg)
 
 ## Domain 3: Inference Options — The Request Pattern Decides
 
@@ -43,7 +43,7 @@ Choose among the 4 inference options not by algorithm but by **request pattern**
 
 | Option | Response | Traffic | Payload/time | Always-on cost |
 |------|------|--------|---------------|----------------|
-| Real-time | Sync, ms to seconds | Steady | <6MB, <60 s | Yes (at least 1 instance) |
+| Real-time | Sync, ms to seconds | Steady | <25MB, <60 s | Yes (at least 1 instance) |
 | Serverless | Sync, ms to seconds | Intermittent | <4MB, <60 s | None (scales to 0) |
 | Asynchronous | Queue-based | Variable, long processing | <1GB, <60 min | None (scales to 0) |
 | Batch transform | Per job | Bulk | Entire dataset | None (ends when finished) |

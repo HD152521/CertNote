@@ -48,7 +48,7 @@ What you should read here is not the numbers but the **shape of the weighting**.
 
 Solving 65 questions in 130 minutes means an average of 2 minutes per question. If you read every passage carefully from the start, you will run out of time. The order that works in the real exam is **"last sentence → constraint keywords → eliminate options."**
 
-![The four steps for reading a question: last sentence, constraint keywords, removing anti-patterns, then choosing between the final two by the optimization goal](/diagrams/dva-c02-w13-question-elimination.svg)
+![The four steps for reading a question: last sentence, constraint keywords, removing anti-patterns, then choosing between the final two by the optimization goal](/diagrams/en/dva-c02-w13-question-elimination.svg)
 
 ```
 Step 1  Read the final sentence first
@@ -537,13 +537,13 @@ D) Share data through RDS
 ### Number Memory (Very Frequent on Exam)
 
 ```
-Lambda     Memory 10240MB · Timeout 15min · /tmp 10GB · Layer 5 · ZIP 250MB · Container 10GB
-           Concurrency 1000 default · Async retry 2 · Sync payload 6MB · Async 256KB · Streaming 20MB
+Lambda     Memory 10240MB · Timeout 30min (exam: 15) · /tmp 10GB · Layer 5 · ZIP 250MB · Container 10GB
+           Concurrency 1000 default · Async retry 2 · Sync payload 6MB · Async 1MB · Streaming 200MB
 DynamoDB   Item 400KB · Transaction 100·4MB · LSI 5·creation-only · GSI 20·anytime
            Streams 24h · Burst 5min · 3000 RCU + 1000 WCU per partition
 S3         Object 5TB · Single PUT 5GB · Multipart 5MB~5GB · Parts 10000
            Glacier min 90d · Deep Archive 180d · IA 30d · IA min 128KB
-SQS        Message 256KB · Retention 1m~14d · VT 0~12h · FIFO 300/s (High 70k)
+SQS        Message 1MiB · Retention 1m~14d · VT 0~12h · FIFO 300/s (High 70k)
 Kinesis    Shard 1MB/s write·1000 RPS · 2MB/s read · 24h~365d retention · On-Demand 200MB/s
 EC2        UserData 16KB · Spot 2min warning · SG 60 rules · Instance 5 SG
 STS        AssumeRole 1h~12h · Chain 1h · GetSessionToken 36h

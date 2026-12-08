@@ -50,7 +50,7 @@ GECOS라는 이름은 1970년대 General Electric Comprehensive Operating System
 ## /etc/shadow — 암호 해시와 수명(aging) 정책
 
 - `/etc/shadow`는 passwd에서 떼어낸 **암호의 비밀 금고**다.
-- 권한은 `000` 또는 `400`(RHEL 기본은 000, root만 접근)으로 엄격히 막혀 있다.
+- 권한은 `000`/`400`(RHEL 기본은 000, root만 접근) 또는 Debian 계열의 `640 root:shadow`(shadow 그룹은 읽기 가능)로 엄격히 막혀 있다.
 - 한 줄은 **9개 필드**다. 여기가 실기 단답의 최대 격전지다.
 
 ```bash
@@ -151,6 +151,8 @@ sudo getent gshadow developers
 
 ## 네 파일을 한 장으로 — 정합성 지도
 
+![passwd 와 shadow, group 과 gshadow 의 짝과 GID 를 통한 연결](/diagrams/linux-master-1-w4-account-files.svg)
+
 - 네 파일은 두 쌍으로 묶인다. **passwd↔shadow**(사용자), **group↔gshadow**(그룹).
 - 공개 파일(passwd, group, `644`)에는 신원과 소속만, 비밀 파일(shadow, gshadow, `400`)에는 해시와 정책만 둔다.
 - 이 분리가 바로 shadow 보안 모델의 핵심이다.
@@ -158,11 +160,11 @@ sudo getent gshadow developers
 | 파일 | 권한 | 필드 수 | 핵심 내용 | 짝 |
 |------|------|---------|-----------|-----|
 | /etc/passwd | 644 | 7 | UID·GID·홈·셸 | shadow |
-| /etc/shadow | 000/400 | 9 | 해시·암호 수명 | passwd |
+| /etc/shadow | 000/400 (Debian 640) | 9 | 해시·암호 수명 | passwd |
 | /etc/group | 644 | 4 | GID·보조멤버 | gshadow |
-| /etc/gshadow | 400 | 4 | 그룹암호·관리자 | group |
+| /etc/gshadow | 400 (Debian 640) | 4 | 그룹암호·관리자 | group |
 
-- 이 표의 **필드 수(7-9-4-4)**와 **권한(644-400-644-400)**은 그 자체로 단답 문제가 된다. passwd=7, shadow=9, group/gshadow=4다.
+- 이 표의 **필드 수(7-9-4-4)**와 **권한(644-400-644-400)**은 그 자체로 단답 문제가 된다. passwd=7, shadow=9, group/gshadow=4다. 비밀 파일의 권한은 배포판마다 다르며, Debian 계열은 shadow·gshadow가 `640 root:shadow`다.
 
 ## 📖 용어
 

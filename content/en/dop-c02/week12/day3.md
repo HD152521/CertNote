@@ -60,7 +60,7 @@ aws cloudwatch put-metric-alarm --alarm-name EC2Recover \
 
 > ⚠️ **Pitfall**: Do not confuse `StatusCheckFailed_System` (an AWS infrastructure failure, fixed by `ec2:recover`) with `StatusCheckFailed_Instance` (a problem inside the instance such as the OS, app, or network configuration, which recover does not fix). For internal problems the answer is reboot/replace, not recover. Also, requiring several consecutive violations rather than one, as in `evaluation-periods 2`, is intentional hysteresis: it keeps you from touching a healthy instance in reaction to one-off measurement noise (metric noise). On the exam, the answer to "why does auto-healing trigger too often?" is often "evaluation-periods is too short or set to 1."
 
-![Detection and recovery paths for an app hang, a host failure and an in-instance failure](/diagrams/dop-c02-w12-asg-ec2-self-healing-lanes.svg)
+![Detection and recovery paths for an app hang, a host failure and an in-instance failure](/diagrams/en/dop-c02-w12-asg-ec2-self-healing-lanes.svg)
 
 ## The Three Pillars of Safety Nets — Idempotent, Cooldown, Bounded Action
 
@@ -125,7 +125,7 @@ The three states are the key. **Closed** is normal: calls pass through. When fai
 
 ## Complex Recovery as a Workflow — Step Functions
 
-Simple recovery (quarantine, restart) is fine with a single Lambda, but recovery that intertwines **branching, waiting, retrying, and compensation**, like "RDS failover → wait for failover to complete → invalidate cache → verify health check → report to Slack → create ticket," should not be crammed into one Lambda function. Lambda has a 15-minute maximum, loses intermediate state, and makes you write retry logic yourself. **Step Functions** is the answer.
+Simple recovery (quarantine, restart) is fine with a single Lambda, but recovery that intertwines **branching, waiting, retrying, and compensation**, like "RDS failover → wait for failover to complete → invalidate cache → verify health check → report to Slack → create ticket," should not be crammed into one Lambda function. Lambda has a 30-minute maximum (exam questions may still assume 15), loses intermediate state, and makes you write retry logic yourself. **Step Functions** is the answer.
 
 ```
 [Detect] → [RDS Failover] → [Wait 60s] → [Verify Health]
@@ -221,7 +221,7 @@ D) A Lambda that polls every minute with cron
 
 **Answer: B**
 
-Explanation: Step Functions suits workflows that intertwine branching, waiting, retrying, and compensation: you declaratively attach Retry (backoff) and Catch (compensating transaction) to each step, the service preserves the workflow state, and the execution history is visualized for easy post-incident analysis. This is an implementation of the Saga pattern, which splits a distributed transaction into compensable steps. A single Lambda (A) has the 15-minute limit, state loss, and manual retry logic problems, and waiting with sleep blows up cost and timeouts. An EventBridge chain (C) is poor at expressing branching, waiting, and compensation.
+Explanation: Step Functions suits workflows that intertwine branching, waiting, retrying, and compensation: you declaratively attach Retry (backoff) and Catch (compensating transaction) to each step, the service preserves the workflow state, and the execution history is visualized for easy post-incident analysis. This is an implementation of the Saga pattern, which splits a distributed transaction into compensable steps. A single Lambda (A) has the timeout limit (now 30 minutes; exams may still assume 15), state loss, and manual retry logic problems, and waiting with sleep blows up cost and timeouts. An EventBridge chain (C) is poor at expressing branching, waiting, and compensation.
 
 ---
 

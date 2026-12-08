@@ -170,7 +170,7 @@ You do not need to memorize the document syntax; holding on to the three points 
 [Both allow and deny]    → deny (explicit deny takes precedence)
 ```
 
-![With no policy the default is deny, with an Allow policy the action is allowed, and when an Allow and an explicit Deny both apply the Deny wins](/diagrams/clf-c02-w4-policy-evaluation.svg)
+![With no policy the default is deny, with an Allow policy the action is allowed, and when an Allow and an explicit Deny both apply the Deny wins](/diagrams/en/clf-c02-w4-policy-evaluation.svg)
 
 ### Why Use Groups?
 

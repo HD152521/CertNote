@@ -6,7 +6,7 @@
 - Shells split into the **Bourne family (sh→ksh→bash→zsh)** and the **C family (csh→tcsh)**. The Linux standard is bash.
 - Variables are divided by whether they are `export`ed: **shell variables are not inherited by children**, **environment variables are inherited** (but never flow back up to the parent).
 - The scope differences among `set` (shell + environment + functions), `env` (environment only), and `export` (promotion) are an exam favorite.
-- Initialization files: a login shell reads `/etc/profile → ~/.bash_profile`; an interactive shell reads `/etc/bashrc → ~/.bashrc`. Use `source` to apply changes immediately.
+- Initialization files: a login shell reads `/etc/profile → ~/.bash_profile`; a non-login interactive shell reads `~/.bashrc` (on the RHEL family that file sources `/etc/bashrc`). Use `source` to apply changes immediately.
 
 ## What Is a Shell: The Interpreter Between Kernel and User
 
@@ -158,6 +158,8 @@ export PATH=/opt/myapp/bin:$PATH
 
 ## Shell Initialization Files: Who Is Read, When, and in What Order
 
+![Startup files read by a login shell and by an interactive non-login shell](/diagrams/en/linux-master-1-w3-startup-files.svg)
+
 Which configuration files bash reads at startup depends on **(1) whether it is a login shell and (2) whether it is interactive**. This is within the Level 1 exam scope.
 
 ### Global Settings vs User Settings
@@ -189,11 +191,13 @@ fi
 
 ### Read Order of a Non-Login Interactive Shell
 
-An **interactive shell that does not go through login**, such as opening a new tab in a terminal emulator, reads only the following.
+An **interactive shell that does not go through login**, such as opening a new tab in a terminal emulator, reads the following, depending on the distribution.
 
 ```text
-1. /etc/bashrc  (or /etc/bash.bashrc, global)
-2. ~/.bashrc    (user)
+RHEL family:   ~/.bashrc            (user)
+                 └─ /etc/bashrc     (global, sourced from inside ~/.bashrc)
+Debian family: /etc/bash.bashrc     (global, read directly by bash)
+               ~/.bashrc            (user)
 ```
 
 To sum up — **`.bash_profile` is read once at login**, and **`.bashrc` is read every time a new shell is launched**. So the convention is to put "settings needed in every shell every time", like aliases and functions, in `.bashrc`, and "settings that are set once at login and inherited by children", like environment variables, in `.bash_profile`.
@@ -201,7 +205,7 @@ To sum up — **`.bash_profile` is read once at login**, and **`.bashrc` is read
 | File | Scope | When it runs |
 |------|------|-----------|
 | `/etc/profile` | Global | When a login shell starts (all users) |
-| `/etc/bashrc` | Global | When an interactive shell starts (all users) |
+| `/etc/bashrc` | Global | When `~/.bashrc` sources it (RHEL family, all users) |
 | `~/.bash_profile` | Personal | When a login shell starts |
 | `~/.bashrc` | Personal | When an interactive shell starts |
 | `~/.bash_logout` | Personal | At logout |
@@ -321,6 +325,6 @@ C) `~/.bashrc`
 D) `~/.bash_logout`
 
 **Answer: C**
-Explanation: A non-login interactive shell reads the user's `~/.bashrc` after the global `/etc/bashrc`. `~/.bash_profile` and `~/.bash_login` are files read by a login shell, and `~/.bash_logout` is the file executed at logout. That is why the convention is to put settings needed in every shell, such as aliases and functions, in `~/.bashrc`, and to write `.bash_profile` so that it sources `.bashrc` so the settings also apply in login shells.
+Explanation: A non-login interactive shell reads the user's `~/.bashrc` (on the RHEL family, that file sources the global `/etc/bashrc`). `~/.bash_profile` and `~/.bash_login` are files read by a login shell, and `~/.bash_logout` is the file executed at logout. That is why the convention is to put settings needed in every shell, such as aliases and functions, in `~/.bashrc`, and to write `.bash_profile` so that it sources `.bashrc` so the settings also apply in login shells.
 
 ---

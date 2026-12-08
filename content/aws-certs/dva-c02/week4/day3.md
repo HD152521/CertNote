@@ -392,7 +392,7 @@ API Gateway는 두 종류의 로그를 CloudWatch Logs에 기록한다:
 
 `Latency - IntegrationLatency`의 차이값이 크다면 API Gateway 내부 처리(인증, 매핑, 캐싱 조회 등)가 병목이라는 의미다. 반대로 차이가 작고 `Latency` 자체가 높다면 백엔드(Lambda, DynamoDB 등)가 느린 것이다. 이 두 메트릭의 비교는 트러블슈팅의 첫 번째 단계다. X-Ray를 활성화하면 각 세그먼트별 시간을 더 세밀하게 분석할 수 있다.
 
-**504 Gateway Timeout**은 통합 타임아웃(최대 29초) 초과 시 발생한다. 이는 클라이언트에게 `5XXError`로 잡힌다. Lambda 함수가 29초 내에 응답하지 않으면 무조건 504가 발생한다. Lambda의 최대 실행 시간(15분)과 무관하게 API Gateway 타임아웃이 먼저 끊는다.
+**504 Gateway Timeout**은 통합 타임아웃(최대 29초) 초과 시 발생한다. 이는 클라이언트에게 `5XXError`로 잡힌다. Lambda 함수가 29초 내에 응답하지 않으면 무조건 504가 발생한다. Lambda의 최대 실행 시간(30분, 시험 문항은 15분 기준일 수 있음)과 무관하게 API Gateway 타임아웃이 먼저 끊는다.
 
 ---
 
@@ -425,7 +425,7 @@ C) Cognito User Pool Authorizer를 사용하고 Lambda가 Cognito에 로그인�
 D) Resource Policy에서 Lambda 함수 ARN을 허용한다
 
 **정답: B**  
-SigV4는 Lambda의 IAM 역할 자격증명을 자동으로 활용하며, AWS SDK가 서명을 처리한다. 교차 계정 시 대상 API의 Resource Policy에서 원본 계정의 역할 ARN을 Allow하고, Lambda 역할에 `execute-api:Invoke` 권한을 부여해야 한다. API 키는 인증 수단이 아니므로 최소 권한 원칙에 부합하지 않는다.
+해설: SigV4는 Lambda의 IAM 역할 자격증명을 자동으로 활용하며, AWS SDK가 서명을 처리한다. 교차 계정 시 대상 API의 Resource Policy에서 원본 계정의 역할 ARN을 Allow하고, Lambda 역할에 `execute-api:Invoke` 권한을 부여해야 한다. API 키는 인증 수단이 아니므로 최소 권한 원칙에 부합하지 않는다.
 
 ---
 
@@ -438,7 +438,7 @@ C) Lambda Authorizer를 Cognito User Pool Authorizer로 교체한다
 D) API Gateway HTTP API로 마이그레이션한다
 
 **정답: B**  
-TOKEN 타입 Lambda Authorizer는 토큰 값을 캐시 키로 사용해 IAM 정책 응답을 캐시한다. TTL을 0보다 크게(기본 300초) 설정하면 동일 토큰으로 오는 요청에 대해 Lambda를 다시 호출하지 않고 캐시된 정책을 반환한다. 이는 지연 시간과 Lambda 실행 비용을 모두 줄인다.
+해설: TOKEN 타입 Lambda Authorizer는 토큰 값을 캐시 키로 사용해 IAM 정책 응답을 캐시한다. TTL을 0보다 크게(기본 300초) 설정하면 동일 토큰으로 오는 요청에 대해 Lambda를 다시 호출하지 않고 캐시된 정책을 반환한다. 이는 지연 시간과 Lambda 실행 비용을 모두 줄인다.
 
 ---
 
@@ -451,7 +451,7 @@ C) Lambda Authorizer에서 SQL 인젝션 패턴을 검사한다
 D) HTTP API로 전환하고 WAF를 적용한다
 
 **정답: B**  
-Regional 엔드포인트 REST API는 WAF Web ACL을 직접 연결할 수 있다. A는 Edge-Optimized 또는 HTTP API(WAF 미지원) 경우에 쓰는 우회 방법이다. HTTP API는 WAF를 직접 지원하지 않으므로 D는 틀리다.
+해설: Regional 엔드포인트 REST API는 WAF Web ACL을 직접 연결할 수 있다. A는 Edge-Optimized 또는 HTTP API(WAF 미지원) 경우에 쓰는 우회 방법이다. HTTP API는 WAF를 직접 지원하지 않으므로 D는 틀리다.
 
 ---
 
@@ -464,7 +464,7 @@ C) Cache-Control 헤더가 API Gateway에서 지원되지 않아서
 D) 클라이언트의 API 키가 만료되어서
 
 **정답: B**  
-API Gateway 스테이지에서 "캐시 무효화 시 인증 요구(requireAuthorizationForCacheControl)"가 활성화된 경우, `execute-api:InvalidateCache` 권한이 없는 요청자가 `max-age=0`을 보내면 403이 반환된다. 이는 의도치 않은 캐시 무력화를 방지하기 위한 설계다.
+해설: API Gateway 스테이지에서 "캐시 무효화 시 인증 요구(requireAuthorizationForCacheControl)"가 활성화된 경우, `execute-api:InvalidateCache` 권한이 없는 요청자가 `max-age=0`을 보내면 403이 반환된다. 이는 의도치 않은 캐시 무력화를 방지하기 위한 설계다.
 
 ---
 
@@ -477,7 +477,7 @@ C) Lambda Authorizer에서 파트너 등급에 따라 다른 IAM 정책을 반�
 D) 스테이지를 세 개(premium, standard, free) 만들고 각각 다른 스로틀링을 설정한다
 
 **정답: B**  
-사용량 플랜은 정확히 이 목적을 위해 설계됐다. 각 등급의 스로틀링(RPS, 버스트)과 할당량(일/주/월 한도)을 별도 플랜으로 정의하고, 각 파트너의 API 키를 해당 플랜에 연결하면 된다. 하나의 API와 스테이지로 모든 파트너를 수용할 수 있다.
+해설: 사용량 플랜은 정확히 이 목적을 위해 설계됐다. 각 등급의 스로틀링(RPS, 버스트)과 할당량(일/주/월 한도)을 별도 플랜으로 정의하고, 각 파트너의 API 키를 해당 플랜에 연결하면 된다. 하나의 API와 스테이지로 모든 파트너를 수용할 수 있다.
 
 ---
 
@@ -490,7 +490,7 @@ C) API Gateway 내부 처리(인증, 매핑, 캐시 등)에서 병목이 발생�
 D) 네트워크 레이턴시가 높다
 
 **정답: C**  
-`Latency(3초) - IntegrationLatency(0.1초) = 2.9초`가 API Gateway 내부에서 소비된다. Lambda Authorizer 호출, 요청/응답 매핑(VTL), 캐시 처리 등이 원인일 수 있다. IntegrationLatency가 짧다는 것은 백엔드(Lambda, DynamoDB)는 빠르다는 의미다.
+해설: `Latency(3초) - IntegrationLatency(0.1초) = 2.9초`가 API Gateway 내부에서 소비된다. Lambda Authorizer 호출, 요청/응답 매핑(VTL), 캐시 처리 등이 원인일 수 있다. IntegrationLatency가 짧다는 것은 백엔드(Lambda, DynamoDB)는 빠르다는 의미다.
 
 ---
 
@@ -503,4 +503,4 @@ C) HTTP API는 인증을 지원하지 않는다
 D) Cognito Identity Pool을 통해 IAM 인증으로 전환한다
 
 **정답: B**  
-HTTP API의 JWT Authorizer는 OIDC/OAuth 2.0 표준을 따르는 모든 공급자(Cognito, Auth0, Okta 등)를 지원한다. Cognito를 사용할 때는 `issuer`에 `https://cognito-idp.{region}.amazonaws.com/{userPoolId}`를, `audience`에 앱 클라이언트 ID를 지정한다. REST API의 Cognito User Pool Authorizer와 기능적으로 동일하지만 설정 방식이 다르다.
+해설: HTTP API의 JWT Authorizer는 OIDC/OAuth 2.0 표준을 따르는 모든 공급자(Cognito, Auth0, Okta 등)를 지원한다. Cognito를 사용할 때는 `issuer`에 `https://cognito-idp.{region}.amazonaws.com/{userPoolId}`를, `audience`에 앱 클라이언트 ID를 지정한다. REST API의 Cognito User Pool Authorizer와 기능적으로 동일하지만 설정 방식이 다르다.

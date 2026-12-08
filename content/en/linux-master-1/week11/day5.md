@@ -28,7 +28,7 @@
 
 ## Day 2 Review: NFS — The Unix Standard Sharing
 
-- NFS is **RPC-based**, so the port mapper **`rpcbind` (port 111)** must be alive.
+- NFS is **RPC-based**, so up to NFSv3 the port mapper **`rpcbind` (port 111)** must be alive (NFSv4 uses only 2049).
 - Server configuration is the single `/etc/exports` file, in the format "directory client(options)".
 
 ```
@@ -82,6 +82,8 @@
 
 ## Key Comparisons That Are Easy to Mix Up, at a Glance
 
+![Week 11 map: sharing with Samba and NFS, and defense layers from firewall to logs and IDS](/diagrams/en/linux-master-1-w11-week-map.svg)
+
 | Confusion | Correct answer |
 |--------|------|
 | smbd vs nmbd | smbd = sharing/authentication (139/445), nmbd = name resolution (137/138) |
@@ -101,7 +103,7 @@ We wrap up the week with the comprehensive questions below.
 
 - **SMB/CIFS** : Windows' file sharing protocol. Samba implements it on Linux.
 - **smbd / nmbd** : Samba's sharing/authentication daemon (TCP 139/445) / NetBIOS name resolution daemon (UDP 137/138).
-- **rpcbind** : The port mapper (111) that tells the ports of RPC services. A prerequisite for NFS to work.
+- **rpcbind** : The port mapper (111) that tells the ports of RPC services. A prerequisite for NFSv3 to work.
 - **/etc/exports** : The file where the NFS server writes "which directory to export to whom with what permissions".
 - **root_squash** : The default security option in NFS that demotes the client's root to an anonymous user.
 - **chain** : A bundle of rules per packet direction in iptables. There are three: INPUT, OUTPUT, FORWARD.
@@ -253,7 +255,7 @@ D) httpd, 80
 
 **Answer: B**
 
-Explanation: NFS is RPC-based, so the port mapper `rpcbind` (port 111) must be alive. If rpcbind is dead or 111 is blocked by the firewall, the NFS mount fails. `smbd` is for Samba, `named` is for DNS, and `httpd` is for a web server.
+Explanation: NFS (up to v3) is RPC-based, so the port mapper `rpcbind` (port 111) must be alive. If rpcbind is dead or 111 is blocked by the firewall, the NFS mount fails. `smbd` is for Samba, `named` is for DNS, and `httpd` is for a web server.
 
 ---
 

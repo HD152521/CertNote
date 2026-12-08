@@ -42,7 +42,7 @@ There is also one regional constraint. **Shield Advanced policies and CloudFront
 Prerequisite: Config must be on in every member account and Region for evaluation and remediation to work
 ```
 
-![A Firewall Manager administrator account deploying policies to OUs.](/diagrams/scs-c03-w11-fms-central-policy.svg)
+![A Firewall Manager administrator account deploying policies to OUs.](/diagrams/en/scs-c03-w11-fms-central-policy.svg)
 
 The policy types FMS can deploy and enforce:
 - **WAF policy**: Automatically attaches a common Web ACL (including managed rule groups) to ALB/CloudFront/API Gateway and more.

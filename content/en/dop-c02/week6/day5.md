@@ -9,7 +9,7 @@ Topic: Container CI/CD Integration Scenario Review
 
 Week 6 covers container image management (ECR) through orchestrator deployment (ECS/EKS) to fully abstracted platform (App Runner)—entire container CI/CD stack. Core flow is "Build → Store → Deploy → Scale → Observe," and AWS service selection criteria at each layer is exam core.
 
-![Week 6 flow from code change through CodeBuild, ECR, deployment targets, auto scaling and observability](/diagrams/dop-c02-w6-container-delivery-map.svg)
+![Week 6 flow from code change through CodeBuild, ECR, deployment targets, auto scaling and observability](/diagrams/en/dop-c02-w6-container-delivery-map.svg)
 
 ```
 Code change

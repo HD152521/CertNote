@@ -242,7 +242,7 @@ C) SageMaker Ground Truth
 D) SageMaker Debugger  
 
 **Answer: D**  
-Explanation: Capturing tensors from the training process in real time (vanishing/exploding gradients, overfitting, and so on) and even automatically stopping with rules is Debugger. Clarify (A) is for bias/explainability, Model Monitor (B) is for operational drift, and Ground Truth (C) is a labeling service.
+Explanation: Capturing tensors from the training process in real time (vanishing/exploding gradients, overfitting, and so on) and even automatically stopping with rules is Debugger. Clarify (A) is for bias/explainability, Model Monitor (B) is for operational drift, and Ground Truth (C) is a labeling service. Note that Debugger is no longer available to new customers; exam items may not reflect this.
 
 ---
 

@@ -51,7 +51,7 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 | CodeGuru Reviewer | CodeGuru Security | 품질 vs 보안 (둘 다 PR 시점, 둘 다 차단은 안 함) |
 | Inspector Standard | Inspector Enhanced (ECR) | Standard는 OS만, Enhanced는 OS + 언어 의존성 + 24h 재스캔 |
 | AWS Signer | cosign (Sigstore) | KMS-backed vs OIDC keyless, enterprise vs OSS |
-| Lambda Signer Warn | Lambda Signer Enforce | Enforce만 실제 차단(CodeSigningConfigNotFoundException) |
+| Lambda Signer Warn | Lambda Signer Enforce | Enforce만 실제 차단(CodeVerificationFailedException) |
 | AWS Signer for Lambda | for Containers (Notary v2) | platform_id가 다름, 검증 지점도 다름 |
 | SAST | SCA | 코드 자체 vs 의존성 |
 | SBOM CycloneDX | SPDX | OWASP vs Linux Foundation, 둘 다 표준 |

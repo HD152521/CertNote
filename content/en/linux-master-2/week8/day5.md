@@ -97,6 +97,8 @@ This week is all about **which slot a name goes into**.
 
 ## Dissecting One Window by Layer
 
+![Week 8 map comparing the layers behind one window in GNOME and KDE](/diagrams/en/linux-master-2-w8-window-layers.svg)
+
 If you have memorized the name tags, this time take **one window on the screen** and point out who is responsible for which part. This is the case of launching `gedit` on GNOME and `Kate` on KDE.
 
 | What you see on the screen | Layer responsible | In GNOME | In KDE |

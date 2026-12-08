@@ -173,7 +173,7 @@ ELB is not a single product. It is **four distinct products spanning three layer
 
 > ⚠️ **Trap**: The option "ALB's Cognito integration solves every authentication case" is a trap. ALB Cognito (1) must be HTTP-based, (2) supports only the standard OIDC authorization code flow, and (3) has limited custom claim mapping. For complex auth requirements (e.g., injecting dynamic permissions into tokens), a backend or a Lambda Authorizer is a better fit.
 
-![ALB, NLB, GWLB and CLB compared by layer, routing basis, static IP and fit](/diagrams/sap-c02-w1-elb-four-types.svg)
+![ALB, NLB, GWLB and CLB compared by layer, routing basis, static IP and fit](/diagrams/en/sap-c02-w1-elb-four-types.svg)
 
 ## Auto Scaling: Six Policies and the War on Cold Starts
 
@@ -239,11 +239,11 @@ MixedInstancesPolicy:
 
 | Type | Placement | Suited workloads |
 |------|------|----------------|
-| Cluster | Same AZ, same rack | HPC, low latency (NIC 25/100/400Gbps EFA) |
+| Cluster | Same AZ, same high-bandwidth network segment | HPC, low latency (NIC 25/100/400Gbps EFA) |
 | Spread | Different racks | Isolation, limit 7/AZ |
 | Partition | Up to 7 partitions | HDFS, Cassandra, Kafka |
 
-![Comparison of placement groups: Cluster packs instances together, Spread uses different racks, Partition separates partitions](/diagrams/sap-c02-w1-placement-groups.svg)
+![Comparison of placement groups: Cluster packs instances together, Spread uses different racks, Partition separates partitions](/diagrams/en/sap-c02-w1-placement-groups.svg)
 
 > 📚 **Case study**: An ML company uses Cluster Placement Group + p4d.24xlarge × 64 + EFA for distributed training. 400Gbps EFA (Elastic Fabric Adapter) uses OS bypass + RDMA, bringing inter-GPU communication close to NVLink level. AllReduce time is under 1 second with PyTorch DDP. However, a Cluster PG is bound to a single AZ, making it vulnerable to AZ failures, and if capacity runs short in a single PG, an InsufficientInstanceCapacity error occurs — hence the need for pre-warming.
 
@@ -315,7 +315,7 @@ C) Partition Placement Group
 D) Multi-AZ ASG
 
 **Answer: B**
-Explanation: Bundle in the same AZ and same rack to minimize latency. EFA (Elastic Fabric Adapter) enables RDMA-level communication via OS bypass. 400Gbps NIC. Same AZ means lower availability (HPC is usually stateless and re-runnable). Trade-off: Spread is limited to 7/AZ for isolation/availability; Partition is for rack-aware distributed systems like HDFS and Cassandra.
+Explanation: Pack instances into the same high-bandwidth network segment of one AZ to minimize latency (not confined to a single rack). EFA (Elastic Fabric Adapter) enables RDMA-level communication via OS bypass. 400Gbps NIC. Same AZ means lower availability (HPC is usually stateless and re-runnable). Trade-off: Spread is limited to 7/AZ for isolation/availability; Partition is for rack-aware distributed systems like HDFS and Cassandra.
 
 ---
 

@@ -285,7 +285,7 @@ C) Audit Manager에서 PCI-DSS Framework로 Assessment를 생성하고, 6개월�
 D) Security Hub에서 Finding을 PDF로 내보낸다  
 
 **정답: C**  
-Audit Manager는 PCI-DSS를 포함한 주요 컴플라이언스 Framework를 내장하고 있으며, Assessment 활성화 후 CloudTrail, Config, Security Hub에서 자동으로 증거를 수집한다. 보고서는 PDF/CSV로 생성된다. A와 B는 수동 작업으로 오류 가능성이 높다. D는 Security Hub Finding만 포함되어 전체 요구사항을 충족하지 못한다.
+해설: Audit Manager는 PCI-DSS를 포함한 주요 컴플라이언스 Framework를 내장하고 있으며, Assessment 활성화 후 CloudTrail, Config, Security Hub에서 자동으로 증거를 수집한다. 보고서는 PDF/CSV로 생성된다. A와 B는 수동 작업으로 오류 가능성이 높다. D는 Security Hub Finding만 포함되어 전체 요구사항을 충족하지 못한다.
 
 ---
 
@@ -297,7 +297,7 @@ C) License Manager에서 License Configuration을 만들고 `LicenseCountHardLim
 D) IAM Permission Boundary로 RunInstances 횟수 제한  
 
 **정답: C**  
-License Manager의 `LicenseCountHardLimit: true` 설정이 라이선스 한도 초과 시 EC2 RunInstances를 직접 차단하는 유일한 방법이다. A는 Rule이 위반을 감지하지만 차단하지 않는다. B는 인스턴스 유형별 수량 한도이지 라이선스 추적이 아니다. D는 IAM으로 API 호출 자체를 막을 수 있지만 라이선스 카운팅 로직이 없다.
+해설: License Manager의 `LicenseCountHardLimit: true` 설정이 라이선스 한도 초과 시 EC2 RunInstances를 직접 차단하는 유일한 방법이다. A는 Rule이 위반을 감지하지만 차단하지 않는다. B는 인스턴스 유형별 수량 한도이지 라이선스 추적이 아니다. D는 IAM으로 API 호출 자체를 막을 수 있지만 라이선스 카운팅 로직이 없다.
 
 ---
 
@@ -309,7 +309,7 @@ C) Resource Explorer를 Aggregator Index로 설정하고 `service:ec2 resourcety
 D) CloudTrail Lake SQL로 EC2 생성 이벤트 집계  
 
 **정답: C**  
-Resource Explorer는 멀티 리전·멀티 계정 리소스 검색을 위한 도구다. Aggregator Index를 설정하면 모든 리전의 데이터가 집계되어 단일 쿼리로 검색 가능하다. A는 수작업이다. B는 Config도 리소스 목록을 볼 수 있지만 검색 기능이 Resource Explorer보다 제한적이고 실시간 태그 검색에 최적화되지 않았다. D는 현재 상태가 아닌 이벤트 기록 조회다.
+해설: Resource Explorer는 멀티 리전·멀티 계정 리소스 검색을 위한 도구다. Aggregator Index를 설정하면 모든 리전의 데이터가 집계되어 단일 쿼리로 검색 가능하다. A는 수작업이다. B는 Config도 리소스 목록을 볼 수 있지만 검색 기능이 Resource Explorer보다 제한적이고 실시간 태그 검색에 최적화되지 않았다. D는 현재 상태가 아닌 이벤트 기록 조회다.
 
 ---
 
@@ -321,7 +321,7 @@ C) S3 버킷 권한이 잘못 설정되어 있다
 D) A 또는 B, 해당 Control의 Data Source가 Config이면 A, CloudTrail이면 B  
 
 **정답: D**  
-Audit Manager는 Data Source에서 증거를 가져온다. Config Rule 결과를 Data Source로 쓰는 Control은 Config가 해당 리소스를 기록하고 있어야 하고, CloudTrail 이벤트를 Data Source로 쓰는 Control은 CloudTrail이 활성화되어야 한다. C는 보고서 저장에 영향을 주지만 증거 수집 자체를 막지는 않는다. 따라서 해당 Control의 Data Source 유형에 따라 A 또는 B가 원인이다.
+해설: Audit Manager는 Data Source에서 증거를 가져온다. Config Rule 결과를 Data Source로 쓰는 Control은 Config가 해당 리소스를 기록하고 있어야 하고, CloudTrail 이벤트를 Data Source로 쓰는 Control은 CloudTrail이 활성화되어야 한다. C는 보고서 저장에 영향을 주지만 증거 수집 자체를 막지는 않는다. 따라서 해당 Control의 Data Source 유형에 따라 A 또는 B가 원인이다.
 
 ---
 
@@ -333,7 +333,7 @@ C) 패치 실패 알림이 자동으로 생성된다
 D) 인스턴스가 자동으로 재시작된다  
 
 **정답: A**  
-Resource Groups의 핵심 가치는 동적 그룹핑이다. 태그 조건을 정의하면, 조건에 맞는 리소스가 자동으로 그룹에 포함되고 제거된다. 새 EC2를 시작할 때 태그만 붙이면 자동으로 그룹에 들어와 Patch Manager 대상이 된다. B, C, D는 Resource Groups이 아닌 Patch Manager 자체의 기능이거나 잘못된 설명이다.
+해설: Resource Groups의 핵심 가치는 동적 그룹핑이다. 태그 조건을 정의하면, 조건에 맞는 리소스가 자동으로 그룹에 포함되고 제거된다. 새 EC2를 시작할 때 태그만 붙이면 자동으로 그룹에 들어와 Patch Manager 대상이 된다. B, C, D는 Resource Groups이 아닌 Patch Manager 자체의 기능이거나 잘못된 설명이다.
 
 ---
 
@@ -345,4 +345,4 @@ C) Security Hub Finding
 D) 외부 감사관과 나눈 인터뷰 내용 및 수기로 작성한 정책 문서  
 
 **정답: D**  
-Audit Manager의 자동 증거 수집은 AWS API를 통해 접근 가능한 데이터에 한정된다. Config Rule 결과(A), CloudTrail 이벤트(B), Security Hub Finding(C)은 모두 자동 수집된다. 종이 문서, 인터뷰 기록, 외부 시스템 데이터, 수기 서명 문서 등은 수동으로 콘솔에 업로드해야 한다. 이것이 Automated Evidence와 Manual Evidence의 구분이다.
+해설: Audit Manager의 자동 증거 수집은 AWS API를 통해 접근 가능한 데이터에 한정된다. Config Rule 결과(A), CloudTrail 이벤트(B), Security Hub Finding(C)은 모두 자동 수집된다. 종이 문서, 인터뷰 기록, 외부 시스템 데이터, 수기 서명 문서 등은 수동으로 콘솔에 업로드해야 한다. 이것이 Automated Evidence와 Manual Evidence의 구분이다.

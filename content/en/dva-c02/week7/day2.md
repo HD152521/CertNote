@@ -199,19 +199,19 @@ At the start of rotation:
   AWSPENDING = "new password candidate"
 
 Rotation in progress:
-  1. Try changing the RDS password to AWSPENDING (the DB recognizes it too)
+  1. Try changing the RDS password to the AWSPENDING value (setSecret)
   2. Verify: confirm a DB connection succeeds with AWSPENDING
   3. Label swap: AWSPENDING → AWSCURRENT, the old one demoted to AWSPREVIOUS
-  4. AWSPREVIOUS stays valid for a while (in case of rollback)
+  4. AWSPREVIOUS keeps the old value (with single-user rotation the database no longer accepts the old password)
 
 On the application side:
   - Fetch the secret from Secrets Manager on every request (or cache + TTL)
   - The next connection uses the new password as soon as it changes
 ```
 
-![The Secrets Manager rotation Lambda runs createSecret, setSecret, testSecret and finishSecret to build and test an AWSPENDING value and then move the AWSCURRENT label](/diagrams/dva-c02-w7-secret-rotation.svg)
+![The Secrets Manager rotation Lambda runs createSecret, setSecret, testSecret and finishSecret to build and test an AWSPENDING value and then move the AWSCURRENT label](/diagrams/en/dva-c02-w7-secret-rotation.svg)
 
-Since MySQL 8.0, MySQL provides a feature that lets one user hold two passwords at the same time (`ALTER USER ... IDENTIFIED BY ... RETAIN CURRENT PASSWORD`), and Secrets Manager rotation uses this feature. While the two passwords briefly coexist, existing connections are not dropped, and new connections connect with the new password. This is the technical basis of "zero-downtime rotation." If you use RDS Proxy as well, the Proxy automatically fetches the new password and refreshes backend connections, so the application code does not even need password-fetching logic.
+In the official default **single user** rotation, one user's password is changed; open database connections are not dropped, and new connections after rotation use the new password. There is a short window between the database password change and the secret update where a denial is possible (low risk), so a retry strategy is needed. Both the old and new credentials are valid only with the **alternating users** strategy (the user and its `_clone` user), which suits high-availability apps. (The official rotation docs do not describe MySQL's `RETAIN CURRENT PASSWORD` being used.) If you use RDS Proxy as well, the Proxy automatically fetches the new password and refreshes backend connections, so the application code does not even need password-fetching logic.
 
 ## CloudWatch Logs Integration and Auditing
 

@@ -1,28 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="nd-t nd-d">
-<title id="nd-t">Temperature reshapes the next-token distribution</title>
-<desc id="nd-d">For the same prompt the model samples the next token from a probability distribution. A low temperature steepens the distribution so the most likely token is chosen almost every time, giving more deterministic output. A high temperature flattens it so less likely tokens are chosen more often, giving more random output.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-</style>
-<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
-<text class="m" x="380" y="30" text-anchor="middle">Same prompt, next-token probability</text>
-<rect class="box" x="24" y="46" width="340" height="256" rx="8" stroke="#6cb6ff"/>
-<text class="t" x="194" y="74" text-anchor="middle" style="fill:#6cb6ff">Low temperature</text>
-<rect x="64" y="108" width="60" height="120" rx="3" fill="#6cb6ff"/>
-<rect x="164" y="206" width="60" height="22" rx="3" fill="#6cb6ff" opacity=".6"/>
-<rect x="264" y="218" width="60" height="10" rx="3" fill="#6cb6ff" opacity=".6"/>
-<path d="M44 228 H344" stroke="#444c56"/>
-<text class="m" x="94" y="246" text-anchor="middle">token A</text><text class="m" x="194" y="246" text-anchor="middle">token B</text><text class="m" x="294" y="246" text-anchor="middle">token C</text>
-<text class="t" x="194" y="282" text-anchor="middle">steeper: more deterministic</text>
-<rect class="box" x="396" y="46" width="340" height="256" rx="8" stroke="#f0a35e"/>
-<text class="t" x="566" y="74" text-anchor="middle" style="fill:#f0a35e">High temperature</text>
-<rect x="436" y="148" width="60" height="80" rx="3" fill="#f0a35e"/>
-<rect x="536" y="168" width="60" height="60" rx="3" fill="#f0a35e" opacity=".75"/>
-<rect x="636" y="180" width="60" height="48" rx="3" fill="#f0a35e" opacity=".75"/>
-<path d="M416 228 H716" stroke="#444c56"/>
-<text class="m" x="466" y="246" text-anchor="middle">token A</text><text class="m" x="566" y="246" text-anchor="middle">token B</text><text class="m" x="666" y="246" text-anchor="middle">token C</text>
-<text class="t" x="566" y="282" text-anchor="middle">flatter: more random</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 352" width="760" height="352" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">temperature가 다음 토큰 확률을 바꾼다</title><desc id="d">같은 프롬프트에서 temperature가 낮으면 확률이 한 토큰에 몰려 거의 같은 답이 나오고, 높으면 분포가 평평해져 확률이 낮은 토큰도 자주 뽑힌다. temperature를 0으로 해도 완전한 결정성은 보장되지 않는다.</desc>
+<rect x="1" y="1" width="758" height="350" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">
+<text x="380" y="28" font-size="15" font-weight="700">같은 프롬프트, 다음에 올 토큰을 확률로 뽑는다</text><path d="M380 44V300" fill="none" stroke="#444c56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/><g transform="translate(50 128)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 20V-60a8 8 0 0 1 16 0V20a16 16 0 1 1 -16 0z"/><circle cy="33" r="9" fill="#539bf5" stroke="none"/><path d="M0 33V-4" stroke-width="6"/></g><text x="214" y="60" fill="#539bf5" font-size="16" font-weight="800">temperature 낮음</text><path d="M104 180H330" fill="none" stroke="#545d68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="118" y="80" width="48" height="100" rx="5" fill="#539bf5"/><text x="142" y="198" font-size="12">토큰 A</text><rect x="190" y="166" width="48" height="14" rx="5" fill="#b083f0"/><text x="214" y="198" font-size="12">토큰 B</text><rect x="262" y="173" width="48" height="7" rx="5" fill="#e0823d"/><text x="286" y="198" font-size="12">토큰 C</text><text x="204" y="224" font-size="13" font-weight="700">가파른 분포: 답이 일정하다</text><text x="204" y="250" fill="#909dab" font-size="12">다섯 번 뽑아 보면 (예시)</text><circle cx="114" cy="276" r="16" fill="#539bf5"/><text x="114" y="281" fill="#fff" font-size="14" font-weight="800">A</text><circle cx="159" cy="276" r="16" fill="#539bf5"/><text x="159" y="281" fill="#fff" font-size="14" font-weight="800">A</text><circle cx="204" cy="276" r="16" fill="#539bf5"/><text x="204" y="281" fill="#fff" font-size="14" font-weight="800">A</text><circle cx="249" cy="276" r="16" fill="#539bf5"/><text x="249" y="281" fill="#fff" font-size="14" font-weight="800">A</text><circle cx="294" cy="276" r="16" fill="#539bf5"/><text x="294" y="281" fill="#fff" font-size="14" font-weight="800">A</text><g transform="translate(426 128)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 20V-60a8 8 0 0 1 16 0V20a16 16 0 1 1 -16 0z"/><circle cy="33" r="9" fill="#e5534b" stroke="none"/><path d="M0 33V-52" stroke-width="6"/></g><text x="590" y="60" fill="#e5534b" font-size="16" font-weight="800">temperature 높음</text><path d="M480 180H706" fill="none" stroke="#545d68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="494" y="128" width="48" height="52" rx="5" fill="#539bf5"/><text x="518" y="198" font-size="12">토큰 A</text><rect x="566" y="140" width="48" height="40" rx="5" fill="#b083f0"/><text x="590" y="198" font-size="12">토큰 B</text><rect x="638" y="150" width="48" height="30" rx="5" fill="#e0823d"/><text x="662" y="198" font-size="12">토큰 C</text><text x="580" y="224" font-size="13" font-weight="700">평평한 분포: 답이 들쭉날쭉</text><text x="580" y="250" fill="#909dab" font-size="12">다섯 번 뽑아 보면 (예시)</text><circle cx="490" cy="276" r="16" fill="#539bf5"/><text x="490" y="281" fill="#fff" font-size="14" font-weight="800">A</text><circle cx="535" cy="276" r="16" fill="#e0823d"/><text x="535" y="281" fill="#fff" font-size="14" font-weight="800">C</text><circle cx="580" cy="276" r="16" fill="#539bf5"/><text x="580" y="281" fill="#fff" font-size="14" font-weight="800">A</text><circle cx="625" cy="276" r="16" fill="#b083f0"/><text x="625" y="281" fill="#fff" font-size="14" font-weight="800">B</text><circle cx="670" cy="276" r="16" fill="#539bf5"/><text x="670" y="281" fill="#fff" font-size="14" font-weight="800">A</text><rect x="120" y="310" width="520" height="26" rx="13" fill="#e0823d" fill-opacity=".16" stroke="#e0823d"/><text x="380" y="327.5">temperature가 0이어도 완전히 똑같다고 보장하지는 않는다</text></g></svg>

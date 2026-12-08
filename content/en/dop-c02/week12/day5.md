@@ -31,6 +31,8 @@ Over the past week we dissected the automation domain part by part: EventBridge 
                           ▼ (feedback loop: add new patterns to the automated response)
 ```
 
+![End-to-end incident automation flow: detection, routing, four response paths, notification, and learning](/diagrams/en/dop-c02-w12-incident-automation-flow.svg)
+
 The five stages in this picture, **Sense → Route → Respond → Notify → Learn**, are the skeleton of the whole of Week 12. Let us revisit the key point of each stage.
 
 1. **EventBridge (Day 1)**: the nervous system of automation. It implements the message bus and Content-Based Router from EAI/EIP, cutting coupling so that senders do not know their receivers. Event Pattern matching is compiled into a decision tree (the quamina/Rete family) rather than compared sequentially, so it is fast regardless of the number of rules, and it has partial-match and array=OR semantics. Pipes (pipe-and-filter, eliminating polling glue), Scheduler (millions of schedules, and Flexible Time Window jitter prevents the thundering herd), Archive/Replay (event-sourcing reprocessing). Delivery is at-least-once, so consumers must be idempotent.
@@ -55,7 +57,7 @@ The exam asks "which service fits this situation?" Let us sort out the confusing
 | SQS/Kinesis polling → filter → enrich → target | EventBridge Pipes | Rules are push-only and do not support polling sources |
 | Per-user cron schedules for millions of users | EventBridge Scheduler | CloudWatch cron hits the rule count limit |
 | Simple isolate/restart auto-recovery | Lambda (the 3 safety nets are mandatory) | Unsuitable for complex branching |
-| Recovery with branching, waiting, retries, and compensation | Step Functions (Saga) | Lambda has the 15-minute limit and loses state |
+| Recovery with branching, waiting, retries, and compensation | Step Functions (Saga) | Lambda has the 30-minute limit (15 on older exam items) and loses state |
 | Standard operating procedure + human approval gate | SSM Automation Runbook | aws:approve is the key |
 | Recovery from underlying EC2 hardware failure | `StatusCheckFailed_System` → `ec2:recover` | A hand-built Lambda is not verified |
 | Automatic replacement of ASG instances | health-check-type ELB + Grace Period | EC2 status alone cannot catch zombies |
@@ -171,7 +173,7 @@ D) Turn off Chatbot's command execution (run command) feature and use it only fo
 
 **Answer: B**
 
-Explanation: Chatbot command permission is the intersection of the IAM Role and the Guardrail Policy. A Guardrail works with IAM's explicit-deny-always-wins evaluation model, so however broad the Role is, it cannot do what the guardrail blocks. It is a permission ceiling mechanism just like an Organizations SCP. That is why the standard is "keep the Role broad, Deny only dangerous actions with the Guardrail, and do writes through the pipeline." Narrowing the Role to read-only (A) loses even the permissions needed for operations, and disabling commands (D) throws away the benefits of ChatOps. Making the channel private (C) has nothing to do with permissions.
+Explanation: Chatbot command permission is the intersection of the IAM Role and the Guardrail Policy. A Guardrail is an upper bound and an explicit Deny always wins, so however broad the Role is, it cannot do what the guardrail blocks. It is a permission ceiling mechanism just like an Organizations SCP. That is why the standard is "keep the Role broad, Deny only dangerous actions with the Guardrail, and do writes through the pipeline." Narrowing the Role to read-only (A) loses even the permissions needed for operations, and disabling commands (D) throws away the benefits of ChatOps. Making the channel private (C) has nothing to do with permissions.
 
 ---
 
@@ -203,7 +205,7 @@ D) A Lambda polling every minute by cron checks the current recovery stage and d
 
 **Answer: B**
 
-Explanation: Step Functions suits workflows where branching, waiting, retries, and compensation are intertwined: you attach Retry (backoff) and Catch (compensating transactions) declaratively to each step, the service preserves the workflow state, and the execution history is visualized, which makes post-incident analysis easy. It is an implementation of the Saga pattern, which breaks a distributed transaction into compensable steps. A single Lambda (A) has the 15-minute limit, lost state, and sleep costs, and an EventBridge chain (C) is weak at expressing branching, waiting, and compensation.
+Explanation: Step Functions suits workflows where branching, waiting, retries, and compensation are intertwined: you attach Retry (backoff) and Catch (compensating transactions) declaratively to each step, the service preserves the workflow state, and the execution history is visualized, which makes post-incident analysis easy. It is an implementation of the Saga pattern, which breaks a distributed transaction into compensable steps. A single Lambda (A) has the timeout limit (now 30 minutes; exams may still assume 15), lost state, and sleep costs, and an EventBridge chain (C) is weak at expressing branching, waiting, and compensation.
 
 ---
 

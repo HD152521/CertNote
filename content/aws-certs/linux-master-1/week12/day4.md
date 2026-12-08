@@ -38,6 +38,8 @@ nice 값은 **낮을수록 우선순위가 높다**(-20이 최고, +19가 최저
 
 ## 작업 제어: 포그라운드 / 백그라운드 / jobs
 
+![Ctrl+Z로 멈춘 작업을 bg는 백그라운드에서, fg는 포그라운드에서 재개하는 작업 상태 전이](/diagrams/linux-master-1-w12-job-states.svg)
+
 - 셸에서 실행 중인 작업을 전환하는 것이 작업 제어(job control)다.
 
 ```bash

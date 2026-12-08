@@ -12,11 +12,11 @@ Lambda is defined by three traits.
 |-------|---------|
 | Event-driven | S3 PUT, Kinesis records, SQS messages etc. trigger the function |
 | Stateless | Each invocation runs independently; no persistent in-memory state |
-| Short-lived | Max 15 minutes execution then forced termination |
+| Short-lived | Max 30 minutes execution (exam questions may still assume 15) then forced termination |
 
 Lambda shines in data pipelines with **S3 event-based transformation**. A new file lands on S3, Lambda triggers instantly to transform, validate, and route it.
 
-![S3 upload event triggers a Lambda transform, with failed events routed to a DLQ or destination](/diagrams/dea-c01-w5-lambda-s3-event-etl.svg)
+![S3 upload event triggers a Lambda transform, with failed events routed to a DLQ or destination](/diagrams/en/dea-c01-w5-lambda-s3-event-etl.svg)
 
 ```python
 # Lambda triggered by S3 file arrival: JSON → clean → different bucket
@@ -46,7 +46,7 @@ def lambda_handler(event, context):
 
 This pattern is powerful because **idle cost is zero**. No files, no execution, no charge. No need to keep Glue clusters running all night—process files only when they arrive, charged per 100ms.
 
-> 💡 **Related Theory**: Lambda is the canonical **FaaS (Function as a Service)** implementation, the apex of compute abstraction. Compute progresses: physical servers → VMs (EC2) → containers (ECS) → functions (Lambda), with management units shrinking from "machines" to "code snippets." Higher abstraction cuts operational burden but adds runtime environment constraints and execution limits. Lambda's 15-minute cap is the direct result of this tradeoff.
+> 💡 **Related Theory**: Lambda is the canonical **FaaS (Function as a Service)** implementation, the apex of compute abstraction. Compute progresses: physical servers → VMs (EC2) → containers (ECS) → functions (Lambda), with management units shrinking from "machines" to "code snippets." Higher abstraction cuts operational burden but adds runtime environment constraints and execution limits. Lambda's execution time cap (currently 30 minutes; exam questions may still assume 15) is the direct result of this tradeoff.
 
 ## Lambda's Limits: Time, Memory, Payload
 
@@ -54,7 +54,7 @@ When using Lambda for ETL, memorize these hard limits. They determine suitabilit
 
 | Item | Limit | Implication |
 |------|-------|-------------|
-| Max execution time | 15 minutes | Long-running large-scale processing impossible |
+| Max execution time | 30 minutes (exam questions may still assume 15) | Long-running large-scale processing impossible |
 | Memory | 128MB ~ 10,240MB(10GB) | Data too large for memory is unfit |
 | /tmp temp disk | 512MB ~ 10GB | Large file buffering has limits |
 | Sync payload | 6MB (request/response) | Large data needs S3 transit |
@@ -62,7 +62,7 @@ When using Lambda for ETL, memorize these hard limits. They determine suitabilit
 
 Lambda's CPU is allocated proportional to memory. Raise memory and CPU rises too. Slow CPU-bound work gets faster via more memory, sometimes lowering total cost. This is Lambda's core cost-tuning insight.
 
-> ⚠️ **Gotcha**: If you pick Lambda for "aggregate 100GB daily logs from S3," you'll be wrong. A single invocation with 15-min and 10GB memory limits can't handle massive data at once. Huge batch jobs need Glue or EMR. Lambda is strictly for "small file unit, short transform."
+> ⚠️ **Gotcha**: If you pick Lambda for "aggregate 100GB daily logs from S3," you'll be wrong. A single invocation with 30-minute (15 on older exam items) and 10GB memory limits can't handle massive data at once. Huge batch jobs need Glue or EMR. Lambda is strictly for "small file unit, short transform."
 
 ## Fit vs Unfit: Lambda Use Cases
 
@@ -76,7 +76,7 @@ Draw the line clearly.
 - Firehose record-level transform (per-record)
 
 **Unfit**
-- Processing longer than 15 minutes
+- Processing longer than 30 minutes (15 on older exam items)
 - Single-shot handling of massive data (tens GB+) that won't fit memory
 - Complex shuffle and join for large-scale distributed aggregation
 - Stateful windowed aggregation requiring accumulated state (→ Flink)
@@ -129,7 +129,7 @@ Stream sources (Kinesis/DynamoDB Streams) behave differently. One record failing
 
 ## Summary
 
-Lambda is a lightweight, event-driven, stateless transform tool with 15-minute cap. Ideal for "small and short" work like S3-arrival instant transform, Firehose record transform, and pipeline glue code. Zero idle cost and auto horizontal scaling are strengths. Large-scale, long-running, complex aggregation must go to Glue/EMR. Memorize limits (time, memory, payload), isolate failures with DLQ—these are reliability's core. Tomorrow we orchestrate multiple processing stages.
+Lambda is a lightweight, event-driven, stateless transform tool with a 30-minute cap (15 on older exam items). Ideal for "small and short" work like S3-arrival instant transform, Firehose record transform, and pipeline glue code. Zero idle cost and auto horizontal scaling are strengths. Large-scale, long-running, complex aggregation must go to Glue/EMR. Memorize limits (time, memory, payload), isolate failures with DLQ—these are reliability's core. Tomorrow we orchestrate multiple processing stages.
 
 ---
 
@@ -143,7 +143,7 @@ C) Amazon EMR Spark cluster
 D) EMR Serverless  
 
 **Answer: A**  
-Explanation: A single Lambda invocation has limits of 15 minutes and 10 GB of memory, so it cannot decode and aggregate a 200 GB file in one pass. Distributed engines such as Glue or EMR (including Serverless) are suited to large-scale complex aggregation. Lambda should be limited to short transformations on small files.
+Explanation: A single Lambda invocation has limits of 30 minutes (exams may still assume 15) and 10 GB of memory, so it cannot decode and aggregate a 200 GB file in one pass. Distributed engines such as Glue or EMR (including Serverless) are suited to large-scale complex aggregation. Lambda should be limited to short transformations on small files.
 
 ---
 
@@ -188,9 +188,9 @@ Explanation: With asynchronous invocation, events can be lost if they still fail
 A) A batch that loads tens of GB into memory and performs complex shuffle joins  
 B) A long-running window aggregation that accumulates state per user session  
 C) Event-driven processing that immediately cleanses and converts the format of files under 1 MB as they arrive in S3  
-D) Large-scale machine learning training that takes 30 minutes or more  
+D) Large-scale machine learning training that takes several hours  
 
 **Answer: C**  
-Explanation: Lambda is optimized for event-driven, stateless, short-lived work, so it is ideal for workloads that cleanse and transform small files as soon as they arrive in S3. Large shuffle joins (Glue/EMR), stateful window aggregation (Flink), and long-running ML training (EMR/SageMaker) are all unsuitable for Lambda because of the 15-minute and memory limits.
+Explanation: Lambda is optimized for event-driven, stateless, short-lived work, so it is ideal for workloads that cleanse and transform small files as soon as they arrive in S3. Large shuffle joins (Glue/EMR), stateful window aggregation (Flink), and long-running ML training (EMR/SageMaker) are all unsuitable for Lambda because of the timeout (now 30 minutes; exams may still assume 15) and memory limits.
 
 ---

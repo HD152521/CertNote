@@ -62,7 +62,7 @@ The concepts of **Home Region and governed Regions** also matter. The Region whe
 
 Control Tower governance is expressed as **controls (formerly called guardrails)**. There are three kinds.
 
-![Preventive, detective and proactive controls placed on a timeline by when they act.](/diagrams/scs-c03-w11-control-types.svg)
+![Preventive, detective and proactive controls placed on a timeline by when they act.](/diagrams/en/scs-c03-w11-control-types.svg)
 
 **1) Preventive controls** — Implemented with SCPs. They *block the violating action in the first place*. The result is an immediate block (deny).
 

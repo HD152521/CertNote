@@ -96,6 +96,8 @@ Thanks to the fork-exec separation, the shell can set up I/O redirection (`>`, `
 
 ## Zombie Processes — Corpses Nobody Has Collected
 
+![Where zombie and orphan processes arise in the fork, exec, exit, wait life cycle](/diagrams/en/linux-master-1-w6-zombie-orphan.svg)
+
 - When a child terminates with `exit()`, the kernel **keeps its exit code for a while so that the parent can pick it up**.
 - When the parent calls `wait()` and collects the exit code, the child's traces vanish completely.
 - If the parent doesn't call `wait()`, the child is already dead but its exit code remains, leaving a trace in the process table → this is a **zombie (defunct) process**.

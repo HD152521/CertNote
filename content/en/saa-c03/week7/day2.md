@@ -16,7 +16,7 @@ The subscribable protocols have kept growing over time. At launch in 2010 it was
 | Ordering | Best-effort | Strict per MessageGroupId |
 | Duplication | At-least-once delivery | 5-minute dedup window |
 | Subscribable | SQS, Lambda, Email, SMS, HTTP, Mobile Push, Firehose, EventBridge | **SQS FIFO, Lambda (2023+)** only |
-| Message size | 256KB (more with Extended Library) | 256KB |
+| Message size | 256KB by default (up to 1 MiB via the topic's MaximumMessageSize setting, announced September 2026; when set, only SQS, Lambda, and Firehose subscriptions are allowed; Extended Library beyond that) | 256KB by default |
 | Launched | April 2010 | October 2020 |
 
 Standard SNS is at-least-once + best-effort ordering, similar to SQS Standard, and FIFO was launched belatedly in 2020 to pair with SQS FIFO. The fact that SNS FIFO can only take SQS FIFO as a subscription is an exam trap — email and HTTP are channels where ordering/duplication guarantees are inherently impossible (email can be reordered by SMTP relays, HTTP retries on 4xx/5xx), so FIFO semantics break down.
@@ -43,20 +43,20 @@ SNS Topic: order-events
    ├─→ SQS-Inventory     → ECS inventory-worker
    ├─→ SQS-Shipping      → Lambda shipping-handler
    ├─→ SQS-Notification  → Lambda email-sender
-   ├─→ SQS-Analytics     → Firehose → S3 → Athena
+   ├─→ SQS-Analytics     → Lambda → Firehose → S3 → Athena
    └─→ SQS-Search-Index  → Lambda → OpenSearch
 
 Each SQS has its own DLQ, its own visibility timeout, its own consumer count
 Even if one consumer goes down, the others are unaffected
 ```
 
-![An order service publishes once to an SNS topic, which fans out to several SQS queues, each read by its own consumer such as Lambda, ECS or Firehose.](/diagrams/saa-c03-w7-sns-sqs-fanout.svg)
+![An order service publishes once to an SNS topic, which fans out to several SQS queues, each read by its own consumer such as Lambda or ECS (the analytics queue goes through Lambda to Firehose).](/diagrams/en/saa-c03-w7-sns-sqs-fanout.svg)
 
 The second benefit of this pattern is **DLQ separation**. SNS can have a DLQ too (launched 2019), but it only catches the case where "SNS failed to push to SQS." What actually matters in production is the case where "the message was received but processing failed," and that has to be caught by each SQS's DLQ. If you rely on the SNS DLQ, you can't tell which consumer failed, making post-mortem analysis hard.
 
 The third benefit is **zero cost to add a new subscriber**. If a new system needs to listen to order events, you just create a new SQS queue and add a subscription to SNS — done. No code change to the existing producer or the other consumers. This is the most frequently seen evolution pattern in microservice architectures.
 
-> ⚠️ **Pitfall**: It's easy to think "isn't SNS → Lambda direct subscription simpler?" but it's weak against traffic spikes due to Lambda concurrency limits, cold starts, and the absence of a DLQ (with direct subscription). The SNS → SQS → Lambda (Event Source Mapping) pattern uses SQS as a natural buffer that protects Lambda. In practice, aside from simple ad-hoc notifications (e.g., CloudWatch Alarm → SNS → Email), it's almost always the standard to insert SQS as an intermediate stage.
+> ⚠️ **Pitfall**: It's easy to think "isn't SNS → Lambda direct subscription simpler?" but it's weak against traffic spikes because there is no queue to buffer against Lambda concurrency limits. A direct subscription can still use an SNS subscription DLQ and Lambda's asynchronous DLQ or Destinations, but you cannot control batch size or processing rate. The SNS → SQS → Lambda (Event Source Mapping) pattern uses SQS as a natural buffer that protects Lambda. In practice, aside from simple ad-hoc notifications (e.g., CloudWatch Alarm → SNS → Email), it's almost always the standard to insert SQS as an intermediate stage.
 
 ## Message Filtering: How to Mix Several Event Types in a Single Topic
 
@@ -194,7 +194,7 @@ D) DynamoDB Stream → four Lambda triggers
 
 **Answer: B**
 
-Explanation: A single SQS queue delivers one message to only one consumer, so 1:N broadcast is impossible (A eliminated). SNS → multiple SQS fanout is the standard decoupling pattern, where each SQS has its own DLQ, its own visibility timeout, and its own consumers, so one system going down doesn't affect the others. C (direct Lambda subscription) can fan out too, but without a buffer like SQS there's a Lambda throttle risk under traffic spikes, and DLQ is only possible via the SNS subscription DLQ, so partial-failure handling is weak. D requires the separate assumption that order data lives in DynamoDB, and has constraints on the number of stream consumers (KCL shard count = consumer count), making it unsuitable for general fanout.
+Explanation: A single SQS queue delivers one message to only one consumer, so 1:N broadcast is impossible (A eliminated). SNS → multiple SQS fanout is the standard decoupling pattern, where each SQS has its own DLQ, its own visibility timeout, and its own consumers, so one system going down doesn't affect the others. C (direct Lambda subscription) can fan out too, but without a buffer like SQS there's a Lambda throttle risk under traffic spikes, and failure handling is split between delivery failures (SNS subscription DLQ) and processing failures (Lambda async DLQ or Destinations), which is clumsier. D requires the separate assumption that order data lives in DynamoDB, and has constraints on the number of stream consumers (KCL shard count = consumer count), making it unsuitable for general fanout.
 
 ---
 

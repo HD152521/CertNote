@@ -400,7 +400,7 @@ A) Lambda alone  B) Step Functions Standard  C) Express only  D) SSM Run Command
 
 **Answer: B**
 
-Explanation: Step Functions Standard provides multi-step, branching, retries, long execution, and execution history for auditing. Lambda alone (A) has the 15-minute and state-management limits, and Express (C) is for short, high-frequency use (limited audit history).
+Explanation: Step Functions Standard provides multi-step, branching, retries, long execution, and execution history for auditing. Lambda alone (A) has the timeout (now 30 minutes; exams may still assume 15) and state-management limits, and Express (C) is for short, high-frequency use (limited audit history).
 
 ---
 
@@ -549,7 +549,7 @@ After grading, calculate the accuracy per domain and decide the final reinforcem
 
 > 🎯 **Scenario (a weakness diagnosis example)**: If you keep getting "Inspector vs GuardDuty vs Macie" wrong in Domain 6, it is not simple lack of memorization but **the classification of "what does it look at (the signal source)" has not taken hold**. Review day3's detection service division-of-labor table (behavior/CVE/PII/exposure/causality) again, and train to map immediately by the noun clues in the question (CVE, PII, external exposure, signs of compromise). If you keep getting Canary/Linear wrong in Domain 1, re-engrave the structural difference from day1: "Canary = 2 stages, Linear = even increments." It is efficient to narrow weaknesses down not to "which domain" but to "which conceptual axis."
 
-![Domain score bands from 90 percent and above to below 60 percent map to light review, wrong-answer notes, rereading the narratives, or relearning the concepts](/diagrams/dop-c02-w16-d4-weakness-ladder.svg)
+![Domain score bands from 90 percent and above to below 60 percent map to light review, wrong-answer notes, rereading the narratives, or relearning the concepts](/diagrams/en/dop-c02-w16-d4-weakness-ladder.svg)
 
 ---
 

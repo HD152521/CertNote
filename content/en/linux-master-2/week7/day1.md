@@ -36,6 +36,8 @@
 
 ### Low-Level vs. High-Level
 
+![Layering of high-level and low-level package tools](/diagrams/en/linux-master-2-w7-package-layers.svg)
+
 ```text
    High-level (yum · dnf · apt)
       │  downloads from repositories and resolves dependencies automatically

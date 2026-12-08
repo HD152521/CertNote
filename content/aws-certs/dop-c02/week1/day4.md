@@ -220,7 +220,7 @@ AssumeRole 없이도 cross-account 접근 가능. 다만 S3, SNS, SQS, KMS, Lamb
 
 ### 패턴 3: RAM (Resource Access Manager)
 
-VPC, Subnet, Transit Gateway, License Manager 등 일부 자원은 RAM으로 다른 계정과 공유 가능. 시험에서는 "Transit Gateway를 여러 계정이 공유" 시나리오로 나온다.
+Subnet, Transit Gateway, License Manager 등 일부 자원은 RAM으로 다른 계정과 공유 가능(VPC 자체는 공유 대상이 아니고, 그 안의 서브넷을 공유한다). 시험에서는 "Transit Gateway를 여러 계정이 공유" 시나리오로 나온다.
 
 ![교차 계정 접근 세 가지 패턴: STS AssumeRole, 리소스 기반 정책, RAM 공유](/diagrams/dop-c02-w1-cross-account-patterns.svg)
 

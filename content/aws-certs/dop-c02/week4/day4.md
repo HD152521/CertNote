@@ -59,7 +59,7 @@ aws ecs update-service \
 
 ---
 
-## ECS Blue/Green 배포 흐름: 7단계 이해
+## ECS Blue/Green 배포 흐름: 단계별 이해
 
 ```
 ECS Blue/Green with CodeDeploy
@@ -69,33 +69,36 @@ ECS Blue/Green with CodeDeploy
 ALB Production Listener (443) → TG-Blue (Task Set 1, 현재 버전) [100%]
 ALB Test Listener (8443, 선택) → TG-Green (미연결)
 
-Step 1: CreateDeployment (CodeDeploy가 Green Task Set 생성)
+Step 1: BeforeInstall Hook (선택)
+  → CreateDeployment 직후, Green Task Set을 만들기 전 사전 준비
+
+Step 2: Install — Green Task Set 생성
   → 새 Task Definition 기반으로 Green Task Set 생성
   → Task들이 TG-Green에 등록
-  → Health Check 통과 대기 (실패 시 즉시 실패 처리)
+  → Health Check 통과 대기 (실패 시 실패 처리)
 
-Step 2: BeforeInstall Hook (선택)
-  → Green Task Set 생성 전 사전 준비
+Step 3: AfterInstall Hook (선택)
+  → Green Task Set 생성 후, 테스트 트래픽을 받기 전 검증
 
-Step 3: AfterAllowTestTraffic Hook (Test Listener 연결 후)
+Step 4: AfterAllowTestTraffic Hook (Test Listener 연결 후)
   → ALB Test Listener (8443) → TG-Green 연결
   → Hook Lambda가 8443 포트로 새 버전 직접 테스트
   → 성공/실패 보고
 
-Step 4: BeforeAllowTraffic Hook
+Step 5: BeforeAllowTraffic Hook
   → Production 트래픽 시프트 직전 최종 검증
 
-Step 5: Production 트래픽 시프트
+Step 6: Production 트래픽 시프트
   → ALB Production Listener: TG-Blue(90%) + TG-Green(10%)  [Canary]
   → 알람 모니터링 → TG-Green(100%)
 
-Step 6: AfterAllowTraffic Hook
+Step 7: AfterAllowTraffic Hook
   → 시프트 완료 후 통합 검증
 
-Step 7: Termination Wait Time (기본 1시간)
+Step 8: Termination Wait Time (기본 1시간)
   → Blue Task Set 보존 → 이 기간 내 즉시 롤백 가능
 
-Step 8: Blue Task Set 종료
+Step 9: Blue Task Set 종료
 ```
 
 ![ALB 프로덕션·테스트 리스너와 Blue·Green 타깃 그룹, Hook 순서로 보는 ECS Blue/Green 배포](/diagrams/dop-c02-w4-ecs-bluegreen-flow.svg)
@@ -156,7 +159,7 @@ Hooks:
 | `BeforeAllowTraffic` | Production 트래픽 시프트 직전 | 최종 검증, 캐시 워밍 |
 | `AfterAllowTraffic` | Production 트래픽 시프트 완료 후 | 스모크 테스트, 모니터링 확인 |
 
-> ECS AppSpec의 Hook Lambda는 EC2 AppSpec의 Shell 스크립트와 동일한 역할을 하지만, Lambda의 특성상 타임아웃이 최대 15분으로 제한된다. 15분이 넘는 통합 테스트(예: 데이터베이스 마이그레이션 검증)는 Hook Lambda에서 Step Functions을 트리거하고, 완료 신호를 받아 CodeDeploy에 보고하는 비동기 패턴을 사용한다. 또는 Hook Timeout을 3600초(1시간)로 설정하고 Lambda에서 외부 시스템 완료를 polling하는 방법도 있다.
+> ECS AppSpec의 Hook Lambda는 EC2 AppSpec의 Shell 스크립트와 동일한 역할을 하지만, Lambda의 특성상 타임아웃이 최대 30분(시험 문항은 15분 기준일 수 있음)으로 제한된다. 이 한도를 넘는 통합 테스트(예: 데이터베이스 마이그레이션 검증)는 Hook Lambda에서 Step Functions을 트리거하고, 완료 신호를 받아 CodeDeploy에 보고하는 비동기 패턴을 사용한다. 또는 Hook Timeout을 3600초(1시간)로 설정하고 Lambda에서 외부 시스템 완료를 polling하는 방법도 있다.
 
 ---
 

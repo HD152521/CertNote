@@ -8,13 +8,13 @@ This article starts from the big picture of migration strategy (the 7 Rs), then 
 
 AWS's migration strategy is organized as the **7 Rs** — Retire, Retain, Relocate, Rehost, Repurchase, Replatform, Refactor. This order matters because the best migration is often **not moving at all**. Systems no longer in use should be Retired, and those that must stay on-prem for regulatory or technical reasons should be Retained. If you do move, start with the simplest Rehost (lift-and-shift, move it as-is), and effort and risk grow as you go to lightly-tweaked Replatform (e.g., DB to managed RDS) and fully-rewritten Refactor.
 
-![Retire and Retain mean not migrating, Rehost, Replatform and Refactor involve increasing change to the application, and Relocate and Repurchase are other ways to move](/diagrams/saa-c03-w11-7r.svg)
+![Retire and Retain mean not migrating, Rehost, Replatform and Refactor involve increasing change to the application, and Relocate and Repurchase are other ways to move](/diagrams/en/saa-c03-w11-7r.svg)
 
 > 💡 **Related theory**: The 7 Rs are a decision frame for handling **technical debt** in software evolution. Lift-and-shift (Rehost) moves the debt to the cloud as-is — fast, but it brings the inefficiency along. Refactor moves while paying down the debt — you gain cloud-native benefits (serverless, managed, auto-scaling) but it's expensive and risky. Real large-scale migrations almost always use a **phased approach** — first Rehost to quickly empty the data center (relieving time/contract pressure), then progressively Refactor the highest-value systems once they're in the cloud. "Move first and iterate" beats "perfect in one shot" as an evolutionary strategy that reduces risk. The SAA usually makes Rehost/Replatform the correct answer under the conditions "minimum downtime + minimum effort."
 
 ## DMS: Neutralizing the Enemy Called Downtime with CDC
 
-![DMS copies current data with Full Load while the source keeps running, applies ongoing changes with CDC, then switches the application to the target at Cutover.](/diagrams/saa-c03-w11-dms-cdc.svg)
+![DMS copies current data with Full Load while the source keeps running, applies ongoing changes with CDC, then switches the application to the target at Cutover.](/diagrams/en/saa-c03-w11-dms-cdc.svg)
 
 The real difficulty of database migration isn't the data copy itself but that **the source keeps changing even while you copy**. You can't stop the operational DB for the hours it takes to copy hundreds of GB, so once the copy finishes you must catch up on the changes accumulated in between. **DMS (Database Migration Service)** solves this with **Full Load + CDC (Change Data Capture)**. It first copies all current data (Full Load), then reads the changes during and after from the source DB's transaction logs and continuously applies them to the target (CDC). Once the source and target are near-real-time synchronized, at that moment you just switch the application connection to the target — downtime shrinks to within minutes.
 

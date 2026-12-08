@@ -10,16 +10,18 @@
 </style>
 <rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
 
-<text class="m" x="380" y="24">SAL 950, 1250, 1250, 1600, 2850 (30번 부서)</text>
+<text class="m" x="380" y="24">SAL 950, 1250, 1250, 1500, 1600, 2850 (30번 부서)</text>
 
 <line x1="90" y1="70" x2="690" y2="70" stroke="#373e47" stroke-width="1.4"/>
 
 <circle class="pt" cx="150" cy="70" r="7"/>
 <text class="r" x="150" y="94">950</text>
-<circle class="pt" cx="320" cy="70" r="7"/>
-<text class="r" x="320" y="94">1250</text>
-<circle class="pt" cx="460" cy="70" r="7"/>
-<text class="r" x="460" y="94">1600</text>
+<circle class="pt" cx="290" cy="70" r="7"/>
+<text class="r" x="290" y="94">1250</text>
+<circle class="pt" cx="390" cy="70" r="7"/>
+<text class="r" x="390" y="94">1500</text>
+<circle class="pt" cx="480" cy="70" r="7"/>
+<text class="r" x="480" y="94">1600</text>
 <circle class="pt" cx="630" cy="70" r="7"/>
 <text class="r" x="630" y="94">2850</text>
 

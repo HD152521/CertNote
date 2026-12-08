@@ -74,9 +74,9 @@ The **AWS S3 us-east-1 major outage of 2017** (about 4 hours) shows the double e
 | Canary | Send only 10% first, wait, then shift the remaining 90% at once (100% total) | Gradual verification |
 | Linear | Increase by N% every N minutes | Time-based gradual |
 
-![How each deployment strategy shifts to the new version: Rolling replaces instances gradually, Blue/Green switches at once, Canary starts with a small share, Linear grows in equal steps](/diagrams/sap-c02-w16-deploy-strategies.svg)
+![How each deployment strategy shifts to the new version: Rolling replaces instances gradually, Blue/Green switches at once, Canary starts with a small share, Linear grows in equal steps](/diagrams/en/sap-c02-w16-deploy-strategies.svg)
 
-**CodeDeploy Lambda Canary** increases traffic gradually starting from 1% while monitoring CloudWatch alarms, and automatically rolls back when an alarm fires. The key pitfall is that **two versions run simultaneously during Canary and Blue/Green**, so the DB schema must be backward-compatible - if you delete or rename a column, the old version breaks. So you use the "expand and contract" pattern (first add the column → both versions work → remove the old column later). "Zero-downtime deployment + instant rollback" is Blue/Green, and "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary.
+**CodeDeploy Lambda Canary** sends a share of traffic first (10% in the predefined configurations), waits, then shifts the rest at once, monitoring CloudWatch alarms meanwhile, and automatically rolls back when an alarm fires. The key pitfall is that **two versions run simultaneously during Canary and Blue/Green**, so the DB schema must be backward-compatible - if you delete or rename a column, the old version breaks. So you use the "expand and contract" pattern (first add the column → both versions work → remove the old column later). "Zero-downtime deployment + instant rollback" is Blue/Green, and "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary.
 
 ### IaC Tools
 
@@ -185,7 +185,7 @@ D) Control traffic with Step Functions
 
 **Answer: B**
 
-Explanation: CodeDeploy Lambda Canary increases traffic gradually 1%→10%→100% (or Linear) while monitoring CloudWatch alarms and automatically rolls back when an alarm fires - it automatically orchestrates the Lambda Alias weight shift. A (manual Alias adjustment) makes people do the gradual shift and automatic rollback, a heavy operational burden. C and D can split traffic, but alarm-linked automatic rollback and gradual deployment automation are not as smooth as with CodeDeploy. Pitfall: "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary. Note: two versions run simultaneously during Canary, so they must be backward-compatible.
+Explanation: CodeDeploy Lambda Canary sends a small share of traffic first and then shifts the rest at once (predefined configs start at 10%; starting at 1% needs a custom deployment configuration; use Linear for multiple steps) while monitoring CloudWatch alarms and automatically rolls back when an alarm fires - it automatically orchestrates the Lambda Alias weight shift. A (manual Alias adjustment) makes people do the gradual shift and automatic rollback, a heavy operational burden. C and D can split traffic, but alarm-linked automatic rollback and gradual deployment automation are not as smooth as with CodeDeploy. Pitfall: "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary. Note: two versions run simultaneously during Canary, so they must be backward-compatible.
 
 ---
 

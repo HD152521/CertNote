@@ -108,6 +108,8 @@ This week's services are the history of internet infrastructure itself. DNS (198
 
 ## Integrated Scenario — The Journey of One Request
 
+![Week 9 map: DHCP, DNS, Nginx and Apache serve one request while NTP keeps clocks in sync](/diagrams/en/linux-master-1-w9-week-map.svg)
+
 - From the moment a user types `www.example.com` until they receive the page, let's connect in one line how this week's services cooperate.
 
 ```
@@ -119,7 +121,7 @@ This week's services are the history of internet infrastructure itself. DNS (198
 ```
 
 - These five steps must mesh smoothly for the user to see a single page.
-- If any one link breaks, everything stops — **DHCP failure = no IP, DNS failure = cannot resolve names, NTP drift = certificate errors, web server down = 503**.
+- If any one link breaks, everything stops — **DHCP failure = no IP, DNS failure = cannot resolve names, NTP drift = certificate errors, backend web server down = Nginx returns 502 Bad Gateway**.
 - Understanding network services as a **"chain"** is this week's conclusion.
 
 ## 📖 Glossary

@@ -129,7 +129,7 @@ BGP Anycast는 인터넷의 라우팅 프로토콜인 BGP(Border Gateway Protoco
 
 ![Route 53 지연 기반 라우팅 아래 두 리전이 ALB·컨테이너·Aurora·DynamoDB 글로벌 테이블로 동시에 서비스하는 Active-Active 구조](/diagrams/sap-c02-w5-multiregion-active-active.svg)
 
-장애 시: Route 53 Health Check가 ap-northeast-2 ALB를 실패 감지 → 해당 레코드 제외 → 모든 트래픽 eu-west-1로. Aurora는 Secondary를 Primary로 Promote(1분 미만). ARC Safety Rule이 "eu-west-1이 살아있을 때만 ap-northeast-2 비활성화" 강제.
+장애 시: Route 53 Health Check가 ap-northeast-2 ALB를 실패 감지 → 해당 레코드 제외 → 모든 트래픽 eu-west-1로. Aurora는 Secondary를 Primary로 Promote(보통 수 분). ARC Safety Rule이 "eu-west-1이 살아있을 때만 ap-northeast-2 비활성화" 강제.
 
 Netflix의 멀티 리전 전략 (Chaos Engineering, 2011~). Netflix는 Chaos Monkey를 이용해 프로덕션 환경에서 무작위로 인스턴스를 끄는 실험을 했다. 이후 Chaos Kong으로 리전 전체를 끄는 훈련도 진행했다. 이 과정에서 Active-Active의 취약점(DynamoDB 충돌, 세션 스티키 문제, Cassandra 복제 지연)을 발견하고 수정했다. 교훈: 멀티 리전은 설계만으로 완성되지 않는다. 실제 장애 훈련이 있어야 RTO/RPO 수치가 현실이 된다.
 
@@ -159,7 +159,7 @@ Aurora Global Database의 Managed Planned Failover vs Unplanned Failover. Planne
 
 ## 📝 연습 문제
 
-**문제 1.** 한 글로벌 금융 서비스가 Aurora PostgreSQL을 us-east-1에서 운영 중이다. eu-west-1에 DR 리전을 구성하려 하며 RPO < 1초, RTO < 1분을 요구한다. 비용이 주요 제약은 아니다. 어떤 구성이 가장 적합한가?
+**문제 1.** 한 글로벌 금융 서비스가 Aurora PostgreSQL을 us-east-1에서 운영 중이다. eu-west-1에 DR 리전을 구성하려 하며 RPO < 1초, RTO 수 분 이내를 요구한다. 비용이 주요 제약은 아니다. 어떤 구성이 가장 적합한가?
 
 A) RDS Cross-Region Read Replica + 수동 Promote
 B) Aurora Global Database + R53 Failover Health Check

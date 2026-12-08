@@ -110,7 +110,7 @@ A target group is not just a list of backends — it holds a health state machin
                                                   unused
 ```
 
-![initial splits into healthy or unhealthy, and deregistering either one routes through draining to unused — unavailable means ALB can't reach the group at all](/diagrams/dva-c02-w2-target-health-states.svg)
+![initial splits into healthy or unhealthy, and deregistering either one routes through draining to unused — unavailable means health checks are disabled](/diagrams/en/dva-c02-w2-target-health-states.svg)
 
 | Parameter | Default | Meaning |
 |---------|--------|--------|
@@ -125,7 +125,7 @@ A target group is not just a list of backends — it holds a health state machin
 
 The meaning of these parameters comes up often on the exam. For example, with `HealthyThresholdCount=5, IntervalSeconds=30`, a new instance takes at least 150 seconds to be recognized as healthy. That's why an ASG's `HealthCheckGracePeriod` must be larger than this value (typically 300 seconds).
 
-**Deregistration delay (connection draining)**: when a target is judged unhealthy or the ASG scales in, the ALB immediately stops sending new requests to that target but **waits up to 300 seconds (default) for in-flight requests to finish**. Set it to 0 and you risk 502s; set it too long and scale-in is delayed. Combined with an ASG lifecycle hook, you get precise graceful shutdown.
+**Deregistration delay (connection draining)**: this applies when a target is deregistered (including ASG scale-in or replacement of an unhealthy instance); being marked unhealthy alone does not deregister it. Once deregistration starts, the ALB immediately stops sending new requests to that target but **waits up to 300 seconds (default) for in-flight requests to finish**. Set it to 0 and you risk 502s; set it too long and scale-in is delayed. Combined with an ASG lifecycle hook, you get precise graceful shutdown.
 
 > 🔍 **Going deeper**: There are two flavors of health check. ① **ELB-based** (default): the target group's own health check decides directly. ② **ASG-driven**: when the ASG has `HealthCheckType=ELB`, it uses the ELB's health result. With the latter enabled, an instance the ELB judges unhealthy is automatically terminated by the ASG and replaced with a new one. This is the core of "self-healing" behavior. Without it, the ELB stops sending traffic, but the instance itself stays alive and wastes money.
 
@@ -135,7 +135,7 @@ The meaning of these parameters comes up often on the exam. For example, with `H
 
 An ASG isn't just "add and remove instances" — it runs a **reconciliation loop that drives the current state toward the desired capacity**. This model is the same idea as Kubernetes' controller pattern.
 
-![The ASG compares InService count N with desired D and either launches through Pending to InService or terminates through Terminating to Terminated](/diagrams/dva-c02-w2-asg-reconcile-loop.svg)
+![The ASG compares InService count N with desired D and either launches through Pending to InService or terminates through Terminating to Terminated](/diagrams/en/dva-c02-w2-asg-reconcile-loop.svg)
 
 ```
 [ASG reconciliation loop, every minute]

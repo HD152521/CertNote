@@ -42,7 +42,7 @@ aws logs put-subscription-filter \
   --destination-arn arn:aws:lambda:...:function:ErrorRouter
 ```
 
-![A Log Group's Subscription Filter streams matching events in real time to one destination — Kinesis, Firehose, Lambda, or OpenSearch — or to a destination in another account](/diagrams/dop-c02-w10-subscription-filter-fanout.svg)
+![A Log Group's Subscription Filter streams matching events in real time to one destination — Kinesis, Firehose, Lambda, or OpenSearch — or to a destination in another account](/diagrams/en/dop-c02-w10-subscription-filter-fanout.svg)
 
 Destinations come in three varieties. **Lambda** (custom processing—parse errors to Slack), **Kinesis Data Streams** (high-throughput fan-out—multiple consumers parallelize log ingestion), **Kinesis Data Firehose** (managed buffer with S3·OpenSearch·Splunk·Datadog delivery). Choice of destination shapes the pipeline.
 
@@ -74,7 +74,7 @@ The relationship with EMF from yesterday matters. **For brand-new code you write
 
 > 💡 **Related Theory**: Metric Filter is a form of **stream processing**—real-time pattern matching and windowed aggregation over infinite log streams. Apply patterns to flowing events, increment counters on match—this is stream windowed aggregation. Lineage: Logstash grok filters + metric output, Splunk search-time extraction, Fluentd/Fluent Bit filter plugins. Core idea: trade-off **schema-on-write (structure at ingest) vs. schema-on-read (structure at query)**. Metric Filter evaluates patterns at ingest (schema-on-write lean), pre-making metrics, so alarms are immediate but only for pre-defined patterns. Logs Insights (schema-on-read) is flexible but post-search.
 
-![A metric filter turns a log pattern into a metric, and an alarm on that metric notifies through SNS](/diagrams/dop-c02-w10-metric-filter-alarm.svg)
+![A metric filter turns a log pattern into a metric, and an alarm on that metric notifies through SNS](/diagrams/en/dop-c02-w10-metric-filter-alarm.svg)
 
 ## Logs Insights — Interactive Log Query Engine
 

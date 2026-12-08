@@ -41,7 +41,7 @@ Today we map those gates onto AWS tooling: the three CodeGuru services, the chai
 | **CodeGuru Security** | On PR/Build | Multi-language security patterns | Findings (CWE/CVSS mapped) | ❌ (needs an external gate) |
 | **CodeGuru Profiler** | Runtime | Java/Python/Node processes | Flame graphs, cost optimization advice | ❌ (observability) |
 
-> 💡 Reviewer and Security have been increasingly consolidated since 2024. Security is evolving faster on a Bedrock LLM foundation. CodeGuru Reviewer's Java/Python analysis is scheduled to end in June 2025 → CodeGuru Security and Amazon Q Developer are the successors.
+> ⚠️ **Service status**: Support for CodeGuru Security ended on November 20, 2025, and since November 7, 2025 CodeGuru Reviewer accepts no new repository associations (existing ones still work). For new pipelines, use Amazon Q Developer code reviews or Amazon Inspector Code Security. The descriptions of the two services below are for running existing associations and for reading questions that still mention them.
 
 **How to connect repositories:**
 - Register CodeCommit / GitHub / GitLab / Bitbucket / S3 repositories through the **Associate** API
@@ -75,8 +75,8 @@ aws signer put-signing-profile \
 
 **Lambda Code Signing Config:**
 - `UntrustedArtifactOnDeployment`: `Warn` or `Enforce`
-- `Enforce`: code that is unsigned or signed by an untrusted profile is rejected at deployment (CodeSigningConfigNotFoundException)
-- `Warn`: only records a warning in CloudWatch Logs; the deployment proceeds
+- `Enforce`: code that is unsigned or signed by an untrusted profile is rejected at deployment (CodeVerificationFailedException)
+- `Warn` (default): only records a warning (the CloudWatch metric `SignatureValidationErrors` and a CloudTrail entry); the deployment proceeds. A failed integrity check is still blocked even under `Warn` (InvalidCodeSignatureException)
 
 > ⚠️ **Trap**: It is a common incident to switch `Warn` mode on "for testing" and leave it that way in prod. The Capital One post-mortem shows the same recurring pattern: "the security tooling existed, but it was not in blocking mode." On the exam, if "enforce signature verification" is the keyword, the answer is always Enforce.
 
@@ -143,7 +143,7 @@ Runtime
    └─ AWS Config (drift detection)
 ```
 
-![Security checks placed at each stage from pre-commit to runtime](/diagrams/dop-c02-w2-shift-left-pipeline.svg)
+![Security checks placed at each stage from pre-commit to runtime](/diagrams/en/dop-c02-w2-shift-left-pipeline.svg)
 
 ### 5. SLSA Levels and the AWS Tool Mapping
 
@@ -211,13 +211,13 @@ Developer → CodeBuild build → upload zip to S3
                                 |
                                 v
                   Lambda verifies the Signing Profile
-                  Untrusted → CodeSigningConfigNotFoundException
+                  Untrusted → CodeVerificationFailedException
                   Trusted   → normal deployment
 ```
 
-> ⚠️ **Trap**: `UntrustedArtifactOnDeployment=Warn` only leaves a warning in CloudWatch Logs and lets the deployment proceed. Actual deployment blocking is `Enforce`. On the exam, if "enforce (strict)" is the keyword, the answer is Enforce.
+> ⚠️ **Trap**: `UntrustedArtifactOnDeployment=Warn` only leaves a warning (CloudWatch metric, CloudTrail) and lets the deployment proceed. Actual deployment blocking is `Enforce`. On the exam, if "enforce (strict)" is the keyword, the answer is Enforce.
 
-![A built zip is signed by an AWS Signer job, then Lambda checks the signature on deploy: Enforce rejects untrusted code while Warn only logs it and still deploys](/diagrams/dop-c02-w2-lambda-code-signing.svg)
+![A built zip is signed by an AWS Signer job, then Lambda checks the signature on deploy: Enforce rejects untrusted code while Warn only logs it and still deploys](/diagrams/en/dop-c02-w2-lambda-code-signing.svg)
 
 ### Multi-Region Signature Verification
 
@@ -244,7 +244,7 @@ Enforcing image policy on EKS uses the **`ratify` admission webhook** (AWS Signe
 - Priced by lines of code (monthly, $30 for 100K LOC + per additional line)
 - Additional LLM insights on Bedrock (2024+)
 - Does not block the build — PR comments only. To enforce, either ① Approval Rule + bot check or ② CodeBuild status check
-- **Limits**: languages other than Java/Python go to CodeGuru Security (TypeScript, JavaScript, C#, Go, Ruby supported)
+- **Limits**: Java/Python only, and new repository associations are closed. For a new setup, use Amazon Q Developer code reviews or Inspector Code Security
 
 ### Inspector vs Trivy vs Snyk
 
@@ -253,9 +253,9 @@ Enforcing image policy on EKS uses the **`ratify` admission webhook** (AWS Signe
 | **Inspector** | Native to ECR/EC2/Lambda, automatic Security Hub, 24h rescan | Strongest | Per resource |
 | **Trivy** | Free OSS, multipurpose for IaC/SBOM/images, fast | Run in CodeBuild | Free |
 | **Snyk** | Developer-friendly UX, IDE integration, automatic fix PRs | External SaaS, AWS Marketplace | License |
-| **CodeGuru Security** | LLM-based code analysis, multi-language | Native | Per line |
+| **CodeGuru Security** (support ended 2025-11-20) | LLM-based code analysis, multi-language | Native | Per line |
 
-Combination pattern: CodeGuru Security (SAST) at the PR stage + Trivy (images) at the build stage + Inspector on ECR push + GuardDuty at runtime.
+Combination pattern: Amazon Q Developer code reviews (SAST) at the PR stage + Trivy (images) at the build stage + Inspector on ECR push + GuardDuty at runtime.
 
 ### Related Services Cross-Reference
 
@@ -364,8 +364,8 @@ aws lambda put-function-code-signing-config \
 
 **When attempting to deploy unsigned code (Enforce mode):**
 ```
-An error occurred (CodeSigningConfigNotFoundException) when calling UpdateFunctionCode:
-  Code signing config not found, or artifact is not signed by trusted publisher
+An error occurred (CodeVerificationFailedException) when calling UpdateFunctionCode:
+  (signature validation failed: the Enforce policy blocks the deployment)
 ```
 
 ### Example of Integrating Trivy + SBOM in CodeBuild
@@ -404,19 +404,19 @@ C) Inspector — statically scan the PR's code changes for CVEs and dependency v
 D) GuardDuty — receive commit events and analyze malicious code patterns as threat detection
 
 **Answer: B**
-Explanation: Profiler covers runtime performance, Inspector covers dependencies/images/OS, and GuardDuty covers runtime threats. Code analysis at the PR stage is Reviewer (quality) + Security (security). Both register the repository through the same Associate API and analyze automatically on PRs.
+Explanation: Profiler covers runtime performance, Inspector covers dependencies/images/OS, and GuardDuty covers runtime threats. Code analysis at the PR stage is Reviewer (quality) + Security (security). Both register the repository through the same Associate API and analyze automatically on PRs. Note that today CodeGuru Security is no longer supported and Reviewer accepts no new associations, so a real new setup would use Amazon Q Developer code reviews.
 
 ---
 
 **Question 2.** Which setting is required to enforce signature verification on Lambda deployments?
 
-A) `UntrustedArtifactOnDeployment=Warn` — record a warning in CloudWatch Logs when untrusted code is deployed
+A) `UntrustedArtifactOnDeployment=Warn` — record a warning when untrusted code is deployed
 B) `UntrustedArtifactOnDeployment=Enforce`
 C) Add a Lambda Layer containing signature verification logic to check integrity at runtime
 D) Enable Provisioned Concurrency so only signed versions are pre-initialized and pinned
 
 **Answer: B**
-Explanation: Warn only leaves a warning in CloudWatch Logs and lets the deployment proceed; Enforce is what actually blocks (CodeSigningConfigNotFoundException). On the exam, the keywords "enforce," "strict," and "reject untrusted code" mean Enforce.
+Explanation: Warn only leaves a warning and lets the deployment proceed; Enforce is what actually blocks (CodeVerificationFailedException). On the exam, the keywords "enforce," "strict," and "reject untrusted code" mean Enforce.
 
 ---
 

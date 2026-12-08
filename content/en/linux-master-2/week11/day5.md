@@ -73,6 +73,8 @@
 
 ## Three Weeks Overlap in a Single Connection
 
+![One ssh -X session tying together weeks 8 to 10](/diagrams/en/linux-master-2-w11-exam-map-usage.svg)
+
 One scene, **showing a graphical program from a remote server on my own screen**, contains X Window (W8), networking (W9), and Internet services (W10) all at once.
 
 ```bash

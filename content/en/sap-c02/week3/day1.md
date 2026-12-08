@@ -49,9 +49,9 @@ AWS Transit Gateway (TGW) was announced at AWS re:Invent in November 2018. At th
                     └────────────┘
 ```
 
-![Comparison of a VPC Peering full mesh (N(N-1)/2 links, no transitive routing) and a Transit Gateway hub-and-spoke](/diagrams/sap-c02-w3-peering-vs-tgw-topology.svg)
+![Comparison of a VPC Peering full mesh (N(N-1)/2 links, no transitive routing) and a Transit Gateway hub-and-spoke](/diagrams/en/sap-c02-w3-peering-vs-tgw-topology.svg)
 
-The core components of TGW are **Attachments** and **Route Tables**. VPCs, VPN connections, Direct Connect Gateways, TGW Peering from other regions, and TGW Connect (SD-WAN) all connect to TGW as Attachments. Each Attachment is associated with one or more Route Tables and learns routes from other Attachments (Propagation) or receives static routes (Association).
+The core components of TGW are **Attachments** and **Route Tables**. VPCs, VPN connections, Direct Connect Gateways, TGW Peering from other regions, and TGW Connect (SD-WAN) all connect to TGW as Attachments. Each Attachment can be associated with exactly one Route Table (Association), and packets arriving from that Attachment are routed using that table. Route propagation, by contrast, can target one or more Route Tables, and static routes are added directly to a Route Table.
 
 > 💡 **Related Theory**: TGW internally supports **ECMP (Equal-Cost Multi-Path)** routing. When multiple VPN or DX paths exist to the same destination, traffic is distributed to scale bandwidth linearly. RFC 2992 defines the basic principles of ECMP implementation. AWS's TGW ECMP can achieve aggregate VPN bandwidth of up to 50Gbps (1.25Gbps per VPN tunnel × 40 tunnels) over TGW.
 
@@ -82,7 +82,7 @@ When a packet from Dev is sent to Prod, the packet arrives at TGW and queries RT
 
 > 🎯 **Scenario**: A global financial company operates five OUs (Development, Staging, Production, Shared Services, Security) through AWS Organizations. With repeated incidents of development teams accidentally accessing Prod, complete isolation at the network level is required. Simultaneously, all environments need access to Shared's AD and DNS, and Security's log collector. The TGW Route Table pattern can satisfy this requirement with three Route Tables: RT-Workload, RT-Shared, and RT-Security. Adding SCP for IAM-level isolation completes Defense in Depth.
 
-![Dev and Prod attachments are associated with RT-Workload, which only routes to Shared; Shared is associated with RT-Shared, which learns the Dev and Prod routes by propagation, so a Dev-to-Prod packet has no route and is dropped](/diagrams/sap-c02-w3-tgw-assoc-propagation.svg)
+![Dev and Prod attachments are associated with RT-Workload, which only routes to Shared; Shared is associated with RT-Shared, which learns the Dev and Prod routes by propagation, so a Dev-to-Prod packet has no route and is dropped](/diagrams/en/sap-c02-w3-tgw-assoc-propagation.svg)
 
 ### Pattern 2: Centralized Internet Egress
 

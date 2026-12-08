@@ -22,7 +22,7 @@ Lambda의 콜드 스타트는 **컨테이너 초기화 비용**의 직접 발현
 
 ECS vs EKS의 선택은 **"표준 락인 vs 운영 단순성"**의 trade-off다. EKS는 Kubernetes API 표준을 제공해 멀티클라우드 이식성(GKE·AKS로 이동 가능)을 주지만, 컨트롤 플레인 비용($0.10/h)과 K8s 자체의 운영 복잡도(CNI·RBAC·Helm)를 짊어진다. ECS는 AWS 독자 오케스트레이터로 학습 곡선이 완만하고 비용이 없지만 AWS에 묶인다. Pro 시험 신호: "기존 K8s 전문성·온프레 K8s와 일관성"이면 EKS, "AWS만 쓰고 단순함 우선·소규모 팀"이면 ECS. 둘 다 데이터 플레인을 Fargate(서버리스) 또는 EC2(세밀 제어·GPU·Spot)로 고를 수 있다.
 
-> ⚠️ **함정**: Lambda는 만능이 아니다. **15분 실행 제한, 10GB 메모리 상한, /tmp 10GB, 페이로드 6MB(동기)/256KB(비동기)**의 하드 리밋이 있다. "장시간 배치·대용량 처리·상태 유지"가 보이면 Lambda가 아니라 Fargate·Batch·Step Functions다. 또 Lambda는 VPC 내 ENI를 통해 RDS에 붙을 때 동시성만큼 ENI를 소비하므로, 고동시성 + VPC Lambda는 ENI/IP 고갈을 부른다(Hyperplane ENI로 완화됐지만 RDS Proxy로 커넥션 풀링이 정석). "Lambda + RDS 커넥션 폭발"은 RDS Proxy가 정답이다.
+> ⚠️ **함정**: Lambda는 만능이 아니다. **실행 시간 제한(현재 공식 문서는 30분, 시험 문항은 15분 기준일 수 있음), 10GB 메모리 상한, /tmp 10GB, 페이로드 6MB(동기)/1MB(비동기, 과거 256KB)**의 하드 리밋이 있다. "장시간 배치·대용량 처리·상태 유지"가 보이면 Lambda가 아니라 Fargate·Batch·Step Functions다. 또 Lambda는 VPC 내 ENI를 통해 RDS에 붙을 때 동시성만큼 ENI를 소비하므로, 고동시성 + VPC Lambda는 ENI/IP 고갈을 부른다(Hyperplane ENI로 완화됐지만 RDS Proxy로 커넥션 풀링이 정석). "Lambda + RDS 커넥션 폭발"은 RDS Proxy가 정답이다.
 
 ## 데이터 — 일관성 모델과 CAP 이론
 
@@ -92,7 +92,7 @@ Kinesis vs SQS의 본질 차이는 **"소비 후 삭제 vs 보존 후 재생"**�
 | 키워드 | 답 | 한 줄 근거 |
 |--------|-----|-----------|
 | "운영 부담 최소·이벤트·짧은 작업" | Lambda | 함수 단위, 유휴 비용 0 |
-| "서버리스 컨테이너·장시간" | Fargate | 15분 제한 없음 |
+| "서버리스 컨테이너·장시간" | Fargate | Lambda의 30분(시험 기준 15분) 제한 없음 |
 | "Lambda 지연 변동 제거" | Provisioned Concurrency | microVM 사전 워밍 |
 | "Lambda + RDS 커넥션 폭발" | RDS Proxy | 커넥션 풀링 |
 | "장시간·복잡 워크플로·에러 처리" | Step Functions | 상태 머신 |

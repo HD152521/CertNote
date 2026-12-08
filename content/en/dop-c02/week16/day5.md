@@ -45,7 +45,7 @@ In a Professional exam, 2 of the 4 options are "obviously wrong" and are elimina
 
 > ⚠️ **Pitfall**: Trap patterns that are easy to fall into in the exam room. (1) **A plausible service name you have never seen**: it is usually a wrong-answer lure (it does not exist or does not fit the context). (2) **"All of the above / None of the above"**: rare in Professional exams, so be suspicious if you see it. (3) **Confusing encryption (KMS) with integrity (signing)**: picking KMS for "prevent tampering" is wrong. (4) **Confusing detection with response**: if it says "automatically block/remediate" and you pick GuardDuty (detection only), that is wrong (response is Config Remediation/SSM/Lambda). (5) **Push vs polling**: AppConfig is polling. (6) **Changing your first instinct without grounds**: if there is no new clue, keeping your first answer is statistically favorable.
 
-![When two options both work, a qualifier such as MOST cost-effective, LEAST operational overhead or MINIMUM changes decides the answer direction](/diagrams/dop-c02-w16-d5-qualifier-decision.svg)
+![When two options both work, a qualifier such as MOST cost-effective, LEAST operational overhead or MINIMUM changes decides the answer direction](/diagrams/en/dop-c02-w16-d5-qualifier-decision.svg)
 
 ## Quick Card of the Core 30 (Clue → Answer)
 

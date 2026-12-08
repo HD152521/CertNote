@@ -220,7 +220,7 @@ Multi-Region availability strategy splits into two patterns:
 
 Most companies start Active-Passive due to cost. Evolve to Active-Active if SLA requires 99.99%+ or many global users. Both strategies involve Route 53 as routing component, Health Check making failover decision.
 
-> 📚 **Case Study**: 2017 AWS S3 us-east-1 outage affected many, but Netflix barely impacted. Why? Netflix runs Multi-Region Active-Active with Route 53 + Global Accelerator combination, immediately shifting traffic to different region. Companies with single region or Active-Passive took 30 minutes-2 hours to failover, causing long downtime. Post-incident, AWS emphasized "Region-level isolation," strengthened failover automation with Route 53 Application Recovery Controller (2020 launch).
+> 📚 **Case Study**: 2017 AWS S3 us-east-1 outage affected many, but Netflix barely impacted. Why? Netflix runs Multi-Region Active-Active with Route 53 + Global Accelerator combination, immediately shifting traffic to different region. Companies with single region or Active-Passive took 30 minutes-2 hours to failover, causing long downtime. Post-incident, AWS emphasized "Region-level isolation," strengthened failover automation with Route 53 Application Recovery Controller (launched July 2021).
 
 ## Summary
 

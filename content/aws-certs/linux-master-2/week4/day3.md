@@ -10,6 +10,8 @@
 
 ## 네 번째 자리
 
+![SetUID, SetGID, Sticky bit의 값과 표시 위치, 대표 예](/diagrams/linux-master-2-w4-special-bits.svg)
+
 지금까지 본 `755`는 사실 **뒤 세 자리**다. 앞에 한 자리가 더 있다.
 
 ```text

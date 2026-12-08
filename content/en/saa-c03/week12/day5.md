@@ -10,7 +10,7 @@ The four domains the exam covers carry different weights — security 30%, resil
 
 90% of SAA questions bind the correct-answer service 1:1 to a specific signal word. Automate this mapping and you solve in 30 seconds, not 2 minutes.
 
-![Requests pass CloudFront or Global Accelerator, then ELB and compute, and reach the data tier with DAX, ElastiCache and read replicas](/diagrams/saa-c03-w12-performance-path.svg)
+![Requests pass CloudFront or Global Accelerator, then ELB and compute, and reach the data tier with DAX, ElastiCache and read replicas](/diagrams/en/saa-c03-w12-performance-path.svg)
 
 Start with **performance/latency signal words**. "Microsecond (μs) DynamoDB response" is **DAX** (DynamoDB-dedicated cache), "millisecond general cache" is **ElastiCache**, "global low-latency caching of static/dynamic content" is **CloudFront**, and "global acceleration of TCP/UDP non-HTTP traffic + fixed IP" is **Global Accelerator**. The decisive signal word separating CloudFront and Global Accelerator is **protocol** — HTTP(S) content caching is CloudFront, and UDP/TCP acceleration like games and VoIP is Global Accelerator.
 

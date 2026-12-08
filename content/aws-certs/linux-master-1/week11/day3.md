@@ -10,6 +10,8 @@
 
 ## netfilter와 iptables: 테이블과 체인의 구조
 
+![목적지가 나면 INPUT, 거쳐 가면 FORWARD, 내가 보내면 OUTPUT 체인이며, 규칙은 위에서부터 보고 없으면 기본 정책이 적용된다](/diagrams/linux-master-1-w11-iptables-chains.svg)
+
 - iptables는 커널의 netfilter를 제어해 패킷을 검사하고 처리한다.
 - 구조는 **테이블(table) → 체인(chain) → 규칙(rule)**의 3계층이다.
 - 가장 많이 쓰는 테이블은 **filter**(패킷 허용/차단 결정). 옵션 없이 iptables를 쓰면 이 테이블이 기본 대상이다.

@@ -10,6 +10,8 @@
 
 ## 흐름 도식
 
+![디스크 나누기, 파일 시스템 생성, 마운트, 부팅으로 이어지는 2주차 지도](/diagrams/linux-master-2-w2-week-map.svg)
+
 ```text
   물리 디스크  /dev/sda
        │

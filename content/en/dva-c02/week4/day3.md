@@ -126,7 +126,7 @@ Authentication flow:
 
 > 💡 **Related theory**: A JWT (JSON Web Token, RFC 7519) consists of three parts: Header.Payload.Signature. Cognito signs with the RS256 (RSA + SHA-256) algorithm. Because API Gateway verifies the signature with the public key fetched from JWKS, it does not need to send a token-verification request to the Cognito server — this is called "offline verification".
 
-![Lambda Authorizer sends the token to Lambda and caches the resulting IAM policy; Cognito Authorizer verifies the JWT signature directly with the JWKS public key](/diagrams/dva-c02-w4-authorizer-flows.svg)
+![Lambda Authorizer sends the token to Lambda and caches the resulting IAM policy; Cognito Authorizer verifies the JWT signature directly with the JWKS public key](/diagrams/en/dva-c02-w4-authorizer-flows.svg)
 
 **Cognito Authorizer vs Lambda Authorizer selection criteria**:
 
@@ -394,7 +394,7 @@ Key CloudWatch metrics:
 
 > 🔍 **Going deeper**: If the difference `Latency - IntegrationLatency` is large, it means API Gateway internal processing (auth, mapping, cache lookup, etc.) is the bottleneck. Conversely, if the difference is small and `Latency` itself is high, the backend (Lambda, DynamoDB, etc.) is slow. Comparing these two metrics is the first step of troubleshooting. Enabling X-Ray lets you analyze the time of each segment more granularly.
 
-A **504 Gateway Timeout** occurs when the integration timeout (max 29 seconds) is exceeded. This is captured by the client as a `5XXError`. If a Lambda function doesn't respond within 29 seconds, a 504 always occurs. Regardless of Lambda's maximum execution time (15 minutes), the API Gateway timeout cuts it off first.
+A **504 Gateway Timeout** occurs when the integration timeout (max 29 seconds) is exceeded. This is captured by the client as a `5XXError`. If a Lambda function doesn't respond within 29 seconds, a 504 always occurs. Regardless of Lambda's maximum execution time (30 minutes; exam questions may still assume 15), the API Gateway timeout cuts it off first.
 
 ---
 
@@ -427,7 +427,7 @@ C) Use a Cognito User Pool Authorizer and have Lambda log in to Cognito
 D) Allow the Lambda function ARN in the Resource Policy  
 
 **Answer: B**  
-SigV4 automatically leverages the Lambda's IAM role credentials, and the AWS SDK handles the signing. For cross-account, you allow the origin account's role ARN in the target API's Resource Policy and grant `execute-api:Invoke` to the Lambda role. An API key is not an authentication mechanism, so it doesn't fit the principle of least privilege.
+Explanation: SigV4 automatically leverages the Lambda's IAM role credentials, and the AWS SDK handles the signing. For cross-account, you allow the origin account's role ARN in the target API's Resource Policy and grant `execute-api:Invoke` to the Lambda role. An API key is not an authentication mechanism, so it doesn't fit the principle of least privilege.
 
 ---
 
@@ -440,7 +440,7 @@ C) Replace the Lambda Authorizer with a Cognito User Pool Authorizer
 D) Migrate to API Gateway HTTP API  
 
 **Answer: B**  
-A TOKEN-type Lambda Authorizer uses the token value as the cache key to cache the IAM policy response. Setting the TTL greater than 0 (default 300 seconds) returns the cached policy without invoking Lambda again for requests coming with the same token. This reduces both latency and Lambda execution cost.
+Explanation: A TOKEN-type Lambda Authorizer uses the token value as the cache key to cache the IAM policy response. Setting the TTL greater than 0 (default 300 seconds) returns the cached policy without invoking Lambda again for requests coming with the same token. This reduces both latency and Lambda execution cost.
 
 ---
 
@@ -453,7 +453,7 @@ C) Inspect for SQL injection patterns in a Lambda Authorizer
 D) Switch to an HTTP API and apply WAF  
 
 **Answer: B**  
-A Regional endpoint REST API can attach a WAF Web ACL directly. A is the workaround used for Edge-Optimized or HTTP API (which doesn't support WAF). HTTP API doesn't support WAF directly, so D is wrong.
+Explanation: A Regional endpoint REST API can attach a WAF Web ACL directly. A is the workaround used for Edge-Optimized or HTTP API (which doesn't support WAF). HTTP API doesn't support WAF directly, so D is wrong.
 
 ---
 
@@ -466,7 +466,7 @@ C) Because the Cache-Control header is not supported by API Gateway
 D) Because the client's API key has expired  
 
 **Answer: B**  
-When "require authorization for cache invalidation (requireAuthorizationForCacheControl)" is enabled on the API Gateway stage, a caller without the `execute-api:InvalidateCache` permission who sends `max-age=0` gets a 403. This is by design to prevent unintended cache defeat.
+Explanation: When "require authorization for cache invalidation (requireAuthorizationForCacheControl)" is enabled on the API Gateway stage, a caller without the `execute-api:InvalidateCache` permission who sends `max-age=0` gets a 403. This is by design to prevent unintended cache defeat.
 
 ---
 
@@ -479,7 +479,7 @@ C) Return a different IAM policy per partner tier from a Lambda Authorizer
 D) Create three stages (premium, standard, free) and set different throttling on each  
 
 **Answer: B**  
-Usage plans are designed for exactly this purpose. Define each tier's throttling (RPS, burst) and quota (daily/weekly/monthly limits) as a separate plan, and link each partner's API key to the appropriate plan. A single API and stage can accommodate all partners.
+Explanation: Usage plans are designed for exactly this purpose. Define each tier's throttling (RPS, burst) and quota (daily/weekly/monthly limits) as a separate plan, and link each partner's API key to the appropriate plan. A single API and stage can accommodate all partners.
 
 ---
 
@@ -492,7 +492,7 @@ C) A bottleneck is occurring in API Gateway internal processing (auth, mapping, 
 D) Network latency is high  
 
 **Answer: C**  
-`Latency (3s) - IntegrationLatency (0.1s) = 2.9s` is consumed inside API Gateway. Lambda Authorizer invocation, request/response mapping (VTL), cache processing, and so on could be the cause. A short IntegrationLatency means the backend (Lambda, DynamoDB) is fast.
+Explanation: `Latency (3s) - IntegrationLatency (0.1s) = 2.9s` is consumed inside API Gateway. Lambda Authorizer invocation, request/response mapping (VTL), cache processing, and so on could be the cause. A short IntegrationLatency means the backend (Lambda, DynamoDB) is fast.
 
 ---
 
@@ -505,4 +505,4 @@ C) HTTP API does not support authentication
 D) Switch to IAM authentication via a Cognito Identity Pool  
 
 **Answer: B**  
-HTTP API's JWT Authorizer supports any provider that follows the OIDC/OAuth 2.0 standard (Cognito, Auth0, Okta, etc.). When using Cognito, specify `https://cognito-idp.{region}.amazonaws.com/{userPoolId}` as the `issuer` and the app client ID as the `audience`. It's functionally equivalent to REST API's Cognito User Pool Authorizer but configured differently.
+Explanation: HTTP API's JWT Authorizer supports any provider that follows the OIDC/OAuth 2.0 standard (Cognito, Auth0, Okta, etc.). When using Cognito, specify `https://cognito-idp.{region}.amazonaws.com/{userPoolId}` as the `issuer` and the app client ID as the `audience`. It's functionally equivalent to REST API's Cognito User Pool Authorizer but configured differently.

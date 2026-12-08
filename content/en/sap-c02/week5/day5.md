@@ -46,7 +46,7 @@ aws rds failover-global-cluster \
 
 ### R53 ARC Safety Rule: Auto Failover Safety Guards
 
-Auto failover fast but risky. Real incident: "Auto failover while DB Replication Lag large loses 5 minutes data." R53 ARC prevents via manual switch + SafetyRule.
+Auto failover fast but risky. Typical risk: "Auto failover while DB Replication Lag large loses 5 minutes data." R53 ARC prevents via manual switch + SafetyRule.
 
 ```
 R53 ARC SafetyRule Example:
@@ -65,8 +65,6 @@ GATING RULE: The "replication-healthy" Routing Control must be ON before
 SafetyRule two types: **Assertion Rule** + **Gating Rule**:
 - Assertion Rule: guarantees a set of Routing Controls always satisfies a quantity condition (e.g., at least 1 ON)
 - Gating Rule: only allows target Routing Controls to be turned on while a gate Routing Control is ON (a prerequisite)
-
-> 📚 **Case Study**: Amazon internal systems origin. 2019 Amazon Shopping Cart service auto-failover caused Secondary data inconsistency. After, Amazon adopted "human confirms DB Lag, switch manually when safe" principle, becoming R53 ARC design philosophy. ARC product of "automation isn't always correct" lesson.
 
 ## CloudFront + Global Accelerator Selection Formula
 
@@ -93,14 +91,16 @@ Selection Algorithm:
    → Route 53 LBR cheapest
 ```
 
-![Selection picture: UDP, static IPs and DNS-cache bypass go to Global Accelerator, caching, WAF and signed URLs to CloudFront, plain HTTP to Route 53](/diagrams/sap-c02-w5-cloudfront-vs-ga-selection.svg)
+![Selection picture: UDP, static IPs and DNS-cache bypass go to Global Accelerator, caching, WAF and signed URLs to CloudFront, plain HTTP to Route 53](/diagrams/en/sap-c02-w5-cloudfront-vs-ga-selection.svg)
 
 **Cost Comparison (100GB traffic/month)**:
-- Route 53 LBR: $0.0000004 per query → 1M queries = $0.40
+- Route 53 LBR: $0.60 per 1M queries (standard queries are $0.40; Alias queries to AWS resources are free)
 - CloudFront: Data Transfer Out $0.085/GB × 100GB = $8.50 (add Origin fees without cache)
 - AGA: fixed $18/month + $0.015~0.035/GB × 100GB = $20~$21.50
 
 Small traffic makes AGA $18 fixed cost burden, but static IP + packet-level switch requirement leaves no choice.
+
+> ⚠️ **Note**: CloudFront can also provide Anycast static IP lists that you attach to a distribution. If HTTP(S) content only needs fixed IPs for allowlisting, that is an option too. UDP and arbitrary TCP remain AGA territory.
 
 > **Deeper**: CloudFront + AGA combo pattern. **AGA's only endpoint types are ALB, NLB, EC2, and EIP — a CloudFront distribution can never sit behind AGA** (there's no way to forward AGA traffic into CloudFront). If you need both a static IP (AGA) and HTTP caching (CloudFront), run the same ALB as **two parallel front doors**: traffic that needs a static-IP allowlist (e.g. enterprise customers) goes through AGA to that ALB, while general public web traffic goes through CloudFront (origin = the same ALB) for caching/WAF/Lambda@Edge. AGA and CloudFront share an origin as two separate paths — neither sits in front of the other.
 
@@ -208,12 +208,12 @@ Failover within region?
 **Question 1.** Global fintech company operates Aurora Global Database us-east-1 (Primary) and ap-northeast-2 (Secondary). Must limit data loss to 5 seconds on failure. Operations team monitoring DB Replication Lag wants block auto-failover if Lag spikes. Most suitable configuration?
 
 A) Route 53 Failover Health Check (auto switch)
-B) R53 ARC Safety Rule forbidding failover if AuroraGlobalDBReplicationLag > 5 sec + manual Routing Control
+B) CloudWatch Alarm (AuroraGlobalDBReplicationLag > 5 sec) → Lambda turns off a gate Routing Control → R53 ARC Gating Rule blocks failover + manual Routing Control
 C) CloudWatch Alarm → Lambda → Route 53 record auto-change
 D) Replace DB with DynamoDB Global Tables
 
 **Answer: B**
-Explanation: "Lag-conditional failover block + manual switch" = R53 ARC. SafetyRule Assertion Control sets Lag condition; actual switch human-operated via Routing Control. Auto Failover (A, C) can't recognize Lag state, causing data loss > 5 sec. D requires Aurora OLTP to DynamoDB refactor, unrelated to scenario.
+Explanation: "Lag-conditional failover block + manual switch" = R53 ARC. ARC SafetyRules cannot evaluate CloudWatch metrics directly, so an alarm → Lambda turns off a gate Routing Control that a Gating Rule references; actual switch human-operated via Routing Control. Auto Failover (A, C) can't recognize Lag state, causing data loss > 5 sec. D requires Aurora OLTP to DynamoDB refactor, unrelated to scenario.
 
 ---
 
@@ -261,7 +261,7 @@ C) Yes. Aurora Storage Layer fixed ~1 second data loss (RPO ~1 sec) always occur
 D) Switch fails mid-transaction conflict, must manually promote Secondary then retry
 
 **Answer: B**
-Explanation: Aurora Global Managed Planned Failover syncs Secondary fully with Primary before demoting Primary and promoting Secondary. RPO = 0, no data loss. Unplanned (disaster, Primary dies suddenly) loses Replication Lag data. This difference frequently tested.
+Explanation: Aurora Global Managed Planned Failover syncs Secondary fully with Primary before demoting Primary and promoting Secondary. RPO = 0, no data loss. Unplanned (disaster, Primary dies suddenly) loses Replication Lag data. This difference frequently tested. (AWS now calls the planned operation a switchover.)
 
 ---
 

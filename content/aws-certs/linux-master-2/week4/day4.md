@@ -118,6 +118,8 @@ mount -a                       # /etc/fstab 의 항목을 전부 마운트
 
 ### 마운트의 한 사이클
 
+![마운트 지점 생성부터 umount까지의 한 사이클과 target is busy 대처](/diagrams/linux-master-2-w4-mount-cycle.svg)
+
 ```text
 $ sudo mkdir /data                       ← 마운트 지점은 미리 있어야 한다
 $ sudo mount /dev/sdb1 /data

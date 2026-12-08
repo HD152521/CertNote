@@ -71,9 +71,9 @@ Standard SQS API calls are free up to 1.5M, but beyond that they cost $0.40 per 
 
 With Long Polling, you specify `WaitTimeSeconds` (0-20 seconds) on the `ReceiveMessage` call, and SQS holds the response for that duration until a message arrives. The behavior of polling an empty queue every 100ms disappears, and since the response comes the instant a message arrives, latency also drops. AWS officially recommends 20-second long polling always, and short polling is only for "special cases that truly need a sub-1-second response."
 
-The batch APIs (`SendMessageBatch`, `DeleteMessageBatch`) handle 10 messages at a time. The 256KB payload limit applies to the whole batch, so the smaller your messages, the bigger the win. 10x the calls become 1x, so cost drops to 1/10.
+The batch APIs (`SendMessageBatch`, `DeleteMessageBatch`) handle 10 messages at a time. The message size limit (now 1 MiB) applies to the whole batch, so the smaller your messages, the bigger the win. 10x the calls become 1x, so cost drops to 1/10.
 
-The 256KB message size limit looks small at first glance, but it embeds AWS's intent that "a message queue is a tool for delivering small signals, not for moving large data." If you actually need to send large files, use the **SQS Extended Client Library**. This is the pattern where the client uploads the payload to S3 and puts only the S3 object reference in the SQS message. You could implement this yourself, but the library handles download/cleanup for you too.
+The message size limit (now up to 1 MiB = 1,048,576 bytes; it used to be 256KB, and exam questions and older material may still say "256KB") looks small at first glance, but it embeds AWS's intent that "a message queue is a tool for delivering small signals, not for moving large data." If you actually need to send large files, use the **SQS Extended Client Library**. This is the pattern where the client uploads the payload to S3 and puts only the S3 object reference in the SQS message. You could implement this yourself, but the library handles download/cleanup for you too.
 
 > 🔍 **Going deeper**: The Extended Client pattern is a standard technique that exists under the same name (KIP-405) in the Kafka world too, not just queues. Whereas a messaging system's cost model is "number of messages + message size," object storage (S3) is very cheap per GB and per request, so diverting large payloads to object storage is almost always economical. There's a trade-off, though: the consumer has to do an S3 GET as well, so latency increases, and you have to manage two sets of permissions in IAM — S3 permissions and SQS permissions.
 
@@ -167,7 +167,7 @@ aws cloudwatch get-metric-statistics --namespace AWS/SQS \
 
 ## Wrapping Up
 
-SQS is AWS's answer to the oldest problem in distributed systems — "decoupling two components in time while still exchanging messages reliably." The Standard queue chose unlimited throughput and at-least-once, while the FIFO queue chose strict ordering and exactly-once-processing. The visibility timeout is a leasing mechanism that guarantees "one message = one consumer" without a distributed lock, the DLQ isolates poison messages, Long Polling optimizes cost and latency, and the Extended Client is the standard pattern for working around the 256KB limit.
+SQS is AWS's answer to the oldest problem in distributed systems — "decoupling two components in time while still exchanging messages reliably." The Standard queue chose unlimited throughput and at-least-once, while the FIFO queue chose strict ordering and exactly-once-processing. The visibility timeout is a leasing mechanism that guarantees "one message = one consumer" without a distributed lock, the DLQ isolates poison messages, Long Polling optimizes cost and latency, and the Extended Client is the standard pattern for working around the message size limit (1 MiB, formerly 256KB).
 
 In the next article we'll look at SNS and the fanout pattern — the answer to the scenario SQS can't answer: "N consumers each processing the same event independently." The SQS + SNS combination is the most frequently seen decoupling architecture in AWS, and understanding the division of labor between the two naturally leads to the extension into EventBridge and Kinesis.
 
@@ -223,15 +223,15 @@ Explanation: Long polling (up to 20 seconds) makes the cost of empty responses n
 
 ---
 
-**Question 5.** A system needs to deliver PDF attachments averaging 500KB through a queue. How do you handle SQS's 256KB limit?
+**Question 5.** A system needs to deliver PDF attachments averaging 2MB through a queue. How do you handle SQS's message size limit (1 MiB)?
 
-A) Split the message into 256KB chunks and send as multiple messages
+A) Split the message into chunks under 1 MiB and send as multiple messages
 B) Upload the file to S3 and include only the S3 object reference in the SQS message (Extended Client Library)
-C) Switch to a FIFO queue, which allows up to 1MB
+C) Switch to a FIFO queue, which allows up to 10MB
 D) Migrate to Kinesis Data Streams
 
 **Answer: B**
-Explanation: The SQS Extended Client Library automatically uploads the payload to S3 and puts only the S3 reference in the message. The consumer-side library automatically downloads from S3 and cleans up after processing. It's the same standard pattern as KIP-405 in the Kafka world. A breaks message ordering/consistency guarantees and makes consumer-side reassembly complex. C is misinformation — 256KB is the same for FIFO. D is wrong because Kinesis also has a 1MB-per-record limit and doesn't replace SQS's queue model either. That said, there are scenarios where moving to Kinesis is correct (multiple consumers independently processing the same data), which we'll cover on Day 4.
+Explanation: The SQS Extended Client Library automatically uploads the payload to S3 and puts only the S3 reference in the message. The consumer-side library automatically downloads from S3 and cleans up after processing. It's the same standard pattern as KIP-405 in the Kafka world. A breaks message ordering/consistency guarantees and makes consumer-side reassembly complex. C is misinformation — the message size limit (1 MiB) is the same for FIFO. D is a workload mismatch that replaces SQS's queue model with a stream. That said, there are scenarios where moving to Kinesis is correct (multiple consumers independently processing the same data), which we'll cover on Day 4.
 
 ---
 

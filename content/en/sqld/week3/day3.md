@@ -187,6 +187,8 @@ MILLER     1982-01-23         44 1982-07-23 1982-01-31
               TO_NUMBER            TO_CHAR
 ```
 
+![NUMBER goes to VARCHAR2 with TO_CHAR and back with TO_NUMBER; VARCHAR2 goes to DATE with TO_DATE and back with TO_CHAR](/diagrams/en/sqld-w3-type-conversion.svg)
+
 ### TO_CHAR — Date or Number into a String of the Shape You Want
 
 | Date format | Meaning | 2026-11-03 → |

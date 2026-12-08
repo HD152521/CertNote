@@ -240,7 +240,7 @@ C) IP Insights
 D) BlazingText supervised  
 
 **Answer: B**  
-Explanation: For real-time anomaly detection on an unlabeled numeric stream, the RANDOM_CUT_FOREST function built into Kinesis Data Analytics is the standard approach. PCA + K-Means (A) is not dedicated to anomaly detection, IP Insights (C) specializes in entity-IP relationships, and BlazingText (D) is for text classification.
+Explanation: For real-time anomaly detection on an unlabeled numeric stream, the RANDOM_CUT_FOREST function built into Kinesis Data Analytics is the standard exam answer. PCA + K-Means (A) is not dedicated to anomaly detection, IP Insights (C) specializes in entity-IP relationships, and BlazingText (D) is for text classification. Note that Kinesis Data Analytics for SQL has been discontinued (no new applications), so real designs use Managed Service for Apache Flink; exam items may still assume the old wording.
 
 ---
 

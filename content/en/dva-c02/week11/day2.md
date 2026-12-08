@@ -44,7 +44,7 @@ The most important contrast between SNS and SQS is "message retention." **SNS do
 
 The fanout pattern is a structure that spreads messages from an **SNS topic → multiple SQS queues**. Each SQS queue is connected to an independent consumer (usually Lambda or a processing service).
 
-![The fan-out pattern: an SNS topic spreads one published message to several SQS queues, each feeding its own consumer](/diagrams/dva-c02-w11-sns-sqs-fanout.svg)
+![The fan-out pattern: an SNS topic spreads one published message to several SQS queues, each feeding its own consumer](/diagrams/en/dva-c02-w11-sns-sqs-fanout.svg)
 
 ```
 Fanout architecture
@@ -103,7 +103,7 @@ A filter policy implements the **Content-Based Router** pattern on the broker (S
 - SNS embeds routing rules in the topic as subscription attributes, so the broker does the routing without additional infrastructure.
 - However, the expressiveness of the filter is more limited than EventBridge's event patterns, so if complex conditional routing is needed, EventBridge is more suitable.
 
-![SNS evaluates each subscription filter policy before delivery, sending the message only to matching queues](/diagrams/dva-c02-w11-sns-filter-routing.svg)
+![SNS evaluates each subscription filter policy before delivery, sending the message only to matching queues](/diagrams/en/dva-c02-w11-sns-filter-routing.svg)
 
 ## SNS FIFO: Guaranteeing Order at Both Ends
 

@@ -94,7 +94,7 @@ This is the permission for the Agent to download deployment bundles (zip) from S
 
 AppSpec Hooks execute user scripts at each deployment stage. The order is fixed, and each Hook has a different purpose.
 
-![Order of EC2 / On-Premises AppSpec lifecycle events, separating automatic steps from hook scripts](/diagrams/dop-c02-w4-appspec-hook-order.svg)
+![Order of EC2 / On-Premises AppSpec lifecycle events, separating automatic steps from hook scripts](/diagrams/en/dop-c02-w4-appspec-hook-order.svg)
 
 ```
 EC2/On-Premises AppSpec Hook Execution Order

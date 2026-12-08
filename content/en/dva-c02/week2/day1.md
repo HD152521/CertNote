@@ -101,7 +101,7 @@ An AMI exists **per region**. To use an AMI created in us-east-1 over in ap-nort
 
 When you launch an EC2 instance, it boots in the following order.
 
-![The six EC2 launch steps: allocation, ENI attach, AMI boot, cloud-init reading IMDS, user data execution, and SSH/RDP start](/diagrams/dva-c02-w2-ec2-boot-sequence.svg)
+![The six EC2 launch steps: allocation, ENI attach, AMI boot, cloud-init reading IMDS, SSH/RDP becoming reachable, and user data execution](/diagrams/en/dva-c02-w2-ec2-boot-sequence.svg)
 
 ```
 1. The Nitro hypervisor allocates the instance and attaches the EBS volume
@@ -109,11 +109,11 @@ When you launch an EC2 instance, it boots in the following order.
 3. Boot from the AMI (BIOS/UEFI → bootloader → kernel)
 4. cloud-init queries metadata from IMDS
    - hostname, security groups, IAM role, etc.
-5. cloud-init runs user-data (#!/bin/bash or cloud-config YAML)
-6. SSH/RDP services start
+5. SSH/RDP becomes reachable (it does not wait for user data to finish)
+6. user-data runs (#!/bin/bash or cloud-config YAML; on Linux in cloud-init's final stage)
 ```
 
-User data is a bootstrap script that runs once (by default) at instance launch. Common patterns include installing the SSM Agent, downloading application code, and injecting secrets.
+User data is a bootstrap script that runs once (by default) at instance launch. Because it runs late in the boot, being able to SSH in does not mean the script has finished. Common patterns include installing the SSM Agent, downloading application code, and injecting secrets.
 
 ```bash
 #!/bin/bash
@@ -129,7 +129,7 @@ systemctl enable --now httpd
 
 ## Placement Group: Where to Put Your Instances
 
-This is the option that controls **how instances are distributed** within the same AZ.
+This is the option that controls **how instances are packed together or spread apart** on the underlying hardware. Cluster works only within one AZ, while Spread and Partition can span multiple AZs in the same Region.
 
 | Kind | Placement strategy | Use case |
 |------|------|------|
@@ -141,7 +141,7 @@ Cluster placement provides 10 Gbps full-bisection bandwidth between instances, m
 
 > 🔍 **Going deeper**: Partition placement is the same idea as the rack awareness of distributed systems like Cassandra and HBase. Each partition maps to a different rack, power source, and network switch. Put data replicas in different partitions and the data survives even if one partition dies. AWS supports up to 7 partitions per AZ, so you can naturally isolate up to 7 replicas.
 
-![Cluster packs instances on one rack, Spread puts each on its own rack, and Partition splits them into separate rack groups](/diagrams/dva-c02-w2-placement-groups.svg)
+![Cluster packs instances on one rack, Spread puts each on its own rack, and Partition splits them into separate rack groups](/diagrams/en/dva-c02-w2-placement-groups.svg)
 
 ## The 4 Pricing Models
 

@@ -10,6 +10,8 @@
 
 ## 이번 주 핵심 한눈에 복습
 
+![네트워크 설정, 서비스 설정, 셸 스크립트, 보안의 핵심 명령을 묶은 13주차 지도](/diagrams/linux-master-1-w13-week-map.svg)
+
 - **네트워크 설정** : 임시(`ip addr add`/`ip route add`)와 영구(`ifcfg-*`의 `BOOTPROTO`/`ONBOOT=yes`/`IPADDR`, `nmcli con`)를 가른다.
 - nmcli는 수정 후 `con up`으로 재활성화해야 반영된다.
 - 진단 사다리는 `ip a → ping gw → ping 8.8.8.8 → dig`. 포트 확인은 `ss -tuln`.

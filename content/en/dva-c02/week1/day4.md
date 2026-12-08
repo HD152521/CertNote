@@ -99,7 +99,7 @@ When an API call returns throttling or a transient error, the SDK retries automa
 
 ## SigV4: The Signature on Every API Call
 
-Almost all AWS API calls go through SigV4 signing (exceptions: query-string signing for presigned URLs, IoT's MQTT, etc.). If you don't know how SigV4 works, you can't debug things like "why does a timestamp off by more than 15 minutes produce a 403?" or "why is this presigned URL only valid for 5 minutes?".
+Almost all AWS API calls go through SigV4 signing (exceptions: unsigned anonymous requests, IoT MQTT with X.509 certificates, etc.; presigned URLs are not an exception — they are SigV4 with the signature in the query string). If you don't know how SigV4 works, you can't debug things like "why does a timestamp off by more than 15 minutes produce a 403?" or "why is this presigned URL only valid for 5 minutes?".
 
 ```
 SigV4 signing steps:
@@ -124,11 +124,11 @@ SigV4 signing steps:
 5. Include it in the Authorization header, or embed it in a presigned URL's query string
 ```
 
-![SigV4 builds a string to sign from the canonical request, computes the signature with a derived signing key, and adds it to the Authorization header or query string](/diagrams/dva-c02-w1-sigv4-signing.svg)
+![SigV4 builds a string to sign from the canonical request, computes the signature with a derived signing key, and adds it to the Authorization header or query string](/diagrams/en/dva-c02-w1-sigv4-signing.svg)
 
 > 🔍 **Going deeper**: SigV4's 4-stage key derivation chain is a deliberate security design. Separating **kDate**, **kRegion**, and so on lets you create and use intermediate keys "valid only for this date, this region, this service" without exposing the SecretAccessKey. A pattern of handing such a derived key to an external service (e.g., CloudFront → Lambda@Edge) when delegating partial permissions becomes possible. The 15-minute timestamp skew limit prevents replay attacks — even if an attacker intercepts the packet, it's useless after 15 minutes. A client clock drifting off NTP is the cause of the commonly seen `SignatureDoesNotMatch` error.
 
-> 📚 **Case study**: In late 2024, AWS released **SigV4a** (Signature Version 4 Asymmetric). Based on ECDSA asymmetric signing, the same signature is simultaneously valid against multiple regional endpoints. It lets **Multi-Region Access Points** (S3) and cross-region traffic be handled in one shot without regenerating the signature per region. SigV4 was HMAC symmetric-key based, requiring a different signature per region — a limitation ECDSA resolved.
+> 📚 **Case study**: In 2021, alongside S3 Multi-Region Access Points, AWS introduced **SigV4a** (Signature Version 4 Asymmetric). Based on ECDSA asymmetric signing, the same signature is simultaneously valid against multiple regional endpoints. It lets **Multi-Region Access Points** (S3) and cross-region traffic be handled in one shot without regenerating the signature per region. SigV4 was HMAC symmetric-key based, requiring a different signature per region — a limitation ECDSA resolved.
 
 > 💡 **Related theory**: HMAC is a message authentication code defined in RFC 2104 (Krawczyk et al., 1997). Its structure, `HMAC(K, m) = H((K ⊕ opad) || H((K ⊕ ipad) || m))`, is safe against the length extension attacks that plague naive hash chaining. The reason SigV4 uses a 4-stage HMAC chain is that it is the standard pattern for a key derivation function (KDF), providing security properties similar to NIST SP 800-108 (KDF in counter mode).
 
@@ -147,7 +147,7 @@ url = s3.generate_presigned_url(
 # The client can PUT directly to this URL
 ```
 
-![The signer's IAM permission is embedded in the URL so a third party can access S3 directly with no credentials](/diagrams/dva-c02-w1-presigned-url.svg)
+![The signer's IAM permission is embedded in the URL so a third party can access S3 directly with no credentials](/diagrams/en/dva-c02-w1-presigned-url.svg)
 
 The key constraint: **a presigned URL's validity cannot exceed the validity of the issuer's credentials**. If credentials issued via an EC2 instance profile expire after 1 hour, then even with ExpiresIn=86400 (24 hours), the URL dies after 1 hour. A staple exam question.
 

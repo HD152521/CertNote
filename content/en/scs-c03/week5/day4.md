@@ -227,7 +227,7 @@ Key rotation means *renewing the key material used for encryption while keeping 
 
 Start with why rotation is needed. There are two reasons. One is **cryptographic**: the more data you encrypt with a single key, the more material there is for analysis, so periodically changing the key material is standard hygiene. The other is far more practical, **response to exposure**: if the key material leaked at some point, rotation draws a line saying "data created after this point is safe." The second reason is the core value of rotation, and it is also where rotation's limit comes from. **Rotation cannot rescue the past.**
 
-![Automatic rotation keeps one KMS key with the same ID, ARN and alias and adds new key material while old material still decrypts old data; manual rotation creates a new key, moves the alias to it and keeps the old key for decryption](/diagrams/scs-c03-w5-rotation-auto-vs-manual.svg)
+![Automatic rotation keeps one KMS key with the same ID, ARN and alias and adds new key material while old material still decrypts old data; manual rotation creates a new key, moves the alias to it and keeps the old key for decryption](/diagrams/en/scs-c03-w5-rotation-auto-vs-manual.svg)
 
 **Automatic key rotation**
 - Can be enabled on a customer managed key (`enable-key-rotation`). The default is *every year* (you can set the period between 90 and 2560 days if you want).
@@ -399,7 +399,7 @@ C) Rotation automatically re-encrypts existing data with the new key
 D) Asymmetric keys are also rotated automatically in the same way  
 
 **Answer: B**  
-Explanation: Automatic rotation transparently refreshes only the key material while the key identifier stays the same, so no application change is needed, and the old key material is retained so past data can still be decrypted. It does not re-encrypt existing data with the new key. Automatic rotation is not possible for asymmetric keys or BYOK.
+Explanation: Automatic rotation transparently refreshes only the key material while the key identifier stays the same, so no application change is needed, and the old key material is retained so past data can still be decrypted. It does not re-encrypt existing data with the new key. Automatic rotation is not possible for asymmetric keys or BYOK (although symmetric BYOK keys do support on-demand rotation).
 
 ---
 

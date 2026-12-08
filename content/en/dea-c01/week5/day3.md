@@ -165,7 +165,7 @@ C) Trigger each job individually with cron
 D) A single giant Lambda function  
 
 **Answer: A**  
-Explanation: Step Functions integrates natively with Glue/Lambda/SNS, expresses Choice (branching) and Retry/Catch (retries and error handling) declaratively, and is serverless, so the operational burden is low. MWAA has ongoing cost and heavy operations, cron has poor dependency and retry management, and a single giant Lambda has the 15-minute limit and visibility problems.
+Explanation: Step Functions integrates natively with Glue/Lambda/SNS, expresses Choice (branching) and Retry/Catch (retries and error handling) declaratively, and is serverless, so the operational burden is low. MWAA has ongoing cost and heavy operations, cron has poor dependency and retry management, and a single giant Lambda has the timeout limit (now 30 minutes; exams may still assume 15) and visibility problems.
 
 ---
 

@@ -19,14 +19,14 @@
 <line x1="270" y1="54" x2="370" y2="54" stroke="#8ddb8c" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a1)"/>
 <rect class="b1" x="372" y="34" width="110" height="40" rx="6"/>
 <text class="r" x="427" y="58">Quantity</text>
-<text class="lbl1" x="590" y="58">Full dependency — no problem</text>
+<text class="lbl1" x="520" y="58">Full dependency — no problem</text>
 
 <rect class="b2" x="60" y="104" width="210" height="40" rx="6"/>
 <text class="r" x="165" y="128">ProductNo (part of PK)</text>
 <line x1="270" y1="124" x2="370" y2="124" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#a2)"/>
 <rect class="b2" x="372" y="104" width="110" height="40" rx="6"/>
 <text class="r" x="427" y="128">ProductName</text>
-<text class="lbl2" x="600" y="128">Partial dependency → violates 2NF</text>
+<text class="lbl2" x="520" y="128">Partial dependency → violates 2NF</text>
 
 <rect class="b3" x="60" y="195" width="100" height="40" rx="6"/>
 <text class="r" x="110" y="219">EMPNO</text>
@@ -38,7 +38,7 @@
 <text class="r" x="479" y="219">DNAME, LOC</text>
 <path d="M110,193 C 110,166 479,166 479,193" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.4" fill="none" stroke-dasharray="4,3" marker-end="url(#a3)"/>
 <text class="m" x="294" y="173" text-anchor="middle">EMPNO → DEPTNO → DNAME, so EMPNO → DNAME</text>
-<text class="lbl3" x="650" y="219">Transitive dep. → violates 3NF</text>
+<text class="lbl3" x="562" y="219">Transitive dep. → violates 3NF</text>
 
 <defs>
 <marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#8ddb8c" fill-opacity=".8"/></marker>

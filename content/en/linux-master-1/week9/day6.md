@@ -223,6 +223,8 @@ mysql -u root -p < /backup/all.sql               # An --all-databases dump goes 
 
 ## Logs and Troubleshooting
 
+![A remote connection passes daemon, firewall 3306 and bind-address, then the user@host account and grants; failures show as Can't connect or Access denied](/diagrams/en/linux-master-1-w9-remote-db-gates.svg)
+
 - When the DB does not come up or you cannot connect, look at the **error log first**.
 - Paths differ by distribution and package, so it is more reliable to **check the setting value directly**.
 
@@ -301,7 +303,7 @@ mysql -u root -p webdb -e "SELECT * FROM members;"
 - If you do step 4's **"backup → DROP → restore"** by hand even once, the fact that a single dump has no `CREATE DATABASE` stays with you.
 - This feel turns directly into points in the practical exam's hands-on tasks.
 
-In the next session we wrap up with a comprehensive review that ties together this week's services (DNS, DHCP/NTP, Apache, Nginx, DB).
+This completes this week's network services (DNS, DHCP/NTP, Apache, Nginx, DB). Week 10 starts with mail services (MTA, MDA, MUA and SMTP, POP3, IMAP).
 
 ## 📖 Glossary
 

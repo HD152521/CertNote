@@ -15,7 +15,7 @@
 <text class="m" x="290" y="24" text-anchor="start">1:N</text>
 <text class="m" x="560" y="24" text-anchor="start">M:N</text>
 <text class="rowlbl" x="10" y="70" text-anchor="start">IE</text>
-<text class="rowlbl" x="10" y="150" text-anchor="start">Barker</text>
+<text class="rowlbl" x="10" y="118" text-anchor="start">Barker</text>
 
 <!-- IE row -->
 <g>

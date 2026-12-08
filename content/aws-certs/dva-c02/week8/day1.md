@@ -130,11 +130,11 @@ phases:
 
   post_build:
     commands:
-      - printf '[{"name":"app","imageUri":"%s"}]' $REPO_URI:$IMAGE_TAG > imagedefinitions.json
+      - printf '{"ImageURI":"%s"}' $REPO_URI:$IMAGE_TAG > imageDetail.json
 
 artifacts:
   files:
-    - imagedefinitions.json
+    - imageDetail.json
     - appspec.yml
     - taskdef.json
   discard-paths: yes
@@ -226,9 +226,9 @@ VPC 모드의 trade-off: 인터넷 outbound가 사라지므로 NAT Gateway나 VP
 
 LOCAL 모드는 다시 세 가지 하위 옵션이 있다.
 
-- `DOCKER_LAYER_CACHE`: Docker 이미지 빌드의 layer 캐시. `privileged: true` 필요.
-- `SOURCE_CACHE`: git 메타데이터 캐시. shallow clone 효과.
-- `CUSTOM_CACHE`: `cache.paths`에 지정한 경로.
+- `LOCAL_DOCKER_LAYER_CACHE`: Docker 이미지 빌드의 layer 캐시. `privileged: true` 필요.
+- `LOCAL_SOURCE_CACHE`: git 메타데이터 캐시. shallow clone 효과.
+- `LOCAL_CUSTOM_CACHE`: `cache.paths`에 지정한 경로.
 
 LOCAL 캐시는 "같은 빌드 호스트가 재할당될 때만" 작동하는데, CodeBuild는 빌드 종료 후 호스트를 일정 시간 warm pool에 유지하다 재사용한다. 즉 빌드가 자주 발생하는 프로젝트는 LOCAL 캐시 hit율이 높고, 한가한 프로젝트는 거의 매번 miss다. 24/7 production CI/CD에는 LOCAL이 충분하지만, 야간/주말에만 도는 빌드라면 S3 캐시가 더 안정적이다.
 

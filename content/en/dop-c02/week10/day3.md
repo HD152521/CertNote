@@ -53,7 +53,7 @@ Cold start analysis is core value. **init duration** metric quantifies how much 
 
 We've seen EMF before, but today we dig the most sophisticated part—**multiple dimension sets**. This is EMF's decisive advantage over PutMetricData.
 
-![An app writes one EMF JSON line to stdout; CloudWatch Logs receives that line and automatically extracts it into a CloudWatch metric with no separate API call](/diagrams/dop-c02-w10-emf-flow.svg)
+![An app writes one EMF JSON line to stdout; CloudWatch Logs receives that line and automatically extracts it into a CloudWatch metric with no separate API call](/diagrams/en/dop-c02-w10-emf-flow.svg)
 
 ```json
 {
@@ -137,7 +137,7 @@ Need per-UserId analysis? That's Logs Insights filter `user_id = "..."`, not met
 
 > ⚠️ **Trap**: Most subtle cardinality bomb: **putting error messages or URL paths as dimensions**. If dimension holds `/orders/{order_id}` with ID embedded, every order gets different path = infinite cardinality. Same if error messages contain timestamps/IDs—each message becomes unique dimension. Fix: **normalize before using as dimension**—convert `/orders/{id}` (placeholder substituting variables) to finite cardinality. Prometheus operates rule #1: "don't put IDs·emails·raw URLs in labels." Always ask: "do unique values in this dimension grow unbounded over time?"
 
-![Low-cardinality values stay metric dimensions, high-cardinality values such as UserId move to log fields, and URL paths are normalized first](/diagrams/dop-c02-w10-cardinality-dimension-vs-field.svg)
+![Low-cardinality values stay metric dimensions, high-cardinality values such as UserId move to log fields, and URL paths are normalized first](/diagrams/en/dop-c02-w10-cardinality-dimension-vs-field.svg)
 
 ## Cost vs Visibility — Observability's Root Trade-Off
 

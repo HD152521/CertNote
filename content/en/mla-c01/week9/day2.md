@@ -165,7 +165,7 @@ The core value of PrivateLink (interface endpoints) is "AWS service traffic neve
 └──────────────────────────────────────────────────────────┘
 ```
 
-![Training containers in private subnets reach AWS services through interface endpoints and an S3 gateway endpoint, with no internet gateway or NAT gateway.](/diagrams/mla-c01-w9-vpc-mode-traffic.svg)
+![Training containers in private subnets reach AWS services through interface endpoints and an S3 gateway endpoint, with no internet gateway or NAT gateway.](/diagrams/en/mla-c01-w9-vpc-mode-traffic.svg)
 
 The traffic to the interface endpoint is made by **private DNS**. The container calls `sagemaker.<region>.amazonaws.com` as usual, and the VPC's internal DNS resolves that name to the private IP of the endpoint ENI. If you leave private DNS off, the code tries to go out to a public IP and fails, so it's effectively a required setting.
 

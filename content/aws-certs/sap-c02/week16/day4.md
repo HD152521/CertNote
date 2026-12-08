@@ -76,7 +76,7 @@ SRE 원칙: 반복적·수작업·확장성 없는 운영 작업(**Toil**)을 �
 
 ![배포 전략별 트래픽 이동: Rolling은 인스턴스를 조금씩, Blue/Green은 한 번에, Canary는 소량 먼저, Linear는 같은 간격으로 늘린다](/diagrams/sap-c02-w16-deploy-strategies.svg)
 
-**CodeDeploy Lambda Canary**는 트래픽을 1%부터 점진 증가시키며 CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다. 핵심 함정은 **Canary·Blue/Green 동안 두 버전이 동시 동작**하므로 DB 스키마가 backward-compatible해야 한다는 것이다 — 컬럼을 삭제·이름변경하면 옛 버전이 깨진다. 그래서 "expand and contract" 패턴(먼저 컬럼 추가→양 버전 동작→나중에 옛 컬럼 제거)을 쓴다. "무중단 배포 + 즉시 롤백"은 Blue/Green, "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary다.
+**CodeDeploy Lambda Canary**는 일부 트래픽(사전 정의 구성은 10%)을 먼저 보내고 대기한 뒤 나머지를 한 번에 전환하며, 그동안 CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다. 핵심 함정은 **Canary·Blue/Green 동안 두 버전이 동시 동작**하므로 DB 스키마가 backward-compatible해야 한다는 것이다 — 컬럼을 삭제·이름변경하면 옛 버전이 깨진다. 그래서 "expand and contract" 패턴(먼저 컬럼 추가→양 버전 동작→나중에 옛 컬럼 제거)을 쓴다. "무중단 배포 + 즉시 롤백"은 Blue/Green, "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary다.
 
 ### IaC 도구
 
@@ -185,7 +185,7 @@ D) Step Functions로 트래픽 제어
 
 **정답: B**
 
-해설: CodeDeploy Lambda Canary는 트래픽을 1%→10%→100%(또는 Linear)로 점진 증가시키며 CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다 — Lambda Alias 가중치 전환을 자동 오케스트레이션한다. A(수동 Alias 조정)는 점진·자동 롤백을 사람이 해야 해 운영 부담이 크다. C·D는 트래픽 분기는 되지만 알람 연동 자동 롤백·점진 배포 자동화가 CodeDeploy만큼 매끄럽지 않다. 함정: "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary. 주의: Canary 중 두 버전 동시 동작이므로 backward-compatible해야 한다.
+해설: CodeDeploy Lambda Canary는 일부 트래픽을 먼저 보낸 뒤 나머지를 한 번에 전환하며(사전 정의는 10% 먼저, 1%부터 시작하려면 커스텀 배포 구성; 여러 단계로 늘리려면 Linear) CloudWatch 알람을 모니터링하다 알람 발생 시 자동 롤백한다 — Lambda Alias 가중치 전환을 자동 오케스트레이션한다. A(수동 Alias 조정)는 점진·자동 롤백을 사람이 해야 해 운영 부담이 크다. C·D는 트래픽 분기는 되지만 알람 연동 자동 롤백·점진 배포 자동화가 CodeDeploy만큼 매끄럽지 않다. 함정: "Lambda 점진 트래픽 + 자동 롤백"은 CodeDeploy Canary. 주의: Canary 중 두 버전 동시 동작이므로 backward-compatible해야 한다.
 
 ---
 

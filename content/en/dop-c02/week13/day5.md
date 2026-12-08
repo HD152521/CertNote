@@ -6,6 +6,8 @@ Today we re-weave the four days' core concepts and comprehensively check underst
 
 ## Four Axes Threading Through the Week
 
+![The four axes of Week 13: AZ failure response, Region failure response, DR recovery, and validation](/diagrams/en/dop-c02-w13-resilience-map.svg)
+
 ### Day 1 — Multi-AZ: Distributed Principles of Replication and Quorum
 
 Replication is **the RPO-latency trade-off between synchronous and asynchronous**, positioned on CAP/PACELC coordinates. RDS Multi-AZ uses **block-level physical synchronous replication** so Standby acts like a shadow disk—unable to serve reads—while Read Replica uses **logical asynchronous replication** able to serve reads from its own query engine — this physical/logical difference explains "why one can't read and the other can." Aurora internalizes replication to storage via **6-copy/3-AZ quorum (4/6 writes, 3/6 reads, AZ+1 fault model)** and "log is database" design, ahead of traditional DBs. RTO depends on "recovery candidates being hot and data copying not needed," and RDS Proxy hides failover from clients through connection pooling.

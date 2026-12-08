@@ -16,7 +16,7 @@ An EMR cluster is a collection of nodes (EC2 instances), each with a role.
 
 The key distinction: **Core nodes hold HDFS data, Task nodes only compute**. This difference directly affects cost strategy. Task nodes don't store data, so they can disappear without data loss. Therefore, **using spot instances on Task nodes is the safe standard pattern**. Conversely, if you put Core nodes on spot, node reclamation might lose HDFS blocks, requiring recalculation.
 
-![The Primary node coordinates the cluster; Core nodes hold HDFS storage and run compute; Task nodes only run compute and hold no data, which is why they are safe to run on Spot](/diagrams/dea-c01-w5-emr-node-roles.svg)
+![The Primary node coordinates the cluster; Core nodes hold HDFS storage and run compute; Task nodes only run compute and hold no data, which is why they are safe to run on Spot](/diagrams/en/dea-c01-w5-emr-node-roles.svg)
 
 > 💡 **Related Theory**: EMR's node distinction comes from Hadoop's **MapReduce architecture**. Hadoop originally followed the **data locality** principle: perform computation on nodes where data lives — "move compute to data." Moving massive data over the network costs far more than sending small code to where data resides. Core nodes handling both storage and compute trace this principle.
 

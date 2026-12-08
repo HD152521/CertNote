@@ -26,7 +26,7 @@ Storage Gateway ←────────────── CloudFront (CDN)
     OAC + VPC EP         Intelligent-Tiering
 ```
 
-![S3 sits at the center: Storage Gateway brings in on-premises data, CloudFront serves global users, and security and cost controls surround the data](/diagrams/saa-c03-w4-s3-hub-map.svg)
+![S3 sits at the center: Storage Gateway brings in on-premises data, CloudFront serves global users, and security and cost controls surround the data](/diagrams/en/saa-c03-w4-s3-hub-map.svg)
 
 Data flows around S3 at the center. On the left, on-premises Storage Gateway plays the hybrid-bridge role; on the right, CloudFront handles global distribution. Security and cost are the two core concerns wrapping around S3.
 

@@ -8,7 +8,7 @@ Today we organize Domain 2 into four axes - compute, data, events, and availabil
 
 The history of AWS compute is **a history of climbing the abstraction ladder one rung at a time**. It started in 2006 with EC2 (virtual machines) and evolved to Lambda (functions) in 2014 and Fargate (serverless containers) in 2017. Each stage reduced the "surface area the customer must manage" - with EC2 you handle the OS, patching, and scaling yourself, with Fargate only the container, and with Lambda only the code.
 
-![Compute decision flow: Lambda or Fargate if serverless fits, otherwise ECS or EKS for container orchestration, otherwise EC2](/diagrams/sap-c02-w16-compute-abstraction-ladder.svg)
+![Compute decision flow: Lambda or Fargate if serverless fits, otherwise ECS or EKS for container orchestration, otherwise EC2](/diagrams/en/sap-c02-w16-compute-abstraction-ladder.svg)
 
 ```
 Serverless possible? Yes → Lambda (events, short tasks) / Fargate (containers, long-running)
@@ -22,7 +22,7 @@ Lambda's cold start is a direct manifestation of **container initialization cost
 
 Choosing ECS vs EKS is a trade-off of **"standard lock-in vs operational simplicity."** EKS provides the Kubernetes API standard and gives multi-cloud portability (you can move to GKE or AKS), but it carries the control plane cost ($0.10/h) and K8s's own operational complexity (CNI, RBAC, Helm). ECS is AWS's proprietary orchestrator with a gentler learning curve and no cost, but it ties you to AWS. Pro exam signals: "existing K8s expertise, consistency with on-prem K8s" means EKS, and "AWS-only, simplicity first, small team" means ECS. For both, you can choose the data plane as Fargate (serverless) or EC2 (fine-grained control, GPU, Spot).
 
-> ⚠️ **Pitfall**: Lambda is not a cure-all. It has hard limits of **15-minute execution, 10GB memory cap, 10GB /tmp, 6MB payload (synchronous)/256KB (asynchronous)**. If you see "long-running batch, large-volume processing, state retention," the answer is Fargate, Batch, or Step Functions, not Lambda. Also, when Lambda connects to RDS through an ENI inside a VPC, it consumes ENIs in proportion to concurrency, so high concurrency + VPC Lambda leads to ENI/IP exhaustion (mitigated by Hyperplane ENIs, but connection pooling with RDS Proxy is the standard). "Lambda + RDS connection explosion" has RDS Proxy as the answer.
+> ⚠️ **Pitfall**: Lambda is not a cure-all. It has hard limits of **execution time limit (30 minutes in current official docs; exam questions may still assume 15 minutes), 10GB memory cap, 10GB /tmp, 6MB payload (synchronous)/1MB (asynchronous, formerly 256KB)**. If you see "long-running batch, large-volume processing, state retention," the answer is Fargate, Batch, or Step Functions, not Lambda. Also, when Lambda connects to RDS through an ENI inside a VPC, it consumes ENIs in proportion to concurrency, so high concurrency + VPC Lambda leads to ENI/IP exhaustion (mitigated by Hyperplane ENIs, but connection pooling with RDS Proxy is the standard). "Lambda + RDS connection explosion" has RDS Proxy as the answer.
 
 ## Data - Consistency Models and the CAP Theorem
 
@@ -85,14 +85,14 @@ The **US-EAST-1 major outage** of December 2021 exposed the risk of depending on
 
 Caching is a lever that improves availability, performance, and cost at the same time. **CloudFront** (edge CDN) caches static and dynamic content at edges near users to reduce origin load and latency, **ElastiCache** (Redis/Memcached) absorbs reads as an in-memory cache in front of the DB, and **DAX** is a microsecond cache dedicated to DynamoDB. The pitfall of caching is **cache invalidation** - as the joke about "one of the two hard problems in computer science" goes, it is the problem of updated data remaining stale in the cache. It is handled with TTL, write-through, and event-driven invalidation. "Protect a DB from read surges + microsecond latency + DynamoDB" is DAX, and "general-purpose DB read cache" is ElastiCache.
 
-![The failure isolation ladder: Multi-AZ isolates a data center, Multi-Region a Region outage, Multi-Account a compromise and its blast radius, with cost and complexity rising upward](/diagrams/sap-c02-w16-isolation-boundary-ladder.svg)
+![The failure isolation ladder: Multi-AZ isolates a data center, Multi-Region a Region outage, Multi-Account a compromise and its blast radius, with cost and complexity rising upward](/diagrams/en/sap-c02-w16-isolation-boundary-ladder.svg)
 
 ## Scenario Keyword → Answer Mapping
 
 | Keyword | Answer | One-line rationale |
 |--------|-----|-----------|
 | "Minimal operations, events, short tasks" | Lambda | Function units, zero idle cost |
-| "Serverless containers, long-running" | Fargate | No 15-minute limit |
+| "Serverless containers, long-running" | Fargate | No Lambda 30-minute limit (15 on older exam items) |
 | "Eliminate Lambda latency variability" | Provisioned Concurrency | microVM pre-warming |
 | "Lambda + RDS connection explosion" | RDS Proxy | Connection pooling |
 | "Long-running, complex workflow, error handling" | Step Functions | State machine |

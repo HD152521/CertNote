@@ -8,7 +8,7 @@ Today we examine why StackSets' two permission models both exist, how the Organi
 
 In distributed systems, fan-out means "propagating one source command to N targets simultaneously." Message queue pub/sub, Kubernetes DaemonSet, Ansible multi-host playbook all follow this pattern. StackSets is the same fan-out, but the difference is (1) targets are **AWS Accounts** (security boundaries), (2) you must pre-establish IAM trust relationships to each target, (3) policy is needed for how to handle partial failures. These three create all the complexity of StackSets.
 
-![A StackSet fans out to per-account, per-Region stack instances, with self-managed and service-managed permission models](/diagrams/dop-c02-w8-stacksets-structure.svg)
+![A StackSet fans out to per-account, per-Region stack instances, with self-managed and service-managed permission models](/diagrams/en/dop-c02-w8-stacksets-structure.svg)
 
 ```
 StackSet (defined in Administration account)
@@ -39,7 +39,7 @@ StackSets has Self-managed and Service-managed two permission models, where the 
 
 The chicken-and-egg of Self-managed: "Using StackSets to deploy IAM Roles to multiple accounts" is a first use case, but **you must pre-create IAM Roles in each account for that deployment**. Creating IAM Roles manually in 200 accounts defeats the purpose of using StackSets. So in reality, **Self-managed only makes sense in non-Organizations environments** (e.g., company policy forbids Organizations, multiple AWS accounts from acquisition).
 
-Service-managed resolves this contradiction through AWS Organizations' trust chain. When Organizations Management Account grants "StackSets Trusted Access," AWS automatically provisions `AWSCloudFormationStackSetExecutionRole` in all member accounts. Operators don't directly touch IAM trust relationships.
+Service-managed resolves this contradiction through AWS Organizations' trust chain. When Organizations Management Account grants "StackSets Trusted Access," StackSets automatically creates the roles it needs (default execution role `stacksets-exec-*`) in the target member accounts. Operators don't directly touch IAM trust relationships.
 
 ```bash
 # Once: Enable StackSets Trusted Access in Organizations
@@ -49,7 +49,7 @@ aws organizations enable-aws-service-access \
 # After that, all Service-managed StackSets auto-create IAM in member accounts
 ```
 
-> 🔍 **Deeper**: Service-managed auto IAM Roles are made via **Service-Linked Role (SLR)** mechanism, not `AWSReservedSSO_*` pattern. SLRs can't be deleted by users (service checks dependencies), permission changes are restricted too. It's a security advantage and a constraint simultaneously — attempts to arbitrarily modify auto-created roles are blocked, and to use custom roles you must switch to Self-managed. The trust origin starts at Organizations trust relationship (`organizations.amazonaws.com`), so assuming this role outside Org is impossible.
+> 🔍 **Deeper**: Service-managed uses two layers of roles. Each member account gets the **Service-Linked Role (SLR)** `AWSServiceRoleForCloudFormationStackSetsOrgMember`, which only the service principal `member.org.stacksets.cloudformation.amazonaws.com` can assume (the management account side is `AWSServiceRoleForCloudFormationStackSetsOrgAdmin`, principal `stacksets.cloudformation.amazonaws.com`). The stack resources themselves are created by the default execution role `stacksets-exec-*`, which has `AdministratorAccess`. To narrow it, specify a custom execution role through an execution role template.
 
 > ⚠️ **Pitfall**: In Self-managed, the Administration Role's trust policy has "Administration account ID" hardcoded, and Execution Role's trust policy has "only trust Administration account" hardcoded. The moment a company moves the Administration account itself via M&A, you must bulk-update all member accounts' Execution Role trusts — the biggest operational burden of Self-managed. Service-managed abstracts the trust chain via Organizations, so this problem doesn't exist.
 
@@ -82,23 +82,23 @@ aws cloudformation create-stack-instances \
   --regions ap-northeast-2 us-east-1 eu-west-1 \
   --operation-preferences '{
     "RegionConcurrencyType":"PARALLEL",
+    "ConcurrencyMode":"SOFT_FAILURE_TOLERANCE",
     "MaxConcurrentCount":20,
-    "MaxConcurrentPercentage":10,
-    "FailureToleranceCount":5,
-    "FailureTolerancePercentage":2
+    "FailureToleranceCount":5
   }'
 ```
 
 - **MaxConcurrentCount**: How many accounts to process simultaneously **within one region**. With 200 accounts, each target region independently processes 20 at a time (running regions in PARALLEL doesn't pool this count across regions).
-- **MaxConcurrentPercentage**: Specify as ratio (%). Takes precedence over Count if used.
+- **MaxConcurrentPercentage**: Specify as ratio (%). You can set either this or `MaxConcurrentCount`, not both.
 - **FailureToleranceCount**: Failure tolerance **within that region**. When a region exceeds this number, CloudFormation stops the operation in that region and **does not even attempt any subsequent region** — it isn't a count that accumulates across regions.
-- **FailureTolerancePercentage**: Tolerance as ratio, calculated per region.
+- **FailureTolerancePercentage**: Tolerance as ratio, calculated per region. You can set either this or `FailureToleranceCount`, not both.
+- **ConcurrencyMode**: Under the default `STRICT_FAILURE_TOLERANCE`, actual concurrency never exceeds `FailureToleranceCount + 1` (with the numbers above, at most 6, not 20). To run at the configured concurrency, specify `SOFT_FAILURE_TOLERANCE`.
 - **RegionConcurrencyType**: PARALLEL (all regions simultaneously) vs SEQUENTIAL (region by region).
 - **RegionOrder**: When SEQUENTIAL, specify region order explicitly.
 
-![Region A finishes within its failure budget; Region B exceeds its budget, so already-started instances still finish while only new ones stop; with SEQUENTIAL, the Regions queued after B are never attempted at all](/diagrams/dop-c02-w8-stacksets-operation-prefs.svg)
+![Region A finishes within its failure budget; Region B exceeds its budget, so already-started instances still finish while only new ones stop; with SEQUENTIAL, the Regions queued after B are never attempted at all](/diagrams/en/dop-c02-w8-stacksets-operation-prefs.svg)
 
-How to set these numbers? **Too high bursts CloudFormation API rate limits and Lambda concurrency,** **too low turns 1000-account deployment into days**. Practical guidelines:
+How to set these numbers? (The concurrency values in the table below assume `SOFT_FAILURE_TOLERANCE`.) **Too high bursts CloudFormation API rate limits and Lambda concurrency,** **too low turns 1000-account deployment into days**. Practical guidelines:
 
 | Environment Scale | MaxConcurrentCount | FailureTolerance | Region Strategy |
 |---|---|---|---|
@@ -109,7 +109,7 @@ How to set these numbers? **Too high bursts CloudFormation API rate limits and L
 
 > 🎯 **Scenario**: "Deploy security baseline to 500 accounts: fail immediately on first 5, then tolerate 1% failure." — Answer is two-stage deployment: Stage 1 canary 5 accounts with FailureToleranceCount=0 (immediate stop at even one failure), Stage 2 remaining 495 with FailureTolerancePercentage=1. CFN StackSets has no built-in canary stage, so you call create-stack-instances twice to construct it yourself.
 
-> 🔍 **Deeper**: When failure within a region reaches FailureToleranceCount, **Stack Instances already in progress continue to completion**. That is, even if the 5th failure occurs in "20 concurrent + 5 tolerance," the running 15 don't stop. Only new Instances stop starting, and any region not yet attempted is skipped too. So actual final failures can exceed FailureToleranceCount. Operators must track operation status via SNS alerts and if needed call stop-stack-set-operation to force-stop.
+> 🔍 **Deeper**: When failures within a region exceed FailureToleranceCount, **Stack Instances already in progress continue to completion**. That is, if you run "20 concurrent + 5 tolerance" under `SOFT_FAILURE_TOLERANCE` and a 6th failure occurs, the others already in progress don't stop. Only new Instances stop starting, and any region not yet attempted is skipped too. So actual final failures can exceed FailureToleranceCount. Operators must track operation status via SNS alerts and if needed call stop-stack-set-operation to force-stop.
 
 ## AccountFilterType — Four Set Operations
 
@@ -184,7 +184,7 @@ Control Tower internally uses StackSets, resulting in `AWSControlTower*` prefixe
 # Trigger
 aws cloudformation detect-stack-set-drift \
   --stack-set-name BaselineGuardrails \
-  --operation-preferences MaxConcurrentCount=10
+  --operation-preferences MaxConcurrentCount=10,ConcurrencyMode=SOFT_FAILURE_TOLERANCE
 
 # Track operation status
 aws cloudformation describe-stack-set-operation \
@@ -220,7 +220,7 @@ D) Pre-create an IAM role in each account and then invoke it stage by stage
 
 **Answer: B**
 
-Explanation: With service-managed, AWS automatically provisions the execution role (service-linked role) in member accounts through Org trusted access. When AutoDeployment Enabled is on, all stack instances are created automatically the moment a new account joins the OU. Self-managed (A, D) requires IAM roles in advance, which is a chicken-and-egg problem. Invoking Lambda directly (C) means you must implement idempotency, failure handling, and concurrency policy yourself, which is inefficient.
+Explanation: With service-managed, StackSets automatically creates the roles it needs (a service-linked role and the `stacksets-exec-*` execution role) in member accounts through Org trusted access. When AutoDeployment Enabled is on, all stack instances are created automatically the moment a new account joins the OU. Self-managed (A, D) requires IAM roles in advance, which is a chicken-and-egg problem. Invoking Lambda directly (C) means you must implement idempotency, failure handling, and concurrency policy yourself, which is inefficient.
 
 ---
 

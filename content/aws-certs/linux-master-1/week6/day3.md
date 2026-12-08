@@ -37,6 +37,8 @@ telinit 5            # init과 동일하게 런레벨 전환
 
 ## systemd의 등장과 target
 
+![SysV 런레벨 0~6 과 systemd target 의 대응](/diagrams/linux-master-1-w6-runlevel-targets.svg)
+
 - systemd는 init의 한계(**순차적 느린 부팅, 의존성 관리 부족**)를 극복하려 등장했다.
 - 특징: 서비스를 **병렬로** 띄우고, 의존성을 명시적으로 관리하며, 모든 것을 **unit**이라는 단위로 통일했다.
 - 채택 배포판: RHEL 7+, CentOS 7+, Ubuntu 16.04+, Fedora 등 현대 배포판 전부.

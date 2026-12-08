@@ -99,16 +99,16 @@ cdk bootstrap aws://111111111111/ap-northeast-2
 이 구조의 핵심은 **권한 분리**다. CFN 실행 역할(`cfn-exec-role`)이 가장 강력한 권한(AdministratorAccess 기본)을 갖지만, 그 역할은 CloudFormation 서비스만 가정할 수 있다. 사람이나 파이프라인이 가정하는 deploy role은 더 좁은 권한만 가져서 직접 자원을 만들 수 없고 CloudFormation을 통해서만 작업한다.
 
 ```bash
-# 크로스 계정: Tooling이 Dev/Prod를 신뢰하도록 bootstrap
+# 크로스 계정: Dev/Prod가 Tooling을 신뢰하도록 bootstrap
 cdk bootstrap aws://DEV-ACCT/ap-northeast-2 \
   --trust TOOLING-ACCT \
   --trust-for-lookup TOOLING-ACCT \
   --cloudformation-execution-policies arn:aws:iam::aws:policy/AdministratorAccess
 ```
 
-`--trust TOOLING-ACCT`는 Dev 계정의 deploy role이 Tooling 계정의 ID도 가정할 수 있게 trust policy를 설정한다. 이게 CDK Pipelines가 한 Tooling 계정에서 여러 환경 계정에 배포할 수 있는 기반이다.
+`--trust TOOLING-ACCT`는 Dev 계정의 deploy role(과 publishing role) 신뢰 정책에 Tooling 계정을 넣어, Tooling 계정의 주체가 이 역할을 assume할 수 있게 한다. 신뢰 방향은 "Dev가 Tooling을 신뢰"다. 이게 CDK Pipelines가 한 Tooling 계정에서 여러 환경 계정에 배포할 수 있는 기반이다.
 
-> bootstrap은 버전이 있다 — `CdkBootstrap`이라는 SSM Parameter에 현재 버전 번호가 저장되고, `cdk deploy` 시 CDK CLI가 이 버전을 확인해 호환성을 검사한다. 오래된 bootstrap을 사용하면 새 CDK 기능(예: Asset Bucket의 KMS 암호화 강화) 사용 불가. AWS는 정기적으로 bootstrap 버전을 업데이트하므로 운영 표준에 "분기마다 cdk bootstrap 재실행"을 포함하는 게 권장된다.
+> bootstrap은 버전이 있다 — SSM Parameter `/cdk-bootstrap/hnb659fds/version`(`hnb659fds`는 기본 qualifier)에 현재 버전 번호가 저장되고, `cdk deploy` 시 CDK CLI가 이 버전을 확인해 호환성을 검사한다. 오래된 bootstrap을 사용하면 새 CDK 기능(예: Asset Bucket의 KMS 암호화 강화) 사용 불가. AWS는 정기적으로 bootstrap 버전을 업데이트하므로 운영 표준에 "분기마다 cdk bootstrap 재실행"을 포함하는 게 권장된다.
 
 > ⚠️ **함정**: bootstrap의 cfn-exec-role이 기본 AdministratorAccess라는 게 보안 관점에서 자주 지적된다. prod 환경에는 `--cloudformation-execution-policies`로 더 제한된 정책(예: 회사 표준 PowerUser + 명시적 deny)을 지정해야 한다. 그렇지 않으면 CDK 코드의 어떤 변경도 prod에 전권으로 배포될 수 있어 변경 통제가 무력화된다.
 

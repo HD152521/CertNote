@@ -38,7 +38,7 @@ API Gateway WebSocket API implements this protocol as a fully managed service. T
 
 Every WebSocket API event is handled by three system routes plus user-defined routes.
 
-![What the $connect route, message routes, $disconnect route and Lambda do in the connect, message and disconnect phases of a WebSocket API](/diagrams/dva-c02-w4-websocket-lifecycle.svg)
+![What the $connect route, message routes, $disconnect route and Lambda do in the connect, message and disconnect phases of a WebSocket API](/diagrams/en/dva-c02-w4-websocket-lifecycle.svg)
 
 ```
 Connection establishment:
@@ -484,7 +484,7 @@ C) It falls back to the `$default` route
 D) The connection is established but `$disconnect` is called immediately  
 
 **Answer: B**  
-If the `$connect` Lambda returns a 4XX or 5XX, the WebSocket handshake is rejected. The connection itself is not established. You can use this to implement authentication logic in `$connect` — for example, receiving a JWT token as a query parameter, validating it, and returning 403 if it's invalid.
+Explanation: If the `$connect` Lambda returns a 4XX or 5XX, the WebSocket handshake is rejected. The connection itself is not established. You can use this to implement authentication logic in `$connect` — for example, receiving a JWT token as a query parameter, validating it, and returning 403 if it's invalid.
 
 ---
 
@@ -497,7 +497,7 @@ C) Manually trigger the `$disconnect` route
 D) Ask API Gateway to renew the connectionId  
 
 **Answer: B**  
-A `GoneException` (HTTP 410) means the WebSocket connection for that connectionId has been permanently severed. Since a connectionId is not reused, retrying is meaningless. You must immediately delete that connectionId from DynamoDB so that no unnecessary API calls occur in future broadcasts.
+Explanation: A `GoneException` (HTTP 410) means the WebSocket connection for that connectionId has been permanently severed. Since a connectionId is not reused, retrying is meaningless. You must immediately delete that connectionId from DynamoDB so that no unnecessary API calls occur in future broadcasts.
 
 ---
 
@@ -510,7 +510,7 @@ C) It's an IAM permission problem. Add permissions to the Lambda execution role
 D) HTTP API doesn't support Lambda Proxy integration  
 
 **Answer: B**  
-HTTP API uses Payload Format Version 2.0 by default. v2.0 uses `requestContext.http.method` instead of `httpMethod` and includes new fields like `routeKey`. Changing the integration setting to `payloadFormatVersion: "1.0"` makes it identical to the existing REST API event structure.
+Explanation: HTTP API uses Payload Format Version 2.0 by default. v2.0 uses `requestContext.http.method` instead of `httpMethod` and includes new fields like `routeKey`. Changing the integration setting to `payloadFormatVersion: "1.0"` makes it identical to the existing REST API event structure.
 
 ---
 
@@ -523,7 +523,7 @@ C) Allow Auth0's IP via a Resource Policy on the REST API
 D) External JWT validation is impossible without a Lambda Authorizer  
 
 **Answer: B**  
-HTTP API's JWT Authorizer supports any provider that follows the OIDC standard. For Auth0, specifying `issuer: "https://{your-domain}.auth0.com/"` and `audience: ["{your-api-identifier}"]` enables JWT validation with no Lambda code. REST API's Cognito User Pool Authorizer supports only Cognito.
+Explanation: HTTP API's JWT Authorizer supports any provider that follows the OIDC standard. For Auth0, specifying `issuer: "https://{your-domain}.auth0.com/"` and `audience: ["{your-api-identifier}"]` enables JWT validation with no Lambda code. REST API's Cognito User Pool Authorizer supports only Cognito.
 
 ---
 
@@ -536,7 +536,7 @@ C) Lambda Response Streaming + Function URL (SSE pattern)
 D) SQS + client polling  
 
 **Answer: C**  
-For server → client one-way streaming, the SSE pattern is simpler than WebSocket. Leveraging Lambda's Response Streaming, you can stream real-time data in `text/event-stream` format combined with a Function URL. WebSocket is for when bidirectional communication is needed, and it brings additional complexity such as managing a DynamoDB connection registry.
+Explanation: For server → client one-way streaming, the SSE pattern is simpler than WebSocket. Leveraging Lambda's Response Streaming, you can stream real-time data in `text/event-stream` format combined with a Function URL. WebSocket is for when bidirectional communication is needed, and it brings additional complexity such as managing a DynamoDB connection registry.
 
 ---
 
@@ -549,7 +549,7 @@ C) HTTP API caches via CloudFront, so the actual number of API calls is lower
 D) HTTP API processes only a subset of requests through sampling  
 
 **Answer: B**  
-HTTP API's low cost and low latency stem from its simplified processing pipeline. HTTP API doesn't include the middleware layers REST API supports — VTL mapping, response caching, usage plan evaluation, Gateway Response customization, X-Ray integration, and so on. It's a trade-off that improved speed and cost by cutting features.
+Explanation: HTTP API's low cost and low latency stem from its simplified processing pipeline. HTTP API doesn't include the middleware layers REST API supports — VTL mapping, response caching, usage plan evaluation, Gateway Response customization, X-Ray integration, and so on. It's a trade-off that improved speed and cost by cutting features.
 
 ---
 
@@ -562,4 +562,4 @@ C) Idle Timeout 30 min, Max Duration 24 hours → the connection is maintained
 D) Idle Timeout 10 min, Max Duration 2 hours → connection forcibly terminated, $disconnect not guaranteed to run  
 
 **Answer: D**  
-The Idle Timeout is 10 minutes (when there are no messages or pings), and the Maximum Connection Duration is 2 hours. When these limits are exceeded, the connection is forcibly terminated, and execution of the `$disconnect` route is **not guaranteed**. Therefore you must set a DynamoDB TTL aligned with the maximum connection duration to automatically clean up stale connections from abnormal terminations.
+Explanation: The Idle Timeout is 10 minutes (when there are no messages or pings), and the Maximum Connection Duration is 2 hours. When these limits are exceeded, the connection is forcibly terminated, and execution of the `$disconnect` route is **not guaranteed**. Therefore you must set a DynamoDB TTL aligned with the maximum connection duration to automatically clean up stale connections from abnormal terminations.

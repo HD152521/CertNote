@@ -97,6 +97,8 @@ $ uname -r
 
 ## 사용자 모드와 커널 모드: 시스템 콜이 지나는 문
 
+![cat 명령이 시스템 콜을 거쳐 커널 모드로 넘어가 하드웨어에 닿는 흐름](/diagrams/linux-master-2-w1-syscall-path.svg)
+
 "위층은 아래층에 직접 손대지 못한다"는 규칙은 약속이 아니라 **CPU가 강제하는 구분**이다.
 
 | 구분 | 사용자 모드(user mode) | 커널 모드(kernel mode) |

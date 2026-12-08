@@ -37,6 +37,8 @@ SCOTT            3000
 | WHERE clause | Nested subquery | A shape that fits the operator | `SAL > (SELECT ...)` |
 | HAVING clause | Nested subquery | A shape that fits the operator | `HAVING AVG(SAL) > (SELECT ...)` |
 
+![A subquery is called scalar in SELECT, an inline view in FROM, and nested in WHERE or HAVING](/diagrams/en/sqld-w5-subquery-positions.svg)
+
 Put it in the SELECT clause and every row gets the same value; put it in the FROM clause and its result is used like a table. Put it in the HAVING clause and you can compare each group against an overall value. Here we find departments whose average is higher than the overall average salary (2073.21…).
 
 ```sql
@@ -102,6 +104,8 @@ ORA-01427: single-row subquery returns more than one row
 ### ANY and ALL
 
 `ANY` is true if **at least one** value in the list satisfies the condition, and `ALL` is true only if **all** of them do. The salaries in department 30 are 950, 1250, 1250, 1500, 1600, and 2850.
+
+![On a number line of subquery results, > ANY compares against the smallest value and > ALL against the largest](/diagrams/en/sqld-w5-any-all.svg)
 
 ```sql
 SELECT ENAME, SAL FROM EMP WHERE SAL > ALL (SELECT SAL FROM EMP WHERE DEPTNO = 30) ORDER BY SAL DESC, ENAME;

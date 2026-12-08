@@ -239,7 +239,7 @@ SpotAllocationStrategy 4종 — `lowest-price`는 가장 싼 풀에서 가져오
 
 | 종류 | 배치 | 적합 워크로드 |
 |------|------|----------------|
-| Cluster | 같은 AZ·같은 rack | HPC, 저지연 (NIC 25/100/400Gbps EFA) |
+| Cluster | 같은 AZ의 고대역폭 네트워크 구간 | HPC, 저지연 (NIC 25/100/400Gbps EFA) |
 | Spread | 다른 rack | 격리, 7개/AZ 제한 |
 | Partition | 7개 partition까지 | HDFS, Cassandra, Kafka |
 
@@ -315,7 +315,7 @@ C) Partition Placement Group
 D) Multi-AZ ASG
 
 **정답: B**
-해설: 같은 AZ·같은 rack에 묶어 latency 최소화. EFA(Elastic Fabric Adapter)는 OS bypass로 RDMA 수준의 통신 가능. 400Gbps NIC. 단 같은 AZ라 가용성은 떨어짐(HPC는 보통 stateless·재실행 가능). Trade-off: Spread는 격리·가용성을 위해 7개/AZ 제한, Partition은 HDFS·Cassandra처럼 rack-aware 분산 시스템용.
+해설: 같은 AZ의 같은 고대역폭 네트워크 구간에 모아 latency 최소화(단일 랙에 국한되지는 않는다). EFA(Elastic Fabric Adapter)는 OS bypass로 RDMA 수준의 통신 가능. 400Gbps NIC. 단 같은 AZ라 가용성은 떨어짐(HPC는 보통 stateless·재실행 가능). Trade-off: Spread는 격리·가용성을 위해 7개/AZ 제한, Partition은 HDFS·Cassandra처럼 rack-aware 분산 시스템용.
 
 ---
 

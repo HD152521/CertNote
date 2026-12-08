@@ -11,7 +11,7 @@ There are patterns in how distractors are designed in a multiple-choice exam. Ty
 ## Exam-Day Strategy
 
 
-![The three-pass exam strategy: answer what you know and mark the rest, eliminate options on marked questions, then fill blanks and change answers only with clear grounds](/diagrams/sap-c02-w16-exam-three-pass.svg)
+![The three-pass exam strategy: answer what you know and mark the rest, eliminate options on marked questions, then fill blanks and change answers only with clear grounds](/diagrams/en/sap-c02-w16-exam-three-pass.svg)
 
 ### The Week Before the Exam
 

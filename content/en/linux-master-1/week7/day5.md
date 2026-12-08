@@ -10,13 +10,15 @@
 
 ## Backup — tar·dump·restore·rsync·dd·cpio
 
+![Week 7 map: low and high level tool pairs and the levels backup tools work on](/diagrams/en/linux-master-1-w7-week-map.svg)
+
 - Backup means making copies to guard against data loss.
 - **Each tool has a different operating layer and purpose** — this layer is the criterion for choosing a tool.
 
 ```bash
 tar -czvf backup.tar.gz /home/user      # a directory into a compressed archive (most common)
 tar -xzvf backup.tar.gz                  # restore (extract)
-rsync -av /src/ /backup/                 # incremental sync (changed parts only)
+rsync -av /src/ /backup/                 # incremental sync (changed files only)
 rsync -avz /src/ user@host:/backup/      # compressed transfer to a remote host (z)
 dd if=/dev/sda of=/backup/disk.img       # clone a disk whole, block by block
 dump -0u -f /backup/full.dump /dev/sda1  # file system level 0 (full) backup
@@ -34,7 +36,7 @@ find /home | cpio -ov > backup.cpio      # archive combined with find
 
 > 💡 **Concept**: Backup tools must be understood by **operating layer**. `tar`/`rsync`/`cpio` work at the **file level**, picking files and directories to back up. `dump`/`restore` work at the **file system level** and support levels (0 = full, 1 to 9 = incremental). `dd` works at the lowest **block (device) level**, cloning the disk bit for bit including free space — which is why it is used for whole-disk images and cloning boot disks. A different layer means a different use.
 
-The strength of `rsync` is **incremental transfer**. The first time it copies everything, but from then on it transfers only changed files and changed blocks, saving a great deal of time and bandwidth. `-a` (archive, preserves permissions, timestamps, links), `-v` (verbose), `-z` (compress during transfer), and `--delete` (also delete from the backup the files that no longer exist in the source) are the key options. It is the de facto standard for remote backup. Be careful: a trailing slash on a path (`/src/`) means "the contents inside the directory", which changes the result.
+The strength of `rsync` is **incremental transfer**. The first time it copies everything, but from then on it transfers only changed files, saving a great deal of time and bandwidth. Over the network it also sends only the differing blocks within a changed file (delta transfer), but copies between two local paths default to `--whole-file` and copy each changed file whole. `-a` (archive, preserves permissions, timestamps, links), `-v` (verbose), `-z` (compress during transfer), and `--delete` (also delete from the backup the files that no longer exist in the source) are the key options. It is the de facto standard for remote backup. Be careful: a trailing slash on a path (`/src/`) means "the contents inside the directory", which changes the result.
 
 > ⚠️ **Trap**: `dd` is as dangerous as it is powerful. If you swap `if` (input file) and `of` (output file), it overwrites the disk you meant to back up with an empty image and destroys the data entirely — hence the nickname "data destroyer". Also, `dump` is specialized for ext2/3/4 and cannot be used on xfs and others (for xfs, use `xfsdump`). Each tool supports different file systems.
 

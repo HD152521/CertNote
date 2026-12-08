@@ -35,12 +35,12 @@ We place this week's concepts into a single hypothetical pipeline.
    │
    ▼ (Day 1 Speed Layer)
 [Managed Flink]  Event time + Watermark + Tumbling window
-   │  Exactly-once processing via checkpoints
-   ├─→ OpenSearch (real-time dashboard)
-   └─→ Failed records → (Day 2) SQS DLQ / OnFailure destination
+   │  Exactly-once state via checkpoints
+   ├─→ OpenSearch (dashboard, at-least-once, idempotent by doc ID)
+   └─→ Failed records → split in app code (side output) → (Day 2) SQS DLQ
 ```
 
-![One pipeline from RDS through DMS and Kinesis, splitting into a Firehose-to-S3 batch path and a Flink real-time path](/diagrams/dea-c01-w3-ingestion-pipeline.svg)
+![One pipeline from RDS through DMS and Kinesis, splitting into a Firehose-to-S3 batch path and a Flink real-time path](/diagrams/en/dea-c01-w3-ingestion-pipeline.svg)
 
 All of this week is in this picture. DMS captures the operational DB's changes without downtime (Day 3), Kinesis receives them while guaranteeing order (Day 2), and one side loads into S3 (batch) while the other aggregates in real time with Flink (Day 1) — a typical Lambda architecture (Day 4). Processing failures are isolated into a DLQ (Day 2), and the components are loosely coupled through streams and queues (Day 4).
 

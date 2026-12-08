@@ -81,7 +81,7 @@ There's implicit math at work when choosing deployment strategies.
 
 Auto-rollback looks like the simple concept of "undo if deployment fails," but three independent mechanisms actually exist.
 
-![The three automatic rollback triggers and what each rolls back to](/diagrams/dop-c02-w4-rollback-triggers.svg)
+![The three automatic rollback triggers and what each rolls back to](/diagrams/en/dop-c02-w4-rollback-triggers.svg)
 
 ### Mechanism 1: Deployment Itself Fails (Deployment Failure)
 

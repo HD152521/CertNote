@@ -24,6 +24,8 @@ SNS Topic → AWS Chatbot Channel Configuration → Slack/Teams channel
               └─ IAM Role (permissions used when running @aws commands in Slack)
 ```
 
+![SNS notifications reach Slack through AWS Chatbot, and channel commands are limited to the intersection of the IAM role and guardrails](/diagrams/en/dop-c02-w12-chatbot-architecture.svg)
+
 There are three components. **(1) SNS topic subscription** - Chatbot receives notifications thrown to SNS by CloudWatch Alarms, EventBridge, and CodeStar Notifications and renders them as cards in the channel. **(2) Slack/Teams workspace OAuth authorization** - the permission for Chatbot to post to that channel. **(3) IAM Role** - the role Chatbot assumes when running an `@aws ...` command in the channel; the permissions of this role set the upper bound of commands.
 
 ```bash
@@ -45,16 +47,20 @@ Being able to run AWS commands directly from Slack is the double-edged sword of 
 
 Because commands are visible to every channel member, **auditing is automatic** and peer review happens on the spot, but at the same time there is a risk that someone accidentally types `@aws ec2 terminate-instances`.
 
-> ⚠️ **Trap**: The actual permissions of a Chatbot command are determined by **the intersection of two IAM layers** - the IAM Role of the channel configuration and the additionally configured **Guardrail Policy** (channel guardrails). A guardrail works as an explicit Deny, so however broad the IAM Role is, it cannot do what the guardrail blocks. So the standard is "keep the Role broad for operational convenience and Deny only the dangerous actions with the Guardrail." A common mistake is trying to narrow only the Role and blocking even the read permissions operations need, or conversely trusting only the Role without a Guardrail and leaving dangerous commands open.
+> ⚠️ **Trap**: The actual permissions of a Chatbot command are determined by **the intersection of two IAM layers** - the IAM Role of the channel configuration and the additionally configured **Guardrail Policy** (channel guardrails). A guardrail grants nothing and only sets an upper bound, so however broad the IAM Role is, it cannot do what the guardrail does not allow (including anything it explicitly denies). So the standard is "keep the Role broad for operational convenience and Deny only the dangerous actions with the Guardrail." A common mistake is trying to narrow only the Role and blocking even the read permissions operations need, or conversely trusting only the Role without a Guardrail and leaving dangerous commands open.
 
 ## Guardrail Policy - Keeping Anyone from Deleting prod from Slack
 
-A chat window is a space where typos and impulses become dangerous. A **Guardrail Policy** is an explicit Deny policy placed on a Chatbot channel that seals off dangerous commands regardless of the IAM Role's permissions.
+A chat window is a space where typos and impulses become dangerous. A **Guardrail Policy** is a policy that sets the upper bound of permissions usable in a Chatbot channel, sealing off dangerous commands even when the IAM Role is broad. Effective permissions are the intersection with the role, so a policy containing only Deny would block every command. That is why you define the allowed scope (Allow) and then Deny the dangerous actions on top of it.
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [{
+    "Effect": "Allow",
+    "Action": "*",
+    "Resource": "*"
+  }, {
     "Effect": "Deny",
     "Action": [
       "ec2:TerminateInstances", "ec2:Delete*",
@@ -68,7 +74,7 @@ A chat window is a space where typos and impulses become dangerous. A **Guardrai
 
 The design principle is **reads are free, writes go through the pipeline.** Commands issued directly in Slack are limited to diagnostics (describe, list, get), and actual changes (deployments, deletions, configuration changes) go through CodePipeline with an approval gate or an SSM Automation Runbook. This is the ChatOps version of the Day 3 principle "put irreversible actions behind a gate," minimizing the blast radius of irreversible actions that humans perform directly.
 
-> The Guardrail Policy makes use of AWS IAM's **explicit Deny wins** (explicit deny always wins) evaluation model. IAM permission evaluation works as "if there is even one explicit Deny, deny unconditionally; if there is none, look for an explicit Allow; if there is none of that either, implicit deny." Thanks to this structure, a Guardrail's Deny takes precedence over any Allow above it - exactly the same mechanism as the guardrails that an Organizations **SCP** (Service Control Policy) places over an entire account. In both cases the key is that they "define a permission ceiling rather than grant permissions." That is, a Guardrail does not allow anything; it is a form of **permissions boundary** that defines what must never be allowed.
+> A Deny inside a Guardrail Policy follows AWS IAM's **explicit Deny wins** (explicit deny always wins) evaluation model. IAM permission evaluation works as "if there is even one explicit Deny, deny unconditionally; if there is none, look for an explicit Allow; if there is none of that either, implicit deny." Thanks to this structure, a Guardrail's Deny takes precedence over any Allow above it - exactly the same mechanism as the guardrails that an Organizations **SCP** (Service Control Policy) places over an entire account. In both cases the key is that they "define a permission ceiling rather than grant permissions." That is, a Guardrail grants nothing by itself; it is a form of **permissions boundary** under which anything outside the guardrail is refused even if the role allows it.
 
 ## CodeStar Notifications - The Standard Path for Pipeline Notifications
 
@@ -165,7 +171,7 @@ This elevates a notification from "conveying information" to "prompting the next
 
 ## Wrapping Up
 
-Today's picture has five parts. First, **ChatOps gathers commands, notifications, discussion, and documentation in one channel to create a single source of truth**, serializing shared awareness among responders and reducing coordination cost and context switching (GitHub Hubot as the origin, the shared-log philosophy of distributed consensus). Second, **AWS Chatbot is the SNS-to-channel bridge**, and command permissions are determined by the intersection of the IAM Role and the Guardrail Policy (explicit Deny wins), so "reads are free, writes go through the pipeline" is the standard. Third, **CodeStar Notifications is the standard path for Pipeline/Build/Deploy notifications** (no excessive glue code needed). Fourth, **Incident Manager codifies ICS (the Incident Command System)** to automate emergency response with Response Plan, Engagement, Escalation, Timeline, and PIR, and external SaaS is integrated via SNS/API Destination. Fifth, **blameless postmortems** are the core of a safety culture (the Swiss Cheese Model, Just Culture), converting the data tools gather into learning and reducing long-term MTTR.
+Today's picture has five parts. First, **ChatOps gathers commands, notifications, discussion, and documentation in one channel to create a single source of truth**, serializing shared awareness among responders and reducing coordination cost and context switching (GitHub Hubot as the origin, the shared-log philosophy of distributed consensus). Second, **AWS Chatbot is the SNS-to-channel bridge**, and command permissions are determined by the intersection of the IAM Role and the Guardrail Policy (an upper bound on permissions), so "reads are free, writes go through the pipeline" is the standard. Third, **CodeStar Notifications is the standard path for Pipeline/Build/Deploy notifications** (no excessive glue code needed). Fourth, **Incident Manager codifies ICS (the Incident Command System)** to automate emergency response with Response Plan, Engagement, Escalation, Timeline, and PIR, and external SaaS is integrated via SNS/API Destination. Fifth, **blameless postmortems** are the core of a safety culture (the Swiss Cheese Model, Just Culture), converting the data tools gather into learning and reducing long-term MTTR.
 
 In the next article, we tie together all of Week 12 - EventBridge, SSM Automation, auto-healing, ChatOps, and Incident Manager - into a single incident automation pipeline and do an integrated review with a real-world scenario.
 
@@ -201,7 +207,7 @@ D) Disable command execution and only receive notifications
 
 **Answer: B**
 
-Explanation: The actual permissions of a Chatbot command are the intersection of the IAM Role and the Guardrail Policy. A Guardrail works as an explicit Deny (IAM's explicit-deny-always-wins evaluation model), so however broad the Role is, it cannot do what the guardrail blocks. So "keep the Role broad for operational convenience and Deny only dangerous actions with the Guardrail" is the standard, and it is the same permission ceiling mechanism as Organizations SCPs. Narrowing the Role to read-only (A) loses even the permissions operations need, and disabling commands (D) throws away the ChatOps benefits. Making the channel private (C) is unrelated to permissions.
+Explanation: The actual permissions of a Chatbot command are the intersection of the IAM Role and the Guardrail Policy. A Guardrail is an upper bound, and an explicit Deny inside it always wins, so however broad the Role is, it cannot do what the guardrail blocks. So "keep the Role broad for operational convenience and Deny only dangerous actions with the Guardrail" is the standard, and it is the same permission ceiling mechanism as Organizations SCPs. Narrowing the Role to read-only (A) loses even the permissions operations need, and disabling commands (D) throws away the ChatOps benefits. Making the channel private (C) is unrelated to permissions.
 
 ---
 

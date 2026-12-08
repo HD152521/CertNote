@@ -165,7 +165,7 @@ C) cron으로 각 작업 개별 트리거
 D) 단일 거대 Lambda 함수  
 
 **정답: A**  
-해설: Step Functions는 Glue/Lambda/SNS와 네이티브 통합되고 Choice(분기), Retry/Catch(재시도·에러 처리)를 선언적으로 표현하며 서버리스라 운영 부담이 적다. MWAA는 상시 비용·운영이 크고, cron은 의존성·재시도 관리가 빈약하며, 단일 거대 Lambda는 15분 한계와 가시성 문제가 있다.
+해설: Step Functions는 Glue/Lambda/SNS와 네이티브 통합되고 Choice(분기), Retry/Catch(재시도·에러 처리)를 선언적으로 표현하며 서버리스라 운영 부담이 적다. MWAA는 상시 비용·운영이 크고, cron은 의존성·재시도 관리가 빈약하며, 단일 거대 Lambda는 실행 시간 한계(현재 30분, 시험은 15분 기준일 수 있음)와 가시성 문제가 있다.
 
 ---
 

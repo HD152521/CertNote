@@ -99,6 +99,8 @@ ls -a /etc/skel
 
 ## Reading Order
 
+![Startup file order for login and non-login shells](/diagrams/en/linux-master-2-w5-startup-files.svg)
+
 ### Login Shell
 
 This applies to console login, SSH connections, and `su -`.

@@ -27,11 +27,11 @@ Service coverage is broad—EBS, EC2 (AMI), RDS, Aurora, DynamoDB, EFS, FSx, S3,
 
 Even existing backups won't protect if someone (malicious insider, ransomware, accident) can delete them. **Vault Lock** locks backups in a Vault with policy, preventing deletion and modification. The difference between two modes is exam-critical.
 
-![The two Vault Lock modes: Governance can be unlocked by an administrator with IAM permission, while Compliance becomes final after the cooling-off period and not even root can change or delete](/diagrams/sap-c02-w14-vault-lock-modes.svg)
+![The two Vault Lock modes: Governance can be unlocked by an administrator with IAM permission, while Compliance becomes final after the cooling-off period and not even root can change or delete](/diagrams/en/sap-c02-w14-vault-lock-modes.svg)
 
 | Mode | Changeable After Lock | Use Case |
 |------|----------------------|----------|
-| **Governance** | Yes, if admin has IAM permissions (`backup:DeleteRecoveryPoint` etc.) | Internal governance, accident prevention |
+| **Governance** | An admin with the IAM permission (`backup:DeleteBackupVaultLockConfiguration`) can remove the lock (then delete) | Internal governance, accident prevention |
 | **Compliance** | No—**even AWS root cannot** change/delete after lock confirmation, immutable until retention ends | SEC, FINRA, HIPAA regulatory WORM |
 
 Key is **Compliance mode's irreversibility**. Compliance Lock has `changeable-for-days` grace period; during it, settings can adjust/cancel, but once grace expires and lock confirms, **absolutely no one—not AWS headquarters root, not support—can delete backups or reduce retention**. This immutability itself becomes regulatory compliance evidence.
@@ -51,7 +51,7 @@ If backups live in same region or account, region-wide failure or account breach
 
 > 🔍 **Deeper Dive**: Most common Cross-Account Copy failure point: **KMS key permissions**. Backups encrypt with Vault's KMS key; target account's Vault's KMS key policy must explicitly grant source account permissions to decrypt and copy. Target Vault's access policy (resource-based) must also allow source account's copy. Miss any link in this permission chain and copy silently fails. In exams, "Copy fails" scenario's answer almost always is "add permissions to KMS key policy or Vault access policy." Not simple IAM user permissions but **resource-based policies (KMS key policy, Vault policy)**—key pitfall.
 
-![The copy action of a backup plan sends recovery points to a vault in another Region and to a vault in a separate backup account](/diagrams/sap-c02-w14-backup-cross-region-account-copy.svg)
+![The copy action of a backup plan sends recovery points to a vault in another Region and to a vault in a separate backup account](/diagrams/en/sap-c02-w14-backup-cross-region-account-copy.svg)
 
 ## Multi-Account Governance — Organizations Backup Policy
 

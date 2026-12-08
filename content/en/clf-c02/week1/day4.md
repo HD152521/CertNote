@@ -39,7 +39,7 @@ A startup ran its service on a single EC2 server. It ran well and was cheap. But
 | ⑤ Cost Optimization | Spending wisely | Do you spend only what is truly necessary, with no unnecessary cost? |
 | ⑥ Sustainability | Environmental footprint | Do you reduce environmental impact (energy and carbon)? |
 
-![The six pillars of the Well-Architected Framework side by side under one roof, each matched to the worry it answers](/diagrams/clf-c02-w1-six-pillars.svg)
+![The six pillars of the Well-Architected Framework side by side under one roof, each matched to the worry it answers](/diagrams/en/clf-c02-w1-six-pillars.svg)
 
 Collecting the initials gives **O-S-R-P-C-S**. ⑥ Sustainability was added in 2021 and became the sixth pillar. Practicing asking "which pillar is this scenario asking about?" matters more than memorizing.
 

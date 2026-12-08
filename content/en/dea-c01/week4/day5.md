@@ -37,7 +37,7 @@ Here is the complete pipeline showing how all the Glue components fit together.
 [Incremental load]    Job bookmark (transformation_ctx + job.commit())
 ```
 
-![End-to-end Glue data flow from crawler and Data Catalog through transform and quality gate to analytics engines](/diagrams/dea-c01-w4-glue-end-to-end.svg)
+![End-to-end Glue data flow from crawler and Data Catalog through transform and quality gate to analytics engines](/diagrams/en/dea-c01-w4-glue-end-to-end.svg)
 
 The key is that the **Data Catalog is the center of everything**. Crawlers populate it, transformation tools read from and write to it, and analytics engines share it.
 

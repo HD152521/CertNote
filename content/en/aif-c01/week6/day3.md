@@ -143,7 +143,7 @@ Going by name alone, these all look like "monitoring." Each looks at a different
 | Amazon Macie | **Sensitive data** in S3 | Where is personal information stored |
 | SageMaker Model Monitor | The **quality of a deployed model** | Have the data or performance changed from training time |
 
-![What each of CloudTrail, CloudWatch, Config, Inspector, Trusted Advisor, Artifact, Macie and Model Monitor watches and which question it answers](/diagrams/aif-c01-w6-service-watch-map.svg)
+![What each of CloudTrail, CloudWatch, Config, Inspector, Trusted Advisor, Artifact, Macie and Model Monitor watches and which question it answers](/diagrams/en/aif-c01-w6-service-watch-map.svg)
 
 - What CloudTrail records for a Bedrock call is "who invoked which model." To also keep the contents of prompts and responses, you must separately turn on Bedrock's model invocation logging (it is off by default).
 

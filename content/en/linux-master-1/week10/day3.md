@@ -130,6 +130,8 @@ scp's port option is **uppercase `-P`**, while ssh's port option is **lowercase 
 
 ## SSH Port Forwarding (Tunneling) — The Magic of the Encrypted Tunnel
 
+![-L listens locally and forwards beyond the server, -R listens on the server and forwards back, -D opens a local SOCKS proxy](/diagrams/en/linux-master-1-w10-ssh-forwarding.svg)
+
 - SSH can **carry other connections inside its encrypted tunnel**. It is powerful for bypassing firewalls and for safe access.
 
 | Type | Command option | Behavior |
@@ -147,7 +149,7 @@ ssh -L 8080:db.internal:3306 alice@gateway
 ssh -D 1080 alice@gateway
 ```
 
-Local forwarding (-L) is "a passage linking a port on my computer to a service beyond the remote." It lets you use an internal-network DB you can't reach directly as if it were on your localhost, with the SSH gateway as a stepping stone. Every passage is encrypted by SSH, so it's safe. Summarize it as "an internal service you can't reach directly = local forwarding."
+Local forwarding (-L) is "a passage linking a port on my computer to a service beyond the remote." It lets you use an internal-network DB you can't reach directly as if it were on your localhost, with the SSH gateway as a stepping stone. SSH encrypts only the stretch from my computer to the SSH server; from the server to the target service is outside the tunnel and needs its own protection. Summarize it as "an internal service you can't reach directly = local forwarding."
 
 **Key distinction**: Local (-L) **starts from my side and goes out beyond the remote**, while remote (-R) **starts from the remote side and comes in to my side**. The directions are exactly opposite. Dynamic (-D) differs in that it accepts any destination as a SOCKS proxy rather than a specific target.
 

@@ -33,6 +33,8 @@ crontab -u alice -l     # view alice's scheduled jobs (root privilege)
 
 ## The crontab's 5 Fields — The Heart of Time Notation
 
+![The five crontab time fields and the extra user field in system crontabs](/diagrams/en/linux-master-1-w6-crontab-fields.svg)
+
 - One crontab line = **5 time fields + the command to run**. The order and ranges of these 5 fields are the absolute core of the exam.
 
 ```

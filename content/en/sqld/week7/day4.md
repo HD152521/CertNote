@@ -139,6 +139,8 @@ CTAS ─ CLARK=1000 ─ [SP1] ─ KING=2000 ─ [SP2] ─ delete MILLER
  ◀──────────────────────────────────────────── ROLLBACK        : CLARK restored
 ```
 
+![Timeline showing how far ROLLBACK TO each savepoint and a full ROLLBACK rewind](/diagrams/en/sqld-w7-transaction-timeline.svg)
+
 - `ROLLBACK TO SP2` cancelled only the DELETE that came after SP2. The changes to CLARK and KING remain.
 - After `ROLLBACK TO SP1`, trying to go back to SP2 raised ORA-01086, because SP2, created after SP1, had already disappeared.
 - `ROLLBACK TO` does not end the transaction. The final ROLLBACK cancelled everything, including CLARK's change.

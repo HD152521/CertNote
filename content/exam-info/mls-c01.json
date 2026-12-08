@@ -1,4 +1,5 @@
 {
+  "retired": {"lastExamDate":"2026-03-31","sources":["https://aws.amazon.com/certification/certified-machine-learning-specialty/"],"checkedAt":"2026-10-27"},
   "examCode": "MLS-C01",
   "fullName": "AWS Certified Machine Learning – Specialty",
   "level": "specialty",

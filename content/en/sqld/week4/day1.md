@@ -103,7 +103,7 @@ SELECT COUNT(DISTINCT MGR) AS M1, COUNT(MGR) AS M2 FROM EMP;
 - The MGR values are six distinct ones: 7902, 7698, 7839, 7566, 7782, and 7788. KING's NULL is not counted as a kind of value either.
 - `COUNT(DISTINCT column)` is "the count after removing duplicates", and NULL is filtered out before that.
 
-![On the 14-row EMP table, COUNT(*) gives 14, COUNT(COMM) gives 4 after skipping NULL, COUNT(MGR) gives 13, and COUNT(DISTINCT JOB) gives 5 distinct jobs.](/diagrams/sqld-w4-count-faces.svg)
+![On the 14-row EMP table, COUNT(*) gives 14, COUNT(COMM) gives 4 after skipping NULL, COUNT(MGR) gives 13, and COUNT(DISTINCT JOB) gives 5 distinct jobs.](/diagrams/en/sqld-w4-count-faces.svg)
 
 ## Aggregate Functions Skip NULL
 
@@ -198,6 +198,8 @@ ORDER BY DEPTNO;
         20          5      10875       2175
         30          6       9400       1567
 ```
+
+![Rows with the same DEPTNO 10, 20 or 30 collapse into one result row per group carrying COUNT and SUM](/diagrams/en/sqld-w4-group-by-collapse.svg)
 
 - EMP has three DEPTNO values (10, 20, 30), so the result has 3 rows.
 - The DEPT table has a 40, but **EMP has no row with 40**, so no group is created. To make 40 appear you need the outer joins in Day 4 and 5.

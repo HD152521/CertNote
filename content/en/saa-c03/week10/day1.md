@@ -18,7 +18,7 @@ Savings Plans come in two kinds, and this distinction is an exam regular. A **Co
 
 It also helps to know the discount application order. When the AWS billing engine applies discounts to hourly usage, it burns down commitments starting from the most specific — **RI → EC2 Instance SP → Compute SP → On-Demand**. The more specific the commitment, the narrower its applicable scope and thus the greater the "risk of being wasted," so it's filled first. Because of this priority, if you hold both RIs and SPs, the RI is consumed first and the SP catches the remaining usage.
 
-![Compute Savings Plans keep the discount across family, region, size and OS and also cover Fargate and Lambda, while EC2 Instance Savings Plans fix family and region and keep only size and OS flexible](/diagrams/saa-c03-w10-sp-coverage-matrix.svg)
+![Compute Savings Plans keep the discount across family, region, size and OS and also cover Fargate and Lambda, while EC2 Instance Savings Plans fix family and region and keep only size and OS flexible](/diagrams/en/saa-c03-w10-sp-coverage-matrix.svg)
 
 ## The Internal Mechanism by Which a Spot Instance Is Reclaimed in 2 Minutes
 
@@ -56,7 +56,7 @@ No matter how well you pick a cost option, if you're using an instance bigger th
 
 The production cost structure that pulls all of this together is layered. **The 24/7 stable baseline is discounted most deeply via a 3-year Compute SP (or EC2 SP)**, **the predictable variable portion is covered by a 1-year SP**, **fault-tolerant batch/experiments save 90% on Spot**, and **only the unpredictable short spikes are taken on On-Demand**. On top of this you lower the unit price once more with Graviton, and fine-tune each layer's size with Compute Optimizer. Cost optimization isn't a single choice — it's portfolio design, decomposing the workload into stability, fault tolerance, and predictability and dressing each in the matching pricing model.
 
-![Usage over time is split into steady base usage (Savings Plans), flexible interruptible work (Spot) and short spikes (On-Demand), each with the matching pricing model](/diagrams/saa-c03-w10-demand-layers.svg)
+![Usage over time is split into steady base usage (Savings Plans), flexible interruptible work (Spot) and short spikes (On-Demand), each with the matching pricing model](/diagrams/en/saa-c03-w10-demand-layers.svg)
 
 ## Comparison with Other Clouds
 

@@ -68,14 +68,14 @@ Explanation: An Export is locked while in use (the same pattern as the 2022 inci
 
 **Question 4.** A company wants to codify a newly released AWS Bedrock model in CloudFormation but found that some deep features are not yet supported by CFN. They plan to handle only that part with a Custom Resource Lambda. What is the most important design element for operational stability?
 
-A) Allocate generous Lambda memory — it affects processing speed but has nothing to do with the core risk that if the ResponseURL response is missing, the Stack is stuck for up to 3 days
+A) Allocate generous Lambda memory — it affects processing speed but has nothing to do with the core risk that if the ResponseURL response is missing, the Stack is stuck for up to 1 hour
 B) The Lambda must PUT a response to the ResponseURL in every branch (Create/Update/Delete + exceptions), keep the PhysicalResourceId identity key stable (returning a new ID on Update triggers automatic resource replacement), and for long-running work use the CDK Provider framework's isComplete pattern with Step Functions polling
 C) Optimize Lambda invocation cost — merely a side cost item, not an operational stability factor like the Custom Resource's response protocol or PhysicalResourceId stability
 D) Choose the deployment Region of the Provider Lambda — only a factor deciding resource location, with no direct relation to the failure modes where CFN halts the Stack or replaces resources
 
 **Answer: B**
 
-Explanation: Three core pitfalls of operating Custom Resources. (1) If the response is missing, CFN waits 1 hour (up to 3 days) and the Stack is stuck, (2) a changed PhysicalResourceId triggers automatic resource replacement (the pattern of the 2020 fintech payment API key incident), (3) CDK Provider's isComplete is used to work around Lambda's 15-minute limit. All three come up repeatedly on the exam and in practice. AWS recommends using the `cfn-response` Python module and the CDK Provider, whose boilerplate abstracts the three pitfalls above. Custom Resources that fill the CFN lag for newly launched services are a common pattern, so operational stability is itself the measure of the company's credibility.
+Explanation: Three core pitfalls of operating Custom Resources. (1) If the response is missing, CFN waits up to 1 hour and the Stack is stuck, (2) a changed PhysicalResourceId triggers automatic resource replacement (the pattern of the 2020 fintech payment API key incident), (3) CDK Provider's isComplete is used to work around Lambda's timeout limit (now 30 minutes; exams may still assume 15). All three come up repeatedly on the exam and in practice. AWS recommends using the `cfn-response` Python module and the CDK Provider, whose boilerplate abstracts the three pitfalls above. Custom Resources that fill the CFN lag for newly launched services are a common pattern, so operational stability is itself the measure of the company's credibility.
 
 ---
 
@@ -186,6 +186,8 @@ Explanation: The comprehensive answer for exam scenarios. Each requirement point
 ## A Meta-Strategy for Solving Scenarios
 
 Rather than memorizing the answer to each question, approach them with the following flow and any new scenario can be solved.
+
+![Eight exam keywords and the IaC tool that matches each one](/diagrams/en/dop-c02-w8-keyword-to-tool.svg)
 
 **Step 1: Map keywords to axes**
 - "OU-level / multi-account automatic" → StackSets or Control Tower

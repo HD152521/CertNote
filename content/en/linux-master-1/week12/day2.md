@@ -97,6 +97,8 @@ The mount option `defaults` bundles `rw,suid,dev,exec,auto,nouser,async`. `ro` (
 
 ## Job Scheduling: crontab-Related Files
 
+![Position by position: the five crontab time fields and the six fields of /etc/fstab](/diagrams/en/linux-master-1-w12-field-order.svg)
+
 ```bash
 # System crontab
 /etc/crontab              # system-wide cron configuration (has a user field)

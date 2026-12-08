@@ -96,7 +96,7 @@ Goal: a baseline fitted to the workload profile + auto scaling for the variation
 
 - **Managed Scaling** lets EMR watch cluster metrics and automatically increase and decrease core and task nodes. The user sets only the limits.
 
-![EMR Managed Scaling limits between minimum and maximum capacity, split into core and task nodes](/diagrams/dea-c01-w8-managed-scaling.svg)
+![EMR Managed Scaling limits between minimum and maximum capacity, split into core and task nodes](/diagrams/en/dea-c01-w8-managed-scaling.svg)
 
 | Parameter | Meaning |
 |------|------|

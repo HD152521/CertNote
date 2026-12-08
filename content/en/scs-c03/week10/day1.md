@@ -183,7 +183,7 @@ Premise ②: The central event bus needs a resource policy that allows member ac
 Premise ③: GuardDuty is a Regional service; deploy rules and detectors per Region with IaC
 ```
 
-![Findings from many accounts and Regions reach a central response hub that acts in each workload account.](/diagrams/scs-c03-w10-response-hub.svg)
+![Findings from many accounts and Regions reach a central response hub that acts in each workload account.](/diagrams/en/scs-c03-w10-response-hub.svg)
 
 The point the exam aims at in this picture is **Premise ①**. For the automation Lambda to do anything in a compromised account, it must assume *a role that already exists in that account* with `sts:AssumeRole`. You cannot create the role after the incident (because the permission to create it would itself have to be in that account). So "pre-deployment of the IR response role" belongs to NIST's *Preparation* phase, and we meet it again in Day 4.
 
@@ -364,7 +364,7 @@ If all four axes lean "automatic," go automatic; if even one leans "approval," t
 
 > 🎯 **Scenario**: The week after automation was turned on to unconditionally isolate any instance with GuardDuty severity 7 or higher, an internal vulnerability assessment server running a security scanner triggered a large volume of findings in the `Recon:EC2/PortProbeUnprotectedPort` family, and the automation **isolated six payment API servers at once**, stopping payments for 30 minutes. What went wrong and how do you fix it? → The mistake was "splitting automatic from manual by severity alone." The order of fixes is ① **Immediate mitigation**: restore the isolation SG (it matters that this was possible because the action was reversible) and temporarily disable the automation rule. ② **Narrow the scope**: add a finding `type` condition to the event pattern to exclude the reconnaissance (`Recon:`) family from automatic isolation, and handle known scanner resources as exceptions by tag. ③ **Reset the boundary**: put a branch in the runbook so that instances tagged `Environment=prod` go through an `aws:approve` gate instead of automatic isolation. ④ **Add observation**: send an SNS notification every time the automation runs, so that the next false positive is noticed by a human in 30 seconds rather than 30 minutes. The point of the order is **restore → narrow scope → redesign boundary → strengthen observation**, and the common mistake is to skip ② and turn the automation off entirely. Turning automation off immediately returns MTTR to its pre-incident level.
 
-![The four axes that decide between automatic execution and an approval gate: reversibility, signal confidence, blast radius and time pressure](/diagrams/scs-c03-w10-auto-vs-approval-gate.svg)
+![The four axes that decide between automatic execution and an approval gate: reversibility, signal confidence, blast radius and time pressure](/diagrams/en/scs-c03-w10-auto-vs-approval-gate.svg)
 
 ## Permission Model: What Can the Automation Do
 

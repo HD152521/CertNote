@@ -165,6 +165,8 @@ SELECT DEPTNO, JOB, SUM(SAL) AS SUM_SAL FROM EMP GROUP BY CUBE(DEPTNO, JOB) ORDE
 - With CUBE, every additional argument doubles the number of sets. It also computes subtotals you may not need, so it costs more than ROLLUP.
 - With a single argument, the two are the same. `CUBE(DEPTNO)` and `ROLLUP(DEPTNO)` both create (DEPTNO) and ().
 
+![The chain of subtotals from ROLLUP(DEPTNO,JOB) compared with every combination from CUBE(DEPTNO,JOB)](/diagrams/en/sqld-w5-rollup-cube.svg)
+
 ## Partial ROLLUP and Parenthesized Groups
 
 A column placed outside ROLLUP is always included in every grouping set. `GROUP BY DEPTNO, ROLLUP(JOB)` has two sets, (DEPTNO, JOB) and (DEPTNO), and has no grand total.

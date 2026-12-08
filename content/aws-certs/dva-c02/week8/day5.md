@@ -111,7 +111,7 @@ Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 �
               ▼
 [CodeCommit (또는 GitHub via Code Connection)]
               │
-              │ EventBridge 즉시 트리거
+              │ 변경 감지 (CodeCommit: EventBridge 규칙 / GitHub: 연결의 웹훅)
               ▼
 [CodePipeline V2 "myapp-pipeline"]
    │
@@ -128,8 +128,8 @@ Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 �
    │             - install: nodejs 20, docker
    │             - pre_build: ECR login, IMAGE_TAG export
    │             - build: docker build & push to ECR
-   │             - post_build: imagedefinitions.json
-   │             (output: BuildOutput with imagedefinitions.json)
+   │             - post_build: imageDetail.json 생성
+   │             (output: imageDetail.json, taskdef.json, appspec.yaml)
    │
    ├── Stage 4: Deploy-Staging
    │     Action: ECS CodeDeploy Blue/Green

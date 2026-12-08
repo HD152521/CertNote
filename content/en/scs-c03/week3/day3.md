@@ -57,7 +57,7 @@ The `action` field's ACCEPT/REJECT is the heart of security. **REJECT means the 
 
 Someone seeing a Flow Log for the first time reads one row at a time. Diagnosis begins when you find a **round-trip pair** and match them up. Normal TCP communication shows up as two rows flipped like mirror images of each other.
 
-![Read Flow Logs as request and response pairs; a request ACCEPT with a response REJECT is the NACL's fingerprint](/diagrams/scs-c03-w3-flowlog-pairs.svg)
+![Read Flow Logs as request and response pairs; a request ACCEPT with a response REJECT is the NACL's fingerprint](/diagrams/en/scs-c03-w3-flowlog-pairs.svg)
 
 ```
 [ Normal round trip: the two rows are flipped like a mirror ]

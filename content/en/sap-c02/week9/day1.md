@@ -24,7 +24,7 @@ The **Curated (Silver)** tier is cleaned data. Glue ETL reads Raw, removes dupli
 
 The **Trusted (Gold)** tier is the final output with business logic applied. Aggregated daily revenue, ML feature tables, pre-joined wide tables for BI dashboards, and the like live here. Analysts and BI tools mostly look at this tier.
 
-![Raw holds the original data unchanged and immutable, never queried directly by analysts; Curated applies cleanup, Parquet and partitioning so Athena becomes efficient; Trusted holds the business-ready final output that analysts and BI tools mostly read](/diagrams/sap-c02-w9-datalake-three-zones.svg)
+![Raw holds the original data unchanged and immutable, never queried directly by analysts; Curated applies cleanup, Parquet and partitioning so Athena becomes efficient; Trusted holds the business-ready final output that analysts and BI tools mostly read](/diagrams/en/sap-c02-w9-datalake-three-zones.svg)
 
 (Hypothetical case) A global media company initially ran Athena queries directly against raw JSON dropped by Kinesis Firehose, with no tier separation. Daily clickstream data was several TB, and every time an analyst ran `SELECT * FROM clickstream WHERE date = '2024-01-15'`, it scanned the entire uncompressed JSON (about 3TB), costing $15 per query. With 50 analysts running 10 queries each on average per day, that's $225,000 a month. After introducing a Curated tier converted to Parquet + snappy compression + a `date` partition, the same query scanned only about 30GB, cutting cost 100x. The point is that "if you let analysts touch raw directly, cost becomes uncontrollable." The SAP exam's "Athena cost is exploding" scenario is almost always this pattern.
 
@@ -52,7 +52,7 @@ The problem arises when partitions multiply. The Glue Catalog stores each partit
 
 **Partition Projection** (introduced in 2020) solves this bottleneck elegantly. Instead of storing partition information in the catalog one by one, you declare a **rule** in the table properties (TBLPROPERTIES): "year is an integer from 2020 to 2030, month is 1 to 12, and the S3 path template is this." Athena **computes (projects)** the partition paths from this rule without querying the catalog and goes straight to S3. Metadata lookups drop to 0, so queries start immediately even with tens of thousands of partitions.
 
-![With WHERE year=2024 AND month=05, the other 11 month-prefixes are skipped entirely without even a LIST call, and only the month=05 prefix is scanned — inside its Parquet row groups, min/max statistics skip further at a finer grain](/diagrams/sap-c02-w9-partition-pruning.svg)
+![With WHERE year=2024 AND month=05, the other 11 month-prefixes are skipped entirely without even a LIST call, and only the month=05 prefix is scanned — inside its Parquet row groups, min/max statistics skip further at a finer grain](/diagrams/en/sap-c02-w9-partition-pruning.svg)
 
 ```sql
 CREATE EXTERNAL TABLE logs (

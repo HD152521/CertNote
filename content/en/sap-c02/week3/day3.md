@@ -30,7 +30,7 @@ AWS Site-to-Site VPN automatically creates **two IPsec tunnels** between Custome
 Each tunnel: Maximum 1.25Gbps throughput
 ```
 
-![Two IPsec tunnels link the customer gateway to AWS VPN endpoints in different AZs, leading to a VGW or TGW](/diagrams/sap-c02-w3-vpn-tunnel-architecture.svg)
+![Two IPsec tunnels link the customer gateway to AWS VPN endpoints in different AZs, leading to a VGW or TGW](/diagrams/en/sap-c02-w3-vpn-tunnel-architecture.svg)
 
 Both tunnels can remain active simultaneously. Using BGP, you can advertise identical routes on both tunnels and split traffic (Active-Active). Using Static Routes, AWS selects one tunnel as primary and one as backup (Active-Passive).
 
@@ -44,7 +44,7 @@ AWS Site-to-Site VPN supports both static and BGP dynamic routing.
 
 **BGP Dynamic Routing**: Establish eBGP sessions between on-premises router and AWS VPN endpoint. On-premises advertises its CIDR via BGP, and AWS advertises VPC CIDR. On-premises network changes are automatically reflected. BGP automatically selects alternative paths on tunnel failure.
 
-> ⚠️ **Pitfall**: Even with BGP, the two tunnels don't automatically become Active-Active ECMP. VPN connected to VGW operates only one tunnel as active (Active-Passive). **Only when connected to TGW and ECMP explicitly enabled** do both tunnels become simultaneously active, sharing traffic. On SAP-C02, in scenarios like "we need more bandwidth," replacing VGW with TGW is sometimes the correct answer.
+> ⚠️ **Pitfall**: Even with BGP, the two tunnels don't automatically become Active-Active ECMP. A VGW does not support ECMP, so traffic from AWS to on premises goes over one preferred tunnel (traffic from on premises to AWS can use both). To spread traffic across tunnels in both directions and add up bandwidth, you must **connect to a TGW and use BGP with ECMP**. On SAP-C02, in scenarios like "we need more bandwidth," replacing VGW with TGW is sometimes the correct answer.
 
 On SAP-C02, BGP is almost always the correct answer. If you see keywords "automatic failover," "automatic route change reflection," or "dynamic routing," it's BGP.
 
@@ -68,7 +68,7 @@ Practical Usage: Approximately 8~10Gbps (considering ECMP hash unevenness)
 
 > 🎯 **Scenario**: A media streaming company transfers 100GB of rendering results every night from on-premises rendering farm to AWS S3. Current single VPN connection maxes out 2.5Gbps but transfer time is too long. DX takes months to provision. Quick solution: migrate to TGW and configure 4 VPN connections with ECMP for theoretically 10Gbps expansion. Additional cost from 4 VPN connection hourly charges is much faster than DX provisioning time.
 
-![Four VPN connections with two tunnels each terminate on one Transit Gateway with ECMP, and flows are spread by a 5-tuple hash](/diagrams/sap-c02-w3-tgw-ecmp-vpn.svg)
+![Four VPN connections with two tunnels each terminate on one Transit Gateway with ECMP, and flows are spread by a 5-tuple hash](/diagrams/en/sap-c02-w3-tgw-ecmp-vpn.svg)
 
 ## Accelerated Site-to-Site VPN: Leveraging Global Backbone
 
@@ -144,9 +144,9 @@ Client VPN costs consist of two elements: **Endpoint Hourly Charge**: charged pe
 | Item | VGW (Virtual Private Gateway) | TGW (Transit Gateway) |
 |------|-------------------------------|----------------------|
 | VPC Connection | Single VPC | Multiple VPCs |
-| ECMP Support | Not supported (Active-Passive) | Supported (Active-Active) |
+| ECMP Support | Not supported (one tunnel for AWS→on-prem) | Supported (Active-Active) |
 | Accelerated VPN | Not supported | Supported |
-| Maximum Bandwidth | ~1.25Gbps (single tunnel active) | Sum of multiple tunnels |
+| Maximum Bandwidth | ~1.25Gbps (aggregate limit, AWS→on-prem) | Sum of multiple tunnels |
 | BGP AS | AWS fixed | Configurable |
 | Cost | Low | TGW + VPN connection cost |
 
@@ -269,7 +269,7 @@ C) Add 2 more tunnels to existing VPN
 D) Bypass traffic through CloudFront to on-premises
 
 **Answer: B**
-Explanation: VGW doesn't support ECMP, operating only Active-Passive with effectively max 1.25Gbps. Replacing with TGW and enabling ECMP activates tunnels simultaneously, summing bandwidth. 2 VPN connections (2 tunnels each) = max 5Gbps. MTU increase (A) doesn't increase throughput itself. Adding tunnels to existing VPN (C) is impossible since max 2 tunnels per Site-to-Site VPN. CloudFront (D) is CDN unrelated to on-premises VPN bandwidth scaling.
+Explanation: A VGW doesn't support ECMP, and its aggregate throughput from AWS to on premises is at most 1.25Gbps. Replacing with TGW and enabling ECMP activates tunnels simultaneously, summing bandwidth. 2 VPN connections (2 tunnels each) = max 5Gbps. MTU increase (A) doesn't increase throughput itself. Adding tunnels to existing VPN (C) is impossible since max 2 tunnels per Site-to-Site VPN. CloudFront (D) is CDN unrelated to on-premises VPN bandwidth scaling.
 
 ---
 

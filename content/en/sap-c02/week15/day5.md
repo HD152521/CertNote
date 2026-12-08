@@ -20,7 +20,7 @@ One pillar of PHI protection is **de-identification.** HIPAA recognizes two de-i
 
 The key characteristic of GovCloud is **personnel restriction for ITAR (International Traffic in Arms Regulations) and EAR compliance** — GovCloud is **operated and accessed only by US citizens and permanent residents**, and it uses separate credentials, a separate console, and separate Regions (us-gov-west-1, us-gov-east-1). This is to satisfy the NIST SP 800-53 High baseline and the DoD SRG (IL2–5). The standard AWS partition (aws) and the GovCloud partition (aws-us-gov) differ starting from the partition identifier in the ARN, and IAM and accounts are completely separated. So there is no direct connection between ordinary Regions and GovCloud, and they must be managed separately. On the exam, when you see "FedRAMP High, DoD, US-citizen operation," it is GovCloud; for "FedRAMP Moderate," many services are already authorized in ordinary commercial Regions, so GovCloud may not be strictly necessary.
 
-![The standard aws partition and the aws-us-gov GovCloud partition have separate Regions and credentials, and neither set of credentials works in the other](/diagrams/sap-c02-w15-govcloud-isolation.svg)
+![The standard aws partition and the aws-us-gov GovCloud partition have separate Regions and credentials, and neither set of credentials works in the other](/diagrams/en/sap-c02-w15-govcloud-isolation.svg)
 
 | Requirement | Sufficient environment |
 |------|------------|
@@ -103,7 +103,7 @@ D) Local Zones (low-latency edge compute)
 
 **Answer: B**
 
-Explanation: **GovCloud (US)** is an isolated separate partition that meets FedRAMP High and DoD SRG IL2-5, is **operated and accessed only by US citizens and permanent residents**, and satisfies ITAR requirements (separate Regions, accounts, and console). The ordinary Regions in A and C do not meet FedRAMP High or the ITAR personnel restriction. D is low-latency edge compute, not a compliance-isolated environment. Trap: "FedRAMP High, DoD, US-person operation, ITAR" means GovCloud.
+Explanation: **GovCloud (US)** is an isolated separate partition that meets FedRAMP High and DoD SRG IL2-5, is **administered on the AWS side only by US citizens**, with accounts limited to screened US persons (citizens, permanent residents, and so on), which supports ITAR requirements (separate Regions, accounts, and console). The ordinary Regions in A and C do not meet FedRAMP High or the ITAR personnel restriction. D is low-latency edge compute, not a compliance-isolated environment. Trap: "FedRAMP High, DoD, US-person operation, ITAR" means GovCloud.
 
 ---
 

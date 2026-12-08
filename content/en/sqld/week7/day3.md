@@ -232,7 +232,7 @@ ORA-00942: table or view "SCOTT"."EMP_T" does not exist
 | Storage space | Left as is | Returned to initial size | Returned |
 | Speed | Slow, because it logs each row | Fast | Fast |
 
-![DELETE removes chosen rows and can be rolled back; TRUNCATE removes all rows and DROP removes rows and the table itself, and both auto-commit so ROLLBACK cannot undo them](/diagrams/sqld-w7-delete-truncate-drop.svg)
+![DELETE removes chosen rows and can be rolled back; TRUNCATE removes all rows and DROP removes rows and the table itself, and both auto-commit so ROLLBACK cannot undo them](/diagrams/en/sqld-w7-delete-truncate-drop.svg)
 
 - In SQL Server, a TRUNCATE run inside `BEGIN TRAN` can be undone with ROLLBACK. The "not possible" in the table above is for Oracle.
 
@@ -282,6 +282,8 @@ Table dropped.
 | CLARK, KING | Exists in the target (MATCHED) | UPDATE | 10% of salary |
 | JONES, BLAKE | Not in the target (NOT MATCHED) | INSERT | 5% of salary |
 | (MILLER, not in the source) | Not in the source | Left alone | Still 0 |
+
+![For each source row, a match on the ON condition runs UPDATE and no match runs INSERT; rows only in the target are left alone](/diagrams/en/sqld-w7-merge-flow.svg)
 
 - The feedback `4 rows merged.` is the sum of 2 UPDATE rows and 2 INSERT rows.
 - MERGE is driven by the source. MILLER, who exists only in the target, is neither deleted nor changed.

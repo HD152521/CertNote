@@ -55,10 +55,10 @@ These four questions match the classic classification axes of messaging and inte
 | Kinesis | Shard read (classic) | 2 MB/s shared / (EFO) 2 MB/s per consumer |
 | Kinesis | Retention | 24 hours to **365 days** |
 | Kinesis | On-Demand limits | 200 MB/s, 200,000 RPS |
-| Firehose | Minimum latency | **60 seconds** (Near Real-Time) |
+| Firehose | Buffer interval | **0–900 seconds**, default 300 (Near Real-Time; exam and older material say "minimum 60 seconds") |
 | Step Functions | Standard / Express | 1 year, exactly-once / 5 minutes, at-least-once |
 
-> ⚠️ **Trap**: These are three boundary values that are especially easy to confuse. (1) **Firehose is not real time** (minimum 60 seconds). If you see "real time," it is Data Streams. (2) **SNS has no retention.** For "prevent loss on delivery failure," insert SQS or use a subscription DLQ. (3) **The Lambda-SQS visibility timeout is 6 times the function timeout.** If you do not follow this, duplicate processing occurs.
+> ⚠️ **Trap**: These are three boundary values that are especially easy to confuse. (1) **Firehose is not real time** (it buffers before delivery; a 0-second buffer is now possible, but the exam may still assume a 60-second minimum). If you see "real time," it is Data Streams. (2) **SNS has no retention.** For "prevent loss on delivery failure," insert SQS or use a subscription DLQ. (3) **The Lambda-SQS visibility timeout is 6 times the function timeout.** If you do not follow this, duplicate processing occurs.
 
 ## Summary of Confusing Comparisons
 
@@ -68,7 +68,7 @@ These four questions match the classic classification axes of messaging and inte
 | SQS | SNS | Pull, 1:1, retained vs. Push, 1:N, not retained |
 | SNS | EventBridge | Simple replicated distribution, attribute filters vs. rich event pattern routing, schemas |
 | Kinesis Data Streams | SQS | Retained log, multiple consumption, reprocessing vs. destructive read, single consumption |
-| Data Streams | Firehose | Direct processing, real time vs. automatic loading, 60 seconds+ |
+| Data Streams | Firehose | Direct processing, real time vs. automatic loading, buffered delivery |
 | Classic | Enhanced Fan-Out | Shared 2 MB/s, polling vs. 2 MB/s per consumer, HTTP/2 push |
 | SF Standard | Express | 1 year, exactly-once, expensive vs. 5 minutes, at-least-once, high throughput |
 | `.sync` | `.waitForTaskToken` | Wait for a machine task to complete vs. wait for an external/human callback |
@@ -171,7 +171,7 @@ D) Switch the front end of Firehose to SQS and process within 1 second with a sh
 
 **Answer: B**
 
-Explanation: Firehose structurally has **a minimum 60-second buffer** (Near Real-Time), so processing within 1 second is impossible. If ultra-low latency is mandatory, you must **consume Data Streams directly**, and if even lower latency is needed, use EFO (~70 ms). A) Increasing the buffer increases latency. C) The Firehose buffer interval cannot go below 60 seconds. D) SQS is unsuitable for streaming and multiple consumption.
+Explanation: Firehose is a Near Real-Time service that buffers data before delivery, so it does not fit sub-1-second processing (the buffer interval can now be set as low as 0 seconds, but delivery can still take a few seconds; the exam and older material may assume a 60-second minimum). If ultra-low latency is mandatory, you must **consume Data Streams directly**, and if even lower latency is needed, use EFO (~70 ms). A) Increasing the buffer increases latency. C) Even with a 0-second buffer interval, processing within 1 second is not guaranteed. D) SQS is unsuitable for streaming and multiple consumption.
 
 ---
 
@@ -299,4 +299,4 @@ D) Switch to Firehose so each of the three consumers receives buffered batches
 
 **Answer: B**
 
-Explanation: Classic reads have **all consumers sharing** 2 MB/s per shard and, being polling, have high latency (with 3 consumers, ~0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s via HTTP/2 push, reading at ~70 ms without interference. A) Sharing divides throughput and has high latency. C) Even with more shards, classic is still shared, so it is not a fundamental fix. D) Firehose has 60-second buffering, so it is unsuitable for a low-latency requirement.
+Explanation: Classic reads have **all consumers sharing** 2 MB/s per shard and, being polling, have high latency (with 3 consumers, ~0.67 MB/s each). **Enhanced Fan-Out** gives each consumer a dedicated 2 MB/s via HTTP/2 push, reading at ~70 ms without interference. A) Sharing divides throughput and has high latency. C) Even with more shards, classic is still shared, so it is not a fundamental fix. D) Firehose buffers before delivery (seconds or more), so it is unsuitable for a tens-of-milliseconds requirement.

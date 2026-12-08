@@ -123,6 +123,8 @@ SELECT ROWNUM, ENAME, SAL FROM (SELECT ENAME, SAL FROM EMP ORDER BY SAL DESC, EN
 - In the inner `ORDER BY SAL DESC, ENAME`, ENAME fixes the order of the tied FORD and SCOTT. Without it, it is not determined which of the two gets number 3.
 - ORDER BY inside an inline view is allowed, as we saw in W5 Day 1. It can't be used inside a subquery in the WHERE clause.
 
+![ROWNUM cuts an arbitrary 3 rows before sorting; sorting in an inline view first and applying ROWNUM outside gives the real top 3](/diagrams/en/sqld-w6-rownum-before-orderby.svg)
+
 ### Paging — From the n-th to the m-th Row
 
 To get ranks 4 to 6, use one more layer of inline view. In the middle step, give ROWNUM an alias (RN) to turn it into an ordinary column.

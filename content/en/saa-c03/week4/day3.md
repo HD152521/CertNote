@@ -45,7 +45,7 @@ When an S3 request comes in, AWS evaluates whether to allow access in the follow
    → Whether there is access permission to the KMS key
 ```
 
-![SCP, VPC endpoint policy and Block Public Access only limit access, IAM and bucket policies grant Allow, and an explicit Deny in any layer denies the S3 request](/diagrams/saa-c03-w4-access-eval.svg)
+![SCP, VPC endpoint policy and Block Public Access only limit access, IAM and bucket policies grant Allow, and an explicit Deny in any layer denies the S3 request](/diagrams/en/saa-c03-w4-access-eval.svg)
 
 The core evaluation principle: **an explicit Deny at any layer means immediate rejection**. Only when Allow (or implicit Allow) is confirmed at every layer is access finally granted.
 
@@ -74,7 +74,7 @@ If you enable BPA at the account level (the entire AWS account), it applies to a
 
 Encryption is distinguished by **who controls the encryption key**. The algorithm (AES-256) is the same in all of them.
 
-![SSE-S3 and SSE-KMS encrypt at S3 with an AWS-held key, SSE-C encrypts at S3 with a customer key sent in the request header, and CSE encrypts at the client with the customer key.](/diagrams/saa-c03-w4-encryption-key-owner.svg)
+![SSE-S3 and SSE-KMS encrypt at S3 with an AWS-held key, SSE-C encrypts at S3 with a customer key sent in the request header, and CSE encrypts at the client with the customer key.](/diagrams/en/saa-c03-w4-encryption-key-owner.svg)
 
 ### SSE-S3: AWS Manages Everything
 
@@ -146,7 +146,7 @@ It's the strongest security, but application code complexity is high, and you ca
 
 ### DSSE-KMS: Double Encryption
 
-DSSE-KMS encrypts data twice with KMS keys. It was designed for FIPS 140-3 regulations and certain data requirements of US government agencies. For an ordinary enterprise it's overkill.
+DSSE-KMS encrypts data twice with KMS keys. It was designed for regulations that require multilayer encryption and certain data requirements of US government agencies. For an ordinary enterprise it's overkill.
 
 ## Object Ownership: The End of ACLs
 

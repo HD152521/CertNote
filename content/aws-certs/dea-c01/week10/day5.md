@@ -105,7 +105,7 @@
 □ 핫 샤드의 원인과 유일한 근본 해결은? (→ 키 쏠림, 파티션 키 재설계)
 □ 북마크가 동작하기 위한 세 조건은? (→ Enable, transformation_ctx, job.commit())
 □ 북마크와 CDC 의 차이는? (→ 새 행만 / UPDATE·DELETE 까지)
-□ Lambda 로 못 하는 변환의 기준은? (→ 15분 초과)
+□ Lambda 로 못 하는 변환의 기준은? (→ 30분 초과. 시험 문항은 15분 기준일 수 있음)
 □ Glue 대신 EMR 을 고르는 단서 세 가지는? (→ 대규모, 세밀 튜닝·스팟, 기존 Spark/Hive)
 □ Step Functions 와 MWAA 를 가르는 단서는? (→ 기존 Airflow 자산)
 

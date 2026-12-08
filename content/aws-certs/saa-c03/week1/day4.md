@@ -19,7 +19,7 @@ AWS는 그 필연을 위해 세 가지 도구를 준비해두었다. **Organizat
 
 AWS의 표준 권장 패턴은 **AWS Multi-Account Strategy**(SRA, Security Reference Architecture)인데, 핵심은 이렇게 분리하는 것이다.
 
-- **Management Account**: Organizations 루트. 결제·SCP 관리만. 워크로드 금지.
+- **Management Account**: 조직을 만든 계정(최상위 컨테이너인 Root와는 다르다). 결제·SCP 관리만. 워크로드 금지.
 - **Log Archive**: 모든 계정의 CloudTrail, Config 로그를 중앙 집계. WORM(Write-Once Read-Many) 설정.
 - **Audit/Security**: GuardDuty, Security Hub, Macie 위임 관리자.
 - **Production / Staging / Dev**: 환경별 계정.
@@ -34,8 +34,9 @@ AWS의 표준 권장 패턴은 **AWS Multi-Account Strategy**(SRA, Security Refe
 Organizations는 여러 AWS 계정을 트리 구조로 묶는 서비스다.
 
 ```
-[ Management Account (root) ]
+[ Root (조직의 최상위 컨테이너) ]
         │
+        ├── Account: Management
         ├── OU: Security
         │     ├── Account: Log Archive
         │     └── Account: Audit
@@ -50,7 +51,7 @@ Organizations는 여러 AWS 계정을 트리 구조로 묶는 서비스다.
               └── Account: dev-individual-1
 ```
 
-![관리 계정을 루트로 OU와 계정이 트리를 이루고, 부모 OU에 붙인 SCP는 그 아래 모든 OU와 계정에 상속된다.](/diagrams/saa-c03-w1-org-hierarchy.svg)
+![조직 루트 아래로 OU와 계정이 트리를 이루고, 부모 OU에 붙인 SCP는 그 아래 모든 OU와 계정에 상속된다.](/diagrams/saa-c03-w1-org-hierarchy.svg)
 
 OU(Organizational Unit)는 계정의 폴더다. 트리 최대 깊이는 5단계. 계정은 어디 OU에 있든 SCP의 영향을 받는다(부모 OU의 SCP는 자식 모두에 상속). 트리 위치를 바꾸면 적용되는 SCP 셋이 자동으로 바뀐다. 이 "OU 이동만으로 거버넌스가 변경되는" 특성은 다른 클라우드 IAM에는 없는 AWS의 강점이다.
 
@@ -102,14 +103,14 @@ SCP는 두 가지 전략으로 운영된다. **Deny List 전략**(기본 FullAWS
 Control Tower는 위에서 본 모든 걸 한 번에 자동으로 세팅해주는 서비스다. 2019년에 출시됐고, 다음을 자동으로 만든다.
 
 - Organizations 구조 (Management Account + 기본 OU). 과거엔 Security OU가 필수였지만 Landing Zone 4.0(2025-11)부터는 Security OU도 선택이라 자체 OU 구조를 정의할 수 있다. Sandbox OU는 처음부터 선택 사항으로, 설정 때 고르면 생성된다.
-- Log Archive와 Audit 계정 자동 생성
-- 중앙 집중 CloudTrail (모든 계정 → Log Archive)
-- 중앙 집중 Config (Audit 계정으로 집계)
+- Log Archive와 Audit 계정 구성 (4.0부터는 로깅·보안 역할 등 서비스 통합이 선택이라, 통합을 끄면 해당 구성도 생략된다)
+- 중앙 집중 CloudTrail (모든 계정 → Log Archive, 통합을 켠 경우)
+- 중앙 집중 Config (Audit 계정으로 집계, 통합을 켠 경우)
 - IAM Identity Center 연동
 - Account Factory (셀프서비스 계정 발급)
 - **Controls**(구 Guardrails): 미리 정의된 SCP/RCP·Config Rule·CloudFormation Hook 묶음
 
-![Management·Log Archive·Audit 계정은 항상 생성되지만, Security OU와 Sandbox OU는 Landing Zone 4.0(2025-11)부터 둘 다 선택 사항이다](/diagrams/saa-c03-w1-landing-zone.svg)
+![Management 계정 아래 Log Archive·Audit 계정을 두는 것이 기본 구성이며, Landing Zone 4.0(2025-11)부터는 서비스 통합과 Security OU가 선택 사항이다(Sandbox OU는 처음부터 선택)](/diagrams/saa-c03-w1-landing-zone.svg)
 
 Controls(시험·구 문서의 Guardrails)는 동작 기준으로 세 종류다. **Preventive**(SCP 등 기반, 사전 차단), **Detective**(Config Rule 기반, 사후 감지), **Proactive**(CloudFormation Hook 기반, 프로비저닝 전 검사). 예를 들어:
 

@@ -36,6 +36,8 @@
 
 ### 저수준과 고수준
 
+![고수준 패키지 도구와 저수준 도구의 계층 관계](/diagrams/linux-master-2-w7-package-layers.svg)
+
 ```text
    고수준 (yum · dnf · apt)
       │  저장소에서 내려받고 의존성을 자동으로 풀어 준다

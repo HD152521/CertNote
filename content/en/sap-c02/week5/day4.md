@@ -8,7 +8,7 @@ On the surface, a Route 53 Health Check is simple. Poll an endpoint; if the resp
 
 ### Endpoint Health Check
 
-This is the most basic type. Requests are sent directly to the target endpoint (IP or domain) from Route 53's Health Checker locations around the world (about 15 Regions, including us-east-1, eu-west-1, ap-southeast-1).
+This is the most basic type. Requests are sent directly to the target endpoint (IP or domain) from Route 53's Health Checker locations around the world (8 Regions in the Route 53 API reference, including us-east-1, eu-west-1, ap-southeast-1).
 
 Decision logic:
 - Each Health Checker sends requests independently
@@ -16,22 +16,20 @@ Decision logic:
 - The threshold can be set between 1 and 10
 
 ```
-Health Checker locations (15):
-us-east-1, us-west-1, us-west-2, eu-west-1, eu-west-2,
-eu-west-3, eu-central-1, ap-southeast-1, ap-southeast-2,
-ap-northeast-1, ap-northeast-2, ap-northeast-3,
-sa-east-1, ca-central-1, ap-south-1
+Health Checker Regions (8; all are used if none are specified, minimum 3 if you choose):
+us-east-1, us-west-1, us-west-2, eu-west-1,
+ap-southeast-1, ap-southeast-2, ap-northeast-1, sa-east-1
 
-Default decision:
-Healthy Checker count >= 3 (18% of 15) → overall Healthy
-Healthy Checker count < 3 → overall Unhealthy
+Default decision (share of individual Checkers, not of Regions):
+Checkers reporting Healthy > 18% → overall Healthy
+Checkers reporting Healthy ≤ 18% → overall Unhealthy
 ```
 
 The distributed Health Check design is a lightweight version of **Byzantine Fault Tolerance**. If a single monitor reports a failure, it could be a network problem with the monitor itself. Deciding by majority (quorum) lets you distinguish "monitor failure" from "actual service failure." The 18% threshold is designed to reduce false positives by judging Unhealthy only when "it is unreachable from most Regions."
 
-**Constraint of a Private Endpoint Health Check**: Route 53 Health Checkers come from the public internet. They can't reach private resources inside a VPC (private IPs, instances not connected to the internet) directly.
+**Health checks for private resources**: Ordinary (public) Route 53 Health Checkers come from the public internet, so they can't reach private resources inside a VPC (private IPs, instances not connected to the internet). Since November 2026, **private endpoint health checks** are also supported: you create a health check source in your VPC (three subnets in different AZs plus security groups), and Route 53 checks private IPs or domain names over HTTP/HTTPS/TCP from inside that VPC.
 
-The solution: **integrate with a CloudWatch Alarm**. CloudWatch collects internal metrics, and the Alarm state (OK/ALARM) is used as the Health Check's decision criterion.
+The method used before that, and the one the exam mostly assumes, is **CloudWatch Alarm integration**. CloudWatch collects internal metrics, and the Alarm state (OK/ALARM) is used as the Health Check's decision criterion.
 
 ```
 [Private EC2 in the VPC]
@@ -47,26 +45,26 @@ Route 53 Health Check (CloudWatch Alarm integration)
 Route 53 Failover routing kicks in
 ```
 
-> ⚠️ **Pitfall**: If you create a Failover routing record on a Private Endpoint without a Health Check, Route 53 can't know the status, so Failover doesn't trigger even if the Primary actually dies. In a private environment you must use CloudWatch Alarm integration.
+> ⚠️ **Pitfall**: If you create a Failover routing record on a Private Endpoint without a Health Check, Route 53 can't know the status, so Failover doesn't trigger even if the Primary actually dies. In a private environment you must attach either a private endpoint health check or a CloudWatch Alarm-based health check.
 
 ### Calculated Health Check
 
 It combines the statuses of several child Health Checks with logical operations to determine the parent status.
 
 ```
-Calculated HC (overall service decision)
-    ├── HC-A: API server (AND required)
-    ├── HC-B: DB server (AND required)
-    └── HC-C: CDN server (OR — only one needs to be alive)
+Calculated HC (overall service decision: AND)
+    ├── HC-A: API server
+    ├── HC-B: DB server
+    └── HC-C: auth server
 
-Setting: "Overall Healthy if HC-A AND HC-B are Healthy and at least 1 of HC-C is Healthy"
+Setting: "all Healthy (AND)" — you can instead choose "one or more (OR)" or "at least M of N"
 ```
 
-**Up to 256 child Health Checks** can be combined. AND/OR/NOT operations are supported.
+**Up to 256 child Health Checks** can be combined. You choose AND, OR, or at least M of N. There is no NOT operator; use the Invert health check status option to flip a result. A Calculated HC cannot monitor other calculated health checks.
 
 In SAP scenarios, the Calculated Health Check maps to the requirement "in a multi-tier application, have Route 53 send traffic only when every tier is healthy."
 
-With a Calculated HC, in Failover routing you can use a trick to force the parent HC to Unhealthy when you "deliberately want to shift traffic to another Region." The actual service is alive, but if you disable one child HC in the Calculated HC to make the parent Unhealthy, Route 53 switches to the Secondary. This is a pattern for shifting only the traffic during planned maintenance without taking the service down.
+With a Calculated HC, in Failover routing you can use a trick to force the parent HC to Unhealthy when you "deliberately want to shift traffic to another Region." The actual service is alive, but if you turn on Invert health check status on the parent HC so that it reports Unhealthy, Route 53 switches to the Secondary. Disabling a child HC does not work for this (a disabled child is treated as healthy). This is a pattern for shifting only the traffic during planned maintenance without taking the service down.
 
 ### CloudWatch Alarm Health Check
 
@@ -80,7 +78,7 @@ Instead of Health Checkers reaching the endpoint directly, it reads the CloudWat
 
 If you set the INSUFFICIENT_DATA state to Unhealthy, Failover also triggers when the CloudWatch agent dies. It's a more conservative setting.
 
-![The three Route 53 health check types: Endpoint (checkers in many Regions probe the target), Calculated (child checks combined with AND/OR/NOT) and CloudWatch alarm (reads alarm state)](/diagrams/sap-c02-w5-route53-health-check-types.svg)
+![The three Route 53 health check types: Endpoint (checkers in many Regions probe the target), Calculated (child checks combined with AND/OR/at-least-N) and CloudWatch alarm (reads alarm state)](/diagrams/en/sap-c02-w5-route53-health-check-types.svg)
 
 ## DNSSEC: The Substance of RFC 4033-4035
 
@@ -319,7 +317,7 @@ The full-stack pattern recommended in real enterprises:
     └── DNSSEC signing enabled
 ```
 
-![Hybrid DNS where on-premises DNS and the VPC resolve each other's names through Resolver Inbound and Outbound Endpoints and rules](/diagrams/sap-c02-w5-hybrid-dns-full.svg)
+![Hybrid DNS where on-premises DNS and the VPC resolve each other's names through Resolver Inbound and Outbound Endpoints and rules](/diagrams/en/sap-c02-w5-hybrid-dns-full.svg)
 
 > 🎯 **Scenario**: A global manufacturer connected its Seoul on-premises data center and AWS ap-northeast-2 (3 VPCs) with Direct Connect. Requirements: (1) On-premises Linux servers must resolve the ECS service discovery domains inside AWS. (2) EC2 instances in the AWS VPCs must resolve the on-premises Oracle RAC (rac01.mfg.corp). (3) Internet users access through CloudFront. Design: an Inbound Endpoint (on-premises→AWS direction), an Outbound Endpoint + Forwarding Rule (AWS→on-premises), and a Public Hosted Zone + CloudFront (internet users). All DNS paths bypass the internet via Direct Connect.
 
@@ -376,7 +374,7 @@ In a DR scenario, if "the switchover is slow after Route 53 Failover," it is mos
 
 ## 📝 Practice Questions
 
-**Question 1.** A company configured Route 53 Failover routing with a Primary (us-east-1 ALB) and a Secondary (us-west-2 ALB). If the Primary dies, it must switch automatically to the Secondary. However, the ALB is inside the VPC and has no public IP. How do you configure the Route 53 Health Check?
+**Question 1.** A company configured Route 53 Failover routing with a Primary (us-east-1 ALB) and a Secondary (us-west-2 ALB). If the Primary dies, it must switch automatically to the Secondary. However, the ALB is inside the VPC and has no public IP, and the company does not want to create a health check source in the VPC. How do you configure the Route 53 Health Check?
 
 A) The Route 53 Health Checker polls the ALB's DNS directly
 B) Integrate a CloudWatch Alarm (ALB Target Group Unhealthy Host Count > 0) with the Health Check
@@ -384,7 +382,7 @@ C) Attach a public IP to the ALB and configure the Health Check
 D) An internal ALB doesn't need a Health Check
 
 **Answer: B**
-Explanation: Route 53 Health Checkers poll endpoints from the public internet. But if the ALB has a domain reachable from the internet, A would also work. However, if the question says "inside the VPC, no public IP," the Health Checker can't reach it. Integrating a CloudWatch Alarm (the ALB's HealthyHostCount or UnhealthyHostCount) with the Health Check is the standard pattern for private endpoints.
+Explanation: Ordinary (public) Health Checkers poll endpoints from the public internet, so they can't reach an ALB that is "inside the VPC with no public IP." Integrate a CloudWatch Alarm (the ALB's HealthyHostCount or UnhealthyHostCount) with the Health Check. Since November 2026 you can also check it directly with a private endpoint health check that uses a health check source, but this question rules out creating a source, and the exam may still assume the earlier behavior.
 
 ---
 

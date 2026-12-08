@@ -1,6 +1,6 @@
 # Day 2 - Step Functions: State Model of Distributed Workflows and Saga Pattern
 
-When you first create one or two Lambda functions and use them, eventually the question arises: "I want to chain them in order, compensate on failure, and wait for external approval." Initially you might try to have one Lambda function call another. However, from that moment on, function chain timeout (15 minutes), visibility issues when failure occurs (not knowing which stage it stopped at), and maintenance problems from scattered retry and compensation logic all arise at once.
+When you first create one or two Lambda functions and use them, eventually the question arises: "I want to chain them in order, compensate on failure, and wait for external approval." Initially you might try to have one Lambda function call another. However, from that moment on, function chain timeout (30 minutes; exam questions may still assume 15), visibility issues when failure occurs (not knowing which stage it stopped at), and maintenance problems from scattered retry and compensation logic all arise at once.
 
 Step Functions solves all of these by "**making state machines into infrastructure**." Each step of a workflow becomes a state, and transitions are expressed in declarative JSON (ASL — Amazon States Language). AWS persistently stores that state, shows exactly which state it stopped at on failure, and executes compensation branches as a managed service. In SAP exams, when keywords like "long-running workflows", "Saga", "multi-service orchestration" appear, Step Functions is almost always the answer.
 
@@ -32,7 +32,7 @@ Step Functions uses the same ASL language but splits into two execution modes.
 | Use cases | Order processing, ETL, ML pipelines, human approval | IoT event processing, microservice one-shot, API backend |
 | Visibility | Complete execution graph + state visualization in console | CloudWatch Logs-based (no execution graph) |
 
-![Standard retries internally under the same execution ID so it completes exactly once even after a failure, Express Async retries after a failure so a duplicate execution is possible (needs idempotency), and Express Sync never retries so the task may simply not run at all](/diagrams/sap-c02-w8-sf-standard-vs-express.svg)
+![Standard resumes from persisted state and runs each state exactly once (a failed state is re-run only if you define Retry), Express Async is at-least-once so duplicates are possible (needs idempotency), and Express Sync is at-most-once and is never re-run automatically](/diagrams/en/sap-c02-w8-sf-standard-vs-express.svg)
 
 Express launched in 2019 and costs about 1/100th of Standard. It's tailored to patterns of short, fast workflows running very frequently. If you have 1000+ concurrent executions at once, use Express; if it's a multi-day long-running workflow, use Standard.
 
@@ -139,7 +139,7 @@ Catch is for compensation branches (Saga's compensating transactions). Using `Re
 
 > 💡 **Related Theory**: Exponential backoff + jitter is a standard pattern in distributed systems. AWS blog "Exponential Backoff And Jitter" (2015) is the shortest and clearest explanation. The core insight is that when many clients retry, they all come back at the same time causing thundering herd, so jitter spreads them out. Step Functions's JitterStrategy implements this as managed. Feature added 2023.
 
-![Flow where a failing Task is retried at 2, 4 and 8 seconds and, once attempts are exhausted, Catch routes to the compensation state](/diagrams/sap-c02-w8-sf-retry-then-catch.svg)
+![Flow where a failing Task is retried at 2, 4 and 8 seconds and, once attempts are exhausted, Catch routes to the compensation state](/diagrams/en/sap-c02-w8-sf-retry-then-catch.svg)
 
 ## Saga's Real-World Implementation — Order Processing Example
 
@@ -156,7 +156,7 @@ Catch is for compensation branches (Saga's compensating transactions). Using `Re
 [NotifyCustomer]
 ```
 
-![Order saga: on a failure at any step, a compensation chain (RefundPayment, RestoreInventory, CancelOrder) unwinds the completed steps.](/diagrams/sap-c02-w8-saga-compensation-flow.svg)
+![Order saga: on a failure at any step, a compensation chain (RefundPayment, RestoreInventory, CancelOrder) unwinds the completed steps.](/diagrams/en/sap-c02-w8-saga-compensation-flow.svg)
 
 Each step's Catch calls compensation chain. Expressed in ASL:
 
@@ -284,7 +284,7 @@ C) Standard with Distributed Map
 D) Lambda chain without Step Functions
 
 **Answer: B**
-Explanation: High-frequency 5,000 events per second + short workflow ending within 5 minutes is Express's precise sweet spot. Standard charges per state transition ($25/M), so 5,000 events/sec × 4 steps × 3,600 × 24 × 30 = astronomical 5 trillion transitions/month cost. Express charges per invocation + time, about 1/100th cost. C (Distributed Map) is for parallelism within a single workflow; this scenario has many workflow instances themselves. D (Lambda chain) requires retry/compensation scattered in code, poor visibility and operational burden. Additional: Coca-Cola, Snap IoT cases all use Express + S3 archive pattern as standard.
+Explanation: High-frequency 5,000 events per second + short workflow ending within 5 minutes is Express's precise sweet spot. Standard charges per state transition ($25/M), so 5,000 events/sec × 4 steps × 3,600 × 24 × 30 = about 51.8 billion transitions/month, roughly $1.3 million. Express charges per invocation + duration and memory, roughly 1/10th of that at 64 MB. C (Distributed Map) is for parallelism within a single workflow; this scenario has many workflow instances themselves. D (Lambda chain) requires retry/compensation scattered in code, poor visibility and operational burden. Additional: Coca-Cola, Snap IoT cases all use Express + S3 archive pattern as standard.
 
 ---
 
@@ -296,7 +296,7 @@ C) EventBridge Rule chain
 D) SQS DLQ to isolate failed events
 
 **Answer: B**
-Explanation: Distributed transaction compensation is Saga pattern, implemented in Step Functions with each Task's Catch branching to separate compensation state. A has compensation logic scattered in code, poor visibility and maintenance; Lambda 15min timeout also constrains. C (EventBridge chain) is possible but lacks workflow instance tracking and persistent state. D is failure isolation, not compensation. Standard because compensation workflows can take days, running up to 1 year. Additional: Compensation transactions must be idempotent, standard pattern includes `idempotencyKey` in input.
+Explanation: Distributed transaction compensation is Saga pattern, implemented in Step Functions with each Task's Catch branching to separate compensation state. A has compensation logic scattered in code, poor visibility and maintenance; the Lambda timeout limit (now 30 min; exams may still assume 15) also constrains. C (EventBridge chain) is possible but lacks workflow instance tracking and persistent state. D is failure isolation, not compensation. Standard because compensation workflows can take days, running up to 1 year. Additional: Compensation transactions must be idempotent, standard pattern includes `idempotencyKey` in input.
 
 ---
 
@@ -320,7 +320,7 @@ C) Lambda inside Lambda loop
 D) ECS Batch with 1M tasks
 
 **Answer: B**
-Explanation: Standard Map has 40 concurrent limit, Distributed Map supports 10,000 parallel + ItemReader can read S3 list directly. Use Express child execution for cost/speed optimization. A's 40 concurrent limit too slow for 1M processing. C violates Lambda 15min timeout and payload limit. D's container boot cost exceeds Lambda, large operational burden. Pitfall: Distributed Map uses ItemReader for S3 list, CSV, JSON Lines directly as source—no pre-processing needed. ResultWriter auto-aggregates. Additional: re:Invent 2022 talk.
+Explanation: Standard Map has 40 concurrent limit, Distributed Map supports 10,000 parallel + ItemReader can read S3 list directly. Use Express child execution for cost/speed optimization. A's 40 concurrent limit too slow for 1M processing. C runs into the Lambda timeout (now 30 min; exams may still assume 15) and payload limit. D's container boot cost exceeds Lambda, large operational burden. Pitfall: Distributed Map uses ItemReader for S3 list, CSV, JSON Lines directly as source—no pre-processing needed. ResultWriter auto-aggregates. Additional: re:Invent 2022 talk.
 
 ---
 

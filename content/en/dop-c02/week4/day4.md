@@ -59,7 +59,7 @@ Zero downtime but temporary 2× EC2 (or Fargate) cost.
 
 ---
 
-## ECS Blue/Green Deployment Flow: 7-Step Understanding
+## ECS Blue/Green Deployment Flow: Step by Step
 
 ```
 ECS Blue/Green with CodeDeploy
@@ -69,36 +69,39 @@ Initial state:
 ALB Production Listener (443) → TG-Blue (Task Set 1, current version) [100%]
 ALB Test Listener (8443, optional) → TG-Green (disconnected)
 
-Step 1: CreateDeployment (CodeDeploy creates Green Task Set)
+Step 1: BeforeInstall Hook (optional)
+  → Right after CreateDeployment, preparation before the Green Task Set is created
+
+Step 2: Install — create the Green Task Set
   → Create Green Task Set based on new Task Definition
   → Tasks register with TG-Green
-  → Wait for Health Check to pass (fail immediately if not)
+  → Wait for Health Check to pass (fail if not)
 
-Step 2: BeforeInstall Hook (optional)
-  → Pre-preparation before Green Task Set creation
+Step 3: AfterInstall Hook (optional)
+  → Validate after the Green Task Set exists, before it receives test traffic
 
-Step 3: AfterAllowTestTraffic Hook (after Test Listener connection)
+Step 4: AfterAllowTestTraffic Hook (after Test Listener connection)
   → ALB Test Listener (8443) → TG-Green connected
   → Hook Lambda directly tests new version on port 8443
   → Report success/failure
 
-Step 4: BeforeAllowTraffic Hook
+Step 5: BeforeAllowTraffic Hook
   → Final validation immediately before Production traffic shift
 
-Step 5: Production traffic shift
+Step 6: Production traffic shift
   → ALB Production Listener: TG-Blue(90%) + TG-Green(10%)  [Canary]
   → Monitor alarms → TG-Green(100%)
 
-Step 6: AfterAllowTraffic Hook
+Step 7: AfterAllowTraffic Hook
   → Integrated validation after shift completes
 
-Step 7: Termination Wait Time (default 1 hour)
+Step 8: Termination Wait Time (default 1 hour)
   → Preserve Blue Task Set → instant rollback possible within this period
 
-Step 8: Blue Task Set termination
+Step 9: Blue Task Set termination
 ```
 
-![ECS Blue/Green deployment with ALB production and test listeners, Blue and Green target groups and the hook order](/diagrams/dop-c02-w4-ecs-bluegreen-flow.svg)
+![ECS Blue/Green deployment with ALB production and test listeners, Blue and Green target groups and the hook order](/diagrams/en/dop-c02-w4-ecs-bluegreen-flow.svg)
 
 **Precise role of Test Listener:**
 - Optional (Blue/Green works without it)
@@ -156,7 +159,7 @@ Hooks:
 | `BeforeAllowTraffic` | Immediately before Production traffic shift | Final validation, cache warming |
 | `AfterAllowTraffic` | After Production traffic shift completes | Smoke test, monitoring verification |
 
-> 🔍 **Going deeper**: ECS AppSpec Hook Lambda serves the same role as EC2 AppSpec Shell scripts, but Lambda's timeout is capped at 15 minutes. Integration tests exceeding 15 minutes (e.g., database migration validation) use an async pattern: Hook Lambda triggers Step Functions and reports completion when it receives the signal. Alternatively, set Hook Timeout to 3600 seconds (1 hour) and have Lambda poll for external system completion.
+> 🔍 **Going deeper**: ECS AppSpec Hook Lambda serves the same role as EC2 AppSpec Shell scripts, but Lambda's timeout is capped at 30 minutes (exam questions may still assume 15). Integration tests exceeding that limit (e.g., database migration validation) use an async pattern: Hook Lambda triggers Step Functions and reports completion when it receives the signal. Alternatively, set Hook Timeout to 3600 seconds (1 hour) and have Lambda poll for external system completion.
 
 ---
 

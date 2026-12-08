@@ -116,6 +116,8 @@ MiB Mem :   3736.5 total,   2105.3 free,    820.4 used,    810.8 buff/cache
 
 ### 프로세스 상태 문자
 
+![프로세스 상태 R, S, D, T, Z의 전이도](/diagrams/linux-master-2-w6-process-states.svg)
+
 | 문자 | 상태 |
 |------|------|
 | **`R`** | 실행 중(Running) |

@@ -32,9 +32,11 @@ The payoff is failover speed — **under 35 seconds** versus traditional Multi-A
 
 > 💡 **Related theory**: Semi-synchronous replication's "acknowledge on one of two" embodies **quorum** thinking. In distributed systems, quorum means "majority consensus," a core technique to achieve both availability and consistency. If write quorum (W) and read quorum (R) satisfy `W + R > N` (total replicas), any read will encounter at least one replica with the latest write, guaranteeing strong consistency (Dynamo paper, 2007). Semi-sync Multi-AZ DB Cluster simplifies this insight for managed RDS; the full quorum storage story begins with Aurora next.
 
-![A Multi-AZ DB cluster places one writer and two readable standbys in three Availability Zones with semi-synchronous replication](/diagrams/dop-c02-w13-multiaz-db-cluster.svg)
+![A Multi-AZ DB cluster places one writer and two readable standbys in three Availability Zones with semi-synchronous replication](/diagrams/en/dop-c02-w13-multiaz-db-cluster.svg)
 
 ## Aurora — Push Replication Down to Storage Layer
+
+![](/diagrams/en/dop-c02-w13-multiaz-vs-aurora.svg)
 
 Aurora is AWS's product but opposite philosophy from RDS. Traditional databases "compute owns replication" — Primary sends data to Standby. Aurora inverts this. **It pushes replication down to the storage layer.** Aurora compute nodes (Writer/Reader) have no local disk. Instead, all share one **cluster volume**, which stores data in 6 copies across 3 AZs.
 
@@ -76,7 +78,7 @@ During failover, client-Proxy connection persists; Proxy internally switches rou
 
 > 💡 **Related theory**: RDS Proxy's connection pooling is no new invention — decades old pattern. Java's HikariCP/c3p0, PgBouncer (PostgreSQL connection pooler) do the same. DB connections are expensive resources consuming memory and processes (PostgreSQL spawns one process per connection), so "new connection per request" is an anti-pattern. Pooling is the **object pool** pattern reused. Thousands of concurrent Lambda invocations each opening connections would exhaust DB's `max_connections` instantly; RDS Proxy multiplexes these connections to prevent it. That's why RDS Proxy is quasi-mandatory for serverless+RDS.
 
-![RDS Proxy holds a connection pool, keeps client connections open and re-routes to the new primary after a failover](/diagrams/dop-c02-w13-rds-proxy-failover.svg)
+![RDS Proxy holds a connection pool, keeps client connections open and re-routes to the new primary after a failover](/diagrams/en/dop-c02-w13-rds-proxy-failover.svg)
 
 ## ElastiCache Redis — Cache High Availability
 

@@ -1,36 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
-<title id="t1">Custom Resource response protocol</title>
-<desc id="d1">CloudFormation invokes the Custom Resource Lambda like a normal event; the Lambda does not return its result as a function return value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL until the result arrives.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
-  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
-<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
-
-<rect class="bx" x="20" y="55" width="150" height="50" rx="6"/>
-<text class="t" x="95" y="75">CloudFormation</text>
-<text class="m" x="95" y="92">Create/Update/Delete event</text>
-
-<rect class="bx" x="220" y="55" width="140" height="50" rx="6"/>
-<text class="t" x="290" y="80">Lambda</text>
-
-<rect class="bx2" x="410" y="55" width="160" height="50" rx="6"/>
-<text class="t" x="490" y="75">ResponseURL</text>
-<text class="m" x="490" y="92">pre-signed S3 PUT</text>
-
-<rect class="bx" x="620" y="55" width="120" height="50" rx="6"/>
-<text class="t" x="680" y="75">CloudFormation</text>
-<text class="m" x="680" y="92">polls result</text>
-
-<path class="go" d="M170 80 H218"/>
-<path class="go" d="M360 80 H408"/>
-<path class="go" d="M570 80 H618"/>
-
-<text class="m" x="380" y="30">return value is never read — SUCCESS/FAILED travels only through the S3 PUT</text>
-<text class="m" x="380" y="135">lets a Custom Resource outlive Lambda's own invocation timeout</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" width="760" height="392" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Custom Resource 의 응답 방식</title><desc id="d">CloudFormation 이 Lambda 를 이벤트로 호출하고, Lambda 는 return 이 아니라 사전 서명된 S3 ResponseURL 에 결과를 PUT 한다</desc>
+<rect x="1" y="1" width="758" height="390" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(100 92) scale(1.8)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 6l20 8l-20 8l-20 -8z" fill="#2d333b"/><path d="M0 -6l20 8l-20 8l-20 -8z" fill="#2d333b"/><path d="M0 -18l20 8l-20 8l-20 -8z" fill="#2d333b"/></g><text x="100" y="150" fill="#b083f0" font-size="14" font-weight="800" text-anchor="middle">CloudFormation</text><g transform="translate(650 92) scale(1.8)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle r="20" fill="#2d333b"/><path d="M-8 -11h5l11 22M2 -2l-10 13"/></g><text x="650" y="150" fill="#e0823d" font-size="13" font-weight="800" text-anchor="middle">Custom Resource Lambda</text><path d="M148 72L599.0 72.0" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M606 72L597.2 67.2L597.2 76.8z" fill="#b083f0"/><circle cx="176" cy="72" r="12" fill="#b083f0"/><text x="176" y="76.5" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">1</text><text x="380" y="60" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">이벤트로 호출: Create / Update / Delete + ResponseURL</text><path d="M606 110H196" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><g transform="translate(380 110)" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle r="12" fill="#2d333b"/><path d="M-5 -5l10 10M5 -5l-10 10"/></g><text x="380" y="138" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="middle">return 값은 아무도 읽지 않는다</text><path d="M322 262V220a58 44 0 0 1 116 0v42z" fill="#2d333b" stroke="#539bf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M346 224h68" fill="none" stroke="#539bf5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M380 262v24M356 286h48" fill="none" stroke="#539bf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(380 246) scale(0.8)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-20" y="-14" width="40" height="28" rx="4" fill="#2d333b"/><path d="M-20 -11l20 15l20 -15"/></g><text x="380" y="308" fill="#539bf5" font-size="14" font-weight="800" text-anchor="middle">ResponseURL</text><text x="380" y="327" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">사전 서명된 S3 주소 = 답장 우체통</text><path d="M650 164L650 220L453.0 220.0" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M446 220L454.8 224.8L454.8 215.2z" fill="#57ab5a"/><circle cx="650" cy="192" r="12" fill="#57ab5a"/><text x="650" y="196.5" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">2</text><text x="552" y="208" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">PUT SUCCESS / FAILED</text><path d="M100 164L100 220L307.0 220.0" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M314 220L305.2 215.2L305.2 224.8z" fill="#b083f0"/><circle cx="100" cy="192" r="12" fill="#b083f0"/><text x="100" y="196.5" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">3</text><text x="208" y="208" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">답장 확인(polling)</text><rect x="60" y="342" width="640" height="34" rx="17" fill="#e0823d" fill-opacity=".14" stroke="#e0823d" stroke-width="1.5"/><g transform="translate(88 359) scale(0.7)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle r="18" fill="#2d333b"/><path d="M0 -10v10l8 5"/></g><text x="392" y="364" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">PUT 이 안 오면 스택은 IN_PROGRESS 에 묶인다 (기본 1시간) → 예외에도 꼭 응답</text>
 </svg>

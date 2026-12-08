@@ -31,13 +31,13 @@ Encryption is usually done with **envelope encryption** - data is encrypted with
 
 > ⚠️ **Pitfall**: Memorizing "self-managed keys = always CloudHSM" is over-engineering. Most regulations (including PCI and SOX) are sufficiently satisfied by a **Customer Managed Key (CMK)** - because the customer controls the key policy, rotation, and access auditing. CloudHSM is truly needed when (1) FIPS 140-2 Level 3 single tenancy is specified by contract or regulation, (2) the key can never be shared with AWS, or (3) HSM-specific features such as PINs and master keys are needed. On the exam, if it is simply "CMK required," it is a KMS CMK, and if "single-tenant HSM, full ownership" is specified, it is CloudHSM.
 
-![KMS, KMS custom key store and CloudHSM compared in order of increasing customer control and operational burden](/diagrams/sap-c02-w15-key-custody-ladder.svg)
+![KMS, KMS custom key store and CloudHSM compared in order of increasing customer control and operational burden](/diagrams/en/sap-c02-w15-key-custody-ladder.svg)
 
 ## Isolated Network - Inspection VPC and Central Inspection
 
 Finance requires "inspect all traffic." The pattern that implements this is **Transit Gateway + Inspection VPC + Network Firewall**. All spoke VPC and on-premises traffic goes through the TGW and converges in a central Inspection VPC, where **AWS Network Firewall** performs IDS/IPS, domain filtering, and TLS inspection before the traffic is routed on to its destination.
 
-![Central inspection: the Transit Gateway sends all spoke VPC and on-premises traffic to the Network Firewall in the Inspection VPC and takes it back after inspection](/diagrams/sap-c02-w15-inspection-vpc-central.svg)
+![Central inspection: the Transit Gateway sends all spoke VPC and on-premises traffic to the Network Firewall in the Inspection VPC and takes it back after inspection](/diagrams/en/sap-c02-w15-inspection-vpc-central.svg)
 
 Network Firewall's engine uses the rule syntax of the open-source IDS/IPS **Suricata** as is - so the existing security team's Suricata signatures can be reused. This centralized inspection model is the network design **hub-and-spoke + service insertion** pattern, forcing all east-west (VPC-to-VPC) and north-south (internet) traffic through a single inspection point. It is easier to operate, keep consistent, and audit than distributed firewalls (separate in each VPC). It implements the WA Security pillar's "apply protection at all layers" and NIST SC-7 (boundary protection) through centralization. On the exam, when you see "IDS/IPS and inspect all VPC traffic in one place," it is Inspection VPC + Network Firewall.
 

@@ -1,42 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="ttfand dtfand">
-<title id="ttfand">FIS experiment with a Stop Condition</title>
-<desc id="dtfand">An FIS experiment template defines Targets and Actions and injects faults into the target resources. A Stop Condition linked to a CloudWatch alarm watches the resources; when the alarm fires, FIS stops all running actions.</desc>
-<defs>
-<marker id="atfand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="gtfand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-<marker id="otfand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.ln{stroke-width:1.8;fill:none}
-</style>
-<rect class="card" x="1" y="1" width="758" height="288" rx="8"/>
-<rect x="20" y="26" width="420" height="134" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
-<text class="t" x="34" y="48" style="fill:#6cb6ff">Experiment template</text>
-<rect class="box" x="36" y="66" width="184" height="70" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="128" y="97" text-anchor="middle">Targets</text>
-<text class="m" x="128" y="114" text-anchor="middle">which resources</text>
-<rect class="box" x="240" y="66" width="184" height="70" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="332" y="97" text-anchor="middle">Actions</text>
-<text class="m" x="332" y="114" text-anchor="middle">what fault to inject</text>
-<rect class="box" x="590" y="66" width="150" height="70" rx="6" stroke="#f0a35e"/>
-<text class="t" x="665" y="97" text-anchor="middle">Target resources</text>
-<text class="m" x="665" y="114" text-anchor="middle">EC2, RDS, ...</text>
-<path class="ln" d="M442 101 L588 101" stroke="#6cb6ff" marker-end="url(#atfand)"/>
-<text class="m" x="515" y="92" text-anchor="middle">inject faults</text>
-<rect class="box" x="590" y="206" width="150" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="665" y="230" text-anchor="middle">CloudWatch Alarm</text>
-<text class="m" x="665" y="247" text-anchor="middle">e.g. error rate high</text>
-<path class="ln" d="M665 136 L665 204" stroke="#768390" marker-end="url(#gtfand)"/>
-<text class="m" x="675" y="176" text-anchor="start">watches</text>
-<rect class="box" x="270" y="206" width="170" height="56" rx="6" stroke="#f0a35e"/>
-<text class="t" x="355" y="230" text-anchor="middle">Stop Condition</text>
-<text class="m" x="355" y="247" text-anchor="middle">linked to alarm</text>
-<path class="ln" d="M588 234 L442 234" stroke="#768390" marker-end="url(#gtfand)"/>
-<text class="m" x="515" y="226" text-anchor="middle">alarm fires</text>
-<path class="ln" d="M355 206 L355 162" stroke="#f0a35e" marker-end="url(#otfand)"/>
-<text class="m" x="365" y="188" text-anchor="start">stop all actions</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336" width="760" height="336" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Stop Condition이 있는 FIS 실험</title><desc id="d">실험 템플릿의 Targets와 Actions가 대상 리소스에 장애를 주입하고, CloudWatch 알람에 연결된 Stop Condition이 발동하면 모든 Action을 중지한다</desc>
+<rect x="1" y="1" width="758" height="334" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="18" y="30" width="210" height="150" rx="12" fill="#b083f0" fill-opacity=".09" stroke="#b083f0" stroke-width="1.5"/><text x="123" y="54" fill="#b083f0" font-size="13" font-weight="700" text-anchor="middle">실험 템플릿</text><circle cx="70" cy="100" r="24" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><circle cx="70" cy="100" r="12" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><circle cx="70" cy="100" r="3" fill="#539bf5"/><g transform="translate(176 100) scale(1.2)"><path d="M4 -21l-17 24h11l-4 18l19-25h-11z" fill="#e0823d"/></g><text x="70" y="146" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Targets</text><text x="70" y="164" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">어디에</text><text x="176" y="146" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Actions</text><text x="176" y="164" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">어떤 장애를</text><path d="M236 100L403 100" fill="none" stroke="#e0823d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M410 100L400.3 94.7L400.3 105.3z" fill="#e0823d"/><g transform="translate(318 76)"><path d="M4 -21l-17 24h11l-4 18l19-25h-11z" fill="#e0823d"/></g><text x="322" y="128" fill="#e0823d" font-size="13" font-weight="700" text-anchor="middle">장애 주입</text><g transform="translate(450 100) scale(1.2)"><rect x="-22" y="-23" width="44" height="14" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/><circle cx="-13" cy="-16" r="2.2" fill="#57ab5a"/><path d="M0 -16h14" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="-22" y="-7" width="44" height="14" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/><circle cx="-13" cy="0" r="2.2" fill="#57ab5a"/><path d="M0 0h14" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="-22" y="9" width="44" height="14" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/><circle cx="-13" cy="16" r="2.2" fill="#57ab5a"/><path d="M0 16h14" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(522 100) scale(1.1)"><path d="M-20 -18v36a20 7 0 0 0 40 0v-36" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><ellipse cx="0" cy="-18" rx="20" ry="7" fill="#444c56" stroke="#57ab5a" stroke-width="2.5"/><path d="M-20 -4a20 7 0 0 0 40 0M-20 8a20 7 0 0 0 40 0" fill="none" stroke="#57ab5a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(480 62) scale(0.7)"><path d="M0 -18l20 34h-40z" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -6v10" fill="none" stroke="#e0823d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="10" r="2.2" fill="#e0823d"/></g><text x="486" y="150" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">대상 리소스</text><text x="486" y="168" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">EC2, RDS …</text><path d="M556 100L621 100" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M628 100L618.3 94.7L618.3 105.3z" fill="#539bf5"/><text x="592" y="88" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">지켜봄</text><path d="M640 128a45 45 0 0 1 90 0" fill="none" stroke="#545d68" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M709 96a45 45 0 0 1 21 32" fill="none" stroke="#e5534b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M685 128l26-28" fill="none" stroke="#cdd9e5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="685" cy="128" r="6" fill="#cdd9e5"/><text x="685" y="156" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">CloudWatch</text><text x="685" y="174" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">알람 (예: 오류율↑)</text><path d="M685 190L685 250L439 250" fill="none" stroke="#e5534b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M432 250L441.7 255.3L441.7 244.7z" fill="#e5534b"/><text x="560" y="238" fill="#e5534b" font-size="13" font-weight="700" text-anchor="middle">알람이 울리면</text><g transform="translate(380 250)"><path d="M-18 -42h36l24 24v36l-24 24h-36l-24-24v-36z" fill="#e5534b"/><text x="0" y="6" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">STOP</text></g><path d="M332 250L123 250L123 197" fill="none" stroke="#e5534b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M123 190L117.7 199.7L128.3 199.7z" fill="#e5534b"/><text x="224" y="238" fill="#e5534b" font-size="13" font-weight="700" text-anchor="middle">모든 Action 중지</text><text x="380" y="318" fill="#909dab" font-size="13" font-weight="500" text-anchor="middle">Stop Condition = 실험이 위험해지면 끊는 안전장치</text>
 </svg>

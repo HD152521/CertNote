@@ -103,6 +103,8 @@ There are three sections with special meaning.
 
 ## Defining Shares: A Close Look at the Per-Section Directives
 
+![After Samba authentication, access needs both smb.conf permission and Linux filesystem permission](/diagrams/en/linux-master-1-w11-samba-two-gates.svg)
+
 - You need to know the directives commonly used in individual share sections precisely so you can fill in the blanks on the practical exam.
 
 | Directive | Meaning | Example |

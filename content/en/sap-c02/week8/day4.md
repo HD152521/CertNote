@@ -196,7 +196,7 @@ SQS subscriptions fan-out because:
 
 > 🎯 **Scenario**: "An OTT service emits video upload complete event triggering 4 downstream: (1) transcoding (2) thumbnail (3) search indexing (4) audit log. Best architecture?" — Answer: **SNS Topic + 4 SQS subscriptions**. Each downstream polls at its pace + failed messages isolated to DLQ. EventBridge possible but SNS cheapest for simple 4-way fan-out.
 
-![One SNS topic fans messages out to several SQS queues and a Lambda function with per-subscription filter policies; each consumer works at its own pace and failures go to a DLQ](/diagrams/sap-c02-w8-sns-sqs-fanout.svg)
+![One SNS topic fans messages out to several SQS queues and a Lambda function with per-subscription filter policies; each consumer works at its own pace and failures go to a DLQ](/diagrams/en/sap-c02-w8-sns-sqs-fanout.svg)
 
 ## Kinesis Data Streams — Replayable Stream
 
@@ -236,7 +236,7 @@ Multiple consumers simultaneously reading same stream → EFO. Biggest Kinesis/S
 | Use Case | Task queue, background work | Real-time analytics, time-series, multi-consume |
 | Pricing | Per request | Shard-hour + PUT payload unit |
 
-![SQS deletes a message once one worker receives it, so it's gone for everyone; Kinesis keeps records for the retention window so multiple consumers can each re-read the stream independently at their own offset](/diagrams/sap-c02-w8-sqs-vs-kinesis-consumption.svg)
+![SQS deletes a message once one worker receives it, so it's gone for everyone; Kinesis keeps records for the retention window so multiple consumers can each re-read the stream independently at their own offset](/diagrams/en/sap-c02-w8-sqs-vs-kinesis-consumption.svg)
 
 > 🎯 **Scenario**: "Ad platform receives user click events for real-time analytics (hourly aggregation) AND retains 7 days raw data for ML retraining, replayable. Best?" — Answer: **Kinesis Data Streams (7-day retention) + Lambda consumer (real-time aggregation) + Firehose consumer (S3 storage, EFO)**. SQS can't do multi-consumer and replay. EFO lets consumers run without throughput impact.
 
@@ -245,7 +245,7 @@ Multiple consumers simultaneously reading same stream → EFO. Biggest Kinesis/S
 Firehose sounds like Kinesis Data Streams but differs fundamentally. It **auto-delivers to destination**.
 
 - **Destinations**: S3, Redshift, OpenSearch, Splunk, Datadog, MongoDB Atlas, 3rd-party HTTP endpoint
-- **Buffering**: By time (60–900s) or size (1–128MB) batches
+- **Buffering**: By time (0–900s; the minimum used to be 60s) or size (1–128MB) batches
 - **Transform**: Lambda-triggered ETL, auto Parquet/ORC
 - **Compression**: GZIP, Snappy
 
@@ -416,6 +416,6 @@ Explanation: ReportBatchItemFailures is the partial batch response feature of La
 4. **DLQ + maxReceiveCount** = isolating permanent failures, recovery with redrive
 5. **SNS Topic + SQS subscription** = the standard for fan-out, **Message Filtering** + **FIFO Topic** (2020)
 6. **Kinesis Data Streams** = reprocessing + multiple consumers, **Shard + Partition Key**, **EFO** dedicated 2 MB/s
-7. **Firehose** = automatic delivery to S3/Redshift/OpenSearch (60-900 second buffer + transformation)
+7. **Firehose** = automatic delivery to S3/Redshift/OpenSearch (0-900 second buffer + transformation)
 8. **MSK** = Kafka standard portability, **MSK Serverless** (2022)
 9. **Lambda ESM**: BatchSize, MaximumBatchingWindow, ParallelizationFactor, **ReportBatchItemFailures**

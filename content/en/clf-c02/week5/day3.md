@@ -5,7 +5,7 @@
 - Support plans work **like a mobile carrier's pricing tiers**. The higher the tier, the faster the response and the deeper the help, and the higher the price.
 - Four tiers in order: **Basic (free) → Developer → Business → Enterprise**. Climb as far as the strength of the clues in the question and you arrive at the answer.
 - **A TAM is a person** (a dedicated technical advisor, Enterprise only); **Trusted Advisor is a tool** (automated checks). Do not mix the two up.
-- **The full set of Trusted Advisor checks across all five categories opens at Business and above.** Lower plans get only a subset.
+- **The full set of Trusted Advisor checks across all six categories opens at Business and above.** Lower plans get only a subset.
 - The exam answer is not "the best plan" but **"the lowest plan that exactly meets the requirements."**
 
 Even if you watch costs well and keep them under control, when a service actually stops or a design hits a wall, someone's help is needed. AWS knows that the level of help each customer needs is different, so it offers **support plans (Support Plans) at several tiers**. Today we sort out the differences among the four tiers from Basic to Enterprise, the dedicated support person called a TAM, and Trusted Advisor, an automated check tool that anyone can use.
@@ -54,7 +54,7 @@ The higher up the support plans go, the faster the response and the deeper the h
 | Business | Paid (mid) | 24/7 phone, chat, email | Full Trusted Advisor, for production |
 | Enterprise | Paid (high) | 24/7 + shortest response | TAM, concierge, mission-critical |
 
-![A rising staircase: Basic (free) → Developer (email) → Business (24/7 + Trusted Advisor) → Enterprise (TAM) — the exam answer is the lowest step that still meets the requirement](/diagrams/clf-c02-w5-support-plans-ladder.svg)
+![A rising staircase: Basic (free) → Developer (email) → Business (24/7 + Trusted Advisor) → Enterprise (TAM) — the exam answer is the lowest step that still meets the requirement](/diagrams/en/clf-c02-w5-support-plans-ladder.svg)
 
 **To use an analogy, it is a mobile carrier's pricing tiers, or the ticket grades at an amusement park.** Even when you enter the same park, the wait is different for a regular admission ticket and a priority-boarding pass; in the same way, even when you use the same AWS, **where you stand in the line** changes with your support plan. The important point is that it is not the performance or features of the services themselves that change.
 
@@ -102,19 +102,20 @@ If you see "dedicated technical advisor" or "a designated person who continuousl
 
 ## AWS Trusted Advisor: The Automatic Check Coach
 
-**AWS Trusted Advisor** is a service that **automatically inspects the customer's environment and points out improvements compared with best practices**. The checks are divided into five categories.
+**AWS Trusted Advisor** is a service that **automatically inspects the customer's environment and points out improvements compared with best practices**. The checks are divided into six categories.
 
 1. **Cost optimization**: unused resources, underutilized instances, and so on
 2. **Performance**: throughput and configuration improvements
 3. **Security**: open security groups, MFA not set up, exposed access keys, and so on
 4. **Fault tolerance (Fault Tolerance)**: lack of backups and redundancy
 5. **Service quotas (Service Quotas)**: warnings when you are approaching a limit
+6. **Operational excellence (Operational Excellence)**: operational best practices such as logging that is turned off
 
-What matters is that **the scope of checks differs by plan**. Basic/Developer offer **only the core security and service quota checks**, and **the full five-category checks open at Business and Enterprise**.
+What matters is that **the scope of checks differs by plan**. Basic/Developer offer **only the core security and service quota checks**, and **the full set of checks opens at Business and Enterprise**.
 
 **To use an analogy, it is a regular car inspection or a health checkup.** Even with no symptoms, when you go to the garage they tell you "the brake pads are nearly worn out" or "the tire pressure is low." The key is that they tell you **before it breaks**, not after. This is exactly what Trusted Advisor does for a cloud environment. A person cannot comb through the account every day checking "are there any open ports, any unused servers?", so a tool sweeps through for you and hands you a list.
 
-If you get a feel for what kind of nagging each of the five categories does, it becomes easier to memorize.
+If you get a feel for what kind of nagging each of the six categories does, it becomes easier to memorize.
 
 | Category | What it points out | One-line summary |
 |------|------------------|------------|
@@ -123,8 +124,9 @@ If you get a feel for what kind of nagging each of the five categories does, it 
 | Security | Overly open firewall rules, MFA not set up | "It's dangerous" |
 | Fault tolerance | No backups, configurations concentrated in one place | "If one dies, everything dies" |
 | Service quotas | Items close to the limits placed on the account | "Soon you won't be able to create more" |
+| Operational excellence | Logging turned off, missing operational settings | "Operations are sloppy" |
 
-What the exam asks is **"to receive all five of these, which plan must you be on?"** The answer is Business or above. Even on the free plan you can meet Trusted Advisor itself, but remember only that **the scope it shows is limited**.
+What the exam asks is **"to receive all of these checks, which plan must you be on?"** The answer is Business or above. Even on the free plan you can meet Trusted Advisor itself, but remember only that **the scope it shows is limited**.
 
 If you see "automatically check the environment and give recommendations on security, cost, and performance," it is Trusted Advisor. "Which plan do you need to get the full checks?" → Business or above. Do not confuse who does the checking (a person, the TAM) with what does the checking (a tool, Trusted Advisor).
 
@@ -140,7 +142,7 @@ Let us line up side by side the three things that learners mix up most often in 
 | **TAM** | **A person (always attached)** | Knows our environment and proposes first | **Enterprise only** |
 | **Trusted Advisor** | **A tool (automatic)** | Sweeps the environment and gives a list of improvements | All plans (scope differs) |
 
-![A support case and a TAM are people, while Trusted Advisor is an automatic checking tool](/diagrams/clf-c02-w5-human-vs-tool.svg)
+![A support case and a TAM are people, while Trusted Advisor is an automatic checking tool](/diagrams/en/clf-c02-w5-human-vs-tool.svg)
 
 In one line: **a case is something we call, a TAM is a person at our side, and Trusted Advisor is a checker that runs on its own.**
 
@@ -155,7 +157,7 @@ The response speed and depth of help you need is the tier of the plan. You start
 | "Production operation," "year-round phone and chat," "full Trusted Advisor" | Business |
 | "Dedicated technical advisor," "mission-critical," "fastest response," "concierge" | Enterprise |
 | "A designated person who continuously understands the customer environment" | TAM (Enterprise) |
-| "Automatic checks," "improvement recommendations versus best practices," "five categories" | Trusted Advisor |
+| "Automatic checks," "improvement recommendations versus best practices," "six categories" | Trusted Advisor |
 | "The cheapest plan that satisfies the requirements" | The **lowest** tier that exactly meets the conditions |
 
 Be especially careful with the last row. About half of the questions in this unit take the form of asking for **"the cheapest option that gives everything required."** Build the habit of crossing off the requirement list one item at a time and choosing the lowest tier that remains at the end.
@@ -239,7 +241,7 @@ Explanation: A TAM is a dedicated technical advisor provided with the Enterprise
 
 ---
 
-**Question 5.** Which service automatically inspects your environment and recommends improvements across five categories — cost, performance, security, fault tolerance, and service quotas? (Note: the full set of checks is provided on Business or higher.)
+**Question 5.** Which service automatically inspects your environment and recommends improvements across six categories — cost, performance, security, fault tolerance, service quotas, and operational excellence? (Note: the full set of checks is provided on Business or higher.)
 
 A) AWS Budgets  
 B) AWS Trusted Advisor  
@@ -247,6 +249,6 @@ C) AWS Cost Explorer
 D) Technical Account Manager  
 
 **Answer: B**  
-Explanation: Trusted Advisor automatically inspects your environment across five categories (cost, performance, security, fault tolerance, service quotas) and recommends improvements relative to best practices, with the full set of checks unlocking on Business and Enterprise. Budgets is budget alerts, Cost Explorer is cost analysis, and a TAM is a human advisor — none is an automatic-check tool.
+Explanation: Trusted Advisor automatically inspects your environment across six categories (cost, performance, security, fault tolerance, service quotas, operational excellence) and recommends improvements relative to best practices, with the full set of checks unlocking on Business and Enterprise. Budgets is budget alerts, Cost Explorer is cost analysis, and a TAM is a human advisor — none is an automatic-check tool.
 
 ---

@@ -102,7 +102,7 @@ Role을 만들 때 두 가지 정책을 동시에 정의한다.
 }
 ```
 
-`ExternalId`는 **"confused deputy" 공격을 막는 장치**다. 만약 A사가 B사에게 자기 계정의 Role을 assume할 수 있게 허락하면, 악의적인 제3자 C가 B사의 ID를 사칭해 A의 Role을 assume할 수 있다. ExternalId는 A가 B에게만 알려준 secret이라, C가 모르면 assume이 실패한다.
+`ExternalId`는 **"confused deputy" 공격을 막는 장치**다. 만약 A사가 B사(SaaS)에게 자기 계정의 Role을 assume할 수 있게 허락하면, B의 다른 고객인 악의적인 C가 A의 Role ARN을 자기 것처럼 B에 등록해, B가 대신 A의 리소스에 접근하게 만들 수 있다(B가 "혼동된 대리인"이 된다). ExternalId는 B가 고객마다 고유하게 부여하는 식별자다. B는 요청한 고객의 ExternalId를 넣어 AssumeRole하므로, C를 대신한 호출은 A의 신뢰 정책 조건과 맞지 않아 실패한다. ExternalId는 비밀번호가 아니며, AWS는 이를 비밀로 취급하지 않는다.
 
 > ⚠️ **함정**: Pro 시험에서 "**third-party SaaS가 우리 AWS 계정에 접근하게 하려면**"이라는 시나리오가 나오면 답은 거의 항상 **Cross-Account Role + ExternalId**다. IAM User를 만들어 액세스 키를 주는 답은 오답이다(액세스 키는 정적이고 회수 어려움). Datadog, Snowflake, Splunk 같은 SaaS가 모두 이 패턴을 쓴다.
 
@@ -236,12 +236,12 @@ STS는 임시 자격증명의 발급기이고, AssumeRole의 다섯 변형(Assum
 **문제 1.** 한 회사가 Organizations에 50개 계정을 운영한다. 한 개발자 계정에서 IAM User Alice가 `s3:GetObject` 권한을 가진 정책을 부여받았지만 객체를 가져올 수 없다. CloudTrail에는 `AccessDenied`로 기록된다. 가장 가능성 높은 원인은?
 
 A) Identity Policy가 잘못됨
-B) Organizations의 SCP가 해당 리전·서비스를 deny
+B) Organizations의 SCP가 Alice에게 `s3:GetObject`를 직접 부여(grant)하지 않음
 C) S3 버킷이 다른 계정에 있고 버킷 정책이 명시적으로 허용하지 않음
 D) IAM User에 MFA가 비활성
 
-**정답: C** (또는 B도 가능, 시나리오에 따라)
-해설: Identity Policy는 Allow되어 있으므로 A는 제외. MFA(D)는 Condition으로 명시되지 않는 한 무관. B는 SCP가 의심되지만 같은 리전·서비스가 동작한다는 정보가 없음. **Cross-account 접근의 경우 Identity Policy + Resource Policy 양쪽 Allow가 필수**이므로 C가 가장 유력. 추가로 KMS 암호화 버킷이면 KMS Key Policy도 필요. 진단: CloudTrail의 `errorMessage`에 "explicit deny in a resource policy" 또는 "deny in a service control policy"가 명시되므로 그것으로 식별.
+**정답: C**
+해설: Identity Policy는 Allow되어 있으므로 A는 제외. MFA(D)는 Condition으로 명시되지 않는 한 무관. B는 SCP의 역할을 잘못 이해한 것이다 — SCP는 권한을 부여하지 않고 상한만 정하는 필터다(다만 SCP가 Deny하거나 해당 액션을 허용 범위에서 빼면 거부 원인이 될 수는 있다). **Cross-account 접근의 경우 Identity Policy + Resource Policy 양쪽 Allow가 필수**이므로 C가 가장 유력. 추가로 KMS 암호화 버킷이면 KMS Key Policy도 필요. 진단: CloudTrail의 `errorMessage`에 "explicit deny in a resource policy" 또는 "deny in a service control policy"가 명시되므로 그것으로 식별.
 
 ---
 
@@ -253,7 +253,7 @@ C) 고객의 root credential 공유
 D) 고객 계정에 SaaS의 IAM User를 직접 생성
 
 **정답: B**
-해설: 키워드는 "표준" + "SaaS가 고객 계정 접근". A의 Access Key는 정적이며 누설·회수 어려움. B는 Cross-Account Role + ExternalId가 confused deputy 공격을 막는 표준 패턴(Datadog·Snowflake·CloudHealth 모두 채택). ExternalId는 SaaS가 고객마다 고유한 secret을 생성해 Trust Policy의 Condition에 포함시켜, 다른 고객이 자기 ID로 다른 고객의 Role을 assume하지 못하게 막는다.
+해설: 키워드는 "표준" + "SaaS가 고객 계정 접근". A의 Access Key는 정적이며 누설·회수 어려움. B는 Cross-Account Role + ExternalId가 confused deputy 공격을 막는 표준 패턴(Datadog·Snowflake·CloudHealth 모두 채택). ExternalId는 SaaS가 고객마다 고유한 값(AWS는 ExternalId를 비밀로 취급하지 않는다)을 생성해 Trust Policy의 Condition에 포함시켜, 다른 고객이 자기 ID로 다른 고객의 Role을 assume하지 못하게 막는다.
 
 ---
 
@@ -305,7 +305,7 @@ D) AWS Config Custom Rule 작성
 
 ---
 
-**문제 7.** 한 시스템에서 사용자가 S3 객체를 못 가져온다. Identity Policy `s3:*`, 버킷 정책 Allow, KMS 키 정책 누락. CloudTrail에는 `KMS.NotFoundException`이 보인다. 무엇이 문제인가?
+**문제 7.** 한 시스템에서 사용자가 S3 객체를 못 가져온다. Identity Policy `s3:*`, 버킷 정책 Allow, KMS 키 정책 누락. CloudTrail에는 KMS `Decrypt` 호출의 `AccessDenied` 오류가 보인다. 무엇이 문제인가?
 
 A) S3 버킷 정책이 KMS 키를 명시하지 않음
 B) KMS 키 정책이 사용자에게 `kms:Decrypt` 권한을 부여하지 않음
@@ -313,4 +313,4 @@ C) S3 버킷이 잘못된 리전에 있음
 D) IAM User에 MFA가 비활성
 
 **정답: B**
-해설: S3 객체가 KMS 암호화된 경우, S3는 객체를 가져온 후 KMS에서 데이터 키를 복호화하려고 시도한다. 이때 사용자의 권한이 **`kms:Decrypt`까지 포함**되어야 한다. Cross-account KMS 접근은 양쪽(IAM 정책 + KMS 키 정책) 모두 Allow 필요. CloudTrail의 `KMS.NotFoundException`은 "권한이 없어 KMS 키를 찾을 수 없는 것처럼 보이게" 반환되는 메시지(security through obscurity).
+해설: S3 객체가 KMS 암호화된 경우, S3는 객체를 가져온 후 KMS에서 데이터 키를 복호화하려고 시도한다. 이때 사용자의 권한이 **`kms:Decrypt`까지 포함**되어야 한다. Cross-account KMS 접근은 양쪽(IAM 정책 + KMS 키 정책) 모두 Allow 필요. 권한이 없으면 KMS는 `AccessDeniedException`을 반환한다. `NotFoundException`은 지정한 키나 별칭을 찾을 수 없을 때(잘못된 ARN·리전 등) 나오는 별개의 오류다.

@@ -10,6 +10,8 @@
 
 ## Permissions Are Nine Slots
 
+![How user, group and other rwx bits become octal 754](/diagrams/en/linux-master-2-w4-rwx-octal.svg)
+
 Look again at the first ten characters of `ls -l`. The first character is the **file type**, and the remaining nine characters are the permissions.
 
 ```text

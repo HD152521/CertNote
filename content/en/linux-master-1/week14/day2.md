@@ -5,7 +5,7 @@
 - **"Linux System Administration"** is the most heavily weighted subject on the primary written exam. **One letter of a command option or one digit of a permission number** decides the answer.
 - The six easy-to-miss topics: **special permission numbers (4/2/1)**, **umask calculation**, **signal numbers (9/15)**, **RAID levels**, **LVM order**, **rpm/yum differences**.
 - Special permissions: SetUID 4000 (run with the owner's privileges), SetGID 2000 (group inheritance), Sticky 1000 (delete only your own files).
-- umask is a **subtracted value** — it is subtracted from 666 for files and 777 for directories. `022` → 644 / 755.
+- umask is a **value that switches permissions off** — its bits are cleared from 666 for files and 777 for directories. `022` → 644 / 755.
 - Signals: **9 (KILL) cannot be ignored**, and 15 (TERM) is the default for `kill`. For nice, **the smaller the value, the higher the priority**.
 - Low-level tools (`rpm`, `dpkg`, `insmod`) cannot resolve dependencies automatically, while high-level tools (`yum`, `apt`, `modprobe`) can.
 
@@ -37,6 +37,8 @@
 
 ## Weak Point 2: File Permissions — Special Permissions Are the Key
 
+![Where SetUID, SetGID and the sticky bit appear in ls -l as s or t](/diagrams/en/linux-master-1-w14-special-bits.svg)
+
 - The basic rwx permissions (read 4, write 2, execute 1) are the basics, and the **three special permissions** are the exam focus.
 
 | Special Permission | Number | Meaning | Notation |
@@ -47,7 +49,7 @@
 
 - Typical examples: `/usr/bin/passwd` is SetUID (so a regular user can modify `/etc/shadow`), and `/tmp` has the Sticky Bit (anyone can write, but you can delete only your own).
 
-> ⚠️ **umask trap**: umask is a value that **subtracts** permissions. It is subtracted from the default 666 for files and 777 for directories. umask 022 → files 644, directories 755. Execute permission is never added to files by umask.
+> ⚠️ **umask trap**: umask is a value that **switches off** permission bits. Its bits are cleared from the default 666 for files and 777 for directories (plain subtraction goes wrong for values such as 027). umask 022 → files 644, directories 755. Execute permission is never added to files by umask.
 
 **Watch for uppercase S/T**: If SetUID/Sticky is set but there is no execute permission (x), it is shown as **uppercase S/T** rather than lowercase (indicating a permission conflict).
 

@@ -141,6 +141,8 @@ The `AWSConfigRemediation-*` family in particular ties directly into automatical
 
 If the EventBridge we saw yesterday detects "what happened," SSM Automation executes "so what will we do about it." Connecting these two is the core pattern of automated incident response.
 
+![Flow from a GuardDuty finding through an EventBridge rule to automatic isolation and human-approved termination](/diagrams/en/dop-c02-w12-detect-to-automation.svg)
+
 ```json
 // EventBridge Rule: GuardDuty high-severity detection
 {
@@ -148,7 +150,7 @@ If the EventBridge we saw yesterday detects "what happened," SSM Automation exec
   "detail-type": ["GuardDuty Finding"],
   "detail": {
     "severity": [{"numeric": [">=", 7]}],
-    "type": [{"prefix": "UnauthorizedAccess:EC2/"}]
+    "type": [{"prefix": "UnauthorizedAccess:EC2/"}, {"prefix": "CryptoCurrency:EC2/"}]
   }
 }
 ```
@@ -157,12 +159,15 @@ If you specify an SSM Automation document as the target, a GuardDuty detection i
 
 ```json
 {
-  "DocumentName": "AWS-IsolateEC2Instance",
-  "Parameters": {"InstanceId": ["$.detail.resource.instanceDetails.instanceId"]}
+  "DocumentName": "AWS-QuarantineEC2Instance",
+  "Parameters": {
+    "InstanceId": ["$.detail.resource.instanceDetails.instanceId"],
+    "IsolationSecurityGroup": ["sg-quarantine"]
+  }
 }
 ```
 
-> 🎯 **Scenario**: GuardDuty detected Bitcoin mining traffic (`CryptoCurrency:EC2/BitcoinTool`) from an EC2 instance with severity 8. Target flow: (1) an EventBridge Rule catches findings with severity>=7 and triggers SSM Automation → (2) Automation moves the instance to an isolation security group (`sg-quarantine`) with `aws:executeAwsApi` (blocking inbound and outbound) → (3) creates a forensic snapshot with `aws:createImage` → (4) sends a Slack notification and Jira ticket with `aws:invokeLambdaFunction` → (5) waits for senior approval with `aws:approve` → (6) once approved, terminates the instance with `aws:executeAwsApi`. The key point is that isolation, evidence preservation, and notification run immediately and unattended (reversible, non-destructive), while termination (irreversible, destructive) comes after human approval. The reason to isolate before terminating is MTTR — contain the threat immediately to stop damage from spreading, and do the analysis and termination slowly afterward.
+> 🎯 **Scenario**: GuardDuty detected Bitcoin mining traffic (`CryptoCurrency:EC2/BitcoinTool.B`) from an EC2 instance with severity 8. Target flow: (1) an EventBridge Rule catches findings with severity>=7 and triggers SSM Automation → (2) Automation moves the instance to an isolation security group (`sg-quarantine`) with `aws:executeAwsApi` (blocking inbound and outbound) → (3) creates a forensic snapshot with `aws:createImage` → (4) sends a Slack notification and Jira ticket with `aws:invokeLambdaFunction` → (5) waits for senior approval with `aws:approve` → (6) once approved, terminates the instance with `aws:executeAwsApi`. The key point is that isolation, evidence preservation, and notification run immediately and unattended (reversible, non-destructive), while termination (irreversible, destructive) comes after human approval. The reason to isolate before terminating is MTTR — contain the threat immediately to stop damage from spreading, and do the analysis and termination slowly afterward.
 >
 > The **relative order** of isolation and snapshot (isolate first vs. snapshot first) differs across AWS's own runbooks — this scenario prioritizes "fast containment," so it isolates first (the same choice as GuardDuty's manual containment guide). Week 14 Day 1 looks at a runbook that prioritizes "preserving volatile evidence" (memory) first, snapshotting before isolating (the same choice as AWS's Automated Forensics Orchestrator solution) — both are valid designs, and the order depends on what the scenario is more worried about. Whichever order is used, the one constant across both flows is that termination always comes last, and only after human approval.
 

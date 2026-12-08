@@ -143,13 +143,17 @@ find /var -mtime -1             # changed within a day
 
 ### The `+` and `-` in Front of a Number
 
+![The age ranges selected by -7, 7 and +7 in find -mtime](/diagrams/en/linux-master-2-w3-find-time-signs.svg)
+
 For conditions that take a number, like `-size` and `-mtime`, **the sign changes the meaning.**
 
 | Notation | Meaning | Example |
 |------|-----|-----|
-| `+n` | **Greater than** n / **older than** n | `-size +10M` over 10MB, `-mtime +7` modified more than 7 days ago |
+| `+n` | **Greater than** n / **older than** n | `-size +10M` over 10MB, `-mtime +7` modified at least 8 full days ago |
 | `-n` | **Less than** n / **more recent than** n | `-size -10k` under 10KB, `-mtime -7` modified within the last 7 days |
-| `n` | **Exactly** n | `-mtime 7` exactly 7 days ago |
+| `n` | **Exactly** n | `-mtime 7` modified at least 7 but less than 8 days ago |
+
+`-mtime` divides the age into **24-hour units and discards the fraction** before comparing. So a file 7.5 days old matches `7` and does not match `+7`.
 
 | Time condition | Basis |
 |----------|------|

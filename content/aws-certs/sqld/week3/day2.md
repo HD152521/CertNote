@@ -218,9 +218,9 @@ SELECT ASCII('A') A, ASCII('a') B, CHR(65) C, CHR(97) D, ASCII('ABC') E FROM DUA
 
 ### 음수 자릿수
 
-자릿수 d 가 음수면 소수점 **왼쪽**으로 간다. -1 은 일의 자리, -2 는 십의 자리에서 처리해 그 아래를 0 으로 만든다.
+자릿수 d 가 음수면 소수점 **왼쪽**으로 간다. -1 은 일의 자리, -2 는 십의 자리에서 처리해 그 자리부터 아래를 0 으로 만든다.
 
-![숫자 1234.567에서 자릿수 -1은 일의 자리, -2는 십의 자리를 가리키며, 그 자리에서 반올림하거나 버려 그 아래 자리를 0으로 만든다](/diagrams/sqld-w3-round-trunc-negative-digits.svg)
+![숫자 1234.567에서 자릿수 -1은 일의 자리, -2는 십의 자리를 가리키며, 그 자리에서 반올림하거나 버려 그 자리부터 아래를 0으로 만든다](/diagrams/sqld-w3-round-trunc-negative-digits.svg)
 
 ```sql
 SELECT ROUND(1234.567, -2) A, TRUNC(1234.567, -2) B, ROUND(1250, -2) C, TRUNC(1239, -1) D FROM DUAL;

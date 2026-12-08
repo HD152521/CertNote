@@ -26,7 +26,7 @@ AWS has dozens of ML-related services, so it feels overwhelming at first glance.
 └─────────────────────────────────────────────────┘  Operational burden ↑
 ```
 
-![The AWS ML stack has three layers: AI services, SageMaker and ML infrastructure; abstraction and speed grow upward, control and operational burden grow downward.](/diagrams/mla-c01-w1-aws-ml-stack.svg)
+![The AWS ML stack has three layers: AI services, SageMaker and ML infrastructure; abstraction and speed grow upward, control and operational burden grow downward.](/diagrams/en/mla-c01-w1-aws-ml-stack.svg)
 
 Comparing the three layers in one table makes them quicker to tell apart.
 

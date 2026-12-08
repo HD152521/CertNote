@@ -79,11 +79,11 @@ Shield comes in two tiers. **Standard** is free, auto-applied to all AWS custome
 
 Manage WAF/Shield Advanced across accounts via **Firewall Manager** (requires AWS Organizations). Auto-apply policies to new resources organization-wide.
 
-## ACM: Free TLS Certificates, AWS Services Only
+## ACM: Free TLS Certificates for AWS Services
 
 ACM (AWS Certificate Manager) issues and auto-renews SSL/TLS certs at no cost. One critical constraint appears constantly on exams.
 
-> ⚠️ **Trap**: **ACM certificates cannot be installed on EC2 directly.** ACM refuses to export the private key — the key never crosses ACM's boundary (mirroring KMS's key-isolation philosophy). EC2 direct TLS termination requires the key file on the instance, so ACM won't provide it. Either put ALB/CloudFront in front (ACM cert there, TLS terminates at ALB/CloudFront, unencrypted back to EC2), or install a separate cert on EC2 (Let's Encrypt, etc.). "Install ACM cert on EC2" is always wrong.
+> ⚠️ **Trap**: **Standard ACM certificates cannot be installed on EC2 directly.** Their private key cannot be exported, so it never crosses ACM's boundary. The usual design is to put ALB/CloudFront in front and terminate TLS there with the ACM cert. The exception: since June 2025 you can request a paid **exportable public certificate** (export enabled at request time) and install it on EC2 or on premises. If a question does not mention that option, assume an ACM cert cannot be installed on EC2.
 
 ACM applies to: CloudFront, ALB, NLB, API Gateway, App Runner, App Mesh, Cognito, Elastic Beanstalk. Common thread: **AWS-managed endpoints** where ACM manages TLS internally without exporting keys.
 
@@ -102,7 +102,7 @@ Validation methods split two ways.
 
 The three usually layer like this.
 
-![The edge defense path from the internet through Shield, CloudFront (ACM in us-east-1, global WAF) and the ALB (same-Region ACM, regional WAF) to the backend](/diagrams/dva-c02-w9-edge-defense.svg)
+![The edge defense path from the internet through Shield, CloudFront (ACM in us-east-1, global WAF) and the ALB (same-Region ACM, regional WAF) to the backend](/diagrams/en/dva-c02-w9-edge-defense.svg)
 
 ```
 [Internet]
@@ -114,7 +114,7 @@ The three usually layer like this.
 [ALB]  ── ACM cert (same region) terminates HTTPS
    │  ← Optional additional WAF (Regional)
    ▼
-[EC2 / Lambda / ECS]  ← ACM cannot install here directly
+[EC2 / Lambda / ECS]  ← no built-in ACM integration here
 ```
 
 > 📚 **Case study**: A service faced bot traffic from one country. Instead of immediate WAF Block, they ① first ran Geo rule in **Count mode** for days to measure real traffic, ② crafted Rate-based + Challenge (JS challenge) to auto-filter bots while legitimate users pass, ③ only then applied IP Set Block to clearly-malicious IPs. Staged deployment avoiding false positives. "Block first" is dangerous; "Count to verify" is standard.
@@ -135,7 +135,7 @@ Occasional exam appearances of detection/investigation services warrant role cla
 
 ## Wrapping Up
 
-WAF, Shield, ACM are three edge layers — Shield blocks L3/L4 DDoS (Standard free, Advanced pays for cost protection + SRT), WAF blocks L7 app attacks (Count first to verify, then Block), ACM terminates TLS (EC2 direct install impossible, CloudFront requires us-east-1). Threat OSI layer determines the tool. "Which service for which attack?" compresses to one question once you recognize the layer.
+WAF, Shield, ACM are three edge layers — Shield blocks L3/L4 DDoS (Standard free, Advanced pays for cost protection + SRT), WAF blocks L7 app attacks (Count first to verify, then Block), ACM provides TLS certificates (standard ones cannot be installed on EC2; CloudFront requires us-east-1). Threat OSI layer determines the tool. "Which service for which attack?" compresses to one question once you recognize the layer.
 
 Next: Week 9 recap — KMS, Secrets Manager, Cognito, WAF/Shield/ACM stitched together as a security architecture.
 
@@ -182,16 +182,16 @@ Explanation: CloudFront global control plane in **us-east-1**. Certs from other 
 
 ---
 
-**Question 4.** Install ACM cert directly on EC2 for TLS termination. Result?
+**Question 4.** You try to install an ACM public certificate that was requested without export enabled directly on EC2 for TLS termination. Result?
 
 A) Works fine
-B) ACM refuses export; EC2 direct install impossible
+B) This certificate cannot be exported, so it cannot be installed on EC2 directly
 C) Works if us-east-1 issued
 D) Private CA required
 
 **Answer: B**
 
-Explanation: ACM doesn't export private keys (key isolation). EC2 TLS needs the key file. Use ALB/CloudFront + ACM in front, or EC2 gets separate cert (Let's Encrypt). "ACM on EC2" always wrong.
+Explanation: An ACM certificate requested without export enabled does not give up its private key, and TLS on EC2 needs the key file. Use ALB/CloudFront + ACM in front, or give EC2 a separate certificate (Let's Encrypt). (Since June 2025, a paid exportable certificate, enabled at request time, can be installed on EC2.)
 
 ---
 

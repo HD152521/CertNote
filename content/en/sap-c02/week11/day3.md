@@ -90,7 +90,7 @@ Config and CloudTrail are fundamentally different in "what they record." **Confi
    Foundation data: Config (config changes) + CloudTrail/Lake (API logs)
 ```
 
-![Integrated SOC: findings flow into Security Hub, then Detective, EventBridge and Audit Manager handle investigation, response and evidence, on top of Config and CloudTrail data](/diagrams/sap-c02-w11-soc-architecture.svg)
+![Integrated SOC: findings flow into Security Hub, then Detective, EventBridge and Audit Manager handle investigation, response and evidence, on top of Config and CloudTrail data](/diagrams/en/sap-c02-w11-soc-architecture.svg)
 
 ## Summary
 

@@ -3,7 +3,7 @@
 ## 📌 Key Points
 
 - **NFS** (Network File System) is the standard Unix/Linux file sharing created by Sun Microsystems in 1984. It mounts a remote directory as if it were a local disk.
-- NFS runs on top of **RPC** → if **`rpcbind` (port 111)** is not alive, NFS itself does not work.
+- NFS runs on top of **RPC** → with **NFSv3 and earlier**, mounting fails if **`rpcbind` (port 111)** is not alive (NFSv4 uses only port 2049).
 - Server configuration is a single file, `/etc/exports`. The format is `directory client(options)`, and **there must be no space between the client and the parenthesis**.
 - Apply changes after editing with `exportfs -ra`, and verify with `exportfs -v`. The client queries with `showmount -e` and attaches with `mount -t nfs`.
 - Between Linux machines, use NFS (**trusts IP and UID**); when Windows is mixed in, use Samba (**account authentication**).
@@ -14,7 +14,8 @@
 - RPC is a mechanism that lets a client call a function on a remote server as if it were a local function.
 - RPC-based services are assigned ports dynamically rather than using fixed ports. The component that brokers that port information is **`rpcbind`** (formerly named `portmap`).
 - Flow: the client asks the server's `rpcbind` (fixed port **111**) "which port is the NFS service on?" → it then does the actual NFS communication on the port it is told.
-- That is why NFS itself does not work if `rpcbind` is dead.
+- That is why NFSv3 does not work if `rpcbind` is dead.
+- NFSv4 connects straight to the fixed port **2049**, so the client does not go through `rpcbind`. The exam's "NFS needs rpcbind" describes the design up to v3.
 
 | Component | Role |
 |-----------|------|
@@ -23,7 +24,7 @@
 | `mountd` (rpc.mountd) | Receives the client's mount requests and checks permissions |
 | `rpc.statd` / `lockd` | Manage file locking and state recovery |
 
-The precondition for NFS to work is that **`rpcbind` (port 111) must be alive**. The number one cause of "NFS mount doesn't work" is rpcbind not running on the server or client, or port 111 being blocked by the firewall. You can check the registered RPC services with `rpcinfo -p server_IP`.
+The precondition for NFSv3 to work is that **`rpcbind` (port 111) must be alive**. With v3, the number one cause of "NFS mount doesn't work" is rpcbind not running on the server or client, or port 111 being blocked by the firewall. You can check the registered RPC services with `rpcinfo -p server_IP`.
 
 ```bash
 # Check the list of RPC services registered on the server
@@ -35,6 +36,8 @@ systemctl enable rpcbind nfs-server
 ```
 
 ## /etc/exports: What to Export, and to Whom
+
+![A space before the parenthesis gives the host default read-only and opens rw to every host](/diagrams/en/linux-master-1-w11-exports-space.svg)
 
 - The heart of the server-side NFS configuration is a single file, **`/etc/exports`**.
 - On each line, you define "which directory is exported, to which clients, and with what permissions".
@@ -149,7 +152,7 @@ mount -t nfs -o rw,soft,timeo=30 192.168.1.100:/srv/share /mnt/share
 | `hard` | Retries indefinitely if the server does not respond (default, data-safe) |
 | `soft` | Returns an error and gives up after a set time (`timeo`) (favors responsiveness) |
 
-**Why hard is the default**: for data integrity, NFS uses a `hard` mount by default. Even if the server stops briefly, work continues once it recovers. However, if the server dies for good, processes can fall into an infinite wait, so this is sometimes supplemented with `intr` (allow interrupts) or `soft`.
+**Why hard is the default**: for data integrity, NFS uses a `hard` mount by default. Even if the server stops briefly, work continues once it recovers. However, if the server dies for good, processes can fall into an infinite wait, so `soft` is sometimes used where responsiveness matters. The old `intr` (allow interrupts) option is ignored since kernel 2.6.25; today `SIGKILL` can end a waiting process even on a `hard` mount.
 
 ## NFS vs Samba: When to Use Which
 
@@ -205,7 +208,7 @@ showmount -e 192.168.1.100
 mount -t nfs 192.168.1.100:/srv/share /mnt/share
 ```
 
-**Try it yourself**: deliberately put a space in `/etc/exports`, like `192.168.1.10 (rw)`, and check the result with `exportfs -v`. Seeing with your own eyes that rw gets granted to `*` against your intent makes the space trap unmistakable. Also stop `rpcbind` on purpose (`systemctl stop rpcbind`) and observe how the mount fails.
+**Try it yourself**: deliberately put a space in `/etc/exports`, like `192.168.1.10 (rw)`, and check the result with `exportfs -v`. Seeing with your own eyes that rw gets granted to `*` against your intent makes the space trap unmistakable. Also stop `rpcbind` on purpose (`systemctl stop rpcbind.socket rpcbind`) and observe how an NFSv3 mount (`mount -t nfs -o vers=3 ...`) fails.
 
 Tomorrow we cover firewalls that protect the system from the outside — iptables and firewalld.
 
@@ -233,7 +236,7 @@ D) named
 
 **Answer: B**
 
-Explanation: NFS is an RPC-based service, and RPC services are assigned ports dynamically. `rpcbind` (formerly portmap, port 111) brokers this port information, so NFS does not work without rpcbind. `nmbd`/`smbd` are Samba daemons, and `named` is the DNS daemon.
+Explanation: NFS is an RPC-based service, and RPC services are assigned ports dynamically. `rpcbind` (formerly portmap, port 111) brokers this port information, so NFSv3 does not work without rpcbind (NFSv4 connects directly to port 2049). `nmbd`/`smbd` are Samba daemons, and `named` is the DNS daemon.
 
 ---
 

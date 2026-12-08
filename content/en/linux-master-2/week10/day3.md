@@ -99,6 +99,8 @@ alice@192.168.0.10's password:
 
 ### Active Mode and Passive Mode
 
+![Data connection direction in FTP active and passive modes](/diagrams/en/linux-master-2-w10-ftp-modes.svg)
+
 ```text
    Active                             Passive
 

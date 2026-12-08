@@ -81,7 +81,7 @@ When the default service metrics are not enough, the application creates its own
 - An alarm has three states: `OK`, `ALARM`, and `INSUFFICIENT_DATA`. Actions run once **when the state changes** (Auto Scaling actions are the only exception).
 - There are four values for missing-data handling, and the default is `missing`.
 
-![Each period either breaches or not; once M of the last N periods breach, the alarm flips from OK to ALARM, and it flips back once the breach pattern no longer meets the threshold](/diagrams/dea-c01-w8-alarm-evaluation.svg)
+![Each period either breaches or not; once M of the last N periods breach, the alarm flips from OK to ALARM, and it flips back once the breach pattern no longer meets the threshold](/diagrams/en/dea-c01-w8-alarm-evaluation.svg)
 
 | Value | How missing periods are treated | Suitable metrics |
 |------|------|------|

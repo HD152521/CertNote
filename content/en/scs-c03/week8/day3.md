@@ -508,7 +508,7 @@ It is easy to miss that the OpenSearch domain itself is **an asset that must be 
     Past ("back then")       → Athena
 ```
 
-![Log sources split to CloudWatch Logs, Firehose and S3 and are queried with Logs Insights, OpenSearch and Athena.](/diagrams/scs-c03-w8-query-tiers.svg)
+![Log sources split to CloudWatch Logs, Firehose and S3 and are queried with Logs Insights, OpenSearch and Athena.](/diagrams/en/scs-c03-w8-query-tiers.svg)
 
 The arrow most often drawn wrongly in this diagram is **the path from CloudWatch Logs to S3**. In practice, that path is not "put everything in CloudWatch Logs and export to S3 later" - **splitting it into two branches from the start** is correct. Only logs that need alarms go to CloudWatch Logs, and the full original goes straight to S3. Trying to produce the latter through the former doubles the cost and adds delay.
 

@@ -107,7 +107,7 @@ Write-Through: Cache is also updated on write
 | Trap | Answer |
 |------|--------|
 | "Multi-AZ Standby read?" | **Not possible** (possible with Cluster Deployment) |
-| "Read Replica max?" | RDS 5 / Aurora **15** |
+| "Read Replica max?" | RDS **15** (Oracle: 5) / Aurora **15** |
 | "Existing RDS encryption change?" | Snapshot → encrypted copy → new DB |
 | "Aurora copies?" | **3 AZ × 2 = 6** |
 | "Aurora write quorum?" | **4/6** |
@@ -135,7 +135,7 @@ Write-Through: Cache is also updated on write
 
 Storage and DB questions are posed not as "service descriptions" but as "requirement lists." So rather than memorizing per-service feature tables, it is much faster to hold a tree of **which word, when you meet it, sends you where** in the requirements.
 
-![A decision tree from requirement keywords to S3, DynamoDB, RDS or ElastiCache and each service's follow-up choices](/diagrams/dva-c02-w13-data-layer-tree.svg)
+![A decision tree from requirement keywords to S3, DynamoDB, RDS or ElastiCache and each service's follow-up choices](/diagrams/en/dva-c02-w13-data-layer-tree.svg)
 
 ```
 Words to look for first in the requirement sentence
@@ -153,7 +153,7 @@ Words to look for first in the requirement sentence
 
 "join" · "transaction" · "SQL" · "migrating an existing application"
         └─▶ RDS ── Availability? → Multi-AZ (synchronous, automatic failover)
-                 ├─ Read scaling? → Read Replica (asynchronous, RDS 5 / Aurora 15)
+                 ├─ Read scaling? → Read Replica (asynchronous, RDS/Aurora 15, Oracle 5)
                  ├─ Connection storm (Lambda)? → RDS Proxy
                  └─ Intermittent, unpredictable → Aurora Serverless
 
@@ -416,7 +416,8 @@ B) 1.5 RCU
 C) 2 RCU  
 D) 3 RCU  
 
-**Answer: C** - ceil(5/4) × 1 = 2 RCU (strong consistency is 1 RCU/4KB)
+**Answer: C**  
+Explanation: ceil(5/4) × 1 = 2 RCU (strong consistency is 1 RCU/4KB)
 
 ---
 
@@ -427,7 +428,8 @@ B) aws:SecureTransport = false → Deny
 C) s3:ssl = required  
 D) aws:RequestedRegion setting  
 
-**Answer: B** - Deny requests with `aws:SecureTransport=false` to reject HTTP and enforce HTTPS only.
+**Answer: B**  
+Explanation: Deny requests with `aws:SecureTransport=false` to reject HTTP and enforce HTTPS only.
 
 ---
 
@@ -438,7 +440,8 @@ B) Possible, RDS supports index addition
 C) DynamoDB GSI can be added during operation  
 D) Must migrate to new table  
 
-**Answer: C** - DynamoDB Global Secondary Index can be added/removed anytime after table creation.
+**Answer: C**  
+Explanation: DynamoDB Global Secondary Index can be added/removed anytime after table creation.
 
 ---
 
@@ -449,7 +452,8 @@ B) Additional cache update cost for every write operation
 C) Increased Cache Miss frequency  
 D) Implementation complexity  
 
-**Answer: B** - Write-Through updates both DB and cache on every write, causing write latency and additional cost.
+**Answer: B**  
+Explanation: Write-Through updates both DB and cache on every write, causing write latency and additional cost.
 
 ---
 
@@ -460,7 +464,8 @@ B) Versioning must be enabled
 C) Transfer Acceleration required  
 D) S3 Sync tool required  
 
-**Answer: B** - Both source and destination buckets must have versioning enabled for CRR/SRR.
+**Answer: B**  
+Explanation: Both source and destination buckets must have versioning enabled for CRR/SRR.
 
 ---
 
@@ -471,7 +476,8 @@ B) Intermittent and unpredictable traffic
 C) Multi-region service  
 D) Very high read-load service  
 
-**Answer: B** - Aurora Serverless auto-scales down to 0 when traffic is absent, cost-efficient for intermittent usage.
+**Answer: B**  
+Explanation: Aurora Serverless auto-scales down to 0 when traffic is absent, cost-efficient for intermittent usage.
 
 ---
 
@@ -482,7 +488,8 @@ B) 1 hour
 C) Max 48 hours  
 D) 7 days  
 
-**Answer: C** - TTL items are deleted asynchronously within 48 hours after expiry.
+**Answer: C**  
+Explanation: TTL items are deleted asynchronously within 48 hours after expiry.
 
 ---
 
@@ -493,7 +500,8 @@ B) 30 days
 C) 90 days  
 D) 180 days  
 
-**Answer: C** - S3 Glacier has 90-day minimum retention requirement.
+**Answer: C**  
+Explanation: S3 Glacier has 90-day minimum retention requirement.
 
 ---
 

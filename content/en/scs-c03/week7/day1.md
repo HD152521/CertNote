@@ -70,7 +70,7 @@ The last two rows of this table matter most in practice. With management events 
 
 Insights is commonly introduced only as "anomaly detection on call *rate*," but there are actually two types. One is when API call volume deviates sharply from the usual baseline (`ApiCallRateInsight`); the other is when the **error response rate** of a particular API surges (`ApiErrorRateInsight`). The latter is more interesting from a security viewpoint. The first thing an attacker holding stolen credentials does is probe "what can I do with these credentials," and in that process `AccessDenied` occurs in large numbers. Legitimate automation is written in advance to succeed, so its error rate stays low. In other words, **a surge in the error rate is itself the fingerprint of reconnaissance.**
 
-![The three CloudTrail event types: management (recorded by default), data (opt in) and Insights (enabled separately)](/diagrams/scs-c03-w7-cloudtrail-event-types.svg)
+![The three CloudTrail event types: management (recorded by default), data (opt in) and Insights (enabled separately)](/diagrams/en/scs-c03-w7-cloudtrail-event-types.svg)
 
 ## Anatomy of `userIdentity`: How to Read "Who" Precisely
 
@@ -312,9 +312,9 @@ The first principle of audit log design is *completeness*. In a security inciden
 
 ## Organization Trail: Audit Across Multiple Accounts at Once
 
-If you create an **organization trail** from the AWS Organizations management account (or a delegated administrator), the same trail is automatically applied to *all member accounts* of the organization. A member account administrator can neither view nor turn off this trail (it can be exposed read-only, but cannot be deleted or changed). When a new account joins the organization, it is included automatically.
+If you create an **organization trail** from the AWS Organizations management account (or a delegated administrator), the same trail is automatically applied to *all member accounts* of the organization. Users in member accounts who have CloudTrail permissions can see this trail in the console or with `describe-trails`, but they cannot turn it off, delete it, or change it. When a new account joins the organization, it is included automatically.
 
-![An organization trail gathers events from every member account into one central S3 bucket, with logs and digests under separate prefixes](/diagrams/scs-c03-w7-org-trail-flow.svg)
+![An organization trail gathers events from every member account into one central S3 bucket, with logs and digests under separate prefixes](/diagrams/en/scs-c03-w7-org-trail-flow.svg)
 
 ```bash
 aws cloudtrail create-trail \

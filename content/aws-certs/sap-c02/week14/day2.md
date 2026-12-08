@@ -31,7 +31,7 @@ AWS Backup과 서비스 네이티브 백업은 공존한다. RDS는 AWS Backup �
 
 | 모드 | 잠금 후 변경 가능 여부 | 사용처 |
 |------|----------------------|--------|
-| **Governance** | IAM 권한(`backup:DeleteRecoveryPoint` 등 특정 권한)이 있으면 관리자가 해제·삭제 가능 | 내부 거버넌스·실수 방지 |
+| **Governance** | IAM 권한(`backup:DeleteBackupVaultLockConfiguration`)이 있는 관리자가 잠금을 해제할 수 있음(해제 후 삭제 가능) | 내부 거버넌스·실수 방지 |
 | **Compliance** | 잠금 확정 후 **AWS root를 포함한 누구도** 변경·삭제 불가, 보존 기간 만료까지 절대 불가역 | SEC·FINRA·HIPAA 등 규제 WORM |
 
 핵심은 **Compliance 모드의 불가역성**이다. Compliance Lock에는 `changeable-for-days`라는 유예(cooling-off) 기간이 있어, 그 기간 동안은 설정을 조정·취소할 수 있지만 일단 유예가 지나 잠금이 확정되면 **그 누구도 — AWS 본사 root 사용자도, 지원팀도 — 백업을 지우거나 보존 기간을 줄일 수 없다**. 이 불가역성이 곧 규제 준수의 법적 증거가 된다.

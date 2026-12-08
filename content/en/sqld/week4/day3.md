@@ -248,7 +248,7 @@ JAMES
 | `ASC` | NULL last | `ASC NULLS FIRST` |
 | `DESC` | NULL first | `DESC NULLS LAST` |
 
-![NULL position by sort direction in Oracle and SQL Server](/diagrams/sqld-w4-null-sort-position.svg)
+![NULL position by sort direction in Oracle and SQL Server](/diagrams/en/sqld-w4-null-sort-position.svg)
 
 - `NULLS FIRST` and `NULLS LAST` go right after the key they apply to. They can be used together with the sort direction (ASC, DESC).
 - You can also move the position by turning NULL into a value with NVL and then sorting. `ORDER BY NVL(COMM, -1) DESC` treats NULL as -1 and sends it to the end.

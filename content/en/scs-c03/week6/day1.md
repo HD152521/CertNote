@@ -90,7 +90,7 @@ Access to Secrets Manager is controlled on two axes. The **identity-based policy
 
 Rotation is the core value of Secrets Manager. If secrets are replaced automatically on a schedule, the valid lifetime of a leaked credential becomes short. Rotation is performed by a Lambda function, and AWS provides rotation Lambda templates for RDS, Redshift, and DocumentDB.
 
-![The rotation Lambda's four steps: store the new value as AWSPENDING, apply and test it, and only then promote it to AWSCURRENT while the old value becomes AWSPREVIOUS](/diagrams/scs-c03-w6-secret-rotation-steps.svg)
+![The rotation Lambda's four steps: store the new value as AWSPENDING, apply and test it, and only then promote it to AWSCURRENT while the old value becomes AWSPREVIOUS](/diagrams/en/scs-c03-w6-secret-rotation-steps.svg)
 
 The rotation Lambda is invoked in **4 steps**:
 
@@ -194,7 +194,7 @@ AWS Systems Manager Parameter Store can also store secret values encrypted with 
 
 > ⚠️ **Pitfall**: If the requirement is "minimize cost + store a simple API key with no rotation needed," Parameter Store SecureString is the answer. Conversely, if "automatic DB password rotation" or "cross-account secret sharing" is required, it is Secrets Manager. Interestingly, Parameter Store can *reference* a Secrets Manager secret through the `/aws/reference/secretsmanager/{secret-name}` path, so a pattern that uses the two services together is also possible.
 
-![Secrets Manager and Parameter Store SecureString compared by rotation, password generation, size, cost and best use](/diagrams/scs-c03-w6-secrets-vs-parameter-store.svg)
+![Secrets Manager and Parameter Store SecureString compared by rotation, password generation, size, cost and best use](/diagrams/en/scs-c03-w6-secrets-vs-parameter-store.svg)
 
 ## How an Application Picks Up a Secret
 

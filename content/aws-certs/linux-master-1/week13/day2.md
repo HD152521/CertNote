@@ -22,7 +22,7 @@ ServerName www.example.com:80  # 서버 이름
 DocumentRoot "/var/www/html"   # 웹 문서 루트 (핵심!)
 DirectoryIndex index.html      # 기본 문서
 ServerAdmin root@example.com   # 관리자 이메일
-MaxClients 256                 # 동시 접속 최대(prefork)
+MaxRequestWorkers 256          # 동시 처리 최대(2.4, 구 이름 MaxClients)
 ErrorLog "logs/error_log"      # 에러 로그
 CustomLog "logs/access_log" combined   # 접근 로그
 
@@ -218,6 +218,8 @@ MaxAuthTries 3                   # 인증 시도 횟수 제한
 
 ## 서비스 기동·확인 — 설정 뒤엔 항상 적용
 
+![서비스별로 설정 파일, 문법 검사, 적용 명령을 한 줄씩 짝지었다](/diagrams/linux-master-1-w13-edit-check-apply.svg)
+
 - 설정 파일을 고쳤으면 서비스를 재시작하고 상태를 확인하는 것까지가 한 세트다.
 - 각 서비스의 데몬·포트·관리 명령을 정확히 알아야 한다.
 
@@ -240,7 +242,7 @@ ss -tuln | grep ':53'            # 포트가 실제로 열렸는지 확인
 
 **enable vs start**: `start`는 지금만 기동, `enable`은 부팅 시 자동 시작. 둘 다는 `enable --now`. 설정만 고치고 재시작을 안 하면 변경이 반영되지 않는다 — 작업형의 흔한 감점.
 
-**NFS는 예외**: exports 수정은 서비스 재시작 없이 `exportfs -ra`(재내보내기)로 즉시 적용할 수 있다. nfs-server는 rpcbind(111)에 의존하므로 둘 다 살아 있어야 한다.
+**NFS는 예외**: exports 수정은 서비스 재시작 없이 `exportfs -ra`(재내보내기)로 즉시 적용할 수 있다. NFSv3를 제공하는 nfs-server는 rpcbind(111)에 의존하므로 둘 다 살아 있어야 한다.
 
 ## 직접 쳐보기
 

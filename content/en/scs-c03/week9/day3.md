@@ -13,7 +13,7 @@ Amazon Inspector scan targets
   └─ Lambda functions      → Function code + dependency package CVEs (+ code vulnerabilities)
 ```
 
-![Inspector scan targets and the two EC2 scan methods, SSM Agent and agentless.](/diagrams/scs-c03-w9-inspector-targets.svg)
+![Inspector scan targets and the two EC2 scan methods, SSM Agent and agentless.](/diagrams/en/scs-c03-w9-inspector-targets.svg)
 
 - **EC2**: Looks at two things — (1) **CVEs** in installed OS/application packages, and (2) **network reachability analysis** (can this port be reached from the internet?). A reachable vulnerability is more dangerous.
 - **ECR**: Scans pushed container images. **on-push** (once at push) + **continuous (ongoing rescan)** options. When a new CVE is disclosed, it re-evaluates images that were already pushed.
@@ -323,7 +323,7 @@ C) The priority of the two vulnerabilities is always the same
 D) The more recently discovered vulnerability always takes priority  
 
 **Answer: B**  
-Explanation: The Inspector score weights risk by multiplying the CVSS base score by environmental context such as network reachability and exploitability. Even with the same CVSS, a vulnerability that is internet-reachable and has a public exploit carries much greater real risk, so it has higher priority. An unreachable vulnerability is lower priority, and priority is not determined merely by when it was discovered.
+Explanation: The Inspector score is derived by adjusting (weighting) the CVSS base score with environmental context such as network reachability and exploitability (the exact formula is not published). Even with the same CVSS, a vulnerability that is internet-reachable and has a public exploit carries much greater real risk, so it has higher priority. An unreachable vulnerability is lower priority, and priority is not determined merely by when it was discovered.
 
 ---
 

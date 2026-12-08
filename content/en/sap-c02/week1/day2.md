@@ -26,7 +26,7 @@ When you type `aws s3 ls s3://my-bucket`, AWS evaluates the following 6 policy t
 
 (VPC Endpoint Policy is a separate mechanism from this IAM evaluation chain. It restricts access to services like S3 or DynamoDB to traffic that goes **through that specific VPC Endpoint**, so it has no bearing on calls that don't go through an endpoint.)
 
-![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/sap-c02-w1-iam-eval-layers.svg)
+![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/en/sap-c02-w1-iam-eval-layers.svg)
 
 The evaluation rules are simple but exact.
 
@@ -103,17 +103,17 @@ When creating a Role, you define two policies at once.
 }
 ```
 
-`ExternalId` is **a mechanism to prevent the "confused deputy" attack**. If Company A allows Company B to assume a Role in A's account, a malicious third party C could impersonate B's ID to assume A's Role. ExternalId is a secret A shared only with B, so without knowing it, C's assume fails.
+`ExternalId` is **a mechanism to prevent the "confused deputy" attack**. If Company A allows Company B (a SaaS provider) to assume a Role in A's account, a malicious C, another customer of B, could register A's Role ARN with B as if it were its own and get B to access A's resources on its behalf (B becomes the "confused deputy"). ExternalId is an identifier that B assigns uniquely to each customer. B calls AssumeRole with the ExternalId of the customer it is acting for, so a call made on behalf of C does not match the condition in A's trust policy and fails. ExternalId is not a password, and AWS does not treat it as a secret.
 
 > ⚠️ **Pitfall**: On the Pro exam, when a scenario says "**we need to let a third-party SaaS access our AWS account**," the answer is almost always **Cross-Account Role + ExternalId**. Creating an IAM User and handing out access keys is a wrong answer (access keys are static and hard to revoke). SaaS providers like Datadog, Snowflake, and Splunk all use this pattern.
 
-![Sequence where a third-party SaaS calls AssumeRole with an ExternalId, STS checks the trust policy, and returns temporary credentials](/diagrams/sap-c02-w1-sts-externalid-flow.svg)
+![Sequence where a third-party SaaS calls AssumeRole with an ExternalId, STS checks the trust policy, and returns temporary credentials](/diagrams/en/sap-c02-w1-sts-externalid-flow.svg)
 
 ## The Two Branches of Federation: SAML and OIDC
 
 Enterprises have their own identity systems (Active Directory, Okta, Azure AD). Rather than recreating these in AWS each time, you **federate** them.
 
-![Two flows: SAML uses a signed SAMLResponse and OIDC uses an id_token (JWT) to get temporary credentials from STS](/diagrams/sap-c02-w1-federation-saml-oidc.svg)
+![Two flows: SAML uses a signed SAMLResponse and OIDC uses an id_token (JWT) to get temporary credentials from STS](/diagrams/en/sap-c02-w1-federation-saml-oidc.svg)
 
 ### SAML 2.0-Based Federation
 
@@ -237,12 +237,12 @@ In the next article we look at the channels where traffic flows on top of the pe
 **Question 1.** A company operates 50 accounts in Organizations. In one developer account, IAM User Alice was granted a policy with `s3:GetObject` permission but cannot retrieve objects. CloudTrail records `AccessDenied`. What is the most likely cause?
 
 A) The Identity Policy is wrong
-B) An Organizations SCP denies that region or service
+B) The Organizations SCP does not directly grant `s3:GetObject` to Alice
 C) The S3 bucket is in another account and the bucket policy does not explicitly allow
 D) MFA is disabled on the IAM User
 
-**Answer: C** (B is also possible, depending on the scenario)
-Explanation: The Identity Policy is set to Allow, so A is out. MFA (D) is irrelevant unless specified as a Condition. B is a plausible SCP suspicion, but there's no information indicating the same region/service works elsewhere. **Cross-account access requires Allow on both the Identity Policy and the Resource Policy**, so C is most likely. Additionally, if the bucket is KMS-encrypted, the KMS Key Policy is also required. Diagnosis: CloudTrail's `errorMessage` explicitly states "explicit deny in a resource policy" or "deny in a service control policy," which identifies it.
+**Answer: C**
+Explanation: The Identity Policy is set to Allow, so A is out. MFA (D) is irrelevant unless specified as a Condition. B misunderstands SCPs: an SCP never grants permissions, it is a filter that sets the maximum (an SCP can still cause a denial if it denies the action or leaves it outside the allowed set). **Cross-account access requires Allow on both the Identity Policy and the Resource Policy**, so C is most likely. Additionally, if the bucket is KMS-encrypted, the KMS Key Policy is also required. Diagnosis: CloudTrail's `errorMessage` explicitly states "explicit deny in a resource policy" or "deny in a service control policy," which identifies it.
 
 ---
 
@@ -254,7 +254,7 @@ C) Share the customer's root credentials
 D) Create the SaaS's IAM User directly inside the customer account
 
 **Answer: B**
-Explanation: The keywords are "standard" + "SaaS accessing customer accounts." A's Access Key is static and hard to revoke if leaked. B's Cross-Account Role + ExternalId is the standard pattern that prevents the confused deputy attack (adopted by Datadog, Snowflake, and CloudHealth alike). The ExternalId is a secret the SaaS generates uniquely per customer and includes in the Trust Policy's Condition, preventing one customer from assuming another customer's Role with their own ID.
+Explanation: The keywords are "standard" + "SaaS accessing customer accounts." A's Access Key is static and hard to revoke if leaked. B's Cross-Account Role + ExternalId is the standard pattern that prevents the confused deputy attack (adopted by Datadog, Snowflake, and CloudHealth alike). The ExternalId is a value (AWS does not treat it as a secret) that the SaaS generates uniquely per customer and includes in the Trust Policy's Condition, preventing one customer from assuming another customer's Role with their own ID.
 
 ---
 
@@ -306,7 +306,7 @@ Explanation: Since its 2019 launch, Access Analyzer uses a formal verification e
 
 ---
 
-**Question 7.** In a system, a user cannot retrieve an S3 object. Identity Policy is `s3:*`, the bucket policy Allows, and the KMS key policy is missing. CloudTrail shows `KMS.NotFoundException`. What is the problem?
+**Question 7.** In a system, a user cannot retrieve an S3 object. Identity Policy is `s3:*`, the bucket policy Allows, and the KMS key policy is missing. CloudTrail shows an `AccessDenied` error on the KMS `Decrypt` call. What is the problem?
 
 A) The S3 bucket policy does not specify the KMS key
 B) The KMS key policy does not grant the user `kms:Decrypt` permission
@@ -314,4 +314,4 @@ C) The S3 bucket is in the wrong region
 D) MFA is disabled on the IAM User
 
 **Answer: B**
-Explanation: When an S3 object is KMS-encrypted, S3 retrieves the object and then attempts to decrypt the data key with KMS. At that point, the user's permissions must **include `kms:Decrypt`**. Cross-account KMS access requires Allow on both sides (IAM policy + KMS key policy). CloudTrail's `KMS.NotFoundException` is a message returned to "make it look as if the KMS key cannot be found due to lack of permission" (security through obscurity).
+Explanation: When an S3 object is KMS-encrypted, S3 retrieves the object and then attempts to decrypt the data key with KMS. At that point, the user's permissions must **include `kms:Decrypt`**. Cross-account KMS access requires Allow on both sides (IAM policy + KMS key policy). Without permission, KMS returns `AccessDeniedException`. `NotFoundException` is a different error, returned when the specified key or alias cannot be found (for example, a wrong ARN or Region).

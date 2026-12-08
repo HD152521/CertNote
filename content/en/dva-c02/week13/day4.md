@@ -21,7 +21,7 @@ SQS Standard: high throughput, no ordering/duplicate guarantee
 SQS FIFO: ordering guaranteed, deduplication, 300 per second
 SNS: Push, many subscribers at once, fan-out pattern
 Kinesis Streams: real-time streaming, multiple Consumers, 24-hour retention
-Kinesis Firehose: ETL, S3/Redshift/OpenSearch, 1-minute delay
+Kinesis Firehose: ETL, S3/Redshift/OpenSearch, buffered delivery (0–900s)
 Step Functions: workflow orchestration, retry/parallel
 AppSync: GraphQL, real-time subscriptions, offline support
 ```
@@ -80,7 +80,7 @@ Pattern 5: Full CI/CD
      (Canary for Lambda, Blue/Green for EC2)
 ```
 
-![Four architecture patterns that show up often on the exam: serverless REST API, async processing, fan-out and streaming](/diagrams/dva-c02-w13-architecture-patterns.svg)
+![Four architecture patterns that show up often on the exam: serverless REST API, async processing, fan-out and streaming](/diagrams/en/dva-c02-w13-architecture-patterns.svg)
 
 ---
 
@@ -481,7 +481,8 @@ B) SNS
 C) Kinesis Data Streams  
 D) EventBridge  
 
-**Answer: C** - Kinesis Data Streams supports high-volume real-time streaming with multiple simultaneous Consumers.
+**Answer: C**  
+Explanation: Kinesis Data Streams supports high-volume real-time streaming with multiple simultaneous Consumers.
 
 ---
 
@@ -492,7 +493,8 @@ B) Lambda A → SQS → Lambda B
 C) Direct API Gateway connection  
 D) Data sharing through DynamoDB  
 
-**Answer: B** - SQS async communication loosely couples services so Lambda A doesn't wait for response.
+**Answer: B**  
+Explanation: SQS async communication loosely couples services so Lambda A doesn't wait for response.
 
 ---
 
@@ -503,7 +505,8 @@ B) Add permission to taskRoleArn
 C) Hardcode in environment variable  
 D) Inject via CloudFormation parameter  
 
-**Answer: B** - taskRole is for container app code to access AWS services.
+**Answer: B**  
+Explanation: taskRole is for container app code to access AWS services.
 
 ---
 
@@ -514,7 +517,8 @@ B) Lambda chain (direct Lambda calls)
 C) Step Functions  
 D) Kinesis  
 
-**Answer: C** - Step Functions manages sequential execution, error handling, and auto-retry visually.
+**Answer: C**  
+Explanation: Step Functions manages sequential execution, error handling, and auto-retry visually.
 
 ---
 
@@ -525,7 +529,8 @@ B) Export from Outputs and reference with !ImportValue
 C) Include all in same stack  
 D) Cross-stack reference not possible  
 
-**Answer: B** - Export name in Outputs section, then !ImportValue in other stack.
+**Answer: B**  
+Explanation: Export name in Outputs section, then !ImportValue in other stack.
 
 ---
 
@@ -536,7 +541,8 @@ B) S3 → SNS → multiple SQS → each Lambda
 C) S3 → Kinesis → Lambda  
 D) S3 → EventBridge → 3 Lambda  
 
-**Answer: B or D** - Fan-out pattern. Either SNS to multiple SQS (B) or EventBridge to multiple Lambda (D).
+**Answer: B or D**  
+Explanation: Fan-out pattern. Either SNS to multiple SQS (B) or EventBridge to multiple Lambda (D).
 
 ---
 
@@ -547,7 +553,8 @@ B) Rolling
 C) Immutable  
 D) Blue/Green  
 
-**Answer: C** - Immutable deploys new version to new ASG, validates, then swaps — safest.
+**Answer: C**  
+Explanation: Immutable deploys new version to new ASG, validates, then swaps — safest.
 
 ---
 
@@ -558,7 +565,8 @@ B) CloudFormation stack
 C) ECS task  
 D) Lambda layer  
 
-**Answer: B** - CDK converts code to CloudFormation template and creates CloudFormation stack on `cdk deploy`.
+**Answer: B**  
+Explanation: CDK converts code to CloudFormation template and creates CloudFormation stack on `cdk deploy`.
 
 ---
 

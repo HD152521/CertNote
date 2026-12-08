@@ -24,6 +24,8 @@ Internally, EventBridge was born in 2019, separated and expanded from **CloudWat
 
 ## Three Event Bus Types and Multi-Account Routing
 
+![](/diagrams/en/dop-c02-w12-eventbus-routing.svg)
+
 EventBridge has three bus types, distinguished by "where events come from."
 
 | Type | Source | Characteristics |
@@ -135,7 +137,7 @@ Core value: **glue code elimination**. Previously, "SQS poll → filter → enri
 
 > 🔍 **Going deeper**: Pipes is literally named after EIP's **pipes and filters** architecture, which routes data through a series of processing stages (filters) connected by pipes. Each stage is independently pluggable/replaceable — swap one filter or insert another. Unix shell `cat | grep | sort` is the archetype. Pipes' four stages (Source-Filter-Enrich-Target) are each independently configurable, and changing one doesn't break the rest. Also, Pipes' Filter stage shows **early filtering's economics** — drop unnecessary events before expensive Enrichment (Lambda invocation, cost) or Target transmission. "Push filters to the pipeline's front" mirrors database query optimization's predicate pushdown principle.
 
-![An EventBridge pipe polls a source and passes events through an optional filter and optional enrichment to a target](/diagrams/dop-c02-w12-pipes.svg)
+![An EventBridge pipe polls a source and passes events through an optional filter and optional enrichment to a target](/diagrams/en/dop-c02-w12-pipes.svg)
 
 ## Archive & Replay — Event Sourcing's Shadow
 
@@ -171,7 +173,7 @@ When Target delivery fails, EventBridge retries with exponential backoff; exceed
 
 > ⚠️ **Pitfall**: Since it's at-least-once, **the consumer must be idempotent**. "Same payment event twice but charge only once" requires idempotency logic (event ID as key, duplicate-prevention logic like DynamoDB conditional write, Lambda Powertools Idempotency). Without it, retry or duplicate delivery causes double-processing. In exams, "events are processed twice" nearly always means "consumer idempotency missing."
 
-![A rule delivers to a target; on failure EventBridge retries per the retry policy and then sends the event to an SQS DLQ; delivery is at-least-once so consumers must be idempotent](/diagrams/dop-c02-w12-rule-target-dlq.svg)
+![A rule delivers to a target; on failure EventBridge retries per the retry policy and then sends the event to an SQS DLQ; delivery is at-least-once so consumers must be idempotent](/diagrams/en/dop-c02-w12-rule-target-dlq.svg)
 
 ## Schema Registry — Event Contracts as Code
 

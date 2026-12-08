@@ -10,6 +10,8 @@
 
 ## 특수 권한 — 네 번째 8진수 자리
 
+![SetUID, SetGID, Sticky bit 의 8진수 값과 ls 표시 위치, 효과](/diagrams/linux-master-1-w4-special-bits.svg)
+
 9비트만으로는 풀 수 없는 문제들이 있다. 일반 사용자가 root만 쓸 수 있는 `/etc/shadow`를 어떻게 고치는가? `/tmp`는 모두 쓸 수 있는데 왜 남의 파일은 못 지우는가? 두 사람에게만 서로 다른 권한을 주려면?
 
 - `chmod`에 8진수를 4자리로 쓰면 맨 앞 자리가 특수 권한이다. 가중치는 **SetUID=4, SetGID=2, Sticky=1**.

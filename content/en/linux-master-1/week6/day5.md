@@ -10,6 +10,8 @@
 
 ## Review of Process Identification and Control (Day 1)
 
+![Week 6 map: systemd, daemons, process life cycle, scheduling and control commands](/diagrams/en/linux-master-1-w6-week-map.svg)
+
 | Tool | Purpose | Key point |
 |------|------|-------------|
 | `ps aux` | All + usage | No hyphen, %CPU/%MEM |

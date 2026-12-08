@@ -152,7 +152,7 @@ AWS 시험의 오답은 "틀린 답"이 아니라 "덜 적합한 답"인 경우�
 | 묶음 | 값 |
 |------|------|
 | 보존 기간 | Kinesis Data Streams 기본 24시간·최대 365일 / DynamoDB Streams 24시간 고정 / SQS 기본 4일·최대 14일 / CloudTrail 이벤트 기록 90일 |
-| 실행 시간 상한 | Lambda 15분 / Firehose 변환 Lambda 5분 / Step Functions Express 5분 / Step Functions Standard 1년 |
+| 실행 시간 상한 | Lambda 30분(시험 문항은 15분 기준일 수 있음) / Firehose 변환 Lambda 5분 / Step Functions Express 5분 / Step Functions Standard 1년 |
 | Firehose S3 버퍼 | 크기 1~128MB(기본 5MB), 간격 0~900초(기본 300초), 먼저 찬 쪽에서 전달. 포맷 변환을 켜면 최소 64MB |
 | Kinesis 샤드 | 쓰기 1MB/s 또는 1,000건/s, 읽기 2MB/s(공유). 향상된 팬아웃은 소비자마다 2MB/s |
 | S3 최소 보관 기간 | Standard-IA·One Zone-IA 30일 / Glacier Instant·Flexible Retrieval 90일 / Glacier Deep Archive 180일 |

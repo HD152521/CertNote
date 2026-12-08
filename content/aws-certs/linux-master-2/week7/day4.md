@@ -30,6 +30,8 @@
 
 ### 인쇄 한 건이 지나가는 길
 
+![lpr에서 cupsd, 필터, 백엔드를 거쳐 프린터에 닿는 경로](/diagrams/linux-master-2-w7-print-path.svg)
+
 ```text
    lpr report.txt
         │  인쇄 요청

@@ -10,6 +10,8 @@
 
 ## RAID 레벨별 특성 — 패리티·최소 디스크·내결함성
 
+![RAID 0, 1, 5, 6, 10 의 블록 배치와 최소 디스크, 허용 고장 수](/diagrams/linux-master-1-w5-raid-layouts.svg)
+
 현실의 두 위협이 남아 있다. 디스크는 언젠가 고장 나고(단일 장애점), 사용자는 디스크를 무한정 점유할 수 있다. RAID가 앞의 문제를, 쿼터가 뒤의 문제를 푼다.
 
 - RAID(Redundant Array of Independent Disks)는 여러 디스크를 묶어 성능·안정성·용량 효율을 절충한다.

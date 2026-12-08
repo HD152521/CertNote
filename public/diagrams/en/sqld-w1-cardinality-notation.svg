@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t d">
+<title id="t">Cardinality (1:1, 1:N, M:N) in IE and Barker notation</title>
+<desc id="d">A comparison that draws the same three cardinalities side by side, one row in IE notation and one row in Barker notation.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .ent{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
+  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .rowlbl{fill:#8ddb8c;font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+  .dash{stroke:#545d68;stroke-width:1.5;fill:none;stroke-dasharray:4 3}
+</style>
+<rect class="bx" x="1" y="1" width="758" height="218" rx="8"/>
+<text class="m" x="20" y="24" text-anchor="start">1:1</text>
+<text class="m" x="290" y="24" text-anchor="start">1:N</text>
+<text class="m" x="560" y="24" text-anchor="start">M:N</text>
+<text class="rowlbl" x="10" y="70" text-anchor="start">IE</text>
+<text class="rowlbl" x="10" y="120" text-anchor="start">Barker</text>
+
+<!-- IE row -->
+<g>
+  <rect class="ent" x="40" y="48" width="60" height="36" rx="5"/><text class="t" x="70" y="70" text-anchor="middle">A</text>
+  <line class="ln" x1="100" y1="66" x2="170" y2="66"/><text class="m" x="135" y="60" text-anchor="middle">┼┼</text>
+  <rect class="ent" x="170" y="48" width="60" height="36" rx="5"/><text class="t" x="200" y="70" text-anchor="middle">B</text>
+</g>
+<g>
+  <rect class="ent" x="300" y="48" width="60" height="36" rx="5"/><text class="t" x="330" y="70" text-anchor="middle">A</text>
+  <line class="ln" x1="360" y1="66" x2="430" y2="66"/><text class="m" x="395" y="60" text-anchor="middle">┼&lt;</text>
+  <rect class="ent" x="430" y="48" width="60" height="36" rx="5"/><text class="t" x="460" y="70" text-anchor="middle">B</text>
+</g>
+<g>
+  <rect class="ent" x="570" y="48" width="60" height="36" rx="5"/><text class="t" x="600" y="70" text-anchor="middle">A</text>
+  <line class="ln" x1="630" y1="66" x2="700" y2="66"/><text class="m" x="665" y="60" text-anchor="middle">&gt;&lt;</text>
+  <rect class="ent" x="700" y="48" width="55" height="36" rx="5"/><text class="t" x="727" y="70" text-anchor="middle">B</text>
+</g>
+
+<!-- Barker row -->
+<g>
+  <rect class="ent" x="40" y="128" width="60" height="36" rx="12"/><text class="t" x="70" y="150" text-anchor="middle">A</text>
+  <line class="ln" x1="100" y1="146" x2="170" y2="146"/>
+  <rect class="ent" x="170" y="128" width="60" height="36" rx="12"/><text class="t" x="200" y="150" text-anchor="middle">B</text>
+</g>
+<g>
+  <rect class="ent" x="300" y="128" width="60" height="36" rx="12"/><text class="t" x="330" y="150" text-anchor="middle">A</text>
+  <line class="dash" x1="360" y1="146" x2="395" y2="146"/><line class="ln" x1="395" y1="146" x2="430" y2="146"/>
+  <path class="ln" d="M 418 139 L 430 146 L 418 153"/>
+  <rect class="ent" x="430" y="128" width="60" height="36" rx="12"/><text class="t" x="460" y="150" text-anchor="middle">B</text>
+</g>
+<g>
+  <rect class="ent" x="570" y="128" width="60" height="36" rx="12"/><text class="t" x="600" y="150" text-anchor="middle">A</text>
+  <path class="ln" d="M 642 139 L 630 146 L 642 153"/>
+  <line class="dash" x1="630" y1="146" x2="665" y2="146"/><line class="dash" x1="665" y1="146" x2="700" y2="146"/>
+  <path class="ln" d="M 688 139 L 700 146 L 688 153"/>
+  <rect class="ent" x="700" y="128" width="55" height="36" rx="12"/><text class="t" x="727" y="150" text-anchor="middle">B</text>
+</g>
+
+<text class="m" x="380" y="195" text-anchor="middle">IE: crow's foot = many, short bar = one/mandatory, circle = optional · Barker: crow's foot = many, solid = mandatory, dashed = optional</text>
+</svg>

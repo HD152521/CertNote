@@ -5,7 +5,7 @@
 - **Distribution** = Linux kernel + GNU tools + package manager + installer + application software.
 - The three major families: **Red Hat family (RPM)**, **Debian family (DEB)**, and **SUSE family (RPM)**.
 - You tell families apart by package format — **RPM is Red Hat and SUSE**, **DEB is Debian and Ubuntu**.
-- Stability flows **Fedora → RHEL → CentOS/Rocky/Alma**. Fedora is the testing ground.
+- Stability flows **Fedora → CentOS Stream → RHEL → Rocky/Alma**. Fedora is the testing ground.
 - **Android is also based on the Linux kernel**, but it doesn't use the GNU tools, so it differs from ordinary distributions.
 
 ## What Is a Distribution?

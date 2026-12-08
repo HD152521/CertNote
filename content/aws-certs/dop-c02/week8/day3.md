@@ -32,7 +32,7 @@ SlackChannel:
 
 CFN과 Lambda 사이의 통신 방식을 자세히 보면 흥미로운 비대칭 설계가 보인다. CFN이 Lambda를 호출할 때는 일반적인 Lambda invocation으로 이벤트를 보내는데, **Lambda는 응답을 함수의 return 값으로 돌려주지 않고 별도의 pre-signed S3 URL(ResponseURL)에 PUT으로 결과를 올린다**. 왜 이렇게 설계됐을까.
 
-답은 **장시간 작업의 비동기성** 때문이다. Lambda의 invocation 자체는 최대 15분이지만 Custom Resource가 처리해야 하는 작업은 더 길 수 있다 — 예를 들면 ECR 이미지 복제, RDS 스냅샷 복사, 대형 S3 객체 처리 등. Lambda가 timeout되어 종료되어도 (또는 별도 step function이 백그라운드에서 작업을 이어가도) 최종 결과를 S3 URL에 PUT으로만 올리면 된다. CFN은 ResponseURL에 결과가 도착할 때까지 polling하며 기다린다.
+답은 **장시간 작업의 비동기성** 때문이다. Lambda의 invocation 자체는 최대 30분(시험 문항은 15분 기준일 수 있음)이지만 Custom Resource가 처리해야 하는 작업은 더 길 수 있다 — 예를 들면 ECR 이미지 복제, RDS 스냅샷 복사, 대형 S3 객체 처리 등. Lambda가 timeout되어 종료되어도 (또는 별도 step function이 백그라운드에서 작업을 이어가도) 최종 결과를 S3 URL에 PUT으로만 올리면 된다. CFN은 ResponseURL에 결과가 도착할 때까지 polling하며 기다린다.
 
 ```python
 import json, urllib.request
@@ -74,7 +74,7 @@ def handler(event, context):
     urllib.request.urlopen(req)
 ```
 
-> ⚠️ **함정**: Lambda가 어떤 예외에도 응답을 보내지 못하면 CFN은 **기본 1시간**(설정으로 최대 3일까지) 동안 대기한다. 그 동안 스택 전체가 `CREATE_IN_PROGRESS` 또는 `UPDATE_IN_PROGRESS` 상태로 묶이고, 다른 변경도 막힌다. 그래서 모든 Custom Resource Lambda는 **반드시 try/finally로 응답을 보장**해야 한다. AWS 공식 가이드는 `cfn-response` Python 모듈 또는 `aws-cdk-lib`의 Provider framework 사용을 권장하는데, 둘 다 응답 누락을 방지하는 boilerplate를 추상화한다.
+> ⚠️ **함정**: Lambda가 어떤 예외에도 응답을 보내지 못하면 CFN은 **최대 1시간** 동안 대기한다(`ServiceTimeout`은 1~3600초이고 기본값이 상한인 3600초라, 줄일 수만 있다). 그 동안 스택 전체가 `CREATE_IN_PROGRESS` 또는 `UPDATE_IN_PROGRESS` 상태로 묶이고, 다른 변경도 막힌다. 그래서 모든 Custom Resource Lambda는 **반드시 try/finally로 응답을 보장**해야 한다. AWS 공식 가이드는 `cfn-response` Python 모듈 또는 `aws-cdk-lib`의 Provider framework 사용을 권장하는데, 둘 다 응답 누락을 방지하는 boilerplate를 추상화한다.
 
 ![CloudFormation이 Lambda를 이벤트로 호출하고, Lambda는 return 값이 아니라 사전 서명된 S3 ResponseURL에 결과를 PUT하며, CloudFormation은 그 URL을 polling해 결과를 받는다](/diagrams/dop-c02-w8-custom-resource-sequence.svg)
 
@@ -128,7 +128,7 @@ const provider = new Provider(this, 'Provider', {
   onEventHandler: onEvent,
   isCompleteHandler: isComplete,
   queryInterval: cdk.Duration.minutes(1),    // 1분마다 isComplete 호출
-  totalTimeout: cdk.Duration.hours(2),       // 최대 2시간 대기
+  totalTimeout: cdk.Duration.hours(1),       // 상한 1시간
 });
 
 new CustomResource(this, 'EcrReplica', {
@@ -137,9 +137,9 @@ new CustomResource(this, 'EcrReplica', {
 });
 ```
 
-내부적으로 Provider framework는 Step Functions를 자동 생성한다. onEvent가 작업을 시작하면 Step Functions가 isComplete를 주기적으로 호출하면서 polling하고, 완료되면 CFN ResponseURL에 결과를 PUT한다. 운영자는 Step Functions를 직접 만들지 않고 두 Lambda만 작성하면 된다 — **15분 Lambda 한계를 회피하는 가장 깔끔한 패턴**.
+내부적으로 Provider framework는 Step Functions를 자동 생성한다. onEvent가 작업을 시작하면 Step Functions가 isComplete를 주기적으로 호출하면서 polling하고, 완료되면 CFN ResponseURL에 결과를 PUT한다. 운영자는 Step Functions를 직접 만들지 않고 두 Lambda만 작성하면 된다 — **Lambda 실행 시간 한계(30분, 시험 기준 15분)를 회피하는 가장 깔끔한 패턴**.
 
-> 🎯 **시나리오**: "Custom Resource로 RDS 스냅샷을 다른 리전으로 복사하고 완료될 때까지 스택을 대기시켜야 한다. 스냅샷 복사는 1시간 이상 걸릴 수 있다." — 답은 CDK Provider framework + isComplete 패턴. onEvent에서 `copy-db-snapshot` 호출하고, isComplete에서 `describe-db-snapshots`로 상태 확인. queryInterval=2분, totalTimeout=2시간. 직접 작성하면 Lambda 15분 한계로 불가능하고, Step Functions를 수동 작성하면 복잡도 증가.
+> 🎯 **시나리오**: "Custom Resource로 RDS 스냅샷을 다른 리전으로 복사하고 완료될 때까지 스택을 대기시켜야 한다. 스냅샷 복사는 수십 분 걸릴 수 있다." — 답은 CDK Provider framework + isComplete 패턴. onEvent에서 `copy-db-snapshot` 호출하고, isComplete에서 `describe-db-snapshots`로 상태 확인. queryInterval=2분, totalTimeout=1시간(상한). 1시간을 넘기는 작업은 Custom Resource로 기다릴 수 없으므로 WaitCondition(최대 12시간)이나 스택 밖 워크플로로 분리한다. 직접 작성하면 Lambda 30분(시험 기준 15분) 한계로 불가능하고, Step Functions를 수동 작성하면 복잡도 증가.
 
 ## CloudFormation Hooks — Proactive Guardrail
 
@@ -269,7 +269,7 @@ Pipeline이 Change Set만 만들고 멈춘다 → 운영자가 CFN 콘솔에서 
 
 ## 정리
 
-오늘 본 그림은 다섯 가지다. 첫째, **Custom Resource는 CFN의 라이프사이클 엔진 확장**이고 K8s CRD + Operator와 같은 추상화 패턴이다. 둘째, **ResponseURL과 PhysicalResourceId는 비동기성과 동일성**이라는 두 개념을 다룬다 — 응답 안 보내면 1시간 timeout, PhysicalResourceId 바꾸면 자동 재생성. 셋째, **CDK Provider framework의 isComplete 패턴**은 Step Functions를 자동 생성해 15분 Lambda 한계를 우아하게 회피한다. 넷째, **Hooks는 변경 사전 검증(proactive)**으로 Config Rules(reactive)와 보완하며, K8s ValidatingAdmissionWebhook 패턴의 AWS 버전이다. 다섯째, **Change Set + Manual Approval은 SOC 2/PCI 거버넌스 표준**으로 prod 변경의 사람 한 단계 확인을 강제한다.
+오늘 본 그림은 다섯 가지다. 첫째, **Custom Resource는 CFN의 라이프사이클 엔진 확장**이고 K8s CRD + Operator와 같은 추상화 패턴이다. 둘째, **ResponseURL과 PhysicalResourceId는 비동기성과 동일성**이라는 두 개념을 다룬다 — 응답 안 보내면 1시간 timeout, PhysicalResourceId 바꾸면 자동 재생성. 셋째, **CDK Provider framework의 isComplete 패턴**은 Step Functions를 자동 생성해 Lambda 실행 시간 한계(30분, 시험 기준 15분)를 우아하게 회피한다. 넷째, **Hooks는 변경 사전 검증(proactive)**으로 Config Rules(reactive)와 보완하며, K8s ValidatingAdmissionWebhook 패턴의 AWS 버전이다. 다섯째, **Change Set + Manual Approval은 SOC 2/PCI 거버넌스 표준**으로 prod 변경의 사람 한 단계 확인을 강제한다.
 
 다음 글에서는 코드로 IaC를 정의하는 **CDK**를 본다. SAM이 Transform Macro로 YAML 위에 얹은 추상화라면, CDK는 TypeScript/Python/Java 같은 범용 언어로 합성(synth)해 CFN을 생성하는 한 단계 더 높은 추상화다.
 
@@ -280,7 +280,7 @@ Pipeline이 Change Set만 만들고 멈춘다 → 운영자가 CFN 콘솔에서 
 **문제 1.** Custom Resource Lambda가 어떤 분기에서도 ResponseURL에 응답을 보내지 못하면 발생하는 일은?
 
 A) 자동 성공으로 처리
-B) CFN이 기본 1시간(설정 시 최대 3일) 대기 후 Stack을 실패 처리 — 그동안 전체 Stack이 IN_PROGRESS로 묶임
+B) CFN이 최대 1시간(`ServiceTimeout` 기본값) 대기 후 Stack을 실패 처리 — 그동안 전체 Stack이 IN_PROGRESS로 묶임
 C) 자동 재시도 3회
 D) Layer로 자동 우회
 
@@ -306,13 +306,13 @@ D) 동작 변화 없음
 **문제 3.** CDK Provider framework의 isComplete 핸들러가 풀어주는 문제는?
 
 A) IAM 자동 생성
-B) Lambda 15분 timeout 한계 — 장시간 작업(RDS 스냅샷 크로스 리전 복사, ECR 복제 등)을 Step Functions polling으로 우아하게 처리
+B) Lambda 실행 시간 한계 — 장시간 작업(RDS 스냅샷 크로스 리전 복사, ECR 복제 등)을 Step Functions polling으로 우아하게 처리
 C) 비용 절감
 D) 자동 Drift Detection
 
 **정답: B**
 
-해설: Lambda invocation은 최대 15분이지만 외부 자원 작업은 더 길 수 있음. onEventHandler는 작업 시작, isCompleteHandler는 주기적으로 완료 여부 확인. CDK가 Step Functions를 자동 생성해 polling 인프라를 캡슐화. queryInterval/totalTimeout으로 polling 주기와 최대 대기 시간 조절. 수동으로 Step Functions를 작성하지 않아도 되는 추상화의 가치.
+해설: Lambda invocation은 최대 30분(시험 문항은 옛 값 15분 기준일 수 있음)이지만 외부 자원 작업은 더 길 수 있음. onEventHandler는 작업 시작, isCompleteHandler는 주기적으로 완료 여부 확인. CDK가 Step Functions를 자동 생성해 polling 인프라를 캡슐화. queryInterval/totalTimeout으로 polling 주기와 최대 대기 시간 조절. 수동으로 Step Functions를 작성하지 않아도 되는 추상화의 가치.
 
 ---
 
@@ -370,4 +370,4 @@ D) Hook 비활성화
 
 ## 📌 오늘의 요약
 
-오늘 본 핵심은 다섯 가지다. 첫째, Custom Resource는 CFN을 선언적 라이프사이클 엔진으로 확장하는 메커니즘이고 K8s CRD + Operator와 같은 추상화. 둘째, ResponseURL/PhysicalResourceId 프로토콜의 비동기성과 동일성 의미를 정확히 알아야 사고 없이 운영. 셋째, CDK Provider framework의 isComplete가 Step Functions를 자동 생성해 Lambda 15분 한계 우회. 넷째, Hooks는 변경 사전 검증(K8s ValidatingAdmissionWebhook과 같은 패턴)으로 Config Rules의 사후 대응과 보완. 다섯째, Change Set + Manual Approval은 SOC 2/PCI 거버넌스 요건의 자동화 표준이며 prod에 필수.
+오늘 본 핵심은 다섯 가지다. 첫째, Custom Resource는 CFN을 선언적 라이프사이클 엔진으로 확장하는 메커니즘이고 K8s CRD + Operator와 같은 추상화. 둘째, ResponseURL/PhysicalResourceId 프로토콜의 비동기성과 동일성 의미를 정확히 알아야 사고 없이 운영. 셋째, CDK Provider framework의 isComplete가 Step Functions를 자동 생성해 Lambda 30분(시험 기준 15분) 한계 우회. 넷째, Hooks는 변경 사전 검증(K8s ValidatingAdmissionWebhook과 같은 패턴)으로 Config Rules의 사후 대응과 보완. 다섯째, Change Set + Manual Approval은 SOC 2/PCI 거버넌스 요건의 자동화 표준이며 prod에 필수.

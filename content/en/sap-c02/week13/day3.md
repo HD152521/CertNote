@@ -41,7 +41,7 @@ Retry is basic to Reliability, but done wrong, it amplifies failures. Two concep
 
 > ⚠️ **Pitfall**: In a "messages arrive faster than consumer can process" scenario, choosing sync calls (direct Lambda invocation, etc.) is wrong. Producer-consumer speed mismatch must use **queue (SQS) buffering to absorb backpressure**—the consumer polls at its own pace, and failed messages route to **DLQ (Dead Letter Queue)** for isolation, not blocking normal flow. Direct SNS fan-out or sync calls lose messages or timeout if the consumer can't keep up. In exams, "absorb inflow surge and decouple" is SQS + DLQ.
 
-![Backoff without jitter makes retries land at the same moments and spike the load, while jitter spreads them over time](/diagrams/sap-c02-w13-retry-backoff-jitter.svg)
+![Backoff without jitter makes retries land at the same moments and spike the load, while jitter spreads them over time](/diagrams/en/sap-c02-w13-retry-backoff-jitter.svg)
 
 ## Performance Efficiency — Choosing the Right Service
 
@@ -58,7 +58,7 @@ Performance's five principles are "democratize latest tech (managed), global rea
 Client → CloudFront(edge) → API GW Cache → ElastiCache/DAX(app) → DB(source)
 ```
 
-![Caching layers from client through CloudFront, API Gateway cache and ElastiCache/DAX to the database; the earlier a layer answers, the fewer requests reach the origin](/diagrams/sap-c02-w13-caching-layers.svg)
+![Caching layers from client through CloudFront, API Gateway cache and ElastiCache/DAX to the database; the earlier a layer answers, the fewer requests reach the origin](/diagrams/en/sap-c02-w13-caching-layers.svg)
 
 Each layer keeps frequently-used data in faster, cheaper storage, reducing requests reaching the slow, expensive source (DB). This is **caching's essence — layering via locality principle.**
 
@@ -70,7 +70,7 @@ Each layer keeps frequently-used data in faster, cheaper storage, reducing reque
 
 HPC (high-performance computing) and distributed ML training exchange gradients every step across hundreds of nodes, so **inter-node communication latency governs overall performance**. Here, the physics of light speed and network stack overhead determines design.
 
-- **Cluster Placement Group**: Physically pack instances in the same AZ and same rack to minimize inter-node latency and maximize bandwidth. Trade-off: lower availability (single-rack failure kills all—acceptable for HPC since jobs restart).
+- **Cluster Placement Group**: Place instances close together in the same high-bandwidth network segment of one AZ (not confined to a single rack) to minimize inter-node latency and maximize bandwidth. Trade-off: lower availability (instances share the impact of AZ or nearby hardware failures—acceptable for HPC since jobs restart).
 - **EFA (Elastic Fabric Adapter)**: OS-bypass lets users access NIC directly from user space, providing RDMA-level ultra-low latency for HPC communication libraries like MPI and NCCL.
 - **FSx for Lustre**: Parallel filesystem with hundreds of GB/s throughput, integrated with S3 to supply large datasets at speed.
 

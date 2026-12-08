@@ -182,11 +182,11 @@ ECR ────[manifest + index]────► Task 즉시 실행
 
 ![이미지 전체를 받는 기존 Pull과 필요한 파일만 가져오는 SOCI 지연 로딩의 비교](/diagrams/sap-c02-w7-fargate-soci-pull.svg)
 
-SOCI는 ECR이 별도 인덱스를 미리 만들어두는 방식이라 사용자 측 변경이 거의 없다. Fargate Task Definition에서 자동 적용된다.
+SOCI 인덱스는 ECR이 알아서 만들어 주지 않는다. `soci-snapshotter` CLI나 CloudFormation SOCI Index Builder로 생성해 이미지와 같은 ECR 리포지토리에 저장해야 한다(Index Manifest v2는 생성 후 이미지 재푸시 필요). 인덱스가 있으면 Fargate(Linux 플랫폼 1.4.0)가 자동으로 감지하므로 Task Definition에는 별도 설정이 없다.
 
 SOCI의 lazy loading 발상은 **demand paging**(OS 가상 메모리)에서 왔다. OS는 프로세스 메모리 전체를 한 번에 로드하지 않고 페이지 폴트가 날 때만 가져온다. 컨테이너 이미지의 파일 시스템도 마찬가지로 실제 읽히는 파일이 전체의 일부일 뿐이라는 관찰에서 출발했다. 학술적으로는 ATC 2016의 "Slacker: Fast Distribution with Lazy Docker Containers" 논문이 같은 발상을 먼저 제안했고, SOCI는 이걸 OCI 표준 위에 구현한 셈이다.
 
-> ⚠️ **함정**: SOCI는 큰 이미지일수록 효과가 크고, 작은 이미지(100MB 이하)에서는 인덱스 오버헤드가 더 크다. "모든 이미지에 SOCI를 켜라"는 보기는 오답이다. 작은 이미지는 그냥 받는 게 빠르다.
+> ⚠️ **함정**: SOCI는 큰 이미지일수록 효과가 크고, 작은 이미지는 단축 효과를 보기 어렵다(AWS는 압축 크기 250MiB를 넘는 이미지에 권장). "모든 이미지에 SOCI를 켜라"는 보기는 오답이다. 작은 이미지는 그냥 받는 게 빠르다.
 
 ## Lambda vs Fargate vs EC2의 비용 분기점
 
@@ -205,7 +205,7 @@ SOCI의 lazy loading 발상은 **demand paging**(OS 가상 메모리)에서 왔�
 - 가변 + Spiky + 5분 이상 = Fargate
 - 100ms~5분 이벤트 처리 = Lambda (단, 메모리 10GB 이하)
 
-Lambda는 2020년부터 메모리 10GB · 6 vCPU · 15분 실행이 가능해져 일부 Fargate 워크로드를 대체 가능해졌다. 그래도 백오피스 API처럼 connection pool을 유지해야 하는 패턴은 여전히 Fargate가 유리하다.
+Lambda는 2020년부터 메모리 10GB · 6 vCPU를 쓸 수 있고, 실행 시간 상한도 현재 30분(오랫동안 15분이었으며 시험 문항은 15분 기준일 수 있음)이라 일부 Fargate 워크로드를 대체할 수 있다. 그래도 백오피스 API처럼 connection pool을 유지해야 하는 패턴은 여전히 Fargate가 유리하다.
 
 2023년 한 로그 분석 회사가 batch 잡 일부를 Fargate에서 Lambda로 옮긴 사례. 처리 시간 평균 3분, 호출 빈도 시간당 200회, 메모리 4GB. Fargate에서는 평균 2개 Task가 항상 떠 있어 유휴 비용이 컸지만, Lambda는 실행 시간만 청구되어 월 비용이 약 60% 줄었다. 다만 Lambda 콜드 스타트(VPC 연결 시 1~2초)를 받아들일 수 있어야 했다.
 

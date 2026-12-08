@@ -168,7 +168,7 @@ The `.sync` suffix waits until the task completes (polling is automatic). `.wait
 
 The key feature that distinguishes Step Functions from other workflow engines (Airflow, Argo) is the **TaskToken** mechanism. It pauses the workflow and waits for a response from an external system (a person, another service).
 
-![TaskToken callback: the workflow pauses after sending the token and resumes when SendTaskSuccess is called](/diagrams/dop-c02-w7-tasktoken-callback.svg)
+![TaskToken callback: the workflow pauses after sending the token and resumes when SendTaskSuccess is called](/diagrams/en/dop-c02-w7-tasktoken-callback.svg)
 
 ```json
 "RequestApproval": {
@@ -285,7 +285,7 @@ Catch matches after all Retries have failed. `States.ALL` is all errors, `Lambda
 
 > Exponential backoff + jitter was standardized in Lamport's 1995 distributed systems paper and the 2015 AWS Architecture Blog post "Exponential Backoff And Jitter." If every client uses the same backoff formula without jitter, retries synchronize and bursts repeat on the backend (thundering herd). Full jitter spreads them with `random(0, interval × backoffRate^attempt)`. ASL supports this natively with `JitterStrategy: "FULL"` (2023+). On the exam, the fix for "DynamoDB throttle → retry burst" is backoff + jitter.
 
-![When a Task fails, Retry blocks are checked in order; if retries are used up the Catch routes to a fallback state, and with no match the execution fails](/diagrams/dop-c02-w7-retry-catch.svg)
+![When a Task fails, Retry blocks are checked in order; if retries are used up the Catch routes to a fallback state, and with no match the execution fails](/diagrams/en/dop-c02-w7-retry-catch.svg)
 
 ## Distributed Map: 10K+ Concurrent Executions
 

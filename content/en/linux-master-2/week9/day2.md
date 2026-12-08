@@ -46,6 +46,8 @@
 
 ### The difference seen in the order of operation
 
+![Steps of circuit and packet switching, with datagram and virtual circuit](/diagrams/en/linux-master-2-w9-switching.svg)
+
 ```text
    Circuit switching   ① Set up circuit  →  ② Transfer data  →  ③ Release circuit
                        (Reserve the path first)  (Flows only along it)   (Give the path back)

@@ -11,7 +11,7 @@ If you understand DR (Disaster Recovery) as "taking backups," that is SAA level.
 | Warm Standby | Minutes to 30 minutes | Seconds to minutes | ★★★ | Mission-critical |
 | Multi-Site Active-Active | 0 to seconds | 0 to seconds | ★★★★ (most expensive) | Finance, payments, game matchmaking |
 
-![The four DR strategies as a spectrum of what is always on in the DR Region: backups only, database only, scaled-down full stack, or both Regions serving traffic](/diagrams/sap-c02-w14-dr-what-runs-in-dr-region.svg)
+![The four DR strategies as a spectrum of what is always on in the DR Region: backups only, database only, scaled-down full stack, or both Regions serving traffic](/diagrams/en/sap-c02-w14-dr-what-runs-in-dr-region.svg)
 
 The 4 strategies are in essence a spectrum of "how many resources you keep running in the DR environment during normal times." Backup/Restore keeps 0% running, Multi-Site keeps 100% running. Pilot Light keeps only the DB running and leaves the app off (started on failover), and Warm Standby is always running at reduced capacity (scaled up on failover). Cost is proportional to capacity, and RTO is inversely proportional to capacity.
 

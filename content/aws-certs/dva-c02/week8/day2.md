@@ -46,8 +46,8 @@ In-Place 배포 (7단계)
 
 Blue/Green 배포 (추가 단계)
 ==========================
-Blue 인스턴스: 1~7 + BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic
-Green 인스턴스: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
+Blue(원본) 인스턴스: BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic 만
+Green(교체) 인스턴스: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
 ```
 
 `DownloadBundle`과 `Install`은 사용자 정의가 불가능한 agent 내부 단계다. 이를 모르면 "BeforeInstall에서 파일을 미리 받으려 했는데 안 됐다"고 오해하기 쉽다. Bundle은 zip/tar로 패키징돼 있고 agent가 `/opt/codedeploy-agent/deployment-root/<deployment-group-id>/<deployment-id>/deployment-archive`에 푼다. BeforeInstall은 그 압축 풀린 디렉터리에는 접근 가능하지만 destination(예: `/var/www/html`)으로 복사되기 직전 상태다.

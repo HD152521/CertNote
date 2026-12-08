@@ -46,7 +46,7 @@ def lambda_handler(event, context):
     }
 ```
 
-![INIT runs once on a cold start, then warm starts repeat only INVOKE until SHUTDOWN reclaims the environment](/diagrams/dva-c02-w3-lambda-lifecycle.svg)
+![INIT runs once on a cold start, then warm starts repeat only INVOKE until SHUTDOWN reclaims the environment](/diagrams/en/dva-c02-w3-lambda-lifecycle.svg)
 
 ## Anatomy of a Cold Start: What Takes How Long
 
@@ -115,7 +115,7 @@ Provisioned Concurrency also integrates with auto scaling. With an Application A
 |------|------|------|
 | Memory | 128MB ~ 10,240MB | Increments of 1MB |
 | vCPU | Proportional to memory | 1,769MB = 1 vCPU |
-| Timeout | 1 second ~ 900 seconds | 15 minutes |
+| Timeout | 1 second ~ 1,800 seconds | 30 minutes; exam questions may still assume 15 minutes (900 s) |
 | /tmp storage | 512MB ~ 10,240MB | |
 | Total environment variable size | 4KB | |
 | Synchronous payload (request/response) | 6MB | |
@@ -152,7 +152,7 @@ aws lambda create-function \
 
 > ⚠️ **Trap**: A Lambda connected to a VPC **cannot access the internet directly**. This is true even if you place it in a public subnet — Lambda enters the VPC through an ENI but does not receive a public IP. If you need the internet, you need a NAT Gateway + private subnet, or a VPC Endpoint (for AWS services). In the scenario "Lambda can't connect to Secrets Manager," a VPC Lambda with no VPC Endpoint is an easy trap.
 
-![A VPC-attached Lambda goes through a Hyperplane ENI to VPC resources, endpoints and a NAT Gateway, and has no public IP for direct internet access](/diagrams/dva-c02-w3-vpc-lambda-egress.svg)
+![A VPC-attached Lambda goes through a Hyperplane ENI to VPC resources, endpoints and a NAT Gateway, and has no public IP for direct internet access](/diagrams/en/dva-c02-w3-vpc-lambda-egress.svg)
 
 ## The Lambda Permission Model: Two Kinds of Policies
 
@@ -186,7 +186,7 @@ APM vendors such as Datadog, Dynatrace, and New Relic use Lambda Extensions. Pre
 |------|-----------|----------------------------|-----------------|
 | Isolation | Firecracker MicroVM | gVisor (Linux syscall emulation) | Hyper-V container |
 | Cold start (Python) | 200–500ms | 100–300ms | 200–600ms |
-| Maximum execution time | 15 minutes | 60 minutes (HTTP), 9 minutes (event) | 10 minutes (Consumption) |
+| Maximum execution time | 30 minutes (15 on older exam items) | 60 minutes (HTTP), 9 minutes (event) | 10 minutes (Consumption) |
 | Maximum memory | 10GB | 16GB | 14GB |
 | VPC integration | ✅ | ✅ | ✅ |
 | Snapshotting | SnapStart (Java, Python, .NET) | None | None |
@@ -330,4 +330,4 @@ C) Lambda Extensions have no additional charge but share the function timeout
 D) An external extension runs outside the function's memory limit  
 
 **Answer: B**  
-Explanation: An external Lambda Extension is an independent process placed in `/opt/extensions/`, which the Lambda service starts side by side with the function. It runs concurrently with the function during the INVOKE phase and performs cleanup work in the SHUTDOWN phase. C is wrong — extensions also share the function's timeout (up to 15 minutes). D is wrong — extensions run within the function's memory limit, so if an extension uses a lot of memory, the memory available to the function shrinks. Therefore you need to increase memory sufficiently when using extensions.
+Explanation: An external Lambda Extension is an independent process placed in `/opt/extensions/`, which the Lambda service starts side by side with the function. It runs concurrently with the function during the INVOKE phase and performs cleanup work in the SHUTDOWN phase. C is wrong — extensions also share the function's timeout (up to 30 minutes; exams may still assume 15). D is wrong — extensions run within the function's memory limit, so if an extension uses a lot of memory, the memory available to the function shrinks. Therefore you need to increase memory sufficiently when using extensions.

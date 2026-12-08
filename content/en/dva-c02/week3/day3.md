@@ -52,7 +52,7 @@ aws lambda create-alias \
 
 The most powerful feature of an alias is **weight-based traffic splitting between two versions**. Instead of immediately exposing a new version to all traffic, you send only 10% first, and if there are no problems, switch to 100%.
 
-![Alias prod splitting traffic between two published versions (7 at 90%, 8 at 10%); $LATEST cannot be a weighted target](/diagrams/dva-c02-w3-alias-canary.svg)
+![Alias prod splitting traffic between two published versions (7 at 90%, 8 at 10%); $LATEST cannot be a weighted target](/diagrams/en/dva-c02-w3-alias-canary.svg)
 
 ```bash
 # Canary deployment: the prod alias points to version 7 (90%) + version 8 (10%)
@@ -161,7 +161,7 @@ aws lambda update-function-configuration \
 
 > 🔍 **Going deeper**: Layers also have version numbers and are immutable. Even a deleted layer version keeps working in functions that already reference that version (because it is cached in the function's execution environment). To share a layer with another account, set a resource-based policy on the layer granting `lambda:GetLayerVersion` to that account or to everyone.
 
-![Function code and up to five layers are separate packages that merge under /opt in the execution environment](/diagrams/dva-c02-w3-layers-opt-merge.svg)
+![Function code and up to five layers are separate packages that merge under /opt in the execution environment](/diagrams/en/dva-c02-w3-layers-opt-merge.svg)
 
 ## Environment Variables: Separating Code From Configuration
 

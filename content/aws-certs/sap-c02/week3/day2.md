@@ -6,7 +6,7 @@
 
 Direct Connect는 온프레미스 장비와 AWS DX Location(물리적 코로케이션 시설)을 **전용 광섬유 케이블**로 연결한다. 이 케이블은 공유 인터넷 인프라를 전혀 통과하지 않는다. AWS DX Location에서 AWS 네트워크로의 연결은 AWS가 직접 운영하는 백본을 통해 이루어진다.
 
-광섬유 전송에서 DWDM(Dense Wavelength Division Multiplexing, RFC 6241 참조)은 단일 광섬유에 서로 다른 파장(색깔)의 빛을 다중화해 수십 개의 독립 채널을 운용한다. AWS DX의 100Gbps 회선은 DWDM 기술로 단일 물리 케이블에 10Gbps 채널 10개를 묶는 방식을 사용한다. 이것이 "같은 케이블 경로"를 공유하는 DX 회선이 공통 장애 지점이 될 수 있는 이유다.
+광섬유 전송에서 DWDM(Dense Wavelength Division Multiplexing)은 단일 광섬유에 서로 다른 파장(색깔)의 빛을 다중화해 수십 개의 독립 채널을 운용한다. AWS DX의 100Gbps 포트가 요구하는 100GBASE-LR4 트랜시버도 4개의 파장을 다중화해 전송한다. 통신사 구간에서 여러 회선이 파장 다중화로 한 광케이블을 함께 쓸 수 있다는 점이 "같은 케이블 경로"를 공유하는 DX 회선이 공통 장애 지점이 될 수 있는 이유다.
 
 DX 연결의 프로비저닝 과정은 다음과 같다. AWS 콘솔에서 연결을 요청하면 DX Location에서 LOA-CFA(Letter of Authorization — Connecting Facility Assignment) 문서를 받는다. 이 문서를 DX Location 운영 업체(코로케이션 시설)에 제출하면 교차 연결(Cross Connect)이 설치된다. 이후 온프레미스 라우터에서 DX Location까지의 물리 회선을 별도 통신사(AT&T, Verizon, KT 등)가 구성한다. 전체 과정이 **수주에서 수개월**이 걸리는 이유가 이 물리적 공사 과정 때문이다.
 
@@ -88,7 +88,7 @@ Bond 인터페이스 ─┐
                                  └── (포트 1 장애 시 포트 2가 자동으로 모든 트래픽 처리)
 ```
 
-LACP(RFC 4127)는 협상 기반의 링크 집합 프로토콜이다. 양쪽 장비가 LACP PDU(Protocol Data Unit)를 교환해 집합에 참여할 포트를 협상한다. AWS DX의 LAG는 같은 DX Location의 같은 AWS 디바이스에 있는 포트만 묶을 수 있다. 최대 4개 포트, 동일 대역폭 조건이 있다. 즉 10Gbps 포트 4개로 최대 40Gbps 논리 인터페이스를 만들 수 있다. 단, LACP는 물리적 장애(포트 손상, 케이블 단선)에는 빠르게 반응하지만, 경로 장애(DX Location 전체 다운)에는 BGP와 BFD가 필요하다.
+LACP(IEEE 802.1AX, 구 802.3ad)는 협상 기반의 링크 집합 프로토콜이다. 양쪽 장비가 LACP PDU(Protocol Data Unit)를 교환해 집합에 참여할 포트를 협상한다. AWS DX의 LAG는 같은 DX Location의 같은 AWS 디바이스에 있는 포트만 묶을 수 있다. 최대 4개 포트, 동일 대역폭 조건이 있다. 즉 10Gbps 포트 4개로 최대 40Gbps 논리 인터페이스를 만들 수 있다. 단, LACP는 물리적 장애(포트 손상, 케이블 단선)에는 빠르게 반응하지만, 경로 장애(DX Location 전체 다운)에는 BGP와 BFD가 필요하다.
 
 LAG의 제약을 이해하는 것이 중요하다. LAG는 **같은 DX Location** 내에서만 작동한다. 서로 다른 DX Location의 회선은 LAG로 묶을 수 없다. 따라서 LAG는 대역폭 증설과 단일 포트 장애 방어에는 효과적이지만, DX Location 전체 장애(시설 화재, 네트워크 장비 전체 다운) 시나리오에는 무력하다.
 
@@ -255,7 +255,7 @@ aws directconnect associate-mac-sec-key \
 
 ## Jumbo Frame: 대용량 전송 최적화
 
-DX는 MTU 1500(기본)과 9001 바이트(점보 프레임)를 지원한다. 대용량 데이터를 전송할 때 점보 프레임을 활성화하면 패킷 헤더 오버헤드가 줄어 실효 대역폭이 높아진다. 단, 경로 상의 모든 네트워크 장비(VPC, TGW, DX Location)가 동일한 MTU를 지원해야 한다. MTU 불일치는 패킷 단편화(Fragmentation) 또는 PMTUD(Path MTU Discovery) 실패로 연결 문제를 유발한다.
+DX는 MTU 1500(기본)과 점보 프레임을 지원한다. 점보 프레임은 Private VIF(9001)와 Transit VIF(8500)에서만 쓸 수 있고 Public VIF에는 설정할 수 없다. 대용량 데이터를 전송할 때 점보 프레임을 활성화하면 패킷 헤더 오버헤드가 줄어 실효 대역폭이 높아진다. 단, 경로 상의 모든 네트워크 장비(VPC, TGW, DX Location)가 동일한 MTU를 지원해야 한다. MTU 불일치는 패킷 단편화(Fragmentation) 또는 PMTUD(Path MTU Discovery) 실패로 연결 문제를 유발한다.
 
 > ⚠️ **함정**: TGW를 경유할 때 TGW는 8500 MTU를 지원한다. 따라서 DX에서 9001 MTU를 사용해도 TGW를 경유하는 경우 TGW가 8500으로 제한한다. VPC ENI는 9001 MTU를 지원하지만, TGW 경유 시 8500이 실질적 제한이다. 이를 모르고 9001로 설정하면 TGW 경유 트래픽에서 단편화가 발생해 성능 저하가 일어난다.
 
@@ -287,7 +287,7 @@ C) 2개 DX Location에서 각 2개씩 총 4개 회선 + 온프레미스 이중 �
 D) 단일 DX Location 1개 회선 + Site-to-Site VPN 백업
 
 **정답: C**
-해설: Maximum Resiliency(99.99% SLA)는 AWS가 명시한 최고 수준의 복원력 구성이다. A의 LAG는 같은 Location 내 다중 포트를 묶는 것으로 Location 전체 장애에 무력하다. B의 2 Location 2 회선은 High Resiliency(99.9%)로, 각 Location 내 포트/케이블 장애 시 서비스가 중단될 수 있다. D는 Development(99%) 수준이다. C가 단일 Location 장애와 단일 포트/케이블 장애 모두를 방어하는 Maximum Resiliency다. AWS DX Resiliency Toolkit이 이 구성을 자동으로 검증한다.
+해설: Maximum Resiliency(99.99% SLA)는 AWS가 명시한 최고 수준의 복원력 구성이다. A의 LAG는 같은 Location 내 다중 포트를 묶는 것으로 Location 전체 장애에 무력하다. B의 2 Location 2 회선은 High Resiliency(99.9%)로, 각 Location 내 포트/케이블 장애 시 서비스가 중단될 수 있다. D는 DX 1회선 + VPN 백업의 비용 우선 구성(Development 수준, 공식 SLA 수치 없음)이다. C가 단일 Location 장애와 단일 포트/케이블 장애 모두를 방어하는 Maximum Resiliency다. AWS DX Resiliency Toolkit이 이 구성을 자동으로 검증한다.
 
 ---
 
@@ -341,10 +341,10 @@ D) AWS Cloud WAN
 
 **문제 7.** 기업이 DX 10Gbps 회선 하나로 100TB의 대용량 ML 학습 데이터를 온프레미스에서 S3로 전송한다. 전송 효율을 최대화하려면?
 
-A) Jumbo Frames(MTU 9001) 활성화 + S3 Multipart Upload
+A) Public VIF 구성 + S3 Multipart Upload로 병렬 전송
 B) Snowball Edge로 물리 전송
 C) Public VIF만으로 충분, 최적화 불필요
 D) TGW를 경유해 S3에 접근
 
 **정답: A**
-해설: S3는 Public VIF를 통해 DX로 접근 가능하다. Jumbo Frames(MTU 9001)를 활성화하면 패킷 헤더 오버헤드가 줄어 10Gbps 회선의 실효 처리량이 향상된다. S3 Multipart Upload는 대용량 파일을 병렬 청크로 나눠 전송해 처리량을 극대화한다. Snowball Edge(B)는 인터넷 연결이 없거나 DX 대역폭이 부족할 때 물리 이동이 더 빠른 경우 사용한다. 10Gbps DX로 100TB를 전송하면 약 22시간이 걸리므로(이론치), Snowball 배송 시간과 비교해 판단해야 한다. TGW 경유(D)는 MTU가 8500으로 제한되고 불필요한 홉을 추가한다.
+해설: S3는 Public VIF를 통해 DX로 접근 가능하다(점보 프레임은 Public VIF에서 지원하지 않는다). S3 Multipart Upload는 대용량 파일을 병렬 청크로 나눠 전송해 처리량을 극대화한다. Snowball Edge(B)는 인터넷 연결이 없거나 DX 대역폭이 부족할 때 물리 이동이 더 빠른 경우 사용한다. 10Gbps DX로 100TB를 전송하면 약 22시간이 걸리므로(이론치), Snowball 배송 시간과 비교해 판단해야 한다. TGW 경유(D)는 MTU가 8500으로 제한되고 불필요한 홉을 추가한다.

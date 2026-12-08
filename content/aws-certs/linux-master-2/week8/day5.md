@@ -97,6 +97,8 @@
 
 ## 창 하나를 층별로 해부하기
 
+![창 하나를 맡는 층을 GNOME과 KDE로 비교한 8주차 지도](/diagrams/linux-master-2-w8-window-layers.svg)
+
 이름표를 외웠다면 이번에는 **화면에 떠 있는 창 하나**를 놓고 어느 부분을 누가 맡는지 짚어 본다. GNOME에서 `gedit`를, KDE에서 `Kate`를 띄운 경우다.
 
 | 화면에서 보이는 것 | 맡는 층 | GNOME의 경우 | KDE의 경우 |

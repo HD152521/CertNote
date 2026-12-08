@@ -10,6 +10,8 @@
 
 ## Exam Strategy in One Line
 
+![Week 12 map pairing commands that act now with settings that persist](/diagrams/en/linux-master-1-w12-week-map.svg)
+
 - **Octal permissions**: rwx=7, rw-=6, r-x=5, r--=4 - you should be able to convert instantly, as in `chmod 755`=rwxr-xr-x.
 - **Recursion is uppercase -R** (chmod/chown), while grep recursion is `-r`.
 - **kill -9**=forced termination, **kill -1 (HUP)**=re-read configuration, **kill -15**=graceful termination (default).
@@ -24,7 +26,7 @@
 - **Octal permissions** : Notation that converts rwx to numbers. Since r=4, w=2, x=1, rwx=7, rw-=6, r-x=5, r--=4.
 - **Recursive option** : An option that applies to subdirectories all at once. For chmod and chown it is uppercase `-R`.
 - **SIGHUP(1)** : A signal that tells a daemon to "re-read its configuration file". Used to reload without a restart.
-- **umask** : The bits removed from the default permissions of newly created files and directories. Files are 666−umask, directories 777−umask.
+- **umask** : The bits removed from the default permissions of newly created files and directories. The bits are cleared from 666 for files and 777 for directories (for 022 and 077 this equals subtraction).
 - **resize2fs** : The command that, after growing an LV, matches the actual size of an ext2/3/4 filesystem. For xfs, use `xfs_growfs`.
 - **vgextend** : The LVM command that adds a new physical volume (PV) to a volume group to grow the storage pool.
 - **`enable --now`** : The systemctl option that does autostart registration (enable) and immediate start (start) at once.

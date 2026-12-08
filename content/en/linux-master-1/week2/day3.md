@@ -10,6 +10,8 @@
 
 ## The Heart of vi: Three Modes
 
+![vi command, insert and last-line modes with the keys that switch between them](/diagrams/en/linux-master-1-w2-vi-modes.svg)
+
 `vi` exists almost without exception on remote servers with no graphical environment and on minimal installations. That is why it is not an option but a must for administrators.
 
 **From vi to vim.** `vi` (visual editor) is an editor created by Bill Joy in 1976. `vim` (Vi IMproved) is a modern version made by Bram Moolenaar in 1991 by improving `vi`, adding syntax highlighting, multi-level undo, split windows, and more. On most Linux systems today, typing `vi` actually runs `vim`.

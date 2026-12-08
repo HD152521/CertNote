@@ -10,6 +10,8 @@
 
 ## 시험 구조와 오늘의 범위
 
+![시험 구조와 1~7주차 주제 지도](/diagrams/linux-master-2-w11-exam-map-general.svg)
+
 | 구분 | 1차 | 2차 |
 |------|-----|-----|
 | 과목 | **리눅스 일반** | **리눅스 운영 및 관리 + 리눅스 활용** |
@@ -37,7 +39,7 @@
                      /etc/passwd 7필드 · UID 0 root · su vs sudo
 
    W4 권한           rwx = 4/2/1 · 644 파일 · 755 디렉터리
-                     umask 빼기 (파일 666 · 디렉터리 777 기준)
+                     umask 비트 끄기 (파일 666 · 디렉터리 777 기준)
                      특수권한 4 SetUID · 2 SetGID · 1 Sticky · /tmp 1777
                      FHS · mount/umount · df(파일시스템) vs du(경로) · fsck
 
@@ -173,7 +175,7 @@ ls -l /project/plan.txt
 | `groups=...,1500(dev)` | `-G`는 **보조** 그룹이다. 기본 그룹(`gid=`)은 계정과 같은 이름으로 따로 만들어진 alice (레드햇·데비안 계열의 기본 동작) | W3 |
 | `drwxrws---` 의 `s` | 그룹 칸의 `x` 자리가 `s` → **SetGID** | W4 |
 | `plan.txt`의 그룹이 `dev` | alice의 기본 그룹(alice)이 아니라 **디렉터리의 그룹을 물려받았다** | W4 |
-| `plan.txt`의 권한 `640` | 파일 기준 666에서 umask 027을 뺐다 | W4 |
+| `plan.txt`의 권한 `640` | 파일 기준 666에서 umask 027의 비트를 껐다 | W4 |
 | `su -` 의 하이픈 | 하이픈이 있어야 alice의 `.bash_profile`까지 읽는 **로그인 셸**이 된다 | W5 |
 
 여기에 프로세스와 패키지 단원이 이어 붙는다.

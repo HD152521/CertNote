@@ -16,6 +16,8 @@ The 4 axes of operations automation
        └─ Common foundation: SSM Agent (pull model) · IAM · KMS · CloudTrail (audit)
 ```
 
+![The four axes of operations automation and their common foundation](/diagrams/en/dop-c02-w9-ops-automation-map.svg)
+
 Two shared principles run through these four axes. One is **declarative operations**: instead of "do this (command)", you declare "it must be in this state (goal)" and the system converges toward it on its own (State Manager, AppConfig, Patch Baseline). The other is **blast radius control**: you never apply a change to everything at once; you spread it gradually and stop on failure (max-concurrency/max-errors, AppConfig deployment strategies, Patch Maintenance Window).
 
 > 💡 **Related theory**: These two principles are core doctrine of reliability engineering. Declarative operations is **closed-loop control** from control theory: a feedback loop that keeps measuring the difference between the target state and the current state and works to reduce that error. The Kubernetes reconciliation loop, Terraform's desired state, and Git's declarative config all share the same root. Blast radius control is **progressive delivery** and the circuit breaker pattern, the rule of thumb that "change is risky, so split the risk into small pieces and detect problems quickly." The whole of Week 9 is the AWS implementation of these two principles.

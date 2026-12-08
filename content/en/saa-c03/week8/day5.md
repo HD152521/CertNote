@@ -8,7 +8,7 @@ In this article we'll work through every tool from this week by combining them a
 
 If we re-sort this week's tools along the 4 axes of "block / detect / analyze / integrate" and the 3 axes of "encryption / secrets / users," we get the following.
 
-![Shield at layers 3 and 4 and WAF at layer 7 block requests in front of EC2, while detection services run alongside](/diagrams/saa-c03-w8-defense-layers.svg)
+![Shield at layers 3 and 4 and WAF at layer 7 block requests in front of EC2, while detection services run alongside](/diagrams/en/saa-c03-w8-defense-layers.svg)
 
 | Axis | Tool | Core Role |
 |------|------|-----------|
@@ -124,7 +124,7 @@ D) Inject the password into an EC2 instance's env vars + run an Ansible playbook
 
 **Answer: B**
 
-Explanation: For RDS / Aurora / Redshift / DocumentDB, Secrets Manager lets you use the AWS-provided rotation Lambda template as-is. Across the 4-step lifecycle (createSecret → setSecret → testSecret → finishSecret), AWSCURRENT is only promoted after testSecret succeeds, guaranteeing zero-downtime rotation. AWSPREVIOUS also stays alive for a period, so active connections aren't dropped. A and D require you to implement the dual-credential pattern yourself, which is risky. C isn't rotation-automated.
+Explanation: For RDS / Aurora / Redshift / DocumentDB, Secrets Manager lets you use the AWS-provided rotation Lambda template as-is. Across the 4-step lifecycle (createSecret → setSecret → testSecret → finishSecret), AWSCURRENT is only promoted after testSecret succeeds, guaranteeing zero-downtime rotation. DB connections that are already open are not dropped by the rotation. A and D require you to implement the dual-credential pattern yourself, which is risky. C isn't rotation-automated.
 
 ---
 

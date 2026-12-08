@@ -39,6 +39,8 @@ Q4. Cost/visibility balance?
   └─ Reservoir (critical path guarantee) + FixedRate (noise ratio) + Priority split
 ```
 
+![The AWS-simple and vendor-neutral choices for each signal type, unified on an AMG dashboard](/diagrams/en/dop-c02-w11-signal-to-backend.svg)
+
 Keep this tree in mind, scenario keywords ("multi-cloud", "Prometheus", "full-text search", "code-change-free", "trace breaks") directly map to answers.
 
 > 📚 **Case study**: An organization started with X-Ray, later decided to standardize observability on Datadog, but every microservice had X-Ray SDK buried deep, migration estimated months. If they'd instrumented with OpenTelemetry initially, it would be one exporter config line (awsxray → datadog). Lesson: **small early decision to instrument to standard (OTel) determines huge future migration cost**. Lock-in cost isn't invoiced at lock-in time, but at escape time.

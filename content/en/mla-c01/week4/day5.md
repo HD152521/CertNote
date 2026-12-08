@@ -28,7 +28,7 @@ This week covered the whole training stage, where "data is turned into a model."
 [AMT tuning] ── automatically runs many Training Jobs (Bayesian / early stopping / warm start)
 ```
 
-![Data from S3 or FSx enters a Training Job through an input channel and is saved as model.tar.gz, while Automatic Model Tuning runs many Training Jobs.](/diagrams/mla-c01-w4-week-map.svg)
+![Data from S3 or FSx enters a Training Job through an input channel and is saved as model.tar.gz, while Automatic Model Tuning runs many Training Jobs.](/diagrams/en/mla-c01-w4-week-map.svg)
 
 This one diagram holds the whole week. Data enters through the input channel and is trained in a Training Job (defined by an Estimator), the model is stored in S3, and on top of that AMT launches many training runs to find the best hyperparameters.
 

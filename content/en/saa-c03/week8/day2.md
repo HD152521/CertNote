@@ -27,16 +27,16 @@ Automatic rotation works internally by triggering a Lambda function. AWS provide
 
 3) testSecret
    ├─ Test-connect to the DB with the new password
-   │  Roll back on failure
+   │  Rotation stops on failure (AWSCURRENT stays)
 
 4) finishSecret
    ├─ Promote AWSPENDING → AWSCURRENT
    ├─ Old password → AWSPREVIOUS (for rollback)
 ```
 
-![In the four rotation Lambda steps the new version is stored as AWSPENDING and finishSecret moves the AWSCURRENT label to it while the old version becomes AWSPREVIOUS](/diagrams/saa-c03-w8-secret-rotation.svg)
+![In the four rotation Lambda steps the new version is stored as AWSPENDING and finishSecret moves the AWSCURRENT label to it while the old version becomes AWSPREVIOUS](/diagrams/en/saa-c03-w8-secret-rotation.svg)
 
-The key insight of this lifecycle is that **AWSCURRENT does not switch immediately — it's only promoted after testSecret succeeds**. If the new password is generated but applying it to the DB fails, AWSCURRENT stays on the old password, so the application doesn't grind to a halt. And because AWSPREVIOUS stays alive for a period, a client that happened to be holding an active connection at rotation time keeps working with the old password until its next reconnect. This is exactly why "zero-downtime rotation" is possible.
+The key insight of this lifecycle is that **AWSCURRENT does not switch immediately — it's only promoted after testSecret succeeds**. If the new password is generated but applying it to the DB fails, AWSCURRENT stays on the old password, so the application doesn't grind to a halt. DB connections that are already open are not dropped. With the default single-user strategy, though, the old password no longer works for new connections once the database password changes, so retry logic is needed; to keep old and new credentials valid together, use the alternating-users strategy.
 
 | Version label | Meaning | Lifetime |
 |----------|------|------|
@@ -48,7 +48,7 @@ The key insight of this lifecycle is that **AWSCURRENT does not switch immediate
 
 > 🔍 **Going deeper**: The RDS Proxy + Secrets Manager combination makes automatic rotation one step safer. RDS Proxy sits between the client and RDS doing connection pooling, and it can pull the password directly from Secrets Manager and operate with different credentials on the client side and the DB side. So even when rotation happens, the client only needs to know RDS Proxy's credentials, and RDS Proxy absorbs the backend password change. In environments like Aurora Serverless v2 where the connection count fluctuates frequently, this is a near-mandatory pattern.
 
-> 📚 **Case study**: In 2020 a mobile gaming company switched its operational procedure of manually rotating the Aurora MySQL password every 90 days over to Secrets Manager automatic rotation. Before that, at every rotation an SRE would push the new password into a ConfigMap and redeploy the Pods, and a single failure caused a large-scale outage. After adopting Secrets Manager the rotation procedure was fully automated, and on a rotation failure it auto-rolled back at the testSecret step, so operational incidents dropped to zero for 18 months. The one troubleshooting headache they hit was "the rotation Lambda was in a different VPC from RDS, so setSecret failed due to a network issue" — placing the Lambda in the same VPC subnet as RDS became the operational standard.
+> 📚 **Case study**: In 2020 a mobile gaming company switched its operational procedure of manually rotating the Aurora MySQL password every 90 days over to Secrets Manager automatic rotation. Before that, at every rotation an SRE would push the new password into a ConfigMap and redeploy the Pods, and a single failure caused a large-scale outage. After adopting Secrets Manager the rotation procedure was fully automated, and a failed rotation stopped at the testSecret step with AWSCURRENT unchanged, so operational incidents dropped to zero for 18 months. The one troubleshooting headache they hit was "the rotation Lambda was in a different VPC from RDS, so setSecret failed due to a network issue" — placing the Lambda in the same VPC subnet as RDS became the operational standard.
 
 ## Parameter Store: The Zero-Cost Configuration Store
 
@@ -251,7 +251,7 @@ D) Bake the password into an EC2 environment variable and rotate it with cron
 
 **Answer: B**
 
-Explanation: Secrets Manager lets you use the AWS-provided rotation Lambda template as-is for RDS / Aurora / Redshift / DocumentDB, and it guarantees zero-downtime rotation through the 4-step lifecycle of AWSPENDING → testSecret → promote to AWSCURRENT. Since it auto-rolls back on testSecret failure, operational safety is high too. A is risky because you'd have to implement the dual-credential pattern yourself. C doesn't automate rotation. D is a security anti-pattern.
+Explanation: Secrets Manager lets you use the AWS-provided rotation Lambda template as-is for RDS / Aurora / Redshift / DocumentDB, and it guarantees zero-downtime rotation through the 4-step lifecycle of AWSPENDING → testSecret → promote to AWSCURRENT. Since AWSCURRENT is not moved when testSecret fails, operational safety is high too. A is risky because you'd have to implement the dual-credential pattern yourself. C doesn't automate rotation. D is a security anti-pattern.
 
 ---
 

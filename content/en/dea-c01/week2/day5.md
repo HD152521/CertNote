@@ -26,7 +26,7 @@ S3 upload DataSync  Transfer   Snow     KDS      Firehose    MSK
            verify)                      · replay)  loading)
 ```
 
-![Tree splitting ingestion services into four batch and three streaming services](/diagrams/dea-c01-w2-ingestion-service-map.svg)
+![Tree splitting ingestion services into four batch and three streaming services](/diagrams/en/dea-c01-w2-ingestion-service-map.svg)
 
 ## Batch Four Review
 

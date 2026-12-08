@@ -199,10 +199,10 @@ Secrets Manager는 RDS 비밀번호를 저장하고, AWS가 제공하는 회전 
   AWSPENDING = "새 비번 후보"
 
 회전 진행:
-  1. AWSPENDING으로 RDS 비밀번호 변경 시도 (DB도 동시 인식)
+  1. AWSPENDING 값으로 RDS 비밀번호 변경 시도 (setSecret)
   2. 검증: AWSPENDING으로 DB connection 성공 확인
   3. 라벨 스왑: AWSPENDING → AWSCURRENT, 기존은 AWSPREVIOUS로 강등
-  4. AWSPREVIOUS도 한동안 유효 (롤백 대비)
+  4. AWSPREVIOUS 라벨은 옛 값을 보관 (단일 사용자 회전이면 DB에서는 옛 비밀번호가 더는 통하지 않는다)
 
 애플리케이션 측:
   - 매 요청마다 Secrets Manager에서 비밀 fetch (또는 캐시 + TTL)
@@ -211,7 +211,7 @@ Secrets Manager는 RDS 비밀번호를 저장하고, AWS가 제공하는 회전 
 
 ![Secrets Manager 회전 Lambda는 createSecret, setSecret, testSecret, finishSecret 네 단계로 AWSPENDING 값을 만들어 검증한 뒤 AWSCURRENT 라벨을 옮긴다](/diagrams/dva-c02-w7-secret-rotation.svg)
 
-MySQL은 한 사용자에 동시에 두 비밀번호를 가질 수 있는 기능(`ALTER USER ... IDENTIFIED BY ... RETAIN CURRENT PASSWORD`)을 MySQL 8.0부터 제공하는데, Secrets Manager 회전은 이 기능을 활용한다. 두 비밀번호가 잠시 공존하는 동안 기존 connection은 끊기지 않고, 새 connection은 새 비밀번호로 접속한다. 이것이 "무중단 회전"의 기술적 근거다. RDS Proxy를 함께 쓰면 Proxy가 새 비밀번호를 자동으로 가져와 backend connection을 갱신하므로 애플리케이션 코드에서 비밀번호 fetch 로직조차 필요 없다.
+공식 문서의 기본 **단일 사용자(single user)** 회전은 한 사용자의 비밀번호를 바꾸며, 열려 있는 DB connection은 끊기지 않고 회전 후의 새 connection은 새 비밀번호로 접속한다. 다만 DB 비밀번호가 바뀐 뒤 시크릿이 갱신되기 전까지 짧은 구간에는 거부될 위험이 낮게나마 있어 재시도 전략이 필요하다. 옛·새 자격증명이 둘 다 유효한 것은 **교대 사용자(alternating users)** 전략(사용자와 `_clone` 사용자 둘 다 유효)이고, 이쪽이 고가용성 앱에 적합하다. (MySQL의 `RETAIN CURRENT PASSWORD` 로 두 비밀번호를 동시에 쓴다는 설명은 공식 회전 문서에 없다.) RDS Proxy를 함께 쓰면 Proxy가 새 비밀번호를 자동으로 가져와 backend connection을 갱신하므로 애플리케이션 코드에서 비밀번호 fetch 로직조차 필요 없다.
 
 ## CloudWatch Logs 통합과 감사
 

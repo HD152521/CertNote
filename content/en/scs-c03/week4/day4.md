@@ -40,7 +40,7 @@ If you leave an S3 origin as a public bucket, anyone can access it directly via 
 - **OAI (Origin Access Identity)**: The old mechanism. Based on SigV2, with some limits on SSE-KMS and dynamic requests.
 - **OAC (Origin Access Control)**: Currently recommended. SigV4 signing, SSE-KMS support, support for all Regions and dynamic requests, finer-grained control. Use OAC for new configurations.
 
-![A direct request to the S3 bucket URL is blocked by Block Public Access; only a SigV4-signed request from CloudFront via OAC passes the bucket policy's SourceArn condition](/diagrams/scs-c03-w4-oac-s3-lockdown.svg)
+![A direct request to the S3 bucket URL is blocked by Block Public Access; only a SigV4-signed request from CloudFront via OAC passes the bucket policy's SourceArn condition](/diagrams/en/scs-c03-w4-oac-s3-lockdown.svg)
 
 ```json
 // S3 bucket policy: allow only a specific CloudFront distribution
@@ -319,7 +319,7 @@ Summary of design principles:
 
 If you attach WAF to the ALB and a user bypasses CloudFront to access the ALB directly, some controls can be neutralized. If the perimeter is "the edge," attach WAF to *CloudFront (CLOUDFRONT scope)*, and block direct access to the origin ALB with the CloudFront prefix list to line up the perimeter in a single line. If control points are scattered, bypass paths appear.
 
-![The perimeter stack: Route 53, the CloudFront edge controls (WAF, Shield, geo restriction, signed URLs, headers, TLS) and an origin locked to accept only CloudFront](/diagrams/scs-c03-w4-edge-perimeter-stack.svg)
+![The perimeter stack: Route 53, the CloudFront edge controls (WAF, Shield, geo restriction, signed URLs, headers, TLS) and an origin locked to accept only CloudFront](/diagrams/en/scs-c03-w4-edge-perimeter-stack.svg)
 
 ### Five Paths Through Which the Perimeter Leaks
 

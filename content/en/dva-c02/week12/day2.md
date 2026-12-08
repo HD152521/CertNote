@@ -58,7 +58,7 @@ So in most cases, you don't need to explicitly declare `DependsOn` — referenci
 
 > 🔍 **Going deeper**: The difference between `!Ref` and `!GetAtt` extends beyond simple memorization to dependency graph operation. `!Ref MyVPC` usually returns the resource's "default identifier" (for VPC, the VPC ID), while `!GetAtt MyRDS.Endpoint.Address` grabs a specific attribute. Both create "this value requires that resource to exist first" dependency. But `!GetAtt` attributes sometimes only exist **after resource is fully provisioned** (RDS endpoint address only known when DB is up). So a resource referencing RDS endpoint via `!GetAtt` must wait for RDS creation to complete, causing longer stack creation — a common reason for slow stack creates.
 
-![VPC is created first, then the subnet and security group are created in parallel since neither depends on the other, and finally EC2, which depends on both, is created last](/diagrams/dva-c02-w12-cfn-dependency-graph.svg)
+![VPC is created first, then the subnet and security group are created in parallel since neither depends on the other, and finally EC2, which depends on both, is created last](/diagrams/en/dva-c02-w12-cfn-dependency-graph.svg)
 
 > ⚠️ **Trap**: If two resources reference each other, **circular dependency** occurs and stack creation fails. For example, security group A references B for inbound and B references A — topological sort is impossible. Solution: instead of inline rules, **separate `SecurityGroupIngress` resources** to break the cycle. On exams, "circular dependency" error almost always points to this pattern.
 

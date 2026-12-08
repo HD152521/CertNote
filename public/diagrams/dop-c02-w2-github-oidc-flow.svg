@@ -1,37 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
-<title id="t1">GitHub OIDC federation: JWT to temporary credentials</title>
-<desc id="d1">GitHub Actions requests a JWT from GitHub's OIDC provider, then calls STS AssumeRoleWithWebIdentity; STS verifies the token against the IAM trust policy (issuer, audience, subject) before returning temporary credentials.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
-  .bx2{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.6}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
-<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
-
-<rect class="bx" x="20" y="60" width="140" height="50" rx="6"/>
-<text class="t" x="90" y="82">GitHub Actions</text>
-<text class="m" x="90" y="98">runner</text>
-
-<rect class="bx" x="200" y="60" width="150" height="50" rx="6"/>
-<text class="t" x="275" y="82">GitHub OIDC</text>
-<text class="m" x="275" y="98">issues signed JWT</text>
-
-<rect class="bx" x="390" y="60" width="150" height="50" rx="6"/>
-<text class="t" x="465" y="82">AWS STS</text>
-<text class="m" x="465" y="98">AssumeRoleWithWebIdentity</text>
-
-<rect class="bx2" x="580" y="60" width="160" height="50" rx="6"/>
-<text class="t" x="660" y="82">Temp credentials</text>
-<text class="m" x="660" y="98">AccessKey · Secret · Session</text>
-
-<path class="go" d="M160 85 H198"/>
-<path class="go" d="M350 85 H388"/>
-<path class="go" d="M540 85 H578"/>
-
-<text class="m" x="465" y="38">STS checks trust policy: iss == OIDC provider, aud == sts.amazonaws.com, sub matches repo/branch</text>
-<text class="m" x="380" y="150">No static AWS keys stored in GitHub — the role's trust policy is the only thing that grants access.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 432" width="760" height="432" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">GitHub OIDC: 서명된 신분증을 임시 열쇠로 바꾸기</title><desc id="d">Actions 러너가 GitHub에서 JWT를 받아 STS AssumeRoleWithWebIdentity를 호출하면 STS가 서명, iss, aud, sub를 확인하고 임시 자격 증명을 준다</desc>
+<rect x="1" y="1" width="758" height="430" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(104 104) scale(1.5)" fill="#2d333b" stroke="#539bf5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="-19" y="-21" width="38" height="12" rx="3"/><path d="M-12 -15h1M0 -15h12"/><rect x="-19" y="-6" width="38" height="12" rx="3"/><path d="M-12 0h1M0 0h12"/><rect x="-19" y="9" width="38" height="12" rx="3"/><path d="M-12 15h1M0 15h12"/></g><text x="104" y="160" fill="#539bf5" font-size="13" font-weight="700" text-anchor="middle">GitHub Actions</text><text x="104" y="178" fill="#909dab" font-size="12" text-anchor="middle">러너(작업 컴퓨터)</text><g transform="translate(640 98) scale(1.4)" fill="#2d333b" stroke="#b083f0" stroke-width="1.71" stroke-linecap="round" stroke-linejoin="round"><circle cy="-10" r="9"/><path d="M-17 20q0-18 17-18t17 18z"/></g><text x="640" y="160" fill="#b083f0" font-size="13" font-weight="700" text-anchor="middle">GitHub OIDC</text><text x="640" y="178" fill="#909dab" font-size="12" text-anchor="middle">신분증 발급소</text><path d="M150 80L588 80" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0L-11 -6V6z" fill="#539bf5" transform="translate(596 80) rotate(0)"/><circle cx="190" cy="80" r="12" fill="#539bf5"/><text x="190" y="84.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">1</text><text x="372" y="70" fill="#cdd9e5" font-size="12" text-anchor="middle">토큰 요청 (permissions: id-token: write)</text><path d="M596 118L158 118" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0L-11 -6V6z" fill="#b083f0" transform="translate(150 118) rotate(180)"/><circle cx="556" cy="118" r="12" fill="#b083f0"/><text x="556" y="122.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">2</text><g transform="translate(372 118)"><rect x="-26" y="-17" width="52" height="34" rx="4" fill="#22272e" stroke="#b083f0" stroke-width="2.5"/><circle cx="-12" cy="-3" r="6" fill="#b083f0"/><path d="M2 -7h16M2 1h16M-18 10h36" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="372" y="151" fill="#909dab" font-size="12" text-anchor="middle">서명된 JWT (RS256)</text><g transform="translate(640 288) scale(1.5)" fill="#2d333b" stroke="#e0823d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -21l18 7v12q-2 16-18 23q-16-7-18-23v-12z"/><path d="M-8 0l6 6l11-12" fill="none"/></g><text x="640" y="366" fill="#e0823d" font-size="13" font-weight="700" text-anchor="middle">AWS STS</text><text x="640" y="384" fill="#909dab" font-size="12" text-anchor="middle">AssumeRoleWithWebIdentity</text><path d="M104 190V250H590" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0L-11 -6V6z" fill="#539bf5" transform="translate(598 250) rotate(0)"/><circle cx="150" cy="250" r="12" fill="#539bf5"/><text x="150" y="254.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">3</text><g transform="translate(300 250)"><rect x="-26" y="-17" width="52" height="34" rx="4" fill="#22272e" stroke="#b083f0" stroke-width="2.5"/><circle cx="-12" cy="-3" r="6" fill="#b083f0"/><path d="M2 -7h16M2 1h16M-18 10h36" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="336" y="241" fill="#cdd9e5" font-size="12">JWT + 역할 ARN 제출</text><path d="M596 330L216 330" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0L-11 -6V6z" fill="#57ab5a" transform="translate(208 330) rotate(180)"/><circle cx="556" cy="330" r="12" fill="#57ab5a"/><text x="556" y="334.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">5</text><g transform="translate(174 330) scale(1.3)" fill="#2d333b" stroke="#57ab5a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="-10" r="9"/><circle cx="-10" r="2.5"/><path d="M-1 0h22M14 0v8M21 0v6" fill="none"/></g><text x="174" y="366" fill="#57ab5a" font-size="13" font-weight="700" text-anchor="middle">임시 자격 증명</text><text x="174" y="384" fill="#909dab" font-size="12" text-anchor="middle">기본 1시간 · 최대 12시간</text><circle cx="246" cy="278" r="12" fill="#e0823d"/><text x="246" y="282.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">4</text><text x="266" y="282" fill="#e0823d" font-size="13" font-weight="700">STS 검사: 서명 · iss(발급자) · aud(대상)</text><text x="266" y="302" fill="#cdd9e5" font-size="12">sub(저장소/브랜치)를 신뢰 정책과 대조</text><rect x="215" y="397" width="330" height="26" rx="13" fill="#57ab5a" fill-opacity=".18" stroke="#57ab5a"/><text x="380" y="414.5" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">GitHub에 AWS 고정 키를 저장하지 않는다</text>
 </svg>

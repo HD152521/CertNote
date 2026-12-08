@@ -14,7 +14,7 @@
 
 ```text
  [클라이언트]
-      │  ①  네트워크 · 앞단(API Gateway / Lambda)   ← CloudWatch로는 안 보임 → X-Ray
+      │  ①  네트워크 · 앞단(API Gateway / Lambda)   ← 엔드포인트 지표 밖(각 서비스 지표·X-Ray)
       ▼
  ┌───────────────────────────────────────────┐
  │  SageMaker 엔드포인트                        │

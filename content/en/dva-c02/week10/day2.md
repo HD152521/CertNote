@@ -28,7 +28,7 @@ X-Amzn-Trace-Id: Root=1-5e1b4151-5ac6c58dc39a6d6c2c8e4b21;Parent=53995c3f42cd8ad
 
 > ⚠️ **Trap**: ALB doesn't support X-Ray. ALB *passes through* trace headers but doesn't create its own span, so it doesn't appear as a node in the service map. Meaningful tracing starts from **API Gateway** (enable X-Ray at the stage). When exam questions say "trace request delay behind ALB with X-Ray," ALB itself isn't a tracing target — that's the trap.
 
-![The X-Amzn-Trace-Id header carries Root, Parent, and Sampled across the service boundary from A to B](/diagrams/dva-c02-w10-xray-trace-propagation.svg)
+![The X-Amzn-Trace-Id header carries Root, Parent, and Sampled across the service boundary from A to B](/diagrams/en/dva-c02-w10-xray-trace-propagation.svg)
 
 ## Activation Differences: Why Lambda Is a Toggle and EC2Is a Daemon
 
@@ -87,7 +87,7 @@ Separating `fixed_target` (guaranteed traces per second) and `rate` (subsequent 
 
 > 📚 **Case study**: X-Ray Insights automatically detects anomalies (response time spikes, error rate rises) via ML on this sampled data, sending alerts via EventBridge. Interesting that anomaly detection works despite only 5% sampling; statistically, a 5% sample suffices to detect distribution shifts (average vs. normal) — fundamental statistics principle applied to operations monitoring.
 
-![X-Ray traces the first request each second plus 5% of the rest, with per-path rules overriding the default](/diagrams/dva-c02-w10-xray-sampling-reservoir.svg)
+![X-Ray traces the first request each second plus 5% of the rest, with per-path rules overriding the default](/diagrams/en/dva-c02-w10-xray-sampling-reservoir.svg)
 
 ## Wrapping Up
 

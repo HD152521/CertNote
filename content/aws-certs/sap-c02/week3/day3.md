@@ -44,7 +44,7 @@ AWS Site-to-Site VPN은 정적 라우팅과 BGP 동적 라우팅을 모두 지�
 
 **BGP 동적 라우팅**: 온프레미스 라우터와 AWS VPN 엔드포인트 사이에 eBGP 세션을 수립한다. 온프레미스가 자신의 CIDR을 BGP로 광고하고, AWS는 VPC CIDR을 광고한다. 온프레미스 네트워크 변경이 자동으로 반영된다. 터널 장애 시 BGP가 대안 경로를 자동으로 선택한다.
 
-> ⚠️ **함정**: BGP를 사용해도 두 터널이 자동으로 Active-Active ECMP가 되는 것은 아니다. VGW에 연결된 VPN은 두 터널 중 하나만 활성(Active-Passive)으로 동작한다. **TGW에 연결하고 ECMP를 명시적으로 활성화**해야 두 터널이 동시에 활성으로 트래픽을 분담한다. SAP-C02에서 "대역폭을 늘려야 한다"는 시나리오에서 VGW를 TGW로 교체하는 것이 정답인 경우가 있다.
+> ⚠️ **함정**: BGP를 사용해도 두 터널이 자동으로 Active-Active ECMP가 되는 것은 아니다. VGW는 ECMP를 지원하지 않아 AWS→온프레미스 방향은 터널 하나를 골라 보낸다(온프레미스→AWS 방향은 고객 장비가 두 터널을 모두 쓸 수 있다). 양방향으로 여러 터널에 분산해 대역폭을 합산하려면 **TGW에 연결하고 BGP + ECMP를 사용**해야 한다. SAP-C02에서 "대역폭을 늘려야 한다"는 시나리오에서 VGW를 TGW로 교체하는 것이 정답인 경우가 있다.
 
 SAP-C02에서 BGP가 정답 쪽이다. "페일오버 자동화", "라우트 변경 자동 반영", "동적 라우팅" 키워드가 있으면 BGP다.
 
@@ -144,9 +144,9 @@ Client VPN 비용은 두 가지 요소로 구성된다. **Endpoint 시간당 요
 | 항목 | VGW (Virtual Private Gateway) | TGW (Transit Gateway) |
 |------|-------------------------------|----------------------|
 | VPC 연결 | 단일 VPC | 다중 VPC |
-| ECMP 지원 | 미지원 (Active-Passive) | 지원 (Active-Active) |
+| ECMP 지원 | 미지원 (AWS→온프레미스는 터널 1개) | 지원 (Active-Active) |
 | Accelerated VPN | 미지원 | 지원 |
-| 최대 대역폭 | ~1.25Gbps (단일 터널 활성) | 다중 터널 합산 |
+| 최대 대역폭 | ~1.25Gbps (AWS→온프레미스 합산 한도) | 다중 터널 합산 |
 | BGP AS | AWS 고정 | 설정 가능 |
 | 비용 | 낮음 | TGW + VPN 연결 비용 |
 
@@ -269,7 +269,7 @@ C) 기존 VPN에 터널을 2개 더 추가
 D) CloudFront를 경유해 온프레미스로 트래픽 우회
 
 **정답: B**
-해설: VGW는 ECMP를 지원하지 않아 Active-Passive로만 동작하며 실질적으로 최대 1.25Gbps다. TGW로 교체하고 ECMP를 활성화하면 여러 VPN 연결의 터널이 동시에 활성화되어 대역폭이 합산된다. VPN 연결 2개(각 2터널) = 최대 5Gbps. MTU 증가(A)는 처리량 자체를 늘리지 않는다. 기존 VPN 터널 추가(C)는 Site-to-Site VPN당 2개 터널이 최대라 추가 불가능하다. CloudFront(D)는 콘텐츠 전송 네트워크로 온프레미스 VPN 대역폭 확장과 무관하다.
+해설: VGW는 ECMP를 지원하지 않으며 AWS→온프레미스 처리량 합계가 최대 1.25Gbps다. TGW로 교체하고 ECMP를 활성화하면 여러 VPN 연결의 터널이 동시에 활성화되어 대역폭이 합산된다. VPN 연결 2개(각 2터널) = 최대 5Gbps. MTU 증가(A)는 처리량 자체를 늘리지 않는다. 기존 VPN 터널 추가(C)는 Site-to-Site VPN당 2개 터널이 최대라 추가 불가능하다. CloudFront(D)는 콘텐츠 전송 네트워크로 온프레미스 VPN 대역폭 확장과 무관하다.
 
 ---
 

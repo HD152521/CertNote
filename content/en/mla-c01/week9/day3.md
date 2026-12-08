@@ -31,7 +31,7 @@ S3 model artifact (at-rest, OutputDataConfig KmsKeyId)
 Endpoint volume (at-rest, EndpointConfig KmsKeyId) ──HTTPS──▶ Client
 ```
 
-![S3 data, training volumes, model artifacts and endpoint volumes are encrypted at rest with KMS, while transit uses TLS and HTTPS and node-to-node traffic needs its own setting.](/diagrams/mla-c01-w9-encryption-points.svg)
+![S3 data, training volumes, model artifacts and endpoint volumes are encrypted at rest with KMS, while transit uses TLS and HTTPS and node-to-node traffic needs its own setting.](/diagrams/en/mla-c01-w9-encryption-points.svg)
 
 Encryption is complete only when it covers both "when data is still" and "when it moves." Encryption at rest keeps data unreadable even if someone steals the disk, and encryption in transit keeps it unreadable even if the network is tapped. Regulations (HIPAA, PCI, etc.) almost always require both. On the exam, "at-rest only" or "in-transit only" options are usually incomplete answers.
 
@@ -264,7 +264,7 @@ C) Turn off S3 versioning
 D) Increase the instance type  
 
 **Answer: B**  
-Explanation: To read an object encrypted with SSE-KMS, besides S3 permission, the KMS key decryption permission must be allowed in both the IAM policy and the key policy, so you must grant `kms:Decrypt` to the role and also allow the role in the key policy. A worsens security, and C and D are unrelated to decryption permission and don't solve the problem.
+Explanation: To read an object encrypted with SSE-KMS, besides S3 permission, KMS key decryption permission is required, so you grant `kms:Decrypt` to the role and make sure the key policy permits it. If the default key policy (account-root delegation) is kept, the role's IAM policy is enough; if that statement was removed or access is cross-account, the key policy must also name the role. B works in either configuration. A worsens security, and C and D are unrelated to decryption permission and don't solve the problem.
 
 ---
 

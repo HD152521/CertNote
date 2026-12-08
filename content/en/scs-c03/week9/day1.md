@@ -15,7 +15,7 @@ VPC Flow Logs                       → Network flows (where did it connect)
 DNS query logs                      → Domain resolution (what did it look up)
 ```
 
-![GuardDuty foundational sources and optional protection plans feeding findings.](/diagrams/scs-c03-w9-guardduty-sources.svg)
+![GuardDuty foundational sources and optional protection plans feeding findings.](/diagrams/en/scs-c03-w9-guardduty-sources.svg)
 
 An important subtlety: GuardDuty **does not replicate** these logs. Even if you have not turned on VPC Flow Logs in the account, GuardDuty internally receives and analyzes the flow data (without storing it separately). DNS analysis is possible **only when you use the VPC default DNS resolver (Route 53 Resolver)** — if you use a custom DNS or an external resolver, GuardDuty's DNS-based findings (for example, DNS exfiltration) become a blind spot.
 
@@ -253,7 +253,7 @@ This is an AWS *multi-account security baseline* best practice. Security tools (
 
 Member accounts cannot disable GuardDuty *in their own account* (when the delegated administrator enforces it in organization mode). The answer to the problem "new accounts are a detection blind spot" is **enabling auto-enable**. Also, only the **management account** can designate the delegated administrator.
 
-![The management account designates a Security Tooling account as GuardDuty delegated administrator, which enables it org-wide, auto-enrolls new accounts and aggregates findings centrally](/diagrams/scs-c03-w9-guardduty-delegated-admin.svg)
+![The management account designates a Security Tooling account as GuardDuty delegated administrator, which enables it org-wide, auto-enrolls new accounts and aggregates findings centrally](/diagrams/en/scs-c03-w9-guardduty-delegated-admin.svg)
 
 ### Real CLI: From Turning It On to Organization Deployment
 

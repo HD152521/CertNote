@@ -119,7 +119,7 @@ SELECT (SELECT COUNT(*) FROM EMP WHERE ENAME LIKE 'A') AS LIKE_A, (SELECT COUNT(
          0          7          7
 ```
 
-![LIKE needs the whole string to match, while REGEXP_LIKE is true for a partial match](/diagrams/sqld-w7-like-vs-regexp-like.svg)
+![LIKE needs the whole string to match, while REGEXP_LIKE is true for a partial match](/diagrams/en/sqld-w7-like-vs-regexp-like.svg)
 
 - `LIKE 'A'` is true only if the name is exactly the single character `A`, so it finds 0 employees.
 - `REGEXP_LIKE(ENAME, 'A')` means the same as `LIKE '%A%'`. Both find 7 employees.

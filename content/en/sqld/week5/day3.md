@@ -25,6 +25,8 @@ If a join attaches two tables **side by side**, a set operator combines two SELE
 | `INTERSECT` | Intersection | Removed | CLERK, MANAGER |
 | `MINUS` | Difference | Removed | 10 − 20 = PRESIDENT |
 
+![Regions returned by the four set operators UNION, UNION ALL, INTERSECT, and MINUS](/diagrams/en/sqld-w5-set-operators.svg)
+
 ## UNION and UNION ALL
 
 ```sql

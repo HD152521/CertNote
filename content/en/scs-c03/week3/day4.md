@@ -15,7 +15,7 @@ VPC endpoints solve this problem at the root. They connect privately to AWS serv
 | DNS | Public DNS as is | Overrides the service domain with Private DNS |
 | Security group | Not applicable (routing) | SG can be applied to the ENI |
 
-![S3 access splits into three paths: internet via NAT, a Gateway endpoint route, and an Interface endpoint private IP; on-premises can reach only the private IP path](/diagrams/scs-c03-w3-s3-three-paths.svg)
+![S3 access splits into three paths: internet via NAT, a Gateway endpoint route, and an Interface endpoint private IP; on-premises can reach only the private IP path](/diagrams/en/scs-c03-w3-s3-three-paths.svg)
 
 Looking at the table alone, it seems like a list to memorize, but if you draw **where the packet actually flows**, everything else follows.
 
@@ -94,7 +94,7 @@ You can attach a **resource-based policy (VPC Endpoint Policy)** to an endpoint.
 
 The meaning of this policy: through this endpoint, **only `my-company-bucket`, and only Principals belonging to our organization (`o-myorg123`)**, can be accessed. Even if a compromised instance steals credentials and tries to PutObject data to an external attacker's bucket, that bucket is not in Resource, so it is blocked.
 
-This is the **Data Perimeter** concept. A best practice established by AWS, it consists of three axes — (1) "only trusted identities" (`aws:PrincipalOrgID`), (2) "only trusted resources" (`aws:ResourceOrgID`), (3) "only from trusted networks" (`aws:SourceVpce`). The endpoint policy is the key tool for the network axis among these. If you enforce "only requests that went through our VPC endpoint are allowed on our bucket" in the bucket policy with an `aws:SourceVpce` condition, direct access from the Internet or other accounts is blocked.
+This is the **Data Perimeter** concept. A best practice established by AWS, it consists of three axes — (1) "only trusted identities" (`aws:PrincipalOrgID`), (2) "only trusted resources" (`aws:ResourceOrgID`), (3) "only from trusted networks" (`aws:SourceVpce`). The endpoint policy is the key tool for the network axis among these. If you enforce "only requests that went through our VPC endpoint are allowed on our bucket" with a Deny statement in the bucket policy (`aws:SourceVpce` condition), direct access from the Internet or other accounts is blocked.
 
 ### Translating the Three Axes into Real Policies
 
@@ -166,7 +166,7 @@ What is decisive in exfiltration sealing is the **second axis**. The first and t
 
 Putting the two policies side by side, you can see that **the directions are exactly opposite**. The endpoint policy decides "how far you can go out through this door," and the bucket policy decides "through which door you can enter this room." To seal off exfiltration you need both — put up only one and the opposite direction stays open.
 
-> ⚠️ **Pitfall**: Note that the bucket policy above uses `StringNotEqualsIfExists` rather than `StringNotEquals`, and that it includes an `aws:PrincipalIsAWSService` exception. `aws:SourceVpce` is a key that exists only on requests that went through a VPC endpoint, so if you apply `StringNotEquals` to requests that have no such condition key at all (for example, calls an AWS service makes on your behalf, access through CloudFront OAC, cross-Region replication), **they all fall to Deny.** Incidents in which this policy is applied in a hurry and CloudFront distributions, log delivery, and replication are cut off all at once are common. Always design data-perimeter policies with `IfExists`-type operators and service exceptions together, and **before turning on a Deny, pull the list of access origins from CloudTrail first.**
+> ⚠️ **Pitfall**: `aws:SourceVpce` is a key that exists only on requests that went through a VPC endpoint. In a Deny statement, a negated operator such as `StringNotEquals` evaluates to true when the key is absent, and switching to `StringNotEqualsIfExists` **changes nothing** — a request without the key is denied either way. What keeps legitimate flows alive is not `IfExists` but the **exception conditions**. The `aws:PrincipalIsAWSService` exception lets through paths that arrive as an AWS service principal, such as CloudFront OAC, but requests made with an IAM role, such as S3 replication, are not service principals and need their own exception (for example on `aws:PrincipalArn`). Incidents in which this policy is applied in a hurry and CloudFront distributions, log delivery, and replication are cut off all at once are common. Always design data-perimeter policies together with their service and role exceptions, and **before turning on a Deny, pull the list of access origins from CloudTrail first.**
 
 ### Policies Are Evaluated as an AND
 
@@ -197,11 +197,11 @@ Let us fix in a picture how endpoint policies, resource policies, and IAM polici
 
 The third item is a frequently misunderstood point. The endpoint policy is **a filter, not a means of granting permission.** If "I put an allow in the endpoint policy but I still get AccessDenied," look at IAM or the bucket policy.
 
-> 🎯 **Scenario**: "There is an S3 bucket containing sensitive data. We want to completely block employees from accessing this bucket directly from a laptop, or from a compromised external host, and allow only requests that go through the corporate VPC." — Answer: (1) create a Gateway Endpoint, (2) in the **bucket policy** allow only access through that endpoint with `"Condition": {"StringEquals": {"aws:SourceVpce": "vpce-xxxx"}}`, (3) also add `aws:SourceVpc` or `aws:PrincipalOrgID`. Then direct access from the Internet via console or CLI gets AccessDenied. The data is confined within the network perimeter.
+> 🎯 **Scenario**: "There is an S3 bucket containing sensitive data. We want to completely block employees from accessing this bucket directly from a laptop, or from a compromised external host, and allow only requests that go through the corporate VPC." — Answer: (1) create a Gateway Endpoint, (2) in the **bucket policy**, deny any request that did not come through that endpoint with `"Effect": "Deny"` and `"Condition": {"StringNotEquals": {"aws:SourceVpce": "vpce-xxxx"}}` (an `Allow` with `StringEquals` alone does not block Internet access permitted by another policy), (3) if needed, also add an `aws:PrincipalOrgID` Deny statement. Then direct access from the Internet via console or CLI gets AccessDenied. The data is confined within the network perimeter.
 
-If you attach only `aws:SourceVpce` to the bucket policy, **it blocks all other access**, which can cut off even CloudFront and other service integrations. Also, the VPC Endpoint policy, bucket policy, and IAM policy are **evaluated as an AND** — if any one of the three denies, it is denied, and all must allow for it to be allowed. So narrowing the endpoint policy too much often causes incidents in which even legitimate traffic is cut off. The default endpoint policy is "full access," and when narrowing, verify step by step.
+If the bucket policy Deny checks only `aws:SourceVpce` and has no exceptions, **it blocks all other access**, which can cut off even CloudFront and other service integrations. Also, the VPC Endpoint policy, bucket policy, and IAM policy are **evaluated as an AND** — if any one of the three denies, it is denied, and all must allow for it to be allowed. So narrowing the endpoint policy too much often causes incidents in which even legitimate traffic is cut off. The default endpoint policy is "full access," and when narrowing, verify step by step.
 
-![The three gates an S3 request through a VPC endpoint must pass: IAM policy, endpoint policy and resource policy (all must allow, an explicit Deny wins)](/diagrams/scs-c03-w3-endpoint-three-gates.svg)
+![The three gates an S3 request through a VPC endpoint must pass: IAM policy, endpoint policy and resource policy (all must allow, an explicit Deny wins)](/diagrams/en/scs-c03-w3-endpoint-three-gates.svg)
 
 ## The Order for Narrowing Down "EC2 Can't Reach S3"
 
@@ -321,7 +321,7 @@ The ECR row is especially often missed. **The image manifest is fetched through 
 
 There are four key points. First, the **Gateway Endpoint is for S3 and DynamoDB only (free, routing-based)** and everything else is an **Interface Endpoint (PrivateLink, ENI-based, paid)**. The difference among the three is ultimately "what specifies the destination" — NAT is a public IP, Gateway is a routing path, Interface is a private IP — and since only a private IP can be reached from on-premises, in that case only Interface is the answer.
 
-Second, a data perimeter is built from **a pair of policies with opposite directions**. The endpoint policy decides "how far you can go out through this door" (`aws:ResourceOrgID`), and the resource policy decides "through which door you can enter this room" (`aws:SourceVpce`). The former is decisive for sealing exfiltration — the scenario where a compromised instance writes to an external bucket with our credentials goes in the outgoing direction and so is not caught by the latter. And when attaching condition keys, always design the `IfExists`-type operators and service exceptions together. Otherwise CloudFront, replication, and log delivery get cut off too.
+Second, a data perimeter is built from **a pair of policies with opposite directions**. The endpoint policy decides "how far you can go out through this door" (`aws:ResourceOrgID`), and the resource policy decides "through which door you can enter this room" (`aws:SourceVpce`). The former is decisive for sealing exfiltration — the scenario where a compromised instance writes to an external bucket with our credentials goes in the outgoing direction and so is not caught by the latter. And when attaching Deny conditions, always design the service and role exceptions together. Otherwise CloudFront, replication, and log delivery get cut off too.
 
 Third, policies are evaluated as **the AND of IAM ∩ endpoint policy ∩ resource policy**, and an explicit Deny takes priority. If you remember that the endpoint policy does not grant permission and only narrows, you won't flounder on "I put an Allow in the endpoint policy, so why AccessDenied?" Fix the diagnostic order too — **if the error is a timeout, routing → NACL → SG/DNS; if AccessDenied, endpoint policy → resource policy → IAM.**
 
@@ -365,7 +365,7 @@ C) Restrict the bucket inbound with a security group
 D) Block the S3 IP ranges with a NACL  
 
 **Answer: A**  
-Explanation: If you put a condition requiring a specific VPC endpoint in the bucket policy, direct access from the internet, console, or other accounts that does not go through that endpoint is denied, keeping the data inside the network boundary. S3 is not a target to which security groups or NACLs apply directly, and ACLs cannot express such network-origin-based constraints.
+Explanation: If you put a Deny condition in the bucket policy that rejects requests not coming through the specific VPC endpoint, direct access from the internet, console, or other accounts that does not go through that endpoint is denied, keeping the data inside the network boundary. S3 is not a target to which security groups or NACLs apply directly, and ACLs cannot express such network-origin-based constraints.
 
 ---
 

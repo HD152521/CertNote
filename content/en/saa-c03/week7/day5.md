@@ -86,7 +86,7 @@ For the same workload, the monthly bill can differ by 10× depending on which to
 | frequent empty-polling cost | Long Polling 20s | Short Polling |
 | SaaS event routing | EventBridge | Custom Lambda + queue |
 | simple async worker | SQS | Step Functions |
-| messages over 200KB | S3 + SQS Extended Client | chunking with base64 |
+| messages over 1 MiB | S3 + SQS Extended Client | chunking with base64 |
 
 > 📚 **Case study**: A 2020 fintech startup unified all its async processing on EventBridge and its monthly bill exploded to 12× the SNS+SQS combination — a story that gets passed around. The cause: EventBridge costs $1/M USD per event (for the first 100M), whereas SNS publish is $0.50/M USD + delivery to subscribers is near-free for SQS. EventBridge's value is "routing expressiveness + SaaS integration," and for simple fanout SNS is cost-efficient. On the exam too, "hundreds of millions of simple fanout" is a cost keyword pointing toward SNS.
 
@@ -269,15 +269,15 @@ Explanation: The AWS-recommended pattern (Backlog per Instance scaling). Scaling
 
 ---
 
-**Question 12.** A company must send 600KB PDF data via SQS. The SQS max message size is 256KB. What is the most appropriate approach?
+**Question 12.** A company must send 5MB of PDF data via SQS. The SQS max message size is 1 MiB (formerly 256KB). What is the most appropriate approach?
 
-A) Split the 600KB PDF into 3 chunks under 256KB, send with sequence numbers, and have the consumer reassemble in order
+A) Split the 5MB PDF into several chunks under 1 MiB, send with sequence numbers, and have the consumer reassemble in order
 B) Store the PDF in S3 + put only the S3 ARN/Key in the SQS message (Extended Client / self-implemented)
 C) Change to a FIFO queue to guarantee chunk order via MessageGroupId and transmit the large body
-D) Send PDF records directly via Kinesis Data Streams, which allows up to 1MB per message
+D) Send PDF records directly via Kinesis Data Streams
 
 **Answer: B**
 
-Explanation: The SQS Extended Client Library is provided for exactly this pattern — it automatically stores large payloads in S3 and sends only a reference to SQS. Self-implementation is also possible. (A) Message splitting/reassembly complicates ordering, duplication, and failure recovery, and even FIFO doesn't guarantee boundaries. (C) FIFO has the same 256KB limit. (D) Kinesis allows up to 1MB but is a stream model, not a queue model, so it's a workload mismatch. And "passing a PDF through a queue" is itself an anti-pattern — S3 is optimal for storing the body, and having SQS flow only the reference is the cloud-native pattern.
+Explanation: The SQS Extended Client Library is provided for exactly this pattern — it automatically stores large payloads in S3 and sends only a reference to SQS. Self-implementation is also possible. (A) Message splitting/reassembly complicates ordering, duplication, and failure recovery, and even FIFO doesn't guarantee boundaries. (C) FIFO has the same message size limit (1 MiB). (D) Kinesis is a stream model, not a queue model, so it's a workload mismatch. And "passing a PDF through a queue" is itself an anti-pattern — S3 is optimal for storing the body, and having SQS flow only the reference is the cloud-native pattern.
 
 ---

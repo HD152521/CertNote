@@ -274,7 +274,7 @@ aws ecr put-registry-policy \
 
 The Docker Hub Rate Limit incident (November 2020, limiting unauthenticated pulls to 100 in 6 hours) stopped many companies' EKS nodes. Pull Through Cache solves this problem fundamentally.
 
-![On the first pull ECR fetches from the upstream registry and caches it; later pulls are served directly from ECR](/diagrams/dop-c02-w6-ecr-pull-through-cache.svg)
+![On the first pull ECR fetches from the upstream registry and caches it; later pulls are served directly from ECR](/diagrams/en/dop-c02-w6-ecr-pull-through-cache.svg)
 
 ```bash
 # Create cache rule for Docker Hub

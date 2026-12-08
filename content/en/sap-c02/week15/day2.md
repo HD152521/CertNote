@@ -26,7 +26,7 @@ If you truly need relational, use **Aurora Serverless v2**. The difference betwe
 
 Lambda's scaling looks unlimited, but there are two practical walls: the **concurrency limit** and **cold starts**.
 
-![The serverless stack (CloudFront plus S3, API Gateway, Lambda, DynamoDB) and the limits hit at 100x scale: Lambda concurrency and cold starts, DynamoDB hot partitions](/diagrams/sap-c02-w15-serverless-stack-walls.svg)
+![The serverless stack (CloudFront plus S3, API Gateway, Lambda, DynamoDB) and the limits hit at 100x scale: Lambda concurrency and cold starts, DynamoDB hot partitions](/diagrams/en/sap-c02-w15-serverless-stack-walls.svg)
 
 Lambda starts an execution environment per request. The number of requests being processed at the same moment is the concurrency, and there is a default concurrency limit per account per Region (usually 1,000, can be raised). If a 100x surge exceeds this limit, it is throttled. Also, the delay for runtime initialization and code loading when a new execution environment is first started is the **cold start**; with heavy runtimes such as Java/.NET it can be hundreds of ms to several seconds.
 
@@ -42,7 +42,7 @@ For global users, **CloudFront + S3 (SPA static hosting)** is the standard. Clou
 
 | Item | CloudFront Functions | Lambda@Edge |
 |------|---------------------|-------------|
-| **Execution location** | Edge locations (218+) | Regional edge caches (13) |
+| **Execution location** | Edge locations (750+ POPs) | Regional edge caches (15) |
 | **Runtime** | Lightweight JS | Node.js/Python |
 | **Latency** | Under 1 ms | A few ms to tens of ms |
 | **Use** | Header manipulation, redirects, URL rewriting | Heavy logic, external calls, body manipulation |

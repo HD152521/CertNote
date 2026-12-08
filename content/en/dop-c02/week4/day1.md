@@ -17,7 +17,7 @@ CodeDeploy is the AWS service that provides these two strategies across EC2, Lam
 | Lambda | ❌ | ✅ (Alias weighted routing) |
 | ECS | ❌ | ✅ (two Target Groups) |
 
-![In-place overwrites the same fleet with new code, so old and new versions briefly coexist; Blue/Green provisions a full new fleet first and then cuts traffic over all at once](/diagrams/dop-c02-w4-inplace-vs-bluegreen.svg)
+![In-place overwrites the same fleet with new code, so old and new versions briefly coexist; Blue/Green provisions a full new fleet first and then cuts traffic over all at once](/diagrams/en/dop-c02-w4-inplace-vs-bluegreen.svg)
 
 **Core difference**: Rollback speed. In-place rollback is the process of "re-deploying the previous version," which takes minutes. Blue/Green rollback is "undoing the traffic shift," which takes seconds. This difference directly impacts MTTR.
 

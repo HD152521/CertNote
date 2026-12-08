@@ -205,7 +205,7 @@ Lambda의 주요 사양 한도는 시험에서 묻기 때문에 암기가 필요
 
 | 항목 | 한도 |
 |------|------|
-| 최대 실행 시간 | 15분 |
+| 최대 실행 시간 | 30분(시험 문항은 15분 기준일 수 있음) |
 | 메모리 | 128MB ~ 10,240MB (1MB 단위) |
 | /tmp 스토리지 | 512MB ~ 10,240MB |
 | 최대 패키지 크기 (ZIP, 업로드) | 50MB |
@@ -226,14 +226,14 @@ ARM(Graviton2/Graviton3) 아키텍처를 선택하면 x86 대비 약 20% 저렴�
 
 | 항목 | AWS Lambda | GCP Cloud Functions | Azure Functions |
 |------|-----------|--------------------|-----------------| 
-| 최대 실행 시간 | 15분 | 60분 (HTTP), 10분 (Background) | 230초 (기본), 무제한 (Premium) |
+| 최대 실행 시간 | 30분(시험 기준 15분) | 60분 (HTTP), 10분 (Background) | 230초 (기본), 무제한 (Premium) |
 | 메모리 | 128MB~10GB | 128MB~16GB | 128MB~14GB |
 | 콜드 스타트 최소화 | Provisioned Concurrency, SnapStart | Min Instances | Premium Plan (항시 웜) |
 | 컨테이너 이미지 | O (10GB) | O | O |
 | 로컬 테스트 | SAM CLI, LocalStack | Functions Framework | Azure Functions Core Tools |
 | 트리거 | 200+ 이벤트 소스 | 30+ | 10+ 바인딩 |
 
-> ⚠️ **Lambda 15분 한도의 실전 함의** — "Lambda는 최대 15분 실행"이 허용되지만, 15분을 꽉 채우는 작업에 Lambda가 항상 적합한 것은 아니다. DB 마이그레이션, 대용량 파일 처리처럼 실패 시 재실행이 어려운 작업은 ECS Fargate나 Step Functions + Lambda 조합이 더 안전하다. Lambda는 무상태(Stateless)이므로 실패 시 재시도 전에 어디까지 했는지 추적하는 로직이 필요하다. 장기 실행 작업: ECS/Fargate. 복잡한 오류 처리와 재시도: Step Functions. 15분 내 처리 가능한 이벤트 응답: Lambda.
+> ⚠️ **Lambda 실행 시간 한도의 실전 함의** — "Lambda는 최대 30분 실행"이 허용되지만(시험 문항은 15분 기준일 수 있음), 한도를 꽉 채우는 작업에 Lambda가 항상 적합한 것은 아니다. DB 마이그레이션, 대용량 파일 처리처럼 실패 시 재실행이 어려운 작업은 ECS Fargate나 Step Functions + Lambda 조합이 더 안전하다. Lambda는 무상태(Stateless)이므로 실패 시 재시도 전에 어디까지 했는지 추적하는 로직이 필요하다. 장기 실행 작업: ECS/Fargate. 복잡한 오류 처리와 재시도: Step Functions. 30분(시험 기준 15분) 내 처리 가능한 이벤트 응답: Lambda.
 
 ## CLI로 Lambda 핵심 작업 실습
 

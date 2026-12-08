@@ -98,6 +98,8 @@ The direction and the actor differ.
 | Snowball Edge | ~80TB | Large-scale migration, edge computing |
 | Snowmobile | ~100PB | (Effectively discontinued) very large data center moves |
 
+> Availability note: Snowcone was discontinued in November 2024, and since November 2025 **new customers can no longer order** Snowball Edge either (existing customers can keep using it). AWS points new customers to DataSync, AWS Data Transfer Terminal, and partner solutions. Exam questions may still mention the Snow family.
+
 - After you receive the device, fill it with data, and ship it back, AWS loads it into S3.
 - It is protected with 256-bit encryption in transit.
 

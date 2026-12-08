@@ -163,7 +163,7 @@ The fewer numbers to memorize, the better. We have picked out only those that ar
 | Item | Value | Where it is used |
 |------|------|------|
 | Exam domain weights | Ingestion and transformation 34% / storage and management 26% / operations and support 22% / security and governance 18% | Allocating study time |
-| Maximum time of a single Lambda run | 15 minutes | Eliminating the "long ETL on Lambda" option |
+| Maximum time of a single Lambda run | 30 minutes (exam questions may still assume 15) | Eliminating the "long ETL on Lambda" option |
 | Firehose S3 buffer | Size 1–128 MB (default 5 MB), interval 0–900 seconds (default 300 seconds), delivers when whichever fills first | The real latency of "near real time" |
 | Glue streaming default window | 100 seconds | The latency level of micro-batch |
 | KDS retention period | 24 hours by default, up to 365 days | The range in which reprocessing is possible |

@@ -64,6 +64,8 @@ bluetooth       806912  9 btusb,...
 
 ## 모듈 적재와 제거 — insmod·rmmod vs modprobe
 
+![insmod 는 파일 하나만 올리고 modprobe 는 modules.dep 로 의존 모듈부터 올린다](/diagrams/linux-master-1-w7-modprobe-deps.svg)
+
 - 모듈을 올리고 내리는 명령은 두 갈래다.
   - **저수준**(`insmod`/`rmmod`) — 단일 모듈을 직접 다룬다.
   - **고수준**(`modprobe`) — 의존성까지 자동 처리한다.

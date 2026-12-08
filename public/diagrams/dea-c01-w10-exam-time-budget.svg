@@ -1,39 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="ttimebudget dtimebudget">
-<title id="ttimebudget">Time budget for 65 questions in 130 minutes</title>
-<desc id="dtimebudget">Plan for the 130-minute exam: about 90 minutes for a first pass over all 65 questions, about 30 minutes to review flagged questions, and about 10 minutes for a final check of multiple-response counts and blank answers. Checkpoints are around question 22 at 30 minutes and question 43 at 60 minutes.</desc>
-<defs>
-
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.n{font:700 12px system-ui,sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
-<rect class="box" x="30" y="60" width="484.61538461538464" height="50" rx="6" stroke="#6cb6ff"/>
-<rect class="box" x="514.6153846153846" y="60" width="161.53846153846155" height="50" rx="6" stroke="#f0a35e"/>
-<rect class="box" x="676.1538461538462" y="60" width="53.846153846153854" height="50" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="272.3076923076923" y="90" text-anchor="middle">Pass 1: all 65 questions (~90 min)</text>
-<text class="t" x="595.3846153846155" y="90" text-anchor="middle">Review flagged (~30)</text>
-<text class="m" x="703.0769230769231" y="50" text-anchor="middle">Check (~10)</text>
-<path d="M30 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="30" y="138" text-anchor="middle">0</text>
-<path d="M191.53846153846155 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="191.53846153846155" y="138" text-anchor="middle">30 min</text>
-<path d="M353.0769230769231 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="353.0769230769231" y="138" text-anchor="middle">60 min</text>
-<path d="M514.6153846153846 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="514.6153846153846" y="138" text-anchor="middle">90 min</text>
-<path d="M676.1538461538462 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="676.1538461538462" y="138" text-anchor="middle"></text>
-<path d="M730 110V122" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="730" y="138" text-anchor="middle">130 min</text>
-<text class="m" x="191.53846153846155" y="28" text-anchor="middle">~ question 22</text>
-<text class="m" x="353.0769230769231" y="28" text-anchor="middle">~ question 43</text>
-<path d="M191.53846153846155 34V58" fill="none" stroke="#6cb6ff" stroke-width="1.4"/>
-<path d="M353.0769230769231 34V58" fill="none" stroke="#6cb6ff" stroke-width="1.4"/>
-<text class="m" x="30" y="190">Second pass: ~2 min per flagged question if 15 are flagged.</text>
-<text class="m" x="30" y="212">Final check: count of multiple-response answers, blank answers.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' font-size="13" font-weight="500" fill="#cdd9e5" text-anchor="middle">
+<title id="t">65문항 130분 시간 배분</title><desc id="d">약 90분에 65문항을 한 번씩 풀고(30분에 22번, 60분에 43번 근처), 약 30분은 표시한 문항을 검토하며, 마지막 약 10분은 복수 응답 개수와 빈 답을 확인한다.</desc>
+<rect x="1" y="1" width="758" height="328" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(66 56)"><circle cx="0" cy="4" r="24" fill="#2d333b" stroke="#539bf5" stroke-width="3.5"/><path d="M0 4V-10M0 4l10 6M-7 -27h14M0 -27v7" fill="none" stroke="#539bf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="104" y="66" font-size="17" font-weight="700" text-anchor="start">65문항 · 130분</text><rect x="40" y="140" width="468.7692307692308" height="56" rx="8" fill="#539bf5" fill-opacity="0.3" stroke="#539bf5" stroke-width="2"/><rect x="510.7692307692308" y="140" width="154.92307692307696" height="56" rx="8" fill="#e0823d" fill-opacity="0.3" stroke="#e0823d" stroke-width="2"/><rect x="667.6923076923077" y="140" width="50.307692307692264" height="56" rx="8" fill="#57ab5a" fill-opacity="0.3" stroke="#57ab5a" stroke-width="2"/><text x="275.38461538461536" y="165" font-size="14" font-weight="700">1차 통과 (약 90분)</text><text x="275.38461538461536" y="184" fill="#cdd9e5" font-size="12">65문항 전부 한 번씩 · 문항당 약 83초</text><text x="589.2307692307693" y="165" font-size="14" font-weight="700">검토 (약 30분)</text><text x="589.2307692307693" y="184" fill="#cdd9e5" font-size="12">표시한 문항</text><g transform="translate(693.8461538461538 168) scale(1.2)"><path d="M-8 0l6 7l11 -13" fill="none" stroke="#57ab5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M196.92307692307693 140v-36" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M196.92307692307693 104h26l-7 8l7 8h-26z" fill="#e0823d" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="196.92307692307693" y="94" fill="#e0823d" font-weight="700">22번쯤</text><path d="M353.84615384615387 140v-36" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M353.84615384615387 104h26l-7 8l7 8h-26z" fill="#e0823d" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="353.84615384615387" y="94" fill="#e0823d" font-weight="700">43번쯤</text><path d="M40 200v8" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="44" y="226" fill="#cdd9e5" font-size="12">0분</text><path d="M196.92307692307693 200v8" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="196.92307692307693" y="226" fill="#cdd9e5" font-size="12">30분</text><path d="M353.84615384615387 200v8" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="353.84615384615387" y="226" fill="#cdd9e5" font-size="12">60분</text><path d="M510.7692307692308 200v8" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="510.7692307692308" y="226" fill="#cdd9e5" font-size="12">90분</text><path d="M667.6923076923077 200v8" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="667.6923076923077" y="226" fill="#cdd9e5" font-size="12">120분</text><path d="M720 200v8" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="716" y="226" fill="#cdd9e5" font-size="12">130분</text><text x="718" y="108" fill="#57ab5a" font-size="12.5" text-anchor="end">확인 (약 10분)</text><path d="M693.8461538461538 116v18" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="380" y="264">표시한 문항이 15개라면 검토는 문항당 약 2분</text><text x="380" y="288">마지막 확인: 복수 응답 개수, 빈 답</text><text x="380" y="312" fill="#909dab" font-size="12">중간 점검에서 5문항 이상 뒤처지면 잠정 답을 고르고 표시한 뒤 넘어간다</text>
 </svg>

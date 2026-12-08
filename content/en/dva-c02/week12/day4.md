@@ -37,7 +37,7 @@ L1 exposes CloudFormation nearly raw, max expressiveness but verbose. L2 does `t
 
 Two exam-tested commands compress CDK workflow.
 
-![CDK code becomes a template with cdk synth and is deployed with cdk deploy, while cdk bootstrap creates the S3, ECR and IAM roles for assets once per account and Region](/diagrams/dva-c02-w12-cdk-synth-bootstrap.svg)
+![CDK code becomes a template with cdk synth and is deployed with cdk deploy, while cdk bootstrap creates the S3, ECR and IAM roles for assets once per account and Region](/diagrams/en/dva-c02-w12-cdk-synth-bootstrap.svg)
 
 ```bash
 cdk bootstrap   # Once per account·region: set up S3 bucket, ECR, IAM role for CDK

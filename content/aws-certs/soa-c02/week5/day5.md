@@ -120,7 +120,7 @@ C) Patch Baseline 생성(Security/Critical, 14일) → EC2에 `Patch Group=prod-
 D) AWS 기본 베이스라인(Security/Critical, 14일 승인)을 그대로 쓰고 Maintenance Window만 설정해 운영 부담을 최소화한다
 
 **정답: B**
-해설: 올바른 구성 순서다. (1) EC2에 태그 `Patch Group=prod-web` 추가 (공백 포함 정확한 이름), (2) Custom Patch Baseline 생성 (Security/Critical, ApproveAfterDays=14), (3) `register-patch-baseline-for-patch-group`으로 Baseline과 그룹 연결, (4) Maintenance Window 생성 후 Target과 Task(AWS-RunPatchBaseline) 등록. C는 태그만으로 Custom Baseline이 그룹에 자동 연결되지 않으므로(명시적 `register-patch-baseline-for-patch-group`이 없으면 AWS 기본 베이스라인으로 패치됨) 누락이 발생한다. AWS 기본 베이스라인(D)은 Security/Critical만이라는 분류는 맞지만 승인 대기 기간이 OS별 기본값(보통 7일)이라 14일 요구사항과 다르고 분류 커스터마이즈도 불가하다.
+해설: 올바른 구성 순서다. (1) EC2에 태그 `Patch Group=prod-web` 추가 (공백 포함 정확한 이름), (2) Custom Patch Baseline 생성 (Security/Critical, ApproveAfterDays=14), (3) `register-patch-baseline-for-patch-group`으로 Baseline과 그룹 연결, (4) Maintenance Window 생성 후 Target과 Task(AWS-RunPatchBaseline) 등록. C는 태그만으로 Custom Baseline이 그룹에 자동 연결되지 않으므로(명시적 `register-patch-baseline-for-patch-group`이 없으면 AWS 기본 베이스라인으로 패치됨) 누락이 발생한다. AWS 기본 베이스라인(D)은 대개 Critical뿐 아니라 Important까지 승인하고, 승인 대기 기간이 OS별 기본값(보통 7일)이라 14일 요구사항과 다르고 분류 커스터마이즈도 불가하다.
 
 ---
 

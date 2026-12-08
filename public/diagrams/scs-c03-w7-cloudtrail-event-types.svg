@@ -1,41 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 265" width="760" height="265" role="img" aria-labelledby="teventtypes deventtypes">
-<title id="teventtypes">CloudTrail event types: management, data and insights</title>
-<desc id="deventtypes">Management events record control-plane actions and are recorded by default. Data events record data-plane actions such as S3 GetObject and Lambda Invoke and must be opted in. Insights events use ML to flag unusual API call volume and are enabled separately.</desc>
-<defs></defs>
-<style>.card{fill:#22272e;stroke:#373e47}.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.box{stroke-width:1.5}.a{fill:none;stroke-width:1.8}.dsh{stroke-dasharray:6 4}</style>
-<rect class="card" x="1" y="1" width="758" height="263" rx="8"/>
-<rect class="box" x="30" y="20" width="220" height="40" rx="6" stroke="#6cb6ff" fill="#2d333b"/>
-<text class="t" x="140" y="45" text-anchor="middle">Management</text>
-<rect class="box" x="30" y="72" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="140" y="93.5" text-anchor="middle">What</text>
-<text class="m" x="140" y="110.5" text-anchor="middle">control-plane actions</text>
-<rect class="box" x="30" y="130" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="140" y="151.5" text-anchor="middle">Examples</text>
-<text class="m" x="140" y="168.5" text-anchor="middle">RunInstances, ConsoleLogin</text>
-<rect class="box" x="30" y="188" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="140" y="209.5" text-anchor="middle">Default</text>
-<text class="m" x="140" y="226.5" text-anchor="middle">recorded</text>
-<rect class="box" x="270" y="20" width="220" height="40" rx="6" stroke="#f0a35e" fill="#2d333b"/>
-<text class="t" x="380" y="45" text-anchor="middle">Data</text>
-<rect class="box" x="270" y="72" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="380" y="93.5" text-anchor="middle">What</text>
-<text class="m" x="380" y="110.5" text-anchor="middle">data-plane actions</text>
-<rect class="box" x="270" y="130" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="380" y="151.5" text-anchor="middle">Examples</text>
-<text class="m" x="380" y="168.5" text-anchor="middle">S3 GetObject, Lambda Invoke</text>
-<rect class="box" x="270" y="188" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="380" y="209.5" text-anchor="middle">Default</text>
-<text class="m" x="380" y="226.5" text-anchor="middle">off, opt in per trail</text>
-<rect class="box" x="510" y="20" width="220" height="40" rx="6" stroke="#8ddb8c" fill="#2d333b"/>
-<text class="t" x="620" y="45" text-anchor="middle">Insights</text>
-<rect class="box" x="510" y="72" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="620" y="93.5" text-anchor="middle">What</text>
-<text class="m" x="620" y="110.5" text-anchor="middle">unusual call volume (ML)</text>
-<rect class="box" x="510" y="130" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="620" y="151.5" text-anchor="middle">Examples</text>
-<text class="m" x="620" y="168.5" text-anchor="middle">spike in RunInstances rate</text>
-<rect class="box" x="510" y="188" width="220" height="50" rx="6" stroke="#444c56" fill="#2d333b"/>
-<text class="t" x="620" y="209.5" text-anchor="middle">Default</text>
-<text class="m" x="620" y="226.5" text-anchor="middle">off, enable separately</text>
-<text class="m" x="30" y="252" text-anchor="start">No data events means no S3 GetObject records: who downloaded the object stays unanswered.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">CloudTrail 이벤트 세 종류</title><desc id="d">관리 이벤트는 리소스를 만들고 바꾸는 호출이며 기본으로 기록된다. 데이터 이벤트는 객체를 읽고 쓰는 호출이며 직접 켜야 한다. Insights 이벤트는 호출량이나 오류율의 이상 신호이며 따로 켠다.</desc>
+<rect x="1" y="1" width="758" height="318" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="134" y="36" fill="#539bf5" font-size="16" font-weight="700" text-anchor="middle">관리 이벤트</text><rect x="104" y="50" width="60" height="28" rx="14" fill="#57ab5a" stroke="#57ab5a" stroke-width="1.5"/><circle cx="150" cy="64" r="11" fill="#e6edf3"/><text x="134" y="98" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="middle">기본 켜짐</text><text x="380" y="36" fill="#e0823d" font-size="16" font-weight="700" text-anchor="middle">데이터 이벤트</text><rect x="350" y="50" width="60" height="28" rx="14" fill="#2d333b" stroke="#545d68" stroke-width="1.5"/><circle cx="364" cy="64" r="11" fill="#e6edf3"/><text x="380" y="98" fill="#909dab" font-size="12.5" font-weight="700" text-anchor="middle">꺼짐 · 직접 켜기</text><text x="626" y="36" fill="#b083f0" font-size="16" font-weight="700" text-anchor="middle">Insights</text><rect x="596" y="50" width="60" height="28" rx="14" fill="#2d333b" stroke="#545d68" stroke-width="1.5"/><circle cx="610" cy="64" r="11" fill="#e6edf3"/><text x="626" y="98" fill="#909dab" font-size="12.5" font-weight="700" text-anchor="middle">꺼짐 · 따로 켜기</text><g transform="translate(108 148) scale(1.5)" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M-20 -4L0 -21L20 -4v25h-40z" fill="#2d333b"/><path d="M-6 21v-13h12v13"/></g><g transform="translate(168 160) scale(0.9)" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle r="12" fill="#2d333b"/><circle r="4"/><path d="M0 -20v7M0 13v7M-20 0h7M13 0h7M-14 -14l5 5M9 9l5 5M14 -14l-5 5M-9 9l-5 5"/></g><g transform="translate(354 154) scale(1.4)" fill="none" stroke="#e0823d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -16L-16 22Q0 28 16 22L22 -16" fill="#2d333b"/><ellipse cx="0" cy="-16" rx="22" ry="7" fill="#444c56"/><path d="M-19 0Q0 7 19 0"/></g><path d="M374 128L406.4 118.7" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M416 116L404.7 113L408 124.5Z" fill="#e0823d"/><g transform="translate(434 140) scale(0.9)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 -21h20l10 10v32h-30z" fill="#2d333b"/><path d="M5 -21v10h10M-8 -3h16M-8 5h16M-8 13h10"/></g><path d="M560 180H690" fill="none" stroke="#545d68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M560 168l18 -4l16 3l14 -2l12 -48l12 48l14 2l16 -3l18 3" fill="none" stroke="#b083f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="620" cy="117" r="6" fill="#e5534b"/><text x="134" y="212" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">리소스를 만들고 바꿈</text><text x="134" y="232" fill="#909dab" font-size="12" text-anchor="middle">CreateBucket · AssumeRole</text><rect x="25" y="248" width="218" height="28" rx="14" fill="#539bf5" fill-opacity=".16" stroke="#539bf5" stroke-width="1.5"/><text x="134" y="266.5" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">"누가 권한을 바꿨나"</text><text x="380" y="212" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">안의 데이터를 읽고 씀</text><text x="380" y="232" fill="#909dab" font-size="12" text-anchor="middle">GetObject · Invoke</text><rect x="271" y="248" width="218" height="28" rx="14" fill="#e0823d" fill-opacity=".16" stroke="#e0823d" stroke-width="1.5"/><text x="380" y="266.5" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">"누가 데이터를 가져갔나"</text><text x="626" y="212" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">평소와 다른 호출량·오류율</text><text x="626" y="232" fill="#909dab" font-size="12" text-anchor="middle">AccessDenied 급증 = 정찰</text><rect x="517" y="248" width="218" height="28" rx="14" fill="#b083f0" fill-opacity=".16" stroke="#b083f0" stroke-width="1.5"/><text x="626" y="266.5" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">"지금 이상한 일이 있나"</text><text x="380" y="304" fill="#e0823d" font-size="12.5" text-anchor="middle">데이터 이벤트를 안 켰다면 "누가 내려받았나"는 끝내 알 수 없다</text>
 </svg>

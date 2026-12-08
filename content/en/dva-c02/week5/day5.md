@@ -149,7 +149,7 @@ Solution: NoncurrentVersionExpiration lifecycle rule
 SSE-S3:    AWS fully managed, default, free, no audit log
 SSE-KMS:   KMS key policy, CloudTrail auditing, watch out for KMS API limits
            → cut KMS cost by up to 99% with S3 Bucket Key
-DSSE-KMS:  dual encryption, FIPS 140-3 Level 3, government/defense
+DSSE-KMS:  dual encryption, multilayer-encryption mandates, government/defense
 SSE-C:     customer provides the key, HTTPS required, key not stored on AWS
 CSE:       client encrypts directly, highest security
 ```
@@ -182,7 +182,7 @@ Via EventBridge: flexible, 18+ targets, archiving, replay, fine-grained filterin
 Currently recommended: via EventBridge
 ```
 
-![Sending S3 events directly to Lambda, SQS or SNS versus routing them through EventBridge](/diagrams/dva-c02-w5-event-notification-targets.svg)
+![Sending S3 events directly to Lambda, SQS or SNS versus routing them through EventBridge](/diagrams/en/dva-c02-w5-event-notification-targets.svg)
 
 ## 20 Week 5 Exam Traps
 

@@ -22,7 +22,7 @@ ServerName www.example.com:80  # Server name
 DocumentRoot "/var/www/html"   # Web document root (the key one!)
 DirectoryIndex index.html      # Default document
 ServerAdmin root@example.com   # Administrator email
-MaxClients 256                 # Maximum concurrent connections (prefork)
+MaxRequestWorkers 256          # Max concurrent requests (2.4; formerly MaxClients)
 ErrorLog "logs/error_log"      # Error log
 CustomLog "logs/access_log" combined   # Access log
 
@@ -218,6 +218,8 @@ MaxAuthTries 3                   # Limit authentication attempts
 
 ## Starting and Checking Services: Always Apply After Configuring
 
+![Each service with its config file, syntax check and apply command](/diagrams/en/linux-master-1-w13-edit-check-apply.svg)
+
 - Once you have edited a config file, restarting the service and checking its status comes as a set.
 - You need to know each service's daemon, port, and management command precisely.
 
@@ -240,7 +242,7 @@ ss -tuln | grep ':53'            # Check that the port is actually open
 
 **enable vs start**: `start` starts it only now, `enable` auto-starts at boot. For both, use `enable --now`. If you only edit the config and do not restart, the change does not take effect, a common point deduction in lab tasks.
 
-**NFS is the exception**: Edits to exports can be applied immediately with `exportfs -ra` (re-export) without restarting the service. nfs-server depends on rpcbind (111), so both must be alive.
+**NFS is the exception**: Edits to exports can be applied immediately with `exportfs -ra` (re-export) without restarting the service. an nfs-server serving NFSv3 depends on rpcbind (111), so both must be alive.
 
 ## Try It Yourself
 

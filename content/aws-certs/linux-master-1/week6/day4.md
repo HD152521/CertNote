@@ -33,6 +33,8 @@ crontab -u alice -l     # alice의 예약 작업 보기(root 권한)
 
 ## crontab의 5필드 — 시간 표기의 핵심
 
+![crontab 의 5개 시간 필드와 시스템 crontab 의 사용자 필드](/diagrams/linux-master-1-w6-crontab-fields.svg)
+
 - crontab 한 줄 = **5개의 시간 필드 + 실행할 명령**. 이 5필드의 순서와 범위가 시험의 절대 핵심이다.
 
 ```

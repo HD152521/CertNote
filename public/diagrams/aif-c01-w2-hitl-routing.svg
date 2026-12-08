@@ -1,36 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="hr-t hr-d">
-<title id="hr-t">Human-in-the-loop routing of model predictions</title>
-<desc id="hr-d">A model prediction is routed by a condition. High-confidence predictions pass through automatically. Low-confidence predictions go to a human reviewer. A random sample of predictions also goes to a human reviewer as a quality check. Amazon A2I provides this flow.</desc>
-<defs>
-<marker id="hr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .ar{stroke:#768390;stroke-width:1.6;fill:none;marker-end:url(#hr-a)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
-<rect class="box" x="30" y="110" width="150" height="70" rx="8" stroke="#6cb6ff"/>
-<text class="t" x="105" y="142" text-anchor="middle">Model</text><text class="m" x="105" y="162" text-anchor="middle">prediction</text>
-<path class="ar" d="M180 145 H240 V64 H290"/>
-<path class="ar" d="M180 145 H290"/>
-<path class="ar" d="M180 145 H240 V226 H290"/>
-<rect class="box" x="296" y="36" width="190" height="56" rx="8" stroke="#444c56"/>
-<text class="t" x="391" y="70" text-anchor="middle">High confidence</text>
-<rect class="box" x="296" y="117" width="190" height="56" rx="8" stroke="#444c56"/>
-<text class="t" x="391" y="151" text-anchor="middle">Low confidence</text>
-<rect class="box" x="296" y="198" width="190" height="56" rx="8" stroke="#444c56"/>
-<text class="t" x="391" y="226" text-anchor="middle">Random sample</text><text class="m" x="391" y="244" text-anchor="middle">quality check</text>
-<path class="ar" d="M486 64 H540"/>
-<path class="ar" d="M486 145 H540"/>
-<path class="ar" d="M486 226 H540"/>
-<rect class="box" x="546" y="36" width="190" height="56" rx="8" stroke="#8ddb8c"/>
-<text class="t" x="641" y="70" text-anchor="middle" style="fill:#8ddb8c">Auto-processed</text>
-<rect class="box" x="546" y="117" width="190" height="56" rx="8" stroke="#f0a35e"/>
-<text class="t" x="641" y="151" text-anchor="middle" style="fill:#f0a35e">Human review</text>
-<rect class="box" x="546" y="198" width="190" height="56" rx="8" stroke="#f0a35e"/>
-<text class="t" x="641" y="232" text-anchor="middle" style="fill:#f0a35e">Human review</text>
-<text class="m" x="380" y="292" text-anchor="middle">Amazon A2I builds this routing flow</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">사람 검토(HITL)로 보낼 건 고르기</title><desc id="d">모델 예측 중 신뢰도가 높은 건은 자동 처리하고, 신뢰도가 낮은 건과 품질 점검용 무작위 표본은 사람 검토로 보낸다. Amazon A2I가 이런 흐름을 만든다. 예시로 10,000건 중 신뢰도 90% 미만 800건만 사람에게 간다.</desc>
+<rect x="1" y="1" width="758" height="370" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">
+<circle cx="80" cy="170" r="40" fill="#22272e" stroke="#539bf5" stroke-width="3"/><g transform="translate(80 170) scale(0.9090909090909091)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-17" y="-17" width="34" height="34" rx="5"/><rect x="-7" y="-7" width="14" height="14" fill="none"/><path d="M-8 -17v-8M8 -17v-8M-8 17v8M8 17v8M-17 -8h-8M-17 8h-8M17 -8h8M17 8h8" fill="none"/></g><text x="80" y="232" font-weight="700">모델 예측</text><text x="80" y="250" fill="#909dab" font-size="12">예: 하루 10,000건</text><path d="M122 170L220 170" fill="none" stroke="#539bf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M228 170L217 176.5L217 163.5z" fill="#539bf5"/><g transform="translate(274 170)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-42 0L0 -42L42 0L0 42z"/></g><text x="274" y="167" font-size="12.5" font-weight="700">신뢰도</text><text x="274" y="185" font-size="12.5" font-weight="700">확인</text><path d="M274 128L274 74L552 74" fill="none" stroke="#57ab5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M560 74L549 80.5L549 67.5z" fill="#57ab5a"/><text x="416" y="62" fill="#57ab5a" font-size="13.5" font-weight="700">신뢰도 높음</text><text x="416" y="96" fill="#909dab" font-size="12">예: 90% 이상, 9,200건</text><circle cx="610" cy="74" r="36" fill="#22272e" stroke="#57ab5a" stroke-width="3"/><g transform="translate(610 74) scale(0.8181818181818182)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -26v10M0 16v10M-26 0h10M16 0h10M-18 -18l7 7M11 11l7 7M18 -18l-7 7M-11 11l-7 7" fill="none" stroke-width="5"/><circle r="15"/><circle r="5" fill="none"/></g><g transform="translate(640 50)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 0l7 8l14 -16" fill="none" stroke="#57ab5a" stroke-width="4"/></g><text x="682" y="80" fill="#57ab5a" font-size="13.5" font-weight="700" text-anchor="start">자동 처리</text><path d="M316 170L552.1 204.8" fill="none" stroke="#e0823d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M560 206L548.2 210.8L550.1 198z" fill="#e0823d"/><text x="446" y="170" fill="#e0823d" font-size="13.5" font-weight="700">신뢰도 낮음</text><text x="404" y="204" fill="#909dab" font-size="12">예: 800건 (8%)</text><path d="M80 266L80 292L162 292" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M170 292L159 298.5L159 285.5z" fill="#b083f0"/><g transform="translate(204 292)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-22" y="-22" width="44" height="44" rx="9"/><g fill="#b083f0"><circle cx="-10" cy="-10" r="3.5"/><circle r="3.5"/><circle cx="10" cy="10" r="3.5"/></g></g><path d="M232 292L470 292L559 241.9" fill="none" stroke="#b083f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M566 238L559.6 249.1L553.2 237.7z" fill="#b083f0"/><text x="350" y="282" fill="#b083f0" font-size="13.5" font-weight="700">무작위 표본</text><text x="350" y="313" fill="#909dab" font-size="12">품질 점검용으로 몇 건 뽑기</text><circle cx="610" cy="218" r="40" fill="#22272e" stroke="#e0823d" stroke-width="3"/><g transform="translate(610 218) scale(0.9090909090909091)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-16" r="11"/><path d="M-21 24v-6a21 19 0 0 1 42 0v6z"/></g><g transform="translate(640 242) scale(0.6)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-5" cy="-5" r="18"/><path d="M8 8l16 16" fill="none" stroke-width="6"/></g><text x="682" y="214" font-size="13.5" font-weight="700" text-anchor="start">사람</text><text x="682" y="233" font-size="13.5" font-weight="700" text-anchor="start">검토</text><rect x="145" y="332" width="470" height="26" rx="13" fill="#539bf5" fill-opacity=".16" stroke="#539bf5"/><text x="380" y="349.5">전부 보지 않는다. 이 흐름을 만들어 주는 것이 Amazon A2I</text></g></svg>

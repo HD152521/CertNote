@@ -110,7 +110,7 @@ sudo python3 aws-replication-installer-init.py \
 
 ## MGN Step by Step: Replication → Test Cutover → Cutover
 
-![An MGN source server passes through six lifecycle states in order: Not ready, Ready for testing, Test in progress, Ready for cutover, Cutover in progress and Cutover complete, mapping to the initial sync, continuous replication, test and cutover steps](/diagrams/sap-c02-w6-mgn-lifecycle-states.svg)
+![An MGN source server passes through six lifecycle states in order: Not ready, Ready for testing, Test in progress, Ready for cutover, Cutover in progress and Cutover complete, mapping to the initial sync, continuous replication, test and cutover steps](/diagrams/en/sap-c02-w6-mgn-lifecycle-states.svg)
 
 ### Step 1: Initial Sync
 

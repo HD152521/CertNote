@@ -25,7 +25,7 @@ KMS 자체도 내부적으로 HSM 위에서 동작한다. 정확히는 AWS가 �
 
 KMS의 가장 중요한 운영 패턴이자 시험에서 중요한 개념은 **봉투 암호화(Envelope Encryption)** 다. 이름은 단순하지만 그 뒤에 숨은 트레이드오프를 이해하는 것이 SAA 보안 도메인의 기본이다.
 
-KMS의 `Encrypt` API는 한 번에 최대 **4KB** 까지만 데이터를 받는다. 그렇다면 4MB짜리 PDF나 4TB짜리 EBS 볼륨은 어떻게 암호화할까. "KMS API를 4KB씩 100만 번 부른다"가 답이라면 4TB EBS 한 번 암호화에 KMS 호출비만 $30,000을 넘게 되고, 처리량도 KMS API 한도(region당 초당 수천~수만)에 막혀 사실상 불가능하다. AWS는 이 문제를 봉투 암호화로 푼다.
+KMS의 `Encrypt` API는 한 번에 최대 **4KB** 까지만 데이터를 받는다. 그렇다면 4MB짜리 PDF나 4TB짜리 EBS 볼륨은 어떻게 암호화할까. "KMS API를 4KB씩 약 10억 번 부른다"가 답이라면 4TB EBS 한 번 암호화에 KMS 호출비만 $3,000을 넘게 되고, 처리량도 KMS API 한도(region당 초당 수천~수만)에 막혀 사실상 불가능하다. AWS는 이 문제를 봉투 암호화로 푼다.
 
 ```
 [ 봉투 암호화 흐름 ]
@@ -70,12 +70,12 @@ KMS의 권한 평가는 "키 정책 → IAM 정책 → Grant" 세 가지가 함�
 
 1단계: Key Policy 평가
    ├─ Principal이 app-role을 "직접" 허용하는 문장인가?
-   │  YES → 그 자체로 ALLOW (IAM 정책 불필요, 키 정책만으로 끝)
+   │  YES → 그 자체로 ALLOW (IAM Allow 불필요. 단 IAM의 명시적 Deny는 여전히 우선)
    │
    └─ Principal이 계정 root("arn:...:root", Action "kms:*")를
       허용하는 기본 위임 문장뿐인가?
       YES → IAM 정책으로 권한 위임, 2단계로
-      NO  → DENY (IAM 정책 검사도 안 함)
+      NO  → DENY (IAM 정책의 Allow는 효력 없음)
 
 2단계: IAM Policy 평가 (1단계가 root로 위임한 경우만 — app-role이
         키 정책에 직접 적혀 있었다면 이 단계 자체가 필요 없다)
@@ -88,7 +88,7 @@ KMS의 권한 평가는 "키 정책 → IAM 정책 → Grant" 세 가지가 함�
    │  (예: RDS 백업 시 KMS grant 자동 생성)
 ```
 
-![키 정책이 호출자를 직접 지정하면 그 자리에서 ALLOW로 끝나고 IAM 정책은 전혀 보지 않으며, 기본 root 위임 문장뿐이면 IAM 정책 단계로 넘어가 그쪽도 Allow해야 한다](/diagrams/saa-c03-w8-key-access-3way.svg)
+![키 정책이 호출자를 직접 지정하면 그 자리에서 ALLOW로 끝나고 IAM의 Allow는 필요 없고(명시적 Deny는 여전히 우선), 기본 root 위임 문장뿐이면 IAM 정책 단계로 넘어가 그쪽도 Allow해야 한다](/diagrams/saa-c03-w8-key-access-3way.svg)
 
 기본 키 정책에 자동으로 들어가는 `"Principal":"AWS":"arn:aws:iam::111:root", "Action":"kms:*"` 구문이 바로 "IAM 정책으로 위임"의 핵심이다. 이 구문이 없으면 키 정책에 모든 사용자를 일일이 적어야 한다. 그래서 키를 생성할 때 이 구문을 실수로 빼면, 나중에 IAM 정책으로 권한을 아무리 줘도 키를 쓸 수 없는 상태가 된다. 더 위험한 건 "키 정책에서 root 권한까지 제거"한 경우인데, 이러면 그 키는 **누구도 정책을 수정할 수 없는 좀비 키** 가 된다. AWS Support에 티켓을 열어야만 복구 가능하다.
 

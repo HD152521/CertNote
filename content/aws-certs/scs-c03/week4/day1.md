@@ -38,9 +38,9 @@ Web ACL(Web Access Control List)은 규칙(Rule)들의 정렬된 집합이다. �
   ├─ prio 5  RateBased(/login, 키별)     ──Block─→ [즉시 차단]
   │                                     └미매칭─┐
   ├─ prio 10 관리형 그룹 Common          ──Block─→ [즉시 차단]
-  │           (그룹 내부도 자기 우선순위로 평가, 라벨을 붙임)
+  │           (예외를 둘 규칙은 Count로 재정의 → 라벨만 붙고 계속)
   │                                     └미매칭─┐
-  ├─ prio 20 LabelMatch 기반 예외 처리   ──Allow/Count─→ (Count면 계속)
+  ├─ prio 20 LabelMatch + 예외 경로 제외 ──Block─→ [조건 맞으면 차단]
   │                                     └미매칭─┐
   └────────────────────────→ [Default Action: Allow 또는 Block]
 
@@ -189,22 +189,25 @@ Rate-based rule은 네트워크의 token bucket/leaky bucket 레이트 리미팅
 
 ## 라벨(Label): 규칙 사이에 정보를 전달하는 통로
 
-WAFv2의 설계에서 가장 실무적인 장치가 **라벨**이다. 규칙이 매칭되면 요청에 문자열 라벨을 붙일 수 있고, 뒤에 오는 규칙이 `LabelMatchStatement`로 그 라벨을 읽어 판단에 쓴다. 관리형 규칙 그룹은 자신이 매칭한 규칙마다 표준 라벨을 자동으로 붙여 주므로(`awswaf:managed:aws:<그룹>:<규칙>` 형태), 그룹 내부를 수정하지 못하더라도 **"그룹이 무엇 때문에 걸었는지"를 근거로 예외를 만들 수 있다.**
+WAFv2의 설계에서 가장 실무적인 장치가 **라벨**이다. 규칙이 매칭되면 요청에 문자열 라벨을 붙일 수 있고, 뒤에 오는 규칙이 `LabelMatchStatement`로 그 라벨을 읽어 판단에 쓴다. 관리형 규칙 그룹은 자신이 매칭한 규칙마다 표준 라벨을 자동으로 붙여 주므로(`awswaf:managed:aws:<그룹>:<규칙>` 형태), 그룹 내부를 수정하지 못하더라도 **"그룹이 무엇 때문에 걸었는지"를 근거로 예외를 만들 수 있다.** 단, 그 규칙이 Block인 채로면 요청이 그룹에서 바로 끝나 뒤 규칙까지 가지 못한다. 예외를 둘 규칙은 먼저 `RuleActionOverrides`로 Count로 바꿔야 한다.
 
 ```json
 {
   "Rules": [
     {
-      "Name": "AWS-Common-CountOnly",
+      "Name": "AWS-Common",
       "Priority": 10,
-      "OverrideAction": { "Count": {} },
+      "OverrideAction": { "None": {} },
       "Statement": {
         "ManagedRuleGroupStatement": {
           "VendorName": "AWS",
-          "Name": "AWSManagedRulesCommonRuleSet"
+          "Name": "AWSManagedRulesCommonRuleSet",
+          "RuleActionOverrides": [
+            { "Name": "SizeRestrictions_BODY", "ActionToUse": { "Count": {} } }
+          ]
         }
       },
-      "VisibilityConfig": { "SampledRequestsEnabled": true, "CloudWatchMetricsEnabled": true, "MetricName": "CommonCount" }
+      "VisibilityConfig": { "SampledRequestsEnabled": true, "CloudWatchMetricsEnabled": true, "MetricName": "AWSCommon" }
     },
     {
       "Name": "BlockCommonExceptAdminUpload",
@@ -212,7 +215,7 @@ WAFv2의 설계에서 가장 실무적인 장치가 **라벨**이다. 규칙이 
       "Statement": {
         "AndStatement": {
           "Statements": [
-            { "LabelMatchStatement": { "Scope": "LABEL", "Key": "awswaf:managed:aws:core-rule-set:SizeRestrictions_BODY" } },
+            { "LabelMatchStatement": { "Scope": "LABEL", "Key": "awswaf:managed:aws:core-rule-set:SizeRestrictions_Body" } },
             { "NotStatement": {
                 "Statement": {
                   "ByteMatchStatement": {
@@ -233,7 +236,7 @@ WAFv2의 설계에서 가장 실무적인 장치가 **라벨**이다. 규칙이 
 }
 ```
 
-이 두 규칙이 함께 하는 일은 이렇다. 관리형 그룹은 `Count`로 내려 두어 **절대 스스로 차단하지 않게** 만들고(라벨만 붙인다), 바로 뒤의 자체 규칙이 "`SizeRestrictions_BODY` 라벨이 붙었고 **그리고** 그 요청이 `/admin/upload` 경로가 *아닐 때만*" 차단한다. 결과적으로 대용량 업로드가 정당한 관리자 경로 하나만 예외가 되고, 나머지 경로에서는 관리형 규칙의 보호가 그대로 유지된다.
+이 두 규칙이 함께 하는 일은 이렇다. 관리형 그룹에서 `SizeRestrictions_BODY` 규칙 하나만 `Count`로 내려 **그 규칙은 차단 없이 라벨만 붙이게** 하고(나머지 규칙은 그대로 Block한다), 바로 뒤의 자체 규칙이 "`SizeRestrictions_BODY` 라벨이 붙었고 **그리고** 그 요청이 `/admin/upload` 경로가 *아닐 때만*" 차단한다. 결과적으로 대용량 업로드가 정당한 관리자 경로 하나만 예외가 되고, 나머지 경로에서는 관리형 규칙의 보호가 그대로 유지된다.
 
 라벨은 규칙 엔진에 *상태 없는 파이프라인 사이의 메시지 전달*을 도입한 것이다. 규칙 하나하나는 여전히 요청을 독립적으로 판단하지만, 앞 단계가 남긴 주석을 뒤 단계가 읽을 수 있게 되면서 "탐지(무엇에 걸렸는가)"와 "정책 결정(그래서 어떻게 할 것인가)"이 분리된다. 이 분리가 중요한 이유는, 탐지 로직은 AWS가 관리형으로 계속 개선해 주는 자산인데 정책 결정은 조직마다 다르기 때문이다. 라벨이 없다면 예외 하나 때문에 관리형 그룹 전체를 꺼야 하고, 그 순간 AWS가 제공하는 지속적 위협 인텔의 혜택을 통째로 잃는다. **관리형 그룹을 통째로 끄는 답은 시험에서 대개 오답이다.**
 
@@ -258,7 +261,7 @@ WAF 운영에서 실제로 시간을 잡아먹는 일은 규칙을 만드는 것
    악성  → 그대로 Block 전환 (예외 불필요)
         │
 4) 예외는 "가장 좁게" 설계 — 우선순위대로 선호
-   (a) LabelMatch + 경로/헤더 조건으로 그 규칙 하나만 무력화  ← 최선
+   (a) 그 규칙만 Count + LabelMatch 규칙으로 예외 경로 밖은 차단 ← 최선
    (b) RuleActionOverrides로 특정 규칙만 Count 유지
    (c) ScopeDownStatement로 그룹 자체의 평가 대상 축소
    (d) IPSet 전면 허용                                        ← 최후, 가급적 피함
@@ -298,7 +301,7 @@ aws wafv2 update-web-acl --name prod-edge-acl --scope CLOUDFRONT --id abc-123 \
 
 `update-web-acl`은 **전체 규칙 배열을 통째로 교체**한다. 부분 수정 API가 아니므로, 현재 구성을 `get-web-acl`로 받아 수정한 뒤 전부 다시 보내야 한다. 여기서 실수하면 다른 팀이 추가해 둔 규칙이 조용히 사라진다. 또한 `LockToken`은 낙관적 동시성 제어(optimistic locking) 장치다 — 다른 사람이 그 사이 변경했다면 토큰이 무효화되어 요청이 거부된다. 이 구조 때문에 WAF 규칙은 콘솔 수작업보다 **IaC(CloudFormation/Terraform)로 관리하는 것이 사실상 필수**다.
 
-> 🎯 **시나리오**: "새 관리형 규칙 그룹을 도입했더니 특정 고객사의 API 호출만 차단된다. 그 고객사의 통신은 계속 검사하되 문제가 된 규칙 하나만 풀어야 한다"가 나오면, 정답의 뼈대는 **문제 규칙을 `RuleActionOverrides`로 Count로 내리거나, 라벨 매칭 + 조건(해당 API 경로/헤더)으로 좁은 예외를 만드는 것**이다. "그룹을 제거한다", "그 고객사 IP를 IPSet으로 전면 허용한다"는 보기는 보호 범위를 필요 이상으로 잃으므로 오답이다. 시험은 거의 항상 *가장 좁은 예외*를 정답으로 삼는다.
+> 🎯 **시나리오**: "새 관리형 규칙 그룹을 도입했더니 특정 고객사의 API 호출만 차단된다. 그 고객사의 통신은 계속 검사하되 문제가 된 규칙 하나만 풀어야 한다"가 나오면, 정답의 뼈대는 **문제 규칙을 `RuleActionOverrides`로 Count로 내리고, 필요하면 라벨 매칭 + 조건(해당 API 경로/헤더)으로 좁은 예외를 만드는 것**이다. "그룹을 제거한다", "그 고객사 IP를 IPSet으로 전면 허용한다"는 보기는 보호 범위를 필요 이상으로 잃으므로 오답이다. 시험은 거의 항상 *가장 좁은 예외*를 정답으로 삼는다.
 
 ![WAF 오탐 대응 절차: Count로 배포해 관측하고, 악성은 바로 Block, 정상은 가장 좁은 예외를 만든 뒤 Block](/diagrams/scs-c03-w4-waf-count-to-block.svg)
 

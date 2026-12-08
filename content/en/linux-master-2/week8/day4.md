@@ -217,6 +217,8 @@ gedit                      # it is the server's program but appears on my screen
 
 ### What Happens Inside ssh -X
 
+![How ssh -X carries X traffic through SSH to the local display](/diagrams/en/linux-master-2-w8-ssh-x-forwarding.svg)
+
 ```text
 $ ssh -X alice@192.168.0.20
 $ echo $DISPLAY

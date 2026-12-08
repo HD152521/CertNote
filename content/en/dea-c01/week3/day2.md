@@ -124,7 +124,7 @@ Some messages never succeed despite retries — format corrupted or **poison mes
 
 `maxReceiveCount: 5` means "after 5 receive/process-attempt failures, send to DLQ." Messages in DLQ don't vanish. Set alarms, analyze, fix code, and **redrive** back to original queue for reprocessing.
 
-![A message is received, processing fails, the visibility timeout expires and it reappears; after maxReceiveCount failures it moves to the DLQ, from which a redrive can send it back to the original queue](/diagrams/dea-c01-w3-sqs-dlq-flow.svg)
+![A message is received, processing fails, the visibility timeout expires and it reappears; after maxReceiveCount failures it moves to the DLQ, from which a redrive can send it back to the original queue](/diagrams/en/dea-c01-w3-sqs-dlq-flow.svg)
 
 > 🎯 **Scenario**: Order-processing Lambda occasionally fails indefinitely on certain messages. Diagnosis flow: (1) Attach DLQ to SQS, set `maxReceiveCount=5` → (2) CloudWatch alarm on DLQ depth → (3) Inspect DLQ, discover corrupted field/schema violation → (4) Add validation/exception handling to consumer code → (5) Redrive from DLQ. Isolating poison messages from normal queue is critical.
 

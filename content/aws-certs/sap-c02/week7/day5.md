@@ -40,7 +40,7 @@ Q5. 비용 최적화
      └─ ARM 호환 → Graviton +20% 절감
 
 Q6. 서비스 간 통신
-     ├─ 풀 메시(mTLS·카나리) → App Mesh
+     ├─ 풀 메시(mTLS·라우트 가중치) → App Mesh (시험 기준, 2026-09-30 지원 종료)
      ├─ ECS 가벼운 메시 → Service Connect
      └─ 디스커버리만 → Cloud Map
 ```
@@ -133,7 +133,7 @@ C) Cloud Map + 수동 클라이언트 LB
 D) ALB per Service
 
 **정답: B**
-해설: Service Connect는 ECS Service 옵션 한 블록으로 Envoy 자동 주입·Cloud Map 자동 등록·재시도·메트릭 기본 제공. A는 풀 메시로 운영 부담 더 큼. C는 모든 통합 수동. D는 30개 서비스면 ALB 30개로 비용·운영 부담 큼. 분기: 가중치 카나리·mTLS·서킷 브레이커가 필요하면 App Mesh가 답.
+해설: Service Connect는 ECS Service 옵션 한 블록으로 Envoy 자동 주입·Cloud Map 자동 등록·재시도·메트릭 기본 제공. A는 풀 메시로 운영 부담 더 큼. C는 모든 통합 수동. D는 30개 서비스면 ALB 30개로 비용·운영 부담 큼. 분기: 라우트 가중치 직접 선언·mTLS·서킷 브레이커 정책이 필요하면 시험 기준으로는 App Mesh가 답(App Mesh는 2026-09-30 지원 종료. Service Connect도 ECS 내장 canary·linear·blue/green 배포는 지원한다).
 
 ---
 
@@ -272,7 +272,7 @@ AWS 마이그레이션의 7R 프레임워크는 다음과 같다.
 | **Cluster Autoscaler** vs **Karpenter** | "ASG 단순" → CA, "빠름·통합·Spot 자동" → Karpenter |
 | **IRSA** vs **Pod Identity** | "OIDC 표준·멀티 클라우드" → IRSA, "다중 클러스터 재사용" → Pod Identity |
 | **Cloud Map** vs **Service Connect** | "디스커버리만" → Cloud Map, "ECS + Envoy·메트릭" → Service Connect |
-| **Service Connect** vs **App Mesh** | "가벼움" → Service Connect, "mTLS·카나리·서킷" → App Mesh |
+| **Service Connect** vs **App Mesh** | "가벼움" → Service Connect, "mTLS·카나리·서킷" → App Mesh (시험 기준. App Mesh는 2026-09-30 지원 종료이고 Service Connect도 ECS 내장 canary·outlier detection을 제공) |
 | **App Runner** vs **ECS Fargate** | "PaaS·운영 0" → App Runner, "세밀 제어·메시" → ECS Fargate |
 | **ECS Anywhere** vs **EKS Anywhere** | "컨트롤 플레인 AWS" → ECS Anywhere, "컨트롤 플레인 온프레·에어갭" → EKS Anywhere |
 | **EC2 Instance SP** vs **Compute SP** | "최대 할인·EC2만" → EC2 SP, "유연성·다중 서비스" → Compute SP |

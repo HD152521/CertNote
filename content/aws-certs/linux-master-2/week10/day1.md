@@ -125,6 +125,8 @@ curl -O http://www.example.com/file.tar.gz   # 원래 파일 이름으로 저장
 
 ### 메일 한 통이 가는 길
 
+![메일 한 통이 SMTP로 전달되고 POP3나 IMAP으로 읽히는 경로](/diagrams/linux-master-2-w10-mail-path.svg)
+
 `alice@example.com`이 `bob@example.org`에게 메일을 보내는 과정이다.
 
 ```text

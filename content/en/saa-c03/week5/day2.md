@@ -34,7 +34,7 @@ Read: needs 3 of 6 responses (3/6 Quorum)
       → even losing an entire AZ, secure 3 of the remaining 4 → OK
 ```
 
-![Aurora's Writer and Readers use one shared storage layer holding 6 copies across 3 AZs; a write needs 4 of 6 copies and a read needs 3 of 6.](/diagrams/saa-c03-w5-aurora-shared-storage.svg)
+![Aurora's Writer and Readers use one shared storage layer holding 6 copies across 3 AZs; a write needs 4 of 6 copies and a read needs 3 of 6.](/diagrams/en/saa-c03-w5-aurora-shared-storage.svg)
 
 The key benefit of this design: even if an Aurora instance (compute) fails, the storage stays perfectly alive. You just attach a new instance to the storage. Because the storage is already replicated, it can start immediately from the latest state without any "Redo Log replay." This is the fundamental reason Aurora failover is fast, typically under 60 seconds and often under 30.
 
@@ -67,7 +67,7 @@ Analytics team ───────────► Custom Endpoint ────
                    Shared distributed storage (6 copies, 3 AZs)
 ```
 
-![The Cluster endpoint points to the current Writer, the Reader endpoint balances across Readers, a Custom endpoint points to a chosen set of Readers, and an Instance endpoint points to one specific instance.](/diagrams/saa-c03-w5-aurora-endpoints.svg)
+![The Cluster endpoint points to the current Writer, the Reader endpoint balances across Readers, a Custom endpoint points to a chosen set of Readers, and an Instance endpoint points to one specific instance.](/diagrams/en/saa-c03-w5-aurora-endpoints.svg)
 
 > ⚠️ **Pitfall**: The Reader Endpoint load-balances at the connection level. That is, a routing decision is made each time a new connection opens. An already-open connection keeps the same Reader even if a failover occurs. So if "a connection-pooling library holds connections for a long time," imbalance among Readers can develop. In an RDS Proxy + Aurora combination, the Proxy mitigates this problem too.
 

@@ -103,7 +103,7 @@ D) Local Zones (저지연 엣지 컴퓨트)
 
 **정답: B**
 
-해설: **GovCloud(US)**는 FedRAMP High·DoD SRG IL2-5를 충족하는 격리된 별도 파티션으로, **미국 시민권자·영주권자만 운영·접근**하며 ITAR 요구를 만족한다(별도 리전·계정·콘솔). A·C의 일반 리전은 FedRAMP High·ITAR 인력 제한을 충족하지 못한다. D는 저지연 엣지 컴퓨트이지 컴플라이언스 격리 환경이 아니다. 함정: "FedRAMP High·DoD·미국인 운영·ITAR"은 GovCloud다.
+해설: **GovCloud(US)**는 FedRAMP High·DoD SRG IL2-5를 충족하는 격리된 별도 파티션으로, **AWS 측 운영은 미국 시민권자만** 담당하고 계정 개설은 심사를 거친 US Person(시민권자·영주권자 등) 대상이어서 ITAR 요구 대응에 쓰인다(별도 리전·계정·콘솔). A·C의 일반 리전은 FedRAMP High·ITAR 인력 제한을 충족하지 못한다. D는 저지연 엣지 컴퓨트이지 컴플라이언스 격리 환경이 아니다. 함정: "FedRAMP High·DoD·미국인 운영·ITAR"은 GovCloud다.
 
 ---
 

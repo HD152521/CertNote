@@ -10,6 +10,8 @@
 
 ## The Fourth Digit
 
+![SetUID, SetGID and sticky bit values, positions and examples](/diagrams/en/linux-master-2-w4-special-bits.svg)
+
 The `755` we've seen so far is actually the **last three digits**. There is one more digit in front.
 
 ```text

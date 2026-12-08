@@ -9,7 +9,7 @@ Today consolidates week 8 into 12 comprehensive scenarios. Each scenario asks no
 ### Lambda (Day 1)
 - **Firecracker micro VMs**, warmed in **Slot pool**, cold start is 4 stages: download/runtime/init/JIT
 - **3 concurrency types**: Account limit (1,000) / Reserved (isolation+ceiling) / Provisioned (warm, cost)
-- **SnapStart** (CRaC-based): Java/Python/.NET, **no extra cost for Java (cache and restore charges for Python/.NET)**, watch init uniqueness
+- **SnapStart** (Firecracker snapshot-based): Java/Python/.NET, **no extra cost for Java (cache and restore charges for Python/.NET)**, watch init uniqueness
 - **Hyperplane ENI** (2019~): VPC integration shares ENI, **RDS Proxy** solves connection surge
 - **Async retry** 2x + **Destinations** (SNS/SQS/EB/Lambda)
 - **Function URL** (bypass API GW), **Container Image 10GB** + lazy loading, **Graviton2 ARM 20%↓**
@@ -37,7 +37,7 @@ Today consolidates week 8 into 12 comprehensive scenarios. Each scenario asks no
 - **Visibility Timeout**, **Long Polling**, **DLQ + maxReceiveCount**
 - **SNS Fan-out + Message Filtering** + **FIFO Topic** (2020)
 - **Kinesis Data Streams**: replay + multi-consumer, **Shard + Partition Key**, **EFO**
-- **Firehose** (60–900s buffer + Lambda transform), **MSK** (Kafka portability)
+- **Firehose** (0–900s buffer + Lambda transform), **MSK** (Kafka portability)
 - **Lambda ESM**: BatchSize, **ReportBatchItemFailures** partial batch
 
 ## Decision Tree — Scenario Keywords → Tool Mapping
@@ -72,7 +72,7 @@ Today consolidates week 8 into 12 comprehensive scenarios. Each scenario asks no
 "Batch partial failure retry only"          → Lambda ESM ReportBatchItemFailures
 ```
 
-![Week 8 serverless and event building blocks: event sources go through EventBridge, SNS, SQS or Kinesis and reach consumers such as Lambda and Step Functions](/diagrams/sap-c02-w8-messaging-roles-map.svg)
+![Week 8 serverless and event building blocks: event sources go through EventBridge, SNS, SQS or Kinesis and reach consumers such as Lambda and Step Functions](/diagrams/en/sap-c02-w8-messaging-roles-map.svg)
 
 ## SAP Exam Common Traps Summary
 
@@ -123,7 +123,7 @@ C) Lambda chain + try/catch + DynamoDB state per step + call refund/restore comp
 D) EventBridge Pipes + Lambda enrichment routing payment→inventory→shipping sequentially
 
 **Answer: B**
-Explanation: A workflow that can run for days exceeds the Express 5-minute limit, so Standard is required. Saga compensation branches from each Task’s Catch into a separate compensating state. Waiting on an external webhook is exactly the `.waitForTaskToken` pattern (issue a token → notify via SNS → the webhook receiver Lambda calls `SendTaskSuccess`). A exceeds the 5-minute limit. C runs into the Lambda 15-minute timeout, scatters compensation logic across code, and lacks visibility. D is 1:1 routing, not a complex workflow. Trap: "long-running + compensation + external callback" means the three-part pattern Standard + Catch + waitForTaskToken.
+Explanation: A workflow that can run for days exceeds the Express 5-minute limit, so Standard is required. Saga compensation branches from each Task’s Catch into a separate compensating state. Waiting on an external webhook is exactly the `.waitForTaskToken` pattern (issue a token → notify via SNS → the webhook receiver Lambda calls `SendTaskSuccess`). A exceeds the 5-minute limit. C runs into the Lambda timeout (now 30 minutes; exams may still assume 15), scatters compensation logic across code, and lacks visibility. D is 1:1 routing, not a complex workflow. Trap: "long-running + compensation + external callback" means the three-part pattern Standard + Catch + waitForTaskToken.
 
 ---
 
@@ -195,7 +195,7 @@ C) AWS Batch submit 1M tasks + Fargate Spot + array job parallel
 D) Orchestrator Lambda chunks 1M files, recursively calls child Lambdas
 
 **Answer: B**
-Explanation: Distributed Map runs 10,000 child executions in parallel, sources S3 listings/CSV/JSONL directly through ItemReader, and aggregates results to S3 automatically with ResultWriter. Express child executions optimize cost and speed. A is capped at 40 concurrent iterations, far too slow for 1M items. C (AWS Batch) pays a container boot cost per task that is far larger than Lambda for 5–30 second jobs, plus queueing and scheduling overhead. D hits the Lambda 15-minute timeout and payload limits, with poor visibility into recursive invocations. Trap: "massive parallelism + S3 source + aggregated results" almost always means Distributed Map. The pattern where children invoke ECS Fargate tasks (.sync) is also common.
+Explanation: Distributed Map runs 10,000 child executions in parallel, sources S3 listings/CSV/JSONL directly through ItemReader, and aggregates results to S3 automatically with ResultWriter. Express child executions optimize cost and speed. A is capped at 40 concurrent iterations, far too slow for 1M items. C (AWS Batch) pays a container boot cost per task that is far larger than Lambda for 5–30 second jobs, plus queueing and scheduling overhead. D hits the Lambda timeout (now 30 minutes; exams may still assume 15) and payload limits, with poor visibility into recursive invocations. Trap: "massive parallelism + S3 source + aggregated results" almost always means Distributed Map. The pattern where children invoke ECS Fargate tasks (.sync) is also common.
 
 ---
 
@@ -276,7 +276,7 @@ Explanation: ReportBatchItemFailures is the Lambda ESM partial batch response fe
 ## Pre-Exam Checklist
 
 - [ ] Can explain Lambda cold start 4 stages (download/runtime/init/JIT)
-- [ ] Understand SnapStart mechanics (CRaC snapshot + restore) and uniqueness trap
+- [ ] Understand SnapStart mechanics (microVM snapshot + restore) and uniqueness trap
 - [ ] Explain Reserved vs Provisioned vs account limit in one sentence
 - [ ] Know how RDS Proxy solves connection surge
 - [ ] Standard vs Express pricing model and split criteria

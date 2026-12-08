@@ -117,11 +117,11 @@ AWS created **Alias records** to circumvent this restriction. Alias is AWS-speci
 | TTL | AWS auto-manages | User-configured |
 | Health Check evaluation | ✅ EvaluateTargetHealth | ❌ |
 
-Set `EvaluateTargetHealth=true` to automatically skip Alias records when ALB or CloudFront is unhealthy. Used with Failover policy, Route 53 can detect ALB-level failures.
+Set `EvaluateTargetHealth=true` to automatically skip Alias records when a target such as an ALB is unhealthy. You cannot set it to true for an Alias that points to a CloudFront distribution. Used with Failover policy, Route 53 can detect ALB-level failures.
 
 > 💡 **Related Theory**: RFC 2181 forbids adding other records to records that contain CNAME ("CNAME and other data"). Zone Apex must have NS and SOA, so CNAME at apex breaks the entire domain. AWS Alias internally treats this as A record, allowing apex to point to ALB without violating standards.
 
-![Contrast at the zone apex: CNAME cannot coexist with SOA and NS, while an Alias answers like an A record and can point to AWS resources](/diagrams/sap-c02-w5-alias-vs-cname-apex.svg)
+![Contrast at the zone apex: CNAME cannot coexist with SOA and NS, while an Alias answers like an A record and can point to AWS resources](/diagrams/en/sap-c02-w5-alias-vs-cname-apex.svg)
 
 ## Health Check 4 Types: Algorithms and Usage
 
@@ -142,7 +142,7 @@ Use when expressing complex service dependencies. Can bundle up to 255 Health Ch
 
 ### CloudWatch Alarm Health Check
 
-Route 53 indirectly judges status of resources it can't poll directly (example: RDS in VPC Private Subnet). When CloudWatch Metric Alarm enters ALARM state, Health Check also becomes Unhealthy.
+Route 53 indirectly judges status of resources its public health checkers can't poll directly (example: RDS in VPC Private Subnet); since November 2026, private endpoint health checks can also check them directly. When CloudWatch Metric Alarm enters ALARM state, Health Check also becomes Unhealthy.
 
 ### Route 53 ARC Routing Control
 
@@ -208,7 +208,7 @@ Route 53 Resolver (within VPC)
     └── Outbound Rule: corp.example.com → 192.168.1.53 (on-premises DNS)
 ```
 
-![Layered Route 53 routing: Geolocation splits Korea from the rest, Korea then uses Failover and the rest uses a Weighted canary](/diagrams/sap-c02-w5-route53-layered-routing.svg)
+![Layered Route 53 routing: Geolocation splits Korea from the rest, Korea then uses Failover and the rest uses a Weighted canary](/diagrams/en/sap-c02-w5-route53-layered-routing.svg)
 
 > 🎯 **Scenario**: A global SaaS company operates multi-region Active-Active. "Korean users must use only ap-northeast-2 by regulation, other users select closest region, with automatic failover during regional failure. Canary deployment also required." — Configuration: Korea → Geolocation(ap-northeast-2), others → Geolocation Default → LBR. Weighted canary within each region. Failover attached to each record.
 

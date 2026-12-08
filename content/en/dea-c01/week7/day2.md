@@ -28,7 +28,7 @@ LOCATION 's3://datalake-clean/orders/';
 - Query results are saved as files in the **S3 result location** you specify. Storage charges accumulate on the result bucket too, so set a lifecycle expiration rule.
 - Queries run within the account's concurrent query quota, and wait if they exceed it. DML queries have an execution time limit.
 
-![Athena query reads the Glue catalog schema, scans S3 data in place, and writes results to S3](/diagrams/dea-c01-w7-athena-model.svg)
+![Athena query reads the Glue catalog schema, scans S3 data in place, and writes results to S3](/diagrams/en/dea-c01-w7-athena-model.svg)
 
 ### Billing Structure
 
@@ -108,7 +108,7 @@ SELECT order_id, amount FROM orders WHERE dt = '2026-06-26';
 
 > 💡 **Related Theory**: Converting CSV to Parquet + compression applies "column projection (only the needed columns)," "compression (values of the same type sit together and shrink well)," and "statistics-based skipping" all at once. That is why format conversion is the first card played on an Athena cost problem. Partitions come next, and query fixes are layered on top.
 
-![Grid showing which day-and-column cells Athena scans for a one-day, two-column query on CSV without partitions, CSV with a date partition, and Parquet with a date partition](/diagrams/dea-c01-w7-athena-scan-grid.svg)
+![Grid showing which day-and-column cells Athena scans for a one-day, two-column query on CSV without partitions, CSV with a date partition, and Parquet with a date partition](/diagrams/en/dea-c01-w7-athena-scan-grid.svg)
 
 ## CTAS and INSERT INTO
 

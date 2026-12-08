@@ -56,7 +56,7 @@ The Trust Policy defined together with a Role determines "**who** can assume thi
 
 `Principal` determines who is allowed. `Service` is an AWS service (e.g., `ec2.amazonaws.com`, `lambda.amazonaws.com`), `AWS` is an IAM entity in the same or another account, and `Federated` is a SAML/OIDC provider. If the Trust Policy blocks, no matter how broad the Permission Policy is, the assume fails.
 
-![The caller requests STS, which checks the Trust Policy, then issues temporary credentials to access the target resource](/diagrams/dva-c02-w1-assumerole-flow.svg)
+![The caller requests STS, which checks the Trust Policy, then issues temporary credentials to access the target resource](/diagrams/en/dva-c02-w1-assumerole-flow.svg)
 
 Some service principal names defy intuition. For example, the Trust Principal for an ECS Task Role is `ecs-tasks.amazonaws.com`, not `ecs.amazonaws.com`. Lambda is `lambda.amazonaws.com`, but a Role for Lambda@Edge must trust both `lambda.amazonaws.com` and `edgelambda.amazonaws.com` simultaneously. RDS Enhanced Monitoring uses the odd name `monitoring.rds.amazonaws.com`. These asymmetries stem from AWS's service evolution history and often appear as exam traps.
 
@@ -155,7 +155,7 @@ The IAM evaluation order is the thing most frequently tested and most frequently
 4. Session policy — the scope narrowed inline at AssumeRole time (a filter).
 ```
 
-![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/dva-c02-w1-policy-eval-order.svg)
+![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/en/dva-c02-w1-policy-eval-order.svg)
 
 The key point is that an Explicit Deny is checked **first, not last**, across all six policy types above, and it beats every Allow wherever it appears. The second key point is that SCPs, RCPs, and Permission Boundaries **set upper limits** (they only subtract, never grant permissions) — but that doesn't mean they only matter when they contain a Deny statement. The most common mistake organizations make when introducing SCPs is believing "we wrote an Allow in the SCP, so permission is granted" — but the opposite misconception, "SCPs only act through Deny statements," is equally wrong. An SCP or RCP with no applicable Allow in its scope denies the action by itself, with no Deny statement needed.
 
@@ -184,12 +184,12 @@ Explanation: The External ID prevents the confused deputy problem. If you trust 
 **Question 2.** In a Lambda function, `boto3.client('s3').list_buckets()` returned an `ExpiredToken` error. What is the most likely cause?
 
 A) The Lambda function's IAM Role is misconfigured
-B) The Lambda ran for over 8 hours and failed to refresh its STS credentials (Lambda max is 15 minutes)
+B) The Lambda ran for over 8 hours and failed to refresh its STS credentials (Lambda max is 30 minutes; exams may still assume 15)
 C) The Lambda function code called `assume_role` internally and used the returned temporary credentials more than 1 hour later
 D) The S3 bucket is in a different region
 
 **Answer: C**
-Explanation: The credentials a Lambda function receives automatically via an IMDS-like mechanism are automatically refreshed by the SDK before expiration. But temporary credentials obtained by explicitly calling `sts.assume_role()` inside your code are not auto-refreshed. They expire after 1 hour. Solutions: use the SDK's `boto3.Session(profile_name='...')`, specify a longer `DurationSeconds` (up to 12 hours) at `sts.assume_role`, or track the expiration time and re-issue. B is an impossible scenario since Lambda's max execution time is 15 minutes.
+Explanation: The credentials a Lambda function receives automatically via an IMDS-like mechanism are automatically refreshed by the SDK before expiration. But temporary credentials obtained by explicitly calling `sts.assume_role()` inside your code are not auto-refreshed. They expire after 1 hour. Solutions: use the SDK's `boto3.Session(profile_name='...')`, specify a longer `DurationSeconds` (up to 12 hours) at `sts.assume_role`, or track the expiration time and re-issue. B is an impossible scenario since Lambda's max execution time is 30 minutes (exams may still assume 15).
 
 ---
 

@@ -141,6 +141,8 @@ hello
 
 ## udev — Device Files, Automatically
 
+![From plugging a device to a /dev file through the kernel and udev](/diagrams/en/linux-master-2-w7-udev-flow.svg)
+
 In the past, **thousands of device files that would never be used** were pre-created under `/dev`.
 
 ```text

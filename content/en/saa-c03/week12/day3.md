@@ -32,7 +32,7 @@ The first lever of DB performance is **spreading the read load**. **RDS Read Rep
 
 ## Network/Global and Messaging — Data Close to the User, Work Close to the Consumer
 
-![A request flows through CloudFront or Global Accelerator, ELB, and compute to the data tier, where DAX, ElastiCache, and read replicas relieve each bottleneck.](/diagrams/saa-c03-w12-performance-path.svg)
+![A request flows through CloudFront or Global Accelerator, ELB, and compute to the data tier, where DAX, ElastiCache, and read replicas relieve each bottleneck.](/diagrams/en/saa-c03-w12-performance-path.svg)
 
 To give worldwide users fast responses, you must push data to the edge. **CloudFront** caches HTTP/HTTPS content (static files, video, APIs) at edge locations worldwide and responds near the user. **Global Accelerator** is different — not a cache, it **accelerates TCP/UDP traffic over AWS's global backbone network** and provides fixed Anycast IPs (games, VoIP: non-HTTP, uncacheable, fixed IP needed). "HTTP cache" is CloudFront; "UDP/TCP acceleration, fixed IP, non-HTTP" is Global Accelerator. When more extreme proximity is needed, it's **Local Zones** (compute in a major metro for single-digit ms) and **Wavelength** (5G carrier edge).
 

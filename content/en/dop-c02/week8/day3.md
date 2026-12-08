@@ -32,7 +32,7 @@ SlackChannel:
 
 The communication between CFN and Lambda has interesting asymmetric design. When CFN invokes Lambda with an event, **Lambda doesn't return the response as function return value but sends results via PUT to a pre-signed S3 URL (ResponseURL)**. Why this design?
 
-The answer is **asynchronous long-running work**. Lambda invocation itself maxes at 15 minutes, but Custom Resource work may exceed that — ECR image replica, RDS snapshot copy, large S3 object handling. If Lambda timeout terminates and exits (or Step Function continues work in background), final results just go to S3 URL via PUT and CFN polling waits for ResponseURL results.
+The answer is **asynchronous long-running work**. Lambda invocation itself maxes at 30 minutes (exam questions may still assume 15), but Custom Resource work may exceed that — ECR image replica, RDS snapshot copy, large S3 object handling. If Lambda timeout terminates and exits (or Step Function continues work in background), final results just go to S3 URL via PUT and CFN polling waits for ResponseURL results.
 
 ```python
 import json, urllib.request
@@ -74,9 +74,9 @@ def handler(event, context):
     urllib.request.urlopen(req)
 ```
 
-> ⚠️ **Pitfall**: If Lambda fails to send response through any exception path, CFN waits **1 hour by default** (configurable up to 3 days). That entire time the Stack remains `CREATE_IN_PROGRESS` or `UPDATE_IN_PROGRESS`, blocking other changes. So all Custom Resource Lambdas must **guarantee response in try/finally**. AWS official guides recommend using `cfn-response` Python module or `aws-cdk-lib` Provider framework, both abstracting boilerplate for response guarantee.
+> ⚠️ **Pitfall**: If Lambda fails to send response through any exception path, CFN waits **up to 1 hour** (`ServiceTimeout` accepts 1-3600 seconds and the default, 3600, is also the maximum, so you can only shorten it). That entire time the Stack remains `CREATE_IN_PROGRESS` or `UPDATE_IN_PROGRESS`, blocking other changes. So all Custom Resource Lambdas must **guarantee response in try/finally**. AWS official guides recommend using `cfn-response` Python module or `aws-cdk-lib` Provider framework, both abstracting boilerplate for response guarantee.
 
-![CloudFormation invokes the Lambda as an event; the Lambda does not return a value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL for the result](/diagrams/dop-c02-w8-custom-resource-sequence.svg)
+![CloudFormation invokes the Lambda as an event; the Lambda does not return a value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL for the result](/diagrams/en/dop-c02-w8-custom-resource-sequence.svg)
 
 ## PhysicalResourceId — The Key to Resource Identity
 
@@ -128,7 +128,7 @@ const provider = new Provider(this, 'Provider', {
   onEventHandler: onEvent,
   isCompleteHandler: isComplete,
   queryInterval: cdk.Duration.minutes(1),    // Poll isComplete every 1 min
-  totalTimeout: cdk.Duration.hours(2),       // Max 2 hour wait
+  totalTimeout: cdk.Duration.hours(1),       // 1 hour is the maximum
 });
 
 new CustomResource(this, 'EcrReplica', {
@@ -137,9 +137,9 @@ new CustomResource(this, 'EcrReplica', {
 });
 ```
 
-Internally Provider framework auto-creates Step Functions. onEvent starts work, Step Functions periodically calls isComplete polling, when complete sends result to CFN ResponseURL. Operators write only two Lambdas without manually building Step Functions — **cleanest pattern bypassing Lambda's 15-minute limit**.
+Internally Provider framework auto-creates Step Functions. onEvent starts work, Step Functions periodically calls isComplete polling, when complete sends result to CFN ResponseURL. Operators write only two Lambdas without manually building Step Functions — **cleanest pattern bypassing Lambda's 30-minute limit (15 on older exam items)**.
 
-> 🎯 **Scenario**: "Custom Resource copies RDS snapshot to different region then wait until Stack completes. Snapshot copy takes 1+ hour." — Answer is CDK Provider + isComplete pattern. Call `copy-db-snapshot` in onEvent, check `describe-db-snapshots` in isComplete. queryInterval=2min, totalTimeout=2hrs. Direct implementation impossible due to Lambda 15-min limit, manual Step Functions adds complexity.
+> 🎯 **Scenario**: "Custom Resource copies RDS snapshot to different region then wait until Stack completes. Snapshot copy can take tens of minutes." — Answer is CDK Provider + isComplete pattern. Call `copy-db-snapshot` in onEvent, check `describe-db-snapshots` in isComplete. queryInterval=2min, totalTimeout=1hr (the maximum). A custom resource cannot wait on work longer than 1 hour, so move that to a WaitCondition (up to 12 hours) or a workflow outside the stack. Direct implementation impossible due to Lambda 30-min limit (15 on older exam items), manual Step Functions adds complexity.
 
 ## CloudFormation Hooks — Proactive Guardrail
 
@@ -248,7 +248,7 @@ Pipeline creates Change Set only then stops → operator reviews in CFN console 
 
 > 📚 **Case Study**: 2021 SaaS pushed prod changes directly via `aws cloudformation deploy` without Change Set review, mismodifying RDS Engine causing 6-hour downtime. Engine change triggers Replacement=True but deploy command doesn't show this info and executes immediately. Company standard became "all prod CFN changes use Change Set + Manual Approval" afterward, preventing same-pattern recurrence.
 
-![The pipeline creates a change set, a person reviews the preview in a manual approval and only then executes it, catching changes with Replacement = True](/diagrams/dop-c02-w8-changeset-cicd.svg)
+![The pipeline creates a change set, a person reviews the preview in a manual approval and only then executes it, catching changes with Replacement = True](/diagrams/en/dop-c02-w8-changeset-cicd.svg)
 
 ## Drift Detection's True Meaning and Limits
 
@@ -269,7 +269,7 @@ This limit creates "Drift Detection as first defense, AWS Config + CloudTrail as
 
 ## Summary
 
-Today's picture has five parts. First, **Custom Resource extends CFN's lifecycle engine** mirroring K8s CRD + Operator. Second, **ResponseURL and PhysicalResourceId handle asynchronicity and identity** — no response = 1-hour timeout, changed PhysicalResourceId = auto-recreation. Third, **CDK Provider's isComplete pattern** auto-creates Step Functions gracefully bypassing Lambda 15-minute limit. Fourth, **Hooks provide pre-deployment validation** (admission control like K8s) complementing Config Rules' post-deployment evaluation. Fifth, **Change Set + Manual Approval enforces SOC 2/PCI governance** for prod change control.
+Today's picture has five parts. First, **Custom Resource extends CFN's lifecycle engine** mirroring K8s CRD + Operator. Second, **ResponseURL and PhysicalResourceId handle asynchronicity and identity** — no response = 1-hour timeout, changed PhysicalResourceId = auto-recreation. Third, **CDK Provider's isComplete pattern** auto-creates Step Functions gracefully bypassing the Lambda 30-minute limit (15 on older exam items). Fourth, **Hooks provide pre-deployment validation** (admission control like K8s) complementing Config Rules' post-deployment evaluation. Fifth, **Change Set + Manual Approval enforces SOC 2/PCI governance** for prod change control.
 
 Next we explore **CDK** itself. SAM applied Transform Macro abstraction over YAML; CDK goes one level higher using generic languages (TypeScript/Python/Java) to synthesize CFN, a higher abstraction tier.
 
@@ -281,7 +281,7 @@ Next we explore **CDK** itself. SAM applied Transform Macro abstraction over YAM
 **Question 1.** What happens if a custom resource Lambda fails to send a response to the ResponseURL in any branch?
 
 A) It is treated as an automatic success
-B) CFN waits for 1 hour by default (up to 3 days if configured) and then marks the stack as failed — meanwhile the entire stack is stuck in IN_PROGRESS
+B) CFN waits for up to 1 hour (the `ServiceTimeout` default) and then marks the stack as failed — meanwhile the entire stack is stuck in IN_PROGRESS
 C) Automatic retry 3 times
 D) Automatically bypassed through a layer
 
@@ -307,13 +307,13 @@ Explanation: PhysicalResourceId is the identity key of the external resource. If
 **Question 3.** What problem does the isComplete handler of the CDK Provider framework solve?
 
 A) Automatic IAM creation
-B) The 15-minute Lambda timeout limit — it gracefully handles long-running work (cross-Region RDS snapshot copy, ECR replication, and so on) with Step Functions polling
+B) The Lambda timeout limit — it gracefully handles long-running work (cross-Region RDS snapshot copy, ECR replication, and so on) with Step Functions polling
 C) Cost savings
 D) Automatic drift detection
 
 **Answer: B**
 
-Explanation: A Lambda invocation is at most 15 minutes, but operations on external resources can take longer. onEventHandler starts the work, and isCompleteHandler periodically checks whether it has completed. CDK automatically creates Step Functions to encapsulate the polling infrastructure. Use queryInterval/totalTimeout to adjust the polling interval and the maximum wait time. This shows the value of an abstraction that spares you from writing Step Functions manually.
+Explanation: A Lambda invocation is at most 30 minutes (exam items may still assume the old 15), but operations on external resources can take longer. onEventHandler starts the work, and isCompleteHandler periodically checks whether it has completed. CDK automatically creates Step Functions to encapsulate the polling infrastructure. Use queryInterval/totalTimeout to adjust the polling interval and the maximum wait time. This shows the value of an abstraction that spares you from writing Step Functions manually.
 
 ---
 
@@ -371,4 +371,4 @@ Explanation: WARN only logs/alarms the violation and lets the change proceed, wh
 
 ## 📌 Today's Summary
 
-The five key takeaways from today are as follows. First, a custom resource is a mechanism that extends CFN into a declarative lifecycle engine, the same abstraction as a K8s CRD + operator. Second, you must understand exactly the asynchronous nature of the ResponseURL/PhysicalResourceId protocol and the meaning of identity to operate without incidents. Third, isComplete of the CDK Provider framework automatically creates Step Functions to get around the Lambda 15-minute limit. Fourth, Hooks are pre-change validation (the same pattern as the K8s ValidatingAdmissionWebhook) and complement the after-the-fact response of Config rules. Fifth, change set + manual approval is the automation standard for SOC 2/PCI governance requirements and is mandatory for prod.
+The five key takeaways from today are as follows. First, a custom resource is a mechanism that extends CFN into a declarative lifecycle engine, the same abstraction as a K8s CRD + operator. Second, you must understand exactly the asynchronous nature of the ResponseURL/PhysicalResourceId protocol and the meaning of identity to operate without incidents. Third, isComplete of the CDK Provider framework automatically creates Step Functions to get around the Lambda 30-minute limit (15 on older exam items). Fourth, Hooks are pre-change validation (the same pattern as the K8s ValidatingAdmissionWebhook) and complement the after-the-fact response of Config rules. Fifth, change set + manual approval is the automation standard for SOC 2/PCI governance requirements and is mandatory for prod.

@@ -24,6 +24,8 @@ FTP can be compared to "a system where you order by phone and receive by courier
 
 ## Active Mode vs Passive Mode — The Direction of the Data Connection
 
+![Control uses port 21 in both modes; active mode connects from server port 20 back to the client, passive mode connects from the client to a high server port](/diagrams/en/linux-master-1-w10-ftp-active-passive.svg)
+
 - This part is **the core and the trap** of FTP questions.
 
 | Item | Active mode | Passive mode |

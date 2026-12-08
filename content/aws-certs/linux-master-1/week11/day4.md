@@ -51,6 +51,8 @@ ALL : 127.0.0.1
 
 ## SELinux: 강제 접근 제어(MAC)
 
+![rwx 권한(DAC)을 통과한 뒤 프로세스 타입과 파일 타입을 정책이 다시 검사(MAC)한다](/diagrams/linux-master-1-w11-selinux-check.svg)
+
 - 표준 리눅스 권한(rwx, 소유자/그룹/기타)은 **임의 접근 제어(DAC)**다. 파일 소유자가 권한을 마음대로 바꿀 수 있고, root는 사실상 모든 것을 할 수 있다.
 - 문제: 웹 서버 같은 프로세스가 침해당하면 그 프로세스 권한으로 시스템 전체가 위험해진다.
 - **SELinux**(Security-Enhanced Linux)는 그 위에 **강제 접근 제어(MAC)**를 덧씌운다.

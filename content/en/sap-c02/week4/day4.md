@@ -118,7 +118,7 @@ EKS on Outposts runs EKS control plane and worker nodes on Outposts hardware. Tw
 | Operational Complexity | High (includes CP operation) | Low (CP is AWS) | Medium (hardware management needed) |
 | Cost | Subscription (if supported) + hardware | ECS task charges | Outposts + EKS charges |
 
-![Where the control plane runs for ECS Anywhere, EKS on Outposts (extended and local) and EKS Anywhere: in the Region or at the customer site](/diagrams/sap-c02-w4-anywhere-control-plane-location.svg)
+![Where the control plane runs for ECS Anywhere, EKS on Outposts (extended and local) and EKS Anywhere: in the Region or at the customer site](/diagrams/en/sap-c02-w4-anywhere-control-plane-location.svg)
 
 ## EKS Connector: Single Window for All Kubernetes
 

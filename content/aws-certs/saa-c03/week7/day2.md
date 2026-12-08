@@ -43,20 +43,20 @@ SNS Topic: order-events
    ├─→ SQS-Inventory     → ECS inventory-worker
    ├─→ SQS-Shipping      → Lambda shipping-handler
    ├─→ SQS-Notification  → Lambda email-sender
-   ├─→ SQS-Analytics     → Firehose → S3 → Athena
+   ├─→ SQS-Analytics     → Lambda → Firehose → S3 → Athena
    └─→ SQS-Search-Index  → Lambda → OpenSearch
 
 각 SQS는 독립 DLQ, 독립 가시성 타임아웃, 독립 컨슈머 수
 한 컨슈머가 다운돼도 다른 컨슈머는 영향 없음
 ```
 
-![주문 서비스가 SNS 토픽에 한 번 발행하면 토픽이 여러 SQS 큐로 팬아웃하고 각 큐를 Lambda, ECS, Firehose 같은 컨슈머가 따로 읽는다.](/diagrams/saa-c03-w7-sns-sqs-fanout.svg)
+![주문 서비스가 SNS 토픽에 한 번 발행하면 토픽이 여러 SQS 큐로 팬아웃하고 각 큐를 Lambda, ECS 같은 컨슈머가 따로 읽는다(분석 큐는 Lambda를 거쳐 Firehose로 보낸다).](/diagrams/saa-c03-w7-sns-sqs-fanout.svg)
 
 이 패턴의 두 번째 효용은 **DLQ 분리**다. SNS도 DLQ를 가질 수 있지만(2019년 출시) "SNS가 SQS로 push 실패"하는 경우만 잡는다. 정작 운영에서 중요한 건 "메시지는 받았는데 처리에 실패한" 케이스이고, 그건 각 SQS의 DLQ가 잡아야 한다. SNS DLQ에 의존하면 어떤 컨슈머가 실패했는지 구분이 안 돼서 사후 분석이 어렵다.
 
 세 번째 효용은 **신규 구독자 추가 비용 0**이다. 새 시스템이 주문 이벤트를 들어야 하면 새 SQS 큐를 만들고 SNS에 구독만 추가하면 끝. 기존 생산자도 다른 컨슈머도 코드 변경 없음. 이게 마이크로서비스 아키텍처에서 가장 자주 보이는 evolution 패턴이다.
 
-> ⚠️ **함정**: "SNS → Lambda 직접 구독이 더 간단하지 않나"라고 생각하기 쉬운데, Lambda 동시성 제한·콜드 스타트·DLQ 부재(직접 구독 시) 때문에 트래픽 스파이크에 약하다. SNS → SQS → Lambda(Event Source Mapping) 패턴은 SQS가 자연스러운 버퍼가 되어 Lambda를 보호한다. 실무에서는 단순한 ad-hoc 알림(예: CloudWatch Alarm → SNS → Email)을 제외하면 거의 항상 SQS를 한 단계 끼우는 것이 표준이다.
+> ⚠️ **함정**: "SNS → Lambda 직접 구독이 더 간단하지 않나"라고 생각하기 쉬운데, 큐라는 버퍼가 없어 Lambda 동시성 제한과 트래픽 스파이크에 약하다. 직접 구독에도 SNS 구독 DLQ와 Lambda 비동기 DLQ·Destinations를 붙일 수는 있지만, 배치 크기나 처리 속도를 조절할 수는 없다. SNS → SQS → Lambda(Event Source Mapping) 패턴은 SQS가 자연스러운 버퍼가 되어 Lambda를 보호한다. 실무에서는 단순한 ad-hoc 알림(예: CloudWatch Alarm → SNS → Email)을 제외하면 거의 항상 SQS를 한 단계 끼우는 것이 표준이다.
 
 ## 메시지 필터링: 토픽 하나에 여러 이벤트 종류를 섞는 법
 
@@ -194,7 +194,7 @@ D) DynamoDB Stream → Lambda 트리거 네 개
 
 **정답: B**
 
-해설: SQS 한 큐는 한 메시지를 한 컨슈머만 받으므로 1:N 브로드캐스트 불가(A 탈락). SNS → 여러 SQS fanout이 표준 디커플링 패턴인데, 각 SQS가 독립 DLQ·독립 가시성 타임아웃·독립 컨슈머를 갖고 한 시스템 다운이 다른 시스템에 영향 없다. C(Lambda 직접 구독)도 fanout은 되지만 SQS 같은 buffer가 없어 트래픽 스파이크에 Lambda throttle 위험, DLQ도 SNS subscription DLQ로만 가능해 부분 실패 처리가 약하다. D는 주문 데이터가 DynamoDB에 있다는 별도 가정이 필요하고, Stream consumer 수에 제약(KCL shard 수 = 컨슈머 수)이 있어 일반적 fanout에는 부적합하다.
+해설: SQS 한 큐는 한 메시지를 한 컨슈머만 받으므로 1:N 브로드캐스트 불가(A 탈락). SNS → 여러 SQS fanout이 표준 디커플링 패턴인데, 각 SQS가 독립 DLQ·독립 가시성 타임아웃·독립 컨슈머를 갖고 한 시스템 다운이 다른 시스템에 영향 없다. C(Lambda 직접 구독)도 fanout은 되지만 SQS 같은 buffer가 없어 트래픽 스파이크에 Lambda throttle 위험, 실패 처리도 전달 실패(SNS 구독 DLQ)와 처리 실패(Lambda 비동기 DLQ·Destinations)로 나뉘어 번거롭다. D는 주문 데이터가 DynamoDB에 있다는 별도 가정이 필요하고, Stream consumer 수에 제약(KCL shard 수 = 컨슈머 수)이 있어 일반적 fanout에는 부적합하다.
 
 ---
 

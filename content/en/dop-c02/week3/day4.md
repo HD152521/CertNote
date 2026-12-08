@@ -12,7 +12,7 @@ Resolving these two constraints is today's topic.
 
 When CodeBuild runs in VPC mode, it dynamically creates an **ENI (Elastic Network Interface)** in the specified subnets at build start. The build container accesses resources inside the VPC through this ENI. When the build ends, the ENI is deleted.
 
-![CodeBuild creates an ENI in a private subnet to reach RDS/Artifactory directly, go out to the internet via a NAT Gateway, or reach S3/ECR via a VPC Endpoint](/diagrams/dop-c02-w3-vpc-codebuild-network.svg)
+![CodeBuild creates an ENI in a private subnet to reach RDS/Artifactory directly, go out to the internet via a NAT Gateway, or reach S3/ECR via a VPC Endpoint](/diagrams/en/dop-c02-w3-vpc-codebuild-network.svg)
 
 **Situations that require VPC mode:**
 - Accessing RDS/ElastiCache/EFS in private subnets

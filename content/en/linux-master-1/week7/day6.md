@@ -25,7 +25,7 @@ The performance problem of full virtualization was solved by Intel **VT-x** and 
 
 ```bash
 grep -E 'vmx|svm' /proc/cpuinfo     # supported if you see the flag: Intel=vmx, AMD=svm
-grep -c -E 'vmx|svm' /proc/cpuinfo  # number of supporting logical cores (0 means unsupported or disabled in BIOS)
+grep -c -E 'vmx|svm' /proc/cpuinfo  # matching lines (0 = unsupported or disabled in BIOS); 'vmx flags' lines count too, so not a core count
 ```
 
 ## Hypervisor Type 1 vs Type 2
@@ -124,6 +124,8 @@ virt-install --name vm1 --memory 2048 --vcpus 2 \
 
 ## Containers — Isolation While Sharing the Kernel
 
+![Virtual machines with guest kernels compared with containers sharing the host kernel](/diagrams/en/linux-master-1-w7-vm-vs-container.svg)
+
 - A container **does not boot a guest OS.**
 - It uses the host kernel as is, and confines processes with **two kernel features**.
 
@@ -215,7 +217,7 @@ CMD ["python3", "app.py"]         # default command to run when the container st
 
 ```bash
 # Try it yourself — observing virtualization support and isolation features (safe: mostly queries)
-grep -c -E 'vmx|svm' /proc/cpuinfo    # number of cores supporting CPU virtualization (0 means unsupported)
+grep -c -E 'vmx|svm' /proc/cpuinfo    # above 0 = CPU virtualization supported (a line count, not a core count)
 lsmod | grep kvm                       # whether the KVM module is loaded
 ls -l /dev/kvm 2>/dev/null || echo "KVM not in use"
 lsns | head                            # list of namespaces on the system

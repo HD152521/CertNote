@@ -400,7 +400,7 @@ A) Lambda 단독  B) Step Functions Standard  C) Express만  D) SSM Run Command
 
 **정답: B**
 
-해설: Step Functions Standard는 다단계·분기·재시도·긴 실행·실행 이력 감사를 제공한다. Lambda 단독(A)은 15분·상태 관리 한계, Express(C)는 단기 고빈도용(감사 이력 제한)이다.
+해설: Step Functions Standard는 다단계·분기·재시도·긴 실행·실행 이력 감사를 제공한다. Lambda 단독(A)은 실행 시간(현재 30분, 시험은 15분 기준일 수 있음)·상태 관리 한계, Express(C)는 단기 고빈도용(감사 이력 제한)이다.
 
 ---
 

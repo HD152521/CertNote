@@ -93,7 +93,7 @@ Core keywords: **Zero Idle** (Auto Scaling, Serverless), **Graviton** (ARM, 60% 
 [Step 6] Record Milestones (1st, 2nd, 3rd review)
 ```
 
-![Well-Architected Tool flow: define workload, choose Lens, answer questions, HRI/MRI derived, improvement plan, save Milestone](/diagrams/sap-c02-w13-wa-tool-workflow.svg)
+![Well-Architected Tool flow: define workload, choose Lens, answer questions, HRI/MRI derived, improvement plan, save Milestone](/diagrams/en/sap-c02-w13-wa-tool-workflow.svg)
 
 > 📚 **Case Study**: A fintech conducts WA Review quarterly. 1st review: 23 HRI surfaced → 3 months later 2nd review: 8 → 6 months 3rd: 3. Milestones shared with AWS Support to track improvement. AWS offers **WA Partner Program** bonus credits when reaching certain maturity thresholds.
 
@@ -244,7 +244,7 @@ C) Cluster Placement Group + EFA
 D) Cross-AZ Auto Scaling
 
 **Answer: C**
-Explanation: A Cluster PG groups instances in the same AZ and the same rack to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; B (Partition) is for large-scale distributed storage (HDFS); and D (Cross-AZ) slows communication because of inter-AZ latency.
+Explanation: A Cluster PG packs instances into the same high-bandwidth network segment of one AZ to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; B (Partition) is for large-scale distributed storage (HDFS); and D (Cross-AZ) slows communication because of inter-AZ latency.
 
 ---
 

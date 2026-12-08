@@ -35,7 +35,7 @@ Drawing these three lines as a decision tree is much faster in the exam room.
         │
         ├─ "Another account must access"
         │      ├─ The target service supports resource policies  → both policies (AND)
-        │      └─ Not supported (EC2, DynamoDB, etc.) → **the role-assumption method**
+        │      └─ Not supported (EC2, etc.) → **the role-assumption method**
         │
         ├─ "Must be enforced for whoever comes, with no exceptions"
         │      → **A Deny in a Resource policy**  (no need to manage a list of principals)
@@ -58,10 +58,10 @@ The fourth branch is especially important in practice. If you apply a rule like 
 | IAM Role | O | **Trust policy** | Defines the principals that can assume the role |
 | EFS / API Gateway / ECR | O | Each one's resource policy | — |
 | EC2 instance | X | — | Solved with the role-assumption method |
-| DynamoDB table | X | — | Solved with the role-assumption method |
+| DynamoDB table | O | Table/stream resource policy | Supported since 2024; cross-account sharing without a role |
 | RDS instance | X | — | Solved with roles, networking, and the DB's own authentication |
 
-> ⚠️ **Trap**: An option saying "attach a resource policy" to a service that does not support resource policies is wrong by itself. **EC2 and DynamoDB** are the classic examples. If you must read a DynamoDB table cross-account, the answer is not "attach a policy to the table" but "create a role in the account that has the table, and have the other account assume that role." The very fact that support for resource policies differs by service is an exam point.
+> ⚠️ **Trap**: An option saying "attach a resource policy" to a service that does not support resource policies is wrong by itself. **EC2 instances and RDS DB instances** are the classic examples. If you must manage an RDS DB instance cross-account, the answer is not "attach a policy to the instance" but "create a role in that account, and have the other account assume that role." DynamoDB, by contrast, has supported resource-based policies on tables and streams since 2024, so do not trust older material that says it does not. The very fact that support for resource policies differs by service is an exam point.
 
 The real strength of resource policies is that they **"set up the default deny once more on the resource side."** An Identity policy can be widened at any time by the administrator of the account managing that principal, but a resource policy can be edited **only by the account that owns the resource**. So for sensitive-data buckets, conditions like "only our organization's principals," "only over HTTPS," and "only through this VPC endpoint" are embedded on the resource side. Whatever happens in the caller's account, these conditions hold. The habit of asking who manages a policy is the core of multi-layer defense.
 
@@ -183,7 +183,7 @@ If you confuse the combination rules when a condition has multiple entries, the 
 
 A Permissions Boundary is a policy that defines "the **ceiling of maximum permissions** this principal can have." The identity policy grants permissions, and the boundary trims that ceiling. **Effective permissions = identity policy ∩ Permissions Boundary** (intersection).
 
-![SCP, permissions boundary and identity policy overlap; the intersection is the effective permission, and the boundary is only a ceiling that grants nothing](/diagrams/scs-c03-w1-boundary-nesting.svg)
+![SCP, permissions boundary and identity policy overlap; the intersection is the effective permission, and the boundary is only a ceiling that grants nothing](/diagrams/en/scs-c03-w1-boundary-nesting.svg)
 
 Its most powerful use is **safely restricting the delegation of permissions**. When you want to give a developer "permission to create IAM roles" but stop the roles he creates from becoming admin.
 
@@ -298,7 +298,7 @@ The path for applying ABAC to federated users is **session tags**. If you inject
 
 > 🎯 **Scenario**: "Dozens of teams each operate EC2, and adding IAM policies every time a team is added has hit its limit." The answer is not mass-producing per-team roles and policies but **moving to ABAC**. Assign a `team` tag to principals and a `team` tag to resources, and unify with one condition `aws:PrincipalTag/team == aws:ResourceTag/team`. If you map IAM Identity Center session tags and SAML/OIDC attributes to PrincipalTag, it applies as-is to federated users too.
 
-![ABAC with a single policy: only instances whose tag matches the principal tag are allowed, while other tags and untagged resources are denied](/diagrams/scs-c03-w1-abac-tag-match.svg)
+![ABAC with a single policy: only instances whose tag matches the principal tag are allowed, while other tags and untagged resources are denied](/diagrams/en/scs-c03-w1-abac-tag-match.svg)
 
 ## Tools for "Discovering" Least Privilege
 
@@ -388,7 +388,7 @@ Tomorrow we move on to STS and temporary credentials. We cover in depth exactly 
 
 ### One-Line Summary
 
-Policies are divided by where they are attached — **an Identity policy handles "what the principal does" and a Resource policy handles "who gets to this resource"**, and only the latter has a `Principal`. Resource policies are **supported by only some services** (EC2 and DynamoDB are not), so cross-account access for such services is solved with the role-assumption method. The principle is that a requirement to "enforce with no exceptions" is applied not with an Identity policy, which must cover every principal without a gap, but as **a Deny in a Resource policy**. Conditions combine **across different blocks with AND, and multiple values of one key with OR**, and prohibitions must be expressed as `Deny` so they are not bypassed by another Allow. `NotAction` is combined only with Deny, and IP conditions are paired with `aws:ViaAWSService` to keep service-delegated calls working. **Permissions boundaries, SCPs, and session policies are only ceilings and cannot create a floor**, so putting an Allow in an SCP creates no permissions, and when delegating a boundary you must also block the permission that removes the boundary (`iam:DeleteRolePermissionsBoundary`). ABAC keeps the number of policies constant but holds **only when tag control is also in place**. Least privilege is **derived**, not by intuition, through the procedure CloudTrail → Access Analyzer policy generation → human review → pre-deployment validation → observing `AccessDenied`.
+Policies are divided by where they are attached — **an Identity policy handles "what the principal does" and a Resource policy handles "who gets to this resource"**, and only the latter has a `Principal`. Resource policies are **supported by only some services** (EC2 instances, for example, are not), so cross-account access for such services is solved with the role-assumption method. The principle is that a requirement to "enforce with no exceptions" is applied not with an Identity policy, which must cover every principal without a gap, but as **a Deny in a Resource policy**. Conditions combine **across different blocks with AND, and multiple values of one key with OR**, and prohibitions must be expressed as `Deny` so they are not bypassed by another Allow. `NotAction` is combined only with Deny, and IP conditions are paired with `aws:ViaAWSService` to keep service-delegated calls working. **Permissions boundaries, SCPs, and session policies are only ceilings and cannot create a floor**, so putting an Allow in an SCP creates no permissions, and when delegating a boundary you must also block the permission that removes the boundary (`iam:DeleteRolePermissionsBoundary`). ABAC keeps the number of policies constant but holds **only when tag control is also in place**. Least privilege is **derived**, not by intuition, through the procedure CloudTrail → Access Analyzer policy generation → human review → pre-deployment validation → observing `AccessDenied`.
 
 ---
 

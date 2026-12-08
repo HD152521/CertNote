@@ -110,7 +110,7 @@ Third, **UDP and ICMP are also tracked.** Even though these are protocols with n
      If you terminate the instance first, the memory evidence disappears.
 ```
 
-![How the stateless NACL and the stateful security group treat the same request and response: the NACL needs a separate outbound rule for ephemeral ports](/diagrams/scs-c03-w3-sg-nacl-roundtrip.svg)
+![How the stateless NACL and the stateful security group treat the same request and response: the NACL needs a separate outbound rule for ephemeral ports](/diagrams/en/scs-c03-w3-sg-nacl-roundtrip.svg)
 
 ## NACL Evaluation Order: Rule Numbers Decide Fate
 
@@ -213,7 +213,7 @@ Until an inbound packet reaches EC2:
 5. NACL outbound (stateless → must be stated, usually ephemeral ports)
 ```
 
-![An inbound packet is checked by the NACL then the SG; the reply passes the stateful SG automatically but needs an explicit rule at the stateless NACL](/diagrams/scs-c03-w3-packet-path-nacl-sg.svg)
+![An inbound packet is checked by the NACL then the SG; the reply passes the stateful SG automatically but needs an explicit rule at the stateless NACL](/diagrams/en/scs-c03-w3-packet-path-nacl-sg.svg)
 
 A frequently asked question — "If two instances communicate **within the same subnet**, does the NACL apply?" The answer is **no**. A NACL inspects only traffic crossing the subnet **boundary**. Intra-subnet communication does not go through the NACL and only the SG applies. Conversely, the SG applies to all traffic reaching the ENI, whether the same subnet or a different one. So if you need "isolation within the same subnet," it is possible only with the SG.
 

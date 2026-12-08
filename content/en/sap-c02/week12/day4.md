@@ -16,7 +16,7 @@ The core of S3 cost is a structure that trades storage unit price against retrie
 | One Zone-IA | 30 days | Per GB | **Single AZ** | Regenerable data |
 | Glacier Instant Retrieval | 90 days | Per GB (instant) | Multi-AZ | Once a quarter, needed instantly |
 | Glacier Flexible Retrieval | 90 days | Per GB (minutes to hours) | Multi-AZ | Once a year, waiting OK |
-| Glacier Deep Archive | 180 days | Per GB (12+ hours) | Multi-AZ | Long-term regulatory retention |
+| Glacier Deep Archive | 180 days | Per GB (Standard within 12 h · Bulk within 48 h) | Multi-AZ | Long-term regulatory retention |
 
 The most important trap is the **minimum storage duration**. If you put an object in Standard-IA and delete it after 10 days, you pay for 30 days of storage (an early deletion charge). So moving short-lived, frequently changing data to IA is actually a loss.
 
@@ -26,7 +26,7 @@ The **economics of Intelligent-Tiering** have a subtle break-even point. A per-o
 
 > ⚠️ **Pitfall**: One Zone-IA stores in a single AZ, so if that AZ is lost the data is gone. "Put all backups in One Zone-IA to cut cost" is an anti-pattern: you must not put non-regenerable originals in One Zone. Use One Zone-IA only for "copies that can be regenerated because the original is elsewhere" (for example, a cache of a replica from another Region, or intermediate transcoding outputs).
 
-![S3 storage classes from hot to cold with minimum storage durations of 30, 90 and 180 days and their retrieval times](/diagrams/sap-c02-w12-s3-class-min-duration.svg)
+![S3 storage classes from hot to cold with minimum storage durations of 30, 90 and 180 days and their retrieval times](/diagrams/en/sap-c02-w12-s3-class-min-duration.svg)
 
 ## Lifecycle and Storage Lens - Automating Tier Movement and Visibility
 
@@ -56,7 +56,7 @@ The point that **Cross-AZ traffic is billed in both directions** is the one most
 
 A NAT Gateway is used when resources in a private subnet communicate outbound to the internet. The problem is **double billing**: an hourly charge (billed just for running) plus a throughput charge (per GB) apply together.
 
-![Three outbound paths from a private subnet: free Gateway Endpoint for S3 and DynamoDB, Interface Endpoint for other AWS services, NAT Gateway only for real external traffic](/diagrams/sap-c02-w12-nat-cost-paths.svg)
+![Three outbound paths from a private subnet: free Gateway Endpoint for S3 and DynamoDB, Interface Endpoint for other AWS services, NAT Gateway only for real external traffic](/diagrams/en/sap-c02-w12-nat-cost-paths.svg)
 
 - Hourly: about $0.045/hour → about $32 a month (x the number of AZs if one per AZ)
 - Throughput: about $0.045/GB

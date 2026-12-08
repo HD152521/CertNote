@@ -10,6 +10,8 @@
 
 ## 전체 흐름 한눈에 — 디스크에서 운영까지
 
+![Week 5 지도: 디스크에서 파티션, RAID, LVM, 파일시스템, 마운트까지의 저장 계층](/diagrams/linux-master-1-w5-week-map.svg)
+
 ```
 [물리 디스크]
    │  fdisk/gdisk/parted (파티션)

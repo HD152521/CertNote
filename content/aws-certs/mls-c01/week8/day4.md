@@ -257,7 +257,7 @@ C) SageMaker Debugger
 D) SageMaker Clarify  
 
 **정답: C**  
-해설: Debugger는 vanishing_gradient·overfit·loss_not_decreasing 등 내장 규칙으로 학습 품질 이상을 자동 탐지하고 CloudWatch 이벤트로 알림·조기중단을 트리거한다. Profiler(A)는 자원 병목 분석, Model Monitor(B)는 배포 후 추론 모니터링, Clarify(D)는 편향·설명용이다.
+해설: Debugger는 vanishing_gradient·overfit·loss_not_decreasing 등 내장 규칙으로 학습 품질 이상을 자동 탐지하고 CloudWatch 이벤트로 알림·조기중단을 트리거한다. Profiler(A)는 자원 병목 분석, Model Monitor(B)는 배포 후 추론 모니터링, Clarify(D)는 편향·설명용이다. 참고로 Debugger는 현재 신규 고객이 사용할 수 없으며, 시험 문항은 이를 전제로 하지 않을 수 있다.
 
 ---
 

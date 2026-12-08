@@ -93,7 +93,7 @@ SDK retry 결정은 HTTP 상태 코드와 에러 코드로 갈린다. (1) 5xx, 4
 
 ## SigV4: 모든 API 호출의 서명
 
-AWS API 호출은 거의 모두 SigV4 서명을 거친다(예외: presigned URL의 query string 서명, IoT의 MQTT 등). SigV4가 어떻게 동작하는지 모르면 "왜 timestamp가 15분 이상 빗나가면 403이 나오는지", "왜 presigned URL이 5분만 유효한지" 같은 디버깅이 안 된다.
+AWS API 호출은 거의 모두 SigV4 서명을 거친다(예외: 서명 없는 익명 요청, X.509 인증서를 쓰는 IoT MQTT 등. presigned URL은 예외가 아니라 서명을 query string에 담은 SigV4다). SigV4가 어떻게 동작하는지 모르면 "왜 timestamp가 15분 이상 빗나가면 403이 나오는지", "왜 presigned URL이 5분만 유효한지" 같은 디버깅이 안 된다.
 
 ```
 SigV4 서명 단계:
@@ -122,7 +122,7 @@ SigV4 서명 단계:
 
 SigV4의 4단계 키 유도 체이닝은 보안 측면에서 의도된 설계다. **kDate**, **kRegion** 등을 분리하면 SecretAccessKey 노출 없이 "이 날짜·이 리전·이 서비스에만 유효한" 중간 키를 만들어 쓸 수 있다. 외부 서비스(예: CloudFront → Lambda@Edge)에 일부 권한만 위임할 때 이 derived key를 전달하는 패턴이 가능. timestamp 15분 skew 제한은 replay attack 방지 — 공격자가 패킷을 가로채도 15분 후엔 못 쓴다. NTP로 클라이언트 시계가 어긋나면 흔히 보는 `SignatureDoesNotMatch` 에러의 원인이다.
 
-2024년 후반 AWS는 **SigV4a**(Signature Version 4 Asymmetric)을 출시했다. ECDSA 기반 비대칭 서명으로, 같은 서명이 여러 리전 endpoint에 동시에 유효하다. **Multi-Region Access Point**(S3)나 cross-region 트래픽에서 매 리전마다 서명을 다시 만들지 않고 한 번에 처리할 수 있게 한다. SigV4가 HMAC 대칭키 기반이라 리전마다 다른 서명을 만들어야 했던 한계를 ECDSA로 풀었다.
+AWS는 2021년 S3 Multi-Region Access Points를 내놓으면서 **SigV4a**(Signature Version 4 Asymmetric)를 도입했다. ECDSA 기반 비대칭 서명으로, 같은 서명이 여러 리전 endpoint에 동시에 유효하다. **Multi-Region Access Point**(S3)나 cross-region 트래픽에서 매 리전마다 서명을 다시 만들지 않고 한 번에 처리할 수 있게 한다. SigV4가 HMAC 대칭키 기반이라 리전마다 다른 서명을 만들어야 했던 한계를 ECDSA로 풀었다.
 
 ## Presigned URL: 임시 권한을 URL로 패키징
 

@@ -35,6 +35,8 @@
 
 ## Weak Point 2: Port Number Roundup
 
+![The service, daemon, port and config file set in one table](/diagrams/en/linux-master-1-w14-service-set.svg)
+
 - The port memorization table is the heart of this subject. Memorize it in full.
 
 | Service | Port | Protocol |

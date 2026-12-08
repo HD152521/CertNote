@@ -95,6 +95,8 @@ Apache는 root 권한으로 시작해 80번 포트(1024 미만은 root만 바인
 
 ## 가상 호스트 — 한 서버에서 여러 사이트
 
+![같은 IP와 포트로 온 요청을 Host 헤더와 ServerName 비교로 사이트별 DocumentRoot에 연결한다](/diagrams/linux-master-1-w9-name-vhost.svg)
+
 - 물리 서버 한 대로 `site-a.com`과 `site-b.com`을 동시에 서비스하려면 **가상 호스트**를 쓴다. 방식은 두 가지다.
 
 | 방식 | 구분 기준 | IP 필요량 | 용도 |

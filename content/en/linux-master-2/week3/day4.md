@@ -20,6 +20,8 @@
 
 ### Reading One Line of /etc/passwd
 
+![The seven fields of an /etc/passwd line and the link to /etc/shadow](/diagrams/en/linux-master-2-w3-passwd-fields.svg)
+
 ```text
    user:x:1000:1000:Test User:/home/user:/bin/bash
      │  │  │    │       │          │          │

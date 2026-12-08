@@ -108,7 +108,7 @@ The reason DNS Firewall is more robust blocking at the **name** stage rather tha
    Policy across all layers: Firewall Manager (Org-level bulk, automatic deployment)
 ```
 
-![Edge security full stack: DNS Firewall, WAF, Shield and Network Firewall protect each hop from Route 53 to the VPC, and Firewall Manager deploys the policies organization-wide](/diagrams/sap-c02-w11-edge-security-fullstack.svg)
+![Edge security full stack: DNS Firewall, WAF, Shield and Network Firewall protect each hop from Route 53 to the VPC, and Firewall Manager deploys the policies organization-wide](/diagrams/en/sap-c02-w11-edge-security-fullstack.svg)
 
 ## Wrapping Up
 

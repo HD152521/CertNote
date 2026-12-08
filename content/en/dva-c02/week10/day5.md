@@ -60,7 +60,7 @@ Exams test nuance. Here's one week's traps consolidated.
      +-- Logs ──────────→ [CloudWatch Logs] ──→ [Logs Insights / Subscription Filter]
 ```
 
-![How four signals (API calls, traces, metrics, logs) flow through CloudTrail, X-Ray and CloudWatch into alarms and event-driven responses](/diagrams/dva-c02-w10-signal-flow.svg)
+![How four signals (API calls, traces, metrics, logs) flow through CloudTrail, X-Ray and CloudWatch into alarms and event-driven responses](/diagrams/en/dva-c02-w10-signal-flow.svg)
 
 Critical: arrow *direction*. CloudTrail, X-Ray, CloudWatch *receive* signals from application. EventBridge and Alarm *loop back* to respond automatically. Observation and response cycle is monitoring's essence.
 

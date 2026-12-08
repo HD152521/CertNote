@@ -12,7 +12,7 @@ SAM Template의 첫 줄 `Transform: AWS::Serverless-2016-10-31`이 모든 마법
 
 왜 새 IaC 도구를 만들지 않고 매크로로 했을까. 답은 **운영 자산 재활용**이다. CloudFormation은 이미 Drift Detection, StackSets, Change Set, Rollback 같은 13년 묵은 엔터프라이즈 기능을 갖추고 있다. SAM이 별도 엔진이었다면 이 모든 걸 처음부터 다시 만들어야 했을 것이다. 매크로 방식 덕분에 SAM 사용자는 자동으로 CloudFormation의 모든 거버넌스 도구(IAM, Service Catalog, Config Rule)와 호환된다.
 
-> Transform 매크로의 내부 동작은 `aws cloudformation create-change-set --change-set-type CREATE --include-nested-stacks` 시점에 트리거된다. 매크로 Lambda는 원본 템플릿(JSON)을 받아 새 템플릿을 return하고, CFN 서비스는 그 결과를 가지고 ChangeSet을 계산한다. 즉 **`sam deploy`는 결국 `aws cloudformation deploy`의 wrapper**다. 차이는 SAM CLI가 `sam build`로 코드를 빌드하고 S3에 업로드한 후 `CodeUri`를 S3 URI로 치환해주는 단계가 있다는 것뿐이다. CloudFormation 콘솔에서 SAM 스택을 열어보면 "Processed template" 탭에 풀려진 진짜 템플릿이 보인다.
+> Transform 매크로의 내부 동작은 `aws cloudformation create-change-set --change-set-type CREATE --include-nested-stacks` 시점에 트리거된다. 매크로 Lambda는 원본 템플릿(JSON)을 받아 새 템플릿을 return하고, CFN 서비스는 그 결과를 가지고 ChangeSet을 계산한다. 즉 **`sam deploy`는 결국 `aws cloudformation deploy`의 wrapper**다. 차이는 SAM CLI가 `sam build`로 코드를 빌드하고, `sam deploy`(또는 `sam package`)가 산출물을 S3에 업로드한 후 `CodeUri`를 S3 URI로 치환해주는 단계가 있다는 것뿐이다. CloudFormation 콘솔에서 SAM 스택을 열어보면 "Processed template" 탭에 풀려진 진짜 템플릿이 보인다.
 
 > 매크로 패턴은 Lisp의 hygienic macro(Kohlbecker, 1986)나 Scheme의 syntax-rules와 동일한 메타프로그래밍 모델이다. 도메인 특화 언어(DSL)를 호스트 언어(CFN) 위에 얹는 전형적인 "embedded DSL" 접근. 같은 패턴이 Terraform의 모듈, Pulumi의 component resource, Kubernetes의 CRD + Operator에서도 보인다. 공통 원칙은 **사용자가 의도를 선언하면 기계가 저수준 리소스로 풀어준다**는 declarative programming 철학.
 

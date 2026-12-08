@@ -143,6 +143,8 @@ setsebool -P httpd_can_network_connect on    # -P = permanent
 
 ## rsyslog: Classifying Logs by facility.priority
 
+![facility.priority records that level and above, = records only that level, none excludes the facility](/diagrams/en/linux-master-1-w13-syslog-priority.svg)
+
 - `/etc/rsyslog.conf` (or `/etc/rsyslog.d/*.conf`) distributes logs.
 - The format is `facility.priority  destination`.
 
@@ -196,7 +198,7 @@ The setting that gathers security authentication logs into `/var/log/secure` is 
     missingok               # No error if the file is missing
     notifempty              # Do not rotate if empty
     create 0640 root root   # Permissions and owner of the new log file
-    size 100M               # (Optional) rotate by size
+    maxsize 100M            # (Optional) rotate early once over 100M
     postrotate              # Command to run after rotation
         systemctl reload rsyslog > /dev/null 2>&1 || true
     endscript
@@ -208,7 +210,8 @@ The setting that gathers security authentication logs into `/var/log/secure` is 
 | `daily`/`weekly`/`monthly` | Rotation interval |
 | `rotate N` | Number of generations to keep |
 | `compress` | gzip compression |
-| `size` | Rotate by size |
+| `size` | Rotate by size only (exclusive with the interval directives; the one written last wins) |
+| `maxsize` / `minsize` | Rotate early when over the size / rotate on schedule only if over the size |
 | `create` | Permissions and owner of the new file |
 | `postrotate`...`endscript` | Command after rotation |
 

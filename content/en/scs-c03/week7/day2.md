@@ -233,7 +233,7 @@ The default behavior of a Config rule is to evaluate **resources that already ex
 
 Proactive evaluation is **not supported by every rule.** And passing proactive evaluation does not automatically exempt a resource from detective evaluation. They are separate controls that apply the same criteria at different points in time, and a resource created directly in the console, bypassing the pipeline, never goes through proactive evaluation. So the judgment "we introduced proactive evaluation, so we can turn off the detective rules" is always wrong: the moment a bypass route exists, a control becomes a supplementary measure.
 
-![The four Config rule evaluation results (INSUFFICIENT_DATA is a blind spot) and when proactive versus detective evaluation happens](/diagrams/scs-c03-w7-config-evaluation-results.svg)
+![The four Config rule evaluation results (INSUFFICIENT_DATA is a blind spot) and when proactive versus detective evaluation happens](/diagrams/en/scs-c03-w7-config-evaluation-results.svg)
 
 ### Working with Rules: CLI
 
@@ -369,7 +369,7 @@ RemediationConfiguration:
 
 With `Automatic: true`, remediation runs immediately when a violation is detected (if manual, it is triggered by a button in the console). The IAM role for remediation (`AutomationAssumeRole`) must have the actual permission to make the fix.
 
-![A resource change is recorded as a Configuration Item, the Config Rule evaluates it, and a NON_COMPLIANT result triggers SSM Automation to fix the resource — the fix itself creates a new CI, closing the loop](/diagrams/scs-c03-w7-config-remediation-flow.svg)
+![A resource change is recorded as a Configuration Item, the Config Rule evaluates it, and a NON_COMPLIANT result triggers SSM Automation to fix the resource — the fix itself creates a new CI, closing the loop](/diagrams/en/scs-c03-w7-config-remediation-flow.svg)
 
 Auto-remediation is powerful, but it can cause *loops* or *service outages*. For example, if it automatically closes a 0.0.0.0/0 rule that is operationally necessary, an outage occurs. Also, when remediation changes a resource, a new CI is created and the rule is evaluated again, so a poor design runs a change → evaluate → remediate loop. In production it is safer to first validate with manual remediation or alerts only and then automate.
 

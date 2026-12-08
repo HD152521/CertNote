@@ -27,7 +27,7 @@ This birth story fixes each service's character: Parameter Store is "lightweight
 
 Secrets Manager's core value is auto-rotation. But changing a password has a subtle trap — the moment you change it, application instances still holding the old one may all hit auth failure. This problem splits rotation into two strategies.
 
-![Single-user rotation changes one user's password and can fail briefly at the switch; alternating-users rotation swaps between two users and keeps the old one valid for a while, so downtime is almost zero](/diagrams/dva-c02-w9-rotation-strategies.svg)
+![Single-user rotation changes one user's password and can fail briefly at the switch; alternating-users rotation swaps between two users and keeps the old one valid for a while, so downtime is almost zero](/diagrams/en/dva-c02-w9-rotation-strategies.svg)
 
 | Strategy | Behavior | Downtime |
 |------|------|----------|

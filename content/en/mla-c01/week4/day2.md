@@ -85,7 +85,7 @@ What is the data?
     └─ A class for every pixel                        → Semantic Segmentation
 ```
 
-![A decision tree that picks a built-in algorithm such as XGBoost, Linear Learner, K-Means, DeepAR, BlazingText or Image Classification by data type, labels and goal.](/diagrams/mla-c01-w4-algorithm-tree.svg)
+![A decision tree that picks a built-in algorithm such as XGBoost, Linear Learner, K-Means, DeepAR, BlazingText or Image Classification by data type, labels and goal.](/diagrams/en/mla-c01-w4-algorithm-tree.svg)
 
 ## XGBoost and Linear Learner
 

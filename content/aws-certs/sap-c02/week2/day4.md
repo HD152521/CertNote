@@ -18,7 +18,7 @@
 
 SSO는 1990년대 SAML(Security Assertion Markup Language)에서 시작했다. SAML 2.0은 2005년 OASIS 표준, XML 기반 어셔션을 교환해 한 번의 로그인으로 여러 서비스 접근. 2010년대에 OIDC(OpenID Connect, JWT 기반)와 OAuth 2.0이 모바일·SPA 친화적이라 부상. IDC는 SAML 2.0과 OIDC를 모두 지원해 양쪽 IdP 생태계와 호환된다. SCIM(RFC 7644, 2015)은 사용자·그룹 자동 동기화 표준으로, IDC가 외부 IdP에서 사용자 변경을 자동 반영하는 메커니즘.
 
-IDC는 이전 AWS SSO 시절에 **AWS Managed Microsoft AD**의 일부 기능을 사용했지만, 2022 rebrand 이후 별도 백엔드로 분리됐다. 내부적으로는 (1) Cognito User Pool 변형, (2) STS AssumeRole API의 wrapper, (3) Permission Set 추상화 레이어로 동작. Permission Set이 부착되면 백엔드에서 각 멤버 계정에 `AWSReservedSSO_<PermissionSet>_<random>` IAM Role을 자동 생성하고, 사용자가 SSO 포털에서 계정 선택 시 그 Role을 AssumeRole한다.
+IDC는 이전 AWS SSO 시절에 **AWS Managed Microsoft AD**의 일부 기능을 사용했지만, 2022 rebrand 이후 별도 백엔드로 분리됐다. 계정 접근은 Permission Set 추상화와 STS 임시 자격증명으로 동작한다. Permission Set이 부착되면 백엔드에서 각 멤버 계정에 `AWSReservedSSO_<PermissionSet>_<random>` IAM Role을 자동 생성하고, 이 Role의 신뢰 정책은 IDC가 만든 SAML 공급자를 신뢰하며, 사용자가 SSO 포털에서 계정을 선택하면 SAML 페더레이션으로 그 Role의 임시 자격증명이 발급된다(직접 `sts:AssumeRole`을 호출하는 방식이 아니다).
 
 ## 핵심 구성 요소
 
@@ -70,13 +70,13 @@ Okta 사용자 (developers 그룹)
 IDC 포털 (https://d-xxxx.awsapps.com/start)
    │
    ▼  계정 + Permission Set 선택
-sts:AssumeRole (자동) → 해당 계정의 IAM Role
+SAML 페더레이션 (자동) → 해당 계정 IAM Role의 임시 자격증명
    │
    ▼
-콘솔 또는 CLI 사용 (세션 만료 시 자동 갱신)
+콘솔 또는 CLI 사용 (CLI v2 SSO 프로파일은 포털 세션이 유효한 동안 자격증명 자동 갱신)
 ```
 
-![Okta 사용자가 IDC 포털에서 계정과 Permission Set을 고르면 sts:AssumeRole이 자동 실행되어 콘솔·CLI로 들어가는 흐름](/diagrams/sap-c02-w2-idc-user-account-flow.svg)
+![Okta 사용자가 IDC 포털에서 계정과 Permission Set을 고르면 해당 계정 Role의 임시 자격증명이 자동 발급되어 콘솔·CLI로 들어가는 흐름](/diagrams/sap-c02-w2-idc-user-account-flow.svg)
 
 ## 외부 IdP 통합
 
@@ -150,7 +150,7 @@ ABAC(Attribute-Based Access Control)은 NIST SP 800-162 (2014)에서 형식화�
 |---|-----|---------|
 | 대상 | **직원·관리자** (콘솔·CLI) | **고객 사용자** (앱 회원가입) |
 | 사용처 | 멀티 계정 SSO | 소셜 로그인, 앱 인증 |
-| 인증 흐름 | SAML/OIDC + STS AssumeRole | OAuth 2.0 + JWT |
+| 인증 흐름 | SAML 2.0 페더레이션 + STS 임시 자격증명 | OAuth 2.0 + JWT |
 | 가격 | 무료 | 사용자당 월 $0.0055 |
 | 핵심 기능 | Permission Set, 다중 AWS 계정 | User Pool, Identity Pool, Social Login |
 
@@ -412,7 +412,7 @@ C) Resource Policy 갱신
 D) SCP 생성
 
 **정답: B**
-해설: IDC가 백엔드에서 IAM Role을 자동 만든다. 사용자가 SSO 포털에서 계정 선택 시 그 Role을 AssumeRole. Role 이름은 `AWSReservedSSO_<PermissionSet>_<random>` 형식.
+해설: IDC가 백엔드에서 IAM Role을 자동 만든다. 사용자가 SSO 포털에서 계정을 선택하면 그 Role의 임시 자격증명을 받는다. Role 이름은 `AWSReservedSSO_<PermissionSet>_<random>` 형식.
 
 ---
 

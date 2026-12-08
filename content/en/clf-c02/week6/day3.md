@@ -53,7 +53,7 @@ If you read an exam question from the beginning in order, you get dragged around
       └────── If the answer doesn't narrow down, go back up ────┘
 ```
 
-![The four reading steps: question, qualifiers, signal words, option elimination; go back to the top if not narrowed](/diagrams/clf-c02-w6-question-4steps.svg)
+![The four reading steps: question, qualifiers, signal words, option elimination; go back to the top if not narrowed](/diagrams/en/clf-c02-w6-question-4steps.svg)
 
 > ⚠️ **Pitfall**: People get questions wrong not because they don't know the material but because they **read the question backwards**. In a negative question such as "Which of the following is NOT AWS's responsibility?", you can read the passage closely, miss the final "NOT", and pick a wrong answer instead of the right one. When you see a negative or superlative word, build the habit of reading it once more aloud in your head.
 

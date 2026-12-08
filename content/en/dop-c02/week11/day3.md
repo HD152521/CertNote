@@ -58,7 +58,7 @@ ADOT's heart is the **Collector**. Its structure is a simple yet powerful three-
 
 These three are assembled in `service.pipelines` by signal (traces/metrics/logs). The same data can **fan-out to multiple exporters simultaneously** — the example above sends traces to both X-Ray and Jaeger (essential when running both tools during migration).
 
-![A Receiver accepts OTLP/Prometheus/Zipkin and more, a Processor transforms it (batch/filter/tail_sampling), and the result can fan out to several Exporters at once — X-Ray, CloudWatch, Jaeger, and more](/diagrams/dop-c02-w11-otel-collector-pipeline.svg)
+![A Receiver accepts OTLP/Prometheus/Zipkin and more, a Processor transforms it (batch/filter/tail_sampling), and the result can fan out to several Exporters at once — X-Ray, CloudWatch, Jaeger, and more](/diagrams/en/dop-c02-w11-otel-collector-pipeline.svg)
 
 > 🔍 **Going deeper**: The Collector's receiver-processor-exporter pipeline is not a new invention but the telemetry version of **ETL (Extract-Transform-Load)** or **pipes-and-filters architecture**. Unix pipelines (`cat | grep | sort`), Logstash's input-filter-output, Fluentd's source-filter-match, Kafka Connect's source-transform-sink all use the same structure. The key advantage is **composability** — each stage is independent, so changing a receiver or inserting a processor doesn't affect the rest. You can add an `attributes` processor to the processor chain to mask PII, or `filter` to drop health-check traces, or `tail_sampling` to keep only error traces, all independent of the backend. Think of Collector as "Logstash for telemetry" and its role becomes clear.
 

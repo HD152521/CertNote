@@ -35,11 +35,10 @@ aws codebuild update-project \
   --name myproj \
   --cache type=S3,location=my-build-cache-bucket/prefix
   
-# Local 캐시 + S3 조합
+# Local 캐시로 전환 (프로젝트의 캐시 type은 하나뿐 — S3와 LOCAL을 함께 지정할 수 없다)
 aws codebuild update-project \
   --name myproj \
-  --cache type=LOCAL,modes=LOCAL_CUSTOM_CACHE,LOCAL_SOURCE_CACHE \
-  --no-cache-modes  # 초기화
+  --cache '{"type":"LOCAL","modes":["LOCAL_CUSTOM_CACHE","LOCAL_SOURCE_CACHE"]}'
 ```
 
 > ⚠️ **함정**: `node_modules/**/*`를 S3 캐시에 넣으면 처음에는 빠르게 느껴지지만, `node_modules`가 100MB를 넘으면 S3 업로드·다운로드 시간이 npm install 시간보다 길어질 수 있다. 실제로 캐시 적용 후 오히려 느려지는 팀이 있다. 측정 없이 캐시를 넣으면 안 된다. CloudWatch의 `BuildDuration`, `DownloadSourceDuration`을 before/after로 비교해야 한다.

@@ -33,7 +33,7 @@ In traditional software, once you write the code, the behavior is determined. In
                                                  Retraining trigger
 ```
 
-![The ML lifecycle loops from data to training, evaluation, deployment and monitoring, and drift detection sends it back to the data step; each step maps to AWS services.](/diagrams/mla-c01-w1-ml-lifecycle.svg)
+![The ML lifecycle loops from data to training, evaluation, deployment and monitoring, and drift detection sends it back to the data step; each step maps to AWS services.](/diagrams/en/mla-c01-w1-ml-lifecycle.svg)
 
 The key is that this is a **loop, not a line**. When drift is caught at step 5, you go back to step 1. As "data" and "models" were added to the CI/CD that software engineers are familiar with, the field called MLOps was born.
 

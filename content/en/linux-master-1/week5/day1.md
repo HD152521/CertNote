@@ -74,6 +74,8 @@ ls -li c.txt          # Separate inode, shows '->'
 
 ## Journaling — How the Filesystem Survives a Power Failure
 
+![Order of data write, metadata journaling, commit and checkpoint in ordered mode](/diagrams/en/linux-master-1-w5-journal-ordered.svg)
+
 - Filesystems up to ext2 could **lose consistency** after a sudden power failure or crash.
 - Example: "If the power goes out right after a block is allocated for a new file but just before that block is linked to the inode", you get a ghost block that is occupied but pointed to by nobody.
 - To catch this at boot, `fsck` had to **scan the entire disk**, which took tens of minutes to hours on large disks.

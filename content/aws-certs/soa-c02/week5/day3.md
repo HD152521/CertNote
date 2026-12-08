@@ -421,7 +421,7 @@ C) Approved Patches에 모든 Critical 패치를 수동으로 추가한다
 D) AWS 기본 베이스라인이 이 정책을 자동으로 처리한다
 
 **정답: B**
-해설: CLASSIFICATION과 SEVERITY를 함께 지정해야 한다. CLASSIFICATION=Security는 보안 관련 패치만 대상으로 하고, SEVERITY=Critical은 그 중 Critical만 선택한다. ApproveAfterDays=7은 공개 후 7일이 지난 패치를 자동 승인한다. AWS 기본 베이스라인(D)은 7일이 아닌 패치마다 다른 대기 기간을 사용하며, Important는 포함하지 않는다.
+해설: CLASSIFICATION과 SEVERITY를 함께 지정해야 한다. CLASSIFICATION=Security는 보안 관련 패치만 대상으로 하고, SEVERITY=Critical은 그 중 Critical만 선택한다. ApproveAfterDays=7은 공개 후 7일이 지난 패치를 자동 승인한다. AWS 기본 베이스라인(D)은 승인 규칙과 대기 기간이 OS마다 다르고 Important까지 승인하는 경우가 많으며 수정할 수도 없어, 이 요구사항을 보장하지 못한다.
 
 ---
 

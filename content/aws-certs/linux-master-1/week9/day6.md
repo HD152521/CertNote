@@ -223,6 +223,8 @@ mysql -u root -p < /backup/all.sql               # --all-databases 덤프는 DB�
 
 ## 로그와 문제 해결
 
+![원격 접속은 데몬, 방화벽 3306, bind-address를 지나 계정(user@host)과 권한을 통과해야 한다. 앞 구간 실패는 Can't connect, 계정 구간 실패는 Access denied 다](/diagrams/linux-master-1-w9-remote-db-gates.svg)
+
 - DB가 안 뜨거나 접속이 안 될 때는 **에러 로그부터** 본다.
 - 경로는 배포판·패키지마다 다르므로 **설정값을 직접 확인**하는 편이 확실하다.
 
@@ -301,7 +303,7 @@ mysql -u root -p webdb -e "SELECT * FROM members;"
 - 4번의 **"백업 → DROP → 복구"**를 한 번이라도 손으로 해 보면 단일 덤프에 `CREATE DATABASE`가 없다는 사실이 몸에 남는다.
 - 이 감각이 실기 작업형에서 그대로 점수가 된다.
 
-다음 시간에는 이번 주의 서비스들(DNS, DHCP·NTP, Apache, Nginx, DB)을 묶어 종합 복습으로 마무리한다.
+이것으로 이번 주의 네트워크 서비스(DNS, DHCP·NTP, Apache, Nginx, DB)를 마친다. 다음 10주차는 메일 서비스(MTA·MDA·MUA, SMTP·POP3·IMAP)부터 시작한다.
 
 ## 📖 용어
 

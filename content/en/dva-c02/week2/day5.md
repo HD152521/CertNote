@@ -8,10 +8,10 @@ Today we tie every Week 2 concept into one production-grade architecture, then w
 
 Assume we're building a classic 3-tier web service on EC2. The shape is user → CloudFront → ALB → ASG(EC2) → RDS Multi-AZ + ElastiCache. Let's locate each Week 2 concept within this structure.
 
-![The Week 2 system as a whole: Route 53, CloudFront, ALB, an ASG across AZs, RDS Multi-AZ and ElastiCache](/diagrams/dva-c02-w2-system-overview.svg)
+![The Week 2 system as a whole: Route 53, CloudFront, ALB, an ASG across AZs, RDS Multi-AZ and ElastiCache](/diagrams/en/dva-c02-w2-system-overview.svg)
 
 ```
-                          [Route 53 (DNS, alias to ALB)]
+                          [Route 53 (DNS, alias to CloudFront)]
                                        │
                                        ▼
                           [CloudFront (edge cache + WAF)]
@@ -56,8 +56,8 @@ Assume we're building a classic 3-tier web service on EC2. The shape is user →
 Let's trace how each Week 2 concept works inside this architecture.
 
 **Starting point - a user requests https://app.example.com**
-1. Route 53 receives the DNS query and answers with the ALB's alias record
-2. The ALB presents the `app.example.com` certificate via SNI (issued by ACM, auto-renewed)
+1. Route 53 answers the DNS query with an alias record pointing to the CloudFront distribution; CloudFront terminates TLS at the edge and forwards cache misses to the ALB
+2. On CloudFront's HTTPS connection, the ALB presents the `app.example.com` certificate via SNI (issued by ACM, auto-renewed)
 3. The ALB listener rule decides web-tg or api-tg by path-pattern
 4. The ALB forwards to one of the healthy targets. With cross-zone ON, it spreads evenly across AZs
 5. The ALB SG's outbound matches web-sg's inbound 443

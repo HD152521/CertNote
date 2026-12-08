@@ -44,7 +44,7 @@ Aurora Global Database의 비동기 복제는 **WAL(Write-Ahead Logging)** 기�
 
 ### R53 ARC SafetyRule: 자동 페일오버의 안전장치
 
-자동 Failover는 빠르지만 위험하다. "DB Replication Lag이 클 때 자동 Failover가 발동하면 5분치 데이터가 날아간다"는 시나리오가 실제 사고다. R53 ARC는 수동 전환 + SafetyRule로 이를 방지한다.
+자동 Failover는 빠르지만 위험하다. "DB Replication Lag이 클 때 자동 Failover가 발동하면 5분치 데이터가 날아간다"는 시나리오가 대표적인 위험이다. R53 ARC는 수동 전환 + SafetyRule로 이를 방지한다.
 
 ```
 R53 ARC SafetyRule 예시:
@@ -63,8 +63,6 @@ GATING RULE: "replication-healthy" Routing Control이 ON이어야만
 SafetyRule은 **Gating Rule** + **Assertion Rule** 두 종류다:
 - Assertion Rule: 하나의 Routing Control 집합이 항상 특정 수량 조건(예: 최소 1개 ON)을 만족하도록 보장
 - Gating Rule: 게이트 역할의 Routing Control이 ON일 때만 대상 Routing Control들을 켤 수 있게 허용(선제 조건)
-
-Amazon 내부 시스템에서 나온 설계 원칙. 2019년 Amazon Shopping Cart 서비스가 자동 Failover로 인해 Secondary에 데이터 불일치가 발생했다. 이후 Amazon은 "DB Lag을 인간이 확인하고 안전 시 수동 전환"하는 원칙을 도입했고, 이것이 R53 ARC의 설계 철학이 됐다. ARC는 "자동화가 항상 옳지 않다"는 교훈의 산물이다.
 
 ## CloudFront + Global Accelerator 선택 공식
 
@@ -94,11 +92,13 @@ Amazon 내부 시스템에서 나온 설계 원칙. 2019년 Amazon Shopping Cart
 ![UDP·고정 IP·DNS 캐시 우회는 Global Accelerator, 캐싱·WAF·서명 URL은 CloudFront, 단순 HTTP는 Route 53로 가르는 선택 그림](/diagrams/sap-c02-w5-cloudfront-vs-ga-selection.svg)
 
 **비용 비교 (월 100GB 트래픽 기준)**:
-- Route 53 LBR: 쿼리당 $0.0000004 → 100만 쿼리 = $0.40
+- Route 53 LBR: 100만 쿼리당 $0.60 (일반 쿼리는 $0.40, AWS 리소스를 가리키는 Alias 쿼리는 무료)
 - CloudFront: Data Transfer Out $0.085/GB × 100GB = $8.50 (캐시 없으면 Origin 요금 추가)
 - AGA: 고정 $18/월 + $0.015~0.035/GB × 100GB = $20~$21.50
 
 소량 트래픽에서 AGA 고정비 $18이 부담될 수 있지만, 고정 IP와 패킷 레벨 전환이 필요하면 선택의 여지가 없다.
+
+> ⚠️ **참고**: CloudFront도 Anycast 고정 IP 목록(Anycast static IPs)을 요청해 배포에 연결할 수 있다. HTTP(S) 콘텐츠에서 허용 목록용 고정 IP만 필요하다면 이것도 선택지다. UDP·임의 TCP는 여전히 AGA의 영역이다.
 
 > 🔍 **더 깊이**: CloudFront + AGA 조합 패턴. **AGA의 엔드포인트는 ALB·NLB·EC2·EIP뿐이라 CloudFront 배포를 AGA 뒤에 둘 수 없다**(AGA → CloudFront로 트래픽을 포워딩하는 구성은 불가능하다). 고정 IP(AGA)와 HTTP 캐싱(CloudFront)이 둘 다 필요하면, 같은 ALB를 **두 개의 병렬 입구**로 쓴다 — 기업 고객처럼 고정 IP 화이트리스트가 필요한 트래픽은 AGA를 거쳐 그 ALB로, 일반 공개 웹 트래픽은 CloudFront(오리진이 같은 ALB)를 거쳐 캐싱·WAF·Lambda@Edge를 받는다. 즉 AGA와 CloudFront는 같은 오리진을 공유하는 두 갈래 경로이지, 한쪽이 다른 쪽의 앞단이 되는 구조가 아니다.
 
@@ -206,12 +206,12 @@ RTO ~0, 동시 서빙?
 **문제 1.** 한 글로벌 핀테크 회사가 us-east-1(Primary)과 ap-northeast-2(Secondary)로 Aurora Global Database를 운영한다. 장애 시 데이터 손실을 5초 이내로 제한해야 한다. 운영팀이 DB Replication Lag을 모니터링하다가 Lag이 급증하면 자동 페일오버를 막고 싶다. 어떤 구성이 가장 적합한가?
 
 A) Route 53 Failover Health Check (자동 전환)
-B) R53 ARC Safety Rule로 AuroraGlobalDBReplicationLag > 5초이면 페일오버 금지 + 수동 Routing Control
+B) CloudWatch 알람(AuroraGlobalDBReplicationLag > 5초) → Lambda가 게이트용 Routing Control을 OFF → R53 ARC Gating Rule로 페일오버 차단 + 수동 Routing Control
 C) CloudWatch Alarm → Lambda → Route 53 레코드 자동 변경
 D) DynamoDB Global Tables로 DB 교체
 
 **정답: B**
-해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. SafetyRule의 Assertion Control로 Lag 조건을 설정하고, 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(A, C)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. D는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
+해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. ARC SafetyRule은 CloudWatch 지표를 직접 평가하지 못하므로, 알람 → Lambda로 게이트용 Routing Control을 끄고 Gating Rule이 그 상태를 참조하게 한다. 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(A, C)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. D는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
 
 ---
 
@@ -259,7 +259,7 @@ C) 예. Aurora Storage Layer 특성상 항상 1초 미만의 데이터 손실(RP
 D) 전환 자체가 진행 중 트랜잭션 충돌로 실패해, Secondary를 수동 promote한 뒤 재시도해야 한다
 
 **정답: B**
-해설: Aurora Global Database의 Managed Planned Failover는 Aurora가 Secondary를 Primary와 완전히 동기화한 후 Primary를 강등하고 Secondary를 승격한다. RPO = 0, 데이터 손실 없음. 반면 Unplanned Failover(재해 상황, Primary 갑자기 죽음)는 Replication Lag만큼 데이터 손실이 발생할 수 있다. 이 차이가 시험에서 자주 출제된다.
+해설: Aurora Global Database의 Managed Planned Failover는 Aurora가 Secondary를 Primary와 완전히 동기화한 후 Primary를 강등하고 Secondary를 승격한다. RPO = 0, 데이터 손실 없음. 반면 Unplanned Failover(재해 상황, Primary 갑자기 죽음)는 Replication Lag만큼 데이터 손실이 발생할 수 있다. 이 차이가 시험에서 자주 출제된다. (현재 AWS 명칭은 계획된 전환이 Switchover다.)
 
 ---
 

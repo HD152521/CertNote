@@ -188,6 +188,8 @@ The nice value and the actual scheduling priority (PRI) seem to go in opposite d
 
 ## Performance Analysis — Which Resource Is the Bottleneck?
 
+![Indicators that separate CPU, I/O and memory bottlenecks when load is high](/diagrams/en/linux-master-1-w6-bottleneck-tree.svg)
+
 - `top` tells you "who is eating the CPU right now", but it **cannot answer "what happened at 3 a.m. last night?"**
 - Real-time observation and **collecting historical data** use different tools.
 

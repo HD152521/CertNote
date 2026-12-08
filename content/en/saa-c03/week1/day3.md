@@ -36,7 +36,7 @@ The expiry defaults to 1 hour, and each Role can set `MaxSessionDuration` betwee
 
 Two kinds of policy attach to a Role: the **Permissions Policy** (what this Role can do) and the **Trust Policy** (who can borrow this Role). The Trust Policy is effectively the Role's Resource Policy.
 
-![To borrow a role, both the caller's IAM policy and the role's Trust Policy must allow sts:AssumeRole; STS then issues temporary credentials and the role's permissions policy limits what they can do.](/diagrams/saa-c03-w1-sts-assume-role.svg)
+![To borrow a role across accounts, both the caller's IAM policy and the role's Trust Policy must allow sts:AssumeRole (within one account, a Trust Policy that names the caller directly is enough); STS then issues temporary credentials and the role's permissions policy limits what they can do.](/diagrams/en/saa-c03-w1-sts-assume-role.svg)
 
 ```json
 {
@@ -107,7 +107,7 @@ The scenario where this is needed is clear: you want to give developers the free
 
 Effective permissions = the intersection of the above ceilings (Identity · Boundary · SCP · RCP · Session), with explicit Deny winning anywhere. Mathematically it's a structure like `Effective = IdentityPolicy ∩ Boundary ∩ SCP ∩ RCP ∩ SessionPolicy`, with `Deny`-first short-circuit evaluation layered on top. SCP, RCP, the permissions boundary, and the session policy don't "grant" anything — they only narrow the scope that an identity-based or resource-based policy already granted.
 
-![Each layer (Identity Policy, Permissions Boundary, SCP, Session Policy) can only shrink the scope, and only what survives every layer becomes the effective permission](/diagrams/saa-c03-w1-boundary-intersection.svg)
+![Each layer (Identity Policy, Permissions Boundary, SCP, Session Policy) can only shrink the scope, and only what survives every layer becomes the effective permission](/diagrams/en/saa-c03-w1-boundary-intersection.svg)
 
 > ⚠️ **Pitfall**: A Permissions Boundary does not "grant" permissions. It only sets the ceiling. If the Identity Policy didn't grant `s3:GetObject`, even a Boundary of `s3:*` won't enable Get. On the exam, answer choices like "attaching a Boundary activated some permission" appear frequently as traps. One more: a Boundary attaches only to IAM Principals, never to Resources. Resource-side ceilings must be handled with SCPs or Resource Policies.
 
@@ -211,7 +211,7 @@ The key point is that the repo and branch are embedded in the `sub` claim. Even 
       Found no explicit Allow → DENY (default, implicit deny)
 ```
 
-![A request must clear explicit Deny, the SCP, identity-based and resource-based policies, the permissions boundary and the session policy in turn to be allowed, and a missing Allow at any gate is an implicit Deny](/diagrams/saa-c03-w1-policy-eval-flow.svg)
+![A request must clear explicit Deny, the SCP, identity-based and resource-based policies, the permissions boundary and the session policy in turn to be allowed, and a missing Allow at any gate is an implicit Deny](/diagrams/en/saa-c03-w1-policy-eval-flow.svg)
 
 > 🔍 **Going deeper**: Within the same account, Resource Policy and Identity Policy combine as a union (OR), but cross-account they combine as an intersection (AND). KMS is the exception — with KMS, unless the key policy (Key Policy) explicitly delegates permissions, no matter how strong the IAM policy, you can't use the key. This is KMS's distinctive "key policy must allow" model and an exam staple. Other services where a similar model applies include Secrets Manager, S3 (for certain actions), and Lambda (Resource Policy).
 

@@ -168,7 +168,7 @@ With named-resource permissions, the number of GRANT statements multiplies as us
 | S3 bucket policy | Allow a principal from the other account on the bucket | No fine-grained control. The other account's identity-based policy is also required |
 | Role assumption (AssumeRole) | Let an external account assume a role through the trust policy | Both the role's permission policy and the `sts:AssumeRole` permission on the other side are required |
 
-![A Lake Formation grant is shared through AWS RAM; the receiving account creates a resource link to query it from Athena or Redshift Spectrum and re-grants to its own users](/diagrams/dea-c01-w9-cross-account-share.svg)
+![A Lake Formation grant is shared through AWS RAM; the receiving account creates a resource link to query it from Athena or Redshift Spectrum and re-grants to its own users](/diagrams/en/dea-c01-w9-cross-account-share.svg)
 
 ```json
 {

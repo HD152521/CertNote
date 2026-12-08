@@ -20,6 +20,8 @@ KING (7839, no MGR)
                  └ SCOTT (7788) ── ADAMS
 ```
 
+![CONNECT BY PRIOR walking down one branch (KING, JONES, FORD, SMITH) and assigning LEVEL](/diagrams/en/sqld-w6-connect-by-tree.svg)
+
 - The syntax that sweeps through this structure from top to bottom in a single SELECT is the hierarchical query. It is Oracle-specific syntax.
 - The self join we'll see tomorrow links only one level at a time. A hierarchical query follows the links all the way down, regardless of depth.
 
@@ -130,6 +132,8 @@ SELECT LEVEL, ENAME, MGR FROM EMP START WITH ENAME = 'SMITH' CONNECT BY PRIOR MG
 | `MGR = PRIOR EMPNO` | Same as above | Forward | Swapping the two sides of the equals sign doesn't change the meaning |
 | `PRIOR MGR = EMPNO` | The child's MGR | Reverse (child → parent) | Find my manager |
 | `EMPNO = PRIOR MGR` | Same as above | Reverse | |
+
+![PRIOR EMPNO = MGR walks forward from parent to child, while PRIOR MGR = EMPNO walks in reverse from child to parent](/diagrams/en/sqld-w6-prior-direction.svg)
 
 - What decides the direction is not the left or right of the equals sign but **which column PRIOR is attached to**. "PRIOR child column = parent column" is reverse, and "PRIOR parent column = child column" is forward.
 - If the direction doesn't match START WITH, the tree doesn't grow. `START WITH MGR IS NULL CONNECT BY PRIOR MGR = EMPNO` returns only the single row KING, because KING's MGR is NULL.

@@ -10,6 +10,8 @@
 
 ## Services on One Page
 
+![Week 10 map of services and port numbers](/diagrams/en/linux-master-2-w10-week-map.svg)
+
 ```text
    Web     HTTP 80 · HTTPS 443       Servers: Apache · Nginx
                                      Browsers: Firefox · Chrome · Lynx (text)

@@ -41,6 +41,8 @@ A shipping clerk at the online store sees only the order number, recipient, and 
                └──────────────┘
 ```
 
+![The external, conceptual and internal schema levels with the mappings between them, and where logical and physical independence come from](/diagrams/en/sqld-w1-three-schema.svg)
+
 - External schemas differ per user, so there are many. There is one conceptual schema and one internal schema per database.
 - The conceptual schema holds "what the entire organization stores." How it is stored (indexes, files) is the job of the internal schema.
 - In terms of SQL, the external schema is closest to a view created with `CREATE VIEW`, the conceptual schema to table definitions, and the internal schema to storage structures such as tablespaces and indexes. It isn't an exact one-to-one correspondence; it's an analogy to aid understanding.

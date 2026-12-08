@@ -19,7 +19,7 @@ Example:
 - Concurrency = 100 × 5 = 500
 ```
 
-As this formula shows, the longer the execution time, the more concurrency is consumed. If 100 Lambdas with a 15-minute timeout are running at the same time, they occupy 1,500 concurrency during those 15 minutes, which already exceeds the account default limit (1,000).
+As this formula shows, the longer the execution time, the more concurrency is consumed. If jobs that each run for 15 minutes (900 seconds) arrive at 2 per second, you need 2 × 900 = 1,800 concurrency, which exceeds the account default limit (1,000).
 
 ## The Complete Picture of the Four Concurrency Layers
 
@@ -35,7 +35,7 @@ Account/Region-wide limit: 1,000 (default, increase can be requested)
     └── All functions without Reserved compete for these 500
 ```
 
-![How the account concurrency limit divides into per-function Reserved, Provisioned, and the shared pool (example: 1,000 with 300 and 200 reserved, 500 shared)](/diagrams/dva-c02-w3-concurrency-layers.svg)
+![How the account concurrency limit divides into per-function Reserved, Provisioned, and the shared pool (example: 1,000 with 300 and 200 reserved, 500 shared)](/diagrams/en/dva-c02-w3-concurrency-layers.svg)
 
 **Reserved Concurrency:**
 - Both the concurrency **upper limit** and a **dedicated allocation** for the function

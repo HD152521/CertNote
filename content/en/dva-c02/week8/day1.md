@@ -130,11 +130,11 @@ phases:
 
   post_build:
     commands:
-      - printf '[{"name":"app","imageUri":"%s"}]' $REPO_URI:$IMAGE_TAG > imagedefinitions.json
+      - printf '{"ImageURI":"%s"}' $REPO_URI:$IMAGE_TAG > imageDetail.json
 
 artifacts:
   files:
-    - imagedefinitions.json
+    - imageDetail.json
     - appspec.yml
     - taskdef.json
   discard-paths: yes
@@ -160,7 +160,7 @@ Clearly separating each phase's responsibility is a good pattern.
 | `build` | Actual compile, bundle, image build | Build fails, post_build **still runs** |
 | `post_build` | Push, tag, Slack notification, artifact metadata generation | Build fails marked |
 
-![install, pre_build, and build run in order; post_build always runs even if build fails](/diagrams/dva-c02-w8-buildspec-phases.svg)
+![install, pre_build, and build run in order; post_build always runs even if build fails](/diagrams/en/dva-c02-w8-buildspec-phases.svg)
 
 > ⚠️ **Trap**: The point that `build` phase failure still runs `post_build` comes up once per exam. This behavior enables "Slack notification on build failure" to be handled in `post_build`, but conversely, a push command written assuming "build success" can malfunction. In `post_build` it is a safe pattern to always check the `CODEBUILD_BUILD_SUCCEEDING` environment variable (0/1) and branch accordingly.
 
@@ -226,13 +226,13 @@ VPC mode trade-off: Internet outbound disappears, so explicit routing via NAT Ga
 
 LOCAL mode has three sub-options:
 
-- `DOCKER_LAYER_CACHE`: Layer cache for Docker image builds. Requires `privileged: true`.
-- `SOURCE_CACHE`: Git metadata cache. Shallow clone effect.
-- `CUSTOM_CACHE`: Paths specified in `cache.paths`.
+- `LOCAL_DOCKER_LAYER_CACHE`: Layer cache for Docker image builds. Requires `privileged: true`.
+- `LOCAL_SOURCE_CACHE`: Git metadata cache. Shallow clone effect.
+- `LOCAL_CUSTOM_CACHE`: Paths specified in `cache.paths`.
 
 > 🔍 **Going deeper**: LOCAL cache only works when "the same build host is reassigned," and CodeBuild keeps hosts in a warm pool for a certain time after build completion before reusing them. That is, projects with frequent builds have high LOCAL cache hit rate, while idle projects almost always miss. LOCAL is sufficient for 24/7 production CI/CD, but for builds running only at night/weekends, S3 cache is more stable.
 
-![The three CodeBuild cache modes: NO_CACHE, LOCAL on the build host with its sub-modes, and S3 in a bucket](/diagrams/dva-c02-w8-codebuild-cache-modes.svg)
+![The three CodeBuild cache modes: NO_CACHE, LOCAL on the build host with its sub-modes, and S3 in a bucket](/diagrams/en/dva-c02-w8-codebuild-cache-modes.svg)
 
 ## CodeCommit Triggers vs Notifications
 

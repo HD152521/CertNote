@@ -159,7 +159,7 @@ A validation gate is a control point that **blocks downstream progress** when qu
    └─ Otherwise → [quarantine] → [SNS notification] → [terminate as failed]
 ```
 
-![Quality gate: pass loads curated, fail quarantines and notifies via SNS then ends failed; failed evaluations also flow through an EventBridge rule](/diagrams/dea-c01-w8-dq-validation-gate.svg)
+![Quality gate: pass loads curated, fail quarantines and notifies via SNS then ends failed; failed evaluations also flow through an EventBridge rule](/diagrams/en/dea-c01-w8-dq-validation-gate.svg)
 
 - When an evaluation finishes, an event goes out to EventBridge. Create a rule that picks up only failed evaluations and forwards them to SNS or Lambda. In CloudWatch, the number of passed and failed rules appears as metrics (`glue.data.quality.rules.passed` / `failed`).
 - EventBridge publishing works only if the "publish metrics to CloudWatch" option is on. If you turn off metric publishing, events stop too.

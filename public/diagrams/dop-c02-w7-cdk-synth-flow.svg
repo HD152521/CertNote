@@ -1,37 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
-<title id="t1">CDK's synthesis model</title>
-<desc id="d1">CDK code runs as a normal program that builds a Construct Tree in memory, cdk synth renders that tree into a CloudFormation template, and cdk deploy hands that template to CloudFormation like any other IaC source.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
-  .bx2{fill:#dcbdfb;fill-opacity:.09;stroke:#dcbdfb;stroke-opacity:.6}
-  .bx3{fill:#8ddb8c;fill-opacity:.09;stroke:#8ddb8c;stroke-opacity:.55}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .go{stroke:#6cb6ff;stroke-width:1.5;fill:none;marker-end:url(#a1)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
-<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker></defs>
-
-<rect class="bx" x="20" y="55" width="140" height="50" rx="6"/>
-<text class="t" x="90" y="75">CDK code</text>
-<text class="m" x="90" y="92">TS / Python / Java</text>
-
-<rect class="bx2" x="200" y="55" width="150" height="50" rx="6"/>
-<text class="t" x="275" y="75">Construct Tree</text>
-<text class="m" x="275" y="92">in-memory object graph</text>
-
-<rect class="bx2" x="390" y="55" width="150" height="50" rx="6"/>
-<text class="t" x="465" y="75">cdk synth</text>
-<text class="m" x="465" y="92">renders the tree</text>
-
-<rect class="bx3" x="580" y="55" width="150" height="50" rx="6"/>
-<text class="t" x="655" y="75">CFN template</text>
-<text class="m" x="655" y="92">cdk deploy</text>
-
-<path class="go" d="M160 80 H198"/>
-<path class="go" d="M350 80 H388"/>
-<path class="go" d="M540 80 H578"/>
-
-<text class="m" x="380" y="135">Constructs (L1/L2/L3) are the abstraction layer; synth is what turns code into the same CFN artifact CloudFormation always expected</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" width="760" height="256" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">CDK 합성: 코드 → 객체 나무 → 템플릿 → 스택</title><desc id="d">CDK 코드가 메모리에 Construct Tree 를 만들고 cdk synth 가 템플릿으로 바꾸며 cdk deploy 가 스택을 배포한다</desc>
+<rect x="1" y="1" width="758" height="254" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(78 90) scale(1.5)" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-22" y="-18" width="44" height="36" rx="5" fill="#2d333b"/><path d="M-8 -7l-8 7l8 7M8 -7l8 7l-8 7M3 -9l-6 18"/></g><text x="78" y="146" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">CDK 코드</text><text x="78" y="166" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">TS / Python / Java</text><path d="M120 90L177.0 90.0" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 90L175.2 85.2L175.2 94.8z" fill="#768390"/><text x="152" y="78" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">실행</text><rect x="194" y="36" width="162" height="108" rx="12" fill="none" stroke="#b083f0" stroke-width="1.5" stroke-dasharray="6 5"/><path d="M275 66V82M231 98V82H319V98M275 82V98M231 112V124M319 112V124" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="275" cy="60" r="8" fill="#2d333b" stroke="#b083f0" stroke-width="2.5"/><circle cx="231" cy="104" r="8" fill="#2d333b" stroke="#b083f0" stroke-width="2.5"/><circle cx="275" cy="104" r="8" fill="#2d333b" stroke="#b083f0" stroke-width="2.5"/><circle cx="319" cy="104" r="8" fill="#2d333b" stroke="#b083f0" stroke-width="2.5"/><circle cx="231" cy="130" r="8" fill="#2d333b" stroke="#b083f0" stroke-width="2.5"/><circle cx="319" cy="130" r="8" fill="#2d333b" stroke="#b083f0" stroke-width="2.5"/><text x="275" y="166" fill="#b083f0" font-size="14" font-weight="700" text-anchor="middle">Construct Tree</text><text x="275" y="185" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">메모리 속 객체 나무</text><path d="M362 90L445.0 90.0" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M452 90L443.2 85.2L443.2 94.8z" fill="#e0823d"/><text x="407" y="78" fill="#e0823d" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">cdk synth</text><text x="407" y="110" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">나무를 훑어</text><text x="407" y="126" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">받아 적기</text><g transform="translate(494 90) scale(1.6)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-16 -21h22l10 10v32h-32z" fill="#2d333b"/><path d="M6 -21v10h10M-9 -3h18M-9 5h18M-9 13h11"/></g><text x="494" y="146" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">CFN 템플릿</text><text x="494" y="166" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">cdk.out/</text><path d="M532 90L625.0 90.0" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M632 90L623.2 85.2L623.2 94.8z" fill="#57ab5a"/><text x="582" y="78" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">cdk deploy</text><g transform="translate(682 90) scale(1.7)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 6l20 8l-20 8l-20 -8z" fill="#2d333b"/><path d="M0 -6l20 8l-20 8l-20 -8z" fill="#2d333b"/><path d="M0 -18l20 8l-20 8l-20 -8z" fill="#2d333b"/></g><text x="682" y="146" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">CloudFormation 스택</text><text x="682" y="166" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">실제 AWS 리소스</text><rect x="90" y="206" width="580" height="34" rx="17" fill="#e0823d" fill-opacity=".14" stroke="#e0823d" stroke-width="1.5"/><text x="380" y="228" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">코드가 아무리 멋져도, CloudFormation 이 받는 것은 늘 같은 템플릿이다</text>
 </svg>

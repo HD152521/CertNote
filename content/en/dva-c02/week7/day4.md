@@ -51,11 +51,11 @@ What this configuration guarantees:
 
 - **Loss of 1 AZ + 1 additional node = reads still possible** (the remaining 3 copies satisfy V_r)
 - **Loss of an entire AZ = writes still possible** (the remaining 4 copies satisfy V_w)
-- **Loss of 2 AZs = no data loss** (the remaining 2 copies can be used for recovery)
+- **Loss of 2 AZs = beyond the design guarantee** (2 remaining copies cannot even form a read quorum; the design target for no data loss is one AZ plus one more copy)
 
 Aurora's (N=6, W=4, R=3) was chosen to withstand AZ-level failures and node-level failures together.
 
-![Aurora keeps 6 copies across 3 AZs with a write quorum of 4 and a read quorum of 3, surviving the loss of an entire AZ](/diagrams/dva-c02-w7-aurora-storage.svg)
+![Aurora keeps 6 copies across 3 AZs with a write quorum of 4 and a read quorum of 3, surviving the loss of an entire AZ](/diagrams/en/dva-c02-w7-aurora-storage.svg)
 
 ## Aurora Replicas: Millisecond-Level Replication from Shared Storage
 

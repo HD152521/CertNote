@@ -68,7 +68,7 @@ aws lambda update-alias \
   # No routing-config → Version 6: 100%
 ```
 
-![$LATEST is a mutable pointer that always follows the newest code; a Version made with publish-version is an immutable snapshot; an Alias is one named pointer that can split weighted traffic across at most two versions](/diagrams/dop-c02-w4-lambda-version-alias.svg)
+![$LATEST is a mutable pointer that always follows the newest code; a Version made with publish-version is an immutable snapshot; an Alias is one named pointer that can split weighted traffic across at most two versions](/diagrams/en/dop-c02-w4-lambda-version-alias.svg)
 
 **Core constraints:**
 - Only **one Version** can be added via `routing-config` per Alias
@@ -245,11 +245,11 @@ def handler(event, context):
     )
 ```
 
-> ⚠️ **Pitfall**: The Hook Lambda's execution result (success/failure) and the result reported via `PutLifecycleEventHookExecutionStatus` are separate. Even if Hook Lambda terminates normally (exit 0), if `PutLifecycleEventHookExecutionStatus` is not called, CodeDeploy doesn't know the Hook result. You must report `Succeeded` or `Failed` via API call. Hook Lambda execution timeout (15 min) is shorter than CodeDeploy Hook Timeout (3600 sec), so complete reporting before Lambda timeout.
+> ⚠️ **Pitfall**: The Hook Lambda's execution result (success/failure) and the result reported via `PutLifecycleEventHookExecutionStatus` are separate. Even if Hook Lambda terminates normally (exit 0), if `PutLifecycleEventHookExecutionStatus` is not called, CodeDeploy doesn't know the Hook result. You must report `Succeeded` or `Failed` via API call. Hook Lambda execution timeout (max 30 min; 15 on older exam items) is shorter than CodeDeploy Hook Timeout (3600 sec), so complete reporting before Lambda timeout.
 
 > 💡 **Related theory**: Pre/Post Hook is the **Deployment Gate** pattern. "If the automated quality gate doesn't pass, don't proceed to the next step." This corresponds to "validation automation" in CALMS's Automation axis. Instead of manual post-deployment verification, the Hook validates automatically and auto-rolls back on failure. This pattern directly reduces DORA's Change Failure Rate.
 
-![A BeforeAllowTraffic hook tests the new version, traffic shifts, then an AfterAllowTraffic hook checks with live traffic; a failing hook triggers rollback](/diagrams/dop-c02-w4-lambda-traffic-hooks.svg)
+![A BeforeAllowTraffic hook tests the new version, traffic shifts, then an AfterAllowTraffic hook checks with live traffic; a failing hook triggers rollback](/diagrams/en/dop-c02-w4-lambda-traffic-hooks.svg)
 
 ---
 

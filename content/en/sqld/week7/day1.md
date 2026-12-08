@@ -21,6 +21,8 @@ CLERK         30   950          …
 …
 ```
 
+![PIVOT turns a row-form result into column form and UNPIVOT turns it back](/diagrams/en/sqld-w7-pivot-transform.svg)
+
 - The transformation that turns row values (10, 20, 30) into column names is called PIVOT. The opposite direction is UNPIVOT.
 - Oracle supports the PIVOT and UNPIVOT clauses from 11g onward. SQL Server also has PIVOT, but its syntax differs, for example the IN list uses column names in square brackets.
 

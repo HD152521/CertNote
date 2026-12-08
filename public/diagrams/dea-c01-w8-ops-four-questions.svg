@@ -1,54 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="trquestions drquestions">
-<title id="trquestions">Four operations questions and the tools that answer them</title>
-<desc id="drquestions">An operating pipeline raises four questions: is it healthy now, answered with CloudWatch metrics and alarms; is the data right, answered with Glue Data Quality; why or who broke it, answered with CloudWatch Logs, CloudTrail and Retry/Catch with DLQ; and how much does it cost, answered with cost allocation tags, Cost Explorer, Budgets and anomaly detection.</desc>
-<defs>
-
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.n{font:700 12px system-ui,sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="318" rx="8"/>
-<rect class="box" x="280" y="20" width="200" height="44" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="380" y="47" text-anchor="middle">Running pipeline</text>
-<rect class="box" x="20" y="120" width="172" height="50" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="106" y="141.5" text-anchor="middle">Healthy now?</text>
-<text class="m" x="106" y="158.5" text-anchor="middle">Day 1</text>
-<path d="M106 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="20" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
-<text class="m" x="106" y="230" text-anchor="middle">CloudWatch metrics</text>
-<text class="m" x="106" y="247" text-anchor="middle">alarms, EMF</text>
-<text class="m" x="106" y="264" text-anchor="middle">composite alarms</text>
-<path d="M106 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="204" y="120" width="172" height="50" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="290" y="141.5" text-anchor="middle">Data correct?</text>
-<text class="m" x="290" y="158.5" text-anchor="middle">Day 2</text>
-<path d="M290 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="204" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
-<text class="m" x="290" y="230" text-anchor="middle">Glue Data Quality</text>
-<text class="m" x="290" y="247" text-anchor="middle">DQDL</text>
-<text class="m" x="290" y="264" text-anchor="middle">anomaly detection</text>
-<path d="M290 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="388" y="120" width="172" height="50" rx="6" stroke="#f0a35e"/>
-<text class="t" x="474" y="141.5" text-anchor="middle">Why / who broke it?</text>
-<text class="m" x="474" y="158.5" text-anchor="middle">Day 3</text>
-<path d="M474 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="388" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
-<text class="m" x="474" y="230" text-anchor="middle">CloudWatch Logs</text>
-<text class="m" x="474" y="247" text-anchor="middle">CloudTrail</text>
-<text class="m" x="474" y="264" text-anchor="middle">Retry/Catch, DLQ</text>
-<path d="M474 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="572" y="120" width="172" height="50" rx="6" stroke="#f0a35e"/>
-<text class="t" x="658" y="141.5" text-anchor="middle">How much?</text>
-<text class="m" x="658" y="158.5" text-anchor="middle">Day 4</text>
-<path d="M658 120V92H380V64" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="572" y="196" width="172" height="92" rx="6" stroke="#444c56"/>
-<text class="m" x="658" y="230" text-anchor="middle">Cost allocation tags</text>
-<text class="m" x="658" y="247" text-anchor="middle">Cost Explorer</text>
-<text class="m" x="658" y="264" text-anchor="middle">Budgets, anomaly detection</text>
-<path d="M658 170V196" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<text class="m" x="20" y="308">First two = detect, third = diagnose and recover, fourth = sustainability.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' font-size="13" font-weight="500" fill="#cdd9e5" text-anchor="middle">
+<title id="t">운영의 네 질문과 도구 지도</title><desc id="d">지금 정상인가는 CloudWatch 지표와 알람, 데이터가 맞는가는 Glue Data Quality, 왜·누가 깨뜨렸나는 CloudWatch Logs·CloudTrail·Retry/Catch와 DLQ, 얼마를 쓰는가는 비용 할당 태그·Cost Explorer·Budgets로 답한다.</desc>
+<rect x="1" y="1" width="758" height="398" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" font-size="14" font-weight="700">운영 중인 파이프라인에 차례로 던지는 네 질문</text><path d="M60 98H700" fill="none" stroke="#545d68" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 98H700" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 10"/><circle cx="100" cy="98" r="40" fill="#22272e" stroke="#57ab5a" stroke-width="4"/><path d="M72 100h12l7 -18l11 36l8 -26l5 8h13" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="100" y="166" fill="#57ab5a" font-size="14" font-weight="700">지금 정상인가?</text><text x="100" y="184" fill="#909dab" font-size="12">Day 1</text><rect x="13" y="196" width="174" height="28" rx="6" fill="#57ab5a" fill-opacity="0.13"/><text x="100" y="215" fill="#cdd9e5" font-size="12">CloudWatch 지표·알람</text><rect x="13" y="230" width="174" height="28" rx="6" fill="#57ab5a" fill-opacity="0.13"/><text x="100" y="249" fill="#cdd9e5" font-size="12">EMF</text><rect x="13" y="264" width="174" height="28" rx="6" fill="#57ab5a" fill-opacity="0.13"/><text x="100" y="283" fill="#cdd9e5" font-size="12">복합 알람</text><circle cx="287" cy="98" r="40" fill="#22272e" stroke="#539bf5" stroke-width="4"/><g transform="translate(281 96) scale(0.9)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(302 112) scale(1.2)"><path d="M-8 0l6 7l11 -13" fill="none" stroke="#539bf5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="287" y="166" fill="#539bf5" font-size="14" font-weight="700">데이터가 맞나?</text><text x="287" y="184" fill="#909dab" font-size="12">Day 2</text><rect x="200" y="196" width="174" height="28" rx="6" fill="#539bf5" fill-opacity="0.13"/><text x="287" y="215" fill="#cdd9e5" font-size="12">Glue Data Quality</text><rect x="200" y="230" width="174" height="28" rx="6" fill="#539bf5" fill-opacity="0.13"/><text x="287" y="249" fill="#cdd9e5" font-size="12">DQDL</text><rect x="200" y="264" width="174" height="28" rx="6" fill="#539bf5" fill-opacity="0.13"/><text x="287" y="283" fill="#cdd9e5" font-size="12">이상 탐지</text><circle cx="474" cy="98" r="40" fill="#22272e" stroke="#e0823d" stroke-width="4"/><g transform="translate(474 98) scale(1.5)"><circle cx="-4" cy="-4" r="12" fill="none" stroke="#e0823d" stroke-width="3.5"/><path d="M5 5l12 12" fill="none" stroke="#e0823d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="468" y="98" fill="#e0823d" font-size="16" font-weight="800">?</text><text x="474" y="166" fill="#e0823d" font-size="14" font-weight="700">왜·누가 깨뜨렸나?</text><text x="474" y="184" fill="#909dab" font-size="12">Day 3</text><rect x="387" y="196" width="174" height="28" rx="6" fill="#e0823d" fill-opacity="0.13"/><text x="474" y="215" fill="#cdd9e5" font-size="12">CloudWatch Logs</text><rect x="387" y="230" width="174" height="28" rx="6" fill="#e0823d" fill-opacity="0.13"/><text x="474" y="249" fill="#cdd9e5" font-size="12">CloudTrail</text><rect x="387" y="264" width="174" height="28" rx="6" fill="#e0823d" fill-opacity="0.13"/><text x="474" y="283" fill="#cdd9e5" font-size="12">Retry/Catch · DLQ</text><circle cx="661" cy="98" r="40" fill="#22272e" stroke="#b083f0" stroke-width="4"/><circle cx="661" cy="98" r="22" fill="#2d333b" stroke="#b083f0" stroke-width="3"/><text x="661" y="106" fill="#b083f0" font-size="22" font-weight="800">$</text><text x="661" y="166" fill="#b083f0" font-size="14" font-weight="700">얼마를 쓰나?</text><text x="661" y="184" fill="#909dab" font-size="12">Day 4</text><rect x="574" y="196" width="174" height="28" rx="6" fill="#b083f0" fill-opacity="0.13"/><text x="661" y="215" fill="#cdd9e5" font-size="12">비용 할당 태그</text><rect x="574" y="230" width="174" height="28" rx="6" fill="#b083f0" fill-opacity="0.13"/><text x="661" y="249" fill="#cdd9e5" font-size="12">Cost Explorer</text><rect x="574" y="264" width="174" height="28" rx="6" fill="#b083f0" fill-opacity="0.13"/><text x="661" y="283" fill="#cdd9e5" font-size="12">Budgets · 이상 탐지</text><path d="M16 312v10h358v-10" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M388 312v10h170v-10" fill="none" stroke="#e0823d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M574 312v10h170v-10" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="195" y="345" fill="#57ab5a" font-size="14" font-weight="700">탐지</text><text x="473" y="345" fill="#e0823d" font-size="14" font-weight="700">진단과 복구</text><text x="659" y="345" fill="#b083f0" font-size="14" font-weight="700">지속 가능성</text><text x="380" y="380" fill="#909dab" font-size="12.5">지문이 네 질문 중 무엇을 묻는지 먼저 정하면 도구가 좁혀진다</text>
 </svg>

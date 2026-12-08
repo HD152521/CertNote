@@ -26,7 +26,7 @@ This week was the second half of model development: "train with my own code, tra
    Metric selection + overfitting diagnosis + cross-validation
 ```
 
-![One training job has custom training, distributed training, observation and evaluation attached as different facets.](/diagrams/mla-c01-w5-week-facets.svg)
+![One training job has custom training, distributed training, observation and evaluation attached as different facets.](/diagrams/en/mla-c01-w5-week-facets.svg)
 
 - For custom training, make the "minimum effort" side (script mode) the default and **go down only as far as needed**.
 - Distributed training splits by **symptom** (slow vs OOM), observation by **concern** (model vs resources), and evaluation by **the nature of the problem** (imbalance, outliers).

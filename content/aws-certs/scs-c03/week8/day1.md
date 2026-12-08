@@ -143,7 +143,7 @@ Metric Filter는 로그 그룹에 들어오는 *새* 이벤트에 필터 패턴�
 Metric Filter에는 두 가지 중요한 설정이 있다.
 
 - **metricValue**: 매칭 시 기록할 값. 단순 카운트면 `1`. 로그 필드 값을 그대로 쓰려면 `$.bytes`처럼 참조.
-- **defaultValue**: 매칭이 없는 기간에 기록할 값. 이걸 `0`으로 설정하지 않으면 매칭이 없는 구간은 데이터포인트 자체가 *비어버려*, 알람이 `INSUFFICIENT_DATA`로 빠지거나 평가가 흔들린다.
+- **defaultValue**: 로그는 수집되는데 매칭이 없는 기간에 기록할 값. 이걸 `0`으로 설정하지 않으면 그런 구간은 데이터포인트 자체가 *비어버려*, 알람이 `INSUFFICIENT_DATA`로 빠지거나 평가가 흔들린다. 로그가 아예 수집되지 않는 기간에는 `defaultValue`를 설정해도 아무 값도 기록되지 않는다.
 
 ```bash
 aws logs put-metric-filter \
@@ -323,7 +323,7 @@ aws cloudwatch put-metric-alarm \
   --alarm-actions arn:aws:sns:ap-northeast-2:111122223333:sec-alerts-critical
 ```
 
-이 알람에서만은 `defaultValue`를 **설정하지 않는다.** 이유가 중요하다 — `defaultValue=0`을 주면 로그가 끊겨도 0이라는 데이터포인트가 계속 생성되어, 결측이 발생하지 않고 따라서 `breaching`이 절대 트리거되지 않는다. 다만 이 경우 `LessThanThreshold 1`이 대신 발동하므로 결과적으로는 잡힌다. 두 경로를 다 열어 두려면 결측 처리를 `breaching`으로 두고 `defaultValue`는 생략하는 조합이 안전하다. **다른 모든 알람과 정확히 반대의 설정**이라는 점이 이 알람의 정체성이다.
+이 알람의 핵심은 `defaultValue`가 아니라 `treat-missing-data`다. `defaultValue`는 로그가 수집되는 동안에만 적용되므로, 로그 유입이 끊기면 설정 여부와 관계없이 데이터포인트가 생기지 않는다. 그 침묵을 위반으로 바꾸는 것이 `breaching`이다. 전체 이벤트를 세는 필터라 `defaultValue`는 생략해도 된다. 대부분의 이벤트 탐지 알람이 쓰는 `notBreaching`과 **정확히 반대의 결측 처리**라는 점이 이 알람의 정체성이다.
 
 ![이벤트 탐지에는 notBreaching, 로그 생존 확인에는 breaching 을 쓰고, 카운트 기반 탐지는 Sum 통계를 쓴다.](/diagrams/scs-c03-w8-missing-data-choice.svg)
 

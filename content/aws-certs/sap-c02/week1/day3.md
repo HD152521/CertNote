@@ -85,7 +85,7 @@ VPC (10.0.0.0/16)
 | 적용 단위 | ENI (인스턴스) | 서브넷 |
 | 상태 | **Stateful** (return 자동 허용) | **Stateless** (양방향 명시) |
 | 평가 | 모든 규칙 평가, allow만 | 번호 순서, allow/deny |
-| 기본 동작 | inbound deny, outbound allow | inbound deny, outbound deny |
+| 기본 동작 | inbound deny, outbound allow | 기본 NACL: 모두 allow / 새로 만든 커스텀 NACL: 모두 deny |
 | 규칙 수 | 60 inbound + 60 outbound (확장 가능) | 20 in + 20 out (소프트 제한 40까지) |
 
 헷갈리기 쉬운 것은 **stateful vs stateless**다. SG가 stateful이라는 건, inbound로 들어온 패킷의 return은 outbound 규칙을 검사하지 않고 자동 허용한다는 뜻이다. 반대로 NACL은 stateless라, return 트래픽도 명시적으로 outbound 규칙에 허용해야 한다.
@@ -100,7 +100,7 @@ NACL의 return port range는 **ephemeral port** 범위다. Linux는 32768~60999,
 
 stateful 방화벽은 1992년 Check Point가 FireWall-1에서 처음 상용화한 개념이다. 기존 stateless packet filter는 모든 패킷을 개별로 검사해야 했지만, stateful은 TCP 5-tuple(src IP, src port, dst IP, dst port, protocol)로 connection table을 유지해 return 패킷을 자동 매칭한다. AWS SG도 같은 원리. 단 connection table은 메모리를 쓰므로 한 EC2가 동시에 유지할 수 있는 연결 수에 한계가 있다(보통 수십만).
 
-> 🎯 **시나리오**: "Custom AMI로 만든 EC2가 외부에서 ping이 안 된다. SG에는 ICMP All Allow가 있다. 무엇이 문제인가?" — 답은 보통 (1) NACL이 ICMP 차단, (2) OS 방화벽(iptables/firewalld)이 차단, (3) 인스턴스 메타데이터로 가는 169.254.169.254가 ICMP를 거부(보안 기능). NACL 누락이 가장 흔하다.
+> 🎯 **시나리오**: "Custom AMI로 만든 EC2가 외부에서 ping이 안 된다. SG에는 ICMP All Allow가 있다. 무엇이 문제인가?" — 답은 보통 (1) NACL이 ICMP 차단, (2) OS 방화벽(iptables/firewalld)이 차단, (3) 퍼블릭 IP가 없거나 서브넷 라우트 테이블에 IGW 경로가 없음. VPC의 기본 NACL은 모두 허용하므로, NACL은 커스텀 NACL을 연결했거나 규칙을 바꾼 경우에 의심한다.
 
 ![NACL은 stateless라 응답 포트 1024-65535를 outbound에서 허용해야 하고 SG는 stateful이라 응답이 자동 허용되는 요청·응답 경로](/diagrams/sap-c02-w1-sg-nacl-return-path.svg)
 

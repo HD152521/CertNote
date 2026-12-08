@@ -10,6 +10,8 @@
 
 ## Quick Review of This Week's Essentials
 
+![Week 13 map: key commands for networking, service config, shell scripting and security](/diagrams/en/linux-master-1-w13-week-map.svg)
+
 - **Network configuration** : Separate temporary (`ip addr add`/`ip route add`) from persistent (`BOOTPROTO`/`ONBOOT=yes`/`IPADDR` in `ifcfg-*`, `nmcli con`).
 - With nmcli, you must reactivate with `con up` after modifying for it to take effect.
 - The diagnostic ladder is `ip a → ping gw → ping 8.8.8.8 → dig`. For port checks, use `ss -tuln`.

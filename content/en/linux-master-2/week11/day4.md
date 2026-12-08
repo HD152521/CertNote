@@ -10,6 +10,8 @@
 
 ## Exam Structure and Today's Scope
 
+![Exam structure and a map of the topics in weeks 1 to 7](/diagrams/en/linux-master-2-w11-exam-map-general.svg)
+
 | Category | Part 1 | Part 2 |
 |------|-----|-----|
 | Subjects | **Linux General** | **Linux Operation and Management + Linux Usage** |
@@ -37,7 +39,7 @@
                         /etc/passwd 7 fields · UID 0 root · su vs sudo
 
    W4 Permissions       rwx = 4/2/1 · 644 file · 755 directory
-                        umask is subtracted (base 666 for files · 777 for directories)
+                        umask clears bits (base 666 for files · 777 for directories)
                         special permissions 4 SetUID · 2 SetGID · 1 Sticky · /tmp 1777
                         FHS · mount/umount · df (file system) vs du (path) · fsck
 
@@ -173,7 +175,7 @@ ls -l /project/plan.txt
 | `groups=...,1500(dev)` | `-G` is a **supplementary** group. The primary group (`gid=`) is alice, created separately with the same name as the account (default behavior on Red Hat and Debian families) | W3 |
 | The `s` in `drwxrws---` | The `x` spot of the group field is `s` → **SetGID** | W4 |
 | `plan.txt`'s group is `dev` | It **inherited the directory's group** rather than alice's primary group (alice) | W4 |
-| `plan.txt`'s permission `640` | umask 027 was subtracted from the file base 666 | W4 |
+| `plan.txt`'s permission `640` | the bits of umask 027 were cleared from the file base 666 | W4 |
 | The hyphen in `su -` | The hyphen makes it a **login shell** that reads even alice's `.bash_profile` | W5 |
 
 The process and package units tack on to this.

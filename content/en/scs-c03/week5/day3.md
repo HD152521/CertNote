@@ -213,7 +213,7 @@ If you apply `kms:ViaService` as a broad `Deny` on *all actions*, you can no lon
 
 To share a KMS key cross-account, you must **configure two places at the same time.** This "both steps" pattern is the criterion that separates wrong answers.
 
-![Cross-account key sharing opens only when both the owner's key policy and the user's IAM policy allow](/diagrams/scs-c03-w5-crossaccount-key.svg)
+![Cross-account key sharing opens only when both the owner's key policy and the user's IAM policy allow](/diagrams/en/scs-c03-w5-crossaccount-key.svg)
 
 1. **The key policy of the key-owning account (A)**: allow key operations to the external account (B)'s root or a specific role.
 2. **The IAM policy of the using account (B)**: allow KMS operations on A's key ARN to principals in its own account.

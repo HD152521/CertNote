@@ -16,7 +16,7 @@ S3 비용의 핵심은 "얼마나 자주, 얼마나 빨리 꺼내느냐"에 따�
 | One Zone-IA | 30일 | GB당 | **단일 AZ** | 재생성 가능 데이터 |
 | Glacier Instant Retrieval | 90일 | GB당(즉시) | 다중 AZ | 분기 1회, 즉시 필요 |
 | Glacier Flexible Retrieval | 90일 | GB당(분~시간) | 다중 AZ | 연 1회, 대기 OK |
-| Glacier Deep Archive | 180일 | GB당(12시간+) | 다중 AZ | 장기 규제 보관 |
+| Glacier Deep Archive | 180일 | GB당(Standard 12시간 이내 · Bulk 48시간 이내) | 다중 AZ | 장기 규제 보관 |
 
 가장 중요한 함정은 **최소 보관 기간(minimum storage duration)**이다. Standard-IA에 넣고 10일 만에 지우면, 30일치 저장료를 내야 한다(조기 삭제 요금). 그래서 수명이 짧고 자주 바뀌는 데이터를 IA로 옮기는 건 오히려 손해다.
 

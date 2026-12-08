@@ -37,7 +37,7 @@ Week 8 covered "life after deployment". The model begins creating value the mome
                                      → shadow / A/B / blue-green redeploy ──┘
 ```
 
-![Model signals and system signals converge on CloudWatch metrics and alarms and lead to ops action or retraining and redeployment through EventBridge.](/diagrams/mla-c01-w8-two-signals.svg)
+![Model signals and system signals converge on CloudWatch metrics and alarms and lead to ops action or retraining and redeployment through EventBridge.](/diagrams/en/mla-c01-w8-two-signals.svg)
 
 ## 1. The Four Model Monitor Monitors (Days 1-2)
 

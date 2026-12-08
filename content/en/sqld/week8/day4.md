@@ -68,7 +68,7 @@ Independence is judged by "what changes, and what is protected."
 | Logical | Conceptual schema | External schema | Even if you add a column to the customer table, the delivery screen stays the same |
 | Physical | Internal schema | Conceptual schema | Even if you create an index and move the disk, the table structure and SQL stay the same |
 
-![Modeling stages (process) versus the three-level schema (layers), with independence](/diagrams/sqld-w8-stages-vs-schema.svg)
+![Modeling stages (process) versus the three-level schema (layers), with independence](/diagrams/en/sqld-w8-stages-vs-schema.svg)
 
 > ⚠️ **Pitfall**: An answer choice that begins "Logical independence = even if the external schema changes…" is wrong. What changes in logical independence is the **conceptual** schema, and the external schema is the side that is protected.
 

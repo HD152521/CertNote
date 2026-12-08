@@ -102,6 +102,8 @@ awk '{sum += $1} END {print sum}' n.txt  # Compute the total of column 1
 
 ## Sorting and Removing Duplicates: sort, uniq
 
+![uniq removes only adjacent duplicates, so sort the lines first](/diagrams/en/linux-master-1-w2-uniq-needs-sort.svg)
+
 ```bash
 sort file.txt           # Sort in alphabetical (lexicographic) order
 sort -r file.txt        # Sort in reverse order (reverse)

@@ -39,7 +39,7 @@ Glue Data Catalog table ── metadata_location ──► metadata file (schema
                                               data files (Parquet/ORC/Avro), delete files
 ```
 
-![Iceberg metadata hierarchy from the catalog pointer to metadata file, manifest list, manifests, and data files](/diagrams/dea-c01-w6-iceberg-metadata-tree.svg)
+![Iceberg metadata hierarchy from the catalog pointer to metadata file, manifest list, manifests, and data files](/diagrams/en/dea-c01-w6-iceberg-metadata-tree.svg)
 
 - What the catalog holds is **just one thing: "the location of the latest metadata file."** A commit is the act of switching this pointer to a new file.
 - If two writers commit at the same time, only one succeeds (optimistic concurrency). The loser rereads the latest state and retries. Athena supports only the optimistic locking of the Glue catalog.

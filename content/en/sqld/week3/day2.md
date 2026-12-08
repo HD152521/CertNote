@@ -218,7 +218,9 @@ SELECT ASCII('A') A, ASCII('a') B, CHR(65) C, CHR(97) D, ASCII('ABC') E FROM DUA
 
 ### Negative Digit Values
 
-When the digit value d is negative, it goes to the **left** of the decimal point. -1 works at the ones place and -2 at the tens place, turning everything below into 0.
+When the digit value d is negative, it goes to the **left** of the decimal point. -1 works at the ones place and -2 at the tens place, turning that digit and everything below into 0.
+
+![In 1234.567, digit value -1 points at the ones place and -2 at the tens place; rounding or truncating there turns that digit and everything below into 0](/diagrams/en/sqld-w3-round-trunc-negative-digits.svg)
 
 ```sql
 SELECT ROUND(1234.567, -2) A, TRUNC(1234.567, -2) B, ROUND(1250, -2) C, TRUNC(1239, -1) D FROM DUAL;

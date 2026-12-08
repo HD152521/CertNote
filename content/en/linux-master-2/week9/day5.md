@@ -87,6 +87,8 @@ Keep the IP fixed at `192.168.1.130` and change only the mask. You can see at a 
 
 ## Threading Four Days Through One Connection
 
+![Week 9 map: what happens during one web access](/diagrams/en/linux-master-2-w9-week-map.svg)
+
 This is what happens when you type `www.example.com` into a browser on a computer whose IP is `192.168.0.10/24` and whose default gateway is `192.168.0.1`.
 
 ```text

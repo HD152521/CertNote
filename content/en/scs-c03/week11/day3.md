@@ -36,7 +36,7 @@ For items that cannot be obtained automatically (physical security, policy docum
 | **API call snapshot** | Point-in-time state | "What was the resource's actual setting at that time?" | Read permission for the assessment role |
 | **Manual evidence upload** | Documents, procedures | "Do policy documents, training completion, and physical controls exist?" | A person collects and uploads |
 
-![Evidence sources flow through an Audit Manager assessment into a report in S3.](/diagrams/scs-c03-w11-audit-evidence.svg)
+![Evidence sources flow through an Audit Manager assessment into a report in S3.](/diagrams/en/scs-c03-w11-audit-evidence.svg)
 
 The difference in the nature of evidence is the axis of exam judgment. **Configuration evidence answers "is the current state correct?", and activity evidence answers "what happened in the meantime?"** Auditors mostly demand both: "all EBS volumes are encrypted now" alone is not enough, and you must also show that "encryption was never turned off during the last quarter." That is why an audit holds together only when Config (current state + configuration history) and CloudTrail (change actions) are both turned on.
 

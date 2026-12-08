@@ -124,7 +124,7 @@ D) EC2 인스턴스의 환경 변수에 비밀번호를 주입 + Ansible Playboo
 
 **정답: B**
 
-해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있다. 4단계 라이프사이클(createSecret → setSecret → testSecret → finishSecret)에서 AWSCURRENT가 testSecret 성공 후에만 승격되므로 다운타임 없는 회전이 보장된다. AWSPREVIOUS도 일정 기간 살아 있어 활성 커넥션은 끊기지 않는다. A·D는 직접 dual-credential 패턴을 구현해야 해서 위험. C는 회전 자동화 안 됨.
+해설: Secrets Manager는 RDS / Aurora / Redshift / DocumentDB에 대해 AWS가 제공하는 회전 Lambda 템플릿을 그대로 쓸 수 있다. 4단계 라이프사이클(createSecret → setSecret → testSecret → finishSecret)에서 AWSCURRENT가 testSecret 성공 후에만 승격되므로 다운타임 없는 회전이 보장된다. 이미 열려 있던 DB 연결은 회전해도 끊기지 않는다. A·D는 직접 dual-credential 패턴을 구현해야 해서 위험. C는 회전 자동화 안 됨.
 
 ---
 

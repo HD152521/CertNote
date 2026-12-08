@@ -47,7 +47,7 @@ The real shape of cost optimization is not a single choice but a layered combina
    Trusted Advisor (rough cleanup) → Compute Optimizer (precise tuning) → Storage Lens (S3 domain)
 ```
 
-![Steady base usage fits a Savings Plans commitment, interruptible work fits Spot, and spikes stay On-Demand](/diagrams/saa-c03-w10-demand-layers.svg)
+![Steady base usage fits a Savings Plans commitment, interruptible work fits Spot, and spikes stay On-Demand](/diagrams/en/saa-c03-w10-demand-layers.svg)
 
 The message to read from this picture is that "cost isn't reduced in one place but reduced simultaneously across every layer." CloudFront for transfer, SP for compute, Intelligent-Tiering for storage, tags and Budgets for accountability and control — the four axes interlock within one architecture.
 

@@ -39,7 +39,7 @@ LOCATION 's3://my-lake/orders/';
 
 "Schema-on-read" is the core idea of the data lake. A traditional database (schema-on-write) enforces the schema the moment data is written. In contrast, a data lake stores the original as-is in S3 and **applies the schema at read time**. The Data Catalog is exactly where this "schema at read time" is kept. This is where the flexibility of mapping several tables (different schemas) onto the same files comes from.
 
-![A Catalog holds Databases, each Database holds Tables, and each Table holds Partitions, which correspond to key=value prefixes under the table's S3 location](/diagrams/dea-c01-w4-catalog-hierarchy.svg)
+![A Catalog holds Databases, each Database holds Tables, and each Table holds Partitions, which correspond to key=value prefixes under the table's S3 location](/diagrams/en/dea-c01-w4-catalog-hierarchy.svg)
 
 ## Crawlers: Robots That Fill In Metadata Automatically
 

@@ -44,7 +44,7 @@ Today we cement that bundled problem-solving with 12 scenarios. Each question wa
 - **Cross-account**: STS AssumeRole + ExternalId / resource policies / RAM
 - **CI/CD**: Shared Services (Hub) → environment account (Spoke) deployment via AssumeRole
 
-![Recommended OU hierarchy with Security, Infrastructure, Workloads and Sandbox OUs and their accounts](/diagrams/dop-c02-w1-ou-structure.svg)
+![Recommended OU hierarchy with Security, Infrastructure, Workloads and Sandbox OUs and their accounts](/diagrams/en/dop-c02-w1-ou-structure.svg)
 
 ## The 4-Step Flow for Solving Week 1 Scenarios
 

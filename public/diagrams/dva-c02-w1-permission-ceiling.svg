@@ -1,23 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t1 d1">
-<title id="t1">Effective permission is the intersection of SCP, Permission Boundary, and Identity/Resource Policy</title>
-<desc id="d1">Allow granted by an Identity or Resource policy must also fall inside the Permission Boundary, and the result must also fall inside the SCP. The narrowest of the three rings is the final effective permission.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .ring1{fill:#f0a35e;fill-opacity:.08;stroke:#f0a35e;stroke-opacity:.6}
-  .ring2{fill:#6cb6ff;fill-opacity:.08;stroke:#6cb6ff;stroke-opacity:.6}
-  .ring3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.7}
-  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
-<text class="h" x="380" y="26">Account / Organization</text>
-<ellipse class="ring1" cx="380" cy="140" rx="340" ry="95"/>
-<text class="l" x="380" y="58" fill="#f0a35e">SCP (Service Control Policy)</text>
-<ellipse class="ring2" cx="380" cy="150" rx="250" ry="72"/>
-<text class="l" x="380" y="90" fill="#6cb6ff">Permission Boundary</text>
-<ellipse class="ring3" cx="380" cy="160" rx="150" ry="48"/>
-<text class="l" x="380" y="150" fill="#8ddb8c">Identity / Resource Policy</text>
-<text class="m" x="380" y="172">Effective Permission</text>
-<text class="m" x="380" y="230">All three rings must Allow — a Deny in any one blocks it immediately</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 408" width="760" height="408" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">유효 권한은 세 겹의 교집합</title><desc id="d">SCP, Permission Boundary, Identity/Resource Policy가 모두 Allow하는 부분만 유효 권한이며 어느 한 곳의 Deny는 즉시 차단한다</desc>
+<rect x="1" y="1" width="758" height="406" rx="14" fill="#1c2128" stroke="#373e47"/>
+<circle cx="305" cy="160" r="120" fill="#e0823d" fill-opacity=".17" stroke="#e0823d" stroke-width="3"/><circle cx="455" cy="160" r="120" fill="#b083f0" fill-opacity=".17" stroke="#b083f0" stroke-width="3"/><circle cx="380" cy="270" r="120" fill="#539bf5" fill-opacity=".17" stroke="#539bf5" stroke-width="3"/><text x="270" y="130" fill="#e0823d" font-size="18" font-weight="800" text-anchor="middle">SCP</text><text x="270" y="152" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="middle">조직·계정 상한</text><text x="492" y="120" fill="#b083f0" font-size="15" font-weight="800" text-anchor="middle">Permission</text><text x="492" y="138" fill="#b083f0" font-size="15" font-weight="800" text-anchor="middle">Boundary</text><text x="492" y="158" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="middle">User·Role 상한</text><text x="380" y="336" fill="#539bf5" font-size="14" font-weight="800" text-anchor="middle">Identity / Resource Policy</text><text x="380" y="356" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="middle">권한을 주는 정책</text><g transform="translate(380 186)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="-12" cy="0" r="10"/><circle cx="-14" cy="0" r="2.5" fill="#57ab5a"/><path d="M-2 0H22M14 0v9M21 0v7" fill="none"/></g><text x="380" y="214" fill="#cdd9e5" font-size="14" font-weight="800" text-anchor="middle">유효 권한</text><text x="380" y="231" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="middle">(겹친 곳만)</text><text x="94" y="292" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">셋 다 Allow여야</text><text x="94" y="312" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">실제로 할 수 있다</text><g transform="translate(662 292)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-11 -26h22l15 15v22l-15 15h-22l-15 -15v-22z"/><path d="M-12 0h24" fill="none" stroke-width="5"/></g><text x="662" y="340" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="middle">어디든 Deny 하나면</text><text x="662" y="358" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="middle">즉시 차단</text></svg>

@@ -90,9 +90,11 @@ http {
 
 `worker_processes auto` starts as many workers as there are CPU cores, and each worker handles `worker_connections` connections asynchronously. In theory the number of concurrently handled connections is roughly `worker_processes × worker_connections`. Compared with Apache (prefork) using one process per connection, Nginx handles tens of thousands of connections with a few workers — this is why Nginx is strong at static content and concurrent connections.
 
-> ⚠️ **Trap**: If `server_name` matches none of several server blocks or is empty, Nginx uses **the first server block on that port or the block marked `default_server`** as the default. Also, `location` matching has a priority order — rules apply in the order exact match (`=`), prefix match, then regex (`~`), and mixing this up makes the wrong location handle the request.
+> ⚠️ **Trap**: If `server_name` matches none of several server blocks or is empty, Nginx uses **the first server block on that port or the block marked `default_server`** as the default. Also, `location` matching has a priority order — an exact match (`=`) wins immediately; otherwise Nginx remembers the longest matching prefix and then checks the regexes (`~`, `~*`) in the order they appear in the file. The first matching regex **beats an ordinary prefix**, and the remembered prefix is used only if no regex matches. If that longest prefix is marked `^~`, regexes are not checked. Mixing this up makes the wrong location handle the request.
 
 ## Reverse Proxy — Nginx's Signature Use
+
+![The client sees only Nginx; proxy_pass forwards requests to the backends in the upstream group](/diagrams/en/linux-master-1-w9-reverse-proxy.svg)
 
 - **Reverse proxy**: an intermediary that receives client requests, forwards them to application servers (backends) behind it, and returns their responses.
 - This is **the most widely used purpose** of Nginx.
@@ -233,7 +235,7 @@ Tomorrow we tie this week's DNS, DHCP, NTP, Apache, and Nginx together into one 
 - **`http` / `server` / `location` blocks** : HTTP-wide settings / one virtual host / handling rules per URL path.
 - **`try_files`** : A directive that looks for files in the specified order and, if all are missing, takes a set action (=404, etc.).
 - **`default_server`** : Marks the default server block that receives requests when no `server_name` matches.
-- **location matching priority** : Exact match (`=`) → prefix match → regex (`~`). If you get it mixed up, the wrong block handles the request.
+- **location matching priority** : Exact match (`=`) → `^~` prefix → regex (`~`, first one listed) → ordinary prefix (longest). If you get it mixed up, the wrong block handles the request.
 - **Reverse proxy vs forward proxy** : Receives external requests in front of the server and distributes them internally / goes out to the outside on behalf of the client.
 - **`upstream`** : A block that defines the group of backend servers to split load across.
 - **`proxy_set_header`** : A directive that puts information such as the original Host or the real client IP into headers when passing to the backend.

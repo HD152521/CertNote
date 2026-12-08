@@ -30,7 +30,7 @@ User Pool login success returns three token types. Distinguishing them is freque
 |------|-----------|---------|----------|
 | **ID Token** | User identity (sub, email, name, groups) | "Prove this person's identity" | 1 hour |
 | **Access Token** | OAuth scope, user identifier | "What actions are authorized?" | 1 hour |
-| **Refresh Token** | (opaque) | Renew ID/Access tokens | 30 days (configurable 1 day–10 years) |
+| **Refresh Token** | (opaque) | Renew ID/Access tokens | 30 days (configurable 60 minutes–10 years) |
 
 ```json
 // ID Token payload (decoded)
@@ -49,7 +49,7 @@ User Pool login success returns three token types. Distinguishing them is freque
 
 > ⚠️ **Trap**: API Gateway's **Cognito Authorizer** defaults to **ID Token**, while HTTP API's **JWT Authorizer** typically validates **Access Token** (scope-aware). This token-type difference is exam gold. REST API + Cognito Authorizer = ID Token; HTTP API + JWT Authorizer = Access Token. Token mismatch fails validation.
 
-![What the ID, Access and Refresh tokens carry, their default lifetimes, and which API authorizer verifies which token](/diagrams/dva-c02-w9-cognito-three-tokens.svg)
+![What the ID, Access and Refresh tokens carry, their default lifetimes, and which API authorizer verifies which token](/diagrams/en/dva-c02-w9-cognito-three-tokens.svg)
 
 ## User Pool Auth Flow: SRP Doesn't Send Passwords Over Network
 
@@ -100,7 +100,7 @@ def lambda_handler(event, context):
 
 Even with User Pool JWT, you cannot call S3 or DynamoDB SDK — AWS SDK requires IAM credentials. Identity Pool bridges this in two steps.
 
-![A User Pool login's JWT, presented to an Identity Pool, is exchanged for STS temporary credentials that access AWS resources directly](/diagrams/dva-c02-w9-userpool-identitypool.svg)
+![A User Pool login's JWT, presented to an Identity Pool, is exchanged for STS temporary credentials that access AWS resources directly](/diagrams/en/dva-c02-w9-userpool-identitypool.svg)
 
 ```python
 import boto3

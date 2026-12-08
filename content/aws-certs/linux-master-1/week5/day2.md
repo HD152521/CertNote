@@ -137,6 +137,8 @@ umount /mnt/data
 
 ## /etc/fstab — 부팅 시 자동 마운트의 6필드
 
+![/etc/fstab 6필드와 일반 파일시스템, 루트, 스왑의 예](/diagrams/linux-master-1-w5-fstab-fields.svg)
+
 - `mount` 명령은 **일시적**이다. 재부팅하면 사라진다.
 - 부팅 때마다 자동으로, 또는 `mount -a`로 일괄 재현하려면 **`/etc/fstab`**에 등록해야 한다.
 - 각 줄은 공백으로 구분된 **6개 필드**다 — 여기가 오늘의 최대 시험 격전지.

@@ -257,7 +257,7 @@ C) SageMaker Debugger
 D) SageMaker Clarify  
 
 **Answer: C**  
-Explanation: Debugger automatically detects training quality issues with built-in rules such as vanishing_gradient, overfit, and loss_not_decreasing, and triggers alerts or early stopping through CloudWatch events. Profiler (A) analyzes resource bottlenecks, Model Monitor (B) monitors inference after deployment, and Clarify (D) is for bias and explainability.
+Explanation: Debugger automatically detects training quality issues with built-in rules such as vanishing_gradient, overfit, and loss_not_decreasing, and triggers alerts or early stopping through CloudWatch events. Profiler (A) analyzes resource bottlenecks, Model Monitor (B) monitors inference after deployment, and Clarify (D) is for bias and explainability. Note that Debugger is no longer available to new customers; exam items may not reflect this.
 
 ---
 

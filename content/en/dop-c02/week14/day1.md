@@ -36,7 +36,7 @@ GuardDuty's detection capability ultimately comes from "which logs it sees." Thr
 
 The naming convention for representative Finding types is `Threat:ResourceType/ThreatFamily.Variant!Source`. For example, `Backdoor:EC2/C&CActivity.B!DNS` means "backdoor threat, EC2 target, C&C activity variant B, detected via DNS signal." Reading this structure lets you understand from a Finding alone what was caught and how.
 
-![GuardDuty analyses CloudTrail, VPC Flow Logs, DNS logs, EKS audit logs and more, and sends severity-scored findings to EventBridge and Security Hub](/diagrams/dop-c02-w14-guardduty-data-sources.svg)
+![GuardDuty analyses CloudTrail, VPC Flow Logs, DNS logs, EKS audit logs and more, and sends severity-scored findings to EventBridge and Security Hub](/diagrams/en/dop-c02-w14-guardduty-data-sources.svg)
 
 ## Finding Severity — How Scores Are Set and Why They Matter
 
@@ -52,6 +52,8 @@ This score becomes the auto-response trigger. "Severity 7+ triggers auto-isolati
 > ⚠️ **Pitfall**: Interpreting Severity only as "attack dangerousness" falls into a trap. GuardDuty's Severity reflects **threat severity × confidence (confidence)**. High scores go to "certainly compromised," not "huge attack but low confidence." Same `SSHBruteForce` scores higher if "successful plus subsequent anomalous activity observed." In DOP exams, "why is this Finding's severity lower than expected?" often answers "detection confidence still low." Also, using Severity ≥ 7 alone for auto-isolation includes all High up to 8.9, risking false-positive operational instance isolation—that's why typically a Finding type prefix filter (e.g., `UnauthorizedAccess:EC2/`) is layered on.
 
 ## Auto-Isolation Response Pattern — Automation Chain from Detection to Isolation
+
+![](/diagrams/en/dop-c02-w14-guardduty-auto-isolation.svg)
 
 Detection alone isn't enough. DOP's essence is "act on detected threats without humans." The standard pattern is a GuardDuty → EventBridge → SSM Automation Runbook chain.
 

@@ -1,55 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="td161 dd161">
-<title id="td161">One commit through the CI/CD pipeline to production</title>
-<desc id="dd161">A commit reaches CodePipeline in the tooling account. Build runs in CodeBuild with scanning and signing, tests follow, then CloudFormation or CDK and CodeDeploy deploy to spoke accounts with alarm rollback. Configuration comes from Parameter Store, Secrets Manager and AppConfig.</desc>
-<defs>
-<marker id="ad161" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="bd161" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad161)}
-.dsh{stroke-dasharray:5 4}
-.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd161)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
-<rect class="box" x="16" y="40" width="120" height="60" rx="6" stroke="#444c56"/>
-<text class="t" x="76" y="66" text-anchor="middle">Commit</text>
-<text class="m" x="76" y="83" text-anchor="middle">GitHub</text>
-<rect x="160" y="20" width="580" height="100" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text class="m" x="172" y="37" style="fill:#6cb6ff">CodePipeline (tooling account)</text>
-<rect class="box" x="176" y="50" width="124" height="56" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="238" y="74" text-anchor="middle">Source</text>
-<text class="m" x="238" y="91" text-anchor="middle">branch / path filter</text>
-<path class="go" d="M300 78H314"/>
-<rect class="box" x="316" y="50" width="124" height="56" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="378" y="74" text-anchor="middle">Build</text>
-<text class="m" x="378" y="91" text-anchor="middle">CodeBuild</text>
-<path class="go" d="M440 78H454"/>
-<rect class="box" x="456" y="50" width="124" height="56" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="518" y="74" text-anchor="middle">Test</text>
-<text class="m" x="518" y="91" text-anchor="middle">unit, SAST</text>
-<path class="go" d="M580 78H594"/>
-<rect class="box" x="596" y="50" width="124" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="658" y="74" text-anchor="middle">Deploy</text>
-<text class="m" x="658" y="91" text-anchor="middle">CFN / CDK</text>
-<path class="go" d="M136 70H158"/>
-<rect class="box" x="176" y="160" width="264" height="56" rx="6" stroke="#f0a35e"/>
-<text class="t" x="308" y="184" text-anchor="middle">Supply chain</text>
-<text class="m" x="308" y="201" text-anchor="middle">CodeArtifact / ECR · Inspector scan · Signer</text>
-<path class="go dsh" d="M378 106V158"/>
-<rect class="box" x="460" y="160" width="280" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="600" y="184" text-anchor="middle">Spoke accounts</text>
-<text class="m" x="600" y="201" text-anchor="middle">cross-account AssumeRole deploy</text>
-<path class="go" d="M658 106V158"/>
-<rect class="box" x="460" y="236" width="280" height="50" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="600" y="257" text-anchor="middle">CodeDeploy</text>
-<text class="m" x="600" y="274" text-anchor="middle">canary / blue-green + alarm rollback</text>
-<path class="go" d="M600 216V234"/>
-<rect class="box" x="16" y="236" width="424" height="50" rx="6" stroke="#444c56"/>
-<text class="t" x="228" y="257" text-anchor="middle">Config injected at runtime</text>
-<text class="m" x="228" y="274" text-anchor="middle">Parameter Store · Secrets Manager · AppConfig</text>
-<text class="m" x="380" y="324" text-anchor="middle">Gates: Change Calendar freeze, Manual Approval, drift detection</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 382" width="760" height="382" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">커밋 하나가 프로덕션까지</title><desc id="d">커밋이 tooling 계정의 CodePipeline 을 거쳐 빌드, 검사, 서명, 테스트 후 spoke 계정에 배포되고 알람 시 롤백한다.</desc>
+<rect x="1" y="1" width="758" height="380" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(48 100) scale(1.2)"><path d="M-15 -20h21l9 9v31h-30z" fill="#2d333b" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -20v9h9M-8 -4h16M-8 3h16M-8 10h10" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="48" y="146" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">커밋</text><text x="48" y="163" fill="#909dab" font-size="12" text-anchor="middle">GitHub</text><path d="M74 100L108 100" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M114 100L105.2 95.2L105.2 104.8z" fill="#539bf5"/><rect x="116" y="24" width="440" height="176" rx="14" fill="#b083f0" fill-opacity=".14" stroke="#b083f0"/><text x="336" y="48" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">CodePipeline (tooling 계정)</text><path d="M170 100H500" fill="none" stroke="#444c56" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="170" cy="100" r="29" fill="#1c2128" stroke="#b083f0" stroke-width="3"/><g transform="translate(170 100) scale(0.9)"><path d="M-18 -16h36l-13 17v13l-10 6v-19z" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="170" y="148" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Source</text><text x="170" y="165" fill="#909dab" font-size="12" text-anchor="middle">브랜치·경로 필터</text><circle cx="280" cy="100" r="29" fill="#1c2128" stroke="#b083f0" stroke-width="3"/><g transform="translate(280 100) scale(0.9)"><circle cx="0" cy="0" r="10" fill="#2d333b" stroke="#b083f0" stroke-width="3"/><circle cx="0" cy="0" r="3" fill="#b083f0"/><path d="M0 -17v6M0 11v6M-17 0h6M11 0h6M-12 -12l4 4M8 8l4 4M12 -12l-4 4M-8 8l-4 4" fill="none" stroke="#b083f0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="280" y="148" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Build</text><text x="280" y="165" fill="#909dab" font-size="12" text-anchor="middle">CodeBuild</text><circle cx="390" cy="100" r="29" fill="#1c2128" stroke="#b083f0" stroke-width="3"/><g transform="translate(390 100) scale(0.9)"><circle cx="-4" cy="-4" r="12" fill="#2d333b" stroke="#b083f0" stroke-width="3"/><path d="M5 5l12 12" fill="none" stroke="#b083f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="390" y="148" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Test</text><text x="390" y="165" fill="#909dab" font-size="12" text-anchor="middle">단위 · SAST</text><circle cx="500" cy="100" r="29" fill="#1c2128" stroke="#b083f0" stroke-width="3"/><g transform="translate(500 100) scale(0.9)"><path d="M0 -20l19 9v22l-19 9l-19-9v-22z" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19 -11L0 -2L19 -11M0 -2v22" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="500" y="148" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Deploy</text><text x="500" y="165" fill="#909dab" font-size="12" text-anchor="middle">CFN / CDK</text><path d="M530 100L620 100" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M626 100L617.2 95.2L617.2 104.8z" fill="#57ab5a"/><g transform="translate(656 82) scale(1.2)"><rect x="-18" y="-22" width="36" height="42" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><path d="M-9 -12h4M5 -12h4M-9 -2h4M5 -2h4M-4 20v-11h8v11" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(694 94)"><rect x="-18" y="-22" width="36" height="42" rx="3" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><path d="M-9 -12h4M5 -12h4M-9 -2h4M5 -2h4M-4 20v-11h8v11" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="668" y="134" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Spoke 계정</text><text x="668" y="151" fill="#909dab" font-size="12" text-anchor="middle">AssumeRole</text><path d="M668 160L668 216" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M668 222L672.8 213.2L663.2 213.2z" fill="#57ab5a"/><text x="668" y="244" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">CodeDeploy</text><text x="668" y="262" fill="#cdd9e5" font-size="12" text-anchor="middle">카나리 / 블루·그린</text><rect x="600" y="272" width="136" height="16" rx="4" fill="#539bf5" stroke="#539bf5"/><rect x="600" y="272" width="24" height="16" rx="4" fill="#e0823d" stroke="#e0823d"/><text x="668" y="308" fill="#e0823d" font-size="12" font-weight="700" text-anchor="middle">알람 울리면 롤백</text><path d="M280 202L215.4 233.4" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 236L220 236.5L215.8 227.9z" fill="#e0823d"/><g transform="translate(64 270)"><path d="M0 -20l19 9v22l-19 9l-19-9v-22z" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19 -11L0 -2L19 -11M0 -2v22" fill="none" stroke="#e0823d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(98 280) scale(0.75)"><path d="M-8 -2v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#e0823d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-13" y="-3" width="26" height="20" rx="4" fill="#2d333b" stroke="#e0823d" stroke-width="2.5"/><circle cx="0" cy="7" r="3" fill="#e0823d"/></g><text x="124" y="258" fill="#cdd9e5" font-size="12.5" font-weight="700">공급망 보호</text><text x="124" y="277" fill="#cdd9e5" font-size="12">CodeArtifact / ECR</text><text x="124" y="295" fill="#cdd9e5" font-size="12">Inspector 검사 · Signer 서명</text><g transform="translate(352 268) scale(1.2)"><circle cx="-9" cy="0" r="8" fill="#2d333b" stroke="#539bf5" stroke-width="3"/><path d="M-1 0h19M12 0v7M18 0v7" fill="none" stroke="#539bf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="386" y="258" fill="#cdd9e5" font-size="12.5" font-weight="700">설정은 따로 주입</text><text x="386" y="277" fill="#cdd9e5" font-size="12">Parameter Store</text><text x="386" y="295" fill="#cdd9e5" font-size="12">Secrets Manager</text><text x="386" y="313" fill="#cdd9e5" font-size="12">AppConfig</text><path d="M460 240L491.8 208.2" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M496 204L486.4 206.8L493.2 213.6z" fill="#539bf5"/><g transform="translate(100 346)"><rect x="-20" y="-8" width="7" height="28" rx="2" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><rect x="-13" y="-8" width="38" height="9" rx="2" fill="#e0823d" stroke="#e0823d"/><path d="M-5 -7l-4 7M7 -7l-4 7M19 -7l-4 7" fill="none" stroke="#1c2128" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="140" y="350" fill="#cdd9e5" font-size="12.5" font-weight="600">게이트: Change Calendar 금지 기간 · 수동 승인 · 드리프트 감지</text>
 </svg>

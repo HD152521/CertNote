@@ -107,7 +107,7 @@ This policy means "allow GET/PUT on the S3 prefix corresponding to one's own use
 
 > 🔍 **Going deeper**: AWS IAM evaluation logic has a clear priority order. (1) If there is an **Explicit Deny**, it is unconditionally denied (the strongest). (2) If the **SCP** (Organizations level) has no Allow, deny. (3) If a **Permission Boundary** exists and contains no Allow, deny. (4) An Allow must exist in an **Identity-based or Resource-based policy** for the request to be allowed. In other words, the key asymmetry is: **"Allows accumulate as a union, but a Deny anywhere blocks immediately"**. Because of this asymmetry, SCPs are well suited to "making things absolutely impossible" (e.g., blocking root user actions, prohibiting the use of certain regions).
 
-![All three rings — SCP, Permission Boundary, Identity/Resource Policy — must Allow before a permission becomes effective](/diagrams/dva-c02-w1-permission-ceiling.svg)
+![All three rings — SCP, Permission Boundary, Identity/Resource Policy — must Allow before a permission becomes effective](/diagrams/en/dva-c02-w1-permission-ceiling.svg)
 
 > ⚠️ **Trap**: A policy containing both `"Resource": "*"` and `"Action": "*"` is almost always `AdministratorAccess`-level. Developers commonly slap such policies into CloudFormation templates or SAM definitions "to quickly fix a permission issue", and IAM Access Analyzer detects this and sends alerts. On the exam too, when the keyword "least privilege" appears, a `*` policy is almost always a wrong answer.
 

@@ -83,7 +83,7 @@ Shield Response Team(과거 명칭 DRT, DDoS Response Team)은 Advanced의 사�
 
 ACM(AWS Certificate Manager)은 SSL/TLS 인증서를 무료로 발급·자동 갱신한다. 핵심 제약이 하나 있는데, 이 제약이 시험 시나리오에 쓰인다.
 
-ACM 인증서는 **EC2에 직접 설치할 수 없다**. ACM은 인증서의 개인키(private key)를 export하지 못하게 막기 때문이다 — 개인키가 ACM 경계를 벗어나지 않는다(KMS가 키 재료를 안 내보내는 것과 같은 철학). EC2에 직접 TLS를 종료하려면 개인키 파일이 인스턴스에 있어야 하는데, ACM은 그 파일을 주지 않는다. 그래서 EC2 앞에 ALB/CloudFront를 두고 거기서 TLS를 종료(ACM 인증서 사용)하거나, EC2에는 Let's Encrypt 등으로 별도 인증서를 깔아야 한다. "EC2에 ACM 인증서 직접 설치"는 오답 보기다.
+ACM이 기본으로 발급하는 인증서는 **EC2에 직접 설치할 수 없다**. 개인키(private key)를 export할 수 없어 키가 ACM 경계를 벗어나지 않기 때문이다. 그래서 보통 EC2 앞에 ALB/CloudFront를 두고 거기서 TLS를 종료(ACM 인증서 사용)한다. 예외로 2025년 6월부터는 발급 요청 때 내보내기를 켠 **exportable public certificate**(유료)를 export해 EC2·온프레미스에 직접 설치할 수 있다. 시험 문항이 이 옵션을 언급하지 않으면 "ACM 인증서는 EC2에 직접 설치 불가"를 기준으로 푼다.
 
 ACM이 적용되는 서비스: CloudFront, ALB, NLB, API Gateway, App Runner, App Mesh, Cognito, Elastic Beanstalk. 공통점은 모두 **AWS가 관리하는 종단점**이라 개인키를 export하지 않아도 ACM이 내부적으로 TLS를 종료할 수 있다는 것이다.
 
@@ -114,7 +114,7 @@ DNS 검증이 권장되는 핵심 이유는 **자동 갱신** 때문이다. ACM�
 [ALB]  ── ACM 인증서(같은 리전)로 HTTPS 종료
    │  ← WAF(Regional) 추가 가능
    ▼
-[EC2 / Lambda / ECS]  ← 여기엔 ACM 직접 설치 불가
+[EC2 / Lambda / ECS]  ← 여기엔 ACM 자동 연동 없음
 ```
 
 가상의 사례로, 한 서비스가 특정 국가에서 오는 봇 트래픽으로 백엔드가 마비됐다. 1차로 WAF Geo Match로 해당 국가를 Block 처리하려 했으나, 정상 사용자도 일부 있어 곧바로 차단하면 항의가 예상됐다. 그래서 ① 먼저 Geo 규칙을 **Count 모드**로 며칠 돌려 실제 트래픽 비율을 측정하고, ② 봇 패턴이 명확한 구간만 **Rate-based + Challenge**(JS 챌린지)로 거르고, ③ 명백한 악성 IP만 IP Set으로 Block했다. 단계적으로 적용해 오탐을 최소화하면서 봇을 걸러낸 것이다. "Block부터 켜지 말고 Count로 관찰하라"는 WAF 운영의 기본기를 보여 준다.
@@ -135,7 +135,7 @@ DNS 검증이 권장되는 핵심 이유는 **자동 갱신** 때문이다. ACM�
 
 ## 정리
 
-WAF·Shield·ACM은 트래픽이 애플리케이션에 닿기 전 엣지에서 거르는 세 겹이다 — Shield는 L3/L4 DDoS를(Standard 무료/Advanced 비용보호·SRT), WAF는 L7 공격을(Count로 관찰 후 Block 승격), ACM은 TLS 암호화를(EC2 직접 설치 불가, CloudFront는 us-east-1) 맡는다. 위협의 OSI 계층이 다르니 도구가 나뉘었고, "DDoS 비용 보호 → Advanced", "SQLi/XSS → WAF", "CloudFront 인증서 → us-east-1" 같은 매핑이 시험의 뼈대다.
+WAF·Shield·ACM은 트래픽이 애플리케이션에 닿기 전 엣지에서 거르는 세 겹이다 — Shield는 L3/L4 DDoS를(Standard 무료/Advanced 비용보호·SRT), WAF는 L7 공격을(Count로 관찰 후 Block 승격), ACM은 TLS 암호화를(기본 인증서는 EC2 직접 설치 불가, CloudFront는 us-east-1) 맡는다. 위협의 OSI 계층이 다르니 도구가 나뉘었고, "DDoS 비용 보호 → Advanced", "SQLi/XSS → WAF", "CloudFront 인증서 → us-east-1" 같은 매핑이 시험의 뼈대다.
 
 다음 글에서는 Week 9 전체(KMS·Secrets Manager·Cognito·WAF/Shield/ACM)를 시나리오 문제로 묶어 복습한다.
 
@@ -182,16 +182,16 @@ D) 아무 리전이나 가능
 
 ---
 
-**문제 4.** EC2 인스턴스에서 직접 TLS를 종료하기 위해 ACM 인증서를 설치하려 한다. 결과는?
+**문제 4.** EC2 인스턴스에서 직접 TLS를 종료하기 위해, 내보내기(export)를 켜지 않고 발급한 ACM 공개 인증서를 설치하려 한다. 결과는?
 
 A) 정상적으로 설치 가능하다
-B) ACM은 개인키를 export하지 못해 EC2 직접 설치가 불가능하다
+B) 이 인증서는 개인키를 export할 수 없어 EC2 직접 설치가 불가능하다
 C) us-east-1에서 발급하면 가능하다
 D) Private CA를 쓰면 가능하다
 
 **정답: B**
 
-해설: ACM은 인증서의 개인키를 export하지 못하게 막는다(키 재료가 ACM 경계를 벗어나지 않음). EC2에서 직접 TLS를 종료하려면 개인키 파일이 인스턴스에 있어야 하는데 ACM은 이를 주지 않으므로 직접 설치가 불가능하다. 대신 EC2 앞에 ALB/CloudFront를 두고 거기서 ACM으로 TLS를 종료하거나, EC2에 Let's Encrypt 등 별도 인증서를 설치해야 한다. ACM은 AWS 관리형 종단점에만 쓰인다.
+해설: 내보내기를 켜지 않은 ACM 인증서는 개인키를 export할 수 없다. EC2에서 직접 TLS를 종료하려면 개인키 파일이 인스턴스에 있어야 하므로 설치할 수 없다. EC2 앞에 ALB/CloudFront를 두고 거기서 ACM으로 TLS를 종료하거나, EC2에 Let's Encrypt 등 별도 인증서를 설치한다. (2025년 6월부터는 발급 때 내보내기를 켠 유료 exportable 인증서라면 EC2에도 설치할 수 있다.)
 
 ---
 

@@ -123,6 +123,8 @@ App logs → CloudWatch Logs
  OpenSearch index (inverted-index searchable)
 ```
 
+![Log ingestion path from CloudWatch Logs through a subscription filter and Firehose into OpenSearch](/diagrams/en/dop-c02-w11-log-ingest-paths.svg)
+
 Subscription Filter extracts logs real-time to Firehose, Firehose buffers·batches·retries and ingests to OpenSearch. Fluent Bit/Fluentd paths to OpenSearch directly also exist, but Firehose has lower operational burden and auto-handles retry·backpressure.
 
 ## Wrapping Up

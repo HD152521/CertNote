@@ -329,13 +329,13 @@ D) Root 사용자의 장기 자격 증명을 환경 변수로 주입해 모든 �
 
 **문제 3.** Account A의 CodeCommit을 Account B의 CodePipeline이 소스로 쓰려 한다. 다음 중 필수가 아닌 것은?
 
-A) Account A의 CodeCommit Resource Policy에서 Account B의 Pipeline Role을 Principal로 허용
+A) Account A에 CodeCommit 권한을 갖고 Account B의 Pipeline Role을 신뢰하는 IAM Role 생성
 B) Account B의 CodePipeline Source Action에 cross-account 접근용 `roleArn` 지정
-C) Account B Pipeline Role의 Identity Policy에 `codecommit:GitPull` 등 CodeCommit 권한 부여
+C) Account B Pipeline Role의 Identity Policy에 Account A의 그 Role에 대한 `sts:AssumeRole` 허용
 D) 두 계정 VPC 간 Direct Connect 또는 VPC Peering으로 사설 네트워크 경로 구성
 
 **정답: D**
-해설: CodeCommit cross-account는 IAM/Resource Policy + roleArn만으로 동작. 네트워크 측면에서 추가 연결 불필요(공용 endpoint + SigV4). KMS 키 정책도 추가로 필요하지만 D는 절대 불필요.
+해설: CodeCommit에는 리소스 기반 정책이 없으므로 cross-account는 Account A의 IAM Role + AssumeRole 허용 + roleArn으로 동작. 네트워크 측면에서 추가 연결 불필요(공용 endpoint + SigV4). KMS 키 정책도 추가로 필요하지만 D는 절대 불필요.
 
 ---
 
@@ -355,7 +355,7 @@ D) Lambda가 매분 `git log`를 polling해 main의 새 커밋을 감지하면 S
 
 A) IAM Policy로 `codecommit:GitPush` Deny + `Condition: codecommit:References = refs/heads/main`을 모든 개발자 Role에 적용
 B) Approval Rule Template만 만들어 main 대상 2명 승인을 강제하고 직접 push도 그 룰이 막게 함
-C) 저장소 전체를 Resource Policy로 read-only 전환하고 머지는 관리자만 수행하게 함
+C) 개발자 Role의 IAM 정책을 저장소 전체 read-only로 전환하고 머지는 관리자만 수행하게 함
 D) Lambda가 main push 이벤트를 받아 PR 없이 올라온 커밋을 자동으로 사후 revert
 
 **정답: A**
@@ -383,7 +383,7 @@ C) 저장소 데이터가 담긴 S3에 Cross-Region Replication을 켜서 us-wes
 D) RDS Cross-Region Read Replica로 저장소 메타데이터를 복제해 DR 리전에서 읽기 제공
 
 **정답: B**
-해설: CodeCommit native cross-region 미지원. Lambda 미러링이 표준. Mirror destination은 Resource Policy로 push 차단(read-only)해야 데이터 덮어쓰기 방지.
+해설: CodeCommit native cross-region 미지원. Lambda 미러링이 표준. Mirror destination은 IAM 정책으로 미러 Lambda Role 외의 push를 Deny(read-only)해야 데이터 덮어쓰기 방지.
 
 ---
 

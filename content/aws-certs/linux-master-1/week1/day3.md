@@ -64,6 +64,8 @@ lsblk -f                    # 파일시스템 정보까지 표시
 
 ## 부팅의 큰 그림 — 4단계 릴레이
 
+![펌웨어, GRUB2, 커널과 initramfs, systemd 로 이어지는 부팅 4단계](/diagrams/linux-master-1-w1-boot-relay.svg)
+
 전원 버튼을 누른 순간부터 로그인 화면까지는 거대한 릴레이 경주와 같다. 각 단계가 다음 단계를 깨워 바통을 넘긴다.
 
 ```

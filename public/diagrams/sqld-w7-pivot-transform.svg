@@ -16,18 +16,18 @@
 
 <rect x="20" y="24" width="300" height="210" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
 <text class="h" x="170" y="48" text-anchor="middle" fill="#6cb6ff">행 형태 (GROUP BY 결과)</text>
-<text class="t" x="40" y="78">JOB      DEPTNO     SUM</text>
-<text class="m" x="40" y="100">CLERK        10     1300</text>
-<text class="m" x="40" y="120">CLERK        20     1900</text>
-<text class="m" x="40" y="140">CLERK        30      950</text>
-<text class="m" x="40" y="162">…</text>
-<text class="m" x="40" y="200" fill="#768390">9행을 위아래로 훑어야 비교된다</text>
+<text xml:space="preserve" class="t" x="40" y="78">JOB      DEPTNO     SUM</text>
+<text xml:space="preserve" class="m" x="40" y="100">CLERK        10     1300</text>
+<text xml:space="preserve" class="m" x="40" y="120">CLERK        20     1900</text>
+<text xml:space="preserve" class="m" x="40" y="140">CLERK        30      950</text>
+<text xml:space="preserve" class="m" x="40" y="162">…</text>
+<text xml:space="preserve" class="m" x="40" y="200" fill="#768390">9행을 위아래로 훑어야 비교된다</text>
 
 <rect x="400" y="24" width="300" height="210" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
 <text class="h" x="550" y="48" text-anchor="middle" fill="#f0a35e">열 형태 (PIVOT 결과)</text>
-<text class="t" x="420" y="90">JOB         10     20     30</text>
-<text class="m" x="420" y="112">CLERK     1300   1900    950</text>
-<text class="m" x="420" y="200" fill="#768390">직무 한 행으로 세 부서를 한눈에 비교</text>
+<text xml:space="preserve" class="t" x="420" y="90">JOB         10     20     30</text>
+<text xml:space="preserve" class="m" x="420" y="112">CLERK     1300   1900    950</text>
+<text xml:space="preserve" class="m" x="420" y="200" fill="#768390">직무 한 행으로 세 부서를 한눈에 비교</text>
 
 <line x1="322" y1="95" x2="398" y2="95" class="ln" stroke="#6cb6ff" marker-end="url(#arr-blue)"/>
 <text class="lbl" x="360" y="82" text-anchor="middle" fill="#6cb6ff">PIVOT</text>

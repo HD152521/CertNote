@@ -94,7 +94,7 @@ Private DNS가 동작하려면 VPC의 `enableDnsSupport`와 `enableDnsHostnames`
 
 이 정책의 의미: 이 엔드포인트로는 **오직 `my-company-bucket`에만, 우리 조직(`o-myorg123`) 소속 Principal만** 접근 가능. 침해된 인스턴스가 자격증명을 탈취해 외부 공격자 버킷으로 데이터를 PutObject하려 해도, 그 버킷은 Resource에 없으니 차단된다.
 
-이것이 **데이터 경계(Data Perimeter)** 개념이다. AWS가 정립한 모범 사례로, 세 축으로 구성된다 — (1) "신뢰하는 ID만"(`aws:PrincipalOrgID`), (2) "신뢰하는 리소스만"(`aws:ResourceOrgID`), (3) "신뢰하는 네트워크에서만"(`aws:SourceVpce`). 엔드포인트 정책은 이 중 네트워크 축의 핵심 도구다. "우리 VPC 엔드포인트를 거친 요청만 우리 버킷에 허용"을 버킷 정책에서 `aws:SourceVpce` 조건으로 강제하면, 인터넷이나 다른 계정에서의 직접 접근이 차단된다.
+이것이 **데이터 경계(Data Perimeter)** 개념이다. AWS가 정립한 모범 사례로, 세 축으로 구성된다 — (1) "신뢰하는 ID만"(`aws:PrincipalOrgID`), (2) "신뢰하는 리소스만"(`aws:ResourceOrgID`), (3) "신뢰하는 네트워크에서만"(`aws:SourceVpce`). 엔드포인트 정책은 이 중 네트워크 축의 핵심 도구다. "우리 VPC 엔드포인트를 거친 요청만 우리 버킷에 허용"을 버킷 정책의 Deny 문(`aws:SourceVpce` 조건)으로 강제하면, 인터넷이나 다른 계정에서의 직접 접근이 차단된다.
 
 ### 세 축을 실제 정책으로 옮기면
 
@@ -166,7 +166,7 @@ Private DNS가 동작하려면 VPC의 `enableDnsSupport`와 `enableDnsHostnames`
 
 두 정책을 나란히 놓고 보면 **방향이 정반대**라는 것이 눈에 들어온다. 엔드포인트 정책은 "이 문으로 어디까지 나갈 수 있는가"를 정하고, 버킷 정책은 "이 방에 어느 문으로 들어올 수 있는가"를 정한다. 유출을 봉쇄하려면 둘 다 필요하다 — 하나만 걸면 반대 방향이 뚫린 채로 남는다.
 
-> ⚠️ **함정**: 위 버킷 정책에서 `StringNotEquals`가 아니라 `StringNotEqualsIfExists`를 쓴 것과, `aws:PrincipalIsAWSService` 예외를 둔 것에 주의한다. `aws:SourceVpce`는 VPC 엔드포인트를 거친 요청에만 존재하는 키이므로, 조건 키가 아예 없는 요청(예: AWS 서비스가 대신 호출하는 경우, CloudFront의 OAC를 통한 접근, 리전 간 복제)에 `StringNotEquals`를 걸면 **전부 Deny로 떨어진다.** 실제로 이 정책을 급하게 적용했다가 CloudFront 배포와 로그 전달, 복제가 동시에 끊기는 사고가 흔하다. 데이터 경계 정책은 반드시 `IfExists` 계열 연산자와 서비스 예외를 함께 설계하고, **Deny를 켜기 전에 CloudTrail로 접근 출처 목록을 먼저 뽑아 본다.**
+> ⚠️ **함정**: `aws:SourceVpce`는 VPC 엔드포인트를 거친 요청에만 존재하는 키다. Deny 문에서 `StringNotEquals` 같은 부정 연산자는 키가 없으면 조건이 참이 되고, `StringNotEqualsIfExists`로 바꿔도 **결과는 같다** — 키가 없는 요청은 어느 쪽이든 Deny다. 정상 흐름을 살리는 것은 `IfExists`가 아니라 **예외 조건**이다. CloudFront OAC처럼 AWS 서비스 프린시펄이 오는 경로는 `aws:PrincipalIsAWSService` 예외가 통과시키지만, S3 복제처럼 IAM 역할로 오는 요청은 서비스 프린시펄이 아니므로 `aws:PrincipalArn` 등으로 따로 예외를 둬야 한다. 실제로 이 정책을 급하게 적용했다가 CloudFront 배포와 로그 전달, 복제가 동시에 끊기는 사고가 흔하다. 데이터 경계 정책은 반드시 서비스·역할 예외를 함께 설계하고, **Deny를 켜기 전에 CloudTrail로 접근 출처 목록을 먼저 뽑아 본다.**
 
 ### 정책은 AND로 평가된다
 
@@ -197,9 +197,9 @@ Private DNS가 동작하려면 VPC의 `enableDnsSupport`와 `enableDnsHostnames`
 
 세 번째 항목이 자주 오해되는 지점이다. 엔드포인트 정책은 **필터이지 권한 부여 수단이 아니다.** "엔드포인트 정책에 허용을 넣었는데 여전히 AccessDenied"라면 IAM이나 버킷 정책을 봐야 한다.
 
-> 🎯 **시나리오**: "민감 데이터가 담긴 S3 버킷이 있다. 직원이 노트북에서 직접, 혹은 침해된 외부 호스트에서 이 버킷에 접근하는 것을 완전히 막고, 오직 사내 VPC를 거친 요청만 허용하고 싶다." — 답: (1) Gateway Endpoint 생성, (2) **버킷 정책**에 `"Condition": {"StringEquals": {"aws:SourceVpce": "vpce-xxxx"}}`로 그 엔드포인트 경유만 허용, (3) `aws:SourceVpc`나 `aws:PrincipalOrgID`도 추가. 이러면 콘솔·CLI로 인터넷에서 직접 접근하면 AccessDenied. 데이터가 네트워크 경계 안에 갇힌다.
+> 🎯 **시나리오**: "민감 데이터가 담긴 S3 버킷이 있다. 직원이 노트북에서 직접, 혹은 침해된 외부 호스트에서 이 버킷에 접근하는 것을 완전히 막고, 오직 사내 VPC를 거친 요청만 허용하고 싶다." — 답: (1) Gateway Endpoint 생성, (2) **버킷 정책**에 `"Effect": "Deny"`와 `"Condition": {"StringNotEquals": {"aws:SourceVpce": "vpce-xxxx"}}`로 그 엔드포인트를 거치지 않은 요청을 거부(`Allow` + `StringEquals`만으로는 다른 정책의 Allow로 들어오는 인터넷 접근을 막지 못한다), (3) 필요하면 `aws:PrincipalOrgID` Deny 문도 추가. 이러면 콘솔·CLI로 인터넷에서 직접 접근하면 AccessDenied. 데이터가 네트워크 경계 안에 갇힌다.
 
-버킷 정책에 `aws:SourceVpce`만 걸면 **그 외 모든 접근을 막아버려** CloudFront·다른 서비스 연동까지 끊길 수 있다. 또 VPC Endpoint 정책과 버킷 정책, IAM 정책은 **AND로 평가**된다 — 셋 중 하나라도 거부하면 거부, 모두 허용해야 허용. 그래서 엔드포인트 정책을 너무 좁히면 정상 트래픽까지 끊기는 사고가 잦다. 엔드포인트 정책의 기본값은 "전체 허용(full access)"이고, 좁힐 때는 단계적으로 검증한다.
+버킷 정책의 Deny에 `aws:SourceVpce`만 걸고 예외를 두지 않으면 **그 외 모든 접근을 막아버려** CloudFront·다른 서비스 연동까지 끊길 수 있다. 또 VPC Endpoint 정책과 버킷 정책, IAM 정책은 **AND로 평가**된다 — 셋 중 하나라도 거부하면 거부, 모두 허용해야 허용. 그래서 엔드포인트 정책을 너무 좁히면 정상 트래픽까지 끊기는 사고가 잦다. 엔드포인트 정책의 기본값은 "전체 허용(full access)"이고, 좁힐 때는 단계적으로 검증한다.
 
 ![엔드포인트를 거친 S3 요청이 통과해야 하는 세 관문: IAM 정책, 엔드포인트 정책, 리소스 정책(모두 허용해야 하고 명시적 Deny가 우선)](/diagrams/scs-c03-w3-endpoint-three-gates.svg)
 
@@ -321,7 +321,7 @@ ECR 줄이 특히 자주 빠진다. **이미지 매니페스트는 ECR API로 �
 
 핵심은 넷이다. 첫째, **Gateway Endpoint는 S3·DynamoDB 전용(무료, 라우팅 기반)**이고 나머지는 모두 **Interface Endpoint(PrivateLink, ENI 기반, 유료)**다. 셋의 차이는 결국 "무엇으로 목적지를 지정하는가"이며 — NAT는 공인 IP, Gateway는 라우팅 경로, Interface는 사설 IP — 온프레미스가 닿을 수 있는 것은 사설 IP뿐이라 그 경우엔 Interface만 답이 된다.
 
-둘째, 데이터 경계는 **방향이 반대인 두 정책의 쌍**으로 만든다. 엔드포인트 정책은 "이 문으로 어디까지 나갈 수 있는가"(`aws:ResourceOrgID`)를, 리소스 정책은 "이 방에 어느 문으로 들어올 수 있는가"(`aws:SourceVpce`)를 정한다. 유출 봉쇄에 결정적인 것은 전자다 — 침해된 인스턴스가 우리 자격증명으로 외부 버킷에 쓰는 시나리오는 나가는 방향이라 후자로는 잡히지 않는다. 그리고 조건 키를 걸 때는 반드시 `IfExists` 계열과 서비스 예외를 함께 설계한다. 그러지 않으면 CloudFront·복제·로그 전달이 함께 끊긴다.
+둘째, 데이터 경계는 **방향이 반대인 두 정책의 쌍**으로 만든다. 엔드포인트 정책은 "이 문으로 어디까지 나갈 수 있는가"(`aws:ResourceOrgID`)를, 리소스 정책은 "이 방에 어느 문으로 들어올 수 있는가"(`aws:SourceVpce`)를 정한다. 유출 봉쇄에 결정적인 것은 전자다 — 침해된 인스턴스가 우리 자격증명으로 외부 버킷에 쓰는 시나리오는 나가는 방향이라 후자로는 잡히지 않는다. 그리고 Deny 조건을 걸 때는 반드시 서비스·역할 예외를 함께 설계한다. 그러지 않으면 CloudFront·복제·로그 전달이 함께 끊긴다.
 
 셋째, 정책은 **IAM ∩ 엔드포인트 정책 ∩ 리소스 정책의 AND**로 평가되고 명시적 Deny가 우선한다. 엔드포인트 정책은 권한을 부여하지 않고 좁히기만 한다는 점을 기억하면 "엔드포인트 정책에 Allow를 넣었는데 왜 AccessDenied인가"에서 헤매지 않는다. 진단 순서도 고정해 둔다 — **에러가 timeout이면 라우팅→NACL→SG/DNS, AccessDenied면 엔드포인트 정책→리소스 정책→IAM.**
 
@@ -365,7 +365,7 @@ C) 보안 그룹으로 버킷 인바운드를 제한한다
 D) NACL로 S3 IP 범위를 차단한다  
 
 **정답: A**  
-해설: 버킷 정책에 특정 VPC 엔드포인트 경유 조건을 걸면, 그 엔드포인트를 통하지 않은 인터넷·콘솔·다른 계정의 직접 접근이 거부되어 데이터가 네트워크 경계 안에 갇힌다. S3는 보안 그룹이나 NACL이 직접 적용되는 대상이 아니며, ACL은 이런 네트워크 출처 기반 제약을 표현하지 못한다.
+해설: 버킷 정책에 특정 VPC 엔드포인트를 거치지 않은 요청을 거부하는 Deny 조건을 걸면, 그 엔드포인트를 통하지 않은 인터넷·콘솔·다른 계정의 직접 접근이 거부되어 데이터가 네트워크 경계 안에 갇힌다. S3는 보안 그룹이나 NACL이 직접 적용되는 대상이 아니며, ACL은 이런 네트워크 출처 기반 제약을 표현하지 못한다.
 
 ---
 

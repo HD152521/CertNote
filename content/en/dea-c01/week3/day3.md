@@ -16,7 +16,7 @@ DMS works as a combination of three parts. Understanding this decomposition solv
                    (Full Load / CDC / Full+CDC)
 ```
 
-![DMS source endpoint, migration task on a replication instance, and target endpoint](/diagrams/dea-c01-w3-dms-architecture.svg)
+![DMS source endpoint, migration task on a replication instance, and target endpoint](/diagrams/en/dea-c01-w3-dms-architecture.svg)
 
 | Component | Role |
 |-----------|------|

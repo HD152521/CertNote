@@ -47,7 +47,7 @@ Pipeline (entire workflow — owns IAM, Artifact Store, KMS)
 
 > 📚 **Case study**: Capital One's 2019 re:Invent presentation on multi-account pipelines. They managed 300+ microservices each with independent CodePipeline, while keeping Artifact S3 bucket and KMS key in central Tooling account and only CrossAccountDeployRole in Spoke accounts. The most frequent problem in this pattern was "S3 works but KMS fails"—Artifact decryption failures, solved by explicitly adding all Spoke account Roles to the KMS Key Policy.
 
-![A pipeline holds stages joined by transitions; actions inside a stage run in parallel or in series by runOrder, and artifacts pass through an S3 and KMS artifact store](/diagrams/dop-c02-w5-pipeline-hierarchy.svg)
+![A pipeline holds stages joined by transitions; actions inside a stage run in parallel or in series by runOrder, and artifacts pass through an S3 and KMS artifact store](/diagrams/en/dop-c02-w5-pipeline-hierarchy.svg)
 
 ## 6 Action Categories: The Logic Behind Classification
 
@@ -64,7 +64,7 @@ CodePipeline's 6 Action categories (Source/Build/Test/Deploy/Approval/Invoke) ar
 
 Source category exists separately because the source system is outside CodePipeline and requires special integration—Webhook/polling to detect changes. Deploy category has many Providers because "deployment" means entirely different things depending on target—deploying to EC2 vs updating CloudFormation Stack vs refreshing ECS Service are completely different API calls.
 
-> 🔍 **Deeper**: Lambda and Step Functions in Invoke category mean more than simply "execute custom logic." Lambda has a 15-minute limit while Step Functions can theoretically run for 1 year (365 days). The **Saga pattern** from AWS's distributed systems papers (Amazon Builders' Library's "Using sagas for data consistency")—handling complex distributed transactions with compensating transactions—is implemented via Step Functions Invoke Action. A typical case is rolling back an already-deployed region when another region fails in multi-region deployment.
+> 🔍 **Deeper**: Lambda and Step Functions in Invoke category mean more than simply "execute custom logic." Lambda has a 30-minute limit (exam questions may still assume 15) while Step Functions can theoretically run for 1 year (365 days). The **Saga pattern** from AWS's distributed systems papers (Amazon Builders' Library's "Using sagas for data consistency")—handling complex distributed transactions with compensating transactions—is implemented via Step Functions Invoke Action. A typical case is rolling back an already-deployed region when another region fails in multi-region deployment.
 
 ## Artifact Storage: Specific Behavior of S3 + KMS
 
@@ -290,7 +290,7 @@ aws codepipeline enable-stage-transition \
   --transition-type Inbound
 ```
 
-![How artifacts pass between actions through the KMS-encrypted S3 artifact store](/diagrams/dop-c02-w5-artifact-flow.svg)
+![How artifacts pass between actions through the KMS-encrypted S3 artifact store](/diagrams/en/dop-c02-w5-artifact-flow.svg)
 
 > 💡 **Related theory**: The 5GB Artifact limit is not merely a size constraint but reflects design philosophy. Pipeline Artifacts are "delivery medium for build results," not "bulk data storage." If build results are several GB, the pattern is typically to put only image URI or S3 path "pointer" in Artifact and store actual bulk output separately in ECR or S3. This pointer pattern is "Configuration as Data" approach, keeping pipeline Artifacts small and fast while storing actual bulk output separately—separation of concerns principle.
 

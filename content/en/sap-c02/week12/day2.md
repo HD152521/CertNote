@@ -67,13 +67,13 @@ The key insight is that all three clouds share the same 4-layer structure: "broa
 
 If operations teams manually apply recommendations each time, they''ll fall behind as scale grows. SAP exams ask you to design a "safe pipeline for auto-applying recommendations." The standard pattern is:
 
-![Automatic rightsizing: Compute Optimizer recommendations are exported to S3, filtered by Lambda, and applied to EC2, ASG or EBS only after an approval gate](/diagrams/sap-c02-w12-auto-rightsizing-pipeline.svg)
+![Automatic rightsizing: Compute Optimizer recommendations are exported to S3, filtered by Lambda, and applied to EC2, ASG or EBS only after an approval gate](/diagrams/en/sap-c02-w12-auto-rightsizing-pipeline.svg)
 
 ```
 [CloudWatch + CW Agent Metrics]  ← Agent required for memory recommendations
         ↓ Collect 14+ days
 [Compute Optimizer ML Analysis]
-        ↓ Daily Export (recommendation export to S3)
+        ↓ EventBridge Scheduler calls the export API daily (export to S3)
 [S3 (Recommendations CSV/Parquet)]
         ↓ Trigger
 [EventBridge Scheduler → Lambda Parsing·Filtering]
@@ -89,7 +89,7 @@ There are two design points here. First, **EC2 type changes require stop→modif
 
 > 🔍 **Deeper Dive**: In ASG environments, you cannot directly stop/modify instances — ASG will mark them unhealthy on health checks and terminate them, then spin up new ones to match desired capacity. The correct approach is to **create a new Launch Template version** with the recommended type and perform **Instance Refresh** to rolling-replace the fleet. Instance Refresh respects `MinHealthyPercentage` for gradual replacement approaching zero-downtime, and `checkpoints` allow partial rolling replacement then validation before proceeding. More sophisticated approaches use **Mixed Instances Policy + attribute-based instance selection (ABIS)** where you specify attributes like "4 vCPU, 8GB+ memory" and let ASG auto-select suitable types. In exams, if an answer includes "directly modify instances in ASG," it''s a trap; the correct answer is "Launch Template + Instance Refresh."
 
-> 📚 **Case Study**: An e-commerce company operated thousands of EC2 instances and manually attempted rightsizing quarterly, but the review pace couldn''t keep up with infrastructure growth, resulting in chronic 30%+ over-provisioning (buying commitments but never actually reducing size — waste stacking on top of commitments). The solution was a pipeline: Compute Optimizer recommendations exported to S3 daily → Lambda filters only "performance risk Very Low + Over-provisioned" recommendations → auto-apply to non-production, require Slack approval before applying to production. Within 6 months, roughly 22% computing cost reduction. Lesson: rightsizing is not a one-time project but a **continuous operational practice**, and without automation, you''ll inevitably fall behind at scale.
+> 📚 **Case Study**: An e-commerce company operated thousands of EC2 instances and manually attempted rightsizing quarterly, but the review pace couldn''t keep up with infrastructure growth, resulting in chronic 30%+ over-provisioning (buying commitments but never actually reducing size — waste stacking on top of commitments). The solution was a pipeline: a scheduler calls the export API every day to send Compute Optimizer recommendations to S3 → Lambda filters only "performance risk Very Low + Over-provisioned" recommendations → auto-apply to non-production, require Slack approval before applying to production. Within 6 months, roughly 22% computing cost reduction. Lesson: rightsizing is not a one-time project but a **continuous operational practice**, and without automation, you''ll inevitably fall behind at scale.
 
 > 📚 **Case Study**: A counterexample failure also aids exam thinking. A fintech company looked only at average CPU and bulk-downsized their overnight batch instances from m5.2xlarge → m5.large, but daily 02:00 settlement batches began failing with OOM errors cascading daily. The root cause: no CloudWatch Agent meant no memory metrics, so Compute Optimizer couldn''t make memory recommendations, and operations saw only CPU recommendations and downsized accordingly. Lesson: downsizing based only on CPU metrics without memory is an anti-pattern, and batch-like spike workloads must have percentiles·hourly patterns verified before action.
 

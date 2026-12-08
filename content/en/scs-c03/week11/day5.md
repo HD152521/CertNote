@@ -19,7 +19,7 @@ Organizational security governance works as four overlapping planes. Exam questi
      Firewall Manager / tag and cost governance / EventBridge automated remediation
 ```
 
-![The four governance layers: permission boundary, baseline, evidence and operations.](/diagrams/scs-c03-w11-governance-layers.svg)
+![The four governance layers: permission boundary, baseline, evidence and operations.](/diagrams/en/scs-c03-w11-governance-layers.svg)
 
 On top of this, the **central security account model** (management account = billing and organization, Audit = detection, evidence, and response, Log Archive = immutable logs) is laid as the common foundation. Every security service is operated from the Audit account as the *delegated administrator*. Drawn as accounts and OUs, it looks like this.
 

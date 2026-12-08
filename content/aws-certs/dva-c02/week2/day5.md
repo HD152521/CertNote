@@ -11,7 +11,7 @@ Week 2에서 본 EC2의 모든 layer — Nitro·인스턴스 패밀리·AMI·Sec
 ![Route 53, CloudFront, ALB, 여러 AZ의 ASG, RDS Multi-AZ와 ElastiCache가 맞물리는 Week 2 전체 시스템 구조](/diagrams/dva-c02-w2-system-overview.svg)
 
 ```
-                          [Route 53 (DNS, alias to ALB)]
+                          [Route 53 (DNS, alias to CloudFront)]
                                        │
                                        ▼
                           [CloudFront (edge cache + WAF)]
@@ -56,8 +56,8 @@ Week 2에서 본 EC2의 모든 layer — Nitro·인스턴스 패밀리·AMI·Sec
 이 아키텍처에서 Week 2 각 개념이 어떻게 작동하는지는 아래 흐름과 같다.
 
 **시작점 - 사용자가 https://app.example.com 으로 요청**
-1. Route 53이 DNS query를 받아 ALB의 alias record로 응답
-2. ALB가 SNI로 `app.example.com` 인증서 제공 (ACM 발급, 자동 갱신)
+1. Route 53이 DNS query에 CloudFront 배포를 가리키는 alias record로 응답하고, CloudFront는 엣지에서 TLS를 종료한 뒤 캐시에 없으면 ALB로 전달
+2. ALB가 CloudFront의 HTTPS 연결에 SNI로 `app.example.com` 인증서 제공 (ACM 발급, 자동 갱신)
 3. ALB listener rule이 path-pattern으로 web-tg 또는 api-tg 결정
 4. ALB가 healthy target 중 하나에 forward. cross-zone ON이라 AZ 균등 분산
 5. ALB SG의 outbound → web-sg의 inbound 443 매칭

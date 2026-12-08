@@ -4,7 +4,7 @@
 
 - Permissions are four digits: **[special][owner][group][other]**. If the first digit is 0, it is omitted.
 - **r=4 w=2 x=1**, **SetUID=4 SetGID=2 Sticky=1** — **both lines use the same 4·2·1**.
-- **umask is subtraction.** It is subtracted from **666 for files and 777 for directories**. The default 022 → 644 / 755.
+- **umask switches permissions off.** Its set bits are cleared from **666 for files and 777 for directories**. The default 022 → 644 / 755. ("Subtraction" is only a mental shortcut; it fails for files when the umask includes x bits that 666 lacks, as in 033 or 027.)
 - **`chown` is root only**, while `chmod` can also be done by the owner.
 - **`df` is the file system, `du` is the path.** `umount` has no n.
 
@@ -147,6 +147,8 @@ Start from `rw-r--r--` (644) and apply them in order.
 - **An `s` in the first three slots is SetUID, an `s` in the middle three slots is SetGID, and a `t` at the very end is Sticky.**
 
 ## What Can This Person Do
+
+![Week 4 map: how to decide permissions and the commands of the week](/diagrams/en/linux-master-2-w4-week-map.svg)
 
 The key to permission questions is sorting out "who gets which slot." `alice` and `bob` are in the `dev` group, and `carol` is not.
 

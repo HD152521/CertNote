@@ -10,6 +10,8 @@
 
 ## RAID Level Characteristics — Parity, Minimum Disks, Fault Tolerance
 
+![Block layouts of RAID 0, 1, 5, 6 and 10 with minimum disks and tolerated failures](/diagrams/en/linux-master-1-w5-raid-layouts.svg)
+
 Two real-world threats remain. Disks eventually fail (single point of failure), and users can hog disk space without limit. RAID solves the former, and quotas solve the latter.
 
 - RAID (Redundant Array of Independent Disks) bundles multiple disks to trade off performance, reliability, and capacity efficiency.

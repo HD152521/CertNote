@@ -122,7 +122,7 @@ A Metric Filter applies a filter pattern to the *new* events arriving in a log g
 
 The core of security detection is to send CloudTrail logs to CloudWatch Logs (the CloudTrail → CloudWatch Logs integration) and then catch risky API calls with JSON patterns.
 
-![CloudTrail events land in a log group, a Metric Filter increments a metric on every pattern match, and an Alarm watching that metric publishes to SNS once the threshold is breached](/diagrams/scs-c03-w8-metricfilter-pipeline.svg)
+![CloudTrail events land in a log group, a Metric Filter increments a metric on every pattern match, and an Alarm watching that metric publishes to SNS once the threshold is breached](/diagrams/en/scs-c03-w8-metricfilter-pipeline.svg)
 
 ```
 # Detect root account usage (CIS recommended alarm)
@@ -143,7 +143,7 @@ The core of security detection is to send CloudTrail logs to CloudWatch Logs (th
 A Metric Filter has two important settings.
 
 - **metricValue**: The value to record on a match. For a simple count it is `1`. To use a log field value as is, reference it like `$.bytes`.
-- **defaultValue**: The value to record during periods with no match. If you do not set this to `0`, the intervals with no match have *empty* data points, so the alarm falls into `INSUFFICIENT_DATA` or evaluation becomes unstable.
+- **defaultValue**: The value to record during periods when logs are ingested but nothing matches. If you do not set this to `0`, such intervals have *empty* data points, so the alarm falls into `INSUFFICIENT_DATA` or evaluation becomes unstable. During periods when no logs are ingested at all, no value is recorded even with `defaultValue` set.
 
 ```bash
 aws logs put-metric-filter \
@@ -323,7 +323,7 @@ aws cloudwatch put-metric-alarm \
   --alarm-actions arn:aws:sns:ap-northeast-2:111122223333:sec-alerts-critical
 ```
 
-For this alarm alone, we **do not set** `defaultValue`. The reason matters — if you give `defaultValue=0`, a data point of 0 keeps being generated even when logs stop, so no gap occurs and therefore `breaching` is never triggered. In this case, however, `LessThanThreshold 1` fires instead, so it is caught in the end. To keep both paths open, the safe combination is to set missing-data handling to `breaching` and omit `defaultValue`. The identity of this alarm is that it is **exactly the opposite setting from every other alarm**.
+What matters for this alarm is not `defaultValue` but `treat-missing-data`. `defaultValue` applies only while logs are being ingested, so when log ingestion stops no data point appears whether or not it is set. `breaching` is what turns that silence into a violation. Because this filter counts every event, `defaultValue` can be omitted. The identity of this alarm is that its missing-data handling is **exactly the opposite** of the `notBreaching` used by most event-detection alarms.
 
 ![Use notBreaching for event detection and breaching for log heartbeat alarms; count-based detection needs the Sum statistic.](/diagrams/en/scs-c03-w8-missing-data-choice.svg)
 

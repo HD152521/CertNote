@@ -39,7 +39,7 @@ ASG Scaling: Target Tracking, Step, Simple, Scheduled, Predictive
 ### Lambda Core Memory Anchors
 ```
 Memory: 128MB ~ 10240MB
-Timeout: Max 15 minutes
+Timeout: Max 30 minutes (exam questions may still assume 15)
 Ephemeral Storage: /tmp 512MB ~ 10GB
 Concurrency = Requests per Second × Average Execution Time
 Cold Start: New execution environment, prevented by Provisioned Concurrency
@@ -69,7 +69,7 @@ WebSocket: $connect, $disconnect, $default
 | Trap | Answer |
 |------|--------|
 | "Lambda max memory?" | **10,240 MB** |
-| "Lambda max timeout?" | **15 minutes (900 seconds)** |
+| "Lambda max timeout?" | **30 minutes (1,800 seconds)** — exam questions may still assume 15 minutes (900 s) |
 | "Lambda container image max?" | **10 GB** |
 | "Lambda Layer max count?" | **5** |
 | "Direct ZIP upload max?" | **50 MB** |
@@ -128,7 +128,7 @@ WebSocket: $connect, $disconnect, $default
 
 The memorization tables above are good for skimming right before the exam, but if you only memorize tables you will fall apart on scenario questions. Domain 1 of DVA-C02 (Development 32%) asks less "do you know the number?" than "why is this number in this place?" So the last step of review is to place the scattered numbers back onto **the path that a single request travels**.
 
-![The path of one request from the client through API Gateway and Lambda to the data store, with IAM/STS involvement and the timeout budget](/diagrams/dva-c02-w13-request-journey.svg)
+![The path of one request from the client through API Gateway and Lambda to the data store, with IAM/STS involvement and the timeout budget](/diagrams/en/dva-c02-w13-request-journey.svg)
 
 ```
                           [ IAM / STS ] ← involved in every arrow
@@ -139,7 +139,7 @@ The memorization tables above are good for skimming right before the exam, but i
                    │  │              │      └─ taskRole-like: the function's execution role
                    │  └─ Cache (TTL 300 s) · Throttle (429) · Authorizer (cache 300 s)
                    └─ Integration timeout default 29 s ─┐
-                                              └─ Shorter than the Lambda timeout (max 900 s)!
+                                              └─ Shorter than the Lambda timeout (max 1,800 s)!
 
    (1) Authentication: None / IAM SigV4 / Lambda Authorizer / Cognito / JWT
    (2) Transformation: AWS_PROXY passes the whole request as the event, AWS uses mapping templates
@@ -147,7 +147,7 @@ The memorization tables above are good for skimming right before the exam, but i
    (4) Permissions: the function's execution role is the app's AWS permission
 ```
 
-Most of the traps that appear on the exam hang on this one diagram. For example, "Lambda's timeout is 15 minutes, so why is 29 seconds treated as the default ceiling behind API Gateway?" is a question about the principle that **at the boundary between (2) and (3), the shorter limit wins** (29 seconds is only the default — Regional and private REST APIs can request a higher integration timeout via Service Quotas; edge-optimized REST APIs cannot). On a synchronous path, **the shortest timeout is always the effective upper bound**. Long-running work must be redesigned as an asynchronous pattern: API Gateway returns 202 immediately and hands the work off to SQS or Step Functions. This is the representative scenario linking Domain 1 and Domain 3 (Deployment).
+Most of the traps that appear on the exam hang on this one diagram. For example, "Lambda's timeout goes up to 30 minutes (exam questions may still assume 15), so why is 29 seconds treated as the default ceiling behind API Gateway?" is a question about the principle that **at the boundary between (2) and (3), the shorter limit wins** (29 seconds is only the default — Regional and private REST APIs can request a higher integration timeout via Service Quotas; edge-optimized REST APIs cannot). On a synchronous path, **the shortest timeout is always the effective upper bound**. Long-running work must be redesigned as an asynchronous pattern: API Gateway returns 202 immediately and hands the work off to SQS or Step Functions. This is the representative scenario linking Domain 1 and Domain 3 (Deployment).
 
 "The shorter limit wins at the boundary" is the distributed-systems concept of a **timeout budget**. In a call chain running client → gateway → function → DB, each stage's timeout is only meaningful if the outer one is longer than the inner one. If the inner one is longer, the outer stage gives up first, and the inner stage keeps processing a request that has already been cut off, burning resources (orphaned work). Conversely, if the inner one is shorter, the failure is delivered to the outer stage as a clear error. It becomes clearer when viewed together with the AWS SDK's default retries: if the outer layer retries as well, the effective elapsed time inflates to `timeout × retry count`, and exceeds the gateway limit in no time.
 
@@ -449,7 +449,8 @@ B) Cold Start latency
 C) Timeout issues  
 D) Memory shortage  
 
-**Answer: B** - Provisioned Concurrency pre-initializes execution environments to eliminate Cold Start delays.
+**Answer: B**  
+Explanation: Provisioned Concurrency pre-initializes execution environments to eliminate Cold Start delays.
 
 ---
 
@@ -460,7 +461,8 @@ B) Too many requests (throttling exceeded)
 C) Server error  
 D) Resource not found  
 
-**Answer: B** - HTTP 429 Too Many Requests is returned when API Gateway throttling limit is exceeded.
+**Answer: B**  
+Explanation: HTTP 429 Too Many Requests is returned when API Gateway throttling limit is exceeded.
 
 ---
 
@@ -471,7 +473,8 @@ B) Deny takes precedence
 C) Last setting takes precedence  
 D) Administrator decides  
 
-**Answer: B** - In IAM policy evaluation, explicit Deny always takes precedence over Allow.
+**Answer: B**  
+Explanation: In IAM policy evaluation, explicit Deny always takes precedence over Allow.
 
 ---
 
@@ -482,7 +485,8 @@ B) EBS io2
 C) Instance Store  
 D) EFS  
 
-**Answer: C** - Instance Store is ephemeral storage that is deleted when the instance is stopped or terminated.
+**Answer: C**  
+Explanation: Instance Store is ephemeral storage that is deleted when the instance is stopped or terminated.
 
 ---
 
@@ -493,7 +497,8 @@ B) Store in /tmp
 C) Use external storage like DynamoDB, S3, ElastiCache  
 D) Store in Lambda memory  
 
-**Answer: C** - Data sharing between Lambda functions requires external storage like DynamoDB, S3, ElastiCache. Lambda memory is not shared between instances.
+**Answer: C**  
+Explanation: Data sharing between Lambda functions requires external storage like DynamoDB, S3, ElastiCache. Lambda memory is not shared between instances.
 
 ---
 
@@ -504,7 +509,8 @@ B) Call cache deletion API
 C) Request with Cache-Control: max-age=0 header  
 D) Set TTL to 0  
 
-**Answer: C** - Include `Cache-Control: max-age=0` header to force API Gateway to fetch latest response from backend.
+**Answer: C**  
+Explanation: Include `Cache-Control: max-age=0` header to force API Gateway to fetch latest response from backend.
 
 ---
 
@@ -515,7 +521,8 @@ B) /opt
 C) /tmp  
 D) /var/task  
 
-**Answer: B** - Lambda Layer files are mounted in `/opt` directory.
+**Answer: B**  
+Explanation: Lambda Layer files are mounted in `/opt` directory.
 
 ---
 
@@ -526,7 +533,8 @@ B) Use STS AssumeRole for target account role
 C) Enable S3 public access  
 D) VPN connection  
 
-**Answer: B** - Use STS AssumeRole to assume target account role and access S3 with temporary credentials.
+**Answer: B**  
+Explanation: Use STS AssumeRole to assume target account role and access S3 with temporary credentials.
 
 ---
 
