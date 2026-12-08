@@ -17,7 +17,7 @@ The worst way to memorize operational tools is as a "service list." The best way
 | **Why is this request slow** (distributed causality) | X-Ray | Decomposes down to downstream |
 | **Network traffic flow** | VPC Flow Logs | Packet metadata |
 | **What incident occurred on AWS's side** (impact on my account) | Health Dashboard (Personal) | + EventBridge auto-response |
-| **Am I following best practices** (recommendations) | Trusted Advisor | Full check / API on Business+ |
+| **Am I following best practices** (recommendations) | Trusted Advisor | Full check / API on Business Support+ and above |
 | **How big should I provision resources** (right-sizing) | Compute Optimizer | Memory needs the Agent |
 | **Execute operational tasks** (patch / access / commands) | Systems Manager | Session/Patch/Run/State |
 
@@ -80,7 +80,7 @@ Session Manager in particular is an exam regular — it's the answer to the requ
   operational tasks ─→ Systems Manager (Session/Patch/Run/State/Parameter)
 
   AWS-side incident ─→ Health(Personal) ─→ EventBridge ─→ SNS/Lambda auto-response
-  best-practice recommendations ─→ Trusted Advisor (full check on Business+) ─→ EventBridge
+  best-practice recommendations ─→ Trusted Advisor (full check on Business Support+) ─→ EventBridge
   resource size ─→ Compute Optimizer (memory needs the Agent)
 ```
 
@@ -188,7 +188,7 @@ D) Config Aggregator only
 
 **Answer: A**
 
-Explanation: Service-limit checking is Trusted Advisor's Service Limits category, and you receive it via EventBridge to connect to an SNS notification or an automatic increase request. Service-limit checking is provided even in the free scope, but the full categories and API automation presuppose Business+. B is permission control, C is sensitive-data classification, and D is multi-account configuration aggregation — all unrelated to limit alerts. For reference, the Service Quotas service can also tie some limits to CloudWatch alarms, but on the exam the representative signal for best-practice / limit recommendations is Trusted Advisor.
+Explanation: Service-limit checking is Trusted Advisor's Service Limits category, and you receive it via EventBridge to connect to an SNS notification or an automatic increase request. Service-limit checking is provided even in the free scope, but the full categories and API automation presuppose Business Support+ or higher. B is permission control, C is sensitive-data classification, and D is multi-account configuration aggregation — all unrelated to limit alerts. For reference, the Service Quotas service can also tie some limits to CloudWatch alarms, but on the exam the representative signal for best-practice / limit recommendations is Trusted Advisor.
 
 ---
 
@@ -244,4 +244,4 @@ Explanation: When requests are 0, the error-rate metric itself isn't reported, s
 
 ---
 
-Supplementary note: The core of Week 9 is doing the "question → tool" mapping without wavering. Who did it (CloudTrail) / current state and compliance (Config) / health symptoms (CloudWatch Metrics) / context of that moment (Logs) / distributed causality (X-Ray) / traffic flow (Flow Logs) / the impact of an AWS-side incident on me (Health Personal + EventBridge) / best-practice recommendations (Trusted Advisor, Business+) / resource size (Compute Optimizer, memory needs the Agent) / operational tasks (Systems Manager). The recurring pitfalls on the exam are ① EC2 memory needs the Agent, ② availability alarms need missing=breaching, ③ the distinction of CloudTrail (behavior) vs. Config (state), and ④ the distinction of Health (AWS incident) vs. Trusted Advisor (my recommendation). Next week moves to the cost-optimization domain and looks at how this week's Compute Optimizer and Trusted Advisor Cost interweave with the cost tools.
+Supplementary note: The core of Week 9 is doing the "question → tool" mapping without wavering. Who did it (CloudTrail) / current state and compliance (Config) / health symptoms (CloudWatch Metrics) / context of that moment (Logs) / distributed causality (X-Ray) / traffic flow (Flow Logs) / the impact of an AWS-side incident on me (Health Personal + EventBridge) / best-practice recommendations (Trusted Advisor, Business Support+ and above) / resource size (Compute Optimizer, memory needs the Agent) / operational tasks (Systems Manager). The recurring pitfalls on the exam are ① EC2 memory needs the Agent, ② availability alarms need missing=breaching, ③ the distinction of CloudTrail (behavior) vs. Config (state), and ④ the distinction of Health (AWS incident) vs. Trusted Advisor (my recommendation). Next week moves to the cost-optimization domain and looks at how this week's Compute Optimizer and Trusted Advisor Cost interweave with the cost tools.

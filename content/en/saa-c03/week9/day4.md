@@ -56,7 +56,7 @@ If X-Ray looks at "why is this request slow right now," Trusted Advisor answers 
 | **Fault Tolerance** | Single-AZ placement, no ASG, no backups, Multi-AZ not applied | Reliability |
 | **Service Limits** | Service quota usage at 80% or above | (Operations) |
 
-> ⚠️ **Pitfall**: The **free (Basic/Developer Support)** scope of Trusted Advisor is limited — only some core security items and the service-limit checks are provided free, while **the full check across all five categories and programmatic (API) access open only on the Business/Enterprise Support** plans. On the exam, "I want to fetch TA check results programmatically and automate them" presupposes Business or above. Questions about this free/paid boundary are a regular. 
+> ⚠️ **Pitfall**: The **free (Basic Support)** scope of Trusted Advisor is limited — only the service-limit checks and selected security and fault tolerance checks are provided free, while **the full check across all five categories and programmatic (API) access open only on Business Support+ and higher plans**. On the exam, "I want to fetch TA check results programmatically and automate them" presupposes Business Support+ or above. Questions about this free/paid boundary are a regular. (The old Developer, Business, and Enterprise On-Ramp plans are discontinued on 2027-01-01.) 
 
 > 🔍 **Going deeper**: Trusted Advisor check results can be piped to **EventBridge**, becoming a trigger for automation. For example, when "a service limit reaches 80%," TA updates that status, and an EventBridge rule catches it and fires an SNS notification or a Lambda auto-response (a limit-increase request). What matters for operational automation is that it can be used as an "event source," not merely as "a tool you eyeball in the console." When you need more sophisticated security recommendations, the role shifts to Security Hub; for cost recommendations, to Cost Explorer / Compute Optimizer.
 
@@ -103,7 +103,7 @@ aws xray create-sampling-rule --sampling-rule '{
   "Host":"*","HTTPMethod":"POST","URLPath":"/checkout","Version":1
 }'
 
-# Query Trusted Advisor check results (Business+ plan; endpoint is us-east-1)
+# Query Trusted Advisor check results (Business Support+ or higher; endpoint is us-east-1)
 aws support describe-trusted-advisor-checks --language en --region us-east-1
 
 # Compute Optimizer EC2 right-sizing recommendations (after account opt-in)
@@ -116,7 +116,7 @@ aws events put-rule --name aws-health-events \
 
 ## Wrapping Up
 
-X-Ray makes the Trace ID follow the request to reconstruct scattered logs into one journey, and draws the "observed architecture" with the Service Map to pinpoint bottlenecks. Not tracing every request has a rationale on both cost and statistics, and the reservoir (per-second guarantee) + rate (proportion) structure handles low and high traffic simultaneously. With the SDK+daemon or ADOT, data is sent asynchronously so it doesn't affect the latency of the actual request, and Application Signals automatically extracts even SLOs from traces. Trusted Advisor checks best practices across five categories, but the full check and the API open on Business+; the Health Dashboard distinguishes global status (Service) from your account's impact (Personal) and, with Health API + EventBridge, responds automatically to AWS-side incidents. Compute Optimizer prescribes right-sizing with ML, but memory accuracy needs the CloudWatch Agent. The one-line mapping of the four tools — my code is X-Ray, environment recommendations are Trusted Advisor, AWS incidents are Health, resource size is Compute Optimizer — is the backbone of this exam.
+X-Ray makes the Trace ID follow the request to reconstruct scattered logs into one journey, and draws the "observed architecture" with the Service Map to pinpoint bottlenecks. Not tracing every request has a rationale on both cost and statistics, and the reservoir (per-second guarantee) + rate (proportion) structure handles low and high traffic simultaneously. With the SDK+daemon or ADOT, data is sent asynchronously so it doesn't affect the latency of the actual request, and Application Signals automatically extracts even SLOs from traces. Trusted Advisor checks best practices across five categories, but the full check and the API open on Business Support+ and above; the Health Dashboard distinguishes global status (Service) from your account's impact (Personal) and, with Health API + EventBridge, responds automatically to AWS-side incidents. Compute Optimizer prescribes right-sizing with ML, but memory accuracy needs the CloudWatch Agent. The one-line mapping of the four tools — my code is X-Ray, environment recommendations are Trusted Advisor, AWS incidents are Health, resource size is Compute Optimizer — is the backbone of this exam.
 
 In the next article, we integrate the week's observability and governance services under the four questions of "who / when / what / why," and cement that mapping with scenario questions in the form that appears on the actual exam.
 
@@ -153,13 +153,13 @@ Explanation: Default sampling doesn't trace every request, for both cost and sta
 **Question 3.** A security team wants to programmatically (via API) collect, every day, best-practice violations like "ports open to 0.0.0.0/0, root without MFA, public S3" and put them on a dashboard. Which is the correct precondition and tool?
 
 A) Call the Trusted Advisor API on the free Basic Support
-B) Use the Trusted Advisor full check + API on the Business or Enterprise Support plan
+B) Use the Trusted Advisor full check + API on a Business Support+ or higher plan
 C) Use the Health Dashboard API
 D) Use the Compute Optimizer API
 
 **Answer: B**
 
-Explanation: Trusted Advisor's full check across all five categories and programmatic (API) access open only on the Business/Enterprise Support plans. The free scope is limited to some core security items and the service-limit checks and is unsuitable for API automation (A is wrong). C's Health Dashboard is a tool for viewing AWS-side infrastructure incidents, not for checking your account's best-practice violations. D's Compute Optimizer is dedicated to right-sizing. If you need more sophisticated, continuous security-posture management, expanding to Security Hub is the next step.
+Explanation: Trusted Advisor's full check across all five categories and programmatic (API) access open only on Business Support+ and higher plans. The free scope is limited to the service-limit checks and selected security and fault tolerance checks and is unsuitable for API automation (A is wrong). C's Health Dashboard is a tool for viewing AWS-side infrastructure incidents, not for checking your account's best-practice violations. D's Compute Optimizer is dedicated to right-sizing. If you need more sophisticated, continuous security-posture management, expanding to Security Hub is the next step.
 
 ---
 
@@ -215,4 +215,4 @@ Explanation: CloudWatch Application Signals automatically extracts SLIs from OTe
 
 ---
 
-Supplementary note: Distinguish the four tools by "the kind of question." Runtime causality (why is it slow) is X-Ray, best-practice compliance is Trusted Advisor (full check and API on Business+), the impact of AWS incidents on my account is Health (Personal) + EventBridge, and resource size is Compute Optimizer (memory needs the Agent). For X-Ray, the recent exam points are Trace ID propagation, the Segment/Subsegment tree, reservoir+rate sampling, and the Service Map, plus Application Signals (SLO) and ADOT (standard instrumentation).
+Supplementary note: Distinguish the four tools by "the kind of question." Runtime causality (why is it slow) is X-Ray, best-practice compliance is Trusted Advisor (full check and API on Business Support+ and above), the impact of AWS incidents on my account is Health (Personal) + EventBridge, and resource size is Compute Optimizer (memory needs the Agent). For X-Ray, the recent exam points are Trace ID propagation, the Segment/Subsegment tree, reservoir+rate sampling, and the Service Map, plus Application Signals (SLO) and ADOT (standard instrumentation).

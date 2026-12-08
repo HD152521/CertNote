@@ -138,7 +138,7 @@ aws cloudformation create-stack-set \
 
 ```
 PR open
-  └─ CodeGuru Reviewer + SAST(Snyk/Inspector)   ← 머지 전 코드 품질·취약점
+  └─ SAST·SCA(Inspector Code Security/Snyk)      ← 머지 전 코드 품질·취약점
 PR merged to main
   └─ CodeBuild 단위/통합 테스트
 Build artifact

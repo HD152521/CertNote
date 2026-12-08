@@ -87,10 +87,10 @@ One more thing. If the development team and the marketing team share one account
 | Signal (keyword) | Answer |
 |--------------|----|
 | Free, no technical cases, billing inquiries | Basic |
-| Email technical support, development/testing | Developer |
-| 24/7 support, full Trusted Advisor, production | Business |
-| TAM, shortest response, mission-critical | Enterprise |
-| Dedicated technical advisory staff | TAM (Enterprise only) |
+| 24/7 support, full Trusted Advisor, production | Business Support+ |
+| TAM, response within 15 minutes | Enterprise Support |
+| Response within 5 minutes, mission-critical | Unified Operations |
+| Dedicated technical advisory staff | TAM (Enterprise Support and above) |
 | Automatic environment checks, best-practice recommendations | Trusted Advisor |
 
 The axis for remembering: **response speed and depth of help are the tier.** Distinguish the human advisor (TAM) from the automatic check tool (Trusted Advisor).
@@ -101,12 +101,12 @@ It is quicker to understand a support plan as an **insurance tier** than as a pr
 
 ```
  Basic        Docs · forums · billing inquiries   (technical cases ✕)
-   └ + technical support (email, business hours)  → Developer
-        └ + 24/7 support, full Trusted Advisor checks → Business
-             └ + TAM (dedicated person), shortest response → Enterprise
+   └ + 24/7 technical support, full Trusted Advisor checks → Business Support+
+        └ + TAM (dedicated person), within 15 min → Enterprise Support
+             └ + domain specialist engineers, within 5 min → Unified Operations
 ```
 
-**Trap**: People often make the mistake of jumping straight to Enterprise after seeing only "24-hour support is needed." 24/7 support itself is already provided at **Business**. The signal to choose Enterprise is when conditions that Business lacks appear together, such as a **TAM (dedicated technical advisory staff)** or the **fastest response**. Remember that choosing an expensive answer that exceeds the requirements is also wrong.
+**Trap**: People often make the mistake of jumping straight to Enterprise Support after seeing only "24-hour support is needed." 24/7 support itself is already provided at **Business Support+**. The signal to choose Enterprise Support is when conditions that Business Support+ lacks appear together, such as a **TAM (dedicated technical advisory staff)** or **response within 15 minutes**. Remember that choosing an expensive answer that exceeds the requirements is also wrong.
 
 **A TAM is a person; Trusted Advisor is a tool.** Trusted Advisor automatically sweeps the account environment and points out spots that deviate from best practices from perspectives such as cost, performance, security, fault tolerance, and service quotas. A person who is attached, knows our company's circumstances, and advises us, and a program that produces a checklist according to rules, are entirely different things. If both names appear together in the options, first separate "person or tool?"
 
@@ -148,8 +148,8 @@ Here are the distinctions that are easy to confuse, collected together.
 | Cost Explorer vs CUR | Dashboard visualization vs the most detailed source data |
 | RI vs Savings Plans | Commitment to instance attributes vs commitment to usage amount (more flexible) |
 | On-Demand vs Spot | Always guaranteed (expensive) vs reclaimable (lowest price) |
-| TAM vs Trusted Advisor | A person (dedicated advisor, Enterprise) vs a tool (automatic checks) |
-| Business vs Enterprise | 24/7 support vs 24/7 + TAM + shortest response |
+| TAM vs Trusted Advisor | A person (dedicated advisor, Enterprise Support and above) vs a tool (automatic checks) |
+| Business Support+ vs Enterprise Support | 24/7 support (30 min) vs 24/7 + TAM + 15 min |
 | Organizations vs consolidated billing | Account governance (permissions, policy) vs bill merging (cost) |
 
 Most CLF cost and support questions ask for one of the distinctions in the pairs above. If you first grasp the branches along axes such as "before/after," "person/tool," "analysis/alert," and "governance/payment," you can quickly filter out wrong answers.
@@ -170,7 +170,7 @@ Questions do not tell you the service name directly. What you actually do is **t
 | Departmental allocation, split by project, label | Cost allocation tags |
 | Discount persists even if type or Region changes | Savings Plans |
 | Fault tolerant, batch, restartable, lowest price | Spot |
-| Dedicated staff, shortest response, mission-critical | Enterprise (TAM) |
+| Dedicated staff (TAM), response within 15 minutes | Enterprise Support (TAM) |
 | Automatic checks, best-practice recommendations, service quota check | Trusted Advisor |
 | Multiple accounts, central control, restrict by policy | Organizations (OU, SCP) |
 
@@ -182,7 +182,7 @@ There is a reason for getting things wrong. You have to know the reason too, so 
 
 1. **Choosing Spot after seeing only "cheapest"**: Without words implying interruption tolerance, Spot is out.
 2. **Choosing Cost Explorer because of the word "forecast"**: That forecast is the trend of what you already use. What is not yet built is Pricing Calculator.
-3. **Jumping to Enterprise from "24-hour support"**: 24/7 starts at Business. The signals for Enterprise are the TAM and the shortest response.
+3. **Jumping to Enterprise Support from "24-hour support"**: 24/7 starts at Business Support+. The signals for Enterprise Support are the TAM and response within 15 minutes.
 4. **Mixing up TAM and Trusted Advisor**: "Dedicated, advisory, person in charge" is a person; "check, recommendation, inspection" is a tool.
 5. **Treating Organizations and consolidated billing as the same thing**: The former is governance, the latter is cost. If it says "restrict permissions," every billing-side option is wrong.
 6. **Looking for a tool first when you want to split costs**: Without tags, no tool can split them.
@@ -200,7 +200,7 @@ For covering the right side and saying it aloud.
 | Cost Explorer | A screen that shows spent costs as graphs and lets you split them |
 | AWS Budgets | A sentinel that tells you when a limit is exceeded |
 | Cost allocation tags | Labels that split costs by team and project |
-| Four support tiers | Deepens in the order free → email → 24/7 → dedicated TAM |
+| Four support tiers | Deepens in the order free → 24/7 → dedicated TAM → 5-minute response |
 | Trusted Advisor | A check tool that automatically points out best-practice violations |
 | Organizations / consolidated billing | Governance (permissions) / savings (bill merging) |
 
@@ -231,7 +231,7 @@ If you can explain it, you pass. If any item stalls you, go back to that Day.
 - **CUR (Cost and Usage Report)**: Source data exported with the most detailed billing and usage records.
 - **Cost allocation tags**: Labels attached to resources. The basis for splitting costs by team and project.
 - **Trusted Advisor**: A tool that automatically checks the account environment and points out best-practice violations.
-- **TAM (Technical Account Manager)**: A person provided with the Enterprise plan. Knows the customer environment and advises.
+- **TAM (Technical Account Manager)**: A person provided with Enterprise Support and above. Knows the customer environment and advises.
 - **SCP (service control policy)**: A policy that sets the ceiling on what an account can do. It does not grant permissions.
 - **Consolidated billing**: A method of merging the bills of multiple accounts and summing usage to grow discount benefits.
 
@@ -266,12 +266,12 @@ Explanation: Cost Explorer is an after-the-fact tool that visualizes and analyze
 **Question 3.** A company wanting to run production 24 hours a day wants 24/7 phone/chat support and the full set of Trusted Advisor checks, but doesn't need a dedicated TAM. Which support plan is the best fit?
 
 A) Basic  
-B) Developer  
-C) Business  
-D) Enterprise  
+B) Unified Operations  
+C) Business Support+  
+D) Enterprise Support  
 
 **Answer: C**  
-Explanation: The Business plan provides 24/7 phone/chat/email support and the full set of Trusted Advisor checks, making it a good fit for production operations. Basic has no technical cases, Developer is limited to email during business hours, and Enterprise includes a TAM and the fastest response, exceeding the requirements.
+Explanation: Business Support+ provides 24/7 phone/chat/email support and the full set of Trusted Advisor checks, making it a good fit for production operations. Basic cannot open technical cases, and Enterprise Support and Unified Operations include a TAM and faster response, exceeding the requirements.
 
 ---
 
@@ -292,9 +292,9 @@ Explanation: Organizations centrally controls multi-account permissions/policies
 A) Human = Trusted Advisor, Tool = TAM  
 B) Human = TAM, Tool = Trusted Advisor  
 C) Human = Cost Explorer, Tool = Budgets  
-D) Human = Business plan, Tool = Enterprise plan  
+D) Human = Business Support+ plan, Tool = Enterprise Support plan  
 
 **Answer: B**  
-Explanation: A TAM is the dedicated technical advisory 'person (human)' provided with the Enterprise plan, and Trusted Advisor is the 'tool' that automatically inspects the environment and recommends best practices like cost and security. Cost Explorer and Budgets are cost tools, and Business/Enterprise are support-plan tiers, not a human/tool.
+Explanation: A TAM is the dedicated technical advisory 'person (human)' provided with Enterprise Support and above, and Trusted Advisor is the 'tool' that automatically inspects the environment and recommends best practices like cost and security. Cost Explorer and Budgets are cost tools, and Business Support+/Enterprise Support are support-plan tiers, not a human/tool.
 
 ---

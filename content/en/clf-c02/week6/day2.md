@@ -171,22 +171,22 @@ Picture a family bundle plan and it is exactly this. Each family member's number
 | Plan | Core |
 |------|------|
 | Basic | Free, documentation and forums |
-| Developer | Business-hours email support |
-| Business | 24/7 technical support, full Trusted Advisor |
-| Enterprise On-Ramp / Enterprise | TAM (Technical Account Manager), fastest response |
+| Business Support+ | 24/7 technical support, full Trusted Advisor |
+| Enterprise Support | TAM (Technical Account Manager), response within 15 minutes |
+| Unified Operations | Domain specialist engineers, response within 5 minutes |
 
-If you need a dedicated **TAM (Technical Account Manager)**, it is the **Enterprise** plan. 24/7 phone support is first provided from the **Business** plan.
+If you need a dedicated **TAM (Technical Account Manager)**, it is **Enterprise Support** or above. 24/7 phone support is first provided from **Business Support+**. (The old Developer, Business, and Enterprise On-Ramp plans are discontinued on 2027-01-01.)
 
 It is quicker to understand support plans as **insurance tiers**. In normal times you do not feel the difference, but when an accident happens, who comes and how fast differs. If you remember only **what newly appears** at each step up, you do not need to memorize the whole table.
 
 ```
  Basic       Docs · forums · billing inquiries   (technical cases ✕)
-   └ + technical support (email, business hours)  → Developer
-        └ + 24/7 technical support, full Trusted Advisor → Business
-             └ + TAM (dedicated person), fastest response → Enterprise
+   └ + 24/7 technical support, full Trusted Advisor → Business Support+
+        └ + TAM (dedicated person), within 15 min → Enterprise Support
+             └ + domain specialist engineers, within 5 min → Unified Operations
 ```
 
-**Trap**: Jumping straight to Enterprise after seeing only "24-hour support is needed" makes a wrong answer that exceeds the requirements. 24/7 is provided from **Business**. The decisive signals for Enterprise are the **TAM** or the **fastest response**. Also, **a TAM is a person; Trusted Advisor is a tool**. In a passage, "dedicated," "advisory," and "person in charge" are on the person side, and "check," "recommendation," and "automatic inspection" are on the tool side.
+**Trap**: Jumping straight to Enterprise Support after seeing only "24-hour support is needed" makes a wrong answer that exceeds the requirements. 24/7 is provided from **Business Support+**. The decisive signals for Enterprise Support are the **TAM** or **response within 15 minutes**. Also, **a TAM is a person; Trusted Advisor is a tool**. In a passage, "dedicated," "advisory," and "person in charge" are on the person side, and "check," "recommendation," and "automatic inspection" are on the tool side.
 
 ## Keyword → Service Translation Table
 
@@ -215,7 +215,7 @@ Questions do not name the service but describe a situation. Read the left and ch
 | Allocating costs by department or project | Cost allocation tags |
 | Central control of multiple accounts, restricting permitted actions | Organizations (SCP) |
 | Merged bills, shared volume discounts | Consolidated billing |
-| Dedicated staff, fastest response | Enterprise plan (TAM) |
+| Dedicated staff (TAM), response within 15 minutes | Enterprise Support plan (TAM) |
 
 ## List of Frequently Missed Traps
 
@@ -228,7 +228,7 @@ There is a reason for getting things wrong. You have to know the reason too, so 
 5. **Confusing CloudTrail and Config**: **Action records** are CloudTrail; **configuration state** is Config.
 6. **Mixing Artifact and Config**: The AWS-side evidence document is Artifact; checking our own account is Config.
 7. **Guessing Cost Explorer from "forecast" alone**: A configuration not yet built is Pricing Calculator.
-8. **Jumping to Enterprise from "24-hour support"**: 24/7 starts at Business.
+8. **Jumping to Enterprise Support from "24-hour support"**: 24/7 starts at Business Support+.
 9. **Thinking an SCP grants permissions**: It only sets a ceiling; the actual permission is given by IAM.
 10. **Believing the answer more expensive than the requirements is safe**: A choice that satisfies the conditions exactly is often the answer.
 
@@ -249,7 +249,7 @@ For covering the right side and saying it aloud.
 | On-Demand / RI / SP / Spot | Freedom / seat promise / amount promise / leftover seats |
 | Pricing Calculator / Cost Explorer / Budgets | Advance estimate / after-the-fact analysis / overage alert |
 | Organizations / consolidated billing | Governance (permissions) / savings (billing) |
-| Four support tiers | Free → email → 24/7 → dedicated TAM |
+| Four support tiers | Free → 24/7 → dedicated TAM → 5-minute response |
 
 Of the two days' worth, the shared responsibility model, the CloudTrail/Config/CloudWatch distinction, and the four pricing models are easily confused pairs, so make them second nature.
 
@@ -327,15 +327,15 @@ Explanation: Spot Instances offer spare capacity at up to 90% off, but AWS can r
 
 ---
 
-**Question 4.** Which AWS Support plan is most appropriate for a large enterprise that needs the support of a dedicated Technical Account Manager (TAM)?
+**Question 4.** Which AWS Support plan is the most cost-effective for a large enterprise that needs the support of a dedicated Technical Account Manager (TAM)?
 
 A) Basic  
-B) Developer  
-C) Business  
-D) Enterprise  
+B) Business Support+  
+C) Unified Operations  
+D) Enterprise Support  
 
 **Answer: D**  
-Explanation: A dedicated TAM is provided with the Enterprise (and Enterprise On-Ramp) plans. Basic is free basic support, Developer offers email during business hours, and Business provides 24/7 technical support but does not include a dedicated TAM.
+Explanation: A dedicated TAM comes with Enterprise Support and Unified Operations, and Enterprise Support is the cheaper of the two. Basic is free basic support, and Business Support+ provides 24/7 technical support but does not include a dedicated TAM.
 
 ---
 

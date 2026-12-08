@@ -97,7 +97,7 @@ Configuration change 트리거는 AWS Config가 CloudTrail 이벤트를 소비�
 | Framework 개념 | Conformance Pack(유사) | 핵심 (HIPAA, PCI-DSS, SOC 2 등) | 없음 |
 | 감사관 지원 | 없음 | 감사관 계정 초대·검토 워크플로우 | 없음 |
 | 자동 교정 | Auto Remediation O | 없음 (보고서만) | 없음 |
-| 비용 | CI + Rule 별도 과금 | Assessment당 과금 | Business/Enterprise Support 포함 |
+| 비용 | CI + Rule 별도 과금 | Assessment당 과금 | Business Support+ 이상 플랜에 포함(전체 점검) |
 
 Audit Manager가 자동화하는 "지속적 컴플라이언스(Continuous Compliance)" 개념은 NIST SP 800-137 "Information Security Continuous Monitoring"에서 이론적 기반을 가진다. 연 1회 점검식 감사(snapshot audit)에서 상시 증거 수집(continuous evidence collection)으로의 전환이 핵심이다. PCI-DSS v4.0(2022년 출시)은 연속 모니터링을 명시적으로 권고하는 방향으로 바뀌었고, Audit Manager의 Assessment 상시 실행이 이 요구사항을 충족하는 표준 구현이다.
 

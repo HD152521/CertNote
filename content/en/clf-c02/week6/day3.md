@@ -128,7 +128,7 @@ The items below are not for "reading and understanding". They are for **answerin
 - [ ] I can tell Pricing Calculator and Cost Explorer apart as "before / after"
 - [ ] I can say when Budgets is used
 - [ ] I can state the benefit of consolidated billing in Organizations
-- [ ] I can list the main Support plan tiers (Basic / Developer / Business / Enterprise) in order
+- [ ] I can list the main Support plan tiers (Basic / Business Support+ / Enterprise Support / Unified Operations) in order
 
 **Retrieval practice** holds memory far longer than "rereading". Reading the textbook one more time strengthens the feeling that you know it, but it adds little to your ability to pull the answer out in the real exam room. Conversely, if you close the book, **recall first, and then check**, that item sticks much better. In the last few days before the exam, spend your time on "closing and recalling" rather than reading.
 

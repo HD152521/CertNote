@@ -1,14 +1,14 @@
-# Day 4 - DevSecOps의 Shift Left: 코드 서명·CodeGuru·Inspector로 만드는 자동 보안 게이트
+# Day 4 - DevSecOps의 Shift Left: 코드 서명·Inspector로 만드는 자동 보안 게이트
 
 2019년 Capital One 사고가 1억 600만 명의 고객 데이터를 흘려보낸 직접 원인은 WAF의 SSRF 취약점이었지만, 그게 그렇게 큰 사고로 번진 진짜 이유는 **빌드 파이프라인 어디에도 SSRF를 잡을 자동화된 보안 게이트가 없었다**는 점이다. SAST 한 줄, 코드 리뷰 한 단계, IMDS hop limit 검증 한 가지만 PR 단계에 박혀 있었어도 사고는 발생 전에 멈췄을 것이다. DevSecOps의 "Shift Left"는 그 게이트를 **운영(right)이 아니라 PR/IDE(left)**로 옮기는 일이다.
 
-오늘은 그 게이트들의 AWS 도구 매핑을 본다. CodeGuru 3종, AWS Signer로 만드는 신뢰 체인, Inspector의 CVE 자동 스캔, 그리고 이 모두를 SLSA·SBOM·OCI 같은 산업 표준과 어떻게 엮어 한 파이프라인을 완성하는지. 시험은 도구 이름을 묻지 않는다 — "이 시나리오에서 어느 단계에서 어떤 검증이 들어가야 하느냐"를 묻는다.
+오늘은 그 게이트들의 AWS 도구 매핑을 본다. 코드 분석 도구(Inspector Code Security, 그리고 CodeGuru의 현재 상태), AWS Signer로 만드는 신뢰 체인, Inspector의 CVE 자동 스캔, 그리고 이 모두를 SLSA·SBOM·OCI 같은 산업 표준과 어떻게 엮어 한 파이프라인을 완성하는지. 시험은 도구 이름을 묻지 않는다 — "이 시나리오에서 어느 단계에서 어떤 검증이 들어가야 하느냐"를 묻는다.
 
 ---
 
 ## 🎯 학습 목표
 
-- CodeGuru Reviewer/Security/Profiler의 시점·대상 차이를 명확히 안다
+- Inspector Code Security와 CodeGuru Profiler의 시점·대상 차이, CodeGuru Reviewer/Security의 현재 상태를 안다
 - AWS Signer로 Lambda·컨테이너·일반 코드를 서명하는 전체 흐름을 그릴 수 있다
 - Inspector의 EC2/ECR/Lambda 스캔이 Security Hub와 어떻게 통합되는지 안다
 - SLSA, SBOM, in-toto 같은 supply chain 표준이 AWS 도구와 어떻게 매핑되는지 안다
@@ -33,17 +33,18 @@
 
 ## 📖 이론 내용
 
-### 1. CodeGuru 3 서비스 — 시점과 대상의 차이
+### 1. 코드 분석 도구 — 시점·대상과 CodeGuru의 현재 상태
 
 | 서비스 | 시점 | 분석 대상 | 출력 | 차단 가능 |
 |--------|------|-----------|------|-----------|
-| **CodeGuru Reviewer** | PR/코드 변경 시 | Java, Python 소스 (정적) | PR 코멘트 (성능·보안·모범사례) | ❌ (코멘트만) |
-| **CodeGuru Security** | PR/Build 시 | 다언어 보안 패턴 | Finding (CWE/CVSS 매핑) | ❌ (외부 게이트 필요) |
+| **Inspector Code Security** | 기본 브랜치 대상 PR 최초 오픈·push·주기 스캔 | GitHub/GitLab의 소스(SAST)·의존성(SCA)·IaC | Finding | ❌ (외부 게이트 필요) |
+| **CodeGuru Reviewer** (신규 연결 불가) | PR/코드 변경 시 | Java, Python 소스 (정적) | PR 코멘트 (성능·보안·모범사례) | ❌ (코멘트만) |
+| **CodeGuru Security** (지원 종료) | PR/Build 시 | 다언어 보안 패턴 | Finding (CWE/CVSS 매핑) | ❌ (외부 게이트 필요) |
 | **CodeGuru Profiler** | 런타임 | Java/Python/Node 프로세스 | Flame graph, 비용 최적화 권고 | ❌ (관찰성) |
 
-> ⚠️ **서비스 상태**: CodeGuru Security는 2025년 11월 20일에 지원이 종료됐고, CodeGuru Reviewer는 2025년 11월 7일부터 새 저장소 연결을 만들 수 없다(기존 연결만 동작). 새 파이프라인에는 Amazon Q Developer 코드 리뷰나 Amazon Inspector Code Security를 쓴다. 아래의 두 서비스 설명은 기존 연결을 운영하거나 이 서비스가 나오는 지문을 읽기 위한 것이다.
+> ⚠️ **서비스 상태**: CodeGuru Security는 2025년 11월 20일에 지원이 종료됐고, CodeGuru Reviewer는 2025년 11월 7일부터 새 저장소 연결을 만들 수 없다(기존 연결만 동작). 새 파이프라인에는 Amazon Inspector Code Security(GitHub·GitLab)를 쓰고, CodeCommit처럼 지원 밖의 저장소는 CodeBuild에서 SAST 도구를 실행한다. AWS가 함께 안내했던 Amazon Q Developer 코드 리뷰도 정리 중이다. GitHub 앱은 2026년 11월 18일부터 새로 설치할 수 없고(2027년 1월 30일 지원 종료), IDE 플러그인은 2027년 4월 30일에 지원이 끝난다. 아래의 CodeGuru 두 서비스 설명은 기존 연결을 운영하거나 이 서비스가 나오는 지문을 읽기 위한 것이다.
 
-**저장소 연결 방법:**
+**CodeGuru Reviewer의 저장소 연결 방식 (기존 연결 기준):**
 - CodeCommit / GitHub / GitLab / Bitbucket / S3 저장소를 **Associate** API로 등록
 - PR 생성 시 자동 분석, Webhook 기반
 - Findings는 **Security Hub로 자동 전송** (ASFF 포맷)
@@ -111,11 +112,11 @@ Inspector v2는 세 가지 자원 타입을 자동 스캔한다.
 ```
 Pre-commit (개발자 로컬)
    ├─ pre-commit hook (git-secrets, lint)
-   ├─ IDE 통합: CodeWhisperer + Amazon Q Developer security review
+   ├─ IDE 통합: SAST 플러그인 보안 리뷰
    └─ git-secrets로 AWS 키 누출 차단
 
 Pull Request
-   ├─ CodeGuru Reviewer/Security (자동 코멘트)
+   ├─ Inspector Code Security (SAST·SCA·IaC 스캔)
    ├─ SAST: Snyk Code, Checkmarx, SonarQube
    ├─ SCA: npm audit, pip-audit, Snyk Open Source
    ├─ Secret scan: GitHub Secret Scanning + Push Protection
@@ -167,7 +168,7 @@ SLSA(Supply-chain Levels for Software Artifacts)는 Google이 2021년 SolarWinds
 
   Layer 1: IDE/Local
     git-secrets (pre-commit hook)
-    IDE plugin (CodeWhisperer security review)
+    IDE plugin (SAST·시크릿 검사)
             ↓
   Layer 2: Push
     GitHub Secret Scanning + Push Protection
@@ -206,8 +207,12 @@ Developer → CodeBuild 빌드 → S3에 zip 업로드
                        (zip + signed metadata)
                                 |
                                 v
+                    aws lambda put-function-code-signing-config
+                    (함수에 Code Signing Config 연결, 선행)
+                                |
+                                v
                     aws lambda update-function-code
-                          --code-signing-config-arn ...
+                       (서명된 S3 객체로 배포)
                                 |
                                 v
                   Lambda가 Signing Profile 검증
@@ -239,12 +244,12 @@ EKS에서 이미지 정책 강제는 **`ratify` admission webhook**(AWS Signer) 
 
 > Sigstore의 keyless 서명은 **단명 X.509 인증서 + 투명성 로그(Rekor)**의 조합이다. 개발자가 GitHub OIDC 토큰을 Fulcio CA에 제출하면 10분짜리 X.509 인증서가 발급되고, 그 인증서로 서명한 뒤 Rekor 투명성 로그에 기록한다. 키 관리가 없어 분실 위험이 없지만, 검증 시점에 Fulcio + Rekor에 의존하는 게 단점. AWS Signer는 키가 KMS에 영구 보관되어 운영 모델이 다르다 — **enterprise 환경 + IAM 일원화**에는 AWS Signer가, **오픈소스 프로젝트 + 분산 신뢰**에는 cosign이 적합.
 
-### CodeGuru Reviewer 비용/효과 + 한계
+### CodeGuru Reviewer 비용/효과 + 한계 (기존 연결 운영 시)
 
 - 라인 수 기준 과금 (월별, 100K LOC 기준 $30 + 추가 라인당)
 - Bedrock 기반 LLM 추가 인사이트 (2024+)
 - 빌드 차단 안 함 — PR 코멘트만. 강제하려면 ① Approval Rule + 봇 검사 ② CodeBuild status check
-- **한계**: Java/Python만 지원하고 새 저장소 연결도 막혔다. 새로 구성한다면 Amazon Q Developer 코드 리뷰나 Inspector Code Security를 쓴다
+- **한계**: Java/Python만 지원하고 새 저장소 연결도 막혔다. 새로 구성한다면 Inspector Code Security를 쓴다
 
 ### Inspector vs Trivy vs Snyk
 
@@ -253,9 +258,9 @@ EKS에서 이미지 정책 강제는 **`ratify` admission webhook**(AWS Signer) 
 | **Inspector** | ECR/EC2/Lambda 네이티브, Security Hub 자동, 24h 재스캔 | 가장 강함 | 자원 단위 |
 | **Trivy** | OSS 무료, IaC/SBOM/이미지 다목적, 빠름 | CodeBuild 실행 | 무료 |
 | **Snyk** | 개발자 친화 UX, IDE 통합, 자동 fix PR | 외부 SaaS, AWS Marketplace | 라이선스 |
-| **CodeGuru Security** (2025-11-20 지원 종료) | LLM 기반 코드 분석, 다언어 | 네이티브 | 라인 단위 |
+| **Inspector Code Security** | SAST·SCA·IaC, PR/push/주기 스캔 | GitHub·GitLab 연동 | Inspector 요금 |
 
-조합 패턴: PR 단계 Amazon Q Developer 코드 리뷰(SAST) + Build 단계 Trivy(이미지) + ECR push Inspector + Runtime GuardDuty.
+조합 패턴: PR 단계 Inspector Code Security(SAST) + Build 단계 Trivy(이미지) + ECR push Inspector + Runtime GuardDuty.
 
 ### 관련 서비스 Cross-Reference
 
@@ -275,19 +280,18 @@ Shift-Left Security Pipeline (Full)
 
   Developer Laptop
     ├─ git-secrets (pre-commit)
-    ├─ IDE: Amazon Q Developer / CodeWhisperer security
+    ├─ IDE: SAST 플러그인
     └─ pre-commit framework (lint + sast)
             |
             v
   CodeCommit / GitHub
-    ├─ CodeGuru Reviewer (PR auto-comment)
-    ├─ CodeGuru Security (PR Finding → Security Hub)
+    ├─ Inspector Code Security (PR 스캔: SAST·SCA·IaC)
     ├─ GitHub Secret Scanning + Push Protection
     └─ Approval Rule Template
             |
             v
   CodeBuild
-    ├─ SAST (CodeGuru Security or Snyk Code)
+    ├─ SAST (Snyk Code / SonarQube)
     ├─ SCA (Snyk Open Source / npm audit / pip-audit)
     ├─ Container build → Trivy → ECR
     ├─ SBOM generation (Syft → CycloneDX)
@@ -318,7 +322,7 @@ Shift-Left Security Pipeline (Full)
 
 ## ⭐ 핵심 포인트
 
-1. ⭐ CodeGuru **Reviewer**(코드 품질) vs **Security**(보안 패턴, 다언어) vs **Profiler**(런타임)
+1. ⭐ **Inspector Code Security**(저장소의 SAST·SCA·IaC) vs **CodeGuru Profiler**(런타임). CodeGuru Reviewer는 신규 연결 불가, CodeGuru Security는 지원 종료
 2. ⭐ Lambda Code Signing은 `UntrustedArtifactOnDeployment=Enforce` 일 때만 차단
 3. ⭐ Inspector는 EC2/Container/Lambda 모두 스캔 → Security Hub로 자동 집계
 4. ⭐ "Shift Left" — 보안 검사는 가능한 한 PR 단계까지 앞당김
@@ -350,16 +354,16 @@ aws signer start-signing-job \
   --profile-name LambdaProd \
   --client-request-token unique-request-id-12345
 
-# 4) Lambda 함수 업데이트 (Code Signing Config 연결)
-aws lambda update-function-code \
-  --function-name MyFn \
-  --s3-bucket signed \
-  --s3-key signed/abc123/app.zip
-
-# 5) Code Signing Config을 Lambda에 연결
+# 4) Code Signing Config을 Lambda에 먼저 연결 (이후 코드 배포부터 검증)
 aws lambda put-function-code-signing-config \
   --function-name MyFn \
   --code-signing-config-arn arn:aws:lambda:ap-northeast-2:123456789012:code-signing-config:csc-xxx
+
+# 5) 서명된 객체로 함수 코드 업데이트 (키는 prefix + 서명 작업 ID)
+aws lambda update-function-code \
+  --function-name MyFn \
+  --s3-bucket signed \
+  --s3-key signed/<signing-job-id>.zip
 ```
 
 **서명되지 않은 코드 배포 시도 시 (Enforce 모드):**
@@ -396,15 +400,15 @@ artifacts:
 
 ## 📝 연습 문제
 
-**문제 1.** 다음 중 PR 단계에서 자동 코드 리뷰를 위한 가장 적절한 AWS 서비스는?
+**문제 1.** 한 팀이 새 GitHub 저장소에서, 기본 브랜치로 향하는 PR이 열릴 때 자사 소스 코드·의존성·IaC의 취약점을 AWS 관리형 서비스로 자동 검사하려 한다. 가장 적절한 구성은?
 
 A) CodeGuru Profiler — 런타임 flame graph로 코드 hotspot을 PR에 코멘트
-B) CodeGuru Reviewer + CodeGuru Security
-C) Inspector — PR의 코드 변경에서 CVE와 의존성 취약점을 정적 스캔
+B) Amazon Inspector Code Security를 GitHub와 통합하고 PR 트리거가 있는 스캔 구성(SAST·SCA·IaC)을 저장소에 적용
+C) Amazon Inspector의 ECR 향상 스캔만 켜고, 빌드된 이미지가 푸시될 때 스캔 결과를 확인
 D) GuardDuty — 커밋 이벤트를 받아 악성 코드 패턴을 위협 탐지로 분석
 
 **정답: B**
-해설: Profiler는 런타임 성능, Inspector는 의존성·이미지·OS, GuardDuty는 런타임 위협. PR 단계 코드 분석은 Reviewer(품질) + Security(보안). 둘 다 같은 Associate API로 저장소를 등록하고 PR 시 자동 분석. 단, 지금은 CodeGuru Security가 지원 종료됐고 Reviewer는 새 저장소 연결을 받지 않으므로, 실제 새 구성에는 Amazon Q Developer 코드 리뷰를 쓴다.
+해설: Inspector Code Security는 GitHub·GitLab 저장소와 연동해 소스 코드(SAST), 의존성(SCA), IaC를 스캔하며, 기본 브랜치 대상 PR이 처음 열릴 때를 트리거로 지정할 수 있다(같은 PR에 커밋을 더 올려도 자동으로 다시 스캔하지는 않는다). A의 Profiler는 런타임 성능 분석, C의 ECR 스캔은 빌드·푸시 이후의 이미지 취약점 검사라 PR 시점의 소스·IaC를 보지 못하고, D의 GuardDuty는 위협 탐지 서비스다. CodeGuru Security는 지원이 종료됐고 CodeGuru Reviewer는 새 저장소 연결을 받지 않는다.
 
 ---
 
@@ -470,7 +474,7 @@ C) Branch Protection의 Required Status Check + CodeBuild가 Finding 0이 아니
 D) B와 C 모두 가능
 
 **정답: D**
-해설: CodeGuru 자체는 코멘트만 달고 차단하지 않는다. 외부 강제 메커니즘이 필요. B(Approval Rule + Lambda 봇이 CodeGuru API로 finding 조회) 또는 C(Branch Protection + CodeBuild가 GitHub Status API로 fail 보고) 둘 다 산업 표준 패턴. 시험에서 "CodeGuru가 직접 차단"은 항상 함정.
+해설: CodeGuru 자체는 코멘트만 달고 차단하지 않는다. 외부 강제 메커니즘이 필요. B(Approval Rule + Lambda 봇이 CodeGuru API로 finding 조회) 또는 C(Branch Protection + CodeBuild가 GitHub Status API로 fail 보고) 둘 다 산업 표준 패턴. 시험에서 "CodeGuru가 직접 차단"은 항상 함정. 참고: CodeGuru Reviewer는 새 저장소 연결이 중단돼 이 구성은 기존 연결에만 해당한다.
 
 ---
 
@@ -542,15 +546,15 @@ C) 모든 finding을 보안팀이 사람이 직접 검토해 차단 여부를 �
 D) PR 단계 검사를 끄고 Production 런타임(GuardDuty 등)에서만 위협을 탐지
 
 **정답: B**
-해설: **Alert fatigue + 우회**는 보안 자동화의 가장 흔한 실패 패턴이다. 정답은 "더 많은 게이트"가 아니라 "더 똑똑한 게이트"다. Risk-based gating은 ① CVSS 점수 기반 분류(Critical 9.0+, High 7.0+만 차단) ② 자동 fix PR로 개발자 부담 최소화 ③ Medium/Low는 dashboard로 추적하되 머지는 허용. CodeGuru Security + Snyk + Dependabot 조합이 표준. A·D는 보안 후퇴, C는 자동화 본질 부정.
+해설: **Alert fatigue + 우회**는 보안 자동화의 가장 흔한 실패 패턴이다. 정답은 "더 많은 게이트"가 아니라 "더 똑똑한 게이트"다. Risk-based gating은 ① CVSS 점수 기반 분류(Critical 9.0+, High 7.0+만 차단) ② 자동 fix PR로 개발자 부담 최소화 ③ Medium/Low는 dashboard로 추적하되 머지는 허용. Inspector Code Security 또는 Snyk에 Dependabot을 조합하는 식으로 구현한다. A·D는 보안 후퇴, C는 자동화 본질 부정.
 
-> 🎯 **시나리오**: 한 핀테크가 모든 finding을 PR 차단으로 설정했더니 개발자들이 "보안 게이트 우회용" 별도 브랜치 전략을 만들었다. 사후 분석에서 발견한 것은 ① alert의 80%가 false positive ② 우선순위가 없어 critical과 low가 같은 무게 ③ 개발자가 fix 방법을 모름. 해결책은 CodeGuru Security의 CVSS 기반 자동 분류 + Snyk의 auto-PR + Critical만 차단하는 risk-based 정책으로 전환. PR 통과율이 12%에서 89%로, 평균 finding 해결 시간이 14일에서 1.2일로 개선됐다.
+> 🎯 **시나리오**: 한 핀테크가 모든 finding을 PR 차단으로 설정했더니 개발자들이 "보안 게이트 우회용" 별도 브랜치 전략을 만들었다. 사후 분석에서 발견한 것은 ① alert의 80%가 false positive ② 우선순위가 없어 critical과 low가 같은 무게 ③ 개발자가 fix 방법을 모름. 해결책은 SAST 도구의 심각도 기반 자동 분류 + Snyk의 auto-PR + Critical만 차단하는 risk-based 정책으로 전환. PR 통과율이 12%에서 89%로, 평균 finding 해결 시간이 14일에서 1.2일로 개선됐다.
 
 ---
 
 ## 📌 오늘의 요약
 
-1. **CodeGuru 3종**: Reviewer(품질) + Security(보안 다언어) + Profiler(런타임 비용·성능) — 시점과 대상이 다름
+1. **코드 분석**: Inspector Code Security(저장소 SAST·SCA·IaC) + CodeGuru Profiler(런타임). CodeGuru Reviewer는 신규 연결 불가, Security는 지원 종료
 2. **AWS Signer**: Lambda·컨테이너·일반 코드 서명. Lambda는 `UntrustedArtifactOnDeployment=Enforce`일 때만 실제 차단
 3. **Inspector v2**: ECR/EC2/Lambda 자동 스캔 + 24h 재스캔, Security Hub로 자동 집계
 4. **Shift Left**: IDE → PR → Build → Deploy → Runtime, 가능한 한 왼쪽으로 검사 이동

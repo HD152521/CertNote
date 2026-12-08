@@ -152,7 +152,7 @@ DevOps Guidance의 4개 영역:
 | Fault Tolerance | Reliability | Single AZ RDS, ASG 미설정 |
 | Service Limits | Reliability + Cost | API rate limit 근접 |
 
-Business/Enterprise Support 플랜에서 전체 체크가 활성화되고, Developer 플랜에서는 기본 7개만 제공된다. EventBridge 통합으로 체크 결과를 자동화 워크플로에 연결할 수 있다(예: 0.0.0.0/0 SG 발견 시 Slack 알림 + Lambda 자동 수정).
+Business Support+ 이상 플랜에서 전체 체크가 활성화되고, Basic에서는 서비스 한도와 일부 보안·내결함성 체크만 제공된다. EventBridge 통합으로 체크 결과를 자동화 워크플로에 연결할 수 있다(예: 0.0.0.0/0 SG 발견 시 Slack 알림 + Lambda 자동 수정).
 
 > AWS Trusted Advisor와 AWS Config Rules는 비슷해 보이지만 다르다. Trusted Advisor는 AWS가 정의한 250+ best practice를 체크, Config Rules는 고객이 정의한 임의 규칙을 체크. 시험에서 "AWS-managed best practice check"가 키워드면 Trusted Advisor, "custom compliance rule"이면 Config다.
 
@@ -219,7 +219,7 @@ C) Trusted Advisor는 무료, Config Rules는 유료
 D) 둘은 같은 도구의 다른 이름
 
 **정답: B**
-해설: 본질적 차이는 "**누가 룰을 정의하는가**"다. Trusted Advisor는 AWS 자체의 250+ best practice(MFA 없는 root, 0.0.0.0/0 SG 등)를 체크. Config Rules는 고객이 자기 환경에 맞춰 정의(예: "모든 EBS는 KMS 암호화", "모든 EC2는 회사 prefix 태그 보유"). 시험에서 "AWS-managed check"면 Trusted Advisor, "custom compliance"면 Config Rules. A는 잘못된 분류(둘 다 주기적), C도 사실이 아니다(Trusted Advisor 전체 체크는 Business/Enterprise Support 필요).
+해설: 본질적 차이는 "**누가 룰을 정의하는가**"다. Trusted Advisor는 AWS 자체의 250+ best practice(MFA 없는 root, 0.0.0.0/0 SG 등)를 체크. Config Rules는 고객이 자기 환경에 맞춰 정의(예: "모든 EBS는 KMS 암호화", "모든 EC2는 회사 prefix 태그 보유"). 시험에서 "AWS-managed check"면 Trusted Advisor, "custom compliance"면 Config Rules. A는 잘못된 분류(둘 다 주기적), C도 사실이 아니다(Trusted Advisor 전체 체크는 Business Support+ 이상 필요).
 
 ---
 

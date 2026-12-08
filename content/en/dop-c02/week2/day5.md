@@ -1,6 +1,6 @@
 # Day 5 - Week 2 Wrap-Up: From Source Control to Code Signing, Cementing the DevSecOps Mindset Through Scenarios
 
-The picture we saw across Week 2 (the trigger model of CodeCommit and EventBridge, GitHub Actions + OIDC federation, CodeArtifact's private registry, security automation with CodeGuru and Inspector, and the chain of trust built with AWS Signer) boils down to one line: **"from the moment code leaves the developer's keyboard until it reaches production, put an automated gate on every path."**
+The picture we saw across Week 2 (the trigger model of CodeCommit and EventBridge, GitHub Actions + OIDC federation, CodeArtifact's private registry, security automation with tools such as Inspector, and the chain of trust built with AWS Signer) boils down to one line: **"from the moment code leaves the developer's keyboard until it reaches production, put an automated gate on every path."**
 
 Once this mindset is lodged in your head, the scenarios you meet in the exam room become a pattern-matching job of "which gate is missing and which gate is misconfigured." Today we train that pattern matching with 12 integrated scenarios. We look not only at keyword matching but at **"why this is the answer and why the other options are traps."**
 
@@ -8,7 +8,7 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 
 ## 🎯 Learning Objectives
 
-- Work through the 5 topics of Week 2 (CodeCommit / GitHub OIDC / CodeArtifact / CodeGuru / Signer) as integrated scenarios
+- Work through the 5 topics of Week 2 (CodeCommit / GitHub OIDC / CodeArtifact / code analysis / Signer) as integrated scenarios
 - Apply the mental framework (Shift Left + chain of trust) when deciding DevSecOps priorities
 - Distinguish easily confused tool pairs through their trade-offs
 
@@ -33,7 +33,7 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 1. **CodeCommit**: new sign-ups stopped (July 2024); existing customers can still create new repositories. EventBridge triggers + Approval Rule Templates are the core. Migration is to GitHub/GitLab
 2. **GitHub Actions + OIDC**: the modern standard. Remove long-lived IAM User access keys and separate permissions with sub conditions
 3. **CodeArtifact**: Domain (asset deduplication + unified KMS) + Repository (permission unit + Upstream cache) + Dependency Confusion defense
-4. **CodeGuru Reviewer/Security/Profiler**: three tools with different timing and targets. Reviewer/Security work at the PR, Profiler at runtime
+4. **Code analysis**: Inspector Code Security works on repositories (PR, push), CodeGuru Profiler at runtime. CodeGuru Reviewer takes no new associations; Security support has ended
 5. **AWS Signer**: only Lambda's Enforce mode actually blocks unverified code. For containers, Notary v2
 
 ![GitHub Actions OIDC flow that obtains temporary credentials without long-lived keys](/diagrams/en/dop-c02-w2-github-oidc-flow.svg)
@@ -48,7 +48,7 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 | OIDC `environment:prod` | branch only | The Environment condition is strong for protecting prod (combined with Required Reviewers) |
 | Domain | Repository | Domain is asset deduplication + KMS; Repository is the permission unit + Upstream |
 | CodeArtifact Internal | External Connection | Internal is your own publish; External caches npmjs/PyPI |
-| CodeGuru Reviewer | CodeGuru Security | Quality vs security (both at PR time, neither blocks) |
+| Inspector Code Security | CodeGuru Profiler | SAST/SCA/IaC on repositories vs runtime performance (CodeGuru Reviewer takes no new associations, Security has ended) |
 | Inspector Standard | Inspector Enhanced (ECR) | Standard covers only the OS; Enhanced covers OS + language dependencies + 24h rescan |
 | AWS Signer | cosign (Sigstore) | KMS-backed vs OIDC keyless, enterprise vs OSS |
 | Lambda Signer Warn | Lambda Signer Enforce | Only Enforce actually blocks (CodeVerificationFailedException) |
@@ -70,13 +70,13 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 ### Scenario 1
 When a PR is merged, the main branch requires at least 2 senior approvals + a passing security analysis + passing unit tests. In a CodeCommit environment, what is the most appropriate configuration?
 
-A) An Approval Rule Template specifying 2 members of the senior group + the CodeGuru Reviewer repository association + an EventBridge trigger for CodeBuild (security SAST + unit tests) + the status results posted as PR comments
+A) An Approval Rule Template specifying 2 members of the senior group + an EventBridge trigger for CodeBuild (security SAST + unit tests) + the status results posted as PR comments
 B) A Lambda that does a manual check every time
 C) Slack notifications only
 D) The operations team merges manually every day
 
 **Answer: A**
-Explanation: This is the standard approach of automating every gate. (1) An **Approval Rule Template** specifies the IAM group ARN (a group, not specific people). (2) **CodeGuru Reviewer** adds automatic code review comments. (3) **EventBridge** triggers CodeBuild when a PR is created. (4) CodeBuild runs SAST (CodeGuru Security) and unit tests. (5) The results are pushed as PR comments.
+Explanation: This is the standard approach of automating every gate. (1) An **Approval Rule Template** specifies the IAM group ARN (a group, not specific people). (2) **EventBridge** triggers CodeBuild when a PR is created. (3) CodeBuild runs a SAST tool and unit tests. (4) The results are pushed as PR comments. CodeGuru Reviewer takes no new repository associations and Inspector Code Security does not support CodeCommit, so security analysis for CodeCommit runs in CodeBuild.
 
 > 🔍 **Going deeper**: The key to a CodeCommit Approval Rule Template is that "**the rule is tied to IAM but at the group/role level, not at the person level**." If you hardcode a specific user name, you must recreate it when that person leaves; if you hardcode a group ARN (`arn:aws:iam::123:group/SeniorEngineers`), membership changes are reflected automatically. The CODEOWNERS of GitHub Required Reviewers follows the same idea.
 
@@ -233,7 +233,7 @@ C) Adopt everything at once
 D) Adopt only Runtime
 
 **Answer: B**
-Explanation: This is the standard **Shift Left order**: fast feedback + cumulative security hardening. (1) **IDE**: git-secrets, IDE plugins, with almost zero cost. (2) **PR**: CodeGuru Security, Snyk, automation. (3) **Build**: Trivy, Inspector, a blocking gate. (4) **Deploy**: Signer verification, which completes the chain of trust. (5) **Runtime**: GuardDuty, post-hoc detection. This order satisfies three things at once: (1) start from the cheapest place, (2) the fastest feedback, (3) cumulative hardening.
+Explanation: This is the standard **Shift Left order**: fast feedback + cumulative security hardening. (1) **IDE**: git-secrets, IDE plugins, with almost zero cost. (2) **PR**: Inspector Code Security, Snyk, automation. (3) **Build**: Trivy, Inspector, a blocking gate. (4) **Deploy**: Signer verification, which completes the chain of trust. (5) **Runtime**: GuardDuty, post-hoc detection. This order satisfies three things at once: (1) start from the cheapest place, (2) the fastest feedback, (3) cumulative hardening.
 
 A (reverse order) starts from the stage with the most expensive incident cost, C causes bypasses through alert fatigue when adopted all at once, and D, with post-hoc response alone, cannot prevent incidents themselves.
 
@@ -306,7 +306,7 @@ If you specify `role-session-name`, CloudTrail records `userIdentity.arn` as `as
 1. **CodeCommit**: **EventBridge** is the standard entry point for triggers, and the **Approval Rule Template** is the PR gate. New sign-ups stopped (July 2024), so consider migration
 2. **GitHub Actions + OIDC**: short-lived credentials + permission separation with sub conditions. The combination of the `environment:prod` condition + Required Reviewers is the standard way to protect prod
 3. **CodeArtifact**: Domain (asset deduplication + KMS) + Repository (permissions, Upstream). The core of Dependency Confusion defense
-4. **CodeGuru**: Reviewer (quality) + Security (security) + Profiler (runtime). None of the three blocks on its own, so enforce with an Approval Rule + a bot
+4. **Code analysis**: Inspector Code Security (repositories) + CodeGuru Profiler (runtime). An analysis tool alone does not block a merge, so enforce with an Approval Rule or status check
 5. **AWS Signer**: Lambda actually blocks only in **Enforce mode**. For containers, Notary v2 (ratify), and the comparison is cosign (Sigstore keyless)
 6. **DevSecOps Shift Left priority**: IDE → PR → Build → Deploy → Runtime, justified by the 95x cost difference
 

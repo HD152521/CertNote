@@ -277,7 +277,7 @@ CodeGuru Reviewer ML-analyzes PRs to add automated comments. When you associate 
 | **Security Detector** | Hardcoded secrets, SQL injection patterns, weak crypto | Java/Python/JavaScript |
 | **CodeGuru Profiler Integration** | Runtime data to identify hotspots | Requires separate integration |
 
-> 🔍 **Deep Dive**: From 2024 onward, CodeGuru Reviewer is essentially merging into Amazon Q Developer Code Review. Pro exams still ask "connect CodeGuru Reviewer" choices, but in practice Amazon Q is increasingly becoming standard. In exams, choose CodeGuru Reviewer for "automated PR analysis", but be aware that **Amazon Q Developer may appear in that role in 2025+ materials**.
+> ⚠️ **Service status**: Since November 7, 2025 CodeGuru Reviewer accepts no new repository associations. The material above is for running existing associations and for reading questions that mention the service. For new GitHub or GitLab repositories use Amazon Inspector Code Security; for CodeCommit repositories run a SAST tool in CodeBuild.
 
 ## Frequently Asked Traps and Scenario Patterns in Exams
 

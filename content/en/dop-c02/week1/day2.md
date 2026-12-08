@@ -152,7 +152,7 @@ The tool that automatically diagnoses the 6 Pillars from the console is **Truste
 | Fault Tolerance | Reliability | Single-AZ RDS, missing ASG |
 | Service Limits | Reliability + Cost | Approaching API rate limits |
 
-The full set of checks is enabled on Business/Enterprise Support plans; the Developer plan provides only the basic 7. Through EventBridge integration, check results can be wired into automation workflows (e.g., on discovering a 0.0.0.0/0 SG, send a Slack alert + auto-fix via Lambda).
+The full set of checks is enabled on Business Support+ and higher plans; Basic provides only the service-limit checks and selected security and fault tolerance checks. Through EventBridge integration, check results can be wired into automation workflows (e.g., on discovering a 0.0.0.0/0 SG, send a Slack alert + auto-fix via Lambda).
 
 > 🔍 **Going deeper**: AWS Trusted Advisor and AWS Config Rules look similar but differ. Trusted Advisor checks 250+ best practices defined by AWS; Config Rules check arbitrary rules defined by the customer. On the exam, if the keyword is "AWS-managed best practice check," it's Trusted Advisor; if it's "custom compliance rule," it's Config.
 
@@ -219,7 +219,7 @@ C) Trusted Advisor is free, Config Rules are paid
 D) They are the same tool under different names
 
 **Answer: B**
-Explanation: The essential difference is "**who defines the rules**." Trusted Advisor checks AWS's own 250+ best practices (root without MFA, 0.0.0.0/0 SGs, etc.). Config Rules are defined by the customer for their own environment (e.g., "all EBS volumes must be KMS-encrypted," "all EC2 instances must carry the company prefix tag"). On the exam, "AWS-managed check" means Trusted Advisor; "custom compliance" means Config Rules. A is a wrong classification (both are periodic), and C is also not true (the full Trusted Advisor check set requires Business/Enterprise Support).
+Explanation: The essential difference is "**who defines the rules**." Trusted Advisor checks AWS's own 250+ best practices (root without MFA, 0.0.0.0/0 SGs, etc.). Config Rules are defined by the customer for their own environment (e.g., "all EBS volumes must be KMS-encrypted," "all EC2 instances must carry the company prefix tag"). On the exam, "AWS-managed check" means Trusted Advisor; "custom compliance" means Config Rules. A is a wrong classification (both are periodic), and C is also not true (the full Trusted Advisor check set requires Business Support+ or higher).
 
 ---
 

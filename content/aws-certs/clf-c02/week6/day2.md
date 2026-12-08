@@ -171,22 +171,22 @@
 | 플랜 | 핵심 |
 |------|------|
 | Basic | 무료, 문서·포럼 |
-| Developer | 업무 시간 이메일 지원 |
-| Business | 24/7 기술 지원, 전체 Trusted Advisor |
-| Enterprise On-Ramp / Enterprise | TAM(전담 기술 계정 관리자), 가장 빠른 응답 |
+| Business Support+ | 24/7 기술 지원, 전체 Trusted Advisor |
+| Enterprise Support | TAM(전담 기술 계정 관리자), 15분 이내 응답 |
+| Unified Operations | 전담 도메인 전문 엔지니어, 5분 이내 응답 |
 
-**전담 TAM(Technical Account Manager)** 이 필요하면 **Enterprise** 플랜이다. 24/7 전화 지원이 처음 제공되는 것은 **Business** 플랜부터다.
+**전담 TAM(Technical Account Manager)** 이 필요하면 **Enterprise Support** 이상이다. 24/7 전화 지원이 처음 제공되는 것은 **Business Support+** 부터다. (옛 Developer·Business·Enterprise On-Ramp 플랜은 2027-01-01에 종료된다.)
 
 지원 플랜은 **보험 등급**으로 보면 이해가 빠르다. 평소에는 차이를 못 느끼지만 사고가 났을 때 누가 얼마나 빨리 오는지가 달라진다. 한 계단 올라갈 때 **새로 생기는 것**만 기억하면 표를 통째로 외울 필요가 없다.
 
 ```
  Basic       문서 · 포럼 · 청구 문의   (기술 케이스 ✕)
-   └ + 기술 지원(이메일, 업무 시간)  → Developer
-        └ + 24/7 기술 지원, 전체 Trusted Advisor → Business
-             └ + TAM(전담 사람), 가장 빠른 응답 → Enterprise
+   └ + 24/7 기술 지원, 전체 Trusted Advisor → Business Support+
+        └ + TAM(전담 사람), 15분 이내 응답 → Enterprise Support
+             └ + 전담 도메인 전문 엔지니어, 5분 이내 → Unified Operations
 ```
 
-**함정**: "24시간 지원이 필요하다"만 보고 곧장 Enterprise를 고르면 요건을 초과한 오답이 된다. 24/7은 **Business**부터 제공된다. Enterprise의 결정적 신호는 **TAM**이나 **가장 빠른 응답**이다. 또한 **TAM은 사람, Trusted Advisor는 도구**다. 지문의 "전담", "자문", "담당자"는 사람 쪽이고 "점검", "권고", "자동 검사"는 도구 쪽이다.
+**함정**: "24시간 지원이 필요하다"만 보고 곧장 Enterprise Support를 고르면 요건을 초과한 오답이 된다. 24/7은 **Business Support+**부터 제공된다. Enterprise Support의 결정적 신호는 **TAM**이나 **15분 이내 응답**이다. 또한 **TAM은 사람, Trusted Advisor는 도구**다. 지문의 "전담", "자문", "담당자"는 사람 쪽이고 "점검", "권고", "자동 검사"는 도구 쪽이다.
 
 ## 키워드 → 서비스 번역표
 
@@ -215,7 +215,7 @@
 | 부서·프로젝트별 비용 배분 | 비용 할당 태그 |
 | 여러 계정 중앙 통제, 허용 작업 제한 | Organizations (SCP) |
 | 청구서 합산, 볼륨 할인 공유 | 통합 결제 |
-| 전담 인력, 가장 빠른 응답 | Enterprise 플랜 (TAM) |
+| 전담 인력(TAM), 15분 이내 응답 | Enterprise Support 플랜 (TAM) |
 
 ## 자주 틀리는 함정 목록
 
@@ -228,7 +228,7 @@
 5. **CloudTrail과 Config를 혼동한다** — **행위 기록**이 CloudTrail, **구성 상태**가 Config이다.
 6. **Artifact와 Config를 섞는다** — AWS 쪽 증빙 문서가 Artifact, 우리 계정 점검이 Config이다.
 7. **"예측"만 보고 Cost Explorer를 찍는다** — 아직 만들지 않은 구성은 Pricing Calculator이다.
-8. **"24시간 지원"에서 Enterprise로 뛴다** — 24/7은 Business부터다.
+8. **"24시간 지원"에서 Enterprise Support로 뛴다** — 24/7은 Business Support+부터다.
 9. **SCP가 권한을 부여한다고 본다** — 상한선만 정할 뿐, 실제 허용은 IAM이 한다.
 10. **요건보다 비싼 답이 안전하다고 믿는다** — 조건을 정확히 만족하는 선택이 정답인 경우가 많다.
 
@@ -249,7 +249,7 @@
 | 온디맨드 / RI / SP / 스팟 | 자유 / 자리 약속 / 금액 약속 / 남는 자리 |
 | Pricing Calculator / Cost Explorer / Budgets | 사전 견적 / 사후 분석 / 초과 알림 |
 | Organizations / 통합 결제 | 거버넌스(권한) / 절감(청구) |
-| 지원 4등급 | 무료 → 이메일 → 24/7 → 전담 TAM |
+| 지원 4등급 | 무료 → 24/7 → 전담 TAM → 5분 응답 |
 
 이틀 분량 중 공동 책임 모델, CloudTrail/Config/CloudWatch 구분, 요금 모델 4종은 헷갈리기 쉬운 짝이므로 손에 익혀 둔다.
 
@@ -327,15 +327,15 @@ D) 전용 호스트
 
 ---
 
-**문제 4.** 전담 기술 계정 관리자(TAM)의 지원이 필요한 대규모 기업에 가장 적합한 AWS Support 플랜은?
+**문제 4.** 전담 기술 계정 관리자(TAM)의 지원이 필요한 대규모 기업에 가장 비용 효율적인 AWS Support 플랜은?
 
 A) Basic  
-B) Developer  
-C) Business  
-D) Enterprise  
+B) Business Support+  
+C) Unified Operations  
+D) Enterprise Support  
 
 **정답: D**  
-해설: 전담 TAM은 Enterprise(및 Enterprise On-Ramp) 플랜에서 제공된다. Basic은 무료 기본 지원, Developer는 업무 시간 이메일, Business는 24/7 기술 지원을 제공하지만 전담 TAM은 포함하지 않는다.
+해설: 전담 TAM은 Enterprise Support와 Unified Operations에 있으며, 그중 더 저렴한 것은 Enterprise Support다. Basic은 무료 기본 지원이고, Business Support+는 24/7 기술 지원을 제공하지만 전담 TAM은 포함하지 않는다.
 
 ---
 

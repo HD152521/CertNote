@@ -32,7 +32,7 @@ PLAN     →  CODE      →  BUILD     →  TEST      →  RELEASE     →  DEPL
  |           |             |             |              |               |               |
 Issues      CodeCommit    CodeBuild    CodeBuild      CodePipeline    CodeDeploy      CloudWatch
 JIRA/       GitHub        GitHub       Inspector      CodeArtifact    ECS deploy      X-Ray
-Linear      GitLab        Actions      CodeGuru       (versioning)    Lambda alias    Systems Manager
+Linear      GitLab        Actions      Device Farm    (versioning)    Lambda alias    Systems Manager
             S3 (artifact) Docker       SAST/DAST                      EB/AppRunner    DevOps Guru
                           ECR build                                                   Incident Manager
 ```
@@ -57,7 +57,7 @@ AWS has no issue tracker of its own. Use external tools like JIRA, Linear, or As
 
 ### Test
 - Integrated inside CodeBuild (no separate service)
-- **CodeGuru Reviewer**: Automated code review (Java/Python static analysis)
+- **CodeGuru Reviewer**: Automated code review (Java/Python static analysis). No new repository associations since November 7, 2025; use Inspector Code Security for new setups
 - **CodeGuru Profiler**: Runtime performance profiling
 - **Inspector v2**: Automated vulnerability scanning for containers/EC2/Lambda
 - **AWS Device Farm**: Automated mobile app testing

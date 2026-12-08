@@ -45,7 +45,7 @@ All three tools offer "savings recommendations," but they differ in depth and pu
 | Analysis Method | **ML / time-series** | Simple rules (thresholds) | CO data reused |
 | Depth | Precise (type·IOPS·memory) | Summary (unused·underutilized) | Cost-focused simplified |
 | Target Resources | EC2·ASG·EBS·Lambda·ECS·RDS | 5 categories broadly | EC2 mainly |
-| Cost | Free (basic) / enhanced paid | Business+ Support required (full checks) | Free |
+| Cost | Free (basic) / enhanced paid | Business Support+ or higher (full checks) | Free |
 | Strength | Concrete action recommendations | Broad coverage | Cost impact visualization |
 
 Core distinction: **Trusted Advisor is "broad and shallow"** (sweeps 5 categories — Cost·Performance·Security·Fault Tolerance·Service Limits — using rule-based checks), **Compute Optimizer is "narrow and deep"** (precision ML analysis of compute·storage resources). Cost Explorer Rightsizing repackages CO''s recommendation data from a cost perspective; use it when you want to see "how much can we save."
@@ -103,7 +103,7 @@ In multi-account environments, designate Compute Optimizer as a **delegated admi
 
 The essence of rightsizing is "use only what you need," powered by the **Compute Optimizer** engine analyzing 14+ days of metrics with ML. Memory recommendations depend on **CloudWatch Agent** due to virtualization''s semi-opacity (semantic gap). Recommendations are automated via an **S3 Export → EventBridge → Lambda filtering → approval gate → apply** pipeline, with ASG nodes replaced via **Launch Template + Instance Refresh** (not direct instance modify). The same 4-layer structure (rule checks·ML rightsizing·cost visualization·detailed export) exists identically in Azure and GCP.
 
-Common SAP exam mappings: (1) "precise type·IOPS·memory recommendations" → **Compute Optimizer**, (2) "no memory recommendations appearing" → **CW Agent not installed**, (3) "broad shallow 5-category checks" → **Trusted Advisor (Business+)**, (4) "auto-apply recommendations pipeline" → **S3 Export + EventBridge + Lambda (+approval)**, (5) "ASG instance replacement" → **Launch Template + Instance Refresh**, (6) "consolidate Org-wide recommendations" → **CO delegated administrator**, (7) "DB instance rightsizing" → **Compute Optimizer (RDS support)**, (8) "preserve performance + minimal change savings" → same-ISA generational upgrade, "can rebuild + maximum value" → Graviton. Next day covers Cost Explorer·Budgets·CUR for cost visibility and control.
+Common SAP exam mappings: (1) "precise type·IOPS·memory recommendations" → **Compute Optimizer**, (2) "no memory recommendations appearing" → **CW Agent not installed**, (3) "broad shallow 5-category checks" → **Trusted Advisor (Business Support+ or higher)**, (4) "auto-apply recommendations pipeline" → **S3 Export + EventBridge + Lambda (+approval)**, (5) "ASG instance replacement" → **Launch Template + Instance Refresh**, (6) "consolidate Org-wide recommendations" → **CO delegated administrator**, (7) "DB instance rightsizing" → **Compute Optimizer (RDS support)**, (8) "preserve performance + minimal change savings" → same-ISA generational upgrade, "can rebuild + maximum value" → Graviton. Next day covers Cost Explorer·Budgets·CUR for cost visibility and control.
 
 ---
 
@@ -158,14 +158,14 @@ Explanation: If you directly stop/modify an instance in an ASG environment, the 
 
 A) Compute Optimizer
 
-B) Trusted Advisor (Business or higher Support)
+B) Trusted Advisor (Business Support+ or higher)
 
 C) CUR
 
 D) X-Ray
 
 **Answer: B**
-Explanation: Trusted Advisor performs a broad rule-based check across five categories — Cost, Performance, Security, Fault Tolerance, and Service Limits — and the full set of checks is enabled with Business or higher Support. A (Compute Optimizer) analyzes compute and storage narrowly and deeply using ML and does not look at policy or fault tolerance as a whole. C (CUR) is billing data, not a check tool. D (X-Ray) is distributed tracing. Trap: "broad and shallow across 5 categories" is Trusted Advisor; "narrow and deep precise recommendations" is Compute Optimizer. (Note: the counterparts are Azure Advisor in Azure and Recommender in GCP.)
+Explanation: Trusted Advisor performs a broad rule-based check across five categories — Cost, Performance, Security, Fault Tolerance, and Service Limits — and the full set of checks is enabled with Business Support+ or higher plans. A (Compute Optimizer) analyzes compute and storage narrowly and deeply using ML and does not look at policy or fault tolerance as a whole. C (CUR) is billing data, not a check tool. D (X-Ray) is distributed tracing. Trap: "broad and shallow across 5 categories" is Trusted Advisor; "narrow and deep precise recommendations" is Compute Optimizer. (Note: the counterparts are Azure Advisor in Azure and Recommender in GCP.)
 
 ---
 

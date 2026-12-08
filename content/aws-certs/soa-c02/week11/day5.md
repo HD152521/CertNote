@@ -98,7 +98,7 @@ FinOps Foundation의 업계 조사에 따르면, 클라우드 비용 낭비의 �
 
 Week 11의 도구들은 "관측 → 판단 → 결정 → 행동"의 운영 루프를 비용·성능 영역에서 구현한다. 시험에서든 실무에서든 핵심은 각 도구의 고유 영역과 그들을 엮는 순서다.
 
-다섯 가지로 압축하면 이렇다. ① Compute Optimizer = Right Sizing 권장(14일 메트릭, 메모리는 Agent 필요), 비용 최적화의 1단계. ② Trusted Advisor = 다섯 카테고리 모범 사례 점검(전체는 Business+ Support, 한도는 80% 사전 경보). ③ Cost Explorer(다차원 분석) + Budgets(Action으로 차단) + Tag(분배, 활성화 소급 안 됨) + Anomaly Detection(ML 탐지, 차단 아님). ④ 약정은 baseline에만(Compute SP 유연 / EC2 Instance SP·Standard RI 묶임 / RDS·Redshift는 RI), Utilization·Coverage로 점검. ⑤ Spot은 무상태·회수 견딤 전용(capacityOptimized, 2분 통보 처리), Capacity Reservation은 할인 아닌 용량 보장. 이 순서대로 — Right Sizing → 약정 → Spot → 모니터링 — 적용하는 것이 비용 최적화의 정석이다.
+다섯 가지로 압축하면 이렇다. ① Compute Optimizer = Right Sizing 권장(14일 메트릭, 메모리는 Agent 필요), 비용 최적화의 1단계. ② Trusted Advisor = 다섯 카테고리 모범 사례 점검(전체는 Business Support+ 이상, 한도는 80% 사전 경보). ③ Cost Explorer(다차원 분석) + Budgets(Action으로 차단) + Tag(분배, 활성화 소급 안 됨) + Anomaly Detection(ML 탐지, 차단 아님). ④ 약정은 baseline에만(Compute SP 유연 / EC2 Instance SP·Standard RI 묶임 / RDS·Redshift는 RI), Utilization·Coverage로 점검. ⑤ Spot은 무상태·회수 견딤 전용(capacityOptimized, 2분 통보 처리), Capacity Reservation은 할인 아닌 용량 보장. 이 순서대로 — Right Sizing → 약정 → Spot → 모니터링 — 적용하는 것이 비용 최적화의 정석이다.
 
 ---
 
@@ -188,7 +188,7 @@ D) Compute Savings Plans로 야간 배치의 시간당 지출에 약정해 할�
 
 A) 서비스별 사용량을 CloudWatch Custom Metric으로 직접 publish하고 80% 임계 알람을 수동 구성
 
-B) Trusted Advisor Service Limits + EventBridge 알림 (Business+ Support)
+B) Trusted Advisor Service Limits + EventBridge 알림 (Business Support+ 이상)
 
 C) Config Rule로 각 서비스 리소스 수를 추적해 한도 대비 80% 초과 여부를 평가
 
@@ -196,7 +196,7 @@ D) Service Quotas 콘솔에서 각 쿼터의 사용률을 정기적으로 수동
 
 **정답: B**
 
-해설: Trusted Advisor의 Service Limits 체크가 한도 80% 도달을 자동 점검하고, EventBridge로 알림을 자동화한다. 한도는 자동 증가하지 않으므로 80% 사전 경보를 받아 Service Quotas로 미리 증액 요청하는 것이 핵심이다. 단 전체 Trusted Advisor는 Business 이상 Support가 필요하다. 일부 쿼터는 CloudWatch `AWS/Usage` 네임스페이스로도 알람을 걸 수 있다.
+해설: Trusted Advisor의 Service Limits 체크가 한도 80% 도달을 자동 점검하고, EventBridge로 알림을 자동화한다. 한도는 자동 증가하지 않으므로 80% 사전 경보를 받아 Service Quotas로 미리 증액 요청하는 것이 핵심이다. 단 전체 Trusted Advisor는 Business Support+ 이상 플랜이 필요하다. 일부 쿼터는 CloudWatch `AWS/Usage` 네임스페이스로도 알람을 걸 수 있다.
 
 ---
 

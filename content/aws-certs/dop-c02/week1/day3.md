@@ -32,7 +32,7 @@ PLAN     →  CODE      →  BUILD     →  TEST      →  RELEASE     →  DEPL
  |           |             |             |              |               |               |
 Issues      CodeCommit    CodeBuild    CodeBuild      CodePipeline    CodeDeploy      CloudWatch
 JIRA/       GitHub        GitHub       Inspector      CodeArtifact    ECS deploy      X-Ray
-Linear      GitLab        Actions      CodeGuru       (versioning)    Lambda alias    Systems Manager
+Linear      GitLab        Actions      Device Farm    (versioning)    Lambda alias    Systems Manager
             S3 (artifact) Docker       SAST/DAST                      EB/AppRunner    DevOps Guru
                           ECR build                                                   Incident Manager
 ```
@@ -57,7 +57,7 @@ AWS는 자체 issue tracker가 없다. JIRA, Linear, Asana 같은 외부 도구�
 
 ### Test
 - CodeBuild 안에 통합 (별도 서비스 X)
-- **CodeGuru Reviewer**: 자동 코드 리뷰 (Java/Python 정적 분석)
+- **CodeGuru Reviewer**: 자동 코드 리뷰 (Java/Python 정적 분석). 2025년 11월 7일부터 새 저장소 연결 불가, 신규 구성은 Inspector Code Security
 - **CodeGuru Profiler**: 런타임 성능 프로파일링
 - **Inspector v2**: 컨테이너/EC2/Lambda 취약점 자동 스캔
 - **AWS Device Farm**: 모바일 앱 자동 테스트

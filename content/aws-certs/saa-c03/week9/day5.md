@@ -17,7 +17,7 @@
 | **이 요청이 왜 느린가**(분산 인과) | X-Ray | 다운스트림까지 분해 |
 | **네트워크 트래픽 흐름** | VPC Flow Logs | 패킷 메타데이터 |
 | **AWS 측에서 무슨 사고가**(내 계정 영향) | Health Dashboard (Personal) | + EventBridge 자동대응 |
-| **모범 사례를 지키나**(권고) | Trusted Advisor | 전체·API는 Business+ |
+| **모범 사례를 지키나**(권고) | Trusted Advisor | 전체·API는 Business Support+ 이상 |
 | **자원을 얼마로 잡아야**(right-sizing) | Compute Optimizer | 메모리엔 Agent |
 | **운영 작업 실행**(패치·접속·명령) | Systems Manager | Session/Patch/Run/State |
 
@@ -80,7 +80,7 @@ Session Manager의 "아웃바운드 연결로 인바운드 포트를 없앤다"�
   운영 작업 ─→ Systems Manager (Session/Patch/Run/State/Parameter)
 
   AWS 측 사고 ─→ Health(Personal) ─→ EventBridge ─→ SNS/Lambda 자동대응
-  모범사례 권고 ─→ Trusted Advisor (Business+ 전체) ─→ EventBridge
+  모범사례 권고 ─→ Trusted Advisor (Business Support+ 전체) ─→ EventBridge
   자원 크기 ─→ Compute Optimizer (메모리엔 Agent)
 ```
 
@@ -188,7 +188,7 @@ D) Config Aggregator만
 
 **정답: A**
 
-해설: 서비스 한도 점검은 Trusted Advisor의 Service Limits 카테고리이고, 이를 EventBridge로 받아 SNS 알림이나 자동 증설 요청으로 잇는다. 무료 범위에서도 서비스 한도 점검은 제공되지만 전체 카테고리·API 자동화는 Business+가 전제다. B는 권한 제어, C는 민감 데이터 분류, D는 멀티 계정 구성 집계로 한도 알림과 무관하다. 참고로 Service Quotas 서비스로도 일부 한도를 CloudWatch 알람과 연동할 수 있으나, 시험에서 모범 사례·한도 권고의 대표 신호는 Trusted Advisor다.
+해설: 서비스 한도 점검은 Trusted Advisor의 Service Limits 카테고리이고, 이를 EventBridge로 받아 SNS 알림이나 자동 증설 요청으로 잇는다. 무료 범위에서도 서비스 한도 점검은 제공되지만 전체 카테고리·API 자동화는 Business Support+ 이상이 전제다. B는 권한 제어, C는 민감 데이터 분류, D는 멀티 계정 구성 집계로 한도 알림과 무관하다. 참고로 Service Quotas 서비스로도 일부 한도를 CloudWatch 알람과 연동할 수 있으나, 시험에서 모범 사례·한도 권고의 대표 신호는 Trusted Advisor다.
 
 ---
 
@@ -244,4 +244,4 @@ D) 평가 기간을 늘리고, Service Health Dashboard를 본다
 
 ---
 
-해설 보강: Week 9의 핵심은 "질문 → 도구" 매핑을 흔들림 없이 하는 것이다. 누가 했나(CloudTrail) / 지금 상태·준수(Config) / 건강 증상(CloudWatch Metrics) / 그 순간 맥락(Logs) / 분산 인과(X-Ray) / 트래픽 흐름(Flow Logs) / AWS 측 사고의 내 영향(Health Personal + EventBridge) / 모범 사례 권고(Trusted Advisor, Business+) / 자원 크기(Compute Optimizer, 메모리엔 Agent) / 운영 작업(Systems Manager). 반복 출제되는 함정은 ① EC2 메모리는 Agent, ② 가용성 알람의 missing=breaching, ③ CloudTrail(행위) vs Config(상태)의 구분, ④ Health(AWS 사고) vs Trusted Advisor(내 권고)의 구분이다. 다음 주는 비용 최적화 도메인으로 넘어가, 이번 주의 Compute Optimizer·Trusted Advisor Cost가 비용 도구들과 어떻게 엮이는지 본다.
+해설 보강: Week 9의 핵심은 "질문 → 도구" 매핑을 흔들림 없이 하는 것이다. 누가 했나(CloudTrail) / 지금 상태·준수(Config) / 건강 증상(CloudWatch Metrics) / 그 순간 맥락(Logs) / 분산 인과(X-Ray) / 트래픽 흐름(Flow Logs) / AWS 측 사고의 내 영향(Health Personal + EventBridge) / 모범 사례 권고(Trusted Advisor, Business Support+ 이상) / 자원 크기(Compute Optimizer, 메모리엔 Agent) / 운영 작업(Systems Manager). 반복 출제되는 함정은 ① EC2 메모리는 Agent, ② 가용성 알람의 missing=breaching, ③ CloudTrail(행위) vs Config(상태)의 구분, ④ Health(AWS 사고) vs Trusted Advisor(내 권고)의 구분이다. 다음 주는 비용 최적화 도메인으로 넘어가, 이번 주의 Compute Optimizer·Trusted Advisor Cost가 비용 도구들과 어떻게 엮이는지 본다.

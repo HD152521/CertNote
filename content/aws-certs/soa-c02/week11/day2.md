@@ -22,18 +22,18 @@ Trusted Advisor가 작동하는 방식은 소프트웨어 공학의 **정적 분
 
 ## Support 플랜이 점검 범위를 가르는 이유 — 비즈니스 모델의 경계선
 
-Trusted Advisor에서 가장 출제되는 함정은 "무료 계정은 비용 최적화 체크를 못 본다"는 것이다. 이건 기술적 제약이 아니라 **AWS Support의 비즈니스 모델**이 만든 경계다. Trusted Advisor의 전체 체크는 사실상 컨설팅 서비스이고, AWS는 이 부가가치를 유료 Support 플랜(Business 이상)에 묶어둔다.
+Trusted Advisor에서 가장 출제되는 함정은 "무료 계정은 비용 최적화 체크를 못 본다"는 것이다. 이건 기술적 제약이 아니라 **AWS Support의 비즈니스 모델**이 만든 경계다. Trusted Advisor의 전체 체크는 사실상 컨설팅 서비스이고, AWS는 이 부가가치를 유료 Support 플랜(Business Support+ 이상)에 묶어둔다.
 
-> **플랜 이름이 바뀌는 중이다**: 2025년 12월부터 AWS Support 플랜 체계가 바뀌고 있다. Developer·Business·Enterprise On-Ramp는 신규 가입이 막혔고(기존 고객은 2027-01-01까지 유지), 새 체계는 Basic·Business Support+·Enterprise Support·Unified Operations다. 아래 표는 시험(SOA-C02)이 아직 쓰는 옛 이름 기준이다 — 전체 점검=유료 플랜이라는 구조 자체는 새 체계에서도 그대로 이어진다.
+> **옛 이름**: Developer·Business·Enterprise On-Ramp 플랜은 2027-01-01에 종료된다(AWS GovCloud(US) 리전에는 남는다). 지금의 플랜은 Basic·Business Support+·Enterprise Support·Unified Operations다.
 
 | 플랜 | Trusted Advisor 접근 |
 |------|----------------------|
-| **Basic / Developer** | 핵심 체크만 (보안 일부 + 서비스 한도) |
-| **Business / Enterprise On-Ramp / Enterprise** | 전체 100+ 체크 (5개 카테고리 전부) |
+| **Basic** | 핵심 체크만 (서비스 한도 + 일부 보안·내결함성) |
+| **Business Support+ / Enterprise Support / Unified Operations** | 전체 500+ 체크 (5개 카테고리 전부) |
 
-무료(Basic/Developer)에서 볼 수 있는 핵심 체크는 보안과 서비스 한도에 집중돼 있다 — 이것들은 "방치하면 AWS 플랫폼 전체에 해가 되는" 항목이라 AWS가 무료로라도 경고해준다. 공개된 S3 버킷, 0.0.0.0/0으로 열린 특정 포트, MFA 없는 Root, 공개된 EBS/RDS 스냅샷, 서비스 한도 임박 — 이런 항목은 그대로 두면 보안 사고나 운영 중단으로 이어져 AWS도 손해이기 때문이다. 반면 비용 최적화(미사용 리소스 정리, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 유료 영역에 둔다.
+무료(Basic)에서 볼 수 있는 핵심 체크는 보안과 서비스 한도에 집중돼 있다 — 이것들은 "방치하면 AWS 플랫폼 전체에 해가 되는" 항목이라 AWS가 무료로라도 경고해준다. 공개된 S3 버킷, 0.0.0.0/0으로 열린 특정 포트, MFA 없는 Root, 공개된 EBS/RDS 스냅샷, 서비스 한도 임박 — 이런 항목은 그대로 두면 보안 사고나 운영 중단으로 이어져 AWS도 손해이기 때문이다. 반면 비용 최적화(미사용 리소스 정리, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 유료 영역에 둔다.
 
-Trusted Advisor 체크는 **자동 새로고침 주기**가 카테고리마다 다르다. 일부는 자동으로 5분~1주 간격으로 갱신되지만, 일부는 수동 새로고침(`refresh-trusted-advisor-check`)을 해야 즉시 결과가 반영된다. 이게 운영에서 중요한 이유는 "방금 보안 그룹을 고쳤는데 Trusted Advisor가 아직 빨간불"인 상황 때문이다 — 설정은 바꿨지만 체크가 아직 갱신 안 된 것이다. Enterprise Support 고객은 추가로 **Trusted Advisor Priority**를 받는데, 이는 AWS의 TAM(Technical Account Manager)이 큐레이션한 우선순위 권장으로, 수백 개 체크 중 "지금 당장 봐야 할 것"을 사람이 골라준다. 자동 체크 위에 사람의 판단을 얹은 계층이다.
+Trusted Advisor 체크는 **자동 새로고침 주기**가 카테고리마다 다르다. 일부는 자동으로 5분~1주 간격으로 갱신되지만, 일부는 수동 새로고침(`refresh-trusted-advisor-check`)을 해야 즉시 결과가 반영된다. 이게 운영에서 중요한 이유는 "방금 보안 그룹을 고쳤는데 Trusted Advisor가 아직 빨간불"인 상황 때문이다 — 설정은 바꿨지만 체크가 아직 갱신 안 된 것이다. Enterprise Support 이상 고객은 추가로 **Trusted Advisor Priority**를 받는데, 이는 AWS의 TAM(Technical Account Manager)이 큐레이션한 우선순위 권장으로, 수백 개 체크 중 "지금 당장 봐야 할 것"을 사람이 골라준다. 자동 체크 위에 사람의 판단을 얹은 계층이다.
 
 ## 점검을 행동으로 — EventBridge로 자동 대응 파이프라인 만들기
 
@@ -95,7 +95,7 @@ Trusted Advisor와 함께 운영 점검 맥락에서 출제되는 두 서비스�
 
 Trusted Advisor는 AWS가 수백만 고객의 실패에서 학습한 모범 사례를 다섯 카테고리의 자동 체크로 코드화한 도구다. 그 다섯이 Well-Architected의 기둥과 포개진다는 것을 알면 본질이 보인다 — 정성적 프레임워크를 자동 점검 가능한 린터로 만든 것이다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① 다섯 카테고리는 Cost / Performance / Security / Fault Tolerance / Service Limits — Compliance는 여기 없고 Config·Audit Manager 영역이다. ② 전체 체크는 Business 이상 Support의 유료 부가가치이고, 무료(Basic/Developer)는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만 본다. ③ EventBridge로 체크 결과를 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인을 만들되, 자동 복구 범위는 신중히 정한다. ④ Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인이 필요하다. ⑤ Health Dashboard(AWS 쪽 이벤트)와 Cost Anomaly Detection(ML 비용 이상 탐지)은 탐지·알림이지 차단이 아니다.
+운영자가 기억할 다섯 가지는 이렇다. ① 다섯 카테고리는 Cost / Performance / Security / Fault Tolerance / Service Limits — Compliance는 여기 없고 Config·Audit Manager 영역이다. ② 전체 체크는 Business Support+ 이상의 유료 부가가치이고, 무료(Basic)는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만 본다. ③ EventBridge로 체크 결과를 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인을 만들되, 자동 복구 범위는 신중히 정한다. ④ Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인이 필요하다. ⑤ Health Dashboard(AWS 쪽 이벤트)와 Cost Anomaly Detection(ML 비용 이상 탐지)은 탐지·알림이지 차단이 아니다.
 
 다음 글에선 비용을 다차원으로 분석하는 Cost Explorer, 예산을 정하고 초과 시 자동 차단까지 거는 Budgets, 그리고 팀·프로젝트별 비용을 가르는 Cost Allocation Tag의 내부를 다룬다.
 
@@ -123,7 +123,7 @@ D) Service Limits
 
 A) IAM 권한만 추가하면 된다
 
-B) Business 또는 Enterprise Support 플랜으로 업그레이드 — 전체 100+ 체크(비용 카테고리 포함)는 유료 플랜 전용
+B) Business Support+ 이상 플랜으로 업그레이드 — 전체 500+ 체크(비용 카테고리 포함)는 유료 플랜 전용
 
 C) 리전을 us-east-1로 변경
 
@@ -131,7 +131,7 @@ D) CloudWatch Agent 설치
 
 **정답: B**
 
-해설: 무료(Basic/Developer)에서 보이는 핵심 체크는 보안 일부와 서비스 한도에 한정된다 — 방치하면 플랫폼 전체에 해가 되는 항목들이다. 비용 최적화(미사용 리소스, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 Business 이상 유료 Support 플랜에 묶여 있다. 이는 기술 제약이 아니라 AWS Support의 비즈니스 모델이 만든 경계다. 전체 5개 카테고리 100+ 체크를 보려면 플랜 업그레이드가 필요하다.
+해설: 무료(Basic)에서 보이는 핵심 체크는 보안 일부와 서비스 한도에 한정된다 — 방치하면 플랫폼 전체에 해가 되는 항목들이다. 비용 최적화(미사용 리소스, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 Business Support+ 이상 유료 플랜에 묶여 있다. 이는 기술 제약이 아니라 AWS Support의 비즈니스 모델이 만든 경계다. 전체 5개 카테고리 500+ 체크를 보려면 플랜 업그레이드가 필요하다.
 
 ---
 
@@ -218,7 +218,7 @@ D) Compute Optimizer
 ## 📌 오늘의 요약
 
 1. Trusted Advisor의 다섯 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits)는 Well-Architected 기둥을 자동 점검 린터로 옮긴 것 — Compliance는 여기 없고 Config·Audit Manager 영역
-2. 전체 100+ 체크는 Business 이상 유료 Support 부가가치, 무료는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만
+2. 전체 500+ 체크는 Business Support+ 이상 유료 플랜의 부가가치, 무료는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만
 3. EventBridge(source: aws.trustedadvisor)로 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인 구성, 자동 복구 범위는 신중히
 4. Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인 필요
 5. Health Dashboard(PHD)는 AWS 쪽 이벤트, Cost Anomaly Detection은 ML 비용 이상 탐지 — 둘 다 탐지·알림이지 차단 아님

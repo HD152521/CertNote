@@ -350,11 +350,11 @@
   {
     "number": 15,
     "domain": "Infrastructure Security",
-    "prompt": "A video streaming company protects its Amazon CloudFront distributions and ALB with AWS Shield Advanced and subscribes to Business Support. After an outage caused by a surge of web requests last quarter, the company wants to set up a system in which the AWS Shield Response Team (SRT) contacts the company first when an event occurs. The company has registered the protected resources and two SRT contacts, has enabled the proactive engagement feature, and has created the web ACLs with AWS WAF v2. However, the SRT did not contact the company first even in a recent web request surge incident. The operations team has 3 members, and the company does not want to upgrade the support plan because of cost. The SRT contacts have both an email address and a phone number registered, and the Shield Advanced subscription is under consolidated billing for the entire organization. Which action will make proactive engagement work?",
+    "prompt": "A video streaming company protects its Amazon CloudFront distributions and ALB with AWS Shield Advanced and subscribes to Enterprise Support. After an outage caused by a surge of web requests last quarter, the company wants to set up a system in which the AWS Shield Response Team (SRT) contacts the company first when an event occurs. The company has registered the protected resources and two SRT contacts, has enabled the proactive engagement feature, and has created the web ACLs with AWS WAF v2. However, the SRT did not contact the company first even in a recent web request surge incident. The operations team has 3 members, and the company does not want to upgrade the support plan because of cost. The SRT contacts have both an email address and a phone number registered, and the Shield Advanced subscription is under consolidated billing for the entire organization. Which action will make proactive engagement work?",
     "choices": [
       {
         "label": "A",
-        "text": "Change the subscription tier by upgrading the support plan from Business to Enterprise, because that is the only way to meet the SRT proactive engagement requirement."
+        "text": "Change the subscription tier by upgrading the support plan from Enterprise Support to Unified Operations, because that is the only way to meet the SRT proactive engagement requirement."
       },
       {
         "label": "B",
@@ -369,7 +369,7 @@
         "text": "Re-create the web ACLs with AWS WAF Classic and change the configuration to pre-delegate permissions that let the SRT modify rules directly."
       }
     ],
-    "explanation": "SRT proactive engagement determines whether an event qualifies for proactive engagement by looking at the status of the Route 53 health check associated with the protected resource. Without a health check, the SRT does not contact you first even if it detects the event. A Business or Enterprise Support plan satisfies the requirement, so no tier change is needed. Cost protection addresses charge increases caused by DDoS and is separate from proactive engagement. The web ACL must be AWS WAF v2, so reverting to Classic would actually violate the requirement."
+    "explanation": "SRT proactive engagement determines whether an event qualifies for proactive engagement by looking at the status of the Route 53 health check associated with the protected resource. Without a health check, the SRT does not contact you first even if it detects the event. The Enterprise Support plan the company already has satisfies the requirement, so no tier change is needed. Cost protection addresses charge increases caused by DDoS and is separate from proactive engagement. The web ACL must be AWS WAF v2, so reverting to Classic would actually violate the requirement."
   },
   {
     "number": 16,

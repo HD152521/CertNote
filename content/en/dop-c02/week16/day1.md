@@ -80,7 +80,7 @@ CodePipeline V2 (Hub in the Tooling account)
    ├─ Build    : CodeBuild (isolated VPC + VPC Endpoint)
    │              → CodeArtifact (packages) / ECR (images)
    │              → Inspector scan + Signer/Notation signing [supply chain integrity]
-   ├─ Test     : unit/integration + CodeGuru/SAST
+   ├─ Test     : unit/integration + SAST/SCA
    ├─ Deploy   : CloudFormation/CDK (Change Set preview)
    │              cross-account AssumeRole → Spoke
    │              [artifact S3 + KMS CMK key policy must allow the Spoke]

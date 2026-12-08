@@ -98,7 +98,7 @@ According to industry surveys by the FinOps Foundation, the major axes of cloud 
 
 The Week 11 tools implement the operational loop of "observe → judge → decide → act" in the cost and performance area. Whether on the exam or in practice, the key is each tool's own domain and the order in which they are tied together.
 
-Compressed to five points: ① Compute Optimizer = Right Sizing recommendations (14 days of metrics, memory requires the Agent), Step 1 of cost optimization. ② Trusted Advisor = best practice checks in five categories (all of them require Business+ Support, limits give an advance warning at 80%). ③ Cost Explorer (multi-dimensional analysis) + Budgets (blocks via Action) + Tag (allocation, activation is not retroactive) + Anomaly Detection (ML detection, not blocking). ④ Commitments only on the baseline (Compute SP flexible / EC2 Instance SP and Standard RI tied down / RDS and Redshift use RIs), checked with Utilization and Coverage. ⑤ Spot is only for stateless workloads that tolerate reclamation (capacityOptimized, handle the 2-minute notice), and Capacity Reservation guarantees capacity rather than a discount. Applying them in this order - Right Sizing → commitments → Spot → monitoring - is the canonical way of cost optimization.
+Compressed to five points: ① Compute Optimizer = Right Sizing recommendations (14 days of metrics, memory requires the Agent), Step 1 of cost optimization. ② Trusted Advisor = best practice checks in five categories (all of them require Business Support+ or higher, limits give an advance warning at 80%). ③ Cost Explorer (multi-dimensional analysis) + Budgets (blocks via Action) + Tag (allocation, activation is not retroactive) + Anomaly Detection (ML detection, not blocking). ④ Commitments only on the baseline (Compute SP flexible / EC2 Instance SP and Standard RI tied down / RDS and Redshift use RIs), checked with Utilization and Coverage. ⑤ Spot is only for stateless workloads that tolerate reclamation (capacityOptimized, handle the 2-minute notice), and Capacity Reservation guarantees capacity rather than a discount. Applying them in this order - Right Sizing → commitments → Spot → monitoring - is the canonical way of cost optimization.
 
 ---
 
@@ -188,7 +188,7 @@ Explanation: Stateless, interruption-tolerant, distributable batch is the textbo
 
 A) Publish per-service usage directly as CloudWatch Custom Metrics and manually configure an 80% threshold alarm
 
-B) Trusted Advisor Service Limits + EventBridge notification (Business+ Support)
+B) Trusted Advisor Service Limits + EventBridge notification (Business Support+ or higher)
 
 C) Track the number of resources per service with Config Rules and evaluate whether it exceeds 80% of the limit
 
@@ -196,7 +196,7 @@ D) Manually check each quota's utilization regularly in the Service Quotas conso
 
 **Answer: B**
 
-Explanation: Trusted Advisor's Service Limits check automatically checks for reaching 80% of the limit, and EventBridge automates the notification. Limits do not increase automatically, so the key is to receive the 80% advance warning and request an increase in advance with Service Quotas. However, the full Trusted Advisor requires Business or higher Support. Some quotas can also have alarms set through the CloudWatch `AWS/Usage` namespace.
+Explanation: Trusted Advisor's Service Limits check automatically checks for reaching 80% of the limit, and EventBridge automates the notification. Limits do not increase automatically, so the key is to receive the 80% advance warning and request an increase in advance with Service Quotas. However, the full Trusted Advisor requires Business Support+ or a higher plan. Some quotas can also have alarms set through the CloudWatch `AWS/Usage` namespace.
 
 ---
 

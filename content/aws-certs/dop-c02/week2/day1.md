@@ -275,7 +275,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 | **Security Detector** | hardcoded secret, SQL injection 패턴, weak crypto | Java/Python/JavaScript |
 | **CodeGuru Profiler 연계** | 런타임 데이터로 hotspot 식별 | 별도 통합 필요 |
 
-> 2024년부터 CodeGuru Reviewer는 사실상 Amazon Q Developer Code Review로 통합되는 흐름이다. Pro 시험은 여전히 "CodeGuru Reviewer 연결" 보기를 묻지만, 실무에서는 Amazon Q가 점차 표준이 되고 있다. 시험에서는 "PR 자동 분석" 시 CodeGuru Reviewer를 정답으로 고르되, **2025년 이후 자료에서 Amazon Q Developer가 동일 역할로 등장**할 수 있다는 점을 알아두면 좋다.
+> ⚠️ **서비스 상태**: CodeGuru Reviewer는 2025년 11월 7일부터 새 저장소 연결을 만들 수 없다. 위 내용은 기존 연결을 운영할 때와 이 서비스가 나오는 지문을 읽을 때를 위한 것이다. 새 GitHub·GitLab 저장소에는 Amazon Inspector Code Security를 쓰고, CodeCommit 저장소는 CodeBuild에서 SAST 도구를 실행한다.
 
 ## 시험에 나오는 함정과 시나리오 패턴
 

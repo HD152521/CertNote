@@ -80,7 +80,7 @@ CodePipeline V2 (Tooling 계정 Hub)
    ├─ Build    : CodeBuild(격리 VPC + VPC Endpoint)
    │              → CodeArtifact(패키지) / ECR(이미지)
    │              → Inspector 스캔 + Signer/Notation 서명 [공급망 무결성]
-   ├─ Test     : 단위/통합 + CodeGuru/SAST
+   ├─ Test     : 단위/통합 + SAST/SCA
    ├─ Deploy   : CloudFormation/CDK (Change Set 미리보기)
    │              cross-account AssumeRole → Spoke
    │              [아티팩트 S3 + KMS CMK 키 정책에 Spoke 허용 필수]

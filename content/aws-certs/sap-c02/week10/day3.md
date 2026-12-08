@@ -185,5 +185,5 @@ D) Comprehend 배치 작업
 3. **Textract 4종** — DetectText(OCR)/AnalyzeDocument(표·양식)/AnalyzeExpense(청구서)/AnalyzeID(신분증)
 4. **Macie vs Comprehend PII** — S3 저장 데이터=Macie, 임의 텍스트=Comprehend(결정 키워드: S3)
 5. **Kendra vs OpenSearch** — 시맨틱(자연어)·권한=Kendra, 키워드·로그=OpenSearch
-6. **DevOps Guru** = 운영 이상 탐지 + 근본 원인, **CodeGuru** = 코드 리뷰·프로파일
+6. **DevOps Guru** = 운영 이상 탐지 + 근본 원인, **CodeGuru** = 코드 리뷰·프로파일 (Reviewer는 신규 저장소 연결 중단, 새로 도입할 수 있는 것은 Profiler)
 7. **동기 vs 비동기** — 소량·빠름=동기, 대용량·긴 처리(비디오/대형 PDF)=비동기 + SNS 알림
