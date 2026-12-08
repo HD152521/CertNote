@@ -27,7 +27,7 @@ aws s3api put-object \
 
 The decisive difference between SSE-S3 and SSE-KMS lies not in the *encryption itself* but in the *separation of access control over the key*. SSE-S3 encrypts the data, but the people who can see the key and the people who can see the data are the same "people with S3 access" - there is no independent control over key access. SSE-KMS separates data access (s3:GetObject) and key access (kms:Decrypt) into **two independent authorization gates**. That is, even with S3 permissions, you cannot decrypt if the KMS key policy blocks it. This *separation of duties* is what makes SSE-KMS preferred in regulated environments.
 
-![SSE-S3 has one authorization gate, while SSE-KMS requires passing two independent gates: s3:GetObject and kms:Decrypt](/diagrams/scs-c03-w6-sse-s3-vs-kms-gates.svg)
+![SSE-S3 has one authorization gate, while SSE-KMS requires passing two independent gates: s3:GetObject and kms:Decrypt](/diagrams/en/scs-c03-w6-sse-s3-vs-kms-gates.svg)
 
 ### Envelope Encryption: What Actually Happens
 
@@ -183,7 +183,7 @@ aws s3api put-object-legal-hold \
   --legal-hold Status=ON
 ```
 
-![S3 Object Lock Governance, Compliance and Legal Hold compared by retention, who can override, reversibility and typical use](/diagrams/scs-c03-w6-object-lock-modes.svg)
+![S3 Object Lock Governance, Compliance and Legal Hold compared by retention, who can override, reversibility and typical use](/diagrams/en/scs-c03-w6-object-lock-modes.svg)
 
 ### A Practical Layout That Stops Ransomware
 

@@ -173,7 +173,7 @@ ELB is not a single product. It is **four distinct products spanning three layer
 
 > ⚠️ **Trap**: The option "ALB's Cognito integration solves every authentication case" is a trap. ALB Cognito (1) must be HTTP-based, (2) supports only the standard OIDC authorization code flow, and (3) has limited custom claim mapping. For complex auth requirements (e.g., injecting dynamic permissions into tokens), a backend or a Lambda Authorizer is a better fit.
 
-![ALB, NLB, GWLB and CLB compared by layer, routing basis, static IP and fit](/diagrams/sap-c02-w1-elb-four-types.svg)
+![ALB, NLB, GWLB and CLB compared by layer, routing basis, static IP and fit](/diagrams/en/sap-c02-w1-elb-four-types.svg)
 
 ## Auto Scaling: Six Policies and the War on Cold Starts
 
@@ -243,7 +243,7 @@ MixedInstancesPolicy:
 | Spread | Different racks | Isolation, limit 7/AZ |
 | Partition | Up to 7 partitions | HDFS, Cassandra, Kafka |
 
-![Comparison of placement groups: Cluster packs instances together, Spread uses different racks, Partition separates partitions](/diagrams/sap-c02-w1-placement-groups.svg)
+![Comparison of placement groups: Cluster packs instances together, Spread uses different racks, Partition separates partitions](/diagrams/en/sap-c02-w1-placement-groups.svg)
 
 > 📚 **Case study**: An ML company uses Cluster Placement Group + p4d.24xlarge × 64 + EFA for distributed training. 400Gbps EFA (Elastic Fabric Adapter) uses OS bypass + RDMA, bringing inter-GPU communication close to NVLink level. AllReduce time is under 1 second with PyTorch DDP. However, a Cluster PG is bound to a single AZ, making it vulnerable to AZ failures, and if capacity runs short in a single PG, an InsufficientInstanceCapacity error occurs — hence the need for pre-warming.
 

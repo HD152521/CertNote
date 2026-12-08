@@ -1,44 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="td92 dd92">
-<title id="td92">Inventory to Athena through Resource Data Sync</title>
-<desc id="dd92">Managed nodes collect inventory through a State Manager association. Resource Data Sync copies it to an S3 bucket and Athena queries it with SQL. Several accounts and Regions can feed one central bucket.</desc>
-<defs>
-<marker id="ad92" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="bd92" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ad92)}
-.dsh{stroke-dasharray:5 4}
-.back{stroke:#768390;stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#bd92)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="248" rx="8"/>
-<rect class="box" x="16" y="50" width="128" height="60" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="80" y="76" text-anchor="middle">Managed nodes</text>
-<text class="m" x="80" y="93" text-anchor="middle">SSM Agent</text>
-<rect class="box" x="160" y="50" width="128" height="60" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="224" y="76" text-anchor="middle">Association</text>
-<text class="m" x="224" y="93" text-anchor="middle">gather inventory</text>
-<rect class="box" x="304" y="50" width="128" height="60" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="368" y="76" text-anchor="middle">Inventory</text>
-<text class="m" x="368" y="93" text-anchor="middle">per Region</text>
-<rect class="box" x="448" y="50" width="160" height="60" rx="6" stroke="#f0a35e"/>
-<text class="t" x="528" y="76" text-anchor="middle">Resource Data Sync</text>
-<text class="m" x="528" y="93" text-anchor="middle">continuous copy</text>
-<rect class="box" x="622" y="50" width="122" height="60" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="683" y="76" text-anchor="middle">S3 bucket</text>
-<text class="m" x="683" y="93" text-anchor="middle">JSON objects</text>
-<path class="go" d="M144 80H158"/>
-<path class="go" d="M288 80H302"/>
-<path class="go" d="M432 80H446"/>
-<path class="go" d="M608 80H620"/>
-<rect class="box" x="540" y="160" width="200" height="60" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="640" y="186" text-anchor="middle">Athena</text>
-<text class="m" x="640" y="203" text-anchor="middle">SQL over S3</text>
-<path class="go" d="M683 110V158"/>
-<rect x="16" y="140" width="490" height="90" rx="10" fill="none" stroke="#444c56" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text class="m" x="28" y="157" style="fill:#768390">Many accounts / Regions → one central bucket</text>
-<text class="m" x="30" y="200" text-anchor="start">Organizations-wide inventory in one data lake</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Inventory 를 S3 에 모아 Athena 로 질의</title><desc id="d">State Manager 가 수집한 인벤토리를 Resource Data Sync 가 S3 로 복사하고 Athena 가 SQL 로 조회한다</desc>
+<rect x="1" y="1" width="758" height="308" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(56 56)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-20" y="-19" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 -13.5h2M0 -13.5h13"/><rect x="-20" y="-6" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 -0.5h2M0 -0.5h13"/><rect x="-20" y="7" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 12.5h2M0 12.5h13"/></g><text x="84" y="60" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="start">계정 A</text><g transform="translate(56 128)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-20" y="-19" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 -13.5h2M0 -13.5h13"/><rect x="-20" y="-6" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 -0.5h2M0 -0.5h13"/><rect x="-20" y="7" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 12.5h2M0 12.5h13"/></g><text x="84" y="132" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="start">계정 B</text><g transform="translate(56 200)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-20" y="-19" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 -13.5h2M0 -13.5h13"/><rect x="-20" y="-6" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 -0.5h2M0 -0.5h13"/><rect x="-20" y="7" width="40" height="11" rx="3" fill="#2d333b"/><path d="M-13 12.5h2M0 12.5h13"/></g><text x="84" y="204" fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="start">리전 C</text><text x="76" y="244" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">관리 노드</text><path d="M142 56L193.0 105.1" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 110L195.0 100.5L188.4 107.4z" fill="#768390"/><path d="M142 128L191.0 128.0" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 128L189.2 123.2L189.2 132.8z" fill="#768390"/><path d="M142 200L193.0 150.9" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 146L188.4 148.6L195.0 155.5z" fill="#768390"/><g transform="translate(232 124) scale(1.4)" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-16 -21h22l10 10v32h-32z" fill="#2d333b"/><path d="M6 -21v10h10M-9 -3h18M-9 5h18M-9 13h11"/></g><text x="232" y="180" fill="#539bf5" font-size="13" font-weight="800" text-anchor="middle">Inventory</text><text x="232" y="199" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Association 이 수집</text><text x="232" y="215" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">(리전별로 쌓임)</text><path d="M270 128H456" fill="none" stroke="#444c56" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(296 124) scale(0.55)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-16 -21h22l10 10v32h-32z" fill="#2d333b"/><path d="M6 -21v10h10M-9 -3h18M-9 5h18M-9 13h11"/></g><g transform="translate(346 124) scale(0.55)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-16 -21h22l10 10v32h-32z" fill="#2d333b"/><path d="M6 -21v10h10M-9 -3h18M-9 5h18M-9 13h11"/></g><g transform="translate(396 124) scale(0.55)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-16 -21h22l10 10v32h-32z" fill="#2d333b"/><path d="M6 -21v10h10M-9 -3h18M-9 5h18M-9 13h11"/></g><path d="M440 128L467.0 128.0" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M474 128L465.2 123.2L465.2 132.8z" fill="#b083f0"/><text x="364" y="180" fill="#b083f0" font-size="13" font-weight="800" text-anchor="middle">Resource Data Sync</text><text x="364" y="199" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">계속 복사하는 컨베이어</text><g transform="translate(520 126) scale(1.8)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-20 -14l6 32q14 7 28 0l6 -32" fill="#2d333b"/><ellipse cx="0" cy="-14" rx="20" ry="6" fill="#2d333b"/></g><text x="520" y="180" fill="#e0823d" font-size="13" font-weight="800" text-anchor="middle">S3 버킷</text><text x="520" y="199" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">JSON 객체로 적재</text><path d="M564 128L623.0 128.0" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M630 128L621.2 123.2L621.2 132.8z" fill="#57ab5a"/><g transform="translate(678 128) scale(1.8)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-4" cy="-4" r="13" fill="#2d333b"/><path d="M6 6l12 12"/></g><text x="678" y="180" fill="#57ab5a" font-size="13" font-weight="800" text-anchor="middle">Athena</text><text x="678" y="199" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">SQL 로 질의</text><rect x="90" y="262" width="580" height="34" rx="17" fill="#e0823d" fill-opacity=".14" stroke="#e0823d" stroke-width="1.5"/><text x="380" y="284" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">여러 계정·리전 → 중앙 버킷 하나 = 조직 전체 인벤토리 데이터 레이크</text>
 </svg>

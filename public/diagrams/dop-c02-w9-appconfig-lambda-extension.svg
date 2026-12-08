@@ -1,32 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t5 d5">
-<title id="t5">AppConfig Lambda extension serving configuration from a local cache</title>
-<desc id="d5">Inside a Lambda execution environment, the function code reads configuration over HTTP from localhost port 2772, served by the AppConfig extension layer from its local cache. The extension calls AppConfig only when the data is not cached or the poll interval has elapsed.</desc>
-<defs>
-<marker id="acar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="acarb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
-</style>
-<style>.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#acar)}.back{stroke:#768390;stroke-width:1.4;fill:none;stroke-dasharray:4 3;marker-end:url(#acarb)}</style>
-<rect class="card" x="1" y="1" width="758" height="278" rx="8"/>
-<rect x="20" y="24" width="470" height="212" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.6"/>
-<text class="t" x="36" y="50" style="fill:#6cb6ff">Lambda execution environment</text>
-<rect class="box" x="40" y="90" width="150" height="90" rx="8" stroke="#8ddb8c"/>
-<text class="t" x="115" y="130" text-anchor="middle">Function</text><text class="m" x="115" y="150" text-anchor="middle">code</text>
-<rect class="box" x="310" y="76" width="160" height="124" rx="8" stroke="#f0a35e"/>
-<text class="t" x="390" y="102" text-anchor="middle">AppConfig</text><text class="t" x="390" y="120" text-anchor="middle">extension (layer)</text>
-<rect x="326" y="140" width="128" height="40" rx="6" fill="#22272e" stroke="#f0a35e"/>
-<text class="m" x="390" y="165" text-anchor="middle">local cache</text>
-<path class="go" d="M190 118 H308"/><text class="n" x="198" y="86">1</text><text class="m" x="212" y="86">GET</text><text class="m" x="196" y="106">localhost:2772</text>
-<path class="back" d="M308 152 H192"/><text class="m" x="250" y="172" text-anchor="middle">cached config</text>
-<rect class="box" x="580" y="90" width="150" height="90" rx="8" stroke="#6cb6ff"/>
-<text class="t" x="655" y="140" text-anchor="middle">AWS AppConfig</text>
-<path class="go" d="M470 118 H578"/><text class="n" x="482" y="108">2</text><text class="m" x="494" y="108">fetch</text>
-<path class="back" d="M578 152 H472"/><text class="m" x="525" y="172" text-anchor="middle">config</text>
-<text class="m" x="380" y="262" text-anchor="middle">2 happens on a cache miss, or after the poll interval has elapsed</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">AppConfig Lambda Extension 의 로컬 캐시</title><desc id="d">함수 코드는 localhost:2772 의 Extension 캐시에서 설정을 읽고, Extension 은 캐시에 없거나 폴링 간격이 지났을 때만 AppConfig 를 호출한다</desc>
+<rect x="1" y="1" width="758" height="308" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="24" y="42" width="500" height="204" rx="16" fill="none" stroke="#e0823d" stroke-width="1.5" stroke-dasharray="6 5"/><text x="274" y="30" fill="#e0823d" font-size="13" font-weight="800" text-anchor="middle">Lambda 실행 환경 (한 집)</text><g transform="translate(100 122) scale(1.5)" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-22" y="-18" width="44" height="36" rx="5" fill="#2d333b"/><path d="M-8 -7l-8 7l8 7M8 -7l8 7l-8 7M3 -9l-6 18"/></g><text x="100" y="180" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">함수 코드</text><rect x="328" y="66" width="176" height="160" rx="12" fill="#2d333b" stroke="#b083f0" stroke-width="1.5"/><text x="416" y="90" fill="#b083f0" font-size="13" font-weight="800" text-anchor="middle">AppConfig Extension</text><text x="416" y="108" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">레이어로 붙는 도우미</text><rect x="374" y="122" width="84" height="30" rx="4" fill="#22272e" stroke="#57ab5a" stroke-width="1.5"/><path d="M404 137h24" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="374" y="156" width="84" height="30" rx="4" fill="#22272e" stroke="#57ab5a" stroke-width="1.5"/><path d="M404 171h24" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="416" y="210" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="middle">로컬 캐시 서랍</text><circle cx="156" cy="108" r="12" fill="#539bf5"/><text x="156" y="112.5" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">1</text><path d="M172 108L313.0 108.0" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 108L311.2 103.2L311.2 112.8z" fill="#539bf5"/><text x="246" y="96" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">GET localhost:2772</text><path d="M320 144L159.0 144.0" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 144L160.8 148.8L160.8 139.2z" fill="#57ab5a"/><text x="236" y="164" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">캐시된 설정 즉시 반환</text><g transform="translate(668 128) scale(1.8)" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-18 14a12 12 0 0 1 -1 -23a16 16 0 0 1 30 -5a14 14 0 0 1 8 28z" fill="#2d333b"/></g><text x="668" y="186" fill="#539bf5" font-size="13" font-weight="800" text-anchor="middle">AWS AppConfig</text><path d="M512 128L617.0 128.0" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M624 128L615.2 123.2L615.2 132.8z" fill="#b083f0"/><circle cx="546" cy="128" r="12" fill="#b083f0"/><text x="546" y="132.5" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">2</text><g transform="translate(584 98) scale(0.8)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle r="18" fill="#2d333b"/><path d="M0 -10v10l8 5"/></g><text x="572" y="154" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">가끔만</text><text x="572" y="170" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">가져옴</text><rect x="80" y="262" width="600" height="34" rx="17" fill="#e0823d" fill-opacity=".14" stroke="#e0823d" stroke-width="1.5"/><text x="380" y="284" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">② 는 캐시에 없거나 폴링 간격이 지났을 때만 → API 호출·지연·throttle 감소</text>
 </svg>

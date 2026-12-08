@@ -24,7 +24,7 @@ The Capital One breach disclosed in 2019 is the classic case showing that having
 
 A Web ACL (Web Access Control List) is an ordered set of rules. When a request arrives, WAF evaluates the rules in **ascending priority order**. When a rule takes a **terminating action** (Allow/Block), evaluation ends immediately. `Count` and `CAPTCHA`/`Challenge` (except when no token has been issued yet) are non-terminating actions, so flow continues to the next rule.
 
-![A Web ACL evaluates rules in ascending priority; Allow and Block end evaluation immediately while Count flows on to the next rule](/diagrams/scs-c03-w4-webacl-eval.svg)
+![A Web ACL evaluates rules in ascending priority; Allow and Block end evaluation immediately while Count flows on to the next rule](/diagrams/en/scs-c03-w4-webacl-eval.svg)
 
 ```
 [ Web ACL evaluation pipeline — ascending priority ]
@@ -300,7 +300,7 @@ aws wafv2 update-web-acl --name prod-edge-acl --scope CLOUDFRONT --id abc-123 \
 
 > 🎯 **Scenario**: "After introducing a new managed rule group, only one customer company's API calls are blocked. We must keep inspecting that customer's traffic but release only the problem rule." If this comes up, the skeleton of the correct answer is **to drop the problem rule to Count with `RuleActionOverrides`, or to create a narrow exception with label matching + a condition (that API path/header).** Options such as "remove the group" or "allow that customer's IPs wholesale with an IPSet" lose more protection than necessary and are wrong. The exam almost always takes the *narrowest exception* as the correct answer.
 
-![WAF false-positive workflow: deploy in Count, observe, switch malicious matches to Block, and give legitimate matches the narrowest exception before blocking](/diagrams/scs-c03-w4-waf-count-to-block.svg)
+![WAF false-positive workflow: deploy in Count, observe, switch malicious matches to Block, and give legitimate matches the narrowest exception before blocking](/diagrams/en/scs-c03-w4-waf-count-to-block.svg)
 
 ## IP Set, Geo, Regex: Ingredients for Your Own Rules
 

@@ -73,7 +73,7 @@ Example) "Load tens of thousands of streaming records per second into S3 as Parq
   Choose             → Data Firehose (buffering, transformation, automatic delivery)
 ```
 
-![Solving a scenario question in four steps: read the question, mark keywords, eliminate, choose the best fit](/diagrams/dea-c01-w10-scenario-4step.svg)
+![Solving a scenario question in four steps: read the question, mark keywords, eliminate, choose the best fit](/diagrams/en/dea-c01-w10-scenario-4step.svg)
 
 ## Cautions for Multiple-Response Questions
 

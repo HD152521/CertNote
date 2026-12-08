@@ -18,7 +18,7 @@ Operation is clear: (1) register workload (CloudFormation stack, Terraform state
 
 FIS is Netflix's Chaos Monkey idea that AWS **commoditized as managed service in 2021**. Core: **Experiment Template**—combination of Targets (which resources) and Actions (what failure).
 
-![An FIS experiment injects faults through Targets and Actions, and a Stop Condition tied to a CloudWatch alarm stops all running actions when it fires](/diagrams/sap-c02-w14-fis-experiment.svg)
+![An FIS experiment injects faults through Targets and Actions, and a Stop Condition tied to a CloudWatch alarm stops all running actions when it fires](/diagrams/en/sap-c02-w14-fis-experiment.svg)
 
 Rich failure types injectable:
 - **EC2 stop/terminate**: Force shutdown validates ASG self-healing
@@ -60,7 +60,7 @@ Key distinction: **"move and done (MGN) vs continuously maintain (DRS)?"** On-pr
 
 > 🔍 **Deeper Dive**: DRS's strength is **block-level continuous replication + repeatable drills**. Can spin up DR site, test (drill), return to standby—validate "does DR actually work?" regularly without production impact. DRS keeps replicated data in cheap staging area normally, converts to instances only on failover (similar to Pilot Light cost efficiency). In exams, "on-prem + AWS sustained DR + regular drills" = DRS; "on-prem → AWS permanent" = MGN—clear split.
 
-![Comparison of MGN replicate, test, one-time cutover, retire source with DRS continuous replication, repeatable drills and failover only on disaster](/diagrams/sap-c02-w14-mgn-vs-drs-flow.svg)
+![Comparison of MGN replicate, test, one-time cutover, retire source with DRS continuous replication, repeatable drills and failover only on disaster](/diagrams/en/sap-c02-w14-mgn-vs-drs-flow.svg)
 
 ## Route 53 ARC — Failover Precision Control
 

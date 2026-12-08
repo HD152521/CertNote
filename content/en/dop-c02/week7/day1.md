@@ -8,7 +8,7 @@ Today we look at why SAM was designed on top of a single CloudFormation line (`T
 
 The first line of a SAM Template, `Transform: AWS::Serverless-2016-10-31`, is where all the magic begins. In 2016 CloudFormation introduced an extension mechanism called **Transforms**, a step in which a separate Lambda function rewrites the template before it reaches the CFN engine. AWS SAM is an **AWS-managed macro** built on this mechanism; it defines fake resource types like `AWS::Serverless::Function` and then expands them into 6-8 real CFN resources at deployment time.
 
-![A SAM template's pseudo-resources are rewritten by the Transform macro into 6-8 real CloudFormation resources before the engine ever evaluates the template, and the resulting template is what actually deploys as the stack](/diagrams/dop-c02-w7-sam-transform.svg)
+![A SAM template's pseudo-resources are rewritten by the Transform macro into 6-8 real CloudFormation resources before the engine ever evaluates the template, and the resulting template is what actually deploys as the stack](/diagrams/en/dop-c02-w7-sam-transform.svg)
 
 Why a macro instead of building a new IaC tool? The answer is **reusing operational assets**. CloudFormation already has 13 years' worth of enterprise features like Drift Detection, StackSets, Change Sets, and Rollback. If SAM had been a separate engine, it would have had to rebuild all of that from scratch. Thanks to the macro approach, SAM users are automatically compatible with all of CloudFormation's governance tools (IAM, Service Catalog, Config Rules).
 
@@ -226,7 +226,7 @@ When `AutoPublishAlias: live` is on, the following happens automatically at `sam
 
 > 🎯 **Scenario**: "When deploying a new Lambda version, send only 10% of traffic for 1 hour, then automatically raise it to 100%, and automatically roll back if 5xx errors exceed 1%." The answer is the combination of `Canary10Percent30Minutes` + CloudWatch Alarm + Pre/Post Hooks. Linear is gradual increase, Canary is two stages, AllAtOnce is immediate - catch the "stages" keyword in the scenario.
 
-![A SAM function with AutoPublishAlias and DeploymentPreference expands into a Lambda version, alias and CodeDeploy resources with hooks, alarm rollback and canary or linear steps](/diagrams/dop-c02-w7-sam-deploymentpreference.svg)
+![A SAM function with AutoPublishAlias and DeploymentPreference expands into a Lambda version, alias and CodeDeploy resources with hooks, alarm rollback and canary or linear steps](/diagrams/en/dop-c02-w7-sam-deploymentpreference.svg)
 
 ## The buildspec That Actually Runs SAM in CodePipeline
 

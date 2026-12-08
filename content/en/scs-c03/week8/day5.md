@@ -19,7 +19,7 @@ App logs ───┘   GuardDuty ───┤        security score/standards  
  [Unified storage] Security Lake: normalizes the raw logs above into OCSF/Parquet in an S3 data lake — Athena/OpenSearch/SIEM query a single schema
 ```
 
-![Pipeline placing services in collect, detect, aggregate and respond stages, with analysis tools alongside.](/diagrams/scs-c03-w8-detect-aggregate-respond.svg)
+![Pipeline placing services in collect, detect, aggregate and respond stages, with analysis tools alongside.](/diagrams/en/scs-c03-w8-detect-aggregate-respond.svg)
 
 This flow maps the *Detect* and *Respond* functions of the NIST CSF onto AWS services. CloudWatch and GuardDuty handle detection, Security Hub handles aggregation and evaluation of detection results, and EventBridge handles orchestration of the response. In exam questions, first identifying "is this requirement detection, aggregation, analysis, or response" usually narrows the candidate services.
 

@@ -58,7 +58,7 @@ The real value of this three-layer separation lies in **zero-downtime updates**.
 
 If you delete an endpoint and recreate it when putting up a new model, the address is cut off. The correct procedure is **create a new EndpointConfig → `update_endpoint`**.
 
-![update_endpoint provisions a green fleet, shifts traffic, watches alarms during the baking period and then terminates blue; a tripped alarm rolls back to blue](/diagrams/mla-c01-w6-blue-green-update.svg)
+![update_endpoint provisions a green fleet, shifts traffic, watches alarms during the baking period and then terminates blue; a tripped alarm rolls back to blue](/diagrams/en/mla-c01-w6-blue-green-update.svg)
 
 ```text
 [Before update]  Endpoint(churn-endpoint) ──▶ Config v1 ──▶ 2 instances (old model)

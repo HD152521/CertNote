@@ -1,37 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="ionrolest ionrolesd">
-<title id="ionrolest">Orchestration tools by role</title>
-<desc id="ionrolesd">EventBridge only decides when to start. The orchestrators decide what runs in which order: SageMaker Pipelines for SageMaker jobs with lineage and Model Registry, Step Functions across many AWS services with branching and retry, and MWAA for existing Airflow DAGs and hybrid setups. CloudFormation and CDK define the infrastructure as code.</desc>
-<defs>
-<marker id="ionrolesb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="ionroleso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-</style>
-<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
-<rect class="box" x="240" y="16" width="280" height="54" rx="6" stroke="#f0a35e"/>
-<text class="t" x="380" y="39.5" text-anchor="middle">EventBridge</text>
-<text class="m" x="380" y="56.5" text-anchor="middle">when to start: schedule or event</text>
-<path d="M380 72 L380 108" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#ionroleso)"/>
-<rect x="24" y="110" width="712" height="138" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.6"/>
-<text class="t" x="38" y="132" style="fill:#8ddb8c">Orchestrators: what runs, in which order</text>
-<rect class="box" x="44" y="150" width="210" height="80" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="149" y="178.5" text-anchor="middle">SageMaker Pipelines</text>
-<text class="m" x="149" y="195.5" text-anchor="middle">SageMaker jobs, lineage</text>
-<text class="m" x="149" y="211.5" text-anchor="middle">+ Model Registry</text>
-<rect class="box" x="275" y="150" width="210" height="80" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="380" y="178.5" text-anchor="middle">Step Functions</text>
-<text class="m" x="380" y="195.5" text-anchor="middle">many AWS services</text>
-<text class="m" x="380" y="211.5" text-anchor="middle">branch + retry</text>
-<rect class="box" x="506" y="150" width="210" height="80" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="611" y="178.5" text-anchor="middle">MWAA (Airflow)</text>
-<text class="m" x="611" y="195.5" text-anchor="middle">existing Airflow DAGs</text>
-<text class="m" x="611" y="211.5" text-anchor="middle">hybrid, complex DAGs</text>
-<rect class="box" x="240" y="274" width="280" height="48" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="380" y="294.5" text-anchor="middle">CloudFormation / CDK</text>
-<text class="m" x="380" y="311.5" text-anchor="middle">infrastructure as code</text>
-<path d="M380 274 L380 250" fill="none" stroke="#6cb6ff" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ionrolesb)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 326" width="760" height="326" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">오케스트레이션 도구의 역할</title><desc id="d">EventBridge는 시작 시점만 정하고 Pipelines, Step Functions, MWAA가 실행 순서를 정하며 CloudFormation과 CDK는 인프라를 코드로 정의한다.</desc>
+<rect x="1" y="1" width="758" height="324" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(72 150) scale(1.7)" fill="#2d333b" stroke="#e0823d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle r="18"/><path d="M0 -10V0L8 5" fill="none"/></g><g transform="translate(100 116) scale(0.8)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-17 11Q-12 7 -12 -4Q-12 -17 0 -17Q12 -17 12 -4Q12 7 17 11Z"/><path d="M-4 17Q0 21 4 17M0 -17v-4"/></g><text x="72" y="208" fill="#e0823d" font-size="14" font-weight="700" text-anchor="middle">EventBridge</text><text x="72" y="228" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">언제 시작할지만</text><text x="72" y="245" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">일정 · 이벤트</text><path d="M120 150L176 150" fill="none" stroke="#e0823d" stroke-width="4"/><path d="M176 150L167.2 145.2L167.2 154.8Z" fill="#e0823d"/><rect x="184" y="20" width="560" height="250" rx="12" fill="#b083f0" fill-opacity="0.06" stroke="#b083f0" stroke-opacity=".7"/><text x="464" y="46" fill="#b083f0" font-size="15" font-weight="700" text-anchor="middle">지휘자: 무엇을 어떤 순서로</text><path d="M242 108L282 108M282 108L322 108" fill="none" stroke="#539bf5" stroke-width="2.5"/><circle cx="242" cy="108" r="10" fill="#2d333b" stroke="#539bf5" stroke-width="3"/><circle cx="282" cy="108" r="10" fill="#2d333b" stroke="#539bf5" stroke-width="3"/><circle cx="322" cy="108" r="10" fill="#2d333b" stroke="#539bf5" stroke-width="3"/><text x="282" y="176" fill="#539bf5" font-size="14" font-weight="700" text-anchor="middle">SageMaker Pipelines</text><text x="282" y="200" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">SageMaker 작업 중심</text><text x="282" y="218" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">계보 · Model Registry</text><path d="M424 108L464 82M424 108L464 134M464 82L504 108M464 134L504 108" fill="none" stroke="#57ab5a" stroke-width="2.5"/><circle cx="424" cy="108" r="10" fill="#2d333b" stroke="#57ab5a" stroke-width="3"/><circle cx="464" cy="82" r="10" fill="#2d333b" stroke="#57ab5a" stroke-width="3"/><circle cx="464" cy="134" r="10" fill="#2d333b" stroke="#57ab5a" stroke-width="3"/><circle cx="504" cy="108" r="10" fill="#2d333b" stroke="#57ab5a" stroke-width="3"/><text x="464" y="176" fill="#57ab5a" font-size="14" font-weight="700" text-anchor="middle">Step Functions</text><text x="464" y="200" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">여러 AWS 서비스</text><text x="464" y="218" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">분기 · 재시도</text><g transform="translate(526 132)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M-8 -4A9 9 0 1 1 -6 7M-8 -4v-7M-8 -4h7" fill="none"/></g><path d="M606 82L646 108M606 134L646 108M646 108L686 82M646 108L686 134" fill="none" stroke="#e0823d" stroke-width="2.5"/><circle cx="606" cy="82" r="10" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><circle cx="606" cy="134" r="10" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><circle cx="646" cy="108" r="10" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><circle cx="686" cy="82" r="10" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><circle cx="686" cy="134" r="10" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><text x="646" y="176" fill="#e0823d" font-size="14" font-weight="700" text-anchor="middle">MWAA (Airflow)</text><text x="646" y="200" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">기존 Airflow DAG</text><text x="646" y="218" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">하이브리드·복잡한 DAG</text><text x="464" y="252" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">셋 중 상황에 맞게 고른다</text><rect x="186" y="286" width="76" height="22" rx="3" fill="#444c56" stroke="#768390"/><rect x="266" y="286" width="76" height="22" rx="3" fill="#444c56" stroke="#768390"/><rect x="346" y="286" width="76" height="22" rx="3" fill="#444c56" stroke="#768390"/><rect x="426" y="286" width="76" height="22" rx="3" fill="#444c56" stroke="#768390"/><rect x="506" y="286" width="76" height="22" rx="3" fill="#444c56" stroke="#768390"/><rect x="586" y="286" width="76" height="22" rx="3" fill="#444c56" stroke="#768390"/><rect x="666" y="286" width="76" height="22" rx="3" fill="#444c56" stroke="#768390"/><rect x="264" y="284" width="400" height="26" rx="13" fill="#1c2128"/><rect x="264" y="284" width="400" height="26" rx="13" fill="#768390" fill-opacity=".17" stroke="#768390"/><text x="464" y="301.5" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">바닥: CloudFormation / CDK = 인프라를 코드로 정의</text></svg>

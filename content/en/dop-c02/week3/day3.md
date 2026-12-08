@@ -75,7 +75,7 @@ When `kms:Decrypt` is needed: when a SecureString parameter is encrypted with a 
 
 Rotation is the process of periodically replacing a secret's value with a new one. For this process to be safe, there must be no conflict between "systems using the old value" and "generating the new value."
 
-![The four rotation steps and how the AWSPENDING, AWSCURRENT and AWSPREVIOUS labels move](/diagrams/dop-c02-w3-rotation-label-moves.svg)
+![The four rotation steps and how the AWSPENDING, AWSCURRENT and AWSPREVIOUS labels move](/diagrams/en/dop-c02-w3-rotation-label-moves.svg)
 
 **The 4 steps of Single User Rotation:**
 ```

@@ -141,7 +141,7 @@ The `AWSConfigRemediation-*` family in particular ties directly into automatical
 
 If the EventBridge we saw yesterday detects "what happened," SSM Automation executes "so what will we do about it." Connecting these two is the core pattern of automated incident response.
 
-![Flow from a GuardDuty finding through an EventBridge rule to automatic isolation and human-approved termination](/diagrams/dop-c02-w12-detect-to-automation.svg)
+![Flow from a GuardDuty finding through an EventBridge rule to automatic isolation and human-approved termination](/diagrams/en/dop-c02-w12-detect-to-automation.svg)
 
 ```json
 // EventBridge Rule: GuardDuty high-severity detection

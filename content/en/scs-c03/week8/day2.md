@@ -261,7 +261,7 @@ Central configuration is **managed from the delegated administrator's home Regio
 
 The most important concept in Security Hub is **ASFF (AWS Security Finding Format)**. Whether the source is GuardDuty, Inspector, or a third party, every finding comes in normalized into this JSON schema. Thanks to this, operators can search, filter, and route with *a single field system* without memorizing per-source formats.
 
-![GuardDuty, Inspector, Macie, and Config each send findings in their own shape, which Security Hub normalizes into one ASFF schema, then forwards into EventBridge to trigger automation](/diagrams/scs-c03-w8-asff-aggregation.svg)
+![GuardDuty, Inspector, Macie, and Config each send findings in their own shape, which Security Hub normalizes into one ASFF schema, then forwards into EventBridge to trigger automation](/diagrams/en/scs-c03-w8-asff-aggregation.svg)
 
 The key fields of ASFF:
 

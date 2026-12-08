@@ -94,7 +94,7 @@ ruleset = """Rules = [ ColumnValues "amount" >= 0, IsComplete "order_id" ]"""
 
 After a Data Quality Job runs, it produces a **quality score (the ratio of rules that passed)** and per-rule pass/fail details. You can send these results to CloudWatch/EventBridge to set up alerts, or build a branch in Step Functions such as "stop the pipeline if the score is below the threshold." The key is to make quality an **observable metric**.
 
-![Rows that pass the DQDL rules continue to the target table; rows that fail are routed to a quarantine location instead of being loaded](/diagrams/dea-c01-w4-dq-gate-quarantine.svg)
+![Rows that pass the DQDL rules continue to the target table; rows that fail are routed to a quarantine location instead of being loaded](/diagrams/en/dea-c01-w4-dq-gate-quarantine.svg)
 
 > 🎯 **Scenario**: Daily sales data must have its quality validated automatically before being loaded into an analytics table. Architecture: (1) Insert an EvaluateDataQuality node into the Glue ETL pipeline → (2) Define rules in DQDL such as `amount >= 0`, `IsComplete "order_id"`, and `RowCount between ...` → (3) Load only passing data into the analytics table and branch failed rows to a quarantine bucket → (4) Send the quality score to CloudWatch and send an SNS alert if it is below the threshold → (5) Trigger an operations workflow through EventBridge on failure. Bad data is blocked before it reaches the dashboard.
 
@@ -117,7 +117,7 @@ In the main text we saw only BACKWARD, FORWARD, and FULL, but there are actually
 - **When `_ALL` is needed**: If you replay a stream from a past point, records from several versions back come in mixed together. BACKWARD, which compares only the previous version, does not guarantee compatibility between v1 and v3. For long-retention streams or topics that are reprocessed often, the `_ALL` family is the right fit.
 - **NONE and DISABLED are opposites.** NONE accepts any version without checking, while DISABLED locks the schema so no new versions can be added to it.
 
-![BACKWARD lets a consumer on the new schema read old data so consumers upgrade first; FORWARD lets a consumer on the old schema read new data so producers upgrade first](/diagrams/dea-c01-w4-compat-backward-forward.svg)
+![BACKWARD lets a consumer on the new schema read old data so consumers upgrade first; FORWARD lets a consumer on the old schema read new data so producers upgrade first](/diagrams/en/dea-c01-w4-compat-backward-forward.svg)
 
 Assume an Avro schema consists of name (required), email (required), and phone number (optional).
 

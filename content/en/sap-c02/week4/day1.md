@@ -58,7 +58,7 @@ For Outposts to function normally, Service Link must remain connected at all tim
 
 > ⚠️ **Pitfall**: It is incorrect to think "Outposts operates independently even when disconnected." **AWS does not officially support Outposts Disconnected Mode**. When Service Link is disconnected, existing instances continue to run, but most management tasks—new resource creation, IAM authentication, snapshots—become impossible. This is the key difference between Outposts and competing services (e.g., Azure Stack Hub's supported Disconnected Mode).
 
-![Outposts must stay connected to its Region over the encrypted Service Link, while the Local Gateway talks to the on-prem LAN without going through the Region](/diagrams/sap-c02-w4-outposts-service-link.svg)
+![Outposts must stay connected to its Region over the encrypted Service Link, while the Local Gateway talks to the on-prem LAN without going through the Region](/diagrams/en/sap-c02-w4-outposts-service-link.svg)
 
 ## Local Zones: AWS Edge at the Metropolitan Level
 
@@ -117,7 +117,7 @@ Typically, data from a 5G device travels: base station → 5G core network (cent
 | Hardware Management | AWS (customer responsible for facility security) | Fully AWS | AWS + telecom operator |
 | Cost Model | Rack/server lease + EC2 hourly | Standard EC2 rate + premium | Standard EC2 rate + premium |
 
-![Where each service puts AWS relative to the Region: Outposts in the customer's data center, Local Zones in a metro facility, Wavelength in a telecom 5G facility](/diagrams/sap-c02-w4-outposts-localzone-wavelength.svg)
+![Where each service puts AWS relative to the Region: Outposts in the customer's data center, Local Zones in a metro facility, Wavelength in a telecom 5G facility](/diagrams/en/sap-c02-w4-outposts-localzone-wavelength.svg)
 
 ## Comparison with GCP and Azure
 

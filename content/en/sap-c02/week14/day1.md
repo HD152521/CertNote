@@ -25,7 +25,7 @@ The 2021 AWS DR whitepaper organizes DR into four tiers. The essence is simple: 
 | **Warm Standby** | Minutes–30 min | Seconds–minutes | ★★★ | Scaled-down full stack always running | Mission-critical |
 | **Multi-Site Active-Active** | 0–seconds | 0–seconds | ★★★★ | 100%, both process traffic | Finance, payments, gaming |
 
-![A spectrum of how much the DR region normally keeps running — Backup & Restore is 0% and cheapest with the longest RTO, Multi-Site Active-Active is 100% with RTO near zero but nearly 2x the cost](/diagrams/sap-c02-w14-dr-strategies-spectrum.svg)
+![A spectrum of how much the DR region normally keeps running — Backup & Restore is 0% and cheapest with the longest RTO, Multi-Site Active-Active is 100% with RTO near zero but nearly 2x the cost](/diagrams/en/sap-c02-w14-dr-strategies-spectrum.svg)
 
 > 🔍 **Deeper Dive**: Don't memorize the four—understand this one sentence: **"capacity and RTO are inversely proportional; capacity and cost are proportional."** Backup & Restore keeps 0% compute in DR region, cheapest but RTO longest (infrastructure built from scratch). Multi-Site runs 100%, cost nearly 2x but RTO approaches 0 (traffic already flowing). The critical difference between Pilot Light and Warm Standby is **"whether app servers run"**—Pilot Light keeps only DB hot, apps cold (AMI prepared); Warm Standby keeps a reduced app stack always up. Warm Standby only "scales out," but Pilot Light must "start apps," yielding longer RTO.
 
@@ -57,7 +57,7 @@ DR strategy RPO ultimately depends on **data replication method**. Replication m
 
 The key is **distance**. us-east-1 (Virginia) and us-west-2 (Oregon) are ~4,000km apart; light round-trip through fiber takes physically ~40ms alone. Sync replication across regions adds this 40ms to every write, collapsing throughput. Therefore **sync replication is only practical across AZs (few km, 1-2ms latency); cross-region is almost always async**.
 
-![Synchronous replication returns success to the client only after the replica acks, giving RPO zero but adding the round trip to every write; asynchronous returns success immediately and replicates later, so the unreplicated tail is lost if the primary dies first](/diagrams/sap-c02-w14-sync-vs-async-replication.svg)
+![Synchronous replication returns success to the client only after the replica acks, giving RPO zero but adding the round trip to every write; asynchronous returns success immediately and replicates later, so the unreplicated tail is lost if the primary dies first](/diagrams/en/sap-c02-w14-sync-vs-async-replication.svg)
 
 > 💡 **Related Theory**: This is the physical root of CAP Theorem and PACELC trade-offs. CAP says "during partition (P), choose Consistency (C) or Availability (A)." PACELC goes further: "even without partition (Else), choose between Latency (L) and Consistency (C)." Cross-region sync replication chooses strong Consistency (C), tolerating Latency (L). Async trades latency for Consistency (eventual). Aurora uses cross-region async (storage-level) and within-region sync specifically because of this latency-consistency balance. In exams, "cross-region RPO 0" is nearly impossible or hides massive latency cost.
 

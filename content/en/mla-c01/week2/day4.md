@@ -31,7 +31,7 @@ WHERE year = '2026' AND month = '06' AND day = '25'
 GROUP BY customer_id;
 ```
 
-![With WHERE day='25', the day=01 and day=24 partition folders are never read at all, and only the day=25 folder is scanned](/diagrams/mla-c01-w2-partition-pruning.svg)
+![With WHERE day='25', the day=01 and day=24 partition folders are never read at all, and only the day=25 folder is scanned](/diagrams/en/mla-c01-w2-partition-pruning.svg)
 
 **Criteria for choosing a partition key** — choose wrong and the effect is zero.
 

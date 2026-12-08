@@ -90,7 +90,7 @@ aws cloudwatch put-metric-alarm \
 
 The evaluation rule is **"M out of N"**. This config says "if 2 out of the last 3 evaluation periods (`evaluation-periods 3`) exceed threshold 10, ALARM." Why so complex? **To filter out single-spike noise**. Set `datapoints-to-alarm` to 1 and every bounce fires it—alarm fatigue. Set to 3 of 3 and "sustained abnormal" is all you catch. For metrics needing fast response, keep N small; for metrics needing noise reduction, increase M/N ratio. This is **sensitivity vs. specificity trade-off dialed in**.
 
-![Once at least Datapoints-to-Alarm (M) of the N evaluation-period datapoints are breaching, the alarm moves to ALARM; Treat Missing Data decides what an un-reported gap counts as](/diagrams/dop-c02-w10-alarm-evaluation.svg)
+![Once at least Datapoints-to-Alarm (M) of the N evaluation-period datapoints are breaching, the alarm moves to ALARM; Treat Missing Data decides what an un-reported gap counts as](/diagrams/en/dop-c02-w10-alarm-evaluation.svg)
 
 `treat-missing-data` is more subtle. How do you interpret periods with zero data points?
 
@@ -120,7 +120,7 @@ Now you only wake someone when "5xx is high AND (latency OR throughput is bad)."
 
 > 🔍 **Deeper**: Composite Alarm provides **Boolean algebra over alarm states** to express "symptom correlation." A single metric is just one symptom; real incidents are specific patterns of multiple symptoms. This is part of the path to **symptom-based alerting** maturity — what Google SRE emphasizes: "alert on user-facing symptoms, not root causes." By defining "5xx AND elevated latency = user actually impacted" with Composite, you cut the noise of cause-based alerting that wakes you for every internal component hiccup. AND reduces false positives; OR encompasses multiple failure paths as one incident.
 
-![A composite alarm combines child alarms with a boolean rule such as High5xx AND (HighLatency OR LowThroughput) and only the composite sends the notification](/diagrams/dop-c02-w10-composite-alarm.svg)
+![A composite alarm combines child alarms with a boolean rule such as High5xx AND (HighLatency OR LowThroughput) and only the composite sends the notification](/diagrams/en/dop-c02-w10-composite-alarm.svg)
 
 ## Anomaly Detection and Metric Math — Learn Thresholds and Derive Metrics
 

@@ -40,7 +40,7 @@ Read
  ⑦ The service decrypts the data with that key
 ```
 
-![Envelope encryption write and read flow from KMS data key generation to decryption](/diagrams/dea-c01-w9-envelope-encryption.svg)
+![Envelope encryption write and read flow from KMS data key generation to decryption](/diagrams/en/dea-c01-w9-envelope-encryption.svg)
 
 - The KMS key itself never leaves KMS. Only data keys travel in and out.
 - Large data is encrypted with the data key on the service side, so there is no latency or cost from sending the whole dataset to KMS.

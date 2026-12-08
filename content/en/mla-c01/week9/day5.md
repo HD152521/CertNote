@@ -168,7 +168,7 @@ Encryption    One CMK for volume and artifact at-rest + node-to-node in-transit
 Cost     Spot + checkpoints / inference per traffic pattern / tags and idle auto shutdown
 ```
 
-![In one training request the four axes of permissions, network, encryption and cost appear as parameters such as RoleArn, VpcConfig, KmsKeyId and EnableManagedSpotTraining.](/diagrams/mla-c01-w9-axes-to-parameters.svg)
+![In one training request the four axes of permissions, network, encryption and cost appear as parameters such as RoleArn, VpcConfig, KmsKeyId and EnableManagedSpotTraining.](/diagrams/en/mla-c01-w9-axes-to-parameters.svg)
 
 When you translate this into a single training job request, all four axes show up as parameters.
 

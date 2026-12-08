@@ -64,7 +64,7 @@ Root
 └── Sandbox OU (personal experimentation)
 ```
 
-![Recommended OU hierarchy with Security, Infrastructure, Workloads and Sandbox OUs and their accounts](/diagrams/dop-c02-w1-ou-structure.svg)
+![Recommended OU hierarchy with Security, Infrastructure, Workloads and Sandbox OUs and their accounts](/diagrams/en/dop-c02-w1-ou-structure.svg)
 
 This structure is the AWS-recommended best practice. When the exam presents a "which account should this go in" scenario, answer with this pattern as the baseline.
 
@@ -222,7 +222,7 @@ Cross-account access is possible even without AssumeRole. However, only some ser
 
 Some resources — VPCs, Subnets, Transit Gateways, License Manager — can be shared with other accounts via RAM. On the exam it frequently appears in "share a Transit Gateway across multiple accounts" scenarios.
 
-![The three cross-account patterns: STS AssumeRole, resource-based policy and RAM sharing](/diagrams/dop-c02-w1-cross-account-patterns.svg)
+![The three cross-account patterns: STS AssumeRole, resource-based policy and RAM sharing](/diagrams/en/dop-c02-w1-cross-account-patterns.svg)
 
 ## CloudTrail Organization Trail — All Account Auditing in One Place
 

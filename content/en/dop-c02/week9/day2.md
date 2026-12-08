@@ -38,7 +38,7 @@ The standard Documents that State Manager commonly uses come down to a few.
 | `AWS-GatherSoftwareInventory` | Enable Inventory collection |
 | `AWS-UpdateSSMAgent` | Automatic updates of the agent itself |
 
-![An association binds a document, targets and a schedule, re-applies it to instances to undo drift and reports results to compliance](/diagrams/dop-c02-w9-state-manager-loop.svg)
+![An association binds a document, targets and a schedule, re-applies it to instances to undo drift and reports results to compliance](/diagrams/en/dop-c02-w9-state-manager-loop.svg)
 
 ## Inventory — Collecting the Fleet's Software Landscape
 
@@ -72,6 +72,8 @@ You upload it with `aws ssm put-inventory --instance-id i-... --items file://cus
 > The true value of Inventory shows in the speed of vulnerability response. During the 2021 Log4Shell (Log4j remote code execution) crisis, organizations that could answer "which instances in our fleet have a vulnerable Log4j version installed?" within minutes and organizations that spent days investigating manually differed in their response speed. If Inventory had already collected application and library information and loaded it into S3, a single line of Athena SQL, which we will see in the next section, would immediately pick out the affected instances. Inventory is boring data in peacetime but a lifeline during an incident.
 
 ## Resource Data Sync — Inventory as a Data Lake
+
+![](/diagrams/en/dop-c02-w9-inventory-data-sync.svg)
 
 The collected Inventory accumulates inside SSM in each region. However, the SSM console's inventory view supports only simple lookups and is weak at complex queries or multi-region unified analysis. That is where **Resource Data Sync** comes in. If you continuously sync the whole fleet's inventory to an S3 bucket, you can query the JSON accumulated in S3 with SQL through Athena.
 

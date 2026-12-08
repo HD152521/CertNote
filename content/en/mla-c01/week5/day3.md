@@ -198,7 +198,7 @@ Training job
    └──────────────┘  ← cost saved for the remaining training time
 ```
 
-![Tensors saved to S3 let Debugger rules detect violations and trigger StopTraining or an alert, while system metrics lead to a Profiler report.](/diagrams/mla-c01-w5-debugger-rule-stop.svg)
+![Tensors saved to S3 let Debugger rules detect violations and trigger StopTraining or an alert, while system metrics lead to a Profiler report.](/diagrams/en/mla-c01-w5-debugger-rule-stop.svg)
 
 - If you attach only a rule and no action, this loop runs **broken** — reports pile up while money keeps flowing out.
 - Conversely, if you attach an action too aggressively, training is cut even in a normal loss-stall interval (plateau). Look at the rule threshold and the minimum number of training steps together.

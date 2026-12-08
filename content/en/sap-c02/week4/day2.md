@@ -72,7 +72,7 @@ The decisive difference between FSx File Gateway and S3 File Gateway: **Active D
 
 Volume Gateway provides block storage volumes to on-premises servers via iSCSI (Internet Small Computer Systems Interface) protocol. Servers can format these volumes like regular disks and mount file systems on them.
 
-![Cached mode keeps S3 as the primary store with a local cache; Stored mode keeps all data locally with asynchronous backup to S3](/diagrams/sap-c02-w4-volume-gateway-cached-vs-stored.svg)
+![Cached mode keeps S3 as the primary store with a local cache; Stored mode keeps all data locally with asynchronous backup to S3](/diagrams/en/sap-c02-w4-volume-gateway-cached-vs-stored.svg)
 
 > 💡 **Related Theory**: iSCSI (RFC 7143) is a protocol for transmitting SCSI commands over TCP/IP networks. Just as physical disks are written via SCSI commands, remote storage is accessed via iSCSI. An Initiator (client, on-premises server) sends SCSI commands to a Target (server, Storage Gateway), which processes block I/O and returns results. Thanks to this abstraction, the operating system treats iSCSI volumes identically to local disks.
 
@@ -137,7 +137,7 @@ Clarifying the differences between these three often-confused services.
 
 > 💡 **Related Theory**: DataSync is an agent-based service executing transfer tasks (Task). The agent scans the source (on-premises NFS/SMB), calculates differences with the destination (S3, EFS, FSx), and transfers only changed files. Through parallel transfer and network acceleration, it achieves approximately 30% higher effective throughput on 1Gbps DX environments. If Storage Gateway is "always-on mount," DataSync is "efficient batch transfer." The typical pattern is to stop the DataSync agent after migration completion and maintain only Storage Gateway.
 
-![Storage Gateway (always-on hybrid access), DataSync (scheduled or one-time sync) and Transfer Family (partner SFTP endpoints) compared by purpose, protocols and use](/diagrams/sap-c02-w4-gateway-datasync-transfer.svg)
+![Storage Gateway (always-on hybrid access), DataSync (scheduled or one-time sync) and Transfer Family (partner SFTP endpoints) compared by purpose, protocols and use](/diagrams/en/sap-c02-w4-gateway-datasync-transfer.svg)
 
 ## Comparison with Other Clouds
 

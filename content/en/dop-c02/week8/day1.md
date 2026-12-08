@@ -12,7 +12,7 @@ In software engineering, coupling (how dependent two modules are on each other) 
 
 **Cross-Stack** is loose coupling between independent Stacks. When a network Stack publishes a value via `Outputs.Export.Name` and an app Stack receives it with `!ImportValue Network-VpcId`, the two Stacks have completely independent lifecycles so they can be deployed, updated, and deleted separately. But the "contract" exchanging values gets bound in Export name as a global namespace, which becomes the starting point for the pitfall we'll see next.
 
-![A Nested Stack has the parent own the child's lifecycle via TemplateURL, tightly coupling them; a Cross-Stack pair is two independent stacks connected only by an Export/ImportValue name contract](/diagrams/dop-c02-w8-nested-vs-crossstack.svg)
+![A Nested Stack has the parent own the child's lifecycle via TemplateURL, tightly coupling them; a Cross-Stack pair is two independent stacks connected only by an Export/ImportValue name contract](/diagrams/en/dop-c02-w8-nested-vs-crossstack.svg)
 
 > 💡 **Related Theory**: The coupling-cohesion principle was formalized in Edward Yourdon and Larry Constantine's 1979 book *Structured Design*, and later evolved into Robert Martin's SOLID principles (especially Single Responsibility and Interface Segregation). The choice between Nested vs Cross-Stack in CloudFormation is essentially the same tradeoff. Nested bundles things in one transaction gaining consistency but can't isolate change impact. Cross-Stack gains isolation but must manage the explicit contract of Export names. Kubernetes's Helm umbrella chart (Nested) and Helm dependencies + separate releases (Cross) sit on exactly the same axis.
 
@@ -46,7 +46,7 @@ In this locked state, if you need to update the network Stack to change the Expo
 
 > 📚 **Case Study**: AWS's own documentation (Best Practices) even recommends switching to **SSM Parameter Store** when Stack count grows, instead of Export/ImportValue. Parameter Store has no locking so it's freely changeable, and when using dynamic references `'{{resolve:ssm:/network/vpc-id:1}}'`, you can specify the version to control unintended change impact. The downside is dependent Stacks don't auto-update when changed (only at deploy time).
 
-![Once an app stack imports an export, the exporting stack is locked; changing the value takes three steps: remove the import, update the stack, add the import back](/diagrams/dop-c02-w8-export-in-use.svg)
+![Once an app stack imports an export, the exporting stack is locked; changing the value takes three steps: remove the import, update the stack, add the import back](/diagrams/en/dop-c02-w8-export-in-use.svg)
 
 ## Internal Workings of Dynamic References
 

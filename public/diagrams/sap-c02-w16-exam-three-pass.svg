@@ -1,32 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t2ks54 d2ks54">
-<title id="t2ks54">Three-pass exam strategy</title>
-<desc id="d2ks54">Pass 1: answer what you know and mark doubtful questions for review at once. Pass 2: work through the marked questions, eliminating options down to two. Pass 3: fill any blanks and change an answer only with clear grounds.</desc>
-<defs>
-<marker id="a2ks54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="g2ks54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-<marker id="o2ks54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.ln{stroke-width:1.8;fill:none}
-</style>
-<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
-<rect class="box" x="20" y="40" width="210" height="80" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="125" y="67.5" text-anchor="middle">Pass 1</text>
-<text class="m" x="125" y="84.5" text-anchor="middle">answer what you know</text>
-<text class="m" x="125" y="101.5" text-anchor="middle">mark doubtful for review</text>
-<rect class="box" x="275" y="40" width="210" height="80" rx="6" stroke="#f0a35e"/>
-<text class="t" x="380" y="67.5" text-anchor="middle">Pass 2</text>
-<text class="m" x="380" y="84.5" text-anchor="middle">marked questions</text>
-<text class="m" x="380" y="101.5" text-anchor="middle">eliminate down to two</text>
-<rect class="box" x="530" y="40" width="210" height="80" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="635" y="67.5" text-anchor="middle">Pass 3</text>
-<text class="m" x="635" y="84.5" text-anchor="middle">fill any blanks</text>
-<text class="m" x="635" y="101.5" text-anchor="middle">change only with clear grounds</text>
-<path class="ln" d="M230 80 L273 80" stroke="#6cb6ff" marker-end="url(#a2ks54)"/>
-<path class="ln" d="M485 80 L528 80" stroke="#6cb6ff" marker-end="url(#a2ks54)"/>
-<text class="m" x="380" y="164" text-anchor="middle">do not burn time on a doubtful question in pass 1</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 308" width="760" height="308" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">시험 당일 3번 훑기 전략</title><desc id="d">1차는 아는 문제만 답하고 표시, 2차는 표시한 문제를 소거법으로 좁히고, 3차는 빈칸을 채우며 근거가 있을 때만 답을 바꾼다</desc>
+<rect x="1" y="1" width="758" height="306" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M126 116H634" fill="none" stroke="#444c56" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M612 116L683 116" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M690 116L680.3 110.7L680.3 121.3z" fill="#57ab5a"/><circle cx="126" cy="116" r="58" fill="#22272e" stroke="#57ab5a" stroke-width="4"/><circle cx="80" cy="74" r="11" fill="#57ab5a"/><text x="80" y="78.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">1</text><circle cx="380" cy="116" r="58" fill="#22272e" stroke="#e0823d" stroke-width="4"/><circle cx="334" cy="74" r="11" fill="#e0823d"/><text x="334" y="78.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">2</text><circle cx="634" cy="116" r="58" fill="#22272e" stroke="#539bf5" stroke-width="4"/><circle cx="588" cy="74" r="11" fill="#539bf5"/><text x="588" y="78.5" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">3</text><g transform="translate(118 114) scale(1.3)"><path d="M-15 -20h20l10 10v30h-30z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 -4h16M-8 4h16M-8 12h10" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(146 98) scale(1.1)"><path d="M-9 0l6 7l12-14" fill="none" stroke="#57ab5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(148 138)"><path d="M-8 14v-28h18l-5 7l5 7h-18" fill="#e0823d" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="358" y="81" width="44" height="13" rx="4" fill="#444c56"/><path d="M352 88h56" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="358" y="99" width="44" height="13" rx="4" fill="#444c56"/><path d="M352 106h56" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="358" y="117" width="44" height="13" rx="4" fill="#e0823d"/><rect x="358" y="135" width="44" height="13" rx="4" fill="#e0823d"/><g transform="translate(626 116) scale(1.3)"><path d="M-15 -20h20l10 10v30h-30z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 -4h16M-8 4h16M-8 12h10" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(652 118)"><path d="M-8 16l3-10l18-20l7 7l-18 20z" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="126" y="204" fill="#57ab5a" font-size="15" font-weight="800" text-anchor="middle">1차: 아는 것부터</text><text x="126" y="228" fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">바로 답할 수 있는 것만</text><text x="126" y="247" fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">망설여지면 즉시 표시</text><text x="380" y="204" fill="#e0823d" font-size="15" font-weight="800" text-anchor="middle">2차: 표시한 문제</text><text x="380" y="228" fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">틀린 보기를 지워</text><text x="380" y="247" fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">2개까지 좁히기</text><text x="634" y="204" fill="#539bf5" font-size="15" font-weight="800" text-anchor="middle">3차: 마무리</text><text x="634" y="228" fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">빈칸을 모두 채우고</text><text x="634" y="247" fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">답 변경은 확실한 근거만</text><g transform="translate(190 282) scale(0.9)"><circle cx="0" cy="0" r="16" fill="#2d333b" stroke="#e0823d" stroke-width="2.5"/><path d="M0 -9v9l7 5" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="400" y="287" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">1차에서 한 문제에 시간을 태우지 않는다</text>
 </svg>

@@ -36,7 +36,7 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 4. **CodeGuru Reviewer/Security/Profiler**: three tools with different timing and targets. Reviewer/Security work at the PR, Profiler at runtime
 5. **AWS Signer**: only Lambda's Enforce mode actually blocks unverified code. For containers, Notary v2
 
-![GitHub Actions OIDC flow that obtains temporary credentials without long-lived keys](/diagrams/dop-c02-w2-github-oidc-flow.svg)
+![GitHub Actions OIDC flow that obtains temporary credentials without long-lived keys](/diagrams/en/dop-c02-w2-github-oidc-flow.svg)
 
 ### Comparison Table of Easily Confused Items
 

@@ -143,7 +143,7 @@ We'll grasp only the flow, without equations.
 - If people review every prediction, automation is pointless. The actual design is **deciding the conditions for which cases get sent to people**.
 - There are two representative conditions: cases where the model's **confidence is below the threshold**, and a **randomly drawn sample** for quality checks.
 
-![Predictions the model is confident about are processed automatically, while low-confidence predictions and a random sample for quality checks are sent to human review](/diagrams/aif-c01-w2-hitl-routing.svg)
+![Predictions the model is confident about are processed automatically, while low-confidence predictions and a random sample for quality checks are sent to human review](/diagrams/en/aif-c01-w2-hitl-routing.svg)
 
 As a hypothetical example, a model that reads items from loan documents processes 10,000 per day. The 9,200 cases with confidence of 90% or higher pass straight through, and only the 800 cases (8%) below that are sent to a staff member. The staff member looks at just 8% of the total while still filtering out the cases most likely to be wrong. Blurry scans and hard-to-read handwriting mostly end up in these 800.
 

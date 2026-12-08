@@ -17,7 +17,7 @@ Event source ──▶ [Event Bus] ──▶ [Rule: event pattern match] ──�
 - **Rule**: Two ways to match events — **event pattern** based (when an event of a particular shape arrives) or **schedule** based (cron/rate, triggering periodic checks and key rotation).
 - **Target**: What gets invoked on a match. Up to 5 per rule. Lambda, SNS, SQS, Step Functions, SSM Automation/Run Command, Kinesis, API Destinations (external HTTP), a Bus in another account/Region, and so on.
 
-![Events from sources such as GuardDuty, Security Hub, and Config flow into the Event Bus, where a Rule matches by pattern or schedule and dispatches to up to 5 Targets](/diagrams/scs-c03-w8-eventbridge-bus-rule-target.svg)
+![Events from sources such as GuardDuty, Security Hub, and Config flow into the Event Bus, where a Rule matches by pattern or schedule and dispatches to up to 5 Targets](/diagrams/en/scs-c03-w8-eventbridge-bus-rule-target.svg)
 
 EventBridge is an implementation of the *content-based router* pattern of EDA (Event-Driven Architecture). It inspects the content of an event to decide its destination. In a security context, this means "distributing a detection signal to the appropriate response handler according to its meaning" — that is, the orchestration layer of SOAR. CloudWatch Events is the predecessor of EventBridge, and in security exams the two are effectively treated as the same concept (EventBridge being a superset).
 
@@ -442,7 +442,7 @@ Security Lake's **rollup Region** concept is easily confused with Security Hub's
 
 Security Lake can accept a **custom source** so that in-house logs or on-premises data can also be ingested as OCSF. A misunderstanding arises here — Security Lake does *not automatically convert* them; the ingesting side must **produce the data in OCSF format and then load it**. The statement "if you put on-premises firewall logs into Security Lake, they are normalized automatically" is wrong. Only AWS-native sources are normalized automatically, and beyond those the conversion responsibility lies with the consumer side.
 
-![Logs from many sources are normalized into OCSF Parquet in Security Lake and consumed through query access (Lake Formation) or data access (S3 and SQS)](/diagrams/scs-c03-w8-security-lake-subscribers.svg)
+![Logs from many sources are normalized into OCSF Parquet in Security Lake and consumed through query access (Lake Formation) or data access (S3 and SQS)](/diagrams/en/scs-c03-w8-security-lake-subscribers.svg)
 
 ## Distinguishing Three Ways of "Automatically Doing Something"
 

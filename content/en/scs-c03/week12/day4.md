@@ -45,7 +45,7 @@ Read the question (last sentence → body → options)
                               Spending more than 2 minutes here is a loss
 ```
 
-![Exam strategy that sorts questions into three buckets, A, B and C.](/diagrams/scs-c03-w12-three-buckets.svg)
+![Exam strategy that sorts questions into three buckets, A, B and C.](/diagrams/en/scs-c03-w12-three-buckets.svg)
 
 You only need to keep two rules. **① Always fill in an answer, whichever bucket** (there is no penalty for wrong answers). **② Rather than spend 4 minutes on [C], it is better to solve four more [A] questions more accurately.**
 

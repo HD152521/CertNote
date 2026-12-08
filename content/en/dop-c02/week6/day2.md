@@ -52,7 +52,7 @@ CodeBuild → imagedefinitions.json → Pipeline ECS Action
 - Multiple containers can be updated at once
 - The CodePipeline ECS Action reads this file, replaces the image URI in the Task Definition, automatically registers a new revision, and updates the Service
 
-![For a service with desired count 4, how minimumHealthyPercent and maximumPercent decide whether new tasks start first or old tasks stop first during a rolling update](/diagrams/dop-c02-w6-ecs-rolling-percent.svg)
+![For a service with desired count 4, how minimumHealthyPercent and maximumPercent decide whether new tasks start first or old tasks stop first during a rolling update](/diagrams/en/dop-c02-w6-ecs-rolling-percent.svg)
 
 ### Blue/Green Deployment (CodeDeploy ECS Provider)
 
@@ -452,7 +452,7 @@ Stage: Deploy-Prod
   └── onSuccess: PostDeploy Health Check (5 minutes)
 ```
 
-![CodePipeline and ECS deployment flow through Source, Build, Test, Deploy-Staging, Approve and Deploy-Prod](/diagrams/dop-c02-w6-pipeline-ecs-architecture.svg)
+![CodePipeline and ECS deployment flow through Source, Build, Test, Deploy-Staging, Approve and Deploy-Prod](/diagrams/en/dop-c02-w6-pipeline-ecs-architecture.svg)
 
 > 🎯 **Scenario**: An e-commerce company runs its payment service on ECS Fargate. Requirements: (1) prod deployment must be zero-downtime, (2) automatic scaling during traffic surges, (3) use Spot to optimize cost, (4) no loss of payment transactions when Spot capacity is reclaimed. Design: Blue/Green deployment (ECS CodeDeploy Action) for zero-downtime. A Capacity Provider Strategy of base=2 On-Demand + Spot at weight 4:1. When a Fargate Spot reclaim SIGTERM is received, reject new payment requests (HTTP 503) + finish in-flight transactions and then exit (within 25 seconds). DB transactions are automatically rolled back on Spot reclaim thanks to Aurora's ACID guarantee.
 

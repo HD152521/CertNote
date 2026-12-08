@@ -34,7 +34,7 @@ ELT (Extract → Load → Transform)
 
 Traditional ETL finished transformations in advance on a separate server, then loaded only clean data into the warehouse — because warehouse storage and compute were expensive. But with the cloud came cheap storage like S3 and powerful query engines like Redshift and Athena, and the flow changed. **Load all the raw data first (L), then transform it inside the destination when needed (T)** — ELT became commonplace.
 
-![ETL transforms in a separate engine before loading; ELT loads raw data first and transforms inside the target](/diagrams/dea-c01-w1-etl-vs-elt.svg)
+![ETL transforms in a separate engine before loading; ELT loads raw data first and transforms inside the target](/diagrams/en/dea-c01-w1-etl-vs-elt.svg)
 
 A typical pipeline on AWS looks like this.
 

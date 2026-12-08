@@ -38,7 +38,7 @@ One EKS cluster can attach multiple node group types mixed. Three varieties exis
 
 > 🔍 **Deeper Dive**: EKS Optimized AMI splits two ways: **Amazon Linux 2023 (AL2023)** based and **Bottlerocket** based. Bottlerocket is AWS' minimal container-only OS—no SSH, read-only root filesystem, updates atomic image-wise (A/B partitions). Inspired by ChromeOS and CoreOS, this philosophy views container hosts as "container-only appliances," not "general servers," with a tiny attack surface. Finance and healthcare increasingly adopt it as security regulations tighten.
 
-![What AWS manages and what you manage in managed node groups, self-managed node groups and Fargate profiles](/diagrams/sap-c02-w7-eks-nodegroup-responsibility.svg)
+![What AWS manages and what you manage in managed node groups, self-managed node groups and Fargate profiles](/diagrams/en/sap-c02-w7-eks-nodegroup-responsibility.svg)
 
 ## IRSA — Refined Temporary Credentials Layered on OIDC
 
@@ -61,7 +61,7 @@ IRSA's operation is one sentence: **OIDC + STS AssumeRoleWithWebIdentity**.
 
 Key: step 4's ServiceAccount annotation and step 6's **AssumeRoleWithWebIdentity** API. This API exchanges OAuth 2.0 OIDC tokens for IAM temporary credentials—a standard flow also used in GitHub Actions OIDC auth and GCP Workload Identity Federation. AWS typically sets token TTL to 1 hour, with SDK auto-refresh.
 
-![The EKS cluster's OIDC provider is registered in IAM, a Role's trust policy matches the ServiceAccount token's subject, and the Pod uses that token to call STS AssumeRoleWithWebIdentity for temporary credentials](/diagrams/sap-c02-w7-irsa-oidc-flow.svg)
+![The EKS cluster's OIDC provider is registered in IAM, a Role's trust policy matches the ServiceAccount token's subject, and the Pod uses that token to call STS AssumeRoleWithWebIdentity for temporary credentials](/diagrams/en/sap-c02-w7-irsa-oidc-flow.svg)
 
 ```yaml
 apiVersion: v1

@@ -8,7 +8,7 @@ On the SAP-C02 exam, KMS appears as architectural decisions: "which key type sho
 
 A common misconception is that "KMS encrypts my data." In fact KMS does **not** directly encrypt your large data (multi-GB S3 objects, EBS volumes). KMS's `Encrypt` API accepts only up to 4KB. So how does huge data get encrypted? The answer is **envelope encryption**.
 
-![Envelope encryption: KMS issues and decrypts the data key (DEK), while the data itself is encrypted and decrypted locally with the plaintext DEK](/diagrams/sap-c02-w11-envelope-encryption.svg)
+![Envelope encryption: KMS issues and decrypts the data key (DEK), while the data itself is encrypted and decrypted locally with the plaintext DEK](/diagrams/en/sap-c02-w11-envelope-encryption.svg)
 
 The flow is this. When encrypting data, you call `GenerateDataKey` on KMS, and KMS returns two things: (1) a **plaintext data key (plaintext DEK)**, the AES-256 key actually used to encrypt the data, and (2) an **encrypted data key (encrypted DEK)**, that DEK wrapped with your KMS master key (CMK). The application quickly encrypts the data locally with the plaintext DEK, then **discards the plaintext DEK from memory immediately**, and stores only the encrypted DEK next to the encrypted data.
 
@@ -66,7 +66,7 @@ This KMS model implements the **fail-safe defaults** principle of security theor
 
 Choosing **Grant vs modifying the Key Policy** comes down to "change frequency, granularity, and automation." A Key Policy has a 32KB size limit per key, modifying it requires `PutKeyPolicy` permission, and the change is left in the audit log. Writing hundreds of short-lived delegations into the Key Policy quickly exceeds the limit and becomes unmanageable. **Grants** are the mechanism for this: they can be created/revoked programmatically, narrowed to specific operations (`Encrypt` only, etc.), take effect immediately via a `GrantToken` (no policy propagation delay), and are revoked automatically with `RetireGrant` when the work is done. This is why AWS service integrations (EBS, RDS, Redshift, etc.) use Grants internally. On the exam, "a service uses the key temporarily and it is revoked immediately" and "fine-grained temporary delegation" are answered by Grants.
 
-![The three paths that allow KMS access: key policy naming the principal, key policy delegating to the account root plus an IAM Allow, or a grant; otherwise implicit deny](/diagrams/sap-c02-w11-kms-access-paths.svg)
+![The three paths that allow KMS access: key policy naming the principal, key policy delegating to the account root plus an IAM Allow, or a grant; otherwise implicit deny](/diagrams/en/sap-c02-w11-kms-access-paths.svg)
 
 ## Key Rotation - The Differences Among Automatic, Manual, and BYOK
 

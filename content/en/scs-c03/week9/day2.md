@@ -20,7 +20,7 @@ Output
   └─ Behavior Graph: Entities + Relationships
 ```
 
-![Detective builds a behavior graph from its input logs and answers three investigation questions.](/diagrams/scs-c03-w9-detective-graph.svg)
+![Detective builds a behavior graph from its input logs and answers three investigation questions.](/diagrams/en/scs-c03-w9-detective-graph.svg)
 
 - **Entity**: IAM users/roles, EC2 instances, IP addresses, AWS accounts, containers, user agents, S3 buckets, and so on — the "nodes" that become investigation targets.
 - **Relationship**: The "edges," such as "this role was assumed from this instance" or "this IP communicated with this instance."
@@ -154,7 +154,7 @@ GuardDuty (detect)  ──findings──▶  Security Hub (aggregate)
 
 This is the solution to the problem of *alert fatigue*. When a detection tool pours out hundreds of findings, analysts are paralyzed. Detective's finding groups bundle the many findings derived from a single attack campaign into one, reducing the "units to investigate" — the key mechanism for raising the signal-to-noise ratio of SOC operations.
 
-![Detective groups GuardDuty findings that share an entity such as a role or IP into one finding group, a single unit of investigation](/diagrams/scs-c03-w9-guardduty-detective-link.svg)
+![Detective groups GuardDuty findings that share an entity such as a role or IP into one finding group, a single unit of investigation](/diagrams/en/scs-c03-w9-guardduty-detective-link.svg)
 
 ## Multi-Account Investigation
 

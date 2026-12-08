@@ -8,7 +8,7 @@ The core concept of KMS is the **KMS key (formerly called the CMK, Customer Mast
 
 When designing a cryptographic system, "encrypt everything with a single key" is the worst structure. If that key leaks, everything collapses; rotating that key means re-encrypting all the data; and every principal that uses that key has the same permissions. That is why modern key management uses a **hierarchy**. A key in an upper layer protects only the keys in the layer below, and the actual data is encrypted by the key at the very bottom.
 
-![The KMS key hierarchy: the domain key wraps the KMS key, the KMS key wraps the data key, and the data key encrypts the actual data](/diagrams/scs-c03-w5-key-layers.svg)
+![The KMS key hierarchy: the domain key wraps the KMS key, the KMS key wraps the data key, and the data key encrypts the actual data](/diagrams/en/scs-c03-w5-key-layers.svg)
 
 ```
 [ AWS KMS key hierarchy ]
@@ -72,7 +72,7 @@ A multi-Region key's key ID starts with mrk-:
 
 > ⚠️ **Pitfall**: In the `Resource` of an IAM policy you can write **only the key ARN**; an alias ARN does not work as a resource. To control access by alias, you must use the `kms:ResourceAliases` (aliases attached to the key) or `kms:RequestAlias` (the alias used in the request) condition key. Also, an alias *can be changed to point to a different key at any time*, so alias-based control becomes a bypass route unless you also control the "permission to change the alias."
 
-![AWS owned, AWS managed and customer managed keys compared by creator, key policy control, cross-account sharing and cost](/diagrams/scs-c03-w5-kms-three-key-kinds.svg)
+![AWS owned, AWS managed and customer managed keys compared by creator, key policy control, cross-account sharing and cost](/diagrams/en/scs-c03-w5-kms-three-key-kinds.svg)
 
 ### Key State: Why Does It Suddenly Stop Working?
 
@@ -331,7 +331,7 @@ BYOK (`EXTERNAL`) has two frequently tested pitfalls. ① You **can set an expir
 
 With XKS (External Key Store), KMS does not perform cryptographic operations itself but forwards requests to the external key manager through the XKS proxy. The price of this structure is **availability coupling.** If the external HSM or proxy goes down, encryption and decryption fail for every AWS service that uses that key - S3 reads, EBS volume access, and even RDS startup stop together. Understanding the trade-off that you gain "ultimate control over the key" at the cost of "stepping outside AWS's availability SLA" is the judgment the exam wants. Choose XKS only when the regulatory wording contains an expression such as "keys must remain outside the cloud provider."
 
-![The four key material origins (AWS_KMS, EXTERNAL BYOK, AWS_CLOUDHSM, external key store) compared by where the material lives, who generates it and when to pick each](/diagrams/scs-c03-w5-key-material-origin.svg)
+![The four key material origins (AWS_KMS, EXTERNAL BYOK, AWS_CLOUDHSM, external key store) compared by where the material lives, who generates it and when to pick each](/diagrams/en/scs-c03-w5-key-material-origin.svg)
 
 ## Multi-Region Keys
 

@@ -86,7 +86,7 @@ Setting `min-size=0` scales to 0 instances when no traffic—cost becomes $0, bu
 
 Initial App Runner was internet-only isolated from VPC. Two features overcome this:
 
-![How App Runner connects to a VPC through a VPC Connector (outbound) and private ingress (inbound)](/diagrams/dop-c02-w6-app-runner-vpc.svg)
+![How App Runner connects to a VPC through a VPC Connector (outbound) and private ingress (inbound)](/diagrams/en/dop-c02-w6-app-runner-vpc.svg)
 
 **VPC Connector (Outbound)**:
 

@@ -88,7 +88,7 @@ User notified (account ID + login URL)
 
 Internally, Account Factory uses Service Catalog. "Creating a new account" is defined as a Service Catalog Product, and provisioning leads to the execution of a CloudFormation StackSet. So only users with Service Catalog permissions can create new accounts — this is the difference from calling `CreateAccount` directly in Organizations.
 
-![Account Factory flow: request, account creation and OU placement, baseline, guardrails, then Identity Center permission set mapping and notification](/diagrams/sap-c02-w2-account-factory-flow.svg)
+![Account Factory flow: request, account creation and OU placement, baseline, guardrails, then Identity Center permission set mapping and notification](/diagrams/en/sap-c02-w2-account-factory-flow.svg)
 
 ## AFT (Account Factory for Terraform)
 
@@ -190,7 +190,7 @@ The substance of "Control Tower builds it in 1 hour" is the wiring below. Once y
   Note: the reverse direction does not exist. Log Archive does not control other accounts.
 ```
 
-![Landing Zone wiring: policy flows down from Management, logs go to Log Archive and findings go to Audit](/diagrams/sap-c02-w2-landing-zone-log-flow.svg)
+![Landing Zone wiring: policy flows down from Management, logs go to Log Archive and findings go to Audit](/diagrams/en/sap-c02-w2-landing-zone-log-flow.svg)
 
 The key point is that this structure enforces **Separation of Duties** through the infrastructure. The party that produces logs (workload accounts), the party that stores logs (Log Archive), and the party that looks at logs and makes judgments (Audit) are in different accounts. Even if a workload account is compromised, that account's credentials cannot delete the S3 objects in Log Archive — a double defense of account boundary + Object Lock. It is the accounting principle "separate the person who records an entry from the person who approves it" (SOX 404) carried over into the cloud account structure.
 

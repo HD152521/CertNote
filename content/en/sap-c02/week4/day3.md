@@ -101,7 +101,7 @@ Is it file/object data transfer?
       └── YES → AWS Storage Gateway
 ```
 
-![Selection flow: DMS for databases, MGN for servers, and DataSync, Snow Family or Storage Gateway for file and object data depending on bandwidth, size and mount needs](/diagrams/sap-c02-w4-data-transfer-decision-flow.svg)
+![Selection flow: DMS for databases, MGN for servers, and DataSync, Snow Family or Storage Gateway for file and object data depending on bandwidth, size and mount needs](/diagrams/en/sap-c02-w4-data-transfer-decision-flow.svg)
 
 **Network vs Snow Breakeven Calculation**:
 ```
@@ -133,7 +133,7 @@ DataSync is not a simple file copy tool. It includes multiple features needed fo
 
 > 🔍 **Deeper Dive**: DataSync agents deploy on-premises as VMware/KVM/Hyper-V virtual machines. Agents scan source (NFS/SMB) file systems and detect changes using mechanisms similar to inotify (Linux file system event notification API). Agents are centrally managed by AWS, with transfer job status, throughput, and errors monitorable via AWS console.
 
-![The on-prem DataSync agent scans the source, and a DataSync task copies only changed files to S3, EFS or FSx with checksum verification and parallel transfer](/diagrams/sap-c02-w4-datasync-agent-flow.svg)
+![The on-prem DataSync agent scans the source, and a DataSync task copies only changed files to S3, EFS or FSx with checksum verification and parallel transfer](/diagrams/en/sap-c02-w4-datasync-agent-flow.svg)
 
 ## AWS Transfer Family: SFTP Endpoint Service
 

@@ -88,7 +88,7 @@ The core tool for resolving governance-vs-speed tension is **Service Catalog**. 
 
 > 💡 **Related theory**: This table is the implementation of **Platform Engineering** and **Golden Path**. Golden Path: "the path most recommended, best-trodden, where following it brings security, observability, deployment for free." Core insight: "incentive beats mandate." Don't force standards on developers; make the standard path easiest and fastest, and developers voluntarily choose it. This is behavioral economics' **nudge** theory. Service Catalog turns Golden Path into one click; Permission Boundary and SCP guardrail against deviation. "Incentive + guardrail" is self-service governance's essence.
 
-![The platform team shares validated templates as a portfolio and developers pick a product to get their own pipeline provisioned through CloudFormation](/diagrams/dop-c02-w15-service-catalog-selfservice.svg)
+![The platform team shares validated templates as a portfolio and developers pick a product to get their own pipeline provisioned through CloudFormation](/diagrams/en/dop-c02-w15-service-catalog-selfservice.svg)
 
 ## Permission Boundary — Safety Rail for Authority Delegation
 
@@ -133,6 +133,8 @@ Atop this: GuardDuty·Security Hub·Config each use **delegated admin** (Delegat
 > 🔍 **Deeper**: StackSets has two permission models. **Self-Managed** requires each target account to have `AWSCloudFormationStackSetExecutionRole` and admin account to have `AWSCloudFormationStackSetAdministrationRole`, with manual trust wiring — use when not on Organizations or deploying to external accounts. **Service-Managed** integrates Organizations; AWS auto-manages Roles, supports OU targeting and Auto-Deployment. Exam trigger: "auto-apply to new accounts in Organizations" → always Service-Managed + Auto-Deployment. Self-Managed for legacy·non-org·granular Role control only.
 
 ## Governance Gates — Control Points in the Pipeline
+
+![](/diagrams/en/dop-c02-w15-governance-gates.svg)
 
 Standard pipelines gate code reaching prod through multiple checks. Each gate blocks a class of risk.
 

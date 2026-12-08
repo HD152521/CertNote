@@ -84,7 +84,7 @@ Q3. How is storage optimized?
     Parquet + Snappy + date partitions + 128MB~1GB
 ```
 
-![Decision flow of three questions: engine by scale, orchestrator, and storage optimization](/diagrams/dea-c01-w5-engine-decision-flow.svg)
+![Decision flow of three questions: engine by scale, orchestrator, and storage optimization](/diagrams/en/dea-c01-w5-engine-decision-flow.svg)
 
 ## Limits and Execution Model Comparison: Where Numbers Decide the Choice
 

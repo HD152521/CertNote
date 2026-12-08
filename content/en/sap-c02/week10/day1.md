@@ -10,7 +10,7 @@ Traditional software reaches a fixed behavior once deployed. For input X, it alw
 
 SageMaker components map each stage of this cycle. Data Wrangler/Processing Job (features), Training Job (training), Model Registry (versioning·approval), Endpoint (serving), Model Monitor (monitoring), Pipelines (full DAG orchestration). In the exam, understanding component names matters less than pinpointing "which stage of the lifecycle does this scenario address?"
 
-![Data flows through feature engineering, training, evaluation and deploy into monitoring; detected drift triggers a retrain that loops back to the start — deploy is not the end](/diagrams/sap-c02-w10-ml-lifecycle-loop.svg)
+![Data flows through feature engineering, training, evaluation and deploy into monitoring; detected drift triggers a retrain that loops back to the start — deploy is not the end](/diagrams/en/sap-c02-w10-ml-lifecycle-loop.svg)
 
 > 💡 **Related Theory**: This cycle was formalized by Google in their 2015 NeurIPS paper "Hidden Technical Debt in Machine Learning Systems." The core argument: "ML code accounts for only 5% of the entire system; the remaining 95% is infrastructure for data collection, validation, serving, and monitoring." Managed ML platforms like SageMaker, Vertex AI, and Azure ML all attempt to productize that 95%. From a SAP perspective, the reason problems like "we built an ML model but it keeps breaking in production" almost always trace back to infrastructure (Feature Store, Model Monitor, Pipelines) is precisely this structural insight from that paper.
 
@@ -28,7 +28,7 @@ The reason SageMaker's inference options split into 4 types isn't marketing—it
 
 **Batch Transform** isn't an endpoint—it's a one-time batch job. It runs inference across an entire S3 dataset and writes results back to S3. Use it for offline scoring where real-time serving isn't needed (e.g., nightly batch updating churn predictions for all customers).
 
-![Real-Time stays always on for low-latency sync responses, Serverless scales to zero but pays a cold start, Async queues up to 1GB and up to an hour of heavy per-request work, and Batch Transform runs no endpoint at all, sweeping an entire dataset once](/diagrams/sap-c02-w10-inference-endpoint-four-types.svg)
+![Real-Time stays always on for low-latency sync responses, Serverless scales to zero but pays a cold start, Async queues up to 1GB and up to an hour of heavy per-request work, and Batch Transform runs no endpoint at all, sweeping an entire dataset once](/diagrams/en/sap-c02-w10-inference-endpoint-four-types.svg)
 
 > 🎯 **Scenario**: "A user uploads a 500MB satellite image; the model analyzes it with ~3 minutes inference latency. Synchronous HTTP response would timeout. Traffic is ~dozens of requests daily, irregular. What's the optimal setup?" — Answer: **Async Inference**. Why: (1) 500MB payload exceeds Real-Time/Serverless's 6MB limit but fits Async's 1GB limit, (2) 3-minute inference exceeds sync response; Async's queue-based nature handles it, (3) irregular traffic means Async can scale to zero. Batch Transform also handles large payloads but processes entire datasets, not individual request-response patterns—wrong fit here. Trap: "large payload + long inference + per-request" = Async; "full dataset batch" = Batch.
 

@@ -28,7 +28,7 @@ This week covered the process of refining prepared data into a form that models 
 [Validated training dataset] → SageMaker Training
 ```
 
-![Raw S3 data is transformed with Data Wrangler, managed in Feature Store and checked with Clarify to produce the SageMaker training dataset.](/diagrams/mla-c01-w3-feature-pipeline.svg)
+![Raw S3 data is transformed with Data Wrangler, managed in Feature Store and checked with Clarify to produce the SageMaker training dataset.](/diagrams/en/mla-c01-w3-feature-pipeline.svg)
 
 The key point is that these three stages are connected by **consistency**. Feature Store supplies the transformations defined in Data Wrangler identically to both training and inference, and Clarify vouches for the fairness of that data.
 

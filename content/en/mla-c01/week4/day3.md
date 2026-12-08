@@ -84,7 +84,7 @@ The exam requires you to distinguish the differences among search strategies. Di
 | **Bayesian** | Smartly chooses the next trial using previous results | Good values with few runs, most recommended |
 | **Hyperband** | Cuts off poorly performing training early and reallocates resources | Efficient for large-scale and deep learning |
 
-![With the same 10-trial budget, Grid covers a fixed lattice, Random scatters evenly, and Bayesian's later trials cluster where results looked promising](/diagrams/mla-c01-w4-hpo-search-strategies.svg)
+![With the same 10-trial budget, Grid covers a fixed lattice, Random scatters evenly, and Bayesian's later trials cluster where results looked promising](/diagrams/en/mla-c01-w4-hpo-search-strategies.svg)
 
 **Bayesian** is the key. From the results of the trials so far, it builds a probabilistic model of "which region is promising" and picks the next combination to try where the information value is highest. In other words, it reflects earlier training results in the next choice, so it finds good values faster with the same budget. Because of this **sequential dependency**, setting concurrent execution (`max_parallel_jobs`) too high reduces the benefit.
 

@@ -121,7 +121,7 @@ Set `EvaluateTargetHealth=true` to automatically skip Alias records when ALB or 
 
 > 💡 **Related Theory**: RFC 2181 forbids adding other records to records that contain CNAME ("CNAME and other data"). Zone Apex must have NS and SOA, so CNAME at apex breaks the entire domain. AWS Alias internally treats this as A record, allowing apex to point to ALB without violating standards.
 
-![Contrast at the zone apex: CNAME cannot coexist with SOA and NS, while an Alias answers like an A record and can point to AWS resources](/diagrams/sap-c02-w5-alias-vs-cname-apex.svg)
+![Contrast at the zone apex: CNAME cannot coexist with SOA and NS, while an Alias answers like an A record and can point to AWS resources](/diagrams/en/sap-c02-w5-alias-vs-cname-apex.svg)
 
 ## Health Check 4 Types: Algorithms and Usage
 
@@ -208,7 +208,7 @@ Route 53 Resolver (within VPC)
     └── Outbound Rule: corp.example.com → 192.168.1.53 (on-premises DNS)
 ```
 
-![Layered Route 53 routing: Geolocation splits Korea from the rest, Korea then uses Failover and the rest uses a Weighted canary](/diagrams/sap-c02-w5-route53-layered-routing.svg)
+![Layered Route 53 routing: Geolocation splits Korea from the rest, Korea then uses Failover and the rest uses a Weighted canary](/diagrams/en/sap-c02-w5-route53-layered-routing.svg)
 
 > 🎯 **Scenario**: A global SaaS company operates multi-region Active-Active. "Korean users must use only ap-northeast-2 by regulation, other users select closest region, with automatic failover during regional failure. Canary deployment also required." — Configuration: Korea → Geolocation(ap-northeast-2), others → Geolocation Default → LBR. Weighted canary within each region. Failover attached to each record.
 

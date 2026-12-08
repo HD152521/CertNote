@@ -31,7 +31,7 @@ Over the past week we dissected the automation domain part by part: EventBridge 
                           ▼ (feedback loop: add new patterns to the automated response)
 ```
 
-![End-to-end incident automation flow: detection, routing, four response paths, notification, and learning](/diagrams/dop-c02-w12-incident-automation-flow.svg)
+![End-to-end incident automation flow: detection, routing, four response paths, notification, and learning](/diagrams/en/dop-c02-w12-incident-automation-flow.svg)
 
 The five stages in this picture, **Sense → Route → Respond → Notify → Learn**, are the skeleton of the whole of Week 12. Let us revisit the key point of each stage.
 

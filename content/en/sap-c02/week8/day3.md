@@ -66,7 +66,7 @@ This rule matches only events where source is `myapp.orders`, detail-type is `Or
 
 Targets can be 200+ AWS services + API Destination (external HTTPS) + other buses + Pipes, etc. Specify IAM Role per target for least privilege.
 
-![Events from a Default, Custom, or Partner bus are matched by a Rule's pattern and dispatched to up to five targets per rule](/diagrams/sap-c02-w8-eventbridge-bus-rule-target.svg)
+![Events from a Default, Custom, or Partner bus are matched by a Rule's pattern and dispatched to up to five targets per rule](/diagrams/en/sap-c02-w8-eventbridge-bus-rule-target.svg)
 
 > ⚠️ **Trap**: "One rule supports max 5 targets" appears in exams. If more targets are needed, use Step Functions as a target and fan-out inside, or create multiple rules with the same pattern. Different from SNS: SNS topics allow unlimited subscriptions, but that's a fan-out pattern, not EventBridge's "rule-based routing" abstraction.
 
@@ -114,7 +114,7 @@ Common pattern: **Pipes' target is Step Functions**. SQS → Pipes (filter) → 
 
 > 📚 **Case Study**: In 2023, Doordash transitioned its order processing pipeline from SQS + Lambda (filter logic) → Step Functions to SQS + Pipes (filter) → Step Functions, removing Lambda operational burden and achieving ~30% cost reduction. At the same throughput, Pipes has lower per-unit cost than Lambda, and code disappears, reducing failure surface area.
 
-![EventBridge Pipes reads from a source, optionally filters and enriches, and delivers to one target; filter and enrichment can be skipped](/diagrams/sap-c02-w8-eventbridge-pipes-flow.svg)
+![EventBridge Pipes reads from a source, optionally filters and enriches, and delivers to one target; filter and enrichment can be skipped](/diagrams/en/sap-c02-w8-eventbridge-pipes-flow.svg)
 
 ## EventBridge Scheduler — Era of One Million Crons
 

@@ -26,7 +26,7 @@ The foundation of this matrix is *defense in depth*. Rather than relying on a si
 
 Most of this week's confusion comes from the fact that there are "four firewalls with similar names." If you firmly grasp just two rows of the table below, **what it can see** and **how it is enforced**, wrong answer choices filter themselves out.
 
-![Comparison of what WAF, Shield, Network Firewall and security groups see, how each is enforced, and when each silently fails](/diagrams/scs-c03-w4-enforcement-modes.svg)
+![Comparison of what WAF, Shield, Network Firewall and security groups see, how each is enforced, and when each silently fails](/diagrams/en/scs-c03-w4-enforcement-modes.svg)
 
 | | AWS WAF | AWS Shield | Network Firewall | Security Group |
 |---|---|---|---|---|

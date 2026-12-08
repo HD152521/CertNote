@@ -91,7 +91,7 @@ CodePipeline V2 (Hub in the Tooling account)
 Governance gates: SSM Change Calendar (freeze) · Manual Approval · Drift Detection (EventBridge)
 ```
 
-![Integrated flow of a single commit through the pipeline to production](/diagrams/dop-c02-w16-sdlc-iac-flow.svg)
+![Integrated flow of a single commit through the pipeline to production](/diagrams/en/dop-c02-w16-sdlc-iac-flow.svg)
 
 > 🎯 **Scenario**: "A fintech runs 30 services in a monorepo. Requirements: ① run a service's pipeline only when `services/X/**` paths change ② prevent tampering with build artifacts ③ for Lambda functions, 10% canary for 5 minutes and then everything ④ at deploy time, DB credentials are never exposed in code and are rotated automatically every 90 days ⑤ prod is blocked during change freeze periods." → ① CodePipeline **V2 + filePaths trigger**. ② **Signer/ECR signing + Inspector SBOM scan** (not KMS). ③ CodeDeploy **`Canary10Percent5Minutes`** + automatic rollback by CloudWatch Alarm. ④ **Secrets Manager + Rotation Lambda** (not Parameter Store). ⑤ **SSM Change Calendar** gate. These five clues cross Domains 1, 6, 1, 2, and 1 respectively; only someone who memorized them as an integrated flow maps them in one pass.
 

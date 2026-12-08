@@ -1,28 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="scsc03w1boundarynestingt scsc03w1boundarynestingd">
-<title id="scsc03w1boundarynestingt">Effective permissions are the intersection of ceilings and the identity policy</title>
-<desc id="scsc03w1boundarynestingd">SCP is the outer ceiling, the permissions boundary the next ceiling, and the identity policy the grant; the effective permission is the innermost overlap, an explicit Deny anywhere removes the action, and a boundary or SCP alone grants nothing.</desc>
-<defs></defs>
-<style>
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-</style>
-<rect x="1" y="1" width="758" height="298" rx="8" fill="#22272e" stroke="#373e47"/>
-<rect x="20" y="20" width="440" height="260" rx="8" fill="none" stroke="#6cb6ff" stroke-width="1.4" stroke-dasharray="0"/>
-<text x="30" y="38" class="m" style="fill:#6cb6ff">SCP allow range (account ceiling)</text>
-<rect x="40" y="50" width="400" height="215" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.4" stroke-dasharray="0"/>
-<text x="50" y="68" class="m" style="fill:#f0a35e">Permissions boundary (principal ceiling)</text>
-<rect x="60" y="80" width="360" height="170" rx="8" fill="none" stroke="#8ddb8c" stroke-width="1.4" stroke-dasharray="0"/>
-<text x="70" y="98" class="m" style="fill:#8ddb8c">Identity policy (actual grant)</text>
-<rect x="110" y="125" width="260" height="80" rx="6" fill="#8ddb8c22" stroke="#8ddb8c" stroke-width="1.5"/>
-<text x="240" y="161" text-anchor="middle" class="t" style="font-size:13px">Effective permissions</text>
-<text x="240" y="178" text-anchor="middle" class="m">SCP ∩ Boundary ∩ Identity</text>
-<rect x="490" y="40" width="250" height="70" rx="6" fill="#2d333b" stroke="#e5534b" stroke-width="1.5"/>
-<text x="615" y="71" text-anchor="middle" class="t" style="font-size:13px">Explicit Deny</text>
-<text x="615" y="88" text-anchor="middle" class="m">in any layer wins</text>
-<rect x="490" y="125" width="250" height="70" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text x="615" y="156" text-anchor="middle" class="t" style="font-size:13px">Boundary / SCP alone</text>
-<text x="615" y="173" text-anchor="middle" class="m">grant nothing: 0</text>
-<rect x="490" y="210" width="250" height="60" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text x="615" y="236" text-anchor="middle" class="t" style="font-size:13px">Ceiling, not floor</text>
-<text x="615" y="253" text-anchor="middle" class="m">Identity policy builds the floor</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 386" width="760" height="386" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">실효 권한은 SCP, 권한 경계, 신원 정책의 교집합</title><desc id="d">SCP 와 권한 경계는 상한이고 신원 정책이 권한을 주며, 셋이 겹치는 부분만 실효 권한이다. 명시적 Deny 는 항상 이긴다.</desc>
+<rect x="1" y="1" width="758" height="384" rx="14" fill="#1c2128" stroke="#373e47"/>
+<circle cx="176" cy="146" r="112" fill="#539bf5" fill-opacity=".16" stroke="#539bf5" stroke-width="3"/><circle cx="316" cy="146" r="112" fill="#b083f0" fill-opacity=".16" stroke="#b083f0" stroke-width="3"/><circle cx="246" cy="254" r="112" fill="#57ab5a" fill-opacity=".16" stroke="#57ab5a" stroke-width="3"/><text x="134" y="100" fill="#cdd9e5" font-size="14" font-weight="800" text-anchor="middle">SCP 허용</text><text x="134" y="119" fill="#909dab" font-size="12" text-anchor="middle">계정의 천장</text><text x="358" y="100" fill="#cdd9e5" font-size="14" font-weight="800" text-anchor="middle">권한 경계</text><text x="358" y="119" fill="#909dab" font-size="12" text-anchor="middle">주체의 천장</text><text x="246" y="308" fill="#cdd9e5" font-size="14" font-weight="800" text-anchor="middle">신원 정책</text><text x="246" y="327" fill="#909dab" font-size="12" text-anchor="middle">실제로 주는 것</text><g transform="translate(246 178) scale(1.1)"><circle cx="-9" cy="0" r="8" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><path d="M-1 0h19M12 0v7M18 0v7" fill="none" stroke="#e0823d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="246" y="207" fill="#e0823d" font-size="12.5" font-weight="800" text-anchor="middle">실효 권한</text><path d="M272 178H460" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/><text x="470" y="168" fill="#e0823d" font-size="15" font-weight="800">실효 권한 = 셋의 겹침</text><text x="470" y="190" fill="#cdd9e5" font-size="12.5">SCP ∩ Boundary ∩ Identity</text><g transform="translate(486 236) scale(1.2)"><circle cx="0" cy="0" r="11" fill="#e5534b"/><path d="M-4 -4l8 8M4 -4l-8 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="510" y="234" fill="#cdd9e5" font-size="12.5" font-weight="700">명시적 Deny</text><text x="510" y="252" fill="#909dab" font-size="12">어느 층에 있어도 이긴다</text><g transform="translate(486 300)"><circle cx="-9" cy="0" r="8" fill="#2d333b" stroke="#768390" stroke-width="3"/><path d="M-1 0h19M12 0v7M18 0v7" fill="none" stroke="#768390" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="510" y="298" fill="#cdd9e5" font-size="12.5" font-weight="700">SCP·경계만으로는 0</text><text x="510" y="316" fill="#909dab" font-size="12">천장일 뿐 권한을 주지 않는다</text>
 </svg>

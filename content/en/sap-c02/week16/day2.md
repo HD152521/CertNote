@@ -8,7 +8,7 @@ Today we organize Domain 2 into four axes - compute, data, events, and availabil
 
 The history of AWS compute is **a history of climbing the abstraction ladder one rung at a time**. It started in 2006 with EC2 (virtual machines) and evolved to Lambda (functions) in 2014 and Fargate (serverless containers) in 2017. Each stage reduced the "surface area the customer must manage" - with EC2 you handle the OS, patching, and scaling yourself, with Fargate only the container, and with Lambda only the code.
 
-![Compute decision flow: Lambda or Fargate if serverless fits, otherwise ECS or EKS for container orchestration, otherwise EC2](/diagrams/sap-c02-w16-compute-abstraction-ladder.svg)
+![Compute decision flow: Lambda or Fargate if serverless fits, otherwise ECS or EKS for container orchestration, otherwise EC2](/diagrams/en/sap-c02-w16-compute-abstraction-ladder.svg)
 
 ```
 Serverless possible? Yes → Lambda (events, short tasks) / Fargate (containers, long-running)
@@ -85,7 +85,7 @@ The **US-EAST-1 major outage** of December 2021 exposed the risk of depending on
 
 Caching is a lever that improves availability, performance, and cost at the same time. **CloudFront** (edge CDN) caches static and dynamic content at edges near users to reduce origin load and latency, **ElastiCache** (Redis/Memcached) absorbs reads as an in-memory cache in front of the DB, and **DAX** is a microsecond cache dedicated to DynamoDB. The pitfall of caching is **cache invalidation** - as the joke about "one of the two hard problems in computer science" goes, it is the problem of updated data remaining stale in the cache. It is handled with TTL, write-through, and event-driven invalidation. "Protect a DB from read surges + microsecond latency + DynamoDB" is DAX, and "general-purpose DB read cache" is ElastiCache.
 
-![The failure isolation ladder: Multi-AZ isolates a data center, Multi-Region a Region outage, Multi-Account a compromise and its blast radius, with cost and complexity rising upward](/diagrams/sap-c02-w16-isolation-boundary-ladder.svg)
+![The failure isolation ladder: Multi-AZ isolates a data center, Multi-Region a Region outage, Multi-Account a compromise and its blast radius, with cost and complexity rising upward](/diagrams/en/sap-c02-w16-isolation-boundary-ladder.svg)
 
 ## Scenario Keyword → Answer Mapping
 

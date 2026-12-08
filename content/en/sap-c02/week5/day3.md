@@ -24,7 +24,7 @@ Origin Shield — optional additional cache tier (1 specific AWS region)
 Origin (S3, ALB, API Gateway, Custom HTTP, etc.)
 ```
 
-![The cache layers a request passes: Edge Location, Regional Edge Cache, optional Origin Shield and then the origin](/diagrams/sap-c02-w5-cloudfront-cache-layers.svg)
+![The cache layers a request passes: Edge Location, Regional Edge Cache, optional Origin Shield and then the origin](/diagrams/en/sap-c02-w5-cloudfront-cache-layers.svg)
 
 **Why are these tiers critical?** Without Origin Shield, all 400 PoPs call Origin directly, causing 400 requests to flood Origin on simultaneous Cache Miss. Origin Shield acts as additional caching layer, reducing Origin load up to 99%. This is why global services use Origin Shield.
 
@@ -149,7 +149,7 @@ exports.handler = async (event) => {
 
 > 🔍 **Deeper Dive**: Lambda@Edge region constraint. Lambda@Edge functions **must deploy in us-east-1 region**. CloudFront replicates function to Regional Edge Caches worldwide. This constraint makes using environment variables difficult (require embedding values directly in function code or reading SSM Parameter Store in us-east-1). Some improvements via Lambda@Edge Functions URL since 2023, but fundamental constraint remains.
 
-![The four CloudFront code hook points: viewer request and response, origin request and response (origin hooks run only on a cache miss)](/diagrams/sap-c02-w5-lambda-edge-four-hooks.svg)
+![The four CloudFront code hook points: viewer request and response, origin request and response (origin hooks run only on a cache miss)](/diagrams/en/sap-c02-w5-lambda-edge-four-hooks.svg)
 
 ## Content Protection: Signed URL vs Signed Cookies
 

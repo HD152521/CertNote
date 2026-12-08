@@ -89,7 +89,7 @@ When solving Pro scenarios, checking **the 3 layers in order** reveals missing e
 └──────────────────────────────────────────────────┘
 ```
 
-![Three-layer thinking: check IAM (who), then VPC (where), then Compute (what)](/diagrams/sap-c02-w1-three-layer-thinking.svg)
+![Three-layer thinking: check IAM (who), then VPC (where), then Compute (what)](/diagrams/en/sap-c02-w1-three-layer-thinking.svg)
 
 > 💡 **Related theory**: This 3-layer approach is a direct implementation of "Complete Mediation" and "Defense in Depth" from **Saltzer and Schroeder's 8 security principles** (1975). Every request passes through three gates: (1) permission check at IAM, (2) network isolation at VPC, (3) workload execution at Compute. If one gate is breached, another gate blocks. The Capital One incident breached the IAM gate via SSRF, but if a VPC Endpoint Policy had also been applied, the S3 access would have been blocked.
 

@@ -12,7 +12,7 @@ Traditional remote management tools - SSH, WinRM, old-style configuration manage
 
 The SSM Agent goes in the opposite direction. The agent periodically makes an **outbound HTTPS long poll** to the SSM service endpoints (`ssm`, `ssmmessages`, `ec2messages`). When it asks "Do you have any work for me?", the SSM service returns the commands queued up as the response. The instance does not need to open a single inbound port. SSM works even when the security group's inbound rules are completely empty. This is the fundamental reason Session Manager can bring up a shell without port 22.
 
-![SSH requires the management server to open an inbound port on the target and push commands in; the SSM Agent instead makes an outbound long-poll connection from the instance to the SSM service and pulls commands](/diagrams/dop-c02-w9-ssm-agent-pull.svg)
+![SSH requires the management server to open an inbound port on the target and push commands in; the SSM Agent instead makes an outbound long-poll connection from the instance to the SSM service and pulls commands](/diagrams/en/dop-c02-w9-ssm-agent-pull.svg)
 
 > Push versus pull is an old theme in distributed systems. In monitoring it is the contrast between Prometheus (pull) and StatsD/Pushgateway (push); in configuration management it is the pull model where Puppet/Chef agents check in with the master. The core advantages of the pull model are **firewall friendliness (only outbound is needed)** and **self-registration** - a new node connects to the center on its own, so the center does not need to know every node's IP in advance. By choosing the pull model, SSM gained the strong security posture of "zero inbound."
 
@@ -142,7 +142,7 @@ And in the task above, `--max-concurrency 10% --max-errors 5` appears again. Tha
 
 > ⚠️ **Pitfall**: The key of the Patch Group tag must be exactly `Patch Group` (with the space, exact capitalization). If you attach it as `PatchGroup` (no space) or `patch group` (lowercase), Patch Manager does not recognize it, and the instance is patched with the default baseline or dropped from patching altogether. It is a reserved tag key written into the AWS documentation, so you cannot change it freely. The symptom "patches are applied with the default baseline instead of the intended one" is almost always a typo in this tag key.
 
-![A patch baseline sets approval rules, a Patch Group tag picks instances, a maintenance window sets the time, and Run Command runs a Scan or an Install](/diagrams/dop-c02-w9-patch-manager-flow.svg)
+![A patch baseline sets approval rules, a Patch Group tag picks instances, a maintenance window sets the time, and Run Command runs a Scan or an Install](/diagrams/en/dop-c02-w9-patch-manager-flow.svg)
 
 ## State Manager and Hybrid Activation — The Periphery of Patch Automation
 

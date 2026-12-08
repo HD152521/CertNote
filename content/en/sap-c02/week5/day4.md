@@ -78,7 +78,7 @@ Instead of Health Checkers reaching the endpoint directly, it reads the CloudWat
 
 If you set the INSUFFICIENT_DATA state to Unhealthy, Failover also triggers when the CloudWatch agent dies. It's a more conservative setting.
 
-![The three Route 53 health check types: Endpoint (checkers in many Regions probe the target), Calculated (child checks combined with AND/OR/NOT) and CloudWatch alarm (reads alarm state)](/diagrams/sap-c02-w5-route53-health-check-types.svg)
+![The three Route 53 health check types: Endpoint (checkers in many Regions probe the target), Calculated (child checks combined with AND/OR/NOT) and CloudWatch alarm (reads alarm state)](/diagrams/en/sap-c02-w5-route53-health-check-types.svg)
 
 ## DNSSEC: The Substance of RFC 4033-4035
 
@@ -317,7 +317,7 @@ The full-stack pattern recommended in real enterprises:
     └── DNSSEC signing enabled
 ```
 
-![Hybrid DNS where on-premises DNS and the VPC resolve each other's names through Resolver Inbound and Outbound Endpoints and rules](/diagrams/sap-c02-w5-hybrid-dns-full.svg)
+![Hybrid DNS where on-premises DNS and the VPC resolve each other's names through Resolver Inbound and Outbound Endpoints and rules](/diagrams/en/sap-c02-w5-hybrid-dns-full.svg)
 
 > 🎯 **Scenario**: A global manufacturer connected its Seoul on-premises data center and AWS ap-northeast-2 (3 VPCs) with Direct Connect. Requirements: (1) On-premises Linux servers must resolve the ECS service discovery domains inside AWS. (2) EC2 instances in the AWS VPCs must resolve the on-premises Oracle RAC (rac01.mfg.corp). (3) Internet users access through CloudFront. Design: an Inbound Endpoint (on-premises→AWS direction), an Outbound Endpoint + Forwarding Rule (AWS→on-premises), and a Public Hosted Zone + CloudFront (internet users). All DNS paths bypass the internet via Direct Connect.
 

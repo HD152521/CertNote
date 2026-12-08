@@ -39,7 +39,7 @@ Q4. Cost/visibility balance?
   └─ Reservoir (critical path guarantee) + FixedRate (noise ratio) + Priority split
 ```
 
-![The AWS-simple and vendor-neutral choices for each signal type, unified on an AMG dashboard](/diagrams/dop-c02-w11-signal-to-backend.svg)
+![The AWS-simple and vendor-neutral choices for each signal type, unified on an AMG dashboard](/diagrams/en/dop-c02-w11-signal-to-backend.svg)
 
 Keep this tree in mind, scenario keywords ("multi-cloud", "Prometheus", "full-text search", "code-change-free", "trace breaks") directly map to answers.
 

@@ -137,7 +137,7 @@ Provisioned Concurrency = holding the specified number in a "warm" state
                           → removes cold starts, but incurs that much standing cost
 ```
 
-![A cold request starts the container and loads the model before inference while a warm request infers at once; Provisioned Concurrency keeps instances warm.](/diagrams/mla-c01-w6-serverless-coldstart.svg)
+![A cold request starts the container and loads the model before inference while a warm request infers at once; Provisioned Concurrency keeps instances warm.](/diagrams/en/mla-c01-w6-serverless-coldstart.svg)
 
 If you need consistently low latency, you can set **Provisioned Concurrency** to pre-warm a set number of instances. However, in that case that much standing cost is incurred, so part of the "completely zero cost" advantage is lost.
 

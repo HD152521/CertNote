@@ -118,7 +118,7 @@ In distributed systems, transient errors are normal. The key is to **distinguish
 }]
 ```
 
-![A failing Task retries with exponential backoff and jitter up to MaxAttempts; if every retry still fails, Catch routes execution to a fallback state such as quarantine-and-notify instead of failing the whole execution](/diagrams/dea-c01-w8-sfn-retry-catch.svg)
+![A failing Task retries with exponential backoff and jitter up to MaxAttempts; if every retry still fails, Catch routes execution to a fallback state such as quarantine-and-notify instead of failing the whole execution](/diagrams/en/dea-c01-w8-sfn-retry-catch.svg)
 
 | Field | Default | Meaning |
 |------|------|------|

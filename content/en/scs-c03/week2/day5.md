@@ -8,7 +8,7 @@ The real difficulty of the Specialty exam is not "what is an SCP?" but tracing "
 
 When an employee in a multi-account environment tries to read a single S3 object, the request has to pass every one of the following gates.
 
-![A SAML user's request gets temporary credentials from STS, then must clear the explicit-Deny check and the SCP, resource and identity policies, boundary, session policy and ABAC condition to read the S3 object](/diagrams/scs-c03-w2-request-gates.svg)
+![A SAML user's request gets temporary credentials from STS, then must clear the explicit-Deny check and the SCP, resource and identity policies, boundary, session policy and ABAC condition to read the S3 object](/diagrams/en/scs-c03-w2-request-gates.svg)
 
 ```
 [Employee] alice — SAML login at the IdP (day4)

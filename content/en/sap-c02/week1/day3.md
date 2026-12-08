@@ -48,7 +48,7 @@ VPC (10.0.0.0/16)
     └── Private Subnet 10.0.13.0/24 → Route Table: PrivateRT-C
 ```
 
-![A VPC across three AZs with public and private subnets, each subnet attached to exactly one route table](/diagrams/sap-c02-w1-vpc-az-subnet-routetable.svg)
+![A VPC across three AZs with public and private subnets, each subnet attached to exactly one route table](/diagrams/en/sap-c02-w1-vpc-az-subnet-routetable.svg)
 
 The distinction between a Public Subnet and a Private Subnet is not a separate toggle in the console — it is simply **whether the route table points to an IGW or a NAT GW**.
 
@@ -102,7 +102,7 @@ The most frequently confused point is **stateful vs stateless**. SG being statef
 
 > 🎯 **Scenario**: "An EC2 instance built from a custom AMI can't be pinged from outside. The SG has ICMP All Allow. What's the problem?" — The answer is usually (1) the NACL blocks ICMP, (2) the OS firewall (iptables/firewalld) blocks it, or (3) 169.254.169.254 going to instance metadata rejects ICMP (a security feature). A missing NACL rule is the most common.
 
-![Request and reply path from client through the stateless NACL and stateful Security Group to EC2, where only the NACL needs an outbound rule for ports 1024-65535](/diagrams/sap-c02-w1-sg-nacl-return-path.svg)
+![Request and reply path from client through the stateless NACL and stateful Security Group to EC2, where only the NACL needs an outbound rule for ports 1024-65535](/diagrams/en/sap-c02-w1-sg-nacl-return-path.svg)
 
 ## VPC Endpoints: The Two Branches of Private Traffic
 

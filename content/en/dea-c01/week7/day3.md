@@ -80,7 +80,7 @@ PK = DEVICE#8821    SK = 2026-06-26T10:15:00Z
 | `tenant_id` (one large tenant accounts for most) | Skewed to one value | Sharding needed |
 | Date + shard suffix | Artificially even | Possible, but reading becomes complex |
 
-![A low-cardinality key such as country concentrates traffic on one partition and throttles it, while a high-cardinality key such as user_id spreads traffic evenly across partitions](/diagrams/dea-c01-w7-ddb-hot-partition.svg)
+![A low-cardinality key such as country concentrates traffic on one partition and throttles it, while a high-cardinality key such as user_id spreads traffic evenly across partitions](/diagrams/en/dea-c01-w7-ddb-hot-partition.svg)
 
 ## GSI and LSI
 
@@ -123,7 +123,7 @@ DynamoDB emits item-level changes (INSERT, MODIFY, REMOVE) as a stream. There ar
 | Processing options | Lambda, Kinesis adapter (KCL) | Lambda, Managed Service for Apache Flink, Data Firehose, Glue streaming ETL |
 | Clue for choosing | "React with Lambda on every change," simple | "Long-term retention, reprocessing," "multiple apps consume," "load into S3 through Firehose" |
 
-![DynamoDB Streams keeps 24 hours with no duplicates while Kinesis Data Streams keeps up to 1 year and may duplicate; both can be on one table](/diagrams/dea-c01-w7-ddb-streams-vs-kds.svg)
+![DynamoDB Streams keeps 24 hours with no duplicates while Kinesis Data Streams keeps up to 1 year and may duplicate; both can be on one table](/diagrams/en/dea-c01-w7-ddb-streams-vs-kds.svg)
 
 What the stream holds is decided by the **view type**.
 

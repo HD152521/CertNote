@@ -38,7 +38,7 @@ X-Amzn-Trace-Id: Root=1-65500000-1234abcd5678ef90; Parent=53995c3f42cd8ad8; Samp
 
 Embedding a timestamp in the Trace ID is no accident. X-Ray partitions and expires traces by time (deleted after 30 days), and with the timestamp already in the ID, you can tell which time bucket it belongs to without a separate index lookup. This is the same thinking behind time-sortable identifiers like KSUID or ULID replacing UUIDv4.
 
-![A Trace spans the whole request, each service that handles it adds its own Segment, a Segment's internal calls split into Subsegments, and the header carries the trace ID and parent segment ID across process boundaries](/diagrams/dop-c02-w11-trace-model.svg)
+![A Trace spans the whole request, each service that handles it adds its own Segment, a Segment's internal calls split into Subsegments, and the header carries the trace ID and parent segment ID across process boundaries](/diagrams/en/dop-c02-w11-trace-model.svg)
 
 > 💡 **Related theory**: Carrying trace context via HTTP headers went through a standards war. X-Ray used `X-Amzn-Trace-Id`, Zipkin used `X-B3-*` (B3 propagation), Jaeger used `uber-trace-id`, and they weren't compatible with each other. The **W3C Trace Context** standard (2020, `traceparent`/`tracestate` headers) ended this confusion. It defined vendor-neutral propagation with the format `traceparent: 00-{trace-id}-{parent-id}-{flags}`. OpenTelemetry uses W3C Trace Context by default, and ADOT (Day 3) provides a propagator that bidirectionally converts X-Ray headers and W3C headers, bridging the two worlds. The answer to "why does the trace break when X-Ray and OTel mix" is exactly this propagation format mismatch.
 
@@ -146,7 +146,7 @@ Lambda integrates automatically with X-Ray with no extra configuration, but on E
 - EC2: systemd service
 - EKS: **DaemonSet** (one per node)
 
-![The application's X-Ray SDK throws segments over UDP to a local X-Ray daemon, which batches them to the X-Ray service, and the daemon runs as an ECS sidecar, an EC2 systemd service or an EKS DaemonSet](/diagrams/dop-c02-w11-xray-daemon-path.svg)
+![The application's X-Ray SDK throws segments over UDP to a local X-Ray daemon, which batches them to the X-Ray service, and the daemon runs as an ECS sidecar, an EC2 systemd service or an EKS DaemonSet](/diagrams/en/dop-c02-w11-xray-daemon-path.svg)
 
 Why introduce this indirection? Because of Dapper's "low overhead" goal. If the application synchronously calls the X-Ray API on every invocation, a network round-trip gets added on top of the main request. With UDP, it's fire-and-forget — the application doesn't wait for a response, and the Daemon takes on asynchronous batch transmission, retry, and buffering. This is exactly the same pattern as logging, where the application doesn't transmit remotely directly but throws to a local agent (Fluent Bit).
 

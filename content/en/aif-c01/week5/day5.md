@@ -32,7 +32,7 @@ This week we looked in order at the principles of responsible AI (Day 1), the AW
         Auditing (CloudTrail, CloudWatch, Config) / Legal and ethics of generative AI
 ```
 
-![Week 5 as four layers: principles, responsible AI tools, security, governance](/diagrams/aif-c01-w5-week-stack.svg)
+![Week 5 as four layers: principles, responsible AI tools, security, governance](/diagrams/en/aif-c01-w5-week-stack.svg)
 
 This one flow reviews 80% of Week 5. Just remember that it becomes more concrete and organized as "principles → tools → security → governance."
 

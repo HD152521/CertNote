@@ -15,7 +15,7 @@ VPC endpoints solve this problem at the root. They connect privately to AWS serv
 | DNS | Public DNS as is | Overrides the service domain with Private DNS |
 | Security group | Not applicable (routing) | SG can be applied to the ENI |
 
-![S3 access splits into three paths: internet via NAT, a Gateway endpoint route, and an Interface endpoint private IP; on-premises can reach only the private IP path](/diagrams/scs-c03-w3-s3-three-paths.svg)
+![S3 access splits into three paths: internet via NAT, a Gateway endpoint route, and an Interface endpoint private IP; on-premises can reach only the private IP path](/diagrams/en/scs-c03-w3-s3-three-paths.svg)
 
 Looking at the table alone, it seems like a list to memorize, but if you draw **where the packet actually flows**, everything else follows.
 
@@ -201,7 +201,7 @@ The third item is a frequently misunderstood point. The endpoint policy is **a f
 
 If you attach only `aws:SourceVpce` to the bucket policy, **it blocks all other access**, which can cut off even CloudFront and other service integrations. Also, the VPC Endpoint policy, bucket policy, and IAM policy are **evaluated as an AND** — if any one of the three denies, it is denied, and all must allow for it to be allowed. So narrowing the endpoint policy too much often causes incidents in which even legitimate traffic is cut off. The default endpoint policy is "full access," and when narrowing, verify step by step.
 
-![The three gates an S3 request through a VPC endpoint must pass: IAM policy, endpoint policy and resource policy (all must allow, an explicit Deny wins)](/diagrams/scs-c03-w3-endpoint-three-gates.svg)
+![The three gates an S3 request through a VPC endpoint must pass: IAM policy, endpoint policy and resource policy (all must allow, an explicit Deny wins)](/diagrams/en/scs-c03-w3-endpoint-three-gates.svg)
 
 ## The Order for Narrowing Down "EC2 Can't Reach S3"
 

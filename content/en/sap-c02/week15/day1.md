@@ -26,7 +26,7 @@ The 2019 **Capital One data breach** (credit card application information for ab
 
 The 7 Rs of migration that AWS laid out are not just a collection of terms but **a decision tree for how to handle each workload.** Gartner originally presented the 5 Rs (2010), and AWS expanded it to 7 Rs by adding Relocate and Retire.
 
-![The 7R migration strategies: do not move (Retire, Retain), move as is (Rehost, Relocate), or change while moving (Repurchase, Replatform, Refactor)](/diagrams/sap-c02-w15-7r-strategies.svg)
+![The 7R migration strategies: do not move (Retire, Retain), move as is (Rehost, Relocate), or change while moving (Repurchase, Replatform, Refactor)](/diagrams/en/sap-c02-w15-7r-strategies.svg)
 
 | Strategy | Meaning | Effort | Cloud benefit | Representative tool |
 |------|------|------|--------------|-----------|

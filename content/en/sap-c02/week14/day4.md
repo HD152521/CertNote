@@ -29,7 +29,7 @@ RDS achieves single-Region high availability with Multi-AZ, and there are two ki
 
 The traditional Multi-AZ Instance keeps the standby with synchronous replication, but the standby receives no traffic and exists only to wait for a failure (a waste of resources). The **Multi-AZ Cluster**, launched in 2022, evolved this: with 1 Writer + 2 **readable** standbys, it normally spreads read traffic across the 2 replicas and fails over in about 35 seconds on a failure.
 
-![Multi-AZ Instance keeps one standby that takes no reads and fails over in 60-120 seconds, while Multi-AZ Cluster keeps two readable standbys and uses quorum-based semi-synchronous replication to fail over in about 35 seconds](/diagrams/sap-c02-w14-rds-multiaz-instance-vs-cluster.svg)
+![Multi-AZ Instance keeps one standby that takes no reads and fails over in 60-120 seconds, while Multi-AZ Cluster keeps two readable standbys and uses quorum-based semi-synchronous replication to fail over in about 35 seconds](/diagrams/en/sap-c02-w14-rds-multiaz-instance-vs-cluster.svg)
 
 Let's nail down one key trap. **A Read Replica is not a high availability (HA) feature but a read scaling feature.** Unlike Multi-AZ, which provides automatic failover, a Read Replica is not promoted automatically even if the primary dies: a person must manually promote it to become the new primary. So when "automatic failover" is required, a Read Replica is the wrong answer and Multi-AZ is correct, and when "spread read load in another Region" is required, a Cross-Region Read Replica is correct. Mixing up the purposes of the two leads into a trap on the exam.
 
@@ -44,7 +44,7 @@ What fundamentally differs between Aurora and RDS is an architecture that **comp
 | **Aurora Multi-AZ** | 1 Writer + up to 15 Readers | Data is 6 copies across 3 AZs |
 | **Aurora Global Database** | 1 Primary Region + up to 10 Secondaries | typical replication lag under 1 second, RTO in the order of minutes |
 
-![Writer and reader instances all look at the same distributed storage layer, which keeps 6 copies across 3 AZs; a write succeeds at 4-of-6 acks and a read at 3-of-6, so losing one whole AZ (2 copies) still leaves a write quorum](/diagrams/sap-c02-w14-aurora-storage-architecture.svg)
+![Writer and reader instances all look at the same distributed storage layer, which keeps 6 copies across 3 AZs; a write succeeds at 4-of-6 acks and a read at 3-of-6, so losing one whole AZ (2 copies) still leaves a write quorum](/diagrams/en/sap-c02-w14-aurora-storage-architecture.svg)
 
 The genius of Aurora's storage separation is that **what is replicated is not "database pages" but "redo log records."** A traditional DB sends the changed data pages whole to the standby, but Aurora sends only the much smaller redo log to the storage nodes, and the storage reconstructs the pages on its own. Network transfer drops dramatically, so it is fast even while keeping 6 copies. Also, a write counts as successful when **4 of the 6 (a quorum)** copies confirm it (4/6 write quorum), and a read is satisfied by 3 of the 6 (3/6 read quorum). Even if an entire AZ (2 copies) dies, the write can still fill the 4/6 quorum, so availability is maintained. Thanks to this quorum design, when an instance fails, another instance looks at the same storage immediately without a standby promotion, so failover is fast. "Aurora 6 copies across 3 AZs" and "quorum-based durability" lie underneath as background knowledge on the exam.
 

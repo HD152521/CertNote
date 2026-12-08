@@ -33,7 +33,7 @@ Rather than memorizing this week's services one by one, it is more efficient for
                                            SageMaker training (Parquet, Pipe mode)
 ```
 
-![Streaming and batch sources land in the S3 data lake, Glue handles cataloging and transformation, Athena queries it, and SageMaker trains from S3.](/diagrams/mla-c01-w2-pipeline-overview.svg)
+![Streaming and batch sources land in the S3 data lake, Glue handles cataloging and transformation, Athena queries it, and SageMaker trains from S3.](/diagrams/en/mla-c01-w2-pipeline-overview.svg)
 
 The key point is that **S3 is at the center**. Every service uses S3 as its input and output, and training ultimately reads its data from S3 as well.
 

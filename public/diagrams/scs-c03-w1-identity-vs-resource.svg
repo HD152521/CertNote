@@ -1,31 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
-<title id="t1">Identity-based policy vs Resource-based policy, same access from two sides</title>
-<desc id="d1">An identity policy attaches to the IAM role and has no Principal element; a resource policy attaches to the S3 bucket and requires a Principal element. Both describe the exact same allowed access.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .id{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
-  .res{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
-  .t{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .eq{fill:#8ddb8c;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
-
-<rect class="id" x="30" y="30" width="300" height="110" rx="6"/>
-<text class="t" x="180" y="52">Identity policy</text>
-<text class="m" x="180" y="72">attached to IAM Role "ReportReader"</text>
-<text class="m" x="180" y="90">no Principal element</text>
-<text class="m" x="180" y="108">"this role can read that bucket"</text>
-<text class="m" x="180" y="126">Resource: monthly-reports/*</text>
-
-<text class="eq" x="380" y="90">=</text>
-<text class="m" x="380" y="108" style="font-size:8px">same access,</text>
-<text class="m" x="380" y="120" style="font-size:8px">two sides</text>
-
-<rect class="res" x="430" y="30" width="300" height="110" rx="6"/>
-<text class="t" x="580" y="52">Resource policy</text>
-<text class="m" x="580" y="72">attached to S3 bucket "monthly-reports"</text>
-<text class="m" x="580" y="90">Principal element required</text>
-<text class="m" x="580" y="108">"this bucket allows that role to read"</text>
-<text class="m" x="580" y="126">Principal: role/ReportReader</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" width="760" height="332" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Identity 정책과 Resource 정책</title><desc id="d">Identity 정책은 IAM 역할에 붙고 Principal 이 없으며, Resource 정책은 S3 버킷에 붙고 Principal 이 필수다. 둘은 같은 접근을 표현한다.</desc>
+<rect x="1" y="1" width="758" height="330" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="18" width="300" height="296" rx="14" fill="#539bf5" fill-opacity=".14" stroke="#539bf5"/><text x="170" y="46" fill="#539bf5" font-size="15" font-weight="800" text-anchor="middle">Identity 정책</text><text x="170" y="66" fill="#cdd9e5" font-size="12.5" text-anchor="middle">역할 "ReportReader" 에 붙임</text><g transform="translate(96 142) scale(1.8)"><circle cx="0" cy="-10" r="8" fill="#2d333b" stroke="#539bf5" stroke-width="2.5"/><path d="M-15 18c0-22 30-22 30 0z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(96 104)"><path d="M-18 6a18 20 0 0 1 36 0z" fill="#e0823d" stroke="#e0823d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-23 7h46" fill="none" stroke="#e0823d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -13v14" fill="none" stroke="#1c2128" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(214 132) scale(1.7)"><path d="M-15 -20h21l9 9v31h-30z" fill="#2d333b" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -20v9h9M-8 -4h16M-8 3h16M-8 10h10" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="170" y="204" fill="#cdd9e5" font-size="12.5" font-weight="600" text-anchor="middle">"이 역할은 저 버킷을 읽어도 된다"</text><rect x="44" y="220" width="252" height="30" rx="6" fill="#2d333b" stroke="#768390" stroke-dasharray="5 4"/><text x="170" y="240" fill="#909dab" font-size="12.5" font-weight="700" text-anchor="middle">Principal 칸 없음</text><text x="170" y="284" fill="#cdd9e5" font-size="12" text-anchor="middle">Resource: monthly-reports/*</text><rect x="440" y="18" width="300" height="296" rx="14" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/><text x="590" y="46" fill="#57ab5a" font-size="15" font-weight="800" text-anchor="middle">Resource 정책</text><text x="590" y="66" fill="#cdd9e5" font-size="12.5" text-anchor="middle">버킷 "monthly-reports" 에 붙임</text><g transform="translate(540 134) scale(1.8)"><path d="M-22 -14l6 34a16 5 0 0 0 32 0l6 -34" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><ellipse cy="-14" rx="22" ry="7" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/></g><g transform="translate(654 132) scale(1.7)"><path d="M-15 -20h21l9 9v31h-30z" fill="#2d333b" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -20v9h9M-8 -4h16M-8 3h16M-8 10h10" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="590" y="204" fill="#cdd9e5" font-size="12.5" font-weight="600" text-anchor="middle">"이 버킷은 저 역할의 읽기를 받는다"</text><rect x="464" y="220" width="252" height="30" rx="6" fill="#e0823d" fill-opacity=".14" stroke="#e0823d"/><text x="590" y="240" fill="#e0823d" font-size="12.5" font-weight="700" text-anchor="middle">Principal 칸 필수</text><text x="590" y="284" fill="#cdd9e5" font-size="12" text-anchor="middle">Principal: role/ReportReader</text><text x="380" y="150" fill="#e0823d" font-size="40" font-weight="800" text-anchor="middle">=</text><text x="380" y="184" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">같은 접근을</text><text x="380" y="202" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">양쪽에서 표현</text>
 </svg>

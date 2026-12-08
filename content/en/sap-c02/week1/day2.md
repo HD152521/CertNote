@@ -26,7 +26,7 @@ When you type `aws s3 ls s3://my-bucket`, AWS evaluates the following 6 policy t
 
 (VPC Endpoint Policy is a separate mechanism from this IAM evaluation chain. It restricts access to services like S3 or DynamoDB to traffic that goes **through that specific VPC Endpoint**, so it has no bearing on calls that don't go through an endpoint.)
 
-![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/sap-c02-w1-iam-eval-layers.svg)
+![Explicit Deny is checked first across all six policy types, and only then do SCP/RCP → Resource/Identity Policy → Permission Boundary → Session Policy apply as ceiling filters — only Resource/Identity Policy can actually grant an Allow](/diagrams/en/sap-c02-w1-iam-eval-layers.svg)
 
 The evaluation rules are simple but exact.
 
@@ -107,13 +107,13 @@ When creating a Role, you define two policies at once.
 
 > ⚠️ **Pitfall**: On the Pro exam, when a scenario says "**we need to let a third-party SaaS access our AWS account**," the answer is almost always **Cross-Account Role + ExternalId**. Creating an IAM User and handing out access keys is a wrong answer (access keys are static and hard to revoke). SaaS providers like Datadog, Snowflake, and Splunk all use this pattern.
 
-![Sequence where a third-party SaaS calls AssumeRole with an ExternalId, STS checks the trust policy, and returns temporary credentials](/diagrams/sap-c02-w1-sts-externalid-flow.svg)
+![Sequence where a third-party SaaS calls AssumeRole with an ExternalId, STS checks the trust policy, and returns temporary credentials](/diagrams/en/sap-c02-w1-sts-externalid-flow.svg)
 
 ## The Two Branches of Federation: SAML and OIDC
 
 Enterprises have their own identity systems (Active Directory, Okta, Azure AD). Rather than recreating these in AWS each time, you **federate** them.
 
-![Two flows: SAML uses a signed SAMLResponse and OIDC uses an id_token (JWT) to get temporary credentials from STS](/diagrams/sap-c02-w1-federation-saml-oidc.svg)
+![Two flows: SAML uses a signed SAMLResponse and OIDC uses an id_token (JWT) to get temporary credentials from STS](/diagrams/en/sap-c02-w1-federation-saml-oidc.svg)
 
 ### SAML 2.0-Based Federation
 

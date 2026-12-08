@@ -16,7 +16,7 @@ The 4 axes of operations automation
        └─ Common foundation: SSM Agent (pull model) · IAM · KMS · CloudTrail (audit)
 ```
 
-![The four axes of operations automation and their common foundation](/diagrams/dop-c02-w9-ops-automation-map.svg)
+![The four axes of operations automation and their common foundation](/diagrams/en/dop-c02-w9-ops-automation-map.svg)
 
 Two shared principles run through these four axes. One is **declarative operations**: instead of "do this (command)", you declare "it must be in this state (goal)" and the system converges toward it on its own (State Manager, AppConfig, Patch Baseline). The other is **blast radius control**: you never apply a change to everything at once; you spread it gradually and stop on failure (max-concurrency/max-errors, AppConfig deployment strategies, Patch Maintenance Window).
 

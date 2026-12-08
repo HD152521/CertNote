@@ -1,40 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="tthenamodel dthenamodel">
-<title id="tthenamodel">Athena query model: catalog schema, S3 scan, result location</title>
-<desc id="dthenamodel">A query sent to Athena reads table metadata from the Glue Data Catalog, scans the data files in place in S3 without loading them, and writes results to an S3 result location. Billing follows the amount of data scanned.</desc>
-<defs>
-<marker id="thenamodelb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="thenamodelo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-<marker id="thenamodelg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
-<marker id="thenamodelx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.n{font:700 12px system-ui,sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
-<rect class="box" x="24" y="90" width="110" height="64" rx="6" stroke="#444c56"/>
-<text class="t" x="79" y="118.5" text-anchor="middle">Query</text>
-<text class="m" x="79" y="135.5" text-anchor="middle">SQL</text>
-<rect class="box" x="210" y="90" width="160" height="64" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="290" y="118.5" text-anchor="middle">Athena</text>
-<text class="m" x="290" y="135.5" text-anchor="middle">serverless engine</text>
-<rect class="box" x="450" y="30" width="200" height="56" rx="6" stroke="#f0a35e"/>
-<text class="t" x="550" y="54.5" text-anchor="middle">Glue Data Catalog</text>
-<text class="m" x="550" y="71.5" text-anchor="middle">schema = metadata only</text>
-<rect class="box" x="450" y="120" width="200" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="550" y="144.5" text-anchor="middle">S3 data files</text>
-<text class="m" x="550" y="161.5" text-anchor="middle">scanned in place</text>
-<rect class="box" x="450" y="206" width="200" height="56" rx="6" stroke="#444c56"/>
-<text class="t" x="550" y="230.5" text-anchor="middle">S3 result location</text>
-<text class="m" x="550" y="247.5" text-anchor="middle">query results</text>
-<path d="M134 122H208" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#thenamodelb)"/>
-<path d="M370 105L448 62" fill="none" stroke="#f0a35e" stroke-width="1.8" marker-end="url(#thenamodelo)"/>
-<path d="M370 122H448" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#thenamodelg)"/>
-<path d="M370 140L448 230" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#thenamodelx)"/>
-<text class="m" x="24" y="200">Billed by data scanned (compressed size),</text>
-<text class="m" x="24" y="218">not by run time.</text>
-<text class="m" x="24" y="250">DDL is not billed. DROP TABLE leaves S3 files.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' font-size="13" font-weight="500" fill="#cdd9e5" text-anchor="middle">
+<title id="t">Athena 쿼리 모델</title><desc id="d">Athena는 Glue Data Catalog에서 스키마(메타데이터)를 읽고, S3의 데이터 파일을 적재하지 않고 그 자리에서 스캔한 뒤, 결과를 S3 결과 위치에 쓴다. 요금은 실행 시간이 아니라 스캔한 데이터량(압축된 크기) 기준이다.</desc>
+<rect x="1" y="1" width="758" height="398" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M58 150h32l14 14v46h-46z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="81" y="190" fill="#539bf5" font-size="15" font-weight="800">SQL</text><text x="80" y="232" font-size="14" font-weight="700">쿼리</text><circle cx="320" cy="180" r="48" fill="#2d333b" stroke="#e0823d" stroke-width="3.5"/><g transform="translate(320 180) scale(1.3)"><circle cx="0" cy="0" r="11" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><circle cx="0" cy="0" r="3.5" fill="#e0823d"/><path d="M0 -19v7M0 12v7M-19 0h7M12 0h7M-13 -13l5 5M8 8l5 5M13 -13l-5 5M-8 8l-5 5" fill="none" stroke="#e0823d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="320" y="250" fill="#e0823d" font-size="14" font-weight="700">Athena</text><text x="320" y="268" fill="#909dab" font-size="12">서버리스 엔진</text><g transform="translate(320 54) scale(1.1)"><path d="M-26 -20q14 -6 26 2q12 -8 26 -2v38q-14 -6 -26 2q-12 -8 -26 -2zM0 -18v38" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19 -9h12M-19 0h12M7 -9h12M7 0h12" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="360" y="48" fill="#b083f0" font-size="14" font-weight="700" text-anchor="start">Glue Data Catalog</text><text x="360" y="67" fill="#909dab" font-size="12" text-anchor="start">테이블 = 메타데이터일 뿐</text><path d="M320 82L320.0 119.0" stroke="#b083f0" stroke-width="2.5" fill="none"/><path d="M320 128L326.0 117.0L314.0 117.0z" fill="#b083f0"/><text x="334" y="110" fill="#b083f0" font-size="12" text-anchor="start">설계도(스키마) 읽기</text><path d="M110 180L259.0 180.0" stroke="#539bf5" stroke-width="2.5" fill="none"/><path d="M268 180L257.0 174.0L257.0 186.0z" fill="#539bf5"/><g transform="translate(620 175) scale(1.7)"><path d="M-28 -20L-20 26Q0 33 20 26L28 -20" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-20" rx="28" ry="8" fill="#444c56" stroke="#57ab5a" stroke-width="2.5"/></g><g transform="translate(604 184) scale(0.6)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(634 184) scale(0.6)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M372 180L557.0 180.0" stroke="#57ab5a" stroke-width="2.5" fill="none"/><path d="M566 180L555.0 174.0L555.0 186.0z" fill="#57ab5a"/><g transform="translate(470 180) scale(1.3)"><circle cx="-4" cy="-4" r="12" fill="none" stroke="#57ab5a" stroke-width="3.5"/><path d="M5 5l12 12" fill="none" stroke="#57ab5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="468" y="150">그 자리에서 스캔</text><text x="620" y="250" fill="#57ab5a" font-size="14" font-weight="700">S3 데이터 파일</text><text x="620" y="268" fill="#909dab" font-size="12">옮겨 싣지 않는다</text><path d="M290 220L189.2 294.6" stroke="#539bf5" stroke-width="2.5" fill="none"/><path d="M182 300L194.4 298.3L187.3 288.6z" fill="#539bf5"/><g transform="translate(150 322)"><path d="M-28 -20L-20 26Q0 33 20 26L28 -20" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-20" rx="28" ry="8" fill="#444c56" stroke="#539bf5" stroke-width="2.5"/></g><text x="188" y="318" fill="#539bf5" font-size="14" font-weight="700" text-anchor="start">S3 결과 위치</text><text x="188" y="337" fill="#909dab" font-size="12" text-anchor="start">결과가 파일로 쌓인다</text><g transform="translate(404 290)"><path d="M0 30l22 -30h318v60h-318z" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30" r="5" fill="#1c2128" stroke="#e0823d" stroke-width="2"/></g><text x="582" y="316" fill="#e0823d" font-size="14" font-weight="700">요금 = 스캔한 데이터량</text><text x="582" y="337" fill="#cdd9e5" font-size="12">압축된 크기 기준 · 실행 시간 아님</text><text x="380" y="382" fill="#909dab" font-size="12.5">DDL 은 과금되지 않는다 · DROP TABLE 을 해도 S3 파일은 남는다</text>
 </svg>

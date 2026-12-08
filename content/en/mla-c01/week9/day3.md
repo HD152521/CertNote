@@ -31,7 +31,7 @@ S3 model artifact (at-rest, OutputDataConfig KmsKeyId)
 Endpoint volume (at-rest, EndpointConfig KmsKeyId) ──HTTPS──▶ Client
 ```
 
-![S3 data, training volumes, model artifacts and endpoint volumes are encrypted at rest with KMS, while transit uses TLS and HTTPS and node-to-node traffic needs its own setting.](/diagrams/mla-c01-w9-encryption-points.svg)
+![S3 data, training volumes, model artifacts and endpoint volumes are encrypted at rest with KMS, while transit uses TLS and HTTPS and node-to-node traffic needs its own setting.](/diagrams/en/mla-c01-w9-encryption-points.svg)
 
 Encryption is complete only when it covers both "when data is still" and "when it moves." Encryption at rest keeps data unreadable even if someone steals the disk, and encryption in transit keeps it unreadable even if the network is tapped. Regulations (HIPAA, PCI, etc.) almost always require both. On the exam, "at-rest only" or "in-transit only" options are usually incomplete answers.
 

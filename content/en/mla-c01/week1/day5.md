@@ -20,7 +20,7 @@ MLA-C01 does not test isolated facts; it asks "for this situation, which tool at
         └──────────────── Retrain Trigger ──────────────────────────┘
 ```
 
-![ML work splits into data preparation, model development, deployment and monitoring, and a retraining trigger returns to the first phase when performance drops.](/diagrams/mla-c01-w1-four-phase-loop.svg)
+![ML work splits into data preparation, model development, deployment and monitoring, and a retraining trigger returns to the first phase when performance drops.](/diagrams/en/mla-c01-w1-four-phase-loop.svg)
 
 The key is the last arrow. Over time, the data distribution of a deployed model changes (drift) and performance drops, which sends you back to the data preparation stage. An ML engineer's job is to automate and stabilize this cycle.
 

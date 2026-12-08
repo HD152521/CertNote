@@ -18,7 +18,7 @@ This is the final week. Today we review the two areas with the largest exam weig
 4. **Storage/query**: ad hoc queries with Athena, or load into Redshift for BI
 5. **Governance**: fine-grained per-team permissions with Lake Formation
 
-![Domains 1 and 2 as one flow from ingestion through catalog, transform, and query to Lake Formation governance](/diagrams/dea-c01-w10-domain12-one-flow.svg)
+![Domains 1 and 2 as one flow from ingestion through catalog, transform, and query to Lake Formation governance](/diagrams/en/dea-c01-w10-domain12-one-flow.svg)
 
 The exam guide splits the two domains into eight tasks. If you know which week of this track touches which task, you can pick your weak spots and go back to them.
 

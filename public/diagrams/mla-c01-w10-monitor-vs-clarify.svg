@@ -1,32 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" width="760" height="226" role="img" aria-labelledby="sclarifyt sclarifyd">
-<title id="sclarifyt">Clarify before deployment versus Model Monitor in production</title>
-<desc id="sclarifyd">Clarify is a one-off analysis before deployment of data bias, prediction bias and explanations. Model Monitor is a continuous scheduled check in production for data quality, model quality, bias drift and attribution drift. The bias drift and attribution drift monitors use Clarify.</desc>
-<defs>
-<marker id="sclarifyb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="sclarifyo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-</style>
-<rect class="card" x="1" y="1" width="758" height="224" rx="8"/>
-<rect class="box" x="24" y="40" width="240" height="92" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="144" y="66.5" text-anchor="middle">Clarify</text>
-<text class="m" x="144" y="83.5" text-anchor="middle">before deployment</text>
-<text class="m" x="144" y="99.5" text-anchor="middle">one-off analysis</text>
-<text class="m" x="144" y="115.5" text-anchor="middle">data + prediction bias, SHAP</text>
-<rect class="box" x="304" y="56" width="152" height="60" rx="6" stroke="#444c56"/>
-<text class="t" x="380" y="82.5" text-anchor="middle">Deploy</text>
-<text class="m" x="380" y="99.5" text-anchor="middle">endpoint</text>
-<rect class="box" x="496" y="40" width="240" height="92" rx="6" stroke="#f0a35e"/>
-<text class="t" x="616" y="66.5" text-anchor="middle">Model Monitor</text>
-<text class="m" x="616" y="83.5" text-anchor="middle">in production, scheduled</text>
-<text class="m" x="616" y="99.5" text-anchor="middle">Data Quality · Model Quality</text>
-<text class="m" x="616" y="115.5" text-anchor="middle">Bias Drift · Attribution Drift</text>
-<path d="M266 86 L302 86" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#sclarifyb)"/>
-<path d="M458 86 L494 86" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#sclarifyb)"/>
-<path d="M616 134 V176 H144 V134" fill="none" stroke="#f0a35e" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sclarifyo)"/>
-<text class="m" x="380" y="200" text-anchor="middle" style="fill:#f0a35e">Bias Drift and Attribution Drift monitors are powered by Clarify</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">배포 전 Clarify와 운영 중 Model Monitor</title><desc id="d">Clarify는 배포 전에 데이터 편향, 예측 편향, 설명을 한 번 분석한다. Model Monitor는 운영 중에 일정대로 데이터 품질, 모델 품질, 편향 드리프트, 기여도 드리프트를 감시한다. 편향·기여도 드리프트 모니터는 Clarify를 사용한다.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle">
+<path d="M30 130H724" fill="none" stroke="#444c56" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><path d="M700 130L732 130" fill="none" stroke="#768390" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M740 130L729 136.5L729 123.5z" fill="#768390"/><g transform="translate(300 130)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 14v-92" stroke-width="5"/><path d="M0 -78h58l-12 17l12 17h-58z"/><circle r="9" fill="#e0823d"/></g><text x="328" y="160" fill="#e0823d" font-weight="700">배포</text><circle cx="130" cy="130" r="34" fill="#22272e" stroke="#b083f0" stroke-width="3"/><g transform="translate(130 130) scale(0.8)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-5" cy="-5" r="18"/><path d="M8 8l16 16" fill="none" stroke-width="6"/></g><text x="130" y="40" fill="#b083f0" font-size="17" font-weight="800">SageMaker Clarify</text><text x="130" y="62" font-size="13">배포 전</text><rect x="75" y="72" width="110" height="26" rx="13" fill="#b083f0" fill-opacity=".16" stroke="#b083f0"/><text x="130" y="89.5" font-size="12">한 번 분석</text><circle cx="430" cy="130" r="34" fill="#22272e" stroke="#57ab5a" stroke-width="3"/><g transform="translate(430 130) scale(0.8)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-26" y="-14" width="52" height="34" rx="6"/><path d="M-12 -14l4 -8h16l4 8" fill="none"/><circle cx="0" cy="3" r="10"/></g><circle cx="530" cy="130" r="34" fill="#22272e" stroke="#57ab5a" stroke-width="3"/><g transform="translate(530 130) scale(0.8)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-26" y="-14" width="52" height="34" rx="6"/><path d="M-12 -14l4 -8h16l4 8" fill="none"/><circle cx="0" cy="3" r="10"/></g><circle cx="630" cy="130" r="34" fill="#22272e" stroke="#57ab5a" stroke-width="3"/><g transform="translate(630 130) scale(0.8)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-26" y="-14" width="52" height="34" rx="6"/><path d="M-12 -14l4 -8h16l4 8" fill="none"/><circle cx="0" cy="3" r="10"/></g><text x="550" y="40" fill="#57ab5a" font-size="17" font-weight="800">SageMaker Model Monitor</text><text x="550" y="62" font-size="13">운영 중</text><rect x="475" y="72" width="150" height="26" rx="13" fill="#57ab5a" fill-opacity=".16" stroke="#57ab5a"/><text x="550" y="89.5" font-size="12">일정대로 계속</text><text x="130" y="190" font-size="13">데이터 편향</text><text x="130" y="212" font-size="13">예측 편향</text><text x="130" y="234" font-size="13">설명 (SHAP)</text><text x="450" y="196" font-size="13" font-weight="700">Data Quality</text><text x="450" y="220" font-size="13" font-weight="700">Model Quality</text><text x="640" y="196" fill="#b083f0" font-size="13" font-weight="700">Bias Drift</text><text x="640" y="220" fill="#b083f0" font-size="13" font-weight="700">Attribution Drift</text><rect x="568" y="178" width="144" height="52" rx="10" fill="none" stroke="#b083f0" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M640 232L640 262L130 262L130 248" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/><path d="M130 240L136.5 251L123.5 251z" fill="#b083f0"/><text x="385" y="284" fill="#b083f0" font-size="13" font-weight="700">편향·기여도 드리프트 모니터는 속에서 Clarify를 쓴다</text></g></svg>

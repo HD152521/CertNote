@@ -122,7 +122,7 @@ A Metric Filter applies a filter pattern to the *new* events arriving in a log g
 
 The core of security detection is to send CloudTrail logs to CloudWatch Logs (the CloudTrail → CloudWatch Logs integration) and then catch risky API calls with JSON patterns.
 
-![CloudTrail events land in a log group, a Metric Filter increments a metric on every pattern match, and an Alarm watching that metric publishes to SNS once the threshold is breached](/diagrams/scs-c03-w8-metricfilter-pipeline.svg)
+![CloudTrail events land in a log group, a Metric Filter increments a metric on every pattern match, and an Alarm watching that metric publishes to SNS once the threshold is breached](/diagrams/en/scs-c03-w8-metricfilter-pipeline.svg)
 
 ```
 # Detect root account usage (CIS recommended alarm)

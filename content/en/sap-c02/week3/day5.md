@@ -34,7 +34,7 @@ Third-party/internal service private access?
     └── Security appliance traffic chaining → Gateway Load Balancer Endpoint
 ```
 
-![Selection tree for connectivity split into three questions: VPC to VPC, on-premises link and private service access](/diagrams/sap-c02-w3-connectivity-decision-tree.svg)
+![Selection tree for connectivity split into three questions: VPC to VPC, on-premises link and private service access](/diagrams/en/sap-c02-w3-connectivity-decision-tree.svg)
 
 > 💡 **OSI Layer Service Mapping**: Topology theory perspective, these services handle different abstraction levels. VPC Peering and TGW handle **L3 network level** connection (IP routing). PrivateLink handles **service level** connection (DNS + ENI, L4-L7). DX handles **L1/L2 physical-datalink level** with L3 BGP on top. MACsec is **L2 (ethernet frame) encryption**. Abstraction level differences determine each service's characteristics (CIDR requirements, directionality, scalability). For example, PrivateLink allows CIDR overlap because connecting at service unit (ENI) level, not IP routing. L3 bypass with L4 connection means CIDR collision doesn't cause routing problems.
 

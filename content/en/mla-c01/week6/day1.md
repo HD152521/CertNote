@@ -163,7 +163,7 @@ When numbers appear in a scenario, it is faster to narrow the candidates by cons
    → Real-time/serverless are out → Asynchronous (1GB·60 min) or Batch Transform
 ```
 
-![A decision tree that picks batch transform, asynchronous, real-time or serverless inference by response need, data scale and traffic pattern.](/diagrams/mla-c01-w6-inference-decision-tree.svg)
+![A decision tree that picks batch transform, asynchronous, real-time or serverless inference by response need, data scale and traffic pattern.](/diagrams/en/mla-c01-w6-inference-decision-tree.svg)
 
 ## Scenario Keyword → Answer Mapping
 

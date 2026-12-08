@@ -45,7 +45,7 @@ Q6. Service-to-service communication
      └─ Discovery only → Cloud Map
 ```
 
-![Week 7 decision tree of six questions: starting point, data plane, node scaling, pod permissions, cost and service-to-service communication](/diagrams/sap-c02-w7-container-decision-tree.svg)
+![Week 7 decision tree of six questions: starting point, data plane, node scaling, pod permissions, cost and service-to-service communication](/diagrams/en/sap-c02-w7-container-decision-tree.svg)
 
 Once this tree is drawn in your head, you can check as you solve the 12 questions which branch your own answer diverged on.
 

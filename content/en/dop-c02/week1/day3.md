@@ -37,7 +37,7 @@ Linear      GitLab        Actions      CodeGuru       (versioning)    Lambda ali
                           ECR build                                                   Incident Manager
 ```
 
-![Map of SDLC stages to the AWS tools used at each stage](/diagrams/dop-c02-w1-sdlc-tool-map.svg)
+![Map of SDLC stages to the AWS tools used at each stage](/diagrams/en/dop-c02-w1-sdlc-tool-map.svg)
 
 The essentials of each stage:
 

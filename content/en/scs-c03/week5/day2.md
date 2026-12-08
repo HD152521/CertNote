@@ -59,7 +59,7 @@ The envelope encryption workflow is as follows.
 4. Immediately wipe the plaintext data key from memory
 ```
 
-![The four encrypt and four decrypt steps of envelope encryption: use the plaintext data key, wipe it at once, and store only the encrypted data key beside the data](/diagrams/scs-c03-w5-envelope-flow.svg)
+![The four encrypt and four decrypt steps of envelope encryption: use the plaintext data key, wipe it at once, and store only the encrypted data key beside the data](/diagrams/en/scs-c03-w5-envelope-flow.svg)
 
 The security effect of envelope encryption lies in "minimizing the lifetime of the plaintext data key." The plaintext of the data key is *erased from memory right after the encryption operation*, and *only the encrypted data key* is stored on disk next to the data. So even if the disk/storage is stolen, the data key cannot be unwrapped without the KMS key, and the data cannot be decrypted without the data key. If you disable or delete the KMS key, none of the data keys anywhere in the world can be unwrapped, so effectively all the data is neutralized at once (crypto-shredding).
 

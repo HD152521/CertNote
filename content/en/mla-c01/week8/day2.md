@@ -25,7 +25,7 @@ Clarify attaches at three points: before training, after training, and in operat
                                                   CloudWatch metrics → alarms
 ```
 
-![Clarify attaches at three points: data bias before training, prediction bias and SHAP after training, and the bias and attribution drift monitors in production.](/diagrams/mla-c01-w8-clarify-three-points.svg)
+![Clarify attaches at three points: data bias before training, prediction bias and SHAP after training, and the bias and attribution drift monitors in production.](/diagrams/en/mla-c01-w8-clarify-three-points.svg)
 
 Why look at bias and explanation in operation too? A model that was fair at training time can become unfavorable to a particular group if the distribution of incoming data changes. Also, if the importance of the features the model relies on changes over time, that itself is a warning sign that the model's behavior has changed. MLA-C01 ties "responsible AI" and monitoring together to ask about this.
 

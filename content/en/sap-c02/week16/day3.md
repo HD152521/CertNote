@@ -65,7 +65,7 @@ The secret of DMS's zero downtime is that **CDC reads the source DB's transactio
 ## Modernization Patterns: Safely Decomposing a Monolith
 
 
-![The Strangler Fig pattern: API Gateway routes old features to the monolith and new features to Lambda or Fargate, moving one feature at a time](/diagrams/sap-c02-w16-strangler-fig.svg)
+![The Strangler Fig pattern: API Gateway routes old features to the monolith and new features to Lambda or Fargate, moving one feature at a time](/diagrams/en/sap-c02-w16-strangler-fig.svg)
 
 ### The Strangler Fig Pattern: Gradual Strangling
 

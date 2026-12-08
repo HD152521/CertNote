@@ -1,50 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="tdationgate ddationgate">
-<title id="tdationgate">Data quality validation gate with quarantine and notification</title>
-<desc id="ddationgate">A Glue job ingests data and evaluates data quality, then a Choice state decides. If critical rules pass and the score meets the threshold the data is loaded into curated. Otherwise it is quarantined, SNS notifies, and the run ends as failed. Evaluation results also go to EventBridge, where a rule for failed evaluations feeds SNS or Lambda.</desc>
-<defs>
-<marker id="dationgateb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="dationgateg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
-<marker id="dationgater" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5534b"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.n{font:700 12px system-ui,sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
-<rect class="box" x="24" y="70" width="170" height="74" rx="6" stroke="#444c56"/>
-<text class="t" x="109" y="103.5" text-anchor="middle">Glue job</text>
-<text class="m" x="109" y="120.5" text-anchor="middle">ingest + DQ evaluation</text>
-<rect class="box" x="260" y="76" width="130" height="62" rx="6" stroke="#f0a35e"/>
-<text class="t" x="325" y="103.5" text-anchor="middle">Choice</text>
-<text class="m" x="325" y="120.5" text-anchor="middle">pass / fail?</text>
-<path d="M194 107H258" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#dationgateb)"/>
-<rect class="box" x="480" y="24" width="256" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="608" y="48.5" text-anchor="middle">Load to curated</text>
-<text class="m" x="608" y="65.5" text-anchor="middle">critical rules pass AND score OK</text>
-<path d="M390 94L478 56" fill="none" stroke="#8ddb8c" stroke-width="1.8" marker-end="url(#dationgateg)"/>
-<text class="m" x="444" y="60" text-anchor="middle">pass</text>
-<rect class="box" x="480" y="110" width="256" height="50" rx="6" stroke="#e5534b"/>
-<text class="t" x="608" y="131.5" text-anchor="middle">Quarantine</text>
-<text class="m" x="608" y="148.5" text-anchor="middle">keep failed data + reason</text>
-<path d="M390 120L478 135" fill="none" stroke="#e5534b" stroke-width="1.8" marker-end="url(#dationgater)"/>
-<text class="m" x="432" y="150" text-anchor="middle">else</text>
-<rect class="box" x="480" y="190" width="120" height="44" rx="6" stroke="#e5534b"/>
-<text class="t" x="540" y="217" text-anchor="middle">SNS</text>
-<rect class="box" x="616" y="190" width="120" height="44" rx="6" stroke="#e5534b"/>
-<text class="t" x="676" y="217" text-anchor="middle">Fail run</text>
-<path d="M608 160V188" fill="none" stroke="#e5534b" stroke-width="1.8" marker-end="url(#dationgater)"/>
-<path d="M600 212H614" fill="none" stroke="#e5534b" stroke-width="1.8" marker-end="url(#dationgater)"/>
-<path d="M24 260H736" fill="none" stroke="#444c56" stroke-width="1.4"/>
-<rect class="box" x="24" y="274" width="220" height="44" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="134" y="292.5" text-anchor="middle">EventBridge</text>
-<text class="m" x="134" y="309.5" text-anchor="middle">DQ evaluation event</text>
-<rect class="box" x="300" y="274" width="200" height="44" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="400" y="301" text-anchor="middle">Rule: state = FAILED</text>
-<rect class="box" x="556" y="274" width="180" height="44" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="646" y="301" text-anchor="middle">SNS / Lambda</text>
-<path d="M244 296H298" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#dationgateb)"/>
-<path d="M500 296H554" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#dationgateb)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' font-size="13" font-weight="500" fill="#cdd9e5" text-anchor="middle">
+<title id="t">품질 검증 게이트: 적재, 격리, 통보</title><desc id="d">Glue 잡이 수집과 품질 평가를 하고 Choice 상태가 판정한다. 치명 규칙을 통과하고 점수가 기준 이상이면 curated에 적재하고, 아니면 격리한 뒤 SNS로 알리고 실패로 끝낸다. 평가 결과는 EventBridge로도 나가 FAILED 규칙이 SNS나 Lambda로 넘긴다.</desc>
+<rect x="1" y="1" width="758" height="418" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(76 142) scale(1.8)"><circle cx="0" cy="0" r="11" fill="#2d333b" stroke="#539bf5" stroke-width="3"/><circle cx="0" cy="0" r="3.5" fill="#539bf5"/><path d="M0 -19v7M0 12v7M-19 0h7M12 0h7M-13 -13l5 5M8 8l5 5M13 -13l-5 5M-8 8l-5 5" fill="none" stroke="#539bf5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="76" y="196" fill="#539bf5" font-size="14" font-weight="700">Glue 잡</text><text x="76" y="214" fill="#909dab" font-size="12">수집 + 품질 평가</text><path d="M116 142L219.0 142.0" stroke="#539bf5" stroke-width="2.5" fill="none"/><path d="M228 142L217.0 136.0L217.0 148.0z" fill="#539bf5"/><g transform="translate(170 118) scale(0.6)"><path d="M-17 -23h23l11 11v35h-34z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -23v11h11M-9 -3h18M-9 6h18M-9 15h11" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="238" y="94" width="14" height="100" rx="3" fill="#e0823d"/><rect x="308" y="94" width="14" height="100" rx="3" fill="#e0823d"/><path d="M252 112h56" fill="none" stroke="#e0823d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 108l-8 8M280 108l-8 8M298 108l-8 8" fill="none" stroke="#1c2128" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="280" y="214" fill="#e0823d" font-size="14" font-weight="700">검문소</text><text x="280" y="232" fill="#909dab" font-size="12">Choice</text><path d="M326 122L551.2 68.1" stroke="#57ab5a" stroke-width="2.5" fill="none"/><path d="M560 66L547.9 62.7L550.7 74.4z" fill="#57ab5a"/><text x="430" y="56" fill="#57ab5a">통과</text><text x="430" y="74" fill="#909dab" font-size="12">치명 규칙 통과 + 점수 0.95 이상</text><g transform="translate(602 66)"><path d="M-28 -20L-20 26Q0 33 20 26L28 -20" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-20" rx="28" ry="8" fill="#444c56" stroke="#57ab5a" stroke-width="2.5"/></g><g transform="translate(602 70)"><path d="M-8 0l6 7l11 -13" fill="none" stroke="#57ab5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="642" y="71" fill="#57ab5a" font-weight="700" text-anchor="start">curated 적재</text><path d="M326 156L363.7 172.4" stroke="#e5534b" stroke-width="2.5" fill="none"/><path d="M372 176L364.3 166.1L359.5 177.1z" fill="#e5534b"/><text x="354" y="150" fill="#e5534b" font-size="12.5" text-anchor="start">그 외</text><rect x="380" y="160" width="70" height="56" rx="4" fill="#2d333b" stroke="#e5534b" stroke-width="2"/><path d="M394 160v56M408 160v56M422 160v56M436 160v56" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="415" y="236" fill="#e5534b" font-weight="700">격리</text><text x="415" y="254" fill="#909dab" font-size="12">버리거나 덮지 않기</text><path d="M456 188L507.0 188.0" stroke="#e5534b" stroke-width="2.5" fill="none"/><path d="M516 188L505.0 182.0L505.0 194.0z" fill="#e5534b"/><g transform="translate(548 186) scale(1.3)"><path d="M-15 10q5 -5 5 -14a10 11 0 0 1 20 0q0 9 5 14zM-4 16a4 4 0 0 0 8 0" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -15v-5" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="548" y="236" font-weight="700">SNS 통보</text><path d="M582 188L631.0 188.0" stroke="#e5534b" stroke-width="2.5" fill="none"/><path d="M640 188L629.0 182.0L629.0 194.0z" fill="#e5534b"/><path d="M662 164h28l20 20v28l-20 20h-28l-20 -20v-28z" fill="#5b2d2d" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(676 198)"><path d="M-7 -7l14 14M7 -7l-14 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="676" y="252" fill="#e5534b" font-weight="700">실패로 종료</text><path d="M76 224v84H150" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M150 308L177.0 308.0" stroke="#b083f0" stroke-width="2.5" fill="none"/><path d="M186 308L175.0 302.0L175.0 314.0z" fill="#b083f0"/><path d="M214 332l14 -34l14 34M218 322h20" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="228" cy="294" r="4" fill="#b083f0"/><path d="M216 284q-8 10 0 20M240 284q8 10 0 20" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="228" y="354" fill="#b083f0" font-weight="700">EventBridge</text><text x="228" y="372" fill="#909dab" font-size="12">평가 완료 이벤트</text><path d="M270 308L357.0 308.0" stroke="#b083f0" stroke-width="2.5" fill="none"/><path d="M366 308L355.0 302.0L355.0 314.0z" fill="#b083f0"/><g transform="translate(394 308) scale(1.2)"><path d="M-18 -16h36l-13 16v14l-10 6v-20z" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="394" y="354" font-weight="700">실패만 거르는 규칙</text><text x="394" y="372" fill="#909dab" font-size="12">state = FAILED</text><path d="M424 308L507.0 308.0" stroke="#b083f0" stroke-width="2.5" fill="none"/><path d="M516 308L505.0 302.0L505.0 314.0z" fill="#b083f0"/><g transform="translate(548 308) scale(1.3)"><rect x="-17" y="-12" width="34" height="24" rx="4" fill="#b083f0"/><path d="M-17 -10L0 3L17 -10" fill="none" stroke="#1c2128" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="548" y="354" font-weight="700">SNS / Lambda</text><text x="380" y="402" fill="#909dab" font-size="12">EventBridge 이벤트는 "지표를 CloudWatch 로 게시" 옵션이 켜져 있어야 나간다</text>
 </svg>

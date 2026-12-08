@@ -179,7 +179,7 @@ When the click times for the same user are `10:00, 10:02, 10:03, 10:11, 10:12`, 
 - With tumbling, every event belongs to exactly one window, so totals are not duplicated. It suits aggregations where double counting is prohibited, such as settlement.
 - A session window's length varies with the data, so it has to hold state for a long time. That is why the Flink family, which has state-management features, fits, and a stateless Lambda does not.
 
-![Tumbling windows are fixed, non-overlapping segments; sliding windows are fixed-length and overlap as they move; session windows close once activity pauses, so their length varies per event](/diagrams/dea-c01-w1-window-types.svg)
+![Tumbling windows are fixed, non-overlapping segments; sliding windows are fixed-length and overlap as they move; session windows close once activity pauses, so their length varies per event](/diagrams/en/dea-c01-w1-window-types.svg)
 
 ## Choosing a Stream Processing Engine: Lambda vs. Flink vs. Glue Streaming
 

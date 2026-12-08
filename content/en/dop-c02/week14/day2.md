@@ -64,7 +64,7 @@ aws securityhub enable-organization-admin-account --admin-account-id AUDIT-ACCT
 aws securityhub update-organization-configuration --auto-enable
 ```
 
-![Findings from multiple accounts and regions flow up to the delegated administrator (Audit) account's aggregation region, where standards are enabled org-wide and new accounts auto-register](/diagrams/dop-c02-w14-securityhub-aggregation.svg)
+![Findings from multiple accounts and regions flow up to the delegated administrator (Audit) account's aggregation region, where standards are enabled org-wide and new accounts auto-register](/diagrams/en/dop-c02-w14-securityhub-aggregation.svg)
 
 ## Multi-Region Aggregation: Region Aggregator
 
@@ -76,7 +76,7 @@ Security Hub is a Regional service. An organization with resources spread across
 
 On top of Security Hub, "what to do automatically when a Finding appears" splits into three approaches. Distinguishing these three is the heart of the DOP exam.
 
-![Security Hub finding remediation has three paths: a Custom Action is triggered manually by an operator through EventBridge, Imported events send every finding to EventBridge so Lambda or SSM can fix the resource, and an Automation Rule only updates finding fields inside Security Hub](/diagrams/dop-c02-w14-securityhub-remediation-paths.svg)
+![Security Hub finding remediation has three paths: a Custom Action is triggered manually by an operator through EventBridge, Imported events send every finding to EventBridge so Lambda or SSM can fix the resource, and an Automation Rule only updates finding fields inside Security Hub](/diagrams/en/dop-c02-w14-securityhub-remediation-paths.svg)
 
 ### 1. Custom Action: Operator Triggers Manually from the Console
 

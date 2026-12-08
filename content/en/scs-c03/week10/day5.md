@@ -34,7 +34,7 @@ EventBridge rule (pattern filter + InputTransformer)
    ▼ [Post-incident] CloudTrail/Detective timeline, measure MTTR, improve runbooks
 ```
 
-![How one incident flows from a GuardDuty finding through EventBridge and the SSM runbook to post-incident review.](/diagrams/scs-c03-w10-incident-flow.svg)
+![How one incident flows from a GuardDuty finding through EventBridge and the SSM runbook to post-incident review.](/diagrams/en/scs-c03-w10-incident-flow.svg)
 
 Key insight: **automation buys time (containment, evidence preservation), and humans focus on judgment (impact analysis, irreversible decisions, root cause).** The two are not competing; they divide the labor.
 

@@ -43,7 +43,7 @@ This week covered inference deployment, which is how a trained model is actually
 
 Let's burn Day 1's key table into memory once more.
 
-![A decision tree that picks batch transform, asynchronous, real-time or serverless inference by response need, data scale and traffic pattern.](/diagrams/mla-c01-w6-inference-decision-tree.svg)
+![A decision tree that picks batch transform, asynchronous, real-time or serverless inference by response need, data scale and traffic pattern.](/diagrams/en/mla-c01-w6-inference-decision-tree.svg)
 
 | Option | Response | Traffic | Payload / time | Always-on cost |
 |------|------|--------|---------------|----------------|

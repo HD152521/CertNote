@@ -6,7 +6,7 @@ Today we re-weave the four days' core concepts and comprehensively check underst
 
 ## Four Axes Threading Through the Week
 
-![The four axes of Week 13: AZ failure response, Region failure response, DR recovery, and validation](/diagrams/dop-c02-w13-resilience-map.svg)
+![The four axes of Week 13: AZ failure response, Region failure response, DR recovery, and validation](/diagrams/en/dop-c02-w13-resilience-map.svg)
 
 ### Day 1 — Multi-AZ: Distributed Principles of Replication and Quorum
 

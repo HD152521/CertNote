@@ -20,7 +20,7 @@ Root
 └── OU: Suspended ── SCP: DenyAll (for quarantine)
 ```
 
-![The organization tree of Root, OUs and accounts, with SCP inheritance.](/diagrams/scs-c03-w11-org-scp-tree.svg)
+![The organization tree of Root, OUs and accounts, with SCP inheritance.](/diagrams/en/scs-c03-w11-org-scp-tree.svg)
 
 The management account (formerly the master account) is the apex of billing and control, the account that created the organization. An important pitfall is that **you should not put workloads in the management account, and SCPs do not apply to it**: SCPs cannot control members of the management account, so running workloads there creates a governance hole.
 
@@ -359,7 +359,7 @@ In June 2014, **Code Spaces**, a UK code hosting company, had an attacker gain a
 
 > 🎯 **Scenario**: The security team must operate organization-wide GuardDuty, Security Hub, and Config, but an audit requirement says they must never receive access to billing information or permission to change the organization structure. You also need to block any path by which the security team could grant itself administrator privileges. How do you design it? -> (1) Register the Audit account as the **delegated administrator** of each security service, so organization-wide operation is possible without management account permissions. (2) Apply an SCP that makes a **permissions boundary** mandatory (an `iam:PermissionsBoundary` condition on `iam:CreateRole`), so the security team can create IAM roles inside the Audit account but those roles cannot exceed a specific ceiling. (3) Put no human users in the management account, and access it only through IAM Identity Center. If you pick only the delegated administrator as the answer, the self-privilege-escalation path in (2) is left open.
 
-![How the management account, the Security Tooling account (delegated admin), the Log Archive account (immutable logs) and workload accounts relate](/diagrams/scs-c03-w11-central-security-accounts.svg)
+![How the management account, the Security Tooling account (delegated admin), the Log Archive account (immutable logs) and workload accounts relate](/diagrams/en/scs-c03-w11-central-security-accounts.svg)
 
 ## Cementing Understanding with the CLI
 

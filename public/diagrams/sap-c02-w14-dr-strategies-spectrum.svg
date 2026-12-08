@@ -1,41 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
-<title id="t1">The four DR strategies are one spectrum: how much you keep running</title>
-<desc id="d1">Backup and Restore keeps nothing running and has the longest RTO at the lowest cost; Pilot Light keeps only the database warm; Warm Standby keeps a scaled-down full stack running; Multi-Site Active-Active runs both regions at full capacity for near-zero RTO at roughly double cost.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bar{stroke-opacity:.6}
-  .h{fill:#adbac7;font:600 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 9px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 8.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
-<text class="l" x="380" y="22">DR region capacity kept running ──────────────────────────▶</text>
-
-<rect class="bar" x="40" y="36" width="160" height="26" rx="4" fill="#6cb6ff" fill-opacity=".15" stroke="#6cb6ff"/>
-<text class="h" x="120" y="54">Backup &amp; Restore</text>
-<rect class="bar" x="210" y="36" width="160" height="26" rx="4" fill="#6cb6ff" fill-opacity=".3" stroke="#6cb6ff"/>
-<text class="h" x="290" y="54">Pilot Light</text>
-<rect class="bar" x="380" y="36" width="160" height="26" rx="4" fill="#f0a35e" fill-opacity=".3" stroke="#f0a35e"/>
-<text class="h" x="460" y="54">Warm Standby</text>
-<rect class="bar" x="550" y="36" width="170" height="26" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c"/>
-<text class="h" x="635" y="54">Multi-Site Active-Active</text>
-
-<text class="m" x="120" y="82">0% running</text>
-<text class="m" x="290" y="82">DB only, hot</text>
-<text class="m" x="460" y="82">scaled-down full stack</text>
-<text class="m" x="635" y="82">100%, both take traffic</text>
-
-<text class="m" x="120" y="98">RTO: hours–days</text>
-<text class="m" x="290" y="98">RTO: 10min–hours</text>
-<text class="m" x="460" y="98">RTO: minutes–30min</text>
-<text class="m" x="635" y="98">RTO: ~0–seconds</text>
-
-<text class="m" x="120" y="114">cost $</text>
-<text class="m" x="290" y="114">cost $$</text>
-<text class="m" x="460" y="114">cost $$$</text>
-<text class="m" x="635" y="114">cost $$$$ (~2x)</text>
-
-<line x1="40" y1="140" x2="720" y2="140" stroke="#373e47" stroke-width="1"/>
-<text class="l" x="380" y="162">Pilot Light vs Warm Standby: the deciding question is "is the app server already running?"</text>
-<text class="m" x="380" y="182">Pilot Light starts the app cold on failover; Warm Standby only scales an already-running app out.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" width="760" height="362" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">DR 4전략의 가동 용량·RTO·비용</title><desc id="d">Backup and Restore, Pilot Light, Warm Standby, Multi-Site Active-Active 순으로 켜 둔 용량과 비용은 늘고 RTO는 짧아진다</desc>
+<rect x="1" y="1" width="758" height="360" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="30" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">DR 리전에 평소 얼마나 켜 두는가</text><path d="M60 48L693 48" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M700 48L690.3 42.7L690.3 53.3z" fill="#768390"/><text x="148" y="76" fill="#768390" font-size="13.5" font-weight="700" text-anchor="middle">Backup &amp; Restore</text><rect x="122" y="88" width="52" height="112" rx="8" fill="#2d333b" stroke="#545d68" stroke-width="1.5"/><text x="148" y="219" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">0% · 데이터만 복사</text><rect x="84" y="238" width="128" height="10" rx="5" fill="#373e47"/><rect x="84" y="238" width="128" height="10" rx="5" fill="#e5534b"/><text x="148" y="268" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">수 시간~수 일</text><g transform="translate(148 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><text x="312" y="76" fill="#539bf5" font-size="13.5" font-weight="700" text-anchor="middle">Pilot Light</text><rect x="286" y="88" width="52" height="112" rx="8" fill="#2d333b" stroke="#545d68" stroke-width="1.5"/><rect x="290" y="172" width="44" height="24" rx="5" fill="#539bf5"/><text x="312" y="219" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">DB 만 켜 둠</text><rect x="248" y="238" width="128" height="10" rx="5" fill="#373e47"/><rect x="248" y="238" width="86" height="10" rx="5" fill="#e5534b"/><text x="312" y="268" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">10분~수 시간</text><g transform="translate(301 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><g transform="translate(323 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><text x="476" y="76" fill="#b083f0" font-size="13.5" font-weight="700" text-anchor="middle">Warm Standby</text><rect x="450" y="88" width="52" height="112" rx="8" fill="#2d333b" stroke="#545d68" stroke-width="1.5"/><rect x="454" y="138" width="44" height="58" rx="5" fill="#b083f0"/><text x="476" y="219" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">작게 전체 가동</text><rect x="412" y="238" width="128" height="10" rx="5" fill="#373e47"/><rect x="412" y="238" width="44" height="10" rx="5" fill="#e5534b"/><text x="476" y="268" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">수 분~30분</text><g transform="translate(454 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><g transform="translate(476 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><g transform="translate(498 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><text x="640" y="76" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="middle">Multi-Site Active-Active</text><rect x="614" y="88" width="52" height="112" rx="8" fill="#2d333b" stroke="#545d68" stroke-width="1.5"/><rect x="618" y="88" width="44" height="108" rx="5" fill="#57ab5a"/><text x="640" y="219" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">100% · 양쪽 처리</text><rect x="576" y="238" width="128" height="10" rx="5" fill="#373e47"/><rect x="576" y="238" width="8" height="10" rx="5" fill="#e5534b"/><text x="640" y="268" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">0~수 초</text><g transform="translate(607 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><g transform="translate(629 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><g transform="translate(651 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><g transform="translate(673 296) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#e0823d"/><text x="0" y="5" fill="#1c2128" font-size="14" font-weight="800" text-anchor="middle">$</text></g><text x="42" y="140" fill="#909dab" font-size="12.5" font-weight="500" text-anchor="middle">켜 둔</text><text x="42" y="158" fill="#909dab" font-size="12.5" font-weight="500" text-anchor="middle">용량</text><text x="42" y="248" fill="#e5534b" font-size="13" font-weight="800" text-anchor="middle">RTO</text><text x="42" y="301" fill="#e0823d" font-size="13" font-weight="800" text-anchor="middle">비용</text><text x="722" y="301" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">약 2배</text><rect x="60" y="320" width="640" height="28" rx="14" fill="#539bf5" fill-opacity=".18" stroke="#539bf5" stroke-width="1.5"/><text x="380" y="339" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">Pilot Light 는 앱을 새로 켜야 하고, Warm Standby 는 켜진 앱을 늘리기만 한다</text>
 </svg>

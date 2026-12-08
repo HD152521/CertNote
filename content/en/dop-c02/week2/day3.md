@@ -64,7 +64,7 @@ Domain (organizational unit, usually 1-2)
 
 CodeArtifact's most powerful feature is **Upstream chaining**. Connecting Upstream to a Repository automatically fetches and caches packages not found locally.
 
-![Package request falls through production, shared-cache and the External Connection, then is cached](/diagrams/dop-c02-w2-codeartifact-upstream-resolution.svg)
+![Package request falls through production, shared-cache and the External Connection, then is cached](/diagrams/en/dop-c02-w2-codeartifact-upstream-resolution.svg)
 
 ```
 Build tool (npm install lodash@4.17.21)

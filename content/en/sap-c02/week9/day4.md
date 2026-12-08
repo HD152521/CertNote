@@ -10,7 +10,7 @@ Governing data lake permissions with only IAM and S3 bucket policies quickly hit
 
 **AWS Lake Formation** bridges this gap. A separate permission layer built atop Glue Data Catalog that grants permissions not just at database and table level but down to **column, row filter, and cell** level. When a user queries via Athena, Redshift Spectrum, or EMR, that engine asks Lake Formation "what can this principal see in this table" and returns only allowed columns and filters to allowed rows. If IAM says "can you open the door," Lake Formation determines "which drawers in the room can you see."
 
-![A query must first pass the IAM policy's table-level allow, then pass Lake Formation's column, row and cell level grants before it can see the data — IAM or an S3 policy alone cannot express column or row restrictions](/diagrams/sap-c02-w9-lakeformation-permission-layers.svg)
+![A query must first pass the IAM policy's table-level allow, then pass Lake Formation's column, row and cell level grants before it can see the data — IAM or an S3 policy alone cannot express column or row restrictions](/diagrams/en/sap-c02-w9-lakeformation-permission-layers.svg)
 
 > 💡 **Related Theory**: Row-level and column-level permissions are data lake implementations of the classic database security topics **Row-Level Security (RLS)** and **Column-Level Security (CLS)**. Traditional RDBMs (PostgreSQL's RLS policies, Oracle VPD) attach security predicates to tables, automatically injecting "WHERE tenant_id = current_user" into a user's query to filter rows. Lake Formation implements the same concept at the catalog metadata layer, showing different rows and columns per user without replicating physical files or creating separate views. In SAP exams, "exclude only PII columns / show only specific region rows" points to Lake Formation CLS·RLS (data filters).
 
@@ -39,7 +39,7 @@ Large enterprises typically centralize data in one account (Producer) and share 
 
 > 🔍 **Deeper Dive**: This pattern connects with **AWS Organizations and multi-account strategy** (a SAP core topic). Placing a central data lake in a separate data account and having departmental accounts share only needed data via RAM+LF ("isolate blast radius with account boundaries while data stays centrally governed") is the foundation of multi-account data mesh. The combination of Control Tower provisioning accounts, SCP establishing guardrails, and Lake Formation managing data permissions centrally is enterprise data governance best practice. In exams, "multiple accounts share a central lake + fine-grained row·column permissions" points to RAM + Lake Formation.
 
-![A producer account shares its Glue catalog through RAM, and the consumer account queries it with Athena or Redshift Spectrum through Lake Formation column and row filters](/diagrams/sap-c02-w9-lakeformation-cross-account-ram.svg)
+![A producer account shares its Glue catalog through RAM, and the consumer account queries it with Athena or Redshift Spectrum through Lake Formation column and row filters](/diagrams/en/sap-c02-w9-lakeformation-cross-account-ram.svg)
 
 ## AWS DataZone and Glue Data Quality — Two Pillars of Governance
 

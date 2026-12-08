@@ -90,7 +90,7 @@ The first row is decisive on a security exam. A metadata service call happens in
 
 Flow Logs record **only metadata**. If a question says "inspect the packet contents to find malware signatures," the answer is not Flow Logs but **VPC Traffic Mirroring** (replicate full packets and analyze them with an IDS/IPS). Also, Flow Logs are *not a real-time capture* - they are collected and flushed per aggregation window (about 10 minutes by default, or 1 minute) - so they are not a tool for immediate packet-level blocking.
 
-![What Flow Logs record (metadata of flows crossing the ENI), what they miss (metadata service, Amazon DNS, DHCP and more) and where to look instead](/diagrams/scs-c03-w7-flowlog-blind-spots.svg)
+![What Flow Logs record (metadata of flows crossing the ENI), what they miss (metadata service, Amazon DNS, DHCP and more) and where to look instead](/diagrams/en/scs-c03-w7-flowlog-blind-spots.svg)
 
 ## Custom Format and Deep Visibility Fields
 
@@ -333,7 +333,7 @@ The order of starting with `ALERT` and moving to `BLOCK` has exactly the same sh
 | Resolver DNS Firewall | Domain-based allow/block | DNS layer | Yes |
 | Network Firewall | Stateful inspection, IPS, domain filtering | L3-L7 | Yes |
 
-![Five network logging tools compared by what they see and whether they can block traffic.](/diagrams/scs-c03-w7-network-logging-tools.svg)
+![Five network logging tools compared by what they see and whether they can block traffic.](/diagrams/en/scs-c03-w7-network-logging-tools.svg)
 
 The fork the exam asks about in this table is **the second column (what it sees) and the last column (can it block)**. If it asks about "detection and investigation," the answer is Flow Logs and Resolver query logs; if it asks about "packet contents," Traffic Mirroring; if it asks about "blocking," DNS Firewall or Network Firewall. Answering with a logging tool as a blocking tool, or a blocking tool as an investigation tool, is the typical wrong-answer pattern.
 

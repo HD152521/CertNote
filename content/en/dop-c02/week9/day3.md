@@ -37,7 +37,7 @@ The key to this separation is that **alarms attach to the environment and valida
 
 > The storage backend of a ConfigurationProfile (Hosted/SSM/S3/Secrets Manager) is chosen according to the size and nature of the configuration. **Hosted Configuration** is the simplest choice, versioned directly by AppConfig, and suits small feature flags and settings. Use **SSM Parameter** when you already use Parameter Store, **S3** when the configuration is large, close to 10MB, and **Secrets Manager** when it contains secrets. What matters is that whichever backend you use, AppConfig's deployment strategy, validation, and rollback mechanisms apply the same way. AppConfig is not a store but a "deployment orchestrator": its real job is to deploy that value safely and gradually, wherever you keep it.
 
-![How an Application relates to Environments (alarm monitors), Configuration Profiles (validators), the storage options and the deployment strategy](/diagrams/dop-c02-w9-appconfig-five-elements.svg)
+![How an Application relates to Environments (alarm monitors), Configuration Profiles (validators), the storage options and the deployment strategy](/diagrams/en/dop-c02-w9-appconfig-five-elements.svg)
 
 ## Deployment Strategy: The Math of the Canary
 
@@ -120,7 +120,7 @@ How does the application fetch AppConfig configuration? The simplest way is to c
 
 The **AppConfig Lambda Extension** solves this problem elegantly. When you attach the Extension as a Lambda layer, a small sidecar process starts next to the function that **polls AppConfig periodically in the background and caches the latest value**. The function code fetches the cached value not from external AppConfig but from `http://localhost:2772` inside the same execution environment.
 
-![The Lambda function code reads configuration from the AppConfig extension on localhost:2772, which serves it from a local cache and calls AppConfig only on a cache miss or once the poll interval has elapsed](/diagrams/dop-c02-w9-appconfig-lambda-extension.svg)
+![The Lambda function code reads configuration from the AppConfig extension on localhost:2772, which serves it from a local cache and calls AppConfig only on a cache miss or once the poll interval has elapsed](/diagrams/en/dop-c02-w9-appconfig-lambda-extension.svg)
 
 ```yaml
 Resources:

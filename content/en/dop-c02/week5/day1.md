@@ -47,7 +47,7 @@ Pipeline (entire workflow — owns IAM, Artifact Store, KMS)
 
 > 📚 **Case study**: Capital One's 2019 re:Invent presentation on multi-account pipelines. They managed 300+ microservices each with independent CodePipeline, while keeping Artifact S3 bucket and KMS key in central Tooling account and only CrossAccountDeployRole in Spoke accounts. The most frequent problem in this pattern was "S3 works but KMS fails"—Artifact decryption failures, solved by explicitly adding all Spoke account Roles to the KMS Key Policy.
 
-![A pipeline holds stages joined by transitions; actions inside a stage run in parallel or in series by runOrder, and artifacts pass through an S3 and KMS artifact store](/diagrams/dop-c02-w5-pipeline-hierarchy.svg)
+![A pipeline holds stages joined by transitions; actions inside a stage run in parallel or in series by runOrder, and artifacts pass through an S3 and KMS artifact store](/diagrams/en/dop-c02-w5-pipeline-hierarchy.svg)
 
 ## 6 Action Categories: The Logic Behind Classification
 
@@ -290,7 +290,7 @@ aws codepipeline enable-stage-transition \
   --transition-type Inbound
 ```
 
-![How artifacts pass between actions through the KMS-encrypted S3 artifact store](/diagrams/dop-c02-w5-artifact-flow.svg)
+![How artifacts pass between actions through the KMS-encrypted S3 artifact store](/diagrams/en/dop-c02-w5-artifact-flow.svg)
 
 > 💡 **Related theory**: The 5GB Artifact limit is not merely a size constraint but reflects design philosophy. Pipeline Artifacts are "delivery medium for build results," not "bulk data storage." If build results are several GB, the pattern is typically to put only image URI or S3 path "pointer" in Artifact and store actual bulk output separately in ECR or S3. This pointer pattern is "Configuration as Data" approach, keeping pipeline Artifacts small and fast while storing actual bulk output separately—separation of concerns principle.
 

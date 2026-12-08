@@ -1,32 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img" aria-labelledby="tfourlayers dfourlayers">
-<title id="tfourlayers">Four layers stacked on one data lake table</title>
-<desc id="dfourlayers">One data lake table is governed at the same time by four layers: permissions with Lake Formation, table format with Iceberg Hudi Delta or Hive, layout with zones partitions and file size, and storage with classes and lifecycle.</desc>
-<defs>
-
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.n{font:700 12px system-ui,sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="374" rx="8"/>
-<rect class="box" x="24" y="24" width="712" height="66" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="48" y="54">Permissions</text>
-<text class="m" x="48" y="74">who sees which columns / rows</text>
-<text class="t" x="300" y="64">Lake Formation</text>
-<rect class="box" x="24" y="104" width="712" height="66" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="48" y="134">Table format</text>
-<text class="m" x="48" y="154">consistency and changes</text>
-<text class="t" x="300" y="144">Hive | Iceberg | Hudi | Delta</text>
-<rect class="box" x="24" y="184" width="712" height="66" rx="6" stroke="#f0a35e"/>
-<text class="t" x="48" y="214">Layout</text>
-<text class="m" x="48" y="234">how little a query reads</text>
-<text class="t" x="300" y="224">zones, partitions, Parquet, file size</text>
-<rect class="box" x="24" y="264" width="712" height="66" rx="6" stroke="#444c56"/>
-<text class="t" x="48" y="294">Storage</text>
-<text class="m" x="48" y="314">cost of keeping it</text>
-<text class="t" x="300" y="304">storage class, lifecycle</text>
-<text class="m" x="24" y="360">Wrong choice per layer: PII exposed / half-written reads / full scans / surprise retrieval fees</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' font-size="13" font-weight="500" fill="#cdd9e5" text-anchor="middle">
+<title id="t">한 레이크 테이블에 동시에 걸리는 네 층</title><desc id="d">권한(Lake Formation), 테이블 포맷(Hive·Iceberg·Hudi·Delta), 레이아웃(존·파티션·파일 크기), 스토리지(클래스·수명주기)가 한 테이블에 겹쳐 걸리며, 층마다 잘못 고르면 다른 사고가 난다.</desc>
+<rect x="1" y="1" width="758" height="388" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="150" y="30" fill="#909dab" font-size="12">층 · 묻는 것 · 도구</text><text x="634" y="30" fill="#e5534b" font-size="12">잘못 고르면</text><path d="M290 308v14l90 30l90 -30v-14l-90 30z" fill="#57ab5a" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 308l90 -30l90 30l-90 30z" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 232v14l90 30l90 -30v-14l-90 30z" fill="#539bf5" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 232l90 -30l90 30l-90 30z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 156v14l90 30l90 -30v-14l-90 30z" fill="#b083f0" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 156l90 -30l90 30l-90 30z" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 80v14l90 30l90 -30v-14l-90 30z" fill="#e5534b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 80l90 -30l90 30l-90 30z" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(380 78)"><path d="M-7 -2v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="-11" y="-2" width="22" height="17" rx="3" fill="#e5534b"/><circle cx="0" cy="6" r="2.5" fill="#1c2128"/></g><g transform="translate(380 156) scale(0.6)"><path d="M-26 -20q14 -6 26 2q12 -8 26 -2v38q-14 -6 -26 2q-12 -8 -26 -2zM0 -18v38" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19 -9h12M-19 0h12M7 -9h12M7 0h12" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(366 232) scale(0.55)"><path d="M-30 -20h20l7 8h33v32h-60z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(394 236) scale(0.55)"><path d="M-30 -20h20l7 8h33v32h-60z" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(380 308) scale(0.6)"><path d="M-28 -20L-20 26Q0 33 20 26L28 -20" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-20" rx="28" ry="8" fill="#444c56" stroke="#57ab5a" stroke-width="2.5"/></g><text x="150" y="70" fill="#e5534b" font-size="15" font-weight="700">권한</text><text x="150" y="89" fill="#cdd9e5" font-size="12">누가 어느 컬럼·행까지?</text><text x="150" y="107" fill="#909dab" font-size="12">Lake Formation</text><path d="M478 84h58" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><rect x="539" y="70" width="190" height="28" rx="14" fill="#e5534b" fill-opacity="0.16" stroke="#e5534b"/><text x="634" y="88.5" font-size="12.5">PII 노출</text><text x="150" y="146" fill="#b083f0" font-size="15" font-weight="700">테이블 포맷</text><text x="150" y="165" fill="#cdd9e5" font-size="12">일관성과 변경은?</text><text x="150" y="183" fill="#909dab" font-size="12">Hive · Iceberg · Hudi · Delta</text><path d="M478 160h58" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><rect x="539" y="146" width="190" height="28" rx="14" fill="#e5534b" fill-opacity="0.16" stroke="#e5534b"/><text x="634" y="164.5" font-size="12.5">반쯤 쓰인 데이터 노출</text><text x="150" y="222" fill="#539bf5" font-size="15" font-weight="700">레이아웃</text><text x="150" y="241" fill="#cdd9e5" font-size="12">얼마나 적게 읽게 할까?</text><text x="150" y="259" fill="#909dab" font-size="12">존 · 파티션 · 파일 크기</text><path d="M478 236h58" fill="none" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><rect x="539" y="222" width="190" height="28" rx="14" fill="#e5534b" fill-opacity="0.16" stroke="#e5534b"/><text x="634" y="240.5" font-size="12.5">전체 스캔</text><text x="150" y="298" fill="#57ab5a" font-size="15" font-weight="700">스토리지</text><text x="150" y="317" fill="#cdd9e5" font-size="12">얼마에 보관할까?</text><text x="150" y="335" fill="#909dab" font-size="12">스토리지 클래스 · 수명주기</text><path d="M478 312h58" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><rect x="539" y="298" width="190" height="28" rx="14" fill="#e5534b" fill-opacity="0.16" stroke="#e5534b"/><text x="634" y="316.5" font-size="12.5">검색 요금 폭탄</text>
 </svg>

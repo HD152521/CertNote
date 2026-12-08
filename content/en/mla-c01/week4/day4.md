@@ -61,7 +61,7 @@ The value of JumpStart lies in "reuse of representation learning". A model train
                              High performance with little data and short time
 ```
 
-![Transfer learning freezes the lower and middle layers of a pre-trained model as a feature extractor and trains only a new output layer on your data.](/diagrams/mla-c01-w4-transfer-learning.svg)
+![Transfer learning freezes the lower and middle layers of a pre-trained model as a feature extractor and trains only a new output layer on your data.](/diagrams/en/mla-c01-w4-transfer-learning.svg)
 
 There are three key benefits.
 

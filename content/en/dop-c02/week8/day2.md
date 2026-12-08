@@ -8,7 +8,7 @@ Today we examine why StackSets' two permission models both exist, how the Organi
 
 In distributed systems, fan-out means "propagating one source command to N targets simultaneously." Message queue pub/sub, Kubernetes DaemonSet, Ansible multi-host playbook all follow this pattern. StackSets is the same fan-out, but the difference is (1) targets are **AWS Accounts** (security boundaries), (2) you must pre-establish IAM trust relationships to each target, (3) policy is needed for how to handle partial failures. These three create all the complexity of StackSets.
 
-![A StackSet fans out to per-account, per-Region stack instances, with self-managed and service-managed permission models](/diagrams/dop-c02-w8-stacksets-structure.svg)
+![A StackSet fans out to per-account, per-Region stack instances, with self-managed and service-managed permission models](/diagrams/en/dop-c02-w8-stacksets-structure.svg)
 
 ```
 StackSet (defined in Administration account)
@@ -96,7 +96,7 @@ aws cloudformation create-stack-instances \
 - **RegionConcurrencyType**: PARALLEL (all regions simultaneously) vs SEQUENTIAL (region by region).
 - **RegionOrder**: When SEQUENTIAL, specify region order explicitly.
 
-![Region A finishes within its failure budget; Region B exceeds its budget, so already-started instances still finish while only new ones stop; with SEQUENTIAL, the Regions queued after B are never attempted at all](/diagrams/dop-c02-w8-stacksets-operation-prefs.svg)
+![Region A finishes within its failure budget; Region B exceeds its budget, so already-started instances still finish while only new ones stop; with SEQUENTIAL, the Regions queued after B are never attempted at all](/diagrams/en/dop-c02-w8-stacksets-operation-prefs.svg)
 
 How to set these numbers? **Too high bursts CloudFormation API rate limits and Lambda concurrency,** **too low turns 1000-account deployment into days**. Practical guidelines:
 

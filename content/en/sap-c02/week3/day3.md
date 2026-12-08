@@ -30,7 +30,7 @@ AWS Site-to-Site VPN automatically creates **two IPsec tunnels** between Custome
 Each tunnel: Maximum 1.25Gbps throughput
 ```
 
-![Two IPsec tunnels link the customer gateway to AWS VPN endpoints in different AZs, leading to a VGW or TGW](/diagrams/sap-c02-w3-vpn-tunnel-architecture.svg)
+![Two IPsec tunnels link the customer gateway to AWS VPN endpoints in different AZs, leading to a VGW or TGW](/diagrams/en/sap-c02-w3-vpn-tunnel-architecture.svg)
 
 Both tunnels can remain active simultaneously. Using BGP, you can advertise identical routes on both tunnels and split traffic (Active-Active). Using Static Routes, AWS selects one tunnel as primary and one as backup (Active-Passive).
 
@@ -68,7 +68,7 @@ Practical Usage: Approximately 8~10Gbps (considering ECMP hash unevenness)
 
 > 🎯 **Scenario**: A media streaming company transfers 100GB of rendering results every night from on-premises rendering farm to AWS S3. Current single VPN connection maxes out 2.5Gbps but transfer time is too long. DX takes months to provision. Quick solution: migrate to TGW and configure 4 VPN connections with ECMP for theoretically 10Gbps expansion. Additional cost from 4 VPN connection hourly charges is much faster than DX provisioning time.
 
-![Four VPN connections with two tunnels each terminate on one Transit Gateway with ECMP, and flows are spread by a 5-tuple hash](/diagrams/sap-c02-w3-tgw-ecmp-vpn.svg)
+![Four VPN connections with two tunnels each terminate on one Transit Gateway with ECMP, and flows are spread by a 5-tuple hash](/diagrams/en/sap-c02-w3-tgw-ecmp-vpn.svg)
 
 ## Accelerated Site-to-Site VPN: Leveraging Global Backbone
 

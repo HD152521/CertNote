@@ -31,7 +31,7 @@ As WA became the de facto standard for cloud architecture governance, competing 
 
 The WA Tool is a managed service provided free on the console (or via API). Understanding the workflow precisely is essential for solving exam questions like "what is produced at which stage."
 
-![Well-Architected Tool flow: define workload, choose Lens, answer questions, HRI/MRI derived, improvement plan, save Milestone](/diagrams/sap-c02-w13-wa-tool-workflow.svg)
+![Well-Architected Tool flow: define workload, choose Lens, answer questions, HRI/MRI derived, improvement plan, save Milestone](/diagrams/en/sap-c02-w13-wa-tool-workflow.svg)
 
 ```
 [1] Define Workload (name, environment, region, owner)

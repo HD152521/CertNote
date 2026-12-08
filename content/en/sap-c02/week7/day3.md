@@ -180,7 +180,7 @@ ECR ────[manifest + index]────► Task execute immediately
                               (typically 200-500MB actual use)
 ```
 
-![Comparison of a traditional full image pull with SOCI lazy loading that fetches only the needed files](/diagrams/sap-c02-w7-fargate-soci-pull.svg)
+![Comparison of a traditional full image pull with SOCI lazy loading that fetches only the needed files](/diagrams/en/sap-c02-w7-fargate-soci-pull.svg)
 
 SOCI requires ECR pre-indexing; user-side changes minimal. Fargate Task Definition auto-applies.
 

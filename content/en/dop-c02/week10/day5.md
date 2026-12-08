@@ -40,7 +40,7 @@ What this table says is that "the cost model differs for each signal." Metrics r
 
 Memorizing tools and placing them in an incident flow are different skills. Lay a single outage out as a timeline and every tool from Week 10 shows up once in its proper place. Follow a hypothetical payment outage.
 
-![Incident timeline placing the Week 10 tools across detection, notification, diagnosis, recovery, and prevention](/diagrams/dop-c02-w10-incident-timeline.svg)
+![Incident timeline placing the Week 10 tools across detection, notification, diagnosis, recovery, and prevention](/diagrams/en/dop-c02-w10-incident-timeline.svg)
 
 `T+0s`. The downstream DynamoDB of the payment Lambda starts throwing throttles. Users don't know yet. `T+30s`. A Synthetics API Canary poking the payment endpoint every 5 minutes gets a 5xx — or the 5xx-rate metric alarm satisfies its "3 out of 5" condition. **Everything up to here is MTTD (detection).** `T+1min`. The 5xx alarm and the p99 latency alarm satisfy the Composite Alarm's `AND`, and exactly one page goes to on-call via SNS — not individual alarm noise, but just one "combination of symptoms where users are actually affected." **This is MTTA (acknowledgement).** `T+3min`. On-call opens Logs Insights and narrows the cause with `filter @message like /ProvisionedThroughputExceeded/`, then opens the X-Ray trace using the correlation ID embedded in the logs and sees that the DynamoDB stage of "API GW → Lambda → DynamoDB" is colored red. **This is the start of MTTR (recovery).** `T+8min`. Recovery by switching to On-Demand or increasing capacity. `T+1 day`. The postmortem produces the prevention item "there was no DynamoDB capacity alarm," and a new alarm and an Anomaly Detection band are added.
 

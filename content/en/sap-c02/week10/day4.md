@@ -27,7 +27,7 @@ Results stored in S3, alerted via CloudWatch.
 
 > 📚 **Case Study**: An e-commerce recommendation team silently watched accuracy degrade for months before discovering it via sales drop. Root cause: new marketing campaign brought users whose behavior distribution vastly differed from training data (data drift). Enabling Model Monitor Data Quality and connecting input distribution deviation past baseline to CloudWatch Alarms, they got immediate alerts. Piping to EventBridge autostarted retraining—when distribution exceeded thresholds, alerts fired, auto-retraining kicked in. Lesson: detect drift "when inputs change," not "after it explodes." Waiting for labels is too late.
 
-![The four Model Monitor monitors: Data Quality needs no labels, Model Quality needs ground-truth labels, and results go to S3 reports and CloudWatch alarms](/diagrams/sap-c02-w10-model-monitor-four-types.svg)
+![The four Model Monitor monitors: Data Quality needs no labels, Model Quality needs ground-truth labels, and results go to S3 reports and CloudWatch alarms](/diagrams/en/sap-c02-w10-model-monitor-four-types.svg)
 
 ## Feature Store — Train-Serve Skew Structural Trap
 
@@ -54,7 +54,7 @@ Deploying which model to production isn't a casual decision. **Model Registry** 
 
 Stitching all pieces: self-healing ML systems.
 
-![The MLOps retraining loop: a SageMaker Pipeline trains, evaluates and checks a condition, then the model is registered, approved and deployed, and Model Monitor drift triggers the pipeline again](/diagrams/sap-c02-w10-mlops-retrain-pipeline.svg)
+![The MLOps retraining loop: a SageMaker Pipeline trains, evaluates and checks a condition, then the model is registered, approved and deployed, and Model Monitor drift triggers the pipeline again](/diagrams/en/sap-c02-w10-mlops-retrain-pipeline.svg)
 
 ```
 [CodeCommit/Git] → [CodePipeline] → [SageMaker Pipeline (DAG)]

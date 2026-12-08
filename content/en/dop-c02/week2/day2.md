@@ -57,7 +57,7 @@ Let's view one complete flow of GitHub Actions calling AWS APIs in slow motion.
    Expiration: "..."
 ```
 
-![GitHub Actions requests a JWT from GitHub's OIDC provider, then calls STS AssumeRoleWithWebIdentity; STS verifies the token against the trust policy (iss/aud/sub) before returning temporary credentials](/diagrams/dop-c02-w2-github-oidc-flow.svg)
+![GitHub Actions requests a JWT from GitHub's OIDC provider, then calls STS AssumeRoleWithWebIdentity; STS verifies the token against the trust policy (iss/aud/sub) before returning temporary credentials](/diagrams/en/dop-c02-w2-github-oidc-flow.svg)
 
 Let's examine each stage's details.
 

@@ -24,7 +24,7 @@ Concurrency is one of Lambda's most confusing concepts. The same word is used wi
 | **Reserved Concurrency** | Reserve part of the pool for a specific function. Also acts as an upper limit. | Isolation + upper bound |
 | **Provisioned Concurrency (PC)** | Maintain N pre-warmed (initialized) instances. | Zero cold start, but costs apply |
 
-![The account's shared unreserved pool (default 1,000) is used by all functions; Reserved Concurrency carves out and caps a slice for one function; Provisioned Concurrency keeps a warm subset of that slice always initialized](/diagrams/sap-c02-w8-lambda-concurrency-types.svg)
+![The account's shared unreserved pool (default 1,000) is used by all functions; Reserved Concurrency carves out and caps a slice for one function; Provisioned Concurrency keeps a warm subset of that slice always initialized](/diagrams/en/sap-c02-w8-lambda-concurrency-types.svg)
 
 Reserved and PC can be used together. For example, "this function is Reserved=200, PC=50" means 50 instances are always warm, traffic above that scales up to 150 cold, and requests exceeding 200 are throttled.
 
@@ -54,7 +54,7 @@ The largest component is **Init Code**. A Java Spring Boot function can lose 2~3
 
 > ⚠️ **Trap**: Enabling SnapStart breaks the stateless function assumption. For example, if init generates a UUID.randomUUID() as an instance ID for cache keys, all SnapStart restorations get the same ID, causing cache collisions. The exam doesn't ask directly, but it's a common real-world pitfall worth knowing.
 
-![Without SnapStart, AWS-side setup, Init code, and the first handler execution stack up in sequence; SnapStart skips most of that by restoring a pre-captured snapshot instead of re-running Init](/diagrams/sap-c02-w8-lambda-cold-start-phases.svg)
+![Without SnapStart, AWS-side setup, Init code, and the first handler execution stack up in sequence; SnapStart skips most of that by restoring a pre-captured snapshot instead of re-running Init](/diagrams/en/sap-c02-w8-lambda-cold-start-phases.svg)
 
 ## VPC Integration and Hyperplane ENI — Before and After 2019
 

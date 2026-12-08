@@ -1,45 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
-<title id="t1">Partition pruning: only the matching partition is scanned</title>
-<desc id="d1">A query filtering WHERE day='25' skips the day=01 and day=24 partition folders entirely and scans only the day=25 folder, instead of reading the whole dataset.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .q{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
-  .skip{fill:none;stroke:#768390;stroke-opacity:.5;stroke-dasharray:4,3}
-  .scan{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.7}
-  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .mono{font-family:ui-monospace, "SFMono-Regular", Consolas, monospace}
-</style>
-<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
-
-<rect class="q" x="290" y="14" width="180" height="32" rx="6"/>
-<text class="l mono" x="380" y="35" style="font-size:12px">WHERE day = '25'</text>
-
-<line x1="330" y1="46" x2="150" y2="84" stroke="#768390" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="4,3"/>
-<line x1="380" y1="46" x2="380" y2="84" stroke="#768390" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="4,3"/>
-<line x1="430" y1="46" x2="610" y2="84" stroke="#6cb6ff" stroke-opacity=".8" stroke-width="1.8" marker-end="url(#arrScan)"/>
-
-<rect class="skip" x="60" y="86" width="180" height="78" rx="6"/>
-<text class="m mono" x="150" y="108" style="font-size:11px">year=2026/month=05</text>
-<text class="m mono" x="150" y="124" style="font-size:11px">day=01</text>
-<text class="m" x="150" y="146">skipped</text>
-<text class="m" x="150" y="160" style="font-size:9.5px">not read at all</text>
-
-<rect class="skip" x="290" y="86" width="180" height="78" rx="6"/>
-<text class="m mono" x="380" y="108" style="font-size:11px">year=2026/month=06</text>
-<text class="m mono" x="380" y="124" style="font-size:11px">day=24</text>
-<text class="m" x="380" y="146">skipped</text>
-<text class="m" x="380" y="160" style="font-size:9.5px">not read at all</text>
-
-<rect class="scan" x="520" y="86" width="180" height="78" rx="6"/>
-<text class="l mono" x="610" y="108" style="font-size:11px">year=2026/month=06</text>
-<text class="l mono" x="610" y="124" style="font-size:11px">day=25</text>
-<text class="l" x="610" y="146" style="font-weight:700">scanned</text>
-<text class="m" x="610" y="160" style="font-size:9.5px">only this partition's files</text>
-
-<text class="m" x="380" y="188">Partition pruning: the planner reads only the folders that match the filter, skipping every other partition untouched</text>
-<defs>
-<marker id="arrScan" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".85"/></marker>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 296" width="760" height="296" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">파티션 프루닝</title><desc id="d">날짜 조건을 파티션 키에 걸면 day=01, day=24 폴더는 읽지 않고 day=25 폴더만 스캔한다.</desc>
+<rect x="1" y="1" width="758" height="294" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="230" y="18" width="300" height="40" rx="20" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-opacity=".7"/><text x="380" y="43" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">WHERE … month = '06' AND day = '25'</text><g opacity=".5"><g transform="translate(130 142) scale(2.2)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-24 -16H-8L-3 -10H24V18H-24Z"/></g><text x="130" y="150" fill="#909dab" font-size="16" font-weight="700" text-anchor="middle">day=01</text><text x="130" y="204" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">year=2026/month=05</text></g><g transform="translate(174 164)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-9 -3V-10A9 9 0 0 1 9 -10V-3" fill="none"/><rect x="-14" y="-3" width="28" height="21" rx="4"/><path d="M0 4v6"/></g><rect x="55" y="219" width="150" height="26" rx="13" fill="#1c2128"/><rect x="55" y="219" width="150" height="26" rx="13" fill="#768390" fill-opacity=".17" stroke="#768390"/><text x="130" y="236.5" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">열지도 않는다</text><g opacity=".5"><g transform="translate(380 142) scale(2.2)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-24 -16H-8L-3 -10H24V18H-24Z"/></g><text x="380" y="150" fill="#909dab" font-size="16" font-weight="700" text-anchor="middle">day=24</text><text x="380" y="204" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">year=2026/month=06</text></g><g transform="translate(424 164)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-9 -3V-10A9 9 0 0 1 9 -10V-3" fill="none"/><rect x="-14" y="-3" width="28" height="21" rx="4"/><path d="M0 4v6"/></g><rect x="305" y="219" width="150" height="26" rx="13" fill="#1c2128"/><rect x="305" y="219" width="150" height="26" rx="13" fill="#768390" fill-opacity=".17" stroke="#768390"/><text x="380" y="236.5" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">열지도 않는다</text><g><g transform="translate(630 142) scale(2.2)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-24 -16H-8L-3 -10H24V18H-24Z"/></g><text x="630" y="150" fill="#cdd9e5" font-size="16" font-weight="700" text-anchor="middle">day=25</text><text x="630" y="204" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">year=2026/month=06</text></g><path d="M448 60Q620 60 628 98" fill="none" stroke="#539bf5" stroke-width="3.5"/><path d="M628 98L630.9 88.4L621.5 90.4Z" fill="#539bf5"/><g transform="translate(674 160) scale(1.1)" fill="#2d333b" stroke="#e0823d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="-4" cy="-4" r="14"/><path d="M7 7L19 19" stroke-width="5"/></g><rect x="555" y="219" width="150" height="26" rx="13" fill="#1c2128"/><rect x="555" y="219" width="150" height="26" rx="13" fill="#57ab5a" fill-opacity=".17" stroke="#57ab5a"/><text x="630" y="236.5" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">여기만 읽는다</text><text x="380" y="276" fill="#e0823d" font-size="12.5" font-weight="500" text-anchor="middle">조건에 파티션 키를 써야 건너뛴다. 다른 컬럼으로만 거르면 전부 읽는다</text></svg>

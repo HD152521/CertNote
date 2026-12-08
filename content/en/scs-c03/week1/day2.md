@@ -144,7 +144,7 @@ Placing the two policies side by side makes the difference clear at a glance. Th
 // ▲ The Principal element is required — the resource side has no way of knowing who is coming
 ```
 
-![An identity policy attaches to the IAM role and has no Principal element; a resource policy attaches to the S3 bucket and requires a Principal element. Both describe exactly the same allowed access from two sides](/diagrams/scs-c03-w1-identity-vs-resource.svg)
+![An identity policy attaches to the IAM role and has no Principal element; a resource policy attaches to the S3 bucket and requires a Principal element. Both describe exactly the same allowed access from two sides](/diagrams/en/scs-c03-w1-identity-vs-resource.svg)
 
 | Item | Identity policy | Resource policy |
 |------|---------------|---------------|

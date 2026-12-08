@@ -1,45 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t11s d11s">
-<title id="t11s">X-Ray sampling rules evaluated by priority</title>
-<desc id="d11s">Rules are evaluated in ascending priority and the first match wins. Priority 100 matches /checkout/* with reservoir 100 and rate 100 percent. Priority 200 matches /health with reservoir 0 and rate 0 percent. The Default rule at priority 9000 matches everything else with reservoir 1 and rate 5 percent.</desc>
-<defs>
-<marker id="a11s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.dn{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#a11s)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="278" rx="8"/>
-<text class="m" x="70" y="34">Priority</text>
-<text class="m" x="150" y="34">Match</text>
-<text class="m" x="320" y="34">Reservoir</text>
-<text class="m" x="450" y="34">Fixed rate</text>
-<text class="m" x="580" y="34">Result</text>
-<rect class="box" x="50" y="44" width="690" height="42" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="70" y="70">100</text>
-<text class="t" x="150" y="70">/checkout/*</text>
-<text class="t" x="320" y="70">100</text>
-<text class="t" x="450" y="70">100%</text>
-<text class="t" x="580" y="70">trace all</text>
-<rect class="box" x="50" y="108" width="690" height="42" rx="6" stroke="#f0a35e"/>
-<text class="t" x="70" y="134">200</text>
-<text class="t" x="150" y="134">/health</text>
-<text class="t" x="320" y="134">0</text>
-<text class="t" x="450" y="134">0%</text>
-<text class="t" x="580" y="134">excluded</text>
-<rect class="box" x="50" y="172" width="690" height="42" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="70" y="198">9000</text>
-<text class="t" x="150" y="198">Default  *</text>
-<text class="t" x="320" y="198">1</text>
-<text class="t" x="450" y="198">5%</text>
-<text class="t" x="580" y="198">5% of the rest</text>
-<path class="dn" d="M30 50V210"/>
-<text class="m" x="20" y="232" >low number first</text>
-<path class="dn" d="M110 88V106"/>
-<text class="m" x="120" y="102">no match</text>
-<path class="dn" d="M110 152V170"/>
-<text class="m" x="120" y="166">no match</text>
-<text class="m" x="50" y="258">First matching rule wins: specific paths get low numbers, the catch-all gets the highest.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">X-Ray 샘플링 규칙은 Priority 순서</title><desc id="d">Priority 100 /checkout/* 은 reservoir 100, 100%. 200 /health 는 0, 0%. 9000 Default 는 1, 5%. 처음 맞는 규칙이 적용된다</desc>
+<rect x="1" y="1" width="758" height="402" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(60 34) scale(1.3)"><rect x="-17" y="-12" width="34" height="24" rx="4" fill="#539bf5" stroke="#539bf5"/><path d="M-16 -10L0 3L16 -10" fill="none" stroke="#1c2128" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="60" y="66" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">요청</text><path d="M60 74L60 324" fill="none" stroke="#768390" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 330L64.8 321.2L55.2 321.2z" fill="#768390"/><text x="60" y="352" fill="#909dab" font-size="12" text-anchor="middle">위에서부터</text><text x="522" y="30" fill="#909dab" font-size="12" text-anchor="middle">Reservoir</text><text x="640" y="30" fill="#909dab" font-size="12" text-anchor="middle">FixedRate</text><path d="M62 80L106 80" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 80L103.2 75.2L103.2 84.8z" fill="#57ab5a"/><rect x="116" y="42" width="620" height="76" rx="12" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/><circle cx="160" cy="80" r="28" fill="#2d333b" stroke="#57ab5a" stroke-width="3"/><text x="160" y="78" fill="#cdd9e5" font-size="15" font-weight="800" text-anchor="middle">100</text><text x="160" y="94" fill="#909dab" font-size="12" text-anchor="middle">Priority</text><text x="208" y="76" fill="#cdd9e5" font-size="15" font-weight="700">/checkout/*</text><text x="208" y="98" fill="#909dab" font-size="12">결제는 전부 추적</text><text x="522" y="87" fill="#cdd9e5" font-size="20" font-weight="800" text-anchor="middle">100</text><rect x="584" y="60" width="112" height="20" rx="10" fill="#2d333b" stroke="#545d68"/><rect x="584" y="60" width="112" height="20" rx="10" fill="#57ab5a" stroke="none"/><text x="640" y="102" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">100%</text><text x="208" y="138" fill="#909dab" font-size="12">▼ 안 맞으면 다음 규칙</text><path d="M62 186L106 186" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 186L103.2 181.2L103.2 190.8z" fill="#e5534b"/><rect x="116" y="148" width="620" height="76" rx="12" fill="#e5534b" fill-opacity=".14" stroke="#e5534b"/><circle cx="160" cy="186" r="28" fill="#2d333b" stroke="#e5534b" stroke-width="3"/><text x="160" y="184" fill="#cdd9e5" font-size="15" font-weight="800" text-anchor="middle">200</text><text x="160" y="200" fill="#909dab" font-size="12" text-anchor="middle">Priority</text><text x="208" y="182" fill="#cdd9e5" font-size="15" font-weight="700">/health</text><text x="208" y="204" fill="#909dab" font-size="12">헬스체크는 제외</text><text x="522" y="193" fill="#cdd9e5" font-size="20" font-weight="800" text-anchor="middle">0</text><rect x="584" y="166" width="112" height="20" rx="10" fill="#2d333b" stroke="#545d68"/><text x="640" y="208" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">0%</text><text x="208" y="244" fill="#909dab" font-size="12">▼ 안 맞으면 다음 규칙</text><path d="M62 292L106 292" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 292L103.2 287.2L103.2 296.8z" fill="#539bf5"/><rect x="116" y="254" width="620" height="76" rx="12" fill="#539bf5" fill-opacity=".14" stroke="#539bf5"/><circle cx="160" cy="292" r="28" fill="#2d333b" stroke="#539bf5" stroke-width="3"/><text x="160" y="290" fill="#cdd9e5" font-size="15" font-weight="800" text-anchor="middle">9000</text><text x="160" y="306" fill="#909dab" font-size="12" text-anchor="middle">Priority</text><text x="208" y="288" fill="#cdd9e5" font-size="15" font-weight="700">Default  *</text><text x="208" y="310" fill="#909dab" font-size="12">나머지는 조금만</text><text x="522" y="299" fill="#cdd9e5" font-size="20" font-weight="800" text-anchor="middle">1</text><rect x="584" y="272" width="112" height="20" rx="10" fill="#2d333b" stroke="#545d68"/><rect x="584" y="272" width="8" height="20" rx="10" fill="#539bf5" stroke="none"/><text x="640" y="314" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">5%</text><rect x="121" y="364" width="610" height="26" rx="13" fill="#e0823d" fill-opacity=".14" stroke="#e0823d"/><text x="426" y="381.5" fill="#cdd9e5" font-size="12.5" font-weight="600" text-anchor="middle">처음 맞은 규칙에서 끝 · 구체적인 경로는 작은 숫자, * 는 가장 큰 숫자</text>
 </svg>

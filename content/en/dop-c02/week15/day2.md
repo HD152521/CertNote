@@ -10,7 +10,7 @@ All hybrid design starts from one constraint: **On-prem firewalls block inbound.
 
 This is how SSM Agent and CodeDeploy Agent work. Both open outbound HTTPS (443) from DC to AWS, receiving commands and artifacts over that connection. No inbound ports needed — this same philosophy as **bastion-less** ops (SSM Session Manager kills bastion + port 22).
 
-![Push requires AWS to open an inbound connection into the data center, which the firewall blocks by default; Pull has the on-prem agent open an outbound connection out to AWS, which the firewall already allows](/diagrams/dop-c02-w15-pull-vs-push-firewall.svg)
+![Push requires AWS to open an inbound connection into the data center, which the firewall blocks by default; Pull has the on-prem agent open an outbound connection out to AWS, which the firewall already allows](/diagrams/en/dop-c02-w15-pull-vs-push-firewall.svg)
 
 > 💡 **Related theory**: Pull model's advantage flows from distributed systems' **connection directionality** principle. Firewalls are asymmetric by nature — outbound allowed, inbound blocked is the default policy. To manage many nodes behind NAT, the pattern is: nodes connect to center (pull) not center to nodes (push). Message queue consumers pull from broker; IoT devices maintain outbound MQTT; GitOps agents poll Git. Core trade-off: Pull is firewall-friendly, scales well (center doesn't need every node address), but command propagation has polling latency. Push is immediate but needs inbound paths and node inventory. Hybrid almost always chooses Pull.
 
@@ -26,7 +26,7 @@ Reaching AWS APIs is subtler. Internet's blocked, so `s3.amazonaws.com` public e
 
 > 🔍 **Deeper**: DNS is a hidden gotcha in hybrid. DC servers need private IPs for VPC Endpoint names. `secretsmanager.ap-northeast-2.amazonaws.com` should resolve to private IP, but DC's on-prem DNS doesn't know that. **Route 53 Resolver Inbound/Outbound Endpoints** bridge both directions — Inbound lets DC query AWS private zones, Outbound lets AWS query DC internal domains. When making VPC Endpoint, **"Private DNS enabled"** is key — this makes standard AWS endpoint names resolve to private IPs. Exam gotcha: "PrivateLink Endpoint made but DC still resolves to public IP" — usually Resolver Endpoint unconfigured or Private DNS disabled.
 
-![On-premises reaches the VPC over Direct Connect with a VPN backup, and uses interface endpoints and Route 53 Resolver for private API access and name resolution](/diagrams/dop-c02-w15-hybrid-topology.svg)
+![On-premises reaches the VPC over Direct Connect with a VPN backup, and uses interface endpoints and Route 53 Resolver for private API access and name resolution](/diagrams/en/dop-c02-w15-hybrid-topology.svg)
 
 ## SSM Hybrid Activation — Treat DC Servers Like EC2
 
@@ -83,7 +83,7 @@ aws rolesanywhere create-trust-anchor \
 
 > 📚 **Case study**: **Codecov** (2021) supply chain: Bash Uploader script was compromised, exfiltrated **static cloud access keys from CI environment variables** to attacker server. Lesson: "Static long credentials in CI = full infrastructure key bleed on CI compromise." Industry moved to OIDC, Roles Anywhere, IRSA — **ephemeral, cert-based credentials.**
 
-![An on-premises server authenticates to Roles Anywhere with a corporate CA certificate and receives temporary credentials without any static key](/diagrams/dop-c02-w15-roles-anywhere.svg)
+![An on-premises server authenticates to Roles Anywhere with a corporate CA certificate and receives temporary credentials without any static key](/diagrams/en/dop-c02-w15-roles-anywhere.svg)
 
 ## Secret, Config, Monitoring Unification — One Tool Both Sides
 

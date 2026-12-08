@@ -76,7 +76,7 @@ def handler(event, context):
 
 > ⚠️ **Pitfall**: If Lambda fails to send response through any exception path, CFN waits **1 hour by default** (configurable up to 3 days). That entire time the Stack remains `CREATE_IN_PROGRESS` or `UPDATE_IN_PROGRESS`, blocking other changes. So all Custom Resource Lambdas must **guarantee response in try/finally**. AWS official guides recommend using `cfn-response` Python module or `aws-cdk-lib` Provider framework, both abstracting boilerplate for response guarantee.
 
-![CloudFormation invokes the Lambda as an event; the Lambda does not return a value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL for the result](/diagrams/dop-c02-w8-custom-resource-sequence.svg)
+![CloudFormation invokes the Lambda as an event; the Lambda does not return a value, it PUTs the result to a pre-signed S3 ResponseURL, and CloudFormation polls that URL for the result](/diagrams/en/dop-c02-w8-custom-resource-sequence.svg)
 
 ## PhysicalResourceId — The Key to Resource Identity
 
@@ -248,7 +248,7 @@ Pipeline creates Change Set only then stops → operator reviews in CFN console 
 
 > 📚 **Case Study**: 2021 SaaS pushed prod changes directly via `aws cloudformation deploy` without Change Set review, mismodifying RDS Engine causing 6-hour downtime. Engine change triggers Replacement=True but deploy command doesn't show this info and executes immediately. Company standard became "all prod CFN changes use Change Set + Manual Approval" afterward, preventing same-pattern recurrence.
 
-![The pipeline creates a change set, a person reviews the preview in a manual approval and only then executes it, catching changes with Replacement = True](/diagrams/dop-c02-w8-changeset-cicd.svg)
+![The pipeline creates a change set, a person reviews the preview in a manual approval and only then executes it, catching changes with Replacement = True](/diagrams/en/dop-c02-w8-changeset-cicd.svg)
 
 ## Drift Detection's True Meaning and Limits
 

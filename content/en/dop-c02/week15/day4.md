@@ -30,6 +30,8 @@ Auto-response's standard: EventBridge, for content-filtering and archive/replay.
 
 ## Step Functions Wrapping Runbook — Why Lambda Alone Risks Disaster
 
+![](/diagrams/en/dop-c02-w15-sfn-runbook.svg)
+
 Temptation: automate recovery in one Lambda. Mature pattern: **Step Functions wraps Runbook.** Why? Four guarantees Lambda lacks:
 
 ```
@@ -63,7 +65,7 @@ DLQ reprocess standard guard: record **retry count on message attribute.** Excee
 
 > 📚 **Case study**: 2017 **AWS S3 us-east-1 outage** started when engineer debugging ran wrong manual command, deleted more than intended. Cascade failures+chain. General lesson: **automation runaway** — badly-designed auto-recovery misjudges normal as broken, kills good resources or feedback loops spiral. Standard guards: (1) **circuit breaker** (same automation N+ times in short window → stop, call human), (2) **dry-run/canary stage**, (3) **human approval on risky steps.** "Fast automation breaks fast" is the teaching.
 
-![When the same event arrives twice, an increment accumulates while setting an absolute value gives the same result](/diagrams/dop-c02-w15-idempotent-set-vs-add.svg)
+![When the same event arrives twice, an increment accumulates while setting an absolute value gives the same result](/diagrams/en/dop-c02-w15-idempotent-set-vs-add.svg)
 
 ## Security Incident Auto-Response — Key Breach Cascade
 

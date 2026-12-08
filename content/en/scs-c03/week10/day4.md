@@ -39,7 +39,7 @@ Identify a signal as an incident and judge its scope and severity:
 
 > 💡 **Related theory**: The reason NIST separated *eradication* from *recovery* runs deep. If you recover without fully removing the threat (e.g., restarting just the instance while leaving a backdoor), re-compromise happens immediately. Conversely, if you attempt eradication before containment, the attacker notices the detection and destroys evidence or hides deeper. The order (containment → eradication → recovery) is a game-theoretic design that *minimizes the attacker's room for action*. SANS's six-phase model (Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned) is essentially the same logic.
 
-![The four NIST incident response phases with typical AWS services per phase, and lessons learned feeding the next round of preparation](/diagrams/scs-c03-w10-nist-lifecycle-aws.svg)
+![The four NIST incident response phases with typical AWS services per phase, and lessons learned feeding the next round of preparation](/diagrams/en/scs-c03-w10-nist-lifecycle-aws.svg)
 
 ### Converting the Preparation Phase into Concrete Deliverables
 
@@ -289,7 +289,7 @@ Key: evidence (logs, snapshots) lives outside the accounts that can be compromis
      while response permissions are planted in advance inside the accounts that can be compromised, kept as narrow as possible.
 ```
 
-![Incident response account structure: management, log archive, security, forensic and workload accounts.](/diagrams/scs-c03-w10-ir-accounts.svg)
+![Incident response account structure: management, log archive, security, forensic and workload accounts.](/diagrams/en/scs-c03-w10-ir-accounts.svg)
 
 This structure answers one question: **can you still investigate and respond even when a workload account is completely taken over?** If the logs are only inside that account, the answer is "no." If the response role has to be created after the incident, the answer is "no." Every item of the preparation phase derives from this one question.
 

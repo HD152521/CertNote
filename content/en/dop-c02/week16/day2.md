@@ -87,7 +87,7 @@ Multi-account observability + DR integration
         └─ SNS/Incident Manager notification
 ```
 
-![A Link in each source account connects to a Sink in the monitoring account, which reads metrics, logs, and traces](/diagrams/dop-c02-w16-oam-sink-link.svg)
+![A Link in each source account connects to a Sink in the monitoring account, which reads metrics, logs, and traces](/diagrams/en/dop-c02-w16-oam-sink-link.svg)
 
 > 🎯 **Scenario**: "A global e-commerce company operates in ap-northeast-2 (primary) and us-east-1 (DR). Requirements: ① the SQL DB needs RTO 1 minute and RPO of a few seconds ② the shopping cart (key-value) must be handled in both Regions simultaneously ③ clients allowlist the IP so it cannot change, and failover must take 1 second ④ observability for 40 accounts in a single dashboard ⑤ the failover procedure must not depend on a primary Region failure." → ① **Aurora Global Database** (secondary promote). ② **DynamoDB Global Tables** (aware of the LWW limit). ③ **Global Accelerator** (static Anycast IP, bypassing DNS TTL). ④ **CloudWatch OAM** (Sink/Link). ⑤ Run the failover automation (Route 53/GA Health Check + EventBridge + Step Functions) **in the DR Region** - the lesson of the 2021 us-east-1 outage. The five clues cut across Domains 3, 3, 3, 4, 3.
 

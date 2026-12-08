@@ -82,7 +82,7 @@ EXPLAIN SELECT COUNT(*) FROM orders WHERE dt BETWEEN '2026-06-23' AND '2026-06-2
 -- If [[2026-06-23], [2026-06-24], [2026-06-25]] appears under the dt:string:PARTITION_KEY line of the output, pruning succeeded
 ```
 
-![A query filtering on year/month/day only scans the matching partition folders; every other date prefix is skipped entirely, cutting scanned bytes and cost](/diagrams/dea-c01-w6-partition-pruning.svg)
+![A query filtering on year/month/day only scans the matching partition folders; every other date prefix is skipped entirely, cutting scanned bytes and cost](/diagrams/en/dea-c01-w6-partition-pruning.svg)
 
 ## How to Choose Partition Keys
 

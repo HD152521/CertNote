@@ -93,7 +93,7 @@ Core keywords: **Zero Idle** (Auto Scaling, Serverless), **Graviton** (ARM, 60% 
 [Step 6] Record Milestones (1st, 2nd, 3rd review)
 ```
 
-![Well-Architected Tool flow: define workload, choose Lens, answer questions, HRI/MRI derived, improvement plan, save Milestone](/diagrams/sap-c02-w13-wa-tool-workflow.svg)
+![Well-Architected Tool flow: define workload, choose Lens, answer questions, HRI/MRI derived, improvement plan, save Milestone](/diagrams/en/sap-c02-w13-wa-tool-workflow.svg)
 
 > 📚 **Case Study**: A fintech conducts WA Review quarterly. 1st review: 23 HRI surfaced → 3 months later 2nd review: 8 → 6 months 3rd: 3. Milestones shared with AWS Support to track improvement. AWS offers **WA Partner Program** bonus credits when reaching certain maturity thresholds.
 

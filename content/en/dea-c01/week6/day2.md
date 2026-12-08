@@ -37,7 +37,7 @@ When an analyst queries a Lake Formation-managed table with Athena, it proceeds 
 ④ Data read            Athena → S3 : reads with the temporary credentials, applies column/row/cell filters, returns results
 ```
 
-![Athena asks the Data Catalog for metadata, the Catalog checks permission with Lake Formation, Lake Formation vends temporary credentials, and only then does Athena read S3 with column/row/cell filters applied](/diagrams/dea-c01-w6-lf-query-flow.svg)
+![Athena asks the Data Catalog for metadata, the Catalog checks permission with Lake Formation, Lake Formation vends temporary credentials, and only then does Athena read S3 with column/row/cell filters applied](/diagrams/en/dea-c01-w6-lf-query-flow.svg)
 
 - Steps ③ and ④ are **credential vending**. The user's IAM policy does not need S3 permissions. The S3 permissions belong to "the role specified at registration."
 - If the table location is not registered with Lake Formation, step ③ does not exist. The engine reads S3 directly with the user's permissions, and the bucket policy and IAM policy are evaluated.

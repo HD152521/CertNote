@@ -28,7 +28,7 @@ Caching for live streaming is tricky — segments are continuously created and t
 
 The foundation of DRM is the browser standard **EME (Encrypted Media Extensions)** and **CENC (Common Encryption, ISO/IEC 23001-7)**. CENC standardizes letting multiple DRM systems share one piece of encrypted content — encrypt the content once with AES, and each DRM delivers that key from its license server to the device in its own way. So the content is encrypted once rather than three times and the three DRMs share it (thanks to CENC). MediaPackage (or MediaConvert) performs this multi-DRM encryption, and actual key management and license issuance integrate with external DRM providers (for example, Axinom, Irdeto) through the SPEKE (Secure Packager and Encoder Key Exchange) standard. If you see "protect with Widevine, FairPlay, and PlayReady at once" on the exam, it's MediaPackage + external DRM (SPEKE) integration.
 
-![MediaPackage gets keys from the DRM key provider over SPEKE, encrypts the content once and delivers it through CloudFront, and the player obtains a license from the same DRM key provider to play it](/diagrams/sap-c02-w15-drm-key-flow.svg)
+![MediaPackage gets keys from the DRM key provider over SPEKE, encrypts the content once and delivers it through CloudFront, and the player obtains a license from the same DRM key provider to play it](/diagrams/en/sap-c02-w15-drm-key-flow.svg)
 
 While DRM encrypts the content itself, **Signed URLs/Cookies** **authorize the access itself** — the two are complementary. DRM deals with "the right to decrypt," and Signed URLs deal with "the right to access this URL." To let only paying subscribers access a stream URL, use CloudFront **Signed URLs** (individual files) or **Signed Cookies** (multiple files, a session). Since a video consists of hundreds of segments, **Signed Cookies** are usually suitable (session-level authorization without signing every URL). If you see "only authorized subscribers watch, many segments" on the exam, it's Signed Cookie + OAC.
 
@@ -47,7 +47,7 @@ During large live events like the 2022 Super Bowl and World Cup, several streami
 
 > 🎯 **Scenario**: "An OTT service broadcasts live sports. It must transmit securely over the public internet from the stadium cameras to AWS, must not drop even if an encoder fails, and must shield the origin from the load of 5 million concurrent viewers. What is the pipeline?" — Answer: **MediaConnect (SRT, input redundancy) → MediaLive (pipeline redundancy) → MediaPackage (packaging, DRM) → Origin Shield → CloudFront**. MediaConnect's **SRT** recovers packet loss over the public internet and transmits securely, MediaLive's dual pipelines absorb encoder failure, and Origin Shield merges the concurrent surge into a single origin request. If you see the whole span of "secure live transport over a public network + no downtime + origin protection" on the exam, it's this combination.
 
-![VOD (S3 file, MediaConvert batch encoding, long cache) versus live (MediaConnect, MediaLive real-time encoding, short cache) pipelines](/diagrams/sap-c02-w15-vod-vs-live-pipeline.svg)
+![VOD (S3 file, MediaConvert batch encoding, long cache) versus live (MediaConnect, MediaLive real-time encoding, short cache) pipelines](/diagrams/en/sap-c02-w15-vod-vs-live-pipeline.svg)
 
 ## Real-Time Recommendations — The Data Pipeline Beside Streaming
 

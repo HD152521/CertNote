@@ -155,7 +155,7 @@ A theme repeated throughout this week is "get the order wrong and leakage occurs
 
 Bias mitigation is not a job for a single point. You can intervene at three points — data, training, and prediction — and the exam makes you distinguish "which stage's action is this."
 
-![Bias is handled by changing the data before training, the objective during training and the predictions after training; Clarify measures data bias before and prediction bias after training.](/diagrams/mla-c01-w3-bias-stages.svg)
+![Bias is handled by changing the data before training, the objective during training and the predictions after training; Clarify measures data bias before and prediction bias after training.](/diagrams/en/mla-c01-w3-bias-stages.svg)
 
 | Timing | What changes | Example | Pros and cons |
 |------|-------------|-----|-------|

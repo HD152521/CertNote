@@ -187,7 +187,7 @@ Explanation: The comprehensive answer for exam scenarios. Each requirement point
 
 Rather than memorizing the answer to each question, approach them with the following flow and any new scenario can be solved.
 
-![Eight exam keywords and the IaC tool that matches each one](/diagrams/dop-c02-w8-keyword-to-tool.svg)
+![Eight exam keywords and the IaC tool that matches each one](/diagrams/en/dop-c02-w8-keyword-to-tool.svg)
 
 **Step 1: Map keywords to axes**
 - "OU-level / multi-account automatic" → StackSets or Control Tower

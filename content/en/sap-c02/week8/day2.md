@@ -32,7 +32,7 @@ Step Functions uses the same ASL language but splits into two execution modes.
 | Use cases | Order processing, ETL, ML pipelines, human approval | IoT event processing, microservice one-shot, API backend |
 | Visibility | Complete execution graph + state visualization in console | CloudWatch Logs-based (no execution graph) |
 
-![Standard retries internally under the same execution ID so it completes exactly once even after a failure, Express Async retries after a failure so a duplicate execution is possible (needs idempotency), and Express Sync never retries so the task may simply not run at all](/diagrams/sap-c02-w8-sf-standard-vs-express.svg)
+![Standard retries internally under the same execution ID so it completes exactly once even after a failure, Express Async retries after a failure so a duplicate execution is possible (needs idempotency), and Express Sync never retries so the task may simply not run at all](/diagrams/en/sap-c02-w8-sf-standard-vs-express.svg)
 
 Express launched in 2019 and costs about 1/100th of Standard. It's tailored to patterns of short, fast workflows running very frequently. If you have 1000+ concurrent executions at once, use Express; if it's a multi-day long-running workflow, use Standard.
 
@@ -139,7 +139,7 @@ Catch is for compensation branches (Saga's compensating transactions). Using `Re
 
 > 💡 **Related Theory**: Exponential backoff + jitter is a standard pattern in distributed systems. AWS blog "Exponential Backoff And Jitter" (2015) is the shortest and clearest explanation. The core insight is that when many clients retry, they all come back at the same time causing thundering herd, so jitter spreads them out. Step Functions's JitterStrategy implements this as managed. Feature added 2023.
 
-![Flow where a failing Task is retried at 2, 4 and 8 seconds and, once attempts are exhausted, Catch routes to the compensation state](/diagrams/sap-c02-w8-sf-retry-then-catch.svg)
+![Flow where a failing Task is retried at 2, 4 and 8 seconds and, once attempts are exhausted, Catch routes to the compensation state](/diagrams/en/sap-c02-w8-sf-retry-then-catch.svg)
 
 ## Saga's Real-World Implementation — Order Processing Example
 
@@ -156,7 +156,7 @@ Catch is for compensation branches (Saga's compensating transactions). Using `Re
 [NotifyCustomer]
 ```
 
-![Order saga: on a failure at any step, a compensation chain (RefundPayment, RestoreInventory, CancelOrder) unwinds the completed steps.](/diagrams/sap-c02-w8-saga-compensation-flow.svg)
+![Order saga: on a failure at any step, a compensation chain (RefundPayment, RestoreInventory, CancelOrder) unwinds the completed steps.](/diagrams/en/sap-c02-w8-saga-compensation-flow.svg)
 
 Each step's Catch calls compensation chain. Expressed in ASL:
 

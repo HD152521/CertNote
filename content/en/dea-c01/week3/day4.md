@@ -52,7 +52,7 @@ Kappa says "everything is a stream. Batch is just a bounded stream." Single logi
 | Simplicity | Low | High |
 | Best for | Heavy batch + realtime | Realtime-first, simplify |
 
-![Lambda architecture with batch and speed paths versus Kappa architecture with a single stream](/diagrams/dea-c01-w3-lambda-vs-kappa.svg)
+![Lambda architecture with batch and speed paths versus Kappa architecture with a single stream](/diagrams/en/dea-c01-w3-lambda-vs-kappa.svg)
 
 ## Event-Driven Ingestion: Three Tools for Loose Coupling
 

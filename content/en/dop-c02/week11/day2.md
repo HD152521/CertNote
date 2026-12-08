@@ -25,7 +25,7 @@ In X-Ray's context, the reservoir is adapted — "**guarantee a minimum of N tra
 
 The sampling decision has two stages. ① If this second's reservoir allocation (`ReservoirSize`) hasn't been filled yet, collect unconditionally. ② After filling the reservoir, additional incoming requests are collected at `FixedRate` ratio. In other words "**baseline guarantee (reservoir) + excess ratio (rate)**" sums to the final collection volume.
 
-![Each second, requests up to the reservoir quota are sampled at 100%; once the reservoir is used up, further requests that second are sampled only at the Fixed Rate percentage](/diagrams/dop-c02-w11-reservoir-sampling.svg)
+![Each second, requests up to the reservoir quota are sampled at 100%; once the reservoir is used up, further requests that second are sampled only at the Fixed Rate percentage](/diagrams/en/dop-c02-w11-reservoir-sampling.svg)
 
 > 💡 **Related theory**: Classic Reservoir Sampling (Algorithm R, Vitter 1985) accepts the i-th element with probability k/i, replacing one of the existing samples, thereby guaranteeing that every element gets selected with uniform probability k/n even without knowing stream length. The key insight is "maintaining uniform samples in a single-pass stream where passed data never reappears." X-Ray doesn't use the algorithm itself, but borrows its idea of "guaranteeing collection up to a fixed budget (reservoir) from the stream." The same family of stream sampling underlies data engineering broadly — Kafka consumer sampling, load test tools' request sampling, and database `TABLESAMPLE` all solve the same "representative sample without full processing" problem.
 
@@ -54,7 +54,7 @@ The essence of this design is "**expensive, important paths captured early with 
 
 > ⚠️ **Pitfall**: Sampling rules are **managed centrally by X-Ray, fetched by SDK polling**. The SDK fetches rules from X-Ray about every 10 seconds (`GetSamplingRules`), reporting and requesting its share of reservoir allocation (`GetSamplingTargets`). So even when you change rules, there's a few-second delay before all instances reflect it. Also, reservoir is **orchestrated distributed across account and region** — each SDK instance requests its allocated reservoir share from X-Ray, so even with 100 instances, the total reservoir stays 100, not 100×100. Not understanding this distributed coordination causes confusion like "I set Reservoir to 10 but hundreds of traces per second" (misunderstanding multi-instance summation) or "I changed the rule but it didn't change instantly" (polling delay).
 
-![Sampling rules are evaluated in ascending priority, the first match wins, and the Default rule catches the rest](/diagrams/dop-c02-w11-sampling-rule-priority.svg)
+![Sampling rules are evaluated in ascending priority, the first match wins, and the Default rule catches the rest](/diagrams/en/dop-c02-w11-sampling-rule-priority.svg)
 
 ## Group — Slicing a Massive Service Map
 

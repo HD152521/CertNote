@@ -30,7 +30,7 @@ Principles to follow when designing FIS experiments:
 
 FIS defines and executes **Experiment Templates** (experiment designs). Templates consist of three elements — **Targets** (where), **Actions** (what), **Stop Conditions** (when to stop).
 
-![Targets, actions, and stop conditions of an FIS experiment template, with an alarm halting the experiment](/diagrams/dop-c02-w13-fis-experiment.svg)
+![Targets, actions, and stop conditions of an FIS experiment template, with an alarm halting the experiment](/diagrams/en/dop-c02-w13-fis-experiment.svg)
 
 Supported key faults:
 
