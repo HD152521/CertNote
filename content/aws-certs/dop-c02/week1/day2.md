@@ -142,7 +142,7 @@ DevOps Guidance의 4개 영역:
 
 ## Trusted Advisor — W-AF 자동 진단의 도구
 
-콘솔에서 6 Pillar를 자동 진단해주는 도구가 **Trusted Advisor**다. 250+ 체크 항목이 5개 카테고리(Cost, Performance, Security, Fault Tolerance, Service Limits)로 분류된다.
+콘솔에서 6 Pillar를 자동 진단해주는 도구가 **Trusted Advisor**다. 250+ 체크 항목이 6개 카테고리(Cost, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence)로 분류된다.
 
 | 카테고리 | W-AF Pillar 매핑 | 예시 체크 |
 |----------|------------------|-----------|

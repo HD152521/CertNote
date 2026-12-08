@@ -109,7 +109,7 @@ The starting point of cost optimization is almost always Right Sizing: before go
 
 Here are the five things for operators to remember. (1) Compute Optimizer analyzes the percentile distribution of 14 days of metrics with ML to judge Over/Under/Optimized. (2) Memory metrics are not in the standard set, so you must install the **CloudWatch Agent** to get an accurate recommendation; without it, memory-bound workloads are misjudged. (3) The family letter determines the CPU:memory ratio and accelerators: M (balanced), C (CPU), R (memory), I (IO), G/P (GPU). You must choose a family that is rich in the bottleneck resource. (4) Graviton (`g`) is ARM-based and about 20% cheaper, and containers and interpreted languages are mostly compatible. (5) The T family is a CPU credit trade model: it is unsuitable for steady production load, and when credits run out it is tied to the baseline. For EBS, the non-disruptive gp2→gp3 conversion is a nearly free optimization.
 
-In the next article, going beyond per-resource recommendations, we cover the structure of **Trusted Advisor**, which automatically checks an entire account across five categories (cost, performance, security, fault tolerance, and service limits), and the differences in access by Support plan.
+In the next article, going beyond per-resource recommendations, we cover the structure of **Trusted Advisor**, which automatically checks an entire account across six categories (cost, performance, security, fault tolerance, service limits, and operational excellence), and the differences in access by Support plan.
 
 ---
 

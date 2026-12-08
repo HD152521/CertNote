@@ -159,8 +159,8 @@ aws apigateway create-stage \
 | API keys & usage plans | ✅ | ❌ | ❌ |
 | Response caching | ✅ | ❌ | - |
 | Request validation (models) | ✅ | ❌ | ❌ |
-| VTL mapping templates | ✅ | ❌ | ❌ |
-| Direct AWS service integration | ✅ | ❌ | ❌ |
+| VTL mapping templates | ✅ | ❌ | ✅ |
+| Direct AWS service integration | ✅ | Some (SQS, EventBridge, etc.) | ✅ |
 | WAF integration | ✅ | CloudFront required | ❌ |
 | X-Ray tracing | ✅ | ❌ | ❌ |
 | Edge-Optimized | ✅ | ❌ | ❌ |

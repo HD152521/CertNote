@@ -30,7 +30,7 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 
 ### 1줄 요약
 
-1. **CodeCommit**: 신규 가입 중단(2024년 7월), 기존 고객은 신규 리포 생성 가능. EventBridge 트리거 + Approval Rule Template이 핵심. 마이그레이션은 GitHub/GitLab으로
+1. **CodeCommit**: 신규 가입은 2024년 7월 중단됐다가 2025년 11월 재개(기존 고객은 계속 사용). EventBridge 트리거 + Approval Rule Template이 핵심. 마이그레이션은 GitHub/GitLab으로
 2. **GitHub Actions + OIDC**: 모던 표준. 장기 IAM User access key 제거, sub 조건으로 권한 분리
 3. **CodeArtifact**: Domain(자산 중복 제거 + KMS 일원화) + Repository(권한 단위 + Upstream 캐시) + Dependency Confusion 방어
 4. **코드 분석**: Inspector Code Security는 저장소(PR·push), CodeGuru Profiler는 런타임. CodeGuru Reviewer는 신규 연결 불가, Security는 지원 종료
@@ -65,9 +65,9 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 
 ---
 
-## 🧠 실전 시나리오 12개
+## 📝 연습 문제 (실전 시나리오 12문항)
 
-### 시나리오 1
+**문제 1.**
 PR 머지 시 main 브랜치에는 최소 2명 시니어 승인 + 보안 분석 통과 + 단위 테스트 통과를 요구한다. CodeCommit 환경에서 가장 적절한 구성은?
 
 A) Approval Rule Template으로 시니어 그룹 2명 명시 + EventBridge로 CodeBuild 트리거(보안 SAST + 단위 테스트) + 상태 결과를 PR 코멘트
@@ -82,7 +82,7 @@ D) 운영팀이 매일 수동 머지
 
 ---
 
-### 시나리오 2
+**문제 2.**
 GitHub Actions에서 prod와 staging 환경에 다른 권한이 필요하다. 가장 깔끔한 구성은?
 
 A) 동일 IAM Role을 두 환경이 공유 + workflow 안에서 if 분기
@@ -114,7 +114,7 @@ A는 권한 분리 안 됨(if 분기는 workflow 코드 수정으로 우회 가�
 
 ---
 
-### 시나리오 3
+**문제 3.**
 "CodeArtifact의 인증 토큰이 빌드 중간에 만료되어 빌드가 실패한다." 가장 적절한 해결은?
 
 A) 토큰 수명을 1년으로 변경
@@ -129,7 +129,7 @@ D) 외부 npmjs.com 직접 사용
 
 ---
 
-### 시나리오 4
+**문제 4.**
 회사가 "외부 npm 패키지가 삭제·변경되어도 빌드 재현 가능"을 원한다. 가장 적절한 구성은?
 
 A) `package-lock.json` 체크인 + CodeArtifact Upstream으로 npmjs 캐시 + 정기적으로 캐시 검증 + S3로 빌드 산출물 보관
@@ -144,7 +144,7 @@ D) Snyk로 모니터링만
 
 ---
 
-### 시나리오 5
+**문제 5.**
 Lambda 함수의 코드 변조 위협이 우려된다. 가장 적절한 방어는?
 
 A) Lambda Code Signing Config + Signer Profile + UntrustedArtifactOnDeployment=Enforce + KMS 키 정책으로 Profile 사용 권한 분리
@@ -159,7 +159,7 @@ D) Reserved Concurrency 설정
 
 ---
 
-### 시나리오 6
+**문제 6.**
 "우리는 GitHub Enterprise 사용자다. AWS와 통합하는 가장 보안성 높은 인증 방식은?"
 
 A) PAT(Personal Access Token)를 AWS Secrets Manager에 저장
@@ -174,7 +174,7 @@ D) IAM User 키 발급
 
 ---
 
-### 시나리오 7
+**문제 7.**
 "PR 단계에서 시크릿 누출을 사전 차단하려면?"
 
 A) GitHub Secret Scanning + Push Protection + git-secrets pre-commit hook + Secrets Manager로 시크릿 일원화
@@ -189,7 +189,7 @@ D) 누출 후 Secrets Manager로 회전
 
 ---
 
-### 시나리오 8
+**문제 8.**
 "내부 패키지 `@my-org/payments`가 공용 npmjs에 동일 이름의 더 높은 버전으로 게시되어 빌드가 가짜 패키지를 가져왔다." 향후 방어는?
 
 A) CodeArtifact 사설 네임스페이스 + 단일 Upstream 경유 + Lock 파일 + 게시 권한 분리(빌드 봇만 게시) + 의존성 차단 정책(`allow-publish: my-org-only`)
@@ -209,7 +209,7 @@ D) 빌드를 매번 수동 검증
 
 ---
 
-### 시나리오 9
+**문제 9.**
 ECR 푸시 시 컨테이너 이미지의 OS·언어 패키지 CVE를 자동 검출하려면?
 
 A) Trivy를 CodeBuild에서 수동 실행
@@ -224,7 +224,7 @@ D) AWS Backup
 
 ---
 
-### 시나리오 10
+**문제 10.**
 회사가 Pro 시험에서 "DevSecOps 파이프라인 첫 도입 시 우선순위"를 묻는다. 가장 적절한 순서는?
 
 A) Runtime → Build → PR → IDE (역순)
@@ -241,7 +241,7 @@ A(역순)는 가장 비싼 사고 비용 단계부터, C는 한 번에 도입 �
 
 ---
 
-### 시나리오 11
+**문제 11.**
 한 회사가 EKS에 컨테이너 이미지 서명 검증을 도입하려 한다. AWS Signer for Containers와 cosign(Sigstore) 중 enterprise 환경에서 더 유리한 선택과 그 이유는?
 
 A) cosign — 무료
@@ -265,7 +265,7 @@ notation sign 123.dkr.ecr.ap-northeast-2.amazonaws.com/myapp:v1.0 \
 
 ---
 
-### 시나리오 12
+**문제 12.**
 한 회사가 "OIDC 페더레이션이 너무 복잡하다"는 이유로 GitHub Actions에 IAM User access key를 다시 박으려 한다. 보안 컨설턴트로서 가장 적절한 대응은?
 
 A) IAM User로 돌아간다
@@ -303,7 +303,7 @@ jobs:
 
 ## 📌 Week 2 핵심 요약 (재확인)
 
-1. **CodeCommit**: 트리거는 **EventBridge**가 표준 진입점, **Approval Rule Template**은 PR 게이트. 신규 가입 중단(2024년 7월) — 마이그레이션 검토
+1. **CodeCommit**: 트리거는 **EventBridge**가 표준 진입점, **Approval Rule Template**은 PR 게이트. 신규 가입 중단(2024년 7월) 후 2025년 11월 재개
 2. **GitHub Actions + OIDC**: 단기 자격 증명 + sub 조건으로 권한 분리. `environment:prod` 조건 + Required Reviewers 조합이 prod 보호의 정공법
 3. **CodeArtifact**: Domain(자산 중복 제거 + KMS) + Repository(권한·Upstream). Dependency Confusion 방어의 핵심
 4. **코드 분석**: Inspector Code Security(저장소) + CodeGuru Profiler(런타임). 분석 도구만으로 머지가 막히지는 않으므로 Approval Rule·상태 검사로 강제

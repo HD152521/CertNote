@@ -539,10 +539,10 @@ D) 크로스 스택 참조 불가
 A) S3 이벤트를 각 Lambda에 직접 설정  
 B) S3 → SNS → 여러 SQS → 각 Lambda  
 C) S3 → Kinesis → Lambda  
-D) S3 → EventBridge → Lambda 3개  
+D) S3 → SQS 큐 하나 → Lambda 3개가 같은 큐를 폴링  
 
-**정답: B 또는 D**  
-해설: 팬아웃 패턴이다. SNS를 중간에 두고 각 SQS로 분기하거나(B), EventBridge로 여러 Lambda를 동시에 트리거한다(D).
+**정답: B**  
+해설: 팬아웃 패턴이다. SNS가 이벤트를 큐마다 복제하므로 세 처리가 각각 모든 업로드를 받는다(B). 큐 하나를 여러 함수가 폴링하면 메시지를 나눠 가져가 각 업로드가 한 함수에서만 처리된다(D).
 
 ---
 

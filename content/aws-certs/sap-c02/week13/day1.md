@@ -51,7 +51,7 @@ WA Tool은 콘솔(또는 API)에서 무료로 제공되는 매니지드 서비�
 
 Milestone은 함수형 프로그래밍의 **불변성(immutability)**과 **이벤트 소싱(event sourcing)** 사고와 같다. 현재 상태만 들고 있으면 "어떻게 여기까지 왔는가"를 알 수 없지만, 시점 스냅샷을 누적하면 변화의 궤적을 재구성할 수 있다. AWS Config의 configuration timeline, CloudFormation의 스택 버전도 같은 패턴이다. 시험에서 "WA 개선 추이를 추적·보고하려면?"이 보이면 Milestone이 정답 신호다.
 
-WA Tool은 **Trusted Advisor**와 양방향으로 연동된다. Trusted Advisor는 비용·성능·보안·내결함성·서비스 한도 5개 카테고리를 **자동 체크**하는 도구이고, WA Tool은 그보다 광범위한 **질문 기반 정성 평가**다. 둘의 관계는 "자동 스캔(TA) vs 구조화된 인터뷰(WA)"로 이해하면 된다. 최신 WA Tool은 일부 질문에 Trusted Advisor 체크 결과를 자동으로 끌어와 답을 미리 채워준다(예: "S3 버킷이 퍼블릭인가"는 TA가 이미 알고 있다). 시험에서 "자동으로 비용·보안 위험을 체크"는 Trusted Advisor, "워크로드를 6 기둥으로 구조화 평가"는 WA Tool로 갈린다.
+WA Tool은 **Trusted Advisor**와 양방향으로 연동된다. Trusted Advisor는 비용·성능·보안·내결함성·서비스 한도·운영 우수성 6개 카테고리를 **자동 체크**하는 도구이고, WA Tool은 그보다 광범위한 **질문 기반 정성 평가**다. 둘의 관계는 "자동 스캔(TA) vs 구조화된 인터뷰(WA)"로 이해하면 된다. 최신 WA Tool은 일부 질문에 Trusted Advisor 체크 결과를 자동으로 끌어와 답을 미리 채워준다(예: "S3 버킷이 퍼블릭인가"는 TA가 이미 알고 있다). 시험에서 "자동으로 비용·보안 위험을 체크"는 Trusted Advisor, "워크로드를 6 기둥으로 구조화 평가"는 WA Tool로 갈린다.
 
 ## Lens — 도메인 특화 확장의 설계 철학
 
@@ -175,13 +175,13 @@ D) Milestone을 더 자주 기록한다
 
 A) 둘은 동일한 도구이며 이름만 다르다
 
-B) Trusted Advisor는 비용·성능·보안·내결함성·서비스 한도를 자동 스캔하고, WA Tool은 6 기둥 질문 기반의 구조화된 정성 평가다
+B) Trusted Advisor는 비용·성능·보안·내결함성·서비스 한도·운영 우수성을 자동 스캔하고, WA Tool은 6 기둥 질문 기반의 구조화된 정성 평가다
 
 C) WA Tool이 Trusted Advisor를 완전히 대체한다
 
 D) Trusted Advisor만 멀티 계정을 지원한다
 
 **정답: B**
-해설: Trusted Advisor는 5개 카테고리를 자동 체크하는 스캐너이고, WA Tool은 광범위한 질문으로 워크로드를 6 기둥으로 구조화 평가하는 도구다. 둘은 상호 보완적이며, 최신 WA Tool은 일부 질문에 TA 결과를 자동으로 끌어와 답을 미리 채운다(A·C 오답). D는 사실과 무관하다. 함정: "자동 스캔 = Trusted Advisor", "질문 기반 구조화 평가 = WA Tool"로 갈린다.
+해설: Trusted Advisor는 6개 카테고리를 자동 체크하는 스캐너이고, WA Tool은 광범위한 질문으로 워크로드를 6 기둥으로 구조화 평가하는 도구다. 둘은 상호 보완적이며, 최신 WA Tool은 일부 질문에 TA 결과를 자동으로 끌어와 답을 미리 채운다(A·C 오답). D는 사실과 무관하다. 함정: "자동 스캔 = Trusted Advisor", "질문 기반 구조화 평가 = WA Tool"로 갈린다.
 
 ---

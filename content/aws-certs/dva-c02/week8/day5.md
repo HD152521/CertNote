@@ -54,7 +54,7 @@
 
 시험에서 구분해야 하는 미세한 함정을 정리한다. 하나하나가 단독 문항이 될 수 있다.
 
-1. **CodeCommit은 2024년 7월부터 신규 가입 불가** — 그러나 기존 고객은 계속 사용, 시험엔 여전히 출제.
+1. **CodeCommit은 2024년 7월 신규 가입 중단 후 2025년 11월 재개** — 시험엔 여전히 출제.
 2. **HTTPS Git Credentials는 IAM 콘솔 로그인 비밀번호와 별개** — 별도 발급 필요.
 3. **Credential Helper는 매 git operation마다 SigV4로 새 password 생성** — EC2 인스턴스 프로파일 자동 인증.
 4. **CodeBuild는 매 빌드마다 fresh container** — startup 10-30s, LOCAL 캐시는 호스트 재사용 시만 동작.

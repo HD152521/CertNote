@@ -51,7 +51,7 @@ Spot의 풀 다양화는 금융 포트폴리오 이론의 **분산 투자(divers
 | 도구 | 분석 방식 | 핵심 용도 |
 |------|----------|----------|
 | **Compute Optimizer** | ML / 시계열 | EC2·EBS·Lambda·ASG·ECS·RDS 정밀 rightsizing 권고 |
-| **Trusted Advisor** | 룰(임계값) | 5개 카테고리(Cost·Perf·Security·FaultTol·Limits) 광범위 점검 |
+| **Trusted Advisor** | 룰(임계값) | 6개 카테고리(Cost·Perf·Security·FaultTol·Limits·OpEx) 광범위 점검 |
 | **Cost Explorer** | 집계 시각화 | 시각화 + 12개월 Forecast + Coverage/Utilization |
 | **CUR** | 원본 사실 테이블 | 시간 단위 ~200컬럼, Athena SQL 단가 분석 |
 

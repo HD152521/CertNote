@@ -164,7 +164,7 @@ Instead of writing regexes yourself, you can pull in **Managed Rule Groups** mai
 | `AWSManagedRulesATPRuleSet` | Account Takeover Prevention |
 
 Operating patterns:
-- When introducing a new managed group, first **override the whole group to Count** to measure false positives on normal traffic, then switch to Block.
+- When introducing a new managed group, first **use rule action overrides to set the group's rule actions to Count**, measure false positives on normal traffic rule by rule, then switch to Block.
 - To turn off only a specific rule inside a group, use a **rule action override** to drop only that rule to Count (without turning off the whole group).
 
 ```json
@@ -185,7 +185,7 @@ Operating patterns:
 }
 ```
 
-Do not confuse `OverrideAction` (rule group level) with `Action` (individual rule level). Since a rule group statement has actions inside the group, a container rule uses `OverrideAction`, not `Action`. `OverrideAction: Count` means "the whole group in count mode."
+Do not confuse `OverrideAction` (rule group level) with `Action` (individual rule level). Since a rule group statement has actions inside the group, a container rule uses `OverrideAction`, not `Action`. `OverrideAction: Count` changes only the *result the group returns* to Count. Evaluation inside the group is unchanged, so it still stops at the first matching blocking rule and the later rules are never measured. That is why AWS recommends `RuleActionOverrides`, not this, for testing rules.
 
 ## Labels: A Channel for Passing Information Between Rules
 
@@ -248,7 +248,7 @@ What actually eats time in WAF operations is not creating rules but *safely loos
 [ Standard procedure for responding to false positives ]
 
 1) Deploy in observation mode
-   OverrideAction: Count  (whole group) or only individual rules to Count via RuleActionOverrides
+   Rule actions to Count via RuleActionOverrides  (all rules for a new group, only the suspect rules when tuning)
    → Zero blocks. Only metrics and sampled requests accumulate.
         │
 2) Collect data (at least 1~2 weeks, long enough to cover one full traffic cycle)
@@ -267,7 +267,7 @@ What actually eats time in WAF operations is not creating rules but *safely loos
    (d) Blanket IPSet allow                                        ← last resort, avoid if possible
         │
 5) Switch to Block + regression monitoring
-   Set OverrideAction back to None,
+   Remove the Count overrides from the verified rules,
    and set an alarm on a BlockedRequests surge to catch any recurrence immediately
 ```
 
@@ -485,13 +485,13 @@ Explanation: Limiting the rate calculation target to `/login` with a ScopeDownSt
 
 **Question 4.** While introducing an AWS Managed Rule Group, we want to measure legitimate traffic being blocked (false positives) in advance. What is the most appropriate first step?
 
-A) Set the rule group's OverrideAction to Count so it only records matches and does not block  
+A) Use RuleActionOverrides to set every rule action in the group to Count so it only records matches and does not block  
 B) Set the Web ACL Default Action to Count  
 C) Remove the rule group for now and add it later  
 D) Raise the WCU to the maximum  
 
 **Answer: A**  
-Explanation: The best-practice pattern for introducing a managed rule group is to first put the entire group in count mode with `OverrideAction: Count`, measure which legitimate traffic matches using CloudWatch metrics and sampled requests, and then switch to Block (None override) once safety is confirmed. The Default Action has no Count (only Allow/Block), removing the group makes measurement itself impossible, and raising WCU has nothing to do with false positives.
+Explanation: The best-practice pattern for introducing a managed rule group is to first set the group's rule actions to Count with `RuleActionOverrides`, measure which legitimate traffic matches which rule using CloudWatch metrics and sampled requests, and then remove the overrides to restore the original (Block) actions once safety is confirmed. AWS does not recommend the group-level `OverrideAction: Count` for testing, because group evaluation still stops at the first matching blocking rule. The Default Action has no Count (only Allow/Block), removing the group makes measurement itself impossible, and raising WCU has nothing to do with false positives.
 
 ---
 

@@ -64,7 +64,7 @@ Custom Policy Checks(유료)는 한 단계 더 나아가, 회사 고유의 가�
 
 ## Trusted Advisor — 모범 사례를 자동으로 채점하는 시스템
 
-Access Analyzer가 권한의 형식 검증이라면, Trusted Advisor는 계정 전반의 모범 사례 자동 채점기다. AWS가 수많은 고객 운영에서 축적한 모범 사례를 규칙으로 만들어 계정을 스캔하고, 위반 항목을 다섯 카테고리로 보고한다 — Cost Optimization, Performance, Security, Fault Tolerance, Service Limits.
+Access Analyzer가 권한의 형식 검증이라면, Trusted Advisor는 계정 전반의 모범 사례 자동 채점기다. AWS가 수많은 고객 운영에서 축적한 모범 사례를 규칙으로 만들어 계정을 스캔하고, 위반 항목을 여섯 카테고리로 보고한다 — Cost Optimization, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence.
 
 | 카테고리 | 점검 예시 | 운영 의미 |
 |----------|-----------|-----------|
@@ -104,7 +104,7 @@ Access Analyzer는 "이 리소스가 외부에 열려 있나"라는 권한 질�
 
 이 글의 도구들은 모두 "사람의 눈으로는 안정적으로 답할 수 없는 질문"을 자동화한다. Access Analyzer는 권한의 외부 노출을 패턴 매칭이 아닌 형식 증명(automated reasoning)으로 판정해 거짓 음성을 원리적으로 없애고, Unused Access와 Policy Generation은 50년 된 최소 권한 원칙을 실제 사용 데이터로 실천 가능하게 만들고, Policy Validation은 시프트 레프트로 위험을 작성 시점에 막고, Trusted Advisor는 AWS의 축적된 모범 사례로 계정 전반을 채점한다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① Access Analyzer External은 Zone of Trust(계정 또는 Organization) 밖의 접근만 형식 증명으로 탐지. ② Unused Access Analyzer는 안 쓰는 권한·역할·키를 CloudTrail 기반으로 발견해 최소 권한 강화. ③ Policy Generation은 CloudTrail 90일 활동에서 최소 권한 정책을 역산하되 드물게 도는 작업 누락에 주의. ④ Trusted Advisor 5대 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits), 전체는 Business Support+ 이상. ⑤ Artifact(AWS 준수 증빙) vs Audit Manager(고객 준수 증빙), Health Dashboard(AWS 측 이슈)를 구분.
+운영자가 기억할 다섯 가지는 이렇다. ① Access Analyzer External은 Zone of Trust(계정 또는 Organization) 밖의 접근만 형식 증명으로 탐지. ② Unused Access Analyzer는 안 쓰는 권한·역할·키를 CloudTrail 기반으로 발견해 최소 권한 강화. ③ Policy Generation은 CloudTrail 90일 활동에서 최소 권한 정책을 역산하되 드물게 도는 작업 누락에 주의. ④ Trusted Advisor 6대 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), 전체는 Business Support+ 이상. ⑤ Artifact(AWS 준수 증빙) vs Audit Manager(고객 준수 증빙), Health Dashboard(AWS 측 이슈)를 구분.
 
 다음 글에선 설정의 정적 점검을 넘어 **실시간 위협**으로 넘어간다. 누군가 실제로 공격하고 있는지(GuardDuty), 시스템에 알려진 취약점이 있는지(Inspector), 데이터에 민감 정보가 노출됐는지(Macie)를 탐지하고, 이 모든 finding을 한 곳에 통합하는(Security Hub) 네 도구를 본다.
 

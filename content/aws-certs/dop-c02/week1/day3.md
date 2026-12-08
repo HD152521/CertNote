@@ -45,7 +45,7 @@ Linear      GitLab        Actions      Device Farm    (versioning)    Lambda ali
 AWS는 자체 issue tracker가 없다. JIRA, Linear, Asana 같은 외부 도구를 쓰되, EventBridge로 통합. CodeCatalyst는 자체 issue tracker를 가지고 있어 통합 플랫폼 모델에 가깝다.
 
 ### Code (소스 관리)
-- **CodeCommit**: Git 호환 관리형 저장소 (다만 2024부터 신규 가입 제한, GitHub 통합으로 무게중심 이동)
+- **CodeCommit**: Git 호환 관리형 저장소 (2024년 7월 신규 고객을 받지 않았다가 2025년 11월 다시 열었다)
 - **GitHub Actions ↔ AWS OIDC**: 가장 흔한 현대적 패턴. IAM Identity Provider로 GitHub OIDC token을 받아 AssumeRole, 정적 키 불필요.
 - **GitLab + AWS**: 비슷한 OIDC 패턴 지원
 

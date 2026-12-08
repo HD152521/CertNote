@@ -116,7 +116,7 @@ This week's four services differ from each other, but **how you operate them con
 [ Standard procedure for introducing and tuning a control — identical regardless of service ]
 
   1) Turn it on in observation mode (do not block)
-       WAF                → OverrideAction/Action: Count
+       WAF                → RuleActionOverrides/Action: Count
        Shield automatic L7 mitigation → action: Count
        Network Firewall   → Suricata alert rule
        DNS Firewall       → action: ALERT

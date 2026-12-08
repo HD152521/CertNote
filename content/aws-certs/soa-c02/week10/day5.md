@@ -246,4 +246,4 @@ D) 복구 인스턴스 타입을 키워 더 높은 EBS 대역폭으로 초기 IO
 
 ## 🔮 다음 주 예고 (Week 11)
 
-Week 11은 **성능·비용 최적화** — 운영자의 일상 업무다. Compute Optimizer로 right-sizing, Trusted Advisor의 5개 체크 카테고리, Cost Explorer·Budgets·Cost Allocation Tag로 비용 가시화, Savings Plans·Reserved Instances·Spot으로 비용 절감을 다룬다. Week 10이 "잃지 않고 빨리 복구하는" 안정성의 주였다면, Week 11은 "같은 안정성을 더 싸게" 만드는 효율의 주다.
+Week 11은 **성능·비용 최적화** — 운영자의 일상 업무다. Compute Optimizer로 right-sizing, Trusted Advisor의 6개 체크 카테고리, Cost Explorer·Budgets·Cost Allocation Tag로 비용 가시화, Savings Plans·Reserved Instances·Spot으로 비용 절감을 다룬다. Week 10이 "잃지 않고 빨리 복구하는" 안정성의 주였다면, Week 11은 "같은 안정성을 더 싸게" 만드는 효율의 주다.

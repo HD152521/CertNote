@@ -2,7 +2,7 @@
 
 Developers who first encounter the term "CI/CD" usually start with "I've set up Jenkins once." But after experiencing a build server going down, build queues backing up, or build scripts only working on one person's laptop, the thought naturally arises: "I wish someone would do this for me." The AWS Code* series is exactly a bundle of services aimed at that exact point. CodeCommit handles Git hosting, CodeBuild handles build execution, CodePipeline handles flow orchestration, and CodeDeploy handles deployment. This article looks deeply at the first two squares of that 4-step pipeline — source storage and build execution.
 
-The weight these two services carry in the DVA-C02 exam is not insignificant. The exam continues to ask about operational principles, authentication methods, and buildspec.yml syntax even after AWS stopped accepting new CodeCommit signups in July 2024. The reason is simple — AWS's IAM-integrated Git model and buildspec.yml's phase structure are standard vocabulary reused almost identically whether you go to GitHub Actions, GitLab CI, Bitbucket Pipelines, or anywhere else after passing the exam.
+The weight these two services carry in the DVA-C02 exam is not insignificant. The exam continues to ask about operational principles, authentication methods, and buildspec.yml syntax regardless of AWS stopping new CodeCommit signups in July 2024 and resuming them in November 2025. The reason is simple — AWS's IAM-integrated Git model and buildspec.yml's phase structure are standard vocabulary reused almost identically whether you go to GitHub Actions, GitLab CI, Bitbucket Pipelines, or anywhere else after passing the exam.
 
 ## The Problem CodeCommit Aimed to Solve
 
@@ -31,7 +31,7 @@ The core value proposition was threefold: ① **Unlimited scaling**: No limits o
 }
 ```
 
-However, on July 25, 2024, AWS **halted new customer signups** for CodeCommit. Existing customers can continue using it, and it remains on exams, but AWS has essentially announced its retreat from market competition. The background is the growth of GitHub's (acquired by Microsoft in 2018) and GitLab's SaaS market share, combined with GitHub Actions absorbing CI, reducing the demand for "Git hosting as a separate service."
+However, on July 25, 2024, AWS **halted new customer signups** for CodeCommit, then **reopened it to new customers** in November 2025. It also remains on exams, and older material may still say new signups are closed. The background to the 2024 halt was the growth of GitHub's (acquired by Microsoft in 2018) and GitLab's SaaS market share, combined with GitHub Actions absorbing CI, reducing the demand for "Git hosting as a separate service."
 
 > 📚 **Case study**: AWS did not explicitly state this in their official announcement, but AWS internal teams are known to have moved to GitHub Enterprise Cloud. At re:Invent 2023 keynote, AWS announced CodeCatalyst, a new unified DevOps platform, which is positioning itself as the successor to CodeCommit + CodeBuild + CodePipeline + Cloud9. CodeCatalyst hasn't been heavily featured on exams yet, but it will likely be coming soon.
 
@@ -264,7 +264,7 @@ When an event occurs in CodeCommit, there are two ways to notify.
 ## Hands-On with CLI
 
 ```bash
-# 1) Create CodeCommit repository (existing customers only)
+# 1) Create CodeCommit repository
 aws codecommit create-repository \
   --repository-name my-app \
   --repository-description "Sample app"

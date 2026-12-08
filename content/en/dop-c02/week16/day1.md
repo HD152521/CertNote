@@ -12,7 +12,7 @@ It is no accident that AWS's developer tools (CodeCommit, CodeBuild, CodeDeploy,
 
 > CodePipeline has two generations, V1 and V2, and this difference falls within the Pro exam scope. V1 is the model from its 2015 launch, with simple triggers (any source change runs the whole pipeline) and no pipeline variables. V2 (introduced in 2023) supports **dynamic variables (variables)**, **fine-grained triggers (filePaths, branches, and tags filters)**, and **pipeline-level variable passing**. For example, to "run the payment pipeline only when the `services/payment/**` path changes in a monorepo," you need V2's `filePaths` trigger. V2 also lets you choose an execution mode (SUPERSEDED, QUEUED, PARALLEL), controlling whether concurrent commits are queued or run in parallel when many arrive together. The billing model differs too: V1 charges a flat monthly fee per active pipeline, while V2 charges by execution time (action minutes), so V2 is cheaper for pipelines that rarely run. When the exam gives a "monorepo path filter" or "dynamic variables" clue, the answer is V2.
 
-Knowing this lineage resolves one exam trap: **CodeCommit has been closed to new customers since July 2024.** AWS has shifted its weight toward integration with external Git hosting such as GitHub and GitLab (CodeConnections, formerly CodeStar Connections). So the latest Pro-exam scenarios ask about patterns of external source + federation, such as "GitHub Actions deploys to AWS via OIDC." Before choosing CodeCommit as the answer, you need the habit of checking "Is this a new environment?"
+Knowing this lineage resolves one exam trap: **CodeCommit stopped taking new customers in July 2024 but reopened to them in November 2025.** Still, integration with external Git hosting such as GitHub and GitLab (CodeConnections, formerly CodeStar Connections) has become common, and Pro-exam scenarios ask about patterns of external source + federation, such as "GitHub Actions deploys to AWS via OIDC." Questions and older material that rule out CodeCommit because "new customers cannot use it" reflect the period in between.
 
 ## The Math of Deployment Strategies: What Do Blue/Green, Canary, and Rolling Calculate Differently?
 
@@ -72,7 +72,7 @@ What flows between code and infrastructure is **configuration**. AWS offers it i
 If you stop separating Domains 1 and 2 and tie them into the single flow by which one commit travels to production, the place of every service becomes visible.
 
 ```
-Developer commit (GitHub / CodeCommit-legacy)
+Developer commit (GitHub / CodeCommit)
    │  CodeConnections (GitHub App, no static keys)
    ▼
 CodePipeline V2 (Hub in the Tooling account)
@@ -97,7 +97,7 @@ Governance gates: SSM Change Calendar (freeze) · Manual Approval · Drift Detec
 
 ## Summary
 
-Today we tied the 39% of Domains 1+2 into five threads. First, **the split of the Code\* family is the stage model of Continuous Delivery + separation of concerns**, V2's variables, triggers, and execution modes fall within the Pro exam scope, and CodeCommit is out for new environments. Second, **deployment strategies are math that minimizes "affected users × exposure time" in different ways**; the key points are the structural difference between Canary (two steps) and Linear (equal increments) and the per-platform mechanism differences (Lambda Alias / ECS ALB Listener / EC2 ASG), and, as the TSB big-bang lesson shows, All-at-once is wrong for risk-minimization clues. Third, **the build is the starting point of the chain of trust**, and in the context of SolarWinds, SLSA, and SBOM, integrity is guaranteed by signing (Signer/Notation), not by KMS (encryption). Fourth, **IaC is a declarative convergence loop + idempotency**, and drift is the trace of an imperative change intruding, so you detect and correct it automatically with EventBridge/Config. Fifth, **configuration is separated into Parameter Store (settings), Secrets Manager (rotation), and AppConfig (polling, validation, gradual rollout)**, and each clue is the answer itself.
+Today we tied the 39% of Domains 1+2 into five threads. First, **the split of the Code\* family is the stage model of Continuous Delivery + separation of concerns**, V2's variables, triggers, and execution modes fall within the Pro exam scope, and external Git connects through CodeConnections. Second, **deployment strategies are math that minimizes "affected users × exposure time" in different ways**; the key points are the structural difference between Canary (two steps) and Linear (equal increments) and the per-platform mechanism differences (Lambda Alias / ECS ALB Listener / EC2 ASG), and, as the TSB big-bang lesson shows, All-at-once is wrong for risk-minimization clues. Third, **the build is the starting point of the chain of trust**, and in the context of SolarWinds, SLSA, and SBOM, integrity is guaranteed by signing (Signer/Notation), not by KMS (encryption). Fourth, **IaC is a declarative convergence loop + idempotency**, and drift is the trace of an imperative change intruding, so you detect and correct it automatically with EventBridge/Config. Fifth, **configuration is separated into Parameter Store (settings), Secrets Manager (rotation), and AppConfig (polling, validation, gradual rollout)**, and each clue is the answer itself.
 
 In the next post, we thread Domain 3 (resilience) and Domain 4 (monitoring/logging) together again through the math of RTO/RPO and observability theory.
 
@@ -213,14 +213,14 @@ D) Migrate to CodeCommit
 
 **Answer: B**
 
-Explanation: Static keys are the source of leakage and rotation burden. GitHub Actions issues GitHub's OIDC token, and if you register an OIDC Identity Provider in AWS and allow only a specific repo/branch in the trust policy, it can obtain short-lived STS credentials through `AssumeRoleWithWebIdentity` and deploy, with no long-term keys at all. IAM User keys (A) are the static-key anti-pattern, root credentials (C) are a serious security violation, and migrating to CodeCommit (D) is inappropriate because new sign-ups are closed. For the same purpose (removing static keys) on an on-premises machine, you use IAM Roles Anywhere.
+Explanation: Static keys are the source of leakage and rotation burden. GitHub Actions issues GitHub's OIDC token, and if you register an OIDC Identity Provider in AWS and allow only a specific repo/branch in the trust policy, it can obtain short-lived STS credentials through `AssumeRoleWithWebIdentity` and deploy, with no long-term keys at all. IAM User keys (A) are the static-key anti-pattern, root credentials (C) are a serious security violation, and migrating to CodeCommit (D) is a large repository move that does nothing about GitHub Actions' static keys. For the same purpose (removing static keys) on an on-premises machine, you use IAM Roles Anywhere.
 
 ---
 
 ## 📌 Today's Summary
 
 1. Domains 1+2 (39%) are not two separate domains but a single "commit → production" flow, and the traps sit at the points where domain boundaries cross (pipeline + IaC + KMS).
-2. The Code* split is the Continuous Delivery stage model + separation of concerns, V2 variables, triggers, and execution modes are Pro favorites, and CodeCommit is excluded from new environments.
+2. The Code* split is the Continuous Delivery stage model + separation of concerns, V2 variables, triggers, and execution modes are Pro favorites, and external Git connects through CodeConnections.
 3. Deployment strategies are the math of "affected users × exposure time": distinguish Canary (two steps) from Linear (equal increments), know the per-platform mechanisms, and avoid big-bang (the TSB lesson).
 4. The build is the starting point of the chain of trust: integrity comes from Signer/Notation signing + Inspector SBOM, not KMS (encryption) (the SolarWinds/SLSA context).
 5. IaC is a declarative convergence loop and idempotency, drift is detected automatically with EventBridge/Config, and configuration is separated into Parameter Store/Secrets Manager/AppConfig.

@@ -2,7 +2,7 @@
 
 CodeCommit은 표면적으로는 "AWS가 만든 Git 서버"다. 그러나 이 한 줄의 묘사에 속으면 시험 문제도, 실무 운영도 다 어긋난다. CodeCommit의 진짜 정체는 **Git protocol을 IAM/STS 인증 체계 위에 얹은 관리형 저장소**이고, 이 한 가지 설계 결정이 보안 모델·자동화 패턴·크로스 계정 운영을 전부 GitHub과 다르게 만든다.
 
-오늘 다룰 그림은 다음과 같다. ① IAM 위에 Git이 어떻게 올라가는지 (인증 4종 비교) ② Git 이벤트가 어떻게 EventBridge로 흘러나오는지 (자동화의 진입점) ③ Approval Rule이 어떻게 GitHub의 Required Reviewers를 흉내내는지 (브랜치 보호) ④ 멀티 계정 환경에서 어떻게 cross-account 소스가 동작하는지 ⑤ 2024년 7월 신규 가입 중단 이후 마이그레이션 시나리오는 어떻게 출제되는지.
+오늘 다룰 그림은 다음과 같다. ① IAM 위에 Git이 어떻게 올라가는지 (인증 4종 비교) ② Git 이벤트가 어떻게 EventBridge로 흘러나오는지 (자동화의 진입점) ③ Approval Rule이 어떻게 GitHub의 Required Reviewers를 흉내내는지 (브랜치 보호) ④ 멀티 계정 환경에서 어떻게 cross-account 소스가 동작하는지 ⑤ 2024년 7월 신규 중단과 2025년 11월 재개를 거치며 마이그레이션 시나리오는 어떻게 출제되는지.
 
 이 그림을 한 번 그려두면, GitHub Enterprise · GitLab · Bitbucket과 비교했을 때 CodeCommit이 어떤 trade-off 위에 서 있는지 자연스럽게 보인다.
 
@@ -142,7 +142,7 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 | **시크릿** | Secrets Manager / SSM Parameter Store | Repo Secrets / Org Secrets / Environments | CI/CD Variables | Repository/Workspace Variables |
 | **이벤트** | EventBridge 네이티브 | Webhook | Webhook / System Hook | Webhook |
 | **DR/복제** | 수동 미러링 (Lambda) | Geo-replication (Enterprise) | Geo (Premium) | Smart Mirroring |
-| **신규 가입** | 2024-07-25 중단 | 일반 가입 가능 | 일반 가입 가능 | 일반 가입 가능 |
+| **신규 가입** | 가능 (2024-07 중단 → 2025-11 재개) | 일반 가입 가능 | 일반 가입 가능 | 일반 가입 가능 |
 | **AWS 통합** | 네이티브 | OIDC + IAM Role (`AssumeRoleWithWebIdentity`) | OIDC | OIDC |
 
 > 최근 시험 트렌드는 "**GitHub Actions에서 AWS로 OIDC 페더레이션**"을 묻는 보기가 늘었다. 패턴은 정해져 있다. ① AWS IAM Identity Provider에 GitHub OIDC provider(`https://token.actions.githubusercontent.com`) 등록 ② IAM Role 생성, trust policy에 `aud=sts.amazonaws.com` + `sub=repo:org/repo:ref:refs/heads/main` 조건 ③ GitHub Actions workflow에서 `aws-actions/configure-aws-credentials@v4`로 AssumeRoleWithWebIdentity. 이게 정적 access key 저장보다 안전한 이유는 키 자체가 없기 때문이다. 시험에서 "GitHub Actions가 AWS에 안전하게 접근하려면?"의 정답은 거의 항상 OIDC + Role assumption.
@@ -224,18 +224,18 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 
 > 한 미디어 회사가 멀티 계정에서 CodePipeline을 운영하는데, "어떤 PR도 prod 계정의 CodeCommit에 접근 못 하게" 추가 가드레일을 SCP로 만들었다. 그런데 SCP에 `codecommit:GitPull`을 Deny로 박아두고 `NotPrincipal`을 잘못 작성해서 정작 Shared Services의 Pipeline Role까지 차단됐다. 30분간 prod 배포가 막혔다. 교훈: SCP의 Deny + NotPrincipal 조합은 화이트리스트가 까다롭다 — `aws:PrincipalArn` 조건이나 `aws:PrincipalOrgID`로 양성 리스트를 명시하는 게 안전하다.
 
-## CodeCommit Sunset — 2024년 7월 25일 이후의 시험 출제 패턴
+## CodeCommit 신규 중단과 재개 — 시험 출제 패턴
 
-2024년 7월 25일 AWS는 CodeCommit의 **신규 고객 가입을 중단**했다. 이 결정은 시험에 미묘한 그림자를 드리운다.
+2024년 7월 25일 AWS는 CodeCommit의 **신규 고객 가입을 중단**했다가, 2025년 11월에 **다시 신규 고객에게 열었다.** 시험 문항과 옛 자료에는 중단 시기의 전제가 남아 있을 수 있다.
 
 | 사실 | 시험 출제 형태 |
 |------|--------------|
 | 기존 고객은 신규 리포지토리 생성 포함 정상 사용 가능 | "우리 회사는 CodeCommit을 이미 쓰고 있는데 새 마이크로서비스 리포지토리가 필요하다" → "신규 생성 가능"이 정답 |
-| 신규 고객은 가입 불가 | "신규 스타트업이 AWS-native 소스 제어를 원한다" → CodeCommit이 아닌 GitHub + OIDC가 정답 |
+| 신규 고객도 다시 사용 가능(2025-11부터) | "신규 고객은 CodeCommit을 못 쓴다"는 보기는 현재 기준으로 틀림. 옛 문항은 GitHub + OIDC를 정답으로 둘 수 있음 |
 | Pro 시험은 여전히 CodeCommit을 다룸 | CodeCommit이 보기에 등장하면 "이미 못 쓴다"고 단정하지 말 것 |
 | 마이그레이션 시나리오가 점차 늘어남 | CodeCommit → GitHub 미러링, 점진적 전환 패턴이 새로 출제됨 |
 
-> CodeCommit이 sunset된 이유는 명시되지 않았지만, 업계 추측은 두 가지다. ① GitHub(Microsoft)/GitLab의 시장 점유율 우세로 신규 채택이 정체 ② AWS 내부의 Amazon Q Developer/CodeWhisperer가 GitHub 통합에 우선순위를 두고 있음. 시험은 정치적 배경을 묻지 않지만, **마이그레이션 패턴**(CodeCommit → GitHub Enterprise → OIDC)은 시나리오로 출제될 수 있다.
+> 중단 기간에도 기존 고객의 사용은 그대로였고, AWS는 2025년 11월 정식 제공(GA) 복귀를 발표했다. 시험은 이런 배경을 묻지 않지만, **마이그레이션 패턴**(CodeCommit → GitHub Enterprise → OIDC)은 시나리오로 출제될 수 있다.
 
 > 2024년 하반기 한 대형 금융사가 CodeCommit에서 GitHub Enterprise Cloud로 단계적 마이그레이션을 진행했다. 패턴: ① GitHub repo를 mirror destination으로 추가, EventBridge → Lambda로 모든 push를 양방향 동기화 ② CodePipeline 소스 액션을 단계적으로 GitHub으로 전환 ③ 개발자 도구 체인(Git Credentials → SSH/OIDC) 전환 ④ 마지막에 CodeCommit 저장소를 read-only로 archive. 이 시퀀스가 **dual-write/dual-read 마이그레이션 패턴**의 교과서적 예시다.
 
@@ -288,7 +288,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 > - **함정 2**: Cross-account에 VPC Peering 필요 → 불필요. CodeCommit에는 리소스 정책이 없고, Account A의 Cross-Account Role + Pipeline의 roleArn으로 충분.
 > - **함정 3**: CodeCommit이 자동으로 cross-region 복제 → 안 함. Lambda 미러링이 표준.
 > - **함정 4**: Approval Rule Template은 저장소 단위 → 아님. 계정 단위 정의 + 저장소에 association.
-> - **함정 5**: 신규 가입 중단됐으니 기존 고객도 신규 repo 못 만듦 → 만들 수 있음.
+> - **함정 5**: CodeCommit은 지금도 신규 고객이 못 씀 → 2025년 11월부터 다시 쓸 수 있음(중단 기간에도 기존 고객은 신규 repo 생성 가능).
 > - **함정 6**: CodeGuru Reviewer는 별도 IAM Role 필요 없음 → service-linked role 자동 생성되지만 Associate 후 분석 트리거는 PR 이벤트 기반.
 
 ## ⭐ 핵심 포인트
@@ -297,7 +297,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 2. ⭐ 모든 git 이벤트가 EventBridge에 자동 발행 — 자동화 시작점. Webhook 별도 운영 불필요.
 3. ⭐ Approval Rule Template은 계정 단위, association으로 저장소 적용. `ApprovalPoolMembers`는 assumed-role ARN 패턴.
 4. ⭐ CodeCommit은 리소스 정책이 없다 — Cross-account는 Account A의 Role(trust policy + permission policy) + Account B의 AssumeRole 허용 + Pipeline Source Action의 roleArn + KMS Key Policy로 동작. 이 조각 중 하나라도 빠지면 실패.
-5. ⭐ 2024-07-25 신규 가입 중단, 기존 고객은 신규 repo 생성 포함 정상 사용. 마이그레이션 시나리오로 나올 수 있다.
+5. ⭐ 2024-07-25 신규 가입 중단 → 2025년 11월 재개. 중단 기간에도 기존 고객은 신규 repo 생성 포함 정상 사용. 마이그레이션 시나리오로 나올 수 있다.
 6. ⭐ Native cross-region 복제 없음. EventBridge → Lambda → `git push --mirror` 패턴.
 7. ⭐ GitHub Actions → AWS는 OIDC + `AssumeRoleWithWebIdentity`가 정답 패턴.
 
@@ -411,7 +411,7 @@ D) Step Functions 워크플로로 PR마다 승인 조건을 매번 동적 평가
 
 ---
 
-**문제 10.** CodeCommit이 sunset됐다고 알려져 있다. 우리 회사는 5년 전부터 CodeCommit을 사용 중이고 새 마이크로서비스 repo가 필요하다. 가장 정확한 사실은?
+**문제 10.** CodeCommit이 2024년에 sunset됐다는 얘기를 들었다. 우리 회사는 5년 전부터 CodeCommit을 사용 중이고 새 마이크로서비스 repo가 필요하다. 가장 정확한 사실은?
 
 A) 신규 가입 중단으로 기존 사용자도 추가 repo 생성이 막히고 GitHub 마이그레이션이 강제됨
 B) 기존 사용자는 신규 repo 생성을 포함해 정상 사용 가능
@@ -419,10 +419,10 @@ C) 기존 고객도 신규 repo는 AWS Support 티켓으로 예외 승인을 받
 D) sunset 정책에 따라 기존 repo가 일정 유예 후 read-only로 자동 전환됨
 
 **정답: B**
-해설: 2024-07-25 이후 신규 고객 가입만 중단. 기존 고객은 신규 repo 생성 포함 모든 기능 정상. 시험에서 자주 묻는 미묘한 경계.
+해설: 2024-07-25에 중단된 것은 신규 고객 가입뿐이었고 기존 고객은 신규 repo 생성 포함 모든 기능이 정상이었다. 2025년 11월부터는 신규 고객도 다시 사용할 수 있다.
 
 ---
 
 ## 📌 오늘의 요약
 
-CodeCommit의 가치는 "AWS가 만든 Git 호스팅"이라는 외피가 아니라 **Git protocol과 IAM/STS의 결합**이다. 이 결합이 ① 4종의 인증 방식 ② EventBridge 네이티브 이벤트 ③ Approval Rule Template ④ Cross-Account Role을 맡는 멀티 계정 접근(CodeCommit 자체에는 리소스 정책이 없다)을 모두 가능하게 한다. 2024년 신규 가입 중단 이후 마이그레이션 시나리오가 늘었지만 시험에서는 여전히 빈출 영역이고, GitHub OIDC 페더레이션 패턴이 새로 등장하는 점도 함께 익혀두면 좋다. 내일은 Git 워크플로우 자체(trunk-based vs GitFlow)와 CodeCommit 위에서의 brunch 전략을 더 깊이 본다.
+CodeCommit의 가치는 "AWS가 만든 Git 호스팅"이라는 외피가 아니라 **Git protocol과 IAM/STS의 결합**이다. 이 결합이 ① 4종의 인증 방식 ② EventBridge 네이티브 이벤트 ③ Approval Rule Template ④ Cross-Account Role을 맡는 멀티 계정 접근(CodeCommit 자체에는 리소스 정책이 없다)을 모두 가능하게 한다. 2024년 신규 중단(2025년 11월 재개)을 거치며 마이그레이션 시나리오가 늘었지만 시험에서는 여전히 빈출 영역이고, GitHub OIDC 페더레이션 패턴이 새로 등장하는 점도 함께 익혀두면 좋다. 내일은 Git 워크플로우 자체(trunk-based vs GitFlow)와 CodeCommit 위에서의 brunch 전략을 더 깊이 본다.

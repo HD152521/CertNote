@@ -229,185 +229,185 @@ Lyft 엔지니어링 블로그에서 이 사례를 공개했는데, 그들이 �
 
 ---
 
-## 🎯 시나리오 문제 12개
+## 📝 연습 문제 (시나리오 12문항)
 
-### 시나리오 1: On-Premises 다운타임 최소화
+**문제 1.** [On-Premises 다운타임 최소화]
 
 회사는 데이터센터의 서버 80대에 CodeDeploy로 배포한다. 요구사항: 배포 중 서비스 가용성 유지, 장애 시 자동 롤백.
 
-**A)** CodeDeploy Blue/Green + 새 ASG  
-**B)** CodeDeploy In-place, OneAtATime, CloudWatch Alarm 기반 자동 롤백  
-**C)** ECS Rolling + Circuit Breaker  
-**D)** Lambda Canary10Percent5Minutes  
+A) CodeDeploy Blue/Green + 새 ASG  
+B) CodeDeploy In-place, OneAtATime, CloudWatch Alarm 기반 자동 롤백  
+C) ECS Rolling + Circuit Breaker  
+D) Lambda Canary10Percent5Minutes  
 
 **정답: B**
 
-On-Premises는 In-place만 지원한다. Blue/Green은 AWS 인프라에서만 가능하다 (새 인스턴스 프로비저닝이 AWS 제어하에 있어야 하기 때문). OneAtATime은 한 번에 하나씩 배포해 나머지 서버가 트래픽을 유지한다. CloudWatch Alarm + 자동 롤백 설정으로 실패 감지 즉시 이전 Revision으로 재배포한다.
+해설: On-Premises는 In-place만 지원한다. Blue/Green은 AWS 인프라에서만 가능하다 (새 인스턴스 프로비저닝이 AWS 제어하에 있어야 하기 때문). OneAtATime은 한 번에 하나씩 배포해 나머지 서버가 트래픽을 유지한다. CloudWatch Alarm + 자동 롤백 설정으로 실패 감지 즉시 이전 Revision으로 재배포한다.
 
 ---
 
-### 시나리오 2: Lambda 고위험 배포 자동화
+**문제 2.** [Lambda 고위험 배포 자동화]
 
 결제 처리 Lambda 함수를 업데이트한다. 요구사항: 10%에게 5분간 노출 후 이상 없으면 100%, 5xx 오류율 1% 초과 시 즉시 자동 롤백.
 
-**A)** SAM `AutoPublishAlias: live` + `DeploymentPreference: Canary10Percent5Minutes` + CloudWatch Alarm  
-**B)** Lambda 콘솔에서 수동 Alias 가중치 조정  
-**C)** ECS Blue/Green with CodeDeploy  
-**D)** CodePipeline + Manual Approval + Lambda 수동 배포  
+A) SAM `AutoPublishAlias: live` + `DeploymentPreference: Canary10Percent5Minutes` + CloudWatch Alarm  
+B) Lambda 콘솔에서 수동 Alias 가중치 조정  
+C) ECS Blue/Green with CodeDeploy  
+D) CodePipeline + Manual Approval + Lambda 수동 배포  
 
 **정답: A**
 
-SAM AutoPublishAlias가 자동으로 새 Version 게시 → Alias 생성/업데이트 → CodeDeploy Application/Deployment Group 생성 → 배포 실행의 전 과정을 처리한다. CloudWatch Alarm을 DeploymentPreference의 Alarms 필드에 연결하면 알람 ALARM 상태 시 자동 롤백된다. 수동 조정(B)은 자동화 요구사항을 충족하지 못한다.
+해설: SAM AutoPublishAlias가 자동으로 새 Version 게시 → Alias 생성/업데이트 → CodeDeploy Application/Deployment Group 생성 → 배포 실행의 전 과정을 처리한다. CloudWatch Alarm을 DeploymentPreference의 Alarms 필드에 연결하면 알람 ALARM 상태 시 자동 롤백된다. 수동 조정(B)은 자동화 요구사항을 충족하지 못한다.
 
 ---
 
-### 시나리오 3: ECS 사전 검증 배포
+**문제 3.** [ECS 사전 검증 배포]
 
 ECS Fargate 서비스에 새 버전을 배포하기 전에 QA 팀이 별도 포트로 접근해 사전 검증한 후 트래픽을 전환하고 싶다.
 
-**A)** ECS Rolling Update (deployment_controller=ECS)  
-**B)** ECS Blue/Green (deployment_controller=CODE_DEPLOY) + Test Listener (포트 8080) + AfterAllowTestTraffic Hook  
-**C)** Lambda Blue/Green  
-**D)** EC2 In-place + BeforeInstall Hook  
+A) ECS Rolling Update (deployment_controller=ECS)  
+B) ECS Blue/Green (deployment_controller=CODE_DEPLOY) + Test Listener (포트 8080) + AfterAllowTestTraffic Hook  
+C) Lambda Blue/Green  
+D) EC2 In-place + BeforeInstall Hook  
 
 **정답: B**
 
-Test Listener는 ECS Blue/Green의 선택적 기능으로, 특정 포트나 경로로 새 Task Set에 접근 가능하게 한다. QA 팀은 Test Listener URL로 검증하고, AfterAllowTestTraffic Hook Lambda가 자동화된 검증 결과를 보고하며, 통과 시 Production Listener 트래픽이 새 Task Set으로 전환된다. Rolling Update(A)는 이 사전 검증 패턴을 지원하지 않는다.
+해설: Test Listener는 ECS Blue/Green의 선택적 기능으로, 특정 포트나 경로로 새 Task Set에 접근 가능하게 한다. QA 팀은 Test Listener URL로 검증하고, AfterAllowTestTraffic Hook Lambda가 자동화된 검증 결과를 보고하며, 통과 시 Production Listener 트래픽이 새 Task Set으로 전환된다. Rolling Update(A)는 이 사전 검증 패턴을 지원하지 않는다.
 
 ---
 
-### 시나리오 4: ASG Scale-out 중 In-place 배포
+**문제 4.** [ASG Scale-out 중 In-place 배포]
 
 EC2 ASG에 In-place 배포가 진행 중에 Auto Scaling이 트래픽 급증으로 인스턴스를 2대 추가했다. 새로 추가된 인스턴스의 동작은?
 
-**A)** 다음 배포까지 이전 버전 코드로 실행  
-**B)** CodeDeploy가 자동으로 새 인스턴스에 현재 진행 중인 Revision을 설치  
-**C)** 헬스 체크 실패로 즉시 종료  
-**D)** ASG Scale-out이 배포 중 차단됨  
+A) 다음 배포까지 이전 버전 코드로 실행  
+B) CodeDeploy가 자동으로 새 인스턴스에 현재 진행 중인 Revision을 설치  
+C) 헬스 체크 실패로 즉시 종료  
+D) ASG Scale-out이 배포 중 차단됨  
 
 **정답: B**
 
-CodeDeploy와 ASG가 통합되면, ASG Launch Template에 CodeDeploy Agent가 포함되고 Auto Sync 메커니즘이 활성화된다. Scale-out으로 새 인스턴스가 시작되면 CodeDeploy가 이를 감지하고 현재 배포 중인 Revision을 자동으로 설치한다. 이 덕분에 배포 중 Scale-out이 발생해도 인스턴스 간 버전 불일치가 발생하지 않는다.
+해설: CodeDeploy와 ASG가 통합되면, ASG Launch Template에 CodeDeploy Agent가 포함되고 Auto Sync 메커니즘이 활성화된다. Scale-out으로 새 인스턴스가 시작되면 CodeDeploy가 이를 감지하고 현재 배포 중인 Revision을 자동으로 설치한다. 이 덕분에 배포 중 Scale-out이 발생해도 인스턴스 간 버전 불일치가 발생하지 않는다.
 
 ---
 
-### 시나리오 5: Lambda Hook 배포 실패 원인
+**문제 5.** [Lambda Hook 배포 실패 원인]
 
 `BeforeAllowTraffic` Hook Lambda가 실행됐지만 CodeDeploy 배포가 타임아웃으로 실패한다. CloudWatch Logs를 보면 Hook Lambda는 정상 종료됐다. 가장 가능성 높은 원인은?
 
-**A)** Hook Lambda의 메모리가 부족함  
-**B)** Hook Lambda IAM Role에 `codedeploy:PutLifecycleEventHookExecutionStatus` 권한이 없음  
-**C)** Lambda Concurrency Limit 초과  
-**D)** VPC 설정으로 CodeDeploy 엔드포인트에 접근 불가  
+A) Hook Lambda의 메모리가 부족함  
+B) Hook Lambda IAM Role에 `codedeploy:PutLifecycleEventHookExecutionStatus` 권한이 없음  
+C) Lambda Concurrency Limit 초과  
+D) VPC 설정으로 CodeDeploy 엔드포인트에 접근 불가  
 
 **정답: B**
 
-Hook Lambda가 정상 종료됐음에도 배포가 타임아웃이 되는 가장 흔한 원인이다. CodeDeploy는 Hook Lambda가 `PutLifecycleEventHookExecutionStatus` API를 호출해 결과(Succeeded/Failed)를 직접 보고해야 한다. 이 보고 없이는 CodeDeploy가 기본 타임아웃(1시간)까지 기다리다 배포를 실패 처리한다. VPC 문제(D)도 가능하지만 문제에서 "정상 종료"가 확인됐으므로 B가 정확한 원인이다.
+해설: Hook Lambda가 정상 종료됐음에도 배포가 타임아웃이 되는 가장 흔한 원인이다. CodeDeploy는 Hook Lambda가 `PutLifecycleEventHookExecutionStatus` API를 호출해 결과(Succeeded/Failed)를 직접 보고해야 한다. 이 보고 없이는 CodeDeploy가 기본 타임아웃(1시간)까지 기다리다 배포를 실패 처리한다. VPC 문제(D)도 가능하지만 문제에서 "정상 종료"가 확인됐으므로 B가 정확한 원인이다.
 
 ---
 
-### 시나리오 6: ECS 자동 롤백 최소 비용 구현
+**문제 6.** [ECS 자동 롤백 최소 비용 구현]
 
 ECS Fargate 서비스의 Rolling Update에서 새 Task가 반복 실패 시 자동으로 이전 상태로 복귀하길 원한다. 추가 AWS 서비스 비용을 최소화해야 한다.
 
-**A)** CodeDeploy Blue/Green 도입 + CloudWatch Alarm 연결  
-**B)** ECS Deployment Circuit Breaker (`enable=true, rollback=true`) 활성화  
-**C)** Lambda 함수로 ECS 이벤트를 폴링해 실패 감지 후 UpdateService 호출  
-**D)** CloudWatch Events + Step Functions 워크플로우  
+A) CodeDeploy Blue/Green 도입 + CloudWatch Alarm 연결  
+B) ECS Deployment Circuit Breaker (`enable=true, rollback=true`) 활성화  
+C) Lambda 함수로 ECS 이벤트를 폴링해 실패 감지 후 UpdateService 호출  
+D) CloudWatch Events + Step Functions 워크플로우  
 
 **정답: B**
 
-ECS Deployment Circuit Breaker는 ECS 서비스 설정 내에 있는 기능으로 추가 비용이 없다. CodeDeploy Blue/Green(A)은 CodeDeploy 비용과 추가 Target Group, 두 번째 Task Set 실행 비용이 발생한다. Lambda 폴링(C)은 Lambda 실행 비용과 복잡성이 추가된다. Circuit Breaker는 단순히 서비스 설정에서 활성화하면 되며, 실패 임계치를 자동으로 계산해 롤백 여부를 결정한다.
+해설: ECS Deployment Circuit Breaker는 ECS 서비스 설정 내에 있는 기능으로 추가 비용이 없다. CodeDeploy Blue/Green(A)은 CodeDeploy 비용과 추가 Target Group, 두 번째 Task Set 실행 비용이 발생한다. Lambda 폴링(C)은 Lambda 실행 비용과 복잡성이 추가된다. Circuit Breaker는 단순히 서비스 설정에서 활성화하면 되며, 실패 임계치를 자동으로 계산해 롤백 여부를 결정한다.
 
 ---
 
-### 시나리오 7: Blue/Green 배포 후 즉시 롤백
+**문제 7.** [Blue/Green 배포 후 즉시 롤백]
 
 EC2 Blue/Green 배포 완료 후 프로덕션에서 심각한 버그가 발견됐다. Termination Wait Time이 45분 남아 있다. 가장 빠른 롤백 방법은?
 
-**A)** AWS 콘솔에서 EC2 Blue ASG를 수동으로 증가시키고 ALB 대상 그룹 변경  
-**B)** CodeDeploy 콘솔에서 "Stop and roll back deployment" 선택  
-**C)** 이전 AMI로 새 Launch Template 생성 후 ASG 업데이트  
-**D)** DNS TTL 만료 후 이전 ELB로 트래픽 전환  
+A) AWS 콘솔에서 EC2 Blue ASG를 수동으로 증가시키고 ALB 대상 그룹 변경  
+B) CodeDeploy 콘솔에서 "Stop and roll back deployment" 선택  
+C) 이전 AMI로 새 Launch Template 생성 후 ASG 업데이트  
+D) DNS TTL 만료 후 이전 ELB로 트래픽 전환  
 
 **정답: B**
 
-Blue/Green 배포의 핵심 장점이 바로 이 순간을 위한 것이다. Termination Wait Time 동안 Blue ASG(이전 버전)는 살아있다. CodeDeploy에서 "Stop and roll back"을 실행하면 ALB 트래픽이 즉시 Blue ASG로 복귀한다. 수동 조작(A)은 시간이 걸리고 오류 가능성이 있다. 새 Launch Template(C)은 새 인스턴스 부팅 시간이 필요하다. DNS 변경(D)은 TTL 기간만큼 지연된다.
+해설: Blue/Green 배포의 핵심 장점이 바로 이 순간을 위한 것이다. Termination Wait Time 동안 Blue ASG(이전 버전)는 살아있다. CodeDeploy에서 "Stop and roll back"을 실행하면 ALB 트래픽이 즉시 Blue ASG로 복귀한다. 수동 조작(A)은 시간이 걸리고 오류 가능성이 있다. 새 Launch Template(C)은 새 인스턴스 부팅 시간이 필요하다. DNS 변경(D)은 TTL 기간만큼 지연된다.
 
 ---
 
-### 시나리오 8: AppSpec Hook 순서와 첫 배포
+**문제 8.** [AppSpec Hook 순서와 첫 배포]
 
 EC2 In-place 첫 배포 시 ApplicationStop Hook에 "앱이 실행 중이지 않음" 오류가 발생해 배포가 실패한다. 해결책은?
 
-**A)** BeforeInstall에서 앱을 먼저 시작하는 스크립트 추가  
-**B)** ApplicationStop 스크립트를 앱 미실행 시에도 exit 0을 반환하도록 수정  
-**C)** ApplicationStop Hook을 AppSpec에서 제거  
-**D)** AllAtOnce 대신 OneAtATime 사용  
+A) BeforeInstall에서 앱을 먼저 시작하는 스크립트 추가  
+B) ApplicationStop 스크립트를 앱 미실행 시에도 exit 0을 반환하도록 수정  
+C) ApplicationStop Hook을 AppSpec에서 제거  
+D) AllAtOnce 대신 OneAtATime 사용  
 
 **정답: B**
 
-첫 배포에서 ApplicationStop은 이전 배포가 없으면 건너뛰어야 하지만, 스크립트 자체가 "앱이 없으면 오류"를 반환하면 배포가 실패한다. 올바른 패턴은 앱이 실행 중인지 확인 후 실행 중일 때만 종료하고, 실행 중이지 않으면 exit 0을 반환하는 방어적 스크립트다. Hook을 제거(C)하면 이후 배포에서 앱이 제대로 종료되지 않는 문제가 생긴다.
+해설: 첫 배포에서 ApplicationStop은 이전 배포가 없으면 건너뛰어야 하지만, 스크립트 자체가 "앱이 없으면 오류"를 반환하면 배포가 실패한다. 올바른 패턴은 앱이 실행 중인지 확인 후 실행 중일 때만 종료하고, 실행 중이지 않으면 exit 0을 반환하는 방어적 스크립트다. Hook을 제거(C)하면 이후 배포에서 앱이 제대로 종료되지 않는 문제가 생긴다.
 
 ---
 
-### 시나리오 9: Lambda Alias 가중치 설정 오류
+**문제 9.** [Lambda Alias 가중치 설정 오류]
 
 팀이 Lambda Alias에 `$LATEST:0.1, Version-5:0.9` 가중치를 설정하려 한다. 이 설정이 왜 실패하는가?
 
-**A)** 가중치 합이 1.0을 초과하기 때문  
-**B)** $LATEST는 routing-config(가중치 설정)에 포함될 수 없기 때문  
-**C)** Alias는 최대 3개 Version을 가리킬 수 있기 때문  
-**D)** Version-5가 존재하지 않기 때문  
+A) 가중치 합이 1.0을 초과하기 때문  
+B) $LATEST는 routing-config(가중치 설정)에 포함될 수 없기 때문  
+C) Alias는 최대 3개 Version을 가리킬 수 있기 때문  
+D) Version-5가 존재하지 않기 때문  
 
 **정답: B**
 
-Lambda Alias의 routing-config는 게시된 Version 번호만 허용한다. $LATEST는 개발 중 최신 코드를 가리키는 특수 포인터로, Alias 가중치 라우팅에 포함할 수 없다. 올바른 설정은 `Version-6:0.1, Version-5:0.9` 형태다. 또한 Alias는 최대 두 개의 Version을 routing-config에 포함할 수 있다 (기본 Version 1개 + 추가 Version 1개).
+해설: Lambda Alias의 routing-config는 게시된 Version 번호만 허용한다. $LATEST는 개발 중 최신 코드를 가리키는 특수 포인터로, Alias 가중치 라우팅에 포함할 수 없다. 올바른 설정은 `Version-6:0.1, Version-5:0.9` 형태다. 또한 Alias는 최대 두 개의 Version을 routing-config에 포함할 수 있다 (기본 Version 1개 + 추가 Version 1개).
 
 ---
 
-### 시나리오 10: CodePipeline ECS Blue/Green 이미지 치환
+**문제 10.** [CodePipeline ECS Blue/Green 이미지 치환]
 
 CodePipeline으로 ECS Blue/Green 자동 배포를 구성한다. ECR에 새 이미지가 푸시될 때마다 자동으로 ECS 서비스가 새 이미지로 업데이트되길 원한다.
 
-**A)** buildspec.yml에서 직접 `aws ecs update-service --force-new-deployment` 실행  
-**B)** CodePipeline ECS(Blue/Green) Action + `taskdef.json`의 `<IMAGE1_NAME>` 플레이스홀더 + `imagedefinitions.json`  
-**C)** Lambda Action으로 `UpdateService` API 직접 호출  
-**D)** CloudFormation Action으로 Task Definition 업데이트  
+A) buildspec.yml에서 직접 `aws ecs update-service --force-new-deployment` 실행  
+B) CodePipeline ECS(Blue/Green) Action + `taskdef.json`의 `<IMAGE1_NAME>` 플레이스홀더 + `imagedefinitions.json`  
+C) Lambda Action으로 `UpdateService` API 직접 호출  
+D) CloudFormation Action으로 Task Definition 업데이트  
 
 **정답: B**
 
-`taskdef.json`의 `<IMAGE1_NAME>` 플레이스홀더는 CodePipeline ECS(Blue/Green) Action이 인식하는 특수 문자열이다. 빌드 단계에서 `imagedefinitions.json`에 컨테이너 이름과 이미지 URI를 기록하면, 배포 단계에서 CodePipeline이 `<IMAGE1_NAME>`을 실제 이미지 URI로 치환하고 새 Task Definition을 생성한 후 CodeDeploy Blue/Green 배포를 시작한다. 직접 `update-service`(A)는 Blue/Green을 우회하고, Lambda 직접 호출(C)은 자동화가 불완전하다.
+해설: `taskdef.json`의 `<IMAGE1_NAME>` 플레이스홀더는 CodePipeline ECS(Blue/Green) Action이 인식하는 특수 문자열이다. 빌드 단계에서 `imagedefinitions.json`에 컨테이너 이름과 이미지 URI를 기록하면, 배포 단계에서 CodePipeline이 `<IMAGE1_NAME>`을 실제 이미지 URI로 치환하고 새 Task Definition을 생성한 후 CodeDeploy Blue/Green 배포를 시작한다. 직접 `update-service`(A)는 Blue/Green을 우회하고, Lambda 직접 호출(C)은 자동화가 불완전하다.
 
 ---
 
-### 시나리오 11: Canary vs Linear 선택
+**문제 11.** [Canary vs Linear 선택]
 
 결제 서비스 Lambda를 배포한다. 해당 함수는 부하가 누적될수록 메모리 사용량이 증가하는 패턴을 보인 이력이 있다. 어떤 배포 전략이 적합한가?
 
-**A)** LambdaCanary10Percent5Minutes (10%, 5분 관찰 후 100%)  
-**B)** LambdaLinear10PercentEvery1Minute (10%씩 매 1분마다 증가, 10분에 100%)  
-**C)** LambdaAllAtOnce (즉시 100%)  
-**D)** ECS Rolling Update  
+A) LambdaCanary10Percent5Minutes (10%, 5분 관찰 후 100%)  
+B) LambdaLinear10PercentEvery1Minute (10%씩 매 1분마다 증가, 10분에 100%)  
+C) LambdaAllAtOnce (즉시 100%)  
+D) ECS Rolling Update  
 
 **정답: B**
 
-누적 부하에서 드러나는 결함(메모리 누수 등)은 Canary의 단발성 소규모 노출보다 Linear의 점진적 증가에서 더 잘 포착된다. LambdaLinear10PercentEvery1Minute은 10분에 걸쳐 트래픽을 10%씩 증가시키므로, 각 단계에서 메모리 사용량 증가 패턴을 CloudWatch로 모니터링하고 이상 감지 시 자동 롤백할 수 있다. Canary(A)는 5분 내에 이상이 드러나지 않으면 100%로 전환되어 위험하다.
+해설: 누적 부하에서 드러나는 결함(메모리 누수 등)은 Canary의 단발성 소규모 노출보다 Linear의 점진적 증가에서 더 잘 포착된다. LambdaLinear10PercentEvery1Minute은 10분에 걸쳐 트래픽을 10%씩 증가시키므로, 각 단계에서 메모리 사용량 증가 패턴을 CloudWatch로 모니터링하고 이상 감지 시 자동 롤백할 수 있다. Canary(A)는 5분 내에 이상이 드러나지 않으면 100%로 전환되어 위험하다.
 
 ---
 
-### 시나리오 12: Provisioned Concurrency + Canary 비용
+**문제 12.** [Provisioned Concurrency + Canary 비용]
 
 Lambda 함수에 Provisioned Concurrency(PC) 100 units를 설정하고 Canary 배포를 실행한다. 배포 Canary 단계(10% 트래픽이 새 Version으로)에서 비용 영향은?
 
-**A)** PC가 새 Version에만 설정되므로 기존 비용과 동일  
-**B)** 두 Version 모두 PC가 필요해 일시적으로 PC 비용이 ~2배가 됨  
-**C)** Canary 중 PC가 자동으로 비활성화됨  
-**D)** PC는 Alias에 설정되므로 영향 없음  
+A) PC가 새 Version에만 설정되므로 기존 비용과 동일  
+B) 두 Version 모두 PC가 필요해 일시적으로 PC 비용이 ~2배가 됨  
+C) Canary 중 PC가 자동으로 비활성화됨  
+D) PC는 Alias에 설정되므로 영향 없음  
 
 **정답: B**
 
-PC는 Version 단위로 설정된다. Canary 배포 중 Old Version(90%)과 New Version(10%) 양쪽 모두 콜드 스타트 없이 응답해야 하므로, 두 Version 모두에 PC가 설정돼 있어야 한다. 이는 Canary 기간(예: LambdaCanary10Percent5Minutes에서 5분) 동안 PC 비용이 약 2배가 됨을 의미한다. 배포 완료 후 Old Version의 PC는 해제된다. 이 일시적 비용 증가는 고트래픽 고PC 함수에서는 무시하기 어려운 비용이 될 수 있다.
+해설: PC는 Version 단위로 설정된다. Canary 배포 중 Old Version(90%)과 New Version(10%) 양쪽 모두 콜드 스타트 없이 응답해야 하므로, 두 Version 모두에 PC가 설정돼 있어야 한다. 이는 Canary 기간(예: LambdaCanary10Percent5Minutes에서 5분) 동안 PC 비용이 약 2배가 됨을 의미한다. 배포 완료 후 Old Version의 PC는 해제된다. 이 일시적 비용 증가는 고트래픽 고PC 함수에서는 무시하기 어려운 비용이 될 수 있다.
 
 ---
 

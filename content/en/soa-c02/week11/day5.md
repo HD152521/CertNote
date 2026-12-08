@@ -9,7 +9,7 @@ This article organizes Week 11 along two axes. First, compress each tool's role 
 | Day | Key tool | One sentence |
 |-----|-----------|---------|
 | Day 1 | **Compute Optimizer** | Analyzes 14 days of metrics with ML and recommends Right Sizing for EC2/ASG/EBS/Lambda |
-| Day 2 | **Trusted Advisor** | Automatically checks best practices across five categories (cost/performance/security/fault tolerance/limits) |
+| Day 2 | **Trusted Advisor** | Automatically checks best practices across six categories (cost/performance/security/fault tolerance/limits/operational excellence) |
 | Day 3 | **Cost Explorer / Budgets / Tag** | Multi-dimensional cost analysis, budget control, and tag-based allocation |
 | Day 4 | **SP / RI / Spot** | Commitment discounts for the stable baseline, Spot for the stateless variable portion |
 
@@ -98,7 +98,7 @@ According to industry surveys by the FinOps Foundation, the major axes of cloud 
 
 The Week 11 tools implement the operational loop of "observe → judge → decide → act" in the cost and performance area. Whether on the exam or in practice, the key is each tool's own domain and the order in which they are tied together.
 
-Compressed to five points: ① Compute Optimizer = Right Sizing recommendations (14 days of metrics, memory requires the Agent), Step 1 of cost optimization. ② Trusted Advisor = best practice checks in five categories (all of them require Business Support+ or higher, limits give an advance warning at 80%). ③ Cost Explorer (multi-dimensional analysis) + Budgets (blocks via Action) + Tag (allocation, activation is not retroactive) + Anomaly Detection (ML detection, not blocking). ④ Commitments only on the baseline (Compute SP flexible / EC2 Instance SP and Standard RI tied down / RDS and Redshift use RIs), checked with Utilization and Coverage. ⑤ Spot is only for stateless workloads that tolerate reclamation (capacityOptimized, handle the 2-minute notice), and Capacity Reservation guarantees capacity rather than a discount. Applying them in this order - Right Sizing → commitments → Spot → monitoring - is the canonical way of cost optimization.
+Compressed to five points: ① Compute Optimizer = Right Sizing recommendations (14 days of metrics, memory requires the Agent), Step 1 of cost optimization. ② Trusted Advisor = best practice checks in six categories (all of them require Business Support+ or higher, limits give an advance warning at 80%). ③ Cost Explorer (multi-dimensional analysis) + Budgets (blocks via Action) + Tag (allocation, activation is not retroactive) + Anomaly Detection (ML detection, not blocking). ④ Commitments only on the baseline (Compute SP flexible / EC2 Instance SP and Standard RI tied down / RDS and Redshift use RIs), checked with Utilization and Coverage. ⑤ Spot is only for stateless workloads that tolerate reclamation (capacityOptimized, handle the 2-minute notice), and Capacity Reservation guarantees capacity rather than a discount. Applying them in this order - Right Sizing → commitments → Spot → monitoring - is the canonical way of cost optimization.
 
 ---
 
@@ -299,7 +299,7 @@ Explanation: The T family is a burstable model that bursts above the baseline on
 ## 📌 Today's Summary
 
 1. Cost optimization is an ordered pipeline - Right Sizing (step 1) → commitments (baseline) → Spot (variable) → monitoring. Match the size before committing so you do not commit to the wrong cost
-2. Keyword mapping: size recommendations→Compute Optimizer, 5-category checks→Trusted Advisor, automatic blocking→Budgets Action, ML detection→Anomaly Detection, capacity guarantee→Capacity Reservation
+2. Keyword mapping: size recommendations→Compute Optimizer, 6-category checks→Trusted Advisor, automatic blocking→Budgets Action, ML detection→Anomaly Detection, capacity guarantee→Capacity Reservation
 3. Boundaries: detection (Anomaly) vs blocking (Budgets Action), quick summary (Cost Explorer) vs raw data (CUR), discount (SP/RI) vs capacity guarantee (Capacity Reservation), my settings (TA) vs AWS side (PHD)
 4. Commitments only on the baseline, Compute SP (flexible) / EC2 Instance SP and Standard RI (tied down) / RDS and Redshift use RIs, check suitability with Utilization and Coverage
 5. Spot is only for stateless, reclamation-tolerant workloads (capacityOptimized, handle the 2-minute notice), and T family credit exhaustion is corrected with the m/c families

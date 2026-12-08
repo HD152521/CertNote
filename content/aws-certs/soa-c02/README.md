@@ -128,7 +128,7 @@
 | 일차 | 파일 | 주제 |
 |------|------|------|
 | 월 | [week11/day1.md](week11/day1.md) | Compute Optimizer, Right Sizing, EC2 인스턴스 패밀리 |
-| 화 | [week11/day2.md](week11/day2.md) | Trusted Advisor - 5개 체크 카테고리 |
+| 화 | [week11/day2.md](week11/day2.md) | Trusted Advisor - 6개 체크 카테고리 |
 | 수 | [week11/day3.md](week11/day3.md) | Cost Explorer, AWS Budgets, Cost Allocation Tag |
 | 목 | [week11/day4.md](week11/day4.md) | Savings Plans, Reserved Instances, Spot 운영 |
 | 금 | [week11/day5.md](week11/day5.md) | Week 11 복습 + 시나리오 10문제 |

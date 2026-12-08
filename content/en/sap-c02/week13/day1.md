@@ -51,7 +51,7 @@ Two concepts that exams love here are **Milestone** and **Lens**. **Milestone** 
 
 > 💡 **Related Theory**: Milestone embodies the functional programming concepts of **immutability** and **event sourcing**. With only current state, you cannot know "how did we get here," but by accumulating point-in-time snapshots, you can reconstruct the trajectory of change. AWS Config's configuration timeline and CloudFormation's stack versions follow the same pattern. When you see "track and report WA improvement trends over time" in an exam, Milestone is the signal for the correct answer.
 
-> 🔍 **Deeper Dive**: The WA Tool is **bidirectionally integrated with Trusted Advisor**. Trusted Advisor is a tool that **automatically checks** 5 categories — cost, performance, security, fault tolerance, and service limits — while WA Tool offers broader **question-based qualitative assessment**. Their relationship can be understood as "automated scanning (TA) vs structured interview (WA)." The latest WA Tool automatically pulls Trusted Advisor check results into some questions, pre-filling answers (for example: "Is an S3 bucket public" is something TA already knows). In exams, distinguish "automatically check cost and security risks" as Trusted Advisor, and "structure workload evaluation across 6 pillars" as WA Tool.
+> 🔍 **Deeper Dive**: The WA Tool is **bidirectionally integrated with Trusted Advisor**. Trusted Advisor is a tool that **automatically checks** 6 categories — cost, performance, security, fault tolerance, service limits, and operational excellence — while WA Tool offers broader **question-based qualitative assessment**. Their relationship can be understood as "automated scanning (TA) vs structured interview (WA)." The latest WA Tool automatically pulls Trusted Advisor check results into some questions, pre-filling answers (for example: "Is an S3 bucket public" is something TA already knows). In exams, distinguish "automatically check cost and security risks" as Trusted Advisor, and "structure workload evaluation across 6 pillars" as WA Tool.
 
 ## Lens — Design Philosophy of Domain-Specific Extension
 
@@ -175,13 +175,13 @@ D) Record Milestones more often
 
 A) They are the same tool with different names
 
-B) Trusted Advisor automatically scans cost, performance, security, fault tolerance, and service limits, whereas the WA Tool is a structured qualitative assessment based on six-pillar questions
+B) Trusted Advisor automatically scans cost, performance, security, fault tolerance, service limits, and operational excellence, whereas the WA Tool is a structured qualitative assessment based on six-pillar questions
 
 C) The WA Tool completely replaces Trusted Advisor
 
 D) Only Trusted Advisor supports multiple accounts
 
 **Answer: B**
-**Explanation:** Trusted Advisor is a scanner that automatically checks five categories, while the WA Tool is a tool that assesses a workload against the six pillars in a structured way using broad questions. The two are complementary, and the latest WA Tool automatically pulls in TA results for some questions to prefill the answers (A and C are wrong). D has nothing to do with the facts. Trap: it splits into "automatic scan = Trusted Advisor" and "question-based structured assessment = WA Tool."
+**Explanation:** Trusted Advisor is a scanner that automatically checks six categories, while the WA Tool is a tool that assesses a workload against the six pillars in a structured way using broad questions. The two are complementary, and the latest WA Tool automatically pulls in TA results for some questions to prefill the answers (A and C are wrong). D has nothing to do with the facts. Trap: it splits into "automatic scan = Trusted Advisor" and "question-based structured assessment = WA Tool."
 
 ---

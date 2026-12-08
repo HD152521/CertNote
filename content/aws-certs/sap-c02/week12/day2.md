@@ -44,11 +44,11 @@ Compute Optimizer는 단순히 "더 작게"만 권하지 않는다. **세대 현
 |------|-------------------|-----------------|---------------------------|
 | 분석 방식 | **ML / 시계열** | 단순 룰(임계값) | CO 데이터 재사용 |
 | 깊이 | 정밀(타입·IOPS·메모리) | 요약(미사용·저활용) | 비용 중심 약식 |
-| 대상 | EC2·ASG·EBS·Lambda·ECS·RDS | 5개 카테고리 전반 | EC2 위주 |
+| 대상 | EC2·ASG·EBS·Lambda·ECS·RDS | 6개 카테고리 전반 | EC2 위주 |
 | 비용 | 무료(기본) / enhanced 유료 | Business Support+ 이상(전체 체크) | 무료 |
 | 강점 | 구체적 액션 권고 | 광범위 점검 | 비용 영향 가시화 |
 
-핵심 구분: **Trusted Advisor는 "넓고 얕게"**(Cost·Performance·Security·Fault Tolerance·Service Limits 5개 카테고리를 룰 기반으로 훑음), **Compute Optimizer는 "좁고 깊게"**(컴퓨팅·스토리지 리소스를 ML로 정밀 분석). Cost Explorer Rightsizing은 CO의 권고 데이터를 비용 관점으로 재포장한 것이라, "절감액이 얼마인가"를 보고 싶을 때 쓴다.
+핵심 구분: **Trusted Advisor는 "넓고 얕게"**(Cost·Performance·Security·Fault Tolerance·Service Limits·Operational Excellence 6개 카테고리를 룰 기반으로 훑음), **Compute Optimizer는 "좁고 깊게"**(컴퓨팅·스토리지 리소스를 ML로 정밀 분석). Cost Explorer Rightsizing은 CO의 권고 데이터를 비용 관점으로 재포장한 것이라, "절감액이 얼마인가"를 보고 싶을 때 쓴다.
 
 이 분업은 SRE의 **신호 대 잡음(signal-to-noise)** 트레이드오프와 같다. Trusted Advisor 같은 룰 기반은 빠르고 해석 가능하지만 거짓 양성(false positive)이 많다 — "CPU 10% 미만"이라는 단순 룰은 배치 spike 워크로드를 잘못 잡는다. ML 기반(CO)은 패턴을 학습해 거짓 양성을 줄이지만 14일 데이터·학습 시간이 필요하고 해석이 덜 직관적이다(왜 이 권고가 나왔는지 사람이 추적하기 어렵다). 분류기 평가의 정밀도-재현율(precision-recall) 균형 그 자체다. 운영에서는 둘을 계층으로 쓴다 — TA로 전체를 넓게 스크리닝(높은 재현율)하고, 의심 리소스를 CO로 정밀 분석(높은 정밀도)한 뒤 액션한다.
 
@@ -103,7 +103,7 @@ ASG 환경에서는 인스턴스를 직접 stop/modify하면 안 된다 — ASG�
 
 Rightsizing의 핵심은 "필요한 만큼만 쓰는 것"이고, 그 엔진은 14일 메트릭을 ML로 분석하는 **Compute Optimizer**다. 메모리 권고는 가상화의 반투명성(시맨틱 갭) 때문에 **CW Agent**가 있어야 나오고, 권고는 **S3 Export → EventBridge → Lambda 필터 → 승인 게이트 → 적용** 파이프라인으로 자동화하되 ASG는 직접 modify가 아니라 **Launch Template + Instance Refresh**로 교체한다. 같은 4층 구조(룰 점검·ML rightsizing·비용 가시화·상세 export)는 Azure·GCP에도 동일하게 존재한다.
 
-SAP 시험 매핑: (1) "정밀한 타입·IOPS·메모리 권고" → **Compute Optimizer**, (2) "메모리 권고가 안 나옴" → **CW Agent 미설치**, (3) "넓고 얕은 5개 카테고리 점검" → **Trusted Advisor(Business Support+ 이상)**, (4) "권고 자동 적용 파이프라인" → **S3 Export + EventBridge + Lambda(+승인)**, (5) "ASG 인스턴스 교체" → **Launch Template + Instance Refresh**, (6) "Org 전체 권고 통합" → **CO 위임 관리자**, (7) "DB 인스턴스 rightsizing" → **Compute Optimizer(RDS 지원)**, (8) "성능 유지 + 최소 변경 절감" → 같은 ISA 세대 업그레이드, "재빌드 가능 + 최대 가성비" → Graviton. 다음 day는 Cost Explorer·Budgets·CUR로 비용 가시성과 통제를 다룬다.
+SAP 시험 매핑: (1) "정밀한 타입·IOPS·메모리 권고" → **Compute Optimizer**, (2) "메모리 권고가 안 나옴" → **CW Agent 미설치**, (3) "넓고 얕은 6개 카테고리 점검" → **Trusted Advisor(Business Support+ 이상)**, (4) "권고 자동 적용 파이프라인" → **S3 Export + EventBridge + Lambda(+승인)**, (5) "ASG 인스턴스 교체" → **Launch Template + Instance Refresh**, (6) "Org 전체 권고 통합" → **CO 위임 관리자**, (7) "DB 인스턴스 rightsizing" → **Compute Optimizer(RDS 지원)**, (8) "성능 유지 + 최소 변경 절감" → 같은 ISA 세대 업그레이드, "재빌드 가능 + 최대 가성비" → Graviton. 다음 day는 Cost Explorer·Budgets·CUR로 비용 가시성과 통제를 다룬다.
 
 ---
 
@@ -165,7 +165,7 @@ C) CUR
 D) X-Ray
 
 **정답: B**
-해설: Trusted Advisor는 Cost·Performance·Security·Fault Tolerance·Service Limits 5개 카테고리를 룰 기반으로 넓게 점검하며, 전체 체크는 Business Support+ 이상 플랜에서 활성화된다. A(Compute Optimizer)는 컴퓨팅·스토리지를 ML로 좁고 깊게 분석하지 정책·내결함성 전반을 보지 않는다. C(CUR)는 청구 데이터이지 점검 도구가 아니다. D(X-Ray)는 분산 추적이다. 함정: "넓고 얕게 5개 카테고리"는 Trusted Advisor, "좁고 깊게 정밀 권고"는 Compute Optimizer. (참고: Azure는 Azure Advisor, GCP는 Recommender가 대응.)
+해설: Trusted Advisor는 Cost·Performance·Security·Fault Tolerance·Service Limits·Operational Excellence 6개 카테고리를 룰 기반으로 넓게 점검하며, 전체 체크는 Business Support+ 이상 플랜에서 활성화된다. A(Compute Optimizer)는 컴퓨팅·스토리지를 ML로 좁고 깊게 분석하지 정책·내결함성 전반을 보지 않는다. C(CUR)는 청구 데이터이지 점검 도구가 아니다. D(X-Ray)는 분산 추적이다. 함정: "넓고 얕게 6개 카테고리"는 Trusted Advisor, "좁고 깊게 정밀 권고"는 Compute Optimizer. (참고: Azure는 Azure Advisor, GCP는 Recommender가 대응.)
 
 ---
 

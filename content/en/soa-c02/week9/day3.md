@@ -64,7 +64,7 @@ Shift left comes from the rule of thumb in software quality engineering that "th
 
 ## Trusted Advisor - A System That Automatically Grades Best Practices
 
-If Access Analyzer is formal verification of permissions, Trusted Advisor is an automatic best practice grader for the account as a whole. It turns the best practices AWS has accumulated from the operations of countless customers into rules, scans the account, and reports violations in five categories - Cost Optimization, Performance, Security, Fault Tolerance, Service Limits.
+If Access Analyzer is formal verification of permissions, Trusted Advisor is an automatic best practice grader for the account as a whole. It turns the best practices AWS has accumulated from the operations of countless customers into rules, scans the account, and reports violations in six categories - Cost Optimization, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence.
 
 | Category | Check examples | Operational meaning |
 |----------|-----------|-----------|
@@ -104,7 +104,7 @@ In addition, the **AWS Health Dashboard** is of a completely different nature - 
 
 The tools in this article all automate "questions that human eyes cannot answer reliably." Access Analyzer decides the external exposure of permissions with formal proof (automated reasoning) rather than pattern matching, eliminating false negatives in principle; Unused Access and Policy Generation make the 50-year-old principle of least privilege practicable with actual usage data; Policy Validation blocks risk at authoring time through shift left; and Trusted Advisor grades the whole account with AWS's accumulated best practices.
 
-The five things for an operator to remember are these. ① Access Analyzer External detects only access outside the Zone of Trust (account or Organization), by formal proof. ② Unused Access Analyzer finds unused permissions, roles, and keys based on CloudTrail to strengthen least privilege. ③ Policy Generation back-computes a least-privilege policy from 90 days of CloudTrail activity, but watch for omission of rarely run jobs. ④ The 5 Trusted Advisor categories (Cost/Performance/Security/Fault Tolerance/Service Limits), with the full set requiring Business Support+ or higher. ⑤ Distinguish Artifact (evidence of AWS compliance) vs Audit Manager (evidence of customer compliance), and Health Dashboard (AWS-side issues).
+The five things for an operator to remember are these. ① Access Analyzer External detects only access outside the Zone of Trust (account or Organization), by formal proof. ② Unused Access Analyzer finds unused permissions, roles, and keys based on CloudTrail to strengthen least privilege. ③ Policy Generation back-computes a least-privilege policy from 90 days of CloudTrail activity, but watch for omission of rarely run jobs. ④ The 6 Trusted Advisor categories (Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), with the full set requiring Business Support+ or higher. ⑤ Distinguish Artifact (evidence of AWS compliance) vs Audit Manager (evidence of customer compliance), and Health Dashboard (AWS-side issues).
 
 In the next article we move beyond static configuration checks to **real-time threats**. We look at four tools that detect whether someone is actually attacking (GuardDuty), whether the system has known vulnerabilities (Inspector), and whether sensitive information is exposed in data (Macie), and that consolidate all these findings in one place (Security Hub).
 

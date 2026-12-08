@@ -328,9 +328,9 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 
 ---
 
-## 실전 시나리오 문제 12개
+## 📝 연습 문제 (실전 시나리오 12문항)
 
-### 문제 1
+**문제 1.**
 
 EKS 클러스터에서 ECR Private 이미지를 pull하려는데 Pod가 `ImagePullBackOff` 상태다. 원인과 해결 방법으로 가장 적절한 것은?
 
@@ -348,7 +348,7 @@ D) Helm Chart의 values.yaml 수정
 
 ---
 
-### 문제 2
+**문제 2.**
 
 GitHub manifests 저장소에 commit이 발생하면 EKS에 자동으로 반영되고, 클러스터 운영자가 임의로 변경한 리소스도 자동 복구되어야 한다. 가장 적절한 구성은?
 
@@ -366,7 +366,7 @@ D) CodeDeploy EC2 배포 그룹
 
 ---
 
-### 문제 3
+**문제 3.**
 
 ECR에 이미지가 푸시되면 자동으로 EKS Pod가 새 이미지로 교체되어야 한다. 완전 자동화된 GitOps 파이프라인 구성은?
 
@@ -384,7 +384,7 @@ D) ECR Event → SNS → CodeDeploy 트리거
 
 ---
 
-### 문제 4
+**문제 4.**
 
 ECS Cluster Autoscaler가 특정 인스턴스 타입만 사용하여 Pod 스케줄링 실패가 잦다. 가장 적절한 해결 방법은?
 
@@ -402,7 +402,7 @@ D) Spot Instance Block 사용
 
 ---
 
-### 문제 5
+**문제 5.**
 
 npm 의존성의 CVE를 지속적으로 모니터링하고 발견 시 AWS Security Hub에 Finding을 자동 생성해야 한다. ECR 구성으로 가장 적절한 것은?
 
@@ -420,7 +420,7 @@ D) Amazon GuardDuty 단독 사용
 
 ---
 
-### 문제 6
+**문제 6.**
 
 Docker Hub Rate Limit으로 EKS 노드에서 public 이미지 pull이 실패한다. 가장 적절한 해결책은?
 
@@ -438,7 +438,7 @@ D) 노드 수를 늘려 pull 요청 분산
 
 ---
 
-### 문제 7
+**문제 7.**
 
 EKS Pod이 특정 S3 버킷에만 접근해야 하며, 다른 Pod은 같은 버킷에 접근하면 안 된다. 가장 적절한 구성은?
 
@@ -456,7 +456,7 @@ D) Lambda를 통한 S3 접근 우회
 
 ---
 
-### 문제 8
+**문제 8.**
 
 단순 REST API 5개를 운영하는 팀의 인원은 개발자 3명이며, 인프라 전문가가 없다. 가장 운영 부담이 낮은 배포 구성은?
 
@@ -474,7 +474,7 @@ D) EC2 Auto Scaling Group + Nginx
 
 ---
 
-### 문제 9
+**문제 9.**
 
 ECS Service에서 Spot 인스턴스를 최대한 활용하되, 서비스 안정성을 위해 최소 2개의 Task는 항상 On-Demand로 보장해야 한다. Capacity Provider Strategy 구성은?
 
@@ -492,7 +492,7 @@ D) EC2 Capacity Provider만 사용
 
 ---
 
-### 문제 10
+**문제 10.**
 
 ECS Service에서 `latest` 태그 이미지를 교체했는데 ECS가 새 이미지를 가져오지 않는다. 가장 적절한 해결 방법은?
 
@@ -510,7 +510,7 @@ D) ECR에서 이미지를 삭제하고 재푸시
 
 ---
 
-### 문제 11
+**문제 11.**
 
 App Runner 서비스가 VPC 내부의 RDS PostgreSQL에 접근해야 한다. 동시에 이 App Runner 서비스는 인터넷에서는 접근 불가하고, VPC 내부 ALB를 통해서만 접근 가능해야 한다. 올바른 구성은?
 
@@ -528,7 +528,7 @@ D) App Runner를 VPC 서브넷에 직접 배포
 
 ---
 
-### 문제 12
+**문제 12.**
 
 기존 Java 모놀리식 애플리케이션을 컨테이너화하여 ECS로 마이그레이션하려 한다. 코드 수정 없이 컨테이너 이미지와 ECS Task Definition을 자동 생성하는 가장 적절한 도구는?
 

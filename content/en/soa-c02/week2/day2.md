@@ -11,7 +11,7 @@ Log Group           ← Log container for the same application (unit of policy, 
    │
    ├─ Log Stream    ← Log sequence from a single source (EC2 instance, Lambda execution environment ID)
    │   │
-   │   ├─ Log Event ← The actual log record (timestamp + message, up to 256KB)
+   │   ├─ Log Event ← The actual log record (timestamp + message, up to 1MB)
    │   ├─ Log Event
    │   └─ Log Event
    │
@@ -21,13 +21,13 @@ Log Group           ← Log container for the same application (unit of policy, 
 
 - **Log Group**: The unit of policy. Retention period, KMS encryption, metric filters, subscriptions, and IAM permissions are all at the Log Group level
 - **Log Stream**: A chronological log sequence from a single source (instance ID, Lambda execution environment ID, ECS Task ID)
-- **Log Event**: One line of log. timestamp (ms) + message (up to 256KB) + ingestionTime
+- **Log Event**: One line of log. timestamp (ms) + message (up to 1MB) + ingestionTime
 
 Lambda has 1 Log Group per function (`/aws/lambda/<funcName>`) and 1 Stream per execution environment (container) instance. The CloudWatch Agent on EC2 usually separates Streams by instance ID. For ECS Fargate, creating streams by task ID, and for EKS by pod name, is the standard.
 
 A Log Stream used to control concurrency with a monotonically increasing token called the **Sequence Token**. If you called `PutLogEvents` concurrently on one Stream, one side failed with `InvalidSequenceTokenException` and had to retry with a new token. **As of the official January 2023 change, this requirement is gone entirely** — it's the same API, but the `sequenceToken` parameter is now ignored, and `InvalidSequenceTokenException` no longer occurs even with a missing or wrong token (the response's `nextSequenceToken` is likewise a now-meaningless, deprecated value). Concurrent calls all succeed. However, if multiple sources write to one Stream, timestamp ordering can still break, so the principle "one Stream = one source" is still the standard.
 
-> ⚠️ **Trap**: The maximum log message size is 256KB. If a JSON object is too large, it is truncated or rejected. If an operator prints a large response body whole into the log, debugging information is lost to truncation. The standard pattern is to store large payloads in S3 and leave only the S3 key in the log.
+> ⚠️ **Trap**: The maximum size of a single log event is 1MB (1,024KB). The limit used to be 256KB, so older material still shows 256KB. If a JSON object is too large, it is truncated or rejected. If an operator prints a large response body whole into the log, debugging information is lost to truncation. The standard pattern is to store large payloads in S3 and leave only the S3 key in the log.
 
 ![The Logs data model: a log group contains one log stream per source, and each stream is an ordered sequence of log events with a timestamp and message](/diagrams/soa-c02-w2-logs-model.svg)
 

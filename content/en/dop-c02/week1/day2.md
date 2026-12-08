@@ -142,7 +142,7 @@ The significance of this lens's appearance is large — AWS has officially ackno
 
 ## Trusted Advisor — The Tool for Automated W-AF Diagnosis
 
-The tool that automatically diagnoses the 6 Pillars from the console is **Trusted Advisor**. Its 250+ checks are classified into 5 categories (Cost, Performance, Security, Fault Tolerance, Service Limits).
+The tool that automatically diagnoses the 6 Pillars from the console is **Trusted Advisor**. Its 250+ checks are classified into 6 categories (Cost, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence).
 
 | Category | W-AF Pillar mapping | Example checks |
 |----------|------------------|-----------|

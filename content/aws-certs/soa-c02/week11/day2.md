@@ -1,12 +1,12 @@
-# Day 2 - Trusted Advisor, AWS가 당신 계정을 대신 점검하는 다섯 개의 눈
+# Day 2 - Trusted Advisor, AWS가 당신 계정을 대신 점검하는 여섯 개의 눈
 
 운영자 한 명이 머릿속에 담을 수 있는 모범 사례에는 한계가 있다. "보안 그룹에 0.0.0.0/0 SSH가 열려 있나? RDS가 Multi-AZ인가? IAM 액세스 키가 90일 넘게 안 돌아갔나? EBS 볼륨 한도가 차오르고 있나?" — 이런 점검 항목은 수백 개이고, 계정이 수십 개로 늘면 사람의 기억으로는 도저히 따라잡을 수 없다. **Trusted Advisor**는 이 점검을 AWS가 대신 한다. AWS는 자기 플랫폼 위에서 수백만 고객이 어떻게 망가지는지 누구보다 잘 안다 — 그 집단 지성을 자동 체크 항목으로 코드화한 것이 Trusted Advisor다.
 
-핵심은 Trusted Advisor가 다섯 개의 렌즈로 계정을 들여다본다는 것이다 — 비용, 성능, 보안, 내결함성, 서비스 한도. 이 다섯이 AWS Well-Architected Framework의 기둥과 거의 포개진다는 점이 우연이 아니다. Trusted Advisor는 사실상 Well-Architected의 일부를 자동 점검 가능한 체크로 환원한 도구다. 이 글은 그 다섯 카테고리가 각각 무엇을 보는지, Support 플랜에 따라 왜 점검 범위가 갈리는지, 그리고 점검 결과를 어떻게 자동 대응으로 연결하는지를 파고든다.
+핵심은 Trusted Advisor가 여섯 개의 렌즈로 계정을 들여다본다는 것이다 — 비용, 성능, 보안, 내결함성, 서비스 한도, 운영 우수성. 이 가운데 대부분이 AWS Well-Architected Framework의 기둥과 거의 포개진다는 점이 우연이 아니다. Trusted Advisor는 사실상 Well-Architected의 일부를 자동 점검 가능한 체크로 환원한 도구다. 이 글은 그 여섯 카테고리가 각각 무엇을 보는지, Support 플랜에 따라 왜 점검 범위가 갈리는지, 그리고 점검 결과를 어떻게 자동 대응으로 연결하는지를 파고든다.
 
-## 다섯 카테고리는 Well-Architected의 그림자다
+## 여섯 카테고리는 Well-Architected의 그림자다
 
-Trusted Advisor의 다섯 카테고리를 그냥 외우면 시험은 통과하지만 본질을 놓친다. 이 다섯은 AWS가 2015년 공개한 **Well-Architected Framework**의 다섯(이후 여섯) 기둥 — 운영 우수성, 보안, 안정성, 성능 효율성, 비용 최적화 — 을 자동 점검 가능한 형태로 옮긴 것이다. Well-Architected가 "사람이 워크숍에서 질문에 답하며 평가하는" 정성적 프레임워크라면, Trusted Advisor는 그중 코드로 자동 판정할 수 있는 항목만 뽑아 "실시간 자동 체크"로 만든 도구다.
+Trusted Advisor의 여섯 카테고리를 그냥 외우면 시험은 통과하지만 본질을 놓친다. 서비스 한도를 뺀 다섯은 **Well-Architected Framework**의 기둥(운영 우수성, 보안, 안정성, 성능 효율성, 비용 최적화)과 맞닿아 있다. Well-Architected가 "사람이 워크숍에서 질문에 답하며 평가하는" 정성적 프레임워크라면, Trusted Advisor는 그중 코드로 자동 판정할 수 있는 항목만 뽑아 "실시간 자동 체크"로 만든 도구다.
 
 | 카테고리 | 무엇을 보나 | 대표 체크 |
 |----------|-------------|-----------|
@@ -15,8 +15,9 @@ Trusted Advisor의 다섯 카테고리를 그냥 외우면 시험은 통과하�
 | **Security** | 노출·위반 | 0.0.0.0/0 SSH/RDP, 공개 S3, MFA 없는 Root, 키 미회전 |
 | **Fault Tolerance** | 단일 장애점 | Multi-AZ 없는 RDS, 스냅샷 부재, 단일 AZ, Route 53 헬스체크 |
 | **Service Limits** | 한도 임박 | 각 서비스 쿼터의 80% 도달 경고 |
+| **Operational Excellence** | 운영 관행 누락 | 로깅·삭제 방지 등 운영 설정 미적용 |
 
-이 매핑을 알면 시험에서 헷갈리는 함정 하나가 풀린다 — **Compliance(규정 준수)는 다섯 카테고리에 없다.** 규정 준수는 Trusted Advisor가 아니라 AWS Config(커스텀 규칙 평가)와 Audit Manager(감사 보고서)의 영역이다. Trusted Advisor는 "모범 사례를 따르고 있나"를 보지, "특정 규제 조항을 만족하나"를 보지 않는다.
+이 매핑을 알면 시험에서 헷갈리는 함정 하나가 풀린다 — **Compliance(규정 준수)는 여섯 카테고리에 없다.** 규정 준수는 Trusted Advisor가 아니라 AWS Config(커스텀 규칙 평가)와 Audit Manager(감사 보고서)의 영역이다. Trusted Advisor는 "모범 사례를 따르고 있나"를 보지, "특정 규제 조항을 만족하나"를 보지 않는다.
 
 Trusted Advisor가 작동하는 방식은 소프트웨어 공학의 **정적 분석(static analysis)·린팅(linting)**과 같은 발상이다. ESLint나 SonarQube가 코드를 실행하지 않고도 "여기 SQL 인젝션 위험", "여기 미사용 변수"를 잡아내듯, Trusted Advisor는 계정 설정을 실행해보지 않고도 구성(configuration)을 스캔해 안티패턴을 잡는다. 둘 다 "알려진 나쁜 패턴의 룰셋"을 입력에 대조하는 룰 기반 엔진이다. 차이는 대상이 소스 코드냐 클라우드 리소스 구성이냐일 뿐이다. 이 발상이 클라우드 전반으로 확장된 것이 Policy as Code(OPA, AWS Config Rules)이고, Trusted Advisor는 AWS가 미리 짜둔 룰셋을 관리형으로 제공하는 버전이다.
 
@@ -29,7 +30,7 @@ Trusted Advisor에서 가장 출제되는 함정은 "무료 계정은 비용 최
 | 플랜 | Trusted Advisor 접근 |
 |------|----------------------|
 | **Basic** | 핵심 체크만 (서비스 한도 + 일부 보안·내결함성) |
-| **Business Support+ / Enterprise Support / Unified Operations** | 전체 500+ 체크 (5개 카테고리 전부) |
+| **Business Support+ / Enterprise Support / Unified Operations** | 전체 500+ 체크 (6개 카테고리 전부) |
 
 무료(Basic)에서 볼 수 있는 핵심 체크는 보안과 서비스 한도에 집중돼 있다 — 이것들은 "방치하면 AWS 플랫폼 전체에 해가 되는" 항목이라 AWS가 무료로라도 경고해준다. 공개된 S3 버킷, 0.0.0.0/0으로 열린 특정 포트, MFA 없는 Root, 공개된 EBS/RDS 스냅샷, 서비스 한도 임박 — 이런 항목은 그대로 두면 보안 사고나 운영 중단으로 이어져 AWS도 손해이기 때문이다. 반면 비용 최적화(미사용 리소스 정리, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 유료 영역에 둔다.
 
@@ -61,7 +62,7 @@ EventBridge Rule (source: aws.trustedadvisor, detail.status: [ERROR, WARN])
 
 ## Service Limits — 80%에서 울리는 사전 경보의 가치
 
-다섯 카테고리 중 운영자가 가장 과소평가하는 게 **Service Limits**(서비스 한도, 쿼터)다. 모든 AWS 서비스에는 계정당 한도가 있다 — VPC 개수, EIP 개수, 보안 그룹 규칙 수, 실행 중 인스턴스 수 등. 이 한도에 부딪히면 새 리소스 생성이 그냥 실패한다. 문제는 이게 **가장 나쁜 타이밍**에 터진다는 것이다 — 트래픽 급증으로 Auto Scaling이 인스턴스를 더 띄우려는 바로 그 순간, vCPU 한도에 걸려 스케일 아웃이 막힌다.
+여섯 카테고리 중 운영자가 가장 과소평가하는 게 **Service Limits**(서비스 한도, 쿼터)다. 모든 AWS 서비스에는 계정당 한도가 있다 — VPC 개수, EIP 개수, 보안 그룹 규칙 수, 실행 중 인스턴스 수 등. 이 한도에 부딪히면 새 리소스 생성이 그냥 실패한다. 문제는 이게 **가장 나쁜 타이밍**에 터진다는 것이다 — 트래픽 급증으로 Auto Scaling이 인스턴스를 더 띄우려는 바로 그 순간, vCPU 한도에 걸려 스케일 아웃이 막힌다.
 
 Trusted Advisor의 Service Limits 체크는 한도의 **80%에 도달하면 미리 경고**한다. 이 "80% 사전 경보"가 핵심이다 — 한도 증가 요청은 즉시 처리되는 게 아니라 AWS 승인을 거쳐 시간이 걸릴 수 있으므로, 100%에 부딪히고 나서 요청하면 이미 늦다. 80%에서 알림을 받아 미리 증액해두는 것이 사전 대응이다.
 
@@ -73,7 +74,7 @@ Trusted Advisor는 광범위하지만 만능이 아니다. 시험은 "이 상황
 
 | 도구 | 고유 역할 | Trusted Advisor와의 차이 |
 |------|-----------|--------------------------|
-| **Trusted Advisor** | AWS 모범 사례 자동 점검 (5 카테고리) | 가장 광범위, 룰은 AWS가 고정 제공 |
+| **Trusted Advisor** | AWS 모범 사례 자동 점검 (6 카테고리) | 가장 광범위, 룰은 AWS가 고정 제공 |
 | **Config** | 리소스 구성 변경 추적 + 커스텀 규칙 평가 | 내 규칙 정의 가능, 시점별 이력 추적 |
 | **Security Hub** | 여러 보안 소스 finding 통합 + 표준(CIS, PCI) 평가 | 보안 전문, 다중 소스 집계 |
 | **Compute Optimizer** | ML 기반 right-sizing 권장 | 인스턴스 단위 정밀 권장 (TA는 거친 점검) |
@@ -93,9 +94,9 @@ Trusted Advisor와 함께 운영 점검 맥락에서 출제되는 두 서비스�
 
 ## 정리
 
-Trusted Advisor는 AWS가 수백만 고객의 실패에서 학습한 모범 사례를 다섯 카테고리의 자동 체크로 코드화한 도구다. 그 다섯이 Well-Architected의 기둥과 포개진다는 것을 알면 본질이 보인다 — 정성적 프레임워크를 자동 점검 가능한 린터로 만든 것이다.
+Trusted Advisor는 AWS가 수백만 고객의 실패에서 학습한 모범 사례를 여섯 카테고리의 자동 체크로 코드화한 도구다. 그 대부분이 Well-Architected의 기둥과 포개진다는 것을 알면 본질이 보인다 — 정성적 프레임워크를 자동 점검 가능한 린터로 만든 것이다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① 다섯 카테고리는 Cost / Performance / Security / Fault Tolerance / Service Limits — Compliance는 여기 없고 Config·Audit Manager 영역이다. ② 전체 체크는 Business Support+ 이상의 유료 부가가치이고, 무료(Basic)는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만 본다. ③ EventBridge로 체크 결과를 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인을 만들되, 자동 복구 범위는 신중히 정한다. ④ Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인이 필요하다. ⑤ Health Dashboard(AWS 쪽 이벤트)와 Cost Anomaly Detection(ML 비용 이상 탐지)은 탐지·알림이지 차단이 아니다.
+운영자가 기억할 다섯 가지는 이렇다. ① 여섯 카테고리는 Cost / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence — Compliance는 여기 없고 Config·Audit Manager 영역이다. ② 전체 체크는 Business Support+ 이상의 유료 부가가치이고, 무료(Basic)는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만 본다. ③ EventBridge로 체크 결과를 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인을 만들되, 자동 복구 범위는 신중히 정한다. ④ Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인이 필요하다. ⑤ Health Dashboard(AWS 쪽 이벤트)와 Cost Anomaly Detection(ML 비용 이상 탐지)은 탐지·알림이지 차단이 아니다.
 
 다음 글에선 비용을 다차원으로 분석하는 Cost Explorer, 예산을 정하고 초과 시 자동 차단까지 거는 Budgets, 그리고 팀·프로젝트별 비용을 가르는 Cost Allocation Tag의 내부를 다룬다.
 
@@ -103,7 +104,7 @@ Trusted Advisor는 AWS가 수백만 고객의 실패에서 학습한 모범 사�
 
 ## 📝 연습 문제
 
-**문제 1.** 한 운영자가 "Trusted Advisor의 다섯 카테고리"를 묻는 문제에서 보기 중 하나를 골라야 한다. 다섯 카테고리에 **포함되지 않는** 것은?
+**문제 1.** 한 운영자가 "Trusted Advisor의 여섯 카테고리"를 묻는 문제에서 보기 중 하나를 골라야 한다. 여섯 카테고리에 **포함되지 않는** 것은?
 
 A) Cost Optimization
 
@@ -115,7 +116,7 @@ D) Service Limits
 
 **정답: C**
 
-해설: Trusted Advisor의 다섯 카테고리는 Cost Optimization / Performance / Security / Fault Tolerance / Service Limits로, AWS Well-Architected Framework의 기둥을 자동 점검 형태로 옮긴 것이다. Compliance(규정 준수)는 여기 없다 — 특정 규제 조항 만족 여부는 AWS Config(커스텀 규칙 평가)와 Audit Manager(감사 보고서)의 영역이다. Trusted Advisor는 "모범 사례를 따르는가"를 보지 "특정 규제를 만족하는가"를 보지 않는다.
+해설: Trusted Advisor의 여섯 카테고리는 Cost Optimization / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence다. Compliance(규정 준수)는 여기 없다 — 특정 규제 조항 만족 여부는 AWS Config(커스텀 규칙 평가)와 Audit Manager(감사 보고서)의 영역이다. Trusted Advisor는 "모범 사례를 따르는가"를 보지 "특정 규제를 만족하는가"를 보지 않는다.
 
 ---
 
@@ -131,7 +132,7 @@ D) CloudWatch Agent 설치
 
 **정답: B**
 
-해설: 무료(Basic)에서 보이는 핵심 체크는 보안 일부와 서비스 한도에 한정된다 — 방치하면 플랫폼 전체에 해가 되는 항목들이다. 비용 최적화(미사용 리소스, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 Business Support+ 이상 유료 플랜에 묶여 있다. 이는 기술 제약이 아니라 AWS Support의 비즈니스 모델이 만든 경계다. 전체 5개 카테고리 500+ 체크를 보려면 플랜 업그레이드가 필요하다.
+해설: 무료(Basic)에서 보이는 핵심 체크는 보안 일부와 서비스 한도에 한정된다 — 방치하면 플랫폼 전체에 해가 되는 항목들이다. 비용 최적화(미사용 리소스, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 Business Support+ 이상 유료 플랜에 묶여 있다. 이는 기술 제약이 아니라 AWS Support의 비즈니스 모델이 만든 경계다. 전체 6개 카테고리 500+ 체크를 보려면 플랜 업그레이드가 필요하다.
 
 ---
 
@@ -217,7 +218,7 @@ D) Compute Optimizer
 
 ## 📌 오늘의 요약
 
-1. Trusted Advisor의 다섯 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits)는 Well-Architected 기둥을 자동 점검 린터로 옮긴 것 — Compliance는 여기 없고 Config·Audit Manager 영역
+1. Trusted Advisor의 여섯 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence)는 Well-Architected 기둥을 자동 점검 린터로 옮긴 것 — Compliance는 여기 없고 Config·Audit Manager 영역
 2. 전체 500+ 체크는 Business Support+ 이상 유료 플랜의 부가가치, 무료는 방치 시 플랫폼에 해가 되는 보안·한도 핵심 체크만
 3. EventBridge(source: aws.trustedadvisor)로 SNS·Lambda·SSM·OpsItem에 연결해 자동 대응 파이프라인 구성, 자동 복구 범위는 신중히
 4. Service Limits는 80% 사전 경보가 핵심 — 한도는 자동 증가하지 않고 수동 요청·승인 필요

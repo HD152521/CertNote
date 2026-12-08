@@ -9,7 +9,7 @@ Week 11에서 다룬 도구들 — Compute Optimizer, Trusted Advisor, Cost Expl
 | Day | 핵심 도구 | 한 문장 |
 |-----|-----------|---------|
 | Day 1 | **Compute Optimizer** | 14일치 메트릭을 ML로 분석해 EC2/ASG/EBS/Lambda의 Right Sizing을 권장 |
-| Day 2 | **Trusted Advisor** | 다섯 카테고리(비용/성능/보안/내결함성/한도)로 모범 사례를 자동 점검 |
+| Day 2 | **Trusted Advisor** | 여섯 카테고리(비용/성능/보안/내결함성/한도/운영 우수성)로 모범 사례를 자동 점검 |
 | Day 3 | **Cost Explorer / Budgets / Tag** | 비용을 다차원 분석·예산 통제·태그 분배 |
 | Day 4 | **SP / RI / Spot** | 안정 baseline은 약정 할인, 무상태 변동분은 Spot |
 
@@ -98,7 +98,7 @@ FinOps Foundation의 업계 조사에 따르면, 클라우드 비용 낭비의 �
 
 Week 11의 도구들은 "관측 → 판단 → 결정 → 행동"의 운영 루프를 비용·성능 영역에서 구현한다. 시험에서든 실무에서든 핵심은 각 도구의 고유 영역과 그들을 엮는 순서다.
 
-다섯 가지로 압축하면 이렇다. ① Compute Optimizer = Right Sizing 권장(14일 메트릭, 메모리는 Agent 필요), 비용 최적화의 1단계. ② Trusted Advisor = 다섯 카테고리 모범 사례 점검(전체는 Business Support+ 이상, 한도는 80% 사전 경보). ③ Cost Explorer(다차원 분석) + Budgets(Action으로 차단) + Tag(분배, 활성화 소급 안 됨) + Anomaly Detection(ML 탐지, 차단 아님). ④ 약정은 baseline에만(Compute SP 유연 / EC2 Instance SP·Standard RI 묶임 / RDS·Redshift는 RI), Utilization·Coverage로 점검. ⑤ Spot은 무상태·회수 견딤 전용(capacityOptimized, 2분 통보 처리), Capacity Reservation은 할인 아닌 용량 보장. 이 순서대로 — Right Sizing → 약정 → Spot → 모니터링 — 적용하는 것이 비용 최적화의 정석이다.
+다섯 가지로 압축하면 이렇다. ① Compute Optimizer = Right Sizing 권장(14일 메트릭, 메모리는 Agent 필요), 비용 최적화의 1단계. ② Trusted Advisor = 여섯 카테고리 모범 사례 점검(전체는 Business Support+ 이상, 한도는 80% 사전 경보). ③ Cost Explorer(다차원 분석) + Budgets(Action으로 차단) + Tag(분배, 활성화 소급 안 됨) + Anomaly Detection(ML 탐지, 차단 아님). ④ 약정은 baseline에만(Compute SP 유연 / EC2 Instance SP·Standard RI 묶임 / RDS·Redshift는 RI), Utilization·Coverage로 점검. ⑤ Spot은 무상태·회수 견딤 전용(capacityOptimized, 2분 통보 처리), Capacity Reservation은 할인 아닌 용량 보장. 이 순서대로 — Right Sizing → 약정 → Spot → 모니터링 — 적용하는 것이 비용 최적화의 정석이다.
 
 ---
 
@@ -299,7 +299,7 @@ D) Spot으로 전환한다
 ## 📌 오늘의 요약
 
 1. 비용 최적화는 순서가 있는 파이프라인 — Right Sizing(1단계) → 약정(baseline) → Spot(변동) → 모니터링. 약정 전에 크기부터 맞춰야 잘못된 비용을 약정하지 않음
-2. 키워드 매핑: 크기 권장→Compute Optimizer, 5개 카테고리 점검→Trusted Advisor, 자동 차단→Budgets Action, ML 탐지→Anomaly Detection, 용량 보장→Capacity Reservation
+2. 키워드 매핑: 크기 권장→Compute Optimizer, 6개 카테고리 점검→Trusted Advisor, 자동 차단→Budgets Action, ML 탐지→Anomaly Detection, 용량 보장→Capacity Reservation
 3. 경계: 탐지(Anomaly) vs 차단(Budgets Action), 빠른 요약(Cost Explorer) vs 원시 데이터(CUR), 할인(SP/RI) vs 용량 보장(Capacity Reservation), 내 설정(TA) vs AWS 측(PHD)
 4. 약정은 baseline에만, Compute SP(유연)/EC2 Instance SP·Standard RI(묶임)/RDS·Redshift는 RI, Utilization·Coverage로 적정성 점검
 5. Spot은 무상태·회수 견딤 전용(capacityOptimized, 2분 통보 처리), T 패밀리 크레딧 고갈은 m/c 패밀리로 교정

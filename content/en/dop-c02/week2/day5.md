@@ -30,7 +30,7 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 
 ### One-Line Summaries
 
-1. **CodeCommit**: new sign-ups stopped (July 2024); existing customers can still create new repositories. EventBridge triggers + Approval Rule Templates are the core. Migration is to GitHub/GitLab
+1. **CodeCommit**: new sign-ups stopped in July 2024 and resumed in November 2025 (existing customers were unaffected). EventBridge triggers + Approval Rule Templates are the core. Migration is to GitHub/GitLab
 2. **GitHub Actions + OIDC**: the modern standard. Remove long-lived IAM User access keys and separate permissions with sub conditions
 3. **CodeArtifact**: Domain (asset deduplication + unified KMS) + Repository (permission unit + Upstream cache) + Dependency Confusion defense
 4. **Code analysis**: Inspector Code Security works on repositories (PR, push), CodeGuru Profiler at runtime. CodeGuru Reviewer takes no new associations; Security support has ended
@@ -65,9 +65,9 @@ Once this mindset is lodged in your head, the scenarios you meet in the exam roo
 
 ---
 
-## 🧠 12 Practice Scenarios
+## 📝 Practice Questions (12 Scenarios)
 
-### Scenario 1
+**Question 1.**
 When a PR is merged, the main branch requires at least 2 senior approvals + a passing security analysis + passing unit tests. In a CodeCommit environment, what is the most appropriate configuration?
 
 A) An Approval Rule Template specifying 2 members of the senior group + an EventBridge trigger for CodeBuild (security SAST + unit tests) + the status results posted as PR comments
@@ -82,7 +82,7 @@ Explanation: This is the standard approach of automating every gate. (1) An **Ap
 
 ---
 
-### Scenario 2
+**Question 2.**
 GitHub Actions needs different permissions for the prod and staging environments. What is the cleanest configuration?
 
 A) Share the same IAM Role across both environments + an if branch inside the workflow
@@ -114,7 +114,7 @@ A does not separate permissions (the if branch can be bypassed by modifying the 
 
 ---
 
-### Scenario 3
+**Question 3.**
 "The CodeArtifact authentication token expires in the middle of a build, causing the build to fail." What is the most appropriate fix?
 
 A) Change the token lifetime to 1 year
@@ -129,7 +129,7 @@ Explanation: The maximum lifetime of a CodeArtifact authentication token is **12
 
 ---
 
-### Scenario 4
+**Question 4.**
 A company wants "builds to remain reproducible even if external npm packages are deleted or changed." What is the most appropriate configuration?
 
 A) Check in `package-lock.json` + a CodeArtifact Upstream caching npmjs + periodic cache verification + keep build artifacts in S3
@@ -144,7 +144,7 @@ Explanation: The three axes of build reproducibility are (1) a **lock file** (pi
 
 ---
 
-### Scenario 5
+**Question 5.**
 You are concerned about the threat of Lambda function code tampering. What is the most appropriate defense?
 
 A) Lambda Code Signing Config + Signer Profile + UntrustedArtifactOnDeployment=Enforce + separating the permission to use the Profile with a KMS key policy
@@ -159,7 +159,7 @@ Explanation: Signing + Enforce is the standard defense against tampering. In add
 
 ---
 
-### Scenario 6
+**Question 6.**
 "We are a GitHub Enterprise user. What is the most secure authentication method for integrating with AWS?"
 
 A) Store a PAT (Personal Access Token) in AWS Secrets Manager
@@ -174,7 +174,7 @@ Explanation: OIDC is **the standard for eliminating long-lived credentials**. (1
 
 ---
 
-### Scenario 7
+**Question 7.**
 "How can you block secret leaks in advance at the PR stage?"
 
 A) GitHub Secret Scanning + Push Protection + a git-secrets pre-commit hook + consolidating secrets in Secrets Manager
@@ -189,7 +189,7 @@ Explanation: Layered defense is the answer. (1) **IDE/Local**: git-secrets block
 
 ---
 
-### Scenario 8
+**Question 8.**
 "The internal package `@my-org/payments` was published to the public npmjs under the same name at a higher version, and the build pulled in a fake package." What is the defense going forward?
 
 A) A CodeArtifact private namespace + going through a single Upstream + a lock file + separated publish permission (only the build bot publishes) + a dependency blocking policy (`allow-publish: my-org-only`)
@@ -209,7 +209,7 @@ Layered defense:
 
 ---
 
-### Scenario 9
+**Question 9.**
 To automatically detect CVEs in the OS and language packages of a container image when it is pushed to ECR?
 
 A) Run Trivy manually in CodeBuild
@@ -224,7 +224,7 @@ Explanation: Enhanced Scanning runs automatically on every ECR push + rescans ev
 
 ---
 
-### Scenario 10
+**Question 10.**
 In a Pro-level exam, a company asks about "the priority when first adopting a DevSecOps pipeline." What is the most appropriate order?
 
 A) Runtime → Build → PR → IDE (reverse order)
@@ -241,7 +241,7 @@ A (reverse order) starts from the stage with the most expensive incident cost, C
 
 ---
 
-### Scenario 11
+**Question 11.**
 A company wants to introduce container image signature verification on EKS. Between AWS Signer for Containers and cosign (Sigstore), which is the better choice for an enterprise environment, and why?
 
 A) cosign, because it is free
@@ -265,7 +265,7 @@ notation sign 123.dkr.ecr.ap-northeast-2.amazonaws.com/myapp:v1.0 \
 
 ---
 
-### Scenario 12
+**Question 12.**
 A company wants to put IAM User access keys back into GitHub Actions because "OIDC federation is too complicated." As a security consultant, what is the most appropriate response?
 
 A) Go back to IAM Users
@@ -303,7 +303,7 @@ If you specify `role-session-name`, CloudTrail records `userIdentity.arn` as `as
 
 ## 📌 Week 2 Key Summary (Recap)
 
-1. **CodeCommit**: **EventBridge** is the standard entry point for triggers, and the **Approval Rule Template** is the PR gate. New sign-ups stopped (July 2024), so consider migration
+1. **CodeCommit**: **EventBridge** is the standard entry point for triggers, and the **Approval Rule Template** is the PR gate. New sign-ups stopped in July 2024 and resumed in November 2025
 2. **GitHub Actions + OIDC**: short-lived credentials + permission separation with sub conditions. The combination of the `environment:prod` condition + Required Reviewers is the standard way to protect prod
 3. **CodeArtifact**: Domain (asset deduplication + KMS) + Repository (permissions, Upstream). The core of Dependency Confusion defense
 4. **Code analysis**: Inspector Code Security (repositories) + CodeGuru Profiler (runtime). An analysis tool alone does not block a merge, so enforce with an Approval Rule or status check

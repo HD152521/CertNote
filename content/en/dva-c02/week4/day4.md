@@ -303,10 +303,10 @@ If you attach an existing REST API Lambda to HTTP API v2.0, code like `event["ht
 | Feature | REST API | HTTP API | WebSocket API |
 |------|----------|----------|---------------|
 | Lambda Proxy integration | ✅ | ✅ | ✅ |
-| Lambda Non-Proxy (VTL) | ✅ | ❌ | ❌ |
-| HTTP integration | ✅ | ✅ | ❌ |
-| Direct AWS Service integration | ✅ | ❌ | ❌ |
-| MOCK integration | ✅ | ❌ | ❌ |
+| Lambda Non-Proxy (VTL) | ✅ | ❌ | ✅ |
+| HTTP integration | ✅ | ✅ | ✅ |
+| Direct AWS Service integration | ✅ | Some (SQS, EventBridge, etc.) | ✅ |
+| MOCK integration | ✅ | ❌ | ✅ |
 | IAM authentication | ✅ | ✅ | ✅ |
 | Lambda Authorizer | ✅ | ✅ | ✅ |
 | Cognito User Pool Authorizer | ✅ | ❌ | ❌ |
