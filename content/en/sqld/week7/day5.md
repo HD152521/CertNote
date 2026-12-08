@@ -164,6 +164,8 @@ Table dropped.
 | `ON DELETE CASCADE` | Child rows are deleted too |
 | `ON DELETE SET NULL` | Child rows stay and the foreign key column is changed to NULL |
 
+![By default a parent delete is rejected if children exist, ON DELETE CASCADE deletes the child rows, and ON DELETE SET NULL keeps them with a NULL foreign key](/diagrams/en/sqld-w7-fk-delete-options.svg)
+
 - Oracle has no `ON UPDATE CASCADE`. SQL Server also supports `ON UPDATE CASCADE` and `SET DEFAULT`.
 
 ## CTAS — Copying a Table

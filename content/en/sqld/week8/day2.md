@@ -21,6 +21,8 @@ A SELECT statement starts with SELECT, but Oracle processes it in a different or
 | 5 HAVING | 4 | Filters the groups | Grouping columns, aggregates |
 | 6 ORDER BY | 6 | Sorts the result | SELECT aliases, table columns |
 
+![Written order versus processing order of a SELECT statement, where only SELECT moves back to fifth](/diagrams/en/sqld-w8-execution-order.svg)
+
 This one table explains the four errors and behaviors below.
 
 ### Aliases Only in ORDER BY

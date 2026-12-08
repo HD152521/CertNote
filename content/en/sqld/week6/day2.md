@@ -35,6 +35,8 @@ SELECT DEPTNO, ENAME, SAL, SUM(SAL) OVER (PARTITION BY DEPTNO) AS DEPT_SUM, ROUN
 
 - The average for department 30 is 1566.66…, so ALLEN's (1600) difference is 33 and JAMES's (950) is −617. In W5, we got the department average with a correlated subquery. A window function reads the table only once and gives the same result.
 
+![PARTITION BY splits the rows and the aggregate function attaches the same value to a whole partition](/diagrams/en/sqld-w6-partition-window.svg)
+
 This aggregate form can't be used in WHERE either. However, the error number differs from the ranking functions.
 
 ```sql
@@ -118,6 +120,8 @@ A window clause looks like `ROWS|RANGE BETWEEN start AND end`.
 | `CURRENT ROW` | The current row (for RANGE, all rows with the same value) |
 | `n FOLLOWING` | n after the current row (for RANGE, sort value + n) |
 | `UNBOUNDED FOLLOWING` | Last row of the partition |
+
+![ROWS counts physical rows one by one, while RANGE puts all rows with the same sort value into the window so ties share a running total](/diagrams/en/sqld-w6-window-frame.svg)
 
 - If you omit `BETWEEN` and write only the start, the end is CURRENT ROW.
 - The start must not come after the end. `BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` is the sum "from the current row to the end"; if you reverse the order, you get ORA-30486.

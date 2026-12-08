@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
+<title id="t">Regions of the four set operators: UNION, UNION ALL, INTERSECT, MINUS</title>
+<desc id="d">Two results, A and B, drawn as Venn diagrams with the region each operator returns highlighted in green. UNION ALL is drawn as two separate circles to show that duplicates remain.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
+  .lbl{fill:#adbac7;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="228" rx="8"/>
+
+<!-- Panel 1: UNION -->
+<text class="h" x="102.5" y="38">UNION</text>
+<circle cx="77" cy="128" r="30" fill="#8ddb8c" fill-opacity=".3" stroke="#6cb6ff" stroke-opacity=".7"/>
+<circle cx="128" cy="128" r="30" fill="#8ddb8c" fill-opacity=".3" stroke="#f0a35e" stroke-opacity=".7"/>
+<text class="lbl" x="62" y="132">A</text>
+<text class="lbl" x="143" y="132">B</text>
+<text class="m" x="102.5" y="182">A∪B — in either one</text>
+<text class="m" x="102.5" y="196">(duplicates removed)</text>
+
+<!-- Panel 2: UNION ALL -->
+<text class="h" x="273.5" y="38">UNION ALL</text>
+<circle cx="239" cy="128" r="26" fill="#8ddb8c" fill-opacity=".3" stroke="#6cb6ff" stroke-opacity=".7"/>
+<circle cx="308" cy="128" r="26" fill="#8ddb8c" fill-opacity=".3" stroke="#f0a35e" stroke-opacity=".7"/>
+<text class="lbl" x="239" y="132">A</text>
+<text class="lbl" x="308" y="132">B</text>
+<text class="h" x="273.5" y="136" style="font-size:16px">+</text>
+<text class="m" x="273.5" y="182">Both results appended</text>
+<text class="m" x="273.5" y="196">as they are</text>
+<text class="m" x="273.5" y="210">(duplicates kept)</text>
+
+<!-- Panel 3: INTERSECT (lens via clipPath) -->
+<defs>
+  <clipPath id="clipB3"><circle cx="419" cy="128" r="30"/></clipPath>
+</defs>
+<text class="h" x="444.5" y="38">INTERSECT</text>
+<circle cx="419" cy="128" r="30" fill="none" stroke="#6cb6ff" stroke-opacity=".7"/>
+<circle cx="470" cy="128" r="30" fill="none" stroke="#f0a35e" stroke-opacity=".7"/>
+<circle cx="419" cy="128" r="30" fill="#8ddb8c" fill-opacity=".55" clip-path="url(#clipB3)"/>
+<text class="lbl" x="404" y="132">A</text>
+<text class="lbl" x="485" y="132">B</text>
+<text class="m" x="444.5" y="182">A∩B — only the overlap</text>
+<text class="m" x="444.5" y="196">found in both</text>
+
+<!-- Panel 4: MINUS (A - B via mask) -->
+<defs>
+  <mask id="maskNotB4">
+    <rect x="535" y="68" width="161" height="120" fill="white"/>
+    <circle cx="651" cy="128" r="30" fill="black"/>
+  </mask>
+</defs>
+<text class="h" x="615.5" y="38">MINUS (A−B)</text>
+<circle cx="600" cy="128" r="30" fill="none" stroke="#6cb6ff" stroke-opacity=".7"/>
+<circle cx="651" cy="128" r="30" fill="none" stroke="#f0a35e" stroke-opacity=".7"/>
+<circle cx="600" cy="128" r="30" fill="#8ddb8c" fill-opacity=".55" mask="url(#maskNotB4)"/>
+<text class="lbl" x="585" y="132">A</text>
+<text class="lbl" x="666" y="132">B</text>
+<text class="m" x="615.5" y="182">A minus its overlap</text>
+<text class="m" x="615.5" y="196">with B (swapping the</text>
+<text class="m" x="615.5" y="210">order changes the result)</text>
+</svg>

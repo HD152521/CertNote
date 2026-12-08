@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" width="700" height="220" role="img" aria-labelledby="t d">
+<title id="t">The trade-off between the normalized and denormalized states</title>
+<desc id="d">Puts the normalized state with split tables next to the denormalized state with merged, redundant data, showing the exchange between query performance and update anomalies.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .good{fill:#8ddb8c;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .bad{fill:#f47067;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="218" rx="8"/>
+
+<text class="t" x="175" y="26" text-anchor="middle" fill="#6cb6ff">Normalized</text>
+<rect x="45" y="40" width="110" height="40" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="m" x="100" y="64" text-anchor="middle">EMP</text>
+<rect x="195" y="40" width="110" height="40" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="m" x="250" y="64" text-anchor="middle">DEPT</text>
+<line x1="155" y1="60" x2="195" y2="60" stroke="#545d68" stroke-width="1.5"/>
+<text class="m" x="175" y="98" text-anchor="middle">A join on every query</text>
+<text class="good" x="175" y="118" text-anchor="middle">+ Rename a department in one place</text>
+<text class="bad" x="175" y="138" text-anchor="middle">− Pays the join cost</text>
+
+<line x1="350" y1="30" x2="350" y2="190" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="525" y="26" text-anchor="middle" fill="#f0a35e">Denormalized</text>
+<rect x="420" y="40" width="210" height="40" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="m" x="525" y="64" text-anchor="middle">EMP (keeps a redundant DNAME)</text>
+<text class="m" x="525" y="98" text-anchor="middle">Read directly, no join</text>
+<text class="good" x="525" y="118" text-anchor="middle">+ Fast reads, simple SQL</text>
+<text class="bad" x="525" y="138" text-anchor="middle">− A rename must update all N rows;</text>
+<text class="bad" x="525" y="154" text-anchor="middle">miss one and data diverges (update anomaly)</text>
+
+<text class="m" x="350" y="205" text-anchor="middle">Query performance ↔ data integrity — denormalization chooses this trade on purpose</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="t3 d3">
+<title id="t3">The four ANSI standard joins</title>
+<desc id="d3">INNER JOIN keeps only the intersection, LEFT OUTER JOIN keeps all of the left table, RIGHT OUTER JOIN all of the right table, and FULL OUTER JOIN all of both tables.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .outline{fill:none;stroke-width:1.6}
+  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .lbl{font:600 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="card" x="1" y="1" width="758" height="418" rx="8"/>
+<line x1="380" y1="20" x2="380" y2="400" stroke="#373e47" stroke-width="1"/>
+<line x1="20" y1="210" x2="740" y2="210" stroke="#373e47" stroke-width="1"/>
+
+<clipPath id="clipInnerB"><circle cx="230" cy="120" r="48"/></clipPath>
+<text class="t" x="195" y="38" text-anchor="middle">INNER JOIN</text>
+<circle cx="140" cy="120" r="48" class="outline" stroke="#6cb6ff"/>
+<circle cx="230" cy="120" r="48" class="outline" stroke="#f0a35e"/>
+<circle cx="140" cy="120" r="48" fill="#8ddb8c" fill-opacity=".5" clip-path="url(#clipInnerB)"/>
+<text class="lbl" x="112" y="124" text-anchor="middle" fill="#6cb6ff">A</text>
+<text class="lbl" x="258" y="124" text-anchor="middle" fill="#f0a35e">B</text>
+<text class="m" x="195" y="190" text-anchor="middle">Intersection only (matched rows)</text>
+
+<text class="t" x="565" y="38" text-anchor="middle">LEFT OUTER JOIN</text>
+<circle cx="600" cy="120" r="48" class="outline" stroke="#f0a35e"/>
+<circle cx="510" cy="120" r="48" fill="#6cb6ff" fill-opacity=".4" stroke="#6cb6ff" stroke-width="1.6"/>
+<text class="lbl" x="482" y="124" text-anchor="middle" fill="#6cb6ff">A</text>
+<text class="lbl" x="628" y="124" text-anchor="middle" fill="#f0a35e">B</text>
+<text class="m" x="565" y="190" text-anchor="middle">All of left (A) + matching B</text>
+
+<clipPath id="clipRightA"><circle cx="140" cy="320" r="48"/></clipPath>
+<text class="t" x="195" y="238" text-anchor="middle">RIGHT OUTER JOIN</text>
+<circle cx="140" cy="320" r="48" class="outline" stroke="#6cb6ff"/>
+<circle cx="230" cy="320" r="48" fill="#f0a35e" fill-opacity=".4" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="lbl" x="112" y="324" text-anchor="middle" fill="#6cb6ff">A</text>
+<text class="lbl" x="258" y="324" text-anchor="middle" fill="#f0a35e">B</text>
+<text class="m" x="195" y="390" text-anchor="middle">All of right (B) + matching A</text>
+
+<text class="t" x="565" y="238" text-anchor="middle">FULL OUTER JOIN</text>
+<circle cx="510" cy="320" r="48" fill="#6cb6ff" fill-opacity=".4" stroke="#6cb6ff" stroke-width="1.6"/>
+<circle cx="600" cy="320" r="48" fill="#f0a35e" fill-opacity=".4" stroke="#f0a35e" stroke-width="1.6"/>
+<text class="lbl" x="482" y="324" text-anchor="middle" fill="#6cb6ff">A</text>
+<text class="lbl" x="628" y="324" text-anchor="middle" fill="#f0a35e">B</text>
+<text class="m" x="565" y="390" text-anchor="middle">All of both (A and B)</text>
+</svg>

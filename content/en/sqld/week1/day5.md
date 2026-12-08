@@ -159,6 +159,8 @@ Both notations show cardinality and optionality through the shape of the line en
 - In IE, the optionality symbol (circle or bar) is attached to the **opposite end**. The `O` at the Order end means "a customer may have no orders."
 - In Barker, optionality is shown by the line shape of **your own side's half**. If the Customer-side half is dashed, the customer is an optional participant.
 
+![Cardinalities 1:1, 1:N, and M:N compared side by side in IE and Barker notation](/diagrams/en/sqld-w1-cardinality-notation.svg)
+
 > ⚠️ The positions of the optionality symbols look reversed between the two notations. IE's `O` is drawn at the **target entity's** end, and Barker's dashed line is drawn on the **base entity's** half. For diagram questions, first check which end the symbol is on.
 
 - Identifying and non-identifying relationships (solid and dashed lines in IE) are covered in Week 2 Day 1 on identifiers.

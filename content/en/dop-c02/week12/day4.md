@@ -24,6 +24,8 @@ SNS Topic → AWS Chatbot Channel Configuration → Slack/Teams channel
               └─ IAM Role (permissions used when running @aws commands in Slack)
 ```
 
+![SNS notifications reach Slack through AWS Chatbot, and channel commands are limited to the intersection of the IAM role and guardrails](/diagrams/dop-c02-w12-chatbot-architecture.svg)
+
 There are three components. **(1) SNS topic subscription** - Chatbot receives notifications thrown to SNS by CloudWatch Alarms, EventBridge, and CodeStar Notifications and renders them as cards in the channel. **(2) Slack/Teams workspace OAuth authorization** - the permission for Chatbot to post to that channel. **(3) IAM Role** - the role Chatbot assumes when running an `@aws ...` command in the channel; the permissions of this role set the upper bound of commands.
 
 ```bash

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t10 d10">
+<title id="t10">How ROWS and RANGE windows treat ties</title>
+<desc id="d10">ROWS counts physical rows one by one. RANGE puts every row with the same sort value as the current row into the window, so tied rows get the same running total.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
+  .cell{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .tie{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
+  .v{fill:#adbac7;font:600 11.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
+  .sum{fill:#8ddb8c;font:700 11.5px ui-monospace, monospace;text-anchor:middle}
+  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+
+<text class="t" x="220" y="30">ROWS — one row at a time</text>
+<rect class="cell" x="60" y="44" width="90" height="36" rx="5"/><text class="v" x="105" y="66">JAMES 950</text>
+<rect class="tie" x="160" y="44" width="90" height="36" rx="5"/><text class="v" x="205" y="66">MARTIN 1250</text>
+<rect class="tie" x="260" y="44" width="90" height="36" rx="5"/><text class="v" x="305" y="66">WARD 1250</text>
+<text class="sum" x="205" y="100">Running total 2200</text>
+<text class="m" x="205" y="118">Up to MARTIN: 950+1250 = 2200</text>
+
+<line x1="380" y1="20" x2="380" y2="140" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="590" y="30">RANGE — equal values together</text>
+<rect class="cell" x="430" y="44" width="90" height="36" rx="5"/><text class="v" x="475" y="66">JAMES 950</text>
+<rect class="tie" x="530" y="44" width="180" height="36" rx="5"/><text class="v" x="620" y="66">MARTIN·WARD 1250</text>
+<text class="sum" x="620" y="100">Running total 3450</text>
+<text class="m" x="620" y="118">WARD joins MARTIN's window: 950+1250+1250</text>
+
+<text class="m" x="380" y="170" style="font-size:11px">OVER(ORDER BY SAL) defaults to RANGE — WARD, with the same sort value, is in the same window</text>
+<text class="m" x="380" y="190" style="font-size:11px">Use ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW to count row by row</text>
+</svg>

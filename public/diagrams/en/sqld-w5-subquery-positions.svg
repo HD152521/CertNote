@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t7 d7">
+<title id="t7">Where a subquery can go</title>
+<desc id="d7">A subquery in the SELECT clause is called a scalar subquery, in the FROM clause an inline view, and in the WHERE or HAVING clause a nested subquery.</desc>
+<style>
+  .card{fill:#22272e;stroke:#373e47}
+  .kw{fill:#adbac7;font:600 14px ui-monospace, "Cascadia Code", monospace}
+  .bx1{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
+  .bx2{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
+  .bx3{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
+  .lbl1{fill:#6cb6ff;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .lbl2{fill:#dcbdfb;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+  .lbl3{fill:#f0a35e;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
+</style>
+<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+
+<text class="kw" x="40" y="46">SELECT</text>
+<rect class="bx1" x="150" y="26" width="230" height="30" rx="5"/>
+<text class="lbl1" x="265" y="46" fill="#6cb6ff">(scalar subquery)</text>
+<text class="lbl1" x="620" y="46">Slot for one row, one column</text>
+
+<text class="kw" x="40" y="94">FROM</text>
+<rect class="bx2" x="150" y="74" width="230" height="30" rx="5"/>
+<text class="lbl2" x="265" y="94" fill="#dcbdfb">(inline view)</text>
+<text class="lbl2" x="620" y="94">A rowset used as a temporary table</text>
+
+<text class="kw" x="40" y="142">WHERE</text>
+<rect class="bx3" x="150" y="122" width="230" height="30" rx="5"/>
+<text class="lbl3" x="265" y="142" fill="#f0a35e">(nested subquery)</text>
+<text class="lbl3" x="620" y="142">Pairs with comparison, IN, EXISTS</text>
+
+<text class="kw" x="40" y="190">HAVING</text>
+<rect class="bx3" x="150" y="170" width="230" height="30" rx="5"/>
+<text class="lbl3" x="265" y="190" fill="#f0a35e">(nested subquery)</text>
+<text class="lbl3" x="620" y="190">Compare group aggregates to a total</text>
+</svg>

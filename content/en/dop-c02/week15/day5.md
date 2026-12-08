@@ -6,6 +6,8 @@ Scenario questions on the Pro exam are decided not by how much you know but by *
 
 The most common failure in front of a long scenario is "burning time trying to understand the whole thing at once." Instead, split the cognitive load with these 5 steps.
 
+![The five-step procedure for solving a scenario question](/diagrams/dop-c02-w15-scenario-5steps.svg)
+
 1. **Mark the constraint words**: first find and underline "regulated", "zero internet", "no static keys", "minimum overhead", "least cost", "all accounts", and so on.
 2. **Identify the domain**: is it CI/CD, IaC, or monitoring, security, resilience, incidents?
 3. **Narrow to 2 candidates**: keep only candidates that "work and fit the constraints," and remove options that don't work or are clearly overkill (elimination).

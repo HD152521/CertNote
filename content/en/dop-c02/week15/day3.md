@@ -23,6 +23,8 @@ This org uses hybrid — meticulous control for billing (EKS), simple general (7
 
 EKS's classic **Cluster Autoscaler (CA)** relies on ASG. Pods pending? CA bumps ASG desired capacity; ASG spins pre-defined instance types. Problems: (1) ASG middle layer = slow (minutes), (2) instance type locked in ASG = inflexible.
 
+![Cluster Autoscaler goes through an ASG, while Karpenter calls the EC2 API directly](/diagrams/dop-c02-w15-karpenter-vs-ca.svg)
+
 **Karpenter** (AWS open-source 2021) flips this. **Bypass ASG; examine pending pods' real resource needs; call EC2 API directly to spin nodes.** Real-time bin-packing (which instance mix fits and cheapest), dynamic mix of On-Demand·Spot·Graviton.
 
 | Trait | Cluster Autoscaler | Karpenter |

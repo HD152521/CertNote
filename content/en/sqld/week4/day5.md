@@ -190,6 +190,8 @@ ORA-03048: SQL reserved word 'ON' is not syntactically valid following '...(*) F
 
 The direction points to the left table or the right table relative to the `JOIN` keyword. All rows on that side are kept even without a match.
 
+![INNER, LEFT OUTER, RIGHT OUTER, and FULL OUTER JOIN compared as two overlapping circles](/diagrams/en/sqld-w4-ansi-joins.svg)
+
 ```sql
 SELECT D.DEPTNO, D.DNAME, E.ENAME
 FROM DEPT D LEFT OUTER JOIN EMP E ON D.DEPTNO = E.DEPTNO
@@ -304,6 +306,8 @@ RESEARCH       SCOTT            3000
 | WHERE | It filters the result rows **after the outer join is finished** | The NULL rows drop out because `NULL >= 3000` is not true (3 rows) |
 
 - If you put a condition on the inner table (EMP) in WHERE, the NULL-filled rows disappear and it effectively becomes an INNER JOIN. It is the same phenomenon as the case we saw yesterday where `(+)` was left off `E.SAL > 2900`.
+
+![A condition on the inner table in ON keeps unmatched departments as NULL, while in WHERE it filters after the outer join and removes the NULL rows](/diagrams/en/sqld-w4-on-vs-where-outer.svg)
 
 > ⚠️ **Trap**: Conversely, **if you put a condition on the kept side (DEPT) in ON, rows do not decrease.** `ON D.DEPTNO = E.DEPTNO AND D.DEPTNO = 10` means "only pair department 10 with employees". The other departments all remain in the result, and only the employee columns become NULL. To filter the rows of the kept side, write it in WHERE.
 

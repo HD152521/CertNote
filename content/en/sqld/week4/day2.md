@@ -196,6 +196,8 @@ no rows selected
 
 SQL is not processed in the order it is written (with SELECT first). Even if Oracle changes the execution plan internally, the result must be the same as if it had been processed in the order below.
 
+![SQL logical execution order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY](/diagrams/en/sqld-w4-execution-order.svg)
+
 ```text
   ⑤ SELECT    DEPTNO, COUNT(*) AS CNT     ← pick the columns to show and give them aliases
   ① FROM      EMP                         ← the source table

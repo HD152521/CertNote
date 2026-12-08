@@ -57,6 +57,8 @@ SMITH             800         14         12         14
 | DENSE_RANK | Same rank | Does not skip (2, 2 → **3**) | 12 (the number of distinct salaries) |
 | ROW_NUMBER | Different numbers | Always increases by 1 | 14 |
 
+![With FORD and SCOTT tied at 3000, RANK gives 2, 2, 4, DENSE_RANK gives 2, 2, 3, and ROW_NUMBER gives 2 and 3](/diagrams/en/sqld-w6-rank-ties.svg)
+
 - The last RANK value in the table above is 14 because, when EMP is ordered by salary descending, there is no tie at the very end (SMITH, 800). If the last value is tied, the last rank is smaller than the row count. If you order department 20 by salary ascending, FORD and SCOTT share 4th place with 3000, and there are 5 rows.
 - The last DENSE_RANK value is the **number of distinct values**. EMP has 12 distinct salaries.
 - Olympic medal standings are RANK. If two athletes tie for 2nd place, the next athlete is 4th.

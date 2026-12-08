@@ -36,6 +36,8 @@ GuardDuty      Inspector   Macie      Access Analyzer       Config
   [Multi-Account] Delegated Administrator  │  [Multi-Region] Region/Config Aggregator
 ```
 
+![Findings from security services converge in Security Hub and flow through EventBridge into automated remediation](/diagrams/dop-c02-w14-security-signal-funnel.svg)
+
 The core principles running through this are three-fold. First, **all signals converge to Security Hub as ASFF** — normalizing different tool outputs into one language is the prerequisite for automation. Second, **automated response splits by risk and reversibility** — safe and reversible means full automation (Imported→Lambda), destructive means human approval (Custom Action HITL). Third, **multi-account is Delegated Administrator and multi-region is Aggregator** — orthogonal axes for unification.
 
 ## Service Role Boundaries — Organizing Confusing Pairs

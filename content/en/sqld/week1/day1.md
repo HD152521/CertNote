@@ -133,6 +133,8 @@ An ERD is usually drawn in the following order.
   └──────────┘              └───────┘              └────────────┘               └─────────┘
 ```
 
+![ERD of the four entities Customer, Order, Order Item, and Product, where Order Item resolves an M:N into two 1:M relationships](/diagrams/en/sqld-w1-erd-shopping-mall.svg)
+
 ## Elements of a Good Data Model
 
 | Element | Meaning |

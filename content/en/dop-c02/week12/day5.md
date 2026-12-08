@@ -31,6 +31,8 @@ Over the past week we dissected the automation domain part by part: EventBridge 
                           ▼ (feedback loop: add new patterns to the automated response)
 ```
 
+![End-to-end incident automation flow: detection, routing, four response paths, notification, and learning](/diagrams/dop-c02-w12-incident-automation-flow.svg)
+
 The five stages in this picture, **Sense → Route → Respond → Notify → Learn**, are the skeleton of the whole of Week 12. Let us revisit the key point of each stage.
 
 1. **EventBridge (Day 1)**: the nervous system of automation. It implements the message bus and Content-Based Router from EAI/EIP, cutting coupling so that senders do not know their receivers. Event Pattern matching is compiled into a decision tree (the quamina/Rete family) rather than compared sequentially, so it is fast regardless of the number of rules, and it has partial-match and array=OR semantics. Pipes (pipe-and-filter, eliminating polling glue), Scheduler (millions of schedules, and Flexible Time Window jitter prevents the thundering herd), Archive/Replay (event-sourcing reprocessing). Delivery is at-least-once, so consumers must be idempotent.

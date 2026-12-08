@@ -123,6 +123,8 @@ Customer ──< Order ──< Order Item   Customer ──< Order ──< Order
 | SQL becomes simpler | More places to handle on insert, update, and delete, so **DML performance can drop** |
 | | Storage space increases |
 
+![Trade-off between the normalized state (split tables, join required) and the denormalized state (redundant data, fast reads without a join)](/diagrams/en/sqld-w2-denormalization-tradeoff.svg)
+
 - Triggers, application logic, and batch updates are used to keep redundant values in sync.
 - In conclusion, denormalization is the last step, used "when queries overwhelmingly dominate and nothing else solves it."
 
