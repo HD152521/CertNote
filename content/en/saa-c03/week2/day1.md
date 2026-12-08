@@ -66,7 +66,7 @@ Conditions for a Public subnet:
 3. SG/NACL allow
 ```
 
-![Inside one VPC, each Availability Zone has a public and a private subnet; only the public subnets have a route to the Internet Gateway.](/diagrams/saa-c03-w2-vpc-subnet-layout.svg)
+![Inside one VPC, each Availability Zone has a public and a private subnet; only the public subnets have a route to the Internet Gateway.](/diagrams/en/saa-c03-w2-vpc-subnet-layout.svg)
 
 All three must be satisfied to communicate with the outside. If even one is missing, it won't work. When troubleshooting, this 3-item checklist is the fastest diagnosis.
 
@@ -88,7 +88,7 @@ Destination          Target
 0.0.0.0/0            vgw-xxxxx          ← Site-to-Site VPN
 ```
 
-![A public subnet route table has local plus 0.0.0.0/0 to the IGW, while a private subnet has only local (optionally 0.0.0.0/0 to a NAT) and no IGW route.](/diagrams/saa-c03-w2-route-table-compare.svg)
+![A public subnet route table has local plus 0.0.0.0/0 to the IGW, while a private subnet has only local (optionally 0.0.0.0/0 to a NAT) and no IGW route.](/diagrams/en/saa-c03-w2-route-table-compare.svg)
 
 The **Longest Prefix Match** rule applies. The more specific (longer prefix) route wins. For example, if both `10.0.0.0/8 → tgw-xx` and `10.0.5.0/24 → nat-xx` exist at once, the `/24` wins.
 

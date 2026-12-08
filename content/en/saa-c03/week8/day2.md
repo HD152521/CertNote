@@ -34,7 +34,7 @@ Automatic rotation works internally by triggering a Lambda function. AWS provide
    ├─ Old password → AWSPREVIOUS (for rollback)
 ```
 
-![In the four rotation Lambda steps the new version is stored as AWSPENDING and finishSecret moves the AWSCURRENT label to it while the old version becomes AWSPREVIOUS](/diagrams/saa-c03-w8-secret-rotation.svg)
+![In the four rotation Lambda steps the new version is stored as AWSPENDING and finishSecret moves the AWSCURRENT label to it while the old version becomes AWSPREVIOUS](/diagrams/en/saa-c03-w8-secret-rotation.svg)
 
 The key insight of this lifecycle is that **AWSCURRENT does not switch immediately — it's only promoted after testSecret succeeds**. If the new password is generated but applying it to the DB fails, AWSCURRENT stays on the old password, so the application doesn't grind to a halt. And because AWSPREVIOUS stays alive for a period, a client that happened to be holding an active connection at rotation time keeps working with the old password until its next reconnect. This is exactly why "zero-downtime rotation" is possible.
 

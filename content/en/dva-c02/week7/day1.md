@@ -156,7 +156,7 @@ RDS Proxy places a **connection pool** in between. Lambda connects to the proxy,
 | IAM authentication integration | DB access with the Lambda execution role |
 | Secrets Manager integration | Supports automatic password rotation |
 
-![A burst of 1,000 concurrent invocations each opening a connection to RDS causes a connection storm, but placing RDS Proxy in between keeps the actual DB connection count fixed at the pool size regardless of how many Lambda invocations arrive](/diagrams/dva-c02-w7-rds-proxy.svg)
+![A burst of 1,000 concurrent invocations each opening a connection to RDS causes a connection storm, but placing RDS Proxy in between keeps the actual DB connection count fixed at the pool size regardless of how many Lambda invocations arrive](/diagrams/en/dva-c02-w7-rds-proxy.svg)
 
 RDS Proxy internally uses two modes, **multiplexing** and **connection pinning**. Multiplexing interleaves multiple client requests onto a single backend connection (the most efficient mode). However, if you use session variables such as `SET` inside a transaction, or `LOCK TABLES`, prepared statements, or temp tables, the proxy switches to **pinning** and ties a backend connection to that client. When pinning becomes frequent, the connection pool effect effectively disappears, so you should monitor the CloudWatch `DatabaseConnectionsCurrentlySessionPinned` metric.
 

@@ -68,7 +68,7 @@ CodePipeline categorizes actions into six types. Exam occasionally directly asks
 
 One of CodePipeline's most important concepts is artifacts. Stage A's output becomes Stage B's input, a mechanism based on S3 — a frequent exam focus point.
 
-![Each stage uploads its output artifact to the S3 artifact bucket and the next stage downloads it as input](/diagrams/dva-c02-w8-pipeline-artifacts.svg)
+![Each stage uploads its output artifact to the S3 artifact bucket and the next stage downloads it as input](/diagrams/en/dva-c02-w8-pipeline-artifacts.svg)
 
 ```
 [Source Stage]
@@ -242,7 +242,7 @@ Required configuration:
 
 > 📚 **Case study**: AWS re:Invent 2022 session DOP312, Liberty Mutual operates 350+ AWS accounts, unified all application deployments from single source account via CodePipeline cross-account. Key insight: "account boundary limits blast radius, role chain keeps automation."
 
-![The pipeline in the source account assumes a deploy role in the target account, and both the artifact bucket policy and KMS key policy must allow the target account](/diagrams/dva-c02-w8-cross-account-deploy.svg)
+![The pipeline in the source account assumes a deploy role in the target account, and both the artifact bucket policy and KMS key policy must allow the target account](/diagrams/en/dva-c02-w8-cross-account-deploy.svg)
 
 ## EventBridge Integration: Pipeline State as External Stream
 

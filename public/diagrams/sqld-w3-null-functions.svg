@@ -1,37 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="nfn-t nfn-d">
-<title id="nfn-t">NVL, NVL2, NULLIF and COALESCE</title>
-<desc id="nfn-d">NVL(a,b) returns b when a is NULL; NVL2(a,b,c) returns b when a is not NULL else c; NULLIF(a,b) returns NULL when a equals b; COALESCE returns the first non-NULL argument.</desc>
-<defs></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
-</style>
-<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
-<rect x="20" y="16" width="350" height="98" rx="8" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="36" y="44" text-anchor="start">NVL(a, b)</text>
-<text class="m" x="36" y="64" text-anchor="start">a is NULL → b, else a</text>
-<text class="c" x="36" y="96" text-anchor="start">NVL(NULL, 0)</text>
-<text class="t" x="280" y="96" text-anchor="middle">→</text>
-<text class="t" x="320" y="96" text-anchor="middle" style="fill:#6cb6ff">0</text>
-<rect x="390" y="16" width="350" height="98" rx="8" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="406" y="44" text-anchor="start">NVL2(a, b, c)</text>
-<text class="m" x="406" y="64" text-anchor="start">a not NULL → b, else c</text>
-<text class="c" x="406" y="96" text-anchor="start">NVL2(300, 'Y', 'N')</text>
-<text class="t" x="650" y="96" text-anchor="middle">→</text>
-<text class="t" x="690" y="96" text-anchor="middle" style="fill:#f0a35e">Y</text>
-<rect x="20" y="126" width="350" height="98" rx="8" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
-<text class="t" x="36" y="154" text-anchor="start">NULLIF(a, b)</text>
-<text class="m" x="36" y="174" text-anchor="start">a = b → NULL, else a</text>
-<text class="c" x="36" y="206" text-anchor="start">NULLIF(10, 10)</text>
-<text class="t" x="280" y="206" text-anchor="middle">→</text>
-<text class="t" x="320" y="206" text-anchor="middle" style="fill:#8ddb8c">NULL</text>
-<rect x="390" y="126" width="350" height="98" rx="8" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="406" y="154" text-anchor="start">COALESCE(a, b, …)</text>
-<text class="m" x="406" y="174" text-anchor="start">first non-NULL argument</text>
-<text class="c" x="406" y="206" text-anchor="start">COALESCE(NULL, NULL, 3)</text>
-<text class="t" x="650" y="206" text-anchor="middle">→</text>
-<text class="t" x="690" y="206" text-anchor="middle" style="fill:#6cb6ff">3</text>
-<text class="m" x="380" y="248" text-anchor="middle">SQL Server's NVL equivalent is ISNULL(a, b); Oracle has no ISNULL</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">NVL·NVL2·NULLIF·COALESCE의 NULL 처리</title><desc id="d">NVL(NULL,0)은 0, NVL2(300,Y,N)은 Y, NULLIF(10,10)은 NULL, COALESCE(NULL,NULL,3)은 3이다.</desc>
+<rect x="1" y="1" width="758" height="418" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="18" y="18" width="354" height="164" rx="12" fill="#539bf5" stroke="#539bf5" fill-opacity="0.14"/><text x="195" y="46" font-size="16" font-weight="800" font-family="ui-monospace,Consolas,monospace">NVL(a, b)</text><text x="195" y="68" fill="#909dab" font-size="12.5">a가 비었으면 b로 채움 (아니면 a)</text><circle cx="58" cy="118" r="21" fill="#1c2128" stroke="#768390" stroke-width="2" stroke-dasharray="3 3"/><text x="58" y="122" fill="#909dab" font-size="12">NULL</text><circle cx="106" cy="118" r="21" fill="#57ab5a"/><text x="106" y="123" fill="#fff" font-size="14" font-weight="800">0</text><path d="M204 118L268 118" fill="none" stroke="#539bf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#539bf5" transform="translate(276 118) rotate(0)"/><circle cx="313" cy="118" r="21" fill="#57ab5a"/><text x="313" y="123" fill="#fff" font-size="14" font-weight="800">0</text><rect x="388" y="18" width="354" height="164" rx="12" fill="#b083f0" stroke="#b083f0" fill-opacity="0.14"/><text x="565" y="46" font-size="16" font-weight="800" font-family="ui-monospace,Consolas,monospace">NVL2(a, b, c)</text><text x="565" y="68" fill="#909dab" font-size="12.5">a에 값이 있으면 b, 비었으면 c</text><circle cx="428" cy="118" r="21" fill="#539bf5"/><text x="428" y="123" fill="#fff" font-size="14" font-weight="800">300</text><circle cx="476" cy="118" r="21" fill="#57ab5a"/><text x="476" y="123" fill="#fff" font-size="14" font-weight="800">'Y'</text><circle cx="524" cy="118" r="21" fill="#768390"/><text x="524" y="123" fill="#fff" font-size="14" font-weight="800">'N'</text><path d="M574 118L638 118" fill="none" stroke="#b083f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#b083f0" transform="translate(646 118) rotate(0)"/><circle cx="683" cy="118" r="21" fill="#57ab5a"/><text x="683" y="123" fill="#fff" font-size="14" font-weight="800">'Y'</text><rect x="18" y="196" width="354" height="164" rx="12" fill="#e0823d" stroke="#e0823d" fill-opacity="0.14"/><text x="195" y="224" font-size="16" font-weight="800" font-family="ui-monospace,Consolas,monospace">NULLIF(a, b)</text><text x="195" y="246" fill="#909dab" font-size="12.5">둘이 같으면 비움, 다르면 a</text><circle cx="58" cy="296" r="21" fill="#539bf5"/><text x="58" y="301" fill="#fff" font-size="14" font-weight="800">10</text><circle cx="106" cy="296" r="21" fill="#539bf5"/><text x="106" y="301" fill="#fff" font-size="14" font-weight="800">10</text><path d="M204 296L268 296" fill="none" stroke="#e0823d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#e0823d" transform="translate(276 296) rotate(0)"/><circle cx="313" cy="296" r="21" fill="#1c2128" stroke="#768390" stroke-width="2" stroke-dasharray="3 3"/><text x="313" y="300" fill="#909dab" font-size="12">NULL</text><text x="82" y="340" fill="#e0823d" font-size="12">서로 같다</text><rect x="388" y="196" width="354" height="164" rx="12" fill="#57ab5a" stroke="#57ab5a" fill-opacity="0.14"/><text x="565" y="224" font-size="16" font-weight="800" font-family="ui-monospace,Consolas,monospace">COALESCE(a, b, …)</text><text x="565" y="246" fill="#909dab" font-size="12.5">왼쪽부터 처음 만나는 NULL 아닌 값</text><circle cx="428" cy="296" r="21" fill="#1c2128" stroke="#768390" stroke-width="2" stroke-dasharray="3 3"/><text x="428" y="300" fill="#909dab" font-size="12">NULL</text><circle cx="476" cy="296" r="21" fill="#1c2128" stroke="#768390" stroke-width="2" stroke-dasharray="3 3"/><text x="476" y="300" fill="#909dab" font-size="12">NULL</text><circle cx="524" cy="296" r="21" fill="#57ab5a"/><text x="524" y="301" fill="#fff" font-size="14" font-weight="800">3</text><path d="M574 296L638 296" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#57ab5a" transform="translate(646 296) rotate(0)"/><circle cx="683" cy="296" r="21" fill="#57ab5a"/><text x="683" y="301" fill="#fff" font-size="14" font-weight="800">3</text><path d="M404 330h96" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#57ab5a" transform="translate(512 330) rotate(0)"/><text x="524" y="346" fill="#57ab5a" font-size="12">여기서 멈춤</text><rect x="80" y="376" width="600" height="28" rx="14" fill="#768390" stroke="#768390" fill-opacity="0.14"/><text x="380" y="394.5" font-size="12.5" font-weight="700">SQL Server에서 NVL 역할은 ISNULL(a, b) · Oracle에는 ISNULL이 없다</text></svg>

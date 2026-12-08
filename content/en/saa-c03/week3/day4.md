@@ -138,7 +138,7 @@ EC2:Terminating:Proceed
 EC2:Terminated
 ```
 
-![On scale out the hook action runs in Pending:Wait and on scale in in Terminating:Wait, and the instance moves on after the action completes or times out](/diagrams/saa-c03-w3-lifecycle-hooks.svg)
+![On scale out the hook action runs in Pending:Wait and on scale in in Terminating:Wait, and the instance moves on after the action completes or times out](/diagrams/en/saa-c03-w3-lifecycle-hooks.svg)
 
 **Launch-time (Pending:Wait) usage patterns**:
 1. Install additional software via SSM

@@ -36,7 +36,7 @@ Read:  2 MB/s OR 5 GetRecords calls/s (shared across Standard consumers)
 Add N shards and throughput becomes N×.
 ```
 
-![The PartitionKey is hashed with MD5 to choose a shard, so the same key always lands on the same shard, and when one key gets too much traffic that shard becomes a hot shard and returns ProvisionedThroughputExceeded.](/diagrams/saa-c03-w7-kinesis-shards.svg)
+![The PartitionKey is hashed with MD5 to choose a shard, so the same key always lands on the same shard, and when one key gets too much traffic that shard becomes a hot shard and returns ProvisionedThroughputExceeded.](/diagrams/en/saa-c03-w7-kinesis-shards.svg)
 
 Every time you write a record you must specify a **PartitionKey**, and KDS MD5-hashes the PartitionKey to decide which shard it goes to. Records with the same PartitionKey always land in the same shard, and records within a single shard are guaranteed **strict ordering**. In other words, "if you use user ID as the PartitionKey, one user's events are processed in time order" is guaranteed.
 

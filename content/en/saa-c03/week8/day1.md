@@ -47,7 +47,7 @@ Decryption:
 4) Zero-out the plaintext DEK
 ```
 
-![The app gets a plaintext DEK and an encrypted DEK from KMS GenerateDataKey, encrypts the data with the plaintext DEK and discards it, and stores the ciphertext together with the encrypted DEK.](/diagrams/saa-c03-w8-envelope-encryption.svg)
+![The app gets a plaintext DEK and an encrypted DEK from KMS GenerateDataKey, encrypts the data with the plaintext DEK and discards it, and stores the ciphertext together with the encrypted DEK.](/diagrams/en/saa-c03-w8-envelope-encryption.svg)
 
 There are two key insights. First, **the KMS call happens only "once for the key" and the actual data encryption is done by the app directly with a fast symmetric key**. So whether it's 4MB or 4TB, the KMS call happens exactly once. Second, **the plaintext DEK is never stored on disk**. Only the encrypted DEK is stored alongside the data, so even if the entire disk leaks, you can't decrypt it without `kms:Decrypt` permission.
 
@@ -89,7 +89,7 @@ Step 3: Evaluate Grants (optional)
    │  (e.g., RDS auto-creates a KMS grant during backup)
 ```
 
-![If the key policy names the caller directly, access is decided right there as ALLOW and IAM is never consulted; with only the default root-delegation statement, it moves on to the IAM policy step, which must also Allow](/diagrams/saa-c03-w8-key-access-3way.svg)
+![If the key policy names the caller directly, access is decided right there as ALLOW and IAM is never consulted; with only the default root-delegation statement, it moves on to the IAM policy step, which must also Allow](/diagrams/en/saa-c03-w8-key-access-3way.svg)
 
 The `"Principal":"AWS":"arn:aws:iam::111:root", "Action":"kms:*"` statement that gets added automatically to the default key policy is precisely the heart of "delegate to the IAM policy." Without this statement, you'd have to enumerate every user directly in the key policy. So if you accidentally omit this statement when creating a key, you end up in a state where the key can't be used no matter how much permission you later grant via IAM policy. Even more dangerous is the case where you "remove even root's permission from the key policy" — this turns the key into a **zombie key whose policy nobody can modify**. It can only be recovered by opening a ticket with AWS Support.
 

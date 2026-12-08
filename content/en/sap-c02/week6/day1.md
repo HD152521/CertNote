@@ -13,7 +13,7 @@ No change ◄──────────────────────�
 Retire | Retain | Relocate | Rehost | Repurchase | Replatform | Refactor
 ```
 
-![The 7Rs grouped: Retire and Retain do not migrate, Rehost, Replatform and Refactor move with increasing change, Relocate and Repurchase are other ways to move](/diagrams/saa-c03-w11-7r.svg)
+![The 7Rs grouped: Retire and Retain do not migrate, Rehost, Replatform and Refactor move with increasing change, Relocate and Repurchase are other ways to move](/diagrams/en/saa-c03-w11-7r.svg)
 
 | R | Definition | Change Magnitude | Effort | Representative Tool | ROI Timeline |
 |---|------|---------|------|----------|------------|

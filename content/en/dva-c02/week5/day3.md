@@ -102,7 +102,7 @@ The three current Object Ownership options:
 
 The key to understanding S3 encryption is **"who manages the encryption key."**
 
-![A comparison of who encrypts and who holds the key in SSE-S3, SSE-KMS, SSE-C and client-side encryption](/diagrams/dva-c02-w5-sse-modes.svg)
+![A comparison of who encrypts and who holds the key in SSE-S3, SSE-KMS, SSE-C and client-side encryption](/diagrams/en/dva-c02-w5-sse-modes.svg)
 
 **SSE-S3 (Server-Side Encryption with S3 Managed Keys)**:
 AWS fully manages the keys. Key generation, rotation, and storage are all AWS's responsibility. Header: `x-amz-server-side-encryption: AES256`. No additional cost. The default for all new objects since 2023.
@@ -156,7 +156,7 @@ There are two kinds of VPC Endpoints.
 
 Exam scenario: "Access S3 from EC2 without a NAT Gateway" → Gateway Endpoint (free). "Access S3 from on-premises via a private IP" → Interface Endpoint.
 
-![Comparing the route-table Gateway endpoint with the ENI-based Interface endpoint by cost and on-premises reach](/diagrams/dva-c02-w5-s3-endpoint-types.svg)
+![Comparing the route-table Gateway endpoint with the ENI-based Interface endpoint by cost and on-premises reach](/diagrams/en/dva-c02-w5-s3-endpoint-types.svg)
 
 ## The Hidden Trap of Cross-Account KMS Encryption
 

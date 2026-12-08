@@ -1,45 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 318" width="760" height="318" role="img" aria-labelledby="ovs-t ovs-d">
-<title id="ovs-t">Oracle vs SQL Server: NULL-related differences</title>
-<desc id="ovs-d">Oracle concatenates with || which skips NULL, treats empty string as NULL, sorts NULL as largest and replaces NULL with NVL; SQL Server uses + which gives NULL, keeps empty string distinct, sorts NULL as smallest and uses ISNULL; COALESCE works in both.</desc>
-<defs></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
-</style>
-<rect class="card" x="1" y="1" width="758" height="316" rx="8"/>
-<text class="m" x="115" y="34" text-anchor="middle">item</text>
-<text class="t" x="345" y="34" text-anchor="middle" style="fill:#f0a35e">Oracle</text>
-<text class="t" x="605" y="34" text-anchor="middle" style="fill:#6cb6ff">SQL Server</text>
-<text class="m" x="30" y="73" text-anchor="start">concat with NULL</text>
-<rect x="210" y="48" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="c" x="345" y="70" text-anchor="middle">'A' || NULL || 'B'  →  AB</text>
-<rect x="490" y="48" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="c" x="615" y="70" text-anchor="middle">'A' + NULL + 'B'  →  NULL</text>
-<text class="m" x="30" y="116" text-anchor="start">CONCAT(…)</text>
-<rect x="210" y="91" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="c" x="345" y="113" text-anchor="middle">two arguments (exam basis)</text>
-<rect x="490" y="91" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="c" x="615" y="113" text-anchor="middle">many arguments, NULL as empty → AB</text>
-<text class="m" x="30" y="159" text-anchor="start">empty string ''</text>
-<rect x="210" y="134" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="c" x="345" y="156" text-anchor="middle">is NULL</text>
-<rect x="490" y="134" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="c" x="615" y="156" text-anchor="middle">length 0, '' IS NULL is false</text>
-<text class="m" x="30" y="202" text-anchor="start">NULL in ASC sort</text>
-<rect x="210" y="177" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="c" x="345" y="199" text-anchor="middle">last</text>
-<rect x="490" y="177" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="c" x="615" y="199" text-anchor="middle">first</text>
-<text class="m" x="30" y="245" text-anchor="start">replace NULL</text>
-<rect x="210" y="220" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="c" x="345" y="242" text-anchor="middle">NVL(a, b)</text>
-<rect x="490" y="220" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="c" x="615" y="242" text-anchor="middle">ISNULL(a, b)</text>
-<text class="m" x="30" y="288" text-anchor="start">replace NULL (standard)</text>
-<rect x="210" y="263" width="270" height="34" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="c" x="345" y="285" text-anchor="middle">COALESCE</text>
-<rect x="490" y="263" width="250" height="34" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="c" x="615" y="285" text-anchor="middle">COALESCE</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 398" width="760" height="398" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Oracle과 SQL Server의 NULL 관련 차이</title><desc id="d">Oracle의 ||는 NULL을 건너뛰어 AB, SQL Server의 +는 NULL이 된다. Oracle은 빈 문자열을 NULL로 보고 NULL을 뒤에 정렬하며 NVL을 쓴다. SQL Server는 반대이며 ISNULL을 쓴다. COALESCE는 공통이다.</desc>
+<rect x="1" y="1" width="758" height="396" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M250 26v34a28 8 0 0 0 56 0v-34" fill="#2d333b" stroke="#e5534b" stroke-width="2"/><ellipse cx="278" cy="26" rx="28" ry="8" fill="#444c56" stroke="#e5534b" stroke-width="2"/><text x="366" y="52" fill="#e5534b" font-size="18" font-weight="800">Oracle</text><path d="M524 26v34a28 8 0 0 0 56 0v-34" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><ellipse cx="552" cy="26" rx="28" ry="8" fill="#444c56" stroke="#b083f0" stroke-width="2"/><text x="650" y="52" fill="#b083f0" font-size="18" font-weight="800">SQL Server</text><path d="M20 80H740" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="109" font-weight="700" text-anchor="start">NULL과 이어 붙이기</text><text x="274" y="109" font-size="12.5" font-family="ui-monospace,Consolas,monospace">'A' || NULL || 'B'</text><path d="M350 105L366 105" fill="none" stroke="#909dab" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#909dab" transform="translate(374 105) rotate(0)"/><rect x="378" y="91" width="68" height="28" rx="6" fill="#57ab5a" stroke="#57ab5a" stroke-width="2" fill-opacity="0.3"/><text x="412" y="110" font-weight="800" font-family="ui-monospace,Consolas,monospace">AB</text><text x="558" y="109" font-size="12.5" font-family="ui-monospace,Consolas,monospace">'A' + NULL + 'B'</text><path d="M634 105L650 105" fill="none" stroke="#909dab" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#909dab" transform="translate(658 105) rotate(0)"/><rect x="662" y="91" width="68" height="28" rx="6" fill="#1c2128" stroke="#e0823d" stroke-width="2" fill-opacity="1" stroke-dasharray="4 4"/><text x="696" y="110" font-weight="800" font-family="ui-monospace,Consolas,monospace">NULL</text><path d="M20 132H740" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="161" font-weight="700" text-anchor="start">CONCAT( )</text><text x="332" y="161" font-size="12.5">인자 2개 (시험 기준)</text><text x="624" y="161" font-size="12.5">여러 개, NULL은 빈 글자 → AB</text><path d="M20 184H740" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="213" font-weight="700" text-anchor="start">빈 문자열 ''</text><rect x="238" y="198" width="68" height="28" rx="6" fill="#1c2128" stroke="#e0823d" stroke-width="2" fill-opacity="1" stroke-dasharray="4 4"/><text x="272" y="217" font-weight="800" font-family="ui-monospace,Consolas,monospace">NULL</text><text x="386" y="217" font-size="12.5">NULL로 취급</text><rect x="518" y="198" width="68" height="28" rx="6" fill="#539bf5" stroke="#539bf5" stroke-width="2" fill-opacity="0.3"/><text x="552" y="217" font-weight="800" font-family="ui-monospace,Consolas,monospace">''</text><text x="672" y="209" font-size="12.5">길이 0인 진짜 값</text><text x="672" y="227" fill="#909dab" font-size="12">'' IS NULL은 거짓</text><path d="M20 236H740" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="265" font-weight="700" text-anchor="start">오름차순 정렬</text><text x="24" y="284" fill="#909dab" font-size="12" text-anchor="start">NULL의 자리</text><rect x="232" y="270" width="22" height="12" rx="3" fill="#539bf5"/><rect x="260" y="262" width="22" height="20" rx="3" fill="#539bf5"/><rect x="288" y="252" width="22" height="30" rx="3" fill="#539bf5"/><rect x="316" y="252" width="22" height="30" rx="3" fill="#e0823d" stroke="#e0823d" stroke-width="2" fill-opacity="0.15" stroke-dasharray="4 4"/><text x="327" y="272" fill="#e0823d" font-weight="800">N</text><text x="392" y="272" font-weight="800">맨 뒤</text><rect x="524" y="252" width="22" height="30" rx="3" fill="#e0823d" stroke="#e0823d" stroke-width="2" fill-opacity="0.15" stroke-dasharray="4 4"/><text x="535" y="272" fill="#e0823d" font-weight="800">N</text><rect x="552" y="270" width="22" height="12" rx="3" fill="#539bf5"/><rect x="580" y="262" width="22" height="20" rx="3" fill="#539bf5"/><rect x="608" y="252" width="22" height="30" rx="3" fill="#539bf5"/><text x="684" y="272" font-weight="800">맨 앞</text><path d="M20 296H740" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="325" font-weight="700" text-anchor="start">NULL 바꾸기</text><rect x="267" y="311" width="130" height="28" rx="14" fill="#e5534b" stroke="#e5534b" fill-opacity="0.14"/><text x="332" y="329.5" font-size="12.5" font-weight="700">NVL(a, b)</text><rect x="554" y="311" width="140" height="28" rx="14" fill="#b083f0" stroke="#b083f0" fill-opacity="0.14"/><text x="624" y="329.5" font-size="12.5" font-weight="700">ISNULL(a, b)</text><rect x="248" y="352" width="460" height="28" rx="14" fill="#57ab5a" stroke="#57ab5a" fill-opacity="0.14"/><text x="478" y="370.5" font-size="12.5" font-weight="700">COALESCE는 양쪽 모두에서 동작 (표준)</text><path d="M458 76V342" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>

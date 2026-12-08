@@ -151,7 +151,7 @@ Beanstalk: .ebextensions, Immutable is safest
 
 Security items seem numerous because you memorize them service by service. Group them by **which layer the tool protects** and it suddenly becomes simple.
 
-![Security services grouped into three layers: identity and permission, secrets and keys, and path and traffic](/diagrams/dva-c02-w13-security-layers.svg)
+![Security services grouped into three layers: identity and permission, secrets and keys, and path and traffic](/diagrams/en/dva-c02-w13-security-layers.svg)
 
 ```
 ┌─ Layer 1: Identity and permissions (Who?) ────────────────┐

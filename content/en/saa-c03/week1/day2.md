@@ -47,7 +47,7 @@ The most interesting one is Role. A Role is a "borrowed identity." An EC2 instan
    | EC2 / Lambda / another account / OIDC
 ```
 
-![A User belongs to a Group, a Policy attaches to a User, Group or Role, and a Role is assumed through STS by EC2, Lambda, another account or an IdP to get temporary credentials](/diagrams/saa-c03-w1-iam-entities.svg)
+![A User belongs to a Group, a Policy attaches to a User, Group or Role, and a Role is assumed through STS by EC2, Lambda, another account or an IdP to get temporary credentials](/diagrams/en/saa-c03-w1-iam-entities.svg)
 
 > 📚 **Case study**: The 2017 OneLogin breach. An attacker stole AWS API keys and exfiltrated customer data over several days. The post-mortem revealed the root cause: **a long-lived IAM User Access Key had been committed to a code repository (Git) and exposed, and that key carried broad permissions**. Had this key been Role-based temporary credentials, it would likely have already expired at the time of exposure. This incident was one of the decisive moments that cemented the best practice: "whether human or app, use Roles wherever possible."
 

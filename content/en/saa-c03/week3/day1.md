@@ -80,7 +80,7 @@ If you only memorize discount rates, you'll get stuck on the exam. Understand th
 
 **Savings Plans (SP)** are a spending commitment: "I'll spend at least $X per hour." Because you commit to a dollar amount rather than an instance type, flexibility is far higher. Compute SP lets you freely change family, region, OS, and even tenancy. EC2 Instance SP fixes the region and family but leaves size (large/xlarge, etc.) free.
 
-![Moving from Standard RI to Compute Savings Plans, the commitment shifts from an instance configuration to dollars per hour and the range you can change widens](/diagrams/saa-c03-w3-purchase-options-map.svg)
+![Moving from Standard RI to Compute Savings Plans, the commitment shifts from an instance configuration to dollars per hour and the range you can change widens](/diagrams/en/saa-c03-w3-purchase-options-map.svg)
 
 Mathematically, the discount for a 3-year All Upfront Compute SP is ~66%, and a 3-year Standard RI is ~72%. But for the RI to come out 6 percentage points ahead, you must **keep the same instance type for all 3 years**. If you have that certainty in the cloud world, go RI; if not, SP is the wiser choice.
 
@@ -122,7 +122,7 @@ Second, an `EC2 Spot Instance Interruption Warning` event is published to EventB
 
 Two minutes is enough time to save a checkpoint, return an SQS message to the queue, or start draining ECS tasks. But a complex DB flush or a large data upload may not finish within 2 minutes, so you shouldn't run those on Spot to begin with.
 
-![From the interruption notice (T-2min, IMDS poll + EventBridge event) to reclamation (T-0), you have 2 minutes to save a checkpoint, return the SQS message, and drain](/diagrams/saa-c03-w3-spot-interruption-timeline.svg)
+![From the interruption notice (T-2min, IMDS poll + EventBridge event) to reclamation (T-0), you have 2 minutes to save a checkpoint, return the SQS message, and drain](/diagrams/en/saa-c03-w3-spot-interruption-timeline.svg)
 
 > 🔍 **Going deeper**: EC2 Fleet and Spot Fleet have an `allocation-strategy`. `lowest-price` picks the cheapest pool but can concentrate on a specific instance type. `capacity-optimized` picks the pool with the most spare capacity in AWS right now, which **lowers interruption frequency**. It may cost slightly more but improves stability, so it's recommended for long-running batch jobs. `price-capacity-optimized` (added in 2022) balances the two.
 
@@ -130,7 +130,7 @@ Two minutes is enough time to save a checkpoint, return an SQS message to the qu
 
 A Placement Group gives AWS a hint about how to physically place instances.
 
-![The three placement group types: Cluster packs instances into the same rack, Spread puts each instance in its own rack, and Partition gives each partition its own set of racks.](/diagrams/saa-c03-w3-placement-groups.svg)
+![The three placement group types: Cluster packs instances into the same rack, Spread puts each instance in its own rack, and Partition gives each partition its own set of racks.](/diagrams/en/saa-c03-w3-placement-groups.svg)
 
 A **Cluster Placement Group** places all instances in the same rack or adjacent racks to minimize network latency. Inter-instance latency drops to the tens-of-μs level, and up to 100Gbps Enhanced Networking is enabled. HPC (High Performance Computing) MPI (Message Passing Interface)-based parallel computation requires this layout. The downside is that a single hardware failure can affect the entire cluster.
 

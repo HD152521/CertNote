@@ -8,7 +8,7 @@ In DVA-C02, SAM is a frequent exam topic in Deployment domain. Simple memorizati
 
 It's easy to misunderstand SAM as "a service separate from CloudFormation," but **SAM is an extension of CloudFormation (a macro)**. There's no separate deploy engine — CloudFormation takes the SAM template, transforms it into regular CloudFormation resources, then deploys. The single line that triggers this transformation is `Transform: AWS::Serverless-2016-10-31` at the template's top. With this, CloudFormation knows "this template has SAM shorthand, expand it and process."
 
-![A SAM template is expanded by CloudFormation through the Transform into a Lambda function, role, event source and permission, then deployed as a stack; sam local and sam sync sit beside it](/diagrams/dva-c02-w12-sam-transform.svg)
+![A SAM template is expanded by CloudFormation through the Transform into a Lambda function, role, event source and permission, then deployed as a stack; sam local and sam sync sit beside it](/diagrams/en/dva-c02-w12-sam-transform.svg)
 
 Because `AWS::Serverless::Function` gets expanded at deploy time into Lambda function + execution role + event source + invocation permission, SAM is essentially "shorthand for commonly-used serverless combinations." Why this matters for exams: "what SAM can't do falls back to CloudFormation" — you can freely mix regular CloudFormation resources (`AWS::S3::Bucket` etc) into a SAM template. SAM doesn't replace CloudFormation; it's a convenience layer on top.
 

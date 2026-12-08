@@ -40,7 +40,7 @@ TGW connects **multiple VPCs and on-premises in a hub-and-spoke**. Released in 2
         [ VPC D ]
 ```
 
-![VPC Peering needs a link per VPC pair and is not transitive, while Transit Gateway connects each VPC with one attachment in a hub-and-spoke and supports transitive routing.](/diagrams/saa-c03-w2-peering-vs-tgw.svg)
+![VPC Peering needs a link per VPC pair and is not transitive, while Transit Gateway connects each VPC with one attachment in a hub-and-spoke and supports transitive routing.](/diagrams/en/saa-c03-w2-peering-vs-tgw.svg)
 
 - **Transitive routing**: A→TGW→B works automatically.
 - **Up to 5000 attachments**: VPC, VPN, DX, Peering, Connect, etc.
@@ -89,7 +89,7 @@ Automatically added to the Route Table:
 - Supports nearly all AWS services + ISV SaaS.
 - Same region + Cross-region (GA in 2023).
 
-![A Gateway Endpoint is a route table entry for S3 and DynamoDB, while an Interface Endpoint is an ENI with a private IP and security group that reaches AWS services and SaaS through PrivateLink.](/diagrams/saa-c03-w2-endpoint-gateway-vs-interface.svg)
+![A Gateway Endpoint is a route table entry for S3 and DynamoDB, while an Interface Endpoint is an ENI with a private IP and security group that reaches AWS services and SaaS through PrivateLink.](/diagrams/en/saa-c03-w2-endpoint-gateway-vs-interface.svg)
 
 | Item | Gateway Endpoint | Interface Endpoint |
 |------|-----------------|-------------------|

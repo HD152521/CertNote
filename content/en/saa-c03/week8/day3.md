@@ -42,7 +42,7 @@ User Pool ── (optional) external IdP federation (Google / SAML / Okta)
            Direct S3 PUT / direct DynamoDB write
 ```
 
-![After signing in to the User Pool the app gets a JWT, which it either sends to API Gateway to call the backend or hands to the Identity Pool to obtain STS temporary credentials for direct S3 and DynamoDB access.](/diagrams/saa-c03-w8-userpool-identitypool.svg)
+![After signing in to the User Pool the app gets a JWT, which it either sends to API Gateway to call the backend or hands to the Identity Pool to obtain STS temporary credentials for direct S3 and DynamoDB access.](/diagrams/en/saa-c03-w8-userpool-identitypool.svg)
 
 A common mistake is "trying to do direct S3 uploads with User Pool alone." A JWT is a credential that's only valid against the API *you* built, and AWS's S3 API requires a SigV4 signature — so you can't just carry a JWT and call it. For a mobile client to call S3 directly, it must go through an Identity Pool to get temporary IAM credentials. Conversely, "authenticating your backend with Identity Pool alone" is also impossible. Identity Pool has no user directory of its own, so there's no password policy, no MFA, no email verification.
 
@@ -134,7 +134,7 @@ Another powerful User Pool feature is **Lambda Triggers**. You can invoke a cust
 | Custom Auth | Passwordless auth flows | passwordless, magic link, OTP |
 | Migrate User | Gradual move from an existing system | Verify the password against the old DB, then migrate the user to Cognito |
 
-![PreSignUp and PostConfirmation run at sign-up, PreAuthentication, PostAuthentication and PreTokenGeneration run in turn at sign-in, and UserMigration checks the old directory for a user who is not in the pool yet](/diagrams/saa-c03-w8-lambda-triggers.svg)
+![PreSignUp and PostConfirmation run at sign-up, PreAuthentication, PostAuthentication and PreTokenGeneration run in turn at sign-in, and UserMigration checks the old directory for a user who is not in the pool yet](/diagrams/en/saa-c03-w8-lambda-triggers.svg)
 
 ```python
 # PreSignUp Lambda: only allow company-domain emails

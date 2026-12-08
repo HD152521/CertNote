@@ -54,7 +54,7 @@ Techniques for minimizing cold starts:
 
 ## Trigger Types — The Difference Between Synchronous, Asynchronous, and Polling
 
-![Synchronous invocation waits for the response, asynchronous invocation queues the event and is acknowledged at once, and an event source mapping has the Lambda service poll SQS, Kinesis or DynamoDB Streams and pass batches.](/diagrams/saa-c03-w6-invocation-types.svg)
+![Synchronous invocation waits for the response, asynchronous invocation queues the event and is acknowledged at once, and an event source mapping has the Lambda service poll SQS, Kinesis or DynamoDB Streams and pass batches.](/diagrams/en/saa-c03-w6-invocation-types.svg)
 
 There are three patterns for invoking Lambda. This difference determines error handling, retries, and DLQ (Dead Letter Queue) behavior.
 

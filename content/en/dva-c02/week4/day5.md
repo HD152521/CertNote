@@ -73,7 +73,7 @@ The API Gateway we covered in Week 4 is not a simple HTTP proxy. Three independe
 | `CacheHitCount` | Number of times served from cache | Cache efficiency |
 | `CacheMissCount` | Number of times a backend call was needed | Cache efficiency |
 
-![Latency spans the whole request inside API Gateway while IntegrationLatency covers only the backend call](/diagrams/dva-c02-w4-latency-vs-integration.svg)
+![Latency spans the whole request inside API Gateway while IntegrationLatency covers only the backend call](/diagrams/en/dva-c02-w4-latency-vs-integration.svg)
 
 If `Latency - IntegrationLatency` is large, API GW internal processing (auth, VTL, cache lookup) is the bottleneck. If `IntegrationLatency` itself is large, the backend is slow.
 

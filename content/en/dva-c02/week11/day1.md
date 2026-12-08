@@ -66,7 +66,7 @@ for message in messages.get('Messages', []):
     )
 ```
 
-![A received message stays invisible for the visibility timeout; deleting it in time finishes it, otherwise it reappears for another consumer](/diagrams/dva-c02-w11-visibility-timeout.svg)
+![A received message stays invisible for the visibility timeout; deleting it in time finishes it, otherwise it reappears for another consumer](/diagrams/en/dva-c02-w11-visibility-timeout.svg)
 
 The classic operational incident is "**when processing time is longer than the visibility timeout**." Suppose you receive a message and start a 60-second job, but the visibility timeout is 30 seconds. At the 30-second mark the message becomes visible again, and a second consumer processes the same message again. The first consumer calls `DeleteMessage` much later, but by then it has already been processed twice. So "visibility timeout > processing time + margin" is the iron rule, and if processing looks like it will run long, you extend the lock midway with `ChangeMessageVisibility`.
 

@@ -124,7 +124,7 @@ SigV4 signing steps:
 5. Include it in the Authorization header, or embed it in a presigned URL's query string
 ```
 
-![SigV4 builds a string to sign from the canonical request, computes the signature with a derived signing key, and adds it to the Authorization header or query string](/diagrams/dva-c02-w1-sigv4-signing.svg)
+![SigV4 builds a string to sign from the canonical request, computes the signature with a derived signing key, and adds it to the Authorization header or query string](/diagrams/en/dva-c02-w1-sigv4-signing.svg)
 
 > 🔍 **Going deeper**: SigV4's 4-stage key derivation chain is a deliberate security design. Separating **kDate**, **kRegion**, and so on lets you create and use intermediate keys "valid only for this date, this region, this service" without exposing the SecretAccessKey. A pattern of handing such a derived key to an external service (e.g., CloudFront → Lambda@Edge) when delegating partial permissions becomes possible. The 15-minute timestamp skew limit prevents replay attacks — even if an attacker intercepts the packet, it's useless after 15 minutes. A client clock drifting off NTP is the cause of the commonly seen `SignatureDoesNotMatch` error.
 
@@ -147,7 +147,7 @@ url = s3.generate_presigned_url(
 # The client can PUT directly to this URL
 ```
 
-![The signer's IAM permission is embedded in the URL so a third party can access S3 directly with no credentials](/diagrams/dva-c02-w1-presigned-url.svg)
+![The signer's IAM permission is embedded in the URL so a third party can access S3 directly with no credentials](/diagrams/en/dva-c02-w1-presigned-url.svg)
 
 The key constraint: **a presigned URL's validity cannot exceed the validity of the issuer's credentials**. If credentials issued via an EC2 instance profile expire after 1 hour, then even with ExpiresIn=86400 (24 hours), the URL dies after 1 hour. A staple exam question.
 

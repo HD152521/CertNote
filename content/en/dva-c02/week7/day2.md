@@ -209,7 +209,7 @@ On the application side:
   - The next connection uses the new password as soon as it changes
 ```
 
-![The Secrets Manager rotation Lambda runs createSecret, setSecret, testSecret and finishSecret to build and test an AWSPENDING value and then move the AWSCURRENT label](/diagrams/dva-c02-w7-secret-rotation.svg)
+![The Secrets Manager rotation Lambda runs createSecret, setSecret, testSecret and finishSecret to build and test an AWSPENDING value and then move the AWSCURRENT label](/diagrams/en/dva-c02-w7-secret-rotation.svg)
 
 In the official default **single user** rotation, one user's password is changed; open database connections are not dropped, and new connections after rotation use the new password. There is a short window between the database password change and the secret update where a denial is possible (low risk), so a retry strategy is needed. Both the old and new credentials are valid only with the **alternating users** strategy (the user and its `_clone` user), which suits high-availability apps. (The official rotation docs do not describe MySQL's `RETAIN CURRENT PASSWORD` being used.) If you use RDS Proxy as well, the Proxy automatically fetches the new password and refreshes backend connections, so the application code does not even need password-fetching logic.
 

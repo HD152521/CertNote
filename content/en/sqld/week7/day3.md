@@ -232,7 +232,7 @@ ORA-00942: table or view "SCOTT"."EMP_T" does not exist
 | Storage space | Left as is | Returned to initial size | Returned |
 | Speed | Slow, because it logs each row | Fast | Fast |
 
-![DELETE removes chosen rows and can be rolled back; TRUNCATE removes all rows and DROP removes rows and the table itself, and both auto-commit so ROLLBACK cannot undo them](/diagrams/sqld-w7-delete-truncate-drop.svg)
+![DELETE removes chosen rows and can be rolled back; TRUNCATE removes all rows and DROP removes rows and the table itself, and both auto-commit so ROLLBACK cannot undo them](/diagrams/en/sqld-w7-delete-truncate-drop.svg)
 
 - In SQL Server, a TRUNCATE run inside `BEGIN TRAN` can be undone with ROLLBACK. The "not possible" in the table above is for Oracle.
 

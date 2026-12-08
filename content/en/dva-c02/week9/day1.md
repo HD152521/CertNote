@@ -46,7 +46,7 @@ del plaintext_dek
 #    The encrypted DEK can only be decrypted by going through KMS Decrypt
 ```
 
-![The KMS CMK creates and encrypts a data key, and the plaintext DEK encrypts the large data locally](/diagrams/dva-c02-w9-envelope-encryption.svg)
+![The KMS CMK creates and encrypts a data key, and the plaintext DEK encrypts the large data locally](/diagrams/en/dva-c02-w9-envelope-encryption.svg)
 
 Decryption works exactly the reverse. Take the stored encrypted DEK, decrypt it with `kms:Decrypt` to get plaintext DEK briefly, decrypt the data locally with it, and discard the plaintext DEK again.
 

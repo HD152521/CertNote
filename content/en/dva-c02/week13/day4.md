@@ -80,7 +80,7 @@ Pattern 5: Full CI/CD
      (Canary for Lambda, Blue/Green for EC2)
 ```
 
-![Four architecture patterns that show up often on the exam: serverless REST API, async processing, fan-out and streaming](/diagrams/dva-c02-w13-architecture-patterns.svg)
+![Four architecture patterns that show up often on the exam: serverless REST API, async processing, fan-out and streaming](/diagrams/en/dva-c02-w13-architecture-patterns.svg)
 
 ---
 

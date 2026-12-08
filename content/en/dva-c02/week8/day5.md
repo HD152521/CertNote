@@ -103,7 +103,7 @@ If you add X-Ray instrumentation to an application being built, traces are colle
 
 Drawing a production-grade CI/CD in which all of this week's services work together at once looks like this.
 
-![The CI/CD flow from commit through EventBridge and the seven CodePipeline stages to the production deployment](/diagrams/dva-c02-w8-cicd-end-to-end.svg)
+![The CI/CD flow from commit through EventBridge and the seven CodePipeline stages to the production deployment](/diagrams/en/dva-c02-w8-cicd-end-to-end.svg)
 
 ```
 [Developer] git push origin feature/new-api

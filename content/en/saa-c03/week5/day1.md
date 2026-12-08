@@ -47,7 +47,7 @@ Client → RDS Endpoint (CNAME)
                       (usually 60-120s, varies with DNS TTL)
 ```
 
-![Normally the RDS endpoint (CNAME) points to the Primary in AZ-a, which replicates synchronously to a Standby in AZ-b; on failure the Standby is promoted and the CNAME is changed to point to it.](/diagrams/saa-c03-w5-multi-az-failover.svg)
+![Normally the RDS endpoint (CNAME) points to the Primary in AZ-a, which replicates synchronously to a Standby in AZ-b; on failure the Standby is promoted and the CNAME is changed to point to it.](/diagrams/en/saa-c03-w5-multi-az-failover.svg)
 
 When a failover occurs, two things happen. First, RDS promotes the Standby to the new Primary. Second, the DNS CNAME record is updated to point to the new Primary's IP. Because of this, if the application uses the RDS Endpoint (a DNS name), the connection automatically switches to the new Primary after the DNS TTL. If you hardcode the IP address, you get the disaster of continuing to attempt connections to the dead Primary even after failover.
 

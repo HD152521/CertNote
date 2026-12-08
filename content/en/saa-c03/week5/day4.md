@@ -19,7 +19,7 @@ App → check cache
                                  (next identical request is a Cache Hit)
 ```
 
-![Cache-Aside checks the cache first, finishing on a hit and on a miss reading the DB and putting the result in the cache, while Write-Through updates the cache and the DB together on a write.](/diagrams/saa-c03-w5-caching-patterns.svg)
+![Cache-Aside checks the cache first, finishing on a hit and on a miss reading the DB and putting the result in the cache, while Write-Through updates the cache and the DB together on a write.](/diagrams/en/saa-c03-w5-caching-patterns.svg)
 
 Pros: only actually-read data is in the cache. Even during a DB failure, data in the cache can be served. On a cache failure, fall back to the DB.
 Cons: the first request is always a Cache Miss (cold-start latency). When DB data changes, the cache may serve stale data.

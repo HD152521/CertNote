@@ -32,7 +32,7 @@ EMF (Embedded Metric Format) resolves this tension elegantly. Embed a metric ins
 
 ## The Alarm State Machine and the Meaning of INSUFFICIENT_DATA
 
-![The three CloudWatch Alarm states OK, ALARM and INSUFFICIENT_DATA, what moves the alarm between them, its ALARM actions, and the missing data policy](/diagrams/saa-c03-w9-alarm-states.svg)
+![The three CloudWatch Alarm states OK, ALARM and INSUFFICIENT_DATA, what moves the alarm between them, its ALARM actions, and the missing data policy](/diagrams/en/saa-c03-w9-alarm-states.svg)
 
 A CloudWatch Alarm looks like a simple threshold comparison, but it's actually a state machine with three states: OK / ALARM / INSUFFICIENT_DATA. And properly understanding that third state, INSUFFICIENT_DATA, is the fork in the road of alarm design.
 

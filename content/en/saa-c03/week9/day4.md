@@ -6,7 +6,7 @@ This article follows how X-Ray reconstructs the entire journey of one request in
 
 ## How X-Ray Stitches Fragmented Logs Into One Journey
 
-![A trace ID issued at the entry point travels in the X-Amzn-Trace-Id header through each service, forming a tree of segments and subsegments and the Service Map](/diagrams/saa-c03-w9-xray-trace.svg)
+![A trace ID issued at the entry point travels in the X-Amzn-Trace-Id header through each service, forming a tree of segments and subsegments and the Service Map](/diagrams/en/saa-c03-w9-xray-trace.svg)
 
 The core idea of distributed tracing is surprisingly simple. At the first point where a request enters the system, issue a unique **Trace ID**, and make that ID follow the request through every service it passes through. Each service records the segment it handled as "one fragment of this Trace ID." Later, when you gather the fragments carrying the same Trace ID in time order, the scattered logs are reconstructed into a single continuous journey.
 
@@ -30,7 +30,7 @@ The degree to which this path is automated differs by environment. **Lambda** si
 
 > 🔍 **Going deeper**: X-Ray's newer integration, **CloudWatch Application Signals**, raises tracing one level higher. Whereas classic X-Ray is individual diagnosis of "why was this trace slow," Application Signals automatically extracts SLIs (latency, error rate, throughput) from OTel instrumentation and even tracks SLOs (e.g., "meet p99 latency < 300ms 99.9% of the time"). In other words, it automatically generates a management-level metric — the service-level objective — from the raw data that traces are. It's the answer signal for the modern SAA scenario "automatically track SLOs and alarm on violation."
 
-![An app using the X-Ray SDK sends UDP to a local daemon that uploads in batches to X-Ray, Lambda has the daemon built in, and OpenTelemetry goes through ADOT](/diagrams/saa-c03-w9-xray-delivery-path.svg)
+![An app using the X-Ray SDK sends UDP to a local daemon that uploads in batches to X-Ray, Lambda has the daemon built in, and OpenTelemetry goes through ADOT](/diagrams/en/saa-c03-w9-xray-delivery-path.svg)
 
 ## Why It Doesn't Trace Every Request — The Statistics of Sampling
 

@@ -40,7 +40,7 @@ Amazon Elastic Container Service (ECS) is AWS's own container orchestrator, laun
 
 ### ECS Core Concepts
 
-![A Cluster holds Services, each Service keeps N Tasks running from a Task Definition blueprint, each Task holds containers, and the Cluster's capacity comes from EC2 instances or Fargate.](/diagrams/saa-c03-w6-ecs-hierarchy.svg)
+![A Cluster holds Services, each Service keeps N Tasks running from a Task Definition blueprint, each Task holds containers, and the Cluster's capacity comes from EC2 instances or Fargate.](/diagrams/en/saa-c03-w6-ecs-hierarchy.svg)
 
 **Task Definition**: A blueprint, defined in JSON, for how to run containers. It contains one or more containers and specifies each container's image, CPU, memory, ports, environment variables, volume mounts, logging configuration, and IAM role. It supports versioning (Revisions), and deployments are managed by Task Definition Revision number.
 

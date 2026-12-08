@@ -29,7 +29,7 @@ To emphasize once more: AWS's entire security model is **deny-by-default**. With
 
 The most common scenario. Simply "attach an IAM Role" is not always the answer. Let's cover all the possible causes.
 
-![A checklist showing where an EC2 request to S3 fails: instance profile, role policy, bucket-side Deny or BPA, KMS permissions with each symptom, and the timeout when there is no NAT or endpoint](/diagrams/dva-c02-w1-ec2-s3-checks.svg)
+![A checklist showing where an EC2 request to S3 fails: instance profile, role policy, bucket-side Deny or BPA, KMS permissions with each symptom, and the timeout when there is no NAT or endpoint](/diagrams/en/dva-c02-w1-ec2-s3-checks.svg)
 
 | Cause | Symptom | Fix |
 |------|------|------|

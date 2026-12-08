@@ -166,7 +166,7 @@ Both practical troubleshooting and exam diagnosis follow the same order. Trace "
 5. OS firewall/app  — iptables, app listen port, DNS resolution
 ```
 
-![Five-step packet trace: route table, public IP or NAT, NACL, security group, then OS and application, checked in that order](/diagrams/saa-c03-w2-packet-trace-5steps.svg)
+![Five-step packet trace: route table, public IP or NAT, NACL, security group, then OS and application, checked in that order](/diagrams/en/saa-c03-w2-packet-trace-5steps.svg)
 
 > 🔍 **Going deeper**: What automates these 5 steps is **VPC Reachability Analyzer** (released in 2020). Specify the source ENI and the destination, and it statically analyzes only the configuration — *without sending an actual packet* — and shows you as a path "at which component it's blocked." Internally it models routing, SG, NACL, peering, and endpoints as a graph and proves reachability with *formal verification*. This formal verification engine is based on the Zelkova/Tiros family of tools built by AWS's *Provable Security* team, and it mathematically decides "can a packet pass under this policy combination?" with an SMT solver (satisfiability modulo theories). Network Access Analyzer goes further and detects "unintended internet exposure paths" across the entire organization.
 

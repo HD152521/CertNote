@@ -24,7 +24,7 @@ CloudTrail's most important yet most often overlooked feature is **Log File Inte
 
 Here's how it works. Every time CloudTrail stores a log file in S3, it computes the file's **SHA-256 hash**. Every hour it gathers these hashes into a **digest file**, and it **RSA-signs that digest file with AWS's private key**. The digest file also includes the hash of the immediately preceding digest file — that is, the digests are linked into a **hash chain**. In this structure, if anyone changes even one character in a past log file, that file's SHA-256 differs and no longer matches the hash recorded in the digest, so it's detected instantly. Trying to alter the digest itself fails because it's signed with AWS's private key and can't be forged, and deleting a digest wholesale breaks the hash chain, revealing "there's a gap here."
 
-![Each hourly digest file holds the log file hashes and the previous digest hash and is signed, so editing a log file shows up as a hash mismatch and deleting a digest shows up as a broken chain](/diagrams/saa-c03-w9-digest-chain.svg)
+![Each hourly digest file holds the log file hashes and the previous digest hash and is signed, so editing a log file shows up as a hash mismatch and deleting a digest shows up as a broken chain](/diagrams/en/saa-c03-w9-digest-chain.svg)
 
 > 💡 **Related theory**: This is exactly the same mechanism by which a blockchain secures immutability — when each block includes the hash of the previous block to form a chain, changing any middle block throws off every subsequent hash and the tampering is revealed. CloudTrail's digest hash chain is a simplified form that adds "a trusted authority (the signature) operated by AWS." If a blockchain creates trust through decentralized consensus, CloudTrail creates trust through AWS's RSA signature. The core idea (hash chain + signature) is identical, and this is the standard pattern of a tamper-evident log.
 
@@ -34,7 +34,7 @@ Integrity validation alone only "detects" tampering — it doesn't "prevent" it.
 
 ## Organization Trail: Multi-Account Auditing in One Shot
 
-![Management and data events flow through a Trail to S3 and CloudWatch Logs, and an Organization Trail gathers all member accounts into the Log Archive account S3 bucket](/diagrams/saa-c03-w9-trail-scope.svg)
+![Management and data events flow through a Trail to S3 and CloudWatch Logs, and an Organization Trail gathers all member accounts into the Log Archive account S3 bucket](/diagrams/en/saa-c03-w9-trail-scope.svg)
 
 In a multi-account environment growing to tens or hundreds of accounts, "creating a Trail per account and managing each separately" is an operational nightmare. Forget the Trail setup whenever a new account appears and that account becomes an audit blind spot. **Organization Trail** solves this. Create a Trail once from the AWS Organizations management account (or a delegated administrator account) and events from every member account in the org are automatically included, and accounts added later automatically join too.
 

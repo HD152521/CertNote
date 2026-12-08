@@ -173,7 +173,7 @@ JAMES
 
 > ⚠️ **Check the DBMS stated in the question first.** The two DBs are exactly opposite in where NULL sorts and how `''` is handled. If it says "in SQL Server," read the results above in reverse.
 
-![Oracle vs SQL Server differences in NULL concatenation, empty string, sorting and replacement](/diagrams/sqld-w8-oracle-vs-sqlserver-null.svg)
+![Oracle vs SQL Server differences in NULL concatenation, empty string, sorting and replacement](/diagrams/en/sqld-w8-oracle-vs-sqlserver-null.svg)
 
 ## Cutting the Top N Rows
 

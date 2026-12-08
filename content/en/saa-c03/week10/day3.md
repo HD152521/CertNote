@@ -44,7 +44,7 @@ Connecting across VPCs and across accounts also has its own cost structures. **V
 
 > 🔍 **Going deeper**: AWS has continually adjusted its transfer-fee policy — for instance, making **inter-AZ data transfer within a region free in some scenarios in late 2024** — but for the exam and most workloads, it's safe to keep the default premise that "inter-AZ, inter-region, and internet egress incur cost." The details of policy change, but the big picture that **the farther the physical distance, the more expensive** (same AZ < different AZ < different region < internet) doesn't change — with just this hierarchy in your head, you can reason about which topology is cheaper.
 
-![Same-AZ traffic is free, cross-AZ traffic is charged per GB in each direction, traffic out of a Region or to the internet is charged per GB sent, and a NAT Gateway adds a per-GB processing charge](/diagrams/saa-c03-w10-transfer-paths.svg)
+![Same-AZ traffic is free, cross-AZ traffic is charged per GB in each direction, traffic out of a Region or to the internet is charged per GB sent, and a NAT Gateway adds a per-GB processing charge](/diagrams/en/saa-c03-w10-transfer-paths.svg)
 
 ## Cost-Saving Patterns Roundup
 

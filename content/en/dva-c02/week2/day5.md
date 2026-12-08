@@ -8,7 +8,7 @@ Today we tie every Week 2 concept into one production-grade architecture, then w
 
 Assume we're building a classic 3-tier web service on EC2. The shape is user → CloudFront → ALB → ASG(EC2) → RDS Multi-AZ + ElastiCache. Let's locate each Week 2 concept within this structure.
 
-![The Week 2 system as a whole: Route 53, CloudFront, ALB, an ASG across AZs, RDS Multi-AZ and ElastiCache](/diagrams/dva-c02-w2-system-overview.svg)
+![The Week 2 system as a whole: Route 53, CloudFront, ALB, an ASG across AZs, RDS Multi-AZ and ElastiCache](/diagrams/en/dva-c02-w2-system-overview.svg)
 
 ```
                           [Route 53 (DNS, alias to ALB)]

@@ -56,7 +56,7 @@ DynamoDB's partitioning uses a variant of Consistent Hashing. The key property o
 
 A common mistake in DynamoDB design is using a low-cardinality value as the partition key. Cardinality is the number of unique values.
 
-![The partition key is hashed to pick a partition, so a high-cardinality key spreads writes while a date key piles them onto one partition; a shard number spreads them again](/diagrams/dva-c02-w6-partition-hot-key.svg)
+![The partition key is hashed to pick a partition, so a high-cardinality key spreads writes while a date key piles them onto one partition; a shard number spreads them again](/diagrams/en/dva-c02-w6-partition-hot-key.svg)
 
 ```
 Bad PK examples:
@@ -129,7 +129,7 @@ Reads multiple items atomically. Consumption: 2 RCU per 4KB. Uses the `TransactG
 
 > ⚠️ **Pitfall**: **A GSI does not support strongly consistent reads.** Only eventual consistency is possible. This is because a GSI is replicated asynchronously - even after a write to the base table completes, there is a short delay before it is reflected in the GSI. If you need strong consistency, you must use the base table or an LSI.
 
-![Strongly consistent reads go to the leader and eventually consistent reads to any replica, with different RCU costs per read type](/diagrams/dva-c02-w6-read-consistency-paths.svg)
+![Strongly consistent reads go to the leader and eventually consistent reads to any replica, with different RCU costs per read type](/diagrams/en/dva-c02-w6-read-consistency-paths.svg)
 
 ## The DynamoDB Expression System - The Roles of the 5 Expressions
 

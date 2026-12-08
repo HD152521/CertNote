@@ -46,7 +46,7 @@ def lambda_handler(event, context):
     }
 ```
 
-![INIT runs once on a cold start, then warm starts repeat only INVOKE until SHUTDOWN reclaims the environment](/diagrams/dva-c02-w3-lambda-lifecycle.svg)
+![INIT runs once on a cold start, then warm starts repeat only INVOKE until SHUTDOWN reclaims the environment](/diagrams/en/dva-c02-w3-lambda-lifecycle.svg)
 
 ## Anatomy of a Cold Start: What Takes How Long
 
@@ -152,7 +152,7 @@ aws lambda create-function \
 
 > ⚠️ **Trap**: A Lambda connected to a VPC **cannot access the internet directly**. This is true even if you place it in a public subnet — Lambda enters the VPC through an ENI but does not receive a public IP. If you need the internet, you need a NAT Gateway + private subnet, or a VPC Endpoint (for AWS services). In the scenario "Lambda can't connect to Secrets Manager," a VPC Lambda with no VPC Endpoint is an easy trap.
 
-![A VPC-attached Lambda goes through a Hyperplane ENI to VPC resources, endpoints and a NAT Gateway, and has no public IP for direct internet access](/diagrams/dva-c02-w3-vpc-lambda-egress.svg)
+![A VPC-attached Lambda goes through a Hyperplane ENI to VPC resources, endpoints and a NAT Gateway, and has no public IP for direct internet access](/diagrams/en/dva-c02-w3-vpc-lambda-egress.svg)
 
 ## The Lambda Permission Model: Two Kinds of Policies
 

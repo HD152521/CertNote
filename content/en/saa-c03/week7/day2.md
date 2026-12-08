@@ -50,7 +50,7 @@ Each SQS has its own DLQ, its own visibility timeout, its own consumer count
 Even if one consumer goes down, the others are unaffected
 ```
 
-![An order service publishes once to an SNS topic, which fans out to several SQS queues, each read by its own consumer such as Lambda, ECS or Firehose.](/diagrams/saa-c03-w7-sns-sqs-fanout.svg)
+![An order service publishes once to an SNS topic, which fans out to several SQS queues, each read by its own consumer such as Lambda, ECS or Firehose.](/diagrams/en/saa-c03-w7-sns-sqs-fanout.svg)
 
 The second benefit of this pattern is **DLQ separation**. SNS can have a DLQ too (launched 2019), but it only catches the case where "SNS failed to push to SQS." What actually matters in production is the case where "the message was received but processing failed," and that has to be caught by each SQS's DLQ. If you rely on the SNS DLQ, you can't tell which consumer failed, making post-mortem analysis hard.
 

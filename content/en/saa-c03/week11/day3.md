@@ -28,7 +28,7 @@ There are a few key distinctions. **Latency vs. Geolocation** is the most confus
 
 ## How Health Checks Remove Dead Endpoints from the Answer
 
-![When a Health Check marks the Primary unhealthy, Route 53 removes it from the DNS answer and returns the Secondary.](/diagrams/saa-c03-w11-failover-healthcheck.svg)
+![When a Health Check marks the Primary unhealthy, Route 53 removes it from the DNS answer and returns the Secondary.](/diagrams/en/saa-c03-w11-failover-healthcheck.svg)
 
 The behavior of Failover and Multi-value rests on **Health Checks**. Route 53 has health checkers in multiple locations worldwide periodically probe the target endpoint (default 30 seconds, fast is 10 seconds), and it judges "healthy" only when at least a set proportion succeed. When judged unhealthy, it automatically removes that record from the DNS answer, so users don't get the dead endpoint.
 
