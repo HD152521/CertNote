@@ -47,7 +47,7 @@
 
 ## The Three Modes
 
-![State diagram of vi command, insert and ex modes](/diagrams/linux-master-2-w6-vi-modes.svg)
+![State diagram of vi command, insert and ex modes](/diagrams/en/linux-master-2-w6-vi-modes.svg)
 
 ```text
               ┌──────────────────┐

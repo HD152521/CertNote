@@ -70,7 +70,7 @@ route add -net 10.0.0.0 netmask 255.255.255.0 gw 192.168.10.254  # Static route
 
 ## nmcli: The Command-Line Gateway to NetworkManager
 
-![nmcli con modify only saves the profile and nmcli con up applies it; ip addr add changes only the running state](/diagrams/linux-master-1-w13-save-vs-apply.svg)
+![nmcli con modify only saves the profile and nmcli con up applies it; ip addr add changes only the running state](/diagrams/en/linux-master-1-w13-save-vs-apply.svg)
 
 - Since RHEL 7 the standard manager is **NetworkManager**, and its CLI is `nmcli`.
 - The decisive difference from the `ip` command is that configuration made with nmcli is **persistent**.

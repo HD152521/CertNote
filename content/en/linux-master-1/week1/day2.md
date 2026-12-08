@@ -41,7 +41,7 @@ What got Stallman started on the free software movement was a trivial incident. 
 
 ## Comparing the Major Open Source Licenses
 
-![Source disclosure duties of GPL, LGPL, Apache 2.0 and MIT/BSD, from strong copyleft to permissive](/diagrams/linux-master-1-w1-license-spectrum.svg)
+![Source disclosure duties of GPL, LGPL, Apache 2.0 and MIT/BSD, from strong copyleft to permissive](/diagrams/en/linux-master-1-w1-license-spectrum.svg)
 
 Licenses are broadly divided into the **copyleft family (GPL)** and the **permissive family (BSD, MIT, Apache)**. On the exam, the key is to correctly distinguish whether there is a "derivative work disclosure obligation."
 

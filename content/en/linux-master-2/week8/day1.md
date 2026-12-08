@@ -37,7 +37,7 @@ A question that asks you to pick "the incorrect feature of the X Window System" 
 
 ## Server and Client Are Reversed
 
-![Requests, replies, events and errors between the X server and an X client](/diagrams/linux-master-2-w8-x-client-server.svg)
+![Requests, replies, events and errors between the X server and an X client](/diagrams/en/linux-master-2-w8-x-client-server.svg)
 
 This is an especially confusing part of the X Window System, so it makes a good exam question.
 

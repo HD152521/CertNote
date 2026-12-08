@@ -49,7 +49,7 @@ ALL : 127.0.0.1
 
 ## SELinux: Mandatory Access Control (MAC)
 
-![After rwx permissions (DAC), SELinux policy checks the process type against the file type (MAC)](/diagrams/linux-master-1-w11-selinux-check.svg)
+![After rwx permissions (DAC), SELinux policy checks the process type against the file type (MAC)](/diagrams/en/linux-master-1-w11-selinux-check.svg)
 
 - Standard Linux permissions (rwx, owner/group/others) are **discretionary access control (DAC)**. The file owner can change permissions at will, and root can do practically anything.
 - The problem: if a process such as a web server is compromised, the whole system is at risk with that process's privileges.

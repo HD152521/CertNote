@@ -10,7 +10,7 @@
 
 ## The Heart of vi: Three Modes
 
-![vi command, insert and last-line modes with the keys that switch between them](/diagrams/linux-master-1-w2-vi-modes.svg)
+![vi command, insert and last-line modes with the keys that switch between them](/diagrams/en/linux-master-1-w2-vi-modes.svg)
 
 `vi` exists almost without exception on remote servers with no graphical environment and on minimal installations. That is why it is not an option but a must for administrators.
 

@@ -46,7 +46,7 @@ The reason VNC is paired with an SSH tunnel is that the RFB protocol's encryptio
 
 ## The X Window System — The Foundation of the Linux GUI
 
-![The machine with the screen runs the X server; the application on the remote host is the X client](/diagrams/linux-master-1-w10-x-client-server.svg)
+![The machine with the screen runs the X server; the application on the remote host is the X client](/diagrams/en/linux-master-1-w10-x-client-server.svg)
 
 - The Linux graphical environment is a structure in which a desktop environment such as GNOME or KDE sits on top of the **X Window System (X11)**.
 - What's unique about X: it **abstracted "drawing" into a network protocol**.

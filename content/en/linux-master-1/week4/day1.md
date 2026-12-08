@@ -151,7 +151,7 @@ At one university computer lab, a teaching assistant removed a student from a gr
 
 ## The Four Files on One Page — Consistency Map
 
-![How passwd pairs with shadow and group with gshadow, linked through the GID](/diagrams/linux-master-1-w4-account-files.svg)
+![How passwd pairs with shadow and group with gshadow, linked through the GID](/diagrams/en/linux-master-1-w4-account-files.svg)
 
 - The four files are bundled into two pairs. **passwd↔shadow** (users), **group↔gshadow** (groups).
 - The public files (passwd, group, `644`) hold only identity and membership; the secret files (shadow, gshadow, `400`) hold only hashes and policy.

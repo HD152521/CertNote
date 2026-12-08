@@ -164,7 +164,7 @@ renice -n 5 -p 1234   # change the priority of running process 1234
 
 ## File Commands: ls / ln / Others
 
-![A hard link shares the inode of the original; a symbolic link has its own inode holding the path and dangles when the original is removed](/diagrams/linux-master-1-w12-hard-vs-symlink.svg)
+![A hard link shares the inode of the original; a symbolic link has its own inode holding the path and dangles when the original is removed](/diagrams/en/linux-master-1-w12-hard-vs-symlink.svg)
 
 ```bash
 # ls: list

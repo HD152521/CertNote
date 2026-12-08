@@ -72,7 +72,7 @@ Not everything labeled "free" is the same. **Whether the source is published** a
 
 ## The Two Branches of Licenses
 
-![Source-disclosure duty compared across AGPL, GPL, LGPL, MPL, Apache and BSD/MIT](/diagrams/linux-master-2-w1-license-reach.svg)
+![Source-disclosure duty compared across AGPL, GPL, LGPL, MPL, Apache and BSD/MIT](/diagrams/en/linux-master-2-w1-license-reach.svg)
 
 ```text
                     Open source licenses

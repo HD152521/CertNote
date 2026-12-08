@@ -125,7 +125,7 @@ A question asking you to pick "what is **not** a web browser" tests **how progra
 
 ### The Path of One Email
 
-![One mail delivered by SMTP and read with POP3 or IMAP](/diagrams/linux-master-2-w10-mail-path.svg)
+![One mail delivered by SMTP and read with POP3 or IMAP](/diagrams/en/linux-master-2-w10-mail-path.svg)
 
 This is the process of `alice@example.com` sending mail to `bob@example.org`.
 

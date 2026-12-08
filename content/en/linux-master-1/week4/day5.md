@@ -10,7 +10,7 @@
 
 ## The Four Account Files — Review of Fields and Permissions
 
-![Week 4 map: account files, management commands, permissions, special bits and ACL](/diagrams/linux-master-1-w4-week-map.svg)
+![Week 4 map: account files, management commands, permissions, special bits and ACL](/diagrams/en/linux-master-1-w4-week-map.svg)
 
 This week covered the **skeleton** of Linux security. We connect the four pieces (account files → management commands → permission arithmetic → special permissions and ACLs) into a single picture.
 

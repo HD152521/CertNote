@@ -124,7 +124,7 @@ virt-install --name vm1 --memory 2048 --vcpus 2 \
 
 ## Containers — Isolation While Sharing the Kernel
 
-![Virtual machines with guest kernels compared with containers sharing the host kernel](/diagrams/linux-master-1-w7-vm-vs-container.svg)
+![Virtual machines with guest kernels compared with containers sharing the host kernel](/diagrams/en/linux-master-1-w7-vm-vs-container.svg)
 
 - A container **does not boot a guest OS.**
 - It uses the host kernel as is, and confines processes with **two kernel features**.

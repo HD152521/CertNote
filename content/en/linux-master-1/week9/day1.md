@@ -35,7 +35,7 @@ An FQDN (Fully Qualified Domain Name) is the complete name including the root do
 
 ## Recursive vs Iterative Queries — Who Takes Responsibility to the End?
 
-![The PC sends one recursive query; the local DNS server queries root, TLD and authoritative servers iteratively](/diagrams/linux-master-1-w9-dns-query-chain.svg)
+![The PC sends one recursive query; the local DNS server queries root, TLD and authoritative servers iteratively](/diagrams/en/linux-master-1-w9-dns-query-chain.svg)
 
 - DNS queries come in **two styles**, and exams ask you to tell them apart.
 

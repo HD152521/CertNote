@@ -143,7 +143,7 @@ find /var -mtime -1             # changed within a day
 
 ### The `+` and `-` in Front of a Number
 
-![The age ranges selected by -7, 7 and +7 in find -mtime](/diagrams/linux-master-2-w3-find-time-signs.svg)
+![The age ranges selected by -7, 7 and +7 in find -mtime](/diagrams/en/linux-master-2-w3-find-time-signs.svg)
 
 For conditions that take a number, like `-size` and `-mtime`, **the sign changes the meaning.**
 

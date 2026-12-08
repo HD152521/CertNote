@@ -64,7 +64,7 @@ To check mount information, use `mount` (current mount list), `df -h` (capacity 
 
 ## LVM Work: PV → VG → LV → Expansion
 
-![PVs pool into a VG and LVs are cut from it; extend with vgextend, lvextend, then resize the filesystem](/diagrams/linux-master-1-w12-lvm-stack.svg)
+![PVs pool into a VG and LVs are cut from it; extend with vgextend, lvextend, then resize the filesystem](/diagrams/en/linux-master-1-w12-lvm-stack.svg)
 
 - LVM is a layered structure for flexibly combining and dividing disks.
 - You stack it in the order **physical volume (PV) → volume group (VG) → logical volume (LV)**.

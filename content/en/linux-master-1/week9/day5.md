@@ -108,7 +108,7 @@ This week's services are the history of internet infrastructure itself. DNS (198
 
 ## Integrated Scenario — The Journey of One Request
 
-![Week 9 map: DHCP, DNS, Nginx and Apache serve one request while NTP keeps clocks in sync](/diagrams/linux-master-1-w9-week-map.svg)
+![Week 9 map: DHCP, DNS, Nginx and Apache serve one request while NTP keeps clocks in sync](/diagrams/en/linux-master-1-w9-week-map.svg)
 
 - From the moment a user types `www.example.com` until they receive the page, let's connect in one line how this week's services cooperate.
 

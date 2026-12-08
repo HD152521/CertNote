@@ -64,7 +64,7 @@ lsblk -f                    # Also shows filesystem information
 
 ## The Big Picture of Booting — A 4-Stage Relay
 
-![Four boot stages: firmware, GRUB2, kernel with initramfs, then systemd](/diagrams/linux-master-1-w1-boot-relay.svg)
+![Four boot stages: firmware, GRUB2, kernel with initramfs, then systemd](/diagrams/en/linux-master-1-w1-boot-relay.svg)
 
 From the moment you press the power button until the login screen is like a huge relay race. Each stage wakes the next one and passes the baton.
 

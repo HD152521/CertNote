@@ -10,7 +10,7 @@
 
 ## Exam Structure and Today's Scope
 
-![Exam structure and a map of the topics in weeks 1 to 7](/diagrams/linux-master-2-w11-exam-map-general.svg)
+![Exam structure and a map of the topics in weeks 1 to 7](/diagrams/en/linux-master-2-w11-exam-map-general.svg)
 
 | Category | Part 1 | Part 2 |
 |------|-----|-----|

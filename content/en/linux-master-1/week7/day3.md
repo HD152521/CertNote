@@ -64,7 +64,7 @@ With `modinfo`, you can find out the **parameters** that the module accepts (the
 
 ## Loading and Removing Modules — insmod·rmmod vs modprobe
 
-![insmod loads one file, while modprobe follows modules.dep and loads dependencies first](/diagrams/linux-master-1-w7-modprobe-deps.svg)
+![insmod loads one file, while modprobe follows modules.dep and loads dependencies first](/diagrams/en/linux-master-1-w7-modprobe-deps.svg)
 
 - There are two branches of commands for loading and unloading modules.
   - **Low-level** (`insmod`/`rmmod`) — handle a single module directly.

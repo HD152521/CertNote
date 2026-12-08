@@ -151,7 +151,7 @@ These are **addresses used only inside an internal network**, without going dire
 
 ### Finding the range too — draw the block boundaries
 
-![/26 block boundaries and the block containing 192.168.10.100](/diagrams/linux-master-2-w9-subnet-blocks.svg)
+![/26 block boundaries and the block containing 192.168.10.100](/diagrams/en/linux-master-2-w9-subnet-blocks.svg)
 
 Questions also ask not just the host count but **"what are the network address and broadcast address of the network this IP belongs to?"** Draw a table cut every block size and you are done. Applying `/26` (block 64) to `192.168.10.0` splits it into four like this.
 

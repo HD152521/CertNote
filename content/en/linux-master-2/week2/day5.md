@@ -10,7 +10,7 @@
 
 ## Flow Diagram
 
-![Week 2 map: partition, make a file system, mount, then boot](/diagrams/linux-master-2-w2-week-map.svg)
+![Week 2 map: partition, make a file system, mount, then boot](/diagrams/en/linux-master-2-w2-week-map.svg)
 
 ```text
   Physical disk  /dev/sda

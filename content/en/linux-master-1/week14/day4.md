@@ -189,7 +189,7 @@ mount /dev/sdb1 /data # temporary mount
 
 ## Hands-On Key 12: Boot and Recovery Scenarios
 
-![Recover root: rd.break in GRUB, remount, chroot, passwd, then autorelabel](/diagrams/linux-master-1-w14-root-reset.svg)
+![Recover root: rd.break in GRUB, remount, chroot, passwd, then autorelabel](/diagrams/en/linux-master-1-w14-root-reset.svg)
 
 - Failure recovery is a high-difficulty hands-on task. Let's summarize the key situations.
 

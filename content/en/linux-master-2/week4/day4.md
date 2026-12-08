@@ -119,7 +119,7 @@ mount -a                       # mount every entry in /etc/fstab
 
 ### One Cycle of Mounting
 
-![The mount cycle from creating the mount point to umount, including target is busy](/diagrams/linux-master-2-w4-mount-cycle.svg)
+![The mount cycle from creating the mount point to umount, including target is busy](/diagrams/en/linux-master-2-w4-mount-cycle.svg)
 
 ```text
 $ sudo mkdir /data                       ← the mount point must exist beforehand

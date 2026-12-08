@@ -137,7 +137,7 @@ The typical cause of "Permission denied" after a web deployment is that the file
 
 ## umask — The Mask That Shaves Off Default Permissions
 
-![umask 027 clearing bits from 666 and 777 to give 640 and 750](/diagrams/linux-master-1-w4-umask-bits.svg)
+![umask 027 clearing bits from 666 and 777 to give 640 and 750](/diagrams/en/linux-master-1-w4-umask-bits.svg)
 
 - When creating a new file or directory, you do not set the permissions with chmod each time. **umask** automatically determines the default permissions.
 - The key is that umask does not **grant** permissions but **removes (masks)** them.

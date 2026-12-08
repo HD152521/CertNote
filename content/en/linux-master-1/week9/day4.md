@@ -94,7 +94,7 @@ http {
 
 ## Reverse Proxy — Nginx's Signature Use
 
-![The client sees only Nginx; proxy_pass forwards requests to the backends in the upstream group](/diagrams/linux-master-1-w9-reverse-proxy.svg)
+![The client sees only Nginx; proxy_pass forwards requests to the backends in the upstream group](/diagrams/en/linux-master-1-w9-reverse-proxy.svg)
 
 - **Reverse proxy**: an intermediary that receives client requests, forwards them to application servers (backends) behind it, and returns their responses.
 - This is **the most widely used purpose** of Nginx.

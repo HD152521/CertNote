@@ -158,7 +158,7 @@ export PATH=/opt/myapp/bin:$PATH
 
 ## Shell Initialization Files: Who Is Read, When, and in What Order
 
-![Startup files read by a login shell and by an interactive non-login shell](/diagrams/linux-master-1-w3-startup-files.svg)
+![Startup files read by a login shell and by an interactive non-login shell](/diagrams/en/linux-master-1-w3-startup-files.svg)
 
 Which configuration files bash reads at startup depends on **(1) whether it is a login shell and (2) whether it is interactive**. This is within the Level 1 exam scope.
 

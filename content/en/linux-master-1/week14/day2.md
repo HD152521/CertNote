@@ -37,7 +37,7 @@
 
 ## Weak Point 2: File Permissions — Special Permissions Are the Key
 
-![Where SetUID, SetGID and the sticky bit appear in ls -l as s or t](/diagrams/linux-master-1-w14-special-bits.svg)
+![Where SetUID, SetGID and the sticky bit appear in ls -l as s or t](/diagrams/en/linux-master-1-w14-special-bits.svg)
 
 - The basic rwx permissions (read 4, write 2, execute 1) are the basics, and the **three special permissions** are the exam focus.
 

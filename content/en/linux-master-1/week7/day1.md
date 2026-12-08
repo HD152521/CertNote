@@ -68,7 +68,7 @@ rpm -qf /bin/ls                # which package does ls belong to?
 
 ## YUM / DNF — High-Level Tools That Resolve Dependencies Automatically
 
-![High-level and low-level package tools in the Red Hat and Debian families](/diagrams/linux-master-1-w7-package-layers.svg)
+![High-level and low-level package tools in the Red Hat and Debian families](/diagrams/en/linux-master-1-w7-package-layers.svg)
 
 - **YUM** (Yellowdog Updater Modified): appeared to solve `rpm`'s **dependency hell**. Its successor is **DNF** (Dandified YUM).
 - The command set is nearly identical, so replacing `yum` with `dnf` works in most cases. From RHEL 8 on, the default is DNF, and `yum` is a symbolic link to dnf.

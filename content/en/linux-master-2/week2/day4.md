@@ -10,7 +10,7 @@
 
 ## The Six Stages of Booting
 
-![Six boot stages from firmware through GRUB2, kernel and initramfs to systemd](/diagrams/linux-master-2-w2-boot-sequence.svg)
+![Six boot stages from firmware through GRUB2, kernel and initramfs to systemd](/diagrams/en/linux-master-2-w2-boot-sequence.svg)
 
 ```text
  1. Power applied

@@ -10,7 +10,7 @@
 
 ## The Three Layers of LVM: PV → VG → LV
 
-![LVM layers from PV to VG to LV, and the two steps to grow a volume](/diagrams/linux-master-1-w5-lvm-layers.svg)
+![LVM layers from PV to VG to LV, and the two steps to grow a volume](/diagrams/en/linux-master-1-w5-lvm-layers.svg)
 
 With traditional partitions, once you fix the size, growing it is tricky. Even if the neighboring partition has spare room, you cannot borrow it unless it is physically adjacent. LVM breaks this rigidity by bundling physical disks into a single storage pool.
 

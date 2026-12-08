@@ -85,7 +85,7 @@ These 6 pairs take the form of asking "which of the two is it?" You only need to
 
 ## Exam-Day Strategy 1: Time Allocation
 
-![Week 14 map from the three subjects to the practical and flashcards, plus the two-pass exam order](/diagrams/linux-master-1-w14-week-map.svg)
+![Week 14 map from the three subjects to the practical and flashcards, plus the two-pass exam order](/diagrams/en/linux-master-1-w14-week-map.svg)
 
 - The primary written exam has a fixed number of questions per subject.
 - **Don't hang on questions you don't know** — spend no more than 1 minute on a question; star it and move on.

@@ -37,10 +37,10 @@ In the past, all possible device files were created statically in `/dev` in adva
 
 ## udev — Dynamic Device Management
 
-![From plugging a device to the /dev node via uevent and udev rules, plus block vs character](/diagrams/linux-master-1-w7-udev-flow.svg)
+![From plugging a device to the /dev node via uevent and udev rules, plus block vs character](/diagrams/en/linux-master-1-w7-udev-flow.svg)
 
 - `udev` (userspace /dev) is a user-space daemon that **automatically creates and removes device files under `/dev` when devices are plugged in or removed**.
-- The flow: the kernel detects new hardware → sends an event (uevent) → udev creates the device file according to rules + assigns the name, permissions, and symbolic links.
+- The flow: the kernel detects new hardware → sends an event (uevent) → udev creates the device file according to rules + assigns the name, permissions, and symbolic links. (On current kernels devtmpfs creates the node first and udev manages names, permissions and links; exams treat udev as the creator.)
 
 ```bash
 udevadm info /dev/sda          # query the udev properties of that device

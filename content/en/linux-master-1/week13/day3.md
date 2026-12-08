@@ -222,7 +222,7 @@ done < "$USERLIST"                              # File as input
 
 ## Practical Example 3: Log Parsing
 
-![Sort to group equal values, uniq -c to count them, sort -rn to order by count](/diagrams/linux-master-1-w13-frequency-pipeline.svg)
+![Sort to group equal values, uniq -c to count them, sort -rn to order by count](/diagrams/en/linux-master-1-w13-frequency-pipeline.svg)
 
 - This is the pattern of counting specific patterns in a log.
 - Combining with text processing tools is the key.

@@ -37,7 +37,7 @@
 
 ## The Three Types of Clusters
 
-![Structure of HPC, high availability and load balancing clusters](/diagrams/linux-master-2-w11-cluster-types.svg)
+![Structure of HPC, high availability and load balancing clusters](/diagrams/en/linux-master-2-w11-cluster-types.svg)
 
 | Type | Purpose | Keywords |
 |------|------|-------|

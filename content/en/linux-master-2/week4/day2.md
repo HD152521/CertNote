@@ -140,7 +140,7 @@ With umask 077:
 
 ### It Is "Masking," Not Subtracting
 
-![umask 033 clearing bits from the file base 666 to give 644](/diagrams/linux-master-2-w4-umask-mask.svg)
+![umask 033 clearing bits from the file base 666 to give 644](/diagrams/en/linux-master-2-w4-umask-mask.svg)
 
 "Subtract from the base value" works out for values like 022 and 077, but what actually happens is **the permissions turned on in umask are switched off in the base value**. Permissions that weren't there to begin with don't change when switched off. This difference shows up when **odd** digits are in the umask.
 

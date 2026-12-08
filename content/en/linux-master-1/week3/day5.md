@@ -10,7 +10,7 @@
 
 ## Day 1 Review: The Shell, Variables, and Initialization Files
 
-![Week 3 map: environment, data flow, job control and scripting](/diagrams/linux-master-1-w3-week-map.svg)
+![Week 3 map: environment, data flow, job control and scripting](/diagrams/en/linux-master-1-w3-week-map.svg)
 
 - The shell is the command interpreter between the kernel and the user.
 - Types split into the Bourne family (`sh` → `ksh` → `bash` → `zsh`) and the C family (`csh` → `tcsh`), and **bash is the standard Linux login shell**.

@@ -10,7 +10,7 @@
 
 ## Week 1 Revisited as a Flow
 
-![Week 1 map linking the boot flow, kernel, shell, file hierarchy and licenses](/diagrams/linux-master-1-w1-week-map.svg)
+![Week 1 map linking the boot flow, kernel, shell, file hierarchy and licenses](/diagrams/en/linux-master-1-w1-week-map.svg)
 
 The best way to understand Linux is to follow "what happens when you power on." Every concept from this week is inside this one storyline.
 

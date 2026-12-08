@@ -10,7 +10,7 @@
 
 ## shebang: Who Will Interpret This File
 
-![Executing a script uses a child shell, while source runs it in the current shell](/diagrams/linux-master-1-w3-exec-vs-source.svg)
+![Executing a script uses a child shell, while source runs it in the current shell](/diagrams/en/linux-master-1-w3-exec-vs-source.svg)
 
 If you do daily backups and log cleanup by hand every time, people get tired and make mistakes. A shell script is an interpreted program that the shell reads and executes one line at a time, with no separate compilation. This area is **the center of the Level 1 practical exam**.
 

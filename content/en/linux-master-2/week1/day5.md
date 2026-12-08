@@ -10,7 +10,7 @@
 
 ## Lineage Diagram
 
-![Week 1 map from Unix, GNU and MINIX to the Linux kernel and distribution families](/diagrams/linux-master-2-w1-lineage-map.svg)
+![Week 1 map from Unix, GNU and MINIX to the Linux kernel and distribution families](/diagrams/en/linux-master-2-w1-lineage-map.svg)
 
 ```text
      1969  Unix           Ken Thompson · Dennis Ritchie (Bell Labs)

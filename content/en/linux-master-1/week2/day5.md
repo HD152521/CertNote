@@ -10,7 +10,7 @@
 
 ## Day 1 Recap: Files and Directories
 
-![Week 2 map of the command-line workflow: find, process, edit and pack](/diagrams/linux-master-1-w2-week-map.svg)
+![Week 2 map of the command-line workflow: find, process, edit and pack](/diagrams/en/linux-master-1-w2-week-map.svg)
 
 **The command-line mindset.** The essence of the command line is "connect small tools with pipes." Instead of one giant program handling everything, you assemble complex jobs by chaining simple tools like `find`, `grep`, `sort`, and `awk` with `|`. The commands you learned this week are all parts for this assembly.
 

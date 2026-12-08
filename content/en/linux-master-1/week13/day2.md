@@ -218,7 +218,7 @@ MaxAuthTries 3                   # Limit authentication attempts
 
 ## Starting and Checking Services: Always Apply After Configuring
 
-![Each service with its config file, syntax check and apply command](/diagrams/linux-master-1-w13-edit-check-apply.svg)
+![Each service with its config file, syntax check and apply command](/diagrams/en/linux-master-1-w13-edit-check-apply.svg)
 
 - Once you have edited a config file, restarting the service and checking its status comes as a set.
 - You need to know each service's daemon, port, and management command precisely.

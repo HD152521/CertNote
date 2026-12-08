@@ -10,7 +10,7 @@
 
 ## Exam Strategy in One Line
 
-![Week 12 map pairing commands that act now with settings that persist](/diagrams/linux-master-1-w12-week-map.svg)
+![Week 12 map pairing commands that act now with settings that persist](/diagrams/en/linux-master-1-w12-week-map.svg)
 
 - **Octal permissions**: rwx=7, rw-=6, r-x=5, r--=4 - you should be able to convert instantly, as in `chmod 755`=rwxr-xr-x.
 - **Recursion is uppercase -R** (chmod/chown), while grep recursion is `-r`.

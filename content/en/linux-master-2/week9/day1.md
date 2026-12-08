@@ -79,7 +79,7 @@ Many questions do not ask for the layer name directly but **give a description a
 
 ## Encapsulation — Headers Are Added on the Way Down
 
-![Encapsulation adding headers layer by layer](/diagrams/linux-master-2-w9-encapsulation.svg)
+![Encapsulation adding headers layer by layer](/diagrams/en/linux-master-2-w9-encapsulation.svg)
 
 On the sending side, data goes **from the upper layers down to the lower layers**, and each layer adds one **header**. The receiving side goes back up and strips them off one by one.
 

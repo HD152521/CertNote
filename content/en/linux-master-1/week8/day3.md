@@ -155,7 +155,7 @@ telnet 192.168.1.50 80          # old-fashioned but still widely used
 
 ## Try It Yourself — A Diagnostic Flow by Symptom
 
-![Check loopback, gateway, external IP, domain, then local ports; the first failing step locates the fault](/diagrams/linux-master-1-w8-ping-ladder.svg)
+![Check loopback, gateway, external IP, domain, then local ports; the first failing step locates the fault](/diagrams/en/linux-master-1-w8-ping-ladder.svg)
 
 ```bash
 # Flow: from near to far, from low layers to high layers

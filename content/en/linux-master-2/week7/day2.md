@@ -264,7 +264,7 @@ tar -ztvf backup.tar.gz                # only see what is inside, without extrac
 
 ## Installing from Source
 
-![Source install steps and the typical failure at each step](/diagrams/linux-master-2-w7-source-install.svg)
+![Source install steps and the typical failure at each step](/diagrams/en/linux-master-2-w7-source-install.svg)
 
 When there is no package or you need to choose the options yourself, you compile the source.
 

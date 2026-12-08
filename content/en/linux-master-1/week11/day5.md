@@ -82,7 +82,7 @@
 
 ## Key Comparisons That Are Easy to Mix Up, at a Glance
 
-![Week 11 map: sharing with Samba and NFS, and defense layers from firewall to logs and IDS](/diagrams/linux-master-1-w11-week-map.svg)
+![Week 11 map: sharing with Samba and NFS, and defense layers from firewall to logs and IDS](/diagrams/en/linux-master-1-w11-week-map.svg)
 
 | Confusion | Correct answer |
 |--------|------|

@@ -114,7 +114,7 @@ An ext-family file system uses a partition roughly as four regions.
 
 ### Hard Links and Symbolic Links
 
-![A hard link shares the inode while a symbolic link has its own inode holding a path](/diagrams/linux-master-2-w2-inode-links.svg)
+![A hard link shares the inode while a symbolic link has its own inode holding a path](/diagrams/en/linux-master-2-w2-inode-links.svg)
 
 Once you know the structure "the name is in the directory, everything else in the inode," you don't need to memorize the difference between the two links.
 

@@ -99,7 +99,7 @@ ls -a /etc/skel
 
 ## Reading Order
 
-![Startup file order for login and non-login shells](/diagrams/linux-master-2-w5-startup-files.svg)
+![Startup file order for login and non-login shells](/diagrams/en/linux-master-2-w5-startup-files.svg)
 
 ### Login Shell
 

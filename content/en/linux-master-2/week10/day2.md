@@ -75,7 +75,7 @@
 
 ### How a Lookup Actually Flows
 
-![A caching server querying root, TLD and authoritative servers in turn](/diagrams/linux-master-2-w10-dns-query.svg)
+![A caching server querying root, TLD and authoritative servers in turn](/diagrams/en/linux-master-2-w10-dns-query.svg)
 
 This is what a caching server does when `www.example.com` is asked for the first time.
 

@@ -143,7 +143,7 @@ setsebool -P httpd_can_network_connect on    # -P = permanent
 
 ## rsyslog: Classifying Logs by facility.priority
 
-![facility.priority records that level and above, = records only that level, none excludes the facility](/diagrams/linux-master-1-w13-syslog-priority.svg)
+![facility.priority records that level and above, = records only that level, none excludes the facility](/diagrams/en/linux-master-1-w13-syslog-priority.svg)
 
 - `/etc/rsyslog.conf` (or `/etc/rsyslog.d/*.conf`) distributes logs.
 - The format is `facility.priority  destination`.

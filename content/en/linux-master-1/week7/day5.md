@@ -10,7 +10,7 @@
 
 ## Backup — tar·dump·restore·rsync·dd·cpio
 
-![Week 7 map: low and high level tool pairs and the levels backup tools work on](/diagrams/linux-master-1-w7-week-map.svg)
+![Week 7 map: low and high level tool pairs and the levels backup tools work on](/diagrams/en/linux-master-1-w7-week-map.svg)
 
 - Backup means making copies to guard against data loss.
 - **Each tool has a different operating layer and purpose** — this layer is the criterion for choosing a tool.

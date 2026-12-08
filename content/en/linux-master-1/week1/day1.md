@@ -28,7 +28,7 @@ The Level 1 exam doesn't test command memorization; it asks "why does this comma
 
 ## Kernel Mode and User Mode — The Protection Boundary
 
-![User-mode programs reach hardware by crossing into kernel mode through a system call](/diagrams/linux-master-1-w1-syscall-boundary.svg)
+![User-mode programs reach hardware by crossing into kernel mode through a system call](/diagrams/en/linux-master-1-w1-syscall-boundary.svg)
 
 - The **kernel** is the core code that sits closest to the hardware and holds final authority over all resources.
 - If every program touched the hardware directly, a single malicious or buggy program could wipe the disk or corrupt another program's memory → modern CPUs provide **privilege levels** at the hardware level.

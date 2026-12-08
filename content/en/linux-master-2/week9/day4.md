@@ -213,7 +213,7 @@ rtt min/avg/max/mdev = 0.398/0.421/0.455/0.021 ms
 
 ### Where Did It Break — Start from the Nearest
 
-![Finding the broken point with ping, from near to far](/diagrams/linux-master-2-w9-ping-ladder.svg)
+![Finding the broken point with ping, from near to far](/diagrams/en/linux-master-2-w9-ping-ladder.svg)
 
 | Step | Check | Where to suspect if it fails |
 |-----|------|----------------|

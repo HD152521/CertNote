@@ -10,7 +10,7 @@
 
 ## netfilter and iptables: The Structure of Tables and Chains
 
-![Packets for this host use INPUT, forwarded ones FORWARD, local ones OUTPUT; rules match top to bottom, otherwise the policy applies](/diagrams/linux-master-1-w11-iptables-chains.svg)
+![Packets for this host use INPUT, forwarded ones FORWARD, local ones OUTPUT; rules match top to bottom, otherwise the policy applies](/diagrams/en/linux-master-1-w11-iptables-chains.svg)
 
 - iptables controls the kernel's netfilter to inspect and process packets.
 - The structure has three layers: **table → chain → rule**.

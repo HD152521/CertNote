@@ -117,7 +117,7 @@ The number of inodes is fixed when a filesystem is created. Even if disk capacit
 
 ## Hard Link vs. Symbolic Link — The Key Comparison
 
-![A hard link shares the inode, while a symbolic link has its own inode holding a path](/diagrams/linux-master-1-w1-hard-vs-soft-link.svg)
+![A hard link shares the inode, while a symbolic link has its own inode holding a path](/diagrams/en/linux-master-1-w1-hard-vs-soft-link.svg)
 
 This is a key topic in scope for the Level 1 exam.
 

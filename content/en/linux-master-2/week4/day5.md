@@ -148,7 +148,7 @@ Start from `rw-r--r--` (644) and apply them in order.
 
 ## What Can This Person Do
 
-![Week 4 map: how to decide permissions and the commands of the week](/diagrams/linux-master-2-w4-week-map.svg)
+![Week 4 map: how to decide permissions and the commands of the week](/diagrams/en/linux-master-2-w4-week-map.svg)
 
 The key to permission questions is sorting out "who gets which slot." `alice` and `bob` are in the `dev` group, and `carol` is not.
 

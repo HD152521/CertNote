@@ -1,26 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="w6-week-map-t w6-week-map-d">
-<title id="w6-week-map-t">Week 6 map: start, control, schedule</title>
-<desc id="w6-week-map-d">systemd as PID 1 starts services, processes are observed and signalled, and cron or at start work on schedule.</desc>
-<defs><marker id="w6-week-map-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#768390"/></marker></defs>
-<style>.card{fill:#22272e;stroke:#373e47}.b{fill:#2d333b;stroke-width:1.4;rx:7px}text{text-anchor:middle}.t{fill:#adbac7;font:600 13.5px system-ui,-apple-system,"Segoe UI",sans-serif}.m{fill:#909dab;font:400 12px system-ui,-apple-system,"Segoe UI",sans-serif}.c{fill:#adbac7;font:500 12px ui-monospace,Consolas,monospace}.l{stroke:#545d68;stroke-width:1.4;fill:none}.a{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#w6-week-map-m)}</style>
-<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
-<rect class="b" x="280" y="20" width="200" height="56" stroke="#6cb6ff"/>
-<text class="t" x="380" y="44">PID 1: systemd  (D3)</text>
-<text class="c" x="380" y="62">systemctl journalctl</text>
-<rect class="b" x="20" y="110" width="220" height="70" stroke="#8ddb8c"/>
-<text class="t" x="130" y="132">services / daemons</text>
-<text class="c" x="130" y="150">D2  sshd httpd crond</text>
-<text class="c" x="130" y="168">D3  unit, target</text>
-<rect class="b" x="280" y="110" width="200" height="70" stroke="#dcbdfb"/>
-<text class="t" x="380" y="132">process life  (D2)</text>
-<text class="c" x="380" y="150">fork exec exit wait</text>
-<text class="m" x="380" y="168">zombie / orphan</text>
-<rect class="b" x="520" y="110" width="220" height="70" stroke="#f0a35e"/>
-<text class="t" x="630" y="132">scheduled work  (D4)</text>
-<text class="c" x="630" y="150">cron: repeat</text>
-<text class="c" x="630" y="168">at / batch: once</text>
-<path class="a" d="M380 76 L130 108"/>
-<path class="a" d="M380 76 L380 108"/>
-<path class="a" d="M380 76 L630 108"/>
-<text class="t" x="380" y="206">observe and control any of them (D1):  ps  top  pstree  kill 15 then 9  nice</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">6주차 지도: 프로세스, 부팅, 예약</title><desc id="d">프로세스 관찰과 시그널, fork exec 와 좀비 고아, systemd 서비스, cron 과 at 예약을 차례로 정리한다.</desc>
+<rect x="1" y="1" width="758" height="268" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">6주차 여정: 지켜보고, 태어나고, 켜지고, 예약한다</text><path d="M60 108H700" fill="none" stroke="#444c56" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 108H700" fill="none" stroke="#768390" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 10"/><path d="M730 108L710.7 97.5L710.7 118.5z" fill="#57ab5a"/><circle cx="104" cy="108" r="42" fill="#22272e" stroke="#539bf5" stroke-width="4"/><circle cx="99" cy="103" r="16" fill="none" stroke="#539bf5" stroke-width="4"/><path d="M111 115l13 13" fill="none" stroke="#539bf5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="180" fill="#539bf5" font-size="14" font-weight="700" text-anchor="middle">D1 지켜보고 다루기</text><text x="104" y="206" fill="#cdd9e5" font-size="12.5" text-anchor="middle">ps · top · pstree</text><text x="104" y="227" fill="#cdd9e5" font-size="12.5" text-anchor="middle">kill 15 먼저, 안 되면 9</text><text x="104" y="248" fill="#909dab" font-size="12" text-anchor="middle">nice 로 양보 정도 조절</text><circle cx="288" cy="108" r="42" fill="#22272e" stroke="#57ab5a" stroke-width="4"/><circle cx="288" cy="90" r="9" fill="#57ab5a"/><path d="M288 99v10M270 118v-9h36v9" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="270" cy="127" r="9" fill="#57ab5a"/><circle cx="306" cy="127" r="9" fill="none" stroke="#57ab5a" stroke-width="3"/><text x="288" y="180" fill="#57ab5a" font-size="14" font-weight="700" text-anchor="middle">D2 태어나고 죽기</text><text x="288" y="206" fill="#cdd9e5" font-size="12.5" text-anchor="middle">fork → exec</text><text x="288" y="227" fill="#cdd9e5" font-size="12.5" text-anchor="middle">좀비 · 고아</text><text x="288" y="248" fill="#909dab" font-size="12" text-anchor="middle">데몬: sshd httpd crond</text><circle cx="472" cy="108" r="42" fill="#22272e" stroke="#b083f0" stroke-width="4"/><g transform="translate(472 108) scale(1.15)"><circle r="16" fill="none" stroke="#b083f0" stroke-width="7" stroke-dasharray="6.3 6.26"/><circle cx="0" cy="0" r="13" fill="#2d333b" stroke="#b083f0" stroke-width="3"/><circle cx="0" cy="0" r="4" fill="#b083f0"/></g><text x="472" y="180" fill="#b083f0" font-size="14" font-weight="700" text-anchor="middle">D3 부팅과 서비스</text><text x="472" y="206" fill="#cdd9e5" font-size="12.5" text-anchor="middle">PID 1 systemd</text><text x="472" y="227" fill="#cdd9e5" font-size="12.5" text-anchor="middle">unit · target</text><text x="472" y="248" fill="#909dab" font-size="12" text-anchor="middle">systemctl · journalctl</text><circle cx="656" cy="108" r="42" fill="#22272e" stroke="#e0823d" stroke-width="4"/><g transform="translate(656 108) scale(1.1)"><circle cx="0" cy="0" r="22" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><path d="M0 -13v13l10 6" fill="none" stroke="#e0823d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><text x="656" y="180" fill="#e0823d" font-size="14" font-weight="700" text-anchor="middle">D4 일 예약하기</text><text x="656" y="206" fill="#cdd9e5" font-size="12.5" text-anchor="middle">cron: 반복</text><text x="656" y="227" fill="#cdd9e5" font-size="12.5" text-anchor="middle">at · batch: 한 번</text><text x="656" y="248" fill="#909dab" font-size="12" text-anchor="middle">분 시 일 월 요일</text>
 </svg>

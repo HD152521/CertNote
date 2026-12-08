@@ -10,7 +10,7 @@
 
 ## Key Points Diagram
 
-![Week 6 map of vi, processes, signals and scheduling](/diagrams/linux-master-2-w6-week-map.svg)
+![Week 6 map of vi, processes, signals and scheduling](/diagrams/en/linux-master-2-w6-week-map.svg)
 
 ```text
    Editors

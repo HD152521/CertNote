@@ -40,7 +40,7 @@ ls -l /dev/sda /dev/tty0 /dev/null
 ![장치 연결에서 uevent, udev 규칙, /dev 장치 파일 생성까지와 b, c 장치 비교](/diagrams/linux-master-1-w7-udev-flow.svg)
 
 - `udev`(userspace /dev)는 **장치가 꽂히거나 빠질 때 `/dev` 아래 장치 파일을 자동으로 만들고 지우는** 사용자 공간 데몬이다.
-- 흐름: 커널이 새 하드웨어를 감지 → 이벤트(uevent) 발송 → udev가 규칙에 따라 장치 파일 생성 + 이름·권한·심볼릭 링크 부여.
+- 흐름: 커널이 새 하드웨어를 감지 → 이벤트(uevent) 발송 → udev가 규칙에 따라 장치 파일 생성 + 이름·권한·심볼릭 링크 부여. (요즘 커널에서는 장치 노드 자체를 devtmpfs가 먼저 만들고 udev가 이름·권한·링크를 관리한다. 시험에서는 udev가 만든다고 본다.)
 
 ```bash
 udevadm info /dev/sda          # 그 장치의 udev 속성 조회

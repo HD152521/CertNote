@@ -10,7 +10,7 @@
 
 ## The Layer Model — Devices, Protocols, and Tools in One Table
 
-![Week 8 map: address unit, device, protocol and diagnostic tool for each layer](/diagrams/linux-master-1-w8-week-map.svg)
+![Week 8 map: address unit, device, protocol and diagnostic tool for each layer](/diagrams/en/linux-master-1-w8-week-map.svg)
 
 | Layer | Address/unit | Device | Protocols | Diagnostic tools |
 |------|-----------|------|----------|-----------|

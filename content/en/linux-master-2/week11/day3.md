@@ -122,7 +122,7 @@ Separate the names that get mixed into the choices into two boxes.
 
 ## Cloud Computing
 
-![Who manages each layer in IaaS, PaaS and SaaS](/diagrams/linux-master-2-w11-cloud-models.svg)
+![Who manages each layer in IaaS, PaaS and SaaS](/diagrams/en/linux-master-2-w11-cloud-models.svg)
 
 | Model | What it provides | Example |
 |------|-----------|-----|

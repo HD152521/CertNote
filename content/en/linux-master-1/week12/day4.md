@@ -38,7 +38,7 @@ A **lower nice value means higher priority** (-20 is the highest, +19 the lowest
 
 ## Job Control: Foreground / Background / jobs
 
-![Job states: Ctrl+Z stops a job, bg resumes it in the background and fg brings it to the foreground](/diagrams/linux-master-1-w12-job-states.svg)
+![Job states: Ctrl+Z stops a job, bg resumes it in the background and fg brings it to the foreground](/diagrams/en/linux-master-1-w12-job-states.svg)
 
 - Switching jobs that are running in the shell is job control.
 

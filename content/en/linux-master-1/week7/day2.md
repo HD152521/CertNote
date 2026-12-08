@@ -119,7 +119,7 @@ A dynamic library usually consists of an actual file of the form `libNAME.so.X.Y
 
 ## ldd · ldconfig · /etc/ld.so.conf — Handling the Dynamic Linker
 
-![The dynamic linker loading .so files through the cache that ldconfig builds](/diagrams/linux-master-1-w7-dynamic-linker.svg)
+![The dynamic linker loading .so files through the cache that ldconfig builds](/diagrams/en/linux-master-1-w7-dynamic-linker.svg)
 
 - Since dynamic libraries are "loaded at run time", management tools need to answer two questions.
   - **Which `.so` files does an executable need?** → `ldd`

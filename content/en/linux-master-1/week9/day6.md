@@ -223,7 +223,7 @@ mysql -u root -p < /backup/all.sql               # An --all-databases dump goes 
 
 ## Logs and Troubleshooting
 
-![A remote connection passes daemon, firewall 3306 and bind-address, then the user@host account and grants; failures show as Can't connect or Access denied](/diagrams/linux-master-1-w9-remote-db-gates.svg)
+![A remote connection passes daemon, firewall 3306 and bind-address, then the user@host account and grants; failures show as Can't connect or Access denied](/diagrams/en/linux-master-1-w9-remote-db-gates.svg)
 
 - When the DB does not come up or you cannot connect, look at the **error log first**.
 - Paths differ by distribution and package, so it is more reliable to **check the setting value directly**.

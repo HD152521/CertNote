@@ -108,7 +108,7 @@ A mask octet value is the result of filling that many 1s from the left. 128 = on
 
 ## Subnet Calculation — Host Count, Network Address, Broadcast
 
-![192.168.1.0/24 split into four /26 blocks: first address is the network, last is broadcast, and 192.168.1.100 falls in the 64 block](/diagrams/linux-master-1-w8-subnet-26-blocks.svg)
+![192.168.1.0/24 split into four /26 blocks: first address is the network, last is broadcast, and 192.168.1.100 falls in the 64 block](/diagrams/en/linux-master-1-w8-subnet-26-blocks.svg)
 
 - This is the heart of the practical exam. Learn the hand calculation by breaking it into steps.
 

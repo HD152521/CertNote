@@ -61,7 +61,7 @@ echo "Today is $(date +%F)"   # same as above
 
 ## Shell Variables vs Environment Variables
 
-![Only exported variables are copied to a child process](/diagrams/linux-master-2-w5-var-inheritance.svg)
+![Only exported variables are copied to a child process](/diagrams/en/linux-master-2-w5-var-inheritance.svg)
 
 ```text
    Current shell

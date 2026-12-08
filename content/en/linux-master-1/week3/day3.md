@@ -83,7 +83,7 @@ If you set `HISTCONTROL=ignorespace`, **commands that begin with a space are not
 
 ## Job Control: Foreground, Background, and Jobs
 
-![Foreground, stopped and background job states connected by Ctrl-Z, bg and fg](/diagrams/linux-master-1-w3-job-states.svg)
+![Foreground, stopped and background job states connected by Ctrl-Z, bg and fg](/diagrams/en/linux-master-1-w3-job-states.svg)
 
 - When you run a command, by default it runs in the **foreground** — the shell does not accept further input until it finishes.
 - Long-running tasks can be sent to the **background** so you can keep using the shell.

@@ -10,7 +10,7 @@
 
 ## Services and Ports Roundup — Memorize on One Table
 
-![Week 10 map: structure and ports of mail, file transfer, remote shell and remote GUI](/diagrams/linux-master-1-w10-week-map.svg)
+![Week 10 map: structure and ports of mail, file transfer, remote shell and remote GUI](/diagrams/en/linux-master-1-w10-week-map.svg)
 
 | Service | Port | Encrypted port | Role |
 |--------|------|-------------|------|

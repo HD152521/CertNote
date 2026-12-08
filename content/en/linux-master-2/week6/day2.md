@@ -49,7 +49,7 @@
 
 ## Substitution
 
-![Substitute command anatomy and the effect of % and g](/diagrams/linux-master-2-w6-vi-substitute.svg)
+![Substitute command anatomy and the effect of % and g](/diagrams/en/linux-master-2-w6-vi-substitute.svg)
 
 ```text
    :  %  s / Seoul / Busan / g

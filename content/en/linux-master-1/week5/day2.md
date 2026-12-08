@@ -137,7 +137,7 @@ umount /mnt/data
 
 ## /etc/fstab — The 6 Fields of Automatic Mounting at Boot
 
-![The six /etc/fstab fields with examples for a data filesystem, root and swap](/diagrams/linux-master-1-w5-fstab-fields.svg)
+![The six /etc/fstab fields with examples for a data filesystem, root and swap](/diagrams/en/linux-master-1-w5-fstab-fields.svg)
 
 - The `mount` command is **temporary**. It disappears after a reboot.
 - To reproduce mounts automatically at every boot, or in bulk with `mount -a`, you must register them in **`/etc/fstab`**.

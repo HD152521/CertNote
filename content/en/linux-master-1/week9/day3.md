@@ -95,7 +95,7 @@ Apache starts with root privileges and opens port 80 (only root can bind ports b
 
 ## Virtual Hosts — Multiple Sites on One Server
 
-![Requests to the same IP and port are routed by matching the Host header against ServerName](/diagrams/linux-master-1-w9-name-vhost.svg)
+![Requests to the same IP and port are routed by matching the Host header against ServerName](/diagrams/en/linux-master-1-w9-name-vhost.svg)
 
 - To serve `site-a.com` and `site-b.com` at the same time from a single physical server, use **virtual hosts**. There are two methods.
 

@@ -37,7 +37,7 @@ systemctl enable rpcbind nfs-server
 
 ## /etc/exports: What to Export, and to Whom
 
-![A space before the parenthesis gives the host default read-only and opens rw to every host](/diagrams/linux-master-1-w11-exports-space.svg)
+![A space before the parenthesis gives the host default read-only and opens rw to every host](/diagrams/en/linux-master-1-w11-exports-space.svg)
 
 - The heart of the server-side NFS configuration is a single file, **`/etc/exports`**.
 - On each line, you define "which directory is exported, to which clients, and with what permissions".

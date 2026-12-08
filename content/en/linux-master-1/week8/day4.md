@@ -10,7 +10,7 @@
 
 ## Network Devices by OSI Layer — The Layer Determines the Capability
 
-![A router separates broadcast domains; a hub shares one collision domain while a switch gives each port its own](/diagrams/linux-master-1-w8-domains.svg)
+![A router separates broadcast domains; a hub shares one collision domain while a switch gives each port its own](/diagrams/en/linux-master-1-w8-domains.svg)
 
 | Device | Operating layer | Core function | Limits / characteristics |
 |------|-----------|-----------|-----------|
