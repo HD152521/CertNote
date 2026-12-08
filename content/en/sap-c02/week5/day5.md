@@ -8,12 +8,12 @@ Today isn't repetition. Compress each concept's decision tree, mathematically or
 
 Revisit DR strategy numbers. Understanding "why this number" matters beyond memorization.
 
-| Strategy | RTO | RPO | Cost Ratio | Key Mechanism |
+| Strategy | RTO | RPO | Cost (relative) | Key Mechanism |
 |------|-----|-----|---------|-------------|
-| Backup & Restore | Hours to days | Backup interval | ~5% | S3 snapshots, EC2+RDS provisioning on restore |
-| Pilot Light | 30 min to 2 hours | Minutes | ~15-25% | DB replication always on, app servers wait in AMI |
-| Warm Standby | Minutes to 30 min | Minutes | ~30-50% | Scaled-down full stack always running |
-| Active-Active | ~0 | ~0 | ~100%+ | Both regions serve simultaneously |
+| Backup & Restore | Hours | Backup interval | $ | S3 snapshots, EC2+RDS provisioning on restore |
+| Pilot Light | Tens of minutes | Minutes | $$ | DB replication always on, app servers wait in AMI |
+| Warm Standby | Minutes | Minutes | $$$ | Scaled-down full stack always running |
+| Active-Active | ~0 | ~0 | $$$$ | Both regions serve simultaneously |
 
 ### Aurora Global Database Mathematics
 
@@ -22,19 +22,21 @@ Aurora Global Database positions between Pilot Light and Warm Standby as DR tool
 **RPO**: Aurora Global uses **async replication**, Replication Lag typically **<1 second**. Thus RPO ~1 second. Large write storms (e.g., batch inserts millions) can increase Lag to seconds/tens of seconds.
 
 **RTO**: Managed Planned Failover vs Unplanned Failover differences exist.
-- **Managed Planned Failover** (planned switch): Aurora fully syncs Secondary with Primary before promotion. RTO typically under 30 seconds on supported versions. Zero data loss.
-- **Unplanned Failover** (Primary region failure): Manual Secondary promotion needed. `promote-read-replica-db-cluster` API or console. RTO typically a few minutes (DB promotion) + app reconnection.
+- **Managed Planned Failover** (planned switch; now officially called switchover): Aurora fully syncs Secondary with Primary before promotion. RTO typically under 30 seconds on supported versions. Zero data loss.
+- **Unplanned Failover** (Primary region failure): Promote a Secondary with managed failover: `failover-global-cluster --allow-data-loss` or the console (Failover (allow data loss)). Only when managed failover is unavailable (e.g. incompatible engine versions) is the manual route used: detach the Secondary from the global cluster and promote it as a standalone cluster. RTO typically a few minutes (DB promotion) + app reconnection.
 
 ```bash
-# Aurora Global Unplanned Failover: promote Secondary to new Primary
-aws rds promote-read-replica-db-cluster \
-  --db-cluster-identifier secondary-cluster-ap-northeast-2 \
+# Aurora Global Unplanned Failover: promote Secondary to new Primary (allow data loss)
+aws rds failover-global-cluster \
+  --global-cluster-identifier my-global-db \
+  --target-db-cluster-identifier arn:aws:rds:ap-northeast-2:111122223333:cluster:secondary-cluster-ap-northeast-2 \
+  --allow-data-loss \
   --region ap-northeast-2
 
 # After promotion, change app connection string to Secondary cluster endpoint
 ```
 
-**Replication Lag Monitoring**: Use `AuroraGlobalDBReplicationLag` CloudWatch metric as DR decision basis. Can condition R53 ARC Safety Rule: "Lag > 5 seconds, forbid failover."
+**Replication Lag Monitoring**: Use `AuroraGlobalDBReplicationLag` CloudWatch metric as DR decision basis. ARC safety rules cannot use CloudWatch metrics as conditions; they act only on routing control states. An operator or automation judges the lag from the metric (alarm) and then acts on a gating routing control accordingly.
 
 > 💡 **Related Theory**: Aurora Global Database async replication based on **WAL (Write-Ahead Logging)**. Aurora compatible PostgreSQL streams WAL segments to Secondary region. Streaming occurs directly at Aurora Storage Layer so overhead lower and Lag shorter than DB engine-level replication (MySQL binlog-based). Aurora Global Database's <1 second Lag superior to general RDS Cross-Region Read Replica (seconds/tens of seconds).
 
@@ -47,8 +49,8 @@ R53 ARC SafetyRule Example:
 MUST_EXIST: After switch, minimum 1 cell must stay ACTIVE
            → prevent complete traffic blackout
 
-ASSERTION: Allow switch only when Aurora Lag < 3 seconds
-          → control data loss threshold
+GATING:    Allow changes to target routing controls only while the gating routing control is ON
+          → keep it OFF normally to block accidental or automated switches
 ```
 
 SafetyRule two types: **Gating Control** + **Assertion Control**:
@@ -91,7 +93,7 @@ Selection Algorithm:
 
 Small traffic makes AGA $18 fixed cost burden, but static IP + packet-level switch requirement leaves no choice.
 
-> 🔍 **Deeper Dive**: CloudFront + AGA combo pattern. When both static IP (AGA Anycast) + HTTP caching (CloudFront) needed, place AGA frontend forwarding to CloudFront Origin. Whitelist AGA IP at corporate firewall, CloudFront handles WAF/caching/Lambda@Edge. Hybrid SaaS pattern needing both "static IP enterprise customers + public CDN."
+> 🔍 **Deeper Dive**: CloudFront + AGA combo pattern. When both static IP (AGA Anycast) + HTTP caching (CloudFront) needed, note that AGA endpoints are only ALB, NLB, EC2 and Elastic IP, so CloudFront cannot sit behind AGA as an endpoint. Split the entry points instead: static-IP and non-HTTP traffic through AGA (ALB/NLB endpoints), cacheable HTTP through CloudFront.
 
 ## Route 53 Health Check Comprehensive Summary
 
@@ -182,7 +184,7 @@ Route users to correct region?
 Endpoint acceleration needed additionally?
   HTTP + cache + WAF → CloudFront
   UDP / static IP / DNS-bypass failover → AGA
-  Both → AGA frontend + CloudFront backend
+  Both → split entry points (static IP/non-HTTP via AGA, cacheable HTTP via CloudFront)
 
 Failover within region?
   HTTP error-based instant retry → CloudFront Origin Failover

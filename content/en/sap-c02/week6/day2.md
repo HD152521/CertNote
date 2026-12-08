@@ -140,10 +140,9 @@ Typical Lag: under a few seconds
 Lag during a write storm: tens of seconds to several minutes
 ```
 
-Replication Status of each server in the MGN console:
-- **Not Started**: Agent not installed
+Data replication state of each MGN server (API `dataReplicationState`): STOPPED, INITIATING, INITIAL_SYNC, BACKLOG, CREATING_SNAPSHOT, CONTINUOUS, PAUSED, RESCAN, STALLED, DISCONNECTED, and others. The ones that appear most often on the exam:
 - **Initial Sync**: Initial sync in progress
-- **Healthy**: Continuous replication normal (Lag within normal range)
+- **Continuous**: Continuous replication normal (Lag within normal range)
 - **Stalled**: Replication lag has worsened (network problem, Replication Server issue)
 - **Disconnected**: Agent connection lost
 

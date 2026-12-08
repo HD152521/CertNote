@@ -142,15 +142,16 @@ It is important to note that resource-based policies are evaluated from two dire
 The IAM evaluation order is the thing most frequently tested and most frequently gotten wrong. AWS defines it explicitly in the [official documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html).
 
 ```
-1. SCP (Service Control Policy) — enforced by Organizations. If denied, immediately denied.
+0. Explicit Deny check — look for a Deny in every policy (SCP, RCP, resource, identity, boundary, session) first. Any one means an immediate Deny.
+1. SCP (Service Control Policy) — enforced by Organizations. No Allow means Deny (not applied to the management account).
 2. Resource-based policy — S3 bucket policies, etc. OR within the same account, AND cross-account.
 3. Identity-based policy — the User/Group/Role's attached policies.
-4. Permission boundary — the cap set on the Role/User. If denied, immediately denied.
-5. Session policy — the scope narrowed inline at AssumeRole time. If denied, immediately denied.
-6. Explicit Deny — a Deny at any stage makes the final result Deny.
+4. Permission boundary — the cap set on the Role/User. If it does not allow the action, Deny.
+5. Session policy — the scope narrowed inline at AssumeRole time. If it does not allow the action, Deny.
+(If the organization uses RCPs, they are evaluated alongside SCPs as a resource-side cap. In the same account, a resource policy that names the user or session directly can bypass the implicit deny of a boundary or session policy.)
 ```
 
-The key points are that an Explicit Deny beats every Allow, and that SCPs and Permission Boundaries **set upper limits** (they only subtract, never grant permissions). The most common mistake made by organizations introducing SCPs for the first time is the misconception that "we wrote an Allow in the SCP, so permission is granted". SCPs only block.
+The key points are that an Explicit Deny beats every Allow, and that SCPs and Permission Boundaries **set upper limits** (they never grant permissions; the action must be allowed inside the limit to pass). The most common mistake made by organizations introducing SCPs for the first time is the misconception that "we wrote an Allow in the SCP, so permission is granted". SCPs grant nothing; they only limit what can be allowed.
 
 ## Wrapping Up
 

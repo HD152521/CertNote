@@ -5,7 +5,7 @@
 - 암호화는 **저장 중(at-rest, KMS)** 과 **전송 중(in-transit, TLS·노드 간)** 두 축이며, 규제 시나리오는 거의 항상 둘 다 요구한다.
 - 학습 작업에서 외울 세 지점: `OutputDataConfig.KmsKeyId`(아티팩트) · `ResourceConfig.VolumeKmsKeyId`(볼륨) · `EnableInterContainerTrafficEncryption`(노드 간).
 - **고객 관리형 키(CMK)** 는 키 정책으로 접근을 통제하고 CloudTrail로 감사·비활성화까지 가능해 규제 환경의 기본값이다.
-- KMS 접근은 **IAM 정책 + 키 정책** 두 문을 모두 통과해야 한다. "S3 권한은 줬는데 Access Denied"는 대부분 `kms:Decrypt` 누락이다.
+- KMS 접근은 **키 정책이 기본 문**이다. 기본 키 정책(계정 루트 위임)이면 IAM 정책까지 함께 허용돼야 하고, 키 정책이 역할을 직접 허용하면 IAM 정책 없이도 통과한다(교차 계정은 양쪽 필요). "S3 권한은 줬는데 Access Denied"는 대부분 `kms:Decrypt` 누락이다.
 - 자격증명은 코드 밖으로 — 자동 회전이 필요하면 **Secrets Manager**, 단순 설정값·토큰이면 **Parameter Store(SecureString)**.
 
 ## 두 가지 암호화 — 저장 중 vs 전송 중
@@ -100,7 +100,7 @@ KMS는 큰 데이터를 직접 암호화하지 않는다(**봉투 암호화**). 
                                                  KMS 키
    문 A: IAM 정책 ── 실행 역할에 kms:Decrypt 가 붙어 있는가?
    문 B: 키  정책 ── 이 키가 그 역할(또는 그 계정)을 허용하는가?
-   → 둘 다 통과해야 성공. 하나라도 막히면 AccessDeniedException (KMS가 거부한 것)
+   → 기본 키 정책(루트 위임)이면 둘 다 통과해야 성공(키 정책이 역할을 직접 허용하면 문 B만으로도 가능). 막히면 AccessDeniedException (KMS가 거부한 것)
 ```
 
 문 A — 실행 역할의 IAM 정책:
@@ -144,7 +144,7 @@ kms = boto3.client("kms")
 print(kms.describe_key(KeyId="alias/ml-artifacts")["KeyMetadata"]["KeyState"])  # Enabled / Disabled
 ```
 
-KMS 접근은 "양쪽 문"을 통과해야 한다 — IAM 정책(역할에 kms 액션 허용)과 키 정책(키가 그 역할을 허용). 둘 중 하나만 있으면 거부된다. S3 권한은 멀쩡한데 암호화 데이터 읽기가 실패하면 거의 항상 KMS 권한 문제다. 시험에서 "S3는 줬는데 왜 안 되나"의 정답이 `kms:Decrypt` 누락인 경우가 많다.
+KMS 접근은 "양쪽 문"을 통과해야 한다 — IAM 정책(역할에 kms 액션 허용)과 키 정책(키가 그 역할을 허용). 기본 키 정책(루트 위임)에서는 둘 중 하나만 있으면 거부되고, 키 정책이 역할을 직접 허용하면 그것만으로 통과한다. S3 권한은 멀쩡한데 암호화 데이터 읽기가 실패하면 거의 항상 KMS 권한 문제다. 시험에서 "S3는 줬는데 왜 안 되나"의 정답이 `kms:Decrypt` 누락인 경우가 많다.
 
 ## S3 데이터 보호
 

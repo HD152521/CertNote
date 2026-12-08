@@ -86,6 +86,8 @@ CodeStar Notifications internally receives EventBridge events and flows through 
 
 ## AWS Incident Manager - Emergency Response as Code
 
+> ⚠️ Since 2025-11-07, Incident Manager is closed to new customers (existing customers with it already enabled can keep using it). The exam-scope explanation below is kept as is.
+
 Beyond simple notification, a critical incident needs a system for **whom to call, whom to hand off to if there is no response, what to run automatically, and how to record the whole process.** AWS Systems Manager **Incident Manager** provides this as a managed service.
 
 | Component | Role | Analogy |

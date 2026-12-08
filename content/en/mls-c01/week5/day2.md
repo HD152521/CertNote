@@ -28,7 +28,7 @@ A **correlation coefficient** quantifies how much two variables change together.
 - **0**: no linear (or monotonic) relationship
 - **−1**: perfect negative relationship
 
-Pearson captures **linear** relationships only. For a strongly nonlinear curve such as a U shape, the Pearson r can be near 0 even though the variables are in fact strongly associated. In that case, rank-based Spearman is more useful.
+Pearson captures **linear** relationships only. For a strongly nonlinear curve such as a U shape, the Pearson r can be near 0 even though the variables are in fact strongly associated. Spearman also measures only monotonic relationships, so for a symmetric U shape it also tends to land near 0. In that case, check the shape with a scatter plot and use a variable transform (e.g., a squared term) or a measure that captures non-monotonic relationships (e.g., mutual information).
 
 ```
  Strong positive linear     Strong U shape (nonlinear)   Fake correlation created by one outlier
@@ -37,7 +37,7 @@ Pearson captures **linear** relationships only. For a strongly nonlinear curve s
         ·                       ·   ·                ····         pulls r upward
           ·                       ···                ····
   r ≈ +0.95 (Pearson OK)   r ≈ 0 (Pearson fails)    r is high but nothing real behind it
-                            → Spearman, scatter plot → must confirm with a scatter plot
+                            → scatter plot → must confirm with a scatter plot
 ```
 
 ```python
@@ -194,7 +194,7 @@ If you see a feature with an abnormally high correlation with the target (\|r\| 
 
 | Phrase in the question | Signal to read | Answer to pick |
 |---|---|---|
-| "It is U-shaped but the correlation coefficient is near 0" | Pearson sees only linear | Spearman + confirm with a scatter plot |
+| "It is U-shaped but the correlation coefficient is near 0" | Pearson sees only linear (Spearman sees only monotonic) | Confirm with a scatter plot + a nonlinear measure |
 | "Relationship between two continuous variables with many outliers" | Pearson is sensitive to outliers | Spearman (rank-based) |
 | "Is region related to churn?" | Categorical ↔ categorical | Chi-square test of independence / Cramér's V |
 | "VIF came out at 15" | Strong multicollinearity | Remove variables, PCA, or Ridge |

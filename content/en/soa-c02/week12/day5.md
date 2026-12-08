@@ -1,6 +1,6 @@
 # Day 5 - The D-Day Checklist: Operating the Exam, the Final System
 
-We have arrived at the end of 12 weeks. The job on the last day is not to cram in new knowledge but to **organize what you already have so it is easy to pull out and use**. The exam itself is also something to operate: a limited resource called time (180 minutes), a queuing strategy called flagging, and infrastructure called your physical condition. Just as a CloudOps operator handles a system, if you see the exam as a matter of resource allocation and risk management, you stay calm.
+We have arrived at the end of 12 weeks. The job on the last day is not to cram in new knowledge but to **organize what you already have so it is easy to pull out and use**. The exam itself is also something to operate: a limited resource called time (130 minutes), a queuing strategy called flagging, and infrastructure called your physical condition. Just as a CloudOps operator handles a system, if you see the exam as a matter of resource allocation and risk management, you stay calm.
 
 This post contains the checklist from D-7 to D-Day, the time allocation and question-solving strategies that actually work in the exam room, and 20 questions for a final condition check. The explanations are written in depth so that you can engrave "why is that the answer" one more time.
 
@@ -57,15 +57,15 @@ In operations, changes are made gradually, and the riskier the change, the earli
 
 ## 2. Exam-Taking Strategy: Allocating the Resource Called Time
 
-### Time Allocation (180 minutes)
+### Time Allocation (130 minutes)
 
 | Phase | Time | Task |
 |------|------|------|
-| 1st pass | About 100 min | Go through all 65 questions once: answer the ones you know immediately, flag and skip the ones where you get stuck |
-| Review | About 60 min | Re-examine the flagged questions (now without time pressure) |
-| Final check | About 20 min | Confirm zero blank answers + a final check |
+| 1st pass | About 80 min | Go through all 65 questions once: answer the ones you know immediately, flag and skip the ones where you get stuck |
+| Review | About 35 min | Re-examine the flagged questions (now without time pressure) |
+| Final check | About 15 min | Confirm zero blank answers + a final check |
 
-The key is **not to spend more than 90 seconds on any one question in the 1st pass**. Just as one slow request in a distributed system ruins overall throughput, clinging to one hard question costs you the time to solve the easy questions that follow. Flagging is an asynchronous strategy of "put this task in a queue and handle it later": do not block on a stuck task, skip past it, and handle it in the Review phase when you have spare resources (time).
+The key is **not to spend more than 75 seconds on any one question in the 1st pass**. Just as one slow request in a distributed system ruins overall throughput, clinging to one hard question costs you the time to solve the easy questions that follow. Flagging is an asynchronous strategy of "put this task in a queue and handle it later": do not block on a stuck task, skip past it, and handle it in the Review phase when you have spare resources (time).
 
 ### The 5 Steps of Solving a Question
 

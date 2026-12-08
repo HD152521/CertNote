@@ -108,7 +108,7 @@ Launch (gradual, risk-managed) vs Experiment (statistics, hypothesis test) diffe
 
 > 🔍 **Deeper**: Evidently's Experiment uses **Bayesian statistics** internally. Traditional A/B tests use frequentist p-value + fixed sample size (can't peek mid-test—peeking problem). Bayesian updates probability "treatment beats control" continuously as data arrives, answering "treatment winning now 95%" mid-test. Observability's Anomaly Detection (Day 1) uses statistical models too—AWS wraps statistical decision-making as managed services freeing ops from being statisticians. A/B testing pitfalls (sample size, exposure bias, multiple comparisons) still need careful design though—tool doesn't auto-solve it all.
 
-> ⚠️ **2024 deprecation**: Evidently is deprecated; new adoption discouraged, integrating into AWS AppConfig Feature Flags direction. Yet still exam-tested, so concept (Launch=gradual, Experiment=statistical comparison) and purpose (A/B testing) must be known. Production path trending: AppConfig Feature Flag + separate analytics.
+> ⚠️ **End of support**: AWS ended support for CloudWatch Evidently on 2025-10-16 (the console and resources are no longer accessible afterward) and recommends moving new feature-flag launches to AWS AppConfig. Yet still exam-tested, so concept (Launch=gradual, Experiment=statistical comparison) and purpose (A/B testing) must be known. Production path trending: AppConfig Feature Flag + separate analytics.
 
 ## Three Tools Distinction — Test's Core
 

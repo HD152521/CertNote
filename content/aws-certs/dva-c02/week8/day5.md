@@ -150,7 +150,7 @@ Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 �
    └── Stage 7: Deploy-Production
          Action: ECS CodeDeploy Blue/Green
                  - Lambda hook BeforeAllowTraffic: contract test
-                 - 10% canary 10분 → 100% (LambdaCanary10Percent10Minutes 패턴)
+                 - 10% canary 5분 → 100% (CodeDeployDefault.ECSCanary10Percent5Minutes. Lambda* 구성명은 ECS용이 아님)
                  - CloudWatch Alarm 위반 시 자동 롤백
 ```
 

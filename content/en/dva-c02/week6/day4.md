@@ -6,8 +6,10 @@ DynamoDB broke the "NoSQL has no transactions" assumption in November 2018. Befo
 
 DynamoDB transactions implement the **2-Phase Commit (2PC)** protocol from distributed database theory. 2PC is an algorithm formalized by Jim Gray in the 1970s — the standard method ensuring atomic commits in distributed systems.
 
-Phase 1 (Prepare): Lock all items in transaction, check all conditions. If even one fails, rollback entire transaction.
-Phase 2 (Commit): Apply actual changes and release locks when all conditions satisfied.
+Phase 1 (Prepare): Prepare all items in the transaction and check all conditions. If even one fails, rollback entire transaction.
+Phase 2 (Commit): Apply actual changes when all conditions satisfied.
+
+> Note: The official docs only say each item incurs one prepare and one commit read/write (hence 2x capacity). They do not describe item locking, and the DynamoDB transactions paper (USENIX ATC '23) describes a timestamp-ordering protocol rather than locks. Overlapping requests on the same item do not wait; they fail with `TransactionCanceledException` / `TransactionConflictException`.
 
 Because of this 2-phase process, transactions consume **2× WCU** of standard writes — both Prepare and Commit phases need capacity.
 

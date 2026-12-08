@@ -234,7 +234,7 @@ Start with why rotation is needed. There are two reasons. One is **cryptographic
 - KMS creates new key material, and the *key ID, ARN, and alias stay the same*. The old key material is retained, so *old data can still be decrypted*.
 - No application change is needed at all. It has the lowest operational burden.
 - For an **AWS managed key**, rotation is *automatic and fixed* (it cannot be turned off or have its period changed).
-- **Asymmetric keys, EXTERNAL (BYOK) keys, and CloudHSM keys cannot use automatic rotation.**
+- **Asymmetric keys, EXTERNAL (BYOK) keys, and CloudHSM keys cannot use automatic rotation.** However, *symmetric* EXTERNAL (BYOK) keys can be rotated **on demand** (`rotate-key-on-demand`) after you import new key material. Asymmetric, HMAC, and CloudHSM (custom key store) keys support neither, so manual rotation is the only option.
 
 ```bash
 aws kms enable-key-rotation --key-id alias/app-data-key
@@ -270,7 +270,7 @@ aws kms list-key-rotations --key-id alias/app-data-key
 ```
 
 **Manual rotation**
-- Create a new KMS key and *update the alias to point to the new key*. Use it for keys that cannot use automatic rotation (asymmetric, BYOK) or when you want to change the key ID itself.
+- Create a new KMS key and *update the alias to point to the new key*. Use it for keys that cannot use automatic rotation (asymmetric, HMAC, custom key store; symmetric BYOK can also use on-demand rotation) or when you want to change the key ID itself.
 - Old data must be decrypted with the old key, so keep both keys. If you reference the key through an alias, new encryption goes to the new key.
 
 ```bash
@@ -361,7 +361,7 @@ First, **the core of encryption in transit is enforcement.** It is not turning T
 
 Second, **for encryption at rest, the defaults and the conversion path are what matter.** Some services are always on like DynamoDB, some are on by default like S3, and some can be decided only at creation like RDS and EFS. A service that cannot be enabled later follows the common skeleton of *snapshot → encrypted copy → restore*, and the last step of that procedure is always destroying the unencrypted original and the intermediate snapshots. And the moment you turn encryption on, the key policy becomes a new point of failure — when SQS, SNS, or CloudWatch Logs show the symptom "another service can't use it," the cause is usually the key, not the queue.
 
-Third, **with rotation, it is important to know exactly what changes.** Automatic rotation swaps only the key material and leaves the key ARN and old data untouched, so the operational burden is 0, but it works only on symmetric CMKs and does not re-encrypt past data. Asymmetric and BYOK keys use manual rotation (a new key + an alias update), and deleting the old key at that point kills the past data. If you truly want to cut the dependency on the old key, you need a `ReEncrypt` batch. Finally, entrust certificates to ACM, which does not let private keys be taken out, and continuously prove expiry and rotation status with Config and CloudTrail.
+Third, **with rotation, it is important to know exactly what changes.** Automatic rotation swaps only the key material and leaves the key ARN and old data untouched, so the operational burden is 0, but it works only on symmetric CMKs and does not re-encrypt past data. Asymmetric keys use manual rotation (a new key + an alias update; symmetric BYOK keys can also be rotated on demand), and deleting the old key at that point kills the past data. If you truly want to cut the dependency on the old key, you need a `ReEncrypt` batch. Finally, entrust certificates to ACM, which does not let private keys be taken out, and continuously prove expiry and rotation status with Config and CloudTrail.
 
 ---
 

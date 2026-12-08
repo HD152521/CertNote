@@ -45,6 +45,8 @@ This is the ML version of the shared responsibility model. With AI services, AWS
 
 ## Top: AI Services - Using ML Features Without a Model
 
+> ⚠️ Amazon Forecast in the table is no longer available to new customers (existing customers can keep using it). The exam-scope explanation below is kept as is.
+
 AI services let you use models that AWS has already trained with **a single API call**. You need almost no ML knowledge. Memorizing the mappings that commonly appear on the exam makes scenario questions easy.
 
 | Service | Input → Output | Use | Scenario keywords |

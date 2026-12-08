@@ -22,6 +22,8 @@ The three layers have an order. If training never converged in the first place (
 
 ## SageMaker Debugger: Looking Inside the Training Process
 
+> ⚠️ SageMaker Debugger is no longer open to new customers (existing customers can keep using it; no new features are planned). The official docs point to MLflow, TensorBoard and CloudWatch as replacements. The exam-scope explanation below is kept as is.
+
 Debugger periodically captures tensors during training (weights, gradients, loss, activations, and so on), saves them to S3, and automatically detects anomalies with **Rules**. It notices early when training is heading in the wrong direction.
 
 ```python

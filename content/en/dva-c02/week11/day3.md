@@ -67,7 +67,7 @@ Kinesis is not a single service but a family. The distinction that matters on th
 | Purpose | Real-time processing (direct consumption) | Automatic delivery to a destination (ETL) |
 | Management | Shard management or On-Demand | Fully managed, serverless |
 | Consumer | You write it (Lambda/KCL) | None (automatic to the destination) |
-| Latency | Real time (~200 ms, 70 ms with EFO) | **At least 60 seconds** (buffering) |
+| Latency | Real time (~200 ms, 70 ms with EFO) | Buffered (S3 default 300 s / 5 MB; interval configurable 0-900 s) |
 | Reprocessing | Possible (within retention) | Not possible (pass-through) |
 | Retention | 24 hours to 365 days | None (pass-through only) |
 
@@ -80,7 +80,7 @@ The deciding criterion is "do I need to **process the data with my own code**, o
 [Kinesis Data Streams] ──> Lambda (real-time alerts, anomaly detection)
         │              └──> KCL app (complex stateful processing)
         ▼
-[Kinesis Data Firehose] ──buffering (60s/1MB)──> S3 (data lake, Parquet)
+[Kinesis Data Firehose] ──buffering (S3 default 300s/5MB)──> S3 (data lake, Parquet)
                                           └──> Redshift / OpenSearch
 ```
 

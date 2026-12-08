@@ -27,7 +27,7 @@ CodeDeploy supports three targets, EC2/on-premises, Lambda, and ECS, and their i
 
 > ⚠️ **Trap**: A question like "How do you use an In-Place deployment on ECS?" is a trap. **With CodeDeploy, ECS supports only Blue/Green.** ECS's own rolling update feature does not use CodeDeploy; it is a separate mechanism that the ECS service performs directly. If "ECS Blue/Green with CodeDeploy" appears on the exam it is a correct answer, but "ECS In-Place with CodeDeploy" does not exist.
 
-## The EC2 Deployment Lifecycle: Exactly How Do the 10 Steps Flow?
+## The EC2 Deployment Lifecycle: Exactly How Do the Events Flow?
 
 The core of an EC2 deployment is the lifecycle hooks. The CodeDeploy Agent runs each step in order, and if a user-defined script fails in any step, the entire deployment is marked as failed.
 
@@ -46,8 +46,10 @@ In-Place deployment (7 steps)
 
 Blue/Green deployment (additional steps)
 ==========================
-Blue instance: 1~7 + BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic
-Green instance: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
+Original (Blue) instances: BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic
+Replacement (Green) instances: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
+
+(An In-Place deployment with a load balancer adds the 6 block/allow-traffic events to the 7 above, 13 events in total)
 ```
 
 `DownloadBundle` and `Install` are internal agent steps that cannot be customized by the user. If you don't know this, it's easy to misunderstand, thinking "I tried to fetch the files in advance in BeforeInstall but it didn't work." The bundle is packaged as zip/tar, and the agent unpacks it to `/opt/codedeploy-agent/deployment-root/<deployment-group-id>/<deployment-id>/deployment-archive`. BeforeInstall can access that unpacked directory, but it is the state just before files are copied to the destination (for example `/var/www/html`).

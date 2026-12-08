@@ -164,7 +164,7 @@ Target으로 SSM Automation 문서를 지정하면, GuardDuty 탐지가 곧바�
 }
 ```
 
-> 🎯 **시나리오**: GuardDuty가 EC2 인스턴스에서 비트코인 채굴 트래픽(`CryptoCurrency:EC2/BitcoinTool`)을 severity 8로 탐지했다. 목표 흐름: (1) EventBridge Rule이 severity≥7 finding을 잡아 SSM Automation 트리거 → (2) Automation이 `aws:executeAwsApi`로 인스턴스를 격리 보안 그룹(`sg-quarantine`)으로 이동(인바운드·아웃바운드 차단) → (3) `aws:createImage`로 포렌식용 스냅샷 생성 → (4) `aws:invokeLambdaFunction`으로 Slack 알림 + Jira 티켓 → (5) `aws:approve`로 시니어 승인 대기 → (6) 승인되면 `aws:executeAwsApi`로 인스턴스 종료. 핵심은 격리·증거 보존·알림은 무인 자동(가역적·비파괴적)으로 즉시, 종료(비가역적·파괴적)는 사람 승인 후라는 점이다. 격리를 종료보다 먼저 하는 이유는 MTTR — 위협을 즉시 봉쇄해 피해 확산을 막고, 분석·종료는 그 뒤에 천천히 한다.
+> 🎯 **시나리오**: GuardDuty가 EC2 인스턴스에서 비트코인 채굴 트래픽(`CryptoCurrency:EC2/BitcoinTool`)을 severity 8로 탐지했다. 목표 흐름: (1) EventBridge Rule이 severity≥7 finding을 잡아 SSM Automation 트리거 → (2) `aws:createImage`로 포렌식용 스냅샷 생성(증거 보존 먼저) → (3) Automation이 `aws:executeAwsApi`로 인스턴스를 격리 보안 그룹(`sg-quarantine`)으로 이동(인바운드·아웃바운드 차단) → (4) `aws:invokeLambdaFunction`으로 Slack 알림 + Jira 티켓 → (5) `aws:approve`로 시니어 승인 대기 → (6) 승인되면 `aws:executeAwsApi`로 인스턴스 종료. 핵심은 격리·증거 보존·알림은 무인 자동(가역적·비파괴적)으로 즉시, 종료(비가역적·파괴적)는 사람 승인 후라는 점이다. 증거 보존(스냅샷)을 격리보다 먼저 두는 것은 AWS 포렌식 자동화 패턴(수집 후 격리)과 같은 순서이고, 격리를 종료보다 먼저 하는 이유는 MTTR — 위협을 봉쇄해 피해 확산을 막고, 분석·종료는 그 뒤에 천천히 한다.
 
 ## Multi-Account Automation — 한 절차를 조직 전체에
 

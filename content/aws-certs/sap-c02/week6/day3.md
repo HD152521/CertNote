@@ -52,9 +52,9 @@ Replication Instance (EC2)        │
 
 ```
 Timeline:
-T=0     Full Load 시작 (원본 전체 복사)
+T=0     Full Load 시작 (원본 전체 복사, 이 동안의 변경은 복제 인스턴스에 캐시)
 T=10h   Full Load 완료 (10TB → 약 10시간)
-T=10h~  CDC 시작 (Full Load 중 쌓인 변경 + 이후 실시간 변경)
+T=10h~  캐시된 변경 적용 → 이어서 지속적 CDC (테이블별로 Full Load 가 끝나는 즉시 적용 시작)
 T=12h   CDC Lag 0 (Full Load 기간 변경분 따라잡음)
 T=X     Cutover 결정 (Lag ≈ 0, 앱 중단 후 DNS 전환)
 ```

@@ -94,7 +94,7 @@ A target group is not just a list of backends — it holds a health state machin
 ```
 [Target lifecycle]
 
-  initial ──▶  registering ──▶  initial (health check starts)
+  initial (registration in progress + initial health checks)
                                        │
                                        ▼
                                (health check every interval)
@@ -103,7 +103,7 @@ A target group is not just a list of backends — it holds a health state machin
                                        └──▶ reaches unhealthy threshold ──▶ unhealthy
                                                                           │
                                                                           ▼
-                                                              deregistering (draining)
+                                                   (on deregister) draining
                                                                           │
                                                                           ▼
                                                                        unused
@@ -111,7 +111,7 @@ A target group is not just a list of backends — it holds a health state machin
 
 | Parameter | Default | Meaning |
 |---------|--------|--------|
-| `HealthCheckProtocol` | HTTP | HTTP/HTTPS/TCP |
+| `HealthCheckProtocol` | HTTP | HTTP/HTTPS (for ALB; TCP applies to NLB etc.) |
 | `HealthCheckPath` | `/` | HTTP only |
 | `HealthCheckIntervalSeconds` | 30 | check interval |
 | `HealthCheckTimeoutSeconds` | 5 | response wait time |
@@ -122,7 +122,7 @@ A target group is not just a list of backends — it holds a health state machin
 
 The meaning of these parameters comes up often on the exam. For example, with `HealthyThresholdCount=5, IntervalSeconds=30`, a new instance takes at least 150 seconds to be recognized as healthy. That's why an ASG's `HealthCheckGracePeriod` must be larger than this value (typically 300 seconds).
 
-**Deregistration delay (connection draining)**: when a target is judged unhealthy or the ASG scales in, the ALB immediately stops sending new requests to that target but **waits up to 300 seconds (default) for in-flight requests to finish**. Set it to 0 and you risk 502s; set it too long and scale-in is delayed. Combined with an ASG lifecycle hook, you get precise graceful shutdown.
+**Deregistration delay (connection draining)**: when a target is deregistered (including ASG scale-in; being judged unhealthy alone does not start draining), the ALB immediately stops sending new requests to that target but **waits up to 300 seconds (default) for in-flight requests to finish**. Set it to 0 and you risk 502s; set it too long and scale-in is delayed. Combined with an ASG lifecycle hook, you get precise graceful shutdown.
 
 > 🔍 **Going deeper**: There are two flavors of health check. ① **ELB-based** (default): the target group's own health check decides directly. ② **ASG-driven**: when the ASG has `HealthCheckType=ELB`, it uses the ELB's health result. With the latter enabled, an instance the ELB judges unhealthy is automatically terminated by the ASG and replaced with a new one. This is the core of "self-healing" behavior. Without it, the ELB stops sending traffic, but the instance itself stays alive and wastes money.
 

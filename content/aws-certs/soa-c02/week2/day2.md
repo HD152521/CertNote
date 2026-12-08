@@ -25,7 +25,7 @@ Log Group           ← 동일 애플리케이션의 로그 컨테이너 (정책
 
 Lambda는 함수당 1개 Log Group(`/aws/lambda/<funcName>`), 실행 환경(컨테이너) 인스턴스마다 1개 Stream. EC2의 CloudWatch Agent는 보통 인스턴스 ID로 Stream 분리. ECS Fargate는 task ID, EKS는 pod name으로 stream을 만드는 게 표준.
 
-Log Stream은 **Sequence Token**이라는 단조 증가 토큰으로 동시성을 제어한다. 한 Stream에 동시에 `PutLogEvents`를 호출하면 한 쪽은 `InvalidSequenceTokenException`으로 실패하고 새 토큰으로 재시도해야 했다. 2023년부터 새 모드(`PutLogEvents` v2)에서는 sequence token이 옵션이 되어 동시 쓰기가 가능해졌다. 단 한 Stream에 여러 소스가 쓰면 timestamp ordering이 깨질 수 있어 "한 Stream = 한 소스" 원칙은 여전히 표준.
+과거 Log Stream은 **Sequence Token**이라는 단조 증가 토큰으로 동시성을 제어했다. 한 Stream에 동시에 `PutLogEvents`를 호출하면 한 쪽은 `InvalidSequenceTokenException`으로 실패하고 새 토큰으로 재시도해야 했다. 지금은 공식 API 문서 기준으로 sequence token이 무시되어 `PutLogEvents`가 항상 받아들여지고(`InvalidSequenceTokenException`·`DataAlreadyAcceptedException` 반환 안 함) 같은 Stream에 병렬로 호출할 수 있다(옛 자료·시험 문구에는 토큰이 필요한 것으로 나올 수 있다). 단 한 Stream에 여러 소스가 쓰면 timestamp ordering이 깨질 수 있어 "한 Stream = 한 소스" 원칙은 여전히 표준.
 
 > ⚠️ **함정**: 로그 메시지 최대 크기 256KB. JSON 객체가 너무 크면 잘리거나 거부. 운영자가 큰 응답 본문을 통째로 로그에 찍으면 truncation으로 디버깅 정보를 잃는다. 큰 페이로드는 S3에 저장하고 로그에는 S3 key만 남기는 패턴이 표준.
 

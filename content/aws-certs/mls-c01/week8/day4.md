@@ -100,6 +100,8 @@ hyperparameters = {
 
 ## SageMaker Debugger
 
+> ⚠️ SageMaker Debugger 는 신규 고객이 사용할 수 없다(기존 고객은 계속 사용 가능, 신규 기능 계획 없음). 공식 문서는 MLflow·TensorBoard·CloudWatch 로 대체하도록 안내한다. 시험 범위 설명은 아래 그대로 유지한다.
+
 학습 중 텐서(그래디언트, 가중치, 손실 등)를 캡처해 **학습 이상을 자동 탐지**한다.
 
 | 내장 규칙 | 무엇을 잡나 | 대응 |

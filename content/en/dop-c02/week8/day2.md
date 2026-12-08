@@ -89,10 +89,10 @@ aws cloudformation create-stack-instances \
   }'
 ```
 
-- **MaxConcurrentCount**: How many Stack Instances to process simultaneously. Among 200 accounts × 3 regions = 600 Instances, handle 20 at a time.
+- **MaxConcurrentCount**: How many **target accounts** to process simultaneously (not Stack Instances). With 200 accounts, 20 accounts at a time; with SEQUENTIAL, Regions are processed one at a time.
 - **MaxConcurrentPercentage**: Specify as ratio (%). Takes precedence over Count if used.
-- **FailureToleranceCount**: Cumulative failure tolerance. When this number is reached, stop entire operation.
-- **FailureTolerancePercentage**: Tolerance as ratio. 2% of 600 Instances = 12 failures allowed.
+- **FailureToleranceCount**: Failure tolerance applied **per Region** (not a global cumulative count). If failures in one Region exceed it, that Region's operation becomes FAILED and the operation is canceled in the remaining Regions.
+- **FailureTolerancePercentage**: Tolerance as ratio. With 200 Instances per Region, 2% = 4 failures allowed (rounded down).
 - **RegionConcurrencyType**: PARALLEL (all regions simultaneously) vs SEQUENTIAL (region by region).
 - **RegionOrder**: When SEQUENTIAL, specify region order explicitly.
 

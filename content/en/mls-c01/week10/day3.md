@@ -59,6 +59,8 @@ Neo's core value is "train with the framework you know, deploy with code optimiz
 
 ## Elastic Inference (EI): Attach Only as Much GPU as You Need
 
+> ⚠️ Since 2023-04-15, AWS does not onboard new customers to Elastic Inference and helps existing customers migrate to options with better price and performance. The exam-scope explanation below is kept as is.
+
 A full GPU instance is expensive, yet most inference workloads do not use 100% of a GPU. Elastic Inference lowers cost by **attaching only the amount of GPU acceleration (accelerator) needed** to a CPU instance.
 
 ```python

@@ -52,9 +52,9 @@ Replication Instance (EC2)        │
 
 ```
 Timeline:
-T=0     Full Load starts (copy the entire source)
+T=0     Full Load starts (copy the entire source; changes during this time are cached on the replication instance)
 T=10h   Full Load completes (10TB → about 10 hours)
-T=10h~  CDC starts (changes accumulated during Full Load + real-time changes after)
+T=10h~  Cached changes applied → then ongoing CDC (per table, applying starts as soon as that table's full load finishes)
 T=12h   CDC Lag 0 (caught up with the changes made during the Full Load period)
 T=X     Cutover decision (Lag ≈ 0, stop the app then switch DNS)
 ```

@@ -14,7 +14,7 @@
 
 ## AWS Chatbot — SNS와 채널 사이의 번역기
 
-AWS Chatbot은 SNS 토픽과 Slack/Teams 채널을 잇는 관리형 다리다. 구조는 단순하다.
+AWS Chatbot은 SNS 토픽과 Slack/Teams 채널을 잇는 관리형 다리다(공식 문서에서는 현재 "Amazon Q Developer in chat applications"로 이름이 바뀌었고 시험 문구는 옛 이름일 수 있다). 구조는 단순하다.
 
 ```
 SNS Topic → AWS Chatbot Channel Configuration → Slack/Teams channel
@@ -87,6 +87,8 @@ aws codestar-notifications create-notification-rule \
 CodeStar Notifications는 내부적으로 EventBridge 이벤트를 받아 SNS를 거쳐 Chatbot으로 흐른다. 직접 EventBridge Rule을 짜는 것보다 추상화 수준이 높아, "어떤 이벤트 타입을 어느 채널로"만 선언하면 된다. 시험에서 "Pipeline 실패를 Slack에 가장 단순/표준적으로"의 답은 거의 항상 CodeStar Notifications + Chatbot이다(Lambda나 직접 EventBridge는 과도한 글루 코드).
 
 ## AWS Incident Manager — 비상 대응 체계를 코드로
+
+> ⚠️ 2025-11-07 부터 신규 고객은 Incident Manager 를 사용할 수 없어요(이미 활성화한 계정의 기존 고객은 계속 사용). 시험 범위 설명은 아래 그대로 유지해요.
 
 단순 알림을 넘어, Critical 인시던트는 **누구를 부르고, 응답이 없으면 누구로 넘기고, 무엇을 자동 실행하고, 전 과정을 어떻게 기록하는가**의 체계가 필요하다. AWS Systems Manager **Incident Manager**가 이를 관리형으로 제공한다.
 

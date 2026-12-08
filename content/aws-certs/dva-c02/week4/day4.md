@@ -320,7 +320,7 @@ HTTP API는 2019년 re:Invent에서 "API Gateway v2"로 발표됐다. REST API(v
 | Gateway Response 커스터마이즈 | ✅ | ❌ | ❌ |
 | X-Ray Tracing | ✅ | ❌ | ❌ |
 | Canary Deployment | ✅ | ❌ | ❌ |
-| VPC Link (Private 통합) | NLB만 | ALB/NLB/CloudMap | ❌ |
+| VPC Link (Private 통합) | ALB/NLB (VPC Link V2. 옛 V1은 NLB만) | ALB/NLB/CloudMap | ❌ |
 | 비용 (100만 호출) | ~$3.50 | ~$1.00 | 연결 시간·메시지 수 |
 | CORS 자동 설정 | ❌(수동) | ✅ | N/A |
 
@@ -403,7 +403,7 @@ REST API와 HTTP API의 VPC Link 지원 차이:
 
 | | REST API VPC Link | HTTP API VPC Link |
 |---|---|---|
-| 지원 백엔드 | NLB만 | ALB, NLB, Cloud Map |
+| 지원 백엔드 | ALB, NLB (VPC Link V2. 옛 V1은 NLB만, Cloud Map 불가) | ALB, NLB, Cloud Map |
 | 생성 시간 | ~20분 | ~20분 |
 | 동일 계정만 | ✅ | ✅ |
 | 교차 계정 | ❌ | ❌ |

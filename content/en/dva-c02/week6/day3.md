@@ -223,7 +223,7 @@ Synchronized to all Regions with eventual consistency
 
 ![Global Tables keep a read-write replica in each Region and replicate asynchronously; concurrent writes resolve to the last writer, and a strongly consistent read is latest only for items last updated in the same Region](/diagrams/dva-c02-w6-global-tables.svg)
 
-Global Tables requirements: ① DynamoDB Streams must be enabled, ② on-demand or identical provisioned capacity.
+Global Tables requirements: ① the default mode (MREC, multi-Region eventual consistency) replicates via DynamoDB Streams, which is enabled by default on every replica and cannot be disabled (you don't turn it on yourself), ② with provisioned mode the write capacity must absorb replication writes and auto scaling settings are synchronized across replicas; on-demand write capacity is synchronized automatically. There is also **MRSC (multi-Region strong consistency)** mode, chosen at creation (cannot be changed later), which does not use Streams for replication and does not support TTL or transactions.
 
 Conflict resolution: if the same item is modified in two Regions at the same time, it is resolved with **Last Writer Wins**. The write with the most recent timestamp becomes the final value.
 

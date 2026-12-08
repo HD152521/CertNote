@@ -150,7 +150,7 @@ Drawing a production-grade CI/CD in which all of this week's services work toget
    └── Stage 7: Deploy-Production
          Action: ECS CodeDeploy Blue/Green
                  - Lambda hook BeforeAllowTraffic: contract test
-                 - 10% canary for 10 minutes → 100% (LambdaCanary10Percent10Minutes pattern)
+                 - 10% canary for 5 minutes → 100% (CodeDeployDefault.ECSCanary10Percent5Minutes; Lambda* config names are not for ECS)
                  - Automatic rollback when a CloudWatch Alarm is breached
 ```
 

@@ -55,6 +55,8 @@ s3.upload_file(
 
 ## Kinesis: 실시간 스트리밍 수집
 
+> 📝 이름 변경: Kinesis Data Firehose 는 현재 **Amazon Data Firehose**, Kinesis Data Analytics 는 **Amazon Managed Service for Apache Flink** 다(SQL 애플리케이션은 2026-01-27 부터 삭제). 시험 지문에 옛 이름이 남아 있을 수 있어 이 페이지는 옛 이름을 그대로 쓴다.
+
 배치로는 부족한 경우 — 클릭스트림, IoT 센서, 실시간 사기 탐지 — 에는 **Kinesis** 제품군을 쓴다. 시험은 4개 변형의 용도를 정확히 구분하는지 묻는다.
 
 | 서비스 | 용도 | 핵심 특징 |

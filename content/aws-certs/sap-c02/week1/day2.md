@@ -9,7 +9,7 @@ SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 �
 `aws s3 ls s3://my-bucket`을 칠 때 AWS는 다음 6개 정책을 동시에 평가한다.
 
 ```
-[1. SCP (Service Control Policy)]              ← Organizations 레벨, deny가 모든 걸 이긴다
+[1. SCP (Service Control Policy)]              ← Organizations 레벨, Allow를 걸러내는 필터(관리 계정엔 미적용)
        ↓
 [2. Permission Boundary]                       ← IAM 엔터티(User·Role)의 최대 권한 한계
        ↓
@@ -26,10 +26,11 @@ SAA에서 IAM은 "User, Group, Role, Policy"라는 네 단어로 정리할 수 �
 
 1. **명시적 Deny는 모든 Allow를 이긴다** (explicit deny wins)
 2. **모든 관련 정책이 Allow하지 않으면 기본은 Deny** (implicit deny)
-3. **SCP·Permission Boundary는 권한을 부여하지 않고 한계만 설정** (deny-only)
-4. **Resource-based Policy는 cross-account 경우 신뢰의 양쪽이 모두 Allow해야** (같은 계정 내에서는 둘 중 하나만 Allow면 충분)
+3. **SCP·Permission Boundary는 권한을 부여하지 않고 한계만 설정** — 이 한계 안에 Allow가 있어야 통과하는 필터이고, 한계 밖이면 암묵적 Deny
+4. **평가 순서는 선형 파이프라인이 아니다** — AWS는 먼저 *모든* 정책(SCP·RCP·리소스·자격 증명·경계·세션)에서 명시적 Deny를 찾고, 없으면 Allow 여부를 확인한다. 위 1~6 번호는 "어떤 층이 있는가"의 정리이고, 6번 VPC Endpoint Policy는 공식 평가 목록과 별개로 엔드포인트 경유 요청에 추가로 걸리는 제어다. 조직의 RCP(리소스 제어 정책)도 리소스 쪽 상한으로 함께 작동한다
+5. **Resource-based Policy는 cross-account 경우 신뢰의 양쪽이 모두 Allow해야** (같은 계정 내에서는 둘 중 하나만 Allow면 충분하고, 리소스 정책이 사용자·세션을 직접 지정하면 경계·세션 정책의 암묵적 거부를 우회할 수 있다)
 
-> 🔍 **더 깊이**: SCP와 Permission Boundary는 둘 다 "권한의 최대치"를 설정하는 가드레일이지만 적용 범위가 다르다. **SCP**는 Organizations의 OU·Account 레벨에 붙어 그 계정 안의 **모든 IAM 엔터티**(root 포함)에 적용된다. **Permission Boundary**는 특정 IAM User·Role에만 붙는다. 즉 SCP는 "이 계정에서는 절대 us-east-1 외 리전 못 씀"을 강제하고, Permission Boundary는 "이 개발자 Role은 절대 IAM·Organizations API 못 호출"을 강제한다. 둘 다 Allow가 아니라 **권한 상한선**이다.
+> 🔍 **더 깊이**: SCP와 Permission Boundary는 둘 다 "권한의 최대치"를 설정하는 가드레일이지만 적용 범위가 다르다. **SCP**는 Organizations의 OU·Account 레벨에 붙어 그 계정 안의 **모든 IAM 엔터티**(멤버 계정의 root 포함)에 적용된다. 단 **관리 계정(management account)에는 SCP가 적용되지 않는다**. **Permission Boundary**는 특정 IAM User·Role에만 붙는다. 즉 SCP는 "이 계정에서는 절대 us-east-1 외 리전 못 씀"을 강제하고, Permission Boundary는 "이 개발자 Role은 절대 IAM·Organizations API 못 호출"을 강제한다. 둘 다 Allow가 아니라 **권한 상한선**이다.
 
 이 평가 구조는 **Role-Based Access Control (RBAC, NIST RBAC 표준 INCITS 359-2004)**과 **Attribute-Based Access Control (ABAC, NIST SP 800-162)**의 하이브리드다. IAM Policy의 `Condition` 절은 ABAC를 구현하고(`aws:RequestTag/Project=Phoenix`), 정책 첨부는 RBAC를 구현한다. AWS가 2018년 ABAC를 본격 도입한 이유는 **계정 수가 폭증할 때 RBAC만으로는 정책 관리가 폭발**하기 때문이다. 100개 프로젝트 × 4개 환경(dev/stg/prod/test) = 400개 Role이 필요하지만, ABAC라면 1개 Role + 태그 기반 조건으로 끝난다.
 

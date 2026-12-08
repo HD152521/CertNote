@@ -6,6 +6,8 @@ Today, beyond the 7Rs, MGN, and DMS we've covered, we'll explore the tools that 
 
 ## App2Container (A2C): Containerization Without Code
 
+> ⚠️ Since 2025-11-07, App2Container (and the other .NET modernization tools such as Porting Assistant for .NET) is closed to new customers (existing customers can keep using it; AWS Transform is the suggested replacement). The exam-scope explanation below is kept as is.
+
 App2Container is an AWS CLI tool converting currently running Java or .NET IIS apps to Docker images without source code.
 
 ### The Problem A2C Solves
@@ -28,7 +30,7 @@ Historically, moving legacy apps from EC2 or on-premises to containers required 
 
 > ⚠️ **Pitfall 2**: A2C containerizing .NET Framework app creates a **Windows Container**. To switch to Linux Container requires **.NET Core (current .NET 8) porting**, which Porting Assistant supports.
 
-### A2C 5-Step Workflow
+### A2C 6-Step Workflow
 
 ```
 1. init        ─── Initialize A2C, set IAM and region

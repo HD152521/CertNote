@@ -54,7 +54,7 @@ OU의 최대 깊이는 5단계지만 실무에서 3단계 이상 가는 경우�
 
 Organizations의 백엔드는 **Eventually Consistent**다. SCP 변경이 모든 계정에 전파되는 데 수 분이 걸릴 수 있다. CloudTrail의 OrganizationsAggregator에서 `attachPolicy` 이벤트를 본 후 즉시 효과를 기대하면 안 된다. Pro 시험에서 "SCP를 부착한 직후 Lambda가 즉시 차단해야 한다" 같은 보기가 함정인 이유.
 
-> ⚠️ **함정**: Management 계정에는 SCP가 적용되지 않는다(의도된 동작). Management의 root 사용자는 Org 자체를 삭제할 수 있는 유일한 Principal이므로 SCP로도 막을 수 없다. 그래서 Management의 root는 (1) MFA 하드웨어 토큰 강제, (2) 이메일 주소를 root 전용 별도 alias로, (3) 평시 비밀번호 복구 불가능하게 설정한 후 봉인하는 게 표준.
+> ⚠️ **함정**: Management 계정에는 SCP가 적용되지 않는다(의도된 동작). Org 삭제(모든 멤버 계정을 먼저 제거해야 함)는 Management 계정의 root 사용자만이 아니라 `organizations:DeleteOrganization` 권한이 있는 IAM 사용자·역할도 할 수 있고, 이 계정에는 SCP 가 적용되지 않으므로 SCP 로는 막을 수 없다. 그래서 Management의 root는 (1) MFA 하드웨어 토큰 강제, (2) 이메일 주소를 root 전용 별도 alias로, (3) 평시 비밀번호 복구 불가능하게 설정한 후 봉인하는 게 표준.
 
 ## OU 설계 표준: AWS SRA의 5가지 핵심 OU
 

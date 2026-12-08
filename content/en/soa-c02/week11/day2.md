@@ -26,8 +26,10 @@ The most commonly tested trap in Trusted Advisor is that "a free account can't s
 
 | Plan | Trusted Advisor access |
 |------|----------------------|
-| **Basic / Developer** | Core checks only (some security + service limits) |
-| **Business / Enterprise On-Ramp / Enterprise** | All 100+ checks (all 5 categories) |
+| **Basic / Developer** | Core checks only (all service limits + selected security and fault tolerance checks) |
+| **Business / Enterprise On-Ramp / Enterprise** (current names: **Business Support+ / Enterprise Support / Unified Operations**) | All 100+ checks (all 5 categories), plus the Support API and EventBridge monitoring of check results |
+
+> ⚠️ AWS's current documentation lists the support plans as Basic, Business Support+, Enterprise Support, and Unified Operations. Developer, Business, and Enterprise On-Ramp are discontinued on 2027-01-01 (existing customers can keep using them until then). Exam wording may still use the old names, so know both. Basic has no automatic check refresh; Security checks must be refreshed manually.
 
 The core checks visible on the free tier (Basic/Developer) are concentrated on security and service limits - these are items that "if left alone, harm the AWS platform as a whole," so AWS warns about them even for free. Public S3 buckets, specific ports open to 0.0.0.0/0, Root without MFA, public EBS/RDS snapshots, approaching service limits - left as is, these lead to security incidents or outages, which costs AWS too. Cost optimization (cleaning up unused resources, RI recommendations), on the other hand, is purely added value that saves the customer's money, so it is placed in the paid tier.
 

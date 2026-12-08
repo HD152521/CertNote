@@ -155,22 +155,19 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 
 멀티 계정 환경에서는 CodeCommit이 Account A에, CodePipeline이 Shared Services Account B에 있는 패턴이 표준이다. 이 구성이 작동하려면 **3개의 IAM 표면**을 모두 정확히 맞춰야 한다.
 
-1. **Account A의 CodeCommit Resource Policy**: 누가 이 저장소를 읽을 수 있는지 선언
-2. **Account B의 Pipeline Role의 Identity Policy**: 그 Role이 CodeCommit을 호출할 권한 보유
-3. **Pipeline의 Source Action의 `roleArn`**: 파이프라인 실행 시 어느 Role로 CodeCommit에 접근할지
+1. **Account A의 접근용 IAM Role**: 저장소 권한(Identity Policy)을 갖고, 신뢰 정책(Trust Policy)으로 Account B의 Pipeline Role을 허용한다(CodeCommit 에는 리소스 기반 정책이 없어 Role 을 assume 하는 방식을 쓴다)
+2. **Account B의 Pipeline Role의 Identity Policy**: Account A의 그 Role을 assume(`sts:AssumeRole`)할 권한 보유
+3. **Pipeline의 Source Action의 `roleArn`**: 파이프라인 실행 시 어느 Role(Account A의 접근용 Role)로 CodeCommit에 접근할지
 
 이 3개가 모두 맞아떨어져야 cross-account가 동작한다. 한 개라도 누락되면 에러 메시지는 모호하다(보통 "access denied"). 그래서 디버깅이 어렵다.
 
 ```json
-// Account A: CodeCommit Repository Resource Policy
+// Account A: 교차 계정 접근용 Role의 권한 정책 (이 Role의 Trust Policy가 Account B의 Pipeline Role을 Principal로 허용)
 {
   "Version": "2012-10-17",
   "Statement": [{
     "Sid": "CrossAccountReadFromB",
     "Effect": "Allow",
-    "Principal": {
-      "AWS": "arn:aws:iam::B-ACCOUNT-ID:role/CodePipeline-SourceAccess-Role"
-    },
     "Action": [
       "codecommit:GitPull",
       "codecommit:GetBranch",
@@ -208,13 +205,15 @@ Pro 시험은 도구 비교를 좋아한다. CodeCommit이 다른 Git 호스팅�
 
 > CodeCommit의 cross-account 패턴은 **데이터 평면(Git protocol)과 제어 평면(IAM)을 분리**한다는 AWS 설계 철학을 잘 보여준다. Git protocol 자체는 HTTPS endpoint를 그대로 쓰지만(public internet), 인증은 IAM이 처리하므로 네트워크적으로 VPC peering이나 Direct Connect가 필요 없다. 이 부분이 시험에서 함정으로 쓰인다 — "cross-account CodeCommit 접근을 위해 VPC Peering 필요"는 오답이다.
 
-> Resource Policy + Identity Policy의 **이중 평가**는 IAM의 핵심 원칙이다. Cross-account에서는 두 정책 모두 Allow여야 접근이 허용된다 — "Both policies must allow" 원칙. 같은 계정 내에서는 둘 중 하나만 Allow면 충분(특정 서비스 예외 제외)하지만, cross-account는 항상 양쪽 다 필요하다. 이 비대칭이 헷갈리면 SCP + Permission Boundary + Resource Policy + Identity Policy의 평가 순서를 다시 한 번 점검할 가치가 있다.
+> Trust Policy(Account A) + Identity Policy(Account B)의 **이중 평가**는 IAM의 핵심 원칙이다. Cross-account에서는 두 정책 모두 Allow여야 접근이 허용된다 — "Both policies must allow" 원칙. 같은 계정 내에서는 둘 중 하나만 Allow면 충분(특정 서비스 예외 제외)하지만, cross-account는 항상 양쪽 다 필요하다. 이 비대칭이 헷갈리면 SCP + Permission Boundary + Resource Policy + Identity Policy의 평가 순서를 다시 한 번 점검할 가치가 있다.
 
 > 한 미디어 회사가 멀티 계정에서 CodePipeline을 운영하는데, "어떤 PR도 prod 계정의 CodeCommit에 접근 못 하게" 추가 가드레일을 SCP로 만들었다. 그런데 SCP에 `codecommit:GitPull`을 Deny로 박아두고 `NotPrincipal`을 잘못 작성해서 정작 Shared Services의 Pipeline Role까지 차단됐다. 30분간 prod 배포가 막혔다. 교훈: SCP의 Deny + NotPrincipal 조합은 화이트리스트가 까다롭다 — `aws:PrincipalArn` 조건이나 `aws:PrincipalOrgID`로 양성 리스트를 명시하는 게 안전하다.
 
 ## CodeCommit Sunset — 2024년 7월 25일 이후의 시험 출제 패턴
 
 2024년 7월 25일 AWS는 CodeCommit의 **신규 고객 가입을 중단**했다. 이 결정은 시험에 미묘한 그림자를 드리운다.
+
+> ⚠️ 이후 AWS 는 2025-11-25 에 CodeCommit 을 신규 고객에게 다시 열었어요(공식 문서 변경 이력). 아래 표는 가입 중단 기간의 시험 문구 기준이며, 시험 범위 설명은 그대로 유지해요.
 
 | 사실 | 시험 출제 형태 |
 |------|--------------|
@@ -273,7 +272,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 
 > **함정 정리**
 > - **함정 1**: IAM User access key를 git에 직접 사용 가능 → 불가능. Git Credentials 또는 GRC/Credential Helper 필요.
-> - **함정 2**: Cross-account에 VPC Peering 필요 → 불필요. IAM/Resource Policy + Pipeline의 roleArn으로 충분.
+> - **함정 2**: Cross-account에 VPC Peering 필요 → 불필요. IAM Role(Trust Policy) + Pipeline의 roleArn으로 충분.
 > - **함정 3**: CodeCommit이 자동으로 cross-region 복제 → 안 함. Lambda 미러링이 표준.
 > - **함정 4**: Approval Rule Template은 저장소 단위 → 아님. 계정 단위 정의 + 저장소에 association.
 > - **함정 5**: 신규 가입 중단됐으니 기존 고객도 신규 repo 못 만듦 → 만들 수 있음.
@@ -284,7 +283,7 @@ CodeGuru Reviewer는 ML 기반으로 PR을 분석해 자동 코멘트를 다는 
 1. ⭐ CodeCommit 인증 4종 — Git Credentials(User 전용), SSH(User 전용), Credential Helper(Role 가능), GRC(SSO/MFA). 시나리오의 사용자 유형이 IAM User인지 Role/페더레이션인지에 따라 답이 갈린다.
 2. ⭐ 모든 git 이벤트가 EventBridge에 자동 발행 — 자동화 시작점. Webhook 별도 운영 불필요.
 3. ⭐ Approval Rule Template은 계정 단위, association으로 저장소 적용. `ApprovalPoolMembers`는 assumed-role ARN 패턴.
-4. ⭐ Cross-account = Resource Policy(A) + Identity Policy(B) + Pipeline Source Action의 roleArn + KMS Key Policy. 4개 중 하나라도 빠지면 실패.
+4. ⭐ Cross-account = Role Trust Policy(A) + Identity Policy(B) + Pipeline Source Action의 roleArn + KMS Key Policy. 4개 중 하나라도 빠지면 실패.
 5. ⭐ 2024-07-25 신규 가입 중단, 기존 고객은 신규 repo 생성 포함 정상 사용. 마이그레이션 시나리오로 나올 수 있다.
 6. ⭐ Native cross-region 복제 없음. EventBridge → Lambda → `git push --mirror` 패턴.
 7. ⭐ GitHub Actions → AWS는 OIDC + `AssumeRoleWithWebIdentity`가 정답 패턴.

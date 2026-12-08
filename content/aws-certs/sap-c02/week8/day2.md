@@ -28,7 +28,7 @@ Step Functions는 같은 ASL 언어를 쓰지만 두 가지 실행 모드로 갈
 | 최대 실행 시간 | 1년 | 5분 |
 | 가격 모델 | **상태 전이당**($25/M 전이) | **호출 횟수 + 실행 시간**(Lambda와 유사) |
 | 실행 이력 보존 | 90일 (모든 상태 보존) | CloudWatch Logs only |
-| 정확히 1회(at-most-once) | At-least-once + idempotent 보장 | Async: at-most-once / Sync: at-least-once |
+| 실행 보장 | 정확히 1회(exactly-once) | Async: 최소 1회(at-least-once) / Sync: 최대 1회(at-most-once) |
 | 사용 사례 | 주문 처리, ETL, 머신러닝 파이프라인, 사람 승인 | IoT 이벤트 처리, 마이크로서비스 oneshot, API backend |
 | 가시성 | 콘솔에 전체 실행 그래프 + 상태 시각화 | CloudWatch Logs 기반 (실행 그래프 없음) |
 

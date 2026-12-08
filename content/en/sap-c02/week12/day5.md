@@ -13,7 +13,7 @@ The essence of a commitment discount is **risk transfer**. AWS has to buy physic
 | Compute Savings Plans | ~66% | ★★★★★ (EC2, Fargate, Lambda combined) | $/hour | Diverse compute workloads |
 | EC2 Instance Savings Plans | ~72% | ★★★ (family and Region fixed) | $/hour | Sustained use of a specific family |
 | Standard RI | ~72% | ★★ (family and OS fixed) | Instance | 24-hour operation with no family change |
-| Convertible RI | ~54% | ★★★★ (exchangeable across family and OS) | Instance | Family change expected |
+| Convertible RI | ~66% | ★★★★ (exchangeable across family and OS) | Instance | Family change expected |
 | Zonal RI | ~72% | ★ (specific AZ) | Instance | Capacity guarantee needed |
 
 Viewed as a risk spectrum: **On-Demand** (AWS bears all the risk, 0% discount) → **Convertible RI** → **Compute SP** → **EC2 Instance SP / Standard RI** (the customer bears the commitment risk heavily, ~72%) → **Spot** (the customer bears even the interruption risk, ~90%). The "flexibility vs discount" tradeoff in every exam scenario is a matter of where on this spectrum to place the workload.

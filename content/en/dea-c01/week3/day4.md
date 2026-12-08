@@ -105,7 +105,7 @@ Pattern matching means consumers get "relevant events" only. AWS service events 
 | Broadcast one message to many, low-latency fan-out | SNS (or SNS→SQS) |
 | Content-based routing, AWS events, schema | EventBridge |
 
-> 🎯 **Scenario**: E-commerce "order created" triggers payment, inventory, email, and analytics simultaneously. Setup: (1) Order service publishes `OrderPlaced` to EventBridge → (2) Rules route to payment/inventory (SQS queues, durable), email (SNS, immediate), analytics (Firehose→S3) → (3) Each SQS consumer independently processes, failures to DLQ. Components unaware of each other, loose coupling is key.
+> 🎯 **Scenario**: E-commerce "order created" triggers payment, inventory, email, and analytics simultaneously. Setup: (1) Order service publishes `OrderPlaced` to EventBridge → (2) Rules route to each domain (payment/inventory/notification/analytics) → (3) durable payment and inventory use SQS queues as targets and consumers process safely, failures go to the DLQ → (4) analytics is routed to Firehose→S3. Components unaware of each other, loose coupling is key.
 
 ![EventBridge rules match one order event by content and route payment and stock to SQS, notification to a notification service, and analytics through Firehose to S3](/diagrams/en/dea-c01-w3-eventbridge-routing.svg)
 

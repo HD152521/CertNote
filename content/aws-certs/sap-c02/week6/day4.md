@@ -6,6 +6,8 @@
 
 ## App2Container (A2C): 코드 없이 컨테이너화
 
+> ⚠️ 2025-11-07 부터 신규 고객은 App2Container(와 Porting Assistant for .NET 등 .NET 현대화 도구)를 사용할 수 없어요(기존 고객은 계속 사용, 대체는 AWS Transform). 시험 범위 설명은 아래 그대로 유지해요.
+
 App2Container는 현재 실행 중인 Java 또는 .NET IIS 앱을 소스 코드 없이 Docker 이미지로 변환하는 AWS CLI 도구다.
 
 ### A2C가 해결하는 문제
@@ -28,7 +30,7 @@ App2Container는 현재 실행 중인 Java 또는 .NET IIS 앱을 소스 코드 
 
 > ⚠️ **함정 2**: .NET Framework 앱을 A2C로 컨테이너화하면 **Windows Container**가 만들어진다. Linux Container로 바꾸려면 **.NET Core(현재 .NET 8)로 포팅**이 필요하고, 그 작업을 도와주는 것이 Porting Assistant다.
 
-### A2C 5단계 워크플로우
+### A2C 6단계 워크플로우
 
 ```
 1. init        ─── A2C 초기화, IAM/리전 설정

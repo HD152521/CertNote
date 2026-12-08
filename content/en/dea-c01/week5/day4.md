@@ -46,7 +46,7 @@ Compression reduces both S3 storage cost and scan cost. The key to choosing a co
 |------|--------|------|-----------|
 | Snappy | Medium | Fast | Yes (inside Parquet/ORC) |
 | Gzip | High | Slow | No, for standalone text |
-| Zstd | High | Fast | Yes |
+| Zstd | High | Fast | Yes (inside Parquet/ORC); no for standalone files |
 | Bzip2 | Very high | Very slow | Yes |
 | LZO | Low | Fast | Yes (when indexed) |
 
@@ -109,7 +109,7 @@ The recommended file size is generally in the **128 MB to 1 GB** range. If files
 The order of checks when you run into a performance or cost problem:
 
 1. **Format**: Did you move from text (CSV/JSON) to columnar (Parquet/ORC)?
-2. **Compression**: Are you using a splittable codec (Snappy/Zstd)? Is there any huge single Gzip file?
+2. **Compression**: Are you using a codec applied inside Parquet/ORC (Snappy/Zstd)? Is there any huge single Gzip file?
 3. **Partitioning**: Did you partition on a frequently filtered low-cardinality column so that pruning works?
 4. **File size**: Did you compact small files to 128 MB to 1 GB?
 
@@ -117,7 +117,7 @@ These four determine Athena scan cost, Redshift Spectrum cost, and EMR/Glue proc
 
 ## Summary
 
-Performance and cost optimization comes down to "minimizing the data you read." Columnar formats (Parquet) reduce the horizontal dimension through column pruning and statistics-based skipping, while partitioning reduces the vertical dimension by skipping whole directories you don't need to read. For compression, choose a splittable codec (Snappy/Zstd) to get parallelism and savings at the same time, and eliminate small-file overhead with compaction. A huge single Gzip CSV is the worst case; Parquet + Snappy + date partitioning + an appropriate file size is the standard. Tomorrow we do a comprehensive review of all of Week 5.
+Performance and cost optimization comes down to "minimizing the data you read." Columnar formats (Parquet) reduce the horizontal dimension through column pruning and statistics-based skipping, while partitioning reduces the vertical dimension by skipping whole directories you don't need to read. For compression, choose a codec applied inside Parquet/ORC (Snappy/Zstd) to get parallelism and savings at the same time, and eliminate small-file overhead with compaction. A huge single Gzip CSV is the worst case; Parquet + Snappy + date partitioning + an appropriate file size is the standard. Tomorrow we do a comprehensive review of all of Week 5.
 
 ---
 

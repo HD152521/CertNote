@@ -26,11 +26,11 @@
 <rect x="390" y="16" width="350" height="190" rx="10" fill="none" stroke="#8ddb8c" stroke-width="1.4" stroke-dasharray="6 4"/>
 <text class="m" x="402" y="33" style="fill:#8ddb8c">SSM Automation: automatic, reversible</text>
 <rect class="box" x="406" y="44" width="150" height="48" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="481" y="64" text-anchor="middle">Isolate</text>
-<text class="m" x="481" y="81" text-anchor="middle">sg-quarantine</text>
+<text class="t" x="481" y="64" text-anchor="middle">Preserve evidence</text>
+<text class="m" x="481" y="81" text-anchor="middle">aws:createImage</text>
 <rect class="box" x="574" y="44" width="150" height="48" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="649" y="64" text-anchor="middle">Preserve evidence</text>
-<text class="m" x="649" y="81" text-anchor="middle">aws:createImage</text>
+<text class="t" x="649" y="64" text-anchor="middle">Isolate</text>
+<text class="m" x="649" y="81" text-anchor="middle">sg-quarantine</text>
 <rect class="box" x="406" y="108" width="318" height="48" rx="6" stroke="#8ddb8c"/>
 <text class="t" x="565" y="128" text-anchor="middle">Notify</text>
 <text class="m" x="565" y="145" text-anchor="middle">Lambda → Slack, Jira ticket</text>

@@ -57,7 +57,7 @@ The DOP-C02 exam focuses primarily on Private Registry. Public Gallery hosts AWS
 
 The two scanning modes differ not just in features but in **fundamental differences in scanning engines and data sources**.
 
-**Basic Scanning**: Uses open-source Clair engine. Clair searches known vulnerabilities in OS packages (apt, yum, apk) based on the CVE (Common Vulnerabilities and Exposures) database. Single scan at push—images are only checked when they arrive in ECR.
+**Basic Scanning**: The current official documentation says it uses AWS native technology with the CVE (Common Vulnerabilities and Exposures) database (it used to use the open-source Clair engine, so older material and exam wording may still say Clair). It searches known vulnerabilities in OS packages (apt, yum, apk). Single scan at push—images are only checked when they arrive in ECR.
 
 **Enhanced Scanning (AWS Inspector)**: Inspector uses a richer database including Amazon Guard vulnerability intelligence. Beyond OS packages, it scans language-specific dependencies: Python pip, Node.js npm, Java Maven, .NET NuGet, and others. **Continuous Scanning**—if new CVEs are published while an image exists in ECR, it automatically re-evaluates. An image that passed scanning yesterday can become CRITICAL today due to a new CVE, and Inspector automatically detects this, notifying via Security Hub and EventBridge.
 

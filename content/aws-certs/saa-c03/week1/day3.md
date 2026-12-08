@@ -108,7 +108,7 @@ Permissions Boundary는 User나 Role에 첨부하는 **권한의 상한선**이�
 
 > ⚠️ **함정**: Permissions Boundary는 권한을 "주지" 않는다. 상한선만 정한다. Identity Policy가 `s3:GetObject`를 안 줬으면 Boundary가 `s3:*`이어도 Get은 안 된다. 시험에선 "Boundary를 붙였더니 어떤 권한이 활성화되었다"는 보기가 함정으로 쓰인다. 또 하나: Boundary는 IAM Principal에만 붙고 Resource에는 못 붙는다. 리소스 측 상한은 SCP나 Resource Policy로 다뤄야 한다.
 
-Boundary와 SCP가 둘 다 "상한"이지만 적용 지점이 다르다. **SCP는 호출 시점에 호출자 계정의 모든 Principal에 적용**, **Boundary는 그 Principal 개별에 적용**. 즉 SCP는 굵은 그물, Boundary는 가는 그물이다. 큰 조직에서는 "Organizations SCP로 회사 정책 강제 → 각 계정 안에서 Boundary로 팀별 한도 강제 → Identity Policy로 실제 권한 부여"의 3단 구조가 표준 패턴이다.
+Boundary와 SCP가 둘 다 "상한"이지만 적용 지점이 다르다. **SCP는 호출 시점에 호출자 계정의 모든 Principal에 적용**(단 관리 계정은 제외), **Boundary는 그 Principal 개별에 적용**. 즉 SCP는 굵은 그물, Boundary는 가는 그물이다. 큰 조직에서는 "Organizations SCP로 회사 정책 강제 → 각 계정 안에서 Boundary로 팀별 한도 강제 → Identity Policy로 실제 권한 부여"의 3단 구조가 표준 패턴이다.
 
 ## ABAC: 태그 기반 접근 제어
 
@@ -181,7 +181,10 @@ AssumeRoleWithWebIdentity는 OIDC 토큰의 서명을 IdP의 JWKS(JSON Web Key S
 [ Request: principal P, action A, resource R ]
           │
           ▼
-   1. Organizations SCP 체크 → Deny면 끝
+   0. 모든 정책(SCP·RCP·리소스·자격 증명·경계·세션)에서 명시적 Deny 먼저 확인 → 있으면 끝
+          │ 없음
+          ▼
+   1. Organizations SCP 체크 → Allow 없으면 Deny(관리 계정엔 미적용)
           │ Allow
           ▼
    2. Resource-based Policy 체크 (cross-account면 필수)

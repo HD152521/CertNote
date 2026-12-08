@@ -56,6 +56,8 @@ EventBridge Rule (이벤트 패턴 필터)
 알림/추적 (SNS / Chatbot(Slack) / Incident Manager)
 ```
 
+> ⚠️ 2025-11-07 부터 신규 고객은 위 그림의 Incident Manager 를 사용할 수 없어요(기존 고객은 계속 사용). 시험 범위 설명은 그대로 유지해요.
+
 > 이것이 **이벤트 기반 아키텍처(Event-Driven Architecture, EDA)**의 정수다. 핵심은 **생산자(이벤트 발행)와 소비자(대응)의 느슨한 결합(loose coupling)** — GuardDuty는 "누가 내 Finding을 처리하는지" 모르고 그냥 이벤트를 발행하며, EventBridge가 라우팅을 책임진다. 이는 도메인 4에서 본 관찰성의 제어 루프와 같은 **폐쇄 루프 제어(closed-loop control)**다 — 탐지(센서) → 판단(EventBridge 필터) → 작동(actuator) → 다시 상태 관측. 사이버네틱스(cybernetics)의 피드백 루프가 보안 운영으로 내려온 형태다. EventBridge가 SNS·Lambda 직접 호출보다 우월한 이유: (1) 풍부한 이벤트 패턴 필터링(내용 기반 라우팅), (2) 다중 대상 fan-out, (3) cross-account 이벤트 버스(한 계정의 보안 이벤트를 중앙 Audit 계정 버스로), (4) 재시도·DLQ·아카이브·리플레이. 시험에서 "자동 대응의 진입점"은 거의 항상 EventBridge다.
 
 > 대상 선택(Lambda vs SSM Automation vs Step Functions)이 Pro 시험에서 갈리는 지점이다. **Lambda**는 코드로 임의 조치를 하지만 15분 제한·상태 관리 부담이 있어 단순·즉시 조치에 맞다. **SSM Automation**은 사전 정의된 Runbook(수백 개 AWS 제공 + 커스텀)을 쓰고, 결정적으로 **`aws:approve` 단계로 사람 승인을 워크플로에 넣을 수 있다** — "자동 수정하되 위험한 조치는 사람이 승인" 요건의 정답이다. **Step Functions**는 다단계·분기·재시도·긴 실행·**감사 가능한 실행 이력**이 필요한 복잡한 Runbook에 맞다(Standard 워크플로는 1년까지, 각 단계가 기록돼 사후 감사 가능). 시험 매핑: "사람 승인 포함 Runbook" → SSM Automation aws:approve, "다단계·재시도·감사 추적 워크플로" → Step Functions Standard, "단순 즉시 조치" → Lambda.

@@ -202,6 +202,8 @@ Model selection and threshold decision are two separate steps. First choose the 
 
 ## Confusing Pairs Comparison Table
 
+> ⚠️ SageMaker Debugger is no longer open to new customers (existing customers can keep using it). The exam-scope explanation below is kept as is.
+
 | Comparison | Key difference |
 |------|------|
 | Supervised vs unsupervised | Labels present vs absent |

@@ -21,7 +21,8 @@ Secrets Manager의 가장 큰 차별점은 **자동 회전(automatic rotation)**
 2) setSecret
    ├─ RDS API로 새 비밀번호를 DB에 적용
    │  (RDS user의 패스워드 변경)
-   ├─ 이 시점 DB는 옛 + 새 비밀번호 둘 다 받음(짧은 기간)
+   ├─ 단일 사용자 회전: 열린 connection은 유지, 새 connection은 새 비번
+   │  (옛·새 둘 다 유효한 건 교대 사용자 회전)
 
 3) testSecret
    ├─ 새 비밀번호로 DB 연결 테스트
@@ -34,7 +35,7 @@ Secrets Manager의 가장 큰 차별점은 **자동 회전(automatic rotation)**
 
 ![회전 Lambda 의 네 단계에서 새 버전이 AWSPENDING 으로 저장되고, 마지막 finishSecret 에서 AWSCURRENT 라벨이 새 버전으로 옮겨 가며 옛 버전은 AWSPREVIOUS 가 되는 흐름](/diagrams/saa-c03-w8-secret-rotation.svg)
 
-이 라이프사이클의 핵심 통찰은 **AWSCURRENT가 즉시 바뀌지 않고 testSecret이 성공한 후에만 승격된다** 는 점이다. 만약 새 비밀번호 생성은 됐지만 DB 적용이 실패하면, AWSCURRENT는 옛 비밀번호 그대로 유지되므로 애플리케이션이 멈추지 않는다. 또한 AWSPREVIOUS가 일정 기간 살아 있으므로, 회전 시점에 마침 활성 커넥션을 들고 있던 클라이언트도 다음 reconnect 때까지는 옛 비밀번호로 계속 동작한다. 이게 "다운타임 없는 회전"이 가능한 이유다.
+이 라이프사이클의 핵심 통찰은 **AWSCURRENT가 즉시 바뀌지 않고 testSecret이 성공한 후에만 승격된다** 는 점이다. 만약 새 비밀번호 생성은 됐지만 DB 적용이 실패하면, AWSCURRENT는 옛 비밀번호 그대로 유지되므로 애플리케이션이 멈추지 않는다. 또한 회전 중에도 열려 있는 커넥션은 끊기지 않으므로, 회전 시점에 마침 활성 커넥션을 들고 있던 클라이언트도 다음 reconnect 때까지는 계속 동작한다. 이게 "다운타임 없는 회전"이 가능한 이유다.
 
 | 버전 라벨 | 의미 | 수명 |
 |----------|------|------|

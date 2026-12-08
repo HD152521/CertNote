@@ -132,15 +132,16 @@ Resource-based policy는 두 방향에서 평가된다는 점이 중요하다. A
 IAM 평가 순서는 시험에서 헷갈리기 쉬운 부분이다. AWS는 [공식 문서](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)에서 명시적으로 정의한다.
 
 ```
-1. SCP (Service Control Policy) — Organizations에서 강제. 거부면 즉시 거부.
+0. Explicit Deny 확인 — 모든 정책(SCP·RCP·리소스·자격 증명·경계·세션)에서 Deny를 먼저 찾는다. 하나라도 있으면 즉시 Deny.
+1. SCP (Service Control Policy) — Organizations에서 강제. Allow가 없으면 Deny(관리 계정엔 미적용).
 2. Resource-based policy — S3 버킷 정책 등. 같은 계정이면 OR, cross-account면 AND.
 3. Identity-based policy — User/Group/Role의 attached policies.
-4. Permission boundary — Role/User에 설정된 상한. 거부면 즉시 거부.
-5. Session policy — AssumeRole 시 inline으로 좁힌 범위. 거부면 즉시 거부.
-6. Explicit Deny — 어떤 단계에서든 Deny가 나오면 최종 결과는 Deny.
+4. Permission boundary — Role/User에 설정된 상한. 허용하지 않으면 Deny.
+5. Session policy — AssumeRole 시 inline으로 좁힌 범위. 허용하지 않으면 Deny.
+(조직에서 RCP를 쓰면 SCP와 함께 리소스 쪽 상한으로 평가된다. 같은 계정에서 리소스 정책이 사용자·세션을 직접 지정하면 경계·세션 정책의 암묵적 거부를 우회할 수 있다.)
 ```
 
-Explicit Deny가 모든 Allow를 이긴다는 점, 그리고 SCP/Permission Boundary는 **상한을 정한다**는 점(권한을 부여하지 않고 차감만 한다)이 핵심이다. SCP를 처음 도입할 때 흔한 오해가 "SCP에 Allow를 적었으니 권한이 생긴다"는 오해다. SCP는 차단만 한다.
+Explicit Deny가 모든 Allow를 이긴다는 점, 그리고 SCP/Permission Boundary는 **상한을 정한다**는 점(권한을 부여하지 않고, 한계 안에 Allow가 있어야 통과하는 필터다)이 핵심이다. SCP를 처음 도입할 때 흔한 오해가 "SCP에 Allow를 적었으니 권한이 생긴다"는 오해다. SCP는 권한을 주지 않고 허용 범위만 제한한다.
 
 ## 정리
 

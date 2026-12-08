@@ -89,10 +89,10 @@ aws cloudformation create-stack-instances \
   }'
 ```
 
-- **MaxConcurrentCount**: 동시에 처리할 Stack Instance 개수. 200 계정 × 3 리전 = 600 Instance 중 한 번에 20개씩 진행.
+- **MaxConcurrentCount**: 동시에 처리할 **대상 계정** 수(Stack Instance 수가 아니다). 200 계정이면 한 번에 20개 계정씩 진행하고, SEQUENTIAL이면 리전은 한 번에 하나씩 처리한다.
 - **MaxConcurrentPercentage**: 비율로 지정(%). Count보다 우선 적용 가능.
-- **FailureToleranceCount**: 누적 실패 허용 개수. 이 숫자에 도달하면 전체 operation 중단.
-- **FailureTolerancePercentage**: 비율로 실패 허용. 600 Instance 중 2%(12개) 실패 허용.
+- **FailureToleranceCount**: **리전별** 실패 허용 개수(리전 단위 적용, 전체 누적이 아니다). 한 리전에서 이 숫자를 초과하면 그 리전의 operation이 FAILED가 되고 남은 리전의 operation은 취소된다.
+- **FailureTolerancePercentage**: 비율로 실패 허용. 리전당 200 Instance라면 2%(4개)까지 허용(소수점은 내림).
 - **RegionConcurrencyType**: PARALLEL(모든 리전 동시) vs SEQUENTIAL(리전 순차).
 - **RegionOrder**: SEQUENTIAL일 때 리전 순서 명시.
 

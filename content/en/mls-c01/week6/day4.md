@@ -39,6 +39,8 @@ What data?     PCA          Document scale?   K-Means
 
 ## Random Cut Forest (RCF) — Anomaly Detection
 
+> ⚠️ Kinesis Data Analytics for SQL applications can no longer be created from 2025-10-15 and are deleted starting 2026-01-27 (successor: Amazon Managed Service for Apache Flink). The exam-scope explanation below is kept as is.
+
 It builds trees by cutting the data at random and assigns a high **anomaly score** to points that are easily isolated (rare).
 
 - **Use**: Anomaly detection (unsupervised). Time series spikes, rare patterns

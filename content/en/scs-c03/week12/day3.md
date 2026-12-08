@@ -99,7 +99,7 @@ The same concept exists on the backup side — **AWS Backup Vault Lock** provide
    │
    ├─ Where is the sensitive data? ──► Macie
    │
-   └─ Keep it from leaving the org ──► SCP (outbound door) + RCP (inbound door) + aws:PrincipalOrgID
+   └─ Keep it from leaving the org ──► SCP (outbound door, aws:ResourceOrgID) + RCP (inbound door, aws:PrincipalOrgID)
 ```
 
 > 🎯 **Integrated Scenario A**: "For regulatory reasons we must solely own and control the key material, S3 data must be encrypted with that key, and we must audit who used the key." Answer: a **CloudHSM-backed KMS custom key store** (sole ownership of key material, FIPS L3) → use that CMK for **S3 SSE-KMS** (access controlled through the key policy) → audit KMS API calls (`Decrypt`/`GenerateDataKey`) with **CloudTrail**. Key ownership (CloudHSM) + control (key policy) + auditing (CloudTrail) — a three-part answer.
@@ -149,7 +149,7 @@ If you memorize the shape of just three typical SCP statements, you can tell apa
 
 - **Region lock**: Deny when `aws:RequestedRegion` is outside the allowed list — but if you forget the **exceptions for global services and us-east-1**, the console, CloudFront, ACM, and IAM break.
 - **Defense against detection evasion**: Deny `cloudtrail:StopLogging`, `DeleteTrail`, `guardduty:DeleteDetector`, `config:StopConfigurationRecorder`, and `securityhub:DisableSecurityHub` — but **leave one security-maintenance role as an exception using an `ArnNotLike` condition**, and monitor that role's use through CloudTrail.
-- **Organization boundary**: Deny `ec2:ModifySnapshotAttribute`, `ModifyImageAttribute`, `ram:CreateResourceShare`, and similar actions when `aws:PrincipalOrgID` does not match.
+- **Organization boundary**: Deny `ec2:ModifySnapshotAttribute`, `ModifyImageAttribute`, `ram:CreateResourceShare`, and similar actions in an SCP (the resource belongs to our org, so a `ResourceOrgID` condition cannot be used; exempt privileged roles if needed). Limit sharing to the organization with service-specific conditions such as `ram:RequestedAllowsExternalPrincipals`. General resource access is blocked with `aws:ResourceOrgID` in SCPs (trusted resources only) and `aws:PrincipalOrgID` in RCPs and resource policies (trusted identities only).
 
 ### The Outbound Door and the Inbound Door: SCP vs RCP
 
@@ -157,7 +157,7 @@ If you memorize the shape of just three typical SCP statements, you can tell apa
         [ Our organization ]                 [ Outside ]
 
   Principal ──(snapshot share · data copy)──▶  External account
-      └── Blocked by SCP + aws:PrincipalOrgID   (outbound door)
+      └── Blocked by SCP + aws:ResourceOrgID    (outbound door)
 
   Our resource ◀──(access via misconfigured resource policy)── External principal
       └── Blocked by RCP + aws:PrincipalOrgID   (inbound door)

@@ -45,6 +45,8 @@
 
 5. **학습** — 비난 없는 포스트모템(스위스 치즈 모델·Just Culture)으로 데이터를 학습으로 전환해 피드백 루프를 닫는다.
 
+> ⚠️ 2025-11-07 부터 신규 고객은 Incident Manager 를 사용할 수 없어요(기존 고객은 계속 사용). 시험 범위 설명은 그대로 유지해요.
+
 > 💡 **관련 이론**: Week 12 전체는 사실 하나의 거대한 **MAPE-K 루프**(IBM Autonomic Computing)다 — Monitor(CloudWatch/GuardDuty) → Analyze(EventBridge 패턴 매칭) → Plan(어느 대응 경로로 보낼지) → Execute(Lambda/SSM/Step Functions/Incident Manager), 그리고 이 넷이 공유하는 Knowledge(런북·포스트모템·스키마 레지스트리). 개별 서비스를 외우는 대신 이 루프의 어느 단계에 무엇이 들어가는지로 이해하면, 처음 보는 시나리오도 "이건 Analyze 단계의 라우팅 문제군 → EventBridge"처럼 분해된다. 그리고 학습 단계가 Knowledge를 갱신해 다음 루프를 개선하는 것이 자율 시스템의 정수다.
 
 ## 컴포넌트 선택의 결정 트리

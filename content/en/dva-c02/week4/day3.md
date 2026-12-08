@@ -330,16 +330,16 @@ If a caller sends `max-age=0` without permission, API Gateway returns **403 Forb
 
 ## The Throttling Hierarchy: Four Layers and the Token Bucket
 
-API Gateway throttling consists of four independent layers. The higher layers are applied before the lower ones.
+API Gateway throttling consists of four independent layers. Per the official docs, the more specific settings are applied first.
 
 ```
-Layer 1: AWS account level (default 10,000 RPS per region / burst 5,000)
+Layer 1: Usage plan level (per API key / per method in a usage plan)
     ↓ 429 on exceed
-Layer 2: Stage level (Default Method Throttling)
+Layer 2: Stage level (per-method Method Throttling)
     ↓ 429 on exceed
-Layer 3: Method level (Route-level Throttling)
+Layer 3: AWS account level (default 10,000 RPS per region / burst 5,000)
     ↓ 429 on exceed
-Layer 4: Usage plan level (per API key)
+Layer 4: AWS Regional level (AWS throttling limits, cannot be changed)
     ↓ 429 on exceed
     ↓ all pass
 Backend integration

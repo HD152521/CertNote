@@ -48,7 +48,7 @@ DNS + API      light mesh              (Envoy sidecar)
 | Essence | Service Registry | ECS-integrated mesh (lightweight) | Full Service Mesh |
 | Envoy sidecar | None | Auto-injected | Auto-injected |
 | Discovery | DNS or HTTP API | Client-side LB | xDS-based routing |
-| mTLS | None | None (2024) | ACM Private CA integration |
+| mTLS | None | TLS encryption supported (AWS Private CA certificates issued and rotated automatically; official docs describe TLS, not mTLS) | ACM Private CA integration |
 | Weighted routing (canary) | None | None | Virtual Router weight |
 | Circuit breaker | None | Partial (retries, timeout) | Full support |
 | Observability | None | CloudWatch metrics auto | X-Ray, CloudWatch integration |
@@ -110,7 +110,7 @@ After, other ECS Services in same namespace call `http://myapp/...`, Envoy autom
 
 Service Connect advantage: **low operational burden**. No need writing Virtual Service, Router, Node manifests like App Mesh; ECS Service option block suffices. Metrics auto-flowing to CloudWatch (traffic, error rate, latency) come as default dashboard.
 
-Downside: **no full-mesh features**. Weighted-canary, circuit breaker, mTLS unsupported (2024). Need them? Switch to App Mesh, or if mixing ECS+EKS, add EKS + Istio.
+Downside: **no full-mesh features**. Weighted-canary and circuit breaker are unsupported (TLS encryption is supported via AWS Private CA, but not App Mesh-level mTLS policy). Need them? Switch to App Mesh, or if mixing ECS+EKS, add EKS + Istio.
 
 > 💡 **Related Theory**: Client-side load-balancing has **no extra hop** vs. server-side (ALB). ALB adds hop: client → ALB → server (2 hops); client-side: client → server (1 hop). Deep call chains (5-10 services) accumulate latency. gRPC's Round Robin and xDS resolvers use same thinking. Downside: client knows server list directly. Cloud Map auto-refresh solves this.
 

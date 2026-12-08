@@ -48,7 +48,7 @@ DNS + API         가벼운 메시 기능              (Envoy 사이드카)
 | 본질 | Service Registry | ECS 통합 메시 (가벼움) | Full Service Mesh |
 | Envoy 사이드카 | 없음 | 자동 주입 | 자동 주입 |
 | 디스커버리 방식 | DNS 또는 HTTP API | 클라이언트 사이드 LB | xDS 기반 라우팅 |
-| mTLS | 없음 | 없음(2024 기준) | ACM Private CA 통합 |
+| mTLS | 없음 | TLS 암호화 지원(AWS Private CA 인증서 자동 발급·회전, 공식 문서는 mTLS 가 아닌 TLS 로 서술) | ACM Private CA 통합 |
 | 가중치 라우팅 (카나리) | 없음 | 없음 | Virtual Router 가중치 |
 | 서킷 브레이커 | 없음 | 일부(재시도·타임아웃) | 완전 지원 |
 | 관찰성 | 없음 | CloudWatch 메트릭 자동 | X-Ray·CloudWatch 통합 |
@@ -110,7 +110,7 @@ aws ecs update-service \
 
 Service Connect의 장점은 **운영 부담이 작다**는 점이다. App Mesh처럼 Virtual Service·Virtual Router·Virtual Node를 매니페스트로 작성할 필요 없이, ECS Service 옵션 한 블록으로 끝난다. CloudWatch에 자동으로 흘러가는 메트릭(트래픽량·에러율·지연시간)도 기본 대시보드로 제공된다.
 
-단점은 풀 메시 기능이 없다는 점이다. **가중치 기반 카나리·서킷 브레이커·mTLS는 미지원**(2024 기준). 이게 필요하면 App Mesh로 가거나, ECS와 EKS를 같이 쓴다면 EKS + Istio를 쓰는 게 패턴이다.
+단점은 풀 메시 기능이 없다는 점이다. **가중치 기반 카나리·서킷 브레이커는 미지원**이다(TLS 암호화는 AWS Private CA 로 지원하지만 App Mesh 수준의 mTLS 정책은 아니다). 이게 필요하면 App Mesh로 가거나, ECS와 EKS를 같이 쓴다면 EKS + Istio를 쓰는 게 패턴이다.
 
 클라이언트 사이드 로드밸런싱은 서버 사이드(ALB)와 비교하면 **추가 hop이 없다**는 장점이 있다. ALB를 거치면 client → ALB → server로 2 hop이고, 클라이언트 사이드는 client → server 1 hop이다. 마이크로서비스 호출 체인이 깊을수록(5~10 서비스) 누적 지연 시간 차이가 커진다. 같은 발상이 gRPC의 Round Robin·xDS resolver에도 있다. 단점은 클라이언트가 서버 목록을 직접 알아야 한다는 점인데, 이걸 Cloud Map이 자동 갱신해서 해결한다.
 

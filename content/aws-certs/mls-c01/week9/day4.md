@@ -22,6 +22,8 @@
 
 ## SageMaker Debugger: 학습 과정을 들여다보다
 
+> ⚠️ SageMaker Debugger 는 신규 고객이 사용할 수 없다(기존 고객은 계속 사용 가능, 신규 기능 계획 없음). 공식 문서는 MLflow·TensorBoard·CloudWatch 로 대체하도록 안내한다. 시험 범위 설명은 아래 그대로 유지한다.
+
 Debugger는 학습 중 텐서(가중치, 기울기, 손실, 활성값 등)를 주기적으로 캡처해 S3에 저장하고, **규칙(Rule)**으로 이상을 자동 탐지한다. 학습이 잘못된 방향으로 갈 때 조기에 알아챈다.
 
 ```python

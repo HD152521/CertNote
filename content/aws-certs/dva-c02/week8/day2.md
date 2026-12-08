@@ -27,7 +27,7 @@ CodeDeploy는 EC2/온프레미스, Lambda, ECS 세 가지 대상을 지원하는
 
 > ⚠️ **함정**: "ECS에서 In-Place 배포를 사용하려면?"이라는 질문은 함정이다. **ECS는 CodeDeploy로 Blue/Green만 지원**한다. ECS 자체의 rolling update 기능은 CodeDeploy를 안 쓰고 ECS 서비스가 직접 하는 별개 메커니즘이다. 시험에서 "CodeDeploy로 ECS Blue/Green"이 나오면 정답이지만, "CodeDeploy로 ECS In-Place"는 존재하지 않는다.
 
-## EC2 배포의 라이프사이클: 10단계가 정확히 어떻게 흐르는가
+## EC2 배포의 라이프사이클: 이벤트가 정확히 어떻게 흐르는가
 
 EC2 배포의 핵심은 라이프사이클 훅이다. CodeDeploy Agent가 각 단계를 순차적으로 실행하고, 각 단계에서 사용자가 정의한 스크립트가 실패하면 전체 배포가 실패 처리된다.
 
@@ -46,8 +46,10 @@ In-Place 배포 (7단계)
 
 Blue/Green 배포 (추가 단계)
 ==========================
-Blue 인스턴스: 1~7 + BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic
-Green 인스턴스: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
+원본(Blue) 인스턴스: BeforeBlockTraffic → BlockTraffic → AfterBlockTraffic
+교체(Green) 인스턴스: 1~7 + BeforeAllowTraffic → AllowTraffic → AfterAllowTraffic
+
+(로드 밸런서를 지정한 In-Place 는 위 7개에 트래픽 차단/허용 6개가 더해져 총 13개 이벤트)
 ```
 
 `DownloadBundle`과 `Install`은 사용자 정의가 불가능한 agent 내부 단계다. 이를 모르면 "BeforeInstall에서 파일을 미리 받으려 했는데 안 됐다"고 오해하기 쉽다. Bundle은 zip/tar로 패키징돼 있고 agent가 `/opt/codedeploy-agent/deployment-root/<deployment-group-id>/<deployment-id>/deployment-archive`에 푼다. BeforeInstall은 그 압축 풀린 디렉터리에는 접근 가능하지만 destination(예: `/var/www/html`)으로 복사되기 직전 상태다.

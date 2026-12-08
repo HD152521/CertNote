@@ -55,6 +55,8 @@ The `year=2026/month=06/` part of the Key above is exactly **Hive-style partitio
 
 ## Kinesis: Real-Time Streaming Ingestion
 
+> 📝 Renamed: Kinesis Data Firehose is now **Amazon Data Firehose**, and Kinesis Data Analytics is now **Amazon Managed Service for Apache Flink** (SQL applications are deleted starting 2026-01-27). Exam wording may still use the old names, so this page keeps them.
+
 When batch is not enough — clickstreams, IoT sensors, real-time fraud detection — use the **Kinesis** family. The exam checks whether you can tell the uses of the four variants apart precisely.
 
 | Service | Use | Key feature |

@@ -26,8 +26,10 @@ Trusted Advisor에서 가장 출제되는 함정은 "무료 계정은 비용 최
 
 | 플랜 | Trusted Advisor 접근 |
 |------|----------------------|
-| **Basic / Developer** | 핵심 체크만 (보안 일부 + 서비스 한도) |
-| **Business / Enterprise On-Ramp / Enterprise** | 전체 100+ 체크 (5개 카테고리 전부) |
+| **Basic / Developer** | 핵심 체크만 (서비스 한도 전부 + 보안·내결함성 일부) |
+| **Business / Enterprise On-Ramp / Enterprise** (현재 이름: **Business Support+ / Enterprise Support / Unified Operations**) | 전체 100+ 체크 (5개 카테고리 전부), Support API와 EventBridge 이벤트 모니터링 사용 가능 |
+
+> ⚠️ 현재 AWS 공식 문서의 지원 플랜은 Basic · Business Support+ · Enterprise Support · Unified Operations 이에요. Developer · Business · Enterprise On-Ramp 는 2027-01-01 에 종료되고(기존 고객은 그때까지 계속 사용), 시험 문구는 옛 이름일 수 있어 둘 다 알아두세요. Basic 에서는 Trusted Advisor 자동 갱신이 없고 보안 체크는 수동 새로고침이 필요해요.
 
 무료(Basic/Developer)에서 볼 수 있는 핵심 체크는 보안과 서비스 한도에 집중돼 있다 — 이것들은 "방치하면 AWS 플랫폼 전체에 해가 되는" 항목이라 AWS가 무료로라도 경고해준다. 공개된 S3 버킷, 0.0.0.0/0으로 열린 특정 포트, MFA 없는 Root, 공개된 EBS/RDS 스냅샷, 서비스 한도 임박 — 이런 항목은 그대로 두면 보안 사고나 운영 중단으로 이어져 AWS도 손해이기 때문이다. 반면 비용 최적화(미사용 리소스 정리, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 유료 영역에 둔다.
 

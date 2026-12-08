@@ -43,6 +43,8 @@ The five stages in this picture, **Sense → Route → Respond → Notify → Le
 
 5. **Learn**: a blameless postmortem (the Swiss cheese model and Just Culture) turns data into learning and closes the feedback loop.
 
+> ⚠️ Since 2025-11-07, Incident Manager is closed to new customers (existing customers can keep using it). The exam-scope explanation is kept as is.
+
 > 💡 **Related theory**: The whole of Week 12 is really one giant **MAPE-K loop** (IBM Autonomic Computing): Monitor (CloudWatch/GuardDuty) → Analyze (EventBridge pattern matching) → Plan (deciding which response path to send it down) → Execute (Lambda/SSM/Step Functions/Incident Manager), plus the Knowledge shared by all four (runbooks, postmortems, schema registry). If you understand things by which stage of this loop each service belongs to, instead of memorizing individual services, a scenario you have never seen decomposes easily: "this is a routing problem at the Analyze stage → EventBridge." And the learning stage updating Knowledge to improve the next loop is the essence of an autonomous system.
 
 ## Decision Tree for Choosing a Component

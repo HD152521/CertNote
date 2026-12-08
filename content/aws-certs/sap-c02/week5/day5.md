@@ -8,12 +8,12 @@ Week 5의 5일을 돌아보면 하나의 축이 관통한다. **글로벌 사용
 
 DR 전략의 숫자를 다시 본다. 암기가 아니라 "왜 이 숫자인가"를 이해해야 한다.
 
-| 전략 | RTO | RPO | 비용 비율 | 핵심 메커니즘 |
+| 전략 | RTO | RPO | 비용(상대) | 핵심 메커니즘 |
 |------|-----|-----|---------|-------------|
-| Backup & Restore | 수시간~수일 | 백업 주기 | ~5% | S3 스냅샷, 복원 시 EC2+RDS 프로비저닝 |
-| Pilot Light | 30분~2시간 | 분 단위 | ~15-25% | DB 복제 상시, 앱 서버는 AMI 대기 |
-| Warm Standby | 수분~30분 | 분 단위 | ~30-50% | 축소된 풀 스택 상시 운영 |
-| Active-Active | ~0 | ~0 | ~100%+ | 양 리전 동시 서빙 |
+| Backup & Restore | 수시간 | 백업 주기 | $ | S3 스냅샷, 복원 시 EC2+RDS 프로비저닝 |
+| Pilot Light | 수십 분 | 분 단위 | $$ | DB 복제 상시, 앱 서버는 AMI 대기 |
+| Warm Standby | 수분 | 분 단위 | $$$ | 축소된 풀 스택 상시 운영 |
+| Active-Active | ~0 | ~0 | $$$$ | 양 리전 동시 서빙 |
 
 ### Aurora Global Database의 수학
 
@@ -22,19 +22,21 @@ Aurora Global Database는 Pilot Light과 Warm Standby 사이에 위치하는 DR 
 **RPO**: Aurora Global은 **비동기 복제**, Replication Lag은 일반적으로 **1초 미만**이다. 따라서 RPO ~ 1초. 다만 대규모 쓰기 폭풍(예: 배치 인서트 수백만 건)이 발생하면 Lag이 수초~수십초로 늘어날 수 있다.
 
 **RTO**: Managed Planned Failover와 Unplanned Failover의 차이가 있다.
-- **Managed Planned Failover** (계획된 전환): Aurora가 Secondary를 승격 전 Primary와 완전 동기화를 시도. RTO는 지원 버전에서 보통 30초 미만. 데이터 손실 없음
-- **Unplanned Failover** (Primary 리전 장애): Secondary 수동 승격 필요. `promote-read-replica-db-cluster` API 또는 콘솔. RTO 보통 몇 분(DB 승격) + 앱 재연결 시간
+- **Managed Planned Failover** (계획된 전환, 현재 공식 명칭은 switchover): Aurora가 Secondary를 승격 전 Primary와 완전 동기화를 시도. RTO는 지원 버전에서 보통 30초 미만. 데이터 손실 없음
+- **Unplanned Failover** (Primary 리전 장애): 관리형 장애 조치(managed failover)로 Secondary 를 승격. `failover-global-cluster --allow-data-loss` 명령 또는 콘솔(Failover (allow data loss)). 버전이 달라 관리형을 못 쓸 때만 Secondary 를 글로벌 클러스터에서 분리해 단독 클러스터로 승격하는 수동 방식. RTO 보통 몇 분(DB 승격) + 앱 재연결 시간
 
 ```bash
-# Aurora Global Unplanned Failover: Secondary를 새 Primary로 승격
-aws rds promote-read-replica-db-cluster \
-  --db-cluster-identifier secondary-cluster-ap-northeast-2 \
+# Aurora Global Unplanned Failover: Secondary를 새 Primary로 승격(데이터 손실 허용)
+aws rds failover-global-cluster \
+  --global-cluster-identifier my-global-db \
+  --target-db-cluster-identifier arn:aws:rds:ap-northeast-2:111122223333:cluster:secondary-cluster-ap-northeast-2 \
+  --allow-data-loss \
   --region ap-northeast-2
 
 # 승격 후 앱의 연결 문자열을 Secondary 클러스터 엔드포인트로 변경
 ```
 
-**Replication Lag 모니터링**: `AuroraGlobalDBReplicationLag` CloudWatch 메트릭을 DR 판단 기준으로 사용한다. R53 ARC Safety Rule에서 이 메트릭을 조건으로 걸 수 있다 — "Lag > 5초이면 페일오버 금지".
+**Replication Lag 모니터링**: `AuroraGlobalDBReplicationLag` CloudWatch 메트릭을 DR 판단 기준으로 사용한다. ARC Safety Rule 은 CloudWatch 지표를 조건으로 쓸 수 없고 라우팅 컨트롤 상태에만 작동한다. Lag 확인은 운영자나 자동화가 지표(알람)로 판단한 뒤, 그 결과로 게이팅 컨트롤을 끄는 식으로 연결한다.
 
 Aurora Global Database의 비동기 복제는 **WAL(Write-Ahead Logging)** 기반이다. PostgreSQL 호환 Aurora는 WAL 세그먼트를 Secondary 리전으로 스트리밍한다. 이 스트리밍은 Aurora Storage Layer에서 직접 이루어지므로 DB 엔진 레벨의 복제(binlog 기반 MySQL 복제)보다 오버헤드가 낮고, Lag도 짧다. Aurora Global Database의 1초 미만 Lag이 일반 RDS Cross-Region Read Replica(수 초~수십 초 Lag)보다 뛰어난 이유다.
 
@@ -47,8 +49,8 @@ R53 ARC SafetyRule 예시:
 MUST_EXIST: 전환 후에도 최소 1개 셀이 ACTIVE여야 한다
             → 모든 트래픽이 차단되는 상황 방지
 
-ASSERTION: Aurora Lag < 3초일 때만 전환 허용
-           → 데이터 손실 임계치 제어
+GATING:    게이팅 라우팅 컨트롤이 ON 일 때만 대상 라우팅 컨트롤 변경 허용
+           → 평소 OFF 로 잠가 두어 자동화·실수에 의한 전환 방지
 ```
 
 SafetyRule은 **Gating Control** + **Assertion Control** 두 종류다:
@@ -91,7 +93,7 @@ Amazon 내부 시스템에서 나온 설계 원칙. 2019년 Amazon Shopping Cart
 
 소량 트래픽에서 AGA 고정비 $18이 부담될 수 있지만, 고정 IP와 패킷 레벨 전환이 필요하면 선택의 여지가 없다.
 
-> 🔍 **더 깊이**: CloudFront + AGA 조합 패턴. 고정 IP(AGA Anycast) + HTTP 캐싱(CloudFront)이 모두 필요한 경우, AGA를 앞단에 두고 CloudFront Origin으로 포워딩한다. 이 경우 AGA의 IP로 기업 방화벽을 화이트리스트하고, CloudFront에서 WAF·캐싱·Lambda@Edge를 처리한다. 이 패턴은 "고정 IP 기업 고객 + 퍼블릭 CDN"이 모두 필요한 하이브리드 SaaS에서 사용된다.
+> 🔍 **더 깊이**: CloudFront + AGA 조합 주의. AGA 엔드포인트는 ALB·NLB·EC2·EIP 뿐이라 CloudFront 를 AGA 뒤(엔드포인트)에 둘 수 없다. 고정 IP(AGA Anycast)와 HTTP 캐싱(CloudFront)이 모두 필요하면 진입점을 나눠 고정 IP·비HTTP 트래픽은 AGA(ALB/NLB 엔드포인트), 캐시 가능한 HTTP 는 CloudFront 로 처리한다.
 
 ## Route 53 Health Check 종합 정리
 
@@ -182,7 +184,7 @@ RTO ~0, 동시 서빙?
 엔드포인트 가속이 추가로 필요?
   HTTP + 캐시 + WAF → CloudFront
   UDP / 고정IP / DNS우회페일오버 → AGA
-  양쪽 다 → AGA 앞단 + CloudFront 뒷단
+  양쪽 다 → 진입점 분리 (고정IP·비HTTP는 AGA, 캐시 HTTP는 CloudFront)
 
 리전 내 페일오버?
   HTTP 오류 기반 즉각 재시도 → CloudFront Origin Failover

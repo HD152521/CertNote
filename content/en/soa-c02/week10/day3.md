@@ -52,7 +52,7 @@ Aurora Cluster
 └── Instance Endpoint (individual instance direct)
 
 Storage Layer:
-   6 copies / 3 AZ (automatic, quorum 4/6 read·3/6 write)
+   6 copies / 3 AZ (automatic, quorum write 4/6·read 3/6)
    Continuous backup to S3
    Self-healing (auto-recover damage blocks)
 ```

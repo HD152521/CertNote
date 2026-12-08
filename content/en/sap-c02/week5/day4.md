@@ -12,7 +12,7 @@ This is the most basic type. Requests are sent directly to the target endpoint (
 
 Decision logic:
 - Each Health Checker sends requests independently
-- By default, if **18% or more** of the Health Checkers judge it Healthy, the overall status is aggregated as Healthy
+- By default, if **more than 18%** of the Health Checkers judge it Healthy, the overall status is aggregated as Healthy
 - The threshold can be set between 1 and 10
 
 ```

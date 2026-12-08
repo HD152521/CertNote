@@ -39,6 +39,8 @@
 
 ## Random Cut Forest (RCF) — 이상 탐지
 
+> ⚠️ Kinesis Data Analytics for SQL 애플리케이션은 2025-10-15 부터 신규 생성이 불가능하고 2026-01-27 부터 삭제된다(후속 서비스: Amazon Managed Service for Apache Flink). 시험 범위 설명은 아래 그대로 유지한다.
+
 데이터를 무작위로 잘라 트리를 만들고, 쉽게 고립되는(드문) 점에 높은 **이상 점수**를 부여한다.
 
 - **용도**: 이상 탐지(비지도). 시계열 스파이크, 희귀 패턴

@@ -100,6 +100,8 @@ Sigmoid and tanh have derivatives close to 0 in their saturated regions, so in a
 
 ## SageMaker Debugger
 
+> ⚠️ SageMaker Debugger is no longer open to new customers (existing customers can keep using it; no new features are planned). The official docs point to MLflow, TensorBoard and CloudWatch as replacements. The exam-scope explanation below is kept as is.
+
 It captures tensors during training (gradients, weights, loss, etc.) and **automatically detects training anomalies**.
 
 | Built-in rule | What it catches | Response |

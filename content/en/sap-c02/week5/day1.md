@@ -23,12 +23,12 @@ There are four main reasons to choose multi-region. The first step in SAP scenar
 
 The difference between "memorizing" and "understanding" the 4 DR strategies becomes apparent in scenario variation questions. Think of each strategy's cost, RTO, and RPO as trade-off curves.
 
-| Strategy | RTO | RPO | Cost Index | Key Mechanism |
+| Strategy | RTO | RPO | Cost (relative) | Key Mechanism |
 |------|-----|-----|----------|------------|
-| **Backup & Restore** | Hours to days | Backup interval (hourly) | 1x | Store snapshots in S3, then restore |
-| **Pilot Light** | 30 minutes to 2 hours | Minutes | 3~5x | Keep only DB replication, turn off app servers |
-| **Warm Standby** | Minutes to 30 minutes | Minutes | 10~20x | Operate a scaled-down full stack continuously |
-| **Multi-Site Active-Active** | ~0 (immediate) | ~0 (real-time) | 50~100x | Both regions process traffic simultaneously |
+| **Backup & Restore** | Hours | Backup interval (hourly) | $ | Store snapshots in S3, then restore |
+| **Pilot Light** | Tens of minutes | Minutes | $$ | Keep only DB replication, turn off app servers |
+| **Warm Standby** | Minutes | Minutes | $$$ | Operate a scaled-down full stack continuously |
+| **Multi-Site Active-Active** | ~0 (immediate) | ~0 (real-time) | $$$$ | Both regions process traffic simultaneously |
 
 > 📚 **Case Study**: 2017 Amazon S3 us-east-1 outage. An AWS engineer mistakenly applied a maintenance script to a larger subsystem, causing rapid server reduction and S3 indexing service shutdown. Many services using S3 as Origin went down together. After this incident, AWS reemphasized Control Plane isolation and the Pilot Light pattern's importance. Lesson: storing everything in a single region means unexpected operational mistakes become total failures.
 
@@ -46,7 +46,7 @@ Restoration time stretches not because of simple "copying" but because of **inst
 
 Pilot Light takes its name from a gas stove's pilot light—always burning at minimum. Typically only DB replication stays on while application tier (EC2, ECS) has only AMI prepared and is shut down or runs minimal instances. During failure, expand the Auto Scaling group and switch DNS.
 
-> ⚠️ **Pitfall**: In Pilot Light, DNS switching alone doesn't complete recovery. If the standby region's EC2 instances don't exist, Auto Scaling takes 10–20 minutes to boot new instances. The 30-minute RTO figure includes this boot time. If scenarios require RTO "within 15 minutes," Pilot Light is borderline—Warm Standby is safer.
+> ⚠️ **Pitfall**: In Pilot Light, DNS switching alone doesn't complete recovery. If the standby region's EC2 instances don't exist, Auto Scaling takes 10–20 minutes to boot new instances. The tens-of-minutes RTO figure includes this boot time. If scenarios require RTO "within 15 minutes," Pilot Light is borderline—Warm Standby is safer.
 
 ### Warm Standby: A Scaled-Down Full Stack
 

@@ -55,10 +55,10 @@ Vulnerability management belongs to NIST's *Identify (ID.RA, risk assessment)* f
 Inspector attaches a **CVE** identifier and a **CVSS** base score to discovered vulnerabilities. But prioritizing by plain CVSS alone is noisy. Inspector computes its own **Inspector score** that reflects environmental context:
 
 ```
-Inspector priority = CVSS base score
-                   × network reachability (can it be reached from the internet?)
-                   × exploitability (does a known exploit exist?)
-                   × ... environmental context
+Inspector score = CVSS base score adjusted by environment data (not a simple product; the formula is not published)
+                   <- network reachability (can it be reached from the internet?)
+                   <- exploitability (does a known exploit exist?)
+                   <- other environmental context
 ```
 
 Example: even for the same CVSS 9.0, (a) a vulnerability reachable from a port exposed to the internet with a public exploit is the top priority, and (b) an unreachable vulnerability in an isolated subnet is lower priority. This *context-based prioritization* tells the analyst "what to patch first."

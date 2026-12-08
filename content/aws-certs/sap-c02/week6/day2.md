@@ -140,10 +140,9 @@ Lag 측정: 원본 쓰기 시각 vs Staging 반영 시각 차이
 쓰기 폭풍 시 Lag: 수십 초 ~ 수분
 ```
 
-MGN 콘솔에서 각 서버의 Replication Status:
-- **Not Started**: Agent 미설치
+MGN 각 서버의 데이터 복제 상태(API `dataReplicationState`)는 STOPPED·INITIATING·INITIAL_SYNC·BACKLOG·CREATING_SNAPSHOT·CONTINUOUS·PAUSED·RESCAN·STALLED·DISCONNECTED 등이다. 시험에 자주 나오는 것:
 - **Initial Sync**: 초기 동기화 진행 중
-- **Healthy**: 연속 복제 정상 (Lag 정상 범위)
+- **Continuous**: 연속 복제 정상 (Lag 정상 범위)
 - **Stalled**: 복제 지연 심화 (네트워크 문제, Replication Server 이슈)
 - **Disconnected**: Agent 연결 끊김
 
