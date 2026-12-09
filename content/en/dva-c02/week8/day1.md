@@ -286,7 +286,7 @@ aws logs tail /aws/codebuild/my-app-build --follow
 
 ## Wrapping Up
 
-The problem CodeCommit aimed to solve was "IAM-integrated Git hosting suited to enterprise environments," and that value remains valid, but the market has shifted to GitHub. The problem CodeBuild aimed to solve was "finish CI with one buildspec instead of managing build infrastructure directly," and for workloads deeply integrated with AWS resources, this remains a reasonable choice.
+The problem CodeCommit aimed to solve was "IAM-integrated Git hosting suited to enterprise environments," and that value remains valid, but the market has shifted to GitHub. The problem CodeBuild aimed to solve was "finish CI with one buildspec instead of managing build infrastructure directly," and for workloads deeply integrated with AWS resources, this remains a reasonable choice. AI tools assisting the test phase of a buildspec (test generation, coverage analysis) connect back to the AI development tools section in Week 1 Day 4.
 
 Next article, we look at the two squares behind these — **CodeDeploy** and **CodePipeline**. How to safely flow build artifacts to EC2, Lambda, and ECS, how blue/green and canary are implemented differently, and the pattern of managing the pipeline itself as code.
 

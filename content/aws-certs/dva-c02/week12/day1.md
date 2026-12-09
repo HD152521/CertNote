@@ -169,6 +169,99 @@ docker push 123456789.dkr.ecr.ap-northeast-2.amazonaws.com/my-app:latest
 
 Docker Hub가 2020년 익명/무료 사용자에게 이미지 pull rate limit(6시간당 100~200회)을 도입했을 때, Docker Hub 베이스 이미지를 직접 받아 빌드하던 수많은 CI 파이프라인이 "Too Many Requests"로 깨졌다. AWS의 권장 해법이 **ECR 풀 스루 캐시(pull-through cache)** 다 — Docker Hub 이미지를 처음 한 번만 받아 ECR에 캐싱해두고, 이후로는 ECR에서 받아 rate limit과 외부 의존을 동시에 없앤다. 외부 레지스트리 의존이 만든 장애를 캐싱으로 푸는, 클라우드에서 반복되는 패턴이다.
 
+## Dockerfile 레이어 순서와 태깅 전략을 실무로 보기
+
+앞서 "자주 바뀌는 명령을 맨 아래 두라"는 캐싱 원칙을 한 줄로 봤다. 실제 Dockerfile에서 이 원칙은 보통 **멀티스테이지 빌드(multi-stage build)** 와 함께 쓰인다.
+
+```dockerfile
+# 1단계: 빌드 전용 — 컴파일러·빌드 도구가 들어가 이미지가 크다
+FROM node:20 AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci                 # 의존성 설치: package.json이 안 바뀌면 캐시 재사용
+COPY . .                   # 소스 코드: 가장 자주 바뀌므로 맨 아래
+RUN npm run build
+
+# 2단계: 실행 전용 — builder의 산출물만 가져오고 빌드 도구는 버린다
+FROM node:20-slim
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+CMD ["node", "dist/index.js"]
+```
+
+멀티스테이지에서 중요한 점은 **최종 이미지에 빌드 도구가 남지 않는다**는 것이다. 1단계(`builder`)에서 컴파일·빌드에 필요한 모든 것을 쓰고, 2단계는 `COPY --from=builder`로 결과물만 집어온다. 이렇게 하면 이미지가 작아지고(공격 표면도 줄고), ECR 저장 비용과 pull 시간도 줄어든다. 레이어 순서는 이 안에서도 그대로 적용된다 — `package*.json`을 먼저 `COPY`하고 `npm ci`를 돌린 뒤 소스를 `COPY`해야, 소스만 바뀐 재빌드에서 의존성 설치 레이어가 캐시로 재사용된다. 순서를 반대로 하면(소스를 먼저 복사) 코드 한 줄만 바뀌어도 `npm ci`부터 다시 돈다.
+
+**태깅 전략**은 "불변 태그" 설정과 짝을 이루는 실무 패턴이다. `:latest`는 운영에서 "지금 뭐가 떠 있는지"를 추적할 수 없게 만든다 — 같은 태그가 매 배포마다 다른 이미지를 가리키기 때문이다. 실무 패턴은 커밋 해시나 빌드 번호를 태그로 쓰는 것이다(`my-app:a1b2c3d`, `my-app:build-482`). 이러면 태스크 정의의 `image` 필드만 보고 "지금 어느 커밋이 떠 있는지"를 바로 알 수 있고, 불변 태그 설정과 함께 쓰면 그 태그가 가리키는 이미지가 나중에 바뀔 일도 없다.
+
+ECR **수명 주기 정책(lifecycle policy)**은 이 태그 전략과 짝을 이룬다. 예를 들어 "태그가 없는(untagged) 이미지는 1일 뒤 삭제, `build-` 접두사 태그는 최신 10개만 유지" 같은 규칙을 JSON으로 선언한다.
+
+```json
+{
+  "rules": [
+    {
+      "rulePriority": 1,
+      "description": "untagged 이미지는 1일 뒤 삭제",
+      "selection": { "tagStatus": "untagged", "countType": "sinceImagePushed", "countUnit": "days", "countNumber": 1 },
+      "action": { "type": "expire" }
+    },
+    {
+      "rulePriority": 2,
+      "description": "build- 태그는 최신 10개만 유지",
+      "selection": { "tagStatus": "tagged", "tagPrefixList": ["build-"], "countType": "imageCountMoreThan", "countNumber": 10 },
+      "action": { "type": "expire" }
+    }
+  ]
+}
+```
+
+`rulePriority`가 낮은 규칙부터 평가되고, 오래된 미사용 이미지를 자동으로 정리해 저장 비용과 "어느 게 최신인지 헷갈리는" 운영 혼란을 줄인다.
+
+## ECS 롤링 배포 파라미터, 배포 서킷 브레이커, 그리고 EKS라는 다른 선택
+
+서비스가 태스크를 새 리비전으로 교체할 때(롤링 배포), "교체 도중 최소 몇 개는 떠 있어야 하는가"와 "한꺼번에 최대 몇 개까지 더 띄울 수 있는가"를 조절하는 값이 **`minimumHealthyPercent`** 와 **`maximumPercent`** 다.
+
+- **`minimumHealthyPercent`**: 배포 중 유지해야 할 **건강한 태스크의 최소 비율**. desired count가 4이고 이 값이 50이면, 배포 도중에도 최소 2개는 항상 떠 있어야 한다 — 그래서 먼저 기존 태스크를 1~2개씩만 내리면서 교체한다.
+- **`maximumPercent`**: 배포 중 허용되는 **최대 비율**. 같은 desired 4에 이 값이 200이면, 일시적으로 최대 8개까지 (새 버전 + 구 버전 합쳐서) 띄울 수 있다 — 새 태스크를 먼저 다 띄우고 건강 확인 후 구 태스크를 내리는 방식이 가능해진다.
+
+이 둘의 조합이 배포 방식을 결정한다. `minimumHealthyPercent=100, maximumPercent=200`이면 "새 태스크를 추가로 띄워 건강을 확인한 뒤에야 구 태스크를 내리는" 가장 안전한(하지만 일시적으로 자원을 2배 쓰는) 롤링 배포가 되고, `minimumHealthyPercent=50, maximumPercent=100`이면 자원을 추가로 쓰지 않는 대신 교체 중 가용 용량이 줄어든다.
+
+> ⚠️ **함정**: "배포 중 추가 비용 없이, 가용 용량은 줄이지 않고 교체하라"는 시나리오는 모순이다 — 둘 다 만족하려면 추가 태스크(비용)가 필요하다. 시험에서 이런 trade-off를 `minimumHealthyPercent`/`maximumPercent` 숫자로 묻는 문제는 "둘 다 100%면 교체할 여유가 아예 없다"는 함정도 포함한다.
+
+**배포 서킷 브레이커(deployment circuit breaker)** 는 이 롤링 배포에 "자동 중단·롤백" 안전장치를 더한다. 새 리비전의 태스크가 계속 비정상(unhealthy)으로 실패하면, ECS가 일정 횟수 뒤 배포를 **자동으로 멈추고 이전 안정 리비전으로 롤백**한다. 사람이 모니터링하다 수동으로 롤백하기 전에 더 큰 장애로 번지는 걸 막는 자동화다.
+
+ECS가 "AWS 전용 오케스트레이터"라면, **Amazon EKS(Elastic Kubernetes Service)**는 "AWS가 관리형으로 운영해주는 쿠버네티스"다. 둘 다 컨테이너 오케스트레이션이라는 같은 문제를 풀지만, EKS는 쿠버네티스 표준 API·매니페스트를 그대로 쓴다는 점이 다르다.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: my-app }
+  template:
+    metadata:
+      labels: { app: my-app }
+    spec:
+      containers:
+        - name: my-app
+          image: 123456789.dkr.ecr.ap-northeast-2.amazonaws.com/my-app:a1b2c3d
+          ports: [{ containerPort: 8080 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app
+spec:
+  selector: { app: my-app }
+  ports: [{ port: 80, targetPort: 8080 }]
+  type: ClusterIP
+```
+
+`Deployment`는 ECS의 서비스와 비슷한 역할이다 — "이 이미지로 3개를 유지해라"는 원하는 상태를 선언하면, 쿠버네티스 컨트롤러가 조정 루프를 돌려 맞춘다. `Service`는 그 파드들 앞에 안정적인 내부 엔드포인트를 두는 역할로, ECS의 로드 밸런서 연결과 비슷한 자리다. 파드가 AWS 서비스(S3, DynamoDB 등)를 호출할 때 쓰는 권한은 ECS의 taskRole과 같은 고민을 풀며, 그 해법인 **IRSA(IAM Roles for Service Accounts)**는 1주차 3일차에서 다뤘다 — 파드의 서비스 어카운트에 IAM 역할을 매핑해, taskRole처럼 "실행 중 앱이 쓰는 권한"을 파드 단위로 쪼개는 방식이다. 시험에서 EKS는 깊은 매니페스트 문법보다 "ECS/Fargate와 무엇이 같고 다른가"(관리형 제어 평면이되 API가 쿠버네티스 표준이라는 점, Fargate처럼 서버리스로도 쓸 수 있다는 점)를 묻는 선택지 형태로 나오는 편이다.
+
 ## 정리
 
 ECS를 관통하는 한 문장은 "선언적 조정 루프로 컨테이너의 원하는 상태를 끊임없이 유지하되, 데이터 평면을 EC2로 직접 쥘지 Fargate에 맡길지를 고른다"이다.
@@ -177,6 +270,8 @@ ECS를 관통하는 한 문장은 "선언적 조정 루프로 컨테이너의 �
 - awsvpc 강제는 호스트를 숨기는 Fargate의 필연이다.
 - executionRole과 taskRole의 분리는 "시작 전 인프라"와 "실행 중 앱"의 권한을 시점으로 가르는 최소 권한 설계다.
 - ECR은 12시간 토큰·레이어 캐싱·풀 스루 캐시로 이미지 공급망을 떠받친다.
+- 멀티스테이지 빌드와 커밋 해시 태깅, 수명 주기 정책은 "이미지를 작고 추적 가능하게 유지"하는 한 묶음이다.
+- `minimumHealthyPercent`/`maximumPercent`는 롤링 배포의 가용 용량·여유 자원을 조절하고, 배포 서킷 브레이커는 실패를 자동 감지해 롤백한다. EKS는 같은 오케스트레이션 문제를 쿠버네티스 표준 API로 푸는 또 다른 선택이다.
 - 시험 함정은 이 파이프라인 위 어느 지점의 "왜 그렇게 설계됐나"를 묻는 형태가 많다.
 
 다음 글에서는 이 모든 인프라를 손으로 클릭하지 않고 코드로 선언하는 CloudFormation의 세계로 넘어간다.

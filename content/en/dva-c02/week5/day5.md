@@ -76,6 +76,21 @@ PUT Presigned URL pattern: the server generates the URL and passes it to the cli
 
 > 🔍 **Going deeper**: A Presigned URL's signature is generated with the AWS SigV4 (Signature Version 4) algorithm. SigV4 uses HMAC-SHA256, and the request's HTTP method, bucket/key, expiration time, allowed headers, etc. are included in the signature. If you tamper with the URL, signature verification fails. The SDK's `generate_presigned_url` abstracts away this complex process.
 
+## CloudFront Signed URLs and Signed Cookies — A Different Problem from S3 Presigned URLs
+
+S3 Presigned URLs solve "grant temporary access to one S3 object." When you put S3 behind CloudFront to get caching and global distribution while still wanting the same "allow access to only part of it," you use **CloudFront Signed URLs** or **Signed Cookies** instead of S3 Presigned URLs.
+
+- **Signed URL**: Signs a single file at a time. Suited for links embedded on another domain (e.g., video streaming segment files) or clients that don't support cookies.
+- **Signed Cookie**: Grants access to multiple files at once (e.g., an entire video collection under the same folder). When a user logs in, you issue a cookie, and every subsequent request under that path automatically carries the cookie — the URL itself never needs to change.
+
+Both approaches verify the signature using a public key registered in a CloudFront-specific **key group** — using a key pair registered separately with CloudFront, not IAM credentials, is the key difference from S3 Presigned URLs (which are IAM/SigV4-based). A common pattern combines Origin Access Control (OAC), which blocks "direct S3 access that bypasses CloudFront," with Signed URLs/Cookies, which filter once more for "only approved requests among those that did go through CloudFront."
+
+| Aspect | S3 Presigned URL | CloudFront Signed URL/Cookie |
+|---|---|---|
+| Identity basis | IAM credentials (SigV4) | Public key in a CloudFront key group |
+| Target | A single S3 object | Files served by CloudFront (can be multiple; cookies cover a whole path) |
+| Caching/global distribution | None (direct access to the S3 region) | Full benefit of CloudFront edge caching |
+
 ## Static Website Hosting — The Fundamental Reason It Supports HTTP Only
 
 An S3 static website is cost-effective but has an important constraint: **it supports HTTP only**. You cannot install a TLS certificate on S3 itself. To provide HTTPS, the combination of CloudFront + ACM (AWS Certificate Manager) is required.

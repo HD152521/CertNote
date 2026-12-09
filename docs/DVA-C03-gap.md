@@ -1,5 +1,7 @@
 # DVA-C03 갭 분석 (C02 → C03 변경분만)
 
+> ✅ 2026-12-10 갱신: 아래 항목 전부 반영 완료 — 모의고사 도메인 라벨(이미 정확했음, 확인만), `week12/day1` 컨테이너·EKS 보강(한/영), `week8/day1`·`week8/day3`·`week10/day5` AI 상호참조 문장(한/영), `week5/day5` CloudFront 서명 섹션 영문 번역. AI-1~AI-5 신규 5일 전체 작성(§6의 `week14` 신설)은 아직 안 함 — `dayCount` 변경이 라우팅에 영향을 줄 수 있어 범위를 신중히 판단해야 함.
+
 기준일 2026-12-09. DVA-C02 응시는 11-30에 끝났고 12-01부터 C03이다.
 출처: [시험 가이드](https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/)의 도메인·비교·서비스 목록 페이지, C02 서비스 목록 페이지.
 노트 경로는 `content/aws-certs/dva-c02/` 기준이다(트랙 이름 변경 작업 중이라 바뀔 수 있음). `content/en/dva-c02/`는 같은 날짜 구성이다. 영문은 AI 용어·비중만 표본 확인했고 본문 대조는 하지 않았다.
