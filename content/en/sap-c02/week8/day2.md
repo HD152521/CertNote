@@ -34,7 +34,7 @@ Step Functions uses the same ASL language but splits into two execution modes.
 
 ![Standard resumes from persisted state and runs each state exactly once (a failed state is re-run only if you define Retry), Express Async is at-least-once so duplicates are possible (needs idempotency), and Express Sync is at-most-once and is never re-run automatically](/diagrams/en/sap-c02-w8-sf-standard-vs-express.svg)
 
-Express launched in 2019 and costs about 1/100th of Standard. It's tailored to patterns of short, fast workflows running very frequently. If you have 1000+ concurrent executions at once, use Express; if it's a multi-day long-running workflow, use Standard.
+Express launched in 2019. The two modes bill on fundamentally different units, so summing up the gap as a single ratio is hard — Standard charges $25 per million state transitions, while Express charges $1 per million invocations plus duration × memory (GB-seconds). Express comes out ahead for short, fast workflows run very frequently, but that gap narrows or reverses as workflows get longer or calls get rarer. If you have 1000+ concurrent executions at once, use Express; if it's a multi-day long-running workflow, use Standard.
 
 > ⚠️ **Pitfall**: "The cost efficiency of a single workflow is always better with Express" is a wrong answer. Express charges per invocation and per time, so **rarely executed but long-running workflows** end up costing more than Standard. The test scenario's two axes are: (1) Does the execution finish within 5 minutes? (2) Is the call frequency very high? If both yes, Express; otherwise, Standard.
 
