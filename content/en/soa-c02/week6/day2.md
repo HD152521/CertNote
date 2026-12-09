@@ -281,7 +281,7 @@ The fundamental problem of Drift Detection is that it requires reversing the dir
 
 ## Rollback Trigger: "The Safety Standard Is 10 Minutes After Deployment"
 
-Rollback Trigger is a feature that, after a stack update completes, monitors CloudWatch Alarms for a specified time and automatically rolls back to the previous state if an alarm fires.
+Rollback Trigger is a feature that monitors CloudWatch Alarms during a stack create/update operation and for a specified monitoring time (0-180 minutes) after all resources are deployed, and automatically rolls back to the previous state if an alarm goes to ALARM.
 
 **Design background:**
 
@@ -333,7 +333,7 @@ aws cloudformation execute-change-set \
 
 ```
 Time 0:00 → run update-stack (with RollbackTriggers configured)
-Time 0:05 → UPDATE_COMPLETE (resource changes complete)
+Time 0:05 → resource changes complete (monitoring period follows)
             │
             └── [MonitoringTimeInMinutes = 10-minute countdown starts]
                       │
@@ -368,7 +368,7 @@ Time 0:15 → MonitoringTime 10 minutes complete, no alarm fired
 | `Lambda Errors` | Error detection for Lambda-based apps | threshold: 1-5%, period: 60 seconds |
 | Custom Metric | Business KPIs (order success rate, etc.) | Advanced pattern, requires publishing a separate metric |
 
-> ⚠️ **Pitfall**: The Rollback Trigger monitoring period applies only **after** the update completes. There is no alarm monitoring **during** the update. Also, once `MonitoringTimeInMinutes` passes, alarms that fire afterward do not trigger an automatic rollback. You can configure up to 5 triggers, and if even one goes into ALARM state, the rollback starts. If you set the alarm's `treat-missing-data` to `breaching`, a rollback can start even when there is no metric data right after deployment. Always set it to `notBreaching`.
+> ⚠️ **Pitfall**: Rollback Triggers are monitored **during** the update, and then for an additional `MonitoringTimeInMinutes` (0-180 minutes) after all resources are deployed. They are not monitored while a rollback itself is in progress. Once `MonitoringTimeInMinutes` passes, alarms that fire afterward do not trigger an automatic rollback. You can configure up to 5 triggers, and if even one goes into ALARM state, the rollback starts. If you set the alarm's `treat-missing-data` to `breaching`, a rollback can start even when there is no metric data right after deployment. Always set it to `notBreaching`.
 
 Rollback Trigger's "finalize after monitoring" pattern is identical to the **Feedback Control Loop** of control theory. It measures the system output (service metrics), compares it with the desired state (normal error rate), and takes a corrective action (rollback) if it deviates. This pattern has its roots in Norbert Wiener's cybernetics theory of the 1940s. In modern software, the same pattern can be seen in the Kubernetes HPA (Horizontal Pod Autoscaler) and AWS Auto Scaling's Step Scaling Policy.
 
@@ -575,7 +575,7 @@ C) Create a Change Set and check the `Replacement` field in `describe-change-set
 D) Create a snapshot first and then run `update-stack`
 
 **Answer: C**
-Explanation: This is exactly the core purpose of a Change Set. After `create-change-set`, check each resource's `Replacement` field with `describe-change-set`. Changing the RDS instance class is generally `Replacement: False` (in-place update), but it can become `True` when changed together with properties such as Multi-AZ, engine version, or DB Subnet Group. Running update-stack without a prior check (A) can cause unexpected data loss.
+Explanation: This is exactly the core purpose of a Change Set. After `create-change-set`, check each resource's `Replacement` field with `describe-change-set`. Changing the RDS instance class is generally `Replacement: False` (in-place update, possibly with a brief interruption), but it can become `True` when changed together with a property that requires replacement, such as `StorageEncrypted` or `DBInstanceIdentifier`. Running update-stack without a prior check (A) can cause unexpected data loss.
 
 ---
 

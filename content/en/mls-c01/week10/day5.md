@@ -42,12 +42,12 @@ Exam questions almost always ask about one slot among [1]–[4]. The key skill i
 
 | Option | Latency | Traffic pattern | Payload / time limit | Billing / idle cost | When not to use it |
 |---|---|---|---|---|---|
-| **Real-time** | Milliseconds | Sustained, stable | 6MB / 60 seconds | Instance running hours (always billed) | When traffic is sparse, or the payload exceeds 6MB |
+| **Real-time** | Milliseconds | Sustained, stable | 25MB / 60 seconds | Instance running hours (always billed) | When traffic is sparse, or the payload exceeds 25MB |
 | **Serverless** | Seconds | Intermittent, highly variable | 4MB / 60 seconds | Requests + duration, **zero idle cost** | When a strict p99 latency is needed (cold start), or a GPU is needed |
 | **Asynchronous** | Near real time | Queued, large payloads | 1GB / up to 1 hour | Instance hours, **can scale to 0** | When the user is waiting for an immediate response |
 | **Batch Transform** | Offline | Bulk batch processing | 100MB per record, large datasets | Only the job's running time | When you must answer single online requests |
 
-- Two classic traps: **"intermittent traffic but a Real-time endpoint always on"** → switch to Serverless, and **"a 500MB payload through Real-time"** → exceeds the 6MB limit, so Asynchronous.
+- Two classic traps: **"intermittent traffic but a Real-time endpoint always on"** → switch to Serverless, and **"a 500MB payload through Real-time"** → exceeds the 25MB limit, so Asynchronous.
 - The decision order filters out **the strongest constraints first**. If the payload is 1GB, Real-time/Serverless are physically eliminated without even weighing the traffic pattern.
 
 ```text
@@ -132,7 +132,7 @@ When you meet a passage, pick out keywords in this order.
 
 ```text
 1. Online or offline?                    (is an immediate response needed)
-2. Payload size and processing time?     (does it exceed 6MB / 60 seconds)
+2. Payload size and processing time?     (does it exceed 25MB / 60 seconds)
 3. Traffic pattern?                      (sustained or intermittent)
 4. What must be reduced?                 (latency / cost / throughput)
 5. Is the new model exposed to users?    (shadow / canary / A·B / Blue/Green)
@@ -145,7 +145,7 @@ These five questions cover every decision slot of Week 10.
 > Situation: You are releasing a new model that analyzes high-resolution satellite images. The input is 500MB, processing takes 8 minutes, the result does not need to be immediate, and a completion notification is needed. It runs in the cloud, not at the edge, and you need to lower cost while keeping accuracy. The existing model is already in production.
 
 ```text
-[1] Far exceeds 6MB/60 seconds → Real-time and Serverless are eliminated → Asynchronous (1GB/1 hour, SNS notification)
+[1] Far exceeds 25MB/60 seconds → Real-time and Serverless are eliminated → Asynchronous (1GB/1 hour, SNS notification)
 [2] Because it is Asynchronous, it can scale to 0 → no always-on instance cost
 [3] "Maintain accuracy + speed and cost" → Neo compilation (quantization has room for accuracy loss, so it comes later)
 [4] The existing model is already in production → first compare responses and latency with shadow → if there are no issues, expand with canary
@@ -156,7 +156,7 @@ These five questions cover every decision slot of Week 10.
 | Trap situation | Correct prescription | Why |
 |---|---|---|
 | Running Real-time always on for intermittent traffic | Serverless or Asynchronous | Removes idle billing, can scale to 0 |
-| Large payload / long processing through Real-time | Asynchronous (1GB / 1 hour) | Real-time has 6MB and 60-second limits |
+| Large payload / long processing through Real-time | Asynchronous (1GB / 1 hour) | Real-time has 25MB and 60-second limits |
 | Putting models from different frameworks on an MME | MCE (different containers are required) | An MME shares one container |
 | Preprocessing differs between training and inference | Inference pipeline (serial containers) | Blocks training-serving skew |
 | Need to reduce latency on an edge device | Neo compilation | Improves speed and memory while preserving accuracy |
@@ -260,6 +260,6 @@ C) Online inference with a 500 MB payload and 8-minute processing — Real-time 
 D) High throughput and cost efficiency with an inference-specific custom chip — Inferentia  
 
 **Answer: C**  
-Explanation: 500 MB and 8 minutes far exceed Real-time's 6 MB and 60-second limits, so the correct choice is Asynchronous (1 GB, 1 hour), not Real-time. Therefore C is the incorrect match. A (canary automatic rollback), B (Target Tracking), and D (Inferentia) are all correct matches.
+Explanation: 500 MB and 8 minutes far exceed Real-time's 25 MB and 60-second limits, so the correct choice is Asynchronous (1 GB, 1 hour), not Real-time. Therefore C is the incorrect match. A (canary automatic rollback), B (Target Tracking), and D (Inferentia) are all correct matches.
 
 ---

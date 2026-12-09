@@ -281,7 +281,7 @@ Drift Detection의 근본 문제는 "코드 → 현실"이 아니라 "현실 →
 
 ## Rollback Trigger: "배포 후 10분이 안전 기준"
 
-Rollback Trigger는 스택 업데이트가 완료된 후 지정된 시간 동안 CloudWatch Alarm을 모니터링하다가 알람이 발생하면 자동으로 이전 상태로 롤백하는 기능이다.
+Rollback Trigger는 스택 생성·업데이트 작업 중, 그리고 모든 리소스 배포가 끝난 뒤 지정한 모니터링 시간(0~180분) 동안 CloudWatch Alarm을 모니터링하다가 알람이 ALARM이 되면 자동으로 이전 상태로 롤백하는 기능이다.
 
 **설계 배경:**
 
@@ -333,7 +333,7 @@ aws cloudformation execute-change-set \
 
 ```
 Time 0:00 → update-stack 실행 (RollbackTriggers 설정 포함)
-Time 0:05 → UPDATE_COMPLETE (리소스 변경 완료)
+Time 0:05 → 리소스 변경 완료 (이후 모니터링 구간)
             │
             └── [MonitoringTimeInMinutes = 10분 카운트다운 시작]
                       │
@@ -368,7 +368,7 @@ Time 0:15 → MonitoringTime 10분 완료, 알람 발생 없음
 | `Lambda Errors` | Lambda 기반 앱의 에러 감지 | threshold: 1-5%, period: 60초 |
 | Custom Metric | 비즈니스 KPI (주문 성공률 등) | 고급 패턴, 별도 메트릭 퍼블리시 필요 |
 
-> ⚠️ **함정**: Rollback Trigger의 모니터링 기간은 업데이트 **완료 후**에만 적용된다. 업데이트 **진행 중**에는 알람 모니터링이 없다. 또한 `MonitoringTimeInMinutes`가 지나면 그 이후의 알람 발생은 자동 롤백을 트리거하지 않는다. 최대 5개 트리거를 설정할 수 있으며, 하나라도 ALARM 상태가 되면 롤백이 시작된다. 알람의 `treat-missing-data`를 `breaching`으로 설정하면 배포 직후 메트릭 데이터가 없을 때도 롤백이 시작될 수 있다. 반드시 `notBreaching`으로 설정한다.
+> ⚠️ **함정**: Rollback Trigger는 업데이트 **진행 중**에도 알람을 모니터링하며, 모든 리소스 배포가 끝난 뒤 `MonitoringTimeInMinutes`(0~180분) 동안 추가로 모니터링한다. 단 롤백 자체가 진행되는 동안에는 트리거를 모니터링하지 않는다. `MonitoringTimeInMinutes`가 지나면 그 이후의 알람 발생은 자동 롤백을 트리거하지 않는다. 최대 5개 트리거를 설정할 수 있으며, 하나라도 ALARM 상태가 되면 롤백이 시작된다. 알람의 `treat-missing-data`를 `breaching`으로 설정하면 배포 직후 메트릭 데이터가 없을 때도 롤백이 시작될 수 있다. 반드시 `notBreaching`으로 설정한다.
 
 Rollback Trigger의 "모니터링 후 확정" 패턴은 제어 이론의 **피드백 제어 루프(Feedback Control Loop)**와 동일하다. 시스템 출력(서비스 지표)을 측정하고, 원하는 상태(정상 에러율)와 비교해, 벗어나면 교정 액션(롤백)을 취한다. 이 패턴은 1940년대 Norbert Wiener의 사이버네틱스(Cybernetics) 이론에 뿌리를 둔다. 현대 소프트웨어에서 동일한 패턴을 Kubernetes HPA(Horizontal Pod Autoscaler), AWS Auto Scaling의 Step Scaling Policy에서도 볼 수 있다.
 
@@ -575,7 +575,7 @@ C) Change Set을 생성하고 `describe-change-set`에서 `Replacement` 필드�
 D) 먼저 스냅샷을 만들고 `update-stack`을 실행한다
 
 **정답: C**
-해설: Change Set의 핵심 용도가 바로 이것이다. `create-change-set` 후 `describe-change-set`으로 각 리소스의 `Replacement` 필드를 확인한다. RDS 인스턴스 클래스 변경은 일반적으로 `Replacement: False`(인플레이스 업데이트)이지만, Multi-AZ, 엔진 버전, DB Subnet Group 같은 속성과 함께 변경 시 `True`가 될 수 있다. 사전 확인 없이 update-stack을 실행하면(A) 예상치 못한 데이터 손실이 발생할 수 있다.
+해설: Change Set의 핵심 용도가 바로 이것이다. `create-change-set` 후 `describe-change-set`으로 각 리소스의 `Replacement` 필드를 확인한다. RDS 인스턴스 클래스 변경은 일반적으로 `Replacement: False`(인플레이스 업데이트, 일시 중단 발생 가능)이지만, 스토리지 암호화(`StorageEncrypted`)나 `DBInstanceIdentifier`처럼 교체가 필요한 속성을 함께 변경하면 `True`가 될 수 있다. 사전 확인 없이 update-stack을 실행하면(A) 예상치 못한 데이터 손실이 발생할 수 있다.
 
 ---
 

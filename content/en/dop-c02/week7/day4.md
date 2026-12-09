@@ -26,7 +26,7 @@ Step Functions accepts the same ASL but has **two completely different engines**
 The difference in pricing model is decisive. Suppose a short 100ms workflow is invoked 1000 times per second.
 
 - **Standard**: an average of 5 state transitions per invocation x $0.025/1000 = $0.000125, and 1000 per second = $0.125/second = $324K/month. Unrealistic.
-- **Express**: 1 invocation $0.000001 + 100ms x 0.064 GB x $0.0000094/GB-s ≈ $0.0000016, and 1000 per second = $4.1/month. Reasonable.
+- **Express**: 1 invocation $0.000001 + 100ms x 0.064 GB x $0.00001667/GB-s ≈ $0.0000011, and 1000 per second ≈ $2.8K/month (with tiered discounts). About 1/100 of Standard, so reasonable.
 
 Conversely, a single 1-year execution is nearly free on Standard and flatly impossible on Express because of the 5-minute limit. The product of **invocation frequency and execution time** decides which of the two is reasonable.
 

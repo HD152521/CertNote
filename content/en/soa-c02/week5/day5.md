@@ -10,7 +10,7 @@ Today we review the entire Week 5 using real-world scenario formats from exams. 
 2. **Private VPC 3 required Endpoints**: ssm / ssmmessages / ec2messages (all Interface, HTTPS 443)
 3. **Hybrid Activations**: On-premises/other clouds get `mi-xxx` ID same as EC2
 4. **Run Command(one-time) / State Manager(persistent + drift correction) / Maintenance Window(scheduled + order guarantee)** — role division
-5. **Patch Group tag name = exactly "Patch Group"** (with space, case-sensitive)
+5. **Patch Group tag key = `Patch Group` or `PatchGroup`** (case-sensitive, pick one; with EC2 instance-metadata tags enabled only the no-space `PatchGroup` works)
 6. **AWS default baselines generally auto-approve up through Security/Critical and Important severity** (exact scope varies by OS) — going beyond that (Moderate, etc.) or changing the delay (e.g. 14 days) needs a Custom Baseline
 7. **Dev(0 days) → Stage(3 days) → Prod(14 days) gradual apply** = ApproveAfterDays difference
 8. **Parameter Store SecureString = KMS encrypted** — auto-rotation handled by Secrets Manager
@@ -77,7 +77,7 @@ Knowing repeated operational mistakes helps avoid exam trap questions.
 
 | Mistake | Symptom | Correct Method |
 |------|------|-------------|
-| Create tag named `PatchGroup` | Patch group not recognized | `Patch Group` (with space) |
+| Mix `Patch Group` and `PatchGroup` keys / wrong case | `tag:` targeting selects different node sets, or the group is not recognized | Use one key consistently (`PatchGroup` if metadata tags are enabled) |
 | Create Baseline but don't link to Patch Group | Default Baseline patches instead | `register-patch-baseline-for-patch-group` required |
 | Use `NoReboot` instead of `RebootIfNeeded` | InstalledPendingRebootCount accumulates | Maintenance Window includes reboot |
 | Mix up Scan vs Install | Compliance updates without actual patch | Install applies actual patch |
@@ -120,7 +120,7 @@ C) Create a Patch Baseline (Security/Critical, 14 days) → add the `Patch Group
 D) Use the AWS default baseline (Security/Critical, 14-day approval) as is and configure only a Maintenance Window to minimize operational burden
 
 **Answer: B**
-Explanation: This is the correct configuration order. (1) Add the tag `Patch Group=prod-web` to the EC2 instances (the exact name, including the space), (2) create a Custom Patch Baseline (Security/Critical, ApproveAfterDays=14), (3) associate the Baseline with the group using `register-patch-baseline-for-patch-group`, (4) create a Maintenance Window and register the Target and Task (AWS-RunPatchBaseline). C leaves a gap because a Custom Baseline is not automatically associated with the group by the tag alone (without an explicit `register-patch-baseline-for-patch-group`, patching uses the AWS default baseline). The AWS default baseline (D) generally approves Important patches as well as Critical ones, and its approval wait period is the OS-specific default (usually 7 days), which differs from the 14-day requirement, and the classification cannot be customized.
+Explanation: This is the correct configuration order. (1) Add the tag `Patch Group=prod-web` to the EC2 instances (key is `Patch Group` or `PatchGroup`), (2) create a Custom Patch Baseline (Security/Critical, ApproveAfterDays=14), (3) associate the Baseline with the group using `register-patch-baseline-for-patch-group`, (4) create a Maintenance Window and register the Target and Task (AWS-RunPatchBaseline). C leaves a gap because a Custom Baseline is not automatically associated with the group by the tag alone (without an explicit `register-patch-baseline-for-patch-group`, patching uses the AWS default baseline). The AWS default baseline (D) generally approves Important patches as well as Critical ones, and its approval wait period is the OS-specific default (usually 7 days), which differs from the 14-day requirement, and the classification cannot be customized.
 
 ---
 

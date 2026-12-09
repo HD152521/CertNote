@@ -136,7 +136,7 @@ A Patch Group is a tag-based mapping that links instances to a specific Patch Ba
 
 **Key rules (tested):**
 
-1. The tag key must be **exactly `Patch Group`** (case-sensitive, including the space) — other names are not recognized
+1. The tag key must be **`Patch Group` (with a space) or `PatchGroup` (no space)** and is case-sensitive — pick one and use it consistently. An instance with EC2 "Allow tags in instance metadata" enabled cannot have a space in tag keys, so it must use `PatchGroup`. (When targeting by `tag:` in Run Command and similar, the two keys select different sets of nodes, so match the key actually in use.)
 2. An instance can belong to exactly one Patch Group (only a single value)
 3. Multiple Patch Groups can be linked to one Patch Baseline
 
@@ -327,7 +327,7 @@ aws ssm describe-instance-information \
   --filters "Key=InstanceIds,Values=i-0123456789abcdef0" \
   --query 'InstanceInformationList[0].[PingStatus,PlatformName,PlatformVersion]'
 
-# 2. Check the Patch Group tag (the exact name including the space!)
+# 2. Check the Patch Group tag (key is `Patch Group` or `PatchGroup`, case-sensitive)
 aws ec2 describe-tags \
   --filters "Name=resource-id,Values=i-0123456789abcdef0" "Name=key,Values=Patch Group"
 
@@ -423,15 +423,15 @@ Explanation: You must specify CLASSIFICATION and SEVERITY together. CLASSIFICATI
 
 ---
 
-**Question 2.** An EC2 instance has the tag `Patch Group=prod-web` and the baseline is also linked to this Patch Group, but patches aren't applied. It appears normally in the SSM Managed Instances list. What is the most likely cause?
+**Question 2.** An EC2 instance has the tag `Patch Group=prod-web` and a custom Patch Baseline was created, but patches are applied according to the AWS default baseline rules rather than the custom baseline. The instance appears normally in the SSM Managed Instances list. What is the most likely cause?
 
 A) Port 443 is blocked in the security group
-B) The tag name is wrongly set as "PatchGroup" (the exact name is "Patch Group", including the space)
+B) The custom Patch Baseline was never associated with the `prod-web` Patch Group (`register-patch-baseline-for-patch-group`)
 C) A Maintenance Window hasn't been configured
 D) Only the AWS default baseline can be used
 
 **Answer: B**
-Explanation: SSM Patch Manager recognizes the tag only if the key is exactly `Patch Group` (case-sensitive, including the space). `PatchGroup`, `patchgroup`, `patch-group`, and `Patch_Group` are all unrecognized. Since the instance appears in the Managed Instance list, the network is not the problem (A). C can be worked around by running a Scan immediately. D is not true.
+Explanation: Tagging an instance and registering a Baseline to the Patch Group are separate operations. If the Baseline is not registered, Patch Manager finds no Baseline for that group and uses the per-OS default baseline. Since the instance appears in the Managed Instance list, the network is not the problem (A). C can be worked around by running a Scan immediately and has nothing to do with baseline selection. D is not true. (Note: the tag key may be either `Patch Group` or `PatchGroup`, and it is case-sensitive.)
 
 ---
 

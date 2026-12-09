@@ -10,7 +10,7 @@ Week 5는 AWS Systems Manager라는 거대한 운영 플랫폼 전체를 훑었�
 2. **사설 VPC 필수 3개 Endpoint**: ssm / ssmmessages / ec2messages (모두 Interface, HTTPS 443)
 3. **Hybrid Activations**: 온프레미스·타 클라우드도 `mi-xxx` ID로 EC2와 동일하게
 4. **Run Command(일회성) / State Manager(지속 + drift 교정) / Maintenance Window(스케줄 + 순서 보장)** — 세 도구의 역할 분담
-5. **Patch Group 태그 이름 = 정확히 "Patch Group"** (공백 포함, 대소문자 구분)
+5. **Patch Group 태그 키 = `Patch Group` 또는 `PatchGroup`** (대소문자 구분, 하나로 통일 권장; EC2 메타데이터 태그 허용 시에는 공백 없는 `PatchGroup`만 가능)
 6. **AWS 기본 베이스라인은 대체로 Security/Critical·Important 심각도까지 자동 승인**(OS별로 정확한 범위가 다르다) — 그 이상(Moderate 등)이나 지연일(14일 등)을 바꾸려면 Custom Baseline
 7. **Dev(0일) → Stage(3일) → Prod(14일) 점진 적용** = ApproveAfterDays 차이
 8. **Parameter Store SecureString = KMS 암호화** — 자동 회전은 Secrets Manager가 담당
@@ -77,7 +77,7 @@ Patch Manager의 "Approval Rules → Maintenance Window → Compliance" 파이�
 
 | 실수 | 증상 | 올바른 방법 |
 |------|------|-------------|
-| `PatchGroup`으로 태그 생성 | 패치 그룹이 인식되지 않음 | `Patch Group` (공백 포함) |
+| `Patch Group`·`PatchGroup` 키를 섞어 사용 / 대소문자 오타 | `tag:` 대상 지정 시 서로 다른 인스턴스 집합이 잡히거나 그룹이 인식되지 않음 | 한 가지 키로 통일 (메타데이터 태그 허용 시 `PatchGroup`) |
 | Baseline만 만들고 Patch Group 연결 안 함 | 기본 Baseline으로 패치됨 | `register-patch-baseline-for-patch-group` 필수 |
 | `RebootIfNeeded` 모르고 `NoReboot` 사용 | InstalledPendingRebootCount 누적 | Maintenance Window에서 재부팅 포함 |
 | Scan과 Install 혼동 | 실제 패치 없이 Compliance만 업데이트 | Install이 실제 적용 |
@@ -120,7 +120,7 @@ C) Patch Baseline 생성(Security/Critical, 14일) → EC2에 `Patch Group=prod-
 D) AWS 기본 베이스라인(Security/Critical, 14일 승인)을 그대로 쓰고 Maintenance Window만 설정해 운영 부담을 최소화한다
 
 **정답: B**
-해설: 올바른 구성 순서다. (1) EC2에 태그 `Patch Group=prod-web` 추가 (공백 포함 정확한 이름), (2) Custom Patch Baseline 생성 (Security/Critical, ApproveAfterDays=14), (3) `register-patch-baseline-for-patch-group`으로 Baseline과 그룹 연결, (4) Maintenance Window 생성 후 Target과 Task(AWS-RunPatchBaseline) 등록. C는 태그만으로 Custom Baseline이 그룹에 자동 연결되지 않으므로(명시적 `register-patch-baseline-for-patch-group`이 없으면 AWS 기본 베이스라인으로 패치됨) 누락이 발생한다. AWS 기본 베이스라인(D)은 대개 Critical뿐 아니라 Important까지 승인하고, 승인 대기 기간이 OS별 기본값(보통 7일)이라 14일 요구사항과 다르고 분류 커스터마이즈도 불가하다.
+해설: 올바른 구성 순서다. (1) EC2에 태그 `Patch Group=prod-web` 추가 (키는 `Patch Group` 또는 `PatchGroup`), (2) Custom Patch Baseline 생성 (Security/Critical, ApproveAfterDays=14), (3) `register-patch-baseline-for-patch-group`으로 Baseline과 그룹 연결, (4) Maintenance Window 생성 후 Target과 Task(AWS-RunPatchBaseline) 등록. C는 태그만으로 Custom Baseline이 그룹에 자동 연결되지 않으므로(명시적 `register-patch-baseline-for-patch-group`이 없으면 AWS 기본 베이스라인으로 패치됨) 누락이 발생한다. AWS 기본 베이스라인(D)은 대개 Critical뿐 아니라 Important까지 승인하고, 승인 대기 기간이 OS별 기본값(보통 7일)이라 14일 요구사항과 다르고 분류 커스터마이즈도 불가하다.
 
 ---
 

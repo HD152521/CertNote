@@ -78,13 +78,13 @@ systemctl enable rpcbind nfs-server
 | `rw` | 읽기·쓰기 |
 | `sync` | 데이터를 디스크에 쓴 뒤 응답 (안전, 기본·권장) |
 | `async` | 디스크 기록 전에 응답 (빠르지만 위험) |
-| `root_squash` | 클라이언트의 root를 익명 사용자(nfsnobody)로 강등 (기본·보안) |
+| `root_squash` | 클라이언트의 root를 익명 사용자(nobody, RHEL 7 이하는 nfsnobody)로 강등 (기본·보안) |
 | `no_root_squash` | 클라이언트의 root를 서버에서도 root로 인정 (위험) |
 | `all_squash` | 모든 사용자를 익명으로 강등 |
 | `no_subtree_check` | 하위 트리 검사 생략 (성능·권장) |
 | `secure` | 1024 미만의 특권 포트에서 온 요청만 허용 (기본) |
 
-**root_squash의 의미**: NFS는 기본적으로 클라이언트의 root를 믿지 않는다. 클라이언트에서 root로 공유 파일을 만져도 서버에서는 `nfsnobody`(익명 사용자)로 취급된다. 이것이 `root_squash`이며 기본값이다. `no_root_squash`는 신뢰하는 환경에서만 쓰는 위험한 옵션이다 — 클라이언트 root가 서버 파일을 root 권한으로 마음대로 다룰 수 있게 된다.
+**root_squash의 의미**: NFS는 기본적으로 클라이언트의 root를 믿지 않는다. 클라이언트에서 root로 공유 파일을 만져도 서버에서는 `nobody`(익명 사용자, RHEL 7 이하는 `nfsnobody`)로 취급된다. 이것이 `root_squash`이며 기본값이다. `no_root_squash`는 신뢰하는 환경에서만 쓰는 위험한 옵션이다 — 클라이언트 root가 서버 파일을 root 권한으로 마음대로 다룰 수 있게 된다.
 
 ## exportfs: exports를 적용하고 관리하기
 
@@ -219,7 +219,7 @@ mount -t nfs 192.168.1.100:/srv/share /mnt/share
 - **rpcbind** : RPC 서비스가 몇 번 포트에 있는지 알려주는 포트 매퍼. 고정 포트 111. 과거 이름은 `portmap`.
 - **/etc/exports** : "어떤 디렉터리를 누구에게 어떤 권한으로 내보낼지" 정의하는 NFS 서버 설정 파일.
 - **exportfs** : `/etc/exports` 내용을 서버에 적용·해제·조회하는 명령. `-ra` 전체 재적용, `-v` 목록 확인.
-- **root_squash** : 클라이언트의 root를 서버에서 익명 사용자(nfsnobody)로 강등하는 기본 보안 옵션.
+- **root_squash** : 클라이언트의 root를 서버에서 익명 사용자(nobody, RHEL 7 이하는 nfsnobody)로 강등하는 기본 보안 옵션.
 - **sync / async** : 디스크에 쓴 뒤 응답할지(안전), 쓰기 전에 응답할지(빠르지만 위험) 정하는 옵션.
 - **showmount** : 서버가 내보내는 공유 목록(`-e`)이나 마운트 중인 클라이언트(`-a`)를 조회하는 명령.
 - **hard / soft 마운트** : 서버 무응답 시 무한 재시도(기본, 안전)할지, 일정 시간 뒤 오류를 낼지 정하는 방식.
@@ -292,7 +292,7 @@ D) async
 
 **정답: C**
 
-해설: `root_squash`는 클라이언트의 root를 서버의 익명 사용자(nfsnobody)로 매핑하는 기본 보안 옵션이다. `no_root_squash`는 클라이언트 root를 서버 root로 인정하는 위험한 옵션, `all_squash`는 모든 사용자를 익명으로 강등, `async`는 비동기 기록 옵션이다.
+해설: `root_squash`는 클라이언트의 root를 서버의 익명 사용자(nobody, RHEL 7 이하는 nfsnobody)로 매핑하는 기본 보안 옵션이다. `no_root_squash`는 클라이언트 root를 서버 root로 인정하는 위험한 옵션, `all_squash`는 모든 사용자를 익명으로 강등, `async`는 비동기 기록 옵션이다.
 
 ---
 

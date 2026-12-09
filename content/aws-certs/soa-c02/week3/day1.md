@@ -8,11 +8,11 @@ CloudWatch Alarm은 AWS 운영의 가장 기본적인 자동화 트리거다. �
 
 CloudWatch Alarm은 정확히 세 가지 상태만 가진다. **OK**: 메트릭이 임계값 안에 있다. **ALARM**: 임계값을 위반했다. **INSUFFICIENT_DATA**: 데이터가 부족해 판단을 내릴 수 없다. 이 세 상태 사이의 전이는 컴퓨터 과학의 유한 상태 머신(FSM, Finite State Machine) 개념의 직접 구현이다.
 
-![OK·ALARM·INSUFFICIENT_DATA 세 상태 사이를 M of N 위반·데이터 누락으로 오가며, 모든 전이가 EventBridge 이벤트를 발행해 SNS·Auto Scaling·EC2 복구·SSM Automation을 트리거한다](/diagrams/soa-c02-w3-alarm-states.svg)
+![OK·ALARM·INSUFFICIENT_DATA 세 상태 사이를 M of N 위반·데이터 누락으로 오가며, 모든 전이가 EventBridge 이벤트를 발행하고, 알람 액션이 SNS·Auto Scaling·EC2 복구를 직접 실행한다](/diagrams/soa-c02-w3-alarm-states.svg)
 
 > 💡 **관련 이론**: FSM은 1950년대 Mealy(1955)와 Moore(1956)가 각각 정형화한 이론이다. 상태의 집합 Q, 입력의 집합 Σ, 전이 함수 δ: Q×Σ→Q, 초기 상태 q₀, 수락 상태의 집합 F로 정의된다. CloudWatch Alarm의 경우 Q={OK, ALARM, INSUFFICIENT_DATA}, 입력은 각 평가 주기의 메트릭 값, 전이 함수는 M of N 평가 알고리즘이다. 상태 전이가 발생할 때마다 EventBridge 이벤트가 발행되는 구조는 Mealy 머신(출력이 상태 전이에 의존)에 가깝다.
 
-상태 전이가 일어나는 순간 EventBridge는 자동으로 `CloudWatch Alarm State Change` 이벤트를 발행한다. 이 이벤트를 통해 Lambda, SNS, SSM Automation, Auto Scaling Policy, EC2 Action(Stop/Terminate/Reboot/Recover)이 연쇄 트리거된다. 알람 자체는 "판단기"이고, 실제 대응 로직은 전이 이벤트에 연결된 타겟들이 담당한다는 분리 원칙이 핵심이다.
+상태 전이가 일어나면 두 갈래로 대응이 붙는다. 하나는 **알람 액션**으로, 알람이 직접 SNS 알림, EC2 액션(Stop/Terminate/Reboot/Recover), Auto Scaling 액션, Systems Manager OpsItem·Incident 생성을 실행한다. 다른 하나는 **EventBridge**로, 알람 상태 변경 시 자동 발행되는 `CloudWatch Alarm State Change` 이벤트에 규칙을 걸어 Lambda, SSM Automation 등 알람 액션으로 직접 지정할 수 없는 타겟을 연결한다. 알람 자체는 "판단기"이고, 실제 대응 로직은 알람 액션이나 이벤트 타겟이 담당한다는 분리 원칙이 핵심이다.
 
 초기 상태는 INSUFFICIENT_DATA다. 알람을 생성한 직후 첫 번째 평가 주기가 지나야 OK 또는 ALARM으로 전이된다. 이 점을 모르고 알람을 만들자마자 "동작 안 한다"고 판단하는 신입 운영자가 많다.
 

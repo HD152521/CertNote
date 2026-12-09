@@ -86,7 +86,7 @@ aws autoscaling start-instance-refresh \
   --preferences '{"MinHealthyPercentage":90,"InstanceWarmup":300,"CheckpointPercentages":[20,50,100],"CheckpointDelay":600}'
 ```
 
-`CheckpointPercentages`가 흥미로운 기능이다. 20% 교체 후 10분 대기, 50%까지 교체 후 10분 대기, 마지막으로 100%까지 — 같은 ASG 안에서 자체 canary 배포가 된다. 검증 단계에서 CloudWatch Alarm이 울리면 자동 롤백된다(이전 Launch Template 버전으로 되돌림).
+`CheckpointPercentages`가 흥미로운 기능이다. 20% 교체 후 10분 대기, 50%까지 교체 후 10분 대기, 마지막으로 100%까지 — 같은 ASG 안에서 자체 canary 배포가 된다. Preferences에 `AutoRollback: true`를 켜면 Instance Refresh가 실패하거나 지정한 CloudWatch Alarm(`AlarmSpecification`)이 ALARM이 될 때 자동 롤백된다(시작 전에 ASG에 저장돼 있던 구성으로 되돌림). 롤백은 시작 시 `DesiredConfiguration`을 지정했고 이전 구성이 번호가 있는 특정 Launch Template 버전일 때만 가능하다(`$Latest`·`$Default`는 불가). 알람만 지정하고 AutoRollback을 켜지 않으면 롤백 없이 실패로 끝난다.
 
 Instance Refresh는 내부적으로 Lifecycle Hook을 활용한다. 기존 인스턴스를 종료할 때 `Terminating:Wait` 상태로 잠시 멈추고, 새 인스턴스를 띄울 때 `Pending:Wait`로 멈춘다. 이 hook 동안 운영팀이 CodeDeploy로 코드 배포를 동시에 진행하거나, ALB Target Group 전환을 정확히 동기화할 수 있다. AWS re:Invent 2020 COM301 세션에서 자세히 다루는 패턴이다.
 
@@ -270,7 +270,7 @@ C) CloudFormation 스택 전체 재배포
 D) CodeDeploy In-place 배포
 
 **정답: B**
-해설: Instance Refresh가 정확히 이 시나리오를 위한 기능. CheckpointPercentages로 단계별 검증(예: 20% → 50% → 100%), MinHealthyPercentage로 가용 인스턴스 비율 보장, CheckpointDelay로 각 단계 후 안정화 대기. 자동 롤백은 CloudWatch Alarm과 연동되어 메트릭 이상 시 이전 Launch Template으로 자동 되돌림. 함정 — Instance Refresh 없이 그냥 Launch Template을 바꿔도 자연 교체로 시간 지나면 수렴하지만 강제력은 없다.
+해설: Instance Refresh가 정확히 이 시나리오를 위한 기능. CheckpointPercentages로 단계별 검증(예: 20% → 50% → 100%), MinHealthyPercentage로 가용 인스턴스 비율 보장, CheckpointDelay로 각 단계 후 안정화 대기. 자동 롤백은 `AutoRollback: true`를 켜면 동작하며, CloudWatch Alarm(`AlarmSpecification`)을 지정하면 메트릭 이상 시에도 시작 전 구성으로 되돌린다. 함정 — Instance Refresh 없이 그냥 Launch Template을 바꿔도 자연 교체로 시간 지나면 수렴하지만 강제력은 없다.
 
 ---
 

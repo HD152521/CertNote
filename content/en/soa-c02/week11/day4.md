@@ -66,7 +66,7 @@ To use Spot in production, you must **handle reclamation gracefully.** AWS sends
    ├──► EventBridge Rule (detail-type: EC2 Spot Instance Interruption Warning)
    │       └──► Lambda: deregister from ALB → save checkpoint of in-progress work → back up logs
    │
-   └──► ASG Lifecycle Hook (buy time with a Heartbeat in the Terminating state)
+   └──► (Note) An ASG Lifecycle Hook cannot extend the 2 minutes - EC2 decides the reclaim time and a Heartbeat cannot postpone it
            └──► terminate after drain completes
 ```
 
@@ -83,7 +83,7 @@ Contrary to intuition, **lowestPrice is risky.** The cheapest pool usually has l
 
 Spreading across multiple Spot pools (diversified, capacityOptimized) is the same idea as financial **portfolio diversification.** If you bet everything on one pool (one instance type x AZ), the whole thing disappears at once when that pool is reclaimed (correlation of 1). If you split across multiple pools, even if one pool is reclaimed the rest survive, reducing the volatility of total available capacity. Just as diversification offsets the risk of individual assets, spreading across Spot pools offsets the reclamation risk of individual pools. That is why specifying multiple instance types (m5/m5a/m6i) in a Mixed Instances ASG is more stable than a single type - the more pools to spread across, the lower the probability of simultaneous reclamation.
 
-![The two-minute Spot warning triggers an EventBridge rule and Lambda to deregister and checkpoint, while an ASG lifecycle hook buys time to drain](/diagrams/en/soa-c02-w11-spot-interruption.svg)
+![The two-minute Spot warning triggers an EventBridge rule and Lambda to deregister and checkpoint, and a lifecycle hook cannot extend the 2 minutes, so cleanup must finish within them](/diagrams/en/soa-c02-w11-spot-interruption.svg)
 
 ## The 3-Layer Cost Structure - Designing a Combination of Commitments, On-Demand, and Spot
 
@@ -113,7 +113,7 @@ Finally, **Capacity Reservation** must not be confused with a commitment. Capaci
 
 Compute cost optimization is the work of mapping certainty and variability onto prices. Cut the certain baseline with commitments (up to 72%), support the variable portion with On-Demand, and handle the stateless variable portion at a bargain price with Spot (up to 90%).
 
-Five things for the operator to remember. (1) A commitment discount is a two-sided-benefit deal - the longer and the more prepaid (3 years, All Upfront), the more AWS's uncertainty is removed and the larger the discount. (2) Flexibility and discount rate are inversely related - Compute SP (flexible, ~66%) vs. EC2 Instance SP/Standard RI (locked in, ~72%). An SP commits to spend rather than an instance, so it follows even when the workload changes. (3) RDS, Redshift, ElastiCache, and OpenSearch have no SP and use RIs. (4) Spot is only for stateless workloads that tolerate reclamation; receive the 2-minute notice with EventBridge and Lifecycle Hooks to handle it gracefully, and reduce reclamation with capacityOptimized (lowestPrice is risky). (5) Capacity Reservation is a capacity guarantee, not a discount, and commitments go only on the baseline, with appropriateness checked using Utilization and Coverage.
+Five things for the operator to remember. (1) A commitment discount is a two-sided-benefit deal - the longer and the more prepaid (3 years, All Upfront), the more AWS's uncertainty is removed and the larger the discount. (2) Flexibility and discount rate are inversely related - Compute SP (flexible, ~66%) vs. EC2 Instance SP/Standard RI (locked in, ~72%). An SP commits to spend rather than an instance, so it follows even when the workload changes. (3) RDS, Redshift, ElastiCache, and OpenSearch have no SP and use RIs. (4) Spot is only for stateless workloads that tolerate reclamation; receive the 2-minute notice with EventBridge and IMDS to handle it gracefully (a Lifecycle Hook cannot extend the 2 minutes), and reduce reclamation with capacityOptimized (lowestPrice is risky). (5) Capacity Reservation is a capacity guarantee, not a discount, and commitments go only on the baseline, with appropriateness checked using Utilization and Coverage.
 
 In the next article, we tie all of Week 11 - Compute Optimizer, Trusted Advisor, Cost Explorer, Budgets, commitments, and Spot - into practical scenario questions to cement the "exam keyword → correct service" mapping.
 
@@ -173,7 +173,7 @@ Explanation: A batch job that is stateless, tolerates interruption, and is distr
 
 A) Periodic checks with cron
 
-B) Receive the 2-minute notice via EventBridge (EC2 Spot Instance Interruption Warning) → Lambda, or an ASG Lifecycle Hook, and perform the cleanup
+B) Receive the 2-minute notice via EventBridge (EC2 Spot Instance Interruption Warning) → Lambda, or in-instance IMDS monitoring, and perform the cleanup within the 2 minutes
 
 C) CloudWatch Alarm
 
@@ -181,7 +181,7 @@ D) Only an infinite loop polling IMDS every second
 
 **Answer: B**
 
-Explanation: AWS sends an EventBridge event and an IMDS signal 2 minutes before Spot reclamation. The standard is to catch this with an EventBridge Rule and trigger a Lambda (ALB deregister, checkpoint save, log backup), or to buy time with a Heartbeat in the Terminating state through an ASG Lifecycle Hook to complete the drain. Within these 2 minutes you must wrap up the work gracefully or hand it off to another instance.
+Explanation: AWS sends an EventBridge event and an IMDS signal 2 minutes before Spot reclamation. The standard is to catch this with an EventBridge Rule and trigger a Lambda (ALB deregister, checkpoint save, log backup), or to monitor IMDS (`spot/instance-action`) inside the instance. An ASG Lifecycle Hook Heartbeat cannot postpone the Spot reclaim time, so it does not buy time. Within these 2 minutes you must wrap up the work gracefully or hand it off to another instance.
 
 ---
 
@@ -238,5 +238,5 @@ Explanation: Utilization is the share of the committed amount that was actually 
 1. A commitment discount is a two-sided-benefit deal - the longer and the more prepaid, such as 3 years and All Upfront, the more AWS's uncertainty is reduced and the larger the discount (time value of money)
 2. Flexibility and discount rate are inversely related - Compute SP (flexible ~66%) vs. EC2 Instance SP/Standard RI (locked in ~72%). An SP commits to spend, not an instance
 3. RDS, Redshift, ElastiCache, and OpenSearch have only RIs with no SP, and new commitments are almost all SPs
-4. Spot is only for stateless workloads that tolerate reclamation (up to 90%), handle the 2-minute notice with EventBridge and Lifecycle Hooks, reduce reclamation with capacityOptimized (lowestPrice is risky)
+4. Spot is only for stateless workloads that tolerate reclamation (up to 90%), handle the 2-minute notice with EventBridge and IMDS (Lifecycle Hooks cannot extend it), reduce reclamation with capacityOptimized (lowestPrice is risky)
 5. Capacity Reservation is a capacity guarantee, not a discount, commitments go only on the baseline, and appropriateness is checked with Utilization and Coverage

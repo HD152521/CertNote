@@ -3,7 +3,7 @@
 ## 📌 Key Takeaways
 
 - SageMaker does not have a single way to deploy. You pick one of four options based on **traffic pattern · payload size · latency requirement · cost structure**.
-- **Real-time**: Sustained traffic + millisecond latency. 6MB payload, 60-second response. You are billed continuously even with no traffic.
+- **Real-time**: Sustained traffic + millisecond latency. 25MB payload, 60-second response. You are billed continuously even with no traffic.
 - **Serverless**: Intermittent, unpredictable traffic. Zero idle cost, but there is a **cold start**, a 4MB payload, and no GPU support.
 - **Asynchronous**: Large payloads (up to 1GB) + long processing (up to 1 hour). S3 queuing + SNS notification, can scale to zero.
 - **Batch Transform**: Large offline batch inference that needs no real-time response. No endpoint, you are billed only for job run time.
@@ -15,7 +15,7 @@ The MLS-C01 "which inference method should you choose" type of question is reall
 ```text
 Option            Latency     Traffic pattern          Payload/time limit        Billing
 ─────────────────────────────────────────────────────────────────────────
-Real-time         ms          Sustained, steady        6MB, 60s                 Instance uptime (always on)
+Real-time         ms          Sustained, steady        25MB, 60s                Instance uptime (always on)
 Serverless        seconds     Intermittent, variable   4MB, 60s                 Requests + duration (idle $0)
 Asynchronous      near-RT     Large payloads, queuing  1GB, up to 1 hour        Instance hours (can scale to 0)
 Batch Transform   offline     Bulk batch processing    100MB/record, large sets Job run time only
@@ -39,7 +39,7 @@ response = predictor.predict(payload)  # synchronous call, immediate response
 ```
 
 - **When to use**: Online services where a user waits for the response, such as recommendation systems, fraud detection, and chatbots
-- **Constraints**: 6MB payload, response within 60 seconds
+- **Constraints**: 25MB payload, response within 60 seconds
 - **Cost trap**: If the instances are on, you keep getting billed even with no traffic. It is inefficient for intermittent traffic.
 
 ## Serverless Inference: Intermittent/Unpredictable Traffic
@@ -111,7 +111,7 @@ When you see the keywords "no real-time response needed + large data," it is alm
 | Latency | Milliseconds | Seconds | Near-real-time | Offline |
 | Invocation | Synchronous HTTPS | Synchronous HTTPS | Queuing (input S3 path) | Job run |
 | Result delivery | Response body | Response body | S3 output + SNS notification | S3 output |
-| Payload limit | 6MB | 4MB | 1GB | 100MB/record |
+| Payload limit | 25MB | 4MB | 1GB | 100MB/record |
 | Processing time limit | 60 seconds | 60 seconds | Up to 1 hour | Large datasets (per job) |
 | Cold start | None (always on) | **Yes** | — | — |
 | Scale to 0 | Not possible (instances always on) | Automatic 0 | Possible (scale to zero) | Released when the job ends |
@@ -122,7 +122,7 @@ When you see the keywords "no real-time response needed + large data," it is alm
 
 | Option | Representative scenario | When to use | **When not to use** |
 |---|---|---|---|
-| **Real-time** | Recommendation API, fraud detection, chatbot | Sustained, steady traffic + strict low latency | Traffic is rare yet it is kept on, incurring idle billing / payload over 6MB / processing over 60 seconds |
+| **Real-time** | Recommendation API, fraud detection, chatbot | Sustained, steady traffic + strict low latency | Traffic is rare yet it is kept on, incurring idle billing / payload over 25MB / processing over 60 seconds |
 | **Serverless** | An internal tool called 30 times a day | Intermittent, unpredictable traffic + small payload + $0 idle | When a p99 latency guarantee is needed (cold start) / when a GPU is needed / payload over 4MB |
 | **Asynchronous** | Satellite imagery and large-document inference | Large payload, long processing + completion notification needed + queuing acceptable | When a user waits for an immediate answer / processing a whole dataset in bulk (→ Batch) |
 | **Batch Transform** | Nightly refresh of churn scores for all customers | No real-time response needed + bulk data processing | Single online requests / APIs where a user waits for the result |
@@ -139,7 +139,7 @@ The decision tree to run in your head in the exam room is as follows.
 1. Is a real-time response needed?
    No → bulk batch? → Batch Transform
 2. Yes (online inference)
-   ├ Large payload (>6MB) / long processing (>60s)? → Asynchronous
+   ├ Large payload (>25MB) / long processing (>60s)? → Asynchronous
    ├ Intermittent/unpredictable traffic + cold start OK? → Serverless
    └ Sustained traffic + low latency essential? → Real-time
 ```
@@ -153,7 +153,7 @@ This tree filters from the strongest constraint down, in the order payload size 
         ├─ No, and the whole S3 dataset ──────→ Batch Transform
         └─ Yes / per individual request ↓
         │
- ② "Do payload and processing time exceed 6MB and 60 seconds?"
+ ② "Do payload and processing time exceed 25MB and 60 seconds?"
         ├─ Yes (up to 1GB · 1 hour, completion notification needed) ─→ Asynchronous
         └─ No ↓
         │
@@ -188,7 +188,7 @@ A choice saying "attaching Auto Scaling to Real-time makes idle cost zero" is wr
 | Current state | Symptom | Direction of correction |
 |---|---|---|
 | Real-time running always-on for intermittent traffic | Few calls but the bill stays the same | Serverless (small payload) or Asynchronous (large jobs) |
-| Calling Real-time with large images | Fails by hitting the 6MB and 60-second limits | Switch to Asynchronous (up to 1GB · 1 hour) |
+| Calling Real-time with large images | Fails by hitting the 25MB and 60-second limits | Switch to Asynchronous (up to 1GB · 1 hour) |
 | Repeatedly calling an endpoint for the whole nightly dataset | Slow, expensive, and the endpoint is kept running | Switch to a Batch Transform job |
 | Running a low-latency API on Serverless | Tail latency spikes for the first request and requests after idle | Switch to Real-time |
 | Polling asynchronous results without a completion notice | Result-checking logic gets complicated | Use Asynchronous's SNS notification configuration |
@@ -198,10 +198,10 @@ A choice saying "attaching Auto Scaling to Real-time makes idle cost zero" is wr
 | Question clue | Answer to pick | Reason |
 |---|---|---|
 | "Refresh scores for all 20 million users every midnight" | Batch Transform | No real-time needed + bulk batch, billed only for job time |
-| "500MB image, about 8 minutes of processing, notify on completion" | Asynchronous | Exceeds 6MB and 60 seconds, supports 1GB and 1 hour + SNS notification |
+| "500MB image, about 8 minutes of processing, notify on completion" | Asynchronous | Exceeds 25MB and 60 seconds, supports 1GB and 1 hour + SNS notification |
 | "30 times a day, irregular, $0 idle cost" | Serverless | Intermittent traffic + small payload + cold start acceptable |
 | "Thousands per second, within p99 50ms" | Real-time | Sustained high traffic + strict low latency |
-| "Payload 6MB, response 60 seconds" | Real-time's limit | The limit of synchronous calls |
+| "Payload 25MB, response 60 seconds" | Real-time's limit | The limit of synchronous calls |
 | "Payload 4MB, no GPU support" | Serverless's limit | CPU/memory based |
 | "Payload 1GB, up to 1 hour" | Asynchronous's limit | The option for large payloads and long processing |
 | "Traffic is intermittent but Real-time is running always-on" | Switch to Serverless or Asynchronous | Eliminating idle billing is the right direction |
@@ -248,7 +248,7 @@ C) Serverless Inference
 D) Batch Transform  
 
 **Answer: B**  
-Explanation: The payload far exceeds the 6MB/60-second limits (500MB, 8 minutes), so Real-time (A) and Serverless (C, 4MB) are impossible. Asynchronous supports up to 1GB and 1 hour and announces completion through an SNS notification. Batch (D) is used for bulk dataset processing, not single online requests.
+Explanation: The payload far exceeds the 25MB/60-second limits (500MB, 8 minutes), so Real-time (A) and Serverless (C, 4MB) are impossible. Asynchronous supports up to 1GB and 1 hour and announces completion through an SNS notification. Batch (D) is used for bulk dataset processing, not single online requests.
 
 ---
 
@@ -279,11 +279,11 @@ Explanation: Sustained high traffic + a strict low-latency requirement is exactl
 **Question 5.** Which is correct for the payload/response limits of a Real-time Endpoint?
 
 A) Payload 1GB, up to 1 hour of processing  
-B) Payload 6MB, response within 60 seconds  
+B) Payload 25MB, response within 60 seconds  
 C) Payload 100MB, unlimited time  
 D) Payload 4MB, GPU required  
 
 **Answer: B**  
-Explanation: A synchronous Real-time call has a 6MB payload and 60-second response limit. 1GB and 1 hour (A) are Asynchronous, large unlimited volume (C) is closer to the characteristics of Batch Transform, and 4MB (D) is Serverless's payload limit and a GPU is not required either.
+Explanation: A synchronous Real-time call has a 25MB payload and 60-second response limit. 1GB and 1 hour (A) are Asynchronous, large unlimited volume (C) is closer to the characteristics of Batch Transform, and 4MB (D) is Serverless's payload limit and a GPU is not required either.
 
 ---

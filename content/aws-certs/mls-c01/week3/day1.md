@@ -88,7 +88,7 @@ lower, upper = Q1 - 1.5 * IQR, Q3 + 1.5 * IQR
 df["income"] = df["income"].clip(lower, upper)
 ```
 
-![박스플롯의 상자는 Q1~Q3, 수염은 Q1-1.5×IQR과 Q3+1.5×IQR까지 뻗고, 그 바깥의 점이 이상치다](/diagrams/mls-c01-w3-outlier-iqr-boxplot.svg)
+![박스플롯의 상자는 Q1~Q3, 수염은 Q1-1.5×IQR과 Q3+1.5×IQR 경계 안쪽에서 가장 먼 데이터 점까지 뻗고, 경계 바깥의 점이 이상치다](/diagrams/mls-c01-w3-outlier-iqr-boxplot.svg)
 
 ### 처리 방법은 상황에 따라 다르다
 

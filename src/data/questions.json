@@ -56591,7 +56591,7 @@
     "week": 11,
     "day": 2,
     "number": 2,
-    "prompt": "다음 `/etc/exports` 항목에 대한 설명으로 옳은 것은?\r\n\r\n```\r\n/data    192.168.1.0/24(rw,sync)\r\n```",
+    "prompt": "다음 `/etc/exports` 항목에 대한 설명으로 옳은 것은?\n\n```\n/data    192.168.1.0/24(rw,sync)\n```",
     "choices": [
       {
         "label": "A",
@@ -56701,7 +56701,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "`root_squash`는 클라이언트의 root를 서버의 익명 사용자(nfsnobody)로 매핑하는 기본 보안 옵션이다. `no_root_squash`는 클라이언트 root를 서버 root로 인정하는 위험한 옵션, `all_squash`는 모든 사용자를 익명으로 강등, `async`는 비동기 기록 옵션이다."
+    "explanation": "`root_squash`는 클라이언트의 root를 서버의 익명 사용자(nobody, RHEL 7 이하는 nfsnobody)로 매핑하는 기본 보안 옵션이다. `no_root_squash`는 클라이언트 root를 서버 root로 인정하는 위험한 옵션, `all_squash`는 모든 사용자를 익명으로 강등, `async`는 비동기 기록 옵션이다."
   },
   {
     "id": "linux-master-1-w11-d2-q6",
@@ -88711,7 +88711,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "페이로드가 6MB/60초 제한을 크게 초과(500MB, 8분)하므로 Real-time(A)과 Serverless(C, 4MB)는 불가능하다. Asynchronous는 최대 1GB·1시간을 지원하고 SNS 알림으로 완료를 통지한다. Batch(D)는 단건 온라인 요청이 아니라 대량 데이터셋 일괄 처리에 쓴다."
+    "explanation": "페이로드가 25MB/60초 제한을 크게 초과(500MB, 8분)하므로 Real-time(A)과 Serverless(C, 4MB)는 불가능하다. Asynchronous는 최대 1GB·1시간을 지원하고 SNS 알림으로 완료를 통지한다. Batch(D)는 단건 온라인 요청이 아니라 대량 데이터셋 일괄 처리에 쓴다."
   },
   {
     "id": "mls-c01-w10-d1-q3",
@@ -88789,7 +88789,7 @@
       },
       {
         "label": "B",
-        "text": "페이로드 6MB, 응답 60초 이내"
+        "text": "페이로드 25MB, 응답 60초 이내"
       },
       {
         "label": "C",
@@ -88801,7 +88801,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "동기식 Real-time 호출은 페이로드 6MB·응답 60초 제한을 가진다. 1GB·1시간(A)은 Asynchronous, 대용량 무제한(C)은 Batch Transform의 특성에 가깝고, 4MB(D)는 Serverless의 페이로드 한도이며 GPU 필수도 아니다."
+    "explanation": "동기식 Real-time 호출은 페이로드 25MB·응답 60초 제한을 가진다. 1GB·1시간(A)은 Asynchronous, 대용량 무제한(C)은 Batch Transform의 특성에 가깝고, 4MB(D)는 Serverless의 페이로드 한도이며 GPU 필수도 아니다."
   },
   {
     "id": "mls-c01-w10-d2-q1",
@@ -89401,7 +89401,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "500MB·8분은 Real-time의 6MB·60초 제한을 크게 초과하므로 Real-time이 아니라 Asynchronous(1GB·1시간)가 맞다. 따라서 C가 잘못된 매칭이다. A(카나리 자동 롤백), B(Target Tracking), D(Inferentia)는 모두 올바른 매칭이다."
+    "explanation": "500MB·8분은 Real-time의 25MB·60초 제한을 크게 초과하므로 Real-time이 아니라 Asynchronous(1GB·1시간)가 맞다. 따라서 C가 잘못된 매칭이다. A(카나리 자동 롤백), B(Target Tracking), D(Inferentia)는 모두 올바른 매칭이다."
   },
   {
     "id": "mls-c01-w11-d1-q1",
@@ -142625,7 +142625,7 @@
       },
       {
         "label": "B",
-        "text": "2분 전 통보를 EventBridge(EC2 Spot Instance Interruption Warning) → Lambda, 또는 ASG Lifecycle Hook으로 받아 정리 작업 수행"
+        "text": "2분 전 통보를 EventBridge(EC2 Spot Instance Interruption Warning) → Lambda, 또는 인스턴스 내부 IMDS 감시로 받아 2분 안에 정리 작업 수행"
       },
       {
         "label": "C",
@@ -142637,7 +142637,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "AWS는 Spot 회수 2분 전에 EventBridge 이벤트와 IMDS 신호를 보낸다. EventBridge Rule로 이를 받아 Lambda(ALB deregister, 체크포인트 저장, 로그 백업)를 트리거하거나, ASG Lifecycle Hook으로 Terminating 상태에서 Heartbeat로 시간을 확보해 drain을 완료하는 것이 표준이다. 이 2분 안에 작업을 우아하게 마무리하거나 다른 인스턴스로 넘겨야 한다."
+    "explanation": "AWS는 Spot 회수 2분 전에 EventBridge 이벤트와 IMDS 신호를 보낸다. EventBridge Rule로 이를 받아 Lambda(ALB deregister, 체크포인트 저장, 로그 백업)를 트리거하거나, 인스턴스 내부에서 IMDS(`spot/instance-action`)를 감시해 처리하는 것이 표준이다. ASG Lifecycle Hook의 Heartbeat는 Spot 회수 시각을 늦추지 못하므로 시간을 벌어주지 않는다. 이 2분 안에 작업을 우아하게 마무리하거나 다른 인스턴스로 넘겨야 한다."
   },
   {
     "id": "soa-c02-w11-d4-q5",
@@ -149637,7 +149637,7 @@
     "week": 5,
     "day": 3,
     "number": 2,
-    "prompt": "EC2 인스턴스에 `Patch Group=prod-web` 태그가 있고 베이스라인도 이 Patch Group에 연결되어 있는데, 패치가 적용되지 않는다. SSM Managed Instances 목록에는 정상적으로 나타난다. 가장 가능성 높은 원인은?",
+    "prompt": "EC2 인스턴스에 `Patch Group=prod-web` 태그를 달고 커스텀 Patch Baseline도 만들었는데, 패치가 커스텀 베이스라인이 아닌 AWS 기본 베이스라인 규칙대로 적용된다. SSM Managed Instances 목록에는 정상적으로 나타난다. 가장 가능성 높은 원인은?",
     "choices": [
       {
         "label": "A",
@@ -149645,7 +149645,7 @@
       },
       {
         "label": "B",
-        "text": "태그 이름이 \"PatchGroup\"으로 잘못 설정되어 있다 (정확한 이름은 \"Patch Group\", 공백 포함)"
+        "text": "커스텀 Patch Baseline을 `prod-web` Patch Group에 연결(`register-patch-baseline-for-patch-group`)하지 않았다"
       },
       {
         "label": "C",
@@ -149657,7 +149657,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "SSM Patch Manager는 태그 키가 정확히 `Patch Group`(대소문자 구분, 공백 포함)이어야만 인식한다. `PatchGroup`, `patchgroup`, `patch-group`, `Patch_Group` 모두 인식하지 못한다. 인스턴스가 Managed Instance 목록에 나타나므로(A) 네트워크는 문제없다. C는 즉시 Scan 실행으로 우회 가능하다. D는 사실이 아니다."
+    "explanation": "태그를 다는 것과 Baseline을 Patch Group에 등록하는 것은 별개 작업이다. 등록하지 않으면 Patch Manager가 해당 그룹의 Baseline을 찾지 못해 OS별 기본 베이스라인을 사용한다. 인스턴스가 Managed Instance 목록에 나타나므로(A) 네트워크는 문제없다. C는 즉시 Scan 실행으로 우회 가능하며 베이스라인 선택과 무관하다. D는 사실이 아니다. (참고: 태그 키는 `Patch Group` 또는 `PatchGroup` 둘 다 유효하며 대소문자를 구분한다.)"
   },
   {
     "id": "soa-c02-w5-d3-q3",
@@ -150077,7 +150077,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "올바른 구성 순서다. (1) EC2에 태그 `Patch Group=prod-web` 추가 (공백 포함 정확한 이름), (2) Custom Patch Baseline 생성 (Security/Critical, ApproveAfterDays=14), (3) `register-patch-baseline-for-patch-group`으로 Baseline과 그룹 연결, (4) Maintenance Window 생성 후 Target과 Task(AWS-RunPatchBaseline) 등록. C는 태그만으로 Custom Baseline이 그룹에 자동 연결되지 않으므로(명시적 `register-patch-baseline-for-patch-group`이 없으면 AWS 기본 베이스라인으로 패치됨) 누락이 발생한다. AWS 기본 베이스라인(D)은 대개 Critical뿐 아니라 Important까지 승인하고, 승인 대기 기간이 OS별 기본값(보통 7일)이라 14일 요구사항과 다르고 분류 커스터마이즈도 불가하다."
+    "explanation": "올바른 구성 순서다. (1) EC2에 태그 `Patch Group=prod-web` 추가 (키는 `Patch Group` 또는 `PatchGroup`), (2) Custom Patch Baseline 생성 (Security/Critical, ApproveAfterDays=14), (3) `register-patch-baseline-for-patch-group`으로 Baseline과 그룹 연결, (4) Maintenance Window 생성 후 Target과 Task(AWS-RunPatchBaseline) 등록. C는 태그만으로 Custom Baseline이 그룹에 자동 연결되지 않으므로(명시적 `register-patch-baseline-for-patch-group`이 없으면 AWS 기본 베이스라인으로 패치됨) 누락이 발생한다. AWS 기본 베이스라인(D)은 대개 Critical뿐 아니라 Important까지 승인하고, 승인 대기 기간이 OS별 기본값(보통 7일)이라 14일 요구사항과 다르고 분류 커스터마이즈도 불가하다."
   },
   {
     "id": "soa-c02-w5-d5-q4",
@@ -150587,7 +150587,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "Change Set의 핵심 용도가 바로 이것이다. `create-change-set` 후 `describe-change-set`으로 각 리소스의 `Replacement` 필드를 확인한다. RDS 인스턴스 클래스 변경은 일반적으로 `Replacement: False`(인플레이스 업데이트)이지만, Multi-AZ, 엔진 버전, DB Subnet Group 같은 속성과 함께 변경 시 `True`가 될 수 있다. 사전 확인 없이 update-stack을 실행하면(A) 예상치 못한 데이터 손실이 발생할 수 있다."
+    "explanation": "Change Set의 핵심 용도가 바로 이것이다. `create-change-set` 후 `describe-change-set`으로 각 리소스의 `Replacement` 필드를 확인한다. RDS 인스턴스 클래스 변경은 일반적으로 `Replacement: False`(인플레이스 업데이트, 일시 중단 발생 가능)이지만, 스토리지 암호화(`StorageEncrypted`)나 `DBInstanceIdentifier`처럼 교체가 필요한 속성을 함께 변경하면 `True`가 될 수 있다. 사전 확인 없이 update-stack을 실행하면(A) 예상치 못한 데이터 손실이 발생할 수 있다."
   },
   {
     "id": "soa-c02-w6-d2-q2",
@@ -151757,7 +151757,7 @@
       }
     ],
     "answer": "C",
-    "explanation": "ValidateService는 새 인스턴스 자체 검증(포트 listen 등)이고 ALB 등록 이전 단계지만 \"트래픽 전환 직전 최종 검증\"이라는 의도와는 다르다. BeforeAllowTraffic은 Blue-Green 전용 hook으로 정확히 \"Target Group 등록 직전\" 시점이다. 여기서 워밍업(JIT compile 트리거, cache preload)이나 downstream 의존성 확인을 한다. AfterAllowTraffic은 등록 후 실제 트래픽이 흐른 뒤 smoke test 용도. 두 hook이 분리된 이유는 \"트래픽 받기 전\"과 \"트래픽 받은 후\"에 검증할 수 있는 것이 다르기 때문."
+    "explanation": "ValidateService는 새 인스턴스 자체 검증(포트 listen 등)이고 ALB 등록 이전 단계지만 \"트래픽 전환 직전 최종 검증\"이라는 의도와는 다르다. BeforeAllowTraffic은(로드 밸런서가 연결된 배포라면 In-place에도 있는 hook이며) 정확히 \"Target Group 등록 직전\" 시점이다. 여기서 워밍업(JIT compile 트리거, cache preload)이나 downstream 의존성 확인을 한다. AfterAllowTraffic은 등록 후 실제 트래픽이 흐른 뒤 smoke test 용도. 두 hook이 분리된 이유는 \"트래픽 받기 전\"과 \"트래픽 받은 후\"에 검증할 수 있는 것이 다르기 때문."
   },
   {
     "id": "soa-c02-w7-d2-q4",
@@ -152057,7 +152057,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "Instance Refresh가 정확히 이 시나리오를 위한 기능. CheckpointPercentages로 단계별 검증(예: 20% → 50% → 100%), MinHealthyPercentage로 가용 인스턴스 비율 보장, CheckpointDelay로 각 단계 후 안정화 대기. 자동 롤백은 CloudWatch Alarm과 연동되어 메트릭 이상 시 이전 Launch Template으로 자동 되돌림. 함정 — Instance Refresh 없이 그냥 Launch Template을 바꿔도 자연 교체로 시간 지나면 수렴하지만 강제력은 없다."
+    "explanation": "Instance Refresh가 정확히 이 시나리오를 위한 기능. CheckpointPercentages로 단계별 검증(예: 20% → 50% → 100%), MinHealthyPercentage로 가용 인스턴스 비율 보장, CheckpointDelay로 각 단계 후 안정화 대기. 자동 롤백은 `AutoRollback: true`를 켜면 동작하며, CloudWatch Alarm(`AlarmSpecification`)을 지정하면 메트릭 이상 시에도 시작 전 구성으로 되돌린다. 함정 — Instance Refresh 없이 그냥 Launch Template을 바꿔도 자연 교체로 시간 지나면 수렴하지만 강제력은 없다."
   },
   {
     "id": "soa-c02-w7-d3-q7",

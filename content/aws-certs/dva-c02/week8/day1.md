@@ -2,7 +2,7 @@
 
 CI/CD라는 단어를 처음 만난 개발자들은 보통 "Jenkins 한 번 깔아본 적 있어요" 정도로 시작한다. 그러다가 빌드 서버가 죽거나, 빌드 큐가 밀리거나, 빌드 스크립트가 한 사람의 노트북에서만 돌아가는 상황을 한 번 겪고 나면 "이걸 누군가 대신 해줬으면" 하는 마음이 자연스레 든다. AWS의 Code* 시리즈는 정확히 그 지점을 노린 서비스 묶음이다. CodeCommit이 Git 호스팅을, CodeBuild가 빌드 실행을, CodePipeline이 흐름 오케스트레이션을, CodeDeploy가 배포를 맡는다. 이번 글은 그 4단 파이프라인의 앞쪽 두 칸 — 소스 보관과 빌드 실행 — 을 깊이 들여다본다.
 
-DVA-C03 시험에서 이 두 서비스가 차지하는 비중은 적지 않다. 시험은 CodeCommit이 2024년 7월 신규 가입을 중단했다가 2025년 11월 재개한 이력과 별개로, 여전히 동작 원리·인증 방식·buildspec.yml 문법을 지속적으로 묻는다. 이유는 단순하다 — AWS의 IAM 통합 Git 모델과 buildspec.yml 단계 구조는 시험 합격 이후 GitHub Actions·GitLab CI·Bitbucket Pipelines 등 어디로 가도 거의 같은 개념으로 재사용되는 표준 어휘이기 때문이다.
+DVA-C03 시험에서 이 두 서비스가 차지하는 비중은 적지 않다. 다만 DVA-C03 시험 가이드의 출제 범위 서비스 목록에는 CodeBuild·CodeDeploy·CodePipeline·CodeArtifact가 있고 CodeCommit은 없다. CodeCommit은 2024년 7월 신규 가입을 중단했다가 2025년 11월 재개한 이력이 있지만, 시험에서는 CodeBuild의 buildspec.yml 문법과 파이프라인 구성이 훨씬 중요하다. CodeCommit의 동작 원리와 인증 방식은 개념 학습용으로 읽는다. 이유는 단순하다 — AWS의 IAM 통합 Git 모델과 buildspec.yml 단계 구조는 시험 합격 이후 GitHub Actions·GitLab CI·Bitbucket Pipelines 등 어디로 가도 거의 같은 개념으로 재사용되는 표준 어휘이기 때문이다.
 
 ## CodeCommit이 풀려고 한 문제
 
@@ -31,7 +31,7 @@ CodeCommit의 IAM 통합은 단순히 "사용자가 IAM에 있다"가 아니라 
 }
 ```
 
-그러나 2024년 7월 25일, AWS는 CodeCommit의 **신규 고객 가입을 중단**했다가, 2025년 11월에 **다시 신규 고객에게 열었다.** 시험 범위에도 남아 있다. 중단 당시의 배경으로는 GitHub(2018년 Microsoft 인수), GitLab의 SaaS 점유율 확대와 GitHub Actions의 CI 흡수가 꼽힌다. 옛 자료에는 "신규 가입 불가"로 적혀 있을 수 있다.
+그러나 2024년 7월 25일, AWS는 CodeCommit의 **신규 고객 가입을 중단**했다가, 2025년 11월에 **다시 신규 고객에게 열었다.** 다만 DVA-C03 시험 가이드의 출제 범위 서비스 목록에는 CodeCommit이 없다. 중단 당시의 배경으로는 GitHub(2018년 Microsoft 인수), GitLab의 SaaS 점유율 확대와 GitHub Actions의 CI 흡수가 꼽힌다. 옛 자료에는 "신규 가입 불가"로 적혀 있을 수 있다.
 
 AWS는 CodeCommit, CodeBuild, CodePipeline 등을 하나로 묶는 통합 DevOps 플랫폼 CodeCatalyst도 내놓았다.
 

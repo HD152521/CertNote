@@ -24,12 +24,12 @@ CodeDeploy의 In-place와 Blue/Green은 Beanstalk의 Rolling/Immutable과 비슷
 |------|----------|----------------------|
 | **인스턴스 교체** | 없음 (같은 EC2에 새 코드) | 있음 (새 ASG 생성) |
 | **배포 시간** | 빠름 (5-10분) | 느림 (15-30분) |
-| **롤백 속도** | 재배포 필요 | 즉시 (Target Group 되돌림) |
+| **롤백 속도** | 재배포 필요 | 빠름 (구 인스턴스를 로드 밸런서에 다시 등록, 종료 전까지) |
 | **비용** | 추가 없음 | 임시 2배 |
 | **AMI 변경 대응** | 불가 | 가능 (새 ASG가 새 AMI 사용) |
 | **stateful 워크로드** | 가능 | 데이터 마이그레이션 필요 |
 
-![ALB가 복제된 새 ASG(Green)의 Target Group으로 트래픽을 전환하고, terminationWaitTimeInMinutes가 지날 때까지 Blue ASG를 살려둬 그 안에는 Blue의 Target Group을 되돌리는 즉시 롤백이 가능하다](/diagrams/soa-c02-w7-bluegreen-traffic.svg)
+![ALB가 복제된 새 ASG(Green)의 인스턴스를 같은 로드 밸런서에 등록해 트래픽을 전환하고, terminationWaitTimeInMinutes가 지날 때까지 Blue ASG를 살려둬 그 안에는 Blue 인스턴스를 다시 등록하는 즉시 롤백이 가능하다](/diagrams/soa-c02-w7-bluegreen-traffic.svg)
 
 흥미로운 점은 **Blue/Green이 항상 더 안전하지는 않다**는 것이다. 인스턴스에 로컬 디스크 캐시·세션 스토리지·로그 버퍼가 있는 stateful 워크로드는 Blue/Green으로 가면 그 상태가 사라진다. 반면 In-place는 같은 EC2에 새 코드만 얹으므로 디스크 상태가 유지된다. 그래서 운영 현실에서는 stateless 웹앱은 Blue/Green, stateful background worker는 In-place가 흔한 패턴이다.
 
@@ -217,7 +217,7 @@ C) BeforeAllowTraffic
 D) AfterAllowTraffic
 
 **정답: C**
-해설: ValidateService는 새 인스턴스 자체 검증(포트 listen 등)이고 ALB 등록 이전 단계지만 "트래픽 전환 직전 최종 검증"이라는 의도와는 다르다. BeforeAllowTraffic은 Blue-Green 전용 hook으로 정확히 "Target Group 등록 직전" 시점이다. 여기서 워밍업(JIT compile 트리거, cache preload)이나 downstream 의존성 확인을 한다. AfterAllowTraffic은 등록 후 실제 트래픽이 흐른 뒤 smoke test 용도. 두 hook이 분리된 이유는 "트래픽 받기 전"과 "트래픽 받은 후"에 검증할 수 있는 것이 다르기 때문.
+해설: ValidateService는 새 인스턴스 자체 검증(포트 listen 등)이고 ALB 등록 이전 단계지만 "트래픽 전환 직전 최종 검증"이라는 의도와는 다르다. BeforeAllowTraffic은(로드 밸런서가 연결된 배포라면 In-place에도 있는 hook이며) 정확히 "Target Group 등록 직전" 시점이다. 여기서 워밍업(JIT compile 트리거, cache preload)이나 downstream 의존성 확인을 한다. AfterAllowTraffic은 등록 후 실제 트래픽이 흐른 뒤 smoke test 용도. 두 hook이 분리된 이유는 "트래픽 받기 전"과 "트래픽 받은 후"에 검증할 수 있는 것이 다르기 때문.
 
 ---
 

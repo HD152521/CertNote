@@ -78,13 +78,13 @@ directory_to_share    client(option,option,...)   client2(option,...)
 | `rw` | Read and write |
 | `sync` | Reply after writing data to disk (safe, default and recommended) |
 | `async` | Reply before writing to disk (fast but risky) |
-| `root_squash` | Demotes the client's root to an anonymous user (nfsnobody) (default, security) |
+| `root_squash` | Demotes the client's root to an anonymous user (nobody; nfsnobody on RHEL 7 and earlier) (default, security) |
 | `no_root_squash` | Treats the client's root as root on the server too (dangerous) |
 | `all_squash` | Demotes all users to anonymous |
 | `no_subtree_check` | Skips the subtree check (performance, recommended) |
 | `secure` | Only allows requests coming from privileged ports below 1024 (default) |
 
-**What root_squash means**: by default, NFS does not trust the client's root. Even if you touch a shared file as root on the client, the server treats you as `nfsnobody` (an anonymous user). This is `root_squash`, and it is the default. `no_root_squash` is a dangerous option to use only in trusted environments — it lets the client's root handle the server's files freely with root privileges.
+**What root_squash means**: by default, NFS does not trust the client's root. Even if you touch a shared file as root on the client, the server treats you as `nobody` (`nfsnobody` on RHEL 7 and earlier; an anonymous user). This is `root_squash`, and it is the default. `no_root_squash` is a dangerous option to use only in trusted environments — it lets the client's root handle the server's files freely with root privileges.
 
 ## exportfs: Applying and Managing exports
 
@@ -219,7 +219,7 @@ Tomorrow we cover firewalls that protect the system from the outside — iptable
 - **rpcbind** : The port mapper that tells which port an RPC service is on. Fixed port 111. Formerly named `portmap`.
 - **/etc/exports** : The NFS server configuration file that defines "which directory is exported to whom with what permissions".
 - **exportfs** : The command that applies, unexports, and queries the contents of `/etc/exports` on the server. `-ra` re-applies everything, `-v` shows the list.
-- **root_squash** : The default security option that demotes the client's root to an anonymous user (nfsnobody) on the server.
+- **root_squash** : The default security option that demotes the client's root to an anonymous user (nobody; nfsnobody on RHEL 7 and earlier) on the server.
 - **sync / async** : Options that decide whether to reply after writing to disk (safe) or before writing (fast but risky).
 - **showmount** : The command that queries the list of shares the server exports (`-e`) or the clients currently mounted (`-a`).
 - **hard / soft mount** : A mode that decides whether to retry indefinitely when the server does not respond (default, safe) or to return an error after a set time.
@@ -292,7 +292,7 @@ D) async
 
 **Answer: C**
 
-Explanation: `root_squash` is the default security option that maps the client's root to the server's anonymous user (nfsnobody). `no_root_squash` is a dangerous option that treats the client's root as the server's root, `all_squash` demotes all users to anonymous, and `async` is the asynchronous write option.
+Explanation: `root_squash` is the default security option that maps the client's root to the server's anonymous user (nobody; nfsnobody on RHEL 7 and earlier). `no_root_squash` is a dangerous option that treats the client's root as the server's root, `all_squash` demotes all users to anonymous, and `async` is the asynchronous write option.
 
 ---
 

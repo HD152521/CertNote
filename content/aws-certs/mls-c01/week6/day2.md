@@ -83,7 +83,7 @@ XGBoost의 과적합 제어는 "모델을 단순화하는" 손잡이들의 조�
 - **용도**: 이진/다중 분류, 회귀
 - **입력 포맷**: RecordIO-protobuf(권장, 효율적), CSV
 - **강점**: 거대한 데이터에서 빠르고, **여러 모델을 동시에 학습해 최적을 자동 선택**한다. 해석이 쉽다
-- **주의**: 선형 모델이므로 **피처 스케일링이 결정적**이다(빌트인이 정규화 옵션을 제공)
+- **주의**: 선형 모델이므로 **피처 스케일링이 결정적**이다(빌트인이 `normalize_data` 옵션으로 평균 0·표준편차 1 표준화를 제공하며, 기본값은 켜짐이다)
 
 핵심 하이퍼파라미터:
 
@@ -93,7 +93,7 @@ num_classes           다중 분류일 때의 클래스 수
 mini_batch_size       미니배치 크기
 learning_rate         학습률
 l1, wd(L2)            정규화
-normalize_data        입력 표준화 여부
+normalize_data        입력 표준화 여부(기본 켜짐)
 balance_multiclass_weights   불균형 보정
 ```
 
@@ -104,7 +104,7 @@ XGBoost와 Linear Learner의 갈림길: **비선형 관계가 중요하면 XGBoo
 | 관계 형태 | 비선형·상호작용 자동 포착 | 선형 가정 |
 | 규모 | 중간 규모 정형에 최적 | 수억 행급에서 빠름 |
 | 해석 가능성 | 피처 중요도 수준 | 계수로 직접 해석 |
-| 스케일링 | 불필요 | 필요(`normalize_data`) |
+| 스케일링 | 불필요 | 필요(`normalize_data`로 내장 처리, 기본 켜짐) |
 | 정규화 손잡이 | `gamma`, `lambda`, `alpha` | `l1`, `wd`(L2) |
 | 불균형 보정 | `scale_pos_weight` | `balance_multiclass_weights` |
 
@@ -171,7 +171,7 @@ predictor_type    classifier | regressor
 | 알고리즘 | 스케일링 | 결측치 | 범주형 | 비고 |
 |---|---|---|---|---|
 | XGBoost | 불필요 | 자체 처리 가능 | 숫자로 인코딩 필요 | CSV는 첫 컬럼이 레이블 |
-| Linear Learner | 필요 | 사전 처리 필요 | 인코딩 필요 | `normalize_data` 옵션 제공 |
+| Linear Learner | 필요 | 사전 처리 필요 | 인코딩 필요 | `normalize_data` 옵션 제공(기본 켜짐) |
 | K-Means | 필수 | 사전 처리 필요 | 인코딩 필요 | 거리 기반 |
 | KNN | 필수 | 사전 처리 필요 | 인코딩 필요 | 고차원이면 차원 축소 병행 |
 

@@ -86,7 +86,7 @@ aws autoscaling start-instance-refresh \
   --preferences '{"MinHealthyPercentage":90,"InstanceWarmup":300,"CheckpointPercentages":[20,50,100],"CheckpointDelay":600}'
 ```
 
-`CheckpointPercentages` fascinating. 20% replace → 10m wait, 50% → 10m wait, 100%—internal canary deployment within ASG. CloudWatch Alarm during validation auto-rollbacks (reverts previous Launch Template version).
+`CheckpointPercentages` fascinating. 20% replace → 10m wait, 50% → 10m wait, 100%—internal canary deployment within ASG. With `AutoRollback: true` in Preferences, the refresh auto-rolls back when it fails or when a specified CloudWatch alarm (`AlarmSpecification`) goes to ALARM (reverting to the configuration last saved on the ASG before the refresh). Rollback requires `DesiredConfiguration` at start and a numbered Launch Template version (not `$Latest`/`$Default`). With an alarm but without AutoRollback, the refresh just fails with no rollback.
 
 > 🔍 **Deeper Dive**: Instance Refresh internally leverages Lifecycle Hooks. Terminating existing instance pauses at `Terminating:Wait`, new instance at `Pending:Wait`. During hooks, ops simultaneously CodeDeploy code deployment or precisely synchronize ALB Target Group transitions. AWS re:Invent 2020 COM301 session detailed.
 
@@ -276,7 +276,7 @@ D) CodeDeploy In-place
 
 **Answer: B**
 
-**Explanation:** Instance Refresh exact fit. Checkpoints (20%→50%→100%), MinHealthyPercentage availability guarantee, CloudWatch Alarm auto-rollback to previous Launch Template. Without Instance Refresh, natural replacement eventual but non-forced. Gotcha: changing Launch Template alone doesn't force existing-instance replacement.
+**Explanation:** Instance Refresh exact fit. Checkpoints (20%→50%→100%), MinHealthyPercentage availability guarantee, auto-rollback (enabled with `AutoRollback: true`; add a CloudWatch alarm via `AlarmSpecification` to also trigger on metric anomalies) back to the configuration saved before the refresh. Without Instance Refresh, natural replacement eventual but non-forced. Gotcha: changing Launch Template alone doesn't force existing-instance replacement.
 
 ---
 

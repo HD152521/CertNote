@@ -191,7 +191,7 @@ Common pattern:
 6. Lambda `complete-lifecycle-action`
 7. Or heartbeat-timeout (e.g., 5m) auto-proceeds
 
-`default-result` `CONTINUE` vs `ABANDON` operational importance. `CONTINUE` timeout proceeds termination; `ABANDON` reverts instance to running. Choose based on graceful-shutdown timeout safety.
+`default-result` sets what happens when the timeout elapses (or on an unexpected failure). On a termination hook, both `CONTINUE` and `ABANDON` let the instance terminate; the difference is that `CONTINUE` proceeds with remaining actions such as other lifecycle hooks, while `ABANDON` skips them and terminates immediately. On a launch hook, `CONTINUE` moves the instance to InService, while `ABANDON` terminates the instance immediately (it is not returned to service). Choose based on whether other hooks must still run when the graceful shutdown does not finish within the timeout.
 
 > 📚 **Case Study**: Datadog Agent leverages ASG Lifecycle Hook. Termination hook forces Agent metric flush before shutdown; without, recent 1m loses. AWS Well-Architected Operational Excellence specifies "Graceful instance termination."
 
