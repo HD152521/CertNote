@@ -11,6 +11,7 @@ import { QuestionReport } from '@/components/userInput/QuestionReport';
 import { InlineMd } from '@/components/InlineMd';
 import { domainKey } from '@/lib/exam/domainKey';
 import { ExamDomainScores, type DomainScore } from './ExamDomainScores';
+import { ChoiceList } from './ChoiceList';
 import { ExamModePicker } from './ExamModePicker';
 import { ExamProgressBar } from './ExamProgressBar';
 import { PracticeFeedback, type CheckResult } from './PracticeFeedback';
@@ -398,33 +399,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           </div>
           <p className="mb-2 text-[17px] font-medium leading-relaxed text-fg whitespace-pre-wrap"><InlineMd text={q.prompt} /></p>
           {q.multi && <p className="mb-3 text-xs text-accent">{lang === 'en' ? 'Multiple answers — select all that apply.' : '복수 응답 — 해당하는 보기를 모두 선택하세요.'}</p>}
-          <ul className="space-y-2">
-            {q.choices.map((c) => {
-              const isPicked = pickedSet.has(c.label);
-              // 연습 모드에서 확인한 뒤엔 정답 초록, 내 오답 빨강으로 보기 자체를 칠한다.
-              const isAnswer = !!fb && fb.answer.toUpperCase().includes(c.label);
-              const tone = fb
-                ? isAnswer ? 'border-success/40 border-l-4 border-l-success bg-success/10 shadow-sm'
-                  : isPicked ? 'border-danger/40 border-l-4 border-l-danger bg-danger/10 shadow-sm'
-                  : 'border-border opacity-60'
-                : isPicked ? 'border-accent/50 border-l-4 border-l-accent bg-accent/10 shadow-sm'
-                  : 'border-border hover:border-border-strong hover:bg-bg-subtle/60';
-              return (
-                <li key={c.label}>
-                  <button type="button" onClick={() => pick(q, c.label)} aria-pressed={isPicked} disabled={!!fb}
-                    className={cn('flex w-full items-start gap-3 rounded-lg border px-3 py-3 text-left transition active:scale-[0.99] disabled:cursor-default',
-                      'enabled:hover:-translate-y-0.5 enabled:hover:shadow-md',
-                      tone)}>
-                    <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center font-mono text-[11px] font-semibold transition-shadow',
-                      q.multi ? 'rounded-md' : 'rounded-full',
-                      isPicked && 'choice-pop',
-                      isPicked ? 'bg-gradient-to-br from-accent to-accent/70 text-accent-fg shadow-sm' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
-                    <span className="flex-1 text-[15px] leading-relaxed text-fg"><InlineMd text={c.text} /></span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={(label) => pick(q, label)} />
           {runMode === 'practice' && !fb && (
             <button type="button" onClick={() => check(q)} disabled={!answers[q.questionId] || checking}
               className="mt-3 w-full rounded-lg border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:bg-accent/15 enabled:hover:shadow-md disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">

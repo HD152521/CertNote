@@ -6,6 +6,8 @@ describe('hidesFeedbackButton — 문제 풀이 세션에서는 플로팅 피드
     expect(hidesFeedbackButton('/exam')).toBe(true);
     expect(hidesFeedbackButton('/exam/')).toBe(true);
     expect(hidesFeedbackButton('/review')).toBe(true);
+    expect(hidesFeedbackButton('/try')).toBe(true);
+    expect(hidesFeedbackButton('/en/try')).toBe(true);
   });
 
   test('그 밖의 화면은 그대로 보인다(이름이 비슷한 경로 포함)', () => {

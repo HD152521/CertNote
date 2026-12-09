@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { cn } from '@/lib/cn';
 import { InlineMd } from '@/components/InlineMd';
+import { ChoiceList } from './ChoiceList';
 import { track } from '@/lib/analytics';
 import { signupHref } from '@/lib/auth/signupHref';
 import type { Language } from '@/lib/i18n';
@@ -134,7 +134,8 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
     const total = questions.length;
     return (
       <div className="space-y-5">
-        <div className="rounded-xl border border-border bg-bg-subtle p-6 text-center">
+        <div className="relative overflow-hidden rounded-xl border border-border bg-bg-elevated p-6 text-center shadow-elevated">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
           <p className="text-sm text-fg-muted">{fmt(s.resultTitle, { code: certCode })}</p>
           <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight text-fg">
             {correctCount}<span className="text-xl font-normal text-fg-faint"> / {total}</span>
@@ -163,6 +164,8 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
   }
 
   if (!q) return null;
+  const pickedSet = new Set((picked[q.questionId] ?? '').split(',').filter(Boolean));
+  const isLast = idx === questions.length - 1;
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
@@ -172,45 +175,27 @@ export function GuestPreview({ certSlug, certCode, totalCount, lang }: GuestPrev
           <div className="h-full bg-accent transition-[width]" style={{ width: `${((idx + 1) / questions.length) * 100}%` }} />
         </div>
       </div>
-      <p className="whitespace-pre-wrap leading-relaxed text-fg"><InlineMd text={q.prompt} /></p>
-      <ul className="space-y-2">
-        {q.choices.map((c) => {
-          const sel = (picked[q.questionId] ?? '').split(',').includes(c.label);
-          const isAnswer = fb ? fb.answer.split(',').includes(c.label) : false;
-          const tone = fb
-            ? isAnswer ? 'border-success/60 bg-success/10' : sel ? 'border-danger/60 bg-danger/10' : 'border-border opacity-70'
-            : sel ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong';
-          return (
-            <li key={c.label}>
-              <button
-                type="button"
-                onClick={() => pick(c.label)}
-                aria-pressed={sel}
-                disabled={!!fb}
-                className={cn('flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition active:scale-[0.99] disabled:cursor-default', tone)}
-              >
-                <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]', q.multi ? 'rounded' : 'rounded-full', !fb && sel && 'choice-pop', sel ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
-                <span className="flex-1 text-[15px] leading-relaxed text-fg"><InlineMd text={c.text} /></span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div key={q.questionId}
+        className="question-in relative overflow-hidden rounded-xl border border-border bg-bg-elevated p-4 shadow-elevated sm:p-6">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/50 to-transparent" />
+        <p className="mb-4 whitespace-pre-wrap text-[17px] font-medium leading-relaxed text-fg"><InlineMd text={q.prompt} /></p>
+        <ChoiceList choices={q.choices} multi={q.multi} picked={pickedSet} answer={fb?.answer} onPick={pick} />
+        {fb && <PracticeFeedback result={fb} lang={lang} />}
+      </div>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-      {!fb ? (
-        <button type="button" onClick={() => void check()} disabled={!picked[q.questionId] || checking}
-          className="w-full rounded-md border border-accent/60 bg-accent/10 px-3 py-2 text-sm font-medium text-fg transition hover:bg-accent/15 disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
-          {checking ? s.checking : s.check}
-        </button>
-      ) : (
-        <>
-          <PracticeFeedback result={fb} lang={lang} />
-          <button type="button" onClick={next}
-            className="w-full rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90">
-            {idx === questions.length - 1 ? s.seeResult : s.next}
+      <div className="sticky bottom-0 z-10 border-t border-border bg-bg/95 py-3 backdrop-blur [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
+        {!fb ? (
+          <button type="button" onClick={() => void check()} disabled={!picked[q.questionId] || checking}
+            className="w-full rounded-lg border border-accent/60 bg-accent/10 px-3 py-2.5 text-sm font-medium text-fg shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:bg-accent/15 enabled:hover:shadow-md disabled:border-border-strong disabled:bg-bg-subtle disabled:text-fg-muted">
+            {checking ? s.checking : s.check}
           </button>
-        </>
-      )}
+        ) : (
+          <button type="button" onClick={next}
+            className="w-full rounded-lg bg-gradient-to-r from-accent to-accent/80 px-4 py-2.5 text-sm font-semibold text-accent-fg shadow-md shadow-accent/20 transition hover:-translate-y-0.5 hover:shadow-lg">
+            {isLast ? s.seeResult : s.next}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
