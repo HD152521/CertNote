@@ -83,7 +83,7 @@ Contrary to intuition, **lowestPrice is risky.** The cheapest pool usually has l
 
 Spreading across multiple Spot pools (diversified, capacityOptimized) is the same idea as financial **portfolio diversification.** If you bet everything on one pool (one instance type x AZ), the whole thing disappears at once when that pool is reclaimed (correlation of 1). If you split across multiple pools, even if one pool is reclaimed the rest survive, reducing the volatility of total available capacity. Just as diversification offsets the risk of individual assets, spreading across Spot pools offsets the reclamation risk of individual pools. That is why specifying multiple instance types (m5/m5a/m6i) in a Mixed Instances ASG is more stable than a single type - the more pools to spread across, the lower the probability of simultaneous reclamation.
 
-![The two-minute Spot warning triggers an EventBridge rule and Lambda to deregister and checkpoint, while an ASG lifecycle hook buys time to drain](/diagrams/soa-c02-w11-spot-interruption.svg)
+![The two-minute Spot warning triggers an EventBridge rule and Lambda to deregister and checkpoint, while an ASG lifecycle hook buys time to drain](/diagrams/en/soa-c02-w11-spot-interruption.svg)
 
 ## The 3-Layer Cost Structure - Designing a Combination of Commitments, On-Demand, and Spot
 
@@ -101,7 +101,7 @@ Layer 1 ─ Savings Plans / RI (~72%) ──── 24/7 stable baseline
             Predictable always-on operation    (60-70% of total)
 ```
 
-![Three layers: commitments for the baseline, On-Demand for variable load, Spot for interruptible work](/diagrams/soa-c02-w11-three-layers.svg)
+![Three layers: commitments for the baseline, On-Demand for variable load, Spot for interruptible work](/diagrams/en/soa-c02-w11-three-layers.svg)
 
 The core design principle is **"commitments only for the baseline."** SPs and RIs require paying the commitment amount whether you use it or not (use it or lose it), so you should commit only to the minimum usage (baseline) that never drops. The variable portion that fluctuates above the baseline goes to On-Demand, and the part of it that is stateless and tolerates reclamation goes down to Spot. **Mixed Instances ASG** is the standard tool that implements this On-Demand + Spot mix in a single group - `OnDemandBaseCapacity` guarantees the minimum On-Demand and Spot fills above it.
 

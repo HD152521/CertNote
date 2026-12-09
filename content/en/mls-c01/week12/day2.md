@@ -12,7 +12,7 @@
 
 Every other exam question comes from Domain 3. Tie the four axes of algorithm selection → deep learning → tuning → evaluation into one flow.
 
-![Domain 3 flow: problem type, algorithm, training and tuning, then evaluation.](/diagrams/mls-c01-w12-modeling-path-stages.svg)
+![Domain 3 flow: problem type, algorithm, training and tuning, then evaluation.](/diagrams/en/mls-c01-w12-modeling-path-stages.svg)
 
 ```text
 [Business problem]

@@ -66,7 +66,7 @@ The exam asks not "how large is the skewness" but "so what do you do."
 
 The "middle value" that represents the data is its central tendency.
 
-![With a right skew the mean exceeds the median, with a left skew it falls below, and in a symmetric distribution mean, median and mode coincide.](/diagrams/mls-c01-w5-skew-mean-median-mode.svg)
+![With a right skew the mean exceeds the median, with a left skew it falls below, and in a symmetric distribution mean, median and mode coincide.](/diagrams/en/mls-c01-w5-skew-mean-median-mode.svg)
 
 - **Mean**: sum of all values ÷ count. Sensitive to outliers.
 - **Median**: the middle value when sorted. Robust to outliers.

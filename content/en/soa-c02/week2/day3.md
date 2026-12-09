@@ -16,7 +16,7 @@ fields    @timestamp, @message    ← Select output fields
 
 These 5 commands (`fields`, `filter`, `stats`, `sort`, `limit`) + `parse` (extract fields from message via regex/glob) + `display` + `dedup` comprise 95% of operator usage. Difference from SQL: **pipe style** makes step-by-step transformation clear, auto-discovered fields (e.g., `@duration`, `@type`, `@billedDuration`) and user fields handled simultaneously.
 
-![Logs Insights query as a pipe of fields, filter, stats, sort and limit stages](/diagrams/soa-c02-w2-insights-pipeline.svg)
+![Logs Insights query as a pipe of fields, filter, stats, sort and limit stages](/diagrams/en/soa-c02-w2-insights-pipeline.svg)
 
 ### Auto-Discovered Fields (`@`-prefixed)
 

@@ -82,7 +82,7 @@ pipe = Pipeline([
 X_res, y_res = pipe.fit_resample(X_train, y_train)
 ```
 
-![Random oversampling duplicates existing minority points exactly; SMOTE creates new synthetic points by interpolating between minority neighbors; undersampling removes majority points instead](/diagrams/mls-c01-w4-resampling-over-under-smote.svg)
+![Random oversampling duplicates existing minority points exactly; SMOTE creates new synthetic points by interpolating between minority neighbors; undersampling removes majority points instead](/diagrams/en/mls-c01-w4-resampling-over-under-smote.svg)
 
 ### Choosing a Resampling Technique
 

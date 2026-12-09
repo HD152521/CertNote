@@ -22,7 +22,7 @@ Access Analyzer's External Access analysis reports only "access from outside the
 
 When you create an Analyzer, you set the Zone of Trust at the **account level** or **Organization level**. An account-level Analyzer treats every principal outside that account as "external" - other AWS accounts, other Organizations, and anonymous access (`Principal: *`) are all finding targets. Sibling accounts within the same Organization are also caught as external. An Organization-level Analyzer takes the entire Organization as the trust boundary, treating access between accounts within the organization as normal and reporting only access outside the organization as findings.
 
-![Which access becomes a finding when the analyzer zone is an account versus an organization](/diagrams/soa-c02-w9-zone-of-trust.svg)
+![Which access becomes a finding when the analyzer zone is an account versus an organization](/diagrams/en/soa-c02-w9-zone-of-trust.svg)
 
 This distinction matters because **the scope of "normal sharing" differs by governance model**. In a multi-account organization, S3 sharing between sibling accounts is often intended, normal behavior - viewed through an account-level Analyzer, a flood of normal sharing pours out as findings and becomes noise. If you set it at the Organization level, sharing within the organization passes quietly and only the real risk of "leaking outside the organization" remains. Conversely, if the goal is strict isolation of a single account, the account level is right. The Zone of Trust is a policy decision that defines "what to treat as normal," not a technical detail.
 

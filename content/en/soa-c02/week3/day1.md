@@ -8,7 +8,7 @@ CloudWatch Alarm is AWS operations' most basic automation trigger. But simple "e
 
 CloudWatch Alarm has exactly three states. **OK**: metric within threshold. **ALARM**: threshold violated. **INSUFFICIENT_DATA**: not enough data to judge. State transitions implement computer science's **Finite State Machine (FSM)** concept directly.
 
-![The alarm moves between OK, ALARM and INSUFFICIENT_DATA on M-of-N breaches and missing data, and every transition fires an EventBridge event that triggers SNS, Auto Scaling, EC2 recovery or SSM Automation](/diagrams/soa-c02-w3-alarm-states.svg)
+![The alarm moves between OK, ALARM and INSUFFICIENT_DATA on M-of-N breaches and missing data, and every transition fires an EventBridge event that triggers SNS, Auto Scaling, EC2 recovery or SSM Automation](/diagrams/en/soa-c02-w3-alarm-states.svg)
 
 > 💡 **Related theory**: FSM formalized 1950s Mealy (1955) and Moore (1956). Defined: state set Q, input set Σ, transition function δ: Q×Σ→Q, initial state q₀, accepting states F. CloudWatch Alarm: Q={OK, ALARM, INSUFFICIENT_DATA}, inputs = metric values per eval period, transition function = M of N algorithm. EventBridge event emission on each transition resembles Mealy machine (output depends on state transition).
 
@@ -26,7 +26,7 @@ Initial state = INSUFFICIENT_DATA. After first eval period post-creation, transi
 
 Period=60, EvaluationPeriods=5, DatapointsToAlarm=3: "Last 5 minutes, 3 minutes violate → ALARM". M=N requires N consecutive violations. M=1 triggers on first violation.
 
-![In a sliding window of the last 5 datapoints, 3 breaching moves it to ALARM — a single isolated breach is absorbed by M of N and stays OK](/diagrams/soa-c02-w3-m-of-n.svg)
+![In a sliding window of the last 5 datapoints, 3 breaching moves it to ALARM — a single isolated breach is absorbed by M of N and stays OK](/diagrams/en/soa-c02-w3-m-of-n.svg)
 
 Design basis: **hysteresis** principle. In electrical engineering, hysteresis = system's prior state affects current output. Thermostat set exactly 20°C would toggle constantly. Real thermostat uses "turn on below 19°, turn off above 21°" dual threshold. M<N design serves exactly same purpose — ignore transient spike, alert on sustained violation.
 

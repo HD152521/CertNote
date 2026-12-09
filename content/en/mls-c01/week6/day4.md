@@ -18,7 +18,7 @@
 | LDA | Topic model (probabilistic) | "discover topics / small scale / interpretability" | BoW | Per-document topic distribution, per-topic word distribution |
 | NTM | Topic model (neural network) | "discover topics / large scale / GPU" | BoW | Per-document topic distribution, per-topic word distribution |
 
-![With no labels: rare events use RCF or IP Insights, too many features use PCA, topics use NTM or LDA, grouping uses K-Means.](/diagrams/mls-c01-w6-unsupervised-builtin-map.svg)
+![With no labels: rare events use RCF or IP Insights, too many features use PCA, topics use NTM or LDA, grouping uses K-Means.](/diagrams/en/mls-c01-w6-unsupervised-builtin-map.svg)
 
 ```
               [There are no labels]

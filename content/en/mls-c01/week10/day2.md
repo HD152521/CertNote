@@ -163,7 +163,7 @@ Inference Pipeline            : Containers chained in series (preprocessing → 
 | **MCE (Direct)** | Several | Models from different frameworks on one endpoint, **invoked individually** | When preprocessing → prediction must be bundled in one request |
 | **Inference pipeline** | Several (in series) | Bundle preprocessing + prediction in one request to prevent training-serving skew | When each container must be invoked independently and separately |
 
-![MME hosts many model artifacts inside one shared container and loads them dynamically; MCE Direct calls several independent containers individually; an Inference Pipeline chains containers in series for one request](/diagrams/mls-c01-w10-mme-mce-pipeline.svg)
+![MME hosts many model artifacts inside one shared container and loads them dynamically; MCE Direct calls several independent containers individually; an Inference Pipeline chains containers in series for one request](/diagrams/en/mls-c01-w10-mme-mce-pipeline.svg)
 
 "There are many models" alone does not make MME the answer. It comes with the premise that **all models share the same framework/container**. If the passage hints that the frameworks differ, it points to MCE. Also, an MME's instances are not 0 and are not GPU-only.
 

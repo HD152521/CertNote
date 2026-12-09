@@ -116,7 +116,7 @@ If you set the tuning objective metric to accuracy, the search converges in the 
 
 It transfers the knowledge of a model pretrained on large-scale data to a new task. It is powerful with little data and little time.
 
-![Feature extraction freezes the backbone and trains only a new head; fine-tuning also trains the last block at a low learning rate.](/diagrams/mls-c01-w7-transfer-freeze-finetune.svg)
+![Feature extraction freezes the backbone and trains only a new head; fine-tuning also trains the last block at a low learning rate.](/diagrams/en/mls-c01-w7-transfer-freeze-finetune.svg)
 
 ```text
 Pretrained model (ImageNet / large corpus)

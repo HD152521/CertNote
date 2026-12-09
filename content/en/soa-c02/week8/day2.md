@@ -14,7 +14,7 @@ The three tools can be summarized in one table:
 | Traffic Mirroring | Actual packets (payload included) | Moderate (traffic replication) | What flows |
 | Reachability Analyzer | Simulation (policy & routing evaluation) | Per-analysis charge | Can reach or not |
 
-![Flow Logs, Traffic Mirroring and Reachability Analyzer compared by data, question, depth and cost](/diagrams/soa-c02-w8-flowlogs-vs-mirror.svg)
+![Flow Logs, Traffic Mirroring and Reachability Analyzer compared by data, question, depth and cost](/diagrams/en/soa-c02-w8-flowlogs-vs-mirror.svg)
 
 These three observe different layers of the OSI model. Flow Logs see up to L3/L4 (IP, port, protocol); Traffic Mirroring sees all the way to L7 (HTTP headers, body); Reachability Analyzer doesn't look at packets themselves but examines **policy graphs** (connections between SG, NACL, Route Table, IGW). When choosing a tool, you must first ask "what abstraction level's answer do I need?"
 
@@ -89,7 +89,7 @@ ORDER BY gb DESC
 LIMIT 10;
 ```
 
-![A flow log can be attached to a VPC, subnet or network interface and delivers metadata to CloudWatch Logs, S3 or Data Firehose](/diagrams/soa-c02-w8-flowlogs-attach.svg)
+![A flow log can be attached to a VPC, subnet or network interface and delivers metadata to CloudWatch Logs, S3 or Data Firehose](/diagrams/en/soa-c02-w8-flowlogs-attach.svg)
 
 ## Logs Insights Query Patterns — Five Patterns Operators Use Daily
 

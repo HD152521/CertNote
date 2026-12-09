@@ -1,33 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t2 d2">
-<title id="t2">Three ways access to a KMS key is allowed</title>
-<desc id="d2">A KMS key can be reached through the key policy directly, through an IAM policy only if the key policy contains the account root statement that enables IAM policies, or through a grant created by API call without editing the key policy. An explicit deny blocks access in every case.</desc>
-<defs>
-<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .big{fill:#adbac7;font:700 20px system-ui, -apple-system, "Segoe UI", sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
-<rect class="box" x="20" y="30" width="190" height="64" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="115" y="58" text-anchor="middle">Key policy</text><text class="m" x="115" y="78" text-anchor="middle">Allow principal</text>
-<rect class="box" x="20" y="125" width="190" height="64" rx="6" stroke="#f0a35e"/>
-<text class="t" x="115" y="153" text-anchor="middle">IAM policy</text><text class="m" x="115" y="173" text-anchor="middle">Allow kms:*</text>
-<rect class="box" x="20" y="220" width="190" height="64" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="115" y="248" text-anchor="middle">Grant</text><text class="m" x="115" y="268" text-anchor="middle">CreateGrant API</text>
-<rect class="box" x="290" y="116" width="200" height="82" rx="6" stroke="#6cb6ff" stroke-dasharray="5 4"/>
-<text class="t" x="390" y="144" text-anchor="middle">Key policy statement</text><text class="m" x="390" y="164" text-anchor="middle">Principal: account :root</text><text class="m" x="390" y="182" text-anchor="middle">enables IAM policies</text>
-<rect class="box" x="580" y="116" width="160" height="82" rx="8" stroke="#adbac7" stroke-width="2"/>
-<text class="t" x="660" y="162" text-anchor="middle">KMS key</text>
-<path d="M210 62 H540 Q580 62 580 100 V116" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
-<path d="M210 157 H288" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
-<path d="M490 157 H578" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
-<path d="M210 252 H540 Q580 252 580 214 V198" stroke="#8ddb8c" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
-<text class="m" x="395" y="54" text-anchor="middle">enough on its own (same account)</text>
-<text class="m" x="395" y="244" text-anchor="middle">no key policy edit needed</text>
-<text class="m" x="390" y="216" text-anchor="middle" style="fill:#f0a35e">without it: IAM Allow is ineffective</text>
-<text class="m" x="20" y="316">An explicit Deny blocks access on every path</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">KMS 키 접근 허용 세 경로</title><desc id="d">키 정책 직접 허용, 키 정책의 계정 root 문장이 열어 준 IAM 정책 허용, 키 정책 수정 없는 Grant 의 세 경로가 있고 명시적 Deny 는 모두 막는다.</desc>
+<rect x="1" y="1" width="758" height="358" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">KMS 키까지 가는 길은 세 가지</text><g transform="translate(64 80)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-18 -24h24l12 12v36h-36z"/><path d="M6 -24v12h12M-9 -2h18M-9 7h18M-9 16h12"/></g><text x="100" y="76" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">키 정책이 직접 허용</text><text x="100" y="96" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">같은 계정은 이것만으로 충분</text><g transform="translate(64 168)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-13" r="11"/><path d="M-20 22q0 -22 20 -22t20 22z"/></g><text x="100" y="164" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">IAM 정책이 허용</text><text x="100" y="184" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">혼자서는 못 연다</text><g><g transform="translate(64 256)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-18 -24h24l12 12v36h-36z"/><path d="M6 -24v12h12M-9 -2h18M-9 7h18M-9 16h12"/></g></g><text x="100" y="252" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">Grant (CreateGrant)</text><text x="100" y="272" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">키 정책을 안 고치고 임시 허용</text><path d="M300 80L620.2 148.3" fill="none" stroke="#539bf5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(628 150) rotate(12)" d="M0 0l-11 -6v12z" fill="#539bf5"/><path d="M300 168L618 168" fill="none" stroke="#b083f0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(626 168) rotate(0)" d="M0 0l-11 -6v12z" fill="#b083f0"/><path d="M300 256L620.2 189.6" fill="none" stroke="#57ab5a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(628 188) rotate(-11.7)" d="M0 0l-11 -6v12z" fill="#57ab5a"/><rect x="330" y="144" width="224" height="48" rx="8" fill="#1c2128" fill-opacity="1" stroke="#e0823d" stroke-width="1.5"/><g transform="translate(360 168) scale(0.7)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-13" cy="0" r="12"/><circle cx="-13" cy="0" r="3.5"/><path d="M-1 0h28M19 0v10M27 0v8"/></g><text x="466" y="164" fill="#cdd9e5" font-size="12" font-weight="700" text-anchor="middle">계정 :root 문장</text><text x="466" y="182" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">키 정책에 있어야 통과</text><circle cx="682" cy="168" r="48" fill="#2d333b" stroke="#e0823d" stroke-width="3"/><g transform="translate(678 168) scale(1.2)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-13" cy="0" r="12"/><circle cx="-13" cy="0" r="3.5"/><path d="M-1 0h28M19 0v10M27 0v8"/></g><text x="682" y="238" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">KMS 키</text><circle cx="214" cy="326" r="11" fill="#e5534b"/><path d="M210 322l8 8M218 322l-8 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="236" y="331" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">어느 길이든 명시적 Deny 가 하나라도 있으면 차단</text>
 </svg>

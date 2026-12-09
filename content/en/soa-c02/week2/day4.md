@@ -8,7 +8,7 @@ Applied correctly, these enable: convert existing logs to metrics without code (
 
 Metric Filter matches log patterns in Log Groups and transforms to CloudWatch metrics. Example: count 5xx responses in ALB access logs as metric, count OOM events in syslog.
 
-![Metric Filter converts plain-text logs by pattern match, forward-only with no backfill of past logs, while EMF writes a structured JSON log that already carries its metric definition, producing the log and the metric in one write](/diagrams/soa-c02-w2-log-to-metric.svg)
+![Metric Filter converts plain-text logs by pattern match, forward-only with no backfill of past logs, while EMF writes a structured JSON log that already carries its metric definition, producing the log and the metric in one write](/diagrams/en/soa-c02-w2-log-to-metric.svg)
 
 ```
 [Log Group: /aws/elb/access]

@@ -50,7 +50,7 @@ The bias-variance tradeoff is the fundamental tension between model complexity a
       └──────────────── epoch
 ```
 
-![Learning curves: overfit has valid loss turning up while train keeps falling, underfit has both high and flat, good fit has both low and close](/diagrams/mls-c01-w8-learning-curves-diagnosis.svg)
+![Learning curves: overfit has valid loss turning up while train keeps falling, underfit has both high and flat, good fit has both low and close](/diagrams/en/mls-c01-w8-learning-curves-diagnosis.svg)
 
 ### Diagnosis → Remedy Mapping
 
@@ -71,7 +71,7 @@ Add a weight-magnitude penalty to the loss function to reduce variance.
 | **L2 (Ridge)** | Sum of squares of weights | Weights become small (but not 0) → smooth shrinkage |
 | **ElasticNet** | L1 + L2 combination | A compromise between sparsity and stability |
 
-![L1's constraint region is a diamond with corners on the axes, so the loss contour's optimum often lands exactly on a corner, making a weight exactly 0. L2's region is a circle with no corners, so weights shrink toward 0 without ever landing exactly on it](/diagrams/mls-c01-w8-l1-vs-l2-geometry.svg)
+![L1's constraint region is a diamond with corners on the axes, so the loss contour's optimum often lands exactly on a corner, making a weight exactly 0. L2's region is a circle with no corners, so weights shrink toward 0 without ever landing exactly on it](/diagrams/en/mls-c01-w8-l1-vs-l2-geometry.svg)
 
 ```python
 # Example: L1/L2 strength in Linear Learner

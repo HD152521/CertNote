@@ -12,7 +12,7 @@
 
 Week 7 progressed from neural network basics (Day 1) → CNN (Day 2) → RNN/sequences and Transformer (Day 3) → training techniques and transfer learning (Day 4). Today we tie this flow into a single decision map and build a mental framework for narrowing down answers quickly when you meet a deep learning question on the exam.
 
-![Basics branch into CNNs for images and RNN-to-Transformer models for sequences, then converge on shared training techniques.](/diagrams/mls-c01-w7-deep-learning-map.svg)
+![Basics branch into CNNs for images and RNN-to-Transformer models for sequences, then converge on shared training techniques.](/diagrams/en/mls-c01-w7-deep-learning-map.svg)
 
 ```text
 Choose the architecture by data shape

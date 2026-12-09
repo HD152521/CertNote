@@ -46,7 +46,7 @@ The tools of Week 4 answer a different question from CloudWatch. If CloudWatch s
                          → PDF/CSV report output
 ```
 
-![CloudTrail records who acted, Config records what changed, and Audit Manager collects evidence from both](/diagrams/soa-c02-w4-audit-stack.svg)
+![CloudTrail records who acted, Config records what changed, and Audit Manager collects evidence from both](/diagrams/en/soa-c02-w4-audit-stack.svg)
 
 > 💡 **Related theory**: The design of this stack implements the **Defense in Depth** principle of security engineering and the theory of **Audit Trail**. NIST SP 800-92 "Guide to Computer Security Log Management" presents as a core principle that "it must always be possible to reconstruct who did what and when (accountability)." It is a layered structure in which CloudTrail provides the raw data for this accountability, Log File Validation provides tamper-evidence, Config provides state tracking, and Audit Manager provides compliance reporting.
 
@@ -101,7 +101,7 @@ The Configuration change trigger evaluates the Rule right after AWS Config consu
 
 The "Continuous Compliance" concept that Audit Manager automates has its theoretical basis in NIST SP 800-137 "Information Security Continuous Monitoring." The key is the shift from an annual snapshot audit to continuous evidence collection. PCI-DSS v4.0 (released in 2022) changed in the direction of explicitly recommending continuous monitoring, and running Audit Manager Assessments continuously is the standard implementation that meets this requirement.
 
-![For one security group change, CloudTrail shows who called which API, while Config shows the state before and after and the compliance verdict](/diagrams/soa-c02-w4-ct-vs-config.svg)
+![For one security group change, CloudTrail shows who called which API, while Config shows the state before and after and the compliance verdict](/diagrams/en/soa-c02-w4-ct-vs-config.svg)
 
 ## Comparison with Other Cloud Platforms
 

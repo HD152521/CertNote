@@ -1,26 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t1 d1">
-<title id="t1">M of N evaluation window</title>
-<desc id="d1">With Period 60, EvaluationPeriods 5 and DatapointsToAlarm 3, the alarm watches the last 5 one-minute datapoints and moves to ALARM once 3 of those 5 breach the threshold, ignoring an isolated single-point spike.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .ok{fill:#2d333b;stroke:#8ddb8c;stroke-opacity:.7}
-  .bad{fill:#2d333b;stroke:#f0a35e;stroke-opacity:.8}
-</style>
-<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
-<text class="t" x="380" y="26">Period=60s · EvaluationPeriods(N)=5 · DatapointsToAlarm(M)=3</text>
-<line x1="60" y1="100" x2="700" y2="100" stroke="#373e47"/>
-<g>
-<rect class="ok" x="70" y="80" width="90" height="40" rx="4"/><text class="m" x="115" y="104">min 1: OK</text>
-<rect class="bad" x="180" y="80" width="90" height="40" rx="4"/><text class="m" x="225" y="104">min 2: breach</text>
-<rect class="ok" x="290" y="80" width="90" height="40" rx="4"/><text class="m" x="335" y="104">min 3: OK</text>
-<rect class="bad" x="400" y="80" width="90" height="40" rx="4"/><text class="m" x="445" y="104">min 4: breach</text>
-<rect class="bad" x="510" y="80" width="90" height="40" rx="4"/><text class="m" x="555" y="104">min 5: breach</text>
-</g>
-<rect x="60" y="60" width="550" height="76" rx="8" fill="none" stroke="#6cb6ff" stroke-opacity=".6" stroke-dasharray="4,3"/>
-<text class="m" x="335" y="56">sliding window of the last 5 datapoints</text>
-<text class="t" x="680" y="100" fill="#f0a35e">ALARM</text>
-<text class="m" x="680" y="118" style="font-size:9px">3 of 5 breach</text>
-<text class="m" x="335" y="150">a single isolated breach (min 2 alone) would stay OK — M of N absorbs one-off spikes</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">M of N 평가: 5개 중 3개</title><desc id="d">최근 5개 데이터 중 3개가 임계값을 넘으면 ALARM, 한 번 튄 것은 OK로 남는다</desc>
+<rect x="1" y="1" width="758" height="368" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="30" font-size="13.5" font-weight="700">Period=60 · EvaluationPeriods(N)=5 · DatapointsToAlarm(M)=3</text><rect x="56" y="52" width="456" height="140" rx="10" fill="#539bf5" fill-opacity=".07" stroke="#539bf5" stroke-width="2" stroke-dasharray="6 5"/><rect x="70" y="136" width="50" height="46" rx="4" fill="#57ab5a"/><rect x="162" y="76" width="50" height="106" rx="4" fill="#e5534b"/><rect x="254" y="128" width="50" height="54" rx="4" fill="#57ab5a"/><rect x="346" y="70" width="50" height="112" rx="4" fill="#e5534b"/><rect x="438" y="64" width="50" height="118" rx="4" fill="#e5534b"/><path d="M50 102H520" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><path d="M50 182H520" fill="none" stroke="#545d68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="535" y="106" fill="#e0823d" font-size="12" text-anchor="start">임계값</text><text x="95" y="210" fill="#909dab" font-size="12">1분</text><text x="187" y="210" fill="#909dab" font-size="12">2분</text><text x="279" y="210" fill="#909dab" font-size="12">3분</text><text x="371" y="210" fill="#909dab" font-size="12">4분</text><text x="463" y="210" fill="#909dab" font-size="12">5분</text><circle cx="672" cy="102" r="34" fill="#e5534b" stroke="#e5534b" stroke-width="2.5"/><text x="672" y="113" fill="#fff" font-size="30" font-weight="800">!</text><text x="672" y="162" fill="#e5534b" font-size="14" font-weight="700">ALARM</text><text x="672" y="182" fill="#909dab" font-size="12">5개 중 3개 위반</text><path d="M20 228H740" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="56" y="252" font-weight="700" text-anchor="start">한 번만 튄 경우</text><rect x="70" y="304" width="50" height="20" rx="4" fill="#57ab5a"/><rect x="162" y="268" width="50" height="56" rx="4" fill="#e5534b"/><rect x="254" y="300" width="50" height="24" rx="4" fill="#57ab5a"/><rect x="346" y="306" width="50" height="18" rx="4" fill="#57ab5a"/><rect x="438" y="302" width="50" height="22" rx="4" fill="#57ab5a"/><path d="M50 284H520" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><path d="M50 324H520" fill="none" stroke="#545d68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="672" cy="286" r="28" fill="#57ab5a" stroke="#57ab5a" stroke-width="2.5"/><text x="672" y="295" fill="#fff" font-size="24" font-weight="800">✓</text><text x="672" y="336" fill="#57ab5a" font-size="14" font-weight="700">OK</text><text x="672" y="354" fill="#909dab" font-size="12">5개 중 1개뿐</text><text x="288" y="348" fill="#909dab" font-size="12">일시적인 튐은 흡수하고, 계속되는 위반만 알린다</text>
 </svg>

@@ -53,7 +53,7 @@ A training-related problem is given
      └─ Reuse a previous tuning job → warm start
 ```
 
-![Training problems split into infrastructure, optimization, generalization and tuning stages, with the usual remedy for each symptom.](/diagrams/mls-c01-w8-training-decision-stages.svg)
+![Training problems split into infrastructure, optimization, generalization and tuning stages, with the usual remedy for each symptom.](/diagrams/en/mls-c01-w8-training-decision-stages.svg)
 
 ## Day 1 Summary — Input Modes, Distribution, Spot
 

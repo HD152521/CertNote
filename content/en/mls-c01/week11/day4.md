@@ -145,7 +145,7 @@ Three assets need a recovery plan.
 | **Model artifacts** | Retraining takes time and cost | S3 versions + copy to another Region, track approved versions | S3 / SageMaker Model Registry |
 | **Endpoint** | Service outage | Re-create from code, multi-AZ, redeploy to another Region or account | CloudFormation, CDK, Pipelines |
 
-![Disaster recovery protects and restores data, then the model artifact, then the endpoint, using S3 replication and versioning, Model Registry, and IaC respectively](/diagrams/mls-c01-w11-dr-three-layers.svg)
+![Disaster recovery protects and restores data, then the model artifact, then the endpoint, using S3 replication and versioning, Model Registry, and IaC respectively](/diagrams/en/mls-c01-w11-dr-three-layers.svg)
 
 ### Data
 - Replicate training data with S3 cross-Region replication (CRR). **For replication, versioning must be enabled on both the source and destination buckets.**

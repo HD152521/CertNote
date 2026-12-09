@@ -12,7 +12,7 @@
 
 Domain 4 is the stage where a trained model is actually deployed, operated safely, monitored, and optimized for cost and performance.
 
-![Domain 4 flow: deployment form, safe release, monitoring, cost and performance, automation and governance.](/diagrams/mls-c01-w12-ops-path-stages.svg)
+![Domain 4 flow: deployment form, safe release, monitoring, cost and performance, automation and governance.](/diagrams/en/mls-c01-w12-ops-path-stages.svg)
 
 ```text
 [Trained model artifact (S3)]

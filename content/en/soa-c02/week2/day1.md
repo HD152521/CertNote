@@ -21,7 +21,7 @@ DataPoint = (Namespace, MetricName, Dimensions[], Timestamp, Value, Unit)
 | **Value** | 75.0 | A single value or a statistic set (`{Sum, Min, Max, SampleCount}`) |
 | **Unit** | `Percent`, `Milliseconds`, `Bytes` | Unit. CloudWatch supports some unit conversion |
 
-![A Namespace holds MetricNames, each MetricName splits into a separate metric per Dimensions combination, and each metric keeps a DataPoint stream of Timestamp, Value and Unit](/diagrams/soa-c02-w2-metric-model.svg)
+![A Namespace holds MetricNames, each MetricName splits into a separate metric per Dimensions combination, and each metric keeps a DataPoint stream of Timestamp, Value and Unit](/diagrams/en/soa-c02-w2-metric-model.svg)
 
 **Key fact**: `(Namespace, MetricName, the exact set of Dimensions)` is treated as the **unique metric**. In other words, even with the single name `CPUUtilization`, if you have 100 EC2 instances there are 100 separate metrics (the `InstanceId` dimension values differ). To see the average across 100 instances, you have to aggregate separately with the Math Expression `AVG(METRICS())` or the console's "Add math" feature.
 
@@ -60,7 +60,7 @@ The retention period of High-Resolution metrics is the same (15 months), but **t
                ───────────────────────────────────────────►  
 ```
 
-![Data points are kept at 1-second resolution for 3 hours, 1-minute for 15 days, 5-minute for 63 days and 1-hour for 15 months (455 days), aggregating into coarser resolution as they age](/diagrams/soa-c02-w2-metric-retention.svg)
+![Data points are kept at 1-second resolution for 3 hours, 1-minute for 15 days, 5-minute for 63 days and 1-hour for 15 months (455 days), aggregating into coarser resolution as they age](/diagrams/en/soa-c02-w2-metric-retention.svg)
 
 Facts an operator must memorize:
 

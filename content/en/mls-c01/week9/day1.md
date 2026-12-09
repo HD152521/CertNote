@@ -27,7 +27,7 @@ Actual: Negative    FP (false positive)      TN (true negative)
 
 "Positive" is usually set as the **rare/important class** we want to detect (fraud, disease, churn). Which cell is expensive decides the metric choice.
 
-![Precision divides by the predicted-positive column (TP+FP), recall divides by the actual-positive row (TP+FN), and accuracy sums the diagonal (TP+TN) over all four cells](/diagrams/mls-c01-w9-confusion-matrix-metrics.svg)
+![Precision divides by the predicted-positive column (TP+FP), recall divides by the actual-positive row (TP+FN), and accuracy sums the diagonal (TP+TN) over all four cells](/diagrams/en/mls-c01-w9-confusion-matrix-metrics.svg)
 
 ### The Cost Perspective of FP and FN
 

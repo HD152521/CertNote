@@ -155,7 +155,7 @@ churn-models (Model Package Group)
 | `Approved` → `Rejected` | A problem is found in production | Blocks new deployments. Roll back to the previous Approved version |
 | `Rejected` → `Approved` | Re-review or issue resolved | Becomes deployable again |
 
-![A newly registered model starts as PendingManualApproval, moves to Approved to trigger deployment or to Rejected to block it, and an Approved model can later move back to Rejected if a problem is found in production](/diagrams/mls-c01-w11-model-registry-approval-states.svg)
+![A newly registered model starts as PendingManualApproval, moves to Approved to trigger deployment or to Rejected to block it, and an Approved model can later move back to Rejected if a problem is found in production](/diagrams/en/mls-c01-w11-model-registry-approval-states.svg)
 
 - The status is changed with the `UpdateModelPackage` API (or the Studio UI). Because the status change itself becomes an event, **approval is the deployment trigger**.
 - A pipeline can register directly with `approval_status="Approved"`, but that removes human review, so it is not recommended in regulated environments.

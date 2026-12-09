@@ -102,7 +102,7 @@ Two stores:
 | **Online Store** | Low-latency lookup during real-time inference | Millisecond single-record lookup |
 | **Offline Store** | Bulk lookup for training | S3-based, keeps historical records |
 
-![A Feature Store feature group can have an Online Store for low-latency reads of the latest record, an Offline Store that keeps the full history in S3, or both](/diagrams/mls-c01-w3-feature-store-online-offline.svg)
+![A Feature Store feature group can have an Online Store for low-latency reads of the latest record, an Offline Store that keeps the full history in S3, or both](/diagrams/en/mls-c01-w3-feature-store-online-offline.svg)
 
 ```python
 from sagemaker.feature_store.feature_group import FeatureGroup

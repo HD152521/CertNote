@@ -12,7 +12,7 @@
 
 This week covered the second half of EDA: **statistics basics** and **validation design**. These are four things: summarizing data honestly (statistics), reading relationships between variables (correlation), avoiding the traps that contaminate evaluation (leakage), and credibly estimating generalization performance (validation). These four are the last gate of MLS-C01 Domain 2, and the place where the answer to "why does my model fail in production?" hides.
 
-![Statistics, correlation, leakage and validation design check one another to produce a trustworthy validation score.](/diagrams/mls-c01-w5-stats-validation-map.svg)
+![Statistics, correlation, leakage and validation design check one another to produce a trustworthy validation score.](/diagrams/en/mls-c01-w5-stats-validation-map.svg)
 
 ```text
 [Data]

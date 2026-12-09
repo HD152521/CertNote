@@ -23,7 +23,7 @@ Week 4 was the second cluster of EDA — **techniques for handling high dimensio
 
 This is the typical EDA and preprocessing order for high-dimensional, imbalanced data.
 
-![Split first; visualization, standardization, dimension handling and resampling use only the training set, and the test set stays held out.](/diagrams/mls-c01-w4-eda-workflow-order.svg)
+![Split first; visualization, standardization, dimension handling and resampling use only the training set, and the test set stays held out.](/diagrams/en/mls-c01-w4-eda-workflow-order.svg)
 
 ```python
 from sklearn.model_selection import train_test_split

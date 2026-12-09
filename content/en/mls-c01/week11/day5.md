@@ -28,7 +28,7 @@
                           └──────────────────────────┘ EventBridge → retraining (the loop starts)
 ```
 
-![The operations loop: pipeline, model registry, deployment, monitoring and alarm-driven retraining, all on IAM, VPC isolation and KMS.](/diagrams/mls-c01-w11-ops-loop.svg)
+![The operations loop: pipeline, model registry, deployment, monitoring and alarm-driven retraining, all on IAM, VPC isolation and KMS.](/diagrams/en/mls-c01-w11-ops-loop.svg)
 
 - This entire loop runs on top of **IAM execution roles (least privilege), VPC isolation, and KMS encryption**.
 - The loop starts at "drift detection" and ends at "deploying the approved new version." When you read a question, first locate which point of the loop it is asking about.

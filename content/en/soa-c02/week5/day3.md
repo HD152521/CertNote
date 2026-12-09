@@ -407,7 +407,7 @@ Patch Manager standard operating flow
   └── Priority patching of CVEs via Inspector integration
 ```
 
-![Patch flow: baseline, Patch Group tag, RunPatchBaseline Scan or Install, then compliance](/diagrams/soa-c02-w5-patch-flow.svg)
+![Patch flow: baseline, Patch Group tag, RunPatchBaseline Scan or Install, then compliance](/diagrams/en/soa-c02-w5-patch-flow.svg)
 
 ## 📝 Practice Questions
 

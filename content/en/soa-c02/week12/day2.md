@@ -50,7 +50,7 @@ Traditional SSH access requires opening port 22 inbound: you allow 22 in the sec
 
 Session Manager flips this model. The **SSM Agent inside EC2 first establishes an outbound connection to the SSM service** (outbound 443, HTTPS). When an operator starts a session, traffic flows over this pre-established outbound channel, so the EC2 side can have zero inbound ports. Access is controlled by IAM rather than key pairs (who can open a session to which instance), every session is recorded in CloudTrail, and session logs can be sent to S3/CloudWatch Logs.
 
-![SSH needs inbound port 22 while Session Manager only uses the agent outbound connection](/diagrams/soa-c02-w12-session-vs-ssh.svg)
+![SSH needs inbound port 22 while Session Manager only uses the agent outbound connection](/diagrams/en/soa-c02-w12-session-vs-ssh.svg)
 
 This pattern of "building a reverse channel using only outbound" is not new; it is the classic reverse tunnel technique for controlling a machine behind a firewall from outside. Session Manager provides it as a managed service with IAM authentication and auditing attached. It also works for instances in private subnets (no internet gateway) as long as they reach SSM through a VPC Interface Endpoint (PrivateLink), opening a shell without internet exposure.
 

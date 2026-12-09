@@ -123,7 +123,7 @@ aws oam create-link \
   --sink-identifier "$SINK_ARN"
 ```
 
-![Each source account creates a Link pointing at the monitoring account's Sink; once linked, the source account's Metrics, Logs and Traces become visible, read-only, in the monitoring account's CloudWatch console](/diagrams/soa-c02-w3-cross-account-obs.svg)
+![Each source account creates a Link pointing at the monitoring account's Sink; once linked, the source account's Metrics, Logs and Traces become visible, read-only, in the monitoring account's CloudWatch console](/diagrams/en/soa-c02-w3-cross-account-obs.svg)
 
 Dashboard widget referencing other-account metrics specifies `accountId` and `region`.
 

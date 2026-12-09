@@ -53,7 +53,7 @@ KNN  BlazingText
 Image → Image Classification
 ```
 
-![Decision tree for picking a built-in algorithm by label availability and output form or goal.](/diagrams/mls-c01-w6-algorithm-selection-tree.svg)
+![Decision tree for picking a built-in algorithm by label availability and output form or goal.](/diagrams/en/mls-c01-w6-algorithm-selection-tree.svg)
 
 ## Classification
 

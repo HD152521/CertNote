@@ -134,7 +134,7 @@ pipeline.start()
 
 SageMaker Pipelines automatically records **lineage** with every execution. Which dataset, code, and hyperparameters built which model is tracked and linked to the SageMaker Model Registry. This is a very important feature in regulated environments (explainability and audit).
 
-![Preprocess, Train and Evaluate run in sequence, then a ConditionStep checks AUC against a threshold: if it passes the model goes to RegisterModel, otherwise the pipeline ends in FailStep](/diagrams/mls-c01-w2-sm-pipeline-dag.svg)
+![Preprocess, Train and Evaluate run in sequence, then a ConditionStep checks AUC against a threshold: if it passes the model goes to RegisterModel, otherwise the pipeline ends in FailStep](/diagrams/en/mls-c01-w2-sm-pipeline-dag.svg)
 
 ### Model Registry and the Approval Flow
 

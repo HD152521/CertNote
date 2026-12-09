@@ -75,7 +75,7 @@ The key is **not to spend more than 70 seconds on any one question in the 1st pa
 4. **Decide between the remaining 2 with the qualifier**: both are "possible," but the one that better fits the qualifier (cost? overhead? security?) is the answer.
 5. **If you are not sure, flag it**: leave a tentative answer by intuition (no blanks), but flag it to look at later.
 
-![Five question-solving steps from reading to flagging unsure answers](/diagrams/soa-c02-w12-solving-steps.svg)
+![Five question-solving steps from reading to flagging unsure answers](/diagrams/en/soa-c02-w12-solving-steps.svg)
 
 ### Qualifier ↔ Answer Patterns
 

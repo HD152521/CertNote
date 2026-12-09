@@ -12,7 +12,7 @@
 
 This week covered the starting point of MLS-C01 Domain 3 (Modeling) — **algorithm selection** and **SageMaker builtins**. Modeling questions on the exam almost always narrow down in the order "identify the problem type → algorithm family → specific builtin." Today we review the four days as a single decision flow and organize the most confusing comparisons.
 
-![Identify the ML type from the output form, narrow the built-in by data shape, then confirm scaling, fit and input format.](/diagrams/mls-c01-w6-problem-to-builtin-flow.svg)
+![Identify the ML type from the output form, narrow the built-in by data shape, then confirm scaling, fit and input format.](/diagrams/en/mls-c01-w6-problem-to-builtin-flow.svg)
 
 ```text
 [Business problem]

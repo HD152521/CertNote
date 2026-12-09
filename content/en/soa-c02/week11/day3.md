@@ -42,7 +42,7 @@ The most important trap is that **activation is not retroactive**. When you acti
 
 > ⚠️ **Trap**: Besides the fact that Cost Allocation Tag activation isn't retroactive, **resources with missing tags** are also a problem. The cost of untagged resources is lumped together as "untagged" and isn't attributed to any project. If this "untagged cost" is large, the accuracy of cost allocation collapses. That's why mature organizations enforce tag standards across the organization with Organizations **Tag Policies** and block creation of resources without required tags with SCPs or Config Rules. When "start tracking cost by project" appears on the exam, the key is: ① apply tags ② activate the Cost Allocation Tag ③ wait 24 to 48 hours ④ enforce with Tag Policies if possible.
 
-![A resource tag must be activated as a cost allocation tag before Cost Explorer, Budgets and the Cost and Usage Report can use it, and activation is not retroactive](/diagrams/soa-c02-w11-cost-tooling.svg)
+![A resource tag must be activated as a cost allocation tag before Cost Explorer, Budgets and the Cost and Usage Report can use it, and activation is not retroactive](/diagrams/en/soa-c02-w11-cost-tooling.svg)
 
 ## AWS Budgets — Setting Limits, and Actually Stopping Spend When They're Exceeded
 
@@ -56,7 +56,7 @@ The real power of Budgets is not alerts but **Budgets Actions**, the ability to 
 | **Apply SCP** | Attach a service control policy to an OU | Blocks specific actions across the whole account |
 | **Stop EC2/RDS** | Automatically stop the target instances | Immediately halts cost accrual |
 
-![Budgets Action applying an IAM policy, SCP or EC2/RDS stop when a threshold is reached](/diagrams/soa-c02-w11-budget-actions.svg)
+![Budgets Action applying an IAM policy, SCP or EC2/RDS stop when a threshold is reached](/diagrams/en/soa-c02-w11-budget-actions.svg)
 
 There is another key distinction here — **ACTUAL vs. FORECASTED thresholds**. ACTUAL fires "when actual cost exceeds the threshold," so the money has already been spent. FORECASTED uses Cost Explorer's forecasting model to fire in advance "when it looks like this trend will exceed the threshold by month-end" — proactive rather than reactive. In operations, you usually set both together: an alert at 80% FORECASTED and a blocking Action at 100% ACTUAL.
 

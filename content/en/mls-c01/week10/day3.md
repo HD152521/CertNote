@@ -22,7 +22,7 @@ Operating an endpoint is different from operating it *efficiently*. Training cos
 
 Neo **compiles and optimizes a trained model for specific hardware (an instance or an edge device)**. It analyzes the framework model, restructures the compute graph for the target hardware, and converts it into a lightweight runtime stripped of dependencies.
 
-![Neo compiles a model for target hardware without changing it, while quantization, pruning and distillation change the model itself.](/diagrams/mls-c01-w10-neo-vs-model-level.svg)
+![Neo compiles a model for target hardware without changing it, while quantization, pruning and distillation change the model itself.](/diagrams/en/mls-c01-w10-neo-vs-model-level.svg)
 
 ```python
 compiled = model.compile(

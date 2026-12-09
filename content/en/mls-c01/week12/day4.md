@@ -20,7 +20,7 @@ Athena SQL        →   Distribution plots    →  F1 (for imbalance)  →  Cana
                                             →  Residual plot       →  Model Registry
 ```
 
-![Domain 1 Data feeds Domain 2 EDA, which feeds Domain 3 Modeling, which feeds Domain 4 Operations; a mistake made early breaks every domain that comes after it](/diagrams/mls-c01-w12-four-domain-pipeline-map.svg)
+![Domain 1 Data feeds Domain 2 EDA, which feeds Domain 3 Modeling, which feeds Domain 4 Operations; a mistake made early breaks every domain that comes after it](/diagrams/en/mls-c01-w12-four-domain-pipeline-map.svg)
 
 - Each domain's output becomes the next domain's input as-is.
 - A wrong choice in an earlier stage throws everything after it off — which is why the exam mixes domains.

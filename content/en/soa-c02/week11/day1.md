@@ -24,7 +24,7 @@ Internally, Compute Optimizer does not look only at averages. It looks at the **
 | **Under-provisioned** | The vessel is too small: risk of performance degradation from resource shortage | Upsize or change family |
 | **Optimized** | Right-sized: headroom is appropriate | Keep |
 
-![Compute Optimizer turning CloudWatch metrics into over-provisioned, optimized or under-provisioned findings](/diagrams/soa-c02-w11-compute-optimizer.svg)
+![Compute Optimizer turning CloudWatch metrics into over-provisioned, optimized or under-provisioned findings](/diagrams/en/soa-c02-w11-compute-optimizer.svg)
 
 Supported targets started with EC2 instances and gradually widened: EC2 Auto Scaling Groups, EBS volumes, Lambda functions, ECS Fargate services, RDS DB instances, and even commercial software licenses (core count optimization for SQL Server and so on). Basic analysis is free, and the Enhanced tier (for EC2, paid) provides external metrics integration and a longer lookback.
 
