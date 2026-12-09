@@ -47,6 +47,8 @@
 | **Asynchronous** | 준실시간 | 큐잉·큰 페이로드 | 1GB / 최대 1시간 | 인스턴스 시간, **0 스케일 가능** | 사용자가 즉시 응답을 기다릴 때 |
 | **Batch Transform** | 오프라인 | 대량 일괄 처리 | 100MB/레코드, 대용량셋 | 잡 실행 시간만 | 온라인 단건 요청에 응답해야 할 때 |
 
+**참고**: Real-time 페이로드 한도는 SageMaker Model Hosting FAQ 기준 25MB다. 다만 SageMaker Runtime API 레퍼런스의 `InvokeEndpoint` `Body` 파라미터는 최대 길이를 6291456바이트(약 6MiB)로 명시해, 두 공식 문서의 수치가 다르다. 실무 설계에서는 더 보수적인 값(6MB대)을 기준으로 잡는 편이 안전하다.
+
 - 대표적인 함정 두 가지: **"간헐적 트래픽인데 Real-time 상시 운영"** → Serverless로 전환, **"500MB 페이로드를 Real-time으로"** → 25MB 한도 초과이므로 Asynchronous.
 - 결정 순서는 **강한 제약부터** 거른다. 페이로드가 1GB면 트래픽 패턴을 따질 필요도 없이 Real-time/Serverless는 물리적으로 탈락한다.
 

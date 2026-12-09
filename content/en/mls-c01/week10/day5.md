@@ -47,6 +47,8 @@ Exam questions almost always ask about one slot among [1]–[4]. The key skill i
 | **Asynchronous** | Near real time | Queued, large payloads | 1GB / up to 1 hour | Instance hours, **can scale to 0** | When the user is waiting for an immediate response |
 | **Batch Transform** | Offline | Bulk batch processing | 100MB per record, large datasets | Only the job's running time | When you must answer single online requests |
 
+**Note**: The Real-time payload limit is 25MB per the SageMaker Model Hosting FAQ. However, the SageMaker Runtime API reference lists the `InvokeEndpoint` `Body` parameter's maximum length as 6,291,456 bytes (about 6MiB) — the two official sources disagree. For practical design, treat the more conservative figure (around 6MB) as the ceiling.
+
 - Two classic traps: **"intermittent traffic but a Real-time endpoint always on"** → switch to Serverless, and **"a 500MB payload through Real-time"** → exceeds the 25MB limit, so Asynchronous.
 - The decision order filters out **the strongest constraints first**. If the payload is 1GB, Real-time/Serverless are physically eliminated without even weighing the traffic pattern.
 
