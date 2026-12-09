@@ -24,12 +24,12 @@ CodeDeploy's In-place and Blue-Green resemble Beanstalk's Rolling/Immutable but 
 |------|----------|----------------------|
 | **Instance Replacement** | None (new code on same EC2) | Yes (new ASG created) |
 | **Deployment Time** | Fast (5-10m) | Slow (15-30m) |
-| **Rollback Speed** | Redeploy needed | Instant (Target Group revert) |
+| **Rollback Speed** | Redeploy needed | Fast (re-register the old instances with the load balancer, until they are terminated) |
 | **Cost** | None additional | Temp 2x |
 | **AMI Change Response** | Not possible | Possible (new ASG uses new AMI) |
 | **Stateful Workload** | Possible | Data migration needed |
 
-![The ALB shifts traffic to the cloned new ASG's (Green) target group, and the Blue ASG stays alive until terminationWaitTimeInMinutes elapses, so re-registering Blue's target group within that window is an instant rollback](/diagrams/en/soa-c02-w7-bluegreen-traffic.svg)
+![The ALB shifts traffic to the cloned new ASG's (Green) instances with the same load balancer, and the Blue ASG stays alive until terminationWaitTimeInMinutes elapses, so re-registering the Blue instances within that window is an instant rollback](/diagrams/en/soa-c02-w7-bluegreen-traffic.svg)
 
 Interesting: **Blue-Green isn't always safer**. Workloads with local disk cache, session storage, log buffers lose that state in Blue-Green. In-place keeps same EC2, preserving disk state. Real-world ops: stateless web apps → Blue-Green; stateful background workers → In-place.
 
@@ -220,7 +220,7 @@ D) AfterAllowTraffic
 
 **Answer: C**
 
-**Explanation:** ValidateService = instance self-check (port open); happens pre-registration but not "pre-switch" intent. BeforeAllowTraffic = Blue-Green exclusive, exact "pre-registration" timing. AfterAllowTraffic = post-registration. Split: "pre-production-traffic" vs "post-production-traffic" enable different validations.
+**Explanation:** ValidateService = instance self-check (port open); happens pre-registration but not "pre-switch" intent. BeforeAllowTraffic = (also present in in-place deployments when a load balancer is attached) exact "pre-registration" timing. AfterAllowTraffic = post-registration. Split: "pre-production-traffic" vs "post-production-traffic" enable different validations.
 
 ---
 

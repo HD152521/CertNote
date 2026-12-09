@@ -85,7 +85,7 @@ SageMaker's distributed and optimized version of linear/logistic regression. It 
 - **Use**: Binary/multiclass classification, regression
 - **Input formats**: RecordIO-protobuf (recommended, efficient), CSV
 - **Strengths**: Fast on huge data, and it **trains multiple models at once and automatically selects the best one**. Easy to interpret
-- **Caution**: Because it is a linear model, **feature scaling is decisive** (the builtin provides a normalization option)
+- **Caution**: Because it is a linear model, **feature scaling is decisive** (the builtin provides a `normalize_data` option that standardizes to mean 0 and unit standard deviation, and it is on by default)
 
 Key hyperparameters:
 
@@ -95,7 +95,7 @@ num_classes           number of classes for multiclass classification
 mini_batch_size       mini-batch size
 learning_rate         learning rate
 l1, wd(L2)            regularization
-normalize_data        whether to standardize the input
+normalize_data        whether to standardize the input (on by default)
 balance_multiclass_weights   imbalance correction
 ```
 
@@ -106,7 +106,7 @@ The fork between XGBoost and Linear Learner: **if nonlinear relationships matter
 | Form of relationship | Automatically captures nonlinearity and interactions | Assumes linearity |
 | Scale | Best for mid-size tabular data | Fast at hundreds of millions of rows |
 | Interpretability | Feature-importance level | Directly interpretable through coefficients |
-| Scaling | Not needed | Needed (`normalize_data`) |
+| Scaling | Not needed | Needed (handled by built-in `normalize_data`, on by default) |
 | Regularization knobs | `gamma`, `lambda`, `alpha` | `l1`, `wd` (L2) |
 | Imbalance correction | `scale_pos_weight` | `balance_multiclass_weights` |
 
@@ -173,7 +173,7 @@ Distance-based algorithms (KNN, K-Means) and linear models (Linear Learner) are 
 | Algorithm | Scaling | Missing values | Categorical | Notes |
 |---|---|---|---|---|
 | XGBoost | Not needed | Can handle on its own | Must be encoded as numbers | For CSV, the first column is the label |
-| Linear Learner | Needed | Must be handled beforehand | Encoding needed | Provides the `normalize_data` option |
+| Linear Learner | Needed | Must be handled beforehand | Encoding needed | Provides the `normalize_data` option (on by default) |
 | K-Means | Mandatory | Must be handled beforehand | Encoding needed | Distance-based |
 | KNN | Mandatory | Must be handled beforehand | Encoding needed | Pair with dimensionality reduction for high dimensions |
 

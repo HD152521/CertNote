@@ -138,7 +138,7 @@ Patch Group은 인스턴스를 특정 Patch Baseline에 연결하는 태그 기�
 
 **핵심 규칙 (출제):**
 
-1. 태그 키는 **정확히 `Patch Group`** (대소문자 구분, 공백 포함) — 다른 이름은 인식되지 않는다
+1. 태그 키는 **`Patch Group`(공백 포함) 또는 `PatchGroup`(공백 없음)** 이어야 하고 대소문자를 구분한다 — 둘 중 하나로 통일하는 것을 권장한다. 단 EC2 "인스턴스 메타데이터에서 태그 허용" 옵션을 켠 인스턴스는 키에 공백을 쓸 수 없어 `PatchGroup`을 써야 한다. (Run Command 등에서 `tag:` 대상을 지정할 때는 두 키가 서로 다른 대상 집합이므로 실제 쓰는 키로 맞춘다)
 2. 한 인스턴스는 정확히 한 Patch Group에만 속할 수 있다 (단 하나의 값)
 3. 한 Patch Baseline에 여러 Patch Group을 연결할 수 있다
 
@@ -329,7 +329,7 @@ aws ssm describe-instance-information \
   --filters "Key=InstanceIds,Values=i-0123456789abcdef0" \
   --query 'InstanceInformationList[0].[PingStatus,PlatformName,PlatformVersion]'
 
-# 2. Patch Group 태그 확인 (공백 포함 정확한 이름!)
+# 2. Patch Group 태그 확인 (키는 `Patch Group` 또는 `PatchGroup`, 대소문자 구분)
 aws ec2 describe-tags \
   --filters "Name=resource-id,Values=i-0123456789abcdef0" "Name=key,Values=Patch Group"
 
@@ -425,15 +425,15 @@ D) AWS 기본 베이스라인이 이 정책을 자동으로 처리한다
 
 ---
 
-**문제 2.** EC2 인스턴스에 `Patch Group=prod-web` 태그가 있고 베이스라인도 이 Patch Group에 연결되어 있는데, 패치가 적용되지 않는다. SSM Managed Instances 목록에는 정상적으로 나타난다. 가장 가능성 높은 원인은?
+**문제 2.** EC2 인스턴스에 `Patch Group=prod-web` 태그를 달고 커스텀 Patch Baseline도 만들었는데, 패치가 커스텀 베이스라인이 아닌 AWS 기본 베이스라인 규칙대로 적용된다. SSM Managed Instances 목록에는 정상적으로 나타난다. 가장 가능성 높은 원인은?
 
 A) 보안 그룹에서 443 포트가 막혀 있다
-B) 태그 이름이 "PatchGroup"으로 잘못 설정되어 있다 (정확한 이름은 "Patch Group", 공백 포함)
+B) 커스텀 Patch Baseline을 `prod-web` Patch Group에 연결(`register-patch-baseline-for-patch-group`)하지 않았다
 C) Maintenance Window가 설정되지 않았다
 D) AWS 기본 베이스라인만 사용할 수 있다
 
 **정답: B**
-해설: SSM Patch Manager는 태그 키가 정확히 `Patch Group`(대소문자 구분, 공백 포함)이어야만 인식한다. `PatchGroup`, `patchgroup`, `patch-group`, `Patch_Group` 모두 인식하지 못한다. 인스턴스가 Managed Instance 목록에 나타나므로(A) 네트워크는 문제없다. C는 즉시 Scan 실행으로 우회 가능하다. D는 사실이 아니다.
+해설: 태그를 다는 것과 Baseline을 Patch Group에 등록하는 것은 별개 작업이다. 등록하지 않으면 Patch Manager가 해당 그룹의 Baseline을 찾지 못해 OS별 기본 베이스라인을 사용한다. 인스턴스가 Managed Instance 목록에 나타나므로(A) 네트워크는 문제없다. C는 즉시 Scan 실행으로 우회 가능하며 베이스라인 선택과 무관하다. D는 사실이 아니다. (참고: 태그 키는 `Patch Group` 또는 `PatchGroup` 둘 다 유효하며 대소문자를 구분한다.)
 
 ---
 

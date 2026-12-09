@@ -106,6 +106,7 @@ SageMaker Pipelines는 **ML 워크플로 전용**으로 설계된 CI/CD 오케�
 
 ```python
 from sagemaker.workflow.steps import ProcessingStep, TrainingStep
+from sagemaker.workflow.fail_step import FailStep
 from sagemaker.workflow.condition_step import ConditionStep
 from sagemaker.workflow.conditions import ConditionGreaterThanOrEqualTo
 from sagemaker.workflow.pipeline import Pipeline
@@ -113,20 +114,22 @@ from sagemaker.workflow.pipeline import Pipeline
 # 전처리 → 학습 → 평가 → (조건부) 모델 등록
 step_process = ProcessingStep(name="Preprocess", processor=sklearn_processor, ...)
 step_train = TrainingStep(name="Train", estimator=xgb_estimator, ...)
+step_eval = ProcessingStep(name="Evaluate", processor=sklearn_processor, ...)
+step_fail = FailStep(name="AucTooLow", error_message="AUC가 기준 미달")
 
-cond_accuracy = ConditionGreaterThanOrEqualTo(
-    left=eval_metric_accuracy, right=0.85
+cond_auc = ConditionGreaterThanOrEqualTo(
+    left=eval_metric_auc, right=0.80
 )
 step_cond = ConditionStep(
-    name="AccuracyGate",
-    conditions=[cond_accuracy],
+    name="AucGate",
+    conditions=[cond_auc],
     if_steps=[step_register_model],   # 기준 충족 시 모델 등록
-    else_steps=[]                     # 미충족 시 등록하지 않음
+    else_steps=[step_fail]            # 미충족 시 파이프라인 실패로 종료
 )
 
 pipeline = Pipeline(
     name="ml-train-pipeline",
-    steps=[step_process, step_train, step_cond],
+    steps=[step_process, step_train, step_eval, step_cond],
 )
 pipeline.upsert(role_arn=role)
 pipeline.start()

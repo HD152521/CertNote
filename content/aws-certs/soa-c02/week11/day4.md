@@ -66,8 +66,7 @@ Spot 회수 2분 전 통보
    ├──► EventBridge Rule (detail-type: EC2 Spot Instance Interruption Warning)
    │       └──► Lambda: ALB에서 deregister → 진행 작업 체크포인트 저장 → 로그 백업
    │
-   └──► ASG Lifecycle Hook (Terminating 상태에서 Heartbeat로 시간 확보)
-           └──► drain 완료 후 종료
+   └──► (참고) ASG Lifecycle Hook은 2분을 늘려주지 못한다 — 회수 시점은 EC2가 정하며 Heartbeat로 연장할 수 없다
 ```
 
 더 근본적인 대응은 **회수 자체를 줄이는** 것이다 — 여기서 **Allocation Strategy**가 핵심이다. Spot 용량은 인스턴스 타입×AZ 조합마다 별도의 "풀(pool)"을 이루는데, 어떤 풀에서 인스턴스를 가져오느냐가 회수 빈도를 좌우한다.
@@ -83,7 +82,7 @@ Spot 회수 2분 전 통보
 
 여러 Spot 풀에 분산(diversified·capacityOptimized)하는 건 금융 **포트폴리오 분산투자**와 같은 발상이다. 한 풀(한 인스턴스 타입×AZ)에 전부 걸면 그 풀이 회수될 때 전체가 한꺼번에 날아간다(상관관계 1). 여러 풀에 나눠 담으면 한 풀이 회수돼도 나머지는 살아남아 전체 가용 용량의 변동성이 줄어든다. 분산투자가 개별 자산 위험을 상쇄하듯, Spot 풀 분산은 개별 풀의 회수 위험을 상쇄한다. 그래서 Mixed Instances ASG에서 인스턴스 타입을 여러 개 지정(m5/m5a/m6i)하는 것이 단일 타입보다 안정적이다 — 분산할 풀이 많을수록 동시 회수 확률이 낮아진다.
 
-![Spot 회수 2분 전 경고를 EventBridge 규칙이 Lambda 로 넘겨 ALB 등록 해제와 체크포인트를 하고, ASG 수명 주기 훅이 drain 시간을 버는 흐름](/diagrams/soa-c02-w11-spot-interruption.svg)
+![Spot 회수 2분 전 경고를 EventBridge 규칙이 Lambda 로 넘겨 ALB 등록 해제와 체크포인트를 하고, 수명 주기 훅은 회수 2분을 늘려주지 못하므로 정리는 2분 안에 끝내야 하는 흐름](/diagrams/soa-c02-w11-spot-interruption.svg)
 
 ## 3층 비용 구조 — 약정·On-Demand·Spot의 조합 설계
 
@@ -113,7 +112,7 @@ Layer 1 ─ Savings Plans / RI (~72%) ──── 24/7 안정 baseline
 
 컴퓨팅 비용 최적화는 확실성과 변동성을 가격에 매핑하는 작업이다. 확실한 baseline은 약정으로 깎고(최대 72%), 변동분은 On-Demand로 받치고, 무상태 변동분은 Spot으로 헐값에 처리한다(최대 90%).
 
-운영자가 기억할 다섯 가지는 이렇다. ① 약정 할인은 양쪽 이득 거래 — 길고 선결제 많을수록(3년·All Upfront) AWS의 불확실성을 더 없애 할인이 크다. ② 유연성과 할인율은 반비례 — Compute SP(유연, ~66%) vs EC2 Instance SP/Standard RI(묶임, ~72%). SP는 인스턴스가 아니라 지출액에 약정하므로 워크로드가 바뀌어도 따라온다. ③ RDS·Redshift·ElastiCache·OpenSearch는 SP가 없어 RI를 쓴다. ④ Spot은 무상태·회수 견딤 워크로드 전용, 2분 통보를 EventBridge·Lifecycle Hook으로 받아 우아하게 처리하고, capacityOptimized로 회수를 줄인다(lowestPrice는 위험). ⑤ Capacity Reservation은 할인이 아니라 용량 보장이고, 약정은 baseline에만 걸며 Utilization·Coverage로 적정성을 점검한다.
+운영자가 기억할 다섯 가지는 이렇다. ① 약정 할인은 양쪽 이득 거래 — 길고 선결제 많을수록(3년·All Upfront) AWS의 불확실성을 더 없애 할인이 크다. ② 유연성과 할인율은 반비례 — Compute SP(유연, ~66%) vs EC2 Instance SP/Standard RI(묶임, ~72%). SP는 인스턴스가 아니라 지출액에 약정하므로 워크로드가 바뀌어도 따라온다. ③ RDS·Redshift·ElastiCache·OpenSearch는 SP가 없어 RI를 쓴다. ④ Spot은 무상태·회수 견딤 워크로드 전용, 2분 통보를 EventBridge·IMDS로 받아 우아하게 처리하고(Lifecycle Hook은 2분을 늘려주지 못함), capacityOptimized로 회수를 줄인다(lowestPrice는 위험). ⑤ Capacity Reservation은 할인이 아니라 용량 보장이고, 약정은 baseline에만 걸며 Utilization·Coverage로 적정성을 점검한다.
 
 다음 글에선 Week 11 전체 — Compute Optimizer·Trusted Advisor·Cost Explorer·Budgets·약정·Spot — 를 실전 시나리오 문제로 묶어 "출제 키워드 → 정답 서비스" 매핑을 굳힌다.
 
@@ -173,7 +172,7 @@ D) Compute Savings Plans
 
 A) cron으로 주기적 점검
 
-B) 2분 전 통보를 EventBridge(EC2 Spot Instance Interruption Warning) → Lambda, 또는 ASG Lifecycle Hook으로 받아 정리 작업 수행
+B) 2분 전 통보를 EventBridge(EC2 Spot Instance Interruption Warning) → Lambda, 또는 인스턴스 내부 IMDS 감시로 받아 2분 안에 정리 작업 수행
 
 C) CloudWatch Alarm
 
@@ -181,7 +180,7 @@ D) IMDS를 1초마다 폴링하는 무한 루프만
 
 **정답: B**
 
-해설: AWS는 Spot 회수 2분 전에 EventBridge 이벤트와 IMDS 신호를 보낸다. EventBridge Rule로 이를 받아 Lambda(ALB deregister, 체크포인트 저장, 로그 백업)를 트리거하거나, ASG Lifecycle Hook으로 Terminating 상태에서 Heartbeat로 시간을 확보해 drain을 완료하는 것이 표준이다. 이 2분 안에 작업을 우아하게 마무리하거나 다른 인스턴스로 넘겨야 한다.
+해설: AWS는 Spot 회수 2분 전에 EventBridge 이벤트와 IMDS 신호를 보낸다. EventBridge Rule로 이를 받아 Lambda(ALB deregister, 체크포인트 저장, 로그 백업)를 트리거하거나, 인스턴스 내부에서 IMDS(`spot/instance-action`)를 감시해 처리하는 것이 표준이다. ASG Lifecycle Hook의 Heartbeat는 Spot 회수 시각을 늦추지 못하므로 시간을 벌어주지 않는다. 이 2분 안에 작업을 우아하게 마무리하거나 다른 인스턴스로 넘겨야 한다.
 
 ---
 
@@ -238,5 +237,5 @@ D) Utilization은 의미 없는 지표다
 1. 약정 할인은 양쪽 이득 거래 — 3년·All Upfront처럼 길고 선결제 많을수록 AWS 불확실성을 줄여 할인이 큼(화폐의 시간 가치)
 2. 유연성↔할인율 반비례 — Compute SP(유연 ~66%) vs EC2 Instance SP/Standard RI(묶임 ~72%). SP는 인스턴스가 아니라 지출액에 약정
 3. RDS·Redshift·ElastiCache·OpenSearch는 SP 없이 RI만, 신규 약정은 거의 SP
-4. Spot은 무상태·회수 견딤 전용(최대 90%), 2분 통보를 EventBridge·Lifecycle Hook으로 처리, capacityOptimized로 회수 감소(lowestPrice 위험)
+4. Spot은 무상태·회수 견딤 전용(최대 90%), 2분 통보를 EventBridge·IMDS로 처리(Lifecycle Hook은 2분을 늘려주지 못함), capacityOptimized로 회수 감소(lowestPrice 위험)
 5. Capacity Reservation은 할인 아닌 용량 보장, 약정은 baseline에만, Utilization·Coverage로 적정성 점검

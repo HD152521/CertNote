@@ -42,7 +42,7 @@ Domain 4 is the stage where a trained model is actually deployed, operated safel
 
 | Type | Latency | Traffic pattern | Payload | Idle cost | Endpoint | Typical clue |
 |---|---|---|---|---|---|---|
-| **Real-time Endpoint** | Milliseconds | Steady, always on | A few MB (6 MB) | Always incurred | Required (always on) | "low latency", "requests per second", "online service" |
+| **Real-time Endpoint** | Milliseconds | Steady, always on | Tens of MB (25 MB) | Always incurred | Required (always on) | "low latency", "requests per second", "online service" |
 | **Serverless Inference** | Has cold starts | Intermittent, unpredictable | Small | None (scales to 0) | Required (managed) | "occasionally invoked", "minimal operational overhead", "no idle cost" |
 | **Asynchronous Inference** | Seconds to minutes | Sporadic, bursty | Very large (up to 1 GB) | Can scale down to 0 | Required | "large payload", "long processing time", "queue it and process later" |
 | **Batch Transform** | Per job | Scheduled bulk processing | Entire dataset | None (when the job ends) | **Not required** | "every night", "just store it in S3", "real time not needed" |

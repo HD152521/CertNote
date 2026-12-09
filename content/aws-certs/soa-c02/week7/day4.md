@@ -192,7 +192,7 @@ aws autoscaling put-lifecycle-hook \
 6. Lambda가 `complete-lifecycle-action`을 호출해 종료 진행
 7. 또는 heartbeat-timeout(예: 5분)이 지나면 자동 진행
 
-`default-result`가 `CONTINUE`인지 `ABANDON`인지가 운영상 중요하다. `CONTINUE`는 timeout 시 종료 진행, `ABANDON`은 timeout 시 인스턴스를 다시 운영 상태로 되돌린다. graceful shutdown이 timeout 안에 못 끝나는 경우 어느 쪽이 안전한지에 따라 선택.
+`default-result`는 timeout(또는 예기치 않은 실패) 시의 동작을 정한다. 종료 훅에서는 `CONTINUE`·`ABANDON` 모두 인스턴스가 종료되며, 차이는 `CONTINUE`는 다른 라이프사이클 훅 등 남은 작업을 이어서 처리하고 `ABANDON`은 남은 작업을 건너뛰고 즉시 종료한다는 점이다. 시작(launch) 훅에서는 `CONTINUE`면 InService로 진행하고, `ABANDON`이면 인스턴스를 즉시 종료한다(운영 상태로 되돌리지 않는다). graceful shutdown이 timeout 안에 끝나지 않을 때 다른 훅을 계속 실행해야 하는지에 따라 선택.
 
 Datadog Agent는 ASG Lifecycle Hook을 적극 활용한다. 종료 hook에서 Datadog Agent가 인스턴스 내 누적된 메트릭을 강제 flush한 후 종료 신호를 보낸다. Hook 없이 SIGTERM만 받으면 최근 1분 메트릭이 손실되는 문제가 있었다. AWS Well-Architected Framework의 Operational Excellence Pillar에서 "Graceful instance termination"이 명시되어 있는 이유.
 

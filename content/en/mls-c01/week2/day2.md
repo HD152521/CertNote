@@ -106,6 +106,7 @@ Key step types:
 
 ```python
 from sagemaker.workflow.steps import ProcessingStep, TrainingStep
+from sagemaker.workflow.fail_step import FailStep
 from sagemaker.workflow.condition_step import ConditionStep
 from sagemaker.workflow.conditions import ConditionGreaterThanOrEqualTo
 from sagemaker.workflow.pipeline import Pipeline
@@ -113,20 +114,22 @@ from sagemaker.workflow.pipeline import Pipeline
 # Preprocess → Train → Evaluate → (Conditionally) Register Model
 step_process = ProcessingStep(name="Preprocess", processor=sklearn_processor, ...)
 step_train = TrainingStep(name="Train", estimator=xgb_estimator, ...)
+step_eval = ProcessingStep(name="Evaluate", processor=sklearn_processor, ...)
+step_fail = FailStep(name="AucTooLow", error_message="AUC below threshold")
 
-cond_accuracy = ConditionGreaterThanOrEqualTo(
-    left=eval_metric_accuracy, right=0.85
+cond_auc = ConditionGreaterThanOrEqualTo(
+    left=eval_metric_auc, right=0.80
 )
 step_cond = ConditionStep(
-    name="AccuracyGate",
-    conditions=[cond_accuracy],
+    name="AucGate",
+    conditions=[cond_auc],
     if_steps=[step_register_model],   # Register model if threshold is met
-    else_steps=[]                     # Don't register if not met
+    else_steps=[step_fail]            # End the pipeline as failed if not met
 )
 
 pipeline = Pipeline(
     name="ml-train-pipeline",
-    steps=[step_process, step_train, step_cond],
+    steps=[step_process, step_train, step_eval, step_cond],
 )
 pipeline.upsert(role_arn=role)
 pipeline.start()

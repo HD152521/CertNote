@@ -8,11 +8,11 @@ CloudWatch Alarm is AWS operations' most basic automation trigger. But simple "e
 
 CloudWatch Alarm has exactly three states. **OK**: metric within threshold. **ALARM**: threshold violated. **INSUFFICIENT_DATA**: not enough data to judge. State transitions implement computer science's **Finite State Machine (FSM)** concept directly.
 
-![The alarm moves between OK, ALARM and INSUFFICIENT_DATA on M-of-N breaches and missing data, and every transition fires an EventBridge event that triggers SNS, Auto Scaling, EC2 recovery or SSM Automation](/diagrams/en/soa-c02-w3-alarm-states.svg)
+![The alarm moves between OK, ALARM and INSUFFICIENT_DATA on M-of-N breaches and missing data, and every transition fires an EventBridge event, and alarm actions directly run SNS, Auto Scaling or EC2 recovery](/diagrams/en/soa-c02-w3-alarm-states.svg)
 
 > 💡 **Related theory**: FSM formalized 1950s Mealy (1955) and Moore (1956). Defined: state set Q, input set Σ, transition function δ: Q×Σ→Q, initial state q₀, accepting states F. CloudWatch Alarm: Q={OK, ALARM, INSUFFICIENT_DATA}, inputs = metric values per eval period, transition function = M of N algorithm. EventBridge event emission on each transition resembles Mealy machine (output depends on state transition).
 
-State transition triggers EventBridge's automatic `CloudWatch Alarm State Change` event. Lambda, SNS, SSM Automation, Auto Scaling Policy, EC2 Action (Stop/Terminate/Reboot/Recover) cascade-trigger from this event. Alarm itself = "judge"; actual response logic = targets linked to transition events. This separation principle = key design.
+A state transition attaches responses along two paths. **Alarm actions** are run directly by the alarm: SNS notification, EC2 actions (Stop/Terminate/Reboot/Recover), Auto Scaling actions, and Systems Manager OpsItem/incident creation. **EventBridge** receives the automatic `CloudWatch Alarm State Change` event, and a rule on it connects targets that cannot be set as alarm actions, such as Lambda and SSM Automation. Alarm itself = "judge"; actual response logic = alarm actions or event targets. This separation principle = key design.
 
 Initial state = INSUFFICIENT_DATA. After first eval period post-creation, transitions to OK or ALARM. Newcomer operators unaware, think alarm "doesn't work" immediately after creation.
 
