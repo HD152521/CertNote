@@ -1,42 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 225" width="760" height="225" role="img" aria-labelledby="eas-t eas-d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 225" width="760" height="225" role="img" aria-labelledby="eas-t eas-d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="eas-t">엔터티·인스턴스·속성·속성값</title>
 <desc id="eas-d">주문 엔터티를 표로 보면 가로 한 줄이 인스턴스, 세로 한 칸의 이름이 속성이고, 한 인스턴스의 한 칸에는 속성값이 하나만 들어간다.</desc>
-<defs></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
-</style>
-<rect class="card" x="1" y="1" width="758" height="223" rx="8"/>
-<rect x="170" y="16" width="555" height="30" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="447" y="36" text-anchor="middle">엔터티 : 주문</text>
-<text class="m" x="95" y="84" text-anchor="middle">속성</text>
-<rect x="170" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="237.5" y="82" text-anchor="middle">주문번호</text>
-<rect x="310" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="377.5" y="82" text-anchor="middle">주문일자</text>
-<rect x="450" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="517.5" y="82" text-anchor="middle">고객번호</text>
-<rect x="590" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="657.5" y="82" text-anchor="middle">결제금액</text>
-<text class="m" x="95" y="122" text-anchor="middle">인스턴스 1</text>
+<rect x="1" y="1" width="758" height="223" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="170" y="16" width="555" height="30" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="1.5"/>
+<text x="447" y="36" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">엔터티 : 주문</text>
+<text x="95" y="84" fill="#909dab" font-size="12" text-anchor="middle">속성</text>
+<rect x="170" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<text x="237.5" y="82" fill="#cdd9e5" font-size="13" font-weight="600" text-anchor="middle">주문번호</text>
+<rect x="310" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<text x="377.5" y="82" fill="#cdd9e5" font-size="13" font-weight="600" text-anchor="middle">주문일자</text>
+<rect x="450" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<text x="517.5" y="82" fill="#cdd9e5" font-size="13" font-weight="600" text-anchor="middle">고객번호</text>
+<rect x="590" y="62" width="135" height="30" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<text x="657.5" y="82" fill="#cdd9e5" font-size="13" font-weight="600" text-anchor="middle">결제금액</text>
+<text x="95" y="122" fill="#909dab" font-size="12" text-anchor="middle">인스턴스 1</text>
 <rect x="170" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="c" x="237.5" y="123" text-anchor="middle">O1001</text>
+<text x="237.5" y="123" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">O1001</text>
 <rect x="310" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="c" x="377.5" y="123" text-anchor="middle">2026-11-03</text>
+<text x="377.5" y="123" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">2026-11-03</text>
 <rect x="450" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="c" x="517.5" y="123" text-anchor="middle">C001</text>
-<rect x="590" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
-<text class="c" x="657.5" y="123" text-anchor="middle">35,000</text>
-<text class="m" x="95" y="162" text-anchor="middle">인스턴스 2</text>
+<text x="517.5" y="123" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">C001</text>
+<rect x="590" y="102" width="135" height="32" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
+<text x="657.5" y="123" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">35,000</text>
+<text x="95" y="162" fill="#909dab" font-size="12" text-anchor="middle">인스턴스 2</text>
 <rect x="170" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="c" x="237.5" y="163" text-anchor="middle">O1002</text>
+<text x="237.5" y="163" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">O1002</text>
 <rect x="310" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="c" x="377.5" y="163" text-anchor="middle">2026-11-03</text>
+<text x="377.5" y="163" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">2026-11-03</text>
 <rect x="450" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="c" x="517.5" y="163" text-anchor="middle">C002</text>
+<text x="517.5" y="163" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">C002</text>
 <rect x="590" y="142" width="135" height="32" rx="6" fill="#2d333b" stroke="#373e47" stroke-width="1.5"/>
-<text class="c" x="657.5" y="163" text-anchor="middle">12,000</text>
-<text class="m" x="730" y="194" text-anchor="end" style="fill:#8ddb8c">35,000 = 속성값 (한 칸에 하나)</text>
+<text x="657.5" y="163" fill="#cdd9e5" font-size="12.5" font-weight="500" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">12,000</text>
+<rect x="560" y="182" width="165" height="26" rx="13" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/>
+<text x="642.5" y="199.5" fill="#57ab5a" font-size="12" font-weight="600" text-anchor="middle">35,000 = 속성값 (한 칸에 하나)</text>
 </svg>

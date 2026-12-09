@@ -1,38 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t14 d14">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t14 d14" font-family='system-ui,-apple-system,"Segoe UI",sans-serif'>
 <title id="t14">FOREIGN KEY delete options — when a parent row is deleted</title>
 <desc id="d14">By default the parent delete is rejected if children exist, ON DELETE CASCADE deletes the child rows too, and ON DELETE SET NULL keeps the child rows and sets only the foreign key to NULL.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .parent{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
-  .child{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.5}
-  .childGone{fill:#373e47;fill-opacity:.3;stroke:#768390;stroke-opacity:.4;stroke-dasharray:3,2}
-  .childNull{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-  .v{fill:#adbac7;font:600 10.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<rect x="1" y="1" width="758" height="238" rx="14" fill="#1c2128" stroke="#373e47"/>
 <line x1="256" y1="20" x2="256" y2="220" stroke="#373e47" stroke-width="1"/>
 <line x1="505" y1="20" x2="505" y2="220" stroke="#373e47" stroke-width="1"/>
 
-<text class="t" x="128" y="30">Default — reject</text>
-<rect class="parent" x="63" y="40" width="130" height="34" rx="5"/><text class="v" x="128" y="61">Try to delete DEPT</text>
-<text class="m" x="128" y="88" style="font-size:16px" fill="#f0a35e">✕</text>
-<rect class="child" x="63" y="100" width="130" height="30" rx="5"/><text class="v" x="128" y="119" style="font-size:9.5px">Child rows unchanged</text>
-<text class="m" x="128" y="150">If children exist,</text>
-<text class="m" x="128" y="164">rejected: ORA-02292</text>
+<text x="128" y="30" fill="#cdd9e5" font-size="12" font-weight="700" text-anchor="middle">Default — reject</text>
+<rect x="63" y="40" width="130" height="34" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="128" y="61" fill="#cdd9e5" font-size="10.5" font-weight="600" text-anchor="middle">Try to delete DEPT</text>
+<text x="128" y="88" fill="#e5534b" font-size="16" text-anchor="middle">✕</text>
+<rect x="63" y="100" width="130" height="30" rx="8" fill="#b083f0" fill-opacity=".1" stroke="#b083f0" stroke-opacity=".5"/><text x="128" y="119" fill="#cdd9e5" font-size="9.5" font-weight="600" text-anchor="middle">Child rows unchanged</text>
+<text x="128" y="150" fill="#909dab" font-size="10" text-anchor="middle">If children exist,</text>
+<text x="128" y="164" fill="#909dab" font-size="10" text-anchor="middle">rejected: ORA-02292</text>
 
-<text class="t" x="380" y="30">ON DELETE CASCADE</text>
-<rect class="parent" x="315" y="40" width="130" height="34" rx="5"/><text class="v" x="380" y="61">Delete DEPT</text>
-<text class="m" x="380" y="88" style="font-size:14px" fill="#8ddb8c">↓</text>
-<rect class="childGone" x="315" y="100" width="130" height="30" rx="5"/><text class="v" x="380" y="119" style="font-size:9.5px">Child rows deleted too</text>
-<text class="m" x="380" y="150">Children go</text>
-<text class="m" x="380" y="164">with the parent</text>
+<text x="380" y="30" fill="#cdd9e5" font-size="12" font-weight="700" text-anchor="middle">ON DELETE CASCADE</text>
+<rect x="315" y="40" width="130" height="34" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="380" y="61" fill="#cdd9e5" font-size="10.5" font-weight="600" text-anchor="middle">Delete DEPT</text>
+<text x="380" y="88" fill="#57ab5a" font-size="14" text-anchor="middle">↓</text>
+<rect x="315" y="100" width="130" height="30" rx="8" fill="#373e47" fill-opacity=".4" stroke="#909dab" stroke-opacity=".4" stroke-dasharray="3,2"/><text x="380" y="119" fill="#909dab" font-size="9.5" font-weight="600" text-anchor="middle">Child rows deleted too</text>
+<text x="380" y="150" fill="#909dab" font-size="10" text-anchor="middle">Children go</text>
+<text x="380" y="164" fill="#909dab" font-size="10" text-anchor="middle">with the parent</text>
 
-<text class="t" x="630" y="30">ON DELETE SET NULL</text>
-<rect class="parent" x="565" y="40" width="130" height="34" rx="5"/><text class="v" x="630" y="61">Delete DEPT</text>
-<text class="m" x="630" y="88" style="font-size:14px" fill="#f0a35e">↓</text>
-<rect class="childNull" x="565" y="100" width="130" height="30" rx="5"/><text class="v" x="630" y="119" style="font-size:9.5px">Rows stay, FK=NULL</text>
-<text class="m" x="630" y="150">Rows are kept;</text>
-<text class="m" x="630" y="164">only the FK is cleared</text>
+<text x="630" y="30" fill="#cdd9e5" font-size="12" font-weight="700" text-anchor="middle">ON DELETE SET NULL</text>
+<rect x="565" y="40" width="130" height="34" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="630" y="61" fill="#cdd9e5" font-size="10.5" font-weight="600" text-anchor="middle">Delete DEPT</text>
+<text x="630" y="88" fill="#e0823d" font-size="14" text-anchor="middle">↓</text>
+<rect x="565" y="100" width="130" height="30" rx="8" fill="#e0823d" fill-opacity=".1" stroke="#e0823d" stroke-opacity=".5"/><text x="630" y="119" fill="#cdd9e5" font-size="9.5" font-weight="600" text-anchor="middle">Rows stay, FK=NULL</text>
+<text x="630" y="150" fill="#909dab" font-size="10" text-anchor="middle">Rows are kept;</text>
+<text x="630" y="164" fill="#909dab" font-size="10" text-anchor="middle">only the FK is cleared</text>
 </svg>

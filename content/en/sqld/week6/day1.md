@@ -134,6 +134,8 @@ SELECT DEPTNO, ENAME, SAL, RANK() OVER (PARTITION BY DEPTNO ORDER BY SAL DESC) A
         30 JAMES             950          6
 ```
 
+![RANK restarts at 1 inside each of departments 10, 20, 30 while all 14 rows stay, each ranked within its own department](/diagrams/sqld-w6-partition-by-reset.svg)
+
 - There are still 14 rows. With GROUP BY DEPTNO, they would have shrunk to 3 rows.
 - FORD and SCOTT in department 20 tie for 1st place within the department, and JONES is 3rd.
 - PARTITION BY can take several columns. `PARTITION BY DEPTNO, JOB` counts separately for each department-job combination.
