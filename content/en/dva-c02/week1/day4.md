@@ -205,9 +205,56 @@ The JavaScript SDK v2 → v3 migration is a particularly big issue: v3 split npm
 
 > 💡 **Memorization tip**: SDK version labels follow a confusing pattern. **Python → boto3 is v1.x** (boto was v1, and boto3 effectively plays the v2 role), **for JavaScript, v3 is the modular one**, **for Java/Go/.NET, v2 is the latest**. When AWS official docs say "SDK v2", it's not JavaScript — it's the other languages.
 
+## AI Development Tools: Writing the Spec Before the Code
+
+**Kiro** is AWS's spec-driven AI IDE. Instead of handing you code straight from a chat prompt, Kiro's Spec mode first produces three documents — requirements, design, and a task list — and the developer reviews and approves each stage before any code gets generated. That ordering is the whole point: it leaves behind "intermediate artifacts you can review" instead of just "code that happens to run," so you can redirect a large feature mid-way even when an agent is doing most of the work.
+
+Kiro also ships **Hooks** that react to events such as file changes. Repetitive chores — running tests, refreshing docs, scanning code — can be wired as "when this file changes, run this" rules.
+
+**Exam angle**: the DVA-C03 exam guide groups "AI development tools" around spec-driven generation, code review, autocompletion, refactoring, and security scanning. Expect questions that test which stage of the development lifecycle a given AI tool helps with, rather than any one product's fine print — "writing" code (autocompletion, spec-driven generation) and "checking" code (review, security scanning) are treated as distinct tools/stages.
+
+## Calling Bedrock from Your SDK
+
+**Amazon Bedrock** bundles foundation models from several providers behind one API. Calling it from an SDK (boto3, etc.) follows the same pattern you've already seen for every other AWS service — the same credential chain, the same retry mechanism.
+
+```
+InvokeModel                   — synchronous call, returns the full response at once
+InvokeModelWithResponseStream — streaming call, returns the response token by token
+```
+
+The IAM permission you need depends on which call you make. Synchronous calls need `bedrock:InvokeModel`; streaming calls need `bedrock:InvokeModelWithResponseStream`. If you're using cross-region inference (an inference profile), the policy also needs permission on the inference-profile ARN, not just the foundation-model ARN.
+
+**Having the IAM permission isn't enough on its own** — Bedrock also requires "model access" to be turned on per account in the console, separately from IAM. Miss either one and you get `AccessDeniedException`. Exceeding your call-rate quota instead gives `ThrottlingException` (HTTP 429) — that's a rate problem, not a permission problem, so the right response is **exponential backoff with jitter** (AccessDenied won't resolve itself on retry, so don't retry it — this distinction makes a good debugging question).
+
+## Securing Bedrock Calls: Access, Privacy, and Filtering
+
+Using Bedrock in production starts with deciding who can call which model. Scoping the `Resource` of a `bedrock:InvokeModel` IAM policy down to specific model ARNs applies the same least-privilege principle you already use elsewhere — even apps sharing a role can be limited to only the models they're approved for.
+
+The network path can be closed off the same way as any other AWS service. Creating a `com.amazonaws.<region>.bedrock-runtime` **interface VPC endpoint** (PrivateLink) keeps inference calls like InvokeModel and Converse inside your VPC instead of traversing the public internet. (The guarantee that your inputs and outputs aren't used to train models is a contractual, service-terms-level commitment from AWS — not something PrivateLink itself provides. Keep "blocking the network path" and "data-use policy" as two separate facts.)
+
+**Bedrock Guardrails** is a policy layer you attach in front of and behind the model:
+- **Content filters** detect six categories — hate, insults, sexual, violence, misconduct, and prompt attacks (jailbreaks, prompt injection) — on both input and output.
+- **Denied topics** are custom, business-specific subjects you define yourself.
+- **Sensitive information filters** detect patterns like PII in input and output and mask or block them.
+
+Guardrails isn't limited to Bedrock-hosted models — the `ApplyGuardrail` API lets you apply the same policy to self-hosted or third-party models. One gotcha: if model-invocation logging is turned on, content that Guardrails blocked still shows up **in plain text in the logs** (blocking it doesn't erase it from the log). If you don't want that content logged at all, you have to turn off invocation logging itself.
+
+## AgentCore: Fencing In the Agent
+
+Once you move past a single question-and-answer Bedrock call into an agent that works through several steps on its own, there's more to control. **Bedrock AgentCore** is the runtime that isolates and governs that kind of agent in production.
+
+- **Session isolation**: each user session keeps separate credentials and state, so one session's credentials can't leak into another or let it escalate privileges. A "pinned" session can only be continued by a request carrying the same user identity and the same authentication method as the request that created it — otherwise it returns `AccessDeniedException`.
+- **Tool-use approval**: sensitive or irreversible tool calls (executing a payment, deleting data) can be held until a human explicitly approves them.
+
+AgentCore's isolation and policy controls stop credentials from leaking and sessions from mixing — they don't detect or block prompt injection itself. Keep that separate from input validation (the prompt-attack filter in Guardrails, above).
+
+## Even AI Interaction Logs Are Just CloudWatch Logs
+
+Turning on Bedrock model-invocation logging sends prompts and responses to CloudWatch Logs (or S3) — and that log can contain whatever sensitive information the user typed in. In practice, you apply the same **CloudWatch Logs data protection policies** (masking rules) and **KMS encryption** you already know to that log group. The exam's point isn't "there's a special log-protection service just for AI" — it's "you apply the log-protection tools you already know to AI call logs too."
+
 ## Wrapping Up
 
-Today's picture is that the CLI and SDKs ultimately operate on the same mechanisms — the credential provider chain, region resolution, SigV4 signing, and retries. The patterns of handling multiple accounts with named profiles, using SSO without long-term keys via IAM Identity Center, and tracing the flow with `--debug` work identically across every SDK.
+Today's picture is that the CLI and SDKs ultimately operate on the same mechanisms — the credential provider chain, region resolution, SigV4 signing, and retries. The patterns of handling multiple accounts with named profiles, using SSO without long-term keys via IAM Identity Center, and tracing the flow with `--debug` work identically across every SDK. Calling Bedrock is no different — it runs on the same SDK, the same IAM, and the same retry mechanism, with an AI-specific control layer (model-access activation, Guardrails, AgentCore isolation) layered on top.
 
 In the next article, we consolidate this Week 1 material into exam questions and pinpoint weak spots.
 
