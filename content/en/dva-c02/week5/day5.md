@@ -1,6 +1,6 @@
 # Day 5 - S3 Advanced Features + Week 5 Comprehensive Review
 
-This is the last day of Week 5. We'll finish looking at three advanced features — S3 event notifications, Presigned URLs, and static website hosting — and then organize everything about S3 we learned over the past four days from an exam perspective. S3 is one of the services with the most questions on the DVA-C02. If you understand "why it works that way" rather than just memorizing, you won't be shaken by variant questions.
+This is the last day of Week 5. We'll finish looking at three advanced features — S3 event notifications, Presigned URLs, and static website hosting — and then organize everything about S3 we learned over the past four days from an exam perspective. S3 is one of the services with the most questions on the DVA-C03. If you understand "why it works that way" rather than just memorizing, you won't be shaken by variant questions.
 
 ## S3 Event Notifications — What Happens When a File Arrives
 
@@ -103,7 +103,7 @@ With the CloudFront + OAC method (recommended), you don't have to open the bucke
 
 > ⚠️ **Trap**: The public URL of S3 static website hosting differs from that of a regular S3 bucket. The website endpoint (`s3-website`) of a bucket with website hosting enabled renders HTML files in the browser. A regular S3 URL (`s3.amazonaws.com`) can process the file as a download (Content-Disposition: attachment). You must turn on the static website feature to serve index.html as the default document and to configure an error page.
 
-## Full Week 5 Review — DVA-C02 Core Summary
+## Full Week 5 Review — DVA-C03 Core Summary
 
 ### S3 Basic Specs (must memorize)
 ```

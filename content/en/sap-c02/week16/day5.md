@@ -1,12 +1,12 @@
 # Day 5 - Final Wrap-Up: Exam Scoring Mechanics, Item-Writer Psychology, Keyword Decoding, a 12-Question Scenario Mock Exam + D-Day Strategy
 
-It's the last day of the 80 days. Today we don't learn new concepts. Instead, we break down **how the exam is scored and the psychology with which question writers lay out wrong answers (distractors)**, compress the knowledge of the four domains you've built up into "keyword → direct answer" reflexes, and finish with a 12-question scenario mock exam of real-exam length. SAP-C02 is not a knowledge exam but a **judgment exam** — it measures your ability to pick, from among answer choices that all look correct, "the single one that meets the requirements most precisely with the lowest operational overhead."
+It's the last day of the 80 days. Today we don't learn new concepts. Instead, we break down **how the exam is scored and the psychology with which question writers lay out wrong answers (distractors)**, compress the knowledge of the four domains you've built up into "keyword → direct answer" reflexes, and finish with a 12-question scenario mock exam of real-exam length. SAP-C03 is not a knowledge exam but a **judgment exam** — it measures your ability to pick, from among answer choices that all look correct, "the single one that meets the requirements most precisely with the lowest operational overhead."
 
 ## Internal Mechanics of Exam Scoring and Structure
 
-> 🔍 **Going deeper**: SAP-C02 is **75 questions / 180 minutes**, and the passing mark is **750 out of 1000** (about 75%). The key point is that it is a **scaled score** — not a simple percentage of correct answers but a score adjusted for question difficulty (based on IRT, Item Response Theory). Also, 10 of the 75 questions are **unscored questions** used to gather statistics on new items. You can't tell which ones are unscored, so you must treat every question the same. There is no partial credit, and there is no penalty for wrong answers (blank < guess). So **always guess on questions you don't know** — a 4-choice question has an expected value of 25%, and if you eliminate 2, it's 50%.
+> 🔍 **Going deeper**: SAP-C03 is **75 questions / 180 minutes**, and the passing mark is **750 out of 1000** (about 75%). The key point is that it is a **scaled score** — not a simple percentage of correct answers but a score adjusted for question difficulty (based on IRT, Item Response Theory). Also, 10 of the 75 questions are **unscored questions** used to gather statistics on new items. You can't tell which ones are unscored, so you must treat every question the same. There is no partial credit, and there is no penalty for wrong answers (blank < guess). So **always guess on questions you don't know** — a 4-choice question has an expected value of 25%, and if you eliminate 2, it's 50%.
 
-There are patterns in how distractors are designed in a multiple-choice exam. Typical ones are **"plausible but missing one condition,"** **"correct but excessive (over-engineering),"** and **"correct but with high operational overhead."** Most of SAP-C02's traps are one of these three — for example, the correct answer is a managed service but they lay out "build it yourself on EC2" (excessive operational overhead), or the correct answer is an SCP but they lay out "IAM Policy" (missing the condition that it can't restrict root). So the scoring strategy is to **eliminate choices not by treating them as answer candidates but by "which condition they violate."**
+There are patterns in how distractors are designed in a multiple-choice exam. Typical ones are **"plausible but missing one condition,"** **"correct but excessive (over-engineering),"** and **"correct but with high operational overhead."** Most of SAP-C03's traps are one of these three — for example, the correct answer is a managed service but they lay out "build it yourself on EC2" (excessive operational overhead), or the correct answer is an SCP but they lay out "IAM Policy" (missing the condition that it can't restrict root). So the scoring strategy is to **eliminate choices not by treating them as answer candidates but by "which condition they violate."**
 
 ## Exam-Day Strategy
 
@@ -58,7 +58,7 @@ The Pro exam doesn't state the answer directly; it signals with **encoded keywor
 
 > 🎯 **Scenario**: When a stem says "a startup is growing fast, has only 3 engineers, and can't spend time on operations," this is a code not about cost or scale but telling you to pick **"minimal operational overhead → the most managed/serverless choice."** Even for the same architecture, if "there is a dedicated SRE team and fine-grained control is needed," it tilts toward more controllable choices like EC2 and EKS. **Organizational context is the weight on the correct answer.**
 
-## The Four Domains Compressed onto One Page
+## The Four SAP-C02 Domains Compressed onto One Page
 
 | Domain | Weight | Key tools | Answer reflex |
 |--------|------|----------|----------|
@@ -69,7 +69,7 @@ The Pro exam doesn't state the answer directly; it signals with **encoded keywor
 
 ## Summary
 
-SAP-C02 is an **"optimal solution" judgment exam**. All the depth of the 80 days converges into one reflex — **read the question at the end of the stem first → extract the constraint keywords → decode the keywords into answer signals → if two look equally correct, pick the one with lower operational overhead**. Scoring is a scaled score (750/1000) and a blank is a loss, so always guess even on what you don't know. Passing is decided not by the amount of knowledge but by **the speed of reading constraints and judging trade-offs**.
+SAP-C03 is an **"optimal solution" judgment exam**. All the depth of the 80 days converges into one reflex — **read the question at the end of the stem first → extract the constraint keywords → decode the keywords into answer signals → if two look equally correct, pick the one with lower operational overhead**. Scoring is a scaled score (750/1000) and a blank is a loss, so always guess even on what you don't know. Passing is decided not by the amount of knowledge but by **the speed of reading constraints and judging trade-offs**.
 
 Now we solve 12 scenario questions of real-exam length to wrap up the 80 days. Each explanation breaks down even why the other choices are wrong.
 
@@ -271,7 +271,7 @@ Explanation: Two requirements — (1) "human judgment + avoiding false positives
 
 ## 📌 The 80 Days in One Line
 
-> **"SAP-C02 is an 'optimal solution judgment' exam. Read the question at the end of the stem first → extract the constraint keywords (operational overhead, cost, RTO/RPO, isolation, regulation, downtime) → decode the keywords into answer signals → if two look equally correct, pick the one with lower operational overhead. A blank is a loss, so always guess even on what you don't know."**
+> **"SAP-C03 is an 'optimal solution judgment' exam. Read the question at the end of the stem first → extract the constraint keywords (operational overhead, cost, RTO/RPO, isolation, regulation, downtime) → decode the keywords into answer signals → if two look equally correct, pick the one with lower operational overhead. A blank is a loss, so always guess even on what you don't know."**
 
 ---
 

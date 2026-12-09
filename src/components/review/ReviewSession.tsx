@@ -17,6 +17,7 @@ import {
   formatWrong,
   reviewStrings,
 } from '@/lib/strings/review';
+import { certLabel } from '@/lib/certLabel';
 
 interface Card {
   questionId: string;
@@ -158,7 +159,7 @@ export function ReviewSession() {
       </div>
       <div className="mb-3 flex items-center justify-between text-xs text-fg-muted font-mono">
         <span>{idx + 1} / {cards.length}</span>
-        <span className="uppercase tracking-wider">{current!.week > 0 ? `${current!.slug} · W${current!.week} D${current!.day}` : `${current!.slug} · ${s.mockExam}${current!.domain ? ` · ${current!.domain}` : ''}`}</span>
+        <span className="uppercase tracking-wider">{current!.week > 0 ? `${certLabel(current!.slug)} · W${current!.week} D${current!.day}` : `${certLabel(current!.slug)} · ${s.mockExam}${current!.domain ? ` · ${current!.domain}` : ''}`}</span>
       </div>
       <div className="rounded-lg border border-border bg-bg-elevated p-4 sm:p-5">
         {multi && (

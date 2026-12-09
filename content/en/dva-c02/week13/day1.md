@@ -62,7 +62,7 @@ WebSocket: $connect, $disconnect, $default
 
 ---
 
-## 🧠 Domain 1 (Development 32%) Last-Minute Compressed Review
+## 🧠 Domain 1 (Development 30%) Last-Minute Compressed Review
 
 ### Domain 1 Trap Collection
 
@@ -126,7 +126,7 @@ WebSocket: $connect, $disconnect, $default
 
 ## 🔬 Reweaving the Memory Tables into a "Story": The Path One Request Travels
 
-The memorization tables above are good for skimming right before the exam, but if you only memorize tables you will fall apart on scenario questions. Domain 1 of DVA-C02 (Development 32%) asks less "do you know the number?" than "why is this number in this place?" So the last step of review is to place the scattered numbers back onto **the path that a single request travels**.
+The memorization tables above are good for skimming right before the exam, but if you only memorize tables you will fall apart on scenario questions. Domain 1 of DVA-C03 (Development 30%) asks less "do you know the number?" than "why is this number in this place?" So the last step of review is to place the scattered numbers back onto **the path that a single request travels**.
 
 ![The path of one request from the client through API Gateway and Lambda to the data store, with IAM/STS involvement and the timeout budget](/diagrams/en/dva-c02-w13-request-journey.svg)
 

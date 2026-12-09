@@ -1,6 +1,7 @@
 import { Star, CheckCircle2 } from 'lucide-react';
 import type { Review } from '@/lib/reviews/types';
 import type { Language } from '@/lib/i18n-client';
+import { certLabel } from '@/lib/certLabel';
 
 interface ReviewListProps {
   reviews: Review[];
@@ -42,7 +43,7 @@ export default function ReviewList({ reviews, lang, showCert = false }: ReviewLi
                 <CheckCircle2 className="h-3 w-3" /> {lang === 'en' ? 'Passed' : '합격'}
               </span>
             )}
-            {showCert && <span className="font-mono text-[11px] uppercase text-fg-faint">{r.certSlug}</span>}
+            {showCert && <span className="font-mono text-[11px] uppercase text-fg-faint">{certLabel(r.certSlug)}</span>}
             <span className="ml-auto text-xs text-fg-faint">{r.createdAt}</span>
           </div>
           {r.title && <p className="text-sm font-semibold text-fg">{r.title}</p>}

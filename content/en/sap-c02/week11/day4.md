@@ -2,7 +2,7 @@
 
 The moment you expose a web application to the internet, two kinds of enemies show up at the same time. One is **DDoS, which pushes by volume**: it surges traffic to paralyze the server. The other is **application attacks that dig in by cunning (payload)**: sophisticated requests such as SQL injection and XSS that steal data. The two are defended at different layers. DDoS is mostly stopped at L3/L4 (network/transport) and injection at L7 (application). So AWS edge security separates **Shield (DDoS)** from **WAF (L7 filtering)**, and extends them with **Firewall Manager** to apply them across multiple accounts at once, **Network Firewall** to guard the inside of a VPC, and **DNS Firewall** to block malicious domains.
 
-On the SAP-C02 exam, edge security appears as decisions like "at which layer do you stop this threat," "is Shield Standard enough or do you need Advanced," and "how do you apply a WAF policy to hundreds of accounts at once." Keeping the 7 OSI layers in mind and first asking "which layer is this attack" is the starting point of the correct answer. Today we organize how each service works and the defense by DDoS type, layer by layer.
+On the SAP-C03 exam, edge security appears as decisions like "at which layer do you stop this threat," "is Shield Standard enough or do you need Advanced," and "how do you apply a WAF policy to hundreds of accounts at once." Keeping the 7 OSI layers in mind and first asking "which layer is this attack" is the starting point of the correct answer. Today we organize how each service works and the defense by DDoS type, layer by layer.
 
 ## Threats and Defenses Through the OSI Layers
 

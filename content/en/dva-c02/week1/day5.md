@@ -80,10 +80,10 @@ The Permission Boundary is a mechanism that defines the effective maximum permis
 
 | Domain | Weight | Areas covered in Week 1 |
 |--------|------|------|
-| Development | 32% | SDK, CLI, credential chain |
+| Development | 30% | SDK, CLI, credential chain |
 | Security | 26% | All of IAM, STS, SigV4 |
-| Deployment | 24% | (not covered yet) |
-| Troubleshooting | 18% | IAM policy simulation, `--debug`, get-caller-identity |
+| Testing and Deployment | 22% | (not covered yet) |
+| Troubleshooting | 22% | IAM policy simulation, `--debug`, get-caller-identity |
 
 Week 1's importance is overwhelming given that more than half of security's 26% + troubleshooting's 18% on the exam is IAM-related. **Master Week 1 completely and you get more than 30% of the exam essentially for free.**
 

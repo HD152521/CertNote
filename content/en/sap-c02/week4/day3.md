@@ -1,6 +1,6 @@
 # Day 3 - Snow Family and Large-Scale Data Transfer: The Moment Physics Beats the Internet
 
-In 1988, computer scientist Andrew Tanenbaum left us with a famous quote: "Never underestimate the bandwidth of a station wagon full of magnetic tape driving down the highway." Thirty years later, this principle remains valid. Transferring 1PB over a 100Mbps internet connection takes approximately 926 days (2.5 years). Distributing it across 12.5 AWS Snowball Edge devices and sending via FedEx takes 2 weeks. A clear threshold exists where physical data movement overwhelms the internet, and Snow Family is the solution beyond that point. Today we cover Snow Family equipment characteristics, internal security architecture, selection criteria versus DataSync and Storage Gateway, and edge computing applications at SAP-C02 depth.
+In 1988, computer scientist Andrew Tanenbaum left us with a famous quote: "Never underestimate the bandwidth of a station wagon full of magnetic tape driving down the highway." Thirty years later, this principle remains valid. Transferring 1PB over a 100Mbps internet connection takes approximately 926 days (2.5 years). Distributing it across 12.5 AWS Snowball Edge devices and sending via FedEx takes 2 weeks. A clear threshold exists where physical data movement overwhelms the internet, and Snow Family is the solution beyond that point. Today we cover Snow Family equipment characteristics, internal security architecture, selection criteria versus DataSync and Storage Gateway, and edge computing applications at SAP-C03 depth.
 
 ## Snow Family Background: Limits of Network Bandwidth
 
@@ -85,7 +85,7 @@ Snowball Edge's true differentiator is running EC2 and Lambda directly on the de
 
 ## Data Transfer Method Selection Guide
 
-The decision tree for the most common SAP-C02 problem: "Which data transfer method should we use?"
+The decision tree for the most common SAP-C03 problem: "Which data transfer method should we use?"
 
 ```
 Is it database migration?
@@ -208,7 +208,7 @@ aws datasync create-task \
   --options '{"VerifyMode":"ONLY_FILES_TRANSFERRED","TransferMode":"CHANGED"}'
 ```
 
-Snow Family and DataSync are complementary, not competitive services. The most common pattern uses Snow for large-scale initial migration and DataSync for subsequent ongoing incremental synchronization. The judgment criteria for this combination in SAP-C02 are three: bandwidth size, data size, and transfer one-time vs. repetitive.
+Snow Family and DataSync are complementary, not competitive services. The most common pattern uses Snow for large-scale initial migration and DataSync for subsequent ongoing incremental synchronization. The judgment criteria for this combination in SAP-C03 are three: bandwidth size, data size, and transfer one-time vs. repetitive.
 
 ---
 

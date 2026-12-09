@@ -2,7 +2,7 @@
 
 The history of defining infrastructure as code is long. First came shell scripts configuring servers, then Chef/Puppet-like configuration management tools bringing "declare desired state and we'll converge to it," and AWS solidified it with CloudFormation — "bundle entire cloud resources in declarative templates." But YAML/JSON templates have one fundamental limit: they're data, not code. No loops, conditionals, type checking, function abstraction. Anyone who's hand-copied 1,000-line CloudFormation templates yearns "if only this were code." AWS CDK (Cloud Development Kit) is exactly that answer — write infrastructure in real programming languages, with output as CloudFormation.
 
-CDK itself isn't deeply tested in DVA-C02 (synth creates CloudFormation, bootstrap once per account/region). But the surrounding "how to assemble serverless architecture" is the real exam weight — why Lambda directly calling Lambda is wrong, when SQS vs SNS vs EventBridge split, why idempotency matters. This article explores: how far up the abstraction ladder IaC has climbed, how CDK synthesizes code to CloudFormation, and what distributed systems theory underpins good serverless architecture.
+CDK itself isn't deeply tested in DVA-C03 (synth creates CloudFormation, bootstrap once per account/region). But the surrounding "how to assemble serverless architecture" is the real exam weight — why Lambda directly calling Lambda is wrong, when SQS vs SNS vs EventBridge split, why idempotency matters. This article explores: how far up the abstraction ladder IaC has climbed, how CDK synthesizes code to CloudFormation, and what distributed systems theory underpins good serverless architecture.
 
 ## IaC's Abstraction Ladder: Shell Scripts to CDK
 

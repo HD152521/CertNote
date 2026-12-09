@@ -1,6 +1,6 @@
 # Day 5 - Week 8 종합 — 서버리스·이벤트 아키텍처 시나리오 12선
 
-Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하는지를 깊이 봤다. Lambda(콜드 스타트·동시성·VPC ENI), Step Functions(상태 머신·Saga·Distributed Map), EventBridge(Bus·Pipes·Scheduler), AppSync(GraphQL + Subscription), SQS/SNS/Kinesis/MSK(메시징·스트리밍) — 여섯 도메인은 각자 독립적으로 보이지만, 실제 production에서는 거의 항상 두세 개가 함께 쓰인다. SAP-C02 시험이 노리는 것도 정확히 이 부분이다. "Lambda만 알아도 안 되고", "Step Functions만 알아도 안 되고", 시나리오의 키워드를 보고 어느 도구의 조합이 가장 적합한지 판단하는 능력이 필요하다.
+Week 8은 서버리스와 이벤트 기반 아키텍처가 어떻게 협력하는지를 깊이 봤다. Lambda(콜드 스타트·동시성·VPC ENI), Step Functions(상태 머신·Saga·Distributed Map), EventBridge(Bus·Pipes·Scheduler), AppSync(GraphQL + Subscription), SQS/SNS/Kinesis/MSK(메시징·스트리밍) — 여섯 도메인은 각자 독립적으로 보이지만, 실제 production에서는 거의 항상 두세 개가 함께 쓰인다. SAP-C03 시험이 노리는 것도 정확히 이 부분이다. "Lambda만 알아도 안 되고", "Step Functions만 알아도 안 되고", 시나리오의 키워드를 보고 어느 도구의 조합이 가장 적합한지 판단하는 능력이 필요하다.
 
 오늘은 week 8 전체를 종합 시나리오 12문항으로 정리한다. 각 문항은 단일 도구가 아니라 복합 패턴을 묻고, 해설에서 왜 그 답이 맞고 왜 다른 보기가 틀린지를 SAP 시험의 결정 기준으로 풀어낸다. 시험 직전에 이 시나리오들을 다시 읽으면 도메인 전체의 결정 트리가 머릿속에 다시 그려진다.
 

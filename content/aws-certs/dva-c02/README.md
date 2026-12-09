@@ -1,4 +1,4 @@
-# 🏆 AWS Certified Developer - Associate (DVA-C02) 3개월 학습 커리큘럼
+# 🏆 AWS Certified Developer - Associate (DVA-C03) 3개월 학습 커리큘럼
 
 > **목표**: AWS Certified Developer - Associate 자격증 취득  
 > **시작일**: 2026년 5월 17일 (일요일)  
@@ -11,7 +11,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 시험 코드 | DVA-C02 |
+| 시험 코드 | DVA-C03 |
 | 시험 시간 | 130분 |
 | 문제 수 | 65문제 |
 | 합격 점수 | 720점 (1000점 만점) |
@@ -21,10 +21,10 @@
 
 | 도메인 | 내용 | 비중 |
 |--------|------|------|
-| 도메인 1 | 개발 (Development) | 32% |
+| 도메인 1 | 개발 (Development) | 30% |
 | 도메인 2 | 보안 (Security) | 26% |
-| 도메인 3 | 배포 (Deployment) | 24% |
-| 도메인 4 | 문제해결 및 최적화 (Troubleshooting) | 18% |
+| 도메인 3 | 테스트 및 배포 (Testing and Deployment) | 22% |
+| 도메인 4 | 문제해결 및 최적화 (Troubleshooting) | 22% |
 
 ---
 

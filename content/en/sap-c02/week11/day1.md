@@ -2,7 +2,7 @@
 
 There is a contradiction that engineers designing encryption for the first time hit right away. "To encrypt data I need a key, but where do I keep that key safely?" Leaving the key next to the data in plaintext defeats the point of encryption, and having a person memorize and type the key every time is impractical. This "key that protects the key" problem (the key management problem) has been a decades-old puzzle in cryptography, and the cloud solves it with a structure of a **hardware-based root key + envelope encryption**. AWS KMS (Key Management Service) is the service that provides exactly this structure as a managed offering.
 
-On the SAP-C02 exam, KMS appears as architectural decisions: "which key type should I choose," "what happens when Key Policy and IAM permissions conflict," "how do I design Cross-Account and Cross-Region decryption," and "what do I use if compliance requires FIPS 140-2 Level 3." Today we take KMS's internal workings apart down to the math of envelope encryption, and sort out the subtle traps of the permission model and the DR design of multi-Region keys.
+On the SAP-C03 exam, KMS appears as architectural decisions: "which key type should I choose," "what happens when Key Policy and IAM permissions conflict," "how do I design Cross-Account and Cross-Region decryption," and "what do I use if compliance requires FIPS 140-2 Level 3." Today we take KMS's internal workings apart down to the math of envelope encryption, and sort out the subtle traps of the permission model and the DR design of multi-Region keys.
 
 ## Envelope Encryption - Why KMS Doesn't Encrypt Data Directly
 

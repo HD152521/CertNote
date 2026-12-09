@@ -181,14 +181,14 @@ Is cold start a problem?
 **Trap 10**: Asynchronous retries are 2, at 1-minute/2-minute intervals.
 → Not infinite.
 
-## Mapping DVA-C02 Exam Domains to Lambda
+## Mapping DVA-C03 Exam Domains to Lambda
 
 | Domain | Lambda-related keywords |
 |--------|-------------------|
-| Development (32%) | runtimes, handler, event structure, context object, layers |
+| Development (30%) | runtimes, handler, event structure, context object, layers |
 | Security (26%) | Execution Role, Function Policy, VPC, IMDSv2, environment variable encryption |
-| Deployment (24%) | versions, aliases, CodeDeploy, SnapStart, SAM, CloudFormation |
-| Troubleshooting (18%) | CloudWatch metrics, X-Ray tracing, cold-start diagnosis |
+| Testing and Deployment (22%) | versions, aliases, CodeDeploy, SnapStart, SAM, CloudFormation |
+| Troubleshooting (22%) | CloudWatch metrics, X-Ray tracing, cold-start diagnosis |
 
 ---
 

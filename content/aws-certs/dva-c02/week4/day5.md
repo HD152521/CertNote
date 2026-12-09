@@ -1,6 +1,6 @@
 # Day 5 - Week 4 복습: API Gateway 종합 시나리오로 실전 감각 다지기
 
-Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST API, HTTP API, WebSocket API라는 세 가지 독립적인 제품군이 서로 다른 패러다임을 구현하며, 각각 다른 인증 방식, 통합 유형, 성능 특성을 가진다. 이번 복습에서는 개별 개념의 재확인보다 **경계 케이스와 선택 판단**에 집중한다. DVA-C02는 "어떤 서비스를 쓸까"보다 "왜 이 설정이 틀렸는가", "이 오류가 발생하는 근본 원인은 무엇인가"를 묻는다. 아래 시나리오 문제들은 실제 시험에서 출제되는 방식과 같은 복합 조건 형태로 구성했다.
+Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST API, HTTP API, WebSocket API라는 세 가지 독립적인 제품군이 서로 다른 패러다임을 구현하며, 각각 다른 인증 방식, 통합 유형, 성능 특성을 가진다. 이번 복습에서는 개별 개념의 재확인보다 **경계 케이스와 선택 판단**에 집중한다. DVA-C03은 "어떤 서비스를 쓸까"보다 "왜 이 설정이 틀렸는가", "이 오류가 발생하는 근본 원인은 무엇인가"를 묻는다. 아래 시나리오 문제들은 실제 시험에서 출제되는 방식과 같은 복합 조건 형태로 구성했다.
 
 ---
 
@@ -107,14 +107,14 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 
 ---
 
-## DVA-C02 도메인 매핑
+## DVA-C03 도메인 매핑
 
 | 도메인 | 관련 Week 4 주제 | 비중 |
 |--------|----------------|------|
-| **Domain 1: Development with AWS Services** | Lambda Proxy 통합, VTL, DynamoDB 직접 통합 | 32% |
+| **Domain 1: Development with AWS Services** | Lambda Proxy 통합, VTL, DynamoDB 직접 통합 | 30% |
 | **Domain 2: Security** | SigV4, Lambda Authorizer, Cognito Authorizer, Resource Policy, WAF, mTLS | 26% |
-| **Domain 3: Deployment** | 스테이지, 카나리 배포, SAM 통합, Stage Variables | 24% |
-| **Domain 4: Troubleshooting** | Latency vs IntegrationLatency, 429/504/502 오류 원인, Authorizer 캐시 | 18% |
+| **Domain 3: Testing and Deployment** | 스테이지, 카나리 배포, SAM 통합, Stage Variables | 22% |
+| **Domain 4: Troubleshooting** | Latency vs IntegrationLatency, 429/504/502 오류 원인, Authorizer 캐시 | 22% |
 
 ---
 

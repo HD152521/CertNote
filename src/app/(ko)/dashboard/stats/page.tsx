@@ -12,6 +12,7 @@ import type { Language } from '@/lib/i18n-client';
 import { pick } from '@/lib/strings/dict';
 import { statsStrings } from '@/lib/strings/dashboard';
 import { fmt } from '@/lib/strings/study';
+import { certLabel } from '@/lib/certLabel';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,7 +108,7 @@ export default async function DashboardStatsPage() {
                       </span>
                       <span className="min-w-0 flex-1 truncate">{r.prompt}</span>
                       <span className="hidden shrink-0 font-mono text-[11px] text-fg-muted sm:inline">
-                        {r.week > 0 ? `${r.slug.toUpperCase()} W${r.week}D${r.day}` : s.mockExam}
+                        {r.week > 0 ? `${certLabel(r.slug).toUpperCase()} W${r.week}D${r.day}` : s.mockExam}
                       </span>
                       <span className="w-16 shrink-0 text-right text-xs text-fg-muted">{relTime(r.attemptedAt, s)}</span>
                     </Link>

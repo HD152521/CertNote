@@ -1,6 +1,6 @@
 # Day 4 - PrivateLink and VPC Endpoint: Service-Oriented Networking
 
-In traditional networks, two systems communicating requires IP routing. Routes must exist in routing tables, CIDRs can't overlap, and firewall rules must allow it. AWS PrivateLink fundamentally changes this paradigm. Instead of IP routing, communicate via **service names**; overlapping CIDRs work fine; and since it's unidirectional, the service consumer never sees the service producer's internal network structure. Today we'll cover PrivateLink's operating principles from the start through Gateway/Interface/GWLB Endpoint differences, DNS resolution mechanisms, and security appliance chaining patterns—all to SAP-C02 depth.
+In traditional networks, two systems communicating requires IP routing. Routes must exist in routing tables, CIDRs can't overlap, and firewall rules must allow it. AWS PrivateLink fundamentally changes this paradigm. Instead of IP routing, communicate via **service names**; overlapping CIDRs work fine; and since it's unidirectional, the service consumer never sees the service producer's internal network structure. Today we'll cover PrivateLink's operating principles from the start through Gateway/Interface/GWLB Endpoint differences, DNS resolution mechanisms, and security appliance chaining patterns—all to SAP-C03 depth.
 
 ## PrivateLink's Design Philosophy: Service-Oriented Networking
 
@@ -271,7 +271,7 @@ Security Group applies to Interface Endpoint's ENI. For EC2 instances to access 
 
 > ⚠️ **Pitfall**: Not specifying Security Group when creating Interface Endpoint automatically attaches **VPC default Security Group**. Default SG allows all traffic within same SG, so if default SG applies to all EC2s, Endpoint access becomes overly permissive. Always create explicit Security Group and configure to allow only necessary source on port 443.
 
-PrivateLink is core pattern across AWS service access, internal service sharing, third-party SaaS integration, and security appliance chaining. On SAP-C02, keywords "CIDR overlap," "unidirectional service exposure," "SaaS access without internet" indicate PrivateLink is the answer.
+PrivateLink is core pattern across AWS service access, internal service sharing, third-party SaaS integration, and security appliance chaining. On SAP-C03, keywords "CIDR overlap," "unidirectional service exposure," "SaaS access without internet" indicate PrivateLink is the answer.
 
 ---
 

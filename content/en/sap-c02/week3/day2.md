@@ -1,6 +1,6 @@
 # Day 2 - Direct Connect Architecture and Redundancy: Physics of Dedicated Lines
 
-There are two main ways to connect an on-premises data center with AWS. VPN, which creates an encrypted tunnel over the internet, and Direct Connect, which establishes a physically dedicated circuit. While the concept is straightforward, properly designing Direct Connect in AWS requires deep understanding of BGP routing control, VIF type selection, redundancy topology, and failover mechanisms. SAP-C02 Direct Connect questions don't ask for simple feature recall but rather "which VIF, which redundancy, and which BGP manipulation is the correct answer for this scenario?" Today we'll cover the full stack—from DX physical layer to BGP priority manipulation.
+There are two main ways to connect an on-premises data center with AWS. VPN, which creates an encrypted tunnel over the internet, and Direct Connect, which establishes a physically dedicated circuit. While the concept is straightforward, properly designing Direct Connect in AWS requires deep understanding of BGP routing control, VIF type selection, redundancy topology, and failover mechanisms. SAP-C03 Direct Connect questions don't ask for simple feature recall but rather "which VIF, which redundancy, and which BGP manipulation is the correct answer for this scenario?" Today we'll cover the full stack—from DX physical layer to BGP priority manipulation.
 
 ## Direct Connect Physical Reality: What Is a Dedicated Line?
 
@@ -94,7 +94,7 @@ Understanding LAG's limitations is critical. LAG only works **within the same DX
 
 ## DX Redundancy Architecture: SLA and Cost Tradeoff
 
-AWS defines three levels of DX resilience. This design appears repeatedly in SAP-C02.
+AWS defines three levels of DX resilience. This design appears repeatedly in SAP-C03.
 
 ### Maximum Resiliency: 99.99% SLA
 
@@ -261,7 +261,7 @@ DX supports MTU 1500 (default) and jumbo frames. Jumbo frames are available only
 
 ## Summary
 
-Direct Connect is the most powerful and stable method for connecting AWS and on-premises, but its complexity is equally high. Decisions are needed at each layer: VIF type selection (Private/Public/Transit), redundancy level (Maximum/High/Development), BGP priority control (MED, AS Path Prepending, Local Preference), fast failover (BFD), and L2 encryption (MACsec). The essence of DX questions on SAP-C02 is identifying the scale and resilience requirements of the scenario to select the correct VIF and redundancy configuration. The next chapter will cover Site-to-Site VPN in depth—frequently used as DX backup or alternative.
+Direct Connect is the most powerful and stable method for connecting AWS and on-premises, but its complexity is equally high. Decisions are needed at each layer: VIF type selection (Private/Public/Transit), redundancy level (Maximum/High/Development), BGP priority control (MED, AS Path Prepending, Local Preference), fast failover (BFD), and L2 encryption (MACsec). The essence of DX questions on SAP-C03 is identifying the scale and resilience requirements of the scenario to select the correct VIF and redundancy configuration. The next chapter will cover Site-to-Site VPN in depth—frequently used as DX backup or alternative.
 
 ---
 

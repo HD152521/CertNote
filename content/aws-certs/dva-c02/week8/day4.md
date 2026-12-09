@@ -2,7 +2,7 @@
 
 스타트업이 AWS를 처음 도입할 때 흔히 볼 수 있는 풍경이 있다. 개발자 두 명, 코드는 Flask 또는 Express, "일단 띄우긴 해야 하는데 ALB는 뭐고 ASG는 뭐고 IAM Role은 또 뭐야". 이런 상황을 해결하기 위해 AWS는 2011년 1월 **Elastic Beanstalk**를 출시했다. "코드만 zip으로 올리면 EC2·ELB·ASG·CloudWatch까지 알아서 만들어주는 PaaS"라는 약속이었다.
 
-DVA-C02 시험에서 Beanstalk는 ECS, Lambda, App Runner와 함께 "**언제 어떤 컴퓨트를 선택할지**" 시나리오의 한 축으로 나온다. 특히 6가지 배포 전략의 차이, .ebextensions와 .platform의 구분, 그리고 RDS를 환경 안에 둘 때의 함정을 알아야 한다. 이번 글은 Beanstalk의 내부 구조 — 사실은 CloudFormation 위에 얹은 추상화 — 부터 시작해, 각 배포 전략이 실제로 어떻게 동작하는지를 정리한다.
+DVA-C03 시험에서 Beanstalk는 ECS, Lambda, App Runner와 함께 "**언제 어떤 컴퓨트를 선택할지**" 시나리오의 한 축으로 나온다. 특히 6가지 배포 전략의 차이, .ebextensions와 .platform의 구분, 그리고 RDS를 환경 안에 둘 때의 함정을 알아야 한다. 이번 글은 Beanstalk의 내부 구조 — 사실은 CloudFormation 위에 얹은 추상화 — 부터 시작해, 각 배포 전략이 실제로 어떻게 동작하는지를 정리한다.
 
 ## Beanstalk가 풀려는 문제: Heroku식 경험을 AWS 위에
 
@@ -279,7 +279,7 @@ Heroku와 Beanstalk의 가장 큰 차이는 **인프라 접근성**이다. Herok
 
 Beanstalk는 "AWS의 모든 인프라 복잡성을 한 명령어로 추상화"하려는 야심 찬 시도였다. 그 약속은 대체로 잘 지켜졌지만, 추상화의 균열을 메우는 .ebextensions/.platform이 결국 필요했고, RDS 같은 stateful 리소스의 라이프사이클 관리는 여전히 사용자 책임이다.
 
-DVA-C02 시험 대비로는 6가지 배포 전략의 trade-off, Web vs Worker 환경의 차이, 그리고 "환경 안에 RDS를 두면 안 된다"는 함정을 정확히 알아 두어야 한다.
+DVA-C03 시험 대비로는 6가지 배포 전략의 trade-off, Web vs Worker 환경의 차이, 그리고 "환경 안에 RDS를 두면 안 된다"는 함정을 정확히 알아 두어야 한다.
 
 다음 글에서는 이번 주의 마지막 — **CloudFormation의 내부 동작과 SAM/CDK** — 을 본다.
 

@@ -2,7 +2,7 @@
 
 Week 3는 AWS 고급 네트워킹의 전 스펙트럼을 다뤘다. VPC 간 연결(Peering, TGW, Cloud WAN), 온프레미스 연결(Direct Connect, Site-to-Site VPN, Client VPN), 서비스 단위 사설 접근(PrivateLink, Gateway Endpoint)이라는 세 축이 어떻게 서로 보완하고 대체하는지 이해하는 것이 이번 주의 핵심이었다. 개별 서비스를 다시 암기하는 것이 아니라, "이 시나리오에서 왜 이 서비스가 정답이고 다른 것들은 왜 안 되는가"를 즉각적으로 판단하는 능력을 다지는 것이 오늘의 목표다.
 
-SAP-C02 시험에서 네트워킹 도메인 문제는 키워드 하나가 정답을 통째로 바꾼다. "CIDR 겹침"이 나오면 Peering과 TGW는 즉시 탈락이다. "단방향 서비스 노출"이 나오면 PrivateLink가 강력한 후보가 된다. "1초 이내 페일오버"가 나오면 BFD(Bidirectional Forwarding Detection)를 떠올려야 한다. "회선 자체 암호화"가 나오면 MACsec이 답이다. 오늘은 이 키워드-정답 매핑을 씹어 삼키는 날이다.
+SAP-C03 시험에서 네트워킹 도메인 문제는 키워드 하나가 정답을 통째로 바꾼다. "CIDR 겹침"이 나오면 Peering과 TGW는 즉시 탈락이다. "단방향 서비스 노출"이 나오면 PrivateLink가 강력한 후보가 된다. "1초 이내 페일오버"가 나오면 BFD(Bidirectional Forwarding Detection)를 떠올려야 한다. "회선 자체 암호화"가 나오면 MACsec이 답이다. 오늘은 이 키워드-정답 매핑을 씹어 삼키는 날이다.
 
 ---
 
@@ -54,7 +54,7 @@ VPC 간 연결이 필요한가?
 | PrivateLink | 단방향 | 허용 | N/A | Cross-Region 지원(2024) | ENI $0.01/hr + $0.01/GB |
 | Gateway Endpoint | 단방향(VPC→서비스) | N/A | 불가(VPC 내부만) | 불가 | 무료 |
 
-VPC Peering이 "무료"라는 표현은 Peering 연결 자체에 요금이 없다는 의미다. 실제로는 **AZ 간 데이터 전송 요금($0.01/GB)**이 발생한다. 같은 AZ 내 Peering 통신은 무료지만 AZ를 넘으면 요금이 붙는다. TGW는 처리 비용($0.02/GB) 외에 Attachment 시간당 요금($0.05/시간)도 붙는다. 10개 VPC를 Full Mesh Peering으로 연결하면 45개 Peering이 필요하지만 연결 자체 비용은 없다. TGW로 전환하면 Attachment 10개($0.50/hr)와 처리량 요금이 추가된다. 대신 운영 부담이 45개→1개로 줄어든다. SAP-C02에서 "비용 최소화 + VPC 소수 + 단순 연결"이면 Peering, "운영 부담 최소 + VPC 다수"이면 TGW가 정답 방향이다.
+VPC Peering이 "무료"라는 표현은 Peering 연결 자체에 요금이 없다는 의미다. 실제로는 **AZ 간 데이터 전송 요금($0.01/GB)**이 발생한다. 같은 AZ 내 Peering 통신은 무료지만 AZ를 넘으면 요금이 붙는다. TGW는 처리 비용($0.02/GB) 외에 Attachment 시간당 요금($0.05/시간)도 붙는다. 10개 VPC를 Full Mesh Peering으로 연결하면 45개 Peering이 필요하지만 연결 자체 비용은 없다. TGW로 전환하면 Attachment 10개($0.50/hr)와 처리량 요금이 추가된다. 대신 운영 부담이 45개→1개로 줄어든다. SAP-C03에서 "비용 최소화 + VPC 소수 + 단순 연결"이면 Peering, "운영 부담 최소 + VPC 다수"이면 TGW가 정답 방향이다.
 
 ---
 
@@ -174,7 +174,7 @@ Gateway Endpoint는 **온프레미스(DX/VPN)에서 사용할 수 없다**. Gate
 
 ---
 
-## SAP-C02 시나리오 분해 방법론
+## SAP-C03 시나리오 분해 방법론
 
 5단계 분석으로 네트워킹 문제를 빠르게 해독한다.
 
@@ -194,7 +194,7 @@ Gateway Endpoint는 **온프레미스(DX/VPN)에서 사용할 수 없다**. Gate
    - "운영 최소화 + 글로벌" → Cloud WAN
 ```
 
-> 🎯 **시험 전략**: SAP-C02 네트워킹 문제는 보통 2-3가지 정답 후보가 있고 제약 조건 1-2개가 정답을 하나로 좁힌다. "DX + VPN 동시 운영 + AWS→온프레미스 DX 우선"이 나오면 AS Path Prepending이 키워드다. "DX + 1초 이내 페일오버"가 나오면 BFD가 키워드다. "50개 VPC + 중앙 API 접근 + CIDR 겹침 가능성"이 나오면 PrivateLink Endpoint Service가 키워드다. 이 패턴 매핑을 반복 연습하면 시험장에서 읽는 시간이 줄고 판단이 빨라진다.
+> 🎯 **시험 전략**: SAP-C03 네트워킹 문제는 보통 2-3가지 정답 후보가 있고 제약 조건 1-2개가 정답을 하나로 좁힌다. "DX + VPN 동시 운영 + AWS→온프레미스 DX 우선"이 나오면 AS Path Prepending이 키워드다. "DX + 1초 이내 페일오버"가 나오면 BFD가 키워드다. "50개 VPC + 중앙 API 접근 + CIDR 겹침 가능성"이 나오면 PrivateLink Endpoint Service가 키워드다. 이 패턴 매핑을 반복 연습하면 시험장에서 읽는 시간이 줄고 판단이 빨라진다.
 
 ---
 

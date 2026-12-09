@@ -2,7 +2,7 @@
 
 There are two ways production infrastructure collapses. One is an operator accidentally clicking something wrong on the console (Operational Excellence failure), and the other is an attacker exploiting weak credentials, open ports, or excessive permissions (Security failure). Interestingly, both pillars share essentially the same philosophical solution: **Replace manual human intervention with code and automation, and make all actions traceable.** When you replace operations with code, human error disappears. When you replace security with code, consistency and auditability emerge.
 
-In SAP-C02, Operational Excellence and Security are relentlessly tested with keywords like "minimize operational burden," "people access without SSH," "auto-rotate password every 30 days," "who called the API?" Today we dive deep into the historical roots of GitOps, the precise boundaries of the Shared Responsibility Model, the internal differences of three traceability types (CloudTrail, Config, Logs), and multi-account security delegation.
+In SAP-C03, Operational Excellence and Security are relentlessly tested with keywords like "minimize operational burden," "people access without SSH," "auto-rotate password every 30 days," "who called the API?" Today we dive deep into the historical roots of GitOps, the precise boundaries of the Shared Responsibility Model, the internal differences of three traceability types (CloudTrail, Config, Logs), and multi-account security delegation.
 
 ## Operational Excellence — What It Means to Make Operations Code
 

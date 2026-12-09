@@ -1,6 +1,6 @@
 # Day 1 - Domain 1 Review: Designing for Organizational Complexity (26%): The History of Multi-Account Governance, Routing Theory, Hybrid Encryption, and the CS Principles of Isolation Boundaries
 
-SAP-C02 Domain 1, "Design Solutions for Organizational Complexity," is the first domain at a 26% weighting (the largest weighting is Domain 2, Design for New Solutions, at 29%). The essence of the Pro exam is the ability to move beyond the SAA level of "1 account + 1 VPC + 1 Region" and solve scenarios that assume a real enterprise environment of **dozens to hundreds of accounts + dozens of VPCs + multiple Regions + on-premises integration**.
+SAP-C02 Domain 1, "Design Solutions for Organizational Complexity," is the first domain at a 26% weighting (the largest weighting is Domain 2, Design for New Solutions, at 29%). The essence of the Pro exam is the ability to move beyond the SAA level of "1 account + 1 VPC + 1 Region" and solve scenarios that assume a real enterprise environment of **dozens to hundreds of accounts + dozens of VPCs + multiple Regions + on-premises integration**. The domain split and weights in this note follow SAP-C02; SAP-C03 reorganized them into five domains.
 
 Today we organize all of Domain 1 into four areas (governance, networking, integrated security, and hybrid), while breaking down each tool's **historical background, internal behavior, CS theory, and real incident cases** in depth. If you go beyond simple keyword mapping and understand "why the structure ended up this way," variant scenarios become solvable too.
 

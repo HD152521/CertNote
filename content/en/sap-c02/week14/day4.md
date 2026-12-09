@@ -2,7 +2,7 @@
 
 Database DR has a different grain from DR at every other layer. If a web server dies, you simply bring it back up, but **once data is lost, it is gone forever**. That is why the replication method at the data layer is the most fundamental design decision determining a system's RPO, and the physical and theoretical limits of the speed of light and distributed consensus apply here in full. AWS tackled this problem along three branches, RDS, Aurora, and DynamoDB, and the trade-off each one chose is the heart of the exam.
 
-On SAP-C02, this area is not simple memorization ("Aurora Global supports up to 10 secondary Regions") but asks **whether each option chose synchronous or asynchronous replication, and therefore how RPO, RTO, consistency, and writable Regions split apart**. Today we break down, at the level of internal behavior, the synchronous replication inside RDS Multi-AZ, Aurora's innovative storage-separation architecture, and even the Active-Active conflict resolution of DynamoDB Global Tables.
+On SAP-C03, this area is not simple memorization ("Aurora Global supports up to 10 secondary Regions") but asks **whether each option chose synchronous or asynchronous replication, and therefore how RPO, RTO, consistency, and writable Regions split apart**. Today we break down, at the level of internal behavior, the synchronous replication inside RDS Multi-AZ, Aurora's innovative storage-separation architecture, and even the Active-Active conflict resolution of DynamoDB Global Tables.
 
 ## Synchronous vs. Asynchronous: The Fundamental Axis That Splits RPO
 

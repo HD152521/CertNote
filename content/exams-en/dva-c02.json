@@ -1,7 +1,7 @@
 [
  {
   "number": 1,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A company's CI pipeline pushes a container image to Amazon ECR on every commit. A single repository in one account holds images for twenty services, and tens of thousands of untagged images and old development images have accumulated, increasing storage costs every month. Development tags start with dev-. Release-tagged images that start with v must not be deleted because of audits. Only two infrastructure engineers are on the team, and they do not want to maintain a separate cleanup script. The cleanup rule should be applied once to the entire repository regardless of service, and deleted images do not need to be recoverable. Currently, cleanup is done manually and occasionally by using a crontab on the CI server. Which cleanup method has the LEAST operational overhead?",
   "choices": [
    {
@@ -25,7 +25,7 @@
  },
  {
   "number": 2,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A company deploys a web application by using an AWS CodeDeploy in-place deployment to an Amazon EC2 Auto Scaling group (12 instances) behind an Application Load Balancer. Deployments happen several times a day, including during business hours, and no staff are on call overnight. After the new version is installed, the deployment must check that the /health endpoint returns 200. If the check fails, the deployment must roll back to the last successful version without human intervention. The health check must be at the application level, not a port response, and the company wants to keep the existing deployment group configuration. Currently, deployments proceed one instance at a time and take less than 15 minutes. Changing the entire deployment process to a new tool is difficult given the schedule. Which configuration meets these requirements MOST appropriately?",
   "choices": [
    {
@@ -149,7 +149,7 @@
  },
  {
   "number": 7,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "At a company, the network team manages a VPC stack with AWS CloudFormation, and several application teams must each reference the subnet IDs of that VPC from their own stacks. All stacks are in the same account and Region and have different lifecycles. The subnet IDs rarely change after deployment, but each team has a different deployment schedule, so a change to one stack must not have to wait for the deployment of another stack. Stack changes happen a few times a month and are deployed automatically in a CI pipeline, and the teams do not want to operate any additional services. The subnet IDs in the VPC stack will be shared between stacks going forward. Which method avoids hardcoding the subnet IDs in templates and has the LEAST operational overhead?",
   "choices": [
    {
@@ -173,7 +173,7 @@
  },
  {
   "number": 8,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "An AWS CloudFormation stack includes an Amazon EBS volume (AWS::EC2::Volume) that holds data. This volume is managed only by this stack and is not referenced by other stacks, and stack deletion permissions are open to many operators. Recently, a stack in a development environment was deleted by operator mistake, so the data at the time of deletion must be recoverable. However, to reduce costs, the company does not want to keep the volume itself indefinitely, and normal stack deletion must not be blocked. The volume totals 500 GiB, the recovery requirement is for the data as of just before the stack deletion, and a recovery time of up to several hours is acceptable. Snapshot storage costs are much lower than the cost of keeping the volume. Which method requires the FEWEST changes?",
   "choices": [
    {
@@ -365,7 +365,7 @@
  },
  {
   "number": 16,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "The buildspec of an AWS CodeBuild project builds an image with docker build and then pushes it to Amazon ECR. The project uses a Linux container environment, the source is in AWS CodeCommit, and the ECR repository has already been created in the same account and Region. The build currently fails with an error that it cannot connect to the Docker daemon, and it is expected that even after this error is fixed, a permission error will occur in the later push step. The team wants to fix only the CodeBuild settings without moving the build environment to a new service. Under security policy, the build environment image is the AWS managed Ubuntu standard image as is, and the ECR login is handled in the pre_build phase of the buildspec. Which TWO actions are needed to resolve the problem? (Select TWO.)",
   "choices": [
    {
@@ -561,7 +561,7 @@
  },
  {
   "number": 24,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A payment service runs as an Amazon ECS service on Fargate (desired task count of 4) and is connected to Application Load Balancer health checks. Deployments are done several times a day as rolling updates, and no one is on standby at night. The number of healthy tasks must not drop during a deployment, and if new tasks repeatedly fail to start, the service must return to the last healthy deployment without human intervention. A large change such as switching the deployment method to AWS CodeDeploy is difficult this quarter. The ECS service already uses the rolling update deployment controller, and task definition updates are made automatically in the CI pipeline. The cluster has sufficient Fargate capacity quota. Which configuration meets the requirements MOST appropriately?",
   "choices": [
    {
@@ -633,7 +633,7 @@
  },
  {
   "number": 27,
-  "domain": "Development with AWS Services",
+  "domain": "Troubleshooting and Optimization",
   "prompt": "A Python AWS Lambda function in a news app backend is seeing both cost and response time rise as traffic grows. A performance review revealed a bottleneck: the function creates a new boto3 DynamoDB client inside the handler on every invocation. Of the 120 ms average run time, about 60 ms is spent creating the client and establishing the connection. The function is invoked dozens of times per second, and the cold start rate is low. Given the schedule, the development team allows only a fix of one or two lines and no structural changes. The function runs outside a VPC, there are no problems with IAM permissions or the runtime version, and the same function creates a few other AWS clients as well. Which method reduces run time MOST effectively with minimal code changes?",
   "choices": [
    {
@@ -761,7 +761,7 @@
  },
  {
   "number": 32,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A team created an AWS CodeDeploy deployment group for a new Amazon EC2 Auto Scaling group and deployed for the first time, but the deployment does not progress on the instances. The logs show that the agent cannot be found and an access denied error for the Amazon S3 revision. The service role and deployment group settings are correct. The instances run Amazon Linux, go out to the internet through NAT in a private subnet, and the revision is stored in an S3 bucket in the same account. The problem must be resolved without creating a new instance AMI. The deployment group identifies instances by Auto Scaling group name, and the instances already have the SSM Agent installed, so commands can be run through AWS Systems Manager if needed. Which TWO actions are needed to resolve the problem? (Select TWO.)",
   "choices": [
    {
@@ -861,7 +861,7 @@
  },
  {
   "number": 36,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A SAM template contains 20 AWS Lambda functions, and all of them include the same internal utility library of about 8 MB in each deployment package. The library is modified three or four times a month, and each time the 20 packages must be rebuilt and deployed, so the pipeline runs frequently and the burden is large. All functions use the same Python runtime and are in one account and one Region, and library loading must not increase cold start time. Both the total size and the per-function size of the deployment packages are within limits, so size limits are not a problem. The team builds and deploys with the SAM CLI and is familiar with using layers. Which is the MOST appropriate way to reduce duplication and simplify library updates?",
   "choices": [
    {
@@ -1037,7 +1037,7 @@
  },
  {
   "number": 43,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A SaaS company's AWS CodePipeline has source, build, staging deployment, and production deployment stages. A release manager must approve immediately before the production deployment, and the approval request must be delivered by email. The approver is a single release manager who can use the AWS Management Console, and the approval history must remain in the pipeline execution record. The team does not want to introduce a separate approval tool or write code. Staging deployment results are verified by automated tests, and the approver usually responds in the console within a few hours of receiving the email. The pipeline runs once or twice a day. Which implementation has the LEAST operational overhead?",
   "choices": [
    {
@@ -1085,7 +1085,7 @@
  },
  {
   "number": 45,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "An AWS CodeBuild build needs a private npm registry token. It is currently put in plaintext in the project environment variables, so the value is visible in the console and in the build settings, and it was flagged in a security audit. Builds run dozens of times a day, the token is rotated once a month, and rotation is managed in AWS Secrets Manager. The team does not want to modify the build project settings every time the token changes. The CodeBuild project runs outside a VPC, and its service role is dedicated to this project. The secret is in the same account and Region and is encrypted with the default key. Which is the safest method that requires few changes?",
   "choices": [
    {
@@ -1133,7 +1133,7 @@
  },
  {
   "number": 47,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A team has run an AWS Elastic Beanstalk environment with an Amazon RDS database included in the environment, created in the console. It now wants to create a new environment with a new platform version and switch over by swapping CNAMEs (blue/green), and it plans to terminate the old environment after the switch. The database is MySQL, write traffic occurs continuously, and the existing data must be preserved during the switch. The team wants to minimize downtime. The current environment is in a single Region, and the new environment will be created in the same VPC subnets. The application reads the database endpoint as an environment property. What is the SAFEST approach?",
   "choices": [
    {
@@ -1185,7 +1185,7 @@
  },
  {
   "number": 49,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "An AWS CodeDeploy in-place deployment is run on 10 Amazon EC2 instances in an Auto Scaling group. The instances are attached to an Application Load Balancer target group, and the normal traffic can be handled by even five instances. The default OneAtATime configuration is too slow, and AllAtOnce cannot be used because of the risk of a total outage. During a deployment, at least half of the instances must handle traffic normally, and the company wants to avoid the cost of adding instances during a deployment. The deployment group automatically deregisters instances from the target group and reattaches them after the deployment, and the deployment script takes an average of 2 minutes per instance. Which deployment configuration is MOST appropriate?",
   "choices": [
    {
@@ -1233,7 +1233,7 @@
  },
  {
   "number": 51,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "Someone appears to have manually changed the inbound rules of a security group created by AWS CloudFormation in the console during operation. The stack is production, and the change history remains in AWS CloudTrail, but the audit team wants a report that shows, at the property level and at a glance, the difference between the template and the current state. The check must not modify resources or update the stack, and the stack has dozens of resources of the same type. The audit team needs a result that compares the property values defined in the template with the actual property values side by side, and does not care when the last healthy state was. Which is the MOST appropriate method?",
   "choices": [
    {
@@ -1257,7 +1257,7 @@
  },
  {
   "number": 52,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "An AWS Elastic Beanstalk environment runs 12 instances and is deployed to even during business hours. Average traffic is constant throughout the day, and the instance type and count do not change because of deployments. Total processing capacity must not decrease during a deployment, but the cost of launching 12 entirely new instances is a burden. Updating the existing instances in place is acceptable. During a deployment, a batch must not receive traffic until the health check of the new version is complete, and deployments happen three or four times a day. The environment has a load-balanced configuration. Which deployment policy that meets the requirements is the MOST cost-effective?",
   "choices": [
    {
@@ -1281,7 +1281,7 @@
  },
  {
   "number": 53,
-  "domain": "Development with AWS Services",
+  "domain": "Troubleshooting and Optimization",
   "prompt": "In a customer data migration job, an AWS Lambda function reads a CSV file from Amazon S3 and loads it into a provisioned-mode Amazon DynamoDB table by using BatchWriteItem (25 items at a time). All calls end with HTTP 200, but after the load finishes, about 3% of the items are missing from the table. During the load, there are periods when write capacity is intermittently exceeded, and the load is not a one-time job but repeats every week. The company does not want to increase write capacity because of budget. A single CSV file contains hundreds of thousands of items, and the average item size is about 1 KB. The code currently does not check the BatchWriteItem response. Which is the MOST appropriate way to eliminate the missing items?",
   "choices": [
    {
@@ -1353,7 +1353,7 @@
  },
  {
   "number": 56,
-  "domain": "Deployment",
+  "domain": "Testing and Deployment",
   "prompt": "A developer is deploying an AWS CDK app for the first time to the ap-northeast-2 Region of a newly created account. The app includes AWS Lambda code assets and a container image. cdk deploy succeeds up to synthesizing the AWS CloudFormation template but stops at the asset upload step with an error saying that this environment requires bootstrapping. The team often creates and uses new accounts and Regions, so it wants a repeatable method and wants to avoid creating resources manually. The CDK app and account credentials are properly configured on the developer's PC, and another CDK app is already deployed in us-east-1 of the same account. Which action is MOST appropriate to resolve this error?",
   "choices": [
    {
@@ -1377,7 +1377,7 @@
  },
  {
   "number": 57,
-  "domain": "Deployment",
+  "domain": "Troubleshooting and Optimization",
   "prompt": "An API's AWS Lambda function has long first-request latency from cold starts during the morning peak. The team always sends traffic through the live alias and, when deploying a new version, changes only the version the alias points to. Traffic concentrates on weekday mornings and is almost nonexistent at other times, and a new version of the function code is published about once a day and the alias is updated. The team wants to reduce the cost of initialized environments that go unused at night. The function runs outside a VPC, initialization takes about 3 seconds, and concurrent executions normally rise to about 30 at the morning peak. Which configuration is MOST appropriate for reducing cold starts while keeping this deployment flow?",
   "choices": [
    {

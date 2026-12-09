@@ -14,7 +14,7 @@ Practice these three as one bundle, and when you meet a scenario in the exam roo
 
 ### Exam Strategy (1-5)
 
-1. SAP-C02 = 75 questions / 180 minutes / 750 to pass; ESL +30 minutes can be requested (210 minutes total).
+1. SAP-C03 = 75 questions / 180 minutes / 750 to pass; ESL +30 minutes can be requested (210 minutes total).
 2. 5-step scenario decomposition: WHO · WHAT · WHY · CONSTRAINTS · KEYWORD. The adjective in the last sentence decides the answer.
 3. Four elimination patterns for the 4 options: over-engineering / under-engineering / build-it-yourself / wrong combination.
 4. The 3-2-2 rule: under 3 minutes per question, change your answer at most 2 times, flag if unsolved within 2 minutes.
@@ -265,4 +265,4 @@ Explanation: NAT Gateways are AZ-local. A single NAT cuts all outbound when that
 
 Week 1 reviewed the grammar of the exam and the four core SAA areas (IAM, VPC, EC2, ELB) at Pro depth. When the 40 one-line summaries and the 3-layer method work in the exam room, your hands automatically start decomposing even a scenario you've never seen.
 
-From Week 2 we enter **multi-account architecture** (Organizations, SCP, Control Tower, Identity Center) — covered in earnest only at the SAP level. It accounts for 26% of Domain 1, so it's the biggest ROI. Solve today's 12 scenario questions once more, and for the ones you got wrong, apply the decomposition method to see where you went wrong. The moment your hand draws the 5 boxes first in the exam room is the signal of a pass.
+From Week 2 we enter **multi-account architecture** (Organizations, SCP, Control Tower, Identity Center) — covered in earnest only at the SAP level. It was the core of SAP-C02 Domain 1 (26%), so it's the biggest ROI. Solve today's 12 scenario questions once more, and for the ones you got wrong, apply the decomposition method to see where you went wrong. The moment your hand draws the 5 boxes first in the exam room is the signal of a pass.

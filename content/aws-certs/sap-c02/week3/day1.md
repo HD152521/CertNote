@@ -1,6 +1,6 @@
 # Day 1 - VPC Peering vs Transit Gateway: 네트워크 토폴로지의 선택
 
-클라우드 네트워크를 설계할 때 가장 먼저 맞닥뜨리는 질문은 단순하다. "VPC 두 개를 연결하려면 어떻게 해야 하지?" 초기에는 VPC Peering이 명쾌한 해답처럼 보인다. 콘솔에서 몇 번 클릭하면 두 VPC가 서로 통신한다. 그런데 VPC가 다섯 개, 열 개, 오십 개로 늘어나는 순간, 처음의 명쾌함은 기하급수적인 복잡성으로 돌변한다. 이 복잡성을 근본적으로 해결하기 위해 AWS가 2018년 출시한 것이 Transit Gateway다. 오늘은 두 서비스의 아키텍처적 차이를 네트워크 이론의 관점에서 깊이 파헤치고, SAP-C02 시험이 즐겨 묻는 라우팅 격리 패턴까지 마스터한다.
+클라우드 네트워크를 설계할 때 가장 먼저 맞닥뜨리는 질문은 단순하다. "VPC 두 개를 연결하려면 어떻게 해야 하지?" 초기에는 VPC Peering이 명쾌한 해답처럼 보인다. 콘솔에서 몇 번 클릭하면 두 VPC가 서로 통신한다. 그런데 VPC가 다섯 개, 열 개, 오십 개로 늘어나는 순간, 처음의 명쾌함은 기하급수적인 복잡성으로 돌변한다. 이 복잡성을 근본적으로 해결하기 위해 AWS가 2018년 출시한 것이 Transit Gateway다. 오늘은 두 서비스의 아키텍처적 차이를 네트워크 이론의 관점에서 깊이 파헤치고, SAP-C03 시험이 즐겨 묻는 라우팅 격리 패턴까지 마스터한다.
 
 ## VPC Peering의 설계 철학과 기술적 한계
 
@@ -59,7 +59,7 @@ TGW의 내부 데이터 플레인은 AWS의 **Nitro 네트워킹 스택**을 기
 
 ## TGW Route Table 격리 패턴 (시험 핵심)
 
-TGW의 Route Table 설계가 SAP-C02 시험에서 반복적으로 등장하는 이유는, 이 기능이 대규모 엔터프라이즈 네트워크의 논리적 분리 요구사항을 충족하는 핵심 메커니즘이기 때문이다. 기본 개념은 두 가지다: **Association**(어느 Route Table의 라우팅 결정을 받을지)과 **Propagation**(어떤 Route Table에 자신의 CIDR을 광고할지).
+TGW의 Route Table 설계가 SAP-C03 시험에서 반복적으로 등장하는 이유는, 이 기능이 대규모 엔터프라이즈 네트워크의 논리적 분리 요구사항을 충족하는 핵심 메커니즘이기 때문이다. 기본 개념은 두 가지다: **Association**(어느 Route Table의 라우팅 결정을 받을지)과 **Propagation**(어떤 Route Table에 자신의 CIDR을 광고할지).
 
 ### 패턴 1: 공유 서비스 격리
 
@@ -250,13 +250,13 @@ aws ec2 enable-transit-gateway-route-table-propagation \
   --transit-gateway-route-table-id tgw-rtb-shared
 ```
 
-SAP-C02 시험에서 TGW 관련 문제는 주로 "어떤 Route Table 설계가 이 격리 요구사항을 충족하는가"를 묻는다. 핵심은 Association이 라우팅 결정권을 갖고, Propagation이 라우트 광고를 제어한다는 점이다. Dev↔Prod 격리는 두 Attachment의 CIDR이 RT-Workload에 Propagation되지 않도록 막는 것으로 달성된다.
+SAP-C03 시험에서 TGW 관련 문제는 주로 "어떤 Route Table 설계가 이 격리 요구사항을 충족하는가"를 묻는다. 핵심은 Association이 라우팅 결정권을 갖고, Propagation이 라우트 광고를 제어한다는 점이다. Dev↔Prod 격리는 두 Attachment의 CIDR이 RT-Workload에 Propagation되지 않도록 막는 것으로 달성된다.
 
 > ⚠️ **함정**: TGW를 생성할 때 `DefaultRouteTableAssociation=enable`과 `DefaultRouteTablePropagation=enable`이 기본값이다. 이 설정으로 생성하면 모든 새 Attachment가 기본 RT에 자동으로 Association되고 CIDR을 기본 RT에 Propagation한다. 격리 패턴을 구현하려면 반드시 두 옵션을 모두 `disable`로 설정하고 수동으로 RT를 관리해야 한다. 기존 TGW에서 변경하면 이미 Association된 Attachment들이 기본 RT에 남아 있으므로 주의가 필요하다.
 
 ## 정리
 
-VPC Peering은 CIDR이 겹치지 않는 두 VPC를 직접 연결할 때 여전히 유효한 선택이다. 지연 시간이 가장 낮고 추가 비용이 없다. 그러나 VPC가 세 개 이상이고 격리 요구사항이 있거나, VPN/Direct Connect를 포함한 하이브리드 토폴로지가 필요하다면 TGW가 올바른 선택이다. 글로벌 멀티 리전 네트워크라면 Cloud WAN이 운영 복잡성을 크게 줄여준다. 이 세 가지 선택지의 트레이드오프를 명확히 이해하는 것이 SAP-C02 네트워크 도메인의 출발점이다.
+VPC Peering은 CIDR이 겹치지 않는 두 VPC를 직접 연결할 때 여전히 유효한 선택이다. 지연 시간이 가장 낮고 추가 비용이 없다. 그러나 VPC가 세 개 이상이고 격리 요구사항이 있거나, VPN/Direct Connect를 포함한 하이브리드 토폴로지가 필요하다면 TGW가 올바른 선택이다. 글로벌 멀티 리전 네트워크라면 Cloud WAN이 운영 복잡성을 크게 줄여준다. 이 세 가지 선택지의 트레이드오프를 명확히 이해하는 것이 SAP-C03 네트워크 도메인의 출발점이다.
 
 ---
 

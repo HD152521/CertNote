@@ -1,6 +1,6 @@
 # Day 5 - Week 8 종합 복습: CI/CD 파이프라인을 머릿속에서 끝까지 돌려보기
 
-이번 주를 시작할 때만 해도 "Code* 시리즈가 다섯 개나 있다"는 게 부담이었을 텐데, 한 주를 지나고 보면 다섯 서비스가 사실은 한 흐름의 다섯 단계라는 게 보인다. CodeCommit이 코드를 받고, CodeBuild가 빌드하고, CodeDeploy가 배포하고, CodePipeline이 그 전체를 이어 붙이고, Elastic Beanstalk가 모든 걸 한 번에 추상화한다. 이 흐름을 머릿속에서 막힘없이 그릴 수 있으면 DVA-C02의 CI/CD 영역은 사실상 끝난다.
+이번 주를 시작할 때만 해도 "Code* 시리즈가 다섯 개나 있다"는 게 부담이었을 텐데, 한 주를 지나고 보면 다섯 서비스가 사실은 한 흐름의 다섯 단계라는 게 보인다. CodeCommit이 코드를 받고, CodeBuild가 빌드하고, CodeDeploy가 배포하고, CodePipeline이 그 전체를 이어 붙이고, Elastic Beanstalk가 모든 걸 한 번에 추상화한다. 이 흐름을 머릿속에서 막힘없이 그릴 수 있으면 DVA-C03의 CI/CD 영역은 사실상 끝난다.
 
 이번 글은 단순 요약이 아니다. **각 서비스를 다시 한 번 깊이 비교**하고, **이번 주에 헷갈리기 쉬운 함정들을 일렬로 정리**하고, **실전 시험 유형의 시나리오 문제 12개**로 점검한다. 마지막 점검은 "정답을 맞히는 것"이 아니라 "왜 다른 보기는 틀렸는지를 설명할 수 있는가"의 자체 채점이다.
 
@@ -75,7 +75,7 @@
 19. **Beanstalk 환경 안에 RDS를 만들면 환경 삭제 시 함께 삭제** — production은 외부에.
 20. **Beanstalk Worker는 ALB가 없고 SQS Daemon이 HTTP로 변환** — application은 일반 HTTP 서버.
 
-## DVA-C02 특화 주제: 5가지 깊이 포인트
+## DVA-C03 특화 주제: 5가지 깊이 포인트
 
 ### 1. Lambda Firecracker와 CodeBuild Lambda compute
 
@@ -169,9 +169,9 @@ Beanstalk Worker 환경의 SQS Daemon은 SQS의 **at-least-once delivery**를 �
 
 CI/CD의 핵심은 "사람이 매번 수동으로 하던 release 절차를, 한 번 정의해두면 그 다음부터는 자동으로 흘러간다"는 한 가지 약속이다. 그 약속의 구체적 구현이 이번 주의 5개 서비스이고, 각 서비스는 자기 자리에서 한 가지 역할만 잘 한다.
 
-DVA-C02 시험 직전 점검 포인트: ① 5개 서비스의 역할 1줄 매핑 ② CodeDeploy 배포 전략별 trade-off ③ Lambda 배포 9가지 사전 정의 구성 ④ Beanstalk 6가지 배포 전략 ⑤ CodePipeline V2 신기능. 이 5가지를 자기 언어로 30초 안에 설명할 수 있어야 한다.
+DVA-C03 시험 직전 점검 포인트: ① 5개 서비스의 역할 1줄 매핑 ② CodeDeploy 배포 전략별 trade-off ③ Lambda 배포 9가지 사전 정의 구성 ④ Beanstalk 6가지 배포 전략 ⑤ CodePipeline V2 신기능. 이 5가지를 자기 언어로 30초 안에 설명할 수 있어야 한다.
 
-다음 주에는 데이터 보안, IAM, KMS, Secrets Manager — DVA-C02의 또 다른 핵심 축인 보안 영역을 본다.
+다음 주에는 데이터 보안, IAM, KMS, Secrets Manager — DVA-C03의 또 다른 핵심 축인 보안 영역을 본다.
 
 ---
 

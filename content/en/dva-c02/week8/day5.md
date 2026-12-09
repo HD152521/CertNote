@@ -1,6 +1,6 @@
 # Day 5 - Week 8 Comprehensive Review: Running the CI/CD Pipeline End to End in Your Head
 
-At the start of this week, "there are five Code* services" was probably a burden, but looking back after a week you can see that the five services are really five stages of one flow. CodeCommit receives the code, CodeBuild builds it, CodeDeploy deploys it, CodePipeline strings the whole thing together, and Elastic Beanstalk abstracts all of it at once. If you can draw this flow in your head without getting stuck, the CI/CD area of the DVA-C02 is effectively done.
+At the start of this week, "there are five Code* services" was probably a burden, but looking back after a week you can see that the five services are really five stages of one flow. CodeCommit receives the code, CodeBuild builds it, CodeDeploy deploys it, CodePipeline strings the whole thing together, and Elastic Beanstalk abstracts all of it at once. If you can draw this flow in your head without getting stuck, the CI/CD area of the DVA-C03 is effectively done.
 
 This article is not a simple summary. We **compare each service in depth once more**, **line up this week's easily confused pitfalls in a row**, and check with **12 exam-style scenario questions**. The final check is not "getting the answer right" but a self-grading of "can I explain why the other choices are wrong?"
 
@@ -75,7 +75,7 @@ These are the subtle pitfalls you must distinguish on the exam. Each one could b
 19. **If you create RDS inside a Beanstalk environment, it is deleted along with the environment** - keep production outside.
 20. **A Beanstalk Worker has no ALB, and the SQS Daemon converts to HTTP** - the application is a regular HTTP server.
 
-## DVA-C02-Specific Topics: 5 Depth Points
+## DVA-C03-Specific Topics: 5 Depth Points
 
 ### 1. Lambda Firecracker and CodeBuild Lambda compute
 
@@ -169,9 +169,9 @@ Drawing a production-grade CI/CD in which all of this week's services work toget
 
 The heart of CI/CD is a single promise: "the release procedure that people used to do manually every time, once defined, flows automatically from then on." The concrete implementation of that promise is this week's 5 services, and each service does just one role well in its own place.
 
-Check points right before the DVA-C02 exam: ① the one-line role mapping of the 5 services ② the trade-offs of each CodeDeploy deployment strategy ③ the 9 predefined Lambda deployment configurations ④ the 6 Beanstalk deployment strategies ⑤ the new CodePipeline V2 features. You should be able to explain these 5 in your own words within 30 seconds.
+Check points right before the DVA-C03 exam: ① the one-line role mapping of the 5 services ② the trade-offs of each CodeDeploy deployment strategy ③ the 9 predefined Lambda deployment configurations ④ the 6 Beanstalk deployment strategies ⑤ the new CodePipeline V2 features. You should be able to explain these 5 in your own words within 30 seconds.
 
-Next week we look at data security, IAM, KMS, and Secrets Manager - the security area that is another core axis of the DVA-C02.
+Next week we look at data security, IAM, KMS, and Secrets Manager - the security area that is another core axis of the DVA-C03.
 
 ---
 

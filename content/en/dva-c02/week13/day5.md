@@ -1,14 +1,14 @@
 # Day 5 - Final Mock Exam + Exam Preparation Complete
 
 📅 Date: August 13, 2026 (Thursday)  
-🎯 Topic: DVA-C02 Final Mock Exam & Exam Preparation  
+🎯 Topic: DVA-C03 Final Mock Exam & Exam Preparation  
 ⏱️ Study Time: Approximately 130 minutes (same as the exam)
 
 ---
 
 ## 🎯 Learning Objectives
 
-- Take a mock exam in the same format as the DVA-C02 exam
+- Take a mock exam in the same format as the DVA-C03 exam
 - Identify weak areas and do a final review
 - Build an exam-day strategy
 
@@ -17,7 +17,7 @@
 ## 📖 Final Check of Exam Information
 
 ```
-Exam Name: AWS Certified Developer - Associate (DVA-C02)
+Exam Name: AWS Certified Developer - Associate (DVA-C03)
 Duration: 130 minutes
 Questions: 65 (50 scored + 15 unscored)
 Passing Score: 720/1000
@@ -29,10 +29,10 @@ Question Types: Single choice (4 options), Multiple choice (2-3 correct out of 5
 ### Domain Weighting - Where to Spend Your Time
 
 ```
-Domain 1  Development with AWS Services          32%   ≈ 16 questions (out of 50 scored)
+Domain 1  Development with AWS Services          30%   ≈ 15 questions (out of 50 scored)
 Domain 2  Security                               26%   ≈ 13 questions
-Domain 3  Deployment                             24%   ≈ 12 questions
-Domain 4  Troubleshooting and Optimization       18%   ≈  9 questions
+Domain 3  Testing and Deployment                 22%   ≈ 11 questions
+Domain 4  Troubleshooting and Optimization       22%   ≈ 11 questions
 ────────────────────────────────────────────────────────────
 Passing line 720/1000 → converted to question counts, you need roughly 35 correct answers.
 (The exact conversion is a scaled score based on question difficulty, so it is not a
@@ -555,7 +555,7 @@ Explanation: Failed Lambda (timeout included) returns message to queue after Vis
 
 ---
 
-**Question 30.** To implement "loose coupling" architecture in DVA-C02?
+**Question 30.** To implement "loose coupling" architecture in DVA-C03?
 
 A) Direct API calls between services  
 B) Use messaging services like SQS, SNS, EventBridge  
@@ -611,7 +611,7 @@ RDS        IAM token 15min · Auto backup 35d · Read Replica 5 (Aurora 15)
 Aurora     3 AZ × 6 copies · Backtrack 72h · Global RTO 1min/RPO 1sec
 API GW     Cache 0.5~237GB · TTL 300s · 429 throttle · WebSocket idle 10min·max 2h
 KMS        Encrypt 4KB · CMK $1/mo · Auto rotate 1yr (2022~)
-DVA-C02    65 questions · 130 min · 720/1000 · $150
+DVA-C03    65 questions · 130 min · 720/1000 · $150
 ```
 
 ### Frequently Confused Pairs (One-Line Clarification)

@@ -2,7 +2,7 @@
 
 SQS and SNS treat messages as things that "disappear once processed." When a consumer takes a message, it is deleted from the queue; once published, a message is pushed out and forgotten. Some data is fundamentally different, though. User click streams, IoT sensor readings, and application logs *flow* continuously, multiple systems want to read the same data *at the same time for different purposes*, and sometimes you even want to reprocess yesterday's data today with a new algorithm. For this kind of **streaming data**, Amazon Kinesis took a completely different model: instead of discarding messages after consumption, it **only appends them to a log and retains them for a set period**.
 
-In DVA-C02, Kinesis tends to show up in comparison scenarios asking "how is it different from SQS and SNS?" Details such as shard throughput numbers, the division of roles between Data Streams and Firehose, and Enhanced Fan-Out are also in scope. This article covers why Kinesis chose the "append-only log" structure, how shards and partition keys solve ordering and scaling at the same time, why Data Streams and Firehose diverge, and where Kinesis is fundamentally different from SQS.
+In DVA-C03, Kinesis tends to show up in comparison scenarios asking "how is it different from SQS and SNS?" Details such as shard throughput numbers, the division of roles between Data Streams and Firehose, and Enhanced Fan-Out are also in scope. This article covers why Kinesis chose the "append-only log" structure, how shards and partition keys solve ordering and scaling at the same time, why Data Streams and Firehose diverge, and where Kinesis is fundamentally different from SQS.
 
 ## The Append-Only Log: The Heart of Kinesis
 

@@ -2,7 +2,7 @@
 
 When you first learn RDS, it is easy to think "turn on the encryption checkbox, leave backup retention at 7 days, set up a few CloudWatch alarms, and you're done." But production incidents happen in exactly those gaps. The July 2019 Capital One breach of 106 million people's personal data did not start from a flaw in RDS itself; it started from operational gaps: **metadata authentication, IAM permissions, and S3 backup exposure**. The topics we cover today (encryption, IAM DB authentication, backups, monitoring) are all operational features that RDS has evolved to prevent incidents like that.
 
-On DVA-C02 this topic appears as scenario questions. If it says "we don't want to hardcode the password in code," the answer is IAM authentication or Secrets Manager; if "we need recovery to a 5-minute granularity," PITR; if "we need to find why queries are slow," Performance Insights. You need to know these 1:1 mappings.
+On DVA-C03 this topic appears as scenario questions. If it says "we don't want to hardcode the password in code," the answer is IAM authentication or Secrets Manager; if "we need recovery to a 5-minute granularity," PITR; if "we need to find why queries are slow," Performance Insights. You need to know these 1:1 mappings.
 
 ## RDS Encryption: Why Can It Only Be Turned On "at Creation"
 

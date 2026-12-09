@@ -180,14 +180,14 @@ Lambda에서 에러 발생?
 **함정 10**: 비동기 재시도는 2회, 간격은 1분/2분.
 → 무한이 아니다.
 
-## DVA-C02 출제 도메인과 Lambda 연결
+## DVA-C03 출제 도메인과 Lambda 연결
 
 | 도메인 | Lambda 관련 키워드 |
 |--------|-------------------|
-| 개발(32%) | 런타임, 핸들러, 이벤트 구조, 컨텍스트 객체, 레이어 |
+| 개발(30%) | 런타임, 핸들러, 이벤트 구조, 컨텍스트 객체, 레이어 |
 | 보안(26%) | Execution Role, Function Policy, VPC, IMDSv2, 환경 변수 암호화 |
-| 배포(24%) | 버전, 별칭, CodeDeploy, SnapStart, SAM, CloudFormation |
-| 문제 해결(18%) | CloudWatch 메트릭, X-Ray 트레이싱, 콜드 스타트 진단 |
+| 테스트 및 배포(22%) | 버전, 별칭, CodeDeploy, SnapStart, SAM, CloudFormation |
+| 문제 해결(22%) | CloudWatch 메트릭, X-Ray 트레이싱, 콜드 스타트 진단 |
 
 ---
 

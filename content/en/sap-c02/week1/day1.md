@@ -1,10 +1,10 @@
 # Day 1 - The Game Called the SAP Exam: Hands-On Techniques for Decomposing Scenarios
 
-When you walk into the SAP-C02 exam room and open the first question, almost everyone gets the same shock. **A single question is 10-15 lines long.** Some company is in some industry, its headquarters is in some region, its three subsidiaries sit under some OU, the RTO is 4 hours and the RPO is 15 minutes, traffic drops 80% only at night, and you're asked to solve it "while minimizing operational overhead" and "in the most cost-effective way." Below that, the four answer choices are each 4-6 line architecture descriptions. Your time budget: an average of 2 minutes 24 seconds per question.
+When you walk into the SAP-C03 exam room and open the first question, almost everyone gets the same shock. **A single question is 10-15 lines long.** Some company is in some industry, its headquarters is in some region, its three subsidiaries sit under some OU, the RTO is 4 hours and the RPO is 15 minutes, traffic drops 80% only at night, and you're asked to solve it "while minimizing operational overhead" and "in the most cost-effective way." Below that, the four answer choices are each 4-6 line architecture descriptions. Your time budget: an average of 2 minutes 24 seconds per question.
 
 This exam is not a "knowledge test" — it is a game of **satisfying multiple constraints simultaneously and judging priorities**. Where SAA asked about the features of a single service, Pro asks for "the best combination that simultaneously satisfies cost, operations, and security requirements" among solutions weaving together 5-10 services. That's why the first day of the first week decomposes not a service but **the grammar of the exam itself**. Without this grammar, the knowledge you accumulate over 16 weeks scatters within 5 seconds in the exam room.
 
-## The Real Structure of SAP-C02: What the Numbers Tell You
+## The Real Structure of SAP-C03: What the Numbers Tell You
 
 Let's start with the surface-level numbers.
 
@@ -115,16 +115,18 @@ Combinations that do not integrate directly, like "send a DynamoDB Stream to an 
 
 > 📚 **Case study**: From one Pro passer's review: "Of 75 questions, I confidently solved 35 at first, flagged 25, and outright guessed 15. Of the 25 flagged, I changed my answer on 8 during review. When scored, 5 of the 8 I changed had been correct the first time." — That is the textbook first instinct fallacy.
 
-## The Center of Gravity Across the 4 Domains: Where to Spend Your Time
+## The Center of Gravity Across the 5 Domains: Where to Spend Your Time
 
-| Domain | Weight | Study focus | Where mistakes happen |
-|--------|------|----------------|------------------|
-| 1. Design Solutions for Organizational Complexity | 26% | Organizations, SCP, Identity Center, network integration | SCP is deny-only; confused with Permission Boundary |
-| 2. Design for New Solutions | 29% | Simultaneously satisfying availability, scalability, security, cost | Cost vs. operational overhead prioritization |
-| 3. Migration and Modernization | 20% | 7R, MGN, DMS, containerization/serverless adoption | Re-host vs Re-platform vs Re-architect |
-| 4. Continuous Improvement | 25% | Well-Architected, FinOps, automation | Mapping scenarios to the 6 Pillars |
+| Domain | Weight | Study focus |
+|--------|------|----------------|
+| 1. Architecture Design and Implementation Built for the Cloud | 25% | Serverless and containers, AI/ML integration, hybrid, networking, data |
+| 2. Security, Compliance, and Governance | 25% | Identity Center, encryption, SCP, compliance, responsible AI |
+| 3. Cost-Optimized Architecture Design | 15% | Pricing models, data transfer, cost visibility, storage and database costs |
+| 4. Resilience, Migration, and Business Continuity | 15% | 7R, MGN, DMS, DR, backup |
+| 5. Operational Excellence and Automation | 20% | IaC, CI/CD, observability, operational automation |
 
-Domain 2 (new solutions) carries the largest weight, but Domain 1 (organizational design) is an area SAA barely covered, so it yields the biggest learning gains. This is the design intent of the 16-week curriculum: **focus the first 4 weeks on organizations and networking**, then move to new solutions and migration from week 5.
+The 16-week curriculum was laid out around the four SAP-C02 domains. Spending **the first 4 weeks on organizations and networking**, which SAA barely covers, still makes sense, but we are still adding the material that is new in SAP-C03 to these notes.
+
 
 ## What Actually Happens at the Exam Center
 
@@ -156,7 +158,7 @@ Decomposed into 5 steps:
 
 ## Wrapping Up
 
-SAP-C02 is not a game of knowledge but of **decomposition and priority judgment**. Over 80 days you'll memorize the features of some 100 services, but that alone will never get you a pass. The hands-on technique of splitting a scenario into 5 boxes, the elimination method that removes over-engineered, under-engineered, self-built, and invalid combinations from the 4 choices, and the reflex of matching the keyword dictionary instantly without looking — these three are the weapons that actually work in the exam room.
+SAP-C03 is not a game of knowledge but of **decomposition and priority judgment**. Over 80 days you'll memorize the features of some 100 services, but that alone will never get you a pass. The hands-on technique of splitting a scenario into 5 boxes, the elimination method that removes over-engineered, under-engineered, self-built, and invalid combinations from the 4 choices, and the reflex of matching the keyword dictionary instantly without looking — these three are the weapons that actually work in the exam room.
 
 Apply today's decomposition method as-is to the practice questions of every day. After 16 weeks, even when you encounter an unfamiliar scenario in the exam room, your hand will draw the 5 boxes first. That is the real sign you'll pass. In the next article, we revisit IAM, STS, and Federation — which SAA covered lightly — at Pro depth. IAM scenarios are scattered across Domains 1, 2, and 4 on the Pro exam, so this is the review with the highest ROI.
 
@@ -236,7 +238,7 @@ Explanation: The root cause of running out of time is taking too long to interpr
 
 ---
 
-**Question 7.** In an SAP-C02 scenario where the keywords "**most cost-effective**" and "**minimize operational overhead**" appear together, which takes precedence?
+**Question 7.** In an SAP-C03 scenario where the keywords "**most cost-effective**" and "**minimize operational overhead**" appear together, which takes precedence?
 
 A) Always cost
 B) Always operational overhead

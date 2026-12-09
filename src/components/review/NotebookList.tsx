@@ -9,6 +9,7 @@ import { useLanguage } from '@/lib/i18n-client';
 import type { Language } from '@/lib/i18n';
 import { pick } from '@/lib/strings/dict';
 import { formatBox, formatStartReview, reviewStrings } from '@/lib/strings/review';
+import { certLabel } from '@/lib/certLabel';
 
 interface Card {
   questionId: string;
@@ -122,7 +123,7 @@ export function NotebookList() {
               <div className="mb-2 flex items-center justify-between gap-2">
                 <Link href={card.week > 0 ? `/${DEFAULT_CATEGORY}/${card.slug}/week${card.week}/day${card.day}` : `/${DEFAULT_CATEGORY}/${card.slug}`}
                   className="font-mono text-[11px] uppercase tracking-wider text-fg-faint hover:text-fg">
-                  {card.week > 0 ? `${card.slug} · W${card.week} D${card.day}` : `${card.slug} · ${s.mockExam}${card.domain ? ` · ${card.domain}` : ''}`}
+                  {card.week > 0 ? `${certLabel(card.slug)} · W${card.week} D${card.day}` : `${certLabel(card.slug)} · ${s.mockExam}${card.domain ? ` · ${card.domain}` : ''}`}
                 </Link>
                 <span className={cn('rounded-full border px-2 py-0.5 text-[10px]', badge.tone)}>{badge.text}</span>
               </div>

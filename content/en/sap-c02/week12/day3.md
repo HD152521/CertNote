@@ -2,7 +2,7 @@
 
 The maxim "you can't manage what you can't measure" works especially cruelly with cloud costs. On premises, buying more servers required approval, but in the cloud a single developer can generate tens of thousands of dollars a month with one `terraform apply`. To control cost in this environment, where spending is distributed, real-time, and self-service, you need all three layers: **visibility (seeing) → budgets (thresholds) → automated response (control).** AWS provides these as Cost Explorer, Budgets, and CUR + Budgets Action respectively. This way of thinking corresponds exactly to the three-phase "Inform → Optimize → Operate" framework established by the **FinOps Foundation**, launched in 2019 - Inform (visibility, allocation), Optimize (rightsizing, commitments), Operate (governance, automation).
 
-In SAP-C02, this area is tested as FinOps operations design: "which tool gives data at what granularity," "what can be automatically blocked when a budget is exceeded," "how do I analyze hourly billing with SQL," and "how do I split multi-account costs by team." Today we break down the exact boundaries and data layers of the three tools, the internal behavior of automatic budget controls, and even the multi-cloud cost standard.
+In SAP-C03, this area is tested as FinOps operations design: "which tool gives data at what granularity," "what can be automatically blocked when a budget is exceeded," "how do I analyze hourly billing with SQL," and "how do I split multi-account costs by team." Today we break down the exact boundaries and data layers of the three tools, the internal behavior of automatic budget controls, and even the multi-cloud cost standard.
 
 ## The Three Layers of Cost Data - The Trade-off Between Granularity and Purpose
 

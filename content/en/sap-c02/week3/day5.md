@@ -2,7 +2,7 @@
 
 Week 3 covered the entire spectrum of AWS advanced networking. Three axes—inter-VPC connectivity (Peering, TGW, Cloud WAN), on-premises connectivity (Direct Connect, Site-to-Site VPN, Client VPN), and service-level private access (PrivateLink, Gateway Endpoint)—and how they complement and substitute for each other was this week's core. Today's goal isn't re-memorizing individual services but developing the ability to instantly judge "why this service is correct in this scenario and why others aren't."
 
-On SAP-C02, one keyword changes the entire networking answer. "CIDR overlap" = Peering and TGW immediately disqualified. "Unidirectional service exposure" = PrivateLink becomes strong candidate. "Sub-1-second failover" = BFD. "Circuit encryption" = MACsec. Today is mastering this keyword-to-answer mapping.
+On SAP-C03, one keyword changes the entire networking answer. "CIDR overlap" = Peering and TGW immediately disqualified. "Unidirectional service exposure" = PrivateLink becomes strong candidate. "Sub-1-second failover" = BFD. "Circuit encryption" = MACsec. Today is mastering this keyword-to-answer mapping.
 
 ---
 
@@ -54,7 +54,7 @@ Third-party/internal service private access?
 | PrivateLink | Unidirectional | Allowed | N/A | Cross-Region support (2024) | ENI $0.01/hr + $0.01/GB |
 | Gateway Endpoint | Unidirectional (VPC→service) | N/A | Not possible (VPC internal only) | Not possible | Free |
 
-> 🔍 **Cost Pitfall**: VPC Peering "free" means no charge for Peering connection itself. Actually **cross-AZ data transfer charges ($0.01/GB) apply**. Same-AZ Peering communication is free but crossing AZs incurs charge. TGW charges processing cost ($0.02/GB) plus hourly Attachment charge ($0.05/hour). Connecting 10 VPCs full-mesh Peering requires 45 Peerings but no connection cost. Switching to TGW adds 10 Attachments ($0.50/hr) plus throughput charges. However, operational burden drops 45→1. On SAP-C02, "cost minimization + few VPCs + simple connection" → Peering, "minimize operational burden + many VPCs" → TGW is correct.
+> 🔍 **Cost Pitfall**: VPC Peering "free" means no charge for Peering connection itself. Actually **cross-AZ data transfer charges ($0.01/GB) apply**. Same-AZ Peering communication is free but crossing AZs incurs charge. TGW charges processing cost ($0.02/GB) plus hourly Attachment charge ($0.05/hour). Connecting 10 VPCs full-mesh Peering requires 45 Peerings but no connection cost. Switching to TGW adds 10 Attachments ($0.50/hr) plus throughput charges. However, operational burden drops 45→1. On SAP-C03, "cost minimization + few VPCs + simple connection" → Peering, "minimize operational burden + many VPCs" → TGW is correct.
 
 ---
 
@@ -174,7 +174,7 @@ Shared→Dev: RT-Shared has Dev CIDR → allowed
 
 ---
 
-## SAP-C02 Scenario Decoding Methodology
+## SAP-C03 Scenario Decoding Methodology
 
 Five-step analysis decodes networking questions quickly.
 
@@ -194,7 +194,7 @@ Five-step analysis decodes networking questions quickly.
    - "Operational minimization + global" → Cloud WAN
 ```
 
-> 🎯 **Exam Strategy**: SAP-C02 networking questions usually have 2-3 answer candidates; 1-2 constraints narrow to one. "DX + VPN concurrent + AWS→on-premises DX priority" = AS Path Prepending keyword. "DX + sub-1-second failover" = BFD keyword. "50 VPCs + central API access + CIDR overlap possible" = PrivateLink Endpoint Service keyword. Repeating pattern mapping reduces reading time and speeds judgment.
+> 🎯 **Exam Strategy**: SAP-C03 networking questions usually have 2-3 answer candidates; 1-2 constraints narrow to one. "DX + VPN concurrent + AWS→on-premises DX priority" = AS Path Prepending keyword. "DX + sub-1-second failover" = BFD keyword. "50 VPCs + central API access + CIDR overlap possible" = PrivateLink Endpoint Service keyword. Repeating pattern mapping reduces reading time and speeds judgment.
 
 ---
 

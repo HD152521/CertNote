@@ -2,7 +2,7 @@
 
 In 2010 when Netflix migrated from DVD-by-mail to streaming, from own datacenters to AWS, engineers faced a terrifying truth: **in cloud, instances die without warning anytime.** Their response defied intuition. Not "fear failure so avoid it" but "intentionally, frequently, during business hours, cause failures and constantly prove the system survives anyway." This birthed **Chaos Monkey**—randomly killing production instances—and created the field of **Chaos Engineering**.
 
-In SAP-C02, resilience doesn't end with "Multi-AZ enabled." Pro perspective is **active validation: auto-evaluate resilience against RTO/RPO goals (Resilience Hub), safely inject intentional failures (FIS), precisely control failover traffic (Route 53 ARC)**. Today we decompose chaos engineering's origins, FIS Stop Condition's safety engineering, and tool choice per DR location (DRS vs MGN).
+In SAP-C03, resilience doesn't end with "Multi-AZ enabled." Pro perspective is **active validation: auto-evaluate resilience against RTO/RPO goals (Resilience Hub), safely inject intentional failures (FIS), precisely control failover traffic (Route 53 ARC)**. Today we decompose chaos engineering's origins, FIS Stop Condition's safety engineering, and tool choice per DR location (DRS vs MGN).
 
 ## Resilience Hub — Evaluate RTO/RPO Like Code
 

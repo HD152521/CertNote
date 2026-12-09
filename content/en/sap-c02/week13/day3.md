@@ -2,7 +2,7 @@
 
 There is one unavoidable truth in distributed systems: **Networks always break, nodes always die, and messages always get duplicated or disappear.** Reliability (Stability) is the pillar that doesn't deny this truth but accepts and designs for it. Performance Efficiency is the pillar of processing faster and more efficiently with the same resources. The two pillars frequently conflict — sync replication across all regions for strong consistency improves reliability but degrades latency (performance). A pro architect's job is deciding where to cut this trade-off.
 
-In SAP-C02, these two pillars appear with keywords like "RTO 5 minutes, RPO 1 minute," "ultra-low inter-node latency HPC," "message inflow faster than consumer," "global caching." Today we decompose distributed systems theory from the roots: CAP theorem and PACELC, the mathematics of idempotency and retries, principles of caching layers, and the physics of HPC networking.
+In SAP-C03, these two pillars appear with keywords like "RTO 5 minutes, RPO 1 minute," "ultra-low inter-node latency HPC," "message inflow faster than consumer," "global caching." Today we decompose distributed systems theory from the roots: CAP theorem and PACELC, the mathematics of idempotency and retries, principles of caching layers, and the physics of HPC networking.
 
 ## Reliability — Design Assuming Failures
 

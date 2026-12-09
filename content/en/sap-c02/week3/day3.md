@@ -1,6 +1,6 @@
 # Day 3 - Site-to-Site VPN and Client VPN: Everything About IPsec Tunnels
 
-VPN, which creates encrypted tunnels over the internet, has been core to enterprise networking since the late 1990s. When AWS launched Site-to-Site VPN in 2011, most enterprises were already familiar with IPsec-based VPN. However, AWS VPN is more than just an IP tunnel. Combined with TGW, ECMP scales bandwidth linearly; integrated with Global Accelerator, it guarantees low latency from anywhere globally; and BGP automatically reflects on-premises routing changes. Today we'll cover Site-to-Site VPN's internal operation from IPsec fundamentals through bandwidth scaling with ECMP, Accelerated VPN, and Client VPN authentication flows—all to SAP-C02 depth.
+VPN, which creates encrypted tunnels over the internet, has been core to enterprise networking since the late 1990s. When AWS launched Site-to-Site VPN in 2011, most enterprises were already familiar with IPsec-based VPN. However, AWS VPN is more than just an IP tunnel. Combined with TGW, ECMP scales bandwidth linearly; integrated with Global Accelerator, it guarantees low latency from anywhere globally; and BGP automatically reflects on-premises routing changes. Today we'll cover Site-to-Site VPN's internal operation from IPsec fundamentals through bandwidth scaling with ECMP, Accelerated VPN, and Client VPN authentication flows—all to SAP-C03 depth.
 
 ## IPsec Structure: VPN's Underlying Technology
 
@@ -44,9 +44,9 @@ AWS Site-to-Site VPN supports both static and BGP dynamic routing.
 
 **BGP Dynamic Routing**: Establish eBGP sessions between on-premises router and AWS VPN endpoint. On-premises advertises its CIDR via BGP, and AWS advertises VPC CIDR. On-premises network changes are automatically reflected. BGP automatically selects alternative paths on tunnel failure.
 
-> ⚠️ **Pitfall**: Even with BGP, the two tunnels don't automatically become Active-Active ECMP. A VGW does not support ECMP, so traffic from AWS to on premises goes over one preferred tunnel (traffic from on premises to AWS can use both). To spread traffic across tunnels in both directions and add up bandwidth, you must **connect to a TGW and use BGP with ECMP**. On SAP-C02, in scenarios like "we need more bandwidth," replacing VGW with TGW is sometimes the correct answer.
+> ⚠️ **Pitfall**: Even with BGP, the two tunnels don't automatically become Active-Active ECMP. A VGW does not support ECMP, so traffic from AWS to on premises goes over one preferred tunnel (traffic from on premises to AWS can use both). To spread traffic across tunnels in both directions and add up bandwidth, you must **connect to a TGW and use BGP with ECMP**. On SAP-C03, in scenarios like "we need more bandwidth," replacing VGW with TGW is sometimes the correct answer.
 
-On SAP-C02, BGP is almost always the correct answer. If you see keywords "automatic failover," "automatic route change reflection," or "dynamic routing," it's BGP.
+On SAP-C03, BGP is almost always the correct answer. If you see keywords "automatic failover," "automatic route change reflection," or "dynamic routing," it's BGP.
 
 ## TGW + ECMP: Linear VPN Bandwidth Scaling
 
@@ -127,7 +127,7 @@ Client VPN is based on **OpenVPN protocol**. Clients install AWS-provided OpenVP
 
 **1. Active Directory Authentication**: Integrates with AWS Directory Service or on-premises AD. Users log in with domain credentials.
 
-**2. SAML 2.0 Federation (IAM Identity Center)**: Integrates with SAML 2.0-supporting IdP (Okta, Azure AD, etc.). VPN authentication via SSO. On SAP-C02, if "minimize operational burden + SSO + Client VPN," this combination is correct.
+**2. SAML 2.0 Federation (IAM Identity Center)**: Integrates with SAML 2.0-supporting IdP (Okta, Azure AD, etc.). VPN authentication via SSO. On SAP-C03, if "minimize operational burden + SSO + Client VPN," this combination is correct.
 
 **3. Mutual Certificate Authentication (Mutual TLS)**: Verify both server and client certificates. Authentication via certificate only without user ID/password. Strongest authentication but certificate management burden exists.
 
@@ -150,7 +150,7 @@ Client VPN costs consist of two elements: **Endpoint Hourly Charge**: charged pe
 | BGP AS | AWS fixed | Configurable |
 | Cost | Low | TGW + VPN connection cost |
 
-Typical SAP-C02 VPN question answer flow: "single VPC, bandwidth irrelevant → VGW", "multiple VPCs or ECMP or Accelerated → TGW".
+Typical SAP-C03 VPN question answer flow: "single VPC, bandwidth irrelevant → VGW", "multiple VPCs or ECMP or Accelerated → TGW".
 
 ## IPsec vs SSL VPN: Client VPN Protocol Selection
 
@@ -243,7 +243,7 @@ aws ec2 associate-client-vpn-target-network \
   --subnet-id subnet-az-b
 ```
 
-Site-to-Site VPN is the most frequently used hybrid connectivity solution in AWS for quick deployment, VPN backup, and immediate bandwidth scaling as DX alternative. The essence of SAP-C02 is identifying scenario requirements (bandwidth, latency, redundancy level, user count) and selecting the correct combination of VGW vs TGW, Static vs BGP, regular vs Accelerated, Site-to-Site vs Client VPN.
+Site-to-Site VPN is the most frequently used hybrid connectivity solution in AWS for quick deployment, VPN backup, and immediate bandwidth scaling as DX alternative. The essence of SAP-C03 is identifying scenario requirements (bandwidth, latency, redundancy level, user count) and selecting the correct combination of VGW vs TGW, Static vs BGP, regular vs Accelerated, Site-to-Site vs Client VPN.
 
 ---
 
