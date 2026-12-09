@@ -1,6 +1,6 @@
 # Day 4 - The Anatomy of Hidden Costs - S3 Storage Tiers, Data Transfer Pricing Structure, and the NAT Gateway Trap
 
-There is a part engineers almost always get wrong when estimating cloud costs. They predict "compute" costs like EC2 and RDS well, but the costs of **data transfer** flowing between them and of **storage tiers** are invisible, so they get left out. Yet when you open the real bill, it is common for a single NAT Gateway to cost more than RDS, or for Cross-AZ traffic to take up 20% of the total. This "hidden cost" is exactly the area SAP-C02 asks about relentlessly: anyone can optimize compute, but designing the cost of data flow is the architect's job.
+There is a part engineers almost always get wrong when estimating cloud costs. They predict "compute" costs like EC2 and RDS well, but the costs of **data transfer** flowing between them and of **storage tiers** are invisible, so they get left out. Yet when you open the real bill, it is common for a single NAT Gateway to cost more than RDS, or for Cross-AZ traffic to take up 20% of the total. This "hidden cost" is exactly the area SAP-C03 asks about relentlessly: anyone can optimize compute, but designing the cost of data flow is the architect's job.
 
 Today we take apart the three branches where cost leaks, namely the economics of S3 storage tiers, the directional structure of AWS network pricing, and the double billing of the NAT Gateway, down to their internal principles, and sort out the savings patterns and anti-patterns for each.
 

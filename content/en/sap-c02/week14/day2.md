@@ -2,7 +2,7 @@
 
 In the 1990s, a major Wall Street brokerage came under SEC investigation for allegedly deleting customer emails. This incident created **SEC Rule 17a-4(f)**, mandating "WORM (Write Once Read Many)" storage—once recorded, no one can erase or modify. What once required optical disks or special tape, AWS implemented via **Backup Vault Lock's Compliance mode**—activate it and even AWS's root user cannot delete backups.
 
-In SAP-C02, backup isn't just "turn on snapshots." Pro perspective is a **governance problem: enforce backup policies centrally across dozens or hundreds of accounts scattered in different places, proving the irreversibility and isolation regulators demand**. Today we decompose WORM's legal roots, Vault Lock's two modes' irreversibility difference, and multi-account backup governance via AWS Organizations to tool level.
+In SAP-C03, backup isn't just "turn on snapshots." Pro perspective is a **governance problem: enforce backup policies centrally across dozens or hundreds of accounts scattered in different places, proving the irreversibility and isolation regulators demand**. Today we decompose WORM's legal roots, Vault Lock's two modes' irreversibility difference, and multi-account backup governance via AWS Organizations to tool level.
 
 ## AWS Backup — Consolidate Scattered Backups Into One Policy
 

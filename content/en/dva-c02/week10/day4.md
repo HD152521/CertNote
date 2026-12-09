@@ -2,7 +2,7 @@
 
 Basic metrics and alarms tell you problems *after* they happen. When CPU hits 90%, the alarm rings, but users have already experienced slowness. Monitoring's next evolution splits two directions. One goes **deeper** — from VM-level to per-container, to application SLO. The other goes **ahead** — detecting with synthetic traffic *before* users hit it, and using ML's learned baseline instead of static thresholds to catch subtle anomalies. CloudWatch's advanced features — Container Insights, Synthetics, Anomaly Detection, Dashboards — stand exactly on these "deeper, ahead" axes.
 
-In DVA-C02, this domain answers "when basic CloudWatch isn't enough" scenarios: container monitoring, endpoint availability proactively, ML-based auto-thresholds, multi-account unified views. Why container monitoring differs from EC2, synthetic monitoring's philosophy shift, what Anomaly Detection statistically does — these are frequent topics. This article examines why containers need separate monitoring, how synthetic monitoring reverses passive observation, and why Anomaly Detection learns seasonality instead of fixed thresholds.
+In DVA-C03, this domain answers "when basic CloudWatch isn't enough" scenarios: container monitoring, endpoint availability proactively, ML-based auto-thresholds, multi-account unified views. Why container monitoring differs from EC2, synthetic monitoring's philosophy shift, what Anomaly Detection statistically does — these are frequent topics. This article examines why containers need separate monitoring, how synthetic monitoring reverses passive observation, and why Anomaly Detection learns seasonality instead of fixed thresholds.
 
 ## Why Containers Need Separate Monitoring: Added Abstraction Layer
 

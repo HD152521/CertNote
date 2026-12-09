@@ -1,6 +1,6 @@
 # Day 4 - EKS Anywhere, ECS Anywhere, Hybrid Containers: Extending Orchestration Boundaries
 
-Container orchestration is central to cloud-native, but not all workloads can run only in public clouds. Enterprise situations frequently require data to reside in specific facilities due to regulations, maximize existing on-premises infrastructure, or run containers in network-isolated environments. AWS provides three approaches to this problem. EKS Anywhere (AWS-quality Kubernetes on-premises), ECS Anywhere (on-premises servers as ECS cluster nodes), and EKS on Outposts (AWS hardware and managed Kubernetes at customer facilities). Today we deeply cover each service's architecture, control plane and data plane separation, operational complexity, and SAP-C02 scenario selection criteria.
+Container orchestration is central to cloud-native, but not all workloads can run only in public clouds. Enterprise situations frequently require data to reside in specific facilities due to regulations, maximize existing on-premises infrastructure, or run containers in network-isolated environments. AWS provides three approaches to this problem. EKS Anywhere (AWS-quality Kubernetes on-premises), ECS Anywhere (on-premises servers as ECS cluster nodes), and EKS on Outposts (AWS hardware and managed Kubernetes at customer facilities). Today we deeply cover each service's architecture, control plane and data plane separation, operational complexity, and SAP-C03 scenario selection criteria.
 
 ## Kubernetes Architecture Review: Control Plane and Data Plane
 
@@ -255,7 +255,7 @@ eksctl register cluster \
   --region ap-northeast-2
 ```
 
-## SAP-C02 Scenario Selection Guide
+## SAP-C03 Scenario Selection Guide
 
 When hybrid container problems appear on the exam, ask these questions in order.
 
@@ -265,7 +265,7 @@ When hybrid container problems appear on the exam, ask these questions in order.
 4. **Are you using existing ECS and adding on-premises nodes?** → ECS Anywhere
 5. **Do you have in-house K8s operations teams needing standard Kubernetes?** → EKS Anywhere
 
-Internalizing this decision tree lets you correctly answer 4 out of 5 SAP-C02 hybrid container scenario questions at first judgment.
+Internalizing this decision tree lets you correctly answer 4 out of 5 SAP-C03 hybrid container scenario questions at first judgment.
 
 ---
 

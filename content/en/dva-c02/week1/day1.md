@@ -100,10 +100,10 @@ Unlike SAA, DVA puts the weight on **security, deployment, and troubleshooting f
 
 | Domain | Weight | Key keywords |
 |--------|------|------|
-| Development | 32% | Lambda, API Gateway, DynamoDB, SDK, SAM |
+| Development | 30% | Lambda, API Gateway, DynamoDB, SDK, SAM |
 | Security | 26% | IAM, KMS, Cognito, Secrets Manager |
-| Deployment | 24% | CodePipeline, CodeBuild, CodeDeploy, Beanstalk, CloudFormation |
-| Troubleshooting | 18% | CloudWatch, X-Ray, CloudTrail |
+| Testing and Deployment | 22% | CodePipeline, CodeBuild, CodeDeploy, Beanstalk, CloudFormation |
+| Troubleshooting | 22% | CloudWatch, X-Ray, CloudTrail |
 
 If SAA asks "how will you design it," DVA asks "**how will you build it in code, deploy it, and debug it**." For example, for the scenario "Lambda is slow because of cold starts," SAA is satisfied with "set up a warm pool," but DVA must be answered down to code and option names: "attach Provisioned Concurrency to the alias, and on changes switch with CodeDeploy Canary 10Percent5Minutes."
 

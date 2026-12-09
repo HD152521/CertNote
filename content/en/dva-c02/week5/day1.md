@@ -1,6 +1,6 @@
 # Day 1 - S3: The Philosophy of Object Storage and Designing Storage Classes
 
-When Amazon S3 first launched on March 14, 2006, founder Werner Vogels said he wanted to "eliminate the worry about storage capacity forever." Once you understand what technical decisions that declaration actually led to, S3's distinctive design principles start to come into focus. S3 is not a file system. There are no hierarchical directories, no inodes, no file locks. All there is, is an infinite space of key-value pairs. This article digs into why this simple model has survived even 20 years later, and why S3 questions show up so frequently on the DVA-C02 exam.
+When Amazon S3 first launched on March 14, 2006, founder Werner Vogels said he wanted to "eliminate the worry about storage capacity forever." Once you understand what technical decisions that declaration actually led to, S3's distinctive design principles start to come into focus. S3 is not a file system. There are no hierarchical directories, no inodes, no file locks. All there is, is an infinite space of key-value pairs. This article digs into why this simple model has survived even 20 years later, and why S3 questions show up so frequently on the DVA-C03 exam.
 
 ## Why S3 Is Not a File System — The Design Philosophy
 
@@ -128,7 +128,7 @@ aws s3 cp s3://my-bucket/old-file.txt s3://my-bucket/old-file.txt \
 
 S3's "change the storage class" is actually a copy operation onto the same key. The reason this matters is that a copy operation incurs API request cost. To change the class of millions of objects, you should use an **S3 Lifecycle Policy** or **S3 Batch Operations** instead of manual copying.
 
-The S3 philosophy we looked at today — flat namespace, distributed replication, the cost trade-offs of storage classes — is the foundational knowledge underlying all S3-related questions on the DVA-C02. In the next day, we look at how, on top of this foundation, versioning and lifecycle policies automate data management.
+The S3 philosophy we looked at today — flat namespace, distributed replication, the cost trade-offs of storage classes — is the foundational knowledge underlying all S3-related questions on the DVA-C03. In the next day, we look at how, on top of this foundation, versioning and lifecycle policies automate data management.
 
 ## 📝 Practice Questions
 

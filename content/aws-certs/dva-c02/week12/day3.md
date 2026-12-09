@@ -2,7 +2,7 @@
 
 CloudFormation으로 Lambda 함수 하나를 제대로 배포하려면 생각보다 많은 게 필요하다. `AWS::Lambda::Function`만 있는 게 아니라, 그 함수를 호출할 권한(`AWS::Lambda::Permission`), 실행 역할(`AWS::IAM::Role`), API Gateway라면 RestApi·Resource·Method·Deployment·Stage가 줄줄이 따라붙는다. 함수 하나에 50~100줄의 보일러플레이트가 붙는 셈이다. 서버리스는 "작은 함수를 빠르게"가 핵심인데, 정작 그 함수를 선언하는 데 드는 수고가 너무 컸다. **AWS SAM(Serverless Application Model)** 은 이 문제를 정면으로 겨냥한다. 서버리스에 특화된 짧은 문법을 제공하고, 배포 시 그것을 완전한 CloudFormation으로 "펼친다(transform)".
 
-DVA-C02 시험 범위의 배포 도메인에 SAM이 든다. 단순 암기(Transform 선언 필수, Policy Templates 이름)도 필요하지만, "SAM이 CloudFormation과 무슨 관계인가", "sam local은 무엇을 시뮬레이트하고 무엇은 못 하나", "Policy Templates가 왜 안전한가" 같은 동작 원리가 더 중요하다.
+DVA-C03 시험 범위의 배포 도메인에 SAM이 든다. 단순 암기(Transform 선언 필수, Policy Templates 이름)도 필요하지만, "SAM이 CloudFormation과 무슨 관계인가", "sam local은 무엇을 시뮬레이트하고 무엇은 못 하나", "Policy Templates가 왜 안전한가" 같은 동작 원리가 더 중요하다.
 
 이번 글은 네 가지를 다룬다.
 

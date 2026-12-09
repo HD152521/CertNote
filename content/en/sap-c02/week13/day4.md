@@ -2,7 +2,7 @@
 
 The most common mistake in reducing cloud costs is looking only at the "total." When monthly bills drop from $100k to $90k it looks like success, but if traffic fell 50% in that period, you've actually **worsened unit cost**. Cost Optimization's real metric isn't total spend but **unit economics (cost per request, per user, per transaction).** Sustainability translates this same thinking to carbon—the goal is reducing "carbon per useful work," not absolute emissions.
 
-In SAP-C02, the two pillars appear with keywords like "Graviton shift for simultaneous cost and power savings," "zero idle cost," "auto-tier cold data," "measure carbon emissions." Interestingly, the pillars usually align (remove idle resources) but don't always coincide. Today we dig into unit economics, regulatory roots of carbon accounting, and trade-offs between both pillars.
+In SAP-C03, the two pillars appear with keywords like "Graviton shift for simultaneous cost and power savings," "zero idle cost," "auto-tier cold data," "measure carbon emissions." Interestingly, the pillars usually align (remove idle resources) but don't always coincide. Today we dig into unit economics, regulatory roots of carbon accounting, and trade-offs between both pillars.
 
 ## Cost Optimization — Consumption Model and Unit Economics
 

@@ -1,6 +1,6 @@
 # Day 2 - Direct Connect 아키텍처와 이중화: 전용선의 물리학
 
-온프레미스 데이터센터와 AWS를 연결하는 방법은 크게 두 가지다. 인터넷 위에 암호화 터널을 올리는 VPN, 그리고 물리적으로 전용 회선을 구축하는 Direct Connect. 개념은 단순하지만 AWS에서 Direct Connect를 제대로 설계하려면 BGP 라우팅 제어, VIF 종류 선택, 이중화 토폴로지, 페일오버 메커니즘까지 깊은 이해가 필요하다. SAP-C02에서 Direct Connect 문제는 단순 기능 암기가 아니라 "이 시나리오에서 어떤 VIF, 어떤 이중화, 어떤 BGP 조작이 정답인가"를 묻는다. 오늘은 DX의 물리 계층부터 BGP 우선순위 조작까지 전 스택을 다룬다.
+온프레미스 데이터센터와 AWS를 연결하는 방법은 크게 두 가지다. 인터넷 위에 암호화 터널을 올리는 VPN, 그리고 물리적으로 전용 회선을 구축하는 Direct Connect. 개념은 단순하지만 AWS에서 Direct Connect를 제대로 설계하려면 BGP 라우팅 제어, VIF 종류 선택, 이중화 토폴로지, 페일오버 메커니즘까지 깊은 이해가 필요하다. SAP-C03에서 Direct Connect 문제는 단순 기능 암기가 아니라 "이 시나리오에서 어떤 VIF, 어떤 이중화, 어떤 BGP 조작이 정답인가"를 묻는다. 오늘은 DX의 물리 계층부터 BGP 우선순위 조작까지 전 스택을 다룬다.
 
 ## Direct Connect의 물리적 현실: 전용선이란 무엇인가
 
@@ -94,7 +94,7 @@ LAG의 제약을 이해하는 것이 중요하다. LAG는 **같은 DX Location**
 
 ## DX 이중화 아키텍처: SLA와 비용의 트레이드오프
 
-AWS는 DX의 복원력 수준을 세 단계로 정의한다. 이 설계가 SAP-C02에서 반복적으로 등장한다.
+AWS는 DX의 복원력 수준을 세 단계로 정의한다. 이 설계가 SAP-C03에서 반복적으로 등장한다.
 
 ### Maximum Resiliency: 99.99% SLA
 
@@ -261,7 +261,7 @@ DX는 MTU 1500(기본)과 점보 프레임을 지원한다. 점보 프레임은 
 
 ## 정리
 
-Direct Connect는 AWS와 온프레미스를 연결하는 가장 강력하고 안정적인 방법이지만, 그 복잡성도 그만큼 높다. VIF 종류 선택(Private/Public/Transit), 이중화 레벨(Maximum/High/Development), BGP 우선순위 제어(MED, AS Path Prepending, Local Preference), 빠른 페일오버(BFD), L2 암호화(MACsec)까지 각 레이어에서 의사결정이 필요하다. SAP-C02 시험에서 DX 문제는 시나리오의 규모와 복원력 요구사항을 파악해 올바른 VIF와 이중화 구성을 고르는 문제다. 다음 장에서는 DX의 백업 또는 대안으로 자주 활용되는 Site-to-Site VPN을 깊이 다룬다.
+Direct Connect는 AWS와 온프레미스를 연결하는 가장 강력하고 안정적인 방법이지만, 그 복잡성도 그만큼 높다. VIF 종류 선택(Private/Public/Transit), 이중화 레벨(Maximum/High/Development), BGP 우선순위 제어(MED, AS Path Prepending, Local Preference), 빠른 페일오버(BFD), L2 암호화(MACsec)까지 각 레이어에서 의사결정이 필요하다. SAP-C03 시험에서 DX 문제는 시나리오의 규모와 복원력 요구사항을 파악해 올바른 VIF와 이중화 구성을 고르는 문제다. 다음 장에서는 DX의 백업 또는 대안으로 자주 활용되는 Site-to-Site VPN을 깊이 다룬다.
 
 ---
 

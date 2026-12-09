@@ -2,7 +2,7 @@
 
 This week we went through the 3 major axes of AWS's data tier: **RDS, ElastiCache, and Aurora**. We saw that each solves a different problem and has different trade-offs. RDS is the first-generation managed DB that delegates the operational burden of relational databases to AWS; Aurora is the second generation, one step above, that redesigned the storage and replication layers to be cloud-native; and ElastiCache is the complement that provides an in-memory cache tier on top of both.
 
-Data-domain questions on the DVA-C02 exam follow a fixed mold. They ask in scenario form, "given these requirements (availability, latency, cost, scalability, consistency), which service do you configure and how?" Today we regroup this week's content around scenarios and do a comprehensive check with 12 practical scenario questions.
+Data-domain questions on the DVA-C03 exam follow a fixed mold. They ask in scenario form, "given these requirements (availability, latency, cost, scalability, consistency), which service do you configure and how?" Today we regroup this week's content around scenarios and do a comprehensive check with 12 practical scenario questions.
 
 ## Decision Framework: 5 Steps for Choosing a Data Tier
 

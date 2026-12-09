@@ -18,7 +18,7 @@
       "name": "Security"
     },
     {
-      "name": "Deployment"
+      "name": "Testing and Deployment"
     },
     {
       "name": "Troubleshooting and Optimization"
@@ -26,8 +26,8 @@
   ],
   "faq": [
     {
-      "q": "How many questions are on the DVA-C02 exam, and how long is it?",
-      "a": "DVA-C02 has 65 questions and a time limit of 130 minutes. Questions are multiple-choice and multiple-response."
+      "q": "How many questions are on the DVA-C03 exam, and how long is it?",
+      "a": "DVA-C03 has 65 questions and a time limit of 130 minutes. Questions are multiple-choice and multiple-response."
     },
     {
       "q": "What is the passing score?",

@@ -2,7 +2,7 @@
 
 When a data lake spreads across an organization, two problems immediately surface. First is permissions. When all data is collected into S3, the sales team must not see PII columns, the Korean branch must see only Korean region rows, and if you start manually managing permissions for every new table, governance collapses. Second is real-time ingestion. When you must handle "data streaming in by the second" instead of batch loading once daily, which streaming platform and how you operate it determines the architecture.
 
-In SAP-C02 exams, this domain is tested with "row·column·cell-level permissions that cannot be solved with S3 bucket policies and IAM alone," "cross-account patterns where multiple AWS accounts share a single data lake," "stream platform selection when Kafka standards are required," and "minimizing operational burden for streams at tens of thousands of TPS." Today we decompose from first principles how Lake Formation's permission model differs from IAM and how MSK wraps Kafka as a managed service.
+In SAP-C03 exams, this domain is tested with "row·column·cell-level permissions that cannot be solved with S3 bucket policies and IAM alone," "cross-account patterns where multiple AWS accounts share a single data lake," "stream platform selection when Kafka standards are required," and "minimizing operational burden for streams at tens of thousands of TPS." Today we decompose from first principles how Lake Formation's permission model differs from IAM and how MSK wraps Kafka as a managed service.
 
 ## Why IAM and Bucket Policies Alone Are Not Enough — The Granularity Problem
 

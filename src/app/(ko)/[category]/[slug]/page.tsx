@@ -13,6 +13,7 @@ import { buildTrackContents } from '@/lib/certTrack';
 import BulletList from '@/components/ui/BulletList';
 import UpcomingExamNotice from '@/components/UpcomingExamNotice';
 import RetiredExamNotice from '@/components/RetiredExamNotice';
+import UpdatingExamNotice from '@/components/UpdatingExamNotice';
 import { ResumeLink } from '@/components/resume/ResumeLink';
 import { cn } from '@/lib/cn';
 import { linkDayRefHref } from '@/lib/navTree';
@@ -247,6 +248,7 @@ export default async function CertIndexPage({ params }: PageProps) {
       </header>
       {lang === 'en' && <SignupPrompt placement="hub" message="home" reserveSpace />}
       {examInfo?.retired && <RetiredExamNotice code={meta.code} retired={examInfo.retired} lang={lang} />}
+      {examInfo?.updating && <UpdatingExamNotice code={meta.code} updating={examInfo.updating} lang={lang} />}
       {upcoming && <UpcomingExamNotice code={meta.code} upcoming={upcoming} />}
       {/* 시험 정보(도메인 비중·FAQ·버전 비교)는 별도 페이지로 옮겼다 — 이 허브는 "간단히 보고
           Week로 넘어가기"가 목적인데 그 콘텐츠가 길어서 Week 목록을 밀어내고 있었다(유저 피드백,

@@ -15,6 +15,7 @@ import { ExamModePicker } from './ExamModePicker';
 import { ExamProgressBar } from './ExamProgressBar';
 import { PracticeFeedback, type CheckResult } from './PracticeFeedback';
 import { QuizShellLink } from '@/components/shell-lab/QuizShellLink';
+import { certLabel } from '@/lib/certLabel';
 
 interface CertOption { slug: string; code: string; name: string; domains: string[]; domainCounts?: Record<string, number>; domainLabelsEn?: Record<string, string> }
 
@@ -387,7 +388,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           <div className="mb-4 flex items-start justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-accent">
               <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              {q.slug} · {q.domainLabel ?? q.domain}
+              {certLabel(q.slug)} · {q.domainLabel ?? q.domain}
             </span>
             <button type="button" onClick={() => toggleMark(q.questionId)}
               className={cn('flex min-h-9 items-center gap-1 rounded-full border px-3 text-[11px] font-medium transition',
@@ -522,7 +523,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           return (
             <li key={`${it.questionId}-${i}`} className="rounded-lg border border-border bg-bg-elevated p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <Link href={lang === 'en' ? `/en/${it.slug}` : `/${DEFAULT_CATEGORY}/${it.slug}`} className="font-mono text-[11px] uppercase tracking-wider text-fg-faint hover:text-fg">{it.slug} · {it.domainLabel ?? it.domain}</Link>
+                <Link href={lang === 'en' ? `/en/${it.slug}` : `/${DEFAULT_CATEGORY}/${it.slug}`} className="font-mono text-[11px] uppercase tracking-wider text-fg-faint hover:text-fg">{certLabel(it.slug)} · {it.domainLabel ?? it.domain}</Link>
                 <span className={cn('flex h-5 w-5 items-center justify-center rounded-full text-xs', it.correct ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger')}>{it.correct ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}</span>
               </div>
               <p className="mb-3 font-medium leading-relaxed text-fg whitespace-pre-wrap"><InlineMd text={it.prompt} /></p>

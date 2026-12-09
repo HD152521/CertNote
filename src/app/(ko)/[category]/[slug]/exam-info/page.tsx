@@ -9,6 +9,7 @@ import ExamInfoCard from '@/components/ExamInfoCard';
 import ExamRevisionSection from '@/components/ExamRevisionSection';
 import UpcomingExamNotice from '@/components/UpcomingExamNotice';
 import RetiredExamNotice from '@/components/RetiredExamNotice';
+import UpdatingExamNotice from '@/components/UpdatingExamNotice';
 import { JsonLd } from '@/components/JsonLd';
 import { buildBreadcrumbLd, buildFaqPageLd } from '@/lib/structuredData';
 import { withDefaultOgImage } from '@/lib/ogImages';
@@ -115,6 +116,7 @@ export default async function ExamInfoPage({ params }: PageProps) {
         </h1>
       </header>
       {examInfo.retired && <RetiredExamNotice code={meta.code} retired={examInfo.retired} lang={lang} />}
+      {examInfo.updating && <UpdatingExamNotice code={meta.code} updating={examInfo.updating} lang={lang} />}
       {upcoming && <UpcomingExamNotice code={meta.code} upcoming={upcoming} />}
       <ExamInfoCard info={examInfo} lang={lang} section={section} />
       {/* 이전 시험 버전과의 차이. 문구가 한국어라 영어판에는 싣지 않는다(src/components/ExamRevisionSection.tsx). */}

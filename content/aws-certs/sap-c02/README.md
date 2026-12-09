@@ -1,4 +1,4 @@
-# 🏆 AWS Certified Solutions Architect - Professional (SAP-C02) 16주 학습 커리큘럼
+# 🏆 AWS Certified Solutions Architect - Professional (SAP-C03) 16주 학습 커리큘럼
 
 > **목표**: AWS Certified Solutions Architect - Professional 자격증 취득
 > **총 학습 기간**: 16주 × 5일 = 80일
@@ -11,7 +11,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 시험 코드 | SAP-C02 |
+| 시험 코드 | SAP-C03 |
 | 시험 시간 | 180분 |
 | 문제 수 | 75문항 (객관식·복수응답) |
 | 합격 점수 | 750 / 1000 |
@@ -25,10 +25,11 @@
 
 | 도메인 | 내용 | 비중 |
 |--------|------|------|
-| 1. 복잡한 조직을 위한 설계 | 멀티 계정, Organizations, SCP, 네트워크 통합 | 26% |
-| 2. 신규 솔루션 설계 | 가용성·성능·보안·비용을 모두 만족하는 신규 아키텍처 | 29% |
-| 3. 기존 솔루션의 마이그레이션·현대화 | 7R 전략, MGN/DMS, 컨테이너화·서버리스화 | 20% |
-| 4. 지속적 개선 | 운영 우수성, 자동화, 비용·성능·복원력 최적화 | 25% |
+| 1. 클라우드 기반 아키텍처 설계 및 구현 | 서버리스·컨테이너, AI/ML 통합, 하이브리드, 네트워크, 데이터 | 25% |
+| 2. 보안·규정 준수·거버넌스 | 자격 증명, 암호화, 거버넌스, 규정 준수, 책임 있는 AI | 25% |
+| 3. 비용 최적화 아키텍처 설계 | 요금 모델, 데이터 전송, 비용 가시성, 스토리지·DB 비용 | 15% |
+| 4. 복원력·마이그레이션·비즈니스 연속성 | 마이그레이션 전략, DR, 백업·장애 조치 | 15% |
+| 5. 운영 우수성 및 자동화 | IaC, CI/CD, 관측성, 운영 자동화 | 20% |
 
 ---
 
@@ -184,10 +185,10 @@
 ### Week 16: 최종 복습 + 모의고사
 | 일차 | 파일 | 주제 |
 |------|------|------|
-| 월 | [week16/day1.md](week16/day1.md) | 도메인 1 (복잡한 조직 설계) 종합 |
-| 화 | [week16/day2.md](week16/day2.md) | 도메인 2 (신규 솔루션) 종합 |
-| 수 | [week16/day3.md](week16/day3.md) | 도메인 3 (마이그레이션) 종합 |
-| 목 | [week16/day4.md](week16/day4.md) | 도메인 4 (지속 개선) 종합 |
+| 월 | [week16/day1.md](week16/day1.md) | SAP-C02 도메인 1 (복잡한 조직 설계) 종합 |
+| 화 | [week16/day2.md](week16/day2.md) | SAP-C02 도메인 2 (신규 솔루션) 종합 |
+| 수 | [week16/day3.md](week16/day3.md) | SAP-C02 도메인 3 (마이그레이션) 종합 |
+| 목 | [week16/day4.md](week16/day4.md) | SAP-C02 도메인 4 (지속 개선) 종합 |
 | 금 | [week16/day5.md](week16/day5.md) | 최종 모의고사 25문항 + 시험 당일 전략 |
 
 ---
@@ -220,7 +221,7 @@
 
 ## 🔗 유용한 자료
 
-- [AWS 공식 시험 가이드 (SAP-C02)](https://d1.awsstatic.com/training-and-certification/docs-sa-pro/AWS-Certified-Solutions-Architect-Professional_Exam-Guide.pdf)
+- [AWS 공식 시험 가이드 (SAP-C03)](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html)
 - [AWS 공식 샘플 문제](https://aws.amazon.com/ko/certification/certified-solutions-architect-professional/)
 - [AWS Skill Builder - SAP 학습 경로](https://skillbuilder.aws/)
 - [AWS Well-Architected Framework](https://aws.amazon.com/ko/architecture/well-architected/)

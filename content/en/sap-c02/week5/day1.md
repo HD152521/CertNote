@@ -2,7 +2,7 @@
 
 The most romantically appealing concept to engineers designing distributed systems for the first time is "multi-region." Yet in practice, you quickly realize the hard truth: **the moment data exists in multiple places simultaneously, everything becomes difficult.** Clocks fall out of sync, networks break, transactions fragment. Leslie Lamport's 1980s observation becomes reality: "A distributed system is one in which the failure of a computer you didn't even know existed can render your computer unusable."
 
-The real reason to study AWS multi-region is not "how do you turn on these services." **You must understand why these constraints arise and what trade-offs you must accept** so you can distinguish correct from incorrect answers in SAP-C02 scenarios. Today we start from the fundamentals.
+The real reason to study AWS multi-region is not "how do you turn on these services." **You must understand why these constraints arise and what trade-offs you must accept** so you can distinguish correct from incorrect answers in SAP-C03 scenarios. Today we start from the fundamentals.
 
 ## Why Multi-Region: Four Motivations
 

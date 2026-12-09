@@ -1,6 +1,6 @@
 # Day 1 - DynamoDB: The Philosophy of NoSQL and the Math of Partition Design
 
-There are two things that shock developers the most when they learn DynamoDB for the first time after years with relational databases. First, there are no JOINs. Second, you have to decide how you will query the data first and only then design the table - the exact opposite order from an RDBMS. In this day we understand why Amazon built Dynamo, the predecessor of DynamoDB, in 2007, and how its core ideas, partitioning and the consistency model, work. Once you understand these principles, the DynamoDB questions on the DVA-C02 can be solved without memorization.
+There are two things that shock developers the most when they learn DynamoDB for the first time after years with relational databases. First, there are no JOINs. Second, you have to decide how you will query the data first and only then design the table - the exact opposite order from an RDBMS. In this day we understand why Amazon built Dynamo, the predecessor of DynamoDB, in 2007, and how its core ideas, partitioning and the consistency model, work. Once you understand these principles, the DynamoDB questions on the DVA-C03 can be solved without memorization.
 
 ## Background of the Dynamo Paper - Amazon's Dilemma in 2007
 

@@ -1,6 +1,7 @@
 'use client';
 import { RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { certLabel } from '@/lib/certLabel';
 
 export interface DomainScore {
   slug: string;
@@ -43,7 +44,7 @@ export function ExamDomainScores({ rows, passMark, multiCert, lang, onRetryWeak 
             <li key={`${d.slug}-${d.domain}`}>
               <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-fg">
-                  {multiCert && <span className="mr-1.5 font-mono text-[11px] uppercase text-fg-faint">{d.slug}</span>}
+                  {multiCert && <span className="mr-1.5 font-mono text-[11px] uppercase text-fg-faint">{certLabel(d.slug)}</span>}
                   {d.domainLabel ?? d.domain}
                 </span>
                 <span className={cn('tabular-nums', low ? 'text-danger' : 'text-success')}>

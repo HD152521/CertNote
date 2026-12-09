@@ -28,7 +28,7 @@ const CERTS = [
   {
     sourceRepo: 'AWS_associate_developer',
     slug: 'dva-c02',
-    code: 'DVA-C02',
+    code: 'DVA-C03',
     level: 'associate',
     name: 'Developer - Associate',
     weeks: 13,
@@ -58,7 +58,7 @@ const CERTS = [
   {
     sourceRepo: 'AWS_professional_solutionArchitect',
     slug: 'sap-c02',
-    code: 'SAP-C02',
+    code: 'SAP-C03',
     level: 'professional',
     name: 'Solutions Architect - Professional',
     weeks: 16,

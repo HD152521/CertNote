@@ -8,7 +8,7 @@ This week's services share one design philosophy: even in situations where data 
 
 ## Week 4 Key Decision Tree
 
-On the SAP-C02 exam, hybrid cloud questions are usually decomposed along three axes. First, where must data/compute physically be? Second, how low must the latency be? Third, is a network connection possible? If you get a decision tree along these three axes into your hands, a question gets its direction in the first 15 seconds.
+On the SAP-C03 exam, hybrid cloud questions are usually decomposed along three axes. First, where must data/compute physically be? Second, how low must the latency be? Third, is a network connection possible? If you get a decision tree along these three axes into your hands, a question gets its direction in the first 15 seconds.
 
 ```
 Can the data not leave the customer's building?
@@ -196,7 +196,7 @@ With ECS Anywhere and EKS on Outposts Extended Cluster, the control plane is in 
 
 ---
 
-## SAP-C02 Scenario Decomposition Methodology (Applied to Week 4)
+## SAP-C03 Scenario Decomposition Methodology (Applied to Week 4)
 
 ```
 5-step analysis:

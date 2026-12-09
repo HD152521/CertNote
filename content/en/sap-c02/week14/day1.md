@@ -2,7 +2,7 @@
 
 On August 14, 2003, the Northeast Blackout struck the northeastern US and Canada, leaving 50 million people without power. Many companies depending solely on their own datacenters stopped operations—but financial institutions with geographically distant DR sites survived. This event embedded "DR is not IT's insurance but the core of Business Continuity" across the industry. Twenty years later, AWS commoditized DR by replacing what would cost hundreds of millions in on-premises building a second datacenter with a few API calls.
 
-In SAP-C02 exams, understanding DR as "turning on backups" stays at SAA level. Pro's core is the decision-making skill: choosing a strategy that precisely meets **RTO (Recovery Time Objective) and RPO (Recovery Point Objective)**—two numbers defined by business—while minimizing cost. Today we decompose why the four DR strategies organize into this spectrum, how sync/async replication obeys physical law, and how cloud inverted DR's economics.
+In SAP-C03 exams, understanding DR as "turning on backups" stays at SAA level. Pro's core is the decision-making skill: choosing a strategy that precisely meets **RTO (Recovery Time Objective) and RPO (Recovery Point Objective)**—two numbers defined by business—while minimizing cost. Today we decompose why the four DR strategies organize into this spectrum, how sync/async replication obeys physical law, and how cloud inverted DR's economics.
 
 ## RTO and RPO — Two Numbers That Decide Everything
 

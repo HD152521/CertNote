@@ -193,7 +193,7 @@ aws storagegateway create-tapes \
   --num-tapes-to-create 5
 ```
 
-Storage Gateway는 "기존 프로토콜 그대로, 백엔드만 클라우드"로 요약된다. 온프레미스 애플리케이션을 수정하지 않고 클라우드 스토리지의 비용 효율성, 가용성, 확장성을 바로 활용할 수 있다. SAP-C02에서 Storage Gateway 문제의 핵심 판단 기준은 프로토콜(NFS/SMB/iSCSI/VTL)과 AD 통합 여부, 그리고 상시 접근이냐 일회성 전송이냐다.
+Storage Gateway는 "기존 프로토콜 그대로, 백엔드만 클라우드"로 요약된다. 온프레미스 애플리케이션을 수정하지 않고 클라우드 스토리지의 비용 효율성, 가용성, 확장성을 바로 활용할 수 있다. SAP-C03에서 Storage Gateway 문제의 핵심 판단 기준은 프로토콜(NFS/SMB/iSCSI/VTL)과 AD 통합 여부, 그리고 상시 접근이냐 일회성 전송이냐다.
 
 ---
 

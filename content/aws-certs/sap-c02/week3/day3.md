@@ -1,6 +1,6 @@
 # Day 3 - Site-to-Site VPN과 Client VPN: IPsec 터널의 모든 것
 
-인터넷 위에 암호화 터널을 올리는 VPN은 1990년대 후반부터 기업 네트워킹의 핵심이었다. AWS가 2011년 Site-to-Site VPN을 출시했을 때 많은 기업은 이미 IPsec 기반 VPN에 익숙했다. 그러나 AWS의 VPN은 단순한 IP 터널 그 이상이다. TGW와 결합한 ECMP로 대역폭을 선형으로 확장하고, Global Accelerator와 연동해 전 세계 어디서든 낮은 지연을 보장하며, BGP로 온프레미스 라우팅 변경을 자동으로 반영한다. 오늘은 Site-to-Site VPN의 내부 동작 원리부터 ECMP를 활용한 대역폭 확장, Accelerated VPN, Client VPN의 인증 흐름까지 SAP-C02 수준의 깊이로 다룬다.
+인터넷 위에 암호화 터널을 올리는 VPN은 1990년대 후반부터 기업 네트워킹의 핵심이었다. AWS가 2011년 Site-to-Site VPN을 출시했을 때 많은 기업은 이미 IPsec 기반 VPN에 익숙했다. 그러나 AWS의 VPN은 단순한 IP 터널 그 이상이다. TGW와 결합한 ECMP로 대역폭을 선형으로 확장하고, Global Accelerator와 연동해 전 세계 어디서든 낮은 지연을 보장하며, BGP로 온프레미스 라우팅 변경을 자동으로 반영한다. 오늘은 Site-to-Site VPN의 내부 동작 원리부터 ECMP를 활용한 대역폭 확장, Accelerated VPN, Client VPN의 인증 흐름까지 SAP-C03 수준의 깊이로 다룬다.
 
 ## IPsec의 구조: VPN의 기반 기술
 
@@ -44,9 +44,9 @@ AWS Site-to-Site VPN은 정적 라우팅과 BGP 동적 라우팅을 모두 지�
 
 **BGP 동적 라우팅**: 온프레미스 라우터와 AWS VPN 엔드포인트 사이에 eBGP 세션을 수립한다. 온프레미스가 자신의 CIDR을 BGP로 광고하고, AWS는 VPC CIDR을 광고한다. 온프레미스 네트워크 변경이 자동으로 반영된다. 터널 장애 시 BGP가 대안 경로를 자동으로 선택한다.
 
-> ⚠️ **함정**: BGP를 사용해도 두 터널이 자동으로 Active-Active ECMP가 되는 것은 아니다. VGW는 ECMP를 지원하지 않아 AWS→온프레미스 방향은 터널 하나를 골라 보낸다(온프레미스→AWS 방향은 고객 장비가 두 터널을 모두 쓸 수 있다). 양방향으로 여러 터널에 분산해 대역폭을 합산하려면 **TGW에 연결하고 BGP + ECMP를 사용**해야 한다. SAP-C02에서 "대역폭을 늘려야 한다"는 시나리오에서 VGW를 TGW로 교체하는 것이 정답인 경우가 있다.
+> ⚠️ **함정**: BGP를 사용해도 두 터널이 자동으로 Active-Active ECMP가 되는 것은 아니다. VGW는 ECMP를 지원하지 않아 AWS→온프레미스 방향은 터널 하나를 골라 보낸다(온프레미스→AWS 방향은 고객 장비가 두 터널을 모두 쓸 수 있다). 양방향으로 여러 터널에 분산해 대역폭을 합산하려면 **TGW에 연결하고 BGP + ECMP를 사용**해야 한다. SAP-C03에서 "대역폭을 늘려야 한다"는 시나리오에서 VGW를 TGW로 교체하는 것이 정답인 경우가 있다.
 
-SAP-C02에서 BGP가 정답 쪽이다. "페일오버 자동화", "라우트 변경 자동 반영", "동적 라우팅" 키워드가 있으면 BGP다.
+SAP-C03에서 BGP가 정답 쪽이다. "페일오버 자동화", "라우트 변경 자동 반영", "동적 라우팅" 키워드가 있으면 BGP다.
 
 ## TGW + ECMP: VPN 대역폭의 선형 확장
 
@@ -127,7 +127,7 @@ Client VPN은 **OpenVPN 프로토콜** 기반이다. 클라이언트는 AWS가 �
 
 **1. Active Directory 인증**: AWS Directory Service 또는 온프레미스 AD와 연동. 사용자가 도메인 자격증명으로 로그인한다.
 
-**2. SAML 2.0 연합 (IAM Identity Center)**: SAML 2.0을 지원하는 IdP(Okta, Azure AD, 등)와 연동. SSO로 VPN 인증이 가능하다. SAP-C02에서 "운영 부담 최소화 + SSO + Client VPN"이면 이 조합이 정답이다.
+**2. SAML 2.0 연합 (IAM Identity Center)**: SAML 2.0을 지원하는 IdP(Okta, Azure AD, 등)와 연동. SSO로 VPN 인증이 가능하다. SAP-C03에서 "운영 부담 최소화 + SSO + Client VPN"이면 이 조합이 정답이다.
 
 **3. 상호 인증서 인증 (Mutual TLS)**: 서버 인증서와 클라이언트 인증서 모두 검증. 사용자 ID/PW 없이 인증서만으로 인증한다. 가장 강력한 인증이지만 인증서 관리 부담이 있다.
 
@@ -150,7 +150,7 @@ Client VPN 비용은 두 가지 요소로 구성된다. **Endpoint 시간당 요
 | BGP AS | AWS 고정 | 설정 가능 |
 | 비용 | 낮음 | TGW + VPN 연결 비용 |
 
-SAP-C02에서 VPN 문제의 전형적인 정답 흐름: "단일 VPC, 대역폭 무관 → VGW", "다중 VPC 또는 ECMP 또는 Accelerated → TGW".
+SAP-C03에서 VPN 문제의 전형적인 정답 흐름: "단일 VPC, 대역폭 무관 → VGW", "다중 VPC 또는 ECMP 또는 Accelerated → TGW".
 
 ## IPsec vs SSL VPN: Client VPN의 프로토콜 선택
 
@@ -243,7 +243,7 @@ aws ec2 associate-client-vpn-target-network \
   --subnet-id subnet-az-b
 ```
 
-Site-to-Site VPN은 빠른 구축, VPN 백업, DX 대안으로서의 즉시 대역폭 확장을 위해 AWS에서 가장 자주 사용되는 하이브리드 연결 솔루션이다. SAP-C02에서 핵심은 시나리오의 요구사항(대역폭, 지연, 이중화 수준, 사용자 수)을 파악해 VGW vs TGW, Static vs BGP, 일반 vs Accelerated, Site-to-Site vs Client VPN 중 올바른 조합을 선택하는 것이다.
+Site-to-Site VPN은 빠른 구축, VPN 백업, DX 대안으로서의 즉시 대역폭 확장을 위해 AWS에서 가장 자주 사용되는 하이브리드 연결 솔루션이다. SAP-C03에서 핵심은 시나리오의 요구사항(대역폭, 지연, 이중화 수준, 사용자 수)을 파악해 VGW vs TGW, Static vs BGP, 일반 vs Accelerated, Site-to-Site vs Client VPN 중 올바른 조합을 선택하는 것이다.
 
 ---
 

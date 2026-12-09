@@ -1,6 +1,6 @@
 # Day 4 - Route 53 Deep Dive: Health Check Algorithms, DNSSEC, Geoproximity Math, and Resolver Hybrid DNS
 
-On the SAP-C02 exam, Route 53 is not a simple "DNS service." It is the brain of global traffic routing, the link in hybrid DNS, and even a security layer through DNSSEC. If Day 22 covered the keyword mapping of the seven routing policies, today we dissect the algorithms that actually run inside them — the Health Check decision logic, the Geoproximity Bias math, and the internal workings of Resolver endpoints. When the exam asks "why this policy," without algorithm-level understanding you waver between two similar options.
+On the SAP-C03 exam, Route 53 is not a simple "DNS service." It is the brain of global traffic routing, the link in hybrid DNS, and even a security layer through DNSSEC. If Day 22 covered the keyword mapping of the seven routing policies, today we dissect the algorithms that actually run inside them — the Health Check decision logic, the Geoproximity Bias math, and the internal workings of Resolver endpoints. When the exam asks "why this policy," without algorithm-level understanding you waver between two similar options.
 
 ## Route 53 Health Checks: Three Types and the Internal Decision Logic
 

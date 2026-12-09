@@ -2,7 +2,7 @@
 
 Engineers designing big data processing for the first time typically start by asking, "Which service should we use? EMR? Glue? Athena?" But these three aren't competitors—they're the same engine (Apache Spark) wrapped in different operational models. EMR lets you directly operate Spark as a cluster; Glue abstracts Spark serverlessly; Athena exposes only SQL on top of Spark/Presto. So the real question becomes: "How much direct control of the cluster does this workload need, and how much operational burden are we willing to offload to AWS?"
 
-In SAP-C02 exams, this domain tests operational architecture: "running heavy Spark jobs across tens of thousands of nodes processing petabytes cost-optimally," "orchestrating pipelines with hundreds of interdependent steps," "keeping jobs alive through Spot interruptions and node failures." Today we'll dissect how EMR, Glue, and MWAA work internally, why they're architected that way, and build intuition for solving these scenarios.
+In SAP-C03 exams, this domain tests operational architecture: "running heavy Spark jobs across tens of thousands of nodes processing petabytes cost-optimally," "orchestrating pipelines with hundreds of interdependent steps," "keeping jobs alive through Spot interruptions and node failures." Today we'll dissect how EMR, Glue, and MWAA work internally, why they're architected that way, and build intuition for solving these scenarios.
 
 ## Why Distributed Processing — MapReduce to Spark History
 

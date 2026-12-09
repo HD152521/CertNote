@@ -1,5 +1,5 @@
 {
-  "examCode": "SAP-C02",
+  "examCode": "SAP-C03",
   "fullName": "AWS Certified Solutions Architect – Professional",
   "level": "professional",
   "questionCount": 75,
@@ -12,20 +12,21 @@
   "prerequisites": "AWS 서비스를 사용한 클라우드 솔루션 설계·구현 경험 2년 이상 권장",
   "format": "객관식 또는 복수응답형 75문항",
   "domains": [
-    { "name": "새 솔루션 설계", "weight": 29 },
-    { "name": "조직 복잡성에 대한 솔루션 설계", "weight": 26 },
-    { "name": "기존 솔루션의 지속적 개선", "weight": 25 },
-    { "name": "워크로드 마이그레이션 및 현대화", "weight": 20 }
+    { "name": "클라우드 기반 아키텍처 설계 및 구현", "weight": 25 },
+    { "name": "보안·규정 준수·거버넌스", "weight": 25 },
+    { "name": "비용 최적화 아키텍처 설계", "weight": 15 },
+    { "name": "복원력·마이그레이션·비즈니스 연속성", "weight": 15 },
+    { "name": "운영 우수성 및 자동화", "weight": 20 }
   ],
   "officialUrl": "https://aws.amazon.com/certification/certified-solutions-architect-professional/",
   "registerUrl": "https://www.aws.training/certification",
   "difficulty": "고급 · 실무 2년 이상 권장",
-  "source": "https://aws.amazon.com/certification/certified-solutions-architect-professional/",
-  "syncedAt": "2026-07-30",
+  "source": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html",
+  "syncedAt": "2026-12-09",
   "faq": [
     {
-      "q": "SAP-C02 시험은 몇 문항이고 시험 시간은 얼마나 되나요?",
-      "a": "SAP-C02은 총 75문항이며, 시험 시간은 180분입니다. 문항은 객관식과 복수응답형으로 출제됩니다."
+      "q": "SAP-C03 시험은 몇 문항이고 시험 시간은 얼마나 되나요?",
+      "a": "SAP-C03은 총 75문항이며, 시험 시간은 180분입니다. 문항은 객관식과 복수응답형으로 출제됩니다."
     },
     {
       "q": "합격 점수는 몇 점인가요?",
@@ -45,56 +46,46 @@
     }
   ],
   "revision": {
-    "previousCode": "SAP-C01",
-    "oldUntil": "2022-11-14",
-    "newSince": "2022-11-15",
+    "previousCode": "SAP-C02",
+    "oldUntil": "2026-11-16",
+    "newSince": "2026-11-17",
     "oldDomains": [
       {
-        "name": "조직 복잡성을 위한 설계",
-        "weight": 12.5
+        "name": "조직 복잡성에 대한 솔루션 설계",
+        "weight": 26
       },
       {
         "name": "새 솔루션 설계",
-        "weight": 31
-      },
-      {
-        "name": "마이그레이션 계획",
-        "weight": 15
-      },
-      {
-        "name": "비용 관리",
-        "weight": 12.5
+        "weight": 29
       },
       {
         "name": "기존 솔루션의 지속적 개선",
-        "weight": 29
+        "weight": 25
+      },
+      {
+        "name": "워크로드 마이그레이션 및 현대화",
+        "weight": 20
       }
     ],
     "changes": [
-      "도메인이 5개에서 4개로 재편됐습니다. 마이그레이션 계획(15%)과 비용 관리(12.5%) 도메인이 없어지고, 워크로드 마이그레이션 및 현대화(20%)가 생겼습니다.",
-      "조직 복잡성 도메인 비중이 12.5%에서 26%로 크게 늘었습니다.",
-      "채점 65문항·비채점 10문항과 합격 점수 750점은 그대로입니다.",
-      "AWS는 세부 주제의 추가·삭제 목록을 공개하지 않았습니다."
-    ],
-    "sources": [
-      "https://web.archive.org/web/20220701/https://aws.amazon.com/certification/coming-soon/"
-    ],
-    "checkedAt": "2026-10-27"
-  },
-  "upcoming": {
-    "code": "SAP-C03",
-    "since": "2026-11-17",
-    "changes": [
-      "도메인이 4개에서 5개로 바뀝니다. 보안·규정 준수·거버넌스(25%)와 운영 우수성 및 자동화(20%)가 독립 도메인이 됩니다.",
-      "생성형 AI를 아키텍처에 통합하는 내용이 추가됩니다(Amazon Bedrock, AgentCore, RAG, Guardrails).",
-      "포스트 양자 암호, IPv6 듀얼 스택 전환, 데이터 레이크·레이크하우스, 멀티 테넌트 설계가 추가됩니다.",
-      "IoT 서비스 전체, AppStream 2.0·WorkSpaces, 미디어 서비스가 출제 범위 목록에서 빠집니다.",
-      "채점 65문항·비채점 10문항은 그대로이고, 합격 점수는 750점에서 720점으로 내려갑니다."
+      "도메인이 4개에서 5개로 바뀌었습니다. 보안·규정 준수·거버넌스(25%)와 운영 우수성 및 자동화(20%)가 독립 도메인이 됐습니다.",
+      "생성형 AI·AI 에이전트·RAG를 아키텍처에 통합하는 과제와 책임 있는 AI 통제가 추가됐습니다(Amazon Bedrock, AgentCore, Guardrails).",
+      "포스트 양자 암호, IPv6 듀얼 스택 전환, 데이터 레이크·레이크하우스, 멀티 테넌트 설계가 추가됐습니다.",
+      "IoT 서비스, AppStream 2.0·WorkSpaces, 미디어 서비스(Elastic Transcoder·Kinesis Video Streams)가 출제 범위 목록에서 빠졌습니다.",
+      "채점 문항 수(65문항)·비채점 문항 수(10문항)와 합격 점수 750점은 그대로입니다."
     ],
     "sources": [
       "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html",
       "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html"
     ],
-    "checkedAt": "2026-10-27"
+    "checkedAt": "2026-12-09"
+  },
+  "updating": {
+    "previousCode": "SAP-C02",
+    "previousLastExamDate": "2026-11-16",
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html"
+    ],
+    "checkedAt": "2026-12-09"
   }
 }

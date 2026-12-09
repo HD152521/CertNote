@@ -1,6 +1,6 @@
 # Day 2 - Domain 2 Wrap-Up: Design for New Solutions (29%) - The History of Compute, CS Theory of Data Consistency, and the Internals of Event Architecture
 
-SAP-C02 Domain 2, "Design Solutions for New Solutions," has the largest exam weight at 29%. The essence of this domain is to ask for a **design that optimizes the 5 axes of availability, performance, security, cost, and operations at the same time**, going beyond SAA's "working design." The same question lays out 3-4 choices that all look like the answer, and you must pick "the single one with the lowest operational burden that accurately meets the requirements."
+SAP-C02 Domain 2, "Design Solutions for New Solutions," has the largest exam weight at 29%. The essence of this domain is to ask for a **design that optimizes the 5 axes of availability, performance, security, cost, and operations at the same time**, going beyond SAA's "working design." The same question lays out 3-4 choices that all look like the answer, and you must pick "the single one with the lowest operational burden that accurately meets the requirements." The domain split and weights in this note follow SAP-C02; SAP-C03 reorganized them into five domains.
 
 Today we organize Domain 2 into four axes - compute, data, events, and availability - and deeply break down each choice's **historical background, internal working principles, CS theory, and real incident cases**. If you go beyond memorizing mapping tables and understand "why this service has this shape," you can solve variant scenarios you've never seen.
 
@@ -26,7 +26,7 @@ Choosing ECS vs EKS is a trade-off of **"standard lock-in vs operational simplic
 
 ## Data - Consistency Models and the CAP Theorem
 
-Choosing a database is an important decision in SAP-C02. The key is to read **consistency, scalability, and access patterns**, going beyond "relational or not."
+Choosing a database is an important decision in SAP-C03. The key is to read **consistency, scalability, and access patterns**, going beyond "relational or not."
 
 | Requirement | DB | Key differentiator |
 |------|-----|------------|

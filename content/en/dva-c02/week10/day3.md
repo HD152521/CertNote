@@ -2,7 +2,7 @@
 
 If monitoring asks "is the system healthy now?", audit asks "who did what?" These are fundamentally different questions. CPU at 80% is faceless data; "who deleted the production S3 bucket at 3 AM yesterday?" is responsibility tracking. AWS has CloudWatch for the former and **CloudTrail** — an audit log recording every API call in an account — for the latter. And to *automatically respond* to recorded events is **EventBridge** — AWS's serverless event bus. Combine these two and security automations like "detect root account login, alert instantly" emerge.
 
-In the DVA-C02 exam, CloudTrail appears as the answer to "track who did this" scenarios, while EventBridge is the core of "event-driven architecture." Management vs. Data Events, 90-day retention's meaning, EventBridge pattern matching, and the security automation pattern binding the two are frequent topics. This article examines why CloudTrail can record "everything" (AWS's foundational "all operations are API calls" structure), how EventBridge evolved from CloudWatch Events, and the philosophy behind event-driven architecture.
+In the DVA-C03 exam, CloudTrail appears as the answer to "track who did this" scenarios, while EventBridge is the core of "event-driven architecture." Management vs. Data Events, 90-day retention's meaning, EventBridge pattern matching, and the security automation pattern binding the two are frequent topics. This article examines why CloudTrail can record "everything" (AWS's foundational "all operations are API calls" structure), how EventBridge evolved from CloudWatch Events, and the philosophy behind event-driven architecture.
 
 ## Why CloudTrail Records Everything: APIs Are the Control Plane
 

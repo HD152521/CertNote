@@ -127,7 +127,7 @@ function buildFaq(weekSpan: WeekSpan | null, awsCerts: CertMeta[]): FaqEntry[] {
     },
     {
       q: '어떤 자격증부터 시작해야 하나요?',
-      a: '목표 직무에 따라 다릅니다. 클라우드가 처음이면 CLF-C02(Cloud Practitioner)로 전체 지형을 잡고, 설계 직무는 SAA-C03, 개발 직무는 DVA-C02로 이어가는 경로가 일반적입니다. 직무별 순서와 각 단계를 밟는 이유는 자격증 로드맵에 단계별로 정리해 두었습니다.',
+      a: '목표 직무에 따라 다릅니다. 클라우드가 처음이면 CLF-C02(Cloud Practitioner)로 전체 지형을 잡고, 설계 직무는 SAA-C03, 개발 직무는 DVA-C03으로 이어가는 경로가 일반적입니다. 직무별 순서와 각 단계를 밟는 이유는 자격증 로드맵에 단계별로 정리해 두었습니다.',
     },
   ];
   if (weekSpan) {

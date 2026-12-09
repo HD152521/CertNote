@@ -1,6 +1,6 @@
 # Day 5 - Week 4 Review: Sharpening Real Exam Instincts with Comprehensive API Gateway Scenarios
 
-The API Gateway we covered in Week 4 is not a simple HTTP proxy. Three independent product families — REST API, HTTP API, and WebSocket API — implement different paradigms, each with different authentication methods, integration types, and performance characteristics. This review focuses less on reconfirming individual concepts and more on **edge cases and selection judgment**. DVA-C02 asks not "which service should I use" but "why is this configuration wrong" and "what is the root cause of this error". The scenario questions below are structured with the same kind of compound conditions that appear on the actual exam.
+The API Gateway we covered in Week 4 is not a simple HTTP proxy. Three independent product families — REST API, HTTP API, and WebSocket API — implement different paradigms, each with different authentication methods, integration types, and performance characteristics. This review focuses less on reconfirming individual concepts and more on **edge cases and selection judgment**. DVA-C03 asks not "which service should I use" but "why is this configuration wrong" and "what is the root cause of this error". The scenario questions below are structured with the same kind of compound conditions that appear on the actual exam.
 
 ---
 
@@ -107,14 +107,14 @@ If `Latency - IntegrationLatency` is large, API GW internal processing (auth, VT
 
 ---
 
-## DVA-C02 Domain Mapping
+## DVA-C03 Domain Mapping
 
 | Domain | Related Week 4 topics | Weight |
 |--------|----------------|------|
-| **Domain 1: Development with AWS Services** | Lambda Proxy integration, VTL, DynamoDB direct integration | 32% |
+| **Domain 1: Development with AWS Services** | Lambda Proxy integration, VTL, DynamoDB direct integration | 30% |
 | **Domain 2: Security** | SigV4, Lambda Authorizer, Cognito Authorizer, Resource Policy, WAF, mTLS | 26% |
-| **Domain 3: Deployment** | Stages, canary deployment, SAM integration, Stage Variables | 24% |
-| **Domain 4: Troubleshooting** | Latency vs IntegrationLatency, causes of 429/504/502 errors, Authorizer cache | 18% |
+| **Domain 3: Testing and Deployment** | Stages, canary deployment, SAM integration, Stage Variables | 22% |
+| **Domain 4: Troubleshooting** | Latency vs IntegrationLatency, causes of 429/504/502 errors, Authorizer cache | 22% |
 
 ---
 

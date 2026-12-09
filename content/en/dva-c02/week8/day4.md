@@ -2,7 +2,7 @@
 
 The typical scene when a startup first adopts AWS: two developers, code in Flask or Express, "We have to launch this somehow, but what's ALB, what's ASG, what's IAM Role?" To solve this situation, AWS launched **Elastic Beanstalk** in January 2011. The promise: "Just zip and upload your code, we'll automatically create EC2, ELB, ASG, CloudWatch — everything." 
 
-On DVA-C02, Beanstalk joins ECS, Lambda, App Runner as a "**when to choose which compute**" scenario axis. Especially the six deployment strategies' trade-offs, `.ebextensions` vs `.platform` distinction, and the RDS-inside-environment trap are consistent high-frequency exam points. This article begins from Beanstalk's internal structure — actually CloudFormation abstraction on top — through how each deployment strategy actually works.
+On DVA-C03, Beanstalk joins ECS, Lambda, App Runner as a "**when to choose which compute**" scenario axis. Especially the six deployment strategies' trade-offs, `.ebextensions` vs `.platform` distinction, and the RDS-inside-environment trap are consistent high-frequency exam points. This article begins from Beanstalk's internal structure — actually CloudFormation abstraction on top — through how each deployment strategy actually works.
 
 ## The Problem Beanstalk Aimed to Solve: Heroku Experience on AWS
 
@@ -276,7 +276,7 @@ eb terminate production-env
 
 Beanstalk is "AWS's most ambitious attempt to abstract all infrastructure complexity into one command." The promise mostly holds, but abstraction cracks needed `.ebextensions`/`.platform` escape hatches, and RDS lifecycle management remains user responsibility.
 
-For DVA-C02 prep: six deployment strategies' trade-offs, Web vs Worker environment difference, "don't put RDS inside environment" trap — nail these three and 80% of Beanstalk questions solve themselves. Next article: this week's finale — **CloudFormation's internals and SAM/CDK**.
+For DVA-C03 prep: six deployment strategies' trade-offs, Web vs Worker environment difference, "don't put RDS inside environment" trap — nail these three and 80% of Beanstalk questions solve themselves. Next article: this week's finale — **CloudFormation's internals and SAM/CDK**.
 
 ---
 

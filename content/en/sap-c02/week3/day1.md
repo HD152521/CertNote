@@ -1,6 +1,6 @@
 # Day 1 - VPC Peering vs Transit Gateway: Network Topology Selection
 
-When designing a cloud network, the first question you encounter is simple: "How do I connect two VPCs?" Initially, VPC Peering appears to be a clear solution. A few clicks in the console and two VPCs are communicating. But the moment VPCs grow from two to five, ten, or fifty, that initial clarity transforms into exponential complexity. To fundamentally solve this complexity, AWS launched Transit Gateway in 2018. Today, we'll delve deep into the architectural differences between the two services from a network theory perspective and master the routing isolation patterns that the SAP-C02 exam frequently tests.
+When designing a cloud network, the first question you encounter is simple: "How do I connect two VPCs?" Initially, VPC Peering appears to be a clear solution. A few clicks in the console and two VPCs are communicating. But the moment VPCs grow from two to five, ten, or fifty, that initial clarity transforms into exponential complexity. To fundamentally solve this complexity, AWS launched Transit Gateway in 2018. Today, we'll delve deep into the architectural differences between the two services from a network theory perspective and master the routing isolation patterns that the SAP-C03 exam frequently tests.
 
 ## Design Philosophy and Technical Limitations of VPC Peering
 
@@ -59,7 +59,7 @@ The core components of TGW are **Attachments** and **Route Tables**. VPCs, VPN c
 
 ## TGW Route Table Isolation Patterns (Exam Core)
 
-The reason TGW Route Table design appears repeatedly in SAP-C02 exams is that this feature is the core mechanism that satisfies large enterprise networks' logical separation requirements. There are two basic concepts: **Association** (which Route Table's routing decisions to follow) and **Propagation** (which Route Table to advertise its CIDR to).
+The reason TGW Route Table design appears repeatedly in SAP-C03 exams is that this feature is the core mechanism that satisfies large enterprise networks' logical separation requirements. There are two basic concepts: **Association** (which Route Table's routing decisions to follow) and **Propagation** (which Route Table to advertise its CIDR to).
 
 ### Pattern 1: Shared Service Isolation (Most Frequent in Exams)
 
@@ -250,13 +250,13 @@ aws ec2 enable-transit-gateway-route-table-propagation \
   --transit-gateway-route-table-id tgw-rtb-shared
 ```
 
-In SAP-C02 exams, TGW-related questions typically ask "Which Route Table design satisfies this isolation requirement?" The key is that Association holds routing decision authority and Propagation controls route advertisement. Dev↔Prod isolation is achieved by preventing both Attachments' CIDRs from Propagating to RT-Workload.
+In SAP-C03 exams, TGW-related questions typically ask "Which Route Table design satisfies this isolation requirement?" The key is that Association holds routing decision authority and Propagation controls route advertisement. Dev↔Prod isolation is achieved by preventing both Attachments' CIDRs from Propagating to RT-Workload.
 
 > ⚠️ **Pitfall**: When creating TGW, DefaultRouteTableAssociation=enable and DefaultRouteTablePropagation=enable are defaults. Creating with these settings means all new Attachments automatically associate with the default RT and propagate their CIDR to it. To implement isolation patterns, you must set both options to disable and manage RTs manually. If changing on an existing TGW, Attachments already associated with the default RT remain there, requiring careful attention.
 
 ## Conclusion
 
-VPC Peering remains a valid choice when directly connecting two VPCs without overlapping CIDRs. Latency is lowest and there's no additional cost. However, when you have three or more VPCs with isolation requirements or need a hybrid topology including VPN/Direct Connect, TGW is the right choice. For global multi-region networks, Cloud WAN significantly reduces operational complexity. Clearly understanding the trade-offs of these three options is the starting point for the SAP-C02 network domain.
+VPC Peering remains a valid choice when directly connecting two VPCs without overlapping CIDRs. Latency is lowest and there's no additional cost. However, when you have three or more VPCs with isolation requirements or need a hybrid topology including VPN/Direct Connect, TGW is the right choice. For global multi-region networks, Cloud WAN significantly reduces operational complexity. Clearly understanding the trade-offs of these three options is the starting point for the SAP-C03 network domain.
 
 ---
 

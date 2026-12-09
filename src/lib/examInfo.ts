@@ -66,6 +66,14 @@ export interface ExamRetired {
   checkedAt: string;
 }
 
+// 현재 버전으로 표시하지만 노트는 아직 이전 버전 기준인 트랙. 변경분을 다 반영하면 지운다.
+export interface ExamUpdating {
+  previousCode: string; // 노트를 쓴 기준 버전(예: 'DVA-C02')
+  previousLastExamDate: string; // 그 버전의 마지막 응시일(YYYY-MM-DD)
+  sources: string[];
+  checkedAt: string;
+}
+
 export interface ExamInfo {
   examCode: string;
   fullName: string;
@@ -104,6 +112,7 @@ export interface ExamInfo {
   revision?: ExamRevision; // 한국어 화면 전용(영어판에는 렌더하지 않는다)
   upcoming?: ExamUpcoming; // 한국어 화면 전용
   retired?: ExamRetired; // 두 언어 모두 표시
+  updating?: ExamUpdating; // 두 언어 모두 표시
 }
 
 // AWS 자격증 공통 시험 혜택·꿀팁(전 자격증 동일이라 공유 상수). 출처: AWS 공식 인증 혜택/FAQ 페이지.
@@ -245,6 +254,17 @@ export function isExamRetired(value: unknown): value is ExamRetired {
   );
 }
 
+export function isExamUpdating(value: unknown): value is ExamUpdating {
+  if (typeof value !== 'object' || value === null) return false;
+  const u = value as Record<string, unknown>;
+  return (
+    typeof u.previousCode === 'string' && u.previousCode.trim().length > 0 &&
+    typeof u.previousLastExamDate === 'string' && ISO_DATE.test(u.previousLastExamDate) &&
+    isStringList(u.sources, 1) &&
+    typeof u.checkedAt === 'string' && ISO_DATE.test(u.checkedAt)
+  );
+}
+
 // 다음 버전 안내를 보여 줄 날짜인가. 첫 응시일 당일부터는 "예정"이 아니므로 숨긴다.
 // today 는 YYYY-MM-DD 문자열로 받아 문자열 비교한다(시간대 변환 없이 결정적).
 // 한국 날짜(YYYY-MM-DD). 시간대 데이터 없이 UTC+9 를 더해 구한다(빌드 환경과 무관하게 결정적).
@@ -256,14 +276,15 @@ export function isUpcomingActive(upcoming: ExamUpcoming, today: string): boolean
   return today < upcoming.since;
 }
 
-// revision·upcoming 이 형식에 안 맞으면 그 블록만 버린다. 시험 정보 카드 전체를 잃을 이유는 없다.
+// revision·upcoming·retired·updating 이 형식에 안 맞으면 그 블록만 버린다. 시험 정보 카드 전체를 잃을 이유는 없다.
 function withValidExtras(info: ExamInfo): ExamInfo {
-  const { revision, upcoming, retired, ...rest } = info;
+  const { revision, upcoming, retired, updating, ...rest } = info;
   return {
     ...rest,
     ...(isExamRevision(revision) ? { revision } : {}),
     ...(isExamUpcoming(upcoming) ? { upcoming } : {}),
     ...(isExamRetired(retired) ? { retired } : {}),
+    ...(isExamUpdating(updating) ? { updating } : {}),
   };
 }
 

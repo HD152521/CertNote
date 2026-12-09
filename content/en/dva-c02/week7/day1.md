@@ -2,7 +2,7 @@
 
 People who are new to RDS usually ask, "I can just install MySQL on EC2, so why bother with RDS?" The answer is not mere convenience. RDS is a promise that "AWS takes on the operation of a relational database (Day-2 ops), which is in fact the heaviest and most error-prone area." Minor patching, backups, log rotation, failover automation, storage scaling - all of it is done with a console toggle or a single API call.
 
-RDS matters on the DVA-C02 exam for more than just being a "database option." It shows up as a candidate in scenario questions that ask **which data store a compute service such as Lambda, API Gateway, or ECS should choose**. So you need to first sort out the difference between Multi-AZ and Read Replicas, and how both diverge from Aurora and DynamoDB.
+RDS matters on the DVA-C03 exam for more than just being a "database option." It shows up as a candidate in scenario questions that ask **which data store a compute service such as Lambda, API Gateway, or ECS should choose**. So you need to first sort out the difference between Multi-AZ and Read Replicas, and how both diverge from Aurora and DynamoDB.
 
 ## The Origin of RDS: "Where the DBA Used to Be"
 

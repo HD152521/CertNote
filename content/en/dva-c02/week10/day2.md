@@ -2,7 +2,7 @@
 
 In monolithic applications, "why is it slow?" could be answered with a profiler. Follow the function call stack inside one process to see which function consumes time. But when a single request crosses API Gateway → Lambda → DynamoDB → external API → ElastiCache in microservices architecture, this approach breaks down. Each service only knows what happened inside itself; no one holds the whole request timeline. Even collecting all logs leaves you stuck on "how do I group *this request's* logs?" AWS X-Ray solves exactly this "sewing dispersed requests together" problem — a distributed tracing service.
 
-In the DVA-C02 exam, X-Ray appears as the answer to CloudWatch's limitation: "metrics tell you what's slow but not where." The differences in activation methods between Lambda and EC2, the indexing difference between Annotation and Metadata, how sampling works — these are frequent exam topics. This article investigates where distributed tracing came from (Google Dapper), how Trace IDs propagate across service boundaries, and why X-Ray "doesn't trace every request."
+In the DVA-C03 exam, X-Ray appears as the answer to CloudWatch's limitation: "metrics tell you what's slow but not where." The differences in activation methods between Lambda and EC2, the indexing difference between Annotation and Metadata, how sampling works — these are frequent exam topics. This article investigates where distributed tracing came from (Google Dapper), how Trace IDs propagate across service boundaries, and why X-Ray "doesn't trace every request."
 
 ## The Root of Distributed Tracing: Google Dapper and Causal Tracking
 

@@ -2,7 +2,7 @@
 
 When is the riskiest moment for a service in operation? A traffic surge? A database failure? Google's SRE book explains that about 70% of service outages come from changes to a running system. So the riskiest moment is **"right after a deployment."** The reason is simple: the very fact that a deployment has finished means "changes that were invisible until now have all been exposed to users at once."
 
-CodeDeploy is the tool that makes that risky moment safe. It carries out a deployment so that "you don't change everything at once, but little by little, verifying as you go, and able to revert immediately if a problem occurs." CodeDeploy is a major area on the DVA-C02 exam. In particular you need to know **the differences by deployment target (EC2 vs Lambda vs ECS)**, **the distinction between Blue/Green, Canary, and Linear**, and **the order of the lifecycle hooks in appspec.yml**.
+CodeDeploy is the tool that makes that risky moment safe. It carries out a deployment so that "you don't change everything at once, but little by little, verifying as you go, and able to revert immediately if a problem occurs." CodeDeploy is a major area on the DVA-C03 exam. In particular you need to know **the differences by deployment target (EC2 vs Lambda vs ECS)**, **the distinction between Blue/Green, Canary, and Linear**, and **the order of the lifecycle hooks in appspec.yml**.
 
 ## CodeDeploy's Design Philosophy: Treating Deployment as "Orchestration"
 

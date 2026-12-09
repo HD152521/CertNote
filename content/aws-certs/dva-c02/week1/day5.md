@@ -80,12 +80,12 @@ Permission Boundary는 IAM User/Role의 효과적 최대 권한을 정의하는 
 
 | 도메인 | 비중 | 1주차에서 다룬 영역 |
 |--------|------|------|
-| 개발 (Development) | 32% | SDK, CLI, credential chain |
+| 개발 (Development) | 30% | SDK, CLI, credential chain |
 | 보안 (Security) | 26% | IAM 전체, STS, SigV4 |
-| 배포 (Deployment) | 24% | (아직 안 다룸) |
-| 문제 해결 (Troubleshooting) | 18% | IAM 정책 시뮬레이션, `--debug`, get-caller-identity |
+| 테스트 및 배포 (Testing and Deployment) | 22% | (아직 안 다룸) |
+| 문제 해결 (Troubleshooting) | 22% | IAM 정책 시뮬레이션, `--debug`, get-caller-identity |
 
-1주차의 IAM 내용은 보안 26%와 문제 해결 18% 도메인의 바탕이 된다. IAM은 보안과 문제 해결 도메인 문제를 푸는 바탕이 된다.
+1주차의 IAM 내용은 보안 26%와 문제 해결 22% 도메인의 바탕이 된다. IAM은 보안과 문제 해결 도메인 문제를 푸는 바탕이 된다.
 
 ## 알아둬야 할 ARN 패턴
 

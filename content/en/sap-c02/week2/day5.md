@@ -1,6 +1,6 @@
 # Day 5 - Week 2 Integration: When Organizations, SCPs, CT, and IDC Meet in a Single Scenario
 
-On the Pro exam, the core four of Domain 1 (Design for Organizational Complexity, 26%) are **Organizations, SCPs, Control Tower, and IAM Identity Center**. If you studied these four separately over the week, today we seriously work through Pro questions where **they operate simultaneously in one scenario.**
+In SAP-C02 terms, the core four of Domain 1 (Design for Organizational Complexity, 26%) are **Organizations, SCPs, Control Tower, and IAM Identity Center**. If you studied these four separately over the week, today we seriously work through Pro questions where **they operate simultaneously in one scenario.**
 
 Domain 1 is hard not because of single-service knowledge but because **the layers are stacked on top of each other in the questions.** Even a single "the Region restriction isn't working" problem can entangle an SCP NotAction exception, OU inheritance, an IDC Permission Set's inline policy, and an RCP's blocking of external principals all at once. So today, rather than re-explaining each service, we look at what blast radius one service's decision causes in the others.
 

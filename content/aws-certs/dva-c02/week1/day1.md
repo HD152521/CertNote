@@ -96,14 +96,14 @@ CloudFront Functions와 Lambda@Edge도 자주 헷갈린다. **CloudFront Functio
 
 ## DVA 시험이 묻는 4개 도메인
 
-DVA-C02는 SAA와 달리 **개발자 시점의 보안·배포·문제 해결**에 무게가 실린다.
+DVA-C03은 SAA와 달리 **개발자 시점의 보안·배포·문제 해결**에 무게가 실린다.
 
 | 도메인 | 비중 | 핵심 키워드 |
 |--------|------|------|
-| 개발 (Development) | 32% | Lambda, API Gateway, DynamoDB, SDK, SAM |
+| 개발 (Development) | 30% | Lambda, API Gateway, DynamoDB, SDK, SAM |
 | 보안 (Security) | 26% | IAM, KMS, Cognito, Secrets Manager |
-| 배포 (Deployment) | 24% | CodePipeline, CodeBuild, CodeDeploy, Beanstalk, CloudFormation |
-| 문제 해결 (Troubleshooting) | 18% | CloudWatch, X-Ray, CloudTrail |
+| 테스트 및 배포 (Testing and Deployment) | 22% | CodePipeline, CodeBuild, CodeDeploy, Beanstalk, CloudFormation |
+| 문제 해결 (Troubleshooting) | 22% | CloudWatch, X-Ray, CloudTrail |
 
 SAA가 "어떻게 설계할 것인가"를 묻는다면, DVA는 "**어떻게 코드로 만들고 배포하고 디버깅할 것인가**"를 묻는다. 예를 들어 "Lambda가 콜드 스타트로 느리다"는 시나리오에 SAA는 "워밍 풀을 잡아라"로 충분하지만, DVA는 "Provisioned Concurrency를 alias에 attach하고, 변경 시 CodeDeploy Canary 10Percent5Minutes로 전환해라"까지 코드와 옵션 이름으로 답해야 한다.
 

@@ -12,22 +12,25 @@
   ],
   "domains": [
     {
-      "name": "Design for New Solutions"
+      "name": "Architecture Design and Implementation Built for the Cloud"
     },
     {
-      "name": "Design Solutions for Organizational Complexity"
+      "name": "Security, Compliance, and Governance"
     },
     {
-      "name": "Continuous Improvement for Existing Solutions"
+      "name": "Cost-Optimized Architecture Design"
     },
     {
-      "name": "Accelerate Workload Migration and Modernization"
+      "name": "Resilience, Migration, and Business Continuity"
+    },
+    {
+      "name": "Operational Excellence and Automation"
     }
   ],
   "faq": [
     {
-      "q": "How many questions are on the SAP-C02 exam, and how long is it?",
-      "a": "SAP-C02 has 75 questions and a time limit of 180 minutes. Questions are multiple choice and multiple response."
+      "q": "How many questions are on the SAP-C03 exam, and how long is it?",
+      "a": "SAP-C03 has 75 questions and a time limit of 180 minutes. Questions are multiple choice and multiple response."
     },
     {
       "q": "What is the passing score?",

@@ -2,7 +2,7 @@
 
 SQS in the previous article was a point-to-point model where "exactly one consumer takes a message." But many real-world events are of the kind "it happened once, but several places must react." When a single order is created, the inventory system, the payment system, the notification system, and the data warehouse all need to know at the same time. To do this with SQS, the producer would have to send the same message to 4 queues 4 times, and every time a new subscriber is added, the producer code would have to change. The **publish-subscribe** model flips this problem around. The producer publishes to a "topic" just once and doesn't care who is listening. Amazon SNS is a fully managed implementation of this model.
 
-On DVA-C02, SNS often appears paired with SQS. There are standalone questions too (filter policies, FIFO topics), but the central topic is "**fanout**," the pattern of combining SNS and SQS to reliably spread one event to several queues. This article covers why publish-subscribe decouples producers from subscribers, how SNS's "push, non-retaining" complements SQS's "pull, retaining," and how filter policies select messages "without subscriber code."
+On DVA-C03, SNS often appears paired with SQS. There are standalone questions too (filter policies, FIFO topics), but the central topic is "**fanout**," the pattern of combining SNS and SQS to reliably spread one event to several queues. This article covers why publish-subscribe decouples producers from subscribers, how SNS's "push, non-retaining" complements SQS's "pull, retaining," and how filter policies select messages "without subscriber code."
 
 ## Publish-Subscribe: Making the Producer Unaware of Subscribers
 

@@ -4,7 +4,7 @@
 
 그런데 YAML/JSON 템플릿에는 근본적 한계가 있다. 템플릿은 데이터지 프로그램이 아니라서 반복문도, 조건문도, 타입 검사도, 함수 추상화도 없다. 1,000줄짜리 템플릿을 복사·붙여넣기로 관리하다 보면 "차라리 코드였으면" 싶어진다. AWS CDK(Cloud Development Kit)는 그 요구에 대한 답이다. 진짜 프로그래밍 언어로 인프라를 쓰되, 결과물은 CloudFormation으로 떨어뜨린다.
 
-DVA-C02에서 CDK 자체는 깊게 다루지 않는다(synth가 CloudFormation을 만든다, bootstrap은 계정·리전당 1회 정도). 비중이 큰 쪽은 그 주변의 "서버리스 아키텍처를 어떻게 조립하느냐"다. Lambda를 Lambda가 직접 호출하면 왜 안 되는지, SQS와 SNS와 EventBridge가 언제 갈리는지, 멱등성을 왜 보장해야 하는지가 여기에 든다.
+DVA-C03에서 CDK 자체는 깊게 다루지 않는다(synth가 CloudFormation을 만든다, bootstrap은 계정·리전당 1회 정도). 비중이 큰 쪽은 그 주변의 "서버리스 아키텍처를 어떻게 조립하느냐"다. Lambda를 Lambda가 직접 호출하면 왜 안 되는지, SQS와 SNS와 EventBridge가 언제 갈리는지, 멱등성을 왜 보장해야 하는지가 여기에 든다.
 
 이번 글은 세 가지를 다룬다.
 

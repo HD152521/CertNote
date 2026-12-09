@@ -2,7 +2,7 @@
 
 Caches exist at every layer of a computer system. CPU L1/L2/L3, the OS page cache, the disk controller cache, the browser cache, the CDN — and between the application and the DB sits an **in-memory cache**. ElastiCache is the managed service that fills that spot, offering two engines, Redis and Memcached, from the same console. Both are in-memory, but their design philosophies are opposite — Redis bills itself as a "data structure server," and Memcached as a "simple distributed memory pool." This difference is the point you need to distinguish both on the exam and in practice.
 
-On DVA-C02, ElastiCache usually shows up in two forms. ① "DB load is too high + the same queries repeat" → introduce a cache. ② "Share sessions across multiple EC2/ECS instances" → ElastiCache Redis. And one level deeper, it asks "why is the cache showing stale data" — that is, the cache invalidation strategy. Today's material covers all three layers.
+On DVA-C03, ElastiCache usually shows up in two forms. ① "DB load is too high + the same queries repeat" → introduce a cache. ② "Share sessions across multiple EC2/ECS instances" → ElastiCache Redis. And one level deeper, it asks "why is the cache showing stale data" — that is, the cache invalidation strategy. Today's material covers all three layers.
 
 ## Why Caches Exist — An Application of Locality of Reference
 
