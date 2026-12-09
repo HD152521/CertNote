@@ -160,9 +160,102 @@ docker push 123456789.dkr.ecr.ap-northeast-2.amazonaws.com/my-app:latest
 
 > 📚 **Case study**: When Docker Hub imposed free/anonymous image pull rate limit (100-200 pulls per 6 hours) in 2020, many CI pipelines directly pulling base images broke with "Too Many Requests." AWS's recommended fix is **ECR pull-through cache** — fetch Docker Hub images once, cache in ECR, then all subsequent pulls come from ECR, avoiding both rate limits and external dependency. This "solve external dependency issues with caching" is a pattern that repeats across cloud.
 
+## Dockerfile Layer Order and Tagging Strategy in Practice
+
+Earlier we covered the caching principle "put frequently-changing commands at the bottom" in one line. In real Dockerfiles, this principle usually comes paired with a **multi-stage build**.
+
+```dockerfile
+# Stage 1: build-only — contains compilers/build tools, so the image is large
+FROM node:20 AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci                 # install deps: cache reused if package.json hasn't changed
+COPY . .                   # source code: changes most often, so it goes last
+RUN npm run build
+
+# Stage 2: runtime-only — pulls only the builder's output, discards build tools
+FROM node:20-slim
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+CMD ["node", "dist/index.js"]
+```
+
+What matters most in a multi-stage build is that **build tools never make it into the final image**. Stage 1 (`builder`) uses everything needed to compile/build, and stage 2 pulls in only the results via `COPY --from=builder`. This shrinks the image (and its attack surface) and reduces ECR storage cost and pull time. Layer ordering still applies inside this pattern — copying `package*.json` first and running `npm ci` before copying the source means a rebuild triggered only by source changes still reuses the cached dependency-install layer. Reverse the order (copy source first) and a single code change forces `npm ci` to rerun from scratch.
+
+**Tagging strategy** is a practical pattern that pairs with immutable tags. `:latest` makes it impossible to track "what's actually running" in production — the same tag points to a different image after every deploy. The practical pattern is tagging with a commit hash or build number (`my-app:a1b2c3d`, `my-app:build-482`). That way, the task definition's `image` field alone tells you exactly which commit is running, and combined with immutable tags, that tag can never later point to a different image.
+
+ECR's **lifecycle policy** pairs with this tagging strategy. For example, you can declare rules like "delete untagged images after 1 day" and "keep only the latest 10 images tagged with the `build-` prefix" as JSON.
+
+```json
+{
+  "rules": [
+    {
+      "rulePriority": 1,
+      "description": "Expire untagged images after 1 day",
+      "selection": { "tagStatus": "untagged", "countType": "sinceImagePushed", "countUnit": "days", "countNumber": 1 },
+      "action": { "type": "expire" }
+    },
+    {
+      "rulePriority": 2,
+      "description": "Keep only the latest 10 build- tagged images",
+      "selection": { "tagStatus": "tagged", "tagPrefixList": ["build-"], "countType": "imageCountMoreThan", "countNumber": 10 },
+      "action": { "type": "expire" }
+    }
+  ]
+}
+```
+
+Rules are evaluated in order of ascending `rulePriority`, and old unused images get cleaned up automatically, cutting both storage cost and the operational confusion of "which one is actually latest."
+
+## ECS Rolling Deployment Parameters, the Deployment Circuit Breaker, and EKS as Another Option
+
+When a service replaces tasks with a new revision (a rolling deployment), **`minimumHealthyPercent`** and **`maximumPercent`** control "how many must stay up at minimum during the swap" and "how many extra can be launched at most."
+
+- **`minimumHealthyPercent`**: The **minimum percentage of healthy tasks** that must be maintained during deployment. If desired count is 4 and this value is 50, at least 2 tasks must always be running during the deploy — so it replaces tasks 1-2 at a time.
+- **`maximumPercent`**: The **maximum percentage** allowed during deployment. With the same desired count of 4 and this value at 200, up to 8 tasks (new + old combined) can run temporarily — enabling a pattern where new tasks are launched first, their health is confirmed, and only then are old tasks taken down.
+
+The combination of these two determines the deployment style. `minimumHealthyPercent=100, maximumPercent=200` gives the safest (but temporarily 2x resource-consuming) rolling deployment, where new tasks launch and prove healthy before old ones are removed. `minimumHealthyPercent=50, maximumPercent=100` avoids extra resource usage but reduces available capacity during the swap.
+
+> ⚠️ **Trap**: A scenario asking for "no extra cost during deployment, and no reduction in available capacity either" is self-contradictory — satisfying both requires extra tasks (cost). Exam questions testing this trade-off with `minimumHealthyPercent`/`maximumPercent` numbers often include the trap that "both at 100% leaves zero room to swap."
+
+The **deployment circuit breaker** adds an "automatic stop and rollback" safeguard to this rolling deployment. If the new revision's tasks keep failing health checks, ECS **automatically halts the deployment after a threshold and rolls back to the last stable revision** — automation that prevents a failure from growing larger before a human notices and rolls back manually.
+
+If ECS is "AWS's own orchestrator," **Amazon EKS (Elastic Kubernetes Service)** is "Kubernetes, managed by AWS." Both solve the same container orchestration problem, but EKS uses standard Kubernetes APIs and manifests as-is.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: my-app }
+  template:
+    metadata:
+      labels: { app: my-app }
+    spec:
+      containers:
+        - name: my-app
+          image: 123456789.dkr.ecr.ap-northeast-2.amazonaws.com/my-app:a1b2c3d
+          ports: [{ containerPort: 8080 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app
+spec:
+  selector: { app: my-app }
+  ports: [{ port: 80, targetPort: 8080 }]
+  type: ClusterIP
+```
+
+A `Deployment` plays a role similar to an ECS service — declare "keep 3 running with this image" as the desired state, and the Kubernetes controller runs a reconciliation loop to match it. A `Service` sits in front of those pods with a stable internal endpoint, occupying a role similar to ECS's load balancer attachment. The permissions a pod needs to call AWS services (S3, DynamoDB, etc.) solve the same problem as ECS's taskRole, and the solution — **IRSA (IAM Roles for Service Accounts)** — was covered in Week 1 Day 3: it maps an IAM role to a pod's service account, splitting "runtime app permissions" per pod the way taskRole does per task. On the exam, EKS tends to show up less as deep manifest syntax and more as a multiple-choice question about "what's the same and different versus ECS/Fargate" — a managed control plane with a standard Kubernetes API, and the fact that it too can run serverlessly like Fargate.
+
 ## Summary
 
-ECS's core thesis is "maintain desired container state through a declarative reconciliation loop, choosing whether to run that data plane on EC2 directly or delegate to Fargate." Container isolation comes from namespace and cgroups kernel features. Fargate reinforces that weak isolation with Firecracker microVM for "serverless" safe multitenancy. awsvpc enforcement is Fargate's necessary outcome from hiding the host. executionRole and taskRole split separate "pre-launch infrastructure" from "runtime app" permissions by time, a least-privilege design. ECR backs the image supply chain with 12-hour tokens, layer caching, and pull-through cache. Most exam traps ask "which layer is the root cause of this symptom" on this pipeline.
+ECS's core thesis is "maintain desired container state through a declarative reconciliation loop, choosing whether to run that data plane on EC2 directly or delegate to Fargate." Container isolation comes from namespace and cgroups kernel features. Fargate reinforces that weak isolation with Firecracker microVM for "serverless" safe multitenancy. awsvpc enforcement is Fargate's necessary outcome from hiding the host. executionRole and taskRole split separate "pre-launch infrastructure" from "runtime app" permissions by time, a least-privilege design. ECR backs the image supply chain with 12-hour tokens, layer caching, and pull-through cache. Multi-stage builds, commit-hash tagging, and lifecycle policies together keep images small and traceable. `minimumHealthyPercent`/`maximumPercent` tune a rolling deployment's available capacity versus spare resources, the deployment circuit breaker auto-detects failures and rolls back, and EKS solves the same orchestration problem with the standard Kubernetes API. Most exam traps ask "which layer is the root cause of this symptom" on this pipeline.
 
 Next we'll move into CloudFormation's world where we declare all this infrastructure without clicking by hand.
 

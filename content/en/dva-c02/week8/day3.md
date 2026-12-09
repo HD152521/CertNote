@@ -328,7 +328,7 @@ class PipelineStack(Stack):
 
 ## Wrapping Up
 
-CodePipeline doesn't build or deploy directly. It's merely the conductor calling other tools in set order/conditions. That simple role's importance: "define release steps once, humans unnecessary thereafter" — that promise becomes possible. V2's variables and trigger filtering extend that promise to more sophisticated workflows.
+CodePipeline doesn't build or deploy directly. It's merely the conductor calling other tools in set order/conditions. That simple role's importance: "define release steps once, humans unnecessary thereafter" — that promise becomes possible. V2's variables and trigger filtering extend that promise to more sophisticated workflows. Part of what a Manual Approval stage guards — environment provisioning, post-deploy verification — can be AI-assisted, which is also covered in the AI development tools section in Week 1 Day 4.
 
 Next article covers the final safety net of automated pipeline — **CloudFormation's Change Set and drift detection**. How to validate infrastructure matches code, and how to preview code changes' production impact beforehand.
 

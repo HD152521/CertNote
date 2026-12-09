@@ -286,7 +286,7 @@ aws logs tail /aws/codebuild/my-app-build --follow
 
 ## 정리
 
-CodeCommit이 풀려던 문제는 "엔터프라이즈 환경에 맞는 IAM 통합 Git"이었고, 그 가치는 여전히 유효하지만 시장의 흐름은 GitHub로 옮겨갔다. CodeBuild가 풀려던 문제는 "빌드 인프라를 직접 관리하지 않고 buildspec 한 장으로 끝내는 CI"였고, 이쪽은 AWS 리소스와 깊이 통합하는 워크로드에서는 지금도 합리적인 선택이다.
+CodeCommit이 풀려던 문제는 "엔터프라이즈 환경에 맞는 IAM 통합 Git"이었고, 그 가치는 여전히 유효하지만 시장의 흐름은 GitHub로 옮겨갔다. CodeBuild가 풀려던 문제는 "빌드 인프라를 직접 관리하지 않고 buildspec 한 장으로 끝내는 CI"였고, 이쪽은 AWS 리소스와 깊이 통합하는 워크로드에서는 지금도 합리적인 선택이다. buildspec의 테스트 단계를 AI 도구가 보조하는 흐름(테스트 생성·커버리지 분석)은 1주차 4일차의 AI 개발 도구 절과 이어진다.
 
 다음 글에서는 이 두 칸 뒤에 붙는 **CodeDeploy**와 **CodePipeline**을 본다. 빌드 결과물을 EC2·Lambda·ECS로 어떻게 안전하게 흘려보내는지, Blue/Green과 canary가 어떻게 다르게 구현되는지, 그리고 파이프라인 자체를 코드로 관리하는 패턴까지 짚는다.
 
