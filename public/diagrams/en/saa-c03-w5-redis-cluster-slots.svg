@@ -1,58 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 272" width="760" height="272" role="img" aria-labelledby="xkf5m1t xkf5m1d">
-<title id="xkf5m1t">Redis cluster mode: hash slots and shards</title>
-<desc id="xkf5m1d">A key is hashed with CRC16 and taken modulo 16384 to get a slot. The 16384 slots are split across three shards (0-5460, 5461-10922, 10923-16383), and each shard has a primary and a replica in different Availability Zones.</desc>
-<defs><marker id="xkf5m1ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xkf5m1mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xkf5m1mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xkf5m1md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xkf5m1ma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xkf5m1mo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xkf5m1mg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xkf5m1md)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="270" rx="8"/>
-<rect class="box" x="30" y="20" width="80" height="44" rx="6" stroke="#768390"/>
-<text class="t" x="70" y="45.5" text-anchor="middle">Key</text>
-<path class="go" d="M110 42 L150 42"/>
-<rect class="box" x="150" y="20" width="210" height="44" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="255" y="45.5" text-anchor="middle">CRC16(key) mod 16384</text>
-<path class="go" d="M360 42 L400 42"/>
-<rect class="box" x="400" y="20" width="120" height="44" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="460" y="37" text-anchor="middle">slot</text>
-<text class="m" x="460" y="56" text-anchor="middle">slot number</text>
-<path d="M460 64 L460 86" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
-<path d="M140 86 L600 86" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
-<path class="go" d="M140 86 L140 112"/>
-<path class="go" d="M370 86 L370 112"/>
-<path class="go" d="M600 86 L600 112"/>
-<rect x="30" y="112" width="220" height="112" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
-<text class="t" x="140" y="134" text-anchor="middle">Shard 1</text>
-<text class="m" x="140" y="150" text-anchor="middle">slots 0 - 5460</text>
-<rect class="box" x="42" y="162" width="94" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="89" y="183" text-anchor="middle">Primary</text>
-<text class="m" x="89" y="202" text-anchor="middle">AZ-a</text>
-<rect class="box" x="144" y="162" width="94" height="52" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="191" y="183" text-anchor="middle">Replica</text>
-<text class="m" x="191" y="202" text-anchor="middle">AZ-b</text>
-<rect x="260" y="112" width="220" height="112" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
-<text class="t" x="370" y="134" text-anchor="middle">Shard 2</text>
-<text class="m" x="370" y="150" text-anchor="middle">slots 5461 - 10922</text>
-<rect class="box" x="272" y="162" width="94" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="319" y="183" text-anchor="middle">Primary</text>
-<text class="m" x="319" y="202" text-anchor="middle">AZ-b</text>
-<rect class="box" x="374" y="162" width="94" height="52" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="421" y="183" text-anchor="middle">Replica</text>
-<text class="m" x="421" y="202" text-anchor="middle">AZ-c</text>
-<rect x="490" y="112" width="220" height="112" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
-<text class="t" x="600" y="134" text-anchor="middle">Shard 3</text>
-<text class="m" x="600" y="150" text-anchor="middle">slots 10923 - 16383</text>
-<rect class="box" x="502" y="162" width="94" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="549" y="183" text-anchor="middle">Primary</text>
-<text class="m" x="549" y="202" text-anchor="middle">AZ-c</text>
-<rect class="box" x="604" y="162" width="94" height="52" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="651" y="183" text-anchor="middle">Replica</text>
-<text class="m" x="651" y="202" text-anchor="middle">AZ-a</text>
-<text class="m" x="380" y="252" text-anchor="middle">Cluster Mode Enabled: data is split by slot across shards, each with a primary and a replica</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 272" width="760" height="272" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Redis cluster mode: hash slots and shards</title><desc id="d">A key is hashed with CRC16 and taken modulo 16384 to get a slot. The 16384 slots are split across three shards (0-5460, 5461-10922, 10923-16383), and each shard has a primary and a replica in different Availability Zones</desc>
+<rect x="1" y="1" width="758" height="270" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="90" y="30" font-size="13" font-weight="700">Key</text>
+<path d="M90 36C90 46 90 46 90 56" fill="none" stroke="#539bf5" stroke-width="2.5"/><path d="M90 62L85.9 51.5L94.1 51.5z" fill="#539bf5"/>
+<text x="90" y="80" fill="#539bf5" font-size="11.5">CRC16(key) mod 16384</text>
+<text x="90" y="100" fill="#909dab" font-size="11">→ slot number</text>
+
+<rect x="20" y="124" width="220" height="130" rx="12" fill="#539bf5" fill-opacity=".07" stroke="#539bf5" stroke-width="2"/><text x="130" y="148" font-size="13" font-weight="700" fill="#539bf5">Shard 1</text><text x="130" y="164" fill="#909dab" font-size="11">slots 0–5460</text>
+<rect x="36" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#539bf5"/><text x="81" y="192" font-size="11" font-weight="700">Primary</text><text x="81" y="205" fill="#909dab" font-size="9.5">AZ-a</text>
+<rect x="134" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="179" y="192" font-size="11" font-weight="700">Replica</text><text x="179" y="205" fill="#909dab" font-size="9.5">AZ-b</text>
+
+<rect x="270" y="124" width="220" height="130" rx="12" fill="#b083f0" fill-opacity=".07" stroke="#b083f0" stroke-width="2"/><text x="380" y="148" font-size="13" font-weight="700" fill="#b083f0">Shard 2</text><text x="380" y="164" fill="#909dab" font-size="11">slots 5461–10922</text>
+<rect x="286" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#b083f0"/><text x="331" y="192" font-size="11" font-weight="700">Primary</text><text x="331" y="205" fill="#909dab" font-size="9.5">AZ-b</text>
+<rect x="384" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="429" y="192" font-size="11" font-weight="700">Replica</text><text x="429" y="205" fill="#909dab" font-size="9.5">AZ-c</text>
+
+<rect x="520" y="124" width="220" height="130" rx="12" fill="#57ab5a" fill-opacity=".07" stroke="#57ab5a" stroke-width="2"/><text x="630" y="148" font-size="13" font-weight="700" fill="#57ab5a">Shard 3</text><text x="630" y="164" fill="#909dab" font-size="11">slots 10923–16383</text>
+<rect x="536" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#57ab5a"/><text x="581" y="192" font-size="11" font-weight="700">Primary</text><text x="581" y="205" fill="#909dab" font-size="9.5">AZ-c</text>
+<rect x="634" y="176" width="90" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="679" y="192" font-size="11" font-weight="700">Replica</text><text x="679" y="205" fill="#909dab" font-size="9.5">AZ-a</text>
+<text x="380" y="245" fill="#909dab" font-size="11.5">Cluster Mode Enabled: data is split by slot across shards, each with a Primary + Replica</text>
 </svg>

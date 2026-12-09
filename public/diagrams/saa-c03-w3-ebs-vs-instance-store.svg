@@ -1,19 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t5 d5">
-<title id="t5">Instance Store와 EBS의 위치 차이</title>
-<desc id="d5">Instance Store는 EC2가 실행되는 물리 호스트에 직접 연결되어 재부팅 때만 데이터가 유지되고, 중지·종료·하이버네이션·호스트 장애에서는 사라진다. EBS는 같은 AZ의 여러 스토리지 서버에 네트워크로 분리되어 있어 인스턴스가 종료돼도 데이터가 남는다.</desc>
-<defs>
-<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar)}
-  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#arb)}
-  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
-<rect x="20" y="20" width="350" height="290" rx="10" fill="none" stroke="#f0a35e" stroke-width="1.5"/><text class="t" x="195" y="46" text-anchor="middle">Instance Store: 호스트에 직접 연결</text><rect class="box" x="45" y="70" width="300" height="110" rx="6" stroke="#444c56"/><text class="m" x="195" y="90" text-anchor="middle">물리 호스트</text><rect class="box" x="60" y="102" width="110" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="115" y="135" text-anchor="middle">EC2</text><rect class="box" x="220" y="102" width="110" height="56" rx="6" stroke="#f0a35e"/><text class="m" x="275" y="126" text-anchor="middle">Instance</text><text class="m" x="275" y="142" text-anchor="middle">Store (NVMe)</text><path d="M170 130 H218" stroke="#f0a35e" stroke-width="1.8" fill="none"/><text class="m" x="194" y="122" text-anchor="middle">PCIe</text><text class="m" x="195" y="208" text-anchor="middle">재부팅: 데이터 유지</text><text class="m" x="195" y="232" text-anchor="middle">중지 · 종료 · 하이버네이션 · 호스트 장애</text><text class="t" x="195" y="250" text-anchor="middle" style="fill:#f0a35e">→ 데이터 손실</text><text class="m" x="195" y="284" text-anchor="middle">네트워크 경유 없음</text><rect x="390" y="20" width="350" height="290" rx="10" fill="none" stroke="#6cb6ff" stroke-width="1.5"/><text class="t" x="565" y="46" text-anchor="middle">EBS: 네트워크 블록 스토리지</text><rect class="box" x="410" y="70" width="110" height="56" rx="6" stroke="#8ddb8c"/><text class="t" x="465" y="103" text-anchor="middle">EC2</text><rect x="570" y="62" width="150" height="130" rx="8" fill="none" stroke="#444c56"/><text class="m" x="645" y="80" text-anchor="middle">같은 AZ</text><rect class="box" x="585" y="90" width="120" height="26" rx="6" stroke="#6cb6ff"/><text class="m" x="645" y="107" text-anchor="middle">스토리지 서버</text><rect class="box" x="585" y="124" width="120" height="26" rx="6" stroke="#6cb6ff"/><text class="m" x="645" y="141" text-anchor="middle">스토리지 서버</text><rect class="box" x="585" y="158" width="120" height="26" rx="6" stroke="#6cb6ff"/><text class="m" x="645" y="175" text-anchor="middle">스토리지 서버</text><path class="go" d="M520 98 H568"/><text class="m" x="544" y="90" text-anchor="middle">NVMe</text><text class="m" x="565" y="216" text-anchor="middle">인스턴스와 논리적으로 분리</text><text class="t" x="565" y="240" text-anchor="middle" style="fill:#8ddb8c">인스턴스가 종료돼도 데이터 유지</text><text class="m" x="565" y="264" text-anchor="middle">여러 스토리지 서버에 분산 저장</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Instance Store와 EBS의 위치 차이</title><desc id="d">Instance Store는 EC2가 실행되는 물리 호스트에 직접 연결되어 재부팅 때만 데이터가 유지되고, 중지·종료·하이버네이션·호스트 장애에서는 사라진다. EBS는 같은 AZ의 여러 스토리지 서버에 네트워크로 분리되어 있어 인스턴스가 종료돼도 데이터가 남는다</desc>
+<rect x="1" y="1" width="758" height="328" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="20" width="350" height="290" rx="16" fill="#e0823d" fill-opacity=".06" stroke="#e0823d" stroke-width="2"/><text x="195" y="46" font-size="13" font-weight="700" fill="#e0823d">Instance Store: 호스트에 직접 연결</text>
+<rect x="45" y="70" width="300" height="110" rx="10" fill="#2d333b" fill-opacity=".5" stroke="#444c56"/><text x="195" y="88" fill="#909dab" font-size="11">물리 호스트</text>
+<g transform="translate(115 134)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-22" y="-26" width="44" height="52" rx="4" fill="#2d333b"/><path d="M-11 -16h6M3 -16h6M-11 -4h6M3 -4h6M-11 8h22"/></g><text x="115" y="168" font-size="11" font-weight="700">EC2</text>
+<g transform="translate(275 134)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-24" y="-20" width="48" height="40" rx="4" fill="#2d333b"/></g><text x="275" y="126" font-size="10.5" font-weight="700">Instance</text><text x="275" y="142" font-size="10.5" font-weight="700">Store (NVMe)</text>
+<path d="M155 134H228" stroke="#e0823d" stroke-width="2" fill="none"/><text x="194" y="126" fill="#909dab" font-size="10">PCIe</text>
+<text x="195" y="208" font-size="11.5">재부팅: 데이터 유지</text>
+<text x="195" y="230" fill="#909dab" font-size="11">중지·종료·하이버네이션·호스트 장애</text>
+<rect x="60" y="246" width="270" height="30" rx="8" fill="#e0823d" fill-opacity=".14" stroke="#e0823d"/><text x="195" y="266" fill="#e0823d" font-size="12" font-weight="700">→ 데이터 손실</text>
+<text x="195" y="296" fill="#909dab" font-size="10.5">네트워크 경유 없음</text>
+
+<rect x="390" y="20" width="350" height="290" rx="16" fill="#539bf5" fill-opacity=".06" stroke="#539bf5" stroke-width="2"/><text x="565" y="46" font-size="13" font-weight="700" fill="#539bf5">EBS: 네트워크 블록 스토리지</text>
+<g transform="translate(465 134)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-22" y="-26" width="44" height="52" rx="4" fill="#2d333b"/><path d="M-11 -16h6M3 -16h6M-11 -4h6M3 -4h6M-11 8h22"/></g><text x="465" y="168" font-size="11" font-weight="700">EC2</text>
+<path d="M505 134H548" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M554 134L543.5 129.9L543.5 138.1z" fill="#539bf5"/><text x="528" y="124" fill="#539bf5" font-size="10">NVMe</text>
+<rect x="558" y="86" width="150" height="130" rx="10" fill="#2d333b" fill-opacity=".5" stroke="#444c56"/><text x="633" y="104" fill="#909dab" font-size="10.5">같은 AZ</text>
+<rect x="574" y="112" width="120" height="26" rx="6" fill="#2d333b" stroke="#539bf5"/><text x="634" y="129" font-size="10" font-weight="700">스토리지 서버</text>
+<rect x="574" y="146" width="120" height="26" rx="6" fill="#2d333b" stroke="#539bf5"/><text x="634" y="163" font-size="10" font-weight="700">스토리지 서버</text>
+<rect x="574" y="180" width="120" height="26" rx="6" fill="#2d333b" stroke="#539bf5"/><text x="634" y="197" font-size="10" font-weight="700">스토리지 서버</text>
+<text x="565" y="236" font-size="11.5">인스턴스와 논리적으로 분리</text>
+<rect x="430" y="248" width="270" height="30" rx="8" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/><text x="565" y="268" fill="#57ab5a" font-size="12" font-weight="700">인스턴스가 종료돼도 데이터 유지</text>
+<text x="565" y="296" fill="#909dab" font-size="10.5">여러 스토리지 서버에 분산 저장</text>
 </svg>

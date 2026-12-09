@@ -1,21 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t12a d12a">
-<title id="t12a">데이터 복원력의 복제 모드</title>
-<desc id="d12a">동기 복제는 RDS Multi-AZ와 Aurora, 비동기 복제는 Read Replica와 S3 CRR이고, 리전을 넘으면 DynamoDB Global Tables는 모든 리전에서 쓰고 Aurora Global Database는 한 리전에서만 쓴다.</desc>
-<defs>
-<marker id="a12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="g12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-<marker id="o12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
-  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a12a)}
-  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g12a)}
-  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o12a)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
-<text class="t" x="130" y="38" text-anchor="middle" style="fill:#8ddb8c">동기 복제</text><rect class="box" x="20" y="56" width="220" height="104" rx="6" stroke="#8ddb8c"/><text class="t" x="130" y="82" text-anchor="middle">RDS Multi-AZ</text><text class="m" x="130" y="110" text-anchor="middle">쓰기를 스탠바이에 동기 복제</text><text class="m" x="130" y="132" text-anchor="middle">RPO 0 · 스탠바이는 읽기 안 받음</text><rect class="box" x="20" y="174" width="220" height="104" rx="6" stroke="#8ddb8c"/><text class="t" x="130" y="200" text-anchor="middle">Aurora</text><text class="m" x="130" y="228" text-anchor="middle">3개 AZ에 6벌 복제 스토리지</text><text class="m" x="130" y="250" text-anchor="middle">AZ 하나가 죽어도 데이터 유지</text><text class="t" x="375" y="38" text-anchor="middle" style="fill:#f0a35e">비동기 복제</text><rect class="box" x="265" y="56" width="220" height="104" rx="6" stroke="#f0a35e"/><text class="t" x="375" y="82" text-anchor="middle">Read Replica</text><text class="m" x="375" y="110" text-anchor="middle">읽기 확장용 사본</text><text class="m" x="375" y="132" text-anchor="middle">복제 지연 있음 · 강한 일관성 부적합</text><rect class="box" x="265" y="174" width="220" height="104" rx="6" stroke="#f0a35e"/><text class="t" x="375" y="200" text-anchor="middle">S3 CRR</text><text class="m" x="375" y="228" text-anchor="middle">리전 간 객체 복제</text><text class="m" x="375" y="250" text-anchor="middle">비동기</text><text class="t" x="620" y="38" text-anchor="middle" style="fill:#6cb6ff">리전 간 쓰기 방식</text><rect class="box" x="510" y="56" width="220" height="104" rx="6" stroke="#6cb6ff"/><text class="t" x="620" y="82" text-anchor="middle">DynamoDB Global Tables</text><text class="m" x="620" y="110" text-anchor="middle">모든 리전에서 쓰기 (Active-Active)</text><text class="m" x="620" y="132" text-anchor="middle">last-writer-wins · 최종 일관성</text><rect class="box" x="510" y="174" width="220" height="104" rx="6" stroke="#6cb6ff"/><text class="t" x="620" y="200" text-anchor="middle">Aurora Global Database</text><text class="m" x="620" y="228" text-anchor="middle">쓰기는 한 리전 (단일 라이터)</text><text class="m" x="620" y="250" text-anchor="middle">지연 보통 1초 미만</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">데이터 복원력의 복제 모드</title><desc id="d">동기 복제는 RDS Multi-AZ와 Aurora, 비동기 복제는 Read Replica와 S3 CRR이고, 리전을 넘으면 DynamoDB Global Tables는 모든 리전에서 쓰고 Aurora Global Database는 한 리전에서만 쓴다</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="20" width="350" height="120" rx="14" fill="#539bf5" fill-opacity=".06" stroke="#539bf5" stroke-width="2"/><text x="40" y="44" font-size="13" font-weight="700" fill="#539bf5" text-anchor="start">동기 복제</text>
+<text x="40" y="66" fill="#cdd9e5" font-size="11" text-anchor="start">RDS Multi-AZ — 쓰기를 스탠바이에 동기 복제</text>
+<text x="40" y="86" fill="#909dab" font-size="10" text-anchor="start">RPO 0 · 스탠바이는 읽기 안 받음</text>
+<text x="40" y="110" fill="#cdd9e5" font-size="11" text-anchor="start">Aurora — 3개 AZ에 6벌 복제 스토리지</text>
+<text x="40" y="128" fill="#909dab" font-size="10" text-anchor="start">AZ 하나가 죽어도 데이터 유지</text>
+
+<rect x="390" y="20" width="350" height="120" rx="14" fill="#b083f0" fill-opacity=".06" stroke="#b083f0" stroke-width="2"/><text x="410" y="44" font-size="13" font-weight="700" fill="#b083f0" text-anchor="start">비동기 복제</text>
+<text x="410" y="66" fill="#cdd9e5" font-size="11" text-anchor="start">Read Replica — 읽기 확장용 사본</text>
+<text x="410" y="86" fill="#909dab" font-size="10" text-anchor="start">복제 지연 있음 · 강한 일관성 부적합</text>
+<text x="410" y="110" fill="#cdd9e5" font-size="11" text-anchor="start">S3 CRR — 리전 간 객체 복제</text>
+<text x="410" y="128" fill="#909dab" font-size="10" text-anchor="start">비동기</text>
+
+<text x="380" y="166" fill="#909dab" font-size="11.5" font-weight="700">리전 간 쓰기 방식</text>
+<rect x="20" y="180" width="350" height="100" rx="14" fill="#e0823d" fill-opacity=".06" stroke="#e0823d" stroke-width="2"/><text x="40" y="204" font-size="13" font-weight="700" fill="#e0823d" text-anchor="start">DynamoDB Global Tables</text>
+<text x="40" y="226" fill="#cdd9e5" font-size="11" text-anchor="start">모든 리전에서 쓰기 (Active-Active)</text>
+<text x="40" y="246" fill="#909dab" font-size="10" text-anchor="start">last-writer-wins · 최종 일관성</text>
+
+<rect x="390" y="180" width="350" height="100" rx="14" fill="#57ab5a" fill-opacity=".06" stroke="#57ab5a" stroke-width="2"/><text x="410" y="204" font-size="13" font-weight="700" fill="#57ab5a" text-anchor="start">Aurora Global Database</text>
+<text x="410" y="226" fill="#cdd9e5" font-size="11" text-anchor="start">쓰기는 한 리전 (단일 라이터)</text>
+<text x="410" y="246" fill="#909dab" font-size="10" text-anchor="start">지연 보통 1초 미만</text>
 </svg>
