@@ -20,6 +20,8 @@
 - API는 "한 번 묻고 한 번 답 받기"의 기본 단위다. Claude Code와 Agent SDK는 이 API 호출을 여러 번 자동으로 반복하면서 도구를 쓰고 스스로 다음 행동을 판단하는 **루프**를 둘러싼다.
 - 네 경로가 완전히 분리된 것은 아니다 — Claude Code도 내부적으로는 API 위에서 동작하는 에이전트다.
 
+![앱은 모델과 직접 대화하고, Claude Code와 Agent SDK는 Messages API 위에 에이전트 루프를 얹었으며, 클라우드 경유 경로는 인증·청구 주체가 달라지는 네 갈래 길.](/diagrams/ccar-f-w1-d3-four-paths.svg)
+
 ## 클라우드 제공자를 거치는 경로
 
 - Anthropic에 직접 요청을 보내는 대신, 이미 쓰고 있는 클라우드 플랫폼(Amazon Bedrock, Google Cloud 등)의 마켓플레이스를 거쳐 Claude를 호출하는 경로도 있다.
