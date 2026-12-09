@@ -1,57 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 285" width="760" height="285" role="img" aria-labelledby="t d">
-<title id="t">Lambda 콜드 스타트와 웜 스타트</title>
-<desc id="d">콜드 스타트에서는 MicroVM 할당, 코드 배치, 런타임 초기화, 초기화 코드 실행을 거친 뒤에야 핸들러가 실행된다. 웜 스타트에서는 실행 환경을 재사용하므로 이 준비 단계를 건너뛰고 바로 핸들러를 실행한다.</desc>
-<defs>
-<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
-<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ab)}
-  .og{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#ao)}
-  .gg{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#ag)}
-  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
-  .life{stroke:#444c56;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
-  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="283" rx="8"/>
-<text class="t" x="20" y="34" text-anchor="start" style="fill:#f0a35e">콜드 스타트</text>
-<rect class="box" x="20" y="46" width="132" height="52" rx="6" stroke="#f0a35e"/>
-<text class="t" x="86" y="69" text-anchor="middle">MicroVM 할당</text>
-<text class="m" x="86" y="86" text-anchor="middle">슬롯 확보</text>
-<path class="go" d="M152 72 H162"/>
-<rect class="box" x="162" y="46" width="132" height="52" rx="6" stroke="#f0a35e"/>
-<text class="t" x="228" y="69" text-anchor="middle">코드 배치</text>
-<text class="m" x="228" y="86" text-anchor="middle">S3 에서 다운로드</text>
-<path class="go" d="M294 72 H304"/>
-<rect class="box" x="304" y="46" width="132" height="52" rx="6" stroke="#f0a35e"/>
-<text class="t" x="370" y="69" text-anchor="middle">런타임 초기화</text>
-<text class="m" x="370" y="86" text-anchor="middle">Python · Java 등</text>
-<path class="go" d="M436 72 H446"/>
-<rect class="box" x="446" y="46" width="132" height="52" rx="6" stroke="#f0a35e"/>
-<text class="t" x="512" y="69" text-anchor="middle">초기화 코드</text>
-<text class="m" x="512" y="86" text-anchor="middle">import · DB 연결 등</text>
-<path class="go" d="M578 72 H588"/>
-<rect class="box" x="588" y="46" width="132" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="654" y="77" text-anchor="middle">핸들러 실행</text>
-<path d="M20 110 V116 H570 V110" stroke="#768390" stroke-width="1.2" fill="none" transform="translate(0 0)"/>
-<text class="m" x="295" y="134" text-anchor="middle">핸들러 실행 전까지가 콜드 스타트 지연</text>
-<text class="t" x="20" y="180" text-anchor="start" style="fill:#6cb6ff">웜 스타트 — 실행 환경 재사용</text>
-<rect class="box" x="20" y="192" width="132" height="52" rx="6" stroke="#444c56" stroke-dasharray="4 3"/>
-<text class="t" x="86" y="223" text-anchor="middle">생략</text>
-<rect class="box" x="162" y="192" width="132" height="52" rx="6" stroke="#444c56" stroke-dasharray="4 3"/>
-<text class="t" x="228" y="223" text-anchor="middle">생략</text>
-<rect class="box" x="304" y="192" width="132" height="52" rx="6" stroke="#444c56" stroke-dasharray="4 3"/>
-<text class="t" x="370" y="223" text-anchor="middle">생략</text>
-<rect class="box" x="446" y="192" width="132" height="52" rx="6" stroke="#444c56" stroke-dasharray="4 3"/>
-<text class="t" x="512" y="223" text-anchor="middle">생략</text>
-<rect class="box" x="588" y="192" width="132" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="654" y="223" text-anchor="middle">핸들러 실행</text>
-<path class="go" d="M578 218 H588"/>
-<text class="m" x="300" y="266" text-anchor="middle">준비 단계를 건너뛰고 바로 실행</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 285" width="760" height="285" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Lambda 콜드 스타트와 웜 스타트</title><desc id="d">콜드 스타트에서는 MicroVM 할당, 코드 배치, 런타임 초기화, 초기화 코드 실행을 거친 뒤에야 핸들러가 실행된다. 웜 스타트에서는 실행 환경을 재사용하므로 이 준비 단계를 건너뛰고 바로 핸들러를 실행한다</desc>
+<rect x="1" y="1" width="758" height="283" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="24" y="28" font-size="14" font-weight="700" text-anchor="start" fill="#e0823d">콜드 스타트</text>
+<rect x="24" y="40" width="130" height="56" rx="8" fill="#2d333b" stroke="#e0823d"/><text x="89" y="62" font-size="11" font-weight="700">MicroVM 할당</text><text x="89" y="78" fill="#909dab" font-size="10">슬롯 확보</text>
+<rect x="166" y="40" width="130" height="56" rx="8" fill="#2d333b" stroke="#e0823d"/><text x="231" y="62" font-size="11" font-weight="700">코드 배치</text><text x="231" y="78" fill="#909dab" font-size="10">S3에서 다운로드</text>
+<rect x="308" y="40" width="130" height="56" rx="8" fill="#2d333b" stroke="#e0823d"/><text x="373" y="62" font-size="11" font-weight="700">런타임 초기화</text><text x="373" y="78" fill="#909dab" font-size="10">Python·Java 등</text>
+<rect x="450" y="40" width="130" height="56" rx="8" fill="#2d333b" stroke="#e0823d"/><text x="515" y="62" font-size="11" font-weight="700">초기화 코드</text><text x="515" y="78" fill="#909dab" font-size="10">import·DB 연결</text>
+<rect x="592" y="40" width="130" height="56" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><text x="657" y="62" font-size="11" font-weight="700">핸들러 실행</text>
+<path d="M154 68H166M296 68H308M438 68H450M580 68H592" stroke="#e0823d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="24" y="106" width="698" height="22" rx="11" fill="#e0823d" fill-opacity=".14" stroke="#e0823d"/><text x="373" y="121" fill="#e0823d" font-size="11.5" font-weight="700">핸들러 실행 전까지가 콜드 스타트 지연</text>
+
+<text x="24" y="166" font-size="14" font-weight="700" text-anchor="start" fill="#57ab5a">웜 스타트 — 실행 환경 재사용</text>
+<rect x="24" y="178" width="130" height="48" rx="8" fill="#2d333b" fill-opacity=".4" stroke="#768390" stroke-dasharray="4 3"/><text x="89" y="206" fill="#909dab" font-size="11">생략</text>
+<rect x="166" y="178" width="130" height="48" rx="8" fill="#2d333b" fill-opacity=".4" stroke="#768390" stroke-dasharray="4 3"/><text x="231" y="206" fill="#909dab" font-size="11">생략</text>
+<rect x="308" y="178" width="130" height="48" rx="8" fill="#2d333b" fill-opacity=".4" stroke="#768390" stroke-dasharray="4 3"/><text x="373" y="206" fill="#909dab" font-size="11">생략</text>
+<rect x="450" y="178" width="130" height="48" rx="8" fill="#2d333b" fill-opacity=".4" stroke="#768390" stroke-dasharray="4 3"/><text x="515" y="206" fill="#909dab" font-size="11">생략</text>
+<rect x="592" y="178" width="130" height="48" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><text x="657" y="206" font-size="11" font-weight="700">핸들러 실행</text>
+<rect x="24" y="238" width="698" height="22" rx="11" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/><text x="373" y="253" fill="#57ab5a" font-size="11.5" font-weight="700">준비 단계를 건너뛰고 바로 실행</text>
 </svg>

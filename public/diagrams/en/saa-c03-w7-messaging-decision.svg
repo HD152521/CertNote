@@ -1,22 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="ttl dsc">
-<title id="ttl">Choosing a messaging service: four questions and the matching service</title>
-<desc id="dsc">If one consumer handles the message and it is done, choose SQS; if several systems must receive the same event, choose SNS; if events must be re-read, choose Kinesis; if events must be routed by their shape with rules, choose EventBridge.</desc>
-<defs>
-<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker>
-<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a)}
-  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o)}
-  .gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#g)}
-  .dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#d)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
-<text class="m" x="180" y="26" text-anchor="middle">Question</text><text class="m" x="610" y="26" text-anchor="middle">Service</text><rect class="box" x="24" y="40" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="70" text-anchor="middle">One consumer handles it?</text><path class="go" d="M344 65 H420"/><rect class="box" x="422" y="40" width="150" height="50" rx="6" stroke="#8ddb8c"/><text class="t" x="497" y="70" text-anchor="middle">SQS</text><text class="t" x="590" y="70" text-anchor="start">point-to-point</text><rect class="box" x="24" y="102" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="132" text-anchor="middle">Deliver to many systems?</text><path class="go" d="M344 127 H420"/><rect class="box" x="422" y="102" width="150" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="497" y="132" text-anchor="middle">SNS</text><text class="t" x="590" y="132" text-anchor="start">fanout</text><rect class="box" x="24" y="164" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="194" text-anchor="middle">Need to re-read events?</text><path class="go" d="M344 189 H420"/><rect class="box" x="422" y="164" width="150" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="497" y="194" text-anchor="middle">Kinesis</text><text class="t" x="590" y="194" text-anchor="start">replayable stream</text><rect class="box" x="24" y="226" width="320" height="50" rx="6" stroke="#444c56"/><text class="t" x="184" y="256" text-anchor="middle">Route by event shape?</text><path class="go" d="M344 251 H420"/><rect class="box" x="422" y="226" width="150" height="50" rx="6" stroke="#adbac7"/><text class="t" x="497" y="256" text-anchor="middle">EventBridge</text><text class="t" x="590" y="256" text-anchor="start">rule-based routing</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Choosing a messaging service: four questions</title><desc id="d">Pick SQS if one consumer finishes the job, SNS if the same event must reach several systems, Kinesis if events must be re-read, and EventBridge if routing by event shape and rules is needed</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="188" y="30" fill="#909dab" font-size="12" font-weight="700">Question</text><text x="420" y="30" fill="#909dab" font-size="12" font-weight="700">Service</text><text x="620" y="30" fill="#909dab" font-size="12" font-weight="700">Pattern</text>
+
+<rect x="24" y="44" width="330" height="54" rx="10" fill="#2d333b" stroke="#373e47"/><text x="44" y="76" font-size="12" text-anchor="start">One consumer finishes it?</text>
+<path d="M354 71H386" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M392 71L381.5 66.9L381.5 75.1z" fill="#539bf5"/>
+<rect x="396" y="50" width="130" height="42" rx="8" fill="#539bf5" fill-opacity=".14" stroke="#539bf5"/><text x="461" y="76" font-size="13" font-weight="700">SQS</text>
+<text x="620" y="76" fill="#909dab" font-size="11.5">point-to-point</text>
+
+<rect x="24" y="110" width="330" height="54" rx="10" fill="#2d333b" stroke="#373e47"/><text x="44" y="142" font-size="12" text-anchor="start">Deliver to several systems?</text>
+<path d="M354 137H386" stroke="#57ab5a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M392 137L381.5 132.9L381.5 141.1z" fill="#57ab5a"/>
+<rect x="396" y="116" width="130" height="42" rx="8" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/><text x="461" y="142" font-size="13" font-weight="700">SNS</text>
+<text x="620" y="142" fill="#909dab" font-size="11.5">fan-out</text>
+
+<rect x="24" y="176" width="330" height="54" rx="10" fill="#2d333b" stroke="#373e47"/><text x="44" y="208" font-size="12" text-anchor="start">Need to re-read events?</text>
+<path d="M354 203H386" stroke="#b083f0" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M392 203L381.5 198.9L381.5 207.1z" fill="#b083f0"/>
+<rect x="396" y="182" width="130" height="42" rx="8" fill="#b083f0" fill-opacity=".14" stroke="#b083f0"/><text x="461" y="208" font-size="13" font-weight="700">Kinesis</text>
+<text x="620" y="208" fill="#909dab" font-size="11.5">replayable stream</text>
+
+<rect x="24" y="242" width="330" height="54" rx="10" fill="#2d333b" stroke="#373e47"/><text x="44" y="274" font-size="12" text-anchor="start">Route by event shape?</text>
+<path d="M354 269H386" stroke="#e0823d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M392 269L381.5 264.9L381.5 273.1z" fill="#e0823d"/>
+<rect x="396" y="248" width="130" height="42" rx="8" fill="#e0823d" fill-opacity=".14" stroke="#e0823d"/><text x="461" y="274" font-size="12" font-weight="700">EventBridge</text>
+<text x="620" y="274" fill="#909dab" font-size="11.5">rule-based routing</text>
 </svg>

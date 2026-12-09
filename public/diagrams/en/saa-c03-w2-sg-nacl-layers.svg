@@ -1,20 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 328" width="760" height="328" role="img" aria-labelledby="t5 d5">
-<title id="t5">NACL and Security Group as two layers</title>
-<desc id="d5">A packet from the internet must pass the NACL at the subnet boundary and then the security group at the ENI boundary before reaching EC2, and both must allow it. The stateful security group lets replies through automatically, while the stateless NACL needs a rule for the reply too.</desc>
-<defs>
-<marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="g5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a5)}
-  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g5)}
-  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3}
-  .ln{stroke:#768390;stroke-width:1.4;fill:none}
-</style>
-<rect class="card" x="1" y="1" width="758" height="326" rx="8"/>
-<ellipse class="box" cx="80" cy="164" rx="52" ry="30" stroke="#444c56"/><text class="t" x="80" y="169" text-anchor="middle">Internet</text><rect class="box" x="170" y="36" width="560" height="196" rx="10" stroke="#f0a35e"/><text class="t" style="fill:#f0a35e;font-size:13px" x="186" y="58" text-anchor="start">Subnet boundary: NACL (Stateless)</text><rect class="box" x="300" y="76" width="410" height="140" rx="8" stroke="#6cb6ff"/><text class="t" style="fill:#6cb6ff;font-size:13px" x="316" y="98" text-anchor="start">ENI boundary: Security Group (Stateful)</text><rect class="box" x="560" y="120" width="120" height="76" rx="6" stroke="#8ddb8c"/><text class="t" x="620" y="163" text-anchor="middle">EC2</text><path class="go" d="M132 150H556"/><path class="gr" stroke-dasharray="4 3" d="M556 182H132"/><text class="m" x="235" y="142" text-anchor="middle" style="fill:#adbac7">inbound</text><text class="m" x="235" y="198" text-anchor="middle" style="fill:#adbac7">reply</text><circle cx="170" cy="150" r="4" fill="#f0a35e"/><circle cx="300" cy="150" r="4" fill="#6cb6ff"/><circle cx="170" cy="182" r="4" fill="#f0a35e"/><circle cx="300" cy="182" r="4" fill="#6cb6ff"/><text class="m" x="40" y="262" style="fill:#f0a35e">●</text><text class="m" x="58" y="262" text-anchor="start" style="fill:#adbac7">NACL: the reply needs its own allow rule (Stateless)</text><text class="m" x="40" y="284" style="fill:#6cb6ff">●</text><text class="m" x="58" y="284" text-anchor="start" style="fill:#adbac7">SG: reply to an allowed connection passes automatically (Stateful)</text><text class="m" x="40" y="310" text-anchor="start">Both must allow (AND); one deny drops the packet</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 328" width="760" height="328" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">NACL and Security Group: two layers of defense</title><desc id="d">A packet from the internet must pass the subnet-boundary NACL first, then the ENI-boundary security group, to reach EC2 — both must allow it. The stateful security group lets the response through automatically, but the stateless NACL needs a rule for the response too</desc>
+<rect x="1" y="1" width="758" height="326" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(70 150) scale(0.9)" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse rx="34" ry="20" fill="#2d333b"/></g><text x="70" y="156" font-size="12" font-weight="700">Internet</text>
+<rect x="150" y="40" width="580" height="220" rx="16" fill="#e0823d" fill-opacity=".06" stroke="#e0823d" stroke-width="2" stroke-dasharray="6 5"/><text x="166" y="64" fill="#e0823d" font-size="13" font-weight="700" text-anchor="start">Subnet boundary: NACL (Stateless)</text>
+<rect x="270" y="86" width="430" height="150" rx="14" fill="#539bf5" fill-opacity=".06" stroke="#539bf5" stroke-width="2" stroke-dasharray="6 5"/><text x="286" y="110" fill="#539bf5" font-size="13" font-weight="700" text-anchor="start">ENI boundary: Security Group (Stateful)</text>
+<g transform="translate(610 165)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-20" y="-24" width="40" height="48" rx="4" fill="#2d333b"/><path d="M-10 -14h6M2 -14h6M-10 -2h6M2 -2h6M-10 10h20"/></g><text x="610" y="200" font-size="13" font-weight="700">EC2</text>
+<path d="M104 150C150 150 170 150 220 150" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 150L215.5 145.9L215.5 154.1z" fill="#e0823d"/>
+<path d="M220 150C250 150 250 150 280 150" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 150L275.5 145.9L275.5 154.1z" fill="#539bf5"/>
+<text x="250" y="140" font-size="12" font-weight="700">inbound packet</text>
+<path d="M280 196C250 196 250 196 220 196" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M214 196L224.5 191.9L224.5 200.1z" fill="#539bf5"/>
+<path d="M220 196C170 196 150 196 104 196" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M98 196L108.5 191.9L108.5 200.1z" fill="#e0823d"/>
+<text x="250" y="212" fill="#909dab" font-size="12">response</text>
+<rect x="24" y="276" width="710" height="22" rx="11" fill="#e0823d" fill-opacity=".14" stroke="#e0823d"/><text x="380" y="291" font-size="11.5">NACL: a rule must allow the response too (stateless) · SG: an allowed connection's response returns automatically (stateful)</text>
+<text x="380" y="314" fill="#909dab" font-size="12">Both must allow it (AND) — either one denying drops the packet</text>
 </svg>

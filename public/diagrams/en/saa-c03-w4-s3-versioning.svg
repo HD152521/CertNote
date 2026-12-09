@@ -1,19 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 342" width="760" height="342" role="img" aria-labelledby="t7 d7">
-<title id="t7">S3 versioning: PUT and DELETE</title>
-<desc id="d7">With versioning on, every PUT to a key stacks a new version; a plain DELETE adds a Delete Marker as the latest version so GetObject returns 404, and removing the marker makes the previous version latest again.</desc>
-<defs>
-<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#ar)}
-  .back{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#arb)}
-  .n{fill:#6cb6ff;font:700 12px system-ui, sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="340" rx="8"/>
-<text class="t" x="380" y="34" text-anchor="middle">Key: data/report.pdf</text><rect x="24" y="50" width="170" height="220" rx="10" fill="none" stroke="#444c56"/><text class="t" x="109" y="74" text-anchor="middle">1  PUT</text><rect class="box" x="39" y="108" width="140" height="30" rx="6" stroke="#6cb6ff"/><text class="m" x="109" y="127" text-anchor="middle">v1</text><text class="n" x="172" y="104" text-anchor="end">latest</text><rect x="206" y="50" width="170" height="220" rx="10" fill="none" stroke="#444c56"/><text class="t" x="291" y="74" text-anchor="middle">2  PUT again</text><rect class="box" x="221" y="108" width="140" height="30" rx="6" stroke="#6cb6ff"/><text class="m" x="291" y="127" text-anchor="middle">v2</text><text class="n" x="354" y="104" text-anchor="end">latest</text><rect class="box" x="221" y="146" width="140" height="30" rx="6" stroke="#444c56"/><text class="m" x="291" y="165" text-anchor="middle">v1</text><rect x="388" y="50" width="170" height="220" rx="10" fill="none" stroke="#444c56"/><text class="t" x="473" y="74" text-anchor="middle">3  DELETE</text><rect class="box" x="403" y="108" width="140" height="30" rx="6" stroke="#f0a35e"/><text class="m" x="473" y="127" text-anchor="middle">Delete Marker</text><text class="n" x="536" y="104" text-anchor="end">latest</text><rect class="box" x="403" y="146" width="140" height="30" rx="6" stroke="#444c56"/><text class="m" x="473" y="165" text-anchor="middle">v2</text><rect class="box" x="403" y="184" width="140" height="30" rx="6" stroke="#444c56"/><text class="m" x="473" y="203" text-anchor="middle">v1</text><text class="m" x="473" y="238" text-anchor="middle">GetObject → 404</text><rect x="570" y="50" width="170" height="220" rx="10" fill="none" stroke="#444c56"/><text class="t" x="655" y="74" text-anchor="middle">4  Remove the marker</text><rect class="box" x="585" y="108" width="140" height="30" rx="6" stroke="#6cb6ff"/><text class="m" x="655" y="127" text-anchor="middle">v2</text><text class="n" x="718" y="104" text-anchor="end">latest</text><rect class="box" x="585" y="146" width="140" height="30" rx="6" stroke="#444c56"/><text class="m" x="655" y="165" text-anchor="middle">v1</text><text class="m" x="655" y="200" text-anchor="middle">v2 is latest again</text><text class="m" x="380" y="302" text-anchor="middle">DELETE with a version ID removes that version permanently</text><text class="m" x="380" y="322" text-anchor="middle">Old versions are all billed → expire them with Lifecycle</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 342" width="760" height="342" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">S3 versioning: PUT and DELETE</title><desc id="d">Each PUT on a versioned key stacks a new version. A plain DELETE adds a delete marker as the latest, so GetObject returns 404; removing the marker makes the prior version latest again</desc>
+<rect x="1" y="1" width="758" height="340" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="30" font-size="13" font-weight="700">Key: data/report.pdf</text>
+<rect x="24" y="48" width="170" height="220" rx="12" fill="#539bf5" fill-opacity=".05" stroke="#539bf5" stroke-width="2" stroke-dasharray="6 5"/><text x="109" y="72" font-size="12" font-weight="700" fill="#539bf5">① Upload</text>
+<rect x="39" y="106" width="140" height="30" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2.5"/><text x="109" y="126" font-size="11">v1</text><text x="172" y="102" fill="#57ab5a" font-size="10" font-weight="700" text-anchor="end">latest</text>
+
+<rect x="206" y="48" width="170" height="220" rx="12" fill="#b083f0" fill-opacity=".05" stroke="#b083f0" stroke-width="2" stroke-dasharray="6 5"/><text x="291" y="72" font-size="12" font-weight="700" fill="#b083f0">② Re-upload</text>
+<rect x="221" y="106" width="140" height="30" rx="6" fill="#2d333b" stroke="#b083f0" stroke-width="2.5"/><text x="291" y="126" font-size="11">v2</text><text x="354" y="102" fill="#57ab5a" font-size="10" font-weight="700" text-anchor="end">latest</text>
+<rect x="221" y="144" width="140" height="30" rx="6" fill="#2d333b" stroke="#444c56"/><text x="291" y="164" font-size="11">v1</text>
+
+<rect x="388" y="48" width="170" height="220" rx="12" fill="#e0823d" fill-opacity=".05" stroke="#e0823d" stroke-width="2" stroke-dasharray="6 5"/><text x="473" y="72" font-size="12" font-weight="700" fill="#e0823d">③ DELETE</text>
+<rect x="403" y="106" width="140" height="30" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="2.5"/><text x="473" y="126" font-size="10.5">Delete Marker</text><text x="536" y="102" fill="#57ab5a" font-size="10" font-weight="700" text-anchor="end">latest</text>
+<rect x="403" y="144" width="140" height="30" rx="6" fill="#2d333b" stroke="#444c56"/><text x="473" y="164" font-size="11">v2</text>
+<rect x="403" y="182" width="140" height="30" rx="6" fill="#2d333b" stroke="#444c56"/><text x="473" y="202" font-size="11">v1</text>
+<text x="473" y="238" fill="#e0823d" font-size="11" font-weight="700">GetObject → 404</text>
+
+<rect x="570" y="48" width="170" height="220" rx="12" fill="#57ab5a" fill-opacity=".05" stroke="#57ab5a" stroke-width="2" stroke-dasharray="6 5"/><text x="655" y="68" font-size="11.5" font-weight="700" fill="#57ab5a">④ Remove marker</text>
+<rect x="585" y="106" width="140" height="30" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2.5"/><text x="655" y="126" font-size="11">v2</text><text x="718" y="102" fill="#57ab5a" font-size="10" font-weight="700" text-anchor="end">latest</text>
+<rect x="585" y="144" width="140" height="30" rx="6" fill="#2d333b" stroke="#444c56"/><text x="655" y="164" font-size="11">v1</text>
+<text x="655" y="200" fill="#909dab" font-size="11">v2 is latest again</text>
+
+<text x="380" y="302" fill="#909dab" font-size="11.5">A DELETE naming a version ID permanently removes that version</text>
+<text x="380" y="322" fill="#909dab" font-size="11.5">Old versions are billed too — use Lifecycle to expire them</text>
 </svg>

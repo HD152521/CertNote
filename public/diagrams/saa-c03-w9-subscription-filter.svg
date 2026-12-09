@@ -1,38 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="xe57z45t xe57z45d">
-<title id="xe57z45t">CloudWatch Logs subscription filter</title>
-<desc id="xe57z45d">CloudWatch Logs pushes matching log events from a log group through a subscription filter to Lambda for low-latency per-event handling, to Kinesis Data Streams for high-volume multi-consumer streams, or to Firehose for delivery to storage.</desc>
-<defs><marker id="xe57z45ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xe57z45mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xe57z45mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xe57z45md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xe57z45ma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xe57z45mo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xe57z45mg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xe57z45md)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
-<rect class="box" x="20" y="90" width="140" height="70" rx="6" stroke="#768390"/>
-<text class="t" x="90" y="120" text-anchor="middle">로그 그룹</text>
-<text class="m" x="90" y="139" text-anchor="middle">로그 이벤트</text>
-<path class="go" d="M160 125 L210 125"/>
-<rect class="box" x="210" y="90" width="170" height="70" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="295" y="120" text-anchor="middle">Subscription filter</text>
-<text class="m" x="295" y="139" text-anchor="middle">패턴 예: ERROR</text>
-<path d="M380 125 L410 125" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
-<path d="M410 54 L410 196" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
-<path class="go" d="M410 54 L440 54"/>
-<rect class="box" x="440" y="28" width="300" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="590" y="49" text-anchor="middle">Lambda</text>
-<text class="m" x="590" y="68" text-anchor="middle">이벤트별 즉시 처리</text>
-<path class="go" d="M410 122 L440 122"/>
-<rect class="box" x="440" y="96" width="300" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="590" y="117" text-anchor="middle">Kinesis Data Streams</text>
-<text class="m" x="590" y="136" text-anchor="middle">대용량·다수 컨슈머</text>
-<path class="go" d="M410 190 L440 190"/>
-<rect class="box" x="440" y="164" width="300" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="590" y="185" text-anchor="middle">Firehose</text>
-<text class="m" x="590" y="204" text-anchor="middle">S3 등으로 적재</text>
-<text class="m" x="380" y="246" text-anchor="middle">CloudWatch 가 로그를 밀어 주므로 폴링 주기·읽은 위치(커서) 관리가 필요 없다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">CloudWatch Logs 구독 필터</title><desc id="d">CloudWatch Logs는 로그 그룹에서 패턴에 맞는 로그 이벤트를 구독 필터를 통해 Lambda(이벤트별 즉시 처리), Kinesis Data Streams(대용량·다수 컨슈머), Firehose(저장소 적재)로 밀어 보낸다</desc>
+<rect x="1" y="1" width="758" height="260" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="24" y="90" width="140" height="70" rx="10" fill="#2d333b" stroke="#768390" stroke-width="2.5"/><text x="94" y="114" font-size="12" font-weight="700">로그 그룹</text><text x="94" y="132" fill="#909dab" font-size="10">로그 이벤트</text>
+<path d="M164 125H218" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round"/><path d="M224 125L213.5 120.9L213.5 129.1z" fill="#e0823d"/>
+<rect x="228" y="96" width="140" height="58" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2.5"/><text x="298" y="118" font-size="11.5" font-weight="700">Subscription filter</text><text x="298" y="136" fill="#909dab" font-size="10">패턴 예: ERROR</text>
+
+<path d="M368 118C410 100 440 90 470 76" fill="none" stroke="#539bf5" stroke-width="2" stroke-dasharray="5 4"/><path d="M476 73L465.1 70.7L467.6 81z" fill="#539bf5"/>
+<rect x="480" y="48" width="160" height="50" rx="8" fill="#2d333b" stroke="#539bf5"/><text x="560" y="68" font-size="11.5" font-weight="700">Lambda</text><text x="560" y="86" fill="#909dab" font-size="9.5">이벤트별 즉시 처리</text>
+
+<path d="M368 125H470" fill="none" stroke="#b083f0" stroke-width="2" stroke-dasharray="5 4"/><path d="M476 125L465.5 120.9L465.5 129.1z" fill="#b083f0"/>
+<rect x="480" y="100" width="160" height="50" rx="8" fill="#2d333b" stroke="#b083f0"/><text x="560" y="120" font-size="11.5" font-weight="700">Kinesis Data Streams</text><text x="560" y="138" fill="#909dab" font-size="9.5">대용량·다수 컨슈머</text>
+
+<path d="M368 132C410 155 440 162 470 174" fill="none" stroke="#57ab5a" stroke-width="2" stroke-dasharray="5 4"/><path d="M476 177L465.6 180.3L464.6 169.3z" fill="#57ab5a"/>
+<rect x="480" y="152" width="160" height="50" rx="8" fill="#2d333b" stroke="#57ab5a"/><text x="560" y="172" font-size="11.5" font-weight="700">Firehose</text><text x="560" y="190" fill="#909dab" font-size="9.5">S3 등으로 적재</text>
+<text x="380" y="232" fill="#909dab" font-size="11.5">CloudWatch가 로그를 밀어 주므로 폴링 주기·커서 관리가 필요 없다</text>
 </svg>

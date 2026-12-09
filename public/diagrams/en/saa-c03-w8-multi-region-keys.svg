@@ -1,38 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="x3xc2glt x3xc2gld">
-<title id="x3xc2glt">KMS multi-Region keys</title>
-<desc id="x3xc2gld">A primary multi-Region key in one Region is replicated to another Region with the same key ID and key material, but each Region keeps its own key policy. Data encrypted in Region A and copied to Region B can be decrypted locally with the replica key.</desc>
-<defs><marker id="x3xc2glma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="x3xc2glmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="x3xc2glmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="x3xc2glmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#x3xc2glma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#x3xc2glmo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#x3xc2glmg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#x3xc2glmd)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="250" rx="8"/>
-<rect x="20" y="34" width="300" height="168" rx="8" fill="none" stroke="#768390" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text class="t" x="34" y="56" text-anchor="start">Region A</text>
-<rect class="box" x="40" y="70" width="260" height="52" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="170" y="91" text-anchor="middle">Primary key</text>
-<text class="m" x="170" y="110" text-anchor="middle">ID mrk-… · Region A key policy</text>
-<rect class="box" x="40" y="144" width="260" height="40" rx="6" stroke="#768390"/>
-<text class="t" x="170" y="167.5" text-anchor="middle">Encrypted data</text>
-<rect x="440" y="34" width="300" height="168" rx="8" fill="none" stroke="#768390" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text class="t" x="454" y="56" text-anchor="start">Region B</text>
-<rect class="box" x="460" y="70" width="260" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="590" y="91" text-anchor="middle">Replica key</text>
-<text class="m" x="590" y="110" text-anchor="middle">same ID mrk-… · Region B key policy</text>
-<rect class="box" x="460" y="144" width="260" height="40" rx="6" stroke="#768390"/>
-<text class="t" x="590" y="167.5" text-anchor="middle">Copied data</text>
-<path class="or" d="M300 96 L460 96"/>
-<text class="m" x="380" y="84" text-anchor="middle">key material</text>
-<text class="m" x="380" y="112" text-anchor="middle">synchronized</text>
-<path class="go" d="M300 164 L460 164"/>
-<text class="m" x="380" y="156" text-anchor="middle">data copy</text>
-<path class="gr" d="M590 144 L590 122"/>
-<text class="m" x="602" y="137" text-anchor="start">decrypt</text>
-<text class="m" x="380" y="232" text-anchor="middle">Same key ID and key material: decrypt locally in Region B; key policies are per Region</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">KMS multi-Region keys</title><desc id="d">A primary multi-Region key in one Region is replicated to another Region with the same key ID and key material, but each Region keeps its own key policy. Data encrypted in Region A and copied to Region B can be decrypted locally with the replica key</desc>
+<rect x="1" y="1" width="758" height="250" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="30" width="320" height="170" rx="14" fill="#539bf5" fill-opacity=".06" stroke="#539bf5" stroke-width="2"/><text x="190" y="54" font-size="13" font-weight="700" fill="#539bf5">Region A</text>
+<g transform="translate(130 100)" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="0" r="9" fill="#2d333b"/><path d="M3 0h18M14 0v8M20 0v6"/></g><text x="130" y="134" font-size="11.5" font-weight="700">Primary key</text><text x="130" y="150" fill="#909dab" font-size="9.5">ID mrk-… · Region A policy</text>
+<rect x="250" y="80" width="80" height="40" rx="6" fill="#2d333b" stroke="#768390"/><text x="290" y="104" font-size="9.5" font-weight="700">encrypted data</text>
+
+<path d="M190 200C260 220 500 220 570 200" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M576 197L564.9 193.4L564.9 203.6z" fill="#539bf5"/><text x="380" y="222" fill="#539bf5" font-size="11" font-weight="700">Key material replicated (synced) · data copied</text>
+
+<rect x="410" y="30" width="320" height="170" rx="14" fill="#57ab5a" fill-opacity=".06" stroke="#57ab5a" stroke-width="2"/><text x="570" y="54" font-size="13" font-weight="700" fill="#57ab5a">Region B</text>
+<g transform="translate(510 100)" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="0" r="9" fill="#2d333b"/><path d="M3 0h18M14 0v8M20 0v6"/></g><text x="510" y="134" font-size="11.5" font-weight="700">Replica key</text><text x="510" y="150" fill="#909dab" font-size="9.5">same ID mrk-… · Region B policy</text>
+<rect x="630" y="80" width="80" height="40" rx="6" fill="#2d333b" stroke="#768390"/><text x="670" y="100" font-size="9" font-weight="700">copied</text><text x="670" y="112" font-size="9" font-weight="700">data</text>
+<text x="670" y="140" fill="#57ab5a" font-size="10" font-weight="700">decrypt</text>
+<rect x="30" y="218" width="700" height="22" rx="11" fill="#57ab5a" fill-opacity=".14" stroke="#57ab5a"/><text x="380" y="233" font-size="11" font-weight="700">Same key ID and material — decrypt locally in Region B; key policy stays per-Region</text>
 </svg>

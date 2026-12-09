@@ -1,21 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t12a d12a">
-<title id="t12a">Replication modes for data resilience</title>
-<desc id="d12a">Synchronous replication is RDS Multi-AZ and Aurora, asynchronous is Read Replica and S3 CRR, and across Regions DynamoDB Global Tables accepts writes everywhere while Aurora Global Database has a single writer Region.</desc>
-<defs>
-<marker id="a12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="g12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-<marker id="o12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
-  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a12a)}
-  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g12a)}
-  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o12a)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
-<text class="t" x="130" y="38" text-anchor="middle" style="fill:#8ddb8c">Synchronous</text><rect class="box" x="20" y="56" width="220" height="104" rx="6" stroke="#8ddb8c"/><text class="t" x="130" y="82" text-anchor="middle">RDS Multi-AZ</text><text class="m" x="130" y="110" text-anchor="middle">Writes copied to standby</text><text class="m" x="130" y="132" text-anchor="middle">RPO 0 · standby takes no reads</text><rect class="box" x="20" y="174" width="220" height="104" rx="6" stroke="#8ddb8c"/><text class="t" x="130" y="200" text-anchor="middle">Aurora</text><text class="m" x="130" y="228" text-anchor="middle">6 copies across 3 AZs</text><text class="m" x="130" y="250" text-anchor="middle">Survives losing one AZ</text><text class="t" x="375" y="38" text-anchor="middle" style="fill:#f0a35e">Asynchronous</text><rect class="box" x="265" y="56" width="220" height="104" rx="6" stroke="#f0a35e"/><text class="t" x="375" y="82" text-anchor="middle">Read Replica</text><text class="m" x="375" y="110" text-anchor="middle">Copy for read scaling</text><text class="m" x="375" y="132" text-anchor="middle">Replication lag · not strongly consistent</text><rect class="box" x="265" y="174" width="220" height="104" rx="6" stroke="#f0a35e"/><text class="t" x="375" y="200" text-anchor="middle">S3 CRR</text><text class="m" x="375" y="228" text-anchor="middle">Objects copied across Regions</text><text class="m" x="375" y="250" text-anchor="middle">Asynchronous</text><text class="t" x="620" y="38" text-anchor="middle" style="fill:#6cb6ff">Writes across Regions</text><rect class="box" x="510" y="56" width="220" height="104" rx="6" stroke="#6cb6ff"/><text class="t" x="620" y="82" text-anchor="middle">DynamoDB Global Tables</text><text class="m" x="620" y="110" text-anchor="middle">Write in every Region</text><text class="m" x="620" y="132" text-anchor="middle">last-writer-wins · eventual</text><rect class="box" x="510" y="174" width="220" height="104" rx="6" stroke="#6cb6ff"/><text class="t" x="620" y="200" text-anchor="middle">Aurora Global Database</text><text class="m" x="620" y="228" text-anchor="middle">Single writer Region</text><text class="m" x="620" y="250" text-anchor="middle">Lag usually under 1 s</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Replication modes for data resilience</title><desc id="d">Synchronous replication covers RDS Multi-AZ and Aurora, asynchronous covers Read Replica and S3 CRR, and across Regions DynamoDB Global Tables write in every Region while Aurora Global Database writes in only one</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="20" width="350" height="120" rx="14" fill="#539bf5" fill-opacity=".06" stroke="#539bf5" stroke-width="2"/><text x="40" y="44" font-size="13" font-weight="700" fill="#539bf5" text-anchor="start">Synchronous replication</text>
+<text x="40" y="66" fill="#cdd9e5" font-size="11" text-anchor="start">RDS Multi-AZ — writes sync to standby</text>
+<text x="40" y="86" fill="#909dab" font-size="10" text-anchor="start">RPO 0 · standby takes no reads</text>
+<text x="40" y="110" fill="#cdd9e5" font-size="11" text-anchor="start">Aurora — 6 copies across 3 AZs</text>
+<text x="40" y="128" fill="#909dab" font-size="10" text-anchor="start">Data survives even if one AZ dies</text>
+
+<rect x="390" y="20" width="350" height="120" rx="14" fill="#b083f0" fill-opacity=".06" stroke="#b083f0" stroke-width="2"/><text x="410" y="44" font-size="13" font-weight="700" fill="#b083f0" text-anchor="start">Asynchronous replication</text>
+<text x="410" y="66" fill="#cdd9e5" font-size="11" text-anchor="start">Read Replica — copy for read scaling</text>
+<text x="410" y="86" fill="#909dab" font-size="10" text-anchor="start">Has lag · not for strong consistency</text>
+<text x="410" y="110" fill="#cdd9e5" font-size="11" text-anchor="start">S3 CRR — cross-Region object replication</text>
+<text x="410" y="128" fill="#909dab" font-size="10" text-anchor="start">asynchronous</text>
+
+<text x="380" y="166" fill="#909dab" font-size="11.5" font-weight="700">How writes work across Regions</text>
+<rect x="20" y="180" width="350" height="100" rx="14" fill="#e0823d" fill-opacity=".06" stroke="#e0823d" stroke-width="2"/><text x="40" y="204" font-size="13" font-weight="700" fill="#e0823d" text-anchor="start">DynamoDB Global Tables</text>
+<text x="40" y="226" fill="#cdd9e5" font-size="11" text-anchor="start">Writes in every Region (active-active)</text>
+<text x="40" y="246" fill="#909dab" font-size="10" text-anchor="start">last-writer-wins · eventual consistency</text>
+
+<rect x="390" y="180" width="350" height="100" rx="14" fill="#57ab5a" fill-opacity=".06" stroke="#57ab5a" stroke-width="2"/><text x="410" y="204" font-size="13" font-weight="700" fill="#57ab5a" text-anchor="start">Aurora Global Database</text>
+<text x="410" y="226" fill="#cdd9e5" font-size="11" text-anchor="start">Writes in one Region (single writer)</text>
+<text x="410" y="246" fill="#909dab" font-size="10" text-anchor="start">Lag usually under one second</text>
 </svg>

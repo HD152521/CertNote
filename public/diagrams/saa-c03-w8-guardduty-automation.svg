@@ -1,54 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="xq7mqszt xq7mqszd">
-<title id="xq7mqszt">GuardDuty finding to automated response</title>
-<desc id="xq7mqszd">GuardDuty analyzes CloudTrail events, VPC Flow Logs, DNS logs and optional sources, produces findings with a severity, EventBridge rules match them, and targets such as SNS, Lambda and Step Functions notify or respond automatically.</desc>
-<defs><marker id="xq7mqszma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xq7mqszmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xq7mqszmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xq7mqszmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xq7mqszma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xq7mqszmo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xq7mqszmg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xq7mqszmd)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="268" rx="8"/>
-<rect class="box" x="20" y="34" width="150" height="38" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="56.5" text-anchor="middle">CloudTrail</text>
-<rect class="box" x="20" y="80" width="150" height="38" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="102.5" text-anchor="middle">VPC Flow Logs</text>
-<rect class="box" x="20" y="126" width="150" height="38" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="148.5" text-anchor="middle">DNS query logs</text>
-<rect class="box" x="20" y="172" width="150" height="52" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="193" text-anchor="middle">선택: EKS·RDS·S3</text>
-<text class="m" x="95" y="212" text-anchor="middle">추가 데이터 소스</text>
-<path d="M170 53 L190 53" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M170 99 L190 99" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M170 145 L190 145" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M170 198 L190 198" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M190 53 L190 198" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path class="go" d="M190 125 L230 125"/>
-<rect class="box" x="230" y="90" width="120" height="70" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="290" y="113" text-anchor="middle">GuardDuty</text>
-<text class="m" x="290" y="132" text-anchor="middle">finding</text>
-<text class="m" x="290" y="146" text-anchor="middle">+ severity</text>
-<path class="go" d="M350 125 L400 125"/>
-<rect class="box" x="400" y="90" width="130" height="70" rx="6" stroke="#f0a35e"/>
-<text class="t" x="465" y="113" text-anchor="middle">EventBridge</text>
-<text class="m" x="465" y="132" text-anchor="middle">규칙: severity</text>
-<text class="m" x="465" y="146" text-anchor="middle">조건</text>
-<path d="M530 125 L556 125" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
-<path d="M556 62 L556 198" fill="none" stroke="#6cb6ff" stroke-width="1.5"/>
-<path class="go" d="M556 62 L580 62"/>
-<rect class="box" x="580" y="34" width="160" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="660" y="57" text-anchor="middle">SNS</text>
-<text class="m" x="660" y="76" text-anchor="middle">운영팀 알림</text>
-<path class="go" d="M556 132 L580 132"/>
-<rect class="box" x="580" y="104" width="160" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="660" y="127" text-anchor="middle">Lambda</text>
-<text class="m" x="660" y="146" text-anchor="middle">EC2 격리 / 키 비활성화</text>
-<path class="go" d="M556 202 L580 202"/>
-<rect class="box" x="580" y="174" width="160" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="660" y="197" text-anchor="middle">Step Functions</text>
-<text class="m" x="660" y="216" text-anchor="middle">조사 워크플로</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">GuardDuty 탐지에서 자동 대응까지</title><desc id="d">GuardDuty는 CloudTrail 이벤트, VPC Flow Logs, DNS 로그, 선택적 소스를 분석해 심각도가 붙은 finding을 만들고, EventBridge 규칙이 이를 매칭해 SNS·Lambda·Step Functions 같은 대상이 알리거나 자동 대응한다</desc>
+<rect x="1" y="1" width="758" height="268" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="24" y="24" width="150" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="99" y="46" font-size="10.5" font-weight="700">CloudTrail</text>
+<rect x="24" y="64" width="150" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="99" y="86" font-size="10.5" font-weight="700">VPC Flow Logs</text>
+<rect x="24" y="104" width="150" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="99" y="126" font-size="10.5" font-weight="700">DNS query logs</text>
+<rect x="24" y="144" width="150" height="34" rx="6" fill="#2d333b" stroke="#768390"/><text x="99" y="162" font-size="9.5" font-weight="700">선택: EKS·RDS·S3</text>
+
+<path d="M174 100H250" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round"/><path d="M256 100L245.5 95.9L245.5 104.1z" fill="#539bf5"/>
+<rect x="260" y="70" width="150" height="60" rx="10" fill="#2d333b" stroke="#e0823d" stroke-width="2.5"/><text x="335" y="98" font-size="13" font-weight="700">GuardDuty</text><text x="335" y="116" fill="#909dab" font-size="10">finding + severity</text>
+
+<path d="M410 100H480" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round"/><path d="M486 100L475.5 95.9L475.5 104.1z" fill="#e0823d"/>
+<rect x="490" y="70" width="140" height="60" rx="10" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5"/><text x="560" y="94" font-size="12" font-weight="700">EventBridge</text><text x="560" y="112" fill="#909dab" font-size="10">규칙: severity 조건</text>
+
+<path d="M560 130C560 150 500 160 440 180" fill="none" stroke="#57ab5a" stroke-width="2" stroke-dasharray="5 4"/><path d="M434 182L445.2 182.6L443.1 172.8z" fill="#57ab5a"/>
+<rect x="320" y="190" width="120" height="40" rx="8" fill="#2d333b" stroke="#57ab5a"/><text x="380" y="208" font-size="10.5" font-weight="700">SNS</text><text x="380" y="222" fill="#909dab" font-size="9">운영팀 알림</text>
+
+<path d="M560 130C560 160 560 170 560 180" fill="none" stroke="#57ab5a" stroke-width="2" stroke-dasharray="5 4"/><path d="M560 186L555.9 175.5L564.1 175.5z" fill="#57ab5a"/>
+<rect x="490" y="190" width="140" height="40" rx="8" fill="#2d333b" stroke="#57ab5a"/><text x="560" y="206" font-size="10.5" font-weight="700">Lambda</text><text x="560" y="222" fill="#909dab" font-size="9">EC2 격리 / 키 비활성화</text>
+
+<path d="M560 130C580 155 630 165 680 180" fill="none" stroke="#57ab5a" stroke-width="2" stroke-dasharray="5 4"/><path d="M686 182L674.8 182.6L676.9 172.8z" fill="#57ab5a"/>
+<rect x="640" y="190" width="100" height="40" rx="8" fill="#2d333b" stroke="#57ab5a"/><text x="690" y="206" font-size="10" font-weight="700">Step Functions</text><text x="690" y="222" fill="#909dab" font-size="9">조사 워크플로</text>
 </svg>

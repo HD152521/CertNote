@@ -1,39 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="xx2p0a4t xx2p0a4d">
-<title id="xx2p0a4t">Budgets alerts and actions</title>
-<desc id="xx2p0a4d">AWS Budgets tracks cost, usage or coverage against a fixed threshold. Reaching it can send an alert and run budget actions such as attaching an IAM policy, applying an SCP or stopping EC2 or RDS instances. Cost Anomaly Detection instead learns normal spending and flags unusual jumps.</desc>
-<defs><marker id="xx2p0a4ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xx2p0a4mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xx2p0a4mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xx2p0a4md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xx2p0a4ma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xx2p0a4mo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xx2p0a4mg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xx2p0a4md)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
-<rect class="box" x="20" y="44" width="160" height="64" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="100" y="71" text-anchor="middle">AWS Budgets</text>
-<text class="m" x="100" y="90" text-anchor="middle">비용 · 사용량 · 적용률</text>
-<path class="go" d="M180 76 L220 76"/>
-<rect class="box" x="220" y="44" width="140" height="64" rx="6" stroke="#f0a35e"/>
-<text class="t" x="290" y="71" text-anchor="middle">임계값 도달</text>
-<text class="m" x="290" y="90" text-anchor="middle">고정 한도</text>
-<path d="M360 76 L388 76" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
-<path d="M388 50 L388 132" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
-<path class="or" d="M388 50 L416 50"/>
-<path class="or" d="M388 132 L416 132"/>
-<rect class="box" x="416" y="24" width="324" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="578" y="45" text-anchor="middle">알림</text>
-<text class="m" x="578" y="64" text-anchor="middle">SNS / 이메일</text>
-<rect class="box" x="416" y="100" width="324" height="64" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="578" y="120" text-anchor="middle">예산 액션 (자동 조치)</text>
-<text class="m" x="578" y="139" text-anchor="middle">IAM 정책 연결 · SCP 적용</text>
-<text class="m" x="578" y="153" text-anchor="middle">EC2 / RDS 중지</text>
-<path d="M20 190 L740 190" fill="none" stroke="#373e47" stroke-width="1.5"/>
-<rect class="box" x="20" y="204" width="230" height="40" rx="6" stroke="#768390"/>
-<text class="t" x="135" y="227.5" text-anchor="middle">Cost Anomaly Detection</text>
-<path class="dim" d="M250 224 L290 224"/>
-<text class="m" x="300" y="228" text-anchor="start">ML 이 평소 패턴을 학습해 "갑작스러운 증가"를 탐지 — 고정 한도 방식과 다르다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Budgets 알림과 액션</title><desc id="d">AWS Budgets는 비용·사용량·적용률을 고정 임계값과 비교한다. 도달하면 알림을 보내고 IAM 정책 연결·SCP 적용·EC2/RDS 중지 같은 예산 액션을 실행할 수 있다. Cost Anomaly Detection은 고정 한도 대신 평소 패턴을 학습해 급증을 탐지한다</desc>
+<rect x="1" y="1" width="758" height="260" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="24" y="30" width="180" height="70" rx="10" fill="#2d333b" stroke="#539bf5" stroke-width="2.5"/><text x="114" y="56" font-size="13" font-weight="700">AWS Budgets</text><text x="114" y="76" fill="#909dab" font-size="10.5">비용·사용량·적용률</text><text x="114" y="92" fill="#909dab" font-size="10.5">고정 한도</text>
+<path d="M204 65H258" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round"/><path d="M264 65L253.5 60.9L253.5 69.1z" fill="#539bf5"/><text x="230" y="55" fill="#539bf5" font-size="10.5" font-weight="700">임계값 도달</text>
+<rect x="268" y="30" width="140" height="70" rx="10" fill="#2d333b" stroke="#e0823d" stroke-width="2.5"/><text x="338" y="56" font-size="12" font-weight="700">알림</text><text x="338" y="76" fill="#909dab" font-size="10.5">SNS/이메일</text>
+<path d="M408 65H462" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round"/><path d="M468 65L457.5 60.9L457.5 69.1z" fill="#e0823d"/>
+<rect x="472" y="20" width="248" height="90" rx="10" fill="#2d333b" stroke="#e0823d" stroke-width="2.5"/><text x="596" y="44" font-size="12" font-weight="700">예산 액션(자동 조치)</text><text x="596" y="66" fill="#909dab" font-size="10.5">IAM 정책 연결 · SCP 적용</text><text x="596" y="86" fill="#909dab" font-size="10.5">EC2/RDS 중지</text>
+
+<rect x="24" y="160" width="696" height="70" rx="12" fill="#b083f0" fill-opacity=".06" stroke="#b083f0" stroke-width="2"/><text x="44" y="186" font-size="13" font-weight="700" fill="#b083f0" text-anchor="start">Cost Anomaly Detection</text><text x="44" y="210" fill="#cdd9e5" font-size="11.5" text-anchor="start">ML이 평소 패턴을 학습해 "갑작스러운 증가"를 탐지 — 고정 한도 방식과 다르다</text>
 </svg>

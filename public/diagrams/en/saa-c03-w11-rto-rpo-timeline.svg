@@ -1,21 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="t11a d11a">
-<title id="t11a">RPO and RTO on a timeline</title>
-<desc id="d11a">Around the failure point, RPO looks backward and is the time span of data you can afford to lose, set by the replication method; RTO looks forward and is the maximum tolerated downtime, set by how automated recovery is.</desc>
-<defs>
-<marker id="a11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="g11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-<marker id="o11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .pn{fill:none;stroke:#444c56;stroke-width:1.2}
-  .bl{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#a11a)}
-  .gr{stroke:#768390;stroke-width:1.4;fill:none;marker-end:url(#g11a)}
-  .or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#o11a)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="234" rx="8"/>
-<text class="t" x="380" y="36" text-anchor="middle">RPO and RTO are two independent axes</text><path d="M40 130 H720" stroke="#444c56" stroke-width="2"/><path d="M400 62 V150" stroke="#f0a35e" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="170" cy="130" r="5" fill="#2d333b" stroke="#768390" stroke-width="2"/><circle cx="400" cy="130" r="5" fill="#2d333b" stroke="#f0a35e" stroke-width="2"/><circle cx="640" cy="130" r="5" fill="#2d333b" stroke="#768390" stroke-width="2"/><path d="M174 100 H396" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-start="url(#o11a)" marker-end="url(#o11a)"/><path d="M404 100 H636" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-start="url(#a11a)" marker-end="url(#a11a)"/><text class="t" x="285" y="88" text-anchor="middle" style="fill:#f0a35e">RPO</text><text class="t" x="520" y="88" text-anchor="middle" style="fill:#6cb6ff">RTO</text><text class="m" x="285" y="118" text-anchor="middle">Tolerable data-loss window</text><text class="m" x="520" y="118" text-anchor="middle">Max tolerated downtime</text><text class="m" x="170" y="160" text-anchor="middle">Last recovery point</text><text class="t" x="400" y="168" text-anchor="middle" style="fill:#f0a35e">Failure</text><text class="m" x="640" y="160" text-anchor="middle">Service restored</text><text class="m" x="285" y="208" text-anchor="middle">Set by: replication method</text><text class="m" x="520" y="208" text-anchor="middle">Set by: recovery automation</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">RPO and RTO on the timeline</title><desc id="d">Relative to the moment of failure, RPO looks backward — the span of data you can afford to lose, set by the replication method — and RTO looks forward — the ceiling on allowed downtime, set by how automated recovery is</desc>
+<rect x="1" y="1" width="758" height="234" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="26" fill="#909dab" font-size="11.5">RPO and RTO are two independent axes</text>
+<path d="M40 80H720" stroke="#768390" stroke-width="2.5" fill="none"/>
+<rect x="140" y="70" width="240" height="20" rx="10" fill="#539bf5" fill-opacity=".2" stroke="#539bf5"/><text x="260" y="66" fill="#539bf5" font-size="12" font-weight="700">RPO</text>
+<rect x="380" y="70" width="240" height="20" rx="10" fill="#e0823d" fill-opacity=".2" stroke="#e0823d"/><text x="500" y="66" fill="#e0823d" font-size="12" font-weight="700">RTO</text>
+<circle cx="380" cy="80" r="7" fill="#2d333b" stroke="#cdd9e5" stroke-width="2.5"/>
+<text x="380" y="118" font-size="12" font-weight="700">Failure occurs</text>
+<text x="260" y="118" fill="#539bf5" font-size="11">last recovery point</text>
+<text x="500" y="118" fill="#e0823d" font-size="11">service restored</text>
+<rect x="150" y="150" width="220" height="30" rx="8" fill="#2d333b" stroke="#539bf5"/><text x="260" y="170" font-size="11" font-weight="700">Span of data you can afford to lose</text>
+<rect x="390" y="150" width="220" height="30" rx="8" fill="#2d333b" stroke="#e0823d"/><text x="500" y="170" font-size="11" font-weight="700">Ceiling on allowed downtime</text>
+<text x="260" y="200" fill="#909dab" font-size="10.5">Set by: replication method</text>
+<text x="500" y="200" fill="#909dab" font-size="10.5">Set by: how automated recovery is</text>
 </svg>
