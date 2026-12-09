@@ -1,29 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t13 d13">
-<title id="t13">Lex — Intent Recognition and Slot Filling</title>
-<desc id="d13">Lex detects the intent from the user's utterance and fills the needed slots; if a slot is empty it asks for it, and once all slots are filled it calls Lambda to carry out the actual task.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
-  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.55}
-  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
-
-<rect class="bx" x="10" y="45" width="170" height="55" rx="6"/><text class="l" x="95" y="68">Detect intent</text><text class="m" x="95" y="85">"Book a flight"</text>
-<rect class="bx" x="210" y="45" width="170" height="55" rx="6"/><text class="l" x="295" y="68">Fill slots</text><text class="m" x="295" y="85">destination, date, origin</text>
-<rect class="bx2" x="410" y="45" width="150" height="55" rx="6"/><text class="l" x="485" y="68">Slot empty?</text><text class="m" x="485" y="85">if so, ask back</text>
-<rect class="bx" x="590" y="45" width="150" height="55" rx="6"/><text class="l" x="665" y="68">Call Lambda</text><text class="m" x="665" y="85">execute booking</text>
-
-<line x1="180" y1="72" x2="210" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<line x1="380" y1="72" x2="410" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<line x1="560" y1="72" x2="590" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<path d="M 485 100 C 485 130, 295 130, 295 100" fill="none" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/>
-<text class="m" x="390" y="128">If a slot is empty, Lex asks "Where are you departing from?" and refills it</text>
-
-<text class="m" x="390" y="150">Voice input is converted by Lex's own ASR, so you don't need to attach Transcribe separately</text>
-<defs>
-<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
-<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t13 d13" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">
+<title id="t13">Lex — intent recognition and slot filling</title>
+<desc id="d13">Lex detects the intent from an utterance and fills the needed slots; empty slots trigger a re-prompt, and once all are filled it calls Lambda to carry out the action.</desc>
+<rect x="1" y="1" width="758" height="178" rx="14" fill="#1c2128" stroke="#373e47"/>
+<defs><marker id="lxb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker><marker id="lxo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0823d"/></marker></defs>
+<rect x="20" y="45" width="170" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="105" y="68">Detect intent</text><text x="105" y="85" fill="#909dab" font-size="10" font-weight="500">"Book a flight"</text>
+<rect x="220" y="45" width="170" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="305" y="68">Fill slots</text><text x="305" y="85" fill="#909dab" font-size="10" font-weight="500">destination · date · origin</text>
+<rect x="420" y="45" width="150" height="55" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="495" y="68">Any empty?</text><text x="495" y="85" fill="#909dab" font-size="10" font-weight="500">Re-prompt if so</text>
+<rect x="600" y="45" width="140" height="55" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="670" y="68">Call Lambda</text><text x="670" y="85" fill="#909dab" font-size="10" font-weight="500">Carry out booking</text>
+<path d="M190 72H216" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lxb)"/>
+<path d="M390 72H416" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lxb)"/>
+<path d="M570 72H596" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lxb)"/>
+<path d="M 495 100 C 495 130, 305 130, 305 100" fill="none" stroke="#e0823d" stroke-width="1.6" marker-end="url(#lxo)"/>
+<text x="400" y="128" fill="#909dab" font-size="10" font-weight="500">On an empty slot, Lex re-prompts ("Where are you departing from?") and fills it again</text>
+<text x="400" y="150" fill="#909dab" font-size="10" font-weight="500">Voice input is converted by Lex's own built-in ASR, so Transcribe isn't bolted on separately</text>
 </svg>

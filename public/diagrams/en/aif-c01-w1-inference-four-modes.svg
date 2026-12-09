@@ -1,20 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-labelledby="inf-t inf-d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" width="760" height="254" role="img" aria-labelledby="inf-t inf-d" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
 <title id="inf-t">Four ways to serve inference</title>
-<desc id="inf-d">Real-time for instant answers, batch for bulk scheduled scoring, asynchronous for large inputs and long processing, and serverless for sporadic, unpredictable traffic.</desc>
-<defs><marker id="infb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="info" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="infg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="infd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.c{fill:#6cb6ff;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.w{fill:#f0a35e;font:600 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.ab{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#infb)}
-.ao{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#info)}
-.ag{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#infg)}
-.ad{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#infd)}
-.ln{stroke:#768390;stroke-width:1.5;fill:none}
-</style>
-<rect class="card" x="1" y="1" width="758" height="252" rx="8"/>
-<text class="m" x="380" y="26" text-anchor="middle">The choice depends on how soon you need the prediction</text><rect class="box" x="20" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="104" y="66" text-anchor="middle">Real-time</text><text class="c" x="104" y="108" text-anchor="middle">Instant · low latency</text><path class="ln" d="M36 122 H172"/><text class="m" x="104" y="144" text-anchor="middle">Always-on endpoint</text><text class="m" x="104" y="160" text-anchor="middle">answers each request</text><text class="m" x="104" y="196" text-anchor="middle">e.g. fraud check at pay</text><rect class="box" x="208" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="292" y="66" text-anchor="middle">Batch</text><text class="c" x="292" y="108" text-anchor="middle">Bulk · scheduled</text><path class="ln" d="M224 122 H360"/><text class="m" x="292" y="144" text-anchor="middle">No standing endpoint;</text><text class="m" x="292" y="160" text-anchor="middle">run a job and finish</text><text class="m" x="292" y="196" text-anchor="middle">e.g. nightly churn scores</text><rect class="box" x="396" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="480" y="66" text-anchor="middle">Asynchronous</text><text class="c" x="480" y="108" text-anchor="middle">Large input · long run</text><path class="ln" d="M412 122 H548"/><text class="m" x="480" y="144" text-anchor="middle">Requests queue up</text><text class="m" x="480" y="160" text-anchor="middle">and are processed</text><text class="m" x="480" y="196" text-anchor="middle">e.g. long video analysis</text><rect class="box" x="584" y="40" width="168" height="176" rx="6" stroke="#6cb6ff"/><text class="t" x="668" y="66" text-anchor="middle">Serverless</text><text class="c" x="668" y="108" text-anchor="middle">Spiky · unpredictable</text><path class="ln" d="M600 122 H736"/><text class="m" x="668" y="144" text-anchor="middle">No instances to manage,</text><text class="m" x="668" y="160" text-anchor="middle">pay per use</text><text class="m" x="668" y="196" text-anchor="middle">e.g. rarely used tool</text><text class="m" x="380" y="238" text-anchor="middle">Based on Amazon SageMaker AI inference options</text>
+<desc id="inf-d">Real-time for instant responses, batch for large periodic jobs, asynchronous for large inputs and long processing, serverless for sporadic, irregular requests.</desc>
+<rect x="1" y="1" width="758" height="252" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="26" fill="#909dab" font-size="12" text-anchor="middle">The deadline for the prediction decides which one</text>
+<rect x="20" y="40" width="168" height="176" rx="10" fill="#2d333b" stroke="#539bf5" stroke-width="2"/>
+<g transform="translate(104 68)" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round"><circle r="13"/><path d="M0 -7v7l5 3"/></g>
+<text x="104" y="98" font-size="14" font-weight="700" text-anchor="middle">Real-time</text><text x="104" y="114" fill="#909dab" font-size="11" text-anchor="middle">always-on endpoint</text>
+<text x="104" y="136" fill="#539bf5" font-size="12" font-weight="700" text-anchor="middle">Instant · low latency</text>
+<text x="104" y="166" fill="#909dab" font-size="11" text-anchor="middle">An always-on</text><text x="104" y="182" fill="#909dab" font-size="11" text-anchor="middle">endpoint responds</text>
+<text x="104" y="202" fill="#768390" font-size="10.5" text-anchor="middle">e.g. fraud scoring</text>
+
+<rect x="208" y="40" width="168" height="176" rx="10" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/>
+<g transform="translate(292 68)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-15" y="-15" width="30" height="30" rx="5"/><rect x="-6" y="-6" width="12" height="12"/></g>
+<text x="292" y="98" font-size="14" font-weight="700" text-anchor="middle">Batch</text><text x="292" y="114" fill="#909dab" font-size="11" text-anchor="middle">transform job</text>
+<text x="292" y="136" fill="#57ab5a" font-size="12" font-weight="700" text-anchor="middle">Large · periodic</text>
+<text x="292" y="166" fill="#909dab" font-size="11" text-anchor="middle">Runs a job without</text><text x="292" y="182" fill="#909dab" font-size="11" text-anchor="middle">an always-on endpoint</text>
+<text x="292" y="202" fill="#768390" font-size="10.5" text-anchor="middle">e.g. nightly scoring</text>
+
+<rect x="396" y="40" width="168" height="176" rx="10" fill="#2d333b" stroke="#b083f0" stroke-width="2"/>
+<g transform="translate(480 68)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="-15" y="-11" width="30" height="22" rx="3" fill="#2d333b"/><path d="M-9 -3h18M-9 3h12"/></g>
+<text x="480" y="98" font-size="14" font-weight="700" text-anchor="middle">Asynchronous</text><text x="480" y="114" fill="#909dab" font-size="11" text-anchor="middle">queued inference</text>
+<text x="480" y="136" fill="#b083f0" font-size="12" font-weight="700" text-anchor="middle">Large input · long run</text>
+<text x="480" y="166" fill="#909dab" font-size="11" text-anchor="middle">Requests queue and</text><text x="480" y="182" fill="#909dab" font-size="11" text-anchor="middle">process in turn</text>
+<text x="480" y="202" fill="#768390" font-size="10.5" text-anchor="middle">e.g. long video analysis</text>
+
+<rect x="584" y="40" width="168" height="176" rx="10" fill="#2d333b" stroke="#e0823d" stroke-width="2"/>
+<g transform="translate(668 68)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-3 -14l-10 16h9l-2 12 11-17h-9z" fill="#2d333b"/></g>
+<text x="668" y="98" font-size="14" font-weight="700" text-anchor="middle">Serverless</text><text x="668" y="114" fill="#909dab" font-size="11" text-anchor="middle">no instance to manage</text>
+<text x="668" y="136" fill="#e0823d" font-size="12" font-weight="700" text-anchor="middle">Sporadic · irregular</text>
+<text x="668" y="166" fill="#909dab" font-size="11" text-anchor="middle">No instance management,</text><text x="668" y="182" fill="#909dab" font-size="11" text-anchor="middle">pay per use</text>
+<text x="668" y="202" fill="#768390" font-size="10.5" text-anchor="middle">e.g. occasional tool</text>
+<text x="380" y="238" fill="#909dab" font-size="11" text-anchor="middle">Based on Amazon SageMaker AI inference options</text>
 </svg>

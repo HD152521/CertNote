@@ -1,29 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t13 d13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t13 d13" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">
 <title id="t13">Lex — 인텐트 판별과 슬롯 채우기</title>
 <desc id="d13">사용자 발화에서 인텐트를 판별하고 필요한 슬롯을 채운 뒤, 빈 슬롯이 있으면 되묻고 모두 채워지면 Lambda를 호출해 실제 처리를 수행한다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
-  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.55}
-  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
-
-<rect class="bx" x="20" y="45" width="170" height="55" rx="6"/><text class="l" x="105" y="68">인텐트 판별</text><text class="m" x="105" y="85">"항공편 예약하기"</text>
-<rect class="bx" x="220" y="45" width="170" height="55" rx="6"/><text class="l" x="305" y="68">슬롯 채우기</text><text class="m" x="305" y="85">도착지·날짜·출발지</text>
-<rect class="bx2" x="420" y="45" width="150" height="55" rx="6"/><text class="l" x="495" y="68">빈 슬롯?</text><text class="m" x="495" y="85">있으면 되묻기</text>
-<rect class="bx" x="600" y="45" width="140" height="55" rx="6"/><text class="l" x="670" y="68">Lambda 호출</text><text class="m" x="670" y="85">예약 실행</text>
-
-<line x1="190" y1="72" x2="220" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<line x1="390" y1="72" x2="420" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<line x1="570" y1="72" x2="600" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<path d="M 495 100 C 495 130, 305 130, 305 100" fill="none" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/>
-<text class="m" x="400" y="128">빈 슬롯 있으면 "어디서 출발하시나요?" 되묻고 슬롯 다시 채움</text>
-
-<text class="m" x="400" y="150">음성 입력은 Lex 내부 ASR 이 텍스트로 바꾸므로 Transcribe 를 따로 붙이지 않는다</text>
-<defs>
-<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
-<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
-</defs>
+<rect x="1" y="1" width="758" height="178" rx="14" fill="#1c2128" stroke="#373e47"/>
+<defs><marker id="lxb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker><marker id="lxo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0823d"/></marker></defs>
+<rect x="20" y="45" width="170" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="105" y="68">인텐트 판별</text><text x="105" y="85" fill="#909dab" font-size="10" font-weight="500">"항공편 예약하기"</text>
+<rect x="220" y="45" width="170" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="305" y="68">슬롯 채우기</text><text x="305" y="85" fill="#909dab" font-size="10" font-weight="500">도착지·날짜·출발지</text>
+<rect x="420" y="45" width="150" height="55" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="495" y="68">빈 슬롯?</text><text x="495" y="85" fill="#909dab" font-size="10" font-weight="500">있으면 되묻기</text>
+<rect x="600" y="45" width="140" height="55" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="670" y="68">Lambda 호출</text><text x="670" y="85" fill="#909dab" font-size="10" font-weight="500">예약 실행</text>
+<path d="M190 72H216" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lxb)"/>
+<path d="M390 72H416" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lxb)"/>
+<path d="M570 72H596" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lxb)"/>
+<path d="M 495 100 C 495 130, 305 130, 305 100" fill="none" stroke="#e0823d" stroke-width="1.6" marker-end="url(#lxo)"/>
+<text x="400" y="128" fill="#909dab" font-size="10" font-weight="500">빈 슬롯 있으면 "어디서 출발하시나요?" 되묻고 슬롯 다시 채움</text>
+<text x="400" y="150" fill="#909dab" font-size="10" font-weight="500">음성 입력은 Lex 내부 ASR 이 텍스트로 바꾸므로 Transcribe 를 따로 붙이지 않는다</text>
 </svg>

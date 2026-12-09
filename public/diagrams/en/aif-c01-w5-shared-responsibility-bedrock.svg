@@ -1,29 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t18 d18">
-<title id="t18">How Responsibility Is Divided When Using Bedrock</title>
-<desc id="d18">AWS is responsible for servers, GPUs, and Bedrock's own availability; the customer is responsible for IAM policy, what goes into prompts, knowledge-base access, Guardrails configuration, and reviewing call logs.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .aws{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .cus{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
-  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t18 d18" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
+<title id="t18">How responsibility splits when using Bedrock</title>
+<desc id="d18">AWS is responsible for servers, GPUs, and Bedrock's service availability; the customer is responsible for IAM policy, choosing prompt data, knowledge base access, Guardrails configuration, and reviewing invocation logs.</desc>
+<rect x="1" y="1" width="758" height="188" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="40" y="30" width="330" height="120" rx="10" fill="#2d333b" stroke="#539bf5" stroke-width="2"/>
+<text x="205" y="52" font-size="13" font-weight="700" text-anchor="middle">AWS — is responsible for</text>
+<text x="205" y="74" font-size="10.5" font-weight="500" text-anchor="middle">Servers · GPUs · datacenters</text>
+<text x="205" y="92" font-size="10.5" font-weight="500" text-anchor="middle">Bedrock availability &amp; patching</text>
+<text x="205" y="110" font-size="10.5" font-weight="500" text-anchor="middle">Model providers can't access customer prompts</text>
+<text x="205" y="134" fill="#909dab" font-size="9.5" text-anchor="middle">(models run in Bedrock-only accounts)</text>
 
-<rect class="aws" x="40" y="30" width="330" height="120" rx="8"/>
-<text class="h" x="205" y="52">AWS — is responsible for</text>
-<text class="l" x="205" y="74">Servers, GPUs, data centers</text>
-<text class="l" x="205" y="92">Bedrock service availability/patching</text>
-<text class="l" x="205" y="110">Model providers cannot access your prompts</text>
-<text class="m" x="205" y="134">(models run in a Bedrock-only account)</text>
-
-<rect class="cus" x="390" y="30" width="330" height="120" rx="8"/>
-<text class="h" x="555" y="52">Customer — configures/decides</text>
-<text class="l" x="555" y="74">IAM policy (who can call)</text>
-<text class="l" x="555" y="92">What data goes into prompts</text>
-<text class="l" x="555" y="110">Guardrails config, reviewing call logs</text>
-<text class="m" x="555" y="134">Whether to trust the response as-is</text>
-
-<text class="m" x="400" y="172">"Provides the capability" (AWS) vs "configures it" (customer) is where exam answers split</text>
+<rect x="390" y="30" width="330" height="120" rx="10" fill="#2d333b" stroke="#e0823d" stroke-width="2"/>
+<text x="555" y="52" font-size="13" font-weight="700" text-anchor="middle">Customer — configures &amp; decides</text>
+<text x="555" y="74" font-size="10.5" font-weight="500" text-anchor="middle">IAM policy (who can call it)</text>
+<text x="555" y="92" font-size="10.5" font-weight="500" text-anchor="middle">What data goes into prompts</text>
+<text x="555" y="110" font-size="10.5" font-weight="500" text-anchor="middle">Guardrails config, reviewing invocation logs</text>
+<text x="555" y="134" fill="#909dab" font-size="9.5" text-anchor="middle">Whether to trust the response as-is</text>
+<text x="400" y="172" fill="#909dab" font-size="10.5" text-anchor="middle">"provides the capability" (AWS) vs. "configures it" (customer) is what the exam tests</text>
 </svg>

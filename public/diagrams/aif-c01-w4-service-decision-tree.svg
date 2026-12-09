@@ -1,37 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t14 d14">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t14 d14" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="11" font-weight="600" text-anchor="middle">
 <title id="t14">AWS AI/ML 서비스 판별 순서</title>
 <desc id="d14">정해진 한 가지 작업이면 입력 종류별 완성형 서비스로, 아니면 생성·개방형 질문인지 물어 그렇다면 직접 조립은 Bedrock, 바로 쓰기는 Amazon Q로, 아니면 커스텀 예측 모델은 SageMaker로 간다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .q{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.5}
-  .a{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .l{fill:#adbac7;font:600 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<rect x="1" y="1" width="758" height="228" rx="14" fill="#1c2128" stroke="#373e47"/>
+<defs><marker id="sdb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b083f0"/></marker><marker id="sdc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker></defs>
+<rect x="290" y="15" width="200" height="36" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="390" y="37">① 정해진 한 가지 작업?</text>
 
-<rect class="q" x="290" y="15" width="200" height="36" rx="6"/><text class="l" x="390" y="37">① 정해진 한 가지 작업?</text>
+<rect x="20" y="75" width="150" height="34" rx="6" fill="#57ab5a" fill-opacity=".12" stroke="#57ab5a" stroke-width="2"/><text x="95" y="96" font-size="10">Rekognition/Textract…</text>
+<rect x="480" y="75" width="220" height="36" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="590" y="97">③ 생성·개방형 질문?</text>
 
-<rect class="a" x="20" y="75" width="150" height="34" rx="5"/><text class="l" x="95" y="96">Rekognition/Textract…</text>
-<rect class="q" x="480" y="75" width="220" height="36" rx="6"/><text class="l" x="590" y="97">③ 생성·개방형 질문?</text>
+<rect x="420" y="140" width="150" height="36" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="495" y="162">④ 직접 조립?</text>
+<rect x="610" y="140" width="130" height="36" rx="6" fill="#539bf5" fill-opacity=".12" stroke="#539bf5" stroke-width="2"/><text x="675" y="162">SageMaker</text>
 
-<rect class="q" x="420" y="140" width="150" height="36" rx="6"/><text class="l" x="495" y="162">④ 직접 조립?</text>
-<rect class="a" x="610" y="140" width="130" height="36" rx="5"/><text class="l" x="675" y="162">SageMaker</text>
+<rect x="340" y="195" width="110" height="30" rx="6" fill="#539bf5" fill-opacity=".12" stroke="#539bf5" stroke-width="2"/><text x="395" y="214" font-size="10.5">Bedrock</text>
+<rect x="470" y="195" width="130" height="30" rx="6" fill="#539bf5" fill-opacity=".12" stroke="#539bf5" stroke-width="2"/><text x="535" y="214" font-size="10.5">Amazon Q</text>
 
-<rect class="a" x="340" y="195" width="110" height="30" rx="5"/><text class="l" x="395" y="214">Bedrock</text>
-<rect class="a" x="470" y="195" width="130" height="30" rx="5"/><text class="l" x="535" y="214">Amazon Q</text>
-
-<line x1="340" y1="51" x2="95" y2="75" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/><text class="m" x="200" y="68">예 → ② 입력 종류</text>
-<line x1="440" y1="51" x2="590" y2="75" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a1)"/><text class="m" x="520" y="68">아니오</text>
-
-<line x1="540" y1="111" x2="495" y2="140" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a2)"/><text class="m" x="500" y="128">예</text>
-<line x1="650" y1="111" x2="675" y2="140" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a2)"/><text class="m" x="680" y="128">아니오</text>
-
-<line x1="460" y1="176" x2="395" y2="195" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a2)"/><text class="m" x="400" y="190">직접 조립</text>
-<line x1="500" y1="176" x2="535" y2="195" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.2" marker-end="url(#a2)"/><text class="m" x="555" y="190">바로 사용</text>
-
-<defs>
-<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
-<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
-</defs>
+<path d="M340 51L95 73" stroke="#b083f0" stroke-width="1.5" fill="none" marker-end="url(#sdb)"/><text x="200" y="68" fill="#909dab" font-size="9.5" font-weight="500">예 → ② 입력 종류</text>
+<path d="M440 51L590 73" stroke="#b083f0" stroke-width="1.5" fill="none" marker-end="url(#sdb)"/><text x="520" y="68" fill="#909dab" font-size="9.5" font-weight="500">아니오</text>
+<path d="M540 111L495 138" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#sdc)"/><text x="500" y="128" fill="#909dab" font-size="9.5" font-weight="500">예</text>
+<path d="M650 111L675 138" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#sdc)"/><text x="680" y="128" fill="#909dab" font-size="9.5" font-weight="500">아니오</text>
+<path d="M460 176L395 193" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#sdc)"/><text x="400" y="190" fill="#909dab" font-size="9.5" font-weight="500">직접 조립</text>
+<path d="M500 176L535 193" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#sdc)"/><text x="555" y="190" fill="#909dab" font-size="9.5" font-weight="500">바로 사용</text>
 </svg>
