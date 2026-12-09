@@ -1,49 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 292" width="760" height="292" role="img" aria-labelledby="xhzw496t xhzw496d">
-<title id="xhzw496t">What happens when one Availability Zone fails</title>
-<desc id="xhzw496d">Left: web servers and the database all sit in one AZ, so an outage stops everything. Right: a load balancer spreads traffic across two AZs and the database has a standby in the other AZ, so the surviving AZ keeps the service running.</desc>
-<defs><marker id="xhzw496ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xhzw496mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xhzw496mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xhzw496md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xhzw496ma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xhzw496mo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xhzw496mg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xhzw496md)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="290" rx="8"/>
-<rect x="20" y="30" width="350" height="212" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
-<text class="t" x="34" y="54" text-anchor="start">나쁜 설계: 전부 AZ-a</text>
-<rect x="40" y="78" width="310" height="112" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text class="m" x="60" y="98" text-anchor="start" style="fill:#f0a35e">AZ-a</text>
-<rect class="box" x="54" y="110" width="84" height="50" rx="6" stroke="#768390"/>
-<text class="t" x="96" y="138.5" text-anchor="middle">Web</text>
-<rect class="box" x="148" y="110" width="84" height="50" rx="6" stroke="#768390"/>
-<text class="t" x="190" y="138.5" text-anchor="middle">Web</text>
-<rect class="box" x="242" y="110" width="94" height="50" rx="6" stroke="#768390"/>
-<text class="t" x="289" y="138.5" text-anchor="middle">DB</text>
-<path d="M189 170 L201 182 M201 170 L189 182" fill="none" stroke="#f0a35e" stroke-width="2.6" stroke-linecap="round"/>
-<text class="m" x="195" y="216" text-anchor="middle" style="fill:#f0a35e">AZ-a 정전 → 전부 동시에 중단</text>
-<rect x="390" y="30" width="350" height="212" rx="8" fill="none" stroke="#768390" stroke-width="1.2"/>
-<text class="t" x="404" y="54" text-anchor="start">좋은 설계: AZ 분산</text>
-<rect class="box" x="500" y="64" width="130" height="30" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="565" y="82.5" text-anchor="middle">로드 밸런서</text>
-<rect x="404" y="118" width="160" height="94" rx="8" fill="none" stroke="#f0a35e" stroke-width="1.2" stroke-dasharray="5 4"/>
-<rect x="566" y="118" width="160" height="94" rx="8" fill="none" stroke="#8ddb8c" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text class="m" x="414" y="136" text-anchor="start" style="fill:#f0a35e">AZ-a (장애)</text>
-<text class="m" x="576" y="136" text-anchor="start" style="fill:#8ddb8c">AZ-b</text>
-<rect class="box" x="414" y="148" width="66" height="52" rx="6" stroke="#768390"/>
-<text class="t" x="447" y="177.5" text-anchor="middle">Web</text>
-<rect class="box" x="488" y="148" width="66" height="52" rx="6" stroke="#768390"/>
-<text class="t" x="521" y="169" text-anchor="middle">DB</text>
-<text class="m" x="521" y="188" text-anchor="middle">primary</text>
-<rect class="box" x="576" y="148" width="66" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="609" y="177.5" text-anchor="middle">Web</text>
-<rect class="box" x="650" y="148" width="66" height="52" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="683" y="169" text-anchor="middle">DB</text>
-<text class="m" x="683" y="188" text-anchor="middle">standby</text>
-<path class="dim" stroke-dasharray="5 4" d="M540 94 L484 118"/>
-<path class="gr" d="M590 94 L646 118"/>
-<text class="m" x="380" y="270" text-anchor="middle">AZ 분산은 한 리전 안의 고가용성 — 지역 전체 재해는 다른 리전에 복제해야 한다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">AZ 하나가 장애를 일으키면 어떻게 되나</title><desc id="d">왼쪽: 웹 서버와 DB가 모두 한 AZ에 있어 장애가 전체를 멈춘다. 오른쪽: 로드밸런서가 트래픽을 두 AZ에 나누고 DB는 다른 AZ에 대기본을 두어, 살아남은 AZ가 서비스를 유지한다.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="50" width="320" height="190" rx="10" fill="#e5534b" fill-opacity="0.08" stroke="#e5534b" stroke-width="2"/><text x="190" y="76" font-size="13" font-weight="700" fill="#e5534b" text-anchor="middle">단일 AZ</text><g transform="translate(130 150) scale(0.9)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><g transform="translate(250 150) scale(0.9)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><g transform="translate(190 205) scale(0.7)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-10 -10l20 20M10 -10l-20 20" stroke-width="3"/></g><rect x="50" y="222" width="280" height="26" rx="13" fill="#e5534b" fill-opacity=".16" stroke="#e5534b"/><text x="190" y="239.5" font-size="12.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">AZ 장애 → 전체 중단</text><rect x="410" y="50" width="320" height="190" rx="10" fill="#57ab5a" fill-opacity="0.08" stroke="#57ab5a" stroke-width="2"/><text x="570" y="76" font-size="13" font-weight="700" fill="#57ab5a" text-anchor="middle">2개 AZ + 로드밸런서</text><g transform="translate(500 120) scale(0.8)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle cx="-14" cy="-10" r="4" fill="#539bf5"/><circle cx="14" cy="10" r="4" fill="#539bf5"/><path d="M-14 -10q14 0 14 10" fill="none"/></g><text x="500" y="148" font-size="11" font-weight="500" fill="#909dab" text-anchor="middle">로드밸런서</text><g transform="translate(450 185) scale(0.75)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><g transform="translate(550 185) scale(0.75)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><g transform="translate(500 235) scale(0.65)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><text x="500" y="262" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="middle">대기 DB</text><g transform="translate(630 185) scale(0.6)" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="-4" cy="-4" r="14" fill="#2d333b"/><path d="M7 7L19 19" stroke-width="5"/></g>
 </svg>

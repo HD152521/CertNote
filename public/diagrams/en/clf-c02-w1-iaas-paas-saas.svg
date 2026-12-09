@@ -1,42 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t1 d1">
-<title id="t1">Who manages each layer, from IaaS to SaaS</title>
-<desc id="d1">Going from on-premises to SaaS, the layers the customer manages shrink while the layers AWS manages grow.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .cust{fill:#6cb6ff;fill-opacity:.16;stroke:#6cb6ff;stroke-opacity:.6}
-  .prov{fill:#768390;fill-opacity:.14;stroke:#768390;stroke-opacity:.5}
-  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .leg{fill:#768390;font:400 10.5px system-ui, -apple-system, sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
-<text class="h" x="112" y="28">On-Premises</text>
-<text class="h" x="302" y="28">IaaS</text>
-<text class="h" x="492" y="28">PaaS</text>
-<text class="h" x="682" y="28">SaaS</text>
-
-<rect class="cust" x="32" y="40" width="160" height="34" rx="4"/><text class="l" x="112" y="61">App · Data</text>
-<rect class="cust" x="32" y="78" width="160" height="34" rx="4"/><text class="l" x="112" y="99">Runtime · Middleware</text>
-<rect class="cust" x="32" y="116" width="160" height="34" rx="4"/><text class="l" x="112" y="137">OS</text>
-<rect class="cust" x="32" y="154" width="160" height="34" rx="4"/><text class="l" x="112" y="175">Virtualization · Servers · Network</text>
-
-<rect class="cust" x="222" y="40" width="160" height="34" rx="4"/><text class="l" x="302" y="61">App · Data</text>
-<rect class="cust" x="222" y="78" width="160" height="34" rx="4"/><text class="l" x="302" y="99">Runtime · Middleware</text>
-<rect class="cust" x="222" y="116" width="160" height="34" rx="4"/><text class="l" x="302" y="137">OS</text>
-<rect class="prov" x="222" y="154" width="160" height="34" rx="4"/><text class="l" x="302" y="175">Virtualization · Servers · Network</text>
-
-<rect class="cust" x="412" y="40" width="160" height="34" rx="4"/><text class="l" x="492" y="61">App · Data</text>
-<rect class="prov" x="412" y="78" width="160" height="34" rx="4"/><text class="l" x="492" y="99">Runtime · Middleware</text>
-<rect class="prov" x="412" y="116" width="160" height="34" rx="4"/><text class="l" x="492" y="137">OS</text>
-<rect class="prov" x="412" y="154" width="160" height="34" rx="4"/><text class="l" x="492" y="175">Virtualization · Servers · Network</text>
-
-<rect class="cust" x="602" y="40" width="160" height="34" rx="4"/><text class="l" x="682" y="61">My Data · Account</text>
-<rect class="prov" x="602" y="78" width="160" height="34" rx="4"/><text class="l" x="682" y="99">Application</text>
-<rect class="prov" x="602" y="116" width="160" height="34" rx="4"/><text class="l" x="682" y="137">Runtime · OS</text>
-<rect class="prov" x="602" y="154" width="160" height="34" rx="4"/><text class="l" x="682" y="175">Virtualization · Servers · Network</text>
-
-<text class="m" x="380" y="206">Moving left to right, the layers the customer manages (blue) shrink and the layers AWS manages (gray) grow</text>
-<rect x="250" y="222" width="14" height="14" class="cust"/><text class="leg" x="270" y="233">Customer manages</text>
-<rect x="420" y="222" width="14" height="14" class="prov"/><text class="leg" x="440" y="233">AWS manages</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">IaaS·PaaS·SaaS layer by layer: who manages what</title><desc id="d">From on-premises to SaaS, the layers the customer manages shrink and the layers AWS manages grow.</desc>
+<rect x="1" y="1" width="758" height="258" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="50" y="50" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="50" y="78" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="50" y="106" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="50" y="134" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="50" y="162" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><text x="130" y="210" font-size="13" font-weight="700" fill="#cdd9e5" text-anchor="middle">On-prem</text><rect x="230" y="50" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="230" y="78" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="230" y="106" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="230" y="134" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><rect x="230" y="162" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><text x="310" y="210" font-size="13" font-weight="700" fill="#cdd9e5" text-anchor="middle">IaaS</text><rect x="410" y="50" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="410" y="78" width="160" height="24" rx="4" fill="#539bf5" fill-opacity="0.22" stroke="#539bf5" stroke-width="1.5"/><rect x="410" y="106" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><rect x="410" y="134" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><rect x="410" y="162" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><text x="490" y="210" font-size="13" font-weight="700" fill="#cdd9e5" text-anchor="middle">PaaS</text><rect x="590" y="50" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><rect x="590" y="78" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><rect x="590" y="106" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><rect x="590" y="134" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><rect x="590" y="162" width="160" height="24" rx="4" fill="#768390" fill-opacity="0.1" stroke="#768390" stroke-width="1.5"/><text x="670" y="210" font-size="13" font-weight="700" fill="#cdd9e5" text-anchor="middle">SaaS</text><text x="400" y="30" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="middle">App · Data · Runtime · Middleware · OS</text><rect x="60" y="225" width="300" height="24" rx="12" fill="#539bf5" fill-opacity=".16" stroke="#539bf5"/><text x="210" y="241.14" font-size="11.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">Customer manages</text><rect x="400" y="225" width="300" height="24" rx="12" fill="#768390" fill-opacity=".16" stroke="#768390"/><text x="550" y="241.14" font-size="11.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">AWS manages</text>
 </svg>

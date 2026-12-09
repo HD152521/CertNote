@@ -1,34 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t8 d8">
-<title id="t8">Easily confused pair: Multi-AZ vs Read Replica</title>
-<desc id="d8">Multi-AZ uses synchronous replication to keep a standby for failover; Read Replica uses asynchronous replication to spread read traffic.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx1{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .bx2{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.55}
-  .srv{fill:#373e47;stroke:#545d68}
-  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
-
-<text class="h" x="200" y="26">Multi-AZ (High Availability)</text>
-<rect class="srv" x="120" y="40" width="90" height="36" rx="5"/><text class="l" x="165" y="62" style="font-size:10.5px">Primary</text>
-<rect class="bx1" x="190" y="40" width="90" height="36" rx="5"/><text class="l" x="235" y="62" style="font-size:10.5px">Standby</text>
-<line x1="210" y1="58" x2="190" y2="58" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.6"/>
-<text class="m" x="200" y="88">Synchronous · doesn't serve reads · auto failover</text>
-<text class="m" x="200" y="104">Signals: "availability", "failover", "minimize downtime"</text>
-
-<line x1="380" y1="20" x2="380" y2="170" stroke="#373e47" stroke-width="1"/>
-
-<text class="h" x="560" y="26">Read Replica (Read Scaling)</text>
-<rect class="srv" x="480" y="40" width="90" height="36" rx="5"/><text class="l" x="525" y="62" style="font-size:10.5px">Primary</text>
-<rect class="bx2" x="560" y="40" width="80" height="36" rx="5"/><text class="l" x="600" y="62" style="font-size:9.5px">Replica 1</text>
-<rect class="bx2" x="648" y="40" width="80" height="36" rx="5"/><text class="l" x="688" y="62" style="font-size:9.5px">Replica 2</text>
-<line x1="570" y1="58" x2="560" y2="58" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.6"/>
-<line x1="570" y1="58" x2="648" y2="58" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.6"/>
-<text class="m" x="560" y="88">Asynchronous · shares read traffic · not for auto failover</text>
-<text class="m" x="560" y="104">Signals: "spread read load", "reads are slow"</text>
-
-<text class="m" x="380" y="150">Both are "replicas," but the purpose differs — insurance (failover) means Multi-AZ, sharing the load (reads) means Read Replica</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">An easily confused pair: Multi-AZ vs Read Replica</title><desc id="d">Multi-AZ uses synchronous replication to keep a standby for failover; Read Replica uses asynchronous replication to spread read traffic.</desc>
+<rect x="1" y="1" width="758" height="258" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="40" width="340" height="190" rx="10" fill="#539bf5" fill-opacity="0.08" stroke="#539bf5" stroke-width="2"/><text x="200" y="64" font-size="13" font-weight="700" fill="#539bf5" text-anchor="middle">Multi-AZ</text><g transform="translate(130 130) scale(0.75)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><path d="M170 120L222.0 120.0" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 120L222.0 126.0L222.0 114.0z" fill="#539bf5"/><text x="200" y="105" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">synchronous replication</text><g transform="translate(270 130) scale(0.6)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><text x="200" y="200" font-size="11" font-weight="500" fill="#909dab" text-anchor="middle">standby for failover</text><rect x="390" y="40" width="340" height="190" rx="10" fill="#57ab5a" fill-opacity="0.08" stroke="#57ab5a" stroke-width="2"/><text x="560" y="64" font-size="13" font-weight="700" fill="#57ab5a" text-anchor="middle">Read Replica</text><g transform="translate(490 130) scale(0.75)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><path d="M530 120L582.0 120.0" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M590 120L582.0 126.0L582.0 114.0z" fill="#57ab5a"/><text x="560" y="105" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">asynchronous replication</text><g transform="translate(630 130) scale(0.6)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><text x="560" y="200" font-size="11" font-weight="500" fill="#909dab" text-anchor="middle">spreads read traffic</text>
 </svg>

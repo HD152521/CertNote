@@ -1,34 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t7 d7">
-<title id="t7">데이터 성격별 DB 선택 기준</title>
-<desc id="d7">정형·JOIN은 RDS·Aurora, 유연한 초대규모는 DynamoDB, 캐시 가속은 ElastiCache, 대량 분석은 Redshift로 이어진다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
-
-<rect class="bx" x="30" y="40" width="160" height="90" rx="6"/>
-<text class="h" x="110" y="62">정형 + SQL + JOIN</text>
-<text class="l" x="110" y="90">RDS / Aurora</text>
-<text class="m" x="110" y="112">고객·주문처럼 표로 정리된 데이터</text>
-
-<rect class="bx" x="210" y="40" width="160" height="90" rx="6"/>
-<text class="h" x="290" y="62">유연한 구조 + 초대규모</text>
-<text class="l" x="290" y="90">DynamoDB</text>
-<text class="m" x="290" y="112">키 조회, 한 자리 밀리초 응답</text>
-
-<rect class="bx" x="390" y="40" width="160" height="90" rx="6"/>
-<text class="h" x="470" y="62">빠른 캐시 + 부하 감소</text>
-<text class="l" x="470" y="90">ElastiCache</text>
-<text class="m" x="470" y="112">DB 앞단 가속기(휘발성)</text>
-
-<rect class="bx" x="570" y="40" width="160" height="90" rx="6"/>
-<text class="h" x="650" y="62">대량 분석 + 리포팅</text>
-<text class="l" x="650" y="90">Redshift</text>
-<text class="m" x="650" y="112">OLAP, BI 대시보드</text>
-
-<text class="m" x="380" y="160">먼저 묻는다 — 이 데이터는 정형인가, 자주 꺼내는가, 원본인가 사본인가, 한 번에 몰아 보는가</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">데이터 성격별 DB 선택 기준</title><desc id="d">정형·JOIN은 RDS·Aurora, 유연한 초대규모는 DynamoDB, 캐시 가속은 ElastiCache, 대량 분석은 Redshift로 이어진다.</desc>
+<rect x="1" y="1" width="758" height="258" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="40" y="40" width="340" height="92" rx="10" fill="#539bf5" fill-opacity="0.08" stroke="#539bf5" stroke-width="2"/><g transform="translate(85 86) scale(0.7)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><text x="135" y="76" font-size="12.5" font-weight="700" fill="#cdd9e5" text-anchor="start">정형 · JOIN</text><text x="135" y="100" font-size="13" font-weight="700" fill="#539bf5" text-anchor="start">RDS · Aurora</text><rect x="400" y="40" width="340" height="92" rx="10" fill="#e0823d" fill-opacity="0.08" stroke="#e0823d" stroke-width="2"/><g transform="translate(445 86) scale(0.7)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><text x="495" y="76" font-size="12.5" font-weight="700" fill="#cdd9e5" text-anchor="start">유연 · 초대규모</text><text x="495" y="100" font-size="13" font-weight="700" fill="#e0823d" text-anchor="start">DynamoDB</text><rect x="40" y="150" width="340" height="92" rx="10" fill="#57ab5a" fill-opacity="0.08" stroke="#57ab5a" stroke-width="2"/><g transform="translate(85 196) scale(0.7)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="135" y="186" font-size="12.5" font-weight="700" fill="#cdd9e5" text-anchor="start">캐시 가속</text><text x="135" y="210" font-size="13" font-weight="700" fill="#57ab5a" text-anchor="start">ElastiCache</text><rect x="400" y="150" width="340" height="92" rx="10" fill="#b083f0" fill-opacity="0.08" stroke="#b083f0" stroke-width="2"/><g transform="translate(445 196) scale(0.7)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -16v28M-16 -10h32M-16 -10l-8 16h16zM16 -10l-8 16h16z" fill="none"/><rect x="-10" y="12" width="20" height="4" rx="1"/></g><text x="495" y="186" font-size="12.5" font-weight="700" fill="#cdd9e5" text-anchor="start">대량 분석</text><text x="495" y="210" font-size="13" font-weight="700" fill="#b083f0" text-anchor="start">Redshift</text>
 </svg>

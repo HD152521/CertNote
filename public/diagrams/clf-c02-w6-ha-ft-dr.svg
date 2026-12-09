@@ -1,38 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
-<title id="t1">고가용성·내결함성·재해 복구가 대비하는 장애 범위</title>
-<desc id="d1">고가용성은 한 AZ 장애, 내결함성은 성능 저하 없는 이중화, 재해 복구는 리전 전체 장애에 대비한다 — 대비하는 범위가 서버 한 대에서 AZ, 리전으로 점점 커진다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .box{fill:#2d333b;stroke-opacity:.6}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-  .h{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
-
-<text class="h" x="155" y="26">고가용성(HA)</text>
-<rect class="box" x="45" y="38" width="220" height="60" rx="6" stroke="#6cb6ff"/>
-<text class="m" x="155" y="62">서버 한 대 또는</text>
-<text class="m" x="155" y="78">가용 영역 하나 장애</text>
-<text class="m" x="155" y="114">→ 여러 AZ에 분산</text>
-
-<text class="h" x="380" y="26">내결함성(FT)</text>
-<rect class="box" x="270" y="38" width="220" height="60" rx="6" stroke="#f0a35e"/>
-<text class="m" x="380" y="62">고장 나도</text>
-<text class="m" x="380" y="78">성능 저하 없이 그대로</text>
-<text class="m" x="380" y="114">→ 이중화·중복 구성</text>
-
-<text class="h" x="605" y="26">재해 복구(DR)</text>
-<rect class="box" x="495" y="38" width="220" height="60" rx="6" stroke="#dcbdfb"/>
-<text class="m" x="605" y="62">도시·국가 규모</text>
-<text class="m" x="605" y="78">리전 전체 마비</text>
-<text class="m" x="605" y="114">→ 여러 리전에 분산</text>
-
-<line x1="45" y1="150" x2="715" y2="150" stroke="#373e47" stroke-width="1.4" marker-end="url(#a1)"/>
-<text class="m" x="155" y="168">작음: 서버 한 대</text>
-<text class="m" x="380" y="168">중간: 가용 영역</text>
-<text class="m" x="605" y="168">큼: 리전 전체</text>
-<text class="m" x="380" y="190">대비하는 장애의 범위가 오른쪽으로 갈수록 커진다</text>
-
-<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#373e47"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">고가용성·내결함성·재해 복구가 대비하는 장애 범위</title><desc id="d">고가용성은 한 AZ 장애, 내결함성은 성능 저하 없는 이중화, 재해 복구는 리전 전체 장애에 대비한다 — 대비하는 범위가 서버 한 대에서 AZ, 리전으로 점점 커진다.</desc>
+<rect x="1" y="1" width="758" height="338" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="400" y="26" font-size="12" font-weight="500" fill="#909dab" text-anchor="middle">대비 범위가 커진다: 서버 → AZ → 리전</text><circle cx="230" cy="170" r="70" fill="none" stroke="#539bf5" stroke-width="2.5"/><circle cx="230" cy="170" r="120" fill="none" stroke="#b083f0" stroke-width="2.5"/><circle cx="230" cy="170" r="170" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-dasharray="6 5"/><g transform="translate(230 170) scale(0.55)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="230" y="92" font-size="13" font-weight="700" fill="#539bf5" text-anchor="middle">HA</text><text x="230" y="42" font-size="13" font-weight="700" fill="#b083f0" text-anchor="middle">FT</text><text x="230" y="-8" font-size="13" font-weight="700" fill="#e0823d" text-anchor="middle">DR</text><text x="470" y="70" font-size="13" font-weight="700" fill="#539bf5" text-anchor="start">고가용성</text><text x="470" y="90" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">한 AZ 장애</text><text x="470" y="140" font-size="13" font-weight="700" fill="#b083f0" text-anchor="start">내결함성</text><text x="470" y="160" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">이중화, 성능 저하 없음</text><text x="470" y="210" font-size="13" font-weight="700" fill="#e0823d" text-anchor="start">재해 복구</text><text x="470" y="230" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">리전 전체 장애</text>
 </svg>

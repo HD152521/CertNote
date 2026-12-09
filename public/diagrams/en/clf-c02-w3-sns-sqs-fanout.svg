@@ -1,30 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t9 d9">
-<title id="t9">Real-world pattern: SNS + SQS fan-out</title>
-<desc id="d9">A publisher publishes once to an SNS topic, which fans out to several SQS queues at once, and each system processes its own queue at its own pace.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .sns{fill:#6cb6ff;fill-opacity:.12;stroke:#6cb6ff;stroke-opacity:.6}
-  .sqs{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.6}
-  .sys{fill:#373e47;stroke:#545d68}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
-
-<rect class="sys" x="30" y="60" width="90" height="40" rx="5"/><text class="l" x="75" y="84" style="font-size:10.5px">Publisher</text>
-<rect class="sns" x="160" y="55" width="130" height="50" rx="6"/><text class="l" x="225" y="85">SNS topic</text>
-<line x1="120" y1="80" x2="160" y2="80" stroke="#768390" stroke-width="1.5" marker-end="url(#a3)"/>
-
-<rect class="sqs" x="340" y="20" width="110" height="36" rx="5"/><text class="l" x="395" y="43" style="font-size:10.5px">SQS queue A</text>
-<rect class="sys" x="500" y="20" width="110" height="36" rx="5"/><text class="l" x="555" y="43" style="font-size:10.5px">Shipping system</text>
-<line x1="290" y1="70" x2="340" y2="38" stroke="#6cb6ff" stroke-opacity=".55" stroke-width="1.4" marker-end="url(#a3)"/>
-<line x1="450" y1="38" x2="500" y2="38" stroke="#768390" stroke-width="1.4" marker-end="url(#a3)"/>
-
-<rect class="sqs" x="340" y="104" width="110" height="36" rx="5"/><text class="l" x="395" y="127" style="font-size:10.5px">SQS queue B</text>
-<rect class="sys" x="500" y="104" width="110" height="36" rx="5"/><text class="l" x="555" y="127" style="font-size:10.5px">Billing system</text>
-<line x1="290" y1="90" x2="340" y2="122" stroke="#6cb6ff" stroke-opacity=".55" stroke-width="1.4" marker-end="url(#a3)"/>
-<line x1="450" y1="122" x2="500" y2="122" stroke="#768390" stroke-width="1.4" marker-end="url(#a3)"/>
-
-<text class="m" x="380" y="156">One publish fans out to many places (SNS), and each system safely queues and processes at its own pace (SQS)</text>
-<defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">A common pattern: SNS + SQS fanout</title><desc id="d">A publisher publishes once to an SNS topic, which fans out to several SQS queues at the same time, and each system processes its own queue at its own pace.</desc>
+<rect x="1" y="1" width="758" height="268" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(90 130) scale(0.75)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="90" y="185" font-size="13" font-weight="700" fill="#cdd9e5" text-anchor="middle">Publisher</text><path d="M130 130L212.0 130.0" fill="none" stroke="#545d68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 130L212.0 136.0L212.0 124.0z" fill="#545d68"/><text x="170" y="115" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">publishes once</text><g transform="translate(280 130) scale(0.85)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="280" y="185" font-size="13" font-weight="700" fill="#b083f0" text-anchor="middle">SNS Topic</text><path d="M320 130L452.8 63.6" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M460 60L455.5 68.9L450.2 58.2z" fill="#b083f0"/><g transform="translate(530 60) scale(0.55)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-22" y="-9" width="14" height="18" rx="2"/><rect x="-5" y="-9" width="14" height="18" rx="2"/><rect x="12" y="-9" width="14" height="18" rx="2"/></g><text x="530" y="88" font-size="11" font-weight="700" fill="#cdd9e5" text-anchor="middle">SQS A</text><path d="M320 130L452.0 139.4" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M460 140L451.6 145.4L452.4 133.4z" fill="#b083f0"/><g transform="translate(530 140) scale(0.55)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-22" y="-9" width="14" height="18" rx="2"/><rect x="-5" y="-9" width="14" height="18" rx="2"/><rect x="12" y="-9" width="14" height="18" rx="2"/></g><text x="530" y="168" font-size="11" font-weight="700" fill="#cdd9e5" text-anchor="middle">SQS B</text><path d="M320 130L453.3 215.7" fill="none" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M460 220L450.0 220.7L456.5 210.6z" fill="#b083f0"/><g transform="translate(530 220) scale(0.55)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-22" y="-9" width="14" height="18" rx="2"/><rect x="-5" y="-9" width="14" height="18" rx="2"/><rect x="12" y="-9" width="14" height="18" rx="2"/></g><text x="530" y="248" font-size="11" font-weight="700" fill="#cdd9e5" text-anchor="middle">SQS C</text><rect x="380" y="225" width="340" height="26" rx="13" fill="#57ab5a" fill-opacity=".16" stroke="#57ab5a"/><text x="550" y="241.96" font-size="11" font-weight="500" fill="#cdd9e5" text-anchor="middle">Each system processes its own queue at its own pace</text>
 </svg>

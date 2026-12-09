@@ -1,49 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="xbwb1eyt xbwb1eyd">
-<title id="xbwb1eyt">EventBridge: sources, bus, rules, targets</title>
-<desc id="xbwb1eyd">Events from AWS services, your own app, SaaS apps and schedules flow into an event bus. Rules filter on event content and route matching events to targets such as Lambda, SQS or SNS, and Step Functions.</desc>
-<defs><marker id="xbwb1eyma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xbwb1eymo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xbwb1eymg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xbwb1eymd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xbwb1eyma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xbwb1eymo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xbwb1eymg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xbwb1eymd)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
-<rect class="box" x="20" y="28" width="150" height="44" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="53.5" text-anchor="middle">AWS services</text>
-<rect class="box" x="20" y="82" width="150" height="44" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="107.5" text-anchor="middle">Your app</text>
-<rect class="box" x="20" y="136" width="150" height="44" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="161.5" text-anchor="middle">SaaS app</text>
-<rect class="box" x="20" y="190" width="150" height="44" rx="6" stroke="#768390"/>
-<text class="t" x="95" y="207" text-anchor="middle">Schedule</text>
-<text class="m" x="95" y="226" text-anchor="middle">cron</text>
-<path d="M170 50 L196 50" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M170 104 L196 104" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M170 158 L196 158" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M170 212 L196 212" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path d="M196 50 L196 212" fill="none" stroke="#768390" stroke-width="1.5"/>
-<path class="go" d="M196 131 L236 131"/>
-<rect class="box" x="236" y="96" width="120" height="70" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="296" y="134.5" text-anchor="middle">Event bus</text>
-<path class="go" d="M356 131 L406 131"/>
-<rect class="box" x="406" y="96" width="140" height="70" rx="6" stroke="#f0a35e"/>
-<text class="t" x="476" y="126" text-anchor="middle">Rules</text>
-<text class="m" x="476" y="145" text-anchor="middle">filter + route</text>
-<path d="M546 131 L572 131" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
-<path d="M572 56 L572 206" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
-<path class="or" d="M572 56 L596 56"/>
-<rect class="box" x="596" y="36" width="144" height="40" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="668" y="59.5" text-anchor="middle">Lambda</text>
-<path class="or" d="M572 126 L596 126"/>
-<rect class="box" x="596" y="106" width="144" height="40" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="668" y="129.5" text-anchor="middle">SQS / SNS</text>
-<path class="or" d="M572 196 L596 196"/>
-<rect class="box" x="596" y="176" width="144" height="40" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="668" y="199.5" text-anchor="middle">Step Functions</text>
-<text class="m" x="380" y="250" text-anchor="middle">Looks at event content and routes it, configured as rules instead of code</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">EventBridge: sources, bus, rules, targets</title><desc id="d">Events from AWS services, your own app, SaaS apps and schedules flow into an event bus. Rules filter on event content and route matching events to targets such as Lambda, SQS or SNS, and Step Functions.</desc>
+<rect x="1" y="1" width="758" height="248" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(75 35) scale(0.45)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-24 8a12 12 0 0 1 2-23 15 15 0 0 1 28-5 13 13 0 0 1 16 20 10 10 0 0 1-2 8z"/></g><text x="75" y="63" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">AWS services</text><path d="M105 35L213.8 124.9" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 130L210.0 129.5L217.7 120.3z" fill="#545d68"/><g transform="translate(75 83) scale(0.45)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><text x="75" y="111" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">Your app</text><path d="M105 83L212.6 127.0" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 130L210.3 132.5L214.9 121.4z" fill="#545d68"/><g transform="translate(75 131) scale(0.45)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><ellipse rx="7" ry="16"/><path d="M-16 0h32M-13 -8h26M-13 8h26"/></g><text x="75" y="159" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">SaaS apps</text><path d="M105 131L212.0 130.1" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 130L212.1 136.1L211.9 124.1z" fill="#545d68"/><g transform="translate(75 179) scale(0.45)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="18"/><path d="M0 -10v10l8 6"/></g><text x="75" y="207" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">Schedule</text><path d="M105 179L212.6 133.1" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 130L215.0 138.7L210.3 127.6z" fill="#545d68"/><rect x="230" y="100" width="110" height="60" rx="10" fill="#539bf5" fill-opacity="0.14" stroke="#539bf5" stroke-width="2"/><text x="285" y="134" font-size="12" font-weight="700" fill="#539bf5" text-anchor="middle">Event Bus</text><rect x="380" y="100" width="110" height="60" rx="10" fill="#b083f0" fill-opacity="0.14" stroke="#b083f0" stroke-width="2"/><text x="435" y="128" font-size="10" font-weight="700" fill="#b083f0" text-anchor="middle">Rules filter by content</text><path d="M340 130L372.0 130.0" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M380 130L372.0 136.0L372.0 124.0z" fill="#545d68"/><path d="M490 130L593.9 40.2" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 35L597.9 44.8L590.0 35.7z" fill="#545d68"/><g transform="translate(650 35) scale(0.45)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="650" y="63" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">Lambda</text><path d="M490 130L592.6 86.1" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 83L595.0 91.7L590.3 80.6z" fill="#545d68"/><g transform="translate(650 83) scale(0.45)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-22" y="-9" width="14" height="18" rx="2"/><rect x="-5" y="-9" width="14" height="18" rx="2"/><rect x="12" y="-9" width="14" height="18" rx="2"/></g><text x="650" y="111" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">SQS</text><path d="M490 130L592.0 130.9" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 131L591.9 136.9L592.1 124.9z" fill="#545d68"/><g transform="translate(650 131) scale(0.45)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="650" y="159" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">SNS</text><path d="M490 130L592.7 175.7" fill="none" stroke="#545d68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 179L590.3 181.2L595.1 170.3z" fill="#545d68"/><g transform="translate(650 179) scale(0.45)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle cx="-14" cy="-10" r="4" fill="#e5534b"/><circle cx="14" cy="10" r="4" fill="#e5534b"/><path d="M-14 -10q14 0 14 10" fill="none"/></g><text x="650" y="207" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">Step Functions</text>
 </svg>

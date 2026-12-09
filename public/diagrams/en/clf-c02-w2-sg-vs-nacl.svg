@@ -1,31 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t1 d1">
-<title id="t1">Where Security Groups and Network ACLs stand</title>
-<desc id="d1">A Security Group is a stateful guard right in front of each instance, while a Network ACL is a stateless checkpoint at the whole subnet's boundary.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .subnet{fill:none;stroke:#f0a35e;stroke-opacity:.6;stroke-width:1.5}
-  .ec2{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
-
-<text class="m" x="380" y="24">VPC</text>
-<rect class="subnet" x="40" y="34" width="680" height="130" rx="8"/>
-<text class="l" x="710" y="52" style="text-anchor:end;fill:#f0a35e">Subnet boundary — NACL (stateless, separate in/out rules)</text>
-
-<rect class="ec2" x="90" y="70" width="180" height="70" rx="6"/>
-<text class="t" x="180" y="98">EC2</text>
-<text class="m" x="180" y="116">Security Group (stateful)</text>
-
-<rect class="ec2" x="300" y="70" width="180" height="70" rx="6"/>
-<text class="t" x="390" y="98">EC2</text>
-<text class="m" x="390" y="116">Security Group (stateful)</text>
-
-<rect class="ec2" x="510" y="70" width="180" height="70" rx="6"/>
-<text class="t" x="600" y="98">EC2</text>
-<text class="m" x="600" y="116">Security Group (stateful)</text>
-
-<text class="m" x="380" y="178">A Security Group guards each instance individually; the NACL guards the whole subnet once — traffic must pass both</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Where Security Groups and NACLs stand</title><desc id="d">A Security Group is a stateful gatekeeper right in front of the instance; a Network ACL is a stateless checkpoint guarding the whole subnet boundary.</desc>
+<rect x="1" y="1" width="758" height="278" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="40" width="700" height="200" rx="10" fill="#b083f0" fill-opacity="0.05" stroke="#b083f0" stroke-width="2"/><g transform="translate(90 90) scale(0.75)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -20l16 6v12q0 15-16 22q-16-7-16-22v-12z"/><path d="M-7 1l5 5l9 -10"/></g><text x="90" y="145" font-size="12" font-weight="700" fill="#b083f0" text-anchor="middle">Network ACL</text><text x="170" y="70" font-size="11" font-weight="500" fill="#909dab" text-anchor="start">Subnet</text><rect x="160" y="90" width="500" height="120" rx="10" fill="#539bf5" fill-opacity="0.08" stroke="#539bf5" stroke-width="2"/><g transform="translate(220 130) scale(0.6)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -20l16 6v12q0 15-16 22q-16-7-16-22v-12z"/><path d="M-7 1l5 5l9 -10"/></g><text x="220" y="180" font-size="12" font-weight="700" fill="#539bf5" text-anchor="middle">Security Group</text><g transform="translate(420 150) scale(0.75)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="420" y="200" font-size="11.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">Instance</text><text x="560" y="150" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="start">stateful · guards right in front of the instance</text><text x="180" y="255" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="start">stateless · guards the subnet boundary</text>
 </svg>

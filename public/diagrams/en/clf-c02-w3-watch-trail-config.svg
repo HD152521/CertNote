@@ -1,35 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t10 d10">
-<title id="t10">Telling the four tools apart on one page</title>
-<desc id="d10">For the same incident, CloudWatch sees the symptom, CloudTrail sees who did it, Config sees the rule violation, and Systems Manager handles operations.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
-<text class="m" x="380" y="24">Incident: "the site was slow for 30 minutes last night"</text>
-
-<rect class="bx" x="30" y="40" width="165" height="90" rx="6"/>
-<text class="h" x="112" y="62">CloudWatch</text>
-<text class="l" x="112" y="84">Symptom — "CPU 95%"</text>
-<text class="m" x="112" y="106">Metrics · alarms · logs</text>
-
-<rect class="bx" x="215" y="40" width="165" height="90" rx="6"/>
-<text class="h" x="297" y="62">CloudTrail</text>
-<text class="l" x="297" y="84">Culprit — "who called it"</text>
-<text class="m" x="297" y="106">API call audit log</text>
-
-<rect class="bx" x="400" y="40" width="165" height="90" rx="6"/>
-<text class="h" x="482" y="62">Config</text>
-<text class="l" x="482" y="84">Rule — "violates standard"</text>
-<text class="m" x="482" y="106">Config history · compliance</text>
-
-<rect class="bx" x="585" y="40" width="145" height="90" rx="6"/>
-<text class="h" x="657" y="62">Systems Manager</text>
-<text class="l" x="657" y="84">Operate — run, patch</text>
-<text class="m" x="657" y="106">Fleet-wide operations</text>
-
-<text class="m" x="380" y="156">Ask "what does it watch / do" — performance → CloudWatch, behavior → CloudTrail, compliance → Config, operations → Systems Manager</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">Telling four tools apart on one page</title><desc id="d">For the same event, CloudWatch sees the symptom, CloudTrail sees who did it, Config sees a rule violation, and Systems Manager sees the operational action.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(380 30) scale(0.55)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-13 14V0a13 13 0 0 1 26 0v14"/><path d="M-18 14h36M-4 20h8"/><circle cx="0" cy="-20" r="3" fill="#e5534b"/></g><rect x="90" y="70" width="300" height="92" rx="10" fill="#e0823d" fill-opacity="0.08" stroke="#e0823d" stroke-width="2"/><g transform="translate(140 116) scale(0.7)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="200" y="108" font-size="13" font-weight="700" fill="#e0823d" text-anchor="start">CloudWatch</text><text x="200" y="130" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">the symptom</text><rect x="410" y="70" width="300" height="92" rx="10" fill="#539bf5" fill-opacity="0.08" stroke="#539bf5" stroke-width="2"/><g transform="translate(460 116) scale(0.7)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle cx="-3" cy="-3" r="13"/><path d="M7 7l12 12" stroke-width="4.5"/></g><text x="520" y="108" font-size="13" font-weight="700" fill="#539bf5" text-anchor="start">CloudTrail</text><text x="520" y="130" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">who did it</text><rect x="90" y="180" width="300" height="92" rx="10" fill="#b083f0" fill-opacity="0.08" stroke="#b083f0" stroke-width="2"/><g transform="translate(140 226) scale(0.7)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-15" y="-19" width="30" height="38" rx="3"/><path d="M-8 -9h16M-8 -1h16M-8 7h10"/></g><text x="200" y="218" font-size="13" font-weight="700" fill="#b083f0" text-anchor="start">Config</text><text x="200" y="240" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">the rule that was broken</text><rect x="410" y="180" width="300" height="92" rx="10" fill="#57ab5a" fill-opacity="0.08" stroke="#57ab5a" stroke-width="2"/><g transform="translate(460 226) scale(0.7)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="9"/><path d="M0 -17v6M0 11v6M-17 0h6M11 0h6M-12 -12l4.2 4.2M7.8 7.8l4.2 4.2M12 -12l-4.2 4.2M-7.8 7.8l-4.2 4.2"/></g><text x="520" y="218" font-size="13" font-weight="700" fill="#57ab5a" text-anchor="start">Systems Manager</text><text x="520" y="240" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">the ops action</text>
 </svg>

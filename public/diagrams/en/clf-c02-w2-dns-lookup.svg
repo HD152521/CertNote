@@ -1,44 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="x7bgq5rt x7bgq5rd">
-<title id="x7bgq5rt">How a DNS lookup works</title>
-<desc id="x7bgq5rd">The browser asks DNS where www.example.com is, DNS answers with an IP address and steps aside, and the browser then connects to that address to fetch the page. Below, a domain name is read from right to left: TLD, domain name, subdomain.</desc>
-<defs><marker id="x7bgq5rma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="x7bgq5rmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="x7bgq5rmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="x7bgq5rmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#x7bgq5rma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#x7bgq5rmo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#x7bgq5rmg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#x7bgq5rmd)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
-<rect class="box" x="20" y="36" width="130" height="58" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="85" y="68.5" text-anchor="middle">Browser</text>
-<rect class="box" x="310" y="36" width="150" height="58" rx="6" stroke="#f0a35e"/>
-<text class="t" x="385" y="60" text-anchor="middle">DNS</text>
-<text class="m" x="385" y="79" text-anchor="middle">Route 53</text>
-<rect class="box" x="610" y="36" width="130" height="58" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="675" y="60" text-anchor="middle">Server</text>
-<text class="m" x="675" y="79" text-anchor="middle">example.com</text>
-<path class="go" d="M150 56 L310 56"/>
-<text class="m" x="230" y="28" text-anchor="middle">1. where is</text>
-<text class="m" x="230" y="42" text-anchor="middle">www.example.com?</text>
-<path class="or" stroke-dasharray="5 4" d="M310 80 L150 80"/>
-<text class="m" x="230" y="96" text-anchor="middle">2. IP address</text>
-<path class="gr" d="M85 94 L85 126 L675 126 L675 94"/>
-<text class="m" x="380" y="120" text-anchor="middle">3. connect to that address and fetch the page (DNS only gives the address)</text>
-<path class="dim" d="M620 164 L140 164"/>
-<text class="m" x="380" y="156" text-anchor="middle">read right to left</text>
-<rect class="box" x="140" y="180" width="130" height="56" rx="6" stroke="#768390"/>
-<text class="t" x="205" y="203" text-anchor="middle">www</text>
-<text class="m" x="205" y="222" text-anchor="middle">subdomain</text>
-<text class="t" x="284" y="212" text-anchor="middle">.</text>
-<rect class="box" x="298" y="180" width="190" height="56" rx="6" stroke="#768390"/>
-<text class="t" x="393" y="203" text-anchor="middle">example</text>
-<text class="m" x="393" y="222" text-anchor="middle">domain name (registered)</text>
-<text class="t" x="502" y="212" text-anchor="middle">.</text>
-<rect class="box" x="516" y="180" width="104" height="56" rx="6" stroke="#768390"/>
-<text class="t" x="568" y="203" text-anchor="middle">com</text>
-<text class="m" x="568" y="222" text-anchor="middle">TLD</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">How a DNS lookup works</title><desc id="d">The browser asks DNS where www.example.com is, DNS answers with an IP address and steps aside, and the browser then connects to that address to fetch the page. Below, a domain name is read from right to left: TLD, domain name, subdomain.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(120 90) scale(0.8)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="120" y="140" font-size="13" font-weight="700" fill="#cdd9e5" text-anchor="middle">Browser</text><g transform="translate(380 90) scale(0.8)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><text x="380" y="140" font-size="13" font-weight="700" fill="#cdd9e5" text-anchor="middle">DNS</text><g transform="translate(640 90) scale(0.8)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-24 8a12 12 0 0 1 2-23 15 15 0 0 1 28-5 13 13 0 0 1 16 20 10 10 0 0 1-2 8z"/></g><path d="M160 75Q250 40 340 75" fill="none" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M340 75L332.2 78.4L336.6 67.2z" fill="#539bf5"/><text x="250" y="35" font-size="11" font-weight="500" fill="#539bf5" text-anchor="middle">www.example.com?</text><path d="M340 105Q250 135 160 105" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 105L167.6 101.2L163.8 112.6z" fill="#57ab5a"/><text x="250" y="150" font-size="11" font-weight="500" fill="#57ab5a" text-anchor="middle">IP address</text><path d="M150 110Q380 170 610 105" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M610 105L605.9 112.4L602.6 100.9z" fill="#e0823d"/><text x="380" y="190" font-size="11.5" font-weight="500" fill="#e0823d" text-anchor="middle">Connects with the IP</text><text x="190" y="230" font-size="14" font-weight="500" fill="#909dab" text-anchor="middle">www</text><text x="230" y="230" font-size="14" font-weight="500" fill="#909dab" text-anchor="middle">.</text><text x="290" y="230" font-size="14" font-weight="700" fill="#539bf5" text-anchor="middle">example</text><text x="325" y="230" font-size="14" font-weight="500" fill="#909dab" text-anchor="middle">.</text><text x="400" y="230" font-size="14" font-weight="700" fill="#57ab5a" text-anchor="middle">com</text><text x="290" y="250" font-size="10" font-weight="500" fill="#539bf5" text-anchor="middle">Domain</text><text x="400" y="250" font-size="10" font-weight="500" fill="#57ab5a" text-anchor="middle">TLD</text><path d="M470 230L158.0 230.0" fill="none" stroke="#909dab" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 230L158.0 224.0L158.0 236.0z" fill="#909dab"/><text x="310" y="270" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="middle">Read right to left</text>
 </svg>

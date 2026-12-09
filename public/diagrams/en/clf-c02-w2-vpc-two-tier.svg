@@ -1,39 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t6 d6">
-<title id="t6">How four VPC parts fit together</title>
-<desc id="d6">Traffic passes through the Internet Gateway to reach the web server in the public subnet, and only internal traffic that passes the security group reaches the DB in the private subnet.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .vpc{fill:none;stroke:#6cb6ff;stroke-opacity:.45;stroke-dasharray:5,3}
-  .pub{fill:#8ddb8c;fill-opacity:.08;stroke:#8ddb8c;stroke-opacity:.5}
-  .priv{fill:#f0a35e;fill-opacity:.08;stroke:#f0a35e;stroke-opacity:.5}
-  .srv{fill:#373e47;stroke:#545d68}
-  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
-<text class="m" x="380" y="24">Internet</text>
-<line x1="380" y1="30" x2="380" y2="48" stroke="#768390" stroke-width="1.4" marker-end="url(#a2)"/>
-
-<rect x="330" y="50" width="100" height="30" rx="5" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".55"/>
-<text class="l" x="380" y="70" style="font-size:10.5px">Internet Gateway</text>
-
-<rect class="vpc" x="40" y="96" width="680" height="118" rx="8"/>
-<text class="m" x="100" y="90" text-anchor="start">VPC (my private network)</text>
-
-<rect class="pub" x="60" y="112" width="280" height="86" rx="6"/>
-<text class="l" x="200" y="130">Public subnet — route: → IGW</text>
-<rect class="srv" x="120" y="146" width="160" height="38" rx="5"/>
-<text class="l" x="200" y="165" style="font-size:10.5px">Web server (EC2) · SG allows 80</text>
-
-<rect class="priv" x="420" y="112" width="280" height="86" rx="6"/>
-<text class="l" x="560" y="130">Private subnet — no route to IGW</text>
-<rect class="srv" x="480" y="146" width="160" height="38" rx="5"/>
-<text class="l" x="560" y="165" style="font-size:10.5px">DB server (EC2) · SG allows web server only</text>
-
-<line x1="280" y1="165" x2="480" y2="165" stroke="#6cb6ff" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#a2)"/>
-<text class="m" x="380" y="158">Internal traffic only</text>
-<line x1="380" y1="80" x2="200" y2="112" stroke="#8ddb8c" stroke-opacity=".5" stroke-width="1.3" marker-end="url(#a2)"/>
-<text class="m" x="380" y="224">User → IGW → web server (public) → if SG allows, internal traffic to DB (private) · DB is never reached directly from outside</text>
-<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">How four VPC pieces fit together</title><desc id="d">Traffic passes through the Internet Gateway to reach the web server in the public subnet; only security-group-filtered internal traffic reaches the database in the private subnet.</desc>
+<rect x="1" y="1" width="758" height="258" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(80 110) scale(0.7)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><ellipse rx="7" ry="16"/><path d="M-16 0h32M-13 -8h26M-13 8h26"/></g><path d="M120 110L182.0 110.0" fill="none" stroke="#545d68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 110L182.0 116.0L182.0 104.0z" fill="#545d68"/><g transform="translate(230 110) scale(0.75)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle cx="-14" cy="-10" r="4" fill="#539bf5"/><circle cx="14" cy="10" r="4" fill="#539bf5"/><path d="M-14 -10q14 0 14 10" fill="none"/></g><text x="230" y="160" font-size="11" font-weight="700" fill="#cdd9e5" text-anchor="middle">Internet Gateway</text><path d="M280 110L342.0 110.0" fill="none" stroke="#545d68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M350 110L342.0 116.0L342.0 104.0z" fill="#545d68"/><rect x="360" y="50" width="180" height="140" rx="10" fill="#57ab5a" fill-opacity="0.08" stroke="#57ab5a" stroke-width="2"/><text x="450" y="72" font-size="12" font-weight="700" fill="#57ab5a" text-anchor="middle">Public subnet</text><g transform="translate(450 125) scale(0.7)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="450" y="172" font-size="11" font-weight="500" fill="#cdd9e5" text-anchor="middle">Web server</text><path d="M540 115L592.0 115.0" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 115L592.0 121.0L592.0 109.0z" fill="#e0823d"/><rect x="610" y="50" width="140" height="140" rx="10" fill="#b083f0" fill-opacity="0.08" stroke="#b083f0" stroke-width="2"/><text x="680" y="72" font-size="12" font-weight="700" fill="#b083f0" text-anchor="middle">Private subnet</text><g transform="translate(680 128) scale(0.6)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 -16V16A20 7 0 0 0 20 16V-16"/><ellipse cy="-16" rx="20" ry="7"/><path d="M-20 0A20 7 0 0 0 20 0" fill="none"/></g><text x="680" y="172" font-size="11" font-weight="500" fill="#cdd9e5" text-anchor="middle">Database</text><rect x="360" y="210" width="390" height="26" rx="13" fill="#e0823d" fill-opacity=".16" stroke="#e0823d"/><text x="555" y="227.14" font-size="11.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">SG-filtered traffic only</text>
 </svg>
