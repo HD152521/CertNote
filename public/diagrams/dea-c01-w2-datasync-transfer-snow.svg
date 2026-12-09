@@ -1,41 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t2 d2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t2 d2" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5">
 <title id="t2">네 가지 배치 수집 경로: S3 업로드, DataSync, Transfer Family, Snow 패밀리</title>
 <desc id="d2">소량·단발은 S3 CLI, 대량·반복·검증 필요는 DataSync, 외부가 SFTP로 밀어넣으면 Transfer Family, 느린 회선·페타바이트급·일회성은 Snow 패밀리로 물리 배송한다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
-  .s3{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
-  .h{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="258" rx="8"/>
+<rect x="1" y="1" width="758" height="258" rx="14" fill="#1c2128" stroke="#373e47"/>
 
-<rect class="bx" x="20" y="24" width="160" height="56" rx="6"/>
-<text class="h" x="100" y="48">온프레미스 소량</text>
-<text class="m" x="100" y="64" style="font-size:10px">S3 CLI/SDK 직접 업로드</text>
+<rect x="20" y="24" width="160" height="56" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".55" stroke-width="1.5"/>
+<g transform="translate(42 52)" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-13" width="18" height="26" rx="2" fill="#242a32"/><path d="M-5 -7h3M-5 -1h3M-5 5h3"/></g>
+<text x="108" y="48" font-size="12.5" font-weight="600" text-anchor="middle">온프레미스 소량</text>
+<text x="108" y="64" font-size="10" fill="#909dab" text-anchor="middle">S3 CLI/SDK 직접 업로드</text>
 
-<rect class="bx" x="200" y="24" width="160" height="56" rx="6"/>
-<text class="h" x="280" y="48">온프레미스 대량</text>
-<text class="m" x="280" y="64" style="font-size:10px">DataSync · 스케줄 증분</text>
+<rect x="200" y="24" width="160" height="56" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".55" stroke-width="1.5"/>
+<g transform="translate(222 52)" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="9" fill="#242a32"/><path d="M-5 -2a6 6 0 0 1 10 -2M5 2a6 6 0 0 1 -10 2"/></g>
+<text x="288" y="48" font-size="12.5" font-weight="600" text-anchor="middle">온프레미스 대량</text>
+<text x="288" y="64" font-size="10" fill="#909dab" text-anchor="middle">DataSync · 스케줄 증분</text>
 
-<rect class="bx" x="380" y="24" width="180" height="56" rx="6"/>
-<text class="h" x="470" y="42">외부 파트너 SFTP</text>
-<text class="m" x="470" y="58" style="font-size:10px">Transfer Family</text>
-<text class="m" x="470" y="71" style="font-size:9.5px">클라이언트·인증 그대로</text>
+<rect x="380" y="24" width="180" height="56" rx="8" fill="#2d333b" stroke="#e0823d" stroke-opacity=".7" stroke-width="1.5"/>
+<g transform="translate(404 50)" fill="none" stroke="#e0823d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 4v-8a9 5 0 0 1 18 0v8z" fill="#242a32"/><path d="M-9 4a9 5 0 0 0 18 0"/></g>
+<text x="478" y="42" font-size="12.5" font-weight="600" text-anchor="middle">외부 파트너 SFTP</text>
+<text x="478" y="58" font-size="10" fill="#e0823d" text-anchor="middle">Transfer Family</text>
+<text x="478" y="71" font-size="9.5" fill="#909dab" text-anchor="middle">클라이언트·인증 그대로</text>
 
-<rect class="bx" x="580" y="24" width="160" height="56" rx="6"/>
-<text class="h" x="660" y="42">페타바이트·느린 회선</text>
-<text class="m" x="660" y="58" style="font-size:10px">Snow 패밀리</text>
-<text class="m" x="660" y="71" style="font-size:9.5px">물리 배송, 회선 미점유</text>
+<rect x="580" y="24" width="160" height="56" rx="8" fill="#2d333b" stroke="#b083f0" stroke-opacity=".7" stroke-width="1.5"/>
+<g transform="translate(602 52)" fill="none" stroke="#b083f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-10" y="-8" width="20" height="13" rx="2" fill="#242a32"/><circle cx="-5" cy="7" r="2.5" fill="#242a32"/><circle cx="5" cy="7" r="2.5" fill="#242a32"/></g>
+<text x="668" y="42" font-size="12.5" font-weight="600" text-anchor="middle">페타바이트·느린 회선</text>
+<text x="668" y="58" font-size="10" fill="#b083f0" text-anchor="middle">Snow 패밀리</text>
+<text x="668" y="71" font-size="9.5" fill="#909dab" text-anchor="middle">물리 배송, 회선 미점유</text>
 
-<line x1="100" y1="80" x2="370" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
-<line x1="280" y1="80" x2="370" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
-<line x1="470" y1="80" x2="380" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
-<line x1="660" y1="80" x2="390" y2="150" stroke="#768390" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="100" y1="80" x2="370" y2="150" stroke="#909dab" stroke-opacity=".45" stroke-width="1.3"/>
+<line x1="280" y1="80" x2="370" y2="150" stroke="#909dab" stroke-opacity=".45" stroke-width="1.3"/>
+<line x1="470" y1="80" x2="380" y2="150" stroke="#909dab" stroke-opacity=".45" stroke-width="1.3"/>
+<line x1="660" y1="80" x2="390" y2="150" stroke="#909dab" stroke-opacity=".45" stroke-width="1.3"/>
 
-<rect class="s3" x="290" y="150" width="180" height="46" rx="6"/>
-<text class="h" x="380" y="178">Amazon S3</text>
+<rect x="290" y="150" width="180" height="46" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(316 173)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 -7h18l-2 15a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" fill="#242a32"/><path d="M-9 -7a9 3 0 0 0 18 0"/></g>
+<text x="398" y="178" font-size="13" font-weight="700" fill="#57ab5a" text-anchor="middle">Amazon S3</text>
 
-<text class="m" x="380" y="220" style="font-size:11px">기준: 데이터양 × 반복 여부 × 회선 상태 × 검증·메타데이터 보존 필요성</text>
-<text class="m" x="380" y="238" style="font-size:10px">10TB를 100Mbps로 보내면 약 12일, Snowball 왕복은 약 1주일 — 회선을 쓰지 않는다</text>
+<text x="380" y="220" font-size="11" fill="#909dab" text-anchor="middle">기준: 데이터양 × 반복 여부 × 회선 상태 × 검증·메타데이터 보존 필요성</text>
+<text x="380" y="238" font-size="10" fill="#909dab" text-anchor="middle">10TB를 100Mbps로 보내면 약 12일, Snowball 왕복은 약 1주일 — 회선을 쓰지 않는다</text>
 </svg>

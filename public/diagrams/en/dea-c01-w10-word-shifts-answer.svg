@@ -1,52 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="tw10words dw10words">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="tw10words dw10words" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
 <title id="tw10words">How one added word changes the answer</title>
 <desc id="dw10words">The default answer Firehose for loading a stream becomes Kinesis Data Streams when several apps read it, or MSK for existing Kafka producers. The default Athena for SQL on S3 becomes OpenSearch for full-text keyword search, or Redshift Spectrum for joins with Redshift tables.</desc>
-<defs><marker id="aw10words" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-</style>
-<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
-<text class="m" x="20" y="32" text-anchor="start">Base situation and answer</text>
-<text class="m" x="272" y="32" text-anchor="start">Added word</text>
-<text class="m" x="562" y="32" text-anchor="start">New answer</text>
-<rect class="box" x="20" y="46" width="200" height="56" rx="6" stroke="#444c56"/>
-<text class="m" x="120" y="68" text-anchor="middle">Load a stream into S3</text>
-<text class="t" x="120" y="88" text-anchor="middle" style="fill:#6cb6ff">Firehose</text>
-<path d="M220 74H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="262" y="46" width="250" height="56" rx="6" stroke="#f0a35e"/>
-<text class="t" x="387" y="79" text-anchor="middle" style="fill:#f0a35e">+ Several apps each read it</text>
-<path d="M512 74H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="552" y="46" width="188" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="646" y="72" text-anchor="middle" style="fill:#8ddb8c">Kinesis Data Streams</text>
-<text class="m" x="646" y="90" text-anchor="middle">+ Firehose</text>
-<rect class="box" x="20" y="116" width="200" height="56" rx="6" stroke="#444c56"/>
-<text class="m" x="120" y="138" text-anchor="middle">Load a stream into S3</text>
-<text class="t" x="120" y="158" text-anchor="middle" style="fill:#6cb6ff">Firehose</text>
-<path d="M220 144H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="262" y="116" width="250" height="56" rx="6" stroke="#f0a35e"/>
-<text class="t" x="387" y="149" text-anchor="middle" style="fill:#f0a35e">+ Existing Kafka producers</text>
-<path d="M512 144H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="552" y="116" width="188" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="646" y="149" text-anchor="middle" style="fill:#8ddb8c">MSK</text>
-<rect class="box" x="20" y="186" width="200" height="56" rx="6" stroke="#444c56"/>
-<text class="m" x="120" y="208" text-anchor="middle">Query S3 logs with SQL</text>
-<text class="t" x="120" y="228" text-anchor="middle" style="fill:#6cb6ff">Athena</text>
-<path d="M220 214H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="262" y="186" width="250" height="56" rx="6" stroke="#f0a35e"/>
-<text class="t" x="387" y="219" text-anchor="middle" style="fill:#f0a35e">+ Full-text keyword search</text>
-<path d="M512 214H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="552" y="186" width="188" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="646" y="219" text-anchor="middle" style="fill:#8ddb8c">OpenSearch Service</text>
-<rect class="box" x="20" y="256" width="200" height="56" rx="6" stroke="#444c56"/>
-<text class="m" x="120" y="278" text-anchor="middle">Query S3 logs with SQL</text>
-<text class="t" x="120" y="298" text-anchor="middle" style="fill:#6cb6ff">Athena</text>
-<path d="M220 284H260" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="262" y="256" width="250" height="56" rx="6" stroke="#f0a35e"/>
-<text class="t" x="387" y="289" text-anchor="middle" style="fill:#f0a35e">+ Join with Redshift tables</text>
-<path d="M512 284H550" fill="none" stroke="#6cb6ff" stroke-width="1.8" marker-end="url(#aw10words)"/>
-<rect class="box" x="552" y="256" width="188" height="56" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="646" y="289" text-anchor="middle" style="fill:#8ddb8c">Redshift Spectrum</text>
+<defs><marker id="aw10words" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#909dab"/></marker></defs>
+<rect x="1" y="1" width="758" height="328" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="20" y="28" font-size="11.5" fill="#909dab" text-anchor="start">Base situation and answer</text>
+<text x="272" y="28" font-size="11.5" fill="#909dab" text-anchor="start">Added word</text>
+<text x="562" y="28" font-size="11.5" fill="#909dab" text-anchor="start">New answer</text>
+
+<rect x="20" y="46" width="200" height="56" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".6" stroke-width="1.5"/>
+<g transform="translate(44 74)" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-10" width="16" height="20" rx="2" fill="#242a32"/><path d="M-4 -4h8M-4 1h8M-4 6h5"/></g>
+<text x="135" y="68" font-size="11" fill="#909dab" text-anchor="middle">Load a stream into S3</text>
+<text x="135" y="87" font-size="14" font-weight="700" fill="#539bf5" text-anchor="middle">Firehose</text>
+<path d="M220 74H260" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="262" y="46" width="250" height="56" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(286 74)" fill="none" stroke="#e0823d" stroke-width="1.8" stroke-linecap="round"><circle r="9" fill="#242a32"/><path d="M0 -4v8M-4 0h8"/></g>
+<text x="400" y="79" font-size="12.5" font-weight="700" fill="#e0823d" text-anchor="middle">Several apps each read it</text>
+<path d="M512 74H550" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="552" y="46" width="188" height="56" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(576 74)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="9" fill="#242a32"/><path d="M-4 0l3 3l5-6"/></g>
+<text x="658" y="72" font-size="12" font-weight="700" fill="#57ab5a" text-anchor="middle">Kinesis Data Streams</text>
+<text x="658" y="90" font-size="11" fill="#909dab" text-anchor="middle">+ Firehose</text>
+
+<rect x="20" y="116" width="200" height="56" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".6" stroke-width="1.5"/>
+<g transform="translate(44 144)" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-10" width="16" height="20" rx="2" fill="#242a32"/><path d="M-4 -4h8M-4 1h8M-4 6h5"/></g>
+<text x="135" y="138" font-size="11" fill="#909dab" text-anchor="middle">Load a stream into S3</text>
+<text x="135" y="157" font-size="14" font-weight="700" fill="#539bf5" text-anchor="middle">Firehose</text>
+<path d="M220 144H260" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="262" y="116" width="250" height="56" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(286 144)" fill="none" stroke="#e0823d" stroke-width="1.8" stroke-linecap="round"><circle r="9" fill="#242a32"/><path d="M0 -4v8M-4 0h8"/></g>
+<text x="400" y="149" font-size="12.5" font-weight="700" fill="#e0823d" text-anchor="middle">Existing Kafka producers</text>
+<path d="M512 144H550" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="552" y="116" width="188" height="56" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(576 144)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="9" fill="#242a32"/><path d="M-4 0l3 3l5-6"/></g>
+<text x="658" y="149" font-size="14" font-weight="700" fill="#57ab5a" text-anchor="middle">MSK</text>
+
+<rect x="20" y="186" width="200" height="56" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".6" stroke-width="1.5"/>
+<g transform="translate(44 214)" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-10" width="16" height="20" rx="2" fill="#242a32"/><path d="M-4 -4h8M-4 1h8M-4 6h5"/></g>
+<text x="135" y="208" font-size="11" fill="#909dab" text-anchor="middle">Query S3 logs with SQL</text>
+<text x="135" y="227" font-size="14" font-weight="700" fill="#539bf5" text-anchor="middle">Athena</text>
+<path d="M220 214H260" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="262" y="186" width="250" height="56" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(286 214)" fill="none" stroke="#e0823d" stroke-width="1.8" stroke-linecap="round"><circle r="9" fill="#242a32"/><path d="M0 -4v8M-4 0h8"/></g>
+<text x="400" y="219" font-size="12.5" font-weight="700" fill="#e0823d" text-anchor="middle">Full-text keyword search</text>
+<path d="M512 214H550" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="552" y="186" width="188" height="56" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(576 214)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="9" fill="#242a32"/><path d="M-4 0l3 3l5-6"/></g>
+<text x="658" y="219" font-size="12" font-weight="700" fill="#57ab5a" text-anchor="middle">OpenSearch Service</text>
+
+<rect x="20" y="256" width="200" height="56" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".6" stroke-width="1.5"/>
+<g transform="translate(44 284)" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-10" width="16" height="20" rx="2" fill="#242a32"/><path d="M-4 -4h8M-4 1h8M-4 6h5"/></g>
+<text x="135" y="278" font-size="11" fill="#909dab" text-anchor="middle">Query S3 logs with SQL</text>
+<text x="135" y="297" font-size="14" font-weight="700" fill="#539bf5" text-anchor="middle">Athena</text>
+<path d="M220 284H260" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="262" y="256" width="250" height="56" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(286 284)" fill="none" stroke="#e0823d" stroke-width="1.8" stroke-linecap="round"><circle r="9" fill="#242a32"/><path d="M0 -4v8M-4 0h8"/></g>
+<text x="400" y="289" font-size="12.5" font-weight="700" fill="#e0823d" text-anchor="middle">Join with Redshift tables</text>
+<path d="M512 284H550" stroke="#909dab" stroke-width="1.8" marker-end="url(#aw10words)"/>
+<rect x="552" y="256" width="188" height="56" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(576 284)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="9" fill="#242a32"/><path d="M-4 0l3 3l5-6"/></g>
+<text x="658" y="289" font-size="12" font-weight="700" fill="#57ab5a" text-anchor="middle">Redshift Spectrum</text>
 </svg>

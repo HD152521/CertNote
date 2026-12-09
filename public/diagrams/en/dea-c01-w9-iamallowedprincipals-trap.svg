@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
+<title id="t">How IAMAllowedPrincipals defeats Lake Formation permissions</title>
+<desc id="d">By default the IAMAllowedPrincipals group holds Super permission, so access is decided by IAM policy alone and individual Lake Formation grants have no effect; revoking that permission is what makes Lake Formation control actually take effect.</desc>
+<defs><marker id="dtrap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#909dab"/></marker></defs>
+<rect x="1" y="1" width="758" height="218" rx="14" fill="#1c2128" stroke="#373e47"/>
+
+<text x="190" y="26" font-size="12" font-weight="700" fill="#e0823d" text-anchor="middle">Default — IAMAllowedPrincipals holds Super</text>
+<g transform="translate(60 70)" fill="none" stroke="#909dab" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="12" fill="#2d333b"/><path d="M-4 0a4 4 0 1 1 8 0v4"/></g>
+<text x="60" y="100" font-size="10.5" fill="#909dab" text-anchor="middle">User</text>
+<path d="M78 70H150" stroke="#909dab" stroke-width="1.8" marker-end="url(#dtrap)"/>
+<rect x="152" y="46" width="150" height="48" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".6"/>
+<text x="227" y="66" font-size="11" font-weight="600" text-anchor="middle">IAM policy</text>
+<text x="227" y="82" font-size="9.5" fill="#909dab" text-anchor="middle">if allowed, passes through</text>
+<path d="M304 70H345" stroke="#57ab5a" stroke-width="2" marker-end="url(#dtrap)"/>
+<rect x="150" y="110" width="320" height="40" rx="8" fill="#e0823d" fill-opacity=".12" stroke="#e0823d" stroke-opacity=".6"/>
+<g transform="translate(176 130)" fill="none" stroke="#e0823d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -8l7 3v5q0 7-7 10q-7-3-7-10v-5z" fill="#242a32"/></g>
+<text x="320" y="134" font-size="10" fill="#e0823d" text-anchor="middle">column/row grants have no effect — Super overrides them</text>
+<rect x="350" y="46" width="200" height="48" rx="8" fill="#2d333b" stroke="#373e47"/>
+<text x="450" y="66" font-size="11" font-weight="600" text-anchor="middle">catalog table</text>
+<text x="450" y="82" font-size="9.5" fill="#909dab" text-anchor="middle">all columns exposed</text>
+
+<text x="190" y="176" font-size="12" font-weight="700" fill="#57ab5a" text-anchor="middle">After revoking — Lake Formation actually enforces</text>
+<g transform="translate(60 198)" fill="none" stroke="#909dab" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle r="10" fill="#2d333b"/><path d="M-3 0a3 3 0 1 1 6 0v3"/></g>
+<path d="M72 198H150" stroke="#909dab" stroke-width="1.8" marker-end="url(#dtrap)"/>
+<g transform="translate(180 198)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="10" fill="#2d333b"/><path d="M-4 0l3 3l5-6"/></g>
+<text x="180" y="213" font-size="9" fill="#909dab" text-anchor="middle">LF permission check</text>
+<path d="M194 198H340" stroke="#57ab5a" stroke-width="1.8" marker-end="url(#dtrap)"/>
+<text x="460" y="202" font-size="10.5" fill="#909dab" text-anchor="middle">only granted columns/rows visible</text>
+</svg>
