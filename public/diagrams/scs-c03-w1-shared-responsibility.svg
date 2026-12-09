@@ -1,32 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t1 d1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t1 d1" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="12" font-weight="500" text-anchor="middle">
 <title id="t1">공동 책임 모델: 서비스 유형에 따라 움직이는 경계선</title>
 <desc id="d1">IaaS에서 SaaS로 갈수록 AWS가 책임지는 영역(아래, 녹색)이 커지고 고객이 책임지는 영역(위, 파란색)이 줄어든다. 데이터·IAM·암호화 결정은 어느 유형에서도 항상 고객 책임으로 남는다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .cust{fill:#6cb6ff;fill-opacity:.15;stroke:#6cb6ff;stroke-opacity:.6}
-  .aws{fill:#8ddb8c;fill-opacity:.15;stroke:#8ddb8c;stroke-opacity:.55}
-  .h{fill:#adbac7;font:600 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .l{fill:#adbac7;font:500 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
-<text class="m" x="380" y="20">고객 책임 (in the cloud)</text>
-
-<rect class="cust" x="40" y="30" width="150" height="100" rx="4"/>
-<rect class="aws" x="40" y="130" width="150" height="40" rx="4"/>
-<text class="h" x="115" y="184">EC2 (IaaS)</text>
-
-<rect class="cust" x="230" y="30" width="150" height="65" rx="4"/>
-<rect class="aws" x="230" y="95" width="150" height="75" rx="4"/>
-<text class="h" x="305" y="184">RDS (PaaS)</text>
-
-<rect class="cust" x="420" y="30" width="150" height="35" rx="4"/>
-<rect class="aws" x="420" y="65" width="150" height="105" rx="4"/>
-<text class="h" x="495" y="184">Lambda (서버리스)</text>
-
-<rect class="cust" x="610" y="30" width="110" height="15" rx="4"/>
-<rect class="aws" x="610" y="45" width="110" height="125" rx="4"/>
-<text class="h" x="665" y="184">S3 (SaaS)</text>
-
-<text class="m" x="380" y="204">오른쪽으로 갈수록 AWS(녹색)가 책임지는 영역이 늘어난다 — 단, 데이터·IAM·암호화 결정은 항상 고객 몫</text>
+<rect x="1" y="1" width="758" height="228" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="22" fill="#909dab" font-size="11.5">고객 책임 (in the cloud)</text>
+<g transform="translate(115 42)" fill="#2d333b" stroke="#539bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="-13" y="-13" width="26" height="26" rx="3"/><path d="M-7 -6h14M-7 0h14M-7 6h6"/></g>
+<rect x="40" y="62" width="150" height="68" rx="4" fill="#539bf5" fill-opacity=".16" stroke="#539bf5" stroke-opacity=".7"/>
+<rect x="40" y="130" width="150" height="40" rx="4" fill="#57ab5a" fill-opacity=".18" stroke="#57ab5a" stroke-opacity=".6"/>
+<text x="115" y="184" font-weight="700">EC2 (IaaS)</text>
+<g transform="translate(305 42)" fill="#2d333b" stroke="#b083f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="-14" y="-13" width="28" height="26" rx="13"/><path d="M-14 -5h28M-14 3h28"/></g>
+<rect x="230" y="62" width="150" height="33" rx="4" fill="#539bf5" fill-opacity=".16" stroke="#539bf5" stroke-opacity=".7"/>
+<rect x="230" y="95" width="150" height="75" rx="4" fill="#57ab5a" fill-opacity=".18" stroke="#57ab5a" stroke-opacity=".6"/>
+<text x="305" y="184" font-weight="700">RDS (PaaS)</text>
+<g transform="translate(495 42) scale(0.85)" fill="#2d333b" stroke="#e0823d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M-3 -16l-13 20h11l-5 15l16-21h-11z" fill="#e0823d" fill-opacity=".3"/></g>
+<rect x="420" y="62" width="150" height="3" rx="2" fill="#539bf5" fill-opacity=".16" stroke="#539bf5" stroke-opacity=".7"/>
+<rect x="420" y="65" width="150" height="105" rx="4" fill="#57ab5a" fill-opacity=".18" stroke="#57ab5a" stroke-opacity=".6"/>
+<text x="495" y="184" font-weight="700">Lambda (서버리스)</text>
+<g transform="translate(665 44) scale(0.85)" fill="none" stroke="#768390" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="0" cy="-10" rx="16" ry="6"/><path d="M-16 -10v18q0 6 16 6t16 -6v-18"/><path d="M-16 -2q0 6 16 6t16 -6"/></g>
+<rect x="610" y="62" width="110" height="1" rx="1" fill="#539bf5" fill-opacity=".16" stroke="#539bf5" stroke-opacity=".7"/>
+<rect x="610" y="63" width="110" height="107" rx="4" fill="#57ab5a" fill-opacity=".18" stroke="#57ab5a" stroke-opacity=".6"/>
+<text x="665" y="184" font-weight="700">S3 (SaaS형)</text>
+<rect x="60" y="200" width="640" height="24" rx="12" fill="#57ab5a" fill-opacity=".12" stroke="#57ab5a" stroke-opacity=".5"/>
+<text x="380" y="216" font-size="11.5">오른쪽으로 갈수록 AWS(녹색)가 책임지는 영역이 늘어난다 — 데이터·IAM·암호화 결정은 항상 고객 몫</text>
 </svg>
