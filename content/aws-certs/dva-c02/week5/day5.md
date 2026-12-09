@@ -76,6 +76,21 @@ PUT Presigned URL 패턴: 서버가 URL을 생성해서 클라이언트에게 �
 
 Presigned URL의 서명은 AWS SigV4(Signature Version 4) 알고리즘으로 생성된다. SigV4는 HMAC-SHA256을 사용하며 요청의 HTTP 메서드, 버킷/키, 만료 시간, 허용된 헤더 등이 서명에 포함된다. URL을 변조하면 서명 검증에서 실패한다. SDK의 `generate_presigned_url`이 이 복잡한 과정을 추상화해준다.
 
+## CloudFront 서명된 URL·서명된 쿠키 — S3 Presigned URL과는 다른 문제
+
+S3 Presigned URL은 "S3 객체 하나에 임시로 접근 권한을 준다"는 문제를 푼다. CloudFront 앞에 S3를 두고 캐싱·전 세계 배포까지 받으면서 같은 "일부만 접근 허용"을 하고 싶을 때는 S3 Presigned URL이 아니라 **CloudFront 서명된 URL(Signed URL)**이나 **서명된 쿠키(Signed Cookie)**를 쓴다.
+
+- **서명된 URL**: 파일 하나하나에 서명을 건다. 다른 도메인에서 거는 링크(비디오 스트리밍의 세그먼트 파일 등)나, 쿠키를 지원하지 않는 클라이언트에 적합하다.
+- **서명된 쿠키**: 여러 파일(예: 같은 폴더 아래 영상 전체)에 접근 권한을 한 번에 준다. 사용자가 로그인하면 쿠키를 발급하고, 이후 그 경로 아래 모든 요청에 쿠키가 자동으로 붙어 URL 자체는 바꾸지 않아도 된다.
+
+두 방식 모두 CloudFront 전용 **키 그룹(key group)**에 등록된 공개 키로 서명을 검증한다 — IAM 자격증명이 아니라 CloudFront에 별도로 등록한 키 페어를 쓴다는 점이 S3 Presigned URL(IAM/SigV4 기반)과의 핵심 차이다. 오리진 접근 제어(OAC)로 "CloudFront를 거치지 않은 S3 직접 접근"을 막아 둔 상태에서, 서명된 URL·쿠키로 "CloudFront를 거친 요청 중에서도 승인된 것만" 다시 한번 거르는 조합이 흔한 패턴이다.
+
+| 구분 | S3 Presigned URL | CloudFront 서명된 URL/쿠키 |
+|---|---|---|
+| 신원 기반 | IAM 자격증명(SigV4) | CloudFront 키 그룹의 공개 키 |
+| 대상 | S3 객체 하나 | CloudFront가 서빙하는 파일(여러 개 가능, 쿠키는 경로 전체) |
+| 캐싱·전 세계 배포 | 없음(S3 리전에 직접 접근) | CloudFront 엣지 캐싱 혜택 그대로 |
+
 ## 정적 웹사이트 호스팅 — HTTP만 지원하는 근본 이유
 
 S3 정적 웹사이트는 비용 효율적이지만 중요한 제약이 있다: **HTTP만 지원한다**. S3 자체에 TLS 인증서를 설치할 수 없다. HTTPS를 제공하려면 CloudFront + ACM(AWS Certificate Manager) 조합이 필수다.

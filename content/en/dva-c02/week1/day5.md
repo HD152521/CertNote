@@ -85,7 +85,7 @@ The Permission Boundary is a mechanism that defines the effective maximum permis
 | Testing and Deployment | 22% | (not covered yet) |
 | Troubleshooting | 22% | IAM policy simulation, `--debug`, get-caller-identity |
 
-Week 1's importance is overwhelming given that more than half of security's 26% + troubleshooting's 18% on the exam is IAM-related. **Master Week 1 completely and you get more than 30% of the exam essentially for free.**
+Week 1's importance is overwhelming given that more than half of security's 26% + troubleshooting's 22% on the exam is IAM-related. **Master Week 1 completely and you get more than 30% of the exam essentially for free.**
 
 ## ARN Patterns You Must Know
 
