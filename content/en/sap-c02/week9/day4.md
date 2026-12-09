@@ -101,6 +101,16 @@ Decision criterion: **If you already use Kafka, need multi-cloud portability, or
 
 Notably, Azure Event Hubs offers a Kafka-compatible API — as Kafka protocol became the de facto industry standard for streaming, each cloud emphasizes "Kafka-compatible" to ease portability concerns. This is why standards-based MSK excels in portability fundamentally.
 
+## AWS Clean Rooms — Collaborative Analysis Without Sharing Raw Data
+
+Multiple companies sometimes want to analyze their combined customer data, but contracts or regulations prevent handing raw data to each other (the classic case is an advertiser and a publisher cross-analyzing audiences). **AWS Clean Rooms** keeps each party's data in their own S3 account and lets them exchange results only through SQL (or PySpark) inside a logical boundary called a **collaboration**.
+
+The key is role separation. Once an analysis rule fixes the allowed query shape in advance (aggregates only, specific columns excluded, and so on), the **member who runs the query** and the **member who receives the results** can be different — Company A can write and run the query while only Company B receives the output. At execution time, Clean Rooms assumes a role on behalf of each member to access their tables, so neither side ever sees the other's raw rows directly. A collaboration supports up to five members.
+
+This is distinct from Lake Formation + RAM cross-account sharing (covered above): Lake Formation sharing is "grant column/row-level access to a trusted partner in the same ecosystem," while Clean Rooms is "exchange only aggregate results between parties who don't want to show each other raw data at all."
+
+Exam mapping: "competing or mutually distrustful companies need joint analysis," "raw data can never be shared, only aggregate insight" → Clean Rooms. "Multiple accounts within the same organization share a data lake" → Lake Formation + RAM.
+
 ## Summary
 
 Data lake governance transcends IAM and bucket policy **object-level** access to demand **row·column·cell-level permissions**, answered by **Lake Formation** overlaid on Glue Catalog. LF Tag (ABAC) auto-applies permissions to new resources just by tagging, handling massive scale where policies grow linearly. **RAM + Lake Formation** enable multi-account data lake cross-account sharing. DataZone (data marketplace) and Glue Data Quality (DQDL rules) complete governance. For real-time streams, **MSK** wraps Kafka (immutable log, partitions, offsets, consumer groups) as managed, offering portability and ecosystem; **Kinesis** offers simplicity and AWS-native integration.
