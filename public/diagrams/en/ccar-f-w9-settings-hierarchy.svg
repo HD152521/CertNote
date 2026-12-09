@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">Settings file hierarchy and precedence</title>
+<desc id="d">Organization-enforced settings are the strongest, followed by project settings and then personal settings in decreasing precedence. A rule in a higher layer cannot be overridden by a lower layer.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+
+<rect x="24" y="24" width="672" height="40" rx="5" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
+<text class="t" x="360" y="49" text-anchor="middle">Organization (admin) enforced - highest precedence, cannot be overridden</text>
+
+<line x1="360" y1="64" x2="360" y2="80" class="ln"/>
+
+<rect x="24" y="80" width="672" height="40" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="360" y="105" text-anchor="middle">Project settings - this repository only, cannot override org rules</text>
+
+<line x1="360" y1="120" x2="360" y2="136" class="ln"/>
+
+<rect x="24" y="136" width="672" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="360" y="161" text-anchor="middle">Personal settings - narrowest scope, yields to the two layers above</text>
+
+<text class="m" x="360" y="193" text-anchor="middle">All three layers are files of the same shape: allow/deny rules + permission mode</text>
+</svg>

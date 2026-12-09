@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" width="680" height="210" role="img" aria-labelledby="t d">
+<title id="t">The four components a plugin bundles</title>
+<desc id="d">A plugin bundles settings, hooks, skills, and MCP server connections into one package and distributes it to the team.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="678" height="208" rx="8"/>
+<text class="h" x="340" y="34" text-anchor="middle" fill="#dcbdfb">Plugin (one package)</text>
+<rect x="20" y="50" width="640" height="118" rx="6" fill="#dcbdfb" fill-opacity=".06" stroke="#dcbdfb" stroke-opacity=".4"/>
+<rect x="38" y="66" width="140" height="86" rx="5" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="108" y="94" text-anchor="middle" fill="#6cb6ff">Settings</text>
+<text class="m" x="108" y="114" text-anchor="middle">permissions</text>
+<text class="m" x="108" y="130" text-anchor="middle">Permission modes</text>
+<rect x="198" y="66" width="140" height="86" rx="5" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="268" y="94" text-anchor="middle" fill="#f0a35e">Hooks</text>
+<text class="m" x="268" y="114" text-anchor="middle">Deterministic</text>
+<text class="m" x="268" y="130" text-anchor="middle">automation</text>
+<rect x="358" y="66" width="140" height="86" rx="5" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="428" y="94" text-anchor="middle" fill="#8ddb8c">Skills</text>
+<text class="m" x="428" y="114" text-anchor="middle">Reusable</text>
+<text class="m" x="428" y="130" text-anchor="middle">procedures</text>
+<rect x="518" y="66" width="124" height="86" rx="5" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="580" y="94" text-anchor="middle" fill="#dcbdfb">MCP connections</text>
+<text class="m" x="580" y="114" text-anchor="middle">External tools</text>
+<text class="m" x="580" y="130" text-anchor="middle">and data</text>
+<text class="m" x="340" y="192" text-anchor="middle">→ Hands the same configuration to every team member at once</text>
+</svg>

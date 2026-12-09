@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" width="700" height="220" role="img" aria-labelledby="t d">
+<title id="t">Settings hierarchy and precedence</title>
+<desc id="d">Project settings sit on top of user settings, with managed settings and server-managed settings stacked above them; the upper layers override the lower layers.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="218" rx="8"/>
+<marker id="a-w8t5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
+
+<rect x="250" y="168" width="200" height="34" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="350" y="190" text-anchor="middle">User settings</text>
+
+<line x1="350" y1="168" x2="350" y2="148" class="ln" marker-end="url(#a-w8t5)"/>
+<rect x="230" y="118" width="240" height="30" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="350" y="138" text-anchor="middle">Project settings</text>
+
+<line x1="350" y1="118" x2="350" y2="98" class="ln" marker-end="url(#a-w8t5)"/>
+<rect x="190" y="68" width="320" height="30" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="350" y="88" text-anchor="middle">Managed settings (org admins)</text>
+
+<line x1="350" y1="68" x2="350" y2="48" class="ln" marker-end="url(#a-w8t5)"/>
+<rect x="150" y="18" width="400" height="30" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="350" y="38" text-anchor="middle">Server-managed settings (central deploy and update)</text>
+
+<text class="m" x="20" y="212">Higher layers take precedence: on conflict, an upper layer overrides the layers below it</text>
+</svg>

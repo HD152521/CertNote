@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">Flow of editing (deleting) or compacting (summarizing) old context while keeping recent turns as they are</title>
+<desc id="d">In a long history, old tool results are deleted wholesale by editing, old conversation flow is shortened into a summary by compaction, and recent turns are left untouched by both.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<text class="m" x="24" y="26">Long context</text>
+<rect x="24" y="34" width="150" height="130" rx="5" fill="#768390" fill-opacity=".09" stroke="#768390" stroke-opacity=".5"/>
+<text class="t" x="99" y="70" text-anchor="middle">Old</text>
+<text class="t" x="99" y="90" text-anchor="middle">tool results</text>
+<text class="t" x="99" y="118" text-anchor="middle">Old</text>
+<text class="t" x="99" y="138" text-anchor="middle">conversation</text>
+
+<line x1="174" y1="70" x2="214" y2="70" class="ln" marker-end="url(#e2)"/>
+<rect x="215" y="44" width="150" height="48" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="290" y="64" text-anchor="middle">Editing</text>
+<text class="m" x="290" y="82" text-anchor="middle">Deleted wholesale</text>
+
+<line x1="174" y1="130" x2="214" y2="130" class="ln" marker-end="url(#e2)"/>
+<rect x="215" y="104" width="150" height="48" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="290" y="124" text-anchor="middle">Compaction</text>
+<text class="m" x="290" y="142" text-anchor="middle">Shortened to a summary</text>
+
+<rect x="400" y="60" width="130" height="80" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="465" y="94" text-anchor="middle">Reduced</text>
+<text class="t" x="465" y="114" text-anchor="middle">context</text>
+<line x1="365" y1="68" x2="396" y2="90" class="ln" marker-end="url(#e2)"/>
+<line x1="365" y1="128" x2="396" y2="106" class="ln" marker-end="url(#e2)"/>
+
+<rect x="560" y="60" width="136" height="80" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="628" y="94" text-anchor="middle">Recent turns</text>
+<text class="m" x="628" y="114" text-anchor="middle">Kept as is</text>
+<line x1="530" y1="100" x2="556" y2="100" class="ln" marker-end="url(#e2)"/>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">A regression-check loop comparing before and after a change on the same test set</title>
+<desc id="d">Run the same test set twice, before and after the change, and compare scores. If any item dropped, revert or fix the change again; if none did, apply it.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="30" width="130" height="50" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="89" y="60" text-anchor="middle">Run set before</text>
+<line x1="154" y1="55" x2="186" y2="55" class="ln" marker-end="url(#e1)"/>
+
+<rect x="187" y="30" width="110" height="50" rx="5" fill="#768390" fill-opacity=".09" stroke="#768390" stroke-opacity=".5"/>
+<text class="t" x="242" y="60" text-anchor="middle">Baseline score</text>
+<line x1="297" y1="55" x2="329" y2="55" class="ln" marker-end="url(#e1)"/>
+
+<rect x="330" y="30" width="130" height="50" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="395" y="60" text-anchor="middle">Edit prompt/model</text>
+<line x1="460" y1="55" x2="492" y2="55" class="ln" marker-end="url(#e1)"/>
+
+<rect x="493" y="30" width="130" height="50" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="558" y="60" text-anchor="middle">Run set after</text>
+
+<path d="M558,80 L558,110 L89,110 L89,80" class="ln" marker-end="url(#e1)"/>
+<text class="m" x="320" y="128" text-anchor="middle">Compare per-item scores on the same set</text>
+
+<rect x="250" y="148" width="130" height="38" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="315" y="172" text-anchor="middle">Any drops?</text>
+<text class="m" x="430" y="172">Yes: revert or fix again · No: apply</text>
+</svg>

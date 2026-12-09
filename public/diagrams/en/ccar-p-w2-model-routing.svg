@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190" width="700" height="190" role="img" aria-labelledby="t d">
+<title id="t">Routing work to model tiers by task difficulty</title>
+<desc id="d">Send easy tasks to a light model and hard tasks to a large model to lower overall cost.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="188" rx="8"/>
+
+<rect x="20" y="70" width="120" height="50" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="80" y="100" text-anchor="middle" fill="#6cb6ff">Request arrives</text>
+
+<marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<line x1="140" y1="95" x2="200" y2="95" class="ln" stroke="#f0a35e" marker-end="url(#r1)"/>
+
+<rect x="205" y="60" width="130" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="270" y="85" text-anchor="middle" fill="#f0a35e">Router</text>
+<text class="m" x="270" y="105" text-anchor="middle">Rates difficulty</text>
+
+<marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c"/></marker>
+<line x1="335" y1="75" x2="400" y2="35" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
+<line x1="335" y1="95" x2="400" y2="95" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
+<line x1="335" y1="115" x2="400" y2="155" class="ln" stroke="#8ddb8c" marker-end="url(#r2)"/>
+
+<rect x="405" y="10" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="480" y="32" text-anchor="middle" fill="#8ddb8c">Light model</text>
+<text class="m" x="480" y="50" text-anchor="middle">Classify, extract</text>
+
+<rect x="405" y="70" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="480" y="92" text-anchor="middle" fill="#8ddb8c">Mid model</text>
+<text class="m" x="480" y="110" text-anchor="middle">General answers</text>
+
+<rect x="405" y="130" width="150" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="480" y="152" text-anchor="middle" fill="#8ddb8c">Large model</text>
+<text class="m" x="480" y="170" text-anchor="middle">Complex, high-stakes</text>
+
+<text class="m" x="625" y="50" text-anchor="middle">Low cost</text>
+<text class="m" x="625" y="95" text-anchor="middle">Mid cost</text>
+<text class="m" x="625" y="150" text-anchor="middle">High cost</text>
+</svg>

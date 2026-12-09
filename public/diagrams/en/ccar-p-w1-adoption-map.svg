@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 210" width="780" height="210" role="img" aria-labelledby="t d">
+<title id="t">Five areas of enterprise Claude adoption</title>
+<desc id="d">Five areas sit side by side: model, platform, integration, governance, and operations. Non-functional requirements such as security, cost, latency, and compliance cut across all five.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="208" rx="8"/>
+
+<rect x="20" y="20" width="140" height="130" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="90" y="45" text-anchor="middle" fill="#6cb6ff">Model</text>
+<text class="m" x="90" y="68" text-anchor="middle">Pick a family</text>
+<text class="m" x="90" y="87" text-anchor="middle">Cost·latency·quality</text>
+
+<rect x="170" y="20" width="140" height="130" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="240" y="45" text-anchor="middle" fill="#dcbdfb">Platform</text>
+<text class="m" x="240" y="68" text-anchor="middle">Direct API</text>
+<text class="m" x="240" y="87" text-anchor="middle">Via cloud provider</text>
+<text class="m" x="240" y="106" text-anchor="middle">Claude Code · SDK</text>
+
+<rect x="320" y="20" width="140" height="130" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="390" y="45" text-anchor="middle" fill="#f0a35e">Integration</text>
+<text class="m" x="390" y="68" text-anchor="middle">Tools · MCP</text>
+<text class="m" x="390" y="87" text-anchor="middle">Context</text>
+<text class="m" x="390" y="106" text-anchor="middle">Agent patterns</text>
+<text class="m" x="390" y="129" text-anchor="middle">(most of Foundations)</text>
+
+<rect x="470" y="20" width="140" height="130" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="540" y="45" text-anchor="middle" fill="#8ddb8c">Governance</text>
+<text class="m" x="540" y="68" text-anchor="middle">Permissions·approval</text>
+<text class="m" x="540" y="87" text-anchor="middle">Audit · safety</text>
+
+<rect x="620" y="20" width="140" height="130" rx="6" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
+<text class="h" x="690" y="45" text-anchor="middle" fill="#f47067">Operations</text>
+<text class="m" x="690" y="68" text-anchor="middle">Monitoring</text>
+<text class="m" x="690" y="87" text-anchor="middle">Cost · incidents</text>
+
+<rect x="20" y="166" width="740" height="30" rx="5" fill="#adbac7" fill-opacity=".07" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="390" y="186" text-anchor="middle" fill="#adbac7">Non-functional needs (security · cost · latency · compliance) cut across all five areas</text>
+</svg>

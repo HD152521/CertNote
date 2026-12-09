@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">Using an MCP server as an internal integration layer</title>
+<desc id="d">Several clients reach internal systems through one MCP server, which handles authentication, auditing, and scope limiting.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+
+<rect x="24" y="24" width="110" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="79" y="48" text-anchor="middle">Client A</text>
+<rect x="24" y="90" width="110" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="79" y="114" text-anchor="middle">Client B</text>
+<rect x="24" y="156" width="110" height="40" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="79" y="180" text-anchor="middle">Client C</text>
+
+<marker id="mi1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker>
+<line x1="134" y1="44" x2="270" y2="100" class="ln" marker-end="url(#mi1)"/>
+<line x1="134" y1="110" x2="270" y2="108" class="ln" marker-end="url(#mi1)"/>
+<line x1="134" y1="176" x2="270" y2="118" class="ln" marker-end="url(#mi1)"/>
+
+<rect x="270" y="56" width="180" height="108" rx="8" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="360" y="78" text-anchor="middle" fill="#f0a35e">MCP server</text>
+<text class="m" x="360" y="98" text-anchor="middle">Auth</text>
+<text class="m" x="360" y="114" text-anchor="middle">Audit log</text>
+<text class="m" x="360" y="130" text-anchor="middle">Tool scope limits</text>
+
+<line x1="450" y1="110" x2="560" y2="110" class="ln" marker-end="url(#mi1)"/>
+
+<rect x="560" y="90" width="134" height="40" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="627" y="114" text-anchor="middle">Internal systems</text>
+
+<text class="m" x="360" y="198" text-anchor="middle" fill="#768390">One server unifies client entry and keeps backend access narrow</text>
+</svg>

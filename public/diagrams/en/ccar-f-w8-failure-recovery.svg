@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 210" width="700" height="210" role="img" aria-labelledby="t d">
+<title id="t">Branching when a failure occurs</title>
+<desc id="d">When a failure occurs during normal execution, first decide whether the error is retryable. If it is, retry after backoff; if not, recover from the nearest checkpoint or report to a human.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="208" rx="8"/>
+<marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="22" y="80" width="110" height="48" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="77" y="108" text-anchor="middle">Normal run</text>
+
+<line x1="132" y1="104" x2="158" y2="104" class="ln" marker-end="url(#a5)"/>
+
+<rect x="159" y="80" width="110" height="48" rx="5" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
+<text class="t" x="214" y="108" text-anchor="middle">Failure detected</text>
+
+<line x1="269" y1="92" x2="295" y2="60" class="ln" marker-end="url(#a5)"/>
+<line x1="269" y1="116" x2="295" y2="148" class="ln" marker-end="url(#a5)"/>
+
+<rect x="296" y="36" width="160" height="48" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="376" y="56" text-anchor="middle">Retryable error</text>
+<text class="m" x="376" y="72" text-anchor="middle">Backoff retry, capped</text>
+
+<rect x="296" y="124" width="160" height="48" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="376" y="144" text-anchor="middle">Non-retryable error</text>
+<text class="m" x="376" y="160" text-anchor="middle">Recover from checkpoint</text>
+
+<line x1="456" y1="60" x2="482" y2="60" class="ln" marker-end="url(#a5)"/>
+<rect x="483" y="36" width="205" height="48" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="585" y="56" text-anchor="middle">Retries must be idempotent</text>
+<text class="m" x="585" y="72" text-anchor="middle">Same result if run twice</text>
+
+<line x1="456" y1="148" x2="482" y2="148" class="ln" marker-end="url(#a5)"/>
+<rect x="483" y="124" width="205" height="48" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="585" y="144" text-anchor="middle">Turn or cost limit reached</text>
+<text class="m" x="585" y="160" text-anchor="middle">Stop and report to a human</text>
+</svg>

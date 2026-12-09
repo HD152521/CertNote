@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 190" width="780" height="190" role="img" aria-labelledby="t d">
+<title id="t">Prompt asset change pipeline</title>
+<desc id="d">A prompt change goes through a repository commit, review, and an evaluation re-run before deployment, and returns to review if the evaluation finds a regression.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="188" rx="8"/>
+
+<marker id="pv-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="20" y="30" width="150" height="90" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="95" y="55" text-anchor="middle" fill="#6cb6ff">Commit</text>
+<text class="m" x="95" y="76" text-anchor="middle">Prompt change</text>
+<text class="m" x="95" y="94" text-anchor="middle">Recorded in repo</text>
+<line x1="170" y1="75" x2="195" y2="75" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#pv-a)"/>
+
+<rect x="196" y="30" width="150" height="90" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="271" y="55" text-anchor="middle" fill="#dcbdfb">Review</text>
+<text class="m" x="271" y="76" text-anchor="middle">Human review</text>
+<text class="m" x="271" y="94" text-anchor="middle">Check leak risk</text>
+<line x1="346" y1="75" x2="371" y2="75" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pv-a)"/>
+
+<rect x="372" y="30" width="150" height="90" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="447" y="55" text-anchor="middle" fill="#f0a35e">Re-run eval</text>
+<text class="m" x="447" y="76" text-anchor="middle">Same eval set</text>
+<text class="m" x="447" y="94" text-anchor="middle">Compare before/after</text>
+<line x1="522" y1="75" x2="547" y2="75" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pv-a)"/>
+
+<rect x="548" y="30" width="212" height="90" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="654" y="55" text-anchor="middle" fill="#8ddb8c">Deploy</text>
+<text class="m" x="654" y="76" text-anchor="middle">After confirming no regression</text>
+<text class="m" x="654" y="94" text-anchor="middle">Versioned · can roll back</text>
+
+<path d="M447,120 C447,150 271,150 271,120" stroke="#f47067" stroke-width="1.4" fill="none" marker-end="url(#pv-b)"/>
+<marker id="pv-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker>
+<text class="m" x="359" y="163" text-anchor="middle" fill="#f47067">Regression found: back to review</text>
+</svg>

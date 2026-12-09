@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">Access control hierarchy: organization, workspace, user, key</title>
+<desc id="d">An organization has several workspaces, and each workspace contains users and API keys. Each tier has a different level of access control.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .h{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+<marker id="a-dcbdfb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+<rect x="270" y="20" width="180" height="42" rx="6" fill="#dcbdfb" fill-opacity=".12" stroke="#dcbdfb" stroke-opacity=".6"/>
+<text class="h" x="360" y="40" text-anchor="middle" fill="#dcbdfb">Organization</text>
+<text class="m" x="360" y="56" text-anchor="middle">Billing · org-wide policy</text>
+<line x1="330" y1="62" x2="200" y2="96" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#a-dcbdfb2)"/>
+<line x1="390" y1="62" x2="520" y2="96" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#a-dcbdfb2)"/>
+<rect x="100" y="98" width="200" height="42" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="200" y="118" text-anchor="middle">Workspace A</text>
+<text class="m" x="200" y="134" text-anchor="middle">Spend limit · members</text>
+<rect x="420" y="98" width="200" height="42" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="520" y="118" text-anchor="middle">Workspace B</text>
+<text class="m" x="520" y="134" text-anchor="middle">Spend limit · members</text>
+<line x1="160" y1="140" x2="120" y2="172" stroke="#6cb6ff" stroke-width="1.4" marker-end="url(#a-dcbdfb2)"/>
+<line x1="240" y1="140" x2="280" y2="172" stroke="#6cb6ff" stroke-width="1.4" marker-end="url(#a-dcbdfb2)"/>
+<rect x="40" y="174" width="160" height="34" rx="6" fill="#8ddb8c" fill-opacity=".1" stroke="#8ddb8c" stroke-opacity=".55"/>
+<text class="m" x="120" y="195" text-anchor="middle" fill="#8ddb8c">Users (by role)</text>
+<rect x="200" y="174" width="160" height="34" rx="6" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".55"/>
+<text class="m" x="280" y="195" text-anchor="middle" fill="#f0a35e">API keys (scoped)</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" width="720" height="190" role="img" aria-labelledby="t d">
+<title id="t">Three layers of observability: logs, traces, metrics</title>
+<desc id="d">One request is recorded from three different viewpoints. Logs capture events, traces capture the call path, and metrics are aggregated numbers.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="188" rx="8"/>
+<text class="m" x="24" y="30" fill="#768390">One session / tool call</text>
+<rect x="22" y="44" width="212" height="122" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="128" y="68" text-anchor="middle" fill="#6cb6ff">Logs</text>
+<text class="m" x="128" y="90" text-anchor="middle">"What happened?"</text>
+<text class="m" x="128" y="108" text-anchor="middle">Records individual events</text>
+<text class="m" x="128" y="126" text-anchor="middle">(request · response · error)</text>
+<text class="m" x="128" y="148" text-anchor="middle">Sensitive data must be masked</text>
+<rect x="254" y="44" width="212" height="122" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="360" y="68" text-anchor="middle" fill="#dcbdfb">Traces</text>
+<text class="m" x="360" y="90" text-anchor="middle">"Which path did it take?"</text>
+<text class="m" x="360" y="108" text-anchor="middle">Agent loops · tool calls</text>
+<text class="m" x="360" y="126" text-anchor="middle">Links between steps</text>
+<text class="m" x="360" y="148" text-anchor="middle">Used to find slow steps</text>
+<rect x="486" y="44" width="212" height="122" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="592" y="68" text-anchor="middle" fill="#8ddb8c">Metrics</text>
+<text class="m" x="592" y="90" text-anchor="middle">"How often, how much?"</text>
+<text class="m" x="592" y="108" text-anchor="middle">Calls · latency · tokens</text>
+<text class="m" x="592" y="126" text-anchor="middle">Aggregated numbers</text>
+<text class="m" x="592" y="148" text-anchor="middle">Used for alerts, capacity</text>
+</svg>

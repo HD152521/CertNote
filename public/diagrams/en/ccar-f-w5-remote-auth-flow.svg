@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" width="720" height="190" role="img" aria-labelledby="t d">
+<title id="t">Remote MCP server authorization flow</title>
+<desc id="d">Four steps: the user consents, the authorization server issues a scope-limited token, and the client uses that token to access the MCP server.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="188" rx="8"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="44" width="150" height="100" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="99" y="70" text-anchor="middle" fill="#6cb6ff">User</text>
+<text class="m" x="99" y="92" text-anchor="middle">Consents to</text>
+<text class="m" x="99" y="108" text-anchor="middle">"read calendar"</text>
+<line x1="175" y1="94" x2="201" y2="94" class="ln" marker-end="url(#a1)"/>
+
+<rect x="202" y="44" width="150" height="100" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="277" y="70" text-anchor="middle" fill="#dcbdfb">Client</text>
+<text class="m" x="277" y="92" text-anchor="middle">Obtains consent,</text>
+<text class="m" x="277" y="108" text-anchor="middle">requests approval</text>
+<line x1="353" y1="94" x2="379" y2="94" class="ln" marker-end="url(#a1)"/>
+
+<rect x="380" y="44" width="150" height="100" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="455" y="70" text-anchor="middle" fill="#f0a35e">Auth server</text>
+<text class="m" x="455" y="92" text-anchor="middle">Issues a</text>
+<text class="m" x="455" y="108" text-anchor="middle">scope-limited token</text>
+<line x1="531" y1="94" x2="557" y2="94" class="ln" marker-end="url(#a1)"/>
+
+<rect x="558" y="44" width="138" height="100" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="627" y="70" text-anchor="middle" fill="#8ddb8c">MCP server</text>
+<text class="m" x="627" y="92" text-anchor="middle">Responds only</text>
+<text class="m" x="627" y="108" text-anchor="middle">within the token scope</text>
+
+<text class="m" x="360" y="168" text-anchor="middle">The password itself is never passed on — even if exposed, damage is limited to the token scope</text>
+</svg>

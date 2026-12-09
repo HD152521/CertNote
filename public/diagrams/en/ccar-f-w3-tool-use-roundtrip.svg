@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" width="720" height="210" role="img" aria-labelledby="t d">
+<title id="t">One tool-use round trip: from model request to returned result</title>
+<desc id="d">The model requests a tool call with a tool_use block, the app actually runs it and returns the result as tool_result, and the model reads that result to produce its next answer.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="208" rx="8"/>
+<marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="30" width="150" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="99" y="58" text-anchor="middle">Model</text>
+<text class="m" x="99" y="76" text-anchor="middle">tool_use request</text>
+<line x1="174" y1="58" x2="206" y2="58" class="ln" marker-end="url(#r1)"/>
+
+<rect x="207" y="30" width="150" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="282" y="58" text-anchor="middle">App (executor)</text>
+<text class="m" x="282" y="76" text-anchor="middle">Actually runs the tool</text>
+<line x1="357" y1="58" x2="389" y2="58" class="ln" marker-end="url(#r1)"/>
+
+<rect x="390" y="30" width="150" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="465" y="58" text-anchor="middle">tool_result</text>
+<text class="m" x="465" y="76" text-anchor="middle">Returns the result</text>
+
+<path d="M465,86 C 465,118 99,118 99,86" class="ln" marker-end="url(#r1)"/>
+<text class="m" x="282" y="136" text-anchor="middle">The model reads the result and produces its next answer (or another tool call)</text>
+
+<line x1="24" y1="160" x2="696" y2="160" stroke="#373e47" stroke-width="1"/>
+<text class="m" x="360" y="183" text-anchor="middle">If stop_reason is a tool call, the app reads it as "the model is not done; it is waiting for execution"</text>
+</svg>

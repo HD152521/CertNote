@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" width="720" height="150" role="img" aria-labelledby="t d">
+<title id="t">The four-part structure of a customer recommendation</title>
+<desc id="d">Four parts in order make one recommendation: fit assessment, success criteria, platform and deployment route with reasons, and open risks.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI",  sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="148" rx="8"/>
+<marker id="g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="30" width="150" height="60" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="99" y="56" text-anchor="middle">Fit assessment</text>
+<text class="m" x="99" y="74" text-anchor="middle">Is it an LLM task?</text>
+<line x1="174" y1="60" x2="196" y2="60" stroke="#545d68" stroke-width="1.5" marker-end="url(#g3)"/>
+
+<rect x="197" y="30" width="150" height="60" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="272" y="56" text-anchor="middle">Success criteria</text>
+<text class="m" x="272" y="74" text-anchor="middle">Measurable metrics</text>
+<line x1="347" y1="60" x2="369" y2="60" stroke="#545d68" stroke-width="1.5" marker-end="url(#g3)"/>
+
+<rect x="370" y="30" width="150" height="60" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="445" y="56" text-anchor="middle">Route and reasons</text>
+<text class="m" x="445" y="74" text-anchor="middle">Why this route</text>
+<line x1="520" y1="60" x2="542" y2="60" stroke="#545d68" stroke-width="1.5" marker-end="url(#g3)"/>
+
+<rect x="543" y="30" width="150" height="60" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="618" y="56" text-anchor="middle">Open risks</text>
+<text class="m" x="618" y="74" text-anchor="middle">For security review</text>
+
+<text class="m" x="360" y="118" text-anchor="middle">Attach a source document to each claim, turning the whole recommendation into something you can evaluate</text>
+</svg>

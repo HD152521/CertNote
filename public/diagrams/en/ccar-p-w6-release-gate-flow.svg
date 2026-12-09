@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 190" width="780" height="190" role="img" aria-labelledby="t d">
+<title id="t">Flow from offline evaluation to production monitoring</title>
+<desc id="d">Offline evaluation, release gate, canary deployment, and production monitoring follow in order, and when a problem is found an arrow returns through a postmortem to the regression set.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="188" rx="8"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47067"/></marker>
+
+<rect x="20" y="25" width="150" height="70" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="95" y="50" text-anchor="middle" fill="#6cb6ff">Offline evaluation</text>
+<text class="m" x="95" y="70" text-anchor="middle">Fixed test set</text>
+<line x1="170" y1="60" x2="192" y2="60" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="193" y="25" width="150" height="70" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="268" y="50" text-anchor="middle" fill="#dcbdfb">Release gate</text>
+<text class="m" x="268" y="70" text-anchor="middle">Checks before release</text>
+<line x1="343" y1="60" x2="365" y2="60" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="366" y="25" width="150" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="441" y="50" text-anchor="middle" fill="#f0a35e">Canary deployment</text>
+<text class="m" x="441" y="70" text-anchor="middle">Part of traffic first</text>
+<line x1="516" y1="60" x2="538" y2="60" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#a1)"/>
+
+<rect x="539" y="25" width="220" height="70" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="649" y="50" text-anchor="middle" fill="#8ddb8c">Production monitoring</text>
+<text class="m" x="649" y="70" text-anchor="middle">All traffic, ongoing</text>
+
+<line x1="649" y1="95" x2="649" y2="130" stroke="#f47067" stroke-width="1.6" marker-end="url(#a2)"/>
+<line x1="649" y1="130" x2="95" y2="130" stroke="#f47067" stroke-width="1.6"/>
+<line x1="95" y1="130" x2="95" y2="150" stroke="#f47067" stroke-width="1.6" marker-end="url(#a2)"/>
+
+<rect x="150" y="140" width="500" height="36" rx="5" fill="#f47067" fill-opacity=".08" stroke="#f47067" stroke-opacity=".5"/>
+<text class="m" x="400" y="163" text-anchor="middle" fill="#f47067">Problem found → postmortem → add case to regression set</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" width="720" height="180" role="img" aria-labelledby="t d">
+<title id="t">Next-token prediction loop</title>
+<desc id="d">Shows four steps: input tokens pass through the model to become a probability distribution, one token is sampled and appended, and the result is fed back into the model.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="178" rx="8"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="40" width="140" height="92" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="94" y="66" text-anchor="middle" fill="#6cb6ff">Input tokens</text>
+<text class="m" x="94" y="88" text-anchor="middle">"Today's weather"</text>
+<text class="m" x="94" y="106" text-anchor="middle">Text so far</text>
+<line x1="165" y1="86" x2="196" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="197" y="40" width="140" height="92" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="267" y="66" text-anchor="middle" fill="#dcbdfb">Model</text>
+<text class="m" x="267" y="88" text-anchor="middle">Computes probabilities</text>
+<text class="m" x="267" y="106" text-anchor="middle">for the next token</text>
+<line x1="338" y1="86" x2="369" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="370" y="40" width="140" height="92" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="440" y="66" text-anchor="middle" fill="#f0a35e">Sampling</text>
+<text class="m" x="440" y="88" text-anchor="middle">Pick one token</text>
+<text class="m" x="440" y="106" text-anchor="middle">by probability</text>
+<line x1="511" y1="86" x2="542" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="543" y="40" width="152" height="92" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="619" y="66" text-anchor="middle" fill="#8ddb8c">Append the token</text>
+<text class="m" x="619" y="88" text-anchor="middle">Add just one token,</text>
+<text class="m" x="619" y="106" text-anchor="middle">e.g. "sunny"</text>
+
+<path d="M619,133 C619,160 94,160 94,133" class="ln" marker-end="url(#a1)"/>
+<text class="m" x="356" y="172" text-anchor="middle">Repeat until the next token is a stop signal</text>
+</svg>

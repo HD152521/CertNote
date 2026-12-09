@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">The boundary where a deterministic wrapper surrounds the LLM call</title>
+<desc id="d">The caller sends a request to the deterministic wrapper, which handles timeouts, retries, and the idempotency key, then calls the LLM and returns the result.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+
+<rect x="30" y="80" width="110" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="85" y="105" text-anchor="middle" fill="#6cb6ff">Caller</text>
+<text class="m" x="85" y="123" text-anchor="middle">Existing system</text>
+
+<marker id="dw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker>
+<line x1="140" y1="100" x2="230" y2="100" class="ln" marker-end="url(#dw1)"/>
+<text class="m" x="185" y="92" text-anchor="middle">Request</text>
+
+<rect x="230" y="30" width="260" height="156" rx="8" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="360" y="52" text-anchor="middle" fill="#f0a35e">Deterministic wrapper</text>
+<rect x="250" y="66" width="100" height="34" rx="5" fill="#22272e" stroke="#545d68"/>
+<text class="m" x="300" y="87" text-anchor="middle">Timeout</text>
+<rect x="360" y="66" width="100" height="34" rx="5" fill="#22272e" stroke="#545d68"/>
+<text class="m" x="410" y="87" text-anchor="middle">Retry</text>
+<rect x="250" y="112" width="210" height="34" rx="5" fill="#22272e" stroke="#545d68"/>
+<text class="m" x="355" y="133" text-anchor="middle">Idempotency key blocks duplicates</text>
+<text class="m" x="360" y="170" text-anchor="middle" fill="#768390">Over the failure cap: clear error to caller</text>
+
+<line x1="490" y1="100" x2="580" y2="100" class="ln" marker-end="url(#dw1)"/>
+<text class="m" x="535" y="92" text-anchor="middle">Call</text>
+
+<rect x="580" y="80" width="110" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="635" y="105" text-anchor="middle" fill="#8ddb8c">LLM</text>
+<text class="m" x="635" y="123" text-anchor="middle">Probabilistic</text>
+</svg>

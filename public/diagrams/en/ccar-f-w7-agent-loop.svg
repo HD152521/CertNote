@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="t d">
+<title id="t">Agent loop: think, call a tool, observe the result, and stop at a stop condition</title>
+<desc id="d">Three steps (think, tool call, observe result) repeat in a cycle, and the loop exits when it meets a stop condition.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="258" rx="8"/>
+
+<rect x="35" y="26" width="150" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="110" y="54" text-anchor="middle">Think</text>
+<text class="m" x="110" y="72" text-anchor="middle">Decide the next step</text>
+
+<rect x="285" y="26" width="150" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="360" y="54" text-anchor="middle">Tool call</text>
+<text class="m" x="360" y="72" text-anchor="middle">Request a run if needed</text>
+
+<rect x="535" y="26" width="150" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="610" y="54" text-anchor="middle">Observe result</text>
+<text class="m" x="610" y="72" text-anchor="middle">Check what came back</text>
+
+<marker id="w7a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<line x1="185" y1="54" x2="277" y2="54" class="ln" marker-end="url(#w7a1)"/>
+<line x1="435" y1="54" x2="527" y2="54" class="ln" marker-end="url(#w7a1)"/>
+
+<path d="M610,82 C610,150 110,150 110,82" class="ln" marker-end="url(#w7a1)"/>
+<text class="m" x="360" y="146" text-anchor="middle">Not done? Back to "Think" and repeat</text>
+
+<line x1="40" y1="186" x2="680" y2="186" stroke="#373e47" stroke-width="1"/>
+<rect x="290" y="202" width="140" height="42" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="360" y="227" text-anchor="middle">Stop condition</text>
+<path d="M610,82 C690,130 680,215 436,223" class="ln" stroke-dasharray="3,3" marker-end="url(#w7a1)"/>
+<text class="m" x="360" y="254" text-anchor="middle">Task complete · turn limit · cost limit: hitting any one exits the loop</text>
+</svg>
