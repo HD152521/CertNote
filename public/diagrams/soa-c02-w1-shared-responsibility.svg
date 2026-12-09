@@ -1,27 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">
 <title id="t1">공동 책임 모델의 경계선</title>
 <desc id="d1">경계선 위는 고객 책임(데이터·IAM·OS 패치·앱 보안), 경계선 아래는 AWS 책임(하드웨어·네트워크·하이퍼바이저). 서비스 추상화가 올라갈수록(EC2 → ECS → Fargate → Lambda) 경계선도 함께 올라가 고객 책임 영역이 줄어든다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .cust{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.6}
-  .aws{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
-  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .line{stroke:#8ddb8c;stroke-width:1.6;stroke-dasharray:5,3}
-</style>
-<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
-
-<rect class="cust" x="20" y="16" width="720" height="64" rx="6"/>
-<text class="t" x="380" y="34">고객 책임 — Security IN the Cloud</text>
-<text class="m" x="380" y="52">데이터 분류 · IAM 권한 범위 · 암호화 키 정책 · 네트워크 접근 제어(SG·NACL) · 앱 보안 패치</text>
-<text class="m" x="380" y="68">EC2: 게스트 OS 패치까지 / ECS: 컨테이너 설정까지 / Fargate: 앱 코드만 / Lambda: 코드만</text>
-
-<line x1="20" y1="90" x2="740" y2="90" class="line"/>
-<text class="m" x="380" y="86" style="font-size:8.5px">↑ 추상화가 올라갈수록 이 선도 올라간다 (EC2 → ECS → Fargate → Lambda)</text>
-
-<rect class="aws" x="20" y="100" width="720" height="92" rx="6"/>
-<text class="t" x="380" y="120">AWS 책임 — Security OF the Cloud</text>
-<text class="m" x="380" y="140">하이퍼바이저(Nitro) · 하드웨어 · 글로벌 네트워크 인프라 · 데이터센터 물리 보안</text>
-<text class="m" x="380" y="158">관리형 서비스(RDS·Lambda)일수록 OS·런타임·엔진 패치까지 AWS가 추가로 담당</text>
-<text class="m" x="380" y="176">단, 패치를 "언제" 적용할지(Maintenance Window)는 여전히 고객 결정</text>
+<rect x="1" y="1" width="758" height="208" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="16" width="720" height="64" rx="8" fill="#e0823d" fill-opacity=".1" stroke="#e0823d" stroke-opacity=".6" stroke-width="1.5"/>
+<g transform="translate(46 48) scale(0.75)" fill="#2d333b" stroke="#e0823d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="-13" y="-13" width="26" height="26" rx="3"/><path d="M-7 -6h14M-7 0h14M-7 6h6"/></g>
+<text x="390" y="34" fill="#e0823d">고객 책임 — Security IN the Cloud</text>
+<text x="390" y="52" fill="#909dab" font-size="10.5" font-weight="400">데이터 분류 · IAM 권한 범위 · 암호화 키 정책 · 네트워크 접근 제어(SG·NACL) · 앱 보안 패치</text>
+<text x="390" y="68" fill="#909dab" font-size="10.5" font-weight="400">EC2: 게스트 OS 패치까지 / ECS: 컨테이너 설정까지 / Fargate: 앱 코드만 / Lambda: 코드만</text>
+<path d="M20 90H740" stroke="#57ab5a" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M380 90l-6 -8h12z" fill="#57ab5a"/>
+<text x="380" y="88" fill="#57ab5a" font-size="10" font-weight="600">추상화가 올라갈수록 이 선도 올라간다 (EC2 → ECS → Fargate → Lambda)</text>
+<rect x="20" y="100" width="720" height="92" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6" stroke-width="1.5"/>
+<g transform="translate(46 130) scale(0.8)" fill="#2d333b" stroke="#539bf5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="-16" y="-10" width="32" height="20" rx="3"/><path d="M-10 -4h2M-4 -4h2M2 -4h2M-10 4h2M-4 4h2"/></g>
+<text x="390" y="120" fill="#539bf5">AWS 책임 — Security OF the Cloud</text>
+<text x="390" y="140" fill="#909dab" font-size="10.5" font-weight="400">하이퍼바이저(Nitro) · 하드웨어 · 글로벌 네트워크 인프라 · 데이터센터 물리 보안</text>
+<text x="390" y="158" fill="#909dab" font-size="10.5" font-weight="400">관리형 서비스(RDS·Lambda)일수록 OS·런타임·엔진 패치까지 AWS가 추가로 담당</text>
+<text x="390" y="176" fill="#909dab" font-size="10.5" font-weight="400">단, 패치를 "언제" 적용할지(Maintenance Window)는 여전히 고객 결정</text>
 </svg>

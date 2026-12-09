@@ -1,38 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="tmlspace dmlspace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="tmlspace dmlspace" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
 <title id="tmlspace">MLS-C01 exam time and per-domain pace</title>
 <desc id="dmlspace">180 minutes split into a 130 minute first pass, about 40 minutes for flagged questions, and a final 10 minutes. Domain weights are 20, 24, 36 and 20 percent, with extra time given to modeling.</desc>
-<defs><marker id="amlspace" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-</style>
-<rect class="card" x="1" y="1" width="758" height="358" rx="8"/>
-<text class="m" x="20" y="30" text-anchor="start">180-minute split</text>
-<rect x="20" y="42" width="520.0" height="40" rx="5" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="280" y="60" text-anchor="middle" style="fill:#6cb6ff">Pass 1: 130 min</text>
-<text class="m" x="280" y="75" text-anchor="middle">65 questions x ~2 min, flag when unsure</text>
-<rect x="540" y="42" width="160.0" height="40" rx="5" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="620" y="60" text-anchor="middle" style="fill:#f0a35e">Pass 2: ~40 min</text>
-<text class="m" x="620" y="75" text-anchor="middle">review flags</text>
-<rect x="700" y="42" width="40.0" height="40" rx="5" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
-<text class="m" x="740" y="102" text-anchor="end">Final 10 min: check unmarked answers</text>
-<text class="m" x="20" y="138" text-anchor="start">Domain weight · questions · pace</text>
-<text class="t" x="20" y="174" text-anchor="start">1. Data engineering</text>
-<rect x="210" y="156" width="160" height="26" rx="4" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="380" y="175" text-anchor="start" style="fill:#6cb6ff">20%</text>
-<text class="m" x="422" y="175" text-anchor="start">~13 q · 1-1.5 min</text>
-<text class="t" x="20" y="220" text-anchor="start">2. Exploratory analysis</text>
-<rect x="210" y="202" width="192" height="26" rx="4" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="412" y="221" text-anchor="start" style="fill:#6cb6ff">24%</text>
-<text class="m" x="454" y="221" text-anchor="start">~16 q · 1.5-2 min</text>
-<text class="t" x="20" y="266" text-anchor="start">3. Modeling</text>
-<rect x="210" y="248" width="288" height="26" rx="4" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="508" y="267" text-anchor="start" style="fill:#f0a35e">36%</text>
-<text class="m" x="550" y="267" text-anchor="start">~23 q · 2-3 min</text>
-<text class="t" x="20" y="312" text-anchor="start">4. Implementation &amp; ops</text>
-<rect x="210" y="294" width="160" height="26" rx="4" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="380" y="313" text-anchor="start" style="fill:#6cb6ff">20%</text>
-<text class="m" x="422" y="313" text-anchor="start">~13 q · 1.5-2 min</text>
+<rect x="1" y="1" width="758" height="358" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(34 30) scale(0.8)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle r="13"/><path d="M0 -7v7l6 4"/></g>
+<text x="56" y="34" font-size="13" font-weight="700" text-anchor="start">180-minute split</text>
+<rect x="20" y="46" width="520" height="40" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/>
+<text x="280" y="64" font-size="14" font-weight="700" text-anchor="middle" fill="#539bf5">Pass 1: 130 min</text>
+<text x="280" y="79" font-size="11" text-anchor="middle" fill="#909dab">65 questions x ~2 min, flag when unsure</text>
+<rect x="540" y="46" width="160" height="40" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2"/>
+<text x="620" y="64" font-size="14" font-weight="700" text-anchor="middle" fill="#e0823d">Pass 2: ~40 min</text>
+<text x="620" y="79" font-size="11" text-anchor="middle" fill="#909dab">review flags</text>
+<rect x="700" y="46" width="40" height="40" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/>
+<text x="740" y="106" font-size="11" text-anchor="end" fill="#909dab">Final 10 min: check unmarked answers</text>
+<text x="20" y="142" font-size="13" font-weight="700" text-anchor="start">Domain weight · questions · pace</text>
+<text x="20" y="178" font-size="12.5" text-anchor="start">1. Data engineering</text>
+<rect x="210" y="160" width="160" height="26" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/>
+<text x="380" y="179" text-anchor="start" fill="#539bf5" font-weight="700">20%</text>
+<text x="422" y="179" text-anchor="start" fill="#909dab" font-size="11.5">~13 q · 1-1.5 min</text>
+<text x="20" y="224" font-size="12.5" text-anchor="start">2. Exploratory analysis</text>
+<rect x="210" y="206" width="192" height="26" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/>
+<text x="412" y="225" text-anchor="start" fill="#539bf5" font-weight="700">24%</text>
+<text x="454" y="225" text-anchor="start" fill="#909dab" font-size="11.5">~16 q · 1.5-2 min</text>
+<text x="20" y="270" font-size="12.5" text-anchor="start">3. Modeling</text>
+<rect x="210" y="252" width="288" height="26" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="2"/>
+<text x="508" y="271" text-anchor="start" fill="#e0823d" font-weight="700">36%</text>
+<text x="550" y="271" text-anchor="start" fill="#909dab" font-size="11.5">~23 q · 2-3 min</text>
+<text x="20" y="316" font-size="12.5" text-anchor="start">4. Implementation &amp; ops</text>
+<rect x="210" y="298" width="160" height="26" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/>
+<text x="380" y="317" text-anchor="start" fill="#539bf5" font-weight="700">20%</text>
+<text x="422" y="317" text-anchor="start" fill="#909dab" font-size="11.5">~13 q · 1.5-2 min</text>
 </svg>

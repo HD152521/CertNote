@@ -1,28 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t1 d1" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">
 <title id="t1">SG는 ENI에, NACL은 서브넷에 — 응답 트래픽 처리 차이</title>
 <desc id="d1">Security Group은 인스턴스(ENI) 단위 stateful 방화벽으로 들어온 요청에 대한 응답이 자동으로 통과하고, NACL은 서브넷 단위 stateless 방화벽으로 인바운드 80 허용과는 별도로 아웃바운드 ephemeral port까지 명시적으로 허용해야 응답이 나간다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .vpc{fill:none;stroke:#444c56;stroke-dasharray:4,3}
-  .bx{fill:#2d333b;stroke-opacity:.7}
-  .t{fill:#adbac7;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .go{stroke:#6cb6ff;stroke-width:1.4;fill:none;marker-end:url(#a1)}
-  .go2{stroke:#f0a35e;stroke-width:1.4;fill:none;marker-end:url(#a2)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
-<defs>
-<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
-</defs>
-<rect class="vpc" x="20" y="16" width="340" height="170" rx="8"/><text class="m" x="190" y="32">서브넷 (NACL 없음)</text>
-<rect class="bx" x="60" y="60" width="240" height="50" rx="6" stroke="#6cb6ff"/><text class="t" x="180" y="80">EC2 — Security Group</text><text class="m" x="180" y="96">inbound 80 Allow</text>
-<path class="go" d="M60 70 H45 M45 70 V140" fill="none"/>
-<text class="t" x="190" y="140">요청 → 80</text>
-<text class="t" x="190" y="160">응답 ← 자동 통과(stateful)</text>
-
-<rect class="vpc" x="400" y="16" width="340" height="170" rx="8"/><text class="m" x="570" y="32">서브넷 (NACL 적용)</text>
-<rect class="bx" x="440" y="60" width="240" height="50" rx="6" stroke="#f0a35e"/><text class="t" x="560" y="80">NACL — inbound 80 Allow</text><text class="m" x="560" y="96">outbound ephemeral 1024-65535 Allow</text>
-<text class="t" x="560" y="140">요청 → 80 (inbound 규칙)</text>
-<text class="t" x="560" y="160" fill="#8ddb8c">응답 ← ephemeral port(outbound 규칙 별도 필요)</text>
+<rect x="1" y="1" width="758" height="198" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="16" width="340" height="170" rx="10" fill="none" stroke="#444c56" stroke-dasharray="4 3"/>
+<text x="190" y="34" fill="#909dab" font-size="11" font-weight="400">서브넷 (NACL 없음)</text>
+<g transform="translate(90 70) scale(0.8)" fill="#2d333b" stroke="#539bf5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="-13" y="-13" width="26" height="26" rx="3"/><path d="M-7 -6h14M-7 0h14M-7 6h6"/></g>
+<rect x="60" y="60" width="240" height="50" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="190" y="90" font-size="11">EC2 — Security Group</text>
+<text x="190" y="128" fill="#909dab" font-size="10.5" font-weight="400">inbound 80 Allow</text>
+<path d="M150 150h80M230 150l-5 -4M230 150l-5 4" stroke="#539bf5" stroke-width="1.8" fill="none"/>
+<text x="190" y="142" font-size="10.5">요청 → 80</text>
+<text x="190" y="166" fill="#57ab5a" font-size="10.5">응답 ← 자동 통과(stateful)</text>
+<rect x="400" y="16" width="340" height="170" rx="10" fill="none" stroke="#444c56" stroke-dasharray="4 3"/>
+<text x="570" y="34" fill="#909dab" font-size="11" font-weight="400">서브넷 (NACL 적용)</text>
+<g transform="translate(470 70) scale(0.75)" fill="#2d333b" stroke="#e0823d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="-14" y="-16" width="28" height="30" rx="3"/><path d="M-14 -4h28M-14 4h28"/></g>
+<rect x="440" y="60" width="240" height="50" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="560" y="80" font-size="10.5">NACL — inbound 80 Allow</text><text x="560" y="96" fill="#909dab" font-size="9.5" font-weight="400">outbound ephemeral 1024-65535 Allow</text>
+<text x="560" y="142" font-size="10.5">요청 → 80 (inbound 규칙)</text>
+<text x="560" y="166" fill="#e0823d" font-size="10.5">응답 ← outbound 규칙 별도 필요</text>
 </svg>
