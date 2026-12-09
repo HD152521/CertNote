@@ -1,28 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t13 d13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t13 d13" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
 <title id="t13">Before and after compaction: many small files into few large ones</title>
 <desc id="d13">Each file carries LIST/GET and metadata overhead, so tens of thousands of small files make queries slow; merging them with repartition/coalesce reduces the file count and removes that overhead.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .small{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.55}
-  .big{fill:#8ddb8c;fill-opacity:.12;stroke:#8ddb8c;stroke-opacity:.6}
-  .h{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
+<defs><marker id="dw6arr" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#909dab"/></marker></defs>
+<rect x="1" y="1" width="758" height="168" rx="14" fill="#1c2128" stroke="#373e47"/>
 
-<text class="h" x="180" y="24">Before: tens of thousands of small files</text>
-<g>
-  <rect class="small" x="40" y="34" width="26" height="26" rx="3"/><rect class="small" x="70" y="34" width="26" height="26" rx="3"/><rect class="small" x="100" y="34" width="26" height="26" rx="3"/><rect class="small" x="130" y="34" width="26" height="26" rx="3"/>
-  <rect class="small" x="40" y="64" width="26" height="26" rx="3"/><rect class="small" x="70" y="64" width="26" height="26" rx="3"/><rect class="small" x="100" y="64" width="26" height="26" rx="3"/><rect class="small" x="130" y="64" width="26" height="26" rx="3"/>
-  <rect class="small" x="40" y="94" width="26" height="26" rx="3"/><rect class="small" x="70" y="94" width="26" height="26" rx="3"/><rect class="small" x="100" y="94" width="26" height="26" rx="3"/><rect class="small" x="130" y="94" width="26" height="26" rx="3"/>
+<text x="180" y="24" font-size="12" font-weight="600" text-anchor="middle">Before: tens of thousands of small files</text>
+<g fill="#e0823d" fill-opacity=".14" stroke="#e0823d" stroke-opacity=".5">
+  <rect x="40" y="34" width="26" height="26" rx="4"/><rect x="70" y="34" width="26" height="26" rx="4"/><rect x="100" y="34" width="26" height="26" rx="4"/><rect x="130" y="34" width="26" height="26" rx="4"/>
+  <rect x="40" y="64" width="26" height="26" rx="4"/><rect x="70" y="64" width="26" height="26" rx="4"/><rect x="100" y="64" width="26" height="26" rx="4"/><rect x="130" y="64" width="26" height="26" rx="4"/>
+  <rect x="40" y="94" width="26" height="26" rx="4"/><rect x="70" y="94" width="26" height="26" rx="4"/><rect x="100" y="94" width="26" height="26" rx="4"/><rect x="130" y="94" width="26" height="26" rx="4"/>
 </g>
-<text class="m" x="100" y="135">per-file LIST/GET/scheduling overhead</text>
+<text x="100" y="135" font-size="9.5" fill="#909dab" text-anchor="middle">per-file LIST/GET/scheduling overhead</text>
 
-<line x1="200" y1="80" x2="280" y2="80" stroke="#768390" stroke-opacity=".6" marker-end="url(#l)"/>
-<text class="m" x="240" y="68" style="font-size:9.5px">repartition / coalesce</text>
+<line x1="200" y1="80" x2="280" y2="80" stroke="#909dab" stroke-opacity=".6" marker-end="url(#dw6arr)"/>
+<text x="240" y="68" font-size="9.5" fill="#909dab" text-anchor="middle">repartition / coalesce</text>
 
-<text class="h" x="500" y="24">After: a few large files</text>
-<rect class="big" x="420" y="40" width="160" height="80" rx="6"/><text class="h" x="500" y="85" style="font-size:12px">1 large file</text>
-<text class="m" x="500" y="135">overhead scales with file count, scans speed up</text>
-<defs><marker id="l" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#768390"/></marker></defs>
+<text x="500" y="24" font-size="12" font-weight="600" text-anchor="middle">After: a few large files</text>
+<rect x="420" y="40" width="160" height="80" rx="10" fill="#57ab5a" fill-opacity=".12" stroke="#57ab5a" stroke-opacity=".65"/>
+<g transform="translate(445 78)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-12" width="18" height="24" rx="2" fill="#242a32"/><path d="M-5 -6h10M-5 0h10M-5 6h6"/></g>
+<text x="500" y="85" font-size="12" font-weight="700" fill="#57ab5a" text-anchor="middle">1 large file</text>
+<text x="500" y="135" font-size="9.5" fill="#909dab" text-anchor="middle">overhead scales with file count, scans speed up</text>
 </svg>

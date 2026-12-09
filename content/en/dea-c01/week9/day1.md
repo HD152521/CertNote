@@ -85,6 +85,8 @@ For compatibility with existing Glue users, Lake Formation is **effectively turn
 - To actually turn on Lake Formation control, change the default settings for new resources and revoke the `IAMAllowedPrincipals` permission on existing resources.
 - If it is hard to change everything at once, use **hybrid access mode**. You can apply Lake Formation permissions only to a specific set of users while leaving all other existing workloads on the IAM approach, and migrate gradually.
 
+![By default IAMAllowedPrincipals holds Super permission, so access is decided by IAM policy alone and individual Lake Formation grants have no effect; revoking that permission is what makes Lake Formation actually enforce control](/diagrams/en/dea-c01-w9-iamallowedprincipals-trap.svg)
+
 ## Types of Lake Formation Permissions
 
 | Permission | Target | Meaning |

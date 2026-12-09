@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5">
+<title id="t">IAMAllowedPrincipals가 Lake Formation 권한을 무력화하는 모습</title>
+<desc id="d">기본 설정에서는 IAMAllowedPrincipals 그룹이 Super 권한을 쥐고 있어 접근이 IAM 정책만으로 결정되고, 개별 Lake Formation 권한은 적용되지 않는다. 그 권한을 회수해야 Lake Formation 통제가 실제로 걸린다.</desc>
+<defs><marker id="dtrap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#909dab"/></marker></defs>
+<rect x="1" y="1" width="758" height="218" rx="14" fill="#1c2128" stroke="#373e47"/>
+
+<text x="190" y="26" font-size="12.5" font-weight="700" fill="#e0823d" text-anchor="middle">기본 설정 — IAMAllowedPrincipals 가 Super</text>
+<g transform="translate(60 70)" fill="none" stroke="#909dab" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="12" fill="#2d333b"/><path d="M-4 0a4 4 0 1 1 8 0v4"/></g>
+<text x="60" y="100" font-size="10.5" fill="#909dab" text-anchor="middle">사용자</text>
+<path d="M78 70H150" stroke="#909dab" stroke-width="1.8" marker-end="url(#dtrap)"/>
+<rect x="152" y="46" width="150" height="48" rx="8" fill="#2d333b" stroke="#539bf5" stroke-opacity=".6"/>
+<text x="227" y="66" font-size="11.5" font-weight="600" text-anchor="middle">IAM 정책</text>
+<text x="227" y="82" font-size="9.5" fill="#909dab" text-anchor="middle">허용되면 바로 통과</text>
+<path d="M304 70H345" stroke="#57ab5a" stroke-width="2" marker-end="url(#dtrap)"/>
+<rect x="150" y="110" width="320" height="40" rx="8" fill="#e0823d" fill-opacity=".12" stroke="#e0823d" stroke-opacity=".6"/>
+<g transform="translate(176 130)" fill="none" stroke="#e0823d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -8l7 3v5q0 7-7 10q-7-3-7-10v-5z" fill="#242a32"/></g>
+<text x="320" y="134" font-size="10.5" fill="#e0823d" text-anchor="middle">컬럼·행 권한은 설정해도 효력 없음(Super 가 전부 덮음)</text>
+<rect x="350" y="46" width="200" height="48" rx="8" fill="#2d333b" stroke="#373e47"/>
+<text x="450" y="66" font-size="11.5" font-weight="600" text-anchor="middle">카탈로그 테이블</text>
+<text x="450" y="82" font-size="9.5" fill="#909dab" text-anchor="middle">전체 컬럼 노출</text>
+
+<text x="190" y="176" font-size="12.5" font-weight="700" fill="#57ab5a" text-anchor="middle">회수 후 — Lake Formation 이 실제로 통제</text>
+<g transform="translate(60 198)" fill="none" stroke="#909dab" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle r="10" fill="#2d333b"/><path d="M-3 0a3 3 0 1 1 6 0v3"/></g>
+<path d="M72 198H150" stroke="#909dab" stroke-width="1.8" marker-end="url(#dtrap)"/>
+<g transform="translate(180 198)" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle r="10" fill="#2d333b"/><path d="M-4 0l3 3l5-6"/></g>
+<text x="180" y="213" font-size="9" fill="#909dab" text-anchor="middle">LF 권한 평가</text>
+<path d="M194 198H340" stroke="#57ab5a" stroke-width="1.8" marker-end="url(#dtrap)"/>
+<text x="460" y="202" font-size="10.5" fill="#909dab" text-anchor="middle">부여된 컬럼·행만 보임</text>
+</svg>

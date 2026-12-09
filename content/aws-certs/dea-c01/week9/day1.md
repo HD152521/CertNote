@@ -85,6 +85,8 @@ Lake Formation 은 기존 Glue 사용자와의 호환을 위해 처음에는 **�
 - Lake Formation 통제를 실제로 켜려면 새 리소스의 기본 설정을 바꾸고, 기존 리소스에서 `IAMAllowedPrincipals` 권한을 회수한다.
 - 한 번에 바꾸기 어려우면 **하이브리드 액세스 모드**를 쓴다. 특정 사용자 집합에만 Lake Formation 권한을 적용하고 나머지 기존 워크로드는 IAM 방식 그대로 둔 채 옮겨 갈 수 있다.
 
+![기본 설정에서는 IAMAllowedPrincipals 가 Super 권한을 쥐고 있어 IAM 정책만으로 접근이 결정되고 개별 Lake Formation 권한은 적용되지 않으며, 그 권한을 회수해야 Lake Formation 이 실제로 통제한다](/diagrams/dea-c01-w9-iamallowedprincipals-trap.svg)
+
 ## Lake Formation 권한의 종류
 
 | 권한 | 대상 | 의미 |
