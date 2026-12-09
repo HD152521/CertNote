@@ -157,8 +157,8 @@ aws apigateway create-stage \
 | API 키·사용량 플랜 | ✅ | ❌ | ❌ |
 | 응답 캐싱 | ✅ | ❌ | - |
 | 요청 검증 (모델) | ✅ | ❌ | ❌ |
-| VTL 매핑 템플릿 | ✅ | ❌ | ❌ |
-| AWS 서비스 직접 통합 | ✅ | ❌ | ❌ |
+| VTL 매핑 템플릿 | ✅ | ❌ | ✅ |
+| AWS 서비스 직접 통합 | ✅ | 일부 (SQS·EventBridge 등) | ✅ |
 | WAF 통합 | ✅ | CloudFront 필요 | ❌ |
 | X-Ray 트레이싱 | ✅ | ❌ | ❌ |
 | Edge-Optimized | ✅ | ❌ | ❌ |

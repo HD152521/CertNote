@@ -76,13 +76,13 @@ A) NAT Gateway로 인터넷 경유  B) VPC Endpoint(PrivateLink)로 각 서비�
 
 ---
 
-**문제 6.** PR이 열릴 때 자동으로 코드 품질·보안 취약점을 검사하려 한다.
+**문제 6.** GitHub 저장소에서 PR이 열릴 때 자동으로 코드 품질·보안 취약점을 검사하려 한다.
 
-A) Lambda 트리거만  B) CodeGuru Reviewer + CodeBuild에서 SAST(Snyk 등) 실행  C) Inspector  D) Macie
+A) Lambda 트리거만  B) Inspector Code Security PR 스캔 + CodeBuild에서 SAST(Snyk 등) 실행  C) Inspector의 ECR 이미지 스캔만  D) Macie
 
 **정답: B**
 
-해설: PR 시점 코드 리뷰는 CodeGuru Reviewer(자동 코멘트)와 빌드 내 SAST(정적 분석) 조합이다. Inspector(C)는 런타임/이미지 취약점, Macie(D)는 S3 PII로 PR 코드 검사가 아니다.
+해설: PR 시점 검사는 Inspector Code Security(SAST·SCA·IaC 스캔)와 빌드 내 SAST의 조합이다. ECR 이미지 스캔(C)은 빌드·푸시 이후의 취약점 검사이고, Macie(D)는 S3 PII 탐지라 PR 코드 검사가 아니다. CodeGuru Reviewer는 2025년 11월 7일부터 새 저장소 연결을 만들 수 없다.
 
 ---
 

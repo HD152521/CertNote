@@ -246,4 +246,4 @@ Explanation: Snapshot volume lazy-loads blocks on first access from backup stora
 
 ## 🔮 Week 11 Preview
 
-Week 11 is **Performance·Cost Optimization**—operators' daily work. Compute Optimizer right-sizing, Trusted Advisor's 5 check categories, Cost Explorer/Budgets/Cost Allocation Tags for visibility, Savings Plans/Reserved Instances/Spot for cost cuts. Week 10 was stability—"lose nothing, recover fast"; Week 11 is efficiency—"same stability, cheaper."
+Week 11 is **Performance·Cost Optimization**—operators' daily work. Compute Optimizer right-sizing, Trusted Advisor's 6 check categories, Cost Explorer/Budgets/Cost Allocation Tags for visibility, Savings Plans/Reserved Instances/Spot for cost cuts. Week 10 was stability—"lose nothing, recover fast"; Week 11 is efficiency—"same stability, cheaper."

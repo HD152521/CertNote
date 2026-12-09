@@ -115,7 +115,7 @@ CLF-C02 문제는 대부분 **상황을 묘사하는 키워드**를 던지고 "�
 | **이미 쓴** 비용의 추세·분해 분석 | Cost Explorer |
 | 정해둔 금액을 넘으면 **알림** | Budgets |
 | 여러 계정 청구를 하나로 + 사용량 합산 | Organizations 통합 결제 |
-| 24/7 기술 지원 / 전담 TAM | Support 플랜 (Business / Enterprise) |
+| 24/7 기술 지원 / 전담 TAM | Support 플랜 (Business Support+ / Enterprise Support) |
 
 ### 마이그레이션 · 분석 · 통합
 

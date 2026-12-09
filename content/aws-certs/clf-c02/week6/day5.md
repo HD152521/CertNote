@@ -126,7 +126,7 @@
 - 온디맨드 / 약정형 / 스팟은 언제? → 예측 불가·단기 / 장기간 꾸준히 / 중단을 견딜 수 있을 때
 - Pricing Calculator / Cost Explorer / Budgets는? → 미래 견적 / 과거 분석 / 현재 알림
 - 통합 결제의 이점은? → 여러 계정 청구를 하나로 묶고 사용량을 합산
-- Support 플랜의 갈래는? → Basic / Developer / Business / Enterprise
+- Support 플랜의 갈래는? → Basic / Business Support+ / Enterprise Support / Unified Operations
 
 ## 마지막 점검 체크리스트 (개념)
 
@@ -142,7 +142,7 @@
 - [ ] 네트워킹: VPC / Route 53 / CloudFront / Direct Connect
 - [ ] 요금 모델: 온디맨드 / 예약 / Savings Plans / 스팟
 - [ ] 비용 도구: Pricing Calculator / Cost Explorer / Budgets
-- [ ] Support 플랜 차이(Business=24/7, Enterprise=TAM)
+- [ ] Support 플랜 차이(Business Support+=24/7, Enterprise Support=TAM)
 - [ ] 확장성 vs 탄력성, 고가용성 vs 내결함성 vs 재해 복구 구분
 - [ ] Organizations와 통합 결제·SCP의 관계
 - [ ] GuardDuty(행동) / Inspector(취약점) / Macie(민감 정보) 구분
@@ -303,11 +303,11 @@ D) 문항을 무작위 순서로 푼다
 **문제 5.** 24시간 연중무휴(24/7) 기술 지원이 처음으로 제공되는 AWS Support 플랜은?
 
 A) Basic  
-B) Developer  
-C) Business  
+B) Enterprise Support  
+C) Business Support+  
 D) 모든 플랜에서 제공됨  
 
 **정답: C**  
-해설: 24/7 전화·채팅 기술 지원은 Business 플랜부터 제공된다. Basic은 무료 기본 지원, Developer는 업무 시간 이메일 지원에 그치며, 모든 플랜이 24/7 지원을 제공하는 것은 아니다.
+해설: 24/7 전화·채팅 기술 지원은 Business Support+부터 제공된다. Basic은 계정·청구 문의 중심의 무료 지원이고, Enterprise Support는 24/7을 제공하지만 "처음으로 제공되는" 등급이 아니며, 모든 플랜이 24/7 기술 지원을 제공하는 것은 아니다.
 
 ---

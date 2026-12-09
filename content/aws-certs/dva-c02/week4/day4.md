@@ -303,10 +303,10 @@ HTTP API는 2019년 re:Invent에서 "API Gateway v2"로 발표됐다. REST API(v
 | 기능 | REST API | HTTP API | WebSocket API |
 |------|----------|----------|---------------|
 | Lambda Proxy 통합 | ✅ | ✅ | ✅ |
-| Lambda Non-Proxy (VTL) | ✅ | ❌ | ❌ |
-| HTTP 통합 | ✅ | ✅ | ❌ |
-| AWS Service 직접 통합 | ✅ | ❌ | ❌ |
-| MOCK 통합 | ✅ | ❌ | ❌ |
+| Lambda Non-Proxy (VTL) | ✅ | ❌ | ✅ |
+| HTTP 통합 | ✅ | ✅ | ✅ |
+| AWS Service 직접 통합 | ✅ | 일부 (SQS·EventBridge 등) | ✅ |
+| MOCK 통합 | ✅ | ❌ | ✅ |
 | IAM 인증 | ✅ | ✅ | ✅ |
 | Lambda Authorizer | ✅ | ✅ | ✅ |
 | Cognito User Pool Authorizer | ✅ | ❌ | ❌ |

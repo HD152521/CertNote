@@ -327,7 +327,8 @@ B) S3 Gateway VPC Endpoint (limited to that bucket only by the endpoint policy) 
 C) Move it to a public subnet and only lock down the security group  
 D) Inject an IAM user access key as an environment variable  
 
-**Answer: B**
+**Answer: B**  
+Explanation: Private access that does not traverse the internet is handled with an S3 gateway endpoint (route-based and free). The endpoint policy limits it to the target bucket, and the `aws:SourceVpce` condition in the bucket policy locks the bucket so it is reachable only through that endpoint. The instance profile (role) supplies temporary credentials, which removes hardcoding. Going through NAT or moving to a public subnet uses the internet, and storing or injecting access keys violates the no-hardcoding requirement.
 
 ---
 
@@ -338,7 +339,8 @@ B) An SCP is a permissions guardrail (upper limit), so if the SCP does not allow
 C) A Permission Boundary was applied automatically  
 D) The STS token expired  
 
-**Answer: B**
+**Answer: B**  
+Explanation: In IAM policy evaluation, an SCP is a guardrail that sets the maximum permissions for principals in a member account. If the SCP denies the Region, the effective permissions are limited by it even when the identity policy grants full admin. Nothing is corrupted or expired, and a permissions boundary is never applied automatically. This is a direct example of the principle that SCPs grant nothing and only restrict.
 
 ---
 
@@ -349,7 +351,8 @@ B) Add an External ID condition together with the SaaS account Principal in the 
 C) Make the bucket public  
 D) Allow the SaaS IP with a Security Group  
 
-**Answer: B**
+**Answer: B**  
+Explanation: Adding an External ID condition to the trust policy of the cross-account role prevents the confused deputy problem, where an attacker gets the SaaS provider to assume your role on their behalf. Sharing long-term access keys is an anti-pattern, making the bucket public destroys security, and a security group is a network control, not a mechanism for delegating cross-account permissions.
 
 ---
 
@@ -360,7 +363,8 @@ B) Because security groups are stateless
 C) NACLs are instance-level and so unsuitable, so keep the security group  
 D) Block the IP in the route table  
 
-**Answer: A**
+**Answer: A**  
+Explanation: Security groups have only allow rules, so they cannot deny a specific IP address (an allow-list model). A network ACL supports explicit deny at the subnet level, which makes it suitable for blocking IP ranges. Security groups are stateful, network ACLs operate per subnet rather than per instance, and route tables are not a tool for blocking by source IP.
 
 ---
 
@@ -371,7 +375,8 @@ B) EKS pod -> IRSA / Pod Identity (service account <-> IAM role)
 C) Mobile app end user -> embed an IAM user access key in the app  
 D) On-premises server -> IAM Roles Anywhere (X.509 certificate)  
 
-**Answer: C**
+**Answer: C**  
+Explanation: Embedding an IAM user access key in a mobile app for end users is a serious anti-pattern. Use an Amazon Cognito identity pool to give them temporary, scoped AWS credentials. Instance profiles for EC2, IRSA/Pod Identity for EKS, and IAM Roles Anywhere for on-premises servers are all correct mappings that avoid long-term keys.
 
 ---
 
@@ -382,6 +387,7 @@ B) NACLs are stateless, so a separate outbound rule allowing ephemeral ports (10
 C) There is no internet gateway in the route table  
 D) DNS resolution failed  
 
-**Answer: B**
+**Answer: B**  
+Explanation: Network ACLs are stateless, so allowing inbound traffic is not enough; you must explicitly allow the outbound ephemeral port range (1024-65535) that the responses use. Security groups are stateful and do not cause this problem, and the symptom (only responses blocked) is not typical of a missing route or a DNS failure. A missing ephemeral port rule on a network ACL is a classic trap.
 
 ---

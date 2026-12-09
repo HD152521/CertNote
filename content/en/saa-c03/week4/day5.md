@@ -273,8 +273,8 @@ B) Day 0: Standard → Day 180: Glacier Instant Retrieval → 7 years (2,555 day
 C) Day 0: Standard → Day 30: Standard-IA → Day 180: Glacier Instant → 7 years: delete
 D) Intelligent-Tiering immediately → delete after 7 years
 
-**Answer: C**
-Explanation: Frequent access until 6 months (180 days) after a visit → Standard, or Standard-IA (after 30 days). After 6 months (180 days), 1-2 times a year with immediate need → Glacier Instant Retrieval (ms retrieval, meets the 90-day minimum duration). Expire after 7 years (2,555 days). B's Day-180 Glacier Instant meets the 90-day minimum, but the minimum transition period from Standard directly to Glacier Instant is 90 days. C adds Standard-IA in the middle to optimize cost further. D's Intelligent-Tiering is more expensive than a manual Lifecycle when the access pattern is predictable.
+**Answer: B**
+Explanation: Frequent access until 6 months (180 days) after a visit → keep it in Standard. After 6 months (180 days), 1-2 accesses a year with immediate need → Glacier Instant Retrieval (ms retrieval, meets the 90-day minimum storage duration). Expire after 7 years (2,555 days). Moving to Standard-IA at day 30 as in C incurs retrieval fees during the frequently accessed period, which works against you (the 30 days for Standard-IA is the minimum billable storage duration; before 2026-07 it was also the minimum age for transitioning out of Standard). For D's Intelligent-Tiering, a manual Lifecycle is cheaper when the access pattern is predictable.
 
 ---
 

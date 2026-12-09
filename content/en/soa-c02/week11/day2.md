@@ -1,12 +1,12 @@
-# Day 2 - Trusted Advisor, the Five Eyes with Which AWS Inspects Your Account for You
+# Day 2 - Trusted Advisor, the Six Eyes with Which AWS Inspects Your Account for You
 
 There is a limit to how many best practices a single operator can hold in their head. "Is SSH open to 0.0.0.0/0 in a security group? Is RDS Multi-AZ? Has an IAM access key gone more than 90 days without rotation? Are EBS volume limits filling up?" - there are hundreds of such check items, and once accounts grow to dozens, human memory simply can't keep up. **Trusted Advisor** is where AWS does these checks for you. AWS knows better than anyone how millions of customers break on its own platform - Trusted Advisor is that collective wisdom codified as automated checks.
 
-The key is that Trusted Advisor looks into your account through five lenses - cost, performance, security, fault tolerance, and service limits. It is no coincidence that these five nearly overlap the pillars of the AWS Well-Architected Framework. Trusted Advisor is in effect a tool that reduces part of Well-Architected into automatically checkable checks. This article digs into what each of those five categories looks at, why the check scope differs by Support plan, and how to connect check results to automated responses.
+The key is that Trusted Advisor looks into your account through six lenses - cost, performance, security, fault tolerance, service limits, and operational excellence. It is no coincidence that most of them overlap the pillars of the AWS Well-Architected Framework. Trusted Advisor is in effect a tool that reduces part of Well-Architected into automatically checkable checks. This article digs into what each of those six categories looks at, why the check scope differs by Support plan, and how to connect check results to automated responses.
 
-## The Five Categories Are the Shadow of Well-Architected
+## The Six Categories Are the Shadow of Well-Architected
 
-If you just memorize the five Trusted Advisor categories, you'll pass the exam but miss the essence. These five are the **Well-Architected Framework** that AWS published in 2015, with its five (later six) pillars - operational excellence, security, reliability, performance efficiency, and cost optimization - moved into an automatically checkable form. If Well-Architected is a qualitative framework in which "people evaluate by answering questions in a workshop," Trusted Advisor is a tool that picks out only the items that can be judged automatically by code and turns them into "real-time automated checks."
+If you just memorize the six Trusted Advisor categories, you'll pass the exam but miss the essence. Apart from service limits, the other five line up with pillars of the **Well-Architected Framework** (operational excellence, security, reliability, performance efficiency, and cost optimization). If Well-Architected is a qualitative framework in which "people evaluate by answering questions in a workshop," Trusted Advisor is a tool that picks out only the items that can be judged automatically by code and turns them into "real-time automated checks."
 
 | Category | What it looks at | Representative checks |
 |----------|-------------|-----------|
@@ -15,25 +15,26 @@ If you just memorize the five Trusted Advisor categories, you'll pass the exam b
 | **Security** | Exposure, violations | 0.0.0.0/0 SSH/RDP, public S3, Root without MFA, unrotated keys |
 | **Fault Tolerance** | Single points of failure | RDS without Multi-AZ, missing snapshots, single AZ, Route 53 health checks |
 | **Service Limits** | Approaching limits | Warning at 80% of each service quota |
+| **Operational Excellence** | Gaps in operating practice | Operational settings such as logging or deletion protection not enabled |
 
-Knowing this mapping resolves one confusing trap on the exam - **Compliance is not among the five categories.** Compliance is the territory not of Trusted Advisor but of AWS Config (custom rule evaluation) and Audit Manager (audit reports). Trusted Advisor looks at "are you following best practices," not "do you satisfy a specific regulatory clause."
+Knowing this mapping resolves one confusing trap on the exam - **Compliance is not among the six categories.** Compliance is the territory not of Trusted Advisor but of AWS Config (custom rule evaluation) and Audit Manager (audit reports). Trusted Advisor looks at "are you following best practices," not "do you satisfy a specific regulatory clause."
 
 The way Trusted Advisor works is the same idea as **static analysis and linting** in software engineering. Just as ESLint or SonarQube catch "SQL injection risk here" or "unused variable here" without running the code, Trusted Advisor scans the configuration and catches anti-patterns without running the account settings. Both are rule-based engines that match a "ruleset of known bad patterns" against the input. The only difference is whether the target is source code or cloud resource configuration. This idea extended across the cloud is Policy as Code (OPA, AWS Config Rules), and Trusted Advisor is the version that provides a ruleset pre-written by AWS as a managed service.
 
 ## Why Support Plans Split the Check Scope - The Boundary of the Business Model
 
-The most commonly tested trap in Trusted Advisor is that "a free account can't see cost optimization checks." This is not a technical constraint but a boundary created by the **AWS Support business model**. The full set of Trusted Advisor checks is effectively a consulting service, and AWS ties this added value to paid Support plans (Business and above).
+The most commonly tested trap in Trusted Advisor is that "a free account can't see cost optimization checks." This is not a technical constraint but a boundary created by the **AWS Support business model**. The full set of Trusted Advisor checks is effectively a consulting service, and AWS ties this added value to paid Support plans (Business Support+ and above).
 
-> **The plan names are changing**: Since December 2025, AWS has been restructuring its Support plan lineup. Developer, Business, and Enterprise On-Ramp are closed to new sign-ups (existing customers keep them until 2027-01-01), and the new lineup is Basic, Business Support+, Enterprise Support, and Unified Operations. The table below uses the classic names the exam (SOA-C02) still tests — the underlying rule (full checks require a paid plan) carries over to the new lineup too.
+> **Old names**: The Developer, Business, and Enterprise On-Ramp plans are discontinued on 2027-01-01 (they remain in the AWS GovCloud (US) Region). Today's plans are Basic, Business Support+, Enterprise Support, and Unified Operations.
 
 | Plan | Trusted Advisor access |
 |------|----------------------|
-| **Basic / Developer** | Core checks only (some security + service limits) |
-| **Business / Enterprise On-Ramp / Enterprise** | All 100+ checks (all 5 categories) |
+| **Basic** | Core checks only (service limits + selected security and fault tolerance) |
+| **Business Support+ / Enterprise Support / Unified Operations** | All 500+ checks (all 6 categories) |
 
-The core checks visible on the free tier (Basic/Developer) are concentrated on security and service limits - these are items that "if left alone, harm the AWS platform as a whole," so AWS warns about them even for free. Public S3 buckets, specific ports open to 0.0.0.0/0, Root without MFA, public EBS/RDS snapshots, approaching service limits - left as is, these lead to security incidents or outages, which costs AWS too. Cost optimization (cleaning up unused resources, RI recommendations), on the other hand, is purely added value that saves the customer's money, so it is placed in the paid tier.
+The core checks visible on the free tier (Basic) are concentrated on security and service limits - these are items that "if left alone, harm the AWS platform as a whole," so AWS warns about them even for free. Public S3 buckets, specific ports open to 0.0.0.0/0, Root without MFA, public EBS/RDS snapshots, approaching service limits - left as is, these lead to security incidents or outages, which costs AWS too. Cost optimization (cleaning up unused resources, RI recommendations), on the other hand, is purely added value that saves the customer's money, so it is placed in the paid tier.
 
-Trusted Advisor checks have **different automatic refresh intervals** per category. Some refresh automatically at intervals of 5 minutes to 1 week, but some need a manual refresh (`refresh-trusted-advisor-check`) for results to show up immediately. This matters in operations because of the situation "I just fixed the security group but Trusted Advisor is still red" - the setting is changed but the check hasn't refreshed yet. Enterprise Support customers additionally get **Trusted Advisor Priority**, which is priority recommendations curated by AWS's TAM (Technical Account Manager), where a person picks "what you should look at right now" out of hundreds of checks. It is a layer of human judgment on top of automated checks.
+Trusted Advisor checks have **different automatic refresh intervals** per category. Some refresh automatically at intervals of 5 minutes to 1 week, but some need a manual refresh (`refresh-trusted-advisor-check`) for results to show up immediately. This matters in operations because of the situation "I just fixed the security group but Trusted Advisor is still red" - the setting is changed but the check hasn't refreshed yet. Customers on Enterprise Support and above additionally get **Trusted Advisor Priority**, which is priority recommendations curated by AWS's TAM (Technical Account Manager), where a person picks "what you should look at right now" out of hundreds of checks. It is a layer of human judgment on top of automated checks.
 
 ## Turning Checks into Action - Building an Automated Response Pipeline with EventBridge
 
@@ -61,7 +62,7 @@ A common cause of many large breaches, such as the 2017 consulting firm Accentur
 
 ## Service Limits - The Value of an Early Warning at 80%
 
-Among the five categories, the one operators underestimate most is **Service Limits** (service quotas). Every AWS service has per-account limits - number of VPCs, number of EIPs, number of security group rules, number of running instances, and so on. When you hit such a limit, creating new resources simply fails. The problem is that this blows up at the **worst possible timing** - at the very moment traffic surges and Auto Scaling tries to launch more instances, it hits the vCPU limit and scale-out is blocked.
+Among the six categories, the one operators underestimate most is **Service Limits** (service quotas). Every AWS service has per-account limits - number of VPCs, number of EIPs, number of security group rules, number of running instances, and so on. When you hit such a limit, creating new resources simply fails. The problem is that this blows up at the **worst possible timing** - at the very moment traffic surges and Auto Scaling tries to launch more instances, it hits the vCPU limit and scale-out is blocked.
 
 Trusted Advisor's Service Limits check **warns in advance when 80% of a limit is reached**. This "80% early warning" is the key - a limit increase request isn't processed immediately but goes through AWS approval and can take time, so requesting after hitting 100% is already too late. Getting an alert at 80% and increasing the limit in advance is the proactive response.
 
@@ -73,7 +74,7 @@ Trusted Advisor is broad but not a cure-all. The exam asks questions that precis
 
 | Tool | Unique role | Difference from Trusted Advisor |
 |------|-----------|--------------------------|
-| **Trusted Advisor** | Automated checks of AWS best practices (5 categories) | Broadest, rules fixed and provided by AWS |
+| **Trusted Advisor** | Automated checks of AWS best practices (6 categories) | Broadest, rules fixed and provided by AWS |
 | **Config** | Resource configuration change tracking + custom rule evaluation | Can define your own rules, tracks point-in-time history |
 | **Security Hub** | Consolidates findings from multiple security sources + evaluates standards (CIS, PCI) | Security-specialized, multi-source aggregation |
 | **Compute Optimizer** | ML-based right-sizing recommendations | Precise per-instance recommendations (TA is a coarse check) |
@@ -93,9 +94,9 @@ Two services appear together with Trusted Advisor in operational check contexts.
 
 ## Summary
 
-Trusted Advisor is a tool that codifies the best practices AWS learned from millions of customers' failures as automated checks across five categories. Once you know those five overlap Well-Architected's pillars, the essence appears - it turns a qualitative framework into a linter that can be checked automatically.
+Trusted Advisor is a tool that codifies the best practices AWS learned from millions of customers' failures as automated checks across six categories. Once you know most of those overlap Well-Architected's pillars, the essence appears - it turns a qualitative framework into a linter that can be checked automatically.
 
-Here are the five things an operator should remember. (1) The five categories are Cost / Performance / Security / Fault Tolerance / Service Limits - Compliance is not here and is the territory of Config and Audit Manager. (2) The full set of checks is paid added value of Business and above Support, and free (Basic/Developer) sees only the core security and limit checks that would harm the platform if left alone. (3) Connect check results through EventBridge to SNS, Lambda, SSM, and OpsItem to build an automated response pipeline, but decide the scope of auto-remediation carefully. (4) For Service Limits the 80% early warning is the key - limits don't increase automatically and require a manual request and approval. (5) Health Dashboard (AWS-side events) and Cost Anomaly Detection (ML cost anomaly detection) are detection and alerts, not blocking.
+Here are the five things an operator should remember. (1) The six categories are Cost / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence - Compliance is not here and is the territory of Config and Audit Manager. (2) The full set of checks is paid added value of Business Support+ and above, and free (Basic) sees only the core security and limit checks that would harm the platform if left alone. (3) Connect check results through EventBridge to SNS, Lambda, SSM, and OpsItem to build an automated response pipeline, but decide the scope of auto-remediation carefully. (4) For Service Limits the 80% early warning is the key - limits don't increase automatically and require a manual request and approval. (5) Health Dashboard (AWS-side events) and Cost Anomaly Detection (ML cost anomaly detection) are detection and alerts, not blocking.
 
 In the next article we cover the internals of Cost Explorer, which analyzes cost across multiple dimensions, Budgets, which sets budgets and even applies automatic blocking when exceeded, and Cost Allocation Tags, which split cost by team and project.
 
@@ -103,7 +104,7 @@ In the next article we cover the internals of Cost Explorer, which analyzes cost
 
 ## 📝 Practice Questions
 
-**Question 1.** An operator must pick one of the choices in a question asking about "the five categories of Trusted Advisor." Which one is **not included** in the five categories?
+**Question 1.** An operator must pick one of the choices in a question asking about "the six categories of Trusted Advisor." Which one is **not included** in the six categories?
 
 A) Cost Optimization
 
@@ -115,7 +116,7 @@ D) Service Limits
 
 **Answer: C**
 
-Explanation: The five Trusted Advisor categories are Cost Optimization / Performance / Security / Fault Tolerance / Service Limits, which move the pillars of the AWS Well-Architected Framework into an automated check form. Compliance is not here - whether a specific regulatory clause is satisfied is the territory of AWS Config (custom rule evaluation) and Audit Manager (audit reports). Trusted Advisor looks at "are you following best practices," not "do you satisfy a specific regulation."
+Explanation: The six Trusted Advisor categories are Cost Optimization / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence. Compliance is not here - whether a specific regulatory clause is satisfied is the territory of AWS Config (custom rule evaluation) and Audit Manager (audit reports). Trusted Advisor looks at "are you following best practices," not "do you satisfy a specific regulation."
 
 ---
 
@@ -123,7 +124,7 @@ Explanation: The five Trusted Advisor categories are Cost Optimization / Perform
 
 A) Just add IAM permissions
 
-B) Upgrade to the Business or Enterprise Support plan - the full 100+ checks (including the cost category) are exclusive to paid plans
+B) Upgrade to a Business Support+ or higher plan - the full 500+ checks (including the cost category) are exclusive to paid plans
 
 C) Change the Region to us-east-1
 
@@ -131,7 +132,7 @@ D) Install the CloudWatch Agent
 
 **Answer: B**
 
-Explanation: The core checks visible on the free tier (Basic/Developer) are limited to some security and service limits - items that would harm the whole platform if left alone. Cost optimization (unused resources, RI recommendations) is purely added value that saves the customer's money, so it is tied to paid Support plans of Business and above. This is not a technical constraint but a boundary created by the AWS Support business model. To see all 100+ checks across 5 categories, a plan upgrade is required.
+Explanation: The core checks visible on the free tier (Basic) are limited to some security and service limits - items that would harm the whole platform if left alone. Cost optimization (unused resources, RI recommendations) is purely added value that saves the customer's money, so it is tied to paid Support plans of Business Support+ and above. This is not a technical constraint but a boundary created by the AWS Support business model. To see all 500+ checks across 6 categories, a plan upgrade is required.
 
 ---
 
@@ -217,8 +218,8 @@ Explanation: Trusted Advisor provides only the ruleset fixed by AWS, so you can'
 
 ## 📌 Today's Summary
 
-1. Trusted Advisor's five categories (Cost/Performance/Security/Fault Tolerance/Service Limits) move the Well-Architected pillars into an automated check linter - Compliance is not here and is the territory of Config and Audit Manager
-2. The full 100+ checks are the paid added value of Business and above Support, while free sees only the core security and limit checks that would harm the platform if left alone
+1. Trusted Advisor's six categories (Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence) move the Well-Architected pillars into an automated check linter - Compliance is not here and is the territory of Config and Audit Manager
+2. The full 500+ checks are the paid added value of Business Support+ and above, while free sees only the core security and limit checks that would harm the platform if left alone
 3. Connect EventBridge (source: aws.trustedadvisor) to SNS, Lambda, SSM, and OpsItem to build an automated response pipeline, and be careful with the scope of auto-remediation
 4. For Service Limits the 80% early warning is the key - limits don't increase automatically and need a manual request and approval
 5. Health Dashboard (PHD) is AWS-side events, Cost Anomaly Detection is ML cost anomaly detection - both are detection and alerts, not blocking

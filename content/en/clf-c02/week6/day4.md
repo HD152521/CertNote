@@ -115,7 +115,7 @@ The table above is the compressed edition. From here we look at the material spl
 | Trend and breakdown analysis of cost **already incurred** | Cost Explorer |
 | **Alert** when a set amount is exceeded | Budgets |
 | Combine billing across multiple accounts into one + aggregate usage | Organizations consolidated billing |
-| 24/7 technical support / dedicated TAM | Support plans (Business / Enterprise) |
+| 24/7 technical support / dedicated TAM | Support plans (Business Support+ / Enterprise Support) |
 
 ### Migration, Analytics, and Integration
 

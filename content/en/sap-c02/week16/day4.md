@@ -95,7 +95,7 @@ The **AWS S3 us-east-1 major outage of 2017** (about 4 hours) shows the double e
 | Cost Explorer / CUR | Cost visualization and forecasting / detailed billing → S3 |
 | Budgets / Budgets Action | Budget alerts / automatic actions on overrun (IAM deny, etc.) |
 | Cost Anomaly Detection | ML-based detection of abnormal costs |
-| Trusted Advisor | Checks across 5 areas (Cost, Perf, Security, Fault Tolerance, Limits) |
+| Trusted Advisor | Checks across 6 areas (Cost, Perf, Security, Fault Tolerance, Limits, Operational Excellence) |
 
 **FinOps** (Financial Operations) is a cloud cost operations culture established by the FinOps Foundation in 2019, where the core is "engineers make decisions with cost awareness." A 3-phase cycle - **Inform** (visibility: Cost Explorer, CUR, tagging) → **Optimize** (optimization: right-size, SP/Spot, Compute Optimizer) → **Operate** (operations: automating budgets and anomaly detection). The heart of SP (Savings Plans) math: a Compute SP gives up to ~66% discount through an hourly commitment ($/h) spanning EC2, Fargate, and Lambda while staying flexible on instance family and Region changes, and an EC2 Instance SP is cheaper but fixes the family. "A unified discount across Lambda, Fargate, and EC2 + flexibility" is Compute SP.
 

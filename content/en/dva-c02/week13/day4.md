@@ -539,10 +539,10 @@ Explanation: Export name in Outputs section, then !ImportValue in other stack.
 A) Set S3 event directly to each Lambda  
 B) S3 → SNS → multiple SQS → each Lambda  
 C) S3 → Kinesis → Lambda  
-D) S3 → EventBridge → 3 Lambda  
+D) S3 → one SQS queue → 3 Lambda functions polling the same queue  
 
-**Answer: B or D**  
-Explanation: Fan-out pattern. Either SNS to multiple SQS (B) or EventBridge to multiple Lambda (D).
+**Answer: B**  
+Explanation: Fan-out pattern. SNS copies the event into every queue, so all three processors receive every upload (B). Functions polling one shared queue split the messages between them, so each upload reaches only one function (D).
 
 ---
 

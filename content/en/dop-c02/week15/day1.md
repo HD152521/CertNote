@@ -140,7 +140,7 @@ Standard pipelines gate code reaching prod through multiple checks. Each gate bl
 
 ```
 PR open
-  └─ CodeGuru Reviewer + SAST(Snyk/Inspector)   ← code quality/vuln before merge
+  └─ SAST/SCA(Inspector Code Security/Snyk)      ← code quality/vuln before merge
 PR merged to main
   └─ CodeBuild unit/integration tests
 Build artifact

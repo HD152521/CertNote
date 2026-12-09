@@ -14,9 +14,9 @@ Week 4에서 다룬 API Gateway는 단순한 HTTP 프록시가 아니다. REST A
 | **통신 방향** | 요청-응답 | 요청-응답 | 양방향 |
 | **비용(100만 호출)** | ~$3.50 | ~$1.00 | 연결 시간 + 메시지 수 |
 | **Lambda Proxy 통합** | ✅ | ✅ | ✅ |
-| **VTL 매핑 템플릿** | ✅ | ❌ | ❌ |
-| **AWS Service 직접 통합** | ✅ | ❌ | ❌ |
-| **MOCK 통합** | ✅ | ❌ | ❌ |
+| **VTL 매핑 템플릿** | ✅ | ❌ | ✅ |
+| **AWS Service 직접 통합** | ✅ | 일부 (SQS·EventBridge 등) | ✅ |
+| **MOCK 통합** | ✅ | ❌ | ✅ |
 | **IAM 인증** | ✅ | ✅ | ✅ |
 | **Lambda Authorizer** | ✅ | ✅ | ✅($connect만) |
 | **Cognito User Pool Authorizer** | ✅ | ❌ | ❌ |
@@ -152,10 +152,10 @@ D) CloudWatch Logs 설정 오류로 Latency·IntegrationLatency 메트릭이 실
 A) 통합 뒤에 Lambda 함수를 추가해 DynamoDB 응답을 파싱한 뒤 클린 JSON으로 반환한다 — 동작은 하나 Lambda 없는 직접 통합의 핵심 이점(비용·콜드스타트 제거)을 버리는 셈  
 B) DynamoDB 테이블의 속성 타입 설정을 모두 문자열(S)로 강제해 응답에서 타입 래퍼를 없앤다 — DynamoDB는 항목별 타입 래퍼를 항상 포함하므로 테이블 설정으로 제거 불가  
 C) Integration Response의 VTL 매핑 템플릿을 작성해 DynamoDB 응답을 클린 JSON으로 변환한다  
-D) REST API를 HTTP API로 마이그레이션하면 DynamoDB 직접 통합이 타입 래퍼를 자동으로 제거해 준다 — HTTP API는 VTL·AWS 서비스 직접 통합을 지원하지 않아 이 시나리오 자체가 불가능
+D) REST API를 HTTP API로 마이그레이션하면 DynamoDB 직접 통합이 타입 래퍼를 자동으로 제거해 준다 — HTTP API는 VTL 매핑이 없고 서비스 직접 통합 대상에 DynamoDB가 없어 이 시나리오 자체가 불가능
 
 **정답: C**  
-해설: DynamoDB는 타입 시스템(`"S"`, `"N"`, `"BOOL"` 등)을 포함한 형식으로 응답한다. Integration Response VTL 매핑 템플릿에서 `$input.path('$.Item.name.S')`와 같은 방식으로 각 필드를 추출해 클린 JSON을 생성할 수 있다. A는 Lambda 없는 직접 통합의 장점을 없애는 것이다. D는 HTTP API가 VTL 매핑을 지원하지 않으므로 틀리다 — HTTP API에서 DynamoDB 직접 통합 자체가 불가능하다.
+해설: DynamoDB는 타입 시스템(`"S"`, `"N"`, `"BOOL"` 등)을 포함한 형식으로 응답한다. Integration Response VTL 매핑 템플릿에서 `$input.path('$.Item.name.S')`와 같은 방식으로 각 필드를 추출해 클린 JSON을 생성할 수 있다. A는 Lambda 없는 직접 통합의 장점을 없애는 것이다. D는 틀리다 — HTTP API는 VTL 매핑이 없고, AWS 서비스 직접 통합은 EventBridge·SQS·Kinesis·Step Functions·AppConfig 같은 일부 서비스만 지원해 DynamoDB를 직접 호출할 수 없다.
 
 ---
 

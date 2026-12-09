@@ -12,7 +12,7 @@ AWS의 개발자 도구 — CodeCommit, CodeBuild, CodeDeploy, CodePipeline — 
 
 > CodePipeline에는 V1과 V2라는 두 세대가 있고, 이 차이가 Pro 시험 범위에 든다. V1은 2015년 출시 당시의 모델로, 트리거가 단순하고(소스 변경 시 전체 실행) 파이프라인 변수가 없다. V2(2023년 도입)는 **동적 변수(variables)**, **세밀한 트리거(filePaths·branches·tags 필터)**, **파이프라인 수준 변수 전달**을 지원한다. 예컨대 "monorepo에서 `services/payment/**` 경로가 바뀔 때만 payment 파이프라인을 실행"하려면 V2의 `filePaths` 트리거가 필요하다. 또 V2는 실행 모드(SUPERSEDED·QUEUED·PARALLEL)를 선택할 수 있어, 동시 커밋이 몰릴 때 큐잉할지 병렬 실행할지 제어한다. 과금 모델도 다르다 — V1은 활성 파이프라인당 월 정액, V2는 실행 시간(action minutes) 과금이라 자주 안 도는 파이프라인은 V2가 싸다. 시험에서 "monorepo 경로 필터" 또는 "동적 변수" 단서가 나오면 답은 V2다.
 
-이 계보를 알면 한 가지 시험 함정이 풀린다 — **CodeCommit은 2024년 7월부터 신규 가입자에게 닫혔다.** AWS는 GitHub·GitLab 같은 외부 Git 호스팅과의 통합(CodeConnections, 구 CodeStar Connections)에 무게를 옮겼다. 따라서 Pro 시험의 최신 시나리오는 "GitHub Actions가 OIDC로 AWS에 배포" 같은 외부 소스 + 페더레이션 패턴을 묻는다. CodeCommit을 정답으로 고르기 전에 "이게 신규 환경인가"를 확인하는 습관이 필요하다.
+이 계보를 알면 한 가지 시험 함정이 풀린다 — **CodeCommit은 2024년 7월 신규 고객을 받지 않았지만 2025년 11월 다시 열렸다.** 다만 GitHub·GitLab 같은 외부 Git 호스팅과의 통합(CodeConnections, 구 CodeStar Connections)이 흔해졌고, Pro 시험의 시나리오도 "GitHub Actions가 OIDC로 AWS에 배포" 같은 외부 소스 + 페더레이션 패턴을 묻는다. "CodeCommit은 신규 고객이 쓸 수 없다"를 근거로 보기를 지우는 문항·옛 자료는 그 사이 시점 기준이다.
 
 ## 배포 전략의 수학 — Blue/Green·Canary·Rolling은 무엇을 다르게 계산하는가
 
@@ -72,7 +72,7 @@ AWS의 개발자 도구 — CodeCommit, CodeBuild, CodeDeploy, CodePipeline — 
 도메인 1과 2를 분리하지 말고, 커밋 하나가 프로덕션까지 가는 단일 흐름으로 묶어 보면 모든 서비스의 자리가 보인다.
 
 ```
-개발자 커밋 (GitHub / CodeCommit-레거시)
+개발자 커밋 (GitHub / CodeCommit)
    │  CodeConnections(GitHub App, 정적 키 없음)
    ▼
 CodePipeline V2 (Tooling 계정 Hub)
@@ -80,7 +80,7 @@ CodePipeline V2 (Tooling 계정 Hub)
    ├─ Build    : CodeBuild(격리 VPC + VPC Endpoint)
    │              → CodeArtifact(패키지) / ECR(이미지)
    │              → Inspector 스캔 + Signer/Notation 서명 [공급망 무결성]
-   ├─ Test     : 단위/통합 + CodeGuru/SAST
+   ├─ Test     : 단위/통합 + SAST/SCA
    ├─ Deploy   : CloudFormation/CDK (Change Set 미리보기)
    │              cross-account AssumeRole → Spoke
    │              [아티팩트 S3 + KMS CMK 키 정책에 Spoke 허용 필수]
@@ -97,7 +97,7 @@ CodePipeline V2 (Tooling 계정 Hub)
 
 ## 정리
 
-오늘 도메인 1+2의 39%를 다섯 줄기로 묶었다. 첫째, **Code\* 제품군의 분할은 Continuous Delivery의 단계 모델 + 관심사 분리**이며, V2의 변수·트리거·실행 모드가 Pro 시험 범위에 들고 CodeCommit은 신규 환경에서 빠진다. 둘째, **배포 전략은 "영향 사용자 × 노출 시간"을 다르게 최소화하는 수학**이며, Canary(2단계)와 Linear(균등 증분)의 구조 차이, 플랫폼별(Lambda Alias / ECS ALB Listener / EC2 ASG) 메커니즘 차이가 핵심이고, TSB·big-bang의 교훈처럼 리스크 최소화 단서에 All-at-once는 오답이다. 셋째, **빌드는 신뢰 사슬의 시작점**이며 SolarWinds·SLSA·SBOM의 맥락에서 무결성은 KMS(암호화)가 아니라 서명(Signer/Notation)으로 보장한다. 넷째, **IaC는 선언적 수렴 루프 + 멱등성**이며 드리프트는 명령적 변경이 끼어든 흔적이라 EventBridge/Config로 자동 탐지·교정한다. 다섯째, **구성은 Parameter Store(설정)·Secrets Manager(회전)·AppConfig(폴링·검증·점진)로 분리**되며 각 단서가 곧 정답이다.
+오늘 도메인 1+2의 39%를 다섯 줄기로 묶었다. 첫째, **Code\* 제품군의 분할은 Continuous Delivery의 단계 모델 + 관심사 분리**이며, V2의 변수·트리거·실행 모드가 Pro 시험 범위에 들고 외부 Git은 CodeConnections로 붙인다. 둘째, **배포 전략은 "영향 사용자 × 노출 시간"을 다르게 최소화하는 수학**이며, Canary(2단계)와 Linear(균등 증분)의 구조 차이, 플랫폼별(Lambda Alias / ECS ALB Listener / EC2 ASG) 메커니즘 차이가 핵심이고, TSB·big-bang의 교훈처럼 리스크 최소화 단서에 All-at-once는 오답이다. 셋째, **빌드는 신뢰 사슬의 시작점**이며 SolarWinds·SLSA·SBOM의 맥락에서 무결성은 KMS(암호화)가 아니라 서명(Signer/Notation)으로 보장한다. 넷째, **IaC는 선언적 수렴 루프 + 멱등성**이며 드리프트는 명령적 변경이 끼어든 흔적이라 EventBridge/Config로 자동 탐지·교정한다. 다섯째, **구성은 Parameter Store(설정)·Secrets Manager(회전)·AppConfig(폴링·검증·점진)로 분리**되며 각 단서가 곧 정답이다.
 
 다음 글에서는 도메인 3(복원력)과 4(모니터링/로깅)를 RTO/RPO의 수학과 관찰성 이론으로 다시 꿴다.
 
@@ -213,14 +213,14 @@ D) CodeCommit으로 마이그레이션
 
 **정답: B**
 
-해설: 정적 키는 유출·회전 부담의 근원이다. GitHub Actions는 GitHub의 OIDC 토큰을 발급하고, AWS에 OIDC Identity Provider를 등록한 뒤 신뢰 정책에서 특정 repo/branch만 허용하면, `AssumeRoleWithWebIdentity`로 단기 STS 자격을 받아 배포할 수 있다 — 장기 키가 아예 없다. IAM User 키(A)는 정적 키 안티패턴, 루트 자격(C)은 심각한 보안 위반, CodeCommit 마이그레이션(D)은 신규 가입이 막혀 부적절하다. 온프레미스 머신에서 같은 목적(정적 키 제거)은 IAM Roles Anywhere를 쓴다.
+해설: 정적 키는 유출·회전 부담의 근원이다. GitHub Actions는 GitHub의 OIDC 토큰을 발급하고, AWS에 OIDC Identity Provider를 등록한 뒤 신뢰 정책에서 특정 repo/branch만 허용하면, `AssumeRoleWithWebIdentity`로 단기 STS 자격을 받아 배포할 수 있다 — 장기 키가 아예 없다. IAM User 키(A)는 정적 키 안티패턴, 루트 자격(C)은 심각한 보안 위반, CodeCommit 마이그레이션(D)은 저장소를 옮기는 큰 작업일 뿐 GitHub Actions의 정적 키 문제를 풀지 않는다. 온프레미스 머신에서 같은 목적(정적 키 제거)은 IAM Roles Anywhere를 쓴다.
 
 ---
 
 ## 📌 오늘의 요약
 
 1. 도메인 1+2(39%)는 분리된 두 도메인이 아니라 "커밋→프로덕션" 단일 흐름이며, 함정은 도메인 경계 교차점(파이프라인+IaC+KMS)에 있다.
-2. Code* 분할은 Continuous Delivery 단계 모델 + 관심사 분리이고, V2 변수·트리거·실행 모드가 Pro 단골, CodeCommit은 신규 환경에서 제외된다.
+2. Code* 분할은 Continuous Delivery 단계 모델 + 관심사 분리이고, V2 변수·트리거·실행 모드가 Pro 단골, 외부 Git은 CodeConnections로 연결한다.
 3. 배포 전략은 "영향 사용자 × 노출 시간"의 수학 — Canary(2단계)/Linear(균등 증분) 구분, 플랫폼별 메커니즘, big-bang 회피(TSB 교훈).
 4. 빌드는 신뢰 사슬의 시작점 — 무결성은 KMS(암호화)가 아니라 Signer/Notation 서명 + Inspector SBOM(SolarWinds/SLSA 맥락).
 5. IaC는 선언적 수렴 루프·멱등성이고 드리프트는 EventBridge/Config로 자동 탐지, 구성은 Parameter Store/Secrets Manager/AppConfig로 분리된다.

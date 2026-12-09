@@ -64,7 +64,7 @@ Custom Policy Checks(유료)는 한 단계 더 나아가, 회사 고유의 가�
 
 ## Trusted Advisor — 모범 사례를 자동으로 채점하는 시스템
 
-Access Analyzer가 권한의 형식 검증이라면, Trusted Advisor는 계정 전반의 모범 사례 자동 채점기다. AWS가 수많은 고객 운영에서 축적한 모범 사례를 규칙으로 만들어 계정을 스캔하고, 위반 항목을 다섯 카테고리로 보고한다 — Cost Optimization, Performance, Security, Fault Tolerance, Service Limits.
+Access Analyzer가 권한의 형식 검증이라면, Trusted Advisor는 계정 전반의 모범 사례 자동 채점기다. AWS가 수많은 고객 운영에서 축적한 모범 사례를 규칙으로 만들어 계정을 스캔하고, 위반 항목을 여섯 카테고리로 보고한다 — Cost Optimization, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence.
 
 | 카테고리 | 점검 예시 | 운영 의미 |
 |----------|-----------|-----------|
@@ -76,7 +76,7 @@ Access Analyzer가 권한의 형식 검증이라면, Trusted Advisor는 계정 �
 
 Service Limits 점검이 특히 운영에 유용하다. AWS의 많은 리소스에는 계정·리전별 한도가 있고(EC2 인스턴스 수, EIP 수, VPC 수 등), 한도에 부딪히면 새 리소스 생성이 실패한다 — 트래픽 급증으로 Auto Scaling이 인스턴스를 더 띄우려는데 한도에 막혀 확장이 멈추는 사고가 대표적이다. Trusted Advisor가 한도의 80%에 도달하면 미리 경고해, 한도 증액 요청을 사고 전에 넣을 수 있게 한다.
 
-핵심 제약은 **Support 플랜에 따라 접근 범위가 다르다**는 것이다. Basic/Developer 플랜은 7개 핵심 보안 점검과 서비스 한도만 볼 수 있고, 100개 이상의 전체 점검은 Business($100/월) 또는 Enterprise 플랜에서만 열린다. 시험에서 "Trusted Advisor 전체 점검을 쓰려면?"의 답은 항상 "Business 이상 Support"다.
+핵심 제약은 **Support 플랜에 따라 접근 범위가 다르다**는 것이다. Basic 플랜은 서비스 한도 점검과 일부 보안·내결함성 점검만 볼 수 있고, 500개 이상의 전체 점검은 Business Support+(월 29달러부터) 이상 플랜에서만 열린다. 시험에서 "Trusted Advisor 전체 점검을 쓰려면?"의 답은 항상 "Business Support+ 이상"이다. (옛 Developer·Business·Enterprise On-Ramp 플랜은 2027-01-01에 종료된다.)
 
 Trusted Advisor는 콘솔에서 눈으로 보는 도구를 넘어 API(`describe-trusted-advisor-checks`, `describe-trusted-advisor-check-result`)와 EventBridge 통합을 제공한다. 점검 결과가 바뀌면(예: 새 public S3 버킷이 생기면) EventBridge 이벤트를 발행해 SNS 알림이나 Lambda 자동 대응을 트리거할 수 있다. `refresh-trusted-advisor-check`로 즉시 재점검도 가능하다. 다만 Trusted Advisor는 "권장 사항"을 줄 뿐 자동으로 고치지 않는다 — 자동 교정은 AWS Config의 remediation action이나 별도 Lambda로 구현한다. Trusted Advisor는 "무엇이 잘못됐는지" 알려주는 진단기이지 치료기가 아니다.
 
@@ -104,7 +104,7 @@ Access Analyzer는 "이 리소스가 외부에 열려 있나"라는 권한 질�
 
 이 글의 도구들은 모두 "사람의 눈으로는 안정적으로 답할 수 없는 질문"을 자동화한다. Access Analyzer는 권한의 외부 노출을 패턴 매칭이 아닌 형식 증명(automated reasoning)으로 판정해 거짓 음성을 원리적으로 없애고, Unused Access와 Policy Generation은 50년 된 최소 권한 원칙을 실제 사용 데이터로 실천 가능하게 만들고, Policy Validation은 시프트 레프트로 위험을 작성 시점에 막고, Trusted Advisor는 AWS의 축적된 모범 사례로 계정 전반을 채점한다.
 
-운영자가 기억할 다섯 가지는 이렇다. ① Access Analyzer External은 Zone of Trust(계정 또는 Organization) 밖의 접근만 형식 증명으로 탐지. ② Unused Access Analyzer는 안 쓰는 권한·역할·키를 CloudTrail 기반으로 발견해 최소 권한 강화. ③ Policy Generation은 CloudTrail 90일 활동에서 최소 권한 정책을 역산하되 드물게 도는 작업 누락에 주의. ④ Trusted Advisor 5대 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits), 전체는 Business+ Support. ⑤ Artifact(AWS 준수 증빙) vs Audit Manager(고객 준수 증빙), Health Dashboard(AWS 측 이슈)를 구분.
+운영자가 기억할 다섯 가지는 이렇다. ① Access Analyzer External은 Zone of Trust(계정 또는 Organization) 밖의 접근만 형식 증명으로 탐지. ② Unused Access Analyzer는 안 쓰는 권한·역할·키를 CloudTrail 기반으로 발견해 최소 권한 강화. ③ Policy Generation은 CloudTrail 90일 활동에서 최소 권한 정책을 역산하되 드물게 도는 작업 누락에 주의. ④ Trusted Advisor 6대 카테고리(Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), 전체는 Business Support+ 이상. ⑤ Artifact(AWS 준수 증빙) vs Audit Manager(고객 준수 증빙), Health Dashboard(AWS 측 이슈)를 구분.
 
 다음 글에선 설정의 정적 점검을 넘어 **실시간 위협**으로 넘어간다. 누군가 실제로 공격하고 있는지(GuardDuty), 시스템에 알려진 취약점이 있는지(Inspector), 데이터에 민감 정보가 노출됐는지(Macie)를 탐지하고, 이 모든 finding을 한 곳에 통합하는(Security Hub) 네 도구를 본다.
 
@@ -164,16 +164,16 @@ D) Config Rule
 
 ---
 
-**문제 5.** Trusted Advisor의 100개 이상 전체 점검에 접근하려면 무엇이 필요한가?
+**문제 5.** Trusted Advisor의 500개 이상 전체 점검에 접근하려면 무엇이 필요한가?
 
 A) 무료 Basic 플랜이면 충분
-B) Business 또는 Enterprise Support 플랜 (Basic/Developer는 7개 핵심 보안 + 서비스 한도만)
+B) Business Support+ 이상 플랜 (Basic은 서비스 한도 + 일부 보안·내결함성 점검만)
 C) Free Tier 가입
 D) GuardDuty 활성화
 
 **정답: B**
 
-해설: Trusted Advisor는 Support 플랜에 따라 접근 범위가 다르다. Basic/Developer 플랜은 7개 핵심 보안 점검과 서비스 한도만 볼 수 있고, Cost Optimization·Performance·Fault Tolerance를 포함한 100개 이상 전체 점검은 Business($100/월) 이상에서만 열린다. 시험에서 "전체 점검을 쓰려면?"의 답은 항상 Business 이상 Support다.
+해설: Trusted Advisor는 Support 플랜에 따라 접근 범위가 다르다. Basic 플랜은 서비스 한도 점검과 일부 보안·내결함성 점검만 볼 수 있고, Cost Optimization·Performance를 포함한 500개 이상 전체 점검은 Business Support+(월 29달러부터) 이상에서만 열린다. 시험에서 "전체 점검을 쓰려면?"의 답은 항상 Business Support+ 이상이다.
 
 ---
 

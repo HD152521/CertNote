@@ -14,9 +14,9 @@ The API Gateway we covered in Week 4 is not a simple HTTP proxy. Three independe
 | **Communication direction** | Request-response | Request-response | Bidirectional |
 | **Cost (per million calls)** | ~$3.50 | ~$1.00 | Connection time + message count |
 | **Lambda Proxy integration** | ✅ | ✅ | ✅ |
-| **VTL mapping templates** | ✅ | ❌ | ❌ |
-| **Direct AWS Service integration** | ✅ | ❌ | ❌ |
-| **MOCK integration** | ✅ | ❌ | ❌ |
+| **VTL mapping templates** | ✅ | ❌ | ✅ |
+| **Direct AWS Service integration** | ✅ | Some (SQS, EventBridge, etc.) | ✅ |
+| **MOCK integration** | ✅ | ❌ | ✅ |
 | **IAM authentication** | ✅ | ✅ | ✅ |
 | **Lambda Authorizer** | ✅ | ✅ | ✅ ($connect only) |
 | **Cognito User Pool Authorizer** | ✅ | ❌ | ❌ |
@@ -152,10 +152,10 @@ A dev team implemented a DynamoDB direct integration (VTL) on a REST API. API Ga
 A) Add a Lambda function behind the integration to parse the DynamoDB response and return clean JSON — it works, but it throws away the core benefit of the Lambda-free direct integration (eliminating cost and cold starts)  
 B) Force all attribute types of the DynamoDB table to string (S) to remove the type wrappers from the response — DynamoDB always includes a per-item type wrapper, so it can't be removed via table configuration  
 C) Write a VTL mapping template in the Integration Response to transform the DynamoDB response into clean JSON  
-D) Migrating the REST API to HTTP API automatically strips the type wrappers in DynamoDB direct integration — HTTP API doesn't support VTL or direct AWS service integration, so this scenario itself is impossible  
+D) Migrating the REST API to HTTP API automatically strips the type wrappers in DynamoDB direct integration — HTTP API has no VTL mapping and its direct service integrations do not include DynamoDB, so this scenario itself is impossible  
 
 **Answer: C**  
-Explanation: DynamoDB responds in a format that includes its type system (`"S"`, `"N"`, `"BOOL"`, etc.). In the Integration Response VTL mapping template, you can extract each field with something like `$input.path('$.Item.name.S')` to generate clean JSON. A throws away the advantage of the Lambda-free direct integration. D is wrong because HTTP API doesn't support VTL mapping — DynamoDB direct integration is itself impossible on HTTP API.
+Explanation: DynamoDB responds in a format that includes its type system (`"S"`, `"N"`, `"BOOL"`, etc.). In the Integration Response VTL mapping template, you can extract each field with something like `$input.path('$.Item.name.S')` to generate clean JSON. A throws away the advantage of the Lambda-free direct integration. D is wrong: HTTP API has no VTL mapping, and its direct AWS service integrations cover only some services such as EventBridge, SQS, Kinesis, Step Functions and AppConfig, so it cannot call DynamoDB directly.
 
 ---
 

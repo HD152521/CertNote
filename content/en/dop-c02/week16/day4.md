@@ -76,13 +76,13 @@ Explanation: To reach AWS services from a VPC with the internet blocked, VPC End
 
 ---
 
-**Question 6.** You want to automatically check code quality and security vulnerabilities when a PR is opened.
+**Question 6.** You want to automatically check code quality and security vulnerabilities when a PR is opened in a GitHub repository.
 
-A) Lambda trigger only  B) CodeGuru Reviewer + running SAST (Snyk and so on) in CodeBuild  C) Inspector  D) Macie
+A) Lambda trigger only  B) An Inspector Code Security PR scan + running SAST (Snyk and so on) in CodeBuild  C) Only Inspector's ECR image scanning  D) Macie
 
 **Answer: B**
 
-Explanation: Code review at PR time is the combination of CodeGuru Reviewer (automatic comments) and SAST (static analysis) in the build. Inspector (C) is for runtime/image vulnerabilities and Macie (D) is for S3 PII, so neither inspects PR code.
+Explanation: Checking at PR time is the combination of Inspector Code Security (SAST, SCA, IaC scans) and SAST in the build. ECR image scanning (C) checks vulnerabilities only after build and push, and Macie (D) detects PII in S3, so neither inspects PR code. CodeGuru Reviewer accepts no new repository associations since November 7, 2025.
 
 ---
 

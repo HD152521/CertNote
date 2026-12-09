@@ -55,7 +55,7 @@
 | 월 | [week2/day1.md](week2/day1.md) | CodeCommit 심화 - 트리거, 브랜치 보호, 크로스 계정 |
 | 화 | [week2/day2.md](week2/day2.md) | GitHub Actions ↔ AWS OIDC 통합 |
 | 수 | [week2/day3.md](week2/day3.md) | CodeArtifact + 외부 레지스트리(npm/Maven) 프록시 |
-| 목 | [week2/day4.md](week2/day4.md) | 코드 서명, 보안 스캔 (CodeGuru Reviewer, Snyk) |
+| 목 | [week2/day4.md](week2/day4.md) | 코드 서명, 보안 스캔 (Inspector Code Security, Snyk) |
 | 금 | [week2/day5.md](week2/day5.md) | Week 2 복습 + 시나리오 문제 12개 |
 
 ### Week 3: CodeBuild 심화

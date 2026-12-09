@@ -87,10 +87,10 @@ RI와 Savings Plans가 끝까지 헷갈린다면 **"무엇을 약속했는가"**
 | 신호(키워드) | 답 |
 |--------------|----|
 | 무료, 기술 케이스 불가, 청구 문의 | Basic |
-| 이메일 기술 지원, 개발/테스트 | Developer |
-| 24/7 지원, 전체 Trusted Advisor, 프로덕션 | Business |
-| TAM, 최단 응답, 미션 크리티컬 | Enterprise |
-| 전담 기술 자문 인력 | TAM(Enterprise 전용) |
+| 24/7 지원, 전체 Trusted Advisor, 프로덕션 | Business Support+ |
+| TAM, 15분 이내 응답 | Enterprise Support |
+| 5분 이내 응답, 미션 크리티컬 | Unified Operations |
+| 전담 기술 자문 인력 | TAM(Enterprise Support 이상) |
 | 환경 자동 점검·모범 사례 권고 | Trusted Advisor |
 
 기억의 축: **응답 속도와 도움의 깊이가 곧 등급.** 사람 자문(TAM)과 자동 점검 도구(Trusted Advisor)를 구분한다.
@@ -101,12 +101,12 @@ RI와 Savings Plans가 끝까지 헷갈린다면 **"무엇을 약속했는가"**
 
 ```
  Basic        문서 · 포럼 · 청구 문의   (기술 케이스 ✕)
-   └ + 기술 지원(이메일, 업무 시간)  → Developer
-        └ + 24/7 지원, 전체 Trusted Advisor 점검 → Business
-             └ + TAM(전담 사람), 최단 응답 → Enterprise
+   └ + 24/7 기술 지원, 전체 Trusted Advisor 점검 → Business Support+
+        └ + TAM(전담 사람), 15분 이내 응답 → Enterprise Support
+             └ + 전담 도메인 전문 엔지니어, 5분 이내 → Unified Operations
 ```
 
-**함정**: "24시간 지원이 필요하다"만 보고 곧장 Enterprise를 고르는 실수가 잦다. 24/7 지원 자체는 **Business**에서 이미 제공된다. Enterprise를 골라야 하는 신호는 **TAM(전담 기술 자문 인력)**이나 **가장 빠른 응답**처럼 Business에는 없는 조건이 함께 나올 때다. 요건을 초과하는 비싼 답을 고르는 것도 오답이라는 점을 기억한다.
+**함정**: "24시간 지원이 필요하다"만 보고 곧장 Enterprise Support를 고르는 실수가 잦다. 24/7 지원 자체는 **Business Support+**에서 이미 제공된다. Enterprise Support를 골라야 하는 신호는 **TAM(전담 기술 자문 인력)**이나 **15분 이내 응답**처럼 Business Support+에는 없는 조건이 함께 나올 때다. 요건을 초과하는 비싼 답을 고르는 것도 오답이라는 점을 기억한다.
 
 **TAM은 사람, Trusted Advisor는 도구**다. Trusted Advisor는 계정 환경을 자동으로 훑어 비용·성능·보안·내결함성·서비스 한도 같은 관점에서 모범 사례에 어긋난 지점을 알려준다. 사람이 붙어 우리 회사 사정을 알고 조언해 주는 것과, 프로그램이 규칙에 맞춰 점검표를 뽑아 주는 것은 전혀 다른 일이다. 보기에 두 이름이 같이 나오면 "사람이냐 도구냐"부터 갈라라.
 
@@ -148,8 +148,8 @@ RI와 Savings Plans가 끝까지 헷갈린다면 **"무엇을 약속했는가"**
 | Cost Explorer vs CUR | 대시보드 시각화 vs 가장 상세한 원천 데이터 |
 | RI vs Savings Plans | 인스턴스 속성 약정 vs 사용 금액 약정(더 유연) |
 | 온디맨드 vs 스팟 | 항상 보장(비쌈) vs 회수 가능(최저가) |
-| TAM vs Trusted Advisor | 사람(전담 자문, Enterprise) vs 도구(자동 점검) |
-| Business vs Enterprise | 24/7 지원 vs 24/7 + TAM + 최단 응답 |
+| TAM vs Trusted Advisor | 사람(전담 자문, Enterprise Support 이상) vs 도구(자동 점검) |
+| Business Support+ vs Enterprise Support | 24/7 지원(30분) vs 24/7 + TAM + 15분 |
 | Organizations vs 통합 결제 | 계정 거버넌스(권한·정책) vs 청구서 합산(비용) |
 
 CLF 비용·지원 문항은 대부분 위 짝 중 하나의 구분을 묻는다. "사전/사후", "사람/도구", "분석/알림", "거버넌스/결제" 같은 축으로 갈래를 먼저 잡으면 오답을 빠르게 걸러낼 수 있다.
@@ -170,7 +170,7 @@ CLF 비용·지원 문항은 대부분 위 짝 중 하나의 구분을 묻는다
 | 부서 배분, 프로젝트별로 나눠서, 라벨 | 비용 할당 태그 |
 | 유형·리전을 바꿔도 할인 유지 | Savings Plans |
 | 내결함성, 배치, 재시작 가능, 최저가 | 스팟 |
-| 전담 인력, 최단 응답, 미션 크리티컬 | Enterprise (TAM) |
+| 전담 인력(TAM), 15분 이내 응답 | Enterprise Support (TAM) |
 | 자동 점검, 모범 사례 권고, 서비스 한도 확인 | Trusted Advisor |
 | 여러 계정, 중앙 통제, 정책으로 제한 | Organizations (OU·SCP) |
 
@@ -182,7 +182,7 @@ CLF 비용·지원 문항은 대부분 위 짝 중 하나의 구분을 묻는다
 
 1. **"가장 저렴한"만 보고 스팟을 고른다** — 중단 허용을 뜻하는 단어가 없으면 스팟은 탈락이다.
 2. **"예측"이라는 단어로 Cost Explorer를 고른다** — 그 예측은 이미 쓰는 것의 추세다. 아직 만들지 않은 것은 Pricing Calculator다.
-3. **"24시간 지원"에서 Enterprise로 뛴다** — 24/7은 Business부터다. Enterprise의 신호는 TAM과 최단 응답이다.
+3. **"24시간 지원"에서 Enterprise Support로 뛴다** — 24/7은 Business Support+부터다. Enterprise Support의 신호는 TAM과 15분 이내 응답이다.
 4. **TAM과 Trusted Advisor를 뒤섞는다** — "전담·자문·담당자"는 사람, "점검·권고·검사"는 도구다.
 5. **Organizations와 통합 결제를 같은 것으로 본다** — 앞은 거버넌스, 뒤는 비용이다. "권한을 제한"이면 결제 쪽 보기는 전부 오답이다.
 6. **비용을 나눠 보고 싶은데 도구부터 찾는다** — 태그가 없으면 어떤 도구로도 못 가른다.
@@ -200,7 +200,7 @@ CLF 비용·지원 문항은 대부분 위 짝 중 하나의 구분을 묻는다
 | Cost Explorer | 이미 쓴 비용을 그래프로 보고 갈라 보는 화면 |
 | AWS Budgets | 한도를 넘으면 알려 주는 파수꾼 |
 | 비용 할당 태그 | 비용을 팀·프로젝트로 가르는 이름표 |
-| 지원 4등급 | 무료 → 이메일 → 24/7 → 전담 TAM 순으로 깊어짐 |
+| 지원 4등급 | 무료 → 24/7 → 전담 TAM → 5분 응답 순으로 깊어짐 |
 | Trusted Advisor | 모범 사례 위반을 자동으로 짚어 주는 점검 도구 |
 | Organizations / 통합 결제 | 거버넌스(권한) / 절감(청구 합산) |
 
@@ -231,7 +231,7 @@ CLF 비용·지원 문항은 대부분 위 짝 중 하나의 구분을 묻는다
 - **CUR(Cost and Usage Report)** : 청구·사용 내역을 가장 상세히 담아 내보내는 원천 데이터.
 - **비용 할당 태그** : 리소스에 붙이는 이름표. 팀·프로젝트 단위로 비용을 가르는 기준.
 - **Trusted Advisor** : 계정 환경을 자동 점검해 모범 사례 위반을 알려주는 도구.
-- **TAM(전담 기술 계정 관리자)** : Enterprise 플랜에서 제공되는 사람. 고객 환경을 알고 자문한다.
+- **TAM(전담 기술 계정 관리자)** : Enterprise Support 이상에서 제공되는 사람. 고객 환경을 알고 자문한다.
 - **SCP(서비스 제어 정책)** : 계정이 할 수 있는 일의 상한선을 정하는 정책. 권한 부여가 아니다.
 - **통합 결제** : 여러 계정의 청구서를 합치고 사용량을 합산해 할인 혜택을 키우는 방식.
 
@@ -266,12 +266,12 @@ D) 분석=CUR, 견적=Budgets
 **문제 3.** 프로덕션을 24시간 운영하려는 회사가 전화·채팅 24/7 지원과 전체 Trusted Advisor 점검을 원하지만, 전담 TAM은 필요 없다. 가장 적합한 지원 플랜은?
 
 A) Basic  
-B) Developer  
-C) Business  
-D) Enterprise  
+B) Unified Operations  
+C) Business Support+  
+D) Enterprise Support  
 
 **정답: C**  
-해설: Business 플랜은 24/7 전화·채팅·이메일 지원과 전체 Trusted Advisor 점검을 제공해 프로덕션 운영에 알맞다. Basic은 기술 케이스 불가, Developer는 이메일·업무 시간 한정, Enterprise는 TAM·최단 응답까지 포함해 요건을 초과한다.
+해설: Business Support+는 24/7 전화·채팅·이메일 지원과 전체 Trusted Advisor 점검을 제공해 프로덕션 운영에 알맞다. Basic은 기술 케이스를 열 수 없고, Enterprise Support와 Unified Operations는 TAM·더 빠른 응답까지 포함해 요건을 초과한다.
 
 ---
 
@@ -292,9 +292,9 @@ D) 거버넌스=Trusted Advisor, 결제=Cost Explorer
 A) 사람=Trusted Advisor, 도구=TAM  
 B) 사람=TAM, 도구=Trusted Advisor  
 C) 사람=Cost Explorer, 도구=Budgets  
-D) 사람=Business 플랜, 도구=Enterprise 플랜  
+D) 사람=Business Support+ 플랜, 도구=Enterprise Support 플랜  
 
 **정답: B**  
-해설: TAM은 Enterprise 플랜에서 제공되는 전담 기술 자문 '인력(사람)'이고, Trusted Advisor는 환경을 자동 점검해 비용·보안 등 모범 사례를 권고하는 '도구'다. Cost Explorer·Budgets는 비용 도구이고, Business·Enterprise는 사람/도구가 아니라 지원 플랜 등급이다.
+해설: TAM은 Enterprise Support 이상에서 제공되는 전담 기술 자문 '인력(사람)'이고, Trusted Advisor는 환경을 자동 점검해 비용·보안 등 모범 사례를 권고하는 '도구'다. Cost Explorer·Budgets는 비용 도구이고, Business Support+·Enterprise Support는 사람/도구가 아니라 지원 플랜 등급이다.
 
 ---

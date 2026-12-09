@@ -164,7 +164,7 @@ Rate-based rule은 네트워크의 token bucket/leaky bucket 레이트 리미팅
 | `AWSManagedRulesATPRuleSet` | 계정 탈취 방지(Account Takeover Prevention) |
 
 운영 패턴:
-- 새 관리형 그룹을 도입할 때는 먼저 **그룹 전체를 Count로 override**해 정상 트래픽 false positive를 측정한 뒤 Block으로 전환한다.
+- 새 관리형 그룹을 도입할 때는 먼저 **rule action override로 그룹 안의 규칙 액션을 Count로** 바꿔 정상 트래픽 false positive를 규칙별로 측정한 뒤 Block으로 전환한다.
 - 그룹 안의 특정 규칙만 끄려면 **rule action override**로 해당 규칙만 Count로 내린다(그룹 전체를 끄지 않음).
 
 ```json
@@ -185,7 +185,7 @@ Rate-based rule은 네트워크의 token bucket/leaky bucket 레이트 리미팅
 }
 ```
 
-`OverrideAction`(규칙 그룹 레벨)과 `Action`(개별 규칙 레벨)을 혼동하면 안 된다. 규칙 그룹 statement는 그룹이 내부적으로 액션을 가지므로, 컨테이너 규칙에는 `Action`이 아니라 `OverrideAction`을 쓴다. `OverrideAction: Count`는 "그룹 전체를 카운트 모드로" 의미한다.
+`OverrideAction`(규칙 그룹 레벨)과 `Action`(개별 규칙 레벨)을 혼동하면 안 된다. 규칙 그룹 statement는 그룹이 내부적으로 액션을 가지므로, 컨테이너 규칙에는 `Action`이 아니라 `OverrideAction`을 쓴다. `OverrideAction: Count`는 그룹이 *돌려주는 결과*만 Count로 바꾼다. 그룹 내부 평가는 그대로라서 처음 매칭된 차단 규칙에서 평가가 멈추고 뒤 규칙은 측정되지 않는다. 그래서 AWS는 규칙을 테스트할 때 이 방식이 아니라 `RuleActionOverrides`를 권장한다.
 
 ## 라벨(Label): 규칙 사이에 정보를 전달하는 통로
 
@@ -248,7 +248,7 @@ WAF 운영에서 실제로 시간을 잡아먹는 일은 규칙을 만드는 것
 [ 오탐(false positive) 대응 표준 절차 ]
 
 1) 관측 모드로 배포
-   OverrideAction: Count  (그룹 전체) 또는 RuleActionOverrides로 개별 규칙만 Count
+   RuleActionOverrides로 규칙 액션을 Count  (새 그룹이면 모든 규칙, 튜닝이면 해당 규칙만)
    → 차단은 0건. 메트릭과 샘플 요청만 쌓인다.
         │
 2) 데이터 수집 (최소 1~2주, 트래픽 주기를 한 바퀴 돌 만큼)
@@ -267,7 +267,7 @@ WAF 운영에서 실제로 시간을 잡아먹는 일은 규칙을 만드는 것
    (d) IPSet 전면 허용                                        ← 최후, 가급적 피함
         │
 5) Block 전환 + 회귀 감시
-   OverrideAction: None 으로 되돌리고,
+   검증이 끝난 규칙의 Count override를 제거하고,
    BlockedRequests 급증 알람을 걸어 재발을 즉시 포착
 ```
 
@@ -485,13 +485,13 @@ D) CAPTCHA를 모든 경로에 적용
 
 **문제 4.** AWS Managed Rule Group을 새로 도입하면서 정상 트래픽 차단(false positive)을 사전에 측정하려 한다. 첫 단계로 가장 적절한 것은?
 
-A) 규칙 그룹을 OverrideAction을 Count로 설정해 매칭만 기록하고 차단하지 않게 한다  
+A) 그룹 안의 규칙 액션을 RuleActionOverrides로 모두 Count로 바꿔 매칭만 기록하고 차단하지 않게 한다  
 B) Web ACL Default Action을 Count로 설정  
 C) 규칙 그룹을 일단 제거하고 나중에 추가  
 D) WCU를 최대로 올린다  
 
 **정답: A**  
-해설: 관리형 규칙 그룹 도입의 모범 패턴은 먼저 `OverrideAction: Count`로 그룹 전체를 카운트 모드로 두고 CloudWatch 메트릭·샘플 요청으로 어떤 정상 트래픽이 매칭되는지 측정한 뒤, 안전이 확인되면 Block(None override)으로 전환하는 것이다. Default Action에는 Count가 없으며(Allow/Block만), 그룹을 제거하면 측정 자체가 불가능하고, WCU 상향은 false positive와 무관하다.
+해설: 관리형 규칙 그룹 도입의 모범 패턴은 먼저 `RuleActionOverrides`로 그룹 안의 규칙 액션을 Count로 두고 CloudWatch 메트릭·샘플 요청으로 어떤 정상 트래픽이 어느 규칙에 매칭되는지 측정한 뒤, 안전이 확인되면 override를 제거해 원래 액션(Block)으로 전환하는 것이다. 그룹 레벨 `OverrideAction: Count`는 처음 매칭된 차단 규칙에서 그룹 평가가 멈추므로 AWS가 테스트용으로 권장하지 않는다. Default Action에는 Count가 없으며(Allow/Block만), 그룹을 제거하면 측정 자체가 불가능하고, WCU 상향은 false positive와 무관하다.
 
 ---
 

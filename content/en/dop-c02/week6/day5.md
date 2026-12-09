@@ -328,9 +328,9 @@ Observe (Container Insights / Prometheus / Security Hub)
 
 ---
 
-## 12 Real-World Scenario Practice Problems
+## 📝 Practice Questions (12 Real-World Scenarios)
 
-### Problem 1
+**Question 1.**
 
 You are trying to pull an ECR Private image in an EKS cluster, but the Pod is in `ImagePullBackOff` state. Which is the most appropriate cause and fix?
 
@@ -348,7 +348,7 @@ Explanation: `ImagePullBackOff` is first and foremost caused by insufficient ima
 
 ---
 
-### Problem 2
+**Question 2.**
 
 When a commit occurs in the GitHub manifests repository, it must be reflected automatically in EKS, and resources changed arbitrarily by a cluster operator must also be restored automatically. What is the most appropriate configuration?
 
@@ -366,7 +366,7 @@ Explanation: To keep Git as the Single Source of Truth and automatically restore
 
 ---
 
-### Problem 3
+**Question 3.**
 
 When an image is pushed to ECR, the EKS Pods must be replaced with the new image automatically. What is the configuration of a fully automated GitOps pipeline?
 
@@ -384,7 +384,7 @@ Explanation: `argocd-image-updater` monitors the ECR repository and, on detectin
 
 ---
 
-### Problem 4
+**Question 4.**
 
 The Cluster Autoscaler uses only specific instance types, causing frequent Pod scheduling failures. What is the most appropriate fix?
 
@@ -402,7 +402,7 @@ Explanation: For the instance-type restriction of EC2-based Cluster Auto Scaling
 
 ---
 
-### Problem 5
+**Question 5.**
 
 You must continuously monitor npm dependencies for CVEs and automatically create Findings in AWS Security Hub when they are found. Which ECR configuration is most appropriate?
 
@@ -420,7 +420,7 @@ Explanation: ECR Enhanced Scanning uses Amazon Inspector as its engine and detec
 
 ---
 
-### Problem 6
+**Question 6.**
 
 Pulling public images on EKS nodes fails because of the Docker Hub Rate Limit. What is the most appropriate solution?
 
@@ -438,7 +438,7 @@ Explanation: ECR Pull Through Cache is a feature that caches external registries
 
 ---
 
-### Problem 7
+**Question 7.**
 
 An EKS Pod must access only a specific S3 bucket, and other Pods must not access the same bucket. What is the most appropriate configuration?
 
@@ -456,7 +456,7 @@ Explanation: IRSA (IAM Roles for Service Accounts) maps a Kubernetes ServiceAcco
 
 ---
 
-### Problem 8
+**Question 8.**
 
 A team operating 5 simple REST APIs has 3 developers and no infrastructure expert. What is the deployment configuration with the lowest operational burden?
 
@@ -474,7 +474,7 @@ Explanation: App Runner abstracts the load balancer, Task Definition, service di
 
 ---
 
-### Problem 9
+**Question 9.**
 
 In an ECS Service, you want to use Spot as much as possible, but for service stability at least 2 Tasks must always be guaranteed on On-Demand. What is the Capacity Provider Strategy configuration?
 
@@ -492,7 +492,7 @@ Explanation: In a Capacity Provider Strategy, `base` is the minimum number of Ta
 
 ---
 
-### Problem 10
+**Question 10.**
 
 You replaced the `latest` tag image in an ECS Service, but ECS does not pull the new image. What is the most appropriate fix?
 
@@ -510,7 +510,7 @@ Explanation: If the image tag has not changed, ECS does not replace Tasks even w
 
 ---
 
-### Problem 11
+**Question 11.**
 
 An App Runner service must access an RDS PostgreSQL inside a VPC. At the same time, this App Runner service must be inaccessible from the internet and reachable only through an ALB inside the VPC. What is the correct configuration?
 
@@ -528,7 +528,7 @@ Explanation: App Runner's VPC connectivity is configured independently per direc
 
 ---
 
-### Problem 12
+**Question 12.**
 
 You want to containerize an existing Java monolithic application and migrate it to ECS. What is the most appropriate tool to automatically generate the container image and ECS Task Definition without modifying code?
 

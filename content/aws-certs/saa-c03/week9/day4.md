@@ -46,7 +46,7 @@ X-Ray는 기본적으로 들어오는 모든 요청을 추적하지 않는다. �
 
 ## Trusted Advisor — 내가 미처 못 챙긴 모범 사례를 누가 점검하나
 
-X-Ray가 "지금 이 요청이 왜 느린가"를 본다면, Trusted Advisor는 전혀 다른 질문에 답한다 — "내 계정 전체가 AWS 모범 사례를 따르고 있는가". 사람이 수백 개 리소스를 일일이 점검할 수 없으니, AWS가 축적한 운영 경험을 자동 점검 규칙으로 만들어 계정을 스캔해준다. 다섯 카테고리로 나뉘는 게 핵심이고, 각각이 Well-Architected Framework의 기둥과 대응한다.
+X-Ray가 "지금 이 요청이 왜 느린가"를 본다면, Trusted Advisor는 전혀 다른 질문에 답한다 — "내 계정 전체가 AWS 모범 사례를 따르고 있는가". 사람이 수백 개 리소스를 일일이 점검할 수 없으니, AWS가 축적한 운영 경험을 자동 점검 규칙으로 만들어 계정을 스캔해준다. 여섯 카테고리로 나뉘는 게 핵심이고, 대부분이 Well-Architected Framework의 기둥과 대응한다.
 
 | 카테고리 | 점검 예시 | 대응 WA 기둥 |
 |---|---|---|
@@ -54,9 +54,10 @@ X-Ray가 "지금 이 요청이 왜 느린가"를 본다면, Trusted Advisor는 �
 | **Performance** | 과도한 보안 그룹 규칙, EBS 처리량 한계 근접 | 성능 효율성 |
 | **Security** | MFA 미설정 루트, 0.0.0.0/0 열린 포트, 공개 S3, IAM 키 노출 | 보안 |
 | **Fault Tolerance** | 단일 AZ 배치, ASG 미사용, 백업 미설정, Multi-AZ 미적용 | 신뢰성 |
-| **Service Limits** | 서비스 한도(quota) 80% 이상 사용 | (운영) |
+| **Service Limits** | 서비스 한도(quota) 80% 이상 사용 | (기둥 아님) |
+| **Operational Excellence** | 로깅 미설정 등 운영 모범 사례 누락 | 운영 우수성 |
 
-**함정**: Trusted Advisor의 **무료(Basic/Developer Support)** 범위는 제한적이다 — 보안 핵심 항목 일부와 서비스 한도 점검만 무료로 제공되고, **다섯 카테고리 전체 점검과 프로그래밍 방식(API) 접근은 Business/Enterprise Support 플랜**에서만 열린다. 시험에서 "프로그래밍 방식으로 TA 점검 결과를 가져와 자동화하고 싶다"면 Business 이상이 전제다. 이 무료/유료 경계가 시험에서 묻는 지점이다.
+**함정**: Trusted Advisor의 **무료(Basic Support)** 범위는 제한적이다 — 서비스 한도 점검과 일부 보안·내결함성 점검만 무료로 제공되고, **여섯 카테고리 전체 점검과 프로그래밍 방식(API) 접근은 Business Support+ 이상 플랜**에서만 열린다. 시험에서 "프로그래밍 방식으로 TA 점검 결과를 가져와 자동화하고 싶다"면 Business Support+ 이상이 전제다. 이 무료/유료 경계가 시험에서 묻는 지점이다. (옛 Developer·Business·Enterprise On-Ramp 플랜은 2027-01-01에 종료된다.)
 
 Trusted Advisor 점검 결과는 **EventBridge**로 흘릴 수 있어 자동화의 트리거가 된다. 예를 들어 "서비스 한도가 80%에 도달"하면 TA가 그 상태를 갱신하고, EventBridge 규칙이 이를 잡아 SNS 알림이나 Lambda 자동 대응(한도 증설 요청)을 띄운다. "수동으로 콘솔을 들여다보는 도구"가 아니라 "이벤트 소스"로 쓸 수 있다는 점이 운영 자동화에서 중요하다. 더 정교한 보안 권고가 필요하면 Security Hub, 비용 권고가 필요하면 Cost Explorer/Compute Optimizer로 역할이 갈린다.
 
@@ -103,7 +104,7 @@ aws xray create-sampling-rule --sampling-rule '{
   "Host":"*","HTTPMethod":"POST","URLPath":"/checkout","Version":1
 }'
 
-# Trusted Advisor 점검 결과 조회 (Business+ 플랜, 엔드포인트는 us-east-1)
+# Trusted Advisor 점검 결과 조회 (Business Support+ 이상, 엔드포인트는 us-east-1)
 aws support describe-trusted-advisor-checks --language en --region us-east-1
 
 # Compute Optimizer EC2 right-sizing 권장 (계정 옵트인 후)
@@ -116,7 +117,7 @@ aws events put-rule --name aws-health-events \
 
 ## 정리
 
-X-Ray는 Trace ID를 요청에 따라다니게 해 흩어진 로그를 하나의 여정으로 재구성하고, Service Map으로 "관측된 아키텍처"를 그려 병목을 짚는다. 모든 요청을 추적하지 않는 건 비용과 통계 양쪽의 합리이고, reservoir(초당 보장) + rate(비율) 구조로 저트래픽과 고트래픽을 동시에 다룬다. SDK+데몬 또는 ADOT로 데이터를 비동기 전송해 본 요청 지연에 영향을 안 주고, Application Signals로 트레이스에서 SLO까지 자동 추출한다. Trusted Advisor는 다섯 카테고리로 모범 사례를 점검하되 전체 점검·API는 Business+에서 열리고, Health Dashboard는 전역 상태(Service)와 내 계정 영향(Personal)을 구분하며 Health API+EventBridge로 AWS 측 사고에 자동 대응한다. Compute Optimizer는 ML로 right-sizing을 처방하되 메모리 정확도엔 CloudWatch Agent가 필요하다. 네 도구의 한 줄 매핑 — 내 코드는 X-Ray, 환경 권고는 Trusted Advisor, AWS 사고는 Health, 자원 크기는 Compute Optimizer — 이 시험의 뼈대다.
+X-Ray는 Trace ID를 요청에 따라다니게 해 흩어진 로그를 하나의 여정으로 재구성하고, Service Map으로 "관측된 아키텍처"를 그려 병목을 짚는다. 모든 요청을 추적하지 않는 건 비용과 통계 양쪽의 합리이고, reservoir(초당 보장) + rate(비율) 구조로 저트래픽과 고트래픽을 동시에 다룬다. SDK+데몬 또는 ADOT로 데이터를 비동기 전송해 본 요청 지연에 영향을 안 주고, Application Signals로 트레이스에서 SLO까지 자동 추출한다. Trusted Advisor는 여섯 카테고리로 모범 사례를 점검하되 전체 점검·API는 Business Support+ 이상에서 열리고, Health Dashboard는 전역 상태(Service)와 내 계정 영향(Personal)을 구분하며 Health API+EventBridge로 AWS 측 사고에 자동 대응한다. Compute Optimizer는 ML로 right-sizing을 처방하되 메모리 정확도엔 CloudWatch Agent가 필요하다. 네 도구의 한 줄 매핑 — 내 코드는 X-Ray, 환경 권고는 Trusted Advisor, AWS 사고는 Health, 자원 크기는 Compute Optimizer — 이 시험의 뼈대다.
 
 다음 글에서는 한 주 동안 본 관찰성·거버넌스 서비스를 "누가·언제·무엇·왜"의 네 질문으로 통합하고, 실제 시험에 나오는 형태의 시나리오 문제로 그 매핑을 굳힌다.
 
@@ -153,13 +154,13 @@ D) Lambda Active Tracing이 꺼져 있어서이므로 켠다
 **문제 3.** 보안팀이 프로그래밍 방식(API)으로 매일 계정의 "0.0.0.0/0로 열린 포트, MFA 미설정 루트, 공개 S3" 같은 모범 사례 위반을 자동 수집해 대시보드에 올리려 한다. 전제 조건과 도구로 옳은 것은?
 
 A) 무료 Basic Support에서 Trusted Advisor API를 호출한다
-B) Business 또는 Enterprise Support 플랜에서 Trusted Advisor 전체 점검 + API를 사용한다
+B) Business Support+ 이상 플랜에서 Trusted Advisor 전체 점검 + API를 사용한다
 C) Health Dashboard API를 사용한다
 D) Compute Optimizer API를 사용한다
 
 **정답: B**
 
-해설: Trusted Advisor의 다섯 카테고리 전체 점검과 프로그래밍 방식(API) 접근은 Business/Enterprise Support 플랜에서만 열린다. 무료 범위는 보안 핵심 일부와 서비스 한도 점검으로 제한되며 API 자동화에 부적합하다(A 오답). C의 Health Dashboard는 AWS 측 인프라 사고를 보는 도구이지 내 계정의 모범 사례 위반 점검이 아니다. D의 Compute Optimizer는 right-sizing 전용이다. 더 정교하고 지속적인 보안 태세 관리가 필요하면 Security Hub로 확장하는 것이 다음 단계다.
+해설: Trusted Advisor의 여섯 카테고리 전체 점검과 프로그래밍 방식(API) 접근은 Business Support+ 이상 플랜에서만 열린다. 무료 범위는 서비스 한도와 일부 보안·내결함성 점검으로 제한되며 API 자동화에 부적합하다(A 오답). C의 Health Dashboard는 AWS 측 인프라 사고를 보는 도구이지 내 계정의 모범 사례 위반 점검이 아니다. D의 Compute Optimizer는 right-sizing 전용이다. 더 정교하고 지속적인 보안 태세 관리가 필요하면 Security Hub로 확장하는 것이 다음 단계다.
 
 ---
 
@@ -215,4 +216,4 @@ D) Logs Insights 쿼리를 스케줄링한다
 
 ---
 
-해설 보강: 네 도구는 "질문의 종류"로 구분한다. 런타임 인과(왜 느린가)는 X-Ray, 모범 사례 준수는 Trusted Advisor(전체·API는 Business+), AWS 사고의 내 계정 영향은 Health(Personal)+EventBridge, 자원 크기는 Compute Optimizer(메모리엔 Agent)다. X-Ray는 Trace ID 전파·Segment/Subsegment 트리·reservoir+rate 샘플링·Service Map이, 그리고 Application Signals(SLO)·ADOT(표준 계측)가 최신 출제 포인트다.
+해설 보강: 네 도구는 "질문의 종류"로 구분한다. 런타임 인과(왜 느린가)는 X-Ray, 모범 사례 준수는 Trusted Advisor(전체·API는 Business Support+ 이상), AWS 사고의 내 계정 영향은 Health(Personal)+EventBridge, 자원 크기는 Compute Optimizer(메모리엔 Agent)다. X-Ray는 Trace ID 전파·Segment/Subsegment 트리·reservoir+rate 샘플링·Service Map이, 그리고 Application Signals(SLO)·ADOT(표준 계측)가 최신 출제 포인트다.

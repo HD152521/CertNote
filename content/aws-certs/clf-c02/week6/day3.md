@@ -128,7 +128,7 @@ CLF-C02 보기는 대체로 다음 네 가지로 구성된다.
 - [ ] Pricing Calculator와 Cost Explorer의 차이를 "사전 / 사후"로 구분할 수 있다
 - [ ] Budgets가 언제 쓰이는 도구인지 말할 수 있다
 - [ ] Organizations의 통합 결제가 주는 이점을 말할 수 있다
-- [ ] Support 플랜의 큰 갈래(Basic / Developer / Business / Enterprise)를 순서대로 말할 수 있다
+- [ ] Support 플랜의 큰 갈래(Basic / Business Support+ / Enterprise Support / Unified Operations)를 순서대로 말할 수 있다
 
 **인출 연습(retrieval practice)**은 "다시 읽기"보다 기억을 훨씬 오래 붙잡아 둔다. 교재를 한 번 더 읽으면 아는 것 같은 느낌은 강해지지만 실제 시험장에서 꺼내지는 힘은 별로 늘지 않는다. 반대로 책을 덮고 **먼저 떠올린 다음 확인**하면 그 항목은 훨씬 잘 남는다. 시험 직전 며칠은 읽기보다 "덮고 떠올리기"에 시간을 쓰면 된다.
 

@@ -1,14 +1,14 @@
-# Day 4 - DevSecOps Shift Left: Automated Security Gates Built with Code Signing, CodeGuru, and Inspector
+# Day 4 - DevSecOps Shift Left: Automated Security Gates Built with Code Signing and Inspector
 
 The direct cause of the 2019 Capital One breach that leaked 106 million customers' data was an SSRF vulnerability in a WAF, but the real reason it grew into an incident that large is that **nowhere in the build pipeline was there an automated security gate that could catch SSRF**. One line of SAST, one code review step, one IMDS hop-limit check wired into the PR stage would have stopped the incident before it happened. DevSecOps' "Shift Left" is the work of moving those gates from **operations (right) to PR/IDE (left)**.
 
-Today we map those gates onto AWS tooling: the three CodeGuru services, the chain of trust built with AWS Signer, Inspector's automatic CVE scanning, and how all of it weaves together with industry standards like SLSA, SBOM, and OCI into a single pipeline. The exam does not ask for tool names — it asks "at which stage of this scenario should which verification go in?"
+Today we map those gates onto AWS tooling: code analysis tooling (Inspector Code Security, plus where CodeGuru stands today), the chain of trust built with AWS Signer, Inspector's automatic CVE scanning, and how all of it weaves together with industry standards like SLSA, SBOM, and OCI into a single pipeline. The exam does not ask for tool names — it asks "at which stage of this scenario should which verification go in?"
 
 ---
 
 ## 🎯 Learning Objectives
 
-- Clearly understand how CodeGuru Reviewer/Security/Profiler differ in timing and target
+- Understand how Inspector Code Security and CodeGuru Profiler differ in timing and target, and the current status of CodeGuru Reviewer/Security
 - Be able to draw the full flow of signing Lambda, containers, and generic code with AWS Signer
 - Understand how Inspector's EC2/ECR/Lambda scanning integrates with Security Hub
 - Understand how supply chain standards like SLSA, SBOM, and in-toto map onto AWS tools
@@ -33,17 +33,18 @@ Today we map those gates onto AWS tooling: the three CodeGuru services, the chai
 
 ## 📖 Theory
 
-### 1. The Three CodeGuru Services — Differences in Timing and Target
+### 1. Code Analysis Tools — Timing, Target, and Where CodeGuru Stands
 
 | Service | Timing | Analysis Target | Output | Can Block |
 |--------|------|-----------|------|-----------|
-| **CodeGuru Reviewer** | On PR/code change | Java, Python source (static) | PR comments (performance, security, best practices) | ❌ (comments only) |
-| **CodeGuru Security** | On PR/Build | Multi-language security patterns | Findings (CWE/CVSS mapped) | ❌ (needs an external gate) |
+| **Inspector Code Security** | First open of a PR to the default branch, push, periodic | Source (SAST), dependencies (SCA), and IaC in GitHub/GitLab | Findings | ❌ (needs an external gate) |
+| **CodeGuru Reviewer** (no new associations) | On PR/code change | Java, Python source (static) | PR comments (performance, security, best practices) | ❌ (comments only) |
+| **CodeGuru Security** (support ended) | On PR/Build | Multi-language security patterns | Findings (CWE/CVSS mapped) | ❌ (needs an external gate) |
 | **CodeGuru Profiler** | Runtime | Java/Python/Node processes | Flame graphs, cost optimization advice | ❌ (observability) |
 
-> ⚠️ **Service status**: Support for CodeGuru Security ended on November 20, 2025, and since November 7, 2025 CodeGuru Reviewer accepts no new repository associations (existing ones still work). For new pipelines, use Amazon Q Developer code reviews or Amazon Inspector Code Security. The descriptions of the two services below are for running existing associations and for reading questions that still mention them.
+> ⚠️ **Service status**: Support for CodeGuru Security ended on November 20, 2025, and since November 7, 2025 CodeGuru Reviewer accepts no new repository associations (existing ones still work). For new pipelines, use Amazon Inspector Code Security (GitHub and GitLab); for repositories it does not support, such as CodeCommit, run a SAST tool in CodeBuild. Amazon Q Developer code reviews, which AWS also pointed to, are being wound down too: the GitHub app takes no new installations since November 18, 2026 (support ends January 30, 2027), and support for the IDE plugins ends April 30, 2027. The descriptions of the two CodeGuru services below are for running existing associations and for reading questions that still mention them.
 
-**How to connect repositories:**
+**How CodeGuru Reviewer connects repositories (existing associations):**
 - Register CodeCommit / GitHub / GitLab / Bitbucket / S3 repositories through the **Associate** API
 - Automatic analysis when a PR is created, webhook-based
 - Findings are **automatically forwarded to Security Hub** (ASFF format)
@@ -111,11 +112,11 @@ Inspector v2 automatically scans three resource types.
 ```
 Pre-commit (developer local)
    ├─ pre-commit hook (git-secrets, lint)
-   ├─ IDE integration: CodeWhisperer + Amazon Q Developer security review
+   ├─ IDE integration: SAST plugin security review
    └─ block AWS key leaks with git-secrets
 
 Pull Request
-   ├─ CodeGuru Reviewer/Security (automatic comments)
+   ├─ Inspector Code Security (SAST, SCA, IaC scans)
    ├─ SAST: Snyk Code, Checkmarx, SonarQube
    ├─ SCA: npm audit, pip-audit, Snyk Open Source
    ├─ Secret scan: GitHub Secret Scanning + Push Protection
@@ -167,7 +168,7 @@ SLSA (Supply-chain Levels for Software Artifacts) is a four-level model Google c
 
   Layer 1: IDE/Local
     git-secrets (pre-commit hook)
-    IDE plugin (CodeWhisperer security review)
+    IDE plugin (SAST and secret checks)
             ↓
   Layer 2: Push
     GitHub Secret Scanning + Push Protection
@@ -206,8 +207,12 @@ Developer → CodeBuild build → upload zip to S3
                        (zip + signed metadata)
                                 |
                                 v
+                    aws lambda put-function-code-signing-config
+                 (attach the Code Signing Config first)
+                                |
+                                v
                     aws lambda update-function-code
-                          --code-signing-config-arn ...
+                    (deploy the signed S3 object)
                                 |
                                 v
                   Lambda verifies the Signing Profile
@@ -239,12 +244,12 @@ Enforcing image policy on EKS uses the **`ratify` admission webhook** (AWS Signe
 
 > 🔍 **Deep Dive**: Sigstore's keyless signing is a combination of **short-lived X.509 certificates and a transparency log (Rekor)**. When a developer submits a GitHub OIDC token to the Fulcio CA, a 10-minute X.509 certificate is issued; the developer signs with that certificate and records it in the Rekor transparency log. There is no key management, so there is no risk of losing a key, but the downside is depending on Fulcio + Rekor at verification time. AWS Signer keeps the key permanently in KMS, giving a different operating model — **AWS Signer suits enterprise environments with centralized IAM**, while **cosign suits open source projects with distributed trust**.
 
-### CodeGuru Reviewer Cost/Benefit + Limits
+### CodeGuru Reviewer Cost/Benefit + Limits (for existing associations)
 
 - Priced by lines of code (monthly, $30 for 100K LOC + per additional line)
 - Additional LLM insights on Bedrock (2024+)
 - Does not block the build — PR comments only. To enforce, either ① Approval Rule + bot check or ② CodeBuild status check
-- **Limits**: Java/Python only, and new repository associations are closed. For a new setup, use Amazon Q Developer code reviews or Inspector Code Security
+- **Limits**: Java/Python only, and new repository associations are closed. For a new setup, use Inspector Code Security
 
 ### Inspector vs Trivy vs Snyk
 
@@ -253,9 +258,9 @@ Enforcing image policy on EKS uses the **`ratify` admission webhook** (AWS Signe
 | **Inspector** | Native to ECR/EC2/Lambda, automatic Security Hub, 24h rescan | Strongest | Per resource |
 | **Trivy** | Free OSS, multipurpose for IaC/SBOM/images, fast | Run in CodeBuild | Free |
 | **Snyk** | Developer-friendly UX, IDE integration, automatic fix PRs | External SaaS, AWS Marketplace | License |
-| **CodeGuru Security** (support ended 2025-11-20) | LLM-based code analysis, multi-language | Native | Per line |
+| **Inspector Code Security** | SAST, SCA, IaC; PR/push/periodic scans | GitHub and GitLab integration | Inspector pricing |
 
-Combination pattern: Amazon Q Developer code reviews (SAST) at the PR stage + Trivy (images) at the build stage + Inspector on ECR push + GuardDuty at runtime.
+Combination pattern: Inspector Code Security (SAST) at the PR stage + Trivy (images) at the build stage + Inspector on ECR push + GuardDuty at runtime.
 
 ### Related Services Cross-Reference
 
@@ -275,19 +280,18 @@ Shift-Left Security Pipeline (Full)
 
   Developer Laptop
     ├─ git-secrets (pre-commit)
-    ├─ IDE: Amazon Q Developer / CodeWhisperer security
+    ├─ IDE: SAST plugin
     └─ pre-commit framework (lint + sast)
             |
             v
   CodeCommit / GitHub
-    ├─ CodeGuru Reviewer (PR auto-comment)
-    ├─ CodeGuru Security (PR Finding → Security Hub)
+    ├─ Inspector Code Security (PR scan: SAST, SCA, IaC)
     ├─ GitHub Secret Scanning + Push Protection
     └─ Approval Rule Template
             |
             v
   CodeBuild
-    ├─ SAST (CodeGuru Security or Snyk Code)
+    ├─ SAST (Snyk Code / SonarQube)
     ├─ SCA (Snyk Open Source / npm audit / pip-audit)
     ├─ Container build → Trivy → ECR
     ├─ SBOM generation (Syft → CycloneDX)
@@ -318,7 +322,7 @@ Shift-Left Security Pipeline (Full)
 
 ## ⭐ Key Points (High Exam Frequency)
 
-1. ⭐ CodeGuru **Reviewer** (code quality) vs **Security** (security patterns, multi-language) vs **Profiler** (runtime)
+1. ⭐ **Inspector Code Security** (SAST, SCA, IaC on repositories) vs **CodeGuru Profiler** (runtime). CodeGuru Reviewer takes no new associations; CodeGuru Security support has ended
 2. ⭐ Lambda Code Signing blocks only when `UntrustedArtifactOnDeployment=Enforce`
 3. ⭐ Inspector scans EC2/Container/Lambda alike → automatically aggregated into Security Hub
 4. ⭐ "Shift Left" — pull security checks as far forward as the PR stage
@@ -350,16 +354,16 @@ aws signer start-signing-job \
   --profile-name LambdaProd \
   --client-request-token unique-request-id-12345
 
-# 4) Update the Lambda function (linked to the Code Signing Config)
-aws lambda update-function-code \
-  --function-name MyFn \
-  --s3-bucket signed \
-  --s3-key signed/abc123/app.zip
-
-# 5) Attach the Code Signing Config to the Lambda
+# 4) Attach the Code Signing Config to the Lambda first (checked on later code deployments)
 aws lambda put-function-code-signing-config \
   --function-name MyFn \
   --code-signing-config-arn arn:aws:lambda:ap-northeast-2:123456789012:code-signing-config:csc-xxx
+
+# 5) Update the function code with the signed object (key = prefix + signing job ID)
+aws lambda update-function-code \
+  --function-name MyFn \
+  --s3-bucket signed \
+  --s3-key signed/<signing-job-id>.zip
 ```
 
 **When attempting to deploy unsigned code (Enforce mode):**
@@ -396,15 +400,15 @@ artifacts:
 
 ## 📝 Practice Questions
 
-**Question 1.** Which of the following is the most appropriate AWS service for automated code review at the PR stage?
+**Question 1.** A team wants an AWS managed service to automatically check its own source code, dependencies, and IaC for vulnerabilities when a pull request to the default branch is opened in a new GitHub repository. Which setup is most appropriate?
 
 A) CodeGuru Profiler — comment on the PR with runtime flame-graph code hotspots
-B) CodeGuru Reviewer + CodeGuru Security
-C) Inspector — statically scan the PR's code changes for CVEs and dependency vulnerabilities
+B) Integrate Amazon Inspector Code Security with GitHub and apply a scan configuration with a pull request trigger (SAST, SCA, IaC) to the repository
+C) Turn on only Amazon Inspector enhanced scanning for ECR and check the results when the built image is pushed
 D) GuardDuty — receive commit events and analyze malicious code patterns as threat detection
 
 **Answer: B**
-Explanation: Profiler covers runtime performance, Inspector covers dependencies/images/OS, and GuardDuty covers runtime threats. Code analysis at the PR stage is Reviewer (quality) + Security (security). Both register the repository through the same Associate API and analyze automatically on PRs. Note that today CodeGuru Security is no longer supported and Reviewer accepts no new associations, so a real new setup would use Amazon Q Developer code reviews.
+Explanation: Inspector Code Security integrates with GitHub and GitLab repositories and scans source code (SAST), dependencies (SCA), and IaC, and the first opening of a pull request against the default branch can be set as a trigger (later commits to the same pull request are not rescanned automatically). Profiler in A analyzes runtime performance; the ECR scan in C checks image vulnerabilities after build and push, so it does not see source or IaC at PR time; GuardDuty in D is a threat detection service. CodeGuru Security support has ended, and CodeGuru Reviewer accepts no new repository associations.
 
 ---
 
@@ -470,7 +474,7 @@ C) Branch Protection's Required Status Check + CodeBuild pushing a failure statu
 D) Both B and C work
 
 **Answer: D**
-Explanation: CodeGuru itself only leaves comments; it does not block. An external enforcement mechanism is required. B (Approval Rule + a Lambda bot querying findings through the CodeGuru API) and C (Branch Protection + CodeBuild reporting a failure through the GitHub Status API) are both industry-standard patterns. On the exam, "CodeGuru blocks directly" is always a trap.
+Explanation: CodeGuru itself only leaves comments; it does not block. An external enforcement mechanism is required. B (Approval Rule + a Lambda bot querying findings through the CodeGuru API) and C (Branch Protection + CodeBuild reporting a failure through the GitHub Status API) are both industry-standard patterns. On the exam, "CodeGuru blocks directly" is always a trap. Note: CodeGuru Reviewer takes no new repository associations, so this setup applies only to existing ones.
 
 ---
 
@@ -542,15 +546,15 @@ C) Have the security team review every finding by hand and decide case by case w
 D) Turn off PR-stage checks and detect threats only at production runtime (GuardDuty, etc.)
 
 **Answer: B**
-Explanation: **Alert fatigue plus workarounds** is the most common failure pattern of security automation. The answer is not "more gates" but "smarter gates." Risk-based gating means ① classification by CVSS score (block only Critical 9.0+ and High 7.0+) ② minimizing developer burden with automatic fix PRs ③ tracking Medium/Low on a dashboard while allowing the merge. The CodeGuru Security + Snyk + Dependabot combination is standard. A and D are security regressions, and C denies the very point of automation.
+Explanation: **Alert fatigue plus workarounds** is the most common failure pattern of security automation. The answer is not "more gates" but "smarter gates." Risk-based gating means ① classification by CVSS score (block only Critical 9.0+ and High 7.0+) ② minimizing developer burden with automatic fix PRs ③ tracking Medium/Low on a dashboard while allowing the merge. You can build this with Inspector Code Security or Snyk, combined with Dependabot. A and D are security regressions, and C denies the very point of automation.
 
-> 🎯 **Scenario**: A fintech configured every finding to block PRs, and developers responded by creating a separate branch strategy "for bypassing the security gates." The post-mortem found ① 80% of alerts were false positives ② there was no prioritization, so critical and low carried the same weight ③ developers did not know how to fix the issues. The fix was to switch to CodeGuru Security's CVSS-based automatic classification + Snyk's auto-PRs + a risk-based policy that blocks only Critical. The PR pass rate improved from 12% to 89%, and the average time to resolve a finding from 14 days to 1.2 days.
+> 🎯 **Scenario**: A fintech configured every finding to block PRs, and developers responded by creating a separate branch strategy "for bypassing the security gates." The post-mortem found ① 80% of alerts were false positives ② there was no prioritization, so critical and low carried the same weight ③ developers did not know how to fix the issues. The fix was to switch to severity-based automatic classification in the SAST tool + Snyk's auto-PRs + a risk-based policy that blocks only Critical. The PR pass rate improved from 12% to 89%, and the average time to resolve a finding from 14 days to 1.2 days.
 
 ---
 
 ## 📌 Today's Summary
 
-1. **The three CodeGuru services**: Reviewer (quality) + Security (multi-language security) + Profiler (runtime cost/performance) — different timing, different targets
+1. **Code analysis**: Inspector Code Security (SAST, SCA, IaC on repositories) + CodeGuru Profiler (runtime). CodeGuru Reviewer takes no new associations; Security support has ended
 2. **AWS Signer**: signs Lambda, containers, and generic code. Lambda actually blocks only when `UntrustedArtifactOnDeployment=Enforce`
 3. **Inspector v2**: automatic scanning of ECR/EC2/Lambda + 24h rescan, automatically aggregated into Security Hub
 4. **Shift Left**: IDE → PR → Build → Deploy → Runtime, move checks as far left as possible

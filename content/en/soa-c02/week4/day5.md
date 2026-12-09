@@ -97,7 +97,7 @@ The Configuration change trigger evaluates the Rule right after AWS Config consu
 | Framework concept | Conformance Pack (similar) | Central (HIPAA, PCI-DSS, SOC 2, etc.) | None |
 | Auditor support | None | Auditor account invitation and review workflow | None |
 | Automatic remediation | Auto Remediation yes | None (reports only) | None |
-| Cost | CI + Rule billed separately | Billed per Assessment | Included in Business/Enterprise Support |
+| Cost | CI + Rule billed separately | Billed per Assessment | Included in Business Support+ and higher (full checks) |
 
 The "Continuous Compliance" concept that Audit Manager automates has its theoretical basis in NIST SP 800-137 "Information Security Continuous Monitoring." The key is the shift from an annual snapshot audit to continuous evidence collection. PCI-DSS v4.0 (released in 2022) changed in the direction of explicitly recommending continuous monitoring, and running Audit Manager Assessments continuously is the standard implementation that meets this requirement.
 

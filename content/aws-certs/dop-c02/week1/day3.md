@@ -32,7 +32,7 @@ PLAN     →  CODE      →  BUILD     →  TEST      →  RELEASE     →  DEPL
  |           |             |             |              |               |               |
 Issues      CodeCommit    CodeBuild    CodeBuild      CodePipeline    CodeDeploy      CloudWatch
 JIRA/       GitHub        GitHub       Inspector      CodeArtifact    ECS deploy      X-Ray
-Linear      GitLab        Actions      CodeGuru       (versioning)    Lambda alias    Systems Manager
+Linear      GitLab        Actions      Device Farm    (versioning)    Lambda alias    Systems Manager
             S3 (artifact) Docker       SAST/DAST                      EB/AppRunner    DevOps Guru
                           ECR build                                                   Incident Manager
 ```
@@ -45,7 +45,7 @@ Linear      GitLab        Actions      CodeGuru       (versioning)    Lambda ali
 AWS는 자체 issue tracker가 없다. JIRA, Linear, Asana 같은 외부 도구를 쓰되, EventBridge로 통합. CodeCatalyst는 자체 issue tracker를 가지고 있어 통합 플랫폼 모델에 가깝다.
 
 ### Code (소스 관리)
-- **CodeCommit**: Git 호환 관리형 저장소 (다만 2024부터 신규 가입 제한, GitHub 통합으로 무게중심 이동)
+- **CodeCommit**: Git 호환 관리형 저장소 (2024년 7월 신규 고객을 받지 않았다가 2025년 11월 다시 열었다)
 - **GitHub Actions ↔ AWS OIDC**: 가장 흔한 현대적 패턴. IAM Identity Provider로 GitHub OIDC token을 받아 AssumeRole, 정적 키 불필요.
 - **GitLab + AWS**: 비슷한 OIDC 패턴 지원
 
@@ -57,7 +57,7 @@ AWS는 자체 issue tracker가 없다. JIRA, Linear, Asana 같은 외부 도구�
 
 ### Test
 - CodeBuild 안에 통합 (별도 서비스 X)
-- **CodeGuru Reviewer**: 자동 코드 리뷰 (Java/Python 정적 분석)
+- **CodeGuru Reviewer**: 자동 코드 리뷰 (Java/Python 정적 분석). 2025년 11월 7일부터 새 저장소 연결 불가, 신규 구성은 Inspector Code Security
 - **CodeGuru Profiler**: 런타임 성능 프로파일링
 - **Inspector v2**: 컨테이너/EC2/Lambda 취약점 자동 스캔
 - **AWS Device Farm**: 모바일 앱 자동 테스트

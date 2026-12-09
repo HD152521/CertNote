@@ -315,7 +315,8 @@ B) CloudTrail **data events** (S3 object level) must be explicitly enabled — m
 C) Turning on GuardDuty records it automatically  
 D) The CloudWatch Logs agent must be installed  
 
-**Answer: B**
+**Answer: B**  
+Explanation: CloudTrail management events record the control plane (configuration changes and API calls on resources), but not data-plane access such as object-level GetObject/PutObject on S3. To trace access per object, you must explicitly enable data events, which are billed separately. Flow Logs show only IP flows and cannot identify objects, GuardDuty is a detection service rather than the source of an audit trail, and the CloudWatch agent is for what happens inside the OS.
 
 ---
 
@@ -326,7 +327,8 @@ B) Amazon Macie
 C) Amazon Detective  
 D) AWS Config  
 
-**Answer: C**
+**Answer: C**  
+Explanation: Detective pivots from a GuardDuty finding and uses a behavior graph to visualize the related IPs, API calls, and account relationships, and is specialized for investigating root cause and the scope of a compromise. Inspector scans for vulnerabilities (CVEs), Macie classifies sensitive data in S3, and Config tracks configuration compliance and change history, so none of them fits the goal of investigating scope.
 
 ---
 
@@ -337,7 +339,8 @@ B) Config rule + automatic remediation (SSM Automation) to immediately apply Pub
 C) Remove all users' S3 permissions with IAM policies  
 D) Register the bucket with GuardDuty  
 
-**Answer: B**
+**Answer: B**  
+Explanation: To remediate immediately without human intervention, the answer is an event-driven pattern: attach SSM Automation automatic remediation to the Config rule (or route the noncompliance event to Lambda with EventBridge) to apply PublicAccessBlock, and notify through SNS. Reviewing a score is not automatic, removing all permissions is excessive, and GuardDuty does not work by registering buckets.
 
 ---
 
@@ -348,7 +351,8 @@ B) Replace the security group with a forensic isolation security group that has 
 C) Change the security group to allow everything to observe the traffic  
 D) Delete only the instance IAM role  
 
-**Answer: B**
+**Answer: B**  
+Explanation: The standard incident response move is isolation, not termination. Swapping to an isolation security group with no rules prevents further damage while preserving volatile evidence such as memory, detaching from Auto Scaling keeps the group from acting on the instance, and EBS snapshots capture disk evidence. Note that changing security groups does not cut connections that are already tracked, so use a network ACL as well if those must be dropped immediately. Terminating destroys evidence, allowing everything increases the damage, and deleting only the role is not network isolation.
 
 ---
 
@@ -359,7 +363,8 @@ B) Inspector — assessment of vulnerabilities (CVEs) and network exposure for E
 C) Macie — automatic classification and discovery of PII and sensitive data in S3  
 D) Security Hub — investigating the root cause of GuardDuty findings with a graph  
 
-**Answer: D**
+**Answer: D**  
+Explanation: Investigating root cause with a behavior graph is the role of Detective. Security Hub is an aggregation service that normalizes and gathers findings from multiple sources (ASFF) and scores them against security standards such as CIS, FSBP, and PCI DSS (these posture features are now named Security Hub CSPM). The other pairings (GuardDuty for threat detection, Inspector for vulnerabilities, Macie for data sensitivity in S3) are all correct.
 
 ---
 
@@ -370,6 +375,7 @@ B) Aggregate into a single central S3 bucket with an Organization trail + log fi
 C) Store only in CloudWatch Logs and delete after 30 days  
 D) Upload logs directly to GuardDuty  
 
-**Answer: B**
+**Answer: B**  
+Explanation: An organization trail automatically aggregates the events of all member accounts into a central S3 bucket, the SHA-256 digests of log file validation detect tampering, and SSE-KMS encryption together with S3 Object Lock (WORM)/MFA Delete protects against deletion and modification. Keeping logs locally in each account is weak on centralization and integrity, short retention in CloudWatch is not durable evidence, and GuardDuty only consumes logs internally and is not an upload target.
 
 ---

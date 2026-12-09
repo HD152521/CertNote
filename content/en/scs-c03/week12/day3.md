@@ -322,7 +322,8 @@ B) A CMK in a CloudHSM-backed KMS custom key store + S3 SSE-KMS + auditing KMS A
 C) Use only SSE-C (customer-provided keys)  
 D) AWS managed key + automatic rotation  
 
-**Answer: B**
+**Answer: B**  
+Explanation: To solely own key material in a dedicated, single-tenant FIPS 140-2 Level 3 HSM, use a KMS custom key store backed by CloudHSM, apply SSE-KMS to S3 with that KMS key, and audit Decrypt/GenerateDataKey calls with CloudTrail. With SSE-S3, AWS manages the keys, so you do not own them. SSE-C is weak for controlling key delivery and auditing key use, and an AWS managed key does not meet the key policy control or dedicated HSM requirements.
 
 ---
 
@@ -333,7 +334,8 @@ B) Envelope encryption — KMS encrypts the data key (DEK) with the master key, 
 C) Client-side hashing — ensuring integrity  
 D) TLS tunneling — transport protection  
 
-**Answer: B**
+**Answer: B**  
+Explanation: KMS uses envelope encryption. GenerateDataKey returns a plaintext DEK and an encrypted DEK; the data is encrypted outside KMS with the plaintext DEK, and the encrypted DEK is stored with it. The KMS key never leaves KMS unencrypted, so you keep control of the key without sending large volumes of data to KMS. The other options have nothing to do with how KMS encrypts data.
 
 ---
 
@@ -344,7 +346,8 @@ B) Deny `cloudtrail:StopLogging` and `cloudtrail:DeleteTrail` with an SCP so it 
 C) Manually attach policies to each IAM user  
 D) Monitor with GuardDuty  
 
-**Answer: B**
+**Answer: B**  
+Explanation: A preventive control that makes the action impossible is an SCP that denies those APIs at the organization or OU level. Config rules and GuardDuty only detect after the fact, and attaching IAM policies by hand leads to gaps and drift across many accounts. An explicit Deny in an SCP overrides any IAM Allow and is enforced consistently in member accounts. Note that SCPs do not restrict the management account.
 
 ---
 
@@ -355,7 +358,8 @@ B) Add a condition to the bucket policy that Denies when `aws:SecureTransport` i
 C) Block port 80 with a NACL  
 D) Turning on only SSE-KMS automatically enforces TLS  
 
-**Answer: B**
+**Answer: B**  
+Explanation: The standard way to enforce encryption in transit (TLS) is a bucket policy that denies requests where the `aws:SecureTransport` condition is false. Making the bucket public does the opposite, a network ACL only filters traffic of your own VPC subnets and cannot control how other clients reach S3, and SSE-KMS is encryption at rest, which is separate from protection in transit.
 
 ---
 
@@ -366,17 +370,19 @@ B) AWS Control Tower — automatically apply controls to new accounts with a lan
 C) Use only CloudFormation StackSets  
 D) Use only IAM Identity Center  
 
-**Answer: B**
+**Answer: B**  
+Explanation: Control Tower provides a multi-account landing zone, preventive and detective controls (guardrails), and Account Factory, so standard controls are applied to new accounts automatically. Manual configuration causes drift and omissions, StackSets is a deployment tool rather than a guardrail framework, and IAM Identity Center handles access management and does not replace a governance landing zone.
 
 ---
 
 **Question 6.** You mistakenly requested deletion of a KMS CMK and then realized that data encrypted with that key still remains. What is the correct action to prevent data loss?
 
 A) Immediately create a new key and replace it with the same ID  
-B) Key deletion has a 7 to 30 day waiting period, so cancel the deletion within that period or revert it to disabled  
+B) Key deletion has a 7 to 30 day waiting period, so cancel the deletion within that period and re-enable the key  
 C) Give up, since the data cannot be recovered  
 D) Modify the IAM policy  
 
-**Answer: B**
+**Answer: B**  
+Explanation: KMS key deletion is not immediate: there is a waiting period of 7 to 30 days, during which you can cancel it. While deletion is pending the key cannot be used, and after cancellation it is in the Disabled state, so you must enable it again. You cannot create a new key with the same key ID, there is no need to give up during the waiting period, and editing IAM policies does not affect the deletion schedule. The waiting period is the safeguard against mistakes.
 
 ---

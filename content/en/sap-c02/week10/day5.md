@@ -105,7 +105,7 @@ When OpenAI trained GPT-3 (2020) and GPT-4, it ran thousands of GPUs for weeks t
 | PII in data stored in S3 | **Macie** |
 | Natural-language internal search | Kendra |
 | Recommendations | Personalize / Fraud | Fraud Detector |
-| Operational anomaly detection | DevOps Guru / Code | CodeGuru |
+| Operational anomaly detection | DevOps Guru / Code profiling | CodeGuru Profiler |
 
 In PII detection, **Macie vs. Comprehend** is an easily confused trap. Both find PII, but their targets differ - **Macie** scans "data **stored** in S3 buckets" to discover and classify the location of sensitive information (for data governance and compliance). **Comprehend**'s DetectPiiEntities detects and masks PII in real time in "**arbitrary text** in flight" (for pipeline processing). If it is "understand the PII status of data accumulated in S3," Macie; if it is "mask PII in extracted/input text," Comprehend. PII in LLM responses, meanwhile, is yet another answer - **Guardrails**. Even for the same "PII," where the data lives decides the answer.
 

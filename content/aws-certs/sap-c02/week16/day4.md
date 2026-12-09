@@ -95,7 +95,7 @@ SRE 원칙: 반복적·수작업·확장성 없는 운영 작업(**Toil**)을 �
 | Cost Explorer / CUR | 비용 시각화·예측 / 상세 청구 → S3 |
 | Budgets / Budgets Action | 예산 알림 / 초과 시 자동 액션(IAM 거부 등) |
 | Cost Anomaly Detection | ML 기반 비정상 비용 탐지 |
-| Trusted Advisor | 5영역 체크(Cost·Perf·Security·Fault Tol·Limits) |
+| Trusted Advisor | 6영역 체크(Cost·Perf·Security·Fault Tol·Limits·OpEx) |
 
 **FinOps**(Financial Operations)는 2019년 FinOps Foundation이 정립한 클라우드 비용 운영 문화로, "엔지니어가 비용 의식을 갖고 의사결정"이 핵심이다. 3단계 사이클 — **Inform**(가시성: Cost Explorer·CUR·태깅) → **Optimize**(최적화: right-size·SP/Spot·Compute Optimizer) → **Operate**(운영: 예산·이상 탐지 자동화). SP(Savings Plans) 수학의 핵심: Compute SP는 EC2·Fargate·Lambda를 가로질러 시간당 약정($/h)으로 최대 ~66% 할인하되 인스턴스 패밀리·리전 변경에 유연하고, EC2 Instance SP는 더 싸지만 패밀리 고정이다. "Lambda·Fargate·EC2 통합 할인 + 유연성"은 Compute SP가 정답이다.
 

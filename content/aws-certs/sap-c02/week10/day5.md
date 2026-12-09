@@ -105,7 +105,7 @@ OpenAI가 GPT-3(2020)·GPT-4를 학습할 때 수천 장의 GPU를 수 주~수 �
 | S3 저장 데이터 PII | **Macie** |
 | 자연어 사내 검색 | Kendra |
 | 추천 | Personalize / 사기 | Fraud Detector |
-| 운영 이상 탐지 | DevOps Guru / 코드 | CodeGuru |
+| 운영 이상 탐지 | DevOps Guru / 코드 프로파일링 | CodeGuru Profiler |
 
 PII 탐지에서 **Macie vs Comprehend**가 헷갈리기 쉬운 함정이다. 둘 다 PII를 찾지만 대상이 다르다 — **Macie**는 "S3 버킷에 **저장된** 데이터"를 스캔해 민감정보 위치를 발견·분류한다(데이터 거버넌스·규정 준수용). **Comprehend**의 DetectPiiEntities는 "흐르는 **임의 텍스트**"에서 실시간으로 PII를 탐지·마스킹한다(파이프라인 처리용). "S3에 쌓인 데이터의 PII 현황 파악"이면 Macie, "추출/입력 텍스트에서 PII 마스킹"이면 Comprehend. 한편 LLM 응답의 PII는 또 다른 답 — **Guardrails**다. 같은 "PII"라도 데이터가 어디 있느냐가 답을 가른다.
 

@@ -24,7 +24,7 @@
 
 이 통합 트렌드는 분산 시스템의 "sidecar proliferation" 문제와 정확히 같은 맥락이다. Service Mesh 초기에는 Envoy + Istio + Prometheus + Jaeger + ... 사이드카가 너무 많아 운영 부담이 폭증했다. 그 답이 eBPF 기반 통합 데이터 플레인(Cilium, Pixie)이다. AWS도 같은 답을 SSM Agent로 냈다 — 하나의 에이전트로 명령 실행·상태 관리·패치·세션 접속·인벤토리·취약점 보고를 모두 처리한다.
 
-SSM State Manager는 OpsWorks Stacks의 "Chef Solo 주기 실행" 모델과 정확히 같은 일을 한다. SSM Document(JSON/YAML)를 "association"이라는 형태로 EC2 group에 연결하면, SSM이 cron 주기(예: 30분)마다 그 인스턴스에서 document를 실행해 desired state를 유지한다. Document 안에는 `aws:runShellScript`, `aws:applyAnsiblePlaybooks`, `aws:applyChefRecipes` 액션이 모두 있어 **기존 Chef cookbook도 SSM Document 안에서 그대로 실행 가능**하다. OpsWorks → SSM 마이그레이션이 점진적일 수 있는 이유.
+SSM State Manager는 OpsWorks Stacks의 "Chef Solo 주기 실행" 모델과 정확히 같은 일을 한다. SSM Document(JSON/YAML)를 "association"이라는 형태로 EC2 group에 연결하면, SSM이 cron 주기(예: 30분)마다 그 인스턴스에서 document를 실행해 desired state를 유지한다. AWS가 `AWS-RunShellScript`, `AWS-ApplyAnsiblePlaybooks`, `AWS-ApplyChefRecipes` 문서를 제공하므로 **기존 Chef cookbook도 SSM Document 안에서 그대로 실행 가능**하다. OpsWorks → SSM 마이그레이션이 점진적일 수 있는 이유.
 
 ## OpsWorks Stacks EOL이 시사하는 것
 
@@ -234,12 +234,12 @@ Proton의 모델은 Spotify의 Backstage가 만든 "Internal Developer Platform(
 **문제 1.** 회사가 OpsWorks Stacks로 수년간 Chef 기반 운영해왔는데 AWS가 2024년 5월 26일 EOL을 공지했다. AWS 권장 마이그레이션 경로는?
 
 A) 계속 OpsWorks 사용
-B) AWS Systems Manager로 마이그레이션 (Run Command 일회성 명령, State Manager 지속 상태 관리, Patch Manager 패치, 필요 시 SSM Document 안에서 `aws:applyChefRecipes` 액션으로 기존 cookbook 재사용)
+B) AWS Systems Manager로 마이그레이션 (Run Command 일회성 명령, State Manager 지속 상태 관리, Patch Manager 패치, 필요 시 `AWS-ApplyChefRecipes` SSM 문서로 기존 cookbook 재사용)
 C) Elastic Beanstalk으로 이전
 D) ECS로 컨테이너화만
 
 **정답: B**
-해설: AWS 공식 마이그레이션 가이드. SSM은 OpsWorks Stacks의 모든 기능(주기적 desired state 적용, 패치, 명령 실행)을 대체하면서 추가 인프라(Chef Server 노드) 없이 SSM Agent 하나로 동작. 함정 — 기존 Chef cookbook 자산을 즉시 버릴 필요는 없음. SSM Document의 `aws:applyChefRecipes` 액션으로 기존 recipe를 그대로 실행하면서 점진적으로 SSM 네이티브로 전환 가능. 장기적으로는 Image Builder 기반 immutable infrastructure가 더 권장됨.
+해설: AWS 공식 마이그레이션 가이드. SSM은 OpsWorks Stacks의 모든 기능(주기적 desired state 적용, 패치, 명령 실행)을 대체하면서 추가 인프라(Chef Server 노드) 없이 SSM Agent 하나로 동작. 함정 — 기존 Chef cookbook 자산을 즉시 버릴 필요는 없음. `AWS-ApplyChefRecipes` SSM 문서로 기존 recipe를 그대로 실행하면서 점진적으로 SSM 네이티브로 전환 가능. 장기적으로는 Image Builder 기반 immutable infrastructure가 더 권장됨.
 
 ---
 
@@ -263,7 +263,7 @@ C) Launch Template(LT)로 마이그레이션 → LT는 버전 관리 가능 + SS
 D) ASG 자체를 새로 만들어 모든 인스턴스를 처음부터 재생성
 
 **정답: C**
-해설: LC는 수정 불가(immutable in name only — 수정하려면 새로 만들어 교체)이고 신규 기능 미지원이며 2022년 12월 이후 콘솔에서 신규 생성도 막혔다. LT는 버전 관리, SSM Parameter 참조(`{{resolve:ssm:...}}`), Mixed Instances, IMDS v2 강제 등 모든 신기능 지원. 빈번한 AMI 업데이트가 예상되면 LT의 버전 관리가 결정적 가치를 제공. 마이그레이션 후 Instance Refresh로 점진 교체 + CheckpointPercentages로 안전한 롤아웃.
+해설: LC는 수정 불가(바꾸려면 새로 만들어 교체)이고 신규 기능을 지원하지 않는다. 2023년 1월부터 새 인스턴스 타입이 지원되지 않으며, 2024년 10월 1일 이후 생성된 계정은 LC를 아예 만들 수 없다. LT는 버전 관리, SSM Parameter 참조(`resolve:ssm:...`), Mixed Instances, IMDS v2 강제 등 모든 신기능 지원. 빈번한 AMI 업데이트가 예상되면 LT의 버전 관리가 결정적 가치를 제공. 마이그레이션 후 Instance Refresh로 점진 교체 + CheckpointPercentages로 안전한 롤아웃.
 
 ---
 
@@ -275,7 +275,7 @@ C) CloudWatch Alarm만
 D) IMDS polling만으로 충분
 
 **정답: B**
-해설: 표준 패턴은 EventBridge + Lambda 조합 또는 ASG Lifecycle Hook이다. EventBridge는 2분 알림을 약 10초 지연 후 전달하므로 대부분 케이스에서 충분. 시간이 critical하면 인스턴스 내부에서 IMDS `/latest/meta-data/spot/instance-action` polling으로 더 빠르게 감지 가능. ASG와 Mixed Instances를 같이 쓰면 Lifecycle Hook이 더 일관된 처리를 제공. 함정 — Cron job 5초 polling은 IMDS rate limit 위험과 비용 낭비.
+해설: 표준 패턴은 EventBridge + Lambda 조합 또는 ASG Lifecycle Hook이다. EventBridge는 중단 2분 전 경고를 받는다(best effort). 인스턴스 내부에서 IMDS `/latest/meta-data/spot/instance-action`을 polling해 직접 감지할 수도 있고 AWS는 5초 간격 확인을 권장하지만, 감지만으로는 deregister·로그 백업이 되지 않는다. ASG를 쓰면 Lifecycle Hook이 더 일관된 처리를 제공하되, Spot의 2분 통지 시간을 늘려주지는 못한다.
 
 ---
 
@@ -287,7 +287,7 @@ C) Elastic Beanstalk — 단일 앱 PaaS, IDP 아님
 D) OpsWorks — Chef 매니지드, 현대 IDP 아님
 
 **정답: B**
-해설: Proton의 정확한 사용 사례는 Internal Developer Platform(IDP)이다. Platform 팀이 Environment Template과 Service Template을 작성하면 개발자는 Service를 인스턴스화만 하면 끝이다. CodePipeline 통합이 핵심 차별점 — Service Catalog는 인프라 프로비저닝만, CI/CD는 별도 구성 필요. Spotify Backstage의 AWS 네이티브 버전이라고 이해하면 된다. 2020년 출시.
+해설: Proton의 정확한 사용 사례는 Internal Developer Platform(IDP)이다. Platform 팀이 Environment Template과 Service Template을 작성하면 개발자는 Service를 인스턴스화만 하면 끝이다. CodePipeline 통합이 핵심 차별점 — Service Catalog는 인프라 프로비저닝만, CI/CD는 별도 구성 필요. Spotify Backstage의 AWS 네이티브 버전이라고 이해하면 된다. 2020년 출시. 단, AWS는 2026년 10월 7일부로 Proton 지원을 종료했으므로 신규 구축은 CloudFormation Git sync, CodePipeline·CodeBuild, Backstage 기반 개발자 포털 등을 검토해야 한다.
 
 ---
 

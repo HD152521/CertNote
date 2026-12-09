@@ -54,7 +54,7 @@ This collects every pair of easily confused concepts from this week's study. For
 
 These are the subtle pitfalls you must distinguish on the exam. Each one could be a standalone question.
 
-1. **CodeCommit has not accepted new sign-ups since July 2024** - but existing customers keep using it, and it is still tested on the exam.
+1. **CodeCommit stopped new sign-ups in July 2024 and resumed them in November 2025** - it is still tested on the exam.
 2. **HTTPS Git Credentials are separate from the IAM console sign-in password** - they must be issued separately.
 3. **The Credential Helper generates a new password with SigV4 on every git operation** - automatic authentication with the EC2 instance profile.
 4. **CodeBuild uses a fresh container for every build** - startup 10-30s, and the LOCAL cache works only when the host is reused.

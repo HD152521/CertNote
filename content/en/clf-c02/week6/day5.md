@@ -126,7 +126,7 @@ Close the book and try answering the questions below first. If you get stuck on 
 - When do you use On-Demand / commitment-based / Spot? → Unpredictable or short-term / steady use over a long period / when you can tolerate interruption
 - What are Pricing Calculator / Cost Explorer / Budgets? → Future estimates / past analysis / current alerts
 - What is the benefit of consolidated billing? → Combines the bills of multiple accounts into one and aggregates usage
-- What are the branches of Support plans? → Basic / Developer / Business / Enterprise
+- What are the branches of Support plans? → Basic / Business Support+ / Enterprise Support / Unified Operations
 
 ## Final Check Checklist (Concepts)
 
@@ -142,7 +142,7 @@ Close the book and try answering the questions below first. If you get stuck on 
 - [ ] Networking: VPC / Route 53 / CloudFront / Direct Connect
 - [ ] Pricing models: On-Demand / Reserved / Savings Plans / Spot
 - [ ] Cost tools: Pricing Calculator / Cost Explorer / Budgets
-- [ ] Support plan differences (Business = 24/7, Enterprise = TAM)
+- [ ] Support plan differences (Business Support+ = 24/7, Enterprise Support = TAM)
 - [ ] Scalability vs. elasticity, and high availability vs. fault tolerance vs. disaster recovery
 - [ ] The relationship between Organizations, consolidated billing, and SCPs
 - [ ] The distinction between GuardDuty (behavior) / Inspector (vulnerabilities) / Macie (sensitive data)
@@ -303,11 +303,11 @@ Explanation: Handling easy questions quickly to bank time and flagging hard ones
 **Question 5.** Which AWS Support plan is the first to offer 24/7 (around-the-clock) technical support?
 
 A) Basic  
-B) Developer  
-C) Business  
+B) Enterprise Support  
+C) Business Support+  
 D) Offered in all plans  
 
 **Answer: C**  
-Explanation: 24/7 phone·chat technical support is offered starting with the Business plan. Basic is free basic support, Developer is limited to email during business hours, and not all plans provide 24/7 support.
+Explanation: 24/7 phone·chat technical support is offered starting with Business Support+. Basic is free support centered on account and billing questions, Enterprise Support offers 24/7 but is not the first tier to do so, and not all plans provide 24/7 technical support.
 
 ---

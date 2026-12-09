@@ -185,5 +185,5 @@ Explanation: Analyzing a long video takes several minutes to tens of minutes, so
 3. **Textract 4 types** — DetectText (OCR) / AnalyzeDocument (tables/forms) / AnalyzeExpense (receipts) / AnalyzeID (IDs)
 4. **Macie vs Comprehend PII** — S3 stored data=Macie, arbitrary text=Comprehend (decision keyword: S3)
 5. **Kendra vs OpenSearch** — Semantic (NL) + permissions=Kendra, keyword + logs=OpenSearch
-6. **DevOps Guru** = ops anomaly detect + root cause, **CodeGuru** = code review + profile
+6. **DevOps Guru** = ops anomaly detect + root cause, **CodeGuru** = code review + profile (Reviewer takes no new repository associations; Profiler is what you can still newly adopt)
 7. **Sync vs Async** — Small/fast=sync, large/long (video/big PDF)=async + SNS alert

@@ -64,7 +64,7 @@ Shift left comes from the rule of thumb in software quality engineering that "th
 
 ## Trusted Advisor - A System That Automatically Grades Best Practices
 
-If Access Analyzer is formal verification of permissions, Trusted Advisor is an automatic best practice grader for the account as a whole. It turns the best practices AWS has accumulated from the operations of countless customers into rules, scans the account, and reports violations in five categories - Cost Optimization, Performance, Security, Fault Tolerance, Service Limits.
+If Access Analyzer is formal verification of permissions, Trusted Advisor is an automatic best practice grader for the account as a whole. It turns the best practices AWS has accumulated from the operations of countless customers into rules, scans the account, and reports violations in six categories - Cost Optimization, Performance, Security, Fault Tolerance, Service Limits, Operational Excellence.
 
 | Category | Check examples | Operational meaning |
 |----------|-----------|-----------|
@@ -76,7 +76,7 @@ If Access Analyzer is formal verification of permissions, Trusted Advisor is an 
 
 The Service Limits check is especially useful operationally. Many AWS resources have per-account, per-Region limits (number of EC2 instances, number of EIPs, number of VPCs, and so on), and when you hit a limit, creating new resources fails - a classic incident is that a traffic surge makes Auto Scaling try to launch more instances but it is blocked by the limit and scaling stops. Trusted Advisor warns in advance when 80% of a limit is reached, so that you can submit a limit increase request before an incident.
 
-The key constraint is that **the scope of access differs by Support plan**. The Basic/Developer plans can see only 7 core security checks and service limits, and the full set of 100+ checks opens only on the Business ($100/month) or Enterprise plan. On the exam, the answer to "to use the full Trusted Advisor checks?" is always "Business or higher Support."
+The key constraint is that **the scope of access differs by Support plan**. The Basic plan can see only the service-limit checks and selected security and fault tolerance checks, and the full set of 500+ checks opens only on Business Support+ (from $29/month) or higher plans. On the exam, the answer to "to use the full Trusted Advisor checks?" is always "Business Support+ or higher." (The old Developer, Business, and Enterprise On-Ramp plans are discontinued on 2027-01-01.)
 
 Trusted Advisor goes beyond a tool you look at in the console, offering an API (`describe-trusted-advisor-checks`, `describe-trusted-advisor-check-result`) and EventBridge integration. When a check result changes (for example, when a new public S3 bucket appears), it publishes an EventBridge event that can trigger an SNS notification or a Lambda automatic response. You can also recheck immediately with `refresh-trusted-advisor-check`. However, Trusted Advisor only gives "recommendations" and does not fix things automatically - automatic remediation is implemented with AWS Config remediation actions or a separate Lambda. Trusted Advisor is a diagnostic tool that tells you "what is wrong," not a treatment tool.
 
@@ -104,7 +104,7 @@ In addition, the **AWS Health Dashboard** is of a completely different nature - 
 
 The tools in this article all automate "questions that human eyes cannot answer reliably." Access Analyzer decides the external exposure of permissions with formal proof (automated reasoning) rather than pattern matching, eliminating false negatives in principle; Unused Access and Policy Generation make the 50-year-old principle of least privilege practicable with actual usage data; Policy Validation blocks risk at authoring time through shift left; and Trusted Advisor grades the whole account with AWS's accumulated best practices.
 
-The five things for an operator to remember are these. ① Access Analyzer External detects only access outside the Zone of Trust (account or Organization), by formal proof. ② Unused Access Analyzer finds unused permissions, roles, and keys based on CloudTrail to strengthen least privilege. ③ Policy Generation back-computes a least-privilege policy from 90 days of CloudTrail activity, but watch for omission of rarely run jobs. ④ The 5 Trusted Advisor categories (Cost/Performance/Security/Fault Tolerance/Service Limits), with the full set requiring Business+ Support. ⑤ Distinguish Artifact (evidence of AWS compliance) vs Audit Manager (evidence of customer compliance), and Health Dashboard (AWS-side issues).
+The five things for an operator to remember are these. ① Access Analyzer External detects only access outside the Zone of Trust (account or Organization), by formal proof. ② Unused Access Analyzer finds unused permissions, roles, and keys based on CloudTrail to strengthen least privilege. ③ Policy Generation back-computes a least-privilege policy from 90 days of CloudTrail activity, but watch for omission of rarely run jobs. ④ The 6 Trusted Advisor categories (Cost/Performance/Security/Fault Tolerance/Service Limits/Operational Excellence), with the full set requiring Business Support+ or higher. ⑤ Distinguish Artifact (evidence of AWS compliance) vs Audit Manager (evidence of customer compliance), and Health Dashboard (AWS-side issues).
 
 In the next article we move beyond static configuration checks to **real-time threats**. We look at four tools that detect whether someone is actually attacking (GuardDuty), whether the system has known vulnerabilities (Inspector), and whether sensitive information is exposed in data (Macie), and that consolidate all these findings in one place (Security Hub).
 
@@ -164,16 +164,16 @@ Explanation: Custom Policy Checks put the company's own guardrails (forbidding s
 
 ---
 
-**Question 5.** What is needed to access the full 100+ checks of Trusted Advisor?
+**Question 5.** What is needed to access the full 500+ checks of Trusted Advisor?
 
 A) The free Basic plan is enough
-B) A Business or Enterprise Support plan (Basic/Developer get only 7 core security checks + service limits)
+B) A Business Support+ or higher plan (Basic gets only service limits + selected security and fault tolerance checks)
 C) Sign up for the Free Tier
 D) Enable GuardDuty
 
 **Answer: B**
 
-Explanation: The scope of Trusted Advisor access differs by Support plan. The Basic/Developer plans can see only 7 core security checks and service limits, and the full set of 100+ checks, including Cost Optimization, Performance, and Fault Tolerance, opens only on Business ($100/month) or higher. On the exam, the answer to "to use the full checks?" is always Business or higher Support.
+Explanation: The scope of Trusted Advisor access differs by Support plan. The Basic plan can see only the service-limit checks and selected security and fault tolerance checks, and the full set of 500+ checks, including Cost Optimization and Performance, opens only on Business Support+ (from $29/month) or higher. On the exam, the answer to "to use the full checks?" is always Business Support+ or higher.
 
 ---
 

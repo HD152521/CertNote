@@ -80,7 +80,7 @@ The deciding criterion is "do I need to **process the data with my own code**, o
 [Kinesis Data Streams] ──> Lambda (real-time alerts, anomaly detection)
         │              └──> KCL app (complex stateful processing)
         ▼
-[Kinesis Data Firehose] ──buffering (60s/1MB)──> S3 (data lake, Parquet)
+[Kinesis Data Firehose] ──buffering (default 300s, adjustable down to 0s)──> S3 (data lake, Parquet)
                                           └──> Redshift / OpenSearch
 ```
 

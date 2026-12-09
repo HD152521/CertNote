@@ -51,7 +51,7 @@ Spot pool diversification is the same as **diversification** in financial portfo
 | Tool | Analysis method | Core use |
 |------|----------|----------|
 | **Compute Optimizer** | ML / time series | Precise rightsizing recommendations for EC2, EBS, Lambda, ASG, ECS, RDS |
-| **Trusted Advisor** | Rules (thresholds) | Broad checks across 5 categories (Cost, Performance, Security, Fault Tolerance, Limits) |
+| **Trusted Advisor** | Rules (thresholds) | Broad checks across 6 categories (Cost, Performance, Security, Fault Tolerance, Limits, Operational Excellence) |
 | **Cost Explorer** | Aggregated visualization | Visualization + 12-month Forecast + Coverage/Utilization |
 | **CUR** | Raw fact table | Hourly, ~200 columns, unit-price analysis with Athena SQL |
 

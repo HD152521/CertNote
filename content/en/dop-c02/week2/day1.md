@@ -2,7 +2,7 @@
 
 CodeCommit appears on the surface to be "a Git server built by AWS". However, falling for this one-liner explanation leads to confusion in both exam questions and real-world operations. The true identity of CodeCommit is **a managed repository with the Git protocol layered on top of the IAM/STS authentication system**, and this single design decision makes its security model, automation patterns, and cross-account operations fundamentally different from GitHub.
 
-Today's discussion covers: ① how IAM underpins Git and its four authentication variants ② how Git events flow into EventBridge as automation entry points ③ how Approval Rules emulate GitHub's Required Reviewers with branch protection ④ how cross-account CodeCommit works in multi-account environments ⑤ what exam patterns emerge after the July 2024 new customer signup discontinuation.
+Today's discussion covers: ① how IAM underpins Git and its four authentication variants ② how Git events flow into EventBridge as automation entry points ③ how Approval Rules emulate GitHub's Required Reviewers with branch protection ④ how cross-account CodeCommit works in multi-account environments ⑤ what exam patterns follow from the July 2024 closure to new customers and the November 2025 reopening.
 
 Once you internalize this picture, it naturally becomes clear where CodeCommit stands in its trade-offs compared to GitHub Enterprise, GitLab, and Bitbucket.
 
@@ -142,7 +142,7 @@ Pro exams love tool comparisons. You must know exactly how CodeCommit differs fr
 | **Secrets** | Secrets Manager / SSM Parameter Store | Repo Secrets / Org Secrets / Environments | CI/CD Variables | Repository/Workspace Variables |
 | **Events** | EventBridge native | Webhook | Webhook / System Hook | Webhook |
 | **DR/Replication** | Manual mirroring (Lambda) | Geo-replication (Enterprise) | Geo (Premium) | Smart Mirroring |
-| **New Signups** | Discontinued 2024-07-25 | General signup available | General signup available | General signup available |
+| **New Signups** | Open (stopped 2024-07, resumed 2025-11) | General signup available | General signup available | General signup available |
 | **AWS Integration** | Native | OIDC + IAM Role (`AssumeRoleWithWebIdentity`) | OIDC | OIDC |
 
 > 🔍 **Deep Dive**: Recent exam trends increasingly ask about "**OIDC federation from GitHub Actions to AWS**". The pattern is established: ① Register GitHub OIDC provider (`https://token.actions.githubusercontent.com`) in AWS IAM Identity Provider ② Create IAM Role with trust policy containing `aud=sts.amazonaws.com` + `sub=repo:org/repo:ref:refs/heads/main` conditions ③ In GitHub Actions workflow, use `aws-actions/configure-aws-credentials@v4` with AssumeRoleWithWebIdentity. This is safer than storing static access keys because the keys don't exist. In exams, when asked "how should GitHub Actions safely access AWS?", the answer is almost always OIDC + Role assumption.
@@ -226,18 +226,18 @@ All three must align for cross-account to work. If even one is missing, the erro
 
 > 📚 **Case Study**: A media company operating CodePipeline across multi-accounts added an SCP guardrail saying "no PR can access prod account's CodeCommit". They wrote `codecommit:GitPull` with Deny in the SCP but incorrectly configured `NotPrincipal`, inadvertently blocking even Shared Services' Pipeline Role. Prod deployment was stuck for 30 minutes. Lesson: SCP Deny + NotPrincipal combination is tricky for allowlists—using `aws:PrincipalArn` conditions or `aws:PrincipalOrgID` to explicitly specify positive lists is safer.
 
-## CodeCommit Sunset — Exam Patterns After July 25, 2024
+## CodeCommit Closure and Return — Exam Patterns
 
-On July 25, 2024, AWS **discontinued new customer signups for CodeCommit**. This decision casts a subtle shadow on exam question patterns.
+On July 25, 2024, AWS **discontinued new customer signups for CodeCommit**, and in November 2025 it **opened the service to new customers again.** Exam questions and older material may still assume the closed period.
 
 | Fact | Exam Pattern |
 |------|--------------|
 | Existing customers can continue normal use including creating new repositories | "Our company already uses CodeCommit and needs a new microservice repo" → "can be created" is the answer |
-| New customers cannot sign up | "New startup wants AWS-native source control" → GitHub + OIDC is the answer, not CodeCommit |
+| New customers can use it again (since 2025-11) | A choice saying "new customers cannot use CodeCommit" is wrong today; older questions may still treat GitHub + OIDC as the answer |
 | Pro exams still treat CodeCommit as frequent topic | If CodeCommit appears in choices, don't assume "can't use it anymore" |
 | Migration scenarios increasingly appear | CodeCommit → GitHub mirroring, gradual transition patterns are newly tested |
 
-> 🔍 **Deep Dive**: The reason for CodeCommit's sunset is unstated, but industry speculation is twofold: ① GitHub (Microsoft)/GitLab's market dominance has stalled new CodeCommit adoption ② AWS internal Amazon Q Developer/CodeWhisperer prioritizes GitHub integration. Exams don't ask about politics, but **migration patterns** (CodeCommit → GitHub Enterprise → OIDC) are increasingly tested.
+> 🔍 **Deep Dive**: Existing customers kept full use during the closure, and AWS announced the return to full general availability in November 2025. Exams don't ask about this background, but **migration patterns** (CodeCommit → GitHub Enterprise → OIDC) are increasingly tested.
 
 > 📚 **Case Study**: A large financial institution progressively migrated from CodeCommit to GitHub Enterprise Cloud in late 2024. Pattern: ① Add GitHub repo as mirror destination, sync all pushes bidirectionally via EventBridge → Lambda ② Incrementally transition CodePipeline source actions to GitHub ③ Migrate developer tool chains (Git Credentials → SSH/OIDC) ④ Finally archive CodeCommit repositories as read-only. This sequence is a textbook example of the **dual-write/dual-read migration pattern**.
 
@@ -277,7 +277,7 @@ CodeGuru Reviewer ML-analyzes PRs to add automated comments. When you associate 
 | **Security Detector** | Hardcoded secrets, SQL injection patterns, weak crypto | Java/Python/JavaScript |
 | **CodeGuru Profiler Integration** | Runtime data to identify hotspots | Requires separate integration |
 
-> 🔍 **Deep Dive**: From 2024 onward, CodeGuru Reviewer is essentially merging into Amazon Q Developer Code Review. Pro exams still ask "connect CodeGuru Reviewer" choices, but in practice Amazon Q is increasingly becoming standard. In exams, choose CodeGuru Reviewer for "automated PR analysis", but be aware that **Amazon Q Developer may appear in that role in 2025+ materials**.
+> ⚠️ **Service status**: Since November 7, 2025 CodeGuru Reviewer accepts no new repository associations. The material above is for running existing associations and for reading questions that mention the service. For new GitHub or GitLab repositories use Amazon Inspector Code Security; for CodeCommit repositories run a SAST tool in CodeBuild.
 
 ## Frequently Asked Traps and Scenario Patterns in Exams
 
@@ -290,7 +290,7 @@ CodeGuru Reviewer ML-analyzes PRs to add automated comments. When you associate 
 > - **Trap 2**: Cross-account needs VPC Peering → unnecessary. CodeCommit has no resource policy; Account A's Cross-Account Role + Pipeline roleArn suffices.
 > - **Trap 3**: CodeCommit auto cross-region replicates → doesn't. Lambda mirroring is standard.
 > - **Trap 4**: Approval Rule Template is per-repository → no. Defined at account level + association to repositories.
-> - **Trap 5**: Signup discontinued means existing customers can't create new repos → they can.
+> - **Trap 5**: New customers still can't use CodeCommit → they can since November 2025 (and existing customers could create repos even during the closure).
 > - **Trap 6**: CodeGuru Reviewer needs separate IAM Role → service-linked role auto-created, but analysis trigger is event-based after association.
 
 ## ⭐ Key Points (High Exam Frequency)
@@ -299,7 +299,7 @@ CodeGuru Reviewer ML-analyzes PRs to add automated comments. When you associate 
 2. ⭐ All git events auto-published to EventBridge — automation entry point. No separate webhook operation.
 3. ⭐ Approval Rule Template is account-level, applied via association to repos. `ApprovalPoolMembers` uses assumed-role ARN patterns.
 4. ⭐ CodeCommit has no resource policy — cross-account = Account A's Role (trust policy + permission policy) + Account B's AssumeRole grant + Pipeline Source Action's roleArn + KMS Key Policy. Missing even one piece causes failure.
-5. ⭐ July 25, 2024 new signup discontinued; existing customers can still create new repos normally. Migration scenarios increasingly appear.
+5. ⭐ New signups stopped July 25, 2024 and resumed in November 2025; existing customers could create repos throughout. Migration scenarios increasingly appear.
 6. ⭐ No native cross-region replication. EventBridge → Lambda → `git push --mirror` pattern.
 7. ⭐ GitHub Actions → AWS via OIDC + `AssumeRoleWithWebIdentity` is the answer pattern.
 
@@ -415,7 +415,7 @@ Explanation: The Approval Rule Template is deliberately designed to be defined a
 
 ---
 
-**Question 10.** It is known that CodeCommit has been sunset. Our company has used CodeCommit for 5 years and needs a repo for a new microservice. What is the most accurate fact?
+**Question 10.** We heard that CodeCommit was sunset in 2024. Our company has used CodeCommit for 5 years and needs a repo for a new microservice. What is the most accurate fact?
 
 A) With new sign-ups halted, even existing users are blocked from creating additional repos and a GitHub migration is forced
 B) Existing users can continue normal use, including creating new repos
@@ -423,10 +423,10 @@ C) Even existing customers must obtain an exception approval through an AWS Supp
 D) Under the sunset policy, existing repos are automatically switched to read-only after a grace period
 
 **Answer: B**
-Explanation: Only new customer sign-ups were halted after 2024-07-25. Existing customers have all features working normally, including creating new repos. This is a subtle boundary frequently asked about on the exam.
+Explanation: Only new customer sign-ups were halted on 2024-07-25; existing customers kept all features, including creating new repos. Since November 2025, new customers can use the service again.
 
 ---
 
 ## 📌 Today's Summary
 
-The value of CodeCommit is not the outer shell of "Git hosting made by AWS" but the **combination of the Git protocol with IAM/STS**. This combination makes possible all of the following: ① the four authentication methods, ② native EventBridge events, ③ Approval Rule Templates, and ④ multi-account access via an assumed Cross-Account Role (CodeCommit has no resource policy of its own). Although migration scenarios have increased since new sign-ups were halted in 2024, it remains a frequently tested area on the exam, and it is also good to learn the newly emerging GitHub OIDC federation pattern together. Tomorrow we look more deeply at the Git workflow itself (trunk-based vs GitFlow) and branching strategies on top of CodeCommit.
+The value of CodeCommit is not the outer shell of "Git hosting made by AWS" but the **combination of the Git protocol with IAM/STS**. This combination makes possible all of the following: ① the four authentication methods, ② native EventBridge events, ③ Approval Rule Templates, and ④ multi-account access via an assumed Cross-Account Role (CodeCommit has no resource policy of its own). Although migration scenarios have increased since the 2024 closure to new customers (reversed in November 2025), it remains a frequently tested area on the exam, and it is also good to learn the newly emerging GitHub OIDC federation pattern together. Tomorrow we look more deeply at the Git workflow itself (trunk-based vs GitFlow) and branching strategies on top of CodeCommit.

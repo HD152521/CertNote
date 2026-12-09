@@ -116,7 +116,7 @@ Network Firewall도 마찬가지다. 라우팅으로 트래픽을 firewall endpo
 [ 통제 도입·튜닝 표준 절차 — 서비스와 무관하게 동일 ]
 
   1) 관측 모드로 켠다 (차단하지 않는다)
-       WAF                → OverrideAction/Action: Count
+       WAF                → RuleActionOverrides/Action: Count
        Shield 자동 L7 완화 → action: Count
        Network Firewall   → Suricata alert 규칙
        DNS Firewall       → action: ALERT
