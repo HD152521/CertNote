@@ -1,38 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t1 d1">
-<title id="t1">The scale of failure each concept defends against</title>
-<desc id="d1">High Availability defends against one AZ failing, Fault Tolerance keeps performance steady through redundancy, and Disaster Recovery defends against an entire Region going down — the scope grows from a single server to an AZ to a Region.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .box{fill:#2d333b;stroke-opacity:.6}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .h{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
-
-<text class="h" x="155" y="26">High Availability</text>
-<rect class="box" x="45" y="38" width="220" height="60" rx="6" stroke="#6cb6ff"/>
-<text class="m" x="155" y="62">One server or</text>
-<text class="m" x="155" y="78">one AZ fails</text>
-<text class="m" x="155" y="114">→ spread across AZs</text>
-
-<text class="h" x="380" y="26">Fault Tolerance</text>
-<rect class="box" x="270" y="38" width="220" height="60" rx="6" stroke="#f0a35e"/>
-<text class="m" x="380" y="62">Fails, but no</text>
-<text class="m" x="380" y="78">performance drop</text>
-<text class="m" x="380" y="114">→ redundant components</text>
-
-<text class="h" x="605" y="26">Disaster Recovery</text>
-<rect class="box" x="495" y="38" width="220" height="60" rx="6" stroke="#dcbdfb"/>
-<text class="m" x="605" y="62">City- or country-scale,</text>
-<text class="m" x="605" y="78">whole Region down</text>
-<text class="m" x="605" y="114">→ spread across Regions</text>
-
-<line x1="45" y1="150" x2="715" y2="150" stroke="#373e47" stroke-width="1.4" marker-end="url(#a1)"/>
-<text class="m" x="155" y="168">Small: one server</text>
-<text class="m" x="380" y="168">Medium: one AZ</text>
-<text class="m" x="605" y="168">Large: whole Region</text>
-<text class="m" x="380" y="190">The scope of failure covered grows as you move right</text>
-
-<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#373e47"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">The failure scope HA, fault tolerance and DR each cover</title><desc id="d">High availability covers one AZ failing, fault tolerance covers redundancy without performance loss, and disaster recovery covers an entire Region failing — the scope grows from a single server to an AZ to a Region.</desc>
+<rect x="1" y="1" width="758" height="338" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="400" y="26" font-size="12" font-weight="500" fill="#909dab" text-anchor="middle">Scope grows: server → AZ → Region</text><circle cx="230" cy="170" r="70" fill="none" stroke="#539bf5" stroke-width="2.5"/><circle cx="230" cy="170" r="120" fill="none" stroke="#b083f0" stroke-width="2.5"/><circle cx="230" cy="170" r="170" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-dasharray="6 5"/><g transform="translate(230 170) scale(0.55)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="230" y="92" font-size="13" font-weight="700" fill="#539bf5" text-anchor="middle">HA</text><text x="230" y="42" font-size="13" font-weight="700" fill="#b083f0" text-anchor="middle">FT</text><text x="230" y="-8" font-size="13" font-weight="700" fill="#e0823d" text-anchor="middle">DR</text><text x="470" y="70" font-size="13" font-weight="700" fill="#539bf5" text-anchor="start">High Availability</text><text x="470" y="90" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">one AZ fails</text><text x="470" y="140" font-size="13" font-weight="700" fill="#b083f0" text-anchor="start">Fault Tolerance</text><text x="470" y="160" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">redundancy, no performance loss</text><text x="470" y="210" font-size="13" font-weight="700" fill="#e0823d" text-anchor="start">Disaster Recovery</text><text x="470" y="230" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">entire Region fails</text>
 </svg>

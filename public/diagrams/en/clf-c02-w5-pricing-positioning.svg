@@ -1,31 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t14 d14">
-<title id="t14">The five purchase options compared at a glance</title>
-<desc id="d14">On-Demand, Reserved Instances, Savings Plans, Spot, and Dedicated Hosts plotted on two axes: commitment and interruption risk.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .ax{stroke:#545d68;stroke-width:1.4}
-  .dot{fill:#6cb6ff;fill-opacity:.85}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .axl{fill:#768390;font:400 10.5px system-ui, -apple-system, sans-serif}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
-
-<line class="ax" x1="80" y1="190" x2="680" y2="190" marker-end="url(#a6)"/>
-<line class="ax" x1="80" y1="190" x2="80" y2="30" marker-end="url(#a6)"/>
-<text class="axl" x="680" y="210" text-anchor="end">Commitment level →</text>
-<text class="axl" x="60" y="26" text-anchor="end">Interruption risk ↑</text>
-
-<circle class="dot" cx="140" cy="100" r="7"/><text class="l" x="140" y="80">On-Demand</text><text class="m" x="140" y="130">No commitment · no interruption</text>
-
-<circle class="dot" cx="460" cy="170" r="7"/><text class="l" x="460" y="150">Reserved Instance</text>
-
-<circle class="dot" cx="520" cy="150" r="7"/><text class="l" x="580" y="150" text-anchor="start">Savings Plans</text>
-
-<circle class="dot" cx="140" cy="48" r="7"/><text class="l" x="140" y="34">Spot</text><text class="m" x="200" y="48" text-anchor="start">Can be reclaimed, cheapest</text>
-
-<circle class="dot" cx="600" cy="100" r="7"/><text class="l" x="600" y="84">Dedicated Host</text><text class="m" x="600" y="118">Commitment optional, no interruption</text>
-
-<text class="m" x="380" y="220">No numbers or discount rates — just the relative position of the five options</text>
-<defs><marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">The five purchase options at a glance</title><desc id="d">On-Demand, Reserved Instances, Savings Plans, Spot and Dedicated Host placed on two axes: commitment level and interruptibility.</desc>
+<rect x="1" y="1" width="758" height="318" rx="14" fill="#1c2128" stroke="#373e47"/>
+<path d="M60 280L712.0 280.0" fill="none" stroke="#545d68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M720 280L712.0 286.0L712.0 274.0z" fill="#545d68"/><path d="M60 280L60.0 38.0" fill="none" stroke="#545d68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 30L66.0 38.0L54.0 38.0z" fill="#545d68"/><text x="400" y="300" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="middle">Commitment level →</text><text x="100" y="20" font-size="11.5" font-weight="500" fill="#909dab" text-anchor="start">↑ Can be interrupted</text><g transform="translate(60 260) scale(0.45)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><path d="M-5 -8h8a5 5 0 0 1 0 10h-8m0 0h8a5 5 0 0 1 0 10h-8M-3 -11v24"/></g><text x="60" y="288" font-size="10.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">On-Demand</text><g transform="translate(560 60) scale(0.45)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><path d="M-5 -8h8a5 5 0 0 1 0 10h-8m0 0h8a5 5 0 0 1 0 10h-8M-3 -11v24"/></g><text x="560" y="88" font-size="10.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">Reserved Instance</text><g transform="translate(480 80) scale(0.45)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><path d="M-5 -8h8a5 5 0 0 1 0 10h-8m0 0h8a5 5 0 0 1 0 10h-8M-3 -11v24"/></g><text x="480" y="108" font-size="10.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">Savings Plans</text><g transform="translate(140 240) scale(0.45)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><path d="M-5 -8h8a5 5 0 0 1 0 10h-8m0 0h8a5 5 0 0 1 0 10h-8M-3 -11v24"/></g><text x="140" y="268" font-size="10.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">Spot</text><g transform="translate(620 50) scale(0.45)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><path d="M-5 -8h8a5 5 0 0 1 0 10h-8m0 0h8a5 5 0 0 1 0 10h-8M-3 -11v24"/></g><text x="620" y="78" font-size="10.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">Dedicated Host</text>
 </svg>

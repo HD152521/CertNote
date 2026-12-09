@@ -1,39 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t2 d2">
-<title id="t2">How Region, AZ, and Edge Location nest inside each other</title>
-<desc id="d2">A Region contains multiple Availability Zones, and each AZ is made of one or more data centers. Edge Locations are scattered close to users, separate from the Region.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .region{fill:#6cb6ff;fill-opacity:.08;stroke:#6cb6ff;stroke-opacity:.5}
-  .az{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
-  .dc{fill:#373e47;stroke:#545d68}
-  .edge{fill:#f0a35e;fill-opacity:.12;stroke:#f0a35e;stroke-opacity:.55}
-  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
-
-<rect class="region" x="24" y="24" width="440" height="180" rx="8"/>
-<text class="h" x="36" y="44">Region — Seoul</text>
-
-<rect class="az" x="44" y="58" width="190" height="130" rx="6"/>
-<text class="l" x="139" y="76">Availability Zone A</text>
-<rect class="dc" x="60" y="86" width="70" height="40" rx="4"/><text class="m" x="95" y="110">Data center</text>
-<rect class="dc" x="148" y="86" width="70" height="40" rx="4"/><text class="m" x="183" y="110">Data center</text>
-<text class="m" x="139" y="168">Independent power, cooling, network</text>
-
-<rect class="az" x="250" y="58" width="190" height="130" rx="6"/>
-<text class="l" x="345" y="76">Availability Zone B</text>
-<rect class="dc" x="266" y="86" width="70" height="40" rx="4"/><text class="m" x="301" y="110">Data center</text>
-<rect class="dc" x="354" y="86" width="70" height="40" rx="4"/><text class="m" x="389" y="110">Data center</text>
-<text class="m" x="345" y="168">Independent power, cooling, network</text>
-
-<line x1="234" y1="123" x2="250" y2="123" stroke="#768390" stroke-width="1.4" stroke-dasharray="3,3"/>
-<text class="m" x="242" y="112" style="font-size:9px">Dedicated network</text>
-
-<rect class="edge" x="492" y="60" width="244" height="40" rx="6"/>
-<text class="l" x="614" y="84">Edge Locations (hundreds worldwide)</text>
-<rect class="edge" x="492" y="112" width="244" height="40" rx="6"/>
-<text class="l" x="614" y="136">User ← content caching (CloudFront)</text>
-<text class="m" x="614" y="170">Placed separately from Regions/AZs, closer to users</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">How Regions, AZs and Edge Locations nest</title><desc id="d">A Region contains several Availability Zones, and each AZ is made of one or more data centers. Edge Locations sit apart from Regions, scattered close to users.</desc>
+<rect x="1" y="1" width="758" height="288" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="40" width="430" height="190" rx="10" fill="#539bf5" fill-opacity="0.06" stroke="#539bf5" stroke-width="2"/><text x="245" y="62" font-size="13" font-weight="700" fill="#539bf5" text-anchor="middle">Region</text><rect x="60" y="80" width="115" height="130" rx="10" fill="#b083f0" fill-opacity="0.1" stroke="#b083f0" stroke-width="2"/><g transform="translate(117 120) scale(0.6)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="117" y="156" font-size="11.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">AZ 1</text><g transform="translate(90 185) scale(0.35)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><g transform="translate(145 185) scale(0.35)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><rect x="195" y="80" width="115" height="130" rx="10" fill="#b083f0" fill-opacity="0.1" stroke="#b083f0" stroke-width="2"/><g transform="translate(252 120) scale(0.6)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="252" y="156" font-size="11.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">AZ 2</text><g transform="translate(225 185) scale(0.35)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><g transform="translate(280 185) scale(0.35)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><rect x="330" y="80" width="115" height="130" rx="10" fill="#b083f0" fill-opacity="0.1" stroke="#b083f0" stroke-width="2"/><g transform="translate(387 120) scale(0.6)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="387" y="156" font-size="11.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">AZ 3</text><g transform="translate(360 185) scale(0.35)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><g transform="translate(415 185) scale(0.35)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -18l18 9v18l-18 9-18-9v-18z"/><path d="M0 0l18 -9M0 0l-18 -9M0 0v20"/></g><text x="387" y="202" font-size="9.5" font-weight="500" fill="#909dab" text-anchor="middle">Data center</text><rect x="500" y="40" width="230" height="190" rx="10" fill="#e0823d" fill-opacity="0.08" stroke="#e0823d" stroke-width="2"/><g transform="translate(540 90) scale(0.5)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><ellipse rx="7" ry="16"/><path d="M-16 0h32M-13 -8h26M-13 8h26"/></g><g transform="translate(690 90) scale(0.5)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><ellipse rx="7" ry="16"/><path d="M-16 0h32M-13 -8h26M-13 8h26"/></g><g transform="translate(540 160) scale(0.5)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><ellipse rx="7" ry="16"/><path d="M-16 0h32M-13 -8h26M-13 8h26"/></g><text x="615" y="210" font-size="13" font-weight="700" fill="#e0823d" text-anchor="middle">Edge Location</text><rect x="60" y="245" width="630" height="26" rx="13" fill="#e0823d" fill-opacity=".16" stroke="#e0823d"/><text x="375" y="262.32" font-size="12" font-weight="500" fill="#cdd9e5" text-anchor="middle">Edge Locations sit apart from Regions, close to users</text>
 </svg>

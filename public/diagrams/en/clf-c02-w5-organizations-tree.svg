@@ -1,33 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t15 d15">
-<title id="t15">AWS Organizations: governing multiple accounts together</title>
-<desc id="d15">Organizational Units (OUs) sit below the management account, member accounts group under each OU, and SCPs inherit down the tree.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .root{fill:#dcbdfb;fill-opacity:.12;stroke:#dcbdfb;stroke-opacity:.6}
-  .ou{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .acc{fill:#373e47;stroke:#545d68}
-  .l{fill:#adbac7;font:500 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="188" rx="8"/>
-
-<rect class="root" x="300" y="20" width="160" height="38" rx="6"/>
-<text class="l" x="380" y="44" style="font-size:10.5px">Management account (Payer)</text>
-
-<line x1="380" y1="58" x2="200" y2="86" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3"/>
-<line x1="380" y1="58" x2="560" y2="86" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.3"/>
-
-<rect class="ou" x="120" y="86" width="160" height="34" rx="5"/><text class="l" x="200" y="107" style="font-size:10px">OU — Dev team</text>
-<rect class="ou" x="480" y="86" width="160" height="34" rx="5"/><text class="l" x="560" y="107" style="font-size:10px">OU — Ops team</text>
-
-<line x1="160" y1="120" x2="110" y2="146" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-<line x1="240" y1="120" x2="260" y2="146" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-<rect class="acc" x="60" y="148" width="100" height="30" rx="4"/><text class="m" x="110" y="167">Member account</text>
-<rect class="acc" x="210" y="148" width="100" height="30" rx="4"/><text class="m" x="260" y="167">Member account</text>
-
-<line x1="520" y1="120" x2="470" y2="146" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-<line x1="600" y1="120" x2="620" y2="146" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-<rect class="acc" x="420" y="148" width="100" height="30" rx="4"/><text class="m" x="470" y="167">Member account</text>
-<rect class="acc" x="570" y="148" width="100" height="30" rx="4"/><text class="m" x="620" y="167">Member account</text>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">AWS Organizations: governing many accounts together</title><desc id="d">Below the management account are organizational units (OUs), each bundling member accounts, with SCPs inheriting down the tree.</desc>
+<rect x="1" y="1" width="758" height="348" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(380 45) scale(0.9)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-22 -15h15l6 7h23v25h-44z"/></g><text x="380" y="85" font-size="12.5" font-weight="700" fill="#539bf5" text-anchor="middle">Management Account</text><path d="M380 95L380.0 107.0" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M380 115L374.0 107.0L386.0 107.0z" fill="#545d68"/><path d="M380 115L237.9 133.9" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 135L237.1 128.0L238.7 139.9z" fill="#545d68"/><path d="M380 115L522.1 133.9" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M530 135L521.3 139.9L522.9 128.0z" fill="#545d68"/><g transform="translate(230 150) scale(0.75)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-22 -15h15l6 7h23v25h-44z"/></g><text x="230" y="190" font-size="12" font-weight="700" fill="#57ab5a" text-anchor="middle">OU: Prod</text><path d="M230 160L175.2 223.9" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 230L170.7 220.0L179.8 227.8z" fill="#57ab5a"/><g transform="translate(170 250) scale(0.5)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="170" y="285" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">Acct 1</text><path d="M230 160L284.8 223.9" fill="none" stroke="#57ab5a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 230L280.2 227.8L289.3 220.0z" fill="#57ab5a"/><g transform="translate(290 250) scale(0.5)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="290" y="285" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">Acct 2</text><g transform="translate(530 150) scale(0.75)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-22 -15h15l6 7h23v25h-44z"/></g><text x="530" y="190" font-size="12" font-weight="700" fill="#b083f0" text-anchor="middle">OU: Dev</text><path d="M530 160L475.2 223.9" fill="none" stroke="#b083f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M470 230L470.7 220.0L479.8 227.8z" fill="#b083f0"/><g transform="translate(470 250) scale(0.5)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="470" y="285" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">Acct 3</text><path d="M530 160L584.8 223.9" fill="none" stroke="#b083f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M590 230L580.2 227.8L589.3 220.0z" fill="#b083f0"/><g transform="translate(590 250) scale(0.5)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="590" y="285" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">Acct 4</text><rect x="255" y="300" width="250" height="24" rx="12" fill="#e0823d" fill-opacity=".16" stroke="#e0823d"/><text x="380" y="315.96" font-size="11" font-weight="500" fill="#cdd9e5" text-anchor="middle">SCP inherits downward</text>
 </svg>

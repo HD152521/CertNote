@@ -1,46 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="xbulxu3t xbulxu3d">
-<title id="xbulxu3t">What happens after a CloudWatch alarm fires</title>
-<desc id="xbulxu3d">A metric such as EC2 CPU at 85 percent breaches an alarm threshold, and the alarm triggers SNS notifications or Auto Scaling to add instances. An alarm moves between the states OK, ALARM and INSUFFICIENT_DATA.</desc>
-<defs><marker id="xbulxu3ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xbulxu3mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xbulxu3mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xbulxu3md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xbulxu3ma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xbulxu3mo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xbulxu3mg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xbulxu3md)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="260" rx="8"/>
-<rect class="box" x="20" y="44" width="160" height="60" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="100" y="69" text-anchor="middle">CloudWatch 지표</text>
-<text class="m" x="100" y="88" text-anchor="middle">EC2 CPU 85%</text>
-<path class="go" d="M180 74 L240 74"/>
-<rect class="box" x="240" y="44" width="190" height="60" rx="6" stroke="#f0a35e"/>
-<text class="t" x="335" y="69" text-anchor="middle">경보</text>
-<text class="m" x="335" y="88" text-anchor="middle">5분 평균 CPU &gt; 80%</text>
-<path d="M430 74 L456 74" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
-<path d="M456 50 L456 108" fill="none" stroke="#f0a35e" stroke-width="1.5"/>
-<path class="or" d="M456 50 L480 50"/>
-<path class="or" d="M456 108 L480 108"/>
-<rect class="box" x="480" y="28" width="260" height="44" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="610" y="45" text-anchor="middle">Amazon SNS</text>
-<text class="m" x="610" y="64" text-anchor="middle">이메일 / 문자 / 다른 서비스</text>
-<rect class="box" x="480" y="86" width="260" height="44" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="610" y="103" text-anchor="middle">Auto Scaling</text>
-<text class="m" x="610" y="122" text-anchor="middle">EC2 를 자동으로 더 띄움</text>
-<path d="M20 156 L740 156" fill="none" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="20" y="182" text-anchor="start">경보 상태</text>
-<rect class="box" x="190" y="166" width="90" height="40" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="235" y="189.5" text-anchor="middle">OK</text>
-<rect class="box" x="340" y="166" width="100" height="40" rx="6" stroke="#f0a35e"/>
-<text class="t" x="390" y="189.5" text-anchor="middle">ALARM</text>
-<rect class="box" x="500" y="166" width="200" height="40" rx="6" stroke="#768390"/>
-<text class="t" x="600" y="189.5" text-anchor="middle">INSUFFICIENT_DATA</text>
-<path class="dim" d="M280 180 L340 180"/>
-<path class="dim" d="M340 194 L280 194"/>
-<path class="dim" d="M440 180 L500 180"/>
-<path class="dim" d="M500 194 L440 194"/>
-<text class="m" x="380" y="244" text-anchor="middle">새벽 3시에 트래픽이 몰려도 사람이 깨지 않고 시스템이 스스로 늘어난다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">CloudWatch 알람이 울린 뒤 일어나는 일</title><desc id="d">EC2 CPU 85% 같은 지표가 알람 임계값을 넘으면 알람이 SNS 알림이나 Auto Scaling의 인스턴스 추가를 트리거한다. 알람은 OK, ALARM, INSUFFICIENT_DATA 상태 사이를 오간다.</desc>
+<rect x="1" y="1" width="758" height="228" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(100 90) scale(0.8)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="100" y="145" font-size="11" font-weight="700" fill="#cdd9e5" text-anchor="middle">지표: EC2 CPU 85%</text><text x="100" y="163" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">임계값 초과</text><path d="M150 95L232.0 95.0" fill="none" stroke="#545d68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 95L232.0 101.0L232.0 89.0z" fill="#545d68"/><g transform="translate(300 90) scale(0.85)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M-13 14V0a13 13 0 0 1 26 0v14"/><path d="M-18 14h36M-4 20h8"/><circle cx="0" cy="-20" r="3" fill="#e5534b"/></g><text x="300" y="150" font-size="12" font-weight="700" fill="#e5534b" text-anchor="middle">알람 발생</text><rect x="220" y="175" width="115" height="24" rx="12" fill="#57ab5a" fill-opacity=".16" stroke="#57ab5a"/><text x="277.5" y="190.78" font-size="10.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">OK</text><rect x="345" y="175" width="115" height="24" rx="12" fill="#e5534b" fill-opacity=".16" stroke="#e5534b"/><text x="402.5" y="190.78" font-size="10.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">ALARM</text><rect x="470" y="175" width="115" height="24" rx="12" fill="#768390" fill-opacity=".16" stroke="#768390"/><text x="527.5" y="190.78" font-size="10.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">INSUFFICIENT_DATA</text><path d="M370 90L442.5 62.8" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M450 60L444.6 68.4L440.4 57.2z" fill="#545d68"/><g transform="translate(500 50) scale(0.55)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="500" y="85" font-size="11" font-weight="700" fill="#cdd9e5" text-anchor="middle">SNS 알림</text><path d="M370 100L442.2 118.1" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M450 120L440.8 123.9L443.7 112.2z" fill="#545d68"/><g transform="translate(500 150) scale(0.6)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="500" y="200" font-size="11" font-weight="700" fill="#cdd9e5" text-anchor="middle">Auto Scaling이 인스턴스 추가</text>
 </svg>

@@ -1,35 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="xa18l3ct xa18l3cd">
-<title id="xa18l3ct">Three steps when every option looks plausible</title>
-<desc id="xa18l3cd">Step 1: decide what the situation is about (data, passing messages, watching, building). Step 2: find the decisive word within that group. Step 3: if still tied, choose the option with the least operational burden.</desc>
-<defs><marker id="xa18l3cma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xa18l3cmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xa18l3cmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xa18l3cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xa18l3cma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xa18l3cmo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xa18l3cmg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xa18l3cmd)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="250" rx="8"/>
-<rect class="box" x="20" y="30" width="220" height="150" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="130" y="79" text-anchor="middle">1. 무엇을 다루나?</text>
-<text class="m" x="130" y="98" text-anchor="middle">데이터 저장 → DB 계열</text>
-<text class="m" x="130" y="112" text-anchor="middle">서비스 간 전달 → 통합</text>
-<text class="m" x="130" y="126" text-anchor="middle">보고·감시 → 관리</text>
-<text class="m" x="130" y="140" text-anchor="middle">만들기·배포 → IaC·컴퓨팅</text>
-<path class="go" d="M240 105 L270 105"/>
-<rect class="box" x="270" y="30" width="220" height="150" rx="6" stroke="#f0a35e"/>
-<text class="t" x="380" y="79" text-anchor="middle">2. 결정적 단어</text>
-<text class="m" x="380" y="98" text-anchor="middle">DB: 관계형? 분석? 초고속?</text>
-<text class="m" x="380" y="112" text-anchor="middle">통합: 받는 쪽 하나? 여럿?</text>
-<text class="m" x="380" y="126" text-anchor="middle">관리: 성능? 누가? 규칙?</text>
-<text class="m" x="380" y="140" text-anchor="middle">배포: 반복? 서버 없음?</text>
-<path class="go" d="M490 105 L520 105"/>
-<rect class="box" x="520" y="30" width="220" height="150" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="630" y="93" text-anchor="middle">3. 그래도 남으면</text>
-<text class="m" x="630" y="112" text-anchor="middle">운영 부담이 가장 적은 것</text>
-<text class="m" x="630" y="126" text-anchor="middle">(관리형·서버리스 쪽)</text>
-<text class="m" x="380" y="214" text-anchor="middle">3번이 만능은 아니지만 CLF 에서는 쓸 만한 기본값이다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">모든 선택지가 비슷해 보일 때 거치는 세 단계</title><desc id="d">1단계: 상황이 무엇에 관한 것인지 정한다(데이터, 메시지 전달, 감시, 구축). 2단계: 그 그룹 안에서 결정적인 단어를 찾는다. 3단계: 그래도 동률이면 운영 부담이 가장 적은 옵션을 고른다.</desc>
+<rect x="1" y="1" width="758" height="248" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="50" y="70" width="200" height="140" rx="10" fill="#539bf5" fill-opacity="0.1" stroke="#539bf5" stroke-width="2"/><g transform="translate(150 115) scale(0.65)" fill="#2d333b" stroke="#539bf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle cx="-3" cy="-3" r="13"/><path d="M7 7l12 12" stroke-width="4.5"/></g><text x="150" y="165" font-size="12" font-weight="700" fill="#cdd9e5" text-anchor="middle">1. 무엇에 관한 상황인가?</text><text x="150" y="183" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="middle">(데이터 · 메시지 전달 · 감시 · 구축)</text><path d="M260 140L282.0 140.0" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 140L282.0 146.0L282.0 134.0z" fill="#545d68"/><rect x="280" y="70" width="200" height="140" rx="10" fill="#b083f0" fill-opacity="0.1" stroke="#b083f0" stroke-width="2"/><g transform="translate(380 115) scale(0.65)" fill="#2d333b" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="9"/><path d="M6 6l14 14M15 15l5 -5M19 19l4 -4"/></g><text x="380" y="165" font-size="12" font-weight="700" fill="#cdd9e5" text-anchor="middle">2. 그 그룹 안에서</text><text x="380" y="183" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="middle">결정적인 단어를 찾는다</text><path d="M490 140L512.0 140.0" fill="none" stroke="#545d68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M520 140L512.0 146.0L512.0 134.0z" fill="#545d68"/><rect x="510" y="70" width="200" height="140" rx="10" fill="#e0823d" fill-opacity="0.1" stroke="#e0823d" stroke-width="2"/><g transform="translate(610 115) scale(0.65)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M0 -16v28M-16 -10h32M-16 -10l-8 16h16zM16 -10l-8 16h16z" fill="none"/><rect x="-10" y="12" width="20" height="4" rx="1"/></g><text x="610" y="165" font-size="12" font-weight="700" fill="#cdd9e5" text-anchor="middle">3. 그래도 동률이면</text><text x="610" y="183" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="middle">운영 부담이 가장 적은 쪽</text>
 </svg>

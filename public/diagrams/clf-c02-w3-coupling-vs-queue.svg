@@ -1,47 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 242" width="760" height="242" role="img" aria-labelledby="xu5rkjjt xu5rkjjd">
-<title id="xu5rkjjt">A queue separates arrival rate from processing rate</title>
-<desc id="xu5rkjjd">Without a queue a burst of requests hits the server directly and can overwhelm it. With a queue the burst waits in line and the server processes it at a steady pace.</desc>
-<defs><marker id="xu5rkjjma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="xu5rkjjmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="xu5rkjjmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="xu5rkjjmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#xu5rkjjma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#xu5rkjjmo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#xu5rkjjmg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#xu5rkjjmd)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="240" rx="8"/>
-<text class="t" x="20" y="28" text-anchor="start">큐가 없을 때</text>
-<rect class="box" x="20" y="40" width="170" height="48" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="105" y="67.5" text-anchor="middle">요청 폭주</text>
-<path class="or" d="M190 64 L400 64"/>
-<rect class="box" x="400" y="40" width="150" height="48" rx="6" stroke="#f0a35e"/>
-<text class="t" x="475" y="67.5" text-anchor="middle">처리 서버</text>
-<path d="M574 58 L586 70 M586 58 L574 70" fill="none" stroke="#f0a35e" stroke-width="2.6" stroke-linecap="round"/>
-<text class="m" x="600" y="69" text-anchor="start" style="fill:#f0a35e">감당 못 하고 터진다</text>
-<path d="M20 112 L740 112" fill="none" stroke="#373e47" stroke-width="1.5"/>
-<text class="t" x="20" y="140" text-anchor="start">큐가 있을 때</text>
-<rect class="box" x="20" y="152" width="170" height="48" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="105" y="179.5" text-anchor="middle">요청 폭주</text>
-<path class="go" d="M190 176 L250 176"/>
-<rect x="250" y="150" width="170" height="52" rx="8" fill="none" stroke="#8ddb8c" stroke-width="1.2"/>
-<rect class="box" x="258" y="162" width="22" height="28" rx="5" stroke="#8ddb8c"/>
-<text class="m" x="269" y="180" text-anchor="middle"></text>
-<rect class="box" x="284" y="162" width="22" height="28" rx="5" stroke="#8ddb8c"/>
-<text class="m" x="295" y="180" text-anchor="middle"></text>
-<rect class="box" x="310" y="162" width="22" height="28" rx="5" stroke="#8ddb8c"/>
-<text class="m" x="321" y="180" text-anchor="middle"></text>
-<rect class="box" x="336" y="162" width="22" height="28" rx="5" stroke="#8ddb8c"/>
-<text class="m" x="347" y="180" text-anchor="middle"></text>
-<rect class="box" x="362" y="162" width="22" height="28" rx="5" stroke="#8ddb8c"/>
-<text class="m" x="373" y="180" text-anchor="middle"></text>
-<rect class="box" x="388" y="162" width="22" height="28" rx="5" stroke="#8ddb8c"/>
-<text class="m" x="399" y="180" text-anchor="middle"></text>
-<text class="m" x="335" y="220" text-anchor="middle" style="fill:#8ddb8c">SQS 큐 — 줄 서서 대기</text>
-<path class="gr" d="M420 176 L480 176"/>
-<rect class="box" x="480" y="152" width="150" height="48" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="555" y="179.5" text-anchor="middle">처리 서버</text>
-<text class="m" x="555" y="218" text-anchor="middle" style="fill:#8ddb8c">일정한 속도로 처리</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">큐가 도착 속도와 처리 속도를 분리한다</title><desc id="d">큐가 없으면 요청 폭주가 서버에 직접 부딪혀 감당하지 못할 수 있다. 큐가 있으면 폭주가 줄을 서서 대기하고 서버는 일정한 속도로 처리한다.</desc>
+<rect x="1" y="1" width="758" height="278" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="40" width="340" height="100" rx="10" fill="#e5534b" fill-opacity="0.08" stroke="#e5534b" stroke-width="2"/><g transform="translate(90 90) scale(0.7)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><text x="150" y="72" font-size="11.5" font-weight="700" fill="#cdd9e5" text-anchor="start">요청 폭주</text><text x="150" y="90" font-size="10.5" font-weight="500" fill="#909dab" text-anchor="start">서버에 직접 부딪힘</text><g transform="translate(310 90) scale(0.55)" fill="#2d333b" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="310" y="125" font-size="9.5" font-weight="500" fill="#e5534b" text-anchor="middle">서버가 감당 못 할 수 있음</text><rect x="30" y="155" width="340" height="100" rx="10" fill="#57ab5a" fill-opacity="0.08" stroke="#57ab5a" stroke-width="2"/><g transform="translate(90 205) scale(0.7)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 -18l-16 20h12l-4 16 18-22h-13z"/></g><g transform="translate(190 205) scale(0.6)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-22" y="-9" width="14" height="18" rx="2"/><rect x="-5" y="-9" width="14" height="18" rx="2"/><rect x="12" y="-9" width="14" height="18" rx="2"/></g><text x="190" y="240" font-size="10.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">큐</text><g transform="translate(310 205) scale(0.55)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="190" y="175" font-size="10" font-weight="500" fill="#909dab" text-anchor="middle">줄 서서 대기</text><text x="310" y="240" font-size="9.5" font-weight="500" fill="#57ab5a" text-anchor="middle">일정한 속도로 처리</text><text x="560" y="100" font-size="13" font-weight="700" fill="#909dab" text-anchor="middle">서버</text>
 </svg>

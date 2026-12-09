@@ -140,6 +140,10 @@ When you see "separate costs by department/project," "allocate costs to teams," 
 
 **Trap**: If you activate tags later, costs split by tag **only from the data after the point of activation.** Last month's bill isn't retroactively divided neatly. That's why it is overwhelmingly easier to decide tag rules **first,** before adding accounts and before resources multiply.
 
+Stringing the four tools together into one flow:
+
+![See (Cost Explorer) → Block (Budgets) → Dig deep (CUR) → Attribute (Cost allocation tags)](/diagrams/clf-c02-w5-cost-tools-flow.svg)
+
 ## Telling the Confusing Four Apart at Once
 
 On the exam, these four (plus the billing dashboard) always appear together in the same set of choices.

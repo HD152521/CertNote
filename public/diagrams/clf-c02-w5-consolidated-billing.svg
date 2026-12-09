@@ -1,42 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 252" width="760" height="252" role="img" aria-labelledby="x38xd8nt x38xd8nd">
-<title id="x38xd8nt">Consolidated billing</title>
-<desc id="x38xd8nd">Member accounts A, B and C send their usage to the management (payer) account, which receives one invoice. Benefits: a single bill, pooled usage that reaches volume discounts sooner, and sharing of Reserved Instance and Savings Plans commitments. Permissions and isolation are not merged.</desc>
-<defs><marker id="x38xd8nma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="x38xd8nmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker><marker id="x38xd8nmg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ddb8c"/></marker><marker id="x38xd8nmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 11.5px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.box{fill:#2d333b;stroke-width:1.5}
-.go{stroke:#6cb6ff;stroke-width:1.8;fill:none;marker-end:url(#x38xd8nma)}
-.or{stroke:#f0a35e;stroke-width:1.8;fill:none;marker-end:url(#x38xd8nmo)}
-.gr{stroke:#8ddb8c;stroke-width:1.8;fill:none;marker-end:url(#x38xd8nmg)}
-.dim{stroke:#768390;stroke-width:1.5;fill:none;marker-end:url(#x38xd8nmd)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="250" rx="8"/>
-<rect class="box" x="20" y="36" width="120" height="40" rx="6" stroke="#768390"/>
-<text class="t" x="80" y="59.5" text-anchor="middle">계정 A</text>
-<path class="dim" d="M140 56 L200 86"/>
-<rect class="box" x="20" y="88" width="120" height="40" rx="6" stroke="#768390"/>
-<text class="t" x="80" y="111.5" text-anchor="middle">계정 B</text>
-<path class="dim" d="M140 108 L200 106"/>
-<rect class="box" x="20" y="140" width="120" height="40" rx="6" stroke="#768390"/>
-<text class="t" x="80" y="163.5" text-anchor="middle">계정 C</text>
-<path class="dim" d="M140 160 L200 126"/>
-<rect class="box" x="200" y="56" width="170" height="100" rx="6" stroke="#6cb6ff"/>
-<text class="t" x="285" y="101" text-anchor="middle">관리 계정</text>
-<text class="m" x="285" y="120" text-anchor="middle">(payer)</text>
-<path class="go" d="M370 106 L420 106"/>
-<rect class="box" x="420" y="82" width="90" height="48" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="465" y="101" text-anchor="middle">청구서</text>
-<text class="m" x="465" y="120" text-anchor="middle">한 장</text>
-<text class="t" x="550" y="28" text-anchor="start">얻는 것</text>
-<rect class="box" x="550" y="36" width="190" height="46" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="645" y="62.5" text-anchor="middle">단일 청구서</text>
-<rect class="box" x="550" y="90" width="190" height="46" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="645" y="108" text-anchor="middle">볼륨 할인 합산</text>
-<text class="m" x="645" y="127" text-anchor="middle">사용량을 합쳐 계산</text>
-<rect class="box" x="550" y="144" width="190" height="46" rx="6" stroke="#8ddb8c"/>
-<text class="t" x="645" y="162" text-anchor="middle">약정 공유</text>
-<text class="m" x="645" y="181" text-anchor="middle">RI / Savings Plans</text>
-<text class="m" x="380" y="232" text-anchor="middle" style="fill:#f0a35e">합치는 건 돈뿐 — 권한과 격리는 계정별로 그대로다</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">통합 결제 (Consolidated Billing)</title><desc id="d">멤버 계정 A, B, C의 사용량이 관리(결제) 계정으로 모여 하나의 청구서가 된다. 장점: 단일 청구서, 사용량 합산으로 볼륨 할인에 빨리 도달, RI·Savings Plans 약정 공유. 권한과 격리는 합쳐지지 않는다.</desc>
+<rect x="1" y="1" width="758" height="298" rx="14" fill="#1c2128" stroke="#373e47"/>
+<g transform="translate(90 35) scale(0.5)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="150" y="40" font-size="11" font-weight="500" fill="#cdd9e5" text-anchor="start">멤버 계정 A</text><path d="M220 35L314.2 124.5" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 130L310.1 128.8L318.3 120.1z" fill="#539bf5"/><g transform="translate(90 90) scale(0.5)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="150" y="95" font-size="11" font-weight="500" fill="#cdd9e5" text-anchor="start">멤버 계정 B</text><path d="M220 90L312.6 127.0" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 130L310.3 132.6L314.8 121.5z" fill="#539bf5"/><g transform="translate(90 145) scale(0.5)" fill="#2d333b" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#2d333b"/><path d="M-8 -13h4M4 -13h4M-8 -3h4M4 -3h4M-5 22v-10h10v10"/></g><text x="150" y="150" font-size="11" font-weight="500" fill="#cdd9e5" text-anchor="start">멤버 계정 C</text><path d="M220 145L312.1 131.2" fill="none" stroke="#539bf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 130L313.0 137.1L311.2 125.3z" fill="#539bf5"/><rect x="330" y="95" width="180" height="75" rx="10" fill="#57ab5a" fill-opacity="0.12" stroke="#57ab5a" stroke-width="2"/><g transform="translate(420 125) scale(0.55)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><circle r="16"/><path d="M-5 -8h8a5 5 0 0 1 0 10h-8m0 0h8a5 5 0 0 1 0 10h-8M-3 -11v24"/></g><text x="420" y="160" font-size="10" font-weight="700" fill="#57ab5a" text-anchor="middle">관리(결제) 계정</text><path d="M510 130L572.0 130.0" fill="none" stroke="#57ab5a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M580 130L572.0 136.0L572.0 124.0z" fill="#57ab5a"/><g transform="translate(630 130) scale(0.6)" fill="#2d333b" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><rect x="-15" y="-19" width="30" height="38" rx="3"/><path d="M-8 -9h16M-8 -1h16M-8 7h10"/></g><text x="630" y="170" font-size="10.5" font-weight="700" fill="#cdd9e5" text-anchor="middle">하나의 청구서</text><text x="40" y="215" font-size="11" font-weight="500" fill="#909dab" text-anchor="start">· 단일 청구서</text><text x="40" y="235" font-size="11" font-weight="500" fill="#909dab" text-anchor="start">· 사용량 합산 → 볼륨 할인 빨리 도달</text><text x="40" y="255" font-size="11" font-weight="500" fill="#909dab" text-anchor="start">· RI·Savings Plans 약정 공유</text><rect x="420" y="270" width="300" height="24" rx="12" fill="#e5534b" fill-opacity=".16" stroke="#e5534b"/><text x="570" y="285.78" font-size="10.5" font-weight="500" fill="#cdd9e5" text-anchor="middle">권한과 격리는 합쳐지지 않음</text>
 </svg>
