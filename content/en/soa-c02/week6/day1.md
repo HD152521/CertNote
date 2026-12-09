@@ -93,7 +93,7 @@ Template YAML
 └─────────────────────────────────────────┘
 ```
 
-![The create-stack stages: parse the template, build the dependency graph, create independent resources in parallel, wait for signals, then CREATE_COMPLETE or rollback](/diagrams/soa-c02-w6-cfn-engine.svg)
+![The create-stack stages: parse the template, build the dependency graph, create independent resources in parallel, wait for signals, then CREATE_COMPLETE or rollback](/diagrams/en/soa-c02-w6-cfn-engine.svg)
 
 ## Template 10 Sections: Only What Operators Need to Know
 
@@ -254,7 +254,7 @@ UPDATE_COMPLETE ──(delete-stack)──► DELETE_IN_PROGRESS ──► DELET
                                                              └── Use retain option, exclude problem resource, retry delete
 ```
 
-![CloudFormation stack state transitions for create, update and delete, including failure paths](/diagrams/soa-c02-w6-stack-lifecycle.svg)
+![CloudFormation stack state transitions for create, update and delete, including failure paths](/diagrams/en/soa-c02-w6-stack-lifecycle.svg)
 
 **Important State Descriptions:**
 

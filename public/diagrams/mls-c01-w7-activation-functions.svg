@@ -1,29 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t6 d6">
-<title id="t6">Sigmoid, Tanh and ReLU activation curves</title>
-<desc id="d6">Sigmoid and Tanh are S-shaped curves that saturate (flatten) at both ends, which causes vanishing gradients, while ReLU is a hinge that is flat at zero for negative inputs and rises linearly for positive inputs, so it never saturates on the positive side.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .panel{fill:none;stroke:#373e47}
-  .t{fill:#adbac7;font:600 12px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
-
-<rect class="panel" x="20" y="15" width="220" height="150" rx="6"/>
-<text class="t" x="130" y="32">Sigmoid (0,1)</text>
-<line x1="30" y1="140" x2="230" y2="140" stroke="#373e47"/><line x1="130" y1="25" x2="130" y2="155" stroke="#373e47"/>
-<path d="M 40 138 C 90 138, 110 40, 130 90 C 150 140, 170 42, 230 42" fill="none" stroke="#6cb6ff" stroke-width="2"/>
-<text class="m" x="130" y="165">saturates both ends &#8594; vanishing gradient</text>
-
-<rect class="panel" x="270" y="15" width="220" height="150" rx="6"/>
-<text class="t" x="380" y="32">Tanh (-1,1)</text>
-<line x1="280" y1="90" x2="480" y2="90" stroke="#373e47"/><line x1="380" y1="25" x2="380" y2="155" stroke="#373e47"/>
-<path d="M 290 135 C 340 135, 360 40, 380 90 C 400 140, 420 45, 480 45" fill="none" stroke="#dcbdfb" stroke-width="2"/>
-<text class="m" x="380" y="165">0-centered, still saturates both ends</text>
-
-<rect class="panel" x="520" y="15" width="220" height="150" rx="6"/>
-<text class="t" x="630" y="32">ReLU [0,&#8734;)</text>
-<line x1="530" y1="140" x2="730" y2="140" stroke="#373e47"/><line x1="630" y1="25" x2="630" y2="155" stroke="#373e47"/>
-<path d="M 540 140 L 630 140 L 720 50" fill="none" stroke="#8ddb8c" stroke-width="2"/>
-<text class="m" x="630" y="165">flat (dead) for x&lt;0, linear for x&#8805;0 &#8212; no saturation</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Sigmoid, Tanh, ReLU 곡선</title><desc id="d">Sigmoid와 Tanh는 양 끝에서 포화해 기울기 소실을 일으키고, ReLU는 음수에서 0, 양수에서 선형이다</desc>
+<rect x="1" y="1" width="758" height="338" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="24" y="44" width="224" height="172" rx="10" fill="#22272e" stroke="none"/><text x="136" y="30" fill="#539bf5" font-size="15" font-weight="700" text-anchor="middle">Sigmoid (0, 1)</text><rect x="36" y="56" width="48" height="150" rx="6" fill="#e5534b" fill-opacity="0.15" stroke="none"/><rect x="188" y="56" width="48" height="150" rx="6" fill="#e5534b" fill-opacity="0.15" stroke="none"/><path d="M36 196H236M136 54V208" fill="none" stroke="#545d68" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37.0 195.7L45.3 195.5L53.5 195.1L61.8 194.6L70.0 193.7L78.3 192.2L86.5 189.9L94.8 186.3L103.0 180.7L111.3 172.6L119.5 161.6L127.8 147.7L136.0 132.0L144.3 116.3L152.5 102.4L160.8 91.4L169.0 83.3L177.3 77.7L185.5 74.1L193.8 71.8L202.0 70.3L210.3 69.4L218.5 68.9L226.8 68.5L235.0 68.3" fill="none" stroke="#539bf5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="268" y="44" width="224" height="172" rx="10" fill="#22272e" stroke="none"/><text x="380" y="30" fill="#b083f0" font-size="15" font-weight="700" text-anchor="middle">Tanh (−1, 1)</text><rect x="280" y="56" width="48" height="150" rx="6" fill="#e5534b" fill-opacity="0.15" stroke="none"/><rect x="432" y="56" width="48" height="150" rx="6" fill="#e5534b" fill-opacity="0.15" stroke="none"/><path d="M280 132H480M380 54V208" fill="none" stroke="#545d68" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M281.0 196.0L289.3 196.0L297.5 196.0L305.8 196.0L314.0 196.0L322.3 195.9L330.5 195.7L338.8 195.1L347.0 193.7L355.3 189.9L363.5 180.7L371.8 161.6L380.0 132.0L388.3 102.4L396.5 83.3L404.8 74.1L413.0 70.3L421.3 68.9L429.5 68.3L437.8 68.1L446.0 68.0L454.3 68.0L462.5 68.0L470.8 68.0L479.0 68.0" fill="none" stroke="#b083f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="512" y="44" width="224" height="172" rx="10" fill="#22272e" stroke="none"/><text x="624" y="30" fill="#57ab5a" font-size="15" font-weight="700" text-anchor="middle">ReLU [0, ∞)</text><rect x="524" y="56" width="98" height="150" rx="6" fill="#e5534b" fill-opacity="0.15" stroke="none"/><path d="M524 164H724M624 54V208" fill="none" stroke="#545d68" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M525.0 164.0L533.3 164.0L541.5 164.0L549.8 164.0L558.0 164.0L566.3 164.0L574.5 164.0L582.8 164.0L591.0 164.0L599.3 164.0L607.5 164.0L615.8 164.0L624.0 164.0L632.3 156.0L640.5 148.0L648.8 140.0L657.0 132.0L665.3 124.0L673.5 116.0L681.8 108.0L690.0 100.0L698.3 92.0L706.5 84.0L714.8 76.0L723.0 68.0" fill="none" stroke="#57ab5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="136" y="238" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">양 끝이 평평 (포화)</text><text x="136" y="258" fill="#e5534b" font-size="12.5" font-weight="500" text-anchor="middle">→ 기울기 소실</text><rect x="41" y="273" width="190" height="26" rx="13" fill="#539bf5" fill-opacity="0.17" stroke="#539bf5"/><text x="136" y="290.5" fill="#cdd9e5" font-size="12.5" font-weight="600" text-anchor="middle">이진 분류의 출력</text><text x="380" y="238" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">0 중심, 그래도 양 끝 평평</text><text x="380" y="258" fill="#e5534b" font-size="12.5" font-weight="500" text-anchor="middle">→ 기울기 소실</text><rect x="285" y="273" width="190" height="26" rx="13" fill="#b083f0" fill-opacity="0.17" stroke="#b083f0"/><text x="380" y="290.5" fill="#cdd9e5" font-size="12.5" font-weight="600" text-anchor="middle">은닉층(과거)</text><text x="624" y="238" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">양수는 계속 오름 (기울기 1)</text><text x="624" y="258" fill="#e5534b" font-size="12.5" font-weight="500" text-anchor="middle">음수는 0 → "죽은 ReLU"</text><rect x="529" y="273" width="190" height="26" rx="13" fill="#57ab5a" fill-opacity="0.17" stroke="#57ab5a"/><text x="624" y="290.5" fill="#cdd9e5" font-size="12.5" font-weight="600" text-anchor="middle">은닉층 기본값</text><rect x="210" y="312" width="14" height="14" rx="3" fill="#e5534b" fill-opacity="0.35" stroke="none"/><text x="232" y="324" fill="#909dab" font-size="12.5" font-weight="500" text-anchor="start">붉은 구역 = 기울기가 거의 0 이거나 0</text></svg>

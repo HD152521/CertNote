@@ -26,7 +26,7 @@ Snapshot 2 (incremental):
                 Reuse blocks from Snapshot1
 ```
 
-![Incremental snapshot storing only changed blocks and sharing the rest with the earlier snapshot](/diagrams/soa-c02-w10-snapshot-incremental.svg)
+![Incremental snapshot storing only changed blocks and sharing the rest with the earlier snapshot](/diagrams/en/soa-c02-w10-snapshot-incremental.svg)
 
 Here emerges the most common misunderstanding: "If I delete Snapshot 1, doesn't Snapshot 2 break?" No, it doesn't. When you delete a snapshot, EBS **deletes only blocks no other snapshot references.** Deleting Snapshot 1 keeps A1, B1, D1 alive because Snapshot 2 still references them; only C1 and E1, which Snapshot 1 alone owned, are removed. To the user, each snapshot appears as an independent full backup, but internally it's a pointer graph sharing blocks.
 

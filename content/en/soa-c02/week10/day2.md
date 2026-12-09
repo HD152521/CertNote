@@ -12,7 +12,7 @@ AWS Backup's structure looks complicated at first—three terms: **Backup Plan**
 - **Backup Vault** is the container where recovery points actually live. Encrypted with its own KMS key, controlled via **Vault Access Policy** (resource-based policy) determining who can write/read this vault.
 - **Backup Selection** specifies which resources to back up, by tag or ARN. Tag-based means new resources later bearing the same tag auto-include in backup scope—no manual addition needed.
 
-![Plan (schedule, retention, CopyAction) and Selection (target tags/ARN) each change independently and feed into the Vault (own KMS key, access policy), and a CopyAction replicates recovery points into a vault in another account or region](/diagrams/soa-c02-w10-backup-plan.svg)
+![Plan (schedule, retention, CopyAction) and Selection (target tags/ARN) each change independently and feed into the Vault (own KMS key, access policy), and a CopyAction replicates recovery points into a vault in another account or region](/diagrams/en/soa-c02-w10-backup-plan.svg)
 
 The benefit of orthogonal decomposition is clear. Lock a Vault immutable while Plans remain freely changeable; add targets via tags while Plan and Vault stay static. Segregate KMS keys per Vault—"operations backup vault" and "audit backup vault" encrypt with different keys so one key breach doesn't compromise the other.
 
@@ -105,7 +105,7 @@ A frequent constraint trip: **backups moved to Cold Storage must stay Cold minim
 
 > ⚠️ **Trap**: "backup created" and "restore succeeds" are different things. AWS Backup Plan automates backup **creation** only; it doesn't verify restore success. Corrupted backups, missing IAM restore permissions, missing dependent resources (security groups, subnets) cause restore to fail when disaster strikes. Use **Restore Testing Plan** to auto-test restores regularly, proving "backup is really alive." Backup never restored is nearly equivalent to backup never made—DR is DR only when restore is proven.
 
-![A backup moves from warm to cold storage after the set days and is deleted after retention; it must stay in cold at least 90 days](/diagrams/soa-c02-w10-backup-lifecycle.svg)
+![A backup moves from warm to cold storage after the set days and is deleted after retention; it must stay in cold at least 90 days](/diagrams/en/soa-c02-w10-backup-lifecycle.svg)
 
 ## Backup Audit Manager—Rules Enforce Backup Policy Compliance, Not People
 

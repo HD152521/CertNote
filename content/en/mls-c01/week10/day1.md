@@ -133,7 +133,7 @@ When you see the keywords "no real-time response needed + large data," it is alm
 
 The decision tree to run in your head in the exam room is as follows.
 
-![Pick Batch Transform, Asynchronous, Serverless or Real-time by asking about waiting users, payload and processing time, traffic pattern and latency.](/diagrams/mls-c01-w10-inference-option-flow.svg)
+![Pick Batch Transform, Asynchronous, Serverless or Real-time by asking about waiting users, payload and processing time, traffic pattern and latency.](/diagrams/en/mls-c01-w10-inference-option-flow.svg)
 
 ```text
 1. Is a real-time response needed?

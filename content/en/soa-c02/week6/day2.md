@@ -26,7 +26,7 @@ AWS documents whether each resource property can be changed. If a property says 
 | `Conditional` | Decided at runtime depending on other property values | Additional checking needed, approach conservatively |
 | `N/A` | Not applicable to Add/Remove operations | If adding, a new resource is created; if Remove, note that it will be deleted |
 
-![Creating a Change Set touches no resource and shows Add/Modify/Remove plus whether each Modify forces Replacement; only Execute Change Set actually applies it](/diagrams/soa-c02-w6-changeset-flow.svg)
+![Creating a Change Set touches no resource and shows Add/Modify/Remove plus whether each Modify forces Replacement; only Execute Change Set actually applies it](/diagrams/en/soa-c02-w6-changeset-flow.svg)
 
 **Property changes that often trigger Replacement:**
 
@@ -372,7 +372,7 @@ Time 0:15 → MonitoringTime 10 minutes complete, no alarm fired
 
 Rollback Trigger's "finalize after monitoring" pattern is identical to the **Feedback Control Loop** of control theory. It measures the system output (service metrics), compares it with the desired state (normal error rate), and takes a corrective action (rollback) if it deviates. This pattern has its roots in Norbert Wiener's cybernetics theory of the 1940s. In modern software, the same pattern can be seen in the Kubernetes HPA (Horizontal Pod Autoscaler) and AWS Auto Scaling's Step Scaling Policy.
 
-![If a configured alarm goes to ALARM during the update or the monitoring period, the stack rolls back; otherwise it reaches UPDATE_COMPLETE](/diagrams/soa-c02-w6-rollback-trigger.svg)
+![If a configured alarm goes to ALARM during the update or the monitoring period, the stack rolls back; otherwise it reaches UPDATE_COMPLETE](/diagrams/en/soa-c02-w6-rollback-trigger.svg)
 
 ## Termination Protection: Preventing Accidental Deletion
 

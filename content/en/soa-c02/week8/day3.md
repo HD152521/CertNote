@@ -17,7 +17,7 @@ Private subnet EC2 outbound traffic divides into three based on destination:
 
 First operational principle: **Never let traffic to AWS services pass through NAT GW.** Divert it through Gateway Endpoint (S3/DDB) or Interface Endpoint (others) to optimize both cost and security. Second principle: **When calling services in other VPCs/accounts, use PrivateLink**. Communication stays within AWS backbone, bypassing the Internet.
 
-![Traffic to the open internet goes through a NAT GW to the IGW at hourly + per-GB cost; S3/DynamoDB ride a free Gateway Endpoint; every other AWS service rides a billed Interface Endpoint — both endpoints stay inside the AWS backbone](/diagrams/soa-c02-w8-egress-paths.svg)
+![Traffic to the open internet goes through a NAT GW to the IGW at hourly + per-GB cost; S3/DynamoDB ride a free Gateway Endpoint; every other AWS service rides a billed Interface Endpoint — both endpoints stay inside the AWS backbone](/diagrams/en/soa-c02-w8-egress-paths.svg)
 
 ## NAT Gateway — Operational Simplicity Created by Managed Service, and New Traps
 
@@ -159,7 +159,7 @@ PrivateLink's decisive advantage: **CIDR conflict irrelevance**. Consumer VPC `1
 
 > 📚 **Case Study**: Large SaaS like Snowflake, MongoDB Atlas, Confluent Cloud all connect customer VPCs via PrivateLink. Previously they either accessed via Internet or used VPC Peering per customer — the latter required CIDR conflict negotiation per customer, making operations hellish. Post-PrivateLink, "create one Endpoint Service, add customer account ID to whitelist" became standard. As of 2024, the PrivateLink catalog lists thousands of services (AWS Marketplace SaaS integration standard).
 
-![A provider registers an endpoint service in front of its NLB and lists allowed principals, and each consumer VPC connects through an interface endpoint with a private IP](/diagrams/soa-c02-w8-privatelink.svg)
+![A provider registers an endpoint service in front of its NLB and lists allowed principals, and each consumer VPC connects through an interface endpoint with a private IP](/diagrams/en/soa-c02-w8-privatelink.svg)
 
 ## Endpoint Policy — Final Safety Net
 

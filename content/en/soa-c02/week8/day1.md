@@ -49,7 +49,7 @@ A NAT Gateway is installed per AZ. In a multi-AZ setup, if you put the NAT GW on
 
 When Slack suffered a partial outage in 2020, one of the causes was the NAT Gateway. As traffic surged, they hit the connection tracking limit of a single NAT GW (about 55k ports per destination), and new connections were dropped at the SYN stage. In the post-mortem, Slack said "the NAT GW itself has 99.99% availability, but the limits on the number of single 5-tuple flows and ports per destination are a bottleneck at our scale." Slack afterwards switched to multiple NAT GWs + per-VPC sharding. In 2021 AWS made it possible to raise the NAT GW's concurrent connection limit per IP by attaching multiple IPs (Multi-IP NAT GW).
 
-![A public subnet's route table sends 0.0.0.0/0 to the IGW and its instances need a public IP, while a private subnet sends the same route to a NAT GW that itself sits in a public subnet and exits through that same IGW](/diagrams/soa-c02-w8-vpc-layout.svg)
+![A public subnet's route table sends 0.0.0.0/0 to the IGW and its instances need a public IP, while a private subnet sends the same route to a NAT GW that itself sits in a public subnet and exits through that same IGW](/diagrams/en/soa-c02-w8-vpc-layout.svg)
 
 ## Security Groups and NACLs — Why Provide Both Stateful and Stateless
 

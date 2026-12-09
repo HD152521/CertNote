@@ -155,7 +155,7 @@ df = (spark.read.parquet("s3://ml-train/clicks/")
 
 Whether it is Glue or EMR, what runs inside is Spark. To read performance-problem scenarios you need at least a basic picture.
 
-![The Spark driver splits work across executors, and operations like groupBy and join trigger a shuffle between executors.](/diagrams/mls-c01-w2-spark-driver-executor.svg)
+![The Spark driver splits work across executors, and operations like groupBy and join trigger a shuffle between executors.](/diagrams/en/mls-c01-w2-spark-driver-executor.svg)
 
 ```
 Driver  ──split work──▶  Executor × N

@@ -29,7 +29,7 @@ Image Builder abstraction appears simple; separation intentional.
 | **Pipeline** | All four + execution schedule | Occasional |
 | **Image** | Build output (immutable artifact) | Per execution |
 
-![Components combine into a Recipe; the build instance from the Infrastructure Configuration runs Build then Test Components to produce an immutable AMI, which the Distribution Configuration copies to other regions and accounts](/diagrams/soa-c02-w7-image-pipeline.svg)
+![Components combine into a Recipe; the build instance from the Infrastructure Configuration runs Build then Test Components to produce an immutable AMI, which the Distribution Configuration copies to other regions and accounts](/diagrams/en/soa-c02-w7-image-pipeline.svg)
 
 Importance emerges in "operate Golden AMI for multiple OS" scenario. Building three OS (Amazon Linux 2, RHEL 8, Ubuntu 22.04) Golden AMIs reuses identical "install corporate CloudWatch Agent" Component across all three. Recipe multiplies; Component shared. Image Builder fusing Recipe/Component would require triple code copy.
 
@@ -90,7 +90,7 @@ aws autoscaling start-instance-refresh \
 
 > 🔍 **Deeper Dive**: Instance Refresh internally leverages Lifecycle Hooks. Terminating existing instance pauses at `Terminating:Wait`, new instance at `Pending:Wait`. During hooks, ops simultaneously CodeDeploy code deployment or precisely synchronize ALB Target Group transitions. AWS re:Invent 2020 COM301 session detailed.
 
-![After a new launch template version points to the new AMI, start-instance-refresh replaces instances in batches while keeping minimum healthy capacity, with optional checkpoints](/diagrams/soa-c02-w7-instance-refresh.svg)
+![After a new launch template version points to the new AMI, start-instance-refresh replaces instances in batches while keeping minimum healthy capacity, with optional checkpoints](/diagrams/en/soa-c02-w7-instance-refresh.svg)
 
 ## DLM: Not Backup, EBS Snapshot Lifecycle
 

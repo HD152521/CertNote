@@ -205,7 +205,7 @@ echo "Stacks using this Export: $IMPORTERS"
 | Reusable standard component library | Nested Stack (S3 common template) | Single template source, easy reuse |
 | Multiple deployment teams releasing independently | Cross-Stack Reference | Minimize coupling between Stacks |
 
-![A Nested Stack has a parent coordinating its children as one deployment unit, while a Cross-Stack Reference links fully independent stacks only through Export and Import](/diagrams/soa-c02-w6-nested-vs-cross.svg)
+![A Nested Stack has a parent coordinating its children as one deployment unit, while a Cross-Stack Reference links fully independent stacks only through Export and Import](/diagrams/en/soa-c02-w6-nested-vs-cross.svg)
 
 ## StackSets: "Deploy Organization-Wide in One Go"
 
@@ -382,7 +382,7 @@ aws cloudformation delete-stack-set \
 # Error: Cannot delete if Stack Instances remain
 ```
 
-![One StackSet in the administrator account creates a stack instance per target account and Region, with self-managed and service-managed permission models](/diagrams/soa-c02-w6-stackset-org.svg)
+![One StackSet in the administrator account creates a stack instance per target account and Region, with self-managed and service-managed permission models](/diagrams/en/soa-c02-w6-stackset-org.svg)
 
 ## DependsOn: Explicit Dependency Relationships
 

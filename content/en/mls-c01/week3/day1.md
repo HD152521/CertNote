@@ -88,7 +88,7 @@ lower, upper = Q1 - 1.5 * IQR, Q3 + 1.5 * IQR
 df["income"] = df["income"].clip(lower, upper)
 ```
 
-![The box spans Q1 to Q3 with the median line inside; whiskers reach to Q1 minus 1.5 times IQR and Q3 plus 1.5 times IQR, and points beyond those fences are outliers](/diagrams/mls-c01-w3-outlier-iqr-boxplot.svg)
+![The box spans Q1 to Q3 with the median line inside; whiskers reach to Q1 minus 1.5 times IQR and Q3 plus 1.5 times IQR, and points beyond those fences are outliers](/diagrams/en/mls-c01-w3-outlier-iqr-boxplot.svg)
 
 ### Treatment Depends on the Situation
 

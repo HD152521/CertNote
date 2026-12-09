@@ -52,7 +52,7 @@ The reason for separating the validation set from the test set is the **multiple
 
 A single split depends on luck. Especially when data is scarce, which rows land in validation swings the score greatly. **k-fold cross-validation** divides the data into k parts, uses each part once as validation while training on the rest, and averages the scores from the k repetitions.
 
-![In 5-fold CV each fold is the validation part once and five scores are reported as mean ± std; the test set stays sealed and is evaluated once at the end.](/diagrams/mls-c01-w5-kfold-rotation.svg)
+![In 5-fold CV each fold is the validation part once and five scores are reported as mean ± std; the test set stays sealed and is evaluated once at the end.](/diagrams/en/mls-c01-w5-kfold-rotation.svg)
 
 ```
 5-fold cross-validation (■ = validation fold, □ = training fold)

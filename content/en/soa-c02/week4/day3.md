@@ -50,7 +50,7 @@ This CI causes `restricted-ssh` Config Rule to immediately evaluate as NON_COMPL
 - `ResourceDeleted`: Resource deleted
 - `ResourceDeletedNotRecorded`: Deleted resource, not recorded
 
-![The Config Recorder detects a resource change and writes a Configuration Item, a Config Rule evaluates it as COMPLIANT or NON_COMPLIANT, and NON_COMPLIANT can trigger Auto Remediation via SSM Automation](/diagrams/soa-c02-w4-config-flow.svg)
+![The Config Recorder detects a resource change and writes a Configuration Item, a Config Rule evaluates it as COMPLIANT or NON_COMPLIANT, and NON_COMPLIANT can trigger Auto Remediation via SSM Automation](/diagrams/en/soa-c02-w4-config-flow.svg)
 
 > 💡 **Related Theory**: CI design combines **Event Sourcing** and **Snapshot-based State Tracking**. Martin Fowler (2005) defined Event Sourcing as storing state-change events instead of current state. Config stores complete state (Snapshot) at each change point, so not pure Event Sourcing, but timeline-based change tracking serves the same purpose. CI timeline lets you "recreate this resource's exact configuration 3 months ago"—audit evidence for PCI-DSS or SOC 2.
 
@@ -166,7 +166,7 @@ as resource change by Config.
 
 > 🔍 **Deeper Dive**: Config Rule evaluation trigger and Scope setting. For Configuration Change trigger with `scope` specified, Rule runs only when those resource types change. Example: `restricted-ssh` Rule scoped to `AWS::EC2::SecurityGroup` skips running when other resources (EC2 instances) change. No Scope specified = Rule runs on all resource changes, increasing evaluation cost unnecessarily.
 
-![A configuration-change rule evaluates when a new configuration item is recorded, while a periodic rule evaluates every 1, 3, 6, 12 or 24 hours regardless of changes](/diagrams/soa-c02-w4-config-triggers.svg)
+![A configuration-change rule evaluates when a new configuration item is recorded, while a periodic rule evaluates every 1, 3, 6, 12 or 24 hours regardless of changes](/diagrams/en/soa-c02-w4-config-triggers.svg)
 
 ## Custom Rule: Implement Evaluation Logic with Lambda
 

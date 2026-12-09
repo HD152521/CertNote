@@ -42,7 +42,7 @@ Week 8 is the second half of Domain 3 (Modeling) — it covers "on what compute,
 | `/opt/ml/output/` | Failure reason (failure file) | Gets confused with the model artifact path |
 | `/opt/ml/checkpoints/` | Intermediate training checkpoints | What you write here is for resuming, not an artifact |
 
-![The training container reads input data and config under /opt/ml/input and writes the model to /opt/ml/model, a failure reason to /opt/ml/output/failure, and checkpoints to /opt/ml/checkpoints](/diagrams/mls-c01-w8-training-container-paths.svg)
+![The training container reads input data and config under /opt/ml/input and writes the model to /opt/ml/model, a failure reason to /opt/ml/output/failure, and checkpoints to /opt/ml/checkpoints](/diagrams/en/mls-c01-w8-training-container-paths.svg)
 
 SageMaker training is a "managed one-off batch job." It is not an EC2 instance that stays up permanently; it starts at `fit()` and disappears when the job ends. So to preserve intermediate training state, you must export checkpoints to S3. This one-off nature is exactly why Spot training (cheap but interruptible), covered later, fits so naturally.
 

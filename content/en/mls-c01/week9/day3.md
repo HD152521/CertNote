@@ -146,7 +146,7 @@ You need to choose a regression metric
 
 Even if one metric says the model is good, the model may have a systematic flaw. Drawing a **residual plot** (predicted value vs. residual) reveals it.
 
-![Residual plots separate into an ideal band, a funnel (heteroscedasticity), a curve (missed nonlinearity) and one-sided bias.](/diagrams/mls-c01-w9-residual-plot-patterns.svg)
+![Residual plots separate into an ideal band, a funnel (heteroscedasticity), a curve (missed nonlinearity) and one-sided bias.](/diagrams/en/mls-c01-w9-residual-plot-patterns.svg)
 
 ```text
 ① Ideal — constant variance, no pattern     ② Funnel — heteroscedasticity

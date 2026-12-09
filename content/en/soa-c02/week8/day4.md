@@ -21,7 +21,7 @@ Essentially two ways to connect multiple VPCs:
 | Bandwidth | Unlimited per VPC | 50 Gbps per TGW (per attachment) |
 | Suitable scale | 2-5 VPCs | 5+ VPCs |
 
-![Peering connects every VPC pair directly, so N VPCs need N(N-1)/2 connections with no transit through a third VPC; Transit Gateway connects every VPC once to a hub, so N VPCs need only N connections and every VPC reaches every other](/diagrams/soa-c02-w8-peering-vs-tgw.svg)
+![Peering connects every VPC pair directly, so N VPCs need N(N-1)/2 connections with no transit through a third VPC; Transit Gateway connects every VPC once to a hub, so N VPCs need only N connections and every VPC reaches every other](/diagrams/en/soa-c02-w8-peering-vs-tgw.svg)
 
 > 💡 **Related Theory**: Hub-and-Spoke vs Mesh trade-off is a classic 1980s telecommunications network design topic. AT&T operated US national telephone network in mesh through 1960s, switched to hub-and-spoke + dynamic routing in 1970s — connection count hitting N² became operationally unsustainable. Airlines' hub-airport model follows same thinking. AWS Transit Gateway brought this industry standard directly to the cloud. Downside: hub could become SPOF, but TGW is AZ multi-replicated so survives single-AZ failure.
 
@@ -89,7 +89,7 @@ Core costs: two components — $0.05 per VPN Connection per-hour, plus data tran
 | Encryption | IPsec built-in | None (separate MACsec) |
 | Use case | Temporary, small-scale, backup | Consistent performance, large-scale, SLA required |
 
-![VPN is an IPsec-encrypted tunnel over the public internet, Direct Connect is dedicated fiber with no encryption by default, and running a VPN over Direct Connect gets consistent latency plus encryption](/diagrams/soa-c02-w8-hybrid-links.svg)
+![VPN is an IPsec-encrypted tunnel over the public internet, Direct Connect is dedicated fiber with no encryption by default, and running a VPN over Direct Connect gets consistent latency plus encryption](/diagrams/en/soa-c02-w8-hybrid-links.svg)
 
 ### VPN's Single Tunnel Limit
 
@@ -198,7 +198,7 @@ These two concepts solve most hybrid DNS problems. Exam question "how does on-pr
 
 > 🔍 **Deeper Dive**: Route 53 Resolver internally is same component as VPC's `.2` IP (AmazonProvidedDNS). That DNS resolver auto-enabling when creating VPC is actually a Route 53 Resolver instance. Adding Endpoint is essentially "expose this resolver to outside by allocating ENI." So if VPC's `enableDnsSupport` is off, Resolver Endpoint won't work.
 
-![The outbound endpoint sends VPC queries to on-premises DNS, and the inbound endpoint lets on-premises servers query private hosted zones in the VPC](/diagrams/soa-c02-w8-r53-resolver.svg)
+![The outbound endpoint sends VPC queries to on-premises DNS, and the inbound endpoint lets on-premises servers query private hosted zones in the VPC](/diagrams/en/soa-c02-w8-r53-resolver.svg)
 
 ## Multi-Region DR — Active-Active vs Active-Passive
 

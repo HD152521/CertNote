@@ -35,7 +35,7 @@ Store:   Store (encrypted data, Encrypted DEK) as one bundle
 Decrypt: Send the Encrypted DEK to KMS Decrypt → recover the Plaintext DEK → decrypt locally
 ```
 
-![GenerateDataKey's Plaintext DEK encrypts locally with AES-256 and is destroyed right after; the Encrypted DEK is stored with the ciphertext and sent back to KMS Decrypt to recover the Plaintext DEK](/diagrams/soa-c02-w9-envelope-encryption.svg)
+![GenerateDataKey's Plaintext DEK encrypts locally with AES-256 and is destroyed right after; the Encrypted DEK is stored with the ciphertext and sent back to KMS Decrypt to recover the Plaintext DEK](/diagrams/en/soa-c02-w9-envelope-encryption.svg)
 
 The key point is that **the Plaintext DEK is erased from memory right after use.** All that remains on disk is the encrypted data and the encrypted DEK, and even combining the two, you can't decrypt without the master key. S3 SSE-KMS, EBS encryption, and RDS encryption all use this pattern internally. EBS creates a separate DEK for each volume, encrypts that DEK with the designated KMS key, and attaches it to the volume metadata.
 
@@ -65,7 +65,7 @@ One line in the default Key Policy creates this structure.
 
 KMS permission evaluation lets the Key Policy decide first — "did the Key Policy delegate trust to IAM?" is decided first, and if delegated, passing requires just one of the IAM Policy or a Grant to allow it. However, an explicit Deny at any stage is rejected immediately: this is the "explicit deny wins" principle common to all of IAM. A Grant is a device for giving temporary permissions without modifying the Key Policy, so it is useful for automation, and when AWS services (EBS, RDS, and so on) use a key on a user's behalf, they internally issue a Grant. That is why, when you create an encrypted EBS volume, you can see with `list-grants` that a Grant is automatically attached to the key. Encryption Context is not part of this permission-evaluation chain at all — it's a separate cryptographic check (additional authenticated data) performed after permission has already been granted, and if the context presented at decryption doesn't match the one used at encryption, decryption itself fails even with full permissions.
 
-![Access to a KMS key comes through the key policy directly, through an IAM policy only when the key policy has the account root statement enabling IAM policies, or through a grant that needs no key policy edit; an explicit Deny blocks every path](/diagrams/soa-c02-w9-key-policy-grants.svg)
+![Access to a KMS key comes through the key policy directly, through an IAM policy only when the key policy has the account root statement enabling IAM policies, or through a grant that needs no key policy edit; an explicit Deny blocks every path](/diagrams/en/soa-c02-w9-key-policy-grants.svg)
 
 Suppose a SaaS company manages its KMS key policy with IaC (Terraform), deploys a template with the root delegation line missing, and locks its production key. The RDS and S3 data encrypted with that key becomes inaccessible, and the company needs AWS Support's help to restore the key policy. This hypothetical case has two lessons. First, always name in the Key Policy the principal that will manage the key (usually the security team role), separately from the root delegation. Second, place an explicit human approval step even in IaC for KMS key deletion and policy changes. To prevent a recurrence, you can put a guardrail on Key Policy changes with an SCP (Service Control Policy).
 

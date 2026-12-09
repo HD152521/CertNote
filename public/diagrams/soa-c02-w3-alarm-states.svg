@@ -1,34 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t1 d1">
-<title id="t1">CloudWatch Alarm's 3-state machine</title>
-<desc id="d1">An alarm moves between OK, ALARM and INSUFFICIENT_DATA. Crossing the M-of-N threshold moves it to ALARM, returning below threshold moves it back to OK, and missing datapoints move it to INSUFFICIENT_DATA. Every transition fires an EventBridge state-change event.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .box{fill:#2d333b;stroke-width:1.5}
-  .go{stroke:#6cb6ff;stroke-width:1.6;fill:none;marker-end:url(#a1)}
-  .dash{stroke:#768390;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#a1)}
-</style>
-<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
-<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker></defs>
-<rect class="box" x="40" y="80" width="140" height="50" rx="8" stroke="#8ddb8c"/><text class="t" x="110" y="110">OK</text>
-<rect class="box" x="310" y="80" width="140" height="50" rx="8" stroke="#f0a35e"/><text class="t" x="380" y="110">ALARM</text>
-<rect class="box" x="150" y="170" width="200" height="40" rx="8" stroke="#768390"/><text class="t" x="250" y="195" style="font-size:12px">INSUFFICIENT_DATA</text>
-<path class="go" d="M180 95 H308"/>
-<text class="m" x="245" y="83">M of N breach</text>
-<path class="go" d="M310 118 L185 110"/>
-<text class="m" x="245" y="138">below threshold again</text>
-<path class="dash" d="M110 130 L185 168"/>
-<path class="dash" d="M380 130 L300 168"/>
-<text class="m" x="130" y="155">missing data</text>
-<text class="m" x="350" y="155">missing data</text>
-<rect class="box" x="520" y="40" width="210" height="150" rx="8" stroke="#444c56"/>
-<text class="t" x="625" y="62" style="font-size:12px">Every transition</text>
-<text class="m" x="625" y="84">fires EventBridge</text>
-<text class="m" x="625" y="100">"Alarm State Change"</text>
-<text class="m" x="625" y="122">→ SNS · Lambda</text>
-<text class="m" x="625" y="138">→ Auto Scaling</text>
-<text class="m" x="625" y="154">→ EC2 Recover/Reboot</text>
-<text class="m" x="625" y="170">→ SSM Automation</text>
-<path class="go" d="M451 105 H518"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 388" width="760" height="388" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">CloudWatch 알람의 세 상태</title><desc id="d">OK, ALARM, INSUFFICIENT_DATA 사이를 M of N 위반과 데이터 누락으로 오가며, 상태가 바뀌면 알람 작업과 EventBridge 이벤트가 나간다</desc>
+<rect x="1" y="1" width="758" height="386" rx="14" fill="#1c2128" stroke="#373e47"/>
+<circle cx="160" cy="92" r="46" fill="#57ab5a" fill-opacity=".18"/><circle cx="160" cy="92" r="34" fill="#57ab5a" stroke="#57ab5a" stroke-width="2.5"/><text x="160" y="103" fill="#fff" font-size="30" font-weight="800">✓</text><text x="160" y="160" fill="#57ab5a" font-size="14" font-weight="700">OK</text><circle cx="600" cy="92" r="46" fill="#e5534b" fill-opacity=".18"/><circle cx="600" cy="92" r="34" fill="#e5534b" stroke="#e5534b" stroke-width="2.5"/><text x="600" y="103" fill="#fff" font-size="30" font-weight="800">!</text><text x="600" y="160" fill="#e5534b" font-size="14" font-weight="700">ALARM</text><circle cx="380" cy="226" r="46" fill="#768390" fill-opacity=".18"/><circle cx="380" cy="226" r="34" fill="#768390" stroke="#768390" stroke-width="2.5"/><text x="380" y="237" fill="#fff" font-size="30" font-weight="800">?</text><text x="380" y="294" fill="#768390" font-size="14" font-weight="700">INSUFFICIENT_DATA</text><path d="M214 74Q380 22 546 74" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M550 76L542.7 67.7L539.1 77.6z" fill="#e5534b"/><text x="380" y="38" font-weight="700">N개 중 M개가 임계값 위반</text><path d="M546 106Q380 140 214 106" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M210 105L218.0 112.6L220.7 102.4z" fill="#57ab5a"/><text x="380" y="142" font-weight="700">다시 정상 범위</text><path d="M206 150L315.9 210.6" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M322 214L316.1 204.7L311.0 214.0z" fill="#768390"/><path d="M554 150L444.1 210.6" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M438 214L449.0 214.0L443.9 204.7z" fill="#768390"/><text x="222" y="196" fill="#909dab" font-size="12">데이터 누락</text><text x="540" y="196" fill="#909dab" font-size="12">데이터 누락</text><text x="262" y="234" fill="#909dab" font-size="12" text-anchor="end">만든 직후</text><path d="M272 230L319.0 230.0" fill="none" stroke="#768390" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M326 230L316.3 224.7L316.3 235.3z" fill="#768390"/><g transform="translate(52 350)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-18 11q6-4 6-17q2-12 12-12t12 12q0 13 6 17z" fill="#2d333b"/><path d="M-5 17q5 6 10 0M0 -22v4"/></g><text x="86" y="346" font-size="14" font-weight="700" text-anchor="start">알람 작업</text><text x="86" y="366" fill="#909dab" font-size="12" text-anchor="start">SNS · Auto Scaling · EC2 Recover/Reboot</text><g transform="translate(424 350)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 -23l-18 27h11l-3 19l20-29h-12z" fill="#2d333b"/></g><text x="452" y="346" font-size="14" font-weight="700" text-anchor="start">전이마다 EventBridge 이벤트</text><text x="452" y="366" fill="#909dab" font-size="12" text-anchor="start">→ Lambda · SNS · SSM Automation</text><path d="M20 314H740" fill="none" stroke="#373e47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

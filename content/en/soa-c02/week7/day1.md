@@ -26,7 +26,7 @@ Everyone memorizes deployment policy comparison tables. The problem: when judgin
 | **Immutable** | 10-20m | None | Maintained | **2x** (temp) | Fast (old ASG alive) | 0% (post-validation switch) |
 | **Blue-Green (URL Swap)** | 15-30m + DNS TTL | None | Maintained | **2x** (parallel) | Instant (CNAME revert) | 0% (post-validation switch) |
 
-![All at once replaces everything together with downtime; Rolling replaces batch by batch and briefly shrinks capacity; Rolling with batch adds a batch first to hold capacity; Immutable and Blue-Green build a whole new fleet alongside and cut over after validation](/diagrams/soa-c02-w7-deploy-policies.svg)
+![All at once replaces everything together with downtime; Rolling replaces batch by batch and briefly shrinks capacity; Rolling with batch adds a batch first to hold capacity; Immutable and Blue-Green build a whole new fleet alongside and cut over after validation](/diagrams/en/soa-c02-w7-deploy-policies.svg)
 
 Many say "never use All at once in production," but it's actually **most rational for dev/staging**. No traffic impact, fastest deployment, failure = redeploy again. When operators choose policies, the key metric is "environment tier × failure cost."
 
@@ -87,7 +87,7 @@ SQS Daemon receives message, HTTP POSTs to local app (usually port 80); app retu
 
 > 🔍 **Deeper Dive**: SQS Daemon includes HTTP headers: `X-Aws-Sqsd-Msgid`, `X-Aws-Sqsd-Queue`, `X-Aws-Sqsd-First-Received-At`, `X-Aws-Sqsd-Receive-Count`. Apps can examine `Receive-Count` to adapt strategy by retry count (e.g., ≥3 → static analysis → immediate DLQ move). Defining periodic tasks via `cron.yaml` internally creates lock messages for leader election (preventing concurrent runs across instances).
 
-![The SQS daemon polls the queue and POSTs each message to the local app; 200 deletes it, anything else makes it reappear after the visibility timeout](/diagrams/soa-c02-w7-worker-tier.svg)
+![The SQS daemon polls the queue and POSTs each message to the local app; 200 deletes it, anything else makes it reappear after the visibility timeout](/diagrams/en/soa-c02-w7-worker-tier.svg)
 
 ## RDS Externalization: Lessons Learned Only After Failure
 

@@ -31,7 +31,7 @@ The splitting of Secrets Manager's rotation Lambda into 4 steps is a state machi
                    (the old version is demoted to AWSPREVIOUS)
 ```
 
-![A testSecret failure leaves AWSCURRENT untouched so the app is unaffected; only a successful finishSecret moves AWSCURRENT to the new version, demoting the old one to AWSPREVIOUS](/diagrams/soa-c02-w9-rotation-4steps.svg)
+![A testSecret failure leaves AWSCURRENT untouched so the app is unaffected; only a successful finishSecret moves AWSCURRENT to the new version, demoting the old one to AWSPREVIOUS](/diagrams/en/soa-c02-w9-rotation-4steps.svg)
 
 The key to this 4-step separation is that **if the verification in step 3 fails, the whole rotation stops safely**. Since the AWSCURRENT label keeps pointing to the old version to the end, even if the rotation breaks midway the application still receives the old, working secret. If rotation were only two steps, "change the DB → change the store," the moment the DB changed but the store update failed, the entire system would fall into being unable to authenticate. The 4 steps + label tracking is a kind of transaction imitation designed to converge to a consistent state no matter where it fails.
 

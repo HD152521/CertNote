@@ -29,7 +29,7 @@ AWS Organizations is the nervous system of this multi-account operation. SCPs, c
    │       └─ Developer2 Account
 ```
 
-![In a Root-over-OU-over-account structure, an SCP attached to an OU applies to every account under it, and a child OU inherits the SCPs of every ancestor OU up to Root](/diagrams/soa-c02-w1-org-hierarchy.svg)
+![In a Root-over-OU-over-account structure, an SCP attached to an OU applies to every account under it, and a child OU inherits the SCPs of every ancestor OU up to Root](/diagrams/en/soa-c02-w1-org-hierarchy.svg)
 
 | Unit | Meaning |
 |------|------|

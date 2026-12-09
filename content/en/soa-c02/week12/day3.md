@@ -29,7 +29,7 @@ Internet
 [EC2 instance] ── The OS firewall (iptables, etc.) is yet another separate layer
 ```
 
-![Inbound packet checkpoints: IGW, route table, NACL, security group, OS firewall](/diagrams/soa-c02-w12-inbound-checkpoints.svg)
+![Inbound packet checkpoints: IGW, route table, NACL, security group, OS firewall](/diagrams/en/soa-c02-w12-inbound-checkpoints.svg)
 
 This order matters because it becomes the decision tree for troubleshooting. If "I can't connect to the EC2 instance," ask from the top: does it have a public IP? Is there a route in the route table? Does the NACL block that port? Does the SG allow it? If the response isn't coming back, suspect the NACL **outbound** (ephemeral port). Walking through the checkpoints in order narrows down where it is blocked.
 

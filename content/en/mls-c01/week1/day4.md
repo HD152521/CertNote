@@ -79,7 +79,7 @@ Exposing sensitive data such as patient imaging or PII to a public workforce lik
 
 Ground Truth's core cost-saving feature is **automated data labeling** (active learning). The sequence is as follows.
 
-![Active learning keeps high-confidence predictions as automatic labels and routes only ambiguous ones to humans, then repeats.](/diagrams/mls-c01-w1-groundtruth-active-learning.svg)
+![Active learning keeps high-confidence predictions as automatic labels and routes only ambiguous ones to humans, then repeats.](/diagrams/en/mls-c01-w1-groundtruth-active-learning.svg)
 
 ```
 1. Humans label a portion (the seed)

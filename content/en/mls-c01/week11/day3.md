@@ -163,7 +163,7 @@ A gateway endpoint is "a routing change that diverts the path to S3 inside AWS,"
 
 If you only place the job in a private subnet and do not create an S3 gateway endpoint, training cannot receive its data and stalls. "The job will not start after I isolated it" is usually a missing endpoint.
 
-![A training job in a private subnet reaching S3 through a gateway endpoint and SageMaker API, ECR, CloudWatch and STS through interface endpoints, with no route to the Internet](/diagrams/mls-c01-w11-vpc-private-training.svg)
+![A training job in a private subnet reaching S3 through a gateway endpoint and SageMaker API, ECR, CloudWatch and STS through interface endpoints, with no route to the Internet](/diagrams/en/mls-c01-w11-vpc-private-training.svg)
 
 ## KMS Encryption: Protection at Rest and in Transit
 

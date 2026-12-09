@@ -33,7 +33,7 @@ In other words, even a single model has countless (precision, recall) pairs depe
 
 > ⚠️ **Trap**: Changing the threshold does **not change AUC**, because AUC is already the result of sweeping all thresholds. An option like "find the threshold that maximizes AUC" is wrong.
 
-![Negative and positive examples have overlapping score distributions; moving the threshold line left catches more true positives but also more false positives from the negative curve's tail](/diagrams/mls-c01-w9-threshold-score-distributions.svg)
+![Negative and positive examples have overlapping score distributions; moving the threshold line left catches more true positives but also more false positives from the negative curve's tail](/diagrams/en/mls-c01-w9-threshold-score-distributions.svg)
 
 ## ROC Curve: TPR vs FPR
 

@@ -179,7 +179,7 @@ When two correlated features exist in a tree model, the importance is split betw
 
 Feature selection is not a one-shot job but a funnel that filters in order from the cheapest step.
 
-![Feature selection is a funnel from cheap filters to costly wrappers, with cost rising in later steps.](/diagrams/mls-c01-w4-selection-funnel.svg)
+![Feature selection is a funnel from cheap filters to costly wrappers, with cost rising in later steps.](/diagrams/en/mls-c01-w4-selection-funnel.svg)
 
 ```
 [Hundreds to thousands of raw features]

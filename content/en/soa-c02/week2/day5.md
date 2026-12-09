@@ -117,7 +117,7 @@ Review most-common misconception: "EC2 memory from Detailed Monitoring." Detaile
 
 Root cause: **measurement location**. EC2 CPU, network, disk I/O measured at **hypervisor level (Nitro System)** (`CPUUtilization`, `NetworkIn/Out`, `EBS Read/WriteOps`). Even hung guest OS, hypervisor sees vCPU scheduling and block I/O → measurement continues. But **memory usage, disk usage (df), swap = guest OS page table, filesystem metadata** — hypervisor can't see (`mem_used_percent`, `disk_used_percent`, `swap_used_percent` → Agent required). If visible, violates virtualization isolation.
 
-![CPU, network and EBS I/O are measured at the hypervisor level and need no agent; memory, disk usage and swap live inside the guest OS's own page tables and filesystem metadata, invisible to the hypervisor, so an Agent is required](/diagrams/soa-c02-w2-agent-metrics-gap.svg)
+![CPU, network and EBS I/O are measured at the hypervisor level and need no agent; memory, disk usage and swap live inside the guest OS's own page tables and filesystem metadata, invisible to the hypervisor, so an Agent is required](/diagrams/en/soa-c02-w2-agent-metrics-gap.svg)
 
 > 🔍 **Deeper context**: This boundary = IaaS vs PaaS/FaaS responsibility split. **Lambda, Fargate include memory as standard metric** — AWS operates guest OS, can expose OS internals. "Is memory metric standard" = *who owns OS?* result. Hence "EC2 memory" → Agent, "Lambda/Fargate memory" → standard metric (or REPORT `maxMemoryUsed`).
 

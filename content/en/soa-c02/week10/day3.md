@@ -24,7 +24,7 @@ The cost: **replication lag**. Replicas always lag Primary slightly (millisecond
 
 Read Replica's two powerful uses: First, **Cross-Region Read Replica**—replicas can live in other regions. Async means inter-region 180ms latency doesn't hurt Primary performance (doesn't wait anyway). Second, **promote**—replica becomes independent DB. If Primary's entire region fails, promote replica in different region to new Primary. This is why Cross-Region Read Replica becomes **DR tool**. But promote is manual (or automation-triggered), and promoting breaks replication, making it independent.
 
-![Multi-AZ waits for the standby's ack before confirming a commit, giving RPO 0, while a Read Replica never waits so it stays fast but falls behind](/diagrams/soa-c02-w10-multiaz-vs-replica.svg)
+![Multi-AZ waits for the standby's ack before confirming a commit, giving RPO 0, while a Read Replica never waits so it stays fast but falls behind](/diagrams/en/soa-c02-w10-multiaz-vs-replica.svg)
 
 | Item | Multi-AZ (Instance) | Read Replica |
 |------|---------------------|--------------|
@@ -61,7 +61,7 @@ Multiple endpoints exist for this architecture. **Cluster Endpoint** always poin
 
 > 💡 **Related Theory**: Aurora's quorum replication uses distributed consensus theory's **quorum systems** directly. With N replicas, set write quorum W and read quorum R such that `W + R > N` ensures read and write sets intersect, always reading latest. Aurora sets N=6, W=4, R=3, satisfying `4+3 > 6`—with this margin one AZ (2 replicas) completely dies yet 4 remain to meet write quorum, plus 1 more dies and reads still work. The number 6 is reverse-engineered from goal "survive complete AZ failure + 1 additional replica failure simultaneously." Distributed DBs like Dynamo, Cassandra use identical quorum tuning math.
 
-![The Aurora writer and readers share one cluster volume that keeps six copies of the data across three Availability Zones](/diagrams/soa-c02-w10-aurora-storage.svg)
+![The Aurora writer and readers share one cluster volume that keeps six copies of the data across three Availability Zones](/diagrams/en/soa-c02-w10-aurora-storage.svg)
 
 ## Aurora Global Database—Surviving Region Failure in Under 1 Minute
 

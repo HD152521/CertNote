@@ -8,7 +8,7 @@ This is the problem AWS Audit Manager solves. Audits are inherently periodic, ev
 
 Understanding Audit Manager requires understanding audit structure. Audits always ask two things: "does the policy exist (policy)" and "is it actually followed (evidence)." Audit Manager automates the latter—evidence collection. The former remains organizational responsibility.
 
-![Evidence from Config, CloudTrail, Security Hub and manual uploads flowing through Audit Manager framework, control and assessment into a report](/diagrams/soa-c02-w4-audit-manager-flow.svg)
+![Evidence from Config, CloudTrail, Security Hub and manual uploads flowing through Audit Manager framework, control and assessment into a report](/diagrams/en/soa-c02-w4-audit-manager-flow.svg)
 
 Four-layer hierarchy: **Framework** is the entire audit standard. PCI-DSS Framework contains hundreds of individual control items. **Control** is a Framework unit: "MFA must be enforced for console access." Each Control has one+ **Data Source**. Data Source specifies evidence location: AWS Config Rule results, CloudTrail API calls, Security Hub Finding, direct AWS API calls. **Assessment** is Framework applied to specific account·region scope. Activating Assessment starts Audit Manager periodically pulling evidence from specified Data Sources and connecting to each Control. As evidence accumulates, auditors review in console and export final report as PDF or CSV.
 

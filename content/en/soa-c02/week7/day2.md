@@ -29,7 +29,7 @@ CodeDeploy's In-place and Blue-Green resemble Beanstalk's Rolling/Immutable but 
 | **AMI Change Response** | Not possible | Possible (new ASG uses new AMI) |
 | **Stateful Workload** | Possible | Data migration needed |
 
-![The ALB shifts traffic to the cloned new ASG's (Green) target group, and the Blue ASG stays alive until terminationWaitTimeInMinutes elapses, so re-registering Blue's target group within that window is an instant rollback](/diagrams/soa-c02-w7-bluegreen-traffic.svg)
+![The ALB shifts traffic to the cloned new ASG's (Green) target group, and the Blue ASG stays alive until terminationWaitTimeInMinutes elapses, so re-registering Blue's target group within that window is an instant rollback](/diagrams/en/soa-c02-w7-bluegreen-traffic.svg)
 
 Interesting: **Blue-Green isn't always safer**. Workloads with local disk cache, session storage, log buffers lose that state in Blue-Green. In-place keeps same EC2, preserving disk state. Real-world ops: stateless web apps → Blue-Green; stateful background workers → In-place.
 

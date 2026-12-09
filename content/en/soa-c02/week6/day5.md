@@ -34,7 +34,7 @@ CloudFormation Operations Platform
  AutoScalingRollingUpdate            - AppRegistry (asset grouping)
 ```
 
-![The three stuck stack states and how to recover from each](/diagrams/soa-c02-w6-stack-recovery.svg)
+![The three stuck stack states and how to recover from each](/diagrams/en/soa-c02-w6-stack-recovery.svg)
 
 ## Critical Comparison Table: Commonly Confused Concepts
 

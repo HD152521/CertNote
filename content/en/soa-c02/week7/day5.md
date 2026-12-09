@@ -43,7 +43,7 @@ In production, you combine all three. CloudFormation provisions VPC/ALB/ASG infr
 | **Immutable** | None | Maintained | **2x** | Fast (old ASG survives) | Production where stability is critical |
 | **Blue-Green (URL Swap)** | None | Maintained | **2x** | Immediate (CNAME switch) | Instant rollback required |
 
-![How each deployment policy from all at once to blue/green replaces instances](/diagrams/soa-c02-w7-deploy-policies.svg)
+![How each deployment policy from all at once to blue/green replaces instances](/diagrams/en/soa-c02-w7-deploy-policies.svg)
 
 Critical trap: "Blue-Green = instant 100% switchover" is incorrect. CNAME switch is instant, but DNS TTL means some users stay on the old environment during the window. Beanstalk's default CNAME TTL is 60 seconds, but some ISPs and internal DNS servers cache longer, so actual 100% switchover can take 5-30 minutes.
 

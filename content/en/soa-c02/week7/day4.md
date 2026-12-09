@@ -163,7 +163,7 @@ Stopped EC2 no compute billing, EBS only (GB·month), cost-effective. `pool-stat
 
 `ReuseOnScaleIn=true` interesting. Scale-in returns instance to Warm Pool vs terminating. Next scale-out reuses faster. Disk state remains—app must idempotent.
 
-![Pre-initialized warm pool instances move into the group on scale out to avoid a cold start, and with ReuseOnScaleIn they return to the pool on scale in](/diagrams/soa-c02-w7-warm-pool.svg)
+![Pre-initialized warm pool instances move into the group on scale out to avoid a cold start, and with ReuseOnScaleIn they return to the pool on scale in](/diagrams/en/soa-c02-w7-warm-pool.svg)
 
 ## Lifecycle Hook: Graceful Shutdown Standard
 
@@ -180,7 +180,7 @@ aws autoscaling put-lifecycle-hook \
   --role-arn arn:aws:iam::123:role/ASGNotificationRole
 ```
 
-![An instance pauses in Pending:Wait or Terminating:Wait until complete-lifecycle-action is called or the heartbeat timeout expires, then moves on to InService or Terminated](/diagrams/soa-c02-w7-lifecycle-hook.svg)
+![An instance pauses in Pending:Wait or Terminating:Wait until complete-lifecycle-action is called or the heartbeat timeout expires, then moves on to InService or Terminated](/diagrams/en/soa-c02-w7-lifecycle-hook.svg)
 
 Common pattern:
 1. ASG terminates instance

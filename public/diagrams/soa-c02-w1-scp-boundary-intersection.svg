@@ -1,22 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t1 d1">
-<title id="t1">SCP ∩ Permission Boundary ∩ Identity Policy</title>
-<desc id="d1">Three overlapping circles for SCP, Permission Boundary and Identity Policy. Only the action in the intersection of all three is actually allowed; an explicit Deny anywhere still wins over the whole intersection.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .eff{fill:#8ddb8c;font:700 12px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="298" rx="8"/>
-<circle cx="300" cy="140" r="95" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".6"/>
-<circle cx="460" cy="140" r="95" fill="#f0a35e" fill-opacity=".1" stroke="#f0a35e" stroke-opacity=".6"/>
-<circle cx="380" cy="220" r="95" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".6"/>
-<text class="t" x="245" y="60">SCP</text>
-<text class="m" x="245" y="76" style="font-size:9.5px">account / OU ceiling</text>
-<text class="t" x="515" y="60">Permission Boundary</text>
-<text class="m" x="515" y="76" style="font-size:9.5px">user / role ceiling</text>
-<text class="t" x="380" y="288">Identity Policy — actual grant</text>
-<text class="eff" x="380" y="195">Allowed</text>
-<text class="m" x="380" y="212" style="font-size:9.5px">only here</text>
-<text class="m" x="380" y="30" style="font-size:10px">any explicit Deny, anywhere → still denied</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="13" font-weight="500" text-anchor="middle">
+<title id="t">SCP, Permission Boundary, Identity Policy의 교집합</title><desc id="d">세 정책이 모두 허용하는 부분만 허용되며, 어디서든 명시적 Deny가 있으면 거부된다</desc>
+<rect x="1" y="1" width="758" height="378" rx="14" fill="#1c2128" stroke="#373e47"/>
+<circle cx="312" cy="148" r="112" fill="#539bf5" fill-opacity=".17" stroke="#539bf5" stroke-width="3"/><circle cx="448" cy="148" r="112" fill="#b083f0" fill-opacity=".17" stroke="#b083f0" stroke-width="3"/><circle cx="380" cy="250" r="112" fill="#57ab5a" fill-opacity=".17" stroke="#57ab5a" stroke-width="3"/><text x="268" y="108" font-size="16" font-weight="700">SCP</text><text x="268" y="128" fill="#909dab" font-size="12">계정·OU의 한도</text><text x="494" y="102" font-size="15" font-weight="700">Permission</text><text x="494" y="120" font-size="15" font-weight="700">Boundary</text><text x="494" y="140" fill="#909dab" font-size="12">사용자·역할의 한도</text><text x="380" y="314" font-size="15" font-weight="700">Identity Policy</text><text x="380" y="334" fill="#909dab" font-size="12">실제로 주는 권한</text><circle cx="380" cy="178" r="14" fill="#57ab5a" stroke="#57ab5a" stroke-width="2.5"/><path d="M373 178l5 5l9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><text x="380" y="210" font-size="14" font-weight="700">여기만 허용</text><g transform="rotate(-6 646 278)"><rect x="566" y="244" width="160" height="68" rx="10" fill="#e5534b" fill-opacity=".14" stroke="#e5534b" stroke-width="3"/><text x="646" y="272" fill="#e5534b" font-size="15" font-weight="700">explicit Deny</text><text x="646" y="296">하나라도 있으면 거부</text></g><path d="M562 262L410.4 192.9" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M404 190L410.6 198.8L415.0 189.2z" fill="#e5534b"/>
 </svg>

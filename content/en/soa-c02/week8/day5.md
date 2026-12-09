@@ -272,7 +272,7 @@ Where does traffic go?
     └── PrivateLink Endpoint Service (NLB + Allowed Principals)
 ```
 
-![Egress paths: NAT Gateway for the internet, Gateway Endpoint for S3 and DynamoDB, Interface Endpoint for other services](/diagrams/soa-c02-w8-egress-paths.svg)
+![Egress paths: NAT Gateway for the internet, Gateway Endpoint for S3 and DynamoDB, Interface Endpoint for other services](/diagrams/en/soa-c02-w8-egress-paths.svg)
 
 **"Connectivity issue"**
 

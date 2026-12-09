@@ -12,7 +12,7 @@
 
 Yesterday we covered tabular-data algorithms. Today we organize the specialized builtins used when the data has a special shape: **text, images, time series, and sparse interactions**.
 
-![Text, image, time-series and sparse user-item data map to BlazingText, the image algorithms, DeepAR and Factorization Machines.](/diagrams/mls-c01-w6-data-shape-to-builtin.svg)
+![Text, image, time-series and sparse user-item data map to BlazingText, the image algorithms, DeepAR and Factorization Machines.](/diagrams/en/mls-c01-w6-data-shape-to-builtin.svg)
 
 | Data shape | Goal | Builtin | Input format | Reason |
 |------|------|------|------|------|

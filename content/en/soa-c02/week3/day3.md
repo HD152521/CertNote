@@ -31,7 +31,7 @@ CloudWatch Agent is a single binary written in Go. Internally, it performs three
                                               PutMetricData / PutLogEvents
 ```
 
-![One Go binary runs a metrics collector, a log collector and a protocol server concurrently, all pushing to the CloudWatch API](/diagrams/soa-c02-w3-agent-internals.svg)
+![One Go binary runs a metrics collector, a log collector and a protocol server concurrently, all pushing to the CloudWatch API](/diagrams/en/soa-c02-w3-agent-internals.svg)
 
 ## Configuration File Structure: Complete Example
 

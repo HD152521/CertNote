@@ -75,7 +75,7 @@ The core mechanism is **ASFF (AWS Security Finding Format)**. The problem is tha
 
 The problem ASFF solves is the classic data-integration problem of **"canonicalization."** The principle is that to handle heterogeneous data from multiple sources in one system you must convert it to a common representation, and the Common Event Format (CEF) in log integration, STIX/TAXII in security information exchange, and the SNMP MIB in network management all share the same idea. The key insight is that "if N tools talk to each other in M formats you need N×M converters, but if everyone converts only to one standard format, N converters are enough." ASFF is this hub standard of the AWS security ecosystem, and that is why Security Hub can serve as the "integration point" of a SIEM.
 
-![GuardDuty, Inspector, Macie, Config and third-party tools each normalize findings into ASFF, Security Hub aggregates and scores them against security standards, and forwards findings through EventBridge to downstream automation](/diagrams/soa-c02-w9-security-stack.svg)
+![GuardDuty, Inspector, Macie, Config and third-party tools each normalize findings into ASFF, Security Hub aggregates and scores them against security standards, and forwards findings through EventBridge to downstream automation](/diagrams/en/soa-c02-w9-security-stack.svg)
 
 Security Hub's second function is **automated security standard evaluation**. It doesn't stop at gathering findings; it automatically scores whether the account's configuration conforms to industry security standards.
 

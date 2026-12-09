@@ -54,7 +54,7 @@ EventBridge Rule (source: aws.trustedadvisor, detail.status: [ERROR, WARN])
    └──► OpsCenter OpsItem → Create a trackable work item
 ```
 
-![Trusted Advisor results flowing through an EventBridge rule to SNS, Lambda, SSM and OpsCenter](/diagrams/soa-c02-w11-ta-eventbridge.svg)
+![Trusted Advisor results flowing through an EventBridge rule to SNS, Lambda, SSM and OpsCenter](/diagrams/en/soa-c02-w11-ta-eventbridge.svg)
 
 Here a design judgment splits - **how far to take auto-remediation.** "Automatically closing 0.0.0.0/0 SSH" seems safe, but if it was an intended temporary access, automatic blocking disrupts operations. So mature organizations usually auto-remediate only "high-risk and clear violations (public S3, no Root MFA)" and leave ambiguous items at alerts + OpsItem creation, preserving human judgment.
 

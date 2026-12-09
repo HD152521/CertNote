@@ -54,7 +54,7 @@ PCA is a linear dimensionality-reduction technique that finds **orthogonal axes 
 
 Key precondition: **always standardize before PCA**. Because it is variance-based, variables with large scales dominate the principal components.
 
-![A scatter of points is projected with dashed lines onto PC1, the direction of greatest variance; PC2 is orthogonal to PC1 and carries the remaining variance that gets dropped](/diagrams/mls-c01-w4-pca-projection.svg)
+![A scatter of points is projected with dashed lines onto PC1, the direction of greatest variance; PC2 is orthogonal to PC1 and carries the remaining variance that gets dropped](/diagrams/en/mls-c01-w4-pca-projection.svg)
 
 ### Preprocessing Requirements Before PCA
 

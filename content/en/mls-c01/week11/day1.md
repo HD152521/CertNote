@@ -83,7 +83,7 @@ The criterion for choosing among the four is effectively just one: **"Does the q
                                         [Model Registry] new version → approval → redeploy
 ```
 
-![The full Model Monitor flow: baseline plus endpoint data capture compared on a schedule, violations raising CloudWatch alarms, and EventBridge triggering notification or retraining.](/diagrams/mls-c01-w11-model-monitor-pipeline.svg)
+![The full Model Monitor flow: baseline plus endpoint data capture compared on a schedule, violations raising CloudWatch alarms, and EventBridge triggering notification or retraining.](/diagrams/en/mls-c01-w11-model-monitor-pipeline.svg)
 
 ## Step 1 — Data Capture
 
