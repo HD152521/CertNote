@@ -190,6 +190,8 @@ MILLER     CLARK      KING
 | `E.MGR = M.EMPNO(+)` | E (사원) | 14 | 모든 사원 + 관리자(없으면 NULL) |
 | `E.MGR(+) = M.EMPNO` | M (관리자 역할) | 21 | 모든 사원을 관리자 자리에 두고 부하를 붙임 |
 
+![(+) 위치에 따라 내부 조인 13행, 사원 기준 외부 조인 14행, 관리자 기준 외부 조인 21행으로 결과 행 수가 달라진다](/diagrams/sqld-w6-selfouter-row-counts.svg)
+
 - 21 은 부하가 있는 6명의 부하 13행에, 부하가 없는 8명이 한 행씩 더해진 수다.
 - 부하가 없는 8명만 고르려면 이 외부 조인에 `E.EMPNO IS NULL` 을 건다. ADAMS·ALLEN·JAMES·MARTIN·MILLER·SMITH·TURNER·WARD 가 나온다. Day 4 의 `CONNECT_BY_ISLEAF = 1` 과 같은 8명이다.
 

@@ -1,52 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t1 d1" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t1">SQL 논리적 실행 순서</title>
 <desc id="d1">FROM에서 시작해 WHERE, GROUP BY, HAVING, SELECT, ORDER BY 순서로 처리된다. 적는 순서(SELECT가 맨 앞)와는 다르다.</desc>
-<style>
-  .bx{stroke-width:1}
-  .t{fill:#adbac7;font:600 15px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .n{fill:#768390;font:700 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.6;fill:none}
-  .card{fill:#22272e;stroke:#373e47}
-</style>
-<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
-<marker id="aexec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
+<defs><marker id="aexec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker></defs>
+<rect x="1" y="1" width="758" height="178" rx="14" fill="#1c2128" stroke="#373e47"/>
 
-<text class="n" x="75" y="38" text-anchor="middle">①</text>
-<rect class="bx" x="20" y="48" width="110" height="64" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="75" y="76" text-anchor="middle" fill="#6cb6ff">FROM</text>
-<text class="m" x="75" y="96" text-anchor="middle">대상 테이블</text>
-<line x1="130" y1="80" x2="144" y2="80" class="ln" marker-end="url(#aexec)"/>
+<text x="75" y="38" fill="#909dab" font-size="13" font-weight="700" text-anchor="middle">①</text>
+<rect x="20" y="48" width="110" height="64" rx="8" fill="#539bf5" fill-opacity=".09" stroke="#539bf5" stroke-opacity=".5"/>
+<text x="75" y="76" fill="#539bf5" font-size="15" font-weight="600" text-anchor="middle">FROM</text>
+<text x="75" y="96" fill="#909dab" font-size="11" text-anchor="middle">대상 테이블</text>
+<line x1="130" y1="80" x2="144" y2="80" stroke="#545d68" stroke-width="1.6" fill="none" marker-end="url(#aexec)"/>
 
-<text class="n" x="199" y="38" text-anchor="middle">②</text>
-<rect class="bx" x="144" y="48" width="110" height="64" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="t" x="199" y="76" text-anchor="middle" fill="#f0a35e">WHERE</text>
-<text class="m" x="199" y="96" text-anchor="middle">행을 거른다</text>
-<line x1="254" y1="80" x2="268" y2="80" class="ln" marker-end="url(#aexec)"/>
+<text x="199" y="38" fill="#909dab" font-size="13" font-weight="700" text-anchor="middle">②</text>
+<rect x="144" y="48" width="110" height="64" rx="8" fill="#e0823d" fill-opacity=".09" stroke="#e0823d" stroke-opacity=".5"/>
+<text x="199" y="76" fill="#e0823d" font-size="15" font-weight="600" text-anchor="middle">WHERE</text>
+<text x="199" y="96" fill="#909dab" font-size="11" text-anchor="middle">행을 거른다</text>
+<line x1="254" y1="80" x2="268" y2="80" stroke="#545d68" stroke-width="1.6" fill="none" marker-end="url(#aexec)"/>
 
-<text class="n" x="323" y="38" text-anchor="middle">③</text>
-<rect class="bx" x="268" y="48" width="110" height="64" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="t" x="323" y="76" text-anchor="middle" fill="#dcbdfb">GROUP BY</text>
-<text class="m" x="323" y="96" text-anchor="middle">그룹을 만든다</text>
-<line x1="378" y1="80" x2="392" y2="80" class="ln" marker-end="url(#aexec)"/>
+<text x="323" y="38" fill="#909dab" font-size="13" font-weight="700" text-anchor="middle">③</text>
+<rect x="268" y="48" width="110" height="64" rx="8" fill="#b083f0" fill-opacity=".09" stroke="#b083f0" stroke-opacity=".5"/>
+<text x="323" y="76" fill="#b083f0" font-size="15" font-weight="600" text-anchor="middle">GROUP BY</text>
+<text x="323" y="96" fill="#909dab" font-size="11" text-anchor="middle">그룹을 만든다</text>
+<line x1="378" y1="80" x2="392" y2="80" stroke="#545d68" stroke-width="1.6" fill="none" marker-end="url(#aexec)"/>
 
-<text class="n" x="447" y="38" text-anchor="middle">④</text>
-<rect class="bx" x="392" y="48" width="110" height="64" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="447" y="76" text-anchor="middle" fill="#8ddb8c">HAVING</text>
-<text class="m" x="447" y="96" text-anchor="middle">그룹을 거른다</text>
-<line x1="502" y1="80" x2="516" y2="80" class="ln" marker-end="url(#aexec)"/>
+<text x="447" y="38" fill="#909dab" font-size="13" font-weight="700" text-anchor="middle">④</text>
+<rect x="392" y="48" width="110" height="64" rx="8" fill="#57ab5a" fill-opacity=".09" stroke="#57ab5a" stroke-opacity=".5"/>
+<text x="447" y="76" fill="#57ab5a" font-size="15" font-weight="600" text-anchor="middle">HAVING</text>
+<text x="447" y="96" fill="#909dab" font-size="11" text-anchor="middle">그룹을 거른다</text>
+<line x1="502" y1="80" x2="516" y2="80" stroke="#545d68" stroke-width="1.6" fill="none" marker-end="url(#aexec)"/>
 
-<text class="n" x="571" y="38" text-anchor="middle">⑤</text>
-<rect class="bx" x="516" y="48" width="110" height="64" rx="6" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
-<text class="t" x="571" y="76" text-anchor="middle" fill="#f47067">SELECT</text>
-<text class="m" x="571" y="96" text-anchor="middle">열·별칭 결정</text>
-<line x1="626" y1="80" x2="640" y2="80" class="ln" marker-end="url(#aexec)"/>
+<text x="571" y="38" fill="#909dab" font-size="13" font-weight="700" text-anchor="middle">⑤</text>
+<rect x="516" y="48" width="110" height="64" rx="8" fill="#e5534b" fill-opacity=".09" stroke="#e5534b" stroke-opacity=".5"/>
+<text x="571" y="76" fill="#e5534b" font-size="15" font-weight="600" text-anchor="middle">SELECT</text>
+<text x="571" y="96" fill="#909dab" font-size="11" text-anchor="middle">열·별칭 결정</text>
+<line x1="626" y1="80" x2="640" y2="80" stroke="#545d68" stroke-width="1.6" fill="none" marker-end="url(#aexec)"/>
 
-<text class="n" x="695" y="38" text-anchor="middle">⑥</text>
-<rect class="bx" x="640" y="48" width="110" height="64" rx="6" fill="#96d0ff" fill-opacity=".09" stroke="#96d0ff" stroke-opacity=".5"/>
-<text class="t" x="695" y="76" text-anchor="middle" fill="#96d0ff">ORDER BY</text>
-<text class="m" x="695" y="96" text-anchor="middle">정렬한다</text>
+<text x="695" y="38" fill="#909dab" font-size="13" font-weight="700" text-anchor="middle">⑥</text>
+<rect x="640" y="48" width="110" height="64" rx="8" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text x="695" y="76" fill="#6cb6ff" font-size="15" font-weight="600" text-anchor="middle">ORDER BY</text>
+<text x="695" y="96" fill="#909dab" font-size="11" text-anchor="middle">정렬한다</text>
 
 <line x1="571" y1="112" x2="571" y2="138" stroke="#545d68" stroke-width="1.2" stroke-dasharray="3,3"/>
-<text class="m" x="571" y="154" text-anchor="middle" fill="#768390">※ 적을 때는 이 SELECT가 맨 앞에 온다 — 실행 순서와는 다르다</text>
+<text x="571" y="154" fill="#909dab" font-size="11" text-anchor="middle">※ 적을 때는 이 SELECT가 맨 앞에 온다 — 실행 순서와는 다르다</text>
 </svg>

@@ -1,39 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t1 d1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-labelledby="t1 d1" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t1">식별 관계와 비식별 관계</title>
 <desc id="d1">식별 관계는 부모의 기본키가 자식 기본키의 일부가 되어 실선으로 잇고, 비식별 관계는 부모의 기본키가 자식의 일반 속성(외래키)으로만 내려가 점선으로 잇는다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.6}
-  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.6}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-  .r{fill:#adbac7;font:600 12px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="238" rx="8"/>
+<defs>
+<marker id="arrSolid" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#539bf5" fill-opacity=".8"/></marker>
+<marker id="arrDash" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#e0823d" fill-opacity=".8"/></marker>
+</defs>
+<rect x="1" y="1" width="758" height="238" rx="14" fill="#1c2128" stroke="#373e47"/>
 <line x1="380" y1="20" x2="380" y2="220" stroke="#373e47" stroke-width="1"/>
 
-<text class="t" x="190" y="34">식별 관계</text>
-<rect class="bx" x="100" y="48" width="180" height="44" rx="6"/>
-<text class="r" x="190" y="66">주문</text>
-<text class="m" x="190" y="82" style="font-size:10.5px">PK 주문번호</text>
-<line x1="190" y1="92" x2="190" y2="124" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#arrSolid)"/>
-<rect class="bx" x="70" y="126" width="240" height="50" rx="6"/>
-<text class="r" x="190" y="146">주문상품</text>
-<text class="m" x="190" y="163" style="font-size:10.5px">PK (주문번호, 상품번호)</text>
-<text class="m" x="190" y="204">부모 PK가 자식 PK의 일부 — 실선</text>
+<text x="190" y="34" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">식별 관계</text>
+<rect x="90" y="48" width="200" height="44" rx="8" fill="#539bf5" fill-opacity=".09" stroke="#539bf5" stroke-opacity=".6"/>
+<text x="190" y="66" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">주문</text>
+<text x="190" y="82" fill="#909dab" font-size="10.5" text-anchor="middle">PK 주문번호</text>
+<line x1="190" y1="92" x2="190" y2="124" stroke="#539bf5" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#arrSolid)"/>
+<rect x="60" y="126" width="260" height="50" rx="8" fill="#539bf5" fill-opacity=".09" stroke="#539bf5" stroke-opacity=".6"/>
+<text x="190" y="146" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">주문상품</text>
+<text x="190" y="163" fill="#909dab" font-size="10.5" text-anchor="middle">PK (주문번호, 상품번호)</text>
+<text x="190" y="204" fill="#909dab" font-size="11" text-anchor="middle">부모 PK가 자식 PK의 일부 — 실선</text>
 
-<text class="t" x="570" y="34">비식별 관계</text>
-<rect class="bx2" x="480" y="48" width="180" height="44" rx="6"/>
-<text class="r" x="570" y="66">DEPT</text>
-<text class="m" x="570" y="82" style="font-size:10.5px">PK DEPTNO</text>
-<line x1="570" y1="92" x2="570" y2="124" stroke="#f0a35e" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrDash)"/>
-<rect class="bx2" x="470" y="126" width="200" height="50" rx="6"/>
-<text class="r" x="570" y="146">EMP</text>
-<text class="m" x="570" y="163" style="font-size:10.5px">FK DEPTNO (일반 속성)</text>
-<text class="m" x="570" y="204">부모 PK가 자식의 일반 속성 — 점선</text>
-
-<defs>
-<marker id="arrSolid" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
-<marker id="arrDash" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
-</defs>
+<text x="570" y="34" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">비식별 관계</text>
+<rect x="480" y="48" width="180" height="44" rx="8" fill="#e0823d" fill-opacity=".09" stroke="#e0823d" stroke-opacity=".6"/>
+<text x="570" y="66" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">DEPT</text>
+<text x="570" y="82" fill="#909dab" font-size="10.5" text-anchor="middle">PK DEPTNO</text>
+<line x1="570" y1="92" x2="570" y2="124" stroke="#e0823d" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrDash)"/>
+<rect x="470" y="126" width="200" height="50" rx="8" fill="#e0823d" fill-opacity=".09" stroke="#e0823d" stroke-opacity=".6"/>
+<text x="570" y="146" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">EMP</text>
+<text x="570" y="163" fill="#909dab" font-size="10.5" text-anchor="middle">FK DEPTNO (일반 속성)</text>
+<text x="570" y="204" fill="#909dab" font-size="11" text-anchor="middle">부모 PK가 자식의 일반 속성 — 점선</text>
 </svg>

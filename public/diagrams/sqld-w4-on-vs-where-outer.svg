@@ -1,34 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t6 d6">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t6 d6" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t6">ON 에 둘까, WHERE 에 둘까</title>
 <desc id="d6">안쪽 테이블 조건을 ON 에 두면 짝짓기 기준이라 짝 없는 부서도 NULL 로 남고, WHERE 에 두면 외부 조인이 끝난 뒤 결과를 걸러 NULL 행이 사라진다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
-  .bxOut{fill:#373e47;fill-opacity:.4;stroke:#768390;stroke-opacity:.5;stroke-dasharray:3,2}
-  .bxGone{fill:#f0a35e;fill-opacity:.08;stroke:#f0a35e;stroke-opacity:.5}
-  .r{fill:#adbac7;font:600 11.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .faint{fill:#768390;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<rect x="1" y="1" width="758" height="228" rx="14" fill="#1c2128" stroke="#373e47"/>
 <line x1="380" y1="20" x2="380" y2="210" stroke="#373e47" stroke-width="1"/>
 
-<text class="t" x="190" y="30">ON 에 조건 — 짝짓기 기준</text>
-<rect class="bx" x="80" y="44" width="120" height="34" rx="5"/><text class="r" x="140" y="66">ACCOUNTING</text>
-<rect class="bx" x="80" y="82" width="120" height="34" rx="5"/><text class="r" x="140" y="104">RESEARCH</text>
-<rect class="bxOut" x="80" y="120" width="120" height="34" rx="5"/><text class="faint" x="140" y="142">SALES (NULL)</text>
-<rect class="bxOut" x="80" y="158" width="120" height="34" rx="5"/><text class="faint" x="140" y="180">OPERATIONS (NULL)</text>
-<text class="m" x="140" y="204">짝 없는 부서도 NULL 로 남는다 (5행)</text>
+<text x="190" y="30" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">ON 에 조건 — 짝짓기 기준</text>
+<rect x="80" y="44" width="120" height="34" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="140" y="66" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">ACCOUNTING</text>
+<rect x="80" y="82" width="120" height="34" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="140" y="104" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">RESEARCH</text>
+<rect x="80" y="120" width="120" height="34" rx="8" fill="#373e47" fill-opacity=".4" stroke="#909dab" stroke-opacity=".5" stroke-dasharray="3,2"/><text x="140" y="142" fill="#909dab" font-size="11" font-weight="600" text-anchor="middle">SALES (NULL)</text>
+<rect x="80" y="158" width="120" height="34" rx="8" fill="#373e47" fill-opacity=".4" stroke="#909dab" stroke-opacity=".5" stroke-dasharray="3,2"/><text x="140" y="180" fill="#909dab" font-size="11" font-weight="600" text-anchor="middle">OPERATIONS (NULL)</text>
+<text x="140" y="204" fill="#909dab" font-size="11" text-anchor="middle">짝 없는 부서도 NULL 로 남는다 (5행)</text>
 
-<text class="t" x="570" y="30">WHERE 에 조건 — 결과 필터</text>
-<rect class="bx" x="460" y="44" width="120" height="34" rx="5"/><text class="r" x="520" y="66">ACCOUNTING</text>
-<rect class="bx" x="460" y="82" width="120" height="34" rx="5"/><text class="r" x="520" y="104">RESEARCH</text>
-<rect class="bxGone" x="460" y="120" width="120" height="34" rx="5" stroke-dasharray="3,2"/>
-<line x1="470" y1="128" x2="570" y2="146" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3"/>
-<line x1="570" y1="128" x2="470" y2="146" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3"/>
-<rect class="bxGone" x="460" y="158" width="120" height="34" rx="5" stroke-dasharray="3,2"/>
-<line x1="470" y1="166" x2="570" y2="184" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3"/>
-<line x1="570" y1="166" x2="470" y2="184" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3"/>
-<text class="m" x="520" y="204">NULL 행은 조건을 통과 못 해 사라진다 (3행)</text>
+<text x="570" y="30" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">WHERE 에 조건 — 결과 필터</text>
+<rect x="460" y="44" width="120" height="34" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="520" y="66" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">ACCOUNTING</text>
+<rect x="460" y="82" width="120" height="34" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="520" y="104" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">RESEARCH</text>
+<rect x="460" y="120" width="120" height="34" rx="8" fill="#e0823d" fill-opacity=".08" stroke="#e0823d" stroke-opacity=".5" stroke-dasharray="3,2"/>
+<line x1="470" y1="128" x2="570" y2="146" stroke="#e0823d" stroke-opacity=".6" stroke-width="1.3"/>
+<line x1="570" y1="128" x2="470" y2="146" stroke="#e0823d" stroke-opacity=".6" stroke-width="1.3"/>
+<rect x="460" y="158" width="120" height="34" rx="8" fill="#e0823d" fill-opacity=".08" stroke="#e0823d" stroke-opacity=".5" stroke-dasharray="3,2"/>
+<line x1="470" y1="166" x2="570" y2="184" stroke="#e0823d" stroke-opacity=".6" stroke-width="1.3"/>
+<line x1="570" y1="166" x2="470" y2="184" stroke="#e0823d" stroke-opacity=".6" stroke-width="1.3"/>
+<text x="520" y="204" fill="#909dab" font-size="11" text-anchor="middle">NULL 행은 조건을 통과 못 해 사라진다 (3행)</text>
 </svg>

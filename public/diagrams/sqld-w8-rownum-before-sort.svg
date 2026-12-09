@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-labelledby="rnt rnd" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="rnt">ROWNUM 은 정렬보다 먼저 붙는다</title>
+<desc id="rnd">WHERE ROWNUM &lt;= 3 를 먼저 쓰면 아무 3행에 번호를 매긴 뒤 정렬해 번호가 2,3,1로 뒤섞이고 급여 상위 3명이 아니다. 인라인 뷰에서 먼저 정렬하면 정렬된 결과에 1,2,3이 순서대로 붙어 진짜 상위 3명이 된다.</desc>
+<rect x="1" y="1" width="758" height="248" rx="14" fill="#1c2128" stroke="#373e47"/>
+<line x1="380" y1="20" x2="380" y2="230" stroke="#373e47" stroke-width="1"/>
+
+<text x="190" y="30" fill="#e0823d" font-size="12.5" font-weight="700" text-anchor="middle">WHERE ROWNUM &lt;= 3 ORDER BY SAL DESC</text>
+<text x="190" y="46" fill="#909dab" font-size="10.5" text-anchor="middle">① 먼저 읽힌 3행에 번호 → ② 그 3행만 정렬</text>
+<rect x="90" y="58" width="60" height="92" rx="8" fill="#e0823d" fill-opacity=".1" stroke="#e0823d" stroke-opacity=".6"/>
+<text x="120" y="76" fill="#909dab" font-size="10" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">RN</text>
+<text x="120" y="96" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">2</text>
+<text x="120" y="118" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">3</text>
+<text x="120" y="140" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">1</text>
+<rect x="160" y="58" width="150" height="92" rx="8" fill="#e0823d" fill-opacity=".1" stroke="#e0823d" stroke-opacity=".6"/>
+<text x="235" y="76" fill="#909dab" font-size="10" font-weight="700" text-anchor="middle">ENAME · SAL</text>
+<text x="235" y="96" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">ALLEN · 1600</text>
+<text x="235" y="118" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">WARD · 1250</text>
+<text x="235" y="140" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">SMITH · 800</text>
+<text x="190" y="172" fill="#e0823d" font-size="11" font-weight="700" text-anchor="middle">번호가 2,3,1 — 정렬 전에 붙은 증거</text>
+<text x="190" y="190" fill="#909dab" font-size="10.5" text-anchor="middle">먼저 읽힌 3행일 뿐, 급여 상위 3명이 아니다</text>
+<text x="190" y="208" fill="#909dab" font-size="10.5" text-anchor="middle">어느 3행이 먼저 읽힐지도 보장되지 않는다</text>
+
+<text x="570" y="30" fill="#57ab5a" font-size="12.5" font-weight="700" text-anchor="middle">인라인 뷰에서 먼저 ORDER BY, 바깥에서 ROWNUM</text>
+<text x="570" y="46" fill="#909dab" font-size="10.5" text-anchor="middle">① 정렬된 결과 → ② 그 결과에 번호</text>
+<rect x="470" y="58" width="60" height="92" rx="8" fill="#57ab5a" fill-opacity=".1" stroke="#57ab5a" stroke-opacity=".6"/>
+<text x="500" y="76" fill="#909dab" font-size="10" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">RN</text>
+<text x="500" y="96" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">1</text>
+<text x="500" y="118" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">2</text>
+<text x="500" y="140" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">3</text>
+<rect x="540" y="58" width="150" height="92" rx="8" fill="#57ab5a" fill-opacity=".1" stroke="#57ab5a" stroke-opacity=".6"/>
+<text x="615" y="76" fill="#909dab" font-size="10" font-weight="700" text-anchor="middle">ENAME · SAL</text>
+<text x="615" y="96" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">KING · 5000</text>
+<text x="615" y="118" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">FORD · 3000</text>
+<text x="615" y="140" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">SCOTT · 3000</text>
+<text x="570" y="172" fill="#57ab5a" font-size="11" font-weight="700" text-anchor="middle">번호가 1,2,3 — 정렬 뒤에 붙은 결과</text>
+<text x="570" y="190" fill="#909dab" font-size="10.5" text-anchor="middle">진짜 급여 상위 3명(동점 FORD·SCOTT는</text>
+<text x="570" y="208" fill="#909dab" font-size="10.5" text-anchor="middle">ENAME 으로 다시 정렬해 순서를 고정)</text>
+</svg>

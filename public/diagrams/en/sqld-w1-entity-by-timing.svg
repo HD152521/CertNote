@@ -1,29 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="ebt-t ebt-d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="ebt-t ebt-d" font-family='system-ui,-apple-system,"Segoe UI",sans-serif'>
 <title id="ebt-t">Entity types by origin</title>
 <desc id="ebt-d">Main entities such as Order arise from basic entities such as Customer, and transaction entities such as Order Item arise from two parents, Order and Product.</desc>
-<defs><marker id="ebt-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker><marker id="ebt-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker></defs>
-<style>
-.card{fill:#22272e;stroke:#373e47}
-.t{fill:#adbac7;font:600 14px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.m{fill:#768390;font:400 12px system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.c{fill:#adbac7;font:500 12.5px ui-monospace,Consolas,monospace}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
-<text class="t" x="130" y="34" text-anchor="middle">Basic entity</text>
-<text class="m" x="130" y="206" text-anchor="middle">created independently</text>
-<text class="t" x="380" y="34" text-anchor="middle">Main entity</text>
-<text class="m" x="380" y="206" text-anchor="middle">arises from basic entities</text>
-<text class="t" x="630" y="34" text-anchor="middle">Transaction entity</text>
-<text class="m" x="630" y="206" text-anchor="middle">arises from 2+ parents</text>
-<rect x="40" y="56" width="180" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="130" y="83" text-anchor="middle">Customer</text>
-<rect x="40" y="126" width="180" height="44" rx="6" fill="#2d333b" stroke="#6cb6ff" stroke-width="1.5"/>
-<text class="t" x="130" y="153" text-anchor="middle">Product</text>
-<rect x="290" y="56" width="180" height="44" rx="6" fill="#2d333b" stroke="#f0a35e" stroke-width="1.5"/>
-<text class="t" x="380" y="83" text-anchor="middle">Order</text>
-<rect x="540" y="91" width="180" height="44" rx="6" fill="#2d333b" stroke="#8ddb8c" stroke-width="1.5"/>
-<text class="t" x="630" y="118" text-anchor="middle">Order Item</text>
-<path d="M220 78 L288 78" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ebt-b)"/>
-<path d="M470 82 L538 106" stroke="#f0a35e" stroke-width="1.8" fill="none" marker-end="url(#ebt-o)"/>
-<path d="M220 148 H500 L538 124" stroke="#6cb6ff" stroke-width="1.8" fill="none" marker-end="url(#ebt-b)"/>
+<defs><marker id="ebt-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker><marker id="ebt-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0823d"/></marker></defs>
+<rect x="1" y="1" width="758" height="228" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="130" y="34" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Basic entity</text>
+<text x="130" y="206" fill="#909dab" font-size="12" text-anchor="middle">created independently</text>
+<text x="380" y="34" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Main entity</text>
+<text x="380" y="206" fill="#909dab" font-size="12" text-anchor="middle">arises from basic entities</text>
+<text x="630" y="34" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Transaction entity</text>
+<text x="630" y="206" fill="#909dab" font-size="12" text-anchor="middle">arises from 2+ parents</text>
+<rect x="40" y="56" width="180" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="1.5"/>
+<text x="130" y="83" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Customer</text>
+<rect x="40" y="126" width="180" height="44" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="1.5"/>
+<text x="130" y="153" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Product</text>
+<rect x="290" y="56" width="180" height="44" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="1.5"/>
+<text x="380" y="83" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Order</text>
+<rect x="540" y="91" width="180" height="44" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="1.5"/>
+<text x="630" y="118" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Order Item</text>
+<path d="M220 78 L288 78" stroke="#539bf5" stroke-width="1.8" fill="none" marker-end="url(#ebt-b)"/>
+<path d="M470 82 L538 106" stroke="#e0823d" stroke-width="1.8" fill="none" marker-end="url(#ebt-o)"/>
+<path d="M220 148 H500 L538 124" stroke="#539bf5" stroke-width="1.8" fill="none" marker-end="url(#ebt-b)"/>
 </svg>

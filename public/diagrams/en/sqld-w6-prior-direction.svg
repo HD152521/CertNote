@@ -1,40 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t12 d12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t12 d12" font-family='system-ui,-apple-system,"Segoe UI",sans-serif'>
 <title id="t12">Forward and reverse traversal depending on where PRIOR sits</title>
 <desc id="d12">PRIOR EMPNO = MGR puts PRIOR on the parent's EMPNO and walks down from parent to child (forward). PRIOR MGR = EMPNO puts PRIOR on the child's MGR and walks up from child to parent (reverse).</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;text-anchor:middle}
-  .nd{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
-  .nd2{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.6}
-  .v{fill:#adbac7;font:600 11.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .code{fill:#768390;font:600 10.5px ui-monospace, monospace;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
+<defs>
+<marker id="af2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#539bf5" fill-opacity=".8"/></marker>
+<marker id="af3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#b083f0" fill-opacity=".8"/></marker>
+</defs>
+<rect x="1" y="1" width="758" height="218" rx="14" fill="#1c2128" stroke="#373e47"/>
 <line x1="380" y1="20" x2="380" y2="200" stroke="#373e47" stroke-width="1"/>
 
-<text class="t" x="190" y="30">Forward — PRIOR EMPNO = MGR</text>
-<rect class="nd" x="140" y="44" width="100" height="32" rx="5"/><text class="v" x="190" y="65">KING</text>
-<line x1="190" y1="76" x2="190" y2="104" stroke="#6cb6ff" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af2)"/>
-<rect class="nd" x="140" y="106" width="100" height="32" rx="5"/><text class="v" x="190" y="127">JONES</text>
-<line x1="190" y1="138" x2="190" y2="166" stroke="#6cb6ff" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af2)"/>
-<rect class="nd" x="140" y="168" width="100" height="32" rx="5"/><text class="v" x="190" y="189">FORD</text>
-<text class="code" x="310" y="90">PRIOR is on the</text>
-<text class="code" x="310" y="104">parent (EMPNO)</text>
-<text class="m" x="190" y="214">Top down — parent → child</text>
+<text x="190" y="30" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Forward — PRIOR EMPNO = MGR</text>
+<rect x="140" y="44" width="100" height="32" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="190" y="65" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">KING</text>
+<line x1="190" y1="76" x2="190" y2="104" stroke="#539bf5" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af2)"/>
+<rect x="140" y="106" width="100" height="32" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="190" y="127" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">JONES</text>
+<line x1="190" y1="138" x2="190" y2="166" stroke="#539bf5" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af2)"/>
+<rect x="140" y="168" width="100" height="32" rx="8" fill="#539bf5" fill-opacity=".1" stroke="#539bf5" stroke-opacity=".6"/><text x="190" y="189" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">FORD</text>
+<text x="310" y="90" fill="#909dab" font-size="10.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">PRIOR is on the</text>
+<text x="310" y="104" fill="#909dab" font-size="10.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">parent (EMPNO)</text>
+<text x="190" y="214" fill="#909dab" font-size="10.5" text-anchor="middle">Top down — parent → child</text>
 
-<text class="t" x="570" y="30">Reverse — PRIOR MGR = EMPNO</text>
-<rect class="nd2" x="520" y="168" width="100" height="32" rx="5"/><text class="v" x="570" y="189">SMITH</text>
-<line x1="570" y1="168" x2="570" y2="140" stroke="#dcbdfb" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af3)"/>
-<rect class="nd2" x="520" y="106" width="100" height="32" rx="5"/><text class="v" x="570" y="127">FORD</text>
-<line x1="570" y1="106" x2="570" y2="78" stroke="#dcbdfb" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af3)"/>
-<rect class="nd2" x="520" y="44" width="100" height="32" rx="5"/><text class="v" x="570" y="65">JONES</text>
-<text class="code" x="690" y="90">PRIOR is on the</text>
-<text class="code" x="690" y="104">child (MGR)</text>
-<text class="m" x="570" y="214">Bottom up — child → parent</text>
-
-<defs>
-<marker id="af2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
-<marker id="af3" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
-</defs>
+<text x="570" y="30" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Reverse — PRIOR MGR = EMPNO</text>
+<rect x="520" y="168" width="100" height="32" rx="8" fill="#b083f0" fill-opacity=".1" stroke="#b083f0" stroke-opacity=".6"/><text x="570" y="189" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">SMITH</text>
+<line x1="570" y1="168" x2="570" y2="140" stroke="#b083f0" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af3)"/>
+<rect x="520" y="106" width="100" height="32" rx="8" fill="#b083f0" fill-opacity=".1" stroke="#b083f0" stroke-opacity=".6"/><text x="570" y="127" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">FORD</text>
+<line x1="570" y1="106" x2="570" y2="78" stroke="#b083f0" stroke-opacity=".8" stroke-width="1.6" marker-end="url(#af3)"/>
+<rect x="520" y="44" width="100" height="32" rx="8" fill="#b083f0" fill-opacity=".1" stroke="#b083f0" stroke-opacity=".6"/><text x="570" y="65" fill="#cdd9e5" font-size="11.5" font-weight="600" text-anchor="middle">JONES</text>
+<text x="690" y="90" fill="#909dab" font-size="10.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">PRIOR is on the</text>
+<text x="690" y="104" fill="#909dab" font-size="10.5" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">child (MGR)</text>
+<text x="570" y="214" fill="#909dab" font-size="10.5" text-anchor="middle">Bottom up — child → parent</text>
 </svg>

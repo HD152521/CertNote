@@ -134,6 +134,8 @@ SELECT DEPTNO, ENAME, SAL, RANK() OVER (PARTITION BY DEPTNO ORDER BY SAL DESC) A
         30 JAMES             950          6
 ```
 
+![DEPTNO 10·20·30 각각 안에서 RANK가 1부터 다시 시작해 14행이 그대로 남으면서 부서별 순위가 매겨진다](/diagrams/sqld-w6-partition-by-reset.svg)
+
 - 행은 14개 그대로다. GROUP BY DEPTNO 였다면 3행으로 줄었다.
 - 20번의 FORD·SCOTT 는 부서 안에서 공동 1위이고, JONES 는 3위다.
 - PARTITION BY 에는 열을 여럿 쓸 수 있다. `PARTITION BY DEPTNO, JOB` 이면 부서·직무 조합마다 따로 센다.

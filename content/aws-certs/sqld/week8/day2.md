@@ -147,6 +147,8 @@ SELECT ROWNUM, ENAME, SAL FROM EMP WHERE ROWNUM <= 3 ORDER BY SAL DESC;
 - 먼저 읽힌 3행(실습 컨테이너에서는 SMITH·ALLEN·WARD)을 자른 뒤 그 3행만 정렬했다. 급여 상위 3명이 아니다. 어느 3행이 먼저 읽힐지도 보장되지 않는다.
 - 번호 순서가 2, 3, 1 로 뒤섞인 것이 "정렬 전에 번호가 붙었다"는 증거다.
 
+![WHERE ROWNUM<=3 ORDER BY SAL DESC 는 먼저 읽힌 3행에 번호를 매긴 뒤 정렬해 번호가 2,3,1로 뒤섞이고, 인라인 뷰에서 먼저 정렬하면 1,2,3 순서로 진짜 상위 3명이 나온다](/diagrams/sqld-w8-rownum-before-sort.svg)
+
 정렬을 인라인 뷰 안으로 넣으면 정렬된 결과에 번호가 붙는다.
 
 ```sql
