@@ -1,22 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t16 d16">
-<title id="t16">Placing the Tools by Lifecycle Stage</title>
-<desc id="d16">At selection use AI Service Cards; before/after training use SageMaker Clarify; before deployment use Model Cards; in operation, traditional ML uses Model Monitor, generative AI uses Guardrails, and human review uses A2I.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
-  .l{fill:#adbac7;font:600 10px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 8.7px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="178" rx="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" width="760" height="180" role="img" aria-labelledby="t16 d16" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5" font-size="10.5" font-weight="700" text-anchor="middle">
+<title id="t16">Placing tools along the lifecycle</title>
+<desc id="d16">Selection uses AI Service Cards, before/after training uses SageMaker Clarify, before deploy uses Model Cards, operating traditional ML uses Model Monitor, operating generative uses Guardrails, and human review uses A2I.</desc>
+<rect x="1" y="1" width="758" height="178" rx="14" fill="#1c2128" stroke="#373e47"/>
 <line x1="20" y1="110" x2="740" y2="110" stroke="#373e47" stroke-width="1.5"/>
-
-<circle cx="60" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="60" y="130">Select</text><rect class="bx" x="20" y="40" width="80" height="50" rx="5"/><text class="l" x="60" y="60">Service Cards</text><text class="m" x="60" y="76">check fit/limits</text>
-<circle cx="170" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="170" y="130">Pre-training</text><rect class="bx" x="130" y="40" width="80" height="50" rx="5"/><text class="l" x="170" y="60">Clarify</text><text class="m" x="170" y="76">bias measure</text>
-<circle cx="280" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="280" y="130">Post-training</text><rect class="bx" x="240" y="40" width="80" height="50" rx="5"/><text class="l" x="280" y="60">Clarify</text><text class="m" x="280" y="76">explainability</text>
-<circle cx="390" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="390" y="130">Pre-deploy</text><rect class="bx" x="350" y="40" width="80" height="50" rx="5"/><text class="l" x="390" y="60">Model Cards</text><text class="m" x="390" y="76">documentation</text>
-<circle cx="500" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="500" y="130">Ops (trad. ML)</text><rect class="bx" x="460" y="40" width="80" height="50" rx="5"/><text class="l" x="500" y="60">Model Monitor</text><text class="m" x="500" y="76">drift watch</text>
-<circle cx="610" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="610" y="130">Ops (genAI)</text><rect class="bx" x="570" y="40" width="80" height="50" rx="5"/><text class="l" x="610" y="60">Guardrails</text><text class="m" x="610" y="76">I/O filter</text>
-<circle cx="700" cy="110" r="4" fill="#6cb6ff"/><text class="m" x="700" y="130">Human review</text><rect class="bx" x="660" y="40" width="80" height="50" rx="5"/><text class="l" x="700" y="60">A2I</text><text class="m" x="700" y="76">low-confidence</text>
-
-<text class="m" x="380" y="160">Bedrock Model Evaluation (for choosing a generative model) sits off this timeline — it judges FM response quality</text>
+<circle cx="60" cy="110" r="4" fill="#539bf5"/><text x="60" y="130" fill="#909dab" font-size="9.5" font-weight="500">Select</text><rect x="20" y="40" width="80" height="50" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="1.8"/><text x="60" y="60" font-size="10">Service Cards</text><text x="60" y="76" fill="#909dab" font-size="9" font-weight="500">check use/limits</text>
+<circle cx="170" cy="110" r="4" fill="#539bf5"/><text x="170" y="130" fill="#909dab" font-size="9.5" font-weight="500">Pre-train</text><rect x="130" y="40" width="80" height="50" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="1.8"/><text x="170" y="60" font-size="10">Clarify</text><text x="170" y="76" fill="#909dab" font-size="9" font-weight="500">bias measure</text>
+<circle cx="280" cy="110" r="4" fill="#539bf5"/><text x="280" y="130" fill="#909dab" font-size="9.5" font-weight="500">Post-train</text><rect x="240" y="40" width="80" height="50" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="1.8"/><text x="280" y="60" font-size="10">Clarify</text><text x="280" y="76" fill="#909dab" font-size="9" font-weight="500">explainability</text>
+<circle cx="390" cy="110" r="4" fill="#539bf5"/><text x="390" y="130" fill="#909dab" font-size="9.5" font-weight="500">Pre-deploy</text><rect x="350" y="40" width="80" height="50" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="1.8"/><text x="390" y="60" font-size="9.5">Model Cards</text><text x="390" y="76" fill="#909dab" font-size="9" font-weight="500">documentation</text>
+<circle cx="500" cy="110" r="4" fill="#539bf5"/><text x="500" y="130" fill="#909dab" font-size="9.5" font-weight="500">Operate (trad. ML)</text><rect x="460" y="40" width="80" height="50" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="1.8"/><text x="500" y="60" font-size="9">Model Monitor</text><text x="500" y="76" fill="#909dab" font-size="9" font-weight="500">drift watch</text>
+<circle cx="610" cy="110" r="4" fill="#539bf5"/><text x="610" y="130" fill="#909dab" font-size="9.5" font-weight="500">Operate (gen AI)</text><rect x="570" y="40" width="80" height="50" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="1.8"/><text x="610" y="60" font-size="10">Guardrails</text><text x="610" y="76" fill="#909dab" font-size="9" font-weight="500">I/O filter</text>
+<circle cx="700" cy="110" r="4" fill="#539bf5"/><text x="700" y="130" fill="#909dab" font-size="9.5" font-weight="500">Human review</text><rect x="660" y="40" width="80" height="50" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="1.8"/><text x="700" y="60" font-size="10">A2I</text><text x="700" y="76" fill="#909dab" font-size="9" font-weight="500">routes low-confidence</text>
+<text x="380" y="160" fill="#909dab" font-size="10" font-weight="500">Evaluating generative model choice sits off this axis — it's about FM response quality</text>
 </svg>

@@ -1,38 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t8 d8">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t8 d8" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
 <title id="t8">What Amazon Bedrock is</title>
-<desc id="d8">An app calls one Bedrock API and connects to a foundation model from any of several providers — Anthropic, Amazon, Meta, Mistral, Cohere, Stability AI — while Knowledge Bases, Guardrails, and Agents add extra capabilities.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .app{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.55}
-  .api{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.6}
-  .fm{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
-  .ext{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.5}
-  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="198" rx="8"/>
+<desc id="d8">An app calls one Bedrock API and connects to a foundation model from Anthropic, Amazon, Meta, Mistral, Cohere, Stability AI and others, with Knowledge Bases, Guardrails and Agents adding extra capability.</desc>
+<rect x="1" y="1" width="758" height="198" rx="14" fill="#1c2128" stroke="#373e47"/>
+<defs><marker id="bob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker></defs>
+<rect x="20" y="75" width="90" height="50" rx="8" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="65" y="104" font-size="12" font-weight="700" text-anchor="middle">My app</text>
+<rect x="150" y="75" width="130" height="50" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="215" y="104" font-size="12" font-weight="700" text-anchor="middle">Bedrock API</text>
+<line x1="110" y1="100" x2="146" y2="100" stroke="#539bf5" stroke-width="2" marker-end="url(#bob)"/>
 
-<rect class="app" x="20" y="75" width="90" height="50" rx="6"/><text class="l" x="65" y="104">My app</text>
-<rect class="api" x="150" y="75" width="130" height="50" rx="6"/><text class="l" x="215" y="104">Bedrock API</text>
+<rect x="330" y="20" width="160" height="34" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="410" y="41" font-size="10.5" font-weight="700" text-anchor="middle">Claude (Anthropic)</text>
+<rect x="330" y="60" width="160" height="34" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="410" y="81" font-size="10.5" font-weight="700" text-anchor="middle">Titan · Nova (Amazon)</text>
+<rect x="330" y="100" width="160" height="34" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="410" y="121" font-size="10.5" font-weight="700" text-anchor="middle">Llama (Meta)</text>
+<rect x="330" y="140" width="160" height="34" rx="6" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="410" y="161" font-size="10.5" font-weight="700" text-anchor="middle">Mistral · Cohere …</text>
+<line x1="280" y1="90" x2="330" y2="37" stroke="#539bf5" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="280" y1="95" x2="330" y2="77" stroke="#539bf5" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="280" y1="105" x2="330" y2="117" stroke="#539bf5" stroke-opacity=".5" stroke-width="1.3"/>
+<line x1="280" y1="110" x2="330" y2="157" stroke="#539bf5" stroke-opacity=".5" stroke-width="1.3"/>
 
-<rect class="fm" x="330" y="20" width="160" height="34" rx="5"/><text class="l" x="410" y="42" style="font-size:10px">Claude (Anthropic)</text>
-<rect class="fm" x="330" y="60" width="160" height="34" rx="5"/><text class="l" x="410" y="82" style="font-size:10px">Titan · Nova (Amazon)</text>
-<rect class="fm" x="330" y="100" width="160" height="34" rx="5"/><text class="l" x="410" y="122" style="font-size:10px">Llama (Meta)</text>
-<rect class="fm" x="330" y="140" width="160" height="34" rx="5"/><text class="l" x="410" y="162" style="font-size:10px">Mistral · Cohere …</text>
+<rect x="540" y="30" width="190" height="34" rx="6" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="635" y="51" font-size="10.5" font-weight="700" text-anchor="middle">Knowledge Bases (RAG)</text>
+<rect x="540" y="75" width="190" height="34" rx="6" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="635" y="96" font-size="10.5" font-weight="700" text-anchor="middle">Guardrails (safety)</text>
+<rect x="540" y="120" width="190" height="34" rx="6" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="635" y="141" font-size="10.5" font-weight="700" text-anchor="middle">Agents (tool calling)</text>
+<line x1="280" y1="100" x2="540" y2="47" stroke="#b083f0" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3,2"/>
+<line x1="280" y1="100" x2="540" y2="92" stroke="#b083f0" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3,2"/>
+<line x1="280" y1="100" x2="540" y2="137" stroke="#b083f0" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3,2"/>
 
-<line x1="110" y1="100" x2="150" y2="100" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<line x1="280" y1="90" x2="330" y2="37" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-<line x1="280" y1="95" x2="330" y2="77" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-<line x1="280" y1="105" x2="330" y2="117" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-<line x1="280" y1="110" x2="330" y2="157" stroke="#6cb6ff" stroke-opacity=".5" stroke-width="1.2"/>
-
-<rect class="ext" x="540" y="30" width="190" height="34" rx="5"/><text class="l" x="635" y="52" style="font-size:10px">Knowledge Bases (RAG)</text>
-<rect class="ext" x="540" y="75" width="190" height="34" rx="5"/><text class="l" x="635" y="97" style="font-size:10px">Guardrails (safety)</text>
-<rect class="ext" x="540" y="120" width="190" height="34" rx="5"/><text class="l" x="635" y="142" style="font-size:10px">Agents (tool calling)</text>
-<line x1="280" y1="100" x2="540" y2="47" stroke="#dcbdfb" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3,2"/>
-<line x1="280" y1="100" x2="540" y2="92" stroke="#dcbdfb" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3,2"/>
-<line x1="280" y1="100" x2="540" y2="137" stroke="#dcbdfb" stroke-opacity=".4" stroke-width="1" stroke-dasharray="3,2"/>
-
-<text class="m" x="400" y="188">A serverless service that uses multiple FMs through API calls alone, with no infrastructure to manage — model providers cannot access customer prompts or responses</text>
-<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker></defs>
+<text x="400" y="188" fill="#909dab" font-size="10.5" text-anchor="middle">A serverless service — call the API, no infrastructure to manage; model providers can't access customer prompts/responses</text>
 </svg>

@@ -1,36 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t10 d10">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" aria-labelledby="t10 d10" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif' fill="#cdd9e5" font-size="11.5" font-weight="700" text-anchor="middle">
 <title id="t10">학습과 배포 — 추론 방식 네 가지 판단 트리</title>
 <desc id="d10">지금 바로 답이 필요한지 물어 트래픽이 꾸준하면 실시간, 가끔 불규칙하면 서버리스로 가고, 아니라면 데이터가 쌓여 있는지 물어 쌓여 있으면 배치 변환, 하나씩 오고 크고 오래 걸리면 비동기로 간다.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .q{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.5}
-  .a{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, "Malgun Gothic", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="208" rx="8"/>
+<rect x="1" y="1" width="758" height="208" rx="14" fill="#1c2128" stroke="#373e47"/>
+<defs><marker id="dob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b083f0"/></marker><marker id="doc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker></defs>
+<rect x="280" y="15" width="200" height="40" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="380" y="40">지금 바로 답이 필요한가?</text>
 
-<rect class="q" x="280" y="15" width="200" height="40" rx="6"/><text class="l" x="380" y="40">지금 바로 답이 필요한가?</text>
+<rect x="80" y="75" width="190" height="40" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="175" y="100">트래픽이 꾸준한가?</text>
+<rect x="490" y="75" width="190" height="40" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="585" y="100">데이터가 이미 쌓여 있나?</text>
 
-<rect class="q" x="80" y="75" width="190" height="40" rx="6"/><text class="l" x="175" y="100">트래픽이 꾸준한가?</text>
-<rect class="q" x="490" y="75" width="190" height="40" rx="6"/><text class="l" x="585" y="100">데이터가 이미 쌓여 있나?</text>
+<rect x="20" y="150" width="130" height="40" rx="8" fill="#57ab5a" fill-opacity=".12" stroke="#57ab5a" stroke-width="2"/><text x="85" y="175">실시간</text>
+<rect x="180" y="150" width="130" height="40" rx="8" fill="#57ab5a" fill-opacity=".12" stroke="#57ab5a" stroke-width="2"/><text x="245" y="175">서버리스</text>
+<rect x="430" y="150" width="130" height="40" rx="8" fill="#539bf5" fill-opacity=".12" stroke="#539bf5" stroke-width="2"/><text x="495" y="175">배치 변환</text>
+<rect x="590" y="150" width="140" height="40" rx="8" fill="#539bf5" fill-opacity=".12" stroke="#539bf5" stroke-width="2"/><text x="660" y="175">비동기</text>
 
-<rect class="a" x="20" y="150" width="130" height="40" rx="6"/><text class="l" x="85" y="175">실시간</text>
-<rect class="a" x="180" y="150" width="130" height="40" rx="6"/><text class="l" x="245" y="175">서버리스</text>
-<rect class="a" x="430" y="150" width="130" height="40" rx="6"/><text class="l" x="495" y="175">배치 변환</text>
-<rect class="a" x="590" y="150" width="140" height="40" rx="6"/><text class="l" x="660" y="175">비동기</text>
-
-<line x1="330" y1="55" x2="175" y2="75" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/><text class="m" x="230" y="65">예</text>
-<line x1="430" y1="55" x2="585" y2="75" stroke="#dcbdfb" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/><text class="m" x="520" y="65">아니오</text>
-
-<line x1="140" y1="115" x2="85" y2="150" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/><text class="m" x="95" y="135">꾸준/지연 중요</text>
-<line x1="210" y1="115" x2="245" y2="150" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/><text class="m" x="245" y="135">가끔/불규칙</text>
-<line x1="555" y1="115" x2="495" y2="150" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/><text class="m" x="500" y="135">쌓여 있음</text>
-<line x1="620" y1="115" x2="660" y2="150" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/><text class="m" x="665" y="135">하나씩·대용량</text>
-
-<text class="m" x="400" y="200">서버리스 vs 비동기는 크기·시간이 가른다 — 간헐적이면 서버리스, 대용량·장시간이면 비동기</text>
-<defs>
-<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#dcbdfb" fill-opacity=".8"/></marker>
-<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
-</defs>
+<path d="M330 55L175 71" stroke="#b083f0" stroke-width="1.6" fill="none" marker-end="url(#dob)"/><text x="230" y="65" fill="#909dab" font-size="10" font-weight="500">예</text>
+<path d="M430 55L585 71" stroke="#b083f0" stroke-width="1.6" fill="none" marker-end="url(#dob)"/><text x="520" y="65" fill="#909dab" font-size="10" font-weight="500">아니오</text>
+<path d="M140 115L85 146" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#doc)"/><text x="95" y="135" fill="#909dab" font-size="10" font-weight="500">꾸준/지연 중요</text>
+<path d="M210 115L245 146" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#doc)"/><text x="245" y="135" fill="#909dab" font-size="10" font-weight="500">가끔/불규칙</text>
+<path d="M555 115L495 146" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#doc)"/><text x="500" y="135" fill="#909dab" font-size="10" font-weight="500">쌓여 있음</text>
+<path d="M620 115L660 146" stroke="#539bf5" stroke-width="1.6" fill="none" marker-end="url(#doc)"/><text x="665" y="135" fill="#909dab" font-size="10" font-weight="500">하나씩·대용량</text>
+<text x="400" y="200" fill="#909dab" font-size="11" font-weight="500">서버리스 vs 비동기는 크기·시간이 가른다 — 간헐적이면 서버리스, 대용량·장시간이면 비동기</text>
 </svg>

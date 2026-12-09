@@ -1,39 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t12 d12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t12 d12" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5" font-size="11" font-weight="600" text-anchor="middle">
 <title id="t12">Six AI services at a glance</title>
-<desc id="d12">Images/video go to Rekognition, documents to Textract, text analysis to Comprehend, speech becomes text via Transcribe and text becomes speech via Polly, and text translation goes to Translate.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .in{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
-  .sv{fill:#6cb6ff;fill-opacity:.1;stroke:#6cb6ff;stroke-opacity:.55}
-  .l{fill:#adbac7;font:600 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="218" rx="8"/>
-
-<rect class="in" x="20" y="20" width="110" height="32" rx="5"/><text class="l" x="75" y="41" style="font-size:9.5px">Image/video</text>
-<rect class="sv" x="180" y="20" width="140" height="32" rx="5"/><text class="l" x="250" y="41">Rekognition</text>
-<line x1="130" y1="36" x2="180" y2="36" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
-
-<rect class="in" x="20" y="60" width="110" height="32" rx="5"/><text class="l" x="75" y="81" style="font-size:9.5px">Document image</text>
-<rect class="sv" x="180" y="60" width="140" height="32" rx="5"/><text class="l" x="250" y="81">Textract</text>
-<line x1="130" y1="76" x2="180" y2="76" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
-
-<rect class="in" x="20" y="100" width="110" height="32" rx="5"/><text class="l" x="75" y="121" style="font-size:9.5px">Text</text>
-<rect class="sv" x="180" y="100" width="140" height="32" rx="5"/><text class="l" x="250" y="121">Comprehend</text>
-<line x1="130" y1="116" x2="180" y2="116" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
-
-<rect class="in" x="20" y="140" width="110" height="32" rx="5"/><text class="l" x="75" y="161" style="font-size:9.5px">Text (translate)</text>
-<rect class="sv" x="180" y="140" width="140" height="32" rx="5"/><text class="l" x="250" y="161">Translate</text>
-<line x1="130" y1="156" x2="180" y2="156" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
-
-<rect class="in" x="420" y="60" width="110" height="32" rx="5"/><text class="l" x="475" y="81" style="font-size:9.5px">Speech</text>
-<rect class="sv" x="580" y="60" width="140" height="32" rx="5"/><text class="l" x="650" y="81">Transcribe → text</text>
-<line x1="530" y1="76" x2="580" y2="76" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
-
-<rect class="in" x="420" y="100" width="110" height="32" rx="5"/><text class="l" x="475" y="121" style="font-size:9.5px">Text</text>
-<rect class="sv" x="580" y="100" width="140" height="32" rx="5"/><text class="l" x="650" y="121">Polly → speech</text>
-<line x1="530" y1="116" x2="580" y2="116" stroke="#6cb6ff" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a1)"/>
-
-<text class="m" x="400" y="196">Quick recall: photo/video→Rekognition, document→Textract, text analysis→Comprehend·translation→Translate, speech↔text→Transcribe/Polly</text>
-<defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker></defs>
+<desc id="d12">Image/video → Rekognition, documents → Textract, text analysis → Comprehend, speech → Transcribe (to text) and Polly (back to speech), translation → Translate.</desc>
+<rect x="1" y="1" width="758" height="218" rx="14" fill="#1c2128" stroke="#373e47"/>
+<defs><marker id="iob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker></defs>
+<rect x="20" y="20" width="110" height="32" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="75" y="41" font-size="10">Image/video</text>
+<rect x="180" y="20" width="140" height="32" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="250" y="41">Rekognition</text>
+<path d="M130 36H176" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#iob)"/>
+<rect x="20" y="60" width="110" height="32" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="75" y="81" font-size="10">Document image</text>
+<rect x="180" y="60" width="140" height="32" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="250" y="81">Textract</text>
+<path d="M130 76H176" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#iob)"/>
+<rect x="20" y="100" width="110" height="32" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="75" y="121" font-size="10">Text</text>
+<rect x="180" y="100" width="140" height="32" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="250" y="121">Comprehend</text>
+<path d="M130 116H176" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#iob)"/>
+<rect x="20" y="140" width="110" height="32" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="75" y="161" font-size="10">Text (translate)</text>
+<rect x="180" y="140" width="140" height="32" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="250" y="161">Translate</text>
+<path d="M130 156H176" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#iob)"/>
+<rect x="420" y="60" width="110" height="32" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="475" y="81" font-size="10">Speech</text>
+<rect x="580" y="60" width="140" height="32" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="650" y="81" font-size="10.5">Transcribe → text</text>
+<path d="M530 76H576" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#iob)"/>
+<rect x="420" y="100" width="110" height="32" rx="6" fill="#2d333b" stroke="#57ab5a" stroke-width="2"/><text x="475" y="121" font-size="10">Text</text>
+<rect x="580" y="100" width="140" height="32" rx="6" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="650" y="121" font-size="10.5">Polly → speech</text>
+<path d="M530 116H576" stroke="#539bf5" stroke-width="1.5" fill="none" marker-end="url(#iob)"/>
+<text x="400" y="196" fill="#909dab" font-size="10.5" font-weight="500">Memory aid: photo/video→Rekognition, document→Textract, text analysis→Comprehend / translate→Translate, voice↔text→Transcribe/Polly</text>
 </svg>

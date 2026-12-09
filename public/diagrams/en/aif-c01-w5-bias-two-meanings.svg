@@ -1,18 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="tA6 dA6">
-<title id="tA6">The two meanings of "bias"</title>
-<desc id="dA6">Social bias is a fairness issue shown as a gap in results between groups; statistical bias is a model too simple to capture patterns, shown as low performance on both training and validation (underfitting).</desc>
-<defs>
-<marker id="arA6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cb6ff"/></marker>
-<marker id="aoA6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0a35e"/></marker>
-<marker id="amA6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768390"/></marker>
-</defs>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .s{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .box{fill:#2d333b;stroke-width:1.5}
-</style>
-<rect class="card" x="1" y="1" width="758" height="328" rx="8"/>
-<rect class="box" x="20" y="20" width="350" height="290" rx="10" stroke="#f0a35e" fill="none"/><text class="t" x="195" y="48" text-anchor="middle">Social bias (fairness)</text><rect x="120" y="100" width="34" height="90" rx="3" fill="#8ddb8c" fill-opacity=".75"/><rect x="210" y="152" width="34" height="38" rx="3" fill="#f0a35e" fill-opacity=".75"/><text class="m" x="137" y="208" text-anchor="middle">Group A</text><text class="m" x="227" y="208" text-anchor="middle">Group B</text><text class="s" x="195" y="232" text-anchor="middle">Results skewed against a group</text><text class="m" x="195" y="258" text-anchor="middle">Pairs with: fairness · sign: gap between groups</text><text class="m" x="195" y="282" text-anchor="middle">Clue: "unfair to a gender, race or age"</text><rect class="box" x="390" y="20" width="350" height="290" rx="10" stroke="#6cb6ff" fill="none"/><text class="t" x="565" y="48" text-anchor="middle">Statistical bias (bias-variance)</text><rect x="500" y="154" width="34" height="36" rx="3" fill="#6cb6ff" fill-opacity=".75"/><rect x="590" y="156" width="34" height="34" rx="3" fill="#6cb6ff" fill-opacity=".75"/><text class="m" x="517" y="208" text-anchor="middle">Train</text><text class="m" x="607" y="208" text-anchor="middle">Validation</text><text class="s" x="565" y="232" text-anchor="middle">Model too simple to capture the pattern</text><text class="m" x="565" y="258" text-anchor="middle">Pairs with: variance · sign: underfitting</text><text class="m" x="565" y="282" text-anchor="middle">Clue: "low on both train and validation"</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="tA6 dA6" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
+<title id="tA6">Two meanings of "bias"</title>
+<desc id="dA6">Societal bias is a fairness problem showing up as unequal outcomes across groups; statistical bias is a bias-variance problem where the model is too simple, so both train and validation scores are low (underfitting).</desc>
+<rect x="1" y="1" width="758" height="328" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="20" width="350" height="290" rx="12" fill="#2d333b" fill-opacity=".4" stroke="#e0823d" stroke-width="2"/>
+<text x="195" y="48" font-size="14" font-weight="700" text-anchor="middle">Societal bias (fairness)</text>
+<rect x="120" y="100" width="34" height="90" rx="4" fill="#57ab5a" fill-opacity=".8"/><rect x="210" y="152" width="34" height="38" rx="4" fill="#e0823d" fill-opacity=".8"/>
+<text x="137" y="208" fill="#909dab" font-size="10.5" text-anchor="middle">Group A</text><text x="227" y="208" fill="#909dab" font-size="10.5" text-anchor="middle">Group B</text>
+<text x="195" y="232" font-size="12.5" font-weight="700" text-anchor="middle">Outcomes skewed against a group</text>
+<text x="195" y="258" fill="#909dab" font-size="10.5" text-anchor="middle">Paired with: fairness · symptom: gap across groups</text>
+<text x="195" y="282" fill="#909dab" font-size="10.5" text-anchor="middle">Clue: "disadvantages a gender/race/age group"</text>
+
+<rect x="390" y="20" width="350" height="290" rx="12" fill="#2d333b" fill-opacity=".4" stroke="#539bf5" stroke-width="2"/>
+<text x="565" y="48" font-size="14" font-weight="700" text-anchor="middle">Statistical bias (bias-variance)</text>
+<rect x="500" y="154" width="34" height="36" rx="4" fill="#539bf5" fill-opacity=".8"/><rect x="590" y="156" width="34" height="34" rx="4" fill="#539bf5" fill-opacity=".8"/>
+<text x="517" y="208" fill="#909dab" font-size="10.5" text-anchor="middle">Train</text><text x="607" y="208" fill="#909dab" font-size="10.5" text-anchor="middle">Validate</text>
+<text x="565" y="232" font-size="12.5" font-weight="700" text-anchor="middle">Error from a model too simple to fit the pattern</text>
+<text x="565" y="258" fill="#909dab" font-size="10.5" text-anchor="middle">Paired with: variance · symptom: underfitting</text>
+<text x="565" y="282" fill="#909dab" font-size="10.5" text-anchor="middle">Clue: "both train and validation score low"</text>
 </svg>

@@ -1,29 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t6 d6">
-<title id="t6">The Full Flow an LLM Uses to Produce an Answer</title>
-<desc id="d6">Input text is tokenized, each token becomes an embedding, a Transformer computes relationships inside the context window, then next-token prediction repeats under temperature-controlled sampling to produce output.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .bx{fill:#6cb6ff;fill-opacity:.09;stroke:#6cb6ff;stroke-opacity:.5}
-  .bx2{fill:#f0a35e;fill-opacity:.09;stroke:#f0a35e;stroke-opacity:.55}
-  .l{fill:#adbac7;font:600 11px system-ui, -apple-system, sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 9.5px system-ui, -apple-system, sans-serif;text-anchor:middle}
-</style>
-<rect class="card" x="1" y="1" width="758" height="168" rx="8"/>
-
-<rect class="bx" x="10" y="45" width="130" height="55" rx="6"/><text class="l" x="75" y="68">① Tokenize</text><text class="m" x="75" y="85">text → tokens</text>
-<rect class="bx" x="170" y="45" width="130" height="55" rx="6"/><text class="l" x="235" y="68">② Embed</text><text class="m" x="235" y="85">tokens → vectors</text>
-<rect class="bx" x="330" y="45" width="190" height="55" rx="6"/><text class="l" x="425" y="68">③ Transformer</text><text class="m" x="425" y="85">relations within context window</text>
-<rect class="bx2" x="550" y="45" width="190" height="55" rx="6"/><text class="l" x="645" y="68">④ Inference (sampling)</text><text class="m" x="645" y="85">repeat next-token prediction, temperature</text>
-
-<line x1="140" y1="72" x2="170" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<line x1="300" y1="72" x2="330" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<line x1="520" y1="72" x2="550" y2="72" stroke="#6cb6ff" stroke-opacity=".7" stroke-width="1.5" marker-end="url(#a1)"/>
-<path d="M 645 100 C 645 125, 500 125, 500 110" fill="none" stroke="#f0a35e" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#a2)"/>
-<text class="m" x="570" y="128">output tokens feed back into the input</text>
-
-<text class="m" x="380" y="145">Why long prompts cost more (①tokens↑), why answers vary (④sampling), why a whole doc won't fit (③limit) — all from this flow</text>
-<defs>
-<marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
-<marker id="a2" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#f0a35e" fill-opacity=".8"/></marker>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-labelledby="t6 d6" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">
+<title id="t6">How an LLM produces an answer</title>
+<desc id="d6">Input text is tokenized, each token becomes an embedding, a Transformer computes relations within the context window, then temperature-controlled sampling repeats next-token prediction to build output.</desc>
+<rect x="1" y="1" width="758" height="168" rx="14" fill="#1c2128" stroke="#373e47"/>
+<defs><marker id="lpb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#539bf5"/></marker><marker id="lpo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0823d"/></marker></defs>
+<rect x="10" y="45" width="130" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="75" y="68">① Tokenize</text><text x="75" y="85" fill="#909dab" font-size="10" font-weight="500">Text → token pieces</text>
+<rect x="170" y="45" width="130" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="235" y="68">② Embed</text><text x="235" y="85" fill="#909dab" font-size="10" font-weight="500">Token → meaning vector</text>
+<rect x="330" y="45" width="190" height="55" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="425" y="68">③ Transformer</text><text x="425" y="85" fill="#909dab" font-size="10" font-weight="500">Computes relations in context window</text>
+<rect x="550" y="45" width="190" height="55" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="645" y="68">④ Inference (sampling)</text><text x="645" y="85" fill="#909dab" font-size="10" font-weight="500">Repeats next-token prediction, temperature</text>
+<path d="M140 72H166" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lpb)"/>
+<path d="M300 72H326" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lpb)"/>
+<path d="M520 72H546" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lpb)"/>
+<path d="M 645 100 C 645 125, 500 125, 500 110" fill="none" stroke="#e0823d" stroke-width="1.6" marker-end="url(#lpo)"/>
+<text x="570" y="128" fill="#909dab" font-size="10" font-weight="500">The output token feeds back into the input and repeats</text>
+<text x="380" y="148" fill="#909dab" font-size="11" font-weight="500">This flow explains why long prompts cost more (① tokens), answers vary (④ sampling), and documents don't fully fit (③ limit)</text>
 </svg>

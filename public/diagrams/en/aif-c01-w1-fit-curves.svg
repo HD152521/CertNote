@@ -1,35 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t2 d2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-labelledby="t2 d2" font-family='system-ui,-apple-system,"Segoe UI",sans-serif' fill="#cdd9e5">
 <title id="t2">Overfitting and underfitting</title>
-<desc id="d2">Underfitting draws a straight line that roughly passes through, so both train and test scores are low; a good fit follows the trend well, so both are high; overfitting forces the line through every single point, so the train score is high but the test score drops sharply.</desc>
-<style>
-  .card{fill:#22272e;stroke:#373e47}
-  .p{fill:#f0a35e;fill-opacity:.1;stroke:#f0a35e;stroke-opacity:.5}
-  .ok{fill:#8ddb8c;fill-opacity:.1;stroke:#8ddb8c;stroke-opacity:.5}
-  .bad{fill:#dcbdfb;fill-opacity:.1;stroke:#dcbdfb;stroke-opacity:.5}
-  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .m{fill:#768390;font:400 10.5px system-ui, -apple-system, "Segoe UI", sans-serif;text-anchor:middle}
-  .dot{fill:#6cb6ff}
-</style>
-<rect class="card" x="1" y="1" width="758" height="228" rx="8"/>
+<desc id="d2">Underfitting draws a single rough line with both train and test scores low; a good fit follows the trend with both scores high; overfitting forces the line through every point, so train stays high while test drops.</desc>
+<rect x="1" y="1" width="758" height="228" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="36" width="230" height="130" rx="10" fill="#e0823d" fill-opacity=".09" stroke="#e0823d" stroke-opacity=".6" stroke-width="2"/>
+<g transform="translate(135 52)" fill="none" stroke="#e0823d" stroke-width="2.5" stroke-linecap="round"><path d="M-14 6h28"/></g>
+<text x="135" y="64" font-size="13" font-weight="700" text-anchor="middle">Underfit</text>
+<line x1="45" y1="150" x2="225" y2="80" stroke="#e0823d" stroke-width="2"/>
+<circle cx="55" cy="140" r="3" fill="#539bf5"/><circle cx="90" cy="120" r="3" fill="#539bf5"/><circle cx="130" cy="115" r="3" fill="#539bf5"/><circle cx="170" cy="100" r="3" fill="#539bf5"/><circle cx="210" cy="90" r="3" fill="#539bf5"/>
+<text x="135" y="150" fill="#909dab" font-size="10.5" text-anchor="middle">Train 62% · Test 60%</text>
 
-<rect class="p" x="20" y="36" width="230" height="130" rx="6"/>
-<text class="h" x="135" y="56">Underfitting</text>
-<line x1="45" y1="150" x2="225" y2="80" stroke="#f0a35e" stroke-width="2"/>
-<circle class="dot" cx="55" cy="140" r="3"/><circle class="dot" cx="90" cy="120" r="3"/><circle class="dot" cx="130" cy="115" r="3"/><circle class="dot" cx="170" cy="100" r="3"/><circle class="dot" cx="210" cy="90" r="3"/>
-<text class="m" x="135" y="150">Train 62% · Test 60%</text>
+<rect x="265" y="36" width="230" height="130" rx="10" fill="#57ab5a" fill-opacity=".09" stroke="#57ab5a" stroke-opacity=".6" stroke-width="2"/>
+<g transform="translate(380 52)" fill="#2d333b" stroke="#57ab5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 4l5 5l10-13"/></g>
+<text x="380" y="64" font-size="13" font-weight="700" text-anchor="middle">Good fit (generalizes)</text>
+<path d="M 290 150 C 330 80, 430 80, 470 90" fill="none" stroke="#57ab5a" stroke-width="2"/>
+<circle cx="300" cy="140" r="3" fill="#539bf5"/><circle cx="335" cy="105" r="3" fill="#539bf5"/><circle cx="375" cy="88" r="3" fill="#539bf5"/><circle cx="415" cy="85" r="3" fill="#539bf5"/><circle cx="455" cy="92" r="3" fill="#539bf5"/>
+<text x="380" y="150" fill="#909dab" font-size="10.5" text-anchor="middle">Train 91% · Test 89%</text>
 
-<rect class="ok" x="265" y="36" width="230" height="130" rx="6"/>
-<text class="h" x="380" y="56">Good fit (generalizes)</text>
-<path d="M 290 150 C 330 80, 430 80, 470 90" fill="none" stroke="#8ddb8c" stroke-width="2"/>
-<circle class="dot" cx="300" cy="140" r="3"/><circle class="dot" cx="335" cy="105" r="3"/><circle class="dot" cx="375" cy="88" r="3"/><circle class="dot" cx="415" cy="85" r="3"/><circle class="dot" cx="455" cy="92" r="3"/>
-<text class="m" x="380" y="150">Train 91% · Test 89%</text>
+<rect x="510" y="36" width="230" height="130" rx="10" fill="#b083f0" fill-opacity=".09" stroke="#b083f0" stroke-opacity=".6" stroke-width="2"/>
+<g transform="translate(625 52)" fill="none" stroke="#b083f0" stroke-width="2.5" stroke-linecap="round"><path d="M-14 6l7-10l7 10l7-10"/></g>
+<text x="625" y="64" font-size="13" font-weight="700" text-anchor="middle">Overfit</text>
+<path d="M 535 150 Q 555 70 575 140 Q 595 75 615 135 Q 635 72 655 138 Q 675 78 715 90" fill="none" stroke="#b083f0" stroke-width="2"/>
+<circle cx="545" cy="140" r="3" fill="#539bf5"/><circle cx="585" cy="130" r="3" fill="#539bf5"/><circle cx="625" cy="128" r="3" fill="#539bf5"/><circle cx="665" cy="132" r="3" fill="#539bf5"/><circle cx="705" cy="90" r="3" fill="#539bf5"/>
+<text x="625" y="150" fill="#909dab" font-size="10.5" text-anchor="middle">Train 99% · Test 70%</text>
 
-<rect class="bad" x="510" y="36" width="230" height="130" rx="6"/>
-<text class="h" x="625" y="56">Overfitting</text>
-<path d="M 535 150 Q 555 70 575 140 Q 595 75 615 135 Q 635 72 655 138 Q 675 78 715 90" fill="none" stroke="#dcbdfb" stroke-width="2"/>
-<circle class="dot" cx="545" cy="140" r="3"/><circle class="dot" cx="585" cy="130" r="3"/><circle class="dot" cx="625" cy="128" r="3"/><circle class="dot" cx="665" cy="132" r="3"/><circle class="dot" cx="705" cy="90" r="3"/>
-<text class="m" x="625" y="150">Train 99% · Test 70%</text>
-
-<text class="m" x="380" y="186">● dots are training data, the line is the model's fit — overfitting forces the line through every point, widening the gap to 29 points</text>
-<text class="m" x="380" y="206">Diagnose by the gap between scores: both low = underfitting, large gap = overfitting</text>
+<rect x="60" y="178" width="640" height="26" rx="13" fill="#57ab5a" fill-opacity=".1" stroke="#57ab5a"/>
+<text x="380" y="195.5" fill="#cdd9e5" font-size="11.5" text-anchor="middle">Dots are training points, lines are the model's boundary — forcing every point open a 29pp gap</text>
+<text x="380" y="220" fill="#909dab" font-size="11" text-anchor="middle">Diagnose by the gap between scores: both low = underfit, big gap = overfit</text>
 </svg>
