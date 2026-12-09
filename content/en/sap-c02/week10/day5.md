@@ -93,6 +93,19 @@ When OpenAI trained GPT-3 (2020) and GPT-4, it ran thousands of GPUs for weeks t
 
 > ⚠️ **Trap**: Choosing fine-tuning for an "internal-document-based chatbot" is wrong. (1) The documents change often, and retraining is slow and expensive, (2) fine-tuning is inefficient for knowledge injection and carries hallucination and overfitting risks, (3) it cannot cite sources. The correct answer is almost always RAG (Knowledge Bases). Fine-tuning is the answer only when there is an explicit condition to "learn a specific tone/format/domain behavior." OWASP classified prompt injection as LLM01 (the top risk) in its 2023 "Top 10 for LLM Applications"; Guardrails block some of it but are not a cure-all, and a layered defense of least privilege and output validation is needed.
 
+## Bedrock AgentCore — The Runtime Foundation for Agentic Architecture
+
+If Bedrock Agents (Tool Use) is "how to make an LLM call tools," **AgentCore** is the managed execution layer for running those agents safely in production. It breaks into four core components.
+
+- **Runtime**: An isolated, serverless environment that runs agents. Session state is ephemeral, so data that needs long-term durability belongs in a separate store.
+- **Identity**: Handles authentication in both directions — who can invoke this agent (inbound), and the credentials the agent uses to reach external services (outbound) — without exposing credentials in code or logs.
+- **Memory**: Separates short-term memory (context within one conversation) from long-term memory shared across sessions and agents.
+- **Gateway**: Converts existing APIs, Lambda functions, and internal systems into "tools" an agent can discover and call.
+
+In multi-agent architectures, when you see conditions like "delegate per-agent credentials securely without hardcoding them in code," "isolate sessions while still sharing long-term memory," or "reuse an existing Lambda function as an agent tool," the answer is AgentCore. The difference from Bedrock Agents alone is that this operational layer — credential delegation, isolation, observability — would otherwise have to be built by hand.
+
+Exam mapping: "call an external API from an agent without exposing credentials in code or logs" → AgentCore Identity; "multiple agents share user context" → AgentCore Memory; "turn an existing REST API into an agent tool" → AgentCore Gateway.
+
 ## Managed AI Mapping (Day 3 Summary) - Distinguishing Similar Services Is the Heart of the Exam
 
 | Scenario | Answer |
