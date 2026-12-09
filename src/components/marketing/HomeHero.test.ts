@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATEGORY, EN_CATEGORY } from '@/lib/category';
-import { listCerts } from '@/lib/content';
+import { listAllCerts, listCerts } from '@/lib/content';
 import { DAILY_STUDY_MINUTES } from '@/lib/studyTime';
 import { homeStrings } from '@/lib/strings/home';
 import { FeaturedCerts, FEATURED_SLUGS } from './FeaturedCerts';
@@ -23,7 +23,7 @@ function hrefs(html: string): string[] {
 }
 
 async function renderShared(lang: 'ko' | 'en'): Promise<string> {
-  const certs = await listCerts(lang === 'en' ? EN_CATEGORY : DEFAULT_CATEGORY);
+  const certs = lang === 'en' ? await listCerts(EN_CATEGORY) : await listAllCerts();
   return renderToStaticMarkup(
     createElement('div', null,
       createElement(HomeHero, { lang, featured: heroFeatured(certs, lang), codes: certCodes(certs), browseHref: '#tracks' }),
@@ -44,7 +44,7 @@ describe('홈 공용 컴포넌트 — 한국어·영어 같은 구조', () => {
 
   it('자격증 링크가 서버 HTML 에 14개 이상 <a href> 로 있고 두 언어의 수가 같다', async () => {
     const [ko, en] = await Promise.all([renderShared('ko'), renderShared('en')]);
-    const koCerts = hrefs(ko).filter((h) => /^\/(aws|linux|data)\/[^/]+$/.test(h));
+    const koCerts = hrefs(ko).filter((h) => /^\/(aws|linux|data|claude)\/[^/]+$/.test(h));
     const enCerts = hrefs(en).filter((h) => /^\/en\/[^/]+$/.test(h));
     expect(new Set(koCerts).size).toBeGreaterThanOrEqual(14);
     expect(new Set(enCerts).size).toBe(new Set(koCerts).size);

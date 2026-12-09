@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" role="img" aria-labelledby="t d">
+<title id="t">CI execution flow for automated PR review</title>
+<desc id="d">When a PR is opened, CI is triggered and Claude Code runs headless, reads the changed code, and leaves only review comments under narrow permissions (read and comment).</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="758" height="188" rx="8"/>
+<marker id="a-w8t4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="20" y="62" width="110" height="56" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="75" y="95" text-anchor="middle">PR opened</text>
+
+<line x1="130" y1="90" x2="156" y2="90" class="ln" marker-end="url(#a-w8t4)"/>
+
+<rect x="157" y="62" width="120" height="56" rx="5" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="217" y="95" text-anchor="middle">CI triggered</text>
+
+<line x1="277" y1="90" x2="303" y2="90" class="ln" marker-end="url(#a-w8t4)"/>
+
+<rect x="304" y="50" width="200" height="80" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="404" y="76" text-anchor="middle">Headless run</text>
+<text class="m" x="404" y="96" text-anchor="middle">Reads the changed code</text>
+<text class="m" x="404" y="114" text-anchor="middle">Permissions: read, comment only</text>
+
+<line x1="504" y1="90" x2="530" y2="90" class="ln" marker-end="url(#a-w8t4)"/>
+
+<rect x="531" y="56" width="212" height="68" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="637" y="84" text-anchor="middle">Writes review comments</text>
+<text class="m" x="637" y="104" text-anchor="middle">No code changes or deploys</text>
+
+<text class="m" x="20" y="158" font-weight="600">Secrets (API keys) are injected from the CI secret store only at run time, never exposed in code or prompts.</text>
+</svg>

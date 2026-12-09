@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
+<title id="t">Breaking a requirement into steps and decision points</title>
+<desc id="d">One business requirement is split into three steps, and each step is assigned a single call, a workflow, or an agent. A human intervenes between steps 2 and 3.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="228" rx="8"/>
+
+<rect x="260" y="16" width="200" height="36" rx="6" fill="#adbac7" fill-opacity=".1" stroke="#adbac7" stroke-opacity=".5"/>
+<text class="t" x="360" y="39" text-anchor="middle">Business requirement</text>
+
+<marker id="pd1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#768390"/></marker>
+<path d="M300,52 L130,86" class="ln" marker-end="url(#pd1)"/>
+<path d="M360,52 L360,86" class="ln" marker-end="url(#pd1)"/>
+<path d="M420,52 L590,86" class="ln" marker-end="url(#pd1)"/>
+
+<rect x="40" y="88" width="180" height="62" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="130" y="110" text-anchor="middle" fill="#6cb6ff">1 · Classify inquiry</text>
+<text class="m" x="130" y="130" text-anchor="middle">Assigned: single call</text>
+
+<rect x="270" y="88" width="180" height="62" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="360" y="110" text-anchor="middle" fill="#dcbdfb">2 · Look up policy</text>
+<text class="m" x="360" y="130" text-anchor="middle">Assigned: workflow</text>
+
+<rect x="500" y="88" width="180" height="62" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="590" y="110" text-anchor="middle" fill="#f0a35e">3 · Draft reply</text>
+<text class="m" x="590" y="130" text-anchor="middle">Assigned: agent</text>
+
+<line x1="450" y1="119" x2="500" y2="119" stroke="#f47067" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#pd1)"/>
+<circle cx="475" cy="119" r="13" fill="#22272e" stroke="#f47067" stroke-width="1.6"/>
+<text x="475" y="123" text-anchor="middle" font-size="9.5" fill="#f47067" font-weight="600">HITL</text>
+<text class="m" x="475" y="168" text-anchor="middle" fill="#f47067">Human review point</text>
+
+<text class="m" x="360" y="200" text-anchor="middle">For each step, note why that assignment was chosen, and mark failure paths (retry · escalation)</text>
+</svg>

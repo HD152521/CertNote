@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">Reliability is built from several layers of defense, not one</title>
+<desc id="d">Four layers: input checks, system prompt instructions, grounding, and output validation. If one layer is breached, the next one stops it.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<marker id="l1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="60" width="150" height="80" rx="6" fill="#6cb6ff" fill-opacity=".08" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="99" y="88" text-anchor="middle">Layer 1</text>
+<text class="t" x="99" y="106" text-anchor="middle">Input checks</text>
+<text class="m" x="99" y="124" text-anchor="middle">Tags · format checks</text>
+<line x1="174" y1="100" x2="200" y2="100" class="ln" marker-end="url(#l1)"/>
+
+<rect x="201" y="60" width="150" height="80" rx="6" fill="#dcbdfb" fill-opacity=".08" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="276" y="88" text-anchor="middle">Layer 2</text>
+<text class="t" x="276" y="106" text-anchor="middle">System prompt rules</text>
+<text class="m" x="276" y="124" text-anchor="middle">Role · constraints stated</text>
+<line x1="351" y1="100" x2="377" y2="100" class="ln" marker-end="url(#l1)"/>
+
+<rect x="378" y="60" width="150" height="80" rx="6" fill="#f0a35e" fill-opacity=".08" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="453" y="88" text-anchor="middle">Layer 3</text>
+<text class="t" x="453" y="106" text-anchor="middle">Grounding</text>
+<text class="m" x="453" y="124" text-anchor="middle">Cite docs · admit gaps</text>
+<line x1="528" y1="100" x2="554" y2="100" class="ln" marker-end="url(#l1)"/>
+
+<rect x="555" y="60" width="140" height="80" rx="6" fill="#8ddb8c" fill-opacity=".08" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="625" y="88" text-anchor="middle">Layer 4</text>
+<text class="t" x="625" y="106" text-anchor="middle">Output validation</text>
+<text class="m" x="625" y="124" text-anchor="middle">Re-check output</text>
+
+<text class="m" x="360" y="165" text-anchor="middle">If one layer fails, the next catches it — no single technique is complete</text>
+</svg>

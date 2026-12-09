@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 208" width="720" height="208" role="img" aria-labelledby="t1 d1">
+<title id="t1">Prompt structure made of three pieces: context, task, output format</title>
+<desc id="d1">Three pieces, context, task and output format, flow into the model and become one response. The bar below warns that a missing piece makes the prompt ambiguous.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="206" rx="8"/>
+<marker id="pa-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="pa-a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
+<marker id="pa-a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<rect x="22" y="20" width="155" height="122" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="99.5" y="45" text-anchor="middle" fill="#6cb6ff">Context</text>
+<text class="m" x="99.5" y="68" text-anchor="middle">Background, references</text>
+<text class="m" x="99.5" y="87" text-anchor="middle">Constraints</text>
+<line x1="177" y1="81" x2="193" y2="81" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#pa-a1)"/>
+<rect x="194" y="20" width="155" height="122" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="271.5" y="45" text-anchor="middle" fill="#dcbdfb">Task</text>
+<text class="m" x="271.5" y="68" text-anchor="middle">The concrete</text>
+<text class="m" x="271.5" y="87" text-anchor="middle">instruction</text>
+<line x1="349" y1="81" x2="365" y2="81" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pa-a2)"/>
+<rect x="366" y="20" width="155" height="122" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="443.5" y="45" text-anchor="middle" fill="#f0a35e">Output format</text>
+<text class="m" x="443.5" y="68" text-anchor="middle">Length, structure</text>
+<text class="m" x="443.5" y="87" text-anchor="middle">Tone, language</text>
+<line x1="521" y1="81" x2="537" y2="81" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pa-a3)"/>
+<rect x="538" y="20" width="158" height="122" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="617" y="45" text-anchor="middle" fill="#8ddb8c">Model response</text>
+<text class="m" x="617" y="68" text-anchor="middle">Reflects all</text>
+<text class="m" x="617" y="87" text-anchor="middle">three pieces</text>
+<rect x="22" y="166" width="674" height="34" rx="5" fill="#e5534b" fill-opacity=".08" stroke="#e5534b" stroke-opacity=".45"/>
+<text class="m" x="359" y="188" text-anchor="middle" fill="#e5534b">If any one of the three is missing, the prompt becomes ambiguous</text>
+</svg>

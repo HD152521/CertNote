@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">Three workflow patterns: chaining, routing, parallelization</title>
+<desc id="d">In chaining, steps connect in a single line. In routing, the input branches and goes down different paths. In parallelization, the same input splits into several branches and then merges again.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .s{fill:#adbac7;font:500 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.3;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+<marker id="w7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<text class="t" x="118" y="28" text-anchor="middle" fill="#6cb6ff">Chaining</text>
+<rect x="30" y="40" width="54" height="34" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="57" y="61" text-anchor="middle">A</text>
+<line x1="84" y1="57" x2="100" y2="57" class="ln" marker-end="url(#w7b)"/>
+<rect x="101" y="40" width="54" height="34" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="128" y="61" text-anchor="middle">B</text>
+<line x1="155" y1="57" x2="171" y2="57" class="ln" marker-end="url(#w7b)"/>
+<rect x="172" y="40" width="54" height="34" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="s" x="199" y="61" text-anchor="middle">C</text>
+<text class="m" x="128" y="95" text-anchor="middle">One step after another</text>
+
+<line x1="252" y1="20" x2="252" y2="200" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="370" y="28" text-anchor="middle" fill="#f0a35e">Routing</text>
+<rect x="340" y="40" width="60" height="30" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="s" x="370" y="59" text-anchor="middle">Classify</text>
+<line x1="370" y1="70" x2="330" y2="100" class="ln" marker-end="url(#w7b)"/>
+<line x1="370" y1="70" x2="410" y2="100" class="ln" marker-end="url(#w7b)"/>
+<rect x="295" y="102" width="70" height="30" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="s" x="330" y="121" text-anchor="middle">Path 1</text>
+<rect x="375" y="102" width="70" height="30" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="s" x="410" y="121" text-anchor="middle">Path 2</text>
+<text class="m" x="370" y="155" text-anchor="middle">Different path per input type</text>
+
+<line x1="476" y1="20" x2="476" y2="200" stroke="#373e47" stroke-width="1"/>
+
+<text class="t" x="596" y="28" text-anchor="middle" fill="#8ddb8c">Parallelization</text>
+<rect x="566" y="40" width="60" height="28" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="s" x="596" y="58" text-anchor="middle">Input</text>
+<line x1="596" y1="68" x2="556" y2="96" class="ln" marker-end="url(#w7b)"/>
+<line x1="596" y1="68" x2="636" y2="96" class="ln" marker-end="url(#w7b)"/>
+<rect x="521" y="98" width="70" height="28" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="s" x="556" y="116" text-anchor="middle">Run A</text>
+<rect x="601" y="98" width="70" height="28" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="s" x="636" y="116" text-anchor="middle">Run B</text>
+<line x1="556" y1="126" x2="596" y2="150" class="ln" marker-end="url(#w7b)"/>
+<line x1="636" y1="126" x2="596" y2="150" class="ln" marker-end="url(#w7b)"/>
+<rect x="566" y="152" width="60" height="28" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="s" x="596" y="170" text-anchor="middle">Merge</text>
+<text class="m" x="596" y="202" text-anchor="middle">Splits, then merges again</text>
+</svg>

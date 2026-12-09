@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+<title id="t">The context window is emptied when a conversation ends, but memory remains in external storage</title>
+<desc id="d">Session 1's context window is emptied when the conversation ends. If the memory tool writes important information to external storage (a file), the next session, session 2, can read the parts it needs from that storage and use them again.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
+<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="24" width="190" height="70" rx="5" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="119" y="52" text-anchor="middle">Session 1</text>
+<text class="m" x="119" y="72" text-anchor="middle">Context window (in chat)</text>
+<text class="m" x="119" y="118" text-anchor="middle">Emptied when the chat ends</text>
+
+<line x1="119" y1="94" x2="119" y2="140" class="ln" marker-end="url(#m1)"/>
+<rect x="24" y="142" width="190" height="42" rx="5" fill="#768390" fill-opacity=".09" stroke="#768390" stroke-opacity=".5"/>
+<text class="t" x="119" y="168" text-anchor="middle">Context window cleared</text>
+
+<rect x="270" y="24" width="180" height="152" rx="5" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="360" y="56" text-anchor="middle">Memory storage</text>
+<text class="m" x="360" y="78" text-anchor="middle">(file)</text>
+<text class="m" x="360" y="104" text-anchor="middle">Persists independently</text>
+<text class="m" x="360" y="122" text-anchor="middle">of any session</text>
+
+<path d="M214,42 C240,42 240,56 266,56" class="ln" marker-end="url(#m1)"/>
+<text class="m" x="240" y="34" text-anchor="middle">Write</text>
+
+<rect x="504" y="24" width="192" height="70" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="600" y="52" text-anchor="middle">Session 2</text>
+<text class="m" x="600" y="72" text-anchor="middle">New context window</text>
+
+<path d="M450,70 C478,70 478,58 500,58" class="ln" marker-end="url(#m1)"/>
+<text class="m" x="478" y="46" text-anchor="middle">Read</text>
+</svg>

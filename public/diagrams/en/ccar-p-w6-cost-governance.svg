@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 230" width="700" height="230" role="img" aria-labelledby="t d">
+<title id="t">Cost governance structure by organization, workspace, and user</title>
+<desc id="d">An organization has several workspaces, and each workspace has users and API keys. Spend limits can be set at the organization and workspace levels.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="698" height="228" rx="8"/>
+
+<rect x="260" y="18" width="180" height="48" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="h" x="350" y="38" text-anchor="middle" fill="#6cb6ff">Organization</text>
+<text class="m" x="350" y="56" text-anchor="middle">Company-wide spend cap</text>
+
+<line x1="350" y1="66" x2="350" y2="80" stroke="#545d68" stroke-width="1.5"/>
+<line x1="350" y1="80" x2="140" y2="80" stroke="#545d68" stroke-width="1.5"/>
+<line x1="350" y1="80" x2="350" y2="80" stroke="#545d68" stroke-width="1.5"/>
+<line x1="350" y1="80" x2="560" y2="80" stroke="#545d68" stroke-width="1.5"/>
+<line x1="140" y1="80" x2="140" y2="95" stroke="#545d68" stroke-width="1.5"/>
+<line x1="350" y1="80" x2="350" y2="95" stroke="#545d68" stroke-width="1.5"/>
+<line x1="560" y1="80" x2="560" y2="95" stroke="#545d68" stroke-width="1.5"/>
+
+<rect x="60" y="95" width="160" height="48" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="h" x="140" y="115" text-anchor="middle" fill="#dcbdfb">Workspace A</text>
+<text class="m" x="140" y="133" text-anchor="middle">Per-team spend limit</text>
+
+<rect x="270" y="95" width="160" height="48" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="h" x="350" y="115" text-anchor="middle" fill="#dcbdfb">Workspace B</text>
+<text class="m" x="350" y="133" text-anchor="middle">Per-team spend limit</text>
+
+<rect x="480" y="95" width="160" height="48" rx="6" fill="#dcbdfb" fill-opacity=".1" stroke="#dcbdfb" stroke-opacity=".55"/>
+<text class="h" x="560" y="115" text-anchor="middle" fill="#dcbdfb">Workspace C</text>
+<text class="m" x="560" y="133" text-anchor="middle">Per-team spend limit</text>
+
+<line x1="140" y1="143" x2="140" y2="158" stroke="#545d68" stroke-width="1.5"/>
+<line x1="350" y1="143" x2="350" y2="158" stroke="#545d68" stroke-width="1.5"/>
+<line x1="560" y1="143" x2="560" y2="158" stroke="#545d68" stroke-width="1.5"/>
+
+<rect x="60" y="158" width="160" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="140" y="180" text-anchor="middle" fill="#8ddb8c">Users · API keys</text>
+<text class="m" x="140" y="198" text-anchor="middle">Anomaly-detection unit</text>
+
+<rect x="270" y="158" width="160" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="350" y="180" text-anchor="middle" fill="#8ddb8c">Users · API keys</text>
+<text class="m" x="350" y="198" text-anchor="middle">Anomaly-detection unit</text>
+
+<rect x="480" y="158" width="160" height="50" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="560" y="180" text-anchor="middle" fill="#8ddb8c">Users · API keys</text>
+<text class="m" x="560" y="198" text-anchor="middle">Anomaly-detection unit</text>
+</svg>

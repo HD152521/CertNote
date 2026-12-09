@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+<title id="t">Lead agent and isolated subagents</title>
+<desc id="d">The lead agent delegates work to two subagents. Each subagent explores in its own isolated context window and returns only a summary to the lead.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.4;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="218" rx="8"/>
+<marker id="w7d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="300" y="24" width="120" height="50" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="360" y="54" text-anchor="middle">Lead agent</text>
+
+<line x1="330" y1="74" x2="200" y2="112" class="ln" marker-end="url(#w7d)"/>
+<line x1="390" y1="74" x2="520" y2="112" class="ln" marker-end="url(#w7d)"/>
+<text class="m" x="262" y="90" text-anchor="end">Delegation</text>
+<text class="m" x="458" y="90" text-anchor="start">Delegation</text>
+
+<rect x="100" y="114" width="200" height="60" rx="6" fill="#f0a35e" fill-opacity=".08" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="m" x="200" y="132" text-anchor="middle" fill="#f0a35e">Subagent A</text>
+<text class="m" x="200" y="150" text-anchor="middle">Isolated context</text>
+<text class="m" x="200" y="166" text-anchor="middle">(trial and error stays here)</text>
+
+<rect x="420" y="114" width="200" height="60" rx="6" fill="#8ddb8c" fill-opacity=".08" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="520" y="132" text-anchor="middle" fill="#8ddb8c">Subagent B</text>
+<text class="m" x="520" y="150" text-anchor="middle">Isolated context</text>
+<text class="m" x="520" y="166" text-anchor="middle">(trial and error stays here)</text>
+
+<path d="M240,114 C285,102 310,90 345,74" class="ln" stroke-dasharray="3,3" marker-end="url(#w7d)"/>
+<path d="M480,114 C435,102 410,90 375,74" class="ln" stroke-dasharray="3,3" marker-end="url(#w7d)"/>
+<text class="m" x="360" y="198" text-anchor="middle">Dashed = only a summary returns to the lead, not the whole exploration (summary return)</text>
+</svg>

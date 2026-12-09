@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 180" width="780" height="180" role="img" aria-labelledby="t d">
+<title id="t">Fixed and variable parts of the request context</title>
+<desc id="d">Within the request context window, the front is a cacheable fixed part (system prompt, tool definitions) and the back is a variable part that changes each request (conversation history, search results).</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="178" rx="8"/>
+
+<text class="t" x="20" y="28" fill="#adbac7">One request context window</text>
+
+<rect x="20" y="42" width="430" height="100" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="235" y="66" text-anchor="middle" fill="#6cb6ff">Fixed part (cache prefix)</text>
+<text class="m" x="235" y="88" text-anchor="middle">System prompt</text>
+<text class="m" x="235" y="106" text-anchor="middle">Tool definitions</text>
+<text class="m" x="235" y="124" text-anchor="middle">Rarely changes: cache hit</text>
+
+<rect x="460" y="42" width="300" height="100" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="610" y="66" text-anchor="middle" fill="#f0a35e">Variable part</text>
+<text class="m" x="610" y="88" text-anchor="middle">Conversation history</text>
+<text class="m" x="610" y="106" text-anchor="middle">Recent search results</text>
+<text class="m" x="610" y="124" text-anchor="middle">Changes per request: cache miss</text>
+
+<line x1="450" y1="42" x2="450" y2="142" stroke="#545d68" stroke-width="1.4" stroke-dasharray="3,3"/>
+<text class="m" x="450" y="160" text-anchor="middle" fill="#768390">Front = cacheable · Back = recomputed every time</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" width="720" height="180" role="img" aria-labelledby="t d">
+<title id="t">MCP connection lifecycle</title>
+<desc id="d">Four steps: the client requests initialization, the server replies with its capabilities, only then do tool calls begin, and at the end both sides signal shutdown.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="178" rx="8"/>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="40" width="150" height="92" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="99" y="66" text-anchor="middle" fill="#6cb6ff">Initialize request</text>
+<text class="m" x="99" y="88" text-anchor="middle">Client sends its</text>
+<text class="m" x="99" y="106" text-anchor="middle">versions and features</text>
+<line x1="175" y1="86" x2="201" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="202" y="40" width="150" height="92" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="277" y="66" text-anchor="middle" fill="#dcbdfb">Capabilities reply</text>
+<text class="m" x="277" y="88" text-anchor="middle">Server lists its</text>
+<text class="m" x="277" y="106" text-anchor="middle">tools, resources, prompts</text>
+<line x1="353" y1="86" x2="379" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="380" y="40" width="150" height="92" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="455" y="66" text-anchor="middle" fill="#f0a35e">Repeated tool calls</text>
+<text class="m" x="455" y="88" text-anchor="middle">Only negotiated features,</text>
+<text class="m" x="455" y="106" text-anchor="middle">progress, cancel</text>
+<line x1="531" y1="86" x2="557" y2="86" class="ln" marker-end="url(#a1)"/>
+
+<rect x="558" y="40" width="138" height="92" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="627" y="66" text-anchor="middle" fill="#8ddb8c">Shutdown</text>
+<text class="m" x="627" y="88" text-anchor="middle">Both sides</text>
+<text class="m" x="627" y="106" text-anchor="middle">signal the end</text>
+
+<text class="m" x="360" y="158" text-anchor="middle">Tools cannot be called until capability negotiation (initialization) is finished</text>
+</svg>

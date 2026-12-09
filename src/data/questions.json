@@ -56591,7 +56591,7 @@
     "week": 11,
     "day": 2,
     "number": 2,
-    "prompt": "다음 `/etc/exports` 항목에 대한 설명으로 옳은 것은?\n\n```\n/data    192.168.1.0/24(rw,sync)\n```",
+    "prompt": "다음 `/etc/exports` 항목에 대한 설명으로 옳은 것은?\r\n\r\n```\r\n/data    192.168.1.0/24(rw,sync)\r\n```",
     "choices": [
       {
         "label": "A",

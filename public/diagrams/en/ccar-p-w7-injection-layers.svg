@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="t d">
+<title id="t">Defense in depth against prompt injection</title>
+<desc id="d">An attack attempt must pass through four layers in turn: input isolation, least privilege, sensitive-action approval, and output validation. If one layer is breached, the next one blocks it.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .h{fill:#f0a35e;font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="258" rx="8"/>
+<marker id="a-f0a35e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<marker id="a-6cb6ff3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<text class="h" x="20" y="26" text-anchor="start">Attack attempt →</text>
+<line x1="130" y1="20" x2="170" y2="20" stroke="#f0a35e" stroke-width="2" marker-end="url(#a-f0a35e2)"/>
+<rect x="20" y="38" width="680" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="40" y="63" text-anchor="start">Layer 1 · Input isolation — separate instructions from external data</text>
+<rect x="20" y="90" width="680" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="40" y="115" text-anchor="start">Layer 2 · Least privilege — grant only the needed tools and scope</text>
+<rect x="20" y="142" width="680" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="40" y="167" text-anchor="start">Layer 3 · Sensitive-action approval — a human confirms hard-to-undo actions</text>
+<rect x="20" y="194" width="680" height="40" rx="6" fill="#6cb6ff" fill-opacity=".1" stroke="#6cb6ff" stroke-opacity=".55"/>
+<text class="t" x="40" y="219" text-anchor="start">Layer 4 · Output validation — re-check the final action and output with rules</text>
+<line x1="360" y1="78" x2="360" y2="90" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
+<line x1="360" y1="130" x2="360" y2="142" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
+<line x1="360" y1="182" x2="360" y2="194" stroke="#768390" stroke-width="1.4" marker-end="url(#a-6cb6ff3)"/>
+<text class="m" x="360" y="248" text-anchor="middle">Design assuming that if one layer is breached, the next one limits the damage</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" width="720" height="210" role="img" aria-labelledby="t d">
+<title id="t">Many tool definitions crowd the context window, and tool search fixes it</title>
+<desc id="d">Preloading every tool definition lets tool descriptions fill most of the context window, but with tool search only the tools needed are found and loaded on demand, saving space.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
+  .h{fill:#adbac7;font:600 13.5px system-ui, -apple-system, "Segoe UI",  sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="208" rx="8"/>
+<text class="h" x="20" y="28" fill="#f0a35e">Preload all tool definitions</text>
+<rect x="20" y="40" width="330" height="26" rx="4" fill="#f0a35e" fill-opacity=".22" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="m" x="185" y="57" text-anchor="middle">System prompt, chat history</text>
+<rect x="20" y="70" width="330" height="110" rx="4" fill="#f0a35e" fill-opacity=".35" stroke="#f0a35e" stroke-opacity=".6"/>
+<text class="m" x="185" y="90" text-anchor="middle" fill="#adbac7">80 tool definitions</text>
+<text class="m" x="185" y="108" text-anchor="middle">(names, descriptions,</text>
+<text class="m" x="185" y="124" text-anchor="middle">and schemas all</text>
+<text class="m" x="185" y="140" text-anchor="middle">fill the window)</text>
+<text class="m" x="185" y="166" text-anchor="middle" fill="#f0a35e">→ less room left for the conversation</text>
+<line x1="360" y1="105" x2="360" y2="105" stroke="none"/>
+<text class="h" x="390" y="28" fill="#8ddb8c">Only what's needed, via tool search</text>
+<rect x="390" y="40" width="310" height="26" rx="4" fill="#8ddb8c" fill-opacity=".15" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="m" x="545" y="57" text-anchor="middle">System prompt, chat history</text>
+<rect x="390" y="70" width="90" height="36" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="435" y="93" text-anchor="middle" fill="#adbac7">Tool search</text>
+<rect x="490" y="70" width="90" height="36" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="535" y="93" text-anchor="middle" fill="#adbac7">Tool A</text>
+<rect x="590" y="70" width="90" height="36" rx="4" fill="#8ddb8c" fill-opacity=".3" stroke="#8ddb8c" stroke-opacity=".6"/>
+<text class="m" x="635" y="93" text-anchor="middle" fill="#adbac7">Tool B</text>
+<text class="m" x="545" y="130" text-anchor="middle">Only the 2-3 needed now</text>
+<text class="m" x="545" y="146" text-anchor="middle">are found and loaded</text>
+<text class="m" x="545" y="172" text-anchor="middle" fill="#8ddb8c">→ the rest of the space stays free</text>
+</svg>

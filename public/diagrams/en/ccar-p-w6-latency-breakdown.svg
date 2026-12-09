@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 220" width="780" height="220" role="img" aria-labelledby="t d">
+<title id="t">Four latency segments and the lever that reduces each</title>
+<desc id="d">Network round trip, input processing, token generation, and tool-call waiting add up to total latency, and under each segment sits the lever that reduces it (connection reuse, prompt caching, model selection, parallel calls).</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="778" height="218" rx="8"/>
+
+<text class="m" x="20" y="30" text-anchor="start">Latency segments (they add up to total latency)</text>
+
+<rect x="20" y="40" width="170" height="70" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="105" y="65" text-anchor="middle" fill="#6cb6ff">Network round trip</text>
+
+<rect x="200" y="40" width="170" height="70" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="285" y="65" text-anchor="middle" fill="#dcbdfb">Input (prefill)</text>
+
+<rect x="380" y="40" width="170" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="465" y="65" text-anchor="middle" fill="#f0a35e">Generation (decode)</text>
+
+<rect x="560" y="40" width="200" height="70" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="660" y="65" text-anchor="middle" fill="#8ddb8c">Tool-call waiting</text>
+
+<line x1="105" y1="110" x2="105" y2="130" stroke="#545d68" stroke-width="1.5"/>
+<line x1="285" y1="110" x2="285" y2="130" stroke="#545d68" stroke-width="1.5"/>
+<line x1="465" y1="110" x2="465" y2="130" stroke="#545d68" stroke-width="1.5"/>
+<line x1="660" y1="110" x2="660" y2="130" stroke="#545d68" stroke-width="1.5"/>
+
+<rect x="20" y="135" width="170" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="105" y="160" text-anchor="middle">Regional endpoints</text>
+<text class="m" x="105" y="178" text-anchor="middle">Connection reuse</text>
+
+<rect x="200" y="135" width="170" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="285" y="160" text-anchor="middle">Prompt caching</text>
+
+<rect x="380" y="135" width="170" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="465" y="160" text-anchor="middle">Model selection</text>
+<text class="m" x="465" y="178" text-anchor="middle">Output length limit</text>
+
+<rect x="560" y="135" width="200" height="60" rx="6" fill="#adbac7" fill-opacity=".06" stroke="#545d68" stroke-opacity=".6"/>
+<text class="m" x="660" y="160" text-anchor="middle">Parallel calls (independent)</text>
+
+<text class="m" x="390" y="212" text-anchor="middle" fill="#768390">Each lever shrinks a different segment — aim at the slowest one first</text>
+</svg>

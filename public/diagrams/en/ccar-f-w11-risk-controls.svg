@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
+<title id="t">Open adoption risks and their paired controls</title>
+<desc id="d">Pairs four risks (excess permissions, untrusted input, prompt injection, runaway cost) with concrete controls: least privilege, execution isolation (sandbox), an input trust boundary, and a spending cap.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="228" rx="8"/>
+<text class="h" x="24" y="28">Risk</text>
+<text class="h" x="380" y="28">Control</text>
+<marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
+
+<rect x="24" y="40" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
+<text class="t" x="38" y="63">Permissions are broader than needed</text>
+<line x1="356" y1="58" x2="378" y2="58" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
+<rect x="380" y="40" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="394" y="63">Least privilege: allow only needed tools and scope</text>
+
+<rect x="24" y="86" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
+<text class="t" x="38" y="109">Reads untrusted input (web, files)</text>
+<line x1="356" y1="104" x2="378" y2="104" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
+<rect x="380" y="86" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="394" y="109">Sandbox: confine damage to the runtime</text>
+
+<rect x="24" y="132" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
+<text class="t" x="38" y="155">Prompt injection (instructions hidden in tool results)</text>
+<line x1="356" y1="150" x2="378" y2="150" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
+<rect x="380" y="132" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="394" y="155">Treat tool results as untrusted + approval step</text>
+
+<rect x="24" y="178" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
+<text class="t" x="38" y="201">Unbounded repeated calls make cost run away</text>
+<line x1="356" y1="196" x2="378" y2="196" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
+<rect x="380" y="178" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="394" y="201">Spending cap + usage monitoring</text>
+</svg>

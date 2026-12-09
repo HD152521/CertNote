@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 170" width="720" height="170" role="img" aria-labelledby="t d">
+<title id="t">Flow from a model deprecation notice to completed transition</title>
+<desc id="d">Five steps in order: confirm the notice, identify the impact scope, run regression evaluation, switch over, and re-verify.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="168" rx="8"/>
+
+<marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="20" y="55" width="125" height="60" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="82" y="78" text-anchor="middle" fill="#6cb6ff">Check notice</text>
+<text class="m" x="82" y="96" text-anchor="middle">Deprecation schedule</text>
+<line x1="145" y1="85" x2="155" y2="85" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="160" y="55" width="125" height="60" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="222" y="78" text-anchor="middle" fill="#dcbdfb">Impact scope</text>
+<text class="m" x="222" y="96" text-anchor="middle">Which services use it</text>
+<line x1="285" y1="85" x2="295" y2="85" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="300" y="55" width="125" height="60" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="h" x="362" y="78" text-anchor="middle" fill="#f0a35e">Regression eval</text>
+<text class="m" x="362" y="96" text-anchor="middle">Re-run eval set on new model</text>
+<line x1="425" y1="85" x2="435" y2="85" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="440" y="55" width="125" height="60" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="502" y="78" text-anchor="middle" fill="#8ddb8c">Switch over</text>
+<text class="m" x="502" y="96" text-anchor="middle">Deploy new model ID</text>
+<line x1="565" y1="85" x2="575" y2="85" stroke="#8ddb8c" stroke-width="1.6" marker-end="url(#d1)"/>
+
+<rect x="580" y="55" width="120" height="60" rx="6" fill="#f47067" fill-opacity=".09" stroke="#f47067" stroke-opacity=".5"/>
+<text class="h" x="640" y="78" text-anchor="middle" fill="#f47067">Re-verify</text>
+<text class="m" x="640" y="96" text-anchor="middle">Watch ops metrics</text>
+
+<text class="m" x="360" y="140" text-anchor="middle">Pinning the model ID makes step 2 (impact scope) easier - you can find right away where the ID is used</text>
+</svg>

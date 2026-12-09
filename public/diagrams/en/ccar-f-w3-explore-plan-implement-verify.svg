@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" width="720" height="150" role="img" aria-labelledby="t d">
+<title id="t">From exploration to verification: the typical flow of agentic coding</title>
+<desc id="d">Four steps repeat: explore the codebase, plan, implement, and verify by running tests. If verification finds a problem, go back to implementation.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
+</style>
+<rect class="bx" x="1" y="1" width="718" height="148" rx="8"/>
+<marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+
+<rect x="24" y="30" width="140" height="56" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="94" y="63" text-anchor="middle">Explore</text>
+<line x1="164" y1="58" x2="190" y2="58" class="ln" marker-end="url(#c1)"/>
+
+<rect x="191" y="30" width="140" height="56" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="t" x="261" y="63" text-anchor="middle">Plan</text>
+<line x1="331" y1="58" x2="357" y2="58" class="ln" marker-end="url(#c1)"/>
+
+<rect x="358" y="30" width="140" height="56" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
+<text class="t" x="428" y="63" text-anchor="middle">Implement</text>
+<line x1="498" y1="58" x2="524" y2="58" class="ln" marker-end="url(#c1)"/>
+
+<rect x="525" y="30" width="140" height="56" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="t" x="595" y="63" text-anchor="middle">Verify</text>
+
+<path d="M595,86 C 595,112 428,112 428,86" class="ln" marker-end="url(#c1)"/>
+<text class="m" x="500" y="128" text-anchor="middle">If verification finds a problem, return to implementation</text>
+</svg>

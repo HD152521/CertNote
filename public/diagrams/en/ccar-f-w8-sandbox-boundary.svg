@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" width="680" height="230" role="img" aria-labelledby="t d">
+<title id="t">The safety margin a sandbox widens</title>
+<desc id="d">Even if hidden instructions slip in through untrusted input, running the agent only inside a sandbox narrows what those instructions can actually touch.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="678" height="228" rx="8"/>
+
+<rect x="24" y="30" width="632" height="176" rx="8" fill="#e5534b" fill-opacity=".06" stroke="#e5534b" stroke-opacity=".4" stroke-dasharray="5 4"/>
+<text class="h" x="40" y="52" fill="#e5534b">Untrusted zone: hidden instructions in web pages, files, tool results</text>
+
+<rect x="48" y="68" width="584" height="118" rx="8" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".45" stroke-dasharray="5 4"/>
+<text class="h" x="64" y="90" fill="#f0a35e">Sandbox: execution space with file and network access limited in advance</text>
+
+<rect x="72" y="106" width="536" height="64" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="t" x="340" y="128" text-anchor="middle">Agent run: holds only least privilege</text>
+<text class="m" x="340" y="146" text-anchor="middle">Even if it obeys a hidden instruction, the impact stays in the sandbox</text>
+<text class="m" x="340" y="160" text-anchor="middle">The more you rely on auto-approve, the more these two outer layers matter</text>
+</svg>

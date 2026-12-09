@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220" role="img" aria-labelledby="t d">
+<title id="t">How a lead agent delegates work to a subagent</title>
+<desc id="d">When a lead agent delegates a task to a subagent, the subagent uses only a limited set of tools inside an isolated context and returns only a summarized result.</desc>
+<style>
+  .bx{fill:#22272e;stroke:#373e47}
+  .t{fill:#adbac7;font:500 14px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .m{fill:#768390;font:400 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
+</style>
+<rect class="bx" x="1" y="1" width="678" height="218" rx="8"/>
+<marker id="a-6cb6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
+<marker id="a-f0a35e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
+<rect x="30" y="60" width="150" height="100" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
+<text class="h" x="105" y="90" text-anchor="middle" fill="#6cb6ff">Lead agent</text>
+<text class="m" x="105" y="112" text-anchor="middle">Coordinates the</text>
+<text class="m" x="105" y="130" text-anchor="middle">whole task; keeps</text>
+<text class="m" x="105" y="148" text-anchor="middle">a clean context</text>
+<path d="M182,95 C230,95 260,95 298,95" class="m" stroke="#6cb6ff" stroke-width="1.6" fill="none" marker-end="url(#a-6cb6ff)"/>
+<text class="m" x="240" y="85" text-anchor="middle" fill="#6cb6ff">Delegate</text>
+<rect x="300" y="30" width="200" height="160" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
+<text class="h" x="400" y="58" text-anchor="middle" fill="#dcbdfb">Subagent</text>
+<text class="m" x="400" y="82" text-anchor="middle">Isolated context</text>
+<text class="m" x="400" y="100" text-anchor="middle">Allowed tools only</text>
+<text class="m" x="400" y="118" text-anchor="middle">Does the work; the</text>
+<text class="m" x="400" y="136" text-anchor="middle">intermediate steps</text>
+<text class="m" x="400" y="154" text-anchor="middle">stay only here</text>
+<path d="M298,160 C260,160 230,160 182,160" class="m" stroke="#f0a35e" stroke-width="1.6" fill="none" marker-end="url(#a-f0a35e)"/>
+<text class="m" x="240" y="178" text-anchor="middle" fill="#f0a35e">Summary only</text>
+<rect x="540" y="60" width="120" height="100" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
+<text class="h" x="600" y="90" text-anchor="middle" fill="#8ddb8c">Allowed tools</text>
+<text class="m" x="600" y="112" text-anchor="middle">list (narrow)</text>
+<path d="M500,95 C520,95 530,95 538,95" class="m" stroke="#dcbdfb" stroke-width="1.4" fill="none" marker-end="url(#a-6cb6ff)"/>
+</svg>
