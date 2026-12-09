@@ -52,6 +52,8 @@ Let's burn Day 1's key table into memory once more.
 | Asynchronous | Queue-based asynchronous | Variable, long processing | <1GB, <60 minutes | None (scales to 0) |
 | Batch transform | Per job | Bulk | Entire dataset | None (shuts down when finished) |
 
+**Note**: The Real-time payload limit is 25MB per the SageMaker Model Hosting FAQ. However, the SageMaker Runtime API reference lists the `InvokeEndpoint` `Body` parameter's maximum length as 6,291,456 bytes (about 6MiB) — the two official sources disagree. For practical design, treat the more conservative figure (around 6MB) as the ceiling.
+
 ```text
 Selection decision tree
 Is an immediate response required?

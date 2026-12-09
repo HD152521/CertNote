@@ -115,6 +115,8 @@ When you see the keywords "no real-time response needed + large data," it is alm
 | Processing time limit | 60 seconds | 60 seconds | Up to 1 hour | Large datasets (per job) |
 | Cold start | None (always on) | **Yes** | — | — |
 | Scale to 0 | Not possible (instances always on) | Automatic 0 | Possible (scale to zero) | Released when the job ends |
+
+**Note**: The Real-time payload limit is 25MB per the SageMaker Model Hosting FAQ. However, the SageMaker Runtime API reference lists the `InvokeEndpoint` `Body` parameter's maximum length as 6,291,456 bytes (about 6MiB) — the two official sources disagree. For practical design, treat the more conservative figure (around 6MB) as the ceiling.
 | GPU | Supported | **Not supported** | Supported | Supported |
 | Endpoint maintained | Required | Required (managed) | Required | **Not required** |
 

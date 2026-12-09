@@ -118,6 +118,8 @@ transformer.transform(
 | GPU | 지원 | **미지원** | 지원 | 지원 |
 | 엔드포인트 유지 | 필요 | 필요(관리형) | 필요 | **불필요** |
 
+**참고**: Real-time 페이로드 한도는 SageMaker Model Hosting FAQ 기준 25MB다. 다만 SageMaker Runtime API 레퍼런스의 `InvokeEndpoint` `Body` 파라미터는 최대 길이를 6291456바이트(약 6MiB)로 명시해, 두 공식 문서의 수치가 다르다. 실무 설계에서는 더 보수적인 값(6MB대)을 기준으로 잡는 편이 안전하다.
+
 ## 선택표: 언제 쓰나 / 언제 쓰면 안 되나
 
 | 옵션 | 대표 시나리오 | 언제 쓰나 | **언제 쓰면 안 되나** |

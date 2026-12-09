@@ -146,6 +146,8 @@ When numbers appear in a scenario, it is faster to narrow the candidates by cons
 | GPU instances | Supported | Not supported | Supported | Supported |
 | How results are received | Response body | Response body | S3 + SNS notification | S3 |
 
+**Note**: The Real-time payload limit is 25MB per the SageMaker Model Hosting FAQ. However, the SageMaker Runtime API reference lists the `InvokeEndpoint` `Body` parameter's maximum length as 6,291,456 bytes (about 6MiB) — the two official sources disagree. For practical design, treat the more conservative figure (around 6MB) as the ceiling.
+
 > ⚠️ **Pitfall**: Serverless inference **cannot use a GPU**. The choice "this is deep learning inference but traffic is intermittent, so let's cut cost with serverless" doesn't hold at all if the model needs a GPU. Note that not only payload and processing time but also **hardware requirements are a disqualifying condition**.
 
 ## Selection Criteria Decision Tree

@@ -152,7 +152,7 @@ As a rule of thumb, if the endpoint is idle most of the time serverless is cheap
 | Traffic pattern | Intermittent, long idle stretches | Steady or always high |
 | Latency SLA | First-response delay is tolerable | Consistently low latency is essential |
 | Hardware | CPU is enough | **GPU needed** (not possible with serverless) |
-| Payload | 4MB or less | 25MB or less |
+| Payload | 4MB or less | 25MB or less (the API reference's `InvokeEndpoint` constraint is about 6MiB — the two official sources disagree) |
 | Operational burden | No instance management | Scaling and capacity planning needed |
 | Cost structure | Billed only for processing time | Billed for the entire running time |
 
