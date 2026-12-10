@@ -45,6 +45,8 @@
 
 - Mixing all three is common. For example, code-based grading filters out format failures first, and only the cases that pass are graded for content by a model.
 
+![Code-based grading filters the format first, only what passes gets model-based grading, and the model grader is spot-checked by humans](/diagrams/en/ccar-f-w3-d1-grader-ladder.svg)
+
 ## Catching Regressions: Same Set, Before and After the Change
 
 - A "regression" means that fixing one part breaks another part that used to work.

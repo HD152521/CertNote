@@ -535,7 +535,7 @@ aws logs put-subscription-filter \
   --role-arn arn:aws:iam::111122223333:role/CWLtoFirehoseRole
 ```
 
-The number of active Subscription Filters per log group is limited to (by default) a maximum of 2. To send one log group's data to both Firehose (archive) and Lambda (real-time response) at the same time, you must be mindful of this limit. Also, to use a cross-account subscription, you must create a destination (a logical endpoint) in the *target* account and allow the *source* account with an access policy — the confusing part is that the gate is the destination's policy, not the log group's resource policy.
+The number of Subscription Filters per log group is limited to a maximum of 5, and this cannot be adjusted. To send one log group's data to both Firehose (archive) and Lambda (real-time response) at the same time, you must be mindful of this limit. Also, to use a cross-account subscription, you must create a destination (a logical endpoint) in the *target* account and allow the *source* account with an access policy — the confusing part is that the gate is the destination's policy, not the log group's resource policy.
 
 ## SNS Notifications: The Fork Between People and Machines
 
@@ -625,7 +625,7 @@ C) Enabling GuardDuty handles it automatically
 D) Send CloudTrail to CloudWatch Logs → match the root usage pattern with a Metric Filter → Alarm (threshold 1) → SNS  
 
 **Answer: D**  
-Explanation: The standard path for detecting root usage is to send CloudTrail logs to CloudWatch Logs, count calls by the root principal with a JSON-pattern Metric Filter, and connect an Alarm that fires at a threshold of 1 or more to SNS. S3 + Athena is after-the-fact batch analysis and so is not "immediate," GuardDuty does not treat root usage itself as a core detection, and VPC Flow Logs contain no API call information.
+Explanation: The standard path for detecting root usage is to send CloudTrail logs to CloudWatch Logs, count calls by the root principal with a JSON-pattern Metric Filter, and connect an Alarm that fires at a threshold of 1 or more to SNS. S3 + Athena is after-the-fact batch analysis and so is not "immediate," GuardDuty does have a `Policy:IAMUser/RootCredentialUsage` finding, but it is only a Low-severity finding and you still have to build the notification path (EventBridge, SNS) yourself, so enabling it is not "handled automatically", and VPC Flow Logs contain no API call information.
 
 ---
 

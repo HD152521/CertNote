@@ -39,7 +39,7 @@ SSM is not a single service but a collection of capabilities. When you enter Sys
 |----------|-----------|----------------------|
 | **Operations Management** | OpsCenter, Incident Manager, Explorer | Incident tracking, operations dashboard |
 | **Application Management** | Parameter Store, AppConfig, Application Manager | Centralized configuration, feature flags |
-| **Change Management** | Change Manager, Automation, Change Calendar, Maintenance Window | Change control, automated workflows |
+| **Change Management** | Change Manager (closed to new customers since 2025-11-07), Automation, Change Calendar, Maintenance Window | Change control, automated workflows |
 | **Node Management** | Fleet Manager, Run Command, Session Manager, Patch Manager, State Manager, Inventory, Compliance, Distributor, Hybrid Activations | Core instance state management |
 | **Shared Resources** | SSM Documents, Quick Setup | Foundation layer for all capabilities |
 

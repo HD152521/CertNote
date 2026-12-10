@@ -243,13 +243,13 @@ Explanation: The Default NACL allows all, while a Custom NACL defaults to deny-a
 
 **Question 7.** What is NOT captured by VPC Flow Logs?
 
-A) Queries to the AWS DNS server (169.254.169.253)
+A) Queries to a DNS server that the instance runs itself
 B) L2 traffic such as ARP
-C) Communication with the DHCP server
+C) TCP traffic between subnets
 D) Everything is captured
 
 **Answer: B**
-Explanation: Flow Logs capture only L3+ (IP and above). ARP, L2 multicast, and some 169.254.169.254 metadata packets aren't captured. DNS queries are captured separately by Route 53 Resolver Query Logs. DHCP is UDP 67/68 so it does get captured, but since EC2 only generates it at boot, it's rarely seen.
+Explanation: Flow Logs capture only L3+ (IP and above), so L2 traffic such as ARP isn't captured. Traffic to the Amazon DNS server, DHCP traffic, 169.254.169.254 metadata, and 169.254.169.123 Time Sync aren't recorded either. A and C are ordinary IP traffic (traffic to your own DNS server is recorded), so they are captured. Amazon DNS queries are viewed separately through Route 53 Resolver Query Logs.
 
 ---
 

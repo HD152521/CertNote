@@ -121,6 +121,8 @@ GCP의 GKE Autopilot이 가장 "운영 부담 0" 방향에 가깝고, AWS는 EKS
 
 ECS Fargate조차 "VPC, ALB, Service, Task Definition을 다 만들어야 한다"는 부담이 있다. App Runner(2021년 GA)는 그 위 한 단계 더 추상화된 PaaS다. GitHub 저장소 또는 ECR 이미지를 가리키면 자동 빌드·배포·URL 부여까지 끝난다. Heroku의 AWS 버전이라고 보면 정확하다.
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
+
 - **장점**: VPC·ALB·Service 구성 불필요, 0→N 자동 스케일링, 일시 정지 모드(요청 없을 때 0으로 축소).
 - **단점**: VPC 내부 리소스 접근에 추가 설정 필요(VPC Connector), 고급 네트워킹·서비스 메시 통합 제한, Fargate보다 vCPU·메모리당 단가가 더 비쌈.
 
@@ -163,6 +165,8 @@ ECS Service를 만들 때 "이 작업을 어디에 배치할지"를 추상화하
 - 그 이후로는 FARGATE 20%, FARGATE_SPOT 80% 비율로 배치
 
 이렇게 하면 최소 2개의 안정적 Task로 가용성을 보장하면서, 나머지는 Spot으로 비용을 60-70% 줄일 수 있다. SAP에서 "비용 효율 + 가용성 둘 다 만족" 시나리오의 가장 흔한 정답 패턴이다.
+
+![base 와 weight 로 처음 2개 Task 는 항상 FARGATE 에 두고 나머지는 FARGATE 20% 와 FARGATE_SPOT 80% 로 섞어 가용성과 비용을 함께 잡는다.](/diagrams/sap-c02-w7-d1-capacity-provider-mix.svg)
 
 2023년 Pinterest는 일부 백엔드 워크로드를 ECS Fargate + Fargate Spot 80% 혼합으로 전환해 컨테이너 인프라 비용을 약 40% 절감했다고 발표했다. Spot 중단에 대비해 `STOPTIMEOUT` 환경 변수를 60초로 늘리고 SIGTERM 핸들러로 in-flight 요청을 graceful drain하는 패턴을 사용했다. AWS re:Invent 2023 발표.
 

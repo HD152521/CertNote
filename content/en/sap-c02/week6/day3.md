@@ -392,6 +392,8 @@ The reason a DB Cutover is scarier than a server Cutover is that **it is hard to
    └── Delete the DMS Replication Instance (it keeps being billed)
 ```
 
+![A cutover follows a fixed order from rehearsal to cleanup, and reverse CDC from Aurora back to Oracle right after the switch keeps a rollback nearly lossless.](/diagrams/en/sap-c02-w6-d3-cutover-reverse-cdc.svg)
+
 Incidents where **sequence synchronization** in step 4 is skipped are very common. DMS moves a table's row data, but it does not move the current value of an Oracle SEQUENCE or a PostgreSQL serial/identity. Right after the switch, new INSERTs start from 1 and primary key conflicts explode. The Cutover checklist must explicitly include "set the `last_value` of every sequence to the source's maximum value + a margin."
 
 The failure cause that teams that actually executed a rollback after a heterogeneous DB Cutover commonly point to is not data but **performance**. Cases repeat where all functional tests passed, but once real production load arrived, the execution plan of a particular query came out differently on Aurora PostgreSQL and the response time grew by dozens of times. It arises especially in queries that depended on Oracle hints, correlated subqueries, and large joins. So pre-Cutover verification must include a **production-level load test** and an execution plan comparison based on `EXPLAIN ANALYZE`. Matching row counts is a minimum condition, not a sufficient one.

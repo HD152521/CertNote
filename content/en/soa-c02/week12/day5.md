@@ -349,6 +349,8 @@ A) Security Hub  B) Audit Manager  C) Config  D) Artifact
 
 Explanation: Audit Manager automatically collects the evidence each framework requires and produces audit reports. Artifact is where you get AWS's own compliance documents (such as SOC reports), and Config is resource compliance evaluation. "Automating compliance reports for my environment" is Audit Manager.
 
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
+
 ---
 
 ## 📌 Final Summary

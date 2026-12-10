@@ -61,11 +61,11 @@ Cold start latency can be divided into three segments.
 | Runtime | Typical cold start | After package optimization |
 |--------|----------------|----------------|
 | Python 3.12 | 200–500ms | 100–200ms |
-| Node.js 20.x | 100–300ms | 50–150ms |
+| Node.js 22.x | 100–300ms | 50–150ms |
 | Java 21 (JVM) | 1000–3000ms | 500–1000ms |
 | Java 21 (SnapStart) | 100–300ms | 100–300ms |
-| Go 1.x | 50–150ms | 30–100ms |
-| .NET 8 | 300–800ms | 200–500ms |
+| Go (provided.al2023) | 50–150ms | 30–100ms |
+| .NET 10 | 300–800ms | 200–500ms |
 
 SnapStart implements the idea of **checkpointing** (supported on Java 11+, Python 3.12+, and .NET 8+; the description below uses Java). It draws on a Linux technology called CRIU (Checkpoint/Restore In Userspace), which takes a snapshot of a process's memory state and restores it later. Lambda SnapStart saves the fully initialized JVM state as a snapshot in S3 at the moment a version is published. On later invocations, the MicroVM restores that snapshot as is, so JVM boot and code INIT are skipped. However, things such as the current time, random seeds, and environment-specific credentials need to be re-initialized when the snapshot is restored. You can hook into this point with the `CRaC` (Coordinated Restore at Checkpoint) API.
 

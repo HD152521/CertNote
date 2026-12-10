@@ -361,13 +361,15 @@ Many questions ultimately ask "why was it blocked?" It is the same in practice, 
    aws iam simulate-principal-policy ...
         │
         ▼
-⑤ Simulator says Allow but it is still blocked → suspect SCP · resource policy · VPCE policy
-   (the simulator does not evaluate SCPs)
+⑤ Simulator says Allow but it is still blocked → suspect RCP · resource policy · VPCE policy
+   (the simulator evaluates SCPs but not RCPs)
         │
         ▼
 ⑥ If cross-account, check both sides separately
    Caller account IAM  /  resource account resource policy
 ```
+
+![The phrase after explicit deny in the AccessDenied message names the blocking layer, no explicit means implicit deny, and the simulator evaluates SCPs but not RCPs.](/diagrams/en/scs-c03-w2-d1-accessdenied-message-map.svg)
 
 The simulator only evaluates policies without actually executing them, so it is a diagnostic tool that can safely be run even in production.
 
@@ -403,7 +405,7 @@ The `EvalDecision` value in the response is the key to the diagnosis.
 | `explicitDeny` | Some Statement explicitly Denies | Pinpoint the culprit statement in `MatchedStatements` |
 | `implicitDeny` | Nobody Allows it | There is no permission at all — a policy must be added |
 
-**The IAM policy simulator does not evaluate SCPs.** That is why the situation "the simulator says allowed but it is actually AccessDenied" is common in organization environments. In that case the right answer is not to widen the IAM policy further but to **check the SCP**. Likewise, the simulator cannot fully reflect every nuance of resource-based policies or VPC endpoint policies, so you must not trust "simulator = final verdict." Use the simulator as *a tool for ruling out the IAM and boundary layers*.
+**The IAM policy simulator evaluates SCPs (it does not show the matched SCP statements, for security reasons) but does not evaluate RCPs.** So the situation "the simulator says allowed but it is actually AccessDenied" can still occur in organization environments. In that case the right answer is not to widen the IAM policy further but to **check the RCPs and SCPs**. Likewise, the simulator cannot fully reflect every nuance of resource-based policies or VPC endpoint policies, so you must not trust "simulator = final verdict." Use the simulator as *a tool for ruling out the IAM and boundary layers*.
 
 Also know the tools that block **before you write** a policy. IAM Access Analyzer validates policy syntax and excessive permissions, finds resources that can be accessed externally, and tells you which permissions are not actually used.
 

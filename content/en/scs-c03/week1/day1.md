@@ -85,6 +85,8 @@ A security engineer needs to build the habit of classifying every control into t
 
 A mature security architecture stacks the three types **in layers (defense in depth)**. If prevention is breached, detection catches it; if detection is late, response reduces the damage. When the exam asks for "the best way to stop this threat," an option combining "prevention + detection + automated response" is often the answer rather than an option picking only a single control. However, if it asks for "first/immediate," the answer is usually a preventive control (SCP, key policy).
 
+![Controls fall into preventive, detective and responsive types, the verb in the question points to the type, and stacking all three is defense in depth.](/diagrams/en/scs-c03-w1-d1-three-control-types.svg)
+
 The criterion for choosing among the three types is hidden in the question's **verb**. When you see the following expressions in an exam sentence, the direction of the answer is almost settled.
 
 | Expression in the question | Control type required | Representative answer candidates |

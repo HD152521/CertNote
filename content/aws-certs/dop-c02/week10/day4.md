@@ -131,7 +131,7 @@ DOP 시험은 이 셋의 구분을 시나리오로 묻는다. 매칭표를 명�
 
 ## 정리
 
-오늘 본 그림은 네 가지다. 첫째, **능동(Synthetics)과 수동(RUM) 모니터링은 보완 관계**다 — Synthetics는 트래픽 없이도 선제적으로 가용성을 확인하는 블랙박스 프로브, RUM은 실사용자의 현실 경험을 보는 진짜 블랙박스. 둘째, **Synthetics는 Canary 5종**(Heartbeat/API/Broken Link/Visual/GUI Workflow)으로 사용자를 흉내 내며, 주기는 MTTD와 비용의 트레이드오프라 critical path만 촘촘히 본다. 셋째, **RUM은 Cognito Identity Pool 익명 자격으로 신뢰 없는 브라우저에 최소권한을 위임**하고 Web Vitals를 수집하며, 샘플링으로 비용을 통제한다. 넷째, **Evidently는 A/B 실험(베이지안 통계)** 으로 가설을 검증하지만 deprecation 예고로 AppConfig Feature Flag로 통합되는 방향이다.
+오늘 본 그림은 네 가지다. 첫째, **능동(Synthetics)과 수동(RUM) 모니터링은 보완 관계**다 — Synthetics는 트래픽 없이도 선제적으로 가용성을 확인하는 블랙박스 프로브, RUM은 실사용자의 현실 경험을 보는 진짜 블랙박스. 둘째, **Synthetics는 Canary 5종**(Heartbeat/API/Broken Link/Visual/GUI Workflow)으로 사용자를 흉내 내며, 주기는 MTTD와 비용의 트레이드오프라 critical path만 촘촘히 본다. 셋째, **RUM은 Cognito Identity Pool 익명 자격으로 신뢰 없는 브라우저에 최소권한을 위임**하고 Web Vitals를 수집하며, 샘플링으로 비용을 통제한다. 넷째, **Evidently는 A/B 실험(베이지안 통계)** 으로 가설을 검증하지만 2025-10-16 지원이 종료되어 AppConfig Feature Flag로 대체된이다.
 
 다음 글에서는 Week 10 전체를 시나리오 문제로 종합한다. 메트릭·로그·워크로드 관찰성·사용자 경험 측정이 실제 인시던트 상황에서 어떻게 함께 쓰이는지를 사례로 엮는다.
 
@@ -200,7 +200,7 @@ D) Lambda Insights
 
 **정답: B**
 
-해설: Evidently Experiment는 control/treatment에 트래픽을 나눠 지표를 베이지안 통계로 비교해 "어느 쪽이 더 나은지"를 추측이 아닌 데이터로 판단한다. 단순 노출 측정인 RUM(C)이나 외부 프로브 Synthetics(A)와 달리, 변경의 효과를 가설 검증한다. Evidently가 deprecation 예고라 실무에서는 AppConfig Feature Flag + 별도 분석으로 대체하는 흐름이다.
+해설: Evidently Experiment는 control/treatment에 트래픽을 나눠 지표를 베이지안 통계로 비교해 "어느 쪽이 더 나은지"를 추측이 아닌 데이터로 판단한다. 단순 노출 측정인 RUM(C)이나 외부 프로브 Synthetics(A)와 달리, 변경의 효과를 가설 검증한다. Evidently는 2025-10-16 지원이 종료되어 실무에서는 AppConfig Feature Flag + 별도 분석으로 대체한다.
 
 ---
 
@@ -232,4 +232,4 @@ D) 주기는 비용과 무관
 
 ## 📌 오늘의 요약
 
-오늘 본 핵심은 네 가지다. 첫째, 능동(Synthetics)과 수동(RUM) 모니터링은 보완 관계로 — Synthetics는 트래픽 없이 선제적으로 가용성을 보는 블랙박스 프로브, RUM은 실사용자의 현실 경험을 보는 진짜 블랙박스다. 둘째, Synthetics Canary 5종(Heartbeat/API/Broken Link/Visual/GUI Workflow)은 사용자를 흉내 내며, 주기는 MTTD와 비용의 트레이드오프라 critical path만 촘촘히 본다. 셋째, RUM은 Cognito Identity Pool 익명 자격으로 신뢰 없는 브라우저에 단기·최소권한을 위임해 Web Vitals를 수집하고 샘플링으로 비용을 통제한다. 넷째, Evidently는 A/B 실험(베이지안 통계)으로 가설을 검증하지만 deprecation 예고로 AppConfig Feature Flag로 통합되는 방향이며, Internet Monitor/Network Monitor가 2023-24 추가 진단 도구다.
+오늘 본 핵심은 네 가지다. 첫째, 능동(Synthetics)과 수동(RUM) 모니터링은 보완 관계로 — Synthetics는 트래픽 없이 선제적으로 가용성을 보는 블랙박스 프로브, RUM은 실사용자의 현실 경험을 보는 진짜 블랙박스다. 둘째, Synthetics Canary 5종(Heartbeat/API/Broken Link/Visual/GUI Workflow)은 사용자를 흉내 내며, 주기는 MTTD와 비용의 트레이드오프라 critical path만 촘촘히 본다. 셋째, RUM은 Cognito Identity Pool 익명 자격으로 신뢰 없는 브라우저에 단기·최소권한을 위임해 Web Vitals를 수집하고 샘플링으로 비용을 통제한다. 넷째, Evidently는 A/B 실험(베이지안 통계)으로 가설을 검증하지만 2025-10-16 지원이 종료되어 AppConfig Feature Flag로 대체된이며, Internet Monitor/Network Monitor가 2023-24 추가 진단 도구다.

@@ -27,7 +27,7 @@ Route 53 is not a simple DNS server but a **global traffic director combining he
 
 ## Active-Active and Active-Passive—Two Modes of Multi-Region
 
-![](/diagrams/en/dop-c02-w13-active-active-vs-passive.svg)
+![Active-Passive versus Active-Active](/diagrams/en/dop-c02-w13-active-active-vs-passive.svg)
 
 Multi-region splits into two operational modes. **Active-Passive**: only one region (Primary) takes traffic; others (Secondary) wait and promote on failure (typical: Route 53 Failover Routing + health checks). **Active-Active**: both regions handle traffic simultaneously (typical: Route 53 Latency Routing + bidirectional replication). Active-Active approaches RTO=0 (both already running, just shift traffic) but must resolve **data conflicts** from bidirectional writes.
 

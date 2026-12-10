@@ -241,6 +241,8 @@ aws iam simulate-principal-policy \
 | **AWS 서비스 주체(Service Principal)가 대신 호출하는 요청** | 요청자가 IAM Principal이 아니라 서비스 | 해당 서비스를 쓰지 못하게 서비스 단위 Deny |
 | **Org 외부 Principal의 리소스 정책 경유 접근** | SCP는 Org **안의** Principal만 제약 | **RCP** 또는 리소스 정책 조건 |
 
+![SCP 는 Management 계정, 서비스 연결 역할, 서비스 주체의 대리 호출, 리소스 정책을 타고 오는 Org 외부 Principal 에 닿지 않으므로 각각 따로 보완해야 한다.](/diagrams/sap-c02-w2-d2-scp-blind-spots.svg)
+
 네 번째 예외가 특히 자주 틀린다. "우리 OU에 S3 외부 공유 금지 SCP를 걸었으니 안전하다"는 문장은 틀렸다. SCP는 **내 계정의 IAM Principal이 무엇을 할 수 있는가**만 정한다. 외부 계정의 Principal이 우리 버킷 정책의 `Principal: "*"`를 타고 들어오는 경로는 SCP 밖이다. 이 구멍을 메우는 게 2024년의 **RCP**다. 시험에서 "외부 공유 차단"이 나오면 SCP가 아니라 RCP·버킷 정책·S3 Block Public Access를 먼저 떠올려야 한다.
 
 ## SCP 문법의 숨은 제약: Allow 문은 조건을 못 쓴다

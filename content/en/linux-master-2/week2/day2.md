@@ -42,6 +42,8 @@ These two numbers aren't arbitrarily set rules; they come from the fact that **t
                                 16-byte slot × 4
 ```
 
+![Layout of the 512-byte MBR: 446-byte boot loader, 64-byte partition table (four 16-byte slots), 2-byte signature](/diagrams/en/linux-master-2-w2-mbr-512.svg)
+
 - Recording one partition takes 16 bytes and there are only 64 bytes of room, so **4 slots** is all there is. That's why there are 4 primary partitions.
 - Each slot records the partition's start position and size as **32-bit numbers** (in sectors). Since one sector is 512 bytes, 2³² × 512 bytes = **2TB** is the limit of what can be expressed.
 - The first 446 bytes are the place for the **bootloader**. The statement "BIOS reads the bootloader from the MBR" points to exactly this area.

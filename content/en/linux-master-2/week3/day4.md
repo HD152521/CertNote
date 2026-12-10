@@ -54,6 +54,8 @@
      └────────────────────────────────── ① user name
 ```
 
+![The nine fields of one /etc/shadow line and the key rules](/diagrams/en/linux-master-2-w3-shadow-fields.svg)
+
 - **`/etc/shadow` has 9 fields.** It is asked as a pair with the 7 of `/etc/passwd`.
 - The date in ③ is written not as year/month/day but as the **number of days counted from January 1, 1970**.
 - If ② starts with `$6$`, it was encrypted with SHA-512 (`$1$` is MD5, `$5$` is SHA-256).

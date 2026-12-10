@@ -259,6 +259,8 @@ The four settings each prevent a different problem.
 | `SSE_KMS` on the result location | **Leakage of the investigation results themselves.** Query results contain content as sensitive as the originals |
 | `PublishCloudWatchMetricsEnabled` | Being unable to see the scan volume trend (detecting abnormal use) |
 
+![The Athena workgroup scan cap, enforced configuration, result encryption and metric publishing prevent cost blow-ups, setting bypass, leaked findings and missed odd usage respectively.](/diagrams/en/scs-c03-w8-d3-athena-workgroup-guardrails.svg)
+
 The third item is often overlooked. **The Athena query result bucket is as sensitive as the original log bucket** - results like "all administrator activity last month" are left as CSV, and that bucket's permissions are often looser than the original's. A setup that strictly protects the audit logs while placing the *query results* of those logs in a bucket that can be made public has in effect bypassed the protection. The same encryption, access control, and lifecycle must be applied to the result bucket too.
 
 ### If Repeated Investigation Is Expected, Solidify It into Parquet

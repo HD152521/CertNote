@@ -235,12 +235,12 @@ D) EventBridge Scheduler로 승인 단계를 cron 방식으로 트리거한다
 
 **문제 9.** 한 팀이 `sam sync --watch`를 production 환경에 사용 중. 며칠 후 다음 정규 `sam deploy`가 hotswap 변경을 모두 덮어썼다. 가장 정확한 원인 설명은?
 
-A) sync 대상과 deploy 대상의 Region 불일치로 다른 함수에 적용됨
-B) 여러 Lambda Layer 버전 간 충돌로 코드가 이전 상태로 롤백됨
-C) Lambda 함수 코드 자체의 런타임 버그로 hotswap 변경이 무효화됨
-D) sam sync가 코드를 직접 패치해 CFN 스택과 drift 발생 → 다음 sam deploy가 덮어씀
+A) sam sync가 코드를 직접 패치해 CFN 스택과 drift 발생 → 다음 sam deploy가 덮어씀
+B) Lambda 함수 코드 자체의 런타임 버그로 hotswap 변경이 무효화됨
+C) sync 대상과 deploy 대상의 Region 불일치로 다른 함수에 적용됨
+D) 여러 Lambda Layer 버전 간 충돌로 코드가 이전 상태로 롤백됨
 
-**정답: D**
+**정답: A**
 해설: sam sync(2021)의 의도된 한계. 개발 가속용으로 명시되어 있고 production 금지. 동일 패턴이 `cdk deploy --hotswap`. CloudFormation의 ChangeSet/Rollback 트래킹을 우회하므로 변경 이력·승인 워크플로 무력화. 해결책은 (1) production은 sam deploy + CodeDeploy Canary, (2) `sam deploy --no-disable-rollback` 같은 명시적 보호, (3) production IAM에서 sam sync 권한 제거. B/C/D는 사실이 아님. sam sync는 `update-function-code` API로 직접 패치해 스택과 drift가 생긴다.
 
 ---

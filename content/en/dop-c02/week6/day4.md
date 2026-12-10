@@ -12,6 +12,8 @@ Today we understand the abstraction spectrum and develop exam ability to immedia
 
 App Runner, launched 2021, is fully-managed container PaaS (Platform-as-a-Service). Developers point to Dockerfile or source code; App Runner handles building (source-based), running images, HTTPS endpoint creation, auto-scaling configuration automatically.
 
+> **Note: closed to new customers (2026-04-30)** - AWS App Runner has not been open to new customers since 2026-04-30 (existing customers can keep using it; no new features are planned). AWS points to Amazon ECS Express Mode as the successor. The concepts remain valid for study and exams, so the content below is kept as-is.
+
 **Two Source Types**:
 
 First, ECR image-based. Already-built container images pulled directly from ECR and executed. CI/CD pipeline builds images and pushes to ECR; App Runner detects new image and auto-deploys.
@@ -153,6 +155,8 @@ Exam selection criteria:
 ## ECS Copilot CLI: ECS's User-Friendly Abstraction
 
 ECS Copilot (2020 GA), AWS open-source CLI tool, defines entire ECS environment via Manifest file and deploys via CLI commands. Internally generates and manages CloudFormation.
+
+> **Note: end of support (2026-06-12)** - AWS Copilot CLI reached end of support on 2026-06-12. There are no further updates, security patches, or technical support (existing deployments keep running), and AWS recommends migrating to alternative solutions. The concept (declarative manifest-based deployment) is kept for exam study.
 
 ```bash
 # App initialization (Organizations/App level)

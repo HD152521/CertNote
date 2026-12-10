@@ -30,6 +30,8 @@
 - When using a model-based scorer, first validate it with **cases where the scorer knows the answer**. If the scorer grades even easy problems it already knows the answer to wrongly, you cannot trust the overall evaluation results.
 - The three methods are often mixed — format by code, content quality by model, and the few most important cases checked by humans.
 
+![An eval set mixing representative, edge and adversarial cases is graded by code for format, by a model for content, and by humans for the few key cases](/diagrams/en/ccar-p-w6-d4-case-mix.svg)
+
 ## Agent Evaluation: Outcome vs Process
 
 - Evaluating a single call only needs to check "was the output right?" Agents go through multiple steps, so you need to look at one more axis.

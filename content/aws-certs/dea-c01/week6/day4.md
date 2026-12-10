@@ -193,6 +193,8 @@ aws s3api put-bucket-intelligent-tiering-configuration \
 
 Intelligent-Tiering 은 "잘못 예측했을 때의 벌금을 없애는 보험"이다. 패턴이 확실하면(30일 뒤에는 거의 안 본다) 보험료인 모니터링 요금 없이 수명주기로 직접 내리는 편이 싸다. 패턴이 불확실하면 IA 로 내렸다가 다시 읽혀 검색 요금을 내는 위험이 더 크므로 Intelligent-Tiering 이 낫다.
 
+![접근이 없으면 30일, 90일 뒤 자동 계층으로 내려가고 읽으면 Frequent Access 로 돌아오며 선택형 아카이브 계층은 켜야 쓰이고 복원이 필요하다](/diagrams/dea-c01-w6-intelligent-tiering-ladder.svg)
+
 ## 비용 가시성 도구
 
 | 도구 | 답해 주는 질문 | 출력 |

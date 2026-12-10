@@ -93,7 +93,7 @@ export function CertRequestForm({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
           <p className="text-xs text-fg-faint">{t.notice}</p>
           {error && <p className="text-xs text-danger">{error}</p>}
           <button type="submit" disabled={!canSubmit}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition hover:opacity-90 disabled:opacity-40">
             {t.submit}
           </button>
         </form>

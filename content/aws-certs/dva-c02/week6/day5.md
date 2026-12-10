@@ -202,7 +202,7 @@ def handler(event, context):
 | 항목 | PITR | On-Demand Backup | TTL |
 |------|------|-----------------|-----|
 | 목적 | 실수 복구 | 장기 보존 스냅샷 | 임시 데이터 자동 삭제 |
-| 보존 기간 | 최대 35일 (초 단위 복원) | 무기한 | 0~48시간 내 비동기 삭제 |
+| 보존 기간 | 최대 35일 (초 단위 복원) | 무기한 | 만료 후 보통 며칠 내 비동기 삭제 |
 | 비용 | GB당 추가 과금 | GB당 추가 과금 | 무료 (WCU 소비 없음) |
 | 복원 대상 | 새 테이블로만 | 새 테이블로만 | - |
 | 자동화 | 자동 (활성화 시) | 수동 또는 AWS Backup | 자동 |
@@ -232,7 +232,7 @@ BatchGetItem:            100개 항목, 16MB
 Streams 보존:            24시간 (고정)
 Kinesis for DDB 보존:    최대 365일
 PITR 복원 창:            35일
-TTL 삭제 지연:           0~48시간
+TTL 삭제 지연:           보통 며칠 이내
 온디맨드 모드 전환:       24시간에 1회
 파티션 한도:             3,000 RCU + 1,000 WCU + 10GB
 GSI 기본 최대:           20개
@@ -335,7 +335,7 @@ C) TTL 속성값은 Unix epoch 초 단위 숫자여야 한다
 D) TTL 만료 시각이 지나면 즉시 해당 항목이 Query/GetItem 결과에서 제외된다
 
 **정답: A, C**
-해설: A(맞음) — TTL 삭제를 일반 DeleteItem과 구분하려면 Stream 레코드의 `userIdentity` 필드를 확인한다. `type = "Service"`, `principalId = "dynamodb.amazonaws.com"`이면 TTL 삭제다. B(틀림) — TTL 삭제는 WCU를 소비하지 않아 비용 효율적이다. C(맞음) — 반드시 Unix epoch 초 단위 숫자. 밀리초나 ISO 날짜 문자열은 TTL로 인식되지 않는다. D(틀림) — TTL 만료 후 0~48시간 지연이 있어 만료된 항목이 여전히 조회될 수 있다.
+해설: A(맞음) — TTL 삭제를 일반 DeleteItem과 구분하려면 Stream 레코드의 `userIdentity` 필드를 확인한다. `type = "Service"`, `principalId = "dynamodb.amazonaws.com"`이면 TTL 삭제다. B(틀림) — TTL 삭제는 WCU를 소비하지 않아 비용 효율적이다. C(맞음) — 반드시 Unix epoch 초 단위 숫자. 밀리초나 ISO 날짜 문자열은 TTL로 인식되지 않는다. D(틀림) — TTL 만료 후 보통 며칠의 지연이 있어 만료된 항목이 여전히 조회될 수 있다.
 
 ---
 

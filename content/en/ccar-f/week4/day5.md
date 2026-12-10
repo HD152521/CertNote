@@ -16,6 +16,8 @@
 | Resources | App | The app decides directly, "I will put this data into the context" |
 | Prompts | User | The user selects and runs them like a menu or a command |
 
+![The model decides to use tools, the app decides on resources, and the user decides on prompts: selective calls suit a tool, always-needed context suits a resource](/diagrams/en/ccar-f-w4-d5-primitive-owner.svg)
+
 > ⚠️ **Trap**: It is easy to confuse the server's "prompts" feature with the "instruction text given to the model (prompt)" covered on Days 1-3. Here, a prompt is a feature where the user picks a **template the server has prepared in advance** (for example, "do a code review in this format"). It does not refer to the instruction text sent to the model itself.
 
 ## What to Make a Tool and What to Make a Resource

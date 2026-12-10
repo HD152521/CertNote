@@ -10,6 +10,8 @@ CodeCommit은 표면적으로는 "AWS가 만든 Git 서버"다. 그러나 이 �
 
 GitHub은 OAuth 토큰 또는 SSH 키로 인증한다. GitLab도 비슷하다. 그런데 CodeCommit은 그 어떤 방식으로 인증하든 마지막에는 **STS가 발급한 임시 자격 증명으로 IAM Policy 평가**를 거친다. 이 말이 무슨 뜻인지부터 짚는다.
 
+![네 가지 Git 인증 방식이 어느 환경에 맞고 모두 IAM 정책 평가로 모이는지 보여 주는 그림](/diagrams/dop-c02-w2-codecommit-auth-four.svg)
+
 Git protocol(HTTPS 또는 SSH)은 본래 username/password 또는 SSH 키 기반이다. CodeCommit은 이 protocol을 그대로 두면서, 그 안에서 흘러가는 인증 정보를 IAM 평가 엔진으로 우회시킨다. 그래서 같은 `git clone` 명령어를 써도 뒷단에서는 다음 4가지 중 하나가 일어난다.
 
 | 방식 | 동작 흐름 | 적합한 환경 |

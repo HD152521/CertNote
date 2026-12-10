@@ -156,6 +156,8 @@ ABAC (Attribute-Based Access Control) is a model formalized in NIST SP 800-162 (
 | Price | Free | $0.0055 per user per month |
 | Key features | Permission Sets, multiple AWS accounts | User Pool, Identity Pool, Social Login |
 
+![IAM Identity Center is SSO for staff and admins into many AWS accounts, while Cognito handles customer sign-up and social login for your app.](/diagrams/en/sap-c02-w2-d4-idc-vs-cognito.svg)
+
 > ⚠️ **Pitfall**: An answer choice like "use IAM Identity Center for customer sign-up in a B2C app" is a 100% trap. Customer authentication is Cognito. Only employee and administrator SSO is IDC. This one line solves almost one whole exam question every time.
 
 ## Effects and Limits of Consolidated Billing

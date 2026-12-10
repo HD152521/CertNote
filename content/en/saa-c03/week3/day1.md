@@ -289,12 +289,12 @@ Explanation: Compute Savings Plans provide the highest flexibility, letting you 
 **Question 5.** c6i.4xlarge On-Demand costs $0.68 per hour. If you buy a 3-year All Upfront Standard RI whose equivalent hourly cost is $0.20, how many months is the break-even point? (RI total cost = $0.20 × 24 × 365 × 3 = $5,256)
 
 A) About 6 months
-B) About 24 months
+B) About 11 months
 C) About 18 months
 D) About 13 months
 
-**Answer: D**
-Explanation: If the RI upfront cost is $5,256, the difference between the monthly On-Demand cost ($0.68 × 24 × 30 = $489.6/month) and the RI monthly equivalent ($0.20 × 24 × 30 = $144/month) is $345.6/month. The break-even isn't $5,256 / $345.6 ≈ 15 months — because the RI is prepaid, cumulative savings actually recover the upfront cost at around 12-13 months. As a rule, if the same workload is certain for over a year, RI wins; otherwise Savings Plans or On-Demand is wiser.
+**Answer: B**
+Explanation: The all-upfront RI costs $5,256 with no further charges. Over the same period, On-Demand costs $0.68 × 24 × 30 = $489.6/month, so the break-even is $5,256 / $489.6 ≈ 10.7 months, or about 11 months. As a rule, if the same workload is certain for over a year, RI wins; otherwise Savings Plans or On-Demand is wiser.
 
 ---
 

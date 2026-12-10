@@ -361,6 +361,8 @@ In a large-scale microservices environment, it's hard to answer the question "wh
 
 AWS Service Catalog AppRegistry solves this problem. It introduces the concept of an "Application" and groups related AWS resources into a single logical unit.
 
+> **Note: closed to new customers (2026-07-30)** - AWS Systems Manager Application Manager entered maintenance mode, and from July 30, 2026 accounts that have not used it before can no longer access it (existing customers keep using it; no new features or Regions). AWS points to AWS Console for SAP Applications, tagging, AWS Resource Groups, AWS Resource Explorer, and, for observability, Amazon CloudWatch Application Signals.
+
 **AppRegistry core concepts:**
 
 | Concept | Description |

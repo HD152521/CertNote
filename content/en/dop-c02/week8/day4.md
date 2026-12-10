@@ -116,7 +116,7 @@ cdk bootstrap aws://DEV-ACCT/ap-northeast-2 \
 
 ## CDK Pipelines — The True Meaning of self-mutation
 
-![](/diagrams/en/dop-c02-w8-cdk-pipelines-selfmutate.svg)
+![CDK Pipelines stage order and self-mutation](/diagrams/en/dop-c02-w8-cdk-pipelines-selfmutate.svg)
 
 2020 CDK Pipelines launch's biggest differentiator was **self-mutation**. Ordinary CodePipeline separates definition (pipeline structure) from execution; changing the pipeline itself requires separate tools (CloudFormation, Terraform). CDK Pipelines' pipeline **includes itself as first Stage**, auto-reflecting code changes on next run.
 

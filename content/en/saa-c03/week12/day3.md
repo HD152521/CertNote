@@ -20,6 +20,8 @@ Storage-performance keywords line up by which dimension the workload demands. **
 
 > 💡 **Related theory**: The reason FSx for Lustre is overwhelming for ML training lies in its **parallel file system** architecture. Lustre stripes files finely across a metadata server and many object storage targets (OSTs) to distribute storage, so even when hundreds of compute nodes read one dataset simultaneously they aren't bottlenecked on a single disk's bandwidth but produce hundreds of GB/s of aggregate throughput. Ordinary NFS (EFS), routing through a single mount target, can't reach such extreme parallelism. Moreover, FSx Lustre connects S3 directly as a backend (lazy load), rapidly pulling large S3 datasets in at training time — "S3 data + ultra-fast parallel + ML/HPC" is precisely Lustre's answer signal.
 
+![EFS goes through a single mount target, while FSx for Lustre stripes files across many OSTs so hundreds of nodes read at once and lazily load from S3.](/diagrams/en/saa-c03-w12-d3-lustre-vs-efs-parallel.svg)
+
 > ⚠️ **Pitfall**: Lumping EFS and FSx together in shared-storage choice gets it wrong. "Multiple Linux instances share, auto-scaling, simple management" is **EFS**, "HPC/ML, S3 integration, extreme parallel throughput" is **FSx for Lustre**, "Windows share (SMB)" is **FSx for Windows File Server**, and "NetApp ONTAP features" is **FSx for ONTAP**. Also, EBS is single-instance block storage (except the Multi-Attach io1/io2 exception), so it's basically unsuited to "sharing across multiple instances simultaneously."
 
 ## Database Performance Splits by "Where You Take Reads, How Close a Cache You Keep"
