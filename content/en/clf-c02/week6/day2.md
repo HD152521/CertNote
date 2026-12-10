@@ -294,9 +294,9 @@ Tomorrow we check our pace with a comprehensive mock set that mixes all four dom
 **Question 1.** In the Shared Responsibility Model, which of the following is always the customer's responsibility?
 
 A) Physical security of the data center  
-B) Patching the hypervisor  
+B) Secure disposal of hardware  
 C) Configuring IAM users and permissions  
-D) Secure disposal of hardware  
+D) Patching the hypervisor  
 
 **Answer: C**  
 Explanation: Configuring IAM users and permissions is a configuration "in" the cloud and is always the customer's responsibility. Physical security, hypervisor patching, and hardware disposal all pertain to the cloud infrastructure and are therefore AWS's responsibility.
@@ -307,8 +307,8 @@ Explanation: Configuring IAM users and permissions is a configuration "in" the c
 
 A) Amazon CloudWatch  
 B) AWS CloudTrail  
-C) AWS Config  
-D) Amazon Inspector  
+C) Amazon Inspector  
+D) AWS Config  
 
 **Answer: B**  
 Explanation: CloudTrail is an audit log service that records who called which API and when. CloudWatch is for performance metrics and log monitoring, Config is for tracking resource configuration changes and compliance, and Inspector is for vulnerability assessment.
@@ -317,8 +317,8 @@ Explanation: CloudTrail is an audit log service that records who called which AP
 
 **Question 3.** Which EC2 pricing model is most appropriate to save up to 90% on a large-scale batch processing job that can tolerate interruption?
 
-A) On-Demand Instances  
-B) Reserved Instances  
+A) Reserved Instances  
+B) On-Demand Instances  
 C) Spot Instances  
 D) Dedicated Hosts  
 
@@ -341,12 +341,12 @@ Explanation: A dedicated TAM comes with Enterprise Support and Unified Operation
 
 **Question 5.** Which tool should you use if you want to be alerted when your monthly costs exceed a limit you've set?
 
-A) AWS Pricing Calculator  
-B) AWS Budgets  
-C) AWS Cost Explorer  
-D) AWS Artifact  
+A) AWS Artifact  
+B) AWS Cost Explorer  
+C) AWS Budgets  
+D) AWS Pricing Calculator  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: AWS Budgets is the tool for setting a budget limit and sending an alert when you exceed it or the forecast surpasses it. Pricing Calculator is for advance estimates, Cost Explorer is for analyzing past costs, and Artifact is the tool that provides compliance reports.
 
 ---

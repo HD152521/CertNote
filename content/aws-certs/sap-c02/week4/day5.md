@@ -228,131 +228,131 @@ ECS Anywhere와 EKS on Outposts Extended Cluster는 제어 평면이 AWS 리전�
 
 **문제 1.** 한국 의료법으로 환자 영상 데이터(CT, MRI)가 병원 건물 밖으로 반출되면 안 된다. AWS AI 진단 모델을 실시간으로 영상에 적용해야 하며, 의료 장비(PACS 서버)와 서브밀리초 수준의 낮은 지연으로 통신해야 한다. 가장 적합한 서비스는?
 
-A) Local Zones (서울 확장) + PACS 서버 DX 연결  
-B) AWS Outposts (병원 서버실) + Local Gateway로 PACS 연결  
-C) AWS Wavelength (SK Telecom 5G MEC)  
-D) AWS Lambda (서울 리전) + DX Private VIF  
+A) AWS Outposts (병원 서버실) + Local Gateway로 PACS 연결  
+B) Local Zones (서울 확장) + PACS 서버 DX 연결  
+C) AWS Lambda (서울 리전) + DX Private VIF  
+D) AWS Wavelength (SK Telecom 5G MEC)  
 
-**정답: B**
+**정답: A**
 
-해설: 두 가지 조건이 정답을 결정한다. (1) "건물 밖 반출 금지" = Outposts만이 AWS 하드웨어를 고객 건물 내에 배치해 데이터가 물리적으로 건물 안에 유지된다. (2) "PACS 서버와 서브밀리초 통신" = Local Gateway(LGW)로 Outposts가 온프레미스 LAN에 직접 연결되어 서브밀리초 지연을 달성한다. Local Zones(A)는 AWS가 운영하는 별도 시설이므로 "건물 밖"이다. Wavelength(C)는 통신사 시설이다. Lambda(D)는 서울 리전 데이터센터에서 실행된다. 세 서비스 모두 병원 건물 밖에 있어 의료법을 충족하지 못한다.
+해설: 두 가지 조건이 정답을 결정한다. (1) "건물 밖 반출 금지" = Outposts만이 AWS 하드웨어를 고객 건물 내에 배치해 데이터가 물리적으로 건물 안에 유지된다. (2) "PACS 서버와 서브밀리초 통신" = Local Gateway(LGW)로 Outposts가 온프레미스 LAN에 직접 연결되어 서브밀리초 지연을 달성한다. Local Zones(B)는 AWS가 운영하는 별도 시설이므로 "건물 밖"이다. Wavelength(D)는 통신사 시설이다. Lambda(C)는 서울 리전 데이터센터에서 실행된다. 세 서비스 모두 병원 건물 밖에 있어 의료법을 충족하지 못한다.
 
 ---
 
 **문제 2.** 뉴욕 금융 트레이딩 회사가 알고리즘 트레이더에게 1ms 미만 지연의 실시간 시세 대시보드를 제공해야 한다. 트레이더는 사무실 유선 이더넷 네트워크를 사용한다. 5G는 사용하지 않는다. 데이터 주권 규제는 없다. 가장 적합한 서비스는?
 
-A) AWS Outposts (사무실 서버실)  
-B) AWS Local Zones (us-east-1-nyc-1a)  
-C) AWS Wavelength (Verizon 뉴욕)  
-D) Global Accelerator + us-east-1 EC2  
+A) AWS Wavelength (Verizon 뉴욕)  
+B) AWS Outposts (사무실 서버실)  
+C) Global Accelerator + us-east-1 EC2  
+D) AWS Local Zones (us-east-1-nyc-1a)  
 
-**정답: B**
+**정답: D**
 
-해설: 유선 인터넷 환경 + 1ms 미만 지연 + 데이터 주권 규제 없음 = Local Zones가 정답이다. 뉴욕 Local Zone(us-east-1-nyc-1a)은 뉴욕 도심에 AWS 인프라를 배치해 1ms 미만 왕복 지연을 제공한다. Outposts(A)는 데이터 주권 요건이 없는 상황에서 하드웨어 구매/운영 비용과 복잡성이 과하다. Wavelength(C)는 5G 모바일 디바이스가 클라이언트일 때 최적이며 유선 사무실 환경에서는 이점이 없다(5G RAN을 경유하지 않으므로 Wavelength 배치의 지연 감소 효과가 없다). Global Accelerator + us-east-1(D)은 뉴욕-버지니아 물리 거리(약 350km)로 인해 최소 3-5ms 지연이 불가피해 1ms 요건을 충족할 수 없다.
+해설: 유선 인터넷 환경 + 1ms 미만 지연 + 데이터 주권 규제 없음 = Local Zones가 정답이다. 뉴욕 Local Zone(us-east-1-nyc-1a)은 뉴욕 도심에 AWS 인프라를 배치해 1ms 미만 왕복 지연을 제공한다. Outposts(B)는 데이터 주권 요건이 없는 상황에서 하드웨어 구매/운영 비용과 복잡성이 과하다. Wavelength(A)는 5G 모바일 디바이스가 클라이언트일 때 최적이며 유선 사무실 환경에서는 이점이 없다(5G RAN을 경유하지 않으므로 Wavelength 배치의 지연 감소 효과가 없다). Global Accelerator + us-east-1(C)은 뉴욕-버지니아 물리 거리(약 350km)로 인해 최소 3-5ms 지연이 불가피해 1ms 요건을 충족할 수 없다.
 
 ---
 
 **문제 3.** 자율주행 배달 로봇이 도심에서 5G로 경로 재계산 요청을 보낸다. 응답 지연이 15ms를 초과하면 장애물 회피 알고리즘이 실패한다. 도시에 SK Telecom 5G 인프라가 있다. 가장 적합한 서비스는?
 
-A) AWS Outposts (로봇 유지보수 센터)  
-B) Local Zones (서울)  
+A) Local Zones (서울)  
+B) 서울 리전 EC2 + Global Accelerator  
 C) AWS Wavelength (SK Telecom 파트너십)  
-D) 서울 리전 EC2 + Global Accelerator  
+D) AWS Outposts (로봇 유지보수 센터)  
 
 **정답: C**
 
-해설: "5G 연결 디바이스 + 15ms 이내 응답" = Wavelength의 정확한 사용 사례다. 5G 패킷이 기지국에서 5G 코어 네트워크를 거치지 않고 바로 인접한 Wavelength Zone EC2에서 처리된다. 기지국-컴퓨팅 거리가 수 km 이내이므로 총 왕복 지연 10ms 이내를 달성한다. Local Zones(B)는 일반 인터넷 연결 사용자에게 도시 수준 지연을 제공하지만, 5G 디바이스가 5G 코어를 통해 인터넷으로 나와 Local Zone에 접근하면 추가 홉이 생겨 15ms 달성이 불안정하다. 서울 리전 + GA(D)는 5G 코어 → 인터넷 → 서울 리전 경로로 20-30ms가 예상된다.
+해설: "5G 연결 디바이스 + 15ms 이내 응답" = Wavelength의 정확한 사용 사례다. 5G 패킷이 기지국에서 5G 코어 네트워크를 거치지 않고 바로 인접한 Wavelength Zone EC2에서 처리된다. 기지국-컴퓨팅 거리가 수 km 이내이므로 총 왕복 지연 10ms 이내를 달성한다. Local Zones(A)는 일반 인터넷 연결 사용자에게 도시 수준 지연을 제공하지만, 5G 디바이스가 5G 코어를 통해 인터넷으로 나와 Local Zone에 접근하면 추가 홉이 생겨 15ms 달성이 불안정하다. 서울 리전 + GA(B)는 5G 코어 → 인터넷 → 서울 리전 경로로 20-30ms가 예상된다.
 
 ---
 
 **문제 4.** 석유화학 회사가 250TB 데이터를 인터넷 연결이 없는 오프쇼어 플랫폼에서 AWS S3로 수집해야 한다. 플랫폼에서 데이터를 전처리하는 ML 추론 워크로드도 실행해야 한다. 가장 적합한 솔루션은?
 
-A) 위성 인터넷(Starlink) 설치 + DataSync  
-B) Snowball Edge Compute Optimized (GPU 옵션) + 주기적 배송 회수  
+A) Snowball Edge Compute Optimized (GPU 옵션) + 주기적 배송 회수  
+B) Storage Gateway S3 File + 위성 연결  
 C) Snowcone + 해저케이블 연결  
-D) Storage Gateway S3 File + 위성 연결  
+D) 위성 인터넷(Starlink) 설치 + DataSync  
 
-**정답: B**
+**정답: A**
 
-해설: 두 요건이 동시에 필요하다: (1) 네트워크 없는 환경의 대용량 데이터 수집, (2) 현장 ML 추론. Snowball Edge Compute Optimized는 28TB 스토리지 + 52 vCPU + 208GB RAM + NVIDIA V100 GPU를 내장해 현장에서 ML 추론을 실행하고 데이터를 수집한 뒤 플랫폼 공급선 편에 AWS로 배송한다. S3-compatible API가 온디바이스에서 동작해 기존 애플리케이션 수정이 최소화된다. Snowcone(C)은 14TB 이하 소규모이므로 250TB 수집에 부적합하다. 위성 인터넷(A, D)는 오프쇼어 플랫폼에서 250TB를 전송하기에 대역폭이 턱없이 부족하다(Starlink 100Mbps × 60%로 250TB를 보내면 약 386일, 1년 이상).
+해설: 두 요건이 동시에 필요하다: (1) 네트워크 없는 환경의 대용량 데이터 수집, (2) 현장 ML 추론. Snowball Edge Compute Optimized는 28TB 스토리지 + 52 vCPU + 208GB RAM + NVIDIA V100 GPU를 내장해 현장에서 ML 추론을 실행하고 데이터를 수집한 뒤 플랫폼 공급선 편에 AWS로 배송한다. S3-compatible API가 온디바이스에서 동작해 기존 애플리케이션 수정이 최소화된다. Snowcone(C)은 14TB 이하 소규모이므로 250TB 수집에 부적합하다. 위성 인터넷(D, B)는 오프쇼어 플랫폼에서 250TB를 전송하기에 대역폭이 턱없이 부족하다(Starlink 100Mbps × 60%로 250TB를 보내면 약 386일, 1년 이상).
 
 ---
 
 **문제 5.** 컨설팅 회사 20개 지사가 Windows 파일 서버를 운영한다. 본사와 지사에서 동일한 파일을 동시 편집하며 Active Directory 그룹 정책으로 접근을 제어한다. 지사 로컬 캐시로 응답 속도를 유지하면서 중앙 관리로 전환하려 한다. 적합한 솔루션은?
 
-A) S3 File Gateway (각 지사에 배포) + S3 + S3 이벤트 알림으로 RefreshCache  
+A) Volume Gateway Cached Mode + EFS Multi-AZ  
 B) FSx File Gateway (각 지사) + 중앙 FSx for Windows File Server  
-C) Volume Gateway Cached Mode + EFS Multi-AZ  
-D) DataSync로 매일 동기화 + 로컬 파일 서버 유지  
+C) DataSync로 매일 동기화 + 로컬 파일 서버 유지  
+D) S3 File Gateway (각 지사에 배포) + S3 + S3 이벤트 알림으로 RefreshCache  
 
 **정답: B**
 
-해설: Windows AD ACL + 동시 편집 충돌 방지(NTFS OpLock/파일 잠금) + 로컬 캐시가 모두 필요하다. FSx File Gateway가 이 세 가지를 모두 충족한다. 각 지사 FSx File Gateway가 자주 쓰는 파일을 로컬 캐시에 유지하고, 실제 저장은 중앙 FSx for Windows File Server에 한다. 도메인 조인으로 기존 AD 정책이 그대로 적용된다. S3 File Gateway(A)는 NTFS OpLock을 완전히 지원하지 않아 동시 편집 중 파일 잠금이 제대로 동작하지 않아 데이터 충돌이 발생할 수 있다. RefreshCache 자동화로 일관성은 개선할 수 있지만 파일 잠금은 해결되지 않는다. Volume Gateway(C)는 iSCSI 블록 스토리지로 SMB 파일 공유가 아니다. DataSync(D)는 배치 동기화로 실시간 파일 공유에 부적합하다.
+해설: Windows AD ACL + 동시 편집 충돌 방지(NTFS OpLock/파일 잠금) + 로컬 캐시가 모두 필요하다. FSx File Gateway가 이 세 가지를 모두 충족한다. 각 지사 FSx File Gateway가 자주 쓰는 파일을 로컬 캐시에 유지하고, 실제 저장은 중앙 FSx for Windows File Server에 한다. 도메인 조인으로 기존 AD 정책이 그대로 적용된다. S3 File Gateway(D)는 NTFS OpLock을 완전히 지원하지 않아 동시 편집 중 파일 잠금이 제대로 동작하지 않아 데이터 충돌이 발생할 수 있다. RefreshCache 자동화로 일관성은 개선할 수 있지만 파일 잠금은 해결되지 않는다. Volume Gateway(A)는 iSCSI 블록 스토리지로 SMB 파일 공유가 아니다. DataSync(C)는 배치 동기화로 실시간 파일 공유에 부적합하다.
 
 ---
 
 **문제 6.** 방송사가 물리 LTO 테이프 4만 개에 30년치 아카이브를 보관한다. Veritas NetBackup 소프트웨어를 수정 없이 유지하면서 클라우드로 이전하고 복원 시간을 물리 테이프 운반 없이 단축하려 한다. 적합한 솔루션은?
 
 A) S3 File Gateway + S3 Glacier Deep Archive  
-B) Tape Gateway (iSCSI VTL) + S3 Glacier Deep Archive  
-C) DataSync + S3 Glacier  
-D) Snowball Edge로 물리 테이프 데이터 일괄 이전 + S3  
+B) DataSync + S3 Glacier  
+C) Snowball Edge로 물리 테이프 데이터 일괄 이전 + S3  
+D) Tape Gateway (iSCSI VTL) + S3 Glacier Deep Archive  
 
-**정답: B**
+**정답: D**
 
-해설: "기존 NetBackup 소프트웨어 수정 없이"가 핵심이다. Tape Gateway는 iSCSI VTL(Virtual Tape Library) 인터페이스를 에뮬레이션해 NetBackup이 물리 테이프 장비처럼 인식한다. 백업 job이 그대로 실행되고 데이터가 S3 VTL에 저장된다. "Archive" 명령 실행 시 Glacier Deep Archive로 이동한다. 복원 시 물리 테이프 운반 없이 Glacier 복원 요청만으로 처리된다(표준 복원 3-5시간, Bulk 복원 12시간). S3 File Gateway(A)는 NFS/SMB 인터페이스이지 VTL이 없어 NetBackup이 테이프 장비로 인식하지 못한다. DataSync(C)는 파일 복사 도구로 백업 소프트웨어 VTL 통합이 없다. Snowball(D)은 일회성 물리 이전으로 지속적 백업에 부적합하다.
+해설: "기존 NetBackup 소프트웨어 수정 없이"가 핵심이다. Tape Gateway는 iSCSI VTL(Virtual Tape Library) 인터페이스를 에뮬레이션해 NetBackup이 물리 테이프 장비처럼 인식한다. 백업 job이 그대로 실행되고 데이터가 S3 VTL에 저장된다. "Archive" 명령 실행 시 Glacier Deep Archive로 이동한다. 복원 시 물리 테이프 운반 없이 Glacier 복원 요청만으로 처리된다(표준 복원 3-5시간, Bulk 복원 12시간). S3 File Gateway(A)는 NFS/SMB 인터페이스이지 VTL이 없어 NetBackup이 테이프 장비로 인식하지 못한다. DataSync(B)는 파일 복사 도구로 백업 소프트웨어 VTL 통합이 없다. Snowball(C)은 일회성 물리 이전으로 지속적 백업에 부적합하다.
 
 ---
 
 **문제 7.** 방위산업체가 완전히 격리된 군용 네트워크(에어갭)에서 Kubernetes 기반 물류 시스템을 운영해야 한다. 자체 K8s 운영팀이 있으며 EKS 호환 Kubernetes가 필요하다. AWS 연결이 완전히 차단된다. 적합한 서비스는?
 
-A) AWS ECS Anywhere  
+A) AWS Fargate  
 B) AWS EKS Anywhere  
-C) EKS on Outposts Extended Cluster  
-D) AWS Fargate  
+C) AWS ECS Anywhere  
+D) EKS on Outposts Extended Cluster  
 
 **정답: B**
 
-해설: 에어갭 + 자체 K8s CP 운영 + EKS 호환 = EKS Anywhere. EKS Anywhere는 EKS-D(EKS Distro)를 기반으로 고객 하드웨어(vSphere, 베어메탈 등)에 배포되며, 에어갭 모드에서 로컬 Harbor 레지스트리와 온프레미스 미러 저장소를 사용해 AWS 연결 없이 완전 자립적으로 운영된다. Kubernetes API 서버, etcd, Controller Manager가 모두 고객 하드웨어에 있으므로 Pod 스케줄링, 자동 복구, ConfigMap 관리가 에어갭에서 동작한다. ECS Anywhere(A)는 제어 평면이 AWS 리전에 있어 항상 AWS 연결이 필요하다. EKS on Outposts Extended Cluster(C)도 제어 평면이 AWS 리전에 있어 연결이 필요하고 Outposts 하드웨어가 있어야 한다. Fargate(D)는 AWS 리전 전용이다.
+해설: 에어갭 + 자체 K8s CP 운영 + EKS 호환 = EKS Anywhere. EKS Anywhere는 EKS-D(EKS Distro)를 기반으로 고객 하드웨어(vSphere, 베어메탈 등)에 배포되며, 에어갭 모드에서 로컬 Harbor 레지스트리와 온프레미스 미러 저장소를 사용해 AWS 연결 없이 완전 자립적으로 운영된다. Kubernetes API 서버, etcd, Controller Manager가 모두 고객 하드웨어에 있으므로 Pod 스케줄링, 자동 복구, ConfigMap 관리가 에어갭에서 동작한다. ECS Anywhere(C)는 제어 평면이 AWS 리전에 있어 항상 AWS 연결이 필요하다. EKS on Outposts Extended Cluster(D)도 제어 평면이 AWS 리전에 있어 연결이 필요하고 Outposts 하드웨어가 있어야 한다. Fargate(A)는 AWS 리전 전용이다.
 
 ---
 
 **문제 8.** 유통 기업이 AWS ECS로 마이크로서비스를 운영한다. 개인정보보호법으로 일부 데이터 처리가 온프레미스에서만 실행되어야 한다. Kubernetes 전문 인력이 없으며 기존 ECS Task Definition, CLI, 콘솔 운영 방식을 그대로 유지하고 싶다. 적합한 솔루션은?
 
-A) EKS Anywhere (온프레미스 K8s 클러스터 구축)  
-B) ECS Anywhere (온프레미스 서버를 External Instance로 등록)  
-C) EKS on Outposts Local Cluster  
-D) AWS Fargate + VPC Endpoint (프라이빗 서브넷에서만 처리)  
+A) EKS on Outposts Local Cluster  
+B) AWS Fargate + VPC Endpoint (프라이빗 서브넷에서만 처리)  
+C) EKS Anywhere (온프레미스 K8s 클러스터 구축)  
+D) ECS Anywhere (온프레미스 서버를 External Instance로 등록)  
 
-**정답: B**
+**정답: D**
 
-해설: "기존 ECS 방식 유지 + K8s 인력 없음 + 온프레미스 실행"이 모두 충족되어야 한다. ECS Anywhere는 제어 평면이 AWS ECS 완전 관리형이고, 온프레미스 서버를 SSM Agent와 ECS Agent를 통해 External Instance로 ECS 클러스터에 등록한다. 기존 ECS Task Definition, `aws ecs run-task` CLI, ECS 콘솔이 그대로 동작한다. 온프레미스 External Instance에서 실행되는 태스크는 데이터가 온프레미스에 유지된다. K8s 지식이 없어도 된다. EKS Anywhere(A)는 K8s 제어 평면을 직접 운영해야 해 K8s 전문 인력이 필수다. EKS on Outposts(C)는 Outposts 하드웨어 구매가 필요하다. Fargate(D)는 AWS 리전에서 실행되므로 온프레미스 처리 요건을 충족하지 못한다.
+해설: "기존 ECS 방식 유지 + K8s 인력 없음 + 온프레미스 실행"이 모두 충족되어야 한다. ECS Anywhere는 제어 평면이 AWS ECS 완전 관리형이고, 온프레미스 서버를 SSM Agent와 ECS Agent를 통해 External Instance로 ECS 클러스터에 등록한다. 기존 ECS Task Definition, `aws ecs run-task` CLI, ECS 콘솔이 그대로 동작한다. 온프레미스 External Instance에서 실행되는 태스크는 데이터가 온프레미스에 유지된다. K8s 지식이 없어도 된다. EKS Anywhere(C)는 K8s 제어 평면을 직접 운영해야 해 K8s 전문 인력이 필수다. EKS on Outposts(A)는 Outposts 하드웨어 구매가 필요하다. Fargate(B)는 AWS 리전에서 실행되므로 온프레미스 처리 요건을 충족하지 못한다.
 
 ---
 
 **문제 9.** 영화 제작사가 매일 촬영 원본 5TB를 온프레미스 NAS에서 S3로 전송한다. 10Gbps Dedicated DX 회선이 있다. S3와 NAS 파일 내용이 정확히 일치하는지 자동 체크섬 검증이 필요하고, 매일 야간 특정 시간에 자동 실행되어야 한다. 가장 적합한 솔루션은?
 
-A) Snowball Edge 매일 발송  
-B) AWS DataSync (야간 스케줄 + 체크섬 검증 활성화)  
-C) S3 File Gateway + S3 Lifecycle  
-D) S3 REST API 직접 업로드 스크립트 (멀티파트 + MD5 수동 비교)  
+A) S3 REST API 직접 업로드 스크립트 (멀티파트 + MD5 수동 비교)  
+B) S3 File Gateway + S3 Lifecycle  
+C) AWS DataSync (야간 스케줄 + 체크섬 검증 활성화)  
+D) Snowball Edge 매일 발송  
 
-**정답: B**
+**정답: C**
 
-해설: 10Gbps DX + 5TB/일은 DataSync로 충분히 처리 가능하다(10Gbps 실효 6Gbps기준 약 1.9시간 소요). DataSync는 전송 전후 체크섬(SHA-256)을 자동으로 계산해 소스와 목적지의 데이터 무결성을 검증하며, 불일치 발견 시 자동 재전송한다. 스케줄 기능으로 매일 야간 cron 자동화도 지원한다. Snowball 매일 발송(A)은 10Gbps DX 환경에서 완전히 비경제적이고 운영 부담이 크다. S3 File Gateway(C)는 상시 마운트 도구로 스케줄 전송과 체크섬 비교 기능이 DataSync만큼 강력하지 않다. 직접 스크립트(D)는 병렬 처리 최적화, 자동 재시도, 무결성 검증을 모두 직접 구현해야 하고 운영 부담이 크다.
+해설: 10Gbps DX + 5TB/일은 DataSync로 충분히 처리 가능하다(10Gbps 실효 6Gbps기준 약 1.9시간 소요). DataSync는 전송 전후 체크섬(SHA-256)을 자동으로 계산해 소스와 목적지의 데이터 무결성을 검증하며, 불일치 발견 시 자동 재전송한다. 스케줄 기능으로 매일 야간 cron 자동화도 지원한다. Snowball 매일 발송(D)은 10Gbps DX 환경에서 완전히 비경제적이고 운영 부담이 크다. S3 File Gateway(B)는 상시 마운트 도구로 스케줄 전송과 체크섬 비교 기능이 DataSync만큼 강력하지 않다. 직접 스크립트(A)는 병렬 처리 최적화, 자동 재시도, 무결성 검증을 모두 직접 구현해야 하고 운영 부담이 크다.
 
 ---
 
 **문제 10.** AWS Outposts Rack이 설치된 공장에서 Service Link 연결이 45분간 완전히 끊어졌다. 이 기간 동안 공장 제어 시스템(Outposts EC2에서 실행 중)과 새로 배포해야 하는 EC2 인스턴스의 상태는?
 
-A) 모든 기존 인스턴스가 5분 후 자동 종료된다  
-B) 기존 실행 중인 인스턴스는 계속 동작하지만 새 인스턴스 시작, IAM 인증, EBS 스냅샷 생성이 불가능하다  
-C) Outposts가 자동으로 Disconnected Mode로 전환되어 모든 기능이 정상 동작한다  
-D) 인스턴스는 동작하지만 EBS 볼륨 I/O가 즉시 중단된다  
+A) 인스턴스는 동작하지만 EBS 볼륨 I/O가 즉시 중단된다  
+B) 모든 기존 인스턴스가 5분 후 자동 종료된다  
+C) 기존 실행 중인 인스턴스는 계속 동작하지만 새 인스턴스 시작, IAM 인증, EBS 스냅샷 생성이 불가능하다  
+D) Outposts가 자동으로 Disconnected Mode로 전환되어 모든 기능이 정상 동작한다  
 
-**정답: B**
+**정답: C**
 
-해설: AWS Outposts는 공식적인 Disconnected Mode를 지원하지 않는다. Service Link가 끊어지면 두 가지 카테고리로 나뉜다. 계속 동작하는 것: 하이퍼바이저가 이미 기동한 EC2 인스턴스, EBS 볼륨 로컬 I/O, Outposts 내부 VPC 네트워크(서브넷 간 통신), 온프레미스 LAN과의 LGW 통신. 중단되는 것: 새 EC2 인스턴스 시작(IAM 인증을 위해 AWS STS 접근 불가), EBS 스냅샷 생성(부모 리전 S3 연결 불가), CloudWatch 메트릭/로그 전송(단절 후 재연결 시 일부 버퍼 전송), SSM Run Command, AWS 콘솔/CLI를 통한 대부분의 관리 작업. 이 때문에 공장 자동화처럼 Outposts에 중요 워크로드를 올릴 때는 Service Link를 DX 이중화(Maximum Resiliency)로 보호해야 한다. C는 존재하지 않는 기능(Azure Stack Hub는 Disconnected Mode 있지만 Outposts는 없음).
+해설: AWS Outposts는 공식적인 Disconnected Mode를 지원하지 않는다. Service Link가 끊어지면 두 가지 카테고리로 나뉜다. 계속 동작하는 것: 하이퍼바이저가 이미 기동한 EC2 인스턴스, EBS 볼륨 로컬 I/O, Outposts 내부 VPC 네트워크(서브넷 간 통신), 온프레미스 LAN과의 LGW 통신. 중단되는 것: 새 EC2 인스턴스 시작(IAM 인증을 위해 AWS STS 접근 불가), EBS 스냅샷 생성(부모 리전 S3 연결 불가), CloudWatch 메트릭/로그 전송(단절 후 재연결 시 일부 버퍼 전송), SSM Run Command, AWS 콘솔/CLI를 통한 대부분의 관리 작업. 이 때문에 공장 자동화처럼 Outposts에 중요 워크로드를 올릴 때는 Service Link를 DX 이중화(Maximum Resiliency)로 보호해야 한다. D는 존재하지 않는 기능(Azure Stack Hub는 Disconnected Mode 있지만 Outposts는 없음).
 
 ---
 
@@ -372,13 +372,13 @@ D) 둘 다 온프레미스 파일 서버를 S3로 마이그레이션할 때 동�
 **문제 12.** 회사가 6개 대륙의 5G 파트너 통신사 MEC 시설에서 AR(증강현실) 원격 의료 상담 서비스를 제공하려 한다. 외과 의사가 스마트폰으로 5G 연결을 통해 수천 km 떨어진 환자를 실시간으로 보조한다. 지연 요건은 편도 20ms 이내다. AWS 글로벌 인프라를 활용해 이 서비스를 배포하는 가장 적합한 접근은?
 
 A) 각 대륙의 AWS 리전에 EC2를 배포 + Global Accelerator  
-B) 6개 대륙의 통신사 파트너 5G MEC에 AWS Wavelength Zone 배포  
-C) 6개 대륙의 주요 도시에 Local Zones 배포  
-D) AWS 엣지 캐시(CloudFront) + Lambda@Edge  
+B) AWS 엣지 캐시(CloudFront) + Lambda@Edge  
+C) 6개 대륙의 통신사 파트너 5G MEC에 AWS Wavelength Zone 배포  
+D) 6개 대륙의 주요 도시에 Local Zones 배포  
 
-**정답: B**
+**정답: C**
 
-해설: 5G 디바이스(스마트폰) + 편도 20ms = Wavelength가 정확한 사용 사례다. Wavelength는 통신사 5G MEC 시설 내에 EC2를 배치해 5G 패킷이 기지국에서 Wavelength Zone까지의 거리를 최소화한다. 편도 5-10ms 이내를 달성하므로 20ms 요건을 여유 있게 충족한다. Global Accelerator + 리전(A)은 5G 코어 → 인터넷 → AWS Pop → 리전 경로를 거치므로 편도 30-100ms가 예상된다. Local Zones(C)는 도시 수준의 일반 인터넷 접근에 최적이며 5G 코어 우회 기능이 없어 5G 디바이스에서는 Wavelength만큼 지연을 줄이지 못한다. CloudFront + Lambda@Edge(D)는 HTTP 요청-응답 패턴이고 실시간 양방향 AR 스트리밍의 지연 요건을 충족하기 어렵다.
+해설: 5G 디바이스(스마트폰) + 편도 20ms = Wavelength가 정확한 사용 사례다. Wavelength는 통신사 5G MEC 시설 내에 EC2를 배치해 5G 패킷이 기지국에서 Wavelength Zone까지의 거리를 최소화한다. 편도 5-10ms 이내를 달성하므로 20ms 요건을 여유 있게 충족한다. Global Accelerator + 리전(A)은 5G 코어 → 인터넷 → AWS Pop → 리전 경로를 거치므로 편도 30-100ms가 예상된다. Local Zones(D)는 도시 수준의 일반 인터넷 접근에 최적이며 5G 코어 우회 기능이 없어 5G 디바이스에서는 Wavelength만큼 지연을 줄이지 못한다. CloudFront + Lambda@Edge(B)는 HTTP 요청-응답 패턴이고 실시간 양방향 AR 스트리밍의 지연 요건을 충족하기 어렵다.
 
 ---
 

@@ -106,15 +106,15 @@ Trusted Advisor는 AWS가 수백만 고객의 실패에서 학습한 모범 사�
 
 **문제 1.** 한 운영자가 "Trusted Advisor의 여섯 카테고리"를 묻는 문제에서 보기 중 하나를 골라야 한다. 여섯 카테고리에 **포함되지 않는** 것은?
 
-A) Cost Optimization
+A) Compliance(규정 준수)
 
-B) Fault Tolerance
+B) Cost Optimization
 
-C) Compliance(규정 준수)
+C) Service Limits
 
-D) Service Limits
+D) Fault Tolerance
 
-**정답: C**
+**정답: A**
 
 해설: Trusted Advisor의 여섯 카테고리는 Cost Optimization / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence다. Compliance(규정 준수)는 여기 없다 — 특정 규제 조항 만족 여부는 AWS Config(커스텀 규칙 평가)와 Audit Manager(감사 보고서)의 영역이다. Trusted Advisor는 "모범 사례를 따르는가"를 보지 "특정 규제를 만족하는가"를 보지 않는다.
 
@@ -122,15 +122,15 @@ D) Service Limits
 
 **문제 2.** Basic Support 플랜을 쓰는 회사가 Trusted Advisor에서 "미사용 EBS 볼륨"과 "저활용 EC2" 같은 비용 최적화 권장을 받으려 한다. 무엇이 필요한가?
 
-A) IAM 권한만 추가하면 된다
+A) Business Support+ 이상 플랜으로 업그레이드 — 전체 500+ 체크(비용 카테고리 포함)는 유료 플랜 전용
 
-B) Business Support+ 이상 플랜으로 업그레이드 — 전체 500+ 체크(비용 카테고리 포함)는 유료 플랜 전용
+B) IAM 권한만 추가하면 된다
 
 C) 리전을 us-east-1로 변경
 
 D) CloudWatch Agent 설치
 
-**정답: B**
+**정답: A**
 
 해설: 무료(Basic)에서 보이는 핵심 체크는 보안 일부와 서비스 한도에 한정된다 — 방치하면 플랫폼 전체에 해가 되는 항목들이다. 비용 최적화(미사용 리소스, RI 권장)는 순수하게 고객의 돈을 아끼는 부가가치이므로 Business Support+ 이상 유료 플랜에 묶여 있다. 이는 기술 제약이 아니라 AWS Support의 비즈니스 모델이 만든 경계다. 전체 6개 카테고리 500+ 체크를 보려면 플랜 업그레이드가 필요하다.
 
@@ -138,15 +138,15 @@ D) CloudWatch Agent 설치
 
 **문제 3.** 누군가 보안 그룹에 0.0.0.0/0 SSH를 실수로 열면 수 분 내 자동으로 닫히고 운영팀에 알림이 가도록 만들려 한다. 어떤 구성이 맞나?
 
-A) 주간 수동 리뷰로 점검
+A) CloudTrail 로그를 매일 읽는다
 
-B) Trusted Advisor 체크 상태 변경 → EventBridge Rule(source: aws.trustedadvisor) → Lambda(규칙 제거) + SNS(알림)
+B) Config만 활성화
 
-C) CloudTrail 로그를 매일 읽는다
+C) 주간 수동 리뷰로 점검
 
-D) Config만 활성화
+D) Trusted Advisor 체크 상태 변경 → EventBridge Rule(source: aws.trustedadvisor) → Lambda(규칙 제거) + SNS(알림)
 
-**정답: B**
+**정답: D**
 
 해설: Trusted Advisor는 체크 상태가 바뀌면 `aws.trustedadvisor` 소스로 이벤트를 발행한다. EventBridge 규칙으로 이를 받아 Lambda(`revoke-security-group-ingress`로 규칙 자동 제거), SNS(즉시 알림), SSM Automation(런북), OpsItem(추적) 등에 연결하면 자동 대응 파이프라인이 된다. 단 자동 복구 범위는 신중히 정해야 한다 — 의도된 임시 접근까지 자동 차단하면 운영을 방해할 수 있어, 명백한 고위험 위반만 자동 복구하고 애매한 항목은 알림에 그치는 것이 성숙한 패턴이다.
 
@@ -154,15 +154,15 @@ D) Config만 활성화
 
 **문제 4.** 트래픽 급증으로 Auto Scaling이 인스턴스를 추가하려다 vCPU 한도에 걸려 스케일 아웃이 실패했다. 이를 사전에 방지하려면?
 
-A) 한도는 자동으로 늘어나므로 기다린다
+A) Trusted Advisor Service Limits로 80% 도달 시 경보를 받고, Service Quotas로 미리 증액을 요청한다(승인에 시간 소요)
 
-B) Trusted Advisor Service Limits로 80% 도달 시 경보를 받고, Service Quotas로 미리 증액을 요청한다(승인에 시간 소요)
+B) 한도는 자동으로 늘어나므로 기다린다
 
-C) 인스턴스를 더 크게 만든다
+C) Spot으로 전환한다
 
-D) Spot으로 전환한다
+D) 인스턴스를 더 크게 만든다
 
-**정답: B**
+**정답: A**
 
 해설: 서비스 한도는 자동으로 늘어나지 않는다 — 수동 요청 + AWS 승인이 필요하고 시간이 걸린다. 따라서 100%에 부딪히고 나서 요청하면 이미 늦다. Trusted Advisor의 Service Limits 체크는 80% 도달 시 사전 경보를 주므로, 이 시점에 Service Quotas 콘솔이나 Support 케이스로 미리 증액을 요청해 한도에 부딪히기 전에 여유를 확보해야 한다. 일부 쿼터는 CloudWatch `AWS/Usage` 네임스페이스로도 알람을 걸 수 있다.
 
@@ -170,15 +170,15 @@ D) Spot으로 전환한다
 
 **문제 5.** AWS가 내 EC2 인스턴스가 올라간 물리 호스트를 retirement(교체) 예정이라고 알려, 사전에 마이그레이션하고 싶다. 어떤 서비스가 맞나?
 
-A) Trusted Advisor
+A) Inspector
 
-B) AWS Personal Health Dashboard(PHD) + EventBridge
+B) Trusted Advisor
 
 C) CloudTrail
 
-D) Inspector
+D) AWS Personal Health Dashboard(PHD) + EventBridge
 
-**정답: B**
+**정답: D**
 
 해설: Trusted Advisor는 "내 계정 설정의 문제"를 보지만, "AWS 쪽에서 일어나는 일"(호스트 retirement, EBS 성능 저하, RDS 유지보수)은 AWS Health Dashboard, 그중에서도 내 계정에 실제로 영향을 주는 이벤트만 추리는 Personal Health Dashboard(PHD)가 본다. PHD 이벤트를 EventBridge로 받아 사전 마이그레이션을 자동화하면 retirement 전에 무중단으로 인스턴스를 옮길 수 있다.
 
@@ -186,15 +186,15 @@ D) Inspector
 
 **문제 6.** 회사 비용이 어떤 고정 예산 임계값은 넘지 않았지만, 데이터 전송 비용이 평소 패턴 대비 갑자기 3배로 튀었다. 이런 패턴 기반 이상을 자동 탐지하려면?
 
-A) AWS Budgets(고정 임계값 기반)
+A) Cost Anomaly Detection — ML로 평소 패턴을 학습해 통계적 이상치(spike) 탐지
 
-B) Cost Anomaly Detection — ML로 평소 패턴을 학습해 통계적 이상치(spike) 탐지
+B) AWS Budgets(고정 임계값 기반)
 
-C) Trusted Advisor Cost
+C) CloudWatch Alarm
 
-D) CloudWatch Alarm
+D) Trusted Advisor Cost
 
-**정답: B**
+**정답: A**
 
 해설: Budgets는 "월 $5,000" 같은 고정 임계값을 넘을 때 알리는 룰 기반이라, 임계 안에서의 갑작스러운 spike는 못 잡는다. Cost Anomaly Detection은 계정의 비용 패턴을 ML로 학습해 평소 대비 이상치를 통계적으로 탐지하므로, 고정 임계를 안 넘어도 "평소와 다른" spike를 잡는다. 둘은 보완 관계다. 단 Anomaly Detection은 탐지·알림이지 차단이 아니다 — 비용 발생 자체를 막지는 못한다.
 
@@ -202,15 +202,15 @@ D) CloudWatch Alarm
 
 **문제 7.** 회사가 "모든 EBS 볼륨은 반드시 암호화돼야 한다"는 자체 표준의 준수 여부를 지속 평가하고, 위반 시점과 변경 이력을 추적하려 한다. Trusted Advisor가 아니라 무엇을 써야 하나?
 
-A) Trusted Advisor Security 카테고리
+A) AWS Config + 커스텀 Config Rule(encrypted-volumes) — 커스텀 규칙 정의와 시점별 구성 이력 추적 가능
 
-B) AWS Config + 커스텀 Config Rule(encrypted-volumes) — 커스텀 규칙 정의와 시점별 구성 이력 추적 가능
+B) Trusted Advisor Security 카테고리
 
 C) Cost Explorer
 
 D) Compute Optimizer
 
-**정답: B**
+**정답: A**
 
 해설: Trusted Advisor는 AWS가 고정한 룰셋만 제공하므로 "우리 회사만의 커스텀 규칙"을 정의할 수 없고, 구성의 시점별 변경 이력도 추적하지 않는다. 커스텀 규칙 평가와 변경 이력은 AWS Config의 고유 영역이다 — `encrypted-volumes` 같은 관리형/커스텀 Config Rule로 지속 평가하고, 구성 타임라인으로 언제 누가 위반 상태로 만들었는지 추적한다. "내가 규칙을 정의해야 하나?"가 Config와 Trusted Advisor를 가르는 질문이다.
 

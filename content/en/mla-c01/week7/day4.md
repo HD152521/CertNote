@@ -215,49 +215,49 @@ Tomorrow we review this week's MLOps pieces by tying them into a single chain.
 
 **Question 1.** You want to reproduce SageMaker endpoints, IAM roles, and buckets identically across dev/staging/prod and version-control the changes. What is the most appropriate approach?
 
-A) Create them manually in the console each time  
-B) Define the infrastructure as code (IaC) with CloudFormation/CDK  
-C) Have a different person configure each environment ad hoc  
-D) Save screenshots to S3  
+A) Have a different person configure each environment ad hoc  
+B) Create them manually in the console each time  
+C) Save screenshots to S3  
+D) Define the infrastructure as code (IaC) with CloudFormation/CDK  
 
-**Answer: B**  
-Explanation: IaC (CloudFormation/CDK) defines infrastructure as declarative code, providing idempotency, reproducibility, and environment consistency. A and C produce drift and non-reproducibility, and D provides no version control or automation at all.
+**Answer: D**  
+Explanation: IaC (CloudFormation/CDK) defines infrastructure as declarative code, providing idempotency, reproducibility, and environment consistency. B and A produce drift and non-reproducibility, and C provides no version control or automation at all.
 
 ---
 
 **Question 2.** An ML workflow spans multiple AWS services, such as Glue ETL → SageMaker training → Lambda post-processing → SNS notification, and requires branching, retries, and error handling. What is the most suitable orchestrator?
 
-A) SageMaker Pipelines  
-B) AWS Step Functions  
+A) AWS Step Functions  
+B) CodeCommit  
 C) EventBridge alone  
-D) CodeCommit  
+D) SageMaker Pipelines  
 
-**Answer: B**  
-Explanation: Step Functions is a state machine that connects multiple AWS services and expresses branching (Choice), parallelism, retries, and Catch. A is centered on SageMaker jobs and is too narrow for orchestrating across services, C is only a trigger with no workflow control, and D is a source repository.
+**Answer: A**  
+Explanation: Step Functions is a state machine that connects multiple AWS services and expresses branching (Choice), parallelism, retries, and Catch. D is centered on SageMaker jobs and is too narrow for orchestrating across services, C is only a trigger with no workflow control, and B is a source repository.
 
 ---
 
 **Question 3.** You want to orchestrate an ML workflow made up of only SageMaker jobs while also enjoying lineage tracking and Model Registry integration. What is most suitable?
 
-A) MWAA  
-B) Step Functions  
+A) Step Functions  
+B) CloudFront  
 C) SageMaker Pipelines  
-D) CloudFront  
+D) MWAA  
 
 **Answer: C**  
-Explanation: If the workflow is centered on SageMaker jobs and needs lineage and Registry integration, SageMaker Pipelines is the most suitable. A and B are also possible but have weaker SageMaker-native integration benefits, and D is a CDN and unrelated.
+Explanation: If the workflow is centered on SageMaker jobs and needs lineage and Registry integration, SageMaker Pipelines is the most suitable. D and A are also possible but have weaker SageMaker-native integration benefits, and B is a CDN and unrelated.
 
 ---
 
 **Question 4.** An organization already runs complex data dependencies, including on-premises ones, as Apache Airflow DAGs and wants to continue them on AWS as a managed service. What is the most appropriate service?
 
-A) Amazon MWAA  
+A) AWS Batch  
 B) SageMaker Pipelines  
-C) AWS Batch  
-D) Amazon QuickSight  
+C) Amazon QuickSight  
+D) Amazon MWAA  
 
-**Answer: A**  
-Explanation: To continue existing Airflow assets, hybrid setups, and complex DAGs as a managed service, MWAA (Managed Workflows for Apache Airflow) is suitable. B is SageMaker-native and cannot reuse Airflow assets, C is batch computing, and D is a BI visualization tool.
+**Answer: D**  
+Explanation: To continue existing Airflow assets, hybrid setups, and complex DAGs as a managed service, MWAA (Managed Workflows for Apache Airflow) is suitable. B is SageMaker-native and cannot reuse Airflow assets, A is batch computing, and C is a BI visualization tool.
 
 ---
 
@@ -265,10 +265,10 @@ Explanation: To continue existing Airflow assets, hybrid setups, and complex DAG
 
 A) Trigger the pipeline execution with an EventBridge scheduled rule (cron expression)  
 B) A person runs it manually every morning  
-C) Redeploy a CloudFormation stack every day  
-D) Create a new S3 bucket every day  
+C) Create a new S3 bucket every day  
+D) Redeploy a CloudFormation stack every day  
 
 **Answer: A**  
-Explanation: An EventBridge scheduled rule (cron/rate) is the standard way to trigger a workflow at a set time. B is not automation, and C and D are unrelated to the trigger purpose and only have large side effects.
+Explanation: An EventBridge scheduled rule (cron/rate) is the standard way to trigger a workflow at a set time. B is not automation, and D and C are unrelated to the trigger purpose and only have large side effects.
 
 ---

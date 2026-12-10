@@ -575,12 +575,12 @@ An automated response pipeline is itself an **attack surface**. From the attacke
 
 **Question 1.** We want to automatically isolate an instance only when GuardDuty generates a severity 8 EC2 C2 communication finding, and notify the security team at the same time. What is the most appropriate configuration?
 
-A) Run Lambda every minute to poll the GuardDuty API and check the conditions  
-B) Connect an EventBridge rule (severity>=7 + type filter) to two targets (an SSM Automation isolation runbook + SNS notification)  
-C) View the finding in the GuardDuty console and have a person isolate manually  
-D) Evaluate the instance with an AWS Config rule  
+A) Connect an EventBridge rule (severity>=7 + type filter) to two targets (an SSM Automation isolation runbook + SNS notification)  
+B) View the finding in the GuardDuty console and have a person isolate manually  
+C) Evaluate the instance with an AWS Config rule  
+D) Run Lambda every minute to poll the GuardDuty API and check the conditions  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: An EventBridge rule filters on severity and type with an event pattern and can route a single rule to multiple targets. Running the isolation automatically with an SSM Automation runbook while sending a notification through SNS at the same time makes containment and notification happen in parallel. Lambda polling has latency, cost, and duplicate-processing problems, manual isolation is not automation, and Config is for configuration compliance, not a trigger for threat findings.
 
 ---
@@ -588,35 +588,35 @@ Explanation: An EventBridge rule filters on severity and type with an event patt
 **Question 2.** In an automated response pipeline, what is the deciding factor for preferring an SSM Automation runbook over Lambda?
 
 A) It always runs faster than Lambda  
-B) The platform provides ordering guarantees for multi-step remediation, per-step retries, a human approval gate (aws:approve), and per-step CloudTrail auditing  
-C) Lambda cannot call AWS APIs  
-D) Runbooks do not require IAM permissions  
+B) Runbooks do not require IAM permissions  
+C) The platform provides ordering guarantees for multi-step remediation, per-step retries, a human approval gate (aws:approve), and per-step CloudTrail auditing  
+D) Lambda cannot call AWS APIs  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: SSM Automation uses declarative multi-step runbooks, and the platform manages ordering, retries, approval gates, and audit records, which is advantageous for security remediation where evidentiary value and compliance matter. It is not always faster, Lambda can of course call AWS APIs, and a runbook also needs IAM permissions through assumeRole.
 
 ---
 
 **Question 3.** What is the biggest risk of a design that grants broad permissions such as `ec2:*` and `iam:*` to the automated remediation role?
 
-A) Costs increase  
-B) If the automation pipeline or executor is compromised, the broad permissions become a privilege escalation and lateral movement path, enlarging the blast radius  
+A) If the automation pipeline or executor is compromised, the broad permissions become a privilege escalation and lateral movement path, enlarging the blast radius  
+B) Costs increase  
 C) The runbook does not run  
 D) The EventBridge pattern does not match  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The permissions of the automated remediation role are the blast radius of the automation. Broad permissions hand an attacker powerful privileges when the pipeline is targeted. Least privilege is the correct answer: only the exact actions needed (for example, ec2:ModifyInstanceAttribute), scoped with tag and resource conditions. Permission breadth has no direct relation to cost, runbook execution, or event matching.
 
 ---
 
 **Question 4.** What is the best practice for designing the step order in a runbook that isolates a compromised instance?
 
-A) Terminate the instance immediately, then create a snapshot  
-B) Create a snapshot first (to preserve evidence), then replace the security group with an isolation security group and add tags  
-C) Isolate only, without preserving evidence  
-D) Add tags only, and have a person contain it later  
+A) Create a snapshot first (to preserve evidence), then replace the security group with an isolation security group and add tags  
+B) Isolate only, without preserving evidence  
+C) Add tags only, and have a person contain it later  
+D) Terminate the instance immediately, then create a snapshot  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The best-practice order is to create a snapshot first to preserve volatile and disk evidence, then contain by replacing the security group, and then tag. Terminating the instance first destroys volatile evidence such as memory, and failing to preserve evidence or omitting containment leads to forensic and response failure.
 
 ---

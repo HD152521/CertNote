@@ -153,11 +153,11 @@ D) Immutable
 **문제 2.** 운영자가 새 버전 배포 후 실패 알람이 뜨면 즉시 100% 이전 버전으로 되돌아가길 원한다. 어떤 정책 조합이 가장 빠른 롤백을 보장하는가?
 
 A) All at once + 자동 롤백
-B) Rolling + CloudWatch Alarm
-C) Immutable 또는 Blue-Green URL Swap
-D) Rolling with additional batch + DLM
+B) Rolling with additional batch + DLM
+C) Rolling + CloudWatch Alarm
+D) Immutable 또는 Blue-Green URL Swap
 
-**정답: C**
+**정답: D**
 해설: Immutable은 구 ASG가 살아 있어 트래픽만 되돌리면 끝(수 분), Blue-Green URL Swap은 CNAME만 되돌리면 즉시(DNS TTL 한도 내). 두 방식 모두 "구 버전 인스턴스가 실제로 살아 있다"는 게 핵심. All at once나 Rolling은 구 버전 인스턴스가 이미 사라졌으므로 롤백 = 재배포(5-10분)다. 다만 Blue-Green은 DNS TTL 동안 일부 사용자는 여전히 새 환경에 머무를 수 있다는 점이 함정 — "즉시 100% 전환"이 아니라 "즉시 라우팅 변경"이다.
 
 ---
@@ -165,45 +165,45 @@ D) Rolling with additional batch + DLM
 **문제 3.** Beanstalk 환경에서 RDS를 같이 만든 후 환경을 종료했더니 DB도 삭제됐다. 데이터 손실을 어떻게 방지해야 했나?
 
 A) RDS에 DeletionPolicy: Retain 설정
-B) RDS를 Beanstalk 외부 별도 스택으로 분리하고 환경 변수/Secrets Manager로 endpoint·자격증명 주입
-C) RDS Multi-AZ 활성화
+B) RDS Multi-AZ 활성화
+C) RDS를 Beanstalk 외부 별도 스택으로 분리하고 환경 변수/Secrets Manager로 endpoint·자격증명 주입
 D) 자동 백업 활성화
 
-**정답: B**
+**정답: C**
 해설: 핵심은 "환경 라이프사이클과 데이터 라이프사이클의 분리". Beanstalk 내장 RDS는 환경 종료 = DB 삭제가 기본 동작이고, DeletionPolicy는 CloudFormation 옵션이라 Beanstalk 콘솔에서 직접 못 켠다. Multi-AZ나 자동 백업은 가용성/복구지 환경 종료 보호와 무관(스냅샷도 환경 종료 시 보존 정책에 따라 사라질 수 있음). 모범 사례는 RDS 스택 → Beanstalk 스택으로 endpoint 주입. 더 안전하게는 Secrets Manager + IAM database authentication. AWS Well-Architected Reliability Pillar의 명시 항목.
 
 ---
 
 **문제 4.** Beanstalk Worker Tier의 메시지 처리 흐름으로 옳은 것은?
 
-A) Lambda가 SQS 트리거로 메시지 처리
-B) SQS Queue → SQS Daemon → 로컬 앱에 HTTP POST → 200 응답 시 메시지 자동 삭제
-C) Kinesis Stream → KCL Worker
-D) SNS Subscription으로 직접 처리
+A) SNS Subscription으로 직접 처리
+B) Lambda가 SQS 트리거로 메시지 처리
+C) SQS Queue → SQS Daemon → 로컬 앱에 HTTP POST → 200 응답 시 메시지 자동 삭제
+D) Kinesis Stream → KCL Worker
 
-**정답: B**
+**정답: C**
 해설: Worker Tier는 SQS Daemon 사이드카가 메시지를 받아 로컬 앱(보통 80포트)에 HTTP POST로 던지는 구조. 앱이 200을 반환하면 DeleteMessage 호출, 4xx/5xx면 visibility timeout 후 재시도. 이 디자인의 장점은 앱 코드에 SQS SDK가 필요 없다는 점 — 웹 핸들러 하나로 통일된다. 함정 보기로 "Lambda가 처리"가 자주 나오는데, Lambda는 별도 서비스. Beanstalk Worker는 어디까지나 EC2 위에서 도는 데몬 기반이다. `cron.yaml`로 정기 작업도 정의 가능.
 
 ---
 
 **문제 5.** `.ebextensions/*.config`로 데이터베이스 마이그레이션을 모든 인스턴스에서 한 번만 실행하려면?
 
-A) container_commands에 단순히 명령어 추가
-B) container_commands에 `leader_only: true` 옵션 추가
-C) BeforeInstall hook 사용
-D) User Data에 추가
+A) BeforeInstall hook 사용
+B) User Data에 추가
+C) container_commands에 단순히 명령어 추가
+D) container_commands에 `leader_only: true` 옵션 추가
 
-**정답: B**
+**정답: D**
 해설: `container_commands`에 `leader_only: true`를 주면 Beanstalk이 ASG의 리더 인스턴스에서만 한 번 실행한다. 마이그레이션·시드 데이터 입력 같은 1회성 작업의 표준 패턴. 함정으로 자주 나오는 게 "User Data에 마이그레이션 추가" — User Data는 모든 인스턴스에서 매번 실행되므로 마이그레이션을 N번 돌리게 돼서 unique constraint 에러나 데이터 중복이 생긴다. Amazon Linux 2 Platform v3로 마이그레이션할 때는 `container_commands` 대신 `.platform/hooks/prebuild/` 또는 `predeploy/`로 옮겨야 한다는 점도 함께 기억.
 
 ---
 
 **문제 6.** Beanstalk Blue-Green via URL Swap을 했는데 일부 사용자가 5분 이상 구 환경에 머무는 현상이 발생했다. 가장 가능성 높은 원인은?
 
-A) Beanstalk 버그
+A) IAM 권한 부족
 B) ALB Target Group 설정 오류
 C) 클라이언트 또는 ISP DNS 캐시가 CNAME TTL을 무시하거나 더 길게 캐싱
-D) IAM 권한 부족
+D) Beanstalk 버그
 
 **정답: C**
 해설: Beanstalk CNAME 기본 TTL은 60초지만 ISP나 corporate DNS resolver가 RFC 2181을 어기고 더 길게 캐싱하는 게 흔하다. 한국 일부 모바일 캐리어가 5분, 일부 사내 DNS는 30분까지 캐싱하는 사례가 보고된다. 해결책은 ① Route 53 Alias Record(60초 미만 가능)로 앞단 구성, ② CloudFront 앞단 + Origin Failover, ③ ALB Weighted Target Groups로 DNS 우회. 시험에서 "Blue-Green = 즉시 100% 전환"이라는 보기가 나오면 함정이다 — 즉시인 건 라우팅 의도지 실제 트래픽 도달이 아니다.
@@ -212,12 +212,12 @@ D) IAM 권한 부족
 
 **문제 7.** ASG 기반 Rolling 배포 중 헬스 체크 실패가 반복되며 배포가 멈췄다. 가장 가능성 높은 원인과 해결은?
 
-A) Beanstalk 버그 - 재배포
-B) Health Check Grace Period가 앱 워밍업 시간보다 짧음 - Grace Period를 600초 이상으로 늘림
+A) Health Check Grace Period가 앱 워밍업 시간보다 짧음 - Grace Period를 600초 이상으로 늘림
+B) Beanstalk 버그 - 재배포
 C) ALB 자체 문제 - NLB로 변경
 D) AMI 손상 - AMI 재빌드
 
-**정답: B**
+**정답: A**
 해설: Rolling 배포 함정의 전형. JVM 기반 앱(Spring Boot, Tomcat)은 콜드 스타트가 60-90초, 큰 앱은 2-3분이 걸린다. Beanstalk 기본 Grace Period 300초가 부족할 수 있다. Grace Period 동안 ELB 헬스 체크는 무시되므로 워밍업 시간 + 여유를 줘야 한다. 추가로 ELB Health Check Path도 단순 `/`가 아니라 `/health` 같은 가벼운 엔드포인트로 두는 게 좋다(DB 연결까지 확인하는 deep health check은 그 안에서 비동기로). 시험에서 Rolling 관련 문제가 나오면 "용량 감소 + 헬스 체크"가 자주 결합돼 등장한다.
 
 ---

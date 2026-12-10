@@ -142,12 +142,12 @@ In the next post, we cover the trickiest thing KMS encrypts: secrets that have t
 
 **Question 1.** You tried to encrypt a 1 GB log file with KMS and got a 4 KB limit error. What is the standard solution?
 
-A) Split the file into 4 KB pieces and encrypt each with KMS
-B) Envelope Encryption: receive a DEK with GenerateDataKey, encrypt the file locally, and store the encrypted DEK together with the data
-C) Encrypt directly with CloudHSM instead of KMS
-D) Work around it with an S3 bucket policy
+A) Work around it with an S3 bucket policy
+B) Encrypt directly with CloudHSM instead of KMS
+C) Split the file into 4 KB pieces and encrypt each with KMS
+D) Envelope Encryption: receive a DEK with GenerateDataKey, encrypt the file locally, and store the encrypted DEK together with the data
 
-**Answer: B**
+**Answer: D**
 
 Explanation: KMS's 4 KB limit is intentional design. Directly encrypting large data with a master key causes three problems: a network bottleneck, HSM throughput limits, and an expanded cryptanalysis surface. Envelope Encryption encrypts large data quickly and locally with a one-time DEK and seals only the short DEK with the master key, storing them together. The Plaintext DEK must be discarded from memory right after use, and only the encrypted data and encrypted DEK remain on disk. S3 SSE-KMS, EBS, and RDS encryption all use this pattern internally.
 
@@ -156,11 +156,11 @@ Explanation: KMS's 4 KB limit is intentional design. Directly encrypting large d
 **Question 2.** An IAM user was granted `kms:*` permissions, yet use of a particular KMS key is denied. What is the most likely cause?
 
 A) MFA not authenticated
-B) The Key Policy doesn't allow that account/principal: KMS is a resource-based policy in which the Key Policy takes precedence over IAM
-C) The key is in a different Region
+B) The key is in a different Region
+C) The Key Policy doesn't allow that account/principal: KMS is a resource-based policy in which the Key Policy takes precedence over IAM
 D) API call limit exceeded
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Unlike other services, KMS requires a Key Policy on every key, and unless the Key Policy explicitly allows it (or delegates to IAM), the request is denied no matter how broad the IAM permissions are. This is a design to limit the blast radius even if one key is breached. The default Key Policy has a line with `Principal: arn:aws:iam::account:root` that "delegates to this account's IAM policies," and without this line IAM becomes powerless. If you accidentally delete this root line and don't name yourself either, the key is locked and can be recovered only through AWS Support.
 
@@ -181,12 +181,12 @@ Explanation: Automatic rotation is a preventive device, not a post-incident resp
 
 **Question 4.** You operate a Global DynamoDB Table in the Seoul and Tokyo Regions and need to decrypt data on both sides with the same KMS key. What key type is needed?
 
-A) Create an ordinary Customer Managed Key separately in each Region
-B) Multi-Region Key: create a primary and place a replica in the other Region, and with the same key identifier and backing material, cross-Region decryption is possible
-C) AWS Managed Key
-D) A dedicated CloudHSM cluster
+A) AWS Managed Key
+B) A dedicated CloudHSM cluster
+C) Create an ordinary Customer Managed Key separately in each Region
+D) Multi-Region Key: create a primary and place a replica in the other Region, and with the same key identifier and backing material, cross-Region decryption is possible
 
-**Answer: B**
+**Answer: D**
 
 Explanation: An ordinary KMS key is bound to a Region, so data encrypted in one Region can't be decrypted with a key in another Region. This is because the Region is embedded in the key ARN and the backing material exists only in that Region's HSM. Multi-Region Key is the exception to this isolation: the primary key and replica key share the same key identifier (`mrk-`) and backing material, enabling cross-Region decryption. The replication of backing material also happens over an encrypted channel between HSMs, so no plaintext travels over the network. Global Tables, S3 CRR (SSE-KMS), and Multi-Region backups are representative use cases.
 
@@ -194,12 +194,12 @@ Explanation: An ordinary KMS key is bound to a Region, so data encrypted in one 
 
 **Question 5.** A financial regulatory requirement explicitly states that "the key must be in a dedicated HSM accessible only to the company, and even AWS must not be able to access it." Which service is needed?
 
-A) KMS Customer Managed Key + automatic rotation
+A) Secrets Manager
 B) KMS Multi-Region Key
-C) CloudHSM: a customer-exclusive rented HSM, FIPS 140-2 Level 3, and even AWS can't access the keys
-D) Secrets Manager
+C) KMS Customer Managed Key + automatic rotation
+D) CloudHSM: a customer-exclusive rented HSM, FIPS 140-2 Level 3, and even AWS can't access the keys
 
-**Answer: C**
+**Answer: D**
 
 Explanation: KMS's HSMs are multi-tenant (shared by multiple customers), so they can't satisfy a "dedicated HSM" requirement. With CloudHSM the customer rents the whole HSM device with 100% control, it fully meets FIPS 140-2 Level 3, and even AWS can't access the keys. However, the price is that if the customer loses the administrator credentials, even AWS can't recover the keys and they are permanently lost: complete control comes with complete responsibility. To combine KMS's convenience with CloudHSM's control, use the KMS Custom Key Store.
 
@@ -207,12 +207,12 @@ Explanation: KMS's HSMs are multi-tenant (shared by multiple customers), so they
 
 **Question 6.** An operator wants to delete a KMS key because it's no longer used. What is the safest procedure?
 
-A) Schedule immediate deletion with `schedule-key-deletion` and be done
-B) First disable the key and run for a few days to weeks, then schedule deletion after confirming there are no decryption attempts
-C) Remove all permissions from the Key Policy
-D) Delete only the alias attached to the key
+A) Delete only the alias attached to the key
+B) Remove all permissions from the Key Policy
+C) First disable the key and run for a few days to weeks, then schedule deletion after confirming there are no decryption attempts
+D) Schedule immediate deletion with `schedule-key-deletion` and be done
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Key deletion is irreversible, and all data encrypted with that key (including backups) becomes permanently undecryptable. This risk is also why KMS enforces a 7-30 day waiting period. The safe procedure is to first disable the key (immediately reversible), monitor decryption attempts with CloudWatch while running, and, if there is no problem for a while, schedule deletion with `schedule-key-deletion`. Disabling serves as a free rehearsal. Even during the waiting period you can undo it with `cancel-key-deletion`.
 

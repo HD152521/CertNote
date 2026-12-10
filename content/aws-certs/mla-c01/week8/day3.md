@@ -207,60 +207,60 @@ fields @timestamp, @message
 
 **문제 1.** 한 엔드포인트의 응답이 갑자기 느려졌다. `ModelLatency`는 평소와 같은데 전체 응답 시간만 급증했다. 다음 중 원인을 좁히는 데 가장 적절한 도구는?
 
-A) Model Monitor 데이터 품질 베이스라인  
-B) AWS X-Ray로 요청 구간별 지연 추적  
-C) Clarify 편향 드리프트 모니터  
-D) S3 버전 관리  
+A) S3 버전 관리  
+B) Model Monitor 데이터 품질 베이스라인  
+C) AWS X-Ray로 요청 구간별 지연 추적  
+D) Clarify 편향 드리프트 모니터  
 
-**정답: B**  
-해설: ModelLatency는 정상인데 전체 지연만 늘었다면 모델 외부 구간(앞단 Lambda·네트워크·외부 API)이 병목이다. X-Ray는 요청이 거치는 각 구간의 소요 시간을 추적해 어디서 지연이 나는지 특정해준다. A·C는 모델/데이터 드리프트용이고, D는 모니터링과 무관하다.
+**정답: C**  
+해설: ModelLatency는 정상인데 전체 지연만 늘었다면 모델 외부 구간(앞단 Lambda·네트워크·외부 API)이 병목이다. X-Ray는 요청이 거치는 각 구간의 소요 시간을 추적해 어디서 지연이 나는지 특정해준다. B·D는 모델/데이터 드리프트용이고, A는 모니터링과 무관하다.
 
 ---
 
 **문제 2.** 엔드포인트에서 `Invocation5XXErrors`가 급증했다. 가장 가능성 높은 원인 영역은?
 
-A) 클라이언트가 잘못된 형식의 페이로드를 보냄  
-B) 모델 컨테이너 충돌·타임아웃·자원 부족 등 서버 측 문제  
-C) IAM 자격 증명 만료  
-D) S3 버킷 이름 오타  
+A) 모델 컨테이너 충돌·타임아웃·자원 부족 등 서버 측 문제  
+B) S3 버킷 이름 오타  
+C) 클라이언트가 잘못된 형식의 페이로드를 보냄  
+D) IAM 자격 증명 만료  
 
-**정답: B**  
-해설: 5XX는 서버 측 오류로 모델 컨테이너 충돌, 추론 타임아웃, 메모리/자원 부족 등을 시사한다. 인스턴스 증설·헬스 체크·컨테이너 로그 디버깅이 필요하다. A는 4XX(클라이언트 오류)의 전형이고, C·D는 일반적으로 4XX나 다른 오류로 나타나며 5XX 급증의 주원인은 아니다.
+**정답: A**  
+해설: 5XX는 서버 측 오류로 모델 컨테이너 충돌, 추론 타임아웃, 메모리/자원 부족 등을 시사한다. 인스턴스 증설·헬스 체크·컨테이너 로그 디버깅이 필요하다. C는 4XX(클라이언트 오류)의 전형이고, D·B는 일반적으로 4XX나 다른 오류로 나타나며 5XX 급증의 주원인은 아니다.
 
 ---
 
 **문제 3.** CloudWatch 알람에서 일시적 스파이크로 인한 오탐(false alarm)을 줄이려면 어떤 설정을 조정하는가?
 
-A) Threshold를 0으로 낮춘다  
-B) EvaluationPeriods를 늘려 여러 주기 연속 위반 시에만 ALARM  
+A) EvaluationPeriods를 늘려 여러 주기 연속 위반 시에만 ALARM  
+B) Period를 1초로 줄인다  
 C) Namespace를 변경한다  
-D) Period를 1초로 줄인다  
+D) Threshold를 0으로 낮춘다  
 
-**정답: B**  
-해설: EvaluationPeriods를 늘리면 여러 평가 주기 동안 연속으로 임계치를 위반해야 ALARM 상태가 되므로 순간적 스파이크에 의한 오탐이 줄어든다. A는 오히려 거의 항상 알람이 울리게 만들고, C는 무관하며, D는 평가를 더 민감하게 만들어 오탐이 늘 수 있다.
+**정답: A**  
+해설: EvaluationPeriods를 늘리면 여러 평가 주기 동안 연속으로 임계치를 위반해야 ALARM 상태가 되므로 순간적 스파이크에 의한 오탐이 줄어든다. D는 오히려 거의 항상 알람이 울리게 만들고, C는 무관하며, B는 평가를 더 민감하게 만들어 오탐이 늘 수 있다.
 
 ---
 
 **문제 4.** 실시간 엔드포인트의 트래픽이 시간대에 따라 크게 변동한다. 지연을 일정하게 유지하면서 비용도 아끼는 가장 적절한 자동 대응은?
 
-A) 알람이 울리면 운영자가 수동으로 인스턴스를 추가한다  
-B) Application Auto Scaling 정책으로 인스턴스당 호출 수 지표에 따라 자동 증감  
-C) 엔드포인트를 항상 최대 인스턴스 수로 고정한다  
+A) Application Auto Scaling 정책으로 인스턴스당 호출 수 지표에 따라 자동 증감  
+B) 엔드포인트를 항상 최대 인스턴스 수로 고정한다  
+C) 알람이 울리면 운영자가 수동으로 인스턴스를 추가한다  
 D) CloudWatch Logs Insights로 로그를 분석한다  
 
-**정답: B**  
-해설: 트래픽 변동에는 SageMakerVariantInvocationsPerInstance 같은 지표를 타겟으로 한 Application Auto Scaling 정책으로 인스턴스를 자동 증감하는 것이 정석이다. A는 수동이라 즉각성이 떨어지고, C는 유휴 시간에 비용 낭비가 크며, D는 로그 분석 도구일 뿐 자동 스케일링과 무관하다.
+**정답: A**  
+해설: 트래픽 변동에는 SageMakerVariantInvocationsPerInstance 같은 지표를 타겟으로 한 Application Auto Scaling 정책으로 인스턴스를 자동 증감하는 것이 정석이다. C는 수동이라 즉각성이 떨어지고, B는 유휴 시간에 비용 낭비가 크며, D는 로그 분석 도구일 뿐 자동 스케일링과 무관하다.
 
 ---
 
 **문제 5.** "관측성의 세 기둥(three pillars of observability)"과 AWS 서비스의 대응으로 옳은 것은?
 
-A) 메트릭=X-Ray, 로그=CloudWatch Metrics, 트레이스=S3  
-B) 메트릭=CloudWatch Metrics, 로그=CloudWatch Logs, 트레이스=X-Ray  
+A) 메트릭=CloudWatch Metrics, 로그=CloudWatch Logs, 트레이스=X-Ray  
+B) 메트릭=X-Ray, 로그=CloudWatch Metrics, 트레이스=S3  
 C) 메트릭=SNS, 로그=Lambda, 트레이스=DynamoDB  
 D) 세 가지 모두 CloudWatch Alarm 하나로 처리한다  
 
-**정답: B**  
-해설: 관측성의 세 기둥은 메트릭(수치 시계열, CloudWatch Metrics), 로그(이벤트 상세, CloudWatch Logs), 트레이스(요청 구간별 흐름, X-Ray)다. A는 매핑이 뒤섞였고, C는 무관한 서비스들이며, D는 알람만으로 로그·트레이스를 대체할 수 없다.
+**정답: A**  
+해설: 관측성의 세 기둥은 메트릭(수치 시계열, CloudWatch Metrics), 로그(이벤트 상세, CloudWatch Logs), 트레이스(요청 구간별 흐름, X-Ray)다. B는 매핑이 뒤섞였고, C는 무관한 서비스들이며, D는 알람만으로 로그·트레이스를 대체할 수 없다.
 
 ---

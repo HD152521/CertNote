@@ -309,24 +309,24 @@ Explanation: Lambda REPORT lines include auto-discovered `@duration` field. `pct
 
 **Question 2.** API bill soared calling PutMetricData per HTTP request. Most suitable alternative?
 
-A) Batch PutMetricData calls
-B) Embedded Metric Format (EMF) — single console.log auto-extracts metrics, zero API cost
-C) Store metrics in S3, batch-publish hourly
-D) CloudWatch Logs Subscription Filter
+A) Embedded Metric Format (EMF) — single console.log auto-extracts metrics, zero API cost
+B) Store metrics in S3, batch-publish hourly
+C) CloudWatch Logs Subscription Filter
+D) Batch PutMetricData calls
 
-**Answer: B**
+**Answer: A**
 Explanation: EMF embeds JSON metrics in logs; CloudWatch auto-extracts. Zero API cost. PowerTools library (Python/Java/TS) auto-generates. Exam: "cost-efficient metrics" almost always → EMF.
 
 ---
 
 **Question 3.** Insights query over 1-week range too slow/expensive. Most effective improvement order?
 
-A) Select all fields with `fields *`
-B) Narrow time range, move `filter` early, specify needed `fields` only
-C) Add `sort`
-D) Reduce Log Group scope
+A) Narrow time range, move `filter` early, specify needed `fields` only
+B) Add `sort`
+C) Reduce Log Group scope
+D) Select all fields with `fields *`
 
-**Answer: B**
+**Answer: A**
 Explanation: Insights bills by GB scanned. Time range reduction + filter pushdown + needed fields only most effective. 1hr → 6hr → 24hr step expansion standard.
 
 ---
@@ -346,11 +346,11 @@ Explanation: EMF single console.log line auto-extracts metrics (no API cost) + u
 **Question 5.** Query to track Lambda Cold Start percentage at 5-minute intervals?
 
 A) `filter @message like /COLD/`
-B) `filter @type = "REPORT" | stats sum(strcontains(@message, "Init Duration")) / count(*) * 100 as coldPct by bin(5m)`
+B) Not possible in Logs Insights; use X-Ray
 C) `select cold_start_count from logs`
-D) Not possible in Logs Insights; use X-Ray
+D) `filter @type = "REPORT" | stats sum(strcontains(@message, "Init Duration")) / count(*) * 100 as coldPct by bin(5m)`
 
-**Answer: B**
+**Answer: D**
 Explanation: Lambda REPORT lines detect cold start by "Init Duration:" text presence (absent in warm start). Alternatively use auto-discovered `@initDuration` field: `filter @initDuration > 0 | stats count(*) by bin(5m)`. Track ratio by time bins.
 
 ---
@@ -370,11 +370,11 @@ Explanation: Insights immediate analysis via A. AWS Compute Optimizer learns 14+
 **Question 7.** View metrics and logs from multiple accounts in one console?
 
 A) Log into each account console individually
-B) CloudWatch Cross-Account Observability + Monitoring Account Sink, connect Source from workload accounts
+B) Consolidate all account IAM Roles
 C) Export all logs to S3, query Athena
-D) Consolidate all account IAM Roles
+D) CloudWatch Cross-Account Observability + Monitoring Account Sink, connect Source from workload accounts
 
-**Answer: B**
+**Answer: D**
 Explanation: CloudWatch Observability Access Manager (2022): Sink in Monitoring Account, Source connection from workload accounts. One console unified metrics/logs/X-Ray traces across all accounts. Organization-wide auto-enrollment option available.
 
 ---
@@ -382,10 +382,10 @@ Explanation: CloudWatch Observability Access Manager (2022): Sink in Monitoring 
 **Question 8.** Analyze VPC Flow Logs via Insights to find IP most REJECT'd?
 
 A) `filter action = "REJECT" | stats count(*) by srcaddr`
-B) `parse @message "* * * * * * * * * * * * * *" as ... | filter action = "REJECT" | stats sum(bytes) by src | sort sum desc`
+B) X-Ray
 C) Athena query
-D) X-Ray
+D) `parse @message "* * * * * * * * * * * * * *" as ... | filter action = "REJECT" | stats sum(bytes) by src | sort sum desc`
 
-**Answer: B**
-Explanation: VPC Flow Logs space-delimited text requires `parse` to extract fields. Simple `action = "REJECT"` doesn't auto-recognize field name inside @message (pre-parse it's single string). Bulk analysis → S3 + Athena more efficient, but Insights usage → answer B.
+**Answer: D**
+Explanation: VPC Flow Logs space-delimited text requires `parse` to extract fields. Simple `action = "REJECT"` doesn't auto-recognize field name inside @message (pre-parse it's single string). Bulk analysis → S3 + Athena more efficient, but Insights usage → answer D.
 

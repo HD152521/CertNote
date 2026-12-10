@@ -267,12 +267,12 @@ D) IMDSv2 토큰 만료
 
 **문제 4.** User Data 스크립트가 인스턴스 부팅 시 실행되지 않는다. 디버깅 첫 단계로 가장 적절한 것은?
 
-A) AMI를 새로 만든다
-B) `/var/log/cloud-init-output.log`와 `/var/log/cloud-init.log`를 확인한다
+A) `/var/log/cloud-init-output.log`와 `/var/log/cloud-init.log`를 확인한다
+B) IAM 인스턴스 프로파일을 제거한다
 C) 인스턴스를 다른 AZ로 옮긴다
-D) IAM 인스턴스 프로파일을 제거한다
+D) AMI를 새로 만든다
 
-**정답: B**
+**정답: A**
 해설: User Data는 cloud-init의 마지막 단계(`cloud-final.service`)에서 실행되며, 모든 출력은 `/var/log/cloud-init-output.log`에, cloud-init 자체의 동작 로그는 `/var/log/cloud-init.log`에 기록된다. 가장 흔한 실패 원인은 ① shebang(`#!/bin/bash`) 누락, ② Windows CRLF 줄바꿈, ③ User Data 안에서 외부 리소스 호출 시 IAM 권한 부족, ④ User Data 크기 16KB 초과. EC2 콘솔의 "Get System Log"나 `aws ec2 get-console-output`으로도 일부 부팅 로그를 볼 수 있다.
 
 ---
@@ -291,24 +291,24 @@ D) EC2 콘솔에서만 가능
 
 **문제 6.** 한 EC2 인스턴스가 SSRF 공격으로 IMDSv1을 통해 IAM 역할 자격증명을 탈취당했다. 동일한 사고를 방지하는 가장 적절한 EC2 설정은?
 
-A) IAM 역할을 제거한다
+A) Security Group에서 169.254.169.254를 차단한다
 B) `MetadataOptions.HttpTokens=required, HttpPutResponseHopLimit=1`로 IMDSv2 강제 + 컨테이너 경유 접근 차단
-C) Security Group에서 169.254.169.254를 차단한다
+C) IAM 역할을 제거한다
 D) `ec2messages.amazonaws.com` endpoint를 사용한다
 
 **정답: B**
-해설: `HttpTokens=required`로 IMDSv1 비활성화 → SSRF 공격자는 PUT을 못 보내므로 토큰을 받지 못해 메타데이터 접근 차단. `HttpPutResponseHopLimit=1`로 추가 강화 → Docker 컨테이너 네트워크는 hop을 한 번 더 거치므로 컨테이너 안에서 IMDS 접근 차단. A는 애플리케이션이 IAM 권한을 못 쓰게 됨. C는 169.254.169.254가 link-local 주소라 SG로 통제 불가(SG는 ENI 외부 라우팅된 패킷만 봄). D는 SSM 통신용 endpoint로 IMDS와 무관.
+해설: `HttpTokens=required`로 IMDSv1 비활성화 → SSRF 공격자는 PUT을 못 보내므로 토큰을 받지 못해 메타데이터 접근 차단. `HttpPutResponseHopLimit=1`로 추가 강화 → Docker 컨테이너 네트워크는 hop을 한 번 더 거치므로 컨테이너 안에서 IMDS 접근 차단. C는 애플리케이션이 IAM 권한을 못 쓰게 됨. A는 169.254.169.254가 link-local 주소라 SG로 통제 불가(SG는 ENI 외부 라우팅된 패킷만 봄). D는 SSM 통신용 endpoint로 IMDS와 무관.
 
 ---
 
 **문제 7.** 다음 cloud-config YAML 중 매 부팅마다 실행되는 명령을 정의하는 부분은?
 
-A) `runcmd`
-B) `bootcmd`
-C) `scripts_per_boot`
-D) `write_files`
+A) `scripts_per_boot`
+B) `write_files`
+C) `runcmd`
+D) `bootcmd`
 
-**정답: C**
+**정답: A**
 해설: `runcmd`는 cloud-init "instance" frequency로 첫 부팅에 1회만 실행. `bootcmd`는 매 부팅마다 실행되지만 매우 이른 단계라 네트워크가 없을 수 있음. `scripts_per_boot`는 `/var/lib/cloud/scripts/per-boot/` 디렉터리의 스크립트를 매 부팅마다 실행. `write_files`는 명령이 아니라 파일 생성 디렉티브. User Data를 매 부팅마다 실행하려면 mime-multipart로 `text/x-shellscript-per-boot` 타입 part를 사용한다.
 
 ---

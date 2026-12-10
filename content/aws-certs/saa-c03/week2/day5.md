@@ -191,43 +191,43 @@ D) IGW를 Private 서브넷에 부착
 
 **문제 2.** 운영자가 Production EC2에 SSH로 접근해야 한다. 가장 보안 우수한 방법은?
 
-A) Public IP + SSH 키
+A) Bastion + SSH 키
 
-B) Bastion + SSH 키
+B) ClientVPN + SSH 키
 
 C) Session Manager
 
-D) ClientVPN + SSH 키
+D) Public IP + SSH 키
 
 **정답: C**
-해설: 22 포트 자체를 닫고, IAM 정책으로 접근 제어, 모든 세션이 CloudWatch Logs/S3에 자동 저장. Zero Trust 모델(NIST SP 800-207). 인바운드 포트가 0개라 공격 표면이 구조적으로 사라진다. B(Bastion)도 흔한 답이지만 여전히 22 포트와 키 관리 부담이 남고, Bastion 자체가 단일 장애점·침해 표적이 된다. 완전 격리 환경이면 SSM/SSMmessages/EC2messages Interface Endpoint 3개를 추가로 둔다. 오답 분석: A) 인스턴스를 인터넷에 직접 노출하고 22 포트를 열어 두는 방식이라 스캐닝·무차별 대입 공격 표면이 최대가 되어 가장 위험함 / D) VPN으로 네트워크 경계를 좁혀도 결국 22 포트와 SSH 키 기반 접속이 그대로 남아, 포트 0개의 완전한 Zero Trust 접근에는 미치지 못함
+해설: 22 포트 자체를 닫고, IAM 정책으로 접근 제어, 모든 세션이 CloudWatch Logs/S3에 자동 저장. Zero Trust 모델(NIST SP 800-207). 인바운드 포트가 0개라 공격 표면이 구조적으로 사라진다. A(Bastion)도 흔한 답이지만 여전히 22 포트와 키 관리 부담이 남고, Bastion 자체가 단일 장애점·침해 표적이 된다. 완전 격리 환경이면 SSM/SSMmessages/EC2messages Interface Endpoint 3개를 추가로 둔다. 오답 분석: D) 인스턴스를 인터넷에 직접 노출하고 22 포트를 열어 두는 방식이라 스캐닝·무차별 대입 공격 표면이 최대가 되어 가장 위험함 / B) VPN으로 네트워크 경계를 좁혀도 결국 22 포트와 SSH 키 기반 접속이 그대로 남아, 포트 0개의 완전한 Zero Trust 접근에는 미치지 못함
 
 ---
 
 **문제 3.** S3에 매일 수 TB가 Private 서브넷에서 흘러가는데 NAT GW 비용이 폭증한다. 가장 적합한 조치는?
 
-A) NAT GW 추가
+A) S3 Gateway Endpoint 추가 (무료)
 
-B) S3 Gateway Endpoint 추가 (무료)
+B) IGW로 직접 라우팅
 
 C) Direct Connect
 
-D) IGW로 직접 라우팅
+D) NAT GW 추가
 
-**정답: B**
+**정답: A**
 해설: Gateway Endpoint는 무료이고 데이터가 AWS 내부망으로 흘러 NAT 데이터 전송비도 절감. S3·DynamoDB 한정. NAT 데이터 처리 요금은 약 $0.045/GB이므로 한 달 수십 TB면 수천 달러가 NAT를 통과하는 S3 트래픽에서만 발생한다. Gateway Endpoint 전환은 라우팅 테이블에 prefix list 한 줄을 추가하는 것만으로 끝나 비용 대비 효과가 압도적이다. C(DX)는 온프레미스 연결용이라 무관.
 
 ---
 
 **문제 4.** 회사가 50개 AWS 계정의 VPC를 모두 연결하려 한다. 가장 적합한 솔루션은?
 
-A) 풀 메시 Peering (1225개)
+A) Direct Connect 50개
 
 B) AWS RAM + Transit Gateway 공유
 
 C) NAT Gateway 50개
 
-D) Direct Connect 50개
+D) 풀 메시 Peering (1225개)
 
 **정답: B**
 해설: TGW를 한 계정(보통 Networking 계정)에서 만들고 RAM으로 다른 계정에 공유. 모든 계정이 같은 TGW에 attach. 50개 VPC의 풀메시는 50×49/2 = 1225개 Peering이 되어 관리 불가능하고 non-transitive라 라우팅도 안 된다. TGW는 hub-and-spoke로 attachment 수만큼만(O(n)) 연결하면 된다. 더 큰 조직(다중 리전)은 Cloud WAN을 검토한다.
@@ -236,28 +236,28 @@ D) Direct Connect 50개
 
 **문제 5.** Custom NACL을 만들었는데 inbound 80은 허용했는데 외부 응답이 안 온다. 원인은?
 
-A) SG가 거부
+A) IGW가 없음
 
-B) NACL stateless라 outbound ephemeral port range 미허용
+B) SG가 거부
 
-C) IGW가 없음
+C) Public IP 미부여
 
-D) Public IP 미부여
+D) NACL stateless라 outbound ephemeral port range 미허용
 
-**정답: B**
+**정답: D**
 해설: NACL stateless. 요청은 80으로 들어왔지만 응답은 클라이언트의 ephemeral port(1024-65535)를 목적지로 *outbound*로 나가야 한다. NACL은 connection 상태를 기억하지 못하므로 이 outbound 룰을 명시해야 한다. SG였으면 conntrack이 응답을 자동 허용. NACL의 운영 부담이 큰 가장 결정적 이유이고, 그래서 실무는 NACL을 광역 Deny(차단 IP 대역)에만 쓰고 세밀한 제어는 SG에 맡긴다.
 
 ---
 
 **문제 6.** 두 회사 합병 후 두 VPC 모두 10.0.0.0/16이다. 가장 현실적 접근은?
 
-A) 그냥 Peering
+A) NAT GW로 IP 충돌 해결
 
 B) 한 쪽 VPC를 새 CIDR로 마이그레이션
 
 C) TGW만 추가
 
-D) NAT GW로 IP 충돌 해결
+D) 그냥 Peering
 
 **정답: B**
 해설: 겹치는 CIDR는 Peering·TGW 모두 라우팅 불가 — 패킷의 목적지 IP가 양쪽에 동시에 존재해 라우터가 어디로 보낼지 결정할 수 없다. 한 쪽 마이그레이션 외 근본 해결책이 없다. 사후 IPAM으로 회사 차원 IP 거버넌스 도입. 임시 우회로 PrivateLink로 일부 서비스만 단방향 노출하는 패턴도 있지만 본질적 해결은 마이그레이션. 2018년 실제 인수합병 사고에서 6개월이 걸렸다.
@@ -266,15 +266,15 @@ D) NAT GW로 IP 충돌 해결
 
 **문제 7.** 한 EC2에 SG 5개를 붙였다. SG A는 22 허용, SG B는 22 거부 룰이 있다(불가하지만 가정). 어떻게 평가될까?
 
-A) 거부 우선
+A) Alphabetical 순서
 
 B) 처음 매칭
 
-C) SG는 Deny 룰 자체가 불가능, 모두 Allow 룰 합집합
+C) 거부 우선
 
-D) Alphabetical 순서
+D) SG는 Deny 룰 자체가 불가능, 모두 Allow 룰 합집합
 
-**정답: C**
+**정답: D**
 해설: SG는 Allow only. Deny 룰이 문법적으로 안 만들어진다. ENI에 붙은 모든 SG의 룰 합집합(union)으로 평가된다. 명시 거부는 NACL(Deny 룰)이 담당. 이 *Allow 누적* 모델이 *명시 Deny 우선* 모델(IAM, NACL)과 결정적으로 다른 점이다. 그래서 "특정 IP만 차단"은 SG로 불가능하고 NACL Deny나 WAF로 해야 한다.
 
 ---
@@ -283,43 +283,43 @@ D) Alphabetical 순서
 
 A) VPC Peering
 
-B) Snowflake가 publish한 PrivateLink Interface Endpoint 사용
+B) NAT GW
 
-C) Direct Connect
+C) Snowflake가 publish한 PrivateLink Interface Endpoint 사용
 
-D) NAT GW
+D) Direct Connect
 
-**정답: B**
+**정답: C**
 해설: SaaS와의 PrivateLink는 외부 ISV가 endpoint service(NLB 기반)를 publish하고, 소비자 VPC에 Interface Endpoint(ENI + 사설 IP)가 생성된다. 트래픽이 인터넷·IGW를 전혀 거치지 않고 AWS 백본만 탄다. Snowflake, Databricks, MongoDB Atlas, Datadog 등 주요 SaaS가 지원. A(Peering)는 상대 VPC CIDR를 알아야 하고 SaaS가 멀티테넌트라 부적합. 이 패턴이 "AWS 안에서 인터넷 안 거치고 SaaS와 통신"의 산업 표준.
 
 ---
 
 **문제 9.** Flow Logs로 SQL injection 페이로드까지 보고 싶다. 가장 적합한 솔루션은?
 
-A) Flow Logs version 5로 업그레이드
+A) VPC Traffic Mirroring + IDS
 
-B) VPC Traffic Mirroring + IDS
+B) Flow Logs version 5로 업그레이드
 
 C) CloudTrail
 
 D) GuardDuty
 
-**정답: B**
+**정답: A**
 해설: Flow Logs는 5-tuple 헤더 메타데이터(src/dst/port/protocol/action/bytes)만 기록하고 *페이로드는 절대 담지 않는다*. SQL injection 같은 L7 페이로드를 보려면 Traffic Mirroring으로 ENI 트래픽 전체를 복제해 Suricata·Zeek 같은 IDS로 deep packet inspection. 이게 *VPC IDS* 표준 패턴. 더 매니지드한 옵션은 AWS Network Firewall(Suricata 룰 내장). C(CloudTrail)는 API 호출 감사라 무관, D(GuardDuty)는 위협 탐지지만 페이로드 캡처는 아니다.
 
 ---
 
 **문제 10.** 같은 리전 두 AZ 사이의 데이터 전송에는 비용이 부과될까?
 
-A) 무료
+A) GB당 양방향 과금
 
-B) GB당 양방향 과금
+B) 무료
 
-C) 한 방향만 과금
+C) Peering 사용 시만 과금
 
-D) Peering 사용 시만 과금
+D) 한 방향만 과금
 
-**정답: B**
+**정답: A**
 해설: cross-AZ 데이터 전송은 양방향 모두 GB당 과금($0.01/GB 각 방향). 비용 최적화의 핵심 함정이고 Multi-AZ HA의 숨은 비용이다. EC2 인스턴스 간 통신·NLB cross-zone load balancing·Kafka 브로커 간 복제 등이 영향을 받는다(ALB cross-zone 트래픽 등 일부는 고객 과금에서 제외된다). *Single-AZ로 모든 워크로드를 묶으면 cross-AZ 비용은 0이지만 가용성도 0*이라는 trade-off가 본질. Week 10 비용 최적화에서 자세히 다룬다.
 
 ---
@@ -328,14 +328,14 @@ D) Peering 사용 시만 과금
 
 A) IGW 추가
 
-B) NAT Gateway 추가
+B) ssm, ssmmessages, ec2messages 3개 Interface Endpoint 생성
 
-C) ssm, ssmmessages, ec2messages 3개 Interface Endpoint 생성
+C) NAT Gateway 추가
 
 D) Bastion 추가
 
-**정답: C**
-해설: Session Manager의 핵심 의존성. SSM Agent가 세 endpoint에 outbound HTTPS(443)로 닿아야 한다 — `ssm`(API), `ssmmessages`(세션 데이터 채널), `ec2messages`(구버전 에이전트의 명령 수신 경로. SSM Agent 3.3.40.0 이후에는 ssmmessages를 우선 사용). 인터넷 없는 환경에서는 PrivateLink Interface Endpoint 3개로 이 endpoint들을 VPC 내부 사설 IP에 노출하는 것이 문서의 기본 구성이다. 정부·금융·PCI 시나리오에서 자주 등장하는 표준 패턴. B(NAT)를 쓰면 동작은 하지만 "인터넷 경유 금지" 제약을 위반한다.
+**정답: B**
+해설: Session Manager의 핵심 의존성. SSM Agent가 세 endpoint에 outbound HTTPS(443)로 닿아야 한다 — `ssm`(API), `ssmmessages`(세션 데이터 채널), `ec2messages`(구버전 에이전트의 명령 수신 경로. SSM Agent 3.3.40.0 이후에는 ssmmessages를 우선 사용). 인터넷 없는 환경에서는 PrivateLink Interface Endpoint 3개로 이 endpoint들을 VPC 내부 사설 IP에 노출하는 것이 문서의 기본 구성이다. 정부·금융·PCI 시나리오에서 자주 등장하는 표준 패턴. C(NAT)를 쓰면 동작은 하지만 "인터넷 경유 금지" 제약을 위반한다.
 
 ---
 

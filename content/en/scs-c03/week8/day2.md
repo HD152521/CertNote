@@ -479,8 +479,8 @@ And above all this sits one more judgment. **The goal of posture management is n
 
 A) Amazon Macie  
 B) AWS Config  
-C) Amazon Inspector  
-D) AWS Shield Advanced  
+C) AWS Shield Advanced  
+D) Amazon Inspector  
 
 **Answer: B**  
 Explanation: Security Hub standards controls internally evaluate resource settings with AWS Config rules, so Config must be enabled. Macie is sensitive data discovery, Inspector is vulnerability scanning, and Shield is DDoS protection, so none of them is a prerequisite for standards control evaluation.
@@ -489,21 +489,21 @@ Explanation: Security Hub standards controls internally evaluate resource settin
 
 **Question 2.** Which normalized format does Security Hub use to handle the different result formats of GuardDuty, Inspector, and Macie in a single scheme?
 
-A) CloudTrail event schema  
-B) ASFF(AWS Security Finding Format)  
+A) ASFF(AWS Security Finding Format)  
+B) Keep only the original OCSF format as-is  
 C) VPC Flow Logs format  
-D) Keep only the original OCSF format as-is  
+D) CloudTrail event schema  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Security Hub normalizes the results from all integrated sources into a single JSON schema called ASFF, so they can be searched and routed using the same fields (Severity.Normalized, Workflow.Status, etc.) regardless of origin. The CloudTrail/VPC Flow formats are different data, and OCSF is the format of Security Lake.
 
 ---
 
 **Question 3.** After reviewing a particular finding, an operator wants to "intentionally ignore it but keep the record and exclude it from the security score and notifications." What value should be set in ASFF?
 
-A) Set RecordState to ARCHIVED  
+A) Set Severity.Normalized to 0  
 B) Set Workflow.Status to SUPPRESSED  
-C) Set Severity.Normalized to 0  
+C) Set RecordState to ARCHIVED  
 D) Set Compliance.Status to PASSED  
 
 **Answer: B**  
@@ -513,24 +513,24 @@ Explanation: Setting Workflow.Status to SUPPRESSED indicates the operator intent
 
 **Question 4.** You want to apply Security Hub standards consistently across hundreds of member accounts and multiple Regions and view all findings in a single pane. What is the most appropriate approach?
 
-A) Manually configure Security Hub individually in each account and Region  
-B) Designate a delegated administrator in Organizations, deploy standards with Central Configuration, and aggregate into one Region with Cross-Region Aggregation  
-C) Configure only SNS to forward all findings by email  
-D) Simply turning on GuardDuty integrates everything automatically  
+A) Configure only SNS to forward all findings by email  
+B) Manually configure Security Hub individually in each account and Region  
+C) Simply turning on GuardDuty integrates everything automatically  
+D) Designate a delegated administrator in Organizations, deploy standards with Central Configuration, and aggregate into one Region with Cross-Region Aggregation  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The answer for consistent multi-account, multi-Region operation is an Organizations delegated administrator + Central Configuration (bulk deployment of standards/controls) + Cross-Region Aggregation (a single aggregation Region). Per-account manual setup does not scale, SNS alone cannot enforce standards or aggregate, and GuardDuty is only a detector and does not replace standards checks or aggregation.
 
 ---
 
 **Question 5.** When a CRITICAL finding arrives in Security Hub, you want to automatically perform actual remediation (for example, revoking an exposed security group rule). What is the standard architecture?
 
-A) Directly modify the security group with a Security Hub Automation Rule  
-B) Because findings are automatically published to EventBridge, match the pattern with an EventBridge rule and remediate with SSM Automation/Lambda  
-C) A Config rule remediates automatically  
+A) A Config rule remediates automatically  
+B) Directly modify the security group with a Security Hub Automation Rule  
+C) Because findings are automatically published to EventBridge, match the pattern with an EventBridge rule and remediate with SSM Automation/Lambda  
 D) Macie remediates  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: All Security Hub findings are automatically published to EventBridge, so the standard pattern (which AWS's ASR solution also follows) is to catch the CRITICAL pattern with an EventBridge rule and run actual remediation with an SSM Automation document or Lambda. Automation Rules only update or suppress finding fields and cannot directly change external resources, Config automatic remediation is at the Config rule level, and Macie is a data discovery tool.
 
 ---

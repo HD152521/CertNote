@@ -97,7 +97,7 @@ Once you understand these six stages, API Gateway troubleshooting becomes easy.
 - A 401/403 → check the auth layer in [2]
 - A 400 → request validation failure in [2] (parameter / model)
 - 502 Bad Gateway → backend error in [4] (Lambda error or format problem)
-- 504 Timeout → backend timeout in [4] (API Gateway integration timeout exceeded: 29 seconds by default for REST APIs; Lambda's own limit is up to 15 minutes)
+- 504 Timeout → backend timeout in [4] (API Gateway integration timeout exceeded: 29 seconds by default for REST APIs; Lambda's own limit is up to 30 minutes)
 
 ## The Three Endpoint Types and How to Choose
 
@@ -291,24 +291,24 @@ In the next article, we dig into the heart of API Gateway integrations: Lambda P
 
 **Question 1.** You created a stage on an API Gateway REST API, but your changes are not reflected to clients. What is the cause?
 
-A) You need to clear the cache  
-B) You need to redeploy the Lambda function  
+A) You need to redeploy the Lambda function  
+B) You need to clear the cache  
 C) After changing the API, you must create a new Deployment and attach it to the stage  
 D) You need to invalidate the CloudFront cache  
 
 **Answer: C**  
-Explanation: After changing an API definition in API Gateway (resources, methods, integrations, authorizers, etc.), you must create a Deployment and attach it to the stage for the change to apply. Even if you hit "Save" in the console, the existing API is served if you don't deploy. A is not a cache problem. B is not a situation that requires redeploying Lambda. D — the CloudFront cache is a separate setting and is not the cause here.
+Explanation: After changing an API definition in API Gateway (resources, methods, integrations, authorizers, etc.), you must create a Deployment and attach it to the stage for the change to apply. Even if you hit "Save" in the console, the existing API is served if you don't deploy. B is not a cache problem. A is not a situation that requires redeploying Lambda. D — the CloudFront cache is a separate setting and is not the cause here.
 
 ---
 
 **Question 2.** When setting up a custom domain on an Edge-Optimized API Gateway, where must the ACM certificate be issued?
 
-A) The region in use (e.g., ap-northeast-2)  
-B) Must be us-east-1  
-C) The same region as Route 53  
-D) It can be issued in any region  
+A) Must be us-east-1  
+B) It can be issued in any region  
+C) The region in use (e.g., ap-northeast-2)  
+D) The same region as Route 53  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: An Edge-Optimized endpoint uses CloudFront, and CloudFront can only reference ACM certificates in us-east-1. Therefore, the ACM certificate needed for an Edge-Optimized custom domain must be issued in us-east-1. A Regional endpoint uses a certificate issued in each region's own ACM. This is a common cause of the "domain doesn't work" scenario on the DVA exam.
 
 ---
@@ -327,12 +327,12 @@ Explanation: An API key identifies a client (partner), and a usage plan sets req
 
 **Question 4.** Which API type lets you integrate WAF (Web Application Firewall) directly with API Gateway?
 
-A) HTTP API only  
-B) WebSocket API only  
-C) REST API (Edge-Optimized or Regional)  
-D) All API types support WAF  
+A) REST API (Edge-Optimized or Regional)  
+B) HTTP API only  
+C) All API types support WAF  
+D) WebSocket API only  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: AWS WAF can be connected directly to an API Gateway REST API (both Edge-Optimized and Regional). HTTP API does not support WAF directly; to apply WAF, you must place CloudFront in front and attach WAF to CloudFront. WebSocket API also does not support direct WAF integration.
 
 ---
@@ -351,22 +351,22 @@ Explanation: Stage variables are used in API Gateway to dynamically reference in
 
 **Question 6.** A team is evaluating migrating from REST API to HTTP API. Which functional requirement makes migration impossible?
 
-A) Lambda proxy integration  
-B) IAM authentication (SigV4)  
-C) CloudWatch metrics monitoring  
-D) Response caching and usage plans  
+A) Response caching and usage plans  
+B) CloudWatch metrics monitoring  
+C) Lambda proxy integration  
+D) IAM authentication (SigV4)  
 
-**Answer: D**  
-Explanation: Response caching and usage plans are not supported on HTTP API. HTTP API is cheaper and faster, but if you need these two features you must stay on REST API. A — HTTP API also supports Lambda proxy integration. B — HTTP API also supports IAM authentication. C — HTTP API also supports CloudWatch metrics (though it has fewer detailed metric types).
+**Answer: A**  
+Explanation: Response caching and usage plans are not supported on HTTP API. HTTP API is cheaper and faster, but if you need these two features you must stay on REST API. C — HTTP API also supports Lambda proxy integration. D — HTTP API also supports IAM authentication. B — HTTP API also supports CloudWatch metrics (though it has fewer detailed metric types).
 
 ---
 
 **Question 7.** Among API Gateway REST API endpoint types, which is accessible only from inside a VPC?
 
-A) Edge-Optimized  
-B) Regional  
-C) Private  
-D) Internal  
+A) Regional  
+B) Edge-Optimized  
+C) Internal  
+D) Private  
 
-**Answer: C**  
-Explanation: A Private endpoint is accessible only through an Interface Endpoint (PrivateLink) inside a VPC and can never be reached from the internet. It is suitable for internal microservice APIs, data pipeline APIs, and internal company tool APIs. You can control access from a specific VPC or VPC Endpoint more granularly with a resource policy. D is not a real endpoint type.
+**Answer: D**  
+Explanation: A Private endpoint is accessible only through an Interface Endpoint (PrivateLink) inside a VPC and can never be reached from the internet. It is suitable for internal microservice APIs, data pipeline APIs, and internal company tool APIs. You can control access from a specific VPC or VPC Endpoint more granularly with a resource policy. C is not a real endpoint type.

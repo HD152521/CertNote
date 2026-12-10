@@ -113,75 +113,75 @@ D) Build a Custom Lens yourself and write all the questions from scratch
 
 **Question 2.** A fintech performs a WA Review every quarter and wants to freeze the risk state at each review point and share the improvement trend (23 HRIs → 8 → 3) with AWS Support. Which WA Tool feature does it use?
 
-A) Lens
+A) Milestone
 
-B) Milestone
+B) Trusted Advisor
 
-C) Trusted Advisor
+C) Lens
 
 D) Custom Lens
 
-**Answer: B**
-**Explanation:** A Milestone saves the answers and risk state at a specific point in time as an immutable snapshot, enabling comparison along the time axis (the same idea as a Git tag). Comparing two Milestones lets you show the improvement trend quantitatively. A (Lens) extends domain-specific questions and is not point-in-time tracking. C is an automated check tool and has no feature for freezing a trend. D is a feature for adding internal standards as questions. Trap: "trend tracking, point-in-time comparison, reporting" are the direct-answer keywords for Milestone.
+**Answer: A**
+**Explanation:** A Milestone saves the answers and risk state at a specific point in time as an immutable snapshot, enabling comparison along the time axis (the same idea as a Git tag). Comparing two Milestones lets you show the improvement trend quantitatively. C (Lens) extends domain-specific questions and is not point-in-time tracking. B is an automated check tool and has no feature for freezing a trend. D is a feature for adding internal standards as questions. Trap: "trend tracking, point-in-time comparison, reporting" are the direct-answer keywords for Milestone.
 
 ---
 
 **Question 3.** In the WA Tool, how is an HRI (High Risk Issue) derived?
 
-A) An AWS Solutions Architect reviews it manually and assigns it subjectively
+A) It is automatically classified by risk level when the workload does not meet the best practices of each question
 
-B) It is automatically classified by risk level when the workload does not meet the best practices of each question
+B) The customer enters the risk level directly
 
 C) It is determined solely by Trusted Advisor's cost check results
 
-D) The customer enters the risk level directly
+D) An AWS Solutions Architect reviews it manually and assigns it subjectively
 
-**Answer: B**
-**Explanation:** For each question, the WA Tool provides several best-practice choices and **automatically classifies by rules** as HRI (high) or MRI (medium) according to the risk of the items the workload fails to meet. It is derived from the objective criterion of unmet best practices, not from human judgment (A, D). C confuses it with Trusted Advisor; TA is an automated scanning tool, whereas the WA Tool is a question-based assessment. Trap: an HRI is the result of "unmet best practices," not "subjective judgment."
+**Answer: A**
+**Explanation:** For each question, the WA Tool provides several best-practice choices and **automatically classifies by rules** as HRI (high) or MRI (medium) according to the risk of the items the workload fails to meet. It is derived from the objective criterion of unmet best practices, not from human judgment (D, B). C confuses it with Trusted Advisor; TA is an automated scanning tool, whereas the WA Tool is a question-based assessment. Trap: an HRI is the result of "unmet best practices," not "subjective judgment."
 
 ---
 
 **Question 4.** Which of the following is the sixth pillar newly added to the Well-Architected Framework at re:Invent 2021?
 
-A) Operational Excellence
+A) Security
 
-B) Cost Optimization
+B) Sustainability
 
-C) Sustainability
+C) Operational Excellence
 
-D) Security
+D) Cost Optimization
 
-**Answer: C**
-**Explanation:** WA started in 2015 with five pillars (Ops, Security, Reliability, Performance, Cost), and Sustainability was added as the sixth in 2021. This coincides with the period when carbon regulations such as the EU CSRD took full effect. A, B, and D are all pillars included in the original five. Trap: "a recently added pillar" or "carbon and power efficiency" points to Sustainability.
+**Answer: B**
+**Explanation:** WA started in 2015 with five pillars (Ops, Security, Reliability, Performance, Cost), and Sustainability was added as the sixth in 2021. This coincides with the period when carbon regulations such as the EU CSRD took full effect. C, D, and A are all pillars included in the original five. Trap: "a recently added pillar" or "carbon and power efficiency" points to Sustainability.
 
 ---
 
 **Question 5.** A company wants to include **internal security standards** that are not in the AWS default best practices, such as "all databases are encrypted with a company-dedicated KMS key" and "all external ALBs must have WAF," in its WA Tool assessment. What is the most appropriate method?
 
-A) Apply the Serverless Lens
+A) Define a Custom Lens and register the internal standards as questions
 
-B) Define a Custom Lens and register the internal standards as questions
+B) Apply the Serverless Lens
 
-C) Create a Trusted Advisor custom check
+C) Record Milestones more often
 
-D) Record Milestones more often
+D) Create a Trusted Advisor custom check
 
-**Answer: B**
-**Explanation:** A Custom Lens is a feature that lets a company define its own standards in JSON and register them as WA Tool assessment items, and it surfaces violations of internal rules that the AWS default Lens does not cover as HRIs. If the Custom Lens is standardized across a multi-account environment, all teams are assessed against the same criteria. A is only specific to the serverless domain and unrelated to internal standards. C (Trusted Advisor) has no custom six-pillar assessment capability. D is merely the frequency of point-in-time records. Trap: "checking the AWS defaults and internal rules at the same time" is the direct-answer signal for Custom Lens.
+**Answer: A**
+**Explanation:** A Custom Lens is a feature that lets a company define its own standards in JSON and register them as WA Tool assessment items, and it surfaces violations of internal rules that the AWS default Lens does not cover as HRIs. If the Custom Lens is standardized across a multi-account environment, all teams are assessed against the same criteria. B is only specific to the serverless domain and unrelated to internal standards. D (Trusted Advisor) has no custom six-pillar assessment capability. C is merely the frequency of point-in-time records. Trap: "checking the AWS defaults and internal rules at the same time" is the direct-answer signal for Custom Lens.
 
 ---
 
 **Question 6.** What is the most accurate description of the relationship between Trusted Advisor and the WA Tool?
 
-A) They are the same tool with different names
+A) Only Trusted Advisor supports multiple accounts
 
-B) Trusted Advisor automatically scans cost, performance, security, fault tolerance, service limits, and operational excellence, whereas the WA Tool is a structured qualitative assessment based on six-pillar questions
+B) They are the same tool with different names
 
 C) The WA Tool completely replaces Trusted Advisor
 
-D) Only Trusted Advisor supports multiple accounts
+D) Trusted Advisor automatically scans cost, performance, security, fault tolerance, service limits, and operational excellence, whereas the WA Tool is a structured qualitative assessment based on six-pillar questions
 
-**Answer: B**
-**Explanation:** Trusted Advisor is a scanner that automatically checks six categories, while the WA Tool is a tool that assesses a workload against the six pillars in a structured way using broad questions. The two are complementary, and the latest WA Tool automatically pulls in TA results for some questions to prefill the answers (A and C are wrong). D has nothing to do with the facts. Trap: it splits into "automatic scan = Trusted Advisor" and "question-based structured assessment = WA Tool."
+**Answer: D**
+**Explanation:** Trusted Advisor is a scanner that automatically checks six categories, while the WA Tool is a tool that assesses a workload against the six pillars in a structured way using broad questions. The two are complementary, and the latest WA Tool automatically pulls in TA results for some questions to prefill the answers (B and C are wrong). A has nothing to do with the facts. Trap: it splits into "automatic scan = Trusted Advisor" and "question-based structured assessment = WA Tool."
 
 ---

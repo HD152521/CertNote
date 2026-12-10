@@ -269,13 +269,13 @@ Direct Connect는 AWS와 온프레미스를 연결하는 가장 강력하고 안
 
 **문제 1.** 글로벌 은행이 온프레미스 코어 뱅킹 시스템을 단일 DX 회선으로 AWS에 연결했다. 3개 리전(us-east-1, eu-west-1, ap-northeast-1)에 걸쳐 총 150개 VPC를 운영한다. 이 모든 VPC에 온프레미스에서 사설 IP로 접근하려면?
 
-A) Private VIF 150개 생성
-B) Private VIF 3개(리전당 1개) + VGW 연결
-C) Transit VIF 1개 + DX Gateway + 리전별 TGW
-D) Public VIF 1개 + VPN 터널 150개
+A) Public VIF 1개 + VPN 터널 150개
+B) Transit VIF 1개 + DX Gateway + 리전별 TGW
+C) Private VIF 3개(리전당 1개) + VGW 연결
+D) Private VIF 150개 생성
 
-**정답: C**
-해설: Private VIF는 단일 VGW(단일 VPC)에만 연결 가능하므로 150개는 불가능하다(A, B 오답). Public VIF는 AWS 공개 서비스 접근용이지 VPC 사설 IP 접근 목적이 아니다(D 오답). Transit VIF + DXGW + TGW 구조가 단일 DX 회선으로 멀티 리전·멀티 VPC에 접근하는 표준 아키텍처다. DXGW는 글로벌 서비스로 여러 리전의 TGW를 동시에 연결할 수 있다.
+**정답: B**
+해설: Private VIF는 단일 VGW(단일 VPC)에만 연결 가능하므로 150개는 불가능하다(D, C 오답). Public VIF는 AWS 공개 서비스 접근용이지 VPC 사설 IP 접근 목적이 아니다(A 오답). Transit VIF + DXGW + TGW 구조가 단일 DX 회선으로 멀티 리전·멀티 VPC에 접근하는 표준 아키텍처다. DXGW는 글로벌 서비스로 여러 리전의 TGW를 동시에 연결할 수 있다.
 
 ---
 
@@ -293,58 +293,58 @@ D) 단일 DX Location 1개 회선 + Site-to-Site VPN 백업
 
 **문제 3.** DX 회선과 Site-to-Site VPN을 동시에 운영하며 평상시 DX를 우선 사용해야 한다. DX가 다운되면 VPN으로 자동 전환되어야 한다. 온프레미스에서 AWS로 향하는 트래픽(아웃바운드)의 경로 우선순위를 제어하는 방법은?
 
-A) AWS 콘솔에서 DX를 "Primary"로 설정
-B) 온프레미스 BGP에서 DX 경로에 높은 Local Preference 설정, VPN 경로에 낮은 Local Preference 설정
+A) DX에 BFD를 활성화하면 자동으로 우선순위가 설정됨
+B) AWS 콘솔에서 DX를 "Primary"로 설정
 C) VPN 측 라우트 테이블에 더 구체적인 CIDR 추가
-D) DX에 BFD를 활성화하면 자동으로 우선순위가 설정됨
+D) 온프레미스 BGP에서 DX 경로에 높은 Local Preference 설정, VPN 경로에 낮은 Local Preference 설정
 
-**정답: B**
-해설: 온프레미스 → AWS 방향 트래픽의 경로 선택은 온프레미스 BGP 정책에서 제어한다. Local Preference는 iBGP 속성으로 높을수록 선호된다. DX 경로에 Local Pref 200, VPN 경로에 Local Pref 100을 설정하면 평상시 DX가 선택된다. DX 장애 시 DX 경로가 BGP 테이블에서 사라지고 VPN 경로가 자동으로 활성화된다. AWS 콘솔에 "Primary" 설정 옵션은 없다(A 오답). 더 구체적인 CIDR은 반대 방향(AWS → 온프레미스) 또는 특정 서브넷 제어에 쓰인다(C 오답). BFD는 장애 감지 속도를 높이지만 우선순위를 설정하지 않는다(D 오답).
+**정답: D**
+해설: 온프레미스 → AWS 방향 트래픽의 경로 선택은 온프레미스 BGP 정책에서 제어한다. Local Preference는 iBGP 속성으로 높을수록 선호된다. DX 경로에 Local Pref 200, VPN 경로에 Local Pref 100을 설정하면 평상시 DX가 선택된다. DX 장애 시 DX 경로가 BGP 테이블에서 사라지고 VPN 경로가 자동으로 활성화된다. AWS 콘솔에 "Primary" 설정 옵션은 없다(B 오답). 더 구체적인 CIDR은 반대 방향(AWS → 온프레미스) 또는 특정 서브넷 제어에 쓰인다(C 오답). BFD는 장애 감지 속도를 높이지만 우선순위를 설정하지 않는다(A 오답).
 
 ---
 
 **문제 4.** 금융 규제기관이 DX 회선에서 "L2 계층에서의 암호화"를 요구한다. 적합한 AWS 솔루션은?
 
-A) IPsec VPN over DX (TLS 기반)
-B) DX MACsec (IEEE 802.1AE)
+A) DX MACsec (IEEE 802.1AE)
+B) AWS PrivateLink로 전환
 C) TLS 1.3으로 애플리케이션 레이어 암호화
-D) AWS PrivateLink로 전환
+D) IPsec VPN over DX (TLS 기반)
 
-**정답: B**
-해설: MACsec(IEEE 802.1AE)이 L2(이더넷 프레임) 수준의 암호화를 제공한다. 10Gbps와 100Gbps Dedicated Connection에서 지원된다. IPsec VPN over DX(A)는 L3 암호화로 L2가 아니며, DX 위에 터널을 올리는 구성이다. TLS는 L4-L7 암호화다(C 오답). PrivateLink는 서비스 엔드포인트 노출 방식이지 DX 암호화와 무관하다(D 오답). MACsec은 1Gbps 회선이나 Hosted Connection에서는 미지원이므로, 해당 조건이면 IPsec VPN over DX를 고려해야 한다.
+**정답: A**
+해설: MACsec(IEEE 802.1AE)이 L2(이더넷 프레임) 수준의 암호화를 제공한다. 10Gbps와 100Gbps Dedicated Connection에서 지원된다. IPsec VPN over DX(D)는 L3 암호화로 L2가 아니며, DX 위에 터널을 올리는 구성이다. TLS는 L4-L7 암호화다(C 오답). PrivateLink는 서비스 엔드포인트 노출 방식이지 DX 암호화와 무관하다(B 오답). MACsec은 1Gbps 회선이나 Hosted Connection에서는 미지원이므로, 해당 조건이면 IPsec VPN over DX를 고려해야 한다.
 
 ---
 
 **문제 5.** DX 연결에서 장애 발생 후 BGP 페일오버까지 시간을 180초에서 1초 미만으로 단축하려면?
 
-A) BGP keepalive 타이머를 1초로 조정
-B) BFD(Bidirectional Forwarding Detection) 활성화
-C) LAG로 2개 포트 묶기
-D) TGW ECMP 활성화
+A) TGW ECMP 활성화
+B) BGP keepalive 타이머를 1초로 조정
+C) BFD(Bidirectional Forwarding Detection) 활성화
+D) LAG로 2개 포트 묶기
 
-**정답: B**
-해설: BFD(RFC 5880)는 BGP와 독립적으로 100~300ms 간격으로 hello를 교환하고, 3회 연속 실패 시 300ms 이내에 링크 다운을 선언하고 BGP에 통보한다. BGP keepalive를 1초로 낮추면(A) 페일오버가 빨라지지만 여전히 3~5초 수준이고, 과도한 BGP 메시지로 라우터 부하가 증가할 수 있다. LAG(C)는 포트 이중화이지 페일오버 속도와 직접 관련이 없다. TGW ECMP(D)는 부하 분산 기능으로 페일오버 속도와 무관하다.
+**정답: C**
+해설: BFD(RFC 5880)는 BGP와 독립적으로 100~300ms 간격으로 hello를 교환하고, 3회 연속 실패 시 300ms 이내에 링크 다운을 선언하고 BGP에 통보한다. BGP keepalive를 1초로 낮추면(B) 페일오버가 빨라지지만 여전히 3~5초 수준이고, 과도한 BGP 메시지로 라우터 부하가 증가할 수 있다. LAG(D)는 포트 이중화이지 페일오버 속도와 직접 관련이 없다. TGW ECMP(A)는 부하 분산 기능으로 페일오버 속도와 무관하다.
 
 ---
 
 **문제 6.** 두 온프레미스 데이터센터(도쿄, 서울)가 각자 AWS DX 연결을 가지고 있다. 두 데이터센터 간 직접 통신에 AWS DX 백본을 활용하려면 어떤 기능을 사용하는가?
 
-A) TGW Inter-Region Peering
-B) DX SiteLink
-C) VPN Mesh between DCs
-D) AWS Cloud WAN
+A) AWS Cloud WAN
+B) TGW Inter-Region Peering
+C) DX SiteLink
+D) VPN Mesh between DCs
 
-**정답: B**
-해설: SiteLink는 두 DX Location 간 AWS DX 백본을 통한 온프레미스 ↔ 온프레미스 직접 통신을 제공한다. 트래픽이 AWS VPC를 통과하지 않고 DX 인프라 레벨에서 직접 라우팅된다. TGW Inter-Region Peering(A)은 AWS VPC 간 연결이지 온프레미스 간 직접 연결이 아니다. VPN Mesh(C)는 인터넷을 통하므로 지연과 대역폭이 DX 백본보다 불안정하다. Cloud WAN(D)은 글로벌 네트워크 관리 서비스로 VPC와 온프레미스를 통합 관리하지만, 두 온프레미스 간 DX 백본 직접 연결은 SiteLink가 담당한다.
+**정답: C**
+해설: SiteLink는 두 DX Location 간 AWS DX 백본을 통한 온프레미스 ↔ 온프레미스 직접 통신을 제공한다. 트래픽이 AWS VPC를 통과하지 않고 DX 인프라 레벨에서 직접 라우팅된다. TGW Inter-Region Peering(B)은 AWS VPC 간 연결이지 온프레미스 간 직접 연결이 아니다. VPN Mesh(D)는 인터넷을 통하므로 지연과 대역폭이 DX 백본보다 불안정하다. Cloud WAN(A)은 글로벌 네트워크 관리 서비스로 VPC와 온프레미스를 통합 관리하지만, 두 온프레미스 간 DX 백본 직접 연결은 SiteLink가 담당한다.
 
 ---
 
 **문제 7.** 기업이 DX 10Gbps 회선 하나로 100TB의 대용량 ML 학습 데이터를 온프레미스에서 S3로 전송한다. 전송 효율을 최대화하려면?
 
-A) Public VIF 구성 + S3 Multipart Upload로 병렬 전송
-B) Snowball Edge로 물리 전송
+A) Snowball Edge로 물리 전송
+B) TGW를 경유해 S3에 접근
 C) Public VIF만으로 충분, 최적화 불필요
-D) TGW를 경유해 S3에 접근
+D) Public VIF 구성 + S3 Multipart Upload로 병렬 전송
 
-**정답: A**
-해설: S3는 Public VIF를 통해 DX로 접근 가능하다(점보 프레임은 Public VIF에서 지원하지 않는다). S3 Multipart Upload는 대용량 파일을 병렬 청크로 나눠 전송해 처리량을 극대화한다. Snowball Edge(B)는 인터넷 연결이 없거나 DX 대역폭이 부족할 때 물리 이동이 더 빠른 경우 사용한다. 10Gbps DX로 100TB를 전송하면 약 22시간이 걸리므로(이론치), Snowball 배송 시간과 비교해 판단해야 한다. TGW 경유(D)는 MTU가 8500으로 제한되고 불필요한 홉을 추가한다.
+**정답: D**
+해설: S3는 Public VIF를 통해 DX로 접근 가능하다(점보 프레임은 Public VIF에서 지원하지 않는다). S3 Multipart Upload는 대용량 파일을 병렬 청크로 나눠 전송해 처리량을 극대화한다. Snowball Edge(A)는 인터넷 연결이 없거나 DX 대역폭이 부족할 때 물리 이동이 더 빠른 경우 사용한다. 10Gbps DX로 100TB를 전송하면 약 22시간이 걸리므로(이론치), Snowball 배송 시간과 비교해 판단해야 한다. TGW 경유(B)는 MTU가 8500으로 제한되고 불필요한 홉을 추가한다.

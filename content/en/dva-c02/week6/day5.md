@@ -202,7 +202,7 @@ Idempotent API request → ClientRequestToken (valid 10 minutes)
 | Item | PITR | On-Demand Backup | TTL |
 |------|------|-----------------|-----|
 | Purpose | Recovering from mistakes | Long-term retention snapshot | Automatic deletion of temporary data |
-| Retention | Up to 35 days (second-level restore) | Indefinite | Asynchronous deletion within 0~48 hours |
+| Retention | Up to 35 days (second-level restore) | Indefinite | Asynchronous deletion, typically within a few days |
 | Cost | Additional charge per GB | Additional charge per GB | Free (consumes no WCU) |
 | Restore target | New table only | New table only | - |
 | Automation | Automatic (once enabled) | Manual or AWS Backup | Automatic |
@@ -232,7 +232,7 @@ BatchGetItem:                100 items, 16MB
 Streams retention:           24 hours (fixed)
 Kinesis for DDB retention:   up to 365 days
 PITR restore window:         35 days
-TTL deletion delay:          0~48 hours
+TTL deletion delay:          typically a few days
 On-demand mode switch:       once per 24 hours
 Partition limits:            3,000 RCU + 1,000 WCU + 10GB
 GSI default max:             20
@@ -246,24 +246,24 @@ Transaction ClientRequestToken: valid 10 minutes
 **Question 1.** You read a 4 KB item 200 times per second with eventual consistency and 100 times per second with strong consistency. What is the total provisioned RCU?
 
 A) 150 RCU
-B) 200 RCU
+B) 300 RCU
 C) 250 RCU
-D) 300 RCU
+D) 200 RCU
 
-**Answer: B**
+**Answer: D**
 Explanation: Eventual consistency = ceil(4/4) × 0.5 × 200 = 1 × 0.5 × 200 = 100 RCU. Strong consistency = ceil(4/4) × 1 × 100 = 1 × 1 × 100 = 100 RCU. Total = 200 RCU. When provisioning both read types at the same time, add them together.
 
 ---
 
 **Question 2.** Which of the following statements about DynamoDB GSIs is incorrect?
 
-A) Unlike an LSI, a GSI can be added or deleted at any time even after table creation
-B) A GSI does not share capacity with the base table and has its own separately provisioned RCU/WCU
-C) A GSI supports Strongly Consistent reads
+A) A GSI does not share capacity with the base table and has its own separately provisioned RCU/WCU
+B) A GSI supports Strongly Consistent reads
+C) Unlike an LSI, a GSI can be added or deleted at any time even after table creation
 D) A GSI's partition key can use a different attribute regardless of the base table's PK
 
-**Answer: C**
-Explanation: A GSI supports only Eventually Consistent reads. It is asynchronously replicated into a partition space completely separate from the base table, so replication lag exists and strong consistency is impossible. The only secondary index that supports Strongly Consistent reads is the LSI (because it is stored in the same partition as the base table). A, B, and D are all correct characteristics of a GSI.
+**Answer: B**
+Explanation: A GSI supports only Eventually Consistent reads. It is asynchronously replicated into a partition space completely separate from the base table, so replication lag exists and strong consistency is impossible. The only secondary index that supports Strongly Consistent reads is the LSI (because it is stored in the same partition as the base table). C, A, and D are all correct characteristics of a GSI.
 
 ---
 
@@ -335,7 +335,7 @@ C) The TTL attribute value must be a number in Unix epoch seconds
 D) Once the TTL expiration time passes, the item is immediately excluded from Query/GetItem results
 
 **Answer: A, C**
-Explanation: A (correct) — To distinguish a TTL deletion from a regular DeleteItem, check the `userIdentity` field of the Stream record. If `type = "Service"` and `principalId = "dynamodb.amazonaws.com"`, it is a TTL deletion. B (incorrect) — TTL deletion does not consume WCUs, so it is cost-efficient. C (correct) — It must be a number in Unix epoch seconds. Milliseconds or ISO date strings are not recognized as TTL. D (incorrect) — There is a delay of 0 to 48 hours after TTL expiration, so expired items can still be returned.
+Explanation: A (correct) — To distinguish a TTL deletion from a regular DeleteItem, check the `userIdentity` field of the Stream record. If `type = "Service"` and `principalId = "dynamodb.amazonaws.com"`, it is a TTL deletion. B (incorrect) — TTL deletion does not consume WCUs, so it is cost-efficient. C (correct) — It must be a number in Unix epoch seconds. Milliseconds or ISO date strings are not recognized as TTL. D (incorrect) — There is typically a delay of a few days after TTL expiration, so expired items can still be returned.
 
 ---
 

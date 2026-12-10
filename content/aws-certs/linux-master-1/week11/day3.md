@@ -214,10 +214,10 @@ firewall-cmd --reload
 
 **문제 1.** iptables의 filter 테이블에서 외부에서 이 시스템으로 들어오는 패킷을 처리하는 체인은?
 
-A) OUTPUT
+A) PREROUTING
 B) FORWARD
 C) INPUT
-D) PREROUTING
+D) OUTPUT
 
 **정답: C**
 
@@ -253,12 +253,12 @@ D) iptables -A FORWARD -p tcp --dport 22 -j REJECT
 
 **문제 4.** iptables에서 규칙을 체인의 맨 앞에 삽입하는 옵션과 맨 끝에 추가하는 옵션을 옳게 짝지은 것은?
 
-A) 삽입 -A, 추가 -I
-B) 삽입 -I, 추가 -A
+A) 삽입 -I, 추가 -A
+B) 삽입 -A, 추가 -I
 C) 삽입 -D, 추가 -R
 D) 삽입 -F, 추가 -P
 
-**정답: B**
+**정답: A**
 
 해설: `-I`(Insert)는 체인의 맨 앞(또는 지정 위치)에 규칙을 삽입하고, `-A`(Append)는 맨 끝에 추가한다. 위→아래 매칭 순서 때문에 위치가 결과를 바꾼다. `-D`는 삭제, `-R`은 교체, `-F`는 전체 초기화, `-P`는 정책 설정이다.
 
@@ -268,10 +268,10 @@ D) 삽입 -F, 추가 -P
 
 A) --runtime
 B) --temporary
-C) --permanent
-D) --persistent
+C) --persistent
+D) --permanent
 
-**정답: C**
+**정답: D**
 
 해설: `firewall-cmd`의 변경은 기본적으로 런타임(휘발성)이며, `--permanent`를 붙여야 설정 파일에 기록되어 재부팅 후에도 유지된다. 단, `--permanent` 변경은 즉시 반영되지 않으므로 `--reload`로 다시 읽어야 현재 세션에도 적용된다.
 
@@ -279,12 +279,12 @@ D) --persistent
 
 **문제 6.** firewalld의 zone 중 신뢰 수준이 가장 높아 모든 트래픽을 허용하는 것은?
 
-A) drop
-B) block
-C) public
-D) trusted
+A) trusted
+B) drop
+C) block
+D) public
 
-**정답: D**
+**정답: A**
 
 해설: `trusted` zone은 모든 트래픽을 허용하는 가장 개방적인 영역이다. `drop`은 모든 연결을 응답 없이 차단(가장 폐쇄적), `block`은 거부 응답을 보내며 차단, `public`은 기본 zone으로 선택된 서비스만 허용한다.
 
@@ -292,12 +292,12 @@ D) trusted
 
 **문제 7.** iptables 규칙을 재부팅 후에도 유지하려 할 때 RHEL 계열에서 수행해야 하는 작업은?
 
-A) 규칙은 자동으로 영구 저장되므로 별도 작업이 필요 없다
-B) service iptables save 또는 iptables-save로 저장한다
-C) firewall-cmd --reload를 실행한다
-D) exportfs -ra를 실행한다
+A) firewall-cmd --reload를 실행한다
+B) exportfs -ra를 실행한다
+C) 규칙은 자동으로 영구 저장되므로 별도 작업이 필요 없다
+D) service iptables save 또는 iptables-save로 저장한다
 
-**정답: B**
+**정답: D**
 
 해설: iptables 규칙은 메모리에만 존재하므로 저장하지 않으면 재부팅 시 사라진다. RHEL 계열에서는 `service iptables save` 또는 `iptables-save > /etc/sysconfig/iptables`로 영속화한다. `firewall-cmd --reload`는 firewalld용, `exportfs`는 NFS용이다.
 

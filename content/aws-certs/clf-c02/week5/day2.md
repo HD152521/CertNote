@@ -206,22 +206,22 @@ AWS 청구 데이터 ──> S3 버킷에 파일로 적재 ──> 분석 도구
 
 **문제 1.** 지난 몇 달간 어떤 서비스에 비용이 가장 많이 들었는지 그래프로 분석하고, 향후 비용을 예측하려 한다. 가장 적합한 도구는?
 
-A) AWS Budgets  
-B) AWS Cost Explorer  
+A) AWS Cost Explorer  
+B) AWS Budgets  
 C) 비용 할당 태그  
 D) AWS CloudTrail  
 
-**정답: B**  
+**정답: A**  
 해설: Cost Explorer는 과거 비용·사용량을 시각화하고 미래 비용을 예측하는 분석 도구다. Budgets는 예산 초과 알림용이고, 비용 할당 태그는 비용 구분 기준일 뿐 분석·예측 자체를 하지 않으며, CloudTrail은 API 감사 로그라 비용 분석 도구가 아니다.
 
 ---
 
 **문제 2.** 월 예산을 정해두고, 실제 비용이 그 한도의 일정 비율에 도달하면 자동으로 알림을 받아 초과를 예방하려 한다. 가장 적합한 도구는?
 
-A) AWS Cost Explorer  
-B) AWS Cost and Usage Report  
+A) AWS Pricing Calculator  
+B) AWS Cost Explorer  
 C) AWS Budgets  
-D) AWS Pricing Calculator  
+D) AWS Cost and Usage Report  
 
 **정답: C**  
 해설: AWS Budgets는 비용·사용량 예산을 설정하고 임계치 도달·초과 시 알림을 보내 비용 폭탄을 예방한다. Cost Explorer는 사후 분석, CUR은 상세 데이터 내보내기, Pricing Calculator는 사전 비용 견적용이라 임계치 알림 기능이 핵심이 아니다.
@@ -230,24 +230,24 @@ D) AWS Pricing Calculator
 
 **문제 3.** 회계팀이 시간 단위까지 쪼개진 가장 상세한 라인 아이템 청구 데이터를 S3로 내보내 Athena로 맞춤 분석하려 한다. 가장 적합한 것은?
 
-A) AWS Budgets  
-B) AWS Cost and Usage Report(CUR)  
-C) AWS Cost Explorer  
-D) 비용 할당 태그  
+A) 비용 할당 태그  
+B) AWS Cost Explorer  
+C) AWS Budgets  
+D) AWS Cost and Usage Report(CUR)  
 
-**정답: B**  
+**정답: D**  
 해설: CUR은 AWS가 제공하는 가장 상세한 비용·사용량 데이터로, S3로 내보내 Athena·QuickSight와 연계한 맞춤 분석에 적합하다. Cost Explorer는 대시보드 수준 시각화, Budgets는 예산 알림, 태그는 비용 구분 기준이라 원천 데이터 분석 용도와 다르다.
 
 ---
 
 **문제 4.** 여러 팀이 같은 계정을 쓰는데, 각 팀이 발생시킨 비용을 분리해 부서별로 정산하려 한다. 가장 먼저 활용해야 할 기능은?
 
-A) 비용 할당 태그  
-B) 스팟 인스턴스  
-C) AWS Budgets  
-D) 프리 티어  
+A) AWS Budgets  
+B) 프리 티어  
+C) 비용 할당 태그  
+D) 스팟 인스턴스  
 
-**정답: A**  
+**정답: C**  
 해설: 비용 할당 태그를 활성화하면 Team·Project 같은 태그 기준으로 비용을 쪼개 부서별로 배분·정산할 수 있다. Budgets는 예산 알림이고, 스팟·프리 티어는 요금 모델/무료 한도라 비용을 팀별로 구분하는 기능과 무관하다.
 
 ---

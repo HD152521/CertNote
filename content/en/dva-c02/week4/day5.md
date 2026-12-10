@@ -136,13 +136,13 @@ Explanation: Usage Plans are a feature designed to apply throttling (rateLimit/b
 **Question 2.**  
 A company's REST API Lambda function depends on an external payment service. In CloudWatch, `5XXError` is increasing, `Latency` is close to 29 seconds, and `IntegrationLatency` is also close to 29 seconds. What is the most likely cause?
 
-A) The Lambda Authorizer is slow, so time is being spent in the auth stage  
-B) The Lambda function is hitting the API Gateway integration timeout (29 seconds) before responding  
+A) The Lambda function is hitting the API Gateway integration timeout (29 seconds) before responding  
+B) The Lambda Authorizer is slow, so time is being spent in the auth stage  
 C) The client is exceeding limits and 429 throttling is occurring  
 D) A CloudWatch Logs misconfiguration is inflating the recorded Latency/IntegrationLatency metrics above their real values  
 
-**Answer: B**  
-Explanation: `Latency ≈ IntegrationLatency ≈ 29 seconds` indicates that the backend (Lambda) is delaying its response and hitting the API Gateway integration timeout (max 29 seconds), returning a 504 Gateway Timeout. A large `IntegrationLatency` means the backend is the bottleneck. Since there's a dependency on an external payment service, the payment service's response delay is likely blocking the Lambda. Solution: set a separate timeout on the payment service call in Lambda, and adopt an async processing pattern (Lambda → SQS → payment-processing Lambda). Why the others are wrong: C) if it were throttling, 4XXError would increase, not 5XX, and Latency wouldn't pin to 29 seconds / D) a pattern where both metrics consistently converge on 29 seconds is a classic signal of a real backend timeout
+**Answer: A**  
+Explanation: `Latency ≈ IntegrationLatency ≈ 29 seconds` indicates that the backend (Lambda) is delaying its response and hitting the API Gateway integration timeout (max 29 seconds), returning a 504 Gateway Timeout. B large `IntegrationLatency` means the backend is the bottleneck. Since there's a dependency on an external payment service, the payment service's response delay is likely blocking the Lambda. Solution: set a separate timeout on the payment service call in Lambda, and adopt an async processing pattern (Lambda → SQS → payment-processing Lambda). Why the others are wrong: C) if it were throttling, 4XXError would increase, not 5XX, and Latency wouldn't pin to 29 seconds / D) a pattern where both metrics consistently converge on 29 seconds is a classic signal of a real backend timeout
 
 ---
 
@@ -150,12 +150,12 @@ Explanation: `Latency ≈ IntegrationLatency ≈ 29 seconds` indicates that the 
 A dev team implemented a DynamoDB direct integration (VTL) on a REST API. API Gateway calls DynamoDB `GetItem` and returns the response to the client. The client developer complained that the response comes in the format `{"Item": {"name": {"S": "Hong Gildong"}, "age": {"N": "30"}}}`. How do you fix this?
 
 A) Add a Lambda function behind the integration to parse the DynamoDB response and return clean JSON  
-B) Force all attribute types of the DynamoDB table to string (S) to remove the type wrappers from the response  
-C) Write a VTL mapping template in the Integration Response to transform the DynamoDB response into clean JSON  
-D) Migrating the REST API to HTTP API automatically strips the type wrappers in DynamoDB direct integration  
+B) Migrating the REST API to HTTP API automatically strips the type wrappers in DynamoDB direct integration  
+C) Force all attribute types of the DynamoDB table to string (S) to remove the type wrappers from the response  
+D) Write a VTL mapping template in the Integration Response to transform the DynamoDB response into clean JSON  
 
-**Answer: C**  
-Explanation: DynamoDB responds in a format that includes its type system (`"S"`, `"N"`, `"BOOL"`, etc.). In the Integration Response VTL mapping template, you can extract each field with something like `$input.path('$.Item.name.S')` to generate clean JSON. A throws away the advantage of the Lambda-free direct integration. D is wrong: HTTP API has no VTL mapping, and its direct AWS service integrations cover only some services such as EventBridge, SQS, Kinesis, Step Functions and AppConfig, so it cannot call DynamoDB directly. Why the others are wrong: B) DynamoDB always includes a per-item type wrapper, so it can't be removed via table configuration
+**Answer: D**  
+Explanation: DynamoDB responds in a format that includes its type system (`"S"`, `"N"`, `"BOOL"`, etc.). In the Integration Response VTL mapping template, you can extract each field with something like `$input.path('$.Item.name.S')` to generate clean JSON. A throws away the advantage of the Lambda-free direct integration. B is wrong: HTTP API has no VTL mapping, and its direct AWS service integrations cover only some services such as EventBridge, SQS, Kinesis, Step Functions and AppConfig, so it cannot call DynamoDB directly. Why the others are wrong: C) DynamoDB always includes a per-item type wrapper, so it can't be removed via table configuration
 
 ---
 
@@ -164,50 +164,50 @@ A mobile app queries data through an API Gateway REST API. It authenticates with
 
 A) Since caching doesn't automatically include the Cognito token in the cache key, add the Authorization header to the cache key  
 B) API Gateway caching doesn't support per-user separation, so turn off the cache and implement per-user caching inside Lambda yourself  
-C) Switching from the Cognito Authorizer to a Lambda Authorizer automatically separates the cache by principalId  
-D) Switching the REST API to HTTP API applies per-token caching by default  
+C) Switching the REST API to HTTP API applies per-token caching by default  
+D) Switching from the Cognito Authorizer to a Lambda Authorizer automatically separates the cache by principalId  
 
 **Answer: A**  
-Explanation: The default value of an API Gateway cache key is the request path and method. If you don't include the `Authorization` header or user ID in the cache key, the first response of one user is stored in the cache and every subsequent user receives that same cached value. Adding the `Authorization` header to the cache key in the stage settings creates independent cache entries per user. Note, however, that doing so creates as many cache entries as there are unique tokens, so you must consider the cache size. Why the others are wrong: B) adding the header to the cache key achieves separation, so self-implementation is unnecessary / C) the authorizer type and the response cache key are unrelated, so it won't separate automatically / D) HTTP API doesn't support response caching at all, so it can't be a solution
+Explanation: The default value of an API Gateway cache key is the request path and method. If you don't include the `Authorization` header or user ID in the cache key, the first response of one user is stored in the cache and every subsequent user receives that same cached value. Adding the `Authorization` header to the cache key in the stage settings creates independent cache entries per user. Note, however, that doing so creates as many cache entries as there are unique tokens, so you must consider the cache size. Why the others are wrong: B) adding the header to the cache key achieves separation, so self-implementation is unnecessary / D) the authorizer type and the response cache key are unrelated, so it won't separate automatically / C) HTTP API doesn't support response caching at all, so it can't be a solution
 
 ---
 
 **Question 5.**  
 You're building a real-time stock trading alert system. When a trader connects from a web browser, the server must push price changes immediately. The trader has no need to send messages to the server. What is the most suitable architecture?
 
-A) Configure a bidirectional channel with WebSocket API + DynamoDB connection registry + Lambda broadcast  
-B) Have the client poll the REST API every 5 seconds to fetch the latest price  
-C) Lambda Response Streaming + Function URL (SSE pattern)  
-D) Deliver events with SNS + SQS + Lambda + REST API long polling  
+A) Have the client poll the REST API every 5 seconds to fetch the latest price  
+B) Lambda Response Streaming + Function URL (SSE pattern)  
+C) Deliver events with SNS + SQS + Lambda + REST API long polling  
+D) Configure a bidirectional channel with WebSocket API + DynamoDB connection registry + Lambda broadcast  
 
-**Answer: C**  
-Explanation: For server → client one-way streaming, the SSE pattern is simpler and cheaper than WebSocket. With Lambda Response Streaming you can incrementally deliver a response with the `text/event-stream` Content-Type. WebSocket (A) is suitable when bidirectional communication is needed and brings additional complexity such as a DynamoDB connection registry and broadcast logic. For one-way notifications only, C is simpler and cheaper. Why the others are wrong: B) immediacy is poor and a call occurs every time even for empty responses, which is inefficient / D) too many components, overly complex, and unsuitable for real-time push to a browser
+**Answer: B**  
+Explanation: For server → client one-way streaming, the SSE pattern is simpler and cheaper than WebSocket. With Lambda Response Streaming you can incrementally deliver a response with the `text/event-stream` Content-Type. WebSocket (D) is suitable when bidirectional communication is needed and brings additional complexity such as a DynamoDB connection registry and broadcast logic. For one-way notifications only, B is simpler and cheaper. Why the others are wrong: A) immediacy is poor and a call occurs every time even for empty responses, which is inefficient / C) too many components, overly complex, and unsuitable for real-time push to a browser
 
 ---
 
 **Question 6.**  
 A company wants to configure WAF on a REST API to block SQL injection. However, some legitimate requests are also being blocked. The team wants to analyze the pattern of blocked requests and fine-tune the WAF rules. Which WAF setting should they enable?
 
-A) Enable WAF Sampled Requests to view a sample of matched requests in the console  
-B) Raise API Gateway Execution Logs to INFO level to log blocked requests in detail  
-C) Enable X-Ray tracing to analyze per-request-path latency and the blocking point  
-D) Switch the WAF Web ACL to count mode and enable CloudWatch Logs  
+A) Raise API Gateway Execution Logs to INFO level to log blocked requests in detail  
+B) Enable X-Ray tracing to analyze per-request-path latency and the blocking point  
+C) Switch the WAF Web ACL to count mode and enable CloudWatch Logs  
+D) Enable WAF Sampled Requests to view a sample of matched requests in the console  
 
-**Answer: D**  
-Explanation: WAF's count mode doesn't actually block on a rule; it only records matches. This lets you analyze false positives (blocking of legitimate requests) without actual blocking. Configuring WAF logging to Kinesis Firehose or CloudWatch Logs lets you see detailed information about blocked/counted requests (IP, request URI, matched rule, etc.). After the rules stabilize, switching to block mode is the standard approach for WAF rule deployment. Why the others are wrong: A) it shows only some samples and helps analysis, but it doesn't stop blocking, so legitimate requests keep getting blocked / B) execution logs are only the API GW processing history and don't show the cause of a WAF rule match / C) X-Ray is a performance tracing tool and doesn't provide data usable for WAF rule tuning
+**Answer: C**  
+Explanation: WAF's count mode doesn't actually block on a rule; it only records matches. This lets you analyze false positives (blocking of legitimate requests) without actual blocking. Configuring WAF logging to Kinesis Firehose or CloudWatch Logs lets you see detailed information about blocked/counted requests (IP, request URI, matched rule, etc.). After the rules stabilize, switching to block mode is the standard approach for WAF rule deployment. Why the others are wrong: D) it shows only some samples and helps analysis, but it doesn't stop blocking, so legitimate requests keep getting blocked / A) execution logs are only the API GW processing history and don't show the cause of a WAF rule match / B) X-Ray is a performance tracing tool and doesn't provide data usable for WAF rule tuning
 
 ---
 
 **Question 7.**  
 A startup wants to deploy a Next.js backend API to AWS. Each API path is split into a separate Lambda, and the requirements are: (1) low cost, (2) Cognito-based JWT authentication, (3) automatic CORS setup, (4) a custom domain. Which API type is most suitable?
 
-A) REST API (Cognito User Pool Authorizer + manual CORS + us-east-1 ACM custom domain)  
+A) Handle requests by maintaining a persistent connection with the client via WebSocket API  
 B) HTTP API (JWT Authorizer + automatic CORS setup + custom domain)  
-C) Function URL (automatic CORS + IAM auth) to expose each Lambda directly  
-D) Handle requests by maintaining a persistent connection with the client via WebSocket API  
+C) REST API (Cognito User Pool Authorizer + manual CORS + us-east-1 ACM custom domain)  
+D) Function URL (automatic CORS + IAM auth) to expose each Lambda directly  
 
 **Answer: B**  
-Explanation: HTTP API satisfies all four requirements: (1) about 70% cheaper than REST API, (2) native Cognito JWT validation via the JWT Authorizer, (3) automatic CORS setup support, (4) custom domain support. Function URL can only expose a single function, can't route multiple API paths, and has limited custom domain support. Why the others are wrong: A) it meets the requirements but per-call cost is about 3.5x higher and CORS must be configured manually, which is unfavorable for the cost and automation requirements / C) only one URL per function is possible, so it can't provide multi-path routing or a unified custom domain / D) a bidirectional protocol unsuitable for a request-response REST backend, and it doesn't support JWT Authorizer or automatic CORS
+Explanation: HTTP API satisfies all four requirements: (1) about 70% cheaper than REST API, (2) native Cognito JWT validation via the JWT Authorizer, (3) automatic CORS setup support, (4) custom domain support. Function URL can only expose a single function, can't route multiple API paths, and has limited custom domain support. Why the others are wrong: C) it meets the requirements but per-call cost is about 3.5x higher and CORS must be configured manually, which is unfavorable for the cost and automation requirements / D) only one URL per function is possible, so it can't provide multi-path routing or a unified custom domain / A) a bidirectional protocol unsuitable for a request-response REST backend, and it doesn't support JWT Authorizer or automatic CORS
 
 ---
 
@@ -241,12 +241,12 @@ Explanation: Using a GSI (Global Secondary Index) lets you Query with the chat r
 A team uses API Gateway HTTP API with Lambda integration. The existing Lambda code was code that worked on REST API, reading the client IP with `event["requestContext"]["identity"]["sourceIp"]`. After switching to HTTP API, an error occurs in that code. What is the root cause and solution?
 
 A) HTTP API doesn't provide the client IP as an event, so you must keep the REST API  
-B) In HTTP API Payload v2.0, the IP is at `event["requestContext"]["http"]["sourceIp"]`. Modify the code or set payloadFormatVersion to "1.0"  
-C) The Lambda execution role is missing `execute-api`-related permissions, so access to the IP field is being denied  
-D) You must parse the `X-Forwarded-For` header directly instead of sourceIp and extract the first IP  
+B) You must parse the `X-Forwarded-For` header directly instead of sourceIp and extract the first IP  
+C) In HTTP API Payload v2.0, the IP is at `event["requestContext"]["http"]["sourceIp"]`. Modify the code or set payloadFormatVersion to "1.0"  
+D) The Lambda execution role is missing `execute-api`-related permissions, so access to the IP field is being denied  
 
-**Answer: B**  
-Explanation: HTTP API uses Payload Format Version 2.0 by default. In v2.0 the request context structure changed: `requestContext.identity` is gone, and the client IP moved to `requestContext.http.sourceIp`. There are two solutions: specify `payloadFormatVersion: "1.0"` in the Lambda integration settings to receive v1.0 (REST API-compatible) events, or modify the Lambda code to match the v2.0 structure. Why the others are wrong: A) HTTP API does provide the IP; only its location changed, so there's no reason to abandon the switch / C) IAM permissions are unrelated to the availability of event payload fields, so this isn't the cause / D) it's possible, but v2.0 provides sourceIp, so header parsing is an unnecessary workaround
+**Answer: C**  
+Explanation: HTTP API uses Payload Format Version 2.0 by default. In v2.0 the request context structure changed: `requestContext.identity` is gone, and the client IP moved to `requestContext.http.sourceIp`. There are two solutions: specify `payloadFormatVersion: "1.0"` in the Lambda integration settings to receive v1.0 (REST API-compatible) events, or modify the Lambda code to match the v2.0 structure. Why the others are wrong: A) HTTP API does provide the IP; only its location changed, so there's no reason to abandon the switch / D) IAM permissions are unrelated to the availability of event payload fields, so this isn't the cause / B) it's possible, but v2.0 provides sourceIp, so header parsing is an unnecessary workaround
 
 ---
 

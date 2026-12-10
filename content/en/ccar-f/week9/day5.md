@@ -53,22 +53,22 @@
 
 **Question 1.** Which best explains why skills are context-efficient?
 
-A) Because the full instructions of every skill are always loaded into the context  
-B) Because only the name and description are always loaded, and the full instructions are loaded only when the skill is actually invoked  
-C) Because skills use no context window at all  
-D) Because a fixed number of tokens is allocated and reserved in advance for each skill  
+A) Because skills use no context window at all  
+B) Because the full instructions of every skill are always loaded into the context  
+C) Because a fixed number of tokens is allocated and reserved in advance for each skill  
+D) Because only the name and description are always loaded, and the full instructions are loaded only when the skill is actually invoked  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Thanks to the progressive disclosure structure, only the name and one-line description are always loaded, and the full instructions and bundled materials are loaded only when the skill is judged to be actually needed.
 
 ---
 
 **Question 2.** Which best describes a condition for a good skill description?
 
-A) Bundle as many roles as possible into one skill and write the description broadly  
-B) Leave unclear when to use the skill, to give flexibility  
+A) Omit the description, since a clear name alone is enough  
+B) Bundle as many roles as possible into one skill and write the description broadly  
 C) Write it so that it shows concretely when to use it, so the model can invoke it at the right moment  
-D) Omit the description, since a clear name alone is enough  
+D) Leave unclear when to use the skill, to give flexibility  
 
 **Answer: C**  
 Explanation: If the description is vague, the model cannot recognize the moment the skill is needed. One skill holds one procedure, and a description that shows concretely when to use it determines the value of the skill.
@@ -77,10 +77,10 @@ Explanation: If the description is vague, the model cannot recognize the moment 
 
 **Question 3.** Which most accurately pairs CLAUDE.md, slash commands, and skills with who invokes them?
 
-A) CLAUDE.md is invoked by a person, slash commands run automatically, and skills are invoked by the model  
-B) CLAUDE.md is loaded automatically every session, slash commands are invoked by a person, and skills are invoked by the model on its own judgment  
+A) All three must be invoked explicitly by a person each time  
+B) CLAUDE.md is invoked by a person, slash commands run automatically, and skills are invoked by the model  
 C) All three are invoked by the model on its own judgment  
-D) All three must be invoked explicitly by a person each time  
+D) CLAUDE.md is loaded automatically every session, slash commands are invoked by a person, and skills are invoked by the model on its own judgment  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: CLAUDE.md is read automatically when a session starts, a slash command runs only when a person invokes it explicitly, and a skill is invoked by the model on its own when, having seen the name and description, it judges the skill is needed.

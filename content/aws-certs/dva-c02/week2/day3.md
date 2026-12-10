@@ -276,25 +276,25 @@ D) 다른 AZ로 옮긴다
 
 **문제 2.** 미암호화된 production EBS volume을 downtime 없이 암호화하려고 한다. 가장 정확한 절차는?
 
-A) `aws ec2 modify-volume --encrypted true`로 직접 변환
-B) Snapshot 생성 → `copy-snapshot --encrypted --kms-key-id`로 암호화 복사 → 암호화된 snapshot으로 새 volume 생성 → 짧은 downtime 동안 detach/attach 교체
-C) AWS Support에 변환 요청
+A) AWS Support에 변환 요청
+B) `aws ec2 modify-volume --encrypted true`로 직접 변환
+C) Snapshot 생성 → `copy-snapshot --encrypted --kms-key-id`로 암호화 복사 → 암호화된 snapshot으로 새 volume 생성 → 짧은 downtime 동안 detach/attach 교체
 D) Volume을 두 번 복사
 
-**정답: B**
-해설: 실행 중인 volume을 직접 암호화하는 API는 없다. 표준 절차는 ① snapshot 생성 → ② cross-region 없이도 가능한 copy-snapshot에 `--encrypted` 플래그를 줘 암호화 복사 → ③ 그 snapshot으로 같은 AZ에 새 volume 생성 → ④ 인스턴스 일시 중지(또는 multi-attach 환경이면 일부 트래픽만 drain) → ⑤ 원래 volume detach, 새 volume attach. 완전 downtime 없는 변환은 불가능하지만, RDS의 경우 read replica를 암호화해 만들고 promote하는 방식으로 거의 무중단 전환 가능. A의 `modify-volume` API는 size/iops/throughput/type 변경만 지원하고 암호화는 변경 불가.
+**정답: C**
+해설: 실행 중인 volume을 직접 암호화하는 API는 없다. 표준 절차는 ① snapshot 생성 → ② cross-region 없이도 가능한 copy-snapshot에 `--encrypted` 플래그를 줘 암호화 복사 → ③ 그 snapshot으로 같은 AZ에 새 volume 생성 → ④ 인스턴스 일시 중지(또는 multi-attach 환경이면 일부 트래픽만 drain) → ⑤ 원래 volume detach, 새 volume attach. 완전 downtime 없는 변환은 불가능하지만, RDS의 경우 read replica를 암호화해 만들고 promote하는 방식으로 거의 무중단 전환 가능. B의 `modify-volume` API는 size/iops/throughput/type 변경만 지원하고 암호화는 변경 불가.
 
 ---
 
 **문제 3.** Lambda 함수가 큰 ML 모델(약 2GB)을 load해야 한다. Lambda layer 한도(250MB)를 초과한다. 가장 적절한 솔루션은?
 
-A) 모델을 더 작게 quantize한다
-B) Lambda에 EFS access point를 마운트하고 EFS에 모델을 저장
-C) Lambda 대신 EC2를 사용
-D) 모델을 S3에 두고 Lambda 호출마다 download
+A) Lambda 대신 EC2를 사용
+B) 모델을 S3에 두고 Lambda 호출마다 download
+C) Lambda에 EFS access point를 마운트하고 EFS에 모델을 저장
+D) 모델을 더 작게 quantize한다
 
-**정답: B**
-해설: Lambda는 2020년부터 EFS 마운트를 지원한다. EFS access point를 통해 같은 VPC + subnet에서 마운트하면 함수 안에서 일반 파일 IO처럼 모델 파일 접근 가능. ZIP/Layer 한도(250MB) 또는 deployment package 한도(50MB zipped)를 우회할 수 있다. D는 cold start마다 2GB를 S3에서 받아야 해 latency 폭발. C는 Lambda의 serverless 장점 포기. A는 정확도 손실. 단 Lambda는 VPC에 연결돼야 하고 cold start latency가 EFS mount 시간만큼 추가됨에 유의.
+**정답: C**
+해설: Lambda는 2020년부터 EFS 마운트를 지원한다. EFS access point를 통해 같은 VPC + subnet에서 마운트하면 함수 안에서 일반 파일 IO처럼 모델 파일 접근 가능. ZIP/Layer 한도(250MB) 또는 deployment package 한도(50MB zipped)를 우회할 수 있다. B는 cold start마다 2GB를 S3에서 받아야 해 latency 폭발. A는 Lambda의 serverless 장점 포기. D는 정확도 손실. 단 Lambda는 VPC에 연결돼야 하고 cold start latency가 EFS mount 시간만큼 추가됨에 유의.
 
 ---
 
@@ -313,24 +313,24 @@ D) sc1 (cold HDD)
 **문제 5.** Oracle RAC를 EC2 위에서 운영하려고 한다. 두 노드가 같은 데이터에 동시 access해야 한다. 적절한 스토리지 구성은?
 
 A) gp3 volume을 두 노드에 각각 별도 attach
-B) io2 Multi-Attach + cluster-aware file system (예: OCFS2)
-C) EFS를 두 노드에 마운트
+B) EFS를 두 노드에 마운트
+C) io2 Multi-Attach + cluster-aware file system (예: OCFS2)
 D) S3에 데이터 저장
 
-**정답: B**
-해설: Oracle RAC는 shared storage 모델로 동시 접근하는 cluster DB다. EBS Multi-Attach(io1/io2 + Nitro 인스턴스 + 같은 AZ, 최대 16 노드)로 같은 볼륨을 두 노드에 attach. 단 ext4·xfs 같은 일반 FS는 cluster-aware하지 않아 동시 write 시 corruption. Oracle ASM(Automatic Storage Management) 또는 OCFS2 같은 cluster file system이 필수. EFS는 NFS라 Oracle RAC가 요구하는 block-level access를 제공 못 함. C는 일반 파일 공유 워크로드에 적합. D는 OLTP DB에 부적합.
+**정답: C**
+해설: Oracle RAC는 shared storage 모델로 동시 접근하는 cluster DB다. EBS Multi-Attach(io1/io2 + Nitro 인스턴스 + 같은 AZ, 최대 16 노드)로 같은 볼륨을 두 노드에 attach. 단 ext4·xfs 같은 일반 FS는 cluster-aware하지 않아 동시 write 시 corruption. Oracle ASM(Automatic Storage Management) 또는 OCFS2 같은 cluster file system이 필수. EFS는 NFS라 Oracle RAC가 요구하는 block-level access를 제공 못 함. B는 일반 파일 공유 워크로드에 적합. D는 OLTP DB에 부적합.
 
 ---
 
 **문제 6.** EBS snapshot에서 새 volume을 만들었는데 처음에 응답이 매우 느리다. 가장 적절한 대응은?
 
-A) volume type을 io2로 변경
-B) Fast Snapshot Restore(FSR)를 해당 AZ에 활성화
-C) snapshot을 다시 만든다
-D) 인스턴스 타입을 키운다
+A) snapshot을 다시 만든다
+B) 인스턴스 타입을 키운다
+C) Fast Snapshot Restore(FSR)를 해당 AZ에 활성화
+D) volume type을 io2로 변경
 
-**정답: B**
-해설: snapshot에서 만든 volume은 lazy load — block에 처음 접근할 때 S3에서 fetch한다. 그래서 처음 read에서 latency가 크다. Fast Snapshot Restore를 활성화하면 모든 block이 미리 preload돼 처음부터 full performance. 비용은 시간당 $0.75/snapshot/AZ이므로 짧은 시간만 켜고 끄는 게 좋다. 대안으로 volume mount 후 `dd if=/dev/xvdf of=/dev/null bs=1M`으로 모든 block을 한 번 read해도 같은 효과. A·D는 lazy load 본질을 해결 못 함.
+**정답: C**
+해설: snapshot에서 만든 volume은 lazy load — block에 처음 접근할 때 S3에서 fetch한다. 그래서 처음 read에서 latency가 크다. Fast Snapshot Restore를 활성화하면 모든 block이 미리 preload돼 처음부터 full performance. 비용은 시간당 $0.75/snapshot/AZ이므로 짧은 시간만 켜고 끄는 게 좋다. 대안으로 volume mount 후 `dd if=/dev/xvdf of=/dev/null bs=1M`으로 모든 block을 한 번 read해도 같은 효과. D·B는 lazy load 본질을 해결 못 함.
 
 ---
 

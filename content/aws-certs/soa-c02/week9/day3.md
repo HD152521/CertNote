@@ -128,11 +128,11 @@ D) AWS 직원이 수동 검토하므로
 **문제 2.** 멀티 계정 Organization에서 형제 계정 간 S3 공유는 의도된 정상 동작이다. External Access finding에서 이 정상 공유를 노이즈로 보지 않으려면?
 
 A) 각 버킷 정책을 수동으로 예외 처리
-B) Analyzer의 Zone of Trust를 Organization 단위로 설정 — 조직 내 접근은 정상으로 보고 조직 밖만 finding으로 보고
-C) Access Analyzer를 끄고 Trusted Advisor만 쓴다
-D) GuardDuty로 대체
+B) Access Analyzer를 끄고 Trusted Advisor만 쓴다
+C) GuardDuty로 대체
+D) Analyzer의 Zone of Trust를 Organization 단위로 설정 — 조직 내 접근은 정상으로 보고 조직 밖만 finding으로 보고
 
-**정답: B**
+**정답: D**
 
 해설: Zone of Trust는 "무엇을 정상으로 볼지"를 정의하는 신뢰 경계다. 계정 단위로 잡으면 같은 조직의 형제 계정도 외부로 잡혀 정상 공유가 finding으로 쏟아진다. Organization 단위로 잡으면 조직 내 계정 간 접근은 정상으로 넘어가고 조직 밖으로 새는 진짜 위험만 남는다. 거버넌스 모델(단일 계정 격리 vs 조직 차원 공유)에 따라 Zone of Trust를 선택해야 하며, 이는 기술 디테일이 아니라 정책 결정이다.
 
@@ -140,12 +140,12 @@ D) GuardDuty로 대체
 
 **문제 3.** 새 IAM 역할에 `*` 권한을 주고 운영 중이다. 실제 사용 패턴에 맞는 최소 권한 정책으로 자동 축소하려면?
 
-A) 수동으로 모든 API 호출을 추적해 정책을 작성
-B) Access Analyzer Policy Generation — CloudTrail의 지난 90일 활동에서 실제 호출한 API·Resource·Condition만 추려 최소 권한 정책 JSON을 역산
-C) Inspector로 스캔
+A) Inspector로 스캔
+B) 수동으로 모든 API 호출을 추적해 정책을 작성
+C) Access Analyzer Policy Generation — CloudTrail의 지난 90일 활동에서 실제 호출한 API·Resource·Condition만 추려 최소 권한 정책 JSON을 역산
 D) Trusted Advisor Security 점검
 
-**정답: B**
+**정답: C**
 
 해설: Policy Generation은 "일단 넓게 배포 → 실제 사용 관찰 → 사용 데이터로 정책 역산"이라는 현실적 순서를 자동화한다. CloudTrail 90일 활동을 스캔해 그 역할이 실제 호출한 API만 포함한 정책을 생성한다. 단, CloudTrail이 충분히 오래 켜져 있어야 하고 분석 기간에 모든 정상 경로(분기 말 배치 등)가 실행됐어야 정확하다 — 드물게 도는 작업이 누락되면 정책 교체 후 깨질 수 있으므로 자동 생성 결과는 출발점이지 그대로 믿을 최종 답이 아니다.
 
@@ -166,12 +166,12 @@ D) Config Rule
 
 **문제 5.** Trusted Advisor의 500개 이상 전체 점검에 접근하려면 무엇이 필요한가?
 
-A) 무료 Basic 플랜이면 충분
-B) Business Support+ 이상 플랜 (Basic은 서비스 한도 + 일부 보안·내결함성 점검만)
+A) Business Support+ 이상 플랜 (Basic은 서비스 한도 + 일부 보안·내결함성 점검만)
+B) 무료 Basic 플랜이면 충분
 C) Free Tier 가입
 D) GuardDuty 활성화
 
-**정답: B**
+**정답: A**
 
 해설: Trusted Advisor는 Support 플랜에 따라 접근 범위가 다르다. Basic 플랜은 서비스 한도 점검과 일부 보안·내결함성 점검만 볼 수 있고, Cost Optimization·Performance를 포함한 500개 이상 전체 점검은 Business Support+(월 29달러부터) 이상에서만 열린다. 시험에서 "전체 점검을 쓰려면?"의 답은 항상 Business Support+ 이상이다.
 
@@ -179,12 +179,12 @@ D) GuardDuty 활성화
 
 **문제 6.** EC2 인스턴스 한도의 80%에 도달해 트래픽 급증 시 오토스케일링이 막힐 위험을 사전에 알고 싶다. 어떤 도구·카테고리인가?
 
-A) Trusted Advisor — Service Limits 카테고리가 한도 80% 도달 시 경고
+A) Macie
 B) GuardDuty
-C) Access Analyzer
-D) Macie
+C) Trusted Advisor — Service Limits 카테고리가 한도 80% 도달 시 경고
+D) Access Analyzer
 
-**정답: A**
+**정답: C**
 
 해설: Trusted Advisor의 Service Limits 카테고리는 EC2 인스턴스 수, EIP, VPC 등 계정·리전별 한도의 80% 도달을 미리 경고한다. 한도에 부딪히면 새 리소스 생성이 실패해, 트래픽 급증으로 오토스케일링이 인스턴스를 더 띄우려는데 막히는 사고가 대표적이다. 사전 경고로 한도 증액 요청을 사고 전에 넣을 수 있다. EventBridge 통합으로 점검 결과 변화 시 자동 알림도 가능하다.
 

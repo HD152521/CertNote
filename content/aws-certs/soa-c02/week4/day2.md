@@ -2,6 +2,8 @@
 
 CloudTrail의 S3 + Athena 패턴은 강력하지만 마찰이 있다. Athena 테이블을 만들고, 파티션을 설정하고, 쿼리를 작성하고, 결과를 해석하는 과정이 감사가 급할 때 시간을 잡아먹는다. CloudTrail Lake는 이 마찰을 제거한다. 이벤트 데이터를 전용 레이크에 직접 저장하고, 콘솔에서 SQL을 바로 실행한다. 오늘은 SOA 운영자 시각에서 CloudTrail Lake의 Event Data Store 설계, SQL 쿼리 패턴, Insights의 ML 기반 이상 탐지 원리, 그리고 Organization 규모의 크로스 계정 활용까지 실무 중심으로 깊이 다룬다.
 
+> **참고: 신규 고객 불가(2026-05-31)** - AWS CloudTrail Lake는 2026-05-31부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 중요 버그 수정과 보안 업데이트만 제공). CloudTrail 자체와 Trail·Insights는 영향을 받지 않는다. AWS는 유사 기능으로 Amazon CloudWatch(CloudWatch pipelines)를 안내하며, 기존 이벤트 데이터 스토어는 CloudWatch로 내보내 이전할 수 있다.
+
 ## CloudTrail Lake 설계 철학: 저장과 분석의 통합
 
 기존 Trail(S3 저장)은 "저장과 분석을 분리"하는 구조다. 이벤트가 S3에 JSON.gz로 쌓이면, Athena가 그것을 읽어 쿼리한다. 이 분리가 유연성을 주지만, Athena 테이블·파티션 관리라는 운영 부담이 생긴다.
@@ -236,6 +238,8 @@ CloudTrail Lake의 쿼리 엔진은 Presto/Trino 기반이지만, 쿼리 결과 
 **ApiCallRateInsight**: 특정 API의 호출 *속도(Rate)*가 비정상적으로 증가할 때 감지한다.
 - 예: `RunInstances`가 평소 시간당 5회이던 것이 갑자기 500회로 증가 → 크립토 마이닝 공격 또는 자격증명 탈취
 
+![Insights 가 7일간 기준선을 학습하고 매 분 비교해 이탈하면 이벤트를 내는 순서와 두 유형](/diagrams/soa-c02-w4-insights-baseline.svg)
+
 **ApiErrorRateInsight**: 특정 API의 오류율이 비정상적으로 증가할 때 감지한다.
 - 예: `GetObject` AccessDenied 오류가 평소 분당 1건이던 것이 분당 1,000건으로 증가 → IAM 정책 오류 또는 무차별 접근 시도
 
@@ -411,36 +415,36 @@ SOA 운영자 관점에서 상황별 최적 도구 선택:
 
 **문제 1.** 회사가 CloudTrail Lake를 도입하려 한다. 기존 Trail(S3 저장)과 Lake를 모두 운영할 경우 발생하는 문제와 선택 기준은?
 
-A) Lake가 Trail보다 저장 비용이 저렴하므로 Trail을 반드시 종료해야 한다
-B) 동일 이벤트에 Trail 수집 비용과 Lake Ingest 비용이 별도로 발생해 이중 청구된다. 용도에 따라 하나를 선택하거나 둘 다 필요한 경우 비용을 인지한다
-C) Lake가 켜지면 Trail이 자동 비활성화된다
-D) Lake와 Trail은 서로 다른 이벤트를 수집해 중복이 없다
+A) 동일 이벤트에 Trail 수집 비용과 Lake Ingest 비용이 별도로 발생해 이중 청구된다. 용도에 따라 하나를 선택하거나 둘 다 필요한 경우 비용을 인지한다
+B) Lake가 켜지면 Trail이 자동 비활성화된다
+C) Lake와 Trail은 서로 다른 이벤트를 수집해 중복이 없다
+D) Lake가 Trail보다 저장 비용이 저렴하므로 Trail을 반드시 종료해야 한다
 
-**정답: B**
+**정답: A**
 해설: CloudTrail Lake와 Trail(S3)은 완전히 독립적인 서비스다. 둘 다 활성화하면 같은 이벤트를 두 군데에 수집하므로 Trail 비용 + Lake Ingest 비용이 이중으로 발생한다. 선택 기준: 즉각 SQL 분석이 주목적 → Lake, 장기 아카이브 + SIEM 연동 → Trail+S3, 두 가지 모두 필요하면 비용을 인지하고 둘 다 운영. Lake가 Trail보다 비용이 항상 저렴하지 않으며(Ingest $2.50/GB는 경우에 따라 더 비쌀 수 있음), 자동 비활성화는 없다.
 
 ---
 
-**문제 2.** CloudTrail Insights가 "RunInstances API 호출량 100배 급증"을 감지하지 못했다. 가장 가능성 높은 원인은?
+**문제 2.** CloudTrail Insights가 "RunInstances API 호출량 100배 급증"을 감지하지 못했다. ApiCallRateInsight와 ApiErrorRateInsight는 모두 활성화되어 있다. 가장 가능성 높은 원인은?
 
 A) RunInstances는 Insights 감지 대상이 아니다
 B) Insights 활성화 후 7일이 지나지 않아 Baseline이 구축되지 않았다
 C) ApiErrorRateInsight만 활성화하고 ApiCallRateInsight는 활성화하지 않았다
 D) Insights는 Data Events만 분석한다
 
-**정답: B 또는 C (둘 다 가능, B가 더 일반적)**
-해설: B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - RunInstances의 양 증가는 ApiCallRateInsight가 탐지한다. ApiErrorRateInsight만 켰다면 API 호출량 급증은 감지하지 못한다. D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event).
+**정답: B**
+해설: B - Insights는 활성화 후 7일이 지나야 정상 baseline이 구축된다. 신규 Trail에 바로 켜면 처음 7일간 이상 감지가 작동하지 않는다. C - 두 Insight 유형이 모두 활성화되어 있다는 조건이므로 원인이 아니다(호출량 급증은 ApiCallRateInsight가 탐지한다). D는 틀렸다 — Insights는 Management Events를 분석한다(RunInstances는 Management Event).
 
 ---
 
 **문제 3.** 보안팀이 "특정 IAM 사용자(alice)가 지난 달 어떤 S3 버킷에서 무엇을 했는지"를 조사하려 한다. CloudTrail Lake에서 가장 적합한 쿼리 접근은?
 
-A) `WHERE userIdentity.userName = 'alice'`로만 조회한다
-B) `WHERE (userIdentity.arn LIKE '%alice%' OR userIdentity.sessionContext.sessionIssuer.arn LIKE '%alice%') AND eventSource = 's3.amazonaws.com'`로 조회한다
-C) CloudTrail은 S3 이벤트를 기록하지 않는다
-D) alice의 IAM Access Key ID로만 검색한다
+A) alice의 IAM Access Key ID로만 검색한다
+B) CloudTrail은 S3 이벤트를 기록하지 않는다
+C) `WHERE (userIdentity.arn LIKE '%alice%' OR userIdentity.sessionContext.sessionIssuer.arn LIKE '%alice%') AND eventSource = 's3.amazonaws.com'`로 조회한다
+D) `WHERE userIdentity.userName = 'alice'`로만 조회한다
 
-**정답: B**
+**정답: C**
 해설: IAM 사용자가 직접 호출할 때는 `userIdentity.arn`에 `:user/alice`가 포함된다. 하지만 alice가 역할을 Assume한 후 작업하면 `userIdentity.type = 'AssumedRole'`이 되어 `userIdentity.sessionContext.sessionIssuer.arn`에서 alice를 찾아야 한다. 완전한 조사를 위해 두 조건을 OR로 조합한다. `userName`은 IAM User 유형일 때만 존재하고 AssumedRole에는 없어 불완전하다.
 
 ---
@@ -471,10 +475,10 @@ D) CloudTrail Lake가 활성화돼야 EventBridge 전달이 가능하다
 
 **문제 6.** 한 운영자가 CloudTrail Lake 쿼리를 실행했는데 예상보다 비용이 높다. 비용을 줄이기 위한 가장 효과적인 방법은?
 
-A) 더 짧은 보존 기간으로 EDS를 재생성한다
-B) `eventTime` 범위를 좁히고 `SELECT *` 대신 필요한 컬럼만 명시한다
-C) Athena로 전환한다
-D) Lake를 비활성화하고 Trail+Athena로 돌아간다
+A) `eventTime` 범위를 좁히고 `SELECT *` 대신 필요한 컬럼만 명시한다
+B) 더 짧은 보존 기간으로 EDS를 재생성한다
+C) Lake를 비활성화하고 Trail+Athena로 돌아간다
+D) Athena로 전환한다
 
-**정답: B**
+**정답: A**
 해설: Lake 쿼리 비용은 스캔된 데이터 양(TB) 기준이다. 비용 절감의 핵심은 두 가지다. 첫째, `eventTime` 범위를 좁히면 스캔 범위가 줄어든다(예: 30일 → 7일). 둘째, `SELECT *`는 모든 컬럼을 스캔하지만, 컬럼형 저장소는 필요한 컬럼만 명시하면 해당 컬럼만 스캔한다. 이 두 가지로 쿼리 비용을 80~90% 줄이는 것이 가능하다. 보존 기간은 저장 비용에 영향을 주지만 쿼리 비용에는 직접 영향이 없다.

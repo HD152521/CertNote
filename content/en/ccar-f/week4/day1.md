@@ -68,23 +68,23 @@
 **Question 1.** What is the best reason the "description" matters so much in tool design?
 
 A) The longer the description, the more the billing increases  
-B) The model cannot see a tool's actual implementation and judges whether to use it only from what is written in the description and schema  
+B) The description directly affects tool call speed  
 C) The description is shown only to users and the model doesn't read it  
-D) The description directly affects tool call speed  
+D) The model cannot see a tool's actual implementation and judges whether to use it only from what is written in the description and schema  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The model cannot open a tool's internal implementation. The text written in the name, description, and input schema is everything the model knows about that tool, so if the description is vague, the model also picks wrongly or misses when to use it.
 
 ---
 
 **Question 2.** Which is the best example of designing an input schema to be "narrow and clear"?
 
-A) Leave the sort key field open as a free-form string  
-B) Restrict a field whose possible values are fixed to an enum instead of a free-form string  
-C) Make every field optional to make calls easy  
-D) Accept any string for a date field without specifying a format  
+A) Make every field optional to make calls easy  
+B) Accept any string for a date field without specifying a format  
+C) Restrict a field whose possible values are fixed to an enum instead of a free-form string  
+D) Leave the sort key field open as a free-form string  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If a field with fixed possible values is left open as a free-form string, the model easily puts in a value that doesn't fit the format and the call fails. Narrowing the range with an enum or a pattern reduces wrong calls.
 
 ---
@@ -92,11 +92,11 @@ Explanation: If a field with fixed possible values is left open as a free-form s
 **Question 3.** What is the best meaning of designing a tool as an "agent-facing interface" rather than an "API wrapper"?
 
 A) Return the internal API response as is to raise accuracy  
-B) Organize the raw response so the model can use it right away, and explain errors in sentences that give the cause and the next step  
+B) Always make the API name and the tool name identical  
 C) Return as many fields as possible to maximize the amount of information  
-D) Always make the API name and the tool name identical  
+D) Organize the raw response so the model can use it right away, and explain errors in sentences that give the cause and the next step  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An agent-facing interface doesn't expose the raw API as is. It organizes return values so the model can use them directly for its next judgment, and it explains error situations so the cause and alternatives are clear.
 
 ---

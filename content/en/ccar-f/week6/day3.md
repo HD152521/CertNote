@@ -56,24 +56,24 @@
 
 **Question 1.** What is the most fundamental reason agent memory is needed?
 
-A) Because the information in a context window disappears when a conversation ends  
+A) Because memory is a feature for speeding up tool calls  
 B) Because with memory the context window limit disappears  
-C) Because the model no longer needs to think for itself  
-D) Because memory is a feature for speeding up tool calls  
+C) Because the information in a context window disappears when a conversation ends  
+D) Because the model no longer needs to think for itself  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: The context window is emptied when that conversation or session ends. The core motivation for memory is to keep information that should persist in external storage rather than in the context window and load it when needed.
 
 ---
 
 **Question 2.** Which statement most accurately describes the structure of file-based memory?
 
-A) It piles up compressed information only inside the context window  
-B) The model leaves information in storage independent of the context window, by reading and writing ordinary files  
-C) The entire conversation history is fed to the model again on every request  
-D) The information to remember is hardcoded inside tool definitions  
+A) The entire conversation history is fed to the model again on every request  
+B) It piles up compressed information only inside the context window  
+C) The information to remember is hardcoded inside tool definitions  
+D) The model leaves information in storage independent of the context window, by reading and writing ordinary files  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: File-based memory writes and reads information in storage independent of the context window, in the same way the model handles ordinary files.
 
 ---
@@ -92,10 +92,10 @@ Explanation: A request for shorter answers is information about how the user wan
 
 **Question 4.** What is the most direct problem that arises when no policy is set on what to remember in memory?
 
-A) The context window limit disappears entirely  
-B) Stale or conflicting information can get mixed in with no criteria to filter it  
-C) Tool calls become completely impossible  
-D) Cache costs disappear  
+A) Cache costs disappear  
+B) Tool calls become completely impossible  
+C) The context window limit disappears entirely  
+D) Stale or conflicting information can get mixed in with no criteria to filter it  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: If everything is remembered with no criteria, stale or conflicting information piles up in storage, and the next time that memory is loaded it can instead cloud judgment. The criteria for filtering what to remember matter more than the storage itself.

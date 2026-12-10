@@ -76,12 +76,12 @@ Explanation: A server tool is a feature the provider side has already implemente
 
 **Question 2.** Which best describes the problem that arises when tool definitions grow to dozens or hundreds?
 
-A) The tool descriptions disappear automatically  
-B) All the tool definitions take up a large part of the context window, and the model's selection quality can also drop  
-C) Tool calls become completely impossible  
-D) Only server tools work and client tools stop  
+A) All the tool definitions take up a large part of the context window, and the model's selection quality can also drop  
+B) Tool calls become completely impossible  
+C) Only server tools work and client tools stop  
+D) The tool descriptions disappear automatically  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: When tools multiply, their names, descriptions, and schemas pile up and take up a substantial part of the context window, and the model can get confused among similar tools, so selection quality can drop.
 
 ---
@@ -89,21 +89,21 @@ Explanation: When tools multiply, their names, descriptions, and schemas pile up
 **Question 3.** Which best describes the problem tool search is meant to solve?
 
 A) It makes it unnecessary to write tool descriptions at all  
-B) Instead of loading all tools up front, it finds and loads only the needed tools at the time, saving context  
-C) It converts server tools into client tools  
-D) It takes over the parallel processing of tool calls  
+B) It takes over the parallel processing of tool calls  
+C) Instead of loading all tools up front, it finds and loads only the needed tools at the time, saving context  
+D) It converts server tools into client tools  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Tool search works like looking up the words you need instead of memorizing the whole dictionary. It brings only the tools needed right now into the context at that moment, reducing the problem of all tool definitions crowding out the window.
 
 ---
 
 **Question 4.** In which situation is programmatic tool calling most advantageous?
 
-A) A simple task that ends after calling a tool exactly once  
-B) A task that requires repeating the same kind of call dozens to hundreds of times  
+A) A task that requires repeating the same kind of call dozens to hundreds of times  
+B) A simple task that ends after calling a tool exactly once  
 C) A task that needs no tools at all  
 D) A task that doesn't use server tools at all  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In a task with many repetitive calls, intermediate results pile up in the context on every round trip. Programmatic tool calling, which bundles several calls into code and runs them at once, greatly reduces the number of round trips and the amount loaded into the context for such repetitive tasks.

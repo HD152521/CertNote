@@ -257,24 +257,24 @@ Explanation: Tags that attribute cost to teams and projects with Cost Explorer f
 
 **Question 4.** A VPC-mode training job tries to read S3 training data encrypted with SSE-KMS (a CMK). The execution role has S3 read permission, but the job fails with a KMS-related Access Denied. What is the most appropriate item to check?
 
-A) The training algorithm's hyperparameters  
-B) The execution role's `kms:Decrypt` permission and the role being allowed in that CMK's key policy  
-C) The notebook instance type  
+A) The execution role's `kms:Decrypt` permission and the role being allowed in that CMK's key policy  
+B) The notebook instance type  
+C) The training algorithm's hyperparameters  
 D) Cost Explorer tags  
 
-**Answer: B**  
-Explanation: Decrypting SSE-KMS data requires both `kms:Decrypt` in the IAM policy and the role being allowed in the key policy, so for a KMS Access Denied you must check whether one of these two is missing. A and C are unrelated to permission denials, and D is a cost tool unrelated to decryption permissions.
+**Answer: A**  
+Explanation: Decrypting SSE-KMS data requires both `kms:Decrypt` in the IAM policy and the role being allowed in the key policy, so for a KMS Access Denied you must check whether one of these two is missing. C and B are unrelated to permission denials, and D is a cost tool unrelated to decryption permissions.
 
 ---
 
 **Question 5.** Which of the following pairings of a scenario covered in Week 9 and its recommended action is incorrect?
 
-A) Reducing the cost of resumable deep learning training → Managed Spot Training + checkpoints  
+A) Automatic rotation of DB passwords → AWS Secrets Manager  
 B) Cost of an intermittent endpoint with zero traffic at night → switch to serverless inference  
-C) Automatic rotation of DB passwords → AWS Secrets Manager  
-D) Reducing the cost of a real-time inference endpoint → run the endpoint on Spot instances  
+C) Reducing the cost of a real-time inference endpoint → run the endpoint on Spot instances  
+D) Reducing the cost of resumable deep learning training → Managed Spot Training + checkpoints  
 
-**Answer: D**  
-Explanation: For a real-time inference endpoint, the service stops if Spot is reclaimed, so Spot is inappropriate; Spot suits only resumable training. A, B, and C are each correct pairings: resumable training = Spot + checkpoints, zero-idle intervals = serverless, and auto-rotating credentials = Secrets Manager.
+**Answer: C**  
+Explanation: For a real-time inference endpoint, the service stops if Spot is reclaimed, so Spot is inappropriate; Spot suits only resumable training. D, B, and A are each correct pairings: resumable training = Spot + checkpoints, zero-idle intervals = serverless, and auto-rotating credentials = Secrets Manager.
 
 ---

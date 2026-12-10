@@ -229,12 +229,12 @@ Tomorrow we cover firewalls that protect the system from the outside — iptable
 
 **Question 1.** Which daemon is essential for the NFS service to work, and brokers the port information of RPC services?
 
-A) nmbd
-B) rpcbind
-C) smbd
-D) named
+A) named
+B) smbd
+C) nmbd
+D) rpcbind
 
-**Answer: B**
+**Answer: D**
 
 Explanation: NFS is an RPC-based service, and RPC services are assigned ports dynamically. `rpcbind` (formerly portmap, port 111) brokers this port information, so NFSv3 does not work without rpcbind (NFSv4 connects directly to port 2049). `nmbd`/`smbd` are Samba daemons, and `named` is the DNS daemon.
 
@@ -246,12 +246,12 @@ Explanation: NFS is an RPC-based service, and RPC services are assigned ports dy
 /data    192.168.1.0/24(rw,sync)
 ```
 
-A) It shares read-only with all hosts
-B) It shares read-write with the 192.168.1.0/24 subnet, with synchronous writes
-C) It shares with only the single host 192.168.1.0
-D) It is not applied because of a syntax error
+A) It shares with only the single host 192.168.1.0
+B) It is not applied because of a syntax error
+C) It shares read-only with all hosts
+D) It shares read-write with the 192.168.1.0/24 subnet, with synchronous writes
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `192.168.1.0/24` means the entire subnet, `rw` is read-write, and `sync` is the safe mode that replies after writing data to disk. There is no space between the client and the parenthesis, so the syntax is also fine.
 
@@ -259,12 +259,12 @@ Explanation: `192.168.1.0/24` means the entire subnet, `rw` is read-write, and `
 
 **Question 3.** Which is the correct result of putting a space between the client specification and the option parentheses in `/etc/exports`?
 
-A) A syntax error means nothing is exported at all
-B) The space is ignored and it applies normally
-C) The default permission applies to the specified host, and the options in parentheses apply to all hosts (*)
-D) root_squash is automatically disabled
+A) The default permission applies to the specified host, and the options in parentheses apply to all hosts (*)
+B) root_squash is automatically disabled
+C) A syntax error means nothing is exported at all
+D) The space is ignored and it applies normally
 
-**Answer: C**
+**Answer: A**
 
 Explanation: With a space, as in `192.168.1.10 (rw)`, NFS interprets it as two entries: "default permission (ro) for 192.168.1.10" and "rw permission for all hosts (*)". It is a serious security trap that unintentionally opens write access to everyone, so you must never put in a space.
 
@@ -272,12 +272,12 @@ Explanation: With a space, as in `192.168.1.10 (rw)`, NFS interprets it as two e
 
 **Question 4.** Which command refreshes the export table without restarting the NFS server after editing `/etc/exports`?
 
-A) exportfs -u
-B) exportfs -ra
+A) exportfs -ra
+B) exportfs -u
 C) showmount -e
 D) rpcinfo -p
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `exportfs -r` re-reads and refreshes the export table (re-export), and `-a` applies everything (all). The combined `exportfs -ra` is the most common way to refresh without downtime after editing. `-u` unexports, `showmount -e` queries shares, and `rpcinfo -p` checks RPC services.
 
@@ -285,12 +285,12 @@ Explanation: `exportfs -r` re-reads and refreshes the export table (re-export), 
 
 **Question 5.** Among the NFS export options, which default option strengthens security by demoting the client's root user to an anonymous user on the server?
 
-A) no_root_squash
+A) root_squash
 B) all_squash
-C) root_squash
-D) async
+C) async
+D) no_root_squash
 
-**Answer: C**
+**Answer: A**
 
 Explanation: `root_squash` is the default security option that maps the client's root to the server's anonymous user (nobody; nfsnobody on RHEL 7 and earlier). `no_root_squash` is a dangerous option that treats the client's root as the server's root, `all_squash` demotes all users to anonymous, and `async` is the asynchronous write option.
 
@@ -298,12 +298,12 @@ Explanation: `root_squash` is the default security option that maps the client's
 
 **Question 6.** Which command checks, from the client, the list of shared directories the NFS server exports?
 
-A) showmount -e server_IP
+A) exportfs -v
 B) mount -t nfs server_IP
-C) exportfs -v
+C) showmount -e server_IP
 D) smbclient -L server_IP
 
-**Answer: A**
+**Answer: C**
 
 Explanation: `showmount -e server_IP` queries the list of shares that server exports through `/etc/exports`. `mount -t nfs` is the actual mount, `exportfs -v` checks the server's own export list (run on the server), and `smbclient -L` is for querying Samba shares.
 

@@ -212,13 +212,13 @@ From Week 3 on, the DVA-specific layers — IAM, Lambda, DynamoDB, API Gateway, 
 
 **Question 1.** An e-commerce company's ALB + ASG production system spikes to 20x its normal RPS during the first 5 minutes of a sale that starts at 7 PM daily. It uses a Target Tracking (CPU 60%) scaling policy, but users are getting 5xx. What is the most appropriate improvement?
 
-A) Permanently raise the ASG's min size to the spike peak so there are always enough instances
-B) Use Predictive Scaling + Scheduled Scaling to raise desired ahead of time at 6:55, and Step Scaling for aggressive scale-out during the spike
-C) Lower the Target Tracking CPU target to 30% to trigger scale-out earlier
-D) Replace the ALB with an NLB to distribute connections faster at L4
+A) Use Predictive Scaling + Scheduled Scaling to raise desired ahead of time at 6:55, and Step Scaling for aggressive scale-out during the spike
+B) Lower the Target Tracking CPU target to 30% to trigger scale-out earlier
+C) Replace the ALB with an NLB to distribute connections faster at L4
+D) Permanently raise the ASG's min size to the spike peak so there are always enough instances
 
-**Answer: B**
-Explanation: Target Tracking adjusts reactively off the metric: 30-second CloudWatch + a 2-3 minute instance boot on scale-out = 3-5 minutes of total delay. For a 5-minute spike that's already too late. With **Scheduled Scaling**, raising desired ahead of time at 6:55 (predictive scaling does it automatically if there's a learned pattern) means the instances take the spike already warmed up. Add Step Scaling for an aggressive +5 during the spike. C wastes instances at normal load. D loses the ALB's HTTP features. Why the others are wrong: A) survives the spike but idle-instance cost for 23 hours is enormous
+**Answer: A**
+Explanation: Target Tracking adjusts reactively off the metric: 30-second CloudWatch + a 2-3 minute instance boot on scale-out = 3-5 minutes of total delay. For a 5-minute spike that's already too late. With **Scheduled Scaling**, raising desired ahead of time at 6:55 (predictive scaling does it automatically if there's a learned pattern) means the instances take the spike already warmed up. Add Step Scaling for an aggressive +5 during the spike. B wastes instances at normal load. C loses the ALB's HTTP features. Why the others are wrong: D) survives the spike but idle-instance cost for 23 hours is enormous
 
 ---
 
@@ -254,13 +254,13 @@ If it were A, you'd get a 404. C/D fail because 169.254.169.254 is link-local an
 
 **Question 4.** A company runs two EC2 instances that must read and write in the same directory. Concurrent access is required, and the two EC2s are in different AZs. What is the most appropriate solution?
 
-A) Attach an io2 EBS volume to both EC2s at once via Multi-Attach and set up a cluster file system
+A) Give each EC2 an instance store and replicate data bidirectionally
 B) Mount an EFS file system on both EC2s over NFS
-C) Use an S3 bucket as shared storage and have the two EC2s sync files periodically
-D) Give each EC2 an instance store and replicate data bidirectionally
+C) Attach an io2 EBS volume to both EC2s at once via Multi-Attach and set up a cluster file system
+D) Use an S3 bucket as shared storage and have the two EC2s sync files periodically
 
 **Answer: B**
-Explanation: EFS is NFSv4.1-based with automatic multi-AZ replication and supports thousands of clients accessing concurrently. Plain EBS Multi-Attach has thorny constraints: ① io1/io2 only, ② same AZ only, ③ requires a cluster-aware FS. With the EC2s in two AZs, Multi-Attach is impossible. C is an object store, not filesystem semantics. D is host-bound. Why the others are wrong: A) Multi-Attach only supports the same AZ, so it's impossible in this different-AZ scenario
+Explanation: EFS is NFSv4.1-based with automatic multi-AZ replication and supports thousands of clients accessing concurrently. Plain EBS Multi-Attach has thorny constraints: ① io1/io2 only, ② same AZ only, ③ requires a cluster-aware FS. With the EC2s in two AZs, Multi-Attach is impossible. D is an object store, not filesystem semantics. A is host-bound. Why the others are wrong: C) Multi-Attach only supports the same AZ, so it's impossible in this different-AZ scenario
 
 ---
 
@@ -278,24 +278,24 @@ Explanation: ALB has native routing based on path-pattern and host-header. Regis
 
 **Question 6.** An EC2 instance calls `aws s3 cp s3://bucket/app.tar.gz /opt/` inside user-data but gets an `Unable to locate credentials` error. What is the most likely cause?
 
-A) The specified S3 bucket doesn't exist or the object key is wrong
+A) The CLI's default region differs from the bucket's region, so endpoint resolution fails
 B) No IAM Instance Profile is attached to the instance, or that Role lacks `s3:GetObject` permission
-C) The CLI's default region differs from the bucket's region, so endpoint resolution fails
+C) The specified S3 bucket doesn't exist or the object key is wrong
 D) The IMDSv2 token's TTL expired and cut off credential lookups
 
 **Answer: B**
-Explanation: The AWS CLI/SDK looks for credentials in order: ① explicit access key, ② environment variables, ③ ~/.aws/credentials, ④ the instance profile via IMDS. `Unable to locate credentials` means none of these were found. An EC2 instance normally receives an IAM Role's temporary credentials through the instance profile, and if the profile isn't attached or lacks permission, you get this error. A would be `NoSuchBucket`, C would be something like `endpoint not found`, and D is auto-reissued by the SDK on IMDSv2 token expiry (botocore 1.13+).
+Explanation: The AWS CLI/SDK looks for credentials in order: ① explicit access key, ② environment variables, ③ ~/.aws/credentials, ④ the instance profile via IMDS. `Unable to locate credentials` means none of these were found. An EC2 instance normally receives an IAM Role's temporary credentials through the instance profile, and if the profile isn't attached or lacks permission, you get this error. C would be `NoSuchBucket`, A would be something like `endpoint not found`, and D is auto-reissued by the SDK on IMDSv2 token expiry (botocore 1.13+).
 
 ---
 
 **Question 7.** A company wants to encrypt a production EC2's EBS volume (unencrypted gp2). To minimize downtime, what should it do?
 
 A) Encrypt the running volume in place with `modify-volume --encrypted`, with no downtime
-B) Snapshot, then `copy-snapshot --encrypted`, create a volume from it, and swap during a short downtime
-C) Open a support case and ask AWS to convert the volume's encryption on the backend
-D) Launch a new encrypted instance, copy all data over with rsync, then cut over
+B) Launch a new encrypted instance, copy all data over with rsync, then cut over
+C) Snapshot, then `copy-snapshot --encrypted`, create a volume from it, and swap during a short downtime
+D) Open a support case and ask AWS to convert the volume's encryption on the backend
 
-**Answer: B**
+**Answer: C**
 Explanation: The standard 5-step procedure. You can't encrypt a running volume directly. The exact commands:
 ```bash
 aws ec2 create-snapshot --volume-id vol-original
@@ -303,7 +303,7 @@ aws ec2 copy-snapshot --source-snapshot-id snap-orig --encrypted --kms-key-id al
 aws ec2 create-volume --snapshot-id snap-encrypted --availability-zone same-az --volume-type gp3
 # short downtime: detach old, attach new
 ```
-Alternative: for RDS, create an encrypted read replica and promote it (nearly zero downtime). D carries data-sync risk. Why the others are wrong: A) modify-volume only changes size/type/IOPS and has no encryption-toggle option / C) Support doesn't encrypt your volume on your behalf / D) possible, but on large volumes the sync time and consistency risk are high, so it's not the standard procedure
+Alternative: for RDS, create an encrypted read replica and promote it (nearly zero downtime). B carries data-sync risk. Why the others are wrong: A) modify-volume only changes size/type/IOPS and has no encryption-toggle option / D) Support doesn't encrypt your volume on your behalf / B) possible, but on large volumes the sync time and consistency risk are high, so it's not the standard procedure
 
 ---
 
@@ -334,12 +334,12 @@ Explanation: NLB has cross-zone OFF by default, so each NLB node distributes tra
 **Question 10.** An ML team needs to load a 2GB ML model in a Lambda function. It exceeds the Lambda layer limit (250MB). What is the most appropriate solution?
 
 A) Abandon Lambda and serve inference from an EC2/ASG with the model preloaded
-B) Mount an EFS access point on Lambda and store the model file on EFS
-C) Keep the model in S3 and download the 2GB to `/tmp` on every cold start
-D) 8-bit quantize the model down under 250MB and package it in the Layer
+B) Keep the model in S3 and download the 2GB to `/tmp` on every cold start
+C) 8-bit quantize the model down under 250MB and package it in the Layer
+D) Mount an EFS access point on Lambda and store the model file on EFS
 
-**Answer: B**
-Explanation: Lambda has supported EFS mounts since 2020. Mount via an EFS access point from the same VPC + subnet and access the model with ordinary file I/O inside the function. This bypasses the ZIP/Layer limit. Cold start latency adds the EFS mount time, but that's far faster than a 2GB download. C downloads 2GB on every cold start → latency explodes. A forfeits the serverless advantages. D loses accuracy. Note it requires an EFS access point + VPC config.
+**Answer: D**
+Explanation: Lambda has supported EFS mounts since 2020. Mount via an EFS access point from the same VPC + subnet and access the model with ordinary file I/O inside the function. This bypasses the ZIP/Layer limit. Cold start latency adds the EFS mount time, but that's far faster than a 2GB download. B downloads 2GB on every cold start → latency explodes. A forfeits the serverless advantages. C loses accuracy. Note it requires an EFS access point + VPC config.
 
 ---
 
@@ -359,11 +359,11 @@ Explanation: The SG stores 5-tuples in the conntrack table for stateful filterin
 
 A) Weighted forward on the listener rule across the two target groups, with CodeDeploy shifting weight 0/100 → 100/0
 B) Create two ALBs, one each for Blue/Green, and switch with a Route 53 weighted record
-C) Replace with an NLB and use source IP affinity to steer existing sessions to Blue and new ones to Green
-D) Pin users to Blue/Green with ALB sticky sessions (cookies)
+C) Pin users to Blue/Green with ALB sticky sessions (cookies)
+D) Replace with an NLB and use source IP affinity to steer existing sessions to Blue and new ones to Green
 
 **Answer: A**
-Explanation: CodeDeploy's Blue/Green deployment (ALB integration) leverages the listener's weighted forward. It creates a new Green target group and CodeDeploy adjusts the weights of the two target groups in the listener rule's forward action. E.g., start Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → terminate Blue after verification. It works on a single ALB. CodeDeploy additionally spins up new instances in the ASG to fill Green. B can't switch instantly because of DNS TTL. C/D are unrelated.
+Explanation: CodeDeploy's Blue/Green deployment (ALB integration) leverages the listener's weighted forward. It creates a new Green target group and CodeDeploy adjusts the weights of the two target groups in the listener rule's forward action. E.g., start Blue 100/Green 0 → Linear10PercentEvery1Minute → Blue 0/Green 100 → terminate Blue after verification. It works on a single ALB. CodeDeploy additionally spins up new instances in the ASG to fill Green. B can't switch instantly because of DNS TTL. D/C are unrelated.
 
 ---
 

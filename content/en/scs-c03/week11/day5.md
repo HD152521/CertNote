@@ -348,10 +348,10 @@ We close this week with a final checklist.
 
 **Question 1.** A new fintech wants to quickly stand up a PCI-scoped multi-account environment and automatically have a secure baseline (log account, organization CloudTrail/Config, standard OUs). What is the most appropriate starting point?
 
-A) Manually configure Organizations, CloudTrail, and Config one by one  
+A) Turn on only GuardDuty  
 B) Set up a landing zone with AWS Control Tower to automatically lay down the Audit and Log Archive accounts, organization CloudTrail/Config, and the control baseline  
-C) Gather all workloads in a single account  
-D) Turn on only GuardDuty  
+C) Manually configure Organizations, CloudTrail, and Config one by one  
+D) Gather all workloads in a single account  
 
 **Answer: B**  
 Explanation: The starting point for quickly and consistently laying down a standard multi-account security baseline is the Control Tower landing zone. The Audit and Log Archive accounts, organization CloudTrail/Config, and controls are configured automatically. Manual configuration is slow and carries a high risk of omissions, consolidating into a single account goes against the isolation and blast radius principles, and GuardDuty alone is only one piece of detection, not the whole baseline.
@@ -361,11 +361,11 @@ Explanation: The starting point for quickly and consistently laying down a stand
 **Question 2.** We want to "prevent account administrators from stopping CloudTrail logging or deleting the GuardDuty detector." What is the most direct control?
 
 A) Grant administrators more permissions with IAM policies  
-B) Use an SCP to Deny cloudtrail:StopLogging, guardduty:DeleteDetector, and so on, with an exception through Condition only for the security maintenance role  
+B) Create an Audit Manager report  
 C) Raise the Security Hub score  
-D) Create an Audit Manager report  
+D) Use an SCP to Deny cloudtrail:StopLogging, guardduty:DeleteDetector, and so on, with an exception through Condition only for the security maintenance role  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The direct control that prevents disabling security services and deleting logs is an explicit Deny in an SCP. Exempting only a specific security role through Condition for maintenance automation secures both operability and enforcement. Granting more permissions through IAM goes in the opposite direction, and Security Hub scores and Audit Manager reports are only detection and attestation tools that do not block actions.
 
 ---
@@ -373,11 +373,11 @@ Explanation: The direct control that prevents disabling security services and de
 **Question 3.** Which of the following requirement-tool matches is NOT correct?
 
 A) "Consistently deploy WAF to ALBs across multiple accounts and automatically protect new ones" -> Firewall Manager  
-B) "Automatically collect and report evidence for auditors by framework" -> Audit Manager  
+B) "Define maximum permission boundaries and block Regions" -> Security Hub  
 C) "Continuously evaluate whether resources comply with rules" -> AWS Config  
-D) "Define maximum permission boundaries and block Regions" -> Security Hub  
+D) "Automatically collect and report evidence for auditors by framework" -> Audit Manager  
 
-**Answer: D**  
+**Answer: B**  
 Explanation: Defining maximum permission boundaries and blocking Regions is the role of SCPs (Organizations), not Security Hub. Security Hub is a tool for aggregating security findings and scoring. The other matches are accurate: organization-wide firewall deployment is Firewall Manager, evidence collection and reporting is Audit Manager, and configuration evaluation is Config. So the incorrect match is the one that attributes permission boundaries to Security Hub.
 
 ---
@@ -385,11 +385,11 @@ Explanation: Defining maximum permission boundaries and blocking Regions is the 
 **Question 4.** In an organization operated with Control Tower, an operator directly modified an SCP in the console. Afterward, applying new controls is blocked. What happened and how should it be handled?
 
 A) It is normal; leave it as is  
-B) Drift occurred — re-apply the landing zone to restore the declared state, and keep the discipline of not modifying Control Tower managed resources directly in the console  
+B) Delete the organization and recreate it  
 C) Permanently disable all controls  
-D) Delete the organization and recreate it  
+D) Drift occurred — re-apply the landing zone to restore the declared state, and keep the discipline of not modifying Control Tower managed resources directly in the console  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Directly modifying an SCP managed by Control Tower in the console causes drift, where the declared state and actual state diverge, blocking subsequent operations. The correct response is to restore the declared state by re-applying the landing zone and to establish the operating discipline of not manually touching managed resources. Leaving it, disabling everything, and recreating the organization are all excessive or dangerous.
 
 ---

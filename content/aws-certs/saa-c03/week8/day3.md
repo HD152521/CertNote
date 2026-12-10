@@ -274,38 +274,38 @@ D) S3 버킷 정책으로 Public Write 허용
 
 **문제 2.** 한 회사가 SaaS 앱에 직원이 회사 Okta SAML SSO로 로그인하게 만들고 싶다. 가장 적합한 구성은?
 
-A) IAM Identity Center
-B) Cognito User Pool에 SAML IdP로 Okta 등록
-C) Cognito Identity Pool 단독
-D) ALB authentication + OIDC
+A) Cognito User Pool에 SAML IdP로 Okta 등록
+B) ALB authentication + OIDC
+C) IAM Identity Center
+D) Cognito Identity Pool 단독
 
-**정답: B**
+**정답: A**
 
-해설: "사용자가 SaaS 앱에 SSO" 시나리오는 Cognito User Pool + 외부 SAML IdP(Okta/Azure AD/AD FS)가 표준이다. IAM Identity Center(A)는 직원이 AWS 콘솔/CLI에 SSO하는 용도이지 외부 앱 사용자 인증용이 아니다. C는 사용자 디렉터리가 없으므로 단독 불가. D는 ALB 앞단 인증으로 일부 가능하지만 일반 SaaS 인증 패턴은 User Pool + SAML이 정석.
+해설: "사용자가 SaaS 앱에 SSO" 시나리오는 Cognito User Pool + 외부 SAML IdP(Okta/Azure AD/AD FS)가 표준이다. IAM Identity Center(C)는 직원이 AWS 콘솔/CLI에 SSO하는 용도이지 외부 앱 사용자 인증용이 아니다. D는 사용자 디렉터리가 없으므로 단독 불가. B는 ALB 앞단 인증으로 일부 가능하지만 일반 SaaS 인증 패턴은 User Pool + SAML이 정석.
 
 ---
 
 **문제 3.** 한 API Gateway HTTP API가 Cognito User Pool 발급 JWT를 검증해야 한다. 가장 적합한 방식은?
 
-A) Lambda Authorizer로 매 요청마다 직접 검증
-B) JWT Authorizer 구성 (Cognito User Pool issuer + Audience 지정)
-C) IAM Auth 사용
-D) API Key 사용
+A) IAM Auth 사용
+B) API Key 사용
+C) Lambda Authorizer로 매 요청마다 직접 검증
+D) JWT Authorizer 구성 (Cognito User Pool issuer + Audience 지정)
 
-**정답: B**
+**정답: D**
 
-해설: HTTP API에는 JWT Authorizer가 네이티브로 있고, Cognito User Pool의 issuer URL과 App Client ID(audience)를 설정하면 자동으로 JWKS 캐시 + 서명 검증 + claim 확인을 처리한다. Lambda Authorizer(A)는 가능하지만 직접 JWKS 캐시·검증 코드를 작성해야 해 부담이 크다. C·D는 JWT 검증과 무관.
+해설: HTTP API에는 JWT Authorizer가 네이티브로 있고, Cognito User Pool의 issuer URL과 App Client ID(audience)를 설정하면 자동으로 JWKS 캐시 + 서명 검증 + claim 확인을 처리한다. Lambda Authorizer(C)는 가능하지만 직접 JWKS 캐시·검증 코드를 작성해야 해 부담이 크다. A·B는 JWT 검증과 무관.
 
 ---
 
 **문제 4.** 한 사용자가 비밀번호 유출이 의심된다. 이 사용자의 모든 활성 세션을 즉시 끊고 싶다. 가장 적절한 조치는?
 
-A) User Pool 삭제 후 재생성
-B) AdminUserGlobalSignOut으로 refresh token 무효화 + 비밀번호 강제 변경
-C) 백엔드 코드만 재배포
-D) 사용자에게 이메일로 안내만 발송
+A) 백엔드 코드만 재배포
+B) User Pool 삭제 후 재생성
+C) 사용자에게 이메일로 안내만 발송
+D) AdminUserGlobalSignOut으로 refresh token 무효화 + 비밀번호 강제 변경
 
-**정답: B**
+**정답: D**
 
 해설: AdminUserGlobalSignOut은 해당 사용자의 모든 refresh token을 즉시 무효화한다. 단 이미 발급된 ID/Access Token은 만료 전까지 유효하므로, 토큰 수명이 짧을수록(예: 5~15분) 빠르게 차단된다. 추가로 비밀번호 강제 변경으로 재로그인 시 새 비밀번호를 요구하게 한다. 정말 즉시 차단이 필요하면 백엔드에 token blocklist 레이어를 추가로 두는 게 표준이다.
 
@@ -313,14 +313,14 @@ D) 사용자에게 이메일로 안내만 발송
 
 **문제 5.** 한 회사가 회원 가입 시 회사 도메인 이메일(`@mycompany.com`)만 허용하려 한다. 가장 적절한 방식은?
 
-A) PreSignUp Lambda Trigger에서 이메일 도메인 검증, 일치하지 않으면 예외
+A) 사용자에게 안내 메시지만 표시
 B) IAM 정책으로 차단
-C) PostAuthentication Lambda Trigger
-D) 사용자에게 안내 메시지만 표시
+C) PreSignUp Lambda Trigger에서 이메일 도메인 검증, 일치하지 않으면 예외
+D) PostAuthentication Lambda Trigger
 
-**정답: A**
+**정답: C**
 
-해설: PreSignUp Lambda Trigger는 가입 직전에 호출되므로 이메일 도메인을 검증하고 조건에 맞지 않으면 예외를 던져 가입을 막을 수 있다. B는 사용자 가입 흐름에 영향 못 줌. C는 인증 후라 가입은 이미 완료. D는 강제력 없음. 외부 IdP에서 들어온 사용자도 PreSignUp이 호출되므로 동일하게 차단 가능하다.
+해설: PreSignUp Lambda Trigger는 가입 직전에 호출되므로 이메일 도메인을 검증하고 조건에 맞지 않으면 예외를 던져 가입을 막을 수 있다. B는 사용자 가입 흐름에 영향 못 줌. D는 인증 후라 가입은 이미 완료. A는 강제력 없음. 외부 IdP에서 들어온 사용자도 PreSignUp이 호출되므로 동일하게 차단 가능하다.
 
 ---
 
@@ -339,14 +339,14 @@ D) IAM 사용자로 모두 생성
 
 **문제 7.** 한 회사가 위험한 IP·지역·디바이스에서의 로그인 시도에 자동으로 MFA를 요구하고 싶다. 가장 적합한 기능은?
 
-A) GuardDuty
-B) Cognito Advanced Security Features의 Adaptive Authentication
+A) Cognito Advanced Security Features의 Adaptive Authentication
+B) IAM MFA 정책
 C) WAF Rate-based Rule
-D) IAM MFA 정책
+D) GuardDuty
 
-**정답: B**
+**정답: A**
 
-해설: Cognito Advanced Security의 Adaptive Authentication은 로그인 시도의 위험도를 ML로 평가해 risk score를 매기고, Medium 이상이면 자동으로 MFA를 추가 요구하거나 High면 차단한다. GuardDuty(A)는 AWS 계정/리소스 위협 탐지이지 사용자 인증 위협 탐지가 아니다. C는 트래픽 속도 제한, D는 IAM 사용자(직원)용이지 앱 사용자용이 아니다.
+해설: Cognito Advanced Security의 Adaptive Authentication은 로그인 시도의 위험도를 ML로 평가해 risk score를 매기고, Medium 이상이면 자동으로 MFA를 추가 요구하거나 High면 차단한다. GuardDuty(D)는 AWS 계정/리소스 위협 탐지이지 사용자 인증 위협 탐지가 아니다. C는 트래픽 속도 제한, B는 IAM 사용자(직원)용이지 앱 사용자용이 아니다.
 
 ---
 

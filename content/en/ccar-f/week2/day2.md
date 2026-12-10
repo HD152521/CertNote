@@ -63,9 +63,9 @@
 **Question 1.** Which most accurately describes the difference between a system prompt and a user message?
 
 A) The system prompt is fixed throughout the conversation, and the user message changes every turn  
-B) The two play exactly the same role  
-C) Only the user can see the system prompt  
-D) The user message always holds longer content  
+B) The user message always holds longer content  
+C) The two play exactly the same role  
+D) Only the user can see the system prompt  
 
 **Answer: A**  
 Explanation: The system prompt holds content that doesn't change throughout the conversation, such as role, tone, and constraints, while the user message holds the request actually being made that turn and changes each time.
@@ -74,34 +74,34 @@ Explanation: The system prompt holds content that doesn't change throughout the 
 
 **Question 2.** What is the most appropriate reason to put role, tone, and constraints in the system prompt rather than in every user message?
 
-A) Because the system prompt is shorter  
-B) Because they can be kept consistent without repetition even as the conversation gets long  
-C) Because user messages have a character limit  
-D) Because only the system prompt supports Korean  
+A) Because only the system prompt supports Korean  
+B) Because user messages have a character limit  
+C) Because the system prompt is shorter  
+D) Because they can be kept consistent without repetition even as the conversation gets long  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Instead of writing the same role and constraints in again every turn, fixing them once in the system prompt keeps that setup from fading and consistent even as the conversation grows long.
 
 ---
 
 **Question 3.** Which is the most appropriate design for the possibility that instructions in the system prompt and the user's request conflict?
 
-A) Leave it to the model to judge on its own whenever a conflict arises  
-B) Decide in advance which side's instruction takes priority and reflect it in the design  
-C) Always ignore the user message  
-D) It is better not to use a system prompt  
+A) Always ignore the user message  
+B) It is better not to use a system prompt  
+C) Decide in advance which side's instruction takes priority and reflect it in the design  
+D) Leave it to the model to judge on its own whenever a conflict arises  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If you don't consider the possibility of conflict at the design stage and set a priority in advance, the model's judgment may differ from situation to situation and its behavior may be inconsistent.
 
 ---
 
 **Question 4.** What is the most appropriate way to reduce the risk of prompt leakage?
 
-A) Write the system prompt as long as possible  
-B) Don't put secret information in the system prompt in the first place, or minimize it  
+A) Don't put secret information in the system prompt in the first place, or minimize it  
+B) Write the system prompt as long as possible  
 C) Encrypt the user message  
 D) Place the system prompt after the user message  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: There is no single method that completely prevents prompt leakage, but not writing sensitive information into the system prompt in the first place, or minimizing it, is the most basic and effective defense.

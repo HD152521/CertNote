@@ -205,12 +205,12 @@ Next week we move to the stage of operating the deployed models: orchestration a
 **Question 1.** An inference workload has the requirements "individual requests, 300 MB input payload, about 10 minutes of processing, and results retrieved from S3 after completion." What is the most appropriate option?
 
 A) Real-time endpoint  
-B) Serverless inference  
+B) Batch transform  
 C) Asynchronous inference  
-D) Batch transform  
+D) Serverless inference  
 
 **Answer: C**  
-Explanation: A 300 MB payload and 10 minutes of processing exceed the real-time/serverless limits (25 MB / 4 MB payload, 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 exactly matches asynchronous inference (up to 1 GB, 60 minutes). A and B are eliminated by the payload and time constraints, and D processes a whole dataset in bulk, which differs from the "individual request" pattern.
+Explanation: A 300 MB payload and 10 minutes of processing exceed the real-time/serverless limits (25 MB / 4 MB payload, 60 seconds), and the pattern of receiving individual requests in a queue and storing results in S3 exactly matches asynchronous inference (up to 1 GB, 60 minutes). A and D are eliminated by the payload and time constraints, and B processes a whole dataset in bulk, which differs from the "individual request" pattern.
 
 ---
 
@@ -228,36 +228,36 @@ Explanation: The key distinction is that MME shares the same container and dynam
 
 **Question 3.** Even with autoscaling applied to a real-time endpoint, latency spikes during a predictable large traffic surge (a year-end sale). What is the most appropriate complement?
 
-A) Reduce MaxCapacity to 1  
-B) Use scheduled scaling to secure capacity ahead of the sale, or raise MinCapacity  
-C) Switch to serverless  
-D) Downgrade the instance type to CPU  
+A) Use scheduled scaling to secure capacity ahead of the sale, or raise MinCapacity  
+B) Reduce MaxCapacity to 1  
+C) Downgrade the instance type to CPU  
+D) Switch to serverless  
 
-**Answer: B**  
-Explanation: Autoscaling takes time to launch new instances and pass health checks, so it cannot immediately keep up with a sudden spike; for predictable surges, prepare by increasing capacity in advance with scheduled scaling or by raising `MinCapacity`. A makes it worse by reducing capacity, C is more vulnerable to spikes because of cold starts, and D lowers performance and increases latency.
+**Answer: A**  
+Explanation: Autoscaling takes time to launch new instances and pass health checks, so it cannot immediately keep up with a sudden spike; for predictable surges, prepare by increasing capacity in advance with scheduled scaling or by raising `MinCapacity`. B makes it worse by reducing capacity, D is more vulnerable to spikes because of cold starts, and C lowers performance and increases latency.
 
 ---
 
 **Question 4.** Which of the following pairings of an inference cost reduction scenario and an appropriate technique is incorrect?
 
-A) Hundreds of models of the same kind → multi-model endpoint (MME)  
+A) GPU cost burden of large-scale deep learning inference → AWS Inferentia  
 B) Intermittent workload whose traffic drops to 0 → serverless/asynchronous  
-C) GPU cost burden of large-scale deep learning inference → AWS Inferentia  
-D) Reduce XGBoost inference cost → switch to GPU (p4d) instances  
+C) Reduce XGBoost inference cost → switch to GPU (p4d) instances  
+D) Hundreds of models of the same kind → multi-model endpoint (MME)  
 
-**Answer: D**  
-Explanation: Tree-based models such as XGBoost gain almost nothing from GPU parallelization, so switching to a high-performance GPU (p4d) only increases cost with no benefit; CPU instances are appropriate. A, B, and C are all correct cost-saving pairings: consolidating many models (MME), scaling to 0 when idle (serverless/asynchronous), and accelerating deep learning inference (Inferentia), respectively.
+**Answer: C**  
+Explanation: Tree-based models such as XGBoost gain almost nothing from GPU parallelization, so switching to a high-performance GPU (p4d) only increases cost with no benefit; CPU instances are appropriate. D, B, and A are all correct cost-saving pairings: consolidating many models (MME), scaling to 0 when idle (serverless/asynchronous), and accelerating deep learning inference (Inferentia), respectively.
 
 ---
 
 **Question 5.** While deploying a new model to a live real-time endpoint, you want to validate its performance on production traffic first, without exposing the new model's responses to users. What is the most appropriate method?
 
-A) An A/B test with ProductionVariant weights of 50:50  
-B) Shadow testing: send a copy of the traffic to the new model and discard the responses  
-C) Delete and recreate the endpoint  
-D) Reprocess historical data with batch transform  
+A) Reprocess historical data with batch transform  
+B) Delete and recreate the endpoint  
+C) Shadow testing: send a copy of the traffic to the new model and discard the responses  
+D) An A/B test with ProductionVariant weights of 50:50  
 
-**Answer: B**  
-Explanation: Shadow testing sends a copy of production traffic to the new model but discards its responses instead of returning them to users, so you can validate the new model's performance without affecting real users. A violates the "no exposure" condition because half of the users actually receive the new model's responses, C causes downtime, and D is not validation on real-time production traffic.
+**Answer: C**  
+Explanation: Shadow testing sends a copy of production traffic to the new model but discards its responses instead of returning them to users, so you can validate the new model's performance without affecting real users. D violates the "no exposure" condition because half of the users actually receive the new model's responses, B causes downtime, and A is not validation on real-time production traffic.
 
 ---

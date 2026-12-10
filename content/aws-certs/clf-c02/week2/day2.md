@@ -231,23 +231,23 @@ S3 안에서도 데이터를 "얼마나 자주 접근하느냐"에 따라 가격
 **문제 1.** 여러 EC2 인스턴스가 동시에 같은 파일에 접근하여 읽고 써야 하는 Linux 기반 워크로드가 있다. 가장 적합한 스토리지는?
 
 A) EBS  
-B) EFS  
+B) 인스턴스 스토어  
 C) S3 Glacier Deep Archive  
-D) 인스턴스 스토어  
+D) EFS  
 
-**정답: B**  
+**정답: D**  
 해설: EFS는 여러 EC2가 동시에 마운트해 공유할 수 있는 파일 시스템으로, "여러 서버가 같은 파일을 공유"라는 조건에 정확히 맞는다. EBS는 기본적으로 한 인스턴스 전용 디스크이고, Glacier는 자주 접근하지 않는 아카이브용이라 동시 파일 공유와 무관하다.
 
 ---
 
 **문제 2.** 법적 의무로 7년간 보관해야 하지만 거의 꺼내 볼 일이 없는 대용량 감사 로그를 가장 저렴하게 저장하려고 한다. 적합한 S3 스토리지 클래스는?
 
-A) S3 Standard  
-B) S3 Standard-IA  
-C) S3 Glacier Deep Archive  
+A) S3 Glacier Deep Archive  
+B) S3 Standard  
+C) S3 Standard-IA  
 D) S3 Intelligent-Tiering  
 
-**정답: C**  
+**정답: A**  
 해설: Glacier Deep Archive는 S3에서 보관료가 가장 저렴한 클래스로, 꺼내는 데 수 시간이 걸리지만 "거의 접근하지 않는 장기 보관"에는 가장 비용 효율적이다. Standard는 자주 접근하는 데이터용이라 비싸고, Standard-IA는 가끔 접근용, Intelligent-Tiering은 접근 패턴을 모를 때 쓰는 자동 계층화 옵션이다.
 
 ---

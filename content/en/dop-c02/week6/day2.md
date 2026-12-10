@@ -466,24 +466,24 @@ In ECS deployment automation, the difference in file formats between the two dep
 
 **Question 1.** In an ECS Blue/Green deployment, what combination of files must CodeBuild output?
 
-A) imagedefinitions.json only
-B) taskdef.json + appspec.yaml + imageDetail.json (the image URI in taskdef.json is the `<IMAGE1_NAME>` placeholder)
+A) taskdef.json + appspec.yaml + imageDetail.json (the image URI in taskdef.json is the `<IMAGE1_NAME>` placeholder)
+B) template.yaml + parameters.json
 C) buildspec.yml + Dockerfile
-D) template.yaml + parameters.json
+D) imagedefinitions.json only
 
-**Answer: B**
+**Answer: A**
 Explanation: A Blue/Green deployment (CodeDeploy ECS Provider) needs three files. In `taskdef.json` the container image URI is the `<IMAGE1_NAME>` placeholder, and `imageDetail.json` holds the actual image URI. `appspec.yaml` defines the CodeDeploy deployment hooks (BeforeInstall, AfterInstall, and so on) and the ALB settings. A Rolling deployment needs only one file, `imagedefinitions.json`.
 
 ---
 
 **Question 2.** In ECS Service Auto Scaling, how do you implement the requirement "set the minimum Task count to 10 at 9 AM on weekdays and reduce it back to 2 at 6 PM"?
 
-A) Create hourly alarms with CloudWatch Alarms
-B) Set a cron schedule with an Application Auto Scaling Scheduled Action
-C) Run Lambda every hour to call update-service
-D) Manually change the ECS Service's desiredCount every day
+A) Manually change the ECS Service's desiredCount every day
+B) Run Lambda every hour to call update-service
+C) Set a cron schedule with an Application Auto Scaling Scheduled Action
+D) Create hourly alarms with CloudWatch Alarms
 
-**Answer: B**
+**Answer: C**
 Explanation: A Scheduled Action is the exact tool for this requirement: MinCapacity=10 at `cron(0 0 * * MON-FRI *)` (UTC 00:00 = KST 09:00), and MinCapacity=2 at `cron(0 9 * * MON-FRI *)` (UTC 09:00 = KST 18:00). When Target Tracking and Scheduled Actions are used together, the Scheduled Action raises MinCapacity to guarantee a minimum Task count, and Target Tracking handles additional scaling on top of that to match the actual load.
 
 ---
@@ -503,11 +503,11 @@ Explanation: base=2 guarantees that the first 2 Tasks are always On-Demand. The 
 **Question 4.** When trying to connect to a running container with ECS Exec, an "ExecuteCommandAgent is not running" error occurs. What is the most likely cause?
 
 A) The Task Role has no permissions
-B) enableExecuteCommand was set in the Task Definition, but the Service was not updated with --enable-execute-command or new Tasks were not created with --force-new-deployment
-C) There is no VPC endpoint
-D) The ECS cluster version is low
+B) The ECS cluster version is low
+C) enableExecuteCommand was set in the Task Definition, but the Service was not updated with --enable-execute-command or new Tasks were not created with --force-new-deployment
+D) There is no VPC endpoint
 
-**Answer: B**
+**Answer: C**
 Explanation: The ECS Exec Agent is initialized when a Task starts. Even if you set enableExecuteCommand on the Service, it does not apply to existing Tasks that are already running. You must replace the existing Tasks with `--force-new-deployment` so that new Tasks start with the ECS Exec Agent. The cause could also be that enableExecuteCommand is missing from the Task Definition (this also needs checking) or that the Task Role lacks ssmmessages permissions, but the specific error "Agent is not running" often appears when new Tasks have not been created yet.
 
 ---
@@ -526,25 +526,25 @@ Explanation: `maximumPercent` (default 200%) is the maximum percentage of Tasks 
 
 **Question 6.** You pushed a new version to ECR under the same image tag (`latest`), but the ECS Service did not update automatically. What is the command to force a manual update?
 
-A) aws ecs update-service --task-definition :latest
-B) aws ecs update-service --cluster prod --service checkout --force-new-deployment
+A) aws ecs update-service --cluster prod --service checkout --force-new-deployment
+B) aws ecs update-service --task-definition :latest
 C) aws ecs start-task
 D) aws ecs run-task
 
-**Answer: B**
+**Answer: A**
 Explanation: `--force-new-deployment` forces the ECS Service to start new Tasks without changing the Task Definition. Since the image is pulled again when a new Task starts, the `latest` image newly pushed to ECR is used. This approach goes against the IMMUTABLE tag principle (because a different image is used under the same tag), but it is used in urgent situations that need a quick hotfix deployment without changing the tag. In the long term, using commit-SHA-based tags is recommended.
 
 ---
 
 **Question 7.** What design prevents loss of payment transactions when an ECS Fargate Spot Task is suddenly reclaimed?
 
-A) Use only On-Demand instead of Fargate Spot
-B) Implement graceful shutdown logic that rejects new requests on SIGTERM and exits after finishing in-flight transactions + DB transactions roll back automatically through the ACID guarantee
-C) Save the data to the local disk before the Task terminates
-D) Detect the Spot reclaim with CloudWatch Events and recover manually
+A) Detect the Spot reclaim with CloudWatch Events and recover manually
+B) Use only On-Demand instead of Fargate Spot
+C) Implement graceful shutdown logic that rejects new requests on SIGTERM and exits after finishing in-flight transactions + DB transactions roll back automatically through the ACID guarantee
+D) Save the data to the local disk before the Task terminates
 
-**Answer: B**
-Explanation: 2 minutes before Fargate Spot reclaim, SIGTERM is delivered to the container through the ECS Agent. The application handles SIGTERM to (1) respond 503 to new HTTP requests → the load balancer routes to other Tasks, (2) wait up to 25 seconds (stopTimeout 30 seconds - 5 seconds margin) for in-flight transactions to finish, and (3) DB transactions either complete or roll back automatically through the RDBMS's ACID guarantee. The local disk (C) disappears when the Task terminates, so it has no persistence.
+**Answer: C**
+Explanation: 2 minutes before Fargate Spot reclaim, SIGTERM is delivered to the container through the ECS Agent. The application handles SIGTERM to (1) respond 503 to new HTTP requests → the load balancer routes to other Tasks, (2) wait up to 25 seconds (stopTimeout 30 seconds - 5 seconds margin) for in-flight transactions to finish, and (3) DB transactions either complete or roll back automatically through the RDBMS's ACID guarantee. The local disk (D) disappears when the Task terminates, so it has no persistence.
 
 ---
 

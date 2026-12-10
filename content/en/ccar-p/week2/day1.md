@@ -55,24 +55,24 @@
 
 **Question 1.** When drawing a block diagram, which is the most appropriate scope of responsibility for one block?
 
-A) Pack as many functions as possible into one block to raise efficiency  
-B) Split the blocks so that each block carries only one responsibility  
+A) Split the blocks so that each block carries only one responsibility  
+B) Decide the code implementation method before the division of responsibilities  
 C) To minimize the number of blocks, put input and output in the same block  
-D) Decide the code implementation method before the division of responsibilities  
+D) Pack as many functions as possible into one block to raise efficiency  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The purpose of a block diagram is to divide responsibilities clearly. When one block carries several responsibilities, it becomes hard to pinpoint its failure point, and it also becomes hard to change the design later.
 
 ---
 
 **Question 2.** In the internal document search assistant design, which is the most appropriate reason to place the "employee's document access permission check" before the search step?
 
-A) Because the permission check requires less computation than search  
-B) Because if permissions are checked after search, content from unauthorized documents has already entered the model context  
-C) Because order does not affect the result, so it can go anywhere  
-D) Because the permission check is needed only at the response generation step  
+A) Because the permission check is needed only at the response generation step  
+B) Because the permission check requires less computation than search  
+C) Because if permissions are checked after search, content from unauthorized documents has already entered the model context  
+D) Because order does not affect the result, so it can go anywhere  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The range of accessible documents must be narrowed before searching. If permissions are checked after search, unauthorized documents have already been exposed to the model, so it is too late.
 
 ---

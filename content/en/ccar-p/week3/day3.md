@@ -61,34 +61,34 @@
 
 **Question 1.** Which is the most accurate description of what the structured output feature guarantees?
 
-A) It guarantees that every fact in the output is accurate  
-B) It guarantees that the output follows the set schema structure, and the accuracy of the content itself must be verified separately  
-C) It automatically skips the extra thinking process to reduce latency  
-D) It lets you fetch up-to-date information without a tool call  
+A) It lets you fetch up-to-date information without a tool call  
+B) It automatically skips the extra thinking process to reduce latency  
+C) It guarantees that every fact in the output is accurate  
+D) It guarantees that the output follows the set schema structure, and the accuracy of the content itself must be verified separately  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Structured output is a format (schema) guarantee feature. The accuracy of the content needs separate verification, and mistaking this for a "content guarantee" is a common error.
 
 ---
 
 **Question 2.** Which is the most evidence-based way to decide whether to turn on extended thinking?
 
-A) Turn it on by default for every task, since leaving it always on can never hurt  
-B) Use an evaluation set to confirm whether there were actually cases often wrong without extra thinking, and turn it on after comparing against the cost and latency price  
+A) It has no effect on latency, so consider only cost  
+B) Turn it on by default for every task, since leaving it always on can never hurt  
 C) Never turn it on unless the user asks  
-D) It has no effect on latency, so consider only cost  
+D) Use an evaluation set to confirm whether there were actually cases often wrong without extra thinking, and turn it on after comparing against the cost and latency price  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Extended thinking comes with a cost and latency price, so it is appropriate to confirm the actual need with evidence such as an evaluation set and decide by comparing against that price. Turning it always on or always off has no basis.
 
 ---
 
 **Question 3.** What is the correct way to handle the combination constraints of using extended thinking, structured output, and tool use together?
 
-A) Pin the constraints you checked once as permanent fixed values in the design document  
-B) Check the current constraints in the official documentation right before implementation, and record the date checked and who checked  
+A) Check the current constraints in the official documentation right before implementation, and record the date checked and who checked  
+B) Pin the constraints you checked once as permanent fixed values in the design document  
 C) Combination constraints do not change, so checking only at the start is enough  
 D) Always avoid using combinations and use only one feature at a time  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Feature combination constraints can change, so you need a procedure of checking in the official documentation right before implementation and recording the date and person. Pinning them as fixed values or skipping the check leads you to design on stale assumptions.

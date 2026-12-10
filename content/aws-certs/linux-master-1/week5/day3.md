@@ -156,12 +156,12 @@ swapoff /swapfile          # 정리
 
 **문제 1.** LVM의 구성 계층을 아래에서 위로(물리→논리) 올바른 순서로 나열한 것은?
 
-A) LV → VG → PV
+A) PV → VG → LV
 B) PV → LV → VG
-C) PV → VG → LV
-D) VG → PV → LV
+C) VG → PV → LV
+D) LV → VG → PV
 
-**정답: C**
+**정답: A**
 
 해설: 디스크/파티션을 PV(Physical Volume)로 만들고, 여러 PV를 묶어 VG(Volume Group) 풀을 만들며, VG에서 잘라내 LV(Logical Volume)를 만든다. 생성 명령도 pvcreate→vgcreate→lvcreate 순이다.
 
@@ -169,12 +169,12 @@ D) VG → PV → LV
 
 **문제 2.** `lvextend -L +5G /dev/myvg/mylv`로 LV를 늘린 뒤, 그 위 ext4 파일시스템의 용량까지 실제로 반영하려면 추가로 실행해야 하는 명령은?
 
-A) `mkfs.ext4 /dev/myvg/mylv`
-B) `resize2fs /dev/myvg/mylv`
-C) `xfs_growfs /dev/myvg/mylv`
-D) `mount -a`
+A) `xfs_growfs /dev/myvg/mylv`
+B) `mount -a`
+C) `mkfs.ext4 /dev/myvg/mylv`
+D) `resize2fs /dev/myvg/mylv`
 
-**정답: B**
+**정답: D**
 
 해설: lvextend는 LV(그릇)만 키운다. ext 계열 파일시스템 용량을 LV 크기에 맞추려면 `resize2fs`를 따로 실행해야 한다. xfs라면 `xfs_growfs`(마운트포인트 인자)를 쓴다.
 
@@ -182,10 +182,10 @@ D) `mount -a`
 
 **문제 3.** 스왑 영역(swap)에 대한 설명으로 옳지 않은 것은?
 
-A) `mkswap`으로 스왑 시그니처를 기록해 초기화한다
-B) `swapon`으로 활성화하고 `swapoff`로 비활성화한다
+A) `swapon`으로 활성화하고 `swapoff`로 비활성화한다
+B) 스왑 파티션뿐 아니라 일반 파일(스왑 파일)도 스왑으로 쓸 수 있다
 C) 일반 파일시스템처럼 `mount` 명령으로 디렉터리에 마운트해서 사용한다
-D) 스왑 파티션뿐 아니라 일반 파일(스왑 파일)도 스왑으로 쓸 수 있다
+D) `mkswap`으로 스왑 시그니처를 기록해 초기화한다
 
 **정답: C**
 
@@ -196,11 +196,11 @@ D) 스왑 파티션뿐 아니라 일반 파일(스왑 파일)도 스왑으로 �
 **문제 4.** 기존 VG에 남은 공간이 없을 때, 새 디스크 `/dev/sdd1`을 추가해 LV를 확장하려 한다. 올바른 명령 순서는?
 
 A) lvextend → pvcreate → vgextend → resize2fs
-B) pvcreate → vgextend → lvextend → resize2fs
-C) vgextend → pvcreate → lvextend → resize2fs
-D) pvcreate → lvextend → vgextend → resize2fs
+B) pvcreate → lvextend → vgextend → resize2fs
+C) pvcreate → vgextend → lvextend → resize2fs
+D) vgextend → pvcreate → lvextend → resize2fs
 
-**정답: B**
+**정답: C**
 
 해설: 새 디스크를 PV로 만들고(`pvcreate`), VG에 편입해 풀을 키우고(`vgextend`), LV를 늘린 뒤(`lvextend`), 파일시스템을 확장(`resize2fs`)한다.
 
@@ -208,12 +208,12 @@ D) pvcreate → lvextend → vgextend → resize2fs
 
 **문제 5.** `/etc/fstab`에 스왑 파티션 `/dev/sdb2`를 부팅 시 자동 활성화하도록 등록할 때 올바른 형식은?
 
-A) `/dev/sdb2  /swap  swap  defaults  0  2`
-B) `/dev/sdb2  none   swap  sw        0  0`
-C) `/dev/sdb2  swap   ext4  sw        1  1`
+A) `/dev/sdb2  swap   ext4  sw        1  1`
+B) `/dev/sdb2  /swap  swap  defaults  0  2`
+C) `/dev/sdb2  none   swap  sw        0  0`
 D) `/dev/sdb2  /mnt   swap  auto      0  1`
 
-**정답: B**
+**정답: C**
 
 해설: 스왑은 마운트포인트가 없으므로 `none`(또는 swap), 타입은 `swap`, 옵션은 `sw`, dump·pass는 모두 0이다. `swapon -a`로 일괄 활성화한다.
 
@@ -221,12 +221,12 @@ D) `/dev/sdb2  /mnt   swap  auto      0  1`
 
 **문제 6.** VG의 남은 공간 전부를 사용해 LV를 만드는 명령으로 옳은 것은?
 
-A) `lvcreate -L 100% -n mylv myvg`
-B) `lvcreate -l 100%FREE -n mylv myvg`
-C) `lvextend -L 100% myvg`
-D) `vgcreate -l 100%FREE mylv myvg`
+A) `lvextend -L 100% myvg`
+B) `vgcreate -l 100%FREE mylv myvg`
+C) `lvcreate -l 100%FREE -n mylv myvg`
+D) `lvcreate -L 100% -n mylv myvg`
 
-**정답: B**
+**정답: C**
 
 해설: `-l`(소문자)은 PE 개수/백분율 지정으로 `100%FREE`는 VG의 남은 공간 전부를 의미한다. `-n`은 LV 이름, `-L`(대문자)은 절대 용량 지정이다.
 

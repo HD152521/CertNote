@@ -123,7 +123,7 @@ A Subscription delivers a Log Group's new logs to another service in real time. 
 { ($.statusCode = 5*) || ($.statusCode = 4*) }  # OR condition
 ```
 
-A Subscription Filter is push-based, so latency is a few seconds. However, a Log Group can have **at most 2** Subscription Filters (since 2023). If you need more, use a fan-out structure: send once to Kinesis Data Streams and have multiple consumers read from it. Another trap: a Subscription Filter **applies only to newly arriving logs** (forward-only). To process past logs retroactively, you need a separate export task.
+A Subscription Filter is push-based, so latency is a few seconds. However, a Log Group can have **at most 5** Subscription Filters (not adjustable). If you need more, use a fan-out structure: send once to Kinesis Data Streams and have multiple consumers read from it. Another trap: a Subscription Filter **applies only to newly arriving logs** (forward-only). To process past logs retroactively, you need a separate export task.
 
 As a hypothetical case, a company built an automation where, when the "Out of Memory: Kill process" pattern is detected in EC2's syslog, a Lambda automatically restarts the instance and sends a Slack alert to the operator. Average downtime dropped from minutes to seconds. In addition, the same Lambda published the alarm occurrence count as a metric, automatically identifying instance types where OOM repeats → replacing them with a larger-memory type in the next deployment, creating a closed-loop operations automation.
 
@@ -383,11 +383,11 @@ Explanation: When the "Out of Memory" pattern matches in the Subscription Filter
 **Question 6.** You want to analyze ERROR logs from 50 accounts in real time in a central security account via Cross-Account. What is the most appropriate pattern?
 
 A) Export to S3 from each account and run central Athena queries
-B) Subscription Filter on each account's Log Group → the central account's Log Destination (Kinesis Data Streams) → OpenSearch
+B) Replace with CloudTrail
 C) Create IAM Roles in the 50 accounts and poll GetLogEvents from the center every minute
-D) Replace with CloudTrail
+D) Subscription Filter on each account's Log Group → the central account's Log Destination (Kinesis Data Streams) → OpenSearch
 
-**Answer: B**
+**Answer: D**
 Explanation: Real-time requirement → Subscription Filter + Cross-Account Kinesis. Create the Logs Destination resource in the central account, and allow the source accounts' `logs:PutSubscriptionFilter` through the central account's Destination Policy. Do integrated search with Kibana in the central OpenSearch. CloudWatch Cross-Account Observability (2022) is also an alternative that achieves the same result more simply.
 
 ---

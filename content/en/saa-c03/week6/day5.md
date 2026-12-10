@@ -208,49 +208,49 @@ EventBridge (schedule / events)
 
 **Question 1.** A Lambda function normally handles only a small number of requests, but every day at 9 AM hundreds of users connect at the same time and cold starts cause it to violate the response latency SLA. What is the best solution?
 
-A) Set Reserved Concurrency high to block interference from other functions
-B) Configure Provisioned Concurrency and scale up at 8:55 AM with Application Auto Scaling
+A) Configure Provisioned Concurrency and scale up at 8:55 AM with Application Auto Scaling
+B) Migrate the Lambda function to EC2
 C) Raise the Lambda function's memory to the maximum (10GB) to shorten initialization time
-D) Migrate the Lambda function to EC2
+D) Set Reserved Concurrency high to block interference from other functions
 
-**Answer: B**
-Explanation: Provisioned Concurrency prepares warm execution environments in advance, making the cold start 0ms. With Application Auto Scaling, you can automatically increase Provisioned Concurrency at 8:55 AM and reduce it after the peak. Reserved Concurrency (A) is for isolation and does not fix cold starts. Increasing memory (C) reduces cold start time but is not a fundamental fix.
+**Answer: A**
+Explanation: Provisioned Concurrency prepares warm execution environments in advance, making the cold start 0ms. With Application Auto Scaling, you can automatically increase Provisioned Concurrency at 8:55 AM and reduce it after the peak. Reserved Concurrency (D) is for isolation and does not fix cold starts. Increasing memory (C) reduces cold start time but is not a fundamental fix.
 
 ---
 
 **Question 2.** You are providing an API to external SaaS partners. You must limit each partner to 10,000 requests per month, block requests when the limit is exceeded, and provide a per-partner usage dashboard. What is the best API Gateway type and feature?
 
 A) HTTP API + Lambda Authorizer
-B) REST API + Usage Plan + API Key
-C) WebSocket API + $connect handler
+B) WebSocket API + $connect handler
+C) REST API + Usage Plan + API Key
 D) HTTP API + JWT Authorizer
 
-**Answer: B**
-Explanation: API Keys and Usage Plans are features unique to REST API. In a Usage Plan you set Throttle (requests per second limit) and Quota (total requests per period limit), and associate them with per-partner API Keys. A Usage Plan also provides per-partner usage tracking data. HTTP API (A, D) does not support API Keys and Usage Plans. WebSocket (C) is for real-time two-way communication.
+**Answer: C**
+Explanation: API Keys and Usage Plans are features unique to REST API. In a Usage Plan you set Throttle (requests per second limit) and Quota (total requests per period limit), and associate them with per-partner API Keys. A Usage Plan also provides per-partner usage tracking data. HTTP API (A, D) does not support API Keys and Usage Plans. WebSocket (B) is for real-time two-way communication.
 
 ---
 
 **Question 3.** In an order processing system, three steps (payment charge, inventory deduction, shipping request) must run in order. The payment charge must run exactly once, and if any step fails, the previous steps must be canceled (refund, inventory restoration). What is the best architecture?
 
-A) SQS FIFO → Lambda chain → each Lambda synchronously invokes the next Lambda
-B) Step Functions Standard + Saga pattern (compensating transactions with Retry + Catch)
+A) Step Functions Standard + Saga pattern (compensating transactions with Retry + Catch)
+B) EventBridge event chain (each service publishes and subscribes to events)
 C) Step Functions Express (high throughput, cost-effective)
-D) EventBridge event chain (each service publishes and subscribes to events)
+D) SQS FIFO → Lambda chain → each Lambda synchronously invokes the next Lambda
 
-**Answer: B**
-Explanation: Exactly-once guarantee for the payment charge → Step Functions Standard (exactly-once, not at-least-once). Compensating transactions on failure (refund, inventory restoration) → Saga pattern (Catch + compensating transaction states). Express (C) is at-least-once, so the payment could run more than once. An SQS Lambda chain (A) makes exact execution order and compensating transaction management complex. An EventBridge chain (D) makes tracking execution state and compensation difficult.
+**Answer: A**
+Explanation: Exactly-once guarantee for the payment charge → Step Functions Standard (exactly-once, not at-least-once). Compensating transactions on failure (refund, inventory restoration) → Saga pattern (Catch + compensating transaction states). Express (C) is at-least-once, so the payment could run more than once. An SQS Lambda chain (D) makes exact execution order and compensating transaction management complex. An EventBridge chain (B) makes tracking execution state and compensation difficult.
 
 ---
 
 **Question 4.** You are building a real-time collaborative document editing service. When multiple users edit the same document, one user's changes must be delivered to the other users immediately. What is the best AWS architecture?
 
-A) REST API Gateway + client polling (checking for changes every second)
+A) AppSync GraphQL + Subscription
 B) API Gateway WebSocket + Lambda (store the connectionId in $connect, push to all connections on change)
-C) AppSync GraphQL + Subscription
-D) SNS + client HTTP Long Polling
+C) SNS + client HTTP Long Polling
+D) REST API Gateway + client polling (checking for changes every second)
 
-**Answer: C**
-Explanation: AppSync GraphQL Subscription (C) provides managed real-time WebSocket connections and can automatically push DynamoDB changes to clients. It requires little infrastructure management and integrates GraphQL queries with real-time. API Gateway WebSocket (B) is also valid, but you must implement connectionId management and push logic yourself. Polling (A, D) is not real-time and generates many unnecessary requests.
+**Answer: A**
+Explanation: AppSync GraphQL Subscription (A) provides managed real-time WebSocket connections and can automatically push DynamoDB changes to clients. It requires little infrastructure management and integrates GraphQL queries with real-time. API Gateway WebSocket (B) is also valid, but you must implement connectionId management and push logic yourself. Polling (D, C) is not real-time and generates many unnecessary requests.
 
 ---
 
@@ -258,10 +258,10 @@ Explanation: AppSync GraphQL Subscription (C) provides managed real-time WebSock
 
 A) Just set up a NAT Gateway and access ECR over the internet
 B) Set up only the `com.amazonaws.region.ecr.dkr` VPC Endpoint
-C) `ecr.api` Interface Endpoint + `ecr.dkr` Interface Endpoint + S3 Gateway Endpoint
-D) Use the ECR Public Registry and access it without VPC Endpoints
+C) Use the ECR Public Registry and access it without VPC Endpoints
+D) `ecr.api` Interface Endpoint + `ecr.dkr` Interface Endpoint + S3 Gateway Endpoint
 
-**Answer: C**
+**Answer: D**
 Explanation: Private VPC access to ECR requires all three Endpoints. `ecr.api` is for ECR API calls (authentication, image metadata), `ecr.dkr` is for transferring Docker image layers, and the S3 Gateway Endpoint is required because ECR stores image layers in S3. If any one is missing, image pulls fail. A goes over the internet, so it does not meet the requirement.
 
 ---
@@ -269,36 +269,36 @@ Explanation: Private VPC access to ECR requires all three Endpoints. `ecr.api` i
 **Question 6.** In an EKS cluster, the payment service Pod must access only Secrets Manager, and the log collection Pod must access only CloudWatch. When the two Pods run on the same node, how do you grant IAM permissions per Pod?
 
 A) Grant both permissions to the EC2 node Instance Profile
-B) Set an IAM access key in each Pod's environment variables
-C) Use IRSA to attach a separate IAM Role to each Pod's Service Account
+B) Use IRSA to attach a separate IAM Role to each Pod's Service Account
+C) Set an IAM access key in each Pod's environment variables
 D) Store IAM credentials in a Kubernetes Secret
 
-**Answer: C**
-Explanation: IRSA lets each Pod use an independent IAM Role through an OIDC token. Even on the same node, each Pod has only the permissions of the Role attached to its own Service Account. A gives every Pod on the same node both permissions, violating least privilege. B and D risk credential exposure and do not auto-rotate.
+**Answer: B**
+Explanation: IRSA lets each Pod use an independent IAM Role through an OIDC token. Even on the same node, each Pod has only the permissions of the Role attached to its own Service Account. A gives every Pod on the same node both permissions, violating least privilege. C and D risk credential exposure and do not auto-rotate.
 
 ---
 
 **Question 7.** One million new files are uploaded to an S3 bucket every night. Each file must be processed independently and the results stored in DynamoDB, and if the processing failure rate exceeds 5%, the entire job must stop and send a notification. What is the best architecture?
 
-A) EventBridge schedule → Lambda (sequential processing)
-B) S3 event → SQS → Lambda (parallel processing, 1 million)
-C) Step Functions Standard + Distributed Map (ToleratedFailurePercentage=5)
-D) AWS Batch + ECS Fargate
+A) Step Functions Standard + Distributed Map (ToleratedFailurePercentage=5)
+B) AWS Batch + ECS Fargate
+C) S3 event → SQS → Lambda (parallel processing, 1 million)
+D) EventBridge schedule → Lambda (sequential processing)
 
-**Answer: C**
-Explanation: Step Functions Distributed Map runs up to 10,000 parallel child workflows and can take an S3 file listing directly as input. With `ToleratedFailurePercentage=5`, the whole execution is treated as failed when the failure rate exceeds 5%, and you can trigger a notification through CloudWatch Events. A processes sequentially, so 1 million files takes far too long. B, SQS + Lambda, is also possible, but controlling a failure rate threshold is complex. D suits batch computing, but you would have to implement the failure rate control logic yourself.
+**Answer: A**
+Explanation: Step Functions Distributed Map runs up to 10,000 parallel child workflows and can take an S3 file listing directly as input. With `ToleratedFailurePercentage=5`, the whole execution is treated as failed when the failure rate exceeds 5%, and you can trigger a notification through CloudWatch Events. D processes sequentially, so 1 million files takes far too long. C, SQS + Lambda, is also possible, but controlling a failure rate threshold is complex. B suits batch computing, but you would have to implement the failure rate control logic yourself.
 
 ---
 
 **Question 8.** In an insurance claims processing system, when a customer submits a claim, a reviewer must approve or reject it within 5 business days. If the reviewer does not respond, an escalation email must be sent. What is the best way to implement this workflow?
 
-A) SQS + Lambda (check the DLQ every 5 days)
-B) Step Functions Standard + waitForTaskToken + HeartbeatSeconds (5 days) + Catch (States.HeartbeatTimeout → escalation)
-C) Run a notification Lambda 5 days later with EventBridge Scheduler
-D) Step Functions Express + waitForTaskToken
+A) Run a notification Lambda 5 days later with EventBridge Scheduler
+B) Step Functions Express + waitForTaskToken
+C) Step Functions Standard + waitForTaskToken + HeartbeatSeconds (5 days) + Catch (States.HeartbeatTimeout → escalation)
+D) SQS + Lambda (check the DLQ every 5 days)
 
-**Answer: B**
-Explanation: waitForTaskToken is a pattern for waiting on a response from an external system or a person. Step Functions Standard can wait up to 1 year (Express has a 5-minute limit, so D is wrong). If you set `HeartbeatSeconds` to 5 business days, a `States.HeartbeatTimeout` error occurs when there is no response, and `Catch` invokes the escalation Lambda. A requires complex 5-day interval polling and makes state management difficult. C is simple but cannot track workflow state.
+**Answer: C**
+Explanation: waitForTaskToken is a pattern for waiting on a response from an external system or a person. Step Functions Standard can wait up to 1 year (Express has a 5-minute limit, so B is wrong). If you set `HeartbeatSeconds` to 5 business days, a `States.HeartbeatTimeout` error occurs when there is no response, and `Catch` invokes the escalation Lambda. D requires complex 5-day interval polling and makes state management difficult. A is simple but cannot track workflow state.
 
 ---
 
@@ -306,11 +306,11 @@ Explanation: waitForTaskToken is a pattern for waiting on a response from an ext
 
 A) EKS + Managed Node Groups + Helm
 B) ECS + Fargate + ALB
-C) ECS + EC2 Launch Type + ASG
-D) EKS + Fargate Profiles
+C) EKS + Fargate Profiles
+D) ECS + EC2 Launch Type + ASG
 
 **Answer: B**
-Explanation: ECS has a simpler conceptual model than Kubernetes, and Fargate removes the need for node management. Integrating ALB with the ECS Service makes traffic distribution and automatic scaling easy to set up. A and D have a Kubernetes learning curve. C requires managing EC2 nodes (ASG) directly, which is a heavy operational burden.
+Explanation: ECS has a simpler conceptual model than Kubernetes, and Fargate removes the need for node management. Integrating ALB with the ECS Service makes traffic distribution and automatic scaling easy to set up. A and C have a Kubernetes learning curve. D requires managing EC2 nodes (ASG) directly, which is a heavy operational burden.
 
 ---
 
@@ -328,13 +328,13 @@ Explanation: In a single Lambda function, identify the tenant from the API Key o
 
 **Question 11.** A Lambda function is invoked asynchronously to process images. You must capture the events for images that failed processing and reprocess them, and for successfully processed images start a downstream pipeline on a separate EventBridge bus. What is the best configuration?
 
-A) Configure a DLQ (Dead Letter Queue) as SQS to handle only failed events
-B) Configure Lambda Destinations: success → EventBridge, failure → SQS
-C) Inside the Lambda, use try/catch to call EventBridge put-events on success and SQS send-message on failure
-D) Analyze failure patterns with CloudWatch Logs Insights and reprocess manually
+A) Analyze failure patterns with CloudWatch Logs Insights and reprocess manually
+B) Configure a DLQ (Dead Letter Queue) as SQS to handle only failed events
+C) Configure Lambda Destinations: success → EventBridge, failure → SQS
+D) Inside the Lambda, use try/catch to call EventBridge put-events on success and SQS send-message on failure
 
-**Answer: B**
-Explanation: Lambda Destinations can handle both success and failure. On success it starts the downstream pipeline through EventBridge, and on failure it puts the event in an SQS reprocessing queue. A DLQ (A) handles only failures and cannot set a success target. C is possible, but infrastructure routing logic ends up in the application code, making it complex to manage. D is not automated.
+**Answer: C**
+Explanation: Lambda Destinations can handle both success and failure. On success it starts the downstream pipeline through EventBridge, and on failure it puts the event in an SQS reprocessing queue. A DLQ (B) handles only failures and cannot set a success target. D is possible, but infrastructure routing logic ends up in the application code, making it complex to manage. A is not automated.
 
 ---
 

@@ -24,7 +24,7 @@ Internally, EventBridge was born in 2019, separated and expanded from **CloudWat
 
 ## Three Event Bus Types and Multi-Account Routing
 
-![](/diagrams/en/dop-c02-w12-eventbus-routing.svg)
+![Three EventBridge buses and cross-account routing](/diagrams/en/dop-c02-w12-eventbus-routing.svg)
 
 EventBridge has three bus types, distinguished by "where events come from."
 
@@ -209,33 +209,33 @@ Explanation: An EventBridge Rule is an implementation of the EIP Content-Based R
 
 **Question 2.** Every day at exactly 3 AM, 50,000 per-user backup jobs run all at once, overwhelming downstream systems with load. What is the standard solution?
 
-A) Move the cron to 02:59
+A) Increase the Lambda concurrency limit
 
-B) Spread execution across a 15-minute window (injecting jitter) with EventBridge Scheduler's Flexible Time Window
+B) Move the cron to 02:59
 
-C) Increase the Lambda concurrency limit
+C) Manually split the jobs into 5 groups and set a different cron for each
 
-D) Manually split the jobs into 5 groups and set a different cron for each
+D) Spread execution across a 15-minute window (injecting jitter) with EventBridge Scheduler's Flexible Time Window
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A thundering herd, in which all jobs fire at the same instant, is a classic distributed-systems problem, and the solution is to inject jitter. EventBridge Scheduler's Flexible Time Window spreads execution along the time axis as "anywhere within this window" rather than "exactly at that time," distributing the load. The same principle is used in exponential backoff with jitter for retries and in spreading cache expirations. Moving the time (A) or raising concurrency (C) does not solve the root cause, the simultaneous surge, and manual splitting (D) only adds operational burden.
+Explanation: A thundering herd, in which all jobs fire at the same instant, is a classic distributed-systems problem, and the solution is to inject jitter. EventBridge Scheduler's Flexible Time Window spreads execution along the time axis as "anywhere within this window" rather than "exactly at that time," distributing the load. The same principle is used in exponential backoff with jitter for retries and in spreading cache expirations. Moving the time (B) or raising concurrency (A) does not solve the root cause, the simultaneous surge, and manual splitting (C) only adds operational burden.
 
 ---
 
 **Question 3.** You want to build, without glue code, a flow that polls messages from an SQS queue, filters them by event pattern, enriches the missing information with an external API, and stores the result in DynamoDB. Which is MOST suitable?
 
-A) Write a Lambda function yourself that handles polling, filtering, enrichment, and storage
+A) EventBridge Pipes (Source → Filter → Enrichment → Target)
 
-B) EventBridge Pipes (Source → Filter → Enrichment → Target)
+B) Write a Lambda function yourself that handles polling, filtering, enrichment, and storage
 
-C) SNS fan-out
+C) Kinesis Data Analytics
 
-D) Kinesis Data Analytics
+D) SNS fan-out
 
-**Answer: B**
+**Answer: A**
 
-Explanation: EventBridge Pipes is an implementation of the pipe-and-filter architecture: it takes a source that requires polling (SQS/Kinesis/DynamoDB Streams/MSK) and connects it in a managed way as Filter (event pattern) → Enrichment (Lambda/Step Functions/API Destination) → Target. AWS absorbs the plumbing code such as polling, batching, and error handling, so glue code disappears compared with writing a Lambda function yourself (A). In addition, the Filter stage comes before Enrichment, providing the economics of early filtering (predicate pushdown): unnecessary events are discarded before the expensive enrichment. SNS (C) has neither polling-source integration nor an enrichment stage.
+Explanation: EventBridge Pipes is an implementation of the pipe-and-filter architecture: it takes a source that requires polling (SQS/Kinesis/DynamoDB Streams/MSK) and connects it in a managed way as Filter (event pattern) → Enrichment (Lambda/Step Functions/API Destination) → Target. AWS absorbs the plumbing code such as polling, batching, and error handling, so glue code disappears compared with writing a Lambda function yourself (B). In addition, the Filter stage comes before Enrichment, providing the economics of early filtering (predicate pushdown): unnecessary events are discarded before the expensive enrichment. SNS (D) has neither polling-source integration nor an enrichment stage.
 
 ---
 
@@ -243,47 +243,47 @@ Explanation: EventBridge Pipes is an implementation of the pipe-and-filter archi
 
 A) Parse CloudTrail logs and reconstruct the events manually
 
-B) If an EventBridge Archive had been set up in advance, replay the events for that period with start-replay
+B) Restore from a DynamoDB backup
 
-C) Restore from a DynamoDB backup
+C) Roll back using S3 versioning
 
-D) Roll back using S3 versioning
+D) If an EventBridge Archive had been set up in advance, replay the events for that period with start-replay
 
-**Answer: B**
+**Answer: D**
 
-Explanation: An EventBridge Archive stores events passing through the bus, and a Replay streams the events of a specific period back to the bus. This borrows the event-sourcing insight of "reprocessing by replaying the event stream," and it is the classic incident-recovery pattern for reprocessing a time window's events after a bug fix. However, the Archive must be configured in advance and the events must be within the retention period. CloudTrail (A) is for auditing API calls, not for replaying event payloads, and DynamoDB backups (C) and S3 versions (D) restore data state rather than reprocess events.
+Explanation: An EventBridge Archive stores events passing through the bus, and a Replay streams the events of a specific period back to the bus. This borrows the event-sourcing insight of "reprocessing by replaying the event stream," and it is the classic incident-recovery pattern for reprocessing a time window's events after a bug fix. However, the Archive must be configured in advance and the events must be within the retention period. CloudTrail (A) is for auditing API calls, not for replaying event payloads, and DynamoDB backups (B) and S3 versions (C) restore data state rather than reprocess events.
 
 ---
 
 **Question 5.** Payment events are processed through EventBridge, but the same event is occasionally processed twice, causing double billing. What are the root cause and the solution?
 
-A) EventBridge is broken — contact the support team
+A) Remove the DLQ
 
-B) EventBridge delivery is at-least-once, so duplicates are normal — add idempotency logic to the consumer (duplicate blocking based on the event ID)
+B) EventBridge is broken — contact the support team
 
-C) Set RetryPolicy to 0
+C) EventBridge delivery is at-least-once, so duplicates are normal — add idempotency logic to the consumer (duplicate blocking based on the event ID)
 
-D) Remove the DLQ
+D) Set RetryPolicy to 0
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EventBridge's delivery guarantee is at-least-once (a minimum of once), and because of the nature of distributed systems the same event can be delivered twice. Idempotency (f(f(x))=f(x)) is the consumer's responsibility to prevent duplicate processing — idempotency logic keyed on the event ID is required (a DynamoDB conditional write, Lambda Powertools Idempotency, and so on). Setting RetryPolicy to 0 (C) loses events on transient failures, and removing the DLQ (D) loses permanently failed events. Duplication is designed behavior, not a bug (A).
+Explanation: EventBridge's delivery guarantee is at-least-once (a minimum of once), and because of the nature of distributed systems the same event can be delivered twice. Idempotency (f(f(x))=f(x)) is the consumer's responsibility to prevent duplicate processing — idempotency logic keyed on the event ID is required (a DynamoDB conditional write, Lambda Powertools Idempotency, and so on). Setting RetryPolicy to 0 (D) loses events on transient failures, and removing the DLQ (A) loses permanently failed events. Duplication is designed behavior, not a bug (B).
 
 ---
 
 **Question 6.** You want to collect events from multiple workload accounts into a central bus in the security account to detect and respond across the whole organization from one place. What is the correct configuration?
 
-A) Each account directly calls the security account's API from Lambda
+A) S3 cross-account replication
 
-B) On the receiving central bus, allow the sending accounts' PutEvents with put-permission, and set the sending side's Rule Target to the central bus (a hub-and-spoke event mesh)
+B) Each account directly calls the security account's API from Lambda
 
 C) Deliver events over VPC Peering
 
-D) S3 cross-account replication
+D) On the receiving central bus, allow the sending accounts' PutEvents with put-permission, and set the sending side's Rule Target to the central bus (a hub-and-spoke event mesh)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Cross-account event routing has two steps — on the receiving bus, allow the sending account's events:PutEvents through a resource policy (put-permission), and on the sending side, set the Rule's Target to the other account's bus ARN. When workload accounts (spokes) send events to the central security account's bus (the hub) this way, it forms a hub-and-spoke event mesh. This is a governance philosophy, like AWS Organizations' delegated administrator, that centralizes observation and authority while keeping workloads isolated. VPC Peering (C) is a network layer, not event routing, and S3 replication (D) replicates objects.
+Explanation: Cross-account event routing has two steps — on the receiving bus, allow the sending account's events:PutEvents through a resource policy (put-permission), and on the sending side, set the Rule's Target to the other account's bus ARN. When workload accounts (spokes) send events to the central security account's bus (the hub) this way, it forms a hub-and-spoke event mesh. This is a governance philosophy, like AWS Organizations' delegated administrator, that centralizes observation and authority while keeping workloads isolated. VPC Peering (C) is a network layer, not event routing, and S3 replication (A) replicates objects.
 
 ---
 

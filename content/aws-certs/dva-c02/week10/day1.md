@@ -176,15 +176,15 @@ D) 3개의 SNS 주제로 동시 발송한다
 
 **문제 4.** 람다 함수에서 비즈니스 지표(주문 수 등)를 CloudWatch로 보낼 때, 실행 비용과 지연을 최소화하는 방법은?
 
-A) 핸들러 안에서 `PutMetricData`를 동기 호출
+A) EMF(Embedded Metric Format)로 약속된 JSON을 stdout에 출력
 
-B) EMF(Embedded Metric Format)로 약속된 JSON을 stdout에 출력
+B) 핸들러 안에서 `PutMetricData`를 동기 호출
 
 C) 매 호출마다 CloudWatch Agent를 실행
 
 D) X-Ray Annotation으로 대체
 
-**정답: B**
+**정답: A**
 
 해설: `PutMetricData`는 동기 네트워크 호출이라 그 왕복 시간만큼 람다 실행이 길어지고, 실행 시간 기반 과금인 람다에서는 곧 비용 증가다. **EMF**는 stdout에 JSON 한 줄을 출력할 뿐이고(로그는 어차피 비동기 전송), 지표 추출은 CloudWatch 쪽에서 일어나므로 핫 패스에 지연을 추가하지 않는다. AWS Lambda Powertools가 이를 자동 처리한다. C) Agent는 EC2/온프레미스용이지 람다용이 아니다. D) Annotation은 추적 데이터지 지표가 아니다.
 
@@ -192,46 +192,46 @@ D) X-Ray Annotation으로 대체
 
 **문제 5.** CloudWatch 알람이 `INSUFFICIENT_DATA` 상태인 가장 일반적인 원인은?
 
-A) 임계값을 초과했다
+A) SNS 구독이 확인되지 않았다
 
-B) 지표 데이터가 도착하지 않아 평가할 수 없다
+B) 알람이 정상이다
 
-C) 알람이 정상이다
+C) 임계값을 초과했다
 
-D) SNS 구독이 확인되지 않았다
+D) 지표 데이터가 도착하지 않아 평가할 수 없다
 
-**정답: B**
+**정답: D**
 
-해설: 푸시 기반 모델에서 지표가 전송되지 않으면 CloudWatch는 평가할 데이터가 없어 `INSUFFICIENT_DATA`가 된다. 이는 "정상인데 조용한 것"인지 "죽어서 못 보내는 것"인지 시스템이 스스로 판단할 수 없는 푸시 모델의 본질적 모호함을 드러낸다. 그래서 알람의 누락 데이터 처리 옵션(`missing`/`notBreaching`/`breaching`/`ignore`)으로 운영자가 명시적으로 해석을 지정한다. A) 초과는 `ALARM`, C) 정상은 `OK` 상태다.
+해설: 푸시 기반 모델에서 지표가 전송되지 않으면 CloudWatch는 평가할 데이터가 없어 `INSUFFICIENT_DATA`가 된다. 이는 "정상인데 조용한 것"인지 "죽어서 못 보내는 것"인지 시스템이 스스로 판단할 수 없는 푸시 모델의 본질적 모호함을 드러낸다. 그래서 알람의 누락 데이터 처리 옵션(`missing`/`notBreaching`/`breaching`/`ignore`)으로 운영자가 명시적으로 해석을 지정한다. C) 초과는 `ALARM`, B) 정상은 `OK` 상태다.
 
 ---
 
 **문제 6.** 로그 그룹에 쌓인 텍스트 로그에서 `ERROR` 발생 횟수가 임계값을 넘을 때 알람을 보내려 한다. 올바른 경로는?
 
-A) CloudTrail로 ERROR 이벤트를 직접 감지
+A) Logs Metric Filter로 ERROR 패턴을 지표로 변환한 뒤, 그 지표에 알람 설정
 
-B) Logs Metric Filter로 ERROR 패턴을 지표로 변환한 뒤, 그 지표에 알람 설정
+B) Logs Insights 쿼리에 직접 알람을 연결
 
 C) X-Ray로 ERROR 로그를 추적
 
-D) Logs Insights 쿼리에 직접 알람을 연결
+D) CloudTrail로 ERROR 이벤트를 직접 감지
 
-**정답: B**
+**정답: A**
 
-해설: CloudWatch에서 로그는 지표의 원료다. **Metric Filter**가 로그 텍스트의 `ERROR` 패턴을 감지해 발생 횟수를 지표로 만들고, 그 지표에 알람을 건다(로그 → 패턴 매칭 → 지표 → 알람). A) CloudTrail은 AWS API 감사용이지 애플리케이션 로그 패턴 감지용이 아니다. C) X-Ray는 분산 추적이다. D) Logs Insights는 분석 쿼리 도구이며 쿼리 결과에 직접 알람을 거는 메커니즘은 표준 경로가 아니다.
+해설: CloudWatch에서 로그는 지표의 원료다. **Metric Filter**가 로그 텍스트의 `ERROR` 패턴을 감지해 발생 횟수를 지표로 만들고, 그 지표에 알람을 건다(로그 → 패턴 매칭 → 지표 → 알람). D) CloudTrail은 AWS API 감사용이지 애플리케이션 로그 패턴 감지용이 아니다. C) X-Ray는 분산 추적이다. B) Logs Insights는 분석 쿼리 도구이며 쿼리 결과에 직접 알람을 거는 메커니즘은 표준 경로가 아니다.
 
 ---
 
 **문제 7.** 데이터베이스 장애 하나로 그에 의존하는 다수 서비스의 알람이 동시에 울리는 "알람 폭풍"을 막고 근본 원인만 통지하려 한다. 적절한 기능은?
 
-A) 각 알람의 임계값을 높인다
+A) Composite Alarm으로 알람들을 AND/OR 논리로 묶어 상위 원인만 통지
 
-B) Composite Alarm으로 알람들을 AND/OR 논리로 묶어 상위 원인만 통지
+B) Detailed Monitoring 활성화
 
 C) 모든 알람의 SNS 액션을 비활성화
 
-D) Detailed Monitoring 활성화
+D) 각 알람의 임계값을 높인다
 
-**정답: B**
+**정답: A**
 
-해설: **복합 알람(Composite Alarm)** 은 여러 알람을 논리 조건으로 결합해, "DB 알람이 ALARM이면 하위 서비스 알람은 억제" 같은 상관관계 기반 알림 억제를 구현한다. 50개 하위 알림 더미가 아니라 근본 원인 하나만 운영자에게 도달하게 한다. A) 임계값 조정은 폭풍 자체를 못 막는다. C) 전부 끄면 진짜 장애도 놓친다. D) Detailed Monitoring은 수집 주기 설정이지 알림 억제와 무관하다.
+해설: **복합 알람(Composite Alarm)** 은 여러 알람을 논리 조건으로 결합해, "DB 알람이 ALARM이면 하위 서비스 알람은 억제" 같은 상관관계 기반 알림 억제를 구현한다. 50개 하위 알림 더미가 아니라 근본 원인 하나만 운영자에게 도달하게 한다. D) 임계값 조정은 폭풍 자체를 못 막는다. C) 전부 끄면 진짜 장애도 놓친다. B) Detailed Monitoring은 수집 주기 설정이지 알림 억제와 무관하다.

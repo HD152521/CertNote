@@ -65,10 +65,10 @@ Explanation: A CI environment has no one to give instructions each turn, so you 
 
 **Question 2.** What is the correct way to handle an API key in CI?
 
-A) Write the key value directly in the prompt  
-B) Commit it in plain text to the code repository  
+A) Share it in the messenger that every team member uses  
+B) Write the key value directly in the prompt  
 C) Put it in the CI platform's secret store and inject it only at execution time  
-D) Share it in the messenger that every team member uses  
+D) Commit it in plain text to the code repository  
 
 **Answer: C**  
 Explanation: It is safest not to expose secrets directly in code or prompts, but to store them in the secret store the CI platform provides and inject them only at execution time, for example as environment variables.
@@ -77,22 +77,22 @@ Explanation: It is safest not to expose secrets directly in code or prompts, but
 
 **Question 3.** In a CI run that no human watches, what is the preferred direction for permission design?
 
-A) Allow all permissions since no human is present  
-B) Narrow to a reversible scope such as reading and commenting, and remove hard-to-reverse work  
+A) The concept of permissions does not apply to CI runs  
+B) Allow all permissions since no human is present  
 C) Skip permission settings  
-D) The concept of permissions does not apply to CI runs  
+D) Narrow to a reversible scope such as reading and commenting, and remove hard-to-reverse work  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: That no human is watching is a signal to narrow permissions further, not to loosen them. Limit the scope to reversible, read-and-comment level work, and remove hard-to-reverse work such as deployment, deletion, and external transmission from the CI execution scope.
 
 ---
 
 **Question 4.** What is the benefit of reusing the IAM authentication of a cloud provider the organization already uses to reach Claude?
 
-A) It always guarantees the fastest response speed  
-B) You need to issue and manage fewer new API keys and can reuse existing permission boundaries  
-C) It offers more features than the direct API in every case  
-D) It is always cheaper  
+A) You need to issue and manage fewer new API keys and can reuse existing permission boundaries  
+B) It always guarantees the fastest response speed  
+C) It is always cheaper  
+D) It offers more features than the direct API in every case  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Using authentication through a cloud provider lets you reuse the existing IAM role and policy system and reduces the burden of key management. However, features, speed, and cost can differ by path, so check each time.

@@ -56,46 +56,46 @@
 
 **Question 1.** What is the most direct benefit of a subagent working with an isolated context?
 
-A) It no longer uses any tokens  
-B) The subagent's trial and error does not clutter the lead's context window  
+A) The subagent's trial and error does not clutter the lead's context window  
+B) It no longer uses any tokens  
 C) The subagent always gives a more accurate answer than the lead  
 D) The communication cost between subagents disappears  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In an isolated context, the subagent's exploration process (attempts and fixes) piles up only inside its own window, and the lead receives only conclusions, so the lead's window stays clean. Token usage does not disappear, and accuracy and communication cost are not directly related.
 
 ---
 
 **Question 2.** When several subagents are launched in parallel to divide up the work, what increases most directly?
 
-A) The accuracy with which the model samples the next token  
-B) Total token usage (cost)  
+A) The number of termination conditions  
+B) The accuracy with which the model samples the next token  
 C) The size of the lead agent's context window  
-D) The number of termination conditions  
+D) Total token usage (cost)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Each subagent works while filling its own context window, so launching several in parallel reduces time but increases total token usage. The window size itself or the number of termination conditions does not increase.
 
 ---
 
 **Question 3.** What is the first problem that arises when the "return format" is not specified in a delegation instruction?
 
-A) The subagent cannot perform the task at all  
-B) It becomes hard for the lead to synthesize the results of several subagents  
+A) Token caching becomes impossible  
+B) The subagent cannot perform the task at all  
 C) The context window shrinks on its own  
-D) Token caching becomes impossible  
+D) It becomes hard for the lead to synthesize the results of several subagents  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: If each subagent returns its results in a different shape, it is hard for the lead to compare them and merge them into one answer. It is not directly related to performing the task itself, the context window size, or caching.
 
 ---
 
 **Question 4.** Five subagents were launched for a question that has only two sub-tasks to examine independently. What is the biggest concern?
 
-A) The lead receives no answer at all  
-B) Unnecessary cost increases, and the summaries to synthesize multiply, making consolidation harder instead  
-C) The subagents communicate with each other and automatically reduce themselves to two  
-D) The termination conditions disappear automatically  
+A) The termination conditions disappear automatically  
+B) The subagents communicate with each other and automatically reduce themselves to two  
+C) Unnecessary cost increases, and the summaries to synthesize multiply, making consolidation harder instead  
+D) The lead receives no answer at all  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Launching more subagents than the actual number of independent tasks only increases cost, and the lead must synthesize more summaries, which can make organizing the result harder instead. The number of subagents is not adjusted automatically, and termination conditions do not disappear.

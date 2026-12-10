@@ -60,7 +60,7 @@ LC가 죽은 결정적 이유는 **버전 관리의 부재**다. LC를 수정하
 
 또 하나는 **신규 EC2 기능 지원 중단**이다. AWS는 LC의 새 기능 개발을 사실상 중단했고, 모든 신규 기능(IMDS v2 강제, capacity reservation 우선 사용, hibernation 등)은 LT에만 추가된다. LC를 계속 쓰면 신기능을 못 쓰는 상태가 누적된다.
 
-> ⚠️ **함정**: 2022년 12월 이후 AWS Console에서 새 LC 생성이 불가능해졌고, 2024년부터는 기존 LC도 일부 리전에서 점진 deprecation이 진행 중이다. 시험에서 "기존 LC 기반 ASG를 어떻게 현대화할까"라는 시나리오가 나오면 답은 "LT로 마이그레이션"이다. AWS CLI `create-launch-template` + `update-auto-scaling-group --launch-template`로 전환 가능.
+> ⚠️ **함정**: LC는 단계적으로 막히고 있다. 2023-01-01부터 새 EC2 인스턴스 타입이 LC에서 지원되지 않고, 2023-06-01 이후 생성된 계정은 콘솔에서 새 LC를 만들 수 없으며, 2024-10-01 이후 생성된 계정은 어떤 방법(콘솔·API·CLI·CloudFormation)으로도 새 LC를 만들 수 없다. 시험에서 "기존 LC 기반 ASG를 어떻게 현대화할까"라는 시나리오가 나오면 답은 "LT로 마이그레이션"이다. AWS CLI `create-launch-template` + `update-auto-scaling-group --launch-template`로 전환 가능.
 
 ## Mixed Instances Policy: 비용 절감과 가용성의 동시 달성
 
@@ -198,6 +198,8 @@ Datadog Agent는 ASG Lifecycle Hook을 적극 활용한다. 종료 hook에서 Da
 
 ## Proton vs Service Catalog: 두 자가 서비스 도구의 위치
 
+> **참고: 지원 종료(2026-10-07)** - AWS Proton은 2026-10-07에 지원이 종료되어 더 이상 콘솔과 Proton 리소스에 접근할 수 없다(이미 배포된 CloudFormation 스택과 리소스는 그대로 유지). AWS는 대안으로 CloudFormation Git sync, AWS CodePipeline·CodeBuild, GitHub Actions, AWS 파트너 솔루션 Harmonix on AWS(Backstage 기반)를 안내한다. 아래 내용은 SOA-C02 시험 범위의 개념 설명으로 남겨 둔다.
+
 AWS는 사내 자가 서비스(self-service provisioning)를 위해 두 도구를 제공한다.
 
 | 항목 | Service Catalog | AWS Proton |
@@ -234,23 +236,23 @@ Proton의 모델은 Spotify의 Backstage가 만든 "Internal Developer Platform(
 **문제 1.** 회사가 OpsWorks Stacks로 수년간 Chef 기반 운영해왔는데 AWS가 2024년 5월 26일 EOL을 공지했다. AWS 권장 마이그레이션 경로는?
 
 A) 계속 OpsWorks 사용
-B) AWS Systems Manager로 마이그레이션 (Run Command 일회성 명령, State Manager 지속 상태 관리, Patch Manager 패치, 필요 시 `AWS-ApplyChefRecipes` SSM 문서로 기존 cookbook 재사용)
+B) ECS로 컨테이너화만
 C) Elastic Beanstalk으로 이전
-D) ECS로 컨테이너화만
+D) AWS Systems Manager로 마이그레이션 (Run Command 일회성 명령, State Manager 지속 상태 관리, Patch Manager 패치, 필요 시 `AWS-ApplyChefRecipes` SSM 문서로 기존 cookbook 재사용)
 
-**정답: B**
+**정답: D**
 해설: AWS 공식 마이그레이션 가이드. SSM은 OpsWorks Stacks의 모든 기능(주기적 desired state 적용, 패치, 명령 실행)을 대체하면서 추가 인프라(Chef Server 노드) 없이 SSM Agent 하나로 동작. 함정 — 기존 Chef cookbook 자산을 즉시 버릴 필요는 없음. `AWS-ApplyChefRecipes` SSM 문서로 기존 recipe를 그대로 실행하면서 점진적으로 SSM 네이티브로 전환 가능. 장기적으로는 Image Builder 기반 immutable infrastructure가 더 권장됨.
 
 ---
 
 **문제 2.** Auto Scaling Group에서 항상 On-demand 2대를 보장하면서 그 위로는 30% On-demand + 70% Spot으로 비용 절감하려 한다. 어떤 설정?
 
-A) Spot Instance만 사용
-B) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized
+A) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized
+B) Spot Instance만 사용
 C) 별도 ASG 2개 운영 (On-demand 전용, Spot 전용)
 D) EC2 Fleet만으로 직접 관리
 
-**정답: B**
+**정답: A**
 해설: Mixed Instances Policy의 InstancesDistribution이 정확히 이 trade-off를 위한 설정. OnDemandBaseCapacity로 최소 보장(2대) + OnDemandPercentageAboveBaseCapacity로 그 위 추가 비율(30%). SpotAllocationStrategy는 capacity-optimized 또는 price-capacity-optimized 권장(lowest-price는 회수 위험 높음). 함정 — 별도 ASG 2개는 가능하지만 운영 복잡도가 높고 ALB Target Group 관리가 번거롭다. Mixed Instances가 같은 효과를 단일 ASG로 달성.
 
 ---
@@ -270,11 +272,11 @@ D) ASG 자체를 새로 만들어 모든 인스턴스를 처음부터 재생성
 **문제 4.** Spot 인스턴스가 회수되기 2분 전에 ALB Target Group에서 deregister하고, 진행 중인 요청을 완료한 뒤 로그를 백업하는 graceful shutdown을 자동화하려 한다. 가장 표준적인 패턴은?
 
 A) Cron job이 5초마다 Spot 상태 체크
-B) EventBridge Rule(source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning")을 만들어 Lambda 트리거 → Lambda가 ALB deregister + SSM Run Command로 graceful shutdown 신호 전송. 또는 ASG Lifecycle Hook으로 종료 전 시간 확보.
-C) CloudWatch Alarm만
-D) IMDS polling만으로 충분
+B) CloudWatch Alarm만
+C) IMDS polling만으로 충분
+D) EventBridge Rule(source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning")을 만들어 Lambda 트리거 → Lambda가 ALB deregister + SSM Run Command로 graceful shutdown 신호 전송. 또는 ASG Lifecycle Hook으로 종료 전 시간 확보.
 
-**정답: B**
+**정답: D**
 해설: 표준 패턴은 EventBridge + Lambda 조합 또는 ASG Lifecycle Hook이다. EventBridge는 중단 2분 전 경고를 받는다(best effort). 인스턴스 내부에서 IMDS `/latest/meta-data/spot/instance-action`을 polling해 직접 감지할 수도 있고 AWS는 5초 간격 확인을 권장하지만, 감지만으로는 deregister·로그 백업이 되지 않는다. ASG를 쓰면 Lifecycle Hook이 더 일관된 처리를 제공하되, Spot의 2분 통지 시간을 늘려주지는 못한다.
 
 ---
@@ -282,35 +284,35 @@ D) IMDS polling만으로 충분
 **문제 5.** 회사가 사내 Platform Engineering 팀을 만들어 개발자가 Git push만으로 인프라 + CI/CD가 자동 프로비저닝되는 IDP를 구축하려 한다. AWS 네이티브 도구 중 가장 적합한 것은?
 
 A) Service Catalog만 — 일반 인프라 프로비저닝에 적합하지만 CI/CD 통합 없음
-B) AWS Proton — Environment Template(공유 인프라) + Service Template(서비스 단위, CodePipeline 통합) + CFN/Terraform 지원
+B) OpsWorks — Chef 매니지드, 현대 IDP 아님
 C) Elastic Beanstalk — 단일 앱 PaaS, IDP 아님
-D) OpsWorks — Chef 매니지드, 현대 IDP 아님
+D) AWS Proton — Environment Template(공유 인프라) + Service Template(서비스 단위, CodePipeline 통합) + CFN/Terraform 지원
 
-**정답: B**
+**정답: D**
 해설: Proton의 정확한 사용 사례는 Internal Developer Platform(IDP)이다. Platform 팀이 Environment Template과 Service Template을 작성하면 개발자는 Service를 인스턴스화만 하면 끝이다. CodePipeline 통합이 핵심 차별점 — Service Catalog는 인프라 프로비저닝만, CI/CD는 별도 구성 필요. Spotify Backstage의 AWS 네이티브 버전이라고 이해하면 된다. 2020년 출시. 단, AWS는 2026년 10월 7일부로 Proton 지원을 종료했으므로 신규 구축은 CloudFormation Git sync, CodePipeline·CodeBuild, Backstage 기반 개발자 포털 등을 검토해야 한다.
 
 ---
 
 **문제 6.** ASG의 scale-out 시 콜드 스타트가 3-5분 걸려 트래픽 spike에 늦게 대응한다. 비용을 크게 늘리지 않으면서 부팅을 30-60초로 단축하려면?
 
-A) On-demand 인스턴스를 항상 많이 띄움 (비용 폭증)
-B) ASG Warm Pool 활성화 — 미리 만든 인스턴스를 Stopped 상태로 보관, scale-out 시 boot만 진행. Stopped는 compute 비용 없음(EBS만 청구)
+A) Predictive Scaling만
+B) On-demand 인스턴스를 항상 많이 띄움 (비용 폭증)
 C) Lambda로 변환
-D) Predictive Scaling만
+D) ASG Warm Pool 활성화 — 미리 만든 인스턴스를 Stopped 상태로 보관, scale-out 시 boot만 진행. Stopped는 compute 비용 없음(EBS만 청구)
 
-**정답: B**
+**정답: D**
 해설: Warm Pool(2021년 출시)이 정확히 이 시나리오를 위한 기능. AMI fetch + cloud-init 단계를 미리 끝낸 인스턴스를 stopped로 보관하므로 부팅이 30-60초로 단축. stopped는 compute 청구 없고 EBS만(GB·월) 청구되어 비용 효율. Predictive Scaling은 일정한 패턴에는 강력하지만 unexpected spike에는 한계. 두 도구를 함께 쓰는 게 이상적 — Predictive로 capacity 예측 + Warm Pool로 부팅 단축.
 
 ---
 
 **문제 7.** Auto Scaling 정책 중 일정한 daily/weekly 트래픽 패턴(예: 평일 09:00 spike)이 있는 워크로드에 가장 적합한 것은?
 
-A) Simple Scaling
-B) Step Scaling
-C) Target Tracking
-D) Predictive Scaling
+A) Predictive Scaling
+B) Target Tracking
+C) Simple Scaling
+D) Step Scaling
 
-**정답: D**
+**정답: A**
 해설: Predictive Scaling은 ML 모델이 과거 14일 메트릭을 학습해 미래 48시간 capacity를 예측한다. 일정한 패턴이 있는 워크로드에서 reactive scaling보다 먼저 capacity를 늘려둘 수 있어 콜드 스타트 영향 없이 spike에 대응. Target Tracking은 일반적인 워크로드에 권장되지만 reactive하므로 spike 시작 후 따라잡는 데 시간이 걸림. 두 정책을 함께 쓰는 게 표준 — Predictive로 baseline capacity 예측 + Target Tracking으로 예측 외 변동 대응.
 
 ---

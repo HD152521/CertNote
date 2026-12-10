@@ -232,60 +232,60 @@ In the next post, we look at the built-in algorithms you can actually run in thi
 
 **Question 1.** You want to cut training costs as much as possible, but even if an instance is reclaimed and training is interrupted, training must resume without losing progress. What is the most suitable configuration?
 
-A) Train on On-Demand Instances and increase the number of instances  
-B) Enable Managed Spot Training and save checkpoints with checkpoint_s3_uri  
-C) Enable only Spot Instances and do not configure checkpoints  
-D) Run the training repeatedly multiple times  
+A) Run the training repeatedly multiple times  
+B) Enable only Spot Instances and do not configure checkpoints  
+C) Enable Managed Spot Training and save checkpoints with checkpoint_s3_uri  
+D) Train on On-Demand Instances and increase the number of instances  
 
-**Answer: B**  
-Explanation: Spot saves up to 90% of cost but can be interrupted by reclamation, so saving checkpoints to S3 lets training resume from the last point without losing progress. A has no cost-saving effect, C retrains from scratch on interruption and incurs losses, and D is an inefficient approach that starts from the beginning every time.
+**Answer: C**  
+Explanation: Spot saves up to 90% of cost but can be interrupted by reclamation, so saving checkpoints to S3 lets training resume from the last point without losing progress. D has no cost-saving effect, B retrains from scratch on interruption and incurs losses, and A is an inefficient approach that starts from the beginning every time.
 
 ---
 
 **Question 2.** In large-scale distributed training that repeatedly reads several TB of training data across many epochs, I/O is a bottleneck because the data is re-downloaded from S3 every epoch. What is the most suitable data source?
 
-A) S3 File mode  
+A) DynamoDB  
 B) FSx for Lustre  
 C) Local notebook disk  
-D) DynamoDB  
+D) S3 File mode  
 
 **Answer: B**  
-Explanation: FSx for Lustre is a high-performance parallel file system that, once loaded, allows low-latency repeated access, resolving the I/O bottleneck of training that repeatedly reads large datasets over multiple epochs. A requires downloading everything at each start, C does not fit the training scale, and D is a key-value store unsuitable for streaming large volumes of training data.
+Explanation: FSx for Lustre is a high-performance parallel file system that, once loaded, allows low-latency repeated access, resolving the I/O bottleneck of training that repeatedly reads large datasets over multiple epochs. D requires downloading everything at each start, C does not fit the training scale, and A is a key-value store unsuitable for streaming large volumes of training data.
 
 ---
 
 **Question 3.** You want to run your own PyTorch training script (train.py) as a SageMaker Training Job. What is the correct approach?
 
 A) Put the script in the built-in XGBoost container  
-B) Specify train.py as the entry_point of the PyTorch framework Estimator  
+B) Load the script into Feature Store  
 C) Create an inference endpoint first  
-D) Load the script into Feature Store  
+D) Specify train.py as the entry_point of the PyTorch framework Estimator  
 
-**Answer: B**  
-Explanation: A framework Estimator (such as PyTorch) takes the user's training script via entry_point and runs it in the corresponding framework container, so it suits training custom PyTorch code. A is an unrelated algorithm container, C is for inference and does not fit the training stage, and D is a feature store unrelated to running training code.
+**Answer: D**  
+Explanation: A framework Estimator (such as PyTorch) takes the user's training script via entry_point and runs it in the corresponding framework container, so it suits training custom PyTorch code. A is an unrelated algorithm container, C is for inference and does not fit the training stage, and B is a feature store unrelated to running training code.
 
 ---
 
 **Question 4.** Which of the following is correct about the behavior immediately after a SageMaker Training Job completes successfully?
 
-A) The training instance stays up and handles inference requests  
+A) The data is loaded into Feature Store automatically  
 B) The model artifact is saved to S3 at output_path and the training instance is terminated automatically  
 C) The instance terminates and the model is deleted along with it  
-D) The data is loaded into Feature Store automatically  
+D) The training instance stays up and handles inference requests  
 
 **Answer: B**  
-Explanation: After training completes, a Training Job uploads model.tar.gz to the specified S3 location and automatically brings down the instance, stopping billing. A describes the behavior of an inference endpoint, C is wrong because the model is preserved in S3, and D is not something a training job does automatically.
+Explanation: After training completes, a Training Job uploads model.tar.gz to the specified S3 location and automatically brings down the instance, stopping billing. D describes the behavior of an inference endpoint, C is wrong because the model is preserved in S3, and A is not something a training job does automatically.
 
 ---
 
 **Question 5.** When configuring Managed Spot Training, which is the correct relationship between max_run and max_wait?
 
-A) max_wait must always be less than max_run  
-B) max_wait must be greater than or equal to max_run (including time waiting for Spot capacity)  
-C) The two must always be equal  
-D) max_wait is meaningless for Spot  
+A) max_wait is meaningless for Spot  
+B) The two must always be equal  
+C) max_wait must be greater than or equal to max_run (including time waiting for Spot capacity)  
+D) max_wait must always be less than max_run  
 
-**Answer: B**  
-Explanation: Spot requires additional time waiting for available capacity, so max_wait, the total time including waiting, must be greater than or equal to max_run, the upper limit on actual training time. A sets it the other way around, C fails to account for waiting time, and D conflicts with the fact that max_wait is a required parameter for Spot training.
+**Answer: C**  
+Explanation: Spot requires additional time waiting for available capacity, so max_wait, the total time including waiting, must be greater than or equal to max_run, the upper limit on actual training time. D sets it the other way around, B fails to account for waiting time, and A conflicts with the fact that max_wait is a required parameter for Spot training.
 
 ---

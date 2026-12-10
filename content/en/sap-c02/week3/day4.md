@@ -279,25 +279,25 @@ PrivateLink is core pattern across AWS service access, internal service sharing,
 
 **Question 1.** Financial company uses Snowflake data warehouse. Regulations require data not traverse internet; both organizations use identical VPC CIDR 10.0.0.0/8. Appropriate connection method:
 
-A) VPC Peering
+A) AWS PrivateLink (Interface Endpoint)
 B) AWS Transit Gateway + TGW Peering
-C) AWS PrivateLink (Interface Endpoint)
+C) VPC Peering
 D) Direct Connect + Public VIF
 
-**Answer: C**
-Explanation: Identical CIDR makes Peering and TGW impossible due to CIDR collision (A, B incorrect). Direct Connect + Public VIF accesses AWS public services like S3 privately, doesn't apply to third-party SaaS like Snowflake (D incorrect). PrivateLink connects service-unit regardless of CIDR collision—correct answer. Snowflake provides PrivateLink Endpoint Service so Customer creates Interface Endpoint in their VPC.
+**Answer: A**
+Explanation: Identical CIDR makes Peering and TGW impossible due to CIDR collision (C, B incorrect). Direct Connect + Public VIF accesses AWS public services like S3 privately, doesn't apply to third-party SaaS like Snowflake (D incorrect). PrivateLink connects service-unit regardless of CIDR collision—correct answer. Snowflake provides PrivateLink Endpoint Service so Customer creates Interface Endpoint in their VPC.
 
 ---
 
 **Question 2.** EC2 instance (private subnet) accesses S3. Data must not traverse internet and cost minimization required. Most appropriate method:
 
-A) Access S3 over internet via NAT Gateway
-B) S3 Interface Endpoint (PrivateLink)
+A) Access S3 via on-premises through VPN tunnel
+B) Access S3 over internet via NAT Gateway
 C) S3 Gateway Endpoint
-D) Access S3 via on-premises through VPN tunnel
+D) S3 Interface Endpoint (PrivateLink)
 
 **Answer: C**
-Explanation: S3 Gateway Endpoint is free and doesn't traverse internet. Interface Endpoint (B) also works but incurs hourly + data charges. "Cost minimization" keyword points to free Gateway Endpoint as answer. NAT Gateway (A) traverses internet with costs. VPN routing (D) adds unnecessary complexity. However, if on-premises must privately access S3, Gateway Endpoint is route-table-based unsuitable for on-premises, requiring Interface Endpoint.
+Explanation: S3 Gateway Endpoint is free and doesn't traverse internet. Interface Endpoint (D) also works but incurs hourly + data charges. "Cost minimization" keyword points to free Gateway Endpoint as answer. NAT Gateway (B) traverses internet with costs. VPN routing (A) adds unnecessary complexity. However, if on-premises must privately access S3, Gateway Endpoint is route-table-based unsuitable for on-premises, requiring Interface Endpoint.
 
 ---
 
@@ -316,36 +316,36 @@ Explanation: PrivateLink Endpoint Service is standard pattern for unidirectional
 **Question 4.** Want to inspect all outbound internet traffic from multiple VPCs via central Security VPC's firewall appliance. Appliance must maintain original packet's 5-tuple and perform stateful inspection. Appropriate configuration:
 
 A) TGW + Egress VPC + NLB-based appliance
-B) ALB + Lambda-based traffic inspection
+B) PrivateLink Interface Endpoint + appliance VPC
 C) Gateway Load Balancer + GLB Endpoint + GENEVE protocol
-D) PrivateLink Interface Endpoint + appliance VPC
+D) ALB + Lambda-based traffic inspection
 
 **Answer: C**
-Explanation: GLB preserves original packet 5-tuple via GENEVE (RFC 8926) when delivering to appliances. Appliance applies stateful firewall rules based on this info and returns traffic. GLB Endpoint placed in Spoke VPCs "Bump in the wire" style. NLB (A) is L4 load balancer making source IP preservation complex and GENEVE unsupported. ALB + Lambda (B) is HTTP-level processing unsuitable for all L3/L4 traffic inspection. Interface Endpoint (D) is unidirectional service exposure, not traffic redirection pattern.
+Explanation: GLB preserves original packet 5-tuple via GENEVE (RFC 8926) when delivering to appliances. Appliance applies stateful firewall rules based on this info and returns traffic. GLB Endpoint placed in Spoke VPCs "Bump in the wire" style. NLB (A) is L4 load balancer making source IP preservation complex and GENEVE unsupported. ALB + Lambda (D) is HTTP-level processing unsuitable for all L3/L4 traffic inspection. Interface Endpoint (B) is unidirectional service exposure, not traffic redirection pattern.
 
 ---
 
 **Question 5.** Created Secrets Manager Interface Endpoint in VPC and enabled Private DNS. However, calling `secretsmanager.ap-northeast-2.amazonaws.com` from EC2 returns public IP. Root cause:
 
-A) Interface Endpoint Security Group blocks port 443
-B) VPC's `enableDnsSupport` or `enableDnsHostnames` disabled
-C) S3 Gateway Endpoint interferes DNS resolution
-D) EC2's /etc/hosts file has wrong entry
+A) VPC's `enableDnsSupport` or `enableDnsHostnames` disabled
+B) Interface Endpoint Security Group blocks port 443
+C) EC2's /etc/hosts file has wrong entry
+D) S3 Gateway Endpoint interferes DNS resolution
 
-**Answer: B**
-Explanation: Private DNS requires both VPC DNS support (`enableDnsSupport=true`) and DNS hostnames (`enableDnsHostnames=true`) enabled. If either disabled, Private Hosted Zone doesn't connect to VPC so standard domain resolves to public IP. Security Group (A) is packet filter unaffecting DNS resolution. S3 Gateway Endpoint (C) unrelated to Secrets Manager DNS. /etc/hosts (D) possible but not mentioned condition and uncommon cause.
+**Answer: A**
+Explanation: Private DNS requires both VPC DNS support (`enableDnsSupport=true`) and DNS hostnames (`enableDnsHostnames=true`) enabled. If either disabled, Private Hosted Zone doesn't connect to VPC so standard domain resolves to public IP. Security Group (B) is packet filter unaffecting DNS resolution. S3 Gateway Endpoint (D) unrelated to Secrets Manager DNS. /etc/hosts (C) possible but not mentioned condition and uncommon cause.
 
 ---
 
 **Question 6.** Multi-account environment: must use shared service account's billing service (NLB-based) privately from 50 different workload account VPCs. Most appropriate configuration:
 
-A) Peer shared account VPC with all 50 workload account VPCs
-B) Share TGW via RAM and connect shared account VPC to TGW
-C) Create Endpoint Service in shared account + add Organizations to allowed Principal + create Interface Endpoint in workload accounts
+A) Create Endpoint Service in shared account + add Organizations to allowed Principal + create Interface Endpoint in workload accounts
+B) Peer shared account VPC with all 50 workload account VPCs
+C) Share TGW via RAM and connect shared account VPC to TGW
 D) Make shared account's NLB internet-facing
 
-**Answer: C**
-Explanation: Adding Organizations ARN to Endpoint Service's `add-allowed-principals` allows all organization accounts creating Interface Endpoints. New accounts need no Endpoint Service configuration changes. Peering (A) requires minimum 50 Peerings with CIDR collision risk. TGW (B) enables network-level access to billing service beyond just service resources, high operational complexity. Internet-facing NLB (D) violates security requirements.
+**Answer: A**
+Explanation: Adding Organizations ARN to Endpoint Service's `add-allowed-principals` allows all organization accounts creating Interface Endpoints. New accounts need no Endpoint Service configuration changes. Peering (B) requires minimum 50 Peerings with CIDR collision risk. TGW (C) enables network-level access to billing service beyond just service resources, high operational complexity. Internet-facing NLB (D) violates security requirements.
 
 ---
 

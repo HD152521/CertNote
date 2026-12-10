@@ -102,15 +102,15 @@ In the next article, going beyond analyzing and controlling cost, we cover strat
 
 **Question 1.** The company has put a `Project` tag on every resource, yet `Project` doesn't appear under Group by Tag in Cost Explorer. What is the cause and the fix?
 
-A) Cost Explorer doesn't support grouping by tag
+A) IAM permissions are insufficient
 
-B) Applying the tag isn't enough; you must explicitly activate that tag key as a Cost Allocation Tag for it to become a billing dimension (reflected 24 to 48 hours after activation)
+B) Cost Explorer doesn't support grouping by tag
 
-C) IAM permissions are insufficient
+C) Applying the tag isn't enough; you must explicitly activate that tag key as a Cost Allocation Tag for it to become a billing dimension (reflected 24 to 48 hours after activation)
 
 D) The tag values contain Korean text
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Applying a tag to a resource and using that tag as a cost dimension are separate matters. Putting all tags into the billing dimensions automatically would blow up the data, so AWS has users explicitly activate the tag keys to use for cost analysis through Cost Allocation Tags. It usually takes 24 to 48 hours after activation to be reflected in the bill, and more importantly, activation is not retroactive, so the dimension is populated only in data after activation. So once you've decided on a tag standard, you should activate it as soon as possible.
 
@@ -150,15 +150,15 @@ Explanation: Only Budgets Actions can automatically "block" cost. When a thresho
 
 **Question 4.** You need a custom SQL analysis of exactly how much a single EC2 instance used per hour, and of converting cost per user using the company's own criteria. What is the data source?
 
-A) The Cost Explorer console
+A) Trusted Advisor Cost
 
-B) Cost and Usage Report (CUR) + S3 + Athena — arbitrary SQL over raw data at hourly and resource granularity
+B) Budgets
 
-C) Budgets
+C) Cost and Usage Report (CUR) + S3 + Athena — arbitrary SQL over raw data at hourly and resource granularity
 
-D) Trusted Advisor Cost
+D) The Cost Explorer console
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Cost Explorer is a fast summary of predefined dimensions, so it can't do "arbitrary complex joins and custom aggregations over hourly raw data at the resource level." The most detailed truth is CUR — all rows at hourly and resource granularity are stored in S3 as Parquet, and you run arbitrary SQL with Athena. Thanks to columnar Parquet, only the needed columns are scanned, making it fast and cheap. Custom analyses such as in-house cost tools, showback, and applying exchange rates are CUR's territory.
 
@@ -182,15 +182,15 @@ Explanation: A cost forecast is an extrapolation by an ML model trained on past 
 
 **Question 6.** The company wants to create a Budgets Action that blocks EC2 creation across an entire OU with an SCP when the budget is exceeded. Which setting deserves the most careful consideration?
 
-A) Setting the threshold to 0%
+A) The approval model — since an SCP is a broad action that affects the whole OU, set it to MANUAL so a person approves before it executes
 
-B) The approval model — since an SCP is a broad action that affects the whole OU, set it to MANUAL so a person approves before it executes
+B) The notification email address
 
-C) The notification email address
+C) Setting the threshold to 0%
 
 D) The budget name
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Automatically applying an SCP is powerful, but it is a blunt instrument that affects every account and user in the OU, and it can block even urgent operational work. In the Budgets Action approval model, `AUTOMATIC` executes immediately and `MANUAL` executes only after a person approves it in the console. The standard is to put irreversible or broad actions (SCP) on MANUAL to reduce the risk of misfire, and only safe, localized actions on AUTOMATIC.
 

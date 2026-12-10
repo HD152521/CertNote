@@ -353,12 +353,12 @@ S3 보안은 단일 설정이 아닌 계층적 방어(Defense in Depth)다. BPA�
 
 **문제 1.** 보안 감사팀이 S3 버킷의 모든 데이터 접근(누가 언제 어떤 객체를 읽었는지)을 감사해야 한다. 또한 규정 준수를 위해 암호화 키의 자동 연간 회전도 필요하다. 가장 적합한 암호화 방식은?
 
-A) SSE-S3 (기본 암호화)
-B) SSE-KMS (고객 관리형 KMS 키, CloudTrail 로깅 활성화)
-C) SSE-C (고객 제공 키)
-D) CSE (클라이언트 측 암호화)
+A) CSE (클라이언트 측 암호화)
+B) SSE-S3 (기본 암호화)
+C) SSE-KMS (고객 관리형 KMS 키, CloudTrail 로깅 활성화)
+D) SSE-C (고객 제공 키)
 
-**정답: B**
+**정답: C**
 해설: SSE-KMS는 KMS API 호출이 CloudTrail에 기록되어 누가 언제 어떤 키로 어떤 작업을 했는지 감사 로그를 제공한다. KMS 고객 관리형 키(CMK)는 연간 자동 회전을 설정할 수 있다. SSE-S3는 AWS가 키를 완전 관리하므로 감사 로그나 키 회전 제어가 불가능하다. SSE-C는 키를 AWS에 보관하지 않아 CloudTrail 감사 추적이 약하다. CSE는 S3 서비스 자체가 데이터를 볼 수 없어 S3 레벨의 접근 감사가 제한된다.
 
 ---
@@ -377,13 +377,13 @@ D) ACL로 팀별 접근을 제어한다
 
 **문제 3.** 데이터 분석 EC2 인스턴스가 S3 버킷에서 민감한 데이터를 읽는다. 보안팀이 인터넷을 통한 데이터 유출을 방지하고, 이 인스턴스가 승인된 버킷 외의 S3에 접근하지 못하게 하고 싶다. 어떻게 구성하는가?
 
-A) S3 버킷 정책에 EC2 인스턴스의 IP를 화이트리스트로 추가
-B) VPC Gateway Endpoint for S3 + Endpoint 정책(특정 버킷만 허용) + S3 버킷 정책(VPC Endpoint에서만 접근 허용)
-C) NAT Gateway + Security Group으로 트래픽 제한
+A) VPC Gateway Endpoint for S3 + Endpoint 정책(특정 버킷만 허용) + S3 버킷 정책(VPC Endpoint에서만 접근 허용)
+B) NAT Gateway + Security Group으로 트래픽 제한
+C) S3 버킷 정책에 EC2 인스턴스의 IP를 화이트리스트로 추가
 D) CloudFront OAC로 S3 접근 제한
 
-**정답: B**
-해설: VPC Gateway Endpoint는 인터넷 없이 S3에 접근하는 경로를 제공한다. Endpoint 정책에서 특정 버킷만 허용하면 다른 S3 버킷으로의 접근이 차단된다. S3 버킷 정책에서 `aws:SourceVpce` 조건으로 이 VPC Endpoint만 허용하면 인터넷을 통한 접근도 차단된다. A는 EC2 IP가 변할 수 있고 NAT Gateway IP는 여러 인스턴스가 공유한다. C는 트래픽이 인터넷을 통해 S3에 가는 것을 막지 못한다. D는 정적 컨텐츠 배포용이지 데이터 유출 방지 목적이 아니다.
+**정답: A**
+해설: VPC Gateway Endpoint는 인터넷 없이 S3에 접근하는 경로를 제공한다. Endpoint 정책에서 특정 버킷만 허용하면 다른 S3 버킷으로의 접근이 차단된다. S3 버킷 정책에서 `aws:SourceVpce` 조건으로 이 VPC Endpoint만 허용하면 인터넷을 통한 접근도 차단된다. C는 EC2 IP가 변할 수 있고 NAT Gateway IP는 여러 인스턴스가 공유한다. B는 트래픽이 인터넷을 통해 S3에 가는 것을 막지 못한다. D는 정적 컨텐츠 배포용이지 데이터 유출 방지 목적이 아니다.
 
 ---
 
@@ -401,25 +401,25 @@ D) S3 Transfer Acceleration + CloudFront 없이 직접 배포
 
 **문제 5.** 회사가 모든 S3 요청에 HTTPS만 허용하고, HTTP를 통한 접근을 차단하고 싶다. 어떻게 구성하는가?
 
-A) CloudFront에서 HTTP를 HTTPS로 리다이렉트 설정
-B) 버킷 정책에 `aws:SecureTransport: "false"` 조건의 Deny 문(Statement)을 추가
-C) S3 버킷 설정에서 "HTTP 비활성화" 옵션 체크
-D) 보안 그룹으로 포트 80 트래픽 차단
+A) 보안 그룹으로 포트 80 트래픽 차단
+B) S3 버킷 설정에서 "HTTP 비활성화" 옵션 체크
+C) 버킷 정책에 `aws:SecureTransport: "false"` 조건의 Deny 문(Statement)을 추가
+D) CloudFront에서 HTTP를 HTTPS로 리다이렉트 설정
 
-**정답: B**
-해설: `aws:SecureTransport: "false"` 조건의 Deny는 TLS(HTTPS) 없이 오는 모든 S3 요청을 차단한다. 이 정책을 버킷 정책에 추가하면 SDK, CLI, 직접 HTTP 요청 모두 차단된다. A는 CloudFront를 경유하는 트래픽만 리다이렉트하고 직접 S3 API 호출은 막지 못한다. S3에는 "HTTP 비활성화" 옵션이 없다. S3는 퍼블릭 서비스이므로 보안 그룹이 없다.
+**정답: C**
+해설: `aws:SecureTransport: "false"` 조건의 Deny는 TLS(HTTPS) 없이 오는 모든 S3 요청을 차단한다. 이 정책을 버킷 정책에 추가하면 SDK, CLI, 직접 HTTP 요청 모두 차단된다. D는 CloudFront를 경유하는 트래픽만 리다이렉트하고 직접 S3 API 호출은 막지 못한다. S3에는 "HTTP 비활성화" 옵션이 없다. S3는 퍼블릭 서비스이므로 보안 그룹이 없다.
 
 ---
 
 **문제 6.** SSE-KMS로 암호화된 S3 버킷에서 초당 10,000개 이상의 객체를 읽는 분석 워크로드가 있다. KMS API 호출 비용이 예상보다 높다. 암호화를 유지하면서 KMS 비용을 줄이는 방법은?
 
-A) SSE-S3로 암호화 방식을 변경
-B) S3 Bucket Keys 기능을 활성화
+A) S3 Bucket Keys 기능을 활성화
+B) KMS 키를 삭제하고 새 키를 매주 생성
 C) 데이터를 로컬로 복호화해서 캐시에 저장
-D) KMS 키를 삭제하고 새 키를 매주 생성
+D) SSE-S3로 암호화 방식을 변경
 
-**정답: B**
-해설: S3 Bucket Keys는 KMS에서 생성한 임시 키를 S3 레벨에서 캐시해, 모든 객체 요청마다 KMS API를 호출하는 대신 Bucket Key로 DEK를 생성한다. KMS 호출 수를 최대 99% 줄일 수 있다. SSE-KMS와 감사 추적 기능은 그대로 유지된다. A는 KMS 감사 추적이 없어져 규정 준수 요건을 충족하지 못한다. C는 로컬 캐시에 평문 데이터를 두는 보안 위험이 있다. D는 기존 데이터 복호화 불가 위험이 있다.
+**정답: A**
+해설: S3 Bucket Keys는 KMS에서 생성한 임시 키를 S3 레벨에서 캐시해, 모든 객체 요청마다 KMS API를 호출하는 대신 Bucket Key로 DEK를 생성한다. KMS 호출 수를 최대 99% 줄일 수 있다. SSE-KMS와 감사 추적 기능은 그대로 유지된다. D는 KMS 감사 추적이 없어져 규정 준수 요건을 충족하지 못한다. C는 로컬 캐시에 평문 데이터를 두는 보안 위험이 있다. B는 기존 데이터 복호화 불가 위험이 있다.
 
 ---
 

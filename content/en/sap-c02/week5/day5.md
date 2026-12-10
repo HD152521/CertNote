@@ -207,60 +207,60 @@ Failover within region?
 
 **Question 1.** Global fintech company operates Aurora Global Database us-east-1 (Primary) and ap-northeast-2 (Secondary). Must limit data loss to 5 seconds on failure. Operations team monitoring DB Replication Lag wants block auto-failover if Lag spikes. Most suitable configuration?
 
-A) Route 53 Failover Health Check (auto switch)
-B) CloudWatch Alarm (AuroraGlobalDBReplicationLag > 5 sec) → Lambda turns off a gate Routing Control → R53 ARC Gating Rule blocks failover + manual Routing Control
-C) CloudWatch Alarm → Lambda → Route 53 record auto-change
-D) Replace DB with DynamoDB Global Tables
+A) Replace DB with DynamoDB Global Tables
+B) CloudWatch Alarm → Lambda → Route 53 record auto-change
+C) Route 53 Failover Health Check (auto switch)
+D) CloudWatch Alarm (AuroraGlobalDBReplicationLag > 5 sec) → Lambda turns off a gate Routing Control → R53 ARC Gating Rule blocks failover + manual Routing Control
 
-**Answer: B**
-Explanation: "Lag-conditional failover block + manual switch" = R53 ARC. ARC SafetyRules cannot evaluate CloudWatch metrics directly, so an alarm → Lambda turns off a gate Routing Control that a Gating Rule references; actual switch human-operated via Routing Control. Auto Failover (A, C) can't recognize Lag state, causing data loss > 5 sec. D requires Aurora OLTP to DynamoDB refactor, unrelated to scenario.
+**Answer: D**
+Explanation: "Lag-conditional failover block + manual switch" = R53 ARC. ARC SafetyRules cannot evaluate CloudWatch metrics directly, so an alarm → Lambda turns off a gate Routing Control that a Gating Rule references; actual switch human-operated via Routing Control. Auto Failover (C, B) can't recognize Lag state, causing data loss > 5 sec. A requires Aurora OLTP to DynamoDB refactor, unrelated to scenario.
 
 ---
 
 **Question 2.** E-commerce wants European users in eu-west-1, Asian users in ap-northeast-2. When both healthy, each region serves its users; if one fails, other handles all. Route 53 configuration?
 
-A) Geolocation alone (EU→eu-west-1, AS→ap-northeast-2, no Default)
+A) Geolocation + Health Check integration (Primary Geolocation + Failover Default record on Health Check failure)
 B) Weighted (50:50)
-C) Geolocation + Health Check integration (Primary Geolocation + Failover Default record on Health Check failure)
+C) Geolocation alone (EU→eu-west-1, AS→ap-northeast-2, no Default)
 D) Latency-Based Routing
 
-**Answer: C**
-Explanation: Geolocation fixed per-country mapping. Normally EU→eu-west-1, AS→ap-northeast-2; if eu-west-1 fails, EU record's Health Check Unhealthy, Route 53 fallbacks to Default (ap-northeast-2). A without Default record returns NODATA on failure or unmapped users. D performance-based unsuitable for data sovereignty.
+**Answer: A**
+Explanation: Geolocation fixed per-country mapping. Normally EU→eu-west-1, AS→ap-northeast-2; if eu-west-1 fails, EU record's Health Check Unhealthy, Route 53 fallbacks to Default (ap-northeast-2). C without Default record returns NODATA on failure or unmapped users. D performance-based unsuitable for data sovereignty.
 
 ---
 
 **Question 3.** Media company operates HLS streaming via CloudFront. Paid subscribers only, needing authentication for hundreds of .ts segments after login. Most efficient CloudFront access control?
 
 A) Issue Signed URL per .ts file
-B) Issue Signed Cookies at login (auto-include all subsequent .ts requests)
+B) S3 bucket policy IP whitelist
 C) CloudFront Functions validate JWT all requests
-D) S3 bucket policy IP whitelist
+D) Issue Signed Cookies at login (auto-include all subsequent .ts requests)
 
-**Answer: B**
-Explanation: HLS hundreds-thousands .ts segments need per-file Signed URL as inefficient. Signed Cookies issued once at login auto-include all requests, covering entire content directory. C CloudFront Functions can't call external systems (no network calls), needing Lambda@Edge, costing per segment. D IP whitelist fails on user IP change.
+**Answer: D**
+Explanation: HLS hundreds-thousands .ts segments need per-file Signed URL as inefficient. Signed Cookies issued once at login auto-include all requests, covering entire content directory. C CloudFront Functions can't call external systems (no network calls), needing Lambda@Edge, costing per segment. B IP whitelist fails on user IP change.
 
 ---
 
 **Question 4.** Global game operates UDP-based multiplayer server; B2B partners must whitelist server IP in firewalls. Simultaneously protect from attacks. Most suitable?
 
-A) CloudFront + AWS WAF
-B) Global Accelerator + AWS Shield Advanced
-C) Route 53 LBR + ALB + WAF
-D) API Gateway + Lambda@Edge
+A) Global Accelerator + AWS Shield Advanced
+B) API Gateway + Lambda@Edge
+C) CloudFront + AWS WAF
+D) Route 53 LBR + ALB + WAF
 
-**Answer: B**
+**Answer: A**
 Explanation: UDP + static IP (firewall whitelist) = AGA mandatory. CloudFront no UDP support. AGA + Shield Advanced absorbs L3/L4 DDoS at PoP from AGA Anycast IP. CloudFront WAF L7, inapplicable to UDP. Route 53 LBR no static IP.
 
 ---
 
 **Question 5.** Financial firm executes Aurora Global Database Managed Planned Failover (Primary: us-east-1 → Secondary: ap-northeast-2). ap-northeast-2 new Primary. Data loss occurred?
 
-A) Yes. Managed Planned Failover still async-replication-based, losing <1 second Replication Lag at switch
-B) No. Managed Planned Failover waits complete Secondary sync before switch, zero data loss
-C) Yes. Aurora Storage Layer fixed ~1 second data loss (RPO ~1 sec) always occurs
-D) Switch fails mid-transaction conflict, must manually promote Secondary then retry
+A) No. Managed Planned Failover waits complete Secondary sync before switch, zero data loss
+B) Switch fails mid-transaction conflict, must manually promote Secondary then retry
+C) Yes. Managed Planned Failover still async-replication-based, losing <1 second Replication Lag at switch
+D) Yes. Aurora Storage Layer fixed ~1 second data loss (RPO ~1 sec) always occurs
 
-**Answer: B**
+**Answer: A**
 Explanation: Aurora Global Managed Planned Failover syncs Secondary fully with Primary before demoting Primary and promoting Secondary. RPO = 0, no data loss. Unplanned (disaster, Primary dies suddenly) loses Replication Lag data. This difference frequently tested. (AWS now calls the planned operation a switchover.)
 
 ---
@@ -268,47 +268,47 @@ Explanation: Aurora Global Managed Planned Failover syncs Secondary fully with P
 **Question 6.** SaaS runs 100 EC2 in us-east-1 On-Demand. Stable traffic, 1-year same-scale forecast. No instance family change. Max cost savings option?
 
 A) Compute Savings Plans 1 year
-B) EC2 Instance Savings Plans 1 year
+B) Reserved Instances (3-year All Upfront)
 C) Spot Instances
-D) Reserved Instances (3-year All Upfront)
+D) EC2 Instance Savings Plans 1 year
 
-**Answer: B**
+**Answer: D**
 Explanation: Fixed instance family + 1-year + max savings = EC2 Instance Savings Plans higher discount than Compute (72% vs 66%). No family change means higher discount with stricter commitment. Spot unsuitablefor 100 stateful production (interruption risk). RI 3-year too long, only 1-year needed.
 
 ---
 
 **Question 7.** Difference between CloudFront Origin Failover and Route 53 Failover?
 
-A) CloudFront Origin Failover handles global region switching; Route 53 Failover only AZ within region
-B) CloudFront Origin Failover immediate per-request retry on HTTP codes; Route 53 Failover after DNS TTL
-C) Both identical: detect Health Check failure then change DNS record
-D) Route 53 Failover bypasses client DNS cache faster than CloudFront
+A) CloudFront Origin Failover immediate per-request retry on HTTP codes; Route 53 Failover after DNS TTL
+B) CloudFront Origin Failover handles global region switching; Route 53 Failover only AZ within region
+C) Route 53 Failover bypasses client DNS cache faster than CloudFront
+D) Both identical: detect Health Check failure then change DNS record
 
-**Answer: B**
+**Answer: A**
 Explanation: CloudFront Origin Failover immediately retries request to Secondary on Primary 5xx/timeout. Per-request, millisecond switch. Route 53 Failover: Health Check detects failure (tens seconds), changes DNS, but client TTL cache means full switch takes minutes. Same CloudFront Distribution Origin switch = CloudFront Origin Failover; global region change = Route 53 Failover.
 
 ---
 
 **Question 8.** Company expands ap-northeast-2 service to eu-west-1. European users prefer Europe over Seoul; eu-west-1 failure fallbacks to ap-northeast-2. DNS cache delay unacceptable. Optimal configuration?
 
-A) Route 53 Geolocation + Failover (EU→eu-west-1 Primary, ap-northeast-2 Secondary)
-B) Global Accelerator (eu-west-1 100%, ap-northeast-2 standby) + AGA Health Check
-C) Route 53 LBR + CloudFront Multi-Origin
-D) CloudFront Lambda@Edge region routing
+A) Global Accelerator (eu-west-1 100%, ap-northeast-2 standby) + AGA Health Check
+B) Route 53 LBR + CloudFront Multi-Origin
+C) CloudFront Lambda@Edge region routing
+D) Route 53 Geolocation + Failover (EU→eu-west-1 Primary, ap-northeast-2 Secondary)
 
-**Answer: B**
-Explanation: "No DNS cache delay, switch within seconds" = AGA. Packet-level region switching unfazed by DNS TTL. eu-west-1 high priority (Traffic Dial 100%), ap-northeast-2 Health Check auto-failover target. Route 53 Failover (A) has DNS TTL delay causing "minutes delay." Keyword "DNS cache delay unacceptable" signals AGA choice.
+**Answer: A**
+Explanation: "No DNS cache delay, switch within seconds" = AGA. Packet-level region switching unfazed by DNS TTL. eu-west-1 high priority (Traffic Dial 100%), ap-northeast-2 Health Check auto-failover target. Route 53 Failover (D) has DNS TTL delay causing "minutes delay." Keyword "DNS cache delay unacceptable" signals AGA choice.
 
 ---
 
 **Question 9.** Company applied Field-Level Encryption (FLE) to CloudFront. Credit card field must not decrypt at CloudFront edge. Who decrypts?
 
-A) CloudFront Edge Functions (Lambda@Edge)
+A) Origin payment service (holds RSA private key)
 B) ALB
-C) Origin payment service (holds RSA private key)
-D) CloudFront decrypts, passes plaintext to Origin
+C) CloudFront decrypts, passes plaintext to Origin
+D) CloudFront Edge Functions (Lambda@Edge)
 
-**Answer: C**
+**Answer: A**
 Explanation: FLE encrypts specified fields at CloudFront Edge with RSA public key. Encrypted data passes edge to Origin. Only RSA private-key holding Origin payment service decrypts. HTTPS Point-to-Point (decrypt each hop); FLE adds End-to-End layer.
 
 ---
@@ -316,23 +316,23 @@ Explanation: FLE encrypts specified fields at CloudFront Edge with RSA public ke
 **Question 10.** Enterprise Well-Architected Review identifies "Operational Excellence: DR failover runbook not documented nor automated." Most suitable AWS service automating failover Runbook?
 
 A) AWS Config Auto Remediation
-B) AWS Systems Manager Automation (Runbook)
-C) AWS Lambda (direct code)
-D) AWS CloudFormation (stack redeploy)
+B) AWS Lambda (direct code)
+C) AWS CloudFormation (stack redeploy)
+D) AWS Systems Manager Automation (Runbook)
 
-**Answer: B**
+**Answer: D**
 Explanation: DR Runbook automation = SSM Automation. Integrate R53 ARC: "switch Routing Control → Aurora Failover → validate app reconnection → alert" as sequential Runbook. SSM supports API calls, script execution, parallel/branch, manual approval. Lambda possible but Runbook visualization/reusability/approval SSM stronger.
 
 ---
 
 **Question 11.** Startup provides global SaaS. Cost paramount; currently single-region (us-east-1) 99.9% SLA. RTO 4 hours, RPO 1 hour required. Cheapest DR strategy satisfying requirements?
 
-A) Active-Active multi-region
-B) Warm Standby (us-west-2)
-C) Backup & Restore (S3 snapshots, cross-region copy)
+A) Backup & Restore (S3 snapshots, cross-region copy)
+B) Active-Active multi-region
+C) Warm Standby (us-west-2)
 D) Pilot Light (DB replication always)
 
-**Answer: C**
+**Answer: A**
 Explanation: RTO 4hr, RPO 1hr = Backup & Restore achievable. Hourly snapshots/backups to us-west-2 = RPO 1hr. Failure: provision EC2+RDS in us-west-2 = RTO <4hr. Cost ~5% infrastructure. Warm Standby 30~50%, Active-Active 100%+. Cost paramount scenario: "meet requirements cheapest" wins.
 
 ---

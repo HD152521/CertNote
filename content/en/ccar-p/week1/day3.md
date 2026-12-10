@@ -49,12 +49,12 @@
 
 **Question 1.** What is the most appropriate criterion for deciding whether to adopt a multi-agent structure?
 
-A) Multi-agent is always a more advanced choice than a single agent  
-B) Compare whether the expected gain (quality, coverage) exceeds the coordination cost (instruction, synthesis, tokens, latency)  
-C) The more agents available, the more you should always use  
+A) The more agents available, the more you should always use  
+B) Multi-agent is always a more advanced choice than a single agent  
+C) Compare whether the expected gain (quality, coverage) exceeds the coordination cost (instruction, synthesis, tokens, latency)  
 D) Look only at whether the customer asked for the word "agent"  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Choose multi-agent only when the expected gain exceeds the coordination cost. It has nothing to do with how advanced the structure is, the number of agents, or whether a term was requested.
 
 ---
@@ -62,33 +62,33 @@ Explanation: Choose multi-agent only when the expected gain exceeds the coordina
 **Question 2.** In which situation does the orchestrator-workers structure fit best?
 
 A) The scope of work and the number of sub-tasks are fixed exactly in advance  
-B) Exploration is needed and the number of sub-tasks is hard to fix in advance  
-C) All sub-tasks are exactly identical  
-D) No coordination cost at all can be tolerated  
+B) No coordination cost at all can be tolerated  
+C) Exploration is needed and the number of sub-tasks is hard to fix in advance  
+D) All sub-tasks are exactly identical  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Orchestrator-workers is a structure where the lead splits the work dynamically, so it fits exploratory work whose scope is hard to fix in advance. If the scope is clear, a workflow or a single agent is enough.
 
 ---
 
 **Question 3.** When using a parallelization (sectioning/voting) structure, which cost rises most directly?
 
-A) Coordination cost doesn't rise at all  
-B) Token cost proportional to the number of runs  
+A) Token cost proportional to the number of runs  
+B) Coordination cost doesn't rise at all  
 C) The non-determinism of model responses disappears  
 D) The context window size grows automatically  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Parallelization runs independent executions several times, so token cost rises with the number of runs. It has no effect of automatically enlarging the context window or eliminating non-determinism.
 
 ---
 
 **Question 4.** What is the correct assessment of the idea that "using several agents makes the results safer"?
 
-A) Always correct — the more agents, the more safety automatically goes up  
-B) Wrong — as agents increase, so do coordination failure paths such as missed instructions and duplicated work, and safety comes from design such as validation points and synthesis rules  
+A) Wrong — as agents increase, so do coordination failure paths such as missed instructions and duplicated work, and safety comes from design such as validation points and synthesis rules  
+B) Safety depends solely on the size of the model  
 C) Safety and the number of agents are entirely unrelated, separate concepts  
-D) Safety depends solely on the size of the model  
+D) Always correct — the more agents, the more safety automatically goes up  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Increasing the number of agents does not by itself guarantee safety. Coordination failure paths may actually increase, and real safety comes from design elements such as validation points and synthesis rules.

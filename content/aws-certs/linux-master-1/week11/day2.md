@@ -229,12 +229,12 @@ mount -t nfs 192.168.1.100:/srv/share /mnt/share
 
 **문제 1.** NFS 서비스가 동작하기 위해 반드시 필요하며, RPC 서비스의 포트 정보를 중개하는 데몬은?
 
-A) nmbd
-B) rpcbind
-C) smbd
-D) named
+A) named
+B) smbd
+C) nmbd
+D) rpcbind
 
-**정답: B**
+**정답: D**
 
 해설: NFS는 RPC 기반 서비스이며, RPC 서비스들은 동적으로 포트를 할당받는다. `rpcbind`(과거 portmap, 포트 111)가 이 포트 정보를 중개하므로 NFSv3에서는 rpcbind가 없으면 NFS가 동작하지 않는다(NFSv4는 2049 포트로 직접 접속). `nmbd`/`smbd`는 Samba 데몬, `named`는 DNS 데몬이다.
 
@@ -246,12 +246,12 @@ D) named
 /data    192.168.1.0/24(rw,sync)
 ```
 
-A) 모든 호스트에 읽기 전용으로 공유한다
-B) 192.168.1.0/24 서브넷에 읽기·쓰기로 공유하며 동기 기록한다
-C) 192.168.1.0 호스트 하나에만 공유한다
-D) 문법 오류로 적용되지 않는다
+A) 192.168.1.0 호스트 하나에만 공유한다
+B) 문법 오류로 적용되지 않는다
+C) 모든 호스트에 읽기 전용으로 공유한다
+D) 192.168.1.0/24 서브넷에 읽기·쓰기로 공유하며 동기 기록한다
 
-**정답: B**
+**정답: D**
 
 해설: `192.168.1.0/24`는 해당 서브넷 전체를 의미하고, `rw`는 읽기·쓰기, `sync`는 데이터를 디스크에 기록한 뒤 응답하는 안전 모드다. 클라이언트와 괄호 사이에 공백이 없으므로 문법도 정상이다.
 
@@ -259,12 +259,12 @@ D) 문법 오류로 적용되지 않는다
 
 **문제 3.** `/etc/exports`에서 클라이언트 지정과 옵션 괄호 사이에 공백을 넣었을 때 발생하는 결과로 옳은 것은?
 
-A) 문법 오류로 export가 전혀 되지 않는다
-B) 공백이 무시되고 정상 적용된다
-C) 지정한 호스트에는 기본 권한이, 모든 호스트(*)에는 괄호 안 옵션이 적용된다
-D) 자동으로 root_squash가 비활성화된다
+A) 지정한 호스트에는 기본 권한이, 모든 호스트(*)에는 괄호 안 옵션이 적용된다
+B) 자동으로 root_squash가 비활성화된다
+C) 문법 오류로 export가 전혀 되지 않는다
+D) 공백이 무시되고 정상 적용된다
 
-**정답: C**
+**정답: A**
 
 해설: `192.168.1.10 (rw)`처럼 공백이 있으면 NFS는 "192.168.1.10에 기본 권한(ro)"과 "모든 호스트(*)에 rw 권한"의 두 항목으로 해석한다. 의도치 않게 전체에 쓰기 권한이 열리는 심각한 보안 함정이므로 공백을 절대 넣으면 안 된다.
 
@@ -272,12 +272,12 @@ D) 자동으로 root_squash가 비활성화된다
 
 **문제 4.** `/etc/exports`를 수정한 후 NFS 서버를 재시작하지 않고 export 테이블을 갱신하는 명령은?
 
-A) exportfs -u
-B) exportfs -ra
+A) exportfs -ra
+B) exportfs -u
 C) showmount -e
 D) rpcinfo -p
 
-**정답: B**
+**정답: A**
 
 해설: `exportfs -r`은 export 테이블을 다시 읽어 갱신(re-export)하고, `-a`는 전체 적용(all)이다. 조합한 `exportfs -ra`가 수정 후 무중단 갱신에 가장 흔히 쓰인다. `-u`는 해제, `showmount -e`는 공유 조회, `rpcinfo -p`는 RPC 서비스 확인이다.
 
@@ -285,12 +285,12 @@ D) rpcinfo -p
 
 **문제 5.** NFS export 옵션 중 클라이언트의 root 사용자를 서버에서 익명 사용자로 강등시켜 보안을 강화하는 기본 옵션은?
 
-A) no_root_squash
+A) root_squash
 B) all_squash
-C) root_squash
-D) async
+C) async
+D) no_root_squash
 
-**정답: C**
+**정답: A**
 
 해설: `root_squash`는 클라이언트의 root를 서버의 익명 사용자(nobody, RHEL 7 이하는 nfsnobody)로 매핑하는 기본 보안 옵션이다. `no_root_squash`는 클라이언트 root를 서버 root로 인정하는 위험한 옵션, `all_squash`는 모든 사용자를 익명으로 강등, `async`는 비동기 기록 옵션이다.
 
@@ -298,12 +298,12 @@ D) async
 
 **문제 6.** 클라이언트에서 NFS 서버가 내보내는 공유 디렉터리 목록을 확인하는 명령은?
 
-A) showmount -e 서버IP
+A) exportfs -v
 B) mount -t nfs 서버IP
-C) exportfs -v
+C) showmount -e 서버IP
 D) smbclient -L 서버IP
 
-**정답: A**
+**정답: C**
 
 해설: `showmount -e 서버IP`는 해당 서버가 `/etc/exports`로 내보내는 공유 목록을 조회한다. `mount -t nfs`는 실제 마운트, `exportfs -v`는 서버 자신의 export 목록 확인(서버에서 실행), `smbclient -L`은 Samba 공유 조회용이다.
 

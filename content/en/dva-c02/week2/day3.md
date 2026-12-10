@@ -276,25 +276,25 @@ Explanation: Instance store is temporary storage physically attached to the host
 
 **Question 2.** You want to encrypt an unencrypted production EBS volume with no downtime. What is the most accurate procedure?
 
-A) Convert directly with `aws ec2 modify-volume --encrypted true`
-B) Create a snapshot → make an encrypted copy with `copy-snapshot --encrypted --kms-key-id` → create a new volume from the encrypted snapshot → swap by detach/attach during a short downtime
-C) Ask AWS Support to convert it
+A) Ask AWS Support to convert it
+B) Convert directly with `aws ec2 modify-volume --encrypted true`
+C) Create a snapshot → make an encrypted copy with `copy-snapshot --encrypted --kms-key-id` → create a new volume from the encrypted snapshot → swap by detach/attach during a short downtime
 D) Copy the volume twice
 
-**Answer: B**
-Explanation: There's no API to directly encrypt a running volume. The standard procedure is ① create a snapshot → ② give the `--encrypted` flag to copy-snapshot (possible even without cross-region) to make an encrypted copy → ③ create a new volume in the same AZ from that snapshot → ④ pause the instance briefly (or in a multi-attach environment drain only some traffic) → ⑤ detach the original volume and attach the new volume. A conversion with literally zero downtime isn't possible, but for RDS you can switch over with almost no interruption by creating an encrypted read replica and promoting it. The `modify-volume` API in A supports only changing size/iops/throughput/type, not encryption.
+**Answer: C**
+Explanation: There's no API to directly encrypt a running volume. The standard procedure is ① create a snapshot → ② give the `--encrypted` flag to copy-snapshot (possible even without cross-region) to make an encrypted copy → ③ create a new volume in the same AZ from that snapshot → ④ pause the instance briefly (or in a multi-attach environment drain only some traffic) → ⑤ detach the original volume and attach the new volume. B conversion with literally zero downtime isn't possible, but for RDS you can switch over with almost no interruption by creating an encrypted read replica and promoting it. The `modify-volume` API in A supports only changing size/iops/throughput/type, not encryption.
 
 ---
 
 **Question 3.** A Lambda function needs to load a large ML model (about 2GB). It exceeds the Lambda layer limit (250MB). What is the most appropriate solution?
 
-A) Quantize the model to be smaller
-B) Mount an EFS access point on Lambda and store the model on EFS
-C) Use EC2 instead of Lambda
-D) Put the model in S3 and download it on every Lambda invocation
+A) Use EC2 instead of Lambda
+B) Put the model in S3 and download it on every Lambda invocation
+C) Mount an EFS access point on Lambda and store the model on EFS
+D) Quantize the model to be smaller
 
-**Answer: B**
-Explanation: Lambda has supported EFS mounts since 2020. If you mount through an EFS access point in the same VPC + subnet, the function can access the model file like regular file IO. It lets you bypass the ZIP/Layer limit (250MB) or the deployment package limit (50MB zipped). D would have to download 2GB from S3 on every cold start, so latency explodes. C gives up Lambda's serverless advantage. A loses accuracy. Note, though, that Lambda must be connected to a VPC and cold start latency increases by the EFS mount time.
+**Answer: C**
+Explanation: Lambda has supported EFS mounts since 2020. If you mount through an EFS access point in the same VPC + subnet, the function can access the model file like regular file IO. It lets you bypass the ZIP/Layer limit (250MB) or the deployment package limit (50MB zipped). B would have to download 2GB from S3 on every cold start, so latency explodes. A gives up Lambda's serverless advantage. D loses accuracy. Note, though, that Lambda must be connected to a VPC and cold start latency increases by the EFS mount time.
 
 ---
 
@@ -313,24 +313,24 @@ Explanation: st1 is HDD-based and cheap at $0.051 per GB while delivering up to 
 **Question 5.** You want to run Oracle RAC on EC2. Two nodes must access the same data concurrently. What is the appropriate storage configuration?
 
 A) Attach a separate gp3 volume to each of the two nodes
-B) io2 Multi-Attach + a cluster-aware file system (e.g., OCFS2)
-C) Mount EFS on the two nodes
+B) Mount EFS on the two nodes
+C) io2 Multi-Attach + a cluster-aware file system (e.g., OCFS2)
 D) Store the data in S3
 
-**Answer: B**
-Explanation: Oracle RAC is a cluster DB with concurrent access over a shared storage model. Use EBS Multi-Attach (io1/io2 + Nitro instance + same AZ, up to 16 nodes) to attach the same volume to both nodes. However, regular file systems like ext4 and xfs aren't cluster-aware, so concurrent writes cause corruption. A cluster file system such as Oracle ASM (Automatic Storage Management) or OCFS2 is required. EFS is NFS, so it can't provide the block-level access Oracle RAC requires. C suits general file sharing workloads. D is unsuitable for an OLTP DB.
+**Answer: C**
+Explanation: Oracle RAC is a cluster DB with concurrent access over a shared storage model. Use EBS Multi-Attach (io1/io2 + Nitro instance + same AZ, up to 16 nodes) to attach the same volume to both nodes. However, regular file systems like ext4 and xfs aren't cluster-aware, so concurrent writes cause corruption. A cluster file system such as Oracle ASM (Automatic Storage Management) or OCFS2 is required. EFS is NFS, so it can't provide the block-level access Oracle RAC requires. B suits general file sharing workloads. D is unsuitable for an OLTP DB.
 
 ---
 
 **Question 6.** You created a new volume from an EBS snapshot and its response is very slow at first. What is the most appropriate response?
 
-A) Change the volume type to io2
-B) Enable Fast Snapshot Restore (FSR) in that AZ
-C) Recreate the snapshot
-D) Increase the instance type
+A) Recreate the snapshot
+B) Increase the instance type
+C) Enable Fast Snapshot Restore (FSR) in that AZ
+D) Change the volume type to io2
 
-**Answer: B**
-Explanation: A volume created from a snapshot is lazy-loaded — it fetches from S3 the first time a block is accessed. So latency is high on the first read. If you enable Fast Snapshot Restore, all blocks are preloaded so you get full performance from the start. The cost is $0.75 per hour per snapshot per AZ, so it's best to turn it on only for a short time and then off. As an alternative, after mounting the volume, reading every block once with `dd if=/dev/xvdf of=/dev/null bs=1M` has the same effect. A and D don't solve the essence of lazy load.
+**Answer: C**
+Explanation: A volume created from a snapshot is lazy-loaded — it fetches from S3 the first time a block is accessed. So latency is high on the first read. If you enable Fast Snapshot Restore, all blocks are preloaded so you get full performance from the start. The cost is $0.75 per hour per snapshot per AZ, so it's best to turn it on only for a short time and then off. As an alternative, after mounting the volume, reading every block once with `dd if=/dev/xvdf of=/dev/null bs=1M` has the same effect. D and B don't solve the essence of lazy load.
 
 ---
 

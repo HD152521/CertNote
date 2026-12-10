@@ -265,12 +265,12 @@ Amazon의 "Two-Pizza Team" 원칙(Jeff Bezos)처럼, 대시보드도 "팀당 하
 
 **문제 1.** 회사가 5개 AWS 계정(Dev/Stage/Prod/DR/Log)을 운영한다. 운영팀이 단일 대시보드에서 Prod와 DR 계정의 EC2 CPU를 동시에 보고 싶다. 올바른 구성 순서는?
 
-A) 각 계정에 별도 대시보드를 만들고 탭으로 전환한다
-B) Monitoring Account에 OAM Sink 생성 → Prod/DR 계정에서 Link 생성 → Monitoring Account 대시보드 위젯에 accountId 명시
-C) CloudFormation StackSet으로 각 계정에 동일 대시보드 배포
-D) CloudWatch Cross-Region은 자동 지원되므로 별도 설정 불필요
+A) Monitoring Account에 OAM Sink 생성 → Prod/DR 계정에서 Link 생성 → Monitoring Account 대시보드 위젯에 accountId 명시
+B) CloudFormation StackSet으로 각 계정에 동일 대시보드 배포
+C) CloudWatch Cross-Region은 자동 지원되므로 별도 설정 불필요
+D) 각 계정에 별도 대시보드를 만들고 탭으로 전환한다
 
-**정답: B**
+**정답: A**
 해설: OAM(CloudWatch Cross-Account Observability)의 표준 구성이다. Sink는 데이터를 받는 Monitoring Account에, Link는 데이터를 보내는 Source Account에 만든다. 대시보드 위젯의 메트릭 정의에 `accountId`를 명시하면 한 위젯에서 여러 계정 메트릭을 표시할 수 있다. StackSet으로 같은 대시보드를 각 계정에 배포하면 여전히 계정마다 따로 들어가야 한다.
 
 ---
@@ -278,33 +278,33 @@ D) CloudWatch Cross-Region은 자동 지원되므로 별도 설정 불필요
 **문제 2.** 운영팀이 하나의 대시보드에서 개발/스테이징/프로덕션 환경을 드롭다운으로 전환해서 보고 싶다. 어떤 기능을 써야 하나?
 
 A) 대시보드를 3개 만들고 URL 링크를 제공한다
-B) Dashboard Variables — 환경별 리소스 ID를 Values로 정의하고 위젯에 변수 참조
-C) Search Expression으로 모든 환경 메트릭을 한 그래프에 표시
+B) Search Expression으로 모든 환경 메트릭을 한 그래프에 표시
+C) Dashboard Variables — 환경별 리소스 ID를 Values로 정의하고 위젯에 변수 참조
 D) CloudFormation 파라미터로 환경별 대시보드를 배포
 
-**정답: B**
+**정답: C**
 해설: Dashboard Variables가 이 목적을 위해 설계됐다. 드롭다운 타입 변수에 dev/stage/prod 각 환경의 리소스 ID를 Values로 등록하고, 위젯 메트릭 정의에서 `${EnvironmentId}` 형태로 참조한다. 드롭다운을 바꾸면 모든 위젯이 동시에 바뀐다. 대시보드 3개를 만드는 것은 일관성 유지와 유지보수가 3배로 늘어난다.
 
 ---
 
 **문제 3.** 100개 EC2 인스턴스의 CPU를 하나의 그래프에 표시하되, 새 인스턴스가 추가되면 자동으로 포함되게 하려면?
 
-A) 100개 인스턴스 ID를 위젯에 수동으로 나열
-B) SEARCH 표현식: `SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 60)`
-C) Auto Scaling Group 메트릭을 대신 사용
-D) Lambda로 매일 대시보드를 업데이트
+A) SEARCH 표현식: `SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 60)`
+B) 100개 인스턴스 ID를 위젯에 수동으로 나열
+C) Lambda로 매일 대시보드를 업데이트
+D) Auto Scaling Group 메트릭을 대신 사용
 
-**정답: B**
+**정답: A**
 해설: SEARCH 표현식은 네임스페이스와 Dimension 패턴에 매칭되는 모든 메트릭을 동적으로 가져온다. 새 인스턴스가 시작되면 CPUUtilization 메트릭이 자동 발행되므로 SEARCH 결과에 자동 포함된다. 100개 ID를 수동 나열하면 새 인스턴스마다 대시보드를 수정해야 한다. ASG 메트릭은 그룹 평균만 제공해 인스턴스별 개별 추적이 불가능하다.
 
 ---
 
 **문제 4.** Public Sharing으로 외부 파트너사에 대시보드 URL을 공유했다. 발생할 수 있는 보안 위험은?
 
-A) AWS 요금이 외부 파트너에게 청구된다
+A) IAM 정책이 자동으로 변경된다
 B) 파트너사가 EC2 인스턴스를 종료할 수 있다
 C) 인스턴스 ID, 트래픽 패턴, 에러 메시지 같은 운영 정보가 인증 없이 노출된다
-D) IAM 정책이 자동으로 변경된다
+D) AWS 요금이 외부 파트너에게 청구된다
 
 **정답: C**
 해설: Public Sharing은 URL을 아는 누구나 해당 대시보드를 볼 수 있게 한다. 대시보드에 EC2 인스턴스 ID, 에러 메시지 패턴, 트래픽 스파이크 패턴 등이 있다면 공격자에게 유용한 정보가 된다. Read-only 접근이므로 리소스를 직접 변경할 수는 없지만 정보 노출 위험이 있다. 외부 공유가 필요하다면 SSO 사용자 공유 또는 읽기 전용 IAM 사용자 계정을 별도로 만드는 것이 안전하다.
@@ -313,22 +313,22 @@ D) IAM 정책이 자동으로 변경된다
 
 **문제 5.** 대시보드 JSON을 CloudFormation으로 관리하는 가장 큰 이점은?
 
-A) 대시보드 로딩 속도가 빨라진다
-B) 대시보드 변경 이력 관리, 팀 리뷰(PR), 환경별 자동 배포, 드리프트 감지가 가능하다
-C) 대시보드당 비용이 절감된다
-D) 대시보드를 3개 이상 무료로 만들 수 있다
+A) 대시보드 변경 이력 관리, 팀 리뷰(PR), 환경별 자동 배포, 드리프트 감지가 가능하다
+B) 대시보드를 3개 이상 무료로 만들 수 있다
+C) 대시보드 로딩 속도가 빨라진다
+D) 대시보드당 비용이 절감된다
 
-**정답: B**
+**정답: A**
 해설: IaC로 관리하면 코드 리뷰 프로세스에 포함되고(PR로 리뷰), Git 이력으로 "누가 언제 어떤 위젯을 추가했는지" 추적된다. 환경별(dev/prod) 파라미터로 동일 템플릿에서 환경별 대시보드를 자동 배포한다. 비용과 속도는 변하지 않는다. `AWS::CloudWatch::Dashboard` 리소스의 DashboardBody 속성에 JSON을 넣으면 된다.
 
 ---
 
 **문제 6.** 운영팀이 대시보드 20개를 만들었는데 어느 것을 봐야 할지 모르는 "대시보드 피로(Dashboard Fatigue)"가 생겼다. 어떻게 개선하나?
 
-A) 대시보드를 모두 삭제하고 CloudWatch 콘솔 기본 화면만 사용
-B) Executive(1계층) → Service(2계층) → Operational(3계층) 계층 구조로 재설계하고 평상시에는 Service 계층 대시보드만 TV에 표시
+A) Executive(1계층) → Service(2계층) → Operational(3계층) 계층 구조로 재설계하고 평상시에는 Service 계층 대시보드만 TV에 표시
+B) 대시보드를 모두 삭제하고 CloudWatch 콘솔 기본 화면만 사용
 C) 모든 메트릭을 하나의 대시보드에 통합
 D) 알람 수를 줄여 대시보드와 상관관계를 끊는다
 
-**정답: B**
+**정답: A**
 해설: 계층적 대시보드 설계가 표준 해법이다. 평상시에는 Golden Signals(Latency/Traffic/Errors/Saturation)를 서비스별로 보여주는 2계층을 TV에 띄운다. 이상이 발견되면 3계층(Operational)으로 드릴다운한다. 1계층은 비즈니스 KPI용으로 경영진 보고 시 사용한다. 20개를 모두 보는 것이 아니라 "지금 상황에서 어느 계층을 봐야 하는지"가 명확해야 한다.

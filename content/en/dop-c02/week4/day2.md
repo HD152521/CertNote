@@ -434,36 +434,36 @@ Is it On-Premises?
 
 **Question 1.** If an ASG scales out while a CodeDeploy deployment is in progress, which code version do the newly added EC2 instances get?
 
-A) They start with the old version and keep it until the next deployment
-B) CodeDeploy automatically applies the same revision as the in-progress deployment to the new instances
-C) The deployment is immediately marked as failed
+A) CodeDeploy automatically applies the same revision as the in-progress deployment to the new instances
+B) The deployment is immediately marked as failed
+C) They start with the old version and keep it until the next deployment
 D) The new instances are excluded from the deployment group
 
-**Answer: B**
+**Answer: A**
 Explanation: When CodeDeploy is integrated with the ASG, CodeDeploy detects when a new instance is added to the ASG and automatically applies the same revision as the in-progress deployment. Thanks to this automatic synchronization, the whole cluster keeps a consistent version even if a scale-out occurs during a deployment. This is handled as a separate AutoScaling deployment event and can be viewed in the console.
 
 ---
 
 **Question 2.** What is the best way to automatically install the CodeDeploy agent on all EC2 instances and keep it up to date?
 
-A) Pre-install the agent in every AMI (update periodically with an AMI pipeline)
-B) SSM State Manager association: `AWS-ConfigureAWSPackage` + `AWSCodeDeployAgent` + a 30-day schedule
-C) Install it with a user data script (cannot be updated without changing the AMI)
-D) Run SSM Run Command daily with Lambda
+A) Install it with a user data script (cannot be updated without changing the AMI)
+B) Run SSM Run Command daily with Lambda
+C) Pre-install the agent in every AMI (update periodically with an AMI pipeline)
+D) SSM State Manager association: `AWS-ConfigureAWSPackage` + `AWSCodeDeployAgent` + a 30-day schedule
 
-**Answer: B**
-Explanation: When you define a desired state, SSM State Manager continuously maintains that state. It is installed automatically on new instances and updated to the latest version every cycle (30 days). Baking AMIs (A) requires creating a new AMI for every agent update, so the maintenance burden is high. User data (C) makes updates difficult.
+**Answer: D**
+Explanation: When you define a desired state, SSM State Manager continuously maintains that state. It is installed automatically on new instances and updated to the latest version every cycle (30 days). Baking AMIs (C) requires creating a new AMI for every agent update, so the maintenance burden is high. User data (A) makes updates difficult.
 
 ---
 
 **Question 3.** What is the correct execution order of EC2/on-premises AppSpec hooks?
 
 A) BeforeInstall → Install → AfterInstall → ApplicationStop → ApplicationStart → ValidateService
-B) ApplicationStop → DownloadBundle → BeforeInstall → Install → AfterInstall → ApplicationStart → ValidateService
-C) ApplicationStart → BeforeInstall → Install → AfterInstall → ValidateService
+B) ApplicationStart → BeforeInstall → Install → AfterInstall → ValidateService
+C) ApplicationStop → DownloadBundle → BeforeInstall → Install → AfterInstall → ApplicationStart → ValidateService
 D) Install → BeforeInstall → AfterInstall → ApplicationStop → ApplicationStart
 
-**Answer: B**
+**Answer: C**
 Explanation: The fixed order of EC2/on-premises AppSpec hooks is ApplicationStop (stop the existing app) → DownloadBundle (automatic) → BeforeInstall (pre-install preparation) → Install (automatic file copy) → AfterInstall (post-install configuration) → ApplicationStart (start the new app) → ValidateService (validation). It is important that for `ApplicationStop`, the script from the previous revision is executed.
 
 ---
@@ -471,47 +471,47 @@ Explanation: The fixed order of EC2/on-premises AppSpec hooks is ApplicationStop
 **Question 4.** Why is forcing `exit 0` (always returning success) in an AppSpec hook script dangerous?
 
 A) The script becomes slower
-B) CodeDeploy cannot detect failures, so the wrong version stays deployed and no automatic rollback occurs
+B) It causes S3 upload failures
 C) It hides IAM permission errors
-D) It causes S3 upload failures
+D) CodeDeploy cannot detect failures, so the wrong version stays deployed and no automatic rollback occurs
 
-**Answer: B**
+**Answer: D**
 Explanation: CodeDeploy determines success or failure from the exit code of the hook script. If it always returns 0, CodeDeploy treats the deployment as successful even if the health check fails or the app does not start properly. The automatic rollback trigger (DEPLOYMENT_FAILURE) does not fire. Failures must always be honestly reported with a non-zero exit code.
 
 ---
 
 **Question 5.** Why can Blue/Green not be used when deploying to on-premises servers with CodeDeploy?
 
-A) Because the on-premises agent version is too old
-B) Because AWS does not directly control on-premises infrastructure and cannot create new instances
-C) Because of network speed limits
-D) Because of insufficient IAM permissions
+A) Because of insufficient IAM permissions
+B) Because of network speed limits
+C) Because AWS does not directly control on-premises infrastructure and cannot create new instances
+D) Because the on-premises agent version is too old
 
-**Answer: B**
+**Answer: C**
 Explanation: The core of Blue/Green is that "AWS automatically creates the new environment." AWS can control the creation and termination of EC2/ASG, but on-premises servers are outside AWS control. Therefore only in-place is possible. To get an effect similar to Blue/Green on-premises, you must build separate infrastructure automation (Terraform + your own load balancer).
 
 ---
 
 **Question 6.** What happens if you start an EC2 Blue/Green deployment while the ASG `Launch` process is suspended?
 
-A) The deployment completes faster
-B) New Green instances cannot be created, so the Blue/Green deployment itself does not proceed
-C) It automatically switches to in-place
-D) CodeDeploy automatically resumes the suspended process
+A) New Green instances cannot be created, so the Blue/Green deployment itself does not proceed
+B) CodeDeploy automatically resumes the suspended process
+C) The deployment completes faster
+D) It automatically switches to in-place
 
-**Answer: B**
+**Answer: A**
 Explanation: The core of EC2 Blue/Green is creating a new ASG (or instances). If the ASG `Launch` process is suspended, new instances cannot be created. When troubleshooting a deployment, checking the ASG suspended processes is the first item on the list. You must retry the deployment after `Resume`.
 
 ---
 
 **Question 7.** You set the termination wait time to 2 days. What is the cost impact?
 
-A) The deployment cost doubles
-B) The old Blue instances keep running for 2 days after the traffic shift completes, incurring 2 additional days of EC2 cost
-C) There is no cost impact
-D) Only the cost of the new Green instances is incurred
+A) There is no cost impact
+B) Only the cost of the new Green instances is incurred
+C) The deployment cost doubles
+D) The old Blue instances keep running for 2 days after the traffic shift completes, incurring 2 additional days of EC2 cost
 
-**Answer: B**
+**Answer: D**
 Explanation: During the termination wait time, the Blue (old) instances and Green (new) instances run at the same time. Traffic goes only to Green, but the Blue EC2 instances are still billed. With 2 days, 2 extra days of Blue instance cost is incurred. It is a trade-off between the safety net and cost — 30 minutes to 1 hour is the typical balance point.
 
 ---

@@ -146,12 +146,12 @@ D) Lambda 동시성을 1로 제한한다
 
 **문제 2.** 회전 Lambda의 4단계 중 testSecret이 실패했다. 애플리케이션에 어떤 영향이 있나?
 
-A) AWSCURRENT가 이미 새 비밀로 바뀌어 앱이 인증 실패한다
-B) AWSCURRENT는 finishSecret 전까지 옛 버전을 가리키므로 앱은 정상 작동하고 회전만 중단된다
+A) 자동으로 Single User 전략으로 전환된다
+B) AWSCURRENT가 이미 새 비밀로 바뀌어 앱이 인증 실패한다
 C) 시크릿이 손상돼 복구 불가
-D) 자동으로 Single User 전략으로 전환된다
+D) AWSCURRENT는 finishSecret 전까지 옛 버전을 가리키므로 앱은 정상 작동하고 회전만 중단된다
 
-**정답: B**
+**정답: D**
 
 해설: 4단계 회전이 검증(testSecret)을 finishSecret 앞에 둔 이유가 정확히 이것이다. testSecret까지는 AWSCURRENT 라벨이 끝까지 옛(작동하는) 버전을 가리키므로, 검증이 실패해 회전이 중단돼도 애플리케이션은 여전히 유효한 옛 비밀을 받는다. 데이터베이스 2단계 커밋처럼 "검증을 통과해야 비로소 커밋(finishSecret)"하는 구조라, 어느 지점에서 실패해도 일관된 상태로 수렴한다. 새 비밀이 검증을 통과하지 못하면 옛 비밀 그대로 운영이 유지된다.
 
@@ -159,12 +159,12 @@ D) 자동으로 Single User 전략으로 전환된다
 
 **문제 3.** 비밀번호 회전 순간에도 단 한 건의 인증 실패도 허용되지 않는 엄격한 무중단 요건이 있다. 어떤 회전 전략이 적합한가?
 
-A) Single User — 단순해서 가장 안전
-B) Alternating Users — DB 계정을 둘 두고 사용 중이 아닌 계정을 회전시켜, 옛 비밀과 새 비밀이 공존하는 유예 기간으로 무중단 보장
-C) 회전을 끄고 수동으로만 바꾼다
-D) Cross-Region Replication
+A) 회전을 끄고 수동으로만 바꾼다
+B) Cross-Region Replication
+C) Alternating Users — DB 계정을 둘 두고 사용 중이 아닌 계정을 회전시켜, 옛 비밀과 새 비밀이 공존하는 유예 기간으로 무중단 보장
+D) Single User — 단순해서 가장 안전
 
-**정답: B**
+**정답: C**
 
 해설: Single User는 setSecret과 finishSecret 사이의 틈, 그리고 캐시 갱신 전까지 짧은 인증 실패가 날 수 있다. Alternating Users는 계정을 둘(app_user / app_user_clone) 두고 현재 사용 중이 아닌 계정을 회전시키므로, 회전 대상 계정이 회전 동안 누구에게도 안 쓰인다. 옛 계정의 비밀번호가 한동안 유효한 채 남아 캐시를 아직 갱신 못한 앱도 정상 작동한다 — 이 공존 유예 기간이 진짜 무중단을 만든다. 대가는 DB 계정 두 개 관리와 마스터 자격증명 설정이다.
 
@@ -185,12 +185,12 @@ D) replica는 30일 후에야 쓰기 가능
 
 **문제 5.** 다른 계정(222233334444)의 역할이 우리 계정의 Customer Managed Key로 암호화된 시크릿을 읽어야 한다. 어떤 설정이 모두 필요한가?
 
-A) 시크릿 Resource Policy만
-B) 시크릿 Resource Policy + Destination 계정의 IAM Policy + KMS Key Policy의 외부 역할 Decrypt 허용
+A) 시크릿 Resource Policy + Destination 계정의 IAM Policy + KMS Key Policy의 외부 역할 Decrypt 허용
+B) VPC Peering
 C) Destination 계정 IAM Policy만
-D) VPC Peering
+D) 시크릿 Resource Policy만
 
-**정답: B**
+**정답: A**
 
 해설: Cross-Account 시크릿 읽기는 세 관문을 모두 통과해야 한다. Resource Policy("이 시크릿이 외부 계정을 허용하는가"), Destination IAM Policy("외부 계정 안에서 이 역할이 읽을 권한이 있는가"), KMS Key Policy("그 역할이 복호화 키를 쓸 수 있는가"). 시크릿은 KMS 암호화가 기본이라 복호화 권한이 필수다. 가장 흔한 실수가 KMS Key Policy 누락이다. 또 AWS Managed Key(`aws/secretsmanager`)는 Key Policy를 수정할 수 없어 Cross-Account 공유 자체가 불가능하므로, 처음부터 Customer Managed Key로 암호화해야 한다.
 
@@ -212,11 +212,11 @@ D) 모두 환경 변수로 관리
 **문제 7.** RDS MySQL의 마스터 비밀번호를 30일마다 자동 회전하려 한다. 회전 Lambda를 직접 작성해야 하나?
 
 A) 그렇다, createSecret~finishSecret 4단계를 모두 직접 구현해야 한다
-B) 아니다, RDS·Aurora·DocumentDB·Redshift는 AWS가 회전 Lambda를 기성품으로 제공하므로 `rotate-secret`에 그 Lambda ARN과 주기만 지정하면 된다
-C) RDS는 자동 회전을 지원하지 않는다
-D) Parameter Store로만 가능하다
+B) Parameter Store로만 가능하다
+C) 아니다, RDS·Aurora·DocumentDB·Redshift는 AWS가 회전 Lambda를 기성품으로 제공하므로 `rotate-secret`에 그 Lambda ARN과 주기만 지정하면 된다
+D) RDS는 자동 회전을 지원하지 않는다
 
-**정답: B**
+**정답: C**
 
 해설: AWS는 RDS/Aurora/DocumentDB/Redshift용 회전 Lambda를 기성품으로 제공한다(Single User, Alternating Users 두 전략 모두). 4단계 상태 기계가 각 DB 엔진에 맞게 이미 구현돼 있어 사용자가 코드를 짤 필요가 없다 — `rotate-secret`에 해당 Lambda ARN과 `AutomaticallyAfterDays=30`만 지정하면 된다. 직접 작성이 필요한 경우는 레거시 API나 서드파티 SaaS 토큰처럼 AWS가 기성 Lambda를 제공하지 않는 자체 시스템뿐이며, 이때도 AWS가 골격 템플릿을 제공한다.
 

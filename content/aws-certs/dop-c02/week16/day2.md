@@ -103,113 +103,113 @@ DR 전략을 구현하는 도구들은 각각 **다른 계층(데이터/라우�
 
 **문제 1.** 한 핀테크의 관계형 데이터베이스 DR 요구가 "RTO 1분, RPO 1초 미만, 멀티 리전"이다. 가장 적합한 솔루션과, 그것이 RPO를 완전한 0으로 보장하지 못하는 이유는?
 
-A) RDS Multi-AZ — RPO가 0이다
+A) DynamoDB Streams — SQL을 지원한다
 
 B) Aurora Global Database — 리전 간 비동기 복제로 RPO를 1초 미만으로 최적화하지만, 동기 복제의 레이턴시 비용을 피하려 비동기를 쓰므로 RPO가 정확히 0은 아니다
 
 C) RDS Cross-Region Read Replica — RPO가 0이다
 
-D) DynamoDB Streams — SQL을 지원한다
+D) RDS Multi-AZ — RPO가 0이다
 
 **정답: B**
 
-해설: Aurora Global Database는 전용 복제 인프라로 리전 간 RPO를 보통 1초 미만으로 유지하고 RTO가 수 분 단위인 페일오버를 제공한다. RPO가 정확히 0이 아닌 이유는 CAP 정리의 현실 — 리전 간 동기 복제는 왕복 레이턴시를 모든 쓰기에 부과하므로, Aurora Global은 비동기 복제를 쓰고 그 지연을 1초 미만으로 최적화한다. RDS Multi-AZ(A)는 단일 리전(멀티 리전 DR 아님), Cross-Region RR(C)은 Aurora Global보다 RPO/RTO가 나쁘고, DynamoDB(D)는 키-값으로 SQL이 아니다.
+해설: Aurora Global Database는 전용 복제 인프라로 리전 간 RPO를 보통 1초 미만으로 유지하고 RTO가 수 분 단위인 페일오버를 제공한다. RPO가 정확히 0이 아닌 이유는 CAP 정리의 현실 — 리전 간 동기 복제는 왕복 레이턴시를 모든 쓰기에 부과하므로, Aurora Global은 비동기 복제를 쓰고 그 지연을 1초 미만으로 최적화한다. RDS Multi-AZ(D)는 단일 리전(멀티 리전 DR 아님), Cross-Region RR(C)은 Aurora Global보다 RPO/RTO가 나쁘고, DynamoDB(A)는 키-값으로 SQL이 아니다.
 
 ---
 
 **문제 2.** 클라이언트(파트너 방화벽)가 목적지 IP를 화이트리스트로 고정해 IP를 바꿀 수 없고, 리전 장애 시 1초 내 페일오버가 필요하다. Route 53 Failover만으로 부족한 이유와 올바른 선택은?
 
-A) Route 53로 충분하다 — TTL을 0으로 하면 된다
+A) NLB를 멀티 리전에 두면 된다
 
-B) Route 53는 DNS 계층이라 클라이언트/리졸버의 TTL 캐싱으로 페일오버가 수십 초~수 분 지연되고 IP도 바뀐다. Global Accelerator는 고정 Anycast IP 2개를 제공하고 AWS 백본에서 ~1초 내 페일오버하므로 이 요건에 맞다
+B) CloudFront를 쓰면 된다
 
-C) CloudFront를 쓰면 된다
+C) Route 53로 충분하다 — TTL을 0으로 하면 된다
 
-D) NLB를 멀티 리전에 두면 된다
+D) Route 53는 DNS 계층이라 클라이언트/리졸버의 TTL 캐싱으로 페일오버가 수십 초~수 분 지연되고 IP도 바뀐다. Global Accelerator는 고정 Anycast IP 2개를 제공하고 AWS 백본에서 ~1초 내 페일오버하므로 이 요건에 맞다
 
-**정답: B**
+**정답: D**
 
-해설: Route 53 페일오버는 DNS 응답을 바꾸는 방식이라, 클라이언트와 리졸버가 이전 IP를 TTL 동안 캐시하고 일부는 TTL을 무시해 페일오버가 느리며, 응답 IP 자체가 바뀐다 — IP 고정 요건을 위반한다. Global Accelerator는 변하지 않는 Anycast IP를 주고 DNS를 거치지 않고 백본에서 건강한 엔드포인트로 ~1초 내 전환한다. TTL 0(A)도 DNS 캐싱 문제를 완전히 못 푼다. CloudFront(C)는 HTTP 캐싱·고정 IP 아님, 단일 리전 NLB(D)는 멀티 리전 페일오버를 자체 제공하지 않는다.
+해설: Route 53 페일오버는 DNS 응답을 바꾸는 방식이라, 클라이언트와 리졸버가 이전 IP를 TTL 동안 캐시하고 일부는 TTL을 무시해 페일오버가 느리며, 응답 IP 자체가 바뀐다 — IP 고정 요건을 위반한다. Global Accelerator는 변하지 않는 Anycast IP를 주고 DNS를 거치지 않고 백본에서 건강한 엔드포인트로 ~1초 내 전환한다. TTL 0(C)도 DNS 캐싱 문제를 완전히 못 푼다. CloudFront(B)는 HTTP 캐싱·고정 IP 아님, 단일 리전 NLB(A)는 멀티 리전 페일오버를 자체 제공하지 않는다.
 
 ---
 
 **문제 3.** "Active-Active 두 리전에서 키-값 데이터를 양쪽 다 쓴다"는 요건에 DynamoDB Global Tables를 골랐다. 추가로 "같은 키를 양 리전에서 동시 수정해도 두 변경이 모두 보존돼야 한다"는 조건이 붙으면 어떤 한계를 고려해야 하는가?
 
-A) 한계 없음 — Global Tables가 둘 다 보존한다
+A) Aurora Global로 바꾸면 자동 해결된다
 
-B) Global Tables는 충돌을 Last Writer Wins(LWW)로 해소하므로 동시 충돌 시 늦은 쓰기가 이기고 앞선 쓰기는 사라진다. "둘 다 보존"이 필요하면 애플리케이션 레벨 충돌 해소(CRDT/벡터 클록) 또는 단일 라이터 설계가 필요하다
+B) Global Tables는 강한 일관성이라 문제없다
 
-C) Global Tables는 강한 일관성이라 문제없다
+C) Global Tables는 충돌을 Last Writer Wins(LWW)로 해소하므로 동시 충돌 시 늦은 쓰기가 이기고 앞선 쓰기는 사라진다. "둘 다 보존"이 필요하면 애플리케이션 레벨 충돌 해소(CRDT/벡터 클록) 또는 단일 라이터 설계가 필요하다
 
-D) Aurora Global로 바꾸면 자동 해결된다
+D) 한계 없음 — Global Tables가 둘 다 보존한다
 
-**정답: B**
+**정답: C**
 
-해설: DynamoDB Global Tables는 Active-Active이지만 충돌을 LWW로 해소한다 — 타임스탬프가 늦은 쓰기가 이기고 앞선 쓰기는 조용히 손실된다. "동시 충돌 데이터 둘 다 보존"은 LWW로 불가능하며 애플리케이션 레벨 병합 로직이나 단일 라이터가 필요하다. Global Tables는 강한 일관성이 아니다(C). Aurora Global(D)의 secondary는 읽기 전용이라 Active-Active 쓰기 자체가 안 된다.
+해설: DynamoDB Global Tables는 Active-Active이지만 충돌을 LWW로 해소한다 — 타임스탬프가 늦은 쓰기가 이기고 앞선 쓰기는 조용히 손실된다. "동시 충돌 데이터 둘 다 보존"은 LWW로 불가능하며 애플리케이션 레벨 병합 로직이나 단일 라이터가 필요하다. Global Tables는 강한 일관성이 아니다(B). Aurora Global(A)의 secondary는 읽기 전용이라 Active-Active 쓰기 자체가 안 된다.
 
 ---
 
 **문제 4.** 수백만 사용자 서비스의 복원력 설계가 실제 장애에서 작동하는지 평시에 검증하고 싶다. 통제된 방식으로 AZ 장애·인스턴스 종료·API 스로틀링을 주입하되 실제 사고로 번지지 않게 하려면?
 
-A) Amazon Inspector로 취약점 스캔
+A) GuardDuty로 위협 탐지
 
-B) AWS Fault Injection Simulator(FIS)로 장애를 주입하고, CloudWatch Alarm 기반 Stop Condition으로 실험이 임계를 넘으면 자동 중단
+B) CloudWatch Synthetics Canary로 합성 요청
 
-C) CloudWatch Synthetics Canary로 합성 요청
+C) Amazon Inspector로 취약점 스캔
 
-D) GuardDuty로 위협 탐지
+D) AWS Fault Injection Simulator(FIS)로 장애를 주입하고, CloudWatch Alarm 기반 Stop Condition으로 실험이 임계를 넘으면 자동 중단
 
-**정답: B**
+**정답: D**
 
-해설: FIS는 카오스 엔지니어링 도구로, AZ 다운·인스턴스 종료·스로틀링 등 장애를 의도적으로 주입해 복원력을 검증하며, CloudWatch Alarm 연동 Stop Condition으로 실험이 통제를 벗어나면 즉시 중단한다(실험이 실제 사고가 되지 않게). Inspector(A)는 취약점 스캔, Synthetics(C)는 정상 동작을 흉내 낸 감시, GuardDuty(D)는 위협 탐지로 모두 "고장을 일부러 내는" FIS와 역할이 다르다.
+해설: FIS는 카오스 엔지니어링 도구로, AZ 다운·인스턴스 종료·스로틀링 등 장애를 의도적으로 주입해 복원력을 검증하며, CloudWatch Alarm 연동 Stop Condition으로 실험이 통제를 벗어나면 즉시 중단한다(실험이 실제 사고가 되지 않게). Inspector(C)는 취약점 스캔, Synthetics(B)는 정상 동작을 흉내 낸 감시, GuardDuty(A)는 위협 탐지로 모두 "고장을 일부러 내는" FIS와 역할이 다르다.
 
 ---
 
 **문제 5.** 50개 마이크로서비스의 분산 요청이 어느 서비스 홉에서 지연되는지 추적하려는데, 트래픽이 매우 커서 전수 트레이싱은 비용·오버헤드가 크다. 또 벤더 종속 없이 여러 백엔드로 보낼 수 있어야 한다. 가장 적절한 접근은?
 
-A) 모든 요청을 X-Ray로 100% 트레이싱
+A) CloudWatch Logs Insights로 로그만 분석
 
-B) ADOT(OpenTelemetry)로 계측하고 커스텀 샘플링 규칙(중요 경로 高비율, 헬스체크 0%)을 적용해 대표 표본만 수집
+B) 모든 요청을 X-Ray로 100% 트레이싱
 
-C) CloudWatch Logs Insights로 로그만 분석
+C) ADOT(OpenTelemetry)로 계측하고 커스텀 샘플링 규칙(중요 경로 高비율, 헬스체크 0%)을 적용해 대표 표본만 수집
 
 D) Inspector로 스캔
 
-**정답: B**
+**정답: C**
 
-해설: 트레이스는 분산 요청의 인과 경로를 보여주는 기둥이다. 전수 트레이싱은 비용·오버헤드가 크므로 커스텀 샘플링으로 중요 경로는 높게, 헬스체크 등은 0%로 조정해 대표 표본을 수집한다(통계적 표본 추출). 벤더 중립·다중 백엔드 요건은 OpenTelemetry 표준 기반 ADOT가 충족한다. 100% 트레이싱(A)은 비용 폭발, Logs Insights(C)는 트레이스가 아닌 로그라 요청 경로를 꿰지 못하며, Inspector(D)는 무관하다.
+해설: 트레이스는 분산 요청의 인과 경로를 보여주는 기둥이다. 전수 트레이싱은 비용·오버헤드가 크므로 커스텀 샘플링으로 중요 경로는 높게, 헬스체크 등은 0%로 조정해 대표 표본을 수집한다(통계적 표본 추출). 벤더 중립·다중 백엔드 요건은 OpenTelemetry 표준 기반 ADOT가 충족한다. 100% 트레이싱(B)은 비용 폭발, Logs Insights(A)는 트레이스가 아닌 로그라 요청 경로를 꿰지 못하며, Inspector(D)는 무관하다.
 
 ---
 
 **문제 6.** 수 TB의 애플리케이션 로그를 장기 보관하면서 가끔 대용량 분석을 해야 하는데, CloudWatch Logs Insights 비용이 부담된다. 가장 비용 효율적인 패턴은?
 
-A) CloudWatch Logs에 영구 보존하고 Insights로 매번 쿼리
+A) 모든 로그를 OpenSearch에 상시 적재
 
 B) Subscription Filter → Kinesis Data Firehose → S3로 장기 보관하고, 분석은 Athena/Glue로 수행(운영 가시성은 CloudWatch 단기 보존 유지)
 
-C) 모든 로그를 OpenSearch에 상시 적재
+C) CloudWatch Logs에 영구 보존하고 Insights로 매번 쿼리
 
 D) Lambda로 매일 로그를 수동 export
 
 **정답: B**
 
-해설: Logs Insights는 스캔 데이터량당 과금이라 대용량 반복 쿼리가 비싸다. Subscription Filter(거의 무료 분기)로 Firehose를 거쳐 S3에 저비용 장기 보관하고, 분석은 Athena로 필요할 때만 수행하는 계층화가 비용 효율적이다. 운영 단기 가시성은 CloudWatch에 짧은 보존으로 둔다. Logs 영구 보존(A)·OpenSearch 상시 적재(C)는 비용 폭발, 수동 export(D)는 운영 부담의 안티패턴이다.
+해설: Logs Insights는 스캔 데이터량당 과금이라 대용량 반복 쿼리가 비싸다. Subscription Filter(거의 무료 분기)로 Firehose를 거쳐 S3에 저비용 장기 보관하고, 분석은 Athena로 필요할 때만 수행하는 계층화가 비용 효율적이다. 운영 단기 가시성은 CloudWatch에 짧은 보존으로 둔다. Logs 영구 보존(C)·OpenSearch 상시 적재(A)는 비용 폭발, 수동 export(D)는 운영 부담의 안티패턴이다.
 
 ---
 
 **문제 7.** Lambda 함수에서 고카디널리티 커스텀 메트릭(예: 고객ID·지역별 조합)을 만들어야 하는데 `PutMetricData` 동기 호출의 레이턴시·비용이 문제다. 가장 적절한 방법은?
 
-A) `PutMetricData`를 매 호출마다 동기 실행
+A) DynamoDB에 메트릭을 적재 후 집계
 
-B) Embedded Metric Format(EMF)으로 구조화 로그에 메트릭 정의를 포함해 CloudWatch Logs로 보내면 CloudWatch가 자동으로 메트릭을 추출 — 동기 API 호출 제거, 고차원 메트릭 효율화
+B) X-Ray로 메트릭을 만든다
 
-C) X-Ray로 메트릭을 만든다
+C) Embedded Metric Format(EMF)으로 구조화 로그에 메트릭 정의를 포함해 CloudWatch Logs로 보내면 CloudWatch가 자동으로 메트릭을 추출 — 동기 API 호출 제거, 고차원 메트릭 효율화
 
-D) DynamoDB에 메트릭을 적재 후 집계
+D) `PutMetricData`를 매 호출마다 동기 실행
 
-**정답: B**
+**정답: C**
 
-해설: EMF는 구조화된 로그 한 줄에 메트릭을 포함시키고 CloudWatch가 거기서 메트릭을 자동 추출하는 방식이다 — `PutMetricData` 동기 호출(레이턴시·API 비용)을 없애고, 로그를 쓰는 김에 메트릭이 따라오며, 고카디널리티도 로그 기반이라 효율적이다. 반복 PutMetricData(A)는 비용·레이턴시 문제 그대로, X-Ray(C)는 트레이스이지 메트릭 추출이 아니며, DynamoDB 자체 집계(D)는 운영 부담이다.
+해설: EMF는 구조화된 로그 한 줄에 메트릭을 포함시키고 CloudWatch가 거기서 메트릭을 자동 추출하는 방식이다 — `PutMetricData` 동기 호출(레이턴시·API 비용)을 없애고, 로그를 쓰는 김에 메트릭이 따라오며, 고카디널리티도 로그 기반이라 효율적이다. 반복 PutMetricData(D)는 비용·레이턴시 문제 그대로, X-Ray(B)는 트레이스이지 메트릭 추출이 아니며, DynamoDB 자체 집계(A)는 운영 부담이다.
 
 ---
 

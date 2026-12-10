@@ -112,13 +112,13 @@ X-Ray는 "지표는 무엇이 느린지만 알려준다"는 한계를, 요청 �
 
 A) Metadata
 
-B) Annotation
+B) Subsegment 이름
 
 C) Segment 이름
 
-D) Subsegment 이름
+D) Annotation
 
-**정답: B**
+**정답: D**
 
 해설: **Annotation**만 인덱싱되어 X-Ray 콘솔의 필터 표현식으로 검색·필터링할 수 있다(`annotation.userId = "..."`). Metadata는 trace에 데이터로 붙지만 인덱싱되지 않아 검색이 불가능하다 — userId를 Metadata에 넣으면 "특정 사용자의 trace 찾기"가 작동하지 않는다. 단, Annotation은 trace당 50개, 값은 문자열·숫자·불린으로 제한된다. 큰 객체나 디버깅용 페이로드는 Metadata가 맞다.
 
@@ -126,31 +126,31 @@ D) Subsegment 이름
 
 **문제 2.** ECS Fargate에서 애플리케이션에 X-Ray SDK를 통합했는데 콘솔에 trace가 전혀 나타나지 않는다. 에러 로그도 없다. 가장 가능성 높은 원인은?
 
-A) Annotation을 50개 초과로 넣었다
+A) ALB를 앞에 두어서
 
-B) X-Ray 데몬 사이드카가 태스크에 없어 UDP 2000의 span을 받는 곳이 없다
+B) 샘플링 rate가 5%여서
 
-C) 샘플링 rate가 5%여서
+C) X-Ray 데몬 사이드카가 태스크에 없어 UDP 2000의 span을 받는 곳이 없다
 
-D) ALB를 앞에 두어서
+D) Annotation을 50개 초과로 넣었다
 
-**정답: B**
+**정답: C**
 
-해설: X-Ray SDK는 span을 로컬 **UDP 2000**으로 fire-and-forget 방식으로 쏘고, 이를 받아 X-Ray로 전송하는 건 **데몬**이다. ECS에서는 데몬을 사이드카 컨테이너(`amazon/aws-xray-daemon`)로 직접 띄워야 하며, 없으면 span이 허공으로 사라진다 — UDP라 에러도 안 나서 "조용히" 추적이 안 된다. C) 5% 샘플링이어도 일부 trace는 보여야 하므로 "전혀 안 보임"의 원인이 아니다. D) ALB는 추적 자체를 막지 않는다.
+해설: X-Ray SDK는 span을 로컬 **UDP 2000**으로 fire-and-forget 방식으로 쏘고, 이를 받아 X-Ray로 전송하는 건 **데몬**이다. ECS에서는 데몬을 사이드카 컨테이너(`amazon/aws-xray-daemon`)로 직접 띄워야 하며, 없으면 span이 허공으로 사라진다 — UDP라 에러도 안 나서 "조용히" 추적이 안 된다. B) 5% 샘플링이어도 일부 trace는 보여야 하므로 "전혀 안 보임"의 원인이 아니다. A) ALB는 추적 자체를 막지 않는다.
 
 ---
 
 **문제 3.** Lambda 함수에서 X-Ray를 활성화하는 가장 적절한 방법과, EC2와의 차이를 옳게 설명한 것은?
 
-A) Lambda도 EC2처럼 데몬을 설치해야 한다
+A) Lambda는 X-Ray를 지원하지 않는다
 
-B) Lambda는 Active Tracing 토글만 켜면 됨 — 실행 환경에 데몬이 내장돼 있기 때문
+B) Lambda는 CloudWatch Agent로 추적한다
 
-C) Lambda는 X-Ray를 지원하지 않는다
+C) Lambda도 EC2처럼 데몬을 설치해야 한다
 
-D) Lambda는 CloudWatch Agent로 추적한다
+D) Lambda는 Active Tracing 토글만 켜면 됨 — 실행 환경에 데몬이 내장돼 있기 때문
 
-**정답: B**
+**정답: D**
 
 해설: Lambda는 서버리스라 사용자가 데몬을 띄울 인프라 자체가 없고, 그래서 AWS가 실행 환경에 X-Ray 데몬을 내장해둔다. 사용자는 **Active Tracing** 토글만 켜면 된다. EC2/ECS/EKS는 사용자가 데몬을 프로세스 또는 사이드카로 직접 실행해야 한다(UDP 2000 수신). 활성화 방식의 차이는 "데몬을 누가 책임지는가"로 일관되게 설명된다.
 
@@ -160,13 +160,13 @@ D) Lambda는 CloudWatch Agent로 추적한다
 
 A) 전체 요청의 1%만 추적
 
-B) 트래픽이 적어도 초당 최소 1건은 보장 추적하고, 그 이후 요청에 5%를 적용
+B) 1분마다 1건 추적
 
-C) 1분마다 1건 추적
+C) 첫 1초만 추적하고 이후 중단
 
-D) 첫 1초만 추적하고 이후 중단
+D) 트래픽이 적어도 초당 최소 1건은 보장 추적하고, 그 이후 요청에 5%를 적용
 
-**정답: B**
+**정답: D**
 
 해설: `fixed_target`은 "초당 보장 추적 수", `rate`는 "그 보장분을 넘는 요청에 적용할 비율"이다. 트래픽이 적은 서비스(초당 1건)는 5%만 추적하면 표본이 거의 안 잡히므로, `fixed_target: 1`이 한산한 서비스에서도 최소 표본을 보장한다. 반대로 고트래픽 서비스에서는 그 1건 위에 5%만 더해 추적량 폭증을 막는다. 두 파라미터의 분리가 트래픽 규모와 무관하게 유용한 표본을 유지하는 핵심이다.
 
@@ -206,14 +206,14 @@ D) 같은 VPC에 배치
 
 **문제 7.** X-Ray에 디버깅용으로 수 KB 크기의 요청/응답 전체 페이로드를 첨부하려 한다. 검색에는 쓰지 않는다. 적절한 것은?
 
-A) Annotation (trace당 50개 제한)
+A) Metadata (크기 제한 없음, 인덱싱 안 됨)
 
-B) Metadata (크기 제한 없음, 인덱싱 안 됨)
+B) Annotation (trace당 50개 제한)
 
-C) CloudWatch Logs에만 저장
+C) Segment 이름에 인코딩
 
-D) Segment 이름에 인코딩
+D) CloudWatch Logs에만 저장
 
-**정답: B**
+**정답: A**
 
 해설: **Metadata**는 인덱싱되지 않는 대신 크기 제한 없이 임의의 JSON 객체를 담을 수 있어 디버깅용 큰 페이로드에 적합하다. Annotation은 인덱싱되어 검색 가능하지만 trace당 50개, 값 타입도 단순값으로 제한되어 큰 객체에 부적합하다. "검색 안 함 + 큰 객체"는 Metadata, "검색함 + 식별자"는 Annotation으로 갈린다. 이 구분은 DB 인덱스 설계의 트레이드오프와 같다.

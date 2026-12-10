@@ -8,6 +8,8 @@ DVA-C03에서 이 주제는 시나리오 문제로 나온다. "비밀번호를 �
 
 RDS의 저장 데이터 암호화는 AWS KMS(AWS Key Management Service)로 관리되는 키를 사용해 **AES-256-XTS**로 EBS 볼륨, 자동 백업, Read Replica, 스냅샷 전부를 암호화한다. 그런데 제약이 하나 있다. **이미 만들어진 RDS 인스턴스를 사후에 암호화로 바꿀 수 없다.** 콘솔에도 그 옵션이 없다. 우회 방법은 ① 스냅샷 생성 ② 스냅샷을 "암호화된 상태로 copy" ③ 그 암호화 스냅샷에서 새 인스턴스 복원 — 이렇게 세 단계를 거쳐야 한다.
 
+![암호화 안 된 RDS 는 스냅샷, 암호화 복사, 복원 세 단계로 새로 만들어야 한다는 그림](/diagrams/dva-c02-w7-rds-encrypt-retrofit.svg)
+
 이런 제약이 있는 이유는 EBS의 암호화 모델 때문이다. EBS 볼륨은 **생성 시점**에 KMS 데이터 키(Data Encryption Key, DEK)가 한 번 발급되고, 그 키로 모든 블록이 LUKS 비슷한 방식으로 암호화된다. 볼륨이 만들어진 뒤에 평문으로 흩어진 데이터를 다시 암호화해 주는 메커니즘은 없다. "라이브 마이그레이션 중에 한 블록씩 재암호화"하는 기능은 트랜잭션 일관성을 깨뜨리지 않고 구현하기가 매우 까다롭다. 그래서 AWS는 "스냅샷 단계에서 한 번 평문으로 추출되는 순간을 이용해 거기서 암호화 키를 새로 발급"하는 우회 경로만 제공한다. 비슷한 제약이 GCP Persistent Disk에도 있다(CMEK 변경은 새 디스크 생성 필요).
 
 암호화를 켰을 때 KMS는 **envelope encryption** 패턴으로 동작한다. 마스터 키(CMK, Customer Master Key)는 KMS 내부 HSM(Hardware Security Module, AWS는 CloudHSM 기반 FIPS 140-2 Level 3 인증)을 떠나지 않는다. 데이터를 실제로 암호화하는 건 그 마스터 키로 한 번 더 암호화된 데이터 키다.
@@ -246,26 +248,26 @@ Capital One 사고의 교훈은 "RDS가 안전한가"가 아니라 "RDS 주변(�
 **문제 1.** 한 금융사가 운영 중인 비암호화 RDS MySQL을 다운타임 최소화하면서 KMS 암호화로 전환해야 한다. 올바른 절차는?
 
 A) 콘솔에서 "Modify" → Encryption 토글을 켜고 즉시 적용
-B) 스냅샷 생성 → 스냅샷을 암호화 옵션으로 copy → copy된 스냅샷에서 새 인스턴스 복원 → 애플리케이션 endpoint 전환
-C) `aws rds modify-db-instance --storage-encrypted` 실행
-D) Multi-AZ를 켜면 자동으로 암호화됨
+B) `aws rds modify-db-instance --storage-encrypted` 실행
+C) Multi-AZ를 켜면 자동으로 암호화됨
+D) 스냅샷 생성 → 스냅샷을 암호화 옵션으로 copy → copy된 스냅샷에서 새 인스턴스 복원 → 애플리케이션 endpoint 전환
 
-**정답: B**
+**정답: D**
 
-해설: RDS는 생성 시점에만 암호화 설정이 가능하므로, 비암호화 → 암호화 전환은 반드시 스냅샷 경로를 거쳐야 한다. ① 기존 인스턴스 스냅샷 생성 ② `copy-db-snapshot --kms-key-id` 옵션으로 암호화된 복사본 생성 ③ 복사본에서 `restore-db-instance-from-db-snapshot`로 신규 인스턴스 복원 ④ 애플리케이션 endpoint를 새 인스턴스로 전환(또는 Route 53 weighted routing으로 점진 전환). 다운타임은 endpoint 전환 시점에만 잠시 발생. A)C)는 RDS가 지원하지 않는 동작. D) Multi-AZ는 가용성 기능이지 암호화와 무관.
+해설: RDS는 생성 시점에만 암호화 설정이 가능하므로, 비암호화 → 암호화 전환은 반드시 스냅샷 경로를 거쳐야 한다. ① 기존 인스턴스 스냅샷 생성 ② `copy-db-snapshot --kms-key-id` 옵션으로 암호화된 복사본 생성 ③ 복사본에서 `restore-db-instance-from-db-snapshot`로 신규 인스턴스 복원 ④ 애플리케이션 endpoint를 새 인스턴스로 전환(또는 Route 53 weighted routing으로 점진 전환). 다운타임은 endpoint 전환 시점에만 잠시 발생. A)B)는 RDS가 지원하지 않는 동작. C) Multi-AZ는 가용성 기능이지 암호화와 무관.
 
 ---
 
 **문제 2.** Lambda 함수가 RDS MySQL에 접속할 때 비밀번호를 코드·환경변수에 두지 않으려 한다. 한 시간에 약 100건 호출되는 저빈도 워크로드다. 가장 적절한 인증 방식은?
 
-A) Lambda 환경변수에 비밀번호 저장 (KMS 암호화)
-B) AWS Secrets Manager에 저장 + Lambda가 fetch
+A) AWS Secrets Manager에 저장 + Lambda가 fetch
+B) Parameter Store SecureString
 C) RDS IAM Database Authentication
-D) Parameter Store SecureString
+D) Lambda 환경변수에 비밀번호 저장 (KMS 암호화)
 
 **정답: C**
 
-해설: ① 비밀번호 자체를 제거한다는 보안 목표 ② 저빈도(시간당 100건 = 초당 0.03)이므로 IAM 토큰 발급 부하 무시 가능. C가 가장 깔끔. B)도 가능한 답이지만 비밀번호가 여전히 존재하고 회전 정책이 필요. A)D)는 환경변수/SSM에 평문에 가깝게 노출되므로 "비밀번호 코드/환경에 두지 않기" 요구사항 미충족. 시험에서 "Lambda + RDS + 비밀번호 회피 + 낮은 빈도"는 IAM 인증, "고빈도 Lambda + connection 안정"은 RDS Proxy + Secrets Manager가 답.
+해설: ① 비밀번호 자체를 제거한다는 보안 목표 ② 저빈도(시간당 100건 = 초당 0.03)이므로 IAM 토큰 발급 부하 무시 가능. C가 가장 깔끔. A)도 가능한 답이지만 비밀번호가 여전히 존재하고 회전 정책이 필요. D)B)는 환경변수/SSM에 평문에 가깝게 노출되므로 "비밀번호 코드/환경에 두지 않기" 요구사항 미충족. 시험에서 "Lambda + RDS + 비밀번호 회피 + 낮은 빈도"는 IAM 인증, "고빈도 Lambda + connection 안정"은 RDS Proxy + Secrets Manager가 답.
 
 ---
 
@@ -285,26 +287,26 @@ D) 수동 스냅샷은 PITR이 가능하다
 **문제 4.** 운영 중인 RDS PostgreSQL에서 특정 쿼리가 갑자기 느려졌고, "어떤 wait event 때문인지" 확인해야 한다. 가장 적합한 도구는?
 
 A) CloudWatch CPUUtilization 그래프
-B) Enhanced Monitoring의 프로세스 목록
-C) Performance Insights
-D) VPC Flow Logs
+B) Performance Insights
+C) VPC Flow Logs
+D) Enhanced Monitoring의 프로세스 목록
 
-**정답: C**
+**정답: B**
 
-해설: "쿼리가 어떤 wait event에 묶여 있는가"는 DB 엔진 내부의 정보로, Performance Insights가 정확히 이 질문을 답하기 위해 설계됐다. PI의 DBLoad 차트는 active session들을 wait event(CPU, IO:DataFileRead, Lock:tuple 등)별로 stacked area로 보여준다. A) CloudWatch는 인스턴스 수준 메트릭(CPU, IOPS)만 보여주고 어떤 쿼리 때문인지 모름. B) Enhanced Monitoring은 OS 프로세스 단위이고 DB 내부 wait event는 안 보여줌. D) Flow Logs는 네트워크 트래픽만.
+해설: "쿼리가 어떤 wait event에 묶여 있는가"는 DB 엔진 내부의 정보로, Performance Insights가 정확히 이 질문을 답하기 위해 설계됐다. PI의 DBLoad 차트는 active session들을 wait event(CPU, IO:DataFileRead, Lock:tuple 등)별로 stacked area로 보여준다. A) CloudWatch는 인스턴스 수준 메트릭(CPU, IOPS)만 보여주고 어떤 쿼리 때문인지 모름. D) Enhanced Monitoring은 OS 프로세스 단위이고 DB 내부 wait event는 안 보여줌. C) Flow Logs는 네트워크 트래픽만.
 
 ---
 
 **문제 5.** RDS MySQL에서 `binlog_format`을 `ROW`에서 `STATEMENT`로 변경하려 한다. 파라미터 그룹에서 값을 수정했는데 즉시 반영되지 않는다. 원인과 해결책은?
 
-A) IAM 권한 부족 — `rds:ModifyDBParameterGroup` 추가
-B) `binlog_format`은 static 파라미터 — DB 인스턴스 재시작 필요
+A) Aurora에서만 가능
+B) IAM 권한 부족 — `rds:ModifyDBParameterGroup` 추가
 C) Multi-AZ 인스턴스만 가능 — Single-AZ로는 변경 불가
-D) Aurora에서만 가능
+D) `binlog_format`은 static 파라미터 — DB 인스턴스 재시작 필요
 
-**정답: B**
+**정답: D**
 
-해설: RDS 파라미터는 **dynamic**(즉시 반영)과 **static**(인스턴스 재시작 필요) 두 가지가 있다. `binlog_format`은 static이므로 파라미터 그룹 변경 후 `aws rds reboot-db-instance` 실행이 필요하다. 콘솔의 "Pending reboot" 표시가 이 상황을 알려준다. A)는 권한 문제가 아니라 엔진 동작 특성. C)D)는 무관.
+해설: RDS 파라미터는 **dynamic**(즉시 반영)과 **static**(인스턴스 재시작 필요) 두 가지가 있다. `binlog_format`은 static이므로 파라미터 그룹 변경 후 `aws rds reboot-db-instance` 실행이 필요하다. 콘솔의 "Pending reboot" 표시가 이 상황을 알려준다. B)는 권한 문제가 아니라 엔진 동작 특성. C)A)는 무관.
 
 ---
 
@@ -323,11 +325,11 @@ D) 둘 다 사라짐
 
 **문제 7.** 한 의료 SaaS가 RDS에 PII(개인식별정보)를 저장하고 HIPAA 감사 요건상 "누가 어떤 쿼리를 실행했는지" 1년간 보관해야 한다. 가장 적절한 구성은?
 
-A) Performance Insights를 활성화한다
-B) Audit log를 활성화하고 CloudWatch Logs로 export → KMS 암호화된 로그 그룹에 1년 보존 설정
-C) Enhanced Monitoring을 활성화한다
+A) Audit log를 활성화하고 CloudWatch Logs로 export → KMS 암호화된 로그 그룹에 1년 보존 설정
+B) Enhanced Monitoring을 활성화한다
+C) Performance Insights를 활성화한다
 D) RDS Proxy 로그를 사용한다
 
-**정답: B**
+**정답: A**
 
-해설: 감사 요건은 DB 엔진 audit log가 정답이다. MySQL은 `MARIADB_AUDIT_PLUGIN` 옵션 그룹, PostgreSQL은 `pgaudit` extension으로 활성화. CloudWatch Logs로 export하면 KMS 암호화, IAM 기반 접근 제어, 보존 정책(1년 등) 모두 표준 기능으로 적용 가능. A) Performance Insights는 성능 분석 도구이지 감사 도구 아님. C) Enhanced Monitoring은 OS 메트릭 only. D) RDS Proxy 로그는 connection 메타데이터만 있고 쿼리 본문 audit은 아님.
+해설: 감사 요건은 DB 엔진 audit log가 정답이다. MySQL은 `MARIADB_AUDIT_PLUGIN` 옵션 그룹, PostgreSQL은 `pgaudit` extension으로 활성화. CloudWatch Logs로 export하면 KMS 암호화, IAM 기반 접근 제어, 보존 정책(1년 등) 모두 표준 기능으로 적용 가능. C) Performance Insights는 성능 분석 도구이지 감사 도구 아님. B) Enhanced Monitoring은 OS 메트릭 only. D) RDS Proxy 로그는 connection 메타데이터만 있고 쿼리 본문 audit은 아님.

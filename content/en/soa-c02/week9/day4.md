@@ -8,6 +8,8 @@ AWS's four security detection tools — GuardDuty, Inspector, Macie, and Securit
 
 GuardDuty's biggest selling point is "no agent." You don't need to install anything on instances; three clicks in the console turn on threat detection for the entire account. How is this possible? The secret is that GuardDuty doesn't look into the workload directly but analyzes **metadata streams that AWS already has**.
 
+![GuardDuty analyzes three log sources with threat intelligence and ML into findings scored Low, Medium, High or Critical (1.0 to 10.0)](/diagrams/en/soa-c02-w9-guardduty-sources-engines.svg)
+
 There are three core data sources. **VPC Flow Logs** hold who communicated with whom over which port (headers only, no packet contents), **CloudTrail** holds who called which APIs, and **DNS Logs** (Route 53 Resolver) hold which domains instances looked up. These three were already flowing inside AWS before GuardDuty was turned on — GuardDuty doesn't separately enable or store these logs, but intercepts the streams directly from the AWS backbone and analyzes them. So it works regardless of the user's Flow Logs/CloudTrail settings and incurs no log storage cost in the user's account.
 
 The analysis engine has two axes. The first is **Threat Intelligence** — it matches against lists of known malicious IPs and domains maintained by AWS, CrowdStrike, Proofpoint, and others. If an instance looks up a Bitcoin mining pool or a known C&C (Command and Control) server domain, it is caught immediately. The second is **machine-learning-based anomaly detection** — after learning this account's normal behavior patterns, it scores behavior that deviates from them (for example, suddenly creating a large number of EC2 instances in a Region never used before, or a Root login from a country never seen).
@@ -25,7 +27,7 @@ The name of a GuardDuty finding is itself information. It follows a naming schem
 | `IAMUser:RootCredentialUsage` | Root credential usage | CloudTrail |
 | `Exfiltration:S3/AnomalousBehavior` | Abnormal bulk S3 data exfiltration | CloudTrail S3 Data Events |
 
-Each finding carries a **severity score (0.1~8.9+)**. A trap that appears on the exam — this score is not a 1-10 scale. 0.1~3.9 is Low, 4.0~6.9 is Medium, and 7.0~8.9 is High (the closer to 10 it is sometimes labeled Critical, but the practical upper limit is in the 8.9 range). When you set up automated response with an EventBridge rule and want to catch "only severity 7 and above," you filter from 7.0.
+Each finding carries a **severity score (1.0~10.0)**. 1.0~3.9 is Low, 4.0~6.9 is Medium, 7.0~8.9 is High, and 9.0~10.0 is Critical (four levels). When you set up automated response with an EventBridge rule and want to catch "only severity 7 and above," you filter from 7.0.
 
 DNS-based findings (the `!DNS` suffix) see only queries that go through the VPC's default DNS resolver (Route 53 Resolver, AmazonProvidedDNS). If an instance changes `/etc/resolv.conf` to an external DNS such as 8.8.8.8, those queries don't pass through the Route 53 Resolver, so GuardDuty can't see them. This is why sophisticated malware deliberately uses external DNS or DNS-over-HTTPS (DoH). So blocking the use of external DNS itself with Route 53 Resolver DNS Firewall becomes the complementary measure to close GuardDuty's blind spot. One more thing: when GuardDuty creates findings and the same threat repeats, it doesn't keep creating new findings but updates the existing one — this grouping cycle is called finding aggregation, and it prevents alert floods for the same kind of threat.
 
@@ -131,12 +133,12 @@ In the next post, we review all the security and encryption tools covered this w
 
 **Question 1.** An EC2 instance is looking up a known cryptocurrency mining pool domain via DNS. How do you detect this automatically without installing an agent?
 
-A) Scan OS vulnerabilities with Inspector v2
-B) Turn on GuardDuty, and a `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding is automatically issued from DNS Logs analysis
+A) Check the instance tags with a Config Rule
+B) Scan OS vulnerabilities with Inspector v2
 C) Scan the instance disk for sensitive data with Macie
-D) Check the instance tags with a Config Rule
+D) Turn on GuardDuty, and a `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding is automatically issued from DNS Logs analysis
 
-**Answer: B**
+**Answer: D**
 
 Explanation: GuardDuty detects threats by analyzing VPC Flow Logs, CloudTrail, and DNS Logs without an agent. Communication with a cryptocurrency mining domain is a representative DNS-based finding matched against the Threat Intelligence DB. One caveat: if the instance uses external DNS (for example, 8.8.8.8) or DoH, it doesn't go through the Route 53 Resolver and becomes a GuardDuty blind spot, so block external DNS with DNS Firewall to compensate. Inspector looks at vulnerabilities (weaknesses that haven't happened yet) and Macie looks at data content, so they are at a different layer from this scenario.
 
@@ -144,12 +146,12 @@ Explanation: GuardDuty detects threats by analyzing VPC Flow Logs, CloudTrail, a
 
 **Question 2.** A new CVE was published to the NVD yesterday. An ECR image that received a "clean" verdict from an Inspector v2 scan a week ago suddenly shows a Critical finding today. What is the correct interpretation of this behavior?
 
-A) It's an Inspector malfunction, so ignore the finding
-B) Inspector v2 scans continuously, so when a new CVE is published it automatically re-evaluates existing resources — it's normal behavior
+A) Inspector v2 scans continuously, so when a new CVE is published it automatically re-evaluates existing resources — it's normal behavior
+B) You must push the image again for the scan to refresh
 C) It's a sign that someone tampered with the image
-D) You must push the image again for the scan to refresh
+D) It's an Inspector malfunction, so ignore the finding
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The key characteristic of Inspector v2 is continuous scanning. It doesn't end with one scan; when a new CVE is added to the NVD/vendor advisories, it automatically re-evaluates the EC2, ECR, and Lambda resources it had already scanned. So an image that was clean until yesterday showing a finding today because of a new CVE is intended behavior, not a bug. During the Log4Shell (CVE-2021-44228) incident, this continuous scanning proved its value by automatically listing "where in our environment are vulnerable versions."
 
@@ -157,12 +159,12 @@ Explanation: The key characteristic of Inspector v2 is continuous scanning. It d
 
 **Question 3.** In an 80TB S3 data lake run by the data analytics team, you need to find buckets at risk of credit card number exposure while controlling scan cost. What is the most appropriate approach?
 
-A) Precisely scan all 80TB at once with Macie
-B) Draw a low-cost map of risky buckets with Macie's automated sensitive data discovery (sampling), then precisely scan only the high-risk buckets
+A) Scan the S3 objects with Inspector
+B) Precisely scan all 80TB at once with Macie
 C) Scan the S3 buckets with GuardDuty
-D) Scan the S3 objects with Inspector
+D) Draw a low-cost map of risky buckets with Macie's automated sensitive data discovery (sampling), then precisely scan only the high-risk buckets
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Macie charges in proportion to the bytes of data scanned, so precisely scanning all 80TB without filters makes cost explode. Automated sensitive data discovery mode intelligently samples objects to create a low-cost map of "which buckets are risky." Then running precise classification jobs only on the buckets identified as high-risk catches the risk while controlling cost. GuardDuty and Inspector are not tools that look at sensitive data in S3 object bodies.
 
@@ -170,12 +172,12 @@ Explanation: Macie charges in proportion to the bytes of data scanned, so precis
 
 **Question 4.** A company wants to view findings from GuardDuty, Inspector, Macie, IAM Access Analyzer, and a third-party Palo Alto tool on one dashboard in the same format, and at the same time automatically score whether its accounts meet the CIS and PCI-DSS standards. Which service is it?
 
-A) CloudWatch Dashboard
-B) Security Hub — normalizes and integrates all findings in ASFF and automatically evaluates security standards
+A) Security Hub — normalizes and integrates all findings in ASFF and automatically evaluates security standards
+B) CloudWatch Dashboard
 C) AWS Config alone
 D) Audit Manager
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Security Hub doesn't detect threats itself but normalizes findings from multiple tools into the ASFF (AWS Security Finding Format) standard JSON schema and gathers them on one screen. At the same time, it automatically scores security standards such as FSBP, CIS, PCI-DSS, and NIST 800-53 based on Config Rules. So it is the only service that satisfies both requirements, "integration + standards evaluation," at once. Config looks at configuration compliance but is not a multi-tool findings integration hub, and Audit Manager is for collecting audit evidence.
 
@@ -190,7 +192,7 @@ D) Inspector patches the instance
 
 **Answer: B**
 
-Explanation: The standard skeleton for AWS security automated response is "security tool → EventBridge → SSM Automation/Lambda." GuardDuty publishes a finding as an EventBridge event, and when a rule filtered by the severity score (a 0.1~8.9 scale, with 7.0 and above being High) matches, an SSM Automation Runbook replaces the instance's SG with the isolation SG. AWS provides a standard Runbook such as `AWS-IsolateEC2InstanceFromGuardDutyFinding` for this purpose. Polling (A) is inefficient and less real-time, and is not AWS's recommended event-driven pattern.
+Explanation: The standard skeleton for AWS security automated response is "security tool → EventBridge → SSM Automation/Lambda." GuardDuty publishes a finding as an EventBridge event, and when a rule filtered by the severity score (a 1.0~10.0 scale, with 7.0~8.9 being High and 9.0 and above Critical) matches, an SSM Automation Runbook replaces the instance's SG with the isolation SG. AWS provides a standard Runbook such as `AWS-IsolateEC2InstanceFromGuardDutyFinding` for this purpose. Polling (A) is inefficient and less real-time, and is not AWS's recommended event-driven pattern.
 
 ---
 
@@ -210,11 +212,11 @@ Explanation: The old Inspector (v1, classic) was a method where the user install
 **Question 7.** You enabled the CIS AWS Foundations Benchmark standard in Security Hub, but the standard check results are not populated at all. What is the most likely missing prerequisite?
 
 A) GuardDuty is disabled
-B) AWS Config is disabled — Security Hub's security standard checks are implemented internally with Config Rules, so Config is a prerequisite
+B) There are no WAF rules
 C) Macie is disabled
-D) There are no WAF rules
+D) AWS Config is disabled — Security Hub's security standard checks are implemented internally with Config Rules, so Config is a prerequisite
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Security Hub's automated evaluation of security standards (CIS, FSBP, PCI-DSS, etc.) is implemented behind the scenes with many AWS Config Rules. So Config must be enabled and recording resource configurations in that Region and account for the standard checks to be populated. If Config is off, the check results stay empty even when you turn on the standard. GuardDuty and Macie are merely integration sources that each send findings to Security Hub, not prerequisites of the standard checks.
 

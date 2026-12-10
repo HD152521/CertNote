@@ -59,11 +59,11 @@
 **Question 1.** Which method is most suitable when the model must refer to an entire document in its entirety?
 
 A) Use only search result blocks  
-B) Pass the document as a file  
+B) Use no method at all  
 C) Add only citations  
-D) Use no method at all  
+D) Pass the document as a file  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: When you need to refer to a single document in its entirety, passing that document as is, as a file, is the suitable method. Search result blocks are better when picking and using only the relevant parts of a large document collection.
 
 ---
@@ -71,11 +71,11 @@ Explanation: When you need to refer to a single document in its entirety, passin
 **Question 2.** What is the practical benefit citations provide?
 
 A) They speed up the model's response  
-B) They make it possible to trace which part of which document an answer was based on  
-C) They increase the context window limit  
-D) They raise the cache hit rate  
+B) They raise the cache hit rate  
+C) They make it possible to trace which part of which document an answer was based on  
+D) They increase the context window limit  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Citations reveal the document and location that served as the basis of an answer so the user can check the original text directly. They are not directly related to speed, the context limit, or caching.
 
 ---
@@ -83,21 +83,21 @@ Explanation: Citations reveal the document and location that served as the basis
 **Question 3.** Which is the best example of a situation where a wrong answer can still come out even though the model was grounded in external documents?
 
 A) With grounding, a wrong answer never comes out  
-B) When the external document used for grounding is itself outdated or wrong  
+B) Only when there are no search results at all  
 C) When a citation is attached  
-D) Only when there are no search results at all  
+D) When the external document used for grounding is itself outdated or wrong  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Grounding works on the premise that the document is accurate. If the document itself is outdated or wrong, even grounding can yield a "wrong answer that looks well-founded."
 
 ---
 
 **Question 4.** Which statement most accurately describes the RAG structure?
 
-A) A structure in which the model generates answers from its training data alone  
-B) A structure in which relevant documents are found by search and fed to the model to generate an answer  
-C) A structure that compresses context and answers only from summaries  
+A) A structure that compresses context and answers only from summaries  
+B) A structure in which the model generates answers from its training data alone  
+C) A structure in which relevant documents are found by search and fed to the model to generate an answer  
 D) A term for a structure that operates without tool calls  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: RAG refers to a structure in which relevant documents are found by retrieval and fed into the model's generation. It is a different concept from using only training data, or from compression or whether tool calls are used.

@@ -65,12 +65,12 @@
 
 **Question 1.** Which grouping best captures the four axes to consider when choosing a model?
 
-A) Size/performance, speed, cost, available features  
-B) Character count, language, color, font  
-C) Server location, data center power, cooling method, network speed  
-D) Length of the model name, release year, popularity, reputation  
+A) Length of the model name, release year, popularity, reputation  
+B) Server location, data center power, cooling method, network speed  
+C) Size/performance, speed, cost, available features  
+D) Character count, language, color, font  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: Model selection is a trade-off across four axes: size/performance, speed (latency), cost, and available features. The other options have nothing to do with model selection criteria.
 
 ---
@@ -101,10 +101,10 @@ Explanation: When processing simple tasks in bulk, speed and cost become importa
 
 **Question 4.** What should you do first when you receive a deprecation notice?
 
-A) Keep using the existing model ID without taking any action  
-B) Find every service, batch job, and test that uses that model ID and assess the scope of impact  
-C) Ignore the notice and respond after the deprecation date has passed  
-D) Immediately switch to any model and not check quality  
+A) Find every service, batch job, and test that uses that model ID and assess the scope of impact  
+B) Keep using the existing model ID without taking any action  
+C) Immediately switch to any model and not check quality  
+D) Ignore the notice and respond after the deprecation date has passed  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Responding to a deprecation follows a procedure that runs from checking the notice to assessing the impact, planning the switch, and evaluating. Without assessing the scope of impact you can't know where problems will arise, and switching without checking quality risks a silent drop in performance.

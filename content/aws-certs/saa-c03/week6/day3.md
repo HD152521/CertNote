@@ -422,14 +422,14 @@ D) Express Workflow + Lambda 폴링 (심사 결과 주기적 확인)
 
 **문제 2.** S3 버킷에 매일 100만 개의 JSON 파일이 업로드된다. 각 파일을 Lambda로 처리해서 DynamoDB에 집계 데이터를 저장해야 한다. 가장 효율적인 방법은?
 
-A) Lambda를 트리거해서 S3 파일 목록을 조회하고 순차적으로 처리한다
-B) Step Functions Standard Workflow + Distributed Map (최대 10,000 병렬)
-C) SQS에 파일 경로를 넣고 Lambda가 폴링해서 처리한다
+A) Step Functions Standard Workflow + Distributed Map (최대 10,000 병렬)
+B) SQS에 파일 경로를 넣고 Lambda가 폴링해서 처리한다
+C) Lambda를 트리거해서 S3 파일 목록을 조회하고 순차적으로 처리한다
 D) EventBridge + Step Functions Express로 파일별 워크플로 실행
 
-**정답: B**
+**정답: A**
 
-해설: Distributed Map은 S3 객체 목록을 직접 읽어서 각 객체를 병렬로 처리하는 데 최적화되어 있다. MaxConcurrency를 10,000으로 설정하면 100만 개를 100번의 배치로 처리할 수 있다. 결과는 S3에 자동 저장. A는 순차 처리라서 100만 개를 처리하는 시간이 너무 길다. C는 SQS가 좋은 방법이지만 S3 목록 조회와 큐 관리 로직이 별도로 필요하고 Distributed Map처럼 깔끔하지 않다. D는 EventBridge로 파일 하나하나에 대해 워크플로를 트리거하는 것은 과도한 오버헤드다.
+해설: Distributed Map은 S3 객체 목록을 직접 읽어서 각 객체를 병렬로 처리하는 데 최적화되어 있다. MaxConcurrency를 10,000으로 설정하면 100만 개를 100번의 배치로 처리할 수 있다. 결과는 S3에 자동 저장. C는 순차 처리라서 100만 개를 처리하는 시간이 너무 길다. B는 SQS가 좋은 방법이지만 S3 목록 조회와 큐 관리 로직이 별도로 필요하고 Distributed Map처럼 깔끔하지 않다. D는 EventBridge로 파일 하나하나에 대해 워크플로를 트리거하는 것은 과도한 오버헤드다.
 
 ---
 
@@ -448,39 +448,39 @@ D) Lambda에서 User-Agent로 클라이언트를 감지하고 다른 응답을 �
 
 **문제 4.** Step Functions 워크플로에서 Lambda 함수가 `PaymentDeclinedException`을 throw했다. 이미 처리된 재고 예약을 되돌려야 한다. 어떻게 설정하는가?
 
-A) Lambda 함수 내부에서 try-catch로 재고를 직접 되돌린다
-B) Step Functions Catch 블록에서 PaymentDeclinedException을 잡아서 재고 취소 Lambda로 라우팅한다 (Saga 패턴)
-C) EventBridge Rule에서 Step Functions 실패 이벤트를 감지하고 처리한다
-D) CloudWatch Alarm으로 Lambda 오류를 감지하고 수동으로 처리한다
+A) EventBridge Rule에서 Step Functions 실패 이벤트를 감지하고 처리한다
+B) CloudWatch Alarm으로 Lambda 오류를 감지하고 수동으로 처리한다
+C) Step Functions Catch 블록에서 PaymentDeclinedException을 잡아서 재고 취소 Lambda로 라우팅한다 (Saga 패턴)
+D) Lambda 함수 내부에서 try-catch로 재고를 직접 되돌린다
 
-**정답: B**
+**정답: C**
 
-해설: Step Functions의 Catch 블록은 특정 오류 유형에 대해 다른 상태로 전이하는 Saga 패턴을 구현한다. PaymentDeclinedException 발생 시 재고 취소 Lambda를 호출하는 보상 트랜잭션을 구성할 수 있다. 이것이 분산 트랜잭션의 결과적 일관성을 달성하는 표준 방법이다. A는 결제 Lambda에 재고 취소 로직이 결합되어 관심사 분리 원칙에 위반된다. C는 EventBridge는 추가 지연이 있고 Step Functions의 컨텍스트 데이터 접근이 복잡하다. D는 수동 처리라서 자동화가 아니다.
+해설: Step Functions의 Catch 블록은 특정 오류 유형에 대해 다른 상태로 전이하는 Saga 패턴을 구현한다. PaymentDeclinedException 발생 시 재고 취소 Lambda를 호출하는 보상 트랜잭션을 구성할 수 있다. 이것이 분산 트랜잭션의 결과적 일관성을 달성하는 표준 방법이다. D는 결제 Lambda에 재고 취소 로직이 결합되어 관심사 분리 원칙에 위반된다. A는 EventBridge는 추가 지연이 있고 Step Functions의 컨텍스트 데이터 접근이 복잡하다. B는 수동 처리라서 자동화가 아니다.
 
 ---
 
 **문제 5.** 협업 문서 편집 앱에서 여러 사용자가 같은 문서를 동시에 편집할 때, 한 사용자의 변경 사항이 다른 모든 사용자에게 실시간으로 반영되어야 한다. 가장 적합한 AWS 서비스 조합은?
 
-A) API Gateway REST API + S3 + CloudFront
-B) AppSync GraphQL + Subscription (WebSocket 기반 실시간 Push)
-C) API Gateway WebSocket API + Lambda + DynamoDB
-D) SNS + Lambda + SQS
+A) AppSync GraphQL + Subscription (WebSocket 기반 실시간 Push)
+B) API Gateway WebSocket API + Lambda + DynamoDB
+C) SNS + Lambda + SQS
+D) API Gateway REST API + S3 + CloudFront
 
-**정답: B**
+**정답: A**
 
-해설: AppSync의 Subscription은 이 시나리오에 완벽하게 맞는다. 사용자가 문서를 편집하면 Mutation이 실행되고, 같은 문서를 구독 중인 모든 사용자에게 변경 사항이 자동으로 Push된다. Amplify DataStore를 함께 사용하면 오프라인 동기화까지 지원된다. C도 가능하지만 WebSocket API + Lambda로 구독/연결 관리 로직을 직접 구현해야 해서 복잡도가 높다. AppSync는 이 로직을 내장하고 있어서 훨씬 적은 코드로 구현 가능하다.
+해설: AppSync의 Subscription은 이 시나리오에 완벽하게 맞는다. 사용자가 문서를 편집하면 Mutation이 실행되고, 같은 문서를 구독 중인 모든 사용자에게 변경 사항이 자동으로 Push된다. Amplify DataStore를 함께 사용하면 오프라인 동기화까지 지원된다. B도 가능하지만 WebSocket API + Lambda로 구독/연결 관리 로직을 직접 구현해야 해서 복잡도가 높다. AppSync는 이 로직을 내장하고 있어서 훨씬 적은 코드로 구현 가능하다.
 
 ---
 
 **문제 6.** Step Functions와 Lambda를 조합해서 이미지 처리 파이프라인을 만든다. 각 단계(리사이징, 워터마크 추가, S3 업로드)는 Lambda로 구현되어 있다. 이 파이프라인에 Standard와 Express 중 어느 것이 더 적합하며, 이유는?
 
 A) Standard — 각 단계의 실행 이력이 콘솔에서 쉽게 추적 가능하다
-B) Express — 이미지 처리는 수 초 내에 완료되고 대량 처리가 필요하며, CloudWatch Logs로 충분히 모니터링 가능하다
+B) Express — 5분 안에 처리되므로 모든 워크플로는 Express가 맞다
 C) Standard — 결제 처리가 포함되므로 exactly-once 보장이 필요하다
-D) Express — 5분 안에 처리되므로 모든 워크플로는 Express가 맞다
+D) Express — 이미지 처리는 수 초 내에 완료되고 대량 처리가 필요하며, CloudWatch Logs로 충분히 모니터링 가능하다
 
-**정답: B**
+**정답: D**
 
-해설: 이미지 처리 파이프라인은 수 초 내에 완료되고(5분 한도 이내), 하루 수만~수십만 건의 이미지를 처리하는 높은 처리량이 필요하다. Express Workflow는 초당 100,000건 이상 처리가 가능하고 비용도 Standard보다 훨씬 저렴하다. CloudWatch Logs로 실행 로그를 볼 수 있어 디버깅도 가능하다. 이미지 처리는 동일 이미지를 재처리해도 결과가 같으므로 at-least-once 의미론의 Express도 안전하다. A는 Standard도 되지만 비용과 처리량 측면에서 불리하다. C는 이미지 처리 파이프라인에 결제가 포함되지 않는다. D는 5분 이내라고 항상 Express가 맞지 않다 — 처리량과 의미론도 고려해야 한다.
+해설: 이미지 처리 파이프라인은 수 초 내에 완료되고(5분 한도 이내), 하루 수만~수십만 건의 이미지를 처리하는 높은 처리량이 필요하다. Express Workflow는 초당 100,000건 이상 처리가 가능하고 비용도 Standard보다 훨씬 저렴하다. CloudWatch Logs로 실행 로그를 볼 수 있어 디버깅도 가능하다. 이미지 처리는 동일 이미지를 재처리해도 결과가 같으므로 at-least-once 의미론의 Express도 안전하다. A는 Standard도 되지만 비용과 처리량 측면에서 불리하다. C는 이미지 처리 파이프라인에 결제가 포함되지 않는다. B는 5분 이내라고 항상 Express가 맞지 않다 — 처리량과 의미론도 고려해야 한다.
 
 ---

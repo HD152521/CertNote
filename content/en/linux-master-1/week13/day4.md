@@ -332,12 +332,12 @@ Explanation: You must save permanently with `--permanent` and then apply to the 
 
 **Question 4.** Which SELinux mode only logs policy violations without blocking them?
 
-A) Enforcing
-B) Permissive
-C) Disabled
-D) Targeted
+A) Permissive
+B) Targeted
+C) Enforcing
+D) Disabled
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `Permissive` allows policy-violating actions but only records logs (AVC denials), and is used for debugging. `Enforcing` is block + log, and `Disabled` is fully off. `Targeted` is not a mode but a policy type.
 
@@ -345,12 +345,12 @@ Explanation: `Permissive` allows policy-violating actions but only records logs 
 
 **Question 5.** Which command restores a file's SELinux context to the default per policy?
 
-A) chcon
-B) restorecon
+A) restorecon
+B) chcon
 C) setenforce
 D) getsebool
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `restorecon` returns files to the default context defined in the system policy. `chcon` directly and temporarily assigns a context, `setenforce` switches the mode, and `getsebool` reads booleans. To change it permanently, register it with `semanage fcontext` and then apply `restorecon`.
 
@@ -358,12 +358,12 @@ Explanation: `restorecon` returns files to the default context defined in the sy
 
 **Question 6.** In rsyslog.conf, which is the correct meaning of `mail.none`?
 
-A) Records all messages of the mail facility
-B) Excludes the mail facility's messages from that destination
-C) Records only the none level of mail
-D) Sends the messages of all facilities to mail
+A) Records only the none level of mail
+B) Records all messages of the mail facility
+C) Sends the messages of all facilities to mail
+D) Excludes the mail facility's messages from that destination
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `.none` means **exclude** that facility from the destination file (for example, removing mail logs from messages). All levels are `.*`, and exactly one level is specified with `.=level`. none is an exclusion keyword, not a priority value.
 
@@ -371,12 +371,12 @@ Explanation: `.none` means **exclude** that facility from the destination file (
 
 **Question 7.** What is the correct behavior of the logrotate settings `weekly`, `rotate 4`, `compress`?
 
-A) Rotates daily and keeps 4 without compression
-B) Rotates weekly, keeps the latest 4 (about 4 weeks) compressed, and deletes the excess
-C) Rotates when the log exceeds 4MB
-D) Rotates only once every 4 weeks
+A) Rotates when the log exceeds 4MB
+B) Rotates only once every 4 weeks
+C) Rotates daily and keeps 4 without compression
+D) Rotates weekly, keeps the latest 4 (about 4 weeks) compressed, and deletes the excess
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `weekly` rotates every week, `rotate 4` keeps the latest 4 generations (deleting the oldest when exceeded), and `compress` gzip-compresses rotated logs. So about 4 weeks' worth is kept compressed. Size-based rotation requires the `size` directive.
 

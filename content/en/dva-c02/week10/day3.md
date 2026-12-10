@@ -86,15 +86,15 @@ Next we explore CloudWatch's advanced capabilities — deeper (container-level m
 
 **Question 1.** To track *who, when* downloaded a specific S3 object (GetObject), possible with CloudTrail defaults?
 
-A) Possible — recorded by Management Events automatically
+A) Use X-Ray tracing
 
-B) Impossible — Data Events require explicit enable; extra cost
+B) Enable CloudWatch Logs
 
-C) Enable CloudWatch Logs
+C) Possible — recorded by Management Events automatically
 
-D) Use X-Ray tracing
+D) Impossible — Data Events require explicit enable; extra cost
 
-**Answer: B**
+**Answer: D**
 
 Explanation: S3 GetObject is **data plane** (Data Event), default OFF. Recording millions of daily data accesses would explode logs; AWS defaults it off. Object access tracking needs **explicit Data Events enable** with extra cost. Conversely, "who changed bucket policy" (`PutBucketPolicy`) is control plane (Management Event), recorded by default. Control/data plane split drives default distinction.
 
@@ -102,15 +102,15 @@ Explanation: S3 GetObject is **data plane** (Data Event), default OFF. Recording
 
 **Question 2.** Most accurate statement about CloudTrail's "default 90-day retention":
 
-A) All CloudTrail logs deleted after 90 days
+A) Data Events only retain 90 days
 
-B) Event History (console query cache) is 90 days; permanent needs Trail → S3
+B) Auto-moves to CloudTrail Lake after 90 days
 
-C) Data Events only retain 90 days
+C) All CloudTrail logs deleted after 90 days
 
-D) Auto-moves to CloudTrail Lake after 90 days
+D) Event History (console query cache) is 90 days; permanent needs Trail → S3
 
-**Answer: B**
+**Answer: D**
 
 Explanation: 90 days applies only to **Event History** (console quick-query cache), not all logs. Permanent retention requires **Trail** to S3 (unlimited) or CloudTrail Lake (7 days to 10 years). "90-day deletion" and "audit beyond 90 days needs Trail" are key distinctions.
 
@@ -120,13 +120,13 @@ Explanation: 90 days applies only to **Event History** (console quick-query cach
 
 A) Completely separate services
 
-B) EventBridge is backward-compatible upgrade (rebrand + expand)
+B) EventBridge is part of X-Ray
 
-C) CloudWatch Events is newer
+C) EventBridge is backward-compatible upgrade (rebrand + expand)
 
-D) EventBridge is part of X-Ray
+D) CloudWatch Events is newer
 
-**Answer: B**
+**Answer: C**
 
 Explanation: 2016 CloudWatch Events evolved 2019 into **EventBridge** (rebranded + added SaaS partners/custom buses, elevated to independent service). Old APIs still work; EventBridge is the superset. "Same service; EventBridge is the upgrade."
 
@@ -134,17 +134,17 @@ Explanation: 2016 CloudWatch Events evolved 2019 into **EventBridge** (rebranded
 
 **Question 4.** EventBridge's decisive distinction from SNS:
 
-A) EventBridge faster
+A) SNS can't invoke Lambda
 
 B) EventBridge inspects event content, routes to matching targets (content-based routing)
 
-C) SNS can't invoke Lambda
+C) EventBridge faster
 
 D) EventBridge free
 
 **Answer: B**
 
-Explanation: SNS broadcasts same message to all topic subscribers. **EventBridge** inspects event *content* (pattern: bucket name is X, object size > 1MB) and routes only to matching targets — **content-based routing**. Bus-level filtering prevents uninterested targets from waking, saving cost. C) SNS can invoke Lambda.
+Explanation: SNS broadcasts same message to all topic subscribers. **EventBridge** inspects event *content* (pattern: bucket name is X, object size > 1MB) and routes only to matching targets — **content-based routing**. Bus-level filtering prevents uninterested targets from waking, saving cost. A) SNS can invoke Lambda.
 
 ---
 
@@ -166,15 +166,15 @@ Explanation: root login → CloudTrail records `ConsoleLogin` → **EventBridge 
 
 **Question 6.** To run Lambda "every Monday 8 AM only," appropriate scheduling expression type:
 
-A) `rate(...)` — periodic intervals
+A) CloudWatch alarm
 
-B) `cron(...)` — specific time/calendar-based
+B) `rate(...)` — periodic intervals
 
-C) CloudWatch alarm
+C) SQS delay queue
 
-D) SQS delay queue
+D) `cron(...)` — specific time/calendar-based
 
-**Answer: B**
+**Answer: D**
 
 Explanation: "Monday 8 AM" is calendar/specific-time, so **`cron(...)`**. `rate(...)` is "N intervals from last" (periodic). Calendar → cron; intervals → rate. Large scale/one-time/fine retry → EventBridge Scheduler; simple periodic → Rule.
 
@@ -182,14 +182,14 @@ Explanation: "Monday 8 AM" is calendar/specific-time, so **`cron(...)`**. `rate(
 
 **Question 7.** Filter/transform SQS messages and send to Step Functions without Lambda plumbing code, declaratively:
 
-A) EventBridge Pipes
+A) SNS fanout
 
-B) SNS fanout
+B) EventBridge Pipes
 
-C) CloudWatch Logs Subscription Filter
+C) Kinesis Data Analytics
 
-D) Kinesis Data Analytics
+D) CloudWatch Logs Subscription Filter
 
-**Answer: A**
+**Answer: B**
 
-Explanation: **EventBridge Pipes** connects source (SQS) to target (Step Functions) point-to-point with filter/enrichment, replacing manual Lambda glue with declarative config. C) Subscription Filter is CloudWatch Logs specific; B) SNS scope/integration different.
+Explanation: **EventBridge Pipes** connects source (SQS) to target (Step Functions) point-to-point with filter/enrichment, replacing manual Lambda glue with declarative config. D) Subscription Filter is CloudWatch Logs specific; A) SNS scope/integration different.

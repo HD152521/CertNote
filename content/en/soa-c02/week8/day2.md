@@ -234,12 +234,12 @@ Next, we'll look at how VPC communicates with the outside world — NAT Gateway,
 
 **Problem 1.** An EC2 in a private subnet fails external API calls. What tool to use first?
 
-A) Wireshark packet capture
-B) Reachability Analyzer to simulate EC2 → IGW (or NAT GW) path
+A) Reachability Analyzer to simulate EC2 → IGW (or NAT GW) path
+B) GuardDuty threat analysis
 C) Inspector vulnerability scan
-D) GuardDuty threat analysis
+D) Wireshark packet capture
 
-**Answer: B**
+**Answer: A**
 
 Explanation: First-priority tool for connectivity troubleshooting. It analyzes policy graphs (SG, NACL, Route Table, IGW) without actually sending packets, providing per-hop decision rationale in under 30 seconds. It pins down specific blocking points like "SG-dest inbound 80 missing." Wireshark requires actual packet flow to be meaningful (if not flowing, that's the problem), and Inspector/GuardDuty are security tools, not connectivity diagnostic tools.
 
@@ -248,11 +248,11 @@ Explanation: First-priority tool for connectivity troubleshooting. It analyzes p
 **Problem 2.** VPC Flow Logs are enabled, but IMDS calls to 169.254.169.254 don't appear. Why?
 
 A) Insufficient IAM permissions
-B) Flow Logs limitation — 169.254.x.x AWS internal traffic (DNS, IMDS, Time Sync) doesn't pass through ENI and is unrecorded
-C) Traffic sampling is applied
+B) Traffic sampling is applied
+C) Flow Logs limitation — 169.254.x.x AWS internal traffic (DNS, IMDS, Time Sync) doesn't pass through ENI and is unrecorded
 D) CloudWatch Logs transmission delay
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Flow Logs captures traffic through ENI. But 169.254.x.x AWS internal services (DNS resolver .253, IMDS .254, Time Sync .123, Windows licensing .250/.251) are handled directly by the hypervisor's mapping service without going through ENI queue. Therefore, they're not capture targets. This is intentional design, not a bug — an exam favorite trap. For IMDS call tracking, look at OS-level logs (e.g., cloud-init log) or CloudTrail's IAM API calls instead.
 
@@ -261,11 +261,11 @@ Explanation: Flow Logs captures traffic through ENI. But 169.254.x.x AWS interna
 **Problem 3.** Security team needs to capture actual HTTP headers and body from a suspicious instance for IDS analysis. Which tool?
 
 A) Flow Logs with 5-tuple filtering
-B) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek analysis instances)
-C) Reachability Analyzer
-D) GuardDuty
+B) GuardDuty
+C) Traffic Mirroring (Mirror Source = ENI, Target = NLB → Suricata/Zeek analysis instances)
+D) Reachability Analyzer
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The key is "actual packet payload" is needed. Flow Logs records only metadata (5-tuple + bytes/action), so HTTP headers and body aren't visible. Traffic Mirroring copies actual ENI packets to the analysis target. NLB on the receiving side load-balances across multiple analysis instances, avoiding single failure points. Downsides: Nitro instances only, and traffic replication incurs additional cost — using Mirror Filter to narrow to suspicious protocols is the standard operational practice.
 
@@ -273,12 +273,12 @@ Explanation: The key is "actual packet payload" is needed. Flow Logs records onl
 
 **Problem 4.** You retain Flow Logs long-term and need to analyze them cost-effectively. What combination is most suitable?
 
-A) CloudWatch Logs + Logs Insights
-B) S3 (Parquet format, Hive partitioning) + Athena
-C) DynamoDB + Lambda
-D) ElastiCache + custom analysis
+A) DynamoDB + Lambda
+B) ElastiCache + custom analysis
+C) S3 (Parquet format, Hive partitioning) + Athena
+D) CloudWatch Logs + Logs Insights
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Cost difference is overwhelming. Storing 1TB of Flow Logs for a month costs about $530 with CloudWatch Logs, about $25 with S3 Parquet — 20x difference. Parquet's column-oriented compression means Athena queries scan 5-10x fewer bytes than row-based text, proportionally reducing query costs ($5/TB). With Hive-compatible partitioning (year/month/day/hour) enabled, time-range queries skip partitions from other dates entirely. CloudWatch Logs + Insights suits real-time alarms and short retention; S3 + Athena is the standard for long-term analysis.
 
@@ -312,12 +312,12 @@ Explanation: Standard Logs Insights query pattern. `filter` to get REJECT only, 
 
 **Problem 7.** What's IPAM's most critical value?
 
-A) Allocates IP addresses faster
-B) Prevents CIDR conflicts in multi-account environments + tracks usage centrally
+A) Automates routing
+B) Allocates IP addresses faster
 C) Increases instance count
-D) Automates routing
+D) Prevents CIDR conflicts in multi-account environments + tracks usage centrally
 
-**Answer: B**
+**Answer: D**
 
 Explanation: IPAM has nothing to do with IP allocation speed. Its core value is governance — in 50-account 100-VPC environments, it prevents the accident of someone using `10.5.0.0/16` in two places. Once CIDR conflicts occur, resolving requires rebuilding one VPC — downtime + all instance IP changes + configuration changes + testing. IPAM auto-allocates from central Pools to prevent conflicts, and 70%/90% usage alarms warn of IP exhaustion in advance. Integrated with Organizations, it can enforce "VPC creation outside IPAM prohibited" via SCP.
 

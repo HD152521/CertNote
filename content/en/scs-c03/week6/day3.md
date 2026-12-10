@@ -348,12 +348,12 @@ Explanation: In the IAM evaluation model, an explicit Deny always takes preceden
 
 **Question 2.** You want to force every PutObject to be encrypted only with a specific CMK. Is bucket default encryption alone sufficient, or what else is needed?
 
-A) Bucket default encryption alone is sufficient  
-B) Add two conditions to the bucket policy: Deny if it is not SSE-KMS, and Deny if it is not the specified KMS key ID  
-C) Set ACLs to BucketOwnerEnforced  
+A) Add two conditions to the bucket policy: Deny if it is not SSE-KMS, and Deny if it is not the specified KMS key ID  
+B) Set ACLs to BucketOwnerEnforced  
+C) Bucket default encryption alone is sufficient  
 D) Turn on Block Public Access  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Bucket default encryption merely applies a default to objects uploaded without a header; it does not prevent a client from uploading while specifying a *different key*. Enforcing a specific CMK is completed only by applying two Denies using the `s3:x-amz-server-side-encryption` and `s3:x-amz-server-side-encryption-aws-kms-key-id` conditions. Disabling ACLs and BPA are unrelated to enforcing encryption.
 
 ---
@@ -362,10 +362,10 @@ Explanation: Bucket default encryption merely applies a default to objects uploa
 
 A) `aws:SecureTransport`  
 B) `s3:x-amz-server-side-encryption`  
-C) Deny with `aws:SourceVpce` using StringNotEquals  
-D) `s3:max-keys`  
+C) `s3:max-keys`  
+D) Deny with `aws:SourceVpce` using StringNotEquals  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Applying "Deny unless it is the designated VPC endpoint" with the `aws:SourceVpce` condition blocks access from every path that does not go through that endpoint (internet, other VPCs, other accounts), preventing data exfiltration. `aws:SecureTransport` enforces HTTPS, the encryption header conditions enforce encryption at rest, and `s3:max-keys` controls pagination, none of which relate to network path control.
 
 ---
@@ -373,11 +373,11 @@ Explanation: Applying "Deny unless it is the designated VPC endpoint" with the `
 **Question 4.** In a bucket that receives cross-account uploads, the uploader account owns the objects, so the bucket owner cannot read them. What is the most recommended solution?
 
 A) Ask the uploader to include the `bucket-owner-full-control` ACL every time  
-B) Set Object Ownership to BucketOwnerEnforced to disable ACLs and make the bucket owner the owner of all objects  
-C) Switch the bucket to public  
+B) Switch the bucket to public  
+C) Set Object Ownership to BucketOwnerEnforced to disable ACLs and make the bucket owner the owner of all objects  
 D) Turn on versioning  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Setting Object Ownership to BucketOwnerEnforced completely disables ACLs and makes the bucket owner own all objects, so the cross-account ownership problem disappears at its root. Forcing ACLs is a legacy approach with a risk of omission, switching to public is a serious security violation, and versioning is unrelated to ownership.
 
 ---
@@ -385,11 +385,11 @@ Explanation: Setting Object Ownership to BucketOwnerEnforced completely disables
 **Question 5.** In a huge shared data lake bucket, access policies differ per application, so the single bucket policy has become bloated and hard to manage. What is the most appropriate approach?
 
 A) Keep accumulating all permissions in the bucket policy  
-B) Create an S3 Access Point for each application and give each its own policy and VPC restriction  
+B) Grant per-application permissions with object ACLs  
 C) Duplicate the bucket for each application  
-D) Grant per-application permissions with object ACLs  
+D) Create an S3 Access Point for each application and give each its own policy and VPC restriction  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: S3 Access Points provide multiple named entry points to a single bucket, each with its own small, clear policy and network origin (such as VPC-only), dividing and governing the bloated single policy. Accumulating bucket policy statements worsens manageability and readability, duplicating buckets causes data duplication, cost, and consistency problems, and ACLs are legacy with no central visibility.
 
 ---

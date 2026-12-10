@@ -357,19 +357,19 @@ Tomorrow we finish with an exam-day wrap-up checklist.
 **Question 1.** To "securely grant an EC2 instance permission to access an S3 bucket without storing credentials in the code," what should you use?
 
 A) Issue an access key to an IAM user  
-B) An IAM role  
+B) Store a password in the S3 bucket policy  
 C) Root user credentials  
-D) Store a password in the S3 bucket policy  
+D) An IAM role  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An IAM role delegates permissions to a service through temporary credentials, so there's no need to hardcode access keys in the code. Issuing an IAM user key risks key leakage, the root user must never be used, and storing a password in a bucket policy violates security.
 
 ---
 
 **Question 2.** "I want to track whether resource configurations continuously comply with internal rules and view their change history." Which service is most appropriate?
 
-A) AWS CloudTrail  
-B) Amazon CloudWatch  
+A) Amazon CloudWatch  
+B) AWS CloudTrail  
 C) AWS Config  
 D) AWS WAF  
 
@@ -380,12 +380,12 @@ Explanation: AWS Config tracks the state and change history of resource configur
 
 **Question 3.** To "retain data that is rarely accessed at the lowest cost for the long term," which storage is appropriate?
 
-A) Amazon S3 Standard  
-B) Amazon EBS  
-C) Amazon S3 Glacier  
-D) Amazon EFS  
+A) Amazon S3 Glacier  
+B) Amazon EFS  
+C) Amazon EBS  
+D) Amazon S3 Standard  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: S3 Glacier is very cheap long-term archive storage in exchange for tolerating retrieval delay. S3 Standard is for frequently accessed data and is more expensive, EBS is block storage for EC2, and EFS is shared file storage — none meant for long-term archiving.
 
 ---
@@ -393,23 +393,23 @@ Explanation: S3 Glacier is very cheap long-term archive storage in exchange for 
 **Question 4.** "I want to run code only when an event occurs, while minimizing operational overhead." Which service is most appropriate?
 
 A) Amazon EC2  
-B) AWS Lambda  
-C) AWS Elastic Beanstalk  
-D) Amazon EC2 Auto Scaling  
+B) AWS Elastic Beanstalk  
+C) Amazon EC2 Auto Scaling  
+D) AWS Lambda  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Lambda is a serverless service that runs code only when an event occurs, without managing servers, so it has the least operational overhead. EC2 and Auto Scaling require server management, and even Elastic Beanstalk runs EC2 underneath, so it carries more burden than Lambda.
 
 ---
 
 **Question 5.** Which service should you use to "protect an application from a DDoS attack that mobilizes high-volume traffic"?
 
-A) AWS WAF  
-B) AWS Shield  
-C) Amazon GuardDuty  
-D) AWS KMS  
+A) AWS KMS  
+B) Amazon GuardDuty  
+C) AWS WAF  
+D) AWS Shield  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: AWS Shield is a service specialized in defending against DDoS attacks. WAF filters Layer 7 web attacks such as SQL injection·XSS, GuardDuty is for threat detection, and KMS is encryption key management — none of which have DDoS protection as their primary purpose.
 
 ---

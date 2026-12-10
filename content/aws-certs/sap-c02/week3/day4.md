@@ -279,25 +279,25 @@ PrivateLink는 AWS 서비스 접근, 내부 서비스 공유, 서드파티 SaaS 
 
 **문제 1.** 금융 회사가 Snowflake 데이터 웨어하우스를 사용한다. 규제 요구사항으로 데이터가 인터넷을 통과하지 않아야 하며, 두 조직의 VPC CIDR이 동일하게 10.0.0.0/8을 사용한다. 적합한 연결 방식은?
 
-A) VPC Peering
+A) AWS PrivateLink (Interface Endpoint)
 B) AWS Transit Gateway + TGW Peering
-C) AWS PrivateLink (Interface Endpoint)
+C) VPC Peering
 D) Direct Connect + Public VIF
 
-**정답: C**
-해설: CIDR이 동일하므로 Peering과 TGW는 CIDR 충돌로 불가능하다(A, B 오답). Direct Connect + Public VIF는 S3 같은 AWS 공개 서비스에 사설로 접근하는 용도이며, Snowflake 같은 서드파티 SaaS에는 해당하지 않는다(D 오답). PrivateLink는 CIDR 충돌 상관없이 서비스 단위로 연결하므로 정답이다. Snowflake가 PrivateLink Endpoint Service를 제공하므로 Customer의 VPC에 Interface Endpoint를 생성하면 된다.
+**정답: A**
+해설: CIDR이 동일하므로 Peering과 TGW는 CIDR 충돌로 불가능하다(C, B 오답). Direct Connect + Public VIF는 S3 같은 AWS 공개 서비스에 사설로 접근하는 용도이며, Snowflake 같은 서드파티 SaaS에는 해당하지 않는다(D 오답). PrivateLink는 CIDR 충돌 상관없이 서비스 단위로 연결하므로 정답이다. Snowflake가 PrivateLink Endpoint Service를 제공하므로 Customer의 VPC에 Interface Endpoint를 생성하면 된다.
 
 ---
 
 **문제 2.** EC2 인스턴스(프라이빗 서브넷)가 S3에 접근한다. 데이터가 인터넷을 통과하지 않아야 하고 비용을 최소화해야 한다. 가장 적합한 방법은?
 
-A) NAT Gateway를 통해 인터넷으로 S3 접근
-B) S3 Interface Endpoint (PrivateLink)
+A) VPN 터널을 통해 온프레미스를 경유해 S3 접근
+B) NAT Gateway를 통해 인터넷으로 S3 접근
 C) S3 Gateway Endpoint
-D) VPN 터널을 통해 온프레미스를 경유해 S3 접근
+D) S3 Interface Endpoint (PrivateLink)
 
 **정답: C**
-해설: S3 Gateway Endpoint는 무료이고 인터넷을 경유하지 않는다. Interface Endpoint(B)도 가능하지만 시간당 + 데이터 요금이 발생한다. "비용 최소화"가 키워드이므로 무료인 Gateway Endpoint가 정답이다. NAT Gateway(A)는 인터넷을 경유하고 비용도 발생한다. VPN 경유(D)는 불필요한 복잡성을 추가한다. 단, 온프레미스에서 S3에 사설로 접근해야 한다면 Gateway Endpoint는 VPC 라우트 테이블 기반이라 온프레미스에서 사용 불가능하므로 Interface Endpoint가 필요하다.
+해설: S3 Gateway Endpoint는 무료이고 인터넷을 경유하지 않는다. Interface Endpoint(D)도 가능하지만 시간당 + 데이터 요금이 발생한다. "비용 최소화"가 키워드이므로 무료인 Gateway Endpoint가 정답이다. NAT Gateway(B)는 인터넷을 경유하고 비용도 발생한다. VPN 경유(A)는 불필요한 복잡성을 추가한다. 단, 온프레미스에서 S3에 사설로 접근해야 한다면 Gateway Endpoint는 VPC 라우트 테이블 기반이라 온프레미스에서 사용 불가능하므로 Interface Endpoint가 필요하다.
 
 ---
 
@@ -316,36 +316,36 @@ D) VPC A에 NAT Gateway를 두고 서비스를 공인 IP로 노출
 **문제 4.** 여러 VPC의 모든 아웃바운드 인터넷 트래픽을 중앙 Security VPC의 방화벽 어플라이언스로 검사하고 싶다. 어플라이언스가 원본 패킷의 5-tuple 정보를 유지한 채 상태 저장(stateful) 검사를 해야 한다. 적합한 구성은?
 
 A) TGW + Egress VPC + NLB 기반 어플라이언스
-B) ALB + Lambda 기반 트래픽 검사
+B) PrivateLink Interface Endpoint + 어플라이언스 VPC
 C) Gateway Load Balancer + GLB Endpoint + GENEVE 프로토콜
-D) PrivateLink Interface Endpoint + 어플라이언스 VPC
+D) ALB + Lambda 기반 트래픽 검사
 
 **정답: C**
-해설: GLB는 GENEVE 프로토콜(RFC 8926)로 원본 패킷의 5-tuple을 보존하며 어플라이언스로 전달한다. 어플라이언스는 이 정보로 상태 저장 방화벽 규칙을 적용하고 트래픽을 반환한다. GLB Endpoint가 Spoke VPC에 "Bump in the wire" 방식으로 배치된다. NLB(A)는 L4 로드밸런서로 원본 IP 보존이 복잡하고 GENEVE 미지원. ALB + Lambda(B)는 HTTP 레벨 처리라 모든 L3/L4 트래픽 검사에 부적합. Interface Endpoint(D)는 단방향 서비스 노출이지 트래픽 우회 패턴이 아니다.
+해설: GLB는 GENEVE 프로토콜(RFC 8926)로 원본 패킷의 5-tuple을 보존하며 어플라이언스로 전달한다. 어플라이언스는 이 정보로 상태 저장 방화벽 규칙을 적용하고 트래픽을 반환한다. GLB Endpoint가 Spoke VPC에 "Bump in the wire" 방식으로 배치된다. NLB(A)는 L4 로드밸런서로 원본 IP 보존이 복잡하고 GENEVE 미지원. ALB + Lambda(D)는 HTTP 레벨 처리라 모든 L3/L4 트래픽 검사에 부적합. Interface Endpoint(B)는 단방향 서비스 노출이지 트래픽 우회 패턴이 아니다.
 
 ---
 
 **문제 5.** VPC에 Secrets Manager Interface Endpoint를 생성하고 Private DNS를 활성화했다. 그런데 EC2에서 `secretsmanager.ap-northeast-2.amazonaws.com`으로 호출해도 공인 IP가 반환된다. 원인은?
 
-A) Interface Endpoint Security Group이 443 포트를 차단
-B) VPC의 `enableDnsSupport` 또는 `enableDnsHostnames`가 비활성화되어 있음
-C) S3 Gateway Endpoint가 DNS 해석을 간섭
-D) EC2의 /etc/hosts 파일에 잘못된 항목이 있음
+A) VPC의 `enableDnsSupport` 또는 `enableDnsHostnames`가 비활성화되어 있음
+B) Interface Endpoint Security Group이 443 포트를 차단
+C) EC2의 /etc/hosts 파일에 잘못된 항목이 있음
+D) S3 Gateway Endpoint가 DNS 해석을 간섭
 
-**정답: B**
-해설: Private DNS 기능은 VPC의 DNS 지원(`enableDnsSupport=true`)과 DNS 호스트명(`enableDnsHostnames=true`)이 모두 활성화되어 있어야 동작한다. 두 설정 중 하나라도 비활성화되면 Private Hosted Zone이 VPC에 연결되지 않아 표준 도메인이 공인 IP로 해석된다. Security Group(A)은 패킷 필터이지 DNS 해석에 영향을 미치지 않는다. S3 Gateway Endpoint(C)는 Secrets Manager DNS와 무관하다. /etc/hosts(D)는 가능성은 있지만 문제에서 언급된 조건이 아니며 흔한 원인이 아니다.
+**정답: A**
+해설: Private DNS 기능은 VPC의 DNS 지원(`enableDnsSupport=true`)과 DNS 호스트명(`enableDnsHostnames=true`)이 모두 활성화되어 있어야 동작한다. 두 설정 중 하나라도 비활성화되면 Private Hosted Zone이 VPC에 연결되지 않아 표준 도메인이 공인 IP로 해석된다. Security Group(B)은 패킷 필터이지 DNS 해석에 영향을 미치지 않는다. S3 Gateway Endpoint(D)는 Secrets Manager DNS와 무관하다. /etc/hosts(C)는 가능성은 있지만 문제에서 언급된 조건이 아니며 흔한 원인이 아니다.
 
 ---
 
 **문제 6.** 멀티 계정 환경에서 공유 서비스 계정의 결제 서비스(NLB 기반)를 다른 50개 워크로드 계정의 VPC에서 사설로 사용해야 한다. 가장 적합한 구성은?
 
-A) 공유 계정 VPC를 모든 워크로드 계정 VPC와 Peering 연결
-B) TGW를 RAM으로 공유하고 공유 계정 VPC를 TGW에 연결
-C) 공유 계정에 Endpoint Service 생성 + Organizations를 허용 Principal로 추가 + 워크로드 계정에서 Interface Endpoint 생성
+A) 공유 계정에 Endpoint Service 생성 + Organizations를 허용 Principal로 추가 + 워크로드 계정에서 Interface Endpoint 생성
+B) 공유 계정 VPC를 모든 워크로드 계정 VPC와 Peering 연결
+C) TGW를 RAM으로 공유하고 공유 계정 VPC를 TGW에 연결
 D) 공유 계정의 NLB를 인터넷 facing으로 변경
 
-**정답: C**
-해설: PrivateLink Endpoint Service에서 `add-allowed-principals`에 Organizations ARN을 추가하면 조직 내 모든 계정이 Interface Endpoint를 생성할 수 있다. 새 계정이 추가되어도 Endpoint Service 구성 변경 없이 바로 Interface Endpoint를 생성하면 된다. Peering(A)은 50개 계정이면 최소 50개 Peering이 필요하고 CIDR 충돌 위험이 있다. TGW(B)는 네트워크 레벨 접근이라 결제 서비스 외 다른 리소스에도 잠재적으로 접근 가능하고 운영 복잡성이 높다. 인터넷 facing NLB(D)는 보안 요구사항 위반이다.
+**정답: A**
+해설: PrivateLink Endpoint Service에서 `add-allowed-principals`에 Organizations ARN을 추가하면 조직 내 모든 계정이 Interface Endpoint를 생성할 수 있다. 새 계정이 추가되어도 Endpoint Service 구성 변경 없이 바로 Interface Endpoint를 생성하면 된다. Peering(B)은 50개 계정이면 최소 50개 Peering이 필요하고 CIDR 충돌 위험이 있다. TGW(C)는 네트워크 레벨 접근이라 결제 서비스 외 다른 리소스에도 잠재적으로 접근 가능하고 운영 복잡성이 높다. 인터넷 facing NLB(D)는 보안 요구사항 위반이다.
 
 ---
 

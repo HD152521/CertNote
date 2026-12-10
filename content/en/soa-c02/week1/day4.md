@@ -190,12 +190,12 @@ Tomorrow we wrap up Week 1 with 10 scenario questions. A consolidated review of 
 
 **Question 1.** Why shouldn't you put workloads in the Management Account?
 
-A) The management account costs more
-B) SCPs don't apply to the management account, so there are no security guardrails
-C) The management account is read-only
-D) The management account can only use a single region
+A) SCPs don't apply to the management account, so there are no security guardrails
+B) The management account can only use a single region
+C) The management account costs more
+D) The management account is read-only
 
-**Answer: B**
+**Answer: A**
 Explanation: The management account is not affected by SCPs (it can't restrict itself). So if you put workloads there, the organization's security guardrails don't apply — dangerous. AWS recommends keeping only organization management, billing, and Identity Center in the management account, with workloads in member accounts. The Korean SaaS company incident illustrates this.
 
 ---
@@ -214,24 +214,24 @@ Explanation: Created once, an Organization Trail is automatically enabled in all
 
 **Question 3.** A company runs a VPC and NAT Gateway in each of 50 accounts and costs have exploded. To reduce the operational burden?
 
-A) Merge all accounts' VPCs into one
-B) Create the VPC in a single network account and share subnets via RAM
-C) Consolidate with Direct Connect
-D) Tie the VPCs together with Transit Gateway while keeping each NAT GW
+A) Create the VPC in a single network account and share subnets via RAM
+B) Merge all accounts' VPCs into one
+C) Tie the VPCs together with Transit Gateway while keeping each NAT GW
+D) Consolidate with Direct Connect
 
-**Answer: B**
+**Answer: A**
 Explanation: Share VPC subnets with other accounts via RAM (Resource Access Manager). Each account launches its own EC2/RDS in the shared subnets, but VPC and NAT GW costs stay in the single network account. Operations are centralized too. However, a network account failure has a larger blast radius, so consider an active-active configuration.
 
 ---
 
 **Question 4.** You create 5 new accounts every week and want standard SCPs, CloudTrail, and IAM roles applied automatically. What do you use?
 
-A) Manual CloudFormation deployment every time
-B) Control Tower + Account Factory
-C) Detect new accounts with Lambda and apply automatically
-D) Deploy as a Service Catalog product
+A) Detect new accounts with Lambda and apply automatically
+B) Deploy as a Service Catalog product
+C) Manual CloudFormation deployment every time
+D) Control Tower + Account Factory
 
-**Answer: B**
+**Answer: D**
 Explanation: Control Tower's Account Factory automatically applies standard OU placement + default SCPs + Trail/Config + Identity Center permissions when creating a new account. Standardized accounts in 5-10 minutes. GitOps-style automation is also possible with AFT (Account Factory for Terraform). On the exam, "new account standardization" is almost always Control Tower.
 
 ---
@@ -250,10 +250,10 @@ Explanation: SCPs don't apply to the management account, and they also don't app
 
 **Question 6.** A security operator wants to view and manage GuardDuty findings from 100 accounts in one place. The standard pattern is?
 
-A) Log into each account's console one by one
-B) Designate a Security Account as GuardDuty's Delegated Administrator
-C) Collect each account's findings with Lambda
-D) Send them to SNS via EventBridge
+A) Collect each account's findings with Lambda
+B) Send them to SNS via EventBridge
+C) Log into each account's console one by one
+D) Designate a Security Account as GuardDuty's Delegated Administrator
 
-**Answer: B**
+**Answer: D**
 Explanation: The Delegated Administrator pattern is the standard centralization method for security services like GuardDuty, Security Hub, Inspector, and Macie. It offloads the management account while one security account manages the entire organization. All security services have supported this pattern since 2020.

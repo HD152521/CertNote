@@ -201,8 +201,8 @@ Well-Architected는 시스템을, CAF는 조직을 대상으로 한다. 주어�
 
 **문제 1.** Well-Architected Framework의 6대 기둥에 해당하지 않는 것은?
 
-A) 안정성(Reliability)  
-B) 보안(Security)  
+A) 보안(Security)  
+B) 안정성(Reliability)  
 C) 규정 준수(Compliance)  
 D) 비용 최적화(Cost Optimization)  
 
@@ -213,48 +213,48 @@ D) 비용 최적화(Cost Optimization)
 
 **문제 2.** "한 가용 영역(AZ)에 장애가 나도 서비스가 계속 동작해야 한다"는 요구는 주로 어떤 기둥과 관련되는가?
 
-A) 비용 최적화(Cost Optimization)  
-B) 안정성(Reliability)  
+A) 안정성(Reliability)  
+B) 운영 우수성(Operational Excellence)  
 C) 지속 가능성(Sustainability)  
-D) 운영 우수성(Operational Excellence)  
+D) 비용 최적화(Cost Optimization)  
 
-**정답: B**  
+**정답: A**  
 해설: 장애가 나도 서비스가 멈추지 않고 복구되는 능력은 안정성(Reliability) 기둥의 핵심이다. 비용 최적화는 지출 절감, 지속 가능성은 환경 영향, 운영 우수성은 운영·자동화에 관한 것이다.
 
 ---
 
 **문제 3.** "사용하지 않는 야간 시간에는 자원을 꺼서 지출을 줄인다"는 접근은 어떤 기둥에 해당하는가?
 
-A) 보안(Security)  
-B) 성능 효율성(Performance Efficiency)  
-C) 비용 최적화(Cost Optimization)  
+A) 성능 효율성(Performance Efficiency)  
+B) 비용 최적화(Cost Optimization)  
+C) 보안(Security)  
 D) 안정성(Reliability)  
 
-**정답: C**  
+**정답: B**  
 해설: 안 쓰는 자원을 꺼서 불필요한 지출을 없애는 것은 비용 최적화(Cost Optimization)의 대표적 활동이다. 보안은 데이터·시스템 보호, 성능 효율성은 자원의 효율적 활용, 안정성은 장애 복구에 관한 것이다.
 
 ---
 
 **문제 4.** 2021년에 Well-Architected Framework에 새로 추가되어 6번째가 된 기둥은?
 
-A) 지속 가능성(Sustainability)  
-B) 보안(Security)  
-C) 안정성(Reliability)  
-D) 운영 우수성(Operational Excellence)  
+A) 안정성(Reliability)  
+B) 운영 우수성(Operational Excellence)  
+C) 보안(Security)  
+D) 지속 가능성(Sustainability)  
 
-**정답: A**  
+**정답: D**  
 해설: 지속 가능성(Sustainability)은 2021년에 추가되어 6번째 기둥이 되었으며, 클라우드 사용의 환경 영향을 줄이는 데 초점을 둔다. 나머지 보기들은 그 이전부터 있던 기둥이다.
 
 ---
 
 **문제 5.** 기업이 클라우드를 채택할 때 얻는 가치로 보기 어려운 것은?
 
-A) 아이디어를 빠르게 실험하고 출시하는 민첩성  
-B) 사용량에 따라 자원을 늘리고 줄이는 탄력성  
-C) 데이터센터를 직접 짓고 운영해야 하는 부담 증가  
-D) 클릭 몇 번으로 전 세계에 서비스하는 글로벌 도달  
+A) 데이터센터를 직접 짓고 운영해야 하는 부담 증가  
+B) 클릭 몇 번으로 전 세계에 서비스하는 글로벌 도달  
+C) 사용량에 따라 자원을 늘리고 줄이는 탄력성  
+D) 아이디어를 빠르게 실험하고 출시하는 민첩성  
 
-**정답: C**  
+**정답: A**  
 해설: 클라우드 채택의 가치는 민첩성, 탄력성, 글로벌 도달, 그리고 데이터센터 운영 부담을 더는 것이다. 데이터센터를 직접 짓고 운영하는 부담이 늘어나는 것은 클라우드의 가치가 아니라 오히려 클라우드가 없애 주는 부담이다.
 
 ---

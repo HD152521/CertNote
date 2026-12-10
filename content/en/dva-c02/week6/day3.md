@@ -14,6 +14,8 @@ Transactional RCU    = ceil(item size / 4KB) × 2
 
 **ceil** is the round-up function. If the item is 4.1KB, ceil(4.1/4) = ceil(1.025) = 2.
 
+![The same 6KB item rounds up to 2 RCU in 4KB units and 6 WCU in 1KB units](/diagrams/en/dva-c02-w6-rcu-wcu-units.svg)
+
 RCU calculation examples:
 
 ```
@@ -402,12 +404,12 @@ Most DynamoDB costs and failures are born in **the gap between "the capacity I c
 
 **Question 1.** In DynamoDB, a 7KB item is read 30 times per second with strong consistency. What provisioned RCU is needed?
 
-A) 30 RCU
-B) 60 RCU
-C) 90 RCU
-D) 120 RCU
+A) 60 RCU
+B) 120 RCU
+C) 30 RCU
+D) 90 RCU
 
-**Answer: B**
+**Answer: A**
 Explanation: Strongly consistent RCU = ceil(item size / 4KB) × 1 × requests per second. ceil(7/4) = ceil(1.75) = 2. 2 × 1 × 30 = 60 RCU. With eventual consistency it would have been 30 RCU (half). With transactional reads it would have been 120 RCU (double). If the item had been 8KB, ceil(8/4)=2 is the same, but at 9KB, ceil(9/4)=3, giving 90 RCU.
 
 ---
@@ -415,59 +417,59 @@ Explanation: Strongly consistent RCU = ceil(item size / 4KB) × 1 × requests pe
 **Question 2.** In DynamoDB, a 3.5KB item is written with transactional writes 20 times per second. What WCU is needed?
 
 A) 20 WCU
-B) 80 WCU
-C) 140 WCU
-D) 160 WCU
+B) 140 WCU
+C) 160 WCU
+D) 80 WCU
 
-**Answer: D**
-Explanation: A transactional write consumes twice the WCUs of a standard write. Required WCU = ceil(item size / 1KB) × 2 × requests per second = ceil(3.5) × 2 × 20 = 4 × 2 × 20 = 160 WCU. With standard writes it would be 4 × 1 × 20 = 80 WCU, so 80 WCU (option B) is the trap of missing the 2× transactional cost, and 140 WCU (option C) cannot be produced by any calculation.
+**Answer: C**
+Explanation: A transactional write consumes twice the WCUs of a standard write. Required WCU = ceil(item size / 1KB) × 2 × requests per second = ceil(3.5) × 2 × 20 = 4 × 2 × 20 = 160 WCU. With standard writes it would be 4 × 1 × 20 = 80 WCU, so 80 WCU (option D) is the trap of missing the 2× transactional cost, and 140 WCU (option B) cannot be produced by any calculation.
 
 ---
 
 **Question 3.** When using DAX, how is a strongly consistent read request handled?
 
 A) It is returned immediately from the DAX cache
-B) DAX queries DynamoDB directly and returns the latest data
-C) An error occurs (DAX does not support strong consistency)
-D) It is automatically converted to eventual consistency and returned from the cache
+B) An error occurs (DAX does not support strong consistency)
+C) It is automatically converted to eventual consistency and returned from the cache
+D) DAX queries DynamoDB directly and returns the latest data
 
-**Answer: B**
+**Answer: D**
 Explanation: DAX does not serve strongly consistent read requests from the cache. A read set with `ConsistentRead: true` passes through DAX and is queried directly against DynamoDB. This is because the cache can't guarantee the latest data — if you read before a recent write is reflected in the cache, it could return stale data. The downside is that when strong consistency is needed, you don't get DAX's performance benefit.
 
 ---
 
 **Question 4.** When integrating DynamoDB Streams with Lambda, how is ordering guaranteed?
 
-A) The order of all events is guaranteed at the whole-table level
-B) Event order is guaranteed per partition key
+A) Event order is guaranteed per partition key
+B) The order of all events is guaranteed at the whole-table level
 C) There is no ordering guarantee at all
 D) The order Lambda processes in is unrelated to the DynamoDB event order
 
-**Answer: B**
+**Answer: A**
 Explanation: DynamoDB Streams guarantees event order per partition key. Changes to the same partition key (the same item) are recorded in the Stream shard in the order they occurred, and Lambda processes them in that order. But the order between events for different partition keys is not guaranteed. There is no global ordering guarantee at the whole-table level. This is why, in data processing through Streams, state must be managed per partition key.
 
 ---
 
 **Question 5.** You need to retain and analyze DynamoDB change history for 2 years. What is the most suitable architecture?
 
-A) DynamoDB Streams + Lambda storing directly to S3
-B) DynamoDB Kinesis Data Streams integration → Kinesis Firehose → S3
-C) Retain 35 days of backups with DynamoDB PITR
-D) Create a DynamoDB On-Demand Backup manually every day
+A) Create a DynamoDB On-Demand Backup manually every day
+B) Retain 35 days of backups with DynamoDB PITR
+C) DynamoDB Streams + Lambda storing directly to S3
+D) DynamoDB Kinesis Data Streams integration → Kinesis Firehose → S3
 
-**Answer: B**
+**Answer: D**
 Explanation: DynamoDB Streams retains only 24 hours, so it is unsuitable for 2-year retention. Kinesis Data Streams can retain up to 365 days, but that isn't enough for 2 years. However, if you store permanently to S3 through Kinesis Firehose, retention of 2 years or more is possible. Connect the DynamoDB table directly to Kinesis Data Streams, and Kinesis Firehose stores to S3 in batches. PITR has a 35-day limit, and On-Demand Backup is not suitable for analysis.
 
 ---
 
 **Question 6.** Right after switching a DynamoDB table to on-demand mode, traffic suddenly increases 20x. What happens?
 
-A) On-demand scales infinitely, so it is handled without any problem
-B) Throttling occurs — on-demand can respond immediately only up to 2x the previous peak
-C) It automatically switches to provisioned mode
-D) It is handled without errors but billed 20x the cost
+A) Throttling occurs — on-demand can respond immediately only up to 2x the previous peak
+B) On-demand scales infinitely, so it is handled without any problem
+C) It is handled without errors but billed 20x the cost
+D) It automatically switches to provisioned mode
 
-**Answer: B**
+**Answer: A**
 Explanation: On-demand mode is not "infinite scaling." It responds immediately only up to 2x the traffic peak previously handled. If the table is new or had low traffic for a long time, it starts from the minimum, so throttling occurs in a sudden traffic surge. To prevent this, either ① handle enough traffic in provisioned mode and then switch to on-demand, or ② scale gradually with Auto Scaling in provisioned mode.
 
 ---

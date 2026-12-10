@@ -388,47 +388,47 @@ So the correct options in this area share a common tendency: **references instea
 **Question 1.** To safely encrypt 100MB file with KMS?
 
 A) Call kms:Encrypt API directly  
-B) Envelope Encryption (GenerateDataKey)  
-C) Use S3 SSE-S3  
-D) Not possible  
+B) Use S3 SSE-S3  
+C) Not possible  
+D) Envelope Encryption (GenerateDataKey)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: KMS direct encryption has 4KB limit, so 100MB file requires Envelope Encryption.
 
 ---
 
 **Question 2.** To analyze where latency occurs in Lambda execution path?
 
-A) CloudWatch Metrics  
-B) CloudTrail  
-C) X-Ray  
-D) VPC Flow Logs  
+A) X-Ray  
+B) VPC Flow Logs  
+C) CloudTrail  
+D) CloudWatch Metrics  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: X-Ray distributed tracing records execution time of each service as segments to identify bottlenecks.
 
 ---
 
 **Question 3.** To gradually transition to new Lambda version with auto-rollback on error?
 
-A) CodeDeploy AllAtOnce  
-B) CodeDeploy Canary or Linear  
-C) CloudFormation update  
-D) Manual deployment  
+A) CodeDeploy Canary or Linear  
+B) CodeDeploy AllAtOnce  
+C) Manual deployment  
+D) CloudFormation update  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: CodeDeploy Canary/Linear gradually shifts traffic and auto-rollbacks on error detection.
 
 ---
 
 **Question 4.** Architecture to instantly detect root login?
 
-A) CloudWatch alarm  
-B) CloudTrail + EventBridge + SNS  
+A) Config rule  
+B) CloudWatch alarm  
 C) GuardDuty  
-D) Config rule  
+D) CloudTrail + EventBridge + SNS  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Detect root login from CloudTrail, send instant notification via EventBridge→SNS.
 
 ---
@@ -436,47 +436,47 @@ Explanation: Detect root login from CloudTrail, send instant notification via Ev
 **Question 5.** To use SSM Parameter Store SecureString in code?
 
 A) Auto inject as environment variable without API  
-B) ssm:GetParameter API with --with-decryption option  
-C) Call KMS decrypt API directly  
-D) Use Secrets Manager API  
+B) Call KMS decrypt API directly  
+C) Use Secrets Manager API  
+D) ssm:GetParameter API with --with-decryption option  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: GetParameter API with `--with-decryption` returns KMS-decrypted value.
 
 ---
 
 **Question 6.** Safe way to use DB password in buildspec.yml?
 
-A) Plain text in buildspec.yml  
+A) Reference Secrets Manager ARN in secrets-manager section  
 B) Environment variable as plain text  
-C) Reference Secrets Manager ARN in secrets-manager section  
-D) Save to S3 file then download  
+C) Save to S3 file then download  
+D) Plain text in buildspec.yml  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: buildspec.yml `env.secrets-manager` section references Secrets Manager ARN for safe injection.
 
 ---
 
 **Question 7.** To set different DB URL per environment in Elastic Beanstalk?
 
-A) Modify buildspec.yml  
-B) Set environment variables in .ebextensions with option_settings  
-C) Store config file in S3  
-D) Hardcode in app  
+A) Set environment variables in .ebextensions with option_settings  
+B) Store config file in S3  
+C) Hardcode in app  
+D) Modify buildspec.yml  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: `.ebextensions/*.config` `option_settings` allows different environment variables per environment.
 
 ---
 
 **Question 8.** To filter traces by orderId in X-Ray?
 
-A) Store orderId in Metadata  
-B) Store orderId in Annotation  
+A) Use CloudWatch dashboard  
+B) Store orderId in Metadata  
 C) Print orderId in logs  
-D) Use CloudWatch dashboard  
+D) Store orderId in Annotation  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: X-Ray Annotations are indexed for filtering. Metadata is not indexed and cannot filter.
 
 ---

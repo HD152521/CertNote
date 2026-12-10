@@ -515,6 +515,8 @@ Here we separate precisely what integrity validation guarantees from what it doe
 
 ## CloudTrail Lake: Audit Logs as a Queryable Data Lake
 
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
+
 A traditional trail drops logs into S3 as JSON. To investigate, you have to create an Athena table or parse them directly. **CloudTrail Lake** stores events in an *immutable* data store and lets you **query directly with SQL**. The retention period is up to 10 years (extendable retention).
 
 ```sql
@@ -629,24 +631,24 @@ CloudTrail is the primary evidence of auditing, but **what is not turned on is n
 
 **Question 1.** You are trying to trace who downloaded a specific object from an S3 bucket, but the `GetObject` call does not appear in the default multi-Region trail. Which cause and resolution is correct?
 
-A) `GetObject` is a global service event, so a us-east-1 trail is needed  
-B) `GetObject` is a data event, so it is not recorded by default, and you must add an S3 data event selector to the trail  
-C) Log file integrity validation must be turned on for data events to be recorded  
-D) Insights events must be enabled  
+A) Insights events must be enabled  
+B) Log file integrity validation must be turned on for data events to be recorded  
+C) `GetObject` is a global service event, so a us-east-1 trail is needed  
+D) `GetObject` is a data event, so it is not recorded by default, and you must add an S3 data event selector to the trail  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: S3 object-level operations (`GetObject`/`PutObject`, etc.) are data events, which are data plane operations and are off by default. You must explicitly add an S3 data event selector (or advanced event selector) to the trail for them to be recorded. `GetObject` is not a global service event, integrity validation is for tamper detection and does not expand what is recorded, and Insights detects anomalies in call *rates*, which is unrelated to tracking individual downloads.
 
 ---
 
 **Question 2.** In a 200-account organization, you must guarantee centralized auditing that no member account administrator can turn off or change. What is the most appropriate design?
 
-A) Create an individual trail in each member account and check it regularly  
-B) Create a multi-Region organization trail in the management account and aggregate the logs into an S3 bucket in a dedicated logging account  
-C) Export Event history every 90 days and store it  
-D) Manually collect each account's CloudWatch Logs  
+A) Create a multi-Region organization trail in the management account and aggregate the logs into an S3 bucket in a dedicated logging account  
+B) Manually collect each account's CloudWatch Logs  
+C) Create an individual trail in each member account and check it regularly  
+D) Export Event history every 90 days and store it  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: An organization trail is created in the management account (or a delegated administrator) and automatically applies to all member accounts, and member account administrators cannot turn it off or delete it. New accounts are included automatically. If logs are sent to a separate logging account, a member account cannot tamper with the logs even if it obtains permissions. Individual trails lack consistency and enforceability, Event history covers 90 days and cannot be exported, and manual aggregation is vulnerable to omission and tampering.
 
 ---
@@ -654,11 +656,11 @@ Explanation: An organization trail is created in the management account (or a de
 **Question 3.** A compliance auditor requires cryptographic proof that CloudTrail log files from the past 3 months have not been tampered with. Which feature directly provides this?
 
 A) S3 bucket versioning  
-B) CloudTrail log file integrity validation (SHA-256 hash + RSA-signed digest chain)  
-C) Insights events  
-D) KMS envelope encryption  
+B) KMS envelope encryption  
+C) CloudTrail log file integrity validation (SHA-256 hash + RSA-signed digest chain)  
+D) Insights events  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Log file integrity validation computes the SHA-256 hash of each log file, records it in an hourly digest file signed with RSA, and links each digest to the previous digest in a hash chain. Therefore any tampering with a log or digest is detected at the validation step. Versioning only keeps overwrite history and provides no cryptographic proof, Insights is anomaly detection, and KMS encryption is a confidentiality control that differs from integrity *proof*.
 
 ---
@@ -666,23 +668,23 @@ Explanation: Log file integrity validation computes the SHA-256 hash of each log
 **Question 4.** A security analyst wants to immediately investigate the past 2 years of CloudTrail events with SQL, without a separate ETL or Athena table setup. What is most suitable?
 
 A) Filter in the Event history console  
-B) Run SQL queries in a CloudTrail Lake event data store  
-C) Manually parse the JSON stored in S3 every time  
+B) Manually parse the JSON stored in S3 every time  
+C) Run SQL queries in a CloudTrail Lake event data store  
 D) The Insights dashboard  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: CloudTrail Lake stores events in an immutable data store and lets you query them directly with SQL, supporting retention of up to 10 years. No ETL or Athena table/partition management is needed. Event history covers 90 days and cannot be exported, manual JSON parsing is inefficient, and Insights is a dashboard for call-rate anomaly detection that does not offer ad hoc SQL investigation.
 
 ---
 
 **Question 5.** The incident response team requests: "Immediately detect and alert on an attacker turning off CloudTrail after intrusion (`StopLogging`)." What is the most appropriate configuration?
 
-A) Turn on only log file integrity validation for the trail  
-B) Match CloudTrail management events with an EventBridge rule (`eventName in [StopLogging, DeleteTrail, UpdateTrail]`) and trigger real-time response through SNS/Lambda  
-C) Add a data event selector  
-D) Turn on Insights events and review weekly  
+A) Add a data event selector  
+B) Turn on Insights events and review weekly  
+C) Match CloudTrail management events with an EventBridge rule (`eventName in [StopLogging, DeleteTrail, UpdateTrail]`) and trigger real-time response through SNS/Lambda  
+D) Turn on only log file integrity validation for the trail  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: `StopLogging`/`DeleteTrail`/`UpdateTrail` are recorded as management events, and you can match these events in real time with an EventBridge rule to trigger an SNS alert or an automatic Lambda response. Integrity validation is after-the-fact proof of tampering rather than a real-time alert, data event selectors are for data plane operations, and Insights is rate-based anomaly detection that is lacking in immediacy and precision. Making it impossible to turn off from member accounts with an organization trail is also a complementary measure.
 
 ---

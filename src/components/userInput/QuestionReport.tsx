@@ -92,7 +92,7 @@ export function QuestionReport({ questionId, lang = 'ko' }: { questionId: string
       {error && <p className="text-xs text-danger">{error}</p>}
       <div className="flex gap-2">
         <button type="button" onClick={send} disabled={!reason || needsMessage || phase === 'sending'}
-          className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90 disabled:opacity-40">
+          className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg transition hover:opacity-90 disabled:opacity-40">
           {t.submit}
         </button>
         <button type="button" onClick={() => setPhase('closed')} className="px-2 text-xs text-fg-muted hover:text-fg">

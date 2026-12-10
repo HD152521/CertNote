@@ -345,12 +345,12 @@ Explanation: An L7 HTTP flood exhausts application resources even with a small t
 
 **Question 3.** We want to be reimbursed for charges caused by Auto Scaling and data transfer spikes during a DDoS attack. Which feature is this?
 
-A) Cost Protection of Shield Advanced (DDoS cost protection)  
+A) Reserved Instances  
 B) AWS Budgets alerts  
 C) Savings Plans  
-D) Reserved Instances  
+D) Cost Protection of Shield Advanced (DDoS cost protection)  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Shield Advanced provides service credits (Cost Protection) for charges incurred when protected, registered resources scale out and data transfer spikes due to a verified DDoS attack. Budgets is only an alert and not a refund, and Savings Plans and Reserved Instances are commitments that discount regular usage charges and have nothing to do with reimbursing attack costs.
 
 ---
@@ -369,12 +369,12 @@ Explanation: The root cause of the edge bypass is that the origin is directly ac
 
 **Question 5.** In Shield Advanced, we want to reduce false positives where a legitimate traffic surge (for example, a marketing campaign) is mistaken for an attack and over-mitigated. What is the most effective setting?
 
-A) Raise all alarm thresholds to the maximum  
-B) Integrate Route 53 health checks with the protected resources to enable health-based detection  
-C) Disable WAF  
+A) Integrate Route 53 health checks with the protected resources to enable health-based detection  
+B) Disable WAF  
+C) Raise all alarm thresholds to the maximum  
 D) Turn off CloudFront  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Shield Advanced health-based detection also judges application health with Route 53 health checks. Even if traffic grows, if the service is healthy it is not concluded to be an attack, which suppresses over-mitigation of legitimate traffic surges. Blindly raising thresholds misses real attacks, and disabling WAF or CloudFront is the wrong direction that weakens defense.
 
 ---

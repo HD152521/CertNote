@@ -179,10 +179,10 @@ def handler(event, context):
 
 **문제 1.** Lambda에서 초당 100개 요청을 처리하고 평균 실행 시간이 2초라면 필요한 동시성은?
 
-A) 50  
-B) 100  
+A) 100  
+B) 300  
 C) 200  
-D) 300  
+D) 50  
 
 **정답: C**
 
@@ -193,11 +193,11 @@ D) 300
 **문제 2.** DynamoDB에서 7KB 항목을 트랜잭션으로 쓸 때 소비 WCU는?
 
 A) 7 WCU  
-B) 14 WCU  
-C) 4 WCU  
+B) 4 WCU  
+C) 14 WCU  
 D) 2 WCU  
 
-**정답: B**
+**정답: C**
 
 해설: ceil(7/1) × 2 = 7 × 2 = 14 WCU (트랜잭션은 2배)
 
@@ -205,12 +205,12 @@ D) 2 WCU
 
 **문제 3.** S3에서 SSE-KMS를 사용할 때 발생할 수 있는 문제는?
 
-A) 데이터 손실 위험  
-B) KMS API 호출 한도 초과 (스로틀링)  
-C) 암호화 성능 저하  
-D) 버킷 크기 제한  
+A) 암호화 성능 저하  
+B) 버킷 크기 제한  
+C) 데이터 손실 위험  
+D) KMS API 호출 한도 초과 (스로틀링)  
 
-**정답: B**
+**정답: D**
 
 해설: 대용량 트래픽에서 SSE-KMS는 모든 객체 접근 시 KMS API를 호출하므로 KMS 호출 한도에 도달할 수 있다.
 
@@ -218,12 +218,12 @@ D) 버킷 크기 제한
 
 **문제 4.** API Gateway에서 Lambda로 요청을 전달할 때 원래 HTTP 요청의 헤더, 쿼리 파라미터, 바디를 모두 전달받으려면?
 
-A) AWS 통합 타입  
+A) AWS_PROXY (Lambda Proxy) 통합  
 B) HTTP 통합 타입  
-C) AWS_PROXY (Lambda Proxy) 통합  
+C) AWS 통합 타입  
 D) MOCK 통합  
 
-**정답: C**
+**정답: A**
 
 해설: Lambda Proxy는 원래 HTTP 요청의 모든 정보(메서드, 헤더, 쿼리, 바디)를 Lambda event 객체로 전달한다.
 
@@ -231,12 +231,12 @@ D) MOCK 통합
 
 **문제 5.** 다음 중 Kinesis Data Streams와 SQS의 공통점은?
 
-A) 여러 Consumer가 동시에 읽을 수 있음  
-B) 순서 보장  
-C) 메시지 보존 기간이 있음  
-D) 처리량 무제한  
+A) 순서 보장  
+B) 여러 Consumer가 동시에 읽을 수 있음  
+C) 처리량 무제한  
+D) 메시지 보존 기간이 있음  
 
-**정답: C**
+**정답: D**
 
 해설: 두 서비스 모두 메시지/레코드 보존 기간이 있다 (SQS 최대 14일, Kinesis 최대 365일).
 
@@ -245,11 +245,11 @@ D) 처리량 무제한
 **문제 6.** CodeDeploy에서 배포 후 ValidateService 단계가 실패하면?
 
 A) 배포 성공 처리  
-B) 자동 롤백  
-C) 수동 롤백 필요  
+B) 수동 롤백 필요  
+C) 자동 롤백  
 D) 알람 발생  
 
-**정답: B**
+**정답: C**
 
 해설: ValidateService 단계 실패 시 CodeDeploy는 자동으로 이전 버전으로 롤백한다.
 
@@ -257,12 +257,12 @@ D) 알람 발생
 
 **문제 7.** CloudWatch Logs에서 특정 로그 패턴의 수를 지표로 변환하여 알람을 설정하려면?
 
-A) CloudWatch Insights  
-B) Metric Filter  
-C) CloudTrail  
+A) Metric Filter  
+B) CloudTrail  
+C) CloudWatch Insights  
 D) EventBridge  
 
-**정답: B**
+**정답: A**
 
 해설: Metric Filter를 사용하면 로그 패턴을 CloudWatch 지표로 변환하고 알람을 설정할 수 있다.
 
@@ -270,8 +270,8 @@ D) EventBridge
 
 **문제 8.** SQS에서 메시지를 처리하는 데 10분이 걸릴 때 Visibility Timeout의 적절한 값은?
 
-A) 30초 (기본값)  
-B) 5분  
+A) 5분  
+B) 30초 (기본값)  
 C) 15분 (처리 시간보다 길게)  
 D) 12시간  
 
@@ -283,12 +283,12 @@ D) 12시간
 
 **문제 9.** Cognito에서 Facebook으로 소셜 로그인을 구현할 때 사용하는 기능은?
 
-A) Identity Pool 단독  
-B) User Pool (소셜 제공자 통합)  
-C) SAML 연동  
-D) OpenID Connect  
+A) User Pool (소셜 제공자 통합)  
+B) OpenID Connect  
+C) Identity Pool 단독  
+D) SAML 연동  
 
-**정답: B**
+**정답: A**
 
 해설: Cognito User Pool은 Facebook, Google, Apple 등 소셜 로그인을 직접 통합할 수 있다.
 
@@ -297,11 +297,11 @@ D) OpenID Connect
 **문제 10.** Aurora Global Database를 사용할 때 재해 복구(DR) 목표는?
 
 A) RPO < 5분, RTO < 1시간  
-B) RPO 수 초, RTO 수 분  
-C) RPO < 1시간, RTO < 4시간  
-D) RPO = 0, RTO = 0  
+B) RPO < 1시간, RTO < 4시간  
+C) RPO = 0, RTO = 0  
+D) RPO 수 초, RTO 수 분  
 
-**정답: B**
+**정답: D**
 
 해설: Aurora 글로벌 데이터베이스는 일반적으로 1초 미만의 복제 지연과 수 초 수준의 RPO, 수 분 단위의 Failover 시간(RTO)을 제공한다.
 
@@ -309,12 +309,12 @@ D) RPO = 0, RTO = 0
 
 **문제 11.** Lambda 함수가 VPC 내 RDS에 접근하기 위한 필수 조건은?
 
-A) Lambda를 퍼블릭 서브넷에 배치  
-B) Lambda를 VPC에 구성, RDS와 같은 VPC 또는 피어링된 VPC  
-C) NAT 게이트웨이 필수  
-D) VPN 연결 필요  
+A) NAT 게이트웨이 필수  
+B) VPN 연결 필요  
+C) Lambda를 퍼블릭 서브넷에 배치  
+D) Lambda를 VPC에 구성, RDS와 같은 VPC 또는 피어링된 VPC  
 
-**정답: B**
+**정답: D**
 
 해설: Lambda를 VPC에 구성하고 RDS와 통신할 수 있는 보안 그룹과 서브넷을 설정해야 한다.
 
@@ -322,12 +322,12 @@ D) VPN 연결 필요
 
 **문제 12.** 클라이언트가 서버 통하지 않고 S3에 직접 파일을 업로드하려면?
 
-A) S3 Transfer Acceleration  
-B) 멀티파트 업로드  
-C) PUT 프리사인 URL  
-D) S3 게이트웨이 엔드포인트  
+A) 멀티파트 업로드  
+B) S3 게이트웨이 엔드포인트  
+C) S3 Transfer Acceleration  
+D) PUT 프리사인 URL  
 
-**정답: C**
+**정답: D**
 
 해설: PUT 프리사인 URL을 Lambda에서 생성하여 클라이언트에 전달하면, 클라이언트가 서버 없이 S3에 직접 업로드할 수 있다.
 
@@ -335,12 +335,12 @@ D) S3 게이트웨이 엔드포인트
 
 **문제 13.** DynamoDB에서 핫 파티션을 방지하기 위한 파티션 키 선택 기준은?
 
-A) 날짜/시간  
-B) 상태 코드  
-C) 높은 카디널리티 (UserId, UUID 등)  
-D) 국가 코드  
+A) 국가 코드  
+B) 날짜/시간  
+C) 상태 코드  
+D) 높은 카디널리티 (UserId, UUID 등)  
 
-**정답: C**
+**정답: D**
 
 해설: 파티션 키는 높은 카디널리티를 가져야 데이터와 트래픽이 고르게 분산되어 핫 파티션을 방지한다.
 
@@ -348,12 +348,12 @@ D) 국가 코드
 
 **문제 14.** CloudFormation 스택 삭제 시 S3 버킷이 삭제되지 않으려면?
 
-A) 버킷 이름에 특수 문자 포함  
-B) DeletionPolicy: Retain 설정  
-C) S3 버전 관리 활성화  
-D) 버킷 정책으로 삭제 거부  
+A) S3 버전 관리 활성화  
+B) 버킷 이름에 특수 문자 포함  
+C) 버킷 정책으로 삭제 거부  
+D) DeletionPolicy: Retain 설정  
 
-**정답: B**
+**정답: D**
 
 해설: `DeletionPolicy: Retain`을 리소스에 설정하면 스택 삭제 시 해당 리소스는 삭제되지 않고 유지된다.
 
@@ -361,12 +361,12 @@ D) 버킷 정책으로 삭제 거부
 
 **문제 15.** Step Functions에서 여러 Lambda를 병렬로 실행한 후 모두 완료되면 다음 단계로 진행하려면?
 
-A) Choice 상태  
+A) Parallel 상태  
 B) Wait 상태  
-C) Parallel 상태  
-D) Map 상태  
+C) Map 상태  
+D) Choice 상태  
 
-**정답: C**
+**정답: A**
 
 해설: Parallel 상태는 여러 브랜치를 동시에 실행하고 모든 브랜치가 완료된 후 다음 상태로 이동한다.
 
@@ -375,9 +375,9 @@ D) Map 상태
 **문제 16.** X-Ray 샘플링에서 모든 요청을 추적하는 설정은?
 
 A) rate: 1.0, fixed_target: 0  
-B) rate: 0.05, fixed_target: 1  
+B) X-Ray에서 불가능  
 C) SamplingRate: 100%  
-D) X-Ray에서 불가능  
+D) rate: 0.05, fixed_target: 1  
 
 **정답: A**
 
@@ -388,11 +388,11 @@ D) X-Ray에서 불가능
 **문제 17.** API Gateway에서 Lambda 함수가 응답할 때 반드시 반환해야 하는 형식은 (Lambda Proxy 통합 시)?
 
 A) 응답 바디만 반환  
-B) {"statusCode": ..., "headers": ..., "body": ...}  
-C) HTTP 응답 객체 직접 반환  
-D) JSON 바디만 반환  
+B) HTTP 응답 객체 직접 반환  
+C) JSON 바디만 반환  
+D) {"statusCode": ..., "headers": ..., "body": ...}  
 
-**정답: B**
+**정답: D**
 
 해설: Lambda Proxy 통합 시 Lambda는 `{statusCode, headers, body}` 형식의 응답 객체를 반환해야 한다.
 
@@ -414,11 +414,11 @@ D) RDS를 대신 사용
 **문제 19.** CodePipeline에서 GitHub 소스를 사용할 때 코드 변경 감지 방법은?
 
 A) 주기적 폴링  
-B) GitHub webhook을 통한 이벤트 기반  
+B) S3 이벤트  
 C) 수동 트리거  
-D) S3 이벤트  
+D) GitHub webhook을 통한 이벤트 기반  
 
-**정답: B**
+**정답: D**
 
 해설: CodePipeline은 GitHub webhook을 통해 push 이벤트가 발생하면 즉시 파이프라인을 시작한다.
 
@@ -426,12 +426,12 @@ D) S3 이벤트
 
 **문제 20.** Lambda 함수가 DynamoDB를 읽을 때 `ProvisionedThroughputExceededException`이 발생하면?
 
-A) Lambda 메모리 증가  
-B) DynamoDB 읽기 용량 단위(RCU) 증가 또는 온디맨드 모드로 전환  
-C) Lambda 동시성 증가  
+A) DynamoDB 읽기 용량 단위(RCU) 증가 또는 온디맨드 모드로 전환  
+B) Lambda 동시성 증가  
+C) Lambda 메모리 증가  
 D) API Gateway 캐시 활성화  
 
-**정답: B**
+**정답: A**
 
 해설: 이 오류는 DynamoDB의 읽기 처리량 한계 초과이므로 RCU를 증가시키거나 온디맨드 모드로 전환해야 한다.
 
@@ -440,11 +440,11 @@ D) API Gateway 캐시 활성화
 **문제 21.** KMS에서 Customer Managed Key를 삭제하면 어떻게 되는가?
 
 A) 즉시 삭제  
-B) 7-30일의 대기 기간 후 삭제  
+B) AWS 승인 필요  
 C) 영구 삭제 불가  
-D) AWS 승인 필요  
+D) 7-30일의 대기 기간 후 삭제  
 
-**정답: B**
+**정답: D**
 
 해설: CMK 삭제는 7-30일의 예약 삭제 기간이 있으며, 이 기간 동안 취소가 가능하다.
 
@@ -452,12 +452,12 @@ D) AWS 승인 필요
 
 **문제 22.** SQS FIFO 큐에서 동일한 메시지가 2번 전송되는 것을 방지하려면?
 
-A) MessageGroupId 사용  
-B) MessageDeduplicationId 사용  
+A) MessageDeduplicationId 사용  
+B) MessageGroupId 사용  
 C) VisibilityTimeout 설정  
 D) DLQ 설정  
 
-**정답: B**
+**정답: A**
 
 해설: FIFO 큐의 MessageDeduplicationId는 5분 내에 동일한 ID를 가진 메시지를 중복 처리하지 않는다.
 
@@ -465,12 +465,12 @@ D) DLQ 설정
 
 **문제 23.** CloudFormation에서 리소스 생성 순서를 제어하려면?
 
-A) 알파벳 순서로 자동 결정  
-B) DependsOn 속성 사용  
-C) 별도 스택으로 분리  
-D) 순서 제어 불가  
+A) 별도 스택으로 분리  
+B) 순서 제어 불가  
+C) 알파벳 순서로 자동 결정  
+D) DependsOn 속성 사용  
 
-**정답: B**
+**정답: D**
 
 해설: `DependsOn` 속성을 사용하면 특정 리소스가 먼저 생성된 후에 현재 리소스를 생성하도록 순서를 제어할 수 있다.
 
@@ -478,12 +478,12 @@ D) 순서 제어 불가
 
 **문제 24.** Lambda 함수가 실행 중 외부 API 호출 타임아웃이 자주 발생할 때 X-Ray로 확인하는 방법은?
 
-A) CloudWatch 로그 확인  
-B) X-Ray 서비스 맵과 트레이스에서 외부 HTTP 서브세그먼트 시간 확인  
-C) API Gateway 로그 확인  
-D) Lambda 환경 변수 확인  
+A) API Gateway 로그 확인  
+B) CloudWatch 로그 확인  
+C) Lambda 환경 변수 확인  
+D) X-Ray 서비스 맵과 트레이스에서 외부 HTTP 서브세그먼트 시간 확인  
 
-**정답: B**
+**정답: D**
 
 해설: X-Ray SDK는 외부 HTTP 호출을 자동으로 세그먼트로 기록하여 서비스 맵에서 지연 시간을 시각화한다.
 
@@ -491,12 +491,12 @@ D) Lambda 환경 변수 확인
 
 **문제 25.** Elastic Beanstalk Rolling with Additional Batch 배포의 장점은?
 
-A) 가장 빠른 배포  
-B) 배포 중 전체 용량 유지  
-C) 롤백 가장 쉬움  
-D) 비용 가장 적음  
+A) 비용 가장 적음  
+B) 롤백 가장 쉬움  
+C) 가장 빠른 배포  
+D) 배포 중 전체 용량 유지  
 
-**정답: B**
+**정답: D**
 
 해설: Rolling with Additional Batch는 배포 중 추가 인스턴스를 생성하여 전체 용량을 유지하면서 롤링 배포한다.
 
@@ -504,12 +504,12 @@ D) 비용 가장 적음
 
 **문제 26.** Kinesis Data Firehose와 Kinesis Data Streams의 주요 차이점은?
 
-A) 비용 차이만 있음  
-B) Firehose는 완전 관리형 전달(Near RT), Streams는 직접 처리(실시간)  
-C) Streams가 더 비쌈  
-D) Firehose만 여러 Consumer 지원  
+A) Firehose는 완전 관리형 전달(Near RT), Streams는 직접 처리(실시간)  
+B) 비용 차이만 있음  
+C) Firehose만 여러 Consumer 지원  
+D) Streams가 더 비쌈  
 
-**정답: B**
+**정답: A**
 
 해설: Firehose는 서버리스로 S3/Redshift 등에 자동 전달하고, Streams는 여러 Consumer가 직접 실시간으로 처리한다.
 
@@ -517,12 +517,12 @@ D) Firehose만 여러 Consumer 지원
 
 **문제 27.** IAM 역할에 신뢰 정책(Trust Policy)이 필요한 이유는?
 
-A) 역할 생성에 필수  
-B) 어느 엔티티가 이 역할을 수임할 수 있는지 정의  
+A) 어느 엔티티가 이 역할을 수임할 수 있는지 정의  
+B) 역할 생성에 필수  
 C) 역할의 권한 범위 정의  
 D) 역할 비용 제어  
 
-**정답: B**
+**정답: A**
 
 해설: 신뢰 정책(Trust Policy)은 이 역할을 수임(AssumeRole)할 수 있는 엔티티(서비스, 사용자, 계정)를 정의한다.
 
@@ -530,12 +530,12 @@ D) 역할 비용 제어
 
 **문제 28.** API Gateway Stage Variable을 사용하는 목적은?
 
-A) API 성능 향상  
-B) 환경(dev/staging/prod)별로 다른 Lambda 함수나 엔드포인트 지정  
+A) 환경(dev/staging/prod)별로 다른 Lambda 함수나 엔드포인트 지정  
+B) 인증 설정  
 C) 캐싱 설정  
-D) 인증 설정  
+D) API 성능 향상  
 
-**정답: B**
+**정답: A**
 
 해설: Stage Variable은 각 스테이지(dev, staging, prod)마다 다른 Lambda 별칭이나 엔드포인트를 지정하여 동일 API 구조로 다른 환경에 배포한다.
 
@@ -543,12 +543,12 @@ D) 인증 설정
 
 **문제 29.** Lambda 함수에서 타임아웃이 발생했을 때 SQS 메시지는 어떻게 되는가?
 
-A) 즉시 DLQ로 이동  
-B) VisibilityTimeout 후 큐에 다시 나타남  
-C) 삭제됨  
-D) 처리 중으로 영원히 유지  
+A) VisibilityTimeout 후 큐에 다시 나타남  
+B) 삭제됨  
+C) 처리 중으로 영원히 유지  
+D) 즉시 DLQ로 이동  
 
-**정답: B**
+**정답: A**
 
 해설: Lambda가 SQS 메시지 처리에 실패(타임아웃 포함)하면 VisibilityTimeout이 지난 후 메시지가 큐에 다시 나타난다.
 
@@ -556,12 +556,12 @@ D) 처리 중으로 영원히 유지
 
 **문제 30.** DVA-C03 시험에서 "느슨한 결합(Loose Coupling)" 아키텍처를 구현하려면?
 
-A) 서비스 간 직접 API 호출  
-B) SQS, SNS, EventBridge 등 메시징 서비스 활용  
-C) 모든 서비스를 하나의 Lambda에 통합  
-D) RDS로 서비스 간 데이터 공유  
+A) SQS, SNS, EventBridge 등 메시징 서비스 활용  
+B) RDS로 서비스 간 데이터 공유  
+C) 서비스 간 직접 API 호출  
+D) 모든 서비스를 하나의 Lambda에 통합  
 
-**정답: B**
+**정답: A**
 
 해설: SQS, SNS, EventBridge와 같은 메시징 서비스를 통해 서비스 간 직접 의존성을 줄이고 느슨한 결합을 구현한다.
 

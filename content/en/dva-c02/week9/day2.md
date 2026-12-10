@@ -176,14 +176,14 @@ Next we look at another face of secrets: not secret storage but **user authentic
 
 **Question 1.** Production RDS MySQL password must auto-rotate every 30 days. What is the best service?
 
-A) SSM Parameter Store SecureString + EventBridge schedule
-B) AWS Secrets Manager auto-rotation
+A) AWS Secrets Manager auto-rotation
+B) KMS auto key rotation
 C) Lambda-based rotation + Parameter Store storage
-D) KMS auto key rotation
+D) SSM Parameter Store SecureString + EventBridge schedule
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Secrets Manager auto-creates validated rotation Lambda for RDS MySQL, managing four-step rotation (createSecret → setSecret → testSecret → finishSecret). Enable in console; AWS handles it. A) Parameter Store has no rotation feature; scheduling only triggers logic you write. C) Direct Lambda implementation is unnecessarily complex and reinvents the validated wheel. D) KMS key rotation is for encryption keys, not DB passwords. "RDS + auto-rotation" means Secrets Manager.
+Explanation: Secrets Manager auto-creates validated rotation Lambda for RDS MySQL, managing four-step rotation (createSecret → setSecret → testSecret → finishSecret). Enable in console; AWS handles it. D) Parameter Store has no rotation feature; scheduling only triggers logic you write. C) Direct Lambda implementation is unnecessarily complex and reinvents the validated wheel. B) KMS key rotation is for encryption keys, not DB passwords. "RDS + auto-rotation" means Secrets Manager.
 
 ---
 
@@ -191,51 +191,51 @@ Explanation: Secrets Manager auto-creates validated rotation Lambda for RDS MySQ
 
 A) `aws ssm get-parameter --name /key`
 B) `aws ssm get-parameter --name /key --with-decryption`
-C) `aws ssm get-secure-parameter --name /key`
-D) `aws kms decrypt --parameter /key`
+C) `aws kms decrypt --parameter /key`
+D) `aws ssm get-secure-parameter --name /key`
 
 **Answer: B**
 
-Explanation: SecureString returns **encrypted by default**; plaintext requires `--with-decryption`. Caller must have `kms:Decrypt` on the key. This separation allows "can see parameter exists, cannot read plaintext" roles. C) No `get-secure-parameter` command exists. D) SSM delegates decryption; KMS decrypt is not called directly.
+Explanation: SecureString returns **encrypted by default**; plaintext requires `--with-decryption`. Caller must have `kms:Decrypt` on the key. This separation allows "can see parameter exists, cannot read plaintext" roles. D) No `get-secure-parameter` command exists. C) SSM delegates decryption; KMS decrypt is not called directly.
 
 ---
 
 **Question 3.** Which feature do Secrets Manager AND Parameter Store both provide?
 
-A) Lambda-based auto-rotation
-B) RDS integration rotation
+A) RDS integration rotation
+B) 64KB secret storage
 C) KMS storage encryption
-D) 64KB secret storage
+D) Lambda-based auto-rotation
 
 **Answer: C**
 
-Explanation: Both use KMS to encrypt stored data — Parameter Store's SecureString is KMS-encrypted. So "encryption support" alone cannot distinguish. A·B) Auto and RDS rotation are Secrets Manager-only. D) 64KB is Secrets Manager only; Parameter Store is Standard 4KB / Advanced 8KB. Real difference is rotation, integration, size — not encryption. Common trap.
+Explanation: Both use KMS to encrypt stored data — Parameter Store's SecureString is KMS-encrypted. So "encryption support" alone cannot distinguish. D·A) Auto and RDS rotation are Secrets Manager-only. B) 64KB is Secrets Manager only; Parameter Store is Standard 4KB / Advanced 8KB. Real difference is rotation, integration, size — not encryption. Common trap.
 
 ---
 
 **Question 4.** Simple config (no rotation, 2KB, cost-minimal) like feature flags. Best choice?
 
 A) Secrets Manager
-B) Parameter Store Standard
-C) Parameter Store Advanced
-D) S3 object
+B) Parameter Store Advanced
+C) S3 object
+D) Parameter Store Standard
 
-**Answer: B**
+**Answer: D**
 
-Explanation: No rotation + ≤8KB + cost-first = Parameter Store Standard. Standard fits 4KB and is **free**. A) Secrets Manager costs $0.40/month even for one secret with no rotation — overkill. C) Advanced adds 8KB and policies; unnecessary for simple 2KB. D) S3 lacks hierarchy, encryption integration, IAM granularity. Decision tree end: "rotation NO → size NO → RDS NO → cost-first" = Parameter Store Standard.
+Explanation: No rotation + ≤8KB + cost-first = Parameter Store Standard. Standard fits 4KB and is **free**. A) Secrets Manager costs $0.40/month even for one secret with no rotation — overkill. B) Advanced adds 8KB and policies; unnecessary for simple 2KB. C) S3 lacks hierarchy, encryption integration, IAM granularity. Decision tree end: "rotation NO → size NO → RDS NO → cost-first" = Parameter Store Standard.
 
 ---
 
 **Question 5.** Lambda reads Secrets Manager per call, accumulating cost and latency. How to reduce calls without hardcoding secrets in code, per AWS?
 
-A) Copy secret to Lambda environment variable in plaintext
-B) Use Parameters and Secrets Lambda Extension for local caching
-C) Duplicate secret to S3 and read from there
-D) Increase Provisioned Concurrency
+A) Increase Provisioned Concurrency
+B) Duplicate secret to S3 and read from there
+C) Copy secret to Lambda environment variable in plaintext
+D) Use Parameters and Secrets Lambda Extension for local caching
 
-**Answer: B**
+**Answer: D**
 
-Explanation: AWS Parameters and Secrets Lambda Extension runs a localhost cache proxy (default port 2773), hitting the API only on cache miss while the container (warm invocation) persists. Safe cache replaces risky plaintext code caching. A) Plaintext in env vars = exposure risk + no refresh on rotation. C) S3 duplication expands secret exposure surface. D) Provisioned Concurrency cuts cold starts, not secret call cost.
+Explanation: AWS Parameters and Secrets Lambda Extension runs a localhost cache proxy (default port 2773), hitting the API only on cache miss while the container (warm invocation) persists. Safe cache replaces risky plaintext code caching. C) Plaintext in env vars = exposure risk + no refresh on rotation. B) S3 duplication expands secret exposure surface. A) Provisioned Concurrency cuts cold starts, not secret call cost.
 
 ---
 
@@ -254,11 +254,11 @@ Explanation: Alternating-Users keeps two DB accounts, rotating the unused one fi
 
 **Question 7.** Auto Scaling template should always boot the latest Amazon Linux 2023 AMI without hardcoding. Best method?
 
-A) Store AMI ID in Secrets Manager
+A) Inject AMI ID as environment variable
 B) Reference Parameter Store Public Parameter (`/aws/service/ami-amazon-linux-latest/...`)
-C) Lambda daily updates template AMI ID
-D) Inject AMI ID as environment variable
+C) Store AMI ID in Secrets Manager
+D) Lambda daily updates template AMI ID
 
 **Answer: B**
 
-Explanation: AWS publishes latest AMI IDs as Parameter Store **Public Parameters**. Reference `/aws/service/ami-amazon-linux-latest/al2023-...` to always fetch the latest patched AMI without hardcoding, direct in CloudFormation/template. A) Secrets Manager is for secrets, not auto-updating values. C) Direct polling is unnecessary complexity. D) Env variables require manual sync.
+Explanation: AWS publishes latest AMI IDs as Parameter Store **Public Parameters**. Reference `/aws/service/ami-amazon-linux-latest/al2023-...` to always fetch the latest patched AMI without hardcoding, direct in CloudFormation/template. C) Secrets Manager is for secrets, not auto-updating values. D) Direct polling is unnecessary complexity. A) Env variables require manual sync.

@@ -138,12 +138,12 @@ You should be able to answer "yes" to all 11 of the following questions before m
 
 **Question 1.** A game company serving Korean users operates in ap-northeast-2. The operations team wants to know in advance and prepare for the fact that during a us-east-1 outage, "console login remains possible, but writes such as creating new IAM users or changing Route 53 records may not be." What is the most appropriate additional measure on the SDK/CLI side?
 
-A) Explicitly pin the STS global endpoint (sts.amazonaws.com) and disable regional endpoints in all SDK configurations to unify on a single entry point
-B) Enforce the STS regional endpoint (sts.ap-northeast-2.amazonaws.com), and document in the runbook that global writes like IAM and Route 53 depend on us-east-1
+A) Enforce the STS regional endpoint (sts.ap-northeast-2.amazonaws.com), and document in the runbook that global writes like IAM and Route 53 depend on us-east-1
+B) Create a new IAM Identity Center instance in ap-northeast-2 and move the home Region so all us-east-1 control plane dependencies of IAM and Route 53 disappear
 C) Block the us-east-1 endpoint with Route 53 health checks and automatically shift traffic to an ap-northeast-2 secondary record with a failover routing policy
-D) Create a new IAM Identity Center instance in ap-northeast-2 and move the home Region so all us-east-1 control plane dependencies of IAM and Route 53 disappear
+D) Explicitly pin the STS global endpoint (sts.amazonaws.com) and disable regional endpoints in all SDK configurations to unify on a single entry point
 
-**Answer: B**
+**Answer: A**
 Explanation: The control planes of IAM, Route 53 public zones, CloudFront, and Organizations are structurally in us-east-1. What the operations team can do is know that fact and (a) explicitly set the STS regional endpoint (`sts.ap-northeast-2.amazonaws.com`) so that data-plane operations like credential issuance are handled in ap-northeast-2, and (b) document in runbooks and DR scenarios that global writes depend on us-east-1. The STS global endpoint defaults to a us-east-1 alias, so it is actually tied to a us-east-1 outage. An Identity Center instance's region can be chosen, but that doesn't completely remove the us-east-1 dependency.
 
 ---
@@ -186,12 +186,12 @@ Explanation: With Identity Center, users are managed once in the IdP, and permis
 
 **Question 5.** A company runs 50 accounts under Organizations and wants to prevent all accounts from using any region other than `us-east-1` and `ap-northeast-2`. The goal is data sovereignty compliance. The most efficient method is?
 
-A) Add an `aws:RequestedRegion` NotResource Deny condition to every IAM Policy in every account, and run a review process forcing the same condition on new policies
-B) Apply an SCP at the root OU, with an `aws:RequestedRegion` Condition denying everything outside the allowed regions + exempting global services like IAM and Route 53 via NotAction
+A) Apply an SCP at the root OU, with an `aws:RequestedRegion` Condition denying everything outside the allowed regions + exempting global services like IAM and Route 53 via NotAction
+B) Add an `aws:RequestedRegion` NotResource Deny condition to every IAM Policy in every account, and run a review process forcing the same condition on new policies
 C) Detect non-compliant resources with the Config Rule `region-restriction`, plus SNS alerts and SSM Automation to automatically terminate violating resources
 D) Deploy a region-deny IAM Policy to all accounts at once with CloudFormation StackSets, and detect changes with drift detection
 
-**Answer: B**
+**Answer: A**
 Explanation: An SCP is an account/OU-level guardrail applied to all accounts at once. Use the `aws:RequestedRegion` condition to Deny everything outside the allowed regions. Global services like IAM / Route 53 / CloudFront / Organizations route internally to us-east-1, so they must be exempted via NotAction (otherwise even creating an IAM User gets blocked). Config can only detect, not block.
 
 ---
@@ -199,23 +199,23 @@ Explanation: An SCP is an account/OU-level guardrail applied to all accounts at 
 **Question 6.** An operator wants to delegate IAM Role creation to developers, while enforcing that those Roles' effective permissions cannot exceed the company's standard policy scope. Which combination is correct?
 
 A) Grant developers AdministratorAccess, but detect excessive permission use after the fact with CloudTrail + Config and alert
-B) Grant developers `iam:CreateRole` and `iam:AttachRolePolicy` Allow + an `iam:PermissionsBoundary` Condition enforcing the company's standard boundary
-C) Apply an SCP to the developer accounts' OU to cap the effective permissions of developer-created IAM Roles at the company standard
-D) Allow Role creation only through Service Catalog products, and Deny all `iam:CreateRole` outside approved permission templates
+B) Apply an SCP to the developer accounts' OU to cap the effective permissions of developer-created IAM Roles at the company standard
+C) Allow Role creation only through Service Catalog products, and Deny all `iam:CreateRole` outside approved permission templates
+D) Grant developers `iam:CreateRole` and `iam:AttachRolePolicy` Allow + an `iam:PermissionsBoundary` Condition enforcing the company's standard boundary
 
-**Answer: B**
+**Answer: D**
 Explanation: This is the Permission Boundary pattern. The effective permission of a developer-created Role = the Role's policies ∩ the boundary. Put an `iam:PermissionsBoundary` condition on the delegation IAM Policy so that CreateRole itself fails if the boundary isn't attached. An SCP applies to the entire account, so it's too broad for constraining only developers. Service Catalog is a possible option, but forcing all everyday Role creation through the catalog slows development.
 
 ---
 
 **Question 7.** A company wants to collect CloudTrail logs from 50 member accounts in one place and prevent operators from modifying or deleting those logs. The goal is meeting PCI-DSS requirement 10.5.5. The standard pattern is?
 
-A) Create individual trails per member account, gather logs into a central S3 bucket via cross-account IAM permissions, then restrict deletion with a bucket policy
-B) Organization Trail + an isolated S3 bucket in the Log Archive Account + S3 Object Lock (Compliance mode, WORM)
+A) Organization Trail + an isolated S3 bucket in the Log Archive Account + S3 Object Lock (Compliance mode, WORM)
+B) Create individual trails per member account, gather logs into a central S3 bucket via cross-account IAM permissions, then restrict deletion with a bucket policy
 C) CloudWatch Logs Subscription Filters + a Cross-Account Destination to aggregate all accounts' logs in real time into a central Log Group
 D) Back up the trail's S3 bucket daily with AWS Backup, keep it in a separate vault, and restore if tampered
 
-**Answer: B**
+**Answer: A**
 Explanation: The Organization Trail auto-enables in all member accounts (including new ones), loads logs into an isolated S3 bucket in the Log Archive Account, and S3 Object Lock Compliance mode makes them tamper-proof even for operators. It's the standard AWS Landing Zone / Control Tower pattern and precisely satisfies PCI-DSS 10.5.5 ("ensure audit trail integrity"). CloudWatch Logs Subscriptions are good for real-time analysis but fall short of S3 Object Lock for tamper-proofing.
 
 ---
@@ -234,36 +234,36 @@ Explanation: 169.254.169.254 is a link-local address, so SGs and NACLs can't blo
 
 **Question 9.** An operator wants to see the EC2 instance inventory of 100 accounts at once. The security team wants OS patch status, tags, and instance types. The most efficient method is?
 
-A) Log into each account sequentially via SSO, export the EC2 console list to CSV, and manually merge in a spreadsheet
-B) Resource Explorer multi-account search, or Systems Manager Inventory + Resource Data Sync aggregating into S3 and querying with Athena
-C) A central-account Lambda iterates over 100 accounts daily via cross-account roles, calls describe-instances, and loads results into DynamoDB
-D) Deploy an EC2 metadata collection script to all accounts with CloudFormation StackSets and centrally aggregate results via SNS
+A) Deploy an EC2 metadata collection script to all accounts with CloudFormation StackSets and centrally aggregate results via SNS
+B) A central-account Lambda iterates over 100 accounts daily via cross-account roles, calls describe-instances, and loads results into DynamoDB
+C) Resource Explorer multi-account search, or Systems Manager Inventory + Resource Data Sync aggregating into S3 and querying with Athena
+D) Log into each account sequentially via SSO, export the EC2 console list to CSV, and manually merge in a spreadsheet
 
-**Answer: B**
+**Answer: C**
 Explanation: Enabling Resource Explorer at the organization level lets you query all accounts' resources in one search. To also see OS patches and software inventory, use SSM Inventory + Resource Data Sync to gather all accounts' data into one S3 bucket, then analyze with Athena/QuickSight. Lambda iteration is possible but carries operational burden and throttling problems. Resource Explorer, launched in 2022, is AWS's official answer.
 
 ---
 
 **Question 10.** An operations team created an EventBridge `aws.health` rule to receive us-east-1 outage alerts at 3 AM. The standard pattern for receiving all events without gaps is?
 
-A) Create just one `aws.health` rule in us-east-1 and rely on all global service events flowing into us-east-1
-B) Create identical rules in both us-east-1 and us-west-2, routing to the same SNS topic (remove duplicate alerts with a dedupe key)
+A) Create identical rules in both us-east-1 and us-west-2, routing to the same SNS topic (remove duplicate alerts with a dedupe key)
+B) Turn on Organizational Health View in the management account and create the rule once; events from all regions and accounts route automatically
 C) Create identical `aws.health` rules in every enabled region, including regions with no workloads, to reduce the chance of gaps to zero
-D) Turn on Organizational Health View in the management account and create the rule once; events from all regions and accounts route automatically
+D) Create just one `aws.health` rule in us-east-1 and rely on all global service events flowing into us-east-1
 
-**Answer: B**
+**Answer: A**
 Explanation: The AWS Health API runs active-active in two places — us-east-1 and us-west-2 — with automatic failover. You must create EventBridge `aws.health` source rules in both regions so nothing is missed when one side is down. Turning on Organizational Health View lets the management account receive all accounts' events too, and creating rules in member accounts as well is standard.
 
 ---
 
 **Question 11.** A security operator must separate start/stop permissions for 200 EC2 instances across 5 departments. There are 100 employees and 200 EC2 instances; employees join and leave weekly and department transfers are frequent. The most scalable approach is?
 
-A) Create 5 department IAM Groups and write 200 separate IAM Policies specifying each instance's ARN, mapped to the Groups
-B) One ABAC policy that Allows `ec2:StartInstances` and `ec2:StopInstances` only when the employee's IdC `PrincipalTag/Department` matches the EC2's `ResourceTag/Department`
+A) Wrap departmental EC2 launch/start/stop in Service Catalog products and control permissions with an approval workflow
+B) Create 5 department IAM Groups and write 200 separate IAM Policies specifying each instance's ARN, mapped to the Groups
 C) Create 5 shared departmental IAM Users, share the access keys within each department, and just reset the password on department transfers
-D) Wrap departmental EC2 launch/start/stop in Service Catalog products and control permissions with an approval workflow
+D) One ABAC policy that Allows `ec2:StartInstances` and `ec2:StopInstances` only when the employee's IdC `PrincipalTag/Department` matches the EC2's `ResourceTag/Department`
 
-**Answer: B**
+**Answer: D**
 Explanation: The ABAC (Attribute-Based Access Control) pattern. One policy handles the N×M permission combinations. When an employee's department changes in the IdP, the SAML attribute refreshes automatically and their AWS permissions change automatically too. It's the implementation of the NIST SP 800-162 ABAC standard. Handling this with RBAC means Groups multiply per department/role combination — policy explosion. Shared IAM Users are the gateway to security incidents.
 
 ---

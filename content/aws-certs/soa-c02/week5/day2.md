@@ -481,23 +481,23 @@ D) Run Command를 일요일 새벽에 수동 실행
 **문제 6.** 회사가 SSM Inventory를 통해 수집한 데이터를 장기간 보관하고 SQL로 분석하고 싶다. 어떤 구성이 필요한가?
 
 A) Inventory 데이터는 SSM 콘솔에서만 조회 가능하므로 외부 내보내기 불가
-B) Resource Data Sync를 설정해 S3 버킷으로 Inventory 데이터를 동기화한 후 Amazon Athena로 SQL 쿼리
+B) DynamoDB로 동기화 후 PartiQL 사용
 C) CloudWatch Logs로 Inventory 데이터를 전송 후 Insights로 분석
-D) DynamoDB로 동기화 후 PartiQL 사용
+D) Resource Data Sync를 설정해 S3 버킷으로 Inventory 데이터를 동기화한 후 Amazon Athena로 SQL 쿼리
 
-**정답: B**
+**정답: D**
 해설: SSM Resource Data Sync는 Inventory 데이터를 S3 버킷에 JsonSerDe 형식으로 동기화한다. 이후 AWS Glue 크롤러나 직접 Athena DDL로 테이블을 정의하면 SQL로 "어떤 서버에 어떤 소프트웨어가 있는가"를 분석할 수 있다. 대규모 환경에서 보안 취약점 대응, 라이선스 관리, 소프트웨어 표준 준수 확인에 활용된다.
 
 ---
 
 **문제 7.** Run Command를 150대 인스턴스에 실행했는데 3대에서 실패했다. `--max-errors "5%"`로 설정되어 있었다. 나머지 147대는 어떻게 됐는가?
 
-A) 3대 실패로 전체 실행이 즉시 중단됐다
-B) 5% 임계값(7대) 이하이므로 나머지 배치가 계속 실행됐다
+A) 5% 임계값(7대) 이하이므로 나머지 배치가 계속 실행됐다
+B) 3대 실패로 전체 실행이 즉시 중단됐다
 C) 실패한 3대에 자동으로 재실행됐다
 D) 모든 인스턴스가 롤백됐다
 
-**정답: B**
+**정답: A**
 해설: 150대의 5%는 7.5 → ceil하면 7대가 허용 오차다. 3대 실패는 7대 미만이므로 circuit breaker가 트리거되지 않는다. 나머지 배치(다음 15대씩)가 계속 실행된다. 자동 재실행이나 롤백 기능은 없으므로 실패한 3대는 별도로 재실행해야 한다. 이 점이 State Manager(drift 자동 교정)와 Run Command의 가장 큰 차이다.
 
 ---

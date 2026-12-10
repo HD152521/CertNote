@@ -8,8 +8,9 @@ Today, rather than memorizing, we redraw the whole map with the question "why wa
 
 ```
 Execution environment
-├── Runtimes: Python 3.12/3.11/3.10, Node.js 20/18, Java 21/17/11/8
-│          Go 1.x, .NET 8/6, Ruby 3.3, Custom Runtime
+├── Runtimes: Python 3.15/3.14/3.13/3.12/3.11, Node.js 26/24/22, Java 25/21/17/11/8
+│          Go (provided.al2023 OS-only runtime), .NET 10, Ruby 4.0/3.4/3.3, Custom Runtime
+│          (deprecated: Node.js 20 on 2026-04-30, Node.js 18 on 2025-09-01, Python 3.10 on 2026-10-31, .NET 8 on 2026-11-10, .NET 6 on 2024-12-20; per the official list as of 2026-12)
 ├── Memory: 128MB – 10,240MB (64MB steps, 1,769MB = 1 vCPU)
 ├── Timeout: 1s – 1,800s (30 min; exam: 15 min)
 ├── /tmp: 512MB – 10,240MB
@@ -196,145 +197,145 @@ Is cold start a problem?
 
 **Question 1.** A payment API Lambda function shows high latency during traffic surges. CloudWatch `ConcurrentExecutions` is in the normal range, and `Duration` P99 exceeds 3,000ms. What is the most likely cause and solution?
 
-A) VPC ENI creation delay makes every invocation slow → detach Lambda from the VPC  
-B) During surges, new execution environments are created, causing cold starts → set Provisioned Concurrency  
+A) During surges, new execution environments are created, causing cold starts → set Provisioned Concurrency  
+B) It's queued at the Reserved Concurrency ceiling → remove the Reserved setting  
 C) Insufficient memory causes GC/swap → raise MemorySize to 10GB  
-D) It's queued at the Reserved Concurrency ceiling → remove the Reserved setting  
+D) VPC ENI creation delay makes every invocation slow → detach Lambda from the VPC  
 
-**Answer: B**  
-Explanation: The pattern where `ConcurrentExecutions` is normal but P99 Duration suddenly spikes is a textbook sign of cold starts. During a traffic surge, new execution environments are created and the INIT phase (runtime boot + code loading + global initialization) is added. The solution is to secure pre-initialized instances with Provisioned Concurrency. A is not an ENI problem since ConcurrentExecutions is already in the normal range. C: if memory were insufficient, the `MemorySize` metric and `OOM` errors would appear. D: removing Reserved does not fix cold starts.
+**Answer: A**  
+Explanation: The pattern where `ConcurrentExecutions` is normal but P99 Duration suddenly spikes is a textbook sign of cold starts. During a traffic surge, new execution environments are created and the INIT phase (runtime boot + code loading + global initialization) is added. The solution is to secure pre-initialized instances with Provisioned Concurrency. D is not an ENI problem since ConcurrentExecutions is already in the normal range. C: if memory were insufficient, the `MemorySize` metric and `OOM` errors would appear. B: removing Reserved does not fix cold starts.
 
 ---
 
 **Question 2.** When an image is uploaded to S3, Lambda generates a thumbnail and saves it to the `thumbnails/` directory of the same bucket. In operation, you discover Lambda is stuck in an infinite loop. What is the cause and solution?
 
 A) Thumbnail generation doesn't finish within the timeout, so the same object is reprocessed → raise the timeout to 900s  
-B) The thumbnail save fires a new S3 event that re-invokes Lambda → add a suffix filter and a different output extension, or use separate input/output buckets  
+B) The execution role lacks `s3:PutObject`, so the save is retried repeatedly → grant S3 full access to the role  
 C) Insufficient concurrency causes events to pile up in the retry queue and be invoked repeatedly → raise Reserved Concurrency to 1000  
-D) The execution role lacks `s3:PutObject`, so the save is retried repeatedly → grant S3 full access to the role  
+D) The thumbnail save fires a new S3 event that re-invokes Lambda → add a suffix filter and a different output extension, or use separate input/output buckets  
 
-**Answer: B**  
-Explanation: Original image (`.jpg`) upload → Lambda runs → save `thumbnails/thumb.jpg` → new S3:ObjectCreated event fires → Lambda re-invoked → infinite loop. There are two solutions. ① Completely separate input/output buckets (cleanest). ② If you must use the same bucket, set a prefix filter on the event notification (the source directory name, without `/`), and when Lambda saves the thumbnail, use a different prefix or extension so it doesn't trigger the event. A, C, and D are all unrelated to this problem.
+**Answer: D**  
+Explanation: Original image (`.jpg`) upload → Lambda runs → save `thumbnails/thumb.jpg` → new S3:ObjectCreated event fires → Lambda re-invoked → infinite loop. There are two solutions. ① Completely separate input/output buckets (cleanest). ② If you must use the same bucket, set a prefix filter on the event notification (the source directory name, without `/`), and when Lambda saves the thumbnail, use a different prefix or extension so it doesn't trigger the event. A, C, and B are all unrelated to this problem.
 
 ---
 
 **Question 3.** In an order processing system, Lambda polls SQS to process orders. The batch size is 100, and one order failed due to an external API timeout. The remaining 99 also got reprocessed. How do you fix it?
 
-A) Set a maxReceiveCount-based DLQ on the SQS queue to isolate failed messages  
-B) Set the ESM's asynchronous retry count to 0 to turn off retries  
-C) Enable `ReportBatchItemFailures` and implement Lambda to return only the failed message IDs in `batchItemFailures`  
-D) Reduce the batch size from 100 to 1 to process messages one at a time  
+A) Reduce the batch size from 100 to 1 to process messages one at a time  
+B) Enable `ReportBatchItemFailures` and implement Lambda to return only the failed message IDs in `batchItemFailures`  
+C) Set the ESM's asynchronous retry count to 0 to turn off retries  
+D) Set a maxReceiveCount-based DLQ on the SQS queue to isolate failed messages  
 
-**Answer: C**  
-Explanation: In SQS ESM, reprocessing the whole batch when only some fail is the default behavior. Enabling `ReportBatchItemFailures` lets Lambda return only the failed message IDs in `batchItemFailures`, and the Lambda service returns only those messages to SQS. The 99 that succeeded are deleted. A works only after final failure, so it's not a direct solution. D works but reduces throughput 100× and is inefficient. Why the others are wrong: B) SQS ESM is not asynchronous invocation, and this setting doesn't isolate partial failures
+**Answer: B**  
+Explanation: In SQS ESM, reprocessing the whole batch when only some fail is the default behavior. Enabling `ReportBatchItemFailures` lets Lambda return only the failed message IDs in `batchItemFailures`, and the Lambda service returns only those messages to SQS. The 99 that succeeded are deleted. D works only after final failure, so it's not a direct solution. A works but reduces throughput 100× and is inefficient. Why the others are wrong: C) SQS ESM is not asynchronous invocation, and this setting doesn't isolate partial failures
 
 ---
 
 **Question 4.** You're running Java Spring Boot on Lambda. Cold starts reach 3–5 seconds, violating the API response SLA. What is the cost-effective solution?
 
-A) Maximize memory to 10GB to increase vCPU and accelerate INIT  
-B) Enable Lambda SnapStart and deploy via a version/alias  
-C) Set Provisioned Concurrency to 1,000 to always keep warm instances  
-D) Switch the runtime from Java to Node.js to reduce boot time  
+A) Switch the runtime from Java to Node.js to reduce boot time  
+B) Maximize memory to 10GB to increase vCPU and accelerate INIT  
+C) Enable Lambda SnapStart and deploy via a version/alias  
+D) Set Provisioned Concurrency to 1,000 to always keep warm instances  
 
-**Answer: B**  
-Explanation: SnapStart saves a snapshot of a Java function's JVM-initialized state at version publish, cutting cold starts by 90%+. For a Java function there is no additional cost (Java managed runtimes), and it is used together with versions/aliases. A speeds up CPU but doesn't greatly reduce JVM class loading time, cutting it from 3–5s to only about 1–2s. C is effective but 1,000 PC incurs enormous cost and is far more than actual traffic. D: swapping the runtime requires a large-scale refactor.
+**Answer: C**  
+Explanation: SnapStart saves a snapshot of a Java function's JVM-initialized state at version publish, cutting cold starts by 90%+. For a Java function there is no additional cost (Java managed runtimes), and it is used together with versions/aliases. B speeds up CPU but doesn't greatly reduce JVM class loading time, cutting it from 3–5s to only about 1–2s. D is effective but 1,000 PC incurs enormous cost and is far more than actual traffic. A: swapping the runtime requires a large-scale refactor.
 
 ---
 
 **Question 5.** You stored a DB password in a Lambda function's environment variables. The security team pointed out that this is encrypted only with the default KMS-managed key, so other teams in the account could potentially access it. What is the most effective solution?
 
-A) Base64-encode the password before storing it in the environment variable to prevent plaintext exposure  
-B) Move it to AWS Secrets Manager, or encrypt the environment variable with a per-team customer-managed KMS key (CMK)  
-C) Delete the environment variable and hardcode the password as a constant in the code, then restrict repository access  
-D) Remove KMS decrypt permission from the execution role to block other teams' access  
+A) Move it to AWS Secrets Manager, or encrypt the environment variable with a per-team customer-managed KMS key (CMK)  
+B) Base64-encode the password before storing it in the environment variable to prevent plaintext exposure  
+C) Remove KMS decrypt permission from the execution role to block other teams' access  
+D) Delete the environment variable and hardcode the password as a constant in the code, then restrict repository access  
 
-**Answer: B**  
-Explanation: Environment variables encrypted with the default AWS-managed key (`aws/lambda`) can be seen by anyone in the account with Lambda permissions. Encrypting with a per-team customer-managed KMS key (CMK) lets you restrict access via the key policy. Going further, Secrets Manager provides automatic rotation, audit logs, cross-account sharing, and fine-grained access control, making it more suitable for a DB password. A: Base64 is not encryption. C makes security worse. D: removing KMS permission makes the function stop working entirely.
+**Answer: A**  
+Explanation: Environment variables encrypted with the default AWS-managed key (`aws/lambda`) can be seen by anyone in the account with Lambda permissions. Encrypting with a per-team customer-managed KMS key (CMK) lets you restrict access via the key policy. Going further, Secrets Manager provides automatic rotation, audit logs, cross-account sharing, and fine-grained access control, making it more suitable for a DB password. B: Base64 is not encryption. D makes security worse. C: removing KMS permission makes the function stop working entirely.
 
 ---
 
 **Question 6.** A team set Reserved Concurrency of 500 on a Lambda function. The account-wide concurrency limit is 1,000. The next day, another team's function got throttled due to a sharp traffic increase. What is the cause?
 
-A) A code defect in the other team's function leaked concurrent executions, causing throttling  
+A) Lambda concurrency limits are allocated independently per function/team, so one function's reservation doesn't affect another  
 B) The Reserved Concurrency setting of 500 shrank the account shared pool to 500, so the other functions could use only 500 in total  
-C) Lambda concurrency limits are allocated independently per function/team, so one function's reservation doesn't affect another  
-D) The other team's function had no Provisioned Concurrency, so it couldn't withstand the burst  
+C) The other team's function had no Provisioned Concurrency, so it couldn't withstand the burst  
+D) A code defect in the other team's function leaked concurrent executions, causing throttling  
 
 **Answer: B**  
-Explanation: Reserved Concurrency is deducted from the account-wide pool. If one function reserves 500 out of the 1,000 account limit, all remaining functions share 500. During a traffic surge, if the other functions collectively exceed 500, throttling occurs. This is the intended behavior of Lambda Reserved Concurrency, but setting a large value without planning can affect other teams. You should allocate Reserved by service importance and manage things so the total doesn't exceed the account limit. Why the others are wrong: A) it's not a code problem but the structural cause that the shared pool was deducted / C) in reality they share a single account/region pool / D) the absence of PC is only a cold-start issue, not a cause of throttling
+Explanation: Reserved Concurrency is deducted from the account-wide pool. If one function reserves 500 out of the 1,000 account limit, all remaining functions share 500. During a traffic surge, if the other functions collectively exceed 500, throttling occurs. This is the intended behavior of Lambda Reserved Concurrency, but setting a large value without planning can affect other teams. You should allocate Reserved by service importance and manage things so the total doesn't exceed the account limit. Why the others are wrong: D) it's not a code problem but the structural cause that the shared pool was deducted / A) in reality they share a single account/region pool / C) the absence of PC is only a cold-start issue, not a cause of throttling
 
 ---
 
 **Question 7.** A Lambda function polls Kinesis Data Streams, and in CloudWatch the `IteratorAge` metric is continuously increasing. What does it mean and how do you respond?
 
-A) Insufficient function memory delays processing, raising the metric → increase MemorySize  
-B) Lambda processes Kinesis records slower than they are produced → raise ParallelizationFactor, add shards, optimize the processing logic  
+A) Lambda processes Kinesis records slower than they are produced → raise ParallelizationFactor, add shards, optimize the processing logic  
+B) Insufficient function memory delays processing, raising the metric → increase MemorySize  
 C) The Kinesis stream record retention period expired, growing the lag → extend retention to 7 days  
 D) The ESM execution role lacks Kinesis read permission → grant KinesisFullAccess  
 
-**Answer: B**  
-Explanation: `IteratorAge` is the difference between the current time and the Put time of the record being processed from Kinesis. If this value increases, it means Lambda can't process data in real time and is falling behind. Response: ① Raise `ParallelizationFactor` to increase the number of parallel Lambdas per shard (1–10). ② Increase the number of Kinesis shards (split shard) to expand parallel processing capacity. ③ Optimize the Lambda execution time itself to raise processing speed. If a single failing record is blocking the shard, set `MaximumRetryAttempts` and `BisectBatchOnFunctionError`. Why the others are wrong: A) memory can be one factor, but the root of rising IteratorAge is the throughput gap where consumption can't keep up with production / C) retention is only the data-expiry point and is unrelated to IteratorAge (unprocessed lag) / D) if permission were lacking, polling would fail entirely rather than lag gradually increasing
+**Answer: A**  
+Explanation: `IteratorAge` is the difference between the current time and the Put time of the record being processed from Kinesis. If this value increases, it means Lambda can't process data in real time and is falling behind. Response: ① Raise `ParallelizationFactor` to increase the number of parallel Lambdas per shard (1–10). ② Increase the number of Kinesis shards (split shard) to expand parallel processing capacity. ③ Optimize the Lambda execution time itself to raise processing speed. If a single failing record is blocking the shard, set `MaximumRetryAttempts` and `BisectBatchOnFunctionError`. Why the others are wrong: B) memory can be one factor, but the root of rising IteratorAge is the throughput gap where consumption can't keep up with production / C) retention is only the data-expiry point and is unrelated to IteratorAge (unprocessed lag) / D) if permission were lacking, polling would fail entirely rather than lag gradually increasing
 
 ---
 
 **Question 8.** Several Lambda functions use the same pandas and numpy libraries. Each function's ZIP size reaches 200MB, making deployment slow. How do you improve it?
 
-A) Merge all functions into one large Lambda to package the dependencies just once  
-B) Separate pandas and numpy into a Lambda Layer, and have each function contain only business logic  
-C) Convert all functions to container images (up to 10GB) and bake the libraries into the base image  
-D) Lower the function memory setting to reduce the deployment package size  
+A) Lower the function memory setting to reduce the deployment package size  
+B) Convert all functions to container images (up to 10GB) and bake the libraries into the base image  
+C) Separate pandas and numpy into a Lambda Layer, and have each function contain only business logic  
+D) Merge all functions into one large Lambda to package the dependencies just once  
 
-**Answer: B**  
-Explanation: A Lambda Layer separates common libraries so multiple functions can share them. Publish a pandas+numpy layer once, and each function's ZIP contains only business logic, shrinking to a few KB to a few MB. This greatly improves deployment speed, and since layers are cached, it also helps Lambda cold starts. A violates single responsibility and increases complexity. C is a solution but is overkill vs a layer, and containers can't use layers. D: memory and package size are unrelated.
+**Answer: C**  
+Explanation: A Lambda Layer separates common libraries so multiple functions can share them. Publish a pandas+numpy layer once, and each function's ZIP contains only business logic, shrinking to a few KB to a few MB. This greatly improves deployment speed, and since layers are cached, it also helps Lambda cold starts. D violates single responsibility and increases complexity. B is a solution but is overkill vs a layer, and containers can't use layers. A: memory and package size are unrelated.
 
 ---
 
 **Question 9.** How does it behave when Lambda Destinations and a DLQ are configured at the same time?
 
-A) DLQ has higher priority than Destinations, so failure events are sent only to the DLQ  
-B) If Destinations OnFailure is configured, the DLQ is ignored  
-C) Both settings apply, so the same failure event is duplicated to both the DLQ and Destinations  
-D) The configuration conflict makes Lambda throw a ConfigurationError, requiring you to keep only one  
+A) Both settings apply, so the same failure event is duplicated to both the DLQ and Destinations  
+B) The configuration conflict makes Lambda throw a ConfigurationError, requiring you to keep only one  
+C) If Destinations OnFailure is configured, the DLQ is ignored  
+D) DLQ has higher priority than Destinations, so failure events are sent only to the DLQ  
 
-**Answer: B**  
-Explanation: If Lambda Destinations OnFailure is configured, on the final failure of an asynchronous invocation the event is sent only to Destinations. The DLQ is a fallback for when there are no Destinations. AWS official documentation states "Destinations supersede DLQ". However, this rule differs in SQS ESM — it's the SQS queue's DLQ, not the Lambda DLQ, that applies. Why the others are wrong: A) the actual priority is the opposite; Destinations supersede the DLQ / C) only Destinations applies, so there is no duplicate delivery / D) both can be configured, and Destinations takes precedence with no conflict error
+**Answer: C**  
+Explanation: If Lambda Destinations OnFailure is configured, on the final failure of an asynchronous invocation the event is sent only to Destinations. The DLQ is a fallback for when there are no Destinations. AWS official documentation states "Destinations supersede DLQ". However, this rule differs in SQS ESM — it's the SQS queue's DLQ, not the Lambda DLQ, that applies. Why the others are wrong: D) the actual priority is the opposite; Destinations supersede the DLQ / A) only Destinations applies, so there is no duplicate delivery / B) both can be configured, and Destinations takes precedence with no conflict error
 
 ---
 
 **Question 10.** A Lambda function's code creates the DB connection inside the handler function. The operations team reports that a surge in DB connection count causes RDS Connection Limit errors. What is the most effective solution?
 
-A) Reduce Lambda memory to suppress the number of concurrently active execution environments  
-B) Move the DB connection code outside the handler (global scope), or use Amazon RDS Proxy  
-C) Set Reserved Concurrency to 1 to force a single concurrent connection  
+A) Set Reserved Concurrency to 1 to force a single concurrent connection  
+B) Reduce Lambda memory to suppress the number of concurrently active execution environments  
+C) Move the DB connection code outside the handler (global scope), or use Amazon RDS Proxy  
 D) Increase the RDS instance size to raise the max_connections limit  
 
-**Answer: B**  
-Explanation: Creating the DB connection inside the handler makes a new connection every invocation and closes it. With 100 concurrent executions, 100 connections are created momentarily. Connecting outside the handler (global scope) reuses the existing connection when the execution environment is reused (warm start), greatly reducing the connection count. Additionally, RDS Proxy solves the RDS Connection Limit problem even under Lambda's massive concurrency via connection pooling. C: limiting concurrency to 1 makes throughput extremely low. D is not a root fix. Why the others are wrong: A) memory is unrelated to connection count and only lowers throughput
+**Answer: C**  
+Explanation: Creating the DB connection inside the handler makes a new connection every invocation and closes it. With 100 concurrent executions, 100 connections are created momentarily. Connecting outside the handler (global scope) reuses the existing connection when the execution environment is reused (warm start), greatly reducing the connection count. Additionally, RDS Proxy solves the RDS Connection Limit problem even under Lambda's massive concurrency via connection pooling. A: limiting concurrency to 1 makes throughput extremely low. D is not a root fix. Why the others are wrong: B) memory is unrelated to connection count and only lowers throughput
 
 ---
 
 **Question 11.** What is the maximum event age of a Lambda asynchronous invocation?
 
-A) 1 hour  
-B) 6 hours  
+A) 7 days  
+B) 1 hour  
 C) 24 hours  
-D) 7 days  
+D) 6 hours  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In Lambda asynchronous invocation, an event is held in the internal queue for up to 6 hours (21,600 seconds). If not processed within this time, it is discarded (or sent to the DLQ/Destinations if configured). You can set this value between 60 seconds and 21,600 seconds with `MaximumEventAgeInSeconds`. Lower this value when you want to discard old events that are past their usable processing window rather than send them to a DLQ.
 
 ---
 
 **Question 12.** A Lambda function needs to access an internal on-premises database. This DB is only reachable over a VPN connection. How do you configure it?
 
-A) Issue a Lambda Function URL and communicate with the on-premises DB through that endpoint  
-B) Assign an Elastic IP directly to the Lambda function to pass through the VPN tunnel with a fixed IP  
+A) Assign an Elastic IP directly to the Lambda function to pass through the VPN tunnel with a fixed IP  
+B) Grant appropriate IAM permissions to the Lambda execution role, and AWS will auto-configure the VPN to on-premises  
 C) Attach Lambda to a VPC, and connect the on-premises network to the VPC via Direct Connect or Site-to-Site VPN  
-D) Grant appropriate IAM permissions to the Lambda execution role, and AWS will auto-configure the VPN to on-premises  
+D) Issue a Lambda Function URL and communicate with the on-premises DB through that endpoint  
 
 **Answer: C**  
-Explanation: On-premises DB access needs a network path. Attach Lambda to a VPC, and from that VPC configure a routing path to the on-premises network via Direct Connect or Site-to-Site VPN. Lambda accesses the DB with a private IP through the VPC's ENI. A: a Function URL is an internet-facing endpoint, unrelated to internal DB access. B: Lambda cannot be assigned an Elastic IP outside a VPC. D: an IAM Role is AWS service permission, not a network path.
+Explanation: On-premises DB access needs a network path. Attach Lambda to a VPC, and from that VPC configure a routing path to the on-premises network via Direct Connect or Site-to-Site VPN. Lambda accesses the DB with a private IP through the VPC's ENI. D: a Function URL is an internet-facing endpoint, unrelated to internal DB access. A: Lambda cannot be assigned an Elastic IP outside a VPC. B: an IAM Role is AWS service permission, not a network path.
 
 ---
 

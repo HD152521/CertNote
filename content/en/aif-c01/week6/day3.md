@@ -203,24 +203,24 @@ Explanation: Discriminatory decisions against groups are fairness core. Availabi
 
 **Question 2.** Generative AI app wants to policy-apply harmful-topic blocking, PII masking, hallucination suppression to output. Most fitting AWS feature?
 
-A) Amazon Polly  
-B) Guardrails for Amazon Bedrock  
+A) Guardrails for Amazon Bedrock  
+B) Amazon Polly  
 C) AWS KMS  
 D) Amazon Forecast  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Guardrails for Amazon Bedrock policy-applies safety — harmful blocking, PII mask, hallucination suppression. Polly = voice synth, KMS = key management, Forecast = time-series — not output safety-policy.
 
 ---
 
 **Question 3.** AWS shared responsibility: "in the cloud" data protection and access-permission setting responsibility?
 
-A) AWS alone  
-B) Customer  
-C) ISP  
-D) No one  
+A) Customer  
+B) ISP  
+C) No one  
+D) AWS alone  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Shared responsibility: AWS handles "of cloud" infrastructure, customer handles "in cloud" data·access(IAM)·encryption config. Data protection and permissions are customer responsibility. ISP not a party.
 
 ---

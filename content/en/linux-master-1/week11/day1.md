@@ -270,12 +270,12 @@ Tomorrow we cover NFS, the standard for sharing between Linux systems, and compa
 
 **Question 1.** Which daemon is responsible for the actual file sharing and user authentication in Samba?
 
-A) nmbd
-B) smbd
-C) rpcbind
-D) winbindd
+A) smbd
+B) rpcbind
+C) winbindd
+D) nmbd
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `smbd` handles file/printer sharing and user authentication, and uses TCP ports 139/445. `nmbd` is a separate daemon responsible for NetBIOS name resolution and network browsing, and uses UDP 137/138. `rpcbind` is the port mapper used by NFS, and `winbindd` is a helper daemon for domain integration.
 
@@ -284,11 +284,11 @@ Explanation: `smbd` handles file/printer sharing and user authentication, and us
 **Question 2.** In `smb.conf`, which special section automatically shares each user's home directory?
 
 A) [global]
-B) [printers]
-C) [homes]
-D) [public]
+B) [public]
+C) [printers]
+D) [homes]
 
-**Answer: C**
+**Answer: D**
 
 Explanation: `[homes]` is a special section that, when a user connects, automatically creates a virtual share for that user's home directory (`/home/user`). `[global]` holds the server-wide settings, and `[printers]` handles automatic printer sharing. `[public]` is just an ordinary user-defined share name, not a special section.
 
@@ -304,11 +304,11 @@ Explanation: `[homes]` is a special section that, when a user connects, automati
 ```
 
 A) Every user can access it as a guest
-B) Only a single user named sales can access it
-C) Users belonging to the sales group can read and write
-D) It is a read-only share, so writing is not possible
+B) It is a read-only share, so writing is not possible
+C) Only a single user named sales can access it
+D) Users belonging to the sales group can read and write
 
-**Answer: C**
+**Answer: D**
 
 Explanation: In `valid users`, a leading `@` means a group. So `@sales` refers to all users belonging to the sales group. Because `writable = yes`, writing is possible as well as reading. Without the `@` it would be an individual user name, but here it designates a group.
 
@@ -316,12 +316,12 @@ Explanation: In `valid users`, a leading `@` means a group. So `@sales` refers t
 
 **Question 4.** Which is the correct command to add a Samba user to the database?
 
-A) smbpasswd -x user
-B) smbpasswd -a user
+A) smbpasswd -a user
+B) smbpasswd -x user
 C) smbpasswd -d user
 D) smbpasswd -e user
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `-a` (add) adds a user to the Samba database. `-x` deletes, `-d` disables, and `-e` enables. However, the user you want to add must already exist as a Linux system account (`/etc/passwd`).
 
@@ -329,12 +329,12 @@ Explanation: `-a` (add) adds a user to the Samba database. `-x` deletes, `-d` di
 
 **Question 5.** Which command checks for syntax errors after editing `smb.conf`?
 
-A) smbclient -L
-B) testparm
-C) pdbedit -L
-D) nmblookup
+A) nmblookup
+B) pdbedit -L
+C) smbclient -L
+D) testparm
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `testparm` checks the syntax of `smb.conf` and displays a summary of the settings that will actually be applied. `smbclient -L` lists the server's shares, `pdbedit -L` prints the list of registered Samba users, and `nmblookup` is a tool that queries NetBIOS names.
 
@@ -342,12 +342,12 @@ Explanation: `testparm` checks the syntax of `smb.conf` and displays a summary o
 
 **Question 6.** Which filesystem type is used when mounting a Windows/Samba shared folder on a Linux client?
 
-A) nfs
-B) ext4
-C) cifs
-D) tmpfs
+A) ext4
+B) tmpfs
+C) nfs
+D) cifs
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Windows/Samba shares use the SMB/CIFS protocol, so you mount them with `mount -t cifs` (formerly `smbfs`). `nfs` is the sharing type between Linux/Unix systems, `ext4` is a local disk filesystem, and `tmpfs` is a memory-based temporary filesystem.
 
@@ -355,12 +355,12 @@ Explanation: Windows/Samba shares use the SMB/CIFS protocol, so you mount them w
 
 **Question 7.** Which of the following correctly describes the `security = user` setting in the `[global]` section?
 
-A) A legacy method that sets a password per share
-B) The Samba server itself performs authentication with a username and password
-C) Delegates authentication to a separate domain controller
+A) The Samba server itself performs authentication with a username and password
+B) Delegates authentication to a separate domain controller
+C) A legacy method that sets a password per share
 D) Joins Active Directory and authenticates through it
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `security = user` is the default and recommended mode, in which the Samba server authenticates directly with the users/passwords in its own database. Therefore connecting users need a Samba account registered with `smbpasswd`. `share` is the per-share password method (deprecated), `domain` is domain delegation, and `ads` is the Active Directory join method.
 

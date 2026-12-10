@@ -8,6 +8,8 @@ AWS의 보안 탐지 도구 네 종 — GuardDuty, Inspector, Macie, Security Hu
 
 GuardDuty의 가장 큰 셀링 포인트는 "에이전트가 없다"는 것이다. 인스턴스에 뭔가를 설치할 필요 없이, 콘솔에서 클릭 세 번이면 계정 전체의 위협 탐지가 켜진다. 이게 어떻게 가능한가? 비밀은 GuardDuty가 워크로드를 직접 들여다보지 않고, **AWS가 이미 갖고 있는 메타데이터 스트림**을 분석한다는 데 있다.
 
+![GuardDuty 가 세 가지 로그를 위협 인텔리전스와 ML 로 분석해 Low · Medium · High · Critical 심각도(1.0~10.0)가 붙은 finding 을 만드는 구조](/diagrams/soa-c02-w9-guardduty-sources-engines.svg)
+
 세 가지 핵심 데이터 소스가 있다. **VPC Flow Logs**는 누가 누구와 어떤 포트로 통신했는지(패킷 내용은 빼고 헤더만), **CloudTrail**은 누가 어떤 API를 호출했는지, **DNS Logs**(Route 53 Resolver)는 인스턴스가 어떤 도메인을 조회했는지를 담는다. 이 셋은 GuardDuty를 켜기 전에도 AWS 내부에서 흐르고 있던 데이터다 — GuardDuty는 별도로 이 로그를 활성화하거나 저장하지 않고, AWS 백본에서 직접 스트림을 가로채 분석한다. 그래서 사용자의 Flow Logs/CloudTrail 설정과 무관하게 동작하고, 사용자 계정에 로그 저장 비용도 발생시키지 않는다.
 
 분석 엔진은 두 축이다. 첫째는 **Threat Intelligence** — AWS와 CrowdStrike, Proofpoint 등이 관리하는 알려진 악성 IP·도메인 목록과 대조한다. 인스턴스가 비트코인 채굴 풀이나 알려진 C&C(Command and Control) 서버 도메인을 조회하면 즉시 잡힌다. 둘째는 **머신러닝 기반 이상 탐지** — 평소 이 계정의 정상 행동 패턴을 학습한 뒤, 거기서 벗어나는 행동(예: 평소 안 쓰던 리전에서 갑자기 EC2를 대량 생성, 한 번도 안 본 국가에서의 Root 로그인)을 점수화한다.
@@ -25,7 +27,7 @@ GuardDuty의 finding은 이름 자체가 정보다. `위협유형:리소스/세�
 | `IAMUser:RootCredentialUsage` | Root 자격증명 사용 | CloudTrail |
 | `Exfiltration:S3/AnomalousBehavior` | 비정상적 대량 S3 데이터 유출 | CloudTrail S3 Data Events |
 
-각 finding에는 **severity 점수(0.1~8.9+)**가 붙는다. 시험에서 나오는 함정 — 이 점수는 1~10 척도가 아니다. 0.1~3.9가 Low, 4.0~6.9가 Medium, 7.0~8.9가 High다(10에 가까울수록 Critical로 표기되기도 하나 실질 상한은 8.9대). EventBridge 규칙으로 자동 대응을 걸 때 "severity 7 이상만"을 잡으려면 7.0부터 필터링한다.
+각 finding에는 **severity 점수(1.0~10.0)**가 붙는다. 1.0~3.9가 Low, 4.0~6.9가 Medium, 7.0~8.9가 High, 9.0~10.0이 Critical이다(4등급). EventBridge 규칙으로 자동 대응을 걸 때 "severity 7 이상만"을 잡으려면 7.0부터 필터링한다.
 
 DNS 기반 finding(`!DNS` 접미사)은 VPC의 기본 DNS 리졸버(Route 53 Resolver, AmazonProvidedDNS)를 거치는 쿼리만 본다. 인스턴스가 `/etc/resolv.conf`를 8.8.8.8 같은 외부 DNS로 바꿔놓으면 그 쿼리는 Route 53 Resolver를 안 거치므로 GuardDuty가 못 본다. 정교한 멀웨어가 일부러 외부 DNS나 DNS-over-HTTPS(DoH)를 쓰는 이유가 이것이다. 그래서 Route 53 Resolver DNS Firewall로 외부 DNS 사용 자체를 차단하는 것이 GuardDuty의 사각지대를 막는 보완책이 된다. 또 하나, GuardDuty는 finding을 만들 때 같은 위협이 반복되면 새 finding을 계속 만들지 않고 기존 finding을 업데이트한다 — 이 묶음 주기를 finding aggregation이라 하고, 같은 종류 위협의 알림 폭주를 막는다.
 
@@ -131,12 +133,12 @@ Security Hub의 자동 대응은 보통 EventBridge를 통한다. Security Hub�
 
 **문제 1.** EC2 인스턴스가 알려진 암호화폐 채굴 풀 도메인을 DNS로 조회하고 있다. 에이전트 설치 없이 이를 자동 탐지하려면?
 
-A) Inspector v2로 OS 취약점을 스캔한다
-B) GuardDuty를 켜면 DNS Logs 분석으로 `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding이 자동 발행된다
+A) Config Rule로 인스턴스 태그를 검사한다
+B) Inspector v2로 OS 취약점을 스캔한다
 C) Macie로 인스턴스 디스크의 민감 데이터를 스캔한다
-D) Config Rule로 인스턴스 태그를 검사한다
+D) GuardDuty를 켜면 DNS Logs 분석으로 `CryptoCurrency:EC2/BitcoinTool.B!DNS` finding이 자동 발행된다
 
-**정답: B**
+**정답: D**
 
 해설: GuardDuty는 에이전트 없이 VPC Flow Logs·CloudTrail·DNS Logs를 분석해 위협을 탐지한다. 암호화폐 채굴 도메인 통신은 Threat Intelligence DB와 대조되는 대표적 DNS 기반 finding이다. 단 주의할 점은 인스턴스가 외부 DNS(예: 8.8.8.8)나 DoH를 쓰면 Route 53 Resolver를 안 거쳐 GuardDuty 사각지대가 되므로, DNS Firewall로 외부 DNS를 차단해 보완한다. Inspector는 취약점(아직 일어나지 않은 약점)을, Macie는 데이터 내용을 보는 도구라 이 시나리오와 층위가 다르다.
 
@@ -144,12 +146,12 @@ D) Config Rule로 인스턴스 태그를 검사한다
 
 **문제 2.** 새로운 CVE가 어제 NVD에 공개됐다. 일주일 전 Inspector v2로 스캔해 "깨끗함" 판정을 받은 ECR 이미지에서 오늘 갑자기 Critical finding이 떴다. 이 동작에 대한 올바른 해석은?
 
-A) Inspector 오작동이므로 finding을 무시한다
-B) Inspector v2는 지속(continuous) 스캔이라, 새 CVE가 공개되면 기존 리소스를 자동 재평가한다 — 정상 동작이다
+A) Inspector v2는 지속(continuous) 스캔이라, 새 CVE가 공개되면 기존 리소스를 자동 재평가한다 — 정상 동작이다
+B) 이미지를 다시 푸시해야 스캔이 갱신된다
 C) 누군가 이미지를 변조했다는 신호다
-D) 이미지를 다시 푸시해야 스캔이 갱신된다
+D) Inspector 오작동이므로 finding을 무시한다
 
-**정답: B**
+**정답: A**
 
 해설: Inspector v2의 핵심 특성이 지속 스캔이다. 한 번 스캔으로 끝나지 않고, 새 CVE가 NVD/벤더 권고에 추가되면 이미 스캔했던 EC2·ECR·Lambda를 자동으로 재평가한다. 따라서 어제까지 깨끗하던 이미지가 오늘 새 CVE 때문에 finding을 띄우는 것은 버그가 아니라 의도된 동작이다. Log4Shell(CVE-2021-44228) 사태 때 이 지속 스캔이 "우리 환경 어디에 취약 버전이 있나"를 자동 목록화해 가치를 증명했다.
 
@@ -157,12 +159,12 @@ D) 이미지를 다시 푸시해야 스캔이 갱신된다
 
 **문제 3.** 데이터 분석팀이 운영하는 80TB 규모 S3 데이터 레이크에서 신용카드 번호 노출 위험이 있는 버킷을 찾되, 스캔 비용을 통제해야 한다. 가장 적절한 접근은?
 
-A) Macie로 80TB 전체를 한 번에 정밀 스캔한다
-B) Macie의 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 지도를 저비용으로 그린 뒤, 고위험 버킷만 정밀 스캔한다
+A) Inspector로 S3 객체를 스캔한다
+B) Macie로 80TB 전체를 한 번에 정밀 스캔한다
 C) GuardDuty로 S3 버킷을 스캔한다
-D) Inspector로 S3 객체를 스캔한다
+D) Macie의 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 지도를 저비용으로 그린 뒤, 고위험 버킷만 정밀 스캔한다
 
-**정답: B**
+**정답: D**
 
 해설: Macie는 스캔한 데이터의 바이트 수에 비례해 과금하므로, 80TB 전체를 무필터로 정밀 스캔하면 비용이 폭발한다. 자동 민감 데이터 발견 모드는 객체를 지능적으로 표본 추출해 "어느 버킷이 위험한지"의 지도를 저비용으로 만든다. 그 뒤 고위험으로 식별된 버킷만 정밀 분류 작업(classification job)을 돌리면 비용을 통제하면서 위험을 잡는다. GuardDuty·Inspector는 S3 객체 본문의 민감 데이터를 보는 도구가 아니다.
 
@@ -170,12 +172,12 @@ D) Inspector로 S3 객체를 스캔한다
 
 **문제 4.** 회사는 GuardDuty, Inspector, Macie, IAM Access Analyzer, 그리고 서드파티 Palo Alto 도구의 finding을 한 대시보드에서 동일한 형식으로 보고, 동시에 계정이 CIS·PCI-DSS 표준을 충족하는지 자동 채점하려 한다. 어떤 서비스인가?
 
-A) CloudWatch Dashboard
-B) Security Hub — ASFF로 모든 finding을 정규화 통합하고, 보안 표준을 자동 평가한다
+A) Security Hub — ASFF로 모든 finding을 정규화 통합하고, 보안 표준을 자동 평가한다
+B) CloudWatch Dashboard
 C) AWS Config 단독
 D) Audit Manager
 
-**정답: B**
+**정답: A**
 
 해설: Security Hub는 스스로 위협을 탐지하지 않고, 여러 도구의 finding을 ASFF(AWS Security Finding Format) 표준 JSON 스키마로 정규화해 한 화면에 모은다. 동시에 FSBP·CIS·PCI-DSS·NIST 800-53 같은 보안 표준을 Config Rule 기반으로 자동 채점한다. 따라서 "통합 + 표준 평가"라는 두 요구를 한 번에 만족하는 유일한 서비스다. Config는 구성 준수를 보지만 멀티 도구 finding 통합 허브는 아니고, Audit Manager는 감사 증거 수집용이다.
 
@@ -190,7 +192,7 @@ D) Inspector가 인스턴스를 패치한다
 
 **정답: B**
 
-해설: AWS 보안 자동 대응의 표준 골격은 "보안 도구 → EventBridge → SSM Automation/Lambda"다. GuardDuty는 finding을 EventBridge 이벤트로 발행하고, severity 점수(0.1~8.9 척도, 7.0 이상이 High)로 필터링한 규칙이 매칭되면 SSM Automation Runbook이 인스턴스의 SG를 격리 SG로 교체한다. AWS는 이 용도로 `AWS-IsolateEC2InstanceFromGuardDutyFinding` 같은 표준 Runbook을 제공한다. 폴링(A)은 비효율적이고 실시간성이 떨어지며, AWS의 권장 이벤트 구동 패턴이 아니다.
+해설: AWS 보안 자동 대응의 표준 골격은 "보안 도구 → EventBridge → SSM Automation/Lambda"다. GuardDuty는 finding을 EventBridge 이벤트로 발행하고, severity 점수(1.0~10.0 척도, 7.0~8.9가 High·9.0 이상이 Critical)로 필터링한 규칙이 매칭되면 SSM Automation Runbook이 인스턴스의 SG를 격리 SG로 교체한다. AWS는 이 용도로 `AWS-IsolateEC2InstanceFromGuardDutyFinding` 같은 표준 Runbook을 제공한다. 폴링(A)은 비효율적이고 실시간성이 떨어지며, AWS의 권장 이벤트 구동 패턴이 아니다.
 
 ---
 
@@ -210,11 +212,11 @@ D) Inspector v2는 EC2만 스캔한다
 **문제 7.** Security Hub에서 CIS AWS Foundations Benchmark 표준을 활성화했는데, 표준 점검 결과가 전혀 채워지지 않는다. 가장 가능성 높은 전제 조건 누락은?
 
 A) GuardDuty가 비활성화되어 있다
-B) AWS Config가 비활성화되어 있다 — Security Hub의 보안 표준 점검은 내부적으로 Config Rule로 구현되므로 Config가 전제 조건이다
+B) WAF 규칙이 없다
 C) Macie가 비활성화되어 있다
-D) WAF 규칙이 없다
+D) AWS Config가 비활성화되어 있다 — Security Hub의 보안 표준 점검은 내부적으로 Config Rule로 구현되므로 Config가 전제 조건이다
 
-**정답: B**
+**정답: D**
 
 해설: Security Hub의 보안 표준(CIS·FSBP·PCI-DSS 등) 자동 평가는 뒤에서 다수의 AWS Config Rule로 구현된다. 따라서 해당 리전·계정에서 Config가 활성화되어 리소스 구성을 기록하고 있어야 표준 점검이 채워진다. Config가 꺼져 있으면 표준을 켜도 점검 결과가 비어 있다. GuardDuty·Macie는 각자 finding을 Security Hub에 보내는 통합 소스일 뿐, 표준 점검의 전제 조건은 아니다.
 

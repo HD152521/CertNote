@@ -91,31 +91,31 @@ SAP exam mapping: (1) "RDS failover in the 30-second range + standby reads" → 
 
 A) Multi-AZ Instance (1 Primary + 1 Standby)
 
-B) Multi-AZ Cluster (1 Writer + 2 Readable Standbys)
+B) Cross-Region Read Replica
 
-C) Cross-Region Read Replica
+C) Multi-AZ Cluster (1 Writer + 2 Readable Standbys)
 
 D) Single-AZ + frequent snapshots
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Multi-AZ Cluster is a configuration of 1 Writer + 2 readable standbys, which achieves failover of about 35 seconds thanks to semi-synchronous quorum replication while spreading read traffic across the 2 replicas normally. A (Multi-AZ Instance) has failover of 60~120 seconds, and its standby only waits and cannot receive read traffic. C (Read Replica) has no automatic failover and needs a manual promote. D has no high availability at all. Trap: "failover in the 30-second range + standby reads" is the direct answer of Multi-AZ Cluster, and the key distinction is that a Read Replica has no automatic failover.
+Explanation: Multi-AZ Cluster is a configuration of 1 Writer + 2 readable standbys, which achieves failover of about 35 seconds thanks to semi-synchronous quorum replication while spreading read traffic across the 2 replicas normally. A (Multi-AZ Instance) has failover of 60~120 seconds, and its standby only waits and cannot receive read traffic. B (Read Replica) has no automatic failover and needs a manual promote. D has no high availability at all. Trap: "failover in the 30-second range + standby reads" is the direct answer of Multi-AZ Cluster, and the key distinction is that a Read Replica has no automatic failover.
 
 ---
 
 **Question 2.** A global service puts a SQL database in multiple Regions and requires an RPO under 1 second and a cross-region failover RTO of 1 minute. What is the most suitable option?
 
-A) RDS Multi-AZ Cluster
+A) RDS Cross-Region Read Replica
 
-B) Aurora Global Database
+B) RDS Multi-AZ Cluster
 
-C) DynamoDB Global Tables
+C) Aurora Global Database
 
-D) RDS Cross-Region Read Replica
+D) DynamoDB Global Tables
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Aurora Global Database is a managed global SQL DB that, through storage-level asynchronous replication, can have up to 10 secondary Regions, with typical replication lag under 1 second and an RTO in the order of minutes. A provides only high availability within a single Region, C (DDB) is NoSQL rather than SQL, and D (Read Replica) has weaker consistency and failover guarantees and states no RTO/RPO SLA. Trap: "global SQL + RPO of 1 second" is the direct answer of Aurora Global, and unless there is a NoSQL requirement, the answer doesn't go to DDB.
+Explanation: Aurora Global Database is a managed global SQL DB that, through storage-level asynchronous replication, can have up to 10 secondary Regions, with typical replication lag under 1 second and an RTO in the order of minutes. B provides only high availability within a single Region, D (DDB) is NoSQL rather than SQL, and A (Read Replica) has weaker consistency and failover guarantees and states no RTO/RPO SLA. Trap: "global SQL + RPO of 1 second" is the direct answer of Aurora Global, and unless there is a NoSQL requirement, the answer doesn't go to DDB.
 
 ---
 
@@ -123,15 +123,15 @@ Explanation: Aurora Global Database is a managed global SQL DB that, through sto
 
 A) Aurora Global Database (Read-Only Secondary)
 
-B) DynamoDB Global Tables
+B) RDS Cross-Region Read Replica
 
-C) RDS Cross-Region Read Replica
+C) DynamoDB Global Tables
 
 D) ElastiCache Redis Global Datastore
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Only DynamoDB Global Tables is a true multi-master Active-Active configuration where every Region receives writes, satisfying the requirement for simultaneous writes in both Regions. A (Aurora Global) is single-writer with read-only secondaries (even with write forwarding on, the actual writes are forwarded to the primary), C (Read Replica) is read-only until promoted, and D (Redis Global Datastore) is also single-writer. Trap: "simultaneous writes in both Regions, Active-Active" has DDB Global Tables as its only direct answer, and the key distinction is that Aurora Global and Redis Global Datastore are both single-writer.
+Explanation: Only DynamoDB Global Tables is a true multi-master Active-Active configuration where every Region receives writes, satisfying the requirement for simultaneous writes in both Regions. A (Aurora Global) is single-writer with read-only secondaries (even with write forwarding on, the actual writes are forwarded to the primary), B (Read Replica) is read-only until promoted, and D (Redis Global Datastore) is also single-writer. Trap: "simultaneous writes in both Regions, Active-Active" has DDB Global Tables as its only direct answer, and the key distinction is that Aurora Global and Redis Global Datastore are both single-writer.
 
 ---
 
@@ -155,30 +155,30 @@ Explanation: DynamoDB Global Tables resolves conflicts with Last Writer Wins (LW
 
 A) Because it stores the data concentrated in a single AZ
 
-B) Because it keeps 6 copies across 3 AZs and uses a 4/6 write quorum
+B) Because it immediately promotes a standby instance
 
-C) Because it waits for confirmation from all 6 copies on every write
+C) Because it keeps 6 copies across 3 AZs and uses a 4/6 write quorum
 
-D) Because it immediately promotes a standby instance
+D) Because it waits for confirmation from all 6 copies on every write
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Aurora keeps 6 copies across 3 AZs, and a write counts as successful when 4 of the 6 (4/6 quorum) confirm it and a read when 3 do (3/6 quorum). Even if an entire AZ (2 copies) dies, the remaining 4 copies can fill the 4/6 write quorum, so availability is maintained (the W+R>N quorum principle). A is the exact opposite, C is fully synchronous and negates the benefit of a quorum, and D is an instance failover, not the reason for storage availability. Trap: the key point is that Aurora's durability is "quorum-based," not "waiting synchronously for all copies."
+Explanation: Aurora keeps 6 copies across 3 AZs, and a write counts as successful when 4 of the 6 (4/6 quorum) confirm it and a read when 3 do (3/6 quorum). Even if an entire AZ (2 copies) dies, the remaining 4 copies can fill the 4/6 write quorum, so availability is maintained (the W+R>N quorum principle). A is the exact opposite, D is fully synchronous and negates the benefit of a quorum, and B is an instance failover, not the reason for storage availability. Trap: the key point is that Aurora's durability is "quorum-based," not "waiting synchronously for all copies."
 
 ---
 
 **Question 6.** A team wants to replicate ElastiCache Redis across two Regions. Which statement about the characteristics of Redis Global Datastore is most accurate?
 
-A) It is multi-master, with writes possible in all Regions
+A) Only 1 Primary Region receives writes, and Secondary Regions are replicated read-only in under 1 second
 
-B) Only 1 Primary Region receives writes, and Secondary Regions are replicated read-only in under 1 second
+B) It is multi-master, with writes possible in all Regions
 
 C) It replicates using DynamoDB Streams
 
 D) Replication is synchronous, so RPO is always 0
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Redis Global Datastore is a single-writer configuration where only 1 Primary Region receives writes and the Secondary Regions are read-only replicas, usually replicated with under 1 second of lag. A is confused with a characteristic of DynamoDB Global Tables (Redis Global Datastore is not multi-master), C is DDB's mechanism, and D is cross-Region asynchronous replication, so RPO is not 0. Trap: "Redis multi-Region replication" is Global Datastore but single-writer, and the key distinction is that multi-master is DDB Global Tables.
+Explanation: Redis Global Datastore is a single-writer configuration where only 1 Primary Region receives writes and the Secondary Regions are read-only replicas, usually replicated with under 1 second of lag. B is confused with a characteristic of DynamoDB Global Tables (Redis Global Datastore is not multi-master), C is DDB's mechanism, and D is cross-Region asynchronous replication, so RPO is not 0. Trap: "Redis multi-Region replication" is Global Datastore but single-writer, and the key distinction is that multi-master is DDB Global Tables.
 
 ---

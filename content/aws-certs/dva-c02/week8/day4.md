@@ -273,7 +273,9 @@ Heroku와 Beanstalk의 가장 큰 차이는 **인프라 접근성**이다. Herok
 | 컨테이너지만 Kubernetes 없이 자동 스케일 + 자동 HTTPS | **App Runner** |
 | HPC, GPU, 특수 인스턴스 | **EC2 직접** |
 
-2021년 출시된 AWS App Runner는 Beanstalk의 후계자 성격이 있다. "컨테이너 이미지나 소스 코드를 주면 자동으로 build + deploy + autoscale + HTTPS까지"가 App Runner의 약속인데, Beanstalk보다 더 단순하고 컨테이너 친화적이다.
+2021년 출시된 AWS App Runner는 "컨테이너 이미지나 소스 코드를 주면 자동으로 build + deploy + autoscale + HTTPS까지"를 약속하는, Beanstalk보다 더 단순하고 컨테이너 친화적인 선택지다. 다만 Beanstalk의 공식 후속 서비스는 아니다.
+
+> **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
 
 ## 정리
 
@@ -291,38 +293,38 @@ DVA-C03 시험 대비로는 6가지 배포 전략의 trade-off, Web vs Worker �
 
 A) All at once
 B) Rolling
-C) Immutable
-D) Blue/Green (URL swap)
+C) Blue/Green (URL swap)
+D) Immutable
 
-**정답: D**
+**정답: C**
 
-해설: Blue/Green은 두 개의 독립 환경을 운영하고 URL(CNAME) swap으로 트래픽을 전환한다. 롤백은 단순히 swap을 되돌리는 것이라 **수 초 안에 완료**된다. C) Immutable도 안전하지만 롤백은 새 ASG를 삭제하고 기존 ASG를 다시 활성화하는 과정이 필요해 조금 더 걸린다. A) All at once는 다운타임 있음. B) Rolling은 롤백 시 다시 배포해야 함. 시험에서 "즉시 롤백 + 최대 안전성"이 보이면 Blue/Green이 가장 일반적 답이지만, 일부 시나리오에서는 Immutable이 정답일 수 있다.
+해설: Blue/Green은 두 개의 독립 환경을 운영하고 URL(CNAME) swap으로 트래픽을 전환한다. 롤백은 단순히 swap을 되돌리는 것이라 **수 초 안에 완료**된다. D) Immutable도 안전하지만 롤백은 새 ASG를 삭제하고 기존 ASG를 다시 활성화하는 과정이 필요해 조금 더 걸린다. A) All at once는 다운타임 있음. B) Rolling은 롤백 시 다시 배포해야 함. 시험에서 "즉시 롤백 + 최대 안전성"이 보이면 Blue/Green이 가장 일반적 답이지만, 일부 시나리오에서는 Immutable이 정답일 수 있다.
 
 ---
 
 **문제 2.** Beanstalk 환경에서 DB 마이그레이션을 **인스턴스 중 한 대에서만 실행**하려 한다. .ebextensions 파일에서 어떤 옵션을 써야 하는가?
 
-A) `commands:` + `singleton: true`
+A) `option_settings:` + `aws:autoscaling:asg:MinSize:1`
 B) `container_commands:` + `leader_only: true`
-C) `option_settings:` + `aws:autoscaling:asg:MinSize:1`
+C) `commands:` + `singleton: true`
 D) `packages:` + `once: true`
 
 **정답: B**
 
-해설: `container_commands`는 application 코드가 압축 해제된 후 실행되는 명령들이고, `leader_only: true`를 추가하면 ASG의 여러 인스턴스 중 leader 1대에서만 실행. DB 마이그레이션은 ① application 코드(`manage.py` 등)가 있어야 동작 ② 모든 인스턴스에서 동시에 돌리면 race condition. 따라서 `container_commands` + `leader_only`가 정답. A) `singleton`은 존재하지 않는 옵션. C) MinSize는 인스턴스 수 제한이지 실행 통제 아님. D) `packages`는 패키지 설치 섹션. 시험에서 "DB 마이그레이션 한 번만"이 보이면 leader_only가 단골 답.
+해설: `container_commands`는 application 코드가 압축 해제된 후 실행되는 명령들이고, `leader_only: true`를 추가하면 ASG의 여러 인스턴스 중 leader 1대에서만 실행. DB 마이그레이션은 ① application 코드(`manage.py` 등)가 있어야 동작 ② 모든 인스턴스에서 동시에 돌리면 race condition. 따라서 `container_commands` + `leader_only`가 정답. C) `singleton`은 존재하지 않는 옵션. A) MinSize는 인스턴스 수 제한이지 실행 통제 아님. D) `packages`는 패키지 설치 섹션. 시험에서 "DB 마이그레이션 한 번만"이 보이면 leader_only가 단골 답.
 
 ---
 
 **문제 3.** Beanstalk Web Server Environment와 Worker Environment의 차이로 옳은 것은?
 
-A) Worker는 ALB가 없고 SQS Daemon이 메시지를 HTTP로 application에 전달한다
-B) Web Server는 SQS 기반, Worker는 HTTP 기반이다
-C) Worker는 Auto Scaling Group이 없다
-D) Web Server에는 RDS 통합이 필수다
+A) Web Server에는 RDS 통합이 필수다
+B) Worker는 Auto Scaling Group이 없다
+C) Web Server는 SQS 기반, Worker는 HTTP 기반이다
+D) Worker는 ALB가 없고 SQS Daemon이 메시지를 HTTP로 application에 전달한다
 
-**정답: A**
+**정답: D**
 
-해설: Worker 환경의 핵심은 EC2에 설치된 **SQS Daemon**이 SQS 큐를 polling해 메시지를 application의 HTTP endpoint(기본 `/`)로 POST 변환해 보낸다는 점. application은 SQS SDK를 직접 호출할 필요 없이 HTTP 서버처럼 짜면 된다. B) 정반대 — Web Server가 HTTP, Worker가 SQS 기반. C) Worker도 ASG가 있다(트래픽 대신 큐 길이 기반 스케일링). D) Web Server에도 RDS는 선택사항이고 외부에 두는 게 권장. 시험에서 Worker 환경 = SQS + Daemon 패턴이 핵심.
+해설: Worker 환경의 핵심은 EC2에 설치된 **SQS Daemon**이 SQS 큐를 polling해 메시지를 application의 HTTP endpoint(기본 `/`)로 POST 변환해 보낸다는 점. application은 SQS SDK를 직접 호출할 필요 없이 HTTP 서버처럼 짜면 된다. C) 정반대 — Web Server가 HTTP, Worker가 SQS 기반. B) Worker도 ASG가 있다(트래픽 대신 큐 길이 기반 스케일링). A) Web Server에도 RDS는 선택사항이고 외부에 두는 게 권장. 시험에서 Worker 환경 = SQS + Daemon 패턴이 핵심.
 
 ---
 
@@ -341,14 +343,14 @@ D) Beanstalk가 자동으로 삭제 차단 경고를 띄우고 진행하지 않�
 
 **문제 5.** Amazon Linux 2 기반 Beanstalk 환경에서 nginx의 `client_max_body_size`를 50MB로 늘리려 한다. 권장 방식은?
 
-A) `.ebextensions/nginx.config`로 nginx.conf 전체 덮어쓰기
+A) Beanstalk 콘솔에서 nginx 설정 옵션 변경
 B) `.platform/nginx/conf.d/custom.conf`에 추가 설정만 작성
-C) `eb ssh`로 들어가서 직접 nginx.conf 수정
-D) Beanstalk 콘솔에서 nginx 설정 옵션 변경
+C) `.ebextensions/nginx.config`로 nginx.conf 전체 덮어쓰기
+D) `eb ssh`로 들어가서 직접 nginx.conf 수정
 
 **정답: B**
 
-해설: Amazon Linux 2/2023부터는 `.platform/` 디렉토리 기반이 권장. nginx 설정 변경은 `.platform/nginx/conf.d/`에 새 파일을 두면 기본 nginx.conf의 `include /etc/nginx/conf.d/*.conf;`에 의해 자동 포함된다. 전체 덮어쓰기가 아니라 추가 방식이라 AWS 기본 nginx 설정을 깨지 않는다. A) 덮어쓰기는 AWS 기본 설정 손실 위험. C) SSH 수정은 인스턴스 재생성 시 사라짐(비영구). D) 콘솔에 nginx 옵션 따로 없음. 시험에서 AL2 + 커스텀 nginx 보이면 .platform이 답.
+해설: Amazon Linux 2/2023부터는 `.platform/` 디렉토리 기반이 권장. nginx 설정 변경은 `.platform/nginx/conf.d/`에 새 파일을 두면 기본 nginx.conf의 `include /etc/nginx/conf.d/*.conf;`에 의해 자동 포함된다. 전체 덮어쓰기가 아니라 추가 방식이라 AWS 기본 nginx 설정을 깨지 않는다. C) 덮어쓰기는 AWS 기본 설정 손실 위험. D) SSH 수정은 인스턴스 재생성 시 사라짐(비영구). A) 콘솔에 nginx 옵션 따로 없음. 시험에서 AL2 + 커스텀 nginx 보이면 .platform이 답.
 
 ---
 
@@ -356,22 +358,22 @@ D) Beanstalk 콘솔에서 nginx 설정 옵션 변경
 
 A) Worker Environment여야 한다
 B) Application Load Balancer를 사용하는 Web Server Environment여야 한다
-C) Classic Load Balancer를 사용해야 한다
-D) RDS가 환경에 포함돼 있어야 한다
+C) RDS가 환경에 포함돼 있어야 한다
+D) Classic Load Balancer를 사용해야 한다
 
 **정답: B**
 
-해설: Traffic Splitting은 ALB의 weighted target group 기능을 활용하므로 ALB 기반 Web Server Environment에서만 동작. CLB나 NLB로는 불가. A) Worker에는 ALB가 없으므로 불가. C) Classic LB는 가중치 라우팅이 없음. D) RDS와 무관. 시험에서 "Traffic Splitting + Beanstalk"가 보이면 ALB 전제가 있어야 한다는 점이 함정으로 자주 등장.
+해설: Traffic Splitting은 ALB의 weighted target group 기능을 활용하므로 ALB 기반 Web Server Environment에서만 동작. CLB나 NLB로는 불가. A) Worker에는 ALB가 없으므로 불가. D) Classic LB는 가중치 라우팅이 없음. C) RDS와 무관. 시험에서 "Traffic Splitting + Beanstalk"가 보이면 ALB 전제가 있어야 한다는 점이 함정으로 자주 등장.
 
 ---
 
 **문제 7.** Beanstalk Immutable 배포 중 새 ASG의 첫 인스턴스가 헬스 체크 통과에 실패하면?
 
-A) 기존 production 인스턴스에 영향 없이 새 ASG가 자동 삭제되고 배포 실패로 마킹된다
-B) 기존 ASG도 함께 종료된다
+A) 기존 ASG도 함께 종료된다
+B) Beanstalk 환경이 통째로 삭제된다
 C) 자동으로 Rolling 배포로 전환된다
-D) Beanstalk 환경이 통째로 삭제된다
+D) 기존 production 인스턴스에 영향 없이 새 ASG가 자동 삭제되고 배포 실패로 마킹된다
 
-**정답: A**
+**정답: D**
 
-해설: Immutable 배포의 핵심 안전성이 여기 있다 — 새 ASG는 기존 production과 완전히 분리된 채로 띄워지고, 첫 인스턴스가 헬스 체크 실패 시 그 임시 ASG만 자동 삭제. 기존 production은 그대로 트래픽을 받는다. 이게 Rolling과 결정적 차이로, Rolling은 기존 인스턴스를 먼저 죽이므로 새 버전 실패 시 production 용량이 줄어든다. B/C/D는 모두 틀린 동작. 시험에서 "Immutable의 안전성"이 키워드면 A가 답.
+해설: Immutable 배포의 핵심 안전성이 여기 있다 — 새 ASG는 기존 production과 완전히 분리된 채로 띄워지고, 첫 인스턴스가 헬스 체크 실패 시 그 임시 ASG만 자동 삭제. 기존 production은 그대로 트래픽을 받는다. 이게 Rolling과 결정적 차이로, Rolling은 기존 인스턴스를 먼저 죽이므로 새 버전 실패 시 production 용량이 줄어든다. A/C/B는 모두 틀린 동작. 시험에서 "Immutable의 안전성"이 키워드면 D가 답.

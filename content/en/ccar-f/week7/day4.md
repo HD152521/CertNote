@@ -45,35 +45,35 @@
 **Question 1.** Which situation best shows where the orchestrator-workers structure has an advantage over chaining?
 
 A) When the number of task steps is always fixed at 3  
-B) When the number and content of the required sub-tasks differ for each input and are hard to decide in advance  
-C) When you want to spend the least cost  
+B) When you want to spend the least cost  
+C) When the number and content of the required sub-tasks differ for each input and are hard to decide in advance  
 D) When you want to repeat the same task several times and decide by vote  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The strength of orchestrator-workers is that it does not decide sub-tasks in advance but divides them at that moment by looking at the input. If the number of steps is fixed, chaining is enough, and cost reduction or voting is not the purpose of this structure.
 
 ---
 
 **Question 2.** What is the most important prerequisite for the evaluator-optimizer structure to work effectively?
 
-A) The work must be splittable into several sub-tasks  
-B) The evaluation criteria must be expressible clearly in words  
+A) The evaluation criteria must be expressible clearly in words  
+B) All steps must be able to run at the same time  
 C) The input must be classifiable first  
-D) All steps must be able to run at the same time  
+D) The work must be splittable into several sub-tasks  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In evaluator-optimizer, iteration is meaningful only when the evaluator judges by consistent criteria. If the criteria are vague, the evaluator's feedback is inconsistent too, and repetition does not improve things. The others are closer to the prerequisites of orchestrator-workers, routing, and parallelization, respectively.
 
 ---
 
 **Question 3.** The orchestrator-workers structure is applied to a task whose number of sub-tasks is fixed and which goes through the same 3 steps every time. What is the biggest concern?
 
-A) Result accuracy necessarily drops  
-B) Complexity and token cost increase unnecessarily  
-C) It cannot process the input at all  
+A) Complexity and token cost increase unnecessarily  
+B) It cannot process the input at all  
+C) Result accuracy necessarily drops  
 D) The evaluation criteria must be made clearer  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If the sub-tasks are fixed, chaining is enough, and using orchestrator-workers only increases complexity and cost because of the extra judgment and synthesis involved in dynamic decomposition. There is no guarantee that accuracy necessarily drops, and the evaluation-criteria issue is a prerequisite of the evaluator-optimizer structure.
 
 ---
@@ -81,9 +81,9 @@ Explanation: If the sub-tasks are fixed, chaining is enough, and using orchestra
 **Question 4.** Which of the following is the most appropriate criterion for stopping the iteration in the evaluator-optimizer structure?
 
 A) When the character count of the result the generator made exceeds a certain length  
-B) When the criteria set by the evaluator are satisfied, or when the iteration limit is reached  
+B) When the token cache has expired  
 C) When the user gives no input  
-D) When the token cache has expired  
+D) When the criteria set by the evaluator are satisfied, or when the iteration limit is reached  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Evaluator-optimizer stops when the evaluation criteria are met or the predetermined iteration limit is reached. This applies the same principle as the agent loop's termination conditions to this structure. Character count or cache expiry are not termination criteria of this structure.

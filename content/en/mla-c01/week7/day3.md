@@ -228,13 +228,13 @@ Tomorrow we compare IaC, which manages the very infrastructure that supports thi
 
 **Question 1.** An ML team wants to provision the source repositories, build/deploy pipelines, and Model Registry needed for MLOps all at once from a preconfigured template. What is most suitable?
 
-A) SageMaker Projects  
-B) SageMaker Ground Truth  
-C) SageMaker Data Wrangler  
-D) SageMaker Feature Store  
+A) SageMaker Feature Store  
+B) SageMaker Projects  
+C) SageMaker Ground Truth  
+D) SageMaker Data Wrangler  
 
-**Answer: A**  
-Explanation: SageMaker Projects is an MLOps tool that provisions CI/CD infrastructure (repositories, CodePipeline, CodeBuild, Registry, EventBridge) all at once using Service Catalog-based templates. B is labeling, C is data preparation, and D is a feature store, none related to a CI/CD template.
+**Answer: B**  
+Explanation: SageMaker Projects is an MLOps tool that provisions CI/CD infrastructure (repositories, CodePipeline, CodeBuild, Registry, EventBridge) all at once using Service Catalog-based templates. C is labeling, D is data preparation, and A is a feature store, none related to a CI/CD template.
 
 ---
 
@@ -252,36 +252,36 @@ Explanation: A code push triggers the Build (model training and registration) pi
 
 **Question 3.** Which file defines the commands CodeBuild actually runs (dependency installation, pipeline execution, etc.)?
 
-A) template.yaml  
-B) buildspec.yml  
-C) requirements.txt  
-D) pipeline.json  
+A) buildspec.yml  
+B) template.yaml  
+C) pipeline.json  
+D) requirements.txt  
 
-**Answer: B**  
-Explanation: CodeBuild runs the commands defined per phase in `buildspec.yml`. A is a CloudFormation template, C is a dependency list (only what is to be installed, not an execution definition), and D is a pipeline definition artifact.
+**Answer: A**  
+Explanation: CodeBuild runs the commands defined per phase in `buildspec.yml`. B is a CloudFormation template, D is a dependency list (only what is to be installed, not an execution definition), and C is a pipeline definition artifact.
 
 ---
 
 **Question 4.** You want to automatically start a deployment pipeline when a model changes to Approved in the Registry. Which combination of services handles event detection and triggering?
 
-A) EventBridge rule → CodePipeline  
-B) CloudWatch Logs → Athena  
-C) S3 event notification → deploy with SNS alone  
-D) Kinesis → Firehose  
+A) Kinesis → Firehose  
+B) S3 event notification → deploy with SNS alone  
+C) EventBridge rule → CodePipeline  
+D) CloudWatch Logs → Athena  
 
-**Answer: A**  
-Explanation: A model approval status change emits an EventBridge event, and the CodePipeline specified as the rule's target starts the deployment. B is for analytics, C is just a notification and not deployment orchestration, and D is a streaming data pipeline and unrelated.
+**Answer: C**  
+Explanation: A model approval status change emits an EventBridge event, and the CodePipeline specified as the rule's target starts the deployment. D is for analytics, B is just a notification and not deployment orchestration, and A is a streaming data pipeline and unrelated.
 
 ---
 
 **Question 5.** You want to automatically deploy a new model to production, but have a person take control once, after staging validation and right before it goes to production. What is the most appropriate method?
 
-A) Put a manual approval action in CodePipeline between the staging and production stages  
+A) Keep the model in PendingManualApproval permanently  
 B) Deploy straight to production and delete it if a problem occurs  
 C) Disable the EventBridge rule  
-D) Keep the model in PendingManualApproval permanently  
+D) Put a manual approval action in CodePipeline between the staging and production stages  
 
-**Answer: A**  
-Explanation: Placing a CodePipeline manual approval action between staging and production means a person must review and approve the staging validation results before the production deployment proceeds, reducing the blast radius. B is risky, and C and D block deployment automation itself and fail to meet the requirement.
+**Answer: D**  
+Explanation: Placing a CodePipeline manual approval action between staging and production means a person must review and approve the staging validation results before the production deployment proceeds, reducing the blast radius. B is risky, and C and A block deployment automation itself and fail to meet the requirement.
 
 ---

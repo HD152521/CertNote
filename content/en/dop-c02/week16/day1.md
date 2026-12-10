@@ -107,17 +107,17 @@ In the next post, we thread Domain 3 (resilience) and Domain 4 (monitoring/loggi
 
 **Question 1.** In a monorepo, you want to run the payment pipeline only when the `services/payment/**` path changes, and to queue commits that arrive at the same time. What configuration is needed?
 
-A) A simple source trigger in CodePipeline V1
+A) Parse the path yourself with a Lambda Custom Action
 
-B) A `filePaths` trigger filter in CodePipeline V2 + the execution mode (QUEUED) setting
+B) Receive every commit through EventBridge and run the whole pipeline
 
-C) Parse the path yourself with a Lambda Custom Action
+C) A simple source trigger in CodePipeline V1
 
-D) Receive every commit through EventBridge and run the whole pipeline
+D) A `filePaths` trigger filter in CodePipeline V2 + the execution mode (QUEUED) setting
 
-**Answer: B**
+**Answer: D**
 
-Explanation: CodePipeline V2 supports fine-grained triggers (`filePaths`, branches, and tags filters) and execution modes (SUPERSEDED/QUEUED/PARALLEL) that V1 lacks. To run only when a specific path changes you need V2's `filePaths` trigger, and queuing concurrent commits is the QUEUED execution mode. V1 (A) has no path filter or variables. Lambda parsing (C) and EventBridge running everything (D) are anti-patterns that needlessly reimplement by hand what V2 provides natively.
+Explanation: CodePipeline V2 supports fine-grained triggers (`filePaths`, branches, and tags filters) and execution modes (SUPERSEDED/QUEUED/PARALLEL) that V1 lacks. To run only when a specific path changes you need V2's `filePaths` trigger, and queuing concurrent commits is the QUEUED execution mode. V1 (C) has no path filter or variables. Lambda parsing (A) and EventBridge running everything (B) are anti-patterns that needlessly reimplement by hand what V2 provides natively.
 
 ---
 
@@ -139,81 +139,81 @@ Explanation: Canary has a **two-step (a small percentage → all the rest)** str
 
 **Question 3.** You want to verify at deployment time that a container image has not been tampered with since it was built and was made by a trusted principal. What is the most appropriate mechanism?
 
-A) Encrypt the image with KMS
+A) Restrict push permission with an IAM policy
 
-B) Sign with AWS Signer + ECR Image Signing and verify the signature with Notation at deployment
+B) Encrypt the image with KMS
 
-C) Restrict access with an S3 bucket ACL
+C) Sign with AWS Signer + ECR Image Signing and verify the signature with Notation at deployment
 
-D) Restrict push permission with an IAM policy
+D) Restrict access with an S3 bucket ACL
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Preventing tampering (integrity and proof of origin) is the domain of **signing**. If you sign artifacts with AWS Signer and verify the signature at deployment with ECR Image Signing/Notation, you are assured that the image is exactly as built and was made by a trusted signer. KMS (A) is confidentiality (encryption), not integrity or origin. The lesson of supply chain attacks like SolarWinds is precisely that "even an encrypted, signed channel is powerless if the build is contaminated," which is why SLSA/SBOM/signature verification became standard. An ACL (C) and push restrictions (D) are only access control, not proof of integrity.
+Explanation: Preventing tampering (integrity and proof of origin) is the domain of **signing**. If you sign artifacts with AWS Signer and verify the signature at deployment with ECR Image Signing/Notation, you are assured that the image is exactly as built and was made by a trusted signer. KMS (B) is confidentiality (encryption), not integrity or origin. The lesson of supply chain attacks like SolarWinds is precisely that "even an encrypted, signed channel is powerless if the build is contaminated," which is why SLSA/SBOM/signature verification became standard. An ACL (D) and push restrictions (A) are only access control, not proof of integrity.
 
 ---
 
 **Question 4.** You want to automatically detect on a regular basis the possibility that someone manually changed a resource managed by CloudFormation in the console, and to send a notification when found. What is the most appropriate pattern?
 
-A) Create a Change Set every time
+A) Run Drift Detection periodically with an EventBridge Scheduled Rule + SNS notification when drift is found (or a Config rule + Auto-Remediation)
 
-B) Run Drift Detection periodically with an EventBridge Scheduled Rule + SNS notification when drift is found (or a Config rule + Auto-Remediation)
+B) Configure a Rollback Configuration
 
-C) Block all changes with a Stack Policy
+C) Create a Change Set every time
 
-D) Configure a Rollback Configuration
+D) Block all changes with a Stack Policy
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Drift is "the difference between the declared code state and the actual state," and automatic detection is the pattern of running Drift Detection periodically with an EventBridge Scheduled Rule and announcing the result through SNS, or using an AWS Config stack drift rule + Auto-Remediation to return to the code state. A Change Set (A) is only a preview of changes before applying, not after-the-fact drift detection. A Stack Policy (C) protects specific resources during stack updates and does not detect manual console changes. A Rollback Configuration (D) is a rollback trigger for a failed deployment.
+Explanation: Drift is "the difference between the declared code state and the actual state," and automatic detection is the pattern of running Drift Detection periodically with an EventBridge Scheduled Rule and announcing the result through SNS, or using an AWS Config stack drift rule + Auto-Remediation to return to the code state. A Change Set (C) is only a preview of changes before applying, not after-the-fact drift detection. A Stack Policy (D) protects specific resources during stack updates and does not detect manual console changes. A Rollback Configuration (B) is a rollback trigger for a failed deployment.
 
 ---
 
 **Question 5.** You want to roll out an application's feature flags gradually, block bad configuration values before deployment, and roll back automatically when a problem occurs. What is the most appropriate combination?
 
-A) Store the flags in a Parameter Store SecureString
+A) AppConfig + Validator (JSON Schema/Lambda) + Deployment Strategy (gradual rollout) + automatic rollback by CloudWatch Alarm
 
-B) AppConfig + Validator (JSON Schema/Lambda) + Deployment Strategy (gradual rollout) + automatic rollback by CloudWatch Alarm
+B) Store the flags in a Parameter Store SecureString
 
 C) Store the flags in Secrets Manager and rotate them
 
 D) Keep the flags in DynamoDB and have the application poll directly
 
-**Answer: B**
+**Answer: A**
 
-Explanation: AppConfig is the only service that treats a configuration change "like a deployment": it provides advance validation with a Validator (blocking bad values), gradual rollout with a Deployment Strategy, and automatic rollback through CloudWatch Alarm integration. Parameter Store (A), Secrets Manager (C), and your own DynamoDB (D) do not have validation, gradual deployment, or automatic rollback built in. Remember, though, that AppConfig is a polling model (not push).
+Explanation: AppConfig is the only service that treats a configuration change "like a deployment": it provides advance validation with a Validator (blocking bad values), gradual rollout with a Deployment Strategy, and automatic rollback through CloudWatch Alarm integration. Parameter Store (B), Secrets Manager (C), and your own DynamoDB (D) do not have validation, gradual deployment, or automatic rollback built in. Remember, though, that AppConfig is a polling model (not push).
 
 ---
 
 **Question 6.** CodePipeline in the Tooling (CICD) account tries to deploy a CloudFormation stack cross-account to a Spoke account but fails with an "Access Denied (KMS)" error. What is the most common root cause?
 
-A) The Spoke account lacks CloudFormation permissions
+A) A Change Set was not created
 
-B) The artifact is encrypted with the Tooling account's KMS CMK, and the KMS key policy does not give the Spoke account's deployment Role permission to decrypt with that key (both the S3 bucket policy and the KMS key policy must allow the Spoke)
+B) The pipeline is V1
 
-C) The pipeline is V1
+C) The Spoke account lacks CloudFormation permissions
 
-D) A Change Set was not created
+D) The artifact is encrypted with the Tooling account's KMS CMK, and the KMS key policy does not give the Spoke account's deployment Role permission to decrypt with that key (both the S3 bucket policy and the KMS key policy must allow the Spoke)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: This is the classic trap of cross-account pipelines. If the artifact in the Tooling account's S3 is encrypted with a KMS CMK, then for the Spoke's deployment Role to read it, (1) the S3 bucket policy must allow the Spoke and (2) **the KMS key policy must also allow the Spoke to decrypt**. If either is missing, you get KMS Access Denied. Beginners fix only S3 and forget KMS. CloudFormation permissions (A), whether it is V1 (C), and Change Sets (D) are not causes of a KMS error.
+Explanation: This is the classic trap of cross-account pipelines. If the artifact in the Tooling account's S3 is encrypted with a KMS CMK, then for the Spoke's deployment Role to read it, (1) the S3 bucket policy must allow the Spoke and (2) **the KMS key policy must also allow the Spoke to decrypt**. If either is missing, you get KMS Access Denied. Beginners fix only S3 and forget KMS. CloudFormation permissions (C), whether it is V1 (B), and Change Sets (A) are not causes of a KMS error.
 
 ---
 
 **Question 7.** In a new AWS environment, you want to configure GitHub Actions to deploy to AWS resources without static access keys. What is the most appropriate method?
 
-A) Create an IAM User and store the access key in GitHub Secrets
+A) Use the root account credentials
 
-B) Register an IAM OIDC Identity Provider and configure GitHub Actions to get short-lived credentials through `AssumeRoleWithWebIdentity`
+B) Create an IAM User and store the access key in GitHub Secrets
 
-C) Use the root account credentials
+C) Register an IAM OIDC Identity Provider and configure GitHub Actions to get short-lived credentials through `AssumeRoleWithWebIdentity`
 
 D) Migrate to CodeCommit
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Static keys are the source of leakage and rotation burden. GitHub Actions issues GitHub's OIDC token, and if you register an OIDC Identity Provider in AWS and allow only a specific repo/branch in the trust policy, it can obtain short-lived STS credentials through `AssumeRoleWithWebIdentity` and deploy, with no long-term keys at all. IAM User keys (A) are the static-key anti-pattern, root credentials (C) are a serious security violation, and migrating to CodeCommit (D) is a large repository move that does nothing about GitHub Actions' static keys. For the same purpose (removing static keys) on an on-premises machine, you use IAM Roles Anywhere.
+Explanation: Static keys are the source of leakage and rotation burden. GitHub Actions issues GitHub's OIDC token, and if you register an OIDC Identity Provider in AWS and allow only a specific repo/branch in the trust policy, it can obtain short-lived STS credentials through `AssumeRoleWithWebIdentity` and deploy, with no long-term keys at all. IAM User keys (B) are the static-key anti-pattern, root credentials (A) are a serious security violation, and migrating to CodeCommit (D) is a large repository move that does nothing about GitHub Actions' static keys. For the same purpose (removing static keys) on an on-premises machine, you use IAM Roles Anywhere.
 
 ---
 

@@ -252,23 +252,23 @@ To sum up the six weeks: build the foundation with **basic concepts (containment
 **Question 1.** AIF-C01 exam structure: correct?
 
 A) 100 questions, 60 min, 800 passing  
-B) 65 questions, 90 min, 700 passing (1000 total)  
-C) 50 questions, 120 min, 600 passing  
-D) 30 questions, 45 min, 900 passing  
+B) 50 questions, 120 min, 600 passing  
+C) 30 questions, 45 min, 900 passing  
+D) 65 questions, 90 min, 700 passing (1000 total)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: AIF-C01 is 65 questions in 90 minutes, passing 700/1000. ~15 unscored evaluation. Other choices wrong on count, time, or score.
 
 ---
 
 **Question 2.** "Auto-extract amount and item table from scanned invoice" — core verb catches what service?
 
-A) Amazon Comprehend  
-B) Amazon Textract  
-C) Amazon Lex  
-D) Amazon Polly  
+A) Amazon Polly  
+B) Amazon Lex  
+C) Amazon Comprehend  
+D) Amazon Textract  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Verb "extract" on scanned doc = Textract. Comprehend analyzes meaning/sentiment, Lex is chatbot, Polly is voice synth — doc text·table extraction mismatch.
 
 ---
@@ -299,12 +299,12 @@ Explanation: Hallucination fix's standard: real evidence docs (RAG) — model an
 
 **Question 5.** Two services (e.g., Textract vs Comprehend) both seem fitting. Safest verification when picking between them?
 
-A) Pick first alphabetically  
-B) Problem's core **verb** recheck to distinguish task type  
-C) Pick pricier service  
-D) Always newest service  
+A) Pick pricier service  
+B) Always newest service  
+C) Pick first alphabetically  
+D) Problem's core **verb** recheck to distinguish task type  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Trap questions split on one keyword — problem core verb recheck ("extract/analyze/generate" etc.) distinguishing work type is most reliable. Alphabet order, pricing, release date are task-fitness unrelated.
 
 ---

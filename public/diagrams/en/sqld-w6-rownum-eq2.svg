@@ -1,64 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="t d" font-family="system-ui,'Malgun Gothic',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" width="760" height="312" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
 <title id="t">Why ROWNUM = 2 returns 0 rows</title>
-<desc id="d">A rejected row does not use up its number, so every row is a candidate for 1 and is rejected. With ROWNUM &lt;= 3, rows 1 to 3 pass with numbers 1 to 3, giving 3 rows.</desc>
-<style>text{font-size:12.5px;font-weight:600;fill:#adbac7;text-anchor:middle}.m{font-weight:400;fill:#768390}.a{text-anchor:start}.e{text-anchor:end}.fo{fill:#f0a35e}.fb{fill:#6cb6ff}.fg{fill:#8ddb8c}.fn{fill:#768390}.k{fill:#2d333b;stroke-opacity:.7}.cb{stroke:#6cb6ff}.co{stroke:#f0a35e}.cg{stroke:#8ddb8c}.cn{stroke:#768390}</style>
-<defs><marker id="6rownumeq2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".85"/></marker><marker id="6rownumeq2o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e" fill-opacity=".85"/></marker><marker id="6rownumeq2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ddb8c" fill-opacity=".85"/></marker></defs>
-<rect x="1" y="1" width="758" height="258" rx="8" fill="#22272e" stroke="#373e47"/>
-<text x="195" y="34" class="fo" font-size="13">WHERE ROWNUM = 2</text>
-<rect x="40" y="50" width="64" height="26" rx="6" class="k cn"/>
-<text x="72" y="67.375">row 1</text>
-<line x1="104" y1="63" x2="132" y2="63" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2b)"/>
-<rect x="134" y="50" width="88" height="26" rx="6" class="k cb"/>
-<text x="178" y="67.375">cand 1</text>
-<line x1="222" y1="63" x2="250" y2="63" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2o)"/>
-<rect x="252" y="50" width="90" height="26" rx="6" class="k co"/>
-<text x="297" y="67.375" class="fo">reject</text>
-<rect x="40" y="84" width="64" height="26" rx="6" class="k cn"/>
-<text x="72" y="101.375">row 2</text>
-<line x1="104" y1="97" x2="132" y2="97" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2b)"/>
-<rect x="134" y="84" width="88" height="26" rx="6" class="k cb"/>
-<text x="178" y="101.375">cand 1</text>
-<line x1="222" y1="97" x2="250" y2="97" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2o)"/>
-<rect x="252" y="84" width="90" height="26" rx="6" class="k co"/>
-<text x="297" y="101.375" class="fo">reject</text>
-<text x="195" y="137" class="fn" font-size="16">...</text>
-<rect x="100" y="196" width="190" height="28" rx="6" class="k co"/>
-<text x="195" y="214.375">0 rows</text>
-<text x="195" y="242" class="m" font-size="11">A rejected row keeps the number, so the candidate stays 1</text>
-<text x="565" y="34" class="fg" font-size="13">WHERE ROWNUM &lt;= 3</text>
-<rect x="410" y="50" width="64" height="26" rx="6" class="k cn"/>
-<text x="442" y="67.375">row 1</text>
-<line x1="474" y1="63" x2="502" y2="63" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2b)"/>
-<rect x="504" y="50" width="88" height="26" rx="6" class="k cb"/>
-<text x="548" y="67.375">cand 1</text>
-<line x1="592" y1="63" x2="620" y2="63" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2g)"/>
-<rect x="622" y="50" width="90" height="26" rx="6" class="k cg"/>
-<text x="667" y="67.375" class="fg">pass</text>
-<rect x="410" y="84" width="64" height="26" rx="6" class="k cn"/>
-<text x="442" y="101.375">row 2</text>
-<line x1="474" y1="97" x2="502" y2="97" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2b)"/>
-<rect x="504" y="84" width="88" height="26" rx="6" class="k cb"/>
-<text x="548" y="101.375">cand 2</text>
-<line x1="592" y1="97" x2="620" y2="97" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2g)"/>
-<rect x="622" y="84" width="90" height="26" rx="6" class="k cg"/>
-<text x="667" y="101.375" class="fg">pass</text>
-<rect x="410" y="118" width="64" height="26" rx="6" class="k cn"/>
-<text x="442" y="135.375">row 3</text>
-<line x1="474" y1="131" x2="502" y2="131" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2b)"/>
-<rect x="504" y="118" width="88" height="26" rx="6" class="k cb"/>
-<text x="548" y="135.375">cand 3</text>
-<line x1="592" y1="131" x2="620" y2="131" stroke="#8ddb8c" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2g)"/>
-<rect x="622" y="118" width="90" height="26" rx="6" class="k cg"/>
-<text x="667" y="135.375" class="fg">pass</text>
-<rect x="410" y="152" width="64" height="26" rx="6" class="k cn"/>
-<text x="442" y="169.375">row 4</text>
-<line x1="474" y1="165" x2="502" y2="165" stroke="#6cb6ff" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2b)"/>
-<rect x="504" y="152" width="88" height="26" rx="6" class="k cb"/>
-<text x="548" y="169.375">cand 4</text>
-<line x1="592" y1="165" x2="620" y2="165" stroke="#f0a35e" stroke-opacity=".75" stroke-width="1.5" marker-end="url(#6rownumeq2o)"/>
-<rect x="622" y="152" width="90" height="26" rx="6" class="k co"/>
-<text x="667" y="169.375" class="fo">reject</text>
-<rect x="470" y="196" width="190" height="28" rx="6" class="k cg"/>
-<text x="565" y="214.375">3 rows</text>
-<text x="565" y="242" class="m" font-size="11">The number advances only when a row passes</text>
+<desc id="d">In WHERE ROWNUM = 2 the first row gets candidate number 1 and is rejected, the number is not consumed, so the next row is candidate 1 again and nothing ever passes: 0 rows. In ROWNUM &lt;= 3 the number advances each time a row passes, so rows 1 to 3 pass and row 4 is rejected: 3 rows.</desc>
+<rect x="1" y="1" width="758" height="310" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="24" y="30" width="348" height="266" rx="8" fill="#e5534b" fill-opacity="0.05" stroke="#e5534b" stroke-opacity="0.6" stroke-width="1"/>
+<text x="198" y="52" fill="#e5534b" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">WHERE ROWNUM = 2</text>
+<text x="78" y="74" fill="#909dab" font-size="10" font-weight="500" text-anchor="middle">row</text>
+<text x="198" y="74" fill="#909dab" font-size="10" font-weight="500" text-anchor="middle">candidate</text>
+<text x="308" y="74" fill="#909dab" font-size="10" font-weight="500" text-anchor="middle">verdict</text>
+<rect x="40" y="82" width="316" height="30" rx="7" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.4" stroke-width="1"/>
+<text x="78" y="102" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">row 1</text>
+<rect x="158" y="87" width="62" height="20" rx="10" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<text x="189" y="101" fill="#539bf5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">#1</text>
+<circle cx="286" cy="97" r="10" fill="#e5534b" fill-opacity=".2" stroke="#e5534b"/>
+<text x="286" y="102" fill="#e5534b" font-size="13" font-weight="700" text-anchor="middle">✗</text>
+<text x="302" y="101" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="start">reject</text>
+<rect x="40" y="118" width="316" height="30" rx="7" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.4" stroke-width="1"/>
+<text x="78" y="138" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">row 2</text>
+<rect x="158" y="123" width="62" height="20" rx="10" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<text x="189" y="137" fill="#539bf5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">#1</text>
+<circle cx="286" cy="133" r="10" fill="#e5534b" fill-opacity=".2" stroke="#e5534b"/>
+<text x="286" y="138" fill="#e5534b" font-size="13" font-weight="700" text-anchor="middle">✗</text>
+<text x="302" y="137" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="start">reject</text>
+<rect x="40" y="154" width="316" height="30" rx="7" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.4" stroke-width="1"/>
+<text x="78" y="174" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">row 3</text>
+<rect x="158" y="159" width="62" height="20" rx="10" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<text x="189" y="173" fill="#539bf5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">#1</text>
+<circle cx="286" cy="169" r="10" fill="#e5534b" fill-opacity=".2" stroke="#e5534b"/>
+<text x="286" y="174" fill="#e5534b" font-size="13" font-weight="700" text-anchor="middle">✗</text>
+<text x="302" y="173" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="start">reject</text>
+<text x="198" y="208" fill="#909dab" font-size="18" font-weight="500" text-anchor="middle">⋮</text>
+<rect x="128" y="236" width="140" height="30" rx="15" fill="#e5534b" fill-opacity="0.18" stroke="#e5534b" stroke-opacity="1" stroke-width="1"/>
+<text x="198" y="257" fill="#e5534b" font-size="14" font-weight="700" text-anchor="middle">0 rows</text>
+<text x="198" y="284" fill="#909dab" font-size="11" font-weight="500" text-anchor="middle">A rejected row keeps the number, so the candidate stays 1</text>
+<rect x="388" y="30" width="348" height="266" rx="8" fill="#57ab5a" fill-opacity="0.05" stroke="#57ab5a" stroke-opacity="0.6" stroke-width="1"/>
+<text x="562" y="52" fill="#57ab5a" font-size="13" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">WHERE ROWNUM &lt;= 3</text>
+<text x="442" y="74" fill="#909dab" font-size="10" font-weight="500" text-anchor="middle">row</text>
+<text x="562" y="74" fill="#909dab" font-size="10" font-weight="500" text-anchor="middle">candidate</text>
+<text x="672" y="74" fill="#909dab" font-size="10" font-weight="500" text-anchor="middle">verdict</text>
+<rect x="404" y="82" width="316" height="30" rx="7" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.4" stroke-width="1"/>
+<text x="442" y="102" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">row 1</text>
+<rect x="522" y="87" width="62" height="20" rx="10" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<text x="553" y="101" fill="#539bf5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">#1</text>
+<circle cx="650" cy="97" r="10" fill="#57ab5a" fill-opacity=".2" stroke="#57ab5a"/>
+<text x="650" y="102" fill="#57ab5a" font-size="13" font-weight="700" text-anchor="middle">✓</text>
+<text x="666" y="101" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="start">pass</text>
+<rect x="404" y="118" width="316" height="30" rx="7" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.4" stroke-width="1"/>
+<text x="442" y="138" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">row 2</text>
+<rect x="522" y="123" width="62" height="20" rx="10" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<text x="553" y="137" fill="#539bf5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">#2</text>
+<circle cx="650" cy="133" r="10" fill="#57ab5a" fill-opacity=".2" stroke="#57ab5a"/>
+<text x="650" y="138" fill="#57ab5a" font-size="13" font-weight="700" text-anchor="middle">✓</text>
+<text x="666" y="137" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="start">pass</text>
+<rect x="404" y="154" width="316" height="30" rx="7" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.4" stroke-width="1"/>
+<text x="442" y="174" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">row 3</text>
+<rect x="522" y="159" width="62" height="20" rx="10" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<text x="553" y="173" fill="#539bf5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">#3</text>
+<circle cx="650" cy="169" r="10" fill="#57ab5a" fill-opacity=".2" stroke="#57ab5a"/>
+<text x="650" y="174" fill="#57ab5a" font-size="13" font-weight="700" text-anchor="middle">✓</text>
+<text x="666" y="173" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="start">pass</text>
+<rect x="404" y="190" width="316" height="30" rx="7" fill="#545d68" fill-opacity="0.08" stroke="#545d68" stroke-opacity="0.4" stroke-width="1"/>
+<text x="442" y="210" fill="#cdd9e5" font-size="12" font-weight="600" text-anchor="middle">row 4</text>
+<rect x="522" y="195" width="62" height="20" rx="10" fill="#539bf5" fill-opacity="0.2" stroke="#539bf5" stroke-opacity="0.8" stroke-width="1"/>
+<text x="553" y="209" fill="#539bf5" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Consolas,monospace">#4</text>
+<circle cx="650" cy="205" r="10" fill="#e5534b" fill-opacity=".2" stroke="#e5534b"/>
+<text x="650" y="210" fill="#e5534b" font-size="13" font-weight="700" text-anchor="middle">✗</text>
+<text x="666" y="209" fill="#909dab" font-size="10.5" font-weight="500" text-anchor="start">reject</text>
+<rect x="492" y="236" width="140" height="30" rx="15" fill="#57ab5a" fill-opacity="0.18" stroke="#57ab5a" stroke-opacity="1" stroke-width="1"/>
+<text x="562" y="257" fill="#57ab5a" font-size="14" font-weight="700" text-anchor="middle">3 rows</text>
+<text x="562" y="284" fill="#909dab" font-size="11" font-weight="500" text-anchor="middle">The number advances only when a row passes</text>
 </svg>

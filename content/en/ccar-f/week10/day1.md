@@ -100,9 +100,9 @@ Explanation: A simple, immediate task with almost no intermediate steps worth is
 **Question 4.** What grows along with launching several subagents in parallel?
 
 A) The number of tokens accumulating in the lead agent's context window  
-B) The combined token cost, which can grow by as many times as there are subagents  
-C) The kinds of tools a subagent can use (they grow automatically)  
-D) The number of lines of server-side code  
+B) The number of lines of server-side code  
+C) The combined token cost, which can grow by as many times as there are subagents  
+D) The kinds of tools a subagent can use (they grow automatically)  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Each subagent builds up its own separate context, so total token usage (the combined token cost) can grow by as many times as there are subagents launched in parallel. The lead agent's own context, in contrast, stays clean.

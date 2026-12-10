@@ -251,34 +251,34 @@ rm practice.txt
 
 **문제 1.** `vi`에서 현재 커서 위치의 다음(뒤)부터 텍스트를 입력하는 키는?
 
-A) `i`
-B) `a`
+A) `a`
+B) `i`
 C) `o`
 D) `I`
 
-**정답: B**
+**정답: A**
 해설: `a`(append)는 커서 뒤에서 입력을 시작한다. `i`(insert)는 커서 앞에서, `o`는 아래 행을 새로 열고, `I`는 행 맨 앞에서 입력을 시작한다.
 
 ---
 
 **문제 2.** `vi`의 명령 모드에서 현재 행을 삭제하는 명령은?
 
-A) `x`
-B) `dw`
-C) `dd`
-D) `yy`
+A) `yy`
+B) `x`
+C) `dw`
+D) `dd`
 
-**정답: C**
+**정답: D**
 해설: `dd`는 현재 행 전체를 삭제(잘라내기)한다. `x`는 한 글자 삭제, `dw`는 단어 삭제, `yy`는 행 복사(삭제가 아님)이다.
 
 ---
 
 **문제 3.** `vi`에서 저장하지 않고 강제로 종료하는 명령은?
 
-A) `:wq`
-B) `:q`
+A) `:q`
+B) `:x`
 C) `:q!`
-D) `:x`
+D) `:wq`
 
 **정답: C**
 해설: `:q!`는 변경 사항을 버리고 강제 종료한다. `:wq`는 저장 후 종료, `:q`는 변경이 있으면 종료를 거부, `:x`는 변경된 경우에만 저장 후 종료이다.
@@ -300,35 +300,35 @@ D) `:1,5s/apple/orange/g`
 **문제 5.** `vi`에서 복사(yank)한 내용을 붙여넣는 명령은?
 
 A) `y`
-B) `p`
-C) `c`
+B) `c`
+C) `p`
 D) `d`
 
-**정답: B**
+**정답: C**
 해설: `p`(paste/put)는 복사하거나 삭제한 내용을 붙여넣는다. `y`는 복사(yank), `c`는 변경(change), `d`는 삭제(delete)이다.
 
 ---
 
 **문제 6.** vim에서 행 번호를 표시하도록 영구 설정하려면 `.vimrc`에 추가할 항목은?
 
-A) `set number`
-B) `set autoindent`
-C) `syntax on`
+A) `set autoindent`
+B) `syntax on`
+C) `set number`
 D) `set hlsearch`
 
-**정답: A**
+**정답: C**
 해설: `set number`(또는 `set nu`)는 행 번호를 표시한다. `set autoindent`는 자동 들여쓰기, `syntax on`은 구문 강조, `set hlsearch`는 검색 결과 강조이다.
 
 ---
 
 **문제 7.** `nano` 에디터에서 파일을 저장(write out)하는 단축키는?
 
-A) `Ctrl+X`
-B) `Ctrl+O`
+A) `Ctrl+O`
+B) `Ctrl+X`
 C) `Ctrl+W`
 D) `Ctrl+K`
 
-**정답: B**
+**정답: A**
 해설: `nano`에서 `Ctrl+O`(write Out)가 저장이다. `Ctrl+X`는 종료, `Ctrl+W`는 검색(Where is), `Ctrl+K`는 행 잘라내기이다.
 
 ---

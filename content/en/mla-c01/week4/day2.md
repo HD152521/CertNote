@@ -236,58 +236,58 @@ In the next post, we look at SageMaker AMT, which automatically optimizes the hy
 
 A) Semantic Segmentation  
 B) XGBoost  
-C) BlazingText  
-D) DeepAR  
+C) DeepAR  
+D) BlazingText  
 
 **Answer: B**  
-Explanation: XGBoost is effectively the default choice for classification and regression on structured tabular data, handles nonlinear relationships and missing values well, and can be used as a built-in without writing code. A is for image pixel segmentation, C is for text, and D is for time series forecasting, so they are unsuitable for a structured classification problem.
+Explanation: XGBoost is effectively the default choice for classification and regression on structured tabular data, handles nonlinear relationships and missing values well, and can be used as a built-in without writing code. A is for image pixel segmentation, D is for text, and C is for time series forecasting, so they are unsuitable for a structured classification problem.
 
 ---
 
 **Question 2.** You want to feed hundreds of GB of training data into a built-in algorithm as efficiently as possible while streaming it in Pipe mode. What is the recommended data format?
 
-A) CSV  
-B) JSON  
-C) RecordIO-protobuf  
-D) XML  
+A) JSON  
+B) XML  
+C) CSV  
+D) RecordIO-protobuf  
 
-**Answer: C**  
-Explanation: RecordIO-protobuf compresses and serializes data in binary, making it the most efficient for streaming large data in Pipe mode, and many built-in algorithms recommend it. A is text, so it is large and incurs parsing cost, and B and D are unsuitable as built-in training input formats.
+**Answer: D**  
+Explanation: RecordIO-protobuf compresses and serializes data in binary, making it the most efficient for streaming large data in Pipe mode, and many built-in algorithms recommend it. C is text, so it is large and incurs parsing cost, and A and B are unsuitable as built-in training input formats.
 
 ---
 
 **Question 3.** You need to determine both the locations (bounding boxes) of multiple objects appearing in an image and the class of each object. Which built-in algorithm is suitable?
 
 A) Image Classification  
-B) Object Detection  
-C) K-Means  
+B) K-Means  
+C) Object Detection  
 D) PCA  
 
-**Answer: B**  
-Explanation: Object Detection predicts the locations and classes of multiple objects in an image together, so it exactly matches this requirement. A assigns only a single label to the whole image, C is clustering, and D is dimensionality reduction, all unrelated to detecting object locations.
+**Answer: C**  
+Explanation: Object Detection predicts the locations and classes of multiple objects in an image together, so it exactly matches this requirement. A assigns only a single label to the whole image, B is clustering, and D is dimensionality reduction, all unrelated to detecting object locations.
 
 ---
 
 **Question 4.** When providing training data in CSV format to the XGBoost built-in algorithm, what is the correct format rule?
 
 A) The first column must be the target (label) and there must be no header row  
-B) The last column must be the target and a header must be present  
-C) The target column must be split into a separate file  
-D) All values must be converted to binary  
+B) All values must be converted to binary  
+C) The last column must be the target and a header must be present  
+D) The target column must be split into a separate file  
 
 **Answer: A**  
-Explanation: For CSV input, XGBoost treats the first column as the target and requires that there be no header row. B reverses both the position and the header rule, C is not how built-in XGBoost takes input, and D describes a format other than CSV.
+Explanation: For CSV input, XGBoost treats the first column as the target and requires that there be no header row. C reverses both the position and the header rule, D is not how built-in XGBoost takes input, and B describes a format other than CSV.
 
 ---
 
 **Question 5.** You want to train word embeddings (Word2Vec) from a large text corpus very quickly. Which built-in algorithm is most suitable?
 
-A) Linear Learner  
-B) Random Cut Forest  
-C) BlazingText  
-D) Factorization Machines  
+A) Random Cut Forest  
+B) BlazingText  
+C) Factorization Machines  
+D) Linear Learner  
 
-**Answer: C**  
-Explanation: BlazingText is a built-in algorithm highly optimized for Word2Vec embedding training and text classification, processing them very quickly. A is a linear model, B is anomaly detection, and D is for sparse recommendation, none of which matches the goal of training word embeddings.
+**Answer: B**  
+Explanation: BlazingText is a built-in algorithm highly optimized for Word2Vec embedding training and text classification, processing them very quickly. D is a linear model, A is anomaly detection, and C is for sparse recommendation, none of which matches the goal of training word embeddings.
 
 ---

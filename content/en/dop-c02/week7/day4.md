@@ -547,25 +547,25 @@ In the next article we wrap up this week by tying SAM, CDK, Lambda, and Step Fun
 
 **Question 1.** Which statement most accurately describes the essential difference between Standard and Express Workflows?
 
-A) Standard is 1 year, exactly-once, billed per state transition; Express is 5 minutes, at-least-once, billed per invocation + execution time
-B) The same engine, only the price differs
-C) Express can do human approval
-D) Standard supports only synchronous invocation
+A) Express can do human approval
+B) Standard supports only synchronous invocation
+C) Standard is 1 year, exactly-once, billed per state transition; Express is 5 minutes, at-least-once, billed per invocation + execution time
+D) The same engine, only the price differs
 
-**Answer: A**
-Explanation: The difference in pricing model is decisive. Short + high-frequency workloads (IoT, API backends) blow up in cost on Standard, so Express is reasonable. Long + low-frequency ones (deployments, including human approval) violate the 5-minute limit on Express, so Standard fits. Exactly-once vs at-least-once is decisive in scenarios like payments where duplicates are forbidden. C is the opposite (Express doesn't support TaskToken), and D is the opposite (Standard is async only).
+**Answer: C**
+Explanation: The difference in pricing model is decisive. Short + high-frequency workloads (IoT, API backends) blow up in cost on Standard, so Express is reasonable. Long + low-frequency ones (deployments, including human approval) violate the 5-minute limit on Express, so Standard fits. Exactly-once vs at-least-once is decisive in scenarios like payments where duplicates are forbidden. A is the opposite (Express doesn't support TaskToken), and B is the opposite (Standard is async only).
 
 ---
 
 **Question 2.** What is the standard pattern in Step Functions for waiting on a response from an external system (a Slack bot, human approval)?
 
-A) Wait state + polling
-B) The `.waitForTaskToken` integration pattern + calling SendTaskSuccess/Failure from outside
-C) Infinite Lambda polling
+A) Infinite Lambda polling
+B) Wait state + polling
+C) The `.waitForTaskToken` integration pattern + calling SendTaskSuccess/Failure from outside
 D) Repeating Choice states
 
-**Answer: B**
-Explanation: TaskToken is an implementation of the capability-based security pattern (Henry Levy, 1984). SF issues a token and pauses the workflow (cost nearly 0), and when an external system calls SendTaskSuccess(output) or SendTaskFailure(error) with the token, it resumes immediately. It can wait up to 1 year and can end automatically with TimeoutSeconds. A is inefficient, C blows up cost, and D means something different. On the exam, "human approval" and "external system response" are almost always TaskToken.
+**Answer: C**
+Explanation: TaskToken is an implementation of the capability-based security pattern (Henry Levy, 1984). SF issues a token and pauses the workflow (cost nearly 0), and when an external system calls SendTaskSuccess(output) or SendTaskFailure(error) with the token, it resumes immediately. It can wait up to 1 year and can end automatically with TimeoutSeconds. B is inefficient, A blows up cost, and D means something different. On the exam, "human approval" and "external system response" are almost always TaskToken.
 
 ---
 
@@ -607,25 +607,25 @@ Explanation: Exponential backoff + jitter is the standard for preventing a thund
 
 **Question 6.** "For production deployment, 3-stage approval: security team → DevOps team → automatic deployment, with a 7-day timeout per stage and Slack notification." What workflow design fits?
 
-A) 3 CodePipeline ManualApprovalActions
-B) Standard Workflow + `.waitForTaskToken` 3 times + SNS→Slack notification + TimeoutSeconds: 604800
-C) Express Workflow
-D) EventBridge Schedule
+A) EventBridge Schedule
+B) Express Workflow
+C) 3 CodePipeline ManualApprovalActions
+D) Standard Workflow + `.waitForTaskToken` 3 times + SNS→Slack notification + TimeoutSeconds: 604800
 
-**Answer: B**
-Explanation: Only Standard supports TaskToken; Express does not. A 7-day timeout is a strength of Standard (it violates Express's 5-minute limit). Approval goes through a Slack interactive message → Lambda → SendTaskSuccess(token, output). CodePipeline ManualApprovalAction (A) can also do human approval, but (1) the Slack notification and authentication flow is complicated, (2) the 7-day wait cost and UX are unsuitable, and (3) expressing branching and rollback is weaker than SF. SF expresses more flexible notification and approval workflows.
+**Answer: D**
+Explanation: Only Standard supports TaskToken; Express does not. A 7-day timeout is a strength of Standard (it violates Express's 5-minute limit). Approval goes through a Slack interactive message → Lambda → SendTaskSuccess(token, output). CodePipeline ManualApprovalAction (C) can also do human approval, but (1) the Slack notification and authentication flow is complicated, (2) the 7-day wait cost and UX are unsuitable, and (3) expressing branching and rollback is weaker than SF. SF expresses more flexible notification and approval workflows.
 
 ---
 
 **Question 7.** Multi-step business logic needs an average 300ms synchronous response as an API Gateway backend. What pattern fits?
 
-A) Standard Workflow + StartExecution
+A) Step Functions is unsuitable
 B) Express Workflow + StartSyncExecution + API Gateway AWS service integration
 C) Inline all the logic in a single Lambda
-D) Step Functions is unsuitable
+D) Standard Workflow + StartExecution
 
 **Answer: B**
-Explanation: Express + StartSyncExecution (2019) is the standard for the synchronous workflow pattern. Expressing multi-step logic that finishes within 5 minutes (validate → authenticate → process → record) as a workflow gives visualization, retries, and error handling automatically. Standard is async only and unsuitable for an API backend (A). Inline Lambda (C) is fine for simple cases but lacks multi-step support, retries, and visualization. D says SF is unsuitable, but SF is precisely the answer for this scenario.
+Explanation: Express + StartSyncExecution (2019) is the standard for the synchronous workflow pattern. Expressing multi-step logic that finishes within 5 minutes (validate → authenticate → process → record) as a workflow gives visualization, retries, and error handling automatically. Standard is async only and unsuitable for an API backend (D). Inline Lambda (C) is fine for simple cases but lacks multi-step support, retries, and visualization. A says SF is unsuitable, but SF is precisely the answer for this scenario.
 
 ---
 
@@ -633,11 +633,11 @@ Explanation: Express + StartSyncExecution (2019) is the standard for the synchro
 
 A) Use a Retry block
 B) Accumulate deploymentId per Region with ResultPath + check alarms with Choice + chain RollbackEUW1 → RollbackUSE1 on failure
-C) Use Parallel
-D) Use Map
+C) Use Map
+D) Use Parallel
 
 **Answer: B**
-Explanation: Multi-Region sequential deployment with reverse-order rollback is a classic Step Functions pattern. Accumulate the deploymentId with something like `ResultPath: $.use1Deploy` on each DeployTask, and in Choice branch to the Rollback chain when an alarm fires. Rollback is a reverse-order chain (`Next: RollbackUSE1`). Parallel (C) runs concurrently, so sequencing isn't guaranteed; Map (D) is for repeating the same work and is unsuitable; Retry (A) retries a single task. It is one of the SF patterns that appears most often on the exam.
+Explanation: Multi-Region sequential deployment with reverse-order rollback is a classic Step Functions pattern. Accumulate the deploymentId with something like `ResultPath: $.use1Deploy` on each DeployTask, and in Choice branch to the Rollback chain when an alarm fires. Rollback is a reverse-order chain (`Next: RollbackUSE1`). Parallel (D) runs concurrently, so sequencing isn't guaranteed; Map (C) is for repeating the same work and is unsuitable; Retry (A) retries a single task. It is one of the SF patterns that appears most often on the exam.
 
 ---
 

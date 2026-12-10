@@ -159,33 +159,33 @@ Tomorrow (Day 80) is the wrap-up of all 16 weeks + a practice exam + D-Day strat
 
 **Question 1.** Security patches must be applied monthly to 500 EC2 instances, but security policy forbids SSH and Bastions. Patches must be rolled out gradually by group during set time windows. What is the most suitable configuration?
 
-A) Run manual patch commands in bulk with Run Command
+A) Replace instances with CloudFormation
 
-B) SSM Patch Manager + Maintenance Window + Session Manager
+B) Configure yum-cron on each EC2
 
-C) Configure yum-cron on each EC2
+C) Run manual patch commands in bulk with Run Command
 
-D) Replace instances with CloudFormation
+D) SSM Patch Manager + Maintenance Window + Session Manager
 
-**Answer: B**
+**Answer: D**
 
-Explanation: "SSH forbidden + patch automation + time window control + gradual by group" is answered directly by the SSM set of 3. Patch Manager rolls out gradually with patch baselines and patch groups, Maintenance Window controls the time window, and when debugging, Session Manager connects without SSH keys or a Bastion (CloudTrail audit). A (manual Run Command) is weak on automation, time control, and gradual rollout. C (yum-cron) gives no central control, auditing, or time control. D (instance replacement) is an excessive change, not patching. Pitfall: "SSH forbidden + patching" is Patch Manager + Session Manager.
+Explanation: "SSH forbidden + patch automation + time window control + gradual by group" is answered directly by the SSM set of 3. Patch Manager rolls out gradually with patch baselines and patch groups, Maintenance Window controls the time window, and when debugging, Session Manager connects without SSH keys or a Bastion (CloudTrail audit). C (manual Run Command) is weak on automation, time control, and gradual rollout. B (yum-cron) gives no central control, auditing, or time control. A (instance replacement) is an excessive change, not patching. Pitfall: "SSH forbidden + patching" is Patch Manager + Session Manager.
 
 ---
 
 **Question 2.** You want to deploy Lambda function v2 by increasing traffic gradually from 1%, and automatically roll back to v1 if a CloudWatch alarm fires. What is the most suitable method?
 
-A) Manually adjust the Lambda Alias weights
+A) Control traffic with Step Functions
 
 B) CodeDeploy Lambda Canary
 
-C) Branch with API Gateway Stage variables
+C) Manually adjust the Lambda Alias weights
 
-D) Control traffic with Step Functions
+D) Branch with API Gateway Stage variables
 
 **Answer: B**
 
-Explanation: CodeDeploy Lambda Canary sends a small share of traffic first and then shifts the rest at once (predefined configs start at 10%; starting at 1% needs a custom deployment configuration; use Linear for multiple steps) while monitoring CloudWatch alarms and automatically rolls back when an alarm fires - it automatically orchestrates the Lambda Alias weight shift. A (manual Alias adjustment) makes people do the gradual shift and automatic rollback, a heavy operational burden. C and D can split traffic, but alarm-linked automatic rollback and gradual deployment automation are not as smooth as with CodeDeploy. Pitfall: "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary. Note: two versions run simultaneously during Canary, so they must be backward-compatible.
+Explanation: CodeDeploy Lambda Canary sends a small share of traffic first and then shifts the rest at once (predefined configs start at 10%; starting at 1% needs a custom deployment configuration; use Linear for multiple steps) while monitoring CloudWatch alarms and automatically rolls back when an alarm fires - it automatically orchestrates the Lambda Alias weight shift. C (manual Alias adjustment) makes people do the gradual shift and automatic rollback, a heavy operational burden. D and A can split traffic, but alarm-linked automatic rollback and gradual deployment automation are not as smooth as with CodeDeploy. Pitfall: "Lambda gradual traffic + automatic rollback" is CodeDeploy Canary. Note: two versions run simultaneously during Canary, so they must be backward-compatible.
 
 ---
 
@@ -193,63 +193,63 @@ Explanation: CodeDeploy Lambda Canary sends a small share of traffic first and t
 
 A) Chaos engineering - MTBF
 
-B) Error Budget - (100% − SLO)
+B) FinOps - unit cost
 
-C) FinOps - unit cost
+C) Error Budget - (100% − SLO)
 
 D) Blue/Green - rollback time
 
-**Answer: B**
+**Answer: C**
 
-Explanation: This is SRE's **Error Budget** model. Since Error Budget = 100% − SLO, with an SLO of 99.9% the budget is about 43 minutes of allowed downtime per month. While budget remains, features are deployed quickly (speed first), and once it is used up, deployment stops and stabilization (reliability first) takes over - mediating the conflict between development speed and operational stability with numbers. A is a deliberate fault injection technique, a different concept. C is a cost operations culture. D is a deployment strategy. Pitfall: "quantifying reliability targets + balancing speed/stability" is Error Budget (=100%−SLO).
+Explanation: This is SRE's **Error Budget** model. Since Error Budget = 100% − SLO, with an SLO of 99.9% the budget is about 43 minutes of allowed downtime per month. While budget remains, features are deployed quickly (speed first), and once it is used up, deployment stops and stabilization (reliability first) takes over - mediating the conflict between development speed and operational stability with numbers. A is a deliberate fault injection technique, a different concept. B is a cost operations culture. D is a deployment strategy. Pitfall: "quantifying reliability targets + balancing speed/stability" is Error Budget (=100%−SLO).
 
 ---
 
 **Question 4.** Every quarter you want to deliberately inject failures to verify system resilience, but the experiment must stop automatically if the real user impact exceeds a threshold. What is the most suitable tool and configuration?
 
-A) Recovery testing with AWS Backup
+A) FIS + Stop Condition (CloudWatch alarm)
 
-B) FIS + Stop Condition (CloudWatch alarm)
+B) Resilience Hub assessment only
 
-C) Resilience Hub assessment only
+C) Trusted Advisor checks
 
-D) Trusted Advisor checks
+D) Recovery testing with AWS Backup
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Chaos engineering is provided as a managed service by **FIS (Fault Injection Service)**, and the **Stop Condition** is the safety net that monitors a CloudWatch alarm and automatically stops the experiment when a threshold is exceeded - it safely implements the spirit of Netflix's Chaos Monkey. A (Backup test) is not fault injection. C (Resilience Hub) only statically assesses the RTO/RPO gap and does not inject real failures. D is a best practices check. Pitfall: "deliberate fault injection + automatic safety stop" is FIS + Stop Condition.
+Explanation: Chaos engineering is provided as a managed service by **FIS (Fault Injection Service)**, and the **Stop Condition** is the safety net that monitors a CloudWatch alarm and automatically stops the experiment when a threshold is exceeded - it safely implements the spirit of Netflix's Chaos Monkey. D (Backup test) is not fault injection. B (Resilience Hub) only statically assesses the RTO/RPO gap and does not inject real failures. C is a best practices check. Pitfall: "deliberate fault injection + automatic safety stop" is FIS + Stop Condition.
 
 ---
 
 **Question 5.** You want to retain years of application logs at low cost while occasionally running ad-hoc analysis with SQL. You want to avoid the burden of operating a cluster. What is the most suitable combination?
 
-A) Permanent retention in CloudWatch Logs + Logs Insights
+A) Load into Redshift
 
-B) Store logs in S3 + SQL queries with Athena
+B) Index into an OpenSearch cluster
 
-C) Index into an OpenSearch cluster
+C) Store logs in S3 + SQL queries with Athena
 
-D) Load into Redshift
+D) Permanent retention in CloudWatch Logs + Logs Insights
 
-**Answer: B**
+**Answer: C**
 
-Explanation: "Low-cost long-term retention + occasional SQL analysis + minimal operational burden" is canonically **S3 (cheap storage, Glacier tiering via Lifecycle) + Athena (serverless SQL, billed by data scanned)**. A (permanent retention in CloudWatch Logs) accumulates storage and Insights scan costs, which is expensive for years of data. C (OpenSearch) is good for real-time search but carries a heavy burden of always-on cluster operation and cost. D (Redshift) is an always-on cluster and excessive for occasionally used log analysis. Pitfall: "low-cost retention + occasional SQL + serverless" is S3+Athena, and "real-time search, dashboards" is OpenSearch.
+Explanation: "Low-cost long-term retention + occasional SQL analysis + minimal operational burden" is canonically **S3 (cheap storage, Glacier tiering via Lifecycle) + Athena (serverless SQL, billed by data scanned)**. D (permanent retention in CloudWatch Logs) accumulates storage and Insights scan costs, which is expensive for years of data. B (OpenSearch) is good for real-time search but carries a heavy burden of always-on cluster operation and cost. A (Redshift) is an always-on cluster and excessive for occasionally used log analysis. Pitfall: "low-cost retention + occasional SQL + serverless" is S3+Athena, and "real-time search, dashboards" is OpenSearch.
 
 ---
 
 **Question 6.** You want to be automatically detected and alerted when costs spike abnormally compared with the usual pattern. It must also catch new anomaly patterns for which you cannot know an absolute threshold in advance. What is the most suitable tool?
 
-A) Absolute threshold alerts with Budgets
+A) Manual CUR analysis
 
-B) Cost Anomaly Detection (ML-based)
+B) Absolute threshold alerts with Budgets
 
 C) Trusted Advisor
 
-D) Manual CUR analysis
+D) Cost Anomaly Detection (ML-based)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Cost Anomaly Detection learns the usual cost patterns with ML and detects and alerts on statistically abnormal spending - it also catches "new anomaly patterns" for which the threshold is not known in advance. A (Budgets) monitors only absolute thresholds set in advance and misses unforeseen patterns. C and D are not automatic ML detection. Pitfall: "no advance threshold possible + automatic detection of anomaly patterns" is Cost Anomaly Detection.
+Explanation: Cost Anomaly Detection learns the usual cost patterns with ML and detects and alerts on statistically abnormal spending - it also catches "new anomaly patterns" for which the threshold is not known in advance. B (Budgets) monitors only absolute thresholds set in advance and misses unforeseen patterns. C and A are not automatic ML detection. Pitfall: "no advance threshold possible + automatic detection of anomaly patterns" is Cost Anomaly Detection.
 
 ---
 
@@ -259,28 +259,28 @@ A) X-Ray SDK
 
 B) ADOT (AWS Distro for OpenTelemetry)
 
-C) CloudWatch Logs
+C) A proprietary APM for each environment
 
-D) A proprietary APM for each environment
+D) CloudWatch Logs
 
 **Answer: B**
 
-Explanation: ADOT is the CNCF OpenTelemetry standard distribution, and with the same SDK and instrumentation it can send telemetry anywhere - AWS, GCP, Azure, on-premises, and third parties (Datadog, etc.) - so it avoids vendor lock-in. A (X-Ray) is an AWS proprietary SDK and has poor multi-cloud portability. C (Logs) is not tracing. D loses standardization and integrated observability. Pitfall: "multi-cloud + vendor-neutral tracing" is ADOT (OpenTelemetry).
+Explanation: ADOT is the CNCF OpenTelemetry standard distribution, and with the same SDK and instrumentation it can send telemetry anywhere - AWS, GCP, Azure, on-premises, and third parties (Datadog, etc.) - so it avoids vendor lock-in. A (X-Ray) is an AWS proprietary SDK and has poor multi-cloud portability. D (Logs) is not tracing. C loses standardization and integrated observability. Pitfall: "multi-cloud + vendor-neutral tracing" is ADOT (OpenTelemetry).
 
 ---
 
 **Question 8.** During a Region failure, instead of automatic health-check-based failover, you want the operations team to assess the situation and switch traffic to another Region manually (but with high reliability). What is the most suitable service?
 
-A) Route 53 Health Check automatic Failover
+A) Change routing with Lambda
 
 B) Route 53 Application Recovery Controller (ARC) Routing Control
 
 C) Global Accelerator automatic
 
-D) Change routing with Lambda
+D) Route 53 Health Check automatic Failover
 
 **Answer: B**
 
-Explanation: Route 53 ARC's **Routing Control** is a high-reliability control panel where a person deliberately presses an on/off switch to switch traffic routing - it prevents automatic health checks from failing over wrongly because of false positives, and switches on the operations team's reviewed decision (with high availability of its own thanks to a data plane distributed across multiple Regions). A (automatic Health Check) involves no human judgment. C (Global Accelerator) is automatic endpoint failover. D is weak on reliability and auditing. Pitfall: "highly reliable manual failover where a person decides" is Route 53 ARC Routing Control.
+Explanation: Route 53 ARC's **Routing Control** is a high-reliability control panel where a person deliberately presses an on/off switch to switch traffic routing - it prevents automatic health checks from failing over wrongly because of false positives, and switches on the operations team's reviewed decision (with high availability of its own thanks to a data plane distributed across multiple Regions). D (automatic Health Check) involves no human judgment. C (Global Accelerator) is automatic endpoint failover. A is weak on reliability and auditing. Pitfall: "highly reliable manual failover where a person decides" is Route 53 ARC Routing Control.
 
 ---

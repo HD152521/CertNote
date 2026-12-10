@@ -50,34 +50,34 @@
 
 **Question 1.** When running an agent as a service, what is the most essential reason to give each request an isolated execution environment?
 
-A) To always make response speed faster  
-B) To prevent one user's work from mixing with another user's data and resources  
-C) Because it lets you write shorter code  
-D) So that you do not need a session store at all  
+A) To prevent one user's work from mixing with another user's data and resources  
+B) Because it lets you write shorter code  
+C) So that you do not need a session store at all  
+D) To always make response speed faster  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The core purpose of an isolated execution environment is to stop the work of several requests or users from reaching each other's data and resources. It is not directly related to speed gains or code length.
 
 ---
 
 **Question 2.** Which is the most appropriate reason to keep session state in a separate store instead of the execution environment?
 
-A) Because the store is always faster  
-B) Because the conversation and state can be resumed even when the execution environment changes or disappears  
-C) Because it lets you lower the security of the execution environment  
-D) Because a session is used only once anyway, so there is no need to store it  
+A) Because it lets you lower the security of the execution environment  
+B) Because a session is used only once anyway, so there is no need to store it  
+C) Because the store is always faster  
+D) Because the conversation and state can be resumed even when the execution environment changes or disappears  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Execution environments can start up fresh for each request and disappear. If state lives in a separate store, the conversation and task state do not break even when the environment changes.
 
 ---
 
 **Question 3.** Which most accurately describes the difference between running your own servers and managed hosting?
 
-A) Managed hosting does not need to apply the isolation and session-separation principles  
-B) Running your own gives high control and a heavy operational burden, while managed gives up some control and lowers the operational burden  
-C) The two differ only in performance, and the operational burden is the same  
-D) Managed hosting can be used only for small demos  
+A) The two differ only in performance, and the operational burden is the same  
+B) Managed hosting can be used only for small demos  
+C) Running your own gives high control and a heavy operational burden, while managed gives up some control and lowers the operational burden  
+D) Managed hosting does not need to apply the isolation and session-separation principles  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Running your own allows fine-grained control, but the team must handle patching, scaling, and incident response, so the operational burden is large. Managed hosting hands that burden to the platform, but the scope of control narrows to the limits the platform sets. The isolation and session-separation principles are equally needed whichever you choose.

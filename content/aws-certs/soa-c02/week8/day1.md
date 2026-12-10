@@ -191,12 +191,12 @@ D) SG는 서브넷 단위, NACL은 ENI 단위 적용
 
 **문제 3.** 신규 VPC에서 Custom NACL을 만들고 인바운드 80번만 허용했더니 HTTP 요청은 들어오는데 응답이 안 나간다. 원인은?
 
-A) Internet Gateway가 attach되지 않음
-B) NACL은 Stateless라 응답 트래픽이 나가는 ephemeral port(1024-65535) 아웃바운드도 명시해야 함
+A) NACL은 Stateless라 응답 트래픽이 나가는 ephemeral port(1024-65535) 아웃바운드도 명시해야 함
+B) Internet Gateway가 attach되지 않음
 C) Security Group에서 차단
 D) 라우팅 테이블의 0.0.0.0/0 경로가 없음
 
-**정답: B**
+**정답: A**
 
 해설: NACL의 가장 흔한 함정. SG는 Stateful이라 connection tracking으로 응답이 자동 통과하지만 NACL은 연결 상태를 추적하지 않는다. 클라이언트가 80번으로 요청을 보낼 때 source port는 OS가 할당한 ephemeral port(Linux는 32768-60999, Windows Vista 이후는 49152-65535)이고, 서버 응답은 그 ephemeral port로 돌아가야 한다. 가장 안전한 패턴은 NACL 아웃바운드에서 1024-65535 전체를 허용하는 것 — 더 좁히면 특정 OS·특정 흐름이 끊긴다.
 
@@ -204,12 +204,12 @@ D) 라우팅 테이블의 0.0.0.0/0 경로가 없음
 
 **문제 4.** IPv6 Private 서브넷의 EC2가 외부로 나가는 통신만 가능하고 외부에서 들어오는 새 연결은 차단되게 하려면?
 
-A) IPv6용 NAT Gateway 사용
-B) Egress-Only Internet Gateway (EIGW) 사용 — IPv6 전용 stateful filter
-C) VPC Endpoint로 모든 외부 통신 라우팅
-D) Standard Internet Gateway에 인바운드 NACL Deny 추가
+A) Standard Internet Gateway에 인바운드 NACL Deny 추가
+B) VPC Endpoint로 모든 외부 통신 라우팅
+C) Egress-Only Internet Gateway (EIGW) 사용 — IPv6 전용 stateful filter
+D) IPv6용 NAT Gateway 사용
 
-**정답: B**
+**정답: C**
 
 해설: IPv6는 주소가 충분해서 NAT의 주소 변환 기능이 불필요하다. 하지만 "외부에서 들어오는 새 연결만 막고 싶다"는 요구는 여전히 있다 — 이게 EIGW의 역할. EIGW는 내부적으로 stateful connection tracking을 수행해서, 내부에서 시작한 연결의 응답은 통과시키고 외부에서 시작한 새 연결은 차단한다. IETF RFC 4864에서 "NAT는 보안이 아니다, stateful firewall이 보안이다"라고 정의한 모델의 직접 구현이다. AWS는 이 표준을 따라 IPv6에서 NAT를 만들지 않고 EIGW만 제공한다.
 
@@ -231,11 +231,11 @@ D) 불가능 — `/28`은 8개 IP만 제공
 **문제 6.** 회사가 새 VPC를 만들고 VPC Interface Endpoint(예: SSM)를 추가했는데, EC2에서 endpoint의 DNS 이름이 resolve되지 않는다. 가장 가능성 높은 원인은?
 
 A) IAM 권한 부족
-B) VPC의 `enableDnsHostnames`가 꺼져 있음 (Interface Endpoint는 둘 다 켜져야 동작)
-C) 서브넷 라우팅 테이블 누락
-D) Security Group이 endpoint에서 오는 트래픽 차단
+B) 서브넷 라우팅 테이블 누락
+C) Security Group이 endpoint에서 오는 트래픽 차단
+D) VPC의 `enableDnsHostnames`가 꺼져 있음 (Interface Endpoint는 둘 다 켜져야 동작)
 
-**정답: B**
+**정답: D**
 
 해설: VPC를 콘솔에서 직접 만들면 `enableDnsHostnames`가 기본 꺼져 있다(default VPC만 자동 켜짐). Interface Endpoint는 endpoint별로 Private DNS 이름(예: `ssm.us-east-1.amazonaws.com`)을 등록해서 인스턴스가 동일한 도메인으로 endpoint를 호출하게 하는데, 이 Private DNS가 동작하려면 VPC가 두 토글(`enableDnsSupport` + `enableDnsHostnames`) 모두 켜져 있어야 한다. 새 VPC 만들 때 두 토글 켜는 게 반사 행동이 돼야 한다. 시험에선 "Interface Endpoint가 동작하지 않는다"는 시나리오로 자주 등장한다.
 
@@ -243,12 +243,12 @@ D) Security Group이 endpoint에서 오는 트래픽 차단
 
 **문제 7.** 운영팀이 NACL을 정리하면서 규칙 번호를 100, 110, 120으로 매겼다. 왜 1, 2, 3이 아니라 10씩 띄우는가?
 
-A) AWS 정책상 100 미만은 사용 불가
-B) 나중에 두 규칙 사이에 새 규칙을 끼워넣기 위해 간격을 둔 컨벤션 (BASIC 줄 번호 매기기에서 유래)
+A) Cisco IOS와의 호환성
+B) AWS 정책상 100 미만은 사용 불가
 C) Performance상 100의 배수가 빠름
-D) Cisco IOS와의 호환성
+D) 나중에 두 규칙 사이에 새 규칙을 끼워넣기 위해 간격을 둔 컨벤션 (BASIC 줄 번호 매기기에서 유래)
 
-**정답: B**
+**정답: D**
 
 해설: NACL은 첫 매칭이 적용되므로 규칙 사이에 새 규칙을 끼워넣을 일이 생긴다. 100, 110, 120으로 띄워두면 나중에 "105번에 새 Deny 규칙 추가"가 가능하다. 1, 2, 3으로 매겼다면 사이에 끼울 수 없어서 기존 규칙 번호를 다 재배치해야 한다. 이 컨벤션은 1960년대 BASIC 언어의 줄 번호 매기기(`10 PRINT / 20 GOTO`)에서 그대로 왔고, Cisco IOS의 ACL도 같은 패턴을 쓴다. NACL 사용자 정의 번호는 1-32766까지 가능하다.
 

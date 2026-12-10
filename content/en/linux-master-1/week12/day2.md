@@ -268,11 +268,11 @@ Open the files with `cat` yourself and look at the real contents to get a feel f
 **Question 1.** What is the absolute path of the file that stores users' encrypted passwords and password expiry policy?
 
 A) /etc/passwd
-B) /etc/group
-C) /etc/shadow
-D) /etc/login.defs
+B) /etc/login.defs
+C) /etc/group
+D) /etc/shadow
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Encrypted passwords and expiry policy are stored in `/etc/shadow` (9 fields). `/etc/passwd` holds basic account info (7 fields), `/etc/group` holds groups, and `/etc/login.defs` holds the default policy values for new accounts.
 
@@ -280,12 +280,12 @@ Explanation: Encrypted passwords and expiry policy are stored in `/etc/shadow` (
 
 **Question 2.** Which pair correctly matches the number of fields in `/etc/passwd` and the meaning of the 7th field?
 
-A) 6 fields - home directory
-B) 7 fields - login shell
-C) 9 fields - login shell
-D) 7 fields - home directory
+A) 7 fields - login shell
+B) 7 fields - home directory
+C) 6 fields - home directory
+D) 9 fields - login shell
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `/etc/passwd` consists of 7 colon-separated fields, and the 7th (last) field is the login shell. The home directory is the 6th field. 9 fields is `/etc/shadow`.
 
@@ -294,9 +294,9 @@ Explanation: `/etc/passwd` consists of 7 colon-separated fields, and the 7th (la
 **Question 3.** In `/etc/fstab`, which field specifies the filesystem check (fsck) order at boot, and what is the value for the root filesystem?
 
 A) 5th field, value 1
-B) 6th field, value 0
+B) 5th field, value 0
 C) 6th field, value 1
-D) 5th field, value 0
+D) 6th field, value 0
 
 **Answer: C**
 
@@ -306,12 +306,12 @@ Explanation: The 6th field of fstab is the fsck check order: root (/) is 1, othe
 
 **Question 4.** Which file to edit and which apply command are correct for enabling IP forwarding so that it persists after reboot?
 
-A) Edit /proc/sys directly, reboot
-B) Edit /etc/sysctl.conf, sysctl -p
-C) Edit /etc/fstab, mount -a
-D) Edit /etc/resolv.conf, sysctl -a
+A) Edit /etc/sysctl.conf, sysctl -p
+B) Edit /etc/fstab, mount -a
+C) Edit /etc/resolv.conf, sysctl -a
+D) Edit /proc/sys directly, reboot
 
-**Answer: B**
+**Answer: A**
 
 Explanation: For a persistent kernel parameter, put `net.ipv4.ip_forward = 1` in `/etc/sysctl.conf` and apply it with `sysctl -p`. Editing `/proc/sys` directly is lost on reboot, and `sysctl -a` is a query command.
 
@@ -319,12 +319,12 @@ Explanation: For a persistent kernel parameter, put `net.ipv4.ip_forward = 1` in
 
 **Question 5.** When does the crontab entry `30 4 * * 0 /backup.sh` run?
 
-A) Every day at 04:30
-B) Every Sunday at 04:30
-C) At 04:00 on the 30th of every month
+A) Every Sunday at 04:30
+B) At 04:00 on the 30th of every month
+C) Every day at 04:30
 D) Every Monday at 04:30
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The field order is minute (30)-hour (4)-day (*)-month (*)-weekday (0). Weekday 0 is Sunday, so it runs every Sunday at 04:30. Weekday 1 is Monday.
 
@@ -332,12 +332,12 @@ Explanation: The field order is minute (30)-hour (4)-day (*)-month (*)-weekday (
 
 **Question 6.** Which directive in `/etc/login.defs` sets the default maximum password age for newly created user accounts?
 
-A) PASS_MIN_DAYS
-B) PASS_WARN_AGE
-C) PASS_MAX_DAYS
-D) PASS_MIN_LEN
+A) PASS_WARN_AGE
+B) PASS_MIN_DAYS
+C) PASS_MIN_LEN
+D) PASS_MAX_DAYS
 
-**Answer: C**
+**Answer: D**
 
 Explanation: `PASS_MAX_DAYS` specifies the maximum days of password use (days until expiry). `PASS_MIN_DAYS` is the minimum change interval, `PASS_WARN_AGE` is the expiry warning days, and `PASS_MIN_LEN` is the minimum length.
 
@@ -345,12 +345,12 @@ Explanation: `PASS_MAX_DAYS` specifies the maximum days of password use (days un
 
 **Question 7.** Which file and directive correctly specify the DNS server address the system uses?
 
-A) /etc/hosts, hostname
-B) /etc/resolv.conf, nameserver
-C) /etc/nsswitch.conf, dns
-D) /etc/hosts, nameserver
+A) /etc/resolv.conf, nameserver
+B) /etc/hosts, nameserver
+C) /etc/hosts, hostname
+D) /etc/nsswitch.conf, dns
 
-**Answer: B**
+**Answer: A**
 
 Explanation: DNS servers are specified in the `/etc/resolv.conf` file with the `nameserver` directive. `/etc/hosts` is the static IP-hostname mapping, and `/etc/nsswitch.conf` is the file that sets the name lookup order.
 

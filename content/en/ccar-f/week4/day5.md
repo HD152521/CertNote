@@ -16,6 +16,8 @@
 | Resources | App | The app decides directly, "I will put this data into the context" |
 | Prompts | User | The user selects and runs them like a menu or a command |
 
+![The model decides to use tools, the app decides on resources, and the user decides on prompts: selective calls suit a tool, always-needed context suits a resource](/diagrams/en/ccar-f-w4-d5-primitive-owner.svg)
+
 > ⚠️ **Trap**: It is easy to confuse the server's "prompts" feature with the "instruction text given to the model (prompt)" covered on Days 1-3. Here, a prompt is a feature where the user picks a **template the server has prepared in advance** (for example, "do a code review in this format"). It does not refer to the instruction text sent to the model itself.
 
 ## What to Make a Tool and What to Make a Resource
@@ -55,36 +57,36 @@
 
 **Question 1.** What is the best criterion for distinguishing an MCP server's "tools" from its "resources"?
 
-A) The user chooses tools, and the model chooses resources  
-B) The model calls tools on its own when needed, and the app decides directly whether to put resources into the context  
+A) Resources are always paid and tools are always free  
+B) The user chooses tools, and the model chooses resources  
 C) Tools and resources are exactly the same concept under different names  
-D) Resources are always paid and tools are always free  
+D) The model calls tools on its own when needed, and the app decides directly whether to put resources into the context  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Tools are a feature the model calls on its own when it decides they are needed, and resources are data the app supplies by deciding directly, "I will put this data into the context," rather than by the model's choice.
 
 ---
 
 **Question 2.** Which best describes the MCP "prompts" feature?
 
-A) It refers to the system prompt that is sent to the model itself  
-B) It is a feature where the user selects, like a menu, templates the server has prepared in advance  
-C) It refers to the process by which the model picks the next token  
-D) It is the error message that appears when a tool call fails  
+A) It is a feature where the user selects, like a menu, templates the server has prepared in advance  
+B) It refers to the process by which the model picks the next token  
+C) It is the error message that appears when a tool call fails  
+D) It refers to the system prompt that is sent to the model itself  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: MCP prompts are a feature in which the user directly selects and uses templates the server has prepared in advance. It is a different concept from the instruction text sent to the model itself (the prompt in prompt engineering).
 
 ---
 
 **Question 3.** What does MCP "sampling" refer to?
 
-A) The process in which the model picks the next token from a probability distribution  
-B) A feature where the server asks the client to call the model once  
-C) The process in which the user randomly picks one of several tools  
-D) A feature that picks only some of the resources and puts them into the context  
+A) A feature that picks only some of the resources and puts them into the context  
+B) The process in which the model picks the next token from a probability distribution  
+C) A feature where the server asks the client to call the model once  
+D) The process in which the user randomly picks one of several tools  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: In MCP, sampling refers to a feature where, when the server needs the model's judgment during its work, it doesn't call the model directly but asks the client to call the model. It means something different from the "next-token sampling" covered on Day 1.
 
 ---
@@ -92,9 +94,9 @@ Explanation: In MCP, sampling refers to a feature where, when the server needs t
 **Question 4.** What is the role of "roots"?
 
 A) The server restricts the client's working scope  
-B) The client tells the server the scope in which it may work (for example, a specific folder)  
+B) It is a space where the user stores prompt templates  
 C) The model decides which tool to call next  
-D) It is a space where the user stores prompt templates  
+D) The client tells the server the scope in which it may work (for example, a specific folder)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: roots is a way for the client to tell the server "you may work only within this scope," stating the boundary of what the server may access.

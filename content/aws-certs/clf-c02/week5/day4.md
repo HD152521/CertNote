@@ -233,12 +233,12 @@ Week 5의 도구는 한 줄로 이어진다. 쓰기 전에는 Pricing Calculator
 
 **문제 1.** 수십 개의 AWS 계정을 운영하는 기업이 결제를 한 장으로 합치고, 사용량을 합산해 볼륨 할인을 키우려 한다. 가장 적합한 기능은?
 
-A) AWS Budgets  
-B) AWS Organizations의 통합 결제  
-C) AWS Pricing Calculator  
-D) 비용 할당 태그  
+A) 비용 할당 태그  
+B) AWS Pricing Calculator  
+C) AWS Organizations의 통합 결제  
+D) AWS Budgets  
 
-**정답: B**  
+**정답: C**  
 해설: Organizations의 통합 결제는 모든 계정 청구서를 관리 계정 하나로 합치고 사용량을 합산해 볼륨 할인 구간 도달을 앞당기며 RI/SP 약정도 공유한다. Budgets는 예산 알림, Pricing Calculator는 사전 견적, 태그는 비용 구분 기준이라 청구서 합산 기능이 아니다.
 
 ---
@@ -246,8 +246,8 @@ D) 비용 할당 태그
 **문제 2.** 여러 계정을 조직 단위(OU)로 묶고 서비스 제어 정책(SCP)으로 일괄 가드레일을 적용해 중앙에서 거버넌스를 하려 한다. 가장 적합한 서비스는?
 
 A) AWS Organizations  
-B) AWS Trusted Advisor  
-C) Amazon CloudWatch  
+B) Amazon CloudWatch  
+C) AWS Trusted Advisor  
 D) AWS Cost Explorer  
 
 **정답: A**  
@@ -257,12 +257,12 @@ D) AWS Cost Explorer
 
 **문제 3.** 아직 배포하지 않은 새 아키텍처를 클라우드로 옮길 때 드는 예상 월 비용을 미리 산정해 예산을 짜려 한다. 가장 적합한 도구는?
 
-A) AWS Cost Explorer  
-B) AWS Cost and Usage Report  
-C) AWS Pricing Calculator  
-D) AWS Budgets  
+A) AWS Budgets  
+B) AWS Cost Explorer  
+C) AWS Cost and Usage Report  
+D) AWS Pricing Calculator  
 
-**정답: C**  
+**정답: D**  
 해설: Pricing Calculator는 배포 전 아키텍처의 예상 비용을 산정하는 사전 견적 도구로 마이그레이션·예산 계획에 적합하다. Cost Explorer와 CUR은 이미 발생한 비용을 다루는 사후 도구이고, Budgets는 예산 초과 알림 기능이다.
 
 ---
@@ -270,20 +270,20 @@ D) AWS Budgets
 **문제 4.** 온프레미스 데이터센터를 유지하는 비용에는 서버 구매비 외에 전력·냉방·운영 인력 같은 숨은 비용이 포함된다. 이렇게 모든 비용을 합산해 클라우드와 비교하는 개념은?
 
 A) 볼륨 할인  
-B) 총소유비용(TCO)  
-C) 예약 인스턴스  
-D) Savings Plans  
+B) 예약 인스턴스  
+C) Savings Plans  
+D) 총소유비용(TCO)  
 
-**정답: B**  
+**정답: D**  
 해설: TCO(총소유비용)는 구매비뿐 아니라 전력·냉방·인력·유지보수 등 숨은 비용까지 합산해 온프레미스와 클라우드를 정직하게 비교하는 개념이다. 볼륨 할인은 사용량 기반 단가 인하, RI·Savings Plans는 약정 할인 모델이라 총비용 비교 개념과 다르다.
 
 ---
 
 **문제 5.** 통합 결제의 비용 측면 이점으로 가장 거리가 먼 것은?
 
-A) 모든 계정의 청구서를 하나로 합쳐 회계가 단순해진다  
+A) RI·Savings Plans 약정을 조직 내 다른 계정이 공유할 수 있다  
 B) 계정별 사용량이 합산되어 볼륨 할인 구간에 더 빨리 도달한다  
-C) RI·Savings Plans 약정을 조직 내 다른 계정이 공유할 수 있다  
+C) 모든 계정의 청구서를 하나로 합쳐 회계가 단순해진다  
 D) 각 계정에 서로 다른 SCP를 강제로 적용해 비용을 자동 절감한다  
 
 **정답: D**  

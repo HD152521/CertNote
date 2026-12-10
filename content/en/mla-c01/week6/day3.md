@@ -209,24 +209,24 @@ The next article digs deeper into batch transform and serverless inference to lo
 **Question 1.** A nationwide retailer has an XGBoost demand forecasting model for each of its 1,500 stores. Each store model is invoked occasionally, and the cost of running 1,500 endpoints is a burden. What is the most appropriate deployment approach?
 
 A) Multi-container endpoint (MCE)  
-B) Multi-model endpoint (MME)  
-C) A separate real-time endpoint for each store  
-D) Inference pipeline  
+B) A separate real-time endpoint for each store  
+C) Inference pipeline  
+D) Multi-model endpoint (MME)  
 
-**Answer: B**  
-Explanation: "Very many models on the same framework (XGBoost) with a low invocation frequency per model" is exactly the condition for MME, which serves the models on a small number of shared instances to greatly lower cost. A is for a small number of models on different frameworks, C makes costs explode with 1,500 endpoints, and D is for a preprocessing-inference chain and has nothing to do with serving many models.
+**Answer: D**  
+Explanation: "Very many models on the same framework (XGBoost) with a low invocation frequency per model" is exactly the condition for MME, which serves the models on a small number of shared instances to greatly lower cost. A is for a small number of models on different frameworks, B makes costs explode with 1,500 endpoints, and C is for a preprocessing-inference chain and has nothing to do with serving many models.
 
 ---
 
 **Question 2.** You want to apply exactly the same scaling and encoding preprocessing used during training at inference time to prevent training-serving skew, and handle both preprocessing and inference in a single call. What is the appropriate approach?
 
-A) Multi-model endpoint  
-B) Inference pipeline (preprocessing container → model container)  
-C) Batch transform  
+A) Batch transform  
+B) Multi-model endpoint  
+C) Inference pipeline (preprocessing container → model container)  
 D) Multi-container endpoint  
 
-**Answer: B**  
-Explanation: An inference pipeline chains a preprocessing container and a model container linearly so that preprocessing followed by inference runs on the same instance in a single call, guaranteeing the same preprocessing code as training at inference and preventing skew. A is for serving many models, C is bulk processing, and D is a structure that invokes different frameworks independently, which differs from the purpose of a preprocessing-inference chain.
+**Answer: C**  
+Explanation: An inference pipeline chains a preprocessing container and a model container linearly so that preprocessing followed by inference runs on the same instance in a single call, guaranteeing the same preprocessing code as training at inference and preventing skew. B is for serving many models, A is bulk processing, and D is a structure that invokes different frameworks independently, which differs from the purpose of a preprocessing-inference chain.
 
 ---
 
@@ -257,11 +257,11 @@ Explanation: Placing containers of different frameworks (TensorFlow, PyTorch) on
 **Question 5.** Which statement about Elastic Inference is most accurate?
 
 A) It is the latest primary recommended way to reduce deep learning inference cost  
-B) It is a legacy feature that attaches fractional GPU acceleration to CPU instances, and the latest recommendation is to replace it with Inferentia  
+B) It is a pipeline feature that bundles preprocessing and inference  
 C) It is a multi-model feature that dynamically loads models from S3  
-D) It is a pipeline feature that bundles preprocessing and inference  
+D) It is a legacy feature that attaches fractional GPU acceleration to CPU instances, and the latest recommendation is to replace it with Inferentia  
 
-**Answer: B**  
-Explanation: Elastic Inference was a feature that accelerated deep learning inference by attaching a fraction of GPU acceleration to CPU instances, but new use is no longer recommended and AWS guides customers to move to Inferentia. A conflicts with the fact that the latest primary recommendation is Inferentia, and C describes MME and D describes an inference pipeline, both unrelated to EI.
+**Answer: D**  
+Explanation: Elastic Inference was a feature that accelerated deep learning inference by attaching a fraction of GPU acceleration to CPU instances, but new use is no longer recommended and AWS guides customers to move to Inferentia. A conflicts with the fact that the latest primary recommendation is Inferentia, and C describes MME and B describes an inference pipeline, both unrelated to EI.
 
 ---

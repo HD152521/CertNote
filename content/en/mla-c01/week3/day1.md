@@ -266,37 +266,37 @@ In the next post, we look at SageMaker Data Wrangler, which applies these transf
 
 **Question 1.** A KNN classification model uses two features, "annual salary (unit: KRW, millions to tens of millions)" and "years of service (0-30)," but years of service is barely reflected in predictions. What is the most appropriate action?
 
-A) Remove the years-of-service feature  
-B) Apply StandardScaler or MinMaxScaler to both features to match their scales  
-C) One-Hot encode the salary as a categorical variable  
-D) Collect more data  
+A) Collect more data  
+B) Remove the years-of-service feature  
+C) Apply StandardScaler or MinMaxScaler to both features to match their scales  
+D) One-Hot encode the salary as a categorical variable  
 
-**Answer: B**  
-Explanation: KNN is based on Euclidean distance, so the larger-unit salary dominates the distance computation and years of service gets buried. If scaling brings both features to the same range, both contribute fairly to the distance. A throws away useful information, C needlessly categorizes a continuous number and loses information, and D does not solve the scale imbalance itself.
+**Answer: C**  
+Explanation: KNN is based on Euclidean distance, so the larger-unit salary dominates the distance computation and years of service gets buried. If scaling brings both features to the same range, both contribute fairly to the distance. B throws away useful information, D needlessly categorizes a continuous number and loses information, and A does not solve the scale imbalance itself.
 
 ---
 
 **Question 2.** You converted the nominal category "city: Seoul/Busan/Daegu/Gwangju" to 0/1/2/3 with LabelEncoder and fed it to linear regression, but the performance is strange. What is the most appropriate cause?
 
-A) LabelEncoder cannot handle missing values  
-B) The linear model interprets the integer encoding as an order (Gwangju 3 > Seoul 0) and learns a magnitude relationship that doesn't exist  
-C) Cities must always use only target encoding  
-D) LabelEncoder supports only 4 or fewer categories  
+A) The linear model interprets the integer encoding as an order (Gwangju 3 > Seoul 0) and learns a magnitude relationship that doesn't exist  
+B) LabelEncoder supports only 4 or fewer categories  
+C) LabelEncoder cannot handle missing values  
+D) Cities must always use only target encoding  
 
-**Answer: B**  
-Explanation: Nominal categories have no order, but integer encoding imposes an artificial ranking. A linear model wrongly learns this as "Gwangju is 3 times bigger than Seoul." For nominal data, One-Hot encoding is the standard. A is not LabelEncoder's key problem, C is wrong because target encoding is just one alternative and not the only answer, and D makes a false claim about a limit on the number of categories.
+**Answer: A**  
+Explanation: Nominal categories have no order, but integer encoding imposes an artificial ranking. A linear model wrongly learns this as "Gwangju is 3 times bigger than Seoul." For nominal data, One-Hot encoding is the standard. C is not LabelEncoder's key problem, D is wrong because target encoding is just one alternative and not the only answer, and B makes a false claim about a limit on the number of categories.
 
 ---
 
 **Question 3.** What is the correct procedure for applying StandardScaler while avoiding data leakage?
 
-A) Fit on all data (train+test), then transform train and test separately  
-B) fit_transform on train, and transform test with the same scaler  
-C) fit_transform train and test independently  
-D) Fit on test and transform train  
+A) Fit on test and transform train  
+B) fit_transform train and test independently  
+C) Fit on all data (train+test), then transform train and test separately  
+D) fit_transform on train, and transform test with the same scaler  
 
-**Answer: B**  
-Explanation: A scaler must be fit using only the statistics (mean, standard deviation) of the train data, and those statistics must be used to transform test. A is leakage in which test information seeps into the fit stage, C transforms train and test by different criteria so the distributions misalign, and D is blatant leakage with the roles of train/test swapped.
+**Answer: D**  
+Explanation: A scaler must be fit using only the statistics (mean, standard deviation) of the train data, and those statistics must be used to transform test. C is leakage in which test information seeps into the fit stage, B transforms train and test by different criteria so the distributions misalign, and A is blatant leakage with the roles of train/test swapped.
 
 ---
 

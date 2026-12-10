@@ -199,48 +199,48 @@ Outposts, Local Zones, and Wavelength are different answers to the question "Whe
 
 **Question 1.** Under Korean Financial Supervisory Service regulations, customer transaction data must not leave the financial firm's Seoul headquarters building. At the same time, inference for an ML-based fraud detection model (trained on AWS SageMaker) must run in real time. What is an appropriate configuration?
 
-A) AWS Lambda (Seoul Region)
-B) AWS Outposts (Seoul headquarters server room) + deploy the SageMaker inference endpoint on Outposts
-C) Local Zones (Seoul expansion)
-D) Wavelength (SK Telecom 5G MEC)
+A) Wavelength (SK Telecom 5G MEC)
+B) Local Zones (Seoul expansion)
+C) AWS Outposts (Seoul headquarters server room) + deploy the SageMaker inference endpoint on Outposts
+D) AWS Lambda (Seoul Region)
 
-**Answer: B**
-Explanation: "Data cannot leave the building" is the key constraint. Outposts is AWS hardware inside the customer's building, so data physically stays in the building. If SageMaker inference is deployed on Outposts, the data does not leave. Local Zones (C) are separate facilities operated by AWS, so they do not meet the data sovereignty requirement. Wavelength (D) is a telecom carrier facility. Lambda (A) runs in an AWS Region, so data is sent to servers in the Seoul Region.
+**Answer: C**
+Explanation: "Data cannot leave the building" is the key constraint. Outposts is AWS hardware inside the customer's building, so data physically stays in the building. If SageMaker inference is deployed on Outposts, the data does not leave. Local Zones (B) are separate facilities operated by AWS, so they do not meet the data sovereignty requirement. Wavelength (A) is a telecom carrier facility. Lambda (D) runs in an AWS Region, so data is sent to servers in the Seoul Region.
 
 ---
 
 **Question 2.** You operate a real-time stock trading analytics system in New York. When traders in the New York office access us-east-1 EC2, there is about 15 ms of latency. This must be reduced to under 1 ms. What is the most appropriate method?
 
-A) AWS Outposts (New York office)
-B) CloudFront (New York edge)
-C) Enable AWS Local Zones (us-east-1-nyc-1a) + deploy EC2 in the New York Local Zone
-D) AWS Wavelength (Verizon New York)
+A) Enable AWS Local Zones (us-east-1-nyc-1a) + deploy EC2 in the New York Local Zone
+B) AWS Wavelength (Verizon New York)
+C) AWS Outposts (New York office)
+D) CloudFront (New York edge)
 
-**Answer: C**
-Explanation: The AWS Local Zone in New York (us-east-1-nyc-1a) places AWS infrastructure in a data center in downtown New York and provides under 1 ms latency. Because there is no data sovereignty requirement, Outposts (A) is excessive in cost and complexity. CloudFront (B) is for static content and HTTP caching and is unsuitable for compute workloads. Wavelength (D) is for 5G mobile devices and is unnecessary complexity in a wired office network environment.
+**Answer: A**
+Explanation: The AWS Local Zone in New York (us-east-1-nyc-1a) places AWS infrastructure in a data center in downtown New York and provides under 1 ms latency. Because there is no data sovereignty requirement, Outposts (C) is excessive in cost and complexity. CloudFront (D) is for static content and HTTP caching and is unsuitable for compute workloads. Wavelength (B) is for 5G mobile devices and is unnecessary complexity in a wired office network environment.
 
 ---
 
 **Question 3.** A startup with autonomous delivery robots processes delivery route optimization and obstacle avoidance algorithms in the cloud. The robots are connected over a 5G network, and the response time for route recalculation must not exceed 15 ms. The cities where the robots operate have SK Telecom 5G infrastructure. What is the most appropriate service?
 
-A) AWS Outposts
+A) AWS Wavelength (SK Telecom)
 B) Local Zones
-C) AWS Wavelength (SK Telecom)
-D) Global Accelerator + EC2 in the Seoul Region
+C) Global Accelerator + EC2 in the Seoul Region
+D) AWS Outposts
 
-**Answer: C**
-Explanation: Ultra-low-latency processing for 5G-connected devices is precisely the use case for Wavelength. Wavelength places AWS EC2 in SK Telecom's 5G MEC facilities so that data over the 5G link is processed directly in the Wavelength Zone without passing through the 5G core. A response within 15 ms is possible. Outposts (A) places AWS in a customer facility and is unsuitable for 5G integration with moving robots. Local Zones (B) are AWS facilities within a city but have no 5G core bypass capability. Global Accelerator + EC2 in Seoul (D) uses the full path through the 5G core and has difficulty meeting the 15 ms requirement.
+**Answer: A**
+Explanation: Ultra-low-latency processing for 5G-connected devices is precisely the use case for Wavelength. Wavelength places AWS EC2 in SK Telecom's 5G MEC facilities so that data over the 5G link is processed directly in the Wavelength Zone without passing through the 5G core. A response within 15 ms is possible. Outposts (D) places AWS in a customer facility and is unsuitable for 5G integration with moving robots. Local Zones (B) are AWS facilities within a city but have no 5G core bypass capability. Global Accelerator + EC2 in Seoul (C) uses the full path through the 5G core and has difficulty meeting the 15 ms requirement.
 
 ---
 
 **Question 4.** What happens when the Service Link of AWS Outposts is disconnected for an extended period?
 
 A) Outposts retains all functionality completely independently
-B) Existing running instances continue to operate, but management operations such as launching new instances, IAM authentication, and creating snapshots become impossible
-C) All instances terminate immediately
-D) Outposts automatically switches to local mode and operates fully
+B) All instances terminate immediately
+C) Outposts automatically switches to local mode and operates fully
+D) Existing running instances continue to operate, but management operations such as launching new instances, IAM authentication, and creating snapshots become impossible
 
-**Answer: B**
+**Answer: D**
 Explanation: AWS Outposts does not officially support Disconnected Mode. When the Service Link is disconnected, control plane functions stop. EC2 instances that were already started continue to run at the data plane level (the hypervisor keeps running locally), but launching new instances, IAM authentication (the AWS IAM service cannot be reached), EBS snapshots, and sending CloudWatch metrics become impossible. This is why high availability of the Service Link matters in Outposts design. Configuring redundancy for the Service Link with DX or VPN is recommended.
 
 ---
@@ -248,21 +248,21 @@ Explanation: AWS Outposts does not officially support Disconnected Mode. When th
 **Question 5.** A manufacturer uses AWS for factory automation. EC2 on an Outposts Rack in the factory must communicate with PLCs (programmable logic controllers) on the factory LAN (10.1.0.0/16) at sub-millisecond latency. What is the most appropriate configuration?
 
 A) Outposts EC2 → Service Link → AWS Region → VPN → PLC (on premises)
-B) Outposts EC2 → Local Gateway (LGW) → factory router → PLC
-C) Outposts EC2 → internet → PLC
+B) Outposts EC2 → internet → PLC
+C) Outposts EC2 → Local Gateway (LGW) → factory router → PLC
 D) Outposts EC2 → Direct Connect → PLC
 
-**Answer: B**
-Explanation: The Local Gateway (LGW) provides a local routing path that directly connects Outposts to the on-premises network. Traffic does not pass through the AWS Region, so LAN-level sub-millisecond latency is achieved. A takes a Service Link → AWS Region → VPN path, so round-trip latency becomes tens of milliseconds or more. C goes over the internet, which is unsuitable for both latency and security. D requires a physical connection to a DX Location for Direct Connect and is not direct communication with the factory LAN.
+**Answer: C**
+Explanation: The Local Gateway (LGW) provides a local routing path that directly connects Outposts to the on-premises network. Traffic does not pass through the AWS Region, so LAN-level sub-millisecond latency is achieved. A takes a Service Link → AWS Region → VPN path, so round-trip latency becomes tens of milliseconds or more. B goes over the internet, which is unsuitable for both latency and security. D requires a physical connection to a DX Location for Direct Connect and is not direct communication with the factory LAN.
 
 ---
 
 **Question 6.** A gaming company operates real-time game servers for a global multiplayer game. It wants to provide under 1 ms latency to players in each city (LA, New York, Tokyo, Seoul). It must keep using the management infrastructure (matchmaking, player database) in the parent Regions (us-west-2, ap-northeast-1) as is. What is the most appropriate architecture?
 
 A) Install an Outposts rack in each city
-B) Deploy game server EC2 instances in AWS Local Zones in each city + keep the matchmaking service in the parent Regions
-C) CloudFront + Lambda@Edge
-D) Deploy game servers in a Wavelength Zone
+B) Deploy game servers in a Wavelength Zone
+C) Deploy game server EC2 instances in AWS Local Zones in each city + keep the matchmaking service in the parent Regions
+D) CloudFront + Lambda@Edge
 
-**Answer: B**
-Explanation: Local Zones are AWS infrastructure placed in major cities that provide under 1 ms latency and integrate with all management services of the parent Region. Handling matchmaking, DB, and authentication in the parent Region and deploying only the game servers to the Local Zone is cost-efficient. Outposts (A) places AWS hardware in customer facilities, requiring installation in each city, so operational complexity is very high. CloudFront + Lambda@Edge (C) suits HTTP-based static content and simple logic and is unsuitable for stateful game servers. Wavelength (D) suits cases where the clients are 5G mobile devices and is excessive for players on ordinary internet connections.
+**Answer: C**
+Explanation: Local Zones are AWS infrastructure placed in major cities that provide under 1 ms latency and integrate with all management services of the parent Region. Handling matchmaking, DB, and authentication in the parent Region and deploying only the game servers to the Local Zone is cost-efficient. Outposts (A) places AWS hardware in customer facilities, requiring installation in each city, so operational complexity is very high. CloudFront + Lambda@Edge (D) suits HTTP-based static content and simple logic and is unsuitable for stateful game servers. Wavelength (B) suits cases where the clients are 5G mobile devices and is excessive for players on ordinary internet connections.

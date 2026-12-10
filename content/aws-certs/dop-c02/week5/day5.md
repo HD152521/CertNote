@@ -76,37 +76,37 @@ CDK Pipelines → self-mutating, crossAccountKeys 자동화, Wave 병렬 배포
 
 **문제 1.** Tooling 계정의 CodePipeline이 Prod 계정에 ECS 서비스를 배포한다. "배포 Action이 IAM Policy 에러 없이 시작됐는데, Artifact 다운로드 단계에서 다음 오류가 발생한다: `Client error: KMS key access denied when decrypting artifact`". 원인과 해결책은?
 
-A) Pipeline Service Role에 sts:AssumeRole 권한이 없다 → Spoke Role ARN에 대한 AssumeRole을 허용하는 Identity Policy를 Pipeline Service Role에 추가  
-B) Artifact S3 버킷 정책에 Prod 계정 CrossAccountDeployRole이 Principal로 없다 → 버킷 정책에 GetObject/PutObject 허용 Principal 추가  
-C) Tooling 계정의 KMS Key Policy에 Prod 계정 CrossAccountDeployRole에 대한 kms:Decrypt 허용이 없다 → KMS Key Policy 수정  
-D) ECS Task Execution Role과 배포 대상 클러스터의 Security Group이 같은 VPC/서브넷에 정렬되지 않았다 → 네트워킹 재구성  
+A) ECS Task Execution Role과 배포 대상 클러스터의 Security Group이 같은 VPC/서브넷에 정렬되지 않았다 → 네트워킹 재구성  
+B) Tooling 계정의 KMS Key Policy에 Prod 계정 CrossAccountDeployRole에 대한 kms:Decrypt 허용이 없다 → KMS Key Policy 수정  
+C) Artifact S3 버킷 정책에 Prod 계정 CrossAccountDeployRole이 Principal로 없다 → 버킷 정책에 GetObject/PutObject 허용 Principal 추가  
+D) Pipeline Service Role에 sts:AssumeRole 권한이 없다 → Spoke Role ARN에 대한 AssumeRole을 허용하는 Identity Policy를 Pipeline Service Role에 추가  
 
-**정답: C**  
-해설: "배포 Action이 시작됐다"는 것은 AssumeRole(A)과 S3 버킷 정책(B)은 정상이라는 뜻이다. Action이 시작된 후 Artifact 복호화 단계에서 실패하는 것은 KMS Decrypt 권한 부재의 전형적 증상이다. S3 GetObject는 성공해도 KMS Decrypt 없으면 암호화된 내용을 열 수 없다. 해결: Tooling 계정 KMS Key Policy에 Prod 계정 CrossAccountDeployRole을 Principal로 추가하고 `kms:Decrypt`, `kms:DescribeKey` 권한 허용. VPC(D)는 이 에러와 무관하다.
+**정답: B**  
+해설: "배포 Action이 시작됐다"는 것은 AssumeRole(D)과 S3 버킷 정책(C)은 정상이라는 뜻이다. Action이 시작된 후 Artifact 복호화 단계에서 실패하는 것은 KMS Decrypt 권한 부재의 전형적 증상이다. S3 GetObject는 성공해도 KMS Decrypt 없으면 암호화된 내용을 열 수 없다. 해결: Tooling 계정 KMS Key Policy에 Prod 계정 CrossAccountDeployRole을 Principal로 추가하고 `kms:Decrypt`, `kms:DescribeKey` 권한 허용. VPC(A)는 이 에러와 무관하다.
 
 ---
 
 **문제 2.** 한 회사가 100개의 마이크로서비스를 단일 Git 저장소(모노레포)에서 관리한다. 각 서비스는 독립적인 CodePipeline을 가지고 있다. `shared/auth/`의 변경이 모든 100개 파이프라인을 트리거해야 하고, `services/checkout/`의 변경은 checkout 파이프라인만 트리거해야 한다. 가장 적절한 V2 트리거 구성은?
 
-A) 단일 파이프라인에서 Lambda로 변경 파일을 분석해 해당 서비스 파이프라인을 시작  
+A) CodeBuild에서 변경 파일을 분석하고 해당 파이프라인을 start-pipeline-execution으로 시작  
 B) 각 서비스 파이프라인의 filePaths.includes에 해당 서비스 경로와 shared/auth/**를 함께 포함  
-C) CodeBuild에서 변경 파일을 분석하고 해당 파이프라인을 start-pipeline-execution으로 시작  
+C) 단일 파이프라인에서 Lambda로 변경 파일을 분석해 해당 서비스 파이프라인을 시작  
 D) Git branch를 서비스별로 분리  
 
 **정답: B**  
-해설: V2 filePaths 필터가 모노레포의 표준 해결책이다. checkout 파이프라인 설정 예: `filePaths.includes: ["services/checkout/**", "shared/auth/**"]`. `shared/auth/**`가 모든 서비스 파이프라인의 includes에 있으므로 shared 변경 시 100개 파이프라인이 동시에 시작된다. A와 C는 동작하지만 V2 네이티브 기능보다 복잡하고 유지보수가 어렵다. D는 모노레포의 장점을 포기하는 방식이다.
+해설: V2 filePaths 필터가 모노레포의 표준 해결책이다. checkout 파이프라인 설정 예: `filePaths.includes: ["services/checkout/**", "shared/auth/**"]`. `shared/auth/**`가 모든 서비스 파이프라인의 includes에 있으므로 shared 변경 시 100개 파이프라인이 동시에 시작된다. C와 A는 동작하지만 V2 네이티브 기능보다 복잡하고 유지보수가 어렵다. D는 모노레포의 장점을 포기하는 방식이다.
 
 ---
 
 **문제 3.** 금융 서비스 회사가 "모든 prod 배포는 두 단계의 자동 게이트를 통과해야 한다: (1) 배포 전 error rate 알람이 OK 상태여야 함, (2) 배포 후 5분 동안 error rate 알람이 OK 상태를 유지해야 함. 어느 게이트라도 실패하면 자동 롤백"이라는 요구사항이 있다. 가장 적절한 구현은?
 
-A) Manual Approval Action × 2로 사람이 양쪽 확인  
-B) Deploy Stage의 beforeEntry에 CloudWatch Alarm Rule(배포 전), onSuccess에 CloudWatch Alarm Rule(배포 후) 설정, 둘 다 result: ROLLBACK  
-C) Lambda Invoke Action × 2를 Deploy Action 앞뒤에 배치  
-D) EventBridge Rule로 알람 상태를 모니터링하고 실패 시 수동 롤백  
+A) Lambda Invoke Action × 2를 Deploy Action 앞뒤에 배치  
+B) Manual Approval Action × 2로 사람이 양쪽 확인  
+C) EventBridge Rule로 알람 상태를 모니터링하고 실패 시 수동 롤백  
+D) Deploy Stage의 beforeEntry에 CloudWatch Alarm Rule(배포 전), onSuccess에 CloudWatch Alarm Rule(배포 후) 설정, 둘 다 result: ROLLBACK  
 
-**정답: B**  
-해설: V2의 Stage 조건(beforeEntry, onSuccess)이 이 정확한 패턴을 지원한다. beforeEntry에 CloudWatch Alarm Rule → 배포 전 알람 OK 확인. onSuccess에 CloudWatch Alarm Rule(WaitTime: 300) → 배포 후 5분 알람 OK 유지 확인. result: ROLLBACK으로 설정하면 onSuccess 실패 시 자동 롤백이 트리거된다. Manual Approval(A)은 사람이 개입해야 하고 자동화가 아니다. Lambda Invoke(C)도 가능하지만 CloudWatch Alarm Rule Provider가 이 용도에 더 자연스러운 도구다.
+**정답: D**  
+해설: V2의 Stage 조건(beforeEntry, onSuccess)이 이 정확한 패턴을 지원한다. beforeEntry에 CloudWatch Alarm Rule → 배포 전 알람 OK 확인. onSuccess에 CloudWatch Alarm Rule(WaitTime: 300) → 배포 후 5분 알람 OK 유지 확인. result: ROLLBACK으로 설정하면 onSuccess 실패 시 자동 롤백이 트리거된다. Manual Approval(B)은 사람이 개입해야 하고 자동화가 아니다. Lambda Invoke(A)도 가능하지만 CloudWatch Alarm Rule Provider가 이 용도에 더 자연스러운 도구다.
 
 ---
 
@@ -136,24 +136,24 @@ D) Manual Approval Action을 파이프라인에 추가
 
 **문제 6.** CDK Pipelines로 파이프라인을 관리하는 팀이 "프로덕션 배포 전 반드시 Manual Approval이 필요하다"는 요구사항과 "스테이징 배포는 완전 자동"이라는 요구사항을 동시에 만족시키려 한다. CDK Pipelines 코드에서 어떻게 구현하는가?
 
-A) 두 개의 별도 CDK Pipelines 스택 생성 (스테이징용, 프로덕션용)  
-B) pipeline.addStage(StagingStage) + pipeline.addStage(ProdStage, { pre: [new ManualApprovalStep('Approve')] })  
-C) CloudFormation 조건으로 환경별 분기  
-D) Lambda Invoke Action으로 환경을 확인하고 prod인 경우에만 Manual Approval 트리거  
+A) CloudFormation 조건으로 환경별 분기  
+B) Lambda Invoke Action으로 환경을 확인하고 prod인 경우에만 Manual Approval 트리거  
+C) pipeline.addStage(StagingStage) + pipeline.addStage(ProdStage, { pre: [new ManualApprovalStep('Approve')] })  
+D) 두 개의 별도 CDK Pipelines 스택 생성 (스테이징용, 프로덕션용)  
 
-**정답: B**  
-해설: CDK Pipelines의 addStage() 두 번째 인자의 pre/post 옵션으로 각 Stage 앞뒤에 ManualApprovalStep을 추가할 수 있다. 스테이징은 pre 없이, 프로덕션에는 ManualApprovalStep을 pre로 추가한다. 이 코드는 self-mutating으로 git에 저장되어 코드 리뷰를 받을 수 있다. A는 두 파이프라인을 별도로 관리해야 하는 부담이 있고, D는 CodePipeline에 자체적인 조건 분기 개념이 없어서 구현이 어렵다.
+**정답: C**  
+해설: CDK Pipelines의 addStage() 두 번째 인자의 pre/post 옵션으로 각 Stage 앞뒤에 ManualApprovalStep을 추가할 수 있다. 스테이징은 pre 없이, 프로덕션에는 ManualApprovalStep을 pre로 추가한다. 이 코드는 self-mutating으로 git에 저장되어 코드 리뷰를 받을 수 있다. D는 두 파이프라인을 별도로 관리해야 하는 부담이 있고, B는 CodePipeline에 자체적인 조건 분기 개념이 없어서 구현이 어렵다.
 
 ---
 
 **문제 7.** 현재 Pipeline이 SUPERSEDED 모드로 동작 중이다. 10개의 commit이 빠르게 push되면 어떤 현상이 발생하는가?
 
-A) 10개 commit이 각각 별도 실행을 만들어 순서를 보장하며 10번 모두 빌드·배포된다 (QUEUED 모드의 동작)  
-B) 마지막 push가 진행 중인 이전 실행을 ABANDONED 상태로 취소하고 자신이 실행된다. 결과적으로 마지막 commit만 실행 완료된다  
-C) 10개가 큐에 순서대로 쌓여 하나씩 직렬로 실행되며 모든 commit 이력이 보존된다 (QUEUED 모드의 동작)  
+A) 마지막 push가 진행 중인 이전 실행을 ABANDONED 상태로 취소하고 자신이 실행된다. 결과적으로 마지막 commit만 실행 완료된다  
+B) 10개가 큐에 순서대로 쌓여 하나씩 직렬로 실행되며 모든 commit 이력이 보존된다 (QUEUED 모드의 동작)  
+C) 10개 commit이 각각 별도 실행을 만들어 순서를 보장하며 10번 모두 빌드·배포된다 (QUEUED 모드의 동작)  
 D) 동시에 10개 실행이 병렬로 시작되어 독립적으로 완료된다 (PARALLEL 모드의 동작, 독립 대상 필요)  
 
-**정답: B**  
+**정답: A**  
 해설: SUPERSEDED(기본)는 새 실행이 시작될 때 현재 진행 중인 실행을 ABANDONED 상태로 만들고 자신이 실행권을 가져간다. 10개의 commit이 빠르게 push되면 1번 실행 → 2번이 1번 취소 → 3번이 2번 취소 → ... → 10번이 9번 취소. 최종적으로 10번(마지막)만 완료된다. "가장 최근 상태만 중요하다"는 가정이 맞는 fast-moving 브랜치에 적합하다. 중간 commit들의 배포 이력이 필요한 경우(감사, 규정 준수)에는 QUEUED를 사용해야 한다.
 
 ---
@@ -208,13 +208,13 @@ D) StackSet의 MaxConcurrentPercentage가 너무 높아 동시 배포 한도를 
 
 **문제 12.** 한 팀이 "Lambda Invoke Action에서 외부 배포 시스템을 호출하고 완료까지 45분이 걸린다"는 문제에 직면했다. Lambda의 실행 시간 한도를 우회하면서 파이프라인이 45분 완료를 기다리게 하는 방법으로 잘못된 것은?
 
-A) Step Functions Action으로 전환 — State Machine 안에서 45분 작업을 처리  
-B) Lambda timeout을 45분으로 설정 후 기존 방식 유지  
-C) Lambda가 즉시 SQS에 작업을 디스패치하고 put_job_success_result를 호출 → 별도 Worker가 완료 후 파이프라인 외부 시스템을 통해 알림 (단방향, 파이프라인은 성공으로 처리)  
+A) Lambda timeout을 45분으로 설정 후 기존 방식 유지  
+B) Lambda가 즉시 SQS에 작업을 디스패치하고 put_job_success_result를 호출 → 별도 Worker가 완료 후 파이프라인 외부 시스템을 통해 알림 (단방향, 파이프라인은 성공으로 처리)  
+C) Step Functions Action으로 전환 — State Machine 안에서 45분 작업을 처리  
 D) Lambda가 즉시 Step Functions WaitForTaskToken 실행을 시작하고 put_job_success_result 호출 → 45분 후 외부 시스템이 Step Functions의 SendTaskSuccess 호출  
 
-**정답: B**  
-해설: Lambda 함수의 최대 실행 시간은 현재 30분(1,800초)이다(시험 문항은 옛 값 15분 기준일 수 있다). 일반 Lambda 함수는 설정으로 45분까지 늘릴 수 없다. B가 잘못된 설명이다. 나머지는 모두 유효한 우회 방법이다. A(Step Functions)는 45분을 직접 처리할 수 있다. C(비동기 Fire and Forget)는 파이프라인이 완료를 기다리지 않고 성공으로 처리한다. D는 Lambda가 Step Functions를 시작하고, Step Functions WaitForTaskToken으로 45분을 기다리는 고급 패턴이다.
+**정답: A**  
+해설: Lambda 함수의 최대 실행 시간은 현재 30분(1,800초)이다(시험 문항은 옛 값 15분 기준일 수 있다). 일반 Lambda 함수는 설정으로 45분까지 늘릴 수 없다. A가 잘못된 설명이다. 나머지는 모두 유효한 우회 방법이다. C(Step Functions)는 45분을 직접 처리할 수 있다. B(비동기 Fire and Forget)는 파이프라인이 완료를 기다리지 않고 성공으로 처리한다. D는 Lambda가 Step Functions를 시작하고, Step Functions WaitForTaskToken으로 45분을 기다리는 고급 패턴이다.
 
 ---
 

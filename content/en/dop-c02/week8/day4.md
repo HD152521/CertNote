@@ -116,7 +116,7 @@ cdk bootstrap aws://DEV-ACCT/ap-northeast-2 \
 
 ## CDK Pipelines — The True Meaning of self-mutation
 
-![](/diagrams/en/dop-c02-w8-cdk-pipelines-selfmutate.svg)
+![CDK Pipelines stage order and self-mutation](/diagrams/en/dop-c02-w8-cdk-pipelines-selfmutate.svg)
 
 2020 CDK Pipelines launch's biggest differentiator was **self-mutation**. Ordinary CodePipeline separates definition (pipeline structure) from execution; changing the pipeline itself requires separate tools (CloudFormation, Terraform). CDK Pipelines' pipeline **includes itself as first Stage**, auto-reflecting code changes on next run.
 
@@ -289,12 +289,12 @@ Next we see CDK expand to entire AWS ecosystem in Week 9 summary, then Week 10 d
 
 **Question 1.** What is the key difference between CDK and Pulumi?
 
-A) Pulumi is AWS only
-B) CDK synthesizes code into a CloudFormation template and delegates to the CFN engine → it automatically reuses CFN governance assets (StackSets, drift, change sets, Service Catalog). Pulumi has its own engine that calls the AWS APIs directly
-C) CDK is faster
-D) Pulumi does not support TypeScript
+A) Pulumi does not support TypeScript
+B) Pulumi is AWS only
+C) CDK synthesizes code into a CloudFormation template and delegates to the CFN engine → it automatically reuses CFN governance assets (StackSets, drift, change sets, Service Catalog). Pulumi has its own engine that calls the AWS APIs directly
+D) CDK is faster
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The difference between the synthesis model and the direct engine model determines the whole of operations. Large organizations in AWS-only environments prefer CDK because it reuses CFN governance. In multi-cloud environments, Pulumi or Terraform is preferred. It is a two-stage abstraction like the LLVM IR pattern (high-level language → IR → various targets) — which makes other synthesis targets such as cdktf and cdk8s possible.
 
@@ -302,12 +302,12 @@ Explanation: The difference between the synthesis model and the direct engine mo
 
 **Question 2.** What is the most recommended practical pattern for CDK construct levels?
 
-A) Always use L3
-B) Use L2 as the default + use L1 for precise control of security-critical parts + extract repeated standard patterns into your own L3 constructs
+A) Use L2 as the default + use L1 for precise control of security-critical parts + extract repeated standard patterns into your own L3 constructs
+B) Level does not matter
 C) Use only L1
-D) Level does not matter
+D) Always use L3
 
-**Answer: B**
+**Answer: A**
 
 Explanation: External L3 patterns (such as `ApplicationLoadBalancedFargateService`) are good for a quick PoC, but in prod it is hard to control internal details (security group ingress range, ALB access logs, WAF). If you extract the standard into your own L3, a security policy change for 50 microservices is reflected everywhere by editing one place. Limit L1 to places that need precise control, such as IAM policies and KMS key policies.
 
@@ -315,12 +315,12 @@ Explanation: External L3 patterns (such as `ApplicationLoadBalancedFargateServic
 
 **Question 3.** What is the security significance of the IAM role structure that `cdk bootstrap` creates?
 
-A) A single role does everything
-B) Permissions are separated into five roles — deploy/cfn-exec/file-publishing/image-publishing/lookup — only cfn-exec has strong permissions (AdministratorAccess by default) and can be assumed only by the CloudFormation service. In prod, narrowing it further with `--cloudformation-execution-policies` is recommended
-C) Same as user IAM
-D) For Lambda execution
+A) For Lambda execution
+B) Same as user IAM
+C) Permissions are separated into five roles — deploy/cfn-exec/file-publishing/image-publishing/lookup — only cfn-exec has strong permissions (AdministratorAccess by default) and can be assumed only by the CloudFormation service. In prod, narrowing it further with `--cloudformation-execution-policies` is recommended
+D) A single role does everything
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The principle of separation of privilege. The deploy role assumed by humans/pipelines is narrow, while cfn-exec, which has strong permissions, trusts only the CloudFormation service principal. Humans cannot assume cfn-exec directly, so every change goes through CFN — an automatic audit trail. Default AdministratorAccess in prod risks neutralizing change control, so the operational standard is to narrow it to standard PowerUser + explicit deny.
 
@@ -329,12 +329,12 @@ Explanation: The principle of separation of privilege. The deploy role assumed b
 
 **Question 4.** What does self-mutation mean in CDK Pipelines?
 
-A) Automatic Lambda renewal
-B) The pipeline updates itself as its first stage — changes to the pipeline definition (adding stages, changing environments, modifying build commands) are reflected automatically in the next run, with no need for a separate tool to modify the pipeline
-C) Automatic IAM rotation
-D) Automatic ECR push
+A) Automatic ECR push
+B) Automatic Lambda renewal
+C) The pipeline updates itself as its first stage — changes to the pipeline definition (adding stages, changing environments, modifying build commands) are reflected automatically in the next run, with no need for a separate tool to modify the pipeline
+D) Automatic IAM rotation
 
-**Answer: B**
+**Answer: C**
 
 Explanation: An AWS-native implementation of the GitOps principle that "the pipeline is code too." In a regular CodePipeline, the definition and execution are separate, so modifying the pipeline requires CFN/Terraform separately. Self-mutation is a self-modifying pattern like the Lisp metacircular evaluator, Tekton Trigger Templates, and ArgoCD app-of-apps. It is especially powerful for SaaS where environments grow every week.
 
@@ -343,11 +343,11 @@ Explanation: An AWS-native implementation of the GitOps principle that "the pipe
 **Question 5.** Why is `crossAccountKeys: true` required for multi-account deployments with CDK Pipelines?
 
 A) Cost savings
-B) For the cfn-exec role of another account to decrypt the CodePipeline artifact S3 objects, an operator-defined KMS CMK is needed — AWS managed KMS keys cannot be shared with other accounts. CDK automatically creates the CMK and adds permissions for all target accounts to the key policy
-C) Region expansion
-D) Lambda compatibility
+B) Region expansion
+C) Lambda compatibility
+D) For the cfn-exec role of another account to decrypt the CodePipeline artifact S3 objects, an operator-defined KMS CMK is needed — AWS managed KMS keys cannot be shared with other accounts. CDK automatically creates the CMK and adds permissions for all target accounts to the key policy
 
-**Answer: B**
+**Answer: D**
 
 Explanation: AWS managed KMS keys are for a single account only. A CMK is required for multi-account artifact decryption. The scenario "a pipeline that worked fine until yesterday gets a KMS error" after adding a Prod account with `crossAccountKeys: false` (the default) is an exam favorite. A CMK costs an additional $1/month/key, and once you turn it on and then off, existing artifacts cannot be decrypted, so it is recommended to enable it from the start.
 
@@ -355,12 +355,12 @@ Explanation: AWS managed KMS keys are for a single account only. A CMK is requir
 
 **Question 6.** What is the most accurate use case for CDK Aspects?
 
-A) Changing the properties of a single resource
-B) Cross-cutting processing across the entire tree — cross-cutting concerns such as enforcing tags on all resources, validating encryption on all S3 buckets, and enforcing multi-AZ on all RDS instances
-C) Invoking Lambda
-D) Triggering a pipeline
+A) Invoking Lambda
+B) Triggering a pipeline
+C) Changing the properties of a single resource
+D) Cross-cutting processing across the entire tree — cross-cutting concerns such as enforcing tags on all resources, validating encryption on all S3 buckets, and enforcing multi-AZ on all RDS instances
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The IaC version of aspect-oriented programming. At synth time it traverses the tree and evaluates every node. `Annotations.addError` can fail the build, giving early feedback in the CI pipeline. Feedback is faster than Hooks (blocking at deployment time), and together with Config rules (evaluation after deployment) it forms a three-tier verification layer. cdk-nag is a bundle of rule sets based on Aspects (NIST/HIPAA/AWS Solutions).
 
@@ -368,12 +368,12 @@ Explanation: The IaC version of aspect-oriented programming. At synth time it tr
 
 **Question 7.** What is the recommended strategy when introducing CDK Aspects or cdk-nag rule sets to prod?
 
-A) Enforce all rules at once
-B) Measure the baseline with warnings → enforce only the 5 most frequently violated rules → gradually switch the remaining rules to enforce (graceful rollout)
-C) Ignore the rules
-D) Enable only in prod
+A) Measure the baseline with warnings → enforce only the 5 most frequently violated rules → gradually switch the remaining rules to enforce (graceful rollout)
+B) Enforce all rules at once
+C) Enable only in prod
+D) Ignore the rules
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The principle of phased adoption of governance tools. Turning on all rules at once paralyzes the build with 1000+ violations (a 2022 SaaS case). The standard is to measure with warnings first → gradually enforce priority rules → expand in stages over 6 months. It is the same pattern as the WARN→FAIL transition of CFN Hooks and the dryrun→warn→deny rollout of K8s OPA Gatekeeper. Governance is an operations problem, not a technology problem.
 

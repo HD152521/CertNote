@@ -249,36 +249,36 @@ tail -f /var/log/nginx/access.log
 
 **문제 1.** Nginx 설정에서 가상 호스트의 문서 루트(Apache의 DocumentRoot에 해당)를 지정하는 지시어는?
 
-A) `listen`
-B) `root`
-C) `server_name`
-D) `location`
+A) `root`
+B) `location`
+C) `listen`
+D) `server_name`
 
-**정답: B**
+**정답: A**
 해설: Nginx의 `root`가 문서 루트를 지정하며 Apache의 DocumentRoot에 대응한다. `listen`은 포트(Listen), `server_name`은 도메인(ServerName), `location`은 URL 경로별 처리 규칙이다.
 
 ---
 
 **문제 2.** Nginx에서 요청을 뒤편 백엔드 서버로 전달하는(리버스 프록시) 지시어는?
 
-A) `try_files`
-B) `proxy_pass`
-C) `sendfile`
-D) `gzip`
+A) `sendfile`
+B) `gzip`
+C) `proxy_pass`
+D) `try_files`
 
-**정답: B**
+**정답: C**
 해설: `proxy_pass http://backend;`가 매칭된 요청을 지정한 백엔드(또는 upstream 그룹)로 전달한다. `try_files`는 파일 탐색, `sendfile`은 파일 전송 최적화, `gzip`은 응답 압축이다.
 
 ---
 
 **문제 3.** Nginx 설정 블록의 중첩 범위를 바깥에서 안으로 올바르게 나열한 것은?
 
-A) location → server → http
-B) server → http → location
-C) http → server → location
-D) http → location → server
+A) server → http → location
+B) location → server → http
+C) http → location → server
+D) http → server → location
 
-**정답: C**
+**정답: D**
 해설: 범위는 http(HTTP 전역) → server(가상 호스트 1개) → location(URL 경로)으로 좁혀진다. 안쪽 블록은 바깥 설정을 상속하고 필요한 부분만 덮어쓴다.
 
 ---
@@ -299,20 +299,20 @@ D) 동적 언어를 모두 내장 모듈로만 처리한다
 
 A) `nginx -t`
 B) `nginx -s stop`
-C) `nginx -s reload`
-D) `systemctl kill nginx`
+C) `systemctl kill nginx`
+D) `nginx -s reload`
 
-**정답: C**
+**정답: D**
 해설: `nginx -s reload`(또는 `systemctl reload nginx`)는 마스터가 새 워커를 띄우고 기존 워커는 처리 중인 요청을 마친 뒤 종료해 무중단 재적용을 한다. `-t`는 문법 검사, `-s stop`은 중지다.
 
 ---
 
 **문제 6.** Nginx upstream 블록에서 같은 클라이언트를 항상 같은 백엔드 서버로 보내(세션을 유지) 분배하는 방식은?
 
-A) 라운드 로빈
-B) `least_conn`
+A) `least_conn`
+B) `proxy_pass`
 C) `ip_hash`
-D) `proxy_pass`
+D) 라운드 로빈
 
 **정답: C**
 해설: `ip_hash`는 클라이언트 IP를 해시해 항상 같은 백엔드로 보내므로 세션 고정에 쓰인다. 라운드 로빈은 순서 분배, `least_conn`은 연결 최소 서버 선택, `proxy_pass`는 전달 지시어다.
@@ -321,12 +321,12 @@ D) `proxy_pass`
 
 **문제 7.** Nginx에서 응답을 압축해 전송 대역폭을 줄이는 지시어는?
 
-A) `sendfile on`
-B) `gzip on`
-C) `keepalive_timeout`
-D) `worker_connections`
+A) `keepalive_timeout`
+B) `worker_connections`
+C) `gzip on`
+D) `sendfile on`
 
-**정답: B**
+**정답: C**
 해설: `gzip on`은 텍스트 응답을 압축해 전송량을 줄인다. `sendfile on`은 커널 수준 파일 전송 최적화, `keepalive_timeout`은 연결 재사용 시간, `worker_connections`는 워커당 동시 연결 한계다.
 
 ---

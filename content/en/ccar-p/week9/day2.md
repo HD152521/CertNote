@@ -53,21 +53,21 @@ Explanation: B satisfies all four constraints before the start: fully enabled au
 **Question 1.** In an agent adoption plan, what is the biggest problem that arises if you set success criteria after the pilot ends?
 
 A) Costs inevitably increase
-B) You end up fitting the criteria to the results, making it hard to decide on expansion based on evidence
-C) Audit logs are deleted automatically
+B) Audit logs are deleted automatically
+C) You end up fitting the criteria to the results, making it hard to decide on expansion based on evidence
 D) The approval policy becomes invalid
 
-**Answer: B**
+**Answer: C**
 Explanation: If you set success criteria afterward, you set them to match results that have already come out, so you cannot objectively judge whether the pilot actually succeeded.
 
 ---
 
 **Question 2.** When a regulated industry has a constraint that every agent action must be left in an audit log, what is the most appropriate handling?
 
-A) Turn on log collection after the rollout, when needed
-B) Fully enable audit logs before the rollout starts
-C) Omit logs for unimportant actions
-D) Turn on audit logs only when the security team requests it
+A) Omit logs for unimportant actions
+B) Turn on log collection after the rollout, when needed
+C) Turn on audit logs only when the security team requests it
+D) Fully enable audit logs before the rollout starts
 
-**Answer: B**
+**Answer: D**
 Explanation: If the regulatory requirement demands "every action", it must be fully enabled before the start. Turning on only part of it, or turning it on afterward, does not meet the requirement.

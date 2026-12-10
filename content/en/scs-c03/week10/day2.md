@@ -425,12 +425,12 @@ Three self-inflicted mistakes easy to make during a response. ① **Stopping the
 
 **Question 1.** GuardDuty detected active C2 communication on an EC2 instance. Which first action is most appropriate to contain it immediately without losing volatile evidence?
 
-A) Terminate the instance immediately  
-B) Stop the instance  
-C) Keep the instance running and replace its security group with an isolation-only security group to block the network  
-D) Delete the instance's IAM user  
+A) Keep the instance running and replace its security group with an isolation-only security group to block the network  
+B) Delete the instance's IAM user  
+C) Stop the instance  
+D) Terminate the instance immediately  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Terminating or stopping destroys volatile evidence such as RAM and network state, so it is not the first step. Keeping the instance running and replacing it with an isolation security group to cut only the communication achieves both containment and preservation of volatile evidence. EC2 receives permissions through an instance role, not an IAM user, so deleting a user is not a key action.
 
 ---
@@ -438,23 +438,23 @@ Explanation: Terminating or stopping destroys volatile evidence such as RAM and 
 **Question 2.** A compromised EC2 instance was issued STS temporary credentials through its instance profile, and the attacker may have stolen them from IMDS. Why is isolating the instance alone not enough, and what additional action is needed?
 
 A) Isolation also expires the temporary keys automatically, so no additional action is needed  
-B) The stolen temporary keys are separate from the instance and remain valid externally until they expire, so add an aws:TokenIssueTime-based Deny to the role to revoke existing sessions  
-C) Reboot the instance  
-D) Add one more security group  
+B) Add one more security group  
+C) The stolen temporary keys are separate from the instance and remain valid externally until they expire, so add an aws:TokenIssueTime-based Deny to the role to revoke existing sessions  
+D) Reboot the instance  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: STS temporary credentials are bearer tokens that exist independently of the instance after issuance, so even after isolation, keys that have already leaked remain valid externally until they expire. Adding an aws:TokenIssueTime DateLessThan Deny to the role (Revoke active sessions in the console) immediately invalidates tokens issued before the specified time. Rebooting or adding a security group does not neutralize the leaked tokens.
 
 ---
 
 **Question 3.** What is the best practice for guaranteeing the integrity (chain of custody) of an EBS snapshot used as forensic evidence?
 
-A) Leave the snapshot in the original account, accessible to anyone on the operations team  
-B) Share the snapshot to a separate forensic account, apply Object Lock (WORM) to the evidence S3 bucket, and log all access with CloudTrail  
+A) Share the snapshot to a separate forensic account, apply Object Lock (WORM) to the evidence S3 bucket, and log all access with CloudTrail  
+B) Share the snapshot publicly  
 C) Delete the snapshot immediately and keep only notes  
-D) Share the snapshot publicly  
+D) Leave the snapshot in the original account, accessible to anyone on the operations team  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Evidence must be immutable and have traceable access to have legal validity. Sharing to a separate forensic account preserves it even if the original is compromised, Object Lock prevents modification and deletion, and logging access with CloudTrail is the chain of custody best practice. Access by anyone, deletion, or public sharing destroys evidentiary value.
 
 ---
@@ -462,11 +462,11 @@ Explanation: Evidence must be immutable and have traceable access to have legal 
 **Question 4.** Even after the security group was replaced with an isolation security group, the attacker's in-progress C2 session was not cut for a while. What are the cause and the supplementary action?
 
 A) Security groups are stateless, so it should have been cut immediately; this is a bug  
-B) Security groups are stateful, so already established connections may persist; forcibly terminate the existing session with a NACL (stateless bidirectional block) or by detaching and reattaching the ENI  
+B) A NACL keeps connections open longer, so remove the NACL  
 C) The instance type is too small  
-D) A NACL keeps connections open longer, so remove the NACL  
+D) Security groups are stateful, so already established connections may persist; forcibly terminate the existing session with a NACL (stateless bidirectional block) or by detaching and reattaching the ENI  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Security groups are stateful, so they automatically allow response traffic and may not cut existing established connections immediately. To forcibly terminate an in-progress session, add a NACL that explicitly blocks both directions statelessly, or detach and reattach the ENI. It is the NACL that is stateless, and the cause is unrelated to the instance type.
 
 ---
@@ -474,11 +474,11 @@ Explanation: Security groups are stateful, so they automatically allow response 
 **Question 5.** Which is the most appropriate step order for a compromised EC2 response runbook?
 
 A) Terminate -> snapshot -> isolate -> analyze  
-B) Identify/triage -> preserve evidence (snapshot, memory dump) -> isolate (contain) -> revoke credential sessions -> eradicate/recover  
+B) Analyze -> isolate -> identify  
 C) Isolate -> terminate -> delete the IAM user  
-D) Analyze -> isolate -> identify  
+D) Identify/triage -> preserve evidence (snapshot, memory dump) -> isolate (contain) -> revoke credential sessions -> eradicate/recover  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The standard approach starts with identification and triage, preserves volatile and disk evidence while the instance is running, contains by network isolation, revokes the potentially leaked temporary credential sessions, and finally eradicates and recovers by redeploying a patched AMI and then terminating. Terminating first loses volatile evidence, and putting analysis before identification is not a valid order.
 
 ---

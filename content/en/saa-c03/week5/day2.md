@@ -244,25 +244,25 @@ Explanation: Aurora Global Database achieves sub-second cross-region replication
 
 **Question 2.** On an Aurora MySQL cluster, an operator accidentally ran a bad DELETE query and important data was deleted. A few minutes have already passed. What is the fastest way to restore the current cluster to its pre-deletion state?
 
-A) Restore a new cluster from the most recent snapshot (expected 20 minutes)
-B) Use Aurora Backtrack to rewind the current cluster to the point before deletion (a few minutes)
-C) Promote a Read Replica to Primary and manually restore the deleted data
-D) Create a new cluster with PITR to just before the deletion (15-20 minutes)
+A) Create a new cluster with PITR to just before the deletion (15-20 minutes)
+B) Promote a Read Replica to Primary and manually restore the deleted data
+C) Use Aurora Backtrack to rewind the current cluster to the point before deletion (a few minutes)
+D) Restore a new cluster from the most recent snapshot (expected 20 minutes)
 
-**Answer: B**
-Explanation: Backtrack is an Aurora MySQL-only feature that quickly rewinds the current cluster to a past point (within minutes). Since you don't need to create a new cluster, no endpoint change is needed either. A and D require creating a new cluster, so they take longer and require endpoint-switching work. C is wrong because a Read Replica also receives write replication, so the delete would have been replicated too — the data is already gone from the Replica.
+**Answer: C**
+Explanation: Backtrack is an Aurora MySQL-only feature that quickly rewinds the current cluster to a past point (within minutes). Since you don't need to create a new cluster, no endpoint change is needed either. D and A require creating a new cluster, so they take longer and require endpoint-switching work. B is wrong because a Read Replica also receives write replication, so the delete would have been replicated too — the data is already gone from the Replica.
 
 ---
 
 **Question 3.** A startup is about to launch a new SaaS service. The traffic pattern is hard to predict, and traffic is expected to fluctuate sharply for the first several weeks after launch. It wants to automatically adjust capacity while minimizing cost. What is the most suitable Aurora option?
 
-A) Aurora MySQL Provisioned (fixed db.r6g.large)
-B) Aurora Serverless v1 (can pause completely at a minimum of 0 ACU)
+A) Aurora MySQL + Auto Scaling Read Replicas
+B) Aurora MySQL Provisioned (fixed db.r6g.large)
 C) Aurora Serverless v2 (minimum 0.5 ACU, fast fine-grained scaling)
-D) Aurora MySQL + Auto Scaling Read Replicas
+D) Aurora Serverless v1 (can pause completely at a minimum of 0 ACU)
 
 **Answer: C**
-Explanation: Aurora Serverless v2 auto-scales in fine-grained increments across the 0.5-256 ACU range, responding quickly to traffic fluctuations, and scaling does not disrupt database operations that are underway. v1 is deprecated, so it is unsuitable for new workloads. A is fixed capacity and can lead to waste or shortfalls. D scales reads but does not auto-adjust write capacity.
+Explanation: Aurora Serverless v2 auto-scales in fine-grained increments across the 0.5-256 ACU range, responding quickly to traffic fluctuations, and scaling does not disrupt database operations that are underway. v1 is deprecated, so it is unsuitable for new workloads. B is fixed capacity and can lead to waste or shortfalls. A scales reads but does not auto-adjust write capacity.
 
 ---
 
@@ -280,12 +280,12 @@ Explanation: Aurora storage commits writes with a 4/6 Quorum and serves reads wi
 
 **Question 5.** An application performs both writes and reads on an Aurora cluster. The operations team wants to reserve 2 specific Reader instances exclusively for analytics queries (separating OLTP reads from analytics reads). Which Aurora feature implements this?
 
-A) Create 2 Reader Endpoints
-B) Create a Custom Endpoint and designate the analytics Reader instances
-C) Use Instance Endpoints directly
+A) Use Instance Endpoints directly
+B) Create 2 Reader Endpoints
+C) Create a Custom Endpoint and designate the analytics Reader instances
 D) Migrate to Aurora Serverless v2
 
-**Answer: B**
-Explanation: A Custom Endpoint is a feature that groups specific Reader instances in a cluster into a separate endpoint. If the analytics team uses the Custom Endpoint and the OLTP app uses the Reader Endpoint, the traffic is completely separated. A is impossible — there is one Reader Endpoint per cluster. C directly designates only one specific instance, so it has no load balancing and becomes a single point of failure. D is unrelated to this problem.
+**Answer: C**
+Explanation: A Custom Endpoint is a feature that groups specific Reader instances in a cluster into a separate endpoint. If the analytics team uses the Custom Endpoint and the OLTP app uses the Reader Endpoint, the traffic is completely separated. B is impossible — there is one Reader Endpoint per cluster. A directly designates only one specific instance, so it has no load balancing and becomes a single point of failure. D is unrelated to this problem.
 
 ---

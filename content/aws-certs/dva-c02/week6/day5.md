@@ -202,7 +202,7 @@ def handler(event, context):
 | 항목 | PITR | On-Demand Backup | TTL |
 |------|------|-----------------|-----|
 | 목적 | 실수 복구 | 장기 보존 스냅샷 | 임시 데이터 자동 삭제 |
-| 보존 기간 | 최대 35일 (초 단위 복원) | 무기한 | 0~48시간 내 비동기 삭제 |
+| 보존 기간 | 최대 35일 (초 단위 복원) | 무기한 | 만료 후 보통 며칠 내 비동기 삭제 |
 | 비용 | GB당 추가 과금 | GB당 추가 과금 | 무료 (WCU 소비 없음) |
 | 복원 대상 | 새 테이블로만 | 새 테이블로만 | - |
 | 자동화 | 자동 (활성화 시) | 수동 또는 AWS Backup | 자동 |
@@ -232,7 +232,7 @@ BatchGetItem:            100개 항목, 16MB
 Streams 보존:            24시간 (고정)
 Kinesis for DDB 보존:    최대 365일
 PITR 복원 창:            35일
-TTL 삭제 지연:           0~48시간
+TTL 삭제 지연:           보통 며칠 이내
 온디맨드 모드 전환:       24시간에 1회
 파티션 한도:             3,000 RCU + 1,000 WCU + 10GB
 GSI 기본 최대:           20개
@@ -246,24 +246,24 @@ DAX 기본 TTL:            5분 (Item Cache, Query Cache)
 **문제 1.** 4KB 항목을 최종 일관성으로 초당 200회, 강력한 일관성으로 초당 100회 읽는다. 총 프로비저닝 RCU는?
 
 A) 150 RCU
-B) 200 RCU
+B) 300 RCU
 C) 250 RCU
-D) 300 RCU
+D) 200 RCU
 
-**정답: B**
+**정답: D**
 해설: 최종 일관성 = ceil(4/4) × 0.5 × 200 = 1 × 0.5 × 200 = 100 RCU. 강력한 일관성 = ceil(4/4) × 1 × 100 = 1 × 1 × 100 = 100 RCU. 합계 = 200 RCU. 두 읽기 유형을 동시에 프로비저닝할 때는 합산한다.
 
 ---
 
 **문제 2.** DynamoDB GSI에 대한 설명 중 옳지 않은 것은?
 
-A) GSI는 LSI와 달리 테이블 생성 후에도 언제든 추가하거나 삭제할 수 있다
-B) GSI는 기본 테이블과 용량을 공유하지 않고 별도의 RCU/WCU를 프로비저닝한다
-C) GSI는 Strongly Consistent 읽기를 지원한다
+A) GSI는 기본 테이블과 용량을 공유하지 않고 별도의 RCU/WCU를 프로비저닝한다
+B) GSI는 Strongly Consistent 읽기를 지원한다
+C) GSI는 LSI와 달리 테이블 생성 후에도 언제든 추가하거나 삭제할 수 있다
 D) GSI의 파티션 키는 기본 테이블 PK와 무관하게 다른 속성을 사용할 수 있다
 
-**정답: C**
-해설: GSI는 Eventually Consistent 읽기만 지원한다. 기본 테이블과 완전히 별도의 파티션 공간에 비동기 복제되므로 복제 지연이 존재해 강력한 일관성이 불가능하다. Strongly Consistent를 지원하는 보조 인덱스는 LSI뿐이다(기본 테이블과 같은 파티션 내 저장이기 때문). A, B, D는 모두 GSI의 올바른 특성이다.
+**정답: B**
+해설: GSI는 Eventually Consistent 읽기만 지원한다. 기본 테이블과 완전히 별도의 파티션 공간에 비동기 복제되므로 복제 지연이 존재해 강력한 일관성이 불가능하다. Strongly Consistent를 지원하는 보조 인덱스는 LSI뿐이다(기본 테이블과 같은 파티션 내 저장이기 때문). C, A, D는 모두 GSI의 올바른 특성이다.
 
 ---
 
@@ -335,7 +335,7 @@ C) TTL 속성값은 Unix epoch 초 단위 숫자여야 한다
 D) TTL 만료 시각이 지나면 즉시 해당 항목이 Query/GetItem 결과에서 제외된다
 
 **정답: A, C**
-해설: A(맞음) — TTL 삭제를 일반 DeleteItem과 구분하려면 Stream 레코드의 `userIdentity` 필드를 확인한다. `type = "Service"`, `principalId = "dynamodb.amazonaws.com"`이면 TTL 삭제다. B(틀림) — TTL 삭제는 WCU를 소비하지 않아 비용 효율적이다. C(맞음) — 반드시 Unix epoch 초 단위 숫자. 밀리초나 ISO 날짜 문자열은 TTL로 인식되지 않는다. D(틀림) — TTL 만료 후 0~48시간 지연이 있어 만료된 항목이 여전히 조회될 수 있다.
+해설: A(맞음) — TTL 삭제를 일반 DeleteItem과 구분하려면 Stream 레코드의 `userIdentity` 필드를 확인한다. `type = "Service"`, `principalId = "dynamodb.amazonaws.com"`이면 TTL 삭제다. B(틀림) — TTL 삭제는 WCU를 소비하지 않아 비용 효율적이다. C(맞음) — 반드시 Unix epoch 초 단위 숫자. 밀리초나 ISO 날짜 문자열은 TTL로 인식되지 않는다. D(틀림) — TTL 만료 후 보통 며칠의 지연이 있어 만료된 항목이 여전히 조회될 수 있다.
 
 ---
 

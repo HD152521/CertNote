@@ -180,29 +180,29 @@ Explanation: Compute SP covers EC2, Fargate, and Lambda all together and automat
 
 A) SP can never be 100% utilized — leave it as is
 
-B) RIs absorb usage first, leaving too little for SP to match — reduce RIs or standardize new commitments on SP
+B) SP is not shared under consolidated billing — repurchase per account
 
-C) Compute SP cannot cover Fargate — replace with EC2 Instance SP
+C) RIs absorb usage first, leaving too little for SP to match — reduce RIs or standardize new commitments on SP
 
-D) SP is not shared under consolidated billing — repurchase per account
+D) Compute SP cannot cover Fargate — replace with EC2 Instance SP
 
-**Answer: B**
-Explanation: The billing engine deducts the most specific commitments first (Zonal RI → Regional RI) and applies the flexible SP later. If you over-buy RIs, RIs claim usage every hour first, leaving less remainder for the SP to match, and SP utilization falls. The action is to reduce RIs or standardize new commitments on SP. A is wrong (100% is possible with an appropriate commitment). C is wrong (Compute SP includes Fargate). D is wrong (SP is shared under consolidated billing). Trap: for low SP utilization, first suspect "RI over-commitment claiming usage first," not "insufficient usage."
+**Answer: C**
+Explanation: The billing engine deducts the most specific commitments first (Zonal RI → Regional RI) and applies the flexible SP later. If you over-buy RIs, RIs claim usage every hour first, leaving less remainder for the SP to match, and SP utilization falls. The action is to reduce RIs or standardize new commitments on SP. A is wrong (100% is possible with an appropriate commitment). D is wrong (Compute SP includes Fargate). B is wrong (SP is shared under consolidated billing). Trap: for low SP utilization, first suspect "RI over-commitment claiming usage first," not "insufficient usage."
 
 ---
 
 **Question 3.** A distributed data processing job runs only at night, can be restarted if interrupted, and you want to cut cost as much as possible. You can use several instance types. What is the most suitable?
 
-A) On-Demand with a single type, started only at night
+A) A Compute Savings Plans 1-year commitment for a stable discount
 
 B) A Standard RI 3-year commitment to minimize the hourly unit price
 
-C) Spot Fleet, capacity-optimized strategy + diverse instance pools
+C) On-Demand with a single type, started only at night
 
-D) A Compute Savings Plans 1-year commitment for a stable discount
+D) Spot Fleet, capacity-optimized strategy + diverse instance pools
 
-**Answer: C**
-Explanation: Interruption tolerance + maximum savings is the signal for Spot, and the key to stability is pool diversification. If you choose the pool with the lowest interruption risk with capacity-optimized and bundle multiple types, even if one pool is reclaimed it is replaced by another pool, so the interruption rate drops (the diversification principle). A is the list price. B is a waste, as a 24h commitment for a workload that runs only at night. D has a smaller discount than Spot and carries commitment burden. Trap: Spot stability comes from capacity-optimized + pool diversification, not "lowest-price."
+**Answer: D**
+Explanation: Interruption tolerance + maximum savings is the signal for Spot, and the key to stability is pool diversification. If you choose the pool with the lowest interruption risk with capacity-optimized and bundle multiple types, even if one pool is reclaimed it is replaced by another pool, so the interruption rate drops (the diversification principle). C is the list price. B is a waste, as a 24h commitment for a workload that runs only at night. A has a smaller discount than Spot and carries commitment burden. Trap: Spot stability comes from capacity-optimized + pool diversification, not "lowest-price."
 
 ---
 
@@ -223,16 +223,16 @@ Explanation: If you route S3 and DynamoDB through a **Gateway Endpoint**, NAT is
 
 **Question 5.** Data transfer cost is large at 25% of the total, but Cost Explorer cannot break down which traffic it is. How do you pin down the root cause?
 
-A) Set a budget and alert on the data transfer line item with Budgets
+A) Run Trusted Advisor to check the cost category
 
-B) Query the CUR with Athena and break it down by UsageType
+B) Narrow the Cost Explorer filter further by service and UsageType
 
-C) Run Trusted Advisor to check the cost category
+C) Query the CUR with Athena and break it down by UsageType
 
-D) Narrow the Cost Explorer filter further by service and UsageType
+D) Set a budget and alert on the data transfer line item with Budgets
 
-**Answer: B**
-Explanation: Cost Explorer lumps "data transfer" together and cannot distinguish Cross-AZ, internet egress, and Cross-Region. If you query the CUR's lineItem/UsageType column with Athena, you can break it down into DataTransfer-Regional-Bytes (Cross-AZ), DataTransfer-Out-Bytes (egress), NatGateway-Bytes, and so on to pin down the cause. A is control, C is rule checks, and D is limited by granularity so it cannot break down at the column level. Trap: root cause analysis of cost is possible only at the CUR level.
+**Answer: C**
+Explanation: Cost Explorer lumps "data transfer" together and cannot distinguish Cross-AZ, internet egress, and Cross-Region. If you query the CUR's lineItem/UsageType column with Athena, you can break it down into DataTransfer-Regional-Bytes (Cross-AZ), DataTransfer-Out-Bytes (egress), NatGateway-Bytes, and so on to pin down the cause. D is control, A is rule checks, and B is limited by granularity so it cannot break down at the column level. Trap: root cause analysis of cost is possible only at the CUR level.
 
 ---
 
@@ -242,27 +242,27 @@ A) Make the S3 bucket public and egress directly through the Internet Gateway
 
 B) CloudFront + S3 (+ Origin Shield)
 
-C) Accelerate transfer through the edge with S3 Transfer Acceleration
+C) Provide a static IP and Anycast path with Global Accelerator
 
-D) Provide a static IP and Anycast path with Global Accelerator
+D) Accelerate transfer through the edge with S3 Transfer Acceleration
 
 **Answer: B**
-Explanation: If you put CloudFront in front of S3, transfer from S3 to CloudFront is free so egress shrinks, and edge caching reduces origin load and global latency. Origin Shield is an additional caching layer that reduces origin hits further. A means higher egress cost and no caching. C (Transfer Acceleration) is for upload acceleration. D (Global Accelerator) is for static IPs and non-HTTP acceleration, whose purpose differs from caching-based static content distribution. Trap: "global static content + lower cost and latency" is CloudFront + S3.
+Explanation: If you put CloudFront in front of S3, transfer from S3 to CloudFront is free so egress shrinks, and edge caching reduces origin load and global latency. Origin Shield is an additional caching layer that reduces origin hits further. A means higher egress cost and no caching. D (Transfer Acceleration) is for upload acceleration. C (Global Accelerator) is for static IPs and non-HTTP acceleration, whose purpose differs from caching-based static content distribution. Trap: "global static content + lower cost and latency" is CloudFront + S3.
 
 ---
 
 **Question 7.** You want to automatically and immediately block new EC2 creation when a development account's monthly cost exceeds the threshold. You also need a guarantee that the threshold can absolutely never be exceeded (a hard cap), regardless of billing delay. What is the most suitable combination?
 
-A) A CloudWatch Billing Alarm that only sends an SNS notification when the threshold is exceeded
+A) Detect and alert on ML-based abnormal cost with Cost Anomaly Detection
 
 B) Block after the fact with a Budgets Action (IAM/SCP Deny) + limit the resource ceiling itself in advance with a preventive SCP/Service Quotas
 
 C) A Lambda daily schedule that checks cost and terminates instances if exceeded
 
-D) Detect and alert on ML-based abnormal cost with Cost Anomaly Detection
+D) A CloudWatch Billing Alarm that only sends an SNS notification when the threshold is exceeded
 
 **Answer: B**
-Explanation: A Budgets Action automatically applies an IAM/SCP Deny when the threshold is exceeded to block new creation. However, because of the billing data update delay (eventual consistency), Budgets alone cannot guarantee a hard cap, so you complement it by setting an upper bound in advance with a preventive SCP (prohibiting specific instance types, Regions, or services) or Service Quotas. A only notifies, C is an after-the-fact batch and so not real time, and D only detects. Trap: "automatic blocking" is a Budgets Action, but if "must never exceed" is emphasized, use preventive controls in parallel.
+Explanation: A Budgets Action automatically applies an IAM/SCP Deny when the threshold is exceeded to block new creation. However, because of the billing data update delay (eventual consistency), Budgets alone cannot guarantee a hard cap, so you complement it by setting an upper bound in advance with a preventive SCP (prohibiting specific instance types, Regions, or services) or Service Quotas. D only notifies, C is an after-the-fact batch and so not real time, and A only detects. Trap: "automatic blocking" is a Budgets Action, but if "must never exceed" is emphasized, use preventive controls in parallel.
 
 ---
 
@@ -270,14 +270,14 @@ Explanation: A Budgets Action automatically applies an IAM/SCP Deny when the thr
 
 A) Stop each instance → change the type with ModifyInstanceAttribute → start
 
-B) Put the recommended type in a new Launch Template version and replace in a rolling fashion with Instance Refresh
+B) Delete the ASG, create a new ASG with the recommended type, and switch traffic
 
-C) Delete the ASG, create a new ASG with the recommended type, and switch traffic
+C) Terminate the instances directly and the ASG automatically restarts them with the new type
 
-D) Terminate the instances directly and the ASG automatically restarts them with the new type
+D) Put the recommended type in a new Launch Template version and replace in a rolling fashion with Instance Refresh
 
-**Answer: B**
-Explanation: If you stop/modify instances directly in an ASG, they fail health checks and are terminated and recreated, coming back up with the old type from the old Launch Template. The correct method is to put the recommended type in a new Launch Template version and use Instance Refresh to roll out the replacement while honoring MinHealthyPercentage, nearly without downtime. A fails because the ASG interferes, C is excessively destructive, and D recreates with the old type. Trap: ASG rightsizing is Launch Template + Instance Refresh, not a direct modify.
+**Answer: D**
+Explanation: If you stop/modify instances directly in an ASG, they fail health checks and are terminated and recreated, coming back up with the old type from the old Launch Template. The correct method is to put the recommended type in a new Launch Template version and use Instance Refresh to roll out the replacement while honoring MinHealthyPercentage, nearly without downtime. A fails because the ASG interferes, B is excessively destructive, and C recreates with the old type. Trap: ASG rightsizing is Launch Template + Instance Refresh, not a direct modify.
 
 ---
 
@@ -330,11 +330,11 @@ Explanation: If a family change (m4 to m6i) is expected, you need a commitment n
 
 A) Accumulated Glacier retrieval and restore charges — move the objects to S3 Standard
 
-B) Accumulated failed Incomplete Multipart Upload fragments — confirm with Storage Lens and clean up with a Lifecycle rule (for example, 7-day abort)
+B) CloudFront edge cache storage cost — disable the cache
 
-C) CloudFront edge cache storage cost — disable the cache
+C) A Cost Explorer aggregation bug — request a correction through a support ticket
 
-D) A Cost Explorer aggregation bug — request a correction through a support ticket
+D) Accumulated failed Incomplete Multipart Upload fragments — confirm with Storage Lens and clean up with a Lifecycle rule (for example, 7-day abort)
 
-**Answer: B**
-Explanation: If a multipart upload fails midway, the partial chunks keep being stored and billed without showing in the ordinary listing. In large environments it can accumulate to tens of TB. The standard action is to check the incomplete multipart accumulation with S3 Storage Lens and automatically abort and delete after a set period with a Lifecycle rule (also check old versions together). A, C, and D are not the cause. Trap: the number one suspects for "invisible S3 storage cost" are incomplete multipart uploads and uncleaned versions.
+**Answer: D**
+Explanation: If a multipart upload fails midway, the partial chunks keep being stored and billed without showing in the ordinary listing. In large environments it can accumulate to tens of TB. The standard action is to check the incomplete multipart accumulation with S3 Storage Lens and automatically abort and delete after a set period with a Lifecycle rule (also check old versions together). A, B, and C are not the cause. Trap: the number one suspects for "invisible S3 storage cost" are incomplete multipart uploads and uncleaned versions.

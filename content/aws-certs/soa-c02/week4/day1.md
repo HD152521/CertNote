@@ -283,12 +283,12 @@ CloudTrail은 "사후 분석"만을 위한 도구가 아니다. EventBridge와 �
 
 **문제 1.** 보안팀이 "누가 프로덕션 S3 버킷에서 고객 PII 데이터를 다운로드했는지" 추적해야 한다. 필요한 CloudTrail 설정은?
 
-A) Management Events만 활성화하면 충분하다
-B) S3 Data Events 활성화 — 특정 버킷의 GetObject/PutObject 추적
-C) CloudTrail Insights 활성화
-D) GuardDuty S3 Protection만으로 충분하다
+A) S3 Data Events 활성화 — 특정 버킷의 GetObject/PutObject 추적
+B) GuardDuty S3 Protection만으로 충분하다
+C) Management Events만 활성화하면 충분하다
+D) CloudTrail Insights 활성화
 
-**정답: B**
+**정답: A**
 해설: S3 객체 다운로드(GetObject)는 Data Event다. Management Events는 `PutBucketPolicy`, `CreateBucket` 같은 컨트롤 플레인 작업만 추적한다. Data Events를 대상 버킷에 활성화해야 객체 레벨 접근이 기록된다. 비용($0.10/100K events)이 발생하므로 민감 버킷만 선택적으로 활성화하는 것이 효율적이다.
 
 ---
@@ -307,24 +307,24 @@ D) CloudWatch Logs로 모든 계정의 로그를 통합
 
 **문제 3.** CloudTrail Log File Validation의 목적은?
 
-A) S3 저장 비용 절감
-B) 로그 파일이 변조됐는지 SHA-256 해시 체인으로 감지하는 컴플라이언스 기능
-C) 실시간 이벤트 스트리밍 속도 향상
+A) 실시간 이벤트 스트리밍 속도 향상
+B) S3 저장 비용 절감
+C) 로그 파일이 변조됐는지 SHA-256 해시 체인으로 감지하는 컴플라이언스 기능
 D) CloudWatch Logs 통합 활성화
 
-**정답: B**
+**정답: C**
 해설: Log File Validation은 1시간마다 다이제스트 파일을 생성하고, 각 로그 파일의 SHA-256 해시를 기록한다. 다이제스트 파일 자체도 AWS의 RSA 키로 서명된다. `aws cloudtrail validate-logs`로 지정 기간의 모든 로그 파일 무결성을 검증할 수 있다. 컴플라이언스 감사(SOC 2, PCI-DSS, HIPAA)에서 로그 무결성 입증에 필수다.
 
 ---
 
 **문제 4.** Root 사용자가 콘솔에 로그인하면 즉시 SNS 알림을 받으려 한다. 어떤 구성이 필요한가?
 
-A) CloudWatch Alarm + CloudTrail 메트릭
-B) EventBridge Rule(aws.signin source + Root userIdentity 패턴) → SNS Target
-C) CloudTrail Insights 활성화
-D) Config Rule로 Root 로그인 탐지
+A) Config Rule로 Root 로그인 탐지
+B) CloudTrail Insights 활성화
+C) EventBridge Rule(aws.signin source + Root userIdentity 패턴) → SNS Target
+D) CloudWatch Alarm + CloudTrail 메트릭
 
-**정답: B**
+**정답: C**
 해설: CloudTrail의 모든 이벤트는 EventBridge default bus로 자동 전달된다. EventBridge Rule에서 `source: aws.signin`, `detail.userIdentity.type: Root` 패턴을 설정하면 Root 로그인 시 즉시 Rule이 트리거된다. SNS를 타겟으로 연결하면 이메일/SMS 알림이 전송된다. CloudTrail Insights는 API 호출량 패턴 이상을 감지하는 것으로 개별 이벤트 실시간 대응에 적합하지 않다.
 
 ---
@@ -332,11 +332,11 @@ D) Config Rule로 Root 로그인 탐지
 **문제 5.** CloudTrail Event History 콘솔에서 6개월 전 이벤트를 검색했는데 없다. 이유는?
 
 A) 리전 필터가 잘못 설정됐다
-B) Event History는 90일까지만 무료 보관한다. 6개월 데이터는 Trail이 없었다면 영구 소실됐다
-C) 해당 이벤트는 Data Event라 별도 조회가 필요하다
-D) IAM 권한이 부족하다
+B) 해당 이벤트는 Data Event라 별도 조회가 필요하다
+C) IAM 권한이 부족하다
+D) Event History는 90일까지만 무료 보관한다. 6개월 데이터는 Trail이 없었다면 영구 소실됐다
 
-**정답: B**
+**정답: D**
 해설: Event History는 계정 생성 시 자동으로 활성화되지만 90일만 보관한다. Trail을 만들어 S3에 저장하지 않았다면 90일 이후 이벤트는 조회 불가다. Trail이 있었다면 S3 객체를 직접 다운로드하거나 Athena, CloudTrail Lake로 쿼리하면 된다. "Trail을 만들지 않아 6개월 전 이벤트를 잃어버린 경우"는 실제 운영에서 보안 감사 시 자주 발생하는 상황이다.
 
 ---

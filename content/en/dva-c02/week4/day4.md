@@ -452,6 +452,8 @@ When you need real-time features, WebSocket is not always the answer. Depending 
 
 Lambda Function URL was launched in 2022. It's a feature that gives a Lambda an HTTPS endpoint directly, without a separate API Gateway.
 
+![Signals for choosing among Function URL, HTTP API, REST API and WebSocket API](/diagrams/en/dva-c02-w4-exposure-options-guide.svg)
+
 | Item | Lambda Function URL | HTTP API | REST API |
 |------|---------------------|----------|----------|
 | Cost | Lambda charges only (endpoint free) | $1.00/million calls | $3.50/million calls |
@@ -478,12 +480,12 @@ Lambda Function URL was launched in 2022. It's a feature that gives a Lambda an 
 **Question 1.**  
 In a WebSocket API, the route that runs when a client establishes a connection is `$connect`. What happens if the Lambda function returns `statusCode: 403`?
 
-A) The connection is established and subsequent messages are processed normally  
-B) The connection is rejected and the client cannot connect  
-C) It falls back to the `$default` route  
-D) The connection is established but `$disconnect` is called immediately  
+A) The connection is established but `$disconnect` is called immediately  
+B) It falls back to the `$default` route  
+C) The connection is rejected and the client cannot connect  
+D) The connection is established and subsequent messages are processed normally  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If the `$connect` Lambda returns a 4XX or 5XX, the WebSocket handshake is rejected. The connection itself is not established. You can use this to implement authentication logic in `$connect` — for example, receiving a JWT token as a query parameter, validating it, and returning 403 if it's invalid.
 
 ---
@@ -504,12 +506,12 @@ Explanation: A `GoneException` (HTTP 410) means the WebSocket connection for tha
 **Question 3.**  
 You migrated an existing REST API Lambda function to HTTP API, and `KeyError: 'httpMethod'` occurred. What is the cause and solution?
 
-A) HTTP API doesn't support the GET method. Keep the REST API  
-B) HTTP API Payload v2.0 is the default and the event structure is different. Set payload_format_version to "1.0" or modify the Lambda code  
+A) HTTP API Payload v2.0 is the default and the event structure is different. Set payload_format_version to "1.0" or modify the Lambda code  
+B) HTTP API doesn't support the GET method. Keep the REST API  
 C) It's an IAM permission problem. Add permissions to the Lambda execution role  
 D) HTTP API doesn't support Lambda Proxy integration  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: HTTP API uses Payload Format Version 2.0 by default. v2.0 uses `requestContext.http.method` instead of `httpMethod` and includes new fields like `routeKey`. Changing the integration setting to `payloadFormatVersion: "1.0"` makes it identical to the existing REST API event structure.
 
 ---
@@ -518,11 +520,11 @@ Explanation: HTTP API uses Payload Format Version 2.0 by default. v2.0 uses `req
 A company wants to implement API authentication with Auth0 JWT tokens. What is the simplest way to implement it, without Lambda Authorizer code?
 
 A) Configure a Cognito User Pool Authorizer on the REST API and use Auth0 in place of Cognito  
-B) Configure a JWT Authorizer on the HTTP API and specify Auth0's issuer URL and audience  
-C) Allow Auth0's IP via a Resource Policy on the REST API  
-D) External JWT validation is impossible without a Lambda Authorizer  
+B) Allow Auth0's IP via a Resource Policy on the REST API  
+C) External JWT validation is impossible without a Lambda Authorizer  
+D) Configure a JWT Authorizer on the HTTP API and specify Auth0's issuer URL and audience  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: HTTP API's JWT Authorizer supports any provider that follows the OIDC standard. For Auth0, specifying `issuer: "https://{your-domain}.auth0.com/"` and `audience: ["{your-api-identifier}"]` enables JWT validation with no Lambda code. REST API's Cognito User Pool Authorizer supports only Cognito.
 
 ---
@@ -530,8 +532,8 @@ Explanation: HTTP API's JWT Authorizer supports any provider that follows the OI
 **Question 5.**  
 You need to continuously stream real-time stock prices from the server to clients. Clients only receive data and don't need to send data to the server. What is the simplest AWS implementation?
 
-A) WebSocket API + DynamoDB connection management  
-B) REST API long polling  
+A) REST API long polling  
+B) WebSocket API + DynamoDB connection management  
 C) Lambda Response Streaming + Function URL (SSE pattern)  
 D) SQS + client polling  
 
@@ -543,12 +545,12 @@ Explanation: For server → client one-way streaming, the SSE pattern is simpler
 **Question 6.**  
 Why is API Gateway HTTP API cheaper than REST API?
 
-A) HTTP API doesn't use Lambda, so there's no Lambda cost  
-B) HTTP API removes many middleware layers such as VTL transformation, caching, and usage plan evaluation, so processing overhead is low  
+A) HTTP API processes only a subset of requests through sampling  
+B) HTTP API doesn't use Lambda, so there's no Lambda cost  
 C) HTTP API caches via CloudFront, so the actual number of API calls is lower  
-D) HTTP API processes only a subset of requests through sampling  
+D) HTTP API removes many middleware layers such as VTL transformation, caching, and usage plan evaluation, so processing overhead is low  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: HTTP API's low cost and low latency stem from its simplified processing pipeline. HTTP API doesn't include the middleware layers REST API supports — VTL mapping, response caching, usage plan evaluation, Gateway Response customization, X-Ray integration, and so on. It's a trade-off that improved speed and cost by cutting features.
 
 ---
@@ -556,10 +558,10 @@ Explanation: HTTP API's low cost and low latency stem from its simplified proces
 **Question 7.**  
 What are the WebSocket API's Idle Timeout and Maximum Connection Duration, respectively? And what happens to a connection that exceeds these limits?
 
-A) Idle Timeout 5 min, Max Duration 1 hour → automatic reconnection  
+A) Idle Timeout 10 min, Max Duration 2 hours → connection forcibly terminated, $disconnect not guaranteed to run  
 B) Idle Timeout 10 min, Max Duration 2 hours → connection forcibly terminated and $disconnect route runs  
 C) Idle Timeout 30 min, Max Duration 24 hours → the connection is maintained  
-D) Idle Timeout 10 min, Max Duration 2 hours → connection forcibly terminated, $disconnect not guaranteed to run  
+D) Idle Timeout 5 min, Max Duration 1 hour → automatic reconnection  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: The Idle Timeout is 10 minutes (when there are no messages or pings), and the Maximum Connection Duration is 2 hours. When these limits are exceeded, the connection is forcibly terminated, and execution of the `$disconnect` route is **not guaranteed**. Therefore you must set a DynamoDB TTL aligned with the maximum connection duration to automatically clean up stale connections from abnormal terminations.

@@ -2,24 +2,24 @@
   "aif-c01": {
     "total": 149,
     "counts": {
-      "C": 24,
-      "B": 100,
-      "D": 8,
-      "A": 17
+      "C": 37,
+      "A": 38,
+      "D": 37,
+      "B": 37
     },
-    "topLetter": "B",
-    "topCount": 100
+    "topLetter": "A",
+    "topCount": 38
   },
   "clf-c02": {
     "total": 153,
     "counts": {
-      "B": 83,
-      "C": 46,
-      "D": 4,
-      "A": 20
+      "A": 38,
+      "D": 39,
+      "C": 38,
+      "B": 38
     },
-    "topLetter": "B",
-    "topCount": 83
+    "topLetter": "D",
+    "topCount": 39
   },
   "dea-c01": {
     "total": 253,
@@ -35,35 +35,35 @@
   "dop-c02": {
     "total": 709,
     "counts": {
-      "D": 12,
-      "C": 38,
-      "B": 611,
-      "A": 48
+      "D": 165,
+      "A": 167,
+      "C": 165,
+      "B": 212
     },
     "topLetter": "B",
-    "topCount": 611
+    "topCount": 212
   },
   "dva-c02": {
     "total": 533,
     "counts": {
-      "B": 383,
-      "C": 107,
-      "D": 20,
-      "A": 23
+      "D": 131,
+      "B": 134,
+      "C": 136,
+      "A": 132
     },
-    "topLetter": "B",
-    "topCount": 383
+    "topLetter": "C",
+    "topCount": 136
   },
   "linux-master-1": {
     "total": 580,
     "counts": {
-      "B": 368,
-      "C": 136,
-      "D": 27,
-      "A": 49
+      "B": 211,
+      "C": 123,
+      "D": 123,
+      "A": 123
     },
     "topLetter": "B",
-    "topCount": 368
+    "topCount": 211
   },
   "linux-master-2": {
     "total": 295,
@@ -77,15 +77,15 @@
     "topCount": 74
   },
   "mla-c01": {
-    "total": 253,
+    "total": 288,
     "counts": {
-      "B": 198,
-      "C": 19,
-      "A": 29,
-      "D": 7
+      "D": 73,
+      "C": 72,
+      "A": 74,
+      "B": 69
     },
-    "topLetter": "B",
-    "topCount": 198
+    "topLetter": "A",
+    "topCount": 74
   },
   "mls-c01": {
     "total": 303,
@@ -99,48 +99,48 @@
     "topCount": 91
   },
   "saa-c03": {
-    "total": 466,
+    "total": 467,
     "counts": {
-      "C": 87,
-      "B": 338,
-      "A": 33,
-      "D": 8
+      "D": 115,
+      "A": 115,
+      "B": 122,
+      "C": 115
     },
     "topLetter": "B",
-    "topCount": 338
+    "topCount": 122
   },
   "sap-c02": {
-    "total": 632,
+    "total": 653,
     "counts": {
-      "B": 522,
-      "C": 88,
-      "A": 17,
-      "D": 5
+      "D": 165,
+      "B": 161,
+      "C": 163,
+      "A": 164
     },
-    "topLetter": "B",
-    "topCount": 522
+    "topLetter": "D",
+    "topCount": 165
   },
   "scs-c03": {
     "total": 318,
     "counts": {
-      "C": 34,
-      "B": 254,
-      "D": 4,
-      "A": 26
+      "A": 79,
+      "D": 79,
+      "C": 80,
+      "B": 80
     },
     "topLetter": "B",
-    "topCount": 254
+    "topCount": 80
   },
   "soa-c02": {
     "total": 514,
     "counts": {
-      "C": 69,
-      "B": 423,
-      "A": 15,
-      "D": 7
+      "A": 109,
+      "B": 182,
+      "D": 109,
+      "C": 114
     },
     "topLetter": "B",
-    "topCount": 423
+    "topCount": 182
   },
   "sqld": {
     "total": 200,
@@ -156,23 +156,23 @@
   "ccar-f": {
     "total": 185,
     "counts": {
-      "B": 153,
-      "C": 14,
-      "A": 14,
-      "D": 4
+      "D": 46,
+      "A": 46,
+      "B": 49,
+      "C": 44
     },
     "topLetter": "B",
-    "topCount": 153
+    "topCount": 49
   },
   "ccar-p": {
     "total": 147,
     "counts": {
-      "B": 133,
-      "C": 8,
-      "A": 4,
-      "D": 2
+      "C": 37,
+      "A": 37,
+      "D": 36,
+      "B": 37
     },
-    "topLetter": "B",
-    "topCount": 133
+    "topLetter": "A",
+    "topCount": 37
   }
 }

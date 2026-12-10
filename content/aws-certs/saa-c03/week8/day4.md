@@ -282,14 +282,14 @@ AWS의 보안 서비스 생태계는 "차단 → 탐지 → 분석 → 통합"�
 
 **문제 1.** 한 회사의 웹 앱이 SQL injection과 XSS 공격을 받고 있다. 가장 적합한 차단 솔루션은?
 
-A) Shield Standard
-B) WAF + AWS Managed Rules (CommonRuleSet, SQLi, XSS) on CloudFront/ALB
+A) WAF + AWS Managed Rules (CommonRuleSet, SQLi, XSS) on CloudFront/ALB
+B) Security Group
 C) Network Firewall
-D) Security Group
+D) Shield Standard
 
-**정답: B**
+**정답: A**
 
-해설: SQLi, XSS는 L7 응용 계층 공격이라 WAF가 답이고, AWS Managed Rules가 OWASP Top 10을 거의 그대로 커버한다. Shield(A)는 L3/L4 DDoS 전용이고 SQLi를 막지 못한다. Network Firewall(C)은 VPC 내 L3-L7 트래픽 검사용이지 표준 웹 공격 방어 도구가 아니다. SG(D)는 4계층 이하 firewall이라 페이로드 검사 불가.
+해설: SQLi, XSS는 L7 응용 계층 공격이라 WAF가 답이고, AWS Managed Rules가 OWASP Top 10을 거의 그대로 커버한다. Shield(D)는 L3/L4 DDoS 전용이고 SQLi를 막지 못한다. Network Firewall(C)은 VPC 내 L3-L7 트래픽 검사용이지 표준 웹 공격 방어 도구가 아니다. SG(B)는 4계층 이하 firewall이라 페이로드 검사 불가.
 
 ---
 
@@ -297,75 +297,75 @@ D) Security Group
 
 A) Shield Standard
 B) Shield Advanced (DRT 지원 + Cost Protection + L7 Auto-Mitigation 포함)
-C) WAF Rate-based Rule만
-D) Route 53 Failover
+C) Route 53 Failover
+D) WAF Rate-based Rule만
 
 **정답: B**
 
-해설: Shield Advanced는 cost protection이 핵심 가치다. DDoS로 인한 ELB/CloudFront/Route 53/EC2 스케일아웃 비용을 AWS가 환불해주므로 청구서 폭탄을 막을 수 있다. 24/7 DRT 지원과 자동 L7 mitigation도 포함된다. Standard(A)는 무료지만 cost protection 없음. Rate-based Rule(C)은 L7만 다룸. D는 DDoS 솔루션이 아니다.
+해설: Shield Advanced는 cost protection이 핵심 가치다. DDoS로 인한 ELB/CloudFront/Route 53/EC2 스케일아웃 비용을 AWS가 환불해주므로 청구서 폭탄을 막을 수 있다. 24/7 DRT 지원과 자동 L7 mitigation도 포함된다. Standard(A)는 무료지만 cost protection 없음. Rate-based Rule(D)은 L7만 다룸. C는 DDoS 솔루션이 아니다.
 
 ---
 
 **문제 3.** 한 회사가 GuardDuty를 활성화했더니 "EC2가 알려진 암호화폐 채굴 풀과 통신"이라는 high severity finding이 발생했다. 5분 내 자동으로 인스턴스를 격리하고 SecOps에 알리고 싶다. 가장 적합한 자동화 패턴은?
 
-A) GuardDuty → 매일 수동 확인
+A) GuardDuty 끄고 직접 모니터링
 B) GuardDuty → EventBridge rule (severity >= 7) → Lambda (격리 SG로 교체) + SNS (SecOps)
-C) GuardDuty 끄고 직접 모니터링
+C) GuardDuty → 매일 수동 확인
 D) CloudTrail만 활성화
 
 **정답: B**
 
-해설: GuardDuty finding은 즉시 EventBridge에 publish되므로 severity 임계값 기반 rule로 Lambda를 트리거해 인스턴스를 격리 SG로 교체(또는 종료)하고 SNS로 SecOps에 알리는 게 표준 패턴이다. 수동 검토(A·C)는 5분 SLA 불가, D는 탐지 자체가 안 됨.
+해설: GuardDuty finding은 즉시 EventBridge에 publish되므로 severity 임계값 기반 rule로 Lambda를 트리거해 인스턴스를 격리 SG로 교체(또는 종료)하고 SNS로 SecOps에 알리는 게 표준 패턴이다. 수동 검토(C·A)는 5분 SLA 불가, D는 탐지 자체가 안 됨.
 
 ---
 
 **문제 4.** 한 회사가 S3 버킷에 들어 있는 객체 중 신용카드 번호, 주민번호 같은 PII가 들어 있는 것을 자동으로 탐지하고 분류하고 싶다. 가장 적합한 서비스는?
 
-A) GuardDuty
-B) Macie
-C) Inspector
-D) Config
+A) Inspector
+B) Config
+C) GuardDuty
+D) Macie
 
-**정답: B**
+**정답: D**
 
-해설: Macie는 S3 객체의 콘텐츠를 ML로 분석해 100가지 이상의 PII 패턴을 자동 분류한다. GDPR, PCI DSS, HIPAA, 개인정보보호법 컴플라이언스에 활용된다. GuardDuty(A)는 행위 기반 위협 탐지, Inspector(C)는 취약점 스캔, Config(D)는 구성 평가이지 콘텐츠 분류가 아니다.
+해설: Macie는 S3 객체의 콘텐츠를 ML로 분석해 100가지 이상의 PII 패턴을 자동 분류한다. GDPR, PCI DSS, HIPAA, 개인정보보호법 컴플라이언스에 활용된다. GuardDuty(C)는 행위 기반 위협 탐지, Inspector(A)는 취약점 스캔, Config(B)는 구성 평가이지 콘텐츠 분류가 아니다.
 
 ---
 
 **문제 5.** 한 회사가 EC2 인스턴스 1,000대의 OS 패키지에 새로 공개된 CVE가 영향을 미치는지 자동으로 평가하고 싶다. 가장 적합한 서비스는?
 
-A) GuardDuty
-B) Inspector v2 (EC2 + ECR + Lambda 자동/지속 스캔)
-C) Macie
-D) Security Hub
+A) Security Hub
+B) GuardDuty
+C) Inspector v2 (EC2 + ECR + Lambda 자동/지속 스캔)
+D) Macie
 
-**정답: B**
+**정답: C**
 
-해설: Inspector v2는 SSM Agent를 통해 EC2의 패키지 인벤토리를 수집하고 CVE 데이터베이스와 자동 대조한다. 새 CVE가 공개되면 즉시 모든 영향받는 인스턴스를 재평가한다. Network Reachability 분석으로 인터넷 노출 인스턴스에 가중치를 주기도 한다. GuardDuty(A)는 행위 기반이지 정적 취약점 스캔이 아니다.
+해설: Inspector v2는 SSM Agent를 통해 EC2의 패키지 인벤토리를 수집하고 CVE 데이터베이스와 자동 대조한다. 새 CVE가 공개되면 즉시 모든 영향받는 인스턴스를 재평가한다. Network Reachability 분석으로 인터넷 노출 인스턴스에 가중치를 주기도 한다. GuardDuty(B)는 행위 기반이지 정적 취약점 스캔이 아니다.
 
 ---
 
 **문제 6.** 한 엔터프라이즈가 50개 AWS 계정을 운영하면서 모든 계정의 ALB에 동일한 WAF Web ACL을 강제 적용하고 싶다. 가장 적합한 서비스는?
 
 A) 각 계정에 수동으로 WAF 설정
-B) AWS Firewall Manager로 조직 단위 WAF 정책 일괄 적용
-C) Lambda로 매일 점검
-D) Security Hub
+B) Lambda로 매일 점검
+C) Security Hub
+D) AWS Firewall Manager로 조직 단위 WAF 정책 일괄 적용
 
-**정답: B**
+**정답: D**
 
-해설: Firewall Manager는 AWS Organizations 전체에 WAF Web ACL, Shield Advanced, Security Group, Network Firewall, Route 53 Resolver DNS Firewall 정책을 일괄 적용하는 전용 서비스다. 신규 계정/리소스에도 자동 적용된다. A는 운영 부담 폭증, C는 일관성 보장 어려움, D는 통합 대시보드이지 정책 강제 도구가 아니다.
+해설: Firewall Manager는 AWS Organizations 전체에 WAF Web ACL, Shield Advanced, Security Group, Network Firewall, Route 53 Resolver DNS Firewall 정책을 일괄 적용하는 전용 서비스다. 신규 계정/리소스에도 자동 적용된다. A는 운영 부담 폭증, B는 일관성 보장 어려움, C는 통합 대시보드이지 정책 강제 도구가 아니다.
 
 ---
 
 **문제 7.** GuardDuty finding이 발생한 후 "이 IAM Role이 언제 처음 등장했고, 어떤 인스턴스에 attach됐고, 어떤 API를 호출했는지"를 그래프로 시각화해 근본 원인을 추적하고 싶다. 가장 적합한 서비스는?
 
-A) CloudTrail Insights
-B) Detective
+A) Detective
+B) Config
 C) Security Hub
-D) Config
+D) CloudTrail Insights
 
-**정답: B**
+**정답: A**
 
 해설: Detective는 GuardDuty findings, VPC Flow Logs, CloudTrail을 그래프 DB로 통합해 보안 사고의 근본 원인을 시각화하는 전용 서비스다. 시간 축, 엔티티 간 관계, API 호출 빈도를 한 화면에서 볼 수 있어 분석 시간을 수 시간에서 수 분으로 줄인다. Security Hub(C)는 통합 점수·대시보드이지 근본 원인 그래프 분석이 아니다.
 

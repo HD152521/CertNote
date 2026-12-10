@@ -121,6 +121,8 @@ GCP의 GKE Autopilot이 가장 "운영 부담 0" 방향에 가깝고, AWS는 EKS
 
 ECS Fargate조차 "VPC, ALB, Service, Task Definition을 다 만들어야 한다"는 부담이 있다. App Runner(2021년 GA)는 그 위 한 단계 더 추상화된 PaaS다. GitHub 저장소 또는 ECR 이미지를 가리키면 자동 빌드·배포·URL 부여까지 끝난다. Heroku의 AWS 버전이라고 보면 정확하다.
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
+
 - **장점**: VPC·ALB·Service 구성 불필요, 0→N 자동 스케일링, 일시 정지 모드(요청 없을 때 0으로 축소).
 - **단점**: VPC 내부 리소스 접근에 추가 설정 필요(VPC Connector), 고급 네트워킹·서비스 메시 통합 제한, Fargate보다 vCPU·메모리당 단가가 더 비쌈.
 
@@ -164,6 +166,8 @@ ECS Service를 만들 때 "이 작업을 어디에 배치할지"를 추상화하
 
 이렇게 하면 최소 2개의 안정적 Task로 가용성을 보장하면서, 나머지는 Spot으로 비용을 60-70% 줄일 수 있다. SAP에서 "비용 효율 + 가용성 둘 다 만족" 시나리오의 가장 흔한 정답 패턴이다.
 
+![base 와 weight 로 처음 2개 Task 는 항상 FARGATE 에 두고 나머지는 FARGATE 20% 와 FARGATE_SPOT 80% 로 섞어 가용성과 비용을 함께 잡는다.](/diagrams/sap-c02-w7-d1-capacity-provider-mix.svg)
+
 2023년 Pinterest는 일부 백엔드 워크로드를 ECS Fargate + Fargate Spot 80% 혼합으로 전환해 컨테이너 인프라 비용을 약 40% 절감했다고 발표했다. Spot 중단에 대비해 `STOPTIMEOUT` 환경 변수를 60초로 늘리고 SIGTERM 핸들러로 in-flight 요청을 graceful drain하는 패턴을 사용했다. AWS re:Invent 2023 발표.
 
 ## ECS Exec: SSH 없이 컨테이너에 들어가기
@@ -193,37 +197,37 @@ aws ecs execute-command \
 
 **문제 1.** 한 글로벌 핀테크가 AWS·GCP·온프레미스 데이터센터에 동일한 K8s 워크로드를 배포한다. 운영팀은 클러스터 컨트롤 플레인 운영(etcd 백업, 버전 업그레이드)의 부담을 AWS에서만큼은 줄이고 싶다. 이 요구를 가장 잘 만족하는 조합은?
 
-A) ECS Fargate
-B) EKS + Managed Node Group
-C) App Runner
-D) ECS Anywhere
+A) App Runner
+B) ECS Fargate
+C) ECS Anywhere
+D) EKS + Managed Node Group
 
-**정답: B**
-해설: 키워드 두 개를 분해해야 한다. "K8s 표준 + 멀티 클라우드 이식성" → EKS(K8s API), "컨트롤 플레인 운영 부담 최소" → AWS가 매니지드 → EKS 컨트롤 플레인. ECS(A, D)는 AWS 독자 API라 이식성이 깨진다. App Runner(C)는 K8s 매니페스트와 호환되지 않는 PaaS다. 추가 학습 포인트: 이식성을 더 끌어올리려면 IRSA 대신 Workload Identity Federation을 표준화하거나, External Secrets Operator로 비밀 관리도 추상화하는 패턴이 흔하다.
+**정답: D**
+해설: 키워드 두 개를 분해해야 한다. "K8s 표준 + 멀티 클라우드 이식성" → EKS(K8s API), "컨트롤 플레인 운영 부담 최소" → AWS가 매니지드 → EKS 컨트롤 플레인. ECS(B, C)는 AWS 독자 API라 이식성이 깨진다. App Runner(A)는 K8s 매니페스트와 호환되지 않는 PaaS다. 추가 학습 포인트: 이식성을 더 끌어올리려면 IRSA 대신 Workload Identity Federation을 표준화하거나, External Secrets Operator로 비밀 관리도 추상화하는 패턴이 흔하다.
 
 ---
 
 **문제 2.** ECS Task가 시작될 때 ECR에서 이미지 Pull은 잘 되는데, 애플리케이션 코드가 S3 GetObject를 호출하면 AccessDenied가 발생한다. 원인은?
 
-A) Task Execution Role에 S3 권한이 없음
-B) Task Role에 S3 권한이 없음
-C) VPC Endpoint 미설정
-D) 보안 그룹에서 443 차단
+A) Task Role에 S3 권한이 없음
+B) 보안 그룹에서 443 차단
+C) Task Execution Role에 S3 권한이 없음
+D) VPC Endpoint 미설정
 
-**정답: B**
-해설: 이미지 Pull이 정상이라는 사실은 Task Execution Role의 ECR/CloudWatch 권한이 잘 설정되어 있다는 의미. 애플리케이션 코드의 AWS API 호출은 **Task Role**(=`taskRoleArn`)을 사용한다. Execution Role과 Task Role을 혼동하면 시험에서 한 문제 잃는다. A는 인프라 작업 권한이라 무관. C(VPC Endpoint)는 latency·비용 최적화이지 권한 문제는 아니고, 미설정이어도 NAT 통해 동작은 한다. D(보안 그룹)는 아예 연결 자체가 안 되어 timeout 에러가 났을 것. 추가: 동일 패턴이 EKS에서는 Node Role vs IRSA로 나타난다.
+**정답: A**
+해설: 이미지 Pull이 정상이라는 사실은 Task Execution Role의 ECR/CloudWatch 권한이 잘 설정되어 있다는 의미. 애플리케이션 코드의 AWS API 호출은 **Task Role**(=`taskRoleArn`)을 사용한다. Execution Role과 Task Role을 혼동하면 시험에서 한 문제 잃는다. C는 인프라 작업 권한이라 무관. D(VPC Endpoint)는 latency·비용 최적화이지 권한 문제는 아니고, 미설정이어도 NAT 통해 동작은 한다. B(보안 그룹)는 아예 연결 자체가 안 되어 timeout 에러가 났을 것. 추가: 동일 패턴이 EKS에서는 Node Role vs IRSA로 나타난다.
 
 ---
 
 **문제 3.** 한 미디어 스타트업이 코드 한 줄 푸시로 자동 빌드·배포·HTTPS 엔드포인트 부여까지 되는 가장 운영 부담이 적은 옵션을 찾는다. 사이드카·서비스 메시·고급 VPC 통합은 필요 없다. 어느 서비스가 적합한가?
 
-A) ECS Fargate + ALB
-B) EKS + ArgoCD
-C) App Runner
-D) Elastic Beanstalk
+A) Elastic Beanstalk
+B) ECS Fargate + ALB
+C) EKS + ArgoCD
+D) App Runner
 
-**정답: C**
-해설: App Runner는 GitHub 저장소 또는 ECR 이미지만 지정하면 빌드·배포·도메인·자동 스케일링까지 일괄 제공하는 가장 단순한 PaaS다. A는 운영 부담이 더 크다(ALB, Target Group, Service Definition 직접 구성). B는 K8s + GitOps라 운영 부담이 매우 큼. D(Beanstalk)는 EC2 기반의 더 무거운 옵션이고 컨테이너 PaaS로는 App Runner가 더 새롭고 단순. 함정: "ECS Fargate가 더 싸지 않냐"는 함정이 있는데, App Runner는 운영 부담을 줄이는 대가로 단가가 약간 더 비싸다. SAP는 "운영 부담 최소"가 강조되면 단가가 아닌 운영 부담으로 답을 골라야 한다.
+**정답: D**
+해설: App Runner는 GitHub 저장소 또는 ECR 이미지만 지정하면 빌드·배포·도메인·자동 스케일링까지 일괄 제공하는 가장 단순한 PaaS다. B는 운영 부담이 더 크다(ALB, Target Group, Service Definition 직접 구성). C는 K8s + GitOps라 운영 부담이 매우 큼. A(Beanstalk)는 EC2 기반의 더 무거운 옵션이고 컨테이너 PaaS로는 App Runner가 더 새롭고 단순. 함정: "ECS Fargate가 더 싸지 않냐"는 함정이 있는데, App Runner는 운영 부담을 줄이는 대가로 단가가 약간 더 비싸다. SAP는 "운영 부담 최소"가 강조되면 단가가 아닌 운영 부담으로 답을 골라야 한다.
 
 ---
 
@@ -231,47 +235,47 @@ D) Elastic Beanstalk
 
 A) FARGATE 100%
 B) FARGATE_SPOT 100%
-C) base=2 FARGATE, weight FARGATE=1 + FARGATE_SPOT=4
-D) EC2 Launch Type + Reserved Instance
+C) EC2 Launch Type + Reserved Instance
+D) base=2 FARGATE, weight FARGATE=1 + FARGATE_SPOT=4
 
-**정답: C**
-해설: base=2로 안정적 Fargate Task 2개를 항상 유지(Spot 회수에도 끊김 방지) + 그 위 트래픽은 80% Spot으로 비용 절감. A는 비용 면에서 최악. B는 모든 Task가 Spot이라 동시 회수 시 서비스 중단 위험. D는 트래픽이 0인 새벽에도 EC2 비용이 발생하므로 가변 워크로드에 부적합. 추가 학습 포인트: Spot 중단 대비로 `STOPTIMEOUT`을 60~120초로 늘리고 SIGTERM 핸들러를 구현해야 한다.
+**정답: D**
+해설: base=2로 안정적 Fargate Task 2개를 항상 유지(Spot 회수에도 끊김 방지) + 그 위 트래픽은 80% Spot으로 비용 절감. A는 비용 면에서 최악. B는 모든 Task가 Spot이라 동시 회수 시 서비스 중단 위험. C는 트래픽이 0인 새벽에도 EC2 비용이 발생하므로 가변 워크로드에 부적합. 추가 학습 포인트: Spot 중단 대비로 `STOPTIMEOUT`을 60~120초로 늘리고 SIGTERM 핸들러를 구현해야 한다.
 
 ---
 
 **문제 5.** 한 제조사가 100개 공장의 산업용 게이트웨이에서 컨테이너 워크로드를 운영한다. 일부 공장은 며칠씩 인터넷이 끊긴다. 컨트롤 플레인은 공장 내부에서 동작해야 한다. 적합한 서비스는?
 
-A) ECS Anywhere
-B) EKS Anywhere
-C) Outposts
+A) EKS Anywhere
+B) Outposts
+C) ECS Anywhere
 D) Snowball Edge
 
-**정답: B**
-해설: "인터넷 끊겨도 컨트롤 플레인 자율 동작" = 컨트롤 플레인이 온프레에 있어야 함. EKS Anywhere가 정확히 이 모델(컨트롤 플레인 + 데이터 플레인 모두 온프레). ECS Anywhere(A)는 컨트롤 플레인이 AWS 클라우드라 인터넷 끊기면 신규 배포·스케일링 불가. Outposts(C)는 AWS 하드웨어를 고객 시설에 두지만 컨트롤 플레인 호출은 여전히 AWS 리전 필요. Snowball Edge(D)는 데이터 전송용 디바이스라 무관. 추가: EKS Anywhere는 내부적으로 EKS-D(EKS Distro) 오픈소스 K8s를 쓰며, 같은 K8s 버전을 클라우드/온프레에서 일관되게 보장한다.
+**정답: A**
+해설: "인터넷 끊겨도 컨트롤 플레인 자율 동작" = 컨트롤 플레인이 온프레에 있어야 함. EKS Anywhere가 정확히 이 모델(컨트롤 플레인 + 데이터 플레인 모두 온프레). ECS Anywhere(C)는 컨트롤 플레인이 AWS 클라우드라 인터넷 끊기면 신규 배포·스케일링 불가. Outposts(B)는 AWS 하드웨어를 고객 시설에 두지만 컨트롤 플레인 호출은 여전히 AWS 리전 필요. Snowball Edge(D)는 데이터 전송용 디바이스라 무관. 추가: EKS Anywhere는 내부적으로 EKS-D(EKS Distro) 오픈소스 K8s를 쓰며, 같은 K8s 버전을 클라우드/온프레에서 일관되게 보장한다.
 
 ---
 
 **문제 6.** 한 회사가 EKS Pod에서 S3에 접근해야 한다. 운영팀은 "Pod별로 최소 권한"을 달성하고 싶다. 가장 안전한 방법은?
 
-A) 워커 노드 Instance Profile에 S3 권한 부여
-B) Pod 환경 변수로 AWS Access Key Secret 주입
-C) IRSA (IAM Roles for Service Accounts) 또는 EKS Pod Identity
-D) S3 버킷 정책에 노드 IP 허용
+A) Pod 환경 변수로 AWS Access Key Secret 주입
+B) S3 버킷 정책에 노드 IP 허용
+C) 워커 노드 Instance Profile에 S3 권한 부여
+D) IRSA (IAM Roles for Service Accounts) 또는 EKS Pod Identity
 
-**정답: C**
-해설: A는 노드 위의 모든 Pod이 권한을 공유하므로 최소 권한 위반(blast radius 큼). B는 키 회전 어렵고 코드/로그에 키가 노출될 위험. D는 IAM이 아닌 IP 기반이라 이동 가능한 EKS 환경에 부적합하고 최소 권한 모델이 아니다. C가 정답으로, IRSA는 ServiceAccount → IAM Role 매핑을 OIDC 기반으로 안전하게 수행한다. Pod Identity는 IRSA의 후속(2023)으로 더 간단한 신뢰 모델. 추가 학습: 2019년 Capital One 사고도 EC2 Instance Profile 과대 권한이 직접 원인이었다.
+**정답: D**
+해설: C는 노드 위의 모든 Pod이 권한을 공유하므로 최소 권한 위반(blast radius 큼). A는 키 회전 어렵고 코드/로그에 키가 노출될 위험. B는 IAM이 아닌 IP 기반이라 이동 가능한 EKS 환경에 부적합하고 최소 권한 모델이 아니다. D가 정답으로, IRSA는 ServiceAccount → IAM Role 매핑을 OIDC 기반으로 안전하게 수행한다. Pod Identity는 IRSA의 후속(2023)으로 더 간단한 신뢰 모델. 추가 학습: 2019년 Capital One 사고도 EC2 Instance Profile 과대 권한이 직접 원인이었다.
 
 ---
 
 **문제 7.** ECS 컨테이너 안에서 디버깅을 위해 셸에 접속해야 한다. 회사 보안 정책은 SSH 키 사용을 금지하고, 모든 세션을 감사 로깅해야 한다. 가장 적합한 방법은?
 
 A) 노드에 SSH 키를 배포하고 docker exec
-B) Bastion Host + SSM Port Forwarding
-C) ECS Exec (`aws ecs execute-command`)
-D) Cloud9 IDE 연결
+B) Cloud9 IDE 연결
+C) Bastion Host + SSM Port Forwarding
+D) ECS Exec (`aws ecs execute-command`)
 
-**정답: C**
-해설: ECS Exec는 SSM Session Manager를 백본으로 SSH 없이 컨테이너 셸 접속을 제공하고 모든 세션이 CloudTrail에 기록된다. 추가로 S3·CloudWatch Logs에 세션 내용을 저장 가능. A는 SSH 키 정책 위반. B는 노드 OS 접근일 뿐 컨테이너 내부가 아니고 운영 부담도 크다. D(Cloud9)는 IDE이고 컨테이너 직접 접속용이 아니다. 추가: ECS Exec를 켜려면 Task Definition에 `enableExecuteCommand=true` + Task Role에 `ssmmessages:*` 권한이 필요하다.
+**정답: D**
+해설: ECS Exec는 SSM Session Manager를 백본으로 SSH 없이 컨테이너 셸 접속을 제공하고 모든 세션이 CloudTrail에 기록된다. 추가로 S3·CloudWatch Logs에 세션 내용을 저장 가능. A는 SSH 키 정책 위반. C는 노드 OS 접근일 뿐 컨테이너 내부가 아니고 운영 부담도 크다. B(Cloud9)는 IDE이고 컨테이너 직접 접속용이 아니다. 추가: ECS Exec를 켜려면 Task Definition에 `enableExecuteCommand=true` + Task Role에 `ssmmessages:*` 권한이 필요하다.
 
 ---
 

@@ -216,37 +216,37 @@ Snow Family와 DataSync는 서로 경쟁하는 서비스가 아니라 보완하�
 
 **문제 1.** 헬스케어 기업이 15년치 의료 영상 데이터 800TB를 온프레미스에서 AWS S3로 이전해야 한다. 데이터센터의 AWS DX 회선은 1Gbps다. 이전 완료 후에는 신규 영상만 매주 S3로 동기화할 계획이다. 가장 효율적인 구성은?
 
-A) DataSync로 전체 800TB 전송 + 이후 DataSync 정기 동기화
+A) Storage Gateway S3 File로 전체 800TB 전송
 B) Snowball Edge 10대(각 80TB)로 초기 800TB 이전 + 이후 DataSync 주간 증분 동기화
-C) Storage Gateway S3 File로 전체 800TB 전송
-D) Site-to-Site VPN 추가 + DataSync 가속
+C) Site-to-Site VPN 추가 + DataSync 가속
+D) DataSync로 전체 800TB 전송 + 이후 DataSync 정기 동기화
 
 **정답: B**
-해설: 1Gbps × 실효 70% = 700Mbps로 800TB를 전송하면 약 106일이 필요하다. Snowball Edge 10대(800TB)를 동시 배포하면 데이터 적재 3~4일 + 배송 왕복 7일 = 약 10~14일로 완료된다. 7배 이상 빠른 초기 이전이 가능하다. 이후 DataSync로 주간 증분 동기화를 자동화하면 운영 부담이 최소화된다. DataSync만으로(A) 800TB를 전송하면 100일 이상 소요되고 DX 대역폭의 상당 부분을 마이그레이션이 점유한다. Storage Gateway(C)는 상시 마운트를 위한 서비스이지 대량 일회성 이전에 최적화되어 있지 않다. VPN 추가(D)는 대역폭이 DX보다 낮아 도움이 안 된다.
+해설: 1Gbps × 실효 70% = 700Mbps로 800TB를 전송하면 약 106일이 필요하다. Snowball Edge 10대(800TB)를 동시 배포하면 데이터 적재 3~4일 + 배송 왕복 7일 = 약 10~14일로 완료된다. 7배 이상 빠른 초기 이전이 가능하다. 이후 DataSync로 주간 증분 동기화를 자동화하면 운영 부담이 최소화된다. DataSync만으로(D) 800TB를 전송하면 100일 이상 소요되고 DX 대역폭의 상당 부분을 마이그레이션이 점유한다. Storage Gateway(A)는 상시 마운트를 위한 서비스이지 대량 일회성 이전에 최적화되어 있지 않다. VPN 추가(C)는 대역폭이 DX보다 낮아 도움이 안 된다.
 
 ---
 
 **문제 2.** 에너지 회사가 북극 탐사 선박에서 수집한 지진 탐사 데이터(약 60TB)를 AWS로 전송해야 한다. 선박의 위성 인터넷은 2Mbps로 제한된다. 동시에 선박 위에서 실시간 지진 데이터 분석이 필요하다. 가장 적합한 솔루션은?
 
 A) DataSync + 위성 인터넷
-B) Snowball Edge Compute Optimized (엣지 분석 + 항구 귀환 시 데이터 이전)
-C) AWS Outposts (선박에 배치)
-D) Site-to-Site VPN + 위성 인터넷
+B) Site-to-Site VPN + 위성 인터넷
+C) Snowball Edge Compute Optimized (엣지 분석 + 항구 귀환 시 데이터 이전)
+D) AWS Outposts (선박에 배치)
 
-**정답: B**
-해설: 2Mbps로 60TB를 전송하면 약 2,800일(7.7년)이 걸린다. 물리 이동이 유일한 현실적 선택이다. Snowball Edge Compute Optimized는 104 vCPU와 선택적 GPU로 선박 위에서 EC2와 Lambda를 실행해 실시간 지진 데이터 분석이 가능하다. 항구 귀환 시 장비를 AWS로 발송해 S3 import를 완료한다. DataSync + 위성(A)과 VPN + 위성(D)은 2Mbps 제한으로 현실적으로 불가능하다. Outposts(C)는 최소 1U 서버이고 항상 AWS Service Link 연결이 필요한데 선박의 2Mbps로는 Service Link 유지도 어렵다.
+**정답: C**
+해설: 2Mbps로 60TB를 전송하면 약 2,800일(7.7년)이 걸린다. 물리 이동이 유일한 현실적 선택이다. Snowball Edge Compute Optimized는 104 vCPU와 선택적 GPU로 선박 위에서 EC2와 Lambda를 실행해 실시간 지진 데이터 분석이 가능하다. 항구 귀환 시 장비를 AWS로 발송해 S3 import를 완료한다. DataSync + 위성(A)과 VPN + 위성(B)은 2Mbps 제한으로 현실적으로 불가능하다. Outposts(D)는 최소 1U 서버이고 항상 AWS Service Link 연결이 필요한데 선박의 2Mbps로는 Service Link 유지도 어렵다.
 
 ---
 
 **문제 3.** 영화 스튜디오가 매일 밤 디지털 필름 촬영 원본(약 5TB/일)을 온프레미스 NAS에서 S3로 백업한다. 회선은 10Gbps DX가 있다. 백업 완료 후 S3와 NAS 파일이 정확히 일치하는지 자동 검증이 필요하다. 최적 솔루션은?
 
-A) Snowball Edge 매일 발송
-B) AWS DataSync (매일 야간 실행, 자동 무결성 검증 포함)
-C) S3 File Gateway + S3 Lifecycle
-D) S3 REST API 직접 업로드 스크립트
+A) S3 REST API 직접 업로드 스크립트
+B) S3 File Gateway + S3 Lifecycle
+C) AWS DataSync (매일 야간 실행, 자동 무결성 검증 포함)
+D) Snowball Edge 매일 발송
 
-**정답: B**
-해설: 10Gbps DX로 5TB/일은 충분히 전송 가능하다(이론상 1.1시간, 실제 2~3시간). DataSync는 전송 후 자동 체크섬 검증으로 무결성을 보장한다. 매일 야간 스케줄로 cron 자동화도 가능하다. Snowball을 매일 발송(A)하는 것은 5TB/일 × 10Gbps DX 환경에서 완전히 과한 비용이다. S3 File Gateway(C)는 상시 마운트로 실시간 저장에 적합하지만 자동 무결성 검증이 DataSync만큼 강력하지 않다. 직접 스크립트(D)는 병렬 처리 최적화와 자동 재시도, 무결성 검증을 모두 직접 구현해야 한다.
+**정답: C**
+해설: 10Gbps DX로 5TB/일은 충분히 전송 가능하다(이론상 1.1시간, 실제 2~3시간). DataSync는 전송 후 자동 체크섬 검증으로 무결성을 보장한다. 매일 야간 스케줄로 cron 자동화도 가능하다. Snowball을 매일 발송(D)하는 것은 5TB/일 × 10Gbps DX 환경에서 완전히 과한 비용이다. S3 File Gateway(B)는 상시 마운트로 실시간 저장에 적합하지만 자동 무결성 검증이 DataSync만큼 강력하지 않다. 직접 스크립트(A)는 병렬 처리 최적화와 자동 재시도, 무결성 검증을 모두 직접 구현해야 한다.
 
 ---
 
@@ -276,10 +276,10 @@ D) 두 서비스 모두 부적합, Snowball 사용
 
 **문제 6.** 자동차 제조사가 공장 QA 카메라 100대에서 수집한 이미지로 ML 결함 탐지를 실행한다. 공장 LAN은 있지만 인터넷 연결이 없다. 이미지는 공장 서버에 저장되고 ML 추론 결과는 QA 시스템으로 전달된다. 결과 이미지와 레이블은 주기적으로 AWS로 보내 모델 재학습에 사용한다. 가장 적합한 아키텍처는?
 
-A) AWS Outposts Rack + Direct Connect
-B) Snowball Edge Compute Optimized (엣지 ML 추론) + 주기적 Snowball 교체로 데이터 전송
-C) Local Zones (공장 근처 도시)
-D) EC2 온디맨드 + Site-to-Site VPN
+A) EC2 온디맨드 + Site-to-Site VPN
+B) AWS Outposts Rack + Direct Connect
+C) Snowball Edge Compute Optimized (엣지 ML 추론) + 주기적 Snowball 교체로 데이터 전송
+D) Local Zones (공장 근처 도시)
 
-**정답: B**
-해설: 인터넷이 없는 환경에서 ML 추론을 실행하고 데이터를 주기적으로 AWS로 보내는 것이 요구사항이다. Snowball Edge Compute Optimized는 GPU 옵션으로 ML 추론(SageMaker Edge Manager와 연동)을 공장 내에서 실행할 수 있다. 이미지 데이터를 로컬에 저장하고 정기적으로(예: 주 1회) 장비를 교체해 AWS로 데이터를 발송한다. Outposts(A)는 Service Link가 항상 필요한데 인터넷이 없는 환경에서는 Service Link 유지가 어렵다. Local Zones(C)는 AWS가 운영하는 도시 시설이므로 공장 내 ML 추론에 부적합하다. EC2 + VPN(D)은 인터넷이 없는 환경에서 불가능하다.
+**정답: C**
+해설: 인터넷이 없는 환경에서 ML 추론을 실행하고 데이터를 주기적으로 AWS로 보내는 것이 요구사항이다. Snowball Edge Compute Optimized는 GPU 옵션으로 ML 추론(SageMaker Edge Manager와 연동)을 공장 내에서 실행할 수 있다. 이미지 데이터를 로컬에 저장하고 정기적으로(예: 주 1회) 장비를 교체해 AWS로 데이터를 발송한다. Outposts(B)는 Service Link가 항상 필요한데 인터넷이 없는 환경에서는 Service Link 유지가 어렵다. Local Zones(D)는 AWS가 운영하는 도시 시설이므로 공장 내 ML 추론에 부적합하다. EC2 + VPN(A)은 인터넷이 없는 환경에서 불가능하다.

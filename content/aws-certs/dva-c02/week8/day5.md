@@ -179,14 +179,14 @@ DVA-C03 시험 직전 점검 포인트: ① 5개 서비스의 역할 1줄 매핑
 
 **문제 1.** 한 핀테크 회사가 모든 코드 변경에 대해 ① 보안 스캔(Snyk) ② 단위 테스트 ③ lint를 **병렬로** 실행하고, 세 가지 모두 통과해야 다음 단계로 진행하려 한다. CodePipeline 구성으로 옳은 것은?
 
-A) 세 작업을 각각 별도 stage에 배치하고 각 stage 사이에 자동 전환을 설정
-B) 한 stage에 세 액션을 두고 runOrder를 1, 2, 3으로 지정해 의존 순서를 명시
-C) 한 stage에 세 액션을 모두 runOrder=1로 지정
-D) 세 작업을 각각 별도 파이프라인으로 분리하고 EventBridge로 완료를 집계해 게이트 구성
+A) 세 작업을 각각 별도 파이프라인으로 분리하고 EventBridge로 완료를 집계해 게이트 구성
+B) 한 stage에 세 액션을 모두 runOrder=1로 지정
+C) 세 작업을 각각 별도 stage에 배치하고 각 stage 사이에 자동 전환을 설정
+D) 한 stage에 세 액션을 두고 runOrder를 1, 2, 3으로 지정해 의존 순서를 명시
 
-**정답: C**
+**정답: B**
 
-해설: 같은 stage 안에서 동일한 runOrder를 가진 액션들은 병렬 실행되고, 모두 성공해야 stage 자체가 성공으로 처리된다. A) 별도 stage는 항상 순차 실행이라 병렬 불가. B) 다른 runOrder는 1 → 2 → 3 순차. D) 별도 파이프라인은 통합 통과 게이트 만들기 어려움. 시험에서 "한 단계에서 여러 검증 병렬 실행"의 표준 답.
+해설: 같은 stage 안에서 동일한 runOrder를 가진 액션들은 병렬 실행되고, 모두 성공해야 stage 자체가 성공으로 처리된다. C) 별도 stage는 항상 순차 실행이라 병렬 불가. D) 다른 runOrder는 1 → 2 → 3 순차. A) 별도 파이프라인은 통합 통과 게이트 만들기 어려움. 시험에서 "한 단계에서 여러 검증 병렬 실행"의 표준 답.
 
 ---
 
@@ -205,40 +205,40 @@ D) `LambdaCanary10Percent5Minutes` + Manual Approval
 
 **문제 3.** ECS Fargate 기반 마이크로서비스를 CodeDeploy로 Blue/Green 배포하려 한다. 다음 중 **필수 사전 조건이 아닌 것**은?
 
-A) ECS service의 deploymentController.type을 CODE_DEPLOY로 설정
+A) appspec.json(또는 appspec.yaml)에 TaskDefinition과 LoadBalancerInfo, ContainerName/ContainerPort 명시
 B) ALB Target Group 2개 (Production + Test)와 두 개의 listener(Production listener + Test listener) 구성
-C) appspec.json(또는 appspec.yaml)에 TaskDefinition과 LoadBalancerInfo, ContainerName/ContainerPort 명시
+C) ECS service의 deploymentController.type을 CODE_DEPLOY로 설정
 D) Fargate task definition의 컨테이너에 CodeDeploy Agent sidecar를 추가하고 lifecycle hook 스크립트 마운트
 
 **정답: D**
 
-해설: ECS(Fargate 또는 EC2)는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition swap과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당. Agent는 EC2/온프레미스 배포에서만 필요. A/B/C는 모두 필수. 시험에서 "ECS + Agent" 보기는 거의 항상 함정.
+해설: ECS(Fargate 또는 EC2)는 **CodeDeploy Agent가 필요 없다**. ECS service가 task definition swap과 target group 전환을 처리하고, CodeDeploy는 그 오케스트레이션을 담당. Agent는 EC2/온프레미스 배포에서만 필요. C/B/A는 모두 필수. 시험에서 "ECS + Agent" 보기는 거의 항상 함정.
 
 ---
 
 **문제 4.** CodeBuild가 사설 서브넷의 Aurora 클러스터에 접속해 DB 마이그레이션을 실행해야 한다. 현재 빌드는 default 환경(AWS managed VPC)에서 실행 중이고 Aurora 접속이 안 된다. 가장 적합한 해결은?
 
-A) Aurora 클러스터를 public으로 변경
-B) CodeBuild 프로젝트를 사용자 VPC 모드로 전환하고 적절한 subnet + security group 지정, ECR/S3/Secrets Manager용 VPC Endpoint 구성
-C) CodeBuild가 호출하는 Lambda 함수를 통해 우회 접속
-D) DB 마이그레이션을 EC2 bastion에서 수동 실행
+A) DB 마이그레이션을 EC2 bastion에서 수동 실행
+B) CodeBuild가 호출하는 Lambda 함수를 통해 우회 접속
+C) CodeBuild 프로젝트를 사용자 VPC 모드로 전환하고 적절한 subnet + security group 지정, ECR/S3/Secrets Manager용 VPC Endpoint 구성
+D) Aurora 클러스터를 public으로 변경
 
-**정답: B**
+**정답: C**
 
-해설: 기본 CodeBuild는 AWS managed VPC에서 실행돼 사용자 사설 리소스에 접근 불가. VPC 모드로 전환하면 지정 subnet에 ENI가 만들어져 사설 리소스 접근 가능. 단 인터넷 outbound가 사라지므로 ECR pull, S3 artifact, CloudWatch Logs send, Secrets Manager fetch 등을 위한 VPC Endpoint를 모두 만들어야 함. A) public 노출은 보안 안티패턴. C) Lambda 우회는 불필요한 복잡성. D) 수동은 자동화 원칙 위배. 시험에서 "CodeBuild가 사설 리소스 접근"이 보이면 VPC 모드 + endpoints가 정답.
+해설: 기본 CodeBuild는 AWS managed VPC에서 실행돼 사용자 사설 리소스에 접근 불가. VPC 모드로 전환하면 지정 subnet에 ENI가 만들어져 사설 리소스 접근 가능. 단 인터넷 outbound가 사라지므로 ECR pull, S3 artifact, CloudWatch Logs send, Secrets Manager fetch 등을 위한 VPC Endpoint를 모두 만들어야 함. D) public 노출은 보안 안티패턴. B) Lambda 우회는 불필요한 복잡성. A) 수동은 자동화 원칙 위배. 시험에서 "CodeBuild가 사설 리소스 접근"이 보이면 VPC 모드 + endpoints가 정답.
 
 ---
 
 **문제 5.** Beanstalk 환경에 새 버전을 배포하면서 **다운타임 없이 가장 빠르게 롤백이 가능**하고, **production 인스턴스 용량이 절대 감소해서는 안 되며**, **추가 비용 일시 2배를 허용**한다. 가장 적합한 배포 전략은?
 
 A) Rolling
-B) Rolling with Additional Batch
-C) Immutable
+B) Immutable
+C) Rolling with Additional Batch
 D) All at once
 
-**정답: C**
+**정답: B**
 
-해설: 조건 ① 다운타임 없음 ② 빠른 롤백 ③ 용량 감소 없음 ④ 2배 비용 허용을 모두 만족하는 건 Immutable. 새 ASG를 통째로 띄워 v2를 배포하고 검증 후 swap. 실패 시 새 ASG만 삭제하면 끝(빠른 롤백). 기존 ASG는 배포 내내 그대로라 용량 유지. A) Rolling은 용량 감소 발생. B) Rolling with Additional Batch는 용량 유지하지만 롤백이 재배포라 느림. D) AllAtOnce는 다운타임 있음. 시험에서 4가지 조건 묶음이 보이면 Immutable이 답.
+해설: 조건 ① 다운타임 없음 ② 빠른 롤백 ③ 용량 감소 없음 ④ 2배 비용 허용을 모두 만족하는 건 Immutable. 새 ASG를 통째로 띄워 v2를 배포하고 검증 후 swap. 실패 시 새 ASG만 삭제하면 끝(빠른 롤백). 기존 ASG는 배포 내내 그대로라 용량 유지. A) Rolling은 용량 감소 발생. C) Rolling with Additional Batch는 용량 유지하지만 롤백이 재배포라 느림. D) AllAtOnce는 다운타임 있음. 시험에서 4가지 조건 묶음이 보이면 Immutable이 답.
 
 ---
 
@@ -258,66 +258,66 @@ E) Prod 계정 ECS service에 Agent 설치
 
 **문제 7.** Beanstalk Worker 환경에서 SQS 메시지가 **간헐적으로 두 번 처리**되는 현상을 발견했다. 원인과 해결은?
 
-A) SQS는 at-least-once delivery이므로 정상 동작이며, application에서 idempotency를 구현해야 한다
-B) Beanstalk의 SQS Daemon 버그이므로 AWS Support에 문의
-C) Auto Scaling Group이 너무 많이 띄워졌으므로 인스턴스 수 줄이기
-D) SQS visibility timeout을 0으로 설정
+A) SQS visibility timeout을 0으로 설정
+B) Auto Scaling Group이 너무 많이 띄워졌으므로 인스턴스 수 줄이기
+C) Beanstalk의 SQS Daemon 버그이므로 AWS Support에 문의
+D) SQS는 at-least-once delivery이므로 정상 동작이며, application에서 idempotency를 구현해야 한다
 
-**정답: A**
+**정답: D**
 
-해설: SQS Standard Queue는 at-least-once delivery 모델이라 같은 메시지가 두 번 이상 전달될 수 있다. Beanstalk Worker 환경의 SQS Daemon이 이를 그대로 application HTTP로 전달하므로, application은 message ID나 deduplication ID를 DynamoDB에 기록해 중복 처리 방지(idempotency)를 구현해야 한다. 이게 분산 시스템의 표준 패턴. B) AWS 버그 아님. C) 인스턴스 수와 무관. D) visibility timeout 0은 즉시 메시지가 다시 보이게 해 더 많은 중복 발생. FIFO 큐로 바꾸는 것도 한 방법이지만 처리량 제한(초당 300건) 때문에 대부분 Standard + idempotency 패턴.
+해설: SQS Standard Queue는 at-least-once delivery 모델이라 같은 메시지가 두 번 이상 전달될 수 있다. Beanstalk Worker 환경의 SQS Daemon이 이를 그대로 application HTTP로 전달하므로, application은 message ID나 deduplication ID를 DynamoDB에 기록해 중복 처리 방지(idempotency)를 구현해야 한다. 이게 분산 시스템의 표준 패턴. C) AWS 버그 아님. B) 인스턴스 수와 무관. A) visibility timeout 0은 즉시 메시지가 다시 보이게 해 더 많은 중복 발생. FIFO 큐로 바꾸는 것도 한 방법이지만 처리량 제한(초당 300건) 때문에 대부분 Standard + idempotency 패턴.
 
 ---
 
 **문제 8.** CodePipeline 파이프라인이 production 배포에 실패할 때마다 **JIRA에 자동으로 incident ticket을 생성**하고 싶다. 가장 적합한 구성은?
 
-A) CodeStar Notifications → AWS Chatbot → Slack에서 사람이 JIRA 등록
-B) EventBridge rule (FAILED 상태 감지) → Lambda → JIRA REST API 호출
-C) CloudWatch Logs Insight에서 5분마다 실패 로그 조회 후 JIRA 등록
-D) CodePipeline 콘솔에서 JIRA 통합 옵션 활성화
+A) CloudWatch Logs Insight에서 5분마다 실패 로그 조회 후 JIRA 등록
+B) CodeStar Notifications → AWS Chatbot → Slack에서 사람이 JIRA 등록
+C) CodePipeline 콘솔에서 JIRA 통합 옵션 활성화
+D) EventBridge rule (FAILED 상태 감지) → Lambda → JIRA REST API 호출
 
-**정답: B**
+**정답: D**
 
-해설: 자동 JIRA 티켓 생성처럼 "복잡한 조건부 자동화"는 EventBridge rule로 상태 변경을 감지하고 Lambda로 외부 API를 호출하는 표준 패턴. A)는 사람의 수동 작업 필요. C)는 매우 비효율적인 polling. D)는 콘솔에 JIRA 통합 옵션 없음. CodeStar Notifications는 Slack/Chime 같은 사전 정의된 채널에 적합하고, JIRA처럼 임의 시스템 통합은 EventBridge + Lambda가 정답.
+해설: 자동 JIRA 티켓 생성처럼 "복잡한 조건부 자동화"는 EventBridge rule로 상태 변경을 감지하고 Lambda로 외부 API를 호출하는 표준 패턴. B)는 사람의 수동 작업 필요. A)는 매우 비효율적인 polling. C)는 콘솔에 JIRA 통합 옵션 없음. CodeStar Notifications는 Slack/Chime 같은 사전 정의된 채널에 적합하고, JIRA처럼 임의 시스템 통합은 EventBridge + Lambda가 정답.
 
 ---
 
 **문제 9.** CodeBuild에서 빌드 도중 동적으로 결정된 `IMAGE_TAG` 값을 **다음 stage의 CodeDeploy 액션에 전달**하려 한다. 적합한 메커니즘은?
 
-A) buildspec.yml의 `env.exported-variables`에 `IMAGE_TAG` 명시 → CodePipeline에서 `#{BuildVariables.IMAGE_TAG}` 참조
-B) buildspec.yml의 `env.variables`에 정적 정의
-C) DynamoDB에 저장하고 다음 stage에서 조회
-D) S3에 텍스트 파일로 저장하고 다음 stage에서 다운로드
+A) buildspec.yml의 `env.variables`에 정적 정의
+B) buildspec.yml의 `env.exported-variables`에 `IMAGE_TAG` 명시 → CodePipeline에서 `#{BuildVariables.IMAGE_TAG}` 참조
+C) S3에 텍스트 파일로 저장하고 다음 stage에서 다운로드
+D) DynamoDB에 저장하고 다음 stage에서 조회
 
-**정답: A**
+**정답: B**
 
-해설: CodeBuild의 `exported-variables`는 빌드 중 export된 환경변수를 후속 CodePipeline stage로 전달하는 표준 메커니즘. 빌드 phase에서 `export IMAGE_TAG=$(git rev-parse --short HEAD)` 후 buildspec에 export 명시하면 다음 stage가 `#{BuildVariables.IMAGE_TAG}`로 참조 가능. B)는 정적 값이라 동적 결정 불가. C/D)는 가능하지만 추가 권한과 코드 필요해 비효율. 시험에서 "빌드 → 배포로 변수 전달"의 표준 답.
+해설: CodeBuild의 `exported-variables`는 빌드 중 export된 환경변수를 후속 CodePipeline stage로 전달하는 표준 메커니즘. 빌드 phase에서 `export IMAGE_TAG=$(git rev-parse --short HEAD)` 후 buildspec에 export 명시하면 다음 stage가 `#{BuildVariables.IMAGE_TAG}`로 참조 가능. A)는 정적 값이라 동적 결정 불가. C/D)는 가능하지만 추가 권한과 코드 필요해 비효율. 시험에서 "빌드 → 배포로 변수 전달"의 표준 답.
 
 ---
 
 **문제 10.** CodeDeploy로 EC2에 In-Place 배포 중인 fleet(100대)에 CloudWatch Alarm `ErrorRate > 5%`가 발생했다. 자동 롤백이 동작하려면 어떤 설정 조합이 필요한가?
 
-A) DeploymentGroup의 AlarmConfiguration에 알람 등록 + AutoRollbackConfiguration.Events에 DEPLOYMENT_STOP_ON_ALARM 포함
-B) CloudWatch Alarm action에 직접 CodeDeploy stop API 등록
-C) Lambda 함수를 만들어 알람 시 수동 stop 호출
-D) ASG의 health check type을 ELB로 변경
+A) Lambda 함수를 만들어 알람 시 수동 stop 호출
+B) ASG의 health check type을 ELB로 변경
+C) DeploymentGroup의 AlarmConfiguration에 알람 등록 + AutoRollbackConfiguration.Events에 DEPLOYMENT_STOP_ON_ALARM 포함
+D) CloudWatch Alarm action에 직접 CodeDeploy stop API 등록
 
-**정답: A**
+**정답: C**
 
-해설: CodeDeploy 자동 롤백은 두 설정이 모두 활성화돼야 동작. ① AlarmConfiguration에 모니터링할 알람을 등록해야 CodeDeploy가 알람 상태를 polling/구독 ② AutoRollbackConfiguration.Events에 `DEPLOYMENT_STOP_ON_ALARM`이 있어야 알람 발생 시 자동 롤백. B) CloudWatch Alarm은 SNS/EC2 action만 직접 지원, CodeDeploy API 직접 호출 불가. C) 가능하지만 비효율적이고 race condition 가능. D) 무관. 시험에서 "배포 중 알람 → 자동 롤백" 시나리오의 단골 답.
+해설: CodeDeploy 자동 롤백은 두 설정이 모두 활성화돼야 동작. ① AlarmConfiguration에 모니터링할 알람을 등록해야 CodeDeploy가 알람 상태를 polling/구독 ② AutoRollbackConfiguration.Events에 `DEPLOYMENT_STOP_ON_ALARM`이 있어야 알람 발생 시 자동 롤백. D) CloudWatch Alarm은 SNS/EC2 action만 직접 지원, CodeDeploy API 직접 호출 불가. A) 가능하지만 비효율적이고 race condition 가능. B) 무관. 시험에서 "배포 중 알람 → 자동 롤백" 시나리오의 단골 답.
 
 ---
 
 **문제 11.** 한 회사가 Beanstalk 환경에서 production DB로 외부 RDS를 사용 중이다. 환경 변수로 DB endpoint와 비밀번호를 주입하고 있는데, 비밀번호를 30일마다 자동 회전하면서 application도 자동으로 새 비밀번호를 받게 하려 한다. 가장 적합한 구성은?
 
-A) .ebextensions의 `option_settings`에 비밀번호를 평문으로 저장하고 주기적으로 수동 업데이트
-B) AWS Secrets Manager에 DB 자격증명 저장 + 자동 회전 활성화, .ebextensions에서 SSM Parameter Store reference로 endpoint만 주입하고 application 코드에서 Secrets Manager API로 비밀번호 fetch
-C) S3 bucket에 비밀번호 파일을 저장하고 인스턴스가 주기적으로 다운로드
+A) AWS Secrets Manager에 DB 자격증명 저장 + 자동 회전 활성화, .ebextensions에서 SSM Parameter Store reference로 endpoint만 주입하고 application 코드에서 Secrets Manager API로 비밀번호 fetch
+B) S3 bucket에 비밀번호 파일을 저장하고 인스턴스가 주기적으로 다운로드
+C) .ebextensions의 `option_settings`에 비밀번호를 평문으로 저장하고 주기적으로 수동 업데이트
 D) EC2 user data에 비밀번호 하드코딩
 
-**정답: B**
+**정답: A**
 
-해설: Secrets Manager는 RDS/Aurora 자격증명의 native 자동 회전(Lambda 기반)을 제공. application은 SDK로 비밀번호를 실시간 fetch하므로 회전 발생 즉시 새 값 사용 가능. .ebextensions로는 endpoint나 비밀명만 주입하고, 실제 비밀번호는 application 코드에서 동적 조회. A) 평문 저장은 보안 위반 + 회전 수동. C) S3 파일은 회전 자동화 어려움. D) 하드코딩은 회전 불가능. 시험에서 "자동 회전"이 키워드면 Secrets Manager가 거의 항상 답.
+해설: Secrets Manager는 RDS/Aurora 자격증명의 native 자동 회전(Lambda 기반)을 제공. application은 SDK로 비밀번호를 실시간 fetch하므로 회전 발생 즉시 새 값 사용 가능. .ebextensions로는 endpoint나 비밀명만 주입하고, 실제 비밀번호는 application 코드에서 동적 조회. C) 평문 저장은 보안 위반 + 회전 수동. B) S3 파일은 회전 자동화 어려움. D) 하드코딩은 회전 불가능. 시험에서 "자동 회전"이 키워드면 Secrets Manager가 거의 항상 답.
 
 ---
 

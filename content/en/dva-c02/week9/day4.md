@@ -8,6 +8,8 @@ In DVA-C03, these three appear as "which service for which threat?" questions. S
 
 Understanding these three fastest is placing them on the OSI model.
 
+![Shield, WAF and ACM each cover a different OSI layer of threat](/diagrams/en/dva-c02-w9-osi-defense-layers.svg)
+
 | Service | Layer | Threats Blocked |
 |---------|------|---------|
 | **Shield** | L3(Network) / L4(Transport) | SYN flood, UDP reflection volume DDoS |
@@ -145,14 +147,14 @@ Next: Week 9 recap — KMS, Secrets Manager, Cognito, WAF/Shield/ACM stitched to
 
 **Question 1.** Block SQL injection attacks at the request stage. Right service?
 
-A) Shield Advanced
-B) AWS WAF
-C) Network ACL
-D) Security Group
+A) Security Group
+B) Shield Advanced
+C) AWS WAF
+D) Network ACL
 
-**Answer: B**
+**Answer: C**
 
-Explanation: SQL injection is L7 (app layer), requiring HTTP payload parsing. WAF's SQLi Match rules detect it. A) Shield is L3/L4 DDoS, doesn't inspect payload. C·D) NACL/SG are L3/L4 (IP/port only), can't see L7 content. "Content-based web attack" → WAF.
+Explanation: SQL injection is L7 (app layer), requiring HTTP payload parsing. WAF's SQLi Match rules detect it. B) Shield is L3/L4 DDoS, doesn't inspect payload. D·A) NACL/SG are L3/L4 (IP/port only), can't see L7 content. "Content-based web attack" → WAF.
 
 ---
 
@@ -171,12 +173,12 @@ Explanation: Shield Advanced alone refunds DDoS-caused cost spikes as credits. S
 
 **Question 3.** CloudFront HTTPS needs ACM cert. Which region?
 
-A) Origin's region
+A) us-east-1
 B) ap-northeast-2
-C) us-east-1
-D) Any region works
+C) Any region works
+D) Origin's region
 
-**Answer: C**
+**Answer: A**
 
 Explanation: CloudFront global control plane in **us-east-1**. Certs from other regions won't attach. Regional resources use their own region. "CloudFront cert region" = us-east-1.
 
@@ -184,12 +186,12 @@ Explanation: CloudFront global control plane in **us-east-1**. Certs from other 
 
 **Question 4.** You try to install an ACM public certificate that was requested without export enabled directly on EC2 for TLS termination. Result?
 
-A) Works fine
-B) This certificate cannot be exported, so it cannot be installed on EC2 directly
+A) Private CA required
+B) Works fine
 C) Works if us-east-1 issued
-D) Private CA required
+D) This certificate cannot be exported, so it cannot be installed on EC2 directly
 
-**Answer: B**
+**Answer: D**
 
 Explanation: An ACM certificate requested without export enabled does not give up its private key, and TLS on EC2 needs the key file. Use ALB/CloudFront + ACM in front, or give EC2 a separate certificate (Let's Encrypt). (Since June 2025, a paid exportable certificate, enabled at request time, can be installed on EC2.)
 
@@ -212,22 +214,22 @@ Explanation: Count logs matching requests without blocking. Deploy first, observ
 
 A) Change to REST API only
 B) Put CloudFront in front; attach WAF to CloudFront
-C) Use NLB in front
-D) Security Group SQL rules
+C) Security Group SQL rules
+D) Use NLB in front
 
 **Answer: B**
 
-Explanation: HTTP API doesn't support WAF directly. Workaround: CloudFront + WAF on CloudFront. A) Rebuild as REST (possible but not only option). C) NLB is L4, no HTTP parsing. D) SG is L4.
+Explanation: HTTP API doesn't support WAF directly. Workaround: CloudFront + WAF on CloudFront. A) Rebuild as REST (possible but not only option). D) NLB is L4, no HTTP parsing. C) SG is L4.
 
 ---
 
 **Question 7.** Detect customer credit cards/SSNs auto-stored in S3. Right service?
 
-A) GuardDuty
+A) Macie
 B) Inspector
-C) Macie
+C) GuardDuty
 D) Detective
 
-**Answer: C**
+**Answer: A**
 
-Explanation: **Macie** ML-detects PII in S3 data. A) GuardDuty finds anomalous API calls/behavior. B) Inspector scans code/packages for CVEs. D) Detective investigates incident cause. "S3 data PII" = Macie.
+Explanation: **Macie** ML-detects PII in S3 data. C) GuardDuty finds anomalous API calls/behavior. B) Inspector scans code/packages for CVEs. D) Detective investigates incident cause. "S3 data PII" = Macie.

@@ -48,24 +48,24 @@
 
 **Question 1.** What is the main reason to use the Agent SDK?
 
-A) It completely eliminates model hallucination  
-B) You don't have to implement repetitive structures such as the agent loop and sessions yourself  
+A) You don't have to implement repetitive structures such as the agent loop and sessions yourself  
+B) It completely eliminates model hallucination  
 C) You can define a role without a system prompt  
 D) It eliminates the concept of permission settings itself  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The core value of the SDK is that it implements the repetitive skeleton, such as the agent loop and session management, for you. It has nothing to do with eliminating hallucination or removing the concepts of system prompts or permissions.
 
 ---
 
 **Question 2.** Which best groups the three basic components of an agent?
 
-A) System prompt, allowed-tools list, permission settings  
+A) Context window, sampling, hallucination  
 B) Model name, price, output token limit  
-C) Context window, sampling, hallucination  
-D) Session ID, user ID, request time  
+C) Session ID, user ID, request time  
+D) System prompt, allowed-tools list, permission settings  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: An agent's basic setup is the system prompt that defines the role, the allowed-tools list that sets the callable range, and the permission settings that decide whether approval is needed before execution. The rest are properties of the model itself or metadata unrelated to the basic setup.
 
 ---
@@ -84,10 +84,10 @@ Explanation: A custom tool is a feature the developer builds by setting its name
 
 **Question 4.** What is the safest attitude toward the SDK's package names and APIs?
 
-A) Always use the names you memorized once, as they are  
-B) Since they have changed before, check the current names in the official migration guide when you actually use them  
-C) Ignore it, since name changes don't affect behavior  
-D) The model automatically changes package names for you  
+A) Since they have changed before, check the current names in the official migration guide when you actually use them  
+B) The model automatically changes package names for you  
+C) Always use the names you memorized once, as they are  
+D) Ignore it, since name changes don't affect behavior  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The SDK's package names and detailed APIs have a history of changing between versions. The exact current names must be checked in the official migration guide, and using memorized names as they are or ignoring the issue can lead to errors in actual use.

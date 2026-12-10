@@ -102,15 +102,15 @@ Cost Explorer와 Budgets의 FORECASTED 임계 모두 **비용 예측(forecast)**
 
 **문제 1.** 회사가 `Project` 태그를 모든 리소스에 달았는데도 Cost Explorer의 Group by Tag에 `Project`가 나타나지 않는다. 원인과 해결은?
 
-A) Cost Explorer는 태그 그룹화를 지원하지 않는다
+A) IAM 권한이 부족하다
 
-B) 태그를 다는 것만으로는 부족하고, Cost Allocation Tag로 해당 태그 키를 명시적으로 활성화해야 청구 차원이 된다(활성화 후 24~48시간 반영)
+B) Cost Explorer는 태그 그룹화를 지원하지 않는다
 
-C) IAM 권한이 부족하다
+C) 태그를 다는 것만으로는 부족하고, Cost Allocation Tag로 해당 태그 키를 명시적으로 활성화해야 청구 차원이 된다(활성화 후 24~48시간 반영)
 
 D) 태그 값에 한글이 들어가서다
 
-**정답: B**
+**정답: C**
 
 해설: 리소스에 태그를 다는 것과 그 태그를 비용 차원으로 쓰는 것은 별개다. 모든 태그를 자동으로 청구 차원에 넣으면 데이터가 폭발하므로, AWS는 Cost Allocation Tag로 사용자가 비용 분석에 쓸 태그 키를 명시적으로 활성화하게 한다. 활성화 후 청구서 반영까지 보통 24~48시간이 걸리고, 더 중요한 건 활성화가 소급되지 않아 활성화 이후 데이터에만 차원이 채워진다는 점이다. 그래서 태그 표준을 정했으면 최대한 빨리 활성화해야 한다.
 
@@ -150,15 +150,15 @@ D) Trusted Advisor
 
 **문제 4.** 단일 EC2 인스턴스가 시간 단위로 정확히 얼마를 썼는지, 그리고 회사 자체 기준으로 사용자당 비용을 환산하는 커스텀 SQL 분석이 필요하다. 어떤 데이터 소스인가?
 
-A) Cost Explorer 콘솔
+A) Trusted Advisor Cost
 
-B) Cost and Usage Report(CUR) + S3 + Athena — 시간·리소스 단위 원시 데이터에 임의 SQL
+B) Budgets
 
-C) Budgets
+C) Cost and Usage Report(CUR) + S3 + Athena — 시간·리소스 단위 원시 데이터에 임의 SQL
 
-D) Trusted Advisor Cost
+D) Cost Explorer 콘솔
 
-**정답: B**
+**정답: C**
 
 해설: Cost Explorer는 사전 정의된 차원의 빠른 요약이라 "리소스 단위 시간별 원시 데이터에 임의의 복잡한 조인·커스텀 집계"는 못 한다. 가장 상세한 진실은 CUR이다 — 시간·리소스 단위의 모든 행을 S3에 Parquet로 저장하고 Athena로 임의 SQL을 돌린다. 컬럼형 Parquet 덕에 필요한 컬럼만 스캔해 빠르고 저렴하다. 사내 비용 도구·쇼백·환율 적용 같은 커스텀 분석은 CUR의 영역이다.
 
@@ -182,15 +182,15 @@ D) IAM 권한 문제
 
 **문제 6.** 회사가 예산 초과 시 SCP로 OU 전체의 EC2 생성을 차단하는 Budgets Action을 만들려 한다. 가장 신중히 고려할 설정은?
 
-A) 임계값을 0%로 설정
+A) 승인 모델(approval model) — SCP는 OU 전체에 영향을 주는 광범위한 액션이므로 MANUAL로 두어 사람이 승인 후 실행하게 한다
 
-B) 승인 모델(approval model) — SCP는 OU 전체에 영향을 주는 광범위한 액션이므로 MANUAL로 두어 사람이 승인 후 실행하게 한다
+B) 알림 이메일 주소
 
-C) 알림 이메일 주소
+C) 임계값을 0%로 설정
 
 D) 예산 이름
 
-**정답: B**
+**정답: A**
 
 해설: SCP 자동 적용은 강력하지만 OU의 모든 계정·모든 사용자에게 영향을 주는 무딘 칼이라, 긴급한 운영 작업까지 막을 수 있다. Budgets Action의 승인 모델에서 `AUTOMATIC`은 즉시 실행, `MANUAL`은 사람이 콘솔에서 승인해야 실행한다. 비가역적이거나 광범위한 액션(SCP)은 MANUAL로 두어 오작동 위험을 줄이고, 안전하고 국소적인 액션만 AUTOMATIC으로 두는 것이 정석이다.
 

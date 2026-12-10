@@ -233,8 +233,8 @@ RDS는 "관계형 DB를 운영하는 부담을 줄이는 서비스"라는 단순
 
 A) Multi-AZ를 활성화해서 Standby에서 읽기 처리
 B) Read Replica를 2-3개 추가하고 애플리케이션에서 읽기 엔드포인트로 연결
-C) RDS Proxy를 앞에 놓아서 연결을 분산
-D) 더 큰 인스턴스 클래스로 업그레이드
+C) 더 큰 인스턴스 클래스로 업그레이드
+D) RDS Proxy를 앞에 놓아서 연결을 분산
 
 **정답: B**
 해설: Multi-AZ Standby는 일반적으로 읽기 트래픽을 처리하지 않는다(Multi-AZ Cluster는 가능하지만 일반 Multi-AZ와 구별). Read Replica는 비동기 복제로 만들어진 읽기 전용 복사본으로, 별도 엔드포인트를 통해 읽기 트래픽을 처리한다. RDS Proxy는 연결 수를 줄이는 도구이지 읽기 처리량을 늘리는 도구가 아니다. 인스턴스 업그레이드는 비용이 크고 근본적인 트래픽 분산 문제를 해결하지 못한다.
@@ -245,70 +245,70 @@ D) 더 큰 인스턴스 클래스로 업그레이드
 
 A) RDS 인스턴스를 더 큰 클래스로 변경해서 max_connections를 늘린다
 B) Lambda의 예약 동시성을 50으로 제한한다
-C) RDS Proxy를 도입해서 Lambda와 RDS 사이에 연결 풀링을 추가한다
-D) Read Replica를 5개 추가해서 연결을 분산한다
+C) Read Replica를 5개 추가해서 연결을 분산한다
+D) RDS Proxy를 도입해서 Lambda와 RDS 사이에 연결 풀링을 추가한다
 
-**정답: C**
-해설: RDS Proxy는 수천 개의 Lambda 연결을 받아서 DB에는 소수의 연결만 유지하는 연결 풀링을 제공한다. 애플리케이션은 Proxy 엔드포인트로만 연결 방법을 변경하면 되므로 코드 변경이 최소화된다. A는 근본적 해결이 아니고 비용이 증가한다. B는 Lambda 처리량을 제한해서 비즈니스 요구를 만족하지 못할 수 있다. D는 읽기 전용 연결만 분산하고 쓰기 연결 문제를 해결하지 못한다.
+**정답: D**
+해설: RDS Proxy는 수천 개의 Lambda 연결을 받아서 DB에는 소수의 연결만 유지하는 연결 풀링을 제공한다. 애플리케이션은 Proxy 엔드포인트로만 연결 방법을 변경하면 되므로 코드 변경이 최소화된다. A는 근본적 해결이 아니고 비용이 증가한다. B는 Lambda 처리량을 제한해서 비즈니스 요구를 만족하지 못할 수 있다. C는 읽기 전용 연결만 분산하고 쓰기 연결 문제를 해결하지 못한다.
 
 ---
 
 **문제 3.** 운영 중인 비암호화 RDS 인스턴스를 암호화 상태로 전환해야 한다. 올바른 절차는?
 
-A) RDS 콘솔에서 "Enable Encryption" 토글을 켠다
-B) 인스턴스를 중지하고 암호화를 활성화한 뒤 재시작한다
-C) 현재 인스턴스의 스냅샷을 찍고 → 암호화 옵션으로 스냅샷 복사 → 암호화된 스냅샷에서 새 인스턴스 복원
-D) Read Replica를 암호화 설정으로 만들고 Promote한다
+A) Read Replica를 암호화 설정으로 만들고 Promote한다
+B) 현재 인스턴스의 스냅샷을 찍고 → 암호화 옵션으로 스냅샷 복사 → 암호화된 스냅샷에서 새 인스턴스 복원
+C) RDS 콘솔에서 "Enable Encryption" 토글을 켠다
+D) 인스턴스를 중지하고 암호화를 활성화한 뒤 재시작한다
 
-**정답: C**
-해설: RDS 암호화는 인스턴스 생성 시에만 설정 가능하며, 이후 변경할 수 없다. 비암호화 → 암호화 전환은 반드시 스냅샷 경유 새 인스턴스 생성 방식으로 해야 한다. A와 B는 불가능한 작업이다. D도 불가능하다 — Primary가 비암호화면 같은 리전 Replica도 비암호화로 만들어진다. 단, Cross-Region Read Replica는 별도 KMS 키로 암호화 상태로 만드는 것이 가능하다.
+**정답: B**
+해설: RDS 암호화는 인스턴스 생성 시에만 설정 가능하며, 이후 변경할 수 없다. 비암호화 → 암호화 전환은 반드시 스냅샷 경유 새 인스턴스 생성 방식으로 해야 한다. C와 D는 불가능한 작업이다. A도 불가능하다 — Primary가 비암호화면 같은 리전 Replica도 비암호화로 만들어진다. 단, Cross-Region Read Replica는 별도 KMS 키로 암호화 상태로 만드는 것이 가능하다.
 
 ---
 
 **문제 4.** RDS Multi-AZ가 활성화된 상태에서 AZ-a의 Primary 인스턴스가 장애를 일으켰다. 최소 다운타임으로 서비스를 복구하는 데 Multi-AZ가 기여하는 방식은?
 
 A) S3에서 최신 스냅샷을 가져와서 새 인스턴스를 시작한다
-B) AZ-b의 Standby를 Primary로 자동 승격하고 DNS CNAME을 업데이트한다
+B) AZ-b의 Read Replica를 자동으로 Primary로 Promote한다
 C) 운영자가 수동으로 Failover를 트리거해야 한다
-D) AZ-b의 Read Replica를 자동으로 Primary로 Promote한다
+D) AZ-b의 Standby를 Primary로 자동 승격하고 DNS CNAME을 업데이트한다
 
-**정답: B**
-해설: Multi-AZ의 핵심 가치는 자동 페일오버다. AWS는 Primary 장애를 감지하면 자동으로 Standby를 새 Primary로 승격하고 DNS CNAME 레코드를 업데이트한다. 애플리케이션이 RDS의 DNS 엔드포인트를 사용하면 DNS TTL 이후 자동으로 새 Primary로 연결된다. C는 틀렸다 — 수동 개입이 필요 없는 것이 Multi-AZ의 장점이다. D는 틀렸다 — Multi-AZ Standby와 Read Replica는 다른 개념이다.
+**정답: D**
+해설: Multi-AZ의 핵심 가치는 자동 페일오버다. AWS는 Primary 장애를 감지하면 자동으로 Standby를 새 Primary로 승격하고 DNS CNAME 레코드를 업데이트한다. 애플리케이션이 RDS의 DNS 엔드포인트를 사용하면 DNS TTL 이후 자동으로 새 Primary로 연결된다. C는 틀렸다 — 수동 개입이 필요 없는 것이 Multi-AZ의 장점이다. B는 틀렸다 — Multi-AZ Standby와 Read Replica는 다른 개념이다.
 
 ---
 
 **문제 5.** 서울 리전(ap-northeast-2)에서 RDS MySQL을 운영 중이다. 리전 전체 재해에 대비하여 RPO를 최소화하면서 도쿄 리전(ap-northeast-1)에서 읽기 트래픽도 처리하고 싶다. 가장 적합한 솔루션은?
 
-A) Multi-AZ를 활성화하고 도쿄 리전에도 별도 Multi-AZ를 구성한다
-B) 서울에서 도쿄로 Cross-Region Read Replica를 만들고, 도쿄 사용자는 Replica 엔드포인트를 사용한다
+A) 서울에서 도쿄로 Cross-Region Read Replica를 만들고, 도쿄 사용자는 Replica 엔드포인트를 사용한다
+B) Multi-AZ를 활성화하고 도쿄 리전에도 별도 Multi-AZ를 구성한다
 C) 서울과 도쿄에 각각 독립적인 RDS 인스턴스를 만들고 애플리케이션에서 동기화한다
 D) S3 Cross-Region Replication으로 백업을 도쿄에 복제한다
 
-**정답: B**
-해설: Cross-Region Read Replica는 두 가지 목적을 동시에 달성한다. ① 도쿄 사용자는 물리적으로 가까운 Replica에서 읽기 → 지연 감소. ② 서울 장애 시 도쿄 Replica를 Promote → DR. 비동기 복제이므로 RPO가 0은 아니지만(수 초~수십 초의 Lag), 완전한 S3 백업보다는 훨씬 작다. A는 리전 간 Multi-AZ가 불가능하다 — Multi-AZ는 같은 리전 내 AZ 간 메커니즘이다. C는 데이터 일관성 문제가 크다. D는 RPO가 수 시간 단위일 수 있다.
+**정답: A**
+해설: Cross-Region Read Replica는 두 가지 목적을 동시에 달성한다. ① 도쿄 사용자는 물리적으로 가까운 Replica에서 읽기 → 지연 감소. ② 서울 장애 시 도쿄 Replica를 Promote → DR. 비동기 복제이므로 RPO가 0은 아니지만(수 초~수십 초의 Lag), 완전한 S3 백업보다는 훨씬 작다. B는 리전 간 Multi-AZ가 불가능하다 — Multi-AZ는 같은 리전 내 AZ 간 메커니즘이다. C는 데이터 일관성 문제가 크다. D는 RPO가 수 시간 단위일 수 있다.
 
 ---
 
 **문제 6.** RDS 자동 백업의 PITR(Point-In-Time Recovery)에 대한 설명으로 올바른 것은?
 
-A) 보존 기간(최대 35일) 내 원하는 분 단위로 복구 가능하다
-B) 보존 기간 내 원하는 5분 단위로 복구 가능하며, 기존 인스턴스를 직접 덮어쓴다
-C) 보존 기간 내 원하는 5분 단위로 복구 가능하며, 새 인스턴스가 생성된다
-D) 보존 기간은 최대 90일이며, 수동 스냅샷이 필요하다
+A) 보존 기간은 최대 90일이며, 수동 스냅샷이 필요하다
+B) 보존 기간 내 원하는 5분 단위로 복구 가능하며, 새 인스턴스가 생성된다
+C) 보존 기간 내 원하는 5분 단위로 복구 가능하며, 기존 인스턴스를 직접 덮어쓴다
+D) 보존 기간(최대 35일) 내 원하는 분 단위로 복구 가능하다
 
-**정답: C**
-해설: RDS 자동 백업의 PITR은 5분 단위(트랜잭션 로그를 5분마다 S3에 업로드)로 복구 지점을 제공하고, 보존 기간은 1~35일이다. 중요한 점은 PITR 복구 시 "새 인스턴스"가 생성된다는 것이다. 기존 인스턴스는 그대로 유지된다. A는 분 단위가 아닌 5분 단위가 맞다. B는 기존 인스턴스 덮어쓰기가 잘못됐다. D는 보존 기간 90일이 틀렸다.
+**정답: B**
+해설: RDS 자동 백업의 PITR은 5분 단위(트랜잭션 로그를 5분마다 S3에 업로드)로 복구 지점을 제공하고, 보존 기간은 1~35일이다. 중요한 점은 PITR 복구 시 "새 인스턴스"가 생성된다는 것이다. 기존 인스턴스는 그대로 유지된다. D는 분 단위가 아닌 5분 단위가 맞다. C는 기존 인스턴스 덮어쓰기가 잘못됐다. A는 보존 기간 90일이 틀렸다.
 
 ---
 
 **문제 7.** 애플리케이션 팀이 RDS 인스턴스에 SSH로 직접 접속해서 MySQL 설정 파일(my.cnf)을 편집하고 싶어한다. 이것이 가능한지, 그리고 대안은 무엇인지?
 
-A) 가능하다. RDS는 EC2 기반이므로 SSH 접속이 허용된다
-B) 불가능하다. RDS는 관리형 서비스로 게스트 OS 접근이 없다. MySQL 파라미터는 RDS Parameter Group을 통해 변경해야 한다
+A) 불가능하다. RDS는 관리형 서비스로 게스트 OS 접근이 없다. MySQL 파라미터는 RDS Parameter Group을 통해 변경해야 한다
+B) 가능하다. RDS는 EC2 기반이므로 SSH 접속이 허용된다
 C) 가능하다. AWS Systems Manager Session Manager를 통해 접속할 수 있다
 D) 불가능하다. RDS 파라미터는 변경 자체가 불가능하다
 
-**정답: B**
+**정답: A**
 해설: RDS는 관리형 PaaS 서비스로, 사용자는 DB 레이어 이상만 접근할 수 있다. OS나 MySQL 설정 파일에 직접 접근은 불가능하다. DB 엔진 파라미터(예: innodb_buffer_pool_size, max_connections, slow_query_log 등)는 RDS Parameter Group에서 변경할 수 있으며, 일부 파라미터는 적용 시 DB 재시작이 필요하다(Static Parameters). EC2 위의 MySQL이 필요한 경우는 RDS가 아닌 EC2에 직접 설치해야 하며, 그 경우 OS 패치, 백업, HA 설정 등 모든 책임이 고객에게 있다.
 
 ---

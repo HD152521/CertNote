@@ -235,37 +235,37 @@ Explanation: Online store returns single latest feature via key-value in millise
 
 **Question 2.** Training pipeline in Python and inference server in Java each calculated "average purchase amount last 30 days" with subtle differences degrading model performance. How to fundamentally solve?
 
-A) Fix Java code more precisely  
-B) Define feature once in Feature Store, store, and have training (offline) and inference (online) read from same repository  
-C) Disable inference  
-D) Make model larger  
+A) Define feature once in Feature Store, store, and have training (offline) and inference (online) read from same repository  
+B) Fix Java code more precisely  
+C) Make model larger  
+D) Disable inference  
 
-**Answer: B**  
-Explanation: This is training/serving skew; Feature Store defines features once, centrally stored, so training and inference share identical values, preventing mismatches. A is temporary synchronizing two implementations, C abandons service, D unrelated to feature inconsistency.
+**Answer: A**  
+Explanation: This is training/serving skew; Feature Store defines features once, centrally stored, so training and inference share identical values, preventing mismatches. B is temporary synchronizing two implementations, D abandons service, C unrelated to feature inconsistency.
 
 ---
 
 **Question 3.** What must be specified when creating Feature Group and serves as the basis for reconstructing feature values at specific points in time?
 
 A) Record Identifier and Event Time  
-B) VPC and Subnet  
-C) Instance type and count  
+B) Instance type and count  
+C) VPC and Subnet  
 D) Learning rate and batch size  
 
 **Answer: A**  
-Explanation: Feature Group requires Record Identifier for row identification and Event Time for value recording time; Event Time is the basis for point-in-time queries and future-leakage prevention. B is network setup, C computing resources, D hyperparameters—not Feature Group definition essentials.
+Explanation: Feature Group requires Record Identifier for row identification and Event Time for value recording time; Event Time is the basis for point-in-time queries and future-leakage prevention. C is network setup, B computing resources, D hyperparameters—not Feature Group definition essentials.
 
 ---
 
 **Question 4.** To build a training dataset, query entire feature history in Feature Store in bulk. Most suitable method?
 
 A) Repeatedly call GetRecord on online store row-by-row  
-B) Bulk query offline store (S3) via Athena  
-C) Load entire online store into memory  
-D) Delete and recreate Feature Group  
+B) Delete and recreate Feature Group  
+C) Bulk query offline store (S3) via Athena  
+D) Load entire online store into memory  
 
-**Answer: B**  
-Explanation: Offline store keeps full history in S3 Parquet, allowing efficient bulk training dataset creation via Athena. A inefficiently repeats single queries, C not designed for offline bulk access, D destroys data.
+**Answer: C**  
+Explanation: Offline store keeps full history in S3 Parquet, allowing efficient bulk training dataset creation via Athena. A inefficiently repeats single queries, D not designed for offline bulk access, B destroys data.
 
 ---
 

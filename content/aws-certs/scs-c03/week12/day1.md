@@ -310,22 +310,22 @@ EC2/ECR    ───► Inspector ─┤                               ├─►
 
 **문제 1.** 보안팀이 "어떤 IAM 사용자가 특정 S3 객체를 다운로드했는지"를 추적하려 한다. 기본 CloudTrail만 켜진 상태에서 이 정보가 보이지 않았다. 원인과 해결은?
 
-A) VPC Flow Logs를 켜야 한다  
-B) CloudTrail **데이터 이벤트**(S3 객체 수준)를 명시적으로 활성화해야 한다 — 관리 이벤트는 객체 GET/PUT을 기록하지 않는다  
-C) GuardDuty를 켜면 자동으로 기록된다  
-D) CloudWatch Logs agent를 설치해야 한다  
+A) CloudTrail **데이터 이벤트**(S3 객체 수준)를 명시적으로 활성화해야 한다 — 관리 이벤트는 객체 GET/PUT을 기록하지 않는다  
+B) CloudWatch Logs agent를 설치해야 한다  
+C) VPC Flow Logs를 켜야 한다  
+D) GuardDuty를 켜면 자동으로 기록된다  
 
-**정답: B**  
+**정답: A**  
 해설: CloudTrail 관리 이벤트는 제어 평면(API 설정·호출)을 기록하지만 S3 객체 수준의 GetObject/PutObject 같은 데이터 평면 접근은 기록하지 않는다. 객체 단위 추적은 별도 과금되는 데이터 이벤트를 명시적으로 켜야 한다. Flow Logs는 IP 흐름만 보고 객체를 식별하지 못하며, GuardDuty는 탐지 서비스로 감사 추적 원천이 아니고, CloudWatch agent는 OS 내부용이다.
 
 ---
 
 **문제 2.** GuardDuty가 EC2 인스턴스의 악성 IP 통신 finding을 생성했다. 보안팀은 이 인스턴스가 다른 어떤 리소스·계정과 연결됐고 침해가 얼마나 퍼졌는지 시각적으로 조사하려 한다. 가장 적합한 서비스는?
 
-A) Amazon Inspector  
+A) AWS Config  
 B) Amazon Macie  
 C) Amazon Detective  
-D) AWS Config  
+D) Amazon Inspector  
 
 **정답: C**  
 해설: Detective는 GuardDuty finding을 pivot해 behavior graph로 연결된 IP·API 호출·계정 관계를 시각화하며 근본 원인과 침해 범위를 조사하는 데 특화돼 있다. Inspector는 취약점(CVE) 스캔, Macie는 S3 민감 데이터 분류, Config는 설정 준수·변경 이력으로 모두 "범위 조사" 목적과 맞지 않는다.
@@ -334,12 +334,12 @@ D) AWS Config
 
 **문제 3.** 요구사항: "Config 규칙이 퍼블릭 S3 버킷을 발견하면 사람 개입 없이 즉시 퍼블릭 접근을 차단하고 보안팀에 알림." 가장 적절한 구현은?
 
-A) Config 규칙 점수만 매일 검토한다  
-B) Config 규칙 + 자동 교정(SSM Automation)으로 즉시 PublicAccessBlock 적용 + EventBridge→SNS로 알림  
-C) IAM 정책으로 모든 사용자의 S3 권한 제거  
-D) GuardDuty에 버킷을 등록한다  
+A) Config 규칙 + 자동 교정(SSM Automation)으로 즉시 PublicAccessBlock 적용 + EventBridge→SNS로 알림  
+B) IAM 정책으로 모든 사용자의 S3 권한 제거  
+C) GuardDuty에 버킷을 등록한다  
+D) Config 규칙 점수만 매일 검토한다  
 
-**정답: B**  
+**정답: A**  
 해설: "사람 개입 없이 즉시" 교정은 Config 규칙에 SSM Automation 자동 교정을 연결(또는 EventBridge로 비준수 이벤트를 Lambda에 라우팅)해 PublicAccessBlock을 적용하고, SNS로 통보하는 event-driven 패턴이 정답이다. 점수만 검토하면 자동이 아니고, 전체 권한 제거는 과도하며, GuardDuty는 버킷 등록 방식으로 동작하지 않는다.
 
 ---
@@ -347,35 +347,35 @@ D) GuardDuty에 버킷을 등록한다
 **문제 4.** 침해가 의심되는 EC2 인스턴스를 다룰 때, 휘발성 증거를 보존하면서 격리하는 올바른 첫 조치는?
 
 A) 인스턴스를 즉시 종료(terminate)한다  
-B) 인바운드·아웃바운드가 없는 포렌식 격리용 보안 그룹으로 교체하고, Auto Scaling에서 detach하며, EBS 스냅샷을 뜬다  
-C) 보안 그룹을 모두 허용으로 바꿔 트래픽을 관찰한다  
-D) 인스턴스 IAM 역할만 삭제한다  
+B) 보안 그룹을 모두 허용으로 바꿔 트래픽을 관찰한다  
+C) 인스턴스 IAM 역할만 삭제한다  
+D) 인바운드·아웃바운드가 없는 포렌식 격리용 보안 그룹으로 교체하고, Auto Scaling에서 detach하며, EBS 스냅샷을 뜬다  
 
-**정답: B**  
+**정답: D**  
 해설: 인시던트 대응 정석은 종료가 아니라 격리다. 모든 트래픽을 차단하는 격리 보안 그룹으로 교체해 추가 피해를 막되 메모리 등 휘발성 증거를 보존하고, Auto Scaling에서 detach해 교체를 방지하며, EBS 스냅샷으로 증거를 캡처한다. 단, 보안 그룹을 바꿔도 이미 추적 중인(tracked) 연결은 끊기지 않으므로 즉시 끊어야 하면 NACL을 함께 쓴다. 종료는 증거를 파괴하고, 전체 허용은 피해를 키우며, 역할만 삭제하는 것은 네트워크 격리가 아니다.
 
 ---
 
 **문제 5.** 다음 중 탐지 서비스와 그 주 용도의 연결이 잘못된 것은?
 
-A) GuardDuty — CloudTrail/Flow Logs/DNS 기반 위협(행위 이상) 탐지  
-B) Inspector — EC2/ECR/Lambda의 취약점(CVE)·네트워크 노출 평가  
-C) Macie — S3 내 PII·민감 데이터 자동 분류·발견  
-D) Security Hub — GuardDuty finding의 근본 원인을 그래프로 조사  
+A) Security Hub — GuardDuty finding의 근본 원인을 그래프로 조사  
+B) GuardDuty — CloudTrail/Flow Logs/DNS 기반 위협(행위 이상) 탐지  
+C) Inspector — EC2/ECR/Lambda의 취약점(CVE)·네트워크 노출 평가  
+D) Macie — S3 내 PII·민감 데이터 자동 분류·발견  
 
-**정답: D**  
+**정답: A**  
 해설: 근본 원인을 behavior graph로 조사하는 것은 Detective의 역할이다. Security Hub는 여러 소스의 finding을 ASFF로 정규화·집약하고 보안 표준(CIS/FSBP/PCI) 점수를 제공하는 집약 서비스다(이 태세 관리 기능의 현재 명칭은 Security Hub CSPM). 나머지 연결(GuardDuty=위협 탐지, Inspector=취약점, Macie=S3 데이터 민감도)은 모두 정확하다.
 
 ---
 
 **문제 6.** 다계정 환경에서 모든 계정의 CloudTrail 로그를 변조 불가능하게 중앙 보관하려 한다. 가장 적절한 조합은?
 
-A) 각 계정이 개별 trail을 로컬에 보관  
-B) Organization trail로 단일 중앙 S3 버킷에 집약 + log file validation(digest) + SSE-KMS + S3 Object Lock(WORM)/MFA Delete  
-C) CloudWatch Logs에만 저장하고 30일 후 삭제  
-D) GuardDuty에 로그를 직접 업로드  
+A) CloudWatch Logs에만 저장하고 30일 후 삭제  
+B) GuardDuty에 로그를 직접 업로드  
+C) 각 계정이 개별 trail을 로컬에 보관  
+D) Organization trail로 단일 중앙 S3 버킷에 집약 + log file validation(digest) + SSE-KMS + S3 Object Lock(WORM)/MFA Delete  
 
-**정답: B**  
+**정답: D**  
 해설: organization trail이 모든 멤버 계정 이벤트를 중앙 S3 버킷으로 자동 집약하고, log file validation의 SHA-256 digest로 변조를 탐지하며, SSE-KMS 암호화와 S3 Object Lock(WORM)/MFA Delete로 삭제·변조를 방지한다. 개별 로컬 보관은 중앙화·무결성이 약하고, 단기 CloudWatch 보관은 영구 증거가 아니며, GuardDuty는 로그를 내부 소비할 뿐 업로드 대상이 아니다.
 
 ---

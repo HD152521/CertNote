@@ -261,60 +261,60 @@ Partition Placement Group은 HDFS의 rack awareness와 정확히 매핑된다. H
 
 **문제 1.** 한 회사가 야간 ETL 배치에 c5.4xlarge 100대를 4시간 운영한다. 비용을 최대로 절감하면서 SLA(다음날 09시까지 완료)를 만족하려면? 단, 일부 인스턴스가 중간에 회수돼도 작업은 재시작 가능.
 
-A) 100대 On-Demand
+A) Spot Fleet with diverse instance families (c5/c5n/c5a/m5) + price-capacity-optimized
 B) 100대 3-year RI
-C) Spot Fleet with diverse instance families (c5/c5n/c5a/m5) + price-capacity-optimized
-D) 50대 RI + 50대 Spot
+C) 50대 RI + 50대 Spot
+D) 100대 On-Demand
 
-**정답: C**
+**정답: A**
 해설: 키워드는 "야간만 4시간" + "최대 절감" + "SLA에 여유" + "재시작 가능". RI(B)는 24시간 가동 가정이라 야간만 사용 시 손해. Spot Fleet에 다양한 패밀리를 섞으면 한 패밀리 capacity 부족 시 다른 것으로 대체되어 회수율 낮음. `price-capacity-optimized`는 가격과 capacity를 동시 최적화. 단일 패밀리만 쓰면 그 패밀리 전체가 부족해질 때 Spot 회수가 한꺼번에 발생, SLA 위협. Trade-off: Spot은 평균 70% 할인이지만 2분 경고 후 회수 가능, stateful 워크로드 부적합.
 
 ---
 
 **문제 2.** 한 핀테크 production DB가 RDS io1으로 운영되고 있다. 비용을 줄이면서 latency를 개선하려면?
 
-A) gp3로 다운그레이드
+A) Aurora로 마이그레이션
 B) io2 Block Express로 전환 (r5b 인스턴스 패밀리)
-C) Aurora로 마이그레이션
-D) gp2로 전환
+C) gp2로 전환
+D) gp3로 다운그레이드
 
 **정답: B**
-해설: io2 Block Express는 같은 IOPS에서 io1보다 약 30% 저렴 + sub-millisecond latency. NVMe over Fabrics 기반의 새 백엔드. 단 r5b/x2idn 같은 특정 인스턴스 패밀리에서만 활성화되므로 인스턴스 패밀리도 같이 변경 필요. A·D는 IOPS 한계로 production DB에 부적합. C는 큰 변경.
+해설: io2 Block Express는 같은 IOPS에서 io1보다 약 30% 저렴 + sub-millisecond latency. NVMe over Fabrics 기반의 새 백엔드. 단 r5b/x2idn 같은 특정 인스턴스 패밀리에서만 활성화되므로 인스턴스 패밀리도 같이 변경 필요. D·C는 IOPS 한계로 production DB에 부적합. A는 큰 변경.
 
 ---
 
 **문제 3.** 한 글로벌 IoT 회사가 100만 디바이스로부터 MQTT(TCP 8883)를 받는다. 정적 IP 2개를 디바이스 펌웨어에 하드코딩, 리전 장애 시 수 초 내 페일오버, p99 latency 1ms 이내, 초당 100만 패킷 처리.
 
-A) ALB + Route 53 Failover
-B) NLB + Route 53 Health Check
+A) NLB + Route 53 Health Check
+B) ALB + Route 53 Failover
 C) Global Accelerator + NLB (Multi-Region)
 D) CloudFront + Lambda@Edge
 
 **정답: C**
-해설: 키워드는 "정적 IP" + "MQTT(L4)" + "수 초 내 페일오버" + "초당 100만 패킷". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. A·B는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only.
+해설: 키워드는 "정적 IP" + "MQTT(L4)" + "수 초 내 페일오버" + "초당 100만 패킷". GA는 BGP Anycast로 정적 IP 2개 제공, 리전 장애 시 DNS 캐시 우회 수 초 내 페일오버. NLB는 L4·초당 수백만 패킷·정적 IP·MQTT 모두 만족. B·A는 DNS TTL 캐시로 페일오버 분 단위. D는 L7 HTTP only.
 
 ---
 
 **문제 4.** 한 회사가 매일 10시 정각에 트래픽이 5배 spike한다. ASG의 스케일 아웃이 5분 걸려 처음 5분은 응답 지연. 어떻게 개선하는가?
 
-A) Target Tracking을 더 공격적으로 설정
-B) Scheduled Scaling으로 09:55에 미리 스케일 아웃 + Warm Pool 200대 유지
-C) Step Scaling만 적용
-D) Predictive Scaling만 활성화
+A) Step Scaling만 적용
+B) Target Tracking을 더 공격적으로 설정
+C) Predictive Scaling만 활성화
+D) Scheduled Scaling으로 09:55에 미리 스케일 아웃 + Warm Pool 200대 유지
 
-**정답: B**
+**정답: D**
 해설: 예측 가능한 시간 spike → Scheduled + Warm Pool 조합. Warm Pool은 stopped 인스턴스를 미리 부팅 완료 상태로 유지해 시작 시간을 수십 초로 단축. Predictive는 정기 패턴 학습이라 단일 spike에는 Scheduled가 더 확실. Trade-off: Warm Pool 200대도 EBS 스토리지 비용 발생, sweet spot은 ASG 크기의 10-20%.
 
 ---
 
 **문제 5.** 한 회사가 HPC 워크로드(분산 ML training)에서 인스턴스 간 latency를 최소화하려고 한다. 어떻게 배치하는가?
 
-A) Spread Placement Group + 멀티 AZ
-B) Cluster Placement Group + EFA enabled p4d/p5
-C) Partition Placement Group
-D) Multi-AZ ASG
+A) Partition Placement Group
+B) Multi-AZ ASG
+C) Spread Placement Group + 멀티 AZ
+D) Cluster Placement Group + EFA enabled p4d/p5
 
-**정답: B**
+**정답: D**
 해설: 같은 AZ의 같은 고대역폭 네트워크 구간에 모아 latency 최소화(단일 랙에 국한되지는 않는다). EFA(Elastic Fabric Adapter)는 OS bypass로 RDMA 수준의 통신 가능. 400Gbps NIC. 단 같은 AZ라 가용성은 떨어짐(HPC는 보통 stateless·재실행 가능). Trade-off: Spread는 격리·가용성을 위해 7개/AZ 제한, Partition은 HDFS·Cassandra처럼 rack-aware 분산 시스템용.
 
 ---
@@ -335,21 +335,21 @@ E) 다른 리전에도 마운트 가능
 **문제 7.** 한 회사가 ALB 뒤에 인증을 적용하려 한다. 백엔드(Node.js HTTP API) 코드 수정을 최소화하려면?
 
 A) 백엔드에 Passport.js + JWT 검증 직접 구현
-B) ALB의 Cognito 통합 활성화 + X-Amzn-Oidc-Data 헤더 수신
+B) Lambda@Edge로 JWT 검증
 C) API Gateway + Lambda Authorizer
-D) Lambda@Edge로 JWT 검증
+D) ALB의 Cognito 통합 활성화 + X-Amzn-Oidc-Data 헤더 수신
 
-**정답: B**
+**정답: D**
 해설: ALB가 직접 OIDC/Cognito 인증을 처리하고 사용자 정보를 X-Amzn-Oidc-Data 헤더로 백엔드에 전달. 백엔드 코드 거의 수정 불필요(JWT signature만 검증). 단 HTTP 기반에만 적합, gRPC·WebSocket은 별도 처리. Trade-off: complex custom claim mapping이 필요하면 Lambda Authorizer가 더 유연.
 
 ---
 
 **문제 8.** 한 의료 영상 회사가 EC2에서 Llama-2 70B 추론에 월 GPU 비용 $80,000. PII 데이터로 SaaS API 불가. 비용 60% 절감 목표.
 
-A) p5.48xlarge × On-Demand
-B) p4d.24xlarge × 3-year RI
-C) Inf2.48xlarge + Neuron SDK로 모델 컴파일
-D) SageMaker Endpoint
+A) Inf2.48xlarge + Neuron SDK로 모델 컴파일
+B) p5.48xlarge × On-Demand
+C) SageMaker Endpoint
+D) p4d.24xlarge × 3-year RI
 
-**정답: C**
+**정답: A**
 해설: Inferentia2는 LLM 추론에 특화된 ASIC. inf2.48xlarge는 12개 Inferentia2 칩, 384GB HBM, $13/h. p4d.24xlarge($32.77/h) 대비 throughput 동일에 가격 60%+ 절감. Neuron SDK가 PyTorch 모델을 자동 변환. PII 데이터도 자기 VPC 안에서 처리. Trade-off: Inferentia는 모델 컴파일 시간이 필요하고 일부 연산(custom CUDA kernel)은 미지원.

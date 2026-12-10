@@ -138,74 +138,74 @@ SAP exam frequent mappings: (1) "Access via IAM without SSH/RDP + session loggin
 
 A) Distribute SSH keys to a Bastion host
 
-B) Connect with IAM permission-based access through SSM Session Manager, and record sessions to CloudTrail and S3
+B) Connect to the VPC with Client VPN and then SSH
 
-C) Connect to the VPC with Client VPN and then SSH
+C) Connect with IAM permission-based access through SSM Session Manager, and record sessions to CloudTrail and S3
 
 D) Set up a Direct Connect dedicated line
 
-**Answer: B**
-Explanation: SSM Session Manager opens a shell with IAM permissions without opening port 22 or using a Bastion, and records all session logs to CloudTrail, S3, and CloudWatch Logs. The attack surface is zero and auditing is automatic. A (Bastion) creates port 22, the burden of managing SSH keys, and an attack surface. C (Client VPN) also ultimately requires the SSH port and does not record sessions automatically. D (Direct Connect) is a means of network connectivity, not a connection and auditing solution. Trap: "without SSH + session recording" is the direct answer for Session Manager.
+**Answer: C**
+Explanation: SSM Session Manager opens a shell with IAM permissions without opening port 22 or using a Bastion, and records all session logs to CloudTrail, S3, and CloudWatch Logs. The attack surface is zero and auditing is automatic. A (Bastion) creates port 22, the burden of managing SSH keys, and an attack surface. B (Client VPN) also ultimately requires the SSH port and does not record sessions automatically. D (Direct Connect) is a means of network connectivity, not a connection and auditing solution. Trap: "without SSH + session recording" is the direct answer for Session Manager.
 
 ---
 
 **Question 2.** An application uses RDS, and the security policy requires the DB password to be rotated automatically every 30 days without any application downtime. What is the most appropriate solution?
 
-A) Store the password in SSM Parameter Store (SecureString)
+A) Remove the password with IAM database authentication
 
-B) Store the password in Secrets Manager and enable automatic rotation with the native RDS integration
+B) Encrypt the password with KMS and store it in S3
 
-C) Encrypt the password with KMS and store it in S3
+C) Store the password in SSM Parameter Store (SecureString)
 
-D) Remove the password with IAM database authentication
+D) Store the password in Secrets Manager and enable automatic rotation with the native RDS integration
 
-**Answer: B**
-Explanation: Secrets Manager automatically invokes the rotation Lambda on a schedule to rotate the RDS password without downtime (createSecret→setSecret→testSecret→finishSecret), and the app always queries the AWSCURRENT version, so there is no interruption. A (Parameter Store) can store secrets but does not natively support automatic rotation. C is manual management with no automatic rotation. D (IAM DB authentication) is a valid alternative, but for the explicit requirement of "automatic password rotation every 30 days," Secrets Manager is the direct answer. Trap: automatic rotation is Secrets Manager, not Parameter Store.
+**Answer: D**
+Explanation: Secrets Manager automatically invokes the rotation Lambda on a schedule to rotate the RDS password without downtime (createSecret→setSecret→testSecret→finishSecret), and the app always queries the AWSCURRENT version, so there is no interruption. C (Parameter Store) can store secrets but does not natively support automatic rotation. B is manual management with no automatic rotation. A (IAM DB authentication) is a valid alternative, but for the explicit requirement of "automatic password rotation every 30 days," Secrets Manager is the direct answer. Trap: automatic rotation is Secrets Manager, not Parameter Store.
 
 ---
 
 **Question 3.** An operations team wants to build a runbook that automatically executes multiple steps without human intervention when a failure occurs: "create an EBS snapshot → build an AMI → replace with a new instance → verify health." Which Systems Manager capability is appropriate?
 
-A) Run Document(Command document)
+A) Session Manager
 
 B) Automation Document
 
-C) Session Manager
+C) Parameter Store
 
-D) Parameter Store
+D) Run Document(Command document)
 
 **Answer: B**
-Explanation: An Automation Document defines, as code, a multi-step workflow that chains multiple AWS APIs in order (snapshot → AMI → replace → verify) to automate incident response and operations. A (Run Document) is for running a single command (such as a shell script) inside EC2 and is not multi-step AWS API orchestration. C is shell access, and D is parameter storage. Trap: "multi-step workflow automation" is Automation Document; "running a command inside an instance" is Run Document.
+Explanation: An Automation Document defines, as code, a multi-step workflow that chains multiple AWS APIs in order (snapshot → AMI → replace → verify) to automate incident response and operations. D (Run Document) is for running a single command (such as a shell script) inside EC2 and is not multi-step AWS API orchestration. A is shell access, and C is parameter storage. Trap: "multi-step workflow automation" is Automation Document; "running a command inside an instance" is Run Document.
 
 ---
 
 **Question 4.** Which is the most accurate description of the root cause of the 2019 Capital One data breach and AWS's response?
 
-A) Physical intrusion into an AWS data center → AWS strengthened the fences
+A) KMS key leak → AWS rotated the key
 
 B) Theft of IAM credentials from the EC2 metadata service (v1) via SSRF → IMDSv2 (token-based) introduced and recommended
 
-C) RDS engine vulnerability → AWS patched it automatically
+C) Physical intrusion into an AWS data center → AWS strengthened the fences
 
-D) KMS key leak → AWS rotated the key
+D) RDS engine vulnerability → AWS patched it automatically
 
 **Answer: B**
-Explanation: The attacker used SSRF through a misconfigured WAF (a customer responsibility) to steal over-privileged IAM credentials from the metadata service v1, which requires no token, and read S3. AWS infrastructure (AWS's responsibility) was not breached. In response, token-based IMDSv2 was introduced and recommended, and detection patterns were added to GuardDuty. A, C, and D are not factual, and this incident was a failure in the "customer responsibility" area (WAF and IAM configuration). Trap: under the shared responsibility model, a configuration failure is the customer's responsibility, and the key lesson is the move from metadata v1 to IMDSv2.
+Explanation: The attacker used SSRF through a misconfigured WAF (a customer responsibility) to steal over-privileged IAM credentials from the metadata service v1, which requires no token, and read S3. AWS infrastructure (AWS's responsibility) was not breached. In response, token-based IMDSv2 was introduced and recommended, and detection patterns were added to GuardDuty. C, D, and A are not factual, and this incident was a failure in the "customer responsibility" area (WAF and IAM configuration). Trap: under the shared responsibility model, a configuration failure is the customer's responsibility, and the key lesson is the move from metadata v1 to IMDSv2.
 
 ---
 
 **Question 5.** An Organization operates 50 accounts. The central security team wants to view threat detection (GuardDuty) and security scores (Security Hub) for all accounts in one place and to isolate resources automatically when a threat occurs. What is the most appropriate design?
 
-A) Each member account views GuardDuty and Security Hub individually and responds manually
+A) Review CloudTrail logs manually
 
-B) Set a dedicated Security account as the delegated administrator for GuardDuty and Security Hub to aggregate results from all accounts centrally, and isolate automatically with EventBridge + Lambda/SSM Automation
+B) Turn on GuardDuty only in the management account and leave member accounts disabled
 
-C) Turn on GuardDuty only in the management account and leave member accounts disabled
+C) Set a dedicated Security account as the delegated administrator for GuardDuty and Security Hub to aggregate results from all accounts centrally, and isolate automatically with EventBridge + Lambda/SSM Automation
 
-D) Review CloudTrail logs manually
+D) Each member account views GuardDuty and Security Hub individually and responds manually
 
-**Answer: B**
-Explanation: The standard for multi-account security is to designate a dedicated Security account as the delegated administrator to aggregate GuardDuty, Security Hub, and Macie results centrally, and to have EventBridge rules receive threat events and isolate automatically (replacing SGs, isolating instances) with Lambda/SSM Automation. A has blind spots and a large operational burden, C misses threats in member accounts, and D has no automated response. Trap: "central aggregation + automated response" is the typical Pro answer for multi-account security, and managing each account separately is wrong.
+**Answer: C**
+Explanation: The standard for multi-account security is to designate a dedicated Security account as the delegated administrator to aggregate GuardDuty, Security Hub, and Macie results centrally, and to have EventBridge rules receive threat events and isolate automatically (replacing SGs, isolating instances) with Lambda/SSM Automation. D has blind spots and a large operational burden, B misses threats in member accounts, and A has no automated response. Trap: "central aggregation + automated response" is the typical Pro answer for multi-account security, and managing each account separately is wrong.
 
 ---
 

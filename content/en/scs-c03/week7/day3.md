@@ -370,22 +370,22 @@ Network logs are the one place where a breach that "called legitimate APIs with 
 
 **Question 1.** Which is most suitable for the requirement "inspect the contents of packets arriving over the network and detect malware signatures"?
 
-A) VPC Flow Logs default format  
-B) Replicate full packets with VPC Traffic Mirroring and analyze them with an IDS/IPS  
-C) Route 53 Resolver query logs  
-D) Config rules  
+A) Route 53 Resolver query logs  
+B) Config rules  
+C) VPC Flow Logs default format  
+D) Replicate full packets with VPC Traffic Mirroring and analyze them with an IDS/IPS  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: VPC Flow Logs record only *metadata* such as the 5-tuple and byte counts and do not capture packet payloads. When packet content inspection is needed, you must replicate full packets with Traffic Mirroring and send them to an IDS/IPS appliance. Resolver logs are DNS queries and Config is configuration state, so neither relates to packet payload analysis.
 
 ---
 
 **Question 2.** Multiple instances behind a NAT gateway communicate externally using the same public IP. To identify the *source instance* that caused a data exfiltration, which field in the Flow Log is decisive?
 
-A) `srcaddr`  
+A) `interface-id` alone is sufficient  
 B) `pkt-srcaddr` (the original private IP before NAT translation)  
-C) `interface-id` alone is sufficient  
-D) `log-status`  
+C) `log-status`  
+D) `srcaddr`  
 
 **Answer: B**  
 Explanation: `srcaddr` is the address from the ENI (NAT gateway) perspective, so instances behind NAT can all look the same. The custom format's `pkt-srcaddr` holds the original private IP before NAT translation, allowing you to identify the actual source instance. `log-status` is the capture status, and `interface-id` alone cannot distinguish what sits behind a shared NAT interface.
@@ -394,10 +394,10 @@ Explanation: `srcaddr` is the address from the ENI (NAT gateway) perspective, so
 
 **Question 3.** Inbound traffic to an instance arrives as `ACCEPT`, but response traffic cannot leave and the connection fails. The Flow Log shows outbound `REJECT`. What is the most likely cause?
 
-A) The security group is stateful, so it was blocked automatically  
+A) Flow Logs is in SKIPDATA status  
 B) The NACL is stateless and did not allow the outbound ephemeral port range (1024-65535)  
-C) Flow Logs is in SKIPDATA status  
-D) Resolver query logging is turned off  
+C) Resolver query logging is turned off  
+D) The security group is stateful, so it was blocked automatically  
 
 **Answer: B**  
 Explanation: Security groups are stateful, so allowing inbound automatically allows the response, but NACLs are stateless and evaluate inbound and outbound separately. The response leaves on an ephemeral port (1024-65535), so if the NACL outbound does not allow this range, it is `REJECT`ed. The fact that SGs are stateful in fact suggests the SG is not the cause, and SKIPDATA and Resolver logging are irrelevant.
@@ -418,12 +418,12 @@ Explanation: A large number of TXT queries for long, high-entropy subdomains is 
 
 **Question 5.** You turned on Route 53 Resolver query logging, but the DNS lookups of some instances do not appear in the logs. What is the most likely cause?
 
-A) Flow Logs take priority  
-B) Those instances directly specify an external DNS server (for example 8.8.8.8) and bypass Route 53 Resolver  
+A) Those instances directly specify an external DNS server (for example 8.8.8.8) and bypass Route 53 Resolver  
+B) Resolver records only A records  
 C) Query logs are stored only in S3  
-D) Resolver records only A records  
+D) Flow Logs take priority  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Resolver query logging records only queries that *pass through* the VPC's Route 53 Resolver. If an instance directly specifies an external public DNS, it bypasses Resolver and is not logged. That is why the baseline is to force DNS to Resolver and restrict external DNS egress. Query logs can be sent to CloudWatch/S3/Firehose and do not record only specific record types, and there is no priority competition with Flow Logs.
 
 ---

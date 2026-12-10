@@ -174,13 +174,13 @@ Week 1은 "AWS라는 우주의 좌표계"를 머리에 박는 시간이었다. R
 
 **문제 1.** 한 글로벌 게임 회사가 전 세계 사용자에게 일관된 TCP 기반 게임 서버 응답 시간을 제공하려 한다. 가장 적합한 솔루션은?
 
-A) CloudFront + Lambda@Edge
-B) Global Accelerator
-C) Route 53 Latency Routing
+A) Route 53 Latency Routing
+B) CloudFront + Lambda@Edge
+C) Global Accelerator
 D) ElastiCache Global Datastore
 
-**정답: B**
-해설: TCP/UDP면 무조건 L4 가속인 Global Accelerator. CloudFront는 HTTP L7만, Route 53은 DNS 응답만 다르게 줄 뿐 트래픽 가속 X. ElastiCache는 캐시 서비스로 무관. Global Accelerator는 BGP Anycast 2개의 정적 IP를 제공하므로 DNS TTL과 무관하게 라우팅이 변경되고, 백본망을 거치기 때문에 패킷 손실률·jitter도 줄어든다. 실측치로 보면 글로벌 사용자의 p99 latency가 30-60% 줄어드는 경우가 흔하다. 오답 분석: A) 엣지 PoP 600여 곳에 HTTP 콘텐츠를 캐시하고 Node.js 로직까지 실행하지만, L7 HTTP/HTTPS 전용이라 게임의 raw TCP 세션은 가속하지 못함 / C) 클라이언트를 지연 최소 리전 엔드포인트로 DNS 응답하지만, TTL 캐싱에 묶이고 실제 패킷은 공용 인터넷을 그대로 타 백본 가속이 없음 / D) 리전 간 1초 미만으로 Redis 데이터를 복제하는 캐시 계층일 뿐, 게임 서버 TCP 트래픽 라우팅과는 무관함
+**정답: C**
+해설: TCP/UDP면 무조건 L4 가속인 Global Accelerator. CloudFront는 HTTP L7만, Route 53은 DNS 응답만 다르게 줄 뿐 트래픽 가속 X. ElastiCache는 캐시 서비스로 무관. Global Accelerator는 BGP Anycast 2개의 정적 IP를 제공하므로 DNS TTL과 무관하게 라우팅이 변경되고, 백본망을 거치기 때문에 패킷 손실률·jitter도 줄어든다. 실측치로 보면 글로벌 사용자의 p99 latency가 30-60% 줄어드는 경우가 흔하다. 오답 분석: B) 엣지 PoP 600여 곳에 HTTP 콘텐츠를 캐시하고 Node.js 로직까지 실행하지만, L7 HTTP/HTTPS 전용이라 게임의 raw TCP 세션은 가속하지 못함 / A) 클라이언트를 지연 최소 리전 엔드포인트로 DNS 응답하지만, TTL 캐싱에 묶이고 실제 패킷은 공용 인터넷을 그대로 타 백본 가속이 없음 / D) 리전 간 1초 미만으로 Redis 데이터를 복제하는 캐시 계층일 뿐, 게임 서버 TCP 트래픽 라우팅과는 무관함
 
 ---
 
@@ -210,49 +210,49 @@ D) VPC를 us-east-1에만 생성해 두고 다른 리전에는 만들지 않는�
 
 **문제 4.** EC2가 S3에 접근하는 가장 안전한 방식은?
 
-A) Access Key를 ~/.aws/credentials에 저장
-B) IAM Role을 Instance Profile로 attach + IMDSv2
+A) IAM Role을 Instance Profile로 attach + IMDSv2
+B) Access Key를 ~/.aws/credentials에 저장
 C) root Access Key 사용
 D) S3 Public Read 허용
 
-**정답: B**
-해설: Instance Profile + IMDSv2. SDK가 임시 자격 증명을 자동 갱신, SSRF도 방어. A는 키 유출 위험, C는 절대 금기, D는 데이터 노출. Capital One 사고의 직접 원인이 IMDSv1이었음을 떠올리면 "왜 IMDSv2를 명시적으로 적어야 하는지"가 분명해진다. 더 완벽한 방어는 EC2 Launch Template에서 `HttpTokens=required` + `HttpPutResponseHopLimit=1`을 강제하고 SCP로 IMDSv1 호출을 차단하는 조합이다.
+**정답: A**
+해설: Instance Profile + IMDSv2. SDK가 임시 자격 증명을 자동 갱신, SSRF도 방어. B는 키 유출 위험, C는 절대 금기, D는 데이터 노출. Capital One 사고의 직접 원인이 IMDSv1이었음을 떠올리면 "왜 IMDSv2를 명시적으로 적어야 하는지"가 분명해진다. 더 완벽한 방어는 EC2 Launch Template에서 `HttpTokens=required` + `HttpPutResponseHopLimit=1`을 강제하고 SCP로 IMDSv1 호출을 차단하는 조합이다.
 
 ---
 
 **문제 5.** GitHub Actions가 AWS에 배포할 때 키 회전 부담을 없애려면?
 
-A) IAM User Access Key를 Secret으로 저장
-B) OIDC 페더레이션으로 Role 단명 자격 증명
-C) EC2를 띄워 SSH 키
-D) root 자격 증명
+A) OIDC 페더레이션으로 Role 단명 자격 증명
+B) IAM User Access Key를 Secret으로 저장
+C) root 자격 증명
+D) EC2를 띄워 SSH 키
 
-**정답: B**
-해설: GitHub OIDC → STS AssumeRoleWithWebIdentity → 단명 토큰. Trust Policy에서 `sub` claim으로 repo·branch 제한. GitHub Actions OIDC(2021년 10월 출시)는 Travis CI 같은 CI 침해 사례가 이어지면서 더 널리 쓰이게 됐다. 같은 패턴이 GitLab, Bitbucket, Buildkite 등에도 확장 적용되고 있어서, 이제는 CI 전반의 표준이라 봐도 무방하다. 보안 강화로는 trust policy에 `token.actions.githubusercontent.com:sub` claim을 `repo:org/repo:ref:refs/heads/main`처럼 브랜치까지 잠그는 게 정석이다. 오답 분석: A) GitHub Secrets에 장기 키를 보관해 동작은 하지만, 정기 수동 회전 부담이 남고 로그 노출 시 그대로 탈취되는 Travis CI 침해와 동일한 위험을 안음 / C) 배포마다 별도 EC2와 SSH 키를 관리해야 해 운영이 복잡해지고, 키 자체가 또 다른 장기 시크릿이 되어 회전 부담을 없애지 못함 / D) 계정 전역 무제한 권한을 CI에 노출하는 것으로, 최소 권한 원칙을 정면으로 위반하는 최악의 선택임
+**정답: A**
+해설: GitHub OIDC → STS AssumeRoleWithWebIdentity → 단명 토큰. Trust Policy에서 `sub` claim으로 repo·branch 제한. GitHub Actions OIDC(2021년 10월 출시)는 Travis CI 같은 CI 침해 사례가 이어지면서 더 널리 쓰이게 됐다. 같은 패턴이 GitLab, Bitbucket, Buildkite 등에도 확장 적용되고 있어서, 이제는 CI 전반의 표준이라 봐도 무방하다. 보안 강화로는 trust policy에 `token.actions.githubusercontent.com:sub` claim을 `repo:org/repo:ref:refs/heads/main`처럼 브랜치까지 잠그는 게 정석이다. 오답 분석: B) GitHub Secrets에 장기 키를 보관해 동작은 하지만, 정기 수동 회전 부담이 남고 로그 노출 시 그대로 탈취되는 Travis CI 침해와 동일한 위험을 안음 / D) 배포마다 별도 EC2와 SSH 키를 관리해야 해 운영이 복잡해지고, 키 자체가 또 다른 장기 시크릿이 되어 회전 부담을 없애지 못함 / C) 계정 전역 무제한 권한을 CI에 노출하는 것으로, 최소 권한 원칙을 정면으로 위반하는 최악의 선택임
 
 ---
 
 **문제 6.** 한 SaaS가 우리 AWS의 CloudWatch 로그를 수집한다. Confused Deputy 방어를 위해 필요한 것은?
 
 A) Cross-Account Role + External ID 조건
-B) IAM User에 Access Key 부여
-C) S3 Public Read
+B) S3 Public Read
+C) IAM User에 Access Key 부여
 D) VPN 연결
 
 **정답: A**
-해설: External ID는 SaaS가 고객별로 발급한 고유 값(비밀은 아님)으로, 다른 SaaS 고객이 우리 Role ARN을 알아도 빌릴 수 없게 차단. 타 계정 SaaS 위임에는 External ID가, AWS 서비스 principal 위임에는 `aws:SourceArn`/`aws:SourceAccount`가 쓰인다. 오답 분석: B) SaaS에 장기 Access Key를 넘기는 방식으로 키 유출·회전 부담이 크고, Confused Deputy(혼동된 대리인) 문제 자체를 전혀 해결하지 못함 / C) 로그 버킷을 공개로 열어 누구나 읽게 만드는 데이터 유출 설정으로, 안전한 위임 수집과는 정반대임 / D) 네트워크 계층 터널만 제공할 뿐, SaaS가 우리 계정 역할을 빌릴 때의 신원 위임·권한 경계 문제와는 무관함
+해설: External ID는 SaaS가 고객별로 발급한 고유 값(비밀은 아님)으로, 다른 SaaS 고객이 우리 Role ARN을 알아도 빌릴 수 없게 차단. 타 계정 SaaS 위임에는 External ID가, AWS 서비스 principal 위임에는 `aws:SourceArn`/`aws:SourceAccount`가 쓰인다. 오답 분석: C) SaaS에 장기 Access Key를 넘기는 방식으로 키 유출·회전 부담이 크고, Confused Deputy(혼동된 대리인) 문제 자체를 전혀 해결하지 못함 / B) 로그 버킷을 공개로 열어 누구나 읽게 만드는 데이터 유출 설정으로, 안전한 위임 수집과는 정반대임 / D) 네트워크 계층 터널만 제공할 뿐, SaaS가 우리 계정 역할을 빌릴 때의 신원 위임·권한 경계 문제와는 무관함
 
 ---
 
 **문제 7.** 한 회사가 새 AWS 계정을 매주 10개씩 발급하면서 동일한 보안 베이스라인을 적용하려 한다. 가장 적합한 방법은?
 
-A) 운영자가 새 계정마다 콘솔에서 베이스라인을 수동으로 설정
-B) Control Tower Account Factory + StackSets 자동 배포
-C) 각 계정에서 CloudFormation 템플릿을 수동으로 실행
-D) 새 계정이 생길 때마다 Terraform Apply를 수동으로 실행
+A) Control Tower Account Factory + StackSets 자동 배포
+B) 새 계정이 생길 때마다 Terraform Apply를 수동으로 실행
+C) 운영자가 새 계정마다 콘솔에서 베이스라인을 수동으로 설정
+D) 각 계정에서 CloudFormation 템플릿을 수동으로 실행
 
-**정답: B**
-해설: Control Tower가 표준 Landing Zone을 자동 생성, StackSets `SERVICE_MANAGED + auto-deployment Enabled`가 새 계정에 베이스라인을 자동 배포. 운영자 개입 없이 일관성 유지. 더 큰 조직은 Account Factory for Terraform(AFT)으로 GitOps 흐름까지 묶는다. AFT는 새 계정 요청을 PR로 받고, 머지되면 Terraform Cloud가 자동으로 계정 생성·베이스라인 적용·SSO 권한 부여까지 처리한다. 오답 분석: A) 매주 10개 계정마다 사람이 베이스라인을 손으로 적용해야 해 누락·드리프트가 불가피하고, 규모가 커질수록 운영이 무너짐 / C) 템플릿은 일관되지만 새 계정마다 사람이 직접 스택을 실행·교차 계정 역할을 설정해야 해 자동 전파가 빠짐 / D) IaC로 표준화는 되지만 새 계정 생성·등록을 별도 파이프라인으로 묶지 않으면 매번 수동 트리거가 필요해 완전 자동화에 미치지 못함
+**정답: A**
+해설: Control Tower가 표준 Landing Zone을 자동 생성, StackSets `SERVICE_MANAGED + auto-deployment Enabled`가 새 계정에 베이스라인을 자동 배포. 운영자 개입 없이 일관성 유지. 더 큰 조직은 Account Factory for Terraform(AFT)으로 GitOps 흐름까지 묶는다. AFT는 새 계정 요청을 PR로 받고, 머지되면 Terraform Cloud가 자동으로 계정 생성·베이스라인 적용·SSO 권한 부여까지 처리한다. 오답 분석: C) 매주 10개 계정마다 사람이 베이스라인을 손으로 적용해야 해 누락·드리프트가 불가피하고, 규모가 커질수록 운영이 무너짐 / D) 템플릿은 일관되지만 새 계정마다 사람이 직접 스택을 실행·교차 계정 역할을 설정해야 해 자동 전파가 빠짐 / B) IaC로 표준화는 되지만 새 계정 생성·등록을 별도 파이프라인으로 묶지 않으면 매번 수동 트리거가 필요해 완전 자동화에 미치지 못함
 
 ---
 
@@ -270,13 +270,13 @@ D) Organizations SCP만 사용해 계정·OU 단위로 제한한다
 
 **문제 9.** 한 AZ에서 냉방 장애로 EC2가 다운된다. 이미 ASG가 multi-AZ로 구성되어 있다면?
 
-A) 한 AZ 장애로 모든 서비스가 다운된다
-B) ASG가 다른 AZ에 인스턴스를 보충해 서비스 유지
-C) RDS Multi-AZ도 같이 다운되어 DB 접속 불가
-D) 운영자가 수동으로 페일오버를 수행해야 함
+A) ASG가 다른 AZ에 인스턴스를 보충해 서비스 유지
+B) RDS Multi-AZ도 같이 다운되어 DB 접속 불가
+C) 운영자가 수동으로 페일오버를 수행해야 함
+D) 한 AZ 장애로 모든 서비스가 다운된다
 
-**정답: B**
-해설: 2019년 도쿄 리전 사고 그대로의 시나리오. ASG가 health check 실패 인스턴스를 떨어뜨리고 살아있는 AZ에 새 인스턴스 추가. RDS Multi-AZ는 30-60초 안에 standby로 자동 페일오버. 단 EBS·EFS가 한 AZ에만 묶여 있으면 그 부분은 같이 죽으므로, EFS는 Multi-AZ Standard 클래스로 잡거나 S3/DynamoDB 쪽 저장으로 옮기는 게 안전하다. ALB도 cross-zone load balancing이 기본 활성화되어 다른 AZ로 트래픽이 자동 재분산된다. 오답 분석: A) multi-AZ ASG가 살아있는 AZ에 인스턴스를 보충하므로, 한 AZ 장애로 전체가 내려간다는 전제 자체가 HA 설계와 모순됨 / C) RDS Multi-AZ는 standby가 다른 AZ에 있어 30~60초 내 자동 페일오버하므로, 함께 영구 다운된다는 설명은 틀림 / D) ASG health check와 ELB가 자동으로 비정상 인스턴스를 교체·재분산하므로, 운영자의 수동 개입이 필요하지 않음
+**정답: A**
+해설: 2019년 도쿄 리전 사고 그대로의 시나리오. ASG가 health check 실패 인스턴스를 떨어뜨리고 살아있는 AZ에 새 인스턴스 추가. RDS Multi-AZ는 30-60초 안에 standby로 자동 페일오버. 단 EBS·EFS가 한 AZ에만 묶여 있으면 그 부분은 같이 죽으므로, EFS는 Multi-AZ Standard 클래스로 잡거나 S3/DynamoDB 쪽 저장으로 옮기는 게 안전하다. ALB도 cross-zone load balancing이 기본 활성화되어 다른 AZ로 트래픽이 자동 재분산된다. 오답 분석: D) multi-AZ ASG가 살아있는 AZ에 인스턴스를 보충하므로, 한 AZ 장애로 전체가 내려간다는 전제 자체가 HA 설계와 모순됨 / B) RDS Multi-AZ는 standby가 다른 AZ에 있어 30~60초 내 자동 페일오버하므로, 함께 영구 다운된다는 설명은 틀림 / C) ASG health check와 ELB가 자동으로 비정상 인스턴스를 교체·재분산하므로, 운영자의 수동 개입이 필요하지 않음
 
 ---
 
@@ -294,22 +294,22 @@ D) AZ 간 네트워크 암호화
 
 **문제 11.** 한 시스템이 트랜잭션당 1ms 미만 RPO를 요구하고 한 리전 안에서만 운영된다. RDS는?
 
-A) Single-AZ Standard
-B) Multi-AZ Synchronous Replication
-C) Cross-Region Read Replica
-D) Aurora Global Database
+A) Aurora Global Database
+B) Single-AZ Standard
+C) Multi-AZ Synchronous Replication
+D) Cross-Region Read Replica
 
-**정답: B**
-해설: 동일 리전 동기 복제로 RPO ≈ 0. AZ 간 1-2ms latency 안에서 commit ack. C는 async라 RPO 초 단위, D는 리전 간 async. RDS Multi-AZ는 standby가 read 트래픽을 받지 않는다는 점(Aurora와 다름)도 같이 알아두면 좋다 — read 분산이 필요하면 Read Replica를 별도로 띄워야 한다. Aurora는 같은 리전 내 6-way replication을 storage layer에서 자동으로 하기 때문에 별도 Multi-AZ 토글이 없다. 오답 분석: A) 단일 AZ에 인스턴스 하나뿐이라 복제 자체가 없어, AZ 장애 시 백업 복원 전까지 데이터 손실이 발생해 1ms RPO를 보장하지 못함
+**정답: C**
+해설: 동일 리전 동기 복제로 RPO ≈ 0. AZ 간 1-2ms latency 안에서 commit ack. D는 async라 RPO 초 단위, A는 리전 간 async. RDS Multi-AZ는 standby가 read 트래픽을 받지 않는다는 점(Aurora와 다름)도 같이 알아두면 좋다 — read 분산이 필요하면 Read Replica를 별도로 띄워야 한다. Aurora는 같은 리전 내 6-way replication을 storage layer에서 자동으로 하기 때문에 별도 Multi-AZ 토글이 없다. 오답 분석: B) 단일 AZ에 인스턴스 하나뿐이라 복제 자체가 없어, AZ 장애 시 백업 복원 전까지 데이터 손실이 발생해 1ms RPO를 보장하지 못함
 
 ---
 
 **문제 12.** 한 회사가 Organizations 안에서 중앙 Networking 계정의 VPC 서브넷을 다른 30개 워크로드 계정에 공유하려 한다. 가장 적합한 솔루션은?
 
-A) VPC Peering을 30번
-B) AWS RAM으로 서브넷 공유
-C) Transit Gateway만 사용
+A) Transit Gateway만 사용
+B) VPC Peering을 30번
+C) AWS RAM으로 서브넷 공유
 D) Direct Connect
 
-**정답: B**
-해설: RAM으로 서브넷 공유 → 받는 계정은 ENI/EC2를 만들 수 있지만 라우팅·NACL은 못 건드림. 네트워크 설계와 워크로드 운영의 깔끔한 분리. Peering은 점대점, TGW는 라우팅 허브로 보완재. 실제 운영에서는 RAM(서브넷 공유) + Transit Gateway(VPC 간 라우팅 허브) 조합을 같이 쓰는 경우가 가장 많다. RAM 공유 중 VPC 서브넷은 같은 Organization 안의 계정과만 공유할 수 있다(다른 리소스 유형은 Organization 밖 계정과도 공유할 수 있지만 서브넷은 해당 없음). 오답 분석: A) 중앙 VPC와 30개 계정을 각각 점대점으로 잇는 방식으로, 서브넷을 공유하는 게 아니라 별도 CIDR VPC를 연결하는 것이라 요구사항과 다르고 non-transitive 제약도 따름 / C) VPC 간 라우팅 허브일 뿐 각 계정이 독립 VPC를 그대로 운영해야 해, "중앙 VPC의 서브넷을 직접 공유"하는 요구는 충족하지 못함 / D) 온프레미스와 AWS를 잇는 전용 회선 서비스라, 계정 간 VPC 서브넷 공유 시나리오와는 전혀 무관함
+**정답: C**
+해설: RAM으로 서브넷 공유 → 받는 계정은 ENI/EC2를 만들 수 있지만 라우팅·NACL은 못 건드림. 네트워크 설계와 워크로드 운영의 깔끔한 분리. Peering은 점대점, TGW는 라우팅 허브로 보완재. 실제 운영에서는 RAM(서브넷 공유) + Transit Gateway(VPC 간 라우팅 허브) 조합을 같이 쓰는 경우가 가장 많다. RAM 공유 중 VPC 서브넷은 같은 Organization 안의 계정과만 공유할 수 있다(다른 리소스 유형은 Organization 밖 계정과도 공유할 수 있지만 서브넷은 해당 없음). 오답 분석: B) 중앙 VPC와 30개 계정을 각각 점대점으로 잇는 방식으로, 서브넷을 공유하는 게 아니라 별도 CIDR VPC를 연결하는 것이라 요구사항과 다르고 non-transitive 제약도 따름 / A) VPC 간 라우팅 허브일 뿐 각 계정이 독립 VPC를 그대로 운영해야 해, "중앙 VPC의 서브넷을 직접 공유"하는 요구는 충족하지 못함 / D) 온프레미스와 AWS를 잇는 전용 회선 서비스라, 계정 간 VPC 서브넷 공유 시나리오와는 전혀 무관함

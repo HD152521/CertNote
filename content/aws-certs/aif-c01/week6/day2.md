@@ -209,20 +209,20 @@ Bedrock 위에서 RAG 를 직접 구성할 때 자주 함께 보이는 것이 **
 
 **문제 1.** 스캔된 종이 계약서에서 텍스트와 표, 입력 양식 필드를 자동으로 추출하려고 한다. 가장 적합한 서비스는?
 
-A) Amazon Comprehend  
-B) Amazon Textract  
-C) Amazon Polly  
+A) Amazon Textract  
+B) Amazon Polly  
+C) Amazon Comprehend  
 D) Amazon Translate  
 
-**정답: B**  
+**정답: A**  
 해설: 문서(스캔·이미지)에서 텍스트·표·양식 필드를 추출하는 전용 서비스는 Textract다. Comprehend는 이미 텍스트인 자료의 의미·감정을 분석하고, Polly는 텍스트를 음성으로, Translate는 언어 번역을 하므로 추출 작업과 맞지 않는다.
 
 ---
 
 **문제 2.** ML 전문 인력 없이, 여러 회사의 파운데이션 모델을 단일 API로 호출해 생성형 AI 앱을 만들고 싶다. 가장 적합한 서비스는?
 
-A) Amazon SageMaker  
-B) Amazon Rekognition  
+A) Amazon Rekognition  
+B) Amazon SageMaker  
 C) Amazon Bedrock  
 D) Amazon Forecast  
 
@@ -234,8 +234,8 @@ D) Amazon Forecast
 **문제 3.** 데이터 과학팀이 자사 고유 데이터로 커스텀 ML 모델을 직접 학습·튜닝·배포하고 운영 후 드리프트까지 모니터링하려고 한다. 가장 적합한 것은?
 
 A) Amazon SageMaker  
-B) Amazon Q Business  
-C) Amazon Lex  
+B) Amazon Lex  
+C) Amazon Q Business  
 D) Amazon Kendra  
 
 **정답: A**  
@@ -245,12 +245,12 @@ D) Amazon Kendra
 
 **문제 4.** 고객 응대 음성봇/챗봇을 구축하려 한다. 인텐트(의도) 인식과 대화 흐름 관리에 특화된 서비스는?
 
-A) Amazon Polly  
-B) Amazon Transcribe  
-C) Amazon Lex  
-D) Amazon Personalize  
+A) Amazon Transcribe  
+B) Amazon Polly  
+C) Amazon Personalize  
+D) Amazon Lex  
 
-**정답: C**  
+**정답: D**  
 해설: Lex는 인텐트·슬롯 기반의 대화형 챗봇/음성봇을 만드는 서비스다. Polly는 텍스트를 음성으로, Transcribe는 음성을 텍스트로 변환하는 단일 기능 서비스이며, Personalize는 추천 엔진이라 대화 흐름 관리와 무관하다.
 
 ---

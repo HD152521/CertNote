@@ -150,13 +150,13 @@ Explanation: Bedrock Guardrails is a safety filter specialized for LLM input and
 
 **Question 3.** A chatbot must go beyond simple answers and autonomously orchestrate external systems, for example "call the order lookup API, look at the result, and then run the refund API." Which capability is this?
 
-A) Knowledge Bases only
-B) Bedrock Agents(Function Calling / Tool Use)
-C) Lambda + calling Claude directly
-D) Step Functions
+A) Step Functions
+B) Lambda + calling Claude directly
+C) Knowledge Bases only
+D) Bedrock Agents(Function Calling / Tool Use)
 
-**Answer: B**
-Explanation: Bedrock Agents adds tool use (Function Calling) and multi-step reasoning to an LLM, orchestrating by autonomously calling external APIs and deciding the next action based on the results. A (KB) only performs document retrieval. C (Lambda + Claude) requires you to code the orchestration logic yourself, which is more burdensome than managed Agents. D (Step Functions) is a workflow engine, not LLM-based autonomous reasoning. Trap: "autonomously performs up to external API calls" is Agents.
+**Answer: D**
+Explanation: Bedrock Agents adds tool use (Function Calling) and multi-step reasoning to an LLM, orchestrating by autonomously calling external APIs and deciding the next action based on the results. C (KB) only performs document retrieval. B (Lambda + Claude) requires you to code the orchestration logic yourself, which is more burdensome than managed Agents. A (Step Functions) is a workflow engine, not LLM-based autonomous reasoning. Trap: "autonomously performs up to external API calls" is Agents.
 
 ---
 
@@ -175,24 +175,24 @@ Explanation: Provisioned Throughput reserves a fixed throughput (model units) on
 **Question 5.** Under the security policy, Bedrock invocation traffic must be processed only inside the VPC without traversing the internet. How should you configure this?
 
 A) NAT Gateway
-B) Internet Gateway
+B) Site-to-Site VPN
 C) VPC Interface Endpoint(PrivateLink)
-D) Site-to-Site VPN
+D) Internet Gateway
 
 **Answer: C**
-Explanation: A VPC Interface Endpoint (PrivateLink) creates an ENI for the Bedrock service inside the VPC so that traffic is handled within the AWS backbone without traversing the internet or AWS public endpoints. A (NAT) and B (IGW) actually traverse the internet. D (VPN) is for on-premises-to-VPC connectivity and is unrelated to keeping calls from a VPC to a service off the internet. Trap: "calling an AWS service without traversing the internet" is an Interface Endpoint (PrivateLink).
+Explanation: A VPC Interface Endpoint (PrivateLink) creates an ENI for the Bedrock service inside the VPC so that traffic is handled within the AWS backbone without traversing the internet or AWS public endpoints. A (NAT) and D (IGW) actually traverse the internet. B (VPN) is for on-premises-to-VPC connectivity and is unrelated to keeping calls from a VPC to a service off the internet. Trap: "calling an AWS service without traversing the internet" is an Interface Endpoint (PrivateLink).
 
 ---
 
 **Question 6.** You must adjust the model's behavior itself so that it consistently answers in a specific domain tone and always outputs a fixed JSON format. The goal is learning behavior and format, not injecting knowledge. Which is the most appropriate?
 
-A) Bedrock Knowledge Bases(RAG)
+A) Provisioned Throughput
 B) Bedrock Fine-tuning / Continued Pre-training
 C) Guardrails
-D) Provisioned Throughput
+D) Bedrock Knowledge Bases(RAG)
 
 **Answer: B**
-Explanation: Fine-tuning is suited to adjusting a model's behavior, style, and output format — learning behavior such as "a specific tone" or "always JSON format" is its purpose. A (RAG) is for injecting knowledge, not for adjusting behavior. C (Guardrails) is a safety filter. D (Provisioned Throughput) reserves throughput. Trap: knowledge injection = RAG; behavior/format/tone adjustment = fine-tuning. Because this question explicitly states that the goal is "learning behavior and format," fine-tuning is the correct answer as an exception.
+Explanation: Fine-tuning is suited to adjusting a model's behavior, style, and output format — learning behavior such as "a specific tone" or "always JSON format" is its purpose. D (RAG) is for injecting knowledge, not for adjusting behavior. C (Guardrails) is a safety filter. A (Provisioned Throughput) reserves throughput. Trap: knowledge injection = RAG; behavior/format/tone adjustment = fine-tuning. Because this question explicitly states that the goal is "learning behavior and format," fine-tuning is the correct answer as an exception.
 
 ---
 

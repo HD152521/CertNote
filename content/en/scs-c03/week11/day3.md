@@ -1,8 +1,12 @@
 # Day 3 - Audit Manager and Compliance: Automated Evidence Collection, Frameworks (CIS/PCI), and Integration with Config
 
+> ⚠️ **New-customer restriction**: Starting April 30, 2026, AWS Audit Manager is in the Maintenance group of services and is no longer accessible to new customers. Existing customers can keep using it. The concepts and exam-scope study remain valid, but check this before adopting it in a new account. (Source: AWS What's New, March 2026 service availability announcement)
+
 Once governance is in place, the next question is "so how do we *prove* that we are complying with the regulations?" Auditing is, at its core, the repetitive labor of *collecting, mapping, and reporting evidence*. **AWS Audit Manager** automates this process: it automatically maps AWS activity and configuration evidence to the controls of predefined regulatory frameworks and produces audit-ready reports. On the security exam, Audit Manager appears as "the tool that automatically gathers continuous compliance evidence," and its *integration* with Config, CloudTrail, and Security Hub is the key.
 
 ## Core Concepts of Audit Manager
+
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
 
 ```
 Framework          ── a collection of controls for a regulation/standard (CIS, PCI-DSS, SOC2, HIPAA, GDPR ...)
@@ -287,12 +291,12 @@ The exam asks about this distinction relentlessly. "*Automatically collect and r
 
 **Question 1.** The audit team has been manually collecting screenshots and configurations every quarter for PCI-DSS audits. We want to automate this. What is the most appropriate service?
 
-A) Use AWS Config only  
-B) Create a PCI-DSS framework assessment in AWS Audit Manager and automatically collect and report evidence from Config, CloudTrail, and Security Hub  
-C) Use CloudTrail only  
-D) GuardDuty  
+A) Create a PCI-DSS framework assessment in AWS Audit Manager and automatically collect and report evidence from Config, CloudTrail, and Security Hub  
+B) Use CloudTrail only  
+C) GuardDuty  
+D) Use AWS Config only  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Automatically mapping and collecting evidence to the controls of a regulatory framework and producing an audit report is the core use of Audit Manager. When you create an assessment from the prebuilt PCI-DSS framework, data from Config, CloudTrail, and Security Hub accumulates as per-control evidence. Config or CloudTrail alone are only evidence sources and do not do framework mapping or reporting, and GuardDuty is threat detection and unrelated to audit reporting.
 
 ---
@@ -311,24 +315,24 @@ Explanation: The automated configuration evidence in Audit Manager comes from Co
 
 **Question 3.** How are controls such as physical data center security and completion of employee security training reflected in an Audit Manager assessment?
 
-A) Collected automatically with Config rules  
-B) Since automatic collection is not possible, upload documents as manual evidence  
+A) Since automatic collection is not possible, upload documents as manual evidence  
+B) They cannot be reflected  
 C) Collected with CloudTrail events  
-D) They cannot be reflected  
+D) Collected automatically with Config rules  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Physical security, human procedures, and policy documents that cannot be observed through AWS APIs cannot be gathered as automated evidence, so they are uploaded as manual evidence. Real audit preparation is the sum of automated evidence and manual evidence. Config and CloudTrail only cover AWS configuration and activity, so they cannot collect these items, and the claim that they cannot be reflected is wrong.
 
 ---
 
 **Question 4.** We want to aggregate organization-wide, multi-account audit evidence in one place and prevent the subjects being assessed from tampering with the evidence. What is the most appropriate design?
 
-A) Operate separate Audit Manager assessments individually in each account  
-B) Register the Audit Manager delegated administrator as the Audit account, operate the organization-wide assessment from that account, and isolate and aggregate the evidence  
+A) Register the Audit Manager delegated administrator as the Audit account, operate the organization-wide assessment from that account, and isolate and aggregate the evidence  
+B) Operate separate Audit Manager assessments individually in each account  
 C) Operate all assessments from the management account  
 D) Store evidence locally in each workload account  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Operating the organization-wide assessment from the delegated administrator (usually the Audit account) aggregates evidence in one place and separates the accounts being assessed from the account that retains evidence and runs the assessment, blocking the evidence tampering path. This is also consistent with the GuardDuty, Security Hub, and Config delegation models. Distributed per-account operation loses aggregation and integrity, concentrating in the management account enlarges the attack surface, and local storage risks being tampered with or deleted along with the account if it is compromised.
 
 ---
@@ -336,11 +340,11 @@ Explanation: Operating the organization-wide assessment from the delegated admin
 **Question 5.** In which of the following statements is the service role matching correct?
 
 A) "Evaluate whether resource configurations comply with rules" -> Audit Manager  
-B) "Automatically collect and report evidence for auditors by framework" -> Audit Manager  
-C) "Record who left API activity logs and when" -> Config  
-D) "Detect threat activity" -> Audit Manager  
+B) "Detect threat activity" -> Audit Manager  
+C) "Automatically collect and report evidence for auditors by framework" -> Audit Manager  
+D) "Record who left API activity logs and when" -> Config  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Automatically collecting evidence by regulatory framework and producing audit reports is the unique role of Audit Manager. Resource configuration evaluation belongs to Config, API activity recording to CloudTrail, and threat detection to GuardDuty, so the other matches are wrong. The exam frequently asks about the role boundaries of these four services.
 
 ---

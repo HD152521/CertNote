@@ -293,48 +293,48 @@ For both Equifax and Log4Shell, the problem was not "there was no patch" but **"
 
 **Question 1.** The security team registered EC2 instances with Amazon Inspector, but some instances are not being scanned. When using agent-based scanning, what should be checked first?
 
-A) Whether the instance's security group opens all ports  
-B) Whether the instance is in a Systems Manager managed state, with the SSM Agent running and an appropriate IAM instance profile  
-C) Whether the instance has a public IP  
-D) Whether the instance is in us-east-1  
+A) Whether the instance is in us-east-1  
+B) Whether the instance has a public IP  
+C) Whether the instance's security group opens all ports  
+D) Whether the instance is in a Systems Manager managed state, with the SSM Agent running and an appropriate IAM instance profile  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Inspector's agent-based EC2 scanning can collect the package inventory only if the instance is managed by SSM. Therefore, first check whether the SSM Agent is running, the instance profile with SSM permissions, and the SSM connection status (or substitute agentless scanning). Open security groups, public IPs, and specific Regions are not key conditions for scannability.
 
 ---
 
 **Question 2.** A container image stored in ECR had no vulnerabilities when pushed but has since become vulnerable to a newly published CVE. How can this be caught up automatically?
 
-A) Enable ECR scanning on-push only (one time)  
-B) Enable ECR continuous scanning so that existing images are automatically re-evaluated when a new CVE is published  
+A) Enable ECR continuous scanning so that existing images are automatically re-evaluated when a new CVE is published  
+B) Turn on GuardDuty Malware Protection  
 C) Manually push the image again each time  
-D) Turn on GuardDuty Malware Protection  
+D) Enable ECR scanning on-push only (one time)  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: On-push scanning evaluates only at push time, so it misses CVEs published afterward. Continuous scanning automatically re-evaluates already-pushed images when a new CVE appears, catching up with post-push vulnerabilities. Manual re-pushing is impractical, and GuardDuty Malware Protection is malware scanning, not CVE vulnerability management.
 
 ---
 
 **Question 3.** Of two vulnerabilities that both have a CVSS of 9.0, you are asked to patch only one first. Which one does Amazon Inspector rank at a higher priority?
 
-A) A vulnerability in an isolated private subnet that cannot be reached from the internet  
-B) A vulnerability exposed on a port reachable from the internet with a public exploit available  
-C) The priority of the two vulnerabilities is always the same  
-D) The more recently discovered vulnerability always takes priority  
+A) A vulnerability exposed on a port reachable from the internet with a public exploit available  
+B) The more recently discovered vulnerability always takes priority  
+C) A vulnerability in an isolated private subnet that cannot be reached from the internet  
+D) The priority of the two vulnerabilities is always the same  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The Inspector score is derived by adjusting (weighting) the CVSS base score with environmental context such as network reachability and exploitability (the exact formula is not published). Even with the same CVSS, a vulnerability that is internet-reachable and has a public exploit carries much greater real risk, so it has higher priority. An unreachable vulnerability is lower priority, and priority is not determined merely by when it was discovered.
 
 ---
 
 **Question 4.** You want to build a remediation pipeline that receives Inspector vulnerability findings and automatically applies patches to the affected EC2 instances. What is the most appropriate integration?
 
-A) Inspector finding → EventBridge → automatic patching with SSM Patch Manager  
+A) Inspector finding → Macie → automatic patching  
 B) Inspector patches the instance directly  
-C) Inspector finding → Macie → automatic patching  
+C) Inspector finding → EventBridge → automatic patching with SSM Patch Manager  
 D) Inspector → Detective → automatic patching  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: Inspector only discovers (diagnoses); remediation is done by other services. The canonical remediation automation pipeline receives the finding through EventBridge and applies patches automatically with SSM Patch Manager (or Lambda). Inspector does not patch directly, and Macie is data classification and Detective is an investigation tool, both unrelated to patch remediation.
 
 ---

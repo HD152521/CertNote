@@ -535,7 +535,7 @@ aws logs put-subscription-filter \
   --role-arn arn:aws:iam::111122223333:role/CWLtoFirehoseRole
 ```
 
-The number of active Subscription Filters per log group is limited to (by default) a maximum of 2. To send one log group's data to both Firehose (archive) and Lambda (real-time response) at the same time, you must be mindful of this limit. Also, to use a cross-account subscription, you must create a destination (a logical endpoint) in the *target* account and allow the *source* account with an access policy — the confusing part is that the gate is the destination's policy, not the log group's resource policy.
+The number of Subscription Filters per log group is limited to a maximum of 5, and this cannot be adjusted. To send one log group's data to both Firehose (archive) and Lambda (real-time response) at the same time, you must be mindful of this limit. Also, to use a cross-account subscription, you must create a destination (a logical endpoint) in the *target* account and allow the *source* account with an access policy — the confusing part is that the gate is the destination's policy, not the log group's resource policy.
 
 ## SNS Notifications: The Fork Between People and Machines
 
@@ -619,60 +619,60 @@ All three share a common trait. **No error appears at all, and the dashboard loo
 
 **Question 1.** You want to detect root account usage in CloudTrail logs and send an immediate alert. What is the correct configuration order?
 
-A) CloudTrail → S3 → Athena scheduled query → email  
-B) Send CloudTrail to CloudWatch Logs → match the root usage pattern with a Metric Filter → Alarm (threshold 1) → SNS  
+A) Apply a Metric Filter to VPC Flow Logs  
+B) CloudTrail → S3 → Athena scheduled query → email  
 C) Enabling GuardDuty handles it automatically  
-D) Apply a Metric Filter to VPC Flow Logs  
+D) Send CloudTrail to CloudWatch Logs → match the root usage pattern with a Metric Filter → Alarm (threshold 1) → SNS  
 
-**Answer: B**  
-Explanation: The standard path for detecting root usage is to send CloudTrail logs to CloudWatch Logs, count calls by the root principal with a JSON-pattern Metric Filter, and connect an Alarm that fires at a threshold of 1 or more to SNS. S3 + Athena is after-the-fact batch analysis and so is not "immediate," GuardDuty does not treat root usage itself as a core detection, and VPC Flow Logs contain no API call information.
+**Answer: D**  
+Explanation: The standard path for detecting root usage is to send CloudTrail logs to CloudWatch Logs, count calls by the root principal with a JSON-pattern Metric Filter, and connect an Alarm that fires at a threshold of 1 or more to SNS. S3 + Athena is after-the-fact batch analysis and so is not "immediate," GuardDuty does have a `Policy:IAMUser/RootCredentialUsage` finding, but it is only a Low-severity finding and you still have to build the notification path (EventBridge, SNS) yourself, so enabling it is not "handled automatically", and VPC Flow Logs contain no API call information.
 
 ---
 
 **Question 2.** You created an alarm to alert when there are 5 or more failed console logins in 5 minutes, but it has never fired. When checking the metric filter and alarm, what is the most likely cause?
 
-A) The alarm Statistic is set to Average, so the count sum never exceeds the threshold  
+A) The log group retention period is too long  
 B) The SNS topic is encrypted  
-C) The log group retention period is too long  
+C) The alarm Statistic is set to Average, so the count sum never exceeds the threshold  
 D) The CloudFront scope is wrong  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: For count-based security detection, the sum of occurrences over the specified period matters, so you must use the `Sum` statistic. If evaluated with `Average`, the 5-minute average never reaches the threshold of 5, so it never fires. SNS encryption and the retention period are unrelated to whether it fires, and CloudFront scope is a WAF concept unrelated to this context.
 
 ---
 
 **Question 3.** You want to detect a NetworkOut spike (suspected data exfiltration) in an application whose traffic varies greatly by time of day and day of week, without a static threshold. What is most appropriate?
 
-A) Set a fixed threshold alarm conservatively low  
-B) Use CloudWatch Anomaly Detection to detect values outside the learned band  
-C) Send all logs to Lambda with a Subscription Filter  
+A) Use CloudWatch Anomaly Detection to detect values outside the learned band  
+B) Send all logs to Lambda with a Subscription Filter  
+C) Set a fixed threshold alarm conservatively low  
 D) Set the log group retention period to indefinite  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Anomaly Detection suits metrics whose pattern varies over time, making a static threshold hard to set. An ML model builds an expected band from past patterns and fires when values leave it. Setting a low fixed threshold causes a flood of false positives at normal peaks, a Subscription Filter is streaming delivery rather than detection, and the retention period is unrelated to detection.
 
 ---
 
 **Question 4.** You want to aggregate logs from multiple member accounts to a central logging account in real time. What are the key components?
 
-A) Set up only S3 bucket replication in each account  
-B) Connect each log group's Subscription Filter to a Kinesis Data Firehose destination in the central account, and allow the source accounts with the destination access policy  
+A) Connect each log group's Subscription Filter to a Kinesis Data Firehose destination in the central account, and allow the source accounts with the destination access policy  
+B) Share CloudWatch Alarms cross-account  
 C) Creating a Metric Filter in each account automatically aggregates centrally  
-D) Share CloudWatch Alarms cross-account  
+D) Set up only S3 bucket replication in each account  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Real-time log aggregation centers on the Subscription Filter, and for cross-account use you must create a destination (Kinesis/Firehose) in the *target* account and allow the source accounts with its access policy. S3 replication is not real-time event streaming, a Metric Filter is only a numeric conversion within the same account and does not aggregate cross-account, and sharing alarms does not gather the original logs.
 
 ---
 
 **Question 5.** After you configured KMS CMK encryption on a log group, logs are no longer ingested. What should you check first?
 
-A) Whether the IAM user has CloudWatch read permission  
-B) Whether the KMS key policy grants key usage permission to the `logs.<region>.amazonaws.com` service principal  
-C) The log group retention setting  
-D) The SNS topic subscription status  
+A) The log group retention setting  
+B) The SNS topic subscription status  
+C) Whether the IAM user has CloudWatch read permission  
+D) Whether the KMS key policy grants key usage permission to the `logs.<region>.amazonaws.com` service principal  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: For CloudWatch Logs to encrypt with KMS, the *key policy* must explicitly grant the CloudWatch Logs service principal Encrypt/Decrypt/GenerateDataKey permissions. KMS requires passing both gates, IAM permissions and the key policy, and ingestion fails if the service principal lacks permission. IAM read permission, the retention period, and SNS subscriptions are unrelated to the cause of ingestion failure.
 
 ---

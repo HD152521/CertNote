@@ -53,7 +53,7 @@ This score becomes the auto-response trigger. "Severity 7+ triggers auto-isolati
 
 ## Auto-Isolation Response Pattern — Automation Chain from Detection to Isolation
 
-![](/diagrams/en/dop-c02-w14-guardduty-auto-isolation.svg)
+![Six-step automatic isolation of a GuardDuty finding](/diagrams/en/dop-c02-w14-guardduty-auto-isolation.svg)
 
 Detection alone isn't enough. DOP's essence is "act on detected threats without humans." The standard pattern is a GuardDuty → EventBridge → SSM Automation Runbook chain.
 
@@ -145,111 +145,111 @@ Next time we explore how those accumulated Findings are **unified, normalized, a
 
 A) GuardDuty automatically deploys a lightweight agent to each EC2 instance
 
-B) GuardDuty directly receives and analyzes replicated streams of the data-plane logs that AWS already collects (CloudTrail, VPC Flow, Route 53 DNS), so no separate collection infrastructure or agent is needed
+B) GuardDuty intercepts network packets directly
 
-C) GuardDuty intercepts network packets directly
+C) Users manually upload all the logs
 
-D) Users manually upload all the logs
+D) GuardDuty directly receives and analyzes replicated streams of the data-plane logs that AWS already collects (CloudTrail, VPC Flow, Route 53 DNS), so no separate collection infrastructure or agent is needed
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The reality behind GuardDuty's "single on button" is not deploying new data-collection infrastructure but internally receiving and analyzing replicated streams of the data-plane logs AWS already records — CloudTrail (API calls), VPC Flow Logs (network flows), and Route 53 Resolver (DNS queries). That is why GuardDuty sees the flows even if the user has not separately enabled and stored VPC Flow Logs. As exceptions, EKS/ECS Runtime Monitoring and EBS Malware Protection additionally use a lightweight agent or snapshot scanning. Automatic agent deployment (A) or manual uploads (D) are not GuardDuty's model.
+Explanation: The reality behind GuardDuty's "single on button" is not deploying new data-collection infrastructure but internally receiving and analyzing replicated streams of the data-plane logs AWS already records — CloudTrail (API calls), VPC Flow Logs (network flows), and Route 53 Resolver (DNS queries). That is why GuardDuty sees the flows even if the user has not separately enabled and stored VPC Flow Logs. As exceptions, EKS/ECS Runtime Monitoring and EBS Malware Protection additionally use a lightweight agent or snapshot scanning. Automatic agent deployment (A) or manual uploads (C) are not GuardDuty's model.
 
 ---
 
 **Question 2.** What is the statistical phenomenon in which, in an environment where breaches are extremely rare (for example, 1 per million events), most alarms become false positives even if the detector is 99% accurate? What mechanisms does GuardDuty use to address it?
 
-A) The CAP theorem — addressed with Severity scores
+A) The pigeonhole principle — addressed with Region distribution
 
-B) The base rate fallacy — addressed by reducing alarm fatigue with Severity scores, Suppression Rules, and Trusted IP Lists
+B) Moore's law — addressed with faster hardware
 
-C) Moore's law — addressed with faster hardware
+C) The CAP theorem — addressed with Severity scores
 
-D) The pigeonhole principle — addressed with Region distribution
+D) The base rate fallacy — addressed by reducing alarm fatigue with Severity scores, Suppression Rules, and Trusted IP Lists
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The base rate fallacy is a consequence of Bayesian inference: when the prior probability (base rate) of an event is extremely low, most positive determinations become false positives even if the detector's accuracy is high. It is the fundamental challenge of intrusion detection and has remained a core problem since Denning's statistical IDS model. GuardDuty prioritizes with the Severity score (threat severity × detection confidence) and filters known normal patterns with Suppression Rules and Trusted IP Lists to reduce alarm fatigue for operations teams. The key is "detection is easy; detecting without alarm fatigue is hard." CAP (A), Moore (C), and the pigeonhole principle (D) are unrelated.
+Explanation: The base rate fallacy is a consequence of Bayesian inference: when the prior probability (base rate) of an event is extremely low, most positive determinations become false positives even if the detector's accuracy is high. It is the fundamental challenge of intrusion detection and has remained a core problem since Denning's statistical IDS model. GuardDuty prioritizes with the Severity score (threat severity × detection confidence) and filters known normal patterns with Suppression Rules and Trusted IP Lists to reduce alarm fatigue for operations teams. The key is "detection is easy; detecting without alarm fatigue is hard." CAP (C), Moore (B), and the pigeonhole principle (A) are unrelated.
 
 ---
 
 **Question 3.** What is the MOST accurate reason that GuardDuty Severity scores differ from case to case even for the same attack type?
 
-A) Severity is assigned randomly
+A) Severity is determined by the age of the account
 
 B) Severity reflects not only the threat's seriousness but also the detection confidence, so confidence-raising factors such as "additional activity observed after success" raise the score
 
-C) Severity is proportional to the instance type
+C) Severity is assigned randomly
 
-D) Severity is determined by the age of the account
+D) Severity is proportional to the instance type
 
 **Answer: B**
 
-Explanation: GuardDuty Severity is not a simple "attack risk" but reflects threat seriousness × confidence together. Even for the same `SSHBruteForce`, if "additional activity after success (privilege escalation, data access) is observed," confidence in the compromise rises and the score jumps. Conversely, something that "looks like a huge attack but with low confidence" stays at a medium score. In DOP, the answer to "why is this Finding's severity lower than expected" is often "because the detection confidence is still low." Random (A), instance type (C), and account age (D) have no basis.
+Explanation: GuardDuty Severity is not a simple "attack risk" but reflects threat seriousness × confidence together. Even for the same `SSHBruteForce`, if "additional activity after success (privilege escalation, data access) is observed," confidence in the compromise rises and the score jumps. Conversely, something that "looks like a huge attack but with low confidence" stays at a medium score. In DOP, the answer to "why is this Finding's severity lower than expected" is often "because the detection confidence is still low." Random (C), instance type (D), and account age (A) have no basis.
 
 ---
 
 **Question 4.** When a GuardDuty Critical Finding (`Backdoor:EC2/C&CActivity.B!DNS`) is found, an SSM Automation Runbook responds automatically. Which is the most correct order of steps?
 
-A) Terminate the instance immediately → snapshot → notify
+A) EBS snapshot (forensic preservation) → swap in an isolation SG (network isolation, not termination) → neutralize the IAM role → tag → notify
 
-B) EBS snapshot (forensic preservation) → swap in an isolation SG (network isolation, not termination) → neutralize the IAM role → tag → notify
+B) Terminate the instance immediately → snapshot → notify
 
 C) Notify → wait for operator approval → manually terminate
 
 D) Delete the IAM role → reboot the instance → snapshot
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The order of the automatic isolation steps matters. To preserve forensic evidence, the EBS snapshot must be taken first — once the instance is terminated or contaminated, the memory and disk state disappear and investigation becomes impossible. "Isolation" is not terminating the instance but cutting only the network with an isolation SG (blocking all outbound and allowing only inbound from a forensic jump box), which blocks C2 communication while keeping investigator access. Immediate termination (A) or reboot (D) destroys evidence, and waiting for manual approval (C) contradicts the automation goal of "immediate response without humans."
+Explanation: The order of the automatic isolation steps matters. To preserve forensic evidence, the EBS snapshot must be taken first — once the instance is terminated or contaminated, the memory and disk state disappear and investigation becomes impossible. "Isolation" is not terminating the instance but cutting only the network with an isolation SG (blocking all outbound and allowing only inbound from a forensic jump box), which blocks C2 communication while keeping investigator access. Immediate termination (B) or reboot (D) destroys evidence, and waiting for manual approval (C) contradicts the automation goal of "immediate response without humans."
 
 ---
 
 **Question 5.** In an organization with hundreds of accounts, how can you make GuardDuty automatically enabled not only for existing accounts but also for every new account created in the future, with Findings aggregated centrally?
 
-A) Each account administrator manually turns on GuardDuty in the console
+A) Designate the Audit account as the GuardDuty Delegated Administrator and set auto-enable to ALL/NEW
 
-B) Operate all detection directly from the management account
+B) Run a script that scans for new accounts daily with Lambda and turns on GuardDuty
 
-C) Designate the Audit account as the GuardDuty Delegated Administrator and set auto-enable to ALL/NEW
+C) Each account administrator manually turns on GuardDuty in the console
 
-D) Run a script that scans for new accounts daily with Lambda and turns on GuardDuty
+D) Operate all detection directly from the management account
 
-**Answer: C**
+**Answer: A**
 
-Explanation: GuardDuty integrates with Organizations, and designating the Audit account as the delegated administrator gives central control of the whole organization. Setting auto-enable to ALL (existing) and NEW (new) automatically turns on GuardDuty for newly created accounts as well, eliminating at the source the accident of people forgetting to turn it on for each new account. The delegated administrator pattern applies the principles of separation of concerns and blast-radius reduction by separating security operations into the Audit account instead of concentrating privileges in the management account. Manual operation (A), direct operation from the management account (B), and custom scripts (D) are all anti-patterns with the risk of omissions and operational burden.
+Explanation: GuardDuty integrates with Organizations, and designating the Audit account as the delegated administrator gives central control of the whole organization. Setting auto-enable to ALL (existing) and NEW (new) automatically turns on GuardDuty for newly created accounts as well, eliminating at the source the accident of people forgetting to turn it on for each new account. The delegated administrator pattern applies the principles of separation of concerns and blast-radius reduction by separating security operations into the Audit account instead of concentrating privileges in the management account. Manual operation (C), direct operation from the management account (D), and custom scripts (B) are all anti-patterns with the risk of omissions and operational burden.
 
 ---
 
 **Question 6.** You want to reduce false positives, but still keep records for post-incident investigation in case that IP/pattern is later actually compromised. What is the correct choice?
 
-A) Add it to the Trusted IP List to prevent Finding generation altogether
+A) Turn off GuardDuty
 
-B) Create a Suppression Rule so that Findings are still generated and retained but hidden only from the console/notifications
+B) Add it to the Trusted IP List to prevent Finding generation altogether
 
-C) Turn off GuardDuty
+C) Create a Suppression Rule so that Findings are still generated and retained but hidden only from the console/notifications
 
 D) Disable the entire Region
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A Trusted IP List prevents Finding generation for that IP altogether, so if the IP is compromised later it becomes a blind spot where GuardDuty is silent. A Suppression Rule, by contrast, still generates and retains the Finding and hides it only from the console/notifications, so the data remains for post-incident investigation. For the requirement "reduce false positives but preserve records for auditing," a Suppression Rule is right. Turning off GuardDuty (C) or disabling the Region (D) creates detection gaps.
+Explanation: A Trusted IP List prevents Finding generation for that IP altogether, so if the IP is compromised later it becomes a blind spot where GuardDuty is silent. A Suppression Rule, by contrast, still generates and retains the Finding and hides it only from the console/notifications, so the data remains for post-incident investigation. For the requirement "reduce false positives but preserve records for auditing," a Suppression Rule is right. Turning off GuardDuty (A) or disabling the Region (D) creates detection gaps.
 
 ---
 
 **Question 7.** What is the key benefit of the design in which GuardDuty Findings are automatically converted to ASFF (AWS Security Finding Format) and sent to Security Hub?
 
-A) The storage cost of Findings disappears
+A) GuardDuty detects faster
 
-B) The outputs of different detection sources (GuardDuty, Inspector, Macie) are normalized into the same standard schema, so downstream pipelines (deduplication, prioritization, auto-remediation) do not have to be rebuilt for each source
+B) The storage cost of Findings disappears
 
 C) Findings are remediated automatically
 
-D) GuardDuty detects faster
+D) The outputs of different detection sources (GuardDuty, Inspector, Macie) are normalized into the same standard schema, so downstream pipelines (deduplication, prioritization, auto-remediation) do not have to be rebuilt for each source
 
-**Answer: B**
+**Answer: D**
 
-Explanation: ASFF is the answer to the normalization problem of security data, unifying the differing output formats of multiple detectors into one standard schema. This is an implementation of the standard-interface (adapter pattern) idea, letting Security Hub perform deduplication and prioritization and removing the need to rewrite downstream components such as EventBridge filters and auto-remediation Lambda functions for each source — a prerequisite for integrated security automation. It is not directly related to storage cost (A), auto-remediation (C), or detection speed (D).
+Explanation: ASFF is the answer to the normalization problem of security data, unifying the differing output formats of multiple detectors into one standard schema. This is an implementation of the standard-interface (adapter pattern) idea, letting Security Hub perform deduplication and prioritization and removing the need to rewrite downstream components such as EventBridge filters and auto-remediation Lambda functions for each source — a prerequisite for integrated security automation. It is not directly related to storage cost (B), auto-remediation (C), or detection speed (A).
 
 ---
 

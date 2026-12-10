@@ -240,22 +240,22 @@ Route 53 Traffic Flow는 여러 라우팅 정책을 트리 구조로 조합하�
 
 A) Latency-Based Routing
 B) Failover
-C) Weighted (95:5)
-D) Geolocation
+C) Geolocation
+D) Weighted (95:5)
 
-**정답: C**
+**정답: D**
 해설: 비율 기반 트래픽 분배 = Weighted. 구버전 weight=95, 신버전 weight=5로 설정한다. LBR은 성능 기준, Failover는 Primary/Secondary, Geolocation은 지역 기준으로 이 시나리오와 맞지 않는다.
 
 ---
 
 **문제 2.** GDPR 규제로 EU 사용자 데이터는 eu-west-1에만 저장해야 한다. 한국 사용자는 ap-northeast-2에만 저장해야 한다. 어떤 라우팅 정책이 이 요구를 가장 정확히 충족하는가?
 
-A) Latency-Based Routing
-B) Geolocation
-C) Geoproximity
-D) Multi-Value
+A) Geolocation
+B) Latency-Based Routing
+C) Multi-Value
+D) Geoproximity
 
-**정답: B**
+**정답: A**
 해설: Geolocation은 사용자 국가/대륙을 기준으로 라우팅해 데이터 주권을 보장한다. LBR은 성능 기준이라 EU 사용자가 순간 us-east-1이 빠르면 거기로 보낼 수 있어 데이터 주권 위반 위험. Geoproximity는 Traffic Flow 필요 + bias 조정이지 국가 경계가 아님.
 
 ---
@@ -274,24 +274,24 @@ D) AAAA 레코드 (IPv6)
 
 **문제 4.** 온프레미스 Active Directory DNS 서버가 `corp.example.com` 도메인을 관리한다. AWS VPC 내 EC2가 온프레미스 도메인(예: `db.corp.example.com`)을 해석해야 한다. 어떤 구성이 필요한가?
 
-A) Route 53 Inbound Endpoint
-B) Route 53 Outbound Endpoint + Resolver Rule
-C) Public Hosted Zone 생성
-D) VPN + Route 53 Failover
+A) VPN + Route 53 Failover
+B) Public Hosted Zone 생성
+C) Route 53 Inbound Endpoint
+D) Route 53 Outbound Endpoint + Resolver Rule
 
-**정답: B**
+**정답: D**
 해설: AWS → 온프레미스 방향 DNS 해석 = Outbound Endpoint. Resolver Rule에 `corp.example.com → 온프레미스 DNS IP`를 설정하면 VPC 내 EC2의 해당 도메인 쿼리가 온프레미스 DNS로 포워딩된다. Inbound Endpoint는 반대(온프레→AWS) 방향.
 
 ---
 
 **문제 5.** 다수 Health Check(DB Check, App Check, CDN Check 각각)를 조합해, 셋 중 하나라도 실패하면 전체 페일오버가 발동하도록 설정하려 한다. 어떤 Health Check 유형을 쓰는가?
 
-A) Endpoint Health Check (각각)
-B) Calculated Health Check (AND 조건)
+A) Calculated Health Check (AND 조건)
+B) ARC Routing Control
 C) CloudWatch Alarm Health Check
-D) ARC Routing Control
+D) Endpoint Health Check (각각)
 
-**정답: B**
+**정답: A**
 해설: 여러 Health Check를 AND/OR 논리로 조합하는 것 = Calculated Health Check. 셋 모두 Healthy여야 Healthy(AND), 하나라도 실패하면 Unhealthy가 되어 페일오버 발동. Endpoint는 단일 엔드포인트만 확인.
 
 ---
@@ -300,10 +300,10 @@ D) ARC Routing Control
 
 A) Simple (모든 IP 반환)
 B) Weighted (각 IP 동일 weight)
-C) Multi-Value Answer
-D) Failover
+C) Failover
+D) Multi-Value Answer
 
-**정답: C**
+**정답: D**
 해설: Multi-Value Answer는 최대 8개 IP를 반환하고 각 IP에 Health Check를 연결해 Unhealthy IP를 자동 제외한다. Simple은 Unhealthy IP도 반환. Weighted는 Health Check 연결 가능하지만 최대 8개 멀티값 반환이 Multi-Value의 고유 기능이다.
 
 ---

@@ -376,11 +376,11 @@ Finally, the single most expensive lesson in practice. Every control this week i
 **Question 1.** While investigating an S3 data exfiltration breach, you cannot find in CloudTrail which credentials downloaded the sensitive objects. What was missing in advance?
 
 A) Log file integrity validation  
-B) An S3 object-level data event selector on the trail  
+B) Resolver query logging  
 C) Config recorder  
-D) Resolver query logging  
+D) An S3 object-level data event selector on the trail  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: S3 `GetObject` is a data event that is not recorded by default, so an S3 data event selector (or advanced event selector) must have been turned on for the trail in advance to trace who downloaded. Integrity validation is for tamper proof, Config is configuration state, and Resolver logs are DNS, so none of them helps trace who accessed objects. Data events are not recorded retroactively, so enabling them in advance is the key.
 
 ---
@@ -411,24 +411,24 @@ Explanation: Config shows *when* the rule was added (the point of state change) 
 
 **Question 4.** In a 300-account organization, you want to build an audit log foundation yourself that "member administrators cannot turn off, even root cannot delete within the retention period, and only the security team can read." What is the correct combination of components?
 
-A) Individual trails in each account + sharing a single KMS key  
-B) Organization trail (multi-Region) → S3 in a separate logging account (Object Lock Compliance + SSE-KMS with separated key policy + SourceOrgID bucket policy) + integrity validation  
-C) Event history 90 days + versioning  
-D) CloudWatch Logs only + Governance mode Object Lock  
+A) CloudWatch Logs only + Governance mode Object Lock  
+B) Event history 90 days + versioning  
+C) Individual trails in each account + sharing a single KMS key  
+D) Organization trail (multi-Region) → S3 in a separate logging account (Object Lock Compliance + SSE-KMS with separated key policy + SourceOrgID bucket policy) + integrity validation  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An organization trail cannot be turned off by member administrators, a separate logging account isolates the logs from operational compromise, Object Lock Compliance makes deletion impossible even for root within the retention period, separating the SSE-KMS key policy limits the decrypting principals to the security team, a SourceOrgID bucket policy prevents confused deputy, and integrity validation proves tampering. Individual trails lack consistency and enforceability, Event history covers 90 days and cannot be exported, and Governance mode can be bypassed by privileged users, so it fails the "not even root" requirement.
 
 ---
 
 **Question 5.** In a breach investigation, you want to build a complete picture of "the infected EC2 instance communicated with an external C2 server, and through which domain it connected." *Correlation analysis* of which logs is needed?
 
-A) CloudTrail management events alone are sufficient  
-B) Correlate VPC Flow Logs (egress volume, destination IP, pkt-srcaddr) with Route 53 Resolver query logs (looked-up domains) by time  
+A) Correlate VPC Flow Logs (egress volume, destination IP, pkt-srcaddr) with Route 53 Resolver query logs (looked-up domains) by time  
+B) CloudTrail management events alone are sufficient  
 C) Only the Config configuration timeline  
 D) Only S3 data events  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Flow Logs show which instance egressed how much to which IP (pkt-srcaddr identifies the original source behind NAT), and Resolver query logs show which domain that instance looked up to obtain that IP. Correlating the two by time adds domain context to communication that is ambiguous from IPs alone, completing the full picture of the C2 communication. CloudTrail, Config, and S3 events cannot directly reveal communication paths at the network or DNS level.
 
 ---

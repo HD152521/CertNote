@@ -171,12 +171,12 @@ fsck -f /dev/sdb1      # 깨끗해 보여도 강제 검사
 
 **문제 1.** RAID 5를 구성하기 위한 최소 디스크 수와 허용 가능한 동시 고장 디스크 수로 옳은 것은?
 
-A) 최소 2장, 1장 고장 허용
-B) 최소 3장, 1장 고장 허용
-C) 최소 3장, 2장 고장 허용
-D) 최소 4장, 2장 고장 허용
+A) 최소 4장, 2장 고장 허용
+B) 최소 3장, 2장 고장 허용
+C) 최소 2장, 1장 고장 허용
+D) 최소 3장, 1장 고장 허용
 
-**정답: B**
+**정답: D**
 
 해설: RAID 5는 분산 패리티를 위해 최소 3장이 필요하며, 패리티 덕분에 1장 고장까지 복구할 수 있다. 2장 동시 고장을 허용하는 것은 RAID 6(최소 4장)이다.
 
@@ -184,8 +184,8 @@ D) 최소 4장, 2장 고장 허용
 
 **문제 2.** RAID 레벨에 대한 설명으로 옳지 않은 것은?
 
-A) RAID 0은 스트라이핑으로 속도가 빠르지만 내결함성이 없다
-B) RAID 1은 미러링 방식이며 패리티를 사용하지 않는다
+A) RAID 1은 미러링 방식이며 패리티를 사용하지 않는다
+B) RAID 0은 스트라이핑으로 속도가 빠르지만 내결함성이 없다
 C) RAID 6은 이중 패리티로 2장의 동시 고장을 허용한다
 D) RAID 1은 패리티를 분산 저장해 용량 효율이 높다
 
@@ -197,12 +197,12 @@ D) RAID 1은 패리티를 분산 저장해 용량 효율이 높다
 
 **문제 3.** 소프트웨어 RAID 배열의 현재 상태와 동기화 진행률을 확인할 수 있는 것은?
 
-A) `/proc/mdstat`
-B) `/etc/fstab`
-C) `/proc/swaps`
-D) `/etc/mdadm.lock`
+A) `/etc/fstab`
+B) `/proc/swaps`
+C) `/etc/mdadm.lock`
+D) `/proc/mdstat`
 
-**정답: A**
+**정답: D**
 
 해설: `/proc/mdstat`는 모든 md 배열의 상태, 구성 디스크, 재구축/동기화 진행률을 보여준다. `mdadm --detail /dev/md0`로 더 상세히 볼 수 있다.
 
@@ -223,12 +223,12 @@ D) 둘 다 동일하게 즉시 차단하며 이름만 다르다
 
 **문제 5.** `df`와 `du` 명령의 차이로 가장 정확한 것은?
 
-A) df는 디렉터리별 실제 사용량을, du는 파일시스템 전체 용량을 보여준다
-B) df는 파일시스템 단위 전체/여유 용량을, du는 특정 경로가 차지하는 용량을 보여준다
-C) df와 du는 완전히 동일한 정보를 다른 형식으로 보여준다
-D) df는 inode만, du는 블록만 본다
+A) df와 du는 완전히 동일한 정보를 다른 형식으로 보여준다
+B) df는 inode만, du는 블록만 본다
+C) df는 디렉터리별 실제 사용량을, du는 파일시스템 전체 용량을 보여준다
+D) df는 파일시스템 단위 전체/여유 용량을, du는 특정 경로가 차지하는 용량을 보여준다
 
-**정답: B**
+**정답: D**
 
 해설: df는 마운트된 파일시스템 단위로 전체·사용·여유 용량을 빠르게 보고하고, du는 디렉터리를 순회해 특정 경로가 실제 차지하는 용량을 계산한다.
 
@@ -236,12 +236,12 @@ D) df는 inode만, du는 블록만 본다
 
 **문제 6.** 디스크 쿼터를 적용하기 위한 올바른 절차 순서는?
 
-A) quotaon → fstab 옵션 추가 → quotacheck → edquota
-B) fstab에 usrquota 옵션 추가 → 재마운트 → quotacheck → quotaon → edquota
+A) fstab에 usrquota 옵션 추가 → 재마운트 → quotacheck → quotaon → edquota
+B) quotacheck → quotaon → edquota → fstab 옵션 추가
 C) edquota → quotacheck → quotaon → fstab 옵션 추가
-D) quotacheck → quotaon → edquota → fstab 옵션 추가
+D) quotaon → fstab 옵션 추가 → quotacheck → edquota
 
-**정답: B**
+**정답: A**
 
 해설: 먼저 fstab(또는 mount)에 `usrquota`/`grpquota` 옵션을 주고 재마운트한 뒤, `quotacheck`로 쿼터 DB를 만들고 `quotaon`으로 활성화한 다음 `edquota`로 한계를 편집한다.
 
@@ -249,12 +249,12 @@ D) quotacheck → quotaon → edquota → fstab 옵션 추가
 
 **문제 7.** ext4 파일시스템 `/dev/sdb1`을 fsck로 검사할 때 반드시 지켜야 할 사항으로 옳은 것은?
 
-A) 마운트된 상태에서 검사해야 정확하다
-B) 반드시 언마운트(또는 읽기전용) 상태에서 검사해야 한다
-C) 검사 전에 반드시 mkfs로 재포맷해야 한다
-D) fsck는 xfs에서만 동작한다
+A) 반드시 언마운트(또는 읽기전용) 상태에서 검사해야 한다
+B) 검사 전에 반드시 mkfs로 재포맷해야 한다
+C) fsck는 xfs에서만 동작한다
+D) 마운트된 상태에서 검사해야 정확하다
 
-**정답: B**
+**정답: A**
 
 해설: 마운트된 파일시스템을 fsck로 검사하면 검사 중 내용이 변해 손상될 수 있으므로 반드시 언마운트 상태에서 해야 한다. 참고로 xfs의 fsck.xfs는 아무것도 하지 않으며 복구는 `xfs_repair`를 쓴다.
 

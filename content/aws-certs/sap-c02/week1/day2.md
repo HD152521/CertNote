@@ -259,12 +259,12 @@ STS는 임시 자격증명의 발급기이고, AssumeRole의 다섯 변형(Assum
 **문제 1.** 한 회사가 Organizations에 50개 계정을 운영한다. 한 개발자 계정에서 IAM User Alice가 `s3:GetObject` 권한을 가진 정책을 부여받았지만 객체를 가져올 수 없다. CloudTrail에는 `AccessDenied`로 기록된다. 가장 가능성 높은 원인은?
 
 A) Identity Policy가 잘못됨
-B) Organizations의 SCP가 Alice에게 `s3:GetObject`를 직접 부여(grant)하지 않음
-C) S3 버킷이 다른 계정에 있고 버킷 정책이 명시적으로 허용하지 않음
-D) IAM User에 MFA가 비활성
+B) S3 버킷이 다른 계정에 있고 버킷 정책이 명시적으로 허용하지 않음
+C) IAM User에 MFA가 비활성
+D) Organizations의 SCP가 Alice에게 `s3:GetObject`를 직접 부여(grant)하지 않음
 
-**정답: C**
-해설: Identity Policy는 Allow되어 있으므로 A는 제외. MFA(D)는 Condition으로 명시되지 않는 한 무관. B는 SCP의 역할을 잘못 이해한 것이다 — SCP는 권한을 부여하지 않고 상한만 정하는 필터다(다만 SCP가 Deny하거나 해당 액션을 허용 범위에서 빼면 거부 원인이 될 수는 있다). **Cross-account 접근의 경우 Identity Policy + Resource Policy 양쪽 Allow가 필수**이므로 C가 가장 유력. 추가로 KMS 암호화 버킷이면 KMS Key Policy도 필요. 진단: CloudTrail의 `errorMessage`에 "explicit deny in a resource policy" 또는 "deny in a service control policy"가 명시되므로 그것으로 식별.
+**정답: B**
+해설: Identity Policy는 Allow되어 있으므로 A는 제외. MFA(C)는 Condition으로 명시되지 않는 한 무관. D는 SCP의 역할을 잘못 이해한 것이다 — SCP는 권한을 부여하지 않고 상한만 정하는 필터다(다만 SCP가 Deny하거나 해당 액션을 허용 범위에서 빼면 거부 원인이 될 수는 있다). **Cross-account 접근의 경우 Identity Policy + Resource Policy 양쪽 Allow가 필수**이므로 B가 가장 유력. 추가로 KMS 암호화 버킷이면 KMS Key Policy도 필요. 진단: CloudTrail의 `errorMessage`에 "explicit deny in a resource policy" 또는 "deny in a service control policy"가 명시되므로 그것으로 식별.
 
 ---
 
@@ -294,13 +294,13 @@ D) 매 Role 생성 시 보안팀 승인 워크플로우
 
 **문제 4.** 한 회사가 GitHub Actions에서 AWS Lambda에 배포한다. 보안팀이 "long-lived AWS Access Key를 GitHub Secrets에 저장하지 말라"고 요구한다. 어떻게 해야 하는가?
 
-A) IAM User를 만들고 Access Key를 90일마다 회전
-B) AWS OIDC Identity Provider를 구성하고 GitHub Actions가 AssumeRoleWithWebIdentity 호출
-C) Lambda를 콘솔에서 수동 배포
-D) S3 버킷에 ZIP을 올리고 Lambda가 트리거
+A) S3 버킷에 ZIP을 올리고 Lambda가 트리거
+B) Lambda를 콘솔에서 수동 배포
+C) AWS OIDC Identity Provider를 구성하고 GitHub Actions가 AssumeRoleWithWebIdentity 호출
+D) IAM User를 만들고 Access Key를 90일마다 회전
 
-**정답: B**
-해설: B는 GitHub Actions가 매번 OIDC id_token을 받아 STS에서 임시 자격증명을 발급받는 표준 패턴. AWS는 OIDC Provider만 한 번 등록하면 됨. A는 키 회전 부담 + 누설 위험 여전. 트레이드오프: OIDC trust 설정 시 GitHub repo·branch를 Condition으로 제한해야 함(다른 organization이 같은 repo 이름으로 위장 가능).
+**정답: C**
+해설: C는 GitHub Actions가 매번 OIDC id_token을 받아 STS에서 임시 자격증명을 발급받는 표준 패턴. AWS는 OIDC Provider만 한 번 등록하면 됨. D는 키 회전 부담 + 누설 위험 여전. 트레이드오프: OIDC trust 설정 시 GitHub repo·branch를 Condition으로 제한해야 함(다른 organization이 같은 repo 이름으로 위장 가능).
 
 ---
 
@@ -318,24 +318,24 @@ D) Cognito User Pool로 통합
 
 **문제 6.** 한 회사가 Cross-Account로 S3 버킷에 접근할 수 있는 모든 외부 Principal을 찾고 싶다. 가장 효율적인 방법은?
 
-A) 모든 버킷 정책을 수동 검토
-B) IAM Access Analyzer를 활성화하고 External Finding 확인
-C) CloudTrail 로그를 grep
+A) IAM Access Analyzer를 활성화하고 External Finding 확인
+B) CloudTrail 로그를 grep
+C) 모든 버킷 정책을 수동 검토
 D) AWS Config Custom Rule 작성
 
-**정답: B**
+**정답: A**
 해설: Access Analyzer는 2019년 출시 이후 Zelkova라는 정형 검증 엔진으로 모든 Resource Policy를 분석해 외부 접근 가능성을 자동 식별. Organizations 단위로 활성화하면 모든 계정의 결과를 통합 조회 가능.
 
 ---
 
 **문제 7.** 한 시스템에서 사용자가 S3 객체를 못 가져온다. Identity Policy `s3:*`, 버킷 정책 Allow, KMS 키 정책 누락. CloudTrail에는 KMS `Decrypt` 호출의 `AccessDenied` 오류가 보인다. 무엇이 문제인가?
 
-A) S3 버킷 정책이 KMS 키를 명시하지 않음
-B) KMS 키 정책이 사용자에게 `kms:Decrypt` 권한을 부여하지 않음
-C) S3 버킷이 잘못된 리전에 있음
-D) IAM User에 MFA가 비활성
+A) KMS 키 정책이 사용자에게 `kms:Decrypt` 권한을 부여하지 않음
+B) S3 버킷이 잘못된 리전에 있음
+C) IAM User에 MFA가 비활성
+D) S3 버킷 정책이 KMS 키를 명시하지 않음
 
-**정답: B**
+**정답: A**
 해설: S3 객체가 KMS 암호화된 경우, S3는 객체를 가져온 후 KMS에서 데이터 키를 복호화하려고 시도한다. 이때 사용자의 권한이 **`kms:Decrypt`까지 포함**되어야 한다. Cross-account KMS 접근은 양쪽(IAM 정책 + KMS 키 정책) 모두 Allow 필요. 권한이 없으면 KMS는 `AccessDeniedException`을 반환한다. `NotFoundException`은 지정한 키나 별칭을 찾을 수 없을 때(잘못된 ARN·리전 등) 나오는 별개의 오류다.
 
 ---

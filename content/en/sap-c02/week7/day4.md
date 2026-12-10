@@ -189,7 +189,7 @@ Three value points:
 
 > 💡 **Related Theory**: mTLS trust model uses **PKI (Public Key Infrastructure)** X.509 cert chain validation. CA roots trust at top; issued certs beneath carry CA signature proving authenticity. Private CAs within company: ACM Private CA (AWS), HashiCorp Vault, Google CA (GCP). Short cert lifetime concept mirrors SPIFFE/SPIRE (CNCF) same direction; auto-rotation eliminates manual key management burden.
 
-> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ending on 2026-09-30 is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
+> 🎯 **Scenario**: "A financial company mTLS-encrypts all 50-microservice comms. Manual cert rotation is ops burden. Fitting combo?" — **App Mesh + ACM Private CA** (test authoring time). App Mesh support ended on 2026-09-30, which is an operations perspective; SAP asks era-correct answers. New adoption: Istio + cert-manager + ACM Private CA operational standard; SAP still asks App Mesh.
 
 ## Canary Deployment — Weighted Routing and CodeDeploy Blue/Green
 
@@ -305,73 +305,73 @@ Tomorrow synthesizes Week 7 with 12-scenario questions. Knowledge accumulated—
 
 **Question 1.** A fintech runs 30 microservices on ECS Fargate. It must satisfy all of the following. (1) mTLS for all communication. (2) A 5% traffic canary for new versions. (3) A circuit breaker per service. Which tool should it use?
 
-A) ALB Weighted Target Group + ACM Public Certificate
-B) AWS App Mesh + ACM Private CA
-C) Cloud Map only
-D) Route 53 Weighted Routing
+A) Route 53 Weighted Routing
+B) Cloud Map only
+C) ALB Weighted Target Group + ACM Public Certificate
+D) AWS App Mesh + ACM Private CA
 
-**Answer: B**
-Explanation: Three full-mesh features (mTLS, weighted canary, circuit breaker) = App Mesh domain. ACM Private CA short-lived certs auto-rotation, Virtual Router 5% canary weighting, Virtual Node circuit breaker policy. A: ACM Public external-domain-only, ALB lacks circuit breaker. C: discovery only, no mesh features. D: DNS-level weighting—1% granularity/circuit breaker impossible. Operations note: App Mesh support ended on 2026-09-30, so new adoption uses alternatives such as EKS + Istio; SAP exams ask era-correct answers.
+**Answer: D**
+Explanation: Three full-mesh features (mTLS, weighted canary, circuit breaker) = App Mesh domain. ACM Private CA short-lived certs auto-rotation, Virtual Router 5% canary weighting, Virtual Node circuit breaker policy. C: ACM Public external-domain-only, ALB lacks circuit breaker. B: discovery only, no mesh features. A: DNS-level weighting—1% granularity/circuit breaker impossible. Operations note: App Mesh support ended on 2026-09-30, so new adoption uses alternatives such as EKS + Istio; SAP exams ask era-correct answers.
 
 ---
 
 **Question 2.** Which option automatically provides simple discovery, retries, and CloudWatch metrics between microservices in an ECS Cluster, with minimal operational burden?
 
-A) AWS App Mesh
+A) Cloud Map + manual client LB
 B) ECS Service Connect
-C) Cloud Map + manual client LB
+C) AWS App Mesh
 D) ALB per Service
 
 **Answer: B**
-Explanation: Service Connect: Single ECS Service block enables Envoy auto-inject, Cloud Map auto-register, retries, CloudWatch metrics standard. A: Full mesh bigger ops burden (Virtual Service/Router/Node manifests). C: All manual integration. D: 30 services = 30 ALBs, cost and ops burden high. Trap: "Mesh = App Mesh" simple matching. Service Connect is lightweight standard mesh for ECS.
+Explanation: Service Connect: Single ECS Service block enables Envoy auto-inject, Cloud Map auto-register, retries, CloudWatch metrics standard. C: Full mesh bigger ops burden (Virtual Service/Router/Node manifests). A: All manual integration. D: 30 services = 30 ALBs, cost and ops burden high. Trap: "Mesh = App Mesh" simple matching. Service Connect is lightweight standard mesh for ECS.
 
 ---
 
 **Question 3.** External users enter over HTTPS, and JWT authentication and rate limiting are required. Internal East-West traffic uses a mesh. Which service is most appropriate for external ingress?
 
-A) AWS App Mesh
-B) API Gateway + Cognito
-C) Cloud Map Public Namespace
-D) NLB
+A) API Gateway + Cognito
+B) Cloud Map Public Namespace
+C) NLB
+D) AWS App Mesh
 
-**Answer: B**
-Explanation: External ingress + auth + rate-limiting = API Gateway domain. Cognito integration JWT validates, usage plan rate-limits. A: East-West mesh, external ingress unsuitable. C: discovery, not ingress. D: L4 ingress—no HTTP auth, rate-limit. Bonus: API Gateway can act as mesh ingress gateway, substituting service mesh ingress pattern.
+**Answer: A**
+Explanation: External ingress + auth + rate-limiting = API Gateway domain. Cognito integration JWT validates, usage plan rate-limits. D: East-West mesh, external ingress unsuitable. B: discovery, not ingress. C: L4 ingress—no HTTP auth, rate-limit. Bonus: API Gateway can act as mesh ingress gateway, substituting service mesh ingress pattern.
 
 ---
 
 **Question 4.** In an App Mesh Virtual Router, you start with v1=100, v2=0 and raise the v2 share by 10% every hour. What is the name of this pattern?
 
-A) Blue/Green
-B) Canary
-C) A/B Test
-D) Shadow Deployment
+A) Canary
+B) A/B Test
+C) Shadow Deployment
+D) Blue/Green
 
-**Answer: B**
+**Answer: A**
 Explanation: Gradual weight increase = canary. Blue/Green: 0% → 100% one switch (fast rollback advantage). A/B Test: user segment split (behavioral measurement, not performance). Shadow: traffic replicate (v2 doesn't impact responses, processes same requests for validation). Trap: Blue/Green confused with canary. CodeDeploy "Linear," "Canary" options implement gradual canary pattern.
 
 ---
 
 **Question 5.** What is the behavior of a Cloud Map Private DNS Namespace?
 
-A) It can be queried from the public internet
+A) Automatically queryable from all VPCs across AWS
 B) Route 53 Private Hosted Zone is created automatically and can be queried only from within the associated VPCs
-C) IPv6 only
-D) Automatically queryable from all VPCs across AWS
+C) It can be queried from the public internet
+D) IPv6 only
 
 **Answer: B**
-Explanation: Private Namespace auto-creates internal Route 53 Private Hosted Zone, connected to specified VPC only for queries within. Other VPCs need VPC Peering, Transit Gateway + Private Hosted Zone sharing. A: Public Namespace behavior. C: separate option. D: not auto. Trap: forget VPC connection → query failure hard to debug.
+Explanation: Private Namespace auto-creates internal Route 53 Private Hosted Zone, connected to specified VPC only for queries within. Other VPCs need VPC Peering, Transit Gateway + Private Hosted Zone sharing. C: Public Namespace behavior. D: separate option. A: not auto. Trap: forget VPC connection → query failure hard to debug.
 
 ---
 
 **Question 6.** You want to protect all microservice communication with mTLS and automatically rotate certificates that live for only 24 hours. What is the most appropriate combination?
 
-A) ACM Public Certificate + ALB Listener
-B) ACM Private CA + App Mesh
-C) Manual rotation of self-signed certificates
-D) IAM Access Key
+A) ACM Private CA + App Mesh
+B) IAM Access Key
+C) ACM Public Certificate + ALB Listener
+D) Manual rotation of self-signed certificates
 
-**Answer: B**
-Explanation: ACM Private CA issues short-lived certs with auto-rotation; App Mesh injects Envoy sidecar bilateral mTLS verify. A: Public cert external-domain; no short-lived rotation pattern. C: manual rotation big ops burden, human error risk. D: IAM, mTLS unrelated. Bonus: short cert lifetime core to SPIFFE/SPIRE principles. EKS + cert-manager + ACM Private CA implements same pattern. Note: App Mesh support ended on 2026-09-30; exam items may still assume it.
+**Answer: A**
+Explanation: ACM Private CA issues short-lived certs with auto-rotation; App Mesh injects Envoy sidecar bilateral mTLS verify. C: Public cert external-domain; no short-lived rotation pattern. D: manual rotation big ops burden, human error risk. B: IAM, mTLS unrelated. Bonus: short cert lifetime core to SPIFFE/SPIRE principles. EKS + cert-manager + ACM Private CA implements same pattern. Note: App Mesh support ended on 2026-09-30; exam items may still assume it.
 
 ---
 

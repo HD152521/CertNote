@@ -188,60 +188,60 @@ Tomorrow we cover the human role in all of this — data labeling, feedback, and
 
 **Question 1.** For a spam filter where it is most important to reduce mistakes that misclassify legitimate email as spam, which metric should be raised first?
 
-A) Recall  
-B) Precision  
-C) Training data accuracy  
-D) Model training speed  
+A) Training data accuracy  
+B) Model training speed  
+C) Precision  
+D) Recall  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Wrongly flagging normal emails as spam is a false positive (FP), and precision focuses on "real proportion among what we caught" to reduce FP. Therefore, spam filters where false alarms are costly prioritize precision. Recall is a metric for reducing missed cases (FN) and has different priorities. Training accuracy and speed are unrelated to this goal.
 
 ---
 
 **Question 2.** In a cancer diagnosis model, missing an actual cancer patient is the most critical failure. Which metric should be raised first?
 
-A) Precision  
-B) Recall  
+A) Recall  
+B) Precision  
 C) Training speed  
 D) Data storage efficiency  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Missing a real cancer patient is a false negative (FN), and recall focuses on "proportion we caught out of what's real" to reduce FN. In a life-or-death situation, missing a patient (FN) is far more critical than sending a healthy person for extra tests (FP), so recall takes priority. Precision has a different focus on reducing false alarms.
 
 ---
 
 **Question 3.** A model shows 99% accuracy on the training data, but its accuracy drops sharply to 60% on unseen test data. What is the problem with this model?
 
-A) Underfitting  
-B) Overfitting  
-C) No data leakage at all  
-D) Perfect class balance  
+A) Perfect class balance  
+B) No data leakage at all  
+C) Underfitting  
+D) Overfitting  
 
-**Answer: B**  
-Explanation: A large gap where training score is very high but test score is much lower is a classic sign of overfitting. The model memorized the training data and failed to generalize. Underfitting would show low training scores too. C and D are unrelated statements to this symptom.
+**Answer: D**  
+Explanation: A large gap where training score is very high but test score is much lower is a classic sign of overfitting. The model memorized the training data and failed to generalize. Underfitting would show low training scores too. B and A are unrelated statements to this symptom.
 
 ---
 
 **Question 4.** Which metric summarizes precision and recall into a single balanced value?
 
-A) Accuracy  
-B) F1 Score  
+A) Data leakage rate  
+B) Accuracy  
 C) Learning Rate  
-D) Data leakage rate  
+D) F1 Score  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: F1 score is the harmonic mean of precision and recall, expressing the balance between the two metrics as one number. Accuracy is the proportion of correct classifications overall and doesn't reflect the balance between them. Learning rate is a training hyperparameter, and data leakage rate is not an evaluation metric.
 
 ---
 
 **Question 5.** What is it called when a model is too simple and performs poorly on both the training data and the test data?
 
-A) Overfitting  
-B) Underfitting  
-C) Data Drift  
+A) Underfitting  
+B) Data Drift  
+C) Overfitting  
 D) High Recall  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Poor performance on both training and test data indicates underfitting—the model failed to learn even the training data's patterns. Overfitting is the opposite symptom: high training score but low test score. Data drift is distribution change during operation, and high recall is unrelated to performance degradation.
 
 ---

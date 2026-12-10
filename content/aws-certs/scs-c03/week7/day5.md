@@ -375,11 +375,11 @@ ORDER BY eventtime;
 **문제 1.** S3 데이터 유출 침해를 조사하는데, 어느 자격증명이 민감 객체를 다운로드했는지 CloudTrail에서 찾을 수 없다. 사전에 무엇이 누락됐기 때문인가?
 
 A) 로그 파일 무결성 검증  
-B) trail에 S3 객체 수준 데이터 이벤트 selector  
+B) Resolver 쿼리 로깅  
 C) Config recorder  
-D) Resolver 쿼리 로깅  
+D) trail에 S3 객체 수준 데이터 이벤트 selector  
 
-**정답: B**  
+**정답: D**  
 해설: S3 `GetObject`는 데이터 이벤트로 기본 기록되지 않으므로, 사전에 trail에 S3 데이터 이벤트 selector(또는 advanced event selector)가 켜져 있어야 다운로드 주체를 추적할 수 있다. 무결성 검증은 변조 증명용, Config는 구성 상태, Resolver 로그는 DNS로 객체 접근 주체 추적과 무관하다. 데이터 이벤트는 사후에 소급 기록되지 않으므로 사전 활성화가 핵심이다.
 
 ---
@@ -410,24 +410,24 @@ D) 둘 다 Resolver 쿼리 로그
 
 **문제 4.** 300개 계정 조직에 "멤버 관리자가 끌 수 없고, 루트조차 보존 기간 내 삭제 불가하며, 보안팀만 읽는" 감사 로그 기반을 직접 구성하려 한다. 올바른 구성 요소 조합은?
 
-A) 각 계정 개별 trail + 단일 KMS 키 공유  
-B) organization trail(멀티리전) → 별도 로깅 계정 S3(Object Lock Compliance + SSE-KMS 키 정책 분리 + SourceOrgID 버킷 정책) + 무결성 검증  
-C) Event history 90일 + 버전 관리  
-D) CloudWatch Logs만 + Governance 모드 Object Lock  
+A) CloudWatch Logs만 + Governance 모드 Object Lock  
+B) Event history 90일 + 버전 관리  
+C) 각 계정 개별 trail + 단일 KMS 키 공유  
+D) organization trail(멀티리전) → 별도 로깅 계정 S3(Object Lock Compliance + SSE-KMS 키 정책 분리 + SourceOrgID 버킷 정책) + 무결성 검증  
 
-**정답: B**  
+**정답: D**  
 해설: organization trail은 멤버 관리자가 끌 수 없게 하고, 별도 로깅 계정은 운영 침해와 격리하며, Object Lock Compliance는 루트조차 보존 기간 내 삭제 불가, SSE-KMS 키 정책 분리는 복호화 주체를 보안팀으로 제한, SourceOrgID 버킷 정책은 confused deputy를 막고, 무결성 검증은 변조를 증명한다. 개별 trail은 일관성·강제성 부족, Event history는 90일·내보내기 불가, Governance 모드는 권한자가 우회 가능해 "루트조차 불가" 요구를 못 채운다.
 
 ---
 
 **문제 5.** 침해 조사에서 "감염된 EC2가 외부 C2 서버와 통신했고, 어떤 도메인을 통해 연결했는지" 완전한 그림을 그리려 한다. 어떤 로그들의 *상관 분석*이 필요한가?
 
-A) CloudTrail 관리 이벤트만으로 충분하다  
-B) VPC Flow Logs(egress 볼륨·목적지 IP·pkt-srcaddr)와 Route 53 Resolver 쿼리 로그(조회 도메인)를 시간으로 상관 분석  
+A) VPC Flow Logs(egress 볼륨·목적지 IP·pkt-srcaddr)와 Route 53 Resolver 쿼리 로그(조회 도메인)를 시간으로 상관 분석  
+B) CloudTrail 관리 이벤트만으로 충분하다  
 C) Config 구성 타임라인만  
 D) S3 데이터 이벤트만  
 
-**정답: B**  
+**정답: A**  
 해설: Flow Logs는 어느 인스턴스가 어떤 IP로 얼마나 egress했는지(pkt-srcaddr로 NAT 뒤 원본 특정)를, Resolver 쿼리 로그는 그 인스턴스가 어떤 도메인을 조회해 그 IP를 받았는지를 보여준다. 둘을 시간 기준으로 상관하면 "IP만으로는 모호한 통신"에 도메인 맥락이 더해져 C2 통신의 전체 그림이 완성된다. CloudTrail·Config·S3 이벤트는 네트워크·DNS 차원의 통신 경로를 직접 드러내지 못한다.
 
 ---

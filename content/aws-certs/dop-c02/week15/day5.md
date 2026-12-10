@@ -75,33 +75,33 @@ Week 15의 네 케이스는 표면적으로 달라 보이지만, 실은 같은 �
 
 **문제 1.** 한 핀테크가 60개 AWS 계정을 운영한다. 모든 계정에 동일한 Config Rule 보안 베이스라인을 자동 배포하고, 앞으로 OU에 가입할 신규 계정에도 자동 적용돼야 한다. 가장 적합한 조합은?
 
-A) 각 계정 콘솔에서 IAM 관리자가 동일 Config Rule을 수동 설정하고 신규 계정 가입 시 온보딩 체크리스트로 누락 방지
+A) Config Aggregator를 Audit 계정에 설정해 전 계정 Finding을 한 대시보드로 집계하고 비준수 시 알림
 
-B) AWS Organizations + CloudFormation StackSets Service-Managed(Auto-Deployment Enabled)를 OU 타깃으로 배포
+B) EventBridge Scheduler가 매일 Lambda를 트리거해 신규 계정을 스캔하고 Config Rule을 API로 동기화 배포
 
-C) EventBridge Scheduler가 매일 Lambda를 트리거해 신규 계정을 스캔하고 Config Rule을 API로 동기화 배포
+C) AWS Organizations + CloudFormation StackSets Service-Managed(Auto-Deployment Enabled)를 OU 타깃으로 배포
 
-D) Config Aggregator를 Audit 계정에 설정해 전 계정 Finding을 한 대시보드로 집계하고 비준수 시 알림
+D) 각 계정 콘솔에서 IAM 관리자가 동일 Config Rule을 수동 설정하고 신규 계정 가입 시 온보딩 체크리스트로 누락 방지
 
-**정답: B**
+**정답: C**
 
-해설: Service-Managed StackSets는 Organizations와 통합해 실행 Role을 AWS가 관리하고 OU 타깃팅과 Auto-Deployment를 지원한다 — OU에 새 계정이 들어오면 자동으로 베이스라인이 배포된다. "신규 계정에도 자동 적용"은 항상 Service-Managed + Auto-Deployment다. 수동(A)·스크립트(C)는 누락 위험, Config Aggregator(D)는 Finding을 모아 볼 뿐 Rule을 배포하지 않는다.
+해설: Service-Managed StackSets는 Organizations와 통합해 실행 Role을 AWS가 관리하고 OU 타깃팅과 Auto-Deployment를 지원한다 — OU에 새 계정이 들어오면 자동으로 베이스라인이 배포된다. "신규 계정에도 자동 적용"은 항상 Service-Managed + Auto-Deployment다. 수동(D)·스크립트(B)는 누락 위험, Config Aggregator(A)는 Finding을 모아 볼 뿐 Rule을 배포하지 않는다.
 
 ---
 
 **문제 2.** 인터넷이 완전히 차단된 데이터센터의 5,000대 서버를 EC2와 동일하게 패치 관리하려 한다. DC 서버는 Secrets Manager도 사설 경로로 조회해야 한다. 가장 적합한 조합은?
 
-A) Ansible 자체 운영 + NAT Gateway로 패치 메타데이터를 인터넷에서 받고 Secrets는 환경 변수로 주입
+A) CodeDeploy On-Prem 에이전트로 패치 스크립트를 AppSpec hook에 담아 5,000대에 롤링 배포
 
-B) SSM Hybrid Activation 후 Patch Manager + Secrets Manager용 Interface VPC Endpoint(PrivateLink)를 DX 경유로 접근
+B) Lambda가 SSH로 각 서버에 접속해 패치 명령을 실행하고 Secrets는 Lambda 환경 변수로 전달
 
-C) CodeDeploy On-Prem 에이전트로 패치 스크립트를 AppSpec hook에 담아 5,000대에 롤링 배포
+C) SSM Hybrid Activation 후 Patch Manager + Secrets Manager용 Interface VPC Endpoint(PrivateLink)를 DX 경유로 접근
 
-D) Lambda가 SSH로 각 서버에 접속해 패치 명령을 실행하고 Secrets는 Lambda 환경 변수로 전달
+D) Ansible 자체 운영 + NAT Gateway로 패치 메타데이터를 인터넷에서 받고 Secrets는 환경 변수로 주입
 
-**정답: B**
+**정답: C**
 
-해설: SSM Hybrid Activation으로 DC 서버를 등록하면 mi-xxxx로 EC2처럼 Patch Manager 대상이 된다. 인터넷 차단 환경에서 Secrets Manager 접근은 Interface VPC Endpoint(PrivateLink)를 DX/TGW 경유로 — 트래픽이 인터넷으로 나가지 않는다(Route 53 Resolver로 DNS 해석). Ansible+NAT(A)는 인터넷 경로를 요구, CodeDeploy(C)는 배포용이지 패치 관리가 아니며, Lambda+SSH(D)는 인바운드를 요구해 보안 환경에 부적합하다.
+해설: SSM Hybrid Activation으로 DC 서버를 등록하면 mi-xxxx로 EC2처럼 Patch Manager 대상이 된다. 인터넷 차단 환경에서 Secrets Manager 접근은 Interface VPC Endpoint(PrivateLink)를 DX/TGW 경유로 — 트래픽이 인터넷으로 나가지 않는다(Route 53 Resolver로 DNS 해석). Ansible+NAT(D)는 인터넷 경로를 요구, CodeDeploy(A)는 배포용이지 패치 관리가 아니며, Lambda+SSH(B)는 인바운드를 요구해 보안 환경에 부적합하다.
 
 ---
 
@@ -109,143 +109,143 @@ D) Lambda가 SSH로 각 서버에 접속해 패치 명령을 실행하고 Secret
 
 A) Cluster Autoscaler — 여러 인스턴스 타입별 ASG를 미리 정의해 펜딩 파드 발생 시 해당 ASG를 분 단위로 확장
 
-B) Karpenter
+B) Lambda가 CloudWatch 메트릭을 보고 ASG Scheduled Action을 동적으로 갱신해 시간대별 용량을 예약 조정
 
-C) Lambda가 CloudWatch 메트릭을 보고 ASG Scheduled Action을 동적으로 갱신해 시간대별 용량을 예약 조정
+C) EC2 Fleet으로 Spot/On-Demand 혼합 요청을 수동 구성하고 운영자가 타입 풀을 직접 관리
 
-D) EC2 Fleet으로 Spot/On-Demand 혼합 요청을 수동 구성하고 운영자가 타입 풀을 직접 관리
+D) Karpenter
 
-**정답: B**
+**정답: D**
 
-해설: Cluster Autoscaler는 ASG 전제·분 단위·타입 고정이다. Karpenter는 ASG 없이 EC2를 직접 띄우며 펜딩 파드 요구 기반 bin-packing으로 가장 싸고 잘 맞는 인스턴스를 초 단위로 동적 선택하고 consolidation으로 비용을 줄인다. "빠른 스케일 + 다양한 인스턴스 + Spot 유연"은 Karpenter다. Scheduled Action(C)·수동 Fleet(D)는 동적 스케줄링이 아니다.
+해설: Cluster Autoscaler는 ASG 전제·분 단위·타입 고정이다. Karpenter는 ASG 없이 EC2를 직접 띄우며 펜딩 파드 요구 기반 bin-packing으로 가장 싸고 잘 맞는 인스턴스를 초 단위로 동적 선택하고 consolidation으로 비용을 줄인다. "빠른 스케일 + 다양한 인스턴스 + Spot 유연"은 Karpenter다. Scheduled Action(B)·수동 Fleet(C)는 동적 스케줄링이 아니다.
 
 ---
 
 **문제 4.** 신규 EKS 클러스터에서 IRSA의 OIDC Provider 셋업 없이 더 간단하게 파드별 IAM을 부여하는 현재 권장 표준은?
 
-A) 노드 Instance Profile에 모든 파드용 권한을 합쳐 부여하고 파드는 IMDS로 그 자격을 공유
+A) IAM User를 파드마다 만들어 장기 액세스 키를 Kubernetes Secret으로 주입
 
-B) IAM User를 파드마다 만들어 장기 액세스 키를 Kubernetes Secret으로 주입
+B) EKS Pod Identity
 
-C) EKS Pod Identity
+C) 파드가 시작 시 STS GetSessionToken을 수동 호출해 MFA 기반 임시 자격을 받아 캐싱
 
-D) 파드가 시작 시 STS GetSessionToken을 수동 호출해 MFA 기반 임시 자격을 받아 캐싱
+D) 노드 Instance Profile에 모든 파드용 권한을 합쳐 부여하고 파드는 IMDS로 그 자격을 공유
 
-**정답: C**
+**정답: B**
 
-해설: EKS Pod Identity는 Pod Identity Agent 애드온 + association으로 OIDC 셋업 없이 namespace/ServiceAccount/Role을 직접 연결하며, 신뢰 정책에 `pods.eks.amazonaws.com`만 두면 돼 여러 클러스터에서 Role 재사용이 쉽다 — 신원 간소화의 후속 표준이다. 노드 프로파일(A)은 최소 권한 위배, IAM User 키(B)·수동 STS(D)는 안티패턴이다.
+해설: EKS Pod Identity는 Pod Identity Agent 애드온 + association으로 OIDC 셋업 없이 namespace/ServiceAccount/Role을 직접 연결하며, 신뢰 정책에 `pods.eks.amazonaws.com`만 두면 돼 여러 클러스터에서 Role 재사용이 쉽다 — 신원 간소화의 후속 표준이다. 노드 프로파일(D)은 최소 권한 위배, IAM User 키(A)·수동 STS(C)는 안티패턴이다.
 
 ---
 
 **문제 5.** GuardDuty가 EC2 인스턴스 자격 증명 유출(InstanceCredentialExfiltration)을 탐지했다. 사람 개입 없이 ①키 즉시 비활성화 ②CloudTrail로 영향 분석 ③인시던트 자동 오픈까지 가야 한다.
 
-A) Lambda 단독으로 키 비활성화·CloudTrail 쿼리·인시던트 오픈을 한 함수에 순차 구현
+A) CloudTrail에 메트릭 필터 + CloudWatch 알람을 걸어 유출 의심 API 호출 시 SRE에게 경보
 
-B) EventBridge → Step Functions(Runbook) → Incident Manager Response Plan
+B) Config Auto-Remediation 규칙으로 유출된 자격의 리소스 설정을 자동 교정하고 SNS로 통보
 
-C) Config Auto-Remediation 규칙으로 유출된 자격의 리소스 설정을 자동 교정하고 SNS로 통보
+C) Lambda 단독으로 키 비활성화·CloudTrail 쿼리·인시던트 오픈을 한 함수에 순차 구현
 
-D) CloudTrail에 메트릭 필터 + CloudWatch 알람을 걸어 유출 의심 API 호출 시 SRE에게 경보
+D) EventBridge → Step Functions(Runbook) → Incident Manager Response Plan
 
-**정답: B**
+**정답: D**
 
-해설: EventBridge가 GuardDuty Finding을 받아 Step Functions Runbook으로 라우팅하고, Runbook이 키 비활성화 → CloudTrail Lake 영향 쿼리 → Incident Manager 인시던트 오픈을 순서대로(재시도·감사 보장) 실행한다. Lambda 단독(A)은 부분 실행·감사 부족, Config(C)는 리소스 설정 교정용, CloudTrail 알람만(D)은 대응을 실행하지 못한다.
+해설: EventBridge가 GuardDuty Finding을 받아 Step Functions Runbook으로 라우팅하고, Runbook이 키 비활성화 → CloudTrail Lake 영향 쿼리 → Incident Manager 인시던트 오픈을 순서대로(재시도·감사 보장) 실행한다. Lambda 단독(C)은 부분 실행·감사 부족, Config(B)는 리소스 설정 교정용, CloudTrail 알람만(A)은 대응을 실행하지 못한다.
 
 ---
 
 **문제 6.** 50개 마이크로서비스 팀에 표준 파이프라인을 제공하되, 팀이 직접(셀프서비스) 만들 수 있어야 하고 회사 표준을 벗어나면 안 된다.
 
-A) GitOps(Argo CD)로 파이프라인 정의를 Git에 두고 각 팀이 매니페스트를 복제해 셀프서비스로 운영
+A) 각 팀이 CodeCatalyst Blueprint를 수동 작성하되 보안팀이 PR로 표준 준수를 매번 리뷰
 
-B) Jenkins를 중앙에서 운영하고 팀별 폴더 권한 + 공유 라이브러리로 표준 파이프라인 강제
+B) AWS Service Catalog Portfolio + CDK Pipelines 템플릿
 
-C) AWS Service Catalog Portfolio + CDK Pipelines 템플릿
+C) GitOps(Argo CD)로 파이프라인 정의를 Git에 두고 각 팀이 매니페스트를 복제해 셀프서비스로 운영
 
-D) 각 팀이 CodeCatalyst Blueprint를 수동 작성하되 보안팀이 PR로 표준 준수를 매번 리뷰
+D) Jenkins를 중앙에서 운영하고 팀별 폴더 권한 + 공유 라이브러리로 표준 파이프라인 강제
 
-**정답: C**
+**정답: B**
 
-해설: Service Catalog Portfolio에 검증된 CDK Pipelines 템플릿을 게시하면 개발자가 Product를 골라 셀프서비스로 파이프라인을 생성하면서도 승인된 템플릿만 쓰이는 표준이 유지된다(Golden Path). GitOps만(A)은 파이프라인 표준 셀프서비스 메커니즘이 아니고, Jenkins 중앙(B)·수동 작성(D)은 셀프서비스·표준화를 동시에 만족하지 못한다.
+해설: Service Catalog Portfolio에 검증된 CDK Pipelines 템플릿을 게시하면 개발자가 Product를 골라 셀프서비스로 파이프라인을 생성하면서도 승인된 템플릿만 쓰이는 표준이 유지된다(Golden Path). GitOps만(C)은 파이프라인 표준 셀프서비스 메커니즘이 아니고, Jenkins 중앙(D)·수동 작성(A)은 셀프서비스·표준화를 동시에 만족하지 못한다.
 
 ---
 
 **문제 7.** Direct Connect 10Gbps를 쓰는데 규제상 회선 암호화가 필수다. 최소 변경으로 만족시키려면?
 
-A) S3 SSE-KMS를 켜서 전송 데이터가 저장될 때 CMK로 암호화되게 한다
+A) 모든 애플리케이션 트래픽에 TLS 1.3을 강제하고 mTLS로 양방향 인증을 추가한다
 
-B) 모든 애플리케이션 트래픽에 TLS 1.3을 강제하고 mTLS로 양방향 인증을 추가한다
+B) DX를 해지하고 Site-to-Site VPN으로 전면 교체해 IPSec 터널로 회선을 암호화한다
 
-C) MACsec 또는 IPSec over DX를 적용한다
+C) S3 SSE-KMS를 켜서 전송 데이터가 저장될 때 CMK로 암호화되게 한다
 
-D) DX를 해지하고 Site-to-Site VPN으로 전면 교체해 IPSec 터널로 회선을 암호화한다
+D) MACsec 또는 IPSec over DX를 적용한다
 
-**정답: C**
+**정답: D**
 
-해설: DX는 사설 전용선이지만 그 자체로 암호화되지 않는다 — 회선 암호화가 필요하면 MACsec(레이어 2) 또는 IPSec over DX(레이어 3)를 추가한다. SSE-KMS(A)는 S3 저장 암호화, TLS(B)는 애플리케이션 계층이라 "회선 암호화 필수"를 직접 충족한다고 보기 어렵고, VPN 전면 교체(D)는 DX의 대역폭·지연 이점을 버리는 과한 변경이다.
+해설: DX는 사설 전용선이지만 그 자체로 암호화되지 않는다 — 회선 암호화가 필요하면 MACsec(레이어 2) 또는 IPSec over DX(레이어 3)를 추가한다. SSE-KMS(C)는 S3 저장 암호화, TLS(A)는 애플리케이션 계층이라 "회선 암호화 필수"를 직접 충족한다고 보기 어렵고, VPN 전면 교체(B)는 DX의 대역폭·지연 이점을 버리는 과한 변경이다.
 
 ---
 
 **문제 8.** SQS DLQ가 누적되면 자동 Re-drive를 하되 무한 루프(poison message)를 방지해야 한다.
 
-A) Lambda 타임아웃과 메모리를 늘려 처리 시간을 확보하고 배치 크기를 줄여 부하를 분산한다
+A) 메시지 속성에 재처리 카운트를 기록하고 임계 초과 시 자동 재처리를 멈추고 사람에게 넘긴다
 
-B) DLQ 메시지에 짧은 TTL을 걸어 오래된 poison message가 자동 만료돼 사라지게 한다
+B) Re-drive를 Step Functions Express 워크플로로 감싸 빠른 재시도와 상태 추적을 더한다
 
-C) 메시지 속성에 재처리 카운트를 기록하고 임계 초과 시 자동 재처리를 멈추고 사람에게 넘긴다
+C) Lambda 타임아웃과 메모리를 늘려 처리 시간을 확보하고 배치 크기를 줄여 부하를 분산한다
 
-D) Re-drive를 Step Functions Express 워크플로로 감싸 빠른 재시도와 상태 추적을 더한다
+D) DLQ 메시지에 짧은 TTL을 걸어 오래된 poison message가 자동 만료돼 사라지게 한다
 
-**정답: C**
+**정답: A**
 
-해설: at-least-once 전달이라 같은 메시지가 반복될 수 있고 exactly-once는 이론적으로 불가능하다. retry count를 메시지 속성에 기록해 임계 초과 시 멈추는 것은 dedup 가드로 무한 루프를 막는다("적어도 한 번 + 멱등 = effectively-once"). 타임아웃(A)·TTL(B)·Express(D)는 무한 루프 자체를 막지 못한다.
+해설: at-least-once 전달이라 같은 메시지가 반복될 수 있고 exactly-once는 이론적으로 불가능하다. retry count를 메시지 속성에 기록해 임계 초과 시 멈추는 것은 dedup 가드로 무한 루프를 막는다("적어도 한 번 + 멱등 = effectively-once"). 타임아웃(C)·TTL(D)·Express(B)는 무한 루프 자체를 막지 못한다.
 
 ---
 
 **문제 9.** SRE가 Slack 채널에서 제한된 AWS CLI를 안전하게 실행할 수 있어야 한다.
 
-A) Slack Incoming Webhook으로 명령을 Lambda에 보내고 Lambda가 Assume한 Role로 CLI를 실행
+A) AWS Chatbot + 제한된 IAM Role
 
-B) AWS Chatbot + 제한된 IAM Role
+B) Slack Bot OAuth 토큰을 EC2에 저장하고 봇이 그 토큰으로 채널 명령을 받아 CLI를 실행
 
-C) Slack Bot OAuth 토큰을 EC2에 저장하고 봇이 그 토큰으로 채널 명령을 받아 CLI를 실행
+C) Slack Incoming Webhook으로 명령을 Lambda에 보내고 Lambda가 Assume한 Role로 CLI를 실행
 
 D) IAM Identity Center 콘솔 SSO 링크를 채널에 공유해 SRE가 클릭 후 콘솔에서 조치
 
-**정답: B**
+**정답: A**
 
-해설: AWS Chatbot은 Slack/Teams 채널에서 제한된 IAM Role 범위 안의 AWS CLI를 직접 실행하게 해준다 — 콘솔을 열지 않고 채팅에서 진단·조치. Webhook+Lambda(A)는 임의 명령 실행에 별도 권한 통제가 필요하고, OAuth 토큰 저장(C)은 정적 비밀 안티패턴, Console SSO 공유(D)는 채팅 내 제한 실행이 아니다.
+해설: AWS Chatbot은 Slack/Teams 채널에서 제한된 IAM Role 범위 안의 AWS CLI를 직접 실행하게 해준다 — 콘솔을 열지 않고 채팅에서 진단·조치. Webhook+Lambda(C)는 임의 명령 실행에 별도 권한 통제가 필요하고, OAuth 토큰 저장(B)은 정적 비밀 안티패턴, Console SSO 공유(D)는 채팅 내 제한 실행이 아니다.
 
 ---
 
 **문제 10.** 컨테이너 워크로드 비용을 30% 이상 줄이라는 압박이 있다. 단일 최고의 액션은?
 
-A) 1년 또는 3년 Compute Savings Plan/Reserved Instance를 대량 약정 구매해 온디맨드 단가를 낮춘다
+A) Graviton(arm64) 노드 그룹 + Spot/Fargate Spot 적용
 
-B) Graviton(arm64) 노드 그룹 + Spot/Fargate Spot 적용
+B) 1년 또는 3년 Compute Savings Plan/Reserved Instance를 대량 약정 구매해 온디맨드 단가를 낮춘다
 
 C) 워크로드를 us-east-1 같은 더 싼 Region으로 이전해 리전 단가 차이로 절감한다
 
 D) 컨테이너 로그를 CloudWatch에서 S3 Infrequent Access로 전환하고 보존 기간을 단축한다
 
-**정답: B**
+**정답: A**
 
-해설: Graviton은 ARM(RISC) 기반 전력 효율 + AWS 자체 설계로 단가가 낮아 30~40% 절감을 주고, Spot은 최대 90% 할인이다(PDB·Topology Spread로 중단 대비). 둘의 조합이 컨테이너 컴퓨트 비용의 단일 최고 레버다. RI 단독(A)은 유연성 손실, Region 이동(C)·S3 IA(D)는 컴퓨트 단가의 핵심 레버가 아니다.
+해설: Graviton은 ARM(RISC) 기반 전력 효율 + AWS 자체 설계로 단가가 낮아 30~40% 절감을 주고, Spot은 최대 90% 할인이다(PDB·Topology Spread로 중단 대비). 둘의 조합이 컨테이너 컴퓨트 비용의 단일 최고 레버다. RI 단독(B)은 유연성 손실, Region 이동(C)·S3 IA(D)는 컴퓨트 단가의 핵심 레버가 아니다.
 
 ---
 
 **문제 11.** 인터넷이 차단된 DC의 5,000대 서버에 정적 액세스 키를 두지 않고, 사내 PKI(X.509 인증서)로 AWS API 호출용 임시 자격 증명을 부여하려면?
 
-A) IAM User 장기 키를 발급해 각 서버에 배포하고 90일마다 회전 스크립트로 교체
+A) IAM Roles Anywhere — 사내 CA를 Trust Anchor로 등록, 서버 인증서로 인증해 STS 단명 자격 증명 획득
 
-B) IAM Roles Anywhere — 사내 CA를 Trust Anchor로 등록, 서버 인증서로 인증해 STS 단명 자격 증명 획득
+B) IAM User 장기 키를 발급해 각 서버에 배포하고 90일마다 회전 스크립트로 교체
 
 C) Cognito Identity Pool에 사내 PKI를 OIDC IdP로 연동해 서버가 임시 자격을 받게 구성
 
 D) EC2 Instance Profile을 흉내내 IMDS 프록시를 DC에 세우고 서버가 그 엔드포인트로 자격 조회
 
-**정답: B**
+**정답: A**
 
-해설: IAM Roles Anywhere는 사내 PKI의 X.509 인증서로 신원을 증명해 임시 자격 증명을 받는다 — 정적 키가 서버에 존재하지 않는다(PKI 신뢰 사슬 RFC 5280, 단명 자격 증명 원칙). 장기 키(A)는 Codecov류 유출 위험, Cognito(C)는 앱 사용자용, Instance Profile(D)은 EC2 전용이라 온프레 DC 서버엔 쓸 수 없다.
+해설: IAM Roles Anywhere는 사내 PKI의 X.509 인증서로 신원을 증명해 임시 자격 증명을 받는다 — 정적 키가 서버에 존재하지 않는다(PKI 신뢰 사슬 RFC 5280, 단명 자격 증명 원칙). 장기 키(B)는 Codecov류 유출 위험, Cognito(C)는 앱 사용자용, Instance Profile(D)은 EC2 전용이라 온프레 DC 서버엔 쓸 수 없다.
 
 ---
 

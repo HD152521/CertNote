@@ -63,15 +63,15 @@ Week 15 한 줄 정리: "글로벌 ERP=거버넌스/네트워크/MGN, 스타트�
 
 A) IAM Policy로 사용자·역할별 서비스 사용을 제한
 
-B) SCP로 비HIPAA-Eligible 서비스를 Deny
+B) Config Rule로 비Eligible 서비스 사용을 탐지·기록
 
-C) Config Rule로 비Eligible 서비스 사용을 탐지·기록
+C) SCP로 비HIPAA-Eligible 서비스를 Deny
 
 D) GuardDuty로 비정상 서비스 호출을 모니터링
 
-**정답: B**
+**정답: C**
 
-해설: HIPAA는 PHI를 HIPAA Eligible 서비스에서만 처리하도록 요구하며(BAA 범위), 이를 조직 전체에 **예방적으로** 강제하려면 SCP로 Eligible이 아닌 서비스의 API를 Deny한다 — 멤버 계정의 root 사용자조차 우회할 수 없다(SCP는 관리 계정에는 적용되지 않는다). A는 root에 적용되지 않고 계정 전체 강제가 어렵다. C·D는 탐지·모니터링(사후)이라 사전 차단이 아니다. 함정: "사용 자체를 원천 차단"은 예방적 SCP다.
+해설: HIPAA는 PHI를 HIPAA Eligible 서비스에서만 처리하도록 요구하며(BAA 범위), 이를 조직 전체에 **예방적으로** 강제하려면 SCP로 Eligible이 아닌 서비스의 API를 Deny한다 — 멤버 계정의 root 사용자조차 우회할 수 없다(SCP는 관리 계정에는 적용되지 않는다). A는 root에 적용되지 않고 계정 전체 강제가 어렵다. B·D는 탐지·모니터링(사후)이라 사전 차단이 아니다. 함정: "사용 자체를 원천 차단"은 예방적 SCP다.
 
 ---
 
@@ -109,81 +109,81 @@ D) Local Zones (저지연 엣지 컴퓨트)
 
 **문제 4.** PHI를 의료 상호운용성 표준(FHIR R4) 형식으로 저장·분석하는 데이터레이크를 구축하려 한다. 가장 적합한 서비스는?
 
-A) Amazon Athena (S3 위 서버리스 SQL 쿼리)
+A) Amazon HealthLake
 
-B) Amazon HealthLake
+B) AWS Lake Formation (데이터레이크 거버넌스·권한)
 
-C) Amazon Redshift (컬럼형 데이터 웨어하우스)
+C) Amazon Athena (S3 위 서버리스 SQL 쿼리)
 
-D) AWS Lake Formation (데이터레이크 거버넌스·권한)
+D) Amazon Redshift (컬럼형 데이터 웨어하우스)
 
-**정답: B**
+**정답: A**
 
-해설: **HealthLake**는 의료 데이터를 **FHIR R4** 표준으로 저장·구조화·분석하는 관리형 데이터레이크로, 의료 상호운용성에 특화된다. A·C·D는 범용 분석·웨어하우스·거버넌스 도구로 FHIR 표준 의료 데이터에 특화되지 않았다. 함정: "FHIR R4 의료 데이터레이크"는 HealthLake다.
+해설: **HealthLake**는 의료 데이터를 **FHIR R4** 표준으로 저장·구조화·분석하는 관리형 데이터레이크로, 의료 상호운용성에 특화된다. C·D·B는 범용 분석·웨어하우스·거버넌스 도구로 FHIR 표준 의료 데이터에 특화되지 않았다. 함정: "FHIR R4 의료 데이터레이크"는 HealthLake다.
 
 ---
 
 **문제 5.** 거래 로그를 30년간 최저 비용으로 저장하되, 누구도(root 포함) 변경·삭제할 수 없어야 한다. 가장 적합한 조합은?
 
-A) S3 Standard + Versioning으로 버전 보존
+A) S3 Glacier Deep Archive만으로 저비용 아카이브
 
-B) S3 Glacier Deep Archive + Object Lock Compliance(또는 Vault Lock Compliance)
+B) S3 Standard + Versioning으로 버전 보존
 
-C) S3 Glacier Deep Archive만으로 저비용 아카이브
+C) EBS 스냅샷을 30년간 보관하고 주기적 복사
 
-D) EBS 스냅샷을 30년간 보관하고 주기적 복사
+D) S3 Glacier Deep Archive + Object Lock Compliance(또는 Vault Lock Compliance)
 
-**정답: B**
+**정답: D**
 
-해설: 30년 초장기 보존은 **Glacier Deep Archive**(가장 저렴한 아카이브)로 비용을, **Object Lock Compliance**(또는 백업의 Vault Lock Compliance)로 root조차 변경·삭제 불가의 WORM을 건다 — "어디에 싸게"와 "변경 불가 강제"는 직교한 두 통제다. A는 비용 과다·삭제 차단 미흡, C는 변경 불가 보장이 없다, D는 30년 WORM에 부적합하다. 함정: "30년·최저 비용·변경 불가"는 Glacier Deep Archive + Compliance Lock 조합이다.
+해설: 30년 초장기 보존은 **Glacier Deep Archive**(가장 저렴한 아카이브)로 비용을, **Object Lock Compliance**(또는 백업의 Vault Lock Compliance)로 root조차 변경·삭제 불가의 WORM을 건다 — "어디에 싸게"와 "변경 불가 강제"는 직교한 두 통제다. B는 비용 과다·삭제 차단 미흡, A는 변경 불가 보장이 없다, C는 30년 WORM에 부적합하다. 함정: "30년·최저 비용·변경 불가"는 Glacier Deep Archive + Compliance Lock 조합이다.
 
 ---
 
 **문제 6.** 글로벌 OTT가 라이브 스포츠를 송출한다. 인코더 장애에도 무중단이어야 하고, 공용 인터넷으로 카메라 피드를 안전하게 받아야 한다. 입력~인코딩 구간의 조합은?
 
-A) MediaConvert + S3 (파일 기반 VOD 트랜스코딩)
+A) MediaPackage + CloudFront (패키징·전송 구간)
 
-B) MediaConnect(입력 이중화) + MediaLive(파이프라인 이중화)
+B) Kinesis Video Streams + Lambda (데이터 스트림 처리)
 
-C) MediaPackage + CloudFront (패키징·전송 구간)
+C) MediaConvert + S3 (파일 기반 VOD 트랜스코딩)
 
-D) Kinesis Video Streams + Lambda (데이터 스트림 처리)
+D) MediaConnect(입력 이중화) + MediaLive(파이프라인 이중화)
 
-**정답: B**
+**정답: D**
 
-해설: **MediaConnect**가 SRT/Zixi/RIST로 공용망 라이브 피드를 안전·신뢰성 있게 받고(입력 이중화), **MediaLive**가 두 파이프라인을 동시 운영해 인코더 장애에도 무중단으로 인코딩한다. A는 VOD용이다. C는 패키징·전송 구간이지 입력·인코딩이 아니다. D는 데이터 스트림이지 비디오 인코딩이 아니다. 함정: "안전한 라이브 입력 + 인코딩 무중단"은 MediaConnect + MediaLive다.
+해설: **MediaConnect**가 SRT/Zixi/RIST로 공용망 라이브 피드를 안전·신뢰성 있게 받고(입력 이중화), **MediaLive**가 두 파이프라인을 동시 운영해 인코더 장애에도 무중단으로 인코딩한다. C는 VOD용이다. A는 패키징·전송 구간이지 입력·인코딩이 아니다. B는 데이터 스트림이지 비디오 인코딩이 아니다. 함정: "안전한 라이브 입력 + 인코딩 무중단"은 MediaConnect + MediaLive다.
 
 ---
 
 **문제 7.** 시드 단계 SaaS가 관계형 DB가 필요한데, 트래픽이 0이 되는 시간이 많고 갑자기 폭증하기도 한다. 비용을 사용량에 비례시키고 끊김 없는 스케일을 원한다. 가장 적합한 선택은?
 
-A) RDS Provisioned Multi-AZ (고정 용량 + 동기 standby)
+A) Aurora Serverless v2
 
-B) Aurora Serverless v2
+B) Redshift (분석용 컬럼형 웨어하우스)
 
-C) Redshift (분석용 컬럼형 웨어하우스)
+C) RDS Provisioned Multi-AZ (고정 용량 + 동기 standby)
 
 D) DynamoDB (키-값 NoSQL, On-Demand 과금)
 
-**정답: B**
+**정답: A**
 
-해설: **Aurora Serverless v2**는 0.5 ACU 단위의 세밀한 증분으로 끊김 없이 스케일하며 사용량에 비례 과금하는 관계형 DB로, 변동 큰 워크로드에 적합하다. A는 고정 용량이라 유휴 비용이 크다. C는 분석용 웨어하우스다. D는 "관계형 필요" 전제에 맞지 않는다. 함정: "관계형 + 변동 + 비용 비례"는 Aurora Serverless v2다.
+해설: **Aurora Serverless v2**는 0.5 ACU 단위의 세밀한 증분으로 끊김 없이 스케일하며 사용량에 비례 과금하는 관계형 DB로, 변동 큰 워크로드에 적합하다. C는 고정 용량이라 유휴 비용이 크다. B는 분석용 웨어하우스다. D는 "관계형 필요" 전제에 맞지 않는다. 함정: "관계형 + 변동 + 비용 비례"는 Aurora Serverless v2다.
 
 ---
 
 **문제 8.** 글로벌 제조사가 EU 워크로드의 데이터가 EU 외 리전으로 나가지 못하게 강제하려 한다. 계정 root조차 비EU 리전에 리소스를 만들 수 없어야 한다. 가장 적합한 통제는?
 
-A) IAM Policy에 리전 조건을 추가해 사용자별 제한
+A) SCP DenyRegions(`aws:RequestedRegion`)
 
-B) SCP DenyRegions(`aws:RequestedRegion`)
+B) IAM Policy에 리전 조건을 추가해 사용자별 제한
 
-C) NACL로 비EU 리전 네트워크 트래픽 차단
+C) Config Rule로 비EU 리전 리소스를 탐지(탐지만)
 
-D) Config Rule로 비EU 리전 리소스를 탐지(탐지만)
+D) NACL로 비EU 리전 네트워크 트래픽 차단
 
-**정답: B**
+**정답: A**
 
-해설: SCP는 권한 상한선으로 root조차 막으므로(관리 계정만 예외), `aws:RequestedRegion` 조건의 DenyRegions로 비EU 리전 API를 차단하면 누구도 그 리전에 리소스를 못 만든다. A는 root에 적용되지 않고, C는 네트워크 계층이라 리소스 생성을 못 막으며, D는 사후 탐지일 뿐이다. 함정: "root도 막는 리전 강제"는 SCP다.
+해설: SCP는 권한 상한선으로 root조차 막으므로(관리 계정만 예외), `aws:RequestedRegion` 조건의 DenyRegions로 비EU 리전 API를 차단하면 누구도 그 리전에 리소스를 못 만든다. B는 root에 적용되지 않고, D는 네트워크 계층이라 리소스 생성을 못 막으며, C는 사후 탐지일 뿐이다. 함정: "root도 막는 리전 강제"는 SCP다.
 
 ---
 
@@ -207,31 +207,31 @@ D) Security Group 규칙 강화로 인바운드 제한
 
 A) Trusted Advisor로 내결함성 카테고리 점검
 
-B) AWS FIS + EventBridge Scheduler (+ Resilience Hub로 평가)
+B) Backup Restore를 분기마다 수동 실행해 복구 확인
 
-C) Backup Restore를 분기마다 수동 실행해 복구 확인
+C) CloudWatch Alarm으로 장애 지표를 모니터링
 
-D) CloudWatch Alarm으로 장애 지표를 모니터링
+D) AWS FIS + EventBridge Scheduler (+ Resilience Hub로 평가)
 
-**정답: B**
+**정답: D**
 
-해설: **AWS FIS(Fault Injection Service)**가 통제된 장애를 주입(카오스 엔지니어링)해 복구를 검증하고, **EventBridge Scheduler**로 분기별 자동 실행하며, **Resilience Hub**가 RTO/RPO 정책 대비 복원력을 평가한다 — 규제가 요구하는 "DR 입증"을 자동화한다. A·D는 DR 입증 도구가 아니고, C는 수동이라 정기 자동 검증이 아니다. 함정: "의도적 장애 주입·DR 입증·자동화"는 FIS + Scheduler다.
+해설: **AWS FIS(Fault Injection Service)**가 통제된 장애를 주입(카오스 엔지니어링)해 복구를 검증하고, **EventBridge Scheduler**로 분기별 자동 실행하며, **Resilience Hub**가 RTO/RPO 정책 대비 복원력을 평가한다 — 규제가 요구하는 "DR 입증"을 자동화한다. A·C는 DR 입증 도구가 아니고, B는 수동이라 정기 자동 검증이 아니다. 함정: "의도적 장애 주입·DR 입증·자동화"는 FIS + Scheduler다.
 
 ---
 
 **문제 11.** 한 스타트업이 100배로 성장해 Lambda·Fargate 비용이 월 수만 달러가 됐다. 서버리스를 유지하면서 약정 할인을 받되 리전·패밀리 변경 유연성도 원한다. 가장 적합한 것은?
 
-A) EC2 Instance Savings Plans (특정 리전·family 고정)
+A) Spot Instances (회수 위험 있는 즉시 할인)
 
-B) Compute Savings Plans
+B) Standard Reserved Instances (EC2 family·OS 고정)
 
-C) Standard Reserved Instances (EC2 family·OS 고정)
+C) EC2 Instance Savings Plans (특정 리전·family 고정)
 
-D) Spot Instances (회수 위험 있는 즉시 할인)
+D) Compute Savings Plans
 
-**정답: B**
+**정답: D**
 
-해설: **Compute Savings Plans**는 EC2·**Fargate·Lambda**를 모두 커버하며 리전·패밀리·OS 무관하게 적용되는 최고 유연성 약정으로, 서버리스를 유지한 채 할인을 얻는다. A·C는 EC2에만 적용되어 Lambda·Fargate를 커버하지 못한다. D는 약정 할인이 아니다. 함정: "Lambda·Fargate 절감 + 유연성"은 Compute SP다.
+해설: **Compute Savings Plans**는 EC2·**Fargate·Lambda**를 모두 커버하며 리전·패밀리·OS 무관하게 적용되는 최고 유연성 약정으로, 서버리스를 유지한 채 할인을 얻는다. C·B는 EC2에만 적용되어 Lambda·Fargate를 커버하지 못한다. A는 약정 할인이 아니다. 함정: "Lambda·Fargate 절감 + 유연성"은 Compute SP다.
 
 ---
 
@@ -239,15 +239,15 @@ D) Spot Instances (회수 위험 있는 즉시 할인)
 
 A) 하나의 케이스로 단순화해 GovCloud만 적용
 
-B) 제약을 독립 분해 — GovCloud+HIPAA Eligible+BAA(컴플라이언스), Glacier Deep Archive+Vault Lock Compliance(30년 WORM), MediaLive/Connect(라이브, GovCloud 지원 확인)
+B) 모든 데이터를 단일 S3 버킷에 저장
 
-C) 비용을 이유로 일반 리전 사용
+C) 제약을 독립 분해 — GovCloud+HIPAA Eligible+BAA(컴플라이언스), Glacier Deep Archive+Vault Lock Compliance(30년 WORM), MediaLive/Connect(라이브, GovCloud 지원 확인)
 
-D) 모든 데이터를 단일 S3 버킷에 저장
+D) 비용을 이유로 일반 리전 사용
 
-**정답: B**
+**정답: C**
 
-해설: Pro 시험의 핵심은 혼합 제약을 **각각 독립적으로 분해**하는 것이다. PHI+FedRAMP High → GovCloud + HIPAA Eligible + BAA, 30년 WORM → Glacier Deep Archive + Vault Lock Compliance, 라이브 → MediaLive/Connect(단 해당 환경 서비스 지원 확인)로 제약마다 다른 서비스를 매핑한다. A는 한 케이스로 단순화하는 전형적 함정(다른 제약을 놓침), C는 FedRAMP High·PHI 위반, D는 격리·WORM·접근 통제를 무시한다. 함정: "여러 제약 동시"는 단순화가 아니라 독립 분해다.
+해설: Pro 시험의 핵심은 혼합 제약을 **각각 독립적으로 분해**하는 것이다. PHI+FedRAMP High → GovCloud + HIPAA Eligible + BAA, 30년 WORM → Glacier Deep Archive + Vault Lock Compliance, 라이브 → MediaLive/Connect(단 해당 환경 서비스 지원 확인)로 제약마다 다른 서비스를 매핑한다. A는 한 케이스로 단순화하는 전형적 함정(다른 제약을 놓침), D는 FedRAMP High·PHI 위반, B는 격리·WORM·접근 통제를 무시한다. 함정: "여러 제약 동시"는 단순화가 아니라 독립 분해다.
 
 ---
 

@@ -256,7 +256,7 @@ ECS Service Connect는 App Mesh처럼 라우트 가중치를 직접 선언하지
 
 | 차원 | AWS | GCP | Azure |
 |------|-----|-----|-------|
-| 매니지드 메시 | App Mesh (2026-09-30 지원 종료), Service Connect | Anthos Service Mesh (Istio 기반) | Service Mesh (Open Service Mesh, OSM) |
+| 매니지드 메시 | App Mesh (2026-09-30 지원 종료됨), Service Connect | Anthos Service Mesh (Istio 기반) | Service Mesh (Open Service Mesh, OSM) |
 | 디스커버리 | Cloud Map | Service Directory | Azure Service Fabric |
 | Envoy 통합 | 가능 (App Mesh, Service Connect) | 표준 | 표준 |
 | Istio 매니지드 | EKS Add-on | Anthos Service Mesh | AKS Open Service Mesh (Deprecated 2024) |
@@ -305,73 +305,73 @@ Service Mesh Interface(SMI)는 K8s SIG가 만들려 한 메시 표준 API였는�
 
 **문제 1.** 한 핀테크가 ECS Fargate 위 마이크로서비스 30개를 운영한다. 다음을 모두 만족해야 한다. ① 모든 통신 mTLS ② 새 버전을 5% 트래픽 카나리 ③ 서비스별 서킷 브레이커. 어떤 도구를 쓰는가?
 
-A) ALB Weighted Target Group + ACM Public Certificate
-B) AWS App Mesh + ACM Private CA
-C) Cloud Map만
-D) Route 53 Weighted Routing
+A) Route 53 Weighted Routing
+B) Cloud Map만
+C) ALB Weighted Target Group + ACM Public Certificate
+D) AWS App Mesh + ACM Private CA
 
-**정답: B**
-해설: 풀 메시 기능 세 가지(mTLS·가중치 카나리·서킷 브레이커)는 App Mesh의 영역이다. ACM Private CA로 단명 mTLS 인증서 발급·자동 회전, Virtual Router로 5% 가중치 카나리, Virtual Node에 서킷 브레이커 정책. A는 ACM Public은 외부 도메인용이고 ALB는 서킷 브레이커 없음. C는 디스커버리만, 메시 기능 없음. D는 DNS 레벨 가중치라 1% 단위 제어·서킷 브레이커 불가. 실무 추가: App Mesh는 2026-09-30 지원이 종료되어 신규는 EKS + Istio 등이 대안이지만, 시험 문항은 출제 시점 기준 답을 묻는다.
+**정답: D**
+해설: 풀 메시 기능 세 가지(mTLS·가중치 카나리·서킷 브레이커)는 App Mesh의 영역이다. ACM Private CA로 단명 mTLS 인증서 발급·자동 회전, Virtual Router로 5% 가중치 카나리, Virtual Node에 서킷 브레이커 정책. C는 ACM Public은 외부 도메인용이고 ALB는 서킷 브레이커 없음. B는 디스커버리만, 메시 기능 없음. A는 DNS 레벨 가중치라 1% 단위 제어·서킷 브레이커 불가. 실무 추가: App Mesh는 2026-09-30 지원이 종료되어 신규는 EKS + Istio 등이 대안이지만, 시험 문항은 출제 시점 기준 답을 묻는다.
 
 ---
 
 **문제 2.** ECS Cluster 안에서 마이크로서비스 간 단순 디스커버리·재시도·CloudWatch 메트릭이 자동 제공되고 운영 부담이 최소인 옵션은?
 
-A) AWS App Mesh
+A) Cloud Map + 수동 클라이언트 LB
 B) ECS Service Connect
-C) Cloud Map + 수동 클라이언트 LB
+C) AWS App Mesh
 D) ALB per Service
 
 **정답: B**
-해설: ECS Service Connect는 ECS Service 옵션 한 블록으로 Envoy 사이드카 자동 주입·Cloud Map 자동 등록·재시도·CloudWatch 메트릭을 기본 제공한다. A는 풀 메시로 운영 부담이 더 큼(Virtual Service·Router·Node 매니페스트 작성). C는 모든 통합을 수동. D는 서비스 30개면 ALB 30개로 비용·운영 부담 큼. 함정: "메시 = App Mesh"라는 단순 매칭. Service Connect는 가벼운 메시로 ECS 표준이다.
+해설: ECS Service Connect는 ECS Service 옵션 한 블록으로 Envoy 사이드카 자동 주입·Cloud Map 자동 등록·재시도·CloudWatch 메트릭을 기본 제공한다. C는 풀 메시로 운영 부담이 더 큼(Virtual Service·Router·Node 매니페스트 작성). A는 모든 통합을 수동. D는 서비스 30개면 ALB 30개로 비용·운영 부담 큼. 함정: "메시 = App Mesh"라는 단순 매칭. Service Connect는 가벼운 메시로 ECS 표준이다.
 
 ---
 
 **문제 3.** 외부 사용자가 HTTPS로 진입하고 JWT 인증·rate limiting이 필요. 내부 East-West는 메시. 외부 진입에 가장 적합한 서비스는?
 
-A) AWS App Mesh
-B) API Gateway + Cognito
-C) Cloud Map Public Namespace
-D) NLB
+A) API Gateway + Cognito
+B) Cloud Map Public Namespace
+C) NLB
+D) AWS App Mesh
 
-**정답: B**
-해설: 외부 진입 + 인증·인가 + rate limiting은 API Gateway의 영역이다. Cognito와 통합해 JWT 검증, usage plan으로 rate limit. A는 East-West 메시로 외부 진입에 부적합. C는 디스커버리이지 진입점 아님. D는 L4 진입으로 HTTP 인증·rate limit 없음. 추가 학습: API Gateway가 메시 진입점 역할도 할 수 있어서 Service Mesh의 ingress gateway 패턴을 대체 가능.
+**정답: A**
+해설: 외부 진입 + 인증·인가 + rate limiting은 API Gateway의 영역이다. Cognito와 통합해 JWT 검증, usage plan으로 rate limit. D는 East-West 메시로 외부 진입에 부적합. B는 디스커버리이지 진입점 아님. C는 L4 진입으로 HTTP 인증·rate limit 없음. 추가 학습: API Gateway가 메시 진입점 역할도 할 수 있어서 Service Mesh의 ingress gateway 패턴을 대체 가능.
 
 ---
 
 **문제 4.** App Mesh의 Virtual Router에서 v1=100, v2=0으로 시작해 매시간 v2 비율을 10%씩 올린다. 이 패턴의 이름은?
 
-A) Blue/Green
-B) 카나리(Canary)
-C) A/B Test
-D) Shadow Deployment
+A) 카나리(Canary)
+B) A/B Test
+C) Shadow Deployment
+D) Blue/Green
 
-**정답: B**
+**정답: A**
 해설: 가중치를 점진적으로 늘려가는 패턴이 카나리. Blue/Green은 0% → 100%로 한 번에 전환하는 패턴(롤백 빠름이 장점). A/B Test는 사용자 segment로 분기(성능보다 사용자 행동 측정 목적). Shadow는 트래픽 복제(v2가 응답에 영향 없이 같은 요청 처리)로 검증. 함정: Blue/Green을 카나리와 혼동. CodeDeploy의 "Linear"·"Canary" 옵션도 가중치 점진 증가로 카나리 패턴이다.
 
 ---
 
 **문제 5.** Cloud Map Private DNS Namespace의 동작은?
 
-A) 공개 인터넷에서 조회 가능
+A) AWS 전체 모든 VPC에서 자동 조회
 B) Route 53 Private Hosted Zone 자동 생성, 연결된 VPC 내부에서만 조회
-C) IPv6 전용
-D) AWS 전체 모든 VPC에서 자동 조회
+C) 공개 인터넷에서 조회 가능
+D) IPv6 전용
 
 **정답: B**
-해설: Private DNS Namespace는 내부적으로 Route 53 Private Hosted Zone을 만들어 지정 VPC에 연결한다. 해당 VPC 내부에서만 조회 가능. 다른 VPC에서 조회하려면 VPC Peering·Transit Gateway + Private Hosted Zone 공유 설정이 추가로 필요. A는 Public Namespace의 동작. C는 별도 옵션. D는 자동 아님. 함정: VPC 연결을 깜빡하면 조회 실패로 디버깅이 어려움.
+해설: Private DNS Namespace는 내부적으로 Route 53 Private Hosted Zone을 만들어 지정 VPC에 연결한다. 해당 VPC 내부에서만 조회 가능. 다른 VPC에서 조회하려면 VPC Peering·Transit Gateway + Private Hosted Zone 공유 설정이 추가로 필요. C는 Public Namespace의 동작. D는 별도 옵션. A는 자동 아님. 함정: VPC 연결을 깜빡하면 조회 실패로 디버깅이 어려움.
 
 ---
 
 **문제 6.** 모든 마이크로서비스 통신을 mTLS로 보호하고 인증서는 24시간 단명으로 자동 회전. 가장 적합한 조합은?
 
-A) ACM Public Certificate + ALB Listener
-B) ACM Private CA + App Mesh
-C) Self-signed 인증서 수동 회전
-D) IAM Access Key
+A) ACM Private CA + App Mesh
+B) IAM Access Key
+C) ACM Public Certificate + ALB Listener
+D) Self-signed 인증서 수동 회전
 
-**정답: B**
-해설: ACM Private CA에서 단명 인증서 발급·자동 회전, App Mesh가 Envoy 사이드카에 자동 주입해 mTLS 양방향 검증. A는 Public이라 외부 도메인용이고 단명 회전 패턴이 아님. C는 수동 회전이라 운영 부담 거대·인적 실수 위험. D는 IAM이고 mTLS와 무관. 추가 학습: 인증서 수명을 짧게 잡는 발상은 SPIFFE/SPIRE 프로젝트의 핵심 원리이기도 함. EKS + cert-manager + ACM Private CA 조합으로 같은 패턴 구현 가능. 참고: App Mesh는 2026-09-30 지원이 종료됐고, 시험 문항은 옛 기준일 수 있다.
+**정답: A**
+해설: ACM Private CA에서 단명 인증서 발급·자동 회전, App Mesh가 Envoy 사이드카에 자동 주입해 mTLS 양방향 검증. C는 Public이라 외부 도메인용이고 단명 회전 패턴이 아님. D는 수동 회전이라 운영 부담 거대·인적 실수 위험. B는 IAM이고 mTLS와 무관. 추가 학습: 인증서 수명을 짧게 잡는 발상은 SPIFFE/SPIRE 프로젝트의 핵심 원리이기도 함. EKS + cert-manager + ACM Private CA 조합으로 같은 패턴 구현 가능. 참고: App Mesh는 2026-09-30 지원이 종료됐고, 시험 문항은 옛 기준일 수 있다.
 
 ---
 

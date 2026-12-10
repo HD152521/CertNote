@@ -272,12 +272,12 @@ cat soft.txt           # No such file (깨진 링크)
 
 **문제 1.** 파일의 권한을 `rwxr-xr-x`로 설정하는 chmod 명령으로 옳은 것은?
 
-A) chmod 644 file
-B) chmod 755 file
-C) chmod 777 file
-D) chmod 700 file
+A) chmod 755 file
+B) chmod 777 file
+C) chmod 700 file
+D) chmod 644 file
 
-**정답: B**
+**정답: A**
 
 해설: rwx=4+2+1=7, r-x=4+1=5, r-x=5 이므로 755다. 644는 rw-r--r--, 777은 rwxrwxrwx, 700은 rwx------이다.
 
@@ -285,12 +285,12 @@ D) chmod 700 file
 
 **문제 2.** 디렉터리 `/data` 이하의 모든 파일의 소유자를 `alice`, 그룹을 `staff`로 한 번에 바꾸는 명령은?
 
-A) chown alice.staff /data
-B) chown -r alice:staff /data
-C) chown -R alice:staff /data
-D) chgrp -R alice:staff /data
+A) chown -R alice:staff /data
+B) chgrp -R alice:staff /data
+C) chown alice.staff /data
+D) chown -r alice:staff /data
 
-**정답: C**
+**정답: A**
 
 해설: 재귀 옵션은 대문자 `-R`이며, 소유자와 그룹은 콜론으로 구분한다. 소문자 `-r`은 chown의 재귀 옵션이 아니다. `chgrp`는 그룹만 변경하므로 소유자까지 바꿀 수 없다.
 
@@ -298,12 +298,12 @@ D) chgrp -R alice:staff /data
 
 **문제 3.** `/tmp` 아래에서 7일보다 더 오래 전에 수정된 파일을 찾는 명령은?
 
-A) find /tmp -mtime -7
-B) find /tmp -mtime 7
-C) find /tmp -mtime +7
+A) find /tmp -mtime +7
+B) find /tmp -mtime -7
+C) find /tmp -mtime 7
 D) find /tmp -atime +7
 
-**정답: C**
+**정답: A**
 
 해설: `-mtime +7`은 7일보다 더 오래된(이전) 수정 파일을 의미한다. `-7`은 7일 이내(최근), `7`은 정확히 7일 전, `-atime`은 접근 시간 기준이다.
 
@@ -311,12 +311,12 @@ D) find /tmp -atime +7
 
 **문제 4.** 파일 내용에서 "error"가 포함되지 **않은** 줄만 출력하는 grep 옵션은?
 
-A) grep -i error file
-B) grep -n error file
-C) grep -c error file
-D) grep -v error file
+A) grep -v error file
+B) grep -c error file
+C) grep -n error file
+D) grep -i error file
 
-**정답: D**
+**정답: A**
 
 해설: `-v`는 반전(invert) 옵션으로 패턴이 일치하지 않는 줄을 출력한다. `-i`는 대소문자 무시, `-n`은 줄 번호 출력, `-c`는 일치하는 줄의 개수를 센다.
 
@@ -324,12 +324,12 @@ D) grep -v error file
 
 **문제 5.** PID 1234 프로세스를 무시할 수 없게 강제로 종료하는 명령은?
 
-A) kill -1 1234
+A) kill -9 1234
 B) kill -15 1234
-C) kill -9 1234
+C) kill -1 1234
 D) kill -HUP 1234
 
-**정답: C**
+**정답: A**
 
 해설: 시그널 9(SIGKILL)는 프로세스가 가로채거나 무시할 수 없는 강제 종료 시그널이다. -1(HUP)은 설정 재읽기, -15(TERM)는 정상 종료 요청(기본값)이다.
 
@@ -350,12 +350,12 @@ D) cp orig link
 
 **문제 7.** 데몬에게 설정 파일을 다시 읽도록 SIGHUP 시그널을 보내는 명령으로 옳은 것은?
 
-A) kill -9 PID
-B) kill -1 PID
-C) kill -15 PID
-D) kill -19 PID
+A) kill -15 PID
+B) kill -19 PID
+C) kill -9 PID
+D) kill -1 PID
 
-**정답: B**
+**정답: D**
 
 해설: SIGHUP은 시그널 번호 1이며, 많은 데몬이 이를 받으면 재시작 없이 설정 파일을 다시 읽는다(reload). 9는 KILL, 15는 TERM, 19는 STOP(일시 정지)이다.
 

@@ -165,83 +165,83 @@ The categories that appear on the SAP exam map almost entirely as: (1) "reduce A
 
 A) Consolidate Athena Workgroups into one
 B) Create a Curated tier with Glue ETL using Parquet + snappy compression + date partitions
-C) Enable only Result Reuse
-D) Move to Glacier after 30 days with an S3 Lifecycle rule
+C) Move to Glacier after 30 days with an S3 Lifecycle rule
+D) Enable only Result Reuse
 
 **Answer: B**
-Explanation: Athena bills $5 per 1TB scanned, so the key to cost savings is reducing scan volume. Combining Parquet (columnar, scanning only needed columns) + compression (snappy shrinking 5-10x) + partitions (scanning only the prefix for the WHERE condition) cuts scan volume by nearly 100x and cost by the same amount. A (Workgroup) is cost isolation and limit-setting, not savings itself. C (Result Reuse) only helps with repeated identical queries and is limited for varied queries. D (Lifecycle) reduces storage cost, unrelated to query scan cost, and Athena can't directly query Glacier data anyway. Trap: "Athena cost is exploding" is almost always the problem of querying raw directly, and the answer is a Curated tier (Parquet + partitions + compression).
+Explanation: Athena bills $5 per 1TB scanned, so the key to cost savings is reducing scan volume. Combining Parquet (columnar, scanning only needed columns) + compression (snappy shrinking 5-10x) + partitions (scanning only the prefix for the WHERE condition) cuts scan volume by nearly 100x and cost by the same amount. A (Workgroup) is cost isolation and limit-setting, not savings itself. D (Result Reuse) only helps with repeated identical queries and is limited for varied queries. C (Lifecycle) reduces storage cost, unrelated to query scan cost, and Athena can't directly query Glacier data anyway. Trap: "Athena cost is exploding" is almost always the problem of querying raw directly, and the answer is a Curated tier (Parquet + partitions + compression).
 
 ---
 
 **Question 2.** A security team stores 5 years of VPC Flow Logs with hourly partitions. There are about 44,000 partitions, and in Athena queries the partition metadata lookup (GetPartitions) takes longer than the query. How do you speed up queries without operational automation burden?
 
-A) Run a Glue Crawler every hour to register partitions in advance
-B) Enable Partition Projection to compute partition paths by rule
-C) Reduce partitions to daily, shrinking them to 365
-D) Switch to Redshift Spectrum
+A) Reduce partitions to daily, shrinking them to 365
+B) Switch to Redshift Spectrum
+C) Enable Partition Projection to compute partition paths by rule
+D) Run a Glue Crawler every hour to register partitions in advance
 
-**Answer: B**
-Explanation: Instead of storing partition information in the catalog one by one, Partition Projection declares range, type, and path template rules in TBLPROPERTIES and lets Athena compute partition paths directly without querying the catalog. Even with tens of thousands of partitions, GetPartitions calls drop to 0 so queries start immediately, and operational automation such as MSCK REPAIR or ALTER TABLE ADD PARTITION is unnecessary. A actually increases Crawler run cost and time and isn't a root fix. C loses the ability to analyze hourly. D uses the same catalog, so the same metadata bottleneck occurs. Trap: "tens of thousands of partitions + slow metadata lookup" is Partition Projection.
+**Answer: C**
+Explanation: Instead of storing partition information in the catalog one by one, Partition Projection declares range, type, and path template rules in TBLPROPERTIES and lets Athena compute partition paths directly without querying the catalog. Even with tens of thousands of partitions, GetPartitions calls drop to 0 so queries start immediately, and operational automation such as MSCK REPAIR or ALTER TABLE ADD PARTITION is unnecessary. D actually increases Crawler run cost and time and isn't a root fix. A loses the ability to analyze hourly. B uses the same catalog, so the same metadata bottleneck occurs. Trap: "tens of thousands of partitions + slow metadata lookup" is Partition Projection.
 
 ---
 
 **Question 3.** Patient data from several hospitals has been consolidated into one data lake. The data science team must see the diagnosis and treatment columns but must not see the patient name and national ID columns, and each hospital must see only its own hospital's data (rows). What is the most suitable setup?
 
-A) Separate prefixes with S3 bucket policies
-B) Control access per table with IAM policies
+A) Control access per table with IAM policies
+B) Separate prefixes with S3 bucket policies
 C) Set column-level and row-level permissions with Lake Formation
 D) Build an ETL that splits sensitive columns into a separate table
 
 **Answer: C**
-Explanation: Lake Formation is a governance layer on top of the Glue Catalog that centrally and declaratively manages column-level (masking/blocking specific columns), row-level (filter conditions), and cell-level permissions in the catalog. With LF-Tags you can also apply a policy like "block PII-tagged columns for the analytics team" in one go. A and B can only control down to the S3 prefix and table level, and column- and row-level control is impossible. D is possible, but the ETL complexity is large and the maintenance burden high, so it is not recommended. Trap: "different permissions per column and row of the same table" is impossible with IAM/S3 policies, and Lake Formation is the answer.
+Explanation: Lake Formation is a governance layer on top of the Glue Catalog that centrally and declaratively manages column-level (masking/blocking specific columns), row-level (filter conditions), and cell-level permissions in the catalog. With LF-Tags you can also apply a policy like "block PII-tagged columns for the analytics team" in one go. B and A can only control down to the S3 prefix and table level, and column- and row-level control is impossible. D is possible, but the ETL complexity is large and the maintenance burden high, so it is not recommended. Trap: "different permissions per column and row of the same table" is impossible with IAM/S3 policies, and Lake Formation is the answer.
 
 ---
 
 **Question 4.** To comply with GDPR, you must delete all records of a specific user from 5 years of clickstream data. Hundreds of deletion requests arrive each week and the data is scattered across thousands of partitions. A traditional Parquet lake would have to rewrite entire partitions, which is inefficient. What is the most suitable setup?
 
-A) Filter at response time with S3 Object Lambda
-B) Apache Iceberg table format + row-level DELETE
-C) Regenerate the entire table every time with Athena CTAS
-D) Delete previous versions with S3 versioning
+A) Regenerate the entire table every time with Athena CTAS
+B) Delete previous versions with S3 versioning
+C) Apache Iceberg table format + row-level DELETE
+D) Filter at response time with S3 Object Lambda
 
-**Answer: B**
-Explanation: Iceberg (or Hudi/Delta) puts a transactional metadata layer on top of Parquet to support row-level DELETE/UPDATE/MERGE. It efficiently updates only the affected files and maintains consistency with the transaction log, so there's no need to reprocess entire partitions as in a traditional lake. It is natively supported in Glue 4.0+/Athena Engine v3. A doesn't actually delete the data, so it doesn't achieve GDPR compliance (the stored original remains). C is the height of inefficiency, regenerating everything each time. D is object-level versioning, not row-level deletion. Trap: "data lake + DELETE/UPDATE/GDPR/upsert" is almost always a table format (Iceberg/Hudi/Delta).
+**Answer: C**
+Explanation: Iceberg (or Hudi/Delta) puts a transactional metadata layer on top of Parquet to support row-level DELETE/UPDATE/MERGE. It efficiently updates only the affected files and maintains consistency with the transaction log, so there's no need to reprocess entire partitions as in a traditional lake. It is natively supported in Glue 4.0+/Athena Engine v3. D doesn't actually delete the data, so it doesn't achieve GDPR compliance (the stored original remains). A is the height of inefficiency, regenerating everything each time. B is object-level versioning, not row-level deletion. Trap: "data lake + DELETE/UPDATE/GDPR/upsert" is almost always a table format (Iceberg/Hudi/Delta).
 
 ---
 
 **Question 5.** Kinesis Firehose drops a small Parquet file (average 800KB) into S3 every minute. After 1,440 files per day × 90 days = about 130,000 files accumulated, Athena queries became slow and S3 GET request costs rose. What is the most suitable solution?
 
 A) Change the file format to ORC
-B) Increase the Firehose buffer size and apply periodic compaction (merging small files)
-C) Partition more finely, down to the minute
+B) Partition more finely, down to the minute
+C) Increase the Firehose buffer size and apply periodic compaction (merging small files)
 D) Use S3 Select instead of Athena
 
-**Answer: B**
-Explanation: This is the Small File Problem. The ideal Parquet file size is 128MB to 1GB, but with hundreds of thousands of 800KB files, the footer metadata read overhead and the number of S3 GET requests explode. Increase the Firehose buffer size (or buffer interval) to generate larger files, and merge (compact) the small files already accumulated with Glue ETL's repartition/coalesce or Athena CTAS. A (ORC) only changes the format and the small file problem is the same. C partitions even more finely and worsens the problem. D (S3 Select) is for partial retrieval from a single object, not for large-scale analytic queries. Trap: "hundreds of thousands of small files + slow queries" calls for compaction, not a format change.
+**Answer: C**
+Explanation: This is the Small File Problem. The ideal Parquet file size is 128MB to 1GB, but with hundreds of thousands of 800KB files, the footer metadata read overhead and the number of S3 GET requests explode. Increase the Firehose buffer size (or buffer interval) to generate larger files, and merge (compact) the small files already accumulated with Glue ETL's repartition/coalesce or Athena CTAS. A (ORC) only changes the format and the small file problem is the same. B partitions even more finely and worsens the problem. D (S3 Select) is for partial retrieval from a single object, not for large-scale analytic queries. Trap: "hundreds of thousands of small files + slow queries" calls for compaction, not a format change.
 
 ---
 
 **Question 6.** You must join S3 data in the data lake (customer orders) with real-time inventory data in an operational DynamoDB in a single SQL query. How do you run an integrated query without moving or replicating data?
 
-A) Export DynamoDB to S3 and query with Athena
-B) Athena Federated Query + DynamoDB connector
-C) Redshift Spectrum
-D) Create an hourly join table with Glue ETL
+A) Redshift Spectrum
+B) Create an hourly join table with Glue ETL
+C) Athena Federated Query + DynamoDB connector
+D) Export DynamoDB to S3 and query with Athena
 
-**Answer: B**
-Explanation: Athena Federated Query queries and joins data sources outside S3 (DynamoDB, RDS, CloudWatch, Redshift, etc.) directly with SQL through Lambda connectors. Without moving or replicating data, the connector fetches the data it needs from the source at query time (minimized by predicate pushdown). A involves data movement and loses real-time freshness. C is for S3/Redshift data, not a direct DynamoDB join. D is hourly replication, so it lacks real-time freshness and adds operational burden. Trap: "integrated query across multiple sources without moving data" is Federated Query. However, Federated Query suits joining small reference data and is unsuitable for analyzing an entire large operational DB (in that case, replicate to S3 with DMS and then query).
+**Answer: C**
+Explanation: Athena Federated Query queries and joins data sources outside S3 (DynamoDB, RDS, CloudWatch, Redshift, etc.) directly with SQL through Lambda connectors. Without moving or replicating data, the connector fetches the data it needs from the source at query time (minimized by predicate pushdown). D involves data movement and loses real-time freshness. A is for S3/Redshift data, not a direct DynamoDB join. B is hourly replication, so it lacks real-time freshness and adds operational burden. Trap: "integrated query across multiple sources without moving data" is Federated Query. However, Federated Query suits joining small reference data and is unsuitable for analyzing an entire large operational DB (in that case, replicate to S3 with DMS and then query).
 
 ---
 
 **Question 7.** A Glue ETL Job must transform only the new data in Raw into Curated each day. Reprocessing all the data every time accumulates cost and time. What is the most suitable feature?
 
-A) Rerun the Glue Crawler
-B) Enable Glue Job Bookmark
-C) Athena Result Reuse
+A) Athena Result Reuse
+B) Rerun the Glue Crawler
+C) Enable Glue Job Bookmark
 D) DataBrew profiling
 
-**Answer: B**
-Explanation: Glue Job Bookmark stores as state the inputs processed in the previous run (file names and timestamps of S3 objects, keys/timestamps in JDBC), providing incremental ETL that processes only newly added data on the next run. A (Crawler) is for schema inference and catalog registration, not incremental ETL processing. C (Result Reuse) is reuse of Athena query results and unrelated to Glue ETL. D (DataBrew) is no-code profiling. Trap: a Bookmark "skips processed inputs" and does not prevent output duplication, so if exactly-once is needed, you must additionally design Iceberg/Hudi MERGE or idempotent output keys.
+**Answer: C**
+Explanation: Glue Job Bookmark stores as state the inputs processed in the previous run (file names and timestamps of S3 objects, keys/timestamps in JDBC), providing incremental ETL that processes only newly added data on the next run. B (Crawler) is for schema inference and catalog registration, not incremental ETL processing. A (Result Reuse) is reuse of Athena query results and unrelated to Glue ETL. D (DataBrew) is no-code profiling. Trap: a Bookmark "skips processed inputs" and does not prevent output duplication, so if exactly-once is needed, you must additionally design Iceberg/Hudi MERGE or idempotent output keys.
 
 ---
 

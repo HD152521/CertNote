@@ -60,46 +60,46 @@
 
 **Question 1.** What is the most appropriate reason the prompt "Analyze this data" is ambiguous?
 
-A) The sentence is too short  
-B) The instruction on by what criteria and how to analyze, and the output format, are missing  
-C) It is written in Korean  
-D) It uses polite speech  
+A) It is written in Korean  
+B) The sentence is too short  
+C) It uses polite speech  
+D) The instruction on by what criteria and how to analyze, and the output format, are missing  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Ambiguity is not a matter of length or language but arises when the specificity of the task (by what criteria) and the output format are missing. With "analyze this" alone, the model cannot know from what perspective or in what format it should answer.
 
 ---
 
 **Question 2.** When putting both a long reference document and the actual instruction into a prompt, which arrangement is more stable?
 
-A) Write the instruction first and attach the document after  
-B) Put the document first and the instruction after  
-C) Mix the document and the instruction in a single sentence  
-D) The order of arrangement has no effect on the result  
+A) The order of arrangement has no effect on the result  
+B) Mix the document and the instruction in a single sentence  
+C) Put the document first and the instruction after  
+D) Write the instruction first and attach the document after  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: If you present the reference material first and put the actual instruction after, it becomes a structure where the model, having read all the material, confirms once more at the end "what it is being asked to do now," and so it follows the instruction more reliably.
 
 ---
 
 **Question 3.** Which of the following instructions specifies the output format most concretely?
 
-A) "Tidy it up reasonably and tell me"  
+A) "Summarize in at most 5 bullets, each bullet one sentence"  
 B) "Explain it in detail"  
-C) "Summarize in at most 5 bullets, each bullet one sentence"  
+C) "Tidy it up reasonably and tell me"  
 D) "Summarize it"  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: It nails down the length (at most 5) and the structure (bullets, one sentence) with numbers and shapes. The rest are expressions like "reasonably" and "in detail" whose standard can be interpreted differently by different people.
 
 ---
 
 **Question 4.** What is the most appropriate item to check first when inspecting an ambiguous prompt?
 
-A) How many characters it has  
-B) Which of context, task, output format, and success criteria is missing  
-C) Whether it is polite speech or casual speech  
-D) Whether it is in English or Korean  
+A) Whether it is polite speech or casual speech  
+B) Whether it is in English or Korean  
+C) How many characters it has  
+D) Which of context, task, output format, and success criteria is missing  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The cause of ambiguity is usually one of omitted context, an unclear task, an unspecified format, or no success criteria. Checking these four item by item and filling in the missing pieces is the rewriting procedure.

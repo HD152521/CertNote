@@ -110,14 +110,14 @@ Route 53은 "이름 한 번 묻는 것"을 글로벌 트래픽 조종 장치로 
 
 **문제 1.** 한 글로벌 SaaS가 전 세계 사용자에게 **네트워크 지연이 가장 낮은 리전**으로 트래픽을 보내려 한다. 가장 적절한 Route 53 라우팅 정책은?
 
-A) Geolocation
-B) Latency
-C) Weighted
-D) Simple
+A) Simple
+B) Weighted
+C) Latency
+D) Geolocation
 
-**정답: B**
+**정답: C**
 
-해설: Latency 라우팅은 사용자에서 각 리전까지의 실제 네트워크 지연을 측정해 가장 빠른 리전으로 보낸다. Geolocation(A)은 사용자의 지리적 위치로 보내는데, 국경 근처에서는 지리적으로 가까운 리전이 네트워크상 더 느릴 수 있어 "최저 지연"을 보장하지 못한다. Weighted(C)는 가중치 분배(카나리·테스트)용이고, Simple(D)은 고정 응답이라 지연 최적화를 못 한다. "가장 빠른/지연 최저" = Latency, "어느 나라/대륙" = Geolocation의 구분이 핵심이다.
+해설: Latency 라우팅은 사용자에서 각 리전까지의 실제 네트워크 지연을 측정해 가장 빠른 리전으로 보낸다. Geolocation(D)은 사용자의 지리적 위치로 보내는데, 국경 근처에서는 지리적으로 가까운 리전이 네트워크상 더 느릴 수 있어 "최저 지연"을 보장하지 못한다. Weighted(B)는 가중치 분배(카나리·테스트)용이고, Simple(A)은 고정 응답이라 지연 최적화를 못 한다. "가장 빠른/지연 최저" = Latency, "어느 나라/대륙" = Geolocation의 구분이 핵심이다.
 
 ---
 
@@ -136,14 +136,14 @@ D) NS 레코드 변경
 
 **문제 3.** 새 애플리케이션 버전을 전체 사용자의 약 10%에게만 노출해 문제를 조기에 감지하는 카나리 배포를 DNS 계층에서 하려 한다. 적절한 정책은?
 
-A) Failover
-B) Weighted (새 버전 10, 기존 90)
-C) Geolocation
-D) Multi-value Answer
+A) Geolocation
+B) Failover
+C) Multi-value Answer
+D) Weighted (새 버전 10, 기존 90)
 
-**정답: B**
+**정답: D**
 
-해설: Weighted 라우팅은 가중치 비율로 질의를 분배하므로, 새 버전 10·기존 90으로 두면 약 10%가 새 버전으로 가는 카나리 배포가 된다. Failover(A)는 DR용 Active-Passive 전환이고, Geolocation(C)은 위치 기반, Multi-value(D)는 헬스 체크 기반 라운드로빈으로 비율 제어가 아니다. 다만 DNS Weighted는 질의 단위 + TTL 캐싱이라 정밀하지 않으니, 요청 단위 세밀 카나리는 ALB 가중 타깃 그룹이 더 적합하다는 점도 함께 기억하면 좋다.
+해설: Weighted 라우팅은 가중치 비율로 질의를 분배하므로, 새 버전 10·기존 90으로 두면 약 10%가 새 버전으로 가는 카나리 배포가 된다. Failover(B)는 DR용 Active-Passive 전환이고, Geolocation(A)은 위치 기반, Multi-value(C)는 헬스 체크 기반 라운드로빈으로 비율 제어가 아니다. 다만 DNS Weighted는 질의 단위 + TTL 캐싱이라 정밀하지 않으니, 요청 단위 세밀 카나리는 ALB 가중 타깃 그룹이 더 적합하다는 점도 함께 기억하면 좋다.
 
 ---
 
@@ -162,40 +162,40 @@ D) DNSSEC 미설정
 
 **문제 5.** 온프레미스 데이터센터의 서버들이 AWS VPC 내부의 사설 DNS 이름(`db.internal.example.com`)을 해석할 수 있어야 한다. 적절한 구성은?
 
-A) Public Hosted Zone에 레코드 추가
-B) Route 53 Resolver Inbound Endpoint + Private Hosted Zone
+A) Route 53 Resolver Inbound Endpoint + Private Hosted Zone
+B) CloudFront 배포
 C) Route 53 Resolver Outbound Endpoint만
-D) CloudFront 배포
+D) Public Hosted Zone에 레코드 추가
 
-**정답: B**
+**정답: A**
 
-해설: AWS 내부 사설 이름은 Private Hosted Zone에 정의되고, 온프레미스가 그 이름을 해석하려면(온프레→AWS 방향 질의) Route 53 Resolver **Inbound** Endpoint가 필요하다 — 온프레 DNS가 이 엔드포인트로 질의를 보낸다. Outbound Endpoint(C)는 반대로 AWS가 온프레 이름을 해석할 때 쓰므로 방향이 틀렸다. Public Hosted Zone(A)은 사설 이름을 인터넷에 노출하므로 부적절하고, CloudFront(D)는 CDN으로 무관하다. 방향(Inbound=온프레→AWS)이 핵심이다.
+해설: AWS 내부 사설 이름은 Private Hosted Zone에 정의되고, 온프레미스가 그 이름을 해석하려면(온프레→AWS 방향 질의) Route 53 Resolver **Inbound** Endpoint가 필요하다 — 온프레 DNS가 이 엔드포인트로 질의를 보낸다. Outbound Endpoint(C)는 반대로 AWS가 온프레 이름을 해석할 때 쓰므로 방향이 틀렸다. Public Hosted Zone(D)은 사설 이름을 인터넷에 노출하므로 부적절하고, CloudFront(B)는 CDN으로 무관하다. 방향(Inbound=온프레→AWS)이 핵심이다.
 
 ---
 
 **문제 6.** 한 보안팀이 DNS 응답이 변조돼 사용자가 악성 사이트로 유도되는 **캐시 포이즈닝**을 막으려 한다. 적절한 통제와 그 성격은?
 
-A) DNSSEC 활성화 — 응답에 서명을 붙여 무결성 검증
-B) DNSSEC 활성화 — DNS 질의를 암호화해 기밀성 확보
+A) DNSSEC 활성화 — DNS 질의를 암호화해 기밀성 확보
+B) TTL을 0으로 설정
 C) Private Hosted Zone으로 전환
-D) TTL을 0으로 설정
+D) DNSSEC 활성화 — 응답에 서명을 붙여 무결성 검증
 
-**정답: A**
+**정답: D**
 
-해설: DNSSEC는 각 DNS 응답에 공개키 서명을 붙여 리졸버가 응답의 무결성(변조되지 않았고 진짜 권한 서버 것)을 검증하게 해 캐시 포이즈닝을 막는다 — CIA 중 무결성을 푼다. B는 흔한 오해로, DNSSEC는 질의/응답을 **암호화하지 않으며**(기밀성은 DoH/DoT의 영역), 서명만 한다. Private Hosted Zone(C)은 내부 전용 이름 공간일 뿐 변조 방지가 아니고, TTL 0(D)은 캐싱만 없앨 뿐 위조 응답 자체를 막지 못한다. Route 53에서는 Hosted Zone 서명 + Registrar DS 등록을 둘 다 해야 신뢰 체인이 완성된다.
+해설: DNSSEC는 각 DNS 응답에 공개키 서명을 붙여 리졸버가 응답의 무결성(변조되지 않았고 진짜 권한 서버 것)을 검증하게 해 캐시 포이즈닝을 막는다 — CIA 중 무결성을 푼다. A는 흔한 오해로, DNSSEC는 질의/응답을 **암호화하지 않으며**(기밀성은 DoH/DoT의 영역), 서명만 한다. Private Hosted Zone(C)은 내부 전용 이름 공간일 뿐 변조 방지가 아니고, TTL 0(B)은 캐싱만 없앨 뿐 위조 응답 자체를 막지 못한다. Route 53에서는 Hosted Zone 서명 + Registrar DS 등록을 둘 다 해야 신뢰 체인이 완성된다.
 
 ---
 
 **문제 7.** 한 아키텍트가 멀티 리전 페일오버를 Route 53 Failover 정책으로 구성했는데, 페일오버가 발동해도 사용자들이 한동안 죽은 리전으로 계속 접속한다. 전환을 더 빠르게 만드는 조치로 가장 적절한 것은?
 
-A) Health Check를 비활성화
-B) 레코드의 TTL을 짧게(예: 60초) 설정하고, 더 빠른 전환이 필요하면 Global Accelerator(애니캐스트) 고려
-C) Geolocation으로 정책 변경
-D) Hosted Zone을 Private으로 전환
+A) 레코드의 TTL을 짧게(예: 60초) 설정하고, 더 빠른 전환이 필요하면 Global Accelerator(애니캐스트) 고려
+B) Health Check를 비활성화
+C) Hosted Zone을 Private으로 전환
+D) Geolocation으로 정책 변경
 
-**정답: B**
+**정답: A**
 
-해설: DNS 기반 페일오버의 전환 속도는 레코드 TTL과 클라이언트 캐싱이 좌우하므로, TTL을 짧게 두면 리졸버가 더 빨리 새 응답을 받는다. DNS 캐싱과 무관하게 즉각 전환이 필요하면 단일 애니캐스트 IP를 쓰는 Global Accelerator로 네트워크 계층 라우팅을 고려한다. Health Check 비활성(A)은 비정상 감지를 없애 오히려 페일오버를 막고, Geolocation(C)은 위치 기반이라 페일오버 속도와 무관하며, Private 전환(D)은 내부 DNS로 공개 페일오버와 무관하다. TTL이 DNS 페일오버 속도의 핵심 변수다.
+해설: DNS 기반 페일오버의 전환 속도는 레코드 TTL과 클라이언트 캐싱이 좌우하므로, TTL을 짧게 두면 리졸버가 더 빨리 새 응답을 받는다. DNS 캐싱과 무관하게 즉각 전환이 필요하면 단일 애니캐스트 IP를 쓰는 Global Accelerator로 네트워크 계층 라우팅을 고려한다. Health Check 비활성(B)은 비정상 감지를 없애 오히려 페일오버를 막고, Geolocation(D)은 위치 기반이라 페일오버 속도와 무관하며, Private 전환(C)은 내부 DNS로 공개 페일오버와 무관하다. TTL이 DNS 페일오버 속도의 핵심 변수다.
 
 ---
 

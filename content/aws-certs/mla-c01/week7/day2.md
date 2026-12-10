@@ -248,25 +248,25 @@ Registry는 "모델을 저장하는 곳"이 아니라 **"모델의 상태를 선
 
 **문제 1.** SageMaker Model Registry에서 "사기 탐지"라는 한 가지 목적의 모델들을 여러 버전으로 묶어 관리하는 최상위 컨테이너는?
 
-A) Model Package (Version)  
-B) Model Package Group  
+A) Model Package Group  
+B) Model Package (Version)  
 C) Endpoint Config  
 D) Training Job  
 
-**정답: B**  
+**정답: A**  
 해설: Model Package Group은 동일 목적의 모델 버전들을 묶는 컨테이너이고, 그 안의 개별 버전이 Model Package다. C는 엔드포인트 배포 구성, D는 학습 작업으로 카탈로그 묶음과 무관하다.
 
 ---
 
 **문제 2.** 새 모델을 같은 Model Package Group에 등록할 때 버전 번호는 어떻게 되는가?
 
-A) 항상 1로 고정된다  
-B) 등록할 때마다 1씩 자동 증가한다  
-C) 사용자가 직접 임의 문자열을 지정해야 한다  
-D) 이전 버전을 덮어쓴다  
+A) 사용자가 직접 임의 문자열을 지정해야 한다  
+B) 이전 버전을 덮어쓴다  
+C) 항상 1로 고정된다  
+D) 등록할 때마다 1씩 자동 증가한다  
 
-**정답: B**  
-해설: 같은 그룹에 모델을 등록하면 버전이 1씩 자동 증가해 누적된다. A·D는 버전 누적 개념과 반대이고, C는 버전이 시스템에 의해 자동 부여되므로 틀리다.
+**정답: D**  
+해설: 같은 그룹에 모델을 등록하면 버전이 1씩 자동 증가해 누적된다. C·B는 버전 누적 개념과 반대이고, A는 버전이 시스템에 의해 자동 부여되므로 틀리다.
 
 ---
 
@@ -286,22 +286,22 @@ D) Approved → PendingManualApproval
 
 A) 승인 상태 변경 → EventBridge 이벤트 → CodePipeline/Lambda 배포  
 B) 승인 상태 변경 → S3 버전 관리만으로 자동 배포  
-C) 승인 상태 변경 → CloudFront 캐시 무효화  
-D) 승인 상태 변경 → Athena 쿼리 실행  
+C) 승인 상태 변경 → Athena 쿼리 실행  
+D) 승인 상태 변경 → CloudFront 캐시 무효화  
 
 **정답: A**  
-해설: 승인 상태 변경은 EventBridge 이벤트를 발생시키며, 이를 CodePipeline이나 Lambda가 받아 배포를 자동화하는 것이 표준 CI/CD 트리거 패턴이다. B·C·D는 배포 트리거와 직접 관련이 없다.
+해설: 승인 상태 변경은 EventBridge 이벤트를 발생시키며, 이를 CodePipeline이나 Lambda가 받아 배포를 자동화하는 것이 표준 CI/CD 트리거 패턴이다. B·D·C는 배포 트리거와 직접 관련이 없다.
 
 ---
 
 **문제 5.** 규제 산업에서 "프로덕션에 배포된 모델이 어떤 데이터·학습 작업에서 나왔고 누가 승인했는지" 감사할 수 있어야 한다. Model Registry가 이를 지원하는 방식은?
 
-A) 모델 아티팩트를 암호화만 한다  
-B) 각 모델 버전에 메트릭·승인 이력을 담고 SageMaker Lineage와 연결해 추적성을 제공한다  
-C) 모델을 매번 새 그룹으로 등록한다  
-D) 승인된 모델만 삭제한다  
+A) 모델을 매번 새 그룹으로 등록한다  
+B) 모델 아티팩트를 암호화만 한다  
+C) 승인된 모델만 삭제한다  
+D) 각 모델 버전에 메트릭·승인 이력을 담고 SageMaker Lineage와 연결해 추적성을 제공한다  
 
-**정답: B**  
-해설: Model Registry는 버전별 메트릭·승인 이력을 보관하고 SageMaker Lineage와 연결해 데이터→학습→모델→배포의 추적성과 거버넌스를 제공한다. A는 보안의 일부일 뿐 추적성과 무관하고, C·D는 거버넌스 목적에 어긋난다.
+**정답: D**  
+해설: Model Registry는 버전별 메트릭·승인 이력을 보관하고 SageMaker Lineage와 연결해 데이터→학습→모델→배포의 추적성과 거버넌스를 제공한다. B는 보안의 일부일 뿐 추적성과 무관하고, A·C는 거버넌스 목적에 어긋난다.
 
 ---

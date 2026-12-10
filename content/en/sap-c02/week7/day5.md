@@ -55,61 +55,61 @@ Once this tree is drawn in your head, you can check as you solve the 12 question
 
 **Question 1.** A global fintech deploys the same K8s workload to three environments: AWS, GCP, and on-premises. On AWS it wants to reduce the burden of operating the control plane (etcd backup, version upgrades), and it must be able to apply the same manifests as they are to the other environments. What is the most suitable combination?
 
-A) ECS Fargate + Capacity Provider
+A) App Runner + GitHub automatic deployment
 B) EKS + Managed Node Group (or EKS Auto Mode)
-C) App Runner + GitHub automatic deployment
-D) ECS Anywhere
+C) ECS Anywhere
+D) ECS Fargate + Capacity Provider
 
 **Answer: B**
-Explanation: You must break down two keywords. "K8s standard + multi-cloud portability" = EKS (the K8s API). "Minimal control plane operational burden" = an AWS-managed control plane = EKS. A and D use AWS-proprietary APIs, so portability breaks. C is a PaaS with no K8s manifest compatibility. Branch judgment: if the same scenario changes to "operate on AWS only, minimal operational burden," ECS Fargate becomes the answer. Additionally: to reduce operational burden even further, consider EKS Auto Mode (2024).
+Explanation: You must break down two keywords. "K8s standard + multi-cloud portability" = EKS (the K8s API). "Minimal control plane operational burden" = an AWS-managed control plane = EKS. D and C use AWS-proprietary APIs, so portability breaks. A is a PaaS with no K8s manifest compatibility. Branch judgment: if the same scenario changes to "operate on AWS only, minimal operational burden," ECS Fargate becomes the answer. Additionally: to reduce operational burden even further, consider EKS Auto Mode (2024).
 
 ---
 
 **Question 2.** A company operates 30 EKS clusters. Pods in each cluster must access S3 and DynamoDB with least privilege per Pod. What is the method that makes it easy to reuse the same IAM Role across all clusters?
 
-A) Grant permissions to the EC2 Instance Profile
-B) IRSA (IAM Roles for Service Accounts)
-C) EKS Pod Identity
+A) EKS Pod Identity
+B) Grant permissions to the EC2 Instance Profile
+C) IRSA (IAM Roles for Service Accounts)
 D) Inject the Access Key Secret through Pod environment variables
 
-**Answer: C**
-Explanation: "Per-Pod IAM" is satisfied by both IRSA and Pod Identity, but "reusing permissions across multiple clusters" is the decisive branch. IRSA registers an OIDC Provider per cluster in IAM and the Trust Policy is also per cluster. Pod Identity trusts a single principal (`pods.eks.amazonaws.com`) so the same Role can be reused in all clusters. A makes all Pods on a node share the permissions, violating least privilege. D risks key exposure. Branch: if "OIDC standard compatibility / multi-cloud friendliness" is emphasized, IRSA is the answer.
+**Answer: A**
+Explanation: "Per-Pod IAM" is satisfied by both IRSA and Pod Identity, but "reusing permissions across multiple clusters" is the decisive branch. IRSA registers an OIDC Provider per cluster in IAM and the Trust Policy is also per cluster. Pod Identity trusts a single principal (`pods.eks.amazonaws.com`) so the same Role can be reused in all clusters. B makes all Pods on a node share the permissions, violating least privilege. D risks key exposure. Branch: if "OIDC standard compatibility / multi-cloud friendliness" is emphasized, IRSA is the answer.
 
 ---
 
 **Question 3.** An EKS cluster with variable traffic. It must satisfy all of the following: (1) scale-out within 1 minute, (2) optimal instance type chosen each time according to Pod requests, (3) automatic handling of Spot mix, (4) automatic consolidation when node utilization is low. Which tool is suitable?
 
-A) Cluster Autoscaler + ASG
-B) Horizontal Pod Autoscaler only
-C) Karpenter
-D) EKS Managed Node Group + Spot Allocation
+A) Karpenter
+B) EKS Managed Node Group + Spot Allocation
+C) Horizontal Pod Autoscaler only
+D) Cluster Autoscaler + ASG
 
-**Answer: C**
+**Answer: A**
 Explanation: Only Karpenter satisfies all four requirements. It skips the ASG and provisions directly with the EC2 Fleet API, declares a diverse candidate set of instance types in the NodePool, allows both spot and on-demand capacity-type, and consolidates nodes with Consolidation. CA is tied to the ASG, with fixed instance types and weak consolidation. HPA adjusts the number of Pods, a different layer from nodes. MNG is ASG-based, so it has no Karpenter-style consolidation and relocation. Branch: if "only a simple ASG-based pattern is OK," CA is the answer.
 
 ---
 
 **Question 4.** An ECS Fargate back-office API. An average of 5 Tasks is enough, but it spikes to 30 Tasks during campaigns. A 1-year commitment is possible, and some Task interruption is tolerable. What is the cost-optimal configuration?
 
-A) FARGATE On-Demand 100% + EC2 Instance Savings Plans
-B) FARGATE_SPOT 100%
-C) A Compute Savings Plans commitment for 5 Tasks + Capacity Provider (base=2 FARGATE + FARGATE_SPOT 80%)
-D) EC2 Launch Type + Reserved Instance
+A) A Compute Savings Plans commitment for 5 Tasks + Capacity Provider (base=2 FARGATE + FARGATE_SPOT 80%)
+B) EC2 Launch Type + Reserved Instance
+C) FARGATE On-Demand 100% + EC2 Instance Savings Plans
+D) FARGATE_SPOT 100%
 
-**Answer: C**
-Explanation: It matches the two traffic characteristics (a stable 5-Task baseline + variable spikes) to two discount levers. Commit the baseline with SP, and handle the variable portion above it with Spot. base=2 provides minimum availability when Spot is interrupted. A fails because EC2 Instance SP does not apply to Fargate. B is all Spot, so there is a risk of simultaneous interruption. D fails because EC2 RI is inefficient for variable spikes. Trap: the misconception that Spot and SP cannot be used together. They apply to different resources and coexist.
+**Answer: A**
+Explanation: It matches the two traffic characteristics (a stable 5-Task baseline + variable spikes) to two discount levers. Commit the baseline with SP, and handle the variable portion above it with Spot. base=2 provides minimum availability when Spot is interrupted. C fails because EC2 Instance SP does not apply to Fargate. D is all Spot, so there is a risk of simultaneous interruption. B fails because EC2 RI is inefficient for variable spikes. Trap: the misconception that Spot and SP cannot be used together. They apply to different resources and coexist.
 
 ---
 
 **Question 5.** A media startup wants automatic build, deployment, and an HTTPS endpoint from a single code push, with no operational burden. Sidecars, service mesh, and advanced VPC integration are unnecessary. Which service is most suitable?
 
 A) ECS Fargate + ALB
-B) EKS + ArgoCD
+B) Elastic Beanstalk
 C) App Runner
-D) Elastic Beanstalk
+D) EKS + ArgoCD
 
 **Answer: C**
-Explanation: App Runner is a PaaS that provides build, deployment, domain, and automatic scaling in one go when you point it at GitHub or ECR. A has a greater operational burden (ALB, TG, Service Definition). B has a very large operational burden with K8s + GitOps. D is a heavier EC2-based option. Trap: the unit-price trap of "isn't ECS Fargate cheaper?" App Runner has a slightly higher unit price in exchange for reduced operational burden, but for a single simple backend it comes out ahead at the break-even point.
+Explanation: App Runner is a PaaS that provides build, deployment, domain, and automatic scaling in one go when you point it at GitHub or ECR. A has a greater operational burden (ALB, TG, Service Definition). D has a very large operational burden with K8s + GitOps. B is a heavier EC2-based option. Trap: the unit-price trap of "isn't ECS Fargate cheaper?" App Runner has a slightly higher unit price in exchange for reduced operational burden, but for a single simple backend it comes out ahead at the break-even point.
 
 ---
 
@@ -129,11 +129,11 @@ Explanation: The three full-mesh features (mTLS, weighted canary, circuit breake
 
 A) App Mesh
 B) ECS Service Connect
-C) Cloud Map + manual client LB
-D) ALB per Service
+C) ALB per Service
+D) Cloud Map + manual client LB
 
 **Answer: B**
-Explanation: Service Connect provides automatic Envoy injection, automatic Cloud Map registration, retries, and metrics by default through one block of ECS Service options. A is a full mesh with a larger operational burden. C makes every integration manual. D means 30 ALBs for 30 services, with a large cost and operational burden. Branch: if declared route weights, mTLS, and circuit breaker policies are needed, App Mesh is the answer on the exam (App Mesh support ended 2026-09-30; Service Connect also supports ECS built-in canary, linear, and blue/green deployments).
+Explanation: Service Connect provides automatic Envoy injection, automatic Cloud Map registration, retries, and metrics by default through one block of ECS Service options. A is a full mesh with a larger operational burden. D makes every integration manual. C means 30 ALBs for 30 services, with a large cost and operational burden. Branch: if declared route weights, mTLS, and circuit breaker policies are needed, App Mesh is the answer on the exam (App Mesh support ended 2026-09-30; Service Connect also supports ECS built-in canary, linear, and blue/green deployments).
 
 ---
 
@@ -163,37 +163,37 @@ Explanation: EKS can upgrade only one minor version at a time, and node groups a
 
 **Question 10.** An EKS Pod has enough CPU and memory, but new Pods can no longer be scheduled. It looks like it hit a limit other than node resources. What is the solution with the least operational burden?
 
-A) Replace the node group with a larger instance
+A) Replace with the Calico CNI
 B) Enable VPC CNI Prefix Delegation
-C) Replace with the Calico CNI
-D) Configure Custom Networking
+C) Configure Custom Networking
+D) Replace the node group with a larger instance
 
 **Answer: B**
-Explanation: The symptom is ENI slot exhaustion. The AWS VPC CNI assigns VPC IPs directly to Pods, and it hits the instance's ENI slot limit (about 17 for t3.medium). Prefix Delegation assigns a /28 (16 IPs) to the ENI, giving 16 times the slots. It is applied with a single environment variable line (`ENABLE_PREFIX_DELEGATION=true`). A is possible but costs node replacement and money. C replaces the CNI, breaking VPC SG and routing integration. D requires separate subnet and routing design. Branch: if VPC subnet IP exhaustion is the problem, Custom Networking is the answer.
+Explanation: The symptom is ENI slot exhaustion. The AWS VPC CNI assigns VPC IPs directly to Pods, and it hits the instance's ENI slot limit (about 17 for t3.medium). Prefix Delegation assigns a /28 (16 IPs) to the ENI, giving 16 times the slots. It is applied with a single environment variable line (`ENABLE_PREFIX_DELEGATION=true`). D is possible but costs node replacement and money. A replaces the CNI, breaking VPC SG and routing integration. C requires separate subnet and routing design. Branch: if VPC subnet IP exhaustion is the problem, Custom Networking is the answer.
 
 ---
 
 **Question 11.** A SaaS has a machine learning inference workload (average 100ms, 50,000 calls per hour, 3GB memory). What is the cost-optimal compute?
 
-A) Lambda
-B) Fargate On-Demand
-C) Fargate Spot
-D) EC2 + Reserved Instance
+A) Fargate On-Demand
+B) EC2 + Reserved Instance
+C) Lambda
+D) Fargate Spot
 
-**Answer: A**
-Explanation: Lambda, billed in 1ms increments, is optimal for short and frequent invocations. 100ms × 50,000 = 5,000 seconds per hour = only about 1.4 hours' worth is billed. Fargate (B, C) bills a minimum of 1 minute, and you pay even for unused time while the Task is up. EC2 (D) is the most expensive, billing one instance for 24 hours. Trap: 3GB memory is within Lambda's limit (10GB). If the limit is exceeded or cold start is a concern, Fargate is the answer. Provisioned Concurrency can nearly eliminate cold start as well.
+**Answer: C**
+Explanation: Lambda, billed in 1ms increments, is optimal for short and frequent invocations. 100ms × 50,000 = 5,000 seconds per hour = only about 1.4 hours' worth is billed. Fargate (A, D) bills a minimum of 1 minute, and you pay even for unused time while the Task is up. EC2 (B) is the most expensive, billing one instance for 24 hours. Trap: 3GB memory is within Lambda's limit (10GB). If the limit is exceeded or cold start is a concern, Fargate is the answer. Provisioned Concurrency can nearly eliminate cold start as well.
 
 ---
 
 **Question 12.** A company runs EC2 and Fargate at the same time and plans to move workloads from EC2 to Fargate during migration. It wants a 1-year commitment discount, but it must apply to both services and the discount must be maintained during the migration. Which commitment?
 
 A) EC2 Instance Savings Plans
-B) Compute Savings Plans
-C) Standard Reserved Instance
+B) Standard Reserved Instance
+C) Compute Savings Plans
 D) Convertible Reserved Instance
 
-**Answer: B**
-Explanation: Only Compute SP applies to EC2 + Fargate + Lambda simultaneously, automatically following within the commitment limit during migration. A fixes the EC2 family and Region, so it cannot apply to Fargate. C and D are RIs, EC2 only. Additionally: the Compute SP discount rate (~66%) is slightly lower than EC2 Instance SP (~72%), but that is the flexibility premium. SP applies automatically, so no separate instance designation is needed. Trap: choosing EC2 Instance SP on a simple unit-price comparison means it does not apply to Fargate.
+**Answer: C**
+Explanation: Only Compute SP applies to EC2 + Fargate + Lambda simultaneously, automatically following within the commitment limit during migration. A fixes the EC2 family and Region, so it cannot apply to Fargate. B and D are RIs, EC2 only. Additionally: the Compute SP discount rate (~66%) is slightly lower than EC2 Instance SP (~72%), but that is the flexibility premium. SP applies automatically, so no separate instance designation is needed. Trap: choosing EC2 Instance SP on a simple unit-price comparison means it does not apply to Fargate.
 
 ---
 
@@ -273,7 +273,7 @@ Containers are the core tool of Replatform and Refactor. Wrapping a monolithic .
 | **IRSA** vs **Pod Identity** | "OIDC standard, multi-cloud" → IRSA, "Reuse across multiple clusters" → Pod Identity |
 | **Cloud Map** vs **Service Connect** | "Discovery only" → Cloud Map, "ECS + Envoy, metrics" → Service Connect |
 | **Service Connect** vs **App Mesh** | "Lightweight" → Service Connect, "mTLS, canary, circuit breaker" → App Mesh (exam basis; App Mesh support ended 2026-09-30, and Service Connect also offers ECS built-in canary and outlier detection) |
-| **App Runner** vs **ECS Fargate** | "PaaS, zero operations" → App Runner, "Fine-grained control, mesh" → ECS Fargate |
+| **App Runner** (closed to new customers; successor ECS Express Mode) vs **ECS Fargate** | "PaaS, zero operations" → App Runner, "Fine-grained control, mesh" → ECS Fargate |
 | **ECS Anywhere** vs **EKS Anywhere** | "Control plane in AWS" → ECS Anywhere, "Control plane on-premises, air-gapped" → EKS Anywhere |
 | **EC2 Instance SP** vs **Compute SP** | "Maximum discount, EC2 only" → EC2 SP, "Flexibility, multiple services" → Compute SP |
 | **Lambda** vs **Fargate** | "Under 5 minutes, short and frequent" → Lambda, "Minutes to hours, variable" → Fargate |

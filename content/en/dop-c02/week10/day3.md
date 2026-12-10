@@ -166,51 +166,51 @@ Next: User experience measurement—Synthetics (external probe), RUM (real user)
 
 **Question 1.** How can you publish custom metrics from a Lambda function MOST efficiently while also viewing the same data from multiple aggregation perspectives?
 
-A) Call PutMetricData for each dimension combination
-B) EMF — embed metrics in logs and publish multiple dimension combinations at once with a `Dimensions` array of arrays
+A) Add the Lambda Insights Layer
+B) Call PutMetricData for each dimension combination
 C) Enable Container Insights
-D) Add the Lambda Insights Layer
+D) EMF — embed metrics in logs and publish multiple dimension combinations at once with a `Dimensions` array of arrays
 
-**Answer: B**
+**Answer: D**
 
-Explanation: EMF embeds metrics in log JSON without metric API calls, and accepts `Dimensions` as an array of arrays so that a single output publishes multiple dimension combinations (for example, `[Service,Environment]`, `[Service]`, `[]`) simultaneously. CloudWatch aggregates only by the dimension combinations specified at publish time, so these multiple combinations make it possible to view the data from various perspectives after the fact. PutMetricData (A) requires a call per combination, which is inefficient, and Container/Lambda Insights (C/D) are resource-metric collection tools, not a means of publishing custom metrics.
+Explanation: EMF embeds metrics in log JSON without metric API calls, and accepts `Dimensions` as an array of arrays so that a single output publishes multiple dimension combinations (for example, `[Service,Environment]`, `[Service]`, `[]`) simultaneously. CloudWatch aggregates only by the dimension combinations specified at publish time, so these multiple combinations make it possible to view the data from various perspectives after the fact. PutMetricData (B) requires a call per combination, which is inefficient, and Container/Lambda Insights (C/A) are resource-metric collection tools, not a means of publishing custom metrics.
 
 ---
 
 **Question 2.** How can you automatically collect per-pod CPU and memory metrics in an EKS cluster?
 
-A) Configure it in the Task Definition
-B) Enable the ECS cluster setting
+A) Lambda Insights Layer
+B) Configure it in the Task Definition
 C) Deploy ADOT/CloudWatch Agent as a DaemonSet on every node for Container Insights
-D) Lambda Insights Layer
+D) Enable the ECS cluster setting
 
 **Answer: C**
 
-Explanation: In EKS, pod metrics must be read from the node on which the pod is running, so the collection agent (ADOT Collector or CloudWatch Agent) is deployed as a DaemonSet, one per node on all nodes. The agent scrapes the container resource data exposed by cAdvisor/kubelet and sends it to CloudWatch. The Task Definition (A) and the ECS cluster setting (B) are for ECS, and Lambda Insights (D) is Lambda-only.
+Explanation: In EKS, pod metrics must be read from the node on which the pod is running, so the collection agent (ADOT Collector or CloudWatch Agent) is deployed as a DaemonSet, one per node on all nodes. The agent scrapes the container resource data exposed by cAdvisor/kubelet and sends it to CloudWatch. The Task Definition (B) and the ECS cluster setting (D) are for ECS, and Lambda Insights (A) is Lambda-only.
 
 ---
 
 **Question 3.** How can you verify how much Lambda cold starts contribute to response latency and the effect of Provisioned Concurrency?
 
-A) Container Insights
-B) Lambda Insights — quantify cold starts with the init duration metric
+A) CloudTrail
+B) Container Insights
 C) Synthetics
-D) CloudTrail
+D) Lambda Insights — quantify cold starts with the init duration metric
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Lambda Insights runs as an Extension and measures the init and invoke lifecycle even while the function is frozen, quantifying cold-start time with the init duration metric. This verifies the cold start's contribution to latency and the effect of applying Provisioned Concurrency. Container Insights (A) is for containers, Synthetics (C) is an external probe, and CloudTrail (D) is an API audit log, so none of them measure cold starts internally.
+Explanation: Lambda Insights runs as an Extension and measures the init and invoke lifecycle even while the function is frozen, quantifying cold-start time with the init duration metric. This verifies the cold start's contribution to latency and the effect of applying Provisioned Concurrency. Container Insights (B) is for containers, Synthetics (C) is an external probe, and CloudTrail (A) is an API audit log, so none of them measure cold starts internally.
 
 ---
 
 **Question 4.** Why is `OrderId` left only as a top-level field in the EMF payload, rather than being placed in `Dimensions` or `Metrics`?
 
-A) It is a mistake — it should be in the dimensions
-B) To keep the high-cardinality identifier out of the metrics and leave it only as a log field to search in Logs Insights — preventing metric cardinality explosion
-C) To hide it for security reasons
-D) Because it has no unit
+A) Because it has no unit
+B) It is a mistake — it should be in the dimensions
+C) To keep the high-cardinality identifier out of the metrics and leave it only as a log field to search in Logs Insights — preventing metric cardinality explosion
+D) To hide it for security reasons
 
-**Answer: B**
+**Answer: C**
 
 Explanation: OrderId is a high-cardinality value that is unique per order, so using it as a dimension would grow the time series without bound and make costs explode. EMF is designed to separate metrics (low-cardinality aggregates) from logs (high-cardinality detail), so by leaving OrderId only as a top-level field, no metric is created for it and it is preserved as a log field to search in Logs Insights. This is the core intent of the EMF design.
 
@@ -218,38 +218,38 @@ Explanation: OrderId is a high-cardinality value that is unique per order, so us
 
 **Question 5.** After adding the URL `path` as a metric dimension, IDs were embedded as in `/orders/{order_id}`, causing a cardinality explosion. What is the MOST appropriate solution?
 
-A) Add more dimensions
-B) Normalize the path — replace the variable part with a `/orders/{id}` placeholder so that cardinality becomes finite
-C) Switch to a High-Resolution Metric
-D) Shorten retention
+A) Normalize the path — replace the variable part with a `/orders/{id}` placeholder so that cardinality becomes finite
+B) Switch to a High-Resolution Metric
+C) Shorten retention
+D) Add more dimensions
 
-**Answer: B**
+**Answer: A**
 
-Explanation: When IDs are embedded in the path, every request becomes a different dimension value, resulting in effectively infinite cardinality. If you normalize the variable part (order_id) into a placeholder such as `{id}` before using it as a dimension, the number of path patterns becomes finite and cardinality is controlled. This is the same as the core rule of Prometheus label management. Adding dimensions (A) makes it worse, and resolution (C) and retention (D) are unrelated to cardinality.
+Explanation: When IDs are embedded in the path, every request becomes a different dimension value, resulting in effectively infinite cardinality. If you normalize the variable part (order_id) into a placeholder such as `{id}` before using it as a dimension, the number of path patterns becomes finite and cardinality is controlled. This is the same as the core rule of Prometheus label management. Adding dimensions (D) makes it worse, and resolution (B) and retention (C) are unrelated to cardinality.
 
 ---
 
 **Question 6.** After traffic increased 10x, X-Ray and custom metric costs surged. How can you control costs while maintaining debugging capability?
 
 A) Stop all tracing and metric collection
-B) X-Ray fixed-rate sampling (for example, 5%) + collect errors/high-latency requests at a higher rate under separate rules, and demote high-cardinality dimensions to log fields
-C) Change Regions
+B) Change Regions
+C) X-Ray fixed-rate sampling (for example, 5%) + collect errors/high-latency requests at a higher rate under separate rules, and demote high-cardinality dimensions to log fields
 D) Reduce Lambda memory
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The key is "from collecting everything → to a representative sample + all exceptions." Sampling 5% of normal traffic captures statistical patterns, while error and high-latency requests are collected at a higher rate under a separate rule so that nothing needed for debugging is missed. At the same time, demoting high-cardinality dimensions such as UserId, OrderId, and the raw URL to log fields reduces metric cost. Stopping collection (A) loses visibility, and Region (C) and memory (D) are unrelated to observability cost.
+Explanation: The key is "from collecting everything → to a representative sample + all exceptions." Sampling 5% of normal traffic captures statistical patterns, while error and high-latency requests are collected at a higher rate under a separate rule so that nothing needed for debugging is missed. At the same time, demoting high-cardinality dimensions such as UserId, OrderId, and the raw URL to log fields reduces metric cost. Stopping collection (A) loses visibility, and Region (B) and memory (D) are unrelated to observability cost.
 
 ---
 
 **Question 7.** Which of the following does Powertools for AWS Lambda NOT provide automatically through decorators?
 
-A) Structured JSON logs + correlation ID
-B) X-Ray segments and metadata
-C) EMF metrics + cold start metrics
-D) Automatic IAM Role creation
+A) Automatic IAM Role creation
+B) EMF metrics + cold start metrics
+C) X-Ray segments and metadata
+D) Structured JSON logs + correlation ID
 
-**Answer: D**
+**Answer: A**
 
 Explanation: Powertools automates, through decorators, `@logger.inject_lambda_context` (structured logs + correlation ID), `@tracer.capture_lambda_handler` (X-Ray segments), and `@metrics.log_metrics` (EMF metrics + cold start). However, IAM Roles/policies are infrastructure permissions that must be configured separately with IaC (CloudFormation/CDK/Terraform), and Powertools does not create them.
 
