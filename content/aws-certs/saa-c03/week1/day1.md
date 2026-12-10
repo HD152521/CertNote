@@ -169,34 +169,34 @@ aws ec2 describe-availability-zones \
 
 A) Wavelength Zone
 B) Local Zones
-C) Outposts
-D) Region 직접 사용
+C) Region 직접 사용
+D) Outposts
 
-**정답: C**
+**정답: D**
 해설: 고객 데이터센터 안에 AWS 하드웨어를 두고 동일한 API/서비스를 쓸 수 있는 것이 Outposts. 핵심 신호는 "본사 안", "데이터를 외부로 못 보냄" 같은 규제·주권 키워드다. Wavelength는 통신사 5G 엣지(고객 DC 아님), Local Zones는 AWS가 운영하는 도시 단위 미니 리전(고객 DC 아님), Region 직접 사용은 데이터가 AWS 시설로 나가버리므로 규제 요구를 못 맞춘다. 실무에서는 Outposts 도입 전에 **Direct Connect + 본사 데이터센터 유지** 조합이 더 저렴할 수 있다는 점도 같이 검토한다.
 
 ---
 
 **문제 2.** 다음 중 EC2 인스턴스를 운영할 때 AWS의 책임에 해당하는 것은?
 
-A) 게스트 OS 패치
-B) 보안 그룹 설정
-C) 하이퍼바이저 보안
+A) 하이퍼바이저 보안
+B) 게스트 OS 패치
+C) 보안 그룹 설정
 D) 애플리케이션 코드의 취약점 점검
 
-**정답: C**
+**정답: A**
 해설: 하이퍼바이저 및 그 아래는 AWS 책임. 게스트 OS 패치, SG/NACL, 애플리케이션 코드는 모두 고객 책임이다. EC2는 IaaS이므로 OS 패치도 고객 몫이라는 점이 핵심. 만약 같은 워크로드를 ECS Fargate로 바꾸면 컨테이너 호스트 OS 패치까지 AWS 책임으로 넘어가고, Lambda로 바꾸면 런타임까지 AWS가 책임진다. 즉 "서비스 추상화 레벨이 올라갈수록 책임 경계선이 위로 올라간다"는 원칙으로 이해하면 모든 문제가 풀린다.
 
 ---
 
 **문제 3.** TCP/UDP 기반 글로벌 게임 서버에 가장 일관된 글로벌 지연시간을 제공하려면?
 
-A) CloudFront + Lambda@Edge
-B) Global Accelerator
-C) Route 53 Geolocation
-D) Direct Connect
+A) Global Accelerator
+B) Direct Connect
+C) CloudFront + Lambda@Edge
+D) Route 53 Geolocation
 
-**정답: B**
+**정답: A**
 해설: CloudFront는 HTTP/HTTPS L7 캐시 중심이고 비-HTTP 트래픽을 다루지 못한다. Lambda@Edge도 HTTP 컨텍스트에서만 동작한다. Route 53 Geolocation은 DNS 응답을 사용자 지리 위치에 따라 다르게 줄 뿐, **트래픽 자체를 가속하지는 않는다**(게다가 DNS TTL 때문에 페일오버가 분 단위). Direct Connect는 특정 사업장 ↔ AWS 전용선이라 글로벌 사용자 분산 시나리오에 안 맞는다. Global Accelerator는 BGP Anycast로 가장 가까운 엣지에 트래픽을 끌어들이고 AWS 백본망으로 전달해 TCP/UDP 모두에서 일관된 latency를 보장한다.
 
 ---
@@ -204,33 +204,33 @@ D) Direct Connect
 **문제 4.** S3에 대한 설명으로 옳은 것은?
 
 A) S3 버킷은 글로벌 서비스이므로 데이터도 글로벌하게 복제된다
-B) S3 버킷 이름은 글로벌 네임스페이스지만 데이터는 특정 리전에 저장된다
+B) S3는 가용 영역에 종속된다
 C) S3 데이터는 모든 리전에 자동 복제된다
-D) S3는 가용 영역에 종속된다
+D) S3 버킷 이름은 글로벌 네임스페이스지만 데이터는 특정 리전에 저장된다
 
-**정답: B**
+**정답: D**
 해설: S3 버킷 이름은 DNS 호스트네임(`bucket-name.s3.region.amazonaws.com`)으로 해석되기 때문에 **이름만 글로벌 유일**이고, 실제 데이터는 생성 시 선택한 리전에 저장된다. 데이터를 다른 리전에 복제하려면 **Cross-Region Replication(CRR)** 또는 **Multi-Region Access Point**를 별도로 설정해야 한다. S3가 한 리전 안에서 자동으로 여러 AZ에 데이터를 분산 저장(11 9's 내구성의 비밀)하지만, AZ에 종속되는 게 아니라 리전 내에서 추상화된 것이다. 참고로 S3는 2020년까지는 read-after-write가 일부 시나리오에서 일관성을 보장하지 않았으나, 2020년 12월부터 **strong read-after-write consistency**를 제공한다.
 
 ---
 
 **문제 5.** Well-Architected Framework의 기둥이 아닌 것은?
 
-A) Reliability
+A) Compliance
 B) Sustainability
-C) Compliance
+C) Reliability
 D) Operational Excellence
 
-**정답: C**
+**정답: A**
 해설: 6 Pillars는 Operational Excellence / Security / Reliability / Performance Efficiency / Cost Optimization / Sustainability(2021 추가). Compliance는 별도의 거버넌스/감사 영역으로, W-AF에서는 Security Pillar 안에서 데이터 보호와 감사 추적성으로 다뤄질 뿐 독립 기둥은 아니다. 실무에서는 Compliance가 PCI-DSS, HIPAA, SOC 2 같은 외부 표준 준수를 의미하고, AWS는 Artifact·Config·Audit Manager 같은 도구로 이를 지원한다.
 
 ---
 
 **문제 6.** 한 회사가 `ap-northeast-2` 리전에서 RDS Multi-AZ를 운영하면서, 별도 리전(`ap-northeast-1`)에 읽기 전용 복제본을 두려고 한다. 이 설계의 주된 이점은?
 
-A) 단일 AZ 장애 복구
-B) Region 단위 재해 복구(DR) + 동시 읽기 트래픽 분산
-C) IAM 권한 분리
-D) CloudFront 캐시 효율 향상
+A) CloudFront 캐시 효율 향상
+B) IAM 권한 분리
+C) 단일 AZ 장애 복구
+D) Region 단위 재해 복구(DR) + 동시 읽기 트래픽 분산
 
-**정답: B**
+**정답: D**
 해설: 두 메커니즘이 다른 차원을 보호한다는 점이 핵심이다. **Multi-AZ는 동일 리전 내 HA**(synchronous replication, 자동 failover로 RTO 1-2분), **Cross-Region Read Replica는 Region 단위 DR + 글로벌 읽기 트래픽 분산**(asynchronous replication, 수동 promote로 RTO 수 분 ~ 수십 분)이다. AZ 격리(HA)와 Region 격리(DR)는 다른 차원의 위험을 다루는 별개의 도구다. 만약 RPO를 1초 수준으로 더 엄격하게 잡고 싶다면 Aurora Global Database 쪽으로 가야 한다. RDS Cross-Region Read Replica는 일반적으로 RPO가 수 초 ~ 수십 초 수준이다.

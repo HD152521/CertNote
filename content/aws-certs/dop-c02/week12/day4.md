@@ -181,79 +181,79 @@ Chatbot은 SNS 메시지가 특정 스키마를 따르면 단순 텍스트가 �
 
 **문제 1.** CodePipeline 실행 실패를 Slack 채널에 가장 단순하고 표준적인 방법으로 알리려 한다. 가장 적합한 것은?
 
-A) Pipeline 실패마다 Lambda를 트리거해 Slack Webhook을 직접 호출
+A) CodeStar Notifications 규칙 → AWS Chatbot(Slack 채널) 타겟
 
-B) CodeStar Notifications 규칙 → AWS Chatbot(Slack 채널) 타겟
+B) Pipeline에 수동 승인 단계를 추가해 실패를 사람이 확인
 
-C) CloudWatch Logs를 폴링하는 cron Lambda로 실패를 감지해 Slack 전송
+C) Pipeline 실패마다 Lambda를 트리거해 Slack Webhook을 직접 호출
 
-D) Pipeline에 수동 승인 단계를 추가해 실패를 사람이 확인
+D) CloudWatch Logs를 폴링하는 cron Lambda로 실패를 감지해 Slack 전송
 
-**정답: B**
+**정답: A**
 
-해설: CodeStar Notifications는 CodePipeline/CodeBuild/CodeDeploy/CodeCommit 상태 변화를 알리는 표준 경로로, "어떤 이벤트 타입을 어느 채널로"만 선언하면 내부적으로 EventBridge→SNS→Chatbot으로 흐른다. Lambda로 Webhook 직접 호출(A)이나 로그 폴링(C)은 불필요한 글루 코드이며 재시도·인증·유지보수 부담이 생긴다. 수동 승인(D)은 알림이 아니라 게이트로, 목적이 다르다. 시험에서 "가장 단순/표준"이라는 표현은 CodeStar Notifications + Chatbot을 가리킨다.
+해설: CodeStar Notifications는 CodePipeline/CodeBuild/CodeDeploy/CodeCommit 상태 변화를 알리는 표준 경로로, "어떤 이벤트 타입을 어느 채널로"만 선언하면 내부적으로 EventBridge→SNS→Chatbot으로 흐른다. Lambda로 Webhook 직접 호출(C)이나 로그 폴링(D)은 불필요한 글루 코드이며 재시도·인증·유지보수 부담이 생긴다. 수동 승인(B)은 알림이 아니라 게이트로, 목적이 다르다. 시험에서 "가장 단순/표준"이라는 표현은 CodeStar Notifications + Chatbot을 가리킨다.
 
 ---
 
 **문제 2.** Slack에서 운영자가 Chatbot으로 AWS 명령을 실행할 수 있게 하되, 실수로라도 prod EC2 종료나 RDS 삭제 같은 위험 명령은 절대 차단하려 한다. IAM Role은 운영 편의상 넓게 유지하고 싶다. 올바른 구성은?
 
-A) IAM Role 자체를 read-only로만 좁혀 모든 변경을 막는다
+A) Chatbot 채널에 Guardrail Policy(명시적 Deny: ec2:TerminateInstances, rds:Delete* 등)를 추가 — IAM Role과 무관하게 위험 명령 봉쇄
 
-B) Chatbot 채널에 Guardrail Policy(명시적 Deny: ec2:TerminateInstances, rds:Delete* 등)를 추가 — IAM Role과 무관하게 위험 명령 봉쇄
+B) Slack 채널을 비공개로 전환
 
-C) Slack 채널을 비공개로 전환
+C) IAM Role 자체를 read-only로만 좁혀 모든 변경을 막는다
 
 D) 명령 실행 기능을 비활성화하고 알림만 받는다
 
-**정답: B**
+**정답: A**
 
-해설: Chatbot 명령의 실제 권한은 IAM Role과 Guardrail Policy의 교집합이다. Guardrail은 권한의 상한이고 그 안의 명시적 Deny는 항상 이기므로(explicit deny always wins), Role이 아무리 넓어도 가드레일이 막은 것은 못 한다. 그래서 "Role은 운영 편의상 넓게, Guardrail로 위험 동작만 Deny"가 정석이며, 이는 Organizations SCP와 같은 권한 천장(ceiling) 메커니즘이다. Role을 read-only로 좁히면(A) 운영에 필요한 권한까지 잃고, 명령 비활성화(D)는 ChatOps 이점을 버린다. 채널 비공개(C)는 권한과 무관하다.
+해설: Chatbot 명령의 실제 권한은 IAM Role과 Guardrail Policy의 교집합이다. Guardrail은 권한의 상한이고 그 안의 명시적 Deny는 항상 이기므로(explicit deny always wins), Role이 아무리 넓어도 가드레일이 막은 것은 못 한다. 그래서 "Role은 운영 편의상 넓게, Guardrail로 위험 동작만 Deny"가 정석이며, 이는 Organizations SCP와 같은 권한 천장(ceiling) 메커니즘이다. Role을 read-only로 좁히면(C) 운영에 필요한 권한까지 잃고, 명령 비활성화(D)는 ChatOps 이점을 버린다. 채널 비공개(B)는 권한과 무관하다.
 
 ---
 
 **문제 3.** Critical 인시던트에서 on-call 1차 담당자가 30분 내 응답하지 않으면 자동으로 2차 그룹을, 그래도 없으면 매니저를 호출하도록 단계적 비상 소집을 구성하려 한다. AWS 네이티브 솔루션은?
 
-A) Lambda가 30분마다 폴링하며 다음 사람에게 SMS를 보냄
+A) SNS 토픽에 모든 사람을 구독시켜 동시에 알림
 
-B) AWS Incident Manager의 Escalation Plan(Contacts + 단계별 N분 응답 대기 후 다음 단계)
+B) Lambda가 30분마다 폴링하며 다음 사람에게 SMS를 보냄
 
-C) SNS 토픽에 모든 사람을 구독시켜 동시에 알림
+C) AWS Incident Manager의 Escalation Plan(Contacts + 단계별 N분 응답 대기 후 다음 단계)
 
 D) CloudWatch Alarm을 여러 개 만들어 시차를 둠
 
-**정답: B**
+**정답: C**
 
-해설: Incident Manager의 Escalation Plan은 "N분 내 acknowledge 없으면 다음 단계 그룹 호출"을 선언적으로 구현한다. 이는 ICS(사건 지휘 체계)의 "응답 없는 자원은 다음 자원으로 자동 승계" 원칙의 구현으로, Contacts(연락 수단)·Engagement(호출)·Timeline(기록)과 통합된다. Lambda 폴링(A)이나 시차 Alarm(D)은 직접 구현 부담과 상태 관리 문제가 있고, 전원 동시 알림(C)은 단계적 에스컬레이션이 아니라 책임 분산(아무도 안 받는 bystander effect)을 부른다.
+해설: Incident Manager의 Escalation Plan은 "N분 내 acknowledge 없으면 다음 단계 그룹 호출"을 선언적으로 구현한다. 이는 ICS(사건 지휘 체계)의 "응답 없는 자원은 다음 자원으로 자동 승계" 원칙의 구현으로, Contacts(연락 수단)·Engagement(호출)·Timeline(기록)과 통합된다. Lambda 폴링(B)이나 시차 Alarm(D)은 직접 구현 부담과 상태 관리 문제가 있고, 전원 동시 알림(A)은 단계적 에스컬레이션이 아니라 책임 분산(아무도 안 받는 bystander effect)을 부른다.
 
 ---
 
 **문제 4.** EventBridge에서 외부 SaaS인 PagerDuty Events API로 인증을 포함해 인시던트를 안전하게 전송하되, 인증 갱신·레이트 리밋·재시도·시크릿 관리를 직접 코딩하지 않으려 한다. 가장 적합한 것은?
 
-A) Lambda가 PagerDuty API를 직접 호출하고 API Key를 환경 변수에 저장
+A) SNS Email 구독으로 PagerDuty 이메일 인테그레이션 주소에 전송
 
-B) EventBridge API Destination + Connection(인증을 Secrets Manager로 관리, 레이트 리밋, EventBridge 재시도·DLQ 활용)
+B) S3에 이벤트를 쓰고 PagerDuty가 폴링
 
-C) SNS Email 구독으로 PagerDuty 이메일 인테그레이션 주소에 전송
+C) EventBridge API Destination + Connection(인증을 Secrets Manager로 관리, 레이트 리밋, EventBridge 재시도·DLQ 활용)
 
-D) S3에 이벤트를 쓰고 PagerDuty가 폴링
+D) Lambda가 PagerDuty API를 직접 호출하고 API Key를 환경 변수에 저장
 
-**정답: B**
+**정답: C**
 
-해설: EventBridge API Destination은 외부 HTTPS 엔드포인트 호출을 관리형으로 제공한다 — Connection에 인증(API Key/OAuth/Basic)을 저장하고 Secrets Manager로 비밀을 관리하며, 레이트 리밋을 걸어 외부 API를 보호하고, 실패 시 EventBridge 재시도·DLQ 안전망을 받는다. Lambda 직접 호출(A)은 인증 갱신·레이트 리밋·재시도·시크릿 로테이션을 손으로 관리해야 하고 API Key를 환경 변수에 두면 노출 위험이 있다. 이메일(C)·S3 폴링(D)은 신뢰성·지연 면에서 부적합하다. 이는 "글루 코드를 관리형으로 흡수"하는 EventBridge 철학의 연장이다.
+해설: EventBridge API Destination은 외부 HTTPS 엔드포인트 호출을 관리형으로 제공한다 — Connection에 인증(API Key/OAuth/Basic)을 저장하고 Secrets Manager로 비밀을 관리하며, 레이트 리밋을 걸어 외부 API를 보호하고, 실패 시 EventBridge 재시도·DLQ 안전망을 받는다. Lambda 직접 호출(D)은 인증 갱신·레이트 리밋·재시도·시크릿 로테이션을 손으로 관리해야 하고 API Key를 환경 변수에 두면 노출 위험이 있다. 이메일(A)·S3 폴링(B)은 신뢰성·지연 면에서 부적합하다. 이는 "글루 코드를 관리형으로 흡수"하는 EventBridge 철학의 연장이다.
 
 ---
 
 **문제 5.** 인시던트 대응에서 여러 엔지니어가 각자 다른 도구(콘솔·로그·전화)에서 행동하다 서로 모르고 같은 자원을 조작해 상황을 악화시키는 일이 반복된다. 이를 구조적으로 줄이는 ChatOps의 핵심 가치는?
 
-A) Slack이 콘솔보다 빠르기 때문
+A) 명령·알림·논의·문서를 한 채널에 직렬화해 모든 대응자가 같은 순서의 정보를 보는 공유 인식(shared mental model)을 만들고, 모든 행동이 자동 감사 기록됨
 
-B) 명령·알림·논의·문서를 한 채널에 직렬화해 모든 대응자가 같은 순서의 정보를 보는 공유 인식(shared mental model)을 만들고, 모든 행동이 자동 감사 기록됨
+B) Slack이 콘솔보다 빠르기 때문
 
 C) Slack 알림이 이메일보다 눈에 잘 띄기 때문
 
 D) 채팅봇이 명령을 자동 실행해 주기 때문
 
-**정답: B**
+**정답: A**
 
 해설: ChatOps의 핵심은 속도나 가시성이 아니라 공유 인식의 직렬화다. 여러 사람이 다른 도구에서 행동하면 "지금 상태가 무엇인가"의 공유 인식이 갈라져, 모르고 같은 자원을 동시 조작하는 위험한 순간이 생긴다(2017 S3 사고의 본질도 이것). ChatOps는 모든 행동을 한 타임라인에 직렬화해 누가 무엇을 언제 했는지가 자동 기록·공유되며, 이는 분산 합의의 공유 로그(Raft/Paxos)가 노드 간 상태 일관성을 만드는 것과 같은 사상이다. 감사 로그가 협업의 부산물로 공짜로 생긴다.
 
@@ -263,31 +263,31 @@ D) 채팅봇이 명령을 자동 실행해 주기 때문
 
 A) 책임자를 명확히 징계해 재발을 억제한다
 
-B) 비난 없는 포스트모템(blameless) — "그 순간 그 정보로 왜 그 행동이 합리적이었나"를 묻고 시스템 결함을 고침. 사람이 아니라 방어층(스위스 치즈 모델)을 보강
+B) 자동화를 늘려 사람의 개입 자체를 없앤다
 
-C) 포스트모템을 비공개로 전환해 외부 노출을 막는다
+C) 비난 없는 포스트모템(blameless) — "그 순간 그 정보로 왜 그 행동이 합리적이었나"를 묻고 시스템 결함을 고침. 사람이 아니라 방어층(스위스 치즈 모델)을 보강
 
-D) 자동화를 늘려 사람의 개입 자체를 없앤다
+D) 포스트모템을 비공개로 전환해 외부 노출을 막는다
 
-**정답: B**
+**정답: C**
 
-해설: 비난 없는 포스트모템은 고위험 산업의 안전 문화 연구(Sidney Dekker의 New View, James Reason의 스위스 치즈 모델)에서 왔다. 사고는 "나쁜 사람"이 아니라 정상적인 사람이 그 순간 합리적으로 보인 행동을 한 결과 시스템의 잠재 결함이 드러난 것이다. 비난하면 사람들이 사고를 숨기고 정보가 막혀 같은 결함이 반복된다. 대신 시스템(방어층)을 고친다. Etsy의 "Just Culture", Google SRE, 2017 S3 사고 포스트모템("도구에 안전 상한이 없었다")이 모범이다. 징계(A)는 정보를 막고, 자동화 확대(D)는 이번 학습 기회를 버린다. DOP 운영 우수성의 "실패에서 배우기"가 이것이다.
+해설: 비난 없는 포스트모템은 고위험 산업의 안전 문화 연구(Sidney Dekker의 New View, James Reason의 스위스 치즈 모델)에서 왔다. 사고는 "나쁜 사람"이 아니라 정상적인 사람이 그 순간 합리적으로 보인 행동을 한 결과 시스템의 잠재 결함이 드러난 것이다. 비난하면 사람들이 사고를 숨기고 정보가 막혀 같은 결함이 반복된다. 대신 시스템(방어층)을 고친다. Etsy의 "Just Culture", Google SRE, 2017 S3 사고 포스트모템("도구에 안전 상한이 없었다")이 모범이다. 징계(A)는 정보를 막고, 자동화 확대(B)는 이번 학습 기회를 버린다. DOP 운영 우수성의 "실패에서 배우기"가 이것이다.
 
 ---
 
 **문제 7.** AWS Incident Manager의 구성 요소를 인시던트 대응 흐름에 올바르게 매핑한 것은?
 
-A) Response Plan은 사람 연락처, Contacts는 자동 진행 절차
+A) Escalation Plan은 알림 카드 형식 정의
 
-B) Response Plan(자동 진행 절차: 런북·채널·연락처 묶음) → Engagement(Contact을 SMS/Voice/Email로 호출) → Escalation Plan(무응답 시 다음 단계) → Timeline(전 과정 자동 기록) → PIR(사후 분석 초안)
+B) Response Plan은 사람 연락처, Contacts는 자동 진행 절차
 
-C) Timeline은 사전 계획, PIR은 실시간 호출
+C) Response Plan(자동 진행 절차: 런북·채널·연락처 묶음) → Engagement(Contact을 SMS/Voice/Email로 호출) → Escalation Plan(무응답 시 다음 단계) → Timeline(전 과정 자동 기록) → PIR(사후 분석 초안)
 
-D) Escalation Plan은 알림 카드 형식 정의
+D) Timeline은 사전 계획, PIR은 실시간 호출
 
-**정답: B**
+**정답: C**
 
-해설: Incident Manager의 구성은 ICS(사건 지휘 체계)를 코드화한 것이다 — Response Plan은 인시던트 발생 시 자동 진행 절차(impact·title·SSM Automation 런북·채팅 채널·engagement를 묶음), Contacts는 사람과 연락 수단, Engagement는 실제 호출 행위, Escalation Plan은 N분 무응답 시 다음 그룹 승계(ICS의 자원 승계), Timeline은 모든 이벤트 자동 타임스탬프 기록(ICS 활동 일지), PIR은 Timeline 기반 사후 분석 초안 자동 생성이다. A·C·D는 역할을 뒤섞은 오답이다.
+해설: Incident Manager의 구성은 ICS(사건 지휘 체계)를 코드화한 것이다 — Response Plan은 인시던트 발생 시 자동 진행 절차(impact·title·SSM Automation 런북·채팅 채널·engagement를 묶음), Contacts는 사람과 연락 수단, Engagement는 실제 호출 행위, Escalation Plan은 N분 무응답 시 다음 그룹 승계(ICS의 자원 승계), Timeline은 모든 이벤트 자동 타임스탬프 기록(ICS 활동 일지), PIR은 Timeline 기반 사후 분석 초안 자동 생성이다. B·D·A는 역할을 뒤섞은 오답이다.
 
 ---
 

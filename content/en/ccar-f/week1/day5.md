@@ -33,6 +33,8 @@
 
 - Both workflows and agents ultimately differ in how they assemble this augmented LLM. In a workflow, a person fixes the assembly order in code; in an agent, the judgment of that order itself is left to the model.
 
+![An LLM plus retrieval, tools and memory is an augmented LLM; a workflow fixes the assembly order in code while an agent lets the model decide it](/diagrams/en/ccar-f-w1-d5-augmented-llm.svg)
+
 ## Cautions When Using a Framework
 
 - Agent frameworks handle repeating patterns (processing tool calls, managing state) for you, so getting started is fast, but what prompts and calls actually flow underneath can be hidden.
@@ -94,12 +96,12 @@ Explanation: The principle is "start with the simple setup, and make it complex 
 
 **Question 3.** Which grouping best captures the three elements that make up an augmented LLM?
 
-A) Retrieval, tools, memory  
-B) Font, color, layout  
-C) Server, database, network  
-D) Token, sampling, hallucination  
+A) Token, sampling, hallucination  
+B) Server, database, network  
+C) Font, color, layout  
+D) Retrieval, tools, memory  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Adding retrieval (supplying up-to-date/external information), tools (delegating execution), and memory (storing and recalling information outside the context window) to a plain LLM makes an augmented LLM. Both workflows and agents use this augmented LLM as their raw material and differ only in how they assemble it.
 
 ---

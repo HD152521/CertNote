@@ -207,60 +207,60 @@ In the next post, we look at the responses that follow when monitoring detects d
 
 **Question 1.** An endpoint's responses suddenly became slow. `ModelLatency` is the same as usual, but only the overall response time spiked. Which of the following is the most appropriate tool for narrowing down the cause?
 
-A) Model Monitor Data Quality baseline  
-B) Trace per-segment request latency with AWS X-Ray  
-C) Clarify Bias Drift monitor  
-D) S3 versioning  
+A) S3 versioning  
+B) Model Monitor Data Quality baseline  
+C) Trace per-segment request latency with AWS X-Ray  
+D) Clarify Bias Drift monitor  
 
-**Answer: B**  
-Explanation: If ModelLatency is normal but only overall latency increased, the bottleneck is in a segment outside the model (upstream Lambda, network, external API). X-Ray traces the time taken in each segment a request passes through and pinpoints where the delay occurs. A and C are for model/data drift, and D is unrelated to monitoring.
+**Answer: C**  
+Explanation: If ModelLatency is normal but only overall latency increased, the bottleneck is in a segment outside the model (upstream Lambda, network, external API). X-Ray traces the time taken in each segment a request passes through and pinpoints where the delay occurs. B and D are for model/data drift, and A is unrelated to monitoring.
 
 ---
 
 **Question 2.** `Invocation5XXErrors` spiked on an endpoint. What is the most likely cause area?
 
-A) The client sent a payload in the wrong format  
-B) Endpoint instance overload, container crashes, or resource exhaustion  
-C) The model artifact is missing from S3  
-D) A wrong name was used when creating the endpoint  
+A) Endpoint instance overload, container crashes, or resource exhaustion  
+B) A wrong name was used when creating the endpoint  
+C) The client sent a payload in the wrong format  
+D) The model artifact is missing from S3  
 
-**Answer: B**  
-Explanation: 5XX (server) errors indicate server-side problems (overload, crashes, resource exhaustion). A is a 4XX (client) error, and C and D are deployment-stage problems unrelated to a 5XX spike.
+**Answer: A**  
+Explanation: 5XX (server) errors indicate server-side problems (overload, crashes, resource exhaustion). C is a 4XX (client) error, and D and B are deployment-stage problems unrelated to a 5XX spike.
 
 ---
 
 **Question 3.** In a CloudWatch Alarm, what does `EvaluationPeriods=3` mean?
 
-A) Evaluate every 3 seconds  
-B) Change to the ALARM state after 3 consecutive threshold violations  
+A) Change to the ALARM state after 3 consecutive threshold violations  
+B) Reset every 3 minutes  
 C) Create 3 separate alarms  
-D) Reset every 3 minutes  
+D) Evaluate every 3 seconds  
 
-**Answer: B**  
-Explanation: `EvaluationPeriods` defines how many consecutive times the condition must be met before transitioning to ALARM. Setting it to 3 raises the alarm after 3 consecutive violations, reducing false positives caused by momentary spikes. A describes `Period`, C is separate alarms, and D has nothing to do with the accumulation concept.
+**Answer: A**  
+Explanation: `EvaluationPeriods` defines how many consecutive times the condition must be met before transitioning to ALARM. Setting it to 3 raises the alarm after 3 consecutive violations, reducing false positives caused by momentary spikes. D describes `Period`, C is separate alarms, and B has nothing to do with the accumulation concept.
 
 ---
 
 **Question 4.** Traffic surged and response latency increased. You set up a CloudWatch alarm, but the instances are still under heavy load. What action is most needed?
 
-A) Adjust the alarm to a lower threshold  
-B) Automatically scale out instances with an Application Auto Scaling policy  
-C) Retrain the model  
+A) Automatically scale out instances with an Application Auto Scaling policy  
+B) Retrain the model  
+C) Adjust the alarm to a lower threshold  
 D) Delete the endpoint and recreate it  
 
-**Answer: B**  
-Explanation: An alarm only sends notifications and does not respond automatically. To automatically add or remove instances as traffic fluctuates, you need an Application Auto Scaling policy. A only adjusts the notification frequency with no response, and C and D are unrelated to the situation.
+**Answer: A**  
+Explanation: An alarm only sends notifications and does not respond automatically. To automatically add or remove instances as traffic fluctuates, you need an Application Auto Scaling policy. C only adjusts the notification frequency with no response, and B and D are unrelated to the situation.
 
 ---
 
 **Question 5.** When you want to view the stderr messages of an endpoint container in CloudWatch Logs, what is the log group name?
 
-A) /aws/lambda/inference  
-B) /aws/sagemaker/Endpoints/{endpoint-name}  
+A) /aws/sagemaker/Endpoints/{endpoint-name}  
+B) /aws/lambda/inference  
 C) /aws/ecs/services  
 D) /aws/ec2/instances  
 
-**Answer: B**  
-Explanation: The logs of a SageMaker endpoint container are stored in the `/aws/sagemaker/Endpoints/{endpoint-name}` log group. A is Lambda, C is ECS, and D is EC2, all different services.
+**Answer: A**  
+Explanation: The logs of a SageMaker endpoint container are stored in the `/aws/sagemaker/Endpoints/{endpoint-name}` log group. B is Lambda, C is ECS, and D is EC2, all different services.
 
 ---

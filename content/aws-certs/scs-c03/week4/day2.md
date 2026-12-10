@@ -344,12 +344,12 @@ D) EC2 인스턴스 타입을 키운다
 
 **문제 3.** DDoS 공격 중 Auto Scaling과 데이터 전송 급증으로 발생한 요금을 보전받고 싶다. 어떤 기능인가?
 
-A) Shield Advanced의 Cost Protection(DDoS 비용 보호)  
+A) Reserved Instances  
 B) AWS Budgets 알림  
 C) Savings Plans  
-D) Reserved Instances  
+D) Shield Advanced의 Cost Protection(DDoS 비용 보호)  
 
-**정답: A**  
+**정답: D**  
 해설: Shield Advanced는 보호 등록된 리소스가 검증된 DDoS 공격으로 인해 스케일 아웃·데이터 전송이 급증해 발생한 요금에 대해 서비스 크레딧(Cost Protection)을 제공한다. Budgets는 알림일 뿐 환급이 아니고, Savings Plans·Reserved Instances는 일반 사용 요금 할인 약정으로 공격 비용 보전과 무관하다.
 
 ---
@@ -368,12 +368,12 @@ D) Route 53 TTL을 0으로 설정
 
 **문제 5.** Shield Advanced에서 정상 트래픽 급증(예: 마케팅 캠페인)을 공격으로 오인해 과잉 완화하는 false positive를 줄이려 한다. 가장 효과적인 설정은?
 
-A) 모든 알람 임계값을 최대로 올린다  
-B) 보호 리소스에 Route 53 health check를 연동해 서비스 건강도 기반 탐지를 활성화한다  
-C) WAF를 비활성화한다  
+A) 보호 리소스에 Route 53 health check를 연동해 서비스 건강도 기반 탐지를 활성화한다  
+B) WAF를 비활성화한다  
+C) 모든 알람 임계값을 최대로 올린다  
 D) CloudFront를 끈다  
 
-**정답: B**  
+**정답: A**  
 해설: Shield Advanced의 health-based detection은 Route 53 health check로 애플리케이션 건강도를 함께 판단한다. 트래픽이 늘어도 서비스가 건강하면 공격으로 단정하지 않아 정상 트래픽 급증에 대한 과잉 완화를 억제한다. 임계값을 무작정 올리면 진짜 공격을 놓치고, WAF·CloudFront 비활성화는 방어를 약화시키는 잘못된 방향이다.
 
 ---

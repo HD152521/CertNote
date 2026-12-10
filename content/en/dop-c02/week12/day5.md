@@ -83,65 +83,65 @@ Week 12 stacked five layers (detection, routing, response, notification, and lea
 
 **Question 1.** GuardDuty detected a Critical threat (a compromised EC2 instance communicating with a C2 server). You want to build a flow that automatically isolates the instance and takes a forensic snapshot, then runs termination only after operator approval. Which is the most suitable?
 
-A) A single Lambda runs detection, isolation, snapshot, and termination all immediately and automatically, minimizing MTTR with no human intervention
+A) A Lambda polls CloudTrail logs every minute, finds traces of C2 communication, and runs isolation, snapshot, and termination
 
-B) EventBridge pattern-matches the GuardDuty Finding (by severity) → SSM Automation Runbook (isolation and snapshot with aws:executeAwsApi, a termination gate with aws:approve)
+B) A single Lambda runs detection, isolation, snapshot, and termination all immediately and automatically, minimizing MTTR with no human intervention
 
-C) A Lambda polls CloudTrail logs every minute, finds traces of C2 communication, and runs isolation, snapshot, and termination
+C) EventBridge pattern-matches the GuardDuty Finding (by severity) → SSM Automation Runbook (isolation and snapshot with aws:executeAwsApi, a termination gate with aws:approve)
 
 D) Send the GuardDuty alert only as an SNS email and have operators handle isolation, snapshot, and termination entirely by hand
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EventBridge matches the GuardDuty Finding with an Event Pattern (for example, severity ≥ 7) and triggers an SSM Automation Runbook. Isolation (swapping the SG) and the snapshot are reversible, so they are automatic (`aws:executeAwsApi`); termination is irreversible (loss of data and evidence), so it gets a human approval gate (`aws:approve`). Splitting automatic from manual by reversibility is the core principle of Day 3. Doing everything automatically (A) magnifies irreversible damage on a false positive, and CloudTrail polling (C) throws away GuardDuty's real-time detection and is not meant for replaying payloads. Doing everything manually (D) inflates MTTR.
+Explanation: EventBridge matches the GuardDuty Finding with an Event Pattern (for example, severity ≥ 7) and triggers an SSM Automation Runbook. Isolation (swapping the SG) and the snapshot are reversible, so they are automatic (`aws:executeAwsApi`); termination is irreversible (loss of data and evidence), so it gets a human approval gate (`aws:approve`). Splitting automatic from manual by reversibility is the core principle of Day 3. Doing everything automatically (B) magnifies irreversible damage on a false positive, and CloudTrail polling (A) throws away GuardDuty's real-time detection and is not meant for replaying payloads. Doing everything manually (D) inflates MTTR.
 
 ---
 
 **Question 2.** You want to build a flow that polls messages from an SQS queue, does first-pass filtering with an event pattern, enriches the missing information through an external API, and stores the result in DynamoDB, all without glue code. Which is the most suitable?
 
-A) Write a Lambda yourself that handles SQS long polling, event filtering, external API enrichment, and DynamoDB storage in a single function
+A) EventBridge Pipes (Source: SQS → Filter → Enrichment → Target: DynamoDB)
 
-B) EventBridge Pipes (Source: SQS → Filter → Enrichment → Target: DynamoDB)
+B) Specify SQS directly as the event source of an EventBridge Rule, enrich with an Input Transformer, and use DynamoDB as the target
 
-C) Specify SQS directly as the event source of an EventBridge Rule, enrich with an Input Transformer, and use DynamoDB as the target
+C) Write a Lambda yourself that handles SQS long polling, event filtering, external API enrichment, and DynamoDB storage in a single function
 
 D) Distribute messages to multiple subscribers with SNS fan-out, and have each one filter, enrich, and store to DynamoDB
 
-**Answer: B**
+**Answer: A**
 
-Explanation: EventBridge Pipes is an implementation of the pipe-and-filter architecture. It takes sources that require polling (SQS/Kinesis/DynamoDB Streams/MSK) and connects them in a managed way through Filter (event pattern) → Enrichment (Lambda/Step Functions/API Destination) → Target. AWS absorbs the plumbing of polling, batching, and error handling, so compared with writing your own Lambda (A) the glue code disappears. An EventBridge Rule (C) is push-only and cannot take a polling source (SQS) directly as a source, which is exactly why Pipes exists separately. Also, because the Filter comes before Enrichment, you get the economics of early filtering (predicate pushdown): unnecessary events are discarded before the expensive enrichment.
+Explanation: EventBridge Pipes is an implementation of the pipe-and-filter architecture. It takes sources that require polling (SQS/Kinesis/DynamoDB Streams/MSK) and connects them in a managed way through Filter (event pattern) → Enrichment (Lambda/Step Functions/API Destination) → Target. AWS absorbs the plumbing of polling, batching, and error handling, so compared with writing your own Lambda (C) the glue code disappears. An EventBridge Rule (B) is push-only and cannot take a polling source (SQS) directly as a source, which is exactly why Pipes exists separately. Also, because the Filter comes before Enrichment, you get the economics of early filtering (predicate pushdown): unnecessary events are discarded before the expensive enrichment.
 
 ---
 
 **Question 3.** An auto-recovery Lambda isolates the same instance twice because of duplicate delivery of the same alarm, is triggered repeatedly at short intervals and exhausts resources, and touches too many instances at once. Which combination of safety nets stops the runaway?
 
-A) Increase the Lambda timeout and memory so the isolation action is guaranteed to finish without being cut off midway
+A) Set the EventBridge RetryPolicy to 0 to block duplicate triggers caused by retries at the source
 
-B) Idempotent (DynamoDB ConditionExpression) + Cooldown (lastActionTime, no reprocessing within T seconds) + Bounded Action (a cap of at most N per trigger)
+B) Lengthen the CloudWatch Alarm evaluation period to lower the frequency of duplicate and consecutive triggers itself
 
-C) Set the EventBridge RetryPolicy to 0 to block duplicate triggers caused by retries at the source
+C) Increase the Lambda timeout and memory so the isolation action is guaranteed to finish without being cut off midway
 
-D) Lengthen the CloudWatch Alarm evaluation period to lower the frequency of duplicate and consecutive triggers itself
+D) Idempotent (DynamoDB ConditionExpression) + Cooldown (lastActionTime, no reprocessing within T seconds) + Bounded Action (a cap of at most N per trigger)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The real danger of auto-recovery is positive feedback loops and blast radius runaway. The three pillars of the safety net are idempotency (even if duplicates arrive through at-least-once delivery, the result equals a single run: DynamoDB optimistic concurrency control / Lambda Powertools Idempotency), Cooldown (no reprocessing of the same target within T seconds: a rate limit along the time axis), and Bounded Action (a cap on the number of resources one trigger can touch: a limit along the spatial axis). The absence of this design was the direct cause of the 2017 S3 us-east-1 incident (one command removed too many servers). Raising the timeout (A), RetryPolicy 0 (C), and deleting the Alarm (D) all fail to address the root cause.
+Explanation: The real danger of auto-recovery is positive feedback loops and blast radius runaway. The three pillars of the safety net are idempotency (even if duplicates arrive through at-least-once delivery, the result equals a single run: DynamoDB optimistic concurrency control / Lambda Powertools Idempotency), Cooldown (no reprocessing of the same target within T seconds: a rate limit along the time axis), and Bounded Action (a cap on the number of resources one trigger can touch: a limit along the spatial axis). The absence of this design was the direct cause of the 2017 S3 us-east-1 incident (one command removed too many servers). Raising the timeout (C), RetryPolicy 0 (A), and deleting the Alarm (B) all fail to address the root cause.
 
 ---
 
 **Question 4.** Every day at exactly 3:00 AM, 50,000 per-user backup jobs run simultaneously and the downstream collapses under the load. Also, there are hundreds of thousands of such per-user schedules, so you hit the CloudWatch cron rule count limit. What is the correct solution?
 
-A) Move the cron time up to 02:59 to shift to a quieter period for the downstream and avoid the load collision
+A) Manually divide the jobs into 10 groups and place them at different cron times to spread the load over time
 
-B) EventBridge Scheduler: supports millions of schedules + Flexible Time Window spreads executions across the window (injecting jitter, preventing the thundering herd)
+B) Move the cron time up to 02:59 to shift to a quieter period for the downstream and avoid the load collision
 
 C) Greatly increase the Lambda reserved concurrency limit so that all 50,000 concurrent executions are accommodated
 
-D) Manually divide the jobs into 10 groups and place them at different cron times to spread the load over time
+D) EventBridge Scheduler: supports millions of schedules + Flexible Time Window spreads executions across the window (injecting jitter, preventing the thundering herd)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: It solves both problems at once. First, EventBridge Scheduler treats each individual schedule as a first-class object and supports millions of schedules, so it goes beyond the CloudWatch cron rule count limit. Second, Flexible Time Window spreads executions along the time axis as "anywhere within this window" instead of "exactly at that time," preventing the thundering herd. This is the classic technique of deliberately injecting jitter in distributed systems, the same principle as exponential backoff with jitter and spreading cache expirations. Shifting the time (A) and raising concurrency (C) do not resolve the simultaneous rush, and manual splitting (D) only adds operational burden.
+Explanation: It solves both problems at once. First, EventBridge Scheduler treats each individual schedule as a first-class object and supports millions of schedules, so it goes beyond the CloudWatch cron rule count limit. Second, Flexible Time Window spreads executions along the time axis as "anywhere within this window" instead of "exactly at that time," preventing the thundering herd. This is the classic technique of deliberately injecting jitter in distributed systems, the same principle as exponential backoff with jitter and spreading cache expirations. Shifting the time (B) and raising concurrency (C) do not resolve the simultaneous rush, and manual splitting (A) only adds operational burden.
 
 ---
 
@@ -149,31 +149,31 @@ Explanation: It solves both problems at once. First, EventBridge Scheduler treat
 
 A) Subscribe all on-call staff to an SNS topic to notify them at the same time and let whoever responds first handle it
 
-B) AWS Incident Manager: Escalation Plan (next stage after N minutes without a response) + Engagement (SMS/Voice/Email) + Timeline (automatic recording) + PIR
+B) A Lambda polls every 30 minutes for whether anyone responded and, if not, sends SMS sequentially to the next stage's group
 
-C) A Lambda polls every 30 minutes for whether anyone responded and, if not, sends SMS sequentially to the next stage's group
+C) AWS Incident Manager: Escalation Plan (next stage after N minutes without a response) + Engagement (SMS/Voice/Email) + Timeline (automatic recording) + PIR
 
 D) Create several CloudWatch Alarms per stage and notify the primary, secondary, and manager with time offsets
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Incident Manager codifies the ICS (Incident Command System) of 1970s wildfire response. The Escalation Plan implements "if there is no acknowledgement within N minutes, succession passes to the next stage's group" (ICS's automatic succession for unresponsive resources), and it integrates with Engagement (paging), Timeline (the ICS activity log), and PIR (a draft of the post-incident analysis). Notifying everyone at once (A) invites diffusion of responsibility (the bystander effect, where nobody picks up), and Lambda polling (C) and time-offset Alarms (D) carry the burden of building it yourself and state management problems.
+Explanation: Incident Manager codifies the ICS (Incident Command System) of 1970s wildfire response. The Escalation Plan implements "if there is no acknowledgement within N minutes, succession passes to the next stage's group" (ICS's automatic succession for unresponsive resources), and it integrates with Engagement (paging), Timeline (the ICS activity log), and PIR (a draft of the post-incident analysis). Notifying everyone at once (A) invites diffusion of responsibility (the bystander effect, where nobody picks up), and Lambda polling (B) and time-offset Alarms (D) carry the burden of building it yourself and state management problems.
 
 ---
 
 **Question 6.** In Slack, you want operators to freely run diagnostic commands through Chatbot, but never be able to terminate prod EC2 instances or delete RDS even by mistake. You want to keep the IAM Role broad for operational convenience. What is the correct configuration?
 
-A) Restrict the IAM Role used by Chatbot to read-only permissions so it cannot make any change or deletion
+A) An explicit Deny (ec2:TerminateInstances, rds:Delete*) in the Chatbot channel Guardrail Policy: blocked regardless of the IAM Role
 
-B) An explicit Deny (ec2:TerminateInstances, rds:Delete*) in the Chatbot channel Guardrail Policy: blocked regardless of the IAM Role
+B) Switch the Slack channel to private and invite-only so that only privileged operators can type dangerous commands
 
-C) Switch the Slack channel to private and invite-only so that only privileged operators can type dangerous commands
+C) Restrict the IAM Role used by Chatbot to read-only permissions so it cannot make any change or deletion
 
 D) Turn off Chatbot's command execution (run command) feature and use it only for lookups and receiving notifications
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Chatbot command permission is the intersection of the IAM Role and the Guardrail Policy. A Guardrail is an upper bound and an explicit Deny always wins, so however broad the Role is, it cannot do what the guardrail blocks. It is a permission ceiling mechanism just like an Organizations SCP. That is why the standard is "keep the Role broad, Deny only dangerous actions with the Guardrail, and do writes through the pipeline." Narrowing the Role to read-only (A) loses even the permissions needed for operations, and disabling commands (D) throws away the benefits of ChatOps. Making the channel private (C) has nothing to do with permissions.
+Explanation: Chatbot command permission is the intersection of the IAM Role and the Guardrail Policy. A Guardrail is an upper bound and an explicit Deny always wins, so however broad the Role is, it cannot do what the guardrail blocks. It is a permission ceiling mechanism just like an Organizations SCP. That is why the standard is "keep the Role broad, Deny only dangerous actions with the Guardrail, and do writes through the pipeline." Narrowing the Role to read-only (C) loses even the permissions needed for operations, and disabling commands (D) throws away the benefits of ChatOps. Making the channel private (B) has nothing to do with permissions.
 
 ---
 
@@ -199,43 +199,43 @@ A) Implement failover, invalidation, health check, and escalation all in a singl
 
 B) A Step Functions State Machine: Retry/Catch on each step, state preservation, Saga compensation
 
-C) Make each step an EventBridge Rule and chain them so that one step's completion event triggers the next Rule
+C) A Lambda polling every minute by cron checks the current recovery stage and decides the next action to proceed
 
-D) A Lambda polling every minute by cron checks the current recovery stage and decides the next action to proceed
+D) Make each step an EventBridge Rule and chain them so that one step's completion event triggers the next Rule
 
 **Answer: B**
 
-Explanation: Step Functions suits workflows where branching, waiting, retries, and compensation are intertwined: you attach Retry (backoff) and Catch (compensating transactions) declaratively to each step, the service preserves the workflow state, and the execution history is visualized, which makes post-incident analysis easy. It is an implementation of the Saga pattern, which breaks a distributed transaction into compensable steps. A single Lambda (A) has the timeout limit (now 30 minutes; exams may still assume 15), lost state, and sleep costs, and an EventBridge chain (C) is weak at expressing branching, waiting, and compensation.
+Explanation: Step Functions suits workflows where branching, waiting, retries, and compensation are intertwined: you attach Retry (backoff) and Catch (compensating transactions) declaratively to each step, the service preserves the workflow state, and the execution history is visualized, which makes post-incident analysis easy. It is an implementation of the Saga pattern, which breaks a distributed transaction into compensable steps. A single Lambda (A) has the timeout limit (now 30 minutes; exams may still assume 15), lost state, and sleep costs, and an EventBridge chain (D) is weak at expressing branching, waiting, and compensation.
 
 ---
 
 **Question 9.** You want to announce CodePipeline failures to a Slack channel in the simplest, most standard way. Which is the most suitable?
 
-A) Trigger a Lambda on every pipeline failure event to call the Slack Incoming Webhook directly
+A) CodeStar Notifications rule → AWS Chatbot (Slack channel) target
 
-B) CodeStar Notifications rule → AWS Chatbot (Slack channel) target
+B) Add a manual approval stage to the pipeline so that a Slack notification goes to the approver on failure
 
-C) A cron Lambda that polls CodePipeline's CloudWatch Logs finds failure logs and posts them to Slack
+C) Trigger a Lambda on every pipeline failure event to call the Slack Incoming Webhook directly
 
-D) Add a manual approval stage to the pipeline so that a Slack notification goes to the approver on failure
+D) A cron Lambda that polls CodePipeline's CloudWatch Logs finds failure logs and posts them to Slack
 
-**Answer: B**
+**Answer: A**
 
-Explanation: CodeStar Notifications is the standard path for state-change notifications from CodePipeline/CodeBuild/CodeDeploy/CodeCommit. You only declare "which event types to which channel," and internally it flows through EventBridge → SNS → Chatbot. Calling a Lambda webhook directly (A) and polling logs (C) are unnecessary glue code and bring the burden of retries, authentication, and maintenance. On the exam, "the simplest/standard" points to CodeStar Notifications + Chatbot. This is DOP's consistent principle that "the most managed option" is the answer.
+Explanation: CodeStar Notifications is the standard path for state-change notifications from CodePipeline/CodeBuild/CodeDeploy/CodeCommit. You only declare "which event types to which channel," and internally it flows through EventBridge → SNS → Chatbot. Calling a Lambda webhook directly (C) and polling logs (D) are unnecessary glue code and bring the burden of retries, authentication, and maintenance. On the exam, "the simplest/standard" points to CodeStar Notifications + Chatbot. This is DOP's consistent principle that "the most managed option" is the answer.
 
 ---
 
 **Question 10.** The operations team built auto-recovery logic, but when a real failure first occurred, it did not work because of a bug (like the restart path in the 2017 S3 incident). What is the standard approach for discovering such "rusty automation" in normal times?
 
-A) Write more automation code to cover every possible failure case in advance without gaps
+A) Lengthen the retention period of the related logs so that automation failures can be traced after the fact
 
-B) Regularly inject failures with AWS FIS and rehearse auto-recovery, notifications, and runbooks as a whole in a Game Day (chaos engineering)
+B) Write more automation code to cover every possible failure case in advance without gaps
 
 C) Turn off the unreliable auto-recovery in production and run only the proven human-centered manual response
 
-D) Lengthen the retention period of the related logs so that automation failures can be traced after the fact
+D) Regularly inject failures with AWS FIS and rehearse auto-recovery, notifications, and runbooks as a whole in a Game Day (chaos engineering)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The big risk of auto-recovery is that it is rarely triggered, so it rusts, and a bug is revealed only when it runs for the first time during a real failure. Chaos engineering is the philosophy that "failures will happen, so let us cause them in advance in a controlled environment and find the weaknesses" (originating with Netflix Chaos Monkey), and AWS FIS safely injects EC2 termination, resource stress, and network/AZ failures (including stop-condition alarms). A Game Day is an event where the team gathers to rehearse the entire response. The Well-Architected Reliability pillar (REL12) also calls for regular failure testing.
 
@@ -243,33 +243,33 @@ Explanation: The big risk of auto-recovery is that it is rarely triggered, so it
 
 **Question 11.** Payment events processed through EventBridge are occasionally processed twice, causing double billing. What are the root cause and the solution?
 
-A) EventBridge delivering events in duplicate is a bug, so contact AWS Support and request a fix
+A) Remove the payment consumer's DLQ to simplify the path so that failed events are not re-ingested and reprocessed
 
-B) EventBridge delivery is at-least-once, so duplicates are normal: add idempotency logic to the consumer (duplicate blocking based on the event ID: DynamoDB conditional write, Lambda Powertools Idempotency)
+B) Set the EventBridge target's RetryPolicy to 0 to eliminate duplicate delivery caused by retries at the source
 
-C) Set the EventBridge target's RetryPolicy to 0 to eliminate duplicate delivery caused by retries at the source
+C) EventBridge delivery is at-least-once, so duplicates are normal: add idempotency logic to the consumer (duplicate blocking based on the event ID: DynamoDB conditional write, Lambda Powertools Idempotency)
 
-D) Remove the payment consumer's DLQ to simplify the path so that failed events are not re-ingested and reprocessed
+D) EventBridge delivering events in duplicate is a bug, so contact AWS Support and request a fix
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EventBridge's delivery guarantee is at-least-once (a minimum of once), and by the nature of distributed systems, the same event can be delivered twice (exactly-once generally cannot be guaranteed). Idempotency (f(f(x))=f(x), the concept of idempotent HTTP methods in RFC 9110) is the consumer's responsibility for preventing duplicate processing: use optimistic concurrency control keyed on the event ID (DynamoDB ConditionExpression) or Lambda Powertools Idempotency. RetryPolicy 0 (C) loses events on transient failures, and removing the DLQ (D) loses permanently failed events. Duplication is designed behavior, not a bug (A), and this is anti-pattern number 1 of integrated automation.
+Explanation: EventBridge's delivery guarantee is at-least-once (a minimum of once), and by the nature of distributed systems, the same event can be delivered twice (exactly-once generally cannot be guaranteed). Idempotency (f(f(x))=f(x), the concept of idempotent HTTP methods in RFC 9110) is the consumer's responsibility for preventing duplicate processing: use optimistic concurrency control keyed on the event ID (DynamoDB ConditionExpression) or Lambda Powertools Idempotency. RetryPolicy 0 (B) loses events on transient failures, and removing the DLQ (A) loses permanently failed events. Duplication is designed behavior, not a bug (D), and this is anti-pattern number 1 of integrated automation.
 
 ---
 
 **Question 12.** You want to send incidents securely, with authentication, from EventBridge to an external SaaS (PagerDuty), without hand-coding credential refresh, rate limiting, retries, or secret management. Which is the most suitable?
 
-A) A Lambda calls the PagerDuty REST API directly and handles authentication by storing the API Key in an environment variable
+A) Send the incident notification through an SNS Email subscription to PagerDuty's email integration address
 
-B) EventBridge API Destination + Connection (authentication managed through Secrets Manager, rate limiting, using EventBridge retries and DLQ)
+B) A Lambda calls the PagerDuty REST API directly and handles authentication by storing the API Key in an environment variable
 
-C) Send the incident notification through an SNS Email subscription to PagerDuty's email integration address
+C) EventBridge API Destination + Connection (authentication managed through Secrets Manager, rate limiting, using EventBridge retries and DLQ)
 
 D) Write the events to S3 and have PagerDuty poll the bucket periodically to create incidents
 
-**Answer: B**
+**Answer: C**
 
-Explanation: EventBridge API Destination provides managed calls to external HTTPS endpoints: the Connection stores the authentication (API Key/OAuth/Basic) and manages the secret with Secrets Manager, rate limiting protects the external API, and on failure you get the EventBridge retry and DLQ safety nets. Calling Lambda directly (A) means hand-managing credential refresh, rate limits, retries, and secret rotation, and keeping the API Key in an environment variable risks exposure. Email (C) and S3 polling (D) are unsuitable in terms of reliability and latency. It is an extension of EventBridge's philosophy of "absorbing glue code into managed features."
+Explanation: EventBridge API Destination provides managed calls to external HTTPS endpoints: the Connection stores the authentication (API Key/OAuth/Basic) and manages the secret with Secrets Manager, rate limiting protects the external API, and on failure you get the EventBridge retry and DLQ safety nets. Calling Lambda directly (B) means hand-managing credential refresh, rate limits, retries, and secret rotation, and keeping the API Key in an environment variable risks exposure. Email (A) and S3 polling (D) are unsuitable in terms of reliability and latency. It is an extension of EventBridge's philosophy of "absorbing glue code into managed features."
 
 ---
 

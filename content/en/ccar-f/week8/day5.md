@@ -77,11 +77,11 @@ Explanation: A sandbox cannot prevent the model from being fooled by a hidden in
 **Question 3.** Which design best applies the least privilege principle?
 
 A) Give every agent all possible tool privileges in advance  
-B) Give the agent only the tools and scope needed for the current task as privileges  
-C) Have no permission settings at all  
-D) Grant privileges broadly once and never adjust them again  
+B) Have no permission settings at all  
+C) Grant privileges broadly once and never adjust them again  
+D) Give the agent only the tools and scope needed for the current task as privileges  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The least privilege principle means giving the agent only as much privilege as the current task needs. If you grant broader privileges than necessary in advance, the scope of damage grows as well when it is fooled by a hidden instruction.
 
 ---

@@ -78,6 +78,8 @@ ls -l /dev/kvm         # the character device KVM exposes (crw-rw----)
 
 KVM and QEMU are not competitors but have a **division of labor**. KVM handles only CPU and memory with hardware acceleration, while peripheral devices like disk controllers, NICs, and VGA are emulated by QEMU. Memorize it as "KVM is the CPU, QEMU is the devices".
 
+![KVM handles CPU and memory, QEMU handles devices, and libvirt with virsh manages them from above](/diagrams/en/linux-master-1-w7-kvm-stack.svg)
+
 ```bash
 # RHEL/CentOS/Rocky family
 dnf install qemu-kvm libvirt virt-install virt-manager

@@ -392,6 +392,8 @@ DB Cutover가 서버 Cutover보다 무서운 이유는 **되돌리기가 어렵�
    └── DMS Replication Instance 삭제 (계속 과금된다)
 ```
 
+![Cutover 는 리허설부터 정리까지 순서가 있고, 전환 직후 Aurora 에서 Oracle 로 역방향 CDC 를 걸어 두면 롤백해도 데이터 손실이 거의 없다.](/diagrams/sap-c02-w6-d3-cutover-reverse-cdc.svg)
+
 4번 **시퀀스 동기화**를 빼먹는 사고가 매우 흔하다. DMS는 테이블의 행 데이터를 옮기지만 Oracle의 SEQUENCE나 PostgreSQL의 serial/identity 현재값은 옮기지 않는다. 전환 직후 새 INSERT가 1번부터 시작하면서 기본 키 충돌이 폭발한다. Cutover 체크리스트에 "모든 시퀀스의 `last_value`를 원본 최대값 + 여유분으로 설정"을 명시적으로 넣어야 한다.
 
 이종 DB Cutover 후 롤백을 실제로 실행한 팀들이 공통으로 지목하는 실패 원인은 데이터가 아니라 **성능**이다. 기능 테스트는 모두 통과했는데, 실제 프로덕션 부하가 들어오자 특정 쿼리의 실행 계획이 Aurora PostgreSQL에서 다르게 잡혀 응답 시간이 수십 배로 늘어난 사례가 반복된다. Oracle의 힌트에 의존하던 쿼리, 상관 서브쿼리, 대용량 조인에서 특히 잘 생긴다. 그래서 Cutover 전 검증에는 반드시 **프로덕션 수준 부하 테스트**와 `EXPLAIN ANALYZE` 기반 실행 계획 비교가 들어가야 한다. 행 수 일치는 최소 조건이지 충분 조건이 아니다.
@@ -430,58 +432,58 @@ DB Cutover가 서버 Cutover보다 무서운 이유는 **되돌리기가 어렵�
 
 **문제 1.** Oracle 50TB DB를 Aurora PostgreSQL로 마이그레이션하려 한다. 다운타임 없이 진행해야 하고 스토어드 프로시저도 변환해야 한다. 어떤 단계가 필요한가?
 
-A) Oracle Export → Aurora로 Import (다운타임 있음)
-B) SCT로 스키마·PL/SQL 변환 → DMS Full Load + CDC → 검증·Cutover
-C) MGN으로 Oracle 서버 통째로 EC2로 이전
-D) Snowball로 데이터 전송 후 Aurora 로드
+A) MGN으로 Oracle 서버 통째로 EC2로 이전
+B) Snowball로 데이터 전송 후 Aurora 로드
+C) Oracle Export → Aurora로 Import (다운타임 있음)
+D) SCT로 스키마·PL/SQL 변환 → DMS Full Load + CDC → 검증·Cutover
 
-**정답: B**
-해설: 이종 엔진 + 스토어드 프로시저 변환 + 무중단 = SCT + DMS Full Load + CDC 표준 패턴. A는 다운타임 필요, C는 Oracle 라이선스 지속, D는 실시간 CDC 불가.
+**정답: D**
+해설: 이종 엔진 + 스토어드 프로시저 변환 + 무중단 = SCT + DMS Full Load + CDC 표준 패턴. C는 다운타임 필요, A는 Oracle 라이선스 지속, B는 실시간 CDC 불가.
 
 ---
 
 **문제 2.** SQL Server 앱이 있다. 코드 변경 없이 Aurora로 전환하고 Oracle·SQL Server 라이선스 비용을 줄이고 싶다. 어떤 옵션이 가장 적합한가?
 
-A) RDS for SQL Server (BYOL) → 코드 변경 없음
+A) DynamoDB (NoSQL 전환)
 B) Aurora PostgreSQL with Babelfish
 C) Aurora MySQL (T-SQL 호환)
-D) DynamoDB (NoSQL 전환)
+D) RDS for SQL Server (BYOL) → 코드 변경 없음
 
 **정답: B**
-해설: SQL Server TDS 프로토콜 + T-SQL 호환 + Aurora PG = Babelfish. 앱 코드가 SQL Server에 연결하듯 Aurora에 연결 가능. 라이선스 비용도 절감. A는 라이선스 절감 불완전(SQL Server 라이선스 지속). C는 Aurora MySQL은 T-SQL 호환 아님. D는 앱 코드 대규모 변경 필요.
+해설: SQL Server TDS 프로토콜 + T-SQL 호환 + Aurora PG = Babelfish. 앱 코드가 SQL Server에 연결하듯 Aurora에 연결 가능. 라이선스 비용도 절감. D는 라이선스 절감 불완전(SQL Server 라이선스 지속). C는 Aurora MySQL은 T-SQL 호환 아님. A는 앱 코드 대규모 변경 필요.
 
 ---
 
 **문제 3.** DMS CDC를 Oracle에서 사용하려면 원본 DB에 어떤 설정이 필요한가?
 
-A) Binary Log 활성화
-B) ARCHIVELOG 모드 + 보충 로깅(Supplemental Logging) 활성화
-C) WAL logical replication 활성화
-D) CDC 기능 활성화 (SQL Server 방식)
+A) WAL logical replication 활성화
+B) Binary Log 활성화
+C) CDC 기능 활성화 (SQL Server 방식)
+D) ARCHIVELOG 모드 + 보충 로깅(Supplemental Logging) 활성화
 
-**정답: B**
+**정답: D**
 해설: Oracle CDC = LogMiner 기반. ARCHIVELOG 모드에서만 Redo Log가 보존되어 DMS가 읽을 수 있다. 보충 로깅은 DELETE 작업에서 삭제된 행의 이전 값을 로그에 포함시켜 DMS가 어느 행이 삭제됐는지 알 수 있게 한다. Binary Log는 MySQL, WAL은 PostgreSQL, CDC 기능은 SQL Server.
 
 ---
 
 **문제 4.** MySQL → RDS MySQL 마이그레이션(동종 엔진)에서 SCT가 필요한가?
 
-A) 필요. 항상 SCT를 사용해야 한다
-B) 필요 없음. 동종 엔진은 DMS만으로 충분
+A) 필요 없음. 동종 엔진은 DMS만으로 충분
+B) 필요. 항상 SCT를 사용해야 한다
 C) 필요. MySQL 버전 차이를 변환해야 한다
 D) 필요. RDS가 다른 SQL 방언을 쓴다
 
-**정답: B**
+**정답: A**
 해설: 동종 엔진 마이그레이션(MySQL → RDS MySQL)은 스키마 변환이 불필요하므로 DMS만으로 충분하다. SCT는 이종 엔진(Oracle → PostgreSQL, SQL Server → Aurora) 마이그레이션에서 스키마·코드 변환에 사용된다.
 
 ---
 
 **문제 5.** 온프레미스 MySQL DB를 데이터 레이크 구축 목적으로 S3에 Parquet 형식으로 지속 수집하려 한다. 가장 적합한 구성은?
 
-A) mysqldump → S3 배치 업로드 (일 1회)
+A) Kinesis Data Streams + Lambda
 B) DMS (MySQL → S3 Target, CDC 활성화)
-C) AWS DataSync로 MySQL 데이터 파일 복사
-D) Kinesis Data Streams + Lambda
+C) mysqldump → S3 배치 업로드 (일 1회)
+D) AWS DataSync로 MySQL 데이터 파일 복사
 
 **정답: B**
 해설: DMS는 MySQL을 Source, S3를 Target으로 설정하고 CDC로 실시간 변경을 수집해 Parquet 또는 CSV로 S3에 저장한다. 변경 레코드에 op 컬럼(I/U/D)이 포함되어 변경 이력을 보존한다. mysqldump는 일 1회 배치라 실시간 아님. DataSync는 파일 시스템 복제, MySQL DB 파일 직접 복사는 정합성 문제.
@@ -502,12 +504,12 @@ D) Fleet Advisor는 Oracle만 지원
 
 **문제 7.** DMS Serverless를 선택하는 가장 큰 이유는?
 
-A) 비용이 완전 무료다
-B) Replication Instance 크기 선택·관리 없이 자동 확장, 운영 부담 최소화
-C) 온프레미스에서만 사용 가능하다
-D) SCT 없이 이종 엔진 변환이 가능하다
+A) 온프레미스에서만 사용 가능하다
+B) SCT 없이 이종 엔진 변환이 가능하다
+C) 비용이 완전 무료다
+D) Replication Instance 크기 선택·관리 없이 자동 확장, 운영 부담 최소화
 
-**정답: B**
+**정답: D**
 해설: DMS Serverless는 Replication Instance(EC2)를 AWS가 자동 관리하고 트래픽에 따라 자동 확장한다. 관리자가 인스턴스 타입 선택·스케일 업 없이 운영 부담을 줄인다. 비용은 DCU(DMS Capacity Unit) 사용량 기반으로 유료다. SCT는 여전히 별도 단계로 필요하다.
 
 ---

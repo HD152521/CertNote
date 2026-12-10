@@ -240,22 +240,22 @@ Cost: $50/month per Traffic Flow policy record. Use only for complex configurati
 
 A) Latency-Based Routing
 B) Failover
-C) Weighted (95:5)
-D) Geolocation
+C) Geolocation
+D) Weighted (95:5)
 
-**Answer: C**
+**Answer: D**
 Explanation: Traffic ratio-based distribution = Weighted. Set old version weight=95, new version weight=5. LBR is performance-based, Failover is Primary/Secondary, Geolocation is region-based—none match this scenario.
 
 ---
 
 **Question 2.** By GDPR regulation, EU user data must store only in eu-west-1. Korean user data must store only in ap-northeast-2. Which routing policy most accurately fulfills this requirement?
 
-A) Latency-Based Routing
-B) Geolocation
-C) Geoproximity
-D) Multi-Value
+A) Geolocation
+B) Latency-Based Routing
+C) Multi-Value
+D) Geoproximity
 
-**Answer: B**
+**Answer: A**
 Explanation: Geolocation routes based on user country/continent, guaranteeing data sovereignty. LBR is performance-based; EU users might route to us-east-1 if momentarily faster, violating sovereignty. Geoproximity requires Traffic Flow + bias adjustment, not country boundaries.
 
 ---
@@ -274,24 +274,24 @@ Explanation: RFC 1034 forbids CNAME at Zone Apex. AWS Alias A record circumvents
 
 **Question 4.** On-premises Active Directory DNS server manages `corp.example.com` domain. EC2 in AWS VPC must resolve on-premises domains (e.g., `db.corp.example.com`). Which configuration is needed?
 
-A) Route 53 Inbound Endpoint
-B) Route 53 Outbound Endpoint + Resolver Rule
-C) Create Public Hosted Zone
-D) VPN + Route 53 Failover
+A) VPN + Route 53 Failover
+B) Create Public Hosted Zone
+C) Route 53 Inbound Endpoint
+D) Route 53 Outbound Endpoint + Resolver Rule
 
-**Answer: B**
+**Answer: D**
 Explanation: AWS → on-premises DNS resolution direction = Outbound Endpoint. Set Resolver Rule with `corp.example.com → on-premises DNS IP`; VPC EC2 queries for that domain forward to on-premises DNS. Inbound Endpoint is reverse direction (on-prem→AWS).
 
 ---
 
 **Question 5.** Combine multiple Health Checks (DB Check, App Check, CDN Check individually) so that any single failure triggers full failover. Which Health Check type?
 
-A) Endpoint Health Check (individually)
-B) Calculated Health Check (AND condition)
+A) Calculated Health Check (AND condition)
+B) ARC Routing Control
 C) CloudWatch Alarm Health Check
-D) ARC Routing Control
+D) Endpoint Health Check (individually)
 
-**Answer: B**
+**Answer: A**
 Explanation: Combining multiple Health Checks via AND/OR logic = Calculated Health Check. All three Healthy = Healthy (AND); any failure = Unhealthy, triggering failover. Endpoint checks only single endpoint.
 
 ---
@@ -300,10 +300,10 @@ Explanation: Combining multiple Health Checks via AND/OR logic = Calculated Heal
 
 A) Simple (return all IPs)
 B) Weighted (each IP equal weight)
-C) Multi-Value Answer
-D) Failover
+C) Failover
+D) Multi-Value Answer
 
-**Answer: C**
+**Answer: D**
 Explanation: Multi-Value Answer returns up to 8 IPs with Health Check on each, automatically excluding Unhealthy IPs. Simple returns all IPs including Unhealthy. Weighted supports Health Check but Multi-Value's multi-value return is unique.
 
 ---

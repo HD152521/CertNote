@@ -6,6 +6,8 @@
 
 ## AWS Audit Manager: 증거 수집 자동화의 내부 구조
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS Audit Manager는 유지보수 모드로 전환되어 2026-04-30부터 새 계정에서 설정할 수 없다(이미 설정한 기존 고객은 해당 계정·리전에서 계속 사용). AWS는 컴플라이언스 관리 대안으로 AWS Config Conformance Packs를 안내하며(SOC 2·GDPR 등 일부 프레임워크는 대응 템플릿이 없다), 전체 통제 증거 관리에는 파트너 솔루션 검토를 권한다.
+
 Audit Manager를 이해하려면 먼저 감사의 구조를 알아야 한다. 감사는 항상 두 가지를 묻는다. "규정이 존재하는가(policy)"와 "규정이 실제로 지켜지고 있는가(evidence)." Audit Manager는 후자, 즉 증거 수집을 자동화한다. 전자는 여전히 조직의 책임이다.
 
 ![Config, CloudTrail, Security Hub와 수동 증거가 Audit Manager의 프레임워크, 통제, 평가를 거쳐 보고서가 되는 흐름](/diagrams/soa-c02-w4-audit-manager-flow.svg)

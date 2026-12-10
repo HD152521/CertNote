@@ -63,24 +63,24 @@
 
 **Question 1.** What is the most common cause of wobbling output consistency?
 
-A) The model runs on a different server each time  
-B) The instructions are vague, leaving room to be interpreted differently each time  
-C) The token price changed  
-D) The user wrote the question too briefly  
+A) The token price changed  
+B) The model runs on a different server each time  
+C) The user wrote the question too briefly  
+D) The instructions are vague, leaving room to be interpreted differently each time  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The most common cause of wobbling output consistency is that the instructions themselves are vague, leaving the model room to interpret them differently each time. Specifying the format and judgment criteria explicitly and showing examples reduces the variation in interpretation.
 
 ---
 
 **Question 2.** Which is the most appropriate technique for reducing hallucination?
 
-A) Write the prompt as short as possible  
-B) Supply source documents and allow the model to say it doesn't know when there is no evidence  
-C) Always instruct it to answer in confident sentences  
-D) Apply results directly to production without a test set  
+A) Apply results directly to production without a test set  
+B) Write the prompt as short as possible  
+C) Supply source documents and allow the model to say it doesn't know when there is no evidence  
+D) Always instruct it to answer in confident sentences  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Supplying source documents so the model finds answers in them instead of making them up, and allowing it to say it doesn't know when there is no evidence, is the standard way to reduce hallucination. Forcing confident answers actually encourages hallucination.
 
 ---
@@ -99,10 +99,10 @@ Explanation: Prompt leakage is an attempt to find out the contents of the system
 
 **Question 4.** Which is the best approach to securing reliability?
 
-A) Pick the single strongest technique and apply it intensively  
-B) Stack several layers, such as input checking, system prompt, grounding, and output validation, and confirm the effect with the test set  
-C) Trust all user input and skip separate checks  
-D) Hallucination and jailbreaks can be eliminated completely, so once blocked, never check again  
+A) Hallucination and jailbreaks can be eliminated completely, so once blocked, never check again  
+B) Pick the single strongest technique and apply it intensively  
+C) Stack several layers, such as input checking, system prompt, grounding, and output validation, and confirm the effect with the test set  
+D) Trust all user input and skip separate checks  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: No single technique is complete, so you need a design that stacks several layers of defense, and you must confirm its effect by measuring pass rates on the test set, not by feel. Relying on a single technique, or finishing after blocking something once, is risky.

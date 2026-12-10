@@ -238,66 +238,66 @@ Explanation: "Single policy" management across 3 regions 60 VPCs is Cloud WAN's 
 
 **Question 2.** Financial company connects Seoul datacenter ↔ us-east-1 via DX. Audit requires "DX circuit itself encrypted." Also DX port failure sub-1-second auto-failover required. Currently 10Gbps Dedicated Connection. Appropriate technology combination:
 
-A) MACsec + IPsec VPN over DX + BFD
-B) MACsec (10G Dedicated) + enable BFD
-C) IPsec VPN over DX + BGP AS Path adjustment + BFD
-D) TLS 1.3 application encryption + BFD
+A) IPsec VPN over DX + BGP AS Path adjustment + BFD
+B) MACsec + IPsec VPN over DX + BFD
+C) TLS 1.3 application encryption + BFD
+D) MACsec (10G Dedicated) + enable BFD
 
-**Answer: B**
+**Answer: D**
 
-Explanation: "DX circuit encryption" means L2 encryption MACsec (IEEE 802.1AE). MACsec supported on 10Gbps/100Gbps Dedicated Connection. Currently 10G Dedicated meets requirement. Sub-1-second failover achieved via BFD (RFC 5880) exchanging hellos 300ms intervals; 3 consecutive failures trigger 300ms failure notification to BGP. IPsec VPN over DX (A, C) is L3 encryption, not L2 "circuit" encryption; different from requirement. A also stacks MACsec + IPsec creating unnecessary dual-encryption latency. TLS (D) is L7, not circuit-level encryption.
+Explanation: "DX circuit encryption" means L2 encryption MACsec (IEEE 802.1AE). MACsec supported on 10Gbps/100Gbps Dedicated Connection. Currently 10G Dedicated meets requirement. Sub-1-second failover achieved via BFD (RFC 5880) exchanging hellos 300ms intervals; 3 consecutive failures trigger 300ms failure notification to BGP. IPsec VPN over DX (B, A) is L3 encryption, not L2 "circuit" encryption; different from requirement. B also stacks MACsec + IPsec creating unnecessary dual-encryption latency. TLS (C) is L7, not circuit-level encryption.
 
 ---
 
 **Question 3.** Healthcare company multi-account (HIPAA) environment. 50 hospital VPCs must access central medical data analysis VPC API only; hospital ↔ hospital communication absolutely prohibited; analysis VPC internal IP structure unexposed to hospitals. CIDR overlap possible. Most appropriate configuration:
 
-A) TGW + TGW Route Table (hospitals same RT, Blackhole routes)
-B) Each hospital VPC Peering (hospital→analysis only)
-C) Create Endpoint Service (NLB) in analysis VPC + create Interface Endpoint each hospital VPC
-D) Share analysis VPC via RAM
+A) Create Endpoint Service (NLB) in analysis VPC + create Interface Endpoint each hospital VPC
+B) TGW + TGW Route Table (hospitals same RT, Blackhole routes)
+C) Share analysis VPC via RAM
+D) Each hospital VPC Peering (hospital→analysis only)
 
-**Answer: C**
+**Answer: A**
 
-Explanation: Four requirements: (1) hospitals→analysis API only, (2) hospital ↔ hospital prohibited, (3) analysis internal IP unexposed (only NLB visible), (4) CIDR overlap allowed. PrivateLink only option meeting all. Interface Endpoint unidirectional (hospital→NLB), allows CIDR overlap, service-unit exposure (NLB IP only). No Endpoint between hospitals = no communication path = automatic isolation. TGW (A) blocks hospital ↔ hospital via route isolation but doesn't allow CIDR overlap. Peering (B) also CIDR impossible. RAM (D) is resource sharing, not service-level access control; exposes internal IPs.
+Explanation: Four requirements: (1) hospitals→analysis API only, (2) hospital ↔ hospital prohibited, (3) analysis internal IP unexposed (only NLB visible), (4) CIDR overlap allowed. PrivateLink only option meeting all. Interface Endpoint unidirectional (hospital→NLB), allows CIDR overlap, service-unit exposure (NLB IP only). No Endpoint between hospitals = no communication path = automatic isolation. TGW (B) blocks hospital ↔ hospital via route isolation but doesn't allow CIDR overlap. Peering (D) also CIDR impossible. RAM (C) is resource sharing, not service-level access control; exposes internal IPs.
 
 ---
 
 **Question 4.** E-commerce company pre-Black Friday needs on-premises inventory ↔ AWS Lambda order processing bandwidth expansion. Currently single Site-to-Site VPN (VGW). DX installation 6 months. Immediately expand throughput next week:
 
-A) Replace VGW with TGW, enable ECMP, add 3 VPN connections
-B) Switch from Site-to-Site to Client VPN
+A) Place CloudFront before Lambda for caching
+B) Replace VGW with TGW, enable ECMP, add 3 VPN connections
 C) Emergency Hosted Connection request (minimum 50Mbps)
-D) Place CloudFront before Lambda for caching
+D) Switch from Site-to-Site to Client VPN
 
-**Answer: A**
+**Answer: B**
 
-Explanation: VGW unsupported ECMP = max 1.25Gbps from AWS to on premises. TGW + enable ECMP + 4 VPN connections (2 tunnels each, Active-Active) = 8 tunnels parallel = theoretical 10Gbps. Completable within days. Key: VGW→TGW switch enables ECMP. Client VPN (B) for individual users not inter-site high-bandwidth. Hosted Connection (C) takes weeks; DX itself 6 months. CloudFront (D) HTTP caching doesn't solve real-time inventory sync bandwidth.
+Explanation: VGW unsupported ECMP = max 1.25Gbps from AWS to on premises. TGW + enable ECMP + 4 VPN connections (2 tunnels each, Active-Active) = 8 tunnels parallel = theoretical 10Gbps. Completable within days. Key: VGW→TGW switch enables ECMP. Client VPN (D) for individual users not inter-site high-bandwidth. Hosted Connection (C) takes weeks; DX itself 6 months. CloudFront (A) HTTP caching doesn't solve real-time inventory sync bandwidth.
 
 ---
 
 **Question 5.** Security team inspects all VPC internet outbound via central Palo Alto Networks firewall. Appliance must maintain stateful inspection with original source IP. Firewall operates separate Security account; workload VPCs many dozens. Most appropriate architecture:
 
-A) Deploy Palo Alto per VPC
-B) Security account GLB + Palo Alto, workload VPCs GLB Endpoint + TGW traffic concentration
+A) Security account GLB + Palo Alto, workload VPCs GLB Endpoint + TGW traffic concentration
+B) Deploy Palo Alto per VPC
 C) Apply WAF to all ALBs
 D) Deploy Network Firewall at Egress VPC center
 
-**Answer: B**
+**Answer: A**
 
-Explanation: GLB + GWLB Endpoint preserve original 5-tuple (source IP, destination IP, protocol, source/destination port) via GENEVE (RFC 8926) when delivering to appliances. Palo Alto stateful inspection then returns traffic. Security account GLB workload VPC reference via GWLB Endpoint, centralized model exactly meets requirements. TGW concentrates all VPC outbound. Per-VPC deployment (A) multiplies appliance/license costs. WAF (C) L7 HTTP/HTTPS only. Network Firewall (D) AWS-managed doesn't satisfy "central Palo Alto appliance" requirement.
+Explanation: GLB + GWLB Endpoint preserve original 5-tuple (source IP, destination IP, protocol, source/destination port) via GENEVE (RFC 8926) when delivering to appliances. Palo Alto stateful inspection then returns traffic. Security account GLB workload VPC reference via GWLB Endpoint, centralized model exactly meets requirements. TGW concentrates all VPC outbound. Per-VPC deployment (B) multiplies appliance/license costs. WAF (C) L7 HTTP/HTTPS only. Network Firewall (D) AWS-managed doesn't satisfy "central Palo Alto appliance" requirement.
 
 ---
 
 **Question 6.** Fintech operates DX + VPN dual connection to on-premises. AWS→on-premises traffic (inbound) must prioritize DX via BGP. Correct method:
 
 A) Set DX "Priority" high in AWS console
-B) Apply high Local Preference to DX path on-premises BGP
-C) Apply AS Path Prepending to VPN-side BGP advertisement on-premises
-D) Lambda periodically monitor BGP paths and adjust priority
+B) Apply AS Path Prepending to VPN-side BGP advertisement on-premises
+C) Lambda periodically monitor BGP paths and adjust priority
+D) Apply high Local Preference to DX path on-premises BGP
 
-**Answer: C**
+**Answer: B**
 
-Explanation: AWS→on-premises path selection determined by **AWS BGP**. AWS prefers shorter AS Path. On-premises applying AS Path Prepending (repeating own ASN) on VPN-side neighbor makes VPN path longer; AWS then selects shorter-AS-Path DX. DX failure removes DX BGP path; AWS selects only VPN. A non-existent AWS console feature. B Local Preference for on-premises→AWS (outbound) doesn't transmit to AWS BGP. D Lambda can't directly control BGP—unrealistic.
+Explanation: AWS→on-premises path selection determined by **AWS BGP**. AWS prefers shorter AS Path. On-premises applying AS Path Prepending (repeating own ASN) on VPN-side neighbor makes VPN path longer; AWS then selects shorter-AS-Path DX. DX failure removes DX BGP path; AWS selects only VPN. A non-existent AWS console feature. D Local Preference for on-premises→AWS (outbound) doesn't transmit to AWS BGP. C Lambda can't directly control BGP—unrealistic.
 
 ---
 
@@ -342,14 +342,14 @@ Explanation: Allow CIDR overlap + service-level access + customer onboarding aut
 
 **Question 10.** Multinational pharma company analyzes clinical data AWS. 200 researchers access AWS analysis (JupyterHub, RStudio) from laptops. Company uses Azure AD IdP with SAML 2.0. Works from office/home/travel. Data VPC-internal, no internet exposure. Optimal configuration:
 
-A) Site-to-Site VPN + deploy CGW router each employee home
-B) AWS Client VPN + SAML 2.0 (Azure AD) auth + multi-AZ subnet Association
-C) EC2 Bastion Host + SSH port-forwarding + Azure AD integration
-D) AWS WorkSpaces + Azure AD SAML
+A) AWS WorkSpaces + Azure AD SAML
+B) EC2 Bastion Host + SSH port-forwarding + Azure AD integration
+C) AWS Client VPN + SAML 2.0 (Azure AD) auth + multi-AZ subnet Association
+D) Site-to-Site VPN + deploy CGW router each employee home
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Individual researcher laptops accessing private VPC analysis is Client VPN exact use case. SAML 2.0 Azure AD integration means employees VPN authenticate with existing credentials (SSO). Network location independent, all data VPC-retained. Multi-AZ Association ensures high availability. Site-to-Site VPN (A) fixed inter-site; per-home-router deployment massive operational burden. Bastion (C) SSH-only; JupyterHub/RStudio HTTP-based incompatible. WorkSpaces (D) virtual desktop replaces laptop—overkill, high cost.
+Explanation: Individual researcher laptops accessing private VPC analysis is Client VPN exact use case. SAML 2.0 Azure AD integration means employees VPN authenticate with existing credentials (SSO). Network location independent, all data VPC-retained. Multi-AZ Association ensures high availability. Site-to-Site VPN (D) fixed inter-site; per-home-router deployment massive operational burden. Bastion (B) SSH-only; JupyterHub/RStudio HTTP-based incompatible. WorkSpaces (A) virtual desktop replaces laptop—overkill, high cost.
 
 ---
 

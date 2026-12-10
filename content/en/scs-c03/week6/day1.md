@@ -328,12 +328,12 @@ Secret management is not "encrypting it and putting it somewhere," but **automat
 
 **Question 1.** You want to automatically rotate the RDS MySQL master password, but not a single authentication failure may occur during rotation. What is the most appropriate rotation strategy?
 
-A) Single-user rotation - replace only the same user's password  
-B) Alternating-users rotation - alternate between two users and connect the master credentials secret to the rotation Lambda  
-C) Disable rotation and rotate manually every quarter  
-D) Move to Parameter Store SecureString and then rotate  
+A) Move to Parameter Store SecureString and then rotate  
+B) Single-user rotation - replace only the same user's password  
+C) Alternating-users rotation - alternate between two users and connect the master credentials secret to the rotation Lambda  
+D) Disable rotation and rotate manually every quarter  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The alternating-users strategy first changes the password of the user that is not currently in use and then switches over, so there is effectively no authentication failure window. For this, the rotation Lambda must reference the superuser (master) credentials as a separate secret. Single-user can cause momentary failures between the password change and the cache refresh, manual rotation conflicts with the automation requirement, and Parameter Store has no automatic rotation feature at all.
 
 ---
@@ -353,23 +353,23 @@ Explanation: Cross-account decryption requires all three: the secret resource po
 **Question 3.** Among the four steps of the rotation Lambda, which mechanism guarantees that the new credentials are promoted to the current version only after being verified to actually work?
 
 A) createSecret immediately updates AWSCURRENT  
-B) testSecret verifies the connection with the AWSPENDING credentials, and only if it succeeds does finishSecret promote AWSPENDING to AWSCURRENT  
-C) setSecret performs verification and promotion at the same time  
-D) finishSecret promotes first and then testSecret verifies afterward  
+B) finishSecret promotes first and then testSecret verifies afterward  
+C) testSecret verifies the connection with the AWSPENDING credentials, and only if it succeeds does finishSecret promote AWSPENDING to AWSCURRENT  
+D) setSecret performs verification and promotion at the same time  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Rotation proceeds in the order createSecret (create new, AWSPENDING) → setSecret (apply to the target) → testSecret (actually verify with AWSPENDING) → finishSecret (promote). Only if testSecret succeeds does finishSecret raise AWSPENDING to AWSCURRENT. If verification fails, AWSCURRENT keeps the old value, so the application does not stop. createSecret/setSecret do not promote, and promoting before verification would break the zero-downtime guarantee.
 
 ---
 
 **Question 4.** You need no rotation and want to minimize cost while storing a single simple API key encrypted with KMS. What is the most appropriate service?
 
-A) Secrets Manager - use it with rotation turned off  
-B) A Parameter Store SecureString parameter (Standard tier)  
-C) Store it as an S3 object with SSE-KMS  
-D) Store it in plaintext in a DynamoDB item  
+A) Store it in plaintext in a DynamoDB item  
+B) Secrets Manager - use it with rotation turned off  
+C) A Parameter Store SecureString parameter (Standard tier)  
+D) Store it as an S3 object with SSE-KMS  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: When rotation and cross-account sharing are unnecessary and cost is the priority, a Parameter Store SecureString (Standard tier, free) is optimal. It stores the value encrypted with KMS and controls access with IAM. Secrets Manager charges a monthly fee per secret, which is excessive for simple storage, and S3/DynamoDB have no secret-specific lifecycle features. Storing plaintext in DynamoDB is inappropriate from a security standpoint.
 
 ---

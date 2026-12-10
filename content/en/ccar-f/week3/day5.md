@@ -61,11 +61,11 @@
 **Question 1.** In one round of tool use, who is responsible for the "actual execution"?
 
 A) The model itself executes it directly  
-B) The app that handles the request (outside the model) executes it, not the model  
-C) The user executes it manually every time  
+B) The user executes it manually every time  
+C) The app that handles the request (outside the model) executes it, not the model  
 D) The executor is chosen at random each time  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The model only creates a request saying "call this tool this way." The actual execution is always handled by the app outside the model (a client tool) or by the provider-side environment (a server tool).
 
 ---
@@ -84,22 +84,22 @@ Explanation: A client tool is executed directly by the app of the side that sent
 
 **Question 3.** When the `stop_reason` in a model response points to a "tool call," what is the right thing for the app to do?
 
-A) Treat the response as finished and show it to the user as is  
-B) Execute the requested tool and return the result to the model as a `tool_result`  
-C) Resend the same request with no changes  
-D) Treat it as an error and end the session  
+A) Execute the requested tool and return the result to the model as a `tool_result`  
+B) Treat it as an error and end the session  
+C) Treat the response as finished and show it to the user as is  
+D) Resend the same request with no changes  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: When `stop_reason` points to a tool call, it means the response is not finished yet and is waiting for the app to execute. The app must actually execute the requested tool and return the result to the model as a `tool_result`.
 
 ---
 
 **Question 4.** Which best describes when a tool loop repeats?
 
-A) A tool call always happens exactly once  
-B) If the model, after seeing a result, decides it needs more information, it can call another tool, and this round trip continues until the goal is achieved or a limit is reached  
-C) A tool loop must be restarted manually by a person each time  
-D) Only server tools can repeat the loop  
+A) Only server tools can repeat the loop  
+B) A tool loop must be restarted manually by a person each time  
+C) If the model, after seeing a result, decides it needs more information, it can call another tool, and this round trip continues until the goal is achieved or a limit is reached  
+D) A tool call always happens exactly once  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: It doesn't end after one tool call. The round trip, in which the model that has seen a result calls another tool as needed, can repeat until the goal is achieved or a set limit is reached. This is the tool loop.

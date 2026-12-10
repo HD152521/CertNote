@@ -280,12 +280,12 @@ journalctl -n 20 --no-pager   # 최근 20줄 로그
 
 **문제 1.** 실행 중인 PID 2000 프로세스의 nice 값을 5로 변경하는 명령은?
 
-A) nice -n 5 -p 2000
-B) renice -n 5 -p 2000
-C) renice 5 2000 -p
-D) nice -p 2000 -n 5
+A) renice 5 2000 -p
+B) nice -n 5 -p 2000
+C) nice -p 2000 -n 5
+D) renice -n 5 -p 2000
 
-**정답: B**
+**정답: D**
 
 해설: 이미 실행 중인 프로세스의 우선순위 변경은 `renice`이며 PID 지정은 `-p` 옵션이다. `nice`는 새 프로세스를 시작할 때 쓴다. nice 값이 높을수록(양수) 우선순위가 낮아진다.
 
@@ -320,11 +320,11 @@ D) 30 2 * * 0 /backup.sh
 **문제 4.** nginx 서비스를 부팅 시 자동으로 시작되도록 등록하는 systemctl 명령은?
 
 A) systemctl start nginx
-B) systemctl status nginx
-C) systemctl enable nginx
-D) systemctl restart nginx
+B) systemctl restart nginx
+C) systemctl status nginx
+D) systemctl enable nginx
 
-**정답: C**
+**정답: D**
 
 해설: 부팅 시 자동 시작 등록은 `systemctl enable`이다. `start`는 지금 한 번 시작할 뿐 재부팅 후 자동 시작과는 무관하다. 등록과 즉시 시작을 함께 하려면 `enable --now`를 쓴다.
 
@@ -333,11 +333,11 @@ D) systemctl restart nginx
 **문제 5.** 일회성으로 미래의 특정 시각에 한 번만 작업을 실행하도록 예약하는 명령은?
 
 A) crontab
-B) at
-C) systemctl timer
+B) systemctl timer
+C) at
 D) batch -r
 
-**정답: B**
+**정답: C**
 
 해설: `at`은 지정한 미래 시각에 한 번만 실행하는 일회성 예약 명령이다. `crontab`은 정기 반복용이며, `batch`는 시스템 부하가 낮을 때 한 번 실행한다(시각 지정 아님).
 
@@ -345,12 +345,12 @@ D) batch -r
 
 **문제 6.** systemd 유닛 파일(`.service`)을 새로 작성한 뒤 systemd가 이를 인식하게 하려면 반드시 실행해야 하는 명령은?
 
-A) systemctl reload-or-restart
-B) systemctl daemon-reload
-C) systemctl reset-failed
-D) systemctl reenable
+A) systemctl daemon-reload
+B) systemctl reload-or-restart
+C) systemctl reenable
+D) systemctl reset-failed
 
-**정답: B**
+**정답: A**
 
 해설: 유닛 파일을 추가하거나 수정한 뒤에는 `systemctl daemon-reload`로 systemd가 유닛 정의를 다시 읽게 해야 한다. 이를 생략하면 변경 사항이 반영되지 않은 채 동작한다.
 
@@ -358,10 +358,10 @@ D) systemctl reenable
 
 **문제 7.** 시스템 기본 부팅 모드를 텍스트(CLI) 다중 사용자 모드로 변경하는 명령은?
 
-A) systemctl set-default graphical.target
-B) systemctl isolate rescue.target
+A) systemctl isolate rescue.target
+B) systemctl get-default multi-user.target
 C) systemctl set-default multi-user.target
-D) systemctl get-default multi-user.target
+D) systemctl set-default graphical.target
 
 **정답: C**
 

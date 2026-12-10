@@ -247,53 +247,76 @@ Site-to-Site VPN is the most frequently used hybrid connectivity solution in AWS
 
 ---
 
+## AWS Verified Access — Per-Request Trust Evaluation for Application Access Without a VPN (New in SAP-C03)
+
+**Definition**: AWS Verified Access provides secure access to applications without requiring a virtual private network (VPN). It evaluates each application access request and allows access to an application only when the user meets the specified security requirements. A traditional model evaluates access once and then grants access to all applications. Verified Access evaluates every request in real time, which makes it hard for a bad actor to move from one application to another.
+
+**Key concepts**
+- **Trust provider**: an identity or device management service that sends trust data such as user identity or device state. Both AWS and third-party services can be used
+- **Access policy (Verified Access policy)**: written in Cedar and evaluated against the trust data from the configured trust providers. You can define it when you create a group or an endpoint, and until a policy is defined all access requests are blocked
+- **Logs**: every access attempt is logged, giving central visibility for audits and incident response
+- **Pricing**: an hourly charge for each application plus the amount of data processed
+- **Exam guide mapping**: the SAP-C03 exam guide lists AWS Verified Access as an example under Task 2.1, Skill 2.1.4 (design data perimeter controls and external access validation solutions)
+
+**Exam scenario**: Contractors and employees reach several internal web applications. VPN-related support cases are frequent, and once connected a user can see the whole internal network. To open applications one by one after checking the device security state and user group on every request, use Verified Access.
+
+**Selection criteria**
+- You must check user and device trust **per application** and **per request**, not for the whole network: Verified Access
+- The requirements are a better user experience (no VPN client to install or connect) and centralized audit logs: Verified Access
+- Administrative work that needs the user inside the private network (subnets and routing): Client VPN is the more natural fit
+
+**Traps**
+- It is not "open until a policy is added"; it is the opposite. With no policy, every request is blocked
+- Verified Access uses the **authenticated user identity and device state** as inputs. It is not a stand-alone service that authenticates users without a trust provider
+- It controls application access and solves a different layer than the tunnel encryption of the VPN options covered earlier
+
 ## 📝 Practice Questions
 
 **Question 1.** Emergency situation: must connect on-premises data center and AWS immediately (within minutes). Direct Connect provisioning is underway but 6 weeks remain. Most suitable temporary connection:
 
-A) Direct Connect Hosted Connection (small)
-B) AWS Site-to-Site VPN + BGP
-C) AWS Client VPN (deploy to all company employees)
-D) VPC Peering
+A) AWS Client VPN (deploy to all company employees)
+B) Direct Connect Hosted Connection (small)
+C) VPC Peering
+D) AWS Site-to-Site VPN + BGP
 
-**Answer: B**
-Explanation: Site-to-Site VPN can be created within minutes via console; once on-premises router IPsec/IKEv2 is configured, connection occurs within hours. BGP minimizes routing configuration changes when later migrating to DX. Hosted Connection still takes weeks (A incorrect). Client VPN is for individual user terminals, not site-to-site connection (C incorrect). VPC Peering is for AWS internal VPC connectivity, not on-premises (D incorrect).
+**Answer: D**
+Explanation: Site-to-Site VPN can be created within minutes via console; once on-premises router IPsec/IKEv2 is configured, connection occurs within hours. BGP minimizes routing configuration changes when later migrating to DX. Hosted Connection still takes weeks (B incorrect). Client VPN is for individual user terminals, not site-to-site connection (A incorrect). VPC Peering is for AWS internal VPC connectivity, not on-premises (C incorrect).
 
 ---
 
 **Question 2.** Currently connected via single Site-to-Site VPN (VGW). Peak-hour bandwidth reaches 2Gbps causing congestion. DX planned 3 months out. Immediately increase bandwidth:
 
-A) Increase existing VPN MTU to 9001
-B) Replace VGW with TGW and add 2 more VPN connections, enable ECMP
-C) Add 2 more tunnels to existing VPN
-D) Bypass traffic through CloudFront to on-premises
+A) Bypass traffic through CloudFront to on-premises
+B) Increase existing VPN MTU to 9001
+C) Replace VGW with TGW and add 2 more VPN connections, enable ECMP
+D) Add 2 more tunnels to existing VPN
 
-**Answer: B**
-Explanation: A VGW doesn't support ECMP, and its aggregate throughput from AWS to on premises is at most 1.25Gbps. Replacing with TGW and enabling ECMP activates tunnels simultaneously, summing bandwidth. 2 VPN connections (2 tunnels each) = max 5Gbps. MTU increase (A) doesn't increase throughput itself. Adding tunnels to existing VPN (C) is impossible since max 2 tunnels per Site-to-Site VPN. CloudFront (D) is CDN unrelated to on-premises VPN bandwidth scaling.
+**Answer: C**
+Explanation: A VGW doesn't support ECMP, and its aggregate throughput from AWS to on premises is at most 1.25Gbps. Replacing with TGW and enabling ECMP activates tunnels simultaneously, summing bandwidth. 2 VPN connections (2 tunnels each) = max 5Gbps. MTU increase (B) doesn't increase throughput itself. Adding tunnels to existing VPN (D) is impossible since max 2 tunnels per Site-to-Site VPN. CloudFront (A) is CDN unrelated to on-premises VPN bandwidth scaling.
 
 ---
 
 **Question 3.** 1,000 remote employees distributed globally need secure VPC internal application access. Already using Okta for SSO. Minimize operational burden:
 
 A) Site-to-Site VPN + employee home router CGW configuration
-B) AWS Client VPN + SAML 2.0 (Okta IdP) authentication
-C) Bastion Host + SSH tunneling
+B) Bastion Host + SSH tunneling
+C) AWS Client VPN + SAML 2.0 (Okta IdP) authentication
 D) AWS VPN + AD authentication (deploy AD servers each region)
 
-**Answer: B**
-Explanation: Client VPN is for individual user terminals and uses OpenVPN client. SAML 2.0 integration connects with Okta SSO so employees authenticate VPN with existing Okta credentials. No separate user account management needed, minimizing operational burden. Site-to-Site VPN is for fixed inter-site connection; configuring home router CGW is impractical (A incorrect). Bastion Host has high management burden and poor scalability (C incorrect). Deploying AD servers each region incurs AD replication/management burden (D incorrect).
+**Answer: C**
+Explanation: Client VPN is for individual user terminals and uses OpenVPN client. SAML 2.0 integration connects with Okta SSO so employees authenticate VPN with existing Okta credentials. No separate user account management needed, minimizing operational burden. Site-to-Site VPN is for fixed inter-site connection; configuring home router CGW is impractical (A incorrect). Bastion Host has high management burden and poor scalability (B incorrect). Deploying AD servers each region incurs AD replication/management burden (D incorrect).
 
 ---
 
 **Question 4.** Company operates AWS Site-to-Site VPN and Direct Connect together, using DX normally and auto-switching to VPN on DX failure. Control path priority for AWS → on-premises (inbound) traffic via BGP:
 
-A) Mark DX as "Primary" in AWS console
-B) Set high Local Preference on on-premises BGP for DX path
-C) Use AS Path Prepending on VPN side to lengthen path so AWS prefers DX
-D) Enable BFD on DX, disable on VPN
+A) Set high Local Preference on on-premises BGP for DX path
+B) Enable BFD on DX, disable on VPN
+C) Mark DX as "Primary" in AWS console
+D) Use AS Path Prepending on VPN side to lengthen path so AWS prefers DX
 
-**Answer: C**
-Explanation: AWS → on-premises direction path selection is determined by AWS-side BGP. Cannot adjust AWS Local Preference, so on-premises makes VPN-side advertised path AS Path longer (Prepending), inducing AWS to prefer DX path with shorter AS Path. AWS follows standard BGP behavior preferring shorter AS Path. On-premises BGP Local Preference (B) controls reverse direction. A is non-existent feature. BFD (D) is failure detection speed, not path priority.
+**Answer: D**
+Explanation: AWS → on-premises direction path selection is determined by AWS-side BGP. Cannot adjust AWS Local Preference, so on-premises makes VPN-side advertised path AS Path longer (Prepending), inducing AWS to prefer DX path with shorter AS Path. AWS follows standard BGP behavior preferring shorter AS Path. On-premises BGP Local Preference (A) controls reverse direction. C is non-existent feature. BFD (B) is failure detection speed, not path priority.
 
 ---
 
@@ -301,22 +324,69 @@ Explanation: AWS → on-premises direction path selection is determined by AWS-s
 
 A) Max concurrent connection count decreases
 B) us-east-1a AZ failure disconnects all Client VPN connections
-C) Cost doubles
-D) BGP routing doesn't work
+C) BGP routing doesn't work
+D) Cost doubles
 
 **Answer: B**
-Explanation: Client VPN Endpoint availability depends on Associated subnet's AZ. Associating only single-AZ subnet means service completely stops if that AZ fails. Minimum 2+ AZ subnet associations required for high availability. Max connection count depends on Endpoint settings, unrelated to AZ count (A incorrect). Cost corresponds to associated subnet count and connection time; AZ redundancy doesn't necessarily double cost (C incorrect). Client VPN doesn't use BGP (D incorrect).
+Explanation: Client VPN Endpoint availability depends on Associated subnet's AZ. Associating only single-AZ subnet means service completely stops if that AZ fails. Minimum 2+ AZ subnet associations required for high availability. Max connection count depends on Endpoint settings, unrelated to AZ count (A incorrect). Cost corresponds to associated subnet count and connection time; AZ redundancy doesn't necessarily double cost (D incorrect). Client VPN doesn't use BGP (C incorrect).
 
 ---
 
 **Question 6.** Global corporation connecting Korea on-premises to us-east-1 VPC via VPN. Korea~USA internet latency unstable, VPN performance inconsistent. Most suitable solution:
 
-A) Upgrade to faster internet circuit
-B) AWS Accelerated Site-to-Site VPN (TGW connection)
-C) Place CloudFront in front of VPN
-D) Reduce VPN MTU to prevent packet fragmentation
+A) Place CloudFront in front of VPN
+B) Reduce VPN MTU to prevent packet fragmentation
+C) AWS Accelerated Site-to-Site VPN (TGW connection)
+D) Upgrade to faster internet circuit
 
-**Answer: B**
-Explanation: Accelerated Site-to-Site VPN uses Global Accelerator Anycast to immediately enter AWS global backbone from nearest Korea AWS edge location (Seoul). Only Korea~Seoul edge segment traverses internet; Seoul~us-east-1 segment goes through AWS backbone ensuring stable latency. Faster internet circuit (A) doesn't resolve internet path latency variation itself. CloudFront (C) is HTTP/HTTPS content delivery service unrelated to IPsec VPN. MTU reduction (D) reduces fragmentation but doesn't resolve latency variation. Accelerated VPN only available on TGW-connected VPN.
+**Answer: C**
+Explanation: Accelerated Site-to-Site VPN uses Global Accelerator Anycast to immediately enter AWS global backbone from nearest Korea AWS edge location (Seoul). Only Korea~Seoul edge segment traverses internet; Seoul~us-east-1 segment goes through AWS backbone ensuring stable latency. Faster internet circuit (D) doesn't resolve internet path latency variation itself. CloudFront (A) is HTTP/HTTPS content delivery service unrelated to IPsec VPN. MTU reduction (B) reduces fragmentation but doesn't resolve latency variation. Accelerated VPN only available on TGW-connected VPN.
 
 ---
+
+**Question 7.** Contractors access five internal web applications. The company wants to eliminate the VPN, check the user group and device security state on every request, allow access only per application, and audit every access attempt centrally. Which service fits best?
+
+A) Create a Client VPN endpoint and limit application access with subnet associations and authorization rules
+B) Connect the contractor network and the VPC with AWS Site-to-Site VPN
+C) Allow only the contractor public IP addresses on the Application Load Balancer with security groups
+D) Connect identity and device trust providers to AWS Verified Access and define access policies
+
+**Answer: D**
+Explanation: Verified Access needs no VPN, evaluates the trust data from user and device trust providers against policies on every request, and logs every access attempt. Client VPN brings the user into the private network, so per-application, per-request device evaluation does not match the requirement. Site-to-Site VPN connects networks and has nothing to do with individual users. Allowing public IPs cannot see user or device state. Trap: "remove the VPN plus per-request user and device evaluation" points to Verified Access.
+
+---
+
+**Question 8.** A security engineer created a new Verified Access endpoint but has not defined an access policy yet. What happens when a user tries to reach the application?
+
+A) All access requests are blocked
+B) Every user who passes the trust provider is allowed
+C) A default endpoint policy automatically allows access even without a group policy
+D) Access is allowed when device trust data is missing and blocked when it is present
+
+**Answer: A**
+Explanation: The documentation says a group or endpoint can be created without a policy, but until a policy is defined all access requests are blocked. The default is deny, and access must be allowed explicitly with a Cedar policy. There is no automatic default allow policy. Behavior based on device trust data is determined by conditions written in a policy, and with no policy there is no basis for a decision.
+
+---
+
+**Question 9.** A single VPN connection lets employees reach every internal application, and lateral movement was flagged as a risk. What is the fundamental reason Verified Access reduces this risk?
+
+A) It strengthens VPN tunnel encryption to prevent eavesdropping
+B) It puts all users in isolated sessions on the same subnet
+C) It evaluates each application request instead of evaluating access once and applying it to the whole session
+D) It reduces the IAM permissions granted to user accounts
+
+**Answer: C**
+Explanation: The documentation explains that a traditional model evaluates access once and grants access to all applications, whereas Verified Access evaluates each application access request in real time, making it difficult to move from one application to another. The difference is the timing and unit of evaluation, not encryption strength. Isolated subnet sessions and IAM permissions are unrelated to how this service works.
+
+---
+
+**Question 10.** Which TWO statements about AWS Verified Access are correct?
+
+A) Access policies are written in Cedar and evaluate trust data sent by trust providers
+B) Users must first connect to the VPC with a VPN client
+C) With a trust provider but no access policy, requests are allowed
+D) Trust providers must be AWS services; third-party services are not supported
+E) Every access attempt is logged, which supports audits and incident response
+
+**Answer: A, E**
+Explanation: Access policies use Cedar and evaluate trust data, and all access attempts are logged for audits. Not needing a VPN is the core value. Without a policy, requests are blocked. Trust providers can be AWS or third-party services.

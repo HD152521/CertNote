@@ -543,12 +543,12 @@ IAM 사용자와 장기 키를 없애고 **페더레이션 + STS 임시 자격�
 
 **문제 1.** 한 회사가 GitHub Actions에서 AWS로 배포할 때 장기 access key를 워크플로우에 저장하지 않으려 한다. 가장 적절한 방법은?
 
-A) IAM 사용자를 만들어 access key를 GitHub Secrets에 저장한다  
-B) GitHub을 OIDC provider로 등록하고, `AssumeRoleWithWebIdentity`로 특정 레포·브랜치 조건의 롤을 전환하게 한다  
-C) 루트 사용자 자격증명을 사용한다  
-D) Permission Boundary를 GitHub에 부착한다  
+A) Permission Boundary를 GitHub에 부착한다  
+B) IAM 사용자를 만들어 access key를 GitHub Secrets에 저장한다  
+C) GitHub을 OIDC provider로 등록하고, `AssumeRoleWithWebIdentity`로 특정 레포·브랜치 조건의 롤을 전환하게 한다  
+D) 루트 사용자 자격증명을 사용한다  
 
-**정답: B**  
+**정답: C**  
 해설: GitHub Actions는 OIDC를 지원하므로, OIDC provider로 등록하고 신뢰 정책에 `token.actions.githubusercontent.com:sub` 조건으로 특정 레포·브랜치를 제한하면 장기 키 없이 임시 자격증명만 받는다. access key 저장은 유출 위험이 있고, 루트 사용은 금기이며, Boundary는 GitHub에 부착하는 개념이 아니다.
 
 ---
@@ -579,12 +579,12 @@ D) SCP로 각 팀을 분리한다
 
 **문제 4.** IAM Identity Center에서 직원이 퇴사했을 때 AWS 접근이 즉시 차단되도록 하려면 가장 효과적인 방법은?
 
-A) 각 계정에서 IAM 사용자를 수동 삭제한다  
-B) 외부 IdP를 SCIM으로 연동해, IdP에서 사용자 비활성화 시 AWS 접근이 자동 동기화되도록 한다  
-C) access key를 회전한다  
-D) SCP로 퇴사자를 차단한다  
+A) access key를 회전한다  
+B) SCP로 퇴사자를 차단한다  
+C) 외부 IdP를 SCIM으로 연동해, IdP에서 사용자 비활성화 시 AWS 접근이 자동 동기화되도록 한다  
+D) 각 계정에서 IAM 사용자를 수동 삭제한다  
 
-**정답: B**  
+**정답: C**  
 해설: SCIM 프로토콜로 외부 IdP와 Identity Center를 연동하면 IdP에서 사용자를 비활성화하는 순간 AWS 접근도 자동으로 끊긴다. 이것이 신뢰의 단일 출처 모델의 핵심 이점이다. 수동 삭제는 누락 위험이 크고, access key는 페더레이션 환경에 존재하지 않으며, SCP는 개별 퇴사자를 다루는 도구가 아니다.
 
 ---
@@ -592,9 +592,9 @@ D) SCP로 퇴사자를 차단한다
 **문제 5.** 여러 직원이 같은 페더레이션 롤을 사용한다. CloudTrail에서 특정 행위를 한 실제 개인을 식별하려면 무엇이 필요한가?
 
 A) 롤마다 개인을 분리해 만들어야만 가능하다  
-B) IdP에서 session name에 직원 식별자(이메일·사번)를 넣도록 구성하면 `sts:RoleSessionName`으로 식별된다  
-C) CloudTrail은 페더레이션 사용자를 식별할 수 없다  
-D) MFA 로그로만 식별 가능하다  
+B) MFA 로그로만 식별 가능하다  
+C) IdP에서 session name에 직원 식별자(이메일·사번)를 넣도록 구성하면 `sts:RoleSessionName`으로 식별된다  
+D) CloudTrail은 페더레이션 사용자를 식별할 수 없다  
 
-**정답: B**  
+**정답: C**  
 해설: 페더레이션 세션은 `aws:userid`가 `ROLEID:session-name` 형태로 기록되며, IdP가 session name에 직원 식별자를 넣도록 구성하면 CloudTrail의 `sts:RoleSessionName`으로 실제 개인을 추적할 수 있다. 따라서 롤을 개인별로 쪼갤 필요가 없고, CloudTrail은 페더레이션 사용자도 식별 가능하다.

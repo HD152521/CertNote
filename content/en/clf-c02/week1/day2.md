@@ -228,22 +228,22 @@ Explanation: A Region is a group of multiple Availability Zones, and an Availabi
 
 **Question 2.** What is the most appropriate way to keep a service running even if a failure occurs in one AZ?
 
-A) Concentrate all resources in a single AZ  
-B) Distribute the service across two or more AZs  
-C) Place the service only in edge locations  
-D) Change Regions frequently  
+A) Change Regions frequently  
+B) Place the service only in edge locations  
+C) Concentrate all resources in a single AZ  
+D) Distribute the service across two or more AZs  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Availability Zones are independent of one another, so spreading across two or more AZs keeps the service running in another AZ even if one AZ goes down. Concentrating in one AZ means a failure there takes everything down, edge locations are for content delivery rather than a platform for running services, and changing Regions is not a failure-response method.
 
 ---
 
 **Question 3.** Which infrastructure component is used to cache content close to users in order to deliver images from a U.S. server to users in Korea more quickly?
 
-A) Availability Zone  
-B) Region  
+A) Region  
+B) Data center  
 C) Edge location  
-D) Data center  
+D) Availability Zone  
 
 **Answer: C**  
 Explanation: The foothold that pre-caches content near users for fast delivery is the edge location, and CDNs like CloudFront make use of it. Regions and Availability Zones are where data and compute live, and a data center is the physical facility that makes up an Availability Zone.
@@ -252,8 +252,8 @@ Explanation: The foothold that pre-caches content near users for fast delivery i
 
 **Question 4.** Which of the following is a global service that operates as a single worldwide entity, independent of Regions?
 
-A) EC2  
-B) RDS  
+A) RDS  
+B) EC2  
 C) IAM  
 D) EBS  
 
@@ -264,12 +264,12 @@ Explanation: IAM (user and permission management) is a global service that opera
 
 **Question 5.** Which of the following is NOT a factor to consider when selecting a Region?
 
-A) Latency based on distance to users  
-B) Compliance requirements to keep data within the country  
-C) Availability of services offered in that Region  
-D) The color of the Availability Zone  
+A) The color of the Availability Zone  
+B) Availability of services offered in that Region  
+C) Latency based on distance to users  
+D) Compliance requirements to keep data within the country  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: Region selection is usually based on latency (distance), compliance, service availability, and cost. Something like "the color of the Availability Zone" is not a real concept and cannot be a criterion for choosing a Region.
 
 ---

@@ -225,12 +225,12 @@ EC2 (서버 직접 관리)
 
 **문제 1.** 동일한 인프라 환경(개발·테스트·운영)을 반복 가능하고 버전 관리되는 방식으로 자동 생성하려 한다. 가장 적합한 서비스는?
 
-A) AWS Elastic Beanstalk  
-B) AWS CloudFormation  
-C) AWS Lambda  
+A) AWS CloudFormation  
+B) AWS Lambda  
+C) AWS Elastic Beanstalk  
 D) Amazon ECS  
 
-**정답: B**  
+**정답: A**  
 해설: CloudFormation은 인프라를 JSON/YAML 템플릿(코드)으로 정의해 반복 재현·버전 관리하는 IaC 서비스다. Elastic Beanstalk은 앱 배포 단순화에 초점이 있고, Lambda는 서버리스 코드 실행, ECS는 컨테이너 오케스트레이션이라 인프라 전체 정의 용도가 아니다.
 
 ---
@@ -239,10 +239,10 @@ D) Amazon ECS
 
 A) AWS CloudFormation  
 B) AWS Config  
-C) AWS Elastic Beanstalk  
-D) Amazon EKS  
+C) Amazon EKS  
+D) AWS Elastic Beanstalk  
 
-**정답: C**  
+**정답: D**  
 해설: Elastic Beanstalk은 코드를 올리면 실행에 필요한 표준 인프라를 자동 구성·배포해 개발자가 코드에 집중하게 해준다. CloudFormation은 모든 리소스를 직접 정의해야 하고, Config는 설정 평가, EKS는 쿠버네티스 관리라 목적이 다르다.
 
 ---
@@ -250,23 +250,23 @@ D) Amazon EKS
 **문제 3.** 컨테이너를 실행하되 그 아래의 EC2 서버(노드)를 직접 패치·확장하지 않는 서버리스 방식을 원한다. 가장 적합한 것은?
 
 A) Amazon EC2  
-B) AWS Fargate  
-C) Amazon RDS  
+B) Amazon RDS  
+C) AWS Fargate  
 D) AWS CloudTrail  
 
-**정답: B**  
+**정답: C**  
 해설: Fargate는 ECS/EKS에서 노드(EC2) 관리 없이 컨테이너만 실행하는 서버리스 컴퓨팅이다. EC2는 서버를 직접 관리해야 하고, RDS는 데이터베이스, CloudTrail은 감사 로그라 컨테이너 실행과 무관하다.
 
 ---
 
 **문제 4.** 이벤트(예: 파일 업로드)가 발생할 때만 코드를 실행하고, 실행한 시간만큼만 과금되며 서버를 전혀 관리하지 않으려 한다. 가장 적합한 서비스는?
 
-A) AWS Lambda  
-B) Amazon EC2  
-C) Amazon EKS  
-D) AWS Elastic Beanstalk  
+A) AWS Elastic Beanstalk  
+B) AWS Lambda  
+C) Amazon EC2  
+D) Amazon EKS  
 
-**정답: A**  
+**정답: B**  
 해설: Lambda는 이벤트 기반으로만 실행되고 사용한 시간만큼 과금되는 서버리스 컴퓨팅이다. EC2·EKS·Beanstalk은 정도의 차이는 있지만 서버나 환경을 유지·관리해야 하므로 "서버 전혀 없음" 조건에 맞지 않는다.
 
 ---
@@ -274,11 +274,11 @@ D) AWS Elastic Beanstalk
 **문제 5.** 이미 표준 오픈소스 Kubernetes를 사용 중인 팀이 AWS에서 관리형 Kubernetes를 쓰려 한다. 가장 적합한 서비스는?
 
 A) Amazon ECS  
-B) Amazon EKS  
-C) AWS Lambda  
-D) AWS CloudFormation  
+B) AWS CloudFormation  
+C) Amazon EKS  
+D) AWS Lambda  
 
-**정답: B**  
+**정답: C**  
 해설: EKS는 표준 Kubernetes를 관리형으로 제공하므로 기존 쿠버네티스 워크로드와 잘 맞는다. ECS는 AWS 고유 방식의 컨테이너 오케스트레이션, Lambda는 서버리스 함수, CloudFormation은 IaC라서 쿠버네티스 관리 서비스가 아니다.
 
 ---

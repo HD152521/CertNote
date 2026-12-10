@@ -237,13 +237,13 @@ In the next lesson we look at model evaluation — metric selection, overfitting
 
 **Question 1.** You want to automatically detect whether gradients converge to 0 (vanish) or diverge (explode) during training. What is the most suitable SageMaker feature?
 
-A) View GPU utilization with SageMaker Profiler  
-B) SageMaker Debugger built-in rules vanishing_gradient/exploding_tensor  
+A) Athena query  
+B) View GPU utilization with SageMaker Profiler  
 C) Check the CloudFront cache hit ratio  
-D) Athena query  
+D) SageMaker Debugger built-in rules vanishing_gradient/exploding_tensor  
 
-**Answer: B**  
-Explanation: Debugger collects tensors during training and detects model-internal anomalies such as vanishing and exploding gradients with built-in rules. A is a tool that looks at resource utilization and does not look at gradient values, and C is a CDN metric and D is a data query, both unrelated to analyzing training tensors.
+**Answer: D**  
+Explanation: Debugger collects tensors during training and detects model-internal anomalies such as vanishing and exploding gradients with built-in rules. B is a tool that looks at resource utilization and does not look at gradient values, and C is a CDN metric and A is a data query, both unrelated to analyzing training tensors.
 
 ---
 
@@ -251,46 +251,46 @@ Explanation: Debugger collects tensors during training and detects model-interna
 
 A) SageMaker Debugger's overfit rule  
 B) Analyze system resources and bottlenecks (data loading, CPU) with SageMaker Profiler  
-C) Count the number of model parameters  
-D) Check the S3 bucket policy  
+C) Check the S3 bucket policy  
+D) Count the number of model parameters  
 
 **Answer: B**  
-Explanation: Low GPU utilization is a resource efficiency problem, so Profiler finds the causes of idle GPUs such as data loading and CPU bottlenecks. A is a rule that looks at model overfitting and is unrelated to utilization, and C and D have no direct relation to diagnosing why the GPU is idle.
+Explanation: Low GPU utilization is a resource efficiency problem, so Profiler finds the causes of idle GPUs such as data loading and CPU bottlenecks. A is a rule that looks at model overfitting and is unrelated to utilization, and D and C have no direct relation to diagnosing why the GPU is idle.
 
 ---
 
 **Question 3.** When Debugger's loss_not_decreasing rule is violated, you want to stop training automatically to save cost. What is required?
 
-A) Just registering the rule stops it automatically  
-B) Attach an action such as StopTraining to the rule  
-C) Set instance_count to 0  
+A) Attach an action such as StopTraining to the rule  
+B) Set instance_count to 0  
+C) Just registering the rule stops it automatically  
 D) Disable Profiler  
 
-**Answer: B**  
-Explanation: Debugger rules by default only detect and report, so to stop automatically you must explicitly attach an action such as StopTraining. A is a common misconception, since a rule alone does not stop training, C makes it impossible to run training at all, and D is an action unrelated to resource profiling.
+**Answer: A**  
+Explanation: Debugger rules by default only detect and report, so to stop automatically you must explicitly attach an action such as StopTraining. C is a common misconception, since a rule alone does not stop training, B makes it impossible to run training at all, and D is an action unrelated to resource profiling.
 
 ---
 
 **Question 4.** A Profiler report shows that the GPU spends most of its time idle waiting for data loading. Which of the following is the LEAST appropriate remedy?
 
-A) Increase the number of DataLoader workers to feed data faster  
-B) Cache data on FSx for Lustre to speed up loading  
-C) Prefetch and load asynchronously so that preprocessing overlaps with training  
-D) Increase the learning rate by 10x  
+A) Cache data on FSx for Lustre to speed up loading  
+B) Increase the number of DataLoader workers to feed data faster  
+C) Increase the learning rate by 10x  
+D) Prefetch and load asynchronously so that preprocessing overlaps with training  
 
-**Answer: D**  
+**Answer: C**  
 Explanation: A loading bottleneck in which the GPU waits for data is solved by speeding up the data supply pipeline (more workers, FSx cache, prefetching). Changing the learning rate only affects convergence behavior and is unrelated to the data loading bottleneck, so it is the furthest from a fix.
 
 ---
 
 **Question 5.** You want to monitor overall training job metrics (GPU/CPU utilization, loss) as time series and receive an alarm when a threshold is exceeded. Which service is appropriate?
 
-A) Amazon CloudWatch (metrics/alarms)  
-B) Amazon Macie  
-C) AWS Config  
-D) Amazon Comprehend  
+A) AWS Config  
+B) Amazon Comprehend  
+C) Amazon Macie  
+D) Amazon CloudWatch (metrics/alarms)  
 
-**Answer: A**  
-Explanation: CloudWatch collects training job metrics as time series and can set alarms, so it suits overall monitoring. B is data privacy detection, C is resource configuration tracking, and D is an NLP service, none of which is for monitoring training metrics or alarms.
+**Answer: D**  
+Explanation: CloudWatch collects training job metrics as time series and can set alarms, so it suits overall monitoring. C is data privacy detection, A is resource configuration tracking, and B is an NLP service, none of which is for monitoring training metrics or alarms.
 
 ---

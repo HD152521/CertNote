@@ -261,36 +261,36 @@ Week 4는 보안이 공동 책임이며 고객 몫의 도구를 알맞게 고르
 
 **문제 1.** 공동 책임 모델에 따라, EC2 인스턴스에서 실행되는 운영체제의 보안 패치는 누구의 책임인가?
 
-A) AWS  
-B) 고객  
-C) AWS와 고객이 공동으로 직접 수행  
-D) 책임 주체가 없다  
+A) 고객  
+B) AWS  
+C) 책임 주체가 없다  
+D) AWS와 고객이 공동으로 직접 수행  
 
-**정답: B**  
+**정답: A**  
 해설: EC2(IaaS)에서는 게스트 운영체제와 애플리케이션의 패치가 고객 책임("in the cloud")이다. AWS는 물리 인프라와 가상화 계층 등 "of the cloud"를 책임진다. 관리형 서비스로 갈수록 패치 책임이 AWS로 이동하지만 EC2의 OS는 고객 몫이다.
 
 ---
 
 **문제 2.** 대량의 트래픽을 동시에 퍼부어 서비스를 마비시키는 공격(DDoS)을 방어하며, 모든 고객에게 무료로 기본 제공되는 서비스는?
 
-A) AWS WAF  
-B) AWS Shield Standard  
-C) Amazon GuardDuty  
+A) AWS Shield Standard  
+B) Amazon GuardDuty  
+C) AWS WAF  
 D) Amazon Macie  
 
-**정답: B**  
+**정답: A**  
 해설: Shield Standard는 모든 고객에게 무료로 제공되어 DDoS(트래픽 폭주)를 자동 방어한다. WAF는 웹 공격(SQL 인젝션·XSS) 필터링, GuardDuty는 악의적 활동 탐지, Macie는 S3 민감 데이터 탐지로 DDoS 방어 서비스가 아니다.
 
 ---
 
 **문제 3.** 한 회사가 AWS 서비스 전반에서 사용할 암호화 키를 손쉽게 관리하려 한다. 일반적인 요구에 가장 적합한 기본 선택은?
 
-A) AWS CloudHSM  
-B) AWS KMS  
-C) AWS Secrets Manager  
-D) AWS Artifact  
+A) AWS Secrets Manager  
+B) AWS Artifact  
+C) AWS KMS  
+D) AWS CloudHSM  
 
-**정답: B**  
+**정답: C**  
 해설: KMS는 AWS 서비스와 통합되어 암호화 키를 간편하게 생성·관리하는 기본 선택지다. CloudHSM은 전용 하드웨어에서 단독 키 통제가 필요한 엄격한 경우에 쓰고, Secrets Manager는 자격 증명 보관용, Artifact는 규정 준수 보고서 포털이다.
 
 ---
@@ -298,9 +298,9 @@ D) AWS Artifact
 **문제 4.** 감사를 위해 AWS가 받은 ISO 27001 인증서와 SOC 보고서를 받아야 한다. 그리고 별도로, 데이터를 EU 내에만 보관해야 한다. 각각에 대한 올바른 조치 조합은?
 
 A) Artifact에서 보고서 다운로드 / EU 리전 선택  
-B) Inspector로 보고서 생성 / 모든 리전에 복제  
+B) Security Hub로 인증서 발급 / IAM 그룹 설정  
 C) Trusted Advisor로 보고서 다운로드 / 인스턴스 유형 변경  
-D) Security Hub로 인증서 발급 / IAM 그룹 설정  
+D) Inspector로 보고서 생성 / 모든 리전에 복제  
 
 **정답: A**  
 해설: 규정 준수 보고서는 AWS Artifact에서 셀프 서비스로 내려받고, 데이터 주권 요구는 EU 리전을 선택해 충족한다. Inspector·Trusted Advisor·Security Hub는 보고서 발급 포털이 아니며, 전체 리전 복제·인스턴스 유형 변경·IAM 그룹은 데이터 보관 위치 요구와 무관하다.
@@ -309,12 +309,12 @@ D) Security Hub로 인증서 발급 / IAM 그룹 설정
 
 **문제 5.** 데이터베이스 비밀번호를 코드에 하드코딩하지 않고 안전하게 저장하며 주기적으로 자동 교체하려 한다. 가장 적합한 서비스는?
 
-A) AWS Secrets Manager  
-B) Amazon Inspector  
-C) AWS WAF  
+A) AWS WAF  
+B) AWS Secrets Manager  
+C) Amazon Inspector  
 D) Amazon Macie  
 
-**정답: A**  
+**정답: B**  
 해설: Secrets Manager는 비밀번호·API 키 같은 자격 증명을 안전하게 보관하고 자동 교체(rotation)를 지원한다. Inspector는 취약점 점검, WAF는 웹 공격 필터링, Macie는 S3 민감 데이터 탐지로 자격 증명 보관·교체 기능과는 다르다.
 
 ---

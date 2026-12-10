@@ -240,34 +240,34 @@ Placement Group은 분산 시스템의 네트워크 지연과 장애 격리 요�
 
 **문제 1.** 한 기업이 SAP HANA 데이터베이스를 AWS로 이전한다. SAP HANA는 물리 CPU 소켓 단위 라이선스를 요구하며, 특정 CPU 마이크로아키텍처 명령어(AVX-512)를 직접 사용한다. 가장 적합한 EC2 구성은?
 
-A) m6i.8xlarge, Dedicated Instance
-B) x2idn.metal, Dedicated Host
-C) r6i.32xlarge, On-Demand
+A) r6i.32xlarge, On-Demand
+B) m6i.8xlarge, Dedicated Instance
+C) x2idn.metal, Dedicated Host
 D) m7g.16xlarge, Dedicated Host
 
-**정답: B**
+**정답: C**
 해설: SAP HANA는 수 TB RAM이 필요하므로 X 패밀리(메모리 최적화 극단)가 맞다. `.metal`은 하이퍼바이저 없이 물리 CPU에 직접 접근하므로 AVX-512 명령어를 그대로 사용할 수 있다. Dedicated Host는 물리 소켓/코어 수를 라이선스 카운팅에 사용할 수 있다. m7g는 ARM(Graviton)으로 x86 전용 SAP HANA와 호환되지 않는다. Dedicated Instance는 물리 호스트 가시성이 없어 소켓 기반 라이선싱에 쓸 수 없다.
 
 ---
 
 **문제 2.** 매일 밤 02:00~06:00에 대규모 ML 모델 학습을 실행하는 배치 잡이 있다. 학습이 중단되면 마지막 체크포인트부터 재시작할 수 있도록 S3에 모델 가중치를 저장한다. 비용 최소화 전략은?
 
-A) On-Demand p4d.24xlarge
-B) Spot p4d.24xlarge + EventBridge 인터럽션 핸들러
-C) Reserved p4d.24xlarge 1년
-D) Savings Plans Compute + p4d.24xlarge On-Demand
+A) Reserved p4d.24xlarge 1년
+B) Savings Plans Compute + p4d.24xlarge On-Demand
+C) On-Demand p4d.24xlarge
+D) Spot p4d.24xlarge + EventBridge 인터럽션 핸들러
 
-**정답: B**
+**정답: D**
 해설: 체크포인트 저장으로 중단 후 재시작이 가능하므로 Spot의 인터럽션을 허용할 수 있다. p4d.24xlarge Spot은 On-Demand 대비 최대 70% 절감 가능하다. EventBridge로 `EC2 Spot Instance Interruption Warning` 이벤트를 감지해 마지막 체크포인트를 저장하고 graceful shutdown한다. RI나 SP는 매일 밤 4시간만 사용하는 워크로드에서 나머지 20시간 비용을 낭비한다. Spot + 체크포인트 패턴이 ML 학습의 표준적인 비용 최적화 방법이다.
 
 ---
 
 **문제 3.** 금융 거래 처리 시스템이 us-east-1에서 10개의 EC2 인스턴스로 실행 중이다. 각 인스턴스가 서로 다른 물리 하드웨어 장애에서 독립적이어야 하고, 인스턴스가 10개를 초과할 수도 있다. 적합한 Placement Group은?
 
-A) Cluster Placement Group
+A) Placement Group 불필요
 B) Spread Placement Group
 C) Partition Placement Group
-D) Placement Group 불필요
+D) Cluster Placement Group
 
 **정답: C**
 해설: Spread Placement Group은 AZ당 최대 7개라는 제약이 있어 10개를 초과할 경우를 수용하지 못한다. Partition Placement Group은 AZ당 최대 7개 파티션, 파티션당 수백 개 인스턴스를 허용하며, 파티션 간 물리 랙이 격리된다. 각 파티션이 독립적인 장애 도메인이므로 단일 랙 장애의 영향 범위가 제한된다. Cluster는 저지연을 위해 모아두는 것으로 장애 격리와 반대 방향이다.
@@ -276,12 +276,12 @@ D) Placement Group 불필요
 
 **문제 4.** 스타트업이 3년 약정으로 비용을 최소화하면서도, 향후 인스턴스 패밀리를 바꾸거나 다른 리전으로 이전할 가능성을 열어두고 싶다. 가장 적합한 구매 옵션은?
 
-A) Standard Reserved Instance 3년 All Upfront
-B) Convertible Reserved Instance 3년
-C) Compute Savings Plans 3년
-D) EC2 Instance Savings Plans 3년
+A) Convertible Reserved Instance 3년
+B) EC2 Instance Savings Plans 3년
+C) Standard Reserved Instance 3년 All Upfront
+D) Compute Savings Plans 3년
 
-**정답: C**
+**정답: D**
 해설: Compute Savings Plans는 EC2 패밀리, 인스턴스 크기, 리전, OS, 테너시를 모두 자유롭게 변경할 수 있는 최고의 유연성을 제공한다. 할인율은 약 66%로 Standard RI(~72%)보다 낮지만, "패밀리와 리전 변경 가능성"이라는 요구사항에 맞는 유일한 선택이다. EC2 Instance SP는 리전과 패밀리를 고정하고, Convertible RI는 동급 이상 타입으로만 교환 가능해 유연성이 제한된다.
 
 ---
@@ -289,11 +289,11 @@ D) EC2 Instance Savings Plans 3년
 **문제 5.** c6i.4xlarge On-Demand 비용이 시간당 $0.68이다. 3년 All Upfront Standard RI를 구매했을 때 시간당 등가 비용이 $0.20이라면, 손익분기점(Break-even)은 몇 개월인가? (RI 총비용 = $0.20 × 24 × 365 × 3 = $5,256)
 
 A) 약 6개월
-B) 약 11개월
+B) 약 24개월
 C) 약 18개월
-D) 약 24개월
+D) 약 11개월
 
-**정답: B**
+**정답: D**
 해설: All Upfront RI는 $5,256를 선납하고 이후 추가 비용이 없다. 같은 기간 On-Demand 비용은 $0.68 × 24 × 30 = $489.6/월이므로 손익분기점 = $5,256 / $489.6 ≈ 10.7개월, 즉 약 11개월이다. 일반적으로 1년 이상 동일 워크로드가 확실하면 RI가 유리하고, 그렇지 않으면 Savings Plans나 On-Demand가 현명하다.
 
 ---
@@ -305,22 +305,22 @@ D) 약 24개월
 ③ SAP BW 인메모리 분석 (512GB RAM 필요)
 ④ 마이크로서비스 앱 서버 (트래픽 변동 큼)
 
-A) ①-I 패밀리, ②-P 패밀리, ③-R 패밀리, ④-T 패밀리
+A) ①-R 패밀리, ②-P 패밀리, ③-I 패밀리, ④-T 패밀리
 B) ①-I 패밀리, ②-G 패밀리, ③-R 패밀리, ④-T 패밀리
-C) ①-R 패밀리, ②-P 패밀리, ③-I 패밀리, ④-T 패밀리
+C) ①-I 패밀리, ②-P 패밀리, ③-R 패밀리, ④-T 패밀리
 D) ①-T 패밀리, ②-P 패밀리, ③-R 패밀리, ④-I 패밀리
 
-**정답: A**
+**정답: C**
 해설: Kafka 브로커는 로컬 NVMe I/O 집중 → I 패밀리(i4i). 딥러닝 학습은 GPU 집중 → P 패밀리(p4d/p5, NVIDIA A100/H100). SAP BW 512GB RAM → R 패밀리(r6i/r7g). 마이크로서비스의 간헐적 트래픽 → T 패밀리 (CPU 크레딧 burst 활용). G 패밀리는 주로 ML 추론과 그래픽 렌더링용이고, P는 학습 전용이다.
 
 ---
 
 **문제 7.** 회사가 us-east-1에서 c5n.18xlarge 인스턴스를 사용하는 HPC 클러스터를 운영한다. 노드 간 MPI 통신 레이턴시를 최소화하면서 100Gbps 네트워크 성능을 활성화하려 한다. 어떤 설정이 필요한가?
 
-A) Spread Placement Group + Enhanced Networking(ENA)
-B) Cluster Placement Group + Elastic Fabric Adapter(EFA)
+A) Cluster Placement Group + Elastic Fabric Adapter(EFA)
+B) Multi-AZ 배치 + Enhanced Networking
 C) Partition Placement Group + ENA
-D) Multi-AZ 배치 + Enhanced Networking
+D) Spread Placement Group + Enhanced Networking(ENA)
 
-**정답: B**
+**정답: A**
 해설: Cluster Placement Group은 인스턴스를 인접 랙에 배치해 레이턴시를 μs 단위로 줄인다. EFA(Elastic Fabric Adapter)는 OS 바이패스(OS-bypass) 네트워킹을 지원해 MPI 라이브러리가 커널을 거치지 않고 네트워크 하드웨어에 직접 접근한다. c5n 계열은 EFA를 지원하며, Cluster PG + EFA 조합이 100Gbps 저레이턴시 HPC의 표준 패턴이다. Spread는 격리를 위해 분산 배치하므로 레이턴시 최소화와 반대다.

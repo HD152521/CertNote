@@ -593,12 +593,12 @@ D) AWS Config의 `restricted-ssh` Config Rule을 활성화한다
 
 **문제 3.** Stack 업데이트 후 HTTP 5xx 에러율이 급증하면 자동으로 이전 상태로 되돌아가도록 설정하려 한다. 어떤 구성이 필요한가?
 
-A) Lambda 함수로 CloudWatch Alarm을 모니터링하고 `update-stack` API를 역방향으로 호출한다
-B) CodeDeploy와 CloudFormation을 연동한다
-C) `update-stack` 또는 `execute-change-set` 실행 시 `--rollback-configuration`에 CloudWatch Alarm ARN과 `MonitoringTimeInMinutes`를 설정한다
-D) CloudFormation 콘솔에서 "Auto Rollback" 체크박스를 활성화한다
+A) CodeDeploy와 CloudFormation을 연동한다
+B) CloudFormation 콘솔에서 "Auto Rollback" 체크박스를 활성화한다
+C) Lambda 함수로 CloudWatch Alarm을 모니터링하고 `update-stack` API를 역방향으로 호출한다
+D) `update-stack` 또는 `execute-change-set` 실행 시 `--rollback-configuration`에 CloudWatch Alarm ARN과 `MonitoringTimeInMinutes`를 설정한다
 
-**정답: C**
+**정답: D**
 해설: Rollback Configuration이 정확한 기능이다. `RollbackTriggers` 배열에 CloudWatch Alarm ARN을 지정하고 `MonitoringTimeInMinutes`(1~180분)를 설정한다. 업데이트 완료 후 모니터링 기간 동안 지정된 알람 중 하나라도 ALARM 상태가 되면 자동으로 `UPDATE_ROLLBACK_IN_PROGRESS`가 시작된다. 최대 5개 알람을 트리거로 지정할 수 있다.
 
 ---
@@ -630,9 +630,9 @@ D) AWS Support에 문의한다
 **문제 6.** Rollback Trigger에서 CloudWatch Alarm의 `treat-missing-data`를 어떤 값으로 설정해야 하는가? 배포 직후 메트릭 데이터가 없을 때 불필요한 롤백을 방지하려면?
 
 A) `breaching` - 데이터 없으면 ALARM으로 처리
-B) `notBreaching` - 데이터 없으면 OK로 처리
+B) `missing` - 데이터 없으면 INSUFFICIENT_DATA로 처리
 C) `ignore` - 데이터 없으면 이전 상태 유지
-D) `missing` - 데이터 없으면 INSUFFICIENT_DATA로 처리
+D) `notBreaching` - 데이터 없으면 OK로 처리
 
-**정답: B**
+**정답: D**
 해설: Rollback Trigger용 알람은 `treat-missing-data: notBreaching`으로 설정해야 한다. 배포 직후에는 메트릭 데이터가 아직 수집되지 않을 수 있어 INSUFFICIENT_DATA 상태가 될 수 있다. `breaching`으로 설정하면 데이터 없음 = ALARM으로 처리되어 정상 배포인데도 불필요한 롤백이 발생한다. `notBreaching`으로 설정하면 데이터 없음 = OK로 처리되어 실제 이상이 있을 때만 롤백된다.

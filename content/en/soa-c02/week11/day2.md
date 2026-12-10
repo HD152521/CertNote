@@ -106,15 +106,15 @@ In the next article we cover the internals of Cost Explorer, which analyzes cost
 
 **Question 1.** An operator must pick one of the choices in a question asking about "the six categories of Trusted Advisor." Which one is **not included** in the six categories?
 
-A) Cost Optimization
+A) Compliance
 
-B) Fault Tolerance
+B) Cost Optimization
 
-C) Compliance
+C) Service Limits
 
-D) Service Limits
+D) Fault Tolerance
 
-**Answer: C**
+**Answer: A**
 
 Explanation: The six Trusted Advisor categories are Cost Optimization / Performance / Security / Fault Tolerance / Service Limits / Operational Excellence. Compliance is not here - whether a specific regulatory clause is satisfied is the territory of AWS Config (custom rule evaluation) and Audit Manager (audit reports). Trusted Advisor looks at "are you following best practices," not "do you satisfy a specific regulation."
 
@@ -122,15 +122,15 @@ Explanation: The six Trusted Advisor categories are Cost Optimization / Performa
 
 **Question 2.** A company on the Basic Support plan wants to receive cost optimization recommendations such as "unused EBS volumes" and "underutilized EC2" in Trusted Advisor. What is needed?
 
-A) Just add IAM permissions
+A) Upgrade to a Business Support+ or higher plan - the full 500+ checks (including the cost category) are exclusive to paid plans
 
-B) Upgrade to a Business Support+ or higher plan - the full 500+ checks (including the cost category) are exclusive to paid plans
+B) Just add IAM permissions
 
 C) Change the Region to us-east-1
 
 D) Install the CloudWatch Agent
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The core checks visible on the free tier (Basic) are limited to some security and service limits - items that would harm the whole platform if left alone. Cost optimization (unused resources, RI recommendations) is purely added value that saves the customer's money, so it is tied to paid Support plans of Business Support+ and above. This is not a technical constraint but a boundary created by the AWS Support business model. To see all 500+ checks across 6 categories, a plan upgrade is required.
 
@@ -138,15 +138,15 @@ Explanation: The core checks visible on the free tier (Basic) are limited to som
 
 **Question 3.** You want to make it so that if someone mistakenly opens SSH to 0.0.0.0/0 in a security group, it is closed automatically within minutes and the ops team is notified. Which configuration is correct?
 
-A) Check with a weekly manual review
+A) Read CloudTrail logs every day
 
-B) Trusted Advisor check status change → EventBridge Rule (source: aws.trustedadvisor) → Lambda (remove rule) + SNS (notification)
+B) Enable only Config
 
-C) Read CloudTrail logs every day
+C) Check with a weekly manual review
 
-D) Enable only Config
+D) Trusted Advisor check status change → EventBridge Rule (source: aws.trustedadvisor) → Lambda (remove rule) + SNS (notification)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Trusted Advisor publishes an event with the `aws.trustedadvisor` source when a check's status changes. Receiving it with an EventBridge rule and connecting it to Lambda (automatically removing the rule with `revoke-security-group-ingress`), SNS (immediate alert), SSM Automation (runbook), and OpsItem (tracking) forms an automated response pipeline. However, the scope of auto-remediation must be decided carefully - automatically blocking even intended temporary access can disrupt operations, so the mature pattern is to auto-remediate only clear high-risk violations and leave ambiguous items at alerts.
 
@@ -154,15 +154,15 @@ Explanation: Trusted Advisor publishes an event with the `aws.trustedadvisor` so
 
 **Question 4.** Due to a traffic surge, Auto Scaling tried to add instances but hit the vCPU limit and scale-out failed. How do you prevent this in advance?
 
-A) Limits increase automatically, so just wait
+A) Get an alert at 80% with Trusted Advisor Service Limits and request an increase in advance with Service Quotas (approval takes time)
 
-B) Get an alert at 80% with Trusted Advisor Service Limits and request an increase in advance with Service Quotas (approval takes time)
+B) Limits increase automatically, so just wait
 
-C) Make the instances larger
+C) Switch to Spot
 
-D) Switch to Spot
+D) Make the instances larger
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Service limits don't increase automatically - they require a manual request + AWS approval and take time. So requesting after hitting 100% is already too late. Trusted Advisor's Service Limits check gives an early warning at 80%, so at that point you should request an increase in advance via the Service Quotas console or a Support case to secure headroom before hitting the limit. Some quotas can also be alarmed through the CloudWatch `AWS/Usage` namespace.
 
@@ -170,15 +170,15 @@ Explanation: Service limits don't increase automatically - they require a manual
 
 **Question 5.** AWS has notified you that the physical host running your EC2 instance is scheduled for retirement (replacement), and you want to migrate in advance. Which service is right?
 
-A) Trusted Advisor
+A) Inspector
 
-B) AWS Personal Health Dashboard (PHD) + EventBridge
+B) Trusted Advisor
 
 C) CloudTrail
 
-D) Inspector
+D) AWS Personal Health Dashboard (PHD) + EventBridge
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Trusted Advisor looks at "problems with my account's settings," but "what is happening on the AWS side" (host retirement, EBS performance degradation, RDS maintenance) is covered by AWS Health Dashboard, and within it the Personal Health Dashboard (PHD), which filters only the events that actually affect my account. If you receive PHD events via EventBridge and automate the advance migration, you can move instances without downtime before retirement.
 
@@ -186,15 +186,15 @@ Explanation: Trusted Advisor looks at "problems with my account's settings," but
 
 **Question 6.** The company's cost hasn't exceeded any fixed budget threshold, but data transfer cost suddenly jumped to 3 times its usual pattern. How do you automatically detect such pattern-based anomalies?
 
-A) AWS Budgets (fixed-threshold based)
+A) Cost Anomaly Detection - learns the usual pattern with ML and statistically detects outliers (spikes)
 
-B) Cost Anomaly Detection - learns the usual pattern with ML and statistically detects outliers (spikes)
+B) AWS Budgets (fixed-threshold based)
 
-C) Trusted Advisor Cost
+C) CloudWatch Alarm
 
-D) CloudWatch Alarm
+D) Trusted Advisor Cost
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Budgets is rule-based, alerting when a fixed threshold like "monthly $5,000" is exceeded, so it can't catch a sudden spike within the threshold. Cost Anomaly Detection learns the account's cost patterns with ML and statistically detects outliers relative to the usual, so it catches spikes that are "different from usual" even without exceeding a fixed threshold. The two are complementary. However, Anomaly Detection is detection and alerting, not blocking - it cannot prevent the cost from being incurred.
 
@@ -202,15 +202,15 @@ Explanation: Budgets is rule-based, alerting when a fixed threshold like "monthl
 
 **Question 7.** A company wants to continuously evaluate compliance with its own standard that "all EBS volumes must be encrypted" and to track violation times and change history. What should it use instead of Trusted Advisor?
 
-A) Trusted Advisor Security category
+A) AWS Config + a custom Config Rule (encrypted-volumes) - custom rule definition and point-in-time configuration history tracking are possible
 
-B) AWS Config + a custom Config Rule (encrypted-volumes) - custom rule definition and point-in-time configuration history tracking are possible
+B) Trusted Advisor Security category
 
 C) Cost Explorer
 
 D) Compute Optimizer
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Trusted Advisor provides only the ruleset fixed by AWS, so you can't define "our company's own custom rules," and it doesn't track the point-in-time change history of configuration. Custom rule evaluation and change history are AWS Config's unique territory - evaluate continuously with a managed/custom Config Rule such as `encrypted-volumes`, and use the configuration timeline to track when and who put a resource into a violating state. "Do I need to define the rules?" is the question that separates Config from Trusted Advisor.
 

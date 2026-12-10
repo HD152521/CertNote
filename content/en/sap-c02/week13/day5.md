@@ -130,60 +130,60 @@ Next week (Week 14) is **Resilience and DR Advanced**: Four DR strategies (Backu
 
 **Question 1.** "Minimal operational burden" + "switching from EC2 to Fargate". Which pillar?
 
-A) Reliability
-B) Operational Excellence
+A) Operational Excellence
+B) Reliability
 C) Cost
 D) Sustainability
 
-**Answer: B**
+**Answer: A**
 Explanation: "Minimal operational burden" is the direct-answer keyword for Operational Excellence. Switching to managed services (EC2 → Fargate, RDS → Aurora Serverless) is always Ops first. Cost and Sustainability improve incidentally, but the top priority is Ops.
 
 ---
 
 **Question 2.** "RTO of 5 minutes + Multi-Region". Which pillar?
 
-A) Performance
-B) Reliability
-C) Cost
-D) Security
+A) Reliability
+B) Security
+C) Performance
+D) Cost
 
-**Answer: B**
+**Answer: A**
 Explanation: RTO, RPO, Multi-Region, and DR are the core of Reliability. A 5-minute RTO requires Warm Standby or better (the RTO of Backup/Restore is several hours).
 
 ---
 
 **Question 3.** "Change the DB password automatically every 30 days and update it without application downtime". Which tool + pillar?
 
-A) Reliability + RDS Multi-AZ
-B) Security + Secrets Manager automatic rotation
-C) Ops + Systems Manager Parameter Store
-D) Cost + IAM Role
+A) Security + Secrets Manager automatic rotation
+B) Reliability + RDS Multi-AZ
+C) Cost + IAM Role
+D) Ops + Systems Manager Parameter Store
 
-**Answer: B**
+**Answer: A**
 Explanation: Secrets Manager automatically invokes the password rotation Lambda, and RDS/Redshift/DocumentDB use native integration for non-disruptive updates. Parameter Store does not natively support rotation.
 
 ---
 
 **Question 4.** "Cost reduced by 30% + power reduced by 60% + equivalent performance by switching to Graviton". Which combination of pillars?
 
-A) Cost only
-B) Cost + Sustainability
-C) Performance only
-D) Reliability + Cost
+A) Performance only
+B) Cost only
+C) Reliability + Cost
+D) Cost + Sustainability
 
-**Answer: B**
+**Answer: D**
 Explanation: Graviton is based on ARM Neoverse and beats comparable x86 in both price and power. Satisfying the two pillars Cost + Sustainability at once is the typical Pro answer.
 
 ---
 
 **Question 5.** "Automatically verify DR recovery procedures every quarter". Which tool?
 
-A) Regular backups with AWS Backup
-B) Simulate production failures with FIS (Fault Injection Simulator)
-C) Regular checks with Trusted Advisor
-D) Config Rule
+A) Simulate production failures with FIS (Fault Injection Simulator)
+B) Regular checks with Trusted Advisor
+C) Config Rule
+D) Regular backups with AWS Backup
 
-**Answer: B**
+**Answer: A**
 Explanation: The key to "verifying" recovery procedures is injecting real failures to confirm the system recovers as intended. FIS runs EC2 termination, latency injection, API throttling, and more on a regular basis. Backup is simply a backup and not recovery verification.
 
 ---
@@ -191,47 +191,47 @@ Explanation: The key to "verifying" recovery procedures is injecting real failur
 **Question 6.** "Administrators connect to production EC2 for debugging without SSH". Which tool?
 
 A) Bastion Host + SSH key
-B) SSM Session Manager
-C) Client VPN
+B) Client VPN
+C) SSM Session Manager
 D) Direct Connect
 
-**Answer: B**
+**Answer: C**
 Explanation: SSM Session Manager authenticates with IAM permissions without opening the SSH port (22) and records all sessions in CloudTrail. A Bastion exposes port 22, which increases the attack surface.
 
 ---
 
 **Question 7.** "Check carbon emissions monthly in the console + use them in ESG reporting". Which tool?
 
-A) Trusted Advisor
-B) Customer Carbon Footprint Tool (CCFT)
-C) Compute Optimizer
-D) Sustainability Lens
+A) Compute Optimizer
+B) Sustainability Lens
+C) Trusted Advisor
+D) Customer Carbon Footprint Tool (CCFT)
 
-**Answer: B**
+**Answer: D**
 Explanation: CCFT reports the Scope 1, 2, and 3 carbon emissions from AWS usage monthly. It can be used directly in ESG reporting. The Sustainability Lens is only an architecture guide, not a measurement tool.
 
 ---
 
 **Question 8.** "Track which IAM user called which API at what time + change auditing". Which tool?
 
-A) Config
-B) CloudTrail
-C) CloudWatch
-D) GuardDuty
+A) CloudTrail
+B) GuardDuty
+C) Config
+D) CloudWatch
 
-**Answer: B**
+**Answer: A**
 Explanation: CloudTrail records all API calls (console, SDK, CLI). Config tracks resource configuration changes (it does not track the IAM API calls themselves). Both belong to the Security pillar, but "who called" is CloudTrail.
 
 ---
 
 **Question 9.** "Other teams are prohibited from creating arbitrary infrastructure + only approved templates can be used". Which tool?
 
-A) Deny EC2 RunInstances with an IAM Policy
-B) Expose only approved Products with Service Catalog
-C) Automatically delete nonstandard resources with a Config Rule
-D) Deny all EC2 with an SCP
+A) Automatically delete nonstandard resources with a Config Rule
+B) Deny EC2 RunInstances with an IAM Policy
+C) Deny all EC2 with an SCP
+D) Expose only approved Products with Service Catalog
 
-**Answer: B**
+**Answer: D**
 Explanation: Service Catalog registers CloudFormation templates approved by the IT department as Products, so development teams can create resources only from Service Catalog. IAM/SCP are too broad, and Config is after-the-fact detection. The Pro answer is almost always a "preventive control + self-service" combination.
 
 ---
@@ -239,41 +239,41 @@ Explanation: Service Catalog registers CloudFormation templates approved by the 
 **Question 10.** "Minimize inter-instance communication latency in an HPC cluster". Which placement?
 
 A) Spread Placement Group (isolation)
-B) Partition Placement Group (HDFS)
-C) Cluster Placement Group + EFA
-D) Cross-AZ Auto Scaling
+B) Cross-AZ Auto Scaling
+C) Partition Placement Group (HDFS)
+D) Cluster Placement Group + EFA
 
-**Answer: C**
-Explanation: A Cluster PG packs instances into the same high-bandwidth network segment of one AZ to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; B (Partition) is for large-scale distributed storage (HDFS); and D (Cross-AZ) slows communication because of inter-AZ latency.
+**Answer: D**
+Explanation: A Cluster PG packs instances into the same high-bandwidth network segment of one AZ to minimize latency. EFA (Elastic Fabric Adapter) provides RDMA-level communication through OS bypass. However, availability is lower (HPC jobs can be rerun). A (Spread) is for isolation, so latency increases; C (Partition) is for large-scale distributed storage (HDFS); and B (Cross-AZ) slows communication because of inter-AZ latency.
 
 ---
 
 **Question 11.** A healthcare SaaS handles patient data and is required to satisfy HIPAA compliance, a 1-hour RTO, and cost minimization at the same time. When the three requirements conflict, which pillar should be prioritized first, and why?
 
-A) Cost — cost reduction is always the top priority
+A) Sustainability — carbon reduction is the top priority
 
-B) Security — HIPAA violations carry large fines per patient and are a non-negotiable regulation, so security and compliance come first, then Reliability (Warm Standby for a 1-hour RTO), and Cost last
+B) Performance — response speed is the top priority
 
-C) Performance — response speed is the top priority
+C) Security — HIPAA violations carry large fines per patient and are a non-negotiable regulation, so security and compliance come first, then Reliability (Warm Standby for a 1-hour RTO), and Cost last
 
-D) Sustainability — carbon reduction is the top priority
+D) Cost — cost reduction is always the top priority
 
-**Answer: B**
-Explanation: In a regulated industry, compliance (HIPAA) is a non-negotiable constraint, so the Security pillar is the top priority. On top of that comes Reliability that satisfies the 1-hour RTO (Warm Standby or better), and cost is optimized last. The Pro exam makes you judge priority from the business context (healthcare = Security first) when multiple pillars conflict in one scenario. A, C, and D are wrong answers that rank regulatory violation risk below cost, performance, or carbon. Trap: regulation always outranks cost and performance, and the question asks about "priority," not "satisfying all at once."
+**Answer: C**
+Explanation: In a regulated industry, compliance (HIPAA) is a non-negotiable constraint, so the Security pillar is the top priority. On top of that comes Reliability that satisfies the 1-hour RTO (Warm Standby or better), and cost is optimized last. The Pro exam makes you judge priority from the business context (healthcare = Security first) when multiple pillars conflict in one scenario. D, B, and A are wrong answers that rank regulatory violation risk below cost, performance, or carbon. Trap: regulation always outranks cost and performance, and the question asks about "priority," not "satisfying all at once."
 
 ---
 
 **Question 12.** A company wants to include internal security standards, such as "all external ALBs must have WAF" and "all databases are encrypted with a company KMS key," in its WA Tool assessment in addition to the AWS default best practices, and to apply the same criteria across all its accounts. What is the most appropriate method?
 
-A) Apply the Serverless Lens
+A) Record Milestones more often
 
-B) Define a Custom Lens, register the internal standards as questions, and standardize it across all accounts in the Organization
+B) Use only Trusted Advisor automated checks
 
-C) Use only Trusted Advisor automated checks
+C) Apply the Serverless Lens
 
-D) Record Milestones more often
+D) Define a Custom Lens, register the internal standards as questions, and standardize it across all accounts in the Organization
 
-**Answer: B**
-Explanation: A Custom Lens defines company standards as JSON questions and includes them in the WA Tool assessment; when standardized across multiple accounts, all teams derive HRIs from the same criteria — WA expanded into an organizational governance engine. A is only specific to the serverless domain, C (Trusted Advisor) has no custom six-pillar assessment, and D is the frequency of point-in-time records. Trap: "AWS defaults + internal rules checked together + standardized across all accounts" is Custom Lens.
+**Answer: D**
+Explanation: A Custom Lens defines company standards as JSON questions and includes them in the WA Tool assessment; when standardized across multiple accounts, all teams derive HRIs from the same criteria — WA expanded into an organizational governance engine. C is only specific to the serverless domain, B (Trusted Advisor) has no custom six-pillar assessment, and A is the frequency of point-in-time records. Trap: "AWS defaults + internal rules checked together + standardized across all accounts" is Custom Lens.
 
 ---

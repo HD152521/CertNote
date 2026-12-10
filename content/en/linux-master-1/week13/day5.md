@@ -71,12 +71,12 @@ Explanation: A static IP is `BOOTPROTO=static` (or none), and automatic activati
 
 **Question 3.** `ping 8.8.8.8` succeeds but `ping www.example.com` fails. Which file should you check?
 
-A) /etc/hosts.allow
-B) /etc/resolv.conf
+A) /etc/exports
+B) /etc/hosts.allow
 C) /etc/sysconfig/iptables
-D) /etc/exports
+D) /etc/resolv.conf
 
-**Answer: B**
+**Answer: D**
 
 Explanation: IP reachability is fine and only the domain fails, so it is a name resolution (DNS) problem. The nameserver is defined in the `nameserver` entries of `/etc/resolv.conf`, so check that. `hosts.allow` is TCP Wrapper access control, `iptables` is the firewall, and `exports` is the NFS share configuration, none of which relate to name resolution.
 
@@ -85,11 +85,11 @@ Explanation: IP reachability is fine and only the domain fails, so it is a name 
 **Question 4.** After editing a BIND zone file, what must you do to propagate the change to the secondary (slave) server?
 
 A) Lower the Refresh value to 0
-B) Increase the SOA Serial value
-C) Increase the Expire value
-D) Set the TTL to 0
+B) Set the TTL to 0
+C) Increase the SOA Serial value
+D) Increase the Expire value
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The slave compares the master's SOA `Serial` and fetches a zone transfer if it is larger than its own. So after editing you must increase the Serial for the change to propagate. Refresh/Expire/TTL are the refresh interval, expiry, and cache time, and adjusting them does not directly trigger change detection.
 
@@ -110,12 +110,12 @@ Explanation: If there is a space between the client and the parenthesis, NFS int
 
 **Question 6.** Which `sshd_config` setting blocks direct remote login by root on an SSH server?
 
-A) PermitRootLogin yes
-B) PermitRootLogin no
-C) PasswordAuthentication no
+A) PasswordAuthentication no
+B) PermitRootLogin yes
+C) PermitRootLogin no
 D) PermitEmptyPasswords no
 
-**Answer: B**
+**Answer: C**
 
 Explanation: `PermitRootLogin no` blocks direct SSH login by root. `yes` allows it, `PasswordAuthentication no` turns off password authentication itself (forcing key authentication), and `PermitEmptyPasswords no` blocks empty passwords, a different purpose from blocking root login.
 
@@ -137,12 +137,12 @@ Explanation: There must be no spaces around the `=` of a variable assignment, so
 **Question 8.** Which is the correct blank for a script that reads the file `users.txt` line by line to create user accounts?
 `while read u; do useradd "$u"; done ____ users.txt`
 
-A) > users.txt
-B) < users.txt
-C) | users.txt
-D) >> users.txt
+A) < users.txt
+B) >> users.txt
+C) > users.txt
+D) | users.txt
 
-**Answer: B**
+**Answer: A**
 
 Explanation: You must redirect input with `done < file` so the file is fed to `read` line by line. `>`/`>>` are output (overwrite/append) and would actually empty or ruin the file, and `|` is a pipe that cannot take a file name directly. The idiom for reading a file is `while read ... done < file`.
 
@@ -189,12 +189,12 @@ Explanation: If `setenforce 0` (Permissive) fixes it, it is an SELinux context p
 
 **Question 12.** Which is the correct description of the logrotate settings `daily`, `rotate 7`, `compress`?
 
-A) Rotates weekly and keeps 7
-B) Rotates daily, keeps the latest 7 (about one week) compressed, and deletes the excess
-C) Rotates when the log exceeds 7MB
+A) Rotates daily, keeps the latest 7 (about one week) compressed, and deletes the excess
+B) Rotates when the log exceeds 7MB
+C) Rotates weekly and keeps 7
 D) Rotates once every 7 days without compression
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `daily` rotates every day, `rotate 7` keeps the latest 7 generations (deleting the oldest when exceeded), and `compress` gzip-compresses rotated logs. So about one week's worth is kept compressed. Size-based rotation is `size`, and daily means rotating every day, not once every 7 days.
 

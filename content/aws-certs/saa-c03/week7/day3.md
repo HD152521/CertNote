@@ -295,66 +295,66 @@ EventBridge는 SNS·SQS와 같은 메시징 layer이지만 한 차원 다른 추
 
 **문제 1.** Datadog 알람이 발생하면 AWS Lambda를 트리거하고 Slack에도 알림을 보내야 한다. 가장 적합한 구성은?
 
-A) Datadog → SNS → Lambda, SNS → Slack HTTPS 구독
-B) Datadog → API Gateway → Lambda + Slack
+A) Datadog → API Gateway → Lambda + Slack
+B) Datadog → SNS → Lambda, SNS → Slack HTTPS 구독
 C) EventBridge Partner Source(Datadog) → Rule → Lambda target + API Destination(Slack) target
 D) Datadog → Kinesis → Lambda
 
 **정답: C**
 
-해설: EventBridge는 Datadog을 포함한 약 40개 SaaS Partner Source를 제공하고, Partner Bus에 자동으로 이벤트가 들어온다. Rule에 두 target(Lambda + Slack API Destination)을 등록하면 한 이벤트가 둘 다 트리거. A는 Datadog → SNS 통합이 직접 없고 webhook 중간 변환 필요. B는 API Gateway + Lambda 둘 다 코드를 짜야 하고 SaaS 인증 처리도 직접. D는 Kinesis는 스트림 처리용이라 단발 이벤트에 과한 인프라.
+해설: EventBridge는 Datadog을 포함한 약 40개 SaaS Partner Source를 제공하고, Partner Bus에 자동으로 이벤트가 들어온다. Rule에 두 target(Lambda + Slack API Destination)을 등록하면 한 이벤트가 둘 다 트리거. B는 Datadog → SNS 통합이 직접 없고 webhook 중간 변환 필요. A는 API Gateway + Lambda 둘 다 코드를 짜야 하고 SaaS 인증 처리도 직접. D는 Kinesis는 스트림 처리용이라 단발 이벤트에 과한 인프라.
 
 ---
 
 **문제 2.** 매일 새벽 3시 KST에 RDS 스냅샷을 만들고 S3로 export하는 작업을 코드 없이 자동화하려 한다. 가장 적합한 설정은?
 
-A) Lambda + cron 라이브러리로 자체 스케줄링
-B) EventBridge Scheduler + Universal Target(RDS API 직접 호출) + 시간대 Asia/Seoul
-C) EC2 인스턴스에 crontab 설정
-D) AWS Batch + Job Queue
+A) AWS Batch + Job Queue
+B) EC2 인스턴스에 crontab 설정
+C) EventBridge Scheduler + Universal Target(RDS API 직접 호출) + 시간대 Asia/Seoul
+D) Lambda + cron 라이브러리로 자체 스케줄링
 
-**정답: B**
+**정답: C**
 
-해설: EventBridge Scheduler는 IANA 시간대 지원과 270+ 서비스·6,000+ API 작업 Universal Target을 가지므로 RDS CreateDBSnapshot을 Lambda 없이 직접 호출 가능. 기존 EventBridge Rule schedule은 UTC 고정이라 KST 변환을 직접 해야 하지만 Scheduler는 시간대 명시 가능. A는 코드 작성 필요 + Lambda 자체 cron은 안티패턴. C는 EC2 운영 부담. D는 Batch는 컴퓨팅 큐 모델이지 단순 시간 트리거 도구가 아니다.
+해설: EventBridge Scheduler는 IANA 시간대 지원과 270+ 서비스·6,000+ API 작업 Universal Target을 가지므로 RDS CreateDBSnapshot을 Lambda 없이 직접 호출 가능. 기존 EventBridge Rule schedule은 UTC 고정이라 KST 변환을 직접 해야 하지만 Scheduler는 시간대 명시 가능. D는 코드 작성 필요 + Lambda 자체 cron은 안티패턴. B는 EC2 운영 부담. A는 Batch는 컴퓨팅 큐 모델이지 단순 시간 트리거 도구가 아니다.
 
 ---
 
 **문제 3.** SQS 큐에서 메시지를 받아 일부 필터링한 뒤 Lambda로 enrich하고 Step Functions로 보내는 파이프라인이 있다. 현재 Lambda 코드 약 300줄이 이 작업을 한다. 가장 단순화하는 방법은?
 
-A) Lambda를 더 잘 최적화
-B) EventBridge Pipes로 Source=SQS, Filter, Enrich=Lambda, Target=Step Functions 설정
-C) SQS를 SNS로 변경
-D) Step Functions에서 직접 SQS poll
+A) Step Functions에서 직접 SQS poll
+B) SQS를 SNS로 변경
+C) EventBridge Pipes로 Source=SQS, Filter, Enrich=Lambda, Target=Step Functions 설정
+D) Lambda를 더 잘 최적화
 
-**정답: B**
+**정답: C**
 
-해설: 정확히 EventBridge Pipes의 사용 케이스. Source(SQS) → Filter(JSON pattern) → Enrich(Lambda) → Target(Step Functions)을 코드 없이 설정으로 구성. Lambda는 enrich 로직만 남고 batch poll·error handling·target 호출은 Pipes가 매니지드로 처리. A는 근본 단순화가 아님. C는 SQS의 buffer 특성을 잃음. D는 SFN은 SQS poller가 아니다.
+해설: 정확히 EventBridge Pipes의 사용 케이스. Source(SQS) → Filter(JSON pattern) → Enrich(Lambda) → Target(Step Functions)을 코드 없이 설정으로 구성. Lambda는 enrich 로직만 남고 batch poll·error handling·target 호출은 Pipes가 매니지드로 처리. D는 근본 단순화가 아님. B는 SQS의 buffer 특성을 잃음. A는 SFN은 SQS poller가 아니다.
 
 ---
 
 **문제 4.** 한 외부 SaaS(예: Salesforce)에 이벤트를 webhook으로 전달하려 한다. OAuth 인증과 token 자동 갱신이 필요하고, SaaS rate limit(초당 10 호출)을 보호해야 한다. 가장 적합한 구성은?
 
-A) Lambda에서 직접 OAuth 처리 + 자체 throttle
-B) EventBridge API Destination + Connection(OAuth Client Credentials) + invocation-rate-limit-per-second=10
-C) API Gateway → SaaS
-D) Step Functions에서 HTTP Invoke 사용
+A) Step Functions에서 HTTP Invoke 사용
+B) Lambda에서 직접 OAuth 처리 + 자체 throttle
+C) EventBridge API Destination + Connection(OAuth Client Credentials) + invocation-rate-limit-per-second=10
+D) API Gateway → SaaS
 
-**정답: B**
+**정답: C**
 
-해설: API Destinations + Connections는 OAuth Client Credentials flow의 token 자동 갱신을 지원하고, invocation-rate-limit-per-second로 자체 throttle을 한다. 초과 이벤트는 retry queue로 들어가고 최종 실패 시 DLQ. A는 OAuth refresh·throttle·retry를 다 직접 구현해야 함. C는 inbound API용이지 outbound용이 아님. D는 SFN HTTP Task가 가능하지만 인증·throttle을 직접 구성해야 하고 EventBridge API Destination이 더 적합.
+해설: API Destinations + Connections는 OAuth Client Credentials flow의 token 자동 갱신을 지원하고, invocation-rate-limit-per-second로 자체 throttle을 한다. 초과 이벤트는 retry queue로 들어가고 최종 실패 시 DLQ. B는 OAuth refresh·throttle·retry를 다 직접 구현해야 함. D는 inbound API용이지 outbound용이 아님. A는 SFN HTTP Task가 가능하지만 인증·throttle을 직접 구성해야 하고 EventBridge API Destination이 더 적합.
 
 ---
 
 **문제 5.** 어제 발생한 일부 결제 이벤트가 버그 때문에 처리되지 못했다. 같은 이벤트들을 다시 처리 파이프라인에 흘려보내야 한다. EventBridge로 구성된 시스템이라면?
 
-A) DLQ에서 메시지를 수동으로 복사
-B) EventBridge Archive + Replay로 어제 특정 시간 범위 이벤트를 다시 흘림
-C) S3 백업에서 복원 후 PutEvents로 재발행
-D) 불가능. 이벤트는 일회성
+A) EventBridge Archive + Replay로 어제 특정 시간 범위 이벤트를 다시 흘림
+B) DLQ에서 메시지를 수동으로 복사
+C) 불가능. 이벤트는 일회성
+D) S3 백업에서 복원 후 PutEvents로 재발행
 
-**정답: B**
+**정답: A**
 
-해설: EventBridge Archive를 미리 설정해두면 bus의 이벤트가 자동으로 archive에 보존되고, Replay API로 원하는 시간 범위·필터로 이벤트를 다시 흘려보낼 수 있다. 어제 14:00-15:00 결제 이벤트만 결제 처리 rule로 다시 보내는 식. A는 DLQ는 다른 시스템(SQS) 메커니즘이고 EventBridge에는 다른 흐름. C는 가능하지만 매우 비효율적이고 archive가 없으면 S3에 백업이 있어야. D는 archive 기능을 모르는 답.
+해설: EventBridge Archive를 미리 설정해두면 bus의 이벤트가 자동으로 archive에 보존되고, Replay API로 원하는 시간 범위·필터로 이벤트를 다시 흘려보낼 수 있다. 어제 14:00-15:00 결제 이벤트만 결제 처리 rule로 다시 보내는 식. B는 DLQ는 다른 시스템(SQS) 메커니즘이고 EventBridge에는 다른 흐름. D는 가능하지만 매우 비효율적이고 archive가 없으면 S3에 백업이 있어야. C는 archive 기능을 모르는 답.
 
 ---
 
@@ -373,14 +373,14 @@ D) AWS Config로만 처리
 
 **문제 7.** EventBridge bus에 흐르는 이벤트 스키마가 마이크로서비스마다 다르고 시간에 따라 진화한다. 구독 Lambda 팀이 안전하게 코드를 작성하길 원한다. 가장 적합한 도구는?
 
-A) DynamoDB에 스키마 저장
-B) EventBridge Schema Registry + Schema Discovery + Code Bindings
-C) Lambda 내부 try-except로 모든 케이스 처리
-D) Step Functions의 input validation
+A) Step Functions의 input validation
+B) Lambda 내부 try-except로 모든 케이스 처리
+C) EventBridge Schema Registry + Schema Discovery + Code Bindings
+D) DynamoDB에 스키마 저장
 
-**정답: B**
+**정답: C**
 
-해설: Schema Registry는 bus의 이벤트를 Discovery로 자동 분석해 스키마를 추론하고 버전 관리한다. Code Bindings로 Java·TypeScript·Python·Go 클래스 자동 생성해 IDE에서 타입 안전 사용 가능. 스키마 변경 시 호환성 검사도 자동. A는 직접 운영 필요. C는 방어 코드일 뿐 진짜 해결책 아님. D는 SFN 한정이고 스키마 관리 기능 없음.
+해설: Schema Registry는 bus의 이벤트를 Discovery로 자동 분석해 스키마를 추론하고 버전 관리한다. Code Bindings로 Java·TypeScript·Python·Go 클래스 자동 생성해 IDE에서 타입 안전 사용 가능. 스키마 변경 시 호환성 검사도 자동. D는 직접 운영 필요. B는 방어 코드일 뿐 진짜 해결책 아님. A는 SFN 한정이고 스키마 관리 기능 없음.
 
 ---
 

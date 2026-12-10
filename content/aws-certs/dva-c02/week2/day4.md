@@ -417,22 +417,22 @@ D) target group의 deregistration delay를 늘린다
 
 A) NLB 시간당 추가 비용
 B) Cross-AZ data transfer (GB당 $0.01, 양방향 합치면 $0.02)
-C) NLCU 사용량 증가
-D) 비용 변동 없음
+C) 비용 변동 없음
+D) NLCU 사용량 증가
 
 **정답: B**
-해설: NLB는 cross-zone이 기본 OFF이고 켜면 AZ를 넘는 트래픽에 대해 양방향 data transfer 비용이 발생한다. 같은 AZ 안 트래픽은 무료지만, AZ-a NLB node가 AZ-b target에 보내면 outbound + inbound 양방향 $0.01씩이 든다. 그래서 NLB cross-zone은 비용 증가 가능성을 인지하고 켜야 한다. ALB는 cross-zone이 기본 ON에 무료라는 점과 대비. D는 오답.
+해설: NLB는 cross-zone이 기본 OFF이고 켜면 AZ를 넘는 트래픽에 대해 양방향 data transfer 비용이 발생한다. 같은 AZ 안 트래픽은 무료지만, AZ-a NLB node가 AZ-b target에 보내면 outbound + inbound 양방향 $0.01씩이 든다. 그래서 NLB cross-zone은 비용 증가 가능성을 인지하고 켜야 한다. ALB는 cross-zone이 기본 ON에 무료라는 점과 대비. C는 오답.
 
 ---
 
 **문제 4.** 한 게임 서버가 UDP 17800 포트로 globally 통신해야 한다. 가장 적절한 LB는?
 
-A) ALB
-B) NLB (TCP/UDP 지원, 고정 EIP)
-C) CLB
+A) NLB (TCP/UDP 지원, 고정 EIP)
+B) CLB
+C) ALB
 D) GWLB
 
-**정답: B**
+**정답: A**
 해설: ALB는 HTTP/HTTPS·WebSocket 한정으로 UDP를 처리 못 함. CLB는 레거시. GWLB는 보안 어플라이언스용. NLB는 TCP/UDP/TLS를 처리하고 AZ당 고정 EIP를 제공해 게임 클라이언트에 IP를 박아둘 수 있음. 추가로 Global Accelerator + NLB 조합으로 BGP Anycast 기반 글로벌 라우팅까지 가능. 게임/금융/IoT/VoIP 같은 비-HTTP 트래픽은 거의 항상 NLB.
 
 ---
@@ -451,13 +451,13 @@ D) Predictive Scaling
 
 **문제 6.** ALB → Lambda 통합과 API Gateway → Lambda 통합의 가장 큰 차이는?
 
-A) ALB는 Lambda를 지원하지 않는다
-B) ALB는 외부 API에 적합, API Gateway는 내부 API에 적합
-C) API Gateway는 throttling, API key, usage plan, OpenAPI import 같은 API 관리 기능을 추가 제공
-D) Lambda response 형식이 동일
+A) Lambda response 형식이 동일
+B) ALB는 Lambda를 지원하지 않는다
+C) ALB는 외부 API에 적합, API Gateway는 내부 API에 적합
+D) API Gateway는 throttling, API key, usage plan, OpenAPI import 같은 API 관리 기능을 추가 제공
 
-**정답: C**
-해설: ALB → Lambda는 단순 HTTP → Lambda passthrough로 비용은 저렴하지만 API 관리 기능이 없다. API Gateway는 throttling(per-key, per-stage, per-method), API key 발급·검증, Usage Plan, OpenAPI Spec import, request/response transformation, Lambda Proxy vs Lambda Integration 같은 풍부한 API 관리 layer를 제공. 단 비용이 ALB보다 비싸므로 외부 공개 API에는 API Gateway, 내부 API에는 ALB가 일반적. D는 틀림 — event 형식이 다르고 같은 함수를 두 곳에서 호출하려면 event 변환이 필요.
+**정답: D**
+해설: ALB → Lambda는 단순 HTTP → Lambda passthrough로 비용은 저렴하지만 API 관리 기능이 없다. API Gateway는 throttling(per-key, per-stage, per-method), API key 발급·검증, Usage Plan, OpenAPI Spec import, request/response transformation, Lambda Proxy vs Lambda Integration 같은 풍부한 API 관리 layer를 제공. 단 비용이 ALB보다 비싸므로 외부 공개 API에는 API Gateway, 내부 API에는 ALB가 일반적. A는 틀림 — event 형식이 다르고 같은 함수를 두 곳에서 호출하려면 event 변환이 필요.
 
 ---
 
@@ -475,13 +475,13 @@ D) On-Demand만 사용
 
 **문제 8.** ALB와 NLB 모두 health check가 통과한 인스턴스에만 traffic을 보낸다. 두 LB의 health check 동작 차이는?
 
-A) ALB는 HTTP/HTTPS 응답 코드를 본다(Matcher), NLB는 TCP connection 성공 또는 HTTP/HTTPS 응답을 본다
-B) NLB는 health check를 지원하지 않는다
-C) ALB는 매 30초마다, NLB는 매 60초마다 체크한다
+A) NLB는 health check를 지원하지 않는다
+B) ALB는 매 30초마다, NLB는 매 60초마다 체크한다
+C) ALB는 HTTP/HTTPS 응답 코드를 본다(Matcher), NLB는 TCP connection 성공 또는 HTTP/HTTPS 응답을 본다
 D) 두 LB의 health check는 동일
 
-**정답: A**
-해설: ALB는 HTTP/HTTPS health check가 표준이고 응답 코드(`Matcher`, 기본 200)를 검사. NLB는 TCP/HTTP/HTTPS 셋 다 가능하고, TCP health check는 단순 SYN-ACK 응답만 봄(application layer 무관). 그래서 NLB의 TCP health check는 application이 죽어 있어도 OS만 살아 있으면 통과할 수 있어, 정확한 readiness 판단을 위해 HTTP health check가 더 권장됨. C는 둘 다 기본 30초로 동일. D는 틀림.
+**정답: C**
+해설: ALB는 HTTP/HTTPS health check가 표준이고 응답 코드(`Matcher`, 기본 200)를 검사. NLB는 TCP/HTTP/HTTPS 셋 다 가능하고, TCP health check는 단순 SYN-ACK 응답만 봄(application layer 무관). 그래서 NLB의 TCP health check는 application이 죽어 있어도 OS만 살아 있으면 통과할 수 있어, 정확한 readiness 판단을 위해 HTTP health check가 더 권장됨. B는 둘 다 기본 30초로 동일. D는 틀림.
 
 ---
 

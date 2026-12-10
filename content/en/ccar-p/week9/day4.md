@@ -55,33 +55,33 @@ The template below adapts the general ADR format widely used in industry to Clau
 **Question 1.** What is the most common problem that arises when an ADR omits "rejected alternatives and reasons"?
 
 A) The document gets shorter and easier to read
-B) The same discussion ("why didn't we use that alternative?") repeats months later
+B) No problem arises
 C) Decisions get made faster
-D) No problem arises
+D) The same discussion ("why didn't we use that alternative?") repeats months later
 
-**Answer: B**
+**Answer: D**
 Explanation: If you write only the reason for the choice, you have no basis when you need to reconsider a rejected alternative, and you end up redoing a discussion already finished in the past from scratch.
 
 ---
 
 **Question 2.** Which statement about the ADR format is correct?
 
-A) It is a template Anthropic officially presents
-B) It is a general documentation practice widely used in the software industry
+A) It is a general documentation practice widely used in the software industry
+B) It is a template Anthropic officially presents
 C) It is a dedicated feature that applies only to Claude Code
 D) It is generated automatically and cannot be edited by humans
 
-**Answer: B**
+**Answer: A**
 Explanation: An ADR is not an official Anthropic deliverable but a general documentation practice used across software architecture.
 
 ---
 
 **Question 3.** Which of the following is the decision most worth recording as an ADR?
 
-A) What to name a variable
-B) What text color to use for log output
+A) What menu to test with at lunch today
+B) What to name a variable
 C) Whether to build a custom MCP server for an internal system integration or use an off-the-shelf tool
-D) What menu to test with at lunch today
+D) What text color to use for log output
 
 **Answer: C**
 Explanation: An ADR is for decisions that are hard to reverse or that affect multiple teams and systems. Recording easily reversible choices such as variable names or colors as ADRs only adds documents.

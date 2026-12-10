@@ -298,11 +298,11 @@ Explanation: A recursive query is when the client asks the local DNS to take res
 **Question 4.** Given the MX records `@ MX 10 mail.example.com.` and `@ MX 20 backup.example.com.`, which server is tried first for mail?
 
 A) backup.example.com (higher number wins)
-B) mail.example.com (lower number wins)
-C) Sent to both servers at the same time
-D) Alphabetical order, mail first
+B) Alphabetical order, mail first
+C) mail.example.com (lower number wins)
+D) Sent to both servers at the same time
 
-**Answer: B**
+**Answer: C**
 Explanation: For the priority number of MX records, the lower number has priority. So mail.example.com with 10 is tried first, and if it fails, delivery moves on to backup with 20.
 
 ---
@@ -321,24 +321,24 @@ Explanation: `type master` is the primary server that holds the original zone da
 
 **Question 6.** What is the correct name of the reverse (PTR) zone for IP 192.168.1.20?
 
-A) 192.168.1.in-addr.arpa
-B) 1.168.192.in-addr.arpa
-C) 20.1.168.192.in-addr.arpa
-D) 192.168.1.20.ip6.arpa
+A) 20.1.168.192.in-addr.arpa
+B) 192.168.1.in-addr.arpa
+C) 192.168.1.20.ip6.arpa
+D) 1.168.192.in-addr.arpa
 
-**Answer: B**
+**Answer: D**
 Explanation: An IPv4 reverse zone lists the network octets in reverse order and appends `in-addr.arpa`. The zone name for the /24 network 192.168.1.0 is `1.168.192.in-addr.arpa`, and the host 20 inside it points to IP 192.168.1.20 through the PTR record `20`. ip6.arpa is for IPv6.
 
 ---
 
 **Question 7.** When a name is written without a dot in a zone file, as in `www  IN  A  192.168.1.20`, what does BIND automatically do?
 
-A) Ignores it and raises an error
-B) Appends the zone name (origin) and interprets it as an FQDN
+A) Appends the zone name (origin) and interprets it as an FQDN
+B) Ignores it and raises an error
 C) Treats it as the root domain
 D) Maps it to an arbitrary IP
 
-**Answer: B**
+**Answer: A**
 Explanation: If a name does not end with a trailing dot, BIND automatically appends the origin (zone name). So `www` becomes `www.example.com.`. Conversely, adding a trailing dot makes it used as an absolute name as-is. This trailing-dot handling is the key trap in writing zone files.
 
 ---

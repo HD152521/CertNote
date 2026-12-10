@@ -1,8 +1,8 @@
-# Day 2 - Domain 2 Wrap-Up: Design for New Solutions (29%) - The History of Compute, CS Theory of Data Consistency, and the Internals of Event Architecture
+# Day 2 - New Solutions Design Wrap-Up (spanning SAP-C03 Domains 1, 3, and 5) - The History of Compute, CS Theory of Data Consistency, and the Internals of Event Architecture
 
-SAP-C02 Domain 2, "Design Solutions for New Solutions," has the largest exam weight at 29%. The essence of this domain is to ask for a **design that optimizes the 5 axes of availability, performance, security, cost, and operations at the same time**, going beyond SAA's "working design." The same question lays out 3-4 choices that all look like the answer, and you must pick "the single one with the lowest operational burden that accurately meets the requirements." The domain split and weights in this note follow SAP-C02; SAP-C03 reorganized them into five domains.
+This day reviews the scope of the old SAP-C02 domain "Design for New Solutions" (29%). In SAP-C03, event-driven architectures, containers, auto scaling, and database scaling moved into Tasks 1.1 and 1.5 of **Domain 1, Architecture Design and Implementation Built for the Cloud (25%)**, cost-optimized design into **Domain 3, Cost-Optimized Architecture Design (15%)**, and IaC and CI/CD into **Domain 5, Operational Excellence and Automation (20%)**. The essence of this scope is to ask for a **design that optimizes the 5 axes of availability, performance, security, cost, and operations at the same time**, going beyond SAA's "working design." The same question lays out 3-4 choices that all look like the answer, and you must pick "the single one with the lowest operational burden that accurately meets the requirements." The mapping follows the recategorization list on the official SAP-C02/SAP-C03 comparison page (https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html).
 
-Today we organize Domain 2 into four axes - compute, data, events, and availability - and deeply break down each choice's **historical background, internal working principles, CS theory, and real incident cases**. If you go beyond memorizing mapping tables and understand "why this service has this shape," you can solve variant scenarios you've never seen.
+Today we organize this scope into four axes - compute, data, events, and availability - and deeply break down each choice's **historical background, internal working principles, CS theory, and real incident cases**. If you go beyond memorizing mapping tables and understand "why this service has this shape," you can solve variant scenarios you've never seen.
 
 ## Compute - The History of the Abstraction Ladder
 
@@ -111,9 +111,9 @@ Caching is a lever that improves availability, performance, and cost at the same
 
 ## Summary
 
-The essence of Domain 2 is **simultaneous optimization of the 5 axes (availability, performance, security, cost, operations)**. Key insights: (1) compute is an abstraction ladder - pick the most managed option that meets the requirements, (2) for data, read consistency vs availability and latency through CAP/PACELC - global + eventual is DynamoDB, strong consistency + transactions is Aurora, (3) events are tools that break coupling - At-Least-Once with idempotent consumption is the default, multiple consumers and replay is Kinesis, isolated fan-out is SNS→SQS, (4) availability is a ladder of isolation boundaries - the minimum boundary that fits the required RTO/RPO. If several choices look like the same answer, pick **the one with the lower operational burden that meets the requirements precisely**.
+The essence of Design for New Solutions (old C02 Domain 2, spread across C03 Domains 1, 3, and 5) is **simultaneous optimization of the 5 axes (availability, performance, security, cost, operations)**. Key insights: (1) compute is an abstraction ladder - pick the most managed option that meets the requirements, (2) for data, read consistency vs availability and latency through CAP/PACELC - global + eventual is DynamoDB, strong consistency + transactions is Aurora, (3) events are tools that break coupling - At-Least-Once with idempotent consumption is the default, multiple consumers and replay is Kinesis, isolated fan-out is SNS→SQS, (4) availability is a ladder of isolation boundaries - the minimum boundary that fits the required RTO/RPO. If several choices look like the same answer, pick **the one with the lower operational burden that meets the requirements precisely**.
 
-Tomorrow (Day 78) we go deep on Domain 3, migration and modernization, with the 7R decision tree and the internals of the tools.
+Tomorrow (Day 78) we go deep on migration and modernization (old C02 Domain 4), with the 7R decision tree and the internals of the tools.
 
 ---
 
@@ -121,17 +121,17 @@ Tomorrow (Day 78) we go deep on Domain 3, migration and modernization, with the 
 
 **Question 1.** A startup generates thumbnails when images are uploaded. Traffic surges for only a few hours a day and is nearly 0 the rest of the time. It wants to minimize operational burden and idle cost. What is the most suitable compute?
 
-A) A processing daemon resident on an EC2 ASG
+A) S3 event → Lambda thumbnail generation
 
-B) S3 event → Lambda thumbnail generation
+B) A resident EC2 Spot fleet
 
 C) A Fargate always-on service
 
-D) A resident EC2 Spot fleet
+D) A processing daemon resident on an EC2 ASG
 
-**Answer: B**
+**Answer: A**
 
-Explanation: "Event trigger + short task (thumbnail generation) + zero idle cost + minimal operational burden" is Lambda's domain. The S3 PutObject event invokes Lambda, and with no invocations, billing is 0 (no resident servers). A, C, and D all keep instances running even when there is no traffic, incurring idle cost, and carry the operational burden of OS and scaling. C (Fargate) is serverless, but running it as an always-on service incurs idle billing, and Lambda is more suitable for event-based short tasks. Pitfall: "Fargate is serverless too," but for events and one-off tasks Lambda is the direct answer.
+Explanation: "Event trigger + short task (thumbnail generation) + zero idle cost + minimal operational burden" is Lambda's domain. The S3 PutObject event invokes Lambda, and with no invocations, billing is 0 (no resident servers). D, C, and B all keep instances running even when there is no traffic, incurring idle cost, and carry the operational burden of OS and scaling. C (Fargate) is serverless, but running it as an always-on service incurs idle billing, and Lambda is more suitable for event-based short tasks. Pitfall: "Fargate is serverless too," but for events and one-off tasks Lambda is the direct answer.
 
 ---
 
@@ -155,15 +155,15 @@ Explanation: "Local writes in every Region (active-active) + low latency + event
 
 A) The order service calls the 4 services with synchronous HTTP
 
-B) SNS order topic → fan-out to 4 SQS queues, each service consuming its own queue
+B) Invoke the 4 Lambdas directly with EventBridge rules
 
-C) A single SQS queue shared and consumed by the 4 services
+C) SNS order topic → fan-out to 4 SQS queues, each service consuming its own queue
 
-D) Invoke the 4 Lambdas directly with EventBridge rules
+D) A single SQS queue shared and consumed by the 4 services
 
-**Answer: B**
+**Answer: C**
 
-Explanation: "One service's failure has no impact on others + processing without omissions after recovery" is the canonical **SNS fan-out + a dedicated SQS queue per service**. SNS replicates to the 4 queues at once, and each queue becomes an independent buffer, so if one service dies, messages pile up only in that queue and are consumed after recovery (other queues and services are unaffected). A DLQ isolates repeated failures. A (synchronous calls) is temporal coupling where one service's failure blocks everything. C (sharing a single queue) means only one consumer takes a message, so all 4 services cannot receive the same message (fan-out is impossible). D (EventBridge → Lambda directly) has no queue buffer, so there are limits on loss and retries during downstream failures. Pitfall: "fan-out + isolated buffer per service" is SNS→multiple SQS.
+Explanation: "One service's failure has no impact on others + processing without omissions after recovery" is the canonical **SNS fan-out + a dedicated SQS queue per service**. SNS replicates to the 4 queues at once, and each queue becomes an independent buffer, so if one service dies, messages pile up only in that queue and are consumed after recovery (other queues and services are unaffected). A DLQ isolates repeated failures. A (synchronous calls) is temporal coupling where one service's failure blocks everything. D (sharing a single queue) means only one consumer takes a message, so all 4 services cannot receive the same message (fan-out is impossible). B (EventBridge → Lambda directly) has no queue buffer, so there are limits on loss and retries during downstream failures. Pitfall: "fan-out + isolated buffer per service" is SNS→multiple SQS.
 
 ---
 
@@ -171,63 +171,63 @@ Explanation: "One service's failure has no impact on others + processing without
 
 A) SQS Standard
 
-B) SNS
+B) EventBridge Bus
 
 C) Kinesis Data Streams
 
-D) EventBridge Bus
+D) SNS
 
 **Answer: C**
 
-Explanation: "Multiple independent consumers + reprocessing past data (replay) + ordering guarantee" is the key differentiator of Kinesis Data Streams. Kinesis retains data in shards (up to 365 days), so multiple consumers independently consume the same stream with their own checkpoints and can rewind to a past point and reprocess. A per-device partition key guarantees ordering within a shard. A (SQS) deletes after consumption, so reprocessing and multiple independent consumption are not possible. B (SNS) does fan-out but cannot retain or replay messages. D (EventBridge) is centered on routing and filtering, and although it has Archive/Replay, Kinesis suits the high-throughput ordered streaming and multi-consumer checkpoint model. Pitfall: "replay + multiple consumers + ordering" is Kinesis.
+Explanation: "Multiple independent consumers + reprocessing past data (replay) + ordering guarantee" is the key differentiator of Kinesis Data Streams. Kinesis retains data in shards (up to 365 days), so multiple consumers independently consume the same stream with their own checkpoints and can rewind to a past point and reprocess. A per-device partition key guarantees ordering within a shard. A (SQS) deletes after consumption, so reprocessing and multiple independent consumption are not possible. D (SNS) does fan-out but cannot retain or replay messages. B (EventBridge) is centered on routing and filtering, and although it has Archive/Replay, Kinesis suits the high-throughput ordered streaming and multi-consumer checkpoint model. Pitfall: "replay + multiple consumers + ordering" is Kinesis.
 
 ---
 
 **Question 5.** A SaaS back-office RDB has traffic only during business hours and nearly 0 at night and on weekends. It wants cost proportional to usage and must scale automatically when traffic surges. What is the most suitable DB?
 
-A) RDS MySQL Multi-AZ (fixed instance)
+A) DynamoDB On-Demand
 
 B) Aurora Serverless v2
 
-C) DynamoDB On-Demand
+C) Redshift
 
-D) Redshift
+D) RDS MySQL Multi-AZ (fixed instance)
 
 **Answer: B**
 
-Explanation: "Load only during business hours + cost proportional to usage + automatic scaling + relational" is exactly where Aurora Serverless v2 is used. It scales in fine-grained ACU (Aurora Capacity Unit) increments, reducing ACUs when load is low to save cost and expanding instantly on surges (the minimum ACU can go down to 0.5, and newer versions can go down to 0 ACU through automatic pause). A (fixed instance) incurs full cost at night and on weekends too. C (DynamoDB) is NoSQL, so it may be unsuitable for relational workloads (joins, complex queries). D (Redshift) is an analytics warehouse and unsuitable for an OLTP back office. Pitfall: "relational + cost proportional to usage + automatic scaling" is Aurora Serverless v2.
+Explanation: "Load only during business hours + cost proportional to usage + automatic scaling + relational" is exactly where Aurora Serverless v2 is used. It scales in fine-grained ACU (Aurora Capacity Unit) increments, reducing ACUs when load is low to save cost and expanding instantly on surges (the minimum ACU can go down to 0.5, and newer versions can go down to 0 ACU through automatic pause). D (fixed instance) incurs full cost at night and on weekends too. A (DynamoDB) is NoSQL, so it may be unsuitable for relational workloads (joins, complex queries). C (Redshift) is an analytics warehouse and unsuitable for an OLTP back office. Pitfall: "relational + cost proportional to usage + automatic scaling" is Aurora Serverless v2.
 
 ---
 
 **Question 6.** A high-concurrency Lambda function connecting to RDS PostgreSQL gets "too many connections" errors. As Lambda concurrent executions grow, DB connections surge. What resolves this with minimal changes?
 
-A) Increase the RDS instance size
+A) Set Lambda concurrency to unlimited
 
-B) Introduce RDS Proxy
+B) Increase the RDS instance size
 
-C) Set Lambda concurrency to unlimited
+C) Introduce RDS Proxy
 
 D) Migrate to Aurora
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Lambda opens a DB connection from an independent execution environment for each concurrent execution, so as concurrency grows, connections surge and exceed RDS's max_connections. **RDS Proxy** maintains and reuses a connection pool between Lambda and the DB so that many Lambda invocations share a small number of DB connections - resolving connection exhaustion with minimal code changes. A (scaling up the instance) raises max_connections but isn't a fundamental fix and only increases cost. C (unlimited concurrency) makes the problem worse. D (migrating to Aurora) is an excessive change and doesn't itself provide connection pooling (Aurora also recommends RDS Proxy). Pitfall: "Lambda + DB connection explosion" is RDS Proxy.
+Explanation: Lambda opens a DB connection from an independent execution environment for each concurrent execution, so as concurrency grows, connections surge and exceed RDS's max_connections. **RDS Proxy** maintains and reuses a connection pool between Lambda and the DB so that many Lambda invocations share a small number of DB connections - resolving connection exhaustion with minimal code changes. B (scaling up the instance) raises max_connections but isn't a fundamental fix and only increases cost. A (unlimited concurrency) makes the problem worse. D (migrating to Aurora) is an excessive change and doesn't itself provide connection pooling (Aurora also recommends RDS Proxy). Pitfall: "Lambda + DB connection explosion" is RDS Proxy.
 
 ---
 
 **Question 7.** A global SQL database must recover in another Region with RPO under 1 second and RTO within 1 minute when the primary Region fails. Normally the secondary Region shares the read load. What is the most suitable design?
 
-A) RDS Multi-AZ
+A) Aurora Global Database
 
-B) Aurora Global Database
+B) RDS Multi-AZ
 
 C) DynamoDB Global Tables
 
 D) Manual promotion of a Cross-Region Read Replica
 
-**Answer: B**
+**Answer: A**
 
-Explanation: "Global SQL + RPO<1s + RTO in minutes + secondary Region read sharing" is exactly where Aurora Global Database is used. Asynchronous replication at the storage layer typically achieves an RPO under 1 second, and the secondary Region shares load as a read-only replica and is promoted within minutes during a disaster. A (Multi-AZ) tolerates only AZ failures within a single Region and is powerless against a Region failure. C is NoSQL, so it doesn't fit the "SQL" requirement. D (manually promoted Read Replica) has large replication lag, and promotion is manual and slow, so it can't meet the RTO (Aurora Global uses dedicated replication infrastructure and is far faster). Pitfall: "global SQL + RPO in seconds + fast promotion" is Aurora Global Database.
+Explanation: "Global SQL + RPO<1s + RTO in minutes + secondary Region read sharing" is exactly where Aurora Global Database is used. Asynchronous replication at the storage layer typically achieves an RPO under 1 second, and the secondary Region shares load as a read-only replica and is promoted within minutes during a disaster. B (Multi-AZ) tolerates only AZ failures within a single Region and is powerless against a Region failure. C is NoSQL, so it doesn't fit the "SQL" requirement. D (manually promoted Read Replica) has large replication lag, and promotion is manual and slow, so it can't meet the RTO (Aurora Global uses dedicated replication infrastructure and is far faster). Pitfall: "global SQL + RPO in seconds + fast promotion" is Aurora Global Database.
 
 ---
 

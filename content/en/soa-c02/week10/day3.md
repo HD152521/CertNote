@@ -133,12 +133,12 @@ Explanation: A Read Replica creates a read-only copy through asynchronous replic
 
 **Question 3.** Even with Multi-AZ enabled, the DB went down along with a full us-east-1 Region outage. What is needed to survive a Region-level failure?
 
-A) Apply Multi-AZ twice
-B) Keep a copy in another Region using a Cross-Region Read Replica or Aurora Global Database, and promote it during an outage
-C) A larger instance type
-D) Manual Snapshot
+A) Manual Snapshot
+B) Apply Multi-AZ twice
+C) Keep a copy in another Region using a Cross-Region Read Replica or Aurora Global Database, and promote it during an outage
+D) A larger instance type
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Multi-AZ survives only AZ failures within the same Region; because replication is synchronous, latency would grow across Regions, so it is kept within one Region. To prepare for a full Region outage, you keep an asynchronously replicated copy in another Region (a Cross-Region Read Replica) or an Aurora Global Database, and promote the Secondary when the Primary Region fails. Aurora Global DB provides the fastest Region-level DR, with RPO of seconds and RTO of minutes.
 
@@ -146,12 +146,12 @@ Explanation: Multi-AZ survives only AZ failures within the same Region; because 
 
 **Question 4.** You need to serve fast reads from Regions close to global users (Asia, US, Europe) and also need Region-level DR. Which tool is most suitable?
 
-A) RDS Multi-AZ
-B) Aurora Global Database: 1 Primary plus up to 10 Secondary Regions, storage-layer replication, RPO of seconds and RTO of minutes
+A) Aurora Global Database: 1 Primary plus up to 10 Secondary Regions, storage-layer replication, RPO of seconds and RTO of minutes
+B) RDS Multi-AZ
 C) Multiple Read Replicas in a single Region
 D) DynamoDB Multi-AZ
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Aurora Global Database replicates changes from the Primary Region to the storage of up to 10 Secondary Regions over dedicated infrastructure, serving reads with tens of milliseconds of latency from the Region closest to each user while also providing Region DR (managed-failover RTO on the order of minutes). Because replication happens at the storage layer, latency and RTO are lower than with instance-level replication (RDS Cross-Region RR). It is the standard answer for global reads plus Region DR.
 

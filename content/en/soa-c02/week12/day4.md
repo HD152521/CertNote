@@ -19,11 +19,11 @@ The 2019 Capital One breach is a representative incident showing the value of th
 
 **Question 1.** How do you collect the EC2 memory utilization metric?
 A) It is included in the default metrics
-B) The CloudWatch Agent must be installed
+B) Config
 C) CloudTrail
-D) Config
+D) The CloudWatch Agent must be installed
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The hypervisor cannot see inside the guest OS, so memory and disk utilization are not in the standard metrics. You must install the CloudWatch Agent on the OS and push `mem_used_percent`. "Memory = Agent" is the reflex answer.
 
@@ -42,12 +42,12 @@ Explanation: A Composite Alarm combines multiple alarms with AND/OR so that it f
 ---
 
 **Question 3.** Which service tracks the history of API calls?
-A) CloudWatch Logs
-B) CloudTrail
-C) VPC Flow Logs
-D) Config
+A) VPC Flow Logs
+B) CloudWatch Logs
+C) Config
+D) CloudTrail
 
-**Answer: B**
+**Answer: D**
 
 Explanation: CloudTrail is the audit service that leaves an event stream of "who called what API and when." Logs = application logs, VPC Flow Logs = network metadata, Config = resource state.
 
@@ -66,10 +66,10 @@ Explanation: A trap question. CloudTrail also records SG change APIs (`Authorize
 ---
 
 **Question 5.** Which query in Logs Insights aggregates a specific error log in 5-minute buckets?
-A) `count(*) by error`
-B) `stats count(*) by @message`
+A) `select count(*)`
+B) `count(*) by error`
 C) `filter @message like /ERROR/ | stats count() as cnt by bin(5m)`
-D) `select count(*)`
+D) `stats count(*) by @message`
 
 **Answer: C**
 
@@ -78,24 +78,24 @@ Explanation: Logs Insights uses a pipe (|) based language, not SQL. You filter f
 ---
 
 **Question 6.** How can a Config Rule automatically fix a non-compliant resource?
-A) Directly attach a Lambda ARN to the Config Rule and invoke it
-B) Remediation Action (SSM Automation Document)
-C) Receive the non-compliance event with an EventBridge rule and run a workflow
-D) Redeploy the resource with a CloudFormation stack update
+A) Redeploy the resource with a CloudFormation stack update
+B) Directly attach a Lambda ARN to the Config Rule and invoke it
+C) Remediation Action (SSM Automation Document)
+D) Receive the non-compliance event with an EventBridge rule and run a workflow
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Config's Remediation invokes an SSM Automation Document to return the resource to its standard state. It is idempotent ("make it be in this state"), so it is safe against duplicate execution. EventBridge could also do it, but Config's built-in mechanism is the Remediation Action.
 
 ---
 
 **Question 7.** How do you set an alarm on a metric where a static threshold is hard to define (strong day-of-week and time-of-day patterns)?
-A) A standard Alarm
+A) Anomaly Detection (ML-trained band)
 B) Composite Alarm
-C) Anomaly Detection (ML-trained band)
-D) Metric Filter
+C) Metric Filter
+D) A standard Alarm
 
-**Answer: C**
+**Answer: A**
 
 Explanation: Anomaly Detection trains on historical data with ML to draw a dynamic "normal band" and alarms when the metric leaves it. For metrics whose normal values change, such as weekday/weekend and day/night, a fixed threshold produces many false positives and false negatives, whereas a band follows the pattern and fits well.
 
@@ -134,6 +134,8 @@ D) Replacing Logs
 **Answer: B**
 
 Explanation: Regular CloudTrail just accumulates in S3 and is cumbersome to search. CloudTrail Lake retains events long term in a managed data lake and lets you query them directly with SQL ("a specific user's DeleteBucket over the past year" in one line). It is for auditing, forensics, and long-term analysis.
+
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
 
 ---
 
@@ -226,12 +228,12 @@ Explanation: Failover routing attaches a health check to the Primary record and 
 ---
 
 **Question 18.** What is the purpose of AWS Backup Vault Lock?
-A) Cost reduction
-B) Preventing backup deletion (WORM, regulatory requirement)
-C) Encryption
-D) Compression
+A) Compression
+B) Encryption
+C) Cost reduction
+D) Preventing backup deletion (WORM, regulatory requirement)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Vault Lock applies a WORM (Write Once Read Many) policy to a backup vault so that backups cannot be deleted or changed during the retention period (defense against ransomware, insiders, and mistakes, and a regulatory requirement). As a side note, retaining S3 objects themselves is S3 Object Lock, while retaining backup resources is Vault Lock, so do not confuse the two.
 
@@ -266,10 +268,10 @@ Explanation: StackSets deploys and manages one template across multiple accounts
 ---
 
 **Question 21.** Which deployment offers zero downtime and instant rollback if there is a problem?
-A) All at once
-B) Rolling
+A) In-place
+B) All at once
 C) Blue/Green
-D) In-place
+D) Rolling
 
 **Answer: C**
 
@@ -333,7 +335,7 @@ D) Beanstalk
 
 **Answer: B**
 
-Explanation: Service Catalog lets administrators build a catalog of approved IaC products, and users self-service deploy only from within it (governance + autonomy). Proton (C) is a platform team's tool for standard container and serverless stacks, so it is a different kind of thing.
+Explanation: Service Catalog lets administrators build a catalog of approved IaC products, and users self-service deploy only from within it (governance + autonomy). Proton (C) is a platform team's tool for standard container and serverless stacks, so it is a different kind of thing (note that Proton support ended on 2026-10-07).
 
 ---
 
@@ -390,12 +392,12 @@ Explanation: Macie scans the contents of S3 objects with ML to find where PII su
 ---
 
 **Question 31.** How do you scan EC2, ECR images, and Lambda for known vulnerabilities (CVEs)?
-A) GuardDuty
-B) Inspector
-C) Macie
-D) Detective
+A) Macie
+B) GuardDuty
+C) Detective
+D) Inspector
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Inspector compares the software packages of EC2, container images, and Lambda against the CVE database to find unpatched vulnerabilities. "Vulnerability scanning = Inspector" is the reflex answer.
 
@@ -403,23 +405,23 @@ Explanation: Inspector compares the software packages of EC2, container images, 
 
 **Question 32.** How do you detect in-progress threats by analyzing VPC Flow Logs, DNS, and CloudTrail?
 A) Macie
-B) GuardDuty
-C) Inspector
+B) Inspector
+C) GuardDuty
 D) Config
 
-**Answer: B**
+**Answer: C**
 
 Explanation: GuardDuty correlates these three log streams to detect in-progress threats such as communication with malicious IPs, abnormal API patterns, and credential theft. It is a service that looks at behavior (logs), so it catches "the attack happening now."
 
 ---
 
 **Question 33.** How do you collect findings from multiple security services in one place and score them against standards (CIS, PCI)?
-A) GuardDuty
-B) Security Hub
-C) Detective
-D) Config
+A) Security Hub
+B) Config
+C) GuardDuty
+D) Detective
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Security Hub aggregates the findings from GuardDuty, Inspector, Macie, and Config and assigns compliance scores against security standards such as CIS, PCI-DSS, and NIST. The key is the "consolidated dashboard," not individual detection.
 
@@ -447,6 +449,8 @@ D) Manually compile and document Config rule compliance status
 
 Explanation: Audit Manager automatically collects evidence per framework (CloudTrail, Config, and so on) and produces audit reports. Artifact (C) is where you get AWS's own compliance documents, so it is different. "Automating reports for my own environment" is Audit Manager.
 
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
+
 ---
 
 ### Domain 5: Networking and Content Delivery (9 questions)
@@ -454,12 +458,12 @@ Explanation: Audit Manager automatically collects evidence per framework (CloudT
 > ⚠️ **Pitfall**: Networking wrong answers cluster around confusing SG/NACL stateful/stateless and around Endpoint types. Packets are inspected in the order IGW → Route → NACL → SG, the NACL is stateless so you must explicitly allow outbound ephemeral ports (1024-65535), and the free Gateway Endpoint is for S3/DDB only.
 
 **Question 36.** What is a characteristic of a Security Group?
-A) Stateless
-B) Stateful (responses automatically allowed)
-C) Subnet-level
-D) Supports Deny rules
+A) Supports Deny rules
+B) Subnet-level
+C) Stateful (responses automatically allowed)
+D) Stateless
 
-**Answer: B**
+**Answer: C**
 
 Explanation: An SG is stateful, so it uses a connection tracking table to automatically allow the responses to outbound connections. That is why you only need to write inbound rules, it supports only allow rules (no deny), and it applies at the instance (ENI) level, not the subnet.
 
@@ -491,23 +495,23 @@ Explanation: Reachability Analyzer statically analyzes the configuration of SGs,
 
 **Question 39.** How do you accelerate UDP game traffic globally?
 A) CloudFront
-B) Global Accelerator
+B) ALB
 C) Route 53
-D) ALB
+D) Global Accelerator
 
-**Answer: B**
+**Answer: D**
 
 Explanation: CloudFront is dedicated to HTTP/S caching, so it cannot handle UDP. Global Accelerator accelerates TCP and UDP over the AWS private backbone and provides static Anycast IPs. "UDP / non-HTTP global acceleration = Global Accelerator."
 
 ---
 
 **Question 40.** What is the current standard for blocking direct S3 access in CloudFront?
-A) OAI (legacy)
-B) OAC (Origin Access Control)
-C) Signed URL only
+A) OAC (Origin Access Control)
+B) Signed URL only
+C) OAI (legacy)
 D) Bucket Policy only
 
-**Answer: B**
+**Answer: A**
 
 Explanation: OAC is the standard that replaced OAI in 2022, is based on SigV4 signing, and supports even KMS-encrypted objects. You keep S3 private and force access through CloudFront only via OAC. OAI is classified as legacy.
 
@@ -526,24 +530,24 @@ Explanation: VPC Peering is 1:1 and not transitive (even with A↔B and B↔C, A
 ---
 
 **Question 42.** How do you route users to the nearest (lowest-latency) Region?
-A) Failover
-B) Latency-based Routing
-C) Weighted
-D) Simple
+A) Simple
+B) Weighted
+C) Failover
+D) Latency-based Routing
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Latency-based Routing sends users to the fastest Region based on measured latency from the user to each Region. Do not confuse it with Geolocation (which country/continent); Latency is based on "lowest measured latency."
 
 ---
 
 **Question 43.** What is a limitation of VPC Flow Logs?
-A) They record only metadata of allowed/rejected traffic, not packet payloads
-B) They fully capture every packet including payloads, so the cost is high
-C) They support only IPv4 and cannot record IPv6 ENI traffic
-D) They have no real-time stream and are aggregated only in 24-hour batches
+A) They fully capture every packet including payloads, so the cost is high
+B) They have no real-time stream and are aggregated only in 24-hour batches
+C) They record only metadata of allowed/rejected traffic, not packet payloads
+D) They support only IPv4 and cannot record IPv6 ENI traffic
 
-**Answer: A**
+**Answer: C**
 
 Explanation: VPC Flow Logs keep only metadata such as the 5-tuple (source and destination IP/port, protocol) and the allow/reject outcome, not the actual packet contents (payload). If you need to see the payload, use Traffic Mirroring. "What communicated" is Flow Logs, and "what was exchanged" is Mirroring.
 
@@ -566,12 +570,12 @@ Explanation: DX is a dedicated line and so is stable, but with a single circuit 
 > ⚠️ **Pitfall**: Cost tools divide in role into analysis (Cost Explorer), alerts + Actions (Budgets), ML anomaly detection (Cost Anomaly Detection), and right-sizing recommendations (Compute Optimizer). The real trap with commitments is the scope of application: Savings Plans apply only to EC2, Fargate, and Lambda and **do not apply to RDS, Redshift, or ElastiCache** (you must use each service's Reserved Instances). That is why the answer to "commitment discount for RDS" is RDS RI, not Compute SP. For commitments, flexibility and discount are inversely proportional, and for Spot it is interruption risk versus a 90% discount.
 
 **Question 45.** Which is the most flexible commitment, applying to all of EC2, Fargate, and Lambda?
-A) Standard RI
-B) Compute Savings Plans
-C) EC2 Instance SP
-D) Convertible RI
+A) Convertible RI
+B) EC2 Instance SP
+C) Standard RI
+D) Compute Savings Plans
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Compute SP is the most flexible because you commit only a dollar amount per hour regardless of family, Region, or service (EC2/Fargate/Lambda). In exchange the discount is moderate (flexibility and discount are inversely proportional). If the workload changes often, Compute SP is suitable.
 
@@ -579,11 +583,11 @@ Explanation: Compute SP is the most flexible because you commit only a dollar am
 
 **Question 46.** How do you shut down gracefully in response to the 2-minute Spot interruption notice?
 A) Cron
-B) EventBridge → Lambda / Lifecycle Hook
-C) CloudWatch Alarm
-D) SQS polling
+B) SQS polling
+C) EventBridge → Lambda / Lifecycle Hook
+D) CloudWatch Alarm
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The 2-minute Spot interruption warning arrives as an EC2 Spot Instance Interruption Warning event, and with EventBridge → Lambda/Lifecycle Hook you drain, checkpoint, and then terminate. Spot assumes stateless or checkpointable workloads.
 

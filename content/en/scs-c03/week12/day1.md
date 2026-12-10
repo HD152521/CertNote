@@ -310,22 +310,22 @@ And all four of these points are not matters of "on/off" but of *combination*. T
 
 **Question 1.** The security team wants to trace "which IAM user downloaded a specific S3 object." With only default CloudTrail turned on, this information was not visible. What are the cause and the fix?
 
-A) VPC Flow Logs must be turned on  
-B) CloudTrail **data events** (S3 object level) must be explicitly enabled — management events do not record object GET/PUT  
-C) Turning on GuardDuty records it automatically  
-D) The CloudWatch Logs agent must be installed  
+A) CloudTrail **data events** (S3 object level) must be explicitly enabled — management events do not record object GET/PUT  
+B) The CloudWatch Logs agent must be installed  
+C) VPC Flow Logs must be turned on  
+D) Turning on GuardDuty records it automatically  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: CloudTrail management events record the control plane (configuration changes and API calls on resources), but not data-plane access such as object-level GetObject/PutObject on S3. To trace access per object, you must explicitly enable data events, which are billed separately. Flow Logs show only IP flows and cannot identify objects, GuardDuty is a detection service rather than the source of an audit trail, and the CloudWatch agent is for what happens inside the OS.
 
 ---
 
 **Question 2.** GuardDuty generated a malicious IP communication finding for an EC2 instance. The security team wants to visually investigate which other resources and accounts this instance is connected to and how far the compromise has spread. What is the most suitable service?
 
-A) Amazon Inspector  
+A) AWS Config  
 B) Amazon Macie  
 C) Amazon Detective  
-D) AWS Config  
+D) Amazon Inspector  
 
 **Answer: C**  
 Explanation: Detective pivots from a GuardDuty finding and uses a behavior graph to visualize the related IPs, API calls, and account relationships, and is specialized for investigating root cause and the scope of a compromise. Inspector scans for vulnerabilities (CVEs), Macie classifies sensitive data in S3, and Config tracks configuration compliance and change history, so none of them fits the goal of investigating scope.
@@ -334,12 +334,12 @@ Explanation: Detective pivots from a GuardDuty finding and uses a behavior graph
 
 **Question 3.** Requirement: "When a Config rule finds a public S3 bucket, immediately block public access and notify the security team without human intervention." What is the most appropriate implementation?
 
-A) Only review the Config rule score daily  
-B) Config rule + automatic remediation (SSM Automation) to immediately apply PublicAccessBlock + notify via EventBridge -> SNS  
-C) Remove all users' S3 permissions with IAM policies  
-D) Register the bucket with GuardDuty  
+A) Config rule + automatic remediation (SSM Automation) to immediately apply PublicAccessBlock + notify via EventBridge -> SNS  
+B) Remove all users' S3 permissions with IAM policies  
+C) Register the bucket with GuardDuty  
+D) Only review the Config rule score daily  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: To remediate immediately without human intervention, the answer is an event-driven pattern: attach SSM Automation automatic remediation to the Config rule (or route the noncompliance event to Lambda with EventBridge) to apply PublicAccessBlock, and notify through SNS. Reviewing a score is not automatic, removing all permissions is excessive, and GuardDuty does not work by registering buckets.
 
 ---
@@ -347,35 +347,35 @@ Explanation: To remediate immediately without human intervention, the answer is 
 **Question 4.** When handling an EC2 instance suspected of compromise, what is the correct first action to isolate it while preserving volatile evidence?
 
 A) Terminate the instance immediately  
-B) Replace the security group with a forensic isolation security group that has no inbound or outbound rules, detach it from Auto Scaling, and take an EBS snapshot  
-C) Change the security group to allow everything to observe the traffic  
-D) Delete only the instance IAM role  
+B) Change the security group to allow everything to observe the traffic  
+C) Delete only the instance IAM role  
+D) Replace the security group with a forensic isolation security group that has no inbound or outbound rules, detach it from Auto Scaling, and take an EBS snapshot  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The standard incident response move is isolation, not termination. Swapping to an isolation security group with no rules prevents further damage while preserving volatile evidence such as memory, detaching from Auto Scaling keeps the group from acting on the instance, and EBS snapshots capture disk evidence. Note that changing security groups does not cut connections that are already tracked, so use a network ACL as well if those must be dropped immediately. Terminating destroys evidence, allowing everything increases the damage, and deleting only the role is not network isolation.
 
 ---
 
 **Question 5.** Which of the following pairings of a detection service and its main purpose is incorrect?
 
-A) GuardDuty — detection of threats (behavioral anomalies) based on CloudTrail/Flow Logs/DNS  
-B) Inspector — assessment of vulnerabilities (CVEs) and network exposure for EC2/ECR/Lambda  
-C) Macie — automatic classification and discovery of PII and sensitive data in S3  
-D) Security Hub — investigating the root cause of GuardDuty findings with a graph  
+A) Security Hub — investigating the root cause of GuardDuty findings with a graph  
+B) GuardDuty — detection of threats (behavioral anomalies) based on CloudTrail/Flow Logs/DNS  
+C) Inspector — assessment of vulnerabilities (CVEs) and network exposure for EC2/ECR/Lambda  
+D) Macie — automatic classification and discovery of PII and sensitive data in S3  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: Investigating root cause with a behavior graph is the role of Detective. Security Hub is an aggregation service that normalizes and gathers findings from multiple sources (ASFF) and scores them against security standards such as CIS, FSBP, and PCI DSS (these posture features are now named Security Hub CSPM). The other pairings (GuardDuty for threat detection, Inspector for vulnerabilities, Macie for data sensitivity in S3) are all correct.
 
 ---
 
 **Question 6.** In a multi-account environment, we want to centrally retain the CloudTrail logs of all accounts in a tamper-proof way. What is the most appropriate combination?
 
-A) Each account retains its own trail locally  
-B) Aggregate into a single central S3 bucket with an Organization trail + log file validation (digest) + SSE-KMS + S3 Object Lock (WORM)/MFA Delete  
-C) Store only in CloudWatch Logs and delete after 30 days  
-D) Upload logs directly to GuardDuty  
+A) Store only in CloudWatch Logs and delete after 30 days  
+B) Upload logs directly to GuardDuty  
+C) Each account retains its own trail locally  
+D) Aggregate into a single central S3 bucket with an Organization trail + log file validation (digest) + SSE-KMS + S3 Object Lock (WORM)/MFA Delete  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An organization trail automatically aggregates the events of all member accounts into a central S3 bucket, the SHA-256 digests of log file validation detect tampering, and SSE-KMS encryption together with S3 Object Lock (WORM)/MFA Delete protects against deletion and modification. Keeping logs locally in each account is weak on centralization and integrity, short retention in CloudWatch is not durable evidence, and GuardDuty only consumes logs internally and is not an upload target.
 
 ---

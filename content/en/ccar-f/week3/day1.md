@@ -45,6 +45,8 @@
 
 - Mixing all three is common. For example, code-based grading filters out format failures first, and only the cases that pass are graded for content by a model.
 
+![Code-based grading filters the format first, only what passes gets model-based grading, and the model grader is spot-checked by humans](/diagrams/en/ccar-f-w3-d1-grader-ladder.svg)
+
 ## Catching Regressions: Same Set, Before and After the Change
 
 - A "regression" means that fixing one part breaks another part that used to work.
@@ -82,24 +84,24 @@
 
 **Question 1.** Which is the best example of turning the criterion "the summary reads naturally" into a measurable form?
 
-A) Show it to more people and decide by majority vote  
-B) Measure numerically the share of the source's key items that appear in the summary  
-C) Ask the model again, "Is it natural?"  
-D) Assume that the shorter the summary, the more natural it is  
+A) Assume that the shorter the summary, the more natural it is  
+B) Ask the model again, "Is it natural?"  
+C) Measure numerically the share of the source's key items that appear in the summary  
+D) Show it to more people and decide by majority vote  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: To turn the feeling of "natural" into a number, you need a measurable metric, such as how many of the source's key items appear in the summary. Majority vote or length alone cannot measure how faithful the content is.
 
 ---
 
 **Question 2.** Which is the best description of the problem that arises when the test set contains only representative cases?
 
-A) Test runs become slower  
-B) You miss that the prompt passes normally but breaks on rarely arriving boundary or exceptional inputs  
-C) Grading costs grow too large  
-D) The model version can no longer be changed  
+A) You miss that the prompt passes normally but breaks on rarely arriving boundary or exceptional inputs  
+B) Grading costs grow too large  
+C) The model version can no longer be changed  
+D) Test runs become slower  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Representative cases alone only confirm quality in ordinary situations. Without mixing in edge cases, you cannot discover at the testing stage that quality collapses on rare inputs.
 
 ---

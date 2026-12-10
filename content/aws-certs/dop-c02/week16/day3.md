@@ -113,15 +113,15 @@ EventBridge Rule (이벤트 패턴 필터)
 
 A) 셋 다 GuardDuty
 
-B) 차단=예방(SCP Deny), 감사=탐지(Config Rule + CloudTrail), 자동 복구=대응(Config Auto-Remediation/SSM)
+B) 셋 다 Security Hub
 
-C) 셋 다 Security Hub
+C) 차단=예방(SCP Deny), 감사=탐지(Config Rule + CloudTrail), 자동 복구=대응(Config Auto-Remediation/SSM)
 
 D) 차단=Lambda, 감사=Lambda, 복구=Lambda
 
-**정답: B**
+**정답: C**
 
-해설: 통제는 예방·탐지·대응 세 범주로 나뉘며 문제의 동사가 단서다 — "차단/prevent"는 예방(SCP Deny가 OU/계정 리전 가드레일), "감사/detect"는 탐지(Config Rule이 비준수 평가, CloudTrail이 행위 기록), "자동 복구/remediate"는 대응(Config Auto-Remediation 또는 SSM Document)이다. 단일 서비스(A·C·D)로 세 범주를 다 푼다는 보기는 심층 방어 원리에 어긋난다.
+해설: 통제는 예방·탐지·대응 세 범주로 나뉘며 문제의 동사가 단서다 — "차단/prevent"는 예방(SCP Deny가 OU/계정 리전 가드레일), "감사/detect"는 탐지(Config Rule이 비준수 평가, CloudTrail이 행위 기록), "자동 복구/remediate"는 대응(Config Auto-Remediation 또는 SSM Document)이다. 단일 서비스(A·B·D)로 세 범주를 다 푼다는 보기는 심층 방어 원리에 어긋난다.
 
 ---
 
@@ -145,47 +145,47 @@ D) CVE=Macie, 행위=Inspector
 
 A) Lambda가 발견 즉시 무조건 모든 조치 실행
 
-B) Config Rule이 비준수 탐지 → SSM Automation Runbook으로 자동 차단하되, 위험 단계에는 `aws:approve` 단계를 넣어 사람 승인 후 진행
+B) GuardDuty가 직접 버킷을 수정
 
-C) GuardDuty가 직접 버킷을 수정
+C) Macie로 차단
 
-D) Macie로 차단
+D) Config Rule이 비준수 탐지 → SSM Automation Runbook으로 자동 차단하되, 위험 단계에는 `aws:approve` 단계를 넣어 사람 승인 후 진행
 
-**정답: B**
+**정답: D**
 
-해설: Config Rule이 공개 버킷을 비준수로 탐지하고 SSM Automation Runbook이 자동 수정을 수행하되, 위험한 조치(삭제·변경)에는 SSM의 `aws:approve` 단계로 사람 승인을 워크플로에 삽입한다 — "자동화 + 위험 조치 사람 게이트"의 표준이다. 무조건 즉시 실행(A)은 폭주 위험, GuardDuty(C)는 수정 액터가 아니라 탐지, Macie(D)는 PII 탐지로 무관하다.
+해설: Config Rule이 공개 버킷을 비준수로 탐지하고 SSM Automation Runbook이 자동 수정을 수행하되, 위험한 조치(삭제·변경)에는 SSM의 `aws:approve` 단계로 사람 승인을 워크플로에 삽입한다 — "자동화 + 위험 조치 사람 게이트"의 표준이다. 무조건 즉시 실행(A)은 폭주 위험, GuardDuty(B)는 수정 액터가 아니라 탐지, Macie(C)는 PII 탐지로 무관하다.
 
 ---
 
 **문제 4.** GuardDuty가 "EC2 인스턴스 자격 증명이 외부로 탈취됐다"는 Finding을 생성했을 때, 사람 개입 없이 즉시 해당 자격을 무효화하는 자동 대응을 구성하려 한다. 가장 적절한 진입점과 흐름은?
 
-A) SNS가 직접 IAM을 수정
+A) GuardDuty Finding → EventBridge Rule(이벤트 패턴 필터) → Lambda(해당 Role 세션 무효화/정책 격리) → SNS/Incident Manager 알림
 
-B) GuardDuty Finding → EventBridge Rule(이벤트 패턴 필터) → Lambda(해당 Role 세션 무효화/정책 격리) → SNS/Incident Manager 알림
+B) SNS가 직접 IAM을 수정
 
 C) Config Aggregator가 자격을 무효화
 
 D) CloudTrail이 자동으로 차단
 
-**정답: B**
+**정답: A**
 
-해설: 자동 대응의 진입점은 EventBridge다 — GuardDuty Finding을 이벤트 패턴으로 필터해 Lambda를 트리거하고, Lambda가 탈취된 Role의 세션을 무효화하거나 격리 정책을 부착한 뒤 알림을 보낸다. 이는 탐지→판단→작동의 폐쇄 루프이며 Capital One류 자격 탈취 사고의 표준 대응이다. SNS(A)·Config Aggregator(C)·CloudTrail(D)은 조치 액터가 아니다.
+해설: 자동 대응의 진입점은 EventBridge다 — GuardDuty Finding을 이벤트 패턴으로 필터해 Lambda를 트리거하고, Lambda가 탈취된 Role의 세션을 무효화하거나 격리 정책을 부착한 뒤 알림을 보낸다. 이는 탐지→판단→작동의 폐쇄 루프이며 Capital One류 자격 탈취 사고의 표준 대응이다. SNS(B)·Config Aggregator(C)·CloudTrail(D)은 조치 액터가 아니다.
 
 ---
 
 **문제 5.** 60개 계정 전체에 GuardDuty와 Security Hub를 활성화하고, 앞으로 Organizations에 새로 들어오는 계정도 자동 포함되며, 모든 Finding을 단일 Audit 계정에 집계하려 한다. 가장 적절한 구성은?
 
-A) 각 계정 관리자가 콘솔에서 수동 활성화
+A) Lambda가 매일 신규 계정을 스캔해 활성화
 
 B) Audit 계정을 Delegated Administrator로 지정하고 Org Auto-Enable을 켜 신규 계정을 자동 포함, Security Hub Region Aggregator로 멀티 리전 Finding을 집계
 
 C) StackSets로 매번 각 계정에 켠다
 
-D) Lambda가 매일 신규 계정을 스캔해 활성화
+D) 각 계정 관리자가 콘솔에서 수동 활성화
 
 **정답: B**
 
-해설: AWS 보안 서비스의 멀티 계정 표준은 Audit 계정을 Delegated Administrator로 위임하고 Org Auto-Enable로 신규 계정을 자동 포함하는 것이다 — management 계정은 보안 운영을 직접 하지 않고 위임해 관심사를 분리한다. Finding 멀티 리전 집계는 Security Hub Region Aggregator다. 수동(A)·StackSets 반복(C)·Lambda 스캔(D)은 누락·운영 부담의 안티패턴이며 네이티브 Org 통합이 우월하다.
+해설: AWS 보안 서비스의 멀티 계정 표준은 Audit 계정을 Delegated Administrator로 위임하고 Org Auto-Enable로 신규 계정을 자동 포함하는 것이다 — management 계정은 보안 운영을 직접 하지 않고 위임해 관심사를 분리한다. Finding 멀티 리전 집계는 Security Hub Region Aggregator다. 수동(D)·StackSets 반복(C)·Lambda 스캔(A)은 누락·운영 부담의 안티패턴이며 네이티브 Org 통합이 우월하다.
 
 ---
 
@@ -193,31 +193,31 @@ D) Lambda가 매일 신규 계정을 스캔해 활성화
 
 A) Athena로 매번 직접 쿼리
 
-B) AWS Audit Manager의 SOC 2 프레임워크를 사용해 CloudTrail·Config·Security Hub 출력을 증거로 자동 수집하고 Assessment Report를 생성
+B) Macie로 증거 수집
 
-C) Macie로 증거 수집
+C) Config Aggregator로 보고서 생성
 
-D) Config Aggregator로 보고서 생성
+D) AWS Audit Manager의 SOC 2 프레임워크를 사용해 CloudTrail·Config·Security Hub 출력을 증거로 자동 수집하고 Assessment Report를 생성
 
-**정답: B**
+**정답: D**
 
-해설: Audit Manager는 사전 정의된 프레임워크(SOC 2·PCI DSS·HIPAA 등)에 따라 CloudTrail·Config·Security Hub의 출력을 증거로 자동 수집·정리하고 감사자 제출용 Assessment Report를 만든다 — 단, 그 소스 서비스들이 활성화돼 있어야 한다(이미 충족). Config는 실시간 준수 평가이지 감사 증거 축적·보고가 아니다(D). Athena 수동 쿼리(A)·Macie(C)는 컴플라이언스 증거 자동화가 아니다.
+해설: Audit Manager는 사전 정의된 프레임워크(SOC 2·PCI DSS·HIPAA 등)에 따라 CloudTrail·Config·Security Hub의 출력을 증거로 자동 수집·정리하고 감사자 제출용 Assessment Report를 만든다 — 단, 그 소스 서비스들이 활성화돼 있어야 한다(이미 충족). Config는 실시간 준수 평가이지 감사 증거 축적·보고가 아니다(C). Athena 수동 쿼리(A)·Macie(B)는 컴플라이언스 증거 자동화가 아니다.
 
 ---
 
 **문제 7.** 침해 발생 시 공격자가 흔적을 지우지 못하도록 CloudTrail 로그의 무결성을 보장하려 한다. 가장 적절한 설계는?
 
-A) 각 계정의 기본 CloudTrail에 로그를 그대로 둔다
+A) CloudWatch Logs에만 보관
 
-B) 별도 Log Archive 계정에 Organization Trail로 로그를 집중하고, S3 Object Lock(WORM)을 걸어 불변으로 만들며 해당 계정 접근을 극도로 제한
+B) 로그를 매일 Lambda로 삭제·아카이브
 
-C) CloudWatch Logs에만 보관
+C) 각 계정의 기본 CloudTrail에 로그를 그대로 둔다
 
-D) 로그를 매일 Lambda로 삭제·아카이브
+D) 별도 Log Archive 계정에 Organization Trail로 로그를 집중하고, S3 Object Lock(WORM)을 걸어 불변으로 만들며 해당 계정 접근을 극도로 제한
 
-**정답: B**
+**정답: D**
 
-해설: 무결성·부인 방지를 위해 로그를 보안 운영(Audit)과 분리된 Log Archive 계정에 Organization Trail로 집중하고, S3 Object Lock(WORM)으로 불변화해 공격자(또는 운영자)도 지울 수 없게 한다 — 운영 권한과 증거 보관 권한을 분리하는 표준이다. 각 계정 기본 Trail(A)은 침해 계정에서 삭제 가능, CloudWatch Logs만(C)은 장기 불변 보관에 부적합, Lambda 삭제(D)는 증거를 없애는 안티패턴이다.
+해설: 무결성·부인 방지를 위해 로그를 보안 운영(Audit)과 분리된 Log Archive 계정에 Organization Trail로 집중하고, S3 Object Lock(WORM)으로 불변화해 공격자(또는 운영자)도 지울 수 없게 한다 — 운영 권한과 증거 보관 권한을 분리하는 표준이다. 각 계정 기본 Trail(C)은 침해 계정에서 삭제 가능, CloudWatch Logs만(A)은 장기 불변 보관에 부적합, Lambda 삭제(B)는 증거를 없애는 안티패턴이다.
 
 ---
 

@@ -214,37 +214,37 @@ Next we'll see Custom Resource and Module/Hook expanding CloudFormation's expres
 **Question 1.** What is the most appropriate configuration so that a security baseline is automatically applied when a new member account is added to an OU, without operators having to touch it each time?
 
 A) Self-managed StackSets + manual create-stack-instances
-B) Service-managed StackSets + AutoDeployment Enabled + Organizations Trusted Access
-C) Invoke Lambda from EventBridge
-D) Pre-create an IAM role in each account and then invoke it stage by stage
+B) Pre-create an IAM role in each account and then invoke it stage by stage
+C) Service-managed StackSets + AutoDeployment Enabled + Organizations Trusted Access
+D) Invoke Lambda from EventBridge
 
-**Answer: B**
+**Answer: C**
 
-Explanation: With service-managed, StackSets automatically creates the roles it needs (a service-linked role and the `stacksets-exec-*` execution role) in member accounts through Org trusted access. When AutoDeployment Enabled is on, all stack instances are created automatically the moment a new account joins the OU. Self-managed (A, D) requires IAM roles in advance, which is a chicken-and-egg problem. Invoking Lambda directly (C) means you must implement idempotency, failure handling, and concurrency policy yourself, which is inefficient.
+Explanation: With service-managed, StackSets automatically creates the roles it needs (a service-linked role and the `stacksets-exec-*` execution role) in member accounts through Org trusted access. When AutoDeployment Enabled is on, all stack instances are created automatically the moment a new account joins the OU. Self-managed (A, B) requires IAM roles in advance, which is a chicken-and-egg problem. Invoking Lambda directly (D) means you must implement idempotency, failure handling, and concurrency policy yourself, which is inefficient.
 
 ---
 
 **Question 2.** You are deploying a security guardrail update to 200 accounts with a StackSet and need "stop everything immediately if a failure occurs in the first 5 accounts, and after that tolerate failures up to 1%." What is the most appropriate way to operate?
 
-A) FailureToleranceCount=0, deploy to everything at once
-B) FailureTolerancePercentage=1, deploy to everything at once
+A) FailureTolerancePercentage=1, deploy to everything at once
+B) One account at a time from the console without any automation script
 C) Stage 1: canary with FailureToleranceCount=0 on 5 accounts → after validation, stage 2: FailureTolerancePercentage=1 on the remaining 195 accounts
-D) One account at a time from the console without any automation script
+D) FailureToleranceCount=0, deploy to everything at once
 
 **Answer: C**
 
-Explanation: StackSets has no built-in canary stage, so the operator composes the stages by calling create-stack-instances twice. Select only the stage 1 canary accounts with INTERSECTION or by specifying Accounts, and after validation apply to the remaining accounts with DIFFERENCE. A stops everything at the first failure, B has no canary stage, and D is unrealistic. It is frequently tested on the exam with the keyword "phased deployment."
+Explanation: StackSets has no built-in canary stage, so the operator composes the stages by calling create-stack-instances twice. Select only the stage 1 canary accounts with INTERSECTION or by specifying Accounts, and after validation apply to the remaining accounts with DIFFERENCE. D stops everything at the first failure, A has no canary stage, and B is unrealistic. It is frequently tested on the exam with the keyword "phased deployment."
 
 ---
 
 **Question 3.** What is the most accurate characteristic of the IAM role that AWS automatically creates in member accounts for service-managed StackSets?
 
-A) Users can freely delete it
-B) It is created through the service-linked role mechanism, so arbitrary deletion is blocked by a dependency check, and the trust origin is the Organizations trust relationship
-C) The IAM administrator of each account must write the trust policy directly
-D) It is based on cross-account access keys
+A) It is created through the service-linked role mechanism, so arbitrary deletion is blocked by a dependency check, and the trust origin is the Organizations trust relationship
+B) It is based on cross-account access keys
+C) Users can freely delete it
+D) The IAM administrator of each account must write the trust policy directly
 
-**Answer: B**
+**Answer: A**
 
 Explanation: A service-linked role (SLR) is an AWS managed role that can be deleted only when it passes the service dependency check, and permission modification is also restricted. The trust relationship starts from `organizations.amazonaws.com`, so impersonation from outside the organization is impossible — the key to security isolation. Unlike self-managed, operators do not touch the trust directly, so the operational burden is small when the company account structure changes.
 
@@ -252,12 +252,12 @@ Explanation: A service-linked role (SLR) is an AWS managed role that can be dele
 
 **Question 4.** What is the key reason to register a delegated administrator?
 
-A) Cost savings
-B) Minimize everyday use of the management account to shrink the blast radius in a compromise — the top recommendation of the AWS Well-Architected Security Pillar
+A) Enables automatic IAM rotation
+B) Cost savings
 C) Region expansion becomes possible
-D) Enables automatic IAM rotation
+D) Minimize everyday use of the management account to shrink the blast radius in a compromise — the top recommendation of the AWS Well-Architected Security Pillar
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The management account is a single point of risk with absolute authority over all member accounts. The standard is to minimize human logins and delegate everyday operations to the tooling/security accounts. The same pattern applies to GuardDuty, Config, Security Hub, and Access Analyzer. Control Tower enforces this pattern by automatically setting the Audit/Log Archive accounts as delegated administrators. It prevents cases like the 2019 root credential loss incident.
 
@@ -265,38 +265,38 @@ Explanation: The management account is a single point of risk with absolute auth
 
 **Question 5.** One stack instance of a StackSet contains stateful resources (RDS, S3 with data). How do you protect the data when that account leaves the OU because a subsidiary is sold?
 
-A) Only set AutoDeployment Enabled
-B) RetainStacksOnAccountRemoval=true + DeletionPolicy=Retain on each resource (both policies)
-C) Delete and recreate the StackSet
-D) Exclude the account with AccountFilterType=DIFFERENCE
+A) RetainStacksOnAccountRemoval=true + DeletionPolicy=Retain on each resource (both policies)
+B) Delete and recreate the StackSet
+C) Exclude the account with AccountFilterType=DIFFERENCE
+D) Only set AutoDeployment Enabled
 
-**Answer: B**
+**Answer: A**
 
-Explanation: With RetainStacksOnAccountRemoval=false (the default), the stack is deleted automatically when the account leaves the OU, and the RDS/S3 inside disappear with it. Setting it to true keeps the stack itself, and additionally DeletionPolicy=Retain on the resources preserves the data regardless of how the stack is deleted. A lesson from the 2021 fintech CloudTrail loss case. A is unrelated, C risks data loss, and D excludes the account from future deployments but does not protect data.
+Explanation: With RetainStacksOnAccountRemoval=false (the default), the stack is deleted automatically when the account leaves the OU, and the RDS/S3 inside disappear with it. Setting it to true keeps the stack itself, and additionally DeletionPolicy=Retain on the resources preserves the data regardless of how the stack is deleted. A lesson from the 2021 fintech CloudTrail loss case. D is unrelated, B risks data loss, and C excludes the account from future deployments but does not protect data.
 
 ---
 
 **Question 6.** What is the most appropriate use case for AccountFilterType=DIFFERENCE?
 
 A) Including additional accounts outside the OU
-B) Temporarily excluding two accounts in the middle of a migration within the OU from the deployment targets
-C) All accounts in the OU
-D) Only specific Regions
+B) Only specific Regions
+C) Temporarily excluding two accounts in the middle of a migration within the OU from the deployment targets
+D) All accounts in the OU
 
-**Answer: B**
+**Answer: C**
 
-Explanation: DIFFERENCE = OU - Accounts. It is useful when you target the entire OU but temporarily exclude some. Use it for migrations, outages, and exceptional situations. UNION (A) includes additional accounts outside the OU on top of the OU, NONE (C) is the entire OU, and the Region filter (D) is a separate --regions option. The exam asks about the meaning of the four set operations themselves.
+Explanation: DIFFERENCE = OU - Accounts. It is useful when you target the entire OU but temporarily exclude some. Use it for migrations, outages, and exceptional situations. UNION (A) includes additional accounts outside the OU on top of the OU, NONE (D) is the entire OU, and the Region filter (B) is a separate --regions option. The exam asks about the meaning of the four set operations themselves.
 
 ---
 
 **Question 7.** In a 500-account environment, what is the most appropriate combination to evaluate in real time whether GuardDuty is enabled and even restore it automatically?
 
 A) StackSets drift detection only
-B) Deploy GuardDuty with StackSets + evaluate the Config rule `guardduty-enabled-centralized` as a conformance pack + automatically restore with an SSM Automation document as a Config remediation
-C) Check directly with a single Lambda
-D) Check manually every day in the console
+B) Check manually every day in the console
+C) Deploy GuardDuty with StackSets + evaluate the Config rule `guardduty-enabled-centralized` as a conformance pack + automatically restore with an SSM Automation document as a Config remediation
+D) Check directly with a single Lambda
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The three tools have separate roles — StackSets for resource deployment (prevention), Config rules for evaluation (detection), and SSM Automation for automatic restoration (remediation). StackSets drift detection is aperiodic/manually triggered and does not remediate automatically → it is not a standalone real-time solution. A conformance pack is a bundle that deploys Config rules consistently across the whole organization, so it is the standard for multi-account evaluation. The standard three-tier setup extends to aggregating in Security Hub for visibility.
 

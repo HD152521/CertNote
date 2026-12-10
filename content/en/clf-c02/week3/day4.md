@@ -225,12 +225,12 @@ In the next post, we'll review and wrap up all of Week 3 — databases, integrat
 
 **Question 1.** You want to automatically create identical infrastructure environments (dev, test, prod) in a repeatable, version-controlled way. Which service is most appropriate?
 
-A) AWS Elastic Beanstalk  
-B) AWS CloudFormation  
-C) AWS Lambda  
+A) AWS CloudFormation  
+B) AWS Lambda  
+C) AWS Elastic Beanstalk  
 D) Amazon ECS  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: CloudFormation is an IaC service that defines infrastructure as JSON/YAML templates (code) for repeatable reproduction and version control. Elastic Beanstalk focuses on simplifying app deployment, Lambda is serverless code execution, and ECS is container orchestration, so none are meant for defining infrastructure as a whole.
 
 ---
@@ -239,10 +239,10 @@ Explanation: CloudFormation is an IaC service that defines infrastructure as JSO
 
 A) AWS CloudFormation  
 B) AWS Config  
-C) AWS Elastic Beanstalk  
-D) Amazon EKS  
+C) Amazon EKS  
+D) AWS Elastic Beanstalk  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Elastic Beanstalk automatically configures and deploys the standard infrastructure needed to run the code once uploaded, letting the developer focus on the code. CloudFormation requires defining every resource directly, Config evaluates configuration, and EKS manages Kubernetes, so their purposes differ.
 
 ---
@@ -250,23 +250,23 @@ Explanation: Elastic Beanstalk automatically configures and deploys the standard
 **Question 3.** You want to run containers but not patch or scale the underlying EC2 servers (nodes) directly — a serverless approach. Which is most appropriate?
 
 A) Amazon EC2  
-B) AWS Fargate  
-C) Amazon RDS  
+B) Amazon RDS  
+C) AWS Fargate  
 D) AWS CloudTrail  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Fargate is serverless compute that runs only containers on ECS/EKS without node (EC2) management. EC2 requires managing servers directly, RDS is a database, and CloudTrail is audit logs, so they have nothing to do with running containers.
 
 ---
 
 **Question 4.** You want code to run only when an event (e.g., a file upload) occurs, to be charged only for the time it runs, and to not manage servers at all. Which service is most appropriate?
 
-A) AWS Lambda  
-B) Amazon EC2  
-C) Amazon EKS  
-D) AWS Elastic Beanstalk  
+A) AWS Elastic Beanstalk  
+B) AWS Lambda  
+C) Amazon EC2  
+D) Amazon EKS  
 
-**Answer: A**  
+**Answer: B**  
 Explanation: Lambda is serverless compute that runs only in response to events and charges only for the time used. EC2, EKS, and Beanstalk each require maintaining and managing servers or environments to varying degrees, so they don't meet the "no servers at all" condition.
 
 ---
@@ -274,11 +274,11 @@ Explanation: Lambda is serverless compute that runs only in response to events a
 **Question 5.** A team already using standard open-source Kubernetes wants to run managed Kubernetes on AWS. Which service is most appropriate?
 
 A) Amazon ECS  
-B) Amazon EKS  
-C) AWS Lambda  
-D) AWS CloudFormation  
+B) AWS CloudFormation  
+C) Amazon EKS  
+D) AWS Lambda  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: EKS provides standard Kubernetes in managed form, so it fits well with existing Kubernetes workloads. ECS is AWS's proprietary container orchestration, Lambda is serverless functions, and CloudFormation is IaC, so none are Kubernetes management services.
 
 ---

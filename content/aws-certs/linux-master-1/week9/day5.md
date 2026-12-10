@@ -143,46 +143,46 @@ nginx -s reload                         # 무중단 재적용
 
 **문제 1.** DNS 서버 BIND의 데몬 이름과 사용 포트로 올바른 것은?
 
-A) bind, 80번
-B) named, 53번
-C) dhcpd, 67번
+A) named, 53번
+B) dhcpd, 67번
+C) bind, 80번
 D) httpd, 443번
 
-**정답: B**
+**정답: A**
 해설: BIND의 데몬 이름은 named, DNS 포트는 53번(UDP/TCP)이다. 패키지명은 bind지만 실행 데몬은 named다. 67은 DHCP, 80/443은 웹이다.
 
 ---
 
 **문제 2.** SOA 레코드의 다섯 타이머 필드 순서로 올바른 것은?
 
-A) Refresh → Serial → Retry → Minimum → Expire
-B) Serial → Refresh → Retry → Expire → Minimum
+A) Expire → Serial → Refresh → Retry → Minimum
+B) Refresh → Serial → Retry → Minimum → Expire
 C) Serial → Retry → Refresh → Minimum → Expire
-D) Expire → Serial → Refresh → Retry → Minimum
+D) Serial → Refresh → Retry → Expire → Minimum
 
-**정답: B**
+**정답: D**
 해설: SOA 필드 순서는 Serial(일련번호) → Refresh(확인 주기) → Retry(재시도) → Expire(폐기 한계) → Minimum(음수 캐시 TTL)이다. Serial이 가장 앞이며, 수정 시 이 값을 올려야 보조 서버가 갱신한다.
 
 ---
 
 **문제 3.** DHCP의 IP 할당 4단계를 순서대로 나열한 것은?
 
-A) Offer → Discover → Ack → Request
-B) Discover → Offer → Request → Ack
-C) Request → Offer → Discover → Ack
-D) Discover → Request → Offer → Ack
+A) Discover → Request → Offer → Ack
+B) Offer → Discover → Ack → Request
+C) Discover → Offer → Request → Ack
+D) Request → Offer → Discover → Ack
 
-**정답: B**
+**정답: C**
 해설: DORA 순서 — Discover(탐색) → Offer(제안) → Request(수락) → Ack(확정)다. 첫 DISCOVER는 IP가 없어 브로드캐스트로 전송된다.
 
 ---
 
 **문제 4.** NTP의 stratum에 대한 설명으로 옳은 것은?
 
-A) stratum 0은 미동기 상태다
-B) stratum 숫자가 클수록 기준 시계에 가깝다
+A) stratum 숫자가 클수록 기준 시계에 가깝다
+B) stratum은 chrony에서만 쓰는 개념이다
 C) stratum 1은 기준 시계에 직접 연결된 1차 서버다
-D) stratum은 chrony에서만 쓰는 개념이다
+D) stratum 0은 미동기 상태다
 
 **정답: C**
 해설: stratum 0은 기준 시계 자체(GPS·원자시계), stratum 1은 거기 직접 연결된 1차 서버다. 숫자가 작을수록 정확하며, 16이 미동기를 뜻한다. stratum은 NTP 표준 개념이다.
@@ -191,72 +191,72 @@ D) stratum은 chrony에서만 쓰는 개념이다
 
 **문제 5.** dhcpd.conf에서 특정 MAC 주소를 가진 장비에 항상 같은 IP를 할당할 때 사용하는 지시어 조합은?
 
-A) `range` + `option routers`
-B) `hardware ethernet` + `fixed-address`
+A) `hardware ethernet` + `fixed-address`
+B) `subnet` + `netmask`
 C) `default-lease-time` + `max-lease-time`
-D) `subnet` + `netmask`
+D) `range` + `option routers`
 
-**정답: B**
+**정답: A**
 해설: `host` 블록 안에서 `hardware ethernet`으로 MAC을 식별하고 `fixed-address`로 고정 IP를 지정한다. `range`는 동적 풀, lease-time은 임대 기간, subnet/netmask는 네트워크 정의다.
 
 ---
 
 **문제 6.** Apache의 DocumentRoot에 해당하는 Nginx 지시어는?
 
-A) `listen`
-B) `server_name`
-C) `root`
-D) `proxy_pass`
+A) `proxy_pass`
+B) `listen`
+C) `server_name`
+D) `root`
 
-**정답: C**
+**정답: D**
 해설: Nginx의 `root`가 문서 루트로 Apache의 DocumentRoot에 대응한다. `listen`=Listen(포트), `server_name`=ServerName(도메인), `proxy_pass`는 리버스 프록시 전달 지시어다.
 
 ---
 
 **문제 7.** 하나의 IP 주소로 여러 도메인을 서비스하는 가상 호스트 방식과, Apache가 사이트를 구분하는 기준이 옳게 짝지어진 것은?
 
-A) IP 기반 — Host 헤더
-B) 이름 기반 — HTTP Host 헤더
-C) 이름 기반 — 클라이언트 MAC
+A) 이름 기반 — 클라이언트 MAC
+B) IP 기반 — Host 헤더
+C) 이름 기반 — HTTP Host 헤더
 D) IP 기반 — 포트 번호
 
-**정답: B**
+**정답: C**
 해설: 이름 기반 가상 호스트는 IP 하나로 여러 도메인을 서비스하며, HTTP 요청의 Host 헤더로 사이트를 구분한다. HTTP/1.1의 Host 헤더 의무화로 가능해졌다. IP 기반은 IP로 구분하며 사이트마다 IP가 필요하다.
 
 ---
 
 **문제 8.** Nginx에서 요청을 뒤편 백엔드 서버로 전달하고, 여러 백엔드에 부하를 분산하는 데 쓰는 지시어 조합은?
 
-A) `root` + `index`
-B) `upstream` + `proxy_pass`
-C) `server_name` + `listen`
-D) `gzip` + `sendfile`
+A) `gzip` + `sendfile`
+B) `root` + `index`
+C) `upstream` + `proxy_pass`
+D) `server_name` + `listen`
 
-**정답: B**
+**정답: C**
 해설: `upstream`으로 백엔드 서버 그룹을 정의하고 `proxy_pass http://그룹명;`으로 요청을 전달한다. 이것이 리버스 프록시·부하 분산의 핵심 구성이다. root/index는 정적 서빙, gzip/sendfile은 성능 튜닝이다.
 
 ---
 
 **문제 9.** 다음 중 각 서비스의 설정 문법 검사 명령이 잘못 짝지어진 것은?
 
-A) DNS — `named-checkconf`
-B) Apache — `httpd -t`
-C) Nginx — `nginx -t`
-D) DHCP — `chronyc sources`
+A) Nginx — `nginx -t`
+B) DNS — `named-checkconf`
+C) DHCP — `chronyc sources`
+D) Apache — `httpd -t`
 
-**정답: D**
+**정답: C**
 해설: `chronyc sources`는 NTP(chrony)의 시간 소스 상태 확인 명령이지 DHCP 검사가 아니다. DHCP는 `dhcpd -t`나 `systemctl status dhcpd`로 점검한다. 나머지는 올바르게 짝지어졌다.
 
 ---
 
 **문제 10.** 클라이언트가 DHCP 서버를 찾지 못해 169.254.x.x 대역의 IP를 가졌다. 이 상태에 대한 올바른 설명은?
 
-A) 정상적으로 DHCP에서 사설 IP를 받은 것이다
-B) APIPA(링크 로컬) 주소로, DHCP 서버를 찾지 못했다는 신호다
-C) 루프백 주소로, 네트워크가 정상이다
-D) 공인 IP를 받은 것이다
+A) 루프백 주소로, 네트워크가 정상이다
+B) 정상적으로 DHCP에서 사설 IP를 받은 것이다
+C) 공인 IP를 받은 것이다
+D) APIPA(링크 로컬) 주소로, DHCP 서버를 찾지 못했다는 신호다
 
-**정답: B**
+**정답: D**
 해설: 169.254.0.0/16은 APIPA(자동 사설 IP 할당, 링크 로컬) 대역으로, DHCP 응답을 받지 못했을 때 자동 할당된다. 즉 "DHCP 서버를 못 찾음"의 신호다. 127은 루프백, 사설 대역은 10/172.16-31/192.168이다.
 
 ---
@@ -276,11 +276,11 @@ D) Apache는 전통적으로 연결당 프로세스/스레드를 사용한다
 **문제 12.** 사용자가 웹 페이지를 요청할 때 이번 주 서비스들의 협력 순서로 가장 적절한 것은?
 
 A) DNS로 IP를 받은 뒤 DHCP로 이름을 푼다
-B) DHCP로 IP 획득 → DNS로 도메인을 IP로 변환 → 웹 서버가 응답
+B) NTP로 시간을 맞춘 뒤에만 DNS가 동작한다
 C) 웹 서버 응답 → DNS 조회 → DHCP 임대
-D) NTP로 시간을 맞춘 뒤에만 DNS가 동작한다
+D) DHCP로 IP 획득 → DNS로 도메인을 IP로 변환 → 웹 서버가 응답
 
-**정답: B**
+**정답: D**
 해설: PC는 먼저 DHCP로 IP·DNS 서버 정보를 임대받고(주소 확보), DNS로 도메인을 IP로 변환한 뒤(이름 해석), 그 IP의 웹 서버(Nginx/Apache)에 접속해 응답을 받는다. NTP는 서버 간 시계 일관성을 위한 보조 인프라로 DNS 동작의 전제 조건은 아니다.
 
 ---

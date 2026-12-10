@@ -139,17 +139,17 @@ In the next article, we do a scenario-centered comprehensive review of everythin
 
 **Question 1.** You need to run 5 Lambda functions in order, compensate (roll back) earlier work if an intermediate step fails, and track the whole flow visually. What is the most appropriate approach?
 
-A) A chain in which each Lambda invokes the next Lambda directly
+A) Connect the steps with SQS
 
-B) Orchestrate with Step Functions (Retry/Catch + compensation steps)
+B) A chain in which each Lambda invokes the next Lambda directly
 
-C) Connect the steps with SQS
+C) A chain of EventBridge rules
 
-D) A chain of EventBridge rules
+D) Orchestrate with Step Functions (Retry/Catch + compensation steps)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: If you need "multiple steps + compensation (rollback) + visibility," **orchestration** (Step Functions) is the answer. The flow is stated in one place in the state language, so it is visualized and traced; Catch catches failures and branches to a compensation step (the Saga pattern); and Retry retries automatically. A) A direct chain (choreography) scatters the flow across the code, making rollback and tracing difficult. C and D are unsuited to managing ordering, branching, and compensation explicitly, and have poor visibility.
+Explanation: If you need "multiple steps + compensation (rollback) + visibility," **orchestration** (Step Functions) is the answer. The flow is stated in one place in the state language, so it is visualized and traced; Catch catches failures and branches to a compensation step (the Saga pattern); and Retry retries automatically. B) A direct chain (choreography) scatters the flow across the code, making rollback and tracing difficult. A and C are unsuited to managing ordering, branching, and compensation explicitly, and have poor visibility.
 
 ---
 
@@ -203,17 +203,17 @@ Explanation: **Distributed Map** (2022) processes S3 objects or a huge JSON arra
 
 **Question 5.** A mobile app needs to efficiently fetch user info (DynamoDB), order history (via Lambda), and recommendations (OpenSearch) for one screen in a single request, and must receive order status changes in real time. What is the appropriate service?
 
-A) API Gateway REST API
+A) AWS AppSync (GraphQL, multiple resolvers + real-time subscriptions)
 
-B) AWS AppSync (GraphQL, multiple resolvers + real-time subscriptions)
+B) API Gateway REST API
 
 C) Three separate REST endpoints
 
 D) Kinesis
 
-**Answer: B**
+**Answer: A**
 
-Explanation: **AppSync** maps different data sources per field (DynamoDB, Lambda, OpenSearch) to resolvers in a single GraphQL query and gathers them at once (solving under-fetching and multiple round trips), and provides built-in WebSocket real-time subscriptions with `@aws_subscribe`. A and C) REST has a fixed response per endpoint, so multiple round trips are needed and real-time subscriptions are not provided by default. D) Kinesis is for streaming data and is not a client data API.
+Explanation: **AppSync** maps different data sources per field (DynamoDB, Lambda, OpenSearch) to resolvers in a single GraphQL query and gathers them at once (solving under-fetching and multiple round trips), and provides built-in WebSocket real-time subscriptions with `@aws_subscribe`. B and C) REST has a fixed response per endpoint, so multiple round trips are needed and real-time subscriptions are not provided by default. D) Kinesis is for streaming data and is not a client data API.
 
 ---
 
@@ -235,14 +235,14 @@ Explanation: **Standard** runs up to 1 year, is exactly-once, and is billed per 
 
 **Question 7.** What is the core reason GraphQL is more efficient than REST in a mobile environment?
 
-A) GraphQL is always faster
+A) GraphQL doesn't need caching
 
-B) The client declares the shape of the data it needs in a single query, reducing both over-fetching and under-fetching (multiple round trips)
+B) REST doesn't work on mobile
 
-C) GraphQL doesn't need caching
+C) The client declares the shape of the data it needs in a single query, reducing both over-fetching and under-fetching (multiple round trips)
 
-D) REST doesn't work on mobile
+D) GraphQL is always faster
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Because REST gives a fixed response per endpoint, you get **over-fetching**, receiving fields you don't need, and **under-fetching (N+1 round trips)**, needing multiple calls for one screen. On mobile, round trips and data costs are expensive, so this was the problem, and GraphQL reduces both by letting the client declare the shape of the data it needs in a single query. A) It is not always faster and can cause server-side N+1. C) Caching is still useful (AppSync provides it too). D) REST also works fine on mobile.
+Explanation: Because REST gives a fixed response per endpoint, you get **over-fetching**, receiving fields you don't need, and **under-fetching (N+1 round trips)**, needing multiple calls for one screen. On mobile, round trips and data costs are expensive, so this was the problem, and GraphQL reduces both by letting the client declare the shape of the data it needs in a single query. D) It is not always faster and can cause server-side N+1. A) Caching is still useful (AppSync provides it too). B) REST also works fine on mobile.

@@ -187,12 +187,12 @@ CodeDeploy의 "런타임 불가지론"이 강점이자 약점이다. Beanstalk�
 
 **문제 1.** AppSpec.yml의 hook 순서 중 새 버전 파일이 destination 디렉터리에 복사된 직후, 권한 설정·심볼릭 링크 생성·환경별 config 파일 치환을 수행할 단계는?
 
-A) BeforeInstall
-B) AfterInstall
-C) ApplicationStart
-D) ValidateService
+A) ValidateService
+B) ApplicationStart
+C) BeforeInstall
+D) AfterInstall
 
-**정답: B**
+**정답: D**
 해설: 13단계 순서 ApplicationStop → DownloadBundle(자동) → BeforeInstall → Install(자동) → AfterInstall → ApplicationStart → ValidateService. 파일이 복사된 직후가 정확히 AfterInstall이다. BeforeInstall은 "파일 복사 전"에 백업하거나 시스템 패키지 설치를 하는 단계. 두 hook이 분리된 이유는 "파일이 없는 상태에서 해야 할 일"과 "파일이 있어야 가능한 일"이 본질적으로 다르기 때문 — 권한 설정은 파일이 있어야 가능하므로 AfterInstall이다.
 
 ---
@@ -201,8 +201,8 @@ D) ValidateService
 
 A) CodeDeployDefault.LambdaCanary10Percent5Minutes
 B) CodeDeployDefault.LambdaLinear10PercentEvery1Minute
-C) CodeDeployDefault.LambdaAllAtOnce
-D) CodeDeployDefault.HalfAtATime
+C) CodeDeployDefault.HalfAtATime
+D) CodeDeployDefault.LambdaAllAtOnce
 
 **정답: A**
 해설: Canary 모델은 "고정 비율로 일정 시간 → 100%"의 두 단계 구조다. Linear는 "일정 간격으로 점진 증가"하는 다단계 구조라 안정성 확인 시간이 명확하지 않다. AllAtOnce는 즉시 100%라 검증 시간 자체가 없다. HalfAtATime은 EC2용 옵션이지 Lambda 용어가 아니다. 함정 — Canary와 Linear가 비슷해 보이지만 "두 단계 vs 다단계"라는 본질적 차이를 잡아야 한다.
@@ -211,48 +211,48 @@ D) CodeDeployDefault.HalfAtATime
 
 **문제 3.** EC2 Blue-Green 배포에서 새 ASG가 만들어지고 새 인스턴스에 코드가 설치된 후, ALB Target Group 등록 직전에 운영팀이 마지막 검증 스크립트를 돌리고 싶다. 어떤 hook을 써야 하는가?
 
-A) ApplicationStart
-B) ValidateService
-C) BeforeAllowTraffic
-D) AfterAllowTraffic
+A) ValidateService
+B) ApplicationStart
+C) AfterAllowTraffic
+D) BeforeAllowTraffic
 
-**정답: C**
+**정답: D**
 해설: ValidateService는 새 인스턴스 자체 검증(포트 listen 등)이고 ALB 등록 이전 단계지만 "트래픽 전환 직전 최종 검증"이라는 의도와는 다르다. BeforeAllowTraffic은(로드 밸런서가 연결된 배포라면 In-place에도 있는 hook이며) 정확히 "Target Group 등록 직전" 시점이다. 여기서 워밍업(JIT compile 트리거, cache preload)이나 downstream 의존성 확인을 한다. AfterAllowTraffic은 등록 후 실제 트래픽이 흐른 뒤 smoke test 용도. 두 hook이 분리된 이유는 "트래픽 받기 전"과 "트래픽 받은 후"에 검증할 수 있는 것이 다르기 때문.
 
 ---
 
 **문제 4.** 운영 환경에서 CodeDeploy 배포 중 5xx 에러율이 평소의 5배로 spike하면 자동으로 이전 버전으로 롤백되도록 구성하려 한다. 어떻게 설정하는가?
 
-A) Lambda를 따로 만들어 CloudWatch Events에서 트리거
-B) Deployment Group의 auto-rollback-configuration에 `DEPLOYMENT_STOP_ON_ALARM`을 추가하고 alarm-configuration에 해당 CloudWatch Alarm 등록
-C) CloudWatch Synthetics만 활성화
-D) IAM 정책으로 통제
+A) CloudWatch Synthetics만 활성화
+B) IAM 정책으로 통제
+C) Deployment Group의 auto-rollback-configuration에 `DEPLOYMENT_STOP_ON_ALARM`을 추가하고 alarm-configuration에 해당 CloudWatch Alarm 등록
+D) Lambda를 따로 만들어 CloudWatch Events에서 트리거
 
-**정답: B**
+**정답: C**
 해설: CodeDeploy 자체 기능이다. AutoRollbackConfiguration의 events에는 `DEPLOYMENT_FAILURE`(hook 실패), `DEPLOYMENT_STOP_ON_ALARM`(외부 알람), `DEPLOYMENT_STOP_ON_REQUEST`(수동) 세 가지가 있다. AlarmConfiguration에는 모니터링할 CloudWatch Alarm ARN을 등록한다. 추가로 `ignorePollAlarmFailure=false`로 두면 CloudWatch가 일시적으로 응답 안 할 때 안전하게 배포를 중단한다. 함정 — Alarm 기반 롤백은 메트릭 평가 주기(보통 1분 × 3 datapoint) 때문에 최소 3분 지연이 있어 1차 방어선이 아니라 안전망이다.
 
 ---
 
 **문제 5.** EC2 CodeDeploy에서 운영 환경에 가장 안전하게 배포하려 한다(한 번에 1대씩, 가장 느림). 어떤 Deployment Configuration이 적합한가?
 
-A) CodeDeployDefault.AllAtOnce
-B) CodeDeployDefault.HalfAtATime
-C) CodeDeployDefault.OneAtATime
+A) CodeDeployDefault.OneAtATime
+B) CodeDeployDefault.AllAtOnce
+C) CodeDeployDefault.HalfAtATime
 D) CodeDeployDefault.LambdaCanary10Percent5Minutes
 
-**정답: C**
+**정답: A**
 해설: OneAtATime은 한 번에 1대씩만 교체하므로 가장 안전하고 가장 느리다. HalfAtATime은 절반씩 교체라 시간은 짧지만 50% 용량 감소 위험이 있다. AllAtOnce는 다운타임 발생. LambdaCanary는 Lambda 전용이라 EC2에는 적용 불가. 시험에서 "가장 안전" + "EC2"가 키워드면 OneAtATime이 정답. 단 OneAtATime은 ASG가 100대면 100번의 hook 실행이라 1시간 이상 걸릴 수 있어 운영 환경 + 큰 fleet에서는 Custom Config(5-10% 단위)로 균형을 잡는 게 보통.
 
 ---
 
 **문제 6.** ECS Blue-Green 배포에서 production 트래픽이 새 Task Set으로 전환되기 전에 별도 포트(8080)로 합성 테스트 트래픽을 보내 검증하고 싶다. 어떤 hook이 이 시점에 실행되는가?
 
-A) BeforeInstall
-B) AfterInstall
-C) AfterAllowTestTraffic
+A) AfterAllowTestTraffic
+B) BeforeInstall
+C) AfterInstall
 D) AfterAllowTraffic
 
-**정답: C**
+**정답: A**
 해설: ECS Blue-Green은 ALB에 production listener(80)와 test listener(8080) 두 개를 둔다. 새 Task Set이 test listener에 등록된 직후가 AfterAllowTestTraffic 시점이다. 여기서 smoke test나 synthetic check를 돌려 production 트래픽 받기 전에 회귀를 잡는다. BeforeAllowTraffic은 production listener 전환 직전, AfterAllowTraffic은 production 전환 후. ECS만의 hook 구조(EC2/Lambda에 없음)라는 게 시험 포인트.
 
 ---

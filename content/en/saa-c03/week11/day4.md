@@ -105,53 +105,53 @@ In the next article, we'll synthesize this week's resilience, DR, and migration 
 
 **Question 1.** A company wants to move an on-premises Oracle database to Aurora PostgreSQL while minimizing downtime during migration to within a few minutes. What is the most appropriate approach?
 
-A) DMS Full Load + CDC, with SCT for schema pre-conversion
-B) Load a DB backup into a Snowball and ship it
-C) Copy the data files with DataSync
-D) Lift-and-shift the whole server with MGN
+A) Load a DB backup into a Snowball and ship it
+B) Lift-and-shift the whole server with MGN
+C) DMS Full Load + CDC, with SCT for schema pre-conversion
+D) Copy the data files with DataSync
 
-**Answer: A**
+**Answer: C**
 
-Explanation: Oracle→Aurora PostgreSQL is a Heterogeneous migration with a different engine, so you first convert the schema and stored procedures with SCT, then move the data with DMS's Full Load + CDC, catching up on changes in real time so downtime at cutover shrinks to minutes. Snowball (B) is for offline large-volume transfer and has no zero-downtime DB cutover mechanism, DataSync (C) is file transfer and doesn't handle DB transaction consistency, and MGN (D) is a whole-server lift so it can't do engine conversion (Oracle→PG). "Different engine + minimum downtime" = SCT + DMS (CDC).
+Explanation: Oracle→Aurora PostgreSQL is a Heterogeneous migration with a different engine, so you first convert the schema and stored procedures with SCT, then move the data with DMS's Full Load + CDC, catching up on changes in real time so downtime at cutover shrinks to minutes. Snowball (A) is for offline large-volume transfer and has no zero-downtime DB cutover mechanism, DataSync (D) is file transfer and doesn't handle DB transaction consistency, and MGN (B) is a whole-server lift so it can't do engine conversion (Oracle→PG). "Different engine + minimum downtime" = SCT + DMS (CDC).
 
 ---
 
 **Question 2.** A research institute must move 100TB of data at a remote site (low-bandwidth satellite line) to S3. Over the network it would take months. What is the most appropriate method?
 
-A) DataSync
+A) S3 Multipart Upload
 B) DMS
 C) Snowball Edge Storage Optimized
-D) S3 Multipart Upload
+D) DataSync
 
 **Answer: C**
 
-Explanation: Transferring 100TB online over low bandwidth takes months, so offline transfer via a physical device (Snowball Edge Storage Optimized, about 80TB/device, clustered for petabyte scale) is the answer. DataSync (A) and Multipart Upload (D) ride the network, so they're meaningless when the line is the bottleneck, and DMS (B) is a DB migration tool, not bulk file transfer. "Large data + insufficient network/months required" = Snow. Estimating transfer time by line speed × data volume is the key judgment.
+Explanation: Transferring 100TB online over low bandwidth takes months, so offline transfer via a physical device (Snowball Edge Storage Optimized, about 80TB/device, clustered for petabyte scale) is the answer. DataSync (D) and Multipart Upload (A) ride the network, so they're meaningless when the line is the bottleneck, and DMS (B) is a DB migration tool, not bulk file transfer. "Large data + insufficient network/months required" = Snow. Estimating transfer time by line speed × data volume is the key judgment.
 
 ---
 
 **Question 3.** A company wants to **periodically synchronize** data from an on-premises NFS file server to S3, and the dedicated-line bandwidth is sufficient. What is the appropriate tool?
 
-A) DataSync
-B) Snowball
-C) Storage Gateway (permanent cache)
-D) S3 Cross-Region Replication
+A) Snowball
+B) DataSync
+C) S3 Cross-Region Replication
+D) Storage Gateway (permanent cache)
 
-**Answer: A**
+**Answer: B**
 
-Explanation: In an online environment with sufficient bandwidth, the tool that synchronizes NFS→S3 on a schedule and even verifies integrity after transfer is DataSync. Snowball (B) is the offline tool for when the network is insufficient, so it's unnecessary; Storage Gateway (C) isn't a one-time/periodic migration but a hybrid cache permanently bridging on-prem and cloud; and S3 CRR (D) is replication between S3 buckets, not handling an on-prem NFS source. "Online + periodic file sync" = DataSync.
+Explanation: In an online environment with sufficient bandwidth, the tool that synchronizes NFS→S3 on a schedule and even verifies integrity after transfer is DataSync. Snowball (A) is the offline tool for when the network is insufficient, so it's unnecessary; Storage Gateway (D) isn't a one-time/periodic migration but a hybrid cache permanently bridging on-prem and cloud; and S3 CRR (C) is replication between S3 buckets, not handling an on-prem NFS source. "Online + periodic file sync" = DataSync.
 
 ---
 
 **Question 4.** An enterprise wants to permanently relocate 200 virtual machines from its data center to AWS EC2 without code changes. What is the most appropriate tool?
 
-A) DMS
-B) AWS Application Migration Service (MGN)
-C) DataSync
-D) AWS Elastic Disaster Recovery (DRS)
+A) AWS Elastic Disaster Recovery (DRS)
+B) DataSync
+C) AWS Application Migration Service (MGN)
+D) DMS
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The automation tool for lift-and-shift (Rehost) — moving servers OS-and-application-and-all to EC2 without code changes — is MGN, which does block-level real-time replication then boots as EC2. DMS (A) moves only DB data, DataSync (C) is file transfer, and DRS (D) uses the same block replication but its purpose is disaster recovery (keeping the source running and on standby), differing from "permanent relocation." MGN = one-time migration, DRS = continuous DR is the key distinction.
+Explanation: The automation tool for lift-and-shift (Rehost) — moving servers OS-and-application-and-all to EC2 without code changes — is MGN, which does block-level real-time replication then boots as EC2. DMS (D) moves only DB data, DataSync (B) is file transfer, and DRS (A) uses the same block replication but its purpose is disaster recovery (keeping the source running and on standby), differing from "permanent relocation." MGN = one-time migration, DRS = continuous DR is the key distinction.
 
 ---
 
@@ -183,14 +183,14 @@ Explanation: Snowball Edge Compute Optimized packs EC2, Lambda, and GPU inside, 
 
 **Question 7.** A company started an Oracle→Aurora migration with DMS, and Full Load succeeds but CDC can't catch up on the source's changes. What is the most likely cause?
 
-A) Aurora doesn't support CDC
-B) The source DB's transaction logs (redo/binlog/WAL) are disabled or the retention period is too short
-C) The Replication Instance capacity is large
-D) SCT wasn't used
+A) The Replication Instance capacity is large
+B) Aurora doesn't support CDC
+C) SCT wasn't used
+D) The source DB's transaction logs (redo/binlog/WAL) are disabled or the retention period is too short
 
-**Answer: B**
+**Answer: D**
 
-Explanation: DMS's CDC reads the source DB's transaction logs (Oracle redo, MySQL binlog, PostgreSQL WAL) to reconstruct changes, so if that log is disabled or its retention is short, it can't track and replay changes. The remedy is to enable the log on the source and extend the retention period sufficiently. A is the reverse of the truth (the target is the side receiving CDC application), C is actually favorable if capacity is large, and D is wrong because SCT is a schema conversion tool unrelated to CDC operation itself. It resolves once you know the principle that CDC = log-based replication.
+Explanation: DMS's CDC reads the source DB's transaction logs (Oracle redo, MySQL binlog, PostgreSQL WAL) to reconstruct changes, so if that log is disabled or its retention is short, it can't track and replay changes. The remedy is to enable the log on the source and extend the retention period sufficiently. B is the reverse of the truth (the target is the side receiving CDC application), A is actually favorable if capacity is large, and C is wrong because SCT is a schema conversion tool unrelated to CDC operation itself. It resolves once you know the principle that CDC = log-based replication.
 
 ---
 

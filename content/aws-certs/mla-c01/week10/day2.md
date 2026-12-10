@@ -243,60 +243,60 @@ ML 보안의 세 기둥은 **권한(IAM)·격리(VPC)·암호화(KMS)** 다.
 
 **문제 1.** 운영 중인 분류 엔드포인트의 입력 데이터 분포가 시간이 지나며 학습 시점과 달라지는지(공변량 드리프트) 자동으로 감지하고 위반 시 알림을 받으려 한다. 가장 적절한 것은?
 
-A) SageMaker Clarify 단독 실행  
-B) SageMaker Model Monitor — Data Quality 모니터 + CloudWatch 알람  
-C) CloudTrail 로그 분석  
+A) SageMaker Model Monitor — Data Quality 모니터 + CloudWatch 알람  
+B) CloudTrail 로그 분석  
+C) SageMaker Clarify 단독 실행  
 D) 엔드포인트를 매주 재배포  
 
-**정답: B**  
-해설: Model Monitor의 Data Quality 모니터는 학습 시 베이스라인 통계와 운영 입력 데이터를 주기적으로 비교해 분포 변화(공변량 드리프트)를 감지하고 위반 시 CloudWatch로 알림을 보낸다. A는 일회성 편향·설명 분석이고, C는 API 감사 로그라 데이터 분포와 무관하며, D는 감지 없이 무작정 재배포하는 비효율적 방법이다.
+**정답: A**  
+해설: Model Monitor의 Data Quality 모니터는 학습 시 베이스라인 통계와 운영 입력 데이터를 주기적으로 비교해 분포 변화(공변량 드리프트)를 감지하고 위반 시 CloudWatch로 알림을 보낸다. C는 일회성 편향·설명 분석이고, B는 API 감사 로그라 데이터 분포와 무관하며, D는 감지 없이 무작정 재배포하는 비효율적 방법이다.
 
 ---
 
 **문제 2.** 새 학습 데이터가 S3에 도착할 때마다 데이터 처리→학습→평가→(정확도 기준 통과 시)모델 등록을 자동 실행하고 싶다. 가장 적절한 구성은?
 
-A) 사람이 매번 수동으로 노트북 실행  
-B) EventBridge 규칙이 SageMaker Pipeline을 트리거하고, 파이프라인 내 ConditionStep으로 기준 통과 시 Model Registry 등록  
-C) 단일 학습 작업만 cron으로 반복  
+A) 단일 학습 작업만 cron으로 반복  
+B) 사람이 매번 수동으로 노트북 실행  
+C) EventBridge 규칙이 SageMaker Pipeline을 트리거하고, 파이프라인 내 ConditionStep으로 기준 통과 시 Model Registry 등록  
 D) Model Monitor로 학습을 트리거  
 
-**정답: B**  
-해설: EventBridge가 S3 이벤트로 Pipeline을 시작하고, Pipeline의 ConditionStep이 평가 정확도가 기준을 넘을 때만 Model Registry에 등록하도록 게이트를 거는 것이 표준 MLOps 자동화 패턴이다. A는 자동화가 아니고, C는 평가·조건·등록 단계가 없으며, D는 Model Monitor가 학습 트리거 용도가 아니라 부적절하다.
+**정답: C**  
+해설: EventBridge가 S3 이벤트로 Pipeline을 시작하고, Pipeline의 ConditionStep이 평가 정확도가 기준을 넘을 때만 Model Registry에 등록하도록 게이트를 거는 것이 표준 MLOps 자동화 패턴이다. B는 자동화가 아니고, A는 평가·조건·등록 단계가 없으며, D는 Model Monitor가 학습 트리거 용도가 아니라 부적절하다.
 
 ---
 
 **문제 3.** 규제 산업에서 SageMaker 학습 작업이 민감 데이터를 처리하며, 인터넷을 거치지 않고 S3·ECR에 접근하고 컨테이너의 외부 통신을 차단해야 한다. 가장 적절한 구성은?
 
-A) 퍼블릭 서브넷에 배포하고 보안그룹만 설정  
-B) VPC 내 학습 + S3·ECR용 VPC 엔드포인트(PrivateLink) + 네트워크 격리(EnableNetworkIsolation)  
-C) IAM 정책만 강화  
-D) KMS 키로 암호화만 적용  
+A) VPC 내 학습 + S3·ECR용 VPC 엔드포인트(PrivateLink) + 네트워크 격리(EnableNetworkIsolation)  
+B) 퍼블릭 서브넷에 배포하고 보안그룹만 설정  
+C) KMS 키로 암호화만 적용  
+D) IAM 정책만 강화  
 
-**정답: B**  
-해설: VPC 내부에 학습을 두고 VPC 엔드포인트로 인터넷 없이 S3·ECR에 접근하며 네트워크 격리로 컨테이너 외부 통신을 차단하는 조합이 "인터넷 비경유 + 외부 통신 차단" 요구를 정확히 충족한다. A는 퍼블릭 노출이 남고, C는 권한 제어만으로 네트워크 격리가 안 되며, D는 저장 암호화일 뿐 네트워크 격리와 무관하다.
+**정답: A**  
+해설: VPC 내부에 학습을 두고 VPC 엔드포인트로 인터넷 없이 S3·ECR에 접근하며 네트워크 격리로 컨테이너 외부 통신을 차단하는 조합이 "인터넷 비경유 + 외부 통신 차단" 요구를 정확히 충족한다. B는 퍼블릭 노출이 남고, D는 권한 제어만으로 네트워크 격리가 안 되며, C는 저장 암호화일 뿐 네트워크 격리와 무관하다.
 
 ---
 
 **문제 4.** 보안 감사에서 "지난달 누가 프로덕션 엔드포인트를 삭제했는지" 확인해야 한다. 가장 적절한 서비스는?
 
-A) Amazon CloudWatch 지표  
-B) AWS CloudTrail  
+A) AWS CloudTrail  
+B) SageMaker Clarify  
 C) SageMaker Model Monitor  
-D) SageMaker Clarify  
+D) Amazon CloudWatch 지표  
 
-**정답: B**  
-해설: CloudTrail은 AWS API 호출을 기록하므로 누가 언제 어떤 자격증명으로 엔드포인트 삭제(DeleteEndpoint) API를 호출했는지 감사할 수 있다. A는 운영 지표·로그용이지 API 행위자 추적용이 아니고, C는 모델 드리프트 모니터링, D는 편향·설명가능성 분석으로 모두 감사 목적과 다르다.
+**정답: A**  
+해설: CloudTrail은 AWS API 호출을 기록하므로 누가 언제 어떤 자격증명으로 엔드포인트 삭제(DeleteEndpoint) API를 호출했는지 감사할 수 있다. D는 운영 지표·로그용이지 API 행위자 추적용이 아니고, C는 모델 드리프트 모니터링, B는 편향·설명가능성 분석으로 모두 감사 목적과 다르다.
 
 ---
 
 **문제 5.** SageMaker Pipelines와 AWS Step Functions의 선택 기준으로 가장 정확한 것은?
 
-A) Pipelines는 비-ML 워크플로 전용, Step Functions는 ML 전용이다  
-B) Pipelines는 SageMaker 단계에 특화되어 lineage·Model Registry와 통합되고, Step Functions는 Lambda·Glue 등 다양한 서비스를 엮는 범용 오케스트레이션에 적합하다  
-C) 둘은 기능이 완전히 동일해 아무거나 써도 된다  
-D) Step Functions는 모델 학습을 할 수 없다  
+A) Step Functions는 모델 학습을 할 수 없다  
+B) 둘은 기능이 완전히 동일해 아무거나 써도 된다  
+C) Pipelines는 비-ML 워크플로 전용, Step Functions는 ML 전용이다  
+D) Pipelines는 SageMaker 단계에 특화되어 lineage·Model Registry와 통합되고, Step Functions는 Lambda·Glue 등 다양한 서비스를 엮는 범용 오케스트레이션에 적합하다  
 
-**정답: B**  
-해설: Pipelines는 SageMaker 단계와 lineage·Registry 통합에 특화된 ML 전용 오케스트레이터이고, Step Functions는 Lambda·Glue 등 다양한 AWS 서비스를 엮는 범용 워크플로에 적합하다는 것이 선택 기준이다. A는 역할이 뒤바뀌었고, C는 특화/범용 차이를 무시하며, D는 Step Functions가 SageMaker 학습 단계를 호출할 수 있어 사실과 다르다.
+**정답: D**  
+해설: Pipelines는 SageMaker 단계와 lineage·Registry 통합에 특화된 ML 전용 오케스트레이터이고, Step Functions는 Lambda·Glue 등 다양한 AWS 서비스를 엮는 범용 워크플로에 적합하다는 것이 선택 기준이다. C는 역할이 뒤바뀌었고, B는 특화/범용 차이를 무시하며, A는 Step Functions가 SageMaker 학습 단계를 호출할 수 있어 사실과 다르다.
 
 ---

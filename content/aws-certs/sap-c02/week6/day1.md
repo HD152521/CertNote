@@ -2,7 +2,7 @@
 
 "클라우드로 이전한다"는 말은 생각보다 불명확하다. 서버를 그대로 옮기는 것인가, DB 엔진을 바꾸는 것인가, 아키텍처 자체를 다시 설계하는 것인가. 2010년대 초 Gartner가 처음 클라우드 마이그레이션 전략을 5R로 정리했고, AWS가 여기에 Relocate와 Refactor를 보강해 7R 프레임워크를 제안했다. 오늘날 엔터프라이즈 마이그레이션 프로젝트는 대부분 이 7R을 의사결정 언어로 사용한다.
 
-SAP-C02 도메인 3(마이그레이션·현대화)은 단순히 도구 이름을 외우는 것이 아니다. 시나리오에서 "어떤 R이 맞는가"를 판단하고, 그 R에 해당하는 도구를 즉각 매핑하는 능력이다. 7R은 연속 스펙트럼이며, 각각이 다른 노력·비용·ROI·리스크를 가진다.
+SAP-C03 도메인 4(복원력·마이그레이션·비즈니스 연속성) 중 마이그레이션·현대화 영역은 단순히 도구 이름을 외우는 것이 아니다. 시나리오에서 "어떤 R이 맞는가"를 판단하고, 그 R에 해당하는 도구를 즉각 매핑하는 능력이다. 7R은 연속 스펙트럼이며, 각각이 다른 노력·비용·ROI·리스크를 가진다.
 
 ## 7R 프레임워크: 스펙트럼으로 이해하기
 
@@ -230,71 +230,71 @@ D) 둘 다 Repurchase
 **문제 2.** ADS가 발견한 서버 200개 중 50개가 CPU 평균 2%, 트래픽 없음, 마지막 로그인 1년 전임이 확인됐다. 이 서버들에 어떤 R을 적용해야 하는가?
 
 A) Retain (이전 비용 ROI 없음)
-B) Retire (폐기)
+B) Repurchase (SaaS 교체)
 C) Rehost (일단 클라우드로)
-D) Repurchase (SaaS 교체)
+D) Retire (폐기)
 
-**정답: B**
+**정답: D**
 해설: 사용하지 않는 시스템 = Retire. Retain은 "이유가 있어서 온프레에 두는 것"이고, 사용이 없는 시스템을 온프레에 두는 것은 불필요한 비용이다. 폐기가 가장 직접적인 비용 절감 방법이다.
 
 ---
 
 **문제 3.** 한 제조사가 Oracle DB 100TB를 AWS로 이전하려 한다. Oracle Enterprise 라이선스 비용을 없애고 싶고, 애플리케이션 코드는 건드리지 않으려 한다. 스토어드 프로시저도 자동 변환을 원한다. 어떤 R과 도구가 적합한가?
 
-A) Rehost (MGN), Oracle on EC2
-B) Replatform (SCT + DMS → Aurora PostgreSQL)
-C) Refactor (완전 재설계)
+A) Replatform (SCT + DMS → Aurora PostgreSQL)
+B) Refactor (완전 재설계)
+C) Rehost (MGN), Oracle on EC2
 D) Retain (Oracle 라이선스 유지)
 
-**정답: B**
+**정답: A**
 해설: DB 엔진 교체(Oracle → Aurora PG) + 코드 변경 없음 = Replatform. SCT로 스키마·PL/SQL 변환, DMS Full Load + CDC로 무중단 이전. Rehost는 EC2에서 Oracle을 계속 쓰므로 라이선스 비용 유지.
 
 ---
 
 **문제 4.** 한 회사의 자체 CRM 시스템이 레거시 코드베이스라 유지 비용이 높다. 기능 자체는 상용 CRM SaaS와 동일하다. 어떤 R이 가장 적합한가?
 
-A) Rehost
-B) Replatform
-C) Repurchase (예: Salesforce)
-D) Refactor
+A) Refactor
+B) Rehost
+C) Replatform
+D) Repurchase (예: Salesforce)
 
-**정답: C**
+**정답: D**
 해설: 상용 SaaS로 대체 가능한 기능 = Repurchase. CRM은 Salesforce·HubSpot 등 성숙한 SaaS가 있다. Repurchase는 IT 팀의 유지보수 부담을 없애고 벤더에 맡기는 전략이다.
 
 ---
 
 **문제 5.** 전사 5,000대 서버 마이그레이션을 18개월 내 완료해야 한다. AWS 자금 지원, 전문가 컨설팅, 파트너 생태계를 모두 활용하고 싶다. 어떤 것을 이용해야 하는가?
 
-A) AWS Trusted Advisor
-B) AWS Migration Acceleration Program (MAP)
-C) AWS Control Tower만으로 충분
-D) AWS Personal Health Dashboard
+A) AWS Control Tower만으로 충분
+B) AWS Personal Health Dashboard
+C) AWS Trusted Advisor
+D) AWS Migration Acceleration Program (MAP)
 
-**정답: B**
+**정답: D**
 해설: 대규모 마이그레이션 + AWS 자금 + 파트너 컨설팅 = MAP. MAP은 3단계 프로그램(Assess/Mobilize/Migrate)으로 자금 인센티브·크레딧·도구를 패키지로 제공한다. Trusted Advisor와 Control Tower는 개별 도구지 프로그램이 아니다.
 
 ---
 
 **문제 6.** ADS로 수집한 데이터를 바탕으로 임원진에게 "온프레 유지 vs AWS 이전 5년 비용 비교 리포트"를 제출해야 한다. 어떤 도구를 사용하는가?
 
-A) AWS Cost Explorer
-B) AWS Migration Evaluator (구 TSO Logic)
-C) AWS Pricing Calculator
-D) AWS Compute Optimizer
+A) AWS Migration Evaluator (구 TSO Logic)
+B) AWS Cost Explorer
+C) AWS Compute Optimizer
+D) AWS Pricing Calculator
 
-**정답: B**
+**정답: A**
 해설: 마이그레이션 재무 비즈니스 케이스 = Migration Evaluator. 온프레 현황 비용 vs AWS 이전 후 5년 TCO를 비교하는 표준 도구다. Cost Explorer는 이미 사용 중인 AWS 비용 분석, Pricing Calculator는 신규 워크로드 견적이다.
 
 ---
 
 **문제 7.** 한 회사가 Tomcat 위 Java 웹앱을 EKS로 이전하려 한다. 소스 코드를 건드리지 않고 컨테이너 이미지와 EKS 매니페스트를 자동 생성하고 싶다. 어떤 도구가 적합한가?
 
-A) AWS MGN (Application Migration Service)
-B) AWS App2Container
-C) AWS Porting Assistant for .NET
-D) AWS Copilot CLI
+A) AWS App2Container
+B) AWS Copilot CLI
+C) AWS MGN (Application Migration Service)
+D) AWS Porting Assistant for .NET
 
-**정답: B**
+**정답: A**
 해설: 소스 코드 없이 실행 중인 Java(Tomcat) 앱을 컨테이너화 → App2Container. A2C는 실행 중인 프로세스를 분석해 Dockerfile + ECS/EKS 매니페스트를 자동 생성한다. MGN은 VM 전체를 EC2로 Rehost, Porting Assistant는 .NET Framework → .NET Core 포팅 분석이다.
 
 ---

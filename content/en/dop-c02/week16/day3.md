@@ -6,7 +6,7 @@ Today's review doesn't stop at memorizing security service names. We **classify 
 
 ## The Three Categories of Controls — The Basic Coordinate System of Security: Prevent, Detect, Respond
 
-![](/diagrams/en/dop-c02-w16-control-types.svg)
+![Preventive, detective and responsive controls](/diagrams/en/dop-c02-w16-control-types.svg)
 
 With dozens of security services it seems hard to memorize them all, but every control belongs to one of **three categories**. Once you lay down this coordinate system, any service finds its place.
 
@@ -113,15 +113,15 @@ The 16 weeks of theory study wrap up here. From the next post on, we integrate a
 
 A) All three are GuardDuty
 
-B) Blocking = preventive (SCP Deny), auditing = detective (Config Rule + CloudTrail), automatic recovery = responsive (Config Auto-Remediation/SSM)
+B) All three are Security Hub
 
-C) All three are Security Hub
+C) Blocking = preventive (SCP Deny), auditing = detective (Config Rule + CloudTrail), automatic recovery = responsive (Config Auto-Remediation/SSM)
 
 D) Blocking = Lambda, auditing = Lambda, recovery = Lambda
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Controls fall into three categories — preventive, detective, and responsive — and the verb in the question is the clue: "block/prevent" is preventive (an SCP Deny is the OU/account Region guardrail), "audit/detect" is detective (a Config Rule evaluates non-compliance, CloudTrail records the activity), and "automatically recover/remediate" is responsive (Config Auto-Remediation or an SSM Document). Options that solve all three categories with a single service (A, C, D) go against the defense-in-depth principle.
+Explanation: Controls fall into three categories — preventive, detective, and responsive — and the verb in the question is the clue: "block/prevent" is preventive (an SCP Deny is the OU/account Region guardrail), "audit/detect" is detective (a Config Rule evaluates non-compliance, CloudTrail records the activity), and "automatically recover/remediate" is responsive (Config Auto-Remediation or an SSM Document). Options that solve all three categories with a single service (A, B, D) go against the defense-in-depth principle.
 
 ---
 
@@ -145,47 +145,47 @@ Explanation: Inspector is vulnerability-based detection that compares installed 
 
 A) Lambda unconditionally executes every action as soon as it detects the issue
 
-B) A Config Rule detects non-compliance → an SSM Automation runbook blocks automatically, but a risky step includes an `aws:approve` step to proceed after human approval
+B) GuardDuty modifies the bucket directly
 
-C) GuardDuty modifies the bucket directly
+C) Block with Macie
 
-D) Block with Macie
+D) A Config Rule detects non-compliance → an SSM Automation runbook blocks automatically, but a risky step includes an `aws:approve` step to proceed after human approval
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A Config Rule detects the public bucket as non-compliant and an SSM Automation runbook performs the automatic remediation, while for risky actions (delete/change) SSM's `aws:approve` step inserts human approval into the workflow — the standard for "automation + a human gate for risky actions." Unconditional immediate execution (A) risks runaway behavior, GuardDuty (C) is detection rather than a remediation actor, and Macie (D) detects PII and is irrelevant.
+Explanation: A Config Rule detects the public bucket as non-compliant and an SSM Automation runbook performs the automatic remediation, while for risky actions (delete/change) SSM's `aws:approve` step inserts human approval into the workflow — the standard for "automation + a human gate for risky actions." Unconditional immediate execution (A) risks runaway behavior, GuardDuty (B) is detection rather than a remediation actor, and Macie (C) detects PII and is irrelevant.
 
 ---
 
 **Question 4.** When GuardDuty generates a Finding that "an EC2 instance's credentials were exfiltrated externally," you want to configure an automated response that invalidates those credentials immediately without human intervention. What is the most appropriate entry point and flow?
 
-A) SNS modifies IAM directly
+A) GuardDuty Finding → EventBridge Rule (event pattern filter) → Lambda (invalidate the Role's sessions/isolate with a policy) → SNS/Incident Manager notification
 
-B) GuardDuty Finding → EventBridge Rule (event pattern filter) → Lambda (invalidate the Role's sessions/isolate with a policy) → SNS/Incident Manager notification
+B) SNS modifies IAM directly
 
 C) Config Aggregator invalidates the credentials
 
 D) CloudTrail blocks automatically
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The entry point of automated response is EventBridge — filter the GuardDuty Finding with an event pattern to trigger Lambda, and Lambda invalidates the stolen Role's sessions or attaches an isolating policy and then sends a notification. This is a detect → judge → act closed loop and the standard response to credential-theft incidents like Capital One. SNS (A), Config Aggregator (C), and CloudTrail (D) are not action actors.
+Explanation: The entry point of automated response is EventBridge — filter the GuardDuty Finding with an event pattern to trigger Lambda, and Lambda invalidates the stolen Role's sessions or attaches an isolating policy and then sends a notification. This is a detect → judge → act closed loop and the standard response to credential-theft incidents like Capital One. SNS (B), Config Aggregator (C), and CloudTrail (D) are not action actors.
 
 ---
 
 **Question 5.** You want to enable GuardDuty and Security Hub across all 60 accounts, have accounts newly joining Organizations in the future be included automatically, and aggregate all Findings in a single Audit account. What is the most appropriate configuration?
 
-A) Each account administrator enables it manually in the console
+A) Lambda scans for new accounts daily and enables it
 
 B) Designate the Audit account as Delegated Administrator and turn on Org Auto-Enable to include new accounts automatically, and aggregate multi-Region Findings with the Security Hub Region Aggregator
 
 C) Turn it on in each account every time with StackSets
 
-D) Lambda scans for new accounts daily and enables it
+D) Each account administrator enables it manually in the console
 
 **Answer: B**
 
-Explanation: The multi-account standard for AWS security services is to delegate to the Audit account as Delegated Administrator and include new accounts automatically with Org Auto-Enable — the management account doesn't run security operations directly but delegates, separating concerns. Multi-Region aggregation of Findings is the Security Hub Region Aggregator. Manual (A), repeated StackSets (C), and Lambda scanning (D) are anti-patterns with gaps and operational burden, and native Org integration is superior.
+Explanation: The multi-account standard for AWS security services is to delegate to the Audit account as Delegated Administrator and include new accounts automatically with Org Auto-Enable — the management account doesn't run security operations directly but delegates, separating concerns. Multi-Region aggregation of Findings is the Security Hub Region Aggregator. Manual (D), repeated StackSets (C), and Lambda scanning (A) are anti-patterns with gaps and operational burden, and native Org integration is superior.
 
 ---
 
@@ -193,31 +193,31 @@ Explanation: The multi-account standard for AWS security services is to delegate
 
 A) Query directly with Athena each time
 
-B) Use AWS Audit Manager's SOC 2 framework to automatically collect the output of CloudTrail, Config, and Security Hub as evidence and generate an Assessment Report
+B) Collect evidence with Macie
 
-C) Collect evidence with Macie
+C) Generate the report with Config Aggregator
 
-D) Generate the report with Config Aggregator
+D) Use AWS Audit Manager's SOC 2 framework to automatically collect the output of CloudTrail, Config, and Security Hub as evidence and generate an Assessment Report
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Audit Manager, following predefined frameworks (SOC 2, PCI DSS, HIPAA, etc.), automatically collects and organizes the output of CloudTrail, Config, and Security Hub as evidence and produces an Assessment Report for submission to auditors — provided those source services are enabled (already satisfied). Config is real-time compliance evaluation, not accumulating and reporting audit evidence (D). Manual Athena queries (A) and Macie (C) are not compliance evidence automation.
+Explanation: Audit Manager, following predefined frameworks (SOC 2, PCI DSS, HIPAA, etc.), automatically collects and organizes the output of CloudTrail, Config, and Security Hub as evidence and produces an Assessment Report for submission to auditors — provided those source services are enabled (already satisfied). Config is real-time compliance evaluation, not accumulating and reporting audit evidence (C). Manual Athena queries (A) and Macie (B) are not compliance evidence automation.
 
 ---
 
 **Question 7.** You want to guarantee the integrity of CloudTrail logs so that an attacker can't erase traces during a breach. What is the most appropriate design?
 
-A) Leave the logs in each account's default CloudTrail
+A) Keep them only in CloudWatch Logs
 
-B) Concentrate logs with an Organization Trail in a separate Log Archive account, make them immutable with S3 Object Lock (WORM), and restrict access to that account to the extreme
+B) Delete/archive the logs daily with Lambda
 
-C) Keep them only in CloudWatch Logs
+C) Leave the logs in each account's default CloudTrail
 
-D) Delete/archive the logs daily with Lambda
+D) Concentrate logs with an Organization Trail in a separate Log Archive account, make them immutable with S3 Object Lock (WORM), and restrict access to that account to the extreme
 
-**Answer: B**
+**Answer: D**
 
-Explanation: For integrity and non-repudiation, concentrate the logs with an Organization Trail in a Log Archive account separate from security operations (Audit), and make them immutable with S3 Object Lock (WORM) so that neither an attacker nor an operator can delete them — the standard of separating operational authority from evidence-keeping authority. Each account's default Trail (A) can be deleted from a compromised account, CloudWatch Logs only (C) is unsuitable for long-term immutable retention, and Lambda deletion (D) is an anti-pattern that destroys evidence.
+Explanation: For integrity and non-repudiation, concentrate the logs with an Organization Trail in a Log Archive account separate from security operations (Audit), and make them immutable with S3 Object Lock (WORM) so that neither an attacker nor an operator can delete them — the standard of separating operational authority from evidence-keeping authority. Each account's default Trail (C) can be deleted from a compromised account, CloudWatch Logs only (A) is unsuitable for long-term immutable retention, and Lambda deletion (B) is an anti-pattern that destroys evidence.
 
 ---
 

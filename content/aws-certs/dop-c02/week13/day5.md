@@ -73,33 +73,33 @@ D) S3 CRR(Cross-Region Replication)로 양 리전 객체를 양방향 복제해 
 
 **문제 3.** 전통적 RDS Multi-AZ를 쓰는 시스템에서 읽기 부하가 커졌다. Standby로 읽기를 분산하려 했으나 불가능했다. 이유와 올바른 해법은?
 
-A) Standby가 다른 리전에 있어 cross-region 읽기가 차단된 것 — Standby를 같은 리전·AZ로 옮긴다
+A) Standby를 promote해 독립 읽기 인스턴스로 승격한 뒤 읽기 트래픽을 분산
 
 B) Multi-AZ Standby는 블록 레벨 물리 복제라 독립 쿼리 엔진이 없어 read 불가 — Read Replica(논리 비동기 복제)를 추가하거나 Multi-AZ DB Cluster(readable standby)로 전환
 
 C) Standby 엔드포인트에 대한 IAM/SG 읽기 권한이 빠진 것 — 읽기 권한과 보안 그룹 규칙을 추가
 
-D) Standby를 promote해 독립 읽기 인스턴스로 승격한 뒤 읽기 트래픽을 분산
+D) Standby가 다른 리전에 있어 cross-region 읽기가 차단된 것 — Standby를 같은 리전·AZ로 옮긴다
 
 **정답: B**
 
-해설: 전통적 Multi-AZ Standby는 스토리지 블록을 그대로 미러링하는 물리 복제라 자기 쿼리 엔진이 없는 "그림자 디스크"이므로 읽기를 받을 수 없다. 읽기 분산이 필요하면 binlog/WAL 기반 논리 비동기 복제인 Read Replica를 추가하거나(별도 endpoint, read 가능), readable standby를 제공하는 Multi-AZ DB Cluster(2022+, <35초 페일오버 보너스)로 전환한다. 리전(A)·권한(C)이 원인이 아니고, Standby promote(D)는 페일오버지 읽기 분산이 아니다.
+해설: 전통적 Multi-AZ Standby는 스토리지 블록을 그대로 미러링하는 물리 복제라 자기 쿼리 엔진이 없는 "그림자 디스크"이므로 읽기를 받을 수 없다. 읽기 분산이 필요하면 binlog/WAL 기반 논리 비동기 복제인 Read Replica를 추가하거나(별도 endpoint, read 가능), readable standby를 제공하는 Multi-AZ DB Cluster(2022+, <35초 페일오버 보너스)로 전환한다. 리전(D)·권한(C)이 원인이 아니고, Standby promote(A)는 페일오버지 읽기 분산이 아니다.
 
 ---
 
 **문제 4.** Aurora MySQL에서 운영자가 실수로 대량 UPDATE를 실행했다. 5분 전 상태로 클러스터 전체를 가장 빠르게 되돌리려 한다. 또한 별도 케이스로 "30일 전 특정 테이블만" 복구해야 할 때의 차이는?
 
-A) 둘 다 스냅샷에서 새 클러스터로 복원하고 필요한 시점·테이블을 추출해 적용
+A) 5분 전 전체 되돌리기는 Backtrack(in-place, 최대 72h), 30일 전 특정 테이블은 PITR/스냅샷 복원(새 클러스터). Backtrack은 MySQL만·활성화 이후만 가능
 
-B) 5분 전 전체 되돌리기는 Backtrack(in-place, 최대 72h), 30일 전 특정 테이블은 PITR/스냅샷 복원(새 클러스터). Backtrack은 MySQL만·활성화 이후만 가능
+B) 둘 다 스냅샷에서 새 클러스터로 복원하고 필요한 시점·테이블을 추출해 적용
 
-C) 둘 다 Backtrack으로 in-place 되감기 — 5분 전과 30일 전 모두 윈도우 내에서 처리
+C) 둘 다 Read Replica를 promote해 해당 시점 데이터를 가진 인스턴스로 분리 복구
 
-D) 둘 다 Read Replica를 promote해 해당 시점 데이터를 가진 인스턴스로 분리 복구
+D) 둘 다 Backtrack으로 in-place 되감기 — 5분 전과 30일 전 모두 윈도우 내에서 처리
 
-**정답: B**
+**정답: A**
 
-해설: Aurora Backtrack(MySQL 호환)은 클러스터를 새로 만들지 않고 제자리(in-place)에서 특정 시점으로 되감아 "방금 실수를 몇 분 전으로"에 가장 빠르다(최대 72시간 윈도우, 활성화 시점 이후만, PostgreSQL 불가). 반면 "30일 전" 또는 "특정 테이블만"은 Backtrack 범위를 벗어나므로 PITR이나 스냅샷에서 새 클러스터로 복원해야 한다. 둘은 용도가 갈리며 혼동이 시험 함정이다. 스냅샷 일괄(A)은 빠른 in-place 되감기를 놓치고, Read Replica promote(D)는 복구가 아니다.
+해설: Aurora Backtrack(MySQL 호환)은 클러스터를 새로 만들지 않고 제자리(in-place)에서 특정 시점으로 되감아 "방금 실수를 몇 분 전으로"에 가장 빠르다(최대 72시간 윈도우, 활성화 시점 이후만, PostgreSQL 불가). 반면 "30일 전" 또는 "특정 테이블만"은 Backtrack 범위를 벗어나므로 PITR이나 스냅샷에서 새 클러스터로 복원해야 한다. 둘은 용도가 갈리며 혼동이 시험 함정이다. 스냅샷 일괄(B)은 빠른 in-place 되감기를 놓치고, Read Replica promote(C)는 복구가 아니다.
 
 ---
 
@@ -107,79 +107,79 @@ D) 둘 다 Read Replica를 promote해 해당 시점 데이터를 가진 인스�
 
 A) DB 인스턴스 클래스를 키워 max_connections 한도를 높이고 더 많은 동시 커넥션을 수용
 
-B) RDS Proxy — 커넥션을 풀링·다중화해 실제 DB 커넥션 수를 억제하고, 페일오버 시 클라이언트 커넥션을 유지해 storm을 완화
+B) Lambda 예약 동시성을 1로 제한해 동시에 열리는 DB 커넥션 수 자체를 강하게 묶는다
 
-C) Lambda 예약 동시성을 1로 제한해 동시에 열리는 DB 커넥션 수 자체를 강하게 묶는다
+C) Read Replica를 추가해 읽기 커넥션을 분산함으로써 Primary의 커넥션 압박을 완화
 
-D) Read Replica를 추가해 읽기 커넥션을 분산함으로써 Primary의 커넥션 압박을 완화
+D) RDS Proxy — 커넥션을 풀링·다중화해 실제 DB 커넥션 수를 억제하고, 페일오버 시 클라이언트 커넥션을 유지해 storm을 완화
 
-**정답: B**
+**정답: D**
 
-해설: Lambda는 동시 실행 환경마다 커넥션을 열어 급증 시 max_connections를 소진하고, 페일오버 시 수백 커넥션이 일제히 재연결을 시도해 새 Primary를 connection storm으로 무너뜨릴 수 있다. RDS Proxy는 클라이언트-DB 사이에서 커넥션을 풀링·다중화(PgBouncer/HikariCP의 관리형 구현)해 실제 DB 커넥션을 억제하고, 페일오버 시 클라이언트 커넥션을 유지해 storm을 완화한다 — 두 문제를 한 번에 푼다. 인스턴스 확대(A)는 근본 해결이 아니고, 동시성 1(C)은 처리량을 죽이며, Read Replica(D)는 읽기 분산이지 커넥션·storm 해결이 아니다.
+해설: Lambda는 동시 실행 환경마다 커넥션을 열어 급증 시 max_connections를 소진하고, 페일오버 시 수백 커넥션이 일제히 재연결을 시도해 새 Primary를 connection storm으로 무너뜨릴 수 있다. RDS Proxy는 클라이언트-DB 사이에서 커넥션을 풀링·다중화(PgBouncer/HikariCP의 관리형 구현)해 실제 DB 커넥션을 억제하고, 페일오버 시 클라이언트 커넥션을 유지해 storm을 완화한다 — 두 문제를 한 번에 푼다. 인스턴스 확대(A)는 근본 해결이 아니고, 동시성 1(B)은 처리량을 죽이며, Read Replica(C)는 읽기 분산이지 커넥션·storm 해결이 아니다.
 
 ---
 
 **문제 6.** 금융 규제로 백업을 보존 기간 내 절대 삭제·변조 불가하게 만들어 랜섬웨어가 백업까지 지우는 것을 막아야 한다. root 사용자조차 예외가 없어야 한다. 올바른 구성은?
 
-A) AWS Backup Vault Lock — Governance Mode로 보존을 강제하되 지정 IAM 권한자에게만 우회를 허용
+A) 백업을 격리된 별도 계정의 Vault로 cross-account 복사해 원본 손상에 대비
 
 B) AWS Backup Vault Lock — Compliance Mode(WORM, root 포함 누구도 보존 기간 내 삭제 불가)
 
-C) IAM 정책에 백업 삭제(`backup:DeleteRecoveryPoint`) 명시적 Deny를 걸어 삭제를 차단
+C) AWS Backup Vault Lock — Governance Mode로 보존을 강제하되 지정 IAM 권한자에게만 우회를 허용
 
-D) 백업을 격리된 별도 계정의 Vault로 cross-account 복사해 원본 손상에 대비
+D) IAM 정책에 백업 삭제(`backup:DeleteRecoveryPoint`) 명시적 Deny를 걸어 삭제를 차단
 
 **정답: B**
 
-해설: Vault Lock Compliance Mode는 WORM(Write Once Read Many)을 구현해 보존 기간 내에는 root를 포함 누구도 백업을 삭제·변경할 수 없는 진짜 불변 상태를 만든다 — 랜섬웨어의 "백업부터 삭제" 전술과 금융 규제(SEC 17a-4류)에 대한 답이다(S3 Object Lock Compliance Mode와 같은 사상). Governance Mode(A)는 특정 IAM 권한자가 우회 가능해 "실수 방지" 수준이라 root 예외 없음 요건을 못 채운다. IAM 거부(C)는 권한 탈취 시 변경 가능하고, Cross-Account 복사(D)만으로는 그 사본의 불변성이 보장되지 않는다(복사 대상에도 Vault Lock 필요).
+해설: Vault Lock Compliance Mode는 WORM(Write Once Read Many)을 구현해 보존 기간 내에는 root를 포함 누구도 백업을 삭제·변경할 수 없는 진짜 불변 상태를 만든다 — 랜섬웨어의 "백업부터 삭제" 전술과 금융 규제(SEC 17a-4류)에 대한 답이다(S3 Object Lock Compliance Mode와 같은 사상). Governance Mode(C)는 특정 IAM 권한자가 우회 가능해 "실수 방지" 수준이라 root 예외 없음 요건을 못 채운다. IAM 거부(D)는 권한 탈취 시 변경 가능하고, Cross-Account 복사(A)만으로는 그 사본의 불변성이 보장되지 않는다(복사 대상에도 Vault Lock 필요).
 
 ---
 
 **문제 7.** Tier 3 비중요 워크로드의 DR 비용을 최소화해야 한다. 전체 인프라는 Terraform으로 코드화돼 있고, RTO는 한두 시간까지 허용된다. 가장 적합한 전략과 그 이유는?
 
-A) Active-Active — 두 리전에 풀 용량을 상시 가동해 RTO를 0에 가깝게 만드는 가장 안전한 선택
+A) Pilot Light — DR 리전에 데이터 복제만 켜두고 앱 tier는 꺼둬 비용과 RTO를 절충
 
-B) Backup & Restore — DR 리전에 인프라를 전혀 안 켜 비용 최소, IaC로 스택 배포 + 백업 복원을 자동화하면 RTO 한두 시간 달성 가능
+B) Active-Active — 두 리전에 풀 용량을 상시 가동해 RTO를 0에 가깝게 만드는 가장 안전한 선택
 
 C) Warm Standby — DR 리전에 축소판을 상시 가동해 경로를 검증해 두고 장애 시 스케일 업
 
-D) Pilot Light — DR 리전에 데이터 복제만 켜두고 앱 tier는 꺼둬 비용과 RTO를 절충
+D) Backup & Restore — DR 리전에 인프라를 전혀 안 켜 비용 최소, IaC로 스택 배포 + 백업 복원을 자동화하면 RTO 한두 시간 달성 가능
 
-**정답: B**
+**정답: D**
 
-해설: 비용 최소화가 최우선이고 RTO 한두 시간이 허용되면 Backup & Restore가 정답이다 — DR 리전에 인프라를 켜두지 않아 가장 싸다. 전체 인프라가 IaC(Terraform)로 코드화돼 있으면 "스택 배포 → 백업 복원"을 자동화해 RTO를 한두 시간으로 줄일 수 있다(데이터+코드만 있으면 재현 가능한 불변 인프라 사상). Active-Active(A)·Warm Standby(C)·Pilot Light(D)는 모두 평소 인프라를 켜둬 비용이 더 들어 "비용 최소화"와 맞지 않는다.
+해설: 비용 최소화가 최우선이고 RTO 한두 시간이 허용되면 Backup & Restore가 정답이다 — DR 리전에 인프라를 켜두지 않아 가장 싸다. 전체 인프라가 IaC(Terraform)로 코드화돼 있으면 "스택 배포 → 백업 복원"을 자동화해 RTO를 한두 시간으로 줄일 수 있다(데이터+코드만 있으면 재현 가능한 불변 인프라 사상). Active-Active(B)·Warm Standby(C)·Pilot Light(A)는 모두 평소 인프라를 켜둬 비용이 더 들어 "비용 최소화"와 맞지 않는다.
 
 ---
 
 **문제 8.** Pilot Light DR을 자동 발동하는 절차를 코드화하려 한다. 발동 시 수행할 단계와 도구로 올바른 것은?
 
-A) 엔지니어가 콘솔에서 기억과 경험에 의존해 발동 단계를 수동으로 순서대로 실행
+A) RPO를 줄이도록 Backup 주기를 더 짧게 잡아 발동 시 복원 데이터 손실을 최소화
 
-B) Step Functions/SSM Runbook으로 "Read Replica promote → ASG desired 0→N → ALB 헬스 통과 대기 → Route 53(ARC) 페일오버 → 알림"을 코드화하고 정기 drill로 검증
+B) 엔지니어가 콘솔에서 기억과 경험에 의존해 발동 단계를 수동으로 순서대로 실행
 
-C) 발동 절차의 모든 단계를 위키 런북 문서에 상세히 적어 두고 사고 시 따라 실행
+C) Step Functions/SSM Runbook으로 "Read Replica promote → ASG desired 0→N → ALB 헬스 통과 대기 → Route 53(ARC) 페일오버 → 알림"을 코드화하고 정기 drill로 검증
 
-D) RPO를 줄이도록 Backup 주기를 더 짧게 잡아 발동 시 복원 데이터 손실을 최소화
+D) 발동 절차의 모든 단계를 위키 런북 문서에 상세히 적어 두고 사고 시 따라 실행
 
-**정답: B**
+**정답: C**
 
-해설: Pilot Light 발동은 데이터 불씨(Read Replica)를 promote하고, 꺼둔 앱 tier(ASG desired=0)를 N으로 올리고, 헬스 통과를 기다린 뒤, Route 53/ARC로 트래픽을 페일오버하고 알림을 보내는 절차다. 이를 Step Functions나 SSM Automation Runbook으로 코드화하면 결정적·재현 가능해지고, 정기 DR drill로 반복 검증해 "앱 tier가 평소 꺼져 있어 미검증"이라는 Pilot Light의 핵심 위험(경로 부패)을 막는다. 수동 실행(A)·문서(C)는 실수·미검증 위험이 크고, 잦은 Backup(D)은 발동 절차와 무관하다.
+해설: Pilot Light 발동은 데이터 불씨(Read Replica)를 promote하고, 꺼둔 앱 tier(ASG desired=0)를 N으로 올리고, 헬스 통과를 기다린 뒤, Route 53/ARC로 트래픽을 페일오버하고 알림을 보내는 절차다. 이를 Step Functions나 SSM Automation Runbook으로 코드화하면 결정적·재현 가능해지고, 정기 DR drill로 반복 검증해 "앱 tier가 평소 꺼져 있어 미검증"이라는 Pilot Light의 핵심 위험(경로 부패)을 막는다. 수동 실행(B)·문서(D)는 실수·미검증 위험이 크고, 잦은 Backup(A)은 발동 절차와 무관하다.
 
 ---
 
 **문제 9.** EC2 운영 인스턴스 중 무작위 30%에 5분간 CPU 부하를 주입해 Auto Scaling 자가 치유를 검증하되, 실험이 진짜 장애로 번지면 즉시 중단되게 하려 한다. FIS 구성은?
 
-A) Target SelectionMode ALL + CPU-Stress(PT5M)로 전수에 부하를 줘 최악 상황을 한 번에 검증, Stop Condition 없음
+A) Action으로 무작위 30% 인스턴스를 Terminate해 ASG의 인스턴스 교체 자가 치유를 검증
 
-B) Target SelectionMode PERCENT(30) + Action CPU-Stress(PT5M) + Stop Condition(CloudWatch P99/에러율 Alarm)
+B) Target SelectionMode ALL + CPU-Stress(PT5M)로 전수에 부하를 줘 최악 상황을 한 번에 검증, Stop Condition 없음
 
-C) Action으로 무작위 30% 인스턴스를 Terminate해 ASG의 인스턴스 교체 자가 치유를 검증
+C) 운영자가 30% 인스턴스에 직접 부하 발생기를 실행하고 이상 시 수동으로 중단
 
-D) 운영자가 30% 인스턴스에 직접 부하 발생기를 실행하고 이상 시 수동으로 중단
+D) Target SelectionMode PERCENT(30) + Action CPU-Stress(PT5M) + Stop Condition(CloudWatch P99/에러율 Alarm)
 
-**정답: B**
+**정답: D**
 
-해설: 무작위 30%는 SelectionMode PERCENT(30)으로 폭발 반경을 제어하고, CPU 부하는 AWSFIS-Run-CPU-Stress를 5분(PT5M) 실행하며, 진짜 장애로 번질 때 즉시 중단은 CloudWatch Alarm 기반 Stop Condition으로 구현한다 — "작은 폭발 반경 + 빠른 중단"의 다층 방어다. ALL+Stop 없음(A)은 전체 영향에 안전망이 없어 위험하고, 전체 Terminate(C)는 의도(CPU 부하로 자가 치유 검증)와 다르며 과도하고, 수동(D)은 재현·자동화·안전 중단이 안 된다.
+해설: 무작위 30%는 SelectionMode PERCENT(30)으로 폭발 반경을 제어하고, CPU 부하는 AWSFIS-Run-CPU-Stress를 5분(PT5M) 실행하며, 진짜 장애로 번질 때 즉시 중단은 CloudWatch Alarm 기반 Stop Condition으로 구현한다 — "작은 폭발 반경 + 빠른 중단"의 다층 방어다. ALL+Stop 없음(B)은 전체 영향에 안전망이 없어 위험하고, 전체 Terminate(A)는 의도(CPU 부하로 자가 치유 검증)와 다르며 과도하고, 수동(C)은 재현·자동화·안전 중단이 안 된다.
 
 ---
 
@@ -187,15 +187,15 @@ D) 운영자가 30% 인스턴스에 직접 부하 발생기를 실행하고 이�
 
 A) 분기마다 한 번 엔지니어가 복원력 구성을 수동으로 점검하고 갭을 문서화
 
-B) EventBridge Scheduler로 FIS 카오스 실험을 주기 실행하고 결과를 Resilience Hub/CloudWatch로 모아 측정·실험·개선 루프를 정기 자동화
+B) 복원력 지표에 대한 CloudWatch 알람을 더 촘촘히 추가해 regression을 조기 감지
 
-C) 실제 장애가 발생했을 때 대응하며 그 경험을 다음 설계 개선에 반영
+C) EventBridge Scheduler로 FIS 카오스 실험을 주기 실행하고 결과를 Resilience Hub/CloudWatch로 모아 측정·실험·개선 루프를 정기 자동화
 
-D) 복원력 지표에 대한 CloudWatch 알람을 더 촘촘히 추가해 regression을 조기 감지
+D) 실제 장애가 발생했을 때 대응하며 그 경험을 다음 설계 개선에 반영
 
-**정답: B**
+**정답: C**
 
-해설: 코드·인프라가 바뀌면 어제 견디던 시스템이 오늘 깨질 수 있어, 복원력 검증은 일회성이 아니라 정기 반복이어야 한다. EventBridge Scheduler로 FIS 실험을 주기(예: 주 1회) 실행하고 결과를 Resilience Hub와 CloudWatch로 모으면, 측정→실험→개선 루프가 자동으로 돌아 regression을 조기에 잡는다. 분기 수동 점검(A)은 빈도가 낮고, 사후 대응(C)은 검증이 아니며, 알람만 추가(D)는 장애를 주입·검증하지 못한다.
+해설: 코드·인프라가 바뀌면 어제 견디던 시스템이 오늘 깨질 수 있어, 복원력 검증은 일회성이 아니라 정기 반복이어야 한다. EventBridge Scheduler로 FIS 실험을 주기(예: 주 1회) 실행하고 결과를 Resilience Hub와 CloudWatch로 모으면, 측정→실험→개선 루프가 자동으로 돌아 regression을 조기에 잡는다. 분기 수동 점검(A)은 빈도가 낮고, 사후 대응(D)은 검증이 아니며, 알람만 추가(B)는 장애를 주입·검증하지 못한다.
 
 ---
 
@@ -217,17 +217,17 @@ D) FIS 단독 — 장애를 주입해 실제 복구 시간을 측정하고 RTO/R
 
 **문제 12.** 글로벌 사용자에게 평소엔 지연 최저 리전으로 서비스하되, 한 리전이 죽으면 자동으로 건강한 리전만 응답하고, 데이터는 리전 간 비동기 복제로 유지하려 한다(관계형 DB, 쓰기는 한 곳). 올바른 조합은?
 
-A) Route 53 Simple Routing + RDS Single-AZ로 단일 리전에 단순 구성하고 장애 시 수동 전환
+A) Global Accelerator(anycast IP) + S3 CRR로 즉각 페일오버하고 데이터는 리전 간 객체 복제
 
 B) Route 53 Latency Routing + 헬스 체크 + Aurora Global Database(단일 리더 비동기 <1초, 장애 시 secondary promote)
 
-C) Route 53 Weighted 50:50 + DynamoDB Global Tables로 트래픽을 균등 분산하고 멀티 마스터 복제
+C) Route 53 Simple Routing + RDS Single-AZ로 단일 리전에 단순 구성하고 장애 시 수동 전환
 
-D) Global Accelerator(anycast IP) + S3 CRR로 즉각 페일오버하고 데이터는 리전 간 객체 복제
+D) Route 53 Weighted 50:50 + DynamoDB Global Tables로 트래픽을 균등 분산하고 멀티 마스터 복제
 
 **정답: B**
 
-해설: "지연 최저 리전 + 리전 장애 시 자동 제외"는 Latency Routing + 헬스 체크 조합이고, "관계형 DB·쓰기는 한 곳·리전 간 비동기 복제"는 Aurora Global Database(단일 리더, secondary 읽기 전용, <1초 비동기, 장애 시 secondary promote 수 분 단위)에 정확히 맞는다. Simple+Single-AZ(A)는 분산·HA가 없고, Weighted 50:50(C)은 지연을 고려 안 하며 DDB는 NoSQL이라 "관계형"과 안 맞고, Global Accelerator+S3 CRR(D)은 관계형 DB 복제가 아니다.
+해설: "지연 최저 리전 + 리전 장애 시 자동 제외"는 Latency Routing + 헬스 체크 조합이고, "관계형 DB·쓰기는 한 곳·리전 간 비동기 복제"는 Aurora Global Database(단일 리더, secondary 읽기 전용, <1초 비동기, 장애 시 secondary promote 수 분 단위)에 정확히 맞는다. Simple+Single-AZ(C)는 분산·HA가 없고, Weighted 50:50(D)은 지연을 고려 안 하며 DDB는 NoSQL이라 "관계형"과 안 맞고, Global Accelerator+S3 CRR(A)은 관계형 DB 복제가 아니다.
 
 ---
 

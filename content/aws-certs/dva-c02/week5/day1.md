@@ -142,24 +142,24 @@ D) 192.168.1.1-backup
 
 **문제 2.** 분기마다 한 번 접근하지만 접근 시 즉시 데이터가 필요한 규정 준수 로그를 저장하려 한다. 가장 비용 효율적인 스토리지 클래스는?
 
-A) S3 Standard
-B) S3 Standard-IA
-C) S3 Glacier Instant Retrieval
-D) S3 Glacier Flexible Retrieval
+A) S3 Glacier Instant Retrieval
+B) S3 Glacier Flexible Retrieval
+C) S3 Standard
+D) S3 Standard-IA
 
-**정답: C**
+**정답: A**
 해설: Glacier Instant Retrieval은 분기별(90일 이상 간격) 접근 패턴에 최적화되어 있으며, 밀리초 수준의 즉시 검색을 지원한다. Standard는 자주 접근하는 데이터용으로 분기 접근에는 과비용이고, Standard-IA는 30일 최소 보관에 즉시 검색을 지원하지만 Glacier IR보다 저장 비용이 높다. Glacier Flexible은 즉시 검색이 불가능하고 복구에 1~12시간이 필요하므로 "즉시 필요"라는 요건에 맞지 않다.
 
 ---
 
 **문제 3.** 2024년에 S3 Standard-IA에 10MB 파일을 업로드했다가 20일 후 삭제했다. 청구되는 저장 비용은?
 
-A) 20일치 비용
-B) 30일치 비용 (최소 저장 기간)
-C) 10일치 추가 비용
-D) 비용 없음 (삭제했으므로)
+A) 30일치 비용 (최소 저장 기간)
+B) 20일치 비용
+C) 비용 없음 (삭제했으므로)
+D) 10일치 추가 비용
 
-**정답: B**
+**정답: A**
 해설: S3 Standard-IA는 최소 저장 기간이 30일이다. 20일 만에 삭제해도 AWS는 남은 10일치 저장 비용을 청구한다. 이 규칙은 Glacier Instant Retrieval(90일), Glacier Flexible Retrieval(90일), Glacier Deep Archive(180일)에도 동일하게 적용된다. 최소 객체 크기(128KB) 요건도 있어서 작은 파일은 128KB 기준으로 과금된다.
 
 ---
@@ -167,47 +167,47 @@ D) 비용 없음 (삭제했으므로)
 **문제 4.** S3의 내구성과 가용성에 대한 올바른 설명은?
 
 A) S3 Standard의 내구성은 99.99%이고 가용성은 99.999999999%이다
-B) One Zone-IA의 내구성이 낮은 이유는 단일 AZ에 저장하기 때문이다
-C) S3 Standard의 내구성은 99.999999999%이고 One Zone-IA도 동일한 내구성이다
-D) Glacier의 내구성은 S3 Standard보다 낮다
+B) S3 Standard의 내구성은 99.999999999%이고 One Zone-IA도 동일한 내구성이다
+C) Glacier의 내구성은 S3 Standard보다 낮다
+D) One Zone-IA의 내구성이 낮은 이유는 단일 AZ에 저장하기 때문이다
 
-**정답: C**
-해설: 모든 S3 스토리지 클래스의 내구성은 99.999999999%(11 nines)로 동일하다. 내구성은 데이터 손실 확률을 뜻하는데, One Zone-IA는 단일 AZ 내에서 erasure coding으로 11 nines를 달성한다. 다만 AZ 전체가 물리적으로 파괴되는 극단적 재난 시에는 데이터 손실 위험이 있다. One Zone-IA가 낮은 것은 내구성이 아니라 **가용성**(99.5%)이다. B가 절반은 맞지만 "내구성이 낮다"는 표현은 정확하지 않다.
+**정답: B**
+해설: 모든 S3 스토리지 클래스의 내구성은 99.999999999%(11 nines)로 동일하다. 내구성은 데이터 손실 확률을 뜻하는데, One Zone-IA는 단일 AZ 내에서 erasure coding으로 11 nines를 달성한다. 다만 AZ 전체가 물리적으로 파괴되는 극단적 재난 시에는 데이터 손실 위험이 있다. One Zone-IA가 낮은 것은 내구성이 아니라 **가용성**(99.5%)이다. D가 절반은 맞지만 "내구성이 낮다"는 표현은 정확하지 않다.
 
 ---
 
 **문제 5.** 다음 중 S3 Intelligent-Tiering을 사용하면 안 되는 상황은?
 
 A) 접근 패턴이 불규칙한 수십만 개의 대용량 이미지 파일
-B) 수백만 개의 소형 로그 파일(평균 크기 50KB)
-C) 3개월에 한 번 분석하는 대용량 데이터셋
-D) 접근 패턴을 예측하기 어려운 사용자 업로드 파일
+B) 3개월에 한 번 분석하는 대용량 데이터셋
+C) 접근 패턴을 예측하기 어려운 사용자 업로드 파일
+D) 수백만 개의 소형 로그 파일(평균 크기 50KB)
 
-**정답: B**
+**정답: D**
 해설: S3 Intelligent-Tiering은 128KB 미만 객체를 모니터링하지 않고 자동 계층화 대상에서도 뺀다. 이런 객체는 항상 Frequent Access 계층 요금으로 과금되므로, 평균 50KB 파일 수백만 개를 넣어도 비용 절감 효과가 없다. 나머지 선택지는 접근 패턴이 불규칙하거나 예측하기 어려운 큰 객체라 Intelligent-Tiering의 전형적인 사용 사례다.
 
 ---
 
 **문제 6.** S3에서 PUT 요청으로 업로드 가능한 단일 객체의 최대 크기와, 그 이상을 업로드하려면 사용해야 하는 방법은?
 
-A) 최대 1GB, S3 Transfer Acceleration 사용
-B) 최대 5GB, Multipart Upload 사용
+A) 최대 100MB, Multipart Upload 사용
+B) 최대 1GB, S3 Transfer Acceleration 사용
 C) 최대 5TB, 제한 없음
-D) 최대 100MB, Multipart Upload 사용
+D) 최대 5GB, Multipart Upload 사용
 
-**정답: B**
+**정답: D**
 해설: 단일 PUT 요청으로는 최대 5GB까지 업로드할 수 있다. 5GB를 초과하는 객체는 Multipart Upload를 사용해야 하며(최대 5TB), 100MB 이상 객체에 대해서도 Multipart Upload를 권장한다. Multipart는 실패 시 해당 파트만 재전송하면 되고, 병렬 처리로 속도도 향상된다. Transfer Acceleration은 전 세계 어디서나 빠른 업로드를 제공하는 기능이지, 크기 제한과는 무관하다.
 
 ---
 
 **문제 7.** S3 Express One Zone에 대한 올바른 설명은?
 
-A) 여러 AZ에 데이터를 분산 저장하여 11 nines 내구성을 보장한다
-B) 일반 S3 버킷과 동일한 API로 사용할 수 있다
-C) Directory Bucket 유형을 사용하며 한 자릿수 밀리초의 지연 시간을 제공한다
-D) 모든 리전에서 사용 가능하다
+A) Directory Bucket 유형을 사용하며 한 자릿수 밀리초의 지연 시간을 제공한다
+B) 모든 리전에서 사용 가능하다
+C) 여러 AZ에 데이터를 분산 저장하여 11 nines 내구성을 보장한다
+D) 일반 S3 버킷과 동일한 API로 사용할 수 있다
 
-**정답: C**
+**정답: A**
 해설: S3 Express One Zone은 일반 General Purpose Bucket이 아닌 Directory Bucket이라는 새로운 유형을 사용한다. 단일 AZ에만 데이터를 저장하므로 AZ 장애 시 데이터 접근이 불가능하고, 2023년 기준 제한된 리전에서만 제공된다. 한 자릿수 밀리초의 일관된 지연으로, S3 Standard보다 최대 10배 빠른 데이터 접근을 제공한다. AI/ML 학습, HPC 워크로드처럼 반복적 데이터 접근이 필요한 경우에 최적화되어 있다.
 
 ---

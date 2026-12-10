@@ -162,48 +162,48 @@ Aurora Global Database의 Managed Planned Failover vs Unplanned Failover. Planne
 **문제 1.** 한 글로벌 금융 서비스가 Aurora PostgreSQL을 us-east-1에서 운영 중이다. eu-west-1에 DR 리전을 구성하려 하며 RPO < 1초, RTO 수 분 이내를 요구한다. 비용이 주요 제약은 아니다. 어떤 구성이 가장 적합한가?
 
 A) RDS Cross-Region Read Replica + 수동 Promote
-B) Aurora Global Database + R53 Failover Health Check
+B) S3 스냅샷 백업 + 복원
 C) DMS CDC로 실시간 동기 + 컷오버
-D) S3 스냅샷 백업 + 복원
+D) Aurora Global Database + R53 Failover Health Check
 
-**정답: B**
-해설: Aurora Global Database는 스토리지 레벨 복제로 RPO < 1초를 달성하고, 장애 시 Secondary를 Primary로 Promote하는 데 보통 몇 분이 걸린다. A는 RPO가 수초~수십 초로 1초를 보장하지 못하고 RTO가 길다. C는 DMS가 DR 솔루션으로 부적합하다(마이그레이션 도구). D는 RPO/RTO 요건 불충족.
+**정답: D**
+해설: Aurora Global Database는 스토리지 레벨 복제로 RPO < 1초를 달성하고, 장애 시 Secondary를 Primary로 Promote하는 데 보통 몇 분이 걸린다. A는 RPO가 수초~수십 초로 1초를 보장하지 못하고 RTO가 길다. C는 DMS가 DR 솔루션으로 부적합하다(마이그레이션 도구). B는 RPO/RTO 요건 불충족.
 
 ---
 
 **문제 2.** 한 e-commerce가 DynamoDB를 us-east-1에서 운영 중이다. ap-southeast-1에도 동일 데이터가 필요하고, 양 리전에서 쓰기가 발생한다. 충돌 가능성이 있어도 "결국 수렴"하면 된다. 어떤 서비스가 적합한가?
 
-A) Aurora Global Database
-B) DynamoDB Global Tables
-C) ElastiCache Global Datastore
-D) RDS Cross-Region Read Replica
+A) ElastiCache Global Datastore
+B) RDS Cross-Region Read Replica
+C) Aurora Global Database
+D) DynamoDB Global Tables
 
-**정답: B**
+**정답: D**
 해설: 양방향(마스터-마스터) 쓰기 + 최종 일관성(LWW) = DynamoDB Global Tables의 정확한 사용 케이스다. Aurora Global은 단일 Primary(단방향 쓰기)다. ElastiCache Global Datastore는 캐시용. RDS Read Replica는 단방향.
 
 ---
 
 **문제 3.** 한 회사가 "RTO 15분, RPO 5분"을 요구하는 DR 전략을 선택해야 한다. 비용은 최소화하려 한다. 가장 적합한 DR 패턴은?
 
-A) Backup & Restore
-B) Pilot Light
-C) Warm Standby
-D) Multi-Site Active-Active
+A) Multi-Site Active-Active
+B) Backup & Restore
+C) Pilot Light
+D) Warm Standby
 
-**정답: C**
+**정답: D**
 해설: Warm Standby는 축소 스택이 상시 운영되어 RTO 수분~15분, RPO 분 단위를 달성한다. Pilot Light는 앱 서버 부팅 시간 때문에 RTO 15분이 불확실하다. Active-Active는 비용 최소화 조건에 과잉. Backup & Restore는 RTO 수시간으로 불충족.
 
 ---
 
 **문제 4.** 멀티 리전 Active-Active에서 SRE 팀이 리전 페일오버를 "의도적으로, 안전하게" 수동 제어하고 싶다. 자동 페일오버의 flapping 위험을 막으려 한다. 어떤 서비스를 쓰는가?
 
-A) Route 53 Failover 라우팅 (자동 Health Check)
-B) Route 53 ARC (Application Recovery Controller)
-C) CloudWatch Alarm + Lambda 자동화
-D) Global Accelerator 트래픽 다이얼
+A) Route 53 ARC (Application Recovery Controller)
+B) CloudWatch Alarm + Lambda 자동화
+C) Global Accelerator 트래픽 다이얼
+D) Route 53 Failover 라우팅 (자동 Health Check)
 
-**정답: B**
-해설: Route 53 ARC는 Safety Rule로 "최소 N개 컨트롤을 켜야만 전환 가능"을 강제해 flapping과 완전 차단을 막는다. 수동 스위치로 의도적 페일오버에 최적. A는 자동 전환이라 flapping 위험. C는 커스텀 자동화라 운영 부담 증가.
+**정답: A**
+해설: Route 53 ARC는 Safety Rule로 "최소 N개 컨트롤을 켜야만 전환 가능"을 강제해 flapping과 완전 차단을 막는다. 수동 스위치로 의도적 페일오버에 최적. D는 자동 전환이라 flapping 위험. B는 커스텀 자동화라 운영 부담 증가.
 
 ---
 
@@ -221,24 +221,24 @@ D) S3 Cross-Region Replication + Presigned URL
 
 **문제 6.** 한 회사가 멀티 리전 Active-Active를 구성했는데, 아주 드물게 같은 사용자 레코드가 두 리전에서 동시에 수정되어 불일치가 발생한다. 이 회사는 금융 시스템이라 충돌이 허용되지 않는다. 어떻게 해결하는가?
 
-A) DynamoDB Global Tables의 LWW를 그대로 쓴다
+A) 모든 쓰기를 Single AZ EC2에서만 처리한다
 B) Aurora Global Database로 단일 Primary 쓰기만 허용한다
-C) 충돌 시 Lambda로 자동 merge한다
-D) 모든 쓰기를 Single AZ EC2에서만 처리한다
+C) DynamoDB Global Tables의 LWW를 그대로 쓴다
+D) 충돌 시 Lambda로 자동 merge한다
 
 **정답: B**
-해설: 금융 시스템에서 충돌 불허 = 단일 쓰기 지점이 필요. Aurora Global Database는 Primary 리전에서만 쓰기를 처리하고 Secondary는 읽기만 가능해 충돌 자체가 발생하지 않는다. RPO < 1초로 재해 복구도 가능. A는 충돌 허용, C는 merge 로직 복잡도와 오류 가능성, D는 멀티 리전의 의미가 없다.
+해설: 금융 시스템에서 충돌 불허 = 단일 쓰기 지점이 필요. Aurora Global Database는 Primary 리전에서만 쓰기를 처리하고 Secondary는 읽기만 가능해 충돌 자체가 발생하지 않는다. RPO < 1초로 재해 복구도 가능. C는 충돌 허용, D는 merge 로직 복잡도와 오류 가능성, A는 멀티 리전의 의미가 없다.
 
 ---
 
 **문제 7.** 한 게임 회사가 글로벌 사용자에게 UDP 기반 매치메이킹 서버를 서비스한다. us-east-1이 장애 시 ap-northeast-2로 수초 내 페일오버되어야 한다. 어떤 서비스를 선택하는가?
 
-A) Route 53 Latency-Based Routing
-B) CloudFront + Lambda@Edge
-C) Global Accelerator + NLB
-D) API Gateway Regional 엔드포인트
+A) Global Accelerator + NLB
+B) API Gateway Regional 엔드포인트
+C) CloudFront + Lambda@Edge
+D) Route 53 Latency-Based Routing
 
-**정답: C**
+**정답: A**
 해설: UDP 프로토콜 지원 + 수초 내 페일오버(DNS 캐시 우회) = Global Accelerator. Route 53 LBR은 DNS TTL 때문에 페일오버가 수분 걸린다. CloudFront는 UDP 미지원. API Gateway는 HTTP 전용.
 
 ---

@@ -387,58 +387,58 @@ From Week 3 onward, we move to detection and logging (CloudTrail, GuardDuty, Sec
 
 **Question 1.** A user in the prod account has `AdministratorAccess` assigned, but launching EC2 in `eu-west-1` is denied and `explicitDeny` is recorded in CloudTrail. What are the most likely cause and the solution?
 
-A) The IAM policy is insufficient, so add a broader policy  
-B) A Region-restriction SCP is attached to the prod OU, so work in an allowed Region or modify the SCP  
-C) Reassign the Permission Set  
-D) Enable MFA  
+A) A Region-restriction SCP is attached to the prod OU, so work in an allowed Region or modify the SCP  
+B) Reassign the Permission Set  
+C) Enable MFA  
+D) The IAM policy is insufficient, so add a broader policy  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: AdministratorAccess is only an Identity policy and cannot exceed the ceiling of an SCP. The combination of `eu-west-1` + EC2 + explicitDeny is typically caused by a Region-restriction SCP. An SCP Deny cannot be lifted by an IAM Allow, so broadening the policy is useless; you must work in an allowed Region or modify the SCP itself.
 
 ---
 
 **Question 2.** While delegating role creation to developers, we want to achieve all of (1) blocking privilege escalation, (2) Region restriction, and (3) per-team resource isolation. What is the correct combination of tools?
 
-A) Solve everything with a single SCP  
-B) Solve everything with a single Permission Boundary  
-C) Use SCP (Region restriction) + enforced Permission Boundary (blocking privilege escalation) + ABAC (team isolation) together  
-D) Give AdministratorAccess and monitor with CloudTrail  
+A) Give AdministratorAccess and monitor with CloudTrail  
+B) Use SCP (Region restriction) + enforced Permission Boundary (blocking privilege escalation) + ABAC (team isolation) together  
+C) Solve everything with a single Permission Boundary  
+D) Solve everything with a single SCP  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: The three requirements are each handled by a different layer. Region restriction is solved by an SCP, blocking privilege escalation by enforced Boundary attachment, and team isolation by ABAC. No single tool can satisfy all three. AdministratorAccess + after-the-fact monitoring is detection, not prevention, and is unsuitable for delegation security.
 
 ---
 
 **Question 3.** The security team in the Audit account must read the S3 log buckets of multiple prod accounts. What method uses temporary credentials, leaves an audit trail, and prevents the confused deputy problem?
 
-A) Create an IAM user in the prod account and share the access key  
-B) Create a read-only role in each prod account, and in the trust policy allow AssumeRole only from the Audit account plus an ExternalId condition  
-C) Make all buckets public  
-D) Give the Audit account AdministratorAccess  
+A) Make all buckets public  
+B) Give the Audit account AdministratorAccess  
+C) Create an IAM user in the prod account and share the access key  
+D) Create a read-only role in each prod account, and in the trust policy allow AssumeRole only from the Audit account plus an ExternalId condition  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: For cross-account reading, the standard is to create a least-privilege role in each account and allow only the Audit account to AssumeRole through the trust policy. It uses temporary credentials, AssumeRole is recorded in CloudTrail, and the ExternalId condition prevents the confused deputy. Sharing an access key risks leaking long-term credentials, public buckets are a serious exposure, and AdministratorAccess violates least privilege.
 
 ---
 
 **Question 4.** In the scenario "consistently apply standard SCP guardrails and Identity Center mappings to 50 new accounts while minimizing operational burden," what is the most appropriate solution?
 
-A) Manually configure SCPs and Permission Sets for each account  
-B) Apply OU guardrails and Account Factory standardization with AWS Control Tower  
-C) Deploy Lambda automation separately to each account  
-D) Merge all accounts into one  
+A) Deploy Lambda automation separately to each account  
+B) Manually configure SCPs and Permission Sets for each account  
+C) Merge all accounts into one  
+D) Apply OU guardrails and Account Factory standardization with AWS Control Tower  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The keywords "minimize operational burden + multi-account standardization" point to Control Tower. Control Tower provides OU-level SCP guardrails as a managed feature and, through Account Factory, automatically applies standard settings and Identity Center mappings when a new account is created. Manual configuration and per-account Lambda carry a high operational burden, and merging accounts breaks blast radius isolation.
 
 ---
 
 **Question 5.** Which of the following is grouped only with tools that "do not grant permissions and only restrict the upper limit"?
 
-A) Identity policy, Resource policy  
+A) Identity policy, SCP  
 B) SCP, Permission Boundary, Session Policy  
-C) Identity policy, SCP  
-D) Resource policy, ABAC  
+C) Resource policy, ABAC  
+D) Identity policy, Resource policy  
 
 **Answer: B**  
 Explanation: SCPs, Permission Boundaries, and Session Policies are all guardrails that do not grant permissions and only set the upper limit (ceiling). Actual permission granting is handled by Identity policies and Resource policies. Therefore every choice that mixes in granting tools (Identity/Resource) is wrong, and the correct answer is the one that groups only the three guardrails.

@@ -44,6 +44,8 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 >
 > **함정**: Lightsail Containers는 스펙트럼 맨 오른쪽처럼 보이지만 **Auto Scaling이 없다**. 트래픽이 변동하는 서비스에는 App Runner를 선택해야 한다.
 
+> **참고: 신규 고객 불가(2026-04-30)** - AWS App Runner는 2026-04-30부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용 가능하며 신규 기능은 계획되어 있지 않다). AWS는 후속으로 Amazon ECS Express Mode를 안내한다. 시험·학습 개념으로는 그대로 유효하므로 아래 내용은 유지한다.
+
 ---
 
 ## Week 6 핵심 비교 요약표
@@ -334,15 +336,15 @@ Auto Scaling (Capacity Provider / HPA / Karpenter)
 
 EKS 클러스터에서 ECR Private 이미지를 pull하려는데 Pod가 `ImagePullBackOff` 상태다. 원인과 해결 방법으로 가장 적절한 것은?
 
-A) EKS Node IAM Role에 `ecr:GetAuthorizationToken`, `ecr:BatchGetImage` 권한 추가 또는 IRSA로 ServiceAccount에 ECR 권한 부여. Cross-Account ECR인 경우 ECR Repository Policy에 소스 계정 허용 추가
+A) Karpenter NodePool에 GPU 인스턴스 추가
 
-B) Pod CPU/메모리 Limit 증가
+B) Helm Chart의 values.yaml 수정
 
-C) Karpenter NodePool에 GPU 인스턴스 추가
+C) Pod CPU/메모리 Limit 증가
 
-D) Helm Chart의 values.yaml 수정
+D) EKS Node IAM Role에 `ecr:GetAuthorizationToken`, `ecr:BatchGetImage` 권한 추가 또는 IRSA로 ServiceAccount에 ECR 권한 부여. Cross-Account ECR인 경우 ECR Repository Policy에 소스 계정 허용 추가
 
-**정답: A**
+**정답: D**
 
 해설: `ImagePullBackOff`는 이미지 pull 권한 부족이 1순위 원인이다. EKS에서 ECR 접근은 Node IAM Role(모든 Pod 공유) 또는 IRSA(Pod별 개별 권한) 방식을 사용한다. Cross-Account ECR의 경우 추가로 ECR Repository Policy에서 소스 계정을 명시적으로 허용해야 한다. 이미지 이름 오타나 태그 미존재도 같은 증상이 나타나므로 URI 확인도 병행한다.
 
@@ -354,13 +356,13 @@ GitHub manifests 저장소에 commit이 발생하면 EKS에 자동으로 반영�
 
 A) CodePipeline → `helm upgrade` 자동 실행
 
-B) ArgoCD Application에 `syncPolicy.automated: {selfHeal: true, prune: true}` 설정
+B) EventBridge + Lambda → `kubectl apply`
 
-C) EventBridge + Lambda → `kubectl apply`
+C) CodeDeploy EC2 배포 그룹
 
-D) CodeDeploy EC2 배포 그룹
+D) ArgoCD Application에 `syncPolicy.automated: {selfHeal: true, prune: true}` 설정
 
-**정답: B**
+**정답: D**
 
 해설: Git을 Single Source of Truth로 유지하고, 클러스터 상태가 Git과 drift될 때 자동 복구하려면 GitOps Pull 모델이 필요하다. ArgoCD의 `selfHeal: true`는 클러스터 상태가 Git과 달라질 때 자동으로 재동기화하고, `prune: true`는 Git에서 삭제된 리소스를 클러스터에서도 삭제한다. CodePipeline/Lambda 방식은 Push 모델로, 지속적인 drift 감지 및 자동 복구 기능이 없다.
 
@@ -372,9 +374,9 @@ ECR에 이미지가 푸시되면 자동으로 EKS Pod가 새 이미지로 교체
 
 A) ECR push → `argocd-image-updater`가 manifests 저장소에 새 이미지 태그 commit → ArgoCD가 자동 sync → Pod 교체
 
-B) Lambda가 1분마다 ECR API 폴링 → 새 이미지 감지 시 `kubectl set image` 실행
+B) CodeBuild에서 `helm upgrade` 직접 실행
 
-C) CodeBuild에서 `helm upgrade` 직접 실행
+C) Lambda가 1분마다 ECR API 폴링 → 새 이미지 감지 시 `kubectl set image` 실행
 
 D) ECR Event → SNS → CodeDeploy 트리거
 
@@ -388,15 +390,15 @@ D) ECR Event → SNS → CodeDeploy 트리거
 
 ECS Cluster Autoscaler가 특정 인스턴스 타입만 사용하여 Pod 스케줄링 실패가 잦다. 가장 적절한 해결 방법은?
 
-A) ASG에 추가 인스턴스 타입을 포함한 Mixed Instances Policy 구성 또는 Karpenter로 교체하여 Pod 요청에 최적인 인스턴스 타입을 동적 선택
+A) Lambda로 EC2 `RunInstances` API 직접 호출
 
 B) Fargate만 사용하도록 강제 마이그레이션
 
-C) Lambda로 EC2 `RunInstances` API 직접 호출
+C) Spot Instance Block 사용
 
-D) Spot Instance Block 사용
+D) ASG에 추가 인스턴스 타입을 포함한 Mixed Instances Policy 구성 또는 Karpenter로 교체하여 Pod 요청에 최적인 인스턴스 타입을 동적 선택
 
-**정답: A**
+**정답: D**
 
 해설: ECS에서 EC2 기반 Cluster Auto Scaling의 인스턴스 타입 제한은 ASG Mixed Instances Policy로 다양한 타입을 허용하거나, EKS라면 Karpenter로 교체하는 것이 최선이다. Karpenter는 pending Pod의 resource request를 분석하여 최적 인스턴스 타입을 ASG 없이 직접 프로비저닝한다. 스케일 속도도 Cluster Autoscaler 대비 약 2-4배 빠르다.
 
@@ -408,9 +410,9 @@ npm 의존성의 CVE를 지속적으로 모니터링하고 발견 시 AWS Securi
 
 A) Enhanced Scanning 활성화, `scanFrequency: CONTINUOUS_SCAN`, Inspector와 Security Hub 통합
 
-B) Basic Scanning 활성화, 매주 수동 검토
+B) Lambda로 `describe-image-scan-findings` 폴링 후 Security Hub에 수동 전송
 
-C) Lambda로 `describe-image-scan-findings` 폴링 후 Security Hub에 수동 전송
+C) Basic Scanning 활성화, 매주 수동 검토
 
 D) Amazon GuardDuty 단독 사용
 
@@ -424,15 +426,15 @@ D) Amazon GuardDuty 단독 사용
 
 Docker Hub Rate Limit으로 EKS 노드에서 public 이미지 pull이 실패한다. 가장 적절한 해결책은?
 
-A) ECR Pull Through Cache 구성 — Docker Hub, Quay, Kubernetes Container Registry를 ECR로 프록시하여 내부 pull
+A) 추가 NAT Gateway로 IP 다양화
 
 B) 이미지 pull 빈도를 줄이는 `imagePullPolicy: Never` 설정
 
-C) 추가 NAT Gateway로 IP 다양화
+C) 노드 수를 늘려 pull 요청 분산
 
-D) 노드 수를 늘려 pull 요청 분산
+D) ECR Pull Through Cache 구성 — Docker Hub, Quay, Kubernetes Container Registry를 ECR로 프록시하여 내부 pull
 
-**정답: A**
+**정답: D**
 
 해설: ECR Pull Through Cache는 Docker Hub, Quay, Kubernetes Container Registry, ECR Public 등 외부 레지스트리를 ECR 앞에 캐시하는 기능이다. 첫 pull 시에만 외부 레지스트리에서 가져오고 이후에는 ECR에서 캐시된 이미지를 반환한다. Rate Limit 문제뿐 아니라 네트워크 지연 감소와 IAM 기반 접근 제어 통일이라는 부가 이점도 있다.
 
@@ -444,13 +446,13 @@ EKS Pod이 특정 S3 버킷에만 접근해야 하며, 다른 Pod은 같은 버�
 
 A) 모든 EKS 노드의 EC2 IAM Role에 S3 전체 접근 권한 부여
 
-B) 특정 ServiceAccount에 IRSA로 해당 S3 버킷만 허용하는 IAM Role 매핑
+B) Pod 환경 변수에 IAM User Access Key 주입
 
-C) Pod 환경 변수에 IAM User Access Key 주입
+C) Lambda를 통한 S3 접근 우회
 
-D) Lambda를 통한 S3 접근 우회
+D) 특정 ServiceAccount에 IRSA로 해당 S3 버킷만 허용하는 IAM Role 매핑
 
-**정답: B**
+**정답: D**
 
 해설: IRSA(IAM Roles for Service Accounts)는 Kubernetes ServiceAccount를 IAM Role과 매핑하여 Pod 레벨의 최소 권한을 구현한다. EKS OIDC 공급자를 IAM에 등록하고, IAM Role의 신뢰 정책에 ServiceAccount를 조건으로 설정하면 해당 ServiceAccount를 사용하는 Pod만 그 IAM Role을 assume할 수 있다. 노드 EC2 Role에 권한을 부여하면 같은 노드의 모든 Pod이 권한을 공유하므로 최소 권한 원칙에 위배된다.
 
@@ -460,15 +462,15 @@ D) Lambda를 통한 S3 접근 우회
 
 단순 REST API 5개를 운영하는 팀의 인원은 개발자 3명이며, 인프라 전문가가 없다. 가장 운영 부담이 낮은 배포 구성은?
 
-A) EKS + Helm + ArgoCD (완전 GitOps)
+A) App Runner (소스 저장소 또는 ECR 이미지 기반 자동 배포, 자동 스케일링)
 
-B) App Runner (소스 저장소 또는 ECR 이미지 기반 자동 배포, 자동 스케일링)
+B) EKS + Helm + ArgoCD (완전 GitOps)
 
 C) ECS EC2 기반 클러스터
 
 D) EC2 Auto Scaling Group + Nginx
 
-**정답: B**
+**정답: A**
 
 해설: App Runner는 로드 밸런서, Task Definition, 서비스 디스커버리, Auto Scaling 설정 등을 추상화하여 이미지 URI만 지정하면 자동으로 배포하고 트래픽에 따라 자동 스케일링한다. Fargate보다 운영 복잡도가 낮고, EKS는 쿠버네티스 운영 전문 지식이 필요하다. 단, Lightsail Containers는 Auto Scaling이 없으므로 트래픽 변동이 있는 API에는 적합하지 않다.
 
@@ -478,15 +480,15 @@ D) EC2 Auto Scaling Group + Nginx
 
 ECS Service에서 Spot 인스턴스를 최대한 활용하되, 서비스 안정성을 위해 최소 2개의 Task는 항상 On-Demand로 보장해야 한다. Capacity Provider Strategy 구성은?
 
-A) `FARGATE_SPOT`만 사용
+A) `FARGATE`만 사용 (Spot 미사용)
 
-B) `[{capacityProvider: "FARGATE", base: 2, weight: 1}, {capacityProvider: "FARGATE_SPOT", base: 0, weight: 4}]`
+B) `FARGATE_SPOT`만 사용
 
-C) `FARGATE`만 사용 (Spot 미사용)
+C) EC2 Capacity Provider만 사용
 
-D) EC2 Capacity Provider만 사용
+D) `[{capacityProvider: "FARGATE", base: 2, weight: 1}, {capacityProvider: "FARGATE_SPOT", base: 0, weight: 4}]`
 
-**정답: B**
+**정답: D**
 
 해설: Capacity Provider Strategy에서 `base`는 해당 provider로 실행할 최소 Task 수를 의미하고, `weight`는 비율을 결정한다. `FARGATE base: 2`는 반드시 2개의 Task를 On-Demand로 실행하겠다는 의미다. 나머지 Task는 `weight` 비율(FARGATE 1 : FARGATE_SPOT 4)로 배분된다. 예를 들어 전체 10 Task라면 FARGATE 2개(base) + FARGATE 약 2개(weight) + FARGATE_SPOT 약 6개(weight)가 된다.
 
@@ -496,15 +498,15 @@ D) EC2 Capacity Provider만 사용
 
 ECS Service에서 `latest` 태그 이미지를 교체했는데 ECS가 새 이미지를 가져오지 않는다. 가장 적절한 해결 방법은?
 
-A) ECS Service를 삭제하고 재생성
+A) ECS Task를 수동으로 종료하여 재시작 유도
 
-B) `aws ecs update-service --cluster my-cluster --service my-service --force-new-deployment`
+B) ECR에서 이미지를 삭제하고 재푸시
 
-C) ECS Task를 수동으로 종료하여 재시작 유도
+C) `aws ecs update-service --cluster my-cluster --service my-service --force-new-deployment`
 
-D) ECR에서 이미지를 삭제하고 재푸시
+D) ECS Service를 삭제하고 재생성
 
-**정답: B**
+**정답: C**
 
 해설: ECS는 이미지 태그가 변경되지 않으면 새로운 이미지가 존재하더라도 Task를 교체하지 않는다. `--force-new-deployment`는 이미지 변경 없이도 새 Task를 시작하여 ECS가 ECR에서 최신 이미지를 pull하도록 강제한다. 근본 해결책은 CI/CD 파이프라인에서 commit SHA 등 고유한 태그를 사용하여 `latest` 의존성을 없애는 것이다. ECR `imageTagMutability: IMMUTABLE` 설정도 함께 권장된다.
 
@@ -514,15 +516,15 @@ D) ECR에서 이미지를 삭제하고 재푸시
 
 App Runner 서비스가 VPC 내부의 RDS PostgreSQL에 접근해야 한다. 동시에 이 App Runner 서비스는 인터넷에서는 접근 불가하고, VPC 내부 ALB를 통해서만 접근 가능해야 한다. 올바른 구성은?
 
-A) VPC Connector로 아웃바운드(App Runner → RDS) 설정, Private Ingress로 인바운드(VPC → App Runner) 설정
+A) App Runner를 VPC 서브넷에 직접 배포
 
-B) VPC Connector만 설정하면 아웃바운드/인바운드 모두 처리됨
+B) 보안 그룹에서 인터넷 소스 차단
 
-C) 보안 그룹에서 인터넷 소스 차단
+C) VPC Connector만 설정하면 아웃바운드/인바운드 모두 처리됨
 
-D) App Runner를 VPC 서브넷에 직접 배포
+D) VPC Connector로 아웃바운드(App Runner → RDS) 설정, Private Ingress로 인바운드(VPC → App Runner) 설정
 
-**정답: A**
+**정답: D**
 
 해설: App Runner의 VPC 연결은 방향별로 독립적으로 설정한다. VPC Connector는 아웃바운드 전용으로, App Runner에서 VPC 내 RDS, ElastiCache, 내부 ALB 등에 접근할 때 사용한다. Private Ingress는 인바운드 전용으로, `IngressConfiguration.IsPubliclyAccessible: false`로 설정하면 App Runner 서비스가 인터넷에 노출되지 않고 VPC 내부에서만 접근 가능해진다. 두 설정은 독립적이며 각각 별도로 구성해야 한다.
 
@@ -534,9 +536,9 @@ D) App Runner를 VPC 서브넷에 직접 배포
 
 A) AWS App2Container (a2c) — 실행 중인 Java 애플리케이션을 분석하여 Dockerfile, ECS Task Definition, CloudFormation 템플릿 자동 생성
 
-B) AWS CDK — 인프라를 코드로 정의하여 ECS 스택 생성
+B) Elastic Beanstalk — 레거시 Java 앱 직접 배포
 
-C) Elastic Beanstalk — 레거시 Java 앱 직접 배포
+C) AWS CDK — 인프라를 코드로 정의하여 ECS 스택 생성
 
 D) AWS Migration Hub — 마이그레이션 추적 대시보드
 
@@ -580,7 +582,7 @@ D) AWS Migration Hub — 마이그레이션 추적 대시보드
 - ECS: Rolling vs Blue/Green 파일 형식, Auto Scaling (Application Auto Scaling + Capacity Provider), ECS Exec
 - EKS: GitOps (ArgoCD/Flux), IRSA, Karpenter vs Cluster Autoscaler, argocd-image-updater
 - App Runner: Access Role vs Instance Role, VPC Connector (아웃바운드) vs Private Ingress (인바운드), MaxConcurrency 스케일
-- ECS Copilot: Manifest YAML → CloudFormation 자동 생성 (Infrastructure as Intent)
+- ECS Copilot(2026-06-12 지원 종료, AWS는 대체 솔루션 이전 권고): Manifest YAML → CloudFormation 자동 생성 (Infrastructure as Intent)
 - App2Container: 레거시 Java/.NET → ECS 컨테이너화 마이그레이션 도구
 - Lightsail Containers: Auto Scaling 없음 — 시험 함정
 

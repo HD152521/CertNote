@@ -142,7 +142,7 @@ When you see "separate costs by department/project," "allocate costs to teams," 
 
 Stringing the four tools together into one flow:
 
-![See (Cost Explorer) → Block (Budgets) → Dig deep (CUR) → Attribute (Cost allocation tags)](/diagrams/clf-c02-w5-cost-tools-flow.svg)
+![See (Cost Explorer) → Block (Budgets) → Dig deep (CUR) → Attribute (Cost allocation tags)](/diagrams/en/clf-c02-w5-cost-tools-flow.svg)
 
 ## Telling the Confusing Four Apart at Once
 
@@ -206,22 +206,22 @@ In the next article, we'll look at how AWS helps us when problems arise — supp
 
 **Question 1.** You want to analyze in a graph which services cost the most over the past few months and forecast future costs. Which tool is the best fit?
 
-A) AWS Budgets  
-B) AWS Cost Explorer  
+A) AWS Cost Explorer  
+B) AWS Budgets  
 C) Cost allocation tags  
 D) AWS CloudTrail  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Cost Explorer is an analysis tool that visualizes past cost and usage and forecasts future costs. Budgets is for budget-exceeded alerts, cost allocation tags are merely a cost-breakdown basis and don't perform analysis or forecasting themselves, and CloudTrail is an API audit log, not a cost analysis tool.
 
 ---
 
 **Question 2.** You set a monthly budget and want to automatically receive a notification when actual costs reach a set percentage of that limit, to prevent overruns. Which tool is the best fit?
 
-A) AWS Cost Explorer  
-B) AWS Cost and Usage Report  
+A) AWS Pricing Calculator  
+B) AWS Cost Explorer  
 C) AWS Budgets  
-D) AWS Pricing Calculator  
+D) AWS Cost and Usage Report  
 
 **Answer: C**  
 Explanation: AWS Budgets sets cost and usage budgets and sends notifications when a threshold is reached or exceeded, preventing bill bombs. Cost Explorer is for after-the-fact analysis, CUR is for detailed data export, and Pricing Calculator is for advance cost estimation — threshold alerting is not their core function.
@@ -230,24 +230,24 @@ Explanation: AWS Budgets sets cost and usage budgets and sends notifications whe
 
 **Question 3.** An accounting team wants to export the most detailed line-item billing data — broken down to the hourly level — to S3 for custom analysis with Athena. Which is the best fit?
 
-A) AWS Budgets  
-B) AWS Cost and Usage Report (CUR)  
-C) AWS Cost Explorer  
-D) Cost allocation tags  
+A) Cost allocation tags  
+B) AWS Cost Explorer  
+C) AWS Budgets  
+D) AWS Cost and Usage Report (CUR)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: CUR is the most detailed cost and usage data AWS provides, well suited for exporting to S3 and doing custom analysis with Athena and QuickSight. Cost Explorer is dashboard-level visualization, Budgets is budget alerts, and tags are a cost-breakdown basis — different from raw-data analysis.
 
 ---
 
 **Question 4.** Several teams share the same account, and you want to separate the costs each team incurs and settle them by department. Which feature should you use first?
 
-A) Cost allocation tags  
-B) Spot Instances  
-C) AWS Budgets  
-D) Free Tier  
+A) AWS Budgets  
+B) Free Tier  
+C) Cost allocation tags  
+D) Spot Instances  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: Activating cost allocation tags lets you break costs down by tags like Team and Project and allocate/settle them by department. Budgets is budget alerts, and Spot/Free Tier are pricing models / free allowances, unrelated to separating costs by team.
 
 ---

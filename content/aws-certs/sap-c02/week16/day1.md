@@ -1,8 +1,8 @@
-# Day 1 - 도메인 1 종합: 복잡한 조직 설계 (26%) — 멀티 계정 거버넌스의 역사, 라우팅 이론, 하이브리드 암호화, 격리 경계의 CS 원리
+# Day 1 - 멀티 계정·네트워크·하이브리드 종합 (C03 도메인 1·2·5에 걸침) — 멀티 계정 거버넌스의 역사, 라우팅 이론, 하이브리드 암호화, 격리 경계의 CS 원리
 
-SAP-C02 도메인 1 "Design Solutions for Organizational Complexity"는 비중 26%로 첫 도메인이다(가장 큰 비중은 도메인 2 신규 솔루션 설계의 29%). Pro 시험의 본질은 "Account 1개 + VPC 1개 + Region 1개"의 SAA 수준을 벗어나, **수십~수백 계정 + 수십 VPC + 멀티 리전 + 온프레미스 연동**이라는 실제 엔터프라이즈 환경을 가정한 시나리오를 풀어내는 능력이다. 이 글의 도메인 구분과 비중은 SAP-C02 기준이며, SAP-C03은 5개 도메인으로 재편됐다.
+이 day는 SAP-C02의 옛 도메인 "Design Solutions for Organizational Complexity"(26%) 범위를 종합한다. SAP-C03에서는 이 범위가 한 도메인으로 모이지 않고 **도메인 2 보안·규정 준수·거버넌스(25%)**(신원 보안, SCP·RCP, 랜딩 존, 중앙 로깅), **도메인 1 클라우드 기반 아키텍처 설계 및 구현(25%)**(하이브리드 통합, 네트워크 설계), **도메인 5 운영 우수성 및 자동화(20%)**(멀티 계정·멀티 리전 배포)로 나뉘어 들어갔다. Pro 시험의 본질은 "Account 1개 + VPC 1개 + Region 1개"의 SAA 수준을 벗어나, **수십~수백 계정 + 수십 VPC + 멀티 리전 + 온프레미스 연동**이라는 실제 엔터프라이즈 환경을 가정한 시나리오를 풀어내는 능력이다. 도메인 대응은 AWS 공식 SAP-C02/C03 비교 페이지(https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html)의 재분류 목록을 따랐다.
 
-오늘은 도메인 1 전체를 4개 영역(거버넌스·네트워크·통합 보안·하이브리드)으로 정리하되, 각 도구의 **역사적 배경·내부 동작·CS 이론·실제 사고 사례**를 깊이 분해한다. 단순 키워드 매핑을 넘어 "왜 이 구조가 됐는가"를 이해하면 변형 시나리오도 풀린다.
+오늘은 이 범위 전체를 4개 영역(거버넌스·네트워크·통합 보안·하이브리드)으로 정리하되, 각 도구의 **역사적 배경·내부 동작·CS 이론·실제 사고 사례**를 깊이 분해한다. 단순 키워드 매핑을 넘어 "왜 이 구조가 됐는가"를 이해하면 변형 시나리오도 풀린다.
 
 ## 영역 1: 거버넌스 — 계정은 가장 강한 격리 경계
 
@@ -115,9 +115,9 @@ DX의 기본은 **평문**이다 — 전용선이지만 암호화하지 않는�
 
 ## 정리
 
-도메인 1은 **엔터프라이즈 멀티 계정 + 멀티 VPC + 하이브리드의 통합 거버넌스**를 묻는다. 핵심 통찰: (1) 계정은 가장 강한 격리 경계(NIST 직무 분리의 물리화), SCP는 권한을 주지 않고 천장만 씌우며 root도 막는다, (2) 네트워크는 그래프 복잡도 — Peering은 N² 비전이, TGW는 O(N) 전이 + 다중 라우팅 테이블 격리, DX 페일오버는 BGP+BFD, (3) 통합 보안은 위임 관리자 + 신규 계정 자동 가입, (4) 하이브리드는 데이터 잔존이면 Outposts, 대역폭 수학으로 Snow vs DataSync. 시나리오 키워드 → 직답 매핑을 머리에 박는 것이 가장 빠른 대비다.
+조직 복잡성 설계(옛 C02 도메인 1, C03에서는 도메인 1·2·5로 분산)는 **엔터프라이즈 멀티 계정 + 멀티 VPC + 하이브리드의 통합 거버넌스**를 묻는다. 핵심 통찰: (1) 계정은 가장 강한 격리 경계(NIST 직무 분리의 물리화), SCP는 권한을 주지 않고 천장만 씌우며 root도 막는다, (2) 네트워크는 그래프 복잡도 — Peering은 N² 비전이, TGW는 O(N) 전이 + 다중 라우팅 테이블 격리, DX 페일오버는 BGP+BFD, (3) 통합 보안은 위임 관리자 + 신규 계정 자동 가입, (4) 하이브리드는 데이터 잔존이면 Outposts, 대역폭 수학으로 Snow vs DataSync. 시나리오 키워드 → 직답 매핑을 머리에 박는 것이 가장 빠른 대비다.
 
-내일(Day 77)은 도메인 2 신규 솔루션 설계를 CAP/PACELC와 이벤트 아키텍처 내부 동작으로 깊이 정리한다.
+내일(Day 77)은 신규 솔루션 설계(옛 C02 도메인 2)를 CAP/PACELC와 이벤트 아키텍처 내부 동작으로 깊이 정리한다.
 
 ---
 
@@ -127,15 +127,15 @@ DX의 기본은 **평문**이다 — 전용선이지만 암호화하지 않는�
 
 A) 각 IAM 사용자에 리전 제한 IAM Policy
 
-B) SCP에 `aws:RequestedRegion` 조건의 Deny
+B) Config Rule로 비인가 리전 리소스 탐지
 
-C) Config Rule로 비인가 리전 리소스 탐지
+C) VPC NACL로 비인가 트래픽 차단
 
-D) VPC NACL로 비인가 트래픽 차단
+D) SCP에 `aws:RequestedRegion` 조건의 Deny
 
-**정답: B**
+**정답: D**
 
-해설: SCP는 IAM 권한 위에 씌우는 권한 상한선으로, 해당 계정의 **root 사용자조차** 넘지 못하게 한다(관리 계정 자체만 예외). `aws:RequestedRegion` 조건으로 비인가 리전 API를 Deny하면 누구도 그 리전에 리소스를 못 만든다. A(IAM Policy)는 root에 적용되지 않아 우회 가능하다. C(Config)는 사후 탐지만 한다(예방 X). D(NACL)는 네트워크 트래픽 계층이라 리소스 생성을 못 막는다. 함정: "root도 막아야"는 IAM이 아니라 SCP.
+해설: SCP는 IAM 권한 위에 씌우는 권한 상한선으로, 해당 계정의 **root 사용자조차** 넘지 못하게 한다(관리 계정 자체만 예외). `aws:RequestedRegion` 조건으로 비인가 리전 API를 Deny하면 누구도 그 리전에 리소스를 못 만든다. A(IAM Policy)는 root에 적용되지 않아 우회 가능하다. B(Config)는 사후 탐지만 한다(예방 X). C(NACL)는 네트워크 트래픽 계층이라 리소스 생성을 못 막는다. 함정: "root도 막아야"는 IAM이 아니라 SCP.
 
 ---
 
@@ -143,47 +143,47 @@ D) VPC NACL로 비인가 트래픽 차단
 
 A) Organizations 단독
 
-B) Control Tower + Account Factory
+B) CloudFormation StackSets만
 
-C) CloudFormation StackSets만
+C) Control Tower + Account Factory
 
 D) IAM Identity Center
 
-**정답: B**
+**정답: C**
 
-해설: Control Tower의 Account Factory는 새 계정 생성 시 표준 VPC·IAM·CloudTrail·Config를 자동 적용하고 지정 OU에 배치하며, Guardrail(Preventive=SCP, Detective=Config)을 강제한다. A(Organizations 단독)는 계정 그룹화는 되지만 자동 베이스라인·가드레일이 없다. C(StackSets)는 리소스 배포는 되지만 계정 팩토리·가드레일 오케스트레이션이 아니다. D는 SSO·권한 도구다. 함정: "신규 계정 자동 베이스라인 + 가드레일"은 Control Tower + Account Factory.
+해설: Control Tower의 Account Factory는 새 계정 생성 시 표준 VPC·IAM·CloudTrail·Config를 자동 적용하고 지정 OU에 배치하며, Guardrail(Preventive=SCP, Detective=Config)을 강제한다. A(Organizations 단독)는 계정 그룹화는 되지만 자동 베이스라인·가드레일이 없다. B(StackSets)는 리소스 배포는 되지만 계정 팩토리·가드레일 오케스트레이션이 아니다. D는 SSO·권한 도구다. 함정: "신규 계정 자동 베이스라인 + 가드레일"은 Control Tower + Account Factory.
 
 ---
 
 **문제 3.** 200개 VPC를 여러 리전에 두고 온프레 데이터센터 2곳과 모두 연결하되, 일부 VPC 그룹 간 직접 통신은 차단해야 한다. 가장 적합한 설계는?
 
-A) VPC Peering을 전부 메시로 구성
+A) 각 VPC에 NACL로 상대 CIDR 차단
 
 B) 리전별 Transit Gateway + DX Gateway + 다중 라우트 테이블
 
-C) 모든 VPC를 단일 TGW 라우트 테이블에 연결
+C) VPC Peering을 전부 메시로 구성
 
-D) 각 VPC에 NACL로 상대 CIDR 차단
+D) 모든 VPC를 단일 TGW 라우트 테이블에 연결
 
 **정답: B**
 
-해설: 200개 VPC를 메시 Peering하면 N×(N−1)/2 = 19,900개 연결로 관리 불가능하고 Peering은 비전이적이다. **리전별 TGW**(전이 라우팅, O(N))로 허브-스포크를 만들고 **DX Gateway**로 온프레를, TGW Peering으로 리전 간을 잇는다. 일부 그룹 격리는 **다중 라우트 테이블**로 어태치먼트별 경로를 분리한다. A는 N² 폭발이다. C(단일 라우트 테이블)는 모든 어태치먼트가 서로 보여 격리가 안 된다. D(NACL)는 운영 부담이 크고 일관 적용이 어렵다. 함정: "대규모 VPC + 일부 격리"는 TGW + 다중 라우트 테이블.
+해설: 200개 VPC를 메시 Peering하면 N×(N−1)/2 = 19,900개 연결로 관리 불가능하고 Peering은 비전이적이다. **리전별 TGW**(전이 라우팅, O(N))로 허브-스포크를 만들고 **DX Gateway**로 온프레를, TGW Peering으로 리전 간을 잇는다. 일부 그룹 격리는 **다중 라우트 테이블**로 어태치먼트별 경로를 분리한다. C는 N² 폭발이다. D(단일 라우트 테이블)는 모든 어태치먼트가 서로 보여 격리가 안 된다. A(NACL)는 운영 부담이 크고 일관 적용이 어렵다. 함정: "대규모 VPC + 일부 격리"는 TGW + 다중 라우트 테이블.
 
 ---
 
 **문제 4.** SaaS 제공자가 자사 서비스를 다수 고객 VPC에 노출하려 한다. 고객마다 IP 대역이 겹칠 수 있고, 고객 VPC에서 제공자 방향으로만 단방향 접근이어야 한다. 가장 적합한 방식은?
 
-A) VPC Peering
+A) Site-to-Site VPN
 
-B) PrivateLink(NLB + Endpoint Service)
+B) VPC Peering
 
-C) Site-to-Site VPN
+C) Public ALB
 
-D) Public ALB
+D) PrivateLink(NLB + Endpoint Service)
 
-**정답: B**
+**정답: D**
 
-해설: PrivateLink는 제공자 NLB → Endpoint Service → 소비자 Endpoint로 **특정 서비스만 단방향(소비자→제공자)** 노출하고 **IP 충돌과 무관**하다(L7 단일 진입점, 라우팅 통합 없음). SaaS가 다수 고객 VPC에 자사 API를 노출하는 표준이다. A(Peering)는 IP 충돌 시 불가능하고 양방향 L3 통합이다. C(VPN)는 네트워크 통합이라 IP 충돌·관리 부담이 있다. D(Public ALB)는 인터넷 노출이라 사설 요구에 반한다. 함정: "SaaS→다수 고객 VPC + IP 충돌 무관"은 PrivateLink.
+해설: PrivateLink는 제공자 NLB → Endpoint Service → 소비자 Endpoint로 **특정 서비스만 단방향(소비자→제공자)** 노출하고 **IP 충돌과 무관**하다(L7 단일 진입점, 라우팅 통합 없음). SaaS가 다수 고객 VPC에 자사 API를 노출하는 표준이다. B(Peering)는 IP 충돌 시 불가능하고 양방향 L3 통합이다. A(VPN)는 네트워크 통합이라 IP 충돌·관리 부담이 있다. C(Public ALB)는 인터넷 노출이라 사설 요구에 반한다. 함정: "SaaS→다수 고객 VPC + IP 충돌 무관"은 PrivateLink.
 
 ---
 
@@ -209,44 +209,44 @@ A) IAM User + Access Key
 
 B) IAM Identity Center + Okta SAML + Permission Set
 
-C) Amazon Cognito User Pool
+C) 계정별 Direct Federation 수동 구성
 
-D) 계정별 Direct Federation 수동 구성
+D) Amazon Cognito User Pool
 
 **정답: B**
 
-해설: IAM Identity Center는 외부 IdP(Okta) SAML 통합 + Permission Set으로 계정·OU별 권한을 부여하고, 사용자는 임시 자격증명으로 접근해 IAM User가 필요 없다. A(IAM User)는 장기 자격증명 관리 부담으로 금지 대상이다. C(Cognito)는 애플리케이션 최종 사용자용이라 직원 SSO 컨텍스트가 아니다. D(계정별 수동 Federation)는 운영 부담이 크고 중앙 관리가 안 된다. 함정: "직원 SSO + 부서별 AWS 권한 + IAM User 금지"는 IAM Identity Center.
+해설: IAM Identity Center는 외부 IdP(Okta) SAML 통합 + Permission Set으로 계정·OU별 권한을 부여하고, 사용자는 임시 자격증명으로 접근해 IAM User가 필요 없다. A(IAM User)는 장기 자격증명 관리 부담으로 금지 대상이다. D(Cognito)는 애플리케이션 최종 사용자용이라 직원 SSO 컨텍스트가 아니다. C(계정별 수동 Federation)는 운영 부담이 크고 중앙 관리가 안 된다. 함정: "직원 SSO + 부서별 AWS 권한 + IAM User 금지"는 IAM Identity Center.
 
 ---
 
 **문제 7.** 데이터 잔존 규제로 데이터를 데이터센터 외부로 반출할 수 없으면서, AWS와 동일한 EC2·S3 API로 저지연 처리를 하려 한다. 가장 적합한 서비스는?
 
-A) Storage Gateway
+A) AWS Outposts
 
-B) AWS Outposts
+B) Storage Gateway
 
 C) Local Zones
 
 D) Direct Connect
 
-**정답: B**
+**정답: A**
 
-해설: Outposts는 AWS 하드웨어 랙을 고객 데이터센터에 설치해 동일한 EC2/EBS/S3/RDS API를 제공하므로, 데이터가 물리적으로 시설을 떠나지 않아 데이터 잔존 규제를 충족하면서 저지연을 얻는다. A(Storage Gateway)는 스토리지 캐시·게이트웨이지 컴퓨트 API가 아니다. C(Local Zones)는 AWS 소유 외부 시설이라 데이터가 반출된다. D(DX)는 연결 회선일 뿐이다. 함정: "데이터 잔존 + 동일 API + 온프레 위치"는 Outposts.
+해설: Outposts는 AWS 하드웨어 랙을 고객 데이터센터에 설치해 동일한 EC2/EBS/S3/RDS API를 제공하므로, 데이터가 물리적으로 시설을 떠나지 않아 데이터 잔존 규제를 충족하면서 저지연을 얻는다. B(Storage Gateway)는 스토리지 캐시·게이트웨이지 컴퓨트 API가 아니다. C(Local Zones)는 AWS 소유 외부 시설이라 데이터가 반출된다. D(DX)는 연결 회선일 뿐이다. 함정: "데이터 잔존 + 동일 API + 온프레 위치"는 Outposts.
 
 ---
 
 **문제 8.** 온프레미스 50TB 데이터를 1주일 내 S3로 옮겨야 한다. 인터넷 회선은 100Mbps다. 가장 적합한 방법은?
 
-A) DataSync로 온라인 전송
+A) Snowball Edge로 물리 운송
 
-B) Snowball Edge로 물리 운송
+B) DataSync로 온라인 전송
 
-C) S3 Multipart Upload 병렬화
+C) Direct Connect 신청 후 전송
 
-D) Direct Connect 신청 후 전송
+D) S3 Multipart Upload 병렬화
 
-**정답: B**
+**정답: A**
 
-해설: 대역폭 수학상 50TB ÷ 100Mbps ≈ 50일이라 회선 전송은 1주일 내 불가능하다. **Snowball Edge(80TB)**로 물리 운송하면 1주일 내 가능하다. A·C는 회선에 의존하므로 100Mbps로는 불가능하다. D(DX)도 회선 증설일 뿐이고 프로비저닝에 수 주가 걸린다. 함정: "수십 TB + 느린 회선 + 짧은 데드라인"은 회선이 아니라 Snow 물리 운송.
+해설: 대역폭 수학상 50TB ÷ 100Mbps ≈ 50일이라 회선 전송은 1주일 내 불가능하다. **Snowball Edge(80TB)**로 물리 운송하면 1주일 내 가능하다. B·D는 회선에 의존하므로 100Mbps로는 불가능하다. C(DX)도 회선 증설일 뿐이고 프로비저닝에 수 주가 걸린다. 함정: "수십 TB + 느린 회선 + 짧은 데드라인"은 회선이 아니라 Snow 물리 운송.
 
 ---

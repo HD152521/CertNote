@@ -217,6 +217,8 @@ Following MapReduce through "word counting" makes the meaning of the name clear.
    Reduce     linux 3                        unix 2                 ← summed up
 ```
 
+![Two servers tag words as (word,1) in Map, the pairs are grouped, and Reduce sums them to linux 3 and unix 2](/diagrams/en/linux-master-2-w11-mapreduce-wordcount.svg)
+
 - **Map scatters and processes individually**, and **Reduce gathers and sums up**. Because the computation happens right on the server that holds the data, there is no need to move big data to one place.
 - Hadoop is an **Apache Foundation open-source project** and is written in **Java**. In that it ties together several cheap servers, it shares its roots with the cluster from day 1.
 - Hadoop and the HPC cluster both "split and process", but the target differs. **HPC is for big computation**, **Hadoop is for big data**.

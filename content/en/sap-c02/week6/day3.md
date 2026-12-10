@@ -392,6 +392,8 @@ The reason a DB Cutover is scarier than a server Cutover is that **it is hard to
    └── Delete the DMS Replication Instance (it keeps being billed)
 ```
 
+![A cutover follows a fixed order from rehearsal to cleanup, and reverse CDC from Aurora back to Oracle right after the switch keeps a rollback nearly lossless.](/diagrams/en/sap-c02-w6-d3-cutover-reverse-cdc.svg)
+
 Incidents where **sequence synchronization** in step 4 is skipped are very common. DMS moves a table's row data, but it does not move the current value of an Oracle SEQUENCE or a PostgreSQL serial/identity. Right after the switch, new INSERTs start from 1 and primary key conflicts explode. The Cutover checklist must explicitly include "set the `last_value` of every sequence to the source's maximum value + a margin."
 
 The failure cause that teams that actually executed a rollback after a heterogeneous DB Cutover commonly point to is not data but **performance**. Cases repeat where all functional tests passed, but once real production load arrived, the execution plan of a particular query came out differently on Aurora PostgreSQL and the response time grew by dozens of times. It arises especially in queries that depended on Oracle hints, correlated subqueries, and large joins. So pre-Cutover verification must include a **production-level load test** and an execution plan comparison based on `EXPLAIN ANALYZE`. Matching row counts is a minimum condition, not a sufficient one.
@@ -430,58 +432,58 @@ Fourth, **the qualifier decides the choice.** Downtime points to CDC, long-term 
 
 **Question 1.** You need to migrate a 50TB Oracle DB to Aurora PostgreSQL. Zero downtime required, and stored procedures must be converted. Which stages are required?
 
-A) Oracle Export → Aurora Import (downtime required)
-B) SCT converts schema and PL/SQL → DMS Full Load + CDC → validation and Cutover
-C) MGN transfers entire Oracle server to EC2
-D) Snowball transfers data, then Aurora loads
+A) MGN transfers entire Oracle server to EC2
+B) Snowball transfers data, then Aurora loads
+C) Oracle Export → Aurora Import (downtime required)
+D) SCT converts schema and PL/SQL → DMS Full Load + CDC → validation and Cutover
 
-**Answer: B**
-Explanation: Heterogeneous engine + stored procedure conversion + zero downtime = standard SCT + DMS Full Load + CDC pattern. A requires downtime; C maintains Oracle licensing; D cannot stream real-time CDC.
+**Answer: D**
+Explanation: Heterogeneous engine + stored procedure conversion + zero downtime = standard SCT + DMS Full Load + CDC pattern. C requires downtime; A maintains Oracle licensing; B cannot stream real-time CDC.
 
 ---
 
 **Question 2.** You have a SQL Server app. You want to migrate to Aurora without code changes, cutting Oracle and SQL Server licensing. Best option?
 
-A) RDS for SQL Server (BYOL) → no code changes
+A) DynamoDB (NoSQL conversion)
 B) Aurora PostgreSQL with Babelfish
 C) Aurora MySQL (T-SQL compatibility)
-D) DynamoDB (NoSQL conversion)
+D) RDS for SQL Server (BYOL) → no code changes
 
 **Answer: B**
-Explanation: SQL Server TDS protocol + T-SQL compatibility + Aurora PG = Babelfish. App connects to Aurora as if it were SQL Server. Cuts licensing costs too. A doesn't fully reduce licensing (SQL Server license remains). C: Aurora MySQL lacks T-SQL compatibility. D: requires massive app code changes.
+Explanation: SQL Server TDS protocol + T-SQL compatibility + Aurora PG = Babelfish. App connects to Aurora as if it were SQL Server. Cuts licensing costs too. D doesn't fully reduce licensing (SQL Server license remains). C: Aurora MySQL lacks T-SQL compatibility. A: requires massive app code changes.
 
 ---
 
 **Question 3.** To use DMS CDC with Oracle, what configuration must be enabled on the source DB?
 
-A) Enable Binary Log
-B) Enable ARCHIVELOG mode + Supplemental Logging
-C) Enable WAL logical replication
-D) Enable CDC feature (SQL Server style)
+A) Enable WAL logical replication
+B) Enable Binary Log
+C) Enable CDC feature (SQL Server style)
+D) Enable ARCHIVELOG mode + Supplemental Logging
 
-**Answer: B**
+**Answer: D**
 Explanation: Oracle CDC = LogMiner-based. ARCHIVELOG mode preserves Redo Log for DMS to read. Supplemental Logging includes old values of deleted rows in logs, so DMS can identify which rows were deleted. Binary Log is MySQL, WAL is PostgreSQL, CDC feature is SQL Server.
 
 ---
 
 **Question 4.** For MySQL → RDS MySQL migration (homogeneous engine), is SCT needed?
 
-A) Yes. Always use SCT
-B) No. DMS alone is sufficient for homogeneous engines
+A) No. DMS alone is sufficient for homogeneous engines
+B) Yes. Always use SCT
 C) Yes. Must convert MySQL version differences
 D) Yes. RDS uses different SQL dialect
 
-**Answer: B**
+**Answer: A**
 Explanation: Homogeneous engine migration (MySQL → RDS MySQL) needs no schema conversion, so DMS alone suffices. SCT is for heterogeneous engines (Oracle → PostgreSQL, SQL Server → Aurora) needing schema/code conversion.
 
 ---
 
 **Question 5.** You want to continuously collect on-premises MySQL DB to S3 in Parquet format for data lake construction. Best approach?
 
-A) mysqldump → S3 batch upload (once daily)
+A) Kinesis Data Streams + Lambda
 B) DMS (MySQL source, S3 target, CDC enabled)
-C) AWS DataSync copy MySQL data files
-D) Kinesis Data Streams + Lambda
+C) mysqldump → S3 batch upload (once daily)
+D) AWS DataSync copy MySQL data files
 
 **Answer: B**
 Explanation: DMS with MySQL source, S3 target, CDC enabled collects real-time changes to S3 as Parquet or CSV. Change records include op column (I/U/D) preserving change history. mysqldump is batch once daily (not real-time). DataSync copies file systems; direct MySQL data file copying has consistency issues.
@@ -502,12 +504,12 @@ Explanation: ADS: universal discovery for entire server infrastructure (CPU, mem
 
 **Question 7.** Top reason to choose DMS Serverless?
 
-A) Completely free
-B) Auto-scale without choosing Replication Instance size, minimal operational burden
-C) On-premises only
-D) Heterogeneous conversion without SCT
+A) On-premises only
+B) Heterogeneous conversion without SCT
+C) Completely free
+D) Auto-scale without choosing Replication Instance size, minimal operational burden
 
-**Answer: B**
+**Answer: D**
 Explanation: DMS Serverless: AWS auto-manages Replication Instance (EC2) and auto-scales per traffic. Eliminates instance type selection and manual scaling burden. Billed per DCU (DMS Capacity Unit) usage. SCT still required separately.
 
 ---

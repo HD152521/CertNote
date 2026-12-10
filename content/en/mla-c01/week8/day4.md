@@ -230,13 +230,13 @@ In the next post we do a comprehensive review of all of Week 8: data/model quali
 
 **Question 1.** In a domain where data changes quickly but there are also many periods with no change, which retraining trigger is most appropriate to respond to performance degradation while minimizing retraining cost?
 
-A) Unconditionally retrain every hour  
-B) Event-based retraining triggered by Model Monitor drift/performance violations  
-C) Never retrain the model  
+A) Never retrain the model  
+B) Unconditionally retrain every hour  
+C) Event-based retraining triggered by Model Monitor drift/performance violations  
 D) Retrain once a year  
 
-**Answer: B**  
-Explanation: Retraining only when a drift/performance violation event occurs avoids unnecessary retraining cost in periods with no change while responding immediately to degradation. A wastes resources in periods with no change, C leaves drift unaddressed, and D responds too slowly to rapid change.
+**Answer: C**  
+Explanation: Retraining only when a drift/performance violation event occurs avoids unnecessary retraining cost in periods with no change while responding immediately to degradation. B wastes resources in periods with no change, A leaves drift unaddressed, and D responds too slowly to rapid change.
 
 ---
 
@@ -266,13 +266,13 @@ Explanation: Using a ConditionStep to register the model only when the evaluatio
 
 **Question 4.** In A/B testing, what is SageMaker's mechanism for splitting traffic between the existing model and the new model?
 
-A) Two separate endpoints, with the client branching directly  
-B) Put multiple production variants on one endpoint and distribute traffic by weight  
+A) IAM role separation  
+B) Two separate endpoints, with the client branching directly  
 C) S3 bucket policy  
-D) IAM role separation  
+D) Put multiple production variants on one endpoint and distribute traffic by weight  
 
-**Answer: B**  
-Explanation: SageMaker performs A/B testing by putting multiple production variants on one endpoint and splitting the traffic share with `initial_weight`, and since the weights can be adjusted in real time, gradual rollout is possible. A increases complexity on the client side, and C and D are unrelated to traffic distribution.
+**Answer: D**  
+Explanation: SageMaker performs A/B testing by putting multiple production variants on one endpoint and splitting the traffic share with `initial_weight`, and since the weights can be adjusted in real time, gradual rollout is possible. B increases complexity on the client side, and C and A are unrelated to traffic distribution.
 
 ---
 

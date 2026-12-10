@@ -80,11 +80,11 @@ Explanation: B satisfies all four constraints before promotion. A has no evaluat
 **Question 1.** What is the most appropriate criterion for moving from PoC to pilot and from pilot to production?
 
 A) The personal satisfaction of the person in charge
-B) Measurable exit criteria such as passing the evaluation set
+B) Whether a competitor has released a similar feature
 C) The time elapsed since the project start date
-D) Whether a competitor has released a similar feature
+D) Measurable exit criteria such as passing the evaluation set
 
-**Answer: B**
+**Answer: D**
 Explanation: Stage transitions should be judged on measurable criteria such as evaluation set scores, so that the basis for moving to the next stage is clear.
 
 ---
@@ -92,11 +92,11 @@ Explanation: Stage transitions should be judged on measurable criteria such as e
 **Question 2.** When a notice appears that a model is scheduled for deprecation, what should you do first?
 
 A) Ignore the notice and keep using the existing model
-B) Make a replacement plan and reflect the deprecation schedule in the operations calendar
-C) Start responding after the deprecation date has passed
-D) Take no action and only tell the operations team verbally
+B) Take no action and only tell the operations team verbally
+C) Make a replacement plan and reflect the deprecation schedule in the operations calendar
+D) Start responding after the deprecation date has passed
 
-**Answer: B**
+**Answer: C**
 Explanation: When a deprecation notice appears, you should immediately make a replacement plan and put it on the schedule, to buy the time needed for the transition.
 
 ---

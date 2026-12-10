@@ -215,17 +215,17 @@ In the next article, we take a deep look at the **Lambda auto-healing** pattern,
 
 **Question 1.** You want operators to be able to perform `s3:PutBucketPolicy` through a vetted procedure without granting them that dangerous permission directly. Which pattern is most appropriate?
 
-A) Grant operators the PowerUser policy
+A) Grant operators the permission but audit afterward with CloudTrail
 
-B) Put the permission in the Automation Document's assumeRole, and grant operators only ssm:StartAutomationExecution for specific documents
+B) Grant operators the PowerUser policy
 
-C) Grant operators the permission but audit afterward with CloudTrail
+C) Work with the root account
 
-D) Work with the root account
+D) Put the permission in the Automation Document's assumeRole, and grant operators only ssm:StartAutomationExecution for specific documents
 
-**Answer: B**
+**Answer: D**
 
-Explanation: An Automation Document operates with the permissions of the document's assumeRole, not those of the person who ran it. If you put the dangerous permission in the runbook's role and give operators only the right to start that document, operators can use the permission only through the vetted procedure and cannot wield it arbitrarily. This implements the principle of least privilege at the procedure level (the same idea as sudo's per-command privilege escalation). PowerUser (A), direct granting (C), and root (D) all widen permissions excessively and violate least privilege.
+Explanation: An Automation Document operates with the permissions of the document's assumeRole, not those of the person who ran it. If you put the dangerous permission in the runbook's role and give operators only the right to start that document, operators can use the permission only through the vetted procedure and cannot wield it arbitrarily. This implements the principle of least privilege at the procedure level (the same idea as sudo's per-command privilege escalation). PowerUser (B), direct granting (A), and root (C) all widen permissions excessively and violate least privilege.
 
 ---
 
@@ -233,63 +233,63 @@ Explanation: An Automation Document operates with the permissions of the documen
 
 A) Run termination automatically first to eliminate the threat, then analyze
 
-B) Isolate (move to sg-quarantine) → create snapshot → notify → aws:approve (senior approval) → terminate. Reversible tasks run unattended, and only the irreversible termination gets an approval gate
+B) Have a person execute every step manually
 
-C) Have a person execute every step manually
+C) Send only a notification without isolation, and let a person decide
 
-D) Send only a notification without isolation, and let a person decide
+D) Isolate (move to sg-quarantine) → create snapshot → notify → aws:approve (senior approval) → terminate. Reversible tasks run unattended, and only the irreversible termination gets an approval gate
 
-**Answer: B**
+**Answer: D**
 
-Explanation: The key is to divide the automation boundary according to reversibility. Isolation (moving the security group), the snapshot (evidence preservation), and notification are reversible and non-destructive, so they run immediately and unattended to reduce MTTR and stop damage from spreading. Termination is irreversible and destructive, so it gets a human approval gate with aws:approve. The reason to isolate before terminating is to contain the threat immediately. Terminating first (A) kills a healthy instance on a false positive and loses evidence, doing everything manually (C) lengthens MTTR, and notification without isolation (D) lets the threat keep spreading.
+Explanation: The key is to divide the automation boundary according to reversibility. Isolation (moving the security group), the snapshot (evidence preservation), and notification are reversible and non-destructive, so they run immediately and unattended to reduce MTTR and stop damage from spreading. Termination is irreversible and destructive, so it gets a human approval gate with aws:approve. The reason to isolate before terminating is to contain the threat immediately. Terminating first (A) kills a healthy instance on a false positive and loses evidence, doing everything manually (B) lengthens MTTR, and notification without isolation (C) lets the threat keep spreading.
 
 ---
 
 **Question 3.** An incident automation that includes an aws:approve step froze indefinitely in the "waiting for approval" state at dawn, when the approver missed the notification. What is the fundamental preventive measure?
 
-A) Remove the approval step and fully automate
+A) Reduce the approvers to one
 
-B) Set timeoutSeconds, and on timeout use onFailure to branch to escalation (the next approval group) or a safe default action
+B) Switch from Automation to Lambda
 
-C) Reduce the approvers to one
+C) Set timeoutSeconds, and on timeout use onFailure to branch to escalation (the next approval group) or a safe default action
 
-D) Switch from Automation to Lambda
+D) Remove the approval step and fully automate
 
-**Answer: B**
+**Answer: C**
 
-Explanation: You must always set timeoutSeconds on aws:approve. Without a timeout, the workflow freezes forever when the approver is away, which is fatal in the middle of an incident. On timeout, use onFailure to branch to escalation to the next approval group or a safe default action such as "do nothing and hand off to a person." Removing approval (A) removes the safeguard for dangerous tasks, reducing the approvers (C) only reduces the chance of no response and doesn't prevent indefinite waiting, and switching to Lambda (D) loses the human approval feature.
+Explanation: You must always set timeoutSeconds on aws:approve. Without a timeout, the workflow freezes forever when the approver is away, which is fatal in the middle of an incident. On timeout, use onFailure to branch to escalation to the next approval group or a safe default action such as "do nothing and hand off to a person." Removing approval (D) removes the safeguard for dangerous tasks, reducing the approvers (A) only reduces the chance of no response and doesn't prevent indefinite waiting, and switching to Lambda (B) loses the human approval feature.
 
 ---
 
 **Question 4.** You want to apply the same S3 public-access-blocking remediation to 200 accounts, while making sure that a bug doesn't break all of them at once. What is the correct configuration?
 
-A) Apply to all 200 accounts at once
+A) Specify OUs/Regions with TargetLocations, and control the blast radius with MaxConcurrency (concurrency limit) and MaxErrors (error threshold)
 
-B) Specify OUs/Regions with TargetLocations, and control the blast radius with MaxConcurrency (concurrency limit) and MaxErrors (error threshold)
+B) Apply it to only one account and give up on the rest
 
 C) Log in to each account and run it manually
 
-D) Apply it to only one account and give up on the rest
+D) Apply to all 200 accounts at once
 
-**Answer: B**
+**Answer: A**
 
-Explanation: TargetLocations in Multi-Account Automation rolls one execution out to multiple accounts and Regions, while MaxConcurrency limits the number of concurrent executions and MaxErrors automatically stops execution when errors exceed the threshold, containing the blast radius. This is the same idea as canary/rolling deployment, making the change gradual and reversible. Applying everything at once (A) lets a bug break all 200 accounts together, manual work (C) is unrealistic at scale, and applying to only some (D) fails to achieve the goal.
+Explanation: TargetLocations in Multi-Account Automation rolls one execution out to multiple accounts and Regions, while MaxConcurrency limits the number of concurrent executions and MaxErrors automatically stops execution when errors exceed the threshold, containing the blast radius. This is the same idea as canary/rolling deployment, making the change gradual and reversible. Applying everything at once (D) lets a bug break all 200 accounts together, manual work (C) is unrealistic at scale, and applying to only some (B) fails to achieve the goal.
 
 ---
 
 **Question 5.** You want to codify the "standard operating procedure for restarting an RDS instance." If AWS already provides something, what is the standard approach?
 
-A) Write an Automation Document from scratch
+A) Look for a managed runbook first (such as AWS-RestartRdsInstance), use it, and customize only what is needed
 
-B) Look for a managed runbook first (such as AWS-RestartRdsInstance), use it, and customize only what is needed
+B) Write code that calls the RDS API directly with Lambda
 
-C) Write code that calls the RDS API directly with Lambda
+C) Write an Automation Document from scratch
 
 D) Restart manually from the console
 
-**Answer: B**
+**Answer: A**
 
-Explanation: AWS provides hundreds of managed Automation Documents, and for common operational tasks (EC2 start/stop, RDS restart, S3 public access blocking, Config violation remediation, and so on), the standard practice is to look for a managed document before writing your own. By not reinventing the wheel, you can use a vetted procedure immediately and shed the maintenance burden. Writing from scratch (A) and coding Lambda directly (C) duplicate what already exists, and a manual restart (D) throws away the benefits of codification and reproducibility.
+Explanation: AWS provides hundreds of managed Automation Documents, and for common operational tasks (EC2 start/stop, RDS restart, S3 public access blocking, Config violation remediation, and so on), the standard practice is to look for a managed document before writing your own. By not reinventing the wheel, you can use a vetted procedure immediately and shed the maintenance burden. Writing from scratch (C) and coding Lambda directly (B) duplicate what already exists, and a manual restart (D) throws away the benefits of codification and reproducibility.
 
 ---
 
@@ -311,17 +311,17 @@ Explanation: SSM Automation is specialized for operational tasks, and AWS API ca
 
 **Question 7.** You want to use a snapshot ID created in one Automation step to tag it in the next step. What is the method for passing data between steps?
 
-A) Store it in a global variable
+A) Impossible — each step is independent
 
-B) Define outputs in the earlier step (extracting the value with a Selector), and reference it in the next step as {{StepName.OutputName}}
+B) Store it in a global variable
 
-C) Store it temporarily in DynamoDB
+C) Define outputs in the earlier step (extracting the value with a Selector), and reference it in the next step as {{StepName.OutputName}}
 
-D) Impossible — each step is independent
+D) Store it temporarily in DynamoDB
 
-**Answer: B**
+**Answer: C**
 
-Explanation: An Automation step extracts a value from the result with a Selector (JSONPath) in outputs and gives it a name, and the next step references it with the {{StepName.OutputName}} syntax. This output passing makes Automation not a simple script but a stateful workflow (DAG execution). Global variables (A) and external storage (C) are unnecessary detours, and since passing between steps is clearly possible, D is wrong.
+Explanation: An Automation step extracts a value from the result with a Selector (JSONPath) in outputs and gives it a name, and the next step references it with the {{StepName.OutputName}} syntax. This output passing makes Automation not a simple script but a stateful workflow (DAG execution). Global variables (B) and external storage (D) are unnecessary detours, and since passing between steps is clearly possible, A is wrong.
 
 ---
 

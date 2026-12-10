@@ -195,13 +195,13 @@ Next week we move on to monitoring and observability for deployed models.
 
 **Question 1.** Which of the following is the LEAST appropriate pairing of the three MLOps principles (automation, reproducibility, governance) and the tool that implements them?
 
-A) Reproducibility → CloudFormation/CDK (IaC)  
-B) Governance → Model Registry approval workflow  
+A) Governance → Model Registry approval workflow  
+B) Governance → CloudFront caching  
 C) Automation → EventBridge trigger + CodePipeline  
-D) Governance → CloudFront caching  
+D) Reproducibility → CloudFormation/CDK (IaC)  
 
-**Answer: D**  
-Explanation: CloudFront is a content delivery CDN and is unrelated to model governance. A is infrastructure reproducibility, B is approval and audit governance, and C is trigger and pipeline automation, all of which are correct pairings.
+**Answer: B**  
+Explanation: CloudFront is a content delivery CDN and is unrelated to model governance. D is infrastructure reproducibility, A is approval and audit governance, and C is trigger and pipeline automation, all of which are correct pairings.
 
 ---
 
@@ -219,13 +219,13 @@ Explanation: Step Functions suits workflows spanning multiple AWS services, and 
 
 **Question 3.** You want to block registration if the model evaluation accuracy is below the threshold and, after approval, automatically deploy all the way to production. What is the correct connection of components?
 
-A) ConditionStep (quality gate) → Registry approval → EventBridge → CodePipeline deployment  
+A) Data Wrangler → Ground Truth → Feature Store  
 B) Batch Transform → QuickSight → Athena  
-C) Data Wrangler → Ground Truth → Feature Store  
-D) CloudFront → S3 → SNS  
+C) CloudFront → S3 → SNS  
+D) ConditionStep (quality gate) → Registry approval → EventBridge → CodePipeline deployment  
 
-**Answer: A**  
-Explanation: This is the standard MLOps chain: the accuracy gate is Pipelines' ConditionStep, approval is the Registry, detecting the approval event is EventBridge, and deployment is CodePipeline. B is analytics, C is data preparation/labeling, and D is content delivery, all unrelated to the deployment automation flow.
+**Answer: D**  
+Explanation: This is the standard MLOps chain: the accuracy gate is Pipelines' ConditionStep, approval is the Registry, detecting the approval event is EventBridge, and deployment is CodePipeline. B is analytics, A is data preparation/labeling, and C is content delivery, all unrelated to the deployment automation flow.
 
 ---
 

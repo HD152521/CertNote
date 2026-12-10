@@ -143,31 +143,31 @@ AWS 보안은 4 레이어(암호화 → 탐지 → 통합 관제 → 엣지 방�
 
 **문제 1.** 멀티 리전 RDS 스냅샷을 두 리전에서 모두 복호화하며 DR 환경을 구성해야 한다. 추가 KMS 호출이나 re-encrypt 없이 즉시 복원하고, 리전별 키 접근 권한은 따로 통제하고 싶다.
 
-A) Cross-Region Copy + 매번 re-encrypt
+A) AWS Managed Key
 
 B) Multi-Region Key (Primary + Replica)
 
-C) AWS Managed Key
+C) BYOK를 두 리전에 각각 import
 
-D) BYOK를 두 리전에 각각 import
+D) Cross-Region Copy + 매번 re-encrypt
 
 **정답: B**
-해설: MRK는 같은 키 머터리얼을 여러 리전에 복제하고 키 ID가 동일해, 한 리전의 ciphertext를 다른 리전 Replica로 직접 복호화한다. 리전별 Key Policy로 접근 통제도 분리된다. A는 리전 종속이라 비효율적. C는 정책·회전 통제 불가, 리전 종속. D는 두 import 키가 서로 다른 키가 되어 동일 ciphertext를 양쪽에서 복호화 못 하고 자동 로테이션도 불가. 함정: "Cross-Region 동일 키 복호화 + DR"은 MRK.
+해설: MRK는 같은 키 머터리얼을 여러 리전에 복제하고 키 ID가 동일해, 한 리전의 ciphertext를 다른 리전 Replica로 직접 복호화한다. 리전별 Key Policy로 접근 통제도 분리된다. D는 리전 종속이라 비효율적. A는 정책·회전 통제 불가, 리전 종속. C는 두 import 키가 서로 다른 키가 되어 동일 ciphertext를 양쪽에서 복호화 못 하고 자동 로테이션도 불가. 함정: "Cross-Region 동일 키 복호화 + DR"은 MRK.
 
 ---
 
 **문제 2.** S3 버킷에 카드 번호·SSN이 저장된 적 있는지 자동 탐지·분류하고 버킷별 민감도를 우선순위화해야 한다.
 
-A) Inspector v2
+A) GuardDuty S3 Protection
 
-B) Macie
+B) Inspector v2
 
-C) GuardDuty S3 Protection
+C) Config Rule
 
-D) Config Rule
+D) Macie
 
-**정답: B**
-해설: Macie는 ML로 S3 객체 내용을 스캔해 PII/PCI를 분류하고 민감도 점수를 매긴다. A(Inspector)는 EC2·ECR·Lambda CVE 취약점. C(GuardDuty S3 Protection)는 "접근 행동의 이상"이지 콘텐츠 검사가 아니다. D(Config)는 설정 평가이지 객체 내용 분류가 아니다. 함정: "S3 내용에 민감 데이터"=Macie, "S3 접근 행동 이상"=GuardDuty.
+**정답: D**
+해설: Macie는 ML로 S3 객체 내용을 스캔해 PII/PCI를 분류하고 민감도 점수를 매긴다. B(Inspector)는 EC2·ECR·Lambda CVE 취약점. A(GuardDuty S3 Protection)는 "접근 행동의 이상"이지 콘텐츠 검사가 아니다. C(Config)는 설정 평가이지 객체 내용 분류가 아니다. 함정: "S3 내용에 민감 데이터"=Macie, "S3 접근 행동 이상"=GuardDuty.
 
 ---
 
@@ -190,59 +190,59 @@ D) Macie
 
 A) Inspector v2
 
-B) GuardDuty
+B) Macie
 
-C) Macie
+C) GuardDuty
 
 D) WAF
 
-**정답: B**
-해설: GuardDuty는 VPC FL·CloudTrail·DNS를 분석하고 위협 인텔(악성 IP)+ML 행동 베이스라이닝으로 이상을 탐지하며 에이전트가 필요 없다. A는 CVE 평가, C는 S3 데이터, D는 L7 웹 필터. 함정: "악성 IP 통신·비정상 행동·에이전트 없음"=GuardDuty.
+**정답: C**
+해설: GuardDuty는 VPC FL·CloudTrail·DNS를 분석하고 위협 인텔(악성 IP)+ML 행동 베이스라이닝으로 이상을 탐지하며 에이전트가 필요 없다. A는 CVE 평가, B는 S3 데이터, D는 L7 웹 필터. 함정: "악성 IP 통신·비정상 행동·에이전트 없음"=GuardDuty.
 
 ---
 
 **문제 5.** 30개 계정에서 CIS·PCI 표준 준수 현황을 자동 점검하고 GuardDuty·Inspector·Macie Finding을 단일 대시보드로 통합하려 한다.
 
-A) Trusted Advisor
+A) Security Hub (Org 위임 관리자)
 
-B) Security Hub (Org 위임 관리자)
+B) Audit Manager
 
-C) Audit Manager
+C) Trusted Advisor
 
 D) Detective
 
-**정답: B**
-해설: Security Hub는 CIS·PCI·NIST 표준을 자동 점검하고 모든 보안 Finding을 ASFF로 통합하며 Org 위임 관리자로 전 계정을 관리한다. A는 일반 모범 사례 점검이지 보안 표준 통합 허브가 아니다. C는 감사 증거 수집이지 실시간 점검·대시보드가 아니다. D는 사건 조사. 함정: "표준 자동 점검 + Finding 통합 대시보드"=Security Hub.
+**정답: A**
+해설: Security Hub는 CIS·PCI·NIST 표준을 자동 점검하고 모든 보안 Finding을 ASFF로 통합하며 Org 위임 관리자로 전 계정을 관리한다. C는 일반 모범 사례 점검이지 보안 표준 통합 허브가 아니다. B는 감사 증거 수집이지 실시간 점검·대시보드가 아니다. D는 사건 조사. 함정: "표준 자동 점검 + Finding 통합 대시보드"=Security Hub.
 
 ---
 
 **문제 6.** GuardDuty가 EC2 자격 증명 탈취 의심을 탐지했다. 이 인스턴스가 언제부터 어떤 자격 증명으로 어떤 리소스와 통신했는지 시계열 그래프로 깊이 조사해 근본 원인을 파악해야 한다.
 
-A) CloudTrail 콘솔 수동 검색
+A) Detective
 
-B) Detective
+B) CloudTrail 콘솔 수동 검색
 
 C) X-Ray
 
 D) Macie
 
-**정답: B**
-해설: Detective는 VPC FL·CloudTrail·GuardDuty Finding을 통합해 행동 그래프를 만들고 엔티티 관계·시간축을 시각화해 근본 원인 조사를 돕는다(Finding에서 바로 점프). A는 수동 조인이라 느리고 누락이 쉽다. C는 앱 분산 추적. D는 S3 데이터. 함정: "사건 시계열·관계 시각화·근본 원인"=Detective.
+**정답: A**
+해설: Detective는 VPC FL·CloudTrail·GuardDuty Finding을 통합해 행동 그래프를 만들고 엔티티 관계·시간축을 시각화해 근본 원인 조사를 돕는다(Finding에서 바로 점프). B는 수동 조인이라 느리고 누락이 쉽다. C는 앱 분산 추적. D는 S3 데이터. 함정: "사건 시계열·관계 시각화·근본 원인"=Detective.
 
 ---
 
 **문제 7.** L7 HTTP flood DDoS를 받았고, 그로 인한 자동 스케일 아웃 요금 폭증을 면제받고 싶으며, 공격 중 24/7 전문가 지원이 필요하다.
 
-A) Shield Standard
+A) Shield Advanced
 
-B) Shield Advanced
+B) Shield Standard
 
-C) WAF Rate-Based만
+C) CloudFront만
 
-D) CloudFront만
+D) WAF Rate-Based만
 
-**정답: B**
-해설: Shield Advanced는 L7 DDoS 보호 + Cost Protection(요금 면제) + SRT 24/7을 모두 제공한다. A는 무료지만 L3/4만, L7·Cost Protection·SRT 없음. C는 L7 완화에 일부 도움되나 비용 보호·전문가 지원 없음. D는 캐싱·배포이지 DDoS 비용 보호가 아니다. 함정: "L7 DDoS + Cost Protection + SRT" 세 키워드는 Shield Advanced 전용.
+**정답: A**
+해설: Shield Advanced는 L7 DDoS 보호 + Cost Protection(요금 면제) + SRT 24/7을 모두 제공한다. B는 무료지만 L3/4만, L7·Cost Protection·SRT 없음. D는 L7 완화에 일부 도움되나 비용 보호·전문가 지원 없음. C는 캐싱·배포이지 DDoS 비용 보호가 아니다. 함정: "L7 DDoS + Cost Protection + SRT" 세 키워드는 Shield Advanced 전용.
 
 ---
 
@@ -278,31 +278,31 @@ D) Security Group
 
 **문제 10.** 500개 계정 Organization의 모든 인터넷 향 ALB에 동일 WAF Managed Rule을 적용하고, 신규 계정·리소스에도 자동 적용하며, 누군가 WAF를 끄면 자동 탐지·시정하고 싶다.
 
-A) AWS Config Rule
+A) Control Tower
 
-B) Firewall Manager
+B) SCP
 
-C) SCP
+C) AWS Config Rule
 
-D) Control Tower
+D) Firewall Manager
 
-**정답: B**
-해설: Firewall Manager는 Org 단위로 WAF·Shield·SG·Network Firewall 정책을 일괄 배포하고 신규 계정·리소스에 자동 적용하며 드리프트를 자동 시정한다. A(Config)는 비준수 평가가 본업이지 능동 배포가 아니다. C(SCP)는 행위 금지(거부)이지 정책 배포가 아니다. D(Control Tower)는 랜딩 존 거버넌스. 함정: "보안 정책 멀티 계정 배포 + 신규 자동 + 드리프트 시정"=Firewall Manager.
+**정답: D**
+해설: Firewall Manager는 Org 단위로 WAF·Shield·SG·Network Firewall 정책을 일괄 배포하고 신규 계정·리소스에 자동 적용하며 드리프트를 자동 시정한다. C(Config)는 비준수 평가가 본업이지 능동 배포가 아니다. B(SCP)는 행위 금지(거부)이지 정책 배포가 아니다. A(Control Tower)는 랜딩 존 거버넌스. 함정: "보안 정책 멀티 계정 배포 + 신규 자동 + 드리프트 시정"=Firewall Manager.
 
 ---
 
 **문제 11.** 단일 테넌트 전용 HSM에서 FIPS 140-2 Level 3 키 관리가 필요하면서, 개발팀은 기존 KMS API(`Encrypt`/`Decrypt`)를 그대로 쓰고 싶다.
 
-A) 순수 KMS CMK(멀티 테넌트)
+A) KMS Custom Key Store + CloudHSM
 
-B) KMS Custom Key Store + CloudHSM
+B) 순수 KMS CMK(멀티 테넌트)
 
 C) Secrets Manager
 
 D) Imported Key Material
 
-**정답: B**
-해설: Custom Key Store는 KMS API를 유지하면서 실제 키를 고객 전용 CloudHSM(단일 테넌트·FIPS L3)에만 보관한다. A는 멀티 테넌트라 단일 테넌트 L3 요건 미달. C는 비밀 저장소이지 HSM 키 관리가 아니다. D는 import 키도 KMS 멀티 테넌트 HSM에 저장되어 단일 테넌트 요건 미달. 함정: "단일 테넌트 + FIPS L3 + KMS API 유지"=Custom Key Store + CloudHSM.
+**정답: A**
+해설: Custom Key Store는 KMS API를 유지하면서 실제 키를 고객 전용 CloudHSM(단일 테넌트·FIPS L3)에만 보관한다. B는 멀티 테넌트라 단일 테넌트 L3 요건 미달. C는 비밀 저장소이지 HSM 키 관리가 아니다. D는 import 키도 KMS 멀티 테넌트 HSM에 저장되어 단일 테넌트 요건 미달. 함정: "단일 테넌트 + FIPS L3 + KMS API 유지"=Custom Key Store + CloudHSM.
 
 ---
 
@@ -310,11 +310,11 @@ D) Imported Key Material
 
 A) Security Hub
 
-B) Audit Manager
+B) Config
 
-C) Detective
+C) Audit Manager
 
-D) Config
+D) Detective
 
-**정답: B**
-해설: Audit Manager는 HIPAA 등 프레임워크의 통제별로 CloudTrail·Config·Security Hub 증거를 자동 수집·축적하고 감사 보고서를 생성한다. A(Security Hub)는 현재 시점 표준 점검이지 기간 증거 축적·보고서 자동화가 아니다. C(Detective)는 사건 조사. D(Config)는 평가 엔진(증거 소스 역할)이지 보고서 패키징이 아니다. 함정: "감사 증거 자동 수집 + 보고서"=Audit Manager, "실시간 점검"=Security Hub.
+**정답: C**
+해설: Audit Manager는 HIPAA 등 프레임워크의 통제별로 CloudTrail·Config·Security Hub 증거를 자동 수집·축적하고 감사 보고서를 생성한다. A(Security Hub)는 현재 시점 표준 점검이지 기간 증거 축적·보고서 자동화가 아니다. D(Detective)는 사건 조사. B(Config)는 평가 엔진(증거 소스 역할)이지 보고서 패키징이 아니다. 함정: "감사 증거 자동 수집 + 보고서"=Audit Manager, "실시간 점검"=Security Hub.

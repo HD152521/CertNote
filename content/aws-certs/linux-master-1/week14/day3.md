@@ -237,12 +237,12 @@
 
 **문제 1.** OSI 7계층 중 라우터가 동작하며 IP·ICMP 프로토콜이 속한 계층은?
 
-A) 2계층(데이터링크)
-B) 3계층(네트워크)
-C) 4계층(전송)
-D) 7계층(응용)
+A) 4계층(전송)
+B) 7계층(응용)
+C) 2계층(데이터링크)
+D) 3계층(네트워크)
 
-**정답: B**
+**정답: D**
 해설: IP·ICMP는 3계층(네트워크)에 속하며 라우터가 이 계층에서 경로를 결정한다. 스위치는 2계층, TCP/UDP는 4계층이다.
 
 ---
@@ -250,11 +250,11 @@ D) 7계층(응용)
 **문제 2.** 제어 연결과 데이터 연결을 분리해 사용하며, 제어 포트로 21번을 쓰는 서비스는?
 
 A) SSH
-B) FTP
-C) Telnet
+B) Telnet
+C) FTP
 D) SMTP
 
-**정답: B**
+**정답: C**
 해설: FTP는 제어(21)와 데이터(액티브 20)를 분리하는 특이 구조다. SSH는 22, Telnet은 23, SMTP는 25를 사용한다.
 
 ---
@@ -273,10 +273,10 @@ D) CNAME
 
 **문제 4.** 메일 서버에서 메일을 다른 서버로 전송하는 역할(MTA)이 사용하는 프로토콜과 포트는?
 
-A) POP3 - 110
+A) HTTP - 80
 B) IMAP - 143
 C) SMTP - 25
-D) HTTP - 80
+D) POP3 - 110
 
 **정답: C**
 해설: MTA(sendmail/postfix)는 SMTP(25)로 메일을 전송한다. POP3(110)·IMAP(143)은 사용자가 메일을 읽어오는 수신용 프로토콜이다.
@@ -285,12 +285,12 @@ D) HTTP - 80
 
 **문제 5.** 여러 기기에서 동일한 메일함을 동기화해 사용하기에 적합한 수신 프로토콜은?
 
-A) POP3
-B) IMAP
-C) SMTP
-D) NNTP
+A) SMTP
+B) NNTP
+C) POP3
+D) IMAP
 
-**정답: B**
+**정답: D**
 해설: IMAP은 서버에 메일을 두고 여러 기기가 동기화해 보기에 적합하다. POP3는 서버에서 내려받아 삭제(로컬 보관)하는 방식이라 멀티 디바이스에 불리하다.
 
 ---
@@ -298,59 +298,59 @@ D) NNTP
 **문제 6.** `/24` 서브넷(255.255.255.0)에서 실제 호스트에 할당 가능한 IP 개수는?
 
 A) 256개
-B) 254개
+B) 62개
 C) 128개
-D) 62개
+D) 254개
 
-**정답: B**
+**정답: D**
 해설: /24는 256개 주소 중 네트워크 주소와 브로드캐스트 주소를 제외해 254개를 호스트에 쓸 수 있다.
 
 ---
 
 **문제 7.** SSH 서버 보안을 위해 `/etc/ssh/sshd_config`에서 root의 직접 로그인을 차단하는 설정은?
 
-A) `PermitRootLogin yes`
-B) `PermitRootLogin no`
-C) `AllowRoot off`
-D) `RootLogin deny`
+A) `PermitRootLogin no`
+B) `RootLogin deny`
+C) `PermitRootLogin yes`
+D) `AllowRoot off`
 
-**정답: B**
+**정답: A**
 해설: `PermitRootLogin no`로 설정하면 root 계정의 SSH 직접 로그인이 차단된다. 일반 계정으로 접속 후 su/sudo를 쓰도록 강제하는 보안 관행이다.
 
 ---
 
 **문제 8.** DNS 클라이언트가 질의할 네임서버를 지정하는 설정 파일은?
 
-A) `/etc/hosts`
-B) `/etc/resolv.conf`
-C) `/etc/named.conf`
-D) `/etc/nsswitch.conf`
+A) `/etc/named.conf`
+B) `/etc/hosts`
+C) `/etc/nsswitch.conf`
+D) `/etc/resolv.conf`
 
-**정답: B**
+**정답: D**
 해설: `/etc/resolv.conf`에 `nameserver` 항목으로 질의할 DNS 서버를 지정한다. `/etc/hosts`는 로컬 정적 매핑, `named.conf`는 BIND 서버 설정이다.
 
 ---
 
 **문제 9.** 현재 시스템에서 LISTEN 상태인 포트와 해당 프로세스를 확인하는 명령으로 적절한 것은?
 
-A) `ping -c 4 localhost`
-B) `ss -tlnp`
+A) `arp -a`
+B) `ping -c 4 localhost`
 C) `traceroute 8.8.8.8`
-D) `arp -a`
+D) `ss -tlnp`
 
-**정답: B**
+**정답: D**
 해설: `ss -tlnp`(또는 `netstat -tlnp`)는 TCP·LISTEN·숫자·프로세스 정보를 함께 보여준다. ping은 연결 확인, traceroute는 경로 추적, arp는 MAC 매핑이다.
 
 ---
 
 **문제 10.** Apache(httpd) 설정에서 웹 문서의 최상위 디렉터리 경로를 지정하는 지시어는?
 
-A) `ServerName`
-B) `Listen`
-C) `DocumentRoot`
-D) `DirectoryIndex`
+A) `Listen`
+B) `ServerName`
+C) `DirectoryIndex`
+D) `DocumentRoot`
 
-**정답: C**
+**정답: D**
 해설: `DocumentRoot`가 웹 콘텐츠의 최상위 경로를 지정한다. `ServerName`은 도메인, `Listen`은 수신 포트, `DirectoryIndex`는 기본 문서를 지정한다.
 
 ---

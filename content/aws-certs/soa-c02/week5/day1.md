@@ -39,7 +39,7 @@ SSM은 단일 서비스가 아니라 여러 기능의 집합이다. AWS 콘솔�
 |----------|-----------|----------------------|
 | **Operations Management** | OpsCenter, Incident Manager, Explorer | 인시던트 추적, 운영 대시보드 |
 | **Application Management** | Parameter Store, AppConfig, Application Manager | 설정 중앙화, Feature Flag |
-| **Change Management** | Change Manager, Automation, Change Calendar, Maintenance Window | 변경 통제, 자동화 워크플로 |
+| **Change Management** | Change Manager(2025-11-07부터 신규 고객 불가), Automation, Change Calendar, Maintenance Window | 변경 통제, 자동화 워크플로 |
 | **Node Management** | Fleet Manager, Run Command, Session Manager, Patch Manager, State Manager, Inventory, Compliance, Distributor, Hybrid Activations | 인스턴스 상태 관리의 핵심 |
 | **Shared Resources** | SSM Documents, Quick Setup | 모든 기능의 기반 레이어 |
 
@@ -438,12 +438,12 @@ D) Config Rules를 통해 Python 버전을 확인한다
 
 **문제 4.** 온프레미스 데이터센터에 서버 80대가 있고, 이 서버들에 SSM을 통해 Run Command와 Patch Manager를 적용하려 한다. 가장 적합한 접근 방법은?
 
-A) SSM은 EC2만 지원하므로 불가능하다
-B) 온프레미스 서버에 Direct Connect를 통해 VPN을 구성한다
-C) Hybrid Activations를 생성하고 각 서버에 SSM Agent를 설치 후 Activation Code/ID로 등록한다
-D) AWS Outposts를 데이터센터에 설치한다
+A) Hybrid Activations를 생성하고 각 서버에 SSM Agent를 설치 후 Activation Code/ID로 등록한다
+B) AWS Outposts를 데이터센터에 설치한다
+C) SSM은 EC2만 지원하므로 불가능하다
+D) 온프레미스 서버에 Direct Connect를 통해 VPN을 구성한다
 
-**정답: C**
+**정답: A**
 해설: Hybrid Activations는 정확히 이 목적을 위해 만들어진 기능이다. Activation 생성 후 서버에 Agent 설치 + 등록 과정을 거치면 `mi-xxxxxxxxx` 형식의 ID가 부여된다. 이후 EC2와 완전히 동일하게 Run Command, Patch Manager, Session Manager를 사용할 수 있다. 80대까지는 Standard Tier(무료) 범위 내이므로 추가 비용 없이 사용 가능하다.
 
 ---
@@ -463,23 +463,23 @@ D) EC2 Instance Connect
 **문제 6.** Default Host Management Configuration(DHMC)에 대한 설명으로 옳은 것은?
 
 A) 모든 EC2 인스턴스에 자동으로 SSM Agent를 설치한다
-B) Instance Profile(IAM Role) 없이도 EC2가 SSM Managed Instance로 등록될 수 있게 한다
-C) Hybrid Activations 없이 온프레미스 서버를 등록할 수 있다
-D) Session Manager의 로깅을 자동으로 활성화한다
+B) Hybrid Activations 없이 온프레미스 서버를 등록할 수 있다
+C) Session Manager의 로깅을 자동으로 활성화한다
+D) Instance Profile(IAM Role) 없이도 EC2가 SSM Managed Instance로 등록될 수 있게 한다
 
-**정답: B**
+**정답: D**
 해설: DHMC는 계정 레벨에서 활성화하면 AWS가 서비스 연결 역할을 생성해 모든 EC2에 자동 적용한다. 이로 인해 개별 인스턴스마다 IAM Role을 부착하는 번거로움이 사라진다. 단, Agent 설치는 별도이고 네트워크 조건도 여전히 필요하다. DHMC는 Instance Profile 부재로 인한 Managed Instance 등록 실패를 근본적으로 방지한다.
 
 ---
 
 **문제 7.** Session Manager 세션 로그를 S3에 저장할 때 보안을 강화하려 한다. 어떤 구성이 필요한가?
 
-A) S3 버킷 공개 접근 차단만 설정한다
-B) Session Manager 기본 설정에서 `s3EncryptionEnabled: true` + KMS 키 지정 + S3 버킷 서버 측 암호화 활성화
-C) CloudWatch Logs에만 저장한다
-D) 세션 로그는 암호화할 수 없다
+A) CloudWatch Logs에만 저장한다
+B) 세션 로그는 암호화할 수 없다
+C) Session Manager 기본 설정에서 `s3EncryptionEnabled: true` + KMS 키 지정 + S3 버킷 서버 측 암호화 활성화
+D) S3 버킷 공개 접근 차단만 설정한다
 
-**정답: B**
+**정답: C**
 해설: Session Manager 세션 로그의 완전한 보안을 위해서는 (1) Session Manager 설정에서 `s3EncryptionEnabled: true`, (2) KMS CMK 지정(`kmsKeyId`), (3) S3 버킷 자체에 SSE-KMS 활성화, 세 가지가 모두 필요하다. CloudWatch Logs에도 `cloudWatchEncryptionEnabled: true`로 설정해야 한다. 이렇게 하면 세션 중 타이핑한 모든 명령과 출력이 암호화되어 저장된다. PCI-DSS 3.4와 HIPAA Security Rule이 요구하는 저장 데이터 암호화를 충족한다.
 
 ---

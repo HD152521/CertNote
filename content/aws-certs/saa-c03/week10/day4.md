@@ -110,53 +110,53 @@ aws cur put-report-definition --report-definition '{
 
 **문제 1.** 한 재무팀이 시간 단위·리소스 단위까지 세분화된 청구 데이터를 SQL로 자유롭게 분석해 복잡한 커스텀 리포트를 만들고 싶다. 가장 적합한 접근은?
 
-A) Cost Explorer에서 그래프를 캡처해 분석
-B) CUR을 S3로 내보내 Athena로 쿼리
-C) Trusted Advisor 리포트 다운로드
-D) Budgets에서 데이터 추출
+A) Budgets에서 데이터 추출
+B) Trusted Advisor 리포트 다운로드
+C) CUR을 S3로 내보내 Athena로 쿼리
+D) Cost Explorer에서 그래프를 캡처해 분석
 
-**정답: B**
+**정답: C**
 
-해설: CUR(Cost and Usage Report)은 가장 세분화된 청구 데이터를 시간·리소스 단위로 S3에 내보내고, Athena·Redshift·QuickSight로 임의의 복잡한 SQL 분석을 가능하게 한다. Cost Explorer(A)는 빠른 시각화·예측에 강하지만 리소스 단위 자유 SQL은 못 한다. Trusted Advisor(C)는 점검 권장 도구이고, Budgets(D)는 예산·알림 도구로 세밀 분석용이 아니다. "Athena로 세분화 분석"이면 반사적으로 CUR이다.
+해설: CUR(Cost and Usage Report)은 가장 세분화된 청구 데이터를 시간·리소스 단위로 S3에 내보내고, Athena·Redshift·QuickSight로 임의의 복잡한 SQL 분석을 가능하게 한다. Cost Explorer(D)는 빠른 시각화·예측에 강하지만 리소스 단위 자유 SQL은 못 한다. Trusted Advisor(B)는 점검 권장 도구이고, Budgets(A)는 예산·알림 도구로 세밀 분석용이 아니다. "Athena로 세분화 분석"이면 반사적으로 CUR이다.
 
 ---
 
 **문제 2.** 한 개발 계정에서 실험 중 실수로 비싼 리소스가 폭주할 위험이 있다. 비용이 예산 100%에 도달하면 사람의 개입 없이 자동으로 추가 리소스 생성을 차단하려면?
 
-A) Cost Explorer 알림 설정
-B) AWS Budgets + Budgets Actions로 IAM 정책 자동 attach
-C) CloudWatch Alarm + SNS
-D) Trusted Advisor 알림
+A) AWS Budgets + Budgets Actions로 IAM 정책 자동 attach
+B) CloudWatch Alarm + SNS
+C) Trusted Advisor 알림
+D) Cost Explorer 알림 설정
 
-**정답: B**
+**정답: A**
 
-해설: Budgets Actions는 예산 임계 도달 시 자동으로 행동을 취한다 — 제한적 IAM 정책을 attach해 비싼 리소스 생성을 차단하거나 인스턴스를 중지한다. 사람의 개입을 기다리지 않는 자동 차단막이다. Cost Explorer(A)는 가시화만, CloudWatch Alarm+SNS(C)는 알림만 보낼 뿐 자동 차단을 못 하며, Trusted Advisor(D)는 권장 도구로 실시간 강제 차단 기능이 없다.
+해설: Budgets Actions는 예산 임계 도달 시 자동으로 행동을 취한다 — 제한적 IAM 정책을 attach해 비싼 리소스 생성을 차단하거나 인스턴스를 중지한다. 사람의 개입을 기다리지 않는 자동 차단막이다. Cost Explorer(D)는 가시화만, CloudWatch Alarm+SNS(B)는 알림만 보낼 뿐 자동 차단을 못 하며, Trusted Advisor(C)는 권장 도구로 실시간 강제 차단 기능이 없다.
 
 ---
 
 **문제 3.** 한 조직이 부서별 클라우드 비용을 분리해 보고하려고 모든 리소스에 `CostCenter` 태그를 달았는데, Cost Explorer에서 여전히 태그별 분류가 안 보인다. 원인은?
 
-A) 태그는 자동으로 비용 분류에 반영된다
-B) 관리 계정에서 Cost Allocation Tags로 해당 태그를 활성화하지 않았다
-C) 태그는 EC2에만 적용된다
-D) Cost Explorer는 태그를 지원하지 않는다
+A) Cost Explorer는 태그를 지원하지 않는다
+B) 태그는 EC2에만 적용된다
+C) 관리 계정에서 Cost Allocation Tags로 해당 태그를 활성화하지 않았다
+D) 태그는 자동으로 비용 분류에 반영된다
 
-**정답: B**
+**정답: C**
 
-해설: 리소스에 태그를 다는 것만으로는 부족하고, 관리(결제) 계정에서 해당 태그를 Cost Allocation Tag로 명시적으로 활성화해야 비용이 태그 값별로 그룹화된다. 또 활성화는 기본적으로 소급되지 않아 활성 시점 이후 비용만 분류된다(백필 요청 시 최대 12개월 소급 가능). A는 틀렸고(자동 반영 아님), C도 틀렸으며(다양한 리소스 지원), D도 틀렸다(Cost Explorer는 활성화된 태그로 그룹화 지원).
+해설: 리소스에 태그를 다는 것만으로는 부족하고, 관리(결제) 계정에서 해당 태그를 Cost Allocation Tag로 명시적으로 활성화해야 비용이 태그 값별로 그룹화된다. 또 활성화는 기본적으로 소급되지 않아 활성 시점 이후 비용만 분류된다(백필 요청 시 최대 12개월 소급 가능). D는 틀렸고(자동 반영 아님), B도 틀렸으며(다양한 리소스 지원), A도 틀렸다(Cost Explorer는 활성화된 태그로 그룹화 지원).
 
 ---
 
 **문제 4.** 한 회사의 클라우드 비용이 시기마다 크게 변동해 고정 예산 임계값으로는 비정상 급증을 잡기 어렵다. 평소 패턴 대비 이상한 지출을 ML로 자동 감지하려면?
 
-A) AWS Budgets 고정 임계값
+A) Trusted Advisor
 B) AWS Cost Anomaly Detection
-C) Trusted Advisor
-D) Service Quotas
+C) Service Quotas
+D) AWS Budgets 고정 임계값
 
 **정답: B**
 
-해설: Cost Anomaly Detection은 ML로 평소 지출 패턴을 학습해 "통계적으로 비정상적인 증가"를 패턴 기반으로 감지하므로, 비용이 시기마다 변동해 고정 임계값이 무용한 환경에 적합하다. Budgets 고정 임계값(A)은 변동이 큰 비용에선 거짓 경보나 누락이 많다. Trusted Advisor(C)는 비용 이상 탐지 ML 도구가 아니고, Service Quotas(D)는 한도 관리로 비용 급증 탐지와 무관하다. CloudWatch의 고정 Alarm vs Anomaly Detection과 같은 관계다.
+해설: Cost Anomaly Detection은 ML로 평소 지출 패턴을 학습해 "통계적으로 비정상적인 증가"를 패턴 기반으로 감지하므로, 비용이 시기마다 변동해 고정 임계값이 무용한 환경에 적합하다. Budgets 고정 임계값(D)은 변동이 큰 비용에선 거짓 경보나 누락이 많다. Trusted Advisor(A)는 비용 이상 탐지 ML 도구가 아니고, Service Quotas(C)는 한도 관리로 비용 급증 탐지와 무관하다. CloudWatch의 고정 Alarm vs Anomaly Detection과 같은 관계다.
 
 ---
 
@@ -175,27 +175,27 @@ D) PrivateLink로 계정을 연결한다
 
 **문제 6.** 한 팀이 EC2 인스턴스들이 과대 프로비저닝됐는지 ML로 분석해 최적 크기를 추천받고, 동시에 미연결 EBS 볼륨 같은 명백한 낭비도 식별하려 한다. 가장 적절한 도구 조합은?
 
-A) Compute Optimizer(ML right-sizing) + Trusted Advisor(유휴·미연결 리소스)
-B) Cost Explorer 단독
-C) Macie + Inspector
-D) Budgets + SNS
+A) Budgets + SNS
+B) Macie + Inspector
+C) Cost Explorer 단독
+D) Compute Optimizer(ML right-sizing) + Trusted Advisor(유휴·미연결 리소스)
 
-**정답: A**
+**정답: D**
 
-해설: Compute Optimizer는 ML로 인스턴스별 최적 타입·크기를 추천하고, Trusted Advisor는 규칙 기반으로 미연결 EBS·유휴 EIP·저활용 EC2 같은 명백한 낭비를 식별한다 — 둘은 "정밀 조정 + 거친 청소"로 보완 관계다. Cost Explorer(B)는 가시화 도구로 right-sizing을 못 하고, Macie/Inspector(C)는 보안 도구이며, Budgets(D)는 예산 관리로 right-sizing·낭비 식별과 무관하다.
+해설: Compute Optimizer는 ML로 인스턴스별 최적 타입·크기를 추천하고, Trusted Advisor는 규칙 기반으로 미연결 EBS·유휴 EIP·저활용 EC2 같은 명백한 낭비를 식별한다 — 둘은 "정밀 조정 + 거친 청소"로 보완 관계다. Cost Explorer(C)는 가시화 도구로 right-sizing을 못 하고, Macie/Inspector(B)는 보안 도구이며, Budgets(A)는 예산 관리로 right-sizing·낭비 식별과 무관하다.
 
 ---
 
 **문제 7.** MSP(매니지드 서비스 제공자)가 여러 고객 계정에 마진을 붙여 커스텀 청구서를 발행하려 한다. 실제 AWS 청구와 별개로 사용자 정의 청구 규칙을 적용하려면?
 
-A) Cost Explorer
-B) AWS Billing Conductor
-C) Cost Allocation Tags
-D) CUR
+A) CUR
+B) Cost Allocation Tags
+C) AWS Billing Conductor
+D) Cost Explorer
 
-**정답: B**
+**정답: C**
 
-해설: Billing Conductor는 통합 결제 위에 사용자 정의 청구를 올려, 리셀러가 고객에게 마진을 붙이거나 내부 부서에 커스텀 규칙으로 비용을 배분하는 pro forma 청구서를 만든다. Cost Explorer(A)는 시각화, Cost Allocation Tags(C)는 비용 그룹화, CUR(D)은 세분화 데이터 내보내기로, 모두 "커스텀 청구서 발행" 기능은 아니다. "멀티 계정 커스텀/리셀러 청구"가 신호다.
+해설: Billing Conductor는 통합 결제 위에 사용자 정의 청구를 올려, 리셀러가 고객에게 마진을 붙이거나 내부 부서에 커스텀 규칙으로 비용을 배분하는 pro forma 청구서를 만든다. Cost Explorer(D)는 시각화, Cost Allocation Tags(B)는 비용 그룹화, CUR(A)은 세분화 데이터 내보내기로, 모두 "커스텀 청구서 발행" 기능은 아니다. "멀티 계정 커스텀/리셀러 청구"가 신호다.
 
 ---
 

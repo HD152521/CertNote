@@ -91,7 +91,7 @@
 | 월 | [week6/day1.md](week6/day1.md) | ECR - 이미지 스캔, 수명 주기, 복제 |
 | 화 | [week6/day2.md](week6/day2.md) | ECS 자동 배포 - Task Definition 자동화 |
 | 수 | [week6/day3.md](week6/day3.md) | EKS CI/CD - Helm, ArgoCD, Flux (GitOps) |
-| 목 | [week6/day4.md](week6/day4.md) | App Runner / Copilot - 컨테이너 추상화 |
+| 목 | [week6/day4.md](week6/day4.md) | App Runner(신규 고객 불가) / Copilot(지원 종료) - 컨테이너 추상화 |
 | 금 | [week6/day5.md](week6/day5.md) | Week 6 복습 + 시나리오 문제 12개 |
 
 ### Week 7: 서버리스 CI/CD

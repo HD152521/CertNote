@@ -165,83 +165,83 @@ SAP 시험에 나오는 카테고리는 (1) "Athena 비용 절감" → Parquet+�
 
 A) Athena Workgroup을 하나로 통합
 B) Glue ETL로 Parquet + snappy 압축 + 날짜 파티션의 Curated 계층 생성
-C) Result Reuse만 활성화
-D) S3 Lifecycle로 30일 후 Glacier 이동
+C) S3 Lifecycle로 30일 후 Glacier 이동
+D) Result Reuse만 활성화
 
 **정답: B**
-해설: Athena는 스캔 데이터 1TB당 $5로 과금되므로 비용 절감의 핵심은 스캔량 감소다. Parquet(컬럼 지향으로 필요한 컬럼만 스캔)+압축(snappy로 5~10배 축소)+파티션(WHERE 조건의 prefix만 스캔)을 결합하면 스캔량이 100배 가까이 줄어 비용도 그만큼 감소한다. A(Workgroup)는 비용 격리·한도 설정이지 절감 자체가 아니다. C(Result Reuse)는 동일 쿼리 반복에만 효과가 있어 다양한 쿼리에는 제한적. D(Lifecycle)는 스토리지 비용 절감이지 쿼리 스캔 비용과 무관하며, Glacier 데이터는 Athena가 직접 쿼리하지도 못한다. 함정: "Athena 비용 폭증"은 거의 항상 raw에 직접 쿼리하는 문제이고 답은 Curated 계층(Parquet+파티션+압축)이다.
+해설: Athena는 스캔 데이터 1TB당 $5로 과금되므로 비용 절감의 핵심은 스캔량 감소다. Parquet(컬럼 지향으로 필요한 컬럼만 스캔)+압축(snappy로 5~10배 축소)+파티션(WHERE 조건의 prefix만 스캔)을 결합하면 스캔량이 100배 가까이 줄어 비용도 그만큼 감소한다. A(Workgroup)는 비용 격리·한도 설정이지 절감 자체가 아니다. D(Result Reuse)는 동일 쿼리 반복에만 효과가 있어 다양한 쿼리에는 제한적. C(Lifecycle)는 스토리지 비용 절감이지 쿼리 스캔 비용과 무관하며, Glacier 데이터는 Athena가 직접 쿼리하지도 못한다. 함정: "Athena 비용 폭증"은 거의 항상 raw에 직접 쿼리하는 문제이고 답은 Curated 계층(Parquet+파티션+압축)이다.
 
 ---
 
 **문제 2.** 보안팀이 5년치 VPC Flow Log를 시간별 파티션으로 저장한다. 파티션이 약 44,000개이고, Athena 쿼리 시 파티션 메타데이터 조회(GetPartitions)에 쿼리보다 더 오래 걸린다. 운영 자동화 부담 없이 쿼리를 빠르게 하려면?
 
-A) Glue Crawler를 매시간 실행해 파티션을 미리 등록
-B) Partition Projection을 활성화해 파티션 경로를 규칙으로 계산
-C) 파티션을 일별로 줄여 365개로 축소
-D) Redshift Spectrum으로 전환
+A) 파티션을 일별로 줄여 365개로 축소
+B) Redshift Spectrum으로 전환
+C) Partition Projection을 활성화해 파티션 경로를 규칙으로 계산
+D) Glue Crawler를 매시간 실행해 파티션을 미리 등록
 
-**정답: B**
-해설: Partition Projection은 파티션 정보를 카탈로그에 일일이 저장하는 대신 TBLPROPERTIES에 범위·타입·경로 템플릿 규칙을 선언하고, Athena가 카탈로그 조회 없이 파티션 경로를 직접 계산하게 한다. 수만 파티션에서도 GetPartitions 호출이 0이 되어 즉시 쿼리가 시작되고, MSCK REPAIR나 ALTER TABLE ADD PARTITION 같은 운영 자동화도 불필요하다. A는 Crawler 실행 비용·시간이 오히려 늘고 근본 해결이 아님. C는 시간별 분석 능력을 잃음. D는 같은 카탈로그를 쓰므로 메타데이터 병목이 동일하게 발생. 함정: "수만 파티션 + 메타데이터 조회 느림"은 Partition Projection.
+**정답: C**
+해설: Partition Projection은 파티션 정보를 카탈로그에 일일이 저장하는 대신 TBLPROPERTIES에 범위·타입·경로 템플릿 규칙을 선언하고, Athena가 카탈로그 조회 없이 파티션 경로를 직접 계산하게 한다. 수만 파티션에서도 GetPartitions 호출이 0이 되어 즉시 쿼리가 시작되고, MSCK REPAIR나 ALTER TABLE ADD PARTITION 같은 운영 자동화도 불필요하다. D는 Crawler 실행 비용·시간이 오히려 늘고 근본 해결이 아님. A는 시간별 분석 능력을 잃음. B는 같은 카탈로그를 쓰므로 메타데이터 병목이 동일하게 발생. 함정: "수만 파티션 + 메타데이터 조회 느림"은 Partition Projection.
 
 ---
 
 **문제 3.** 여러 병원의 환자 데이터를 하나의 데이터 레이크에 통합했다. 데이터 과학팀은 진단·치료 컬럼은 보되 환자 이름·주민번호 컬럼은 볼 수 없어야 하고, 각 병원은 자기 병원 데이터(행)만 봐야 한다. 가장 적합한 구성은?
 
-A) S3 버킷 정책으로 prefix를 분리
-B) IAM 정책으로 테이블별 접근 제어
+A) IAM 정책으로 테이블별 접근 제어
+B) S3 버킷 정책으로 prefix를 분리
 C) Lake Formation으로 컬럼 수준·행 수준 권한 설정
 D) 민감 컬럼을 별도 테이블로 분리하는 ETL 구축
 
 **정답: C**
-해설: Lake Formation은 Glue Catalog 위에 얹는 거버넌스 레이어로, 컬럼 수준(특정 컬럼 마스킹/차단)·행 수준(필터 조건)·셀 수준 권한을 카탈로그에서 중앙 선언적으로 관리한다. LF-Tags로 "PII 태그 컬럼은 분석팀 차단" 같은 정책을 한 번에 적용할 수도 있다. A·B는 S3 prefix·테이블 단위까지만 제어할 수 있고 컬럼·행 수준 제어가 불가능하다. D는 가능하지만 ETL 복잡성이 크고 유지보수 부담이 높아 권장되지 않는다. 함정: "같은 테이블의 컬럼·행마다 다른 권한"은 IAM/S3 정책으로 불가능하고 Lake Formation이 정답.
+해설: Lake Formation은 Glue Catalog 위에 얹는 거버넌스 레이어로, 컬럼 수준(특정 컬럼 마스킹/차단)·행 수준(필터 조건)·셀 수준 권한을 카탈로그에서 중앙 선언적으로 관리한다. LF-Tags로 "PII 태그 컬럼은 분석팀 차단" 같은 정책을 한 번에 적용할 수도 있다. B·A는 S3 prefix·테이블 단위까지만 제어할 수 있고 컬럼·행 수준 제어가 불가능하다. D는 가능하지만 ETL 복잡성이 크고 유지보수 부담이 높아 권장되지 않는다. 함정: "같은 테이블의 컬럼·행마다 다른 권한"은 IAM/S3 정책으로 불가능하고 Lake Formation이 정답.
 
 ---
 
 **문제 4.** GDPR 준수를 위해 5년치 클릭스트림 데이터에서 특정 사용자의 모든 레코드를 삭제해야 한다. 삭제 요청이 매주 수백 건이고 데이터는 수천 파티션에 흩어져 있다. 전통 Parquet 레이크는 파티션 전체를 다시 써야 해 비효율적이다. 가장 적합한 구성은?
 
-A) S3 Object Lambda로 응답 시점에 필터링
-B) Apache Iceberg 테이블 포맷 + 행 수준 DELETE
-C) Athena CTAS로 전체 테이블을 매번 재생성
-D) S3 버전 관리로 이전 버전 삭제
+A) Athena CTAS로 전체 테이블을 매번 재생성
+B) S3 버전 관리로 이전 버전 삭제
+C) Apache Iceberg 테이블 포맷 + 행 수준 DELETE
+D) S3 Object Lambda로 응답 시점에 필터링
 
-**정답: B**
-해설: Iceberg(또는 Hudi/Delta)는 Parquet 위에 트랜잭션 메타데이터 레이어를 얹어 행 수준 DELETE/UPDATE/MERGE를 지원한다. 영향받는 파일만 효율적으로 갱신하고 트랜잭션 로그로 일관성을 유지하므로, 전통 레이크처럼 파티션 전체를 reprocessing할 필요가 없다. Glue 4.0+/Athena Engine v3에서 네이티브 지원된다. A는 데이터를 실제로 삭제하지 않아 GDPR 준수가 안 됨(저장된 원본은 그대로). C는 매번 전체 재생성이라 비효율의 극치. D는 객체 단위 버전이지 행 단위 삭제가 아님. 함정: "데이터 레이크 + DELETE/UPDATE/GDPR/upsert"는 거의 테이블 포맷(Iceberg/Hudi/Delta).
+**정답: C**
+해설: Iceberg(또는 Hudi/Delta)는 Parquet 위에 트랜잭션 메타데이터 레이어를 얹어 행 수준 DELETE/UPDATE/MERGE를 지원한다. 영향받는 파일만 효율적으로 갱신하고 트랜잭션 로그로 일관성을 유지하므로, 전통 레이크처럼 파티션 전체를 reprocessing할 필요가 없다. Glue 4.0+/Athena Engine v3에서 네이티브 지원된다. D는 데이터를 실제로 삭제하지 않아 GDPR 준수가 안 됨(저장된 원본은 그대로). A는 매번 전체 재생성이라 비효율의 극치. B는 객체 단위 버전이지 행 단위 삭제가 아님. 함정: "데이터 레이크 + DELETE/UPDATE/GDPR/upsert"는 거의 테이블 포맷(Iceberg/Hudi/Delta).
 
 ---
 
 **문제 5.** Kinesis Firehose가 1분마다 작은 Parquet 파일(평균 800KB)을 S3에 떨군다. 하루 1,440개 × 90일 = 약 13만 개 파일이 쌓이자 Athena 쿼리가 느려지고 S3 GET 요청 비용이 늘었다. 가장 적합한 해결책은?
 
 A) 파일 포맷을 ORC로 변경
-B) Firehose 버퍼 크기를 키우고 주기적 compaction(작은 파일 병합) 적용
-C) 파티션을 분 단위로 더 세분화
+B) 파티션을 분 단위로 더 세분화
+C) Firehose 버퍼 크기를 키우고 주기적 compaction(작은 파일 병합) 적용
 D) Athena 대신 S3 Select 사용
 
-**정답: B**
-해설: 이것은 Small File Problem이다. 이상적 Parquet 파일 크기는 128MB~1GB인데 800KB 파일이 수십만 개면 footer 메타데이터 읽기 오버헤드와 S3 GET 요청 수가 폭증한다. Firehose 버퍼 크기(또는 버퍼 인터벌)를 키워 더 큰 파일을 생성하고, 이미 쌓인 작은 파일은 Glue ETL의 repartition/coalesce나 Athena CTAS로 병합(compaction)한다. A(ORC)는 포맷만 바꿀 뿐 작은 파일 문제는 동일. C는 파티션을 더 세분화해 문제를 악화. D(S3 Select)는 단일 객체 부분 조회용이지 대량 분석 쿼리용이 아님. 함정: "작은 파일 수십만 개 + 쿼리 느림"은 포맷 변경이 아니라 compaction.
+**정답: C**
+해설: 이것은 Small File Problem이다. 이상적 Parquet 파일 크기는 128MB~1GB인데 800KB 파일이 수십만 개면 footer 메타데이터 읽기 오버헤드와 S3 GET 요청 수가 폭증한다. Firehose 버퍼 크기(또는 버퍼 인터벌)를 키워 더 큰 파일을 생성하고, 이미 쌓인 작은 파일은 Glue ETL의 repartition/coalesce나 Athena CTAS로 병합(compaction)한다. A(ORC)는 포맷만 바꿀 뿐 작은 파일 문제는 동일. B는 파티션을 더 세분화해 문제를 악화. D(S3 Select)는 단일 객체 부분 조회용이지 대량 분석 쿼리용이 아님. 함정: "작은 파일 수십만 개 + 쿼리 느림"은 포맷 변경이 아니라 compaction.
 
 ---
 
 **문제 6.** 데이터 레이크의 S3 데이터(고객 주문)와 운영 DynamoDB의 실시간 재고 데이터를 하나의 SQL 쿼리로 조인해야 한다. 데이터를 이동·복제하지 않고 통합 쿼리하려면?
 
-A) DynamoDB를 S3로 export 후 Athena 쿼리
-B) Athena Federated Query + DynamoDB 커넥터
-C) Redshift Spectrum
-D) Glue ETL로 매시간 조인 테이블 생성
+A) Redshift Spectrum
+B) Glue ETL로 매시간 조인 테이블 생성
+C) Athena Federated Query + DynamoDB 커넥터
+D) DynamoDB를 S3로 export 후 Athena 쿼리
 
-**정답: B**
-해설: Athena Federated Query는 Lambda 커넥터를 통해 S3 외부 데이터 소스(DynamoDB, RDS, CloudWatch, Redshift 등)를 SQL로 직접 쿼리·조인한다. 데이터를 이동/복제하지 않고 쿼리 시점에 커넥터가 소스에서 필요한 데이터를 가져온다(predicate pushdown으로 최소화). A는 데이터 이동이 발생하고 실시간성을 잃음. C는 S3/Redshift 데이터용이지 DynamoDB 직접 조인이 아님. D는 매시간 복제라 실시간성 부족 + 운영 부담. 함정: "데이터 이동 없이 여러 소스 통합 쿼리"는 Federated Query. 단, Federated Query는 소량 참조 데이터 조인에 적합하고 대량 운영 DB 전체 분석에는 부적합(그땐 DMS로 S3 복제 후 쿼리).
+**정답: C**
+해설: Athena Federated Query는 Lambda 커넥터를 통해 S3 외부 데이터 소스(DynamoDB, RDS, CloudWatch, Redshift 등)를 SQL로 직접 쿼리·조인한다. 데이터를 이동/복제하지 않고 쿼리 시점에 커넥터가 소스에서 필요한 데이터를 가져온다(predicate pushdown으로 최소화). D는 데이터 이동이 발생하고 실시간성을 잃음. A는 S3/Redshift 데이터용이지 DynamoDB 직접 조인이 아님. B는 매시간 복제라 실시간성 부족 + 운영 부담. 함정: "데이터 이동 없이 여러 소스 통합 쿼리"는 Federated Query. 단, Federated Query는 소량 참조 데이터 조인에 적합하고 대량 운영 DB 전체 분석에는 부적합(그땐 DMS로 S3 복제 후 쿼리).
 
 ---
 
 **문제 7.** Glue ETL Job이 매일 Raw의 신규 데이터만 Curated로 변환해야 한다. 전체 데이터를 매번 재처리하면 비용·시간이 누적된다. 가장 적합한 기능은?
 
-A) Glue Crawler 재실행
-B) Glue Job Bookmark 활성화
-C) Athena Result Reuse
+A) Athena Result Reuse
+B) Glue Crawler 재실행
+C) Glue Job Bookmark 활성화
 D) DataBrew 프로파일링
 
-**정답: B**
-해설: Glue Job Bookmark는 이전 실행에서 처리한 입력(S3 객체의 파일명·타임스탬프, JDBC의 키/타임스탬프)을 상태로 저장해, 다음 실행 시 신규 추가분만 처리하는 증분 ETL을 제공한다. A(Crawler)는 스키마 추론·카탈로그 등록용이지 ETL 증분 처리가 아님. C(Result Reuse)는 Athena 쿼리 결과 재사용이지 Glue ETL과 무관. D(DataBrew)는 노코드 프로파일링. 함정: Bookmark는 "처리한 입력을 건너뛴다"는 것이지 출력 중복 방지가 아니므로, exactly-once가 필요하면 Iceberg/Hudi의 MERGE나 멱등 출력 키를 추가로 설계해야 한다.
+**정답: C**
+해설: Glue Job Bookmark는 이전 실행에서 처리한 입력(S3 객체의 파일명·타임스탬프, JDBC의 키/타임스탬프)을 상태로 저장해, 다음 실행 시 신규 추가분만 처리하는 증분 ETL을 제공한다. B(Crawler)는 스키마 추론·카탈로그 등록용이지 ETL 증분 처리가 아님. A(Result Reuse)는 Athena 쿼리 결과 재사용이지 Glue ETL과 무관. D(DataBrew)는 노코드 프로파일링. 함정: Bookmark는 "처리한 입력을 건너뛴다"는 것이지 출력 중복 방지가 아니므로, exactly-once가 필요하면 Iceberg/Hudi의 MERGE나 멱등 출력 키를 추가로 설계해야 한다.
 
 ---
 

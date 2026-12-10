@@ -470,12 +470,12 @@ D) Config는 네트워크 트래픽을, CloudTrail은 구성 변경을 기록한
 
 **문제 2.** AWS 관리형 규칙으로는 표현할 수 없는, "모든 EBS 볼륨이 특정 CMK(지정된 KMS 키 ARN)로 암호화돼야 한다"는 조직 특화 요구를 평가해야 한다. 적절한 방법은?
 
-A) 관리형 규칙 `encrypted-volumes`만 사용  
-B) Custom Lambda rule 또는 Custom Policy(Guard) rule로 특정 키 ARN 일치를 평가  
-C) CloudTrail 데이터 이벤트로 평가  
-D) SCP로 EBS 생성을 차단  
+A) SCP로 EBS 생성을 차단  
+B) 관리형 규칙 `encrypted-volumes`만 사용  
+C) Custom Lambda rule 또는 Custom Policy(Guard) rule로 특정 키 ARN 일치를 평가  
+D) CloudTrail 데이터 이벤트로 평가  
 
-**정답: B**  
+**정답: C**  
 해설: 관리형 `encrypted-volumes`는 암호화 *여부*만 본다. *특정 키*로의 암호화 강제는 커스텀 평가 로직이 필요하므로 Custom Lambda rule(또는 코드 없는 Custom Policy/Guard rule)로 `configuration.kmsKeyId`를 지정 ARN과 비교한다. CloudTrail은 활동 기록이지 준수 평가 엔진이 아니고, SCP는 예방 통제로 "특정 키 암호화" 평가를 표현하기 어렵다.
 
 ---
@@ -494,24 +494,24 @@ D) Config Aggregator만 설정
 
 **문제 4.** 퍼블릭 읽기 가능한 S3 버킷이 생성되면 사람 개입 없이 자동으로 차단하려 한다. Config로 구현하는 방법은?
 
-A) `s3-bucket-public-read-prohibited` 규칙에 SSM Automation 교정(`AWS-DisableS3BucketPublicReadWrite`)을 `Automatic: true`로 연결한다  
-B) CloudTrail 무결성 검증을 켠다  
-C) Config Aggregator를 설정한다  
+A) Config Aggregator를 설정한다  
+B) `s3-bucket-public-read-prohibited` 규칙에 SSM Automation 교정(`AWS-DisableS3BucketPublicReadWrite`)을 `Automatic: true`로 연결한다  
+C) CloudTrail 무결성 검증을 켠다  
 D) 규칙을 만들고 매일 수동으로 검토한다  
 
-**정답: A**  
+**정답: B**  
 해설: Config 규칙이 위반을 탐지하면 연결된 SSM Automation 문서를 교정 액션으로 호출하며, `Automatic: true`로 설정하면 탐지 즉시 자동 실행된다. `AWS-DisableS3BucketPublicReadWrite`는 퍼블릭 액세스를 차단하는 AWS 제공 문서다. 무결성 검증·Aggregator는 교정과 무관하고, 수동 검토는 "사람 개입 없이"라는 요구를 만족하지 못한다.
 
 ---
 
 **문제 5.** Config 자동 교정을 운영 환경에 도입할 때 가장 주의해야 할 위험은?
 
-A) Config가 리전 간 자동 복제되어 비용이 두 배가 된다  
-B) 교정이 리소스를 변경하면 새 CI가 생겨 규칙이 재평가되므로, 잘못 설계하면 변경→평가→교정 루프나 운영 중단을 유발할 수 있다  
-C) 교정은 IAM 역할 없이 동작하므로 권한 통제가 불가능하다  
+A) 교정이 리소스를 변경하면 새 CI가 생겨 규칙이 재평가되므로, 잘못 설계하면 변경→평가→교정 루프나 운영 중단을 유발할 수 있다  
+B) 교정은 IAM 역할 없이 동작하므로 권한 통제가 불가능하다  
+C) Config가 리전 간 자동 복제되어 비용이 두 배가 된다  
 D) 자동 교정은 글로벌 리소스에만 적용된다  
 
-**정답: B**  
+**정답: A**  
 해설: 교정이 리소스를 수정하면 새 구성 항목이 생성되어 규칙이 다시 평가되며, 설계가 잘못되면 평가-교정 루프가 돌거나 운영상 필요한 설정(예: 의도된 공개 규칙)을 닫아 장애를 낼 수 있다. 그래서 먼저 수동 교정·알림으로 검증 후 자동화하는 것이 안전하다. 교정은 `AutomationAssumeRole`로 권한이 통제되며, 리전 자동 복제나 글로벌 한정 같은 동작은 없다.
 
 ---

@@ -170,12 +170,12 @@ Lambda 타임아웃              → CloudWatch Logs   → X-Ray
 
 **문제 1.** SysOps 운영자가 us-east-1 장애 중에도 다른 리전에서 IAM 권한을 변경하고 Route 53 레코드를 수정하려고 한다. 이 운영이 가능한가?
 
-A) 가능. IAM과 Route 53은 글로벌 서비스이므로 어떤 리전 장애와도 무관하다
-B) 가능. 단, AWS CLI에 `--region`을 명시해야 한다
-C) 불가능. IAM·Route 53의 컨트롤 플레인은 us-east-1에 위치하므로 write 작업이 막힐 수 있다
-D) 가능. 단, CloudFront 캐시가 만료될 때까지 기다려야 한다
+A) 불가능. IAM·Route 53의 컨트롤 플레인은 us-east-1에 위치하므로 write 작업이 막힐 수 있다
+B) 가능. IAM과 Route 53은 글로벌 서비스이므로 어떤 리전 장애와도 무관하다
+C) 가능. 단, CloudFront 캐시가 만료될 때까지 기다려야 한다
+D) 가능. 단, AWS CLI에 `--region`을 명시해야 한다
 
-**정답: C**
+**정답: A**
 해설: IAM, Route 53(public zone), CloudFront, Organizations 같은 "Global" 표시 서비스도 컨트롤 플레인은 us-east-1에 있다. us-east-1 장애 시 IAM 사용자 생성, Route 53 레코드 수정 같은 write 작업이 막힐 수 있다. read 작업과 이미 발급된 자격증명을 이용한 데이터 플레인 호출은 살아남는다. 2021년 12월 장애가 이 구조를 명확히 보여줬다. 운영자가 "글로벌이라 안전"이라 가정하면 사고가 난다.
 
 ---
@@ -194,46 +194,46 @@ D) NAT GW는 자동으로 다른 AZ로 페일오버하므로 문제없다
 
 **문제 3.** 다음 중 "고객 책임 영역"에 해당하지 않는 것은?
 
-A) IAM 역할의 권한 범위 최소화
-B) Lambda 런타임(Python 3.12) 보안 패치 적용
-C) RDS 인스턴스로 가는 보안 그룹 룰 설정
-D) Lambda 함수 코드의 취약점 점검
+A) RDS 인스턴스로 가는 보안 그룹 룰 설정
+B) Lambda 함수 코드의 취약점 점검
+C) IAM 역할의 권한 범위 최소화
+D) Lambda 런타임(Python 3.12) 보안 패치 적용
 
-**정답: B**
+**정답: D**
 해설: Lambda 런타임 자체의 보안 패치는 AWS 책임이다. 단, 런타임이 deprecated될 때 새 버전으로 마이그레이션하는 건 고객 책임. 나머지 셋은 전부 고객 책임. RDS의 경우 OS·DB 엔진 패치는 AWS, 그 패치를 언제 적용할지 Maintenance Window를 결정하는 건 고객.
 
 ---
 
 **문제 4.** 한 운영팀이 EC2 인스턴스의 메타데이터를 통한 자격증명 탈취(SSRF)를 막으려고 한다. 가장 효과적인 조합은?
 
-A) SG에서 169.254.169.254 차단
-B) IMDSv2 강제 + hop limit 1 + Config rule `ec2-imdsv2-check`
-C) IAM 역할을 인스턴스에 붙이지 않음
-D) NACL에서 메타데이터 IP 차단
+A) IAM 역할을 인스턴스에 붙이지 않음
+B) NACL에서 메타데이터 IP 차단
+C) SG에서 169.254.169.254 차단
+D) IMDSv2 강제 + hop limit 1 + Config rule `ec2-imdsv2-check`
 
-**정답: B**
+**정답: D**
 해설: 169.254.169.254는 link-local 주소라 SG·NACL로 막을 수 없다(link-local은 라우팅 테이블이 아닌 hypervisor 레벨에서 처리). IMDSv2는 PUT으로 세션 토큰을 받아야 하는데 SSRF는 보통 GET만 가능. hop limit 1로 컨테이너 outside로 누출 차단. Config rule로 비준수 인스턴스 자동 탐지. IAM 역할을 안 붙이면 SDK가 작동을 못 해 비현실적.
 
 ---
 
 **문제 5.** AWS Health 이벤트를 EventBridge로 받아 자동화하려고 한다. 빠짐없이 받기 위한 운영자의 표준 패턴은?
 
-A) us-east-1 한 곳에만 룰을 생성
-B) 모든 리전에 룰을 생성
-C) us-east-1과 us-west-2 양쪽에 룰을 생성
+A) us-east-1과 us-west-2 양쪽에 룰을 생성
+B) us-east-1 한 곳에만 룰을 생성
+C) 모든 리전에 룰을 생성
 D) Personal Health Dashboard만 켜면 자동으로 받아진다
 
-**정답: C**
+**정답: A**
 해설: AWS Health API는 us-east-1과 us-west-2 두 곳에서 active-active로 운영되며 자동 페일오버한다. 두 리전 모두에 EventBridge 룰을 만들어야 누락이 없다. Organization 전체를 보려면 management account에서 Organizational View도 켜야 한다.
 
 ---
 
 **문제 6.** 두 AWS 계정 간 cross-AZ 데이터 전송 비용(GB당 \$0.01 × 2)을 최소화하기 위해 같은 AZ에 EC2를 배치하려고 한다. 정확한 방법은?
 
-A) 두 계정 모두에서 `ap-northeast-2a`를 선택한다
-B) ZoneId(예: `apne2-az1`)를 양쪽에서 동일하게 맞춘다
-C) 두 계정을 같은 Organization에 두면 자동 매칭된다
+A) 두 계정을 같은 Organization에 두면 자동 매칭된다
+B) 두 계정 모두에서 `ap-northeast-2a`를 선택한다
+C) ZoneId(예: `apne2-az1`)를 양쪽에서 동일하게 맞춘다
 D) AWS Resource Access Manager로 AZ를 공유한다
 
-**정답: B**
+**정답: C**
 해설: ZoneName(예: `ap-northeast-2a`)은 계정별로 셔플되므로 두 계정의 `2a`가 같은 물리 AZ가 아닐 수 있다. **ZoneId(`apne2-az1`)는 모든 계정에서 동일**하므로 ZoneId로 매칭해야 cross-AZ 비용을 피한다. `describe-availability-zones`에서 두 값을 모두 확인할 수 있다.

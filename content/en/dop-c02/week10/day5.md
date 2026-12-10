@@ -14,7 +14,7 @@ The goal of a review day isn't simple revision. What we dig into today is the **
 
 **Day 3 — Workload Observability.** The three pillars (logs, metrics, traces) have a different center of gravity per workload. Container Insights watches cluster/node/pod resources through a DaemonSet collector (ECS via cluster setting, EKS via agent deployment). Lambda Insights uses an Extension sidecar to measure cold-start init even while the function is frozen. EMF's multi-dimension combinations pre-build aggregation views like OLAP pre-aggregation, and cardinality is the key cost variable, so IDs and URLs should be normalized or sent to logs.
 
-**Day 4 — User Experience.** Active (Synthetics) and passive (RUM) are complementary. The five Synthetics Canary types (Heartbeat/API/Broken Link/Visual/GUI Workflow) measure proactively from the outside, and RUM collects real-user Web Vitals using anonymous Cognito credentials. Evidently is A/B experimentation (Bayesian), but due to deprecation it is moving toward consolidation into AppConfig Feature Flags.
+**Day 4 — User Experience.** Active (Synthetics) and passive (RUM) are complementary. The five Synthetics Canary types (Heartbeat/API/Broken Link/Visual/GUI Workflow) measure proactively from the outside, and RUM collects real-user Web Vitals using anonymous Cognito credentials. Evidently is A/B experimentation (Bayesian), but its support ended on 2025-10-16 and it has been replaced by AppConfig Feature Flags.
 
 > There is one frame that runs through every tool in Week 10 — **MELT (Metrics, Events, Logs, Traces)**, the signal taxonomy of observability. Each signal sits at a different point on the "cardinality vs. aggregation" spectrum. Metrics are low-cardinality and high-aggregation (cheap, fast alarms), logs/events are high-cardinality and low-aggregation (expensive but detailed), and traces specialize in causal linkage. Good observability design is deciding "what to keep as a metric, what as a log, what as a trace" based on cardinality and cost. The "IDs go in log fields, only low-cardinality values become dimensions" rule repeated throughout Week 10 is exactly this principle applied.
 
@@ -97,127 +97,127 @@ The fix is **push streaming.** With CloudWatch Metric Streams, CloudWatch pushes
 
 **Question 1.** A Lambda function is invoked thousands of times per second and publishes order metrics. When PutMetricData was called synchronously on every invocation, API throttling and response latency occurred at the same time. What is the most appropriate improvement?
 
-A) Reduce only the metric dimensions to shrink the payload per PutMetricData call and secure headroom under the TPS limit
+A) Move PutMetricData to an asynchronous worker thread to separate it from response latency on the hot path
 
-B) Switch to EMF — embed metrics in logs so that metric API calls drop to zero
+B) Reduce only the metric dimensions to shrink the payload per PutMetricData call and secure headroom under the TPS limit
 
-C) Switch to High-Resolution Metrics (1-second resolution) to lengthen the publish interval and spread out bursts
+C) Switch to EMF — embed metrics in logs so that metric API calls drop to zero
 
-D) Move PutMetricData to an asynchronous worker thread to separate it from response latency on the hot path
+D) Switch to High-Resolution Metrics (1-second resolution) to lengthen the publish interval and spread out bursts
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A synchronous PutMetricData on the hot path hits the account/Region TPS limit and causes throttling, and the call latency is added to the Lambda execution time. EMF embeds the metrics not through a separate API but in the `_aws` block of the output log JSON, and CloudWatch extracts them automatically at ingestion, so metric API calls drop to zero and both throttling and latency disappear. Reducing dimensions (A) is only a partial mitigation, High-Resolution (C) increases cost, and an async thread (D) cannot be guaranteed to flush because under the Lambda execution model the environment freezes when execution ends, so it can't even eliminate the throttling itself. EMF is structurally superior because it absorbs the act of "sending a metric" into the act of "writing a log."
+Explanation: A synchronous PutMetricData on the hot path hits the account/Region TPS limit and causes throttling, and the call latency is added to the Lambda execution time. EMF embeds the metrics not through a separate API but in the `_aws` block of the output log JSON, and CloudWatch extracts them automatically at ingestion, so metric API calls drop to zero and both throttling and latency disappear. Reducing dimensions (B) is only a partial mitigation, High-Resolution (D) increases cost, and an async thread (A) cannot be guaranteed to flush because under the Lambda execution model the environment freezes when execution ends, so it can't even eliminate the throttling itself. EMF is structurally superior because it absorbs the act of "sending a metric" into the act of "writing a log."
 
 ---
 
 **Question 2.** You want to wake on-call "only when the external API's 5xx rate exceeds 1% AND p99 latency exceeds 500ms." You don't want to be woken every time an individual metric briefly spikes. What is the design?
 
-A) Keep only a 5xx alarm and debounce it with a "5 out of 5" condition to absorb transient spikes
+A) Measure 5xx and latency simultaneously with a Synthetics Canary and notify through a single Canary alarm
 
-B) Create a 5xx-rate alarm + a p99 latency alarm (calculating the ratio with Metric Math), combine them with a Composite Alarm `AND`, and attach notification only to the Composite
+B) Poll the two metrics every minute with Lambda, evaluate the AND condition in code, and publish to SNS
 
-C) Poll the two metrics every minute with Lambda, evaluate the AND condition in code, and publish to SNS
+C) Create a 5xx-rate alarm + a p99 latency alarm (calculating the ratio with Metric Math), combine them with a Composite Alarm `AND`, and attach notification only to the Composite
 
-D) Measure 5xx and latency simultaneously with a Synthetics Canary and notify through a single Canary alarm
+D) Keep only a 5xx alarm and debounce it with a "5 out of 5" condition to absorb transient spikes
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Build the 5xx "rate" with Metric Math `(5xx/requests)*100`, make the p99 latency an extended-statistic alarm, and then send a page only when "both are in breach" using the Composite Alarm's `AND`. Keeping individual alarms as signals only and notifying only from the Composite reduces noise and defines the "symptom combination where users are actually affected." Each alarm's "M out of N" also debounces transient spikes — this is the same temporal filtering as switch-chatter removal in circuits. A single 5xx alarm (A) can't add a latency condition, and polling (C) and Synthetics (D) are inappropriate. The core of this pattern is the design philosophy of "decoupling individual alarms from notification to prevent alert fatigue."
+Explanation: Build the 5xx "rate" with Metric Math `(5xx/requests)*100`, make the p99 latency an extended-statistic alarm, and then send a page only when "both are in breach" using the Composite Alarm's `AND`. Keeping individual alarms as signals only and notifying only from the Composite reduces noise and defines the "symptom combination where users are actually affected." Each alarm's "M out of N" also debounces transient spikes — this is the same temporal filtering as switch-chatter removal in circuits. A single 5xx alarm (D) can't add a latency condition, and polling (B) and Synthetics (A) are inappropriate. The core of this pattern is the design philosophy of "decoupling individual alarms from notification to prevent alert fatigue."
 
 ---
 
 **Question 3.** A payment-failure metric is normally 0, so there are no data points at all. The alarm should fire only when failures are at or above the threshold. There is also a separate metric where "if the heartbeat stops (no data), it's an outage." What is the `treat-missing-data` setting for each?
 
-A) Both breaching — always treat no data as a breach so you never miss a gap
+A) Payment failures = notBreaching, heartbeat = breaching
 
-B) Payment failures = notBreaching, heartbeat = breaching
+B) Payment failures = notBreaching, heartbeat = notBreaching
 
-C) Both notBreaching — always treat no data as healthy to prevent false alarms
+C) Payment failures = breaching, heartbeat = breaching
 
-D) Both missing — when there's no data, keep the previous ALARM state as is
+D) Payment failures = missing, heartbeat = missing
 
-**Answer: B**
+**Answer: A**
 
-Explanation: For a sparse metric (payment failures), no data is normal, so it must be `notBreaching` for the alarm to go to ALARM only when failures exceed the threshold (with breaching, there's no data and it gets stuck in permanent ALARM). For the heartbeat, no data is itself an outage signal, so it must be `breaching` to catch the interruption. Even for the same "no data," the metric's meaning is opposite, so setting them in opposite ways is the key. Looking deeper, this is a semantic decision about "how to interpret the absence of data," which can't be inferred automatically by code and can only be decided with domain knowledge — a human knows whether it's a sparse counter or a continuous heartbeat.
+Explanation: For a sparse metric (payment failures), no data is normal, so it must be `notBreaching` for the alarm to go to ALARM only when failures exceed the threshold (with breaching, there's no data and it gets stuck in permanent ALARM). For the heartbeat, no data is itself an outage signal, so it must be `breaching` to catch the interruption. Even for the same "no data," the metric's meaning is opposite, so setting them in opposite ways is the key. Looking deeper, this is a semantic decision about "how to interpret the absence of data," which can't be inferred automatically by code and can only be decided with domain knowledge — a human knows whether it's a sparse counter or a continuous heartbeat. Why the others are wrong: C) always treat no data as a breach so you never miss a gap / B) always treat no data as healthy to prevent false alarms / D) when there's no data, keep the previous ALARM state as is
 
 ---
 
 **Question 4.** From an external NGINX access log whose format you can't change, you want to extract only 5xx responses into a metric and alarm, and at the same time ingest the whole log into OpenSearch in real time. What is the combination?
 
-A) Rewrite the NGINX logs to include an `_aws` block with EMF and extract the metric, then load into OpenSearch via S3 export
+A) Metric Filter `[..., status_code=5*, ...]` + Alarm (5xx metric), plus Subscription Filter → Kinesis Firehose → OpenSearch (full ingestion)
 
-B) Metric Filter `[..., status_code=5*, ...]` + Alarm (5xx metric), plus Subscription Filter → Kinesis Firehose → OpenSearch (full ingestion)
+B) A Lambda function polls the log group every minute, counts 5xx and publishes a metric, and loads the full text into OpenSearch
 
 C) Manually run Logs Insights every 5 minutes to aggregate 5xx and index the results into OpenSearch
 
-D) A Lambda function polls the log group every minute, counts 5xx and publishes a metric, and loads the full text into OpenSearch
+D) Rewrite the NGINX logs to include an `_aws` block with EMF and extract the metric, then load into OpenSearch via S3 export
 
-**Answer: B**
+**Answer: A**
 
-Explanation: EMF is for code you write yourself, so it can't be used with an external NGINX format (EMF is schema-on-write, putting an `_aws` block into your own output, so it can't be applied to someone else's log format). Solve the two purposes with their own tools — a Metric Filter extracts a 5xx metric from lines with status_code 5* and attaches an alarm (extracted at ingestion time, immediate), and a Subscription Filter loads everything into OpenSearch in real time via Firehose (inverted index for search). Manual Insights (C) is not a real-time alarm, and polling (D) has latency, cost, and throttling issues. The key distinction: Metric Filter is "extract metrics from someone else's format," while EMF is "embed metrics from your own code."
+Explanation: EMF is for code you write yourself, so it can't be used with an external NGINX format (EMF is schema-on-write, putting an `_aws` block into your own output, so it can't be applied to someone else's log format). Solve the two purposes with their own tools — a Metric Filter extracts a 5xx metric from lines with status_code 5* and attaches an alarm (extracted at ingestion time, immediate), and a Subscription Filter loads everything into OpenSearch in real time via Firehose (inverted index for search). Manual Insights (C) is not a real-time alarm, and polling (B) has latency, cost, and throttling issues. The key distinction: Metric Filter is "extract metrics from someone else's format," while EMF is "embed metrics from your own code."
 
 ---
 
 **Question 5.** Log costs are accumulating from the auto-created Log Groups of hundreds of Lambda functions, and separately all logs must be retained for 7 years for compliance. Operational lookups only need the most recent 2 weeks. What is the design?
 
-A) Retain all Log Groups indefinitely and query 7 years of data with Logs Insights as needed
+A) Detect new Log Group creation with EventBridge → automatically apply 14-day retention, and at the same time Subscription Filter (everything) → Firehose → S3 retention, transition to Glacier with an S3 lifecycle, and use Athena for long-term queries
 
-B) Detect new Log Group creation with EventBridge → automatically apply 14-day retention, and at the same time Subscription Filter (everything) → Firehose → S3 retention, transition to Glacier with an S3 lifecycle, and use Athena for long-term queries
+B) Index all logs into an OpenSearch domain for 7 years to unify search and retention in a single tier
 
-C) Manually download logs with a daily script, back them up to S3, and immediately delete the originals
+C) Retain all Log Groups indefinitely and query 7 years of data with Logs Insights as needed
 
-D) Index all logs into an OpenSearch domain for 7 years to unify search and retention in a single tier
+D) Manually download logs with a daily script, back them up to S3, and immediately delete the originals
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Solve the two problems separately. The accumulating cost is stopped by automation in which EventBridge detects new Log Group creation (a `CreateLogGroup` API event) and has Lambda apply retention (14 days) automatically — configuring hundreds by hand is unrealistic. The 7-year retention is hot/cold tiering (isomorphic to the memory-hierarchy principle) — CloudWatch only for 14-day operational lookups, everything streamed via Firehose to S3 and transitioned to Glacier/Deep Archive, with rare lookups queried directly by Athena. Unlimited retention (A) and 7 years in OpenSearch (D) are excessively costly (both keep cold data in the hot tier), and the manual approach (C) is unrealistic.
+Explanation: Solve the two problems separately. The accumulating cost is stopped by automation in which EventBridge detects new Log Group creation (a `CreateLogGroup` API event) and has Lambda apply retention (14 days) automatically — configuring hundreds by hand is unrealistic. The 7-year retention is hot/cold tiering (isomorphic to the memory-hierarchy principle) — CloudWatch only for 14-day operational lookups, everything streamed via Firehose to S3 and transitioned to Glacier/Deep Archive, with rare lookups queried directly by Athena. Unlimited retention (C) and 7 years in OpenSearch (B) are excessively costly (both keep cold data in the hot tier), and the manual approach (D) is unrealistic.
 
 ---
 
 **Question 6.** You want to automatically collect per-pod CPU and memory for an EKS cluster, but because it's a small cluster you want to be mindful of observability cost. You also need to analyze Lambda function cold-start latency separately. What tool is used for each?
 
-A) Container Insights for both — Lambda is also a container runtime, so collect with the same agent
+A) Poke the endpoints of both workloads from outside with Synthetics Canary to estimate resources and cold starts
 
-B) Container Insights for EKS (ADOT/CloudWatch Agent DaemonSet, limited scope), Lambda Insights for Lambda (Extension Layer, init duration)
+B) Lambda Insights for both the EKS and Lambda workloads
 
-C) Lambda Insights for both — attach the Extension Layer to both nodes and functions to unify
+C) Container Insights for EKS (ADOT/CloudWatch Agent DaemonSet), Lambda Insights for Lambda (Extension Layer)
 
-D) Poke the endpoints of both workloads from outside with Synthetics Canary to estimate resources and cold starts
+D) Container Insights for both the EKS and Lambda workloads
 
-**Answer: B**
+**Answer: C**
 
-Explanation: For EKS pod resources, a collection agent deployed as a DaemonSet on every node scrapes cAdvisor/kubelet data and sends it to Container Insights. In a small cluster, observability cost can exceed the workload, so narrow the scope, for example by enabling only the key namespaces (a classic case of observability cost approaching workload cost). For Lambda cold starts, the Lambda Insights Extension measures init duration even while the function is frozen — the Extension is a separate process from the function, so it finishes measuring even when the function freezes. The two workloads each use their own dedicated Insights. The key is the difference in deployment model: containers use a DaemonSet (one per node), Lambda uses an Extension (a sidecar per function).
+Explanation: For EKS pod resources, a collection agent deployed as a DaemonSet on every node scrapes cAdvisor/kubelet data and sends it to Container Insights. In a small cluster, observability cost can exceed the workload, so narrow the scope, for example by enabling only the key namespaces (a classic case of observability cost approaching workload cost). For Lambda cold starts, the Lambda Insights Extension measures init duration even while the function is frozen — the Extension is a separate process from the function, so it finishes measuring even when the function freezes. The two workloads each use their own dedicated Insights. The key is the difference in deployment model: containers use a DaemonSet (one per node), Lambda uses an Extension (a sidecar per function). Why the others are wrong: D) Lambda is also a container runtime, so collect with the same agent / B) attach the Extension Layer to both nodes and functions to unify
 
 ---
 
 **Question 7.** You put the URL `path` in a metric dimension, but order IDs are embedded like `/orders/{order_id}`, the time series exploded, and costs surged. What is the root fix?
 
-A) Add more dimensions to spread the time series across multiple metrics and lower the load on a single metric
+A) Normalize the path — replace the variable part with an `/orders/{id}` placeholder to make cardinality finite, and put the ID itself in a log field
 
-B) Normalize the path — replace the variable part with an `/orders/{id}` placeholder to make cardinality finite, and put the ID itself in a log field
+B) Switch to High-Resolution Metrics to split the aggregation unit finer and lower the storage cost per time series
 
-C) Switch to High-Resolution Metrics to split the aggregation unit finer and lower the storage cost per time series
+C) Add more dimensions to spread the time series across multiple metrics and lower the load on a single metric
 
 D) Group the alarms of the exploded time series into one with a Composite Alarm to control cost
 
-**Answer: B**
+**Answer: A**
 
-Explanation: When an ID is embedded in the path, every request becomes a different dimension value, giving unbounded cardinality — in a time-series DB each unique combination is a separate index entry, so it is both memory and cost (the same physics as the cardinality explosion that kills Prometheus with OOM). Normalizing the variable part into an `{id}` placeholder before using it as a dimension makes the number of path patterns finite, and the per-order_id lookups you actually need are done not with metrics but with log fields + Logs Insights (logs are full-scanned, so cardinality doesn't matter). This is Week 10's core principle of "only low cardinality as dimensions, high cardinality in logs," and also a constraint imposed by the data structure. Adding dimensions (A) makes it worse, and resolution (C) and Composite (D) are irrelevant.
+Explanation: When an ID is embedded in the path, every request becomes a different dimension value, giving unbounded cardinality — in a time-series DB each unique combination is a separate index entry, so it is both memory and cost (the same physics as the cardinality explosion that kills Prometheus with OOM). Normalizing the variable part into an `{id}` placeholder before using it as a dimension makes the number of path patterns finite, and the per-order_id lookups you actually need are done not with metrics but with log fields + Logs Insights (logs are full-scanned, so cardinality doesn't matter). This is Week 10's core principle of "only low cardinality as dimensions, high cardinality in logs," and also a constraint imposed by the data structure. Adding dimensions (C) makes it worse, and resolution (B) and Composite (D) are irrelevant.
 
 ---
 
 **Question 8.** "Check API availability from outside every 5 minutes" (scenario X), "measure real-user LCP by region" (scenario Y), "expose a new feature to 10% and compare conversion rates statistically" (scenario Z). What tool fits each scenario?
 
-A) X=RUM, Y=Synthetics, Z=Synthetics
+A) All three Synthetics
 
-B) X=Synthetics, Y=RUM, Z=Evidently (or AppConfig + analytics)
+B) X=Evidently, Y=Synthetics, Z=RUM
 
-C) X=Evidently, Y=Synthetics, Z=RUM
+C) X=RUM, Y=Synthetics, Z=Synthetics
 
-D) All three Synthetics
+D) X=Synthetics, Y=RUM, Z=Evidently (or AppConfig + analytics)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: X (external, traffic-independent availability) is Synthetics Canary, an active probe (blackbox, active); Y (real-user perceived Web Vitals) is RUM, passive monitoring (blackbox, passive); Z (variant comparison, statistical validation) is Evidently, A/B experimentation (or AppConfig Feature Flag + your own analysis). The three paradigms of active/passive/experiment map exactly onto the scenarios. From Google SRE's "symptom-based alarms first" viewpoint, X and Y both measure blackbox (symptoms users see), differing in whether they're active (even without traffic) or passive (riding on real traffic).
 
@@ -227,15 +227,15 @@ Explanation: X (external, traffic-independent availability) is Synthetics Canary
 
 A) Lower the threshold to the dawn minimum to eliminate false alarms and disable all X-Ray tracing to control cost
 
-B) Use Anomaly Detection (a seasonality-learning band) for the order metric, and for cost use X-Ray fixed-rate sampling (5%) + full collection of errors and demoting high-cardinality dimensions to logs
+B) Switch metrics to High-Resolution to capture dawn variation more finely and raise sampling precision
 
-C) Combine the order alarm and a cost alarm with a Composite Alarm to suppress notifications during dawn hours
+C) Use Anomaly Detection (a seasonality-learning band) for the order metric, and for cost use X-Ray fixed-rate sampling (5%) + full collection of errors and demoting high-cardinality dimensions to logs
 
-D) Switch metrics to High-Resolution to capture dawn variation more finely and raise sampling precision
+D) Combine the order alarm and a cost alarm with a Composite Alarm to suppress notifications during dawn hours
 
-**Answer: B**
+**Answer: C**
 
-Explanation: A seasonal metric can't be handled with a static threshold, so Anomaly Detection learns the normal band per time of day and day of week and alarms only on deviations (seasonal decomposition of a time series — separate it into trend/seasonality/residual and catch only anomalies in the residual). The cost surge is handled by going from "everything" to "sample + exceptions in full" — sample X-Ray at 5% but collect errors and high-latency requests separately at a higher rate, and demote high-cardinality dimensions such as UserId and OrderId to log fields. Turning off all tracing (A) is an overreaction that throws away debugging ability (MTTR) entirely, and Composite (C) and High-Resolution (D) solve neither problem. The key is the awareness that "the cost knob differs per signal (traces = sampling, metrics = cardinality)."
+Explanation: A seasonal metric can't be handled with a static threshold, so Anomaly Detection learns the normal band per time of day and day of week and alarms only on deviations (seasonal decomposition of a time series — separate it into trend/seasonality/residual and catch only anomalies in the residual). The cost surge is handled by going from "everything" to "sample + exceptions in full" — sample X-Ray at 5% but collect errors and high-latency requests separately at a higher rate, and demote high-cardinality dimensions such as UserId and OrderId to log fields. Turning off all tracing (A) is an overreaction that throws away debugging ability (MTTR) entirely, and Composite (D) and High-Resolution (B) solve neither problem. The key is the awareness that "the cost knob differs per signal (traces = sampling, metrics = cardinality)."
 
 ---
 
@@ -257,33 +257,33 @@ Explanation: When servers are normal but only a specific region is slow, the pro
 
 **Question 11.** A request passes through API Gateway → Lambda → SQS → another Lambda → DynamoDB. During an outage, it isn't linked "which request's log belongs to which stage," so root-cause identification (MTTR) takes long. What is the most direct improvement?
 
-A) Raise the log level of every stage to DEBUG to leave detailed per-stage logs and manually cross-check them in time order
+A) Inject a correlation ID into all logs, metrics, and traces with Powertools or similar to tie together one request's signals, and trace cross-stage causality with X-Ray
 
-B) Inject a correlation ID into all logs, metrics, and traces with Powertools or similar to tie together one request's signals, and trace cross-stage causality with X-Ray
+B) Increase the retention of each stage's log group to secure time to cross-check back to past requests
 
-C) Increase the retention of each stage's log group to secure time to cross-check back to past requests
+C) Publish per-stage latency as High-Resolution Metrics to identify which stage is slow as a time series
 
-D) Publish per-stage latency as High-Resolution Metrics to identify which stage is slow as a time series
+D) Raise the log level of every stage to DEBUG to leave detailed per-stage logs and manually cross-check them in time order
 
-**Answer: B**
+**Answer: A**
 
-Explanation: To tie signals to a single request in a distributed system, a common correlation ID (the trace ID lineage carried by the W3C Trace Context `traceparent` header) must be embedded in all logs, metrics, and traces. If Powertools injects it automatically via decorators and X-Ray connects the causality across stages, you can quickly trace "where and why this request failed" during an outage and shorten MTTR. The tricky part of distributed tracing is that when crossing an asynchronous boundary like SQS, the trace context must be carried in message attributes so context propagation isn't broken. Raising to DEBUG (A) only increases volume, enlarging the haystack and making things harder to find (worse signal-to-noise), and retention (C) and resolution (D) are unrelated to the linking problem.
+Explanation: To tie signals to a single request in a distributed system, a common correlation ID (the trace ID lineage carried by the W3C Trace Context `traceparent` header) must be embedded in all logs, metrics, and traces. If Powertools injects it automatically via decorators and X-Ray connects the causality across stages, you can quickly trace "where and why this request failed" during an outage and shorten MTTR. The tricky part of distributed tracing is that when crossing an asynchronous boundary like SQS, the trace context must be carried in message attributes so context propagation isn't broken. Raising to DEBUG (D) only increases volume, enlarging the haystack and making things harder to find (worse signal-to-noise), and retention (B) and resolution (C) are unrelated to the linking problem.
 
 ---
 
 **Question 12.** An organization uses Datadog as its standard observability platform. Datadog polls hundreds of thousands of AWS metrics with GetMetricData, and API throttling and minute-level latency occur. What is the improvement?
 
-A) Lengthen the polling interval to lower the GetMetricData call frequency and reduce pressure on API limits
+A) Narrow the metrics passed to Datadog to key indicators to reduce the number of polled time series itself
 
 B) Push metrics to Datadog through Firehose with CloudWatch Metric Streams — removing polling resolves throttling and latency
 
-C) Narrow the metrics passed to Datadog to key indicators to reduce the number of polled time series itself
+C) Lengthen the polling interval to lower the GetMetricData call frequency and reduce pressure on API limits
 
 D) Consolidate multi-Region metrics into a single Region to cut the number of cross-region polling calls
 
 **Answer: B**
 
-Explanation: Polling-based integration (GetMetricData/ListMetrics) hits API limits when there are many metrics and latency accumulates — a fundamental limit of the pull model, isomorphic to the problem Prometheus scraping suffers when targets proliferate. Metric Streams pushes metrics from CloudWatch to Kinesis Firehose, so polling disappears, latency drops from minutes to a few seconds, and API throttling is eliminated at the root. The key is the shift from "polling → push streaming." Lengthening the interval (A) worsens latency, shrinking metrics (C) loses visibility, and Region consolidation (D) is irrelevant. The same pattern applies as-is to multi-account, multi-Region central observability integration.
+Explanation: Polling-based integration (GetMetricData/ListMetrics) hits API limits when there are many metrics and latency accumulates — a fundamental limit of the pull model, isomorphic to the problem Prometheus scraping suffers when targets proliferate. Metric Streams pushes metrics from CloudWatch to Kinesis Firehose, so polling disappears, latency drops from minutes to a few seconds, and API throttling is eliminated at the root. The key is the shift from "polling → push streaming." Lengthening the interval (C) worsens latency, shrinking metrics (A) loses visibility, and Region consolidation (D) is irrelevant. The same pattern applies as-is to multi-account, multi-Region central observability integration.
 
 ---
 

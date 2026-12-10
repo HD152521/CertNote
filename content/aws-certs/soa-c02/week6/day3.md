@@ -503,24 +503,24 @@ D) Control Tower를 사용한다
 
 **문제 2.** Stack A(네트워크 Stack)가 VPC ID를 Export하고 Stack B가 `!ImportValue`로 사용 중이다. 운영자가 Stack A의 다른 속성(NAT Gateway 수)을 변경하는 업데이트를 시도한다. 이 업데이트는 VPC ID Export 값을 변경하지 않는다. 어떻게 되는가?
 
-A) Stack B가 ImportValue를 사용 중이라 Stack A를 전혀 수정할 수 없다
-B) Stack A 업데이트가 정상적으로 허용된다. Export 값 자체가 변경되지 않으므로 제약이 없다
-C) Stack B도 함께 자동으로 업데이트된다
-D) Stack A를 업데이트하기 전에 Stack B를 먼저 삭제해야 한다
+A) Stack A를 업데이트하기 전에 Stack B를 먼저 삭제해야 한다
+B) Stack B도 함께 자동으로 업데이트된다
+C) Stack B가 ImportValue를 사용 중이라 Stack A를 전혀 수정할 수 없다
+D) Stack A 업데이트가 정상적으로 허용된다. Export 값 자체가 변경되지 않으므로 제약이 없다
 
-**정답: B**
+**정답: D**
 해설: Cross-Stack의 제약은 "Import 중인 Export의 값(Value) 또는 Export 자체를 변경/삭제할 수 없다"는 것이다. NAT Gateway 수 변경은 VPC ID Export 값에 영향을 주지 않으므로 허용된다. 제약은 Export 이름이나 Export 값 자체를 변경하거나, Export를 출력에서 제거하려 할 때 적용된다.
 
 ---
 
 **문제 3.** Nested Stack을 사용할 때 부모 Stack을 삭제하면 어떻게 되는가?
 
-A) 부모 Stack만 삭제되고 자식 Stack은 독립적으로 남는다
-B) 자식 Stack들이 역순으로 삭제되고 그 다음 부모 Stack이 삭제된다 (cascade)
-C) 자식 Stack들의 DeletionPolicy에 따라 결정된다
-D) 삭제가 거부된다
+A) 자식 Stack들의 DeletionPolicy에 따라 결정된다
+B) 부모 Stack만 삭제되고 자식 Stack은 독립적으로 남는다
+C) 삭제가 거부된다
+D) 자식 Stack들이 역순으로 삭제되고 그 다음 부모 Stack이 삭제된다 (cascade)
 
-**정답: B**
+**정답: D**
 해설: Nested Stack에서 부모가 자식의 라이프사이클을 제어한다. 부모 Stack 삭제 시 자식 Stack들이 역순으로(의존성의 반대 순서) 삭제된다. 자식 Stack 내 리소스의 `DeletionPolicy`는 Stack 간 cascade 삭제에도 적용된다. 즉, `DeletionPolicy: Retain`이 설정된 S3 버킷이 자식 Stack에 있다면, 그 버킷은 Stack이 삭제되어도 보존된다.
 
 ---
@@ -528,11 +528,11 @@ D) 삭제가 거부된다
 **문제 4.** StackSets를 배포하는 중 100개 계정 중 8개에서 IAM 권한 오류로 실패했다. `FailureToleranceCount: 5`로 설정되어 있다. 어떻게 되는가?
 
 A) 8개 실패는 무시되고 나머지 92개에 계속 배포된다
-B) 5개를 초과했으므로 전체 배포 작업이 중단된다. 이미 배포된 것들은 유지되고 아직 미배포 계정들은 진행되지 않는다
-C) 이미 배포된 계정들 포함 전체 롤백이 시작된다
-D) 실패한 8개만 자동으로 재시도된다
+B) 이미 배포된 계정들 포함 전체 롤백이 시작된다
+C) 실패한 8개만 자동으로 재시도된다
+D) 5개를 초과했으므로 전체 배포 작업이 중단된다. 이미 배포된 것들은 유지되고 아직 미배포 계정들은 진행되지 않는다
 
-**정답: B**
+**정답: D**
 해설: FailureToleranceCount=5는 5개 계정 실패까지 허용한다는 의미다. 8개가 실패하면 임계값(5)을 초과하므로 StackSets 작업이 중단된다. 이미 성공적으로 배포된 Stack Instance들은 롤백되지 않고 유지된다. 나머지 배포 예정 계정들은 작업이 실행되지 않는다. 운영자는 IAM 권한 문제를 해결한 후 `update-stack-instances`로 실패한 계정들만 재시도해야 한다.
 
 ---
@@ -551,10 +551,10 @@ D) 직접 Template에 복제하는 것이 가장 안전하다
 
 **문제 6.** Organizations SCP로 ap-northeast-2와 us-east-1만 허용하고 다른 모든 리전의 리소스 생성을 거부했다. StackSets로 eu-west-1에 새 Stack Instance를 배포하려 하면?
 
-A) Service-Managed StackSets는 SCP를 우회할 수 있으므로 정상 배포된다
-B) ExecutionRole은 관리 계정의 권한을 상속하므로 SCP 제약 없이 배포된다
-C) SCP가 ExecutionRole에도 적용되므로 eu-west-1 배포가 거부되고 Stack Instance 생성이 실패한다
-D) StackSets는 SCP 이전에 평가되므로 정상 배포된다
+A) ExecutionRole은 관리 계정의 권한을 상속하므로 SCP 제약 없이 배포된다
+B) Service-Managed StackSets는 SCP를 우회할 수 있으므로 정상 배포된다
+C) StackSets는 SCP 이전에 평가되므로 정상 배포된다
+D) SCP가 ExecutionRole에도 적용되므로 eu-west-1 배포가 거부되고 Stack Instance 생성이 실패한다
 
-**정답: C**
+**정답: D**
 해설: SCP는 계정 내 모든 IAM 엔티티(사용자, 역할)에 적용된다. StackSets의 ExecutionRole도 예외가 없다. eu-west-1이 SCP에서 허용되지 않으면 ExecutionRole이 eu-west-1에서 CloudFormation API를 호출할 수 없다. `FailureTolerancePercentage` 설정에 따라 이 실패가 전체 배포를 중단시킬 수 있다. 해결책: eu-west-1 사용이 필요한 계정들을 별도 OU로 분리하고 해당 OU의 SCP에 eu-west-1을 허용하는 조건을 추가한다.

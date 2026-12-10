@@ -174,142 +174,142 @@ Week 1 was the time to etch "the coordinate system of the AWS universe" into you
 
 **Question 1.** A global gaming company wants to provide consistent TCP-based game server response times to users around the world. What is the most suitable solution?
 
-A) CloudFront + Lambda@Edge — Caches HTTP content at about 600 edge PoPs and even runs Node.js logic, but being L7 HTTP/HTTPS only, it cannot accelerate the game's raw TCP sessions
-B) Global Accelerator
-C) Route 53 Latency Routing — Answers DNS with the lowest-latency Region endpoint for the client, but is bound by TTL caching and the actual packets still travel the public internet, so there is no backbone acceleration
-D) ElastiCache Global Datastore — It's just a cache layer that replicates Redis data across Regions in under 1 second, unrelated to routing game server TCP traffic
+A) Route 53 Latency Routing
+B) CloudFront + Lambda@Edge
+C) Global Accelerator
+D) ElastiCache Global Datastore
 
-**Answer: B**
-Explanation: For TCP/UDP, it's always Global Accelerator, the L4 accelerator. CloudFront handles only HTTP L7, and Route 53 only gives different DNS answers without accelerating traffic. ElastiCache is a caching service and unrelated. Global Accelerator provides 2 static BGP Anycast IPs, so routing changes regardless of DNS TTL, and because traffic goes through the backbone network, packet loss and jitter also drop. In measured results, it's common for global users' p99 latency to drop by 30-60%.
+**Answer: C**
+Explanation: For TCP/UDP, it's always Global Accelerator, the L4 accelerator. CloudFront handles only HTTP L7, and Route 53 only gives different DNS answers without accelerating traffic. ElastiCache is a caching service and unrelated. Global Accelerator provides 2 static BGP Anycast IPs, so routing changes regardless of DNS TTL, and because traffic goes through the backbone network, packet loss and jitter also drop. In measured results, it's common for global users' p99 latency to drop by 30-60%. Why the others are wrong: B) Caches HTTP content at about 600 edge PoPs and even runs Node.js logic, but being L7 HTTP/HTTPS only, it cannot accelerate the game's raw TCP sessions / A) Answers DNS with the lowest-latency Region endpoint for the client, but is bound by TTL caching and the actual packets still travel the public internet, so there is no backbone acceleration / D) It's just a cache layer that replicates Redis data across Regions in under 1 second, unrelated to routing game server TCP traffic
 
 ---
 
 **Question 2.** A financial company must keep some data inside its headquarters under Korean Financial Supervisory Service regulations while still operating through AWS APIs. What is the most suitable solution?
 
-A) Direct Connect only — Connects HQ and the AWS Region over a dedicated line with low latency, but the data itself is still stored in the AWS Region, so it doesn't satisfy the "keep inside HQ" regulatory requirement
-B) Local Zones — AWS-operated mini facilities placed in major cities that provide low latency, but they're AWS data centers rather than the customer's building, so they're unsuitable for data sovereignty requirements
+A) Direct Connect only
+B) Local Zones
 C) Outposts
-D) Snowball Edge — A one-off device for moving petabytes of data offline or for short-term edge computing, so it's unsuitable as a platform for continuously operating via AWS APIs
+D) Snowball Edge
 
 **Answer: C**
-Explanation: AWS hardware inside the customer's data center + the same APIs. It's the answer for regulatory scenarios like the Electronic Financial Supervision Regulation and GDPR Schrems II. Local Zones are AWS-operated facilities, Direct Connect is a dedicated line, and Snowball Edge is for one-off data transfers. Outposts is for nearly the only scenario that needs "my building + AWS APIs" at the same time — otherwise Direct Connect is often enough. On cost, Outposts is about 1.5 to 2 times more expensive than EC2 on a 3-year commitment, so it's rarely used for reasons other than regulation.
+Explanation: AWS hardware inside the customer's data center + the same APIs. It's the answer for regulatory scenarios like the Electronic Financial Supervision Regulation and GDPR Schrems II. Local Zones are AWS-operated facilities, Direct Connect is a dedicated line, and Snowball Edge is for one-off data transfers (no longer offered to new customers since 2025-11-07; alternatives are DataSync, Data Transfer Terminal, and Outposts, but it is kept here as an exam keyword). Outposts is for nearly the only scenario that needs "my building + AWS APIs" at the same time — otherwise Direct Connect is often enough. On cost, Outposts is about 1.5 to 2 times more expensive than EC2 on a 3-year commitment, so it's rarely used for reasons other than regulation. Why the others are wrong: A) Connects HQ and the AWS Region over a dedicated line with low latency, but the data itself is still stored in the AWS Region, so it doesn't satisfy the "keep inside HQ" regulatory requirement / B) AWS-operated mini facilities placed in major cities that provide low latency, but they're AWS data centers rather than the customer's building, so they're unsuitable for data sovereignty requirements / D) A one-off device for moving petabytes of data offline or for short-term edge computing, so it's unsuitable as a platform for continuously operating via AWS APIs
 
 ---
 
 **Question 3.** A company wants to block use of all Regions other than us-east-1 across 50 AWS accounts. What is the most efficient method?
 
-A) Add an IAM policy to each account — The same policy must be attached one by one to every user and role in 50 accounts, so management explodes and the risk of omissions grows with every new identity, making it unsuitable for governance
-B) An Organizations SCP with a Deny on the `aws:RequestedRegion` condition
-C) CloudTrail alerts — They only detect and alert on Region usage after the fact via logs and cannot block the API calls themselves, so they are not preventive blocking
-D) Create VPCs only in us-east-1 — Even without a VPC, Region-level global services or services like S3 and DynamoDB can still be called as-is in other Regions, so the blocking is incomplete
+A) Add a Region-restricting IAM policy to each account
+B) An Organizations SCP denying actions on `aws:RequestedRegion`
+C) Set up CloudTrail alerts for activity in other Regions
+D) Create VPCs only in the us-east-1 Region
 
 **Answer: B**
-Explanation: The multi-account permission ceiling = SCP. A Deny on `aws:RequestedRegion` is the standard pattern. But SCPs don't apply to the Management account, so you shouldn't put operational workloads there. You also need to handle the subtle trap that global services (IAM, CloudFront, Route 53) show `aws:RequestedRegion` as `us-east-1`, so exceptions are needed. Also, after an SCP is applied, existing resources remain as they are and only new API calls are blocked, so cleaning up existing resources in other Regions requires separate work.
+Explanation: The multi-account permission ceiling = SCP. A Deny on `aws:RequestedRegion` is the standard pattern. But SCPs don't apply to the Management account, so you shouldn't put operational workloads there. You also need to handle the subtle trap that global services (IAM, CloudFront, Route 53) show `aws:RequestedRegion` as `us-east-1`, so exceptions are needed. Also, after an SCP is applied, existing resources remain as they are and only new API calls are blocked, so cleaning up existing resources in other Regions requires separate work. Why the others are wrong: C) They only detect and alert on Region usage after the fact via logs and cannot block the API calls themselves, so they are not preventive blocking / D) Even without a VPC, Region-level global services or services like S3 and DynamoDB can still be called as-is in other Regions, so the blocking is incomplete
 
 ---
 
 **Question 4.** What is the safest way for EC2 to access S3?
 
-A) Store an Access Key in ~/.aws/credentials — A long-term credential remains in plaintext on disk, gets stolen as-is if the instance is compromised, and adds the burden of manual key rotation, which is risky
-B) Attach an IAM Role as an Instance Profile + IMDSv2
-C) Use the root Access Key — It's the top-level credential with unlimited permissions over the whole account, so exposure spreads damage across the entire account, and AWS also recommends never using it
-D) Allow S3 Public Read — Lets anyone read objects without authentication, which leads directly to data leaks and is the opposite direction of EC2 access control
+A) Attach an IAM Role as an Instance Profile + IMDSv2
+B) Store an Access Key in ~/.aws/credentials
+C) Use the root Access Key
+D) Allow S3 Public Read
 
-**Answer: B**
-Explanation: Instance Profile + IMDSv2. The SDK automatically refreshes temporary credentials, and it also defends against SSRF. A risks key leakage, C is an absolute taboo, and D exposes data. If you recall that the direct cause of the Capital One incident was IMDSv1, it becomes clear "why IMDSv2 must be written explicitly." An even more thorough defense is the combination of enforcing `HttpTokens=required` + `HttpPutResponseHopLimit=1` in the EC2 Launch Template and blocking IMDSv1 calls with an SCP.
+**Answer: A**
+Explanation: Instance Profile + IMDSv2. The SDK automatically refreshes temporary credentials, and it also defends against SSRF. B risks key leakage, C is an absolute taboo, and D exposes data. If you recall that the direct cause of the Capital One incident was IMDSv1, it becomes clear "why IMDSv2 must be written explicitly." An even more thorough defense is the combination of enforcing `HttpTokens=required` + `HttpPutResponseHopLimit=1` in the EC2 Launch Template and blocking IMDSv1 calls with an SCP.
 
 ---
 
 **Question 5.** How do you remove the burden of key rotation when GitHub Actions deploys to AWS?
 
-A) Store an IAM User Access Key as a Secret — Keeping a long-term key in GitHub Secrets works, but the burden of regular manual rotation remains and it carries the same risk as the Travis CI breach, where keys were stolen as-is when exposed in logs
-B) Role short-lived credentials via OIDC federation
-C) Launch an EC2 and use an SSH key — You have to manage a separate EC2 and SSH key for each deployment, which complicates operations, and the key itself becomes yet another long-term secret, so it doesn't eliminate the rotation burden
-D) root credentials — This exposes unlimited account-wide permissions to CI, a head-on violation of the least-privilege principle and the worst choice
+A) Role short-lived credentials via OIDC federation
+B) Store an IAM User Access Key as a Secret
+C) root credentials
+D) Launch an EC2 and use an SSH key
 
-**Answer: B**
-Explanation: GitHub OIDC → STS AssumeRoleWithWebIdentity → short-lived token. Limit the repo and branch with the `sub` claim in the Trust Policy. The Travis CI breach was the decisive trigger for standardizing OIDC. The same pattern is being extended to GitLab, Bitbucket, Buildkite, and others, so it's fair to say it's now the standard across CI. For stronger security, the standard practice is to lock the `token.actions.githubusercontent.com:sub` claim in the trust policy down to the branch, like `repo:org/repo:ref:refs/heads/main`.
+**Answer: A**
+Explanation: GitHub OIDC → STS AssumeRoleWithWebIdentity → short-lived token. Limit the repo and branch with the `sub` claim in the Trust Policy. The Travis CI breach was the decisive trigger for standardizing OIDC. The same pattern is being extended to GitLab, Bitbucket, Buildkite, and others, so it's fair to say it's now the standard across CI. For stronger security, the standard practice is to lock the `token.actions.githubusercontent.com:sub` claim in the trust policy down to the branch, like `repo:org/repo:ref:refs/heads/main`. Why the others are wrong: B) Keeping a long-term key in GitHub Secrets works, but the burden of regular manual rotation remains and it carries the same risk as the Travis CI breach, where keys were stolen as-is when exposed in logs / D) You have to manage a separate EC2 and SSH key for each deployment, which complicates operations, and the key itself becomes yet another long-term secret, so it doesn't eliminate the rotation burden / C) This exposes unlimited account-wide permissions to CI, a head-on violation of the least-privilege principle and the worst choice
 
 ---
 
 **Question 6.** A SaaS collects CloudWatch logs from our AWS. What is needed for Confused Deputy defense?
 
 A) Cross-Account Role + External ID condition
-B) Give the IAM User an Access Key — Hands a long-term Access Key to the SaaS, which carries a heavy key-leak and rotation burden and does nothing at all to solve the Confused Deputy problem itself
-C) S3 Public Read — Opens the log bucket publicly so anyone can read it, a data-leak configuration that is the opposite of safe delegated collection
-D) VPN connection — Provides only a network-layer tunnel and is unrelated to the identity delegation and permission-boundary issues when the SaaS assumes a role in our account
+B) S3 Public Read
+C) Give the IAM User an Access Key
+D) VPN connection
 
 **Answer: A**
-Explanation: The External ID is a pre-shared secret that prevents other SaaS customers from assuming our Role even if they know its ARN. It's a required condition for Marketplace ISV certification. In addition to the External ID, it's safer to also apply the `aws:SourceAccount` or `aws:SourceArn` condition. According to AWS's 2022 review of the "Confused Deputy" pattern, many ISVs applied only the External ID and omitted SourceArn, leaving them partially vulnerable.
+Explanation: The External ID is a pre-shared secret that prevents other SaaS customers from assuming our Role even if they know its ARN. It's a required condition for Marketplace ISV certification. In addition to the External ID, it's safer to also apply the `aws:SourceAccount` or `aws:SourceArn` condition. According to AWS's 2022 review of the "Confused Deputy" pattern, many ISVs applied only the External ID and omitted SourceArn, leaving them partially vulnerable. Why the others are wrong: C) Hands a long-term Access Key to the SaaS, which carries a heavy key-leak and rotation burden and does nothing at all to solve the Confused Deputy problem itself / B) Opens the log bucket publicly so anyone can read it, a data-leak configuration that is the opposite of safe delegated collection / D) Provides only a network-layer tunnel and is unrelated to the identity delegation and permission-boundary issues when the SaaS assumes a role in our account
 
 ---
 
 **Question 7.** A company issues 10 new AWS accounts every week and wants to apply the same security baseline to each. What is the most suitable method?
 
-A) An operator configures manually each time — A person has to apply the baseline by hand to 10 accounts every week, so omissions and drift are unavoidable, and operations collapse as scale grows
-B) Control Tower Account Factory + StackSets auto-deployment
-C) Run CloudFormation manually in each account — The template is consistent, but a person must run the stack and set up cross-account roles for every new account, so automatic propagation is missing
-D) Run Terraform Apply each time — IaC provides standardization, but unless new account creation and registration are tied into a separate pipeline, a manual trigger is needed each time, falling short of full automation
+A) Control Tower Account Factory + StackSets auto-deployment
+B) Run Terraform Apply each time
+C) An operator configures manually each time
+D) Run CloudFormation manually in each account
 
-**Answer: B**
-Explanation: Control Tower automatically creates a standard Landing Zone, and StackSets `SERVICE_MANAGED + auto-deployment Enabled` automatically deploys the baseline to new accounts. Consistency is maintained without operator intervention. Larger organizations tie in a GitOps flow with Account Factory for Terraform (AFT). AFT receives new account requests as PRs, and once merged, Terraform Cloud automatically handles account creation, baseline application, and even SSO permission assignment.
+**Answer: A**
+Explanation: Control Tower automatically creates a standard Landing Zone, and StackSets `SERVICE_MANAGED + auto-deployment Enabled` automatically deploys the baseline to new accounts. Consistency is maintained without operator intervention. Larger organizations tie in a GitOps flow with Account Factory for Terraform (AFT). AFT receives new account requests as PRs, and once merged, Terraform Cloud automatically handles account creation, baseline application, and even SSO permission assignment. Why the others are wrong: C) A person has to apply the baseline by hand to 10 accounts every week, so omissions and drift are unavoidable, and operations collapse as scale grows / D) The template is consistent, but a person must run the stack and set up cross-account roles for every new account, so automatic propagation is missing / B) IaC provides standardization, but unless new account creation and registration are tied into a separate pipeline, a manual trigger is needed each time, falling short of full automation
 
 ---
 
 **Question 8.** A company wants to give new developers permission to create IAM Roles freely but prevent them from creating AdministratorAccess-level Roles. What is the most appropriate method?
 
-A) Detect after the fact with CloudTrail — Role creation is logged so it can be traced afterward, but it can't prevent an over-permissioned Role from being created in the first place, so it's not a preventive control
-B) Explicitly state a Permissions Boundary as a mandatory attachment condition in the policy
-C) Revoke all of the new hires' permissions — This takes away the permission to create Roles itself, which directly violates the requirement to "let them create freely but only set a ceiling"
-D) Use only an Organizations SCP — It's a ceiling at the account/OU level, so the granularity is too coarse to enforce a different limit per individual Role within the same account, making it unsuitable
+A) Detect over-privileged roles after the fact with CloudTrail logs
+B) Require a Permissions Boundary in the policy as a condition on role creation
+C) Revoke all of the new hires' permissions and have admins create roles
+D) Apply an Organizations SCP to the account instead
 
 **Answer: B**
-Explanation: Enforce the `iam:PermissionsBoundary` condition on `iam:CreateRole` calls. The effective permissions of a created Role are limited to the intersection with the Boundary. SCPs are a larger unit (account/OU), so they're unsuitable for setting a different limit for each individual Role within the same account. This is the standard pattern for "delegating permissions while preventing the delegate from expanding them," and it's the core of the *Delegated Administrator* model in the official AWS guidance.
+Explanation: Enforce the `iam:PermissionsBoundary` condition on `iam:CreateRole` calls. The effective permissions of a created Role are limited to the intersection with the Boundary. SCPs are a larger unit (account/OU), so they're unsuitable for setting a different limit for each individual Role within the same account. This is the standard pattern for "delegating permissions while preventing the delegate from expanding them," and it's the core of the *Delegated Administrator* model in the official AWS guidance. Why the others are wrong: A) Role creation is logged so it can be traced afterward, but it can't prevent an over-permissioned Role from being created in the first place, so it's not a preventive control / C) This takes away the permission to create Roles itself, which directly violates the requirement to "let them create freely but only set a ceiling" / D) It's a ceiling at the account/OU level, so the granularity is too coarse to enforce a different limit per individual Role within the same account, making it unsuitable
 
 ---
 
 **Question 9.** EC2 goes down due to a cooling failure in one AZ. If the ASG is already configured as multi-AZ?
 
-A) All services go down — The multi-AZ ASG replenishes instances in the surviving AZs, so the premise that a single AZ failure takes everything down itself contradicts HA design
-B) The ASG automatically replenishes instances in other AZs, and the service stays up
-C) RDS Multi-AZ also goes down — RDS Multi-AZ has its standby in another AZ and fails over automatically within 30 to 60 seconds, so saying it also goes down permanently is wrong
-D) Manual failover is required — ASG health checks and ELB automatically replace and redistribute unhealthy instances, so no manual operator intervention is needed
+A) The ASG launches replacement instances in other AZs, keeping the service up
+B) RDS Multi-AZ also goes down together with the failed AZ
+C) An operator must manually fail over and launch instances elsewhere
+D) All services in the Region go down until the AZ recovers
 
-**Answer: B**
-Explanation: This is exactly the scenario of the 2019 Tokyo Region incident. The ASG drops instances that fail health checks and adds new instances in the surviving AZs. RDS Multi-AZ automatically fails over to the standby within 30-60 seconds. However, if EBS or EFS is tied to a single AZ, that part dies too, so it's safer to set EFS to the Multi-AZ Standard class or move storage to S3/DynamoDB. ALB also has cross-zone load balancing enabled by default, so traffic is automatically redistributed to other AZs.
+**Answer: A**
+Explanation: This is exactly the scenario of the 2019 Tokyo Region incident. The ASG drops instances that fail health checks and adds new instances in the surviving AZs. RDS Multi-AZ automatically fails over to the standby within 30-60 seconds. However, if EBS or EFS is tied to a single AZ, that part dies too, so it's safer to set EFS to the Multi-AZ Standard class or move storage to S3/DynamoDB. ALB also has cross-zone load balancing enabled by default, so traffic is automatically redistributed to other AZs. Why the others are wrong: D) The multi-AZ ASG replenishes instances in the surviving AZs, so the premise that a single AZ failure takes everything down itself contradicts HA design / B) RDS Multi-AZ has its standby in another AZ and fails over automatically within 30 to 60 seconds, so saying it also goes down permanently is wrong / C) ASG health checks and ELB automatically replace and redistribute unhealthy instances, so no manual operator intervention is needed
 
 ---
 
 **Question 10.** Which of the following is NOT AWS's responsibility?
 
-A) Hypervisor security — The virtualization layer such as Nitro is designed, patched, and isolated by AWS, in the "security of the cloud" area, so it's entirely AWS's responsibility
+A) Hypervisor security
 B) Guest OS patching (EC2)
-C) Physical facility security — Physical infrastructure such as data center access control, power, and cooling is a representative area of responsibility handled exclusively by AWS
-D) Inter-AZ network encryption — Backbone traffic connecting AZs within a Region has been automatically encrypted between Nitro instances since 2018, so AWS is responsible and no customer work is needed
+C) Physical facility security
+D) Inter-AZ network encryption
 
 **Answer: B**
-Explanation: The EC2 guest OS is the customer's responsibility. Because of the IaaS abstraction level, everything above the OS is the customer's. If you switch to Fargate, OS patching also shifts to AWS. If you move the same workload to Lambda, AWS takes responsibility through the runtime — the higher the abstraction, the higher the responsibility boundary moves. For reference, the inter-AZ traffic encryption in D has been applied automatically between Nitro instances since 2018, and customers don't need to do any additional work.
+Explanation: The EC2 guest OS is the customer's responsibility. Because of the IaaS abstraction level, everything above the OS is the customer's. If you switch to Fargate, OS patching also shifts to AWS. If you move the same workload to Lambda, AWS takes responsibility through the runtime — the higher the abstraction, the higher the responsibility boundary moves. For reference, the inter-AZ traffic encryption in D has been applied automatically between Nitro instances since 2018, and customers don't need to do any additional work. Why the others are wrong: A) The virtualization layer such as Nitro is designed, patched, and isolated by AWS, in the "security of the cloud" area, so it's entirely AWS's responsibility / C) Physical infrastructure such as data center access control, power, and cooling is a representative area of responsibility handled exclusively by AWS
 
 ---
 
 **Question 11.** A system requires an RPO under 1 ms per transaction and operates only within a single Region. For RDS?
 
-A) Single-AZ Standard — With only one instance in a single AZ there's no replication at all, so an AZ failure causes data loss until a backup is restored, and a 1 ms RPO can't be guaranteed
-B) Multi-AZ Synchronous Replication
-C) Cross-Region Read Replica — It's asynchronous cross-Region replication, so replication lag stretches to seconds, the RPO far exceeds 1 ms, and it's also an excessive setup for the single-Region condition
-D) Aurora Global Database — It's storage-level asynchronous cross-Region replication (about 1-second RPO), so there's a risk of loss in the secondary Region, and it's overkill for a scenario that requires only a single Region
+A) Aurora Global Database
+B) Single-AZ Standard
+C) Multi-AZ Synchronous Replication
+D) Cross-Region Read Replica
 
-**Answer: B**
-Explanation: Same-Region synchronous replication gives RPO ≈ 0. The commit ack happens within the 1-2 ms latency between AZs. C is async so the RPO is in seconds, and D is async across Regions. It's also good to know that the RDS Multi-AZ standby doesn't receive read traffic (unlike Aurora) — if you need read distribution, you must launch a Read Replica separately. Aurora does 6-way replication within the same Region automatically at the storage layer, so there's no separate Multi-AZ toggle.
+**Answer: C**
+Explanation: Same-Region synchronous replication gives RPO ≈ 0. The commit ack happens within the 1-2 ms latency between AZs. D is async so the RPO is in seconds, and A is async across Regions. It's also good to know that the RDS Multi-AZ standby doesn't receive read traffic (unlike Aurora) — if you need read distribution, you must launch a Read Replica separately. Aurora does 6-way replication within the same Region automatically at the storage layer, so there's no separate Multi-AZ toggle. Why the others are wrong: B) With only one instance in a single AZ there's no replication at all, so an AZ failure causes data loss until a backup is restored, and a 1 ms RPO can't be guaranteed
 
 ---
 
 **Question 12.** A company wants to share the VPC subnets of a central Networking account with 30 other workload accounts within Organizations. What is the most suitable solution?
 
-A) VPC Peering 30 times — It connects the central VPC to 30 accounts point-to-point, which isn't sharing subnets but connecting separate-CIDR VPCs, so it differs from the requirement and also comes with the non-transitive constraint
-B) Share subnets with AWS RAM
-C) Transit Gateway only — It's merely a routing hub between VPCs and each account must still operate its own independent VPC, so it doesn't satisfy the requirement to "directly share the central VPC's subnets"
-D) Direct Connect — It's a dedicated-line service connecting on-premises and AWS, so it has nothing to do with the scenario of sharing VPC subnets across accounts
+A) Transit Gateway only
+B) VPC Peering 30 times
+C) Share subnets with AWS RAM
+D) Direct Connect
 
-**Answer: B**
-Explanation: Share the subnets with RAM → the receiving accounts can create ENIs/EC2 but can't touch routing or NACLs. A clean separation of network design from workload operations. Peering is point-to-point, and TGW is a routing hub, so they're complementary. In real operations, the most common setup is using RAM (subnet sharing) + Transit Gateway (inter-VPC routing hub) together. RAM only applies within the same Organization (enabling Resource Sharing Outside Organization allows external accounts too, but it's almost never used for security reasons).
+**Answer: C**
+Explanation: Share the subnets with RAM → the receiving accounts can create ENIs/EC2 but can't touch routing or NACLs. B clean separation of network design from workload operations. Peering is point-to-point, and TGW is a routing hub, so they're complementary. In real operations, the most common setup is using RAM (subnet sharing) + Transit Gateway (inter-VPC routing hub) together. RAM only applies within the same Organization (enabling Resource Sharing Outside Organization allows external accounts too, but it's almost never used for security reasons). Why the others are wrong: A) It's merely a routing hub between VPCs and each account must still operate its own independent VPC, so it doesn't satisfy the requirement to "directly share the central VPC's subnets" / D) It's a dedicated-line service connecting on-premises and AWS, so it has nothing to do with the scenario of sharing VPC subnets across accounts

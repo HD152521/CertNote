@@ -519,24 +519,24 @@ Explanation: Cross-account KMS access works only when the resource-based policy 
 
 **Question 4.** You must neutralize a KMS key suspected of being compromised *immediately* and in a way that can be reversed if necessary. What is the most appropriate action?
 
-A) Delete it immediately with `ScheduleKeyDeletion`  
-B) Disable the key, revoke key policies and grants as needed, and investigate (disable is immediate and reversible)  
-C) Delete only the key alias  
-D) Leave it to be automatically deleted after a 30-day wait  
+A) Disable the key, revoke key policies and grants as needed, and investigate (disable is immediate and reversible)  
+B) Leave it to be automatically deleted after a 30-day wait  
+C) Delete it immediately with `ScheduleKeyDeletion`  
+D) Delete only the key alias  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Disabling a key takes effect immediately and is reversible, so it suits emergency neutralization in a suspected-compromise situation. `ScheduleKeyDeletion` is an irreversible deletion after a 7-30 day waiting period, so it does not meet the "immediately and reversibly" requirement, and once deleted the data can never be decrypted. Deleting an alias does not stop key usage, and leaving it to be deleted automatically is risky.
 
 ---
 
 **Question 5.** You want to prevent regular accounts across the organization from deleting KMS keys or changing key policies, and let only roles in the security OU manage keys. What is the most appropriate combination?
 
-A) Grant permissions only to IAM users in each account  
-B) Use an Organizations SCP to Deny `kms:ScheduleKeyDeletion` and `kms:PutKeyPolicy` for accounts outside the security OU, and limit administrative permissions in the key policy to the security team role  
-C) Convert all keys to AWS managed keys  
-D) Enable only CloudTrail  
+A) Convert all keys to AWS managed keys  
+B) Enable only CloudTrail  
+C) Use an Organizations SCP to Deny `kms:ScheduleKeyDeletion` and `kms:PutKeyPolicy` for accounts outside the security OU, and limit administrative permissions in the key policy to the security team role  
+D) Grant permissions only to IAM users in each account  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The correct answer is the combination of a guardrail plus fine-grained control: an SCP as an organization-wide guardrail that Denies deletion and policy-change actions for regular accounts, and the key policy limiting actual administrative permissions to the security team role. IAM user permissions alone provide no organization guardrail, converting to AWS managed keys actually loses governance control, and CloudTrail only audits and does not prevent actions.
 
 ---

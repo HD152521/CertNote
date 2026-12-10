@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">캐시에 유리한 배치와 캐시를 깨는 배치</title><desc id="d">바뀌지 않는 시스템 프롬프트·도구 정의·예시를 앞에, 매번 바뀌는 대화 이력과 이번 턴 입력을 뒤에 두면 앞쪽이 재사용된다. 이번 턴 입력이나 현재 시각을 맨 앞에 두거나 도구 정의 순서를 바꾸면 접두부가 달라져 캐시가 깨진다.</desc>
+<rect x="1" y="1" width="758" height="370" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="30" y="30" fill="#57ab5a" font-size="14" font-weight="700" text-anchor="start">좋은 배치 — 바뀌지 않는 것이 앞</text>
+<path d="M30 52L432 52" stroke="#57ab5a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<text x="231" y="46" fill="#57ab5a" font-size="12" font-weight="700" text-anchor="middle">그대로 재사용되는 앞쪽</text>
+<rect x="30" y="60" width="128" height="44" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<text x="94" y="86.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">시스템 프롬프트</text>
+<rect x="164" y="60" width="128" height="44" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<text x="228" y="86.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">도구 정의</text>
+<rect x="298" y="60" width="134" height="44" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<text x="365" y="86.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">(고정된) 예시</text>
+<rect x="438" y="60" width="130" height="44" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<text x="503" y="86.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">대화 이력</text>
+<rect x="574" y="60" width="156" height="44" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<text x="652" y="86.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">이번 턴 입력</text>
+<path d="M24 126L736 126" stroke="#373e47" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<text x="30" y="154" fill="#e5534b" font-size="14" font-weight="700" text-anchor="start">나쁜 배치 — 바뀌는 값이 맨 앞</text>
+<rect x="30" y="166" width="226" height="44" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<text x="143" y="192.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">이번 턴 입력 · 현재 시각</text>
+<rect x="262" y="166" width="128" height="44" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<text x="326" y="192.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">시스템 프롬프트</text>
+<rect x="396" y="166" width="128" height="44" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<text x="460" y="192.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">도구 정의</text>
+<g transform="translate(560 188) scale(0.7)"><circle r="13" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5.5 -5.5l11 11M5.5 -5.5l-11 11" fill="none" stroke="#e5534b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="584" y="193" fill="#e5534b" font-size="12" font-weight="700" text-anchor="start">접두부가 매번 달라진다</text>
+<path d="M24 238L736 238" stroke="#373e47" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<text x="30" y="266" fill="#e0823d" font-size="14" font-weight="700" text-anchor="start">나쁜 배치 — 도구 순서가 바뀜</text>
+<rect x="30" y="278" width="128" height="44" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<text x="94" y="304.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">시스템 프롬프트</text>
+<rect x="164" y="278" width="128" height="44" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="228" y="304.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">도구 B</text>
+<rect x="298" y="278" width="128" height="44" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="362" y="304.38" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">도구 A</text>
+<g transform="translate(454 300) scale(0.7)"><path d="M12 0A12 12 0 1 1 6 -10.44" fill="none" stroke="#e0823d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0l-9 -2l4 -9z" transform="translate(6 -10.44) rotate(30)" fill="#e0823d"/></g>
+<text x="476" y="305" fill="#e0823d" font-size="12" font-weight="700" text-anchor="start">내용이 같아도 순서가 다르면 캐시가 깨진다</text>
+<text x="30" y="352" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="start">원칙: 바뀌는 것은 뒤로, 안 바뀌는 것은 앞으로</text>
+</svg>

@@ -151,71 +151,71 @@ Next day, we'll see Step Functions, which lets you chain Lambda functions into w
 
 A) Set Provisioned Concurrency = 100
 B) Enable SnapStart + remove uniqueness state in init
-C) Raise memory to 10 GB
-D) Switch to a Function URL
+C) Switch to a Function URL
+D) Raise memory to 10 GB
 
 **Answer: B**
-Explanation: "At no additional cost" is the key. Provisioned Concurrency (A) is billed hourly. SnapStart has no additional cost on Java managed runtimes (Python/.NET are also supported, but incur cache and restore charges). Snapshot restore based on CRaC brings init time close to 0. However, if you create uniqueness state in init (random seeds, UUIDs, the TCP state of DB connections), it is replicated to every restored copy and causes collisions, so you must reinitialize it in beforeCheckpoint/afterRestore through the Crac.Resource interface. C increases cost, and D is unrelated to cold starts. Additional note: SnapStart applies only to published versions and does not apply to $LATEST.
+Explanation: "At no additional cost" is the key. Provisioned Concurrency (A) is billed hourly. SnapStart has no additional cost on Java managed runtimes (Python/.NET are also supported, but incur cache and restore charges). Snapshot restore based on CRaC brings init time close to 0. However, if you create uniqueness state in init (random seeds, UUIDs, the TCP state of DB connections), it is replicated to every restored copy and causes collisions, so you must reinitialize it in beforeCheckpoint/afterRestore through the Crac.Resource interface. D increases cost, and C is unrelated to cold starts. Additional note: SnapStart applies only to published versions and does not apply to $LATEST.
 
 ---
 
 **Question 2.** A payment processing Lambda function is throttled because of traffic spikes from another analytics batch Lambda. Both functions run in the same AWS account. How can you guarantee and isolate a minimum of 500 concurrent executions for the payment function?
 
-A) Raise the account concurrency limit to 5,000
-B) Set Reserved Concurrency = 500 on the payment function
-C) Move the payment function to a separate account
+A) Set Reserved Concurrency = 500 on the payment function
+B) Move the payment function to a separate account
+C) Raise the account concurrency limit to 5,000
 D) Set Provisioned Concurrency = 0 on the analytics function
 
-**Answer: B**
-Explanation: Reserved Concurrency reserves part of the concurrency pool for a function and also acts as an upper limit. If you reserve 500 for the payment function, it is guaranteed up to 500 even if other functions surge. A (raising the limit) merely enlarges the pool and does not solve the distribution problem. C has too much operational burden. D is an option for reducing the analytics function's cold starts and has nothing to do with concurrency isolation. Trap: Reserved is not only isolation but also a cap. Additional note: for a very important function, combining Reserved + Provisioned achieves both isolation and zero cold starts.
+**Answer: A**
+Explanation: Reserved Concurrency reserves part of the concurrency pool for a function and also acts as an upper limit. If you reserve 500 for the payment function, it is guaranteed up to 500 even if other functions surge. C (raising the limit) merely enlarges the pool and does not solve the distribution problem. B has too much operational burden. D is an option for reducing the analytics function's cold starts and has nothing to do with concurrency isolation. Trap: Reserved is not only isolation but also a cap. Additional note: for a very important function, combining Reserved + Provisioned achieves both isolation and zero cold starts.
 
 ---
 
 **Question 3.** A Lambda function connects to RDS PostgreSQL in a VPC. As concurrent executions rise to 1,500, a "FATAL: too many connections" error occurs. RDS max_connections is 200. What is the most appropriate solution?
 
-A) Increase the RDS instance class to raise max_connections to 2,000
-B) Limit Lambda Reserved Concurrency to 200
+A) Limit Lambda Reserved Concurrency to 200
+B) Increase the RDS instance class to raise max_connections to 2,000
 C) Introduce RDS Proxy and have Lambda connect to the Proxy
 D) Remove the Lambda VPC integration
 
 **Answer: C**
-Explanation: RDS Proxy provides connection multiplexing (pooling), so 1,500 Lambda invocations are bundled into roughly 50 RDS connections. It also supports IAM authentication and connection holding during failover, which improves availability. A is not a fundamental fix relative to the cost and DB load increase (Lambda can scale even further). B sacrifices availability (throttling occurs). D makes RDS connections impossible altogether. Trap: when you see "connection shortage," the answer is almost always RDS Proxy. It is a staple SAP exam pattern. Additional note: Proxy supports Aurora and RDS MySQL/PostgreSQL/MariaDB/SQL Server, and IAM authentication + Secrets Manager integration is automatic.
+Explanation: RDS Proxy provides connection multiplexing (pooling), so 1,500 Lambda invocations are bundled into roughly 50 RDS connections. It also supports IAM authentication and connection holding during failover, which improves availability. B is not a fundamental fix relative to the cost and DB load increase (Lambda can scale even further). A sacrifices availability (throttling occurs). D makes RDS connections impossible altogether. Trap: when you see "connection shortage," the answer is almost always RDS Proxy. It is a staple SAP exam pattern. Additional note: Proxy supports Aurora and RDS MySQL/PostgreSQL/MariaDB/SQL Server, and IAM authentication + Secrets Manager integration is automatic.
 
 ---
 
 **Question 4.** In an S3 → Lambda asynchronous invocation pipeline, you want to analyze the original payload, response, and execution context of failed events. What is the most appropriate configuration?
 
-A) DLQ(SQS)
-B) Destinations OnFailure → EventBridge
-C) X-Ray tracing only
-D) CloudWatch Logs Insights
+A) X-Ray tracing only
+B) DLQ(SQS)
+C) CloudWatch Logs Insights
+D) Destinations OnFailure → EventBridge
 
-**Answer: B**
-Explanation: Lambda Destinations (2019) route the success/failure results of asynchronous invocations to SNS/SQS/EventBridge/Lambda and send a rich event that includes the **original input + response payload + execution context**. A DLQ (A) is a legacy approach that keeps only the payload without the context. X-Ray (C) is distributed tracing but does not route failed events. CloudWatch Logs (D) is for after-the-fact searching, not automatic routing. Trap: "asynchronous + failure analysis" means Destinations. Additional note: if both Destinations and a DLQ are configured, Destinations takes precedence.
+**Answer: D**
+Explanation: Lambda Destinations (2019) route the success/failure results of asynchronous invocations to SNS/SQS/EventBridge/Lambda and send a rich event that includes the **original input + response payload + execution context**. A DLQ (B) is a legacy approach that keeps only the payload without the context. X-Ray (A) is distributed tracing but does not route failed events. CloudWatch Logs (C) is for after-the-fact searching, not automatic routing. Trap: "asynchronous + failure analysis" means Destinations. Additional note: if both Destinations and a DLQ are configured, Destinations takes precedence.
 
 ---
 
 **Question 5.** An ML inference function includes 1.8 GB of PyTorch model weights. This exceeds the 250 MB unzipped limit of zip-based Lambda. It must also operate properly at 100 concurrent executions. What is the most appropriate packaging?
 
-A) Spread across 5 Lambda Layers to secure 1.25 GB
-B) Package as a Container Image (OCI), up to 10 GB
+A) Package as a Container Image (OCI), up to 10 GB
+B) Spread across 5 Lambda Layers to secure 1.25 GB
 C) Store only the model externally with an EFS mount
 D) Download the model from S3 on every invocation
 
-**Answer: B**
-Explanation: A Container Image can be up to 10 GB, and cold starts are also fast thanks to lazy block-level loading from ECR (200-500 ms on the first invocation). A is impossible because the limit is 5×50 MB = 250 MB. C (EFS) is possible, but EFS mount latency and cost are added, and the container image is the standard. D incurs download time and traffic costs on every invocation, and cold starts explode. Trap: for ML models, the answer is almost always a Container Image. Additional note: AWS Deep Learning Containers provide PyTorch/TensorFlow base images to reduce the build burden, and Lambda's block-level dedup also makes storage cost efficient.
+**Answer: A**
+Explanation: A Container Image can be up to 10 GB, and cold starts are also fast thanks to lazy block-level loading from ECR (200-500 ms on the first invocation). B is impossible because the limit is 5×50 MB = 250 MB. C (EFS) is possible, but EFS mount latency and cost are added, and the container image is the standard. D incurs download time and traffic costs on every invocation, and cold starts explode. Trap: for ML models, the answer is almost always a Container Image. Additional note: AWS Deep Learning Containers provide PyTorch/TensorFlow base images to reduce the build burden, and Lambda's block-level dedup also makes storage cost efficient.
 
 ---
 
 **Question 6.** When a Black Friday sale starts, Lambda surges from 0 to 5,000 concurrent executions within 5 minutes. The us-east-1 burst limit is 3,000, and after that it grows gradually by +500 per minute. How can you absorb the traffic without throttling?
 
 A) Set Reserved Concurrency = 5,000
-B) Preset PC to 5,000 with Application Auto Scaling starting 30 minutes before the sale
-C) Increase function memory to 10 GB
-D) Change to a Function URL
+B) Increase function memory to 10 GB
+C) Change to a Function URL
+D) Preset PC to 5,000 with Application Auto Scaling starting 30 minutes before the sale
 
-**Answer: B**
-Explanation: The burst limit (3,000) is an initial surge limit separate from the function concurrency limit. To go from 0 to 5,000 within 5 minutes, you must warm up in advance with PC. Application Auto Scaling supports schedule-based PC adjustment (for example, every Friday at 19:30), reducing the operational burden. A (Reserved) is an upper limit and does not pre-launch anything, so it is still blocked by the burst limit. C only slightly reduces cold starts. D is unrelated. Trap: for a "predictable traffic spike" scenario, the answer is almost always PC + Auto Scaling.
+**Answer: D**
+Explanation: The burst limit (3,000) is an initial surge limit separate from the function concurrency limit. To go from 0 to 5,000 within 5 minutes, you must warm up in advance with PC. Application Auto Scaling supports schedule-based PC adjustment (for example, every Friday at 19:30), reducing the operational burden. A (Reserved) is an upper limit and does not pre-launch anything, so it is still blocked by the burst limit. B only slightly reduces cold starts. C is unrelated. Trap: for a "predictable traffic spike" scenario, the answer is almost always PC + Auto Scaling.
 
 ---
 

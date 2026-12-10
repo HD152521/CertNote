@@ -1,33 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680" height="280" role="img" aria-labelledby="t d">
-<title id="t">Agent SDK가 감싸는 세 겹</title>
-<desc id="d">맨 위는 개발자가 설정하는 것, 가운데는 SDK가 대신 제공하는 것, 맨 아래는 결국 호출되는 모델 API다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .ln{stroke:#545d68;stroke-width:1.5;fill:none}
-</style>
-<rect class="bx" x="1" y="1" width="678" height="278" rx="8"/>
-<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
-
-<rect x="24" y="20" width="632" height="62" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="40" y="40" fill="#f0a35e">① 당신이 설정하는 것</text>
-<text class="m" x="40" y="60" >시스템 프롬프트 · 허용 도구 목록 · 권한 설정</text>
-<text class="m" x="40" y="75" >커스텀 도구 등록 · MCP 서버 연결</text>
-
-<line x1="340" y1="82" x2="340" y2="104" class="ln" marker-end="url(#a3)"/>
-
-<rect x="24" y="106" width="632" height="62" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="40" y="126" fill="#6cb6ff">② SDK가 대신 제공하는 것</text>
-<text class="m" x="40" y="146">에이전트 루프(생각→도구 호출→관찰→반복) · 세션 관리</text>
-<text class="m" x="40" y="161">내장 도구 · 권한 체크 실행</text>
-
-<line x1="340" y1="168" x2="340" y2="190" class="ln" marker-end="url(#a3)"/>
-
-<rect x="24" y="192" width="632" height="62" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="40" y="212" fill="#8ddb8c">③ 결국 호출되는 것</text>
-<text class="m" x="40" y="232">Messages API 요청·응답 — 모델 자체는 ①·②를 모른다</text>
-
-<text class="m" x="340" y="268" text-anchor="middle">패키지명·세부 API는 버전마다 바뀔 수 있다 — 이름은 마이그레이션 문서로 확인</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 426" width="760" height="426" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Agent SDK가 감싸는 세 겹</title><desc id="d">맨 위는 개발자가 설정하는 것, 가운데는 SDK가 대신 제공하는 것, 맨 아래는 결국 호출되는 모델 API다.</desc>
+<rect x="1" y="1" width="758" height="424" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="30" y="22" width="700" height="94" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(58 69) scale(1)"><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(0)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(45)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(90)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(135)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(180)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(225)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(270)"/><rect x="-2.5" y="-14" width="5" height="6" rx="1.5" fill="#539bf5" transform="rotate(315)"/><circle r="9" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="3.2" fill="none" stroke="#539bf5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="57.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">① 당신이 설정하는 것</text>
+<text x="405" y="73.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">시스템 프롬프트 · 허용 도구 목록 · 권한 설정</text>
+<text x="405" y="89.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">커스텀 도구 등록 · MCP 서버 연결</text>
+<path d="M380 120L380 135" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(380 144) rotate(90)"/>
+<rect x="30" y="148" width="700" height="94" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(58 195) scale(1)"><path d="M12 0A12 12 0 1 1 6 -10.44" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0l-9 -2l4 -9z" transform="translate(6 -10.44) rotate(30)" fill="#57ab5a"/></g>
+<text x="405" y="183.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">② SDK가 대신 제공하는 것</text>
+<text x="405" y="199.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">에이전트 루프(생각→도구 호출→관찰→반복) · 세션 관리</text>
+<text x="405" y="215.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">내장 도구 · 권한 체크 실행</text>
+<path d="M380 246L380 261" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(380 270) rotate(90)"/>
+<rect x="30" y="274" width="700" height="80" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(58 314) scale(1)"><path d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15Z" fill="#b083f0"/></g>
+<text x="405" y="310.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">③ 결국 호출되는 것</text>
+<text x="405" y="326.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Messages API 요청·응답 — 모델 자체는 ①·②를 모른다</text>
+<rect x="30" y="368" width="700" height="50" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<g transform="translate(58 393) scale(0.6)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#768390" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="389.13" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">패키지명·세부 API는 버전마다 바뀔 수 있다 —</text>
+<text x="405" y="405.63" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">이름은 마이그레이션 문서로 확인</text>
 </svg>

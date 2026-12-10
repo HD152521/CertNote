@@ -108,80 +108,104 @@ SAP 시험 매핑: (1) "SSH/RDP 없이 IAM으로 접속 + 세션 기록" → **S
 
 ---
 
+## 위협 모델링 — 설계 단계에서 위협을 찾고 완화책의 우선순위를 정하기 (SAP-C03 신규)
+
+**정의**: 공식 비교표는 Task 2.4(컴플라이언스 요구 사항 충족 아키텍처)에 "위협 모델링과 완화 전략 같은 클라우드 아키텍처 위험 평가 솔루션 구현"을 새로 추가했다. AWS Well-Architected 보안 원칙(SEC01-BP07)은 위협 모델링을 "워크로드의 잠재 위협과 완화책 목록을 식별·유지하고, 위협의 우선순위를 정해 예방·탐지·대응 통제를 조정하는 것"으로 설명한다. 체계적인 방법이 없으면 시스템이 복잡해질수록 위협을 찾기 어렵고, 설계 초기에 찾을수록 완화 비용이 낮다(shift-left).
+
+**Shostack의 4가지 질문**
+1. **무엇을 만들고 있는가?(What are we working on?)** — 데이터 흐름도(DFD) 같은 모델로 범위와 가정을 합의한다. 통제할 수 없는 영역은 범위에서 뺀다
+2. **무엇이 잘못될 수 있는가?(What can go wrong?)** — 위협을 열거한다. 정해진 목록은 없고 팀의 브레인스토밍이 필요하며, **STRIDE**(Spoofing 위장, Tampering 변조, Repudiation 부인, Information Disclosure 정보 노출, Denial of Service 서비스 거부, Elevation of Privilege 권한 상승)를 보조로 쓴다
+3. **어떻게 대응할 것인가?(What are we going to do about it?)** — 완화책을 정하되 **누가 책임지는가**도 묻는다. 책임 공유 모델에 따라 AWS가 책임지는 부분과 고객 몫(서비스 구성, 자체 코드)을 구분한다
+4. **충분히 잘했는가?(Did we do a good job?)** — 위협 모델의 품질과 속도를 반복해 개선한다
+
+**실무 도구와 근거 자료**: **Threat Composer**는 위협 서술문을 쓰고 사람이 읽는 위협 모델과 기계가 읽는 위협 모델(코드로서의 위협 모델)을 만든다. AWS 측 통제의 증거(감사 보고서)는 **AWS Artifact**에서 내려받는다. Task 2.4의 "컴플라이언스 증거 수집·보고"가 Artifact 예시다.
+
+**시험 시나리오**: 결제 워크로드를 새로 설계한다. 구현 전에 데이터 흐름도를 그려 위협을 열거하고, 위험도 순으로 완화책을 정해 비용을 낮추려 한다. 답은 설계 단계의 위협 모델링이며, 서비스 출시 후 침투 테스트나 사고 후 포렌식이 아니다.
+
+**선택 기준**
+- "개발 초기에, 구조적으로 위협을 찾는다" → 위협 모델링
+- "AWS가 책임지는 통제의 증거가 필요" → AWS Artifact 보고서
+- 위협을 코드로 관리하고 반복하려면 Threat Composer 같은 도구를 쓴다
+
+**함정**
+- 위협 모델은 한 번 작성하고 끝나는 문서가 아니다. 큰 변경, 위협 환경 변화, 새 기능·서비스 도입 시 갱신하는 살아 있는 문서다
+- 보안 사고 포렌식과 상세 위협 조사는 이 시험 범위 밖으로 가이드가 명시한다. 위협 모델링은 설계 단계의 예방이다
+- 대부분의 취약점이 직접 작성한 코드에서 생기므로 입력 검증·세션 처리 같은 고객 몫 통제를 빠뜨리지 않는다
+
 ## 📝 연습 문제
 
 **문제 1.** 한 회사가 관리자들이 production EC2에 디버깅을 위해 접속해야 하지만, SSH 포트(22)를 인터넷에 열거나 Bastion 호스트를 운영하고 싶지 않다. 또한 모든 접속 세션을 감사 로그로 남겨야 한다. 가장 적합한 솔루션은?
 
 A) Bastion 호스트에 SSH 키 배포
 
-B) SSM Session Manager로 IAM 권한 기반 접속, 세션을 CloudTrail·S3에 기록
+B) Client VPN으로 VPC 접속 후 SSH
 
-C) Client VPN으로 VPC 접속 후 SSH
+C) SSM Session Manager로 IAM 권한 기반 접속, 세션을 CloudTrail·S3에 기록
 
 D) Direct Connect 전용선 구성
 
-**정답: B**
-해설: SSM Session Manager는 22 포트 개방이나 Bastion 없이 IAM 권한으로 셸을 열고, 모든 세션 로그를 CloudTrail·S3·CloudWatch Logs에 기록한다. 공격 표면이 0이고 감사가 자동이다. A(Bastion)는 22 포트와 SSH 키 관리 부담·공격 표면을 만든다. C(Client VPN)도 결국 SSH 포트가 필요하고 세션 기록이 자동이 아니다. D(Direct Connect)는 네트워크 연결 수단이지 접속·감사 솔루션이 아니다. 함정: "SSH 없이 + 세션 기록"은 Session Manager의 직답이다.
+**정답: C**
+해설: SSM Session Manager는 22 포트 개방이나 Bastion 없이 IAM 권한으로 셸을 열고, 모든 세션 로그를 CloudTrail·S3·CloudWatch Logs에 기록한다. 공격 표면이 0이고 감사가 자동이다. A(Bastion)는 22 포트와 SSH 키 관리 부담·공격 표면을 만든다. B(Client VPN)도 결국 SSH 포트가 필요하고 세션 기록이 자동이 아니다. D(Direct Connect)는 네트워크 연결 수단이지 접속·감사 솔루션이 아니다. 함정: "SSH 없이 + 세션 기록"은 Session Manager의 직답이다.
 
 ---
 
 **문제 2.** 한 애플리케이션이 RDS를 사용하며, 보안 정책상 DB 비밀번호를 30일마다 자동으로 교체하되 애플리케이션 중단이 없어야 한다. 가장 적합한 솔루션은?
 
-A) SSM Parameter Store(SecureString)에 비밀번호 저장
+A) IAM 데이터베이스 인증으로 비밀번호 제거
 
-B) Secrets Manager에 비밀번호 저장 후 RDS 네이티브 통합으로 자동 로테이션 활성화
+B) KMS로 비밀번호 암호화 후 S3에 저장
 
-C) KMS로 비밀번호 암호화 후 S3에 저장
+C) SSM Parameter Store(SecureString)에 비밀번호 저장
 
-D) IAM 데이터베이스 인증으로 비밀번호 제거
+D) Secrets Manager에 비밀번호 저장 후 RDS 네이티브 통합으로 자동 로테이션 활성화
 
-**정답: B**
-해설: Secrets Manager는 로테이션 Lambda를 스케줄로 자동 호출해 RDS 비밀번호를 무중단으로 교체하며(createSecret→setSecret→testSecret→finishSecret), 앱은 항상 AWSCURRENT 버전을 조회하므로 끊김이 없다. A(Parameter Store)는 비밀 저장은 되지만 자동 로테이션을 네이티브로 지원하지 않는다. C는 수동 관리로 자동 교체가 없다. D(IAM DB 인증)는 유효한 대안이나 "비밀번호 30일 자동 교체"라는 명시 요건에는 Secrets Manager가 직접 답이다. 함정: 자동 로테이션은 Parameter Store가 아니라 Secrets Manager다.
+**정답: D**
+해설: Secrets Manager는 로테이션 Lambda를 스케줄로 자동 호출해 RDS 비밀번호를 무중단으로 교체하며(createSecret→setSecret→testSecret→finishSecret), 앱은 항상 AWSCURRENT 버전을 조회하므로 끊김이 없다. C(Parameter Store)는 비밀 저장은 되지만 자동 로테이션을 네이티브로 지원하지 않는다. B는 수동 관리로 자동 교체가 없다. A(IAM DB 인증)는 유효한 대안이나 "비밀번호 30일 자동 교체"라는 명시 요건에는 Secrets Manager가 직접 답이다. 함정: 자동 로테이션은 Parameter Store가 아니라 Secrets Manager다.
 
 ---
 
 **문제 3.** 한 운영팀이 장애 발생 시 "EBS 스냅샷 생성 → AMI 빌드 → 새 인스턴스 교체 → 헬스 검증"의 여러 단계를 사람 개입 없이 자동 실행하는 런북을 만들고 싶다. Systems Manager의 어떤 기능이 적합한가?
 
-A) Run Document(Command document)
+A) Session Manager
 
 B) Automation Document
 
-C) Session Manager
+C) Parameter Store
 
-D) Parameter Store
+D) Run Document(Command document)
 
 **정답: B**
-해설: Automation Document는 여러 AWS API를 순서대로 엮는 다단계 워크플로(스냅샷→AMI→교체→검증)를 코드로 정의해 사고 대응·운영을 자동화한다. A(Run Document)는 EC2 안에서 단일 명령(셸 스크립트 등)을 실행하는 용도로 다단계 AWS API 오케스트레이션이 아니다. C는 셸 접속, D는 파라미터 저장이다. 함정: "여러 단계 워크플로 자동화"는 Automation Document, "인스턴스 내부 명령 실행"은 Run Document다.
+해설: Automation Document는 여러 AWS API를 순서대로 엮는 다단계 워크플로(스냅샷→AMI→교체→검증)를 코드로 정의해 사고 대응·운영을 자동화한다. D(Run Document)는 EC2 안에서 단일 명령(셸 스크립트 등)을 실행하는 용도로 다단계 AWS API 오케스트레이션이 아니다. A는 셸 접속, C는 파라미터 저장이다. 함정: "여러 단계 워크플로 자동화"는 Automation Document, "인스턴스 내부 명령 실행"은 Run Document다.
 
 ---
 
 **문제 4.** 2019년 Capital One 데이터 유출 사고의 근본 원인과 AWS의 대응으로 가장 정확한 것은?
 
-A) AWS 데이터센터 물리 침입 → AWS가 펜스를 강화
+A) KMS 키 유출 → AWS가 키를 회전
 
 B) SSRF로 EC2 메타데이터(v1)에서 IAM 자격증명 탈취 → IMDSv2(token 기반) 도입·권장
 
-C) RDS 엔진 취약점 → AWS가 자동 패치
+C) AWS 데이터센터 물리 침입 → AWS가 펜스를 강화
 
-D) KMS 키 유출 → AWS가 키를 회전
+D) RDS 엔진 취약점 → AWS가 자동 패치
 
 **정답: B**
-해설: 공격자는 잘못 구성된 WAF(고객 책임)를 통한 SSRF로 token 불필요한 메타데이터 서비스 v1에서 과도한 권한의 IAM 자격증명을 탈취해 S3를 읽었다. AWS 인프라(AWS 책임)는 뚫리지 않았다. 대응으로 token 기반 IMDSv2가 도입·권장됐고 GuardDuty에 탐지 패턴이 추가됐다. A·C·D는 사실과 다르며, 이 사고는 "고객 책임" 영역(WAF·IAM 구성)의 실패다. 함정: 책임 공유 모델에서 구성 실패는 고객 책임이며, 메타데이터 v1 → IMDSv2 전환이 핵심 교훈이다.
+해설: 공격자는 잘못 구성된 WAF(고객 책임)를 통한 SSRF로 token 불필요한 메타데이터 서비스 v1에서 과도한 권한의 IAM 자격증명을 탈취해 S3를 읽었다. AWS 인프라(AWS 책임)는 뚫리지 않았다. 대응으로 token 기반 IMDSv2가 도입·권장됐고 GuardDuty에 탐지 패턴이 추가됐다. C·D·A는 사실과 다르며, 이 사고는 "고객 책임" 영역(WAF·IAM 구성)의 실패다. 함정: 책임 공유 모델에서 구성 실패는 고객 책임이며, 메타데이터 v1 → IMDSv2 전환이 핵심 교훈이다.
 
 ---
 
 **문제 5.** 한 Organization이 50개 계정을 운영한다. 모든 계정의 위협 탐지(GuardDuty)와 보안 점수(Security Hub)를 중앙 보안팀이 한곳에서 보고, 위협 발생 시 자동으로 리소스를 격리하려 한다. 가장 적합한 설계는?
 
-A) 각 멤버 계정이 개별적으로 GuardDuty·Security Hub를 보고 수동 대응
+A) CloudTrail 로그를 수동으로 검토
 
-B) 전용 Security 계정을 GuardDuty·Security Hub 위임 관리자로 설정해 전 계정 결과를 중앙 집계하고, EventBridge + Lambda/SSM Automation으로 자동 격리
+B) 관리 계정에서만 GuardDuty를 켜고 멤버 계정은 비활성
 
-C) 관리 계정에서만 GuardDuty를 켜고 멤버 계정은 비활성
+C) 전용 Security 계정을 GuardDuty·Security Hub 위임 관리자로 설정해 전 계정 결과를 중앙 집계하고, EventBridge + Lambda/SSM Automation으로 자동 격리
 
-D) CloudTrail 로그를 수동으로 검토
+D) 각 멤버 계정이 개별적으로 GuardDuty·Security Hub를 보고 수동 대응
 
-**정답: B**
-해설: 멀티 계정 보안의 표준은 전용 Security 계정을 위임 관리자로 지정해 GuardDuty·Security Hub·Macie 결과를 중앙 집계하고, EventBridge 규칙이 위협 이벤트를 받아 Lambda/SSM Automation으로 자동 격리(SG 교체·인스턴스 격리)하는 것이다. A는 사각지대·운영 부담이 크고, C는 멤버 계정 위협을 놓치며, D는 자동 대응이 없다. 함정: "중앙 집계 + 자동 대응"이 멀티 계정 보안 Pro 정답의 전형이며, 각 계정 분산 관리는 오답이다.
+**정답: C**
+해설: 멀티 계정 보안의 표준은 전용 Security 계정을 위임 관리자로 지정해 GuardDuty·Security Hub·Macie 결과를 중앙 집계하고, EventBridge 규칙이 위협 이벤트를 받아 Lambda/SSM Automation으로 자동 격리(SG 교체·인스턴스 격리)하는 것이다. D는 사각지대·운영 부담이 크고, B는 멤버 계정 위협을 놓치며, A는 자동 대응이 없다. 함정: "중앙 집계 + 자동 대응"이 멀티 계정 보안 Pro 정답의 전형이며, 각 계정 분산 관리는 오답이다.
 
 ---
 
@@ -199,3 +223,50 @@ D) 수동 콘솔 배포
 해설: Blue/Green은 새 환경(Green)을 통째로 띄우고 트래픽을 전환하며, 문제 시 Blue로 즉시 전체 롤백한다(가역성 최대, 두 환경 동시 운영 비용 발생). "위험 최소화 + 즉시 전체 롤백 + 비용 여력 있음" 요건에 정확히 맞는다. A(Rolling)는 순차 교체라 롤백이 느리다. C·D는 가역성·안전성이 낮다. 함정: "즉시 전체 롤백"은 Blue/Green, "소수 트래픽 점진 검증"은 Canary로 갈린다.
 
 ---
+
+**문제 7.** 새 결제 워크로드를 설계하는 팀이 구현에 들어가기 전에 시스템의 위협을 체계적으로 찾아 완화책을 비용 효율적으로 정하려 한다. 가장 적합한 접근은?
+
+A) 설계 초기에 데이터 흐름도를 그려 위협을 열거하고 우선순위를 정해 완화책을 반영한다
+B) 출시 직전에 외부 업체에 침투 테스트를 의뢰해 발견된 취약점만 수정한다
+C) 운영 중 GuardDuty 조사 결과가 나오면 그때 보안 설계를 수정한다
+D) 모든 AWS 서비스에 가능한 보안 기능을 일괄 활성화하고 별도 분석은 생략한다
+
+**정답: A**
+해설: 위협 모델링은 개발 수명 주기 초기에 위협을 찾을수록 완화 비용이 낮다는 shift-left 원칙에 따라 데이터 흐름도 같은 모델로 범위를 정하고, 위협을 열거하고, 우선순위에 따라 완화책을 정한다. 출시 직전 침투 테스트는 발견 시점이 늦어 수정 비용이 크다. 운영 중 탐지 결과를 기다리는 것은 사후 대응이다. 모든 기능을 일괄 활성화하는 접근은 어떤 위협을 막는지 근거가 없고 우선순위와 비용 판단이 빠진다.
+
+---
+
+**문제 8.** 위협 모델링의 "무엇이 잘못될 수 있는가?" 단계에서 공격자가 전송 중인 주문 데이터를 몰래 수정하는 위협을 STRIDE로 분류하면?
+
+A) Spoofing(위장)
+B) Repudiation(부인)
+C) Information Disclosure(정보 노출)
+D) Tampering(변조)
+
+**정답: D**
+해설: STRIDE에서 데이터를 허가 없이 수정하는 위협은 변조(Tampering)다. 위장은 다른 주체인 척 하는 것, 부인은 수행한 행위를 나중에 부정하는 것, 정보 노출은 데이터를 읽는 것이다. 시험에서는 위협 설명의 동사(수정·읽기·가장·부인·과부하·권한 상승)를 보고 범주를 고른다.
+
+---
+
+**문제 9.** 위협 모델링에서 "어떻게 대응할 것인가?"를 정할 때 AWS 책임 공유 모델과 관련해 가장 올바른 접근은?
+
+A) 모든 완화책은 AWS가 책임지므로 고객은 위협 모델에서 서비스 구성 항목을 제외한다
+B) 위협을 식별한 뒤 완화책의 책임 주체를 구분하고, 고객 몫(서비스 구성·자체 코드)에 해당하는 통제를 모델에 포함한다
+C) 컴플라이언스 인증이 있는 서비스를 쓰면 입력 검증 같은 애플리케이션 통제는 필요 없다
+D) 고객 책임 영역은 위협 모델링 대상이 아니므로 AWS 감사 보고서만 보관한다
+
+**정답: B**
+해설: Well-Architected 지침은 "무엇을 할 것인가"가 곧 "누가 책임지는가"이기도 하다고 설명한다. AWS 서비스 자체의 통제는 Artifact에서 받는 감사 보고서로 확인하고, 고객은 서비스 구성 옵션과 자체 시스템 통제를 위협 모델에 넣어야 한다. 대부분의 취약점은 직접 작성한 코드에서 생기므로 입력 검증·세션 처리 같은 통제가 빠지면 안 된다.
+
+---
+
+**문제 10.** 위협 모델링과 관련된 설명으로 옳은 것 두 가지를 고르시오.
+
+A) 위협 모델은 큰 변경이나 새 서비스 도입 시 다시 검토하는 살아 있는 문서다
+B) Threat Composer는 위협 서술문을 작성하고 기계가 읽을 수 있는 위협 모델을 생성하는 데 도움을 준다
+C) 위협 모델링은 운영 중 보안 사고가 난 뒤에 원인을 분석하는 활동이다
+D) 위협 모델은 한 번 승인되면 변경하지 않는 것이 감사에 유리하다
+E) AWS Artifact는 위협 모델링 결과를 자동 생성해 주는 서비스다
+
+**정답: A, B**
+해설: 위협 모델은 큰 변경, 위협 환경 변화, 새 기능 도입 때 다시 보는 살아 있는 문서이고, Threat Composer는 위협 서술문 작성과 사람·기계가 읽을 수 있는 위협 모델 생성을 돕는다. 사고 후 분석은 포렌식이며 이 시험의 범위 밖이다. 변경하지 않는 모델은 곧 낡는다. Artifact는 AWS 감사 보고서와 약관을 받는 곳이지 위협 모델 생성 도구가 아니다.

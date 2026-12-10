@@ -167,17 +167,17 @@ Next we'll extend compliance into **automated audit evidence collection, data cl
 
 **Question 1.** What is the control-theoretic name for the structure that AWS Config implements: "compare the desired state (Rule) with the actual state (Recorder), detect the error (NON_COMPLIANT), and automatically correct it (Remediation)"?
 
-A) Open-loop control
+A) Batch processing
 
 B) Closed-loop (feedback) control — like a thermostat, comparing target and measurement and acting to reduce the error
 
-C) Stateless processing
+C) Open-loop control
 
-D) Batch processing
+D) Stateless processing
 
 **Answer: B**
 
-Explanation: Config applies closed-loop (feedback) control to infrastructure. The desired state (Config Rule), measurement (Configuration Recorder), error determination (COMPLIANT/NON_COMPLIANT evaluation), and actuation (Remediation) map directly onto the thermostat model — when drift occurs the error is detected and Remediation converges the actual state to the desired state. This is the philosophy of declarative, idempotent configuration management (the Puppet/Chef/Ansible lineage). Open-loop (A) is control without feedback, and stateless (C) and batch (D) are unrelated.
+Explanation: Config applies closed-loop (feedback) control to infrastructure. The desired state (Config Rule), measurement (Configuration Recorder), error determination (COMPLIANT/NON_COMPLIANT evaluation), and actuation (Remediation) map directly onto the thermostat model — when drift occurs the error is detected and Remediation converges the actual state to the desired state. This is the philosophy of declarative, idempotent configuration management (the Puppet/Chef/Ansible lineage). Open-loop (C) is control without feedback, and stateless (D) and batch (A) are unrelated.
 
 ---
 
@@ -201,31 +201,31 @@ Explanation: CloudTrail records "who called which API and when" (action and audi
 
 A) Custom Lambda Rule
 
-B) Custom Policy Rule (CloudFormation Guard DSL) — in the same policy-as-code lineage as OPA/Rego and HashiCorp Sentinel, the same rules can be reused for pre-deployment checks (cfn-guard) and runtime evaluation
+B) Conformance Pack
 
 C) Only Managed Rules are possible
 
-D) Conformance Pack
+D) Custom Policy Rule (CloudFormation Guard DSL) — in the same policy-as-code lineage as OPA/Rego and HashiCorp Sentinel, the same rules can be reused for pre-deployment checks (cfn-guard) and runtime evaluation
 
-**Answer: B**
+**Answer: D**
 
-Explanation: A Custom Policy Rule describes policy declaratively with the CloudFormation Guard DSL (`Resources.*[Type=="AWS::S3::Bucket"]{Properties.BucketEncryption EXISTS}`). It belongs to the same policy-as-code lineage as Kubernetes' OPA/Rego and HashiCorp Sentinel, and can be read by people and version-controlled without Lambda code (imperative). The same Guard rules are reused for pre-deployment template checks (cfn-guard, shift-left) and post-deployment runtime evaluation. Custom Lambda (A) requires writing code, and a Conformance Pack (D) is a deployment unit for bundles of rules, not an evaluation method.
+Explanation: A Custom Policy Rule describes policy declaratively with the CloudFormation Guard DSL (`Resources.*[Type=="AWS::S3::Bucket"]{Properties.BucketEncryption EXISTS}`). It belongs to the same policy-as-code lineage as Kubernetes' OPA/Rego and HashiCorp Sentinel, and can be read by people and version-controlled without Lambda code (imperative). The same Guard rules are reused for pre-deployment template checks (cfn-guard, shift-left) and post-deployment runtime evaluation. Custom Lambda (A) requires writing code, and a Conformance Pack (B) is a deployment unit for bundles of rules, not an evaluation method.
 
 ---
 
 **Question 4.** You want to deploy a bundle of compliance rules such as PCI DSS and NIST 800-53 to the entire organization (OU) at once. What is the correct tool and its internal mechanism?
 
-A) Manually create the rules one by one in each account
+A) Advanced Query
 
 B) Conformance Pack — bundles multiple Config Rules + Remediations in YAML and internally deploys to the entire OU through CloudFormation StackSets
 
 C) Aggregator
 
-D) Advanced Query
+D) Manually create the rules one by one in each account
 
 **Answer: B**
 
-Explanation: A Conformance Pack is a unit that bundles multiple Config Rules and Remediations into a single YAML for deployment, supporting both predefined packs (PCI/NIST/HIPAA/FedRAMP, etc.) and custom ones. Internally it uses CloudFormation StackSets to push identically to each account and Region, so it inherits the StackSets deployment model. "A compliance bundle to the whole OU" is a Conformance Pack, while "multi-account deployment of arbitrary infrastructure resources" is StackSets. Manual creation (A) is impractical, an Aggregator (C) consolidates queries, and Advanced Query (D) is SQL querying, not a deployment tool.
+Explanation: A Conformance Pack is a unit that bundles multiple Config Rules and Remediations into a single YAML for deployment, supporting both predefined packs (PCI/NIST/HIPAA/FedRAMP, etc.) and custom ones. Internally it uses CloudFormation StackSets to push identically to each account and Region, so it inherits the StackSets deployment model. "A compliance bundle to the whole OU" is a Conformance Pack, while "multi-account deployment of arbitrary infrastructure resources" is StackSets. Manual creation (D) is impractical, an Aggregator (C) consolidates queries, and Advanced Query (A) is SQL querying, not a deployment tool.
 
 ---
 
@@ -233,47 +233,47 @@ Explanation: A Conformance Pack is a unit that bundles multiple Config Rules and
 
 A) It is normal behavior, so ignore it
 
-B) The cause is an external process that keeps reverting the resource to NON_COMPLIANT combined with MaximumAutomaticAttempts not being set — limit retries with MaximumAutomaticAttempts and RetryAttemptSeconds, and use an exclusion tag for legitimate exceptions
+B) Turn off Config
 
-C) Turn off Config
+C) Change the Region
 
-D) Change the Region
+D) The cause is an external process that keeps reverting the resource to NON_COMPLIANT combined with MaximumAutomaticAttempts not being set — limit retries with MaximumAutomaticAttempts and RetryAttemptSeconds, and use an exclusion tag for legitimate exceptions
 
-**Answer: B**
+**Answer: D**
 
-Explanation: If some external automation keeps reverting a resource to a violating state, Config tries to fix it endlessly and flapping occurs. MaximumAutomaticAttempts and RetryAttemptSeconds are the safeguards that break this loop. Also, to keep Remediation from breaking legitimate resources (for example, an intentionally public website bucket), use an exception tag, or insert human approval with Automatic:false for destructive fixes. The answer to "automatic fixing repeats endlessly" is usually "an external process keeps violating + MaximumAutomaticAttempts not set." Disabling Config (C) or changing Regions (D) is not a solution.
+Explanation: If some external automation keeps reverting a resource to a violating state, Config tries to fix it endlessly and flapping occurs. MaximumAutomaticAttempts and RetryAttemptSeconds are the safeguards that break this loop. Also, to keep Remediation from breaking legitimate resources (for example, an intentionally public website bucket), use an exception tag, or insert human approval with Automatic:false for destructive fixes. The answer to "automatic fixing repeats endlessly" is usually "an external process keeps violating + MaximumAutomaticAttempts not set." Disabling Config (B) or changing Regions (C) is not a solution.
 
 ---
 
 **Question 6.** You want to view NON_COMPLIANT resources across 50 accounts × all Regions on a single screen in the Audit account, and answer "how many unencrypted EBS volumes are in which account" with one query. What is the correct combination?
 
-A) Check each account console one by one
+A) Deploy only a Conformance Pack
 
 B) Set up an Organization Aggregator (AllAwsRegions) in the Audit account + cross-account queries with Advanced Query (SQL DSL)
 
-C) Deploy only a Conformance Pack
+C) Check each account console one by one
 
 D) Create only an EventBridge rule
 
 **Answer: B**
 
-Explanation: Config is per Region and per account, so an Aggregator is needed for consolidated queries. Creating an Organization-source Aggregator in the Audit account and covering all Regions with AllAwsRegions consolidates the data from all accounts and Regions. On top of that, Advanced Query (SQL DSL) runs a cross-account query at once, such as "COUNT resources with complianceType='NON_COMPLIANT' by type." This is the interface that makes the resource dependency graph (CMDB) queryable. Manual checking (A) is impractical, a Conformance Pack (C) is for deployment, and EventBridge (D) is for routing, so none is a tool for consolidated querying.
+Explanation: Config is per Region and per account, so an Aggregator is needed for consolidated queries. Creating an Organization-source Aggregator in the Audit account and covering all Regions with AllAwsRegions consolidates the data from all accounts and Regions. On top of that, Advanced Query (SQL DSL) runs a cross-account query at once, such as "COUNT resources with complianceType='NON_COMPLIANT' by type." This is the interface that makes the resource dependency graph (CMDB) queryable. Manual checking (C) is impractical, a Conformance Pack (A) is for deployment, and EventBridge (D) is for routing, so none is a tool for consolidated querying.
 
 ---
 
 **Question 7.** The AWS Config bill came out much higher than expected. EC2 instances that are constantly created and deleted by Auto Scaling and frequently updated metadata appear to be the main culprits. What is the correct control?
 
-A) Turn Config off completely
+A) Increase the instance type
 
-B) Adjust the recording scope with recordingMode — record resources subject to compliance enforcement (IAM, S3, SG) without gaps, and exclude noisy, regulation-irrelevant, frequently changing resources or batch them daily
+B) Turn Config off completely
 
-C) Increase the instance type
+C) Reduce the number of Regions
 
-D) Reduce the number of Regions
+D) Adjust the recording scope with recordingMode — record resources subject to compliance enforcement (IAM, S3, SG) without gaps, and exclude noisy, regulation-irrelevant, frequently changing resources or batch them daily
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Config bills per resource change (CI creation), so frequently changing resources drive up cost. This is the fundamental trade-off of observability ("the more you record the better you see, but the more it costs," the same idea as sampling in distributed tracing). Using recordingMode to choose between recording all resources, selective recording, and batching high-frequency resources daily, the practical pattern is to record regulated resources without gaps and exclude regulation-irrelevant noise. Disabling Config (A) creates a compliance blind spot, and instance type (C) and reducing Regions (D) are unrelated to the root cause.
+Explanation: Config bills per resource change (CI creation), so frequently changing resources drive up cost. This is the fundamental trade-off of observability ("the more you record the better you see, but the more it costs," the same idea as sampling in distributed tracing). Using recordingMode to choose between recording all resources, selective recording, and batching high-frequency resources daily, the practical pattern is to record regulated resources without gaps and exclude regulation-irrelevant noise. Disabling Config (B) creates a compliance blind spot, and instance type (A) and reducing Regions (C) are unrelated to the root cause.
 
 ---
 

@@ -121,36 +121,36 @@ You have completed all 70 days, from the Linux history of Week 1 to today's exam
 
 **Question 1.** Which is the correct field layout of the `/etc/passwd` file?
 
-A) username:UID:GID:password:home:shell:description
-B) username:password:UID:GID:description:home:shell
+A) username:password:UID:GID:description:home:shell
+B) UID:username:password:GID:description:shell:home
 C) username:password:GID:UID:home:shell:description
-D) UID:username:password:GID:description:shell:home
+D) username:UID:GID:password:home:shell:description
 
-**Answer: B**
+**Answer: A**
 Explanation: The 7 passwd fields are, in order, username:password(x):UID:GID:description(GECOS):home directory:login shell. The x in the password field means the actual hash is in shadow.
 
 ---
 
 **Question 2.** Which option correctly pairs the command that checks usage of the whole disk's filesystems with the command that checks usage of a specific directory?
 
-A) `du` - `df`
-B) `df` - `du`
-C) `df` - `fsck`
-D) `du` - `mount`
+A) `du` - `mount`
+B) `du` - `df`
+C) `df` - `du`
+D) `df` - `fsck`
 
-**Answer: B**
+**Answer: C**
 Explanation: `df` shows overall usage per filesystem, and `du` shows usage per directory/file. People often make the mistake of memorizing the roles swapped.
 
 ---
 
 **Question 3.** What is the most appropriate response when you encounter a negative question stem like "Which is NOT correct?" on the exam?
 
-A) Quickly pick one correct choice and answer
-B) Underline the stem and look for the wrong choice
-C) Choose the longest choice as the answer
-D) Review the first choice first
+A) Choose the longest choice as the answer
+B) Quickly pick one correct choice and answer
+C) Review the first choice first
+D) Underline the stem and look for the wrong choice
 
-**Answer: B**
+**Answer: D**
 Explanation: Negative stems are easy to misread as positive, so underline the stem and look for the "wrong" choice. The most common mistake is picking the correct one and being marked wrong.
 
 ---
@@ -158,19 +158,19 @@ Explanation: Negative stems are easy to misread as positive, so underline the st
 **Question 4.** What character appears in the permission display when SetUID is set on a file that has no execute permission (x)?
 
 A) Lowercase `s`
-B) Uppercase `S`
-C) Lowercase `t`
-D) Uppercase `T`
+B) Lowercase `t`
+C) Uppercase `T`
+D) Uppercase `S`
 
-**Answer: B**
+**Answer: D**
 Explanation: With execute permission it shows lowercase `s`, and without it uppercase `S` (indicating a permission conflict). For Sticky as well, it is `t` if x is present and `T` if not.
 
 ---
 
 **Question 5.** Which tool cannot resolve dependencies automatically during package installation and only outputs an error if any are missing?
 
-A) `yum`
-B) `dnf`
+A) `dnf`
+B) `yum`
 C) `rpm`
 D) `apt`
 
@@ -182,11 +182,11 @@ Explanation: `rpm` (and dpkg) are low-level tools and cannot resolve dependencie
 **Question 6.** Which is the most appropriate recommended action right after the exam starts?
 
 A) Solve the questions that look hardest first
-B) Write memorized material such as ports, signals, and runlevels in the margin first
+B) Solve in reverse order, starting from the last question
 C) Read all the questions closely and then solve from the beginning
-D) Solve in reverse order, starting from the last question
+D) Write memorized material such as ports, signals, and runlevels in the margin first
 
-**Answer: B**
+**Answer: D**
 Explanation: If you write the key memorization tables in the margin before nerves blur your memory, you can refer to them while solving and reduce mistakes. Fixating on hard questions leads to lost time.
 
 ---
@@ -205,12 +205,12 @@ Explanation: `systemctl start` starts it immediately, and `systemctl enable` set
 
 **Question 8.** What is the most important point to watch out for in the secondary practical short-answer exam?
 
-A) As long as the meaning of the command is right, spelling can be wrong
-B) You must write the spelling of commands and options exactly
-C) Listing several commands earns partial credit
-D) It is multiple choice, so guessing is fine
+A) Listing several commands earns partial credit
+B) It is multiple choice, so guessing is fine
+C) As long as the meaning of the command is right, spelling can be wrong
+D) You must write the spelling of commands and options exactly
 
-**Answer: B**
+**Answer: D**
 Explanation: In the secondary practical short-answer exam, an answer is accepted only if the spelling and options are exact. Typos such as writing `useradd` as `usradd` get zero points, so practicing writing exactly by hand is important.
 
 ---
@@ -229,12 +229,12 @@ Explanation: Extreme absolute statements easily become false because of exceptio
 
 **Question 10.** What is the most effective way to prevent a shifted answer sheet (marking error) while filling in answers?
 
-A) Mark everything at once after solving all the questions
-B) Check the numbers against the marking every set number of questions and recheck everything before submitting
-C) Leave confusing questions blank and fill them in later
-D) Do the marking if time remains
+A) Leave confusing questions blank and fill them in later
+B) Mark everything at once after solving all the questions
+C) Do the marking if time remains
+D) Check the numbers against the marking every set number of questions and recheck everything before submitting
 
-**Answer: B**
+**Answer: D**
 Explanation: If you check the numbers against the marking periodically, such as every 5 questions, and recheck everything before submitting, you can prevent the accident of losing the pass to a shifted answer sheet. Marking everything in one batch carries the greatest risk of shifting.
 
 ---

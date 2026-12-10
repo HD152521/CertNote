@@ -36,12 +36,12 @@
 
 **문제 1.** 디렉터리 `/project` 이하 모든 파일·디렉터리의 권한을 `rwxr-xr-x`로 한 번에 변경하는 명령은?
 
-A) chmod -r 755 /project
-B) chmod -R 755 /project
+A) chmod 644 -R /project
+B) chmod -r 755 /project
 C) chmod 755 -a /project
-D) chmod 644 -R /project
+D) chmod -R 755 /project
 
-**정답: B**
+**정답: D**
 
 해설: 재귀 적용은 대문자 `-R`이며 rwxr-xr-x는 8진수 755다. 소문자 `-r`은 chmod의 재귀 옵션이 아니다. 644는 rw-r--r--로 다른 권한이다.
 
@@ -49,12 +49,12 @@ D) chmod 644 -R /project
 
 **문제 2.** `/data` 디렉터리 아래에서 100MB보다 큰 일반 파일만 찾는 명령으로 옳은 것은?
 
-A) find /data -size +100M -type f
-B) find /data -size -100M -type d
-C) grep -size +100M /data
-D) find /data -size 100M -type l
+A) find /data -size 100M -type l
+B) grep -size +100M /data
+C) find /data -size -100M -type d
+D) find /data -size +100M -type f
 
-**정답: A**
+**정답: D**
 
 해설: 크기 조건은 `-size +100M`(100MB 초과), 일반 파일은 `-type f`다. `-100M`은 100MB 미만, `-type d`는 디렉터리, `-type l`은 심볼릭 링크다. `grep`은 파일 내용 검색 도구로 크기 조건이 없다.
 
@@ -64,10 +64,10 @@ D) find /data -size 100M -type l
 
 A) kill -9 PID
 B) kill -15 PID
-C) kill -1 PID
-D) kill -19 PID
+C) kill -19 PID
+D) kill -1 PID
 
-**정답: C**
+**정답: D**
 
 해설: SIGHUP은 시그널 번호 1이며 많은 데몬이 이를 받으면 설정을 reload한다. 9는 강제 종료(KILL), 15는 정상 종료(TERM), 19는 일시 정지(STOP)다.
 
@@ -75,12 +75,12 @@ D) kill -19 PID
 
 **문제 4.** 사용자 계정의 UID, 홈 디렉터리, 로그인 셸 정보가 저장되는 파일의 절대 경로는?
 
-A) /etc/shadow
-B) /etc/group
-C) /etc/passwd
-D) /etc/login.defs
+A) /etc/login.defs
+B) /etc/shadow
+C) /etc/group
+D) /etc/passwd
 
-**정답: C**
+**정답: D**
 
 해설: UID(3필드), 홈 디렉터리(6필드), 로그인 셸(7필드)은 모두 `/etc/passwd`(총 7필드)에 있다. `/etc/shadow`는 암호화된 비밀번호와 정책, `/etc/group`은 그룹, `/etc/login.defs`는 새 계정 기본 정책값이다.
 
@@ -88,12 +88,12 @@ D) /etc/login.defs
 
 **문제 5.** `/etc/fstab`의 6번째 필드가 의미하는 것과 루트 파일시스템에 들어갈 값은?
 
-A) dump 백업 여부, 0
-B) fsck 검사 순서, 1
-C) 마운트 옵션, defaults
-D) 파일시스템 종류, ext4
+A) 파일시스템 종류, ext4
+B) 마운트 옵션, defaults
+C) dump 백업 여부, 0
+D) fsck 검사 순서, 1
 
-**정답: B**
+**정답: D**
 
 해설: fstab 6번째 필드는 부팅 시 fsck 검사 순서로, 루트(/)는 1, 나머지는 2, 검사 안 함은 0이다. dump 백업 여부는 5번째, 마운트 옵션은 4번째, 파일시스템 종류는 3번째 필드다.
 
@@ -102,11 +102,11 @@ D) 파일시스템 종류, ext4
 **문제 6.** 새 파티션 `/dev/sdc1`을 xfs로 포맷한 뒤 `/srv`에 마운트하려 한다. 포맷 명령으로 옳은 것은?
 
 A) mount -t xfs /dev/sdc1 /srv
-B) mkfs -t xfs /dev/sdc1
+B) xfs_growfs /dev/sdc1
 C) fdisk -t xfs /dev/sdc1
-D) xfs_growfs /dev/sdc1
+D) mkfs -t xfs /dev/sdc1
 
-**정답: B**
+**정답: D**
 
 해설: 파일시스템 생성(포맷)은 `mkfs -t xfs`(또는 `mkfs.xfs`)다. `mount`는 연결, `fdisk`는 파티션 생성, `xfs_growfs`는 이미 만들어진 xfs를 확장하는 명령이다.
 
@@ -114,12 +114,12 @@ D) xfs_growfs /dev/sdc1
 
 **문제 7.** LVM에서 볼륨 그룹 `vg01`에 새 물리 볼륨 `/dev/sdd`를 추가해 용량을 늘리는 명령은?
 
-A) lvextend vg01 /dev/sdd
-B) pvcreate vg01 /dev/sdd
-C) vgextend vg01 /dev/sdd
-D) vgcreate vg01 /dev/sdd
+A) vgcreate vg01 /dev/sdd
+B) lvextend vg01 /dev/sdd
+C) pvcreate vg01 /dev/sdd
+D) vgextend vg01 /dev/sdd
 
-**정답: C**
+**정답: D**
 
 해설: 볼륨 그룹에 PV를 추가해 풀을 키우는 명령은 `vgextend`다. `lvextend`는 논리 볼륨 확장, `vgcreate`는 VG 새로 생성, `pvcreate`는 디스크를 PV로 초기화하는 명령이다(단, sdd는 미리 pvcreate 되어 있어야 함).
 
@@ -127,12 +127,12 @@ D) vgcreate vg01 /dev/sdd
 
 **문제 8.** 논리 볼륨을 `lvextend`로 늘린 뒤 ext4 파일시스템의 실제 용량까지 확장하는 명령은?
 
-A) xfs_growfs
-B) resize2fs
+A) vgextend
+B) xfs_growfs
 C) mkfs.ext4
-D) vgextend
+D) resize2fs
 
-**정답: B**
+**정답: D**
 
 해설: ext2/3/4 파일시스템 확장은 `resize2fs`다. `xfs_growfs`는 xfs 전용, `mkfs.ext4`는 포맷(데이터 삭제), `vgextend`는 VG 확장 명령이다. LV만 늘리면 파일시스템은 그대로이므로 resize 단계가 반드시 필요하다.
 
@@ -140,12 +140,12 @@ D) vgextend
 
 **문제 9.** `umask` 값이 077일 때 새로 생성되는 디렉터리의 권한은?
 
-A) 755
-B) 700
-C) 644
-D) 600
+A) 700
+B) 644
+C) 600
+D) 755
 
-**정답: B**
+**정답: A**
 
 해설: 디렉터리 기본 권한 777에서 umask 077을 빼면 700(rwx------)이 된다. 755는 umask 022, 644는 umask 022일 때의 파일 권한, 600은 umask 077일 때의 파일 권한이다.
 
@@ -179,12 +179,12 @@ D) 0 4 * * 1 /backup.sh
 
 **문제 12.** httpd 서비스를 지금 즉시 시작하면서 동시에 부팅 시 자동 시작되도록 한 번에 등록하는 명령은?
 
-A) systemctl start httpd
-B) systemctl enable httpd
-C) systemctl enable --now httpd
+A) systemctl enable --now httpd
+B) systemctl start httpd
+C) systemctl enable httpd
 D) systemctl restart --now httpd
 
-**정답: C**
+**정답: A**
 
 해설: `enable --now`는 부팅 자동 시작 등록(enable)과 즉시 시작(start)을 한 번에 수행한다. `start`만은 지금만 시작, `enable`만은 부팅 시 시작 등록만 하며 지금은 시작하지 않는다.
 

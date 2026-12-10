@@ -366,48 +366,48 @@ Envelope encryption is a two-tier structure that encrypts *data with a local dat
 
 **Question 1.** An application needs to encrypt multi-GB files with KMS. What is the most appropriate approach?
 
-A) Send the entire file to the `kms:Encrypt` API to be encrypted  
-B) Get a data key with `GenerateDataKey`, encrypt the file locally, discard the plaintext data key, and store the encrypted data key together with the file  
-C) Split the file into 4 KB pieces and call `kms:Encrypt` on each  
-D) Download the KMS key plaintext and use it locally  
+A) Download the KMS key plaintext and use it locally  
+B) Send the entire file to the `kms:Encrypt` API to be encrypted  
+C) Get a data key with `GenerateDataKey`, encrypt the file locally, discard the plaintext data key, and store the encrypted data key together with the file  
+D) Split the file into 4 KB pieces and call `kms:Encrypt` on each  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The KMS `Encrypt` API handles at most 4 KB, so envelope encryption is used for large data. You quickly perform symmetric encryption locally with the plaintext data key obtained from `GenerateDataKey`, discard the plaintext key, and store only the data key encrypted by KMS together with the data. Splitting the file into 4 KB pieces and calling for each is impractical, and the KMS key plaintext cannot be downloaded outside the HSM.
 
 ---
 
 **Question 2.** Which statement about the encryption context is most accurate?
 
-A) Context values are encrypted and therefore safe, so a password may be included  
-B) The same context must be presented at decryption time, and because the context is not encrypted and is recorded in plaintext in CloudTrail, secrets must not be included  
+A) The same context must be presented at decryption time, and because the context is not encrypted and is recorded in plaintext in CloudTrail, secrets must not be included  
+B) Context values are encrypted and therefore safe, so a password may be included  
 C) The context is optional and does not affect decryption  
 D) The context replaces the data key  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The encryption context serves as AAD and its integrity is guaranteed, so decryption fails unless it is exactly identical to the one used at encryption time. However, the value itself is not encrypted and remains in plaintext in CloudTrail, so passwords and PII must not be included; include only contextual identifiers such as a tenant ID. The context does not replace the data key; it is used for permission conditions and integrity binding.
 
 ---
 
 **Question 3.** As objects surged in an S3 bucket that uses SSE-KMS, KMS `ThrottlingException` errors and KMS request costs increased significantly. What is the most effective mitigation?
 
-A) Switch the bucket to SSE-S3 to turn off encryption  
-B) Enable the S3 Bucket Key to derive data keys at the bucket level, greatly reducing per-object KMS calls  
-C) Create a different KMS key for each object  
+A) Enable the S3 Bucket Key to derive data keys at the bucket level, greatly reducing per-object KMS calls  
+B) Create a different KMS key for each object  
+C) Switch the bucket to SSE-S3 to turn off encryption  
 D) Disable the KMS key  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: An S3 Bucket Key lets S3 locally derive data keys for many objects from a bucket-level short-lived key, reducing KMS API calls by up to 99% and easing throttling and cost. Switching to SSE-S3 gives up KMS-based control and auditing, a different key per object actually increases calls, and disabling the key makes the data unreadable.
 
 ---
 
 **Question 4.** The component that generates keys and the component that performs the actual encryption are separate, and you do not want the plaintext data key to be exposed at key generation time. Which API is appropriate?
 
-A) `GenerateDataKey` (returns the plaintext as well)  
-B) `GenerateDataKeyWithoutPlaintext` - receive and store only the ciphertext key, and obtain the plaintext with `Decrypt` at actual encryption time  
-C) `Encrypt`  
+A) `Encrypt`  
+B) `GenerateDataKey` (returns the plaintext as well)  
+C) `GenerateDataKeyWithoutPlaintext` - receive and store only the ciphertext key, and obtain the plaintext with `Decrypt` at actual encryption time  
 D) `GenerateRandom`  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: `GenerateDataKeyWithoutPlaintext` returns only the ciphertext data key, so the plaintext is not exposed at key generation time. It suits a deferred pattern in which the entity that actually performs encryption later obtains the plaintext key with `Decrypt` and uses it. `GenerateDataKey` returns the plaintext immediately, `Encrypt` is for directly encrypting small data, and `GenerateRandom` simply generates random numbers, which differs from the envelope pattern.
 
 ---

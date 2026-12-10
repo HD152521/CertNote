@@ -186,33 +186,33 @@ Even after deciding to use machine learning, there is one more choice left. The 
 **Question 1.** For which of the following problems is traditional programming more appropriate than machine learning?
 
 A) Recognizing cats in millions of photos  
-B) Detecting ever-changing spam email  
-C) Calculating tax by multiplying an input amount by a fixed 10% rate  
-D) Recommending products based on a customer's purchase history  
+B) Recommending products based on a customer's purchase history  
+C) Detecting ever-changing spam email  
+D) Calculating tax by multiplying an input amount by a fixed 10% rate  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Multiplying by a fixed tax rate is a clear, simple calculation, so traditional programming is more accurate and cheaper. Image recognition, detecting evolving spam, and recommendations involve rules that are complex or hard to define, making machine learning appropriate.
 
 ---
 
 **Question 2.** Which statement most accurately describes the input/output relationship of traditional programming and machine learning?
 
-A) Both take data and rules as input and output results  
-B) The traditional approach produces results from data + rules, while machine learning produces rules from data + results  
-C) Machine learning takes rules as input and generates data  
-D) The traditional approach produces results without any data  
+A) Machine learning takes rules as input and generates data  
+B) Both take data and rules as input and output results  
+C) The traditional approach produces results without any data  
+D) The traditional approach produces results from data + rules, while machine learning produces rules from data + results  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Traditional programming produces results from human-made rules and data, while machine learning learns rules (a model) from data and answer (result) examples. The key point is that the input/output relationship is reversed between the two.
 
 ---
 
 **Question 3.** In a certain business task, there are only a handful of historical records available for training, and the results must be legally 100% accurate and fully explainable. Which judgment is most appropriate for this situation?
 
-A) Adopt machine learning immediately, since it is always more accurate even with little data  
+A) There is no problem since machine learning always guarantees explainability  
 B) Machine learning may be unsuitable due to the lack of data and the requirement for complete accuracy and explainability  
 C) Using reinforcement learning solves it perfectly even without data  
-D) There is no problem since machine learning always guarantees explainability  
+D) Adopt machine learning immediately, since it is always more accurate even with little data  
 
 **Answer: B**  
 Explanation: A situation with very little training data, no tolerance for error, and a requirement to fully explain every decision can be unsuitable for machine learning, which is probabilistic and sometimes a black box. Claims that machine learning is always more accurate or always explainable are incorrect.

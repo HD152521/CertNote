@@ -272,12 +272,12 @@ Tomorrow we sort out the security and billing domains.
 
 **Question 1.** Which cloud computing model is most appropriate when the user wants to be directly responsible for OS patching and middleware installation?
 
-A) SaaS  
-B) IaaS  
-C) PaaS  
-D) FaaS  
+A) PaaS  
+B) SaaS  
+C) FaaS  
+D) IaaS  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: IaaS provides only the basic infrastructure such as virtual servers, and the user manages the OS and middleware, giving the greatest control. SaaS provides only finished software to use, and with PaaS you manage only the code while the provider is responsible for the OS, so there's no need to patch it yourself. FaaS is function-level serverless with infrastructure management abstracted away even further.
 
 ---
@@ -296,10 +296,10 @@ Explanation: An Availability Zone is a cluster of physically separated data cent
 
 **Question 3.** Multiple EC2 instances need to mount storage simultaneously and share files. Which storage service is most appropriate?
 
-A) Amazon EBS  
-B) Amazon S3 Glacier  
+A) Amazon S3 Glacier  
+B) Instance store  
 C) Amazon EFS  
-D) Instance store  
+D) Amazon EBS  
 
 **Answer: C**  
 Explanation: EFS is shared file storage that multiple EC2 instances can mount simultaneously. EBS is block storage typically attached to a single instance. S3 Glacier is for long-term archiving, not immediate shared mounting. An instance store is temporary storage whose data disappears when the instance stops.
@@ -320,12 +320,12 @@ Explanation: The variable expense model means paying only for the resources you 
 
 **Question 5.** Which service is most appropriate as unlimited-scaling object storage for storing static website files and large backups?
 
-A) Amazon RDS  
-B) Amazon EBS  
-C) Amazon S3  
+A) Amazon EBS  
+B) Amazon S3  
+C) Amazon RDS  
 D) Amazon Redshift  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: S3 is object storage suited to storing static files and backups, and it scales virtually without limit. RDS is a relational database, EBS is block storage for EC2, and Redshift is a data warehouse for analytics — none of which are meant for object storage.
 
 ---

@@ -1,6 +1,6 @@
 # Day 4 - Media: Global Streaming, CDN, and Real-Time — The Evolution of Streaming Protocols, the Physics of CDN Caching, and the Cryptography of DRM
 
-> Scope note (SAP-C03): several third-party comparisons list media services (MediaConvert and similar) as dropped from C03, but AWS's own official change list does not say this explicitly, so **whether it's still testable is unconfirmed**. CDN (CloudFront) and DRM design principles overlap with other domains (networking, security), so this day is kept as is rather than removed.
+> Scope note (SAP-C03): the official SAP-C02/SAP-C03 comparison (https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html) removes the Media Services category (Elastic Transcoder, Kinesis Video Streams) from the in-scope list and adds MediaConvert, MediaLive, and IVS to the out-of-scope list. The media-service content in this day is therefore close to out of scope for SAP-C03. CDN (CloudFront) and DRM design principles also overlap with networking and security, so the day is kept rather than removed.
 
 When Netflix announced in 2007 that it was shifting from DVD-by-mail to streaming, watching movies over the internet was buffering hell. What changed the game was **HLS (HTTP Live Streaming)**, standardized by Apple in 2009 — a method that cuts video into small pieces (segments), delivers them over plain HTTP, and changes quality in real time according to network conditions (adaptive bitrate). With this, streaming could drop special protocols and dedicated servers and **ride on top of giant CDN infrastructure**. Netflix closing its own data centers and moving completely to AWS in 2016 proved that media operates at global scale on the cloud and CDNs.
 
@@ -93,15 +93,15 @@ Explanation: **MediaConvert** is a file-based (VOD) batch transcoding service th
 
 A) MediaConvert
 
-B) MediaConnect (SRT/Zixi/RIST)
+B) MediaLive
 
-C) MediaLive
+C) MediaConnect (SRT/Zixi/RIST)
 
 D) MediaPackage
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **MediaConnect** is a service dedicated to secure transport of live video, transmitting reliably over the public internet while recovering packet loss with protocols such as **SRT, Zixi, and RIST**. Input redundancy also prepares for transport-path failure. A is VOD transcoding, C is live encoding, and D is packaging; none has transport as its main role. Trap: "secure live transport over a public network (SRT)" is MediaConnect.
+Explanation: **MediaConnect** is a service dedicated to secure transport of live video, transmitting reliably over the public internet while recovering packet loss with protocols such as **SRT, Zixi, and RIST**. Input redundancy also prepares for transport-path failure. A is VOD transcoding, B is live encoding, and D is packaging; none has transport as its main role. Trap: "secure live transport over a public network (SRT)" is MediaConnect.
 
 ---
 
@@ -125,15 +125,15 @@ Explanation: **MediaLive** provides **pipeline redundancy**, running two indepen
 
 A) CloudFront Price Class 100
 
-B) CloudFront Origin Shield (request collapsing)
+B) A larger origin instance
 
-C) A larger origin instance
+C) CloudFront Origin Shield (request collapsing)
 
 D) Add Signed URLs
 
-**Answer: B**
+**Answer: C**
 
-Explanation: If many edges hit the origin individually, requests for the same segment reach the origin hundreds of times. **Origin Shield** is an intermediate cache layer between the edges and the origin that funnels all edges' misses to one place and, through **request collapsing**, sends only a single request to the origin — protecting the origin from the thundering herd. A merely excludes regions (cost) and doesn't reduce origin load. C is inefficient and not a fundamental fix. D is access authorization, not load reduction. Trap: "further reduce origin load, protection from concurrent surges" is Origin Shield.
+Explanation: If many edges hit the origin individually, requests for the same segment reach the origin hundreds of times. **Origin Shield** is an intermediate cache layer between the edges and the origin that funnels all edges' misses to one place and, through **request collapsing**, sends only a single request to the origin — protecting the origin from the thundering herd. A merely excludes regions (cost) and doesn't reduce origin load. B is inefficient and not a fundamental fix. D is access authorization, not load reduction. Trap: "further reduce origin load, protection from concurrent surges" is Origin Shield.
 
 ---
 

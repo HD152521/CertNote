@@ -1,8 +1,8 @@
 # Day 5 - Week 2 Integration: When Organizations, SCPs, CT, and IDC Meet in a Single Scenario
 
-In SAP-C02 terms, the core four of Domain 1 (Design for Organizational Complexity, 26%) are **Organizations, SCPs, Control Tower, and IAM Identity Center**. If you studied these four separately over the week, today we seriously work through Pro questions where **they operate simultaneously in one scenario.**
+In SAP-C03 terms, the core four of Domain 2 (Security, Compliance, and Governance, 25%) are **Organizations, SCPs, Control Tower, and IAM Identity Center**. If you studied these four separately over the week, today we seriously work through Pro questions where **they operate simultaneously in one scenario.**
 
-Domain 1 is hard not because of single-service knowledge but because **the layers are stacked on top of each other in the questions.** Even a single "the Region restriction isn't working" problem can entangle an SCP NotAction exception, OU inheritance, an IDC Permission Set's inline policy, and an RCP's blocking of external principals all at once. So today, rather than re-explaining each service, we look at what blast radius one service's decision causes in the others.
+Domain 2 is hard not because of single-service knowledge but because **the layers are stacked on top of each other in the questions.** Even a single "the Region restriction isn't working" problem can entangle an SCP NotAction exception, OU inheritance, an IDC Permission Set's inline policy, and an RCP's blocking of external principals all at once. So today, rather than re-explaining each service, we look at what blast radius one service's decision causes in the others.
 
 The structure of today's article is the same as Week 1 Day 5.
 
@@ -12,11 +12,11 @@ The structure of today's article is the same as Week 1 Day 5.
 4. **Comparison with other clouds**: contrast with Azure Management Groups and GCP Organization.
 5. **12 scenario questions**: Pro difficulty, 30 minutes to solve.
 
-Domain 1 is an area that SAA barely touched, so it has the highest study ROI. The intent of the 16-week curriculum is to concentrate on this area through Week 4 and move on to new solutions and migration from Week 5.
+Domain 2 is an area that SAA barely touched, so it has the highest study ROI. The intent of the 16-week curriculum is to concentrate on this area through Week 4 and move on to new solutions and migration from Week 5.
 
 ## The History and Theory of Multi-Account Governance
 
-AWS Organizations became GA in **February 2017**. Before that there was only **Consolidated Billing (2010)**, which bundled only billing, and permission governance was left to each account. SCPs appeared together with Organizations and elevated multi-account from a "cost bundle" to a "governance unit." **Control Tower** (Landing Zone automation) in 2019 and **AWS SSO** (now IAM Identity Center) in 2018 came out in turn, completing today's stack. In other words, the four of Domain 1 are layers that accumulated gradually over 7 to 8 years, and the Pro exam looks at the picture of these layers "working together."
+AWS Organizations became GA in **February 2017**. Before that there was only **Consolidated Billing (2010)**, which bundled only billing, and permission governance was left to each account. SCPs appeared together with Organizations and elevated multi-account from a "cost bundle" to a "governance unit." **Control Tower** (Landing Zone automation) in 2019 and **AWS SSO** (now IAM Identity Center) in 2018 came out in turn, completing today's stack. In other words, the four of Domain 2 are layers that accumulated gradually over 7 to 8 years, and the Pro exam looks at the picture of these layers "working together."
 
 Why should you not run a company in a single giant AWS account? The core is the **blast radius** and the **isolation boundary**.
 
@@ -89,7 +89,7 @@ The SCIM in item 25 is the **RFC 7644 (System for Cross-domain Identity Manageme
 
 ## The Multi-Account 4-Layer Thinking Method
 
-When solving Domain 1 scenarios, checking the 4 layers in order reveals missing elements.
+When solving Domain 2 scenarios, checking the 4 layers in order reveals missing elements.
 
 ```
 ┌──────────────────────────────────────────────────┐
@@ -122,6 +122,8 @@ When solving Domain 1 scenarios, checking the 4 layers in order reveals missing 
 
 > 🔍 **Going deeper**: The 4 layers are not just a memorization frame but match **the actual order of permission evaluation**. When a request comes in, AWS combines (1) the intersection of the SCPs of all parent OUs from top to bottom, (2) the RCP (resource side), (3) the Permission Boundary, and (4) the Identity Policy + Resource Policy + Session Policy. If any one of these is an explicit Deny, it is denied immediately, and if there is no Allow anywhere, it is denied too (default-deny). Layers 1-2 determine the "OU-level ceiling," and the IDC Permission Set in Layer 4 determines "what employees are actually given within that ceiling." So the debugging order is: if "the SCP doesn't block it but the employee can't access," suspect the Permission Set (IDC), and if "the Permission Set was granted but it still doesn't work," suspect the parent SCPs.
 
+![When access fails, suspect the opposite side: a granted Permission Set that still fails points to a parent SCP, and no blocking SCP points to the Permission Set.](/diagrams/en/sap-c02-w2-d5-debug-direction.svg)
+
 ## Comparison Table: Frequently Confused Pairs
 
 | A | B | Difference |
@@ -141,9 +143,9 @@ When solving Domain 1 scenarios, checking the 4 layers in order reveals missing 
 
 Regarding the last row - Organizations' SCP/policy metadata is managed in a **global control plane** and propagated to member accounts. This is an **eventually consistent** system that chose availability (A) under the **CAP theorem**. When you change an SCP, it is applied to all accounts within a few seconds to a few minutes, not immediately. In PACELC terms, it is close to a PA/EL system that "prioritizes availability (A) over latency (L) even when there is no partition (P)." So when the exam describes "right after an SCP change, it is not immediately reflected in some accounts," you should understand it as propagation delay, not a bug.
 
-## Anti-Patterns: Designs That Lead to Wrong Answers in Domain 1
+## Anti-Patterns: Designs That Lead to Wrong Answers in Domain 2
 
-> ⚠️ **Trap**: Domain 1 options always mix in choices that are "plausible but anti-patterns." Memorizing the 5 representative anti-patterns speeds up elimination.
+> ⚠️ **Trap**: Domain 2 options always mix in choices that are "plausible but anti-patterns." Memorizing the 5 representative anti-patterns speeds up elimination.
 >
 > 1. **Mapping OUs directly to the org chart (departments)** - an OU is a "unit of common SCPs," not a human organization. If you split OUs into finance and HR teams, SCPs get pointlessly fragmented.
 > 2. **Running workloads/IAM Users in the Management account** - if breached, an account with no SCP protection at all is compromised.
@@ -159,17 +161,17 @@ Regarding the last row - Organizations' SCP/policy metadata is managed in a **gl
 
 **Question 1.** 5 OUs, 100 accounts. Some OUs must prohibit use of unauthorized Regions. Best?
 
-A) Use Lambda automation to batch-deploy a Region-restricting IAM policy to all Roles in the 100 accounts and periodically reapply it to new Roles
+A) Deploy a Config Rule (`region-restriction`) to the entire OU to detect resources in unauthorized Regions and notify the security team via SNS
 
-B) An Org SCP with an `aws:RequestedRegion` Deny + a NotAction exception for global services
+B) Put a 0.0.0.0/0 Deny on the NACL outbound of subnets in unauthorized Regions to block communication of resources in those Regions
 
-C) Put a 0.0.0.0/0 Deny on the NACL outbound of subnets in unauthorized Regions to block communication of resources in those Regions
+C) Use Lambda automation to batch-deploy a Region-restricting IAM policy to all Roles in the 100 accounts and periodically reapply it to new Roles
 
-D) Deploy a Config Rule (`region-restriction`) to the entire OU to detect resources in unauthorized Regions and notify the security team via SNS
+D) An Org SCP with an `aws:RequestedRegion` Deny + a NotAction exception for global services
 
-**Answer: B**
+**Answer: D**
 
-Explanation: An SCP enforces beforehand. Config only detects. Batch deployment with Lambda carries a large operational burden. A NotAction exception for global services (IAM/Org/Route53/CloudFront/GA/WAF) is required. Trade-off: the NotAction must be updated when new global services launch. From the 4-layer view this is a Layer 2 (SCP) problem, and A is a wrong answer that wrongly pulls in Layer 4 (Identity) - IAM policies cannot cover root and Roles to be created in the future without gaps.
+Explanation: An SCP enforces beforehand. Config only detects. Batch deployment with Lambda carries a large operational burden. A NotAction exception for global services (IAM/Org/Route53/CloudFront/GA/WAF) is required. Trade-off: the NotAction must be updated when new global services launch. From the 4-layer view this is a Layer 2 (SCP) problem, and C is a wrong answer that wrongly pulls in Layer 4 (Identity) - IAM policies cannot cover root and Roles to be created in the future without gaps.
 
 ---
 
@@ -207,17 +209,17 @@ Explanation: IDC is the standard. SCIM (user sync, RFC 7644) + SAML (authenticat
 
 **Question 4.** When a new account is created, a standard baseline (CloudTrail, IAM Roles, tags) must be applied automatically. Terraform is used. Best?
 
-A) Use Account Factory directly from the console to create new accounts and apply the baseline manually afterward
+A) Use StackSets alone to automatically deploy CloudTrail, IAM Role, and tag resources to new accounts
 
 B) AFT (Account Factory for Terraform)
 
-C) Use CfCT (Customizations for Control Tower) to automatically deploy CloudFormation templates to new accounts
+C) Use Account Factory directly from the console to create new accounts and apply the baseline manually afterward
 
-D) Use StackSets alone to automatically deploy CloudTrail, IAM Role, and tag resources to new accounts
+D) Use CfCT (Customizations for Control Tower) to automatically deploy CloudFormation templates to new accounts
 
 **Answer: B**
 
-Explanation: Terraform-based GitOps = AFT. PR merge → automatic account creation + baseline. C (CfCT) is a CloudFormation extension, so it does not fit if the IaC tool is Terraform. D (StackSets) deploys resources but lacks the account vending (creation) pipeline. AFT is internally composed of Account Factory + Step Functions + 4 Terraform pipelines (global/account customizations, etc.).
+Explanation: Terraform-based GitOps = AFT. PR merge → automatic account creation + baseline. D (CfCT) is a CloudFormation extension, so it does not fit if the IaC tool is Terraform. A (StackSets) deploys resources but lacks the account vending (creation) pipeline. AFT is internally composed of Account Factory + Step Functions + 4 Terraform pipelines (global/account customizations, etc.).
 
 ---
 
@@ -239,15 +241,15 @@ Explanation: Blocking before deployment = Proactive (CFN Hook) is cleanest in th
 
 **Question 6.** How do you collect the CloudTrail logs of 100 accounts in one place immutably?
 
-A) Each account stores logs in its own S3 bucket and removes delete permissions via IAM policy to enforce immutability
+A) Log Archive account + S3 Object Lock (WORM) + Organization Trail
 
-B) Log Archive account + S3 Object Lock (WORM) + Organization Trail
+B) Each account stores logs in its own S3 bucket and removes delete permissions via IAM policy to enforce immutability
 
 C) Consolidate all accounts' CloudTrail into a central CloudWatch Logs group and set retention to permanent
 
 D) Collect each account's logs in S3 and continuously audit for changes by querying directly with Athena
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The Log Archive pattern + Object Lock is the standard. Object Lock (Compliance mode) prevents even the root account from deleting during the defined retention period - WORM (Write Once Read Many). This is the immutable retention required by regulations such as SEC Rule 17a-4, FINRA, 21 CFR Part 11, and SOX. The Organization Trail automatically collects logs even when new accounts are added, preventing gaps. From the SoD perspective, the key is separating Log Archive (storage) from Audit (analysis).
 
@@ -255,81 +257,81 @@ Explanation: The Log Archive pattern + Object Lock is the standard. Object Lock 
 
 **Question 7.** An OU where a developer group can experiment freely. Risk of cost explosion. Best?
 
-A) Include it inside the Workloads OU
+A) Sandbox OU + SCP (Deny high-cost instances such as p4/p5/x2) + AWS Budgets Alert + automatic cleanup Lambda
 
-B) Sandbox OU + SCP (Deny high-cost instances such as p4/p5/x2) + AWS Budgets Alert + automatic cleanup Lambda
+B) An IAM User in the Management account
 
-C) An IAM User in the Management account
+C) Direct Connect + a separate VPC
 
-D) Direct Connect + a separate VPC
+D) Include it inside the Workloads OU
 
-**Answer: B**
+**Answer: A**
 
-Explanation: The Sandbox OU pattern + cost guardrails + automatic cleanup. Automatically deleting resources unused for a month is standard. A has insufficient isolation for experimentation, and C is anti-pattern 2 (workloads in the Management account). Budgets is an after-the-fact alert, so it must be paired with an SCP (blocking beforehand) to actually stop the explosion.
+Explanation: The Sandbox OU pattern + cost guardrails + automatic cleanup. Automatically deleting resources unused for a month is standard. D has insufficient isolation for experimentation, and B is anti-pattern 2 (workloads in the Management account). Budgets is an after-the-fact alert, so it must be paired with an SCP (blocking beforehand) to actually stop the explosion.
 
 ---
 
 **Question 8.** The CFO wants to bill costs separately by department. Best?
 
-A) Consolidated Billing + per-department OUs + Cost Allocation Tags + the Cost Explorer per-department view
+A) A separate Org per department
 
-B) A separate Org per department
+B) Consolidated Billing + per-department OUs + Cost Allocation Tags + the Cost Explorer per-department view
 
 C) Abolish Linked Accounts
 
 D) Trusted Advisor
 
-**Answer: A**
+**Answer: B**
 
-Explanation: The standard is Org + tag-based cost classification. Activate Cost Allocation Tags and attach `CostCenter` and `Department` tags to all resources. Enforcing the tag standard with Tag Policy prevents omissions. B (separate Orgs) loses the RI/Savings Plans sharing benefit and fragments governance - the core advantage of Consolidated Billing is sharing SP/RI across the whole organization to raise utilization.
+Explanation: The standard is Org + tag-based cost classification. Activate Cost Allocation Tags and attach `CostCenter` and `Department` tags to all resources. Enforcing the tag standard with Tag Policy prevents omissions. A (separate Orgs) loses the RI/Savings Plans sharing benefit and fragments governance - the core advantage of Consolidated Billing is sharing SP/RI across the whole organization to raise utilization.
 
 ---
 
 **Question 9.** Guarantee that no one can disable CloudTrail. Best?
 
-A) Remove the `cloudtrail:StopLogging` permission from IAM policies in all accounts and enforce the same policy on new Roles
+A) An SCP with explicit Deny on `cloudtrail:StopLogging`, `DeleteTrail`, and `UpdateTrail`
 
-B) An SCP with explicit Deny on `cloudtrail:StopLogging`, `DeleteTrail`, and `UpdateTrail`
+B) Place a NACL in front of the S3 bucket where the Trail records to block CloudTrail control API traffic
 
-C) Place a NACL in front of the S3 bucket where the Trail records to block CloudTrail control API traffic
+C) Remove the `cloudtrail:StopLogging` permission from IAM policies in all accounts and enforce the same policy on new Roles
 
 D) Inspect CloudTrail console and API requests with AWS WAF and block disabling attempts with rules
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An SCP Deny cannot be broken through by any IAM Allow (explicit deny > any allow). After the Equifax (2017) incident, PCI-DSS v4.0 (2022) and NIST CSF explicitly require log immutability. It is a standard baseline SCP. A cannot cover root and Roles that will exist in the future without gaps, leaving holes.
+Explanation: An SCP Deny cannot be broken through by any IAM Allow (explicit deny > any allow). After the Equifax (2017) incident, PCI-DSS v4.0 (2022) and NIST CSF explicitly require log immutability. It is a standard baseline SCP. C cannot cover root and Roles that will exist in the future without gaps, leaving holes.
 
 ---
 
 **Question 10.** Right after joining an Org, a company wants to quickly set up a Landing Zone and automate the Audit and Log standard. Best?
 
-A) Combine CloudFormation, SCPs, and Config directly to self-build the Landing Zone and Audit/Log accounts over several months
+A) Create account and baseline products as a portfolio in Service Catalog for self-service provisioning
 
-B) Control Tower
+B) Manually apply a standard account configuration based on the results of Trusted Advisor's security and fault tolerance checks
 
-C) Create account and baseline products as a portfolio in Service Catalog for self-service provisioning
+C) Control Tower
 
-D) Manually apply a standard account configuration based on the results of Trusted Advisor's security and fault tolerance checks
+D) Combine CloudFormation, SCPs, and Config directly to self-build the Landing Zone and Audit/Log accounts over several months
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Control Tower builds the Landing Zone automatically in 1 hour. Log Archive and Audit are automatically created, guardrails automatically attached, and SRA-based best practices. C (Service Catalog) is merely a component that Control Tower's Account Factory uses internally and does not create a Landing Zone on its own. Control Tower is the AWS standard that corresponds to Azure's CAF Landing Zone and GCP's Fabric Landing Zone.
+Explanation: Control Tower builds the Landing Zone automatically in 1 hour. Log Archive and Audit are automatically created, guardrails automatically attached, and SRA-based best practices. A (Service Catalog) is merely a component that Control Tower's Account Factory uses internally and does not create a Landing Zone on its own. Control Tower is the AWS standard that corresponds to Azure's CAF Landing Zone and GCP's Fabric Landing Zone.
 
 ---
 
 **Question 11.** A SaaS company wants to prevent principals outside the company from accessing any S3 bucket in an OU. Block in bulk with a policy from one place. Best?
 
-A) Write a Bucket Policy on each bucket one by one
+A) A GuardDuty alarm
 
-B) Lambda monitoring
+B) A Resource Control Policy (RCP) attached to the OU (`aws:PrincipalOrgID != o-xxxx` Deny)
 
-C) A Resource Control Policy (RCP) attached to the OU (`aws:PrincipalOrgID != o-xxxx` Deny)
+C) Lambda monitoring
 
-D) A GuardDuty alarm
+D) Write a Bucket Policy on each bucket one by one
 
-**Answer: C**
+**Answer: B**
 
-Explanation: RCP (November 2024) is a resource-side restriction. Defined in one place, it applies to all resources in the OU. It structurally blocks S3 public incidents like those at Verizon, Booz Allen, and Accenture in 2017. SCPs are the principal side and RCPs are the resource side - a complementary relationship. RCP prevents **confused deputy** attacks (blocking outside the Org even if someone mistakenly puts `Principal: "*"`) at the OU level. A risks omissions across the number of buckets, and B/D are only detection, not blocking.
+Explanation: RCP (November 2024) is a resource-side restriction. Defined in one place, it applies to all resources in the OU. It structurally blocks S3 public incidents like those at Verizon, Booz Allen, and Accenture in 2017. SCPs are the principal side and RCPs are the resource side - a complementary relationship. RCP prevents **confused deputy** attacks (blocking outside the Org even if someone mistakenly puts `Principal: "*"`) at the OU level. D risks omissions across the number of buckets, and C/A are only detection, not blocking.
 
 ---
 
@@ -337,23 +339,23 @@ Explanation: RCP (November 2024) is a resource-side restriction. Defined in one 
 
 A) Create a Permission Set per project, define 100 in IDC, and assign per user
 
-B) ABAC + IDC: propagate IdP attributes as IAM Role session tags and match against resource tags
+B) Isolate each project in its own account, 100 accounts, and map users only to the corresponding account
 
-C) Create an OU per project and block access to other projects' resources with SCPs on the 100 OUs
+C) ABAC + IDC: propagate IdP attributes as IAM Role session tags and match against resource tags
 
-D) Isolate each project in its own account, 100 accounts, and map users only to the corresponding account
+D) Create an OU per project and block access to other projects' resources with SCPs on the 100 OUs
 
-**Answer: B**
+**Answer: C**
 
-Explanation: The standard ABAC pattern (NIST SP 800-162). User attribute (Project) → session tag (`aws:PrincipalTag/Project`) → resource tag (`aws:ResourceTag/Project`) matching. One policy handles 100 projects. No policy changes are needed when adding a new project (just assign the tag). A (100 Permission Sets), C (100 OUs), and D (100 accounts) are all linearly growing operational burdens - the "role explosion" problem of RBAC. ABAC turns the dimension into an attribute, making this explosion constant.
+Explanation: The standard ABAC pattern (NIST SP 800-162). User attribute (Project) → session tag (`aws:PrincipalTag/Project`) → resource tag (`aws:ResourceTag/Project`) matching. One policy handles 100 projects. No policy changes are needed when adding a new project (just assign the tag). A (100 Permission Sets), D (100 OUs), and B (100 accounts) are all linearly growing operational burdens - the "role explosion" problem of RBAC. ABAC turns the dimension into an attribute, making this explosion constant.
 
 ## Wrapping Up
 
-Week 2 covered the core four of Domain 1 in depth. Organizations groups accounts, SCPs set the ceiling, Control Tower automates governance, and IDC integrates employee SSO - these four are the standard stack of a multi-account environment. What we additionally saw today is (1) the historical context that this stack is layers accumulated over 7 to 8 years, (2) the theory that the account boundary is the strongest fault containment region in the cloud, (3) why the Capital One, Equifax, and S3 public incidents lead to account separation and SCPs/RCPs, and (4) the contrast with Azure Management Groups and GCP Folders.
+Week 2 covered the core four of Domain 2 in depth. Organizations groups accounts, SCPs set the ceiling, Control Tower automates governance, and IDC integrates employee SSO - these four are the standard stack of a multi-account environment. What we additionally saw today is (1) the historical context that this stack is layers accumulated over 7 to 8 years, (2) the theory that the account boundary is the strongest fault containment region in the cloud, (3) why the Capital One, Equifax, and S3 public incidents lead to account separation and SCPs/RCPs, and (4) the contrast with Azure Management Groups and GCP Folders.
 
 Next week is **Advanced Networking** (Week 3). We revisit the networking that SAA touched lightly - VPC Peering vs. Transit Gateway, Direct Connect redundancy, Site-to-Site VPN, PrivateLink - at Pro depth. It is an area frequently tested in Domains 1 and 2, and scenarios like "how do you tie together thousands of VPCs" appear in earnest.
 
-Re-solve the 12 questions you saw today, and for the ones you got wrong, apply the **4-layer thinking method** (Org → SCP → CT → IDC) to check where you went wrong. The moment your hand automatically draws the 4 layers in the exam room is the signal of passing Domain 1. In particular, getting the distinguishing points of "SCP or IDC," "Preventive or Detective," and "SCIM or SAML" into your hands speeds up eliminating options.
+Re-solve the 12 questions you saw today, and for the ones you got wrong, apply the **4-layer thinking method** (Org → SCP → CT → IDC) to check where you went wrong. The moment your hand automatically draws the 4 layers in the exam room is the signal of passing Domain 2. In particular, getting the distinguishing points of "SCP or IDC," "Preventive or Detective," and "SCIM or SAML" into your hands speeds up eliminating options.
 
 ---
 

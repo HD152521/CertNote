@@ -110,12 +110,12 @@ A) Cost Explorer
 
 B) Output CUR to S3 and query it with Athena
 
-C) AWS Budgets
+C) Trusted Advisor
 
-D) Trusted Advisor
+D) AWS Budgets
 
 **Answer: B**
-Explanation: CUR outputs all billing line items hourly across about 200 columns to S3 (usually Parquet), and Athena enables SQL analysis with arbitrary dimensions and arbitrary aggregations. You do unit-price-level analysis with the lineItem/UsageType column. A (Cost Explorer) is daily visualization, so deep column-level analysis is impossible, and it also has per-API-call charges. C (Budgets) is a threshold monitoring tool. D (Trusted Advisor) is rule-based checking. Trap: "hourly + all line items + SQL" is always CUR.
+Explanation: CUR outputs all billing line items hourly across about 200 columns to S3 (usually Parquet), and Athena enables SQL analysis with arbitrary dimensions and arbitrary aggregations. You do unit-price-level analysis with the lineItem/UsageType column. A (Cost Explorer) is daily visualization, so deep column-level analysis is impossible, and it also has per-API-call charges. D (Budgets) is a threshold monitoring tool. C (Trusted Advisor) is rule-based checking. Trap: "hourly + all line items + SQL" is always CUR.
 
 ---
 
@@ -123,14 +123,14 @@ Explanation: CUR outputs all billing line items hourly across about 200 columns 
 
 A) Watch cost with a CloudWatch Alarm and send a notification
 
-B) Budgets (Cost Budget) + Budgets Action to automatically apply an IAM Deny policy
+B) A Cost Explorer Forecast alert
 
 C) Run a Lambda daily to check cost and block
 
-D) A Cost Explorer Forecast alert
+D) Budgets (Cost Budget) + Budgets Action to automatically apply an IAM Deny policy
 
-**Answer: B**
-Explanation: Budgets Action can automatically apply an IAM Deny Policy or SCP when a cost threshold is exceeded to immediately block creation of new resources. A (CloudWatch Alarm) only notifies and has no mechanism to automatically apply IAM/SCP. C (a Lambda schedule) is an after-the-fact batch, so it is not real-time blocking. D (Forecast) is just a prediction display, not control. Trap: "automatic blocking when cost is exceeded" is Budgets Action, and CloudWatch Alarm is wrong. (Note: because of billing data refresh latency, if "can never be exceeded" is emphasized, additionally suspect a preventive SCP.)
+**Answer: D**
+Explanation: Budgets Action can automatically apply an IAM Deny Policy or SCP when a cost threshold is exceeded to immediately block creation of new resources. A (CloudWatch Alarm) only notifies and has no mechanism to automatically apply IAM/SCP. C (a Lambda schedule) is an after-the-fact batch, so it is not real-time blocking. B (Forecast) is just a prediction display, not control. Trap: "automatic blocking when cost is exceeded" is Budgets Action, and CloudWatch Alarm is wrong. (Note: because of billing data refresh latency, if "can never be exceeded" is emphasized, additionally suspect a preventive SCP.)
 
 ---
 
@@ -151,16 +151,16 @@ Explanation: Cost Allocation Tags separate by tag only the cost from the point o
 
 **Question 4.** In a situation where it is hard to set a specific threshold in advance, you want to be automatically alerted by ML to abnormal cost spikes that differ from the usual. What is the most suitable?
 
-A) AWS Budgets
+A) Cost Anomaly Detection
 
-B) Cost Anomaly Detection
+B) AWS Budgets
 
-C) CloudWatch Alarm
+C) Trusted Advisor
 
-D) Trusted Advisor
+D) CloudWatch Alarm
 
-**Answer: B**
-Explanation: Cost Anomaly Detection learns past spending patterns with ML and automatically detects and alerts on statistically abnormal spending without needing a threshold to be set in advance (a dynamic baseline, not a static threshold). A (Budgets) requires a human to set the threshold. C (CloudWatch) is not anomaly detection based on learning cost patterns. D (Trusted Advisor) is rule-based checking. Trap: "unknown threshold + automatic learned detection" is Cost Anomaly Detection, and "known threshold + enforced blocking" is Budgets (Action). Anomaly Detection only detects and cannot block.
+**Answer: A**
+Explanation: Cost Anomaly Detection learns past spending patterns with ML and automatically detects and alerts on statistically abnormal spending without needing a threshold to be set in advance (a dynamic baseline, not a static threshold). B (Budgets) requires a human to set the threshold. D (CloudWatch) is not anomaly detection based on learning cost patterns. C (Trusted Advisor) is rule-based checking. Trap: "unknown threshold + automatic learned detection" is Cost Anomaly Detection, and "known threshold + enforced blocking" is Budgets (Action). Anomaly Detection only detects and cannot block.
 
 ---
 
@@ -183,14 +183,14 @@ Explanation: Utilization is "the share of purchased commitments actually used," 
 
 A) Set a data transfer budget with Budgets
 
-B) Query CUR with Athena and break it down by UsageType
+B) Run Trusted Advisor
 
-C) Run Trusted Advisor
+C) Query CUR with Athena and break it down by UsageType
 
 D) Narrow the Cost Explorer filter further
 
-**Answer: B**
-Explanation: Cost Explorer lumps "data transfer" together and cannot distinguish Cross-AZ, internet egress, and Cross-Region. If you query CUR's lineItem/UsageType column with Athena, you can break it down into DataTransfer-Regional-Bytes (Cross-AZ), DataTransfer-Out-Bytes (egress), and so on to pinpoint the exact cause. A is control, not analysis. C is rule-based checking. D cannot break down to the column level because of Cost Explorer's granularity limits. Trap: root cause analysis of cost is possible only at the CUR level.
+**Answer: C**
+Explanation: Cost Explorer lumps "data transfer" together and cannot distinguish Cross-AZ, internet egress, and Cross-Region. If you query CUR's lineItem/UsageType column with Athena, you can break it down into DataTransfer-Regional-Bytes (Cross-AZ), DataTransfer-Out-Bytes (egress), and so on to pinpoint the exact cause. A is control, not analysis. B is rule-based checking. D cannot break down to the column level because of Cost Explorer's granularity limits. Trap: root cause analysis of cost is possible only at the CUR level.
 
 ---
 

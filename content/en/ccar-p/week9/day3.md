@@ -56,24 +56,24 @@ The following is not official Anthropic guidance but a general framework widely 
 
 **Question 1.** Before writing a specific figure such as "guarantees 99.9% availability" into an SLA statement, what is the first thing to do?
 
-A) Write the figure the customer wants as is
-B) Check whether Anthropic's official documentation actually guarantees that figure
+A) Check whether Anthropic's official documentation actually guarantees that figure
+B) Write the figure the customer wants as is
 C) Copy a competitor's SLA
 D) Write only "we do our best" with no figure
 
-**Answer: B**
+**Answer: A**
 Explanation: If you write a figure that official documentation does not guarantee into an SLA, it becomes a promise you cannot keep. Use figures only within the range confirmed by the official service tier and rate limits documentation.
 
 ---
 
 **Question 2.** What is the most appropriate way to explain nondeterminism to non-technical stakeholders?
 
-A) "The model always gives accurate answers"
-B) "It maintains N% accuracy on this evaluation set, and the remainder goes through human review"
+A) "It maintains N% accuracy on this evaluation set, and the remainder goes through human review"
+B) Say only "it depends on the question" and move on
 C) "The accuracy is unknown"
-D) Say only "it depends on the question" and move on
+D) "The model always gives accurate answers"
 
-**Answer: B**
+**Answer: A**
 Explanation: Rather than hiding nondeterminism or glossing over it vaguely, presenting the measured accuracy range together with a procedure (human review) that covers its limits builds trust.
 
 ---

@@ -91,16 +91,16 @@ SAP exam mapping: (1) "whether card numbers or SSNs are stored in S3" → **Maci
 
 **Question 1.** You want to automatically detect and classify whether sensitive data such as credit card numbers or SSNs has ever been stored in S3 buckets, and prioritize with a per-bucket sensitivity score. What is the most suitable?
 
-A) GuardDuty S3 Protection
+A) Config Rule
 
-B) Macie
+B) Inspector v2
 
-C) Inspector v2
+C) Macie
 
-D) Config Rule
+D) GuardDuty S3 Protection
 
-**Answer: B**
-Explanation: Macie scans the content of S3 objects with ML to classify sensitive data such as PII, PCI, and credentials and assigns a per-bucket sensitivity score (0 to 100). A (GuardDuty S3 Protection) detects "anomalies in access behavior" (bulk downloads from an unusual IP, etc.), not object content, so it is not content inspection. C (Inspector) is CVE vulnerability scanning of EC2, ECR, and Lambda. D (Config Rule) is resource configuration evaluation, not object content classification. Trap: "sensitive data in S3 content" = Macie, "S3 access behavior anomaly" = GuardDuty.
+**Answer: C**
+Explanation: Macie scans the content of S3 objects with ML to classify sensitive data such as PII, PCI, and credentials and assigns a per-bucket sensitivity score (0 to 100). D (GuardDuty S3 Protection) detects "anomalies in access behavior" (bulk downloads from an unusual IP, etc.), not object content, so it is not content inspection. B (Inspector) is CVE vulnerability scanning of EC2, ECR, and Lambda. A (Config Rule) is resource configuration evaluation, not object content classification. Trap: "sensitive data in S3 content" = Macie, "S3 access behavior anomaly" = GuardDuty.
 
 ---
 
@@ -108,29 +108,29 @@ Explanation: Macie scans the content of S3 objects with ML to classify sensitive
 
 A) Inspector v2
 
-B) GuardDuty
+B) Macie
 
-C) Macie
+C) AWS WAF
 
-D) AWS WAF
+D) GuardDuty
 
-**Answer: B**
-Explanation: GuardDuty analyzes VPC Flow Logs, CloudTrail, and DNS logs and detects anomalies with AWS threat intelligence (malicious IP lists) + ML behavioral baselining. No agent installation is needed. A (Inspector) is software vulnerability (CVE) assessment, not network or behavioral anomaly detection. C (Macie) is S3 data classification. D (WAF) is L7 web request filtering, not account or network behavior analysis. Trap: "malicious IP communication, abnormal behavior, no agent" = GuardDuty.
+**Answer: D**
+Explanation: GuardDuty analyzes VPC Flow Logs, CloudTrail, and DNS logs and detects anomalies with AWS threat intelligence (malicious IP lists) + ML behavioral baselining. No agent installation is needed. A (Inspector) is software vulnerability (CVE) assessment, not network or behavioral anomaly detection. B (Macie) is S3 data classification. C (WAF) is L7 web request filtering, not account or network behavior analysis. Trap: "malicious IP communication, abnormal behavior, no agent" = GuardDuty.
 
 ---
 
 **Question 3.** You need to continuously and automatically detect known CVE vulnerabilities across hundreds of container images (ECR), EC2 instances, and Lambda functions, with automatic re-evaluation without an additional scan when a new CVE is published. What is the most suitable?
 
-A) GuardDuty
+A) Macie
 
-B) Inspector v2
+B) Systems Manager Patch Manager
 
-C) Macie
+C) Inspector v2
 
-D) Systems Manager Patch Manager
+D) GuardDuty
 
-**Answer: B**
-Explanation: Inspector v2 continuously compares the software inventory of EC2, ECR, and Lambda against the CVE database, and when a new CVE is registered in the NVD it automatically re-evaluates affected resources without an additional scan. A (GuardDuty) is behavior and threat detection, not CVE assessment. C (Macie) is S3 data. D (Patch Manager) is a tool that "applies" patches, not one that "detects and assesses" vulnerabilities. Trap: "automatic CVE detection and re-evaluation" = Inspector, "applying patches" = Patch Manager.
+**Answer: C**
+Explanation: Inspector v2 continuously compares the software inventory of EC2, ECR, and Lambda against the CVE database, and when a new CVE is registered in the NVD it automatically re-evaluates affected resources without an additional scan. D (GuardDuty) is behavior and threat detection, not CVE assessment. A (Macie) is S3 data. B (Patch Manager) is a tool that "applies" patches, not one that "detects and assesses" vulnerabilities. Trap: "automatic CVE detection and re-evaluation" = Inspector, "applying patches" = Patch Manager.
 
 ---
 
@@ -138,44 +138,44 @@ Explanation: Inspector v2 continuously compares the software inventory of EC2, E
 
 A) Inspector ECR scanning
 
-B) GuardDuty EKS Protection (Runtime Monitoring)
+B) Macie
 
-C) Macie
+C) Config
 
-D) Config
+D) GuardDuty EKS Protection (Runtime Monitoring)
 
-**Answer: B**
-Explanation: GuardDuty EKS Protection analyzes Kubernetes audit logs (Audit) and runtime (Runtime Monitoring) to detect suspicious runtime behavior of Pods. A (Inspector ECR) scans images for static CVE vulnerabilities but cannot see runtime behavior. C (Macie) is S3 data. D (Config) is configuration evaluation. Trap: "EKS image vulnerabilities (static)" = Inspector ECR, "EKS runtime behavior (dynamic)" = GuardDuty EKS Protection.
+**Answer: D**
+Explanation: GuardDuty EKS Protection analyzes Kubernetes audit logs (Audit) and runtime (Runtime Monitoring) to detect suspicious runtime behavior of Pods. A (Inspector ECR) scans images for static CVE vulnerabilities but cannot see runtime behavior. B (Macie) is S3 data. C (Config) is configuration evaluation. Trap: "EKS image vulnerabilities (static)" = Inspector ECR, "EKS runtime behavior (dynamic)" = GuardDuty EKS Protection.
 
 ---
 
 **Question 5.** When GuardDuty detects suspected EC2 credential theft, you must immediately isolate that EC2 instance with no human involvement, create a forensic snapshot, and send a notification to the security team. What configuration is this?
 
-A) GuardDuty Finding → SNS only
+A) Macie → Security Hub
 
-B) GuardDuty Finding → EventBridge Rule → Lambda (isolation SG swap + snapshot + SNS)
+B) GuardDuty Finding → SNS only
 
-C) Macie → Security Hub
+C) Inspector → Patch Manager
 
-D) Inspector → Patch Manager
+D) GuardDuty Finding → EventBridge Rule → Lambda (isolation SG swap + snapshot + SNS)
 
-**Answer: B**
-Explanation: An EventBridge Rule receives the GuardDuty Finding as a trigger and runs a Lambda that swaps the EC2 instance to an isolation security group, takes an EBS snapshot to preserve evidence, and notifies through SNS, which is the standard SOAR pattern of detect → automatic isolation and evidence preservation → notify. A (SNS only) only notifies, with no automatic isolation or evidence preservation. C and D are unrelated to the scenario (automatic response to EC2 credential theft). Trap: "automatic isolation and evidence preservation after detection" is EventBridge → Lambda automation.
+**Answer: D**
+Explanation: An EventBridge Rule receives the GuardDuty Finding as a trigger and runs a Lambda that swaps the EC2 instance to an isolation security group, takes an EBS snapshot to preserve evidence, and notifies through SNS, which is the standard SOAR pattern of detect → automatic isolation and evidence preservation → notify. B (SNS only) only notifies, with no automatic isolation or evidence preservation. A and C are unrelated to the scenario (automatic response to EC2 credential theft). Trap: "automatic isolation and evidence preservation after detection" is EventBridge → Lambda automation.
 
 ---
 
 **Question 6.** In an Organization of 50 accounts, you want to enable GuardDuty, Inspector, and Macie in all accounts in bulk, have new accounts included automatically, and manage all Findings in a single console. What is the most suitable configuration?
 
-A) Enable each service manually in every account
+A) Organization delegated administrator + Security Hub integration
 
-B) Organization delegated administrator + Security Hub integration
+B) Export each account's Findings to S3 and ETL them
 
-C) Export each account's Findings to S3 and ETL them
+C) Enable only CloudTrail
 
-D) Enable only CloudTrail
+D) Enable each service manually in every account
 
-**Answer: B**
-Explanation: Each detection service's Organization delegated administrator can enable and manage all accounts in bulk with new accounts included automatically, and Security Hub consolidates all Findings into ASFF so you see them in a single console. A is impractical for manually managing 50 accounts and does not include new accounts automatically. C has weak integration and automation and a large operational burden. D (CloudTrail) is just an API log, not detection or integration. Trap: "multi-account bulk + new accounts automatic + integrated console" is delegated administrator + Security Hub.
+**Answer: A**
+Explanation: Each detection service's Organization delegated administrator can enable and manage all accounts in bulk with new accounts included automatically, and Security Hub consolidates all Findings into ASFF so you see them in a single console. D is impractical for manually managing 50 accounts and does not include new accounts automatically. B has weak integration and automation and a large operational burden. C (CloudTrail) is just an API log, not detection or integration. Trap: "multi-account bulk + new accounts automatic + integrated console" is delegated administrator + Security Hub.
 
 ---
 
@@ -183,11 +183,11 @@ Explanation: Each detection service's Organization delegated administrator can e
 
 A) Install the ClamAV agent on each EC2 instance
 
-B) GuardDuty Malware Protection
+B) Inspector v2
 
-C) Inspector v2
+C) Macie
 
-D) Macie
+D) GuardDuty Malware Protection
 
-**Answer: B**
-Explanation: GuardDuty Malware Protection takes a snapshot of the EBS volume of the EC2 instance where a suspicious Finding occurred and scans it for malware in an AWS-managed environment, with no agent on the host and no CPU impact. A carries the burden of installing and managing an agent, which conflicts with the requirement ("without an agent"). C (Inspector) is CVE vulnerability assessment, not malware scanning. D (Macie) is S3 data classification. Trap: "malware scanning of EC2 without an agent" is GuardDuty Malware Protection.
+**Answer: D**
+Explanation: GuardDuty Malware Protection takes a snapshot of the EBS volume of the EC2 instance where a suspicious Finding occurred and scans it for malware in an AWS-managed environment, with no agent on the host and no CPU impact. A carries the burden of installing and managing an agent, which conflicts with the requirement ("without an agent"). B (Inspector) is CVE vulnerability assessment, not malware scanning. C (Macie) is S3 data classification. Trap: "malware scanning of EC2 without an agent" is GuardDuty Malware Protection.

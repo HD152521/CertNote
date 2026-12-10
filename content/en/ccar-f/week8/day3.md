@@ -55,24 +55,24 @@
 
 **Question 1.** What is the first judgment to make when designing a retry policy?
 
-A) Fix it to retry unconditionally 3 times  
-B) First sort out whether the error is a retryable error  
-C) Always keep the retry interval constant  
-D) Set no cap on retries  
+A) First sort out whether the error is a retryable error  
+B) Set no cap on retries  
+C) Fix it to retry unconditionally 3 times  
+D) Always keep the retry interval constant  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: You must not retry every error the same way. You first need to distinguish errors that would give the same result even if retried, such as permission denial or invalid input, from errors that retrying can resolve, such as a temporary network problem.
 
 ---
 
 **Question 2.** In which case is a retry design without idempotency especially dangerous?
 
-A) Work that only looks up documents  
-B) Work where duplicate execution causes real harm, such as payments or email sending  
-C) Computation work with no side effects  
-D) Work that only reads a value from the cache  
+A) Work that only reads a value from the cache  
+B) Computation work with no side effects  
+C) Work where duplicate execution causes real harm, such as payments or email sending  
+D) Work that only looks up documents  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Without idempotency, running the same operation twice gives different results. For work where duplicate execution leads to real harm (duplicate payments, duplicate sends), such as payments and email sending, idempotency must be secured before retrying.
 
 ---

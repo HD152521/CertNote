@@ -82,17 +82,17 @@ SAP exam mapping: (1) "Zero compute cost when traffic is 0" → **Lambda**, (2) 
 
 **Question 1.** A seed-stage SaaS has almost zero traffic at night but large variability during the day. It wants compute cost to be exactly proportional to usage, and to be zero when there is no traffic. Which compute is most suitable?
 
-A) EC2 t3.micro running 24/7
+A) AWS Lambda
 
-B) AWS Lambda
+B) ECS on EC2 (always-on cluster)
 
-C) ECS on EC2 (always-on cluster)
+C) EC2 t3.micro running 24/7
 
 D) EC2 Auto Scaling (min 1)
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Lambda runs only when there are requests and is billed per invocation + execution time (GB-seconds), so when traffic is 0 the cost is also 0; cost follows usage linearly. A, C, and D all have at least one instance always on, so idle cost occurs (in particular, an ASG with min 1 keeps one instance even at zero traffic). In the early startup stage this idle cost raises the burn rate. Trap: "zero cost when traffic is 0" is the direct signal for serverless (Lambda).
+Explanation: Lambda runs only when there are requests and is billed per invocation + execution time (GB-seconds), so when traffic is 0 the cost is also 0; cost follows usage linearly. C, B, and D all have at least one instance always on, so idle cost occurs (in particular, an ASG with min 1 keeps one instance even at zero traffic). In the early startup stage this idle cost raises the burn rate. Trap: "zero cost when traffic is 0" is the direct signal for serverless (Lambda).
 
 ---
 
@@ -114,17 +114,17 @@ Explanation: Aurora Serverless **v2** **scales in place without interruption in 
 
 **Question 3.** After a 100x traffic surge, 'too many connections' errors occur frequently when Lambda connects to RDS. Which is the most suitable fix?
 
-A) Increase the RDS instance size
+A) Introduce connection pooling with RDS Proxy
 
-B) Introduce connection pooling with RDS Proxy
+B) Increase the RDS instance size
 
 C) Increase Lambda memory
 
 D) Increase the Lambda timeout
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Because Lambda opens a DB connection for each concurrently running instance, during a surge thousands of connections exceed RDS's connection limit; this is the classic case of serverless being blocked at the weakest downstream link. **RDS Proxy** pools and reuses connections, greatly reducing the actual number of DB connections and solving this problem. A may partly relieve it but is not a root fix and is expensive. C and D are unrelated to the number of connections. Trap: "Lambda + RDS + connection explosion when scaling" is RDS Proxy.
+Explanation: Because Lambda opens a DB connection for each concurrently running instance, during a surge thousands of connections exceed RDS's connection limit; this is the classic case of serverless being blocked at the weakest downstream link. **RDS Proxy** pools and reuses connections, greatly reducing the actual number of DB connections and solving this problem. B may partly relieve it but is not a root fix and is expensive. C and D are unrelated to the number of connections. Trap: "Lambda + RDS + connection explosion when scaling" is RDS Proxy.
 
 ---
 
@@ -146,33 +146,33 @@ Explanation: **Compute Savings Plans** cover not only EC2 but also **Fargate and
 
 **Question 5.** You need to deploy to AWS from a GitHub Actions pipeline. The security team requires that no long-lived access keys be stored anywhere. Which is the most suitable method?
 
-A) Store IAM User access keys in GitHub Secrets
+A) Store the access keys in SSM Parameter Store
 
 B) Assume an IAM Role through OIDC federation (keyless)
 
-C) Create a shared IAM User for the team to use in common
+C) Store IAM User access keys in GitHub Secrets
 
-D) Store the access keys in SSM Parameter Store
+D) Create a shared IAM User for the team to use in common
 
 **Answer: B**
 
-Explanation: GitHub Actions can issue an **OIDC (OpenID Connect)** token, and if you assume (AssumeRoleWithWebIdentity) an IAM Role configured in the trust policy with it, you deploy with short-lived credentials **without long-lived access keys**. The token is valid only during the workflow run and expires automatically, so the risk of leakage fundamentally disappears. A, C, and D all store long-lived keys somewhere, which is an anti-pattern: if leaked, permanent privileges are exposed and the rotation burden is large. Trap: "external CI + without long-lived keys" is OIDC + IAM Role.
+Explanation: GitHub Actions can issue an **OIDC (OpenID Connect)** token, and if you assume (AssumeRoleWithWebIdentity) an IAM Role configured in the trust policy with it, you deploy with short-lived credentials **without long-lived access keys**. The token is valid only during the workflow run and expires automatically, so the risk of leakage fundamentally disappears. C, D, and A all store long-lived keys somewhere, which is an anti-pattern: if leaked, permanent privileges are exposed and the rotation burden is large. Trap: "external CI + without long-lived keys" is OIDC + IAM Role.
 
 ---
 
 **Question 6.** The whole DynamoDB table has ample capacity headroom, but throttling occurs only on a specific partition key. Which is the most accurate cause and fix?
 
-A) The whole table's capacity is insufficient - increase capacity
+A) A missing GSI - add an index
 
-B) A hot partition - redesign the partition key so it distributes evenly (write sharding)
+B) The whole table's capacity is insufficient - increase capacity
 
-C) A missing GSI - add an index
+C) A Region outage - move to another Region
 
-D) A Region outage - move to another Region
+D) A hot partition - redesign the partition key so it distributes evenly (write sharding)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: DDB distributes data by the hash of the partition key, and if traffic concentrates on a specific key, it is blocked by that **partition's throughput limit (about 3,000 RCU/1,000 WCU)** and throttled, even if the whole table has headroom. This is the hot partition problem. The fix is write sharding: adding a distribution factor to the partition key (date + random suffix, and so on) to spread traffic evenly across multiple partitions. A is wrong because total capacity is not the problem, so it has no effect. C and D are unrelated to the essence of throttling. Trap: "throttled only on some keys" is a hot partition, not a capacity shortage.
+Explanation: DDB distributes data by the hash of the partition key, and if traffic concentrates on a specific key, it is blocked by that **partition's throughput limit (about 3,000 RCU/1,000 WCU)** and throttled, even if the whole table has headroom. This is the hot partition problem. The fix is write sharding: adding a distribution factor to the partition key (date + random suffix, and so on) to spread traffic evenly across multiple partitions. B is wrong because total capacity is not the problem, so it has no effect. A and C are unrelated to the essence of throttling. Trap: "throttled only on some keys" is a hot partition, not a capacity shortage.
 
 ---
 
@@ -180,15 +180,15 @@ Explanation: DDB distributes data by the hash of the partition key, and if traff
 
 A) Remove API Gateway and expose Lambda directly
 
-B) Receive the requests into SQS and have Lambda consume at its own pace (buffer & decouple)
+B) Replace DynamoDB with RDS
 
 C) Set Lambda memory to the maximum
 
-D) Replace DynamoDB with RDS
+D) Receive the requests into SQS and have Lambda consume at its own pace (buffer & decouple)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: If you take the synchronous surge as it is, Lambda's concurrency limit and downstream resources collapse at the same time. **Buffering requests with SQS** lets the queue absorb the surge while Lambda consumes at its own processing speed (decouple), processing smoothly without loss; this is the classic buffer & decouple pattern. A removes a protective layer and becomes more vulnerable. C is unrelated to concurrency and downstream problems. D makes things worse by moving to RDS, which has connection limits. Trap: "absorb a predicted surge" is SQS buffering.
+Explanation: If you take the synchronous surge as it is, Lambda's concurrency limit and downstream resources collapse at the same time. **Buffering requests with SQS** lets the queue absorb the surge while Lambda consumes at its own processing speed (decouple), processing smoothly without loss; this is the classic buffer & decouple pattern. A removes a protective layer and becomes more vulnerable. C is unrelated to concurrency and downstream problems. B makes things worse by moving to RDS, which has connection limits. Trap: "absorb a predicted surge" is SQS buffering.
 
 ---
 

@@ -27,7 +27,7 @@ Route 53 is not a simple DNS server but a **global traffic director combining he
 
 ## Active-Active and Active-Passive—Two Modes of Multi-Region
 
-![](/diagrams/en/dop-c02-w13-active-active-vs-passive.svg)
+![Active-Passive versus Active-Active](/diagrams/en/dop-c02-w13-active-active-vs-passive.svg)
 
 Multi-region splits into two operational modes. **Active-Passive**: only one region (Primary) takes traffic; others (Secondary) wait and promote on failure (typical: Route 53 Failover Routing + health checks). **Active-Active**: both regions handle traffic simultaneously (typical: Route 53 Latency Routing + bidirectional replication). Active-Active approaches RTO=0 (both already running, just shift traffic) but must resolve **data conflicts** from bidirectional writes.
 
@@ -138,13 +138,13 @@ A) Simple Routing
 
 B) Latency-based Routing + a health check attached to each record
 
-C) Weighted Routing fixed at 50:50
+C) Geolocation Routing only
 
-D) Geolocation Routing only
+D) Weighted Routing fixed at 50:50
 
 **Answer: B**
 
-Explanation: Latency-based Routing answers with the fastest region for each user based on measured network latency, optimizing global performance. Attaching a health check to each record automatically removes a failed region from the candidate answers, giving you performance optimization and automatic failover at once. Simple (A) is a single record with no distribution or failover, fixed Weighted (C) ignores latency, and Geolocation (D) is geography-based so it cannot pick the faster region within the same continent. Note, however, that because of DNS cache TTL the failover is not instantaneous.
+Explanation: Latency-based Routing answers with the fastest region for each user based on measured network latency, optimizing global performance. Attaching a health check to each record automatically removes a failed region from the candidate answers, giving you performance optimization and automatic failover at once. Simple (A) is a single record with no distribution or failover, fixed Weighted (D) ignores latency, and Geolocation (C) is geography-based so it cannot pick the faster region within the same continent. Note, however, that because of DNS cache TTL the failover is not instantaneous.
 
 ---
 
@@ -166,17 +166,17 @@ Explanation: DynamoDB Global Tables is multi-master and resolves conflicts with 
 
 **Question 3.** What is the fundamental reason Aurora Global Database never experiences cross-region write conflicts at all?
 
-A) Because all regions replicate synchronously
+A) Because Aurora merges conflicts automatically
 
-B) Because it is a single-leader model where writes happen only in the Primary region, so conflicts never arise in the first place (secondaries are read-only)
+B) Because there is only one region
 
-C) Because Aurora merges conflicts automatically
+C) Because all regions replicate synchronously
 
-D) Because there is only one region
+D) Because it is a single-leader model where writes happen only in the Primary region, so conflicts never arise in the first place (secondaries are read-only)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Aurora Global uses a single-leader replication model: writes occur only in the Primary region, and up to ten Secondary regions are read-only. Because there is exactly one write point, cross-region write conflicts cannot occur by construction — a design that sidesteps the difficulty of reconciling relational transactions and constraints with conflict resolution. Replication is asynchronous with sub-second lag, not synchronous (A is wrong); conflicts are prevented rather than merged (C); and there are multiple regions (D is wrong). The opposite extreme is DynamoDB Global Tables' multi-master model.
+Explanation: Aurora Global uses a single-leader replication model: writes occur only in the Primary region, and up to ten Secondary regions are read-only. Because there is exactly one write point, cross-region write conflicts cannot occur by construction — a design that sidesteps the difficulty of reconciling relational transactions and constraints with conflict resolution. Replication is asynchronous with sub-second lag, not synchronous (C is wrong); conflicts are prevented rather than merged (A); and there are multiple regions (B is wrong). The opposite extreme is DynamoDB Global Tables' multi-master model.
 
 ---
 
@@ -184,15 +184,15 @@ Explanation: Aurora Global uses a single-leader replication model: writes occur 
 
 A) CRR does not support encryption
 
-B) A single-region KMS key was used for encryption, so the key does not exist in the destination region — you must use a KMS Multi-Region Key (MRK) to replicate the key to both regions
+B) Versioning is turned off
 
-C) Versioning is turned off
+C) A single-region KMS key was used for encryption, so the key does not exist in the destination region — you must use a KMS Multi-Region Key (MRK) to replicate the key to both regions
 
 D) S3 does not support encrypted data across regions
 
-**Answer: B**
+**Answer: C**
 
-Explanation: An ordinary KMS key is confined to one region and cannot be used elsewhere. Replicating an encrypted object to another region does not help if that region lacks the same key — decryption is impossible. A KMS Multi-Region Key shares the same key material and key ID (mrk-) across regions, so data encrypted in one region can be decrypted with the replica MRK in another (sharing the KEK layer of envelope encryption across regions). CRR does support encryption (A is wrong), versioning is a CRR prerequisite but not the cause of the decryption failure (C), and S3 does support encrypted data across regions (D is wrong).
+Explanation: An ordinary KMS key is confined to one region and cannot be used elsewhere. Replicating an encrypted object to another region does not help if that region lacks the same key — decryption is impossible. A KMS Multi-Region Key shares the same key material and key ID (mrk-) across regions, so data encrypted in one region can be decrypted with the replica MRK in another (sharing the KEK layer of envelope encryption across regions). CRR does support encryption (A is wrong), versioning is a CRR prerequisite but not the cause of the decryption failure (B), and S3 does support encrypted data across regions (D is wrong).
 
 ---
 
@@ -214,17 +214,17 @@ Explanation: Route 53-based failover changes the answered IP itself, so a delay 
 
 **Question 6.** Which mechanism reduces false positives (judging a healthy endpoint as failed) caused by transient network glitches in Route 53 health checks?
 
-A) Checking once from a single location
+A) Multiple checkers worldwide check simultaneously and healthy is decided by quorum consensus (roughly 18% or more reporting healthy)
 
-B) Multiple checkers worldwide check simultaneously and healthy is decided by quorum consensus (roughly 18% or more reporting healthy)
+B) Increasing the DNS TTL
 
-C) Judging solely from user traffic
+C) Checking once from a single location
 
-D) Increasing the DNS TTL
+D) Judging solely from user traffic
 
-**Answer: B**
+**Answer: A**
 
-Explanation: A Route 53 health check is not a single ping but simultaneous probes from many checker locations worldwide, and the endpoint is judged healthy only when at least a certain proportion of checkers (about 18%) report it healthy. This global quorum consensus prevents false positives caused by one checker's transient network problem. In addition, Calculated checks (AND/OR combinations of several checks) and CloudWatch Alarm-based checks express composite conditions. A single probe (A), judging from user traffic (C), and TTL tuning (D) are not health-check false-positive prevention mechanisms.
+Explanation: A Route 53 health check is not a single ping but simultaneous probes from many checker locations worldwide, and the endpoint is judged healthy only when at least a certain proportion of checkers (about 18%) report it healthy. This global quorum consensus prevents false positives caused by one checker's transient network problem. In addition, Calculated checks (AND/OR combinations of several checks) and CloudWatch Alarm-based checks express composite conditions. A single probe (C), judging from user traffic (D), and TTL tuning (B) are not health-check false-positive prevention mechanisms.
 
 ---
 

@@ -293,16 +293,16 @@ SAP exam mapping: (1) "unknown pattern + automatic optimization + large objects"
 
 **Question 1.** You store large media objects whose access patterns are completely unpredictable and want cost optimized automatically. What is the best storage class?
 
-A) Standard-IA
+A) One Zone-IA
 
-B) S3 Intelligent-Tiering
+B) Standard-IA
 
-C) Glacier Deep Archive
+C) S3 Intelligent-Tiering
 
-D) One Zone-IA
+D) Glacier Deep Archive
 
-**Answer: B**
-Explanation: Intelligent-Tiering monitors each object's access pattern and moves it automatically to the appropriate tier (Frequent → Infrequent → Archive) with no retrieval cost (only a monitoring fee). It fits "unknown pattern + large objects" exactly. A suits cases where the pattern is clearly "a few times a month," and a wrong fit incurs retrieval costs. C is for long-term retention that is rarely pulled and is unsuitable for instant access. D is single-AZ so availability is low. Trap: "unknown pattern + automatic" is Intelligent-Tiering, but with a huge number of small (under 128KB) objects, the monitoring fee can be a loss.
+**Answer: C**
+Explanation: Intelligent-Tiering monitors each object's access pattern and moves it automatically to the appropriate tier (Frequent → Infrequent → Archive) with no retrieval cost (only a monitoring fee). It fits "unknown pattern + large objects" exactly. B suits cases where the pattern is clearly "a few times a month," and a wrong fit incurs retrieval costs. D is for long-term retention that is rarely pulled and is unsuitable for instant access. A is single-AZ so availability is low. Trap: "unknown pattern + automatic" is Intelligent-Tiering, but with a huge number of small (under 128KB) objects, the monitoring fee can be a loss.
 
 ---
 
@@ -310,14 +310,14 @@ Explanation: Intelligent-Tiering monitors each object's access pattern and moves
 
 A) Add a NAT Gateway in each AZ
 
-B) Add an S3 Gateway Endpoint to the VPC so S3 traffic bypasses NAT
+B) Add an S3 Interface Endpoint
 
-C) Connect directly through the Internet Gateway
+C) Add an S3 Gateway Endpoint to the VPC so S3 traffic bypasses NAT
 
-D) Add an S3 Interface Endpoint
+D) Connect directly through the Internet Gateway
 
-**Answer: B**
-Explanation: An S3 Gateway Endpoint adds a prefix list to the route table to route S3 traffic directly over the AWS backbone instead of NAT/IGW, and it is completely free. The NAT throughput charge disappears. A increases cost further. C breaks the private subnet security model and doesn't solve the cost problem. D is possible, but for S3 and DynamoDB the free Gateway Endpoint is more suitable (Interface has hourly + data charges). Trap: S3/DynamoDB use the free Gateway Endpoint, and other services use Interface Endpoints.
+**Answer: C**
+Explanation: An S3 Gateway Endpoint adds a prefix list to the route table to route S3 traffic directly over the AWS backbone instead of NAT/IGW, and it is completely free. The NAT throughput charge disappears. A increases cost further. D breaks the private subnet security model and doesn't solve the cost problem. B is possible, but for S3 and DynamoDB the free Gateway Endpoint is more suitable (Interface has hourly + data charges). Trap: S3/DynamoDB use the free Gateway Endpoint, and other services use Interface Endpoints.
 
 ---
 
@@ -325,71 +325,71 @@ Explanation: An S3 Gateway Endpoint adds a prefix list to the route table to rou
 
 A) S3 Standard
 
-B) One Zone-IA
+B) Glacier Deep Archive
 
-C) Glacier Deep Archive
+C) One Zone-IA
 
 D) Standard-IA (multi-AZ)
 
-**Answer: B**
-Explanation: One Zone-IA stores in a single AZ and is about 20% cheaper than multi-AZ IA, and if the data can be regenerated from the original even if the AZ is lost, that risk is acceptable. A is for frequent access and is expensive. C makes instant access hard (intermediate outputs may be reused soon). D is multi-AZ so it costs more and is excessive durability for regenerable data. Trap: putting a non-regenerable original in One Zone-IA is an anti-pattern, and it suits only regenerable copies.
+**Answer: C**
+Explanation: One Zone-IA stores in a single AZ and is about 20% cheaper than multi-AZ IA, and if the data can be regenerated from the original even if the AZ is lost, that risk is acceptable. A is for frequent access and is expensive. B makes instant access hard (intermediate outputs may be reused soon). D is multi-AZ so it costs more and is excessive durability for regenerable data. Trap: putting a non-regenerable original in One Zone-IA is an anti-pattern, and it suits only regenerable copies.
 
 ---
 
 **Question 4.** You want to serve static web assets stored in S3 to users worldwide while minimizing both data transfer cost and latency. What is the best fit?
 
-A) Make the S3 bucket public and serve directly
+A) Global Accelerator + S3
 
-B) Place CloudFront in front of the S3 origin
+B) S3 Transfer Acceleration
 
-C) S3 Transfer Acceleration
+C) Make the S3 bucket public and serve directly
 
-D) Global Accelerator + S3
+D) Place CloudFront in front of the S3 origin
 
-**Answer: B**
-Explanation: CloudFront has free S3 origin fetch, edge cache hits reduce both origin calls and egress, and responding from an edge near the user also lowers latency. A has a high egress unit price and no caching, so it is disadvantageous in both cost and latency. C is for upload acceleration. D (Global Accelerator) is for static IPs and TCP/UDP acceleration, not a tool for caching static content or cutting cost. Trap: global static content + lower cost is CloudFront.
+**Answer: D**
+Explanation: CloudFront has free S3 origin fetch, edge cache hits reduce both origin calls and egress, and responding from an edge near the user also lowers latency. C has a high egress unit price and no caching, so it is disadvantageous in both cost and latency. B is for upload acceleration. A (Global Accelerator) is for static IPs and TCP/UDP acceleration, not a tool for caching static content or cutting cost. Trap: global static content + lower cost is CloudFront.
 
 ---
 
 **Question 5.** You run multi-AZ RDS and a distributed cache, and data transfer cost is larger than expected. Analyzing with CUR shows Cross-AZ traffic is the cause. Which statement about this cost is correct?
 
-A) Only the receiving side is charged
+A) Cross-AZ is more expensive than internet egress
 
-B) Communication between different AZs in the same Region is charged per GB on both the sending and receiving sides
+B) Communication within the same Region is always free
 
-C) Communication within the same Region is always free
+C) Communication between different AZs in the same Region is charged per GB on both the sending and receiving sides
 
-D) Cross-AZ is more expensive than internet egress
+D) Only the receiving side is charged
 
-**Answer: B**
-Explanation: Communication between different AZs in the same Region is billed in both directions, with a per-GB charge on both the sending and receiving sides. Multi-AZ synchronous replication and Cross-AZ cache replication generate surprisingly large costs. A is wrong (both directions). C is wrong (only inside the same AZ is free; Cross-AZ is charged). D is wrong (internet egress is generally more expensive). Trap: the fact that Cross-AZ is billed in both directions is often missed.
+**Answer: C**
+Explanation: Communication between different AZs in the same Region is billed in both directions, with a per-GB charge on both the sending and receiving sides. Multi-AZ synchronous replication and Cross-AZ cache replication generate surprisingly large costs. D is wrong (both directions). B is wrong (only inside the same AZ is free; Cross-AZ is charged). A is wrong (internet egress is generally more expensive). Trap: the fact that Cross-AZ is billed in both directions is often missed.
 
 ---
 
 **Question 6.** The cost of an S3 bucket keeps growing inexplicably. Investigation shows partial chunks left by failed multipart uploads are accumulating. What is the best fix?
 
-A) Delete manually with a CLI script every day
+A) Create a new bucket and migrate the data
 
-B) Add an Incomplete Multipart Upload Cleanup rule (for example, clean up after 7 days) to Lifecycle
+B) Delete manually with a CLI script every day
 
-C) Create a new bucket and migrate the data
+C) Add an Incomplete Multipart Upload Cleanup rule (for example, clean up after 7 days) to Lifecycle
 
 D) Only set up an alert with Storage Lens
 
-**Answer: B**
-Explanation: Lifecycle's Incomplete Multipart Upload Cleanup rule automatically deletes incomplete multipart uploads after the specified number of days to stop accumulating cost. A is manual, repetitive work with a high risk of omission. C doesn't fix the root cause. D gives only visibility and doesn't clean up. Trap: accumulating incomplete multipart uploads is automated with a Lifecycle Cleanup rule.
+**Answer: C**
+Explanation: Lifecycle's Incomplete Multipart Upload Cleanup rule automatically deletes incomplete multipart uploads after the specified number of days to stop accumulating cost. B is manual, repetitive work with a high risk of omission. A doesn't fix the root cause. D gives only visibility and doesn't clean up. Trap: accumulating incomplete multipart uploads is automated with a Lifecycle Cleanup rule.
 
 ---
 
 **Question 7.** A workload in a private subnet calls several AWS services such as KMS, SQS, and CloudWatch Logs, and all traffic goes through the NAT Gateway, producing large throughput charges. How do you reduce the NAT cost for these services, which are not S3 or DynamoDB?
 
-A) Add an S3 Gateway Endpoint
+A) Add more NAT Gateways
 
-B) Add an Interface Endpoint (PrivateLink) for each service
+B) Add an S3 Gateway Endpoint
 
-C) Add more NAT Gateways
+C) Add an Interface Endpoint (PrivateLink) for each service
 
 D) Connect directly through an Internet Gateway
 
-**Answer: B**
-Explanation: Most AWS services other than S3 and DynamoDB (KMS, SQS, SNS, ECR, Logs, etc.) are accessed privately through Interface Endpoints (PrivateLink), bypassing NAT via ENIs. They have hourly + data charges, but for large traffic they are usually cheaper than NAT's throughput charge. A (Gateway Endpoint) is dedicated to S3 and DynamoDB, so it can't be used for these services. C increases cost. D breaks the private model. Trap: S3/DynamoDB = Gateway (free), everything else = Interface.
+**Answer: C**
+Explanation: Most AWS services other than S3 and DynamoDB (KMS, SQS, SNS, ECR, Logs, etc.) are accessed privately through Interface Endpoints (PrivateLink), bypassing NAT via ENIs. They have hourly + data charges, but for large traffic they are usually cheaper than NAT's throughput charge. B (Gateway Endpoint) is dedicated to S3 and DynamoDB, so it can't be used for these services. A increases cost. D breaks the private model. Trap: S3/DynamoDB = Gateway (free), everything else = Interface.

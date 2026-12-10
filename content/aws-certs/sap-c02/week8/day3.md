@@ -2,7 +2,7 @@
 
 마이크로서비스가 다섯 개를 넘어가는 순간, 시스템의 가장 큰 비용은 코드가 아니라 **결합(coupling)**이 된다. A 서비스가 B를 직접 호출하고 B는 C를 호출하는 식의 체인은 처음엔 단순해 보이지만, B의 장애가 A에게 전파되고 D 같은 새 서비스를 끼워 넣을 때마다 양쪽 코드를 모두 수정해야 한다. 이 문제를 푸는 패턴이 **Event-Driven Architecture(EDA)**다. 서비스는 이벤트를 발행하고, 다른 서비스가 그 이벤트를 구독한다. 발행자는 누가 듣는지 모르고, 구독자는 누가 보냈는지 모른다.
 
-AWS의 EDA 도구는 SNS·SQS·Kinesis·EventBridge 등 여러 개가 있지만, 최근 5년간 가장 큰 변화는 **EventBridge가 사실상의 표준 라우터**가 됐다는 점이다. 2019년 CloudWatch Events의 후속으로 출시된 이후, Pipes(2022)와 Scheduler(2022)가 추가되면서 "이벤트의 모든 것"을 다루는 플랫폼으로 진화했다. SAP 시험에서 EventBridge는 도메인 1·2·3에 흩어져 출제되고, 특히 "SNS vs EventBridge" / "Pipes vs Step Functions" 같은 선택 시나리오가 나온다.
+AWS의 EDA 도구는 SNS·SQS·Kinesis·EventBridge 등 여러 개가 있지만, 최근 5년간 가장 큰 변화는 **EventBridge가 사실상의 표준 라우터**가 됐다는 점이다. 2019년 CloudWatch Events의 후속으로 출시된 이후, Pipes(2022)와 Scheduler(2022)가 추가되면서 "이벤트의 모든 것"을 다루는 플랫폼으로 진화했다. SAP 시험에서 EventBridge는 여러 도메인에 걸쳐 출제되고, 특히 "SNS vs EventBridge" / "Pipes vs Step Functions" 같은 선택 시나리오가 나온다.
 
 ## EDA가 왜 필요한가 — 분산 시스템의 결합 문제
 
@@ -236,25 +236,25 @@ EventBridge는 단순한 "이벤트 라우터"를 넘어 Bus(분류), Rule(매�
 
 **문제 1.** 한 SaaS가 SQS 큐에 들어오는 메시지를 필터링해 특정 패턴만 Step Functions로 보내고, 나머지는 무시한다. Lambda 코드 작성 없이 가장 간단한 구성은?
 
-A) Lambda(필터) → Step Functions
-B) EventBridge Pipes (Source=SQS, Filter, Target=Step Functions)
-C) SQS Redrive Policy
-D) EventBridge Rule (Source=SQS)
+A) EventBridge Pipes (Source=SQS, Filter, Target=Step Functions)
+B) SQS Redrive Policy
+C) EventBridge Rule (Source=SQS)
+D) Lambda(필터) → Step Functions
 
-**정답: B**
-해설: Pipes는 정확히 이 패턴(SQS/Kinesis/DDB Stream → 필터 → target)을 코드 없이 구성하기 위한 도구. A는 Lambda 운영 부담 추가. C(Redrive)는 실패 메시지 격리 용도이지 필터링이 아님. D(EventBridge Rule)는 EventBridge Bus에 들어온 이벤트를 매칭하지 SQS를 직접 source로 못 받음. 함정: "코드 없이"가 키워드면 Pipes. 추가: Pipes의 enrichment 단계로 Lambda나 Step Functions를 끼워 가벼운 변환 가능. 입출력 모두 EventBridge 패턴 매칭 가능.
+**정답: A**
+해설: Pipes는 정확히 이 패턴(SQS/Kinesis/DDB Stream → 필터 → target)을 코드 없이 구성하기 위한 도구. D는 Lambda 운영 부담 추가. B(Redrive)는 실패 메시지 격리 용도이지 필터링이 아님. C(EventBridge Rule)는 EventBridge Bus에 들어온 이벤트를 매칭하지 SQS를 직접 source로 못 받음. 함정: "코드 없이"가 키워드면 Pipes. 추가: Pipes의 enrichment 단계로 Lambda나 Step Functions를 끼워 가벼운 변환 가능. 입출력 모두 EventBridge 패턴 매칭 가능.
 
 ---
 
 **문제 2.** 한 글로벌 SaaS가 100만 사용자에게 각자 선호 시간(타임존 + 시각)에 일일 요약 이메일을 발송한다. 각 사용자의 스케줄을 개별 관리해야 한다. 가장 적합한 구성은?
 
-A) EventBridge Rule 100만 개
-B) EventBridge Scheduler 100만 스케줄
-C) Lambda + cron Worker
+A) Lambda + cron Worker
+B) EventBridge Rule 100만 개
+C) EventBridge Scheduler 100만 스케줄
 D) Step Functions Wait State
 
-**정답: B**
-해설: Scheduler는 계정당 100만+ 스케줄을 지원하고 타임존, cron, flexible time window를 제공. EventBridge Rule(A)은 계정당 한도(수천)에 막힌다. C(Lambda cron)는 자체 스케줄 저장·관리 인프라가 필요. D(Step Functions Wait)는 한 워크플로우 안 대기이지 100만 사용자 스케줄 관리가 아님. 함정: "사용자별 다른 시간"이면 Scheduler가 정답. 추가: Flexible time window(±15분)로 동시 부하 분산. Target은 200+ AWS API 직접 호출(Lambda 거치지 않고 SNS Publish 등).
+**정답: C**
+해설: Scheduler는 계정당 100만+ 스케줄을 지원하고 타임존, cron, flexible time window를 제공. EventBridge Rule(B)은 계정당 한도(수천)에 막힌다. A(Lambda cron)는 자체 스케줄 저장·관리 인프라가 필요. D(Step Functions Wait)는 한 워크플로우 안 대기이지 100만 사용자 스케줄 관리가 아님. 함정: "사용자별 다른 시간"이면 Scheduler가 정답. 추가: Flexible time window(±15분)로 동시 부하 분산. Target은 200+ AWS API 직접 호출(Lambda 거치지 않고 SNS Publish 등).
 
 ---
 
@@ -272,49 +272,49 @@ D) SNS HTTPS subscription
 
 **문제 4.** EventBridge Bus의 1년치 이벤트를 보존하다가 특정 시간 범위(예: 2024-03-01~03)의 이벤트만 다시 흘려보내 새 다운스트림을 초기화한다. 가장 적합한 기능은?
 
-A) S3 + Athena 쿼리
-B) EventBridge Archive + Replay
+A) EventBridge Archive + Replay
+B) S3 + Athena 쿼리
 C) CloudTrail Lake
 D) Kinesis Firehose 백업
 
-**정답: B**
-해설: EventBridge Archive는 Bus 이벤트를 보존(최대 무기한), Replay는 시간 범위 + 필터로 다시 흘려보냄. A는 분석은 가능하지만 다운스트림에 재투입하려면 별도 로직 필요. C(CloudTrail Lake)는 API 활동 감사용이지 application 이벤트가 아님. D는 데이터 저장이지 재생 메커니즘이 아님. 함정: "이벤트 재처리·재생"이면 거의 Archive + Replay. 추가: Event Sourcing 패턴의 새 구독자 도입, bug fix 후 누락 이벤트 복구에 표준 패턴.
+**정답: A**
+해설: EventBridge Archive는 Bus 이벤트를 보존(최대 무기한), Replay는 시간 범위 + 필터로 다시 흘려보냄. B는 분석은 가능하지만 다운스트림에 재투입하려면 별도 로직 필요. C(CloudTrail Lake)는 API 활동 감사용이지 application 이벤트가 아님. D는 데이터 저장이지 재생 메커니즘이 아님. 함정: "이벤트 재처리·재생"이면 거의 Archive + Replay. 추가: Event Sourcing 패턴의 새 구독자 도입, bug fix 후 누락 이벤트 복구에 표준 패턴.
 
 ---
 
 **문제 5.** 한 e-commerce가 OrderPlaced 이벤트를 분석·배송·CRM·알림·audit 5개 다운스트림에 동일 메시지로 fan-out한다. 처리량은 초당 5,000건. 가장 적합한 구성은?
 
-A) EventBridge + 5개 Rule
-B) SNS Topic + 5개 SQS 구독
-C) Kinesis Data Streams + 5개 Consumer
+A) SNS Topic + 5개 SQS 구독
+B) Kinesis Data Streams + 5개 Consumer
+C) EventBridge + 5개 Rule
 D) Step Functions Parallel state
 
-**정답: B**
-해설: 단순 fan-out + 매우 높은 처리량은 SNS의 정확한 sweet spot. Topic당 100,000 TPS+를 지원하고 SQS subscription으로 다운스트림이 자체 폴 속도로 처리. A(EventBridge)도 가능하지만 5개 룰이 같은 패턴을 매칭해야 하고, EventBridge 단가가 더 비싸며 throughput 한도가 더 낮음. C(Kinesis)는 순서·재처리가 필요한 스트리밍 분석용이지 fan-out 최적이 아님. D는 한 워크플로우 안 병렬이지 다운스트림 fan-out이 아님. 함정: "단순 fan-out + 높은 처리량"이면 SNS, "풍부한 필터·다양한 target"이면 EventBridge.
+**정답: A**
+해설: 단순 fan-out + 매우 높은 처리량은 SNS의 정확한 sweet spot. Topic당 100,000 TPS+를 지원하고 SQS subscription으로 다운스트림이 자체 폴 속도로 처리. C(EventBridge)도 가능하지만 5개 룰이 같은 패턴을 매칭해야 하고, EventBridge 단가가 더 비싸며 throughput 한도가 더 낮음. B(Kinesis)는 순서·재처리가 필요한 스트리밍 분석용이지 fan-out 최적이 아님. D는 한 워크플로우 안 병렬이지 다운스트림 fan-out이 아님. 함정: "단순 fan-out + 높은 처리량"이면 SNS, "풍부한 필터·다양한 target"이면 EventBridge.
 
 ---
 
 **문제 6.** 이벤트 발행 팀이 자주 새 필드를 추가한다. 구독 팀이 strongly-typed 코드(Java/Python)로 안전하게 이벤트를 처리하면서 스키마 진화를 추적하려면?
 
-A) Glue Schema Registry
-B) EventBridge Schema Registry + Code Binding
+A) EventBridge Schema Registry + Code Binding
+B) Avro 직접 관리
 C) OpenAPI Swagger
-D) Avro 직접 관리
+D) Glue Schema Registry
 
-**정답: B**
-해설: EventBridge Schema Registry는 Bus 이벤트 스키마를 auto-discovery로 추출·버전 관리하고, Java/Python/TypeScript code binding을 자동 생성. 구독 팀은 generated SDK로 strongly-typed로 처리. A(Glue Schema Registry)는 Kinesis·Kafka용으로 별도 서비스. C(OpenAPI)는 REST API용이지 이벤트 스키마 표준이 아님(다만 EventBridge가 OpenAPI 3로 export 가능). D는 자체 운영 부담이 큼. 함정: EventBridge 이벤트의 스키마는 EventBridge Schema Registry, Kafka/Kinesis는 Glue Schema Registry. 두 가지를 혼동 주의.
+**정답: A**
+해설: EventBridge Schema Registry는 Bus 이벤트 스키마를 auto-discovery로 추출·버전 관리하고, Java/Python/TypeScript code binding을 자동 생성. 구독 팀은 generated SDK로 strongly-typed로 처리. D(Glue Schema Registry)는 Kinesis·Kafka용으로 별도 서비스. C(OpenAPI)는 REST API용이지 이벤트 스키마 표준이 아님(다만 EventBridge가 OpenAPI 3로 export 가능). B는 자체 운영 부담이 큼. 함정: EventBridge 이벤트의 스키마는 EventBridge Schema Registry, Kafka/Kinesis는 Glue Schema Registry. 두 가지를 혼동 주의.
 
 ---
 
 **문제 7.** Lambda가 EventBridge Rule의 target이고 Lambda 함수 실행 중 비즈니스 로직 오류로 예외가 발생한다. 실패한 이벤트를 격리해 분석하려면?
 
-A) EventBridge Rule의 DLQ
-B) Lambda 함수의 비동기 Destinations (OnFailure)
-C) CloudTrail
-D) EventBridge Archive
+A) EventBridge Archive
+B) CloudTrail
+C) EventBridge Rule의 DLQ
+D) Lambda 함수의 비동기 Destinations (OnFailure)
 
-**정답: B**
-해설: EventBridge → Lambda 호출은 비동기 invoke이고, Lambda 함수 안의 실행 실패는 **Lambda 자체의 비동기 재시도 모델 + Destinations**가 처리. EventBridge Rule의 DLQ(A)는 **EventBridge가 Lambda Invoke 자체에 실패**(throttle, IAM 거부 등)할 때만 트리거되고, 함수 안의 비즈니스 오류는 잡지 못함. C는 API 활동 감사. D(Archive)는 이벤트 보존이지 실패 격리가 아님. 함정: 두 레이어(EventBridge의 target dispatch vs Lambda 함수 실행)를 혼동하면 시나리오를 잘못 푼다.
+**정답: D**
+해설: EventBridge → Lambda 호출은 비동기 invoke이고, Lambda 함수 안의 실행 실패는 **Lambda 자체의 비동기 재시도 모델 + Destinations**가 처리. EventBridge Rule의 DLQ(C)는 **EventBridge가 Lambda Invoke 자체에 실패**(throttle, IAM 거부 등)할 때만 트리거되고, 함수 안의 비즈니스 오류는 잡지 못함. B는 API 활동 감사. A(Archive)는 이벤트 보존이지 실패 격리가 아님. 함정: 두 레이어(EventBridge의 target dispatch vs Lambda 함수 실행)를 혼동하면 시나리오를 잘못 푼다.
 
 ---
 

@@ -280,12 +280,12 @@ If the scenario includes "even after boot" or "periodically", pick the command t
 
 **Question 1.** Which command changes the nice value of the running process with PID 2000 to 5?
 
-A) nice -n 5 -p 2000
-B) renice -n 5 -p 2000
-C) renice 5 2000 -p
-D) nice -p 2000 -n 5
+A) renice 5 2000 -p
+B) nice -n 5 -p 2000
+C) nice -p 2000 -n 5
+D) renice -n 5 -p 2000
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Changing the priority of an already running process is done with `renice`, and the PID is specified with the `-p` option. `nice` is used when starting a new process. The higher the nice value (positive), the lower the priority.
 
@@ -320,11 +320,11 @@ Explanation: The crontab field order is minute-hour-day-month-weekday. Every day
 **Question 4.** Which systemctl command registers the nginx service to start automatically at boot?
 
 A) systemctl start nginx
-B) systemctl status nginx
-C) systemctl enable nginx
-D) systemctl restart nginx
+B) systemctl restart nginx
+C) systemctl status nginx
+D) systemctl enable nginx
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Registering autostart at boot is `systemctl enable`. `start` only starts it once now and has nothing to do with starting automatically after a reboot. To register and start immediately together, use `enable --now`.
 
@@ -333,11 +333,11 @@ Explanation: Registering autostart at boot is `systemctl enable`. `start` only s
 **Question 5.** Which command schedules a job to run only once at a specific future time?
 
 A) crontab
-B) at
-C) systemctl timer
+B) systemctl timer
+C) at
 D) batch -r
 
-**Answer: B**
+**Answer: C**
 
 Explanation: `at` is the one-time scheduling command that runs only once at the specified future time. `crontab` is for recurring jobs, and `batch` runs once when the system load is low (no time is specified).
 
@@ -345,12 +345,12 @@ Explanation: `at` is the one-time scheduling command that runs only once at the 
 
 **Question 6.** Which command must be run after writing a new systemd unit file (`.service`) so that systemd recognizes it?
 
-A) systemctl reload-or-restart
-B) systemctl daemon-reload
-C) systemctl reset-failed
-D) systemctl reenable
+A) systemctl daemon-reload
+B) systemctl reload-or-restart
+C) systemctl reenable
+D) systemctl reset-failed
 
-**Answer: B**
+**Answer: A**
 
 Explanation: After adding or modifying a unit file, you must have systemd re-read the unit definitions with `systemctl daemon-reload`. If you skip it, it keeps running without the changes being applied.
 
@@ -358,10 +358,10 @@ Explanation: After adding or modifying a unit file, you must have systemd re-rea
 
 **Question 7.** Which command changes the system's default boot mode to text (CLI) multi-user mode?
 
-A) systemctl set-default graphical.target
-B) systemctl isolate rescue.target
+A) systemctl isolate rescue.target
+B) systemctl get-default multi-user.target
 C) systemctl set-default multi-user.target
-D) systemctl get-default multi-user.target
+D) systemctl set-default graphical.target
 
 **Answer: C**
 

@@ -104,9 +104,11 @@ This structure's value has multiple layers:
 
 > 📚 **Case Study**: A payments company updated all internal builds to Log4j 2.17.1 within 4 hours during December 2021's Log4Shell crisis. The secret: adding a blocking policy to CodeArtifact's shared-cache Repository—"Log4j 2.0-2.16 packages deny ReadFromRepository". Builds automatically requested new versions; all environments upgraded consistently. Without CodeArtifact, this control was impossible with external npm/Maven directly.
 
-## Three Permission Layers — IAM + Repository Policy + Domain Policy Evaluation Order
+## Three Permission Layers — How IAM + Repository Policy + Domain Policy Are Evaluated
 
 CodeArtifact controls permissions with three policy layers. This is where exams confuse students.
+
+![The Domain Policy and Repository Policy are both evaluated with no fixed order, an explicit Deny wins, and another account needs an Allow in both a resource policy and its identity policy](/diagrams/en/dop-c02-w2-codeartifact-policy-layers.svg)
 
 | Layer | Defined At | Scope | Analogy |
 |-------|-----------|-------|---------|
@@ -114,20 +116,17 @@ CodeArtifact controls permissions with three policy layers. This is where exams 
 | **Repository Policy** | Repository itself | Who can access that Repository (cross-account included) | "Who can enter this Repository" |
 | **Domain Policy** | Domain itself | Broad impact on all assets/Repositories within Domain | "Rules applying to entire Domain" |
 
-Evaluation order:
+How evaluation works: the Domain Policy and Repository Policy are not gates passed in a fixed order — when both exist, **both are evaluated together**.
 
 ```
-1. Domain Policy evaluation (broad deny first)
-   └→ explicit Deny → immediate rejection
-2. Repository Policy evaluation
-   └→ explicit Deny → immediate rejection
-3. IAM Identity Policy evaluation
-   └→ explicit Allow required
-
-cross-account requires Allow on both sides (Identity + Resource)
+- An explicit Deny in any policy beats an Allow elsewhere and refuses the request
+- An Allow in just one resource policy (Domain or Repository) is enough
+  (omitting the action from the Repository Policy is not an implicit deny if the Domain Policy allows it)
+- Principal in the domain owner / repository administrator account: an Allow in the identity policy OR a resource policy is enough
+- Principal in another account: needs at least one resource-policy Allow AND at least one identity-policy Allow
 ```
 
-> ⚠️ **Trap**: If Repository Policy grants read to another account's Role but Domain Policy blocks that Org, the result is denial. Domain Policy evaluates first at broad level. In exams, "Repository Policy allows cross-account but fails" scenario's answer is almost always Domain Policy or KMS key policy.
+> ⚠️ **Trap**: If Repository Policy grants read to another account's Role but the Domain Policy has an **explicit Deny** blocking that Org, the result is denial. An explicit Deny in any policy beats an Allow. In exams, "Repository Policy allows cross-account but fails" scenario's answer is almost always Domain Policy or KMS key policy.
 
 ```json
 // Domain Policy example — only specific Org allowed
@@ -260,7 +259,7 @@ CodeArtifact stores packages; determining "are these packages really safe?" is s
 
 1. ⭐ **Domain = asset deduplication + KMS unity**. Same package across multiple Repositories stores once.
 2. ⭐ **3-tier Upstream structure** (production → shared → external) is standard. Single entry for blocking/audit/scanning.
-3. ⭐ Three-layer permission evaluation: Domain Policy → Repository Policy → IAM Identity Policy. Domain Policy evaluates first.
+3. ⭐ Three-layer permission evaluation: the Domain Policy and Repository Policy are evaluated together with no fixed order, an explicit Deny anywhere wins, and another account needs an Allow in both a resource policy and its identity policy.
 4. ⭐ Auth token 12 hours. Refresh via `aws codeartifact login` right before build.
 5. ⭐ **Dependency Confusion defense = scoped namespace + single registry + lock file**.
 6. ⭐ Docker/OCI images use ECR, not CodeArtifact. Helm Charts also ECR (OCI) preferred.
@@ -272,48 +271,48 @@ CodeArtifact stores packages; determining "are these packages really safe?" is s
 
 **Question 1.** What is the most appropriate CodeArtifact configuration to defend against Dependency Confusion attacks?
 
-A) Install all packages directly from npmjs.com and check for vulnerabilities after installation with `npm audit`
-B) Publish internal packages to a private CodeArtifact repository under a scoped namespace such as `@my-org` + enforce lock files + cache external packages through an upstream
-C) Block internet outbound access from the build environment entirely to shut off access to external registries
-D) Have the security team manually review every build artifact, including the dependency tree, and approve it before deployment
+A) Block internet outbound access from the build environment entirely to shut off access to external registries
+B) Install all packages directly from npmjs.com and check for vulnerabilities after installation with `npm audit`
+C) Have the security team manually review every build artifact, including the dependency tree, and approve it before deployment
+D) Publish internal packages to a private CodeArtifact repository under a scoped namespace such as `@my-org` + enforce lock files + cache external packages through an upstream
 
-**Answer: B**
-Explanation: Scoped namespace + a single registry + lock files are the standard three-part defense. A does the opposite and exposes the attack surface. C is unrealistic, and D lacks automation.
+**Answer: D**
+Explanation: Scoped namespace + a single registry + lock files are the standard three-part defense. B does the opposite and exposes the attack surface. A is unrealistic, and C lacks automation.
 
 ---
 
 **Question 2.** What is the biggest difference between a domain and a repository?
 
-A) A domain is a separation by package format such as npm/Maven, and a repository is a separation by environment such as dev/prod
-B) A domain provides asset deduplication + a single KMS key, and a repository is the unit for permissions and upstreams
-C) A domain is a tag-like unit that only separates billing, and a repository handles the actual permissions and storage
-D) They are the same container with different names and there is no functional difference
+A) A domain provides asset deduplication + a single KMS key, and a repository is the unit for permissions and upstreams
+B) A domain is a separation by package format such as npm/Maven, and a repository is a separation by environment such as dev/prod
+C) They are the same container with different names and there is no functional difference
+D) A domain is a tag-like unit that only separates billing, and a repository handles the actual permissions and storage
 
-**Answer: B**
+**Answer: A**
 Explanation: A domain is a broad container (KMS, deduplication, billing), and a repository is the operational unit.
 
 ---
 
 **Question 3.** What is the maximum lifetime of a CodeArtifact authorization token in CodeBuild?
 
-A) 1 hour — a short lifetime identical to the default STS AssumeRole session
-B) 12 hours
-C) 24 hours — a token once per day covers an overnight multi-stage release
-D) Unlimited — after `login`, the token remains valid until it is explicitly revoked
+A) 12 hours
+B) 1 hour
+C) Unlimited
+D) 24 hours
 
-**Answer: B**
-Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build.
+**Answer: A**
+Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build. Why the others are wrong: B) a short lifetime identical to the default STS AssumeRole session / D) a token once per day covers an overnight multi-stage release / C) after `login`, the token remains valid until it is explicitly revoked
 
 ---
 
 **Question 4.** A dependency that was on npmjs.com has been unpublished. What happens to builds that were pulling it through CodeArtifact?
 
 A) The upstream syncs with the external registry and the unpublish propagates, so builds fail immediately starting with the next build
-B) They can keep using it as long as the CodeArtifact upstream cached copy remains (preventing a left-pad incident)
+B) CodeArtifact automatically reroutes to another registry such as GitHub Packages and fetches it from there
 C) The cache is volatile and disappears, so you must ask AWS Support to restore a backup copy
-D) CodeArtifact automatically reroutes to another registry such as GitHub Packages and fetches it from there
+D) They can keep using it as long as the CodeArtifact upstream cached copy remains (preventing a left-pad incident)
 
-**Answer: B**
+**Answer: D**
 Explanation: The biggest value of the upstream cache — the cached copy is preserved even if the package is deleted externally. The 2016 left-pad incident motivated this feature.
 
 ---
@@ -321,8 +320,8 @@ Explanation: The biggest value of the upstream cache — the cached copy is pres
 **Question 5.** How can you ensure that only the build bot can publish packages while developers can only read?
 
 A) In the repository policy, restrict the Publish permission to the CI role and allow Read for all developer roles
-B) Split into two domains, one for Publish and one for Read, to physically separate the permission boundary
-C) Control publish and read permissions using only the bucket policy of the S3 bucket holding the packages
+B) Control publish and read permissions using only the bucket policy of the S3 bucket holding the packages
+C) Split into two domains, one for Publish and one for Read, to physically separate the permission boundary
 D) Use GitHub Branch Protection so that only CI can merge the publishing branch, thereby controlling publishing
 
 **Answer: A**
@@ -332,60 +331,60 @@ Explanation: Separate by action using a combination of repository policy + IAM r
 
 **Question 6.** Which package format does CodeArtifact not support?
 
-A) npm — native support for the Node.js package registry protocol
-B) Maven — a Java build dependency repository integrated through `~/.m2/settings.xml`
-C) Docker/OCI images
-D) PyPI — supports the Python package index protocol
+A) PyPI (Python packages)
+B) Maven (Java artifacts)
+C) Docker/OCI container images
+D) npm (Node.js packages)
 
 **Answer: C**
-Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo).
+Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo). Why the others are wrong: D) native support for the Node.js package registry protocol / B) a Java build dependency repository integrated through `~/.m2/settings.xml` / A) supports the Python package index protocol
 
 ---
 
 **Question 7.** Which arguments are required when using CodeArtifact across accounts?
 
-A) Only `--region` — specifying the same Region as the consumer account makes cross-account work
-B) `--domain-owner` (the account ID that owns the domain) + a grant in the repository policy + the KMS key policy
-C) Only `--profile` — specifying a named profile that holds the owner account credentials is enough
+A) Only `--profile`, selecting the other account's credentials
+B) Only `--region`, pointing at the repository's Region
+C) `--domain-owner` (the domain's owning account ID) + a repository policy grant + the KMS key policy
 D) The `--external` flag to explicitly enable access from an external account
 
-**Answer: B**
-Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required.
+**Answer: C**
+Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required. Why the others are wrong: B) specifying the same Region as the consumer account makes cross-account work / A) specifying a named profile that holds the owner account credentials is enough
 
 ---
 
 **Question 8.** You want to respond to a supply chain incident like SolarWinds at the build infrastructure level. What is the most appropriate combination?
 
-A) CodeArtifact + automatic SBOM generation + Sigstore/cosign signing + signature verification before deployment
+A) Tighten the build role IAM policy to least privilege to reduce the impact of a build system compromise
 B) Only tighten GitHub Actions workflow permissions and branch protection to narrow the build entry point
-C) Tighten the build role IAM policy to least privilege to reduce the impact of a build system compromise
-D) Apply SSE-KMS encryption to the artifact S3 bucket to protect the stored artifacts
+C) Apply SSE-KMS encryption to the artifact S3 bucket to protect the stored artifacts
+D) CodeArtifact + automatic SBOM generation + Sigstore/cosign signing + signature verification before deployment
 
-**Answer: A**
+**Answer: D**
 Explanation: Supply chain integrity cannot be solved by a single tool. The standard has four stages: package storage (CodeArtifact) + a bill of components (SBOM) + signing (cosign) + verification (verify before deployment). This is the SLSA L3 pattern.
 
 ---
 
 **Question 9.** You allowed read access to another account through a repository policy, but cross-account access fails. What should you suspect first?
 
-A) The principal matching fails because of the difference between an IAM user and an assumed role
-B) A missing cross-account grant in the domain policy or the KMS key policy
-C) The network ACL of the consumer account subnet blocks traffic to the CodeArtifact endpoint
-D) A Route 53 DNS resolution failure prevents reaching the CodeArtifact endpoint
+A) A Route 53 DNS resolution failure prevents reaching the CodeArtifact endpoint
+B) The principal matching fails because of the difference between an IAM user and an assumed role
+C) A missing cross-account grant in the domain policy or the KMS key policy
+D) The network ACL of the consumer account subnet blocks traffic to the CodeArtifact endpoint
 
-**Answer: B**
+**Answer: C**
 Explanation: The domain policy is evaluated first, as the broader scope. Even if the repository policy allows access, it fails if the domain blocks it. A grant of usage permission in the KMS key policy is also required.
 
 ---
 
 **Question 10.** You want to keep 50 Helm charts in a secure internal repository. Which service is most appropriate?
 
-A) Store the chart tarballs as versioned packages in CodeArtifact using the Generic package format
-B) Amazon ECR (OCI compatible)
-C) Upload the charts to S3 and build and operate a helm registry such as ChartMuseum yourself
-D) Store the chart metadata and base64-encoded tarballs in DynamoDB
+A) Amazon ECR (OCI compatible)
+B) Store the chart metadata and base64-encoded tarballs in DynamoDB
+C) Store the chart tarballs as versioned packages in CodeArtifact using the Generic package format
+D) Upload the charts to S3 and build and operate a helm registry such as ChartMuseum yourself
 
-**Answer: B**
+**Answer: A**
 Explanation: Helm 3+ is OCI compatible → ECR supports it natively. You can reuse the same infrastructure as container images (scanning, signing, permissions). CodeArtifact Generic is also possible, but ECR is recommended.
 
 ---

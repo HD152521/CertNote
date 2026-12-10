@@ -131,7 +131,7 @@ Plus 2023-24 diagnosis tools: **Internet Monitor** (specific city/ISP reaching s
 
 ## Summary
 
-Today's four takeaways. First, **active (Synthetics) and passive (RUM) monitoring complement**—Synthetics black-box probe proactively checking without traffic, RUM real black-box (actual users). Second, **Synthetics' five Canary types** (Heartbeat/API/Broken Link/Visual/GUI Workflow) simulate users; frequency trades MTTD and cost on critical paths. Third, **RUM uses Cognito Identity Pool unauthenticated credentials** granting untrusted browser minimum-permission safely, collects Web Vitals, samples for cost control. Fourth, **Evidently A/B tests (Bayesian stats)** verify hypotheses but deprecated toward AppConfig Feature Flag.
+Today's four takeaways. First, **active (Synthetics) and passive (RUM) monitoring complement**—Synthetics black-box probe proactively checking without traffic, RUM real black-box (actual users). Second, **Synthetics' five Canary types** (Heartbeat/API/Broken Link/Visual/GUI Workflow) simulate users; frequency trades MTTD and cost on critical paths. Third, **RUM uses Cognito Identity Pool unauthenticated credentials** granting untrusted browser minimum-permission safely, collects Web Vitals, samples for cost control. Fourth, **Evidently A/B tests (Bayesian stats)** verify hypotheses, but its support ended on 2025-10-16 and it has been replaced by AppConfig Feature Flags.
 
 Next: Week 10 synthesis. How these tools weave—detecting (Synthetics, alarms) → notifying (Composite, SNS) → diagnosing (Insights, X-Ray) timeline, tying all week's concepts into real incidents.
 
@@ -142,37 +142,37 @@ Next: Week 10 synthesis. How these tools weave—detecting (Synthetics, alarms) 
 **Question 1.** Which tool measures "the API's availability every 5 minutes from outside, regardless of whether there is traffic"?
 
 A) CloudWatch Synthetics Canary
-B) RUM
-C) Evidently
-D) Container Insights
+B) Evidently
+C) Container Insights
+D) RUM
 
 **Answer: A**
 
-Explanation: A Synthetics Canary is active monitoring in which the system generates simulated traffic and checks from the outside, so it proactively verifies availability even at times when there are no real users. RUM (B) is passive monitoring that collects data only when real user traffic exists, Evidently (C) is for A/B experiments, and Container Insights (D) provides container resource metrics.
+Explanation: A Synthetics Canary is active monitoring in which the system generates simulated traffic and checks from the outside, so it proactively verifies availability even at times when there are no real users. RUM (D) is passive monitoring that collects data only when real user traffic exists, Evidently (B) is for A/B experiments, and Container Insights (C) provides container resource metrics.
 
 ---
 
 **Question 2.** How can you measure the page load time (LCP) that real users actually experience, broken down by region, device, and browser?
 
-A) Synthetics
-B) RUM — collect Web Vitals from real users' browsers
-C) X-Ray
-D) Logs Insights
+A) Logs Insights
+B) Synthetics
+C) RUM — collect Web Vitals from real users' browsers
+D) X-Ray
 
-**Answer: B**
+**Answer: C**
 
-Explanation: RUM measures Web Vitals such as LCP/INP/CLS from real users' browsers using a JS snippet embedded in the page, and lets you view them separated by region, device, and browser. It is passive monitoring that captures the experience of real users in diverse environments that a robot cannot imitate. Synthetics (A) is an external probe and does not reflect what real users experience, X-Ray (C) is backend distributed tracing, and Logs Insights (D) is log search.
+Explanation: RUM measures Web Vitals such as LCP/INP/CLS from real users' browsers using a JS snippet embedded in the page, and lets you view them separated by region, device, and browser. It is passive monitoring that captures the experience of real users in diverse environments that a robot cannot imitate. Synthetics (B) is an external probe and does not reflect what real users experience, X-Ray (D) is backend distributed tracing, and Logs Insights (A) is log search.
 
 ---
 
 **Question 3.** The API heartbeat is healthy, but failures occur only at the last step of the "login → cart → checkout" flow. How can you verify this multi-step journey?
 
-A) A single-URL Heartbeat Canary
-B) Simulate the entire journey with a Synthetics GUI Workflow Canary
-C) 100% RUM sampling
-D) Metric Filter
+A) Simulate the entire journey with a Synthetics GUI Workflow Canary
+B) Metric Filter
+C) A single-URL Heartbeat Canary
+D) 100% RUM sampling
 
-**Answer: B**
+**Answer: A**
 
 Explanation: A single-endpoint Heartbeat only checks whether each step responds individually and cannot catch transitions between steps (such as the checkout widget loading). A GUI Workflow Canary simulates the entire multi-step flow of login → add to cart → checkout end to end in a real browser, detecting failures in the middle of the journey. A critical user journey must be verified not as the sum of its steps but as a workflow that runs all the way through.
 
@@ -180,38 +180,38 @@ Explanation: A single-endpoint Heartbeat only checks whether each step responds 
 
 **Question 4.** What is the mechanism by which RUM safely receives data from anonymous web visitors' browsers?
 
-A) Hardcode an IAM access key in the page
-B) Issue least-privilege, short-lived temporary credentials with anonymous access through a Cognito Identity Pool
-C) Expose an API Key in the JS
-D) Force OIDC login
+A) Expose an API Key in the JS
+B) Force OIDC login
+C) Issue least-privilege, short-lived temporary credentials with anonymous access through a Cognito Identity Pool
+D) Hardcode an IAM access key in the page
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Browser JS is an untrusted environment, so long-lived secrets (IAM keys, API Keys) must never be embedded in it. A Cognito Identity Pool issues, through STS, anonymous (guest) temporary credentials that are short-lived and restricted to sending RUM events only, so even visitors who are not logged in can safely send telemetry. Exposing an IAM key (A) or an API Key (C) is a serious security risk, and forcing OIDC (D) prevents measuring anonymous users.
+Explanation: Browser JS is an untrusted environment, so long-lived secrets (IAM keys, API Keys) must never be embedded in it. A Cognito Identity Pool issues, through STS, anonymous (guest) temporary credentials that are short-lived and restricted to sending RUM events only, so even visitors who are not logged in can safely send telemetry. Exposing an IAM key (D) or an API Key (A) is a serious security risk, and forcing OIDC (B) prevents measuring anonymous users.
 
 ---
 
 **Question 5.** You want to expose a new checkout UI to 10% of users and statistically compare whether it actually increases the conversion rate. How?
 
-A) Synthetics
-B) An Evidently Experiment (or an AppConfig Feature Flag + custom analysis)
-C) RUM only
-D) Lambda Insights
+A) An Evidently Experiment (or an AppConfig Feature Flag + custom analysis)
+B) Lambda Insights
+C) Synthetics
+D) RUM only
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An Evidently Experiment splits traffic between control and treatment and compares metrics using Bayesian statistics, deciding "which side is better" based on data rather than guesswork. Unlike RUM (C), which merely measures exposure, or Synthetics (A), an external probe, it tests the hypothesis about the effect of the change. Because Evidently has been announced for deprecation, in practice the trend is to replace it with an AppConfig Feature Flag + separate analysis.
+Explanation: An Evidently Experiment splits traffic between control and treatment and compares metrics using Bayesian statistics, deciding "which side is better" based on data rather than guesswork. Unlike RUM (D), which merely measures exposure, or Synthetics (C), an external probe, it tests the hypothesis about the effect of the change. Because Evidently support ended on 2025-10-16, in practice it is replaced with an AppConfig Feature Flag + separate analysis.
 
 ---
 
 **Question 6.** Server metrics (CPU, latency) are normal, but users in a specific country report that the service is "slow." What combination of diagnostics should you use?
 
 A) Monitor server CPU more
-B) RUM split by region + Internet Monitor for ISP and internet path reachability + a Synthetics Canary in that region
-C) Increase Lambda memory
+B) Increase Lambda memory
+C) RUM split by region + Internet Monitor for ISP and internet path reachability + a Synthetics Canary in that region
 D) Shorten retention
 
-**Answer: B**
+**Answer: C**
 
 Explanation: When the server is healthy but only a specific region is slow, the problem is likely outside the application (network path, CDN, or DNS). Use RUM regional data to measure which environments are slow, use Internet Monitor to check ISP and path reachability issues in that region, and reproduce the issue externally with a Synthetics Canary in that Region. When users feel slowness, you must look through tools that take the user and network perspective, not system metrics.
 
@@ -219,9 +219,9 @@ Explanation: When the server is healthy but only a specific region is slow, the 
 
 **Question 7.** What is the problem with running a Synthetics Canary at a 1-minute interval for every check, and what is the correct approach?
 
-A) No problem — 1 minute for everything is best
+A) A 1-minute interval is not possible
 B) Execution cost of about 43,200 runs per Canary per month — use 1 minute only for critical paths and 5/15 minutes for the rest, differentiated according to the MTTD target
-C) A 1-minute interval is not possible
+C) No problem — 1 minute for everything is best
 D) The interval is unrelated to cost
 
 **Answer: B**
@@ -232,4 +232,4 @@ Explanation: A Canary incurs Lambda cost on every run, so a 1-minute interval me
 
 ## 📌 Today's Summary
 
-There are four key takeaways today. First, active (Synthetics) and passive (RUM) monitoring are complementary — Synthetics is a black-box probe that proactively checks availability without traffic, while RUM is the true black box that looks at real users' real experience. Second, the five Synthetics Canary types (Heartbeat/API/Broken Link/Visual/GUI Workflow) imitate users, and the interval is a trade-off between MTTD and cost, so only critical paths are checked densely. Third, RUM collects Web Vitals by delegating short-lived, least-privilege credentials to untrusted browsers through Cognito Identity Pool anonymous access, and controls cost through sampling. Fourth, Evidently validates hypotheses through A/B experiments (Bayesian statistics), but with its deprecation announced the direction is consolidation into AppConfig Feature Flags, and Internet Monitor/Network Monitor are additional diagnostic tools added in 2023-24.
+There are four key takeaways today. First, active (Synthetics) and passive (RUM) monitoring are complementary — Synthetics is a black-box probe that proactively checks availability without traffic, while RUM is the true black box that looks at real users' real experience. Second, the five Synthetics Canary types (Heartbeat/API/Broken Link/Visual/GUI Workflow) imitate users, and the interval is a trade-off between MTTD and cost, so only critical paths are checked densely. Third, RUM collects Web Vitals by delegating short-lived, least-privilege credentials to untrusted browsers through Cognito Identity Pool anonymous access, and controls cost through sampling. Fourth, Evidently validates hypotheses through A/B experiments (Bayesian statistics), but its support ended on 2025-10-16 and it has been replaced by AppConfig Feature Flags, and Internet Monitor/Network Monitor are additional diagnostic tools added in 2023-24.

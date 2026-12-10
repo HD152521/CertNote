@@ -160,7 +160,7 @@ Decomposed into 5 steps:
 
 SAP-C03 is not a game of knowledge but of **decomposition and priority judgment**. Over 80 days you'll memorize the features of some 100 services, but that alone will never get you a pass. The hands-on technique of splitting a scenario into 5 boxes, the elimination method that removes over-engineered, under-engineered, self-built, and invalid combinations from the 4 choices, and the reflex of matching the keyword dictionary instantly without looking — these three are the weapons that actually work in the exam room.
 
-Apply today's decomposition method as-is to the practice questions of every day. After 16 weeks, even when you encounter an unfamiliar scenario in the exam room, your hand will draw the 5 boxes first. That is the real sign you'll pass. In the next article, we revisit IAM, STS, and Federation — which SAA covered lightly — at Pro depth. IAM scenarios are scattered across Domains 1, 2, and 4 on the Pro exam, so this is the review with the highest ROI.
+Apply today's decomposition method as-is to the practice questions of every day. After 16 weeks, even when you encounter an unfamiliar scenario in the exam room, your hand will draw the 5 boxes first. That is the real sign you'll pass. In the next article, we revisit IAM, STS, and Federation — which SAA covered lightly — at Pro depth. IAM scenarios are scattered across several domains on the Pro exam, so this is the review with the highest ROI.
 
 ---
 
@@ -168,13 +168,13 @@ Apply today's decomposition method as-is to the practice questions of every day.
 
 **Question 1.** A company runs a global SaaS and has 200 AWS accounts. The security team wants to "enforce MFA for the root user in all accounts and prohibit S3 public access." How should this be applied **while minimizing operational overhead**?
 
-A) Build Lambda automation that deploys separate IAM policies to every account
-B) Apply deny policies at the OU level using SCPs in AWS Organizations
-C) Enable IAM Identity Center in each account
-D) Deploy AWS Config Rules per account to detect non-compliant resources
+A) Enable IAM Identity Center in each account
+B) Deploy AWS Config Rules per account to detect non-compliant resources
+C) Build Lambda automation that deploys separate IAM policies to every account
+D) Apply deny policies at the OU level using SCPs in AWS Organizations
 
-**Answer: B**
-Explanation: The keywords are "minimize operational overhead" + "apply across all accounts at once." An SCP, applied once at the Organizations level, automatically propagates to all accounts and all OUs with no separate automation or deployment needed. A carries heavy Lambda operational overhead and risks missing newly added accounts. C is merely an SSO tool and is unrelated to enforcing root MFA. D is only after-the-fact detection, not prevention, and carries higher operational overhead. Trade-off: SCPs can only deny and cannot grant permissions, so grants must be combined with separate IAM policies or Permission Sets.
+**Answer: D**
+Explanation: The keywords are "minimize operational overhead" + "apply across all accounts at once." An SCP, applied once at the Organizations level, automatically propagates to all accounts and all OUs with no separate automation or deployment needed. C carries heavy Lambda operational overhead and risks missing newly added accounts. A is merely an SSO tool and is unrelated to enforcing root MFA. B is only after-the-fact detection, not prevention, and carries higher operational overhead. Trade-off: SCPs can only deny and cannot grant permissions, so grants must be combined with separate IAM policies or Permission Sets.
 
 ---
 
@@ -192,13 +192,13 @@ Explanation: The keywords are "cost efficiency" + "flexibility (3-year burden)" 
 
 **Question 3.** A media company provides a real-time game matchmaking service (WebSocket-based) to global users. Users must automatically connect to the nearest region, and on a regional failure, failover to another region must occur **within seconds**. Which combination is most suitable?
 
-A) Route 53 Latency-Based Routing + Health Check
-B) CloudFront + Lambda@Edge
+A) API Gateway Regional + Custom Domain
+B) Route 53 Latency-Based Routing + Health Check
 C) Global Accelerator + Application Load Balancer
-D) API Gateway Regional + Custom Domain
+D) CloudFront + Lambda@Edge
 
 **Answer: C**
-Explanation: The keywords are "WebSocket (L4)" + "failover within seconds" + "global routing." Route 53 LBR (A) takes minutes to fail over due to DNS TTL caching. CloudFront (B) handles only L7 HTTP/HTTPS, so WebSocket is possible, but matchmaking's bidirectional traffic is unsuitable for Lambda@Edge. Global Accelerator (C) is based on BGP Anycast, provides 2 static IPs, bypasses DNS caching to enable regional failover **within seconds**, and can accelerate both TCP and UDP. D is a single-region API lacking global routing and failover capability. Trade-off: Global Accelerator adds $0.025 per hour plus data processing costs, so if a failover SLA of minutes is sufficient, Route 53 can be cheaper.
+Explanation: The keywords are "WebSocket (L4)" + "failover within seconds" + "global routing." Route 53 LBR (B) takes minutes to fail over due to DNS TTL caching. CloudFront (D) handles only L7 HTTP/HTTPS, so WebSocket is possible, but matchmaking's bidirectional traffic is unsuitable for Lambda@Edge. Global Accelerator (C) is based on BGP Anycast, provides 2 static IPs, bypasses DNS caching to enable regional failover **within seconds**, and can accelerate both TCP and UDP. A is a single-region API lacking global routing and failover capability. Trade-off: Global Accelerator adds $0.025 per hour plus data processing costs, so if a failover SLA of minutes is sufficient, Route 53 can be cheaper.
 
 ---
 
@@ -228,22 +228,22 @@ Explanation: The keywords are "data sovereignty" + "regional isolation" + "singl
 
 **Question 6.** A company is taking the SAP exam for the first time. They score 75% on practice exams but ran out of time at the exam center. What is the most effective improvement strategy?
 
-A) Memorize more services
-B) Drill the 5-step scenario decomposition + 4 elimination patterns into muscle memory
-C) Practice only harder questions
-D) Since English is a burden, use only Korean
+A) Drill the 5-step scenario decomposition + 4 elimination patterns into muscle memory
+B) Since English is a burden, use only Korean
+C) Memorize more services
+D) Practice only harder questions
 
-**Answer: B**
-Explanation: The root cause of running out of time is taking too long to interpret questions. A 75% accuracy rate signals that knowledge is sufficient; the bottleneck is lack of technique. Rehearsing the 5-step decomposition + 4 elimination patterns + the 3-2-2 rule until they become reflexes reduces time. A is an area already sufficient. C helps with difficulty adaptation but does little to reduce time. D is actually inefficient because when the Korean translation is awkward, toggling to English is faster.
+**Answer: A**
+Explanation: The root cause of running out of time is taking too long to interpret questions. A 75% accuracy rate signals that knowledge is sufficient; the bottleneck is lack of technique. Rehearsing the 5-step decomposition + 4 elimination patterns + the 3-2-2 rule until they become reflexes reduces time. C is an area already sufficient. D helps with difficulty adaptation but does little to reduce time. B is actually inefficient because when the Korean translation is awkward, toggling to English is faster.
 
 ---
 
 **Question 7.** In an SAP-C03 scenario where the keywords "**most cost-effective**" and "**minimize operational overhead**" appear together, which takes precedence?
 
-A) Always cost
+A) The keyword mentioned last in the scenario is the stronger constraint
 B) Always operational overhead
-C) The keyword mentioned last in the scenario is the stronger constraint
+C) Always cost
 D) Whichever the majority of the 4 choices satisfies
 
-**Answer: C**
+**Answer: A**
 Explanation: AWS's official exam guide explicitly says to prioritize the "primary requirement." The most important NFR usually sits in the last sentence or two of the scenario, and earlier sentences are secondary constraints. For example, in "We want to reduce costs. Which approach has the least operational overhead?" — operational overhead is primary. However, if both keywords appear together at the end, you must choose an answer satisfying both, which is usually a Serverless combination (Lambda, Fargate, DynamoDB On-Demand).

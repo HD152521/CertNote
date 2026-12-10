@@ -53,6 +53,8 @@
 
 > ⚠️ **Trap**: Don't think that "Claude Code always reads the entire repository." Because of the context window limit, the default behavior is to read selectively, only the parts the task needs.
 
+![A repository is bigger than the context window, so the explore step picks only the files the task needs](/diagrams/en/ccar-f-w3-d4-repo-vs-window.svg)
+
 ## The Map of What Comes Next
 
 | Later days (overview) | What they cover |
@@ -72,12 +74,12 @@
 
 **Question 1.** What is the most essential difference between a tool that only generates code and an agentic coding tool?
 
-A) The agentic coding tool produces longer code  
-B) The agentic coding tool reads files directly, runs commands and checks the results, and repeatedly decides its next action on its own  
-C) The tool that only generates code is always more accurate  
+A) The agentic coding tool reads files directly, runs commands and checks the results, and repeatedly decides its next action on its own  
+B) The tool that only generates code is always more accurate  
+C) The agentic coding tool produces longer code  
 D) The only difference between the two is the programming language they use  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: An agentic coding tool doesn't end at producing code. It repeats a loop in which it explores files directly, runs commands, observes the results, and then decides its next action on its own. This is the essential difference from a simple code-generation tool.
 
 ---
@@ -96,22 +98,22 @@ Explanation: A surface is only a difference in which environment you access it f
 
 **Question 3.** What is the best reason Claude Code explores and reads only the parts it needs instead of putting the entire repository into the model at once?
 
-A) The feature to read the entire repository does not exist yet  
-B) There is an upper limit on the number of tokens that fit in the context window  
-C) To hide files for security reasons  
-D) To skip the verification stage  
+A) To hide files for security reasons  
+B) The feature to read the entire repository does not exist yet  
+C) To skip the verification stage  
+D) There is an upper limit on the number of tokens that fit in the context window  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The context window has an upper limit on how many tokens fit at once. Since the entire repository cannot always be put in, the default behavior is to explore and read selectively, only the parts the task needs.
 
 ---
 
 **Question 4.** When several people use Claude Code in the same repository, which concept is needed so they don't have to explain the same rules over and over?
 
-A) Shared settings: leave the rules in the repository so that every user and session follows the same standard  
+A) Skipping the verification stage to speed things up  
 B) Writing a longer system prompt from scratch every time  
-C) Installing a completely different version of the tool for each user  
-D) Skipping the verification stage to speed things up  
+C) Shared settings: leave the rules in the repository so that every user and session follows the same standard  
+D) Installing a completely different version of the tool for each user  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: If shared settings are left in the repository, every user and session automatically follows the same rules (the commands that may be run, the files that must not be touched, and so on), so there is no need to explain them repeatedly. The specific settings format is covered in the later block D2.

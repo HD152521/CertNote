@@ -214,10 +214,10 @@ Tomorrow we widen the scope of security with TCP Wrapper, SELinux, and log manag
 
 **Question 1.** In the iptables filter table, which chain handles packets coming into this system from outside?
 
-A) OUTPUT
+A) PREROUTING
 B) FORWARD
 C) INPUT
-D) PREROUTING
+D) OUTPUT
 
 **Answer: C**
 
@@ -253,12 +253,12 @@ Explanation: Since it is an incoming SSH connection, the chain is `INPUT`, the p
 
 **Question 4.** Which correctly pairs the iptables option that inserts a rule at the very front of a chain with the option that appends one to the very end?
 
-A) Insert -A, append -I
-B) Insert -I, append -A
+A) Insert -I, append -A
+B) Insert -A, append -I
 C) Insert -D, append -R
 D) Insert -F, append -P
 
-**Answer: B**
+**Answer: A**
 
 Explanation: `-I` (Insert) inserts a rule at the very front (or the specified position) of the chain, and `-A` (Append) adds it at the very end. Because of the top-to-bottom matching order, position changes the result. `-D` is delete, `-R` is replace, `-F` is flush everything, and `-P` is set policy.
 
@@ -268,10 +268,10 @@ Explanation: `-I` (Insert) inserts a rule at the very front (or the specified po
 
 A) --runtime
 B) --temporary
-C) --permanent
-D) --persistent
+C) --persistent
+D) --permanent
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Changes with `firewall-cmd` are runtime (volatile) by default, and only with `--permanent` are they written to the configuration file and kept after a reboot. However, `--permanent` changes are not reflected immediately, so you must re-read them with `--reload` for them to apply to the current session as well.
 
@@ -279,12 +279,12 @@ Explanation: Changes with `firewall-cmd` are runtime (volatile) by default, and 
 
 **Question 6.** Among firewalld zones, which has the highest trust level and allows all traffic?
 
-A) drop
-B) block
-C) public
-D) trusted
+A) trusted
+B) drop
+C) block
+D) public
 
-**Answer: D**
+**Answer: A**
 
 Explanation: The `trusted` zone is the most open zone, allowing all traffic. `drop` blocks all connections with no response (most closed), `block` blocks while sending a rejection response, and `public` is the default zone that allows only selected services.
 
@@ -292,12 +292,12 @@ Explanation: The `trusted` zone is the most open zone, allowing all traffic. `dr
 
 **Question 7.** What must you do on the RHEL family to keep iptables rules after a reboot?
 
-A) Rules are saved permanently automatically, so no extra action is needed
-B) Save with service iptables save or iptables-save
-C) Run firewall-cmd --reload
-D) Run exportfs -ra
+A) Run firewall-cmd --reload
+B) Run exportfs -ra
+C) Rules are saved permanently automatically, so no extra action is needed
+D) Save with service iptables save or iptables-save
 
-**Answer: B**
+**Answer: D**
 
 Explanation: iptables rules exist only in memory, so they disappear on reboot if not saved. On the RHEL family, persist them with `service iptables save` or `iptables-save > /etc/sysconfig/iptables`. `firewall-cmd --reload` is for firewalld, and `exportfs` is for NFS.
 

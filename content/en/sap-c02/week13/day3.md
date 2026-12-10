@@ -88,46 +88,46 @@ SAP exam frequent mappings: (1) "RTO/RPO in minutes + global" → **Aurora Globa
 
 **Question 1.** A global service reads and writes simultaneously in multiple Regions, and even if one Region fails, other Regions must continue to accept writes without interruption. Temporary data inconsistency is acceptable to the business. What is the most appropriate database?
 
-A) RDS Multi-AZ (synchronous replication)
+A) Single-Region DynamoDB
 
-B) DynamoDB Global Table (multi-Region, multi-active)
+B) Aurora single Region + Read Replica
 
-C) Aurora single Region + Read Replica
+C) RDS Multi-AZ (synchronous replication)
 
-D) Single-Region DynamoDB
+D) DynamoDB Global Table (multi-Region, multi-active)
 
-**Answer: B**
-Explanation: DynamoDB Global Table is a multi-active structure in which every Region accepts writes; it chooses availability (AP) in the CAP theorem, so even if one Region fails, other Regions keep accepting writes. In exchange, it tolerates temporary inconsistency through last-writer-wins, which the question allows. A (RDS Multi-AZ) is synchronous replication within a single Region, not simultaneous multi-Region writes. C is vulnerable to a Region failure and writes go to a single Region. D is not multi-Region. Trap: "simultaneous writes in all Regions + always available + inconsistency tolerated" is AP (DynamoDB Global).
+**Answer: D**
+Explanation: DynamoDB Global Table is a multi-active structure in which every Region accepts writes; it chooses availability (AP) in the CAP theorem, so even if one Region fails, other Regions keep accepting writes. In exchange, it tolerates temporary inconsistency through last-writer-wins, which the question allows. C (RDS Multi-AZ) is synchronous replication within a single Region, not simultaneous multi-Region writes. B is vulnerable to a Region failure and writes go to a single Region. A is not multi-Region. Trap: "simultaneous writes in all Regions + always available + inconsistency tolerated" is AP (DynamoDB Global).
 
 ---
 
 **Question 2.** A distributed ML training job exchanges gradients across hundreds of nodes at every step, and inter-node communication latency determines training speed. Communication performance takes priority over availability. What is the most appropriate configuration?
 
-A) Spread nodes across multiple racks with a Spread Placement Group
+A) Partition Placement Group + EBS gp3
 
 B) Cluster Placement Group + EFA + FSx for Lustre
 
 C) Multi-AZ Auto Scaling Group
 
-D) Partition Placement Group + EBS gp3
+D) Spread nodes across multiple racks with a Spread Placement Group
 
 **Answer: B**
-Explanation: A Cluster PG places nodes densely in the same AZ and rack to minimize latency, EFA provides RDMA-level low latency for MPI/NCCL communication through OS-bypass, and FSx for Lustre supplies data at hundreds of GB/s — the standard trio for HPC and distributed training. A (Spread) is for isolation, so latency actually increases; C (Multi-AZ) slows communication because of inter-AZ latency; and D (Partition) is for large-scale distributed storage, not ultra-low-latency communication. Trap: "ultra-low-latency inter-node communication" is Cluster PG + EFA.
+Explanation: A Cluster PG places nodes densely in the same AZ and rack to minimize latency, EFA provides RDMA-level low latency for MPI/NCCL communication through OS-bypass, and FSx for Lustre supplies data at hundreds of GB/s — the standard trio for HPC and distributed training. D (Spread) is for isolation, so latency actually increases; C (Multi-AZ) slows communication because of inter-AZ latency; and A (Partition) is for large-scale distributed storage, not ultra-low-latency communication. Trap: "ultra-low-latency inter-node communication" is Cluster PG + EFA.
 
 ---
 
 **Question 3.** A read-intensive application reads the same items from DynamoDB tens of thousands of times per second, resulting in high latency and cost. You want microsecond responses while minimizing application code changes. What is the most appropriate solution?
 
-A) Implement ElastiCache for Redis with cache-aside
+A) Greatly increase DynamoDB read capacity (RCU)
 
-B) Add DAX (DynamoDB Accelerator)
+B) Implement ElastiCache for Redis with cache-aside
 
-C) Greatly increase DynamoDB read capacity (RCU)
+C) Add DAX (DynamoDB Accelerator)
 
 D) Add an Aurora Read Replica
 
-**Answer: B**
-Explanation: DAX is an in-memory cache dedicated to DynamoDB and is API-compatible with DynamoDB, so almost no code change is needed, and on a cache hit it provides microsecond responses and read cost savings at the same time. A (ElastiCache) is a general-purpose cache but requires you to write the cache-aside logic yourself, so the code change is large. C only increases cost and does not guarantee microsecond responses. D is for Aurora, not DynamoDB. Trap: "DynamoDB-specific + minimal code changes + microseconds" is the direct answer for DAX.
+**Answer: C**
+Explanation: DAX is an in-memory cache dedicated to DynamoDB and is API-compatible with DynamoDB, so almost no code change is needed, and on a cache hit it provides microsecond responses and read cost savings at the same time. B (ElastiCache) is a general-purpose cache but requires you to write the cache-aside logic yourself, so the code change is large. A only increases cost and does not guarantee microsecond responses. D is for Aurora, not DynamoDB. Trap: "DynamoDB-specific + minimal code changes + microseconds" is the direct answer for DAX.
 
 ---
 
@@ -148,30 +148,30 @@ Explanation: A simultaneous retry storm (thundering herd) is solved by adding ji
 
 **Question 5.** In a system, producers push messages faster than consumers can process them, causing message loss and timeouts. You want messages that fail processing to be isolated and reprocessed separately without blocking the normal flow. What is the most appropriate design?
 
-A) Fan out directly to consumers with SNS
+A) Connect Lambda directly with synchronous invocation
 
-B) Buffer with SQS and isolate messages that fail processing in a DLQ
+B) Process directly with DynamoDB Streams
 
-C) Connect Lambda directly with synchronous invocation
+C) Buffer with SQS and isolate messages that fail processing in a DLQ
 
-D) Process directly with DynamoDB Streams
+D) Fan out directly to consumers with SNS
 
-**Answer: B**
-Explanation: For a producer-consumer rate mismatch, buffer with an SQS queue so consumers poll at their own pace (absorbing backpressure), and isolate messages that fail processing in a DLQ (Dead Letter Queue) so they can be reprocessed without blocking the normal flow. A (direct SNS) and C (synchronous invocation) cause loss and timeouts if the consumer cannot keep up. D is not a decoupling or buffering mechanism for this purpose. Trap: "absorbing inflow surges + isolating failures" is SQS + DLQ.
+**Answer: C**
+Explanation: For a producer-consumer rate mismatch, buffer with an SQS queue so consumers poll at their own pace (absorbing backpressure), and isolate messages that fail processing in a DLQ (Dead Letter Queue) so they can be reprocessed without blocking the normal flow. D (direct SNS) and A (synchronous invocation) cause loss and timeouts if the consumer cannot keep up. B is not a decoupling or buffering mechanism for this purpose. Trap: "absorbing inflow surges + isolating failures" is SQS + DLQ.
 
 ---
 
 **Question 6.** A team adopted Aurora Global Database, and the documentation states that the RPO is "not 0 but under 1 second." What best explains this RPO characteristic?
 
-A) Aurora Global uses synchronous replication, so the RPO is always 0
+A) Aurora Global uses asynchronous cross-Region replication, so a data loss window of under 1 second exists
 
-B) Aurora Global uses asynchronous cross-Region replication, so a data loss window of under 1 second exists
+B) An RPO under 1 second is merely a marketing expression and is actually 0
 
-C) An RPO under 1 second is merely a marketing expression and is actually 0
+C) Aurora Global uses synchronous replication, so the RPO is always 0
 
 D) Aurora Global does not perform replication
 
-**Answer: B**
-Explanation: Aurora Global Database uses asynchronous cross-Region replication. Binding all Regions synchronously would cause latency to explode (the EL trade-off of PACELC), so it reduces latency with asynchronous replication in exchange for allowing a possible data loss window (RPO) of under 1 second. A mistakes it for synchronous, and C and D are not factual. Trap: if the RPO is "not 0 but under 1 second," it is asynchronous replication and reflects the latency-versus-consistency trade-off (PACELC).
+**Answer: A**
+Explanation: Aurora Global Database uses asynchronous cross-Region replication. Binding all Regions synchronously would cause latency to explode (the EL trade-off of PACELC), so it reduces latency with asynchronous replication in exchange for allowing a possible data loss window (RPO) of under 1 second. C mistakes it for synchronous, and B and D are not factual. Trap: if the RPO is "not 0 but under 1 second," it is asynchronous replication and reflects the latency-versus-consistency trade-off (PACELC).
 
 ---

@@ -14,6 +14,8 @@ Understanding this evaluation order lines up Domain 1's identity and authorizati
 
 > 🔍 **Going deeper**: The internal principle by which an EC2 instance accesses S3 without hardcoding access keys in the code lives in the **Instance Metadata Service (IMDS)**. When you attach an IAM Role to EC2, AWS plants temporary credentials (a key + session token issued by STS, usually auto-rotated every 6 hours) at the metadata endpoint on the link-local address 169.254.169.254. The SDK queries this endpoint automatically to obtain the key, so no secret remains in the code. The crux for both the exam and practice here is **IMDSv2** — v1 was a plain HTTP GET, so metadata could be exfiltrated via SSRF (Server-Side Request Forgery) attacks, but v2 is a **session-oriented** scheme that returns data only after you first obtain a session token via PUT, making it hard to bypass with SSRF. The 2019 Capital One incident was precisely this IMDSv1 + SSRF combination that leaked 100 million customer records, which is why AWS has since pushed to make IMDSv2 the default and enforced.
 
+![IMDSv1 hands out credentials to a single tokenless GET while IMDSv2 needs a session token fetched by PUT, so SSRF can hardly steal them.](/diagrams/en/saa-c03-w12-d1-imds-v1-vs-v2.svg)
+
 > 📚 **Case study**: The July 2019 Capital One data breach is the most-cited incident in cloud security history. An external attacker (a former AWS employee) succeeded with an SSRF attack through a misconfigured WAF and extracted the IAM Role's temporary credentials from the EC2 instance's IMDSv1. Because those credentials had excessively broad permissions (over-privilege, a violation of least privilege), the attacker could read entire S3 buckets, and roughly 106 million credit-card application records were exposed. The lesson is threefold — ① block the SSRF path with IMDSv2, ② grant IAM Roles **only least privilege**, and ③ a single firewall misconfiguration (WAF/SG) can bring down the whole chain. This is why the SAA exam repeatedly asks "EC2 should use a Role, not hardcoded keys."
 
 ## Encryption Is Layered by the Envelope Structure of "Who Holds the Key"
@@ -104,26 +106,26 @@ In the next article, we'll re-weave Domain 2, resilience architecture, the same 
 **Question 1.** An IAM user has an Identity policy granting read permission on an S3 bucket. However, the SCP of the organization the user belongs to explicitly Denies that S3 action. What is the result?
 
 A) The Identity policy's Allow takes precedence, so access is permitted
-B) The SCP's explicit Deny takes precedence, so access is blocked
-C) The two conflict, so it's decided after administrator approval
-D) If a bucket policy exists, it makes the final decision
+B) The two conflict, so it's decided after administrator approval
+C) If a bucket policy exists, it makes the final decision
+D) The SCP's explicit Deny takes precedence, so access is blocked
 
-**Answer: B**
+**Answer: D**
 
-Explanation: In IAM policy evaluation, an **explicit Deny takes precedence over any Allow**, and an SCP is a guardrail (ceiling) draped over the entire organization, so even if an in-account Identity policy grants an Allow, an SCP Deny blocks it unconditionally. The evaluation order is explicit Deny → SCP permission → Boundary/Resource/Session intersection → Identity Allow. A has the evaluation order backwards, C is wrong because IAM has no such conflict-approval mechanism, and D is wrong because a bucket policy cannot beat an explicit Deny or SCP either. Key signal: "SCP Denies" = every Allow above it is void.
+Explanation: In IAM policy evaluation, an **explicit Deny takes precedence over any Allow**, and an SCP is a guardrail (ceiling) draped over the entire organization, so even if an in-account Identity policy grants an Allow, an SCP Deny blocks it unconditionally. The evaluation order is explicit Deny → SCP permission → Boundary/Resource/Session intersection → Identity Allow. A has the evaluation order backwards, B is wrong because IAM has no such conflict-approval mechanism, and C is wrong because a bucket policy cannot beat an explicit Deny or SCP either. Key signal: "SCP Denies" = every Allow above it is void.
 
 ---
 
 **Question 2.** An EC2 application needs to access S3. What is the most recommended approach for security, and what defense should be applied alongside it?
 
-A) Hardcode access keys in the code and manage them via environment variables
-B) Attach an IAM Role to the instance and enforce IMDSv2
-C) Open the bucket to public-read and access it without keys
-D) Route access through a NAT Gateway to bypass permission needs
+A) Route access through a NAT Gateway to bypass permission needs
+B) Hardcode access keys in the code and manage them via environment variables
+C) Attach an IAM Role to the instance and enforce IMDSv2
+D) Open the bucket to public-read and access it without keys
 
-**Answer: B**
+**Answer: C**
 
-Explanation: When EC2 calls an AWS API, attach an **IAM Role (instance profile)** instead of hardcoding access keys, so IMDS automatically provides temporary credentials. On top of that you must **enforce IMDSv2** to prevent SSRF attacks from stealing the credentials from metadata — the 2019 Capital One incident leaked 100 million records precisely via IMDSv1 + SSRF. A risks key exposure, C exposes all data, and D is an irrelevant network path (NAT does not provide authentication). "EC2 → API = Role + IMDSv2" is a security-domain regular answer.
+Explanation: When EC2 calls an AWS API, attach an **IAM Role (instance profile)** instead of hardcoding access keys, so IMDS automatically provides temporary credentials. On top of that you must **enforce IMDSv2** to prevent SSRF attacks from stealing the credentials from metadata — the 2019 Capital One incident leaked 100 million records precisely via IMDSv1 + SSRF. B risks key exposure, D exposes all data, and A is an irrelevant network path (NAT does not provide authentication). "EC2 → API = Role + IMDSv2" is a security-domain regular answer.
 
 ---
 
@@ -142,12 +144,12 @@ Explanation: KMS call-cost reduction is solved with **S3 Bucket Keys**, which re
 
 **Question 4.** A security team wants to detect, respectively, (1) whether EC2 has unpatched CVEs, (2) whether someone is abnormally communicating for cryptomining, and (3) whether S3 contains PII like national-ID numbers. What is the correct combination of services?
 
-A) (1) GuardDuty (2) Inspector (3) Config
-B) (1) Inspector (2) GuardDuty (3) Macie
-C) (1) Macie (2) Inspector (3) GuardDuty
-D) (1) Config (2) Macie (3) Inspector
+A) (1) Inspector (2) GuardDuty (3) Macie
+B) (1) GuardDuty (2) Inspector (3) Config
+C) (1) Config (2) Macie (3) Inspector
+D) (1) Macie (2) Inspector (3) GuardDuty
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The three detection services have cleanly divided roles — **Inspector** scans EC2/container OS and software **vulnerabilities (CVEs)**, **GuardDuty** ML-analyzes logs to detect **threat behavior** like cryptomining and malicious-IP communication, and **Macie** auto-classifies **PII** in S3. Confusing these three is Domain 1's biggest trap. Keyword matching: "CVE/patch" → Inspector, "abnormal behavior/mining/malicious IP" → GuardDuty, "sensitive data/PII" → Macie. All three only detect; blocking must be wired via EventBridge + Lambda.
 
@@ -178,14 +180,14 @@ Explanation: **CloudHSM** is a FIPS 140-2 Level 3 certified **single-tenant dedi
 
 **Question 7.** A team wants to block traffic coming from a specific malicious IP range (CIDR) across an entire subnet. What is the appropriate tool?
 
-A) Add a Deny rule to a Security Group
-B) Add a Deny rule for that CIDR to a NACL
+A) Modify the KMS key policy
+B) Add a Deny rule to a Security Group
 C) Deny the IP with an IAM policy
-D) Modify the KMS key policy
+D) Add a Deny rule for that CIDR to a NACL
 
-**Answer: B**
+**Answer: D**
 
-Explanation: To **block (Deny)** a specific IP, you must use a **NACL** — a subnet-level stateless filter that supports **both** Allow and Deny rules. **A Security Group allows only Allow rules and has no Deny** (A), so it cannot block an IP. An IAM policy (C) governs AWS API permissions, not network packets, and a KMS key policy (D) is unrelated to encryption permissions. "IP block / broad subnet block" = NACL Deny is the answer. The Allow-only vs. Deny-capable difference between SG and NACL is Domain 1's key distinction.
+Explanation: To **block (Deny)** a specific IP, you must use a **NACL** — a subnet-level stateless filter that supports **both** Allow and Deny rules. **A Security Group allows only Allow rules and has no Deny** (B), so it cannot block an IP. An IAM policy (C) governs AWS API permissions, not network packets, and a KMS key policy (A) is unrelated to encryption permissions. "IP block / broad subnet block" = NACL Deny is the answer. The Allow-only vs. Deny-capable difference between SG and NACL is Domain 1's key distinction.
 
 ---
 

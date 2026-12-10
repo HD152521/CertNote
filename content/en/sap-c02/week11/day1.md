@@ -136,46 +136,46 @@ SAP exam mapping: (1) "control key policy, rotation, and audit directly" → **C
 
 **Question 1.** You copy an RDS snapshot encrypted in us-east-1 to ap-northeast-2 to build a DR environment. On failure it must restore immediately without extra KMS calls or re-encryption, and you want to control key access permissions differently in the two Regions. What is the best fit?
 
-A) Single-Region CMK + re-encrypt every time on Cross-Region Snapshot Copy
+A) AWS Managed Key
 
-B) Multi-Region Key (Primary + Replica)
+B) Import Key Material separately into each of the two Regions
 
-C) Import Key Material separately into each of the two Regions
+C) Single-Region CMK + re-encrypt every time on Cross-Region Snapshot Copy
 
-D) AWS Managed Key
+D) Multi-Region Key (Primary + Replica)
 
-**Answer: B**
-Explanation: MRK replicates the same key material across multiple Regions and has the same key ID, so ciphertext encrypted in one Region is decrypted directly by the Replica in another Region without a separate call. Separate per-Region Key Policies keep access control separate too. A is inefficient because an ordinary CMK is Region-bound, so Cross-Region decryption needs extra calls and re-encryption. C is unsuitable for DR because the two imported keys become different keys (the same ciphertext can't be decrypted on both sides) and automatic rotation isn't possible either. D can't control policy or rotation and is Region-bound. Trap: "Cross-Region same-key decryption + DR" is MRK.
+**Answer: D**
+Explanation: MRK replicates the same key material across multiple Regions and has the same key ID, so ciphertext encrypted in one Region is decrypted directly by the Replica in another Region without a separate call. Separate per-Region Key Policies keep access control separate too. C is inefficient because an ordinary CMK is Region-bound, so Cross-Region decryption needs extra calls and re-encryption. B is unsuitable for DR because the two imported keys become different keys (the same ciphertext can't be decrypted on both sides) and automatic rotation isn't possible either. A can't control policy or rotation and is Region-bound. Trap: "Cross-Region same-key decryption + DR" is MRK.
 
 ---
 
 **Question 2.** A Lambda function must decrypt data with a KMS CMK. Even though `kms:Decrypt` was granted in the Lambda execution role's IAM, AccessDenied occurs. What is the most likely cause and fix?
 
-A) Lambda cannot call KMS
+A) An SCP is blocking all KMS
 
 B) The Key Policy has no IAM delegation to the account root, so the IAM permission is void - add the delegation to the Key Policy
 
 C) A Grant must be created first
 
-D) An SCP is blocking all KMS
+D) Lambda cannot call KMS
 
 **Answer: B**
-Explanation: In KMS, the Key Policy is the root of permissions. If the Key Policy lacks an IAM delegation statement such as `Principal: {AWS: account-root}` + `kms:*`, then no matter how much you allow `kms:Decrypt` in IAM, it has no effect. The fix is to state the IAM delegation in the Key Policy or to allow the Lambda role directly in the Key Policy. A is wrong (Lambda can call KMS). C: a Grant is not required (IAM delegation is enough). D is not a typical cause and there is no clue for it. Trap: the classic cause of "I only gave IAM and it's denied" is a missing Key Policy delegation.
+Explanation: In KMS, the Key Policy is the root of permissions. If the Key Policy lacks an IAM delegation statement such as `Principal: {AWS: account-root}` + `kms:*`, then no matter how much you allow `kms:Decrypt` in IAM, it has no effect. The fix is to state the IAM delegation in the Key Policy or to allow the Lambda role directly in the Key Policy. D is wrong (Lambda can call KMS). C: a Grant is not required (IAM delegation is enough). A is not a typical cause and there is no clue for it. Trap: the classic cause of "I only gave IAM and it's denied" is a missing Key Policy delegation.
 
 ---
 
 **Question 3.** Regulation requires generating encryption key material in your own on-premises environment, AWS must not keep the key permanently, and an expiration date must be set on the key. Automatic rotation is not required. What is the best fit?
 
-A) Customer Managed Key (KMS-generated) + automatic rotation
+A) Imported Key Material (BYOK)
 
-B) Imported Key Material (BYOK)
+B) Multi-Region Key
 
 C) AWS Managed Key
 
-D) Multi-Region Key
+D) Customer Managed Key (KMS-generated) + automatic rotation
 
-**Answer: B**
-Explanation: With BYOK (Imported Key Material), key material is generated externally (your own HSM) and imported into KMS, and if you set an expiration date, KMS keeps only a cache and deletes it at expiry. A doesn't fit the "self-generated" requirement because KMS generates the key, and BYOK can't do automatic rotation (the question doesn't need automatic rotation, so BYOK fits). C gives no control. D is unrelated to the key provenance and expiration requirements. Trap: "externally generated + expiration setting" is Imported, but if "automatic rotation required" also appears, that is a contradiction and that option is wrong.
+**Answer: A**
+Explanation: With BYOK (Imported Key Material), key material is generated externally (your own HSM) and imported into KMS, and if you set an expiration date, KMS keeps only a cache and deletes it at expiry. D doesn't fit the "self-generated" requirement because KMS generates the key, and BYOK can't do automatic rotation (the question doesn't need automatic rotation, so BYOK fits). C gives no control. B is unrelated to the key provenance and expiration requirements. Trap: "externally generated + expiration setting" is Imported, but if "automatic rotation required" also appears, that is a contradiction and that option is wrong.
 
 ---
 
@@ -183,29 +183,29 @@ Explanation: With BYOK (Imported Key Material), key material is generated extern
 
 A) Pure KMS CMK (multi-tenant)
 
-B) KMS Custom Key Store + CloudHSM cluster
+B) Imported Key Material
 
 C) Secrets Manager
 
-D) Imported Key Material
+D) KMS Custom Key Store + CloudHSM cluster
 
-**Answer: B**
-Explanation: Custom Key Store keeps KMS's familiar API while storing the actual key material only inside the customer's dedicated CloudHSM cluster (single-tenant, FIPS 140-2 Level 3). A is multi-tenant and falls short of the "single-tenant L3" requirement. C is a secret store, not HSM key management. D: even an imported key is stored in KMS's multi-tenant HSM, so it doesn't meet the single-tenant requirement. Trap: "single-tenant + FIPS L3 + keep the KMS API" is Custom Key Store + CloudHSM.
+**Answer: D**
+Explanation: Custom Key Store keeps KMS's familiar API while storing the actual key material only inside the customer's dedicated CloudHSM cluster (single-tenant, FIPS 140-2 Level 3). A is multi-tenant and falls short of the "single-tenant L3" requirement. C is a secret store, not HSM key management. B: even an imported key is stored in KMS's multi-tenant HSM, so it doesn't meet the single-tenant requirement. Trap: "single-tenant + FIPS L3 + keep the KMS API" is Custom Key Store + CloudHSM.
 
 ---
 
 **Question 5.** An AWS service (for example, EBS) temporarily uses your CMK to encrypt a volume, and when the work is done that delegation must be revoked immediately. You need a fine-grained temporary delegation. Which mechanism is it?
 
-A) Permanently add the service Principal to the Key Policy
+A) KMS Grant
 
-B) Add an IAM Role
+B) Permanently add the service Principal to the Key Policy
 
-C) KMS Grant
+C) STS AssumeRole
 
-D) STS AssumeRole
+D) Add an IAM Role
 
-**Answer: C**
-Explanation: A Grant is a temporary, fine-grained delegation that can be created and revoked programmatically, allows only specific operations, and is revoked immediately with `RetireGrant`/`RevokeGrant`. AWS service integrations (EBS, RDS, etc.) use Grants internally. A is a permanent delegation that doesn't fit the "revoke immediately" requirement and bloats the Key Policy. B (IAM Role) is not a mechanism for temporarily revoking KMS permissions. D (STS) issues credentials and is not a KMS key delegation. Trap: "a service's temporary, revocable, fine-grained delegation" is a Grant.
+**Answer: A**
+Explanation: A Grant is a temporary, fine-grained delegation that can be created and revoked programmatically, allows only specific operations, and is revoked immediately with `RetireGrant`/`RevokeGrant`. AWS service integrations (EBS, RDS, etc.) use Grants internally. B is a permanent delegation that doesn't fit the "revoke immediately" requirement and bloats the Key Policy. D (IAM Role) is not a mechanism for temporarily revoking KMS permissions. C (STS) issues credentials and is not a KMS key delegation. Trap: "a service's temporary, revocable, fine-grained delegation" is a Grant.
 
 ---
 
@@ -215,24 +215,24 @@ A) The key is deleted immediately and the data is permanently unrecoverable
 
 B) There is a 7-30 day PendingDeletion waiting period, within which the deletion can be canceled
 
-C) Key deletion is impossible
+C) The data is automatically re-encrypted with an AWS Managed Key
 
-D) The data is automatically re-encrypted with an AWS Managed Key
+D) Key deletion is impossible
 
 **Answer: B**
-Explanation: KMS key deletion enforces a PendingDeletion waiting period of a minimum of 7 days to a maximum of 30 days, and within it you can recover with `CancelKeyDeletion`. Deleting a key makes all data encrypted with it permanently unrecoverable, so it is a forced grace period to prevent mistakes. A is wrong (no immediate deletion). C is also wrong (deletion after the wait is possible). D: there is no such automatic re-encryption mechanism. Trap: the key point for KMS keys is "no immediate deletion; deletion after a 7-30 day grace period."
+Explanation: KMS key deletion enforces a PendingDeletion waiting period of a minimum of 7 days to a maximum of 30 days, and within it you can recover with `CancelKeyDeletion`. Deleting a key makes all data encrypted with it permanently unrecoverable, so it is a forced grace period to prevent mistakes. A is wrong (no immediate deletion). D is also wrong (deletion after the wait is possible). C: there is no such automatic re-encryption mechanism. Trap: the key point for KMS keys is "no immediate deletion; deletion after a 7-30 day grace period."
 
 ---
 
 **Question 7.** KMS's `Encrypt` API accepts only up to 4KB. What is the standard way to efficiently encrypt a multi-GB S3 object with KMS?
 
-A) Split the object into 4KB pieces and call KMS Encrypt millions of times
+A) KMS can't encrypt large objects, so store in plaintext
 
-B) Envelope encryption - encrypt the object locally with the plaintext DEK received from GenerateDataKey, and store only the encrypted DEK together with the object
+B) Send the object directly to CloudHSM
 
-C) Send the object directly to CloudHSM
+C) Envelope encryption - encrypt the object locally with the plaintext DEK received from GenerateDataKey, and store only the encrypted DEK together with the object
 
-D) KMS can't encrypt large objects, so store in plaintext
+D) Split the object into 4KB pieces and call KMS Encrypt millions of times
 
-**Answer: B**
-Explanation: In envelope encryption, GenerateDataKey returns a plaintext DEK and an encrypted DEK. You quickly encrypt the large object locally (AES-256) with the plaintext DEK, discard the plaintext DEK immediately, and store only the encrypted DEK with the object. To decrypt, you unwrap the encrypted DEK with KMS to get the plaintext DEK. A is inefficient and expensive because network round trips explode (an anti-pattern). C is not how it works. D is a security violation. Trap: "large data + KMS" is always envelope encryption, and KMS protects only the small DEK with the master key.
+**Answer: C**
+Explanation: In envelope encryption, GenerateDataKey returns a plaintext DEK and an encrypted DEK. You quickly encrypt the large object locally (AES-256) with the plaintext DEK, discard the plaintext DEK immediately, and store only the encrypted DEK with the object. To decrypt, you unwrap the encrypted DEK with KMS to get the plaintext DEK. D is inefficient and expensive because network round trips explode (an anti-pattern). B is not how it works. A is a security violation. Trap: "large data + KMS" is always envelope encryption, and KMS protects only the small DEK with the master key.

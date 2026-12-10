@@ -116,7 +116,7 @@ Failover 라우팅에서 Primary Health Check가 Unhealthy가 되면 모든 쿼�
 
 ## Savings Plans 비용 계산 통합 복습
 
-DR과 글로벌 아키텍처에서 비용 최적화는 SAP-C02 도메인 4(지속적 개선) 영역이다.
+DR과 글로벌 아키텍처에서 비용 최적화는 SAP-C03 도메인 3(비용 최적화 아키텍처 설계) 영역이다.
 
 **Compute Savings Plans vs EC2 Instance Savings Plans**:
 
@@ -205,60 +205,60 @@ RTO ~0, 동시 서빙?
 
 **문제 1.** 한 글로벌 핀테크 회사가 us-east-1(Primary)과 ap-northeast-2(Secondary)로 Aurora Global Database를 운영한다. 장애 시 데이터 손실을 5초 이내로 제한해야 한다. 운영팀이 DB Replication Lag을 모니터링하다가 Lag이 급증하면 자동 페일오버를 막고 싶다. 어떤 구성이 가장 적합한가?
 
-A) Route 53 Failover Health Check (자동 전환)
-B) CloudWatch 알람(AuroraGlobalDBReplicationLag > 5초) → Lambda가 게이트용 Routing Control을 OFF → R53 ARC Gating Rule로 페일오버 차단 + 수동 Routing Control
-C) CloudWatch Alarm → Lambda → Route 53 레코드 자동 변경
-D) DynamoDB Global Tables로 DB 교체
+A) DynamoDB Global Tables로 DB 교체
+B) CloudWatch Alarm → Lambda → Route 53 레코드 자동 변경
+C) Route 53 Failover Health Check (자동 전환)
+D) CloudWatch 알람(AuroraGlobalDBReplicationLag > 5초) → Lambda가 게이트용 Routing Control을 OFF → R53 ARC Gating Rule로 페일오버 차단 + 수동 Routing Control
 
-**정답: B**
-해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. ARC SafetyRule은 CloudWatch 지표를 직접 평가하지 못하므로, 알람 → Lambda로 게이트용 Routing Control을 끄고 Gating Rule이 그 상태를 참조하게 한다. 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(A, C)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. D는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
+**정답: D**
+해설: "Lag 조건부 페일오버 금지 + 수동 전환" = R53 ARC. ARC SafetyRule은 CloudWatch 지표를 직접 평가하지 못하므로, 알람 → Lambda로 게이트용 Routing Control을 끄고 Gating Rule이 그 상태를 참조하게 한다. 실제 전환은 Routing Control을 사람이 조작한다. 자동 Failover(C, B)는 Lag 상태를 인식하지 못해 5초 초과 시 데이터 손실이 발생할 수 있다. A는 OLTP Aurora를 DynamoDB로 교체하는 것은 스키마 재설계가 필요한 Refactor로, 이 시나리오의 요구와 무관하다.
 
 ---
 
 **문제 2.** 한 전자상거래 회사가 유럽 사용자는 eu-west-1, 아시아 사용자는 ap-northeast-2에서 서비스하고 싶다. 두 리전 모두 정상이면 각 리전의 사용자가 각자 리전으로 가고, 어느 리전이 장애나면 나머지 리전이 전체를 처리해야 한다. Route 53 구성은?
 
-A) Geolocation 단독 (EU→eu-west-1, AS→ap-northeast-2, Default 없음)
+A) Geolocation + Health Check 연동 (Primary Geolocation + Health Check 실패 시 Failover Default 레코드로)
 B) Weighted (50:50)
-C) Geolocation + Health Check 연동 (Primary Geolocation + Health Check 실패 시 Failover Default 레코드로)
+C) Geolocation 단독 (EU→eu-west-1, AS→ap-northeast-2, Default 없음)
 D) Latency-Based Routing
 
-**정답: C**
-해설: Geolocation은 국가별 고정 매핑이다. 기본적으로 EU→eu-west-1, AS→ap-northeast-2로 보내되, eu-west-1이 장애 나면 EU 레코드의 Health Check가 Unhealthy가 되고 Route 53이 Default 레코드(ap-northeast-2)로 폴백한다. A는 Default 레코드가 없어 장애 시 매핑 없는 국가 또는 장애 리전 사용자에게 NODATA가 반환된다. D는 성능 기반이라 데이터 주권 요구가 있으면 부적합.
+**정답: A**
+해설: Geolocation은 국가별 고정 매핑이다. 기본적으로 EU→eu-west-1, AS→ap-northeast-2로 보내되, eu-west-1이 장애 나면 EU 레코드의 Health Check가 Unhealthy가 되고 Route 53이 Default 레코드(ap-northeast-2)로 폴백한다. C는 Default 레코드가 없어 장애 시 매핑 없는 국가 또는 장애 리전 사용자에게 NODATA가 반환된다. D는 성능 기반이라 데이터 주권 요구가 있으면 부적합.
 
 ---
 
 **문제 3.** 한 미디어 회사가 CloudFront로 HLS 스트리밍 서비스를 운영한다. 유료 가입자만 영상을 볼 수 있어야 하고, 로그인 후 수백 개의 .ts 세그먼트에 매번 인증이 필요하다. 가장 효율적인 CloudFront 접근 제어 방법은?
 
 A) 각 .ts 파일마다 Signed URL 발급
-B) 로그인 시 Signed Cookies 발급 (이후 모든 .ts 요청에 자동 포함)
+B) S3 버킷 정책으로 IP 화이트리스트
 C) CloudFront Functions로 모든 요청에 JWT 검증
-D) S3 버킷 정책으로 IP 화이트리스트
+D) 로그인 시 Signed Cookies 발급 (이후 모든 .ts 요청에 자동 포함)
 
-**정답: B**
-해설: HLS 스트리밍에서 .ts 세그먼트가 수백~수천 개면 Signed URL을 매번 발급하는 것은 비효율적이다. Signed Cookies는 로그인 시 한 번 발급하면 이후 모든 요청에 쿠키가 자동 포함돼 전체 콘텐츠 디렉토리를 커버한다. C는 CloudFront Functions가 외부 시스템 호출(JWT 검증 API)을 할 수 없어 Lambda@Edge가 필요하며, 모든 세그먼트 요청에 Lambda 비용이 발생한다. D는 사용자 IP가 변하면 차단되는 문제가 있다.
+**정답: D**
+해설: HLS 스트리밍에서 .ts 세그먼트가 수백~수천 개면 Signed URL을 매번 발급하는 것은 비효율적이다. Signed Cookies는 로그인 시 한 번 발급하면 이후 모든 요청에 쿠키가 자동 포함돼 전체 콘텐츠 디렉토리를 커버한다. C는 CloudFront Functions가 외부 시스템 호출(JWT 검증 API)을 할 수 없어 Lambda@Edge가 필요하며, 모든 세그먼트 요청에 Lambda 비용이 발생한다. B는 사용자 IP가 변하면 차단되는 문제가 있다.
 
 ---
 
 **문제 4.** 한 회사의 글로벌 게임이 UDP 기반 멀티플레이어 서버를 운영하고, 기업 B2B 파트너가 자신의 방화벽에 서버 IP를 등록해야 한다. 동시에 공격으로부터 게임 서버를 보호해야 한다. 어떤 구성이 가장 적합한가?
 
-A) CloudFront + AWS WAF
-B) Global Accelerator + AWS Shield Advanced
-C) Route 53 LBR + ALB + WAF
-D) API Gateway + Lambda@Edge
+A) Global Accelerator + AWS Shield Advanced
+B) API Gateway + Lambda@Edge
+C) CloudFront + AWS WAF
+D) Route 53 LBR + ALB + WAF
 
-**정답: B**
+**정답: A**
 해설: UDP 프로토콜 + 고정 IP(방화벽 화이트리스트) = AGA 필수. CloudFront는 UDP 불지원. AGA + Shield Advanced는 AGA Anycast IP를 통한 L3/L4 DDoS 공격을 PoP 레벨에서 흡수한다. CloudFront의 WAF는 L7이라 UDP에는 적용 불가. Route 53 LBR은 고정 IP를 제공하지 않는다.
 
 ---
 
 **문제 5.** 한 금융 회사가 Aurora Global Database(Primary: us-east-1, Secondary: ap-northeast-2)의 Managed Planned Failover를 실행했다. ap-northeast-2가 새 Primary가 됐다. 이 과정에서 데이터 손실이 발생했는가?
 
-A) 예. Managed Planned Failover도 결국 비동기 복제 기반이라 전환 시점의 Replication Lag(1초 미만)만큼 데이터가 손실된다
-B) 아니오. Managed Planned Failover는 Secondary가 완전 동기화될 때까지 기다리고 전환하므로 데이터 손실이 없다
-C) 예. Aurora Storage Layer 특성상 항상 1초 미만의 데이터 손실(RPO ~1초)이 고정적으로 발생한다
-D) 전환 자체가 진행 중 트랜잭션 충돌로 실패해, Secondary를 수동 promote한 뒤 재시도해야 한다
+A) 아니오. Managed Planned Failover는 Secondary가 완전 동기화될 때까지 기다리고 전환하므로 데이터 손실이 없다
+B) 전환 자체가 진행 중 트랜잭션 충돌로 실패해, Secondary를 수동 promote한 뒤 재시도해야 한다
+C) 예. Managed Planned Failover도 결국 비동기 복제 기반이라 전환 시점의 Replication Lag(1초 미만)만큼 데이터가 손실된다
+D) 예. Aurora Storage Layer 특성상 항상 1초 미만의 데이터 손실(RPO ~1초)이 고정적으로 발생한다
 
-**정답: B**
+**정답: A**
 해설: Aurora Global Database의 Managed Planned Failover는 Aurora가 Secondary를 Primary와 완전히 동기화한 후 Primary를 강등하고 Secondary를 승격한다. RPO = 0, 데이터 손실 없음. 반면 Unplanned Failover(재해 상황, Primary 갑자기 죽음)는 Replication Lag만큼 데이터 손실이 발생할 수 있다. 이 차이가 시험에서 자주 출제된다. (현재 AWS 명칭은 계획된 전환이 Switchover다.)
 
 ---
@@ -266,47 +266,47 @@ D) 전환 자체가 진행 중 트랜잭션 충돌로 실패해, Secondary를 �
 **문제 6.** 한 SaaS 회사가 us-east-1에 EC2 100대를 운영 중이다. 현재 On-Demand. 트래픽이 안정적이고 앞으로 1년간 동일 규모로 운영할 예정이다. 인스턴스 패밀리를 바꿀 가능성은 없다. 비용을 최대로 절감하는 옵션은?
 
 A) Compute Savings Plans 1년
-B) EC2 Instance Savings Plans 1년
+B) Reserved Instances (3년 All Upfront)
 C) Spot Instances
-D) Reserved Instances (3년 All Upfront)
+D) EC2 Instance Savings Plans 1년
 
-**정답: B**
+**정답: D**
 해설: 인스턴스 패밀리 고정 + 1년 약정 + 비용 최대 절감 = EC2 Instance Savings Plans 1년이 Compute Savings Plans 1년보다 할인율이 높다(최대 72% vs 66%). 인스턴스 패밀리를 바꿀 가능성이 없다면 더 엄격한 약정의 더 높은 할인을 선택한다. Spot은 스테이트풀 프로덕션 워크로드 100대에 전면 적용 부적합(중단 위험). RI 3년은 약정이 너무 길고 1년만 필요하다는 조건과 불일치.
 
 ---
 
 **문제 7.** CloudFront Origin Failover와 Route 53 Failover의 결정적 차이는?
 
-A) CloudFront Origin Failover는 리전 간 글로벌 전환을 담당하고, Route 53 Failover는 동일 리전 내 AZ 간 전환만 담당한다
-B) CloudFront Origin Failover는 HTTP 응답 코드 기반 즉각 요청 재시도, Route 53 Failover는 DNS TTL 후 전환
-C) 두 서비스 모두 Health Check 실패를 감지한 뒤 DNS 레코드를 변경하는 동일한 방식으로 작동한다
-D) Route 53 Failover가 클라이언트 DNS 캐시를 우회하므로 CloudFront Origin Failover보다 항상 빠르다
+A) CloudFront Origin Failover는 HTTP 응답 코드 기반 즉각 요청 재시도, Route 53 Failover는 DNS TTL 후 전환
+B) CloudFront Origin Failover는 리전 간 글로벌 전환을 담당하고, Route 53 Failover는 동일 리전 내 AZ 간 전환만 담당한다
+C) Route 53 Failover가 클라이언트 DNS 캐시를 우회하므로 CloudFront Origin Failover보다 항상 빠르다
+D) 두 서비스 모두 Health Check 실패를 감지한 뒤 DNS 레코드를 변경하는 동일한 방식으로 작동한다
 
-**정답: B**
+**정답: A**
 해설: CloudFront Origin Failover는 Primary Origin에서 5xx 또는 타임아웃이 발생하면 그 요청을 즉시 Secondary Origin으로 재시도한다. 요청 단위, 밀리초 단위 전환. Route 53 Failover는 Health Check가 실패를 감지(수십 초)하고 DNS 레코드를 변경해도 클라이언트 TTL 캐시 때문에 완전 전환까지 수분이 걸린다. 동일 CloudFront Distribution 내에서의 Origin 전환이 필요하면 CloudFront Origin Failover, 리전 자체를 바꾸는 글로벌 전환이면 Route 53 Failover.
 
 ---
 
 **문제 8.** 한 회사가 ap-northeast-2에서 운영 중인 서비스를 eu-west-1로도 확장하려 한다. 유럽 사용자에게 서울보다 유럽 리전을 우선하되, eu-west-1이 장애나면 ap-northeast-2로 폴백해야 한다. 동시에 유럽 사용자의 DNS 캐시 때문에 장애 전환이 수분 지연되면 안 된다. 어떤 구성이 최적인가?
 
-A) Route 53 Geolocation + Failover (EU → eu-west-1 Primary, ap-northeast-2 Secondary)
-B) Global Accelerator (eu-west-1 Endpoint Group 100%, ap-northeast-2 그룹 대기) + AGA Health Check
-C) Route 53 LBR + CloudFront Multi-Origin
-D) CloudFront Lambda@Edge로 리전 라우팅
+A) Global Accelerator (eu-west-1 Endpoint Group 100%, ap-northeast-2 그룹 대기) + AGA Health Check
+B) Route 53 LBR + CloudFront Multi-Origin
+C) CloudFront Lambda@Edge로 리전 라우팅
+D) Route 53 Geolocation + Failover (EU → eu-west-1 Primary, ap-northeast-2 Secondary)
 
-**정답: B**
-해설: "DNS 캐시 지연 없이 수초 내 전환" = AGA. AGA는 패킷 레벨에서 리전 전환하므로 DNS TTL 영향이 없다. eu-west-1 Endpoint Group에 높은 우선순위(또는 Traffic Dial 100%), ap-northeast-2 그룹은 Health Check 기반 자동 페일오버 대상. A의 Route 53 Failover는 DNS TTL 지연이 있어 "수분 지연"이 발생한다. 요구사항의 "DNS 캐시 지연 불가"가 AGA를 선택하는 결정적 키워드다.
+**정답: A**
+해설: "DNS 캐시 지연 없이 수초 내 전환" = AGA. AGA는 패킷 레벨에서 리전 전환하므로 DNS TTL 영향이 없다. eu-west-1 Endpoint Group에 높은 우선순위(또는 Traffic Dial 100%), ap-northeast-2 그룹은 Health Check 기반 자동 페일오버 대상. D의 Route 53 Failover는 DNS TTL 지연이 있어 "수분 지연"이 발생한다. 요구사항의 "DNS 캐시 지연 불가"가 AGA를 선택하는 결정적 키워드다.
 
 ---
 
 **문제 9.** 한 회사가 Field-Level Encryption(FLE)을 CloudFront에 적용했다. 신용카드 번호 필드가 CloudFront 엣지에서도 복호화되지 않아야 한다. 누가 복호화할 수 있는가?
 
-A) CloudFront Edge Function (Lambda@Edge)
+A) Origin의 결제 서비스 (RSA 개인키 보유)
 B) ALB
-C) Origin의 결제 서비스 (RSA 개인키 보유)
-D) CloudFront 자체가 복호화해 Origin에 평문 전달
+C) CloudFront 자체가 복호화해 Origin에 평문 전달
+D) CloudFront Edge Function (Lambda@Edge)
 
-**정답: C**
+**정답: A**
 해설: FLE는 CloudFront Edge에서 RSA 공개키로 지정 필드를 추가 암호화한다. 이 암호화된 데이터는 엣지를 통과해 원본 서버까지 암호화 상태로 전달된다. 복호화는 RSA 개인키를 가진 Origin의 결제 서비스만 할 수 있다. HTTPS는 각 홉(클라이언트→엣지, 엣지→Origin)에서 복호화되는 Point-to-Point 암호화이고, FLE는 End-to-End 레이어를 추가로 제공한다.
 
 ---
@@ -314,23 +314,23 @@ D) CloudFront 자체가 복호화해 Origin에 평문 전달
 **문제 10.** 한 기업이 Well-Architected Review를 받았다. "운영 우수성 Pillar에서 DR 페일오버 훈련이 문서화되지 않았고, 자동화되지 않았다"는 지적을 받았다. AWS에서 페일오버 Runbook을 자동화하는 가장 적합한 서비스는?
 
 A) AWS Config Auto Remediation
-B) AWS Systems Manager Automation (Runbook)
-C) AWS Lambda (직접 코딩)
-D) AWS CloudFormation (스택 재배포)
+B) AWS Lambda (직접 코딩)
+C) AWS CloudFormation (스택 재배포)
+D) AWS Systems Manager Automation (Runbook)
 
-**정답: B**
+**정답: D**
 해설: DR Runbook 자동화 = SSM Automation. R53 ARC와 연동해 "Routing Control 전환 → Aurora Failover → 앱 재연결 검증 → 알림"을 단계별 Runbook으로 구성한다. SSM Automation은 AWS 서비스 API 호출, 스크립트 실행, 병렬/분기 처리, 수동 승인 단계를 조합할 수 있다. Lambda로도 가능하지만 Runbook 형태의 시각화·재사용성·승인 단계가 SSM에서 더 강력하다.
 
 ---
 
 **문제 11.** 한 스타트업이 글로벌 사용자에게 SaaS를 제공한다. 비용이 가장 중요한 제약이며, 현재 단일 리전(us-east-1)에서 99.9% SLA를 제공 중이다. RTO 4시간, RPO 1시간 요구사항을 만족하는 가장 저렴한 DR 전략은?
 
-A) Active-Active 멀티 리전
-B) Warm Standby (us-west-2)
-C) Backup & Restore (S3 스냅샷, 다른 리전 복사)
+A) Backup & Restore (S3 스냅샷, 다른 리전 복사)
+B) Active-Active 멀티 리전
+C) Warm Standby (us-west-2)
 D) Pilot Light (DB 복제 상시 운영)
 
-**정답: C**
+**정답: A**
 해설: RTO 4시간, RPO 1시간은 Backup & Restore로 충족 가능하다. 1시간마다 스냅샷/백업을 us-west-2에 복사하면 RPO 1시간. 장애 시 us-west-2에서 EC2+RDS를 프로비저닝하면 RTO 4시간 이내 가능. 비용은 주요 인프라의 ~5% 수준. Warm Standby는 30~50% 비용으로 과잉, Active-Active는 100%+로 훨씬 비쌈. 비용이 최우선 제약인 시나리오에서 요구사항을 "충족하는 가장 저렴한" 옵션이 정답이다.
 
 ---

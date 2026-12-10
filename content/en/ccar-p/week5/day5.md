@@ -54,12 +54,12 @@ This is a hands-on exercise that ties together the concepts covered this week (D
 
 **Question 1.** What is the most appropriate condition for a workload suited to batch processing?
 
-A) An interactive request where the user waits for an immediate response at the screen  
-B) A large job whose results may arrive minutes to hours later  
+A) A large job whose results may arrive minutes to hours later  
+B) An interactive request where the user waits for an immediate response at the screen  
 C) A job so small in count that handling items one at a time is enough  
 D) A real-time notification feature that is the most latency-sensitive  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Batch fits work that is large in volume and needs no immediate response. It is not suitable for interactive or real-time notification work that needs an immediate response.
 
 ---
@@ -67,11 +67,11 @@ Explanation: Batch fits work that is large in volume and needs no immediate resp
 **Question 2.** What is the most common reason the "result join" fails in a batch pipeline design?
 
 A) The batch size is too small  
-B) A traceable identifier was not included in each request from the start  
-C) Caching is not used at all  
+B) Caching is not used at all  
+C) A traceable identifier was not included in each request from the start  
 D) The service tier is low  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The result join is the stage that maps results back to the original requests. Without an identifiable ID on each request, you cannot tell which request a result belongs to even when it arrives, making the join impossible.
 
 ---
@@ -90,10 +90,10 @@ Explanation: Rerunning the whole batch risks processing already successful items
 
 **Question 4.** What is the first criterion to look at when deciding whether to apply batch?
 
-A) Look only at whether it is always cheaper  
-B) First look at whether the workload can tolerate delay (receiving responses late)  
-C) Look only at what the service tier is  
-D) Look only at whether caching is possible  
+A) First look at whether the workload can tolerate delay (receiving responses late)  
+B) Look only at whether caching is possible  
+C) Look only at whether it is always cheaper  
+D) Look only at what the service tier is  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Batch has a cost advantage, but using it for a workload that cannot tolerate delay worsens the user experience. Judge first by whether delay is tolerable, before cost.

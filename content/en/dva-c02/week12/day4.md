@@ -148,15 +148,15 @@ Next: Week 12 review synthesizing containers/IaC, then observability/troubleshoo
 
 A) Run on every deployment, and it zips Lambda code
 
-B) Run once per account-Region combination, and it sets up scaffolding resources needed for CDK deployment such as an S3 bucket, ECR, and IAM roles
+B) It only converts CDK code to CloudFormation
 
-C) It only converts CDK code to CloudFormation
+C) Run once per account-Region combination, and it sets up scaffolding resources needed for CDK deployment such as an S3 bucket, ECR, and IAM roles
 
 D) It deletes existing stacks
 
-**Answer: B**
+**Answer: C**
 
-Explanation: `cdk bootstrap` is a one-time task that sets up in advance the "scaffolding that makes deployment possible", such as the S3 bucket and ECR repository where CDK uploads assets (Lambda zips, Docker images) during deployment and the IAM roles used for deployment, and it is done **once for each account and Region combination**. This is the bootstrapping concept of "first create the minimal resources needed to run itself". A) It is one-time, not on every deployment. C) Converting code to a template is `cdk synth`. D) Deletion is `cdk destroy`.
+Explanation: `cdk bootstrap` is a one-time task that sets up in advance the "scaffolding that makes deployment possible", such as the S3 bucket and ECR repository where CDK uploads assets (Lambda zips, Docker images) during deployment and the IAM roles used for deployment, and it is done **once for each account and Region combination**. This is the bootstrapping concept of "first create the minimal resources needed to run itself". A) It is one-time, not on every deployment. B) Converting code to a template is `cdk synth`. D) Deletion is `cdk destroy`.
 
 ---
 
@@ -166,13 +166,13 @@ A) synth deploys resources immediately, and deploy only gives a preview
 
 B) synth only synthesizes CDK code into a CloudFormation template without deploying, and deploy submits that template to CloudFormation to create the resources
 
-C) The two are completely identical
+C) synth is for Terraform and deploy is for CloudFormation
 
-D) synth is for Terraform and deploy is for CloudFormation
+D) The two are completely identical
 
 **Answer: B**
 
-Explanation: `cdk synth` runs the CDK code locally to generate a CloudFormation template (JSON) and deploys nothing to AWS. `cdk deploy` submits that template to CloudFormation to actually provision the resources. This is like a compiler's separation of "source to intermediate representation (synth)" and "execution (deploy)". A describes the roles swapped, and C and D are not true.
+Explanation: `cdk synth` runs the CDK code locally to generate a CloudFormation template (JSON) and deploys nothing to AWS. `cdk deploy` submits that template to CloudFormation to actually provision the resources. This is like a compiler's separation of "source to intermediate representation (synth)" and "execution (deploy)". A describes the roles swapped, and D and C are not true.
 
 ---
 
@@ -194,33 +194,33 @@ Explanation: A synchronous direct call makes A wait for B and be **billed twice*
 
 **Question 4.** When a single order-completed event occurs, (1) the inventory system, (2) email sending, and (3) the analytics pipeline must each receive that event **simultaneously** and process it on their own. What is the most suitable configuration?
 
-A) Attach three consumers to one SQS queue
+A) Write directly to the three places with DynamoDB Streams
 
-B) Subscribe the three systems (or an SQS queue for each) to an SNS topic and fan out
+B) Lambda synchronously invokes the three systems in order
 
-C) Lambda synchronously invokes the three systems in order
+C) Subscribe the three systems (or an SQS queue for each) to an SNS topic and fan out
 
-D) Write directly to the three places with DynamoDB Streams
+D) Attach three consumers to one SQS queue
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Having multiple systems receive one event **simultaneously** is pub/sub fan-out, and that is the model of **SNS**. Each subscriber (or SNS to SQS to consumer) receives a copy of the same message and processes it independently. A) With SQS, one consumer takes a message and deletes it (1:1), so not all three receive it. C) Sequential synchronous calls have coupling and propagation problems. D) Streams are for streaming table changes and do not directly fit this requirement.
+Explanation: Having multiple systems receive one event **simultaneously** is pub/sub fan-out, and that is the model of **SNS**. Each subscriber (or SNS to SQS to consumer) receives a copy of the same message and processes it independently. D) With SQS, one consumer takes a message and deletes it (1:1), so not all three receive it. B) Sequential synchronous calls have coupling and propagation problems. A) Streams are for streaming table changes and do not directly fit this requirement.
 
 ---
 
 **Question 5.** A Lambda consumer receiving messages from an SQS standard queue occasionally processes the same message twice, creating duplicate records. What are the root cause and the correct response?
 
-A) It is an SQS bug, so contact AWS
+A) A standard queue has at-least-once delivery so duplicates are normal; make the consumer idempotent (for example, ignore duplicate keys with a DynamoDB conditional write)
 
-B) A standard queue has at-least-once delivery so duplicates are normal; make the consumer idempotent (for example, ignore duplicate keys with a DynamoDB conditional write)
+B) Increase the Lambda memory
 
 C) Delete the queue and recreate it
 
-D) Increase the Lambda memory
+D) It is an SQS bug, so contact AWS
 
-**Answer: B**
+**Answer: A**
 
-Explanation: An SQS standard queue guarantees **at-least-once** delivery, so the same message can arrive more than once; this is because "exactly-once delivery" is practically impossible in distributed systems due to the Two Generals Problem. The right answer is not to try to change delivery but to make the consumer **idempotent**: use an idempotency key + a DynamoDB `attribute_not_exists` conditional write to ignore IDs that were already processed. Or, if strict deduplication is needed, use a FIFO queue. A, C, and D are responses that misunderstand the cause.
+Explanation: An SQS standard queue guarantees **at-least-once** delivery, so the same message can arrive more than once; this is because "exactly-once delivery" is practically impossible in distributed systems due to the Two Generals Problem. The right answer is not to try to change delivery but to make the consumer **idempotent**: use an idempotency key + a DynamoDB `attribute_not_exists` conditional write to ignore IDs that were already processed. Or, if strict deduplication is needed, use a FIFO queue. D, C, and B are responses that misunderstand the cause.
 
 ---
 

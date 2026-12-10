@@ -51,34 +51,34 @@
 
 **Question 1.** Which is the most accurate description of the fit-screening "procedure" itself on this day?
 
-A) It is the standard procedure Anthropic published in official documentation  
-B) It is a summary of general adoption practice, with no official source  
-C) It is a procedure taken verbatim from the actual exam  
-D) It is an entirely new theory, unrelated to any other official concept  
+A) It is an entirely new theory, unrelated to any other official concept  
+B) It is a procedure taken verbatim from the actual exam  
+C) It is the standard procedure Anthropic published in official documentation  
+D) It is a summary of general adoption practice, with no official source  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: For the specific question order and procedure of fit screening, no official primary source from Anthropic was found. The only parts with official grounding are the "start with the simplest setup" principle and the basic principles of evaluation; the screening procedure itself is presented as general adoption practice.
 
 ---
 
 **Question 2.** What must be written alongside success criteria?
 
-A) The author's job title  
-B) Unacceptable failures (non-goals)  
+A) Unacceptable failures (non-goals)  
+B) Nothing else is needed  
 C) A competitor's success criteria  
-D) Nothing else is needed  
+D) The author's job title  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If you write only success criteria, you can miss the state where "the metrics improved but critical failures are tolerated." The design is complete only when non-goals are written next to the success criteria.
 
 ---
 
 **Question 3.** How should a task with clear input and output and only one step be classified?
 
-A) It must be built as a multi-agent structure  
-B) A single call is enough  
-C) Conclude that no LLM is needed at all  
-D) It can only be done with a workflow  
+A) A single call is enough  
+B) It can only be done with a workflow  
+C) It must be built as a multi-agent structure  
+D) Conclude that no LLM is needed at all  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: When input and output are clear and there is only one step, a single call is enough. Using a more complex structure (workflow or agent) violates the "start with the simplest setup" principle.

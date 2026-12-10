@@ -259,13 +259,13 @@ The next article takes a deep look at multi-model/multi-container endpoints that
 
 **Question 1.** You want to deploy a new model version to a live real-time endpoint without callers experiencing downtime. What is the correct method?
 
-A) Delete the existing endpoint and create a new one  
-B) Create a new EndpointConfig and call update_endpoint to switch over with blue/green  
-C) SSH into the instance and replace the model file  
-D) Just changing the Model resource is applied automatically  
+A) Just changing the Model resource is applied automatically  
+B) SSH into the instance and replace the model file  
+C) Create a new EndpointConfig and call update_endpoint to switch over with blue/green  
+D) Delete the existing endpoint and create a new one  
 
-**Answer: B**  
-Explanation: When you create a new EndpointConfig and call `update_endpoint`, SageMaker launches new instances, performs a health check, shifts traffic, and brings down the old instances in a blue/green switch, so there is no downtime. A breaks the endpoint URL and causes downtime, C is an anti-pattern of connecting directly to SageMaker-managed instances, and D is wrong because changing only the Model is not automatically reflected in the existing endpoint.
+**Answer: C**  
+Explanation: When you create a new EndpointConfig and call `update_endpoint`, SageMaker launches new instances, performs a health check, shifts traffic, and brings down the old instances in a blue/green switch, so there is no downtime. D breaks the endpoint URL and causes downtime, B is an anti-pattern of connecting directly to SageMaker-managed instances, and A is wrong because changing only the Model is not automatically reflected in the existing endpoint.
 
 ---
 
@@ -295,24 +295,24 @@ Explanation: Tree-based traditional ML such as XGBoost gains almost nothing from
 
 **Question 4.** You want to validate a new model on production traffic while observing only the new model's performance, without affecting real users' responses. What is the appropriate feature?
 
-A) An A/B test with ProductionVariant weights of 50:50  
-B) Shadow testing (shadow variant): send a copy of the traffic to the new model and discard the responses  
-C) Reprocess historical data with batch transform  
-D) Split the endpoint in two and send half of the users to each  
+A) Split the endpoint in two and send half of the users to each  
+B) Reprocess historical data with batch transform  
+C) An A/B test with ProductionVariant weights of 50:50  
+D) Shadow testing (shadow variant): send a copy of the traffic to the new model and discard the responses  
 
-**Answer: B**  
-Explanation: Shadow testing sends a copy of production traffic to the new model but discards its responses instead of returning them to users, so you can validate the new model's performance without affecting the real user experience. A and D cause some real users to receive the new model's responses, violating the "no impact" condition, and C is not validation on real-time production traffic.
+**Answer: D**  
+Explanation: Shadow testing sends a copy of production traffic to the new model but discards its responses instead of returning them to users, so you can validate the new model's performance without affecting the real user experience. C and A cause some real users to receive the new model's responses, violating the "no impact" condition, and B is not validation on real-time production traffic.
 
 ---
 
 **Question 5.** You want to decide, based on data, which instance type and count are optimal in terms of cost, latency, and throughput. Which SageMaker tool should you use?
 
-A) Inference Recommender  
-B) Data Wrangler  
-C) Feature Store  
-D) Ground Truth  
+A) Ground Truth  
+B) Feature Store  
+C) Data Wrangler  
+D) Inference Recommender  
 
-**Answer: A**  
-Explanation: Inference Recommender deploys the model on multiple instance types and runs load tests to provide recommended configurations comparing cost, latency, and throughput. B is a feature engineering/data preparation tool, C is a feature store, and D is a data labeling service, all unrelated to instance selection.
+**Answer: D**  
+Explanation: Inference Recommender deploys the model on multiple instance types and runs load tests to provide recommended configurations comparing cost, latency, and throughput. C is a feature engineering/data preparation tool, B is a feature store, and A is a data labeling service, all unrelated to instance selection.
 
 ---

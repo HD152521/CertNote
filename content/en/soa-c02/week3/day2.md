@@ -265,12 +265,12 @@ Dashboard = "observability tool," not "resolution tool." Find issue in dashboard
 
 **Problem 1.** Company 5 AWS accounts (Dev/Stage/Prod/DR/Log). Operations wants single dashboard viewing Prod+DR EC2 CPU simultaneously. Correct sequence?
 
-A) Each account separate dashboard, switch tabs
-B) OAM Sink in Monitoring Account → Link in Prod/DR → Monitoring Account dashboard widget accountId specified
-C) CloudFormation StackSet deploy identical dashboard each account
-D) Cross-Region auto-supported, no setup needed
+A) OAM Sink in Monitoring Account → Link in Prod/DR → Monitoring Account dashboard widget accountId specified
+B) CloudFormation StackSet deploy identical dashboard each account
+C) Cross-Region auto-supported, no setup needed
+D) Each account separate dashboard, switch tabs
 
-**Answer: B**
+**Answer: A**
 
 Explanation: OAM (CloudWatch Cross-Account Observability) standard config. Sink = Monitoring Account receives; Link = Source Accounts send. Widget metric definition accountId = multiple-account metrics single widget. StackSet each-account same dashboard = still per-account login needed.
 
@@ -279,11 +279,11 @@ Explanation: OAM (CloudWatch Cross-Account Observability) standard config. Sink 
 **Problem 2.** Operations wants single dashboard dev/staging/production dropdown-switching. What feature?
 
 A) Create 3 dashboards, provide URL links
-B) Dashboard Variables — Values environment resource IDs, widget variable reference
-C) Search Expression all-environment metrics single graph
+B) Search Expression all-environment metrics single graph
+C) Dashboard Variables — Values environment resource IDs, widget variable reference
 D) CloudFormation parameters deploy environment-specific dashboards
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Dashboard Variables designed this purpose. Dropdown-type variable environment dev/stage/prod resource IDs Values, widget metrics `${EnvironmentId}` reference. Dropdown change → all widgets change. 3 separate dashboards = 3x maintenance burden.
 
@@ -291,12 +291,12 @@ Explanation: Dashboard Variables designed this purpose. Dropdown-type variable e
 
 **Problem 3.** Display 100 EC2 CPUs single graph, new instances auto-included?
 
-A) Manually list 100 instance IDs widget
-B) SEARCH expression: `SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 60)`
-C) Use ASG metrics instead
-D) Lambda daily dashboard update
+A) SEARCH expression: `SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 60)`
+B) Manually list 100 instance IDs widget
+C) Lambda daily dashboard update
+D) Use ASG metrics instead
 
-**Answer: B**
+**Answer: A**
 
 Explanation: SEARCH expression dynamically retrieves metrics matching namespace, Dimension pattern. New instance starts → CPUUtilization metric auto-published → auto-included SEARCH result. Manual listing → update per new instance. ASG metrics only group average, no per-instance tracking.
 
@@ -304,10 +304,10 @@ Explanation: SEARCH expression dynamically retrieves metrics matching namespace,
 
 **Problem 4.** Public Sharing dashboard URL external partner. Security risks?
 
-A) AWS charges reach external partner
+A) IAM policy auto-changes
 B) Partner can terminate EC2 instances
 C) Instance IDs, traffic patterns, error messages exposed without auth
-D) IAM policy auto-changes
+D) AWS charges reach external partner
 
 **Answer: C**
 
@@ -317,12 +317,12 @@ Explanation: Public Sharing = anyone with URL sees dashboard. Instance IDs, erro
 
 **Problem 5.** CloudFormation-manage dashboard JSON biggest advantage?
 
-A) Dashboard faster loads
-B) Change history, team review (PR), environment auto-deploy, drift detection
-C) Cost reduced per dashboard
-D) 3+ dashboards free
+A) Change history, team review (PR), environment auto-deploy, drift detection
+B) 3+ dashboards free
+C) Dashboard faster loads
+D) Cost reduced per dashboard
 
-**Answer: B**
+**Answer: A**
 
 Explanation: IaC management includes code review (PR), Git history "who when what widget added," environment (dev/prod) parameters auto-deploy identical template. Cost/speed unchanged. `AWS::CloudWatch::Dashboard` DashboardBody property JSON.
 
@@ -330,12 +330,12 @@ Explanation: IaC management includes code review (PR), Git history "who when wha
 
 **Problem 6.** Operations team 20 dashboards, don't know which view — "Dashboard Fatigue." Improve?
 
-A) Delete all, use CloudWatch console default only
-B) Redesign Executive → Service → Operational hierarchy, TV display Service level; drill-down Operational on anomaly
+A) Redesign Executive → Service → Operational hierarchy, TV display Service level; drill-down Operational on anomaly
+B) Delete all, use CloudWatch console default only
 C) Consolidate all metrics single dashboard
 D) Reduce alarms, separate dashboard correlation
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Hierarchical dashboard standard solution. Normally display Level 2 (Golden Signals per-service) on TV. Discover anomaly → drill-down Level 3 (Operational). Level 1 (business KPI) executive reports. Not viewing all 20, but "which level now" clear.
 

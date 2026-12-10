@@ -154,53 +154,53 @@ Config와 Systems Manager는 "원하는 상태를 감지하고 강제한다"는 
 
 **문제 1.** 한 조직이 "모든 S3 버킷이 항상 BPA(퍼블릭 액세스 차단) 활성 상태를 유지하는지 지속적으로 점검"하려 한다. 가장 적합한 서비스는?
 
-A) CloudTrail
-B) AWS Config Rule
+A) AWS Config Rule
+B) Amazon Macie
 C) Amazon Inspector
-D) Amazon Macie
+D) CloudTrail
 
-**정답: B**
+**정답: A**
 
-해설: "구성이 원하는 상태(BPA 활성)를 유지하는지 지속 점검"은 Config Rule의 desired state 평가 영역이다. Managed Rule(s3-account-level-public-access-blocks 등)로 위반을 감지한다. CloudTrail(A)은 누가 BPA를 껐는지 행위를 답하고, Inspector(C)는 취약점 스캔, Macie(D)는 민감 데이터 탐지로 구성 상태 평가와 다르다.
+해설: "구성이 원하는 상태(BPA 활성)를 유지하는지 지속 점검"은 Config Rule의 desired state 평가 영역이다. Managed Rule(s3-account-level-public-access-blocks 등)로 위반을 감지한다. CloudTrail(D)은 누가 BPA를 껐는지 행위를 답하고, Inspector(C)는 취약점 스캔, Macie(B)는 민감 데이터 탐지로 구성 상태 평가와 다르다.
 
 ---
 
 **문제 2.** 프라이빗 서브넷의 EC2 100대에 SSH 키 없이, 22번 포트를 열지 않고, 베스천 호스트 없이 셸 접속과 명령 실행을 하려 한다. 인터넷 게이트웨이도 없다. 가장 적합한 솔루션은?
 
-A) 베스천 호스트 + SSH 키 배포
-B) Session Manager + SSM/EC2 Messages VPC Interface Endpoint
+A) Public IP 부여 후 SG에 22번 개방
+B) 베스천 호스트 + SSH 키 배포
 C) VPN으로 직접 SSH
-D) Public IP 부여 후 SG에 22번 개방
+D) Session Manager + SSM/EC2 Messages VPC Interface Endpoint
 
-**정답: B**
+**정답: D**
 
-해설: Session Manager는 인스턴스의 SSM Agent가 아웃바운드로 연결을 맺어 인바운드 포트 0개로 셸을 제공한다. 인터넷이 없는 프라이빗 서브넷에서는 SSM·SSMMessages·EC2Messages용 VPC Interface Endpoint를 두면 NAT/IGW 없이도 AWS 내부 네트워크로만 작동한다. 모든 접속은 CloudTrail에 기록된다. A·C·D는 모두 키 관리나 포트 개방의 공격 표면을 남긴다.
+해설: Session Manager는 인스턴스의 SSM Agent가 아웃바운드로 연결을 맺어 인바운드 포트 0개로 셸을 제공한다. 인터넷이 없는 프라이빗 서브넷에서는 SSM·SSMMessages·EC2Messages용 VPC Interface Endpoint를 두면 NAT/IGW 없이도 AWS 내부 네트워크로만 작동한다. 모든 접속은 CloudTrail에 기록된다. B·C·A는 모두 키 관리나 포트 개방의 공격 표면을 남긴다.
 
 ---
 
 **문제 3.** 100대 EC2에 OS 보안 패치를 주말 새벽 점검 시간대에만, 한 번에 25%씩 점진적으로 적용하며 오류율이 높으면 중단하려 한다. 가장 적합한 조합은?
 
 A) UserData 스크립트
-B) Patch Manager + Maintenance Windows(동시성·오류 임계값 설정)
-C) Run Command 단독으로 전체 동시 실행
-D) ASG Instance Refresh
+B) ASG Instance Refresh
+C) Patch Manager + Maintenance Windows(동시성·오류 임계값 설정)
+D) Run Command 단독으로 전체 동시 실행
 
-**정답: B**
+**정답: C**
 
-해설: Patch Manager로 패치 정책(Baseline)을 정의하고 Maintenance Windows로 점검 시간대와 동시성(25%)·오류 임계값을 설정하면 안전한 점진적 롤아웃이 된다. C는 전체 동시 실행이라 장애 시 전부 영향받고, A는 부팅 시 1회용이며, D는 AMI 교체용이지 OS 패치 자동화 도구가 아니다.
+해설: Patch Manager로 패치 정책(Baseline)을 정의하고 Maintenance Windows로 점검 시간대와 동시성(25%)·오류 임계값을 설정하면 안전한 점진적 롤아웃이 된다. D는 전체 동시 실행이라 장애 시 전부 영향받고, A는 부팅 시 1회용이며, B는 AMI 교체용이지 OS 패치 자동화 도구가 아니다.
 
 ---
 
 **문제 4.** EC2가 Systems Manager(Session Manager, Run Command 등)로 관리되려면 무엇이 필요한가?
 
-A) Public IP와 SG 22번 포트 개방
+A) 인터넷 게이트웨이 연결
 B) AmazonSSMManagedInstanceCore IAM Role + SSM Agent
-C) NACL에서 22번 허용
-D) 인터넷 게이트웨이 연결
+C) Public IP와 SG 22번 포트 개방
+D) NACL에서 22번 허용
 
 **정답: B**
 
-해설: SSM 관리의 기반은 SSM Agent(주요 OS에 기본 설치)와 인스턴스가 SSM과 통신할 권한을 주는 AmazonSSMManagedInstanceCore IAM Role이다. Session Manager는 아웃바운드 연결을 쓰므로 Public IP·22번 포트·IGW가 필요 없다. A·C·D는 모두 SSM이 없애려는 인바운드 접근 모델의 잔재다.
+해설: SSM 관리의 기반은 SSM Agent(주요 OS에 기본 설치)와 인스턴스가 SSM과 통신할 권한을 주는 AmazonSSMManagedInstanceCore IAM Role이다. Session Manager는 아웃바운드 연결을 쓰므로 Public IP·22번 포트·IGW가 필요 없다. C·D·A는 모두 SSM이 없애려는 인바운드 접근 모델의 잔재다.
 
 ---
 
@@ -219,14 +219,14 @@ D) Inspector로 스캔
 
 **문제 6.** 한 팀이 멀티 계정·멀티 리전 환경에서 "조직 전체의 컴플라이언스 상태(어느 계정의 어떤 리소스가 규칙을 위반하는지)"를 한 계정에서 통합 조회하려 한다. 가장 적합한 기능은?
 
-A) 각 계정 Config 콘솔을 따로 확인
-B) Config Aggregator
+A) Trusted Advisor
+B) 각 계정 Config 콘솔을 따로 확인
 C) CloudTrail Organization Trail
-D) Trusted Advisor
+D) Config Aggregator
 
-**정답: B**
+**정답: D**
 
-해설: Config Aggregator는 멀티 계정·멀티 리전의 Config 데이터를 한 계정으로 모아 통합 컴플라이언스 뷰를 제공한다(계정 간 권한 부여 필요). CloudTrail Organization Trail(C)은 API 감사 통합이지 구성 컴플라이언스 통합이 아니고, Trusted Advisor(D)는 모범 사례 권고로 Config 규칙 통합과 다르다.
+해설: Config Aggregator는 멀티 계정·멀티 리전의 Config 데이터를 한 계정으로 모아 통합 컴플라이언스 뷰를 제공한다(계정 간 권한 부여 필요). CloudTrail Organization Trail(C)은 API 감사 통합이지 구성 컴플라이언스 통합이 아니고, Trusted Advisor(A)는 모범 사례 권고로 Config 규칙 통합과 다르다.
 
 ---
 

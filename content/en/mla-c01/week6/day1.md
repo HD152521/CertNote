@@ -207,60 +207,60 @@ The next article digs deep into the most central option, the real-time endpoint,
 
 **Question 1.** A mobile game must determine whether a purchase is fraudulent within 50 ms at the moment a user taps the item purchase button. Traffic is consistently high all day. What is the most appropriate inference option?
 
-A) Batch transform  
-B) Real-time endpoint  
+A) Real-time endpoint  
+B) Asynchronous inference  
 C) Serverless inference  
-D) Asynchronous inference  
+D) Batch transform  
 
-**Answer: B**  
-Explanation: "A decision within 50 ms at the moment of purchase + consistently high traffic" is the classic low-latency, synchronous, always-on pattern, so a real-time endpoint is the answer. A has no immediacy at all and is unsuitable, C cannot guarantee consistently low latency because of cold starts, and D is queue-based so an immediate response is impossible.
+**Answer: A**  
+Explanation: "A decision within 50 ms at the moment of purchase + consistently high traffic" is the classic low-latency, synchronous, always-on pattern, so a real-time endpoint is the answer. D has no immediacy at all and is unsuitable, C cannot guarantee consistently low latency because of cold starts, and B is queue-based so an immediate response is impossible.
 
 ---
 
 **Question 2.** An internal analytics tool occasionally invokes the model (a few times a day, at irregular times). Most of the time there are no invocations, so keeping instances running all the time is wasteful. A slight delay on the first response is acceptable. What is the appropriate option?
 
 A) Real-time endpoint  
-B) Serverless inference  
+B) A real-time endpoint with 2 instances always running  
 C) Batch transform  
-D) A real-time endpoint with 2 instances always running  
+D) Serverless inference  
 
-**Answer: B**  
-Explanation: "Intermittent, irregular traffic + mostly idle time + cold start tolerated" is exactly the condition for serverless inference. With no traffic it scales to 0 and incurs no cost. A and D waste money on always-on cost even during idle time, and C is a bulk processing method rather than individual invocations, so it does not fit the usage pattern.
+**Answer: D**  
+Explanation: "Intermittent, irregular traffic + mostly idle time + cold start tolerated" is exactly the condition for serverless inference. With no traffic it scales to 0 and incurs no cost. A and B waste money on always-on cost even during idle time, and C is a bulk processing method rather than individual invocations, so it does not fit the usage pattern.
 
 ---
 
 **Question 3.** A medical image analysis model receives a 200 MB high-resolution image each and takes about 5 minutes to process. Requests arrive individually and the results can be received after processing completes. What is the appropriate option?
 
-A) Real-time endpoint  
-B) Serverless inference  
-C) Asynchronous inference  
-D) Batch transform  
+A) Batch transform  
+B) Asynchronous inference  
+C) Real-time endpoint  
+D) Serverless inference  
 
-**Answer: C**  
-Explanation: A 200 MB payload exceeds the real-time/serverless limits (25 MB / 4 MB) and 5 minutes of processing exceeds the 60-second constraint. Asynchronous inference supports payloads up to 1 GB and 60 minutes of processing and handles individual requests through a queue, so it fits this scenario exactly. A and B are eliminated by the payload and time constraints, and D processes a whole dataset in bulk, which differs from the "individual request" pattern.
+**Answer: B**  
+Explanation: A 200 MB payload exceeds the real-time/serverless limits (25 MB / 4 MB) and 5 minutes of processing exceeds the 60-second constraint. Asynchronous inference supports payloads up to 1 GB and 60 minutes of processing and handles individual requests through a queue, so it fits this scenario exactly. C and D are eliminated by the payload and time constraints, and A processes a whole dataset in bulk, which differs from the "individual request" pattern.
 
 ---
 
 **Question 4.** Every night at 12:00, you compute churn probabilities for all 10 million customers and load them into a data warehouse. Real-time results are not needed at all. How do you minimize cost?
 
-A) Turn on a real-time endpoint only at night  
-B) Sequentially invoke serverless inference 10 million times  
-C) Process the entire dataset in bulk with a batch transform job  
-D) Put 10 million requests into the queue with asynchronous inference  
+A) Process the entire dataset in bulk with a batch transform job  
+B) Turn on a real-time endpoint only at night  
+C) Put 10 million requests into the queue with asynchronous inference  
+D) Sequentially invoke serverless inference 10 million times  
 
-**Answer: C**  
-Explanation: "Regularly processing the entire dataset in bulk, no real-time need, minimize cost" is the textbook scenario for batch transform. When the job ends the cluster terminates, so always-on cost is zero, and the data is split across multiple instances for fast processing. A, B, and D are all based on individual invocations/endpoints, so they are inefficient and expensive for bulk processing of 10 million records.
+**Answer: A**  
+Explanation: "Regularly processing the entire dataset in bulk, no real-time need, minimize cost" is the textbook scenario for batch transform. When the job ends the cluster terminates, so always-on cost is zero, and the data is split across multiple instances for fast processing. B, D, and C are all based on individual invocations/endpoints, so they are inefficient and expensive for bulk processing of 10 million records.
 
 ---
 
 **Question 5.** Which is the most appropriate key characteristic that distinguishes asynchronous inference from a real-time endpoint?
 
-A) It always returns responses synchronously in milliseconds  
-B) It supports large payloads (up to 1 GB) and long processing (up to 60 minutes) and can scale instances down to 0 when there are no requests  
-C) It processes the entire dataset at once without an endpoint  
+A) It processes the entire dataset at once without an endpoint  
+B) It always returns responses synchronously in milliseconds  
+C) It supports large payloads (up to 1 GB) and long processing (up to 60 minutes) and can scale instances down to 0 when there are no requests  
 D) It must always keep at least 1 instance running  
 
-**Answer: B**  
-Explanation: Asynchronous inference is queue-based and allows large payloads (1 GB) and long processing times (60 minutes), and it saves cost by scaling instances down to 0 when the queue is empty. A is the synchronous characteristic of real-time/serverless, not asynchronous; C is the description of batch transform; and D is a constraint of real-time endpoints (keep at least 1 instance), the opposite of asynchronous.
+**Answer: C**  
+Explanation: Asynchronous inference is queue-based and allows large payloads (1 GB) and long processing times (60 minutes), and it saves cost by scaling instances down to 0 when the queue is empty. B is the synchronous characteristic of real-time/serverless, not asynchronous; A is the description of batch transform; and D is a constraint of real-time endpoints (keep at least 1 instance), the opposite of asynchronous.
 
 ---

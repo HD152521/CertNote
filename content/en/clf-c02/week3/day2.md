@@ -242,12 +242,12 @@ In the next post, we'll look at the **tools for watching and managing** whether 
 
 **Question 1.** You want to decouple an order system and a payment system so that no messages are lost during a traffic spike and the payment system processes them one at a time at its own pace. Which service is most appropriate?
 
-A) Amazon SNS  
-B) Amazon SQS  
-C) Amazon EventBridge  
-D) Amazon ElastiCache  
+A) Amazon EventBridge  
+B) Amazon ElastiCache  
+C) Amazon SNS  
+D) Amazon SQS  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: SQS safely piles messages into a queue to decouple producer and consumer (buffering), so it cushions traffic spikes and prevents loss. SNS is for multi-recipient notifications, EventBridge is for event routing, and ElastiCache is a cache — none are meant for a work queue.
 
 ---
@@ -266,24 +266,24 @@ Explanation: SNS uses the publish/subscribe (pub/sub) model to deliver a single 
 
 **Question 3.** What is the main benefit of connecting system components with messages instead of direct calls?
 
-A) Tight coupling between components improves speed  
-B) Loose coupling prevents a single component's failure from spreading across the whole  
+A) Loose coupling prevents a single component's failure from spreading across the whole  
+B) Tight coupling between components improves speed  
 C) Reduced database cost  
 D) Automatic IAM permission configuration  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Breaking the middle with messaging creates loose coupling, so even if one component dies, the message is retained and other components are unaffected. Direct calls instead create tight coupling, and cost reduction or IAM configuration is not the direct purpose of messaging.
 
 ---
 
 **Question 4.** You want to conditionally route work based on the content of AWS service or SaaS events — for example, automatically running a Lambda when a specific file is uploaded to S3. Which service is most appropriate?
 
-A) Amazon SQS  
-B) Amazon EventBridge  
+A) Amazon EventBridge  
+B) Amazon Aurora  
 C) Amazon ElastiCache  
-D) Amazon Aurora  
+D) Amazon SQS  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: EventBridge is an event bus that receives events from various sources and routes them to targets by rules (content filters), and it also supports scheduled execution. SQS is a simple queue, ElastiCache is a cache, and Aurora is a database, so none have event-routing capability.
 
 ---

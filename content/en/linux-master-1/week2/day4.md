@@ -241,10 +241,10 @@ Explanation: `gzip` by default deletes the original and leaves only the compress
 
 A) gzip
 B) bzip2
-C) xz
-D) compress
+C) compress
+D) xz
 
-**Answer: C**
+**Answer: D**
 Explanation: `xz`, with the LZMA2 algorithm, has the highest compression ratio of the three tools (in exchange for being the slowest). The order of compression ratio is generally xz > bzip2 > gzip > compress.
 
 ---
@@ -275,20 +275,20 @@ Explanation: File formats and configuration files are in manual section 5, so yo
 
 **Question 6.** Which tool finds related commands by a function keyword when "you don't know the name of the command that copies files"?
 
-A) `whatis copy`
-B) `apropos copy`
-C) `man copy`
-D) `which copy`
+A) `man copy`
+B) `which copy`
+C) `whatis copy`
+D) `apropos copy`
 
-**Answer: B**
+**Answer: D**
 Explanation: `apropos` searches for every command whose manual description contains the keyword, so it is suited to finding commands in reverse by function. `whatis` is exact name matching, `man` is the manual for a specific command, and `which` finds the executable path.
 
 ---
 
 **Question 7.** In the `tar` command, which option is almost always required and must be followed immediately by the archive file name?
 
-A) `v`
-B) `c`
+A) `c`
+B) `v`
 C) `z`
 D) `f`
 

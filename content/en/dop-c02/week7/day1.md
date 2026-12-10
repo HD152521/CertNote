@@ -265,60 +265,60 @@ In the next article we look at the alternatives to SAM: **Serverless Framework**
 
 **Question 1.** What is the actual behavior of the first line of a SAM Template, `Transform: AWS::Serverless-2016-10-31`?
 
-A) Expands SAM pseudo-resources into CFN native resources via a CloudFormation Macro
-B) Converts Lambda code to Python
-C) Automatically creates an IAM Role at deployment
-D) Triggers sam build
+A) Triggers sam build
+B) Automatically creates an IAM Role at deployment
+C) Expands SAM pseudo-resources into CFN native resources via a CloudFormation Macro
+D) Converts Lambda code to Python
 
-**Answer: A**
-Explanation: Transform is the CloudFormation macro mechanism (2016), where a separate Lambda macro rewrites the template before it reaches the CFN engine. `AWS::Serverless::Function` is expanded after macro processing into 6-8 real resources such as `AWS::Lambda::Function` + `AWS::IAM::Role` + `AWS::Lambda::Permission`. B is unrelated to code conversion, C is just one result of macro processing and not the role of the macro itself, and D is a separate step of the sam CLI. You can check the expanded result in the CFN console's "Processed template" tab.
+**Answer: C**
+Explanation: Transform is the CloudFormation macro mechanism (2016), where a separate Lambda macro rewrites the template before it reaches the CFN engine. `AWS::Serverless::Function` is expanded after macro processing into 6-8 real resources such as `AWS::Lambda::Function` + `AWS::IAM::Role` + `AWS::Lambda::Permission`. D is unrelated to code conversion, B is just one result of macro processing and not the role of the macro itself, and A is a separate step of the sam CLI. You can check the expanded result in the CFN console's "Processed template" tab.
 
 ---
 
 **Question 2.** What is the riskiest area that `sam local invoke` does not verify?
 
-A) Normal input handling of the function logic
-B) The IAM Role's deny policies + real VPC ENI creation latency
+A) Environment variable loading
+B) Normal input handling of the function logic
 C) JSON parsing errors
-D) Environment variable loading
+D) The IAM Role's deny policies + real VPC ENI creation latency
 
-**Answer: B**
-Explanation: SAM Local uses the host's AWS credentials as is, so the IAM Role's permission boundary cannot be verified. Also, network latency such as VPC ENI creation (8-10 seconds), RDS Proxy connection, and security group egress rules doesn't exist locally. As in the 2020 fintech case, this is the classic scenario of passing locally and dying from timeouts in prod. A/C/D can all be verified locally. Lesson: local is for logic, integration is for the dev cloud.
+**Answer: D**
+Explanation: SAM Local uses the host's AWS credentials as is, so the IAM Role's permission boundary cannot be verified. Also, network latency such as VPC ENI creation (8-10 seconds), RDS Proxy connection, and security group egress rules doesn't exist locally. As in the 2020 fintech case, this is the classic scenario of passing locally and dying from timeouts in prod. B/C/A can all be verified locally. Lesson: local is for logic, integration is for the dev cloud.
 
 ---
 
 **Question 3.** How would you configure SAM so that a new Lambda version receives only 10% of traffic for 30 minutes and is rolled back immediately if a 5xx alarm fires?
 
-A) `DeploymentPreference: AllAtOnce` + Alarm
-B) `DeploymentPreference: Linear10PercentEvery10Minutes` + Alarm
-C) `DeploymentPreference: Canary10Percent30Minutes` + CloudWatch Alarm attached
-D) sam sync --watch
+A) `DeploymentPreference: Canary10Percent30Minutes` + CloudWatch Alarm attached
+B) `DeploymentPreference: AllAtOnce` + Alarm
+C) sam sync --watch
+D) `DeploymentPreference: Linear10PercentEvery10Minutes` + Alarm
 
-**Answer: C**
-Explanation: The Canary pattern is two stages: "first N% → wait a set time → 100%." Canary10Percent30Minutes runs at 10% for 30 minutes and then jumps to 100%. Linear (B) is multi-stage, continuously increasing 10% at 1/10-minute intervals, so its meaning differs from the scenario's "10% for 30 minutes then 100%." AllAtOnce (A) is 100% immediately. sam sync (D) is for development speed-up and has nothing to do with traffic shifting. When an Alarm is attached, CodeDeploy automatically rolls back to the previous Version the moment it fires.
+**Answer: A**
+Explanation: The Canary pattern is two stages: "first N% → wait a set time → 100%." Canary10Percent30Minutes runs at 10% for 30 minutes and then jumps to 100%. Linear (D) is multi-stage, continuously increasing 10% at 1/10-minute intervals, so its meaning differs from the scenario's "10% for 30 minutes then 100%." AllAtOnce (B) is 100% immediately. sam sync (C) is for development speed-up and has nothing to do with traffic shifting. When an Alarm is attached, CodeDeploy automatically rolls back to the previous Version the moment it fires.
 
 ---
 
 **Question 4.** What is the benefit that the two flags of `sam build --use-container --cached` provide together?
 
-A) Building in the Lambda runtime container guarantees native dependency compatibility + reusing unchanged dependencies shortens build time
+A) Automatic Canary activation
 B) Cost savings
-C) Automatic IAM permission grants
-D) Automatic Canary activation
+C) Building in the Lambda runtime container guarantees native dependency compatibility + reusing unchanged dependencies shortens build time
+D) Automatic IAM permission grants
 
-**Answer: A**
-Explanation: A common problem is Python `.so` files built on macOS/Windows being incompatible with Lambda's Linux glibc (the 2022 SaaS case). `--use-container` solves this by building in the same container image as the Lambda runtime. `--cached` reuses the dependency layer if requirements haven't changed. Build time is cut to 1/2-1/3. B/C/D are unrelated.
+**Answer: C**
+Explanation: A common problem is Python `.so` files built on macOS/Windows being incompatible with Lambda's Linux glibc (the 2022 SaaS case). `--use-container` solves this by building in the same container image as the Lambda runtime. `--cached` reuses the dependency layer if requirements haven't changed. Build time is cut to 1/2-1/3. B/D/A are unrelated.
 
 ---
 
 **Question 5.** What is the biggest reason not to use `sam sync --watch` in production?
 
-A) It costs more
-B) It bypasses CloudFormation's tracking, causing drift, and the next sam deploy overwrites the changes
+A) Java functions are not supported
+B) It costs more
 C) The Korea Region is not supported
-D) Java functions are not supported
+D) It bypasses CloudFormation's tracking, causing drift, and the next sam deploy overwrites the changes
 
-**Answer: B**
+**Answer: D**
 Explanation: sam sync patches code changes directly with the `update-function-code` API, so the CFN stack's state and reality diverge (drift). The next regular sam deploy overwrites the changes based on the CFN state, and the hotswap changes disappear. Also, since no ChangeSet is created, change history and approval workflows are neutralized. It is explicitly a development speed-up tool, and the standard for production is the regular sam deploy + CodeDeploy combination.
 
 ---
@@ -326,24 +326,24 @@ Explanation: sam sync patches code changes directly with the `update-function-co
 **Question 6.** What is the most accurate limitation of SAM Policy Templates?
 
 A) Additional cost is charged
-B) `DynamoDBReadPolicy: TableName` includes permissions to all GSIs/LSIs of that table - it may not be true least privilege
+B) Conflicts with Lambda Layers
 C) IAM policy evaluation becomes slow
-D) Conflicts with Lambda Layers
+D) `DynamoDBReadPolicy: TableName` includes permissions to all GSIs/LSIs of that table - it may not be true least privilege
 
-**Answer: B**
-Explanation: Policy Templates reduce boilerplate, but their permission scope can be broader than hand-written IAM JSON. AWS publishes the expanded IAM JSON of every template on the official GitHub, so in PCI/HIPAA environments a review is needed before adoption. If exact least privilege is required, write it directly with a `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` block. A/C/D are all unrelated.
+**Answer: D**
+Explanation: Policy Templates reduce boilerplate, but their permission scope can be broader than hand-written IAM JSON. AWS publishes the expanded IAM JSON of every template on the official GitHub, so in PCI/HIPAA environments a review is needed before adoption. If exact least privilege is required, write it directly with a `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` block. A/C/B are all unrelated.
 
 ---
 
 **Question 7.** What resources does `sam pipeline bootstrap` of SAM Pipelines create in each environment's account?
 
 A) Lambda function + DynamoDB table
-B) Pipeline execution role + CFN execution role + Artifact S3 + (optional) ECR repo
+B) Cognito User Pool
 C) VPC + Subnet + NAT Gateway
-D) Cognito User Pool
+D) Pipeline execution role + CFN execution role + Artifact S3 + (optional) ECR repo
 
-**Answer: B**
-Explanation: bootstrap creates only the CI/CD infrastructure (permissions + artifact storage). The set of four is isolated in each environment's account, so a dev pipeline cannot access prod account resources (the namespace isolation principle of NIST SP 800-204C). Application resources (Lambda, Dynamo) are created afterward with sam deploy. A/C/D are in the application domain and unrelated to bootstrap.
+**Answer: D**
+Explanation: bootstrap creates only the CI/CD infrastructure (permissions + artifact storage). The set of four is isolated in each environment's account, so a dev pipeline cannot access prod account resources (the namespace isolation principle of NIST SP 800-204C). Application resources (Lambda, Dynamo) are created afterward with sam deploy. A/C/B are in the application domain and unrelated to bootstrap.
 
 ---
 

@@ -70,11 +70,11 @@ AWS has no issue tracker of its own. Use external tools like JIRA, Linear, or As
 ### Deploy
 - **CodeDeploy**: Deployment automation for EC2/On-Prem/Lambda/ECS. Based on AppSpec.yml.
 - **Elastic Beanstalk**: Full-stack PaaS (Heroku-style)
-- **App Runner**: Container PaaS (Cloud Run/Render-style)
+- **App Runner**: Container PaaS (Cloud Run/Render-style; closed to new customers since 2026-04-30 - successor is ECS Express Mode)
 - **AWS Proton**: Self-service infrastructure templates (a Platform Engineering tool)
 
 ### Operate
-- The **CloudWatch** family: Metrics, Logs, Alarms, Dashboards, Synthetics, RUM, Evidently, Insights
+- The **CloudWatch** family: Metrics, Logs, Alarms, Dashboards, Synthetics, RUM, Evidently (support ended 2025-10; successor is AppConfig), Insights
 - **X-Ray + ADOT**: Distributed tracing
 - The **Systems Manager** family: Parameter Store, Run Command, Patch Manager, Session Manager, Automation, AppConfig
 - **EventBridge + Chatbot**: Event-driven automation
@@ -169,7 +169,7 @@ CloudWatch is not one service but a **bundle of 10+ sub-services**.
 | Logs Insights | Log querying (KQL-like) |
 | Synthetics | URL canaries (external monitoring) |
 | RUM | Real User Monitoring (JS SDK) |
-| Evidently | A/B testing + feature flags (separate from AppConfig) |
+| Evidently | A/B testing + feature flags (separate from AppConfig; support ended 2025-10 - moved to AppConfig) |
 | Container Insights | Metrics dedicated to ECS/EKS/Fargate |
 | Lambda Insights | Metrics dedicated to Lambda |
 | Application Insights | Automatic anomaly detection |
@@ -199,6 +199,8 @@ The heart of this ecosystem is **EMF (Embedded Metric Format)**. If a Lambda fun
 ## X-Ray vs ADOT — The Two Branches of Distributed Tracing
 
 AWS distributed tracing offers two choices.
+
+![X-Ray is AWS-only and easy to start while ADOT follows OpenTelemetry and can send to many backends](/diagrams/en/dop-c02-w1-xray-vs-adot.svg)
 
 **X-Ray**: The AWS-native tracing service. Easy SDK integration and automatic connection to IAM and CloudWatch. The downside: it's not the OpenTelemetry standard, so it's vendor lock-in.
 
@@ -270,23 +272,23 @@ In the next post we move into multi-account strategy (Organizations, Control Tow
 **Question 1.** What is the mechanism by which one CodePipeline Stage's output is passed to the next Stage?
 
 A) HTTP POST request
-B) Zip file handoff via the S3 artifact bucket
-C) DynamoDB stream
-D) Kafka topic
+B) Kafka topic
+C) Zip file handoff via the S3 artifact bucket
+D) DynamoDB stream
 
-**Answer: B**
+**Answer: C**
 Explanation: Every CodePipeline artifact is **stored as a zip in an S3 bucket**, and the next Stage retrieves it with GetObject. This S3 is the "pipeline artifact bucket," encrypted with a KMS key. For a large monorepo, this S3 upload/download time can exceed the build time itself, so artifact size optimization matters. When the exam asks about the "artifact passing mechanism" or "cross-region pipelines," S3 + KMS is the key.
 
 ---
 
 **Question 2.** CodeBuild needs to access an RDS instance inside a VPC. What is the most accurate configuration?
 
-A) CodeBuild always runs inside a VPC, so no extra configuration is needed
-B) Specify a VPC configuration on the CodeBuild project + Security Group + Subnet, noting that ENI creation adds 30-60 seconds to build start
+A) Specify a VPC configuration on the CodeBuild project + Security Group + Subnet, noting that ENI creation adds 30-60 seconds to build start
+B) CodeBuild always runs inside a VPC, so no extra configuration is needed
 C) Expose RDS publicly
 D) Access it indirectly through Lambda
 
-**Answer: B**
+**Answer: A**
 Explanation: CodeBuild **runs in an AWS-managed VPC by default**. To access internal VPC resources (RDS, Artifactory), you must specify a VPC configuration on the project, and creating the ENI at build start then takes 30-60 seconds. For "VPC-internal access + minimize build time" exam scenarios, the answer is the ENI warm-up pattern or using a mirror reachable from outside the VPC. C is forbidden for security reasons; D is a workaround anti-pattern.
 
 ---
@@ -294,69 +296,69 @@ Explanation: CodeBuild **runs in an AWS-managed VPC by default**. To access inte
 **Question 3.** What is the biggest advantage of CloudWatch EMF (Embedded Metric Format)?
 
 A) Reduces Lambda cold starts
-B) Creates custom metrics from stdout output alone, cutting cost by eliminating separate API calls
+B) Stores metrics in DynamoDB
 C) Automatic integration with X-Ray
-D) Stores metrics in DynamoDB
+D) Creates custom metrics from stdout output alone, cutting cost by eliminating separate API calls
 
-**Answer: B**
+**Answer: D**
 Explanation: EMF is the mechanism by which CloudWatch automatically extracts metrics when you print a specific JSON format to stdout. With no separate PutMetricData API calls: ① cost savings (no per-metric API call charge) ② logs and metrics are aligned on the same timestamp, making debugging easier ③ prevents metric loss in short-lifecycle environments like Lambda/Fargate. When the exam keyword is "cost-efficient custom metrics from Lambda," EMF is the answer.
 
 ---
 
 **Question 4.** What is the typical flow of an automated recovery scenario combining SSM Automation with EventBridge?
 
-A) CloudWatch Alarm → EventBridge → SSM Automation Runbook → SNS
-B) Lambda → SSM Parameter Store → CloudWatch
-C) IAM Role → CodePipeline → CodeDeploy
-D) Route 53 → CloudFront → S3
+A) Lambda → SSM Parameter Store → CloudWatch
+B) Route 53 → CloudFront → S3
+C) CloudWatch Alarm → EventBridge → SSM Automation Runbook → SNS
+D) IAM Role → CodePipeline → CodeDeploy
 
-**Answer: A**
+**Answer: C**
 Explanation: The standard automated-recovery pattern: ① a CloudWatch Alarm detects a metric-based anomaly ② the alarm state change emits an event to EventBridge ③ an EventBridge rule matches and invokes an SSM Automation Runbook ④ the runbook automatically executes recovery procedures (EC2 restart, ASG scale-out, etc.) ⑤ results are reported to the ops team via SNS. Every step is defined as code (JSON/YAML) and lives in git. Almost all "automated remediation" exam scenarios follow this pattern.
 
 ---
 
 **Question 5.** Which of the following is the most accurate match for a scenario where you must choose between X-Ray and ADOT?
 
-A) Multi-cloud environment + maintaining the OpenTelemetry standard → X-Ray
-B) AWS-only + fastest way to start → ADOT
-C) Export trace data to both Jaeger and X-Ray → ADOT
+A) AWS-only + fastest way to start → ADOT
+B) Export trace data to both Jaeger and X-Ray → ADOT
+C) Multi-cloud environment + maintaining the OpenTelemetry standard → X-Ray
 D) Tracing just one Lambda function → both are identical
 
-**Answer: C**
-Explanation: ADOT implements the OpenTelemetry standard, so it can export freely to Jaeger, Tempo, Grafana, and more. Multi-cloud and multi-backend scenarios call for ADOT. X-Ray is AWS-native — the easiest starting point but vendor lock-in. A and B have their matches swapped. D is simply not true — even for the same Lambda, ADOT offers richer export options than X-Ray.
+**Answer: B**
+Explanation: ADOT implements the OpenTelemetry standard, so it can export freely to Jaeger, Tempo, Grafana, and more. Multi-cloud and multi-backend scenarios call for ADOT. X-Ray is AWS-native — the easiest starting point but vendor lock-in. C and A have their matches swapped. D is simply not true — even for the same Lambda, ADOT offers richer export options than X-Ray.
 
 ---
 
 **Question 6.** For which scenario is AWS DevOps Guru the best fit?
 
-A) Manual threshold-based alarms
-B) Automatically detecting anomalies with machine learning, with no user-configured thresholds needed
-C) Cost optimization
+A) Cost optimization
+B) Manual threshold-based alarms
+C) Automatically detecting anomalies with machine learning, with no user-configured thresholds needed
 D) Simple log search
 
-**Answer: B**
-Explanation: DevOps Guru runs ML over CloudWatch metrics to automatically detect anomalies. Even without pre-configured thresholds like "CPU > 80%," it detects "patterns different from usual." Its high cost limits real-world adoption, but the keyword "ML-based operational anomaly detection" always means DevOps Guru. A is CloudWatch Alarms, C is Cost Explorer, D is CloudWatch Logs Insights.
+**Answer: C**
+Explanation: DevOps Guru runs ML over CloudWatch metrics to automatically detect anomalies. Even without pre-configured thresholds like "CPU > 80%," it detects "patterns different from usual." Its high cost limits real-world adoption, but the keyword "ML-based operational anomaly detection" always means DevOps Guru. B is CloudWatch Alarms, A is Cost Explorer, D is CloudWatch Logs Insights.
 
 ---
 
 **Question 7.** What is the essential reason for using Lambda in a CodePipeline Custom Action?
 
-A) Lambda is the fastest
-B) To implement in code arbitrary logic that AWS-managed actions cannot express (e.g., external API calls, custom approval flows)
-C) IAM permission separation is easier
+A) To implement in code arbitrary logic that AWS-managed actions cannot express (e.g., external API calls, custom approval flows)
+B) IAM permission separation is easier
+C) Lambda is the fastest
 D) It is the cheapest
 
-**Answer: B**
-Explanation: The essence of a custom action (Lambda invoke) is implementing "**workflows that AWS-managed actions alone cannot express**." Examples: automatically creating external ITSM tickets, custom approval algorithms (checking JIRA status), data transformation. The Lambda calls the PutJobSuccessResult / PutJobFailureResult APIs to report results back to CodePipeline. A, C, and D are secondary benefits, not the essential reason.
+**Answer: A**
+Explanation: The essence of a custom action (Lambda invoke) is implementing "**workflows that AWS-managed actions alone cannot express**." Examples: automatically creating external ITSM tickets, custom approval algorithms (checking JIRA status), data transformation. The Lambda calls the PutJobSuccessResult / PutJobFailureResult APIs to report results back to CodePipeline. C, B, and D are secondary benefits, not the essential reason.
 
 ---
 
 **Question 8.** Which way of operating CodePipeline best fits the "Pipeline-as-Code" principle?
 
 A) Creating it via GUI in the AWS Console
-B) Keeping the pipeline definition in git via CDK / CloudFormation / Terraform
-C) Recreating it each time with the AWS CLI
+B) Recreating it each time with the AWS CLI
+C) Keeping the pipeline definition in git via CDK / CloudFormation / Terraform
 D) Generating it dynamically with Lambda
 
-**Answer: B**
-Explanation: The core of Pipeline-as-Code is that "**the pipeline definition itself lives in git as code**." Define it with CDK Pipelines (`@aws-cdk/pipelines`), CloudFormation, or the Terraform aws_codepipeline resource. Changes go through PR + review; rollback is a git revert. A leaves only GUI state, not code (no version control); C is ephemeral; D is dynamic generation, but if the definition doesn't live in git it violates the IaC principle.
+**Answer: C**
+Explanation: The core of Pipeline-as-Code is that "**the pipeline definition itself lives in git as code**." Define it with CDK Pipelines (`@aws-cdk/pipelines`), CloudFormation, or the Terraform aws_codepipeline resource. Changes go through PR + review; rollback is a git revert. A leaves only GUI state, not code (no version control); B is ephemeral; D is dynamic generation, but if the definition doesn't live in git it violates the IaC principle.

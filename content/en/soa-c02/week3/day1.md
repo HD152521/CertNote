@@ -225,12 +225,12 @@ CloudWatch Alarm simple-seeming, but M of N, TreatMissingData, Composite Alarm, 
 
 **Problem 1.** EC2 has hourly 30-second CPU spike (scheduled batch). Spike triggers PagerDuty each time. Adjust?
 
-A) Raise Threshold to 90%
-B) Set EvaluationPeriods=5, DatapointsToAlarm=4, ignore transient spike
-C) Reduce Period to 10s
-D) Change TreatMissingData to breaching
+A) Change TreatMissingData to breaching
+B) Reduce Period to 10s
+C) Raise Threshold to 90%
+D) Set EvaluationPeriods=5, DatapointsToAlarm=4, ignore transient spike
 
-**Answer: B**
+**Answer: D**
 
 Explanation: 30-second spike within single 60s Period data point. M of N with N=5, M=4: "5min, 4 minutes violate → alarm." One-time spike passes. Raising Threshold misses real overload. Shorter Period detects more violations, worsens.
 
@@ -238,12 +238,12 @@ Explanation: 30-second spike within single 60s Period data point. M of N with N=
 
 **Problem 2.** Payment EC2 OOM-terminated. Alarm TreatMissingData default missing, EvaluationPeriods=5, currently 3 points missing. Alarm state?
 
-A) ALARM — instance died
-B) INSUFFICIENT_DATA — insufficient missing
-C) OK — missing treated normal
-D) Alarm disabled
+A) Alarm disabled
+B) ALARM — instance died
+C) INSUFFICIENT_DATA — insufficient missing
+D) OK — missing treated normal
 
-**Answer: B**
+**Answer: C**
 
 Explanation: missing ignores missing data, evals by others. 5 of 10 missing → evals remaining 2 points. If last 2 normal, alarm OK or INSUFFICIENT_DATA. True availability monitoring needs TreatMissingData=breaching.
 
@@ -264,12 +264,12 @@ Explanation: Core Composite Alarm design purpose. Suppress child actions via Sup
 
 **Problem 4.** EC2 Auto Recovery set, guest OS kernel panic, Recovery doesn't trigger. Why?
 
-A) Auto Recovery disabled
-B) StatusCheckFailed_Instance won't recover. System Check failure only
+A) StatusCheckFailed_Instance won't recover. System Check failure only
+B) Region limit
 C) Recovery needs no EBS
-D) Region limit
+D) Auto Recovery disabled
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Auto Recovery only `StatusCheckFailed_System` — AWS infrastructure (hardware, power, network). Guest OS panic = `StatusCheckFailed_Instance`, software layer AWS can't control. Needs Reboot or SSM Automation.
 
@@ -278,11 +278,11 @@ Explanation: Auto Recovery only `StatusCheckFailed_System` — AWS infrastructur
 **Problem 5.** Monitor API Gateway response via Anomaly Detection. Alert only "slower than normal." Correct ComparisonOperator?
 
 A) LessThanLowerOrGreaterThanUpperThreshold
-B) GreaterThanUpperThreshold
-C) LessThanLowerThreshold
+B) LessThanLowerThreshold
+C) GreaterThanUpperThreshold
 D) GreaterThanThreshold
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Faster response not problem. Band exceeding = slower. `GreaterThanUpperThreshold` detects upper only. Bidirectional (too fast or too slow) needs `LessThanLowerOrGreaterThanUpperThreshold` — Lambda invocation count dropping = anomaly.
 
@@ -290,12 +290,12 @@ Explanation: Faster response not problem. Band exceeding = slower. `GreaterThanU
 
 **Problem 6.** Cross-Region limitation effects?
 
-A) Can't send SNS to other-region
-B) Alarm evals same-region metrics only; can't direct-alarm other-region source
+A) Composite Alarm children one-region only
+B) Can't send SNS to other-region
 C) Can't recover other-region EC2
-D) Composite Alarm children one-region only
+D) Alarm evals same-region metrics only; can't direct-alarm other-region source
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Fundamental limit: Alarms eval same-region metrics only. us-east-1 metric, alarm in ap-northeast-2 impossible. Multi-region needs Metric Stream copy to central, alarm there, or cross-region EventBridge rules.
 
@@ -304,11 +304,11 @@ Explanation: Fundamental limit: Alarms eval same-region metrics only. us-east-1 
 **Problem 7.** EvaluationPeriods=10, DatapointsToAlarm=1 behavior?
 
 A) 10 consecutive violations needed
-B) 1 of 10 violates → immediate alarm
-C) 5 of 10 violations needed
+B) 5 of 10 violations needed
+C) 1 of 10 violates → immediate alarm
 D) INSUFFICIENT_DATA
 
-**Answer: B**
+**Answer: C**
 
 Explanation: DatapointsToAlarm=1 most sensitive — single N-window violation triggers. Used when 10-min window any 5xx event = alarm scenario.
 

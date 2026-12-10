@@ -92,79 +92,79 @@ Professional 시험의 보기는 4개 중 2개가 "명백히 틀림"이라 빠�
 
 A) CodePipeline V1 + KMS 암호화 + AllAtOnce 배포
 
-B) CodePipeline V2(filePaths 트리거) + AWS Signer/Notation 서명 + Inspector 스캔 + CodeDeploy `Canary10Percent5Minutes` + CloudWatch Alarm 자동 롤백
+B) CodePipeline V2 + KMS 서명 + Linear 배포
 
-C) Jenkins + S3 ACL + Rolling 배포
+C) CodePipeline V2(filePaths 트리거) + AWS Signer/Notation 서명 + Inspector 스캔 + CodeDeploy `Canary10Percent5Minutes` + CloudWatch Alarm 자동 롤백
 
-D) CodePipeline V2 + KMS 서명 + Linear 배포
+D) Jenkins + S3 ACL + Rolling 배포
 
-**정답: B**
+**정답: C**
 
-해설: 경로 필터는 V2 filePaths 트리거, 위·변조 방지는 서명(Signer/Notation)+Inspector(KMS 암호화가 아님), 10% 카나리 5분은 `Canary10Percent5Minutes`, 알람 자동 롤백은 CodeDeploy+CloudWatch Alarm이다. V1(A)은 경로 필터 없음·AllAtOnce는 리스크 큼, S3 ACL/Rolling(C)은 무결성·요건 불충족, "KMS 서명"(D)은 용어 자체가 틀림(KMS는 암호화)이며 Linear는 "10% 카나리 두 단계"가 아니다.
+해설: 경로 필터는 V2 filePaths 트리거, 위·변조 방지는 서명(Signer/Notation)+Inspector(KMS 암호화가 아님), 10% 카나리 5분은 `Canary10Percent5Minutes`, 알람 자동 롤백은 CodeDeploy+CloudWatch Alarm이다. V1(A)은 경로 필터 없음·AllAtOnce는 리스크 큼, S3 ACL/Rolling(D)은 무결성·요건 불충족, "KMS 서명"(B)은 용어 자체가 틀림(KMS는 암호화)이며 Linear는 "10% 카나리 두 단계"가 아니다.
 
 ---
 
 **문제 2.** 60개 계정 환경에서 ① 모든 계정에 GuardDuty·Config 활성 + 신규 계정 자동 포함 ② S3 공개 시 자동 차단(단, 프로덕션 리소스 삭제 등 위험 조치는 사람 승인) ③ 탈취된 IAM 자격 자동 무효화를 모두 만족하려 한다. 가장 적절한 설계는?
 
-A) 각 계정 수동 활성화 + Lambda가 모든 조치 즉시 실행
+A) StackSets로만 보안 활성 + 모든 자동화는 Step Functions Express
 
-B) Audit 계정 Delegated Admin + Org Auto-Enable / Config Rule + SSM Automation(`aws:approve`로 위험 조치 게이트) / GuardDuty Finding → EventBridge → Lambda(자격 무효화)
+B) Security Hub만 켜고 나머지는 수동
 
-C) StackSets로만 보안 활성 + 모든 자동화는 Step Functions Express
+C) 각 계정 수동 활성화 + Lambda가 모든 조치 즉시 실행
 
-D) Security Hub만 켜고 나머지는 수동
+D) Audit 계정 Delegated Admin + Org Auto-Enable / Config Rule + SSM Automation(`aws:approve`로 위험 조치 게이트) / GuardDuty Finding → EventBridge → Lambda(자격 무효화)
 
-**정답: B**
+**정답: D**
 
-해설: 신규 자동 포함은 Delegated Admin + Auto-Enable, 자동 수정+사람 게이트는 Config Rule + SSM `aws:approve`, 자격 무효화 자동 대응은 GuardDuty→EventBridge→Lambda다(예방·탐지·대응 심층 방어). 수동+무조건 즉시 실행(A)은 누락·폭주 위험, StackSets만+Express(C)는 신규 자동·감사에 부적합, Security Hub만(D)은 집계일 뿐 탐지·대응이 빠졌다.
+해설: 신규 자동 포함은 Delegated Admin + Auto-Enable, 자동 수정+사람 게이트는 Config Rule + SSM `aws:approve`, 자격 무효화 자동 대응은 GuardDuty→EventBridge→Lambda다(예방·탐지·대응 심층 방어). 수동+무조건 즉시 실행(C)은 누락·폭주 위험, StackSets만+Express(A)는 신규 자동·감사에 부적합, Security Hub만(B)은 집계일 뿐 탐지·대응이 빠졌다.
 
 ---
 
 **문제 3.** 결제 DB는 RTO 1분·RPO 수 초가 필요하고, 세션 저장소(키-값)는 두 리전 동시 쓰기가 필요하며, 파트너가 목적지 IP를 방화벽에 화이트리스트해 IP를 바꿀 수 없는데 1초 페일오버를 원한다. 또 페일오버 절차가 주 리전 장애에 의존하면 안 된다. 가장 적절한 조합은?
 
-A) RDS Multi-AZ + DynamoDB Multi-AZ + Route 53 Failover, 페일오버 Lambda는 주 리전
+A) RDS Read Replica + ElastiCache + CloudFront
 
-B) Aurora Global Database + DynamoDB Global Tables + Global Accelerator(고정 Anycast IP), 페일오버 자동화(Health Check+EventBridge+Step Functions)는 DR 리전에서 구동
+B) RDS Multi-AZ + DynamoDB Multi-AZ + Route 53 Failover, 페일오버 Lambda는 주 리전
 
-C) RDS Read Replica + ElastiCache + CloudFront
+C) Aurora Global Database + DynamoDB Global Tables + Global Accelerator(고정 Anycast IP), 페일오버 자동화(Health Check+EventBridge+Step Functions)는 DR 리전에서 구동
 
 D) Aurora Global + DynamoDB Global Tables + Route 53(TTL 0)
 
-**정답: B**
+**정답: C**
 
-해설: RTO1분/RPO수초 SQL=Aurora Global, 두 리전 동시 쓰기 키-값=DynamoDB Global Tables, 고정 IP+1초 페일오버=Global Accelerator(DNS TTL 우회), 페일오버 자동화는 DR 리전 구동(2021 us-east-1 교훈)이다. Multi-AZ(A)는 멀티 리전 아님·주 리전 Lambda는 그 리전 사망 시 무용, (C)는 SQL DR/동시 쓰기/고정 IP 모두 부적합, Route 53 TTL 0(D)도 DNS 캐싱으로 1초·고정 IP를 보장 못 한다.
+해설: RTO1분/RPO수초 SQL=Aurora Global, 두 리전 동시 쓰기 키-값=DynamoDB Global Tables, 고정 IP+1초 페일오버=Global Accelerator(DNS TTL 우회), 페일오버 자동화는 DR 리전 구동(2021 us-east-1 교훈)이다. Multi-AZ(B)는 멀티 리전 아님·주 리전 Lambda는 그 리전 사망 시 무용, (A)는 SQL DR/동시 쓰기/고정 IP 모두 부적합, Route 53 TTL 0(D)도 DNS 캐싱으로 1초·고정 IP를 보장 못 한다.
 
 ---
 
 **문제 4.** 50개 마이크로서비스의 분산 트레이스가 필요한데 트래픽이 커서 전수 트레이싱은 비용이 크고, 벤더 종속 없이 여러 백엔드로 보내야 하며, 멀티 계정 관찰성을 단일 대시보드로 통합해야 한다. 가장 적절한 조합은?
 
-A) X-Ray 100% 트레이싱 + 계정별 개별 대시보드
+A) ADOT(OpenTelemetry) + 커스텀 샘플링(중요 경로 高·헬스체크 0%) + CloudWatch OAM(Sink/Link)
 
-B) ADOT(OpenTelemetry) + 커스텀 샘플링(중요 경로 高·헬스체크 0%) + CloudWatch OAM(Sink/Link)
+B) X-Ray 100% 트레이싱 + 계정별 개별 대시보드
 
-C) CloudWatch Logs Insights로 트레이스 재구성 + Lambda 집계
+C) Inspector + Grafana 자체 호스팅
 
-D) Inspector + Grafana 자체 호스팅
+D) CloudWatch Logs Insights로 트레이스 재구성 + Lambda 집계
 
-**정답: B**
+**정답: A**
 
-해설: 벤더 중립·다중 백엔드는 ADOT(OpenTelemetry), 비용 효율은 커스텀 샘플링, 멀티 계정 통합은 OAM이다. 100% 트레이싱(A)은 비용 폭발·개별 대시보드는 통합 실패, Logs로 트레이스 재구성(C)은 요청 경로를 못 꿰고, Inspector(D)는 취약점 스캔이라 무관하다.
+해설: 벤더 중립·다중 백엔드는 ADOT(OpenTelemetry), 비용 효율은 커스텀 샘플링, 멀티 계정 통합은 OAM이다. 100% 트레이싱(B)은 비용 폭발·개별 대시보드는 통합 실패, Logs로 트레이스 재구성(D)은 요청 경로를 못 꿰고, Inspector(C)는 취약점 스캔이라 무관하다.
 
 ---
 
 **문제 5.** 규제 산업에서 SOC 2 감사 증거를 분기마다 자동 수집·보고해야 한다. CloudTrail·Config·Security Hub는 이미 활성화돼 있고, CloudTrail 로그는 침해 시 공격자가 지울 수 없어야 한다. 가장 적절한 설계는?
 
-A) 각 계정 기본 Trail 유지 + Athena로 매번 수동 집계
+A) Audit Manager(SOC 2 프레임워크)로 증거 자동 수집·Report 생성 + Log Archive 계정에 Org Trail 집중 + S3 Object Lock(WORM)으로 불변화
 
-B) Audit Manager(SOC 2 프레임워크)로 증거 자동 수집·Report 생성 + Log Archive 계정에 Org Trail 집중 + S3 Object Lock(WORM)으로 불변화
+B) 각 계정 기본 Trail 유지 + Athena로 매번 수동 집계
 
-C) Macie로 증거 수집 + CloudWatch Logs 영구 보존
+C) Config Aggregator로 보고서 생성 + 각 계정에서 로그 보관
 
-D) Config Aggregator로 보고서 생성 + 각 계정에서 로그 보관
+D) Macie로 증거 수집 + CloudWatch Logs 영구 보존
 
-**정답: B**
+**정답: A**
 
-해설: 증거 자동 수집·보고는 Audit Manager(소스 서비스 활성 전제 충족), 로그 무결성은 Log Archive 계정 집중 + S3 Object Lock(WORM)으로 불변화다(운영/증거 권한 분리). Athena 수동(A)·Macie(C, PII용)·Config Aggregator 보고서(D)는 컴플라이언스 증거 자동화가 아니고, 각 계정 보관은 침해 시 삭제 위험이다.
+해설: 증거 자동 수집·보고는 Audit Manager(소스 서비스 활성 전제 충족), 로그 무결성은 Log Archive 계정 집중 + S3 Object Lock(WORM)으로 불변화다(운영/증거 권한 분리). Athena 수동(B)·Macie(D, PII용)·Config Aggregator 보고서(C)는 컴플라이언스 증거 자동화가 아니고, 각 계정 보관은 침해 시 삭제 위험이다.
 
 ---
 
@@ -172,79 +172,79 @@ D) Config Aggregator로 보고서 생성 + 각 계정에서 로그 보관
 
 A) 개발자에게 `iam:CreateRole`을 포함한 AdministratorAccess를 부여하고 회사 정책 위반은 CloudTrail 사후 감사로 적발
 
-B) Permission Boundary를 정의하고 Role 생성 권한에 `iam:PermissionsBoundary` 조건으로 새 Role에 Boundary 부착을 강제
+B) 리전 제한 SCP만 OU에 부착해 개별 Role이 만들 수 있는 권한의 상한을 계정 차원에서 통제
 
-C) Role 생성을 전면 금지하고 필요한 Role은 플랫폼팀이 티켓을 받아 수동으로 대신 생성
+C) Permission Boundary를 정의하고 Role 생성 권한에 `iam:PermissionsBoundary` 조건으로 새 Role에 Boundary 부착을 강제
 
-D) 리전 제한 SCP만 OU에 부착해 개별 Role이 만들 수 있는 권한의 상한을 계정 차원에서 통제
+D) Role 생성을 전면 금지하고 필요한 Role은 플랫폼팀이 티켓을 받아 수동으로 대신 생성
 
-**정답: B**
+**정답: C**
 
-해설: Permission Boundary는 주체 수준 권한 상한이다. Role 생성 권한에 `iam:PermissionsBoundary` 조건으로 Boundary 부착을 강제하면 개발자가 만드는 모든 Role이 상한을 못 넘어 권한 상승이 차단된다 — 셀프서비스를 안전하게 위임한다. Admin(A)은 권한 상승 구멍, 전면 금지(C)는 셀프서비스 포기, SCP(D)는 계정/OU 상한이지 Role 생성 시점 강제가 아니다.
+해설: Permission Boundary는 주체 수준 권한 상한이다. Role 생성 권한에 `iam:PermissionsBoundary` 조건으로 Boundary 부착을 강제하면 개발자가 만드는 모든 Role이 상한을 못 넘어 권한 상승이 차단된다 — 셀프서비스를 안전하게 위임한다. Admin(A)은 권한 상승 구멍, 전면 금지(D)는 셀프서비스 포기, SCP(B)는 계정/OU 상한이지 Role 생성 시점 강제가 아니다.
 
 ---
 
 **문제 7.** 인시던트 대응에서 여러 단계·재시도·감사 추적이 필요한 복잡한 Runbook을 구성하고, AWS Health 이벤트(예정 유지보수)와 GuardDuty Finding 양쪽을 트리거로 받으려 한다. 가장 적절한 조합은?
 
-A) Lambda 단독 + SNS 폴링
+A) SSM Run Command 단발
 
 B) EventBridge(default bus로 Health, 패턴 필터로 GuardDuty) → Step Functions Standard(다단계·재시도·실행 이력 감사) → Incident Manager
 
-C) CloudWatch Alarm만으로 라우팅
+C) Lambda 단독 + SNS 폴링
 
-D) SSM Run Command 단발
+D) CloudWatch Alarm만으로 라우팅
 
 **정답: B**
 
-해설: 자동 대응 진입점은 EventBridge(AWS Health는 default bus, GuardDuty는 이벤트 패턴 필터), 다단계·재시도·감사는 Step Functions Standard, 페이징·사후분석은 Incident Manager다. Lambda 단독(A)은 다단계·감사 한계, Alarm만(C)은 메트릭 임계라 이벤트 라우팅이 아니며, Run Command 단발(D)은 워크플로가 아니다.
+해설: 자동 대응 진입점은 EventBridge(AWS Health는 default bus, GuardDuty는 이벤트 패턴 필터), 다단계·재시도·감사는 Step Functions Standard, 페이징·사후분석은 Incident Manager다. Lambda 단독(C)은 다단계·감사 한계, Alarm만(D)은 메트릭 임계라 이벤트 라우팅이 아니며, Run Command 단발(A)은 워크플로가 아니다.
 
 ---
 
 **문제 8.** CodeBuild 빌드 환경이 프라이빗 VPC에서 ECR·S3·CodeArtifact·Secrets Manager에 인터넷 없이 접근해야 하고, 빌드 아티팩트는 cross-account로 Spoke 계정이 배포 시 읽어야 한다. 가장 적절한 설계는?
 
-A) NAT Gateway + IAM User 키를 Spoke에 공유
+A) Internet Gateway + 퍼블릭 S3 버킷
 
-B) 각 서비스 VPC Endpoint(PrivateLink) + 아티팩트 S3에 Cross-Account 버킷 정책 및 KMS CMK 키 정책(Spoke 복호화 허용)
+B) NAT Gateway + IAM User 키를 Spoke에 공유
 
-C) Internet Gateway + 퍼블릭 S3 버킷
+C) Direct Connect + Spoke에 루트 자격
 
-D) Direct Connect + Spoke에 루트 자격
+D) 각 서비스 VPC Endpoint(PrivateLink) + 아티팩트 S3에 Cross-Account 버킷 정책 및 KMS CMK 키 정책(Spoke 복호화 허용)
 
-**정답: B**
+**정답: D**
 
-해설: 인터넷 차단 VPC 접근은 VPC Endpoint, cross-account 아티팩트 읽기는 S3 버킷 정책 + KMS 키 정책 둘 다 Spoke 허용이다(KMS 누락이 대표 함정). NAT/IGW(A·C)는 인터넷 경유라 요건 위반·IAM 키와 퍼블릭 버킷은 보안 안티패턴, 루트 자격(D)은 심각한 위반이다.
+해설: 인터넷 차단 VPC 접근은 VPC Endpoint, cross-account 아티팩트 읽기는 S3 버킷 정책 + KMS 키 정책 둘 다 Spoke 허용이다(KMS 누락이 대표 함정). NAT/IGW(B·A)는 인터넷 경유라 요건 위반·IAM 키와 퍼블릭 버킷은 보안 안티패턴, 루트 자격(C)은 심각한 위반이다.
 
 ---
 
 **문제 9.** AppConfig로 피처 플래그를 운영 중인데, "구성이 바뀌면 AWS가 애플리케이션에 즉시 푸시한다"고 가정한 설계가 실제로는 즉시 반영되지 않는다. 원인과 올바른 이해는?
 
-A) AppConfig의 구성 전파 버그이므로 AWS Support에 케이스를 열고 핫픽스를 기다린다
+A) Parameter Store로 교체하고 변경 시 SNS 알림을 받아 애플리케이션이 재시작하도록 한다
 
-B) AppConfig는 푸시가 아니라 폴링 모델이다 — 애플리케이션이 AppConfig Agent/Extension으로 주기적으로 가져오므로, 폴링 간격만큼 반영 지연이 있다(간격 조정으로 제어)
+B) Secrets Manager로 교체하고 회전 이벤트(EventBridge)로 애플리케이션에 즉시 갱신을 트리거한다
 
-C) Secrets Manager로 교체하고 회전 이벤트(EventBridge)로 애플리케이션에 즉시 갱신을 트리거한다
+C) AppConfig는 푸시가 아니라 폴링 모델이다 — 애플리케이션이 AppConfig Agent/Extension으로 주기적으로 가져오므로, 폴링 간격만큼 반영 지연이 있다(간격 조정으로 제어)
 
-D) Parameter Store로 교체하고 변경 시 SNS 알림을 받아 애플리케이션이 재시작하도록 한다
+D) AppConfig의 구성 전파 버그이므로 AWS Support에 케이스를 열고 핫픽스를 기다린다
 
-**정답: B**
+**정답: C**
 
-해설: AppConfig는 폴링 기반이다 — 클라이언트(Agent/Lambda Extension)가 설정한 간격마다 구성을 가져오므로 "즉시 푸시" 가정이 틀렸다. 반영 속도는 폴링 간격으로 제어한다. 버그(A)가 아니고, Secrets/Parameter(C·D)는 검증·점진·자동 롤백을 내장하지 않아 피처 플래그 요건에 부적합하다.
+해설: AppConfig는 폴링 기반이다 — 클라이언트(Agent/Lambda Extension)가 설정한 간격마다 구성을 가져오므로 "즉시 푸시" 가정이 틀렸다. 반영 속도는 폴링 간격으로 제어한다. 버그(D)가 아니고, Secrets/Parameter(B·A)는 검증·점진·자동 롤백을 내장하지 않아 피처 플래그 요건에 부적합하다.
 
 ---
 
 **문제 10.** "EC2의 알려진 CVE 스캔", "S3의 PII 탐지", "IAM 정책의 외부 공유 가능성 사전 검증", "침해 사건의 근본 원인·연결 분석"을 각각 어떤 서비스로 수행하는가?
 
-A) GuardDuty(CVE) / GuardDuty(PII) / GuardDuty(외부 노출) / GuardDuty(인과 분석) — 위협 탐지로 일원화
+A) Security Hub(CVE) / Security Hub(PII) / Security Hub(외부 노출) / Security Hub(인과 분석) — 단일 콘솔 집계
 
-B) Inspector(CVE) / Macie(PII) / IAM Access Analyzer(외부 노출·정책 검증) / Detective(인과 분석)
+B) GuardDuty(CVE) / GuardDuty(PII) / GuardDuty(외부 노출) / GuardDuty(인과 분석) — 위협 탐지로 일원화
 
-C) Security Hub(CVE) / Security Hub(PII) / Security Hub(외부 노출) / Security Hub(인과 분석) — 단일 콘솔 집계
+C) Inspector(CVE) / Macie(PII) / IAM Access Analyzer(외부 노출·정책 검증) / Detective(인과 분석)
 
 D) Config Rule(CVE) / Config Rule(PII) / Config Rule(외부 노출) / Config Rule(인과 분석) — 규정 준수로 통합
 
-**정답: B**
+**정답: C**
 
-해설: 탐지 서비스는 신호원이 다르다 — Inspector(취약점 CVE), Macie(S3 민감 데이터), Access Analyzer(외부 노출 + Policy Validation), Detective(GuardDuty/CloudTrail 그래프로 사건 인과). 단일 서비스(A·C·D)로 네 가지를 다 푼다는 보기는 분업을 오해한 것이다.
+해설: 탐지 서비스는 신호원이 다르다 — Inspector(취약점 CVE), Macie(S3 민감 데이터), Access Analyzer(외부 노출 + Policy Validation), Detective(GuardDuty/CloudTrail 그래프로 사건 인과). 단일 서비스(B·A·D)로 네 가지를 다 푼다는 보기는 분업을 오해한 것이다.
 
 ---
 
@@ -266,17 +266,17 @@ D) Lambda로 직접 구현
 
 **문제 12.** 한 조직이 cross-account 파이프라인 배포에서 간헐적으로 "Access Denied (KMS)"를 겪는다. S3 버킷 정책은 Spoke를 허용하도록 이미 수정했다. 다음 조치로 가장 적절한 것은?
 
-A) 파이프라인을 재시작
+A) ECR을 비활성화
 
-B) 아티팩트 암호화에 쓰인 KMS CMK의 키 정책에 Spoke 계정/배포 Role의 `kms:Decrypt`(필요 시 `GenerateDataKey`) 권한을 추가 — S3 정책과 KMS 키 정책 둘 다 허용해야 함
+B) 파이프라인을 재시작
 
-C) ECR을 비활성화
+C) 아티팩트 암호화에 쓰인 KMS CMK의 키 정책에 Spoke 계정/배포 Role의 `kms:Decrypt`(필요 시 `GenerateDataKey`) 권한을 추가 — S3 정책과 KMS 키 정책 둘 다 허용해야 함
 
 D) 파이프라인을 V1으로 다운그레이드
 
-**정답: B**
+**정답: C**
 
-해설: 아티팩트가 KMS CMK로 암호화돼 있으면 Spoke가 읽기 위해 S3 버킷 정책뿐 아니라 **KMS 키 정책**에도 복호화 권한이 있어야 한다. S3만 고치고 KMS를 빠뜨린 전형적 사례다 — 키 정책에 Spoke의 `kms:Decrypt`를 추가하면 해결된다. 재시작(A)·ECR 비활성화(C)·V1 다운그레이드(D)는 근본 원인(KMS 권한)을 못 짚는다.
+해설: 아티팩트가 KMS CMK로 암호화돼 있으면 Spoke가 읽기 위해 S3 버킷 정책뿐 아니라 **KMS 키 정책**에도 복호화 권한이 있어야 한다. S3만 고치고 KMS를 빠뜨린 전형적 사례다 — 키 정책에 Spoke의 `kms:Decrypt`를 추가하면 해결된다. 재시작(B)·ECR 비활성화(A)·V1 다운그레이드(D)는 근본 원인(KMS 권한)을 못 짚는다.
 
 ---
 
@@ -284,45 +284,45 @@ D) 파이프라인을 V1으로 다운그레이드
 
 A) 새 모의고사 3세트를 풀어 약점 도메인을 마지막까지 찾고 오답 노트를 보강한다
 
-B) 7시간 이상 수면을 확보하고, 본 자료의 ⭐ 핵심 포인트만 가볍게 훑으며, 새 자료·새 모의는 피한다
+B) 카페인을 평소보다 늘려 각성도를 높이고 늦게까지 집중력을 끌어올린다
 
 C) 밤을 새워 6개 도메인 전 범위를 한 번 더 정리하고 약한 부분을 집중 암기한다
 
-D) 카페인을 평소보다 늘려 각성도를 높이고 늦게까지 집중력을 끌어올린다
+D) 7시간 이상 수면을 확보하고, 본 자료의 ⭐ 핵심 포인트만 가볍게 훑으며, 새 자료·새 모의는 피한다
 
-**정답: B**
+**정답: D**
 
-해설: 직전 시기는 인지 부하를 낮추고 자기효능감과 기억 공고화(수면)를 지키는 것이 점수에 이롭다. 새 모의(A)는 점수 변동으로 자신감을 흔들고, 밤샘(C)·카페인 과다(D)는 수면을 깎아 어제 외운 것까지 흔든다.
+해설: 직전 시기는 인지 부하를 낮추고 자기효능감과 기억 공고화(수면)를 지키는 것이 점수에 이롭다. 새 모의(A)는 점수 변동으로 자신감을 흔들고, 밤샘(C)·카페인 과다(B)는 수면을 깎아 어제 외운 것까지 흔든다.
 
 ---
 
 **문제 14.** 두 보기가 모두 기술적으로 동작할 때, "MOST cost-effective"라는 한정어가 붙은 문제에서 일반적으로 선호되는 방향은?
 
-A) 상시 가동 고가용 인프라를 피크 기준으로 과대 프로비저닝해 성능 여유를 확보
+A) 팀이 가장 익숙해 학습 비용이 낮고 운영 실수가 적은 서비스
 
-B) 매니지드·서버리스·사용량 기반 과금 + 계층화(hot/cold) 쪽 — 예: 로그 영구 보존 대신 S3+Athena
+B) 가장 기능이 많은 풀매니지드 서비스를 골라 향후 요구까지 한 번에 커버
 
-C) 가장 기능이 많은 풀매니지드 서비스를 골라 향후 요구까지 한 번에 커버
+C) 매니지드·서버리스·사용량 기반 과금 + 계층화(hot/cold) 쪽 — 예: 로그 영구 보존 대신 S3+Athena
 
-D) 팀이 가장 익숙해 학습 비용이 낮고 운영 실수가 적은 서비스
+D) 상시 가동 고가용 인프라를 피크 기준으로 과대 프로비저닝해 성능 여유를 확보
 
-**정답: B**
+**정답: C**
 
-해설: cost-effective 한정어는 사용량 과금·매니지드·계층화 쪽을 가리킨다(상시 가동·과대 프로비저닝 탈락). 기능 많음(C)·익숙함(D)은 비용 기준이 아니다.
+해설: cost-effective 한정어는 사용량 과금·매니지드·계층화 쪽을 가리킨다(상시 가동·과대 프로비저닝 탈락). 기능 많음(B)·익숙함(A)은 비용 기준이 아니다.
 
 ---
 
 **문제 15.** "위·변조 방지(integrity/provenance)"를 요구하는 문제에서 KMS 암호화를 고르면 틀리는 이유는?
 
-A) KMS CMK 요청·키 보관 비용이 서명보다 비싸 비용 최적화에 어긋나서
+A) KMS 키는 리전 종속이라 멀티 리전 아티팩트의 출처를 한 키로 증명할 수 없어서
 
-B) KMS는 기밀성(암호화)을 제공하지 무결성·출처 증명을 하지 않는다 — 위·변조 방지는 AWS Signer/Notation 같은 서명이 담당한다
+B) KMS CMK 요청·키 보관 비용이 서명보다 비싸 비용 최적화에 어긋나서
 
-C) KMS는 OCI 컨테이너 이미지나 Lambda zip 같은 아티팩트 형식을 직접 서명하지 못해서
+C) KMS는 기밀성(암호화)을 제공하지 무결성·출처 증명을 하지 않는다 — 위·변조 방지는 AWS Signer/Notation 같은 서명이 담당한다
 
-D) KMS 키는 리전 종속이라 멀티 리전 아티팩트의 출처를 한 키로 증명할 수 없어서
+D) KMS는 OCI 컨테이너 이미지나 Lambda zip 같은 아티팩트 형식을 직접 서명하지 못해서
 
-**정답: B**
+**정답: C**
 
 해설: 암호화(KMS)와 서명은 보장하는 속성이 다르다 — 암호화는 "못 읽게", 서명은 "위조·변조됐는지 증명". SolarWinds 공급망 교훈처럼 무결성은 서명(Signer/Notation)으로 보장한다.
 
@@ -330,49 +330,49 @@ D) KMS 키는 리전 종속이라 멀티 리전 아티팩트의 출처를 한 �
 
 **문제 16.** 시험 마지막 20분에 대한 가장 적절한 전략은?
 
-A) 아직 손대지 않은 새 문항을 최대한 많이 풀어 점수 기회를 끝까지 늘린다
+A) flag된(고민했던) 문항을 우선 검토하되, 답을 바꿀 새 근거가 없으면 첫 직감을 유지하고, 빈 답은 0으로 만든다
 
-B) flag된(고민했던) 문항을 우선 검토하되, 답을 바꿀 새 근거가 없으면 첫 직감을 유지하고, 빈 답은 0으로 만든다
+B) 1번부터 모든 문항의 답을 처음부터 다시 검토해 실수를 빠짐없이 잡는다
 
-C) 1번부터 모든 문항의 답을 처음부터 다시 검토해 실수를 빠짐없이 잡는다
+C) 아직 손대지 않은 새 문항을 최대한 많이 풀어 점수 기회를 끝까지 늘린다
 
 D) 확실히 맞혔다고 느낀 문항만 다시 확인해 안전하게 점수를 굳힌다
 
-**정답: B**
+**정답: A**
 
-해설: 한정된 시간은 flag 문항에 집중하고, 근거 없는 답 변경은 통계적으로 손해이므로 첫 직감을 유지하며, 빈 답은 절대 남기지 않는다. 전체 재검토(C)는 시간 부족, 자신 있는 문항 재확인(D)은 비효율이다.
+해설: 한정된 시간은 flag 문항에 집중하고, 근거 없는 답 변경은 통계적으로 손해이므로 첫 직감을 유지하며, 빈 답은 절대 남기지 않는다. 전체 재검토(B)는 시간 부족, 자신 있는 문항 재확인(D)은 비효율이다.
 
 ---
 
 **문제 17.** "LEAST operational overhead"로 60개 계정에 신규 계정 포함 보안 베이스라인을 적용해야 한다. Self-Managed StackSets와 Service-Managed StackSets + Auto-Deployment 중 올바른 선택과 근거는?
 
-A) Self-Managed — 각 계정 실행 Role을 직접 정의해 더 세밀한 권한 제어가 가능해서
+A) EventBridge 스케줄로 매일 Lambda를 돌려 신규 계정을 스캔하고 베이스라인을 API 배포
 
-B) Service-Managed + Auto-Deployment — Organizations 통합으로 실행 Role을 AWS가 자동 관리하고 신규 계정이 자동 포함돼 운영 부담이 최소
+B) 둘 다 OU 타깃 배포를 지원하므로 운영 부담이 사실상 동일
 
-C) 둘 다 OU 타깃 배포를 지원하므로 운영 부담이 사실상 동일
+C) Self-Managed — 각 계정 실행 Role을 직접 정의해 더 세밀한 권한 제어가 가능해서
 
-D) EventBridge 스케줄로 매일 Lambda를 돌려 신규 계정을 스캔하고 베이스라인을 API 배포
+D) Service-Managed + Auto-Deployment — Organizations 통합으로 실행 Role을 AWS가 자동 관리하고 신규 계정이 자동 포함돼 운영 부담이 최소
 
-**정답: B**
+**정답: D**
 
-해설: LEAST operational overhead 한정어가 결정한다 — Service-Managed는 Role 자동 관리 + Auto-Deployment(신규 자동)로 부담이 최소다. Self-Managed(A)는 각 계정 Role 수동 셋업(비Org·레거시일 때만), Lambda 스캔(D)은 가장 큰 부담이다.
+해설: LEAST operational overhead 한정어가 결정한다 — Service-Managed는 Role 자동 관리 + Auto-Deployment(신규 자동)로 부담이 최소다. Self-Managed(C)는 각 계정 Role 수동 셋업(비Org·레거시일 때만), Lambda 스캔(A)은 가장 큰 부담이다.
 
 ---
 
 **문제 18.** "구성이 바뀌면 즉시 반영"을 가정하고 AppConfig를 설계했는데 지연이 발생한다. 올바른 이해는?
 
-A) AppConfig는 본래 즉시 푸시 모델이므로 동작이 어긋난 버그 — AWS Support에 문의해야 한다
+A) AppConfig는 폴링 모델이므로 클라이언트가 설정 간격마다 가져온다 — 반영 지연은 정상이며 폴링 간격으로 제어한다
 
-B) AppConfig는 폴링 모델이므로 클라이언트가 설정 간격마다 가져온다 — 반영 지연은 정상이며 폴링 간격으로 제어한다
+B) 즉시 반영이 필요하면 Secrets Manager로 교체하고 회전 이벤트로 갱신을 트리거해야 한다
 
-C) 즉시 반영이 필요하면 Secrets Manager로 교체하고 회전 이벤트로 갱신을 트리거해야 한다
+C) AppConfig는 본래 즉시 푸시 모델이므로 동작이 어긋난 버그 — AWS Support에 문의해야 한다
 
 D) AppConfig 변경을 EventBridge 이벤트로 받아 애플리케이션에 푸시하도록 아키텍처를 바꿔야 한다
 
-**정답: B**
+**정답: A**
 
-해설: AppConfig는 Agent/Extension이 주기적으로 폴링하는 모델이다 — 즉시 푸시가 아니며 지연은 폴링 간격에 달렸다. 버그(A)가 아니고, Secrets(C)는 피처 플래그 요건(검증·점진)을 못 채운다.
+해설: AppConfig는 Agent/Extension이 주기적으로 폴링하는 모델이다 — 즉시 푸시가 아니며 지연은 폴링 간격에 달렸다. 버그(C)가 아니고, Secrets(B)는 피처 플래그 요건(검증·점진)을 못 채운다.
 
 ---
 

@@ -61,113 +61,113 @@ The core principles running through this are three-fold. First, **all signals co
 
 **Question 1.** GuardDuty detected `Backdoor:EC2/C&CActivity.B!DNS` (Severity 8.7) on production EC2. Automate: ①preserve forensic evidence ②network isolation ③ops team alert, without human involvement, yet investigators must access the instance to examine what the attacker did. What's the correct auto-response sequence?
 
-A) Terminate instance immediately to cut C2 comms, SNS to ops — maximum threat blockade first
+A) EventBridge (severity≥7 + type prefix filter) → SSM Runbook: EBS snapshot (first) → swap to isolation SG → tag incident-id → SNS alert
 
-B) EventBridge (severity≥7 + type prefix filter) → SSM Runbook: EBS snapshot (first) → swap to isolation SG → tag incident-id → SNS alert
+B) Lambda reboots instance to kill malware, then snapshot for evidence
 
-C) Lambda reboots instance to kill malware, then snapshot for evidence
+C) Custom Action for operator approval before snapshot/isolation to prevent false positive damage
 
-D) Custom Action for operator approval before snapshot/isolation to prevent false positive damage
+D) Terminate instance immediately to cut C2 comms, SNS to ops — maximum threat blockade first
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Forensic evidence must be preserved before termination/reboot — memory and disk state disappear after. "Isolation" means isolation SG (all outbound blocked + forensic jumpbox inbound only), not termination — this cuts C2 while preserving investigator access. Immediate termination (A) and reboot (C) destroy evidence; "without human involvement" rules out manual approval (D). EventBridge severity/type filtering into SSM Runbook is the standard.
+Explanation: Forensic evidence must be preserved before termination/reboot — memory and disk state disappear after. "Isolation" means isolation SG (all outbound blocked + forensic jumpbox inbound only), not termination — this cuts C2 while preserving investigator access. Immediate termination (D) and reboot (B) destroy evidence; "without human involvement" rules out manual approval (C). EventBridge severity/type filtering into SSM Runbook is the standard.
 
 ---
 
 **Question 2.** Organization: 50 accounts × 3 regions. View all accounts/regions' security Findings from Audit account console. What's the correct setup?
 
-A) Delegated Administrator only for 50 accounts (represent regions by one region)
+A) Manually check each account/region console, aggregate Finding counts on CloudWatch dashboard
 
-B) Region Aggregator only for 3 regions (connect accounts individually)
+B) Delegated Administrator only for 50 accounts (represent regions by one region)
 
-C) Delegated Administrator (50-account unification) + Cross-Region Aggregation (3-region unification)
+C) Region Aggregator only for 3 regions (connect accounts individually)
 
-D) Manually check each account/region console, aggregate Finding counts on CloudWatch dashboard
+D) Delegated Administrator (50-account unification) + Cross-Region Aggregation (3-region unification)
 
-**Answer: C**
+**Answer: D**
 
-Explanation: Multi-account and multi-region are orthogonal axes. Delegated Administrator handles account dimension, Region Aggregator handles region dimension. 50×3 requires both — missing either (A, B) leaves the other axis unaggregated. Manual review (D) is impractical. This orthogonality is the key distinction.
+Explanation: Multi-account and multi-region are orthogonal axes. Delegated Administrator handles account dimension, Region Aggregator handles region dimension. 50×3 requires both — missing either (B, C) leaves the other axis unaggregated. Manual review (A) is impractical. This orthogonality is the key distinction.
 
 ---
 
 **Question 3.** FSBP standard S3.1 (Block Public Access) control is FAILED on bucket. Auto-remediate to private without human intervention. What's correct?
 
-A) Security Hub Automation Rule matches S3.1 FAILED, auto-fixes bucket private
+A) Suppression Rule hides S3.1 FAILED Findings to reduce noise, batch-remediate in periodic review
 
 B) EventBridge (`Security Hub Findings - Imported`, GeneratorId prefix S3.1, Compliance FAILED) → Lambda applies Block Public Access
 
 C) Custom Action lets operator select this Finding in console and trigger private-ness
 
-D) Suppression Rule hides S3.1 FAILED Findings to reduce noise, batch-remediate in periodic review
+D) Security Hub Automation Rule matches S3.1 FAILED, auto-fixes bucket private
 
 **Answer: B**
 
-Explanation: Resource remediation requires EventBridge (`Findings - Imported`) → Lambda/SSM. Automation Rule (A) updates Finding fields only; it can't fix resources — key pitfall. Custom Action (C) is manual HITL, breaks "without human." Suppression (D) hides problems without fixing. Rule: "Field update only" is Automation Rule; "resource remediation" is EventBridge+Lambda/SSM.
+Explanation: Resource remediation requires EventBridge (`Findings - Imported`) → Lambda/SSM. Automation Rule (D) updates Finding fields only; it can't fix resources — key pitfall. Custom Action (C) is manual HITL, breaks "without human." Suppression (A) hides problems without fixing. Rule: "Field update only" is Automation Rule; "resource remediation" is EventBridge+Lambda/SSM.
 
 ---
 
 **Question 4.** Deploy PCI DSS/NIST 800-53 rule bundles org-wide (OU) with auto-remediation. What's the tool?
 
-A) Manually create PCI/NIST Config Rules per account, attach Remediation individually
+A) Conformance Pack (Config Rule + Remediation bundles in YAML) deployed to OU via internal StackSets
 
-B) Conformance Pack (Config Rule + Remediation bundles in YAML) deployed to OU via internal StackSets
+B) Manually create PCI/NIST Config Rules per account, attach Remediation individually
 
 C) Enable Security Hub PCI/NIST Standards only for org-wide control evaluation
 
 D) Deploy Audit Manager's PCI/NIST Framework for control evaluation and auto-remediation
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Conformance Pack bundles Config Rules + Remediation (YAML), deploying org-wide via internal CloudFormation StackSets. Pre-defined packs provided (PCI/NIST/HIPAA/FedRAMP). Manual creation (A) is impractical; Security Hub Standards (C) is evaluation/dashboard, not remediation bundles; Audit Manager (D) is audit evidence, not operational remediation.
+Explanation: Conformance Pack bundles Config Rules + Remediation (YAML), deploying org-wide via internal CloudFormation StackSets. Pre-defined packs provided (PCI/NIST/HIPAA/FedRAMP). Manual creation (B) is impractical; Security Hub Standards (C) is evaluation/dashboard, not remediation bundles; Audit Manager (D) is audit evidence, not operational remediation.
 
 ---
 
 **Question 5.** Auto-Remediation flaps: same resource endlessly corrects-violates, API throttles, costs explode. Root cause and safety valve?
 
-A) Normal remediation behavior; just raise throttle limits and accept costs
+A) External process keeps returning resource to NON_COMPLIANT + MaximumAutomaticAttempts not set — limit retries with MaxAttempts/RetrySeconds, tag justified exceptions
 
-B) External process keeps returning resource to NON_COMPLIANT + MaximumAutomaticAttempts not set — limit retries with MaxAttempts/RetrySeconds, tag justified exceptions
+B) Disable auto-Remediation for that rule, batch-fix manually
 
-C) Disable auto-Remediation for that rule, batch-fix manually
+C) Normal remediation behavior; just raise throttle limits and accept costs
 
 D) Migrate workload to lower-API-load region to reduce throttle pressure
 
-**Answer: B**
+**Answer: A**
 
-Explanation: External automation flips resource to NON_COMPLIANT, Config auto-remediates, repeat → flapping. MaxAttempts and RetrySeconds break the loop. For legitimate resources, use exception tags or set `Automatic:false` for human approval. Config disable (C) and region migration (D) don't fix root cause.
+Explanation: External automation flips resource to NON_COMPLIANT, Config auto-remediates, repeat → flapping. MaxAttempts and RetrySeconds break the loop. For legitimate resources, use exception tags or set `Automatic:false` for human approval. Config disable (B) and region migration (D) don't fix root cause.
 
 ---
 
 **Question 6.** ECR container push: auto-scan OS + npm/pip dependency CVEs, auto-re-evaluate on new CVE disclosure. What's correct?
 
-A) Macie Discovery Job scans ECR image layers for dependency vulns and sensitive data together
+A) GuardDuty Malware Protection detects malware and package CVEs at runtime
 
-B) Inspector v2 ECR Enhanced Scanning — OS+language dependency CVE scan + continuous re-eval on new CVE, Findings→Security Hub
+B) Config Rule evaluates ECR repo's scan settings compliance, detects unscanned images
 
-C) GuardDuty Malware Protection detects malware and package CVEs at runtime
+C) Macie Discovery Job scans ECR image layers for dependency vulns and sensitive data together
 
-D) Config Rule evaluates ECR repo's scan settings compliance, detects unscanned images
+D) Inspector v2 ECR Enhanced Scanning — OS+language dependency CVE scan + continuous re-eval on new CVE, Findings→Security Hub
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Inspector v2 scans ECR OS packages + language dependencies (npm, pip, gem), continuously monitoring — new CVE published triggers auto-re-eval of already-scanned images. Log4Shell-level dependency visibility. Macie (A) is S3 data classification; GuardDuty Malware (C) is EBS malware; Config (D) is settings compliance, not CVE scanning.
+Explanation: Inspector v2 scans ECR OS packages + language dependencies (npm, pip, gem), continuously monitoring — new CVE published triggers auto-re-eval of already-scanned images. Log4Shell-level dependency visibility. Macie (C) is S3 data classification; GuardDuty Malware (A) is EBS malware; Config (B) is settings compliance, not CVE scanning.
 
 ---
 
 **Question 7.** Large S3 data lake (hundreds TB): auto-discover card numbers/SSNs, control costs. What's the strategy?
 
-A) Full-scan Discovery Job daily for complete card/SSN capture, no missed data
+A) Skip Macie, use S3 Inventory + Athena regex query for low-cost direct detection
 
-B) Macie auto-discovery (sampling-based continuous monitoring, low cost) + incremental Discovery Job for new/changed only, Luhn validation reduces false positives
+B) Download all objects to EC2, run custom regex script for manual checking
 
-C) Download all objects to EC2, run custom regex script for manual checking
+C) Macie auto-discovery (sampling-based continuous monitoring, low cost) + incremental Discovery Job for new/changed only, Luhn validation reduces false positives
 
-D) Skip Macie, use S3 Inventory + Athena regex query for low-cost direct detection
+D) Full-scan Discovery Job daily for complete card/SSN capture, no missed data
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Full Discovery Job daily (A) balloons costs. Industry practice: auto-discovery (sampling, always-on, cheap) + full Jobs (high-precision, high-cost) only for new/changed. Luhn validation catches false positives. Manual check (C) is impractical; disabling (D) creates compliance blind spots.
+Explanation: Full Discovery Job daily (D) balloons costs. Industry practice: auto-discovery (sampling, always-on, cheap) + full Jobs (high-precision, high-cost) only for new/changed. Luhn validation catches false positives. Manual check (B) is impractical; disabling (A) creates compliance blind spots.
 
 ---
 
@@ -207,15 +207,15 @@ Explanation: Audit Manager Framework (SOC2, PCI, HIPAA, ISO 27001) auto-maps evi
 
 A) Add IP to Trusted IP List — block that IP's Findings, reduce noise
 
-B) Suppression Rule — generate Findings but hide from console/alerts, preserve data for post-investigation
+B) Add to Threat IP List for explicit tracking, separate Finding management
 
-C) Disable that detection type because it falsely triggers
+C) Suppression Rule — generate Findings but hide from console/alerts, preserve data for post-investigation
 
-D) Add to Threat IP List for explicit tracking, separate Finding management
+D) Disable that detection type because it falsely triggers
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Trusted IP List (A) blocks Finding generation — if that IP later compromises, GuardDuty goes silent (blind spot). Suppression Rule (B) generates and preserves Findings but hides them from console/alerts — "reduce noise but keep audit data." "False positive noise BUT preserve forensic records" = Suppression. Threat IP List (D) is the opposite (active monitoring list).
+Explanation: Trusted IP List (A) blocks Finding generation — if that IP later compromises, GuardDuty goes silent (blind spot). Suppression Rule (C) generates and preserves Findings but hides them from console/alerts — "reduce noise but keep audit data." "False positive noise BUT preserve forensic records" = Suppression. Threat IP List (B) is the opposite (active monitoring list).
 
 ---
 
@@ -223,15 +223,15 @@ Explanation: Trusted IP List (A) blocks Finding generation — if that IP later 
 
 A) Automation Rule auto-triggers `Findings - Imported` flow when condition matches, SSM/Lambda auto-runs
 
-B) Custom Action: operator selects Finding in console, manually triggers → `Security Hub Findings - Custom Action` event → EventBridge → SSM/Lambda
+B) Insight groups Findings, auto-runs workflow at threshold
 
-C) Conformance Pack Remediation connects to that Finding type, batch-auto-fixes
+C) Custom Action: operator selects Finding in console, manually triggers → `Security Hub Findings - Custom Action` event → EventBridge → SSM/Lambda
 
-D) Insight groups Findings, auto-runs workflow at threshold
+D) Conformance Pack Remediation connects to that Finding type, batch-auto-fixes
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Custom Action is human-in-the-loop (HITL) — operator selects Finding, triggers, emitting `Security Hub Findings - Custom Action` event to EventBridge/SSM/Lambda. Perfect for destructive/irreversible work requiring human approval. `Findings - Imported` (A) is all new Findings auto-flow (no human). Conformance Pack (C) and Insight (D) aren't triggering mechanisms.
+Explanation: Custom Action is human-in-the-loop (HITL) — operator selects Finding, triggers, emitting `Security Hub Findings - Custom Action` event to EventBridge/SSM/Lambda. Perfect for destructive/irreversible work requiring human approval. `Findings - Imported` (A) is all new Findings auto-flow (no human). Conformance Pack (D) and Insight (B) aren't triggering mechanisms.
 
 ---
 

@@ -640,11 +640,11 @@ Explanation: A Conformance Pack bundles the related Rules and Remediations for e
 **Question 4.** In which account is the Config Aggregator placed as the Landing Zone standard?
 
 A) The Production account with the most workloads
-B) The Audit Account — a dedicated audit account separated from workloads
+B) A separate Aggregator in each account
 C) The Management Account (organization root account)
-D) A separate Aggregator in each account
+D) The Audit Account — a dedicated audit account separated from workloads
 
-**Answer: B**
+**Answer: D**
 Explanation: In a Landing Zone design (recommended by Control Tower and the AWS Well-Architected Framework), the Aggregator is located in the Audit Account. The Management Account cannot have SCPs applied and is dedicated to organization management, so no workloads or audit tools are placed there. The Audit Account is dedicated to log archiving and compliance aggregation. This separation is a key security principle — even if a workload account is compromised, the audit data stays safely protected under the separate security controls of the Audit Account.
 
 ---

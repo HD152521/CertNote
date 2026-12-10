@@ -241,10 +241,10 @@ If you can explain it, you pass. If any item stalls you, go back to that Day.
 
 **Question 1.** It's certain your workload runs stably all year, and you want a commitment discount, but you also want the discount to be preserved even if you change the instance type and Region. Which pricing model is the best fit?
 
-A) On-Demand  
-B) Spot Instances  
+A) Spot Instances  
+B) Free Tier  
 C) Savings Plans  
-D) Free Tier  
+D) On-Demand  
 
 **Answer: C**  
 Explanation: Savings Plans commit to an hourly dollar spend, so the discount applies flexibly even when you change instance type or Region. On-Demand has no discount, Spot carries reclamation risk, and the Free Tier is a free allowance for new users — different from a stable commitment discount.
@@ -253,36 +253,36 @@ Explanation: Savings Plans commit to an hourly dollar spend, so the discount app
 
 **Question 2.** Which correctly pairs the appropriate tool for the case of visualizing and analyzing costs already incurred by service, and for the case of estimating the expected cost of a new architecture before deployment?
 
-A) Analysis = Pricing Calculator, Estimation = Cost Explorer  
-B) Analysis = Cost Explorer, Estimation = Pricing Calculator  
-C) Analysis = Budgets, Estimation = CUR  
-D) Analysis = CUR, Estimation = Budgets  
+A) Analysis = Budgets, Estimation = CUR  
+B) Analysis = CUR, Estimation = Budgets  
+C) Analysis = Pricing Calculator, Estimation = Cost Explorer  
+D) Analysis = Cost Explorer, Estimation = Pricing Calculator  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Cost Explorer is an after-the-fact tool that visualizes and analyzes costs already spent, while Pricing Calculator is an advance-estimation tool that calculates expected costs before deployment. Budgets is budget alerts and CUR is detailed raw data, which don't match these two timings' roles.
 
 ---
 
 **Question 3.** A company wanting to run production 24 hours a day wants 24/7 phone/chat support and the full set of Trusted Advisor checks, but doesn't need a dedicated TAM. Which support plan is the best fit?
 
-A) Basic  
-B) Unified Operations  
-C) Business Support+  
-D) Enterprise Support  
+A) Business Support+  
+B) Basic  
+C) Enterprise Support  
+D) Unified Operations  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Business Support+ provides 24/7 phone/chat/email support and the full set of Trusted Advisor checks, making it a good fit for production operations. Basic cannot open technical cases, and Enterprise Support and Unified Operations include a TAM and faster response, exceeding the requirements.
 
 ---
 
 **Question 4.** In an organization running many AWS accounts, which correctly pairs what handles centrally controlling permissions/policies and what handles combining bills into one to grow volume discounts?
 
-A) Governance = consolidated billing, Billing = Organizations  
-B) Governance = Organizations (OUs/SCPs), Billing = consolidated billing  
+A) Governance = Organizations (OUs/SCPs), Billing = consolidated billing  
+B) Governance = Trusted Advisor, Billing = Cost Explorer  
 C) Governance = Budgets, Billing = tags  
-D) Governance = Trusted Advisor, Billing = Cost Explorer  
+D) Governance = consolidated billing, Billing = Organizations  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Organizations centrally controls multi-account permissions/policies with OUs and SCPs (governance), while consolidated billing combines bills and aggregates usage to grow volume discounts (billing). Budgets, tags, Trusted Advisor, and Cost Explorer are not the actors in these two roles.
 
 ---

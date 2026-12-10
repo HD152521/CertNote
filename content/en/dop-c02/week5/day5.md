@@ -76,37 +76,37 @@ CDK Pipelines → self-mutating, crossAccountKeys automation, Wave parallel depl
 
 **Question 1.** A CodePipeline in the Tooling account deploys an ECS service to the Prod account. "The deploy Action started without any IAM Policy error, but the following error occurs during the Artifact download step: `Client error: KMS key access denied when decrypting artifact`". What are the cause and the fix?
 
-A) The Pipeline Service Role lacks sts:AssumeRole permission → add to the Pipeline Service Role an Identity Policy that allows AssumeRole on the Spoke Role ARN  
-B) The Prod account's CrossAccountDeployRole is not a Principal in the Artifact S3 bucket policy → add a Principal allowing GetObject/PutObject to the bucket policy  
-C) The Tooling account's KMS Key Policy lacks a kms:Decrypt allowance for the Prod account's CrossAccountDeployRole → modify the KMS Key Policy  
-D) The ECS Task Execution Role and the Security Group of the target cluster are not aligned in the same VPC/subnet → reconfigure networking  
+A) The ECS Task Execution Role and the Security Group of the target cluster are not aligned in the same VPC/subnet → reconfigure networking  
+B) The Tooling account's KMS Key Policy lacks a kms:Decrypt allowance for the Prod account's CrossAccountDeployRole → modify the KMS Key Policy  
+C) The Prod account's CrossAccountDeployRole is not a Principal in the Artifact S3 bucket policy → add a Principal allowing GetObject/PutObject to the bucket policy  
+D) The Pipeline Service Role lacks sts:AssumeRole permission → add to the Pipeline Service Role an Identity Policy that allows AssumeRole on the Spoke Role ARN  
 
-**Answer: C**  
-Explanation: "The deploy Action started" means AssumeRole (A) and the S3 bucket policy (B) are fine. Failing at the Artifact decryption step after the Action has started is a classic symptom of missing KMS Decrypt permission. Even if S3 GetObject succeeds, without KMS Decrypt you can't open the encrypted content. Fix: add the Prod account's CrossAccountDeployRole as a Principal in the Tooling account's KMS Key Policy and allow the `kms:Decrypt` and `kms:DescribeKey` permissions. The VPC (D) is unrelated to this error.
+**Answer: B**  
+Explanation: "The deploy Action started" means AssumeRole (D) and the S3 bucket policy (C) are fine. Failing at the Artifact decryption step after the Action has started is a classic symptom of missing KMS Decrypt permission. Even if S3 GetObject succeeds, without KMS Decrypt you can't open the encrypted content. Fix: add the Prod account's CrossAccountDeployRole as a Principal in the Tooling account's KMS Key Policy and allow the `kms:Decrypt` and `kms:DescribeKey` permissions. The VPC (A) is unrelated to this error.
 
 ---
 
 **Question 2.** A company manages 100 microservices in a single Git repository (monorepo). Each service has its own independent CodePipeline. A change in `shared/auth/` must trigger all 100 pipelines, and a change in `services/checkout/` must trigger only the checkout pipeline. What is the most appropriate V2 trigger configuration?
 
-A) Analyze the changed files with Lambda in a single pipeline and start the corresponding service pipeline  
+A) Analyze the changed files in CodeBuild and start the corresponding pipeline with start-pipeline-execution  
 B) In each service pipeline's filePaths.includes, include that service's path together with shared/auth/**  
-C) Analyze the changed files in CodeBuild and start the corresponding pipeline with start-pipeline-execution  
+C) Analyze the changed files with Lambda in a single pipeline and start the corresponding service pipeline  
 D) Split Git branches per service  
 
 **Answer: B**  
-Explanation: The V2 filePaths filter is the standard solution for monorepos. Example checkout pipeline setting: `filePaths.includes: ["services/checkout/**", "shared/auth/**"]`. Because `shared/auth/**` is in the includes of every service pipeline, a shared change starts all 100 pipelines simultaneously. A and C work but are more complex and harder to maintain than the V2 native feature. D gives up the advantages of a monorepo.
+Explanation: The V2 filePaths filter is the standard solution for monorepos. Example checkout pipeline setting: `filePaths.includes: ["services/checkout/**", "shared/auth/**"]`. Because `shared/auth/**` is in the includes of every service pipeline, a shared change starts all 100 pipelines simultaneously. C and A work but are more complex and harder to maintain than the V2 native feature. D gives up the advantages of a monorepo.
 
 ---
 
 **Question 3.** A financial services company has the requirement: "Every prod deployment must pass two automated gates: (1) the error rate alarm must be in OK state before deployment, (2) the error rate alarm must stay in OK state for 5 minutes after deployment. If either gate fails, automatically roll back." What is the most appropriate implementation?
 
-A) Two Manual Approval Actions so a person checks both  
-B) On the Deploy Stage, set a CloudWatch Alarm Rule in beforeEntry (pre-deployment) and a CloudWatch Alarm Rule in onSuccess (post-deployment), both with result: ROLLBACK  
-C) Place two Lambda Invoke Actions before and after the Deploy Action  
-D) Monitor the alarm state with an EventBridge Rule and roll back manually on failure  
+A) Place two Lambda Invoke Actions before and after the Deploy Action  
+B) Two Manual Approval Actions so a person checks both  
+C) Monitor the alarm state with an EventBridge Rule and roll back manually on failure  
+D) On the Deploy Stage, set a CloudWatch Alarm Rule in beforeEntry (pre-deployment) and a CloudWatch Alarm Rule in onSuccess (post-deployment), both with result: ROLLBACK  
 
-**Answer: B**  
-Explanation: V2's Stage conditions (beforeEntry, onSuccess) support exactly this pattern. A CloudWatch Alarm Rule in beforeEntry → verifies the alarm is OK before deployment. A CloudWatch Alarm Rule (WaitTime: 300) in onSuccess → verifies the alarm stays OK for 5 minutes after deployment. Setting result: ROLLBACK triggers an automatic rollback if onSuccess fails. Manual Approval (A) requires human intervention and is not automation. Lambda Invoke (C) is also possible, but the CloudWatch Alarm Rule Provider is the more natural tool for this purpose.
+**Answer: D**  
+Explanation: V2's Stage conditions (beforeEntry, onSuccess) support exactly this pattern. A CloudWatch Alarm Rule in beforeEntry → verifies the alarm is OK before deployment. A CloudWatch Alarm Rule (WaitTime: 300) in onSuccess → verifies the alarm stays OK for 5 minutes after deployment. Setting result: ROLLBACK triggers an automatic rollback if onSuccess fails. Manual Approval (B) requires human intervention and is not automation. Lambda Invoke (A) is also possible, but the CloudWatch Alarm Rule Provider is the more natural tool for this purpose.
 
 ---
 
@@ -136,24 +136,24 @@ Explanation: waitForTaskToken is the standard for the "wait for an asynchronous 
 
 **Question 6.** A team managing its pipeline with CDK Pipelines wants to satisfy both the requirement "Manual Approval is mandatory before production deployment" and the requirement "staging deployment is fully automatic." How is this implemented in the CDK Pipelines code?
 
-A) Create two separate CDK Pipelines stacks (one for staging, one for production)  
-B) pipeline.addStage(StagingStage) + pipeline.addStage(ProdStage, { pre: [new ManualApprovalStep('Approve')] })  
-C) Branch per environment with CloudFormation conditions  
-D) Check the environment with a Lambda Invoke Action and trigger Manual Approval only for prod  
+A) Branch per environment with CloudFormation conditions  
+B) Check the environment with a Lambda Invoke Action and trigger Manual Approval only for prod  
+C) pipeline.addStage(StagingStage) + pipeline.addStage(ProdStage, { pre: [new ManualApprovalStep('Approve')] })  
+D) Create two separate CDK Pipelines stacks (one for staging, one for production)  
 
-**Answer: B**  
-Explanation: With the pre/post option in the second argument of CDK Pipelines' addStage(), you can add a ManualApprovalStep before or after each Stage. Staging has no pre, and production gets a ManualApprovalStep as pre. This code is self-mutating and stored in git, so it can go through code review. A has the burden of managing two pipelines separately, and D is hard to implement because CodePipeline has no conditional-branching concept of its own.
+**Answer: C**  
+Explanation: With the pre/post option in the second argument of CDK Pipelines' addStage(), you can add a ManualApprovalStep before or after each Stage. Staging has no pre, and production gets a ManualApprovalStep as pre. This code is self-mutating and stored in git, so it can go through code review. D has the burden of managing two pipelines separately, and B is hard to implement because CodePipeline has no conditional-branching concept of its own.
 
 ---
 
 **Question 7.** The Pipeline is currently running in SUPERSEDED mode. What happens when 10 commits are pushed in quick succession?
 
-A) The 10 commits each create a separate execution, and all 10 are built and deployed with order guaranteed (the behavior of QUEUED mode)  
-B) The last push cancels the previous in-progress execution into ABANDONED state and runs itself. As a result, only the last commit completes execution  
-C) The 10 are queued in order and run serially one at a time, and all commit history is preserved (the behavior of QUEUED mode)  
+A) The last push cancels the previous in-progress execution into ABANDONED state and runs itself. As a result, only the last commit completes execution  
+B) The 10 are queued in order and run serially one at a time, and all commit history is preserved (the behavior of QUEUED mode)  
+C) The 10 commits each create a separate execution, and all 10 are built and deployed with order guaranteed (the behavior of QUEUED mode)  
 D) 10 executions start in parallel at the same time and complete independently (the behavior of PARALLEL mode, requires independent targets)  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In SUPERSEDED (the default), when a new execution starts it puts the currently running execution into ABANDONED state and takes over. When 10 commits are pushed in quick succession: execution 1 → 2 cancels 1 → 3 cancels 2 → ... → 10 cancels 9. In the end only #10 (the last) completes. It suits fast-moving branches where the assumption "only the latest state matters" holds. When you need the deployment history of intermediate commits (auditing, compliance), you should use QUEUED.
 
 ---
@@ -208,13 +208,13 @@ Explanation: SERVICE_MANAGED StackSets work integrated with AWS Organizations. T
 
 **Question 12.** A team faces the problem "a Lambda Invoke Action calls an external deployment system and it takes 45 minutes to complete." Which of the following is an INCORRECT way to get around Lambda's execution time limit while making the pipeline wait for the 45-minute completion?
 
-A) Switch to a Step Functions Action — handle the 45-minute work inside the State Machine  
-B) Set the Lambda timeout to 45 minutes and keep the existing approach  
-C) Lambda immediately dispatches the work to SQS and calls put_job_success_result → a separate Worker notifies through a system external to the pipeline after completion (one-way, the pipeline treats it as success)  
+A) Set the Lambda timeout to 45 minutes and keep the existing approach  
+B) Lambda immediately dispatches the work to SQS and calls put_job_success_result → a separate Worker notifies through a system external to the pipeline after completion (one-way, the pipeline treats it as success)  
+C) Switch to a Step Functions Action — handle the 45-minute work inside the State Machine  
 D) Lambda immediately starts a Step Functions WaitForTaskToken execution and calls put_job_success_result → 45 minutes later the external system calls Step Functions' SendTaskSuccess  
 
-**Answer: B**  
-Explanation: A Lambda function's maximum execution time is now 30 minutes (1,800 seconds); exam items may still assume the old 15. A standard Lambda function cannot be configured to run for 45 minutes. B is the incorrect statement. The rest are all valid workarounds. A (Step Functions) can handle 45 minutes directly. C (asynchronous fire and forget) has the pipeline treat it as success without waiting for completion. D is an advanced pattern in which Lambda starts Step Functions and Step Functions' WaitForTaskToken waits for the 45 minutes.
+**Answer: A**  
+Explanation: A Lambda function's maximum execution time is now 30 minutes (1,800 seconds); exam items may still assume the old 15. A standard Lambda function cannot be configured to run for 45 minutes. A is the incorrect statement. The rest are all valid workarounds. C (Step Functions) can handle 45 minutes directly. B (asynchronous fire and forget) has the pipeline treat it as success without waiting for completion. D is an advanced pattern in which Lambda starts Step Functions and Step Functions' WaitForTaskToken waits for the 45 minutes.
 
 ---
 

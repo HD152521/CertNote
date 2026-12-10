@@ -133,31 +133,31 @@ D) X-Ray Annotation 추가
 
 **문제 2.** 새벽에 트래픽이 없을 때 결제 API 엔드포인트가 죽어도 아무도 모른다. 실제 사용자가 없어도 가용성을 능동적으로 확인하려면?
 
-A) CloudWatch 기본 지표 알람
+A) CloudWatch Synthetics 카나리로 주기적 합성 요청
 
-B) CloudWatch Synthetics 카나리로 주기적 합성 요청
+B) CloudTrail Data Events
 
-C) CloudTrail Data Events
+C) CloudWatch 기본 지표 알람
 
 D) Container Insights
 
-**정답: B**
+**정답: A**
 
-해설: 전통적 지표 모니터링은 수동적이라 실제 트래픽이 있어야 문제를 안다. **Synthetics**는 합성 카나리(가짜 사용자)가 주기적으로 엔드포인트를 두드려, 실제 사용자가 없어도 가용성을 능동적으로 확인한다(탄광의 카나리아처럼 사람보다 먼저 감지). Lambda 기반으로 다단계 사용자 흐름·스크린샷·끊어진 링크까지 검증할 수 있다. A) 기본 지표는 트래픽이 없으면 데이터 자체가 없다.
+해설: 전통적 지표 모니터링은 수동적이라 실제 트래픽이 있어야 문제를 안다. **Synthetics**는 합성 카나리(가짜 사용자)가 주기적으로 엔드포인트를 두드려, 실제 사용자가 없어도 가용성을 능동적으로 확인한다(탄광의 카나리아처럼 사람보다 먼저 감지). Lambda 기반으로 다단계 사용자 흐름·스크린샷·끊어진 링크까지 검증할 수 있다. C) 기본 지표는 트래픽이 없으면 데이터 자체가 없다.
 
 ---
 
 **문제 3.** 트래픽이 시간대·요일별로 크게 변동하는 지표에 대해, 단일 정적 임계값 없이 "그 시각의 정상 범위"를 벗어날 때만 알람을 울리려 한다. 적절한 것은?
 
-A) 정적 Threshold 알람을 여러 개 만든다
+A) Metric Filter
 
-B) CloudWatch Anomaly Detection (ML 기반 예측 밴드)
+B) Composite Alarm
 
-C) Metric Filter
+C) 정적 Threshold 알람을 여러 개 만든다
 
-D) Composite Alarm
+D) CloudWatch Anomaly Detection (ML 기반 예측 밴드)
 
-**정답: B**
+**정답: D**
 
 해설: **Anomaly Detection**은 ML로 지표의 계절성(일별·주별 반복 패턴)과 추세를 학습해 "이 시각·이 요일이면 값이 대략 이 범위"라는 예측 밴드를 만들고, 그걸 벗어날 때 알람을 울린다. 그래서 새벽의 낮은 값과 낮의 높은 값을 각각 정상으로 인식한다. 정적 임계값은 시간대 변동을 반영 못 하고, 미묘한 이상("80%는 안 넘었지만 평소보다 비정상적으로 높음")도 못 잡는다. 단, 패턴이 일정한 지표에 효과적이다.
 
@@ -165,15 +165,15 @@ D) Composite Alarm
 
 **문제 4.** "성공률 99% 미만이면 알람"을 구현하려 한다. SuccessCount와 TotalRequests 두 지표가 있다. 적절한 방법은?
 
-A) 두 지표에 각각 알람을 건다
+A) Metric Math로 `SuccessCount / TotalRequests * 100`을 계산해 그 결과에 알람
 
-B) Metric Math로 `SuccessCount / TotalRequests * 100`을 계산해 그 결과에 알람
+B) 두 지표에 각각 알람을 건다
 
-C) Anomaly Detection
+C) Logs Insights 쿼리
 
-D) Logs Insights 쿼리
+D) Anomaly Detection
 
-**정답: B**
+**정답: A**
 
 해설: 성공률은 단일 지표가 아니라 두 지표의 비율 계산이 필요하다. **Metric Math**가 여러 지표를 수식으로 조합해 새 지표(성공률)를 만들고, 거기에 알람을 건다. 비율 기반 알람은 절대값 알람보다 견고하다 — "에러 100건 초과"는 트래픽이 늘면 정상에서도 넘지만 "에러율 1% 초과"는 규모와 무관하게 의미가 일정하다. SRE가 SLO를 비율로 정의하는 이유다.
 
@@ -197,30 +197,30 @@ D) 모든 지표를 S3로 내보내 직접 합친다
 
 **문제 6.** CloudWatch 지표를 회사 표준 모니터링 도구(Datadog)로 거의 실시간 통합하려 한다. 가장 적절한 것은?
 
-A) GetMetricData API를 주기적으로 폴링
+A) Logs Subscription Filter
 
-B) Metric Stream으로 Kinesis Data Firehose를 거쳐 외부로 푸시
+B) CloudTrail
 
-C) Logs Subscription Filter
+C) Metric Stream으로 Kinesis Data Firehose를 거쳐 외부로 푸시
 
-D) CloudTrail
+D) GetMetricData API를 주기적으로 폴링
 
-**정답: B**
+**정답: C**
 
-해설: **Metric Stream**은 지표가 생기는 대로 푸시 방식으로 Firehose를 거쳐 외부(S3/Datadog/Splunk)로 거의 실시간 스트리밍한다. 예전의 `GetMetricData` 폴링(A)은 지연·비용·API 한도 문제가 있어 실시간 통합에 부적합하다. C) Subscription Filter는 *로그*를 외부로 보내는 것이고 Metric Stream은 *지표*를 보낸다 — 둘의 역할이 구분된다.
+해설: **Metric Stream**은 지표가 생기는 대로 푸시 방식으로 Firehose를 거쳐 외부(S3/Datadog/Splunk)로 거의 실시간 스트리밍한다. 예전의 `GetMetricData` 폴링(D)은 지연·비용·API 한도 문제가 있어 실시간 통합에 부적합하다. A) Subscription Filter는 *로그*를 외부로 보내는 것이고 Metric Stream은 *지표*를 보낸다 — 둘의 역할이 구분된다.
 
 ---
 
 **문제 7.** 기존 쿠버네티스(EKS) 환경에 이미 Prometheus/Grafana 운영 경험과 자산이 있는 팀이 컨테이너 모니터링 표준을 정하려 한다. Container Insights 대신 고려할 옵션과 그 이유는?
 
-A) 무조건 Container Insights가 낫다
+A) Amazon Managed Prometheus(AMP) + Managed Grafana(AMG) — 쿠버네티스 표준(스크랩/풀)을 그대로 따르고 기존 자산 재활용
 
-B) Amazon Managed Prometheus(AMP) + Managed Grafana(AMG) — 쿠버네티스 표준(스크랩/풀)을 그대로 따르고 기존 자산 재활용
+B) X-Ray로 대체
 
-C) X-Ray로 대체
+C) CloudTrail로 컨테이너 모니터링
 
-D) CloudTrail로 컨테이너 모니터링
+D) 무조건 Container Insights가 낫다
 
-**정답: B**
+**정답: A**
 
 해설: Container Insights는 CloudWatch로 푸시·통합하는 AWS 네이티브 방식이고, **AMP+AMG**는 Prometheus가 컨테이너 `/metrics`를 스크랩(풀)하고 Grafana로 보는 CNCF 표준 방식이다. 이미 Prometheus/Grafana 자산과 경험이 있다면 AMP+AMG가 학습 곡선과 호환성에서 유리하다. "AWS 안에서 간단히"면 Container Insights, "쿠버네티스 표준·기존 Prometheus 재활용"이면 AMP — 푸시 대 풀의 선택이다.

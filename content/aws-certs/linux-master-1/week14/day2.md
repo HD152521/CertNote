@@ -232,23 +232,23 @@
 **문제 1.** SetUID 비트가 설정된 대표적인 명령으로, 일반 사용자가 자신의 비밀번호를 변경할 수 있게 하는 것은?
 
 A) `/bin/ls`
-B) `/usr/bin/passwd`
-C) `/etc/shadow`
-D) `/usr/bin/who`
+B) `/etc/shadow`
+C) `/usr/bin/who`
+D) `/usr/bin/passwd`
 
-**정답: B**
+**정답: D**
 해설: `/usr/bin/passwd`는 SetUID가 설정되어 실행 시 소유자(root) 권한으로 동작하므로, 일반 사용자도 root 소유의 `/etc/shadow`를 수정해 비밀번호를 바꿀 수 있다.
 
 ---
 
 **문제 2.** umask 값이 022일 때 새로 생성되는 일반 파일의 기본 권한은?
 
-A) 755
-B) 644
-C) 666
+A) 666
+B) 755
+C) 644
 D) 777
 
-**정답: B**
+**정답: C**
 해설: 파일 기본값 666에서 umask 022를 빼면 644(rw-r--r--)가 된다. 파일에는 실행 권한이 umask로 부여되지 않는다. 디렉터리라면 777-022=755다.
 
 ---
@@ -269,46 +269,46 @@ D) umask
 
 A) SIGTERM(15)
 B) SIGHUP(1)
-C) SIGINT(2)
-D) SIGKILL(9)
+C) SIGKILL(9)
+D) SIGINT(2)
 
-**정답: D**
+**정답: C**
 해설: SIGKILL(9)은 프로세스가 가로채거나 무시할 수 없는 강제 종료 시그널이다. SIGTERM(15)·SIGINT(2)·SIGHUP(1)은 핸들러로 처리 가능하다.
 
 ---
 
 **문제 5.** 최소 3개의 디스크가 필요하며 분산 패리티를 1개 사용하는 RAID 레벨은?
 
-A) RAID 0
+A) RAID 5
 B) RAID 1
-C) RAID 5
-D) RAID 6
+C) RAID 6
+D) RAID 0
 
-**정답: C**
+**정답: A**
 해설: RAID 5는 최소 3개 디스크에 패리티를 분산 저장하며 디스크 1개 장애를 견딘다. RAID 6은 패리티 2개(최소 4개), RAID 0은 무중복, RAID 1은 미러링이다.
 
 ---
 
 **문제 6.** LVM 구성 시 물리볼륨, 볼륨그룹, 논리볼륨을 생성하는 명령 순서로 옳은 것은?
 
-A) `lvcreate → vgcreate → pvcreate`
-B) `pvcreate → vgcreate → lvcreate`
-C) `vgcreate → pvcreate → lvcreate`
-D) `mkfs → pvcreate → lvcreate`
+A) `vgcreate → pvcreate → lvcreate`
+B) `mkfs → pvcreate → lvcreate`
+C) `pvcreate → vgcreate → lvcreate`
+D) `lvcreate → vgcreate → pvcreate`
 
-**정답: B**
+**정답: C**
 해설: LVM은 PV→VG→LV의 3계층으로, `pvcreate`로 물리볼륨을 만들고 `vgcreate`로 볼륨그룹에 묶은 뒤 `lvcreate`로 논리볼륨을 만든다.
 
 ---
 
 **문제 7.** RPM 패키지를 의존성까지 자동 해결하며 저장소에서 설치하는 고수준 도구는?
 
-A) `rpm -ivh`
+A) `make install`
 B) `dpkg -i`
-C) `yum install`
-D) `make install`
+C) `rpm -ivh`
+D) `yum install`
 
-**정답: C**
+**정답: D**
 해설: `yum`(또는 dnf)은 저장소에서 의존 패키지를 자동으로 내려받아 해결한다. `rpm -ivh`는 의존성을 자동 해결하지 못하고 누락 시 에러를 낸다.
 
 ---
@@ -316,23 +316,23 @@ D) `make install`
 **문제 8.** `nice` 우선순위 값에 대한 설명으로 옳은 것은?
 
 A) 범위는 0~39이며 값이 클수록 우선순위가 높다
-B) 범위는 -20~19이며 값이 작을수록 우선순위가 높다
-C) 범위는 -19~20이며 음수는 누구나 지정 가능하다
+B) 범위는 -19~20이며 음수는 누구나 지정 가능하다
+C) 범위는 -20~19이며 값이 작을수록 우선순위가 높다
 D) 범위는 1~99이며 root만 변경할 수 있다
 
-**정답: B**
+**정답: C**
 해설: nice 값은 -20(최우선)~19(최저)이며 값이 작을수록 우선순위가 높다. 음수(우선순위 상향) 지정은 root만 가능하다.
 
 ---
 
 **문제 9.** `/etc/fstab`의 필드 구성 순서로 올바른 것은?
 
-A) 마운트점 - 장치 - 파일시스템 - 옵션 - dump - fsck순서
-B) 장치 - 마운트점 - 파일시스템 - 옵션 - dump - fsck순서
-C) 장치 - 파일시스템 - 마운트점 - 옵션 - fsck순서 - dump
-D) 파일시스템 - 장치 - 마운트점 - dump - 옵션 - fsck순서
+A) 장치 - 파일시스템 - 마운트점 - 옵션 - fsck순서 - dump
+B) 마운트점 - 장치 - 파일시스템 - 옵션 - dump - fsck순서
+C) 파일시스템 - 장치 - 마운트점 - dump - 옵션 - fsck순서
+D) 장치 - 마운트점 - 파일시스템 - 옵션 - dump - fsck순서
 
-**정답: B**
+**정답: D**
 해설: fstab 6필드는 장치(또는 UUID), 마운트점, 파일시스템 유형, 마운트 옵션, dump 여부, 부팅 시 fsck 검사 순서 순이다.
 
 ---

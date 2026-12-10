@@ -85,17 +85,17 @@ Critical: arrow *direction*. CloudTrail, X-Ray, CloudWatch *receive* signals fro
 
 **Question 1.** API Gateway → Lambda → DynamoDB → external payment API chain, intermittent timeout. To identify *which stage* delays:
 
-A) View Lambda Duration/Errors metrics; compare avg/p99 per invocation
+A) X-Ray service map and traces showing per-stage duration
 
-B) X-Ray service map and traces showing per-stage duration
+B) CloudTrail API call timestamps to estimate delay gaps
 
-C) CloudTrail API call timestamps to estimate delay gaps
+C) VPC Flow Logs packet round-trip time to back-trace
 
-D) VPC Flow Logs packet round-trip time to back-trace
+D) View Lambda Duration/Errors metrics; compare avg/p99 per invocation
 
-**Answer: B**
+**Answer: A**
 
-Explanation: CloudWatch Duration only says "Lambda overall slow," not *where*. **X-Ray** breaks Trace into Segment/Subsegment showing "DynamoDB 30ms, external API 2sec" — precisely pinpoints bottleneck (external API). Metrics answer "what," traces answer "where" — this is X-Ray's existence reason. A) Metrics tell *what*; can't pinpoint *where*. C) CloudTrail audits APIs, not performance timing. D) Flow Logs are network layer, not app-stage.
+Explanation: CloudWatch Duration only says "Lambda overall slow," not *where*. **X-Ray** breaks Trace into Segment/Subsegment showing "DynamoDB 30ms, external API 2sec" — precisely pinpoints bottleneck (external API). Metrics answer "what," traces answer "where" — this is X-Ray's existence reason. D) Metrics tell *what*; can't pinpoint *where*. B) CloudTrail audits APIs, not performance timing. C) Flow Logs are network layer, not app-stage.
 
 ---
 
@@ -117,31 +117,31 @@ Explanation: Memory usage and disk space *used* require guest OS measurement —
 
 **Question 3.** Compliance audit: S3 object downloads (`GetObject`) — *who, when* — must retain 7 years. Appropriate strategy:
 
-A) Management Events suffice, auto 7-year S3 retention
+A) Data Events enable (extra cost), Trail → S3 or CloudTrail Lake
 
-B) Data Events enable (extra cost), Trail → S3 or CloudTrail Lake
+B) Management Events suffice, auto 7-year S3 retention
 
-C) CloudWatch Logs auto-records GetObject
+C) X-Ray traces download
 
-D) X-Ray traces download
+D) CloudWatch Logs auto-records GetObject
 
-**Answer: B**
+**Answer: A**
 
-Explanation: GetObject is **Data Event** (data plane), default OFF — needs explicit enable (extra cost). CloudTrail Event History is 90 days only; 7-year needs **Trail → S3 (unlimited)** or **CloudTrail Lake** (max 10 years, SQL). A) Management Events are control plane, don't record GetObject. C) GetObject not auto-logged to CWL.
+Explanation: GetObject is **Data Event** (data plane), default OFF — needs explicit enable (extra cost). CloudTrail Event History is 90 days only; 7-year needs **Trail → S3 (unlimited)** or **CloudTrail Lake** (max 10 years, SQL). B) Management Events are control plane, don't record GetObject. D) GetObject not auto-logged to CWL.
 
 ---
 
 **Question 4.** Microservice: "search all traces for specific userId in X-Ray console," plus "attach order JSON body for debug (not searched)." Each needs what?
 
-A) Both in Metadata; indexing enables search + payload
+A) userId in Segment name; JSON in Annotation
 
-B) userId→ Annotation (searchable); JSON → Metadata (big, unsearched)
+B) Both in Metadata; indexing enables search + payload
 
-C) Both Annotation (50/trace limit handles both)
+C) userId→ Annotation (searchable); JSON → Metadata (big, unsearched)
 
-D) userId in Segment name; JSON in Annotation
+D) Both Annotation (50/trace limit handles both)
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Only **Annotation** indexed (searchable filters). userId searchable → Annotation. Debug JSON not searched, large → **Metadata** (unlimited). Index trade-off like databases — searchability vs. cost. "Searchable + identifier" → Annotation; "unsearched + bulk" → Metadata.
 
@@ -181,97 +181,97 @@ Explanation: root login → CloudTrail `ConsoleLogin` event → **EventBridge Ru
 
 **Question 7.** Traffic low/high/weekend variance makes single CPU threshold fail — "80% oversensitive early morning, undersensitive noon." Solution without manual threshold swap:
 
-A) Multiple static thresholds, EventBridge schedule swaps hourly
+A) Composite Alarm AND/OR multiple alarms
 
-B) CloudWatch Anomaly Detection (ML seasonality band)
+B) Metric Filter log pattern → time-stratified metrics
 
-C) Metric Filter log pattern → time-stratified metrics
+C) CloudWatch Anomaly Detection (ML seasonality band)
 
-D) Composite Alarm AND/OR multiple alarms
+D) Multiple static thresholds, EventBridge schedule swaps hourly
 
-**Answer: B**
+**Answer: C**
 
-Explanation: **Anomaly Detection** learns daily/weekly patterns, generates "hour/weekday → expected range" band. 3 AM low and noon high both normal; same 50% reads differently by time. Statistically captures calendar variance. A) Manual swap is operations burden, pattern-blind. C) Filter can't learn seasonality. D) Composite combines existing alarms; each still static-thresheld.
+Explanation: **Anomaly Detection** learns daily/weekly patterns, generates "hour/weekday → expected range" band. 3 AM low and noon high both normal; same 50% reads differently by time. Statistically captures calendar variance. D) Manual swap is operations burden, pattern-blind. B) Filter can't learn seasonality. A) Composite combines existing alarms; each still static-thresheld.
 
 ---
 
 **Question 8.** "Error count > 100 alarm" triggered when traffic 10x, alerting constantly despite normal error rate. More robust alarm:
 
-A) Raise threshold to 1000 for 10x headroom
+A) Anomaly Detection on error count
 
 B) Metric Math: error rate (errors/total × 100); alarm on ratio not count
 
-C) Anomaly Detection on error count
+C) Lengthen eval period, more datapoints to smooth
 
-D) Lengthen eval period, more datapoints to smooth
+D) Raise threshold to 1000 for 10x headroom
 
 **Answer: B**
 
-Explanation: Absolute "100 errors" is fragile — scales with traffic. **Metric Math** → error *rate* ("error rate < 1%") stays meaningful at any traffic. SRE defines SLOs in ratios (99.9% uptime), implements via Metric Math. A) Threshold raised still breaks at different traffic scale. C) Count-based Anomaly Detection still rides traffic; ratio more stable. D) Period lengthening reduces noise, doesn't fix traffic-scale problem.
+Explanation: Absolute "100 errors" is fragile — scales with traffic. **Metric Math** → error *rate* ("error rate < 1%") stays meaningful at any traffic. SRE defines SLOs in ratios (99.9% uptime), implements via Metric Math. D) Threshold raised still breaks at different traffic scale. A) Count-based Anomaly Detection still rides traffic; ratio more stable. C) Period lengthening reduces noise, doesn't fix traffic-scale problem.
 
 ---
 
 **Question 9.** Stream CloudWatch metrics to Datadog real-time AND application logs to OpenSearch. Each tool/method:
 
-A) Both via Metric Stream to Firehose, Datadog and OpenSearch targets
+A) Both `GetMetricData`/`FilterLogEvents` API polling
 
-B) Metrics → Metric Stream; Logs → Subscription Filter
+B) Both Subscription Filter streams metrics and logs together
 
-C) Both Subscription Filter streams metrics and logs together
+C) Both via Metric Stream to Firehose, Datadog and OpenSearch targets
 
-D) Both `GetMetricData`/`FilterLogEvents` API polling
+D) Metrics → Metric Stream; Logs → Subscription Filter
 
-**Answer: B**
+**Answer: D**
 
-Explanation: **Metric Stream** streams *metrics* via Firehose to external; **Subscription Filter** streams *logs* to Lambda/Kinesis/OpenSearch. Two separate pipelines. A) Metric Stream is metrics-only. C) Filter is logs-only. D) Polling suffers latency/cost/rate-limit. Metrics vs. logs → different paths.
+Explanation: **Metric Stream** streams *metrics* via Firehose to external; **Subscription Filter** streams *logs* to Lambda/Kinesis/OpenSearch. Two separate pipelines. C) Metric Stream is metrics-only. B) Filter is logs-only. A) Polling suffers latency/cost/rate-limit. Metrics vs. logs → different paths.
 
 ---
 
 **Question 10.** ECS Fargate: one task memory-starved, restarts repeatedly; host average shows normal. Container-level visibility:
 
-A) EC2 basic metrics sufficient
+A) CloudWatch Agent on host
 
-B) Container Insights; cluster/service/task/container-level granularity
+B) X-Ray
 
-C) CloudWatch Agent on host
+C) Container Insights; cluster/service/task/container-level granularity
 
-D) X-Ray
+D) EC2 basic metrics sufficient
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Host average hides individual task spikes. **Container Insights** aggregates layers (cluster → service → task → container), shows which task peaks, orchestration signals (restart). Containers ephemeral/dynamic; host-level insufficient. C) Fargate can't install Agent on-host directly.
+Explanation: Host average hides individual task spikes. **Container Insights** aggregates layers (cluster → service → task → container), shows which task peaks, orchestration signals (restart). Containers ephemeral/dynamic; host-level insufficient. A) Fargate can't install Agent on-host directly.
 
 ---
 
 **Question 11.** Schedule: "exactly 9 AM daily," scaling to thousands of future schedules. Appropriate expression + tool:
 
-A) `rate(1 day)` rule ensures 9 AM
+A) `cron(0 9 * * ? *)`; large scale → EventBridge Scheduler
 
-B) `cron(0 9 * * ? *)`; large scale → EventBridge Scheduler
+B) CloudWatch alarm on 9 AM metric
 
-C) CloudWatch alarm on 9 AM metric
+C) SQS 24-hour delay queue periodic cycle
 
-D) SQS 24-hour delay queue periodic cycle
+D) `rate(1 day)` rule ensures 9 AM
 
-**Answer: B**
+**Answer: A**
 
-Explanation: "Exact 9 AM" is specific time, calendar-based → **`cron(...)`**. `rate(1 day)` is "24 hours since last," no fixed anchor → no 9 AM guarantee. Large scale/one-time/fine retry → **EventBridge Scheduler** (Rule only for simple periodic). cron vs. rate, Scheduler vs. Rule — two distinctions together. A) `rate` has no time anchor. C) Alarms aren't schedulers. D) SQS max 15-min delay.
+Explanation: "Exact 9 AM" is specific time, calendar-based → **`cron(...)`**. `rate(1 day)` is "24 hours since last," no fixed anchor → no 9 AM guarantee. Large scale/one-time/fine retry → **EventBridge Scheduler** (Rule only for simple periodic). cron vs. rate, Scheduler vs. Rule — two distinctions together. D) `rate` has no time anchor. B) Alarms aren't schedulers. C) SQS max 15-min delay.
 
 ---
 
 **Question 12.** Post-deploy: API returns 200, but payment button on screen broken, unclickable. Metrics show all normal. Detect "technically works, user-broken" automatically:
 
-A) CloudWatch basic metric alarm
+A) X-Ray sampling
 
-B) Synthetics canary scripted flow (login→payment) + Visual monitoring (screenshot pixel diff for breaks)
+B) CloudTrail Data Events
 
-C) X-Ray sampling
+C) CloudWatch basic metric alarm
 
-D) CloudTrail Data Events
+D) Synthetics canary scripted flow (login→payment) + Visual monitoring (screenshot pixel diff for breaks)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Metrics (white-box internal) don't catch user-experience failures. **Synthetics** scripts real flows end-to-end, Visual monitoring detects pixel-level breaks (button rendering failure) — black-box observes from *user* perspective. "Technically 200 but UI broken" is exactly Synthetics' use case. A) Metrics don't see UI breaks.
+Explanation: Metrics (white-box internal) don't catch user-experience failures. **Synthetics** scripts real flows end-to-end, Visual monitoring detects pixel-level breaks (button rendering failure) — black-box observes from *user* perspective. "Technically 200 but UI broken" is exactly Synthetics' use case. C) Metrics don't see UI breaks.
 
 ---
 

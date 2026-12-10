@@ -73,7 +73,7 @@ You upload it with `aws ssm put-inventory --instance-id i-... --items file://cus
 
 ## Resource Data Sync — Inventory as a Data Lake
 
-![](/diagrams/en/dop-c02-w9-inventory-data-sync.svg)
+![Inventory collected in S3 and queried with Athena](/diagrams/en/dop-c02-w9-inventory-data-sync.svg)
 
 The collected Inventory accumulates inside SSM in each region. However, the SSM console's inventory view supports only simple lookups and is weak at complex queries or multi-region unified analysis. That is where **Resource Data Sync** comes in. If you continuously sync the whole fleet's inventory to an S3 bucket, you can query the JSON accumulated in S3 with SQL through Athena.
 
@@ -182,48 +182,48 @@ In the next post we move on to AppConfig. If everything so far was about "enforc
 
 **Question 1.** An ASG launches and terminates instances constantly. A security agent must always be installed on every instance and must be automatically restored if anyone removes it. What is an approach other than AMI baking?
 
-A) Run an install script with cron on each instance
-B) Declare a tag-based package installation with a State Manager association + periodic execution — automatically applied to new instances + automatic drift remediation
-C) Run Run Command once
-D) Connect over SSH hourly with Lambda to install
+A) Connect over SSH hourly with Lambda to install
+B) Run Run Command once
+C) Declare a tag-based package installation with a State Manager association + periodic execution — automatically applied to new instances + automatic drift remediation
+D) Run an install script with cron on each instance
 
-**Answer: B**
+**Answer: C**
 
-Explanation: State Manager declares a desired state and reconciles it periodically. New instances are included automatically as long as the tags match, and if anyone removes it, it is reinstalled in the next cycle. Cron (A) is not automatically deployed to new instances and has no central compliance. Run Command (C) is one-time, so it does not apply to new instances. Lambda+SSH (D) is an inefficient reinvention of what SSM already provides.
+Explanation: State Manager declares a desired state and reconciles it periodically. New instances are included automatically as long as the tags match, and if anyone removes it, it is reinstalled in the next cycle. Cron (D) is not automatically deployed to new instances and has no central compliance. Run Command (B) is one-time, so it does not apply to new instances. Lambda+SSH (A) is an inefficient reinvention of what SSM already provides.
 
 ---
 
 **Question 2.** An urgent vulnerability like Log4Shell has been disclosed. To instantly answer "where in the fleet are the instances with the vulnerable library version installed" at a scale of hundreds of thousands of instances, what should be prepared in advance?
 
-A) SSH into every instance and grep
-B) Collect SSM Inventory + Resource Data Sync → S3 → Athena, and query with SQL during an incident
+A) Collect SSM Inventory + Resource Data Sync → S3 → Athena, and query with SQL during an incident
+B) Trusted Advisor
 C) CloudWatch Logs Insights
-D) Trusted Advisor
+D) SSH into every instance and grep
 
-**Answer: B**
+**Answer: A**
 
-Explanation: If Inventory collects application and library versions in advance and loads them into an S3 data lake, then during an incident a single line of Athena SQL such as `WHERE name='log4j-core' AND version<'2.17.0'` immediately narrows down the affected instances. Data collection in peacetime determines incident response speed. SSH grep (A) is impossible at scale, Logs Insights (C) is for log analysis and not inventory queries, and Trusted Advisor (D) is a best practice check, not a fleet inventory.
+Explanation: If Inventory collects application and library versions in advance and loads them into an S3 data lake, then during an incident a single line of Athena SQL such as `WHERE name='log4j-core' AND version<'2.17.0'` immediately narrows down the affected instances. Data collection in peacetime determines incident response speed. SSH grep (D) is impossible at scale, Logs Insights (C) is for log analysis and not inventory queries, and Trusted Advisor (B) is a best practice check, not a fleet inventory.
 
 ---
 
 **Question 3.** Which of the following is not a decisive difference between a State Manager association and cron?
 
 A) New instances are applied automatically when tags match
-B) Success/failure is reported automatically to central compliance
-C) Drift is automatically remediated in the next cycle
+B) Drift is automatically remediated in the next cycle
+C) Success/failure is reported automatically to central compliance
 D) Instance types are changed automatically
 
 **Answer: D**
 
-Explanation: State Manager is a tool that enforces software state (package installation, configuration) and does not change infrastructure attributes such as the instance type. A (automatic application to new instances), B (central compliance), and C (automatic drift remediation) are all key advantages of State Manager over cron. Changing instance types is in the domain of EC2/CloudFormation/ASG.
+Explanation: State Manager is a tool that enforces software state (package installation, configuration) and does not change infrastructure attributes such as the instance type. A (automatic application to new instances), C (central compliance), and B (automatic drift remediation) are all key advantages of State Manager over cron. Changing instance types is in the domain of EC2/CloudFormation/ASG.
 
 ---
 
 **Question 4.** What does SSM Inventory not collect?
 
-A) Installed applications and versions
+A) Network interface information
 B) Running services
-C) Network interface information
+C) Installed applications and versions
 D) The list of IAM users and roles in the account
 
 **Answer: D**
@@ -234,12 +234,12 @@ Explanation: Inventory collects software, service, and network information "insi
 
 **Question 5.** What data pattern does the Resource Data Sync → S3 → Athena pipeline follow?
 
-A) A schema-on-write data warehouse
-B) A schema-on-read data lake (ELT) — load raw JSON into S3 and apply the schema at query time
-C) An in-memory cache
-D) A graph database
+A) An in-memory cache
+B) A schema-on-write data warehouse
+C) A graph database
+D) A schema-on-read data lake (ELT) — load raw JSON into S3 and apply the schema at query time
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The inventory JSON is first loaded raw into S3 (Load), and the schema is applied at Athena query time (schema-on-read) for analysis. It is a typical data lake + ELT pattern. The same structure is used for CloudTrail, VPC Flow Logs, and ALB log analysis. At large scale, Parquet conversion + partitioning reduce Athena scan cost.
 
@@ -247,27 +247,27 @@ Explanation: The inventory JSON is first loaded raw into S3 (Load), and the sche
 
 **Question 6.** How do you deploy a self-developed security agent to the entire fleet and manage its version uniformly?
 
-A) Install manually on each instance
+A) Bake it into the AMI only
 B) Define the package with Distributor, then deploy with the version pinned through a State Manager association — the version becomes the fleet single source of truth
-C) Upload it to S3 and let instances fetch it on their own
-D) Bake it into the AMI only
+C) Install manually on each instance
+D) Upload it to S3 and let instances fetch it on their own
 
 **Answer: B**
 
-Explanation: Distributor defines your own software as an SSM package, and State Manager pins the version and deploys it as the desired state. When you change the version, the entire fleet is rolling-upgraded in the next cycle and new instances are included automatically. AMI baking alone (D) makes runtime enforcement and version updates difficult.
+Explanation: Distributor defines your own software as an SSM package, and State Manager pins the version and deploys it as the desired state. When you change the version, the entire fleet is rolling-upgraded in the next cycle and new instances are included automatically. AMI baking alone (A) makes runtime enforcement and version updates difficult.
 
 ---
 
 **Question 7.** How do you view SSM patch compliance on the same dashboard as other security findings and even connect it to automated response?
 
-A) Poll with Lambda each time
-B) Enable the SSM Patch integration in Security Hub → aggregate findings → EventBridge through a custom action → automated response with Lambda
-C) Save results to S3 and review manually
-D) A CloudWatch dashboard widget
+A) Save results to S3 and review manually
+B) Poll with Lambda each time
+C) A CloudWatch dashboard widget
+D) Enable the SSM Patch integration in Security Hub → aggregate findings → EventBridge through a custom action → automated response with Lambda
 
-**Answer: B**
+**Answer: D**
 
-Explanation: SSM compliance is natively integrated with Security Hub and gathers on the same dashboard as GuardDuty, Inspector, and Config findings. If a Security Hub custom action triggers EventBridge and Lambda responds automatically, the detect-assess-respond closed loop is complete. Each stage (assess/aggregate/respond) has separated responsibilities, so it is easy to scale. Manual polling (A) or manual review (C) loses the benefit of automation.
+Explanation: SSM compliance is natively integrated with Security Hub and gathers on the same dashboard as GuardDuty, Inspector, and Config findings. If a Security Hub custom action triggers EventBridge and Lambda responds automatically, the detect-assess-respond closed loop is complete. Each stage (assess/aggregate/respond) has separated responsibilities, so it is easy to scale. Manual polling (B) or manual review (A) loses the benefit of automation.
 
 ---
 

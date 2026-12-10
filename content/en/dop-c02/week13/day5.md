@@ -73,33 +73,33 @@ Explanation: Simultaneous writes across regions need multi-master, so DynamoDB G
 
 **Problem 3.** Traditional RDS Multi-AZ system experienced growing read load. Attempted to offload reads to Standby but found it impossible. Reason and correct solution?
 
-A) Standby is in another region preventing cross-region reads — move Standby to same region/AZ
+A) Promote Standby to separate read instance and distribute read traffic
 
 B) Multi-AZ Standby is block-level physical replication with no independent query engine, so can't read — add Read Replica (logical async replication) or switch to Multi-AZ DB Cluster (readable standby)
 
 C) Standby endpoint missing IAM/SG read permissions — add read permissions and security group rules
 
-D) Promote Standby to separate read instance and distribute read traffic
+D) Standby is in another region preventing cross-region reads — move Standby to same region/AZ
 
 **Answer: B**
 
-Explanation: Traditional Multi-AZ Standby mirrors storage blocks directly (physical replication), so no independent query engine—a "shadow disk" that can't serve reads. For read distribution, either add Read Replica (separate endpoint, reads enabled) via binlog/WAL logical async replication, or switch to Multi-AZ DB Cluster (2022+, <35s failover bonus with readable standby). Region (A), permissions (C) aren't the cause, and Standby promote (D) is failover, not read distribution.
+Explanation: Traditional Multi-AZ Standby mirrors storage blocks directly (physical replication), so no independent query engine—a "shadow disk" that can't serve reads. For read distribution, either add Read Replica (separate endpoint, reads enabled) via binlog/WAL logical async replication, or switch to Multi-AZ DB Cluster (2022+, <35s failover bonus with readable standby). Region (D), permissions (C) aren't the cause, and Standby promote (A) is failover, not read distribution.
 
 ---
 
 **Problem 4.** Aurora MySQL operator accidentally ran a large UPDATE. Need to rewind entire cluster to 5 minutes ago fastest. Separately, "specific table from 30 days ago"—what's the difference?
 
-A) Both restore from snapshot to new cluster, extracting needed time/table points
+A) Full rewind to 5 min ago: Backtrack (in-place, max 72h), specific table from 30 days: PITR/snapshot restore (new cluster). Backtrack MySQL-only, activation-after-only
 
-B) Full rewind to 5 min ago: Backtrack (in-place, max 72h), specific table from 30 days: PITR/snapshot restore (new cluster). Backtrack MySQL-only, activation-after-only
+B) Both restore from snapshot to new cluster, extracting needed time/table points
 
-C) Both via Backtrack in-place rewind—5 min and 30 days within window
+C) Both via Read Replica promote to separate instance with data from that point
 
-D) Both via Read Replica promote to separate instance with data from that point
+D) Both via Backtrack in-place rewind—5 min and 30 days within window
 
-**Answer: B**
+**Answer: A**
 
-Explanation: Aurora Backtrack (MySQL compatible) rewinds the cluster in-place to a time point without creating new instances—fastest for "oops a minute ago" (max 72h window, post-activation only, PostgreSQL unavailable). "30 days ago" or "specific table only" is outside Backtrack scope, requiring PITR or snapshot restore to new cluster. Use cases diverge; confusion is exam pitfall. Lumping via snapshot (A) misses fast in-place rewind; Read Replica promote (D) isn't recovery.
+Explanation: Aurora Backtrack (MySQL compatible) rewinds the cluster in-place to a time point without creating new instances—fastest for "oops a minute ago" (max 72h window, post-activation only, PostgreSQL unavailable). "30 days ago" or "specific table only" is outside Backtrack scope, requiring PITR or snapshot restore to new cluster. Use cases diverge; confusion is exam pitfall. Lumping via snapshot (B) misses fast in-place rewind; Read Replica promote (C) isn't recovery.
 
 ---
 
@@ -107,79 +107,79 @@ Explanation: Aurora Backtrack (MySQL compatible) rewinds the cluster in-place to
 
 A) Upsize DB instance class to increase max_connections limit, handle more concurrent connections
 
-B) RDS Proxy — pools/multiplexes connections, suppressing actual DB connection count, maintains client connections during failover to mitigate storm
+B) Cap Lambda reserved concurrency to 1, tightly binding simultaneous DB connection opens
 
-C) Cap Lambda reserved concurrency to 1, tightly binding simultaneous DB connection opens
+C) Add Read Replica to distribute read connections, easing Primary connection pressure
 
-D) Add Read Replica to distribute read connections, easing Primary connection pressure
+D) RDS Proxy — pools/multiplexes connections, suppressing actual DB connection count, maintains client connections during failover to mitigate storm
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Lambda's concurrent execution environment opens connections; spike exhausts max_connections; on failover, hundreds of connections reattempt simultaneously, connection-storming new Primary down. RDS Proxy pools/multiplexes between client-DB (managed PgBouncer/HikariCP), suppresses actual DB connections, and maintains client connections during failover to mitigate storm — solves both at once. Upsize (A) isn't root fix; concurrency=1 (C) kills throughput; Read Replica (D) is read distribution, not connection/storm solution.
+Explanation: Lambda's concurrent execution environment opens connections; spike exhausts max_connections; on failover, hundreds of connections reattempt simultaneously, connection-storming new Primary down. RDS Proxy pools/multiplexes between client-DB (managed PgBouncer/HikariCP), suppresses actual DB connections, and maintains client connections during failover to mitigate storm — solves both at once. Upsize (A) isn't root fix; concurrency=1 (B) kills throughput; Read Replica (C) is read distribution, not connection/storm solution.
 
 ---
 
 **Problem 6.** Finance regulation mandates backups remain unmodifiable within retention period—root user cannot delete or alter to stop ransomware erasing backups. Correct setup?
 
-A) AWS Backup Vault Lock — Governance Mode enforces retention but permits authorized IAM roles to override
+A) Cross-account backup copy to isolated account's vault against originating account damage
 
 B) AWS Backup Vault Lock — Compliance Mode (WORM, root + everyone barred from deletion within retention)
 
-C) IAM policy explicit Deny on backup deletion (`backup:DeleteRecoveryPoint`) blocks deletion
+C) AWS Backup Vault Lock — Governance Mode enforces retention but permits authorized IAM roles to override
 
-D) Cross-account backup copy to isolated account's vault against originating account damage
+D) IAM policy explicit Deny on backup deletion (`backup:DeleteRecoveryPoint`) blocks deletion
 
 **Answer: B**
 
-Explanation: Vault Lock Compliance Mode enforces WORM (Write Once Read Many)—root included nobody deletes/modifies within retention—truly immutable state (ransomware "delete backups first" defeated, matching SEC 17a-4 compliance like S3 Object Lock Compliance Mode). Governance Mode (A) permits authorized IAM override—"oops prevention" tier, doesn't meet root-exception requirement. IAM Deny (C) changes on privilege escalation; Cross-Account copy (D) alone doesn't guarantee immutability of the copy (target vault needs Vault Lock too).
+Explanation: Vault Lock Compliance Mode enforces WORM (Write Once Read Many)—root included nobody deletes/modifies within retention—truly immutable state (ransomware "delete backups first" defeated, matching SEC 17a-4 compliance like S3 Object Lock Compliance Mode). Governance Mode (C) permits authorized IAM override—"oops prevention" tier, doesn't meet root-exception requirement. IAM Deny (D) changes on privilege escalation; Cross-Account copy (A) alone doesn't guarantee immutability of the copy (target vault needs Vault Lock too).
 
 ---
 
 **Problem 7.** Tier 3 non-critical workload, minimize DR cost. All infrastructure Terraform-coded, RTO allows hours. Most appropriate strategy and why?
 
-A) Active-Active — full capacity both regions 24/7 for near-zero RTO, safest choice
+A) Pilot Light — replicate data only, app tier off, cost-RTO compromise
 
-B) Backup & Restore — no infrastructure kept on in DR region, minimal cost; IaC + automated backup restore achieves hourly RTO
+B) Active-Active — full capacity both regions 24/7 for near-zero RTO, safest choice
 
 C) Warm Standby — scaled-down permanent in DR region, validates path, scales on disaster
 
-D) Pilot Light — replicate data only, app tier off, cost-RTO compromise
+D) Backup & Restore — no infrastructure kept on in DR region, minimal cost; IaC + automated backup restore achieves hourly RTO
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Cost minimization first, hours RTO acceptable → Backup & Restore wins—DR region infrastructure off saves most. IaC (Terraform) entire infra coded makes "deploy stack + restore backup" automation hit hourly RTO (immutable infra: rebuild from code+data). Active-Active (A), Warm Standby (C), Pilot Light (D) all keep on-going infrastructure—higher cost, misaligned with "minimize."
+Explanation: Cost minimization first, hours RTO acceptable → Backup & Restore wins—DR region infrastructure off saves most. IaC (Terraform) entire infra coded makes "deploy stack + restore backup" automation hit hourly RTO (immutable infra: rebuild from code+data). Active-Active (B), Warm Standby (C), Pilot Light (A) all keep on-going infrastructure—higher cost, misaligned with "minimize."
 
 ---
 
 **Problem 8.** Automate Pilot Light DR activation into code. Correct stages and tools?
 
-A) Engineer manually via console memory/experience step-by-step
+A) Shorten Backup interval to cut activate-time data loss
 
-B) Step Functions/SSM Runbook: "Read Replica promote → ASG desired 0→N → ALB health wait → Route 53/ARC failover → alert" coded/drill-validated
+B) Engineer manually via console memory/experience step-by-step
 
-C) Wiki runbook docs, follow on incident
+C) Step Functions/SSM Runbook: "Read Replica promote → ASG desired 0→N → ALB health wait → Route 53/ARC failover → alert" coded/drill-validated
 
-D) Shorten Backup interval to cut activate-time data loss
+D) Wiki runbook docs, follow on incident
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Pilot Light activation: promote Read Replica, scale app tier (ASG 0→N), wait health, Route 53/ARC failover, alert. Code as Step Functions or SSM Automation Runbook → deterministic, repeatable; periodic drill validates—"app tier usually off so unvalidated" Pilot Light risk (path decay) prevented. Manual (A)/docs (C) risk error/unvalidated; shorter Backup (D) unrelated.
+Explanation: Pilot Light activation: promote Read Replica, scale app tier (ASG 0→N), wait health, Route 53/ARC failover, alert. Code as Step Functions or SSM Automation Runbook → deterministic, repeatable; periodic drill validates—"app tier usually off so unvalidated" Pilot Light risk (path decay) prevented. Manual (B)/docs (D) risk error/unvalidated; shorter Backup (A) unrelated.
 
 ---
 
 **Problem 9.** 30% random production EC2 instances, 5 min CPU load, validate Auto Scaling self-heal, halt+rollback if real disaster looms. FIS config?
 
-A) Target ALL + CPU-Stress(PT5M) for full scenario at once, no Stop Condition
+A) Action: Terminate 30% random, validating ASG self-replace
 
-B) Target PERCENT(30) + Action CPU-Stress(PT5M) + Stop Condition(CloudWatch P99/error Alarm)
+B) Target ALL + CPU-Stress(PT5M) for full scenario at once, no Stop Condition
 
-C) Action: Terminate 30% random, validating ASG self-replace
+C) Operator directly runs load generator on 30%, halts manually if trouble
 
-D) Operator directly runs load generator on 30%, halts manually if trouble
+D) Target PERCENT(30) + Action CPU-Stress(PT5M) + Stop Condition(CloudWatch P99/error Alarm)
 
-**Answer: B**
+**Answer: D**
 
-Explanation: 30% random = PERCENT(30) SelectionMode, CPU = AWSFIS-Run-CPU-Stress, stop on trouble = CloudWatch Alarm Stop Condition — "small radius + fast stop" multi-layer defense. ALL+no-Stop (A) is full impact, undefended; all-Terminate (C) differs from intent (validate CPU, not termination), excessive; manual (D) no reproducibility/automation/safe halt.
+Explanation: 30% random = PERCENT(30) SelectionMode, CPU = AWSFIS-Run-CPU-Stress, stop on trouble = CloudWatch Alarm Stop Condition — "small radius + fast stop" multi-layer defense. ALL+no-Stop (B) is full impact, undefended; all-Terminate (A) differs from intent (validate CPU, not termination), excessive; manual (C) no reproducibility/automation/safe halt.
 
 ---
 
@@ -187,15 +187,15 @@ Explanation: 30% random = PERCENT(30) SelectionMode, CPU = AWSFIS-Run-CPU-Stress
 
 A) Quarterly engineer manual resilience config review, gap-documented
 
-B) EventBridge Scheduler periodic FIS chaos + Resilience Hub/CloudWatch collection → measure-experiment-improve loop automated
+B) Add tighter CloudWatch alarms on resilience metrics for early regression detection
 
-C) Respond to real incidents, apply learnings to next design
+C) EventBridge Scheduler periodic FIS chaos + Resilience Hub/CloudWatch collection → measure-experiment-improve loop automated
 
-D) Add tighter CloudWatch alarms on resilience metrics for early regression detection
+D) Respond to real incidents, apply learnings to next design
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Code/infra changes break yesterday's resilience today—validation must be periodic, not one-shot. EventBridge Scheduler runs FIS weekly, Resilience Hub/CloudWatch collect → automated measure-experiment-improve catches regression early. Quarterly manual (A) low frequency; post-hoc (C) not validation; alarm-only (D) doesn't inject/validate.
+Explanation: Code/infra changes break yesterday's resilience today—validation must be periodic, not one-shot. EventBridge Scheduler runs FIS weekly, Resilience Hub/CloudWatch collect → automated measure-experiment-improve catches regression early. Quarterly manual (A) low frequency; post-hoc (D) not validation; alarm-only (B) doesn't inject/validate.
 
 ---
 
@@ -217,17 +217,17 @@ Explanation: Resilience Hub analyzes workload, evaluates policy (Hardware/Softwa
 
 **Problem 12.** Global users served from lowest-latency region by default, one region dies → auto-serve only healthy regions, data async-replicated (relational DB, writes single location). Right combo?
 
-A) Route 53 Simple + RDS Single-AZ single region, manual failover on disaster
+A) Global Accelerator anycast + S3 CRR instant failover, data replicated objects
 
 B) Route 53 Latency Routing + health check + Aurora Global Database (single reader async <1s, secondary promote on disaster)
 
-C) Route 53 Weighted 50:50 + DynamoDB Global Tables traffic split, multi-master replication
+C) Route 53 Simple + RDS Single-AZ single region, manual failover on disaster
 
-D) Global Accelerator anycast + S3 CRR instant failover, data replicated objects
+D) Route 53 Weighted 50:50 + DynamoDB Global Tables traffic split, multi-master replication
 
 **Answer: B**
 
-Explanation: "Lowest-latency + auto-exclude on fail" = Latency Routing + health check; "relational DB, single writer, async replicate" = Aurora Global (single reader, secondary read-only, <1s async, promote in minutes on fail) perfect fit. Simple+Single-AZ (A) no distribution/HA; Weighted 50:50 (C) ignores latency, DDB is NoSQL not "relational"; Global Accelerator+S3 (D) not relational DB replication.
+Explanation: "Lowest-latency + auto-exclude on fail" = Latency Routing + health check; "relational DB, single writer, async replicate" = Aurora Global (single reader, secondary read-only, <1s async, promote in minutes on fail) perfect fit. Simple+Single-AZ (C) no distribution/HA; Weighted 50:50 (D) ignores latency, DDB is NoSQL not "relational"; Global Accelerator+S3 (A) not relational DB replication.
 
 ---
 

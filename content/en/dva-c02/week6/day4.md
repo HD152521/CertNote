@@ -215,7 +215,7 @@ table.put_item(
 
 Important TTL behavioral characteristics:
 
-**Async deletion**: Expired items are not deleted immediately. AWS background process deletes **asynchronously within 0~48 hours**. Expired items may be retrieved during this window.
+**Async deletion**: Expired items are not deleted immediately. AWS background process deletes **asynchronously, typically within a few days** after expiry (it can happen at any time). Expired items may be retrieved during this window.
 
 ```python
 # Filtering needed for expired items
@@ -234,7 +234,7 @@ response = table.query(
 
 **Epoch seconds only**: String dates or millisecond timestamps don't work with TTL. Must be Unix epoch seconds as number.
 
-> ⚠️ **Trap**: Items may be retrievable for up to 48 hours after TTL expiry. Code assuming "TTL expired means no data" is incorrect. Especially risky when using TTL for security session expiry — session may be "expired" via TTL but remain queryable for 48 hours, appearing valid. Application must filter TTL values directly.
+> ⚠️ **Trap**: Items may be retrievable until they are actually deleted, typically within a few days after TTL expiry. Code assuming "TTL expired means no data" is incorrect. Especially risky when using TTL for security session expiry — session may be "expired" via TTL but remain queryable until deletion, appearing valid. Application must filter TTL values directly.
 
 > 🔍 **Going deeper**: Reason for async TTL deletion is in DynamoDB's storage architecture. Data stored on SSD-based distributed storage; immediate deletion on expiry concentrates write load on that partition. Instead, AWS runs background garbage collection process distributed, preventing sudden cluster load spike. Similar to Java GC's Incremental GC avoiding Stop-the-World.
 
@@ -283,7 +283,7 @@ def release_lock(resource_id: str, owner_id: str) -> bool:
         return False  # Other process's lock or already expired
 ```
 
-Pattern's three core elements: ① `attribute_not_exists` creates lock only absent, ② TTL auto-releases if lock holder dies, ③ `ownerId` condition ensures only own lock released. TTL async deletion can leave locks for 48 hours post-expiry; set TTL generously considering this.
+Pattern's three core elements: ① `attribute_not_exists` creates lock only absent, ② TTL auto-releases if lock holder dies, ③ `ownerId` condition ensures only own lock released. TTL async deletion can leave locks in place until deletion (typically within a few days post-expiry); set TTL generously considering this.
 
 > 📚 **Case study**: AWS Lambda payment processing where same order ID runs two Lambda instances simultaneously. Lambda guarantees at-least-once execution, so same event processes twice. DynamoDB distributed lock on order ID causes second Lambda to receive `ConditionalCheckFailedException` and abandon processing. This pattern is the standard idempotence pattern for Lambda + SQS + DynamoDB payment systems in AWS Well-Architected Framework.
 
@@ -318,12 +318,12 @@ Pattern's three core elements: ① `attribute_not_exists` creates lock only abse
 
 **Question 1.** What are the maximum number of items and the cost of DynamoDB TransactWriteItems?
 
-A) Up to 25 items, 1x WCU
-B) Up to 100 items, 2x WCU
-C) Up to 25 items, 2x WCU
-D) Up to 100 items, 1x WCU
+A) Up to 100 items, 2x WCU
+B) Up to 25 items, 1x WCU
+C) Up to 100 items, 1x WCU
+D) Up to 25 items, 2x WCU
 
-**Answer: B**
+**Answer: A**
 Explanation: TransactWriteItems can process up to 100 items (or 4 MB) in one transaction. The cost consumes 2x the WCU of a standard write — because a two-phase commit (Prepare + Commit) is required. It was expanded to 100 starting in 2023 (previously 25). BatchWriteItem has a 25-item limit and costs 1x WCU, but has no atomicity.
 
 ---
@@ -331,12 +331,12 @@ Explanation: TransactWriteItems can process up to 100 items (or 4 MB) in one tra
 **Question 2.** What is the key difference between BatchWriteItem and TransactWriteItems?
 
 A) BatchWriteItem does not support multiple tables
-B) TransactWriteItems is atomic and all-or-nothing, but BatchWriteItem has no atomicity, so only some items may succeed
-C) BatchWriteItem is up to 100 items, TransactWriteItems is up to 25
-D) There is only a performance difference; atomicity is the same
+B) There is only a performance difference; atomicity is the same
+C) TransactWriteItems is atomic and all-or-nothing, but BatchWriteItem has no atomicity, so only some items may succeed
+D) BatchWriteItem is up to 100 items, TransactWriteItems is up to 25
 
-**Answer: B**
-Explanation: The most important difference is atomicity. TransactWriteItems is an ACID transaction in which all items succeed or all fail. BatchWriteItem has no atomicity, so only some items may succeed and the failed items are returned as `UnprocessedItems`. It is true that BatchWriteItem supports multiple tables (A is wrong). BatchWriteItem is up to 25 items and TransactWriteItems is up to 100 (C states them in reverse).
+**Answer: C**
+Explanation: The most important difference is atomicity. TransactWriteItems is an ACID transaction in which all items succeed or all fail. BatchWriteItem has no atomicity, so only some items may succeed and the failed items are returned as `UnprocessedItems`. It is true that BatchWriteItem supports multiple tables (A is wrong). BatchWriteItem is up to 25 items and TransactWriteItems is up to 100 (D states them in reverse).
 
 ---
 
@@ -348,54 +348,54 @@ C) Items deleted by TTL are recorded in DynamoDB Streams as REMOVE events
 D) The TTL attribute value must be in Unix epoch milliseconds
 
 **Answer: A, C**
-Explanation: A (correct) — TTL deletion does not consume WCUs, so it is cost-efficient. B (incorrect) — Items are deleted asynchronously within 0 to 48 hours after TTL expiration, not immediately. C (correct) — They are recorded in Streams as REMOVE events, and `userIdentity` can be used to identify them as TTL deletions. D (incorrect) — The TTL attribute value must be in Unix epoch **seconds**. Milliseconds or strings do not work as TTL.
+Explanation: A (correct) — TTL deletion does not consume WCUs, so it is cost-efficient. B (incorrect) — Items are deleted asynchronously, typically within a few days after TTL expiration, not immediately. C (correct) — They are recorded in Streams as REMOVE events, and `userIdentity` can be used to identify them as TTL deletions. D (incorrect) — The TTL attribute value must be in Unix epoch **seconds**. Milliseconds or strings do not work as TTL.
 
 ---
 
 **Question 4.** What is the correct handling when ConditionalCheckFailedException occurs in Optimistic Locking?
 
-A) Ignore the error and continue
-B) Re-read the latest data, reapply the business logic, and retry
+A) Re-read the latest data, reapply the business logic, and retry
+B) Recreate the table
 C) Switch to a transaction
-D) Recreate the table
+D) Ignore the error and continue
 
-**Answer: B**
+**Answer: A**
 Explanation: ConditionalCheckFailedException means the version numbers did not match, so another process modified the item first. The correct handling is to re-read the latest data (GetItem), apply your changes to the new version, and retry. When implementing this retry logic, include a maximum retry count and exponential backoff. Ignoring the error causes data loss, and infinite retries can cause livelock.
 
 ---
 
 **Question 5.** In an e-commerce application, when a product is purchased, inventory reduction and order creation must be processed together. If inventory is insufficient, the order must also be canceled. What is the most suitable DynamoDB implementation?
 
-A) Separate API calls in the order inventory Update -> order Put
-B) Atomically execute the inventory Update (with a quantity >= 1 condition) and the order Put with TransactWriteItems
-C) Invoke Lambda twice for sequential processing
-D) Asynchronous processing with an SQS queue
+A) Atomically execute the inventory Update (with a quantity >= 1 condition) and the order Put with TransactWriteItems
+B) Separate API calls in the order inventory Update -> order Put
+C) Asynchronous processing with an SQS queue
+D) Invoke Lambda twice for sequential processing
 
-**Answer: B**
-Explanation: Inventory reduction and order creation must be atomic. Separate API calls (A) create an inconsistency where, if order creation fails after inventory reduction succeeds, only the inventory is reduced. TransactWriteItems is an ACID transaction, so if the inventory's `quantity >= 1` condition fails, the order Put is not executed either. Sequential Lambda processing (C) also creates an inconsistency on a mid-way failure. Asynchronous SQS (D) does not guarantee atomicity.
+**Answer: A**
+Explanation: Inventory reduction and order creation must be atomic. Separate API calls (B) create an inconsistency where, if order creation fails after inventory reduction succeeds, only the inventory is reduced. TransactWriteItems is an ACID transaction, so if the inventory's `quantity >= 1` condition fails, the order Put is not executed either. Sequential Lambda processing (D) also creates an inconsistency on a mid-way failure. Asynchronous SQS (C) does not guarantee atomicity.
 
 ---
 
 **Question 6.** Why is a TTL attribute also set when implementing a distributed lock?
 
-A) To identify the lock owner
-B) So that the lock is released automatically when the lock-holding process terminates abnormally
-C) To speed up lock acquisition
+A) So that the lock is released automatically when the lock-holding process terminates abnormally
+B) To speed up lock acquisition
+C) To identify the lock owner
 D) To reduce WCU cost
 
-**Answer: B**
-Explanation: The biggest risk of a distributed lock is the case where the lock holder crashes or cannot release the lock because of a network partition. If a TTL is set, even if the lock holder disappears, DynamoDB automatically deletes the item after the TTL expires so that another process can acquire the lock. However, since TTL deletion is asynchronous (0 to 48 hours), the lock TTL must be set sufficiently shorter than the time required by the business requirements.
+**Answer: A**
+Explanation: The biggest risk of a distributed lock is the case where the lock holder crashes or cannot release the lock because of a network partition. If a TTL is set, even if the lock holder disappears, DynamoDB automatically deletes the item after the TTL expires so that another process can acquire the lock. However, since TTL deletion is asynchronous (typically within a few days), the lock TTL must be set sufficiently shorter than the time required by the business requirements.
 
 ---
 
 **Question 7.** What is the role of `ClientRequestToken` in DynamoDB TransactWriteItems?
 
-A) It sets the transaction priority
-B) It guarantees idempotency so that a transaction is not executed twice when retried with the same token (valid for 10 minutes)
-C) It pins the transaction to a specific partition
-D) It sets the transaction isolation level
+A) It pins the transaction to a specific partition
+B) It sets the transaction priority
+C) It sets the transaction isolation level
+D) It guarantees idempotency so that a transaction is not executed twice when retried with the same token (valid for 10 minutes)
 
-**Answer: B**
+**Answer: D**
 Explanation: `ClientRequestToken` is a transaction idempotency token. When you do not receive the transaction response due to a network error, retrying with the same token makes DynamoDB return the previous result as is and not execute the transaction again. The token is typically generated as a UUID and derived from a request ID or order ID. If you retry with the same token after the 10-minute validity window, it is processed as a new transaction.
 
 ---

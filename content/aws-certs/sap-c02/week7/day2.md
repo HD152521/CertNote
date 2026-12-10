@@ -270,24 +270,24 @@ VMware vSphere, Bare Metal, Snow, Nutanix 위에서 배포 가능하고, 에어�
 
 **문제 1.** EKS Pod이 S3에 접근해야 한다. 운영팀은 Pod별 최소 권한을 표준으로 유지하면서 클러스터를 30개 이상 운영한다. 같은 IAM Role을 여러 클러스터에서 재사용하기 쉬운 방법은?
 
-A) EC2 Instance Profile에 S3 권한 부여
-B) IRSA (IAM Roles for Service Accounts)
+A) IRSA (IAM Roles for Service Accounts)
+B) EC2 Instance Profile에 S3 권한 부여
 C) EKS Pod Identity
 D) Secrets Manager로 액세스 키 주입
 
 **정답: C**
-해설: 두 키워드를 분해해야 한다. "Pod별 IAM"은 IRSA·Pod Identity 둘 다 만족하지만, "다중 클러스터 권한 재사용"이 결정적이다. IRSA는 클러스터마다 OIDC Provider를 IAM에 등록해야 하고 Trust Policy도 클러스터별로 작성한다. Pod Identity는 단일 principal(`pods.eks.amazonaws.com`)을 신뢰하면 끝나서 같은 Role을 모든 클러스터에서 재사용할 수 있다. A는 노드의 모든 Pod이 권한 공유로 최소 권한 위반. D는 키 회전·노출 위험. 추가 학습: 표준 OIDC 호환·멀티 클라우드 친화가 더 강조되면 IRSA가 답이 된다.
+해설: 두 키워드를 분해해야 한다. "Pod별 IAM"은 IRSA·Pod Identity 둘 다 만족하지만, "다중 클러스터 권한 재사용"이 결정적이다. IRSA는 클러스터마다 OIDC Provider를 IAM에 등록해야 하고 Trust Policy도 클러스터별로 작성한다. Pod Identity는 단일 principal(`pods.eks.amazonaws.com`)을 신뢰하면 끝나서 같은 Role을 모든 클러스터에서 재사용할 수 있다. B는 노드의 모든 Pod이 권한 공유로 최소 권한 위반. D는 키 회전·노출 위험. 추가 학습: 표준 OIDC 호환·멀티 클라우드 친화가 더 강조되면 IRSA가 답이 된다.
 
 ---
 
 **문제 2.** 가변 트래픽을 처리하는 EKS 클러스터에서 다음 요구를 모두 만족해야 한다. ① 스케일아웃이 1분 안에 완료 ② Pod requests를 보고 인스턴스 타입을 매번 최적 선택 ③ Spot 혼합 자동 처리 ④ 노드 활용률이 낮을 때 자동 통합. 어떤 도구가 적합한가?
 
-A) Cluster Autoscaler + ASG
-B) Horizontal Pod Autoscaler만
-C) Karpenter
-D) EKS Managed Node Group + Spot Allocation
+A) Horizontal Pod Autoscaler만
+B) Cluster Autoscaler + ASG
+C) EKS Managed Node Group + Spot Allocation
+D) Karpenter
 
-**정답: C**
+**정답: D**
 해설: 네 요구를 모두 만족하는 건 Karpenter다. CA는 ASG에 묶여 인스턴스 타입이 고정되고 스케일아웃이 분 단위. HPA는 Pod 수 조정 도구로 노드 프로비저닝과는 다른 층. MNG + Spot은 ASG 기반이라 Karpenter의 통합·재배치 기능이 없다. 함정: "Karpenter는 EKS 전용 아니냐"는 오해. Karpenter는 CNCF Sandbox 프로젝트로 Azure·GCP에서도 동작 가능하지만 SAP 시험에서는 EKS Provider 시나리오만 출제된다. 추가: Karpenter Consolidation은 PDB를 존중하므로 안전하게 적용 가능.
 
 ---
@@ -295,12 +295,12 @@ D) EKS Managed Node Group + Spot Allocation
 **문제 3.** EKS 노드의 CPU·메모리는 충분한데 새 Pod이 더 이상 스케줄링되지 않는다. 노드 자원이 아니라 다른 한계에 걸린 것 같다. 가장 운영 부담 적은 해결책은?
 
 A) 더 큰 인스턴스로 노드 그룹 교체
-B) VPC CNI에 Prefix Delegation 활성화
-C) Calico CNI로 교체
+B) Calico CNI로 교체
+C) VPC CNI에 Prefix Delegation 활성화
 D) Custom Networking 구성
 
-**정답: B**
-해설: 증상은 명확하다. AWS VPC CNI는 Pod에 VPC IP를 직접 할당하는데, 각 인스턴스의 ENI 슬롯 한도(예: t3.medium은 약 17개)에 걸린다. Prefix Delegation은 ENI에 /28 prefix(16 IP)를 할당해 슬롯을 16배 늘려서, 환경 변수 한 줄 변경(`ENABLE_PREFIX_DELEGATION=true`)으로 적용 가능하다. A는 가능하지만 노드 교체·비용 증가. C는 CNI 교체로 운영 변화가 크고 VPC SG·라우팅 통합이 깨질 수 있음. D는 별도 서브넷·라우팅 설계 필요. 추가: Prefix Delegation 적용 시 VPC 서브넷에 IP 여유 확인 필수.
+**정답: C**
+해설: 증상은 명확하다. AWS VPC CNI는 Pod에 VPC IP를 직접 할당하는데, 각 인스턴스의 ENI 슬롯 한도(예: t3.medium은 약 17개)에 걸린다. Prefix Delegation은 ENI에 /28 prefix(16 IP)를 할당해 슬롯을 16배 늘려서, 환경 변수 한 줄 변경(`ENABLE_PREFIX_DELEGATION=true`)으로 적용 가능하다. A는 가능하지만 노드 교체·비용 증가. B는 CNI 교체로 운영 변화가 크고 VPC SG·라우팅 통합이 깨질 수 있음. D는 별도 서브넷·라우팅 설계 필요. 추가: Prefix Delegation 적용 시 VPC 서브넷에 IP 여유 확인 필수.
 
 ---
 
@@ -308,47 +308,47 @@ D) Custom Networking 구성
 
 A) DaemonSet
 B) HostPath 볼륨
-C) GPU 워크로드
-D) IRSA를 통한 Pod별 IAM Role
+C) IRSA를 통한 Pod별 IAM Role
+D) GPU 워크로드
 
-**정답: D**
-해설: Fargate Profile은 노드 개념이 없는 micro VM 기반이라 A(노드당 1개 보장 DaemonSet)·B(노드 호스트 파일시스템 접근 HostPath)·C(GPU 인스턴스) 모두 지원 안 된다. IRSA는 K8s ServiceAccount → IAM Role 매핑이므로 노드 유무와 무관하게 동작한다. Fargate Profile에서도 동일하게 사용 가능. 추가: Fargate Pod도 Pod Identity Agent를 통해 Pod Identity 사용 가능. 함정: "Fargate라서 IAM이 안 된다"는 오해를 정답으로 고르지 말 것.
+**정답: C**
+해설: Fargate Profile은 노드 개념이 없는 micro VM 기반이라 A(노드당 1개 보장 DaemonSet)·B(노드 호스트 파일시스템 접근 HostPath)·D(GPU 인스턴스) 모두 지원 안 된다. IRSA는 K8s ServiceAccount → IAM Role 매핑이므로 노드 유무와 무관하게 동작한다. Fargate Profile에서도 동일하게 사용 가능. 추가: Fargate Pod도 Pod Identity Agent를 통해 Pod Identity 사용 가능. 함정: "Fargate라서 IAM이 안 된다"는 오해를 정답으로 고르지 말 것.
 
 ---
 
 **문제 5.** EKS 1.22에서 1.24로 업그레이드하려 한다. 가장 정확한 절차는?
 
-A) Control Plane을 1.22 → 1.24로 한 번에 올림
+A) 새 1.24 클러스터를 만들고 워크로드를 마이그레이션
 B) 노드 그룹을 먼저 1.24로 올린 뒤 Control Plane 업그레이드
 C) Control Plane을 1.22 → 1.23 → 1.24로 한 단계씩, 각 단계마다 노드 그룹과 Addon 호환 확인
-D) 새 1.24 클러스터를 만들고 워크로드를 마이그레이션
+D) Control Plane을 1.22 → 1.24로 한 번에 올림
 
 **정답: C**
-해설: EKS는 마이너 버전을 한 단계씩만 업그레이드할 수 있고, 노드 그룹은 Control Plane과 ±1 마이너 차이까지 허용된다. A는 EKS API가 거부. B는 노드가 Control Plane보다 앞서면 호환성 깨짐. D는 가능하지만 운영 부담·다운타임이 크고 SAP 시험은 더 운영 부담 적은 표준 절차를 답으로 묻는다. 추가: 각 단계마다 VPC CNI·CoreDNS·kube-proxy 호환 버전 업그레이드 필수. EBS CSI Driver는 1.23+에서 사실상 필수.
+해설: EKS는 마이너 버전을 한 단계씩만 업그레이드할 수 있고, 노드 그룹은 Control Plane과 ±1 마이너 차이까지 허용된다. D는 EKS API가 거부. B는 노드가 Control Plane보다 앞서면 호환성 깨짐. A는 가능하지만 운영 부담·다운타임이 크고 SAP 시험은 더 운영 부담 적은 표준 절차를 답으로 묻는다. 추가: 각 단계마다 VPC CNI·CoreDNS·kube-proxy 호환 버전 업그레이드 필수. EBS CSI Driver는 1.23+에서 사실상 필수.
 
 ---
 
 **문제 6.** 한 회사가 EKS 클러스터 50개를 운영하는데 각 클러스터를 분기마다 업그레이드하기 어렵다. 컨트롤 플레인뿐 아니라 노드·Addon 운영도 AWS에 맡기는 가장 새로운 옵션은?
 
-A) EKS + Karpenter + IRSA
-B) EKS Auto Mode
+A) EKS Anywhere
+B) EKS + Karpenter + IRSA
 C) ECS Fargate로 전환
-D) EKS Anywhere
+D) EKS Auto Mode
 
-**정답: B**
-해설: EKS Auto Mode(2024년 GA)는 Control Plane뿐 아니라 노드 그룹·Karpenter·핵심 Addon까지 AWS가 매니지드로 운영하는 모델이다. 사용자는 Workload YAML만 관리하면 된다. A는 사용자가 Karpenter·Addon을 직접 운영. C는 K8s 표준을 포기해야 함. D는 컨트롤 플레인을 온프레로 가져가는 정반대 방향. 추가: Auto Mode는 단가가 약간 더 높지만 50개 클러스터 인건비 대비 손익분기점이 빠르게 잡힌다.
+**정답: D**
+해설: EKS Auto Mode(2024년 GA)는 Control Plane뿐 아니라 노드 그룹·Karpenter·핵심 Addon까지 AWS가 매니지드로 운영하는 모델이다. 사용자는 Workload YAML만 관리하면 된다. B는 사용자가 Karpenter·Addon을 직접 운영. C는 K8s 표준을 포기해야 함. A는 컨트롤 플레인을 온프레로 가져가는 정반대 방향. 추가: Auto Mode는 단가가 약간 더 높지만 50개 클러스터 인건비 대비 손익분기점이 빠르게 잡힌다.
 
 ---
 
 **문제 7.** EKS Pod이 ECR에서 이미지 Pull은 잘 되는데, 애플리케이션 코드가 DynamoDB 호출 시 AccessDenied. 원인은?
 
-A) Node Instance Profile에 ECR 권한이 없음
-B) ServiceAccount에 매핑된 IAM Role에 DynamoDB 권한이 없음
-C) VPC Endpoint 미설정
-D) 보안 그룹에서 443 차단
+A) ServiceAccount에 매핑된 IAM Role에 DynamoDB 권한이 없음
+B) Node Instance Profile에 ECR 권한이 없음
+C) 보안 그룹에서 443 차단
+D) VPC Endpoint 미설정
 
-**정답: B**
-해설: 이미지 Pull은 Node의 kubelet이 ECR을 호출하는 흐름으로 Node Instance Profile 권한을 쓴다. 정상 동작하므로 그쪽은 문제 없음. 애플리케이션 코드의 AWS API 호출은 **IRSA로 매핑된 IAM Role**을 사용한다. ServiceAccount → IAM Role 매핑의 권한이 빠진 것이 정답. A는 ECR 이미지 Pull이 정상이라는 사실로 반박됨. C는 latency/비용 최적화이지 권한 문제와 무관. D는 timeout 에러가 났을 것. 추가: ECS의 Task Role vs Execution Role과 동일한 패턴이 EKS에서는 IRSA vs Node Instance Profile로 나타난다.
+**정답: A**
+해설: 이미지 Pull은 Node의 kubelet이 ECR을 호출하는 흐름으로 Node Instance Profile 권한을 쓴다. 정상 동작하므로 그쪽은 문제 없음. 애플리케이션 코드의 AWS API 호출은 **IRSA로 매핑된 IAM Role**을 사용한다. ServiceAccount → IAM Role 매핑의 권한이 빠진 것이 정답. B는 ECR 이미지 Pull이 정상이라는 사실로 반박됨. D는 latency/비용 최적화이지 권한 문제와 무관. C는 timeout 에러가 났을 것. 추가: ECS의 Task Role vs Execution Role과 동일한 패턴이 EKS에서는 IRSA vs Node Instance Profile로 나타난다.
 
 ---
 

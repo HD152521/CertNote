@@ -186,15 +186,15 @@ Explanation: Stateless, interruption-tolerant, distributable batch is the textbo
 
 **Question 6.** You want to automatically receive a warning when the limits (quotas) of all AWS services approach 80%.
 
-A) Publish per-service usage directly as CloudWatch Custom Metrics and manually configure an 80% threshold alarm
+A) Trusted Advisor Service Limits + EventBridge notification (Business Support+ or higher)
 
-B) Trusted Advisor Service Limits + EventBridge notification (Business Support+ or higher)
+B) Publish per-service usage directly as CloudWatch Custom Metrics and manually configure an 80% threshold alarm
 
 C) Track the number of resources per service with Config Rules and evaluate whether it exceeds 80% of the limit
 
 D) Manually check each quota's utilization regularly in the Service Quotas console
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Trusted Advisor's Service Limits check automatically checks for reaching 80% of the limit, and EventBridge automates the notification. Limits do not increase automatically, so the key is to receive the 80% advance warning and request an increase in advance with Service Quotas. However, the full Trusted Advisor requires Business Support+ or a higher plan. Some quotas can also have alarms set through the CloudWatch `AWS/Usage` namespace.
 
@@ -202,15 +202,15 @@ Explanation: Trusted Advisor's Service Limits check automatically checks for rea
 
 **Question 7.** One day the company's cost spiked to 3 times the usual pattern. It did not exceed the fixed budget threshold. To automatically detect such an anomaly?
 
-A) Slice the monthly fixed threshold finely with AWS Budgets to catch the pattern deviation as a threshold breach
+A) Check for wasted resources with the Trusted Advisor Cost category to find the cause of the cost surge
 
-B) Cost Anomaly Detection - learns the usual pattern with ML and detects statistical outliers
+B) Put a CloudWatch Alarm on the billing metric (EstimatedCharges) to detect a surge against the usual
 
-C) Check for wasted resources with the Trusted Advisor Cost category to find the cause of the cost surge
+C) Slice the monthly fixed threshold finely with AWS Budgets to catch the pattern deviation as a threshold breach
 
-D) Put a CloudWatch Alarm on the billing metric (EstimatedCharges) to detect a surge against the usual
+D) Cost Anomaly Detection - learns the usual pattern with ML and detects statistical outliers
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Budgets alerts only when a fixed threshold (monthly $X) is exceeded, so it cannot catch a sudden spike within the threshold. Cost Anomaly Detection learns the cost pattern with ML and catches outliers against the usual, so it alerts on an abnormal spike even if the fixed threshold is not exceeded. The two are complementary, and Anomaly Detection detects and alerts, it does not block.
 
@@ -250,15 +250,15 @@ Explanation: Savings Plans apply only to EC2/Fargate/Lambda. RDS, Redshift, Elas
 
 **Question 10.** To cut EBS cost, you want to automatically identify candidates for gp2 → gp3 migration.
 
-A) Query the type and IOPS of all volumes with the CLI and manually select gp2 volumes in a spreadsheet
+A) Compute Optimizer EBS Volume recommendations + Trusted Advisor Cost category
 
-B) Compute Optimizer EBS Volume recommendations + Trusted Advisor Cost category
+B) Break down EBS cost by volume type in Cost Explorer and presume the volumes with large gp2 spend as candidates
 
-C) Break down EBS cost by volume type in Cost Explorer and presume the volumes with large gp2 spend as candidates
+C) Mark gp2 volumes as noncompliant with a Config Rule to generate a migration candidate list
 
-D) Mark gp2 volumes as noncompliant with a Config Rule to generate a migration candidate list
+D) Query the type and IOPS of all volumes with the CLI and manually select gp2 volumes in a spreadsheet
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Compute Optimizer analyzes EBS volumes and recommends gp3 conversion candidates and expected savings, and the Trusted Advisor Cost category also detects over-provisioned/idle EBS. gp3 is about 20% cheaper per GB, guarantees IOPS and throughput independently of size, and converts without downtime with `modify-volume`. The two tools are the standard for candidate identification.
 
@@ -266,15 +266,15 @@ Explanation: Compute Optimizer analyzes EBS volumes and recommends gp3 conversio
 
 **Question 11.** The Cost Explorer Utilization of a Compute SP the company bought a year ago is a low 55%. What does it mean and what is the action?
 
-A) It is a signal that the commitment is insufficient, so enlarge the baseline and buy additional SP to widen the discount range
+A) Since it is Coverage and not Utilization that is low, buy more commitment to cover the usage still paid On-Demand
 
-B) Over-commitment - 45% of the commitment is being wasted unused, so size the next commitment down to match the baseline that never shrinks
+B) Utilization varies too much by point in time to be a reliable metric, so judge by Coverage alone
 
-C) Since it is Coverage and not Utilization that is low, buy more commitment to cover the usage still paid On-Demand
+C) It is a signal that the commitment is insufficient, so enlarge the baseline and buy additional SP to widen the discount range
 
-D) Utilization varies too much by point in time to be a reliable metric, so judge by Coverage alone
+D) Over-commitment - 45% of the commitment is being wasted unused, so size the next commitment down to match the baseline that never shrinks
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Utilization is the ratio of the purchased commitment that was actually used and received the discount. At 55%, 45% of the commitment is paid for without being used, an over-commitment. SP and RI are use-it-or-lose-it, so money goes out even if unused, meaning you underestimated the variability and committed above the baseline. The action is to size the next commitment down to the minimum usage (baseline). Only when Coverage (the ratio the commitment covers) is low is there room for an additional commitment - you must not mix the two up.
 

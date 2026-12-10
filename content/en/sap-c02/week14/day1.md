@@ -102,33 +102,33 @@ SAP exam frequent mappings: (1) "RTO 24hrs, minimize cost" → **Backup & Restor
 
 **Question 1.** A development team is designing DR for a staging environment. The business SLA is very lenient, with an RTO of 24 hours and an RPO of 12 hours, and the team has been told to minimize cost. What is the most appropriate strategy?
 
-A) Multi-Site Active-Active
+A) Pilot Light
 
-B) Warm Standby
+B) Backup & Restore
 
-C) Pilot Light
+C) Multi-Site Active-Active
 
-D) Backup & Restore
+D) Warm Standby
 
-**Answer: D**
+**Answer: B**
 
-Explanation: When a lenient target of RTO 24 hours and RPO 12 hours is given together with an instruction to "minimize cost," the answer is Backup & Restore, which keeps 0% compute running in the DR Region. If you only send data over with periodic snapshots and CRR and recreate the infrastructure with IaC during a failure, it takes several hours but easily fits within the 24-hour RTO. A, B, and C all provide a faster RTO but incur idle-resource cost in proportion, which is over-engineering that wastes money on an RTO that does not need to be met. Trap: Pro thinking is choosing the cheapest strategy that can meet the requirement, and exceeding the RTO target by a wide margin is a waste of cost.
+Explanation: When a lenient target of RTO 24 hours and RPO 12 hours is given together with an instruction to "minimize cost," the answer is Backup & Restore, which keeps 0% compute running in the DR Region. If you only send data over with periodic snapshots and CRR and recreate the infrastructure with IaC during a failure, it takes several hours but easily fits within the 24-hour RTO. C, D, and A all provide a faster RTO but incur idle-resource cost in proportion, which is over-engineering that wastes money on an RTO that does not need to be met. Trap: Pro thinking is choosing the cheapest strategy that can meet the requirement, and exceeding the RTO target by a wide margin is a waste of cost.
 
 ---
 
 **Question 2.** A company tried to set up **synchronous cross-Region replication (RPO 0)** for a database between the DR Region us-west-2 and the production Region us-east-1, and write throughput dropped sharply. What is the most accurate cause?
 
-A) The instance specifications in us-west-2 are insufficient
+A) KMS encryption slows down replication
 
-B) The round-trip latency of a distance of about 4,000 km is added to every write
+B) The instance specifications in us-west-2 are insufficient
 
-C) KMS encryption slows down replication
+C) The Route 53 TTL is too long
 
-D) The Route 53 TTL is too long
+D) The round-trip latency of a distance of about 4,000 km is added to every write
 
-**Answer: B**
+**Answer: D**
 
-Explanation: Synchronous replication completes a write only after receiving acks from all replicas, so the round-trip time (RTT) between the primary and the replicas is added to every write latency. us-east-1 ↔ us-west-2 is about 4,000 km, so the physical round trip of light alone is about 40 ms, and network overhead on top of that adds tens of ms to each write. This is why synchronous cross-Region replication is impractical and asynchronous replication is almost always used (the latency-versus-consistency trade-off of CAP/PACELC). A wrongly assumes a specification problem, and C and D are unrelated to the essence of the throughput drop. Trap: when "cross-Region RPO 0" is required, suspect a large latency cost.
+Explanation: Synchronous replication completes a write only after receiving acks from all replicas, so the round-trip time (RTT) between the primary and the replicas is added to every write latency. us-east-1 ↔ us-west-2 is about 4,000 km, so the physical round trip of light alone is about 40 ms, and network overhead on top of that adds tens of ms to each write. This is why synchronous cross-Region replication is impractical and asynchronous replication is almost always used (the latency-versus-consistency trade-off of CAP/PACELC). B wrongly assumes a specification problem, and A and C are unrelated to the essence of the throughput drop. Trap: when "cross-Region RPO 0" is required, suspect a large latency cost.
 
 ---
 
@@ -136,15 +136,15 @@ Explanation: Synchronous replication completes a write only after receiving acks
 
 A) Backup & Restore
 
-B) Pilot Light
+B) Multi-Site Active-Active
 
 C) Warm Standby
 
-D) Multi-Site Active-Active
+D) Pilot Light
 
 **Answer: C**
 
-Explanation: The definition of Warm Standby is "keep the full stack (including app servers) running at reduced capacity in the DR Region at all times, and reach production level by scaling out during a failure." Because the app servers are already running and only scale-out time is needed, the RTO is a few minutes. B (Pilot Light) keeps only the DB running and the app is cold (only an AMI is prepared), so the app must be started from scratch and the RTO is longer — "whether the app servers are always running" is the decisive difference between the two. A runs nothing in the DR Region, and D has both sides receiving traffic. Trap: "the full stack running at all times in miniature" is the direct-answer keyword for Warm Standby.
+Explanation: The definition of Warm Standby is "keep the full stack (including app servers) running at reduced capacity in the DR Region at all times, and reach production level by scaling out during a failure." Because the app servers are already running and only scale-out time is needed, the RTO is a few minutes. D (Pilot Light) keeps only the DB running and the app is cold (only an AMI is prepared), so the app must be started from scratch and the RTO is longer — "whether the app servers are always running" is the decisive difference between the two. A runs nothing in the DR Region, and B has both sides receiving traffic. Trap: "the full stack running at all times in miniature" is the direct-answer keyword for Warm Standby.
 
 ---
 
@@ -168,15 +168,15 @@ Explanation: A 99.99% SLA (about 53 minutes of downtime per year) is practically
 
 A) Increase the Health Check interval
 
-B) DNS TTL caching is the cause, and Global Accelerator bypasses DNS caching
+B) Move Route 53 to another Region
 
-C) Delete the Secondary record
+C) DNS TTL caching is the cause, and Global Accelerator bypasses DNS caching
 
-D) Move Route 53 to another Region
+D) Delete the Secondary record
 
-**Answer: B**
+**Answer: C**
 
-Explanation: Even if Route 53 switches the record to the Secondary, if clients and intermediate DNS resolvers cache the previous IP for the TTL, the failover is delayed by that amount of time — this is the inherent limitation of DNS-based failover. If RTO must be in seconds, use Global Accelerator's anycast static IPs. Clients always see the same IP, and endpoints are switched instantly inside the AWS network, so they are unaffected by DNS caching. A actually slows detection, and C and D are unrelated. Trap: "failover delay caused by DNS caching + RTO in seconds" is the signal for Global Accelerator.
+Explanation: Even if Route 53 switches the record to the Secondary, if clients and intermediate DNS resolvers cache the previous IP for the TTL, the failover is delayed by that amount of time — this is the inherent limitation of DNS-based failover. If RTO must be in seconds, use Global Accelerator's anycast static IPs. Clients always see the same IP, and endpoints are switched instantly inside the AWS network, so they are unaffected by DNS caching. A actually slows detection, and D and B are unrelated. Trap: "failover delay caused by DNS caching + RTO in seconds" is the signal for Global Accelerator.
 
 ---
 
@@ -184,30 +184,30 @@ Explanation: Even if Route 53 switches the record to the Secondary, if clients a
 
 A) Switch to Backup & Restore
 
-B) Run a larger DB only in Pilot Light
+B) Delete the DR Region
 
-C) Use Multi-Site Active-Active, tying both Regions together with Latency Routing to achieve DR and performance optimization at the same time
+C) Run a larger DB only in Pilot Light
 
-D) Delete the DR Region
+D) Use Multi-Site Active-Active, tying both Regions together with Latency Routing to achieve DR and performance optimization at the same time
 
-**Answer: C**
+**Answer: D**
 
-Explanation: The key difference between the economics of cloud DR and on-premises DR is that DR resources can be used for two purposes. If you run both Regions as production with Multi-Site Active-Active and serve users from the closer Region with Route 53 Latency Routing, you get DR (the other side absorbs the load if one fails) and performance optimization (lower latency) at the same time — idle resources disappear. A and B make the DR Region even more idle, and D gives up DR. Trap: "using the DR Region during normal operation as well" is the signal for an Active-Active configuration.
+Explanation: The key difference between the economics of cloud DR and on-premises DR is that DR resources can be used for two purposes. If you run both Regions as production with Multi-Site Active-Active and serve users from the closer Region with Route 53 Latency Routing, you get DR (the other side absorbs the load if one fails) and performance optimization (lower latency) at the same time — idle resources disappear. A and C make the DR Region even more idle, and B gives up DR. Trap: "using the DR Region during normal operation as well" is the signal for an Active-Active configuration.
 
 ---
 
 **Question 7.** What is the most accurate description of the relationship between RTO and RPO?
 
-A) RTO and RPO must always have the same value
+A) RTO is the future time until recovery after a failure and RPO is the past time of acceptable data loss before the failure, so they are independent of each other
 
-B) RTO is the future time until recovery after a failure and RPO is the past time of acceptable data loss before the failure, so they are independent of each other
+B) If RPO is 0, RTO must also be 0
 
-C) If RPO is 0, RTO must also be 0
+C) RTO means data loss and RPO means recovery time
 
-D) RTO means data loss and RPO means recovery time
+D) RTO and RPO must always have the same value
 
-**Answer: B**
+**Answer: A**
 
-Explanation: On the timeline, RTO (Recovery Time Objective) refers to the future after the failure (the time allowed until recovery), and RPO (Recovery Point Objective) refers to the past before the failure (the time span of data that may be lost), and they are independent of each other. There are real cases, such as a nightly-batch accounting system, where RPO ≈ 0 (all transactions preserved) but RTO is several hours (recovery by the next business day). C wrongly couples the two, and D swaps the definitions of RTO and RPO. Trap: you must distinguish precisely "acceptable data loss" = RPO and "recovery time" = RTO, and the two vary independently.
+Explanation: On the timeline, RTO (Recovery Time Objective) refers to the future after the failure (the time allowed until recovery), and RPO (Recovery Point Objective) refers to the past before the failure (the time span of data that may be lost), and they are independent of each other. There are real cases, such as a nightly-batch accounting system, where RPO ≈ 0 (all transactions preserved) but RTO is several hours (recovery by the next business day). B wrongly couples the two, and C swaps the definitions of RTO and RPO. Trap: you must distinguish precisely "acceptable data loss" = RPO and "recovery time" = RTO, and the two vary independently.
 
 ---

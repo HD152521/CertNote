@@ -408,12 +408,12 @@ D) 두 계정이 같은 리전이면 별도 설정 없이 자동 허용된다
 
 **문제 2.** 다음 조건 중 "MFA가 없으면 거부"를 의도했지만, 서비스 간 호출처럼 MFA 키가 아예 없는 정상 요청까지 차단해버릴 위험이 있는 것은?
 
-A) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}`  
-B) `"Bool": {"aws:MultiFactorAuthPresent": "false"}`  
-C) `"Null": {"aws:MultiFactorAuthPresent": "true"}`  
+A) `"Null": {"aws:MultiFactorAuthPresent": "true"}`  
+B) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}`  
+C) `"Bool": {"aws:MultiFactorAuthPresent": "false"}`  
 D) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "true"}`  
 
-**정답: B**  
+**정답: C**  
 해설: `Bool`은 키가 반드시 존재한다고 가정하고 값을 평가하므로, MFA 컨텍스트 키가 없는 서비스 호출에서도 조건이 의도치 않게 매칭돼 정상 요청을 막을 수 있다. `BoolIfExists`는 키가 있을 때만 값을 평가하고 없으면 통과시켜 이런 부작용을 피한다. 이 차이가 MFA 강제 정책 작성의 단골 함정이다.
 
 ---
@@ -421,23 +421,23 @@ D) `"BoolIfExists": {"aws:MultiFactorAuthPresent": "true"}`
 **문제 3.** 한 조직이 팀이 늘 때마다 IAM 정책을 추가하는 운영 부담에 직면했다. 정책 수를 폭증시키지 않고 "주체와 리소스의 팀 태그가 일치할 때만 허용"을 구현하는 가장 적절한 접근은?
 
 A) 팀마다 별도 역할과 전용 정책을 만든다  
-B) 모든 사용자에게 동일한 admin 정책을 주고 신뢰로 운영한다  
-C) `aws:PrincipalTag`와 `aws:ResourceTag`를 비교하는 ABAC 조건으로 정책을 통일한다  
-D) 팀별로 별도 AWS 계정을 만들어 물리적으로 분리한다  
+B) 팀별로 별도 AWS 계정을 만들어 물리적으로 분리한다  
+C) 모든 사용자에게 동일한 admin 정책을 주고 신뢰로 운영한다  
+D) `aws:PrincipalTag`와 `aws:ResourceTag`를 비교하는 ABAC 조건으로 정책을 통일한다  
 
-**정답: C**  
+**정답: D**  
 해설: ABAC은 주체 태그와 리소스 태그의 일치를 조건으로 표현해 정책 하나로 임의 개수의 팀을 처리하므로, 팀이 늘어도 정책 변경 없이 태그만 부여하면 된다. 팀별 역할·정책 양산은 RBAC의 정책 폭증 문제를 그대로 안고, admin 일괄 부여는 최소 권한 위반이며, 팀별 계정 분리는 과도하고 본 문제의 의도와 다르다.
 
 ---
 
 **문제 4.** 개발자에게 IAM 역할 생성 권한을 주되, 그가 만든 역할이 부여받은 상한을 넘지 못하게 강제하려 한다. 가장 적절한 메커니즘은?
 
-A) SCP로 `iam:CreateRole` 자체를 Deny한다  
-B) `iam:CreateRole` 허용 시 특정 Permissions Boundary 부착을 조건으로 강제한다  
+A) `iam:CreateRole` 허용 시 특정 Permissions Boundary 부착을 조건으로 강제한다  
+B) SCP로 `iam:CreateRole` 자체를 Deny한다  
 C) 개발자에게 `ReadOnlyAccess`만 부여한다  
 D) 생성된 역할을 매일 사람이 검토해 과도하면 삭제한다  
 
-**정답: B**  
+**정답: A**  
 해설: `iam:PermissionsBoundary` 조건으로 역할 생성 시 지정한 boundary 부착을 강제하면, 생성된 역할의 실효 권한이 boundary와의 교집합으로 제한돼 권한 상승을 구조적으로 차단한다. CreateRole을 아예 막으면 위임 자체가 불가능하고, ReadOnly만 주면 역할을 만들 수 없으며, 사람의 사후 검토는 누락과 지연 위험이 크다.
 
 ---

@@ -31,10 +31,10 @@
     },
     {
       "slug": "mla-c01",
-      "code": "MLA-C01",
+      "code": "MLA-C02",
       "level": "associate",
       "name": "Machine Learning Engineer - Associate",
-      "weeks": 10,
+      "weeks": 11,
       "order": 8,
       "section": "aws"
     },

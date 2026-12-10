@@ -293,11 +293,11 @@ Everything in Week 1 compresses into two questions: **"At which step of IAM eval
 **Problem 1.** Company wants application running on EC2 to access S3. Most security best-practice method is?
 
 A) Create IAM User, generate access key, store in EC2 instance environment variables  
-B) Attach IAM Role as instance profile to EC2 and enforce IMDSv2  
-C) Store root credentials on EC2 and use as needed  
-D) Open S3 bucket as public-read so it authenticates without credentials  
+B) Open S3 bucket as public-read so it authenticates without credentials  
+C) Attach IAM Role as instance profile to EC2 and enforce IMDSv2  
+D) Store root credentials on EC2 and use as needed  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Attach instance profile (IAM Role) to EC2 to auto-issue STS temporary credentials and enforce IMDSv2 to block SSRF credential theft. Storing long-term access keys in environment variables has huge exposure risk; root is absolutely forbidden; public-read buckets are classic data breach sources.
 
 ---
@@ -305,11 +305,11 @@ Explanation: Attach instance profile (IAM Role) to EC2 to auto-issue STS tempora
 **Problem 2.** Account A's CodePipeline deploys to Account B's ECS service; artifacts encrypted with Account A KMS key. For deployment to work, required permission boundaries are?
 
 A) Give pipeline role all permissions; cross-account works automatically  
-B) Account B role with A as trust + Account A KMS key policy allows B + B role has ECS permissions + artifact bucket policy allows B read  
-C) Store Account B root credentials in Account A  
-D) IAM Identity Center SSO alone solves this  
+B) Store Account B root credentials in Account A  
+C) IAM Identity Center SSO alone solves this  
+D) Account B role with A as trust + Account A KMS key policy allows B + B role has ECS permissions + artifact bucket policy allows B read  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Cross-account CI/CD requires four-boundary alignment: trust relationship, KMS key policy cross-account allow, target account role service permissions, artifact bucket policy read allow. Jamming one account doesn't auto-open boundaries; root storage is forbidden; Identity Center is for human SSO, not machine workflows.
 
 ---
@@ -329,11 +329,11 @@ Explanation: Denial stems from explicit Deny existing or no explicit Allow for t
 **Problem 4.** Company wants to safely delegate cross-account S3 bucket access to third-party backup vendor. Most appropriate setup?
 
 A) Issue IAM User access key to vendor  
-B) Create Role with vendor account in trust policy and vendor-issued ExternalId; permission restricts to bucket and needed Actions  
-C) Open bucket as public so vendor accesses without auth  
-D) Share company root credentials with vendor  
+B) Open bucket as public so vendor accesses without auth  
+C) Share company root credentials with vendor  
+D) Create Role with vendor account in trust policy and vendor-issued ExternalId; permission restricts to bucket and needed Actions  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Cross-account third-party delegation's answer is Role + trust policy naming vendor account + vendor-issued ExternalId + least-privilege permissions. ExternalId blocks Confused Deputy where same vendor's other customers access our resources. key issuing, public opening, root sharing all create serious exposure.
 
 ---
@@ -341,11 +341,11 @@ Explanation: Cross-account third-party delegation's answer is Role + trust polic
 **Problem 5.** Security team wants to prevent anyone (admin, root) in all member accounts from disabling CloudTrail and block non-US region use. Most appropriate combo is?
 
 A) Add CloudTrail Deny one-by-one to every member user policy  
-B) SCP with `cloudtrail:StopLogging`/`DeleteTrail` Deny and `aws:RequestedRegion` Deny, excluding global services with `NotAction`  
+B) IAM Permissions Boundary applied to all accounts  
 C) GuardDuty detects CloudTrail shutdown and CloudWatch alerts  
-D) IAM Permissions Boundary applied to all accounts  
+D) SCP with `cloudtrail:StopLogging`/`DeleteTrail` Deny and `aws:RequestedRegion` Deny, excluding global services with `NotAction`  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Org-level enforcement uses SCP explicit Deny, and region restriction traps global services (IAM, CloudFront, Route 53) in `NotAction` to avoid breaking account ops. Per-user policy additions have gap risk; GuardDuty detects post-facto; Permissions Boundary is per-principal, not org-wide.
 
 ---
@@ -365,23 +365,23 @@ Explanation: Some calls (service-to-service, STS sessions) lack MFA context key 
 **Problem 7.** Dozens of teams operate resources; policy additions per new team causes explosion. Most scalable least-privilege approach?
 
 A) Grant all teams same admin policy  
-B) Unify with ABAC: `aws:PrincipalTag/team` matches `aws:ResourceTag/team` in one Condition  
-C) Continue adding team-specific roles and policies  
+B) Continue adding team-specific roles and policies  
+C) Unify with ABAC: `aws:PrincipalTag/team` matches `aws:ResourceTag/team` in one Condition  
 D) Abandon permission management; manual approval only  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: ABAC expresses team-tag match in one policy working for unlimited teams; new team = tag assignment only. Federated users map session tags to PrincipalTag uniformly. Admin grant violates least privilege; policy per-team causes explosion; manual approval doesn't scale.
 
 ---
 
 **Problem 8.** Thousands of corporate employees need multi-account access. Avoid IAM User-per-account anti-pattern most appropriately how?
 
-A) Create one shared IAM User per account for team use  
-B) IAM Identity Center defines permission sets, federate external IdP, SSO issues temp credentials  
+A) Issue long-term access keys to each employee  
+B) Create one shared IAM User per account for team use  
 C) Distribute root credentials to all employees  
-D) Issue long-term access keys to each employee  
+D) IAM Identity Center defines permission sets, federate external IdP, SSO issues temp credentials  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Identity Center multi-account SSO via permission sets and external IdP federation eliminates per-account User creation; users get temp credentials after login. Shared User damages auditability and least privilege; root and key distribution are critical security risks.
 
 ---
@@ -400,12 +400,12 @@ Explanation: KMS policy is first authority; encrypted object read needs key poli
 
 **Problem 10.** SNS topic policy allows S3 service principal to post events. Block other people's S3 buckets from triggering this topic how?
 
-A) Change Principal to `*`  
-B) Add Condition with `aws:SourceArn`(specific bucket) and `aws:SourceAccount` to allow only our bucket  
-C) Delete topic, replace with SQS  
-D) Make S3 bucket private  
+A) Delete topic, replace with SQS  
+B) Make S3 bucket private  
+C) Add Condition with `aws:SourceArn`(specific bucket) and `aws:SourceAccount` to allow only our bucket  
+D) Change Principal to `*`  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Service principal trust requires `aws:SourceArn` and `aws:SourceAccount` to limit call source to our specific resource and account, preventing Confused Deputy. Principal `*` increases risk; service swap doesn't fix source validation; bucket privacy doesn't solve.
 
 ---

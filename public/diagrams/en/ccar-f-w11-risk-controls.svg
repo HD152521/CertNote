@@ -1,38 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
-<title id="t">Open adoption risks and their paired controls</title>
-<desc id="d">Pairs four risks (excess permissions, untrusted input, prompt injection, runaway cost) with concrete controls: least privilege, execution isolation (sandbox), an input trust boundary, and a spending cap.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 11px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{fill:#adbac7;font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="228" rx="8"/>
-<text class="h" x="24" y="28">Risk</text>
-<text class="h" x="380" y="28">Control</text>
-<marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545d68"/></marker>
-
-<rect x="24" y="40" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
-<text class="t" x="38" y="63">Permissions are broader than needed</text>
-<line x1="356" y1="58" x2="378" y2="58" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
-<rect x="380" y="40" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="394" y="63">Least privilege: allow only needed tools and scope</text>
-
-<rect x="24" y="86" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
-<text class="t" x="38" y="109">Reads untrusted input (web, files)</text>
-<line x1="356" y1="104" x2="378" y2="104" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
-<rect x="380" y="86" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="394" y="109">Sandbox: confine damage to the runtime</text>
-
-<rect x="24" y="132" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
-<text class="t" x="38" y="155">Prompt injection (instructions hidden in tool results)</text>
-<line x1="356" y1="150" x2="378" y2="150" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
-<rect x="380" y="132" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="394" y="155">Treat tool results as untrusted + approval step</text>
-
-<rect x="24" y="178" width="330" height="36" rx="5" fill="#e06c75" fill-opacity=".09" stroke="#e06c75" stroke-opacity=".5"/>
-<text class="t" x="38" y="201">Unbounded repeated calls make cost run away</text>
-<line x1="356" y1="196" x2="378" y2="196" stroke="#545d68" stroke-width="1.5" marker-end="url(#g2)"/>
-<rect x="380" y="178" width="316" height="36" rx="5" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="t" x="394" y="201">Spending cap + usage monitoring</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" width="760" height="392" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Open adoption risks and their paired controls</title><desc id="d">Pairs four risks (excess permissions, untrusted input, prompt injection, runaway cost) with concrete controls: least privilege, execution isolation (sandbox), an input trust boundary, and a spending cap.</desc>
+<rect x="1" y="1" width="758" height="390" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="185" y="36" fill="#e5534b" font-size="14" font-weight="700" text-anchor="middle">Risk</text>
+<text x="575" y="36" fill="#57ab5a" font-size="14" font-weight="700" text-anchor="middle">Control</text>
+<rect x="20" y="56" width="340" height="70" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(48 91) scale(0.85)"><circle cx="-7" cy="0" r="6" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-1 0h15M9 0v6M14 0v5" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="215" y="87.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Permissions are</text>
+<text x="215" y="104.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">broader than needed</text>
+<path d="M366 91L395 91" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(404 91) rotate(0)"/>
+<rect x="410" y="56" width="330" height="70" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(438 91) scale(0.85)"><path d="M-7 -4v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-11" y="-4" width="22" height="17" rx="4" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="5" r="2.2" fill="#57ab5a"/></g>
+<text x="600" y="79.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Least privilege</text>
+<text x="600" y="95.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Allow only needed tools</text>
+<text x="600" y="111.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">and scope</text>
+<rect x="20" y="138" width="340" height="70" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(48 173) scale(0.85)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#e5534b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="215" y="169.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Reads untrusted input</text>
+<text x="215" y="186.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">(web, files)</text>
+<path d="M366 173L395 173" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(404 173) rotate(0)"/>
+<rect x="410" y="138" width="330" height="70" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(438 173) scale(0.85)"><path d="M0 -15l14 7v15l-14 7l-14-7v-15z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-14 -8l14 7l14-7M0 -1v15" fill="none" stroke="#57ab5a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="600" y="161.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Sandbox</text>
+<text x="600" y="177.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Confine damage to</text>
+<text x="600" y="193.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">the runtime</text>
+<rect x="20" y="220" width="340" height="70" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(48 255) scale(0.85)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="215" y="251.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Prompt injection</text>
+<text x="215" y="268.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">(instructions hidden in tool results)</text>
+<path d="M366 255L395 255" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(404 255) rotate(0)"/>
+<rect x="410" y="220" width="330" height="70" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(438 255) scale(0.85)"><path d="M0 -15l13 5v9c0 8-6 13-13 16c-7-3-13-8-13-16v-9z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 0l4 4l7-8" fill="none" stroke="#57ab5a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="600" y="243.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Input trust boundary</text>
+<text x="600" y="259.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Treat tool results as untrusted</text>
+<text x="600" y="275.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">+ approval step</text>
+<rect x="20" y="302" width="340" height="70" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(48 337) scale(0.85)"><circle r="13" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -7v14M-4 -4h6a3 3 0 0 1 0 6h-5" fill="none" stroke="#e5534b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="215" y="333.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">Unbounded repeated calls</text>
+<text x="215" y="350.05" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">make cost run away</text>
+<path d="M366 337L395 337" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(404 337) rotate(0)"/>
+<rect x="410" y="302" width="330" height="70" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(438 337) scale(0.85)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -7v7l5 3" fill="none" stroke="#57ab5a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="600" y="333.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Spending cap</text>
+<text x="600" y="349.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">+ usage monitoring</text>
 </svg>

@@ -238,66 +238,66 @@ D) 리전별 VPC Peering 허브 구성 + Site-to-Site VPN으로 온프레미스 
 
 **문제 2.** 금융 회사가 서울 데이터센터와 us-east-1 AWS를 DX로 연결한다. 규제 심사에서 "DX 회선 자체에도 암호화가 필요하다"는 지적을 받았다. 또한 DX 포트 장애 시 자동 페일오버를 1초 이내로 달성해야 한다. 현재 10Gbps Dedicated Connection이 있다. 적합한 기술 조합은?
 
-A) MACsec + IPsec VPN over DX + BFD  
-B) MACsec (10G Dedicated DX) + BFD 활성화  
-C) IPsec VPN over DX + BGP AS Path 조정 + BFD  
-D) TLS 1.3 애플리케이션 암호화 + BFD  
+A) IPsec VPN over DX + BGP AS Path 조정 + BFD  
+B) MACsec + IPsec VPN over DX + BFD  
+C) TLS 1.3 애플리케이션 암호화 + BFD  
+D) MACsec (10G Dedicated DX) + BFD 활성화  
 
-**정답: B**
+**정답: D**
 
-해설: "DX 회선 자체 암호화"는 L2 암호화인 MACsec(IEEE 802.1AE)을 의미한다. MACsec은 10Gbps와 100Gbps Dedicated Connection에서 지원된다. 현재 10G Dedicated이므로 요건 충족. 1초 이내 페일오버는 BFD(RFC 5880)로 달성한다. BFD는 300ms 간격으로 hello를 교환하고 3회 연속 실패 시 300ms 내에 BGP에 통보해 경로를 재계산한다. IPsec VPN over DX(A, C)는 L3 암호화이지 L2 암호화가 아니며, "DX 회선 자체" 암호화 요구사항과 다르다. A는 MACsec을 포함하지만 IPsec을 추가로 쌓는 것은 이중 암호화로 불필요한 지연을 추가한다. TLS(D)는 L7 암호화로 회선 레벨 암호화가 아니다.
+해설: "DX 회선 자체 암호화"는 L2 암호화인 MACsec(IEEE 802.1AE)을 의미한다. MACsec은 10Gbps와 100Gbps Dedicated Connection에서 지원된다. 현재 10G Dedicated이므로 요건 충족. 1초 이내 페일오버는 BFD(RFC 5880)로 달성한다. BFD는 300ms 간격으로 hello를 교환하고 3회 연속 실패 시 300ms 내에 BGP에 통보해 경로를 재계산한다. IPsec VPN over DX(B, A)는 L3 암호화이지 L2 암호화가 아니며, "DX 회선 자체" 암호화 요구사항과 다르다. B는 MACsec을 포함하지만 IPsec을 추가로 쌓는 것은 이중 암호화로 불필요한 지연을 추가한다. TLS(C)는 L7 암호화로 회선 레벨 암호화가 아니다.
 
 ---
 
 **문제 3.** 헬스케어 회사가 멀티 계정 환경(HIPAA 규정)을 운영한다. 각 병원 VPC(50개)가 중앙 의료 데이터 분석 VPC의 API에만 접근해야 하고, 병원 VPC 간 통신은 절대 불가능해야 한다. 의료 데이터 분석 VPC의 내부 IP 구조가 병원 VPC에 노출되면 안 된다. CIDR이 중복될 가능성이 있다. 가장 적합한 구성은?
 
-A) TGW + TGW Route Table (병원 VPC를 같은 RT에, Blackhole 라우트)  
-B) 각 병원 VPC에 VPC Peering (병원→분석 VPC만)  
-C) 분석 VPC에 Endpoint Service(NLB) 생성 + 각 병원 VPC에 Interface Endpoint  
-D) 분석 VPC를 RAM으로 공유  
+A) 분석 VPC에 Endpoint Service(NLB) 생성 + 각 병원 VPC에 Interface Endpoint  
+B) TGW + TGW Route Table (병원 VPC를 같은 RT에, Blackhole 라우트)  
+C) 분석 VPC를 RAM으로 공유  
+D) 각 병원 VPC에 VPC Peering (병원→분석 VPC만)  
 
-**정답: C**
+**정답: A**
 
-해설: 요구사항 네 가지: (1) 병원→분석 API만 접근, (2) 병원 간 통신 불가, (3) 분석 VPC 내부 IP 구조 미노출(NLB만 보임), (4) CIDR 겹침 허용. 이 모든 조건을 만족하는 유일한 옵션이 PrivateLink다. Interface Endpoint는 단방향(병원→NLB), CIDR 겹침 허용, 서비스 단위 노출(NLB IP만 보임)이다. 병원 VPC 간에는 Endpoint를 만들지 않으므로 통신 경로가 없어 격리가 자동으로 달성된다. TGW(A)는 병원 VPC 간 통신 차단을 라우트 분리로 구현할 수 있지만 CIDR 겹침을 허용하지 않아 조건 (4) 실패. VPC Peering(B)도 CIDR 겹침 불가. RAM(D)은 리소스 공유이지 서비스 단위 접근 제어가 아니며 내부 IP 구조가 노출된다.
+해설: 요구사항 네 가지: (1) 병원→분석 API만 접근, (2) 병원 간 통신 불가, (3) 분석 VPC 내부 IP 구조 미노출(NLB만 보임), (4) CIDR 겹침 허용. 이 모든 조건을 만족하는 유일한 옵션이 PrivateLink다. Interface Endpoint는 단방향(병원→NLB), CIDR 겹침 허용, 서비스 단위 노출(NLB IP만 보임)이다. 병원 VPC 간에는 Endpoint를 만들지 않으므로 통신 경로가 없어 격리가 자동으로 달성된다. TGW(B)는 병원 VPC 간 통신 차단을 라우트 분리로 구현할 수 있지만 CIDR 겹침을 허용하지 않아 조건 (4) 실패. VPC Peering(D)도 CIDR 겹침 불가. RAM(C)은 리소스 공유이지 서비스 단위 접근 제어가 아니며 내부 IP 구조가 노출된다.
 
 ---
 
 **문제 4.** e-commerce 기업이 블랙프라이데이를 앞두고 온프레미스 재고 시스템과 AWS Lambda 기반 주문 처리 시스템 간의 연결 대역폭이 부족하다. 현재 VGW에 연결된 Site-to-Site VPN 1개를 운영 중이다. DX 설치는 6개월이 걸린다. 다음 주까지 처리량을 즉시 확장하는 방법은?
 
-A) VGW를 TGW로 교체하고 ECMP를 활성화하며 VPN 연결 3개 추가  
-B) 기존 VPN 대신 Client VPN으로 전환  
+A) CloudFront를 Lambda 앞에 배치해 캐싱으로 부하 감소  
+B) VGW를 TGW로 교체하고 ECMP를 활성화하며 VPN 연결 3개 추가  
 C) Direct Connect Hosted Connection을 긴급 신청 (최소 50Mbps)  
-D) CloudFront를 Lambda 앞에 배치해 캐싱으로 부하 감소  
+D) 기존 VPN 대신 Client VPN으로 전환  
 
-**정답: A**
+**정답: B**
 
-해설: VGW는 ECMP 미지원으로 AWS→온프레미스 최대 1.25Gbps. TGW로 교체하고 ECMP 활성화 + VPN 연결 4개(각 2터널, Active-Active) = 총 8터널 병렬 = 이론상 10Gbps까지 확장 가능하다. 이 작업은 며칠 내 완료 가능하다. 핵심은 VGW→TGW 전환이 ECMP를 사용 가능하게 한다는 점이다. Client VPN(B)은 개별 사용자 단말용이며 사이트 간 고대역폭 연결에 부적합하다. Hosted Connection(C)도 수 주가 걸리고 DX 설치 자체가 6개월이라고 했으니 긴급 신청도 시간이 부족하다. CloudFront(D)는 HTTP 캐싱이지 재고 시스템의 실시간 데이터 동기화 대역폭 문제를 해결하지 않는다.
+해설: VGW는 ECMP 미지원으로 AWS→온프레미스 최대 1.25Gbps. TGW로 교체하고 ECMP 활성화 + VPN 연결 4개(각 2터널, Active-Active) = 총 8터널 병렬 = 이론상 10Gbps까지 확장 가능하다. 이 작업은 며칠 내 완료 가능하다. 핵심은 VGW→TGW 전환이 ECMP를 사용 가능하게 한다는 점이다. Client VPN(D)은 개별 사용자 단말용이며 사이트 간 고대역폭 연결에 부적합하다. Hosted Connection(C)도 수 주가 걸리고 DX 설치 자체가 6개월이라고 했으니 긴급 신청도 시간이 부족하다. CloudFront(A)는 HTTP 캐싱이지 재고 시스템의 실시간 데이터 동기화 대역폭 문제를 해결하지 않는다.
 
 ---
 
 **문제 5.** 보안팀이 모든 VPC의 인터넷 아웃바운드 트래픽을 중앙 Palo Alto Networks 방화벽으로 검사하고 싶다. 방화벽 어플라이언스가 상태 저장 검사를 하고 원본 소스 IP를 보존해야 한다. 방화벽은 별도 Security 계정에서 운영되고 워크로드 VPC는 수십 개다. 가장 적합한 아키텍처는?
 
-A) 각 VPC에 Palo Alto Networks 어플라이언스 배포  
-B) Security 계정에 GLB + Palo Alto, 워크로드 VPC에 GLB Endpoint + TGW로 트래픽 집중  
+A) Security 계정에 GLB + Palo Alto, 워크로드 VPC에 GLB Endpoint + TGW로 트래픽 집중  
+B) 각 VPC에 Palo Alto Networks 어플라이언스 배포  
 C) WAF를 모든 ALB에 적용  
 D) Network Firewall을 Egress VPC 중앙에 배포  
 
-**정답: B**
+**정답: A**
 
-해설: GLB(Gateway Load Balancer)와 GLB Endpoint는 GENEVE 프로토콜(RFC 8926)로 원본 5-tuple(소스 IP, 목적지 IP, 프로토콜, 소스 포트, 목적지 포트)을 보존한 채 어플라이언스로 전달한다. Palo Alto가 상태 저장 검사 후 반환하면 원래 목적지로 전달된다. Security 계정의 GLB를 워크로드 VPC에서 GLB Endpoint로 참조하는 중앙화 모델이 이 요구사항을 정확히 충족한다. TGW는 모든 VPC 아웃바운드를 Egress VPC로 집중시키는 용도로 함께 사용된다. 각 VPC 배포(A)는 어플라이언스 수 × 라이선스 비용이 수십 배가 된다. WAF(C)는 L7 HTTP/HTTPS만, 모든 트래픽 검사 불가. Network Firewall(D)은 AWS 관리형이므로 "중앙 Palo Alto 어플라이언스" 요구사항을 충족하지 않는다.
+해설: GLB(Gateway Load Balancer)와 GLB Endpoint는 GENEVE 프로토콜(RFC 8926)로 원본 5-tuple(소스 IP, 목적지 IP, 프로토콜, 소스 포트, 목적지 포트)을 보존한 채 어플라이언스로 전달한다. Palo Alto가 상태 저장 검사 후 반환하면 원래 목적지로 전달된다. Security 계정의 GLB를 워크로드 VPC에서 GLB Endpoint로 참조하는 중앙화 모델이 이 요구사항을 정확히 충족한다. TGW는 모든 VPC 아웃바운드를 Egress VPC로 집중시키는 용도로 함께 사용된다. 각 VPC 배포(B)는 어플라이언스 수 × 라이선스 비용이 수십 배가 된다. WAF(C)는 L7 HTTP/HTTPS만, 모든 트래픽 검사 불가. Network Firewall(D)은 AWS 관리형이므로 "중앙 Palo Alto 어플라이언스" 요구사항을 충족하지 않는다.
 
 ---
 
 **문제 6.** Fintech 스타트업이 온프레미스 뱅킹 코어 시스템과 AWS를 DX와 VPN으로 이중 연결했다. AWS에서 온프레미스로 향하는 트래픽(인바운드)을 DX가 우선되도록 BGP를 설정해야 한다. 올바른 방법은?
 
 A) AWS 콘솔에서 DX 연결의 "Priority" 값을 높게 설정  
-B) 온프레미스 라우터에서 DX로 들어오는 경로에 높은 Local Preference 적용  
-C) 온프레미스 라우터에서 VPN 측 BGP 광고에 AS Path Prepending 적용  
-D) AWS Lambda로 BGP 경로를 주기적으로 모니터링하고 우선순위 조정  
+B) 온프레미스 라우터에서 VPN 측 BGP 광고에 AS Path Prepending 적용  
+C) AWS Lambda로 BGP 경로를 주기적으로 모니터링하고 우선순위 조정  
+D) 온프레미스 라우터에서 DX로 들어오는 경로에 높은 Local Preference 적용  
 
-**정답: C**
+**정답: B**
 
-해설: AWS → 온프레미스 방향의 경로 선택은 **AWS BGP**가 결정한다. AWS는 AS Path가 짧은 경로를 선호한다(BGP 경로 선택 알고리즘 순서에서 AS Path Length가 높은 우선순위를 갖는다). 온프레미스가 VPN 측 BGP neighbor에서 자신의 ASN을 반복해서 AS Path에 추가(Prepending)하면 VPN 경로가 더 길어 보여 AWS는 AS Path가 짧은 DX 경로를 선택한다. DX가 다운되면 DX BGP 경로가 사라지고 AWS는 유일한 경로인 VPN을 선택한다. A는 AWS 콘솔에 존재하지 않는 기능. B의 Local Preference는 온프레미스 → AWS 방향(아웃바운드) 제어에 사용되며 AWS BGP에 전달되지 않는다. D는 Lambda로 BGP를 직접 제어할 수 없으며 비현실적이다.
+해설: AWS → 온프레미스 방향의 경로 선택은 **AWS BGP**가 결정한다. AWS는 AS Path가 짧은 경로를 선호한다(BGP 경로 선택 알고리즘 순서에서 AS Path Length가 높은 우선순위를 갖는다). 온프레미스가 VPN 측 BGP neighbor에서 자신의 ASN을 반복해서 AS Path에 추가(Prepending)하면 VPN 경로가 더 길어 보여 AWS는 AS Path가 짧은 DX 경로를 선택한다. DX가 다운되면 DX BGP 경로가 사라지고 AWS는 유일한 경로인 VPN을 선택한다. A는 AWS 콘솔에 존재하지 않는 기능. D의 Local Preference는 온프레미스 → AWS 방향(아웃바운드) 제어에 사용되며 AWS BGP에 전달되지 않는다. C는 Lambda로 BGP를 직접 제어할 수 없으며 비현실적이다.
 
 ---
 
@@ -342,14 +342,14 @@ D) 각 고객사 VPC와 VPC Peering + Security Group으로 결제 API 포트만 
 
 **문제 10.** 다국적 제약회사가 임상 데이터를 AWS에서 분석한다. 연구팀 직원 200명이 각자의 노트북에서 AWS 분석 환경(VPC 내 JupyterHub, RStudio)에 접근한다. 회사가 이미 Azure AD를 IdP로 사용하며 SAML 2.0을 지원한다. 직원의 네트워크 위치(사무실, 재택, 출장)와 무관하게 동작해야 한다. 데이터는 VPC 내부에 있어야 하고 인터넷에 노출되면 안 된다. 최적 구성은?
 
-A) Site-to-Site VPN + 직원 집마다 CGW 라우터 배포  
-B) AWS Client VPN + SAML 2.0 (Azure AD) 인증 + 멀티 AZ 서브넷 Association  
-C) EC2 Bastion Host + SSH 포트포워딩 + Azure AD 연동  
-D) AWS Workspaces + Azure AD SAML 연동  
+A) AWS Workspaces + Azure AD SAML 연동  
+B) EC2 Bastion Host + SSH 포트포워딩 + Azure AD 연동  
+C) AWS Client VPN + SAML 2.0 (Azure AD) 인증 + 멀티 AZ 서브넷 Association  
+D) Site-to-Site VPN + 직원 집마다 CGW 라우터 배포  
 
-**정답: B**
+**정답: C**
 
-해설: 개별 직원 노트북에서 VPC 사설 환경에 접근하는 것은 Client VPN의 정확한 사용 사례다. SAML 2.0으로 Azure AD와 연동하면 직원이 기존 회사 자격증명으로 VPN 인증이 가능하다(SSO). 네트워크 위치 독립적으로 동작하고 모든 데이터가 VPC 내에 유지된다. 멀티 AZ Association으로 고가용성도 보장한다. Client VPN은 OpenVPN 프로토콜 기반이며 자체 CA 또는 ACM 인증서로 클라이언트 mTLS를 추가할 수도 있다. Site-to-Site VPN(A)은 고정 사이트 간 연결이며 각 직원 집에 라우터를 배포하는 것은 운영 부담이 매우 크다. Bastion Host(C)는 SSH 전용으로 HTTP 기반 JupyterHub/RStudio 접근에 부적합하다. Workspaces(D)는 가상 데스크톱 서비스로 기존 노트북을 대체하는 개념이며 비용도 높다.
+해설: 개별 직원 노트북에서 VPC 사설 환경에 접근하는 것은 Client VPN의 정확한 사용 사례다. SAML 2.0으로 Azure AD와 연동하면 직원이 기존 회사 자격증명으로 VPN 인증이 가능하다(SSO). 네트워크 위치 독립적으로 동작하고 모든 데이터가 VPC 내에 유지된다. 멀티 AZ Association으로 고가용성도 보장한다. Client VPN은 OpenVPN 프로토콜 기반이며 자체 CA 또는 ACM 인증서로 클라이언트 mTLS를 추가할 수도 있다. Site-to-Site VPN(D)은 고정 사이트 간 연결이며 각 직원 집에 라우터를 배포하는 것은 운영 부담이 매우 크다. Bastion Host(B)는 SSH 전용으로 HTTP 기반 JupyterHub/RStudio 접근에 부적합하다. Workspaces(A)는 가상 데스크톱 서비스로 기존 노트북을 대체하는 개념이며 비용도 높다.
 
 ---
 

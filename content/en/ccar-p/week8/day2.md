@@ -51,12 +51,12 @@
 
 **Question 1.** Which statement best describes the methodology of risk tiers and approval procedures covered in these notes?
 
-A) It is a procedure Anthropic officially prescribes, so you can follow it as is  
-B) It is borrowed from general governance practice and is not an official Anthropic procedure  
+A) It is borrowed from general governance practice and is not an official Anthropic procedure  
+B) It is a fixed standard that applies identically to every organization  
 C) It is a regulatory requirement that must be followed by law  
-D) It is a fixed standard that applies identically to every organization  
+D) It is a procedure Anthropic officially prescribes, so you can follow it as is  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The practice of grading risk levels and getting sign-off through a checklist is borrowed from general software and AI governance practice, and is not a methodology Anthropic officially prescribes. Only the concrete control mechanisms (guardrails, sandboxes, and so on) are backed by official documentation.
 
 ---
@@ -76,11 +76,11 @@ Explanation: These notes could not directly verify the specific clauses of the u
 **Question 3.** What is the best reason to document residual risk?
 
 A) To increase the length of the document  
-B) So that risk remaining after controls can be traced as "a risk we knew about and accepted"  
+B) So that the approval procedure can be skipped  
 C) Because the risk can be eliminated entirely  
-D) So that the approval procedure can be skipped  
+D) So that risk remaining after controls can be traced as "a risk we knew about and accepted"  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Risk does not disappear completely even when every control is applied. If you document residual risk, then when an incident occurs it can be traced as a decision made knowingly, not a risk nobody knew about.
 
 ---
@@ -88,9 +88,9 @@ Explanation: Risk does not disappear completely even when every control is appli
 **Question 4.** Which is the best example of a "high" risk tier?
 
 A) Summarizing an internal wiki document  
-B) A read-only data lookup  
-C) Automatically generating advice-like output on medical or legal matters  
+B) Automatically generating advice-like output on medical or legal matters  
+C) A read-only data lookup  
 D) Code formatting  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: Uses such as medical, legal, and financial matters, where advice-like output can directly affect real decisions, are classified in the high risk tier and need explicit approval such as cross-review by security and legal.
