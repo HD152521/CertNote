@@ -140,6 +140,8 @@ To become root with `su`, you must know **root's password**. On Ubuntu the root 
 
 `sudo` (superuser do) has a different philosophy from `su`. `su` is "becoming" that person with **the target's password**, while `sudo` is borrowing only the privileges delegated in advance, with **your own password**, to run a single command.
 
+![su asks for the target user's password, while sudo asks for your own and runs only the commands delegated in sudoers](/diagrams/en/linux-master-1-w4-su-vs-sudo.svg)
+
 ```bash
 sudo systemctl restart nginx       # authenticate with your own password and run a root-privilege command
 sudo -u alice whoami               # run with alice's privileges (→ prints alice)

@@ -241,6 +241,8 @@ The sentence "an SCP blocks everything in the OU" is not accurate. There are cle
 | **Requests made on your behalf by an AWS service principal** | The requester is a service, not an IAM Principal | A service-level Deny so that the service cannot be used |
 | **Access by an Org-external Principal through a resource policy** | SCPs only constrain Principals **inside** the Org | **RCP** or resource policy conditions |
 
+![SCPs do not reach the management account, service-linked roles, requests a service principal makes for you, or outside principals using a resource policy, so each needs its own cover.](/diagrams/en/sap-c02-w2-d2-scp-blind-spots.svg)
+
 The fourth exception is the one people get wrong most often. The statement "we attached an SCP to our OU that forbids external S3 sharing, so we are safe" is wrong. An SCP only decides **what the IAM Principals of my accounts can do**. The path where a Principal from an external account comes in through `Principal: "*"` in our bucket policy is outside the SCP. What plugs this hole is the 2024 **RCP**. When "block external sharing" appears on the exam, you should first think of RCP, bucket policies, and S3 Block Public Access — not SCP.
 
 ## A Hidden Constraint of SCP Syntax: Allow Statements Cannot Use Conditions

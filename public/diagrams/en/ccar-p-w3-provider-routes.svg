@@ -29,5 +29,5 @@
 <rect x="212" y="110" width="230" height="70" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
 <text class="h" x="327" y="132" text-anchor="middle" fill="#f0a35e">Via cloud provider</text>
 <text class="m" x="327" y="152" text-anchor="middle">Uses existing account and billing</text>
-<line x1="442" y1="145" x2="470" y2="145" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pr-b)"/>
+<path d="M442,145 H520 V92" fill="none" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pr-b)"/>
 </svg>

@@ -256,7 +256,7 @@ ECS Service Connect는 App Mesh처럼 라우트 가중치를 직접 선언하지
 
 | 차원 | AWS | GCP | Azure |
 |------|-----|-----|-------|
-| 매니지드 메시 | App Mesh (2026-09-30 지원 종료), Service Connect | Anthos Service Mesh (Istio 기반) | Service Mesh (Open Service Mesh, OSM) |
+| 매니지드 메시 | App Mesh (2026-09-30 지원 종료됨), Service Connect | Anthos Service Mesh (Istio 기반) | Service Mesh (Open Service Mesh, OSM) |
 | 디스커버리 | Cloud Map | Service Directory | Azure Service Fabric |
 | Envoy 통합 | 가능 (App Mesh, Service Connect) | 표준 | 표준 |
 | Istio 매니지드 | EKS Add-on | Anthos Service Mesh | AKS Open Service Mesh (Deprecated 2024) |

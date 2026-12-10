@@ -6,7 +6,7 @@
 <rect x="10" y="45" width="130" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="75" y="68">① Tokenize</text><text x="75" y="85" fill="#909dab" font-size="10" font-weight="500">Text → token pieces</text>
 <rect x="170" y="45" width="130" height="55" rx="8" fill="#2d333b" stroke="#539bf5" stroke-width="2"/><text x="235" y="68">② Embed</text><text x="235" y="85" fill="#909dab" font-size="10" font-weight="500">Token → meaning vector</text>
 <rect x="330" y="45" width="190" height="55" rx="8" fill="#2d333b" stroke="#b083f0" stroke-width="2"/><text x="425" y="68">③ Transformer</text><text x="425" y="85" fill="#909dab" font-size="10" font-weight="500">Computes relations in context window</text>
-<rect x="550" y="45" width="190" height="55" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="645" y="68">④ Inference (sampling)</text><text x="645" y="85" fill="#909dab" font-size="10" font-weight="500">Repeats next-token prediction, temperature</text>
+<rect x="550" y="45" width="190" height="55" rx="8" fill="#2d333b" stroke="#e0823d" stroke-width="2"/><text x="645" y="68">④ Inference (sampling)</text><text x="645" y="85" fill="#909dab" font-size="10" font-weight="500">Next-token loop, temperature</text>
 <path d="M140 72H166" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lpb)"/>
 <path d="M300 72H326" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lpb)"/>
 <path d="M520 72H546" stroke="#539bf5" stroke-width="2" fill="none" marker-end="url(#lpb)"/>

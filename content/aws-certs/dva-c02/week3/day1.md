@@ -61,11 +61,11 @@ def lambda_handler(event, context):
 | 런타임 | 일반 콜드 스타트 | 패키지 최적화 후 |
 |--------|----------------|----------------|
 | Python 3.12 | 200–500ms | 100–200ms |
-| Node.js 20.x | 100–300ms | 50–150ms |
+| Node.js 22.x | 100–300ms | 50–150ms |
 | Java 21 (JVM) | 1000–3000ms | 500–1000ms |
 | Java 21 (SnapStart) | 100–300ms | 100–300ms |
-| Go 1.x | 50–150ms | 30–100ms |
-| .NET 8 | 300–800ms | 200–500ms |
+| Go (provided.al2023) | 50–150ms | 30–100ms |
+| .NET 10 | 300–800ms | 200–500ms |
 
 SnapStart는 **체크포인팅(checkpointing)** 아이디어를 구현한 것이다(Java 11+, Python 3.12+, .NET 8+ 지원, 아래 설명은 Java 기준). CRIU(Checkpoint/Restore In Userspace)라는 Linux 기술을 참고했는데, 프로세스의 메모리 상태를 스냅샷 찍어두고 나중에 복원하는 방식이다. Lambda SnapStart는 버전 발행 시점에 JVM이 완전히 초기화된 상태를 S3에 스냅샷으로 저장한다. 이후 호출 시 MicroVM이 그 스냅샷을 그대로 복원하므로 JVM 부팅과 코드 INIT을 건너뛴다. 단, 스냅샷 복원 시 현재 시간, 랜덤 시드, 환경별 자격증명 같은 것들은 재초기화가 필요하다. `CRaC`(Coordinated Restore at Checkpoint) API로 이 시점에 훅을 걸 수 있다.
 

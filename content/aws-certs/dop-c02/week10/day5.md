@@ -14,7 +14,7 @@
 
 **Day 3 — Workload Observability.** 세 기둥(로그·메트릭·추적)은 워크로드별 무게중심이 다르다. Container Insights는 DaemonSet 수집기로 클러스터/노드/파드 자원을 본다(ECS는 클러스터 설정, EKS는 에이전트 배포). Lambda Insights는 Extension 사이드카로 함수 동결 중에도 콜드 스타트 init을 측정한다. EMF의 다중 차원 조합은 OLAP 사전 집계처럼 집계 관점을 미리 만들고, 카디널리티는 비용의 핵심 변수라 ID·URL은 정규화하거나 로그로 보낸다.
 
-**Day 4 — User Experience.** 능동(Synthetics)과 수동(RUM)은 보완 관계다. Synthetics Canary 5종(Heartbeat/API/Broken Link/Visual/GUI Workflow)은 외부에서 선제 측정하고, RUM은 Cognito 익명 자격으로 실사용자 Web Vitals를 수집한다. Evidently는 A/B 실험(베이지안)이지만 deprecation으로 AppConfig Feature Flag로 통합되는 방향이다.
+**Day 4 — User Experience.** 능동(Synthetics)과 수동(RUM)은 보완 관계다. Synthetics Canary 5종(Heartbeat/API/Broken Link/Visual/GUI Workflow)은 외부에서 선제 측정하고, RUM은 Cognito 익명 자격으로 실사용자 Web Vitals를 수집한다. Evidently는 A/B 실험(베이지안)이지만 2025-10-16 지원이 종료되어 AppConfig Feature Flag로 대체됐다.
 
 > Week 10의 모든 도구를 관통하는 한 가지 프레임이 있다 — **MELT(Metrics, Events, Logs, Traces)** 또는 옵저버빌리티의 신호 분류다. 각 신호는 "카디널리티 대 집계"의 스펙트럼 위 다른 지점에 있다. 메트릭은 저카디널리티·고집계(싸고 빠른 알람), 로그/이벤트는 고카디널리티·저집계(비싸지만 상세), 추적은 인과 연결에 특화. 좋은 관찰성 설계는 "무엇을 메트릭으로, 무엇을 로그로, 무엇을 추적으로 둘지"를 카디널리티와 비용으로 판단하는 일이다. Week 10 내내 반복된 "ID는 로그 필드로, 저카디널리티만 차원으로"가 바로 이 원칙의 적용이다.
 

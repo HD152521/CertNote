@@ -22,6 +22,8 @@
 
 **Check order (memorize absolutely)**: ① Check `/etc/hosts.allow` first → if it matches, **allow and stop**. ② If not found, check `/etc/hosts.deny` → if it matches, **deny**. ③ If it is in neither, **allow by default**. In other words, **allow takes priority over deny**, and if neither applies, the connection passes.
 
+![hosts.allow is checked first and a match allows; otherwise a hosts.deny match denies, and if neither matches access is allowed](/diagrams/en/linux-master-1-w11-tcpwrap-order.svg)
+
 - The file syntax takes the form `service : host`.
 
 ```bash

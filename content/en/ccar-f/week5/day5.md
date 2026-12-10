@@ -53,11 +53,13 @@
 | Eager loading | Fill in all the information that might be needed up front | The information used every time is small and predictable |
 | Progressive disclosure (just-in-time) | Give only the essential summary first, and have the model look up more with tools if needed | The reference material is large or differs each time |
 
+![Up-front loading fills the window in advance; progressive disclosure gives a summary first and looks up more with a tool](/diagrams/en/ccar-f-w5-d5-load-modes.svg)
+
 - When searching for relevant information, **hybrid search**, which mixes keyword search and semantic search, can help reduce omissions more than using either one alone.
 
 ## 🧪 Hands-on
 
-- Open the document for the MCP specification's **initialization exchange** (the concept covered on Day 1, F22) and reconstruct the request and response JSON by copying them out by hand. The goal is to see the actual field names and structure with your own eyes.
+- Open the document for the MCP specification's **version declaration and `server/discover`** (the concepts covered on Day 1, F22) and reconstruct the request and response JSON by copying them out by hand. The goal is to see the actual field names and structure with your own eyes.
 - Optional: connect the official **Inspector** to a public sample server that needs no authentication and check it.
 - What you need: an editor. The optional step requires Node.js and downloading a package.
 - No secrets or payment information are needed. The required steps are all done by just reading and copying by hand.

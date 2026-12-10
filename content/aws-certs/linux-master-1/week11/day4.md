@@ -24,6 +24,8 @@
 
 **검사 순서(절대 암기)**: ① `/etc/hosts.allow`를 먼저 검사 → 일치하면 **허용하고 종료**. ② 없으면 `/etc/hosts.deny`를 검사 → 일치하면 **거부**. ③ 어느 쪽에도 없으면 **기본 허용**. 즉 **allow가 deny보다 우선**하며, 둘 다 해당 없으면 통과한다.
 
+![hosts.allow 를 먼저 보고 일치하면 허용, 없으면 hosts.deny 에서 일치 시 거부, 둘 다 없으면 기본 허용이다](/diagrams/linux-master-1-w11-tcpwrap-order.svg)
+
 - 파일의 문법은 `서비스 : 호스트` 형태다.
 
 ```bash

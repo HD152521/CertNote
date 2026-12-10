@@ -137,6 +137,8 @@ OpsWorks Stacks는 2024년 5월 26일 EOL. AWS 권장 마이그레이션:
 
 ## Proton vs Service Catalog 위치 정리
 
+> **참고: 지원 종료(2026-10-07)** - AWS Proton은 2026-10-07에 지원이 종료되었다(배포된 CloudFormation 스택과 리소스는 유지). AWS는 대안으로 CloudFormation Git sync, AWS CodePipeline·CodeBuild, GitHub Actions, Harmonix on AWS(AWS 파트너 솔루션, Backstage 기반)를 안내한다.
+
 | 항목 | Service Catalog | AWS Proton |
 |------|-----------------|------------|
 | 대상 | IT 사용자 (일반 인프라 요청) | 개발자 (서비스 워크플로 전체) |

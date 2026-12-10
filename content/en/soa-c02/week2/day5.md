@@ -22,7 +22,7 @@ CloudWatch is not one coherently designed system but **federation of tools on di
 4. **Detailed Monitoring = 1-min interval, $2.10/instance/month**. Basic free 5-min. High-Resolution (1s) separate `StorageResolution=1`.
 5. **Metrics retention 15 months**, auto down-sampling (1s→60s→5min→1hr then delete). Long-term: Metric Stream → Firehose → S3.
 6. **Log Group default Retention = Never Expire** — operator #1 checklist. Auto-apply new via EventBridge / Config Rule.
-7. **Subscription Filter real-time log processing** — Lambda / Kinesis DS / Firehose / OpenSearch. Max 2 per Log Group.
+7. **Subscription Filter real-time log processing** — Lambda / Kinesis DS / Firehose / OpenSearch. Max 5 per Log Group (not adjustable).
 8. **Logs Insights**: SQL-like distributed query engine. 5 core commands (fields/filter/stats/sort/limit) + `parse`/`bin()`. Billed by GB scanned.
 9. **Metric Filter forward-only** (new logs only). Past via Logs Insights separate. `DefaultValue: 0` required.
 10. **EMF**: Single JSON log line unifies metrics+logs+trace. Zero API cost. PowerTools library auto-generates.
