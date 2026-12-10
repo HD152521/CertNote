@@ -220,7 +220,7 @@ Explanation: Bedrock evaluations offer a human-worker-based model evaluation in 
 
 ---
 
-**Question 9.** A company already holds 50,000 responses produced by a self-hosted model outside Bedrock. Without humans reading them, it wants to score them with custom criteria and receive an explanation for each score. What is the best approach?
+**Question 9.** A company already holds 1,000 responses (within the custom prompt dataset limit) produced by a self-hosted model outside Bedrock. Without humans reading them, it wants to score them with custom criteria and receive an explanation for each score. What is the best approach?
 
 A) Evaluation works only for Bedrock models, so migrate the model to Bedrock first
 B) Distribute the responses to human workers to enter ratings
@@ -228,7 +228,7 @@ C) Put the inference responses in the dataset, run a judge model evaluation, and
 D) Pass the responses through Guardrails and use the block rate as the score
 
 **Answer: C**
-Explanation: In a judge model evaluation, supplying your own inference response data in the dataset makes Bedrock skip the invoke step and evaluate that data directly, so models outside Bedrock can be evaluated. The evaluator model gives a score and an explanation for each prompt and response pair, and custom metrics are available. No migration is needed. Human evaluation does not fit a 50,000-item volume or the "no humans reading" requirement. Guardrails is runtime filtering, not a tool that produces quality scores.
+Explanation: In a judge model evaluation, supplying your own inference response data in the dataset makes Bedrock skip the invoke step and evaluate that data directly, so models outside Bedrock can be evaluated. The evaluator model gives a score and an explanation for each prompt and response pair, and custom metrics are available. No migration is needed. Human evaluation does not fit the "no humans reading" requirement (a custom prompt dataset holds at most 1,000 prompts per Region). Guardrails is runtime filtering, not a tool that produces quality scores.
 
 ---
 

@@ -91,7 +91,7 @@
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | VPC Lattice | **없음(0 파일)** | 1.1 서비스 메시. 후속 보강 후보 1순위 |
-| Verified Access | **없음(0)** | 2.1/네트워크 보안 |
+| Verified Access | **없음(0)** → §9 신설 | 2.1/네트워크 보안(시험 가이드 Skill 2.1.4 예시, 공식 가이드 확인) |
 | Verified Permissions | **없음(0)** | 2.1 애플리케이션 인가 |
 | Security Lake | **없음(0)** | 거버넌스·중앙 로깅 |
 | Bedrock Evaluations | **없음(0)** | Task 5.2 신규. AgentCore(1)·Guardrails(3)·Knowledge Bases(3)는 있음 |

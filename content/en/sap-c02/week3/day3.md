@@ -256,6 +256,7 @@ Site-to-Site VPN is the most frequently used hybrid connectivity solution in AWS
 - **Access policy (Verified Access policy)**: written in Cedar and evaluated against the trust data from the configured trust providers. You can define it when you create a group or an endpoint, and until a policy is defined all access requests are blocked
 - **Logs**: every access attempt is logged, giving central visibility for audits and incident response
 - **Pricing**: an hourly charge for each application plus the amount of data processed
+- **Exam guide mapping**: the SAP-C03 exam guide lists AWS Verified Access as an example under Task 2.1, Skill 2.1.4 (design data perimeter controls and external access validation solutions)
 
 **Exam scenario**: Contractors and employees reach several internal web applications. VPN-related support cases are frequent, and once connected a user can see the whole internal network. To open applications one by one after checking the device security state and user group on every request, use Verified Access.
 
