@@ -3,20 +3,22 @@
 ## 📌 Key Takeaways
 
 - The concepts of permissions and approval were already covered in Day 8-2 (from the agent and SDK perspective). This day looks only at **how Claude Code implements those concepts through settings files**.
-- Settings form a hierarchy in the order **organization-enforced → project → personal**, and rules in a higher layer cannot be overridden by a lower layer.
+- Settings form a hierarchy in the order **managed (organization) → command line → project local → shared project → user**, and for the same key the higher layer wins (managed settings cannot be overridden by any layer below).
 - Two things are at the heart of settings: **allow/deny rules** (what actions can be taken) and **permission modes** (whether it asks for confirmation each time or proceeds automatically when taking those actions).
 - Dangerous actions (deleting files, outgoing requests, and so on) must be blockable by a deny rule at any layer of the hierarchy.
 - Model settings (which model to use) follow the same hierarchy. An organization can force the use of only certain models.
 
 ## Settings Hierarchy and Precedence
 
-![A hierarchy diagram in which organization-enforced settings are strongest and project and personal settings have progressively lower precedence](/diagrams/en/ccar-f-w9-settings-hierarchy.svg)
+![A hierarchy diagram in which managed (organization) settings are strongest, followed by command line, project local, shared project, and user settings, with list keys such as permissions.allow merged](/diagrams/en/ccar-f-w9-settings-hierarchy.svg)
 
 | Layer | Scope | Characteristics |
 |---|---|---|
-| Organization (administrator) enforced settings | All users in that organization | Cannot be overridden by personal or project settings. Used to enforce compliance and security requirements |
-| Project settings | That repository only | All team members receive the same rules. Can be version-controlled together with the repository |
-| Personal settings | That person's working environment | The narrowest scope. Yields when it conflicts with the two layers above |
+| Organization (administrator) managed settings | All users in that organization | Cannot be overridden by any layer below. Used to enforce compliance and security requirements |
+| Command line `--settings` | That one session | Above the file settings, below managed settings |
+| Project local `.claude/settings.local.json` | Only you, in this project | An uncommitted personal override. Above shared project settings |
+| Shared project `.claude/settings.json` | That repository only | All team members receive the same rules. Can be version-controlled together with the repository |
+| User `~/.claude/settings.json` | All your projects | Applies to every project but has the lowest precedence. Yields when the same key conflicts with a layer above |
 
 ## Allow/Deny Rules and Permission Modes
 
@@ -39,7 +41,7 @@
 
 ## 📖 Glossary
 
-- **Settings hierarchy** : A structure in which organization-enforced, project, and personal settings are layered. A higher layer takes precedence over a lower one.
+- **Settings hierarchy** : A structure in which managed, command-line, project local, shared project, and user settings are layered. For the same key, a higher layer takes precedence over a lower one.
 - **Allow/deny rules** : Rules that explicitly set a particular action to be always allowed or always denied.
 - **Permission mode** : A setting that decides how often approval is requested (every time, automatic, and so on) for actions that no rule matches.
 - **Organization-enforced settings** : Settings an administrator enforces across the whole organization. Personal and project settings cannot override them.
@@ -51,10 +53,10 @@
 A) Personal settings  
 B) Project settings  
 C) Organization (administrator) enforced settings  
-D) The three layers have equal precedence  
+D) All layers have equal precedence  
 
 **Answer: C**  
-Explanation: Organization-enforced settings apply to every user in that organization and cannot be overridden by project or personal settings. Project settings come next, and personal settings have the narrowest scope.
+Explanation: Managed (organization) settings apply to every user in that organization and cannot be overridden by any layer below. Command line, project local, and shared project settings come next, and user settings have the lowest precedence.
 
 ---
 
