@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { useId, useState } from 'react';
 import type { QuizQuestion } from '@/lib/parseQuiz';
 import { answerCount, isMultiAnswer, parseCorrectSet } from '@/lib/quiz/correctness';
 import { TutorPanel } from '@/components/tutor/TutorPanel';
@@ -9,6 +8,7 @@ import { QuestionReport } from '@/components/userInput/QuestionReport';
 import { cn } from '@/lib/cn';
 import { InlineMd } from '@/components/InlineMd';
 import { announceQuizAnswered } from '@/lib/quiz/answeredEvent';
+import { ChoiceList } from '@/components/exam/ChoiceList';
 import { QuizShellLink } from '@/components/shell-lab/QuizShellLink';
 
 interface QuizProps {
@@ -36,6 +36,7 @@ function recordAttempt(questionId: string, selected: string): void {
 
 export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
   const t = LABELS[lang];
+  const promptId = useId();
   const correctSet = parseCorrectSet(question.answer);
   const multi = isMultiAnswer(question.answer);
   const needed = answerCount(question.answer);
@@ -75,44 +76,13 @@ export function Quiz({ question, questionId, slug, lang = 'ko' }: QuizProps) {
         <p className="font-mono text-[11px] uppercase tracking-wider text-fg-faint">{t.question} {question.number}</p>
         {multi && <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">{t.pickN(needed)}</span>}
       </div>
-      <p className="font-medium leading-relaxed mb-4 text-fg"><InlineMd text={question.text} /></p>
-      <ul className="quiz-choices space-y-2">
-        {question.choices.map((c) => {
-          const isPicked = picked.includes(c.label);
-          const isCorrectChoice = correctSet.has(c.label);
-          const revealed = submitted && isCorrectChoice;
-          const isWrong = submitted && isPicked && !isCorrectChoice;
-          return (
-            <li key={c.label}>
-              <button type="button" onClick={() => toggle(c.label)} disabled={submitted} aria-pressed={isPicked}
-                className={cn(
-                  'flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition active:scale-[0.99]',
-                  !submitted && (isPicked ? 'border-accent bg-accent/15' : 'border-border hover:border-border-strong cursor-pointer'),
-                  submitted && !revealed && !isWrong && 'border-border opacity-50',
-                  revealed && 'border-success/60 bg-success/10',
-                  isWrong && 'border-danger/60 bg-danger/10',
-                )}
-              >
-                <span className={cn(
-                  'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]',
-                  multi ? 'rounded' : 'rounded-full',
-                  !submitted && isPicked && 'choice-pop',
-                  revealed && 'bg-success text-white',
-                  isWrong && 'bg-danger text-white',
-                  !submitted && (isPicked ? 'bg-accent text-white' : 'border border-border-strong text-fg-muted'),
-                  submitted && !revealed && !isWrong && 'border border-border text-fg-faint',
-                )}>
-                  {revealed ? <Check className="h-3 w-3" /> : isWrong ? <X className="h-3 w-3" /> : c.label}
-                </span>
-                <span className="text-[15px] flex-1 leading-relaxed text-fg"><InlineMd text={c.text} /></span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <p id={promptId} className="font-medium leading-relaxed mb-4 text-fg"><InlineMd text={question.text} /></p>
+      <ChoiceList choices={question.choices} multi={multi} picked={new Set(picked)}
+        answer={submitted ? [...correctSet].sort().join(',') : undefined}
+        onPick={toggle} labelledBy={promptId} lang={lang} />
       {multi && !submitted && (
         <button type="button" onClick={submitMulti} disabled={picked.length === 0}
-          className="mt-3 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">
+          className="mt-3 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition hover:opacity-90 disabled:opacity-40">
           {t.check}
         </button>
       )}

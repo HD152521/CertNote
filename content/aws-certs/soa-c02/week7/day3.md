@@ -196,7 +196,7 @@ phases:
 
 오늘 본 그림은 두 가지다. 첫째, Image Builder는 단순한 AMI 자동화가 아니라 immutable infrastructure 철학의 AWS 네이티브 구현이다. Recipe·Component·Pipeline의 분리는 재사용성과 변경 빈도 차이를 반영한 의도적 설계다. 둘째, SSM Parameter + Launch Template의 `{{resolve:ssm:...}}` 간접 참조는 "AMI를 만들었다"와 "운영 ASG가 사용한다" 사이의 시간 간격을 자연스럽게 풀어준다.
 
-다음 글에서는 인프라 자체를 코드로 다루는 또 다른 도구, OpsWorks와 그 후속인 Systems Manager Application Manager를 본다. Chef/Puppet 기반 OpsWorks가 왜 deprecate됐는지, 그리고 SSM이 어떻게 그 자리를 다르게 채우는지 — "configuration management"라는 카테고리 자체가 어떻게 진화했는지 살펴본다.
+다음 글에서는 인프라 자체를 코드로 다루는 또 다른 도구, OpsWorks와 Systems Manager를 이용한 구성 관리를 본다. Chef/Puppet 기반 OpsWorks가 왜 deprecate됐는지, 그리고 SSM이 어떻게 그 자리를 다르게 채우는지 — "configuration management"라는 카테고리 자체가 어떻게 진화했는지 살펴본다.
 
 ---
 

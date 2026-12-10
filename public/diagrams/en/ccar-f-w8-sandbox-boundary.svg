@@ -1,22 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" width="680" height="230" role="img" aria-labelledby="t d">
-<title id="t">The safety margin a sandbox widens</title>
-<desc id="d">Even if hidden instructions slip in through untrusted input, running the agent only inside a sandbox narrows what those instructions can actually touch.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 12.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{font:600 13px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="678" height="228" rx="8"/>
-
-<rect x="24" y="30" width="632" height="176" rx="8" fill="#e5534b" fill-opacity=".06" stroke="#e5534b" stroke-opacity=".4" stroke-dasharray="5 4"/>
-<text class="h" x="40" y="52" fill="#e5534b">Untrusted zone: hidden instructions in web pages, files, tool results</text>
-
-<rect x="48" y="68" width="584" height="118" rx="8" fill="#f0a35e" fill-opacity=".07" stroke="#f0a35e" stroke-opacity=".45" stroke-dasharray="5 4"/>
-<text class="h" x="64" y="90" fill="#f0a35e">Sandbox: execution space with file and network access limited in advance</text>
-
-<rect x="72" y="106" width="536" height="64" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="t" x="340" y="128" text-anchor="middle">Agent run: holds only least privilege</text>
-<text class="m" x="340" y="146" text-anchor="middle">Even if it obeys a hidden instruction, the impact stays in the sandbox</text>
-<text class="m" x="340" y="160" text-anchor="middle">The more you rely on auto-approve, the more these two outer layers matter</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" width="760" height="392" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">The safety margin a sandbox widens</title><desc id="d">Even if hidden instructions slip in through untrusted input, running the agent only inside a sandbox narrows what those instructions can actually touch.</desc>
+<rect x="1" y="1" width="758" height="390" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="20" width="720" height="302" rx="10" fill="#e5534b" fill-opacity="0.06" stroke="#e5534b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g transform="translate(52 48) scale(0.85)"><path d="M-15 0q15 -17 30 0q-15 17 -30 0z" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle r="4.5" fill="#e5534b"/></g>
+<text x="78" y="46" fill="#e5534b" font-size="14" font-weight="700" text-anchor="start">Untrusted zone</text>
+<text x="78" y="64" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">Hidden instructions in web pages, files, tool results</text>
+<rect x="50" y="88" width="500" height="210" rx="10" fill="#e0823d" fill-opacity="0.07" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(80 114) scale(0.8)"><path d="M0 -15l14 7v15l-14 7l-14-7v-15z" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-14 -8l14 7l14-7M0 -1v15" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="104" y="112" fill="#e0823d" font-size="14" font-weight="700" text-anchor="start">Sandbox</text>
+<text x="104" y="129" fill="#909dab" font-size="12" font-weight="500" text-anchor="start">Execution space with file and network access limited in advance</text>
+<rect x="76" y="150" width="270" height="72" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(104 186) scale(0.85)"><path d="M0 -15l13 5v9c0 8-6 13-13 16c-7-3-13-8-13-16v-9z" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 0l4 4l7-8" fill="none" stroke="#57ab5a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="236" y="182.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Agent run</text>
+<text x="236" y="198.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Holds only least privilege</text>
+<g transform="translate(650 150) scale(1)"><path d="M3 -15l-12 18h9l-3 13l13-19h-9z" fill="#22272e" stroke="#e5534b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="650" y="188" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="middle">Hidden</text>
+<text x="650" y="204" fill="#e5534b" font-size="12.5" font-weight="700" text-anchor="middle">instruction</text>
+<path d="M622 170L360.98 185.47" stroke="#e5534b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#e5534b" transform="translate(352 186) rotate(176.61)"/>
+<path d="M352 208L520 208" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<g transform="translate(538 208) scale(0.65)"><circle r="13" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5.5 -5.5l11 11M5.5 -5.5l-11 11" fill="none" stroke="#768390" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g transform="translate(98 264) scale(0.6)"><circle r="13" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 0l4.5 5l8-9" fill="none" stroke="#57ab5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="122" y="269" fill="#57ab5a" font-size="13" font-weight="700" text-anchor="start">The impact stays in the sandbox</text>
+<rect x="40" y="338" width="680" height="44" rx="10" fill="#768390" fill-opacity="0.15" stroke="#768390" stroke-width="1.5"/>
+<g transform="translate(68 360) scale(0.6)"><path d="M-7 -4v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-11" y="-4" width="22" height="17" rx="4" fill="#22272e" stroke="#768390" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="5" r="2.2" fill="#768390"/></g>
+<text x="405" y="364.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">The more you rely on auto-approve, the more these two outer layers matter</text>
 </svg>

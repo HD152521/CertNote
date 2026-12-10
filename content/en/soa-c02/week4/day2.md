@@ -2,6 +2,8 @@
 
 CloudTrail's S3 + Athena pattern is powerful but has friction. Building Athena tables, setting up partitions, writing queries, and interpreting results consume time when audits are urgent. CloudTrail Lake removes this friction. It stores event data directly in a dedicated lake and runs SQL instantly from the console. Today, from the SOA operator's perspective, we dive deep into Event Data Store design, SQL query patterns, how ML-based Insights detects anomalies, cross-account usage at organizational scale, and practical implementation.
 
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
+
 ## CloudTrail Lake Design Philosophy: Unified Storage and Analysis
 
 Traditional Trail (S3 storage) separates "storage and analysis." Events accumulate in S3 as JSON.gz, then Athena reads and queries them. This separation provides flexibility but adds operational burden: Athena table and partition management.
@@ -236,6 +238,8 @@ LIMIT 500;
 **ApiCallRateInsight**: Detects when specific API call *rate* spikes abnormally.
 - Example: `RunInstances` normally 5/hour → suddenly 500/hour → crypto mining attack or credential theft
 
+![Insights learns a baseline, compares every minute and emits an event, with two insight types](/diagrams/en/soa-c02-w4-insights-baseline.svg)
+
 **ApiErrorRateInsight**: Detects when specific API error rate spikes abnormally.
 - Example: `GetObject` AccessDenied normally 1/minute → suddenly 1,000/minute → IAM policy error or brute-force access
 
@@ -421,15 +425,15 @@ Explanation: CloudTrail Lake and a Trail (S3) are completely independent service
 
 ---
 
-**Question 2.** CloudTrail Insights failed to detect a "100x spike in RunInstances API call volume." What is the most likely cause?
+**Question 2.** CloudTrail Insights failed to detect a "100x spike in RunInstances API call volume." Both ApiCallRateInsight and ApiErrorRateInsight are enabled. What is the most likely cause?
 
 A) RunInstances is not a target of Insights detection
 B) 7 days had not passed since enabling Insights, so the baseline was not established
 C) Only ApiErrorRateInsight was enabled, and ApiCallRateInsight was not
 D) Insights analyzes only Data Events
 
-**Answer: B or C (both are possible, B is more common)**
-Explanation: B - Insights builds a normal baseline only after 7 days have passed since it was enabled. If you turn it on right away for a new Trail, anomaly detection does not work for the first 7 days. C - An increase in RunInstances volume is detected by ApiCallRateInsight. If only ApiErrorRateInsight is on, a spike in API call volume is not detected. D is wrong — Insights analyzes Management Events (RunInstances is a Management Event).
+**Answer: B**
+Explanation: B - Insights builds a normal baseline only after 7 days have passed since it was enabled. If you turn it on right away for a new Trail, anomaly detection does not work for the first 7 days. C - Both Insight types are enabled per the premise, so this is not the cause (a spike in call volume is detected by ApiCallRateInsight). D is wrong — Insights analyzes Management Events (RunInstances is a Management Event).
 
 ---
 

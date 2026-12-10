@@ -402,10 +402,10 @@ artifacts:
 
 **문제 1.** 한 팀이 새 GitHub 저장소에서, 기본 브랜치로 향하는 PR이 열릴 때 자사 소스 코드·의존성·IaC의 취약점을 AWS 관리형 서비스로 자동 검사하려 한다. 가장 적절한 구성은?
 
-A) CodeGuru Profiler — 런타임 flame graph로 코드 hotspot을 PR에 코멘트
-B) Amazon Inspector Code Security를 GitHub와 통합하고 PR 트리거가 있는 스캔 구성(SAST·SCA·IaC)을 저장소에 적용
+A) CodeGuru Profiler로 런타임 성능 프로파일링을 수행
+B) Amazon Inspector Code Security를 GitHub와 통합하고 PR 트리거 스캔(SAST·SCA·IaC)을 저장소에 적용
 C) Amazon Inspector의 ECR 향상 스캔만 켜고, 빌드된 이미지가 푸시될 때 스캔 결과를 확인
-D) GuardDuty — 커밋 이벤트를 받아 악성 코드 패턴을 위협 탐지로 분석
+D) GuardDuty로 계정 위협 탐지를 활성화
 
 **정답: B**
 해설: Inspector Code Security는 GitHub·GitLab 저장소와 연동해 소스 코드(SAST), 의존성(SCA), IaC를 스캔하며, 기본 브랜치 대상 PR이 처음 열릴 때를 트리거로 지정할 수 있다(같은 PR에 커밋을 더 올려도 자동으로 다시 스캔하지는 않는다). A의 Profiler는 런타임 성능 분석, C의 ECR 스캔은 빌드·푸시 이후의 이미지 취약점 검사라 PR 시점의 소스·IaC를 보지 못하고, D의 GuardDuty는 위협 탐지 서비스다. CodeGuru Security는 지원이 종료됐고 CodeGuru Reviewer는 새 저장소 연결을 받지 않는다.
@@ -481,12 +481,12 @@ D) B와 C 모두 가능
 **문제 7.** SBOM(Software Bill of Materials) 생성·관리에 적합한 도구는?
 
 A) Syft / CycloneDX / SPDX
-B) CloudTrail — API 호출 이력을 모아 빌드에 포함된 구성요소 목록을 재구성
-C) AWS Config — 리소스 구성 스냅샷으로 의존성 인벤토리를 관리
-D) Trusted Advisor — 보안·비용 체크로 의존성 취약점 목록을 보고
+B) CloudTrail
+C) AWS Config
+D) Trusted Advisor
 
 **정답: A**
-해설: SBOM은 표준 형식(CycloneDX, SPDX, SWID). Syft가 OSS 생성 도구. Trivy도 SBOM 생성 지원. CodeArtifact는 패키지 저장소지 SBOM 생성기는 아님. US EO 14028(2021)로 연방 정부 납품 시 SBOM이 사실상 의무화됨.
+해설: SBOM은 표준 형식(CycloneDX, SPDX, SWID). Syft가 OSS 생성 도구. Trivy도 SBOM 생성 지원. CodeArtifact는 패키지 저장소지 SBOM 생성기는 아님. US EO 14028(2021)로 연방 정부 납품 시 SBOM이 사실상 의무화됨. 오답 분석: B) API 호출 이력을 모아 빌드에 포함된 구성요소 목록을 재구성 / C) 리소스 구성 스냅샷으로 의존성 인벤토리를 관리 / D) 보안·비용 체크로 의존성 취약점 목록을 보고
 
 ---
 

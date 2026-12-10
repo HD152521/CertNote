@@ -22,7 +22,7 @@ CloudWatch is not one coherently designed system but **federation of tools on di
 4. **Detailed Monitoring = 1-min interval, $2.10/instance/month**. Basic free 5-min. High-Resolution (1s) separate `StorageResolution=1`.
 5. **Metrics retention 15 months**, auto down-sampling (1s→60s→5min→1hr then delete). Long-term: Metric Stream → Firehose → S3.
 6. **Log Group default Retention = Never Expire** — operator #1 checklist. Auto-apply new via EventBridge / Config Rule.
-7. **Subscription Filter real-time log processing** — Lambda / Kinesis DS / Firehose / OpenSearch. Max 2 per Log Group.
+7. **Subscription Filter real-time log processing** — Lambda / Kinesis DS / Firehose / OpenSearch. Max 5 per Log Group (not adjustable).
 8. **Logs Insights**: SQL-like distributed query engine. 5 core commands (fields/filter/stats/sort/limit) + `parse`/`bin()`. Billed by GB scanned.
 9. **Metric Filter forward-only** (new logs only). Past via Logs Insights separate. `DefaultValue: 0` required.
 10. **EMF**: Single JSON log line unifies metrics+logs+trace. Zero API cost. PowerTools library auto-generates.
@@ -289,14 +289,14 @@ Explanation: No code change → Metric Filter answer. Existing log pattern (`?ER
 
 **Problem 10.** Response time SLO defined p99 < 1sec. Best alarm statistic?
 
-A) Average — whole-request mean, consistent trend, SLO evaluation stable
-B) Sum — total response time period, shows load + SLO violation
-C) p99 (Extended Statistic)
-D) Maximum — slowest single request, conservative worst-case user experience
+A) Average (mean of all requests)
+B) Sum (total response time)
+C) p99 (extended statistic)
+D) Maximum (slowest request)
 
 **Answer: C**
 
-Explanation: SLO p99 basis → alarm must eval p99 for consistency. CloudWatch ExtendedStatistic supports `p50`, `p90`, `p95`, `p99`, `p99.9`. Average hides long tail (Tene), Maximum swayed by single outlier. SLO and alarm same statistic = no "quiet alarm but SLO violated" paradox.
+Explanation: SLO p99 basis → alarm must eval p99 for consistency. CloudWatch ExtendedStatistic supports `p50`, `p90`, `p95`, `p99`, `p99.9`. Average hides long tail (Tene), Maximum swayed by single outlier. SLO and alarm same statistic = no "quiet alarm but SLO violated" paradox. Why the others are wrong: A) whole-request mean, consistent trend, SLO evaluation stable / B) total response time period, shows load + SLO violation / D) slowest single request, conservative worst-case user experience
 
 ---
 

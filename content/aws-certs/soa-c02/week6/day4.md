@@ -361,6 +361,8 @@ def validate_handler(event, context):
 
 AWS Service Catalog AppRegistry는 이 문제를 해결한다. "Application"이라는 개념을 도입해 관련 AWS 리소스를 하나의 논리적 단위로 묶는다.
 
+> **참고: 신규 고객 불가(2026-07-30)** - AWS Systems Manager Application Manager는 유지보수 모드로 전환되어, 2026-07-30부터 이전에 사용한 적 없는 계정은 접근할 수 없다(기존 고객은 계속 사용, 신규 기능·리전 확장 없음). AWS는 대안으로 AWS Console for SAP Applications, 태깅, AWS Resource Groups, AWS Resource Explorer, 관측 용도에는 Amazon CloudWatch Application Signals를 안내한다.
+
 **AppRegistry 핵심 개념:**
 
 | 개념 | 설명 |

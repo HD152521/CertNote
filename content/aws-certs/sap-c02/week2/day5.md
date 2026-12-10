@@ -1,8 +1,8 @@
 # Day 5 - 2주차 통합: Organizations·SCP·CT·IDC가 한 시나리오에서 만날 때
 
-SAP-C02 기준 도메인 1(복잡한 조직 설계, 26%)의 핵심 4종은 **Organizations · SCP · Control Tower · IAM Identity Center**다. 한 주 동안 이 4종을 분리해서 봤다면, 오늘은 **한 시나리오에서 동시에 작동하는** Pro 문제를 본격적으로 풀어본다.
+SAP-C03 도메인 2(보안·규정 준수·거버넌스, 25%)의 핵심 4종은 **Organizations · SCP · Control Tower · IAM Identity Center**다. 한 주 동안 이 4종을 분리해서 봤다면, 오늘은 **한 시나리오에서 동시에 작동하는** Pro 문제를 본격적으로 풀어본다.
 
-도메인 1이 어려운 이유는 단일 서비스 지식이 아니라 **층(layer)이 겹친 채로 출제**되기 때문이다. "리전 제한이 안 먹힌다"는 문제 하나에도 SCP의 NotAction 예외, OU 상속, IDC Permission Set의 인라인 정책, RCP의 외부 Principal 차단이 동시에 얽혀 있을 수 있다. 그래서 오늘은 각 서비스를 다시 설명하기보다, 한 서비스의 결정이 다른 서비스에 어떤 파급(blast radius)을 일으키는지를 본다.
+도메인 2가 어려운 이유는 단일 서비스 지식이 아니라 **층(layer)이 겹친 채로 출제**되기 때문이다. "리전 제한이 안 먹힌다"는 문제 하나에도 SCP의 NotAction 예외, OU 상속, IDC Permission Set의 인라인 정책, RCP의 외부 Principal 차단이 동시에 얽혀 있을 수 있다. 그래서 오늘은 각 서비스를 다시 설명하기보다, 한 서비스의 결정이 다른 서비스에 어떤 파급(blast radius)을 일으키는지를 본다.
 
 오늘 글의 구조는 1주차 day5와 동일하다.
 
@@ -12,11 +12,11 @@ SAP-C02 기준 도메인 1(복잡한 조직 설계, 26%)의 핵심 4종은 **Org
 4. **다른 클라우드 비교**: Azure Management Group, GCP Organization과의 대조.
 5. **시나리오 12문항**: Pro 난이도, 풀이 시간 30분.
 
-도메인 1은 SAA에서 거의 다루지 않은 영역이라 학습 ROI가 가장 높다. 4주차까지 이 영역에 집중하고 5주차부터 신규 솔루션·마이그레이션으로 넘어가는 것이 16주 커리큘럼의 의도다.
+도메인 2는 SAA에서 거의 다루지 않은 영역이라 학습 ROI가 가장 높다. 4주차까지 이 영역에 집중하고 5주차부터 신규 솔루션·마이그레이션으로 넘어가는 것이 16주 커리큘럼의 의도다.
 
 ## 멀티 계정 거버넌스의 역사와 이론
 
-AWS Organizations가 GA된 것은 **2017년 2월**이다. 그 전에는 **Consolidated Billing(2010)**만 있어서 청구만 묶고 권한 거버넌스는 각 계정이 알아서 했다. SCP는 Organizations와 함께 등장했고, 멀티 계정을 "비용 묶음"에서 "거버넌스 단위"로 격상시켰다. 2019년 **Control Tower**(Landing Zone 자동화), 2018년 **AWS SSO**(현 IAM Identity Center)가 차례로 나오며 오늘날의 스택이 완성됐다. 즉 도메인 1의 4종은 7~8년에 걸쳐 점진적으로 쌓인 계층이고, Pro 시험은 이 계층이 "함께 동작하는" 그림을 본다.
+AWS Organizations가 GA된 것은 **2017년 2월**이다. 그 전에는 **Consolidated Billing(2010)**만 있어서 청구만 묶고 권한 거버넌스는 각 계정이 알아서 했다. SCP는 Organizations와 함께 등장했고, 멀티 계정을 "비용 묶음"에서 "거버넌스 단위"로 격상시켰다. 2019년 **Control Tower**(Landing Zone 자동화), 2018년 **AWS SSO**(현 IAM Identity Center)가 차례로 나오며 오늘날의 스택이 완성됐다. 즉 도메인 2의 4종은 7~8년에 걸쳐 점진적으로 쌓인 계층이고, Pro 시험은 이 계층이 "함께 동작하는" 그림을 본다.
 
 회사를 하나의 거대한 AWS 계정에서 운영하면 왜 안 되는가. 핵심은 **blast radius(폭발 반경)** 와 **격리 경계(isolation boundary)** 다.
 
@@ -89,7 +89,7 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 
 ## 멀티 계정 4-layer 사고법
 
-도메인 1 시나리오를 풀 때 4개 layer 순서대로 점검하면 빠진 요소가 보인다.
+도메인 2 시나리오를 풀 때 4개 layer 순서대로 점검하면 빠진 요소가 보인다.
 
 ```
 ┌──────────────────────────────────────────────────┐
@@ -122,6 +122,8 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 
 > 🔍 **더 깊이**: 4-layer는 단순한 암기 틀이 아니라 **권한 평가의 실제 순서**와 일치한다. 요청이 들어오면 AWS는 (1) 모든 상위 OU의 SCP를 위에서 아래로 교집합, (2) RCP(리소스 측), (3) Permission Boundary, (4) Identity Policy + Resource Policy + Session Policy를 종합한다. 이 중 하나라도 명시적 Deny면 즉시 거부, 어디에도 Allow가 없어도 거부(default-deny). Layer 1~2가 "OU 차원 ceiling"을 결정하고, Layer 4의 IDC Permission Set이 "그 ceiling 안에서 직원에게 실제로 무엇을 주나"를 결정한다. 그래서 "SCP는 막지 않는데 직원이 접근 못 한다"면 Permission Set(IDC) 쪽을, "Permission Set은 줬는데도 안 된다"면 상위 SCP를 의심하는 게 디버깅 순서다.
 
+![접근이 막히면 반대편을 의심한다: Permission Set 을 줬는데도 안 되면 상위 SCP 를, SCP 가 막지 않는데 안 되면 Permission Set 을 본다.](/diagrams/sap-c02-w2-d5-debug-direction.svg)
+
 ## 비교표: 자주 헷갈리는 짝들
 
 | A | B | 차이 |
@@ -141,9 +143,9 @@ Pro 시험은 AWS만 묻지만, 개념을 비교하면 본질이 또렷해진다
 
 마지막 행과 관련해 — Organizations의 SCP/정책 메타데이터는 **글로벌 컨트롤 플레인**에서 관리되고 멤버 계정에 전파(propagate)된다. 이는 **CAP 정리**에서 가용성(A)을 택한 **eventually consistent** 시스템이다. SCP를 변경하면 즉시가 아니라 수 초~수 분 안에 모든 계정에 적용된다. PACELC로 표현하면 "분할(P)이 없을 때도 지연(L)보다 가용성(A)을 우선"하는 PA/EL 시스템에 가깝다. 그래서 시험에서 "SCP 변경 직후 일부 계정에 즉시 반영 안 됨"이라는 묘사가 나오면 버그가 아니라 전파 지연으로 이해해야 한다.
 
-## 안티패턴: 도메인 1에서 오답을 부르는 설계
+## 안티패턴: 도메인 2에서 오답을 부르는 설계
 
-> ⚠️ **함정**: 도메인 1 보기에는 "그럴듯하지만 안티패턴"인 선택지가 항상 섞여 있다. 대표적 안티패턴 5종을 외워두면 소거법이 빨라진다.
+> ⚠️ **함정**: 도메인 2 보기에는 "그럴듯하지만 안티패턴"인 선택지가 항상 섞여 있다. 대표적 안티패턴 5종을 외워두면 소거법이 빨라진다.
 >
 > 1. **OU를 조직도(부서) 그대로 매핑** — OU는 "공통 SCP 단위"지 사람 조직이 아니다. 재무팀·인사팀으로 OU를 나누면 SCP가 의미 없이 쪼개진다.
 > 2. **Management 계정에 워크로드/IAM User 운영** — 침해 시 SCP 보호가 전혀 없는 계정이 뚫린다.
@@ -175,17 +177,17 @@ D) Config Rule(`region-restriction`)을 OU 전체에 배포해 비인가 리전 
 
 **문제 2.** 새 OU 생성 후 FullAWSAccess SCP 제거, Allow-list로 EC2만 허용. 그 계정에서 S3 호출은?
 
-A) 허용 — S3는 글로벌 서비스라 리전·OU 단위 SCP의 적용 범위 밖이라서
+A) 허용 (S3는 글로벌 서비스라 SCP 범위 밖)
 
 B) 거부 (SCP에 S3 Allow 없음, 묵시적 Deny)
 
-C) 허용 — 버킷의 Resource Policy가 `Allow`를 주면 SCP의 묵시적 Deny를 덮어써서
+C) 허용 (버킷 Resource Policy가 Allow 부여)
 
-D) 허용 — 계정의 IAM Policy가 S3 Allow를 주면 SCP보다 우선 평가되어서
+D) 허용 (계정 IAM Policy가 S3 Allow 부여)
 
 **정답: B**
 
-해설: SCP에 액션이 없으면 IAM 정책이 뭘 줘도 결과는 Deny. SCP는 ceiling. 새 OU의 묵시적 Deny가 함정 1순위. 이론적으로 SCP는 권한 lattice의 상한(supremum)을 정하고 실제 권한은 그 상한과 IAM 정책의 교집합이라, 상한에 S3가 없으면 교집합도 공집합이다.
+해설: SCP에 액션이 없으면 IAM 정책이 뭘 줘도 결과는 Deny. SCP는 ceiling. 새 OU의 묵시적 Deny가 함정 1순위. 이론적으로 SCP는 권한 lattice의 상한(supremum)을 정하고 실제 권한은 그 상한과 IAM 정책의 교집합이라, 상한에 S3가 없으면 교집합도 공집합이다. 오답 분석: A) S3는 글로벌 서비스라 리전·OU 단위 SCP의 적용 범위 밖이라서 / C) 버킷의 Resource Policy가 `Allow`를 주면 SCP의 묵시적 Deny를 덮어써서 / D) 계정의 IAM Policy가 S3 Allow를 주면 SCP보다 우선 평가되어서
 
 ---
 
@@ -223,17 +225,17 @@ D) StackSets만으로 신규 계정에 CloudTrail·IAM Role·태그 리소스를
 
 **문제 5.** 회사 정책: 모든 EBS는 KMS 암호화 필수. 배포 시도부터 차단. 어떤 가드레일?
 
-A) Detective — Config Rule(`encrypted-volumes`)로 미암호화 EBS를 탐지하고 자동 Remediation으로 사후 교정
+A) Detective
 
 B) Proactive (CloudFormation Hook)
 
-C) Preventive — SCP에서 `ec2:CreateVolume`에 `ec2:Encrypted=false` 조건 Deny
+C) Preventive
 
 D) Tag Policy로 암호화 여부를 태그로 표준화하고 누락 시 비준수로 표시
 
 **정답: B**
 
-해설: 배포 전 차단 = Proactive(CFN Hook)가 IaC 흐름에서 가장 깔끔. SCP(Preventive)로 `ec2:CreateVolume`에 `ec2:Encrypted=false` Deny를 거는 방법도 유효하지만, CloudFormation 스택을 통한 배포를 스택 생성 시점에 검증·차단하려면 CFN Hook이 정답에 가깝다. 실무 표준은 Preventive(SCP) + Proactive(CFN Hook) + Detective(Config) 3중 방어(defense in depth)다. 참고: **Declarative Policy(2024)**로 EBS 기본 암호화를 선언적으로 강제하는 방법도 보기에 나올 수 있다.
+해설: 배포 전 차단 = Proactive(CFN Hook)가 IaC 흐름에서 가장 깔끔. SCP(Preventive)로 `ec2:CreateVolume`에 `ec2:Encrypted=false` Deny를 거는 방법도 유효하지만, CloudFormation 스택을 통한 배포를 스택 생성 시점에 검증·차단하려면 CFN Hook이 정답에 가깝다. 실무 표준은 Preventive(SCP) + Proactive(CFN Hook) + Detective(Config) 3중 방어(defense in depth)다. 참고: **Declarative Policy(2024)**로 EBS 기본 암호화를 선언적으로 강제하는 방법도 보기에 나올 수 있다. 오답 분석: A) Config Rule(`encrypted-volumes`)로 미암호화 EBS를 탐지하고 자동 Remediation으로 사후 교정 / C) SCP에서 `ec2:CreateVolume`에 `ec2:Encrypted=false` 조건 Deny
 
 ---
 
@@ -349,11 +351,11 @@ D) 프로젝트마다 계정을 분리해 100개 계정으로 격리하고 사�
 
 ## 정리하며
 
-2주차는 도메인 1의 핵심 4종을 깊이 다뤘다. Organizations로 계정을 묶고, SCP로 천장을 정하고, Control Tower로 거버넌스를 자동화하고, IDC로 직원 SSO를 통합 — 이 4종이 멀티 계정 환경의 표준 스택이다. 오늘 추가로 본 것은 (1) 이 스택이 7~8년에 걸쳐 쌓인 계층이라는 역사적 맥락, (2) 계정 경계가 클라우드에서 가장 강한 fault containment region이라는 이론, (3) Capital One·Equifax·S3 public 사고가 왜 계정 분리와 SCP/RCP로 귀결되는가, (4) Azure Management Group·GCP Folder와의 대조다.
+2주차는 도메인 2의 핵심 4종을 깊이 다뤘다. Organizations로 계정을 묶고, SCP로 천장을 정하고, Control Tower로 거버넌스를 자동화하고, IDC로 직원 SSO를 통합 — 이 4종이 멀티 계정 환경의 표준 스택이다. 오늘 추가로 본 것은 (1) 이 스택이 7~8년에 걸쳐 쌓인 계층이라는 역사적 맥락, (2) 계정 경계가 클라우드에서 가장 강한 fault containment region이라는 이론, (3) Capital One·Equifax·S3 public 사고가 왜 계정 분리와 SCP/RCP로 귀결되는가, (4) Azure Management Group·GCP Folder와의 대조다.
 
 다음 주는 **고급 네트워킹**(Week 3)이다. VPC Peering vs Transit Gateway, Direct Connect 이중화, Site-to-Site VPN, PrivateLink 등 SAA에서 가볍게 본 네트워킹을 Pro 깊이로 다시 본다. 도메인 1·2에서 자주 출제되는 영역이고, "수천 VPC를 어떻게 묶나" 같은 시나리오가 본격 등장한다.
 
-오늘 본 12문항을 다시 풀고, 틀린 문제는 **4-layer 사고법**(Org → SCP → CT → IDC)을 적용해 어디서 틀렸는지 확인하자. 시험장에서 손이 자동으로 4 layer를 그리는 순간이 도메인 1 합격의 신호다. 특히 "SCP인가 IDC인가", "Preventive인가 Detective인가", "SCIM인가 SAML인가"의 분별점을 손에 익혀두면 보기 소거가 빨라진다.
+오늘 본 12문항을 다시 풀고, 틀린 문제는 **4-layer 사고법**(Org → SCP → CT → IDC)을 적용해 어디서 틀렸는지 확인하자. 시험장에서 손이 자동으로 4 layer를 그리는 순간이 도메인 2 합격의 신호다. 특히 "SCP인가 IDC인가", "Preventive인가 Detective인가", "SCIM인가 SAML인가"의 분별점을 손에 익혀두면 보기 소거가 빨라진다.
 
 ---
 

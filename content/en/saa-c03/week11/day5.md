@@ -216,10 +216,10 @@ Explanation: Oracle → Aurora PostgreSQL is a heterogeneous migration across di
 
 **Question 12.** A company needs RDS writes to be uninterrupted with RPO 0 even during a single-AZ failure, and at the same time needs the service to continue in another region even during a whole-region us-east-1 failure. What is the most appropriate combination?
 
-A) RDS Multi-AZ only — a synchronous standby within the same region covers both AZ and region failures
-B) Cross-Region Read Replica only — an asynchronous read replica in another region, promoted on failure
-C) RDS Multi-AZ (for AZ failure, synchronous RPO 0) + Aurora Global or Cross-Region replication (for regional failure)
-D) Backup & Restore only — keep Cross-Region snapshots periodically and restore in another region on failure
+A) RDS Multi-AZ only, with a standby in a second AZ
+B) Cross-Region read replica only, with asynchronous replication
+C) RDS Multi-AZ (synchronous, RPO 0) + Aurora Global or cross-Region replication
+D) Backup & restore only, using snapshots copied to another Region
 
 **Answer: C**
 

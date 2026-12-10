@@ -123,7 +123,7 @@ Subscription은 Log Group의 신규 로그를 실시간으로 다른 서비스�
 { ($.statusCode = 5*) || ($.statusCode = 4*) }  # OR 조건
 ```
 
-Subscription Filter는 push 기반이라 latency가 수 초. 단 한 Log Group에 Subscription Filter는 **최대 2개**(2023년부터). 더 필요하면 Kinesis Data Streams로 한 번 보내고 그 위에서 여러 consumer가 읽는 fan-out 구조. 또 한 가지 함정: Subscription Filter는 **새로 도착하는 로그에만 적용**(forward-only). 과거 로그를 retroactive 처리하려면 별도 export task가 필요하다.
+Subscription Filter는 push 기반이라 latency가 수 초. 단 한 Log Group에 Subscription Filter는 **최대 5개**(조정 불가). 더 필요하면 Kinesis Data Streams로 한 번 보내고 그 위에서 여러 consumer가 읽는 fan-out 구조. 또 한 가지 함정: Subscription Filter는 **새로 도착하는 로그에만 적용**(forward-only). 과거 로그를 retroactive 처리하려면 별도 export task가 필요하다.
 
 가상의 사례로, 한 회사가 EC2의 syslog에서 "Out of Memory: Kill process" 패턴을 감지하면 Lambda가 자동으로 인스턴스를 재시작하고 운영자에게 Slack 알림을 보내는 자동화를 구축했다. 평균 다운타임이 분 단위 → 초 단위로 단축. 추가로 같은 Lambda가 알람 발생 횟수를 메트릭으로 발행해, OOM이 반복되는 인스턴스 타입을 자동 식별 → 다음 deployment에서 메모리 큰 타입으로 교체하는 closed-loop 운영 자동화를 만들었다.
 

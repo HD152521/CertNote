@@ -26,6 +26,8 @@ Client (SQL) ──► Leader node : parsing · query plan · result aggregation
 
 > 💡 **Related Theory**: The performance of an MPP system is set by its slowest slice, because the query is not finished until every slice is finished. If data piles up on one slice (skew), the query waits for that slice even while the other slices sit idle. The goal of distribution key design is "spread evenly, but keep rows that will be joined in the same place."
 
+![The leader node plans the query and hands work to slices on compute nodes, and one overloaded slice makes the whole query wait](/diagrams/en/dea-c01-w7-redshift-leader-compute.svg)
+
 ## Distribution Style
 
 This determines how the rows of a table are placed across slices.

@@ -180,31 +180,31 @@ Week 3 is compute (EC2, ASG, ELB). It's the process of putting workloads on top 
 
 **Question 1.** A fintech needs its ECS tasks in a Private subnet to call an outbound API. To design so that outbound is maintained even during a full-AZ failure?
 
-A) A single NAT GW with all Private subnets routing to it — the cheapest, but if the AZ where the NAT sits dies, the outbound of all subnets is cut simultaneously, directly violating the requirement of full-AZ failure tolerance
+A) A single NAT GW with all Private subnets routing to it
 
 B) A NAT GW per AZ + same-AZ Private subnets routing to the same-AZ NAT
 
-C) A NAT Instance with an ASG — you can auto-recover an EC2-based NAT with an ASG, but a single-instance replacement takes several minutes and the throughput limits and management burden fall short of a managed NAT GW's availability
+C) A NAT Instance with an ASG
 
-D) Attach an IGW to the Private subnet — a Private instance has no Public IP, so even with an IGW attached it can't receive responses, so outbound itself doesn't hold up
+D) Attach an IGW to the Private subnet
 
 **Answer: B**
-Explanation: The NAT GW is AZ-scoped. Place one per AZ and have the same-AZ Private use the same-AZ NAT, and even if one AZ dies the others survive. Cost is roughly double, but RTO becomes 0. Single-AZ savings all collapse with a single incident (the 2020 Single-AZ NAT incident is exactly this case). The reason D is wrong is that even with an IGW attached, a Private instance has no Public IP so it can't receive responses — the IGW is bidirectional only for instances that have a Public IP.
+Explanation: The NAT GW is AZ-scoped. Place one per AZ and have the same-AZ Private use the same-AZ NAT, and even if one AZ dies the others survive. Cost is roughly double, but RTO becomes 0. Single-AZ savings all collapse with a single incident (the 2020 Single-AZ NAT incident is exactly this case). The reason D is wrong is that even with an IGW attached, a Private instance has no Public IP so it can't receive responses — the IGW is bidirectional only for instances that have a Public IP. Why the others are wrong: A) the cheapest, but if the AZ where the NAT sits dies, the outbound of all subnets is cut simultaneously, directly violating the requirement of full-AZ failure tolerance / C) you can auto-recover an EC2-based NAT with an ASG, but a single-instance replacement takes several minutes and the throughput limits and management burden fall short of a managed NAT GW's availability
 
 ---
 
 **Question 2.** An operator needs to SSH into a Production EC2. What is the most secure method?
 
-A) Public IP + SSH key — exposes the instance directly to the internet and opens port 22, maximizing the scanning/brute-force attack surface, so the most dangerous
+A) Public IP + SSH key
 
-B) Bastion + SSH key — reduces exposure by one step with a jump host, but port 22 and SSH key management still remain, and the Bastion itself becomes a single point of failure and a breach target
+B) Bastion + SSH key
 
 C) Session Manager
 
-D) ClientVPN + SSH key — even narrowing the network boundary with a VPN, port 22 and SSH-key-based access remain as-is, falling short of complete zero-port Zero Trust access
+D) ClientVPN + SSH key
 
 **Answer: C**
-Explanation: Port 22 itself is closed, IAM controls access, and every session is automatically saved to CloudWatch Logs/S3. The Zero Trust model (NIST SP 800-207). With 0 inbound ports, the attack surface structurally disappears. B (Bastion) is also a common answer, but port 22 and key management burden still remain, and the Bastion itself becomes a single point of failure and breach target. In a fully isolated environment, additionally place the three SSM/SSMmessages/EC2messages Interface Endpoints.
+Explanation: Port 22 itself is closed, IAM controls access, and every session is automatically saved to CloudWatch Logs/S3. The Zero Trust model (NIST SP 800-207). With 0 inbound ports, the attack surface structurally disappears. B (Bastion) is also a common answer, but port 22 and key management burden still remain, and the Bastion itself becomes a single point of failure and breach target. In a fully isolated environment, additionally place the three SSM/SSMmessages/EC2messages Interface Endpoints. Why the others are wrong: A) exposes the instance directly to the internet and opens port 22, maximizing the scanning/brute-force attack surface, so the most dangerous / D) even narrowing the network boundary with a VPN, port 22 and SSH-key-based access remain as-is, falling short of complete zero-port Zero Trust access
 
 ---
 

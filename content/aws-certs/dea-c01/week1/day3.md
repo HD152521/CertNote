@@ -208,6 +208,8 @@ ALTER TABLE orders ADD IF NOT EXISTS
 
 카탈로그 하나를 여러 엔진이 공유한다는 것은 장점이자 책임이다. 누군가 테이블의 컬럼 타입을 바꾸면 Athena 쿼리뿐 아니라 그 테이블을 읽는 Glue 잡·EMR 잡·Redshift Spectrum 외부 스키마가 한꺼번에 영향을 받는다. 그래서 Lake Formation 권한은 데이터 조회 권한뿐 아니라 카탈로그 메타데이터를 고칠 권한도 따로 관리한다.
 
+![Glue 데이터 카탈로그는 S3 경로와 스키마만 담은 설명서이고 Athena·Glue·EMR·Spectrum 이 함께 읽는다](/diagrams/dea-c01-w1-catalog-shared-map.svg)
+
 ## 과금 방식이 서비스 성격을 말해준다
 
 시험은 금액을 묻지 않고 **구조**를 묻는다. "무엇에 비례해 돈이 나가는가"를 알면 "가장 비용 효율적인" 보기가 가려진다.

@@ -1,6 +1,6 @@
 # Day 5 - Week 7 종합 — 컨테이너 시나리오 12문항으로 굳히기
 
-한 주 동안 ECS·EKS·Fargate·Karpenter·IRSA·Service Connect까지 컨테이너 영역의 거의 모든 빌딩 블록을 봤다. 이제 SAP 시험이 실제로 이 블록을 어떻게 조합해 한 문제로 만드는지를 본다. 시험의 컨테이너 영역 출제는 단일 서비스 지식이 아니라 **블록의 조합**을 묻는다. "멀티 계정 + EKS + 비용 + 하이브리드"가 한 문항에 동시에 등장하고, 키워드 매칭만으로는 절반도 안 맞는다. 도메인 1(조직·신뢰성), 도메인 2(아키텍처·복원력), 도메인 3(보안·비용)이 컨테이너라는 공통 토대 위에서 어떻게 분기하는지가 핵심이다.
+한 주 동안 ECS·EKS·Fargate·Karpenter·IRSA·Service Connect까지 컨테이너 영역의 거의 모든 빌딩 블록을 봤다. 이제 SAP 시험이 실제로 이 블록을 어떻게 조합해 한 문제로 만드는지를 본다. 시험의 컨테이너 영역 출제는 단일 서비스 지식이 아니라 **블록의 조합**을 묻는다. "멀티 계정 + EKS + 비용 + 하이브리드"가 한 문항에 동시에 등장하고, 키워드 매칭만으로는 절반도 안 맞는다. C03의 아키텍처 설계(도메인 1)·보안·거버넌스(도메인 2)·비용(도메인 3)·복원력(도메인 4)이 컨테이너라는 공통 토대 위에서 어떻게 분기하는지가 핵심이다.
 
 이 글은 12문항의 시나리오를 통해 한 주를 굳히는 시간이다. 각 문항은 단순 사실 확인이 아니라 **분기 판단**을 요구한다. 같은 시나리오의 한 문장만 바꾸면 정답이 다른 보기로 옮겨가는 패턴이 SAP의 전형이고, 그 분기점을 해설에서 명시한다. 마지막에 Week 7 전체 매핑을 한 장으로 정리한다.
 
@@ -40,7 +40,7 @@ Q5. 비용 최적화
      └─ ARM 호환 → Graviton +20% 절감
 
 Q6. 서비스 간 통신
-     ├─ 풀 메시(mTLS·라우트 가중치) → App Mesh (시험 기준, 2026-09-30 지원 종료)
+     ├─ 풀 메시(mTLS·라우트 가중치) → App Mesh (시험 기준, 2026-09-30 지원 종료됨)
      ├─ ECS 가벼운 메시 → Service Connect
      └─ 디스커버리만 → Cloud Map
 ```
@@ -273,7 +273,7 @@ AWS 마이그레이션의 7R 프레임워크는 다음과 같다.
 | **IRSA** vs **Pod Identity** | "OIDC 표준·멀티 클라우드" → IRSA, "다중 클러스터 재사용" → Pod Identity |
 | **Cloud Map** vs **Service Connect** | "디스커버리만" → Cloud Map, "ECS + Envoy·메트릭" → Service Connect |
 | **Service Connect** vs **App Mesh** | "가벼움" → Service Connect, "mTLS·카나리·서킷" → App Mesh (시험 기준. App Mesh는 2026-09-30 지원 종료이고 Service Connect도 ECS 내장 canary·outlier detection을 제공) |
-| **App Runner** vs **ECS Fargate** | "PaaS·운영 0" → App Runner, "세밀 제어·메시" → ECS Fargate |
+| **App Runner**(신규 고객 불가, 후속 ECS Express Mode) vs **ECS Fargate** | "PaaS·운영 0" → App Runner, "세밀 제어·메시" → ECS Fargate |
 | **ECS Anywhere** vs **EKS Anywhere** | "컨트롤 플레인 AWS" → ECS Anywhere, "컨트롤 플레인 온프레·에어갭" → EKS Anywhere |
 | **EC2 Instance SP** vs **Compute SP** | "최대 할인·EC2만" → EC2 SP, "유연성·다중 서비스" → Compute SP |
 | **Lambda** vs **Fargate** | "<5분 짧고 빈번" → Lambda, "분~시간 단위 가변" → Fargate |

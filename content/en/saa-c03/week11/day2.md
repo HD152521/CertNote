@@ -33,6 +33,8 @@ The core tools are **Cross-Region snapshot copy** and **AWS Backup**. Copy EBS, 
 
 > 📚 **Case study**: In 2014, the code-hosting startup Code Spaces went out of business in a single day. An attacker hijacked the AWS console credentials and got in, and when the company refused to negotiate, they **deleted all of the EC2 instances, S3 buckets, EBS snapshots, and backups**. Because the backups were in the same account and under the same controls as production, the same hand that erased production erased the backups too. The lesson is clear — **a backup inside the same trust boundary as production isn't a real backup**. Today's correct answer is triple isolation: Cross-Account + Cross-Region + Vault Lock (immutable). DR must assume not only natural disasters but malicious deletion and insider threats.
 
+![Backups kept in the production account are deleted together when it is compromised, so split the trust boundary with a separate account, another Region and Vault Lock.](/diagrams/en/saa-c03-w11-d2-backup-trust-boundary.svg)
+
 ## Pilot Light: Keep Only the Pilot Flame Lit
 
 Pilot Light takes its name from a gas stove's ignition flame. **Data is replicated continuously** (RDS Read Replica, DynamoDB Global Tables, S3 CRR), but compute like app servers is **kept off or minimal**. When a failure hits, you quickly turn on and scale the app infrastructure on top of the already-current data and take traffic. Because data is always current, RPO is small (seconds–minutes), and because you only need to turn on the app, RTO is much shorter than Backup & Restore — minutes to tens of minutes.

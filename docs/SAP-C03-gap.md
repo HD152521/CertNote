@@ -1,7 +1,7 @@
 # SAP-C03 갭 분석 (C02 → C03 변경분만)
 
 기준일 2026-12-09. SAP-C02는 2026-11-16까지, SAP-C03은 2026-11-17부터다.
-출처: 공식 시험 가이드/비교 페이지(`docs.aws.amazon.com/.../solutions-architect-professional-03/...`, WebSearch 스니펫으로만 확인, WebFetch 불가라 전문은 읽지 못했다), 제3자 비교 글 여러 건.
+출처: 공식 시험 가이드/비교 페이지(`docs.aws.amazon.com/.../solutions-architect-professional-03/...`). 2026-12-09 초판은 WebSearch 스니펫과 제3자 글에 의존했으나, **2026-12-10 갱신에서 공식 페이지 전문을 직접 읽어 미확인 항목을 확정했다**(§6, §8). 근거 URL: 시험 가이드 `.../solutions-architect-professional-03/solutions-architect-professional-03.html`, 비교표 `.../solutions-architect-professional-03/sap-03-comparison.html`.
 노트 경로는 `content/aws-certs/sap-c02/` 기준이다(슬러그는 유지, 표시만 C03). `content/en/sap-c02/`도 함께 확인했다.
 판정: **있음 / 부분 / 없음**. 전체 80일 통독은 아니고 grep 기반 표본 확인이다.
 
@@ -18,6 +18,8 @@
 | 5 운영 우수성 및 자동화 | 해당 | 신규 구성 | 20% | 15 (20%) |
 
 `meta.json`(`code: "SAP-C03"`), `README.md`, `week1/day1.md`가 이미 이 5개 도메인·비중 표를 쓰고 있고, `content/exams/sap-c02.json`의 `domain` 필드도 이 5개 이름으로 이미 맞춰져 있다(총 75문항, 비중과 거의 정확히 일치). **조치 불필요** — DVA-C03-gap.md가 권장한 "옛 비중 표기 교체" 단계가 SAP는 이미 끝난 상태였다.
+
+> **2026-12-10 정정**: 위 "이미 반영"은 시험 정보·README 비중표·모의고사 라벨에 한정된 서술이었다. 마지막 주 종합 5일(`week16/day1~5`)과 README 주차표는 여전히 옛 SAP-C02 4도메인(26/29/25/20) 구조였고, 앞 단계 노트 곳곳(week1·2·5·6·7·8)에도 "SAP-C02 도메인 N" 서술이 남아 있었다. 이번 갱신에서 제목·도입·표·주차 안내를 C03 5도메인 기준 대응(공식 비교표의 재분류 목록)으로 정리했다(본문 내용 신규 작성 없음). 또 옛 노트의 번호가 공식과 달랐다(공식 C02: 도메인 3 = 지속적 개선 25%, 도메인 4 = 마이그레이션 20%인데 노트는 3 = 마이그레이션, 4 = 지속 개선으로 뒤바뀌어 있었다) — 번호 대신 이름으로 서술하도록 바꿨다.
 
 ## 2. 새로 추가된 내용 — 이번에 채움
 
@@ -45,12 +47,12 @@
 | 신규 | AWS Clean Rooms | 2절에서 추가 |
 | 신규(세부 기능) | KMS ML-KEM 포스트 퀀텀 TLS | 2절에서 추가 |
 | 신규 표기(이미 반영) | Bedrock, Lake Formation(Iceberg), FIS, Resilience Hub | 이미 있음, 조치 없음 |
-| 제3자 비교에서 "범위 제외"로 꼽힘 | IoT Core, AWS Batch, AWS Service Catalog | 노트에서 전부 "보기 중 하나(오답 디스트랙터)"나 "다른 서비스 내부 구성 요소 설명"으로만 등장(`week8/day5`의 IoT Core·Batch 오답, `week2/day3·5`의 Service Catalog는 Control Tower 내부 메커니즘 설명). 독립 주제로 가르치는 곳이 없어 **조치 불필요**로 판단 |
-| 제3자 비교에서 "범위 제외"로 꼽힘 | 미디어 서비스(MediaConvert 등) | **`week15/day4` 전체가 미디어 전용 day다.** AWS 공식 변경 목록에서 이 항목을 직접 확인하지 못해 확신 없음 → 삭제하지 않고 파일 상단에 범위 미확인 메모만 추가(5절 참고) |
+| **공식 확정 제거**(비교표 "Services removed") | IoT 전체, AWS Batch, AWS Service Catalog | 노트에서 전부 "보기 중 하나(오답 디스트랙터)"나 "다른 서비스 내부 구성 요소 설명"으로만 등장(`week8/day5`의 IoT Core·Batch 오답, `week2/day3·5`의 Service Catalog는 Control Tower 내부 메커니즘 설명). 독립 주제로 가르치는 곳이 없어 **조치 불필요**. 공식 제거가 확정됐으므로 새 문항에서 이들을 정답으로 쓰지 않는다 |
+| **공식 확정**: 미디어 제거 | Media Services 범주(Elastic Transcoder·Kinesis Video Streams) 제거, MediaConvert·MediaLive·IVS 는 out-of-scope 로 신규 추가 | **`week15/day4` 전체가 미디어 전용 day다.** 공식 비교표로 시험 가치가 낮다는 근거가 확정됐다(5절). 삭제는 하지 않고 5절 메모를 "범위 밖 확정"으로 승격 |
 
 ## 5. 빼거나 덜 강조할 것
 
-- **`week15/day4`(미디어: MediaConvert/MediaLive/MediaPackage/MediaTailor/MediaConnect, DRM/SPEKE)**: 여러 제3자 비교 자료가 SAP-C03에서 미디어 서비스를 뺐다고 하지만, AWS 공식 비교 페이지가 명시한 제거 항목은 "애플리케이션 업그레이드 경로, AWS에 위임, 마이그레이션 도구 보안"뿐이라 미디어 서비스 제거는 **공식 확인 전**이다. CDN(CloudFront)·DRM 암호 체계는 네트워크·보안 도메인과도 겹쳐 완전히 무관하지 않다. 삭제·재배치 대신 파일 상단에 범위 미확인 메모를 추가했다(한국어·영문 동일). 공식 task statement 원문을 읽을 수 있게 되면 이 메모를 근거로 삭제 여부를 다시 판단할 것.
+- **`week15/day4`(미디어: MediaConvert/MediaLive/MediaPackage/MediaTailor/MediaConnect, DRM/SPEKE)**: **(2026-12-10 확정)** 공식 비교표의 in-scope 제거 목록에 `Media Services`(Elastic Transcoder, Kinesis Video Streams) 범주가 있고, MediaConvert·MediaLive·IVS 는 out-of-scope 목록에 신규로 올랐다. 즉 이 day 는 SAP-C03 시험 범위 밖에 가깝다. (초판 서술: "공식 확인 전" — 아래 문장은 당시 기록이다.) 초판 근거: 제3자 자료는 미디어 서비스를 뺐다고 하지만 당시 읽은 공식 스니펫의 제거 항목은 "애플리케이션 업그레이드 경로, AWS에 위임, 마이그레이션 도구 보안"뿐이었다. 그 항목들은 "콘텐츠(task 서술) 삭제" 목록이고 서비스 제거는 별도 목록이었다. CDN(CloudFront)·DRM 암호 체계는 네트워크·보안 도메인과도 겹쳐 완전히 무관하지 않다. 삭제·재배치 대신 파일 상단에 범위 미확인 메모를 추가했다(한국어·영문 동일). 공식 task statement 원문을 읽을 수 있게 되면 이 메모를 근거로 삭제 여부를 다시 판단할 것.
 - IoT Core, AWS Batch, AWS Service Catalog: 위 4절에서 설명했듯 독립 주제로 가르치지 않으므로 추가 조치 없음.
 - AppSync, Amazon Q Developer 등 DVA 쪽 갭 항목은 SAP 노트와 무관해 다루지 않음.
 
@@ -72,3 +74,32 @@
 - `content/aws-certs/sap-c02/week11/day1.md`, `content/en/sap-c02/week11/day1.md` — 포스트 퀀텀 TLS 절 추가
 - `content/aws-certs/sap-c02/week15/day4.md`, `content/en/sap-c02/week15/day4.md` — 범위 미확인 메모만 추가(본문 삭제 없음)
 - 연습 문제(`## 📝 연습 문제`/`## Practice Questions`) 섹션, `content/exams/sap-c02.json`, `content/exams-en/sap-c02.json`은 건드리지 않음
+
+## 8. 2026-12-10 2차 점검 — 공식 비교표 기준 (갱신)
+
+출처: `.../solutions-architect-professional-03/sap-03-comparison.html`(2026-12-10 전문 확인). 노트 존재 여부는 `content/aws-certs/sap-c02/` grep 파일 수 기준이다(문장 수준 정독 아님 — 파일이 있어도 깊이가 얕을 수 있다).
+
+### 8-1. 확정된 사실
+- 도메인: C02 4개(26/29/25/20) → C03 5개(25/25/15/15/20). 번호 대응 주의: C02 도메인 3 = 지속적 개선(25%), 도메인 4 = 마이그레이션(20%).
+- 콘텐츠 삭제 3건: Application upgrade path, Delegating to AWS, Migration-tool security(암시적으로 남을 수 있다고 공식이 명시).
+- 서비스 in-scope 제거: IoT 전체, End User Computing(AppStream·WorkSpaces), Media Services(Elastic Transcoder·Kinesis Video Streams), CodeGuru·Lightsail·Managed Blockchain·Pinpoint·SES·Amplify·App Runner·Batch·CodeArtifact·Data Exchange·Device Farm·Health Dashboard·License Manager·Proton·Service Catalog·Wavelength. 개별 AI 서비스(Comprehend·Lex·Polly·Rekognition·Textract 등)는 Bedrock·SageMaker AI 상위 항목으로 대체.
+- 서비스 in-scope 추가: Bedrock, Data Lifecycle Manager, MemoryDB, Security Lake, Verified Permissions, VPC Lattice, Application Auto Scaling, CDK, Clean Rooms, Cloud WAN, CodeCommit, Cost Categories, Data Transfer Terminal, ADOT(Distro for OpenTelemetry), FIS, Local Zones, Resilience Hub, AWS Transform, Verified Access, Reserved Instances.
+
+### 8-2. 추가 항목의 노트 존재 여부(미점검이던 항목 채움)
+| 항목 | 상태 | 비고 |
+|---|---|---|
+| VPC Lattice | **없음(0 파일)** | 1.1 서비스 메시. 후속 보강 후보 1순위 |
+| Verified Access | **없음(0)** | 2.1/네트워크 보안 |
+| Verified Permissions | **없음(0)** | 2.1 애플리케이션 인가 |
+| Security Lake | **없음(0)** | 거버넌스·중앙 로깅 |
+| Bedrock Evaluations | **없음(0)** | Task 5.2 신규. AgentCore(1)·Guardrails(3)·Knowledge Bases(3)는 있음 |
+| 위협 모델링(Task 2.4 신규) | **없음(0)** | Artifact(1)는 있음 |
+| 내구성 Lambda(durable) | 얕음(1) | Task 1.1 신규 |
+| CloudWatch RUM | 얕음(1) | Synthetics(3)는 있음, Task 5.3 신규 |
+| CodeCommit·AWS Transform·Data Lifecycle Manager·Data Transfer Terminal | 얕음(각 1) | 언급 수준 |
+| Cloud WAN(3), MemoryDB(3), Application Auto Scaling(4), Cost Categories(5), ADOT(5), CDK(7), Local Zones(7), Resilience Hub(9), FIS(13) | 있음 | 깊이 미평가 |
+| 멀티테넌트 격리(8), IPv6 듀얼스택(6), ECR 이미지 스캔(3), Container Insights(3), IAM Roles Anywhere(2), EKS Pod Identity(3), EKS/ECS Anywhere(9), Iceberg(4), Clean Rooms(1)·ML-KEM(1)·AgentCore(1) | 있음(일부 얕음) | Clean Rooms·ML-KEM·AgentCore 는 12-09 에 신규 절 추가 |
+
+### 8-3. 남은 일(이번 PR 범위 밖)
+- 위 "없음" 6건과 "얕음" 항목의 신규 절 작성(새 콘텐츠 작성이므로 별도 라운드).
+- 삭제 3건·서비스 제거 목록에 해당하는 노트 일차(미디어 `week15/day4` 등)의 축소·재배치 결정.

@@ -123,7 +123,7 @@ A Subscription delivers a Log Group's new logs to another service in real time. 
 { ($.statusCode = 5*) || ($.statusCode = 4*) }  # OR condition
 ```
 
-A Subscription Filter is push-based, so latency is a few seconds. However, a Log Group can have **at most 2** Subscription Filters (since 2023). If you need more, use a fan-out structure: send once to Kinesis Data Streams and have multiple consumers read from it. Another trap: a Subscription Filter **applies only to newly arriving logs** (forward-only). To process past logs retroactively, you need a separate export task.
+A Subscription Filter is push-based, so latency is a few seconds. However, a Log Group can have **at most 5** Subscription Filters (not adjustable). If you need more, use a fan-out structure: send once to Kinesis Data Streams and have multiple consumers read from it. Another trap: a Subscription Filter **applies only to newly arriving logs** (forward-only). To process past logs retroactively, you need a separate export task.
 
 As a hypothetical case, a company built an automation where, when the "Out of Memory: Kill process" pattern is detected in EC2's syslog, a Lambda automatically restarts the instance and sends a Slack alert to the operator. Average downtime dropped from minutes to seconds. In addition, the same Lambda published the alarm occurrence count as a metric, automatically identifying instance types where OOM repeats → replacing them with a larger-memory type in the next deployment, creating a closed-loop operations automation.
 

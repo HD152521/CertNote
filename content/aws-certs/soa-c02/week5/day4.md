@@ -492,6 +492,8 @@ AppConfig의 점진 배포 전략은 Netflix가 2012년 설계한 "Simian Army"�
 
 ## Change Manager: 승인 워크플로 포함 변경 제어
 
+> **참고: 신규 고객 불가(2025-11-07)** - AWS Systems Manager Change Manager는 2025-11-07부터 신규 고객에게 열려 있지 않다(기존 고객은 계속 사용). AWS는 엔터프라이즈급 변경 관리 대안으로 AWS Partner Network의 ITSM 솔루션을 권고한다. Automation의 `aws:approve` 승인 단계는 별개 기능이다.
+
 Change Manager는 Automation Runbook에 RFC(Request for Change) 승인 워크플로를 추가한다. ITIL(IT Infrastructure Library) 변경 관리 프로세스의 AWS 구현이다.
 
 ```bash

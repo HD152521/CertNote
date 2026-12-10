@@ -175,13 +175,13 @@ GCP의 Ops Agent는 CloudWatch Agent와 구조적으로 유사하지만, 내부 
 
 **문제 1.** EC2 인스턴스가 OOM으로 강제 종료됐다. 메모리 알람은 Treat Missing Data = missing이고 EvaluationPeriods=5다. 현재 데이터 포인트 2개가 누락됐다. 알람 상태는?
 
-A) ALARM — 인스턴스가 OOM으로 종료돼 메트릭이 끊겼으므로 missing 설정과 무관하게 자동으로 ALARM 전이
-B) INSUFFICIENT_DATA — 데이터가 충분히 누락되지 않아 판단 불가
-C) OK — Treat Missing Data = missing은 누락 구간을 정상으로 간주해 마지막 상태를 OK로 유지
-D) DISABLED — 데이터 소스가 사라지면 CloudWatch가 알람을 자동으로 비활성화 처리
+A) ALARM
+B) INSUFFICIENT_DATA
+C) OK
+D) DISABLED
 
 **정답: B**
-해설: Treat Missing Data = missing은 누락된 데이터 포인트를 무시하고 남은 데이터포인트(3개)로 평가한다. 마지막 3개 포인트가 정상이었다면 알람은 OK 또는 INSUFFICIENT_DATA 상태를 유지한다. "인스턴스가 죽었으니 자동 ALARM"은 틀린 가정이다. 핵심 가용성 서버는 Treat Missing Data = breaching으로 설정해야 인스턴스 소실 시 ALARM으로 전이된다.
+해설: Treat Missing Data = missing은 누락된 데이터 포인트를 무시하고 남은 데이터포인트(3개)로 평가한다. 마지막 3개 포인트가 정상이었다면 알람은 OK 또는 INSUFFICIENT_DATA 상태를 유지한다. "인스턴스가 죽었으니 자동 ALARM"은 틀린 가정이다. 핵심 가용성 서버는 Treat Missing Data = breaching으로 설정해야 인스턴스 소실 시 ALARM으로 전이된다. 오답 분석: A) 인스턴스가 OOM으로 종료돼 메트릭이 끊겼으므로 missing 설정과 무관하게 자동으로 ALARM 전이 / C) Treat Missing Data = missing은 누락 구간을 정상으로 간주해 마지막 상태를 OK로 유지 / D) 데이터 소스가 사라지면 CloudWatch가 알람을 자동으로 비활성화 처리
 
 ---
 

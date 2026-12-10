@@ -120,10 +120,10 @@ The key mindset to remember: on AWS, the question "why doesn't this work?" almos
 
 **Question 1.** A company issues IAM Users to all employees, who use access keys with the CLI. Following a security audit, the CISO has ordered "no more long-term keys". What is the most appropriate migration?
 
-A) Rotate IAM User access keys every 30 days and detect unused keys with CloudTrail to auto-deactivate them — operations improve, but long-term keys themselves remain
+A) Rotate IAM User access keys every 30 days and detect unused keys with CloudTrail to auto-deactivate them
 B) Adopt AWS IAM Identity Center (SSO) + integrate an external IdP + use the CLI with `aws configure sso`
-C) Put MFA on the root account and have all employees share it while auditing sessions with CloudTrail — credential sharing itself is the worst possible security failure
-D) Issue every employee a dedicated EC2 instance and access via instance profile Roles to eliminate keys — keys disappear, but per-employee EC2 cost and operations are unrealistic
+C) Put MFA on the root account and have all employees share it while auditing sessions with CloudTrail
+D) Issue every employee a dedicated EC2 instance and access via instance profile Roles to eliminate keys
 
 **Answer: B**
 Explanation: IAM Identity Center integrates with external IdPs (Okta, Azure AD, Google Workspace, etc.) via SAML 2.0/OIDC, and the CLI operates by obtaining temporary credentials through STS. Long-term keys are never stored on disk. A reduces risk in proportion to the rotation interval but still keeps long-term keys. C: sharing root is the worst possible security failure. D: spinning up EC2 for every employee is unrealistic in cost and operations.
@@ -152,13 +152,13 @@ Explanation: `${aws:PrincipalTag/Project}` is substituted with the caller's Proj
 
 **Question 3.** After moving a workload from EC2 to Lambda, you want it to run with the same IAM policies without code changes. What changes?
 
-A) Lambda has no instance profile so it cannot use IAM Roles and keys must be injected via environment variables — in reality, Lambda uses a Role as its execution role just fine
+A) Lambda has no instance profile so it cannot use IAM Roles and keys must be injected via environment variables
 B) The Principal in the Lambda execution role's Trust Policy must change from `ec2.amazonaws.com` → `lambda.amazonaws.com`
-C) Lambda has restricted STS access, so access keys must be stored in code or Secrets Manager and loaded explicitly — Lambda receives temporary credentials automatically
-D) The Trust Policy is service-agnostic, so attaching the Role as-is works with no code or config changes — the Principal Service differs, so the assume fails
+C) Lambda has restricted STS access, so access keys must be stored in code or Secrets Manager and loaded explicitly
+D) The Trust Policy is service-agnostic, so attaching the Role as-is works with no code or config changes
 
 **Answer: B**
-Explanation: The IAM Role's Trust Policy determines "which service can assume this Role". If you attach the Role EC2 was using directly to Lambda, Lambda's assume attempt fails. The Trust Policy's Principal Service must be changed. The Permission Policy (the actual permissions) can be reused as-is.
+Explanation: The IAM Role's Trust Policy determines "which service can assume this Role". If you attach the Role EC2 was using directly to Lambda, Lambda's assume attempt fails. The Trust Policy's Principal Service must be changed. The Permission Policy (the actual permissions) can be reused as-is. Why the others are wrong: A) in reality, Lambda uses a Role as its execution role just fine / C) Lambda receives temporary credentials automatically / D) the Principal Service differs, so the assume fails
 
 ---
 
@@ -188,25 +188,25 @@ Explanation: The SCP is the absolute upper limit at the Organizations level. No 
 
 **Question 6.** What is the most appropriate first debugging step in this scenario? "boto3 code on EC2 returns `An error occurred (AccessDenied) when calling the GetObject operation`."
 
-A) Disable the S3 bucket's Block Public Access and open the bucket policy to public-read to check access — this is the road to a security incident, not root-cause diagnosis
+A) Disable the S3 bucket's Block Public Access and open the bucket policy to public-read to check access
 B) Run `aws sts get-caller-identity` to check which Role/User is currently in effect
-C) Inject IAM root credentials into the instance to check whether it works — putting root keys on EC2 is absolutely forbidden
-D) Restart the EC2 instance to refresh the instance profile credential cache — AccessDenied is a permission problem, not a cache problem, so this is irrelevant
+C) Inject IAM root credentials into the instance to check whether it works
+D) Restart the EC2 instance to refresh the instance profile credential cache
 
 **Answer: B**
-Explanation: Debugging AccessDenied always starts with "who am I calling as?". `get-caller-identity` shows the ARN; verifying it is the expected Role gives you the starting point for tracing permissions. Then check that ARN's permissions with the IAM Policy Simulator, check KMS permissions if the object is KMS-encrypted, and review the bucket policy for an explicit Deny. A is the road to a security incident.
+Explanation: Debugging AccessDenied always starts with "who am I calling as?". `get-caller-identity` shows the ARN; verifying it is the expected Role gives you the starting point for tracing permissions. Then check that ARN's permissions with the IAM Policy Simulator, check KMS permissions if the object is KMS-encrypted, and review the bucket policy for an explicit Deny. A is the road to a security incident. Why the others are wrong: C) putting root keys on EC2 is absolutely forbidden / D) AccessDenied is a permission problem, not a cache problem, so this is irrelevant
 
 ---
 
 **Question 7.** A developer configured a dev profile in `~/.aws/credentials`, but unless `--profile dev` is specified on the CLI command, the default profile's credentials are used. How can the dev profile be applied automatically to every command?
 
-A) Point the default profile at dev with `aws configure set profile dev` — no such configuration key exists, so this is void
+A) Point the default profile at dev with `aws configure set profile dev`
 B) Set the `AWS_PROFILE=dev` environment variable
-C) Overwrite the `[default]` block in `~/.aws/config` with dev's credentials — it works, but blurs the boundary between profiles
-D) Re-run `aws configure --profile dev` to re-register dev as the highest-priority profile — this only updates values and does not change the default selection
+C) Overwrite the `[default]` block in `~/.aws/config` with dev's credentials
+D) Re-run `aws configure --profile dev` to re-register dev as the highest-priority profile
 
 **Answer: B**
-Explanation: The `AWS_PROFILE` environment variable determines the default profile for all AWS CLI/SDK calls during that shell session. Putting `export AWS_PROFILE=dev` in `~/.bashrc` makes it permanent. C is possible too, but it changes the contents of the default profile itself, blurring the boundary with other profiles. Also, the environment variable approach is easily reverted with `unset AWS_PROFILE`, making it flexible for multi-account work.
+Explanation: The `AWS_PROFILE` environment variable determines the default profile for all AWS CLI/SDK calls during that shell session. Putting `export AWS_PROFILE=dev` in `~/.bashrc` makes it permanent. C is possible too, but it changes the contents of the default profile itself, blurring the boundary with other profiles. Also, the environment variable approach is easily reverted with `unset AWS_PROFILE`, making it flexible for multi-account work. Why the others are wrong: A) no such configuration key exists, so this is void / D) this only updates values and does not change the default selection
 
 ---
 
@@ -224,25 +224,25 @@ Explanation: IAM policy variables are evaluated at each API call. When Alice cal
 
 **Question 9.** What error appears when SigV4 signature timestamp validation fails?
 
-A) AccessDenied — a permission-denied error returned as an IAM permission evaluation failure
+A) AccessDenied (403 permission error)
 B) SignatureDoesNotMatch or RequestTimeTooSkewed
-C) ThrottlingException — a throttling error from exceeding request rates that triggers SDK retries
-D) ServiceUnavailable — a 5xx-class error indicating a transient server-side failure
+C) ThrottlingException (rate exceeded)
+D) ServiceUnavailable (503 server error)
 
 **Answer: B**
-Explanation: If the clock differs from the AWS server by more than 15 minutes, you get `RequestTimeTooSkewed`; if the signature itself is wrong, you get `SignatureDoesNotMatch`. NTP synchronization, container clocks, and VM clock drift are common causes. Check UTC with `date -u`, then synchronize with `chronyd`. It's an issue you meet occasionally in cloud environments, and if you don't know the cause, you waste time suspecting IAM permissions.
+Explanation: If the clock differs from the AWS server by more than 15 minutes, you get `RequestTimeTooSkewed`; if the signature itself is wrong, you get `SignatureDoesNotMatch`. NTP synchronization, container clocks, and VM clock drift are common causes. Check UTC with `date -u`, then synchronize with `chronyd`. It's an issue you meet occasionally in cloud environments, and if you don't know the cause, you waste time suspecting IAM permissions. Why the others are wrong: A) a permission-denied error returned as an IAM permission evaluation failure / C) a throttling error from exceeding request rates that triggers SDK retries / D) a 5xx-class error indicating a transient server-side failure
 
 ---
 
 **Question 10.** A company separates prod and dev accounts with AWS Organizations, and developers can assume Roles in both accounts via IAM Identity Center. Why is prod protected even if a major incident happens in the dev account?
 
-A) Within the same Organizations, AWS automatically detects the blast radius and isolates the incident account from the network — no such automatic isolation feature exists
+A) Within the same Organizations, AWS automatically detects the blast radius and isolates the incident account from the network
 B) With OU separation in Organizations, an IAM Principal crossing account boundaries requires explicit cross-account permissions, and SCPs can add further isolation
-C) The moment prod is registered as a member account, it is automatically locked read-only by SCP — no such default behavior exists
-D) All cross-account actions are automatically blocked and audited by CloudTrail so incidents don't propagate — CloudTrail only records, it never blocks
+C) The moment prod is registered as a member account, it is automatically locked read-only by SCP
+D) All cross-account actions are automatically blocked and audited by CloudTrail so incidents don't propagate
 
 **Answer: B**
-Explanation: The AWS account itself is a strong isolation boundary. Even within the same Organizations, accessing another account's resources requires explicit cross-account permissions (IAM Role + Resource Policy). SCPs can add guardrails (e.g., blocking certain actions in the prod account), and multi-account aggregation in GuardDuty/CloudTrail enables central auditing. The multi-account strategy is a standard recommendation of AWS Well-Architected.
+Explanation: The AWS account itself is a strong isolation boundary. Even within the same Organizations, accessing another account's resources requires explicit cross-account permissions (IAM Role + Resource Policy). SCPs can add guardrails (e.g., blocking certain actions in the prod account), and multi-account aggregation in GuardDuty/CloudTrail enables central auditing. The multi-account strategy is a standard recommendation of AWS Well-Architected. Why the others are wrong: A) no such automatic isolation feature exists / C) no such default behavior exists / D) CloudTrail only records, it never blocks
 
 ---
 
@@ -260,10 +260,10 @@ Explanation: The AWS SDK's default retry mode is standard, with 4 attempts total
 
 **Question 12.** A company wants to let a SaaS monitoring tool read CloudWatch metrics from its AWS account. What is the safest configuration?
 
-A) Create a dedicated IAM User, grant only CloudWatchReadOnlyAccess, hand the access key to the SaaS, and rotate every 90 days — handing long-term keys to an external party is an anti-pattern
+A) Create a dedicated IAM User, grant only CloudWatchReadOnlyAccess, hand the access key to the SaaS, and rotate every 90 days
 B) Create an IAM Role, specify the SaaS's account ID + an External ID condition in the Trust Policy, and grant only ReadOnlyAccess
-C) Issue a separate access key on the root account, restrict it to ReadOnly, and provide it to the SaaS — issuing/sharing root keys is the worst possible security failure
-D) Expose CloudWatch metrics to the SaaS account via cross-account sharing and allow reading without authentication — unauthenticated exposure violates least privilege
+C) Issue a separate access key on the root account, restrict it to ReadOnly, and provide it to the SaaS
+D) Expose CloudWatch metrics to the SaaS account via cross-account sharing and allow reading without authentication
 
 **Answer: B**
-Explanation: The external SaaS scenario is standard: cross-account Role + External ID. The External ID prevents the confused deputy problem, and ReadOnlyAccess follows the least privilege principle. AWS requires this pattern of every third-party SaaS, and SaaS vendors provide automatic External ID generation.
+Explanation: The external SaaS scenario is standard: cross-account Role + External ID. The External ID prevents the confused deputy problem, and ReadOnlyAccess follows the least privilege principle. AWS requires this pattern of every third-party SaaS, and SaaS vendors provide automatic External ID generation. Why the others are wrong: A) handing long-term keys to an external party is an anti-pattern / C) issuing/sharing root keys is the worst possible security failure / D) unauthenticated exposure violates least privilege

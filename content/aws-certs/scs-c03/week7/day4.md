@@ -33,13 +33,15 @@
 
 ## S3 Object Lock: WORM으로 변조 불가 보장
 
-**S3 Object Lock**은 객체를 **WORM(Write Once Read Many)** 모델로 보호한다. 보존 기간 동안 객체 버전을 삭제·덮어쓸 수 없다. Object Lock은 *버킷 생성 시점에* 활성화해야 하며(나중 활성화는 지원 요청 필요), **버전 관리가 필수**다.
+**S3 Object Lock**은 객체를 **WORM(Write Once Read Many)** 모델로 보호한다. 보존 기간 동안 객체 버전을 삭제·덮어쓸 수 없다. Object Lock은 새 버킷을 만들 때도, 기존 버킷에도 켤 수 있으며(한 번 켜면 끌 수 없다), **버전 관리가 필수**다.
 
 두 가지 보존 모드:
 - **Governance mode**: 특정 IAM 권한(`s3:BypassGovernanceRetention`)을 가진 사용자는 보존을 우회·삭제할 수 있다. 운영 유연성이 필요한 경우.
 - **Compliance mode**: **어떤 사용자도(루트 계정 포함) 보존 기간 내 삭제·변경 불가.** 한 번 설정한 보존 기간은 줄일 수도 없다. 규제 준수(SEC 17a-4 등)에 사용.
 
 추가로 **Legal Hold**는 보존 기간과 무관하게 객체를 무기한 잠근다(소송 보존 등). 명시적으로 해제하기 전까지 유지된다.
+
+![Governance 모드는 우회 권한자가 보존을 풀 수 있고 Compliance 모드는 루트도 보존 기간 안에 삭제할 수 없으며 Legal Hold 는 해제 전까지 무기한 잠근다.](/diagrams/scs-c03-w7-d4-object-lock-modes.svg)
 
 ```bash
 # Compliance 모드로 7년 보존 잠금
@@ -55,7 +57,7 @@ aws s3api put-object-lock-configuration \
     'ObjectLockEnabled=Enabled,Rule={DefaultRetention={Mode=COMPLIANCE,Years=7}}'
 ```
 
-> ⚠️ **함정**: 시험은 이렇게 묻는다 — "감사 로그를 *누구도, 심지어 루트 계정도* 보존 기간 내 삭제할 수 없게 하라." 정답은 **Object Lock Compliance mode**다. Governance mode는 `BypassGovernanceRetention` 권한자가 우회할 수 있으므로 "절대 불가" 요구를 만족하지 못한다. 또 Object Lock은 버킷을 *나중에* 켤 수 없고 생성 시 + 버전 관리가 전제다.
+> ⚠️ **함정**: 시험은 이렇게 묻는다 — "감사 로그를 *누구도, 심지어 루트 계정도* 보존 기간 내 삭제할 수 없게 하라." 정답은 **Object Lock Compliance mode**다. Governance mode는 `BypassGovernanceRetention` 권한자가 우회할 수 있으므로 "절대 불가" 요구를 만족하지 못한다. 또 Object Lock은 버전 관리가 켜진 버킷에서만 쓸 수 있고, 한 번 켜면 끌 수 없다.
 
 > 🎯 **시나리오**: "CloudTrail 로그를 7년간 규제 준수로 보관하되, 1일차의 무결성 검증과 결합해 변조를 *막고 동시에 증명*하라." 정답: organization trail → 로깅 계정 S3 버킷(Object Lock Compliance, 7년) + 로그 파일 무결성 검증 활성화. Object Lock이 변조를 *막고*, 무결성 검증의 해시 체인이 변조를 *증명*한다 — 예방과 탐지를 함께 건다.
 

@@ -14,6 +14,8 @@ Let's line up the finer keywords too. A **Lifecycle Hook** pauses an instance br
 
 > 🔍 **Going deeper**: The internal reason the ASG's health check splits into two kinds is that **the failure layers differ**. The EC2 status check watches system status as the hypervisor sees it (host hardware, network reachability) and instance status (whether the OS booted). But even if the OS is up fine, if the application process hangs or port 8080 stops responding, the EC2 check considers this "healthy." So you must pull the ALB/NLB **target-group health check** (which periodically probes an actual HTTP path or port) into the ASG's decision criterion, so that application-level failures are also judged "unhealthy" and instances are replaced. Omitting this setting produces a silent failure where "the health check passes but users get 503s" — a trap that fires often in practice.
 
+![EC2 status checks see only the host and the OS, so a hung app still looks healthy, and the ASG must use ELB health checks for app failures to replace the instance.](/diagrams/en/saa-c03-w12-d2-asg-health-check-layers.svg)
+
 > ⚠️ **Pitfall**: **If a NAT Gateway is in only one AZ, an AZ failure cuts internet for private subnets in other AZs too.** A NAT GW is an AZ-scoped resource, so if you place a NAT only in AZ-A and AZ-B's route table points at that NAT, then when AZ-A dies, the outbound internet (patching, external APIs) for AZ-B instances is paralyzed along with it. For true resilience you must **place a NAT Gateway in each AZ** and have that AZ's route table point at its own AZ's NAT. When you see "private-subnet internet resilience" on the exam, per-AZ NAT is the answer.
 
 ## Data Resilience Splits by "Which Mode You Replicate State In"

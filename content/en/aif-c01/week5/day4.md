@@ -97,6 +97,8 @@ When you use Bedrock, records are split into two layers. The names are similar, 
 - A requirement such as "we must retain the prompt and response content for audit purposes" is not met by CloudTrail alone. You must turn on model invocation logging.
 - Invocation logs contain exactly what the user typed. Because personal information may be in there, access control and encryption must also be applied to the log storage.
 
+![CloudTrail is on by default and records who called, while model invocation logging must be enabled to keep prompt and response content](/diagrams/en/aif-c01-w5-trail-vs-invocation-log.svg)
+
 ## Five AWS Services That Help with Compliance
 
 As services that help with governance and compliance, the exam guide lists AWS Config, Amazon Inspector, AWS Artifact, AWS CloudTrail, and AWS Trusted Advisor.

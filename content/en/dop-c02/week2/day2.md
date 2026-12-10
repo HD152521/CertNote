@@ -71,6 +71,8 @@ Let's examine each stage's details.
 
 The security of OIDC integration depends almost entirely on **how precise the `sub` condition in Trust Policy is**. If `sub` is a wildcard, the blast radius of a breach explodes.
 
+![Three sub conditions that narrow which workflows can assume the Role](/diagrams/en/dop-c02-w2-oidc-sub-ladder.svg)
+
 The `sub` value GitHub issues in JWT varies by context:
 
 | Workflow Context | sub Value |
@@ -318,13 +320,13 @@ Explanation: Accessing private resources = an execution environment inside the V
 
 **Question 5.** At which stage does the Required Reviewers feature of GitHub Environments provide protection?
 
-A) The code merge stage — it requires approval from designated reviewers before a PR is merged into main
-B) The workflow execution stage (approval before the deploy job starts)
-C) The AWS IAM stage — IAM checks the approver at role assumption time and withholds credential issuance
-D) The CloudFormation stack creation stage — it requires change set approval before stack changes are applied
+A) The pull request merge stage into main
+B) The workflow run stage, before the deploy job starts
+C) The AWS IAM role assumption stage
+D) The CloudFormation stack update stage
 
 **Answer: B**
-Explanation: GitHub Environments is a gate right before the deploy job. Protection for PR merges is handled by Branch Protection, a separate layer.
+Explanation: GitHub Environments is a gate right before the deploy job. Protection for PR merges is handled by Branch Protection, a separate layer. Why the others are wrong: A) it requires approval from designated reviewers before a PR is merged into main / C) IAM checks the approver at role assumption time and withholds credential issuance / D) it requires change set approval before stack changes are applied
 
 ---
 
@@ -366,13 +368,13 @@ Explanation: `pull_request` is safe for forks, while `pull_request_target` runs 
 
 **Question 9.** What are the default and maximum validity periods of temporary credentials issued through OIDC?
 
-A) Default 15 minutes, maximum 1 hour — fixed short to match the minimum unit of STS temporary credentials
-B) Default 1 hour, maximum 12 hours (set by the role MaxSessionDuration)
-C) Default 12 hours, maximum 24 hours — long enough to cover large overnight builds with a single token
-D) Unlimited — the credentials remain valid until the workflow ends and do not expire
+A) Default 15 minutes, maximum 1 hour (STS minimum)
+B) Default 1 hour, maximum 12 hours (MaxSessionDuration)
+C) Default 12 hours, maximum 24 hours (long builds)
+D) No expiry; valid until the workflow ends
 
 **Answer: B**
-Explanation: AssumeRoleWithWebIdentity defaults to 1 hour. Increasing the role `MaxSessionDuration` attribute allows up to 12 hours. If a build takes longer than 12 hours, the workflow must be split.
+Explanation: AssumeRoleWithWebIdentity defaults to 1 hour. Increasing the role `MaxSessionDuration` attribute allows up to 12 hours. If a build takes longer than 12 hours, the workflow must be split. Why the others are wrong: A) fixed short to match the minimum unit of STS temporary credentials / C) long enough to cover large overnight builds with a single token / D) the credentials remain valid until the workflow ends and do not expire
 
 ---
 
