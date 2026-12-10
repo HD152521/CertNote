@@ -28707,7 +28707,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "Domain Policy가 광역 우선 평가. Repository Policy 허용해도 Domain에서 차단되면 실패. KMS 키 정책에 사용 권한 grant도 필수."
+    "explanation": "Domain Policy와 Repository Policy는 함께 평가되고 명시적 Deny가 우선한다. Repository Policy가 허용해도 Domain Policy에 명시적 Deny가 있으면 실패. KMS 키 정책에 사용 권한 grant도 필수."
   },
   {
     "id": "dop-c02-w2-d3-q10",
@@ -154697,7 +154697,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "AWS 보안 자동 대응의 표준 골격은 \"보안 도구 → EventBridge → SSM Automation/Lambda\"다. GuardDuty는 finding을 EventBridge 이벤트로 발행하고, severity 점수(0.1~8.9 척도, 7.0 이상이 High)로 필터링한 규칙이 매칭되면 SSM Automation Runbook이 인스턴스의 SG를 격리 SG로 교체한다. AWS는 이 용도로 `AWS-IsolateEC2InstanceFromGuardDutyFinding` 같은 표준 Runbook을 제공한다. 폴링(A)은 비효율적이고 실시간성이 떨어지며, AWS의 권장 이벤트 구동 패턴이 아니다."
+    "explanation": "AWS 보안 자동 대응의 표준 골격은 \"보안 도구 → EventBridge → SSM Automation/Lambda\"다. GuardDuty는 finding을 EventBridge 이벤트로 발행하고, severity 점수(1.0~10.0 척도, 7.0~8.9가 High·9.0 이상이 Critical)로 필터링한 규칙이 매칭되면 SSM Automation Runbook이 인스턴스의 SG를 격리 SG로 교체한다. AWS는 이 용도로 `AWS-IsolateEC2InstanceFromGuardDutyFinding` 같은 표준 Runbook을 제공한다. 폴링(A)은 비효율적이고 실시간성이 떨어지며, AWS의 권장 이벤트 구동 패턴이 아니다."
   },
   {
     "id": "soa-c02-w9-d4-q6",
@@ -155117,7 +155117,7 @@
       }
     ],
     "answer": "B",
-    "explanation": "AWS 보안 자동 대응의 표준 골격은 \"보안 도구 → EventBridge → SSM Automation/Lambda\"다. GuardDuty는 finding을 EventBridge로 발행하고, severity(0.1~8.9 척도, 7.0 이상이 High)로 필터링한 규칙이 SSM Automation Runbook을 트리거해 인스턴스 SG를 격리 SG로 교체한다. AWS는 이 용도의 표준 Runbook을 제공한다. 폴링(A)은 실시간성이 떨어지고 AWS의 권장 이벤트 구동 패턴이 아니다. Config Rule 종료(C)·Inspector 패치(D)는 이 시나리오의 도구가 아니다."
+    "explanation": "AWS 보안 자동 대응의 표준 골격은 \"보안 도구 → EventBridge → SSM Automation/Lambda\"다. GuardDuty는 finding을 EventBridge로 발행하고, severity(1.0~10.0 척도, 7.0~8.9가 High·9.0 이상이 Critical)로 필터링한 규칙이 SSM Automation Runbook을 트리거해 인스턴스 SG를 격리 SG로 교체한다. AWS는 이 용도의 표준 Runbook을 제공한다. 폴링(A)은 실시간성이 떨어지고 AWS의 권장 이벤트 구동 패턴이 아니다. Config Rule 종료(C)·Inspector 패치(D)는 이 시나리오의 도구가 아니다."
   },
   {
     "id": "sqld-w1-d1-q1",
