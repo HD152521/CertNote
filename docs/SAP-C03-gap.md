@@ -75,6 +75,8 @@
 - `content/aws-certs/sap-c02/week15/day4.md`, `content/en/sap-c02/week15/day4.md` — 범위 미확인 메모만 추가(본문 삭제 없음)
 - 연습 문제(`## 📝 연습 문제`/`## Practice Questions`) 섹션, `content/exams/sap-c02.json`, `content/exams-en/sap-c02.json`은 건드리지 않음
 
+> **2026-12-10 3차(feat/sap-c03-gap2)**: §8-2 의 "없음" 6건과 내구성 Lambda 가 §9 에서 채워졌다. 아래 §8-2 표는 2차 점검 시점 기록이다.
+
 ## 8. 2026-12-10 2차 점검 — 공식 비교표 기준 (갱신)
 
 출처: `.../solutions-architect-professional-03/sap-03-comparison.html`(2026-12-10 전문 확인). 노트 존재 여부는 `content/aws-certs/sap-c02/` grep 파일 수 기준이다(문장 수준 정독 아님 — 파일이 있어도 깊이가 얕을 수 있다).
@@ -89,7 +91,7 @@
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | VPC Lattice | **없음(0 파일)** | 1.1 서비스 메시. 후속 보강 후보 1순위 |
-| Verified Access | **없음(0)** | 2.1/네트워크 보안 |
+| Verified Access | **없음(0)** → §9 신설 | 2.1/네트워크 보안(시험 가이드 Skill 2.1.4 예시, 공식 가이드 확인) |
 | Verified Permissions | **없음(0)** | 2.1 애플리케이션 인가 |
 | Security Lake | **없음(0)** | 거버넌스·중앙 로깅 |
 | Bedrock Evaluations | **없음(0)** | Task 5.2 신규. AgentCore(1)·Guardrails(3)·Knowledge Bases(3)는 있음 |
@@ -103,3 +105,33 @@
 ### 8-3. 남은 일(이번 PR 범위 밖)
 - 위 "없음" 6건과 "얕음" 항목의 신규 절 작성(새 콘텐츠 작성이므로 별도 라운드).
 - 삭제 3건·서비스 제거 목록에 해당하는 노트 일차(미디어 `week15/day4` 등)의 축소·재배치 결정.
+
+## 9. 2026-12-10 3차 — 신규 항목 절 추가 (한·영, 각 4문항: 단일 3 + 복수 1)
+
+공식 문서를 직접 열어 확인한 사실만 썼다. 추가 위치와 근거 URL:
+
+| 항목 | 추가 위치 | 근거(공식) |
+|---|---|---|
+| VPC Lattice | week7/day4 (서비스 메시) | https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html |
+| Verified Access | week3/day3 (VPN) | https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html , https://docs.aws.amazon.com/verified-access/latest/ug/auth-policies.html |
+| Verified Permissions | week1/day2 (IAM·인가) | https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html , .../terminology.html |
+| Security Lake | week11/day3 (통합 관제) | https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html , .../subscriber-management.html , .../manage-regions.html |
+| Bedrock Evaluations | week10/day2 (Bedrock) | https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html , .../evaluation-judge.html , .../evaluation-kb.html |
+| 위협 모델링 | week13/day2 (보안 기둥) | https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_securely_operate_threat_model.html |
+| 내구성 Lambda | week8/day2 (Step Functions) | https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html , .../durable-step-functions.html , .../durable-best-practices.html , https://docs.aws.amazon.com/durable-execution/patterns/best-practices/determinism/ , .../idempotency/ |
+| 공식 도메인·신규 항목 목록 | — | .../solutions-architect-professional-03/solutions-architect-professional-03.html , .../sap-03-comparison.html |
+
+week16 day1~4 는 #175 에서 도입부가 정합됐으나 "정리"·"내일" 문장에 옛 C02 번호(도메인 1~4 로 뒤바뀐 번호)가 남아 있어, 이름 + "옛 C02 도메인 N" 표기로 고쳤다(한·영).
+
+### 9-1. 확인 필요 (쓰지 않은 것)
+- Verified Access 의 구성 개념 페이지(인스턴스·그룹·엔드포인트 유형·지원 신뢰 제공자 벤더 목록)는 공식 페이지 본문이 도구로 열리지 않아 확인하지 못했다. 엔드포인트 유형, 특정 벤더(기기 신뢰 제공자) 이름은 본문에 쓰지 않았다.
+- VPC Lattice 와 PrivateLink·Transit Gateway 의 공식 비교 문서는 확인하지 못했다. 본문의 "겹치는 CIDR 지원"은 공식 문서에 명시된 사실이고, 피어링·TGW 가 겹치는 CIDR 을 못 푼다는 서술은 기존 노트의 일반 지식이다.
+- Security Lake 위임 관리자(delegated administrator)·커스텀 소스 OCSF 변환 책임·소스별 요금은 확인하지 못했다.
+- Bedrock Evaluations 의 빌트인 지표 이름 전체 목록과 사람 평가 작업 팀 구성 세부는 확인하지 못했다(유형 4가지·데이터셋 요건만 기재).
+- 내구성 Lambda 의 최대 대기 외 쿼터, 지원 런타임 표(SDK 문서는 7개 언어, 비교표는 JS/Python 만 표기)의 차이는 공식 문서끼리 불일치해 "SDK 가 지원하는 언어"로만 서술했다.
+- Task 2.2 의 ML-DSA(서명 포스트 퀀텀)는 week11/day1 에 ML-KEM 만 있다. 후속 보강 후보.
+
+### 9-2. 남은 일(이번 PR 범위 밖)
+- §8-2 의 "얕음" 항목: CloudWatch RUM, CodeCommit, AWS Transform, Data Lifecycle Manager, Data Transfer Terminal, Container Insights·ECR 이미지 스캔 심화, API Gateway WebSocket, 멀티 클러스터 EKS/ECS DR, 관측 비용 최적화(로그 필터링·메트릭 집계).
+- 그림 후보(이번 PR 제외): VPC Lattice 서비스 네트워크 구성도, Verified Access 요청 평가 흐름, Security Lake 소스-구독자-롤업 Region 흐름, 내구성 Lambda 체크포인트·리플레이 타임라인.
+- week15/day4(미디어)·week7/day4 의 "App Mesh 를 시험이 여전히 정답으로 인정" 서술은 SAP-C03 서비스 목록(App Mesh 미기재, VPC Lattice·Service Connect 가 예시)과 어긋날 수 있어 별도 점검 필요.

@@ -247,6 +247,29 @@ Site-to-Site VPN is the most frequently used hybrid connectivity solution in AWS
 
 ---
 
+## AWS Verified Access — Per-Request Trust Evaluation for Application Access Without a VPN (New in SAP-C03)
+
+**Definition**: AWS Verified Access provides secure access to applications without requiring a virtual private network (VPN). It evaluates each application access request and allows access to an application only when the user meets the specified security requirements. A traditional model evaluates access once and then grants access to all applications. Verified Access evaluates every request in real time, which makes it hard for a bad actor to move from one application to another.
+
+**Key concepts**
+- **Trust provider**: an identity or device management service that sends trust data such as user identity or device state. Both AWS and third-party services can be used
+- **Access policy (Verified Access policy)**: written in Cedar and evaluated against the trust data from the configured trust providers. You can define it when you create a group or an endpoint, and until a policy is defined all access requests are blocked
+- **Logs**: every access attempt is logged, giving central visibility for audits and incident response
+- **Pricing**: an hourly charge for each application plus the amount of data processed
+- **Exam guide mapping**: the SAP-C03 exam guide lists AWS Verified Access as an example under Task 2.1, Skill 2.1.4 (design data perimeter controls and external access validation solutions)
+
+**Exam scenario**: Contractors and employees reach several internal web applications. VPN-related support cases are frequent, and once connected a user can see the whole internal network. To open applications one by one after checking the device security state and user group on every request, use Verified Access.
+
+**Selection criteria**
+- You must check user and device trust **per application** and **per request**, not for the whole network: Verified Access
+- The requirements are a better user experience (no VPN client to install or connect) and centralized audit logs: Verified Access
+- Administrative work that needs the user inside the private network (subnets and routing): Client VPN is the more natural fit
+
+**Traps**
+- It is not "open until a policy is added"; it is the opposite. With no policy, every request is blocked
+- Verified Access uses the **authenticated user identity and device state** as inputs. It is not a stand-alone service that authenticates users without a trust provider
+- It controls application access and solves a different layer than the tunnel encryption of the VPN options covered earlier
+
 ## 📝 Practice Questions
 
 **Question 1.** Emergency situation: must connect on-premises data center and AWS immediately (within minutes). Direct Connect provisioning is underway but 6 weeks remain. Most suitable temporary connection:
@@ -320,3 +343,50 @@ D) Upgrade to faster internet circuit
 Explanation: Accelerated Site-to-Site VPN uses Global Accelerator Anycast to immediately enter AWS global backbone from nearest Korea AWS edge location (Seoul). Only Korea~Seoul edge segment traverses internet; Seoul~us-east-1 segment goes through AWS backbone ensuring stable latency. Faster internet circuit (D) doesn't resolve internet path latency variation itself. CloudFront (A) is HTTP/HTTPS content delivery service unrelated to IPsec VPN. MTU reduction (B) reduces fragmentation but doesn't resolve latency variation. Accelerated VPN only available on TGW-connected VPN.
 
 ---
+
+**Question 7.** Contractors access five internal web applications. The company wants to eliminate the VPN, check the user group and device security state on every request, allow access only per application, and audit every access attempt centrally. Which service fits best?
+
+A) Create a Client VPN endpoint and limit application access with subnet associations and authorization rules
+B) Connect the contractor network and the VPC with AWS Site-to-Site VPN
+C) Allow only the contractor public IP addresses on the Application Load Balancer with security groups
+D) Connect identity and device trust providers to AWS Verified Access and define access policies
+
+**Answer: D**
+Explanation: Verified Access needs no VPN, evaluates the trust data from user and device trust providers against policies on every request, and logs every access attempt. Client VPN brings the user into the private network, so per-application, per-request device evaluation does not match the requirement. Site-to-Site VPN connects networks and has nothing to do with individual users. Allowing public IPs cannot see user or device state. Trap: "remove the VPN plus per-request user and device evaluation" points to Verified Access.
+
+---
+
+**Question 8.** A security engineer created a new Verified Access endpoint but has not defined an access policy yet. What happens when a user tries to reach the application?
+
+A) All access requests are blocked
+B) Every user who passes the trust provider is allowed
+C) A default endpoint policy automatically allows access even without a group policy
+D) Access is allowed when device trust data is missing and blocked when it is present
+
+**Answer: A**
+Explanation: The documentation says a group or endpoint can be created without a policy, but until a policy is defined all access requests are blocked. The default is deny, and access must be allowed explicitly with a Cedar policy. There is no automatic default allow policy. Behavior based on device trust data is determined by conditions written in a policy, and with no policy there is no basis for a decision.
+
+---
+
+**Question 9.** A single VPN connection lets employees reach every internal application, and lateral movement was flagged as a risk. What is the fundamental reason Verified Access reduces this risk?
+
+A) It strengthens VPN tunnel encryption to prevent eavesdropping
+B) It puts all users in isolated sessions on the same subnet
+C) It evaluates each application request instead of evaluating access once and applying it to the whole session
+D) It reduces the IAM permissions granted to user accounts
+
+**Answer: C**
+Explanation: The documentation explains that a traditional model evaluates access once and grants access to all applications, whereas Verified Access evaluates each application access request in real time, making it difficult to move from one application to another. The difference is the timing and unit of evaluation, not encryption strength. Isolated subnet sessions and IAM permissions are unrelated to how this service works.
+
+---
+
+**Question 10.** Which TWO statements about AWS Verified Access are correct?
+
+A) Access policies are written in Cedar and evaluate trust data sent by trust providers
+B) Users must first connect to the VPC with a VPN client
+C) With a trust provider but no access policy, requests are allowed
+D) Trust providers must be AWS services; third-party services are not supported
+E) Every access attempt is logged, which supports audits and incident response
+
+**Answer: A, E**
+Explanation: Access policies use Cedar and evaluate trust data, and all access attempts are logged for audits. Not needing a VPN is the core value. Without a policy, requests are blocked. Trust providers can be AWS or third-party services.

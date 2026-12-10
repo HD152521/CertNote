@@ -105,9 +105,9 @@ The hard part of decomposing a monolith is not the code but the **shared databas
 
 ## Summary
 
-Domain 3 hinges on **instant 7R answers + understanding tool internals + bandwidth math**. Insights: (1) with a time constraint, Rehost (MGN) first, then Refactor incrementally on the cloud, as GE's failure vs. Capital One's success proves, (2) MGN is block continuous replication (= a sibling engine of DRS), DMS CDC reads the transaction log for zero downtime, and SCT is added only for heterogeneous, (3) "tens to hundreds of TB + limited bandwidth" is a hybrid of Snow + an online delta, since PB over the line is impossible, (4) don't big-bang rewrite a monolith: strangle it gradually with the Strangler Fig, and separate the shared DB with database-per-service + Saga. Exam trap: "Is SCT needed for a homogeneous migration?" → No, DMS alone is enough.
+Migration and modernization (old C02 Domain 4, C03 Task 4.1) hinges on **instant 7R answers + understanding tool internals + bandwidth math**. Insights: (1) with a time constraint, Rehost (MGN) first, then Refactor incrementally on the cloud, as GE's failure vs. Capital One's success proves, (2) MGN is block continuous replication (= a sibling engine of DRS), DMS CDC reads the transaction log for zero downtime, and SCT is added only for heterogeneous, (3) "tens to hundreds of TB + limited bandwidth" is a hybrid of Snow + an online delta, since PB over the line is impossible, (4) don't big-bang rewrite a monolith: strangle it gradually with the Strangler Fig, and separate the shared DB with database-per-service + Saga. Exam trap: "Is SCT needed for a homogeneous migration?" → No, DMS alone is enough.
 
-Tomorrow (Day 79) we wrap up Domain 4, continuous improvement (observability, automation, SRE), together with SRE theory.
+Tomorrow (Day 79) we wrap up continuous improvement (old C02 Domain 3; observability, automation, SRE), together with SRE theory.
 
 ---
 

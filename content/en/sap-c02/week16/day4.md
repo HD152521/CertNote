@@ -149,7 +149,7 @@ The **4 Golden Signals** of the Google SRE Book (the 4 to measure first when mon
 
 ## Wrap-Up
 
-Domain 4 is the cloud application of SRE. The core cycle: **measure (three pillars of observability, SLI/SLO, Error Budget) → automate (eliminate Toil, SSM and EventBridge self-healing) → deploy gradually (Blue/Green, Canary, schema compatibility) → continuously optimize cost, resilience, and security (FinOps, chaos engineering)**. On the exam, when you see the keywords "minimal operational burden, minimal human intervention, automatic recovery," the answer is almost always automation such as SSM, EventBridge, and Incident Manager. The historical incidents (the 2017 S3 typo outage, Netflix Chaos Monkey) explain why "runbooks as code and controlled fault injection" are the right answers.
+Continuous improvement (old C02 Domain 3, spread across C03 Domains 3, 4, and 5) is the cloud application of SRE. The core cycle: **measure (three pillars of observability, SLI/SLO, Error Budget) → automate (eliminate Toil, SSM and EventBridge self-healing) → deploy gradually (Blue/Green, Canary, schema compatibility) → continuously optimize cost, resilience, and security (FinOps, chaos engineering)**. On the exam, when you see the keywords "minimal operational burden, minimal human intervention, automatic recovery," the answer is almost always automation such as SSM, EventBridge, and Incident Manager. The historical incidents (the 2017 S3 typo outage, Netflix Chaos Monkey) explain why "runbooks as code and controlled fault injection" are the right answers.
 
 Tomorrow (Day 80) is the wrap-up of all 16 weeks + a practice exam + D-Day strategy.
 

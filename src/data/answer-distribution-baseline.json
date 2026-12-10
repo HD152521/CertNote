@@ -110,15 +110,15 @@
     "topCount": 122
   },
   "sap-c02": {
-    "total": 632,
+    "total": 653,
     "counts": {
-      "D": 158,
-      "B": 158,
-      "C": 158,
-      "A": 158
+      "D": 165,
+      "B": 161,
+      "C": 163,
+      "A": 164
     },
-    "topLetter": "A",
-    "topCount": 158
+    "topLetter": "D",
+    "topCount": 165
   },
   "scs-c03": {
     "total": 318,

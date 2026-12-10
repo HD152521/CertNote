@@ -149,7 +149,7 @@ Google SRE Book의 **4 Golden Signals**(서비스 모니터링 시 우선 측정
 
 ## 정리
 
-도메인 4는 SRE의 클라우드 적용이다. 핵심 사이클: **측정(관측성 3기둥·SLI/SLO·Error Budget) → 자동화(Toil 제거, SSM·EventBridge self-healing) → 점진 배포(Blue/Green·Canary, 스키마 호환성) → 비용·복원력·보안의 지속 최적화(FinOps·카오스 엔지니어링)**. 시험은 "운영 부담 최소·사람 개입 최소·자동 복구" 키워드가 보이면 거의 항상 SSM·EventBridge·Incident Manager 같은 자동화가 답이다. 역사적 사고(2017 S3 오타 장애·Netflix Chaos Monkey)가 왜 "코드로 된 runbook·통제된 장애 주입"이 정답인지를 설명한다.
+지속적 개선(옛 C02 도메인 3, C03에서는 도메인 3·4·5)은 SRE의 클라우드 적용이다. 핵심 사이클: **측정(관측성 3기둥·SLI/SLO·Error Budget) → 자동화(Toil 제거, SSM·EventBridge self-healing) → 점진 배포(Blue/Green·Canary, 스키마 호환성) → 비용·복원력·보안의 지속 최적화(FinOps·카오스 엔지니어링)**. 시험은 "운영 부담 최소·사람 개입 최소·자동 복구" 키워드가 보이면 거의 항상 SSM·EventBridge·Incident Manager 같은 자동화가 답이다. 역사적 사고(2017 S3 오타 장애·Netflix Chaos Monkey)가 왜 "코드로 된 runbook·통제된 장애 주입"이 정답인지를 설명한다.
 
 내일(Day 80)은 16주 전체 마무리 + 실전 모의고사 + D-Day 전략이다.
 
