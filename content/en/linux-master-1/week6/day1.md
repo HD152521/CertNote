@@ -141,6 +141,8 @@ kill -l              # full list of signal numbers <-> names
 
 > ⚠️ **Trap**: You must not always reach for 9 first. The correct order is to **try 15 (graceful termination) first, and use 9 (forced) only if the process still won't die**. Also remember that SIGKILL (9) and SIGSTOP (19) are the only two signals that cannot be ignored or blocked.
 
+![kill sends SIGTERM (15) by default so the process can clean up, and only if it stays does SIGKILL (9) remove it at once](/diagrams/en/linux-master-1-w6-signal-15-then-9.svg)
+
 - To kill many processes by name at once, use `killall` (by name) or `pkill` (by pattern).
 
 ```bash

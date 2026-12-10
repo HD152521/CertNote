@@ -1,6 +1,6 @@
 # Day 5 - 최종 종합: 시험 채점 메커니즘, 출제 심리, 키워드 디코딩, 시나리오 모의고사 12문항 + D-Day 전략
 
-80일의 마지막 날이다. 오늘은 새 개념을 배우지 않는다. 대신 **시험이 어떻게 채점되고, 출제자가 어떤 심리로 오답(distractor)을 까는지**를 분해하고, 그동안 쌓은 4개 도메인 지식을 "키워드 → 직답" 반사로 압축한 뒤, 실전 길이의 시나리오 모의고사 12문항으로 마무리한다. SAP-C03은 지식 시험이 아니라 **판단 시험**이다 — 정답처럼 보이는 선택지 사이에서 "요구를 가장 정확히, 가장 낮은 운영 부담으로 충족하는 단 하나"를 고르는 능력을 측정한다.
+80일의 마지막 날이다. 오늘은 새 개념을 배우지 않는다. 대신 **시험이 어떻게 채점되고, 출제자가 어떤 심리로 오답(distractor)을 까는지**를 분해하고, 그동안 쌓은 5개 도메인(C03) 지식을 "키워드 → 직답" 반사로 압축한 뒤, 실전 길이의 시나리오 모의고사 12문항으로 마무리한다. SAP-C03은 지식 시험이 아니라 **판단 시험**이다 — 정답처럼 보이는 선택지 사이에서 "요구를 가장 정확히, 가장 낮은 운영 부담으로 충족하는 단 하나"를 고르는 능력을 측정한다.
 
 ## 시험 채점·구조의 내부 메커니즘
 
@@ -58,14 +58,15 @@ Pro 시험은 정답을 직접 말하지 않고 **암호화된 키워드**로 �
 
 > 🎯 **시나리오**: 한 지문이 "스타트업이 빠르게 성장 중이며 엔지니어가 3명뿐이고 운영에 시간을 쓸 수 없다"고 하면, 이건 비용·규모가 아니라 **"운영 부담 최소 → 가장 관리형/서버리스 선택지"**를 고르라는 암호다. 같은 아키텍처라도 "전담 SRE 팀이 있고 세밀한 제어가 필요하다"면 EC2·EKS 같은 더 통제 가능한 선택지로 기운다. **조직 맥락이 곧 정답 가중치**다.
 
-## 4개 도메인 한 페이지 압축 (SAP-C02 도메인 구분)
+## 5개 도메인 한 페이지 압축 (SAP-C03 도메인 구분)
 
 | 도메인 | 비중 | 핵심 도구 | 정답 반사 |
 |--------|------|----------|----------|
-| 1. 조직 복잡도 | 26% | Org·SCP·Control Tower·TGW·DX·PrivateLink·Outposts | 계정=격리, SCP=천장, TGW=O(N), Snow=대역폭 |
-| 2. 신규 솔루션 | 29% | Lambda·Fargate·Aurora·DynamoDB·EventBridge·Kinesis | CAP/PACELC, 결합도 분리, fan-out |
-| 3. 마이그·현대화 | 20% | MGN·DMS+SCT·Snow·App2Container·Strangler Fig | Rehost 먼저, CDC 무중단, 빅뱅 금지 |
-| 4. 지속 개선 | 25% | CloudWatch·SSM·CodeDeploy·FIS·Compute Optimizer | SRE, Toil 자동화, 점진 배포, FinOps |
+| 1. 클라우드 기반 아키텍처 설계·구현 | 25% | Lambda·Fargate·Aurora·DynamoDB·EventBridge·Kinesis·TGW·DX·PrivateLink·Bedrock | CAP/PACELC, 결합도 분리, fan-out, TGW=O(N), Snow=대역폭 |
+| 2. 보안·규정 준수·거버넌스 | 25% | Org·SCP/RCP·Control Tower·IAM Identity Center·KMS·Bedrock Guardrails | 계정=격리, SCP=천장, 키 경계, 데이터 주권 |
+| 3. 비용 최적화 아키텍처 설계 | 15% | Savings Plans·Compute Optimizer·S3 Intelligent-Tiering·Cost Categories | 약정 vs 온디맨드, 사설 경로로 전송비 절감, FinOps |
+| 4. 복원력·마이그레이션·비즈니스 연속성 | 15% | MGN·DMS+SCT·DRS·AWS Backup·FIS·Resilience Hub | Rehost 먼저, CDC 무중단, RTO/RPO 매핑, 빅뱅 금지 |
+| 5. 운영 우수성 및 자동화 | 20% | CloudFormation·CDK·CodePipeline·CloudWatch·SSM·CodeDeploy | Toil 자동화, 점진 배포, SRE·SLO |
 
 ## 정리
 

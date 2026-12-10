@@ -93,6 +93,8 @@ Session Manager의 보안 모델은 **제로 트러스트(Zero Trust)** 철학�
 
 도메인 4의 비밀 관리에서 Secrets Manager와 Parameter Store SecureString의 선택은 거의 항상 **자동 회전(rotation)**이라는 한 단어로 갈린다. 둘 다 비밀을 KMS로 암호화해 저장하지만, 설계 목적이 다르다.
 
+![자동 회전이 필요하면 Secrets Manager, 아니면 Parameter Store 를 고르는 기준](/diagrams/soa-c02-w12-secrets-vs-parameter.svg)
+
 Parameter Store는 본래 **설정값 저장소**다 — 애플리케이션 설정, 환경 변수, 기능 플래그 같은 값을 계층적 경로(`/app/prod/db-host`)로 관리한다. SecureString 타입으로 비밀도 암호화해 담을 수 있지만, **자동 회전 기능은 없다**. 표준 티어는 무료이고, 단순하다.
 
 Secrets Manager는 처음부터 **비밀 전용**으로 설계됐고, 핵심 차별점이 자동 회전이다. RDS·Redshift·DocumentDB는 내장 회전을 지원하고, 그 외 비밀은 Lambda 회전 함수로 주기적으로 새 비밀을 생성·교체한다. 회전에서 중요한 것은 **무중단**이다 — 새 비밀을 만들고(create), 대상 시스템에 적용하고(set), 검증하고(test), 활성 버전을 전환(finish)하는 4단계로, 애플리케이션이 끊김 없이 새 비밀로 넘어가게 한다. 또 Cross-Region Replication으로 비밀을 여러 리전에 복제할 수 있다(DR·멀티리전 앱).

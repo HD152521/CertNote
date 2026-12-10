@@ -93,6 +93,8 @@ Request evaluation decision tree
 
 In Domain 4's secret management, the choice between Secrets Manager and Parameter Store SecureString is almost always split by the single word **automatic rotation**. Both store secrets encrypted with KMS, but their design purposes differ.
 
+![Choose Secrets Manager if automatic rotation is needed, otherwise Parameter Store](/diagrams/en/soa-c02-w12-secrets-vs-parameter.svg)
+
 Parameter Store is originally a **configuration value store**: it manages values like application settings, environment variables, and feature flags through hierarchical paths (`/app/prod/db-host`). You can also put secrets in encrypted with the SecureString type, but **there is no automatic rotation feature**. The standard tier is free and simple.
 
 Secrets Manager was designed **for secrets only** from the start, and its key differentiator is automatic rotation. RDS, Redshift, and DocumentDB support built-in rotation, and for other secrets a Lambda rotation function periodically generates and replaces the new secret. What matters in rotation is **no downtime**: a 4-step process of creating the new secret (create), applying it to the target system (set), verifying (test), and switching the active version (finish) lets the application move to the new secret without interruption. You can also replicate secrets to multiple Regions with Cross-Region Replication (for DR and multi-Region apps).

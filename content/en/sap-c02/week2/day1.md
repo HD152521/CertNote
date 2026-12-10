@@ -2,7 +2,7 @@
 
 Almost every company starting to use AWS goes through the same path. At the beginning, there is **just one account**. A handful of developers all log into the same root account via the console and create EC2 instances and spin up RDS databases. As the team grows, IAM Users are created, then IAM Groups. Then the security team says "you can't keep production and development in the same account." So a separate development account and production account are created. Over time, those two become five, then forty, then a hundred. And at some point, IAM policy conflicts, inability to split costs by department, and security incidents spreading from one account to another all hit at the same time.
 
-Before AWS Organizations went GA in 2017, all of this was **an operational problem that customers had to solve themselves**. Netflix managed 100+ accounts with their own tool Cloudaco, and Capital One created [Cloud Custodian](https://cloudcustodian.io/). Then in 2017, AWS began providing a standard API for "grouping multiple accounts into a single management unit." That's Organizations. And that's where Domain 1 of SAP-C02 (26%) starts.
+Before AWS Organizations went GA in 2017, all of this was **an operational problem that customers had to solve themselves**. Netflix managed 100+ accounts with their own tool Cloudaco, and Capital One created [Cloud Custodian](https://cloudcustodian.io/). Then in 2017, AWS began providing a standard API for "grouping multiple accounts into a single management unit." That's Organizations. And that's where SAP-C03 Domain 2, Security, Compliance, and Governance (25%), starts.
 
 Today we begin with the fundamental question "why multi-account?" and then move through Organizations' structure, OU design standards, Management account risks, and account automation. If you see a question in the Pro exam asking "how do I group N accounts?", this thinking tool should immediately come to mind.
 
@@ -170,7 +170,7 @@ aws organizations list-accounts-for-parent --parent-id ou-yyyy
 
 The picture we've drawn today is threefold. First, multi-account is a tool solving **4 distinct dimensions simultaneously: isolation, billing, compliance, operations**. Second, Organizations operates on a **3-layer hierarchy of Root → OU → Account**, and OUs group by common policy, not org chart. Third, Management accounts hold billing and Org management only—never deploy workloads—and new accounts are automated via Account Factory (or AFT).
 
-This threefold vision is the starting point of Domain 1. Next we explore **Service Control Policy (SCP)** attached atop OUs. SCP is the most frequently appearing single topic in the Pro exam, and understanding "it's a ceiling, not a grant" is half the battle.
+This threefold vision is the starting point of the governance domain (SAP-C03 Domain 2). Next we explore **Service Control Policy (SCP)** attached atop OUs. SCP is the most frequently appearing single topic in the Pro exam, and understanding "it's a ceiling, not a grant" is half the battle.
 
 ---
 

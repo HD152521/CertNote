@@ -176,31 +176,31 @@ Week 3은 컴퓨팅(EC2, ASG, ELB)이다. 네트워크 위에 워크로드가 �
 
 **문제 1.** 한 핀테크가 Private 서브넷의 ECS 태스크가 outbound API를 호출해야 한다. 전체 AZ 장애에도 outbound가 유지되도록 설계하려면?
 
-A) 단일 NAT GW + 모든 Private 서브넷이 그것을 라우팅 — 비용은 가장 싸지만 NAT가 위치한 AZ가 죽으면 전 서브넷의 outbound가 동시에 끊겨, 전체 AZ 장애 내성이라는 요구를 정면으로 위반함
+A) 단일 NAT GW + 모든 Private 서브넷이 그것을 라우팅
 
 B) AZ별 NAT GW + 같은 AZ Private 서브넷이 같은 AZ NAT 라우팅
 
-C) NAT Instance를 ASG로 — EC2 기반 NAT를 ASG로 자동 복구할 수는 있으나, 단일 인스턴스 교체에 수 분이 걸리고 처리량 한계·관리 부담이 커 관리형 NAT GW의 가용성에 못 미침
+C) NAT Instance를 ASG로
 
-D) IGW를 Private 서브넷에 부착 — Private 인스턴스는 Public IP가 없어 IGW를 붙여도 응답을 받지 못하므로 outbound 자체가 성립하지 않음
+D) IGW를 Private 서브넷에 부착
 
 **정답: B**
-해설: (zonal) NAT GW는 AZ scoped(Regional NAT GW는 2025-11 추가된 별도 옵션, 시험 정답 기준은 AZ별 NAT). AZ별로 두고 같은 AZ Private이 같은 AZ NAT를 쓰면 한 AZ가 죽어도 다른 AZ는 살아남는다. 비용은 약 2배지만 RTO는 0이 된다. 단일 AZ 절약은 사고 한 번이면 다 무너진다(2020년 Single-AZ NAT 사고가 정확히 이 케이스). D가 오답인 이유는 IGW를 붙여도 Private 인스턴스는 Public IP가 없어 응답을 못 받기 때문 — IGW는 Public IP가 있는 인스턴스에만 양방향이 성립한다.
+해설: (zonal) NAT GW는 AZ scoped(Regional NAT GW는 2025-11 추가된 별도 옵션, 시험 정답 기준은 AZ별 NAT). AZ별로 두고 같은 AZ Private이 같은 AZ NAT를 쓰면 한 AZ가 죽어도 다른 AZ는 살아남는다. 비용은 약 2배지만 RTO는 0이 된다. 단일 AZ 절약은 사고 한 번이면 다 무너진다(2020년 Single-AZ NAT 사고가 정확히 이 케이스). D가 오답인 이유는 IGW를 붙여도 Private 인스턴스는 Public IP가 없어 응답을 못 받기 때문 — IGW는 Public IP가 있는 인스턴스에만 양방향이 성립한다. 오답 분석: A) 비용은 가장 싸지만 NAT가 위치한 AZ가 죽으면 전 서브넷의 outbound가 동시에 끊겨, 전체 AZ 장애 내성이라는 요구를 정면으로 위반함 / C) EC2 기반 NAT를 ASG로 자동 복구할 수는 있으나, 단일 인스턴스 교체에 수 분이 걸리고 처리량 한계·관리 부담이 커 관리형 NAT GW의 가용성에 못 미침
 
 ---
 
 **문제 2.** 운영자가 Production EC2에 SSH로 접근해야 한다. 가장 보안 우수한 방법은?
 
-A) Public IP + SSH 키 — 인스턴스를 인터넷에 직접 노출하고 22 포트를 열어 두는 방식이라 스캐닝·무차별 대입 공격 표면이 최대가 되어 가장 위험함
+A) Public IP + SSH 키
 
-B) Bastion + SSH 키 — 점프 호스트로 노출을 한 단계 줄이지만 여전히 22 포트와 SSH 키 관리가 남고, Bastion 자체가 단일 장애점이자 침해 표적이 됨
+B) Bastion + SSH 키
 
 C) Session Manager
 
-D) ClientVPN + SSH 키 — VPN으로 네트워크 경계를 좁혀도 결국 22 포트와 SSH 키 기반 접속이 그대로 남아, 포트 0개의 완전한 Zero Trust 접근에는 미치지 못함
+D) ClientVPN + SSH 키
 
 **정답: C**
-해설: 22 포트 자체를 닫고, IAM 정책으로 접근 제어, 모든 세션이 CloudWatch Logs/S3에 자동 저장. Zero Trust 모델(NIST SP 800-207). 인바운드 포트가 0개라 공격 표면이 구조적으로 사라진다. B(Bastion)도 흔한 답이지만 여전히 22 포트와 키 관리 부담이 남고, Bastion 자체가 단일 장애점·침해 표적이 된다. 완전 격리 환경이면 SSM/SSMmessages/EC2messages Interface Endpoint 3개를 추가로 둔다.
+해설: 22 포트 자체를 닫고, IAM 정책으로 접근 제어, 모든 세션이 CloudWatch Logs/S3에 자동 저장. Zero Trust 모델(NIST SP 800-207). 인바운드 포트가 0개라 공격 표면이 구조적으로 사라진다. B(Bastion)도 흔한 답이지만 여전히 22 포트와 키 관리 부담이 남고, Bastion 자체가 단일 장애점·침해 표적이 된다. 완전 격리 환경이면 SSM/SSMmessages/EC2messages Interface Endpoint 3개를 추가로 둔다. 오답 분석: A) 인스턴스를 인터넷에 직접 노출하고 22 포트를 열어 두는 방식이라 스캐닝·무차별 대입 공격 표면이 최대가 되어 가장 위험함 / D) VPN으로 네트워크 경계를 좁혀도 결국 22 포트와 SSH 키 기반 접속이 그대로 남아, 포트 0개의 완전한 Zero Trust 접근에는 미치지 못함
 
 ---
 

@@ -31,6 +31,8 @@
 | Sessions are very long and summarization is needed | **Compaction**, which summarizes the history, becomes necessary - but also consider the summary loss risk learned in F28 |
 | You must keep using information that goes beyond the session (user preferences, etc.) | **Memory**, which stores outside the context window, is the right direction |
 
+![Short sessions need nothing; piled-up tool results call for editing, very long sessions for compaction, and cross-session information for memory](/diagrams/en/ccar-p-w3-d2-scale-signals.svg)
+
 > ⚠️ **Trap**: There is no ranking such as "compaction is a more advanced technique than memory." Compaction reduces information inside the current session, while memory preserves information beyond the session, so they solve different problems.
 
 ## Treat Numbers as a Procedure of Checking the Documentation

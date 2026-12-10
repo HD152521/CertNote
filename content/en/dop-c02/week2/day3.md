@@ -104,9 +104,11 @@ This structure's value has multiple layers:
 
 > 📚 **Case Study**: A payments company updated all internal builds to Log4j 2.17.1 within 4 hours during December 2021's Log4Shell crisis. The secret: adding a blocking policy to CodeArtifact's shared-cache Repository—"Log4j 2.0-2.16 packages deny ReadFromRepository". Builds automatically requested new versions; all environments upgraded consistently. Without CodeArtifact, this control was impossible with external npm/Maven directly.
 
-## Three Permission Layers — IAM + Repository Policy + Domain Policy Evaluation Order
+## Three Permission Layers — How IAM + Repository Policy + Domain Policy Are Evaluated
 
 CodeArtifact controls permissions with three policy layers. This is where exams confuse students.
+
+![The Domain Policy and Repository Policy are both evaluated with no fixed order, an explicit Deny wins, and another account needs an Allow in both a resource policy and its identity policy](/diagrams/en/dop-c02-w2-codeartifact-policy-layers.svg)
 
 | Layer | Defined At | Scope | Analogy |
 |-------|-----------|-------|---------|
@@ -114,20 +116,17 @@ CodeArtifact controls permissions with three policy layers. This is where exams 
 | **Repository Policy** | Repository itself | Who can access that Repository (cross-account included) | "Who can enter this Repository" |
 | **Domain Policy** | Domain itself | Broad impact on all assets/Repositories within Domain | "Rules applying to entire Domain" |
 
-Evaluation order:
+How evaluation works: the Domain Policy and Repository Policy are not gates passed in a fixed order — when both exist, **both are evaluated together**.
 
 ```
-1. Domain Policy evaluation (broad deny first)
-   └→ explicit Deny → immediate rejection
-2. Repository Policy evaluation
-   └→ explicit Deny → immediate rejection
-3. IAM Identity Policy evaluation
-   └→ explicit Allow required
-
-cross-account requires Allow on both sides (Identity + Resource)
+- An explicit Deny in any policy beats an Allow elsewhere and refuses the request
+- An Allow in just one resource policy (Domain or Repository) is enough
+  (omitting the action from the Repository Policy is not an implicit deny if the Domain Policy allows it)
+- Principal in the domain owner / repository administrator account: an Allow in the identity policy OR a resource policy is enough
+- Principal in another account: needs at least one resource-policy Allow AND at least one identity-policy Allow
 ```
 
-> ⚠️ **Trap**: If Repository Policy grants read to another account's Role but Domain Policy blocks that Org, the result is denial. Domain Policy evaluates first at broad level. In exams, "Repository Policy allows cross-account but fails" scenario's answer is almost always Domain Policy or KMS key policy.
+> ⚠️ **Trap**: If Repository Policy grants read to another account's Role but the Domain Policy has an **explicit Deny** blocking that Org, the result is denial. An explicit Deny in any policy beats an Allow. In exams, "Repository Policy allows cross-account but fails" scenario's answer is almost always Domain Policy or KMS key policy.
 
 ```json
 // Domain Policy example — only specific Org allowed
@@ -260,7 +259,7 @@ CodeArtifact stores packages; determining "are these packages really safe?" is s
 
 1. ⭐ **Domain = asset deduplication + KMS unity**. Same package across multiple Repositories stores once.
 2. ⭐ **3-tier Upstream structure** (production → shared → external) is standard. Single entry for blocking/audit/scanning.
-3. ⭐ Three-layer permission evaluation: Domain Policy → Repository Policy → IAM Identity Policy. Domain Policy evaluates first.
+3. ⭐ Three-layer permission evaluation: the Domain Policy and Repository Policy are evaluated together with no fixed order, an explicit Deny anywhere wins, and another account needs an Allow in both a resource policy and its identity policy.
 4. ⭐ Auth token 12 hours. Refresh via `aws codeartifact login` right before build.
 5. ⭐ **Dependency Confusion defense = scoped namespace + single registry + lock file**.
 6. ⭐ Docker/OCI images use ECR, not CodeArtifact. Helm Charts also ECR (OCI) preferred.
@@ -296,13 +295,13 @@ Explanation: A domain is a broad container (KMS, deduplication, billing), and a 
 
 **Question 3.** What is the maximum lifetime of a CodeArtifact authorization token in CodeBuild?
 
-A) 1 hour — a short lifetime identical to the default STS AssumeRole session
+A) 1 hour
 B) 12 hours
-C) 24 hours — a token once per day covers an overnight multi-stage release
-D) Unlimited — after `login`, the token remains valid until it is explicitly revoked
+C) 24 hours
+D) Unlimited
 
 **Answer: B**
-Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build.
+Explanation: Both the default and the maximum of `get-authorization-token` are 12 hours. The pattern is to refresh it right before the build. Why the others are wrong: A) a short lifetime identical to the default STS AssumeRole session / C) a token once per day covers an overnight multi-stage release / D) after `login`, the token remains valid until it is explicitly revoked
 
 ---
 
@@ -332,25 +331,25 @@ Explanation: Separate by action using a combination of repository policy + IAM r
 
 **Question 6.** Which package format does CodeArtifact not support?
 
-A) npm — native support for the Node.js package registry protocol
-B) Maven — a Java build dependency repository integrated through `~/.m2/settings.xml`
-C) Docker/OCI images
-D) PyPI — supports the Python package index protocol
+A) npm (Node.js packages)
+B) Maven (Java artifacts)
+C) Docker/OCI container images
+D) PyPI (Python packages)
 
 **Answer: C**
-Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo).
+Explanation: Docker/OCI images belong in Amazon ECR. CodeArtifact is a repository for library packages (npm/Maven/PyPI/NuGet/Generic/Ruby/Swift/Cargo). Why the others are wrong: A) native support for the Node.js package registry protocol / B) a Java build dependency repository integrated through `~/.m2/settings.xml` / D) supports the Python package index protocol
 
 ---
 
 **Question 7.** Which arguments are required when using CodeArtifact across accounts?
 
-A) Only `--region` — specifying the same Region as the consumer account makes cross-account work
-B) `--domain-owner` (the account ID that owns the domain) + a grant in the repository policy + the KMS key policy
-C) Only `--profile` — specifying a named profile that holds the owner account credentials is enough
+A) Only `--region`, pointing at the repository's Region
+B) `--domain-owner` (the domain's owning account ID) + a repository policy grant + the KMS key policy
+C) Only `--profile`, selecting the other account's credentials
 D) The `--external` flag to explicitly enable access from an external account
 
 **Answer: B**
-Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required.
+Explanation: For cross-account use, the domain policy + repository policy + KMS key policy must all grant access. Specifying the owner with `--domain-owner` is required. Why the others are wrong: A) specifying the same Region as the consumer account makes cross-account work / C) specifying a named profile that holds the owner account credentials is enough
 
 ---
 
@@ -374,7 +373,7 @@ C) The network ACL of the consumer account subnet blocks traffic to the CodeArti
 D) A Route 53 DNS resolution failure prevents reaching the CodeArtifact endpoint
 
 **Answer: B**
-Explanation: The domain policy is evaluated first, as the broader scope. Even if the repository policy allows access, it fails if the domain blocks it. A grant of usage permission in the KMS key policy is also required.
+Explanation: The domain policy and repository policy are evaluated together, and an explicit Deny wins. Even if the repository policy allows access, it fails if the domain policy explicitly denies it. A grant of usage permission in the KMS key policy is also required.
 
 ---
 

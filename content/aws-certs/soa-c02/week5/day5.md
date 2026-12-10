@@ -162,13 +162,13 @@ D) 암호화된 설정 파일을 Lambda Layer에 포함하고, 90일마다 새 L
 
 **문제 7.** 운영팀이 Config Rule을 통해 "공개 S3 버킷"을 감지하고, 감지 즉시 자동으로 버킷의 공개 접근을 차단하려 한다. 어떤 SSM 기능이 가장 적합한가?
 
-A) Run Command — `AWS-RunShellScript`로 AWS CLI를 호출해 위반 버킷의 퍼블릭 액세스를 차단
-B) State Manager — Association으로 S3 퍼블릭 차단 설정을 desired state로 지속 강제
-C) Automation Runbook (Config Auto Remediation 대상)
-D) Session Manager — 세션을 열어 운영자가 위반 버킷을 즉시 수동 차단
+A) Run Command로 대상 인스턴스에 명령 실행
+B) State Manager association으로 설정 상태 유지
+C) Automation Runbook (Config 자동 교정)
+D) Session Manager로 세션을 열어 직접 수동 차단
 
 **정답: C**
-해설: Config Auto Remediation은 비준수 리소스를 발견하면 SSM Automation Document를 실행한다. `AWS-DisableS3BucketPublicReadWrite` 같은 표준 Runbook이 제공된다. Run Command(A)는 EC2 인스턴스 대상이고 S3 버킷을 직접 제어하지 않는다. State Manager(B)는 EC2 설정 관리가 주 목적이다. Automation은 `executeAwsApi` action으로 모든 AWS API를 호출할 수 있어 S3, EC2, IAM 등 다양한 리소스를 제어할 수 있다.
+해설: Config Auto Remediation은 비준수 리소스를 발견하면 SSM Automation Document를 실행한다. `AWS-DisableS3BucketPublicReadWrite` 같은 표준 Runbook이 제공된다. Run Command(A)는 EC2 인스턴스 대상이고 S3 버킷을 직접 제어하지 않는다. State Manager(B)는 EC2 설정 관리가 주 목적이다. Automation은 `executeAwsApi` action으로 모든 AWS API를 호출할 수 있어 S3, EC2, IAM 등 다양한 리소스를 제어할 수 있다. 오답 분석: D) 세션을 열어 운영자가 위반 버킷을 즉시 수동 차단
 
 ---
 

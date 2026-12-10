@@ -249,10 +249,10 @@ Explanation: There are two stages of requirements: (1) a fast transfer of the ex
 
 **Question 5.** Files uploaded by an on-premises server using an S3 File Gateway do not appear immediately in the S3 File Gateway at another site that uses the same bucket. What are the cause and the solution?
 
-A) An S3 strong consistency issue — it resolves itself after waiting a moment
-B) Each gateway maintains an independent cache, so cache invalidation (RefreshCache) is needed
-C) An S3 bucket policy issue — cross-account access must be allowed
-D) NFS version mismatch — standardize on NFS v4.1
+A) S3 read-after-write consistency is delayed for new objects
+B) Each gateway keeps its own cache, so RefreshCache is needed
+C) The bucket policy blocks the second gateway's reads
+D) The two gateways mount with mismatched NFS versions
 
 **Answer: B**
 Explanation: S3 File Gateway runs an independent local cache at each site. Even if the gateway at site A uploads a file to S3, the gateway at site B does not have that information in its own cache, so the file does not appear. This is solved by calling the RefreshCache API or by automating S3 event notification → Lambda → RefreshCache. Since December 2020 S3 provides strong consistency, so consistency itself is not the problem (A is wrong). A bucket policy (C) is an access permission issue, not a visibility delay issue. The NFS version (D) is irrelevant.

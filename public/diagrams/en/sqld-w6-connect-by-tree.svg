@@ -31,17 +31,18 @@
 <text class="r" x="135" y="194">SMITH</text>
 <text class="lvl" x="60" y="194">LEVEL 4</text>
 
-<text class="m" x="190" y="220">PRIOR EMPNO = MGR (forward) — KING→JONES→FORD→SMITH</text>
+<text class="m" x="510" y="160">PRIOR EMPNO = MGR (forward)</text>
+<text class="m" x="510" y="178">KING→JONES→FORD→SMITH</text>
 
 <!-- siblings note -->
 <rect class="nd2" x="340" y="55" width="100" height="26" rx="5"/><text class="r" x="390" y="73" style="font-size:11px">BLAKE</text>
 <rect class="nd2" x="460" y="55" width="100" height="26" rx="5"/><text class="r" x="510" y="73" style="font-size:11px">CLARK</text>
 <rect class="nd2" x="580" y="55" width="100" height="26" rx="5"/><text class="r" x="630" y="73" style="font-size:11px">JONES</text>
-<line class="ln" x1="390" y1="81" x2="630" y2="81" stroke="#dcbdfb" stroke-opacity=".4" marker-end="none"/>
-<text class="m" x="510" y="100">Same parent (KING) — SIBLINGS</text>
-<text class="m" x="510" y="118">ORDER SIBLINGS BY sorts only among these siblings</text>
+<path d="M390 85 V91 H630 V85" fill="none" stroke="#dcbdfb" stroke-opacity=".5" stroke-width="1.5"/>
+<text class="m" x="510" y="110">Same parent (KING) — SIBLINGS</text>
+<text class="m" x="510" y="127">ORDER SIBLINGS BY sorts only among these siblings</text>
 
 <defs>
-  <marker id="a1" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L5,9 L10,0 z" fill="#6cb6ff" fill-opacity=".7"/></marker>
+  <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff" fill-opacity=".8"/></marker>
 </defs>
 </svg>

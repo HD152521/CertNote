@@ -10,6 +10,8 @@ Once you internalize this picture, it naturally becomes clear where CodeCommit s
 
 GitHub authenticates via OAuth tokens or SSH keys. GitLab works similarly. CodeCommit, however, regardless of which authentication method is used, ultimately routes through **temporary credentials issued by STS to be evaluated by IAM Policy**. Let's first understand what this means.
 
+![Four Git authentication methods, the environment each fits, all ending in IAM policy evaluation](/diagrams/en/dop-c02-w2-codecommit-auth-four.svg)
+
 Git protocol (HTTPS or SSH) is originally based on username/password or SSH keys. CodeCommit keeps that protocol intact while diverting the authentication information flowing through it to the IAM evaluation engine. So even though the same `git clone` command is used, one of four different mechanisms occurs on the backend.
 
 | Method | Flow | Best Fit Environment |

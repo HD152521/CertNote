@@ -53,7 +53,7 @@ This score becomes the auto-response trigger. "Severity 7+ triggers auto-isolati
 
 ## Auto-Isolation Response Pattern — Automation Chain from Detection to Isolation
 
-![](/diagrams/en/dop-c02-w14-guardduty-auto-isolation.svg)
+![Six-step automatic isolation of a GuardDuty finding](/diagrams/en/dop-c02-w14-guardduty-auto-isolation.svg)
 
 Detection alone isn't enough. DOP's essence is "act on detected threats without humans." The standard pattern is a GuardDuty → EventBridge → SSM Automation Runbook chain.
 

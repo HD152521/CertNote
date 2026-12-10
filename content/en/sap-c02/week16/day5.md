@@ -1,6 +1,6 @@
 # Day 5 - Final Wrap-Up: Exam Scoring Mechanics, Item-Writer Psychology, Keyword Decoding, a 12-Question Scenario Mock Exam + D-Day Strategy
 
-It's the last day of the 80 days. Today we don't learn new concepts. Instead, we break down **how the exam is scored and the psychology with which question writers lay out wrong answers (distractors)**, compress the knowledge of the four domains you've built up into "keyword → direct answer" reflexes, and finish with a 12-question scenario mock exam of real-exam length. SAP-C03 is not a knowledge exam but a **judgment exam** — it measures your ability to pick, from among answer choices that all look correct, "the single one that meets the requirements most precisely with the lowest operational overhead."
+It's the last day of the 80 days. Today we don't learn new concepts. Instead, we break down **how the exam is scored and the psychology with which question writers lay out wrong answers (distractors)**, compress the knowledge of the five SAP-C03 domains you've built up into "keyword → direct answer" reflexes, and finish with a 12-question scenario mock exam of real-exam length. SAP-C03 is not a knowledge exam but a **judgment exam** — it measures your ability to pick, from among answer choices that all look correct, "the single one that meets the requirements most precisely with the lowest operational overhead."
 
 ## Internal Mechanics of Exam Scoring and Structure
 
@@ -58,14 +58,15 @@ The Pro exam doesn't state the answer directly; it signals with **encoded keywor
 
 > 🎯 **Scenario**: When a stem says "a startup is growing fast, has only 3 engineers, and can't spend time on operations," this is a code not about cost or scale but telling you to pick **"minimal operational overhead → the most managed/serverless choice."** Even for the same architecture, if "there is a dedicated SRE team and fine-grained control is needed," it tilts toward more controllable choices like EC2 and EKS. **Organizational context is the weight on the correct answer.**
 
-## The Four SAP-C02 Domains Compressed onto One Page
+## The Five SAP-C03 Domains Compressed onto One Page
 
 | Domain | Weight | Key tools | Answer reflex |
 |--------|------|----------|----------|
-| 1. Organizational complexity | 26% | Org, SCP, Control Tower, TGW, DX, PrivateLink, Outposts | Account = isolation, SCP = ceiling, TGW = O(N), Snow = bandwidth |
-| 2. New solutions | 29% | Lambda, Fargate, Aurora, DynamoDB, EventBridge, Kinesis | CAP/PACELC, decoupling, fan-out |
-| 3. Migration and modernization | 20% | MGN, DMS+SCT, Snow, App2Container, Strangler Fig | Rehost first, CDC for zero downtime, no big bang |
-| 4. Continuous improvement | 25% | CloudWatch, SSM, CodeDeploy, FIS, Compute Optimizer | SRE, automate toil, gradual deployment, FinOps |
+| 1. Architecture design and implementation built for the cloud | 25% | Lambda, Fargate, Aurora, DynamoDB, EventBridge, Kinesis, TGW, DX, PrivateLink, Bedrock | CAP/PACELC, decoupling, fan-out, TGW = O(N), Snow = bandwidth |
+| 2. Security, compliance, and governance | 25% | Org, SCP/RCP, Control Tower, IAM Identity Center, KMS, Bedrock Guardrails | Account = isolation, SCP = ceiling, key boundaries, data sovereignty |
+| 3. Cost-optimized architecture design | 15% | Savings Plans, Compute Optimizer, S3 Intelligent-Tiering, Cost Categories | Commitment vs On-Demand, private paths cut transfer cost, FinOps |
+| 4. Resilience, migration, and business continuity | 15% | MGN, DMS+SCT, DRS, AWS Backup, FIS, Resilience Hub | Rehost first, CDC for zero downtime, RTO/RPO mapping, no big bang |
+| 5. Operational excellence and automation | 20% | CloudFormation, CDK, CodePipeline, CloudWatch, SSM, CodeDeploy | Automate toil, gradual deployment, SRE and SLOs |
 
 ## Summary
 

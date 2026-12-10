@@ -140,6 +140,8 @@ su -c "id" alice                   # alice 권한으로 단일 명령만 실행
 
 `sudo`(superuser do)는 `su`와 철학이 다르다. `su`는 **대상의 암호**로 그 사람이 "되는" 것이고, `sudo`는 **자기 암호**로 미리 위임받은 권한만 빌려 단일 명령을 실행하는 것이다.
 
+![su 는 대상 사용자의 암호를, sudo 는 자기 암호를 묻고 sudoers 에 위임된 명령만 실행한다](/diagrams/linux-master-1-w4-su-vs-sudo.svg)
+
 ```bash
 sudo systemctl restart nginx       # 자기 암호로 인증 후 root 권한 명령 실행
 sudo -u alice whoami               # alice 권한으로 실행(→ alice 출력)

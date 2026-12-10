@@ -39,7 +39,7 @@ SSM은 단일 서비스가 아니라 여러 기능의 집합이다. AWS 콘솔�
 |----------|-----------|----------------------|
 | **Operations Management** | OpsCenter, Incident Manager, Explorer | 인시던트 추적, 운영 대시보드 |
 | **Application Management** | Parameter Store, AppConfig, Application Manager | 설정 중앙화, Feature Flag |
-| **Change Management** | Change Manager, Automation, Change Calendar, Maintenance Window | 변경 통제, 자동화 워크플로 |
+| **Change Management** | Change Manager(2025-11-07부터 신규 고객 불가), Automation, Change Calendar, Maintenance Window | 변경 통제, 자동화 워크플로 |
 | **Node Management** | Fleet Manager, Run Command, Session Manager, Patch Manager, State Manager, Inventory, Compliance, Distributor, Hybrid Activations | 인스턴스 상태 관리의 핵심 |
 | **Shared Resources** | SSM Documents, Quick Setup | 모든 기능의 기반 레이어 |
 

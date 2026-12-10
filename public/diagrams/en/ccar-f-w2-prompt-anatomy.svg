@@ -1,35 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 208" width="720" height="208" role="img" aria-labelledby="t1 d1">
-<title id="t1">Prompt structure made of three pieces: context, task, output format</title>
-<desc id="d1">Three pieces, context, task and output format, flow into the model and become one response. The bar below warns that a missing piece makes the prompt ambiguous.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .t{fill:#adbac7;font:500 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .m{fill:#768390;font:400 12px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{fill:#adbac7;font:600 14.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="206" rx="8"/>
-<marker id="pa-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker>
-<marker id="pa-a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
-<marker id="pa-a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
-<rect x="22" y="20" width="155" height="122" rx="6" fill="#6cb6ff" fill-opacity=".09" stroke="#6cb6ff" stroke-opacity=".5"/>
-<text class="h" x="99.5" y="45" text-anchor="middle" fill="#6cb6ff">Context</text>
-<text class="m" x="99.5" y="68" text-anchor="middle">Background, references</text>
-<text class="m" x="99.5" y="87" text-anchor="middle">Constraints</text>
-<line x1="177" y1="81" x2="193" y2="81" stroke="#6cb6ff" stroke-width="1.6" marker-end="url(#pa-a1)"/>
-<rect x="194" y="20" width="155" height="122" rx="6" fill="#dcbdfb" fill-opacity=".09" stroke="#dcbdfb" stroke-opacity=".5"/>
-<text class="h" x="271.5" y="45" text-anchor="middle" fill="#dcbdfb">Task</text>
-<text class="m" x="271.5" y="68" text-anchor="middle">The concrete</text>
-<text class="m" x="271.5" y="87" text-anchor="middle">instruction</text>
-<line x1="349" y1="81" x2="365" y2="81" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#pa-a2)"/>
-<rect x="366" y="20" width="155" height="122" rx="6" fill="#f0a35e" fill-opacity=".09" stroke="#f0a35e" stroke-opacity=".5"/>
-<text class="h" x="443.5" y="45" text-anchor="middle" fill="#f0a35e">Output format</text>
-<text class="m" x="443.5" y="68" text-anchor="middle">Length, structure</text>
-<text class="m" x="443.5" y="87" text-anchor="middle">Tone, language</text>
-<line x1="521" y1="81" x2="537" y2="81" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#pa-a3)"/>
-<rect x="538" y="20" width="158" height="122" rx="6" fill="#8ddb8c" fill-opacity=".09" stroke="#8ddb8c" stroke-opacity=".5"/>
-<text class="h" x="617" y="45" text-anchor="middle" fill="#8ddb8c">Model response</text>
-<text class="m" x="617" y="68" text-anchor="middle">Reflects all</text>
-<text class="m" x="617" y="87" text-anchor="middle">three pieces</text>
-<rect x="22" y="166" width="674" height="34" rx="5" fill="#e5534b" fill-opacity=".08" stroke="#e5534b" stroke-opacity=".45"/>
-<text class="m" x="359" y="188" text-anchor="middle" fill="#e5534b">If any one of the three is missing, the prompt becomes ambiguous</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">Prompt structure made of three pieces: context, task, output format</title><desc id="d">Three pieces, context, task and output format, flow into the model and become one response. The bar below warns that a missing piece makes the prompt ambiguous.</desc>
+<rect x="1" y="1" width="758" height="344" rx="14" fill="#1c2128" stroke="#373e47"/>
+<rect x="20" y="24" width="250" height="74" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(48 61) scale(1)"><path d="M-10 -15h14l8 8v22h-22z" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5 -2h12M-5 4h12M-5 10h8" fill="none" stroke="#539bf5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="170" y="49.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Context</text>
+<text x="170" y="65.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Background, references</text>
+<text x="170" y="81.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Constraints</text>
+<rect x="20" y="106" width="250" height="74" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(48 143) scale(1)"><path d="M-11 13l2-8l14-14l6 6l-14 14z" fill="#22272e" stroke="#e0823d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-11 13l8-2" fill="none" stroke="#e0823d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="170" y="131.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Task</text>
+<text x="170" y="147.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">The concrete</text>
+<text x="170" y="163.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">instruction</text>
+<rect x="20" y="188" width="250" height="74" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(48 225) scale(1)"><rect x="-14" y="-15" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="-4" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="7" width="28" height="9" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="170" y="213.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Output format</text>
+<text x="170" y="229.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Length, structure</text>
+<text x="170" y="245.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Tone, language</text>
+<path d="M274 61L302 61L302 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274 225L302 225L302 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274 143L302 143" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M302 183L347 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(356 183) rotate(0)"/>
+<rect x="360" y="128" width="150" height="110" rx="10" fill="#b083f0" fill-opacity="0.15" stroke="#b083f0" stroke-width="1.5"/>
+<g transform="translate(435 173) scale(1)"><path d="M0 -15Q2 -2 15 0Q2 2 0 15Q-2 2 -15 0Q-2 -2 0 -15Z" fill="#b083f0"/></g>
+<text x="435" y="206.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Model</text>
+<path d="M514 183L547 183" stroke="#768390" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#768390" transform="translate(556 183) rotate(0)"/>
+<rect x="560" y="138" width="180" height="90" rx="10" fill="#39c5bb" fill-opacity="0.15" stroke="#39c5bb" stroke-width="1.5"/>
+<g transform="translate(650 157) scale(1)"><path d="M-14 -12h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-14l-8 7v-7h-6a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3z" fill="#22272e" stroke="#39c5bb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="650" y="190.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">Model response</text>
+<text x="650" y="206.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">Reflects all</text>
+<text x="650" y="222.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">three pieces</text>
+<rect x="120" y="290" width="520" height="40" rx="10" fill="#e5534b" fill-opacity="0.15" stroke="#e5534b" stroke-width="1.5"/>
+<g transform="translate(148 310) scale(0.6)"><circle r="13" fill="#22272e" stroke="#e5534b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5.5 -5.5l11 11M5.5 -5.5l-11 11" fill="none" stroke="#e5534b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="405" y="314.55" fill="#cdd9e5" font-size="13" font-weight="700" text-anchor="middle">If any one of the three is missing, the prompt becomes ambiguous</text>
 </svg>

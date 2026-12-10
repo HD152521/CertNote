@@ -135,6 +135,8 @@ D) Replacing Logs
 
 Explanation: Regular CloudTrail just accumulates in S3 and is cumbersome to search. CloudTrail Lake retains events long term in a managed data lake and lets you query them directly with SQL ("a specific user's DeleteBucket over the past year" in one line). It is for auditing, forensics, and long-term analysis.
 
+> **Note: closed to new customers (2026-05-31)** - AWS CloudTrail Lake has not been open to new customers since May 31, 2026 (existing customers can keep using it; it receives only critical bug fixes and security updates). CloudTrail itself, trails, and Insights are not affected. AWS points to Amazon CloudWatch (CloudWatch pipelines) for similar capabilities, and existing event data stores can be exported to CloudWatch to migrate.
+
 ---
 
 ### Domain 2: Reliability and BCP (8 questions)
@@ -333,7 +335,7 @@ D) Beanstalk
 
 **Answer: B**
 
-Explanation: Service Catalog lets administrators build a catalog of approved IaC products, and users self-service deploy only from within it (governance + autonomy). Proton (C) is a platform team's tool for standard container and serverless stacks, so it is a different kind of thing.
+Explanation: Service Catalog lets administrators build a catalog of approved IaC products, and users self-service deploy only from within it (governance + autonomy). Proton (C) is a platform team's tool for standard container and serverless stacks, so it is a different kind of thing (note that Proton support ended on 2026-10-07).
 
 ---
 
@@ -446,6 +448,8 @@ D) Manually compile and document Config rule compliance status
 **Answer: B**
 
 Explanation: Audit Manager automatically collects evidence per framework (CloudTrail, Config, and so on) and produces audit reports. Artifact (C) is where you get AWS's own compliance documents, so it is different. "Automating reports for my own environment" is Audit Manager.
+
+> **Note: closed to new customers (2026-04-30)** - AWS Audit Manager moved to maintenance mode, and since April 30, 2026 it cannot be set up in new accounts (existing customers keep using it in the accounts and Regions where it is already set up). AWS points to AWS Config Conformance Packs as the alternative for compliance management (some frameworks such as SOC 2 and GDPR have no matching template) and suggests partner solutions for end-to-end control evidence management.
 
 ---
 
