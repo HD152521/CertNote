@@ -58,6 +58,8 @@ Lining up the three ext generations by numbers makes the differences clear (capa
 
 ### What Journaling Solves
 
+![How logging to a journal first shortens recovery after a power cut](/diagrams/en/linux-master-2-w2-journaling.svg)
+
 - If power goes out while writing a file, it falls into a state where **you can't tell how far it was written**.
 - Journaling **first records "I am about to write this"** and then does the actual work.
 - At recovery time, only that record needs to be checked, so you don't have to scan the whole disk.

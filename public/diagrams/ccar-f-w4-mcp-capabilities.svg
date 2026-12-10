@@ -1,26 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
-<title id="t">MCP의 서버·클라이언트 기능과 방향</title>
-<desc id="d">클라이언트는 서버에 도구·리소스·프롬프트를 요청하고, 반대로 서버는 클라이언트에게 샘플링이나 엘리시테이션을 요청할 수 있다 — 요청 방향이 양쪽 다 있다.</desc>
-<style>
-  .bx{fill:#22272e;stroke:#373e47}
-  .m{fill:#768390;font:400 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-  .h{fill:#adbac7;font:600 13.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif}
-</style>
-<rect class="bx" x="1" y="1" width="718" height="198" rx="8"/>
-<rect x="30" y="60" width="200" height="80" rx="6" fill="#6cb6ff" fill-opacity=".12" stroke="#6cb6ff" stroke-opacity=".55"/>
-<text class="h" x="130" y="85" text-anchor="middle" fill="#6cb6ff">클라이언트(호스트)</text>
-<text class="m" x="130" y="105" text-anchor="middle">사용자·모델을</text>
-<text class="m" x="130" y="120" text-anchor="middle">대신해 동작</text>
-<rect x="490" y="60" width="200" height="80" rx="6" fill="#8ddb8c" fill-opacity=".12" stroke="#8ddb8c" stroke-opacity=".55"/>
-<text class="h" x="590" y="85" text-anchor="middle" fill="#8ddb8c">서버</text>
-<text class="m" x="590" y="105" text-anchor="middle">도구·리소스·</text>
-<text class="m" x="590" y="120" text-anchor="middle">프롬프트 제공</text>
-<marker id="cap1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0a35e"/></marker>
-<line x1="231" y1="82" x2="489" y2="82" stroke="#f0a35e" stroke-width="1.6" marker-end="url(#cap1)"/>
-<text class="m" x="360" y="72" text-anchor="middle" fill="#f0a35e">도구·리소스·프롬프트 요청</text>
-<marker id="cap2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dcbdfb"/></marker>
-<line x1="489" y1="118" x2="231" y2="118" stroke="#dcbdfb" stroke-width="1.6" marker-end="url(#cap2)"/>
-<text class="m" x="360" y="136" text-anchor="middle" fill="#dcbdfb">샘플링·엘리시테이션 요청</text>
-<text class="m" x="360" y="164" text-anchor="middle">(서버가 클라이언트에게 "모델을 한 번 더 불러 달라",</text>
-<text class="m" x="360" y="178" text-anchor="middle">"사용자에게 추가 입력을 물어봐 달라"고 요청하는 반대 방향)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 316" width="760" height="316" role="img" aria-labelledby="t d" font-family='system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif'>
+<title id="t">MCP의 서버·클라이언트 기능과 방향</title><desc id="d">클라이언트는 서버에 도구·리소스·프롬프트를 요청하고, 반대로 서버는 클라이언트에게 샘플링이나 엘리시테이션을 요청할 수 있다 — 요청 방향이 양쪽 다 있다.</desc>
+<rect x="1" y="1" width="758" height="314" rx="14" fill="#1c2128" stroke="#373e47"/>
+<text x="380" y="32" fill="#cdd9e5" font-size="15" font-weight="700" text-anchor="middle">MCP 요청은 양방향이다</text>
+<rect x="30" y="52" width="220" height="150" rx="10" fill="#539bf5" fill-opacity="0.15" stroke="#539bf5" stroke-width="1.5"/>
+<g transform="translate(140 101) scale(1)"><rect x="-16" y="-12" width="32" height="24" rx="5" fill="#22272e" stroke="#539bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 -4l6 5l-6 5M0 6h9" fill="none" stroke="#539bf5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="140" y="134.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">클라이언트(호스트)</text>
+<text x="140" y="150.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">사용자·모델을</text>
+<text x="140" y="166.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">대신해 동작</text>
+<rect x="510" y="52" width="220" height="150" rx="10" fill="#57ab5a" fill-opacity="0.15" stroke="#57ab5a" stroke-width="1.5"/>
+<g transform="translate(620 101) scale(1)"><rect x="-14" y="-15" width="28" height="12" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-14" y="3" width="28" height="12" rx="3" fill="#22272e" stroke="#57ab5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="-9" r="1.8" fill="#57ab5a"/><circle cx="-8" cy="9" r="1.8" fill="#57ab5a"/></g>
+<text x="620" y="134.9" fill="#cdd9e5" font-size="14" font-weight="700" text-anchor="middle">서버</text>
+<text x="620" y="150.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">도구·리소스·</text>
+<text x="620" y="166.2" fill="#909dab" font-size="12" font-weight="500" text-anchor="middle">프롬프트 제공</text>
+<path d="M256 100L495 100" stroke="#539bf5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#539bf5" transform="translate(504 100) rotate(0)"/>
+<text x="380" y="90" fill="#539bf5" font-size="12" font-weight="700" text-anchor="middle">도구·리소스·프롬프트 요청</text>
+<path d="M504 160L265 160" stroke="#e0823d" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0l-10.5 -5.6v11.2z" fill="#e0823d" transform="translate(256 160) rotate(180)"/>
+<text x="380" y="182" fill="#e0823d" font-size="12" font-weight="700" text-anchor="middle">샘플링·엘리시테이션 요청</text>
+<rect x="30" y="224" width="700" height="70" rx="10" fill="#e0823d" fill-opacity="0.15" stroke="#e0823d" stroke-width="1.5"/>
+<g transform="translate(58 259) scale(0.8)"><path d="M12 0A12 12 0 1 1 6 -10.44" fill="none" stroke="#e0823d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0l-9 -2l4 -9z" transform="translate(6 -10.44) rotate(30)" fill="#e0823d"/></g>
+<text x="405" y="255.13" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">서버가 클라이언트에게 "모델을 한 번 더 불러 달라",</text>
+<text x="405" y="271.63" fill="#cdd9e5" font-size="12.5" font-weight="700" text-anchor="middle">"사용자에게 추가 입력을 물어봐 달라"고 요청하는 반대 방향</text>
 </svg>

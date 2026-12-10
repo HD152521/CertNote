@@ -202,6 +202,8 @@ SELECT TOP(2) WITH TIES ENAME, SAL FROM EMP ORDER BY SAL DESC;
 - `TOP … WITH TIES` is an error in SQL Server without ORDER BY.
 - Oracle's ROWNUM gets its numbers before sorting, so cutting after sorting needs an inline view (W6 Day 3). TOP and FETCH FIRST do not have this pitfall.
 
+![The top 2 rows by descending SAL leave 3 rows because SCOTT and FORD tie; Oracle uses FETCH FIRST 2 ROWS WITH TIES and SQL Server uses TOP(2) WITH TIES](/diagrams/en/sqld-w8-top-n-with-ties.svg)
+
 ## Joins, Sets, and Branching
 
 Writing an outer join with `(+)` in the WHERE clause is notation unique to Oracle. SQL Server accepts only ANSI joins.

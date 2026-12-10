@@ -37,7 +37,7 @@ WCU: 1/1KB, 트랜잭션 2/1KB
 LSI: 같은 PK, 다른 SK, 생성 시만, 강력 일관성 지원
 GSI: 다른 PK/SK, 언제든, 최종적만, 별도 용량
 Streams: 24시간 보존, 4가지 뷰 유형
-TTL: 무료, 48시간 내 비동기 삭제
+TTL: 무료, 만료 후 보통 며칠 이내 비동기 삭제
 트랜잭션: 최대 100개 항목, 4MB, 비용 2배
 Optimistic Locking: 버전 번호로 동시 수정 방지
 ```
@@ -99,7 +99,7 @@ Write-Through: 쓰기 시 캐시도 업데이트
 | "DAX 용도?" | DDB **마이크로초** 캐시 (VPC 내부) |
 | "MemoryDB vs ElastiCache Redis?" | Strong consistent vs Eventually |
 | "Atomic Counter 멱등성?" | ❌ — 중복 위험 |
-| "TTL 만료 후 삭제 시간?" | 0~48시간 |
+| "TTL 만료 후 삭제 시간?" | 보통 며칠 이내(즉시 아님) |
 | "PartiQL?" | DDB의 SQL 호환 쿼리 |
 
 ### RDS·Aurora 함정
@@ -403,7 +403,7 @@ def update_product(product_id, payload):
 - DynamoDB 동시성은 조건부 쓰기로 다룬다.
 - Lambda의 연결 폭주는 RDS Proxy로 막는다.
 
-숫자(5TB·400KB·35일·15분·48시간)는 마지막에 확인하는 값이고, 먼저 잡아야 할 것은 접근 패턴이다.
+숫자(5TB·400KB·35일·15분)는 마지막에 확인하는 값이고, 먼저 잡아야 할 것은 접근 패턴이다.
 
 ---
 
@@ -485,11 +485,11 @@ D) 읽기 부하가 매우 높은 서비스
 
 A) 즉시  
 B) 1시간  
-C) 최대 48시간  
-D) 7일  
+C) 보통 만료 후 며칠 이내에 비동기로 삭제  
+D) 30일  
 
 **정답: C**  
-해설: TTL은 만료 후 48시간 이내에 비동기적으로 삭제된다.
+해설: TTL 삭제는 비동기라 만료 즉시 일어나지 않는다. 공식 문서는 만료된 항목이 "언제든 삭제될 수 있으며 보통 만료 후 며칠 이내"라고 설명하므로, 삭제 전까지는 조회될 수 있어 필터 식으로 제외해야 한다.
 
 ---
 
@@ -508,7 +508,7 @@ D) 180일
 ## 📌 오늘의 요약
 
 1. S3: HTTPS 강제(SecureTransport), 버전 관리, CRR(버전관리 필수), 스토리지 클래스
-2. DynamoDB: RCU/WCU 계산, LSI(생성시만)/GSI(언제든), TTL(48시간), 트랜잭션(2배)
+2. DynamoDB: RCU/WCU 계산, LSI(생성시만)/GSI(언제든), TTL(만료 후 보통 며칠 내 삭제), 트랜잭션(2배)
 3. RDS: Multi-AZ(동기/Failover) vs Read Replica(비동기/읽기확장)
 4. Aurora: 3AZ 6사본, MySQL 5배, Serverless(간헐적), 글로벌(1초 미만)
 5. ElastiCache: Redis(영속성/복잡) vs Memcached(단순/멀티스레드)

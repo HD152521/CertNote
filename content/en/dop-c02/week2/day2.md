@@ -71,6 +71,8 @@ Let's examine each stage's details.
 
 The security of OIDC integration depends almost entirely on **how precise the `sub` condition in Trust Policy is**. If `sub` is a wildcard, the blast radius of a breach explodes.
 
+![Three sub conditions that narrow which workflows can assume the Role](/diagrams/en/dop-c02-w2-oidc-sub-ladder.svg)
+
 The `sub` value GitHub issues in JWT varies by context:
 
 | Workflow Context | sub Value |

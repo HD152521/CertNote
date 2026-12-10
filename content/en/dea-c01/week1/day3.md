@@ -208,6 +208,8 @@ ALTER TABLE orders ADD IF NOT EXISTS
 
 That several engines share one catalog is both a benefit and a responsibility. If someone changes a table's column type, not only Athena queries but also the Glue jobs, EMR jobs, and Redshift Spectrum external schemas that read that table are all affected at once. That is why Lake Formation manages not only the permission to query data but separately the permission to modify catalog metadata.
 
+![The Glue Data Catalog holds only S3 paths and schemas as a manual that Athena, Glue, EMR and Spectrum read together](/diagrams/en/dea-c01-w1-catalog-shared-map.svg)
+
 ## The Billing Method Tells You the Nature of the Service
 
 The exam does not ask about amounts but about the **structure**. If you know "what the cost is proportional to," you can pick out the "most cost-effective" option.

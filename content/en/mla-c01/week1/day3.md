@@ -176,6 +176,8 @@ Quick mapping practice:
 
 > ⚠️ **Trap**: "Training it yourself with SageMaker for a standard task" tends to be a wrong answer on the exam. Even if it is technically possible, the time, cost, and operational burden are excessive. Conversely, "using the basic AI service for domain-specific data" is also wrong. First look for the clue in the passage that separates **generality vs. uniqueness of the task**.
 
+![Standard tasks go to AI services, custom models on your own data to SageMaker, and extreme tuning or existing container platforms to the ML infrastructure layer](/diagrams/en/mla-c01-w1-layer-decision-flow.svg)
+
 ## Clues in the Passage That Separate the Layers
 
 Scenario questions are ultimately decided by a few words. Learning the clues in a table in advance speeds up your reading.

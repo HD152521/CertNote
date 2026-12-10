@@ -214,7 +214,7 @@ D) Inspector가 인스턴스를 자동 패치
 
 **정답: B**
 
-해설: AWS 보안 자동 대응의 표준 골격은 "보안 도구 → EventBridge → SSM Automation/Lambda"다. GuardDuty는 finding을 EventBridge로 발행하고, severity(0.1~8.9 척도, 7.0 이상이 High)로 필터링한 규칙이 SSM Automation Runbook을 트리거해 인스턴스 SG를 격리 SG로 교체한다. AWS는 이 용도의 표준 Runbook을 제공한다. 폴링(A)은 실시간성이 떨어지고 AWS의 권장 이벤트 구동 패턴이 아니다. Config Rule 종료(C)·Inspector 패치(D)는 이 시나리오의 도구가 아니다.
+해설: AWS 보안 자동 대응의 표준 골격은 "보안 도구 → EventBridge → SSM Automation/Lambda"다. GuardDuty는 finding을 EventBridge로 발행하고, severity(1.0~10.0 척도, 7.0~8.9가 High·9.0 이상이 Critical)로 필터링한 규칙이 SSM Automation Runbook을 트리거해 인스턴스 SG를 격리 SG로 교체한다. AWS는 이 용도의 표준 Runbook을 제공한다. 폴링(A)은 실시간성이 떨어지고 AWS의 권장 이벤트 구동 패턴이 아니다. Config Rule 종료(C)·Inspector 패치(D)는 이 시나리오의 도구가 아니다.
 
 ---
 
