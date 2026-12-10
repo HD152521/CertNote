@@ -40,6 +40,8 @@ AgentCore는 에이전트를 안전하게 만들고 대규모로 운영하게 �
 - 에이전트 기반 인프라를 배포(3.2.11)한다는 것은 Runtime에 에이전트를 올리고, Gateway로 도구를 노출하고, Identity·Memory·Observability를 붙이는 일입니다.
 - 참고: **Bedrock Agents(클래식)** 는 AWS 서비스 가용성 공지(2026-06)에서 2026-07-30부터 신규 고객이 접근할 수 없는 유지보수 상태로 분류됐습니다. 기존 고객은 계속 쓸 수 있습니다. 시험 가이드의 서비스 목록에는 Bedrock AgentCore가 올라 있습니다.
 
+![AgentCore 구성: Runtime이 중심에서 에이전트를 호스팅하고 Memory, Gateway, Identity, Observability가 각자 기억, 도구 연결, 인증, 추적을 맡는다.](/diagrams/mla-c01-w11-agentcore-parts.svg)
+
 ## 3. 프롬프트 관리 (3.3.7)
 
 Bedrock **Prompt Management**는 프롬프트를 저장·재사용하고 워크플로 전반에 적용하게 합니다.
@@ -148,5 +150,30 @@ D) 요청을 거부해 트래픽을 줄인다
 
 **정답: C**  
 해설: 대상 추적 오토스케일링은 지표(인스턴스당 호출 수 등)를 목표에 맞춰 인스턴스를 늘리고 줄여 유휴 GPU 비용을 줄입니다. A는 비용을 키우고, B는 운영 부담과 장애 위험이 있으며, D는 서비스 목적에 어긋납니다.
+
+---
+
+**문제 7.** Amazon Bedrock AgentCore Runtime에 대한 올바른 설명 두 가지는? (2개 선택)
+
+A) 세션마다 전용 microVM으로 격리되고 세션이 끝나면 메모리가 정리된다  
+B) 특정 오픈소스 프레임워크로 만든 에이전트만 호스팅한다  
+C) 세션을 넘어 지속되는 장기 기억을 맡는다  
+D) MCP와 A2A 프로토콜을 지원한다  
+E) Bedrock이 제공하는 모델과만 함께 쓸 수 있다  
+
+**정답: A, D**  
+해설: Runtime은 에이전트·도구를 호스팅하는 서버리스 환경으로 세션마다 전용 microVM을 쓰고 MCP·A2A를 지원합니다. 프레임워크·모델에 얽매이지 않으며 장기 기억은 Memory의 역할입니다.
+
+---
+
+**문제 8.** 에이전트의 도구 호출을 실행 전에 가로채 허용 범위를 결정론적으로 통제하려 합니다. 가장 적합한 AgentCore 서비스는?
+
+A) Observability  
+B) Memory  
+C) Policy  
+D) Code Interpreter  
+
+**정답: C**  
+해설: Policy는 Gateway에서 도구 호출을 실행 전에 가로채 허용 범위를 결정론적으로 통제합니다(Cedar 호환 정책 언어). Observability는 추적, Memory는 기억, Code Interpreter는 샌드박스 코드 실행입니다.
 
 ---

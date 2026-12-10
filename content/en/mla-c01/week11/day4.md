@@ -40,6 +40,8 @@ AgentCore is a bundle of services for building agents securely and operating the
 - Deploying agentic infrastructure (3.2.11) means hosting the agent on Runtime, exposing tools through Gateway, and attaching Identity, Memory, and Observability.
 - Note: **Bedrock Agents (Classic)** was classified in the AWS service availability announcement (2026-06) as moving to maintenance, no longer accessible to new customers from 2026-07-30. Existing customers can keep using it. The exam guide's service list includes Bedrock AgentCore.
 
+![AgentCore parts: Runtime hosts the agent at the center while Memory, Gateway, Identity, and Observability handle memory, tool connection, authentication, and tracing.](/diagrams/en/mla-c01-w11-agentcore-parts.svg)
+
 ## 3. Prompt Management (3.3.7)
 
 Bedrock **Prompt Management** lets you save and reuse prompts across workflows.
@@ -148,5 +150,30 @@ D) Reject requests to reduce traffic
 
 **Answer: C**  
 Explanation: Target tracking auto scaling adds and removes instances to keep a metric such as invocations per instance on target, cutting idle GPU cost. A raises cost, B adds operational burden and outage risk, and D defeats the purpose of the service.
+
+---
+
+**Question 7.** Which two statements about Amazon Bedrock AgentCore Runtime are correct? (Select two.)
+
+A) Each session is isolated in its own microVM, and memory is cleaned up when the session ends  
+B) It hosts only agents built with one specific open-source framework  
+C) It handles long-term memory that persists across sessions  
+D) It supports the MCP and A2A protocols  
+E) It can be used only with models that Bedrock provides  
+
+**Answer: A, D**  
+Explanation: Runtime is a serverless environment that hosts agents and tools, uses a dedicated microVM per session, and supports MCP and A2A. It is not tied to a framework or model, and long-term memory is the job of Memory.
+
+---
+
+**Question 8.** A team wants to intercept an agent's tool calls before they run and deterministically control what is allowed. Which AgentCore service fits best?
+
+A) Observability  
+B) Memory  
+C) Policy  
+D) Code Interpreter  
+
+**Answer: C**  
+Explanation: Policy intercepts tool calls at the Gateway before execution and controls what is allowed deterministically (a Cedar-compatible policy language). Observability is tracing, Memory is memory, and Code Interpreter runs code in a sandbox.
 
 ---

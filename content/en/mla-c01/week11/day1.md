@@ -9,6 +9,8 @@
 - Choose the vector store from **OpenSearch (Serverless or managed), Aurora PostgreSQL (pgvector), S3 Vectors**, and others. Only OpenSearch stores binary vectors, and S3 Vectors fits infrequent, low-cost queries.
 - Data for FM fine-tuning and distillation needs **format and quality checks** (prompt-response pairs, deduplication, safety screening, PII masking) before training starts.
 
+![RAG data preparation flow: chunk S3 documents, embed them, and write to a vector store, with the index dimension matching the embedding model.](/diagrams/en/mla-c01-w11-rag-ingest.svg)
+
 ## 1. Embeddings: Meaning as Numbers
 
 - An **embedding model** converts a sentence or image into a fixed-length vector of real numbers. The closer two vectors are (cosine or Euclidean distance), the more similar their meaning.
@@ -41,6 +43,8 @@ How you cut documents decides both retrieval precision and context sufficiency.
 - With "none," citations **cannot show page numbers** and you cannot filter on the page-number metadata.
 - When a document is parsed as markdown and a page has a table or figure, the chunk can be given broader context (the full page or full table). That happens only when the context is **10,000 characters or fewer**.
 - Preparing documents for RAG (1.2.7) includes **metadata extraction** as well as chunking. Place a `filename.extension.metadata.json` next to each S3 document and you can filter retrieval later by attributes such as date or category.
+
+![Hierarchical chunking searches with small child chunks and swaps the match for the larger parent chunk before passing it to the model.](/diagrams/en/mla-c01-w11-hierarchical-chunking.svg)
 
 ## 3. Choosing a Vector Store
 
@@ -167,5 +171,30 @@ D) Neptune Analytics
 
 **Answer: A**  
 Explanation: The official documentation states that only OpenSearch Serverless and OpenSearch managed clusters support storing binary vectors. S3 Vectors supports floating point only, and Aurora and Neptune Analytics are not documented for binary vectors.
+
+---
+
+**Question 7.** Which two statements about semantic chunking in a Bedrock knowledge base are correct? (Select two.)
+
+A) It sets chunk boundaries from the semantic distance between sentences and lets you set a breakpoint percentile threshold  
+B) It keeps one document as one chunk, so no settings are needed  
+C) It calls a foundation model to decide boundaries, so it adds cost  
+D) It builds two levels of parent and child chunks and swaps the child for the parent at retrieval time  
+E) Specifying the overlap percentage is its only setting  
+
+**Answer: A, C**  
+Explanation: Semantic chunking decides boundaries from the semantic distance between sentences, takes max tokens, buffer size, and a breakpoint percentile threshold, and calls a foundation model to judge boundaries, which adds cost. B describes no chunking, D describes hierarchical chunking, and E describes fixed-size chunking.
+
+---
+
+**Question 8.** A team wants to build a smaller model with Bedrock distillation. They have no human-written answer data, only prompts that represent the use case. Which data preparation is most appropriate?
+
+A) They can start only after humans write tens of thousands of prompt and answer pairs  
+B) Build a reward function in Lambda to score the responses  
+C) Upload all unlabeled domain text as training data  
+D) Prepare prompts per use case, and the teacher model generates the responses used to train the student model  
+
+**Answer: D**  
+Explanation: Distillation needs prompts for the use case, the teacher model generates the responses, and those train the student model. Prompt and response pairs are optional. A is the requirement for supervised fine-tuning, B describes reinforcement fine-tuning, and C resembles continued pre-training.
 
 ---

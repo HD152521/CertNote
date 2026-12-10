@@ -27,6 +27,8 @@ A guardrail is built from **at least one filter plus a message for blocked conte
 - Blocked content appears **in plain text in the logs** if invocation logging is on. To keep sensitive content out of logs, review the logging settings.
 - "Hide national ID numbers in responses" = sensitive information filter (mask). "The RAG answer says things not in the documents" = contextual grounding check. "Never mention competitors" = word filter or denied topic.
 
+![Guardrails check both the model input and the response, using content filters, denied topics, word filters, prompt attack defense, sensitive information, and contextual grounding checks.](/diagrams/en/mla-c01-w11-guardrails-flow.svg)
+
 ## 2. Credentials for Accessing FMs (4.3.8)
 
 | Method | Traits | Recommendation |
@@ -72,6 +74,8 @@ FM inference cost is proportional to **input and output tokens**. The levers are
 - Each checkpoint has a **minimum token count** (512 to 4,096 depending on the model). If the prefix is too short, the call succeeds but is not cached. Claude models allow up to 4 checkpoints per request.
 - The TTL resets on each cache hit, and many models use **5 minutes** (some offer 1 hour). Cache writes can cost more than the standard input rate, and cache reads have a separate lower rate.
 - Check `cacheReadInputTokens` and `cacheWriteInputTokens` in the response to see whether it hit. It **cannot be used with batch inference.**
+
+![Prompt caching: static content first, variable content last, with the checkpoint at the end of the static part gives hits, and a changing front part causes misses.](/diagrams/en/mla-c01-w11-prompt-cache-layout.svg)
 
 This week skimmed all of the new scope. See the gap document (`docs/MLA-C02-gap.md`) for the items not yet filled in.
 
@@ -161,5 +165,30 @@ D) Checking the vector index dimension
 
 **Answer: A**  
 Explanation: AgentCore Observability traces each agent step, tool call, and model interaction so you can visualize the execution path and debug bottlenecks and failures. B, C, and D do not show the cause of tool call or streaming failures step by step.
+
+---
+
+**Question 7.** Which two statements about Bedrock API keys are correct? (Select two.)
+
+A) Long-term API keys are recommended for production  
+B) Short-term API keys work in any Region  
+C) A short-term API key is valid for up to 12 hours and inherits the permissions of the IAM principal that created it  
+D) A long-term API key attaches directly to an IAM role  
+E) The key is passed through the AWS_BEARER_TOKEN_BEDROCK environment variable or an Authorization: Bearer header  
+
+**Answer: C, E**  
+Explanation: Short-term keys last up to 12 hours, inherit the permissions of the principal that created them, and work only in the Region where they were created. Keys are passed through the environment variable or the Bearer header. Long-term keys are recommended only for exploration and create an IAM user.
+
+---
+
+**Question 8.** Prompt caching is on, but cacheReadInputTokens stays at 0. A timestamp that changes on every request sits at the very start of the system prompt. What is the most appropriate fix?
+
+A) Put static content (system prompt, reference documents) first and variable content last, with the checkpoint at the end of the static part  
+B) Switch to batch inference to use caching  
+C) Set more than four checkpoints per request  
+D) Shorten the cache TTL below five minutes  
+
+**Answer: A**  
+Explanation: If the beginning of the prompt changes, the cache misses, so static content must come first and variable content last. Prompt caching cannot be used with batch inference, and Claude models allow at most four checkpoints per request.
 
 ---

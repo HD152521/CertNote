@@ -9258,26 +9258,26 @@
   },
   "exam-mla-c01-11": {
     "domain": "ML Model and Foundation Model (FM) Development",
-    "prompt": "A data scientist wants to move a scikit-learn training script developed on a notebook instance to a SageMaker training job. In addition to pandas, the script uses two packages that are not in the default SageMaker image, and the training data is 50 GB of CSV files in Amazon S3. It currently runs for hours at a time on the largest notebook instance, which blocks other work. The team wants to keep using SageMaker-managed container images without the burden of building Docker images and managing them in Amazon ECR, and script changes must be minimized. The trained model will later be deployed to a SageMaker endpoint, three data scientists must be able to run it repeatedly in the same way, and the transition must be finished within this month. What should the team do?",
+    "prompt": "A company's chatbot must answer internal security policy questions. The policies are revised every week, each answer must cite its source document, and the tone can be set reasonably well with the system prompt. The team has no labeled data for fine-tuning and does not want training cost. The policy documents are already organized as PDFs in S3 and there is no staff to run servers. Which customization approach is most appropriate?",
     "choices": [
       {
         "label": "A",
-        "text": "Build a Docker image that includes the script and all dependencies from scratch, push it to Amazon ECR, and manage the versions yourself."
+        "text": "Re-run supervised fine-tuning every time the policies are revised"
       },
       {
         "label": "B",
-        "text": "Upgrade the notebook instance to the largest type and keep running the script inside the notebook as it is now."
+        "text": "Build a smaller model with distillation and train the policies into it"
       },
       {
         "label": "C",
-        "text": "Use script mode of a framework estimator, specify the script as entry_point, and install the additional packages with requirements.txt."
+        "text": "Use a knowledge base RAG with the documents in a vector store, re-sync the data source when they are revised, and adjust the tone with the system prompt"
       },
       {
         "label": "D",
-        "text": "Discard all the script's logic, rewrite the entire training code to fit the input format of the SageMaker built-in XGBoost algorithm, rename the hyperparameters to the names the built-in algorithm accepts, and define a new training job."
+        "text": "Train a model in SageMaker and bring it in with Custom Model Import"
       }
     ],
-    "explanation": "The correct answer is script mode of a framework estimator. By passing the existing script as entry_point to the SageMaker-provided scikit-learn container and installing the additional packages with requirements.txt, the script runs as a training job without building an image, and the notebook is no longer tied up. A builds a Docker image from scratch, which creates build and version management overhead and is the opposite of the requirement. B keeps running in the notebook, so the blocking problem remains and none of the scalability and cost benefits of training jobs are gained. D requires rewriting for XGBoost, which is the opposite of the requirement to minimize script changes."
+    "explanation": "When knowledge changes often and citations are needed, the answer is RAG, not fine-tuning. Fine-tuning changes how the model answers rather than adding new facts, and it needs labeled data and training cost. When documents are revised, re-sync the data source, and set the tone with the prompt. A is costly and heavy, B is not a way to update knowledge, and D is overkill."
   },
   "exam-mla-c01-12": {
     "domain": "Operating, Monitoring, and Securing ML and AI Solutions",
@@ -9377,26 +9377,26 @@
   },
   "exam-mla-c01-16": {
     "domain": "Data Preparation for ML and AI",
-    "prompt": "A data science team's multi-terabyte training data is already stored in an Amazon EFS file system, and another application keeps writing new files to the same path. The team does not want to create or operate a new pipeline that copies the data to Amazon S3, and wants SageMaker training jobs to read the files in EFS directly, reflecting the latest files. The EFS file system and the training instances are in the same VPC in the same Region, and training runs on ml.p3.8xlarge instances. Files are also added to EFS during training, but the training job only needs to read the files as of its start time, and the EFS security group already allows the NFS port (2049) within the same VPC. How should this be configured?",
+    "prompt": "A company is building a Bedrock knowledge base from tens of thousands of internal policy documents. It uses Titan Text Embeddings V2 at 1,024 dimensions and has chosen binary vectors to cut vector storage cost. Retrieval must filter results by department and year attributes. The documents are in S3, and the team does not want to operate vector database servers. The knowledge base starts in one Region as a proof of concept. Which configuration meets all requirements?",
     "choices": [
       {
         "label": "A",
-        "text": "Set the training input mode to Fast file and enter the EFS path as the input location."
+        "text": "Create an OpenSearch Serverless vector index with the faiss engine and 1,024 dimensions, and define department and year attributes in a filename.extension.metadata.json file for each S3 document"
       },
       {
         "label": "B",
-        "text": "Attach the training job to the VPC and specify EFS as the training input source so that it is mounted."
+        "text": "Store binary vectors in an Amazon S3 Vectors index and write the department and year in the file name"
       },
       {
         "label": "C",
-        "text": "Set the training input mode to Pipe and read the contents of the EFS directory as they are delivered through a FIFO pipe."
+        "text": "Create the OpenSearch index with the nmslib engine to use metadata filtering"
       },
       {
         "label": "D",
-        "text": "Periodically replicate the EFS data to Amazon S3 with AWS DataSync and read that S3 prefix in File mode."
+        "text": "Install pgvector on Aurora PostgreSQL and create a binary vector column with 1,536 dimensions"
       }
     ],
-    "explanation": "The correct answer is the configuration that attaches the training job to the VPC and specifies EFS as the training input data source so that it is mounted. SageMaker mounts the specified EFS file system on the training instances and then starts the script, and the data must already be in EFS before training. A: Fast file mode makes S3 data sources appear as a file system, so it does not accept an EFS path as input. C: Pipe mode also streams S3 data through a FIFO. D: DataSync replication conflicts with the condition of not building a new copy pipeline, and the latest files would be reflected only as often as the replication runs."
+    "explanation": "Only OpenSearch Serverless and OpenSearch managed clusters can store binary vectors. The index dimension must match the embedding model (1,024), and metadata filtering requires the faiss engine. Attributes are defined in the S3 .metadata.json file and used as filters at retrieval time. In B, S3 Vectors supports floating point only and file names are not used for filtering. In C, nmslib is not supported and filtering needs faiss. D is not documented for binary vectors and the dimension does not match the model."
   },
   "exam-mla-c01-17": {
     "domain": "Operating, Monitoring, and Securing ML and AI Solutions",
@@ -9538,26 +9538,26 @@
   },
   "exam-mla-c01-23": {
     "domain": "Operating, Monitoring, and Securing ML and AI Solutions",
-    "prompt": "An operations team's evaluation processing job calculates model accuracy every night and publishes it as an Amazon CloudWatch custom metric. The team wants to automatically start a retraining pipeline (SageMaker Pipelines) when the accuracy falls below a threshold. The pipeline already has preprocessing, training, and evaluation steps defined, and retraining runs no more than once a day. The team wants to implement this without human intervention and without servers that they manage directly, and there is only one person in charge, so night-time response is difficult. The evaluation job already publishes accuracy as a metric, so the evaluation code will not be modified, and it is enough for the alarm to be evaluated once a day so that retraining is not started repeatedly. What is the simplest solution?",
+    "prompt": "A company's support summarization app uses a Bedrock knowledge base (RetrieveAndGenerate). It has three requirements. National ID numbers and email addresses that appear in responses must be masked, competitor names must not appear in responses, and content not grounded in the retrieved documents must be filtered as hallucination. The knowledge base is already in production, user responses must go out in real time, and the team is small and wants to avoid custom post-processing code. Which configuration is most appropriate?",
     "choices": [
       {
         "label": "A",
-        "text": "Run a cron job every 5 minutes on an Amazon EC2 instance that reads the evaluation result JSON in Amazon S3, determines whether it is below the threshold, and runs a training script."
+        "text": "Raise only the content filter strength to the maximum"
       },
       {
         "label": "B",
-        "text": "Create a CloudWatch alarm on the accuracy metric, and have an Amazon EventBridge rule that receives the alarm state change event start the pipeline execution."
+        "text": "Write \"do not mention personal data or competitors\" in the prompt and change nothing else"
       },
       {
         "label": "C",
-        "text": "Have an operator check the evaluation report and the CloudWatch dashboard in the console every day, and press the pipeline execution button to retrain if the value is below the threshold."
+        "text": "Create a guardrail with the sensitive information filter (masking), a word filter or denied topic, and contextual grounding check, and attach it through guardrailConfiguration on the knowledge base request"
       },
       {
         "label": "D",
-        "text": "Connect an Application Auto Scaling policy so that it automatically runs the retraining pipeline when the number of endpoint invocations increases."
+        "text": "Log the responses and have humans review them manually each day"
       }
     ],
-    "explanation": "The correct answer is the configuration in which a CloudWatch alarm and an Amazon EventBridge rule start the pipeline. An alarm created on the metric sends an event to EventBridge when its state changes, and a SageMaker pipeline can be specified as the target of an EventBridge rule, so the process is fully automated without servers. A requires operating an EC2 cron job yourself, so the burden of server management remains. C requires an operator to check every day, which means human intervention and makes night-time response difficult. D: Application Auto Scaling is a service that adjusts endpoint capacity, so it is unrelated to running a retraining pipeline, and the invocation count is not a signal of accuracy degradation."
+    "explanation": "The sensitive information filter blocks or masks PII and regex matches, word filters and denied topics block prohibited content such as competitor names, and the contextual grounding check treats responses not grounded in the retrieved source as hallucination. A guardrail can be attached through guardrailConfiguration on RetrieveAndGenerate. A covers harmful-content categories and misses the three requirements, B is a prompt instruction with no guarantee, and D is manual cleanup after the fact."
   },
   "exam-mla-c01-24": {
     "domain": "Data Preparation for ML and AI",
@@ -9726,26 +9726,30 @@
   },
   "exam-mla-c01-31": {
     "domain": "Data Preparation for ML and AI",
-    "prompt": "A research team repeatedly runs dozens of SageMaker training jobs per day on a 2 TB dataset in Amazon S3 while changing hyperparameters. Training runs on 8 GPU instances, so I/O wait time is directly a cost, and the wait has grown long because data is fetched from Amazon S3 each time. S3 is the source of the data and must be kept, and the team can accept attaching the training job to a VPC and using a file system service. The training data does not change during the repeated experiments and is cleaned up when the experiments end, and if the throughput improvement is significant, the team can accept the additional cost of a file system service. Which method increases the throughput of repeatedly reading the same data the MOST?",
+    "prompt": "A company wants to supervised fine-tune a foundation model in Bedrock with 30,000 customer support logs. The logs mix in national ID numbers and email addresses, the same conversation is stored several times, and some lines have an empty response. The data is in S3 and training will run only once. The service role of the training job and S3 access are already prepared, and the team wants to avoid needless repeat runs to save training cost. Which two things should be done before training starts? (Select TWO.)",
     "choices": [
       {
         "label": "A",
-        "text": "Switch to Pipe mode to stream the S3 data through a FIFO pipe, and modify the training code so that only one process reads each pipe."
+        "text": "Filter personal data only if it shows up in model output after training"
       },
       {
         "label": "B",
-        "text": "Move the S3 objects to the Standard-IA storage class to lower storage costs, set a lifecycle rule to transition them automatically, and keep running the training jobs in File mode as they are now."
+        "text": "Find personal data with Comprehend PII detection or similar and mask or remove it before training"
       },
       {
         "label": "C",
-        "text": "Specify a larger EBS volume for the training instances and use File mode so that the entire data is downloaded again every time the job starts."
+        "text": "Leave the duplicates in because more duplicates make the model learn better"
       },
       {
         "label": "D",
-        "text": "Mount an Amazon FSx for Lustre file system linked to the S3 bucket on the training job and read the same data with high throughput and low latency."
+        "text": "Remove duplicates and verify that each line is a JSONL prompt and response pair, dropping lines with an empty response"
+      },
+      {
+        "label": "E",
+        "text": "Feed all logs to a teacher model for distillation, which fixes the data quality problems"
       }
     ],
-    "explanation": "The correct answer is mounting FSx for Lustre linked to the S3 bucket. FSx for Lustre provides high-throughput, low-latency file access, lazy-loads S3 data so that the same data is read quickly across repeated runs, and mounting finishes quickly regardless of data size. Attaching to a VPC was stated as acceptable. A: Pipe mode must stream from S3 again each time and has the single-process read restriction. B: Standard-IA only reduces storage cost and does not increase throughput. C: Even with a larger volume, the time to download everything again on every run remains."
+    "explanation": "Personal data left in training data can seep into the model, so it must be masked before training, and supervised fine-tuning needs labeled prompt and response pairs in JSONL, so duplicate removal and format and pairing checks are required. A is a late reaction. C is wrong because duplicates cause overfitting. E is wrong because distillation does not fix data quality problems."
   },
   "exam-mla-c01-32": {
     "domain": "Data Preparation for ML and AI",
@@ -9868,26 +9872,26 @@
   },
   "exam-mla-c01-37": {
     "domain": "ML Model and Foundation Model (FM) Development",
-    "prompt": "A quality control team builds a model that classifies 1,200 product photos (6 classes). Labeled data is scarce and the GPU training budget is limited, and training a CNN from scratch resulted in severe overfitting and long training times. The team has no computer vision experts, and the model will be deployed on edge devices on the factory floor, so the model size must not be too large either. There is no time to collect additional labels. The edge devices have ARM CPUs without GPUs and the on-site lighting is inconsistent, so brightness differs greatly from photo to photo; model training is done in SageMaker and reducing cloud training cost is the priority. Which approach improves accuracy with little data while reducing training cost the MOST?",
+    "prompt": "A media company compares three news summarization models on the same evaluation data. Many summaries use different words from the reference summary but mean the same thing, and word-overlap metrics give them low scores, so the ranking between models is questionable. The evaluation must run automatically and human raters are hard to find. The evaluation data already has reference summaries and thousands of items must be processed at once. Which automatic evaluation should be added to make the ranking more trustworthy?",
     "choices": [
       {
         "label": "A",
-        "text": "Build a deeper randomly initialized CNN and train it from scratch for a long time with a greatly increased number of epochs."
+        "text": "Recompute BLEU with a higher n-gram order"
       },
       {
         "label": "B",
-        "text": "Summarize each image as a single average brightness value to make tabular data, and classify the 6 classes with Linear Learner."
+        "text": "Look only at the ROUGE recall score"
       },
       {
         "label": "C",
-        "text": "Postpone training until more labels are collected, and in the meantime group the photos into 6 clusters with K-means and use them as classes."
+        "text": "Give extra points to models with longer responses"
       },
       {
         "label": "D",
-        "text": "Load a model pre-trained on large-scale images and use transfer learning to fine-tune the last layer for the new classes."
+        "text": "Use BERTScore or an embedding-based semantic similarity metric, or a judge model (LLM-as-a-judge), alongside"
       }
     ],
-    "explanation": "The correct answer is transfer learning from a pre-trained model. Reusing the feature extraction layers trained on large-scale data and adjusting only the last layer for the new classes yields high accuracy with little data, greatly reduces training time and GPU cost, and mitigates overfitting. A trains a deeper CNN from scratch, which worsens the overfitting and cost problems and is also disadvantageous for edge deployment. B: Summarizing with a single average brightness removes the information needed for classification. C: There is no time to wait for label collection, and there is no guarantee that the clusters match the actual classes."
+    "explanation": "BLEU and ROUGE measure word overlap, so differently worded correct answers can score low. BERTScore and semantic similarity use contextual embeddings to judge meaning, and a judge model attaches a score and an explanation to each response so large-scale evaluation works without human raters. A and B are still word-overlap based. C adds a bias unrelated to quality."
   },
   "exam-mla-c01-38": {
     "domain": "Deployment and Orchestration of ML and AI Workflows",
@@ -10075,26 +10079,30 @@
   },
   "exam-mla-c01-46": {
     "domain": "Deployment and Orchestration of ML and AI Workflows",
-    "prompt": "A manufacturer runs a defect detection model built with PyTorch on hundreds of ARM-based edge devices (150 per factory). The factory network is unstable, so inference must run offline on the devices, latency must be reduced to match the device hardware, and there is no IT staff on site, so model updates must be deployed remotely. The devices already run an OS on which AWS IoT Greengrass can be installed. The compilation target is ARM64 Linux devices, the model is an image classification model with a fixed input size, and the devices connect for only a few minutes once a day and can receive a new model then. Which combination has the LEAST operational overhead?",
+    "prompt": "A company built an agent application with two requirements. First, it must run the agent code in an isolated environment per user session without managing servers. Second, it must expose several Lambda functions already in production as MCP-compatible tools the agent can call, without changing their code. There is no staff to run separate servers, and the team wants to use an open-source agent framework as is. Which two AgentCore services should it use? (Select TWO.)",
     "choices": [
       {
         "label": "A",
-        "text": "Deploy the model to a cloud real-time endpoint and have the devices call the endpoint over the internet for every request to receive the inference results."
+        "text": "Use AgentCore Memory to host the agent code"
       },
       {
         "label": "B",
-        "text": "Compile the model for the target device with SageMaker Neo and deploy it remotely with AWS IoT Greengrass."
+        "text": "Host the agent with AgentCore Runtime"
       },
       {
         "label": "C",
-        "text": "Connect to hundreds of devices over SSH and copy the original, uncompiled model file to them directly, repeating the same work for every update."
+        "text": "Use AgentCore Observability to convert Lambda functions into tools"
       },
       {
         "label": "D",
-        "text": "Deploy the model to a serverless inference endpoint and have the devices reuse the last response from a cache when the network is disconnected."
+        "text": "Use AgentCore Code Interpreter to isolate sessions in a microVM"
+      },
+      {
+        "label": "E",
+        "text": "Use AgentCore Gateway to convert the Lambda functions into MCP tools"
       }
     ],
-    "explanation": "The correct answer is SageMaker Neo compilation and AWS IoT Greengrass deployment. Neo optimizes models such as PyTorch models for the target processor, including ARM, to reduce latency, and the compiled model can be deployed to Greengrass devices, which enables offline inference on the devices and managed remote updates. A calls a cloud endpoint, so inference is impossible when the network is disconnected. C: Copying directly over SSH imposes a heavy burden for updating hundreds of devices, there is no on-site staff, and there is no hardware optimization. D uses a serverless endpoint and a cache, so it cannot process inference for new inputs offline."
+    "explanation": "Runtime is a serverless environment that hosts agents and tools and isolates each session in its own microVM, and Gateway converts existing APIs and Lambda functions into MCP-compatible tools. Memory holds short-term and long-term memory, Observability provides OTEL tracing, and Code Interpreter runs code in a sandbox, so none of them fit the requirements."
   },
   "exam-mla-c01-47": {
     "domain": "Operating, Monitoring, and Securing ML and AI Solutions",
@@ -10194,26 +10202,30 @@
   },
   "exam-mla-c01-51": {
     "domain": "Operating, Monitoring, and Securing ML and AI Solutions",
-    "prompt": "A team operates a SageMaker real-time endpoint on 2 instances, and the response time measured from the client has recently doubled. The number of invocations has barely changed and there are no 5xx errors. To avoid service interruption, the team will not deploy new code and wants to first determine whether the increased latency is caused by the inference time of the model container, by the SageMaker processing segment, or by the network. Default CloudWatch metrics are already being collected. The response time was measured from an Amazon EC2 client in the same Region, the request payload size and the model version have not changed, and the analysis must be finished within a day using a CloudWatch dashboard. Which solution is MOST appropriate?",
+    "prompt": "A company's RAG chatbot has a quickly growing monthly foundation model cost. Every request places a fixed 8,000-token system prompt and policy document first and the user question last. The number of retrieved results is set far above the default and there is no output length limit, and most traffic is real-time requests. Which two actions reduce cost while keeping response quality? (Select TWO.)",
     "choices": [
       {
         "label": "A",
-        "text": "Compare the ModelLatency and OverheadLatency metrics over the same period, and treat what remains after subtracting both from the client's total latency as the network."
+        "text": "Use prompt caching with the checkpoint at the end of the fixed leading part to cut repeated input token cost"
       },
       {
         "label": "B",
-        "text": "Compare only the sum of the Invocations metric, and conclude that if the invocation count has not increased, the model container and the SageMaker processing segment are not the cause."
+        "text": "Switch to the largest model so it answers correctly in one pass"
       },
       {
         "label": "C",
-        "text": "Delete the endpoint, recreate it with a larger instance type, and estimate the cause segment by checking whether the response time decreases."
+        "text": "Reduce the number of retrieved results and chunk size to what is needed and set a maxTokens cap"
       },
       {
         "label": "D",
-        "text": "Judge that if the Invocation5XXErrors metric is 0, the cause of latency is always the client code, and skip investigating the endpoint-side metrics."
+        "text": "Put a per-request timestamp at the very front of the fixed prompt to refresh the cache"
+      },
+      {
+        "label": "E",
+        "text": "Move real-time chatbot requests to batch inference"
       }
     ],
-    "explanation": "The correct answer is to compare ModelLatency and OverheadLatency over the same period. The total response time is the sum of network latency, SageMaker overhead latency, and model latency. Model latency is the time the container spent on inference, and overhead latency is the time from when SageMaker receives the request until it returns the response, excluding model latency, so subtracting both from the client's total latency leaves the network segment. B: The model can slow down even if the invocation count is the same, so Invocations alone cannot separate the causes. C: It causes a service interruption, only costs money, and does not tell the cause. D: Latency can increase even without 5xx errors, so this is no basis for skipping the endpoint-side investigation."
+    "explanation": "Caching cuts input token cost and latency for the repeated leading part (system prompt and documents), while the number of results, chunk size, and output length drive prompt and output token counts and so affect cost directly. B raises cost, D changes the front of the prompt so the cache misses, and E is wrong because batch inference is asynchronous and does not suit a real-time chatbot."
   },
   "exam-mla-c01-52": {
     "domain": "Data Preparation for ML and AI",
@@ -10474,30 +10486,30 @@
   },
   "exam-mla-c01-63": {
     "domain": "Deployment and Orchestration of ML and AI Workflows",
-    "prompt": "A team deployed an inference container built with FastAPI to a SageMaker endpoint, but endpoint creation fails. The container accepts only POST /predict on port 5000, and the team plans to keep the model file in Amazon S3 rather than in the image. The service owner can modify the container code within this week, and the container image is in Amazon ECR. The container has already been pushed to ECR and the execution role has the required permissions, the logs show a message that the container terminated because of a health check failure, and the model file can be compressed and uploaded to Amazon S3. Which TWO changes must be made so that the container satisfies the SageMaker hosting contract? (Select TWO.)",
+    "prompt": "A team runs a foundation model based document question answering service. The knowledge base documents change daily, and the team wants to know whether retrieval quality dropped after an update before users see it. They want to automate the refresh pipeline without downtime. The documents are in S3, and the embedding model and vector store are already chosen. Which two things should they set up? (Select TWO.)",
     "choices": [
       {
         "label": "A",
-        "text": "Specify a non-root user in the Dockerfile and set tini as the ENTRYPOINT so that SIGTERM signals are handled more safely."
+        "text": "Run data source synchronization automatically on document change events or a schedule such as EventBridge"
       },
       {
         "label": "B",
-        "text": "Modify the web server to respond on port 8080 to POST /invocations requests and to GET /ping requests for health checks."
+        "text": "Double the embedding dimension and rebuild the vector index every day"
       },
       {
         "label": "C",
-        "text": "Upload the model artifact to Amazon S3 as tar.gz, specify it in ModelDataUrl, and read it from /opt/ml/model."
+        "text": "After synchronization finishes, run a RAG evaluation (retrieval quality and generation quality) on a representative query set and block results below the bar"
       },
       {
         "label": "D",
-        "text": "In the endpoint configuration, specify the container port as 5000 and register the /predict path as the invocation path so that SageMaker sends requests to that path."
+        "text": "Register every document title in the guardrail word filter"
       },
       {
         "label": "E",
-        "text": "Have the code download the model file directly to the /opt/ml/model path when the container starts and use it there, and lift the read-only permission."
+        "text": "Raise numberOfResults as high as possible"
       }
     ],
-    "explanation": "The correct answers are implementing /invocations and /ping on port 8080, and specifying a tar.gz artifact in ModelDataUrl. A SageMaker inference container must accept /invocations and /ping on port 8080, and creation fails if the health check does not return 200 within 8 minutes after startup. If the model is placed in Amazon S3 as tar.gz, it is extracted to /opt/ml/model and provided read-only. A: A non-root user and tini are not requirements of the hosting contract, SageMaker expects to run as root, and tini cannot be used because of the train and serve arguments. D: There is no setting to change the port and path in the configuration. E: Having the container download directly to /opt/ml/model does not work because that path is read-only."
+    "explanation": "When documents change, the data source must be synced again, so automate it with events or a schedule, and after syncing run a regression evaluation on representative queries to catch drops in retrieval accuracy. B causes needless rebuilds and cost, D is a safety control and not a quality evaluation, and E adds noise and cost to the context."
   },
   "exam-mla-c01-64": {
     "domain": "Data Preparation for ML and AI",
