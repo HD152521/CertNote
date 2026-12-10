@@ -70,6 +70,7 @@ export interface ExamRetired {
 export interface ExamUpdating {
   previousCode: string; // 노트를 쓴 기준 버전(예: 'DVA-C02')
   previousLastExamDate: string; // 그 버전의 마지막 응시일(YYYY-MM-DD)
+  note?: { ko: string; en: string }; // 언어별 일정 차이 등 날짜만으로 오해가 생길 때 덧붙이는 설명
   sources: string[];
   checkedAt: string;
 }
@@ -260,6 +261,10 @@ export function isExamUpdating(value: unknown): value is ExamUpdating {
   return (
     typeof u.previousCode === 'string' && u.previousCode.trim().length > 0 &&
     typeof u.previousLastExamDate === 'string' && ISO_DATE.test(u.previousLastExamDate) &&
+    (u.note === undefined ||
+      (typeof u.note === 'object' && u.note !== null &&
+        typeof (u.note as Record<string, unknown>).ko === 'string' &&
+        typeof (u.note as Record<string, unknown>).en === 'string')) &&
     isStringList(u.sources, 1) &&
     typeof u.checkedAt === 'string' && ISO_DATE.test(u.checkedAt)
   );
