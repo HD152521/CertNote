@@ -9734,7 +9734,7 @@
       },
       {
         "label": "B",
-        "text": "Find personal data with Comprehend PII detection or similar and mask or remove it before training"
+        "text": "Find personal data with a PII detection tool or rule-based detection such as regex and mask or remove it before training"
       },
       {
         "label": "C",

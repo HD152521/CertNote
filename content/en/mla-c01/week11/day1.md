@@ -65,7 +65,7 @@ Bedrock knowledge bases support OpenSearch Serverless, OpenSearch managed cluste
 
 - **Ingest (1.1.8)**: Collect text, images, and audio in S3. A common flow transcribes audio with Transcribe and extracts text from document images with Textract before chunking.
 - **Pre-processing (1.2.6)**: Advanced text handling such as tokenization and domain term augmentation (for example, an abbreviation dictionary).
-- **Masking and anonymizing (1.2.8)**: Use Macie to find sensitive data in S3 and Comprehend PII detection to identify personal information, then mask or remove it. Do this **before** training or indexing so it never lands in a model or vector store.
+- **Masking and anonymizing (1.2.8)**: Use Macie to find sensitive data in S3 and Comprehend PII detection (English and Spanish text only, with no Korean resident registration number type, so pair it with rule-based detection such as regex for Korean logs) to identify personal information, then mask or remove it. Do this **before** training or indexing so it never lands in a model or vector store.
 - **Cleaning (1.3.7)**: Detect outliers, impute missing values, deduplicate. Glue DataBrew and Glue Data Quality are the listed tools.
 - **Training data integrity (1.3.6)**: Validate that prompt-response pairs are well-formed and matched, and that harmful content was screened out.
 - **Multimodal bias (1.3.4)**: Apply bias metrics across numeric, text, and image assets and balance the distributions (SageMaker Clarify is the representative tool, though per the AWS announcement it moved to maintenance and closed to new customers on 2026-07-30).
