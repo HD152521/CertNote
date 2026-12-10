@@ -246,10 +246,10 @@ CLF-C02에는 "두 개를 고르시오" 형태의 복수 응답 문항이 섞여
 
 **문제 1.** 트래픽이 급증하면 EC2 인스턴스를 자동으로 늘리고, 줄면 자동으로 줄이는 클라우드의 특성을 무엇이라 하는가?
 
-A) 내구성  
+A) 페일오버  
 B) 탄력성  
-C) 페일오버  
-D) 다중 테넌시  
+C) 다중 테넌시  
+D) 내구성  
 
 **정답: B**  
 해설: 탄력성은 수요 변화에 따라 리소스를 자동으로 늘리고 줄이는 능력으로, Auto Scaling이 대표적이다. 내구성은 데이터 손실 방지 정도, 페일오버는 장애 시 대체 전환, 다중 테넌시는 여러 고객이 인프라를 공유하는 개념이다.
@@ -258,24 +258,24 @@ D) 다중 테넌시
 
 **문제 2.** 웹 애플리케이션을 SQL 인젝션과 교차 사이트 스크립팅(XSS) 공격으로부터 보호하려면 어떤 서비스를 사용해야 하는가?
 
-A) AWS Shield  
-B) Amazon GuardDuty  
-C) AWS WAF  
+A) Amazon GuardDuty  
+B) AWS WAF  
+C) AWS Shield  
 D) AWS KMS  
 
-**정답: C**  
+**정답: B**  
 해설: AWS WAF는 웹 애플리케이션 방화벽으로 SQL 인젝션과 XSS 같은 계층 7 공격을 필터링한다. Shield는 DDoS 방어, GuardDuty는 위협 탐지, KMS는 암호화 키 관리 서비스이다.
 
 ---
 
 **문제 3.** 밀리초 단위의 빠른 응답이 필요한 서버리스 NoSQL 데이터베이스로 가장 적합한 것은?
 
-A) Amazon RDS  
-B) Amazon DynamoDB  
-C) Amazon Redshift  
-D) Amazon Aurora  
+A) Amazon Redshift  
+B) Amazon RDS  
+C) Amazon Aurora  
+D) Amazon DynamoDB  
 
-**정답: B**  
+**정답: D**  
 해설: DynamoDB는 완전관리형 서버리스 NoSQL로 일관된 한 자릿수 밀리초 성능을 제공한다. RDS와 Aurora는 관계형 데이터베이스, Redshift는 분석용 데이터 웨어하우스로 용도가 다르다.
 
 ---
@@ -294,24 +294,24 @@ D) Amazon VPC
 
 **문제 5.** 여러 AWS 계정의 청구를 하나로 합쳐 볼륨 할인 혜택을 공유하려면 무엇을 사용해야 하는가?
 
-A) AWS Organizations의 통합 결제  
-B) AWS Budgets  
-C) Savings Plans  
-D) AWS Cost Explorer  
+A) AWS Budgets  
+B) Savings Plans  
+C) AWS Cost Explorer  
+D) AWS Organizations의 통합 결제  
 
-**정답: A**  
+**정답: D**  
 해설: AWS Organizations의 통합 결제는 여러 계정의 사용량을 합산해 단일 청구서로 만들고 볼륨 기반 할인을 공유한다. Budgets는 예산 알림, Savings Plans는 사용량 약정 할인, Cost Explorer는 비용 분석 도구이다.
 
 ---
 
 **문제 6.** 코드를 업로드하면 AWS가 용량 프로비저닝, 로드 밸런싱, 확장을 자동으로 처리해 주는 PaaS형 서비스는?
 
-A) Amazon EC2  
+A) AWS Elastic Beanstalk  
 B) AWS Lambda  
-C) AWS Elastic Beanstalk  
-D) Amazon ECS  
+C) Amazon ECS  
+D) Amazon EC2  
 
-**정답: C**  
+**정답: A**  
 해설: Elastic Beanstalk는 코드를 업로드하면 인프라 구성과 확장을 자동 처리하는 PaaS 서비스이다. EC2는 사용자가 직접 관리하는 IaaS, Lambda는 함수 단위 서버리스, ECS는 컨테이너 오케스트레이션이다.
 
 ---
@@ -320,8 +320,8 @@ D) Amazon ECS
 
 A) AWS Config  
 B) AWS Artifact  
-C) AWS Trusted Advisor  
-D) AWS CloudTrail  
+C) AWS CloudTrail  
+D) AWS Trusted Advisor  
 
 **정답: B**  
 해설: AWS Artifact는 SOC, PCI DSS 등 AWS의 규정 준수 보고서를 온디맨드로 제공하는 포털이다. Config는 리소스 구성 추적, Trusted Advisor는 모범 사례 점검, CloudTrail은 API 감사 로그 서비스이다.
@@ -330,12 +330,12 @@ D) AWS CloudTrail
 
 **문제 8.** 안정적이고 지속적으로 실행되는 워크로드에서 1~3년 약정으로 최대 할인을 받으려는 경우 가장 적합한 EC2 요금 모델은?
 
-A) 온디맨드 인스턴스  
-B) 스팟 인스턴스  
-C) 예약 인스턴스  
+A) 예약 인스턴스  
+B) 온디맨드 인스턴스  
+C) 스팟 인스턴스  
 D) 전용 인스턴스  
 
-**정답: C**  
+**정답: A**  
 해설: 예약 인스턴스(또는 Savings Plans)는 1~3년 사용을 약정하는 대가로 큰 할인을 제공하여 지속적이고 예측 가능한 워크로드에 적합하다. 온디맨드는 약정·할인이 없고, 스팟은 중단 가능한 작업용, 전용 인스턴스는 격리 요건용이다.
 
 ---

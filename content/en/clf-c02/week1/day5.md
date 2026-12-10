@@ -271,10 +271,10 @@ Also look at how these four pieces support one another. **If you don't know the 
 
 **Question 1.** Which of the following is the most appropriate definition of the cloud as learned in Week 1?
 
-A) A model of directly owning and operating all resources inside the company  
+A) A standalone system that operates without the internet  
 B) A model of renting computing resources over the internet and paying according to usage  
 C) A model that provides unlimited resources for free, forever  
-D) A standalone system that operates without the internet  
+D) A model of directly owning and operating all resources inside the company  
 
 **Answer: B**  
 Explanation: The cloud is a model where resources are rented on demand over the internet and paid for according to usage. Owning them directly inside the company is on-premises; the cloud is neither free nor unlimited, and it is accessed via the internet.
@@ -297,34 +297,34 @@ Explanation: A Region is a group of multiple Availability Zones, and each Availa
 
 A) Physical security of data centers  
 B) Security of the virtualization layer  
-C) Data and access permissions (IAM)  
-D) Server hardware maintenance  
+C) Server hardware maintenance  
+D) Data and access permissions (IAM)  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Data and who can access it (IAM) are always the customer's responsibility regardless of the type of service. Data center physical security, the virtualization layer, and hardware maintenance are all infrastructure areas AWS is responsible for.
 
 ---
 
 **Question 4.** The activity of "protecting the system through least-privilege grants and data encryption" corresponds to which Well-Architected pillar?
 
-A) Security  
-B) Cost Optimization  
-C) Performance Efficiency  
-D) Sustainability  
+A) Performance Efficiency  
+B) Sustainability  
+C) Cost Optimization  
+D) Security  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Protecting systems and data through least privilege and data encryption is the core of the Security pillar. Cost Optimization is about reducing spend, Performance Efficiency is about the efficient use of resources, and Sustainability is about reducing environmental impact.
 
 ---
 
 **Question 5.** Which of the following is NOT one of the six advantages of the cloud?
 
-A) Trade capital expense for variable expense  
-B) No need to guess capacity in advance  
-C) Permanent free storage of all data  
-D) Go global in minutes  
+A) No need to guess capacity in advance  
+B) Permanent free storage of all data  
+C) Go global in minutes  
+D) Trade capital expense for variable expense  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: The six advantages are trading capital expense for variable expense, economies of scale, no capacity guessing, speed and agility, lower operating costs, and global deployment. "Permanent free storage of all data" is not a real item — the cloud incurs costs based on usage.
 
 ---

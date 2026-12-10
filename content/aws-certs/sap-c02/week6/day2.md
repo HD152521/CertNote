@@ -401,12 +401,12 @@ D) 앱 레벨 훅(hook)을 설치해 DB 트랜잭션을 인터셉트한다
 
 **문제 2.** MGN으로 500GB 디스크 서버를 마이그레이션 중이다. Initial Sync가 완료된 후 "Stalled" 상태가 됐다. 원인으로 가장 가능성 높은 것은?
 
-A) MGN 서비스가 다운됐다
-B) 네트워크 대역폭 부족 또는 Replication Server(Staging EC2)의 문제
+A) 네트워크 대역폭 부족 또는 Replication Server(Staging EC2)의 문제
+B) MGN 서비스가 다운됐다
 C) 500GB는 MGN이 지원하는 최대 크기를 초과한다
 D) Agent가 자동으로 업데이트 중이다
 
-**정답: B**
+**정답: A**
 해설: "Stalled" 상태는 복제 Lag이 심각하게 늘어났거나 Replication Server와의 연결에 문제가 생겼을 때 발생한다. 가장 흔한 원인은 네트워크 대역폭 포화(원본이 많은 쓰기를 하는데 전송이 따라가지 못함) 또는 Staging의 Replication Server(t3.small) 문제다. 해결: MGN 콘솔에서 Replication Server 로그 확인, 필요 시 더 큰 Replication Server 타입으로 교체. MGN은 최대 디스크 크기 제한이 없다(AWS 문서상 16TB 이상도 지원).
 
 ---
@@ -425,24 +425,24 @@ D) Test Cutover는 단 한 번만 실행할 수 있다
 
 **문제 4.** DRS와 MGN 중 "온프레미스 서버 장애 시 AWS에서 신속하게 복구하고, 원본이 복구되면 다시 온프레미스로 서비스를 돌리는" 요구사항에 맞는 서비스는?
 
-A) MGN (마이그레이션 도구)
-B) DRS (Elastic Disaster Recovery, Failback 지원)
-C) AWS Backup + Cross-Region Copy
-D) CloudEndure Migration
+A) CloudEndure Migration
+B) AWS Backup + Cross-Region Copy
+C) MGN (마이그레이션 도구)
+D) DRS (Elastic Disaster Recovery, Failback 지원)
 
-**정답: B**
+**정답: D**
 해설: 핵심 키워드는 "Failback" — 장애 후 AWS에서 서비스하다가 원본이 복구되면 다시 온프레미스로 돌아오는 것. DRS는 Failback을 네이티브로 지원한다. DR 발동 → AWS에서 운영 → 원본 복구 → DRS Failback 복제(AWS→온프레) → Failback Cutover → 온프레에서 재운영. MGN은 단방향 마이그레이션이라 Failback 개념이 없다. CloudEndure Migration은 MGN으로 대체됐다.
 
 ---
 
 **문제 5.** 대규모 마이그레이션(800대 서버)에서 Wave 간 의존성 순서를 자동으로 관리하고, 각 Wave의 Test Launch → 수동 승인 → Cutover를 자동화하려 한다. 어떤 서비스를 쓰는가?
 
-A) AWS Step Functions
-B) AWS Migration Hub Orchestrator
+A) AWS Systems Manager State Manager
+B) AWS Step Functions
 C) AWS EventBridge Scheduler
-D) AWS Systems Manager State Manager
+D) AWS Migration Hub Orchestrator
 
-**정답: B**
+**정답: D**
 해설: Migration Hub Orchestrator는 마이그레이션 특화 워크플로우 자동화 서비스다. Wave 정의, MGN Test Launch/Cutover API 호출, 수동 승인 게이트, Post-migration 검증, DNS 전환까지 워크플로우를 구성할 수 있다. Step Functions로도 구현 가능하지만 마이그레이션 플러그인 통합(MGN, DMS, ADS 연동)이 없어 모든 API 호출을 직접 코딩해야 한다. Orchestrator는 마이그레이션에 특화된 플러그인과 대시보드를 포함한다.
 
 ---

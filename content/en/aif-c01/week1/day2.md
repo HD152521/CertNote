@@ -172,11 +172,11 @@ The first question when choosing a learning type is not the algorithm but **whet
 **Question 1.** Which approach trains a model on input data given together with answers (labels), so that the model learns to predict those answers?
 
 A) Unsupervised learning  
-B) Supervised learning  
-C) Reinforcement learning  
-D) Transfer learning  
+B) Reinforcement learning  
+C) Transfer learning  
+D) Supervised learning  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The approach in which inputs and answers are given as pairs and the model learns to predict the answers is supervised learning. Unsupervised learning has no answers, and reinforcement learning uses rewards instead of answers.
 
 ---
@@ -184,11 +184,11 @@ Explanation: The approach in which inputs and answers are given as pairs and the
 **Question 2.** You want to take a house's floor area, number of rooms, and so on as input and predict the "expected sale price (a number in KRW)." Which task is the most appropriate?
 
 A) Classification  
-B) Clustering  
-C) Regression  
-D) Dimensionality reduction  
+B) Dimensionality reduction  
+C) Clustering  
+D) Regression  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Since the output is a continuous numeric value, a price, this is regression. Classification is for predicting categories, and clustering and dimensionality reduction are unsupervised learning tasks with no answers.
 
 ---
@@ -196,23 +196,23 @@ Explanation: Since the output is a continuous numeric value, a price, this is re
 **Question 3.** You want to automatically group customers with similar tendencies from customer data that has no answer labels at all. Which task is the most suitable?
 
 A) Regression  
-B) Clustering  
-C) Classification  
-D) Reinforcement learning  
+B) Reinforcement learning  
+C) Clustering  
+D) Classification  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Grouping similar data without answers is clustering, an unsupervised learning task. Classification and regression are supervised learning with answers, and reinforcement learning is a reward-based trial-and-error approach.
 
 ---
 
 **Question 4.** Which best describes how reinforcement learning learns?
 
-A) It memorizes pre-prepared answer data as it is  
-B) It learns through trial and error to maximize the rewards received as a result of its actions  
-C) It groups data into similar groups without answers  
-D) It predicts numeric values by looking at input-answer pairs  
+A) It learns through trial and error to maximize the rewards received as a result of its actions  
+B) It predicts numeric values by looking at input-answer pairs  
+C) It memorizes pre-prepared answer data as it is  
+D) It groups data into similar groups without answers  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In reinforcement learning, the agent interacts with the environment and learns an action strategy through trial and error to maximize the rewards it receives. Memorizing answers or learning from input-answer pairs is supervised learning, and grouping into clusters is unsupervised learning.
 
 ---

@@ -240,15 +240,15 @@ Explanation: Create a TGW in one account (usually a Networking account) and shar
 
 **Question 5.** You created a Custom NACL and allowed inbound 80, but the external response doesn't come back. The cause?
 
-A) The SG denies
+A) There's no IGW
 
-B) The NACL is stateless so the outbound ephemeral port range isn't allowed
+B) The SG denies
 
-C) There's no IGW
+C) No Public IP assigned
 
-D) No Public IP assigned
+D) The NACL is stateless so the outbound ephemeral port range isn't allowed
 
-**Answer: B**
+**Answer: D**
 Explanation: The NACL is stateless. The request came in on 80, but the response has to go *outbound* with the client's ephemeral port (1024-65535) as the destination. Because the NACL doesn't remember connection state, you have to explicitly specify this outbound rule. With an SG, conntrack would auto-allow the response. This is the single most decisive reason the NACL's operational burden is heavy, which is why in practice the NACL is used only for broad Deny (blocked IP ranges) and fine-grained control is left to the SG.
 
 ---
@@ -315,15 +315,15 @@ Explanation: Flow Logs record only 5-tuple header metadata (src/dst/port/protoco
 
 **Question 10.** Is there a cost for data transfer between two AZs in the same region?
 
-A) Free
+A) Charged per GB in both directions
 
-B) Charged per GB in both directions
+B) Free
 
-C) Charged in only one direction
+C) Charged only when using Peering
 
-D) Charged only when using Peering
+D) Charged in only one direction
 
-**Answer: B**
+**Answer: A**
 Explanation: Cross-AZ data transfer is charged per GB in both directions ($0.01/GB in each direction). It's a core pitfall of cost optimization and the hidden cost of Multi-AZ HA. EFS, RDS Multi-AZ synchronous replication, ALB cross-zone load balancing, and inter-broker Kafka replication are all affected. The essence is the trade-off that *bundling all workloads in a single AZ makes cross-AZ cost 0 but availability 0 too*. Covered in detail in Week 10 cost optimization.
 
 ---

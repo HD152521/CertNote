@@ -209,15 +209,15 @@ Explanation: When an ID is embedded in the path, every request becomes a differe
 
 **Question 8.** "Check API availability from outside every 5 minutes" (scenario X), "measure real-user LCP by region" (scenario Y), "expose a new feature to 10% and compare conversion rates statistically" (scenario Z). What tool fits each scenario?
 
-A) X=RUM, Y=Synthetics, Z=Synthetics
+A) All three Synthetics
 
-B) X=Synthetics, Y=RUM, Z=Evidently (or AppConfig + analytics)
+B) X=Evidently, Y=Synthetics, Z=RUM
 
-C) X=Evidently, Y=Synthetics, Z=RUM
+C) X=RUM, Y=Synthetics, Z=Synthetics
 
-D) All three Synthetics
+D) X=Synthetics, Y=RUM, Z=Evidently (or AppConfig + analytics)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: X (external, traffic-independent availability) is Synthetics Canary, an active probe (blackbox, active); Y (real-user perceived Web Vitals) is RUM, passive monitoring (blackbox, passive); Z (variant comparison, statistical validation) is Evidently, A/B experimentation (or AppConfig Feature Flag + your own analysis). The three paradigms of active/passive/experiment map exactly onto the scenarios. From Google SRE's "symptom-based alarms first" viewpoint, X and Y both measure blackbox (symptoms users see), differing in whether they're active (even without traffic) or passive (riding on real traffic).
 

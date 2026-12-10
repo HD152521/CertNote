@@ -284,48 +284,48 @@ If you're hunting for keywords in an exam scenario: when HTTP path/host/header r
 
 **Question 1.** In a microservice architecture, `api.example.com/users` must route to the Users service and `api.example.com/orders` to the Orders service. Both services use the same port (443). What is the most suitable load balancer and configuration?
 
-A) NLB + TCP-based health check
-B) ALB + path-based routing rules
-C) GLB + GENEVE protocol
-D) CLB + sticky session
+A) GLB + GENEVE protocol
+B) NLB + TCP-based health check
+C) CLB + sticky session
+D) ALB + path-based routing rules
 
-**Answer: B**
+**Answer: D**
 Explanation: Routing to different backends based on the URL path (`/users`, `/orders`) is a task that requires L7 HTTP understanding. Only ALB supports path-based routing. NLB is L4 and can't see the URL path. GLB is dedicated to security-appliance chaining. CLB is legacy and has no path-based routing.
 
 ---
 
 **Question 2.** A financial services company provides a B2B API to external partners. The partner's firewall must register the AWS load balancer's IP in a whitelist. The system also uses a custom TCP-based protocol. What is the appropriate solution?
 
-A) ALB (HTTPS) + WAF
-B) NLB + Elastic IP (one per AZ)
-C) CloudFront + ALB origin
+A) NLB + Elastic IP (one per AZ)
+B) CloudFront + ALB origin
+C) ALB (HTTPS) + WAF
 D) Global Accelerator + ALB
 
-**Answer: B**
+**Answer: A**
 Explanation: The static-IP requirement is solved with NLB + EIP (Elastic IP). NLB supports the TCP protocol. ALB's IPs change dynamically, making whitelist registration unstable. CloudFront is DNS-based and its IPs aren't fixed. Global Accelerator provides two Anycast IPs, but here attaching EIPs directly to the NLB is the more direct and simpler solution.
 
 ---
 
 **Question 3.** A company must inspect all inbound traffic using a Palo Alto Networks NGFW on AWS. When traffic grows, the NGFW cluster must scale automatically, and if a particular NGFW instance fails, traffic must fail over automatically to another instance. Which AWS service should be used?
 
-A) ALB (register the NGFW in a Target Group)
-B) NLB (register the NGFW in a Target Group)
-C) GLB (chain the NGFW via the GENEVE protocol)
-D) Transit Gateway + custom routing tables
+A) GLB (chain the NGFW via the GENEVE protocol)
+B) ALB (register the NGFW in a Target Group)
+C) Transit Gateway + custom routing tables
+D) NLB (register the NGFW in a Target Group)
 
-**Answer: C**
+**Answer: A**
 Explanation: Transparently inserting the NGFW into the traffic path, managing the NGFW cluster with Auto Scaling, and failing over automatically on failure is exactly what GLB is for. With the GENEVE protocol, the NGFW inspects the packet and returns it, and GLB forwards it to the original destination. ALB and NLB are HTTP/TCP-layer load balancing — they don't support a 3rd-party appliance chaining structure. Transit Gateway is for inter-VPC routing and has no appliance-chaining automation.
 
 ---
 
 **Question 4.** In an Auto Scaling Group, when an instance is terminated, in-flight requests are suddenly dropped. Additionally, a newly started JVM-based application server performs poorly for the first few minutes. What is the fix for each?
 
-A) Termination problem: Termination Protection | New-server problem: a larger instance
-B) Termination problem: configure Deregistration Delay | New-server problem: configure ALB Slow Start
-C) Termination problem: Enhanced Monitoring | New-server problem: a warm-up script via User Data
+A) Termination problem: configure Deregistration Delay | New-server problem: configure ALB Slow Start
+B) Termination problem: Enhanced Monitoring | New-server problem: a warm-up script via User Data
+C) Termination problem: Termination Protection | New-server problem: a larger instance
 D) Termination problem: Multi-AZ deployment | New-server problem: use a Reserved Instance
 
-**Answer: B**
+**Answer: A**
 Explanation: Deregistration Delay (default 300 seconds) waits for in-flight requests to complete when an instance is removed from the TG. Increase the 300 seconds if request processing takes a long time, and decrease it when you need fast termination such as a Spot interruption. ALB Slow Start gradually ramps up the traffic sent to a new target over the configured time (30–900 seconds) to wait for JVM JIT compilation to complete. Both settings are configured at the Target Group level.
 
 ---
@@ -356,10 +356,10 @@ Explanation: ALB supports SNI (RFC 6066), so you can register multiple ACM certi
 
 **Question 7.** You operate a UDP-based real-time game server (port 7000) on AWS. You must deliver consistent low latency to players worldwide, and in-progress game sessions must not be dropped when game servers scale in. What is the most suitable architecture?
 
-A) ALB (HTTP/HTTPS) + ASG + WAF
-B) Global Accelerator + NLB (UDP) + ASG + Deregistration Delay 300s
+A) Global Accelerator + NLB (UDP) + ASG + Deregistration Delay 300s
+B) ALB (HTTP/HTTPS) + ASG + WAF
 C) CloudFront + ALB + ElastiCache session sharing
 D) Route 53 Geolocation + NLB + ASG
 
-**Answer: B**
+**Answer: A**
 Explanation: Only NLB supports the UDP protocol. Consistent low latency for players worldwide is delivered by Global Accelerator (BGP Anycast), which routes from the nearest edge over the AWS backbone network. Configure Deregistration Delay appropriately so that in-progress game sessions are allowed to complete on scale-in. Route 53 Geolocation is delayed by minutes for failover or traffic shifting because of DNS TTL.

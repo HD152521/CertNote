@@ -227,12 +227,12 @@ In the next article, we'll look at how to **create and deploy such infrastructur
 
 **Question 1.** You want to track an EC2 instance's CPU utilization as a time series and send a notification when it exceeds 80%. Which service is most appropriate?
 
-A) AWS CloudTrail  
-B) Amazon CloudWatch  
-C) AWS Config  
+A) Amazon CloudWatch  
+B) AWS Config  
+C) AWS CloudTrail  
 D) AWS Systems Manager  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: CloudWatch is a monitoring service that collects performance metrics and provides threshold-based alarms. CloudTrail is for API activity records (auditing), Config is for configuration compliance, and Systems Manager is for operational tasks, so none are meant for performance alarms.
 
 ---
@@ -241,30 +241,30 @@ Explanation: CloudWatch is a monitoring service that collects performance metric
 
 A) Amazon CloudWatch  
 B) AWS Config  
-C) AWS CloudTrail  
-D) Amazon SNS  
+C) Amazon SNS  
+D) AWS CloudTrail  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: CloudTrail is an audit-log service that records API calls and activity within the account, tracing who did what and when. CloudWatch is for performance monitoring, Config evaluates configuration state, and SNS sends notifications, so none are suited to tracing actions.
 
 ---
 
 **Question 3.** You want to automatically detect resources that violate the company rule "every S3 bucket must be encrypted" and track configuration history. Which service is most appropriate?
 
-A) AWS Config  
+A) Amazon SQS  
 B) Amazon CloudWatch  
-C) AWS Systems Manager  
-D) Amazon SQS  
+C) AWS Config  
+D) AWS Systems Manager  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: AWS Config records resource configurations, evaluates compliance against rules (e.g., bucket encryption), and keeps configuration history. CloudWatch is for performance, Systems Manager is for operational tasks, and SQS is a message queue, so none have configuration-compliance evaluation capability.
 
 ---
 
 **Question 4.** You want to apply OS patches in bulk to hundreds of EC2 instances without SSH keys or open ports. Which service is most appropriate?
 
-A) Amazon CloudWatch  
-B) AWS CloudTrail  
+A) AWS CloudTrail  
+B) Amazon CloudWatch  
 C) AWS Systems Manager  
 D) AWS Config  
 

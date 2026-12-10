@@ -185,12 +185,12 @@ Tomorrow we bring together everything from this week — the ML lifecycle and da
 
 **Question 1.** In supervised learning, what is the task of attaching correct answers such as "this is a cat/dog" to data by humans called?
 
-A) Data Drift  
-B) Data Labeling  
-C) Overfitting  
-D) Model Deployment  
+A) Model Deployment  
+B) Data Drift  
+C) Data Labeling  
+D) Overfitting  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Attaching a label (correct answer showing "what this is") to raw data is data labeling, and supervised learning models learn patterns by seeing these labels. Data drift is distribution change, overfitting is memorizing training data, and deployment is uploading the model to services—all different concepts.
 
 ---
@@ -198,23 +198,23 @@ Explanation: Attaching a label (correct answer showing "what this is") to raw da
 **Question 2.** Which technique is representative for refining a large language model (generative AI) in the direction humans prefer, by having humans rate the model's responses and reflecting those ratings in training?
 
 A) Data Leakage  
-B) RLHF (Reinforcement Learning from Human Feedback)  
+B) Class Imbalance Handling  
 C) Unsupervised Learning  
-D) Class Imbalance Handling  
+D) RLHF (Reinforcement Learning from Human Feedback)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: RLHF is a technique where people evaluate which of several model responses is better, and based on that feedback, the model is adjusted in directions humans prefer. This is core to making generative AI more useful and safe. Data leakage is evaluation contamination, unsupervised learning is learning without answers, and class imbalance handling is a separate data issue.
 
 ---
 
 **Question 3.** What is the approach called in which, for high-stakes decisions that greatly affect people's lives such as loan denials, AI does not make the decision on its own but is designed so that a human gives final review and approval?
 
-A) Data Labeling  
-B) Human-in-the-loop  
-C) Underfitting  
-D) Data Drift  
+A) Data Drift  
+B) Data Labeling  
+C) Human-in-the-loop  
+D) Underfitting  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Human-in-the-loop is a design that intentionally weaves human judgment into ML system operations, where people conduct final review and approval of dangerous or critical decisions to complement model limitations and clarify responsibility. The other options are labeling, learning states, or distribution changes—different concepts.
 
 ---

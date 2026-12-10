@@ -78,12 +78,12 @@
 
 **Question 1.** Which of the following is NOT a component that goes into the context window?
 
-A) System prompt  
+A) The entire original dataset the model was trained on  
 B) Conversation history  
-C) Tool definitions and tool results  
-D) The entire original dataset the model was trained on  
+C) System prompt  
+D) Tool definitions and tool results  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: The context window holds the system prompt, conversation history, tool definitions and results, and output space. The original dataset the model was trained on was used during training and does not re-enter the context window on each request.
 
 ---
@@ -91,9 +91,9 @@ Explanation: The context window holds the system prompt, conversation history, t
 **Question 2.** Which grouping best describes what generally gets worse together as the context window grows?
 
 A) Quality, cost, latency  
-B) Security, availability, durability  
-C) The model's training-data cutoff  
-D) Everything stays constant regardless of the token budget  
+B) The model's training-data cutoff  
+C) Everything stays constant regardless of the token budget  
+D) Security, availability, durability  
 
 **Answer: A**  
 Explanation: As context grows longer, it becomes harder for the model to find the important parts so quality can drop, cost rises as input tokens increase, and latency rises as there are more tokens to process. It is not directly related to security, availability, durability, or the training-data cutoff.

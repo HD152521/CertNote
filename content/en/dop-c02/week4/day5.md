@@ -236,11 +236,11 @@ Lyft Engineering publicly shared this case, emphasizing not "rollback speed" but
 A company deploys with CodeDeploy to 80 servers in its data center. Requirements: maintain service availability during deployment, and automatic rollback on failure.
 
 A) CodeDeploy Blue/Green + new ASG  
-B) CodeDeploy In-place, OneAtATime, CloudWatch Alarm-based automatic rollback  
-C) ECS Rolling + Circuit Breaker  
-D) Lambda Canary10Percent5Minutes  
+B) Lambda Canary10Percent5Minutes  
+C) CodeDeploy In-place, OneAtATime, CloudWatch Alarm-based automatic rollback  
+D) ECS Rolling + Circuit Breaker  
 
-**Answer: B**
+**Answer: C**
 
 Explanation: On-Premises supports In-place only. Blue/Green is possible only on AWS infrastructure (because provisioning of new instances must be under AWS control). OneAtATime deploys one at a time so the remaining servers keep serving traffic. With a CloudWatch Alarm + automatic rollback configured, the previous Revision is redeployed immediately upon detecting failure.
 
@@ -280,12 +280,12 @@ Explanation: The Test Listener is an optional feature of ECS Blue/Green that mak
 
 While an In-place deployment is in progress on an EC2 ASG, Auto Scaling adds 2 instances because of a traffic surge. How do the newly added instances behave?
 
-A) They run the previous version of the code until the next deployment  
-B) CodeDeploy automatically installs the Revision currently in progress onto the new instances  
+A) CodeDeploy automatically installs the Revision currently in progress onto the new instances  
+B) They run the previous version of the code until the next deployment  
 C) They are terminated immediately because of a health check failure  
 D) ASG scale-out is blocked during deployment  
 
-**Answer: B**
+**Answer: A**
 
 Explanation: When CodeDeploy and the ASG are integrated, the CodeDeploy Agent is included in the ASG Launch Template and the Auto Sync mechanism is enabled. When a new instance starts through scale-out, CodeDeploy detects it and automatically installs the Revision currently being deployed. Thanks to this, even if scale-out occurs during a deployment, no version mismatch arises between instances.
 
@@ -356,11 +356,11 @@ Explanation: On the first deployment ApplicationStop should be skipped when ther
 A team tries to set the weights `$LATEST:0.1, Version-5:0.9` on a Lambda Alias. Why does this configuration fail?
 
 A) Because the weights sum to more than 1.0  
-B) Because $LATEST cannot be included in routing-config (the weight setting)  
-C) Because an Alias can point to at most 3 Versions  
-D) Because Version-5 does not exist  
+B) Because an Alias can point to at most 3 Versions  
+C) Because Version-5 does not exist  
+D) Because $LATEST cannot be included in routing-config (the weight setting)  
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The routing-config of a Lambda Alias allows only published Version numbers. $LATEST is a special pointer to the latest code under development and cannot be included in Alias weighted routing. The correct configuration takes the form `Version-6:0.1, Version-5:0.9`. In addition, an Alias can include at most two Versions in its routing-config (1 primary Version + 1 additional Version).
 
@@ -400,12 +400,12 @@ Explanation: Defects that show up under cumulative load (such as memory leaks) a
 
 You set Provisioned Concurrency (PC) of 100 units on a Lambda function and run a Canary deployment. During the Canary stage of the deployment (10% of traffic to the new Version), what is the cost impact?
 
-A) The same as the existing cost, because PC is set only on the new Version  
-B) PC is needed on both Versions, so PC cost temporarily becomes ~2x  
-C) PC is automatically disabled during the Canary  
-D) There is no impact, because PC is set on the Alias  
+A) There is no impact, because PC is set on the Alias  
+B) PC is automatically disabled during the Canary  
+C) The same as the existing cost, because PC is set only on the new Version  
+D) PC is needed on both Versions, so PC cost temporarily becomes ~2x  
 
-**Answer: B**
+**Answer: D**
 
 Explanation: PC is set per Version. During a Canary deployment, both the Old Version (90%) and the New Version (10%) must respond without cold starts, so PC must be set on both Versions. This means PC cost roughly doubles during the Canary period (for example, 5 minutes for LambdaCanary10Percent5Minutes). After the deployment completes, the PC of the Old Version is released. This temporary cost increase can become a cost that is hard to ignore for high-traffic, high-PC functions.
 

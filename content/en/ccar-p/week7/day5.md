@@ -46,46 +46,46 @@
 
 **Question 1.** What question does "data residency" refer to?
 
-A) How long the data remains  
-B) In which region the data is processed and stored  
-C) Whether the data is used for training  
-D) Who approved the data  
+A) Who approved the data  
+B) How long the data remains  
+C) In which region the data is processed and stored  
+D) Whether the data is used for training  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Data residency refers to the physical region where processing and storage take place. It is a different question from the retention period or whether it is used for training.
 
 ---
 
 **Question 2.** Which official documentation should you consult when checking the customer requirement "conversation records must be deleted within 7 days"?
 
-A) The model overview documentation  
-B) The API data retention documentation  
-C) The pricing documentation  
-D) The Admin API documentation  
+A) The Admin API documentation  
+B) The model overview documentation  
+C) The API data retention documentation  
+D) The pricing documentation  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The retention period and whether deletion can be requested are checked in the API data retention documentation.
 
 ---
 
 **Question 3.** What should you not do when handling data privacy requirements?
 
-A) Quote the official documentation's wording as is  
-B) Make legal or regulatory interpretations on your own  
-C) Map the basis to the requirements  
-D) Record the date of verification  
+A) Record the date of verification  
+B) Map the basis to the requirements  
+C) Quote the official documentation's wording as is  
+D) Make legal or regulatory interpretations on your own  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: This area stops at quoting the official documentation's wording and mapping it to requirements. Legal and regulatory interpretation is not done here.
 
 ---
 
 **Question 4.** Which official documentation area should you check for the requirement "our data must not be used for model training"?
 
-A) The data residency explanation  
-B) The usage policy section  
-C) The Admin API documentation  
-D) The workspace management documentation  
+A) The Admin API documentation  
+B) The data residency explanation  
+C) The workspace management documentation  
+D) The usage policy section  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Whether data is used for training is a question handled in the usage policy section. It is separate from residency, the Admin API, and workspace management.

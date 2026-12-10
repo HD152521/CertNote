@@ -133,15 +133,15 @@ Explanation: GetObject is **Data Event** (data plane), default OFF — needs exp
 
 **Question 4.** Microservice: "search all traces for specific userId in X-Ray console," plus "attach order JSON body for debug (not searched)." Each needs what?
 
-A) Both in Metadata; indexing enables search + payload
+A) userId in Segment name; JSON in Annotation
 
-B) userId→ Annotation (searchable); JSON → Metadata (big, unsearched)
+B) Both in Metadata; indexing enables search + payload
 
-C) Both Annotation (50/trace limit handles both)
+C) userId→ Annotation (searchable); JSON → Metadata (big, unsearched)
 
-D) userId in Segment name; JSON in Annotation
+D) Both Annotation (50/trace limit handles both)
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Only **Annotation** indexed (searchable filters). userId searchable → Annotation. Debug JSON not searched, large → **Metadata** (unlimited). Index trade-off like databases — searchability vs. cost. "Searchable + identifier" → Annotation; "unsearched + bulk" → Metadata.
 

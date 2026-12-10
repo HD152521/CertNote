@@ -265,12 +265,12 @@ dig +short openai.com
 
 **문제 1.** eth0 인터페이스에 192.168.1.100/24 주소를 임시로 부여하는 `ip` 명령으로 옳은 것은?
 
-A) ip addr set 192.168.1.100/24 eth0
-B) ip addr add 192.168.1.100/24 dev eth0
-C) ip link add 192.168.1.100 dev eth0
-D) ip route add 192.168.1.100/24 dev eth0
+A) ip route add 192.168.1.100/24 dev eth0
+B) ip link add 192.168.1.100 dev eth0
+C) ip addr set 192.168.1.100/24 eth0
+D) ip addr add 192.168.1.100/24 dev eth0
 
-**정답: B**
+**정답: D**
 
 해설: 주소 부여는 `ip addr add 주소/프리픽스 dev 인터페이스` 문법이다. `set`은 ip addr의 동작이 아니며, `ip link`는 인터페이스 자체(up/down 등), `ip route`는 라우팅을 다룬다. 임시 설정이므로 재부팅하면 사라진다.
 
@@ -291,12 +291,12 @@ D) ip addr add default via 192.168.1.1
 
 **문제 3.** `ifcfg-eth0` 파일에서 재부팅 후에도 인터페이스가 자동으로 활성화되도록 반드시 yes로 지정해야 하는 지시어는?
 
-A) BOOTPROTO
-B) ONBOOT
+A) TYPE
+B) BOOTPROTO
 C) DEVICE
-D) TYPE
+D) ONBOOT
 
-**정답: B**
+**정답: D**
 
 해설: `ONBOOT=yes`여야 부팅 시 해당 인터페이스가 자동으로 올라온다. `ONBOOT=no`이면 IP 설정이 옳아도 재부팅 후 네트워크가 안 된다. `BOOTPROTO`는 주소 할당 방식(static/dhcp), `DEVICE`/`TYPE`은 장치명·유형이다.
 
@@ -317,12 +317,12 @@ D) auto
 
 **문제 5.** `ping 8.8.8.8`은 정상 응답하지만 `ping www.example.com`은 실패한다. 가장 가능성 높은 원인은?
 
-A) 기본 게이트웨이가 설정되지 않았다
+A) 방화벽이 ICMP를 차단한다
 B) 인터페이스에 IP가 없다
-C) DNS(네임서버) 설정에 문제가 있다
-D) 방화벽이 ICMP를 차단한다
+C) 기본 게이트웨이가 설정되지 않았다
+D) DNS(네임서버) 설정에 문제가 있다
 
-**정답: C**
+**정답: D**
 
 해설: IP(8.8.8.8) 도달은 정상이므로 L3 라우팅과 IP 설정은 문제없다. 도메인만 실패한다는 것은 **이름 해석(DNS)** 단계의 문제로, `/etc/resolv.conf`의 `nameserver` 설정이나 DNS 서버 응답을 의심해야 한다. ICMP가 막혔다면 8.8.8.8 ping도 실패했을 것이다.
 

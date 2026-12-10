@@ -195,24 +195,24 @@
 
 **문제 1.** 프로덕션 워크로드를 24/7로 운영하며, 전화·채팅 기술 지원과 전체 Trusted Advisor 점검이 필요하다. 단, 전담 TAM까지는 필요 없다. 가장 적합한 지원 플랜은?
 
-A) Basic  
-B) Unified Operations  
-C) Business Support+  
+A) Business Support+  
+B) Basic  
+C) Unified Operations  
 D) Enterprise Support  
 
-**정답: C**  
+**정답: A**  
 해설: Business Support+는 24/7 전화·채팅·이메일 기술 지원과 전체 Trusted Advisor 점검을 제공해 프로덕션 운영에 적합하다. Basic은 기술 케이스를 열 수 없고, Enterprise Support와 Unified Operations는 TAM·더 빠른 응답까지 포함해 요건을 초과(비용 과다)한다.
 
 ---
 
 **문제 2.** 대기업이 전담 기술 자문 인력(TAM)과, 업무에 치명적인 장애 시 15분 이내 응답을 원한다. 이를 만족하는 가장 저렴한 지원 플랜은?
 
-A) Unified Operations  
+A) Basic  
 B) Business Support+  
-C) Enterprise Support  
-D) Basic  
+C) Unified Operations  
+D) Enterprise Support  
 
-**정답: C**  
+**정답: D**  
 해설: Enterprise Support는 전담 TAM, 15분 이내 응답, 컨시어지 청구 지원 등을 제공한다. Basic은 기술 케이스를 열 수 없고, Business Support+는 24/7이지만 TAM이 없으며 응답 기준이 30분이다. Unified Operations도 TAM을 포함하지만 요건을 넘는 최상위 플랜이라 더 비싸다.
 
 ---
@@ -220,8 +220,8 @@ D) Basic
 **문제 3.** 추가 비용 없이 모든 계정에 기본 제공되며, 기술 지원 케이스는 열 수 없고 청구 문의와 문서·포럼만 이용할 수 있는 플랜은?
 
 A) Basic  
-B) Business Support+  
-C) Enterprise Support  
+B) Enterprise Support  
+C) Business Support+  
 D) Unified Operations  
 
 **정답: A**  
@@ -243,12 +243,12 @@ D) AWS Config
 
 **문제 5.** 환경을 자동으로 점검해 비용·성능·보안·내결함성·서비스 한도·운영 우수성 여섯 범주의 개선점을 권고하는 서비스는? (단, 전체 점검은 Business Support+ 이상에서 제공)
 
-A) AWS Budgets  
-B) AWS Trusted Advisor  
-C) AWS Cost Explorer  
-D) Technical Account Manager  
+A) AWS Cost Explorer  
+B) Technical Account Manager  
+C) AWS Trusted Advisor  
+D) AWS Budgets  
 
-**정답: B**  
+**정답: C**  
 해설: Trusted Advisor는 여섯 범주(비용·성능·보안·내결함성·서비스 한도·운영 우수성)로 환경을 자동 점검해 모범 사례 대비 개선점을 권고하며, 전체 점검은 Business Support+ 이상에서 열린다. Budgets는 예산 알림, Cost Explorer는 비용 분석, TAM은 사람 자문 인력이라 자동 점검 도구가 아니다.
 
 ---

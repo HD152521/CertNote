@@ -532,23 +532,23 @@ In the next article we go deep into the **Permission Boundary**, one axis of thi
 **Question 1.** A user has the `AdministratorAccess` Identity policy attached. However, when this user tries to read an object in a specific S3 bucket, `AccessDenied` occurs. CloudTrail shows no record of an SCP block. What is the most likely cause?
 
 A) The IAM policy lost out in priority  
-B) The bucket policy has an explicit Deny targeting that principal  
-C) S3 does not support Identity policies  
-D) AdministratorAccess does not include S3  
+B) AdministratorAccess does not include S3  
+C) The bucket policy has an explicit Deny targeting that principal  
+D) S3 does not support Identity policies  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: An explicit Deny beats every Allow. If it is not an SCP block, an explicit deny in the bucket policy, which is a resource-based policy, is the most likely cause. The policy did not lose out in priority; the Deny made the final decision immediately at evaluation step 1. S3 supports Identity policies, and AdministratorAccess (`*:*`) includes S3, so the other choices are wrong.
 
 ---
 
 **Question 2.** There is a role whose Permission Boundary allows only `s3:*`. The role's Identity policy Allows `ec2:RunInstances` and `s3:GetObject`. Which actions can this role actually perform?
 
-A) Both `ec2:RunInstances` and `s3:GetObject`  
-B) Only `s3:GetObject`  
-C) Only `ec2:RunInstances`  
-D) Nothing  
+A) Only `s3:GetObject`  
+B) Nothing  
+C) Both `ec2:RunInstances` and `s3:GetObject`  
+D) Only `ec2:RunInstances`  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The effective permissions are the intersection of the Permission Boundary and the Identity policy. Because the Boundary allows only `s3:*`, `ec2:RunInstances` exceeds the upper limit and is denied, and only `s3:GetObject`, which both allow, passes. This question tests the key principle that a Boundary does not grant permissions but only sets an upper limit.
 
 ---
@@ -556,19 +556,19 @@ Explanation: The effective permissions are the intersection of the Permission Bo
 **Question 3.** An IAM user in Account A must upload objects to an S3 bucket in Account B. What is absolutely required for this to work?
 
 A) Only an `s3:PutObject` Allow in Account A's IAM policy is needed  
-B) Only an Allow in Account B's bucket policy permitting Account A is needed  
-C) Both Account A's IAM policy and Account B's bucket policy must Allow  
-D) It is enough to put both accounts in the same Organizations  
+B) It is enough to put both accounts in the same Organizations  
+C) Only an Allow in Account B's bucket policy permitting Account A is needed  
+D) Both Account A's IAM policy and Account B's bucket policy must Allow  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Cross-account access is an AND relationship in which both the caller account's Identity policy and the resource account's Resource policy must Allow. Either one alone does not pass. Belonging to the same Organizations does not create permissions by itself, and an SCP only further restricts the upper limit.
 
 ---
 
 **Question 4.** A security engineer applied `Deny ec2:*` to an OU with an SCP. However, an administrator in one account of that OU granted `Allow ec2:*` with an IAM policy. Can a user in this account launch EC2 instances?
 
-A) Yes, because the IAM policy is more specific than the SCP  
-B) Yes, because account administrator permissions ignore the SCP  
+A) Yes, because account administrator permissions ignore the SCP  
+B) Yes, because the IAM policy is more specific than the SCP  
 C) No, because the explicit Deny in the SCP beats the IAM Allow  
 D) It depends on the conditions  
 

@@ -61,24 +61,24 @@
 
 **Question 1.** For the requirement "my data must not be processed outside a specific country," what should you check first?
 
-A) Only check whether the data is encrypted  
-B) Open the official data residency documentation and check the currently supported regions and the scope of application  
-C) Check the length of the encryption key  
-D) Nothing needs checking — assume every region is the same  
+A) Nothing needs checking — assume every region is the same  
+B) Check the length of the encryption key  
+C) Open the official data residency documentation and check the currently supported regions and the scope of application  
+D) Only check whether the data is encrypted  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Data residency is a question of "where is it processed," and encryption is a separate question of "who can read it." You must check the supported regions and scope of application (whole account / specific plans) on the spot in the official residency documentation.
 
 ---
 
 **Question 2.** What is the most direct motivation for an enterprise to put a gateway in front of Claude?
 
-A) To raise model performance further  
-B) To centrally control authentication, logging, and policy in one place instead of having multiple teams reimplement them  
+A) To increase single points of failure  
+B) To raise model performance further  
 C) To reduce latency  
-D) To increase single points of failure  
+D) To centrally control authentication, logging, and policy in one place instead of having multiple teams reimplement them  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The core motivation for a gateway is centralizing security and operations. Latency actually increases, and a single point of failure is not the purpose of adding a gateway but a burden you must accept.
 
 ---

@@ -252,12 +252,12 @@ D) m7g.16xlarge, Dedicated Host
 
 **문제 2.** 매일 밤 02:00~06:00에 대규모 ML 모델 학습을 실행하는 배치 잡이 있다. 학습이 중단되면 마지막 체크포인트부터 재시작할 수 있도록 S3에 모델 가중치를 저장한다. 비용 최소화 전략은?
 
-A) On-Demand p4d.24xlarge
-B) Spot p4d.24xlarge + EventBridge 인터럽션 핸들러
-C) Reserved p4d.24xlarge 1년
-D) Savings Plans Compute + p4d.24xlarge On-Demand
+A) Reserved p4d.24xlarge 1년
+B) Savings Plans Compute + p4d.24xlarge On-Demand
+C) On-Demand p4d.24xlarge
+D) Spot p4d.24xlarge + EventBridge 인터럽션 핸들러
 
-**정답: B**
+**정답: D**
 해설: 체크포인트 저장으로 중단 후 재시작이 가능하므로 Spot의 인터럽션을 허용할 수 있다. p4d.24xlarge Spot은 On-Demand 대비 최대 70% 절감 가능하다. EventBridge로 `EC2 Spot Instance Interruption Warning` 이벤트를 감지해 마지막 체크포인트를 저장하고 graceful shutdown한다. RI나 SP는 매일 밤 4시간만 사용하는 워크로드에서 나머지 20시간 비용을 낭비한다. Spot + 체크포인트 패턴이 ML 학습의 표준적인 비용 최적화 방법이다.
 
 ---
@@ -276,12 +276,12 @@ D) Placement Group 불필요
 
 **문제 4.** 스타트업이 3년 약정으로 비용을 최소화하면서도, 향후 인스턴스 패밀리를 바꾸거나 다른 리전으로 이전할 가능성을 열어두고 싶다. 가장 적합한 구매 옵션은?
 
-A) Standard Reserved Instance 3년 All Upfront
-B) Convertible Reserved Instance 3년
-C) Compute Savings Plans 3년
-D) EC2 Instance Savings Plans 3년
+A) Convertible Reserved Instance 3년
+B) EC2 Instance Savings Plans 3년
+C) Standard Reserved Instance 3년 All Upfront
+D) Compute Savings Plans 3년
 
-**정답: C**
+**정답: D**
 해설: Compute Savings Plans는 EC2 패밀리, 인스턴스 크기, 리전, OS, 테너시를 모두 자유롭게 변경할 수 있는 최고의 유연성을 제공한다. 할인율은 약 66%로 Standard RI(~72%)보다 낮지만, "패밀리와 리전 변경 가능성"이라는 요구사항에 맞는 유일한 선택이다. EC2 Instance SP는 리전과 패밀리를 고정하고, Convertible RI는 동급 이상 타입으로만 교환 가능해 유연성이 제한된다.
 
 ---
@@ -289,11 +289,11 @@ D) EC2 Instance Savings Plans 3년
 **문제 5.** c6i.4xlarge On-Demand 비용이 시간당 $0.68이다. 3년 All Upfront Standard RI를 구매했을 때 시간당 등가 비용이 $0.20이라면, 손익분기점(Break-even)은 몇 개월인가? (RI 총비용 = $0.20 × 24 × 365 × 3 = $5,256)
 
 A) 약 6개월
-B) 약 11개월
+B) 약 24개월
 C) 약 18개월
-D) 약 24개월
+D) 약 11개월
 
-**정답: B**
+**정답: D**
 해설: All Upfront RI는 $5,256를 선납하고 이후 추가 비용이 없다. 같은 기간 On-Demand 비용은 $0.68 × 24 × 30 = $489.6/월이므로 손익분기점 = $5,256 / $489.6 ≈ 10.7개월, 즉 약 11개월이다. 일반적으로 1년 이상 동일 워크로드가 확실하면 RI가 유리하고, 그렇지 않으면 Savings Plans나 On-Demand가 현명하다.
 
 ---

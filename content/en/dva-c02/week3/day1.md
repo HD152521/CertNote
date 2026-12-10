@@ -264,12 +264,12 @@ Explanation: SnapStart saves the JVM's initialized state as a snapshot at the ti
 
 **Question 2.** How many vCPUs does a Lambda function with 1,769MB of memory receive?
 
-A) 0.5 vCPU  
-B) 1 vCPU  
-C) 2 vCPU  
-D) Memory and vCPU are unrelated  
+A) 1 vCPU  
+B) Memory and vCPU are unrelated  
+C) 0.5 vCPU  
+D) 2 vCPU  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Lambda allocates CPU at the ratio 1,769MB = 1 vCPU. 512MB gets about 0.29 vCPU, and 3,008MB gets about 1.7 vCPU. For this reason, in CPU-intensive work (JSON serialization, encryption, image processing), increasing memory can shorten execution time so that the GB-second cost actually goes down. The AWS Lambda Power Tuning tool can find the optimal memory automatically.
 
 ---

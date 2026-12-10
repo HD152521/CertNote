@@ -421,12 +421,12 @@ API 키만으로 접근을 통제하면 키가 유출됐을 때 사용량 한도
 **문제 1.**  
 회사의 내부 Lambda 함수가 다른 AWS 계정에 있는 API Gateway REST API를 호출해야 한다. Lambda 함수에 최소 권한 원칙을 적용하면서 가장 안전하게 인증하는 방법은?
 
-A) API 키를 생성하고 Lambda 환경 변수에 저장한다  
-B) Lambda 실행 역할에 `execute-api:Invoke` 권한을 부여하고 SigV4 서명으로 호출한다  
-C) Cognito User Pool Authorizer를 사용하고 Lambda가 Cognito에 로그인한다  
-D) Resource Policy에서 Lambda 함수 ARN을 허용한다
+A) Lambda 실행 역할에 `execute-api:Invoke` 권한을 부여하고 SigV4 서명으로 호출한다  
+B) Resource Policy에서 Lambda 함수 ARN을 허용한다  
+C) API 키를 생성하고 Lambda 환경 변수에 저장한다  
+D) Cognito User Pool Authorizer를 사용하고 Lambda가 Cognito에 로그인한다  
 
-**정답: B**  
+**정답: A**  
 해설: SigV4는 Lambda의 IAM 역할 자격증명을 자동으로 활용하며, AWS SDK가 서명을 처리한다. 교차 계정 시 대상 API의 Resource Policy에서 원본 계정의 역할 ARN을 Allow하고, Lambda 역할에 `execute-api:Invoke` 권한을 부여해야 한다. API 키는 인증 수단이 아니므로 최소 권한 원칙에 부합하지 않는다.
 
 ---
@@ -460,12 +460,12 @@ D) HTTP API로 전환하고 WAF를 적용한다
 **문제 4.**  
 API Gateway의 응답 캐시가 활성화되어 있다. 특정 클라이언트가 최신 데이터가 필요해 `Cache-Control: max-age=0` 헤더를 보냈더니 403 Forbidden을 받았다. 원인은?
 
-A) 캐시가 비활성화되어 있어서  
-B) 해당 클라이언트에 `execute-api:InvalidateCache` IAM 권한이 없어서  
-C) Cache-Control 헤더가 API Gateway에서 지원되지 않아서  
-D) 클라이언트의 API 키가 만료되어서
+A) 클라이언트의 API 키가 만료되어서  
+B) Cache-Control 헤더가 API Gateway에서 지원되지 않아서  
+C) 해당 클라이언트에 `execute-api:InvalidateCache` IAM 권한이 없어서  
+D) 캐시가 비활성화되어 있어서  
 
-**정답: B**  
+**정답: C**  
 해설: API Gateway 스테이지에서 "캐시 무효화 시 인증 요구(requireAuthorizationForCacheControl)"가 활성화된 경우, `execute-api:InvalidateCache` 권한이 없는 요청자가 `max-age=0`을 보내면 403이 반환된다. 이는 의도치 않은 캐시 무력화를 방지하기 위한 설계다.
 
 ---
@@ -499,10 +499,10 @@ D) 네트워크 레이턴시가 높다
 **문제 7.**  
 HTTP API에서 Cognito 사용자 인증을 구현해야 한다. REST API의 Cognito User Pool Authorizer를 그대로 쓸 수 없다. HTTP API에서 올바른 방법은?
 
-A) Lambda Authorizer만 사용 가능하다  
-B) JWT Authorizer를 설정하고 Cognito User Pool의 issuer URL과 audience를 지정한다  
+A) Cognito Identity Pool을 통해 IAM 인증으로 전환한다  
+B) Lambda Authorizer만 사용 가능하다  
 C) HTTP API는 인증을 지원하지 않는다  
-D) Cognito Identity Pool을 통해 IAM 인증으로 전환한다
+D) JWT Authorizer를 설정하고 Cognito User Pool의 issuer URL과 audience를 지정한다  
 
-**정답: B**  
+**정답: D**  
 해설: HTTP API의 JWT Authorizer는 OIDC/OAuth 2.0 표준을 따르는 모든 공급자(Cognito, Auth0, Okta 등)를 지원한다. Cognito를 사용할 때는 `issuer`에 `https://cognito-idp.{region}.amazonaws.com/{userPoolId}`를, `audience`에 앱 클라이언트 ID를 지정한다. REST API의 Cognito User Pool Authorizer와 기능적으로 동일하지만 설정 방식이 다르다.

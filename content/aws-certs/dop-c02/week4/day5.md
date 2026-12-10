@@ -236,11 +236,11 @@ Lyft 엔지니어링 블로그에서 이 사례를 공개했는데, 그들이 �
 회사는 데이터센터의 서버 80대에 CodeDeploy로 배포한다. 요구사항: 배포 중 서비스 가용성 유지, 장애 시 자동 롤백.
 
 A) CodeDeploy Blue/Green + 새 ASG  
-B) CodeDeploy In-place, OneAtATime, CloudWatch Alarm 기반 자동 롤백  
-C) ECS Rolling + Circuit Breaker  
-D) Lambda Canary10Percent5Minutes  
+B) Lambda Canary10Percent5Minutes  
+C) CodeDeploy In-place, OneAtATime, CloudWatch Alarm 기반 자동 롤백  
+D) ECS Rolling + Circuit Breaker  
 
-**정답: B**
+**정답: C**
 
 해설: On-Premises는 In-place만 지원한다. Blue/Green은 AWS 인프라에서만 가능하다 (새 인스턴스 프로비저닝이 AWS 제어하에 있어야 하기 때문). OneAtATime은 한 번에 하나씩 배포해 나머지 서버가 트래픽을 유지한다. CloudWatch Alarm + 자동 롤백 설정으로 실패 감지 즉시 이전 Revision으로 재배포한다.
 
@@ -280,12 +280,12 @@ D) EC2 In-place + BeforeInstall Hook
 
 EC2 ASG에 In-place 배포가 진행 중에 Auto Scaling이 트래픽 급증으로 인스턴스를 2대 추가했다. 새로 추가된 인스턴스의 동작은?
 
-A) 다음 배포까지 이전 버전 코드로 실행  
-B) CodeDeploy가 자동으로 새 인스턴스에 현재 진행 중인 Revision을 설치  
+A) CodeDeploy가 자동으로 새 인스턴스에 현재 진행 중인 Revision을 설치  
+B) 다음 배포까지 이전 버전 코드로 실행  
 C) 헬스 체크 실패로 즉시 종료  
 D) ASG Scale-out이 배포 중 차단됨  
 
-**정답: B**
+**정답: A**
 
 해설: CodeDeploy와 ASG가 통합되면, ASG Launch Template에 CodeDeploy Agent가 포함되고 Auto Sync 메커니즘이 활성화된다. Scale-out으로 새 인스턴스가 시작되면 CodeDeploy가 이를 감지하고 현재 배포 중인 Revision을 자동으로 설치한다. 이 덕분에 배포 중 Scale-out이 발생해도 인스턴스 간 버전 불일치가 발생하지 않는다.
 
@@ -356,11 +356,11 @@ D) AllAtOnce 대신 OneAtATime 사용
 팀이 Lambda Alias에 `$LATEST:0.1, Version-5:0.9` 가중치를 설정하려 한다. 이 설정이 왜 실패하는가?
 
 A) 가중치 합이 1.0을 초과하기 때문  
-B) $LATEST는 routing-config(가중치 설정)에 포함될 수 없기 때문  
-C) Alias는 최대 3개 Version을 가리킬 수 있기 때문  
-D) Version-5가 존재하지 않기 때문  
+B) Alias는 최대 3개 Version을 가리킬 수 있기 때문  
+C) Version-5가 존재하지 않기 때문  
+D) $LATEST는 routing-config(가중치 설정)에 포함될 수 없기 때문  
 
-**정답: B**
+**정답: D**
 
 해설: Lambda Alias의 routing-config는 게시된 Version 번호만 허용한다. $LATEST는 개발 중 최신 코드를 가리키는 특수 포인터로, Alias 가중치 라우팅에 포함할 수 없다. 올바른 설정은 `Version-6:0.1, Version-5:0.9` 형태다. 또한 Alias는 최대 두 개의 Version을 routing-config에 포함할 수 있다 (기본 Version 1개 + 추가 Version 1개).
 
@@ -400,12 +400,12 @@ D) ECS Rolling Update
 
 Lambda 함수에 Provisioned Concurrency(PC) 100 units를 설정하고 Canary 배포를 실행한다. 배포 Canary 단계(10% 트래픽이 새 Version으로)에서 비용 영향은?
 
-A) PC가 새 Version에만 설정되므로 기존 비용과 동일  
-B) 두 Version 모두 PC가 필요해 일시적으로 PC 비용이 ~2배가 됨  
-C) Canary 중 PC가 자동으로 비활성화됨  
-D) PC는 Alias에 설정되므로 영향 없음  
+A) PC는 Alias에 설정되므로 영향 없음  
+B) Canary 중 PC가 자동으로 비활성화됨  
+C) PC가 새 Version에만 설정되므로 기존 비용과 동일  
+D) 두 Version 모두 PC가 필요해 일시적으로 PC 비용이 ~2배가 됨  
 
-**정답: B**
+**정답: D**
 
 해설: PC는 Version 단위로 설정된다. Canary 배포 중 Old Version(90%)과 New Version(10%) 양쪽 모두 콜드 스타트 없이 응답해야 하므로, 두 Version 모두에 PC가 설정돼 있어야 한다. 이는 Canary 기간(예: LambdaCanary10Percent5Minutes에서 5분) 동안 PC 비용이 약 2배가 됨을 의미한다. 배포 완료 후 Old Version의 PC는 해제된다. 이 일시적 비용 증가는 고트래픽 고PC 함수에서는 무시하기 어려운 비용이 될 수 있다.
 

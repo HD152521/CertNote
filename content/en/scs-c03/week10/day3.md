@@ -407,23 +407,23 @@ If you understand rotation as "create a new key and immediately delete the old o
 **Question 1.** You discovered that an IAM user's access key was exposed in a public GitHub repository. A legitimately running workload is using the same key. What is the most appropriate first action?
 
 A) Delete the key immediately with delete-access-key  
-B) Contain by setting the key to Inactive with update-access-key, then trace the impact with CloudTrail, rotate to a new key, and delete the old key  
-C) Delete the user  
-D) Do nothing and wait for AWS automatic quarantine  
+B) Delete the user  
+C) Do nothing and wait for AWS automatic quarantine  
+D) Contain by setting the key to Inactive with update-access-key, then trace the impact with CloudTrail, rotate to a new key, and delete the old key  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Deleting immediately makes it hard to trace attacker activity and causes an outage for the legitimate workload. The safe order is to contain by deactivating (keeping room for tracing and recovery), trace with CloudTrail, rotate to a new key and update the application, and then delete the old key. Deleting the user is excessive, and relying only on AWS automatic quarantine is risky.
 
 ---
 
 **Question 2.** You want to neutralize the STS temporary credentials of a compromised EC2 role while minimizing the impact on other legitimately running workloads. What is the correct method?
 
-A) Delete the role  
-B) Deactivate the access key  
-C) Add an aws:TokenIssueTime DateLessThan Deny policy to the role to revoke only sessions issued before the specified time  
-D) Enforce MFA  
+A) Enforce MFA  
+B) Add an aws:TokenIssueTime DateLessThan Deny policy to the role to revoke only sessions issued before the specified time  
+C) Deactivate the access key  
+D) Delete the role  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: Temporary credentials have no revocation API, so add an aws:TokenIssueTime-based Deny to the role (Revoke active sessions in the console) to invalidate only the existing sessions. Deleting the role breaks legitimate workloads, STS tokens have no access key to deactivate, and enforcing MFA does not neutralize tokens that have already been issued.
 
 ---
@@ -431,35 +431,35 @@ Explanation: Temporary credentials have no revocation API, so add an aws:TokenIs
 **Question 3.** The root account was compromised through phishing. Which of the following is the lowest priority or inappropriate in a root compromise response?
 
 A) Reset the root password and MFA, and delete root access keys  
-B) Exhaustively investigate backdoors such as IAM users, roles, keys, and SCP changes created by root using CloudTrail  
-C) Only modify IAM user policies, since that also restricts root permissions  
-D) Escalate to AWS Support/Abuse if the account recovery channels have also been compromised  
+B) Escalate to AWS Support/Abuse if the account recovery channels have also been compromised  
+C) Exhaustively investigate backdoors such as IAM users, roles, keys, and SCP changes created by root using CloudTrail  
+D) Only modify IAM user policies, since that also restricts root permissions  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Root ignores all IAM policies, so modifying IAM user policies cannot restrict root permissions; this choice is inappropriate. The standard root compromise response is to reset the password, MFA, and keys, investigate backdoors in CloudTrail, and escalate to AWS if the recovery channels are compromised.
 
 ---
 
 **Question 4.** Which set of follow-up steps is most appropriate to perform immediately after neutralizing the credentials?
 
-A) The response is over once containment is done  
-B) Trace the leaked credentials' full activity and backdoors with CloudTrail/Athena, eradicate the entities, keys, and policies the attacker created, and then rotate to new credentials  
-C) Check the cost report  
-D) Delete all IAM users  
+A) Delete all IAM users  
+B) Check the cost report  
+C) The response is over once containment is done  
+D) Trace the leaked credentials' full activity and backdoors with CloudTrail/Athena, eradicate the entities, keys, and policies the attacker created, and then rotate to new credentials  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Neutralization only stops the bleeding. The response is complete only when you trace and eradicate everything the leaked credentials did and the backdoors planted (new users, keys, widened trust policies) with CloudTrail/Athena, and rotate to new credentials to restore the workloads. Ending at containment or deleting indiscriminately is inappropriate.
 
 ---
 
 **Question 5.** What is the most effective long-term strategy to structurally reduce recurrence of credential leak incidents?
 
-A) Back up access keys more often  
-B) Eliminate long-term credentials: use IAM Identity Center (SSO) temporary credentials for people, IAM roles/IRSA for workloads, and Secrets Manager automatic rotation for machine secrets, plus a root usage detection alarm  
-C) Document all keys in code comments  
+A) Document all keys in code comments  
+B) Back up access keys more often  
+C) Eliminate long-term credentials: use IAM Identity Center (SSO) temporary credentials for people, IAM roles/IRSA for workloads, and Secrets Manager automatic rotation for machine secrets, plus a root usage detection alarm  
 D) Increase the key length  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The root cause of the incident is the existence of long-term credentials that must be neutralized. Switching to SSO temporary credentials for people, roles/IRSA for workloads, and Secrets Manager automatic rotation for machine secrets removes the long-term keys that could be exposed, and a root usage detection alarm watches the worst-case path. Backing up keys, documenting them in comments, and increasing length either raise the exposure risk or are irrelevant.
 
 ---

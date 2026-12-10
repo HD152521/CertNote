@@ -237,12 +237,12 @@ Check yourself with the mock exam below.
 
 **Question 1.** Among the 7 OSI layers, which layer is where routers operate and the IP and ICMP protocols belong?
 
-A) Layer 2 (Data Link)
-B) Layer 3 (Network)
-C) Layer 4 (Transport)
-D) Layer 7 (Application)
+A) Layer 4 (Transport)
+B) Layer 7 (Application)
+C) Layer 2 (Data Link)
+D) Layer 3 (Network)
 
-**Answer: B**
+**Answer: D**
 Explanation: IP and ICMP belong to Layer 3 (Network), and routers determine routes at this layer. Switches are Layer 2, and TCP/UDP are Layer 4.
 
 ---
@@ -250,11 +250,11 @@ Explanation: IP and ICMP belong to Layer 3 (Network), and routers determine rout
 **Question 2.** Which service separates the control connection and the data connection and uses port 21 as the control port?
 
 A) SSH
-B) FTP
-C) Telnet
+B) Telnet
+C) FTP
 D) SMTP
 
-**Answer: B**
+**Answer: C**
 Explanation: FTP has the unusual structure of separating control (21) and data (20 in active mode). SSH uses 22, Telnet uses 23, and SMTP uses 25.
 
 ---
@@ -273,10 +273,10 @@ Explanation: The PTR record is used for reverse lookup, IP→hostname. A is forw
 
 **Question 4.** Which protocol and port does a mail server's role of transferring mail to another server (MTA) use?
 
-A) POP3 - 110
+A) HTTP - 80
 B) IMAP - 143
 C) SMTP - 25
-D) HTTP - 80
+D) POP3 - 110
 
 **Answer: C**
 Explanation: An MTA (sendmail/postfix) transfers mail via SMTP (25). POP3 (110) and IMAP (143) are receiving protocols that users use to fetch mail.
@@ -285,12 +285,12 @@ Explanation: An MTA (sendmail/postfix) transfers mail via SMTP (25). POP3 (110) 
 
 **Question 5.** Which receiving protocol is suited to synchronizing and using the same mailbox from multiple devices?
 
-A) POP3
-B) IMAP
-C) SMTP
-D) NNTP
+A) SMTP
+B) NNTP
+C) POP3
+D) IMAP
 
-**Answer: B**
+**Answer: D**
 Explanation: IMAP keeps mail on the server so multiple devices can view it in sync. POP3 downloads from the server and deletes (stored locally), which is a disadvantage for multiple devices.
 
 ---
@@ -298,59 +298,59 @@ Explanation: IMAP keeps mail on the server so multiple devices can view it in sy
 **Question 6.** In a `/24` subnet (255.255.255.0), how many IPs can actually be assigned to hosts?
 
 A) 256
-B) 254
+B) 62
 C) 128
-D) 62
+D) 254
 
-**Answer: B**
+**Answer: D**
 Explanation: Of the 256 addresses in a /24, excluding the network address and the broadcast address leaves 254 usable for hosts.
 
 ---
 
 **Question 7.** Which setting in `/etc/ssh/sshd_config` blocks direct root login for SSH server security?
 
-A) `PermitRootLogin yes`
-B) `PermitRootLogin no`
-C) `AllowRoot off`
-D) `RootLogin deny`
+A) `PermitRootLogin no`
+B) `RootLogin deny`
+C) `PermitRootLogin yes`
+D) `AllowRoot off`
 
-**Answer: B**
+**Answer: A**
 Explanation: Setting `PermitRootLogin no` blocks direct SSH login for the root account. It is a security practice that forces users to connect with a regular account and then use su/sudo.
 
 ---
 
 **Question 8.** Which configuration file specifies the name servers a DNS client queries?
 
-A) `/etc/hosts`
-B) `/etc/resolv.conf`
-C) `/etc/named.conf`
-D) `/etc/nsswitch.conf`
+A) `/etc/named.conf`
+B) `/etc/hosts`
+C) `/etc/nsswitch.conf`
+D) `/etc/resolv.conf`
 
-**Answer: B**
+**Answer: D**
 Explanation: `/etc/resolv.conf` specifies the DNS servers to query with `nameserver` entries. `/etc/hosts` is local static mapping, and `named.conf` is the BIND server configuration.
 
 ---
 
 **Question 9.** Which is an appropriate command to check the ports in the LISTEN state on the current system and their processes?
 
-A) `ping -c 4 localhost`
-B) `ss -tlnp`
+A) `arp -a`
+B) `ping -c 4 localhost`
 C) `traceroute 8.8.8.8`
-D) `arp -a`
+D) `ss -tlnp`
 
-**Answer: B**
+**Answer: D**
 Explanation: `ss -tlnp` (or `netstat -tlnp`) shows TCP, LISTEN, numeric, and process information together. ping checks connectivity, traceroute traces the route, and arp shows MAC mappings.
 
 ---
 
 **Question 10.** Which directive in the Apache (httpd) configuration specifies the top-level directory path of web documents?
 
-A) `ServerName`
-B) `Listen`
-C) `DocumentRoot`
-D) `DirectoryIndex`
+A) `Listen`
+B) `ServerName`
+C) `DirectoryIndex`
+D) `DocumentRoot`
 
-**Answer: C**
+**Answer: D**
 Explanation: `DocumentRoot` specifies the top-level path of web content. `ServerName` specifies the domain, `Listen` the listening port, and `DirectoryIndex` the default document.
 
 ---

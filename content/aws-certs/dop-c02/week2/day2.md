@@ -342,24 +342,24 @@ D) 기본값은 OIDC Provider URL 자체(`token.actions.githubusercontent.com`)�
 
 **문제 7.** Reusable workflow를 통해 100개 repo가 공통 deploy 로직을 사용한다. Trust Policy `sub` 조건을 어떻게 작성해야 하는가?
 
-A) 100개 repo 각각의 `repo:my-org/<name>:ref:...` 값을 `StringLike`에 OR 배열로 모두 나열
-B) `job_workflow_ref:my-org/shared-workflows/.github/workflows/deploy.yml@refs/heads/main`로 정의 repo + ref 기준
-C) 와일드카드 `repo:my-org/*`로 조직 내 모든 repo가 한 조건에 매칭되게 설정
-D) repo마다 전용 IAM Role 100개를 만들어 각 trust policy에 해당 repo만 허용
+A) 와일드카드 `repo:my-org/*`로 조직 내 모든 repo가 한 조건에 매칭되게 설정
+B) repo마다 전용 IAM Role 100개를 만들어 각 trust policy에 해당 repo만 허용
+C) 100개 repo 각각의 `repo:my-org/<name>:ref:...` 값을 `StringLike`에 OR 배열로 모두 나열
+D) `job_workflow_ref:my-org/shared-workflows/.github/workflows/deploy.yml@refs/heads/main`로 정의 repo + ref 기준
 
-**정답: B**
+**정답: D**
 해설: Reusable workflow의 OIDC sub은 호출 repo가 아닌 정의 repo + ref가 기준. `job_workflow_ref` claim을 trust policy에 사용. 한 trust 조건으로 100개 repo 호출 커버.
 
 ---
 
 **문제 8.** Fork된 PR이 base repo의 secrets에 접근하는 시나리오의 위험은?
 
-A) `pull_request` 이벤트는 fork에서 secrets가 비공개로 마스킹되므로 어떤 경우에도 위험 없음
-B) `pull_request_target` 이벤트는 base 컨텍스트로 실행되어 fork PR이 secrets/OIDC 권한 접근 가능 → fork에서 임의 코드 실행 시 prod 권한 탈취 위험
-C) GitHub Actions는 fork에서 온 PR의 워크플로 실행을 무조건 차단하므로 노출 경로가 없음
-D) fork PR은 읽기 전용 토큰만 받으므로 secrets에 닿아도 권한이 없어 위험 없음
+A) fork PR은 읽기 전용 토큰만 받으므로 secrets에 닿아도 권한이 없어 위험 없음
+B) GitHub Actions는 fork에서 온 PR의 워크플로 실행을 무조건 차단하므로 노출 경로가 없음
+C) `pull_request_target` 이벤트는 base 컨텍스트로 실행되어 fork PR이 secrets/OIDC 권한 접근 가능 → fork에서 임의 코드 실행 시 prod 권한 탈취 위험
+D) `pull_request` 이벤트는 fork에서 secrets가 비공개로 마스킹되므로 어떤 경우에도 위험 없음
 
-**정답: B**
+**정답: C**
 해설: `pull_request`는 fork 안전, `pull_request_target`은 base 컨텍스트라 secrets 접근 가능. 조직 차원에서 `pull_request_target` 사용 금지가 일반적.
 
 ---
@@ -378,12 +378,12 @@ D) 무제한(워크플로가 끝날 때까지 자격 증명 유지)
 
 **문제 10.** OIDC + GitHub Environments + Trust Policy `sub: environment:production` 조합을 만들었다. 누군가 main 브랜치에서 직접 prod deploy job을 실행하려 한다. 어떻게 차단되는가?
 
-A) GitHub Environment의 Required Reviewers가 사람 승인 대기 → 미승인 시 job 시작 안 함 → JWT 발급 안 함 → AWS Role assume 시도조차 발생 안 함
-B) AWS IAM이 trust policy의 `sub` 불일치를 감지해 AssumeRoleWithWebIdentity를 자동 거부
-C) GitHub이 보호된 environment를 참조하는 main 브랜치 job을 자동 격리해 실행을 차단
-D) 차단되지 않음 — main은 기본 브랜치라 environment 게이트가 적용되지 않고 그대로 배포됨
+A) AWS IAM이 trust policy의 `sub` 불일치를 감지해 AssumeRoleWithWebIdentity를 자동 거부
+B) 차단되지 않음 — main은 기본 브랜치라 environment 게이트가 적용되지 않고 그대로 배포됨
+C) GitHub Environment의 Required Reviewers가 사람 승인 대기 → 미승인 시 job 시작 안 함 → JWT 발급 안 함 → AWS Role assume 시도조차 발생 안 함
+D) GitHub이 보호된 environment를 참조하는 main 브랜치 job을 자동 격리해 실행을 차단
 
-**정답: A**
+**정답: C**
 해설: GitHub Environments의 게이트는 job 시작 전에 적용된다. 승인이 없으면 JWT 자체가 발급되지 않으므로 AWS는 호출조차 받지 않는다. 이게 이중 방어의 핵심 — AWS IAM에 도달하기 전에 GitHub이 막는다.
 
 ---

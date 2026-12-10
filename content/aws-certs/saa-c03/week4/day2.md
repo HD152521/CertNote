@@ -313,24 +313,24 @@ D) 생성 후 90일 → Glacier Deep Archive, 5년 후 삭제
 
 **문제 2.** 회사의 데이터 분석 파이프라인이 S3에 저장된 로그를 처리한다. 데이터 팀이 어떤 로그가 자주 분석될지 예측하기 어렵다. 로그는 평균 300KB 크기이며, 일부는 생성 후 몇 시간 만에 분석되고 일부는 몇 달이 지나도 거의 접근이 없다. 가장 적합한 스토리지 클래스는?
 
-A) Standard (모든 데이터를 항상 즉시 접근 가능하게)
-B) Standard-IA (30일 후 자동 전환)
-C) Intelligent-Tiering
-D) Glacier Instant Retrieval
+A) Intelligent-Tiering
+B) Glacier Instant Retrieval
+C) Standard-IA (30일 후 자동 전환)
+D) Standard (모든 데이터를 항상 즉시 접근 가능하게)
 
-**정답: C**
+**정답: A**
 해설: 접근 패턴이 예측 불가능하고 객체 크기가 300KB(128KB 이상, Intelligent-Tiering 효율 적용)인 경우 Intelligent-Tiering이 최적이다. 자주 접근되면 Frequent Access에, 30일 미접근 시 Infrequent Access로 자동 이동하며 검색 비용 없이 자동 최적화된다. Standard는 미접근 데이터에 비용 낭비. Standard-IA는 패턴 예측 없이 일괄 적용하면 자주 접근하는 객체의 검색 비용이 발생한다. Glacier Instant는 자주 접근하는 데이터에 저장 비용 낭비.
 
 ---
 
 **문제 3.** 개발팀이 S3에 대량의 썸네일 이미지를 저장한다. 썸네일은 원본 이미지에서 언제든 재생성 가능하며, 사용자가 요청할 때만 접근된다. 사용자 접근은 주 1-2회 정도다. 비용을 최소화하고 싶다. 어떤 클래스가 적합한가?
 
-A) S3 Standard
-B) S3 Glacier Deep Archive
-C) S3 One Zone-IA
-D) S3 Intelligent-Tiering
+A) S3 One Zone-IA
+B) S3 Standard
+C) S3 Intelligent-Tiering
+D) S3 Glacier Deep Archive
 
-**정답: C**
+**정답: A**
 해설: "재생성 가능한 데이터" + "단일 AZ 장애 허용" + "즉시 검색 필요(사용자 요청 시 바로 제공)" + "자주 접근(주 1-2회, Standard-IA 30일 최소 보관 기간 고려)"이 조건이다. One Zone-IA는 재생성 가능한 데이터에서 단일 AZ로 비용을 절감하며 즉시 검색이 가능하다. 주 1-2회 접근이면 Standard-IA의 GB당 검색비가 발생하지만, One Zone-IA가 여전히 Standard보다 저렴하다. Glacier는 즉시 검색 불가(Deep Archive 12시간). 시험에서 "재생성 가능 + 비용 최소화 + 즉시 접근"이 동시에 나오면 One Zone-IA다.
 
 ---

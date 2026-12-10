@@ -180,11 +180,11 @@ D) CloudFront 추가
 **문제 5.** 한 팀이 sam local invoke로 모든 통합 테스트를 통과한 후 production에 배포했다. Lambda가 즉시 throttle되고 API Gateway가 30초 timeout으로 5xx를 반환. 가장 가능성 높은 원인은?
 
 A) Lambda 핸들러 코드의 로직 오류로 요청 처리가 실패
-B) VPC ENI 생성 지연(8~10초)이 호스트 네트워크 기반 로컬에서 재현되지 않음
+B) API Gateway 통합(Integration) 설정이 잘못 구성됨
 C) Lambda 실행 IAM Role이 배포 환경에 존재하지 않음
-D) API Gateway 통합(Integration) 설정이 잘못 구성됨
+D) VPC ENI 생성 지연(8~10초)이 호스트 네트워크 기반 로컬에서 재현되지 않음
 
-**정답: B**
+**정답: D**
 해설: 2020년 핀테크 사례 그대로. sam local은 RIE 기반 Docker 컨테이너로 Lambda Runtime API를 정확히 재현하지만 (1) Cold start 시간, (2) VPC ENI 생성, (3) IAM Role의 deny 정책, (4) Lambda CPU 비율은 에뮬레이션 안 됨. 교훈: 로컬은 로직 검증, integration test는 반드시 dev/staging 클라우드 환경. 해결책은 RDS Proxy + Provisioned Concurrency + VPC endpoint 최적화. A/C/D는 시나리오와 무관.
 
 ---

@@ -186,15 +186,15 @@ D) Compute Savings Plans로 야간 배치의 시간당 지출에 약정해 할�
 
 **문제 6.** 모든 AWS 서비스의 한도(쿼터)가 80%에 근접하면 자동 경고를 받고 싶다.
 
-A) 서비스별 사용량을 CloudWatch Custom Metric으로 직접 publish하고 80% 임계 알람을 수동 구성
+A) Trusted Advisor Service Limits + EventBridge 알림 (Business Support+ 이상)
 
-B) Trusted Advisor Service Limits + EventBridge 알림 (Business Support+ 이상)
+B) 서비스별 사용량을 CloudWatch Custom Metric으로 직접 publish하고 80% 임계 알람을 수동 구성
 
 C) Config Rule로 각 서비스 리소스 수를 추적해 한도 대비 80% 초과 여부를 평가
 
 D) Service Quotas 콘솔에서 각 쿼터의 사용률을 정기적으로 수동 확인
 
-**정답: B**
+**정답: A**
 
 해설: Trusted Advisor의 Service Limits 체크가 한도 80% 도달을 자동 점검하고, EventBridge로 알림을 자동화한다. 한도는 자동 증가하지 않으므로 80% 사전 경보를 받아 Service Quotas로 미리 증액 요청하는 것이 핵심이다. 단 전체 Trusted Advisor는 Business Support+ 이상 플랜이 필요하다. 일부 쿼터는 CloudWatch `AWS/Usage` 네임스페이스로도 알람을 걸 수 있다.
 
@@ -202,15 +202,15 @@ D) Service Quotas 콘솔에서 각 쿼터의 사용률을 정기적으로 수동
 
 **문제 7.** 회사 비용이 어느 날 평소 패턴 대비 3배로 튀었다. 고정 예산 임계는 안 넘었다. 이런 이상을 자동 탐지하려면?
 
-A) AWS Budgets로 월 고정 임계를 잘게 쪼개 걸어 패턴 이탈을 임계 초과로 잡음
+A) Trusted Advisor Cost 카테고리로 낭비 리소스를 점검해 비용 급증 원인을 찾음
 
-B) Cost Anomaly Detection — ML로 평소 패턴을 학습해 통계적 이상치를 탐지
+B) 청구 지표(EstimatedCharges)에 CloudWatch Alarm을 걸어 평소 대비 급증을 감지
 
-C) Trusted Advisor Cost 카테고리로 낭비 리소스를 점검해 비용 급증 원인을 찾음
+C) AWS Budgets로 월 고정 임계를 잘게 쪼개 걸어 패턴 이탈을 임계 초과로 잡음
 
-D) 청구 지표(EstimatedCharges)에 CloudWatch Alarm을 걸어 평소 대비 급증을 감지
+D) Cost Anomaly Detection — ML로 평소 패턴을 학습해 통계적 이상치를 탐지
 
-**정답: B**
+**정답: D**
 
 해설: Budgets는 고정 임계(월 $X)를 넘을 때만 알리므로 임계 안에서의 갑작스러운 spike는 못 잡는다. Cost Anomaly Detection은 비용 패턴을 ML로 학습해 평소 대비 이상치를 잡으므로 고정 임계를 안 넘어도 비정상 spike를 알린다. 둘은 보완 관계이며, Anomaly Detection은 탐지·알림이지 차단이 아니다.
 
@@ -250,15 +250,15 @@ D) Spot으로 RDS 인스턴스를 띄워 최대 할인을 받되 회수에 대�
 
 **문제 10.** EBS 비용 절감을 위해 gp2 → gp3 마이그레이션 후보를 자동 식별하려 한다.
 
-A) CLI로 전 볼륨의 타입·IOPS를 조회해 스프레드시트로 gp2 볼륨을 수동 선별
+A) Compute Optimizer EBS Volume 권장 + Trusted Advisor Cost 카테고리
 
-B) Compute Optimizer EBS Volume 권장 + Trusted Advisor Cost 카테고리
+B) Cost Explorer에서 EBS 비용을 볼륨 타입별로 분해해 gp2 지출이 큰 볼륨을 후보로 추정
 
-C) Cost Explorer에서 EBS 비용을 볼륨 타입별로 분해해 gp2 지출이 큰 볼륨을 후보로 추정
+C) Config Rule로 gp2 볼륨을 비준수로 표시해 마이그레이션 후보 목록을 생성
 
-D) Config Rule로 gp2 볼륨을 비준수로 표시해 마이그레이션 후보 목록을 생성
+D) CLI로 전 볼륨의 타입·IOPS를 조회해 스프레드시트로 gp2 볼륨을 수동 선별
 
-**정답: B**
+**정답: A**
 
 해설: Compute Optimizer가 EBS 볼륨을 분석해 gp3 전환 후보와 예상 절감을 권장하고, Trusted Advisor Cost 카테고리도 over-provisioned/idle EBS를 탐지한다. gp3는 GB당 약 20% 저렴하고 IOPS·처리량을 크기와 독립적으로 보장하며 `modify-volume`으로 무중단 전환된다. 두 도구가 후보 식별의 표준이다.
 
@@ -266,15 +266,15 @@ D) Config Rule로 gp2 볼륨을 비준수로 표시해 마이그레이션 후보
 
 **문제 11.** 회사가 1년 전 산 Compute SP의 Cost Explorer Utilization이 55%로 낮다. 의미와 조치는?
 
-A) 약정이 부족하다는 신호이므로 baseline을 더 키워 SP를 추가 구매해 할인 범위를 넓힌다
+A) Utilization이 아니라 Coverage가 낮은 상황이므로, 아직 On-Demand로 내는 사용량을 덮도록 약정을 더 산다
 
-B) 과다 약정 — 약정의 45%를 안 쓰고 버리는 중이므로, 다음 약정은 절대 줄지 않는 baseline에 맞춰 규모를 줄인다
+B) Utilization은 시점별 변동이 커 신뢰할 수 없는 지표이므로 Coverage만 보고 판단한다
 
-C) Utilization이 아니라 Coverage가 낮은 상황이므로, 아직 On-Demand로 내는 사용량을 덮도록 약정을 더 산다
+C) 약정이 부족하다는 신호이므로 baseline을 더 키워 SP를 추가 구매해 할인 범위를 넓힌다
 
-D) Utilization은 시점별 변동이 커 신뢰할 수 없는 지표이므로 Coverage만 보고 판단한다
+D) 과다 약정 — 약정의 45%를 안 쓰고 버리는 중이므로, 다음 약정은 절대 줄지 않는 baseline에 맞춰 규모를 줄인다
 
-**정답: B**
+**정답: D**
 
 해설: Utilization은 산 약정 중 실제로 써서 할인을 본 비율이다. 55%면 약정의 45%를 안 쓰고도 비용을 내는 과다 약정이다. SP·RI는 use-it-or-lose-it이라 안 써도 돈이 나가므로, 변동성을 과소평가해 baseline 이상으로 약정한 것이다. 조치는 다음 약정을 최소 사용량(baseline)에 맞춰 줄이는 것이다. Coverage(약정이 덮는 비율)가 낮은 경우라야 추가 약정 여지가 있다 — 둘을 혼동하면 안 된다.
 

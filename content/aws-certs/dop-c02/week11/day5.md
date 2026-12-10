@@ -67,15 +67,15 @@ Q4. 비용/가시성 균형은?
 
 **문제 1.** 주문 서비스(X-Ray SDK)와 신규 결제 서비스(OpenTelemetry)를 함께 쓰는데 Service Map에서 주문→결제 구간 trace가 두 동강 난다. 가장 가능성 높은 원인과 해결은?
 
-A) X-Ray trace retention(30일) 만료로 결제 구간만 소실 — 보존 기간을 연장해 연결 복원
+A) context propagation 헤더 불일치(`X-Amzn-Trace-Id` vs W3C `traceparent`) — ADOT에 양쪽 propagator 설정으로 헤더 상호 변환
 
-B) context propagation 헤더 불일치(`X-Amzn-Trace-Id` vs W3C `traceparent`) — ADOT에 양쪽 propagator 설정으로 헤더 상호 변환
+B) 결제 구간 샘플링 Rate가 0이라 segment 미수집 — 해당 규칙 Rate를 상향해 전수 수집
 
 C) 결제 서비스 task role의 `xray:PutTraceSegments` 권한 부족 — IAM 정책에 X-Ray 쓰기 권한 추가
 
-D) 결제 구간 샘플링 Rate가 0이라 segment 미수집 — 해당 규칙 Rate를 상향해 전수 수집
+D) X-Ray trace retention(30일) 만료로 결제 구간만 소실 — 보존 기간을 연장해 연결 복원
 
-**정답: B**
+**정답: A**
 
 해설: 멀티 SDK 환경에서 trace가 끊기는 첫 번째 실패 지점은 거의 항상 propagation 포맷 불일치다. X-Ray SDK는 `X-Amzn-Trace-Id`, OTel은 W3C `traceparent`를 기대하므로, 받는 쪽이 보낸 쪽 헤더를 이해 못 하면 부모 컨텍스트 복원에 실패해 새 trace로 시작하고 Service Map이 분리된다. ADOT Collector에 X-Ray·W3C propagator를 모두 두어 헤더를 양방향 변환하면 trace가 이어진다. retention·IAM·샘플링은 단절과 무관한 별개 문제다.
 
@@ -195,15 +195,15 @@ D) 각 서비스에 X-Ray Layer만 추가해 Jaeger와 무관하게 X-Ray 데이
 
 **문제 9.** ReservoirSize를 10으로 했는데 같은 서비스가 100개 인스턴스에서 돈다. 실제 reservoir 수집량은?
 
-A) 약 1000건/초 — 각 인스턴스가 ReservoirSize 10을 독립 적용해 100대면 10×100으로 합산
+A) 약 0건 — 인스턴스가 많아 GetSamplingTargets 조율이 실패해 reservoir가 소진되지 못함
 
-B) 약 10건/초 — reservoir는 계정·리전 전체에서 분산 조율되어 인스턴스 수와 무관하게 총합 유지
+B) 인스턴스당 10건씩 독립 적용되되 X-Ray가 중복을 사후 제거해 실효 수집은 가변
 
-C) 약 0건 — 인스턴스가 많아 GetSamplingTargets 조율이 실패해 reservoir가 소진되지 못함
+C) 약 1000건/초 — 각 인스턴스가 ReservoirSize 10을 독립 적용해 100대면 10×100으로 합산
 
-D) 인스턴스당 10건씩 독립 적용되되 X-Ray가 중복을 사후 제거해 실효 수집은 가변
+D) 약 10건/초 — reservoir는 계정·리전 전체에서 분산 조율되어 인스턴스 수와 무관하게 총합 유지
 
-**정답: B**
+**정답: D**
 
 해설: X-Ray reservoir는 인스턴스 독립이 아니다. 각 SDK가 `GetSamplingTargets`로 X-Ray에 자기 몫의 할당량을 요청하고 X-Ray가 전체 reservoir(10)를 분배하므로, 100대가 돌아도 전체 reservoir 수집은 약 10건/초로 유지된다. 이 분산 조율을 모르면 수집량을 오해한다. 또 규칙 변경은 SDK 폴링(약 10초) 후 반영된다.
 
@@ -211,15 +211,15 @@ D) 인스턴스당 10건씩 독립 적용되되 X-Ray가 중복을 사후 제거
 
 **문제 10.** Prometheus/AMP를 죽이는 가장 흔한 운영 사고와 단명 작업(Lambda·배치) 메트릭 누락의 해법은?
 
-A) 카디널리티 폭발(고유값 많은 레이블); 단명 작업은 Pushgateway로 push 후 scrape
+A) PromQL 오류; Reservoir로 해결
 
-B) 디스크 부족; Lambda Layer로 해결
+B) 인증 만료; UltraWarm으로 해결
 
-C) PromQL 오류; Reservoir로 해결
+C) 디스크 부족; Lambda Layer로 해결
 
-D) 인증 만료; UltraWarm으로 해결
+D) 카디널리티 폭발(고유값 많은 레이블); 단명 작업은 Pushgateway로 push 후 scrape
 
-**정답: A**
+**정답: D**
 
 해설: Prometheus는 고유 레이블 조합마다 시계열을 만들어, `user_id`처럼 카디널리티가 수백만인 레이블을 넣으면 시계열이 폭발해 메모리가 터진다(CloudWatch high-cardinality 함정과 동일). 또 pull 모델이라 scrape 전에 죽는 단명 작업의 메트릭을 놓치는데, Pushgateway에 메트릭을 push해두면 Prometheus가 거기서 scrape해 회수한다. 고카디널리티 식별자는 레이블이 아니라 로그(역인덱스)로 보내야 한다.
 

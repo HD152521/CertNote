@@ -444,36 +444,36 @@ curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
 
 **문제 1.** Lambda에서 Provisioned Concurrency가 해결하는 문제는?
 
-A) 높은 비용  
-B) Cold Start 지연  
-C) 타임아웃 문제  
+A) Cold Start 지연  
+B) 타임아웃 문제  
+C) 높은 비용  
 D) 메모리 부족  
 
-**정답: B**  
+**정답: A**  
 해설: Provisioned Concurrency는 실행 환경을 미리 초기화하여 Cold Start 지연을 제거한다.
 
 ---
 
 **문제 2.** API Gateway에서 HTTP 429 오류의 의미는?
 
-A) 인증 실패  
-B) 요청 너무 많음 (스로틀링 초과)  
-C) 서버 오류  
-D) 리소스 없음  
+A) 요청 너무 많음 (스로틀링 초과)  
+B) 리소스 없음  
+C) 인증 실패  
+D) 서버 오류  
 
-**정답: B**  
+**정답: A**  
 해설: 429 Too Many Requests는 API Gateway 스로틀링 한계를 초과했을 때 반환된다.
 
 ---
 
 **문제 3.** IAM 정책에서 Deny와 Allow가 충돌할 때?
 
-A) Allow 우선  
-B) Deny 우선  
-C) 마지막 설정 우선  
-D) 관리자 결정  
+A) 마지막 설정 우선  
+B) 관리자 결정  
+C) Allow 우선  
+D) Deny 우선  
 
-**정답: B**  
+**정답: D**  
 해설: IAM 정책 평가에서 명시적 Deny는 항상 Allow보다 우선한다.
 
 ---
@@ -482,58 +482,58 @@ D) 관리자 결정
 
 A) EBS gp3  
 B) EBS io2  
-C) 인스턴스 스토어  
-D) EFS  
+C) EFS  
+D) 인스턴스 스토어  
 
-**정답: C**  
+**정답: D**  
 해설: 인스턴스 스토어는 임시 스토리지로 인스턴스 중지 또는 종료 시 데이터가 삭제된다.
 
 ---
 
 **문제 5.** Lambda 함수 간 데이터를 공유하는 올바른 방법은?
 
-A) Lambda 환경 변수에 저장  
-B) /tmp에 저장  
-C) DynamoDB, S3, ElastiCache 등 외부 스토리지 사용  
-D) Lambda 메모리에 저장  
+A) DynamoDB, S3, ElastiCache 등 외부 스토리지 사용  
+B) Lambda 환경 변수에 저장  
+C) Lambda 메모리에 저장  
+D) /tmp에 저장  
 
-**정답: C**  
+**정답: A**  
 해설: Lambda 함수 간 데이터 공유는 DynamoDB, S3, ElastiCache 등 외부 스토리지를 사용해야 한다. Lambda 인스턴스 간 메모리는 공유되지 않는다.
 
 ---
 
 **문제 6.** API Gateway에서 캐시를 즉시 무효화하는 방법은?
 
-A) API 재배포  
-B) 캐시 삭제 API 호출  
-C) Cache-Control: max-age=0 헤더로 요청  
-D) TTL을 0으로 설정  
+A) 캐시 삭제 API 호출  
+B) TTL을 0으로 설정  
+C) API 재배포  
+D) Cache-Control: max-age=0 헤더로 요청  
 
-**정답: C**  
+**정답: D**  
 해설: `Cache-Control: max-age=0` 헤더를 포함하여 요청하면 API Gateway가 백엔드에서 최신 응답을 가져온다.
 
 ---
 
 **문제 7.** Lambda 레이어의 파일이 저장되는 위치는?
 
-A) /var/runtime  
-B) /opt  
-C) /tmp  
-D) /var/task  
+A) /tmp  
+B) /var/task  
+C) /var/runtime  
+D) /opt  
 
-**정답: B**  
+**정답: D**  
 해설: Lambda 레이어의 파일은 `/opt` 디렉터리에 마운트된다.
 
 ---
 
 **문제 8.** 교차 계정 S3 접근을 위한 올바른 방법은?
 
-A) IAM 사용자를 대상 계정에 생성  
-B) STS AssumeRole로 대상 계정 역할 수임  
-C) S3 퍼블릭 액세스 허용  
-D) VPN 연결  
+A) STS AssumeRole로 대상 계정 역할 수임  
+B) S3 퍼블릭 액세스 허용  
+C) VPN 연결  
+D) IAM 사용자를 대상 계정에 생성  
 
-**정답: B**  
+**정답: A**  
 해설: STS AssumeRole을 사용하여 대상 계정의 역할을 수임하고 임시 자격 증명으로 S3에 접근한다.
 
 ---

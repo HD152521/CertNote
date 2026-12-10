@@ -297,24 +297,24 @@ Explanation: The keywords are "static IP" + "MQTT (L4)" + "failover within secon
 
 **Question 4.** A company's traffic spikes 5x every day at exactly 10:00. The ASG's scale-out takes 5 minutes, so responses lag for the first 5 minutes. How to improve?
 
-A) Configure Target Tracking more aggressively
-B) Scheduled Scaling to pre-scale-out at 09:55 + maintain a Warm Pool of 200 instances
-C) Apply Step Scaling only
-D) Enable Predictive Scaling only
+A) Apply Step Scaling only
+B) Configure Target Tracking more aggressively
+C) Enable Predictive Scaling only
+D) Scheduled Scaling to pre-scale-out at 09:55 + maintain a Warm Pool of 200 instances
 
-**Answer: B**
+**Answer: D**
 Explanation: Predictable time-based spike → the Scheduled + Warm Pool combination. Warm Pool keeps stopped instances pre-booted, cutting startup time to tens of seconds. Predictive learns regular patterns, so for a single spike, Scheduled is more reliable. Trade-off: 200 Warm Pool instances still incur EBS storage costs; the sweet spot is 10-20% of the ASG size.
 
 ---
 
 **Question 5.** A company wants to minimize inter-instance latency for an HPC workload (distributed ML training). How to place instances?
 
-A) Spread Placement Group + Multi-AZ
-B) Cluster Placement Group + EFA-enabled p4d/p5
-C) Partition Placement Group
-D) Multi-AZ ASG
+A) Partition Placement Group
+B) Multi-AZ ASG
+C) Spread Placement Group + Multi-AZ
+D) Cluster Placement Group + EFA-enabled p4d/p5
 
-**Answer: B**
+**Answer: D**
 Explanation: Pack instances into the same high-bandwidth network segment of one AZ to minimize latency (not confined to a single rack). EFA (Elastic Fabric Adapter) enables RDMA-level communication via OS bypass. 400Gbps NIC. Same AZ means lower availability (HPC is usually stateless and re-runnable). Trade-off: Spread is limited to 7/AZ for isolation/availability; Partition is for rack-aware distributed systems like HDFS and Cassandra.
 
 ---
@@ -335,21 +335,21 @@ Explanation: Only io1/io2 Provisioned IOPS are supported. Up to 16 EC2 instances
 **Question 7.** A company wants to apply authentication behind an ALB. To minimize code changes in the backend (Node.js HTTP API)?
 
 A) Implement Passport.js + JWT verification directly in the backend
-B) Enable the ALB's Cognito integration + receive the X-Amzn-Oidc-Data header
+B) JWT verification with Lambda@Edge
 C) API Gateway + Lambda Authorizer
-D) JWT verification with Lambda@Edge
+D) Enable the ALB's Cognito integration + receive the X-Amzn-Oidc-Data header
 
-**Answer: B**
+**Answer: D**
 Explanation: The ALB handles OIDC/Cognito authentication directly and passes user info to the backend in the X-Amzn-Oidc-Data header. Almost no backend code changes needed (only verify the JWT signature). However, it's only suited to HTTP; gRPC and WebSocket need separate handling. Trade-off: if complex custom claim mapping is needed, a Lambda Authorizer is more flexible.
 
 ---
 
 **Question 8.** A medical imaging company spends $80,000/month on GPU for Llama-2 70B inference on EC2. SaaS APIs are not allowed due to PII data. Goal: cut costs by 60%.
 
-A) p5.48xlarge × On-Demand
-B) p4d.24xlarge × 3-year RI
-C) Inf2.48xlarge + compile the model with the Neuron SDK
-D) SageMaker Endpoint
+A) Inf2.48xlarge + compile the model with the Neuron SDK
+B) p5.48xlarge × On-Demand
+C) SageMaker Endpoint
+D) p4d.24xlarge × 3-year RI
 
-**Answer: C**
+**Answer: A**
 Explanation: Inferentia2 is an ASIC specialized for LLM inference. inf2.48xlarge has 12 Inferentia2 chips, 384GB HBM, at $13/h. Versus p4d.24xlarge ($32.77/h), same throughput at 60%+ lower price. The Neuron SDK automatically converts PyTorch models. PII data is also processed inside your own VPC. Trade-off: Inferentia requires model compilation time and some operations (custom CUDA kernels) are unsupported.

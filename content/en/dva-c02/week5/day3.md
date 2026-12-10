@@ -237,12 +237,12 @@ Explanation: Enabling the S3 Bucket Key generates a bucket-level key once and re
 
 **Question 3.** When a user in a different AWS account tries to download an SSE-KMS-encrypted S3 object, an AccessDenied error occurs. What settings must you check?
 
-A) Only the Block Public Access setting
+A) Change the encryption method to SSE-C
 B) Only that the account is Allowed in the bucket policy
-C) Both the Principal Allow for that account in the KMS key policy and the kms:Decrypt permission in that account's IAM policy
-D) Change the encryption method to SSE-C
+C) Only the Block Public Access setting
+D) Both the Principal Allow for that account in the KMS key policy and the kms:Decrypt permission in that account's IAM policy
 
-**Answer: C**
+**Answer: D**
 Explanation: To download an SSE-KMS-encrypted object from a different account, permissions at two layers are both required. ① In the KMS key policy, the other account's user/role must be allowed as a Principal — the key policy is evaluated independently of the IAM policy. ② The other account's IAM policy must have the `kms:Decrypt` permission. Configuring only the bucket policy and omitting the KMS key policy is the most common mistake. You must have both S3 access to the bucket and KMS access to the KMS key.
 
 ---
@@ -262,35 +262,35 @@ Explanation: S3 Access Points are optimized for managing independent access poli
 **Question 5.** Which is the correct description of SSE-C encryption?
 
 A) AWS securely stores the customer's key in KMS
-B) The key is passed in the request header, and AWS does not store the key. HTTPS is required.
+B) Key usage history is automatically recorded in CloudTrail
 C) It can be used over HTTP too, and AWS manages key rotation
-D) Key usage history is automatically recorded in CloudTrail
+D) The key is passed in the request header, and AWS does not store the key. HTTPS is required.
 
-**Answer: B**
+**Answer: D**
 Explanation: In SSE-C, the customer provides the encryption key in a header (`x-amz-server-side-encryption-customer-key`) on every request. AWS uses this key for encryption/decryption and then discards it immediately, without storing it. Therefore, if you lose the key, the data cannot be recovered. HTTPS is required to prevent the key from being exposed in plaintext on the network when it is transmitted as an HTTP header. Because AWS cannot access the key itself, key usage history is not recorded in CloudTrail.
 
 ---
 
 **Question 6.** With account-level Block Public Access enabled on an S3 bucket, you allowed GetObject with `"Principal": "*"` in the bucket policy. What happens when you access that object from the internet?
 
-A) The bucket policy takes precedence, so access is allowed
-B) The account-level Block Public Access takes precedence, so access is denied
-C) The policy applied last takes precedence
+A) The account-level Block Public Access takes precedence, so access is denied
+B) The policy applied last takes precedence
+C) The bucket policy takes precedence, so access is allowed
 D) The two settings conflict, so an error occurs
 
-**Answer: B**
+**Answer: A**
 Explanation: Account-level Block Public Access takes precedence over the bucket policy. Even if the bucket policy allowed public (`"Principal": "*"`), public access is blocked if account-level or bucket-level Block Public Access is enabled. This is why Block Public Access acts as the "last line of defense" — even if you accidentally open the bucket policy to public, Block Public Access stops it. Since 2023, all four Block Public Access settings are enabled by default on every new bucket.
 
 ---
 
 **Question 7.** Which of the following is correct regarding the post-2023 changes to S3 encryption?
 
-A) SSE-KMS is the default encryption method for all new objects
-B) SSE-S3 (AES-256) is the default encryption method for all new objects
-C) Encryption is still optional and disabled by default
-D) CSE (client-side encryption) is the default
+A) SSE-S3 (AES-256) is the default encryption method for all new objects
+B) Encryption is still optional and disabled by default
+C) CSE (client-side encryption) is the default
+D) SSE-KMS is the default encryption method for all new objects
 
-**Answer: B**
+**Answer: A**
 Explanation: Since 2023, all new objects in new S3 buckets are automatically encrypted with SSE-S3 (AES-256). Previously encryption was optional, but now it is the default behavior. There is no option to disable encryption. Existing objects already stored without encryption are unaffected, and if you need stronger encryption you can change the bucket's default encryption setting to SSE-KMS. On the exam, for the question "Are S3 objects encrypted?", the answer since 2023 is "Yes, always encrypted with SSE-S3 or stronger."
 
 ---

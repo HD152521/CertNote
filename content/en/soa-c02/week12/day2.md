@@ -139,15 +139,15 @@ In the next article we reread Domain 5 (Networking) and Domain 6 (Cost and Perfo
 
 **Question 1.** One resource failed during CloudFormation stack creation. With an imperative shell script it would have been left in a half-finished state, but CloudFormation cleaned up neatly. What is the fundamental reason?
 
-A) Because CloudFormation is faster
+A) Because CloudFormation never fails
 
-B) Because it is a declarative model, there is a clear target, "the previous declared state," so it can converge (roll back) to that state; imperative would have to track how far it got and delete in reverse order
+B) Because CloudFormation is faster
 
-C) Because CloudFormation never fails
+C) Because it creates all resources simultaneously
 
-D) Because it creates all resources simultaneously
+D) Because it is a declarative model, there is a clear target, "the previous declared state," so it can converge (roll back) to that state; imperative would have to track how far it got and delete in reverse order
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Declarative IaC declares the "desired final state," so on failure it can converge (roll back) to the clear target of "the previous declared state." Because an imperative script writes the procedure, on failure you must track "how far it got" one by one and clean up in reverse order, and if that process is missed, a half-finished state remains. This convergence property is the key that enables declarative idempotency and clean rollback, and Drift Detection is also a feature that exposes the same diff computation.
 
@@ -171,15 +171,15 @@ Explanation: In a DNS-based blue/green switch, clients cache the previous DNS re
 
 **Question 3.** The security team wants to eliminate the key management, port exposure, and auditing burden of EC2 SSH access. Instances in private subnets (no internet gateway) are also in scope. What is the most suitable method and its operating principle?
 
-A) Apply a strong SG to a bastion host
+A) Rotate key pairs frequently
 
-B) Session Manager — the SSM Agent connects to SSM over outbound 443, so a shell opens with zero inbound ports, authorization is by IAM and auditing by CloudTrail, and private subnets reach it through a VPC Interface Endpoint
+B) Set up a VPN
 
-C) Set up a VPN
+C) Session Manager — the SSM Agent connects to SSM over outbound 443, so a shell opens with zero inbound ports, authorization is by IAM and auditing by CloudTrail, and private subnets reach it through a VPC Interface Endpoint
 
-D) Rotate key pairs frequently
+D) Apply a strong SG to a bastion host
 
-**Answer: B**
+**Answer: C**
 
 Explanation: With Session Manager, the SSM Agent inside EC2 first establishes an outbound (443) connection to the SSM service and flows shell traffic over that channel. So there is no need to open a single inbound port, which eliminates port 22 exposure and key management; access is authorized by IAM policy and every session is recorded in CloudTrail. Even private subnets without an internet gateway work as long as they reach SSM through a VPC Interface Endpoint (PrivateLink). This is an implementation of Zero Trust that replaced network-location trust (bastion) with identity-based authorization.
 
@@ -187,15 +187,15 @@ Explanation: With Session Manager, the SSM Agent inside EC2 first establishes an
 
 **Question 4.** An SCP for an account explicitly specifies `s3:* Allow`, yet users in that account cannot access S3. Why?
 
-A) The SCP has a bug
+A) S3 does not exist in that Region
 
-B) An SCP does not grant permissions and only defines a ceiling (guardrail); actual permissions must be granted separately through IAM Identity policies, and the SCP's Allow is only a scope meaning "allowed up to here"
+B) The SCP has a bug
 
-C) S3 does not exist in that Region
+C) There is no KMS key
 
-D) There is no KMS key
+D) An SCP does not grant permissions and only defines a ceiling (guardrail); actual permissions must be granted separately through IAM Identity policies, and the SCP's Allow is only a scope meaning "allowed up to here"
 
-**Answer: B**
+**Answer: D**
 
 Explanation: An SCP's Allow only defines "the ceiling of permissions possible in this account" and does not directly grant permissions to users. IAM evaluation passes only if SCP (ceiling), Permission Boundary (ceiling), and Identity policy (grant) all form an AND intersection, so even if the SCP allows it, without an explicit Allow in the Identity policy it is blocked by implicit deny. In other words, the SCP is a guardrail, and the actual grant is the Identity policy's job. Conversely, putting a Deny in an SCP is a strong block, since an explicit Deny beats every Allow.
 

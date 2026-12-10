@@ -333,12 +333,12 @@ Explanation: Provisioning time is the overhead of starting a container. A Reserv
 
 **Question 7.** Of 100 secrets, only 5 need rotation. What configuration minimizes monthly cost?
 
-A) 5 in Secrets Manager + 95 in Parameter Store Standard (about $2/month)
-B) 100 in Secrets Manager (about $40/month)
-C) 100 in Parameter Store Advanced (about $5/month)
-D) 5 in Secrets Manager + 95 in Parameter Store Advanced (about $6.75/month)
+A) 5 in Secrets Manager + 95 in Parameter Store Advanced (about $6.75/month)
+B) 100 in Parameter Store Advanced (about $5/month)
+C) 5 in Secrets Manager + 95 in Parameter Store Standard (about $2/month)
+D) 100 in Secrets Manager (about $40/month)
 
-**Answer: A**
+**Answer: C**
 Explanation: Parameter Store Standard has no per-parameter cost (API calls are free too). Putting only the 5 that need rotation in Secrets Manager ($0.40 × 5 = $2/month) and the other 95 in Parameter Store Standard (free) is the lowest cost. Unless you're in a large-scale environment where the TPS limit (40 TPS) is a problem, this configuration is optimal. Choosing an expensive tool without a requirement for it is always a wrong option in DOP-C02.
 
 ---
@@ -346,11 +346,11 @@ Explanation: Parameter Store Standard has no per-parameter cost (API calls are f
 **Question 8.** Starting a VPC build produces the error `The maximum number of network interfaces has been reached for subnet`. What is the most appropriate response?
 
 A) Add a NAT Gateway to increase the outbound IP allocation paths for the build container
-B) Replace the subnet with one with a larger CIDR or add subnets, and limit concurrency with `concurrentBuildLimit`
-C) Add an Internet Gateway and convert the subnet to public so the ENIs receive public IPs
-D) Add the `ec2:CreateNetworkInterfacePermission` permission to the Service Role to lift the ENI creation limit
+B) Add the `ec2:CreateNetworkInterfacePermission` permission to the Service Role to lift the ENI creation limit
+C) Replace the subnet with one with a larger CIDR or add subnets, and limit concurrency with `concurrentBuildLimit`
+D) Add an Internet Gateway and convert the subnet to public so the ENIs receive public IPs
 
-**Answer: B**
+**Answer: C**
 Explanation: Each VPC build creates one ENI in the subnet and consumes an IP. Exceeding a `/24` subnet's usable IPs (about 251) produces this error. Remedies: (1) a larger subnet (`/22` = 1019 IPs), (2) adding multiple subnets to the VPC configuration, (3) setting an upper bound on concurrency with `concurrentBuildLimit`. Permission issues and adding network gateways have nothing to do with this error.
 
 ---
@@ -395,8 +395,8 @@ Explanation: Secrets Manager controls cross-account access with resource-based p
 
 A) Generate the SBOM file in the post_build phase with a tool such as `syft` or `trivy` → store it in S3 as a secondary artifact + add a vulnerability report via the `reports` block
 B) Grant SBOM generation permission in an IAM Policy and delegate inventory production to the build Service Role
-C) Declare the dependency list in a CloudFormation template and manage the SBOM as a stack deployment output
-D) Have the build download and attach the SBOM automatically generated during dependency resolution in a CodeArtifact repository
+C) Have the build download and attach the SBOM automatically generated during dependency resolution in a CodeArtifact repository
+D) Declare the dependency list in a CloudFormation template and manage the SBOM as a stack deployment output
 
 **Answer: A**
 Explanation: An SBOM is a file recording "which libraries are included." Open-source tools such as `syft` (Anchore), `trivy`, and `cdxgen` analyze build outputs (JARs, container images, npm packages) and generate an SBOM in SPDX or CycloneDX format. Storing it in S3 as a secondary artifact makes it traceable during audits. Vulnerability reports are visualized in the CodeBuild console via the `reports` block. Because buildspec.yml lives in Git, this procedure itself satisfies SLSA Level 2.

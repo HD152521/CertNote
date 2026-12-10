@@ -353,12 +353,12 @@ Tomorrow is the day we review all of Week 5. RDS Multi-AZ vs Read Replica, Auror
 
 **Question 1.** You want to store a web application's session data and implement a stateless architecture where the session must be readable from servers other than the one the user logged in on. What is the most suitable service?
 
-A) ElastiCache Memcached — it's a simple cache, so it's fast
-B) ElastiCache Redis — it supports replication and HA and is ideal as a session store
+A) DynamoDB — store sessions with NoSQL
+B) ElastiCache Memcached — it's a simple cache, so it's fast
 C) RDS MySQL — persist sessions with a relational DB
-D) DynamoDB — store sessions with NoSQL
+D) ElastiCache Redis — it supports replication and HA and is ideal as a session store
 
-**Answer: B**
+**Answer: D**
 
 Explanation: For a session store, ElastiCache Redis is the standard answer. Fast reads/writes (microseconds to milliseconds), Multi-AZ HA, session-expiration automation via TTL, and a structure accessible concurrently by multiple application servers are all in place. Memcached has no replication or HA, making it unsuitable as a session store (a node failure loses all sessions = forced user logout). RDS is excessively heavy and has connection-count limits. DynamoDB is technically possible too, but it isn't as natural as Redis in terms of TTL and performance.
 
@@ -392,12 +392,12 @@ Explanation: Cluster Mode Enabled distributes data by dividing 16,384 slots acro
 
 **Question 4.** In a social network service, multi-hop relationship queries like "people connected to B among the friends of A's friends" are frequent. What is the most suitable database?
 
-A) DynamoDB (implement relationships with a GSI)
-B) RDS Aurora (traverse relationships with JOINs)
-C) Amazon Neptune (graph DB)
-D) OpenSearch (index relationship documents)
+A) RDS Aurora (traverse relationships with JOINs)
+B) DynamoDB (implement relationships with a GSI)
+C) OpenSearch (index relationship documents)
+D) Amazon Neptune (graph DB)
 
-**Answer: C**
+**Answer: D**
 
 Explanation: Multi-hop relationship traversal (Graph Traversal) is a textbook use case for the graph database Neptune. Neptune efficiently handles "friends of friends," "N-hop relationships," "shortest path," and more with the Gremlin (Property Graph) and SPARQL (RDF) query languages. Implementing with JOINs in RDS makes performance degrade exponentially as the hops increase. Implementing relationships with a DynamoDB GSI works up to 1-hop relationships but is inefficient for multi-hop. OpenSearch is a search engine and is unsuitable for relationship traversal.
 

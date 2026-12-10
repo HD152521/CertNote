@@ -306,11 +306,11 @@ D) 무제한
 **문제 4.** npmjs.com에 있던 의존성이 unpublish됐다. CodeArtifact를 통해 가져오던 빌드는?
 
 A) Upstream이 외부와 동기화되며 unpublish가 전파돼 다음 빌드부터 즉시 실패
-B) CodeArtifact의 Upstream 캐시본이 남아 있다면 계속 사용 가능(left-pad 사고 방지)
+B) CodeArtifact가 자동으로 GitHub Packages 등 다른 레지스트리로 재라우팅해 받아옴
 C) 캐시는 휘발성이라 사라지므로 AWS Support에 요청해 백업본을 복구해야 함
-D) CodeArtifact가 자동으로 GitHub Packages 등 다른 레지스트리로 재라우팅해 받아옴
+D) CodeArtifact의 Upstream 캐시본이 남아 있다면 계속 사용 가능(left-pad 사고 방지)
 
-**정답: B**
+**정답: D**
 해설: Upstream 캐시의 가장 큰 가치 — 외부 삭제에도 캐시본 보존. 2016 left-pad 사고가 이 기능의 동기.
 
 ---
@@ -318,8 +318,8 @@ D) CodeArtifact가 자동으로 GitHub Packages 등 다른 레지스트리로 �
 **문제 5.** 빌드 봇만 패키지를 게시하고 개발자는 읽기만 가능하게 하려면?
 
 A) Repository Policy에서 Publish 권한을 CI Role로 제한, Read는 모든 Developer Role에 허용
-B) Publish용 Domain과 Read용 Domain 두 개로 분리해 권한 경계를 물리적으로 나눔
-C) 패키지가 담긴 S3 버킷의 버킷 정책만으로 게시·읽기 권한을 분리해 제어
+B) 패키지가 담긴 S3 버킷의 버킷 정책만으로 게시·읽기 권한을 분리해 제어
+C) Publish용 Domain과 Read용 Domain 두 개로 분리해 권한 경계를 물리적으로 나눔
 D) GitHub Branch Protection으로 게시 브랜치 머지를 CI만 가능하게 해 publish를 통제
 
 **정답: A**
@@ -353,12 +353,12 @@ D) `--external` 플래그로 외부 계정 접근을 명시적으로 활성화
 
 **문제 8.** SolarWinds 같은 공급망 사고를 빌드 인프라 수준에서 대응하려 한다. 가장 적절한 조합은?
 
-A) CodeArtifact + SBOM 자동 생성 + Sigstore/cosign 서명 + 배포 전 서명 검증
+A) 빌드 Role의 IAM Policy를 최소 권한으로 조여 빌드 시스템 침해 영향을 축소
 B) GitHub Actions 워크플로 권한과 브랜치 보호만 강화해 빌드 진입점을 좁힘
-C) 빌드 Role의 IAM Policy를 최소 권한으로 조여 빌드 시스템 침해 영향을 축소
-D) 아티팩트 S3 버킷에 SSE-KMS 암호화를 적용해 저장된 산출물을 보호
+C) 아티팩트 S3 버킷에 SSE-KMS 암호화를 적용해 저장된 산출물을 보호
+D) CodeArtifact + SBOM 자동 생성 + Sigstore/cosign 서명 + 배포 전 서명 검증
 
-**정답: A**
+**정답: D**
 해설: 공급망 무결성은 단일 도구로 해결 안 됨. 패키지 저장(CodeArtifact) + 구성요소 목록(SBOM) + 서명(cosign) + 검증(배포 전 verify) 4단계가 표준. SLSA L3 패턴.
 
 ---
@@ -377,12 +377,12 @@ D) Route 53 DNS 해석 실패로 CodeArtifact 엔드포인트에 도달하지 �
 
 **문제 10.** Helm Chart 50개를 사내 안전 저장소에 두려 한다. 가장 적절한 서비스는?
 
-A) CodeArtifact Generic 패키지 형식으로 chart tarball을 버저닝해 저장
-B) ECR(OCI 호환)
-C) S3에 chart를 올리고 ChartMuseum 같은 helm registry를 직접 구축·운영
-D) DynamoDB에 chart 메타데이터와 base64 인코딩한 tarball을 저장
+A) ECR(OCI 호환)
+B) DynamoDB에 chart 메타데이터와 base64 인코딩한 tarball을 저장
+C) CodeArtifact Generic 패키지 형식으로 chart tarball을 버저닝해 저장
+D) S3에 chart를 올리고 ChartMuseum 같은 helm registry를 직접 구축·운영
 
-**정답: B**
+**정답: A**
 해설: Helm 3+는 OCI 호환 → ECR이 네이티브 지원. 컨테이너 이미지와 같은 인프라(스캔, 서명, 권한) 활용 가능. CodeArtifact Generic도 가능하지만 권장은 ECR.
 
 ---

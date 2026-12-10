@@ -454,12 +454,12 @@ The "move to the quarantine OU" in step 8 is a powerful card in real response. I
 
 **Question 1.** An OU still has `FullAWSAccess` attached, and an IAM user has been granted an `s3:GetObject` Allow. However, an SCP attached to the parent Root denies `s3:*`. Can this user read S3 objects?
 
-A) Yes — because the IAM Allow takes precedence over the SCP  
-B) No — because the explicit Deny in the SCP overrides the IAM Allow  
-C) Yes — because the OU has FullAWSAccess  
-D) Only the account administrator can read them  
+A) Yes — because the OU has FullAWSAccess  
+B) Yes — because the IAM Allow takes precedence over the SCP  
+C) Only the account administrator can read them  
+D) No — because the explicit Deny in the SCP overrides the IAM Allow  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The effective permissions are the intersection of the SCP boundary and the IAM Allow, minus all Denies. If an SCP on a higher node explicitly denies, access is impossible no matter where an Allow exists below. It is a misconception that an IAM Allow takes precedence over an SCP, and FullAWSAccess does not override a Deny. Even an account administrator is subject to the SCP Deny in the same way (except members of the management account).
 
 ---
@@ -478,36 +478,36 @@ Explanation: A Region-lock SCP exempts global services with `NotAction` and deni
 
 **Question 3.** The security team wants to operate GuardDuty organization-wide without receiving the management account's billing and organization permissions. What is the correct method?
 
-A) Create security team IAM users in the management account  
-B) Register the Audit account as the GuardDuty delegated administrator (register-delegated-administrator) and have the security team operate from that account  
-C) Operate GuardDuty individually in each workload account  
-D) Share the root user  
+A) Share the root user  
+B) Create security team IAM users in the management account  
+C) Register the Audit account as the GuardDuty delegated administrator (register-delegated-administrator) and have the security team operate from that account  
+D) Operate GuardDuty individually in each workload account  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The delegated administrator model reduces the attack surface of the management account and separates duties. Registering the Audit account as the GuardDuty delegated administrator lets the security team operate organization-wide detection without billing or organization permissions. Putting users in the management account enlarges the blast radius, operating individually per account loses aggregation and consistency, and sharing root directly conflicts with separation of duties.
 
 ---
 
 **Question 4.** Which of the following can NOT be controlled by an SCP?
 
-A) The upper limit of ec2:RunInstances permission for a workload account administrator  
-B) An attempt to stop CloudTrail logging in a member account  
-C) Actions of an IAM user belonging to the management account  
+A) An attempt to stop CloudTrail logging in a member account  
+B) Actions of an IAM user belonging to the management account  
+C) The upper limit of ec2:RunInstances permission for a workload account administrator  
 D) Blocking use of a specific Region in a member account  
 
-**Answer: C**  
+**Answer: B**  
 Explanation: SCPs do not apply to members of the management account. Therefore the actions of a management account IAM user cannot be restricted by an SCP, which is why the principle of not placing workloads in the management account exists. All the others are within the normal control scope of SCPs: capping permissions, preventing disabling of security services, and blocking Regions are typical uses of SCPs.
 
 ---
 
 **Question 5.** In the central security account model recommended by the AWS SRA, which combination of the account dedicated to immutable log retention and its protection measures is most appropriate?
 
-A) Audit account — retain logs with Security Hub  
-B) Log Archive account — ensure immutability with S3 Object Lock, MFA Delete, a dedicated KMS key, and a strict bucket policy  
-C) Management account — store all logs directly  
-D) Each workload account — retain logs locally  
+A) Each workload account — retain logs locally  
+B) Management account — store all logs directly  
+C) Log Archive account — ensure immutability with S3 Object Lock, MFA Delete, a dedicated KMS key, and a strict bucket policy  
+D) Audit account — retain logs with Security Hub  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The SRA separates the Audit (Security Tooling) account, which handles detection aggregation and response, from the Log Archive account, which retains immutable logs. The Log Archive account prevents log tampering and deletion with S3 Object Lock (WORM), MFA Delete, a dedicated KMS key, and a least-privilege bucket policy. The Audit account is an analysis and response hub, not for retention, the management account is dedicated to billing and organization, and keeping logs locally in workloads is unsuitable because they could be deleted along with the workload if it is compromised.
 
 ---

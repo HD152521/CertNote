@@ -387,23 +387,23 @@ cache:
 **문제 1.** `build` 페이즈가 실패했을 때 `post_build`의 동작으로 옳은 것은?
 
 A) `post_build`는 실행되지 않는다
-B) `post_build`는 실행되지만 빌드 결과는 FAILED로 표시된다
-C) `post_build`도 `on-failure: ABORT` 설정을 상속해 중단된다
-D) AWS Support에 알림이 간다
+B) `post_build`도 `on-failure: ABORT` 설정을 상속해 중단된다
+C) AWS Support에 알림이 간다
+D) `post_build`는 실행되지만 빌드 결과는 FAILED로 표시된다
 
-**정답: B**
+**정답: D**
 해설: `build` 페이즈 실패 후에도 `post_build`는 실행된다. 이것이 정리 코드(Docker 로그아웃, 임시 파일 삭제, 알림 발송)를 `post_build`에 두는 이유다. 단, 빌드 결과는 FAILED로 남는다. `install`이나 `pre_build`가 실패하면 이후 페이즈가 전혀 실행되지 않는 것과 다르다.
 
 ---
 
 **문제 2.** buildspec에서 `env.secrets-manager`로 시크릿을 참조했는데 빌드가 "AccessDenied: decryption"으로 실패한다. 가장 가능성 높은 원인은?
 
-A) Secrets Manager 서비스 한도 초과
-B) CodeBuild Service Role에 `kms:Decrypt` 권한 누락 (CMK로 암호화된 시크릿)
+A) CodeBuild Service Role에 `kms:Decrypt` 권한 누락 (CMK로 암호화된 시크릿)
+B) 시크릿 이름에 슬래시가 있어서
 C) buildspec 버전이 0.1이라서
-D) 시크릿 이름에 슬래시가 있어서
+D) Secrets Manager 서비스 한도 초과
 
-**정답: B**
+**정답: A**
 해설: Secrets Manager 시크릿이 Customer Managed Key(CMK)로 암호화된 경우, `secretsmanager:GetSecretValue`만으로는 부족하다. 복호화를 위해 `kms:Decrypt` 권한이 Service Role에 있어야 한다. AWS 관리형 키(`aws/secretsmanager`)는 암묵적 허용이지만, CMK는 명시적 권한이 필요하다. 가장 흔한 실수이며 시험 단골 문제다.
 
 ---
@@ -411,47 +411,47 @@ D) 시크릿 이름에 슬래시가 있어서
 **문제 3.** Build Batch의 `build-graph`와 `build-list`의 차이를 가장 정확하게 설명한 것은?
 
 A) `build-graph`는 병렬, `build-list`는 순차 실행
-B) `build-list`는 단순 병렬 (의존 관계 없음), `build-graph`는 `depend-on`으로 의존 DAG 정의
-C) 동일하다, 별칭이다
-D) `build-graph`는 Lambda 전용이다
+B) 동일하다, 별칭이다
+C) `build-graph`는 Lambda 전용이다
+D) `build-list`는 단순 병렬 (의존 관계 없음), `build-graph`는 `depend-on`으로 의존 DAG 정의
 
-**정답: B**
+**정답: D**
 해설: `build-list`는 모든 빌드가 동시에 시작되는 단순 병렬이다. `build-graph`는 `depend-on` 필드로 선행 빌드가 완료되어야 시작하는 의존 관계를 정의한다. 예를 들어 `package` 빌드가 `lint`와 `unit_test` 완료를 기다리는 패턴이 `build-graph`다. 위상 정렬(topological sort) 알고리즘으로 실행 순서를 결정한다.
 
 ---
 
 **문제 4.** ARM(Graviton)과 x86 이미지를 하나의 buildspec에서 동시에 만들려면?
 
-A) buildspec에 두 개의 `build` 페이즈를 정의한다
-B) `batch.build-list`에 ARM_CONTAINER와 LINUX_CONTAINER 두 항목을 정의하고, 각각 빌드 후 `docker manifest`로 묶는다
-C) QEMU emulation으로 단일 컨테이너에서 양쪽 빌드
-D) Lambda를 트리거로 두 번 연속 실행
+A) `batch.build-list`에 ARM_CONTAINER와 LINUX_CONTAINER 두 항목을 정의하고, 각각 빌드 후 `docker manifest`로 묶는다
+B) buildspec에 두 개의 `build` 페이즈를 정의한다
+C) Lambda를 트리거로 두 번 연속 실행
+D) QEMU emulation으로 단일 컨테이너에서 양쪽 빌드
 
-**정답: B**
+**정답: A**
 해설: Build Batch의 `build-list`로 두 아키텍처를 병렬 빌드하고, 각각 ECR에 push한 뒤 `docker manifest create`로 multi-arch manifest를 만드는 것이 표준 패턴이다. QEMU는 emulation이라 느리고, 하나의 buildspec 내 두 build 페이즈는 지원되지 않는다. `docker buildx build --platform linux/amd64,linux/arm64`로 단일 명령으로 처리하는 것도 가능하지만 Build Batch가 더 빠르다.
 
 ---
 
 **문제 5.** CodePipeline V2에서 빌드 단계의 `IMAGE_TAG` 변수를 배포 단계에서 사용하려면?
 
-A) S3 아티팩트에 파일로 저장하고 배포 단계에서 파일을 읽는다
-B) `env.exported-variables`에 `IMAGE_TAG`를 선언하고, 배포 Stage에서 `#{BuildAction.IMAGE_TAG}`로 참조한다
-C) CloudWatch에 메트릭으로 전송한다
-D) Lambda 함수가 DynamoDB에 저장한다
+A) `env.exported-variables`에 `IMAGE_TAG`를 선언하고, 배포 Stage에서 `#{BuildAction.IMAGE_TAG}`로 참조한다
+B) CloudWatch에 메트릭으로 전송한다
+C) Lambda 함수가 DynamoDB에 저장한다
+D) S3 아티팩트에 파일로 저장하고 배포 단계에서 파일을 읽는다
 
-**정답: B**
+**정답: A**
 해설: CodePipeline V2의 변수 시스템은 `exported-variables`로 선언된 환경 변수를 다음 Stage/Action에서 `#{ActionName.VariableName}` 형식으로 참조할 수 있게 한다. 이를 통해 빌드에서 결정된 이미지 태그가 ECS 배포 Action까지 흐를 수 있다. V1 파이프라인에서는 지원되지 않는다.
 
 ---
 
 **문제 6.** SLSA(Supply chain Levels for Software Artifacts) 관점에서 buildspec.yml을 Git 저장소에 두는 것이 제공하는 보안 이점은?
 
-A) 빌드 속도가 빨라진다
-B) 빌드 절차가 버전 관리되어 감사 가능하고, PR 리뷰를 통해 악의적 수정을 차단할 수 있다
+A) IAM 권한이 자동 최소화된다
+B) 빌드 속도가 빨라진다
 C) Docker 이미지가 자동 서명된다
-D) IAM 권한이 자동 최소화된다
+D) 빌드 절차가 버전 관리되어 감사 가능하고, PR 리뷰를 통해 악의적 수정을 차단할 수 있다
 
-**정답: B**
+**정답: D**
 해설: SLSA Level 2의 핵심 요건 중 하나는 "빌드 정의가 버전 관리 시스템에 있어야 한다"는 것이다. buildspec.yml이 Git에 있으면 변경 이력이 보존되고, PR 리뷰 프로세스를 통해 빌드 명세의 무단 수정을 막을 수 있다. "SolarWinds 공급망 공격"(2020) 이후 빌드 절차 자체의 무결성이 보안의 중요한 축이 됐다.
 
 ---

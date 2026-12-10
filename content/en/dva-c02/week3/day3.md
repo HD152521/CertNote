@@ -368,12 +368,12 @@ Explanation: Automatic rotation is the core feature of Secrets Manager. Secrets 
 
 **Question 4.** What is the total size limit of a Lambda function's environment variables?
 
-A) 1KB  
-B) 4KB  
-C) 16KB  
+A) 4KB  
+B) 16KB  
+C) 1KB  
 D) 64KB  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The total size of Lambda environment variables (sum of keys + values) is limited to 4KB. If you need configuration that exceeds this limit, use SSM Parameter Store (Standard 4KB, Advanced 8KB) or Secrets Manager (64KB). This limit is often hit when trying to stuff a complex JSON-format configuration wholesale into environment variables.
 
 ---

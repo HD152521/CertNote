@@ -240,12 +240,12 @@ D) 기본 테이블에서 조회해 강력한 일관성을 보장한다
 
 **문제 3.** DynamoDB FilterExpression에 대한 올바른 설명은?
 
-A) FilterExpression은 인덱스를 활용하므로 RCU를 절감한다
-B) FilterExpression은 읽은 후 필터링하므로 RCU는 원본 데이터 기준으로 소비된다
-C) FilterExpression은 DynamoDB가 디스크에서 읽기 전에 적용된다
-D) FilterExpression을 사용하면 자동으로 GSI가 생성된다
+A) FilterExpression은 읽은 후 필터링하므로 RCU는 원본 데이터 기준으로 소비된다
+B) FilterExpression은 DynamoDB가 디스크에서 읽기 전에 적용된다
+C) FilterExpression을 사용하면 자동으로 GSI가 생성된다
+D) FilterExpression은 인덱스를 활용하므로 RCU를 절감한다
 
-**정답: B**
+**정답: A**
 해설: FilterExpression은 DynamoDB가 KeyConditionExpression 기준으로 데이터를 모두 읽은 후 클라이언트 측에서 필터링한다. 즉, 파티션에서 1,000개를 읽었는데 FilterExpression으로 10개만 남겨도 RCU는 1,000개 기준으로 소비된다. RCU를 절감하려면 FilterExpression 대신 인덱스(GSI)를 설계해 KeyConditionExpression으로 필요한 데이터만 읽어야 한다.
 
 ---

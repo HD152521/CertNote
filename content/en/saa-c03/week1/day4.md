@@ -206,24 +206,24 @@ Explanation: For a multi-account permission ceiling, SCP is the answer. A Deny w
 
 **Question 2.** When creating a new account with Control Tower, which is NOT automatically configured?
 
-A) Centralized CloudTrail
-B) Config activation
-C) Per-user passwords
-D) IAM Identity Center permission set assignment
+A) Per-user passwords
+B) IAM Identity Center permission set assignment
+C) Config activation
+D) Centralized CloudTrail
 
-**Answer: C**
+**Answer: A**
 Explanation: Control Tower automates the infrastructure baseline, but user passwords are the IdP's domain. The external IdP (Okta, AD) connected to IAM Identity Center handles authentication. Everything else is applied automatically. Control Tower's value is that "best practices apply automatically without writing governance code every time" — implementing it yourself would take days to weeks.
 
 ---
 
 **Question 3.** To share a VPC subnet created in the Networking account with other accounts, use?
 
-A) VPC Peering
-B) AWS RAM
-C) Transit Gateway
-D) PrivateLink
+A) AWS RAM
+B) VPC Peering
+C) PrivateLink
+D) Transit Gateway
 
-**Answer: B**
+**Answer: A**
 Explanation: RAM is the standard for multi-account resource sharing. After subnet sharing, the receiving account can create ENIs/EC2 but can't touch routing or NACLs. Peering is just a connection between two VPCs, not sharing; TGW is a routing hub; PrivateLink is service endpoint exposure. The four look similar but solve entirely different problems: sharing (RAM), connecting (Peering), routing hub (TGW), service exposure (PrivateLink).
 
 ---
@@ -231,45 +231,45 @@ Explanation: RAM is the standard for multi-account resource sharing. After subne
 **Question 4.** Which is correct about the Management account?
 
 A) SCPs apply automatically
-B) SCPs don't apply, so it must not hold workloads
-C) It can double as the Audit account
-D) It's suitable for the Log Archive role
+B) It can double as the Audit account
+C) It's suitable for the Log Archive role
+D) SCPs don't apply, so it must not hold workloads
 
-**Answer: B**
+**Answer: D**
 Explanation: The Management account isn't subject to SCPs, so all permissions are unguarded. Put production workloads there and an incident has the largest blast radius. AWS's recommendation is an "empty" account doing only billing and Organizations management. Audit and Log Archive are separated into their own accounts. For the same reason, always put a hardware MFA on the Management account's root credentials, and for daily operations, go through IAM Identity Center and borrow Roles in other accounts.
 
 ---
 
 **Question 5.** Which is NOT a benefit of Consolidated Billing?
 
-A) Aggregated volume discounts
-B) RI/Savings Plan sharing
-C) Consolidated IAM permissions across accounts
-D) A single invoice
+A) RI/Savings Plan sharing
+B) A single invoice
+C) Aggregated volume discounts
+D) Consolidated IAM permissions across accounts
 
-**Answer: C**
+**Answer: D**
 Explanation: Consolidated Billing merges only the cost domain; IAM remains completely isolated. That's the core safety net of multi-account. If IAM consolidation is needed, IAM Identity Center or cross-account Roles exist separately. The exam frequently asks about this asymmetry: "costs merge but permissions stay separated."
 
 ---
 
 **Question 6.** To have the same security stack automatically deployed when a new account is added to an OU?
 
-A) Lambda trigger
-B) CloudFormation StackSets with auto-deployment
+A) CloudFormation StackSets with auto-deployment
+B) Run Terraform manually
 C) Document a manual deployment procedure
-D) Run Terraform manually
+D) Lambda trigger
 
-**Answer: B**
+**Answer: A**
 Explanation: StackSets with `SERVICE_MANAGED` + `auto-deployment Enabled`. When a new account enters the OU, the stack applies automatically. This is the standard pattern for maintaining the baseline without operator intervention in environments with hundreds of accounts. Terraform is possible too, but the AWS-native answer is StackSets. Hybrids combining CDK/Terraform with StackSets are also common — common baseline via StackSets, per-workload differences via IaC.
 
 ---
 
 **Question 7.** What is the downside of the "Allow List" approach among SCP operating strategies?
 
-A) It isn't safer
-B) Explicit allowances must be added every time a new AWS service launches
-C) It costs more
-D) Multi-region becomes impossible
+A) Explicit allowances must be added every time a new AWS service launches
+B) It isn't safer
+C) Multi-region becomes impossible
+D) It costs more
 
-**Answer: B**
+**Answer: A**
 Explanation: Allow List removes the default FullAWSAccess and keeps only explicit allows. It's the strictest, but since AWS launches dozens of new services every year, policy updates are needed each time, creating heavy operational burden. Most organizations use Deny List (default allow + Deny only what's dangerous) + core guardrails. Allow List is adopted only in environments with strict change control, like finance and the public sector.

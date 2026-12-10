@@ -239,9 +239,9 @@ In the next post, we tie together this whole week (RDS + ElastiCache + Aurora) i
 **Question 1.** Which is correct about Aurora's storage configuration?
 
 A) 1 copy in a single AZ
-B) 6 copies in a single AZ
+B) 3 copies across 2 AZs, write quorum 2/3
 C) 6 copies across 3 AZs, write quorum 4/6
-D) 3 copies across 2 AZs, write quorum 2/3
+D) 6 copies in a single AZ
 
 **Answer: C**
 

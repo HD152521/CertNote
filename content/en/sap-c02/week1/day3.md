@@ -252,10 +252,10 @@ Explanation: Flow Logs record the 5-tuple and outcome for all ENIs. Analyze with
 
 **Question 7.** What is the difference between SG ID references and CIDR references?
 
-A) SG ID references only work within the same VPC or Peered VPCs
-B) CIDR references are faster
-C) No difference
-D) SG ID references are only possible for inbound
+A) No difference
+B) SG ID references are only possible for inbound
+C) CIDR references are faster
+D) SG ID references only work within the same VPC or Peered VPCs
 
-**Answer: A**
+**Answer: D**
 Explanation: SG ID references work within the same region in the same VPC or Peered VPCs. There are some constraints when crossing a TGW. The reason they carry less operational burden than CIDRs is that even if IPs change, the rules apply automatically as long as the SG stays the same. The standard pattern for 3-tier architectures.

@@ -186,24 +186,24 @@ In the next article, we look at EC2's network controls — security groups, key 
 
 **Question 1.** A company is evaluating a switch from c5.xlarge (Intel) to c6g.xlarge (Graviton). What's required to keep the same performance?
 
-A) It can switch as-is with no code changes
-B) A recompile for the ARM64 architecture is required (or use a multi-architecture runtime like Java/Python)
+A) The EBS volume must also be converted to ARM (impossible)
+B) It can switch as-is with no code changes
 C) Additional licensing costs are incurred
-D) The EBS volume must also be converted to ARM (impossible)
+D) A recompile for the ARM64 architecture is required (or use a multi-architecture runtime like Java/Python)
 
-**Answer: B**
+**Answer: D**
 Explanation: Graviton is an ARM64 architecture, so it can't run x86-64 binaries directly. Compiled languages like C/C++/Go/Rust need a recompile, while interpreted/JIT languages like Java/Python/Node.js run as-is. Container images also need a multi-arch build tagged `linux/arm64`. AWS provides a [Porting Advisor](https://github.com/aws/porting-advisor-for-graviton) for Graviton migrations. At roughly 20% cheaper for the same performance, it comes up frequently as the answer in cost-optimization scenarios.
 
 ---
 
 **Question 2.** CPU utilization on a t3.medium instance is always above 50%. What's the cause of the bill coming in far more expensive than expected?
 
-A) A bug in the AWS billing system
-B) t3 defaults to unlimited mode, so exceeding the baseline (20%) incurs additional cost
-C) An instance in another region is being billed by mistake
-D) EBS volume cost
+A) An instance in another region is being billed by mistake
+B) EBS volume cost
+C) A bug in the AWS billing system
+D) t3 defaults to unlimited mode, so exceeding the baseline (20%) incurs additional cost
 
-**Answer: B**
+**Answer: D**
 Explanation: t3 defaults to unlimited mode, so once it exceeds baseline CPU (20% for t3.medium) it uses surplus credits, and when the surplus credit balance hits 0, additional charges are billed. For a workload that always exceeds baseline, it's more cost-effective to switch to a fixed-performance family like m5 or c5. You can track it with the CloudWatch `CPUSurplusCreditBalance` and `CPUSurplusCreditsCharged` metrics.
 
 ---
@@ -259,21 +259,21 @@ Explanation: AMIs exist per region. You can copy one to another region with the 
 **Question 7.** Which of the following is NOT information you can retrieve from an EC2 instance's IMDS endpoint (169.254.169.254)?
 
 A) The IAM Role's temporary credentials
-B) The instance ID, AMI ID, AZ
-C) The instance's hourly billing amount
-D) user-data
+B) user-data
+C) The instance ID, AMI ID, AZ
+D) The instance's hourly billing amount
 
-**Answer: C**
+**Answer: D**
 Explanation: IMDS provides the instance's own metadata (ID, AZ, instance type, SG, IAM role credentials, user-data, etc.) but does not expose billing information. Billing is queried separately via AWS Cost Explorer or the Cost and Usage Report. You can inspect all IMDS paths with `aws ec2-instance-connect describe-instance-metadata` or, from inside the instance, `curl http://169.254.169.254/latest/meta-data/`. When using IMDSv2 you must first obtain a token via PUT.
 
 ---
 
 **Question 8.** An EC2 Spot instance has received a 2-minute interruption notice. What's the most appropriate response?
 
-A) Don't terminate the instance and start a new one in a different region
-B) Monitor the IMDS `spot/instance-action` signal, and when received, drain in-flight requests and then shut down gracefully
-C) Ignore it and keep running the workload
-D) Revoke the IAM Role
+A) Ignore it and keep running the workload
+B) Don't terminate the instance and start a new one in a different region
+C) Revoke the IAM Role
+D) Monitor the IMDS `spot/instance-action` signal, and when received, drain in-flight requests and then shut down gracefully
 
-**Answer: B**
+**Answer: D**
 Explanation: The Spot interruption notice arrives at the IMDS endpoint `http://169.254.169.254/latest/meta-data/spot/instance-action`. The workload should pick up this signal by polling or via EventBridge and then (1) stop accepting new requests, (2) finish in-flight requests, (3) save a state checkpoint, and (4) run the shutdown sequence. Combined with the ALB Target Group's deregistration delay, you can handle reclamation with no user impact.

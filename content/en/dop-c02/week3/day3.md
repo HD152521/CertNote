@@ -312,12 +312,12 @@ Explanation: A secret encrypted with a CMK (Customer Managed Key) triggers a sep
 
 **Question 3.** Why is Secrets Manager's Multi-User Rotation better than Single User Rotation?
 
-A) It costs less
-B) A valid credential always exists even during rotation, so there is no application downtime
-C) It's simpler to configure
-D) It supports cross-account rotation
+A) It supports cross-account rotation
+B) It costs less
+C) A valid credential always exists even during rotation, so there is no application downtime
+D) It's simpler to configure
 
-**Answer: B**
+**Answer: C**
 Explanation: With Single User Rotation, there can be a very short "window" in which the old password is invalidated the moment the rotation Lambda changes the DB password. Multi-User always has two user accounts and replaces the PENDING account's password while the current CURRENT account is active, so this window does not exist. It's the standard choice for highly available applications.
 
 ---
@@ -336,36 +336,36 @@ Explanation: The Lambda Extension provides a TTL-based cache that reduces unnece
 
 **Question 5.** A secret in Secrets Manager was rotated while a build was in progress. What is the effect on the build?
 
-A) The build fails immediately
-B) Environment variables were fetched once at build start, so there is no effect; however, if the build attempts a new connection via the SDK, the AWSPREVIOUS grace period applies
-C) CodeBuild automatically injects the new value into the environment variable
-D) The build restarts
+A) CodeBuild automatically injects the new value into the environment variable
+B) The build restarts
+C) Environment variables were fetched once at build start, so there is no effect; however, if the build attempts a new connection via the SDK, the AWSPREVIOUS grace period applies
+D) The build fails immediately
 
-**Answer: B**
+**Answer: C**
 Explanation: Values in the `env.secrets-manager` block are fetched exactly once at build start. Even if rotation occurs mid-build, the value already in the environment variable does not change. If build code calls GetSecretValue again via the SDK, it receives the new AWSCURRENT. AWSPREVIOUS remains valid for a period even right after rotation, preventing sudden failures of in-flight connections.
 
 ---
 
 **Question 6.** Which of the following is NOT required to fetch a Secrets Manager secret cross-account?
 
-A) Allowing the consumer account's Role in the secret's Resource Policy
+A) GetSecretValue IAM permission on the consumer account's Role
 B) Allowing cross-account Decrypt in the KMS key Policy
-C) GetSecretValue IAM permission on the consumer account's Role
-D) VPC Peering or PrivateLink
+C) VPC Peering or PrivateLink
+D) Allowing the consumer account's Role in the secret's Resource Policy
 
-**Answer: D**
+**Answer: C**
 Explanation: Secrets Manager is accessed through the AWS public API endpoint. Network-level VPC connectivity is not required for cross-account access. What is required is the three IAM/policy configurations (Resource Policy, KMS Key Policy, consumer Role IAM Policy). Using a VPC Endpoint routes traffic over the AWS internal network, but it is not mandatory.
 
 ---
 
 **Question 7.** What are the two most important differences between Parameter Store Standard and Advanced?
 
-A) Standard cannot use KMS encryption, Advanced can
-B) Standard is 4KB per parameter / free / no Resource Policy; Advanced is 8KB / $0.05 per month / supports Resource Policy
+A) Standard is 4KB per parameter / free / no Resource Policy; Advanced is 8KB / $0.05 per month / supports Resource Policy
+B) Standard cannot use KMS encryption, Advanced can
 C) Only Advanced can be referenced from `env.parameter-store`
 D) Standard only works in ap-northeast-2
 
-**Answer: B**
+**Answer: A**
 Explanation: The practical differences between Standard and Advanced: (1) value size (4KB vs 8KB), (2) cost (free vs $0.05/parameter/month), (3) Resource Policy (absent vs present). KMS SecureString is supported in Standard as well. To do cross-account secret sharing with Parameter Store, you need Advanced (for the Resource Policy).
 
 ---

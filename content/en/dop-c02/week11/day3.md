@@ -213,15 +213,15 @@ Explanation: Tail-based sampling decides whether to keep or discard a trace by l
 
 **Question 6.** OpenTelemetry was born from the merger of which two projects, and what did each focus on?
 
-A) Prometheus + Grafana
+A) Zipkin + Jaeger
 
-B) The 2019 merger of OpenTracing (API standardization) and OpenCensus (implementation and auto-instrumentation) — combining API abstraction with an auto-instrumentation implementation
+B) Prometheus + Grafana
 
-C) Zipkin + Jaeger
+C) The 2019 merger of OpenTracing (API standardization) and OpenCensus (implementation and auto-instrumentation) — combining API abstraction with an auto-instrumentation implementation
 
 D) X-Ray + CloudWatch
 
-**Answer: B**
+**Answer: C**
 
 Explanation: OpenTelemetry was born in 2019, led by the CNCF, from the merger of OpenTracing (CNCF), which standardized the tracing instrumentation API, and OpenCensus, which was led by Google and provided auto-instrumentation and agents. By combining OpenTracing's API abstraction with OpenCensus's implementation and auto-instrumentation, it became today's OTel, in which "the API is standardized, and auto-instrumentation and the Collector are provided as implementations." It is a case where the fragmentation of two competing standards was ended through a merger.
 
@@ -229,15 +229,15 @@ Explanation: OpenTelemetry was born in 2019, led by the CNCF, from the merger of
 
 **Question 7.** What is the fundamental difference behind the decision criterion "if you use only AWS now and need simple tracing, use the X-Ray SDK; if you need multiple backends and vendor neutrality, use ADOT"?
 
-A) Cost
+A) Security level
 
-B) Coupling — the X-Ray SDK ties the code to X-Ray, while ADOT ties the code to a standard so the backend can be chosen freely (at the price of the operational burden of the Collector and propagators)
+B) Cost
 
-C) Security level
+C) Number of supported Regions
 
-D) Number of supported Regions
+D) Coupling — the X-Ray SDK ties the code to X-Ray, while ADOT ties the code to a standard so the backend can be chosen freely (at the price of the operational burden of the Collector and propagators)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The fundamental difference between the two is coupling. The X-Ray SDK ties the code to X-Ray, which is simple but makes it hard to change the backend, whereas ADOT ties the code to the OTel standard so the backend can be changed freely through exporter configuration. In return, ADOT has more components to handle, such as Collector operation and propagator configuration. Therefore the decision criterion is "AWS only and simple → X-Ray SDK; multiple backends, multi-cloud, vendor neutral → ADOT." Cost, security, and Regions are not the key axes of judgment.
 

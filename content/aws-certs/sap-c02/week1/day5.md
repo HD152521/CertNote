@@ -181,36 +181,36 @@ D) CloudFront + Lambda@Edge (엣지에서 WebSocket 종단 처리)
 
 **문제 6.** 한 회사가 GitHub Actions에서 AWS Lambda에 배포한다. 보안팀이 "long-lived AWS Access Key를 GitHub Secrets에 저장 금지"라고 요구한다. 어떻게 해결하는가?
 
-A) 전용 IAM User를 만들고 90일 키 회전을 Lambda로 자동화
-B) AWS OIDC Provider 등록 + GitHub Actions에서 AssumeRoleWithWebIdentity, Trust Policy의 sub claim으로 repo·branch 제한
-C) GitHub Actions가 S3에 ZIP 업로드 후 S3 이벤트로 Lambda 배포 트리거
-D) CodePipeline + CodeBuild로 GitHub 소스를 받아 Lambda에 배포
+A) AWS OIDC Provider 등록 + GitHub Actions에서 AssumeRoleWithWebIdentity, Trust Policy의 sub claim으로 repo·branch 제한
+B) 전용 IAM User를 만들고 90일 키 회전을 Lambda로 자동화
+C) CodePipeline + CodeBuild로 GitHub 소스를 받아 Lambda에 배포
+D) GitHub Actions가 S3에 ZIP 업로드 후 S3 이벤트로 Lambda 배포 트리거
 
-**정답: B**
+**정답: A**
 해설: GitHub은 2021년부터 OIDC 지원. AWS OIDC Provider 한 번 등록 후 GitHub Actions가 매번 OIDC id_token으로 임시 자격증명 발급. Long-lived key 불필요. Trust Policy의 Condition으로 `sub`(예: `repo:org/repo:ref:refs/heads/main`)을 제한해 다른 repo·branch가 같은 Role assume 못 하게 막는 게 필수. 그렇지 않으면 confused deputy 변종 공격 가능.
 
 ---
 
 **문제 7.** 한 회사가 야간 ETL 배치(stateless, 재시작 가능)에 EC2 100대를 4시간 운영한다. 비용 최소화 + SLA(다음날 09시 완료) 만족.
 
-A) 100대 On-Demand로 SLA 보장 우선
-B) 100대 3-year Standard RI로 시간당 단가 최소화
-C) Spot Fleet with diverse instance families (capacity-optimized) + price-capacity-optimized
-D) 50대 3-year RI baseline + 50대 단일 패밀리 Spot 혼합
+A) 100대 3-year Standard RI로 시간당 단가 최소화
+B) 100대 On-Demand로 SLA 보장 우선
+C) 50대 3-year RI baseline + 50대 단일 패밀리 Spot 혼합
+D) Spot Fleet with diverse instance families (capacity-optimized) + price-capacity-optimized
 
-**정답: C**
+**정답: D**
 해설: 4시간만 사용 → RI 손해. Stateless + 재시작 가능 → Spot 적합. 다양한 패밀리(c5, c5n, c5a, m5) 섞으면 단일 패밀리 capacity 부족 위험 분산. `price-capacity-optimized`(2022 추가, 권장)는 가격과 capacity를 동시 최적화.
 
 ---
 
 **문제 8.** 한 회사가 ALB 뒤에 인증을 적용한다. 백엔드(Node.js)는 인증 코드를 거의 안 쓰고 사용자 정보만 받고 싶다. 가장 적합한 방법은?
 
-A) 백엔드에 Passport.js + JWT 검증 구현
-B) ALB의 Cognito 통합 활성화 + X-Amzn-Oidc-Data 헤더 수신
+A) CloudFront + Lambda@Edge에서 JWT 검증 후 오리진 포워딩
+B) 백엔드에 Passport.js + JWT 검증 구현
 C) API Gateway + Lambda Authorizer로 토큰 검증 후 백엔드 전달
-D) CloudFront + Lambda@Edge에서 JWT 검증 후 오리진 포워딩
+D) ALB의 Cognito 통합 활성화 + X-Amzn-Oidc-Data 헤더 수신
 
-**정답: B**
+**정답: D**
 해설: ALB가 직접 OIDC/Cognito 인증 처리, JWT를 X-Amzn-Oidc-Data 헤더로 백엔드 전달. 백엔드 코드 거의 수정 불필요. HTTP 기반이면 최적. gRPC·WebSocket은 별도 처리.
 
 ---
@@ -242,11 +242,11 @@ D) Direct Connect Public VIF로 SaaS 엔드포인트 노출
 **문제 11.** 한 회사가 200명 직원의 AD를 가지고 있다. AWS Organizations 80개 계정에 SSO로 접근. 직원 퇴사 시 자동으로 모든 계정에서 권한 회수. 가장 적합한 솔루션은?
 
 A) 각 계정에 IAM User를 만들고 퇴사 시 수동으로 일괄 비활성화
-B) IAM Identity Center + AD Connector + SCIM 자동 동기화
-C) 각 계정에 SAML IdP를 등록하고 AD federation으로 연결
-D) Cognito User Pool에 직원을 통합하고 그룹으로 계정 권한 매핑
+B) 각 계정에 SAML IdP를 등록하고 AD federation으로 연결
+C) Cognito User Pool에 직원을 통합하고 그룹으로 계정 권한 매핑
+D) IAM Identity Center + AD Connector + SCIM 자동 동기화
 
-**정답: B**
+**정답: D**
 해설: IAM Identity Center가 Organizations와 통합. AD Connector로 기존 AD를 ID 소스로 사용. SCIM(RFC 7644)으로 AD 변경 시 AWS 자동 동기화. 직원 퇴사 즉시 모든 계정에서 권한 회수. Permission Set으로 일괄 정책 배포.
 
 ---

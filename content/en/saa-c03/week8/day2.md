@@ -283,12 +283,12 @@ Explanation: Secrets Manager multi-region replication (launched 2021) was design
 
 **Question 4.** A financial company has a regulatory requirement: "key material must be kept in a single-tenant dedicated HSM under the customer's sole control." What is the most suitable service?
 
-A) KMS Customer Managed Key
+A) Parameter Store SecureString
 B) Secrets Manager
-C) CloudHSM
-D) Parameter Store SecureString
+C) KMS Customer Managed Key
+D) CloudHSM
 
-**Answer: C**
+**Answer: D**
 
 Explanation: CloudHSM is a single-tenant HSM. The decisive difference from KMS is that the customer has exclusive control over the HSM and the keys (KMS is also designed so that AWS staff cannot access plaintext keys). KMS also runs on HSMs internally, but it is multi-tenant (KMS HSMs are also FIPS 140-3 Level 3, so the level itself is not the difference). Generally, without regulation this strict, a KMS CMK is more favorable on both cost and operations — but when the requirement is explicit, CloudHSM is the answer.
 

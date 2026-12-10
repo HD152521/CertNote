@@ -352,11 +352,11 @@ Explanation: Actions in same stage with identical `runOrder` run in parallel. Di
 **Question 2.** How does artifact (build output) pass between CodePipeline stages?
 
 A) Direct memory transfer
-B) Per-account/region one S3 artifact bucket, zip-stored, next stage downloads
-C) DynamoDB stream
+B) DynamoDB stream
+C) Per-account/region one S3 artifact bucket, zip-stored, next stage downloads
 D) AWS Step Functions state object
 
-**Answer: B**
+**Answer: C**
 
 Explanation: CodePipeline zips each action's output artifact and stores to S3 artifact bucket, next action downloads as input. Bucket auto-created pipeline creation but explicit possible. This mechanism means ① artifact security (bucket policy, KMS) matters ② cross-region deploy needs separate buckets per region. A/C/D mechanisms themselves wrong. Frequent exam question.
 
@@ -416,11 +416,11 @@ Explanation: CodeStar Notifications pre-connected to AWS Chatbot, Chatbot native
 
 **Question 7.** CodePipeline V2 **execution mode** where new run auto-cancels waiting prior run?
 
-A) QUEUED
-B) PARALLEL
-C) SUPERSEDED
-D) BLOCKING
+A) SUPERSEDED
+B) BLOCKING
+C) QUEUED
+D) PARALLEL
 
-**Answer: C**
+**Answer: A**
 
 Explanation: SUPERSEDED is V1 default behavior, named explicitly in V2. Cancels intermediate runs when fast pushes happen — only latest matters, saves resources. QUEUED processes all (no cancellation), PARALLEL all simultaneous. BLOCKING doesn't exist. When "execution mode" keyword appears, SUPERSEDED/QUEUED/PARALLEL trio is answer source.

@@ -190,24 +190,24 @@ VPC는 격리, 서브넷은 AZ에 묶인 IP 슬라이스, 라우팅 테이블은
 
 **문제 1.** EC2를 새 서브넷에 띄웠는데 인터넷이 안 된다. SG는 모두 허용 상태다. 가장 먼저 확인할 것은?
 
-A) IAM Role 권한
-B) 라우팅 테이블의 `0.0.0.0/0 → igw-xxx` 경로와 인스턴스 Public IP 부여 여부
-C) S3 Endpoint
-D) DNS 서버 설정
+A) S3 Endpoint
+B) IAM Role 권한
+C) DNS 서버 설정
+D) 라우팅 테이블의 `0.0.0.0/0 → igw-xxx` 경로와 인스턴스 Public IP 부여 여부
 
-**정답: B**
+**정답: D**
 해설: Public 서브넷의 3조건(IGW 경로, Public IP, SG/NACL) 중 어디가 빠졌는지 확인. SG가 열려 있어도 라우팅이 없으면 패킷 자체가 못 나간다. 진단 순서는 항상 "라우팅 → Public IP → SG → NACL → DNS" 다섯 단계. VPC Reachability Analyzer를 쓰면 이 진단을 자동으로 한다.
 
 ---
 
 **문제 2.** `/24` 서브넷에서 실제 인스턴스에 할당 가능한 IP는?
 
-A) 256
-B) 254
-C) 251
-D) 255
+A) 251
+B) 256
+C) 255
+D) 254
 
-**정답: C**
+**정답: A**
 해설: 256에서 AWS 예약 5개(`.0`, `.1`, `.2`, `.3`, `.255`) 빼면 251. 일반 네트워크의 -2(네트워크/브로드캐스트)와 다르다. EKS·Fargate 같은 워크로드는 ENI를 많이 만들어서 더 큰 서브넷이 필요하다. 외워두면 좋은 수치: `/28`=11, `/27`=27, `/26`=59, `/25`=123, `/24`=251.
 
 ---
@@ -226,46 +226,46 @@ D) 같은 VPC 안 서브넷끼리는 라우팅이 안 된다
 
 **문제 4.** 라우팅 테이블에 다음 두 경로가 있다. `10.0.0.0/16 → local`, `10.0.5.0/24 → pcx-abc`. 목적지 `10.0.5.10`인 패킷은?
 
-A) local로 간다
-B) Peering Connection으로 간다
+A) Peering Connection으로 간다
+B) IGW로 간다
 C) 드롭된다
-D) IGW로 간다
+D) local로 간다
 
-**정답: A**
+**정답: D**
 해설: 함정 문제다. LPM으로는 `/24`가 이길 것 같지만, VPC CIDR 안의 대상에 대해 local보다 구체적인 경로를 둘 수 있는 target은 문서상 어플라이언스류(GWLB endpoint, NAT GW, Network Firewall endpoint, ENI)로 안내돼 있고 peering connection은 그 목록에 없으므로 `10.0.5.0/24 → pcx` 경로는 VPC 내부 트래픽을 우회시키지 못하고 `local`로 처리된다. 이게 "같은 VPC 안 격리는 라우팅이 아니라 SG/NACL로"인 이유. 만약 `pcx-abc`의 destination이 VPC CIDR 밖이라면 그제야 LPM이 적용된다.
 
 ---
 
 **문제 5.** Egress-Only Internet Gateway를 쓰는 이유는?
 
-A) IPv4 NAT 대체
-B) IPv6 인스턴스의 outbound만 허용, inbound는 차단
-C) VPN 게이트웨이 대체
-D) S3 비공개 접근
+A) IPv6 인스턴스의 outbound만 허용, inbound는 차단
+B) VPN 게이트웨이 대체
+C) S3 비공개 접근
+D) IPv4 NAT 대체
 
-**정답: B**
+**정답: A**
 해설: IPv6는 NAT가 없으므로 outbound-only를 원할 때 EIGW가 쓰임. inbound 차단을 정책적으로 강제하는 방화벽 역할. RFC 4864의 "Local Network Protection for IPv6" 원칙이 이 시나리오의 이론적 배경. IPv4 인스턴스에는 EIGW가 적용되지 않으므로 NAT GW를 그대로 써야 한다.
 
 ---
 
 **문제 6.** 회사가 인수합병 후 두 VPC를 통합하려는데 모두 `10.0.0.0/16`이다. 가장 적절한 접근은?
 
-A) VPC Peering으로 그냥 연결
-B) 한쪽 VPC를 새 CIDR로 마이그레이션 후 Peering 또는 TGW
-C) Transit Gateway만 추가
-D) NAT Gateway로 IP 충돌 해결
+A) 한쪽 VPC를 새 CIDR로 마이그레이션 후 Peering 또는 TGW
+B) Transit Gateway만 추가
+C) NAT Gateway로 IP 충돌 해결
+D) VPC Peering으로 그냥 연결
 
-**정답: B**
+**정답: A**
 해설: 겹치는 CIDR는 Peering/TGW로 라우팅 불가. IP 거버넌스 부재가 만든 비용. IPAM 도입이 사후 정답. 현실에서는 마이그레이션 비용이 너무 커서 PrivateLink로 일부 서비스만 노출하는 임시 우회를 쓰는 경우도 흔하다. 또 다른 우회는 NAT 인스턴스를 중간에 두고 SNAT로 CIDR를 위장하는 방식이지만 운영이 복잡해서 잘 안 쓴다.
 
 ---
 
 **문제 7.** EKS에서 Pod가 ENI를 소모해 서브넷 IP가 고갈된다. 가장 적절한 조치는?
 
-A) 더 작은 서브넷으로 변경
-B) 서브넷을 `/22` 등으로 확장하거나 Custom CNI 모드 적용
+A) EIP를 더 발급
+B) 더 작은 서브넷으로 변경
 C) NAT Gateway 추가
-D) EIP를 더 발급
+D) 서브넷을 `/22` 등으로 확장하거나 Custom CNI 모드 적용
 
-**정답: B**
+**정답: D**
 해설: EKS의 기본 VPC CNI는 Pod당 ENI Secondary IP를 쓰므로 IP 소모가 크다. 서브넷 크기를 키우거나 Pod 전용 CIDR(100.64.0.0/10 등 CGNAT)를 별도 할당하는 Custom Networking 패턴이 표준 해법. 더 큰 클러스터는 IPv6 모드(IP per Pod)나 prefix delegation으로도 해결 가능. 2021년 출시된 *prefix delegation* 기능은 ENI당 IP가 아니라 `/28` prefix를 할당받아 노드 한 대당 사용 가능한 Pod IP 수를 16배 늘린다.

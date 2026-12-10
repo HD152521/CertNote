@@ -256,48 +256,48 @@ CloudWatch Metrics의 운영자 체크리스트:
 
 **문제 1.** EC2 메모리 사용률 알람을 만들려고 한다. 어떻게 수집하는가?
 
-A) EC2 Detailed Monitoring을 활성화하면 자동 발행
-B) CloudWatch Agent를 EC2에 설치하고 mem_used_percent를 발행. SSM Run Command + Parameter Store 패턴으로 일괄 배포
+A) CloudWatch가 하이퍼바이저 레벨에서 자동 수집
+B) EC2 Detailed Monitoring을 활성화하면 자동 발행
 C) Lambda로 SSH 접속해서 free -m을 매분 실행
-D) CloudWatch가 하이퍼바이저 레벨에서 자동 수집
+D) CloudWatch Agent를 EC2에 설치하고 mem_used_percent를 발행. SSM Run Command + Parameter Store 패턴으로 일괄 배포
 
-**정답: B**
+**정답: D**
 해설: EC2 표준 메트릭은 Nitro 하이퍼바이저 레벨에서 측정하므로 게스트 OS 안의 메모리·디스크 사용률은 못 본다. CloudWatch Agent가 게스트 OS 안에서 측정해 CloudWatch에 push해야 한다. 운영자 표준 패턴은 SSM Run Command로 Agent 설치 + Parameter Store에 저장된 설정 파일을 적용. Detailed Monitoring은 수집 간격만 5분→1분으로 줄이고 메모리·디스크는 여전히 안 줌.
 
 ---
 
 **문제 2.** 빠른 트래픽 스파이크 감지를 위해 ASG가 1분이 아닌 10초 단위로 반응하게 하려고 한다. 어떤 옵션이 필요한가?
 
-A) ASG의 cooldown을 10초로 설정
-B) High-Resolution metric(1초 해상도)을 PutMetricData로 발행 + 알람 평가 주기 10초 + Step Scaling
-C) Detailed Monitoring 활성화
-D) CloudWatch Logs Subscription으로 즉각 처리
+A) CloudWatch Logs Subscription으로 즉각 처리
+B) Detailed Monitoring 활성화
+C) High-Resolution metric(1초 해상도)을 PutMetricData로 발행 + 알람 평가 주기 10초 + Step Scaling
+D) ASG의 cooldown을 10초로 설정
 
-**정답: B**
+**정답: C**
 해설: High-Resolution 메트릭(StorageResolution=1)을 발행하면 1초 단위 데이터 포인트가 쌓이고 알람도 10초 단위 평가가 가능. Step Scaling으로 임계값 초과 폭에 따라 한 번에 여러 대 추가. Detailed Monitoring은 1분 해상도까지만 가능하고, cooldown은 스케일 동작 사이의 대기 시간이라 감지 속도와는 무관.
 
 ---
 
 **문제 3.** Lambda 함수의 평균 응답시간이 200ms인데 일부 사용자가 매우 느린 경험을 한다고 보고했다. 운영자가 봐야 할 메트릭과 통계는?
 
-A) Average Duration
+A) p95, p99 Duration (Extended Statistic)
 B) Sum Duration
-C) p95, p99 Duration (Extended Statistic)
-D) SampleCount
+C) SampleCount
+D) Average Duration
 
-**정답: C**
+**정답: A**
 해설: 평균은 long tail을 숨긴다. 1%의 요청이 5초 걸려도 99%가 빠르면 평균은 200ms 이하로 보인다. p95(상위 5%), p99(상위 1%) 백분위수로 long tail을 측정해야 일부 사용자의 나쁜 경험이 드러난다. SLO는 평균이 아닌 백분위수로 정의하는 게 표준.
 
 ---
 
 **문제 4.** 운영자가 ALB의 5xx 에러율(에러 수 / 총 요청 수)을 모니터링하려고 한다. 어떻게 만드는가?
 
-A) `HTTPCode_Target_5XX_Count` 메트릭에 단순 임계값
-B) `HTTPCode_Target_5XX_Count`와 `RequestCount` 두 메트릭을 Math Expression `(m1/m2)*100`으로 비율 계산 후 그 결과에 알람 설정
-C) CloudWatch Logs Insights로 비율 계산
-D) ALB가 제공하는 `5XXErrorRate` 표준 메트릭 사용
+A) CloudWatch Logs Insights로 비율 계산
+B) ALB가 제공하는 `5XXErrorRate` 표준 메트릭 사용
+C) `HTTPCode_Target_5XX_Count` 메트릭에 단순 임계값
+D) `HTTPCode_Target_5XX_Count`와 `RequestCount` 두 메트릭을 Math Expression `(m1/m2)*100`으로 비율 계산 후 그 결과에 알람 설정
 
-**정답: B**
+**정답: D**
 해설: 분자/분모가 다른 메트릭의 비율은 Math Expression `(5xxCount / RequestCount) * 100`으로 계산해야 한다. 그 결과 expression에 알람 설정. ALB는 비율 메트릭을 직접 제공하지 않으며 절대값 임계값은 트래픽 변동에 false positive가 폭증한다.
 
 ---
@@ -305,45 +305,45 @@ D) ALB가 제공하는 `5XXErrorRate` 표준 메트릭 사용
 **문제 5.** 운영자가 모든 HTTP 요청마다 `PutMetricData`를 호출하니 API 비용이 폭증했다. 가장 효율적인 대안은?
 
 A) API 호출을 batch로 묶음
-B) Embedded Metric Format(EMF)으로 로그에 메트릭 임베드 → CloudWatch가 자동 추출 (API 호출 0)
+B) 메트릭을 S3에 직접 저장
 C) 메트릭 발행 빈도 감소
-D) 메트릭을 S3에 직접 저장
+D) Embedded Metric Format(EMF)으로 로그에 메트릭 임베드 → CloudWatch가 자동 추출 (API 호출 0)
 
-**정답: B**
+**정답: D**
 해설: EMF는 로그 메시지 안에 JSON으로 메트릭을 임베드하면 CloudWatch가 자동으로 메트릭으로 추출. API 호출 비용 zero. Lambda·ECS·Fargate에서 표준 패턴. AWS Lambda Powertools 라이브러리가 자동 생성.
 
 ---
 
 **문제 6.** CloudWatch 메트릭의 1초 해상도 데이터는 몇 시간 후 60초 해상도로 집계되는가?
 
-A) 1시간
-B) 3시간
-C) 15일
+A) 15일
+B) 1시간
+C) 3시간
 D) 63일
 
-**정답: B**
+**정답: C**
 해설: 1초 → 3시간 후 60초로 집계, 15일 후 5분, 63일 후 1시간, 15개월 후 영구 삭제. 1초 해상도 데이터를 장기 보존하려면 GetMetricData나 Metric Stream으로 S3에 export해야 한다.
 
 ---
 
 **문제 7.** 매일 점심·저녁 트래픽 피크가 있고 주말 패턴이 평일과 다른 워크로드에서 false positive 없는 알람을 만들려면?
 
-A) 고정 임계값을 평균보다 높게 설정
-B) Anomaly Detection 기반 알람 (단 데이터 2주 누적 후 적용)
+A) Anomaly Detection 기반 알람 (단 데이터 2주 누적 후 적용)
+B) Math Expression으로 추세 계산
 C) Composite Alarm으로 여러 알람 조합
-D) Math Expression으로 추세 계산
+D) 고정 임계값을 평균보다 높게 설정
 
-**정답: B**
+**정답: A**
 해설: Anomaly Detection은 시간대·요일별 패턴을 ML로 학습해 동적 베이스라인을 생성. 평소 패턴 내 변동은 알람 안 울리고 진짜 이상만 탐지. 단 신규 메트릭에 바로 적용하면 학습 부족으로 모든 데이터가 anomaly가 되므로 최소 2주 누적 후 활성화가 표준.
 
 ---
 
 **문제 8.** 한 회사가 100만 명 사용자의 latency를 개별 추적하려고 `UserId`를 메트릭 Dimension으로 사용했다. 청구서가 폭증한 원인과 해결은?
 
-A) Detailed Monitoring이 꺼져 있었다 / 켜야 한다
-B) Dimension cardinality explosion으로 100만 개 메트릭이 생성됨 / EMF의 메타데이터 필드로 옮기고 사용자별 분석은 Logs Insights로
-C) Resolution이 1초였다 / 60초로 변경
-D) Region이 잘못됐다 / 같은 리전으로 통일
+A) Dimension cardinality explosion으로 100만 개 메트릭이 생성됨 / EMF의 메타데이터 필드로 옮기고 사용자별 분석은 Logs Insights로
+B) Region이 잘못됐다 / 같은 리전으로 통일
+C) Detailed Monitoring이 꺼져 있었다 / 켜야 한다
+D) Resolution이 1초였다 / 60초로 변경
 
-**정답: B**
+**정답: A**
 해설: `(Namespace, MetricName, Dimensions)` 조합 하나가 별도 메트릭이고 메트릭당 월 \$0.30 청구. 100만 사용자 = 100만 메트릭 = 월 \$30만. 사용자별·요청별 분석은 메트릭이 아닌 로그(EMF 메타데이터 + Logs Insights)에 둬야 한다.

@@ -79,12 +79,12 @@ D) Pod 환경 변수로 Access Key Secret 주입
 
 **문제 3.** 가변 트래픽의 EKS 클러스터. 다음을 모두 만족해야 한다. ① 스케일아웃 1분 이내 ② Pod requests에 따라 인스턴스 타입 매번 최적 선택 ③ Spot 혼합 자동 처리 ④ 노드 활용률 낮을 때 자동 통합. 어떤 도구가 적합한가?
 
-A) Cluster Autoscaler + ASG
-B) Horizontal Pod Autoscaler만
-C) Karpenter
-D) EKS Managed Node Group + Spot Allocation
+A) Karpenter
+B) EKS Managed Node Group + Spot Allocation
+C) Horizontal Pod Autoscaler만
+D) Cluster Autoscaler + ASG
 
-**정답: C**
+**정답: A**
 해설: Karpenter만 네 요구를 모두 만족. ASG를 건너뛰고 EC2 Fleet API로 직접 프로비저닝, NodePool에 다양한 인스턴스 후보군 선언, capacity-type spot/on-demand 둘 다 허용, Consolidation으로 노드 통합. CA는 ASG에 묶여 인스턴스 타입 고정·통합 약함. HPA는 Pod 수 조정으로 노드와 다른 레이어. MNG는 ASG 기반이라 Karpenter의 통합·재배치 없음. 분기: "ASG 기반 단순 패턴만 OK"면 CA가 답.
 
 ---

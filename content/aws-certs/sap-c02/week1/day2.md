@@ -295,22 +295,22 @@ D) Cognito User Pool로 통합
 
 **문제 6.** 한 회사가 Cross-Account로 S3 버킷에 접근할 수 있는 모든 외부 Principal을 찾고 싶다. 가장 효율적인 방법은?
 
-A) 모든 버킷 정책을 수동 검토
-B) IAM Access Analyzer를 활성화하고 External Finding 확인
-C) CloudTrail 로그를 grep
+A) IAM Access Analyzer를 활성화하고 External Finding 확인
+B) CloudTrail 로그를 grep
+C) 모든 버킷 정책을 수동 검토
 D) AWS Config Custom Rule 작성
 
-**정답: B**
+**정답: A**
 해설: Access Analyzer는 2019년 출시 이후 Zelkova라는 정형 검증 엔진으로 모든 Resource Policy를 분석해 외부 접근 가능성을 자동 식별. Organizations 단위로 활성화하면 모든 계정의 결과를 통합 조회 가능.
 
 ---
 
 **문제 7.** 한 시스템에서 사용자가 S3 객체를 못 가져온다. Identity Policy `s3:*`, 버킷 정책 Allow, KMS 키 정책 누락. CloudTrail에는 KMS `Decrypt` 호출의 `AccessDenied` 오류가 보인다. 무엇이 문제인가?
 
-A) S3 버킷 정책이 KMS 키를 명시하지 않음
-B) KMS 키 정책이 사용자에게 `kms:Decrypt` 권한을 부여하지 않음
-C) S3 버킷이 잘못된 리전에 있음
-D) IAM User에 MFA가 비활성
+A) KMS 키 정책이 사용자에게 `kms:Decrypt` 권한을 부여하지 않음
+B) S3 버킷이 잘못된 리전에 있음
+C) IAM User에 MFA가 비활성
+D) S3 버킷 정책이 KMS 키를 명시하지 않음
 
-**정답: B**
+**정답: A**
 해설: S3 객체가 KMS 암호화된 경우, S3는 객체를 가져온 후 KMS에서 데이터 키를 복호화하려고 시도한다. 이때 사용자의 권한이 **`kms:Decrypt`까지 포함**되어야 한다. Cross-account KMS 접근은 양쪽(IAM 정책 + KMS 키 정책) 모두 Allow 필요. 권한이 없으면 KMS는 `AccessDeniedException`을 반환한다. `NotFoundException`은 지정한 키나 별칭을 찾을 수 없을 때(잘못된 ARN·리전 등) 나오는 별개의 오류다.

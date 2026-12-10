@@ -173,12 +173,12 @@ D) CloudFront만 추가
 
 **문제 3.** CloudFront 배포에 HTTPS를 적용하기 위한 ACM 인증서는 어느 리전에서 발급해야 하는가?
 
-A) 배포의 origin이 있는 리전
+A) us-east-1
 B) ap-northeast-2
-C) us-east-1
-D) 아무 리전이나 가능
+C) 아무 리전이나 가능
+D) 배포의 origin이 있는 리전
 
-**정답: C**
+**정답: A**
 
 해설: CloudFront는 글로벌 엣지 서비스이고 제어 평면이 **us-east-1**에 있어, CloudFront에 붙일 ACM 인증서는 반드시 us-east-1에서 발급해야 한다. 다른 리전에서 만든 인증서는 CloudFront에 연결되지 않는다. 반면 ALB 같은 Regional 리소스는 그 리소스와 같은 리전의 ACM 인증서를 쓴다. "CloudFront 인증서 리전"은 항상 us-east-1이다.
 
@@ -186,12 +186,12 @@ D) 아무 리전이나 가능
 
 **문제 4.** EC2 인스턴스에서 직접 TLS를 종료하기 위해, 내보내기(export)를 켜지 않고 발급한 ACM 공개 인증서를 설치하려 한다. 결과는?
 
-A) 정상적으로 설치 가능하다
-B) 이 인증서는 개인키를 export할 수 없어 EC2 직접 설치가 불가능하다
+A) Private CA를 쓰면 가능하다
+B) 정상적으로 설치 가능하다
 C) us-east-1에서 발급하면 가능하다
-D) Private CA를 쓰면 가능하다
+D) 이 인증서는 개인키를 export할 수 없어 EC2 직접 설치가 불가능하다
 
-**정답: B**
+**정답: D**
 
 해설: 내보내기를 켜지 않은 ACM 인증서는 개인키를 export할 수 없다. EC2에서 직접 TLS를 종료하려면 개인키 파일이 인스턴스에 있어야 하므로 설치할 수 없다. EC2 앞에 ALB/CloudFront를 두고 거기서 ACM으로 TLS를 종료하거나, EC2에 Let's Encrypt 등 별도 인증서를 설치한다. (2025년 6월부터는 발급 때 내보내기를 켠 유료 exportable 인증서라면 EC2에도 설치할 수 있다.)
 

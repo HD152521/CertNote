@@ -58,46 +58,46 @@
 
 **Question 1.** What matters most when comparing architecture alternatives with a trade-off matrix?
 
-A) Always give every comparison axis the same weight  
-B) Compare the alternatives side by side using the axes and weights that come from the requirements, and leave the rationale  
+A) The matrix is an official Anthropic procedure, so just follow it as is  
+B) Always give every comparison axis the same weight  
 C) Always pick the alternative with the highest quality  
-D) The matrix is an official Anthropic procedure, so just follow it as is  
+D) Compare the alternatives side by side using the axes and weights that come from the requirements, and leave the rationale  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The core of the matrix is to compare alternatives on the same criteria, using axes and weights that come from the requirements, and to leave the rationale. If you set all axes equal it becomes a simple average rather than a weighing, and looking only at quality can conflict with other non-functional requirements. The method itself is a general analysis technique, not an official procedure.
 
 ---
 
 **Question 2.** What must be written alongside model performance and price figures when you put them in the matrix?
 
-A) The author's name  
-B) The date checked  
-C) Competitor prices  
-D) Nothing needs to be written  
+A) Competitor prices  
+B) Nothing needs to be written  
+C) The author's name  
+D) The date checked  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Model performance and price figures change often, so writing the date checked lets you know later as of when the value holds.
 
 ---
 
 **Question 3.** Why should you not automatically select the alternative that scored highest on the quality axis?
 
-A) Because quality is a value that cannot be measured  
-B) Because if the requirements placed more importance on another non-functional requirement (for example, latency), it can conflict with the weights  
-C) Because a high-quality alternative always has the lowest cost as well  
+A) Because if the requirements placed more importance on another non-functional requirement (for example, latency), it can conflict with the weights  
+B) Because a high-quality alternative always has the lowest cost as well  
+C) Because quality is a value that cannot be measured  
 D) Because the quality axis should not be included in the matrix  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The comparison axes have weights, and if the requirements placed more importance on latency or cost, the top-quality alternative may not fit the overall requirements. The overall judgment must reflect the weights.
 
 ---
 
 **Question 4.** What is the better way to design a "re-review signal"?
 
-A) Set only a fixed schedule such as "re-review every six months"  
-B) Set it as a concrete condition such as "if request volume exceeds 10,000 a day"  
-C) Re-review signals aren't needed  
-D) Leave it to people to remember all the conditions  
+A) Set it as a concrete condition such as "if request volume exceeds 10,000 a day"  
+B) Leave it to people to remember all the conditions  
+C) Set only a fixed schedule such as "re-review every six months"  
+D) Re-review signals aren't needed  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Schedule-based re-reviews often aren't actually followed. Setting the signal as a concrete condition such as "re-review when this condition occurs" works better in practice.

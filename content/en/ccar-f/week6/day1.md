@@ -69,21 +69,21 @@ Explanation: Prompt caching stores the fixed part (prefix) that repeats at the f
 
 **Question 2.** Which prompt arrangement gets the most cache benefit?
 
-A) Put this turn's new input first and the system prompt last  
-B) Put a value that changes every time, such as the current time, at the very front of the prefix  
-C) Put the unchanging system prompt and tool definitions first and the input that changes every time last  
-D) Randomly change the order of tool definitions on each request  
+A) Put the unchanging system prompt and tool definitions first and the input that changes every time last  
+B) Randomly change the order of tool definitions on each request  
+C) Put a value that changes every time, such as the current time, at the very front of the prefix  
+D) Put this turn's new input first and the system prompt last  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Caching pays off when the front prefix is identical. Only if unchanging content goes first and changing content goes last is the prefix preserved and the cache reused.
 
 ---
 
 **Question 3.** Which of the following is NOT something that breaks the cache?
 
-A) Editing the system prompt wording  
+A) The gap between requests grows long enough for the cache to expire  
 B) Changing the order of tool definitions  
-C) The gap between requests grows long enough for the cache to expire  
+C) Editing the system prompt wording  
 D) Sending the next request immediately with the same prefix as before  
 
 **Answer: D**  
@@ -93,10 +93,10 @@ Explanation: If the next request arrives right away with the prefix unchanged, t
 
 **Question 4.** Which statement most accurately describes the cost relationship between cache "writes" and "reads"?
 
-A) The cost of writes and reads is always the same  
-B) Writes cost more than reads — if you change the prefix often, you may not see any benefit  
+A) Writes cost more than reads — if you change the prefix often, you may not see any benefit  
+B) There is no cost difference in the cache  
 C) Reads cost more than writes  
-D) There is no cost difference in the cache  
+D) The cost of writes and reads is always the same  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Writing a new cache costs more than reading an already-stored cache. If you change the prefix often, you keep repeating new writes every time and get almost none of the benefit of caching.

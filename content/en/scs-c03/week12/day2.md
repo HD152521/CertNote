@@ -322,36 +322,36 @@ Finally, the most expensive mistake in these two domains is not a lack of knowle
 
 **Question 1.** An EC2 instance in a private subnet must access only a specific S3 bucket without going through the internet, and hardcoding credentials is prohibited. What is the most appropriate design?
 
-A) Go through the internet via a NAT Gateway and store an access key on the EC2 instance  
-B) S3 Gateway VPC Endpoint (limited to that bucket only by the endpoint policy) + bucket policy `aws:SourceVpce` condition + least privilege on the EC2 instance profile (role)  
-C) Move it to a public subnet and only lock down the security group  
-D) Inject an IAM user access key as an environment variable  
+A) Move it to a public subnet and only lock down the security group  
+B) Go through the internet via a NAT Gateway and store an access key on the EC2 instance  
+C) Inject an IAM user access key as an environment variable  
+D) S3 Gateway VPC Endpoint (limited to that bucket only by the endpoint policy) + bucket policy `aws:SourceVpce` condition + least privilege on the EC2 instance profile (role)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Private access that does not traverse the internet is handled with an S3 gateway endpoint (route-based and free). The endpoint policy limits it to the target bucket, and the `aws:SourceVpce` condition in the bucket policy locks the bucket so it is reachable only through that endpoint. The instance profile (role) supplies temporary credentials, which removes hardcoding. Going through NAT or moving to a public subnet uses the internet, and storing or injecting access keys violates the no-hardcoding requirement.
 
 ---
 
 **Question 2.** In Organizations, an SCP denies all services outside a specific Region, yet even when an administrator of one account attaches an IAM full-admin policy to themselves, they cannot operate in that Region. Why?
 
-A) The IAM policy is corrupted  
-B) An SCP is a permissions guardrail (upper limit), so if the SCP does not allow it, it is denied even if there is an IAM Allow  
-C) A Permission Boundary was applied automatically  
-D) The STS token expired  
+A) The STS token expired  
+B) A Permission Boundary was applied automatically  
+C) An SCP is a permissions guardrail (upper limit), so if the SCP does not allow it, it is denied even if there is an IAM Allow  
+D) The IAM policy is corrupted  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: In IAM policy evaluation, an SCP is a guardrail that sets the maximum permissions for principals in a member account. If the SCP denies the Region, the effective permissions are limited by it even when the identity policy grants full admin. Nothing is corrupted or expired, and a permissions boundary is never applied automatically. This is a direct example of the principle that SCPs grant nothing and only restrict.
 
 ---
 
 **Question 3.** When granting cross-account access so that a third-party SaaS can read resources in a customer account, what is the recommended mechanism to prevent a confused deputy attack?
 
-A) Issue an IAM user access key to the SaaS  
-B) Add an External ID condition together with the SaaS account Principal in the cross-account role's trust policy  
-C) Make the bucket public  
-D) Allow the SaaS IP with a Security Group  
+A) Make the bucket public  
+B) Issue an IAM user access key to the SaaS  
+C) Allow the SaaS IP with a Security Group  
+D) Add an External ID condition together with the SaaS account Principal in the cross-account role's trust policy  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Adding an External ID condition to the trust policy of the cross-account role prevents the confused deputy problem, where an attacker gets the SaaS provider to assume your role on their behalf. Sharing long-term access keys is an anti-pattern, making the bucket public destroys security, and a security group is a network control, not a mechanism for delegating cross-account permissions.
 
 ---
@@ -370,12 +370,12 @@ Explanation: Security groups have only allow rules, so they cannot deny a specif
 
 **Question 5.** Which of the following pairings of a workload type and its recommended credential mechanism is incorrect?
 
-A) EC2 application -> instance profile (IAM role)  
+A) Mobile app end user -> embed an IAM user access key in the app  
 B) EKS pod -> IRSA / Pod Identity (service account <-> IAM role)  
-C) Mobile app end user -> embed an IAM user access key in the app  
+C) EC2 application -> instance profile (IAM role)  
 D) On-premises server -> IAM Roles Anywhere (X.509 certificate)  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Embedding an IAM user access key in a mobile app for end users is a serious anti-pattern. Use an Amazon Cognito identity pool to give them temporary, scoped AWS credentials. Instance profiles for EC2, IRSA/Pod Identity for EKS, and IAM Roles Anywhere for on-premises servers are all correct mappings that avoid long-term keys.
 
 ---

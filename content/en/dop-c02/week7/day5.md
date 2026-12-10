@@ -180,11 +180,11 @@ Explanation: The Stage Variable pattern (the most commonly tested) is the exact 
 **Question 5.** A team passed all integration tests with sam local invoke and then deployed to production. Lambda was throttled immediately and API Gateway returned 5xx after a 30-second timeout. What is the most likely cause?
 
 A) A logic bug in the Lambda handler code - if all integration tests passed locally, the same code being throttled immediately only in production cannot be explained by a code bug
-B) Creating the ENI when connecting to RDS Proxy inside a VPC takes 8-10 seconds. Locally it runs on the host network, so this latency is not emulated
+B) API Gateway integration misconfiguration - if the mapping were wrong, it would most likely have surfaced first at the local sam local invoke stage
 C) Missing execution IAM Role - without permissions it would fail immediately with AccessDenied, not lead to throttling and then a 30-second timeout
-D) API Gateway integration misconfiguration - if the mapping were wrong, it would most likely have surfaced first at the local sam local invoke stage
+D) Creating the ENI when connecting to RDS Proxy inside a VPC takes 8-10 seconds. Locally it runs on the host network, so this latency is not emulated
 
-**Answer: B**
+**Answer: D**
 Explanation: Exactly a 2020 fintech case. sam local reproduces the Lambda Runtime API accurately with an RIE-based Docker container, but (1) cold start time, (2) VPC ENI creation, (3) IAM Role deny policies, and (4) the Lambda CPU ratio are not emulated. Lesson: local is for logic verification; integration tests must run in a dev/staging cloud environment. The fix is RDS Proxy + Provisioned Concurrency + VPC endpoint optimization. A/C/D are unrelated to the scenario.
 
 ---
@@ -235,12 +235,12 @@ Explanation: Only Standard supports TaskToken; Express does not (C is wrong). A 
 
 **Question 9.** A team is using `sam sync --watch` in the production environment. A few days later the next regular `sam deploy` overwrote all the hotswap changes. What is the most accurate explanation of the cause?
 
-A) sam sync patches code directly with the `update-function-code` API → the CFN stack state and reality diverge (drift) → the next sam deploy overwrites the changes based on the CFN state, so the hotswap disappears
-B) A runtime bug in the Lambda function code itself invalidated the hotswap changes - a code bug has no causal relationship with a regular deployment overwriting changes
-C) A Region mismatch between the sync target and the deploy target applied it to a different function - in a workflow using the same profile and stack there is no structural reason for the Regions to diverge
-D) Conflicts between multiple Lambda Layer versions rolled the code back - Layer version conflicts only cause deployment failures; they do not silently revert hotswap changes
+A) A Region mismatch between the sync target and the deploy target applied it to a different function - in a workflow using the same profile and stack there is no structural reason for the Regions to diverge
+B) Conflicts between multiple Lambda Layer versions rolled the code back - Layer version conflicts only cause deployment failures; they do not silently revert hotswap changes
+C) A runtime bug in the Lambda function code itself invalidated the hotswap changes - a code bug has no causal relationship with a regular deployment overwriting changes
+D) sam sync patches code directly with the `update-function-code` API → the CFN stack state and reality diverge (drift) → the next sam deploy overwrites the changes based on the CFN state, so the hotswap disappears
 
-**Answer: A**
+**Answer: D**
 Explanation: This is an intended limitation of sam sync (2021). It is explicitly for development speed-up and prohibited in production. The same pattern applies to `cdk deploy --hotswap`. It bypasses CloudFormation's ChangeSet/Rollback tracking, which neutralizes change history and approval workflows. Remedies are (1) use sam deploy + CodeDeploy Canary for production, (2) explicit protection such as `sam deploy --no-disable-rollback`, (3) remove sam sync permission from production IAM. B/C/D are not facts.
 
 ---

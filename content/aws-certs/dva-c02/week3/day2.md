@@ -337,12 +337,12 @@ D) SQS FIFO 큐는 Lambda와 통합할 수 없다
 
 **문제 2.** Kinesis Data Streams ESM에서 하나의 레코드가 계속 처리에 실패할 때 발생하는 현상과 해결책은?
 
-A) 해당 레코드만 자동으로 DLQ로 이동한다  
-B) Lambda가 해당 레코드를 자동 건너뛰고 다음 레코드를 처리한다  
-C) 샤드 전체가 블록되어 새 레코드 처리가 중단된다 — MaximumRetryAttempts와 BisectBatchOnFunctionError로 해결한다  
+A) 샤드 전체가 블록되어 새 레코드 처리가 중단된다 — MaximumRetryAttempts와 BisectBatchOnFunctionError로 해결한다  
+B) 해당 레코드만 자동으로 DLQ로 이동한다  
+C) Lambda가 해당 레코드를 자동 건너뛰고 다음 레코드를 처리한다  
 D) Kinesis가 해당 샤드를 자동으로 분할한다  
 
-**정답: C**  
+**정답: A**  
 해설: Kinesis ESM은 기본적으로 순서를 보장하기 위해 실패한 레코드를 계속 재시도하며, 이로 인해 샤드 전체가 막힐 수 있다. 해결책은 `MaximumRetryAttempts`로 재시도 횟수를 제한하고, `MaximumRecordAgeInSeconds`로 오래된 레코드를 폐기하며, `BisectBatchOnFunctionError`로 문제 레코드를 이진 탐색으로 격리하는 것이다. CloudWatch의 `IteratorAge` 메트릭이 계속 증가하면 이 상황을 감지할 수 있다.
 
 ---
@@ -385,11 +385,11 @@ D) DLQ를 설정하면 자동으로 처리된다
 
 **문제 6.** DynamoDB Streams에서 변경 전후 데이터를 모두 Lambda로 받으려면 어떤 StreamViewType을 사용해야 하는가?
 
-A) KEYS_ONLY  
+A) NEW_AND_OLD_IMAGES  
 B) NEW_IMAGE  
-C) OLD_IMAGE  
-D) NEW_AND_OLD_IMAGES  
+C) KEYS_ONLY  
+D) OLD_IMAGE  
 
-**정답: D**  
+**정답: A**  
 해설: `NEW_AND_OLD_IMAGES`는 변경된 항목의 이전 상태(OldImage)와 이후 상태(NewImage)를 모두 포함한다. 이는 감사 로그, 변경 감지, 데이터 동기화 시나리오에서 가장 많이 쓰인다. `KEYS_ONLY`는 기본 키만, `NEW_IMAGE`는 변경 후만, `OLD_IMAGE`는 변경 전만 전달한다. 비용은 뷰 타입에 따라 스트림 데이터 크기가 달라진다.
 

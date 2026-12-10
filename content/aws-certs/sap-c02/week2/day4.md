@@ -408,12 +408,12 @@ D) Direct Connect + AD
 
 **문제 2.** Permission Set를 계정·그룹에 할당하면?
 
-A) IAM User가 생성됨
-B) 해당 계정에 `AWSReservedSSO_*` IAM Role 자동 생성
+A) SCP 생성
+B) IAM User가 생성됨
 C) Resource Policy 갱신
-D) SCP 생성
+D) 해당 계정에 `AWSReservedSSO_*` IAM Role 자동 생성
 
-**정답: B**
+**정답: D**
 해설: IDC가 백엔드에서 IAM Role을 자동 만든다. 사용자가 SSO 포털에서 계정을 선택하면 그 Role의 임시 자격증명을 받는다. Role 이름은 `AWSReservedSSO_<PermissionSet>_<random>` 형식.
 
 ---
@@ -421,47 +421,47 @@ D) SCP 생성
 **문제 3.** B2C 앱의 고객 회원가입·로그인. 어떤 서비스?
 
 A) IAM Identity Center
-B) Cognito User Pool
-C) IAM User
-D) Directory Service
+B) IAM User
+C) Directory Service
+D) Cognito User Pool
 
-**정답: B**
+**정답: D**
 해설: 고객용 인증은 Cognito. 직원=IDC, 고객=Cognito. 이 한 줄을 절대 헷갈리지 말 것.
 
 ---
 
 **문제 4.** Consolidated Billing의 이점이 아닌 것은?
 
-A) RI/SP 공유
-B) 볼륨 할인 합산
-C) 보안 강화
-D) 단일 청구서
+A) 보안 강화
+B) 단일 청구서
+C) 볼륨 할인 합산
+D) RI/SP 공유
 
-**정답: C**
+**정답: A**
 해설: 결제 통합 효과지 보안 자체가 강화되지 않음 (그러나 Org 차원 SCP/CT로는 별도 강화 가능). RI/SP 공유는 기본 ON.
 
 ---
 
 **문제 5.** Okta 직원이 퇴사해 권한을 모든 AWS 계정에서 회수해야 한다. 가장 빠른 방법은?
 
-A) 각 계정 IAM User 삭제
-B) Okta에서 비활성화 → IDC SCIM 동기화로 자동 회수 (5분 이내)
+A) Okta에서 비활성화 → IDC SCIM 동기화로 자동 회수 (5분 이내)
+B) 각 계정 IAM User 삭제
 C) SCP로 차단
 D) CloudTrail로 모니터링
 
-**정답: B**
+**정답: A**
 해설: Okta deactivate → SCIM이 IDC에 반영 → Role 액세스 차단. 5분 이내. JIT provisioning이라면 다음 로그인 시도 시점에 동기화되므로 SCIM이 압도적으로 빠름. 2020년 Twilio 사고 같은 phishing 위협에 대응하는 표준 패턴.
 
 ---
 
 **문제 6.** IDC 세션 길이를 짧게 (1시간) 두는 이유는?
 
-A) 비용 절감
-B) 보안 강화 — 노출 토큰 영향 최소화 (특히 관리자 권한)
-C) 성능 향상
-D) IAM 정책 단순화
+A) 성능 향상
+B) IAM 정책 단순화
+C) 비용 절감
+D) 보안 강화 — 노출 토큰 영향 최소화 (특히 관리자 권한)
 
-**정답: B**
+**정답: D**
 해설: 짧은 세션 = 토큰 탈취 시 영향 최소화. 관리자 세션은 짧게(1h), 개발자 세션은 보통(4h), ReadOnly는 길게(8h)가 표준. break-glass 패턴과 결합해 평시 PowerUser, 관리 작업 시 일시 Admin.
 
 ---
@@ -469,21 +469,21 @@ D) IAM 정책 단순화
 **문제 7.** 한 회사가 100개 프로젝트, 각 프로젝트마다 분리된 S3·EC2. 사용자는 자기 프로젝트 리소스에만 접근. RBAC은 100 Role 폭발. 어떻게?
 
 A) 100개 Permission Set 생성
-B) ABAC + IDC (사용자 속성 → 세션 태그 → 리소스 태그 매칭)
-C) 100개 OU
-D) 100개 계정
+B) 100개 OU
+C) 100개 계정
+D) ABAC + IDC (사용자 속성 → 세션 태그 → 리소스 태그 매칭)
 
-**정답: B**
+**정답: D**
 해설: ABAC 표준 패턴. NIST SP 800-162. IdP의 사용자 속성을 IAM Role 세션 태그로 전파. 하나의 정책으로 100개 프로젝트 모두 처리. 신규 프로젝트 추가 시 정책 수정 불필요.
 
 ---
 
 **문제 8.** 한 회사가 80개 계정 운영, 야간에 사용 안 하는 부서가 있다. RI 비용 최소화하려면?
 
-A) RI Sharing OFF
-B) Consolidated Billing + RI Sharing ON (기본) + Compute Savings Plans
+A) Consolidated Billing + RI Sharing ON (기본) + Compute Savings Plans
+B) Spot만
 C) On-Demand만
-D) Spot만
+D) RI Sharing OFF
 
-**정답: B**
+**정답: A**
 해설: RI Sharing ON으로 야간 미사용 RI를 다른 부서가 자동 활용. Compute SP는 EC2·Fargate·Lambda 모두 적용되어 가장 유연. 부서별 비용 정확히 분리하고 싶을 때만 Sharing OFF.

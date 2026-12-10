@@ -48,24 +48,24 @@
 
 **Question 1.** What is the most important criterion for choosing a pattern when integrating an LLM call into an existing system?
 
-A) Synchronous calls are always the safest  
-B) Decide based on whether the user must wait for the result right away and whether failures must be known immediately  
+A) Decide based on whether the user must wait for the result right away and whether failures must be known immediately  
+B) Synchronous calls are always the safest  
 C) Always pick the cheapest pattern  
 D) Event-driven cannot be used for LLM calls  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Choosing an integration pattern narrows down to two questions: whether the user is waiting, and how immediately failures must be detected. Synchronous calls are not always safe, and event-driven can also be used for LLM calls.
 
 ---
 
 **Question 2.** Which three things must be included at the boundary where a probabilistic model call meets a deterministic system?
 
-A) Logging, advertising, caching  
-B) Timeouts, retries, idempotency  
-C) Encryption, compression, translation  
-D) Discounts, billing, notifications  
+A) Encryption, compression, translation  
+B) Logging, advertising, caching  
+C) Discounts, billing, notifications  
+D) Timeouts, retries, idempotency  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The boundary needs a timeout to limit response delay, retries to recover from transient errors, and idempotency to keep retries from repeating side effects.
 
 ---
@@ -84,10 +84,10 @@ Explanation: A deterministic wrapper gathers handling such as timeouts, retries,
 
 **Question 4.** What is the most common problem when a long LLM task with erratic response times is handled by a synchronous call?
 
-A) Cost always goes down  
-B) The entire upstream system absorbs that delay as is  
-C) Idempotency is guaranteed automatically  
+A) Idempotency is guaranteed automatically  
+B) Cost always goes down  
+C) The entire upstream system absorbs that delay as is  
 D) Timeouts are no longer needed  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: In a synchronous call, LLM response latency becomes the wait time of the user (or calling system) directly. Highly variable tasks are better moved to async or batch patterns.

@@ -228,24 +228,24 @@ D) Dedicated Host EC2 + ALB(WAF) + RDS Multi-AZ + Manual Scaling
 
 **문제 2.** 한 회사가 온프레미스 NetApp ONTAP 스토리지에서 AWS로 마이그레이션한다. Linux 서버와 Windows 서버가 모두 같은 파일 시스템에 접근해야 하고, 온프레미스에서 SnapMirror로 동기화하면서 점진적으로 이전할 계획이다. 또한 이전 완료 후에는 NFS와 SMB 모두 지원해야 한다. 어떤 서비스가 적합한가?
 
-A) EFS (NFSv4.1 기반)
+A) FSx for NetApp ONTAP
 B) FSx for Windows File Server (SMB 기반)
-C) FSx for NetApp ONTAP
+C) EFS (NFSv4.1 기반)
 D) FSx for OpenZFS
 
-**정답: C**
+**정답: A**
 해설: FSx for NetApp ONTAP은 NFS, SMB, iSCSI 멀티 프로토콜을 동시 지원한다. 온프레미스 NetApp과 SnapMirror 복제가 가능해 점진적 마이그레이션이 자연스럽다. WAFL 파일 시스템 기반 스냅샷, 씬 프로비저닝, 중복 제거 등 NetApp 고유 기능도 그대로 사용 가능하다. EFS는 NFS만, FSx Windows는 SMB만, OpenZFS는 NFS만 지원한다.
 
 ---
 
 **문제 3.** 금융 트레이딩 회사가 새 주문 시스템을 AWS로 이전한다. 요구사항: (1) 네트워크 레이턴시 최소화 (μs 단위), (2) 파트너 시스템의 방화벽에서 고정 IP를 화이트리스트에 등록해야 함, (3) FIX 프로토콜(TCP 기반 커스텀 프로토콜) 사용, (4) 각 주문 처리 서버 간 MPI 통신. 가장 적합한 아키텍처는?
 
-A) ALB(Multi-AZ) + EC2 ASG(Spread Placement Group)
-B) NLB(EIP) + EC2 Cluster Placement Group(EFA) + Nitro 인스턴스
-C) Global Accelerator + ALB + EC2 ASG
-D) GLB + NLB + EC2 ASG
+A) GLB + NLB + EC2 ASG
+B) Global Accelerator + ALB + EC2 ASG
+C) ALB(Multi-AZ) + EC2 ASG(Spread Placement Group)
+D) NLB(EIP) + EC2 Cluster Placement Group(EFA) + Nitro 인스턴스
 
-**정답: B**
+**정답: D**
 해설: FIX 프로토콜(TCP 커스텀) + 파트너 고정 IP → NLB + EIP. 서버 간 MPI 저지연 통신 → Cluster Placement Group + EFA(OS-bypass 네트워킹). Nitro 인스턴스는 I/O 오버헤드를 하드웨어로 오프로드해 레이턴시를 최소화한다. ALB는 HTTP/HTTPS만 라우팅하며 FIX 프로토콜과 호환되지 않는다. Spread는 격리 목적이라 MPI 저지연과 반대다.
 
 ---

@@ -351,12 +351,12 @@ D) 비용이 중요하면 LSI, 성능이 중요하면 GSI
 
 **문제 2.** 다음 중 GSI Projection ALL 대신 KEYS_ONLY를 선택해야 하는 상황은?
 
-A) 항상 GSI 쿼리 결과만으로 모든 정보를 표시해야 할 때
-B) GSI 스토리지 비용을 최소화하고, 추가 속성은 BatchGetItem으로 조회할 수 있는 경우
+A) GSI에 대한 쓰기 처리량이 높아야 하는 경우
+B) 항상 GSI 쿼리 결과만으로 모든 정보를 표시해야 할 때
 C) 강력한 일관성이 필요한 경우
-D) GSI에 대한 쓰기 처리량이 높아야 하는 경우
+D) GSI 스토리지 비용을 최소화하고, 추가 속성은 BatchGetItem으로 조회할 수 있는 경우
 
-**정답: B**
+**정답: D**
 해설: KEYS_ONLY 프로젝션은 GSI에 기본 키와 인덱스 키만 저장해 스토리지 비용을 최소화한다. 단, GSI 쿼리로 키 목록을 얻은 후 전체 속성이 필요하면 BatchGetItem으로 추가 조회가 필요하다. 이 패턴은 GSI 스토리지 비용은 줄이지만 RCU는 두 번 소비하는 트레이드오프가 있다. 항상 전체 속성이 필요하고 추가 조회 비용을 피하고 싶다면 ALL을 사용한다.
 
 ---
@@ -364,11 +364,11 @@ D) GSI에 대한 쓰기 처리량이 높아야 하는 경우
 **문제 3.** Single-Table Design을 사용하는 주된 이유는?
 
 A) DynamoDB 테이블 수 제한(256개)을 피하기 위해
-B) 한 번의 쿼리로 여러 엔티티 유형을 가져와 네트워크 왕복을 줄이기 위해
+B) 자동 백업이 테이블당 한 개만 가능하기 때문
 C) IAM 정책 관리를 단순화하기 위해
-D) 자동 백업이 테이블당 한 개만 가능하기 때문
+D) 한 번의 쿼리로 여러 엔티티 유형을 가져와 네트워크 왕복을 줄이기 위해
 
-**정답: B**
+**정답: D**
 해설: Single-Table Design의 핵심 이점은 한 번의 Query로 여러 관련 엔티티를 가져올 수 있다는 것이다. 예를 들어 사용자 프로필 + 최근 주문을 한 Query로 가져오면 1번의 네트워크 왕복이 필요하지만, 별도 테이블 방식이면 2번이 필요하다. 낮은 지연이 중요한 서버리스 아키텍처에서 네트워크 왕복 최소화가 성능에 큰 영향을 준다. DynamoDB 테이블 수 제한은 별도의 현실적 제약이지만 Single-Table Design의 주 목적은 아니다.
 
 ---
@@ -387,12 +387,12 @@ D) 인터넷 연결 문제
 
 **문제 5.** DynamoDB 테이블에서 Query + FilterExpression을 사용해 100개의 항목만 반환받았는데 RCU 소비가 예상보다 훨씬 높다. 가장 가능성 높은 원인은?
 
-A) FilterExpression이 비싼 연산이라서
-B) 반환된 100개 이전에 FilterExpression으로 걸러진 항목들도 모두 RCU를 소비했기 때문
-C) Query 자체에 기본 RCU 오버헤드가 있어서
-D) Strongly Consistent Read 모드가 자동으로 활성화되어서
+A) 반환된 100개 이전에 FilterExpression으로 걸러진 항목들도 모두 RCU를 소비했기 때문
+B) FilterExpression이 비싼 연산이라서
+C) Strongly Consistent Read 모드가 자동으로 활성화되어서
+D) Query 자체에 기본 RCU 오버헤드가 있어서
 
-**정답: B**
+**정답: A**
 해설: FilterExpression은 DynamoDB가 키 조건으로 데이터를 읽은 후 클라이언트 측에서 필터링하는 것이다. DynamoDB는 KeyConditionExpression에 맞는 모든 항목을 읽은 후 FilterExpression을 적용한다. 읽은 항목이 10,000개이고 그 중 100개가 필터를 통과했다면, RCU는 100개가 아닌 10,000개 기준으로 소비된다. FilterExpression은 반환 데이터를 줄여 네트워크 비용을 절감하지만 RCU는 절감하지 못한다. RCU 절감을 원한다면 GSI를 설계해 KeyConditionExpression으로 필요한 항목만 읽어야 한다.
 
 ---

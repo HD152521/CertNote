@@ -156,12 +156,12 @@ Next, Day 4 covers parity by RAID level and mdadm, disk quotas, and the inspecti
 
 **Question 1.** Which lists the LVM layers in the correct order from bottom to top (physical → logical)?
 
-A) LV → VG → PV
+A) PV → VG → LV
 B) PV → LV → VG
-C) PV → VG → LV
-D) VG → PV → LV
+C) VG → PV → LV
+D) LV → VG → PV
 
-**Answer: C**
+**Answer: A**
 
 Explanation: Disks/partitions are made into PVs (Physical Volumes), several PVs are bundled into a VG (Volume Group) pool, and LVs (Logical Volumes) are cut from the VG. The creation commands also go in the order pvcreate→vgcreate→lvcreate.
 
@@ -169,12 +169,12 @@ Explanation: Disks/partitions are made into PVs (Physical Volumes), several PVs 
 
 **Question 2.** After extending an LV with `lvextend -L +5G /dev/myvg/mylv`, which additional command must you run to actually reflect the capacity in the ext4 filesystem on top of it?
 
-A) `mkfs.ext4 /dev/myvg/mylv`
-B) `resize2fs /dev/myvg/mylv`
-C) `xfs_growfs /dev/myvg/mylv`
-D) `mount -a`
+A) `xfs_growfs /dev/myvg/mylv`
+B) `mount -a`
+C) `mkfs.ext4 /dev/myvg/mylv`
+D) `resize2fs /dev/myvg/mylv`
 
-**Answer: B**
+**Answer: D**
 
 Explanation: lvextend grows only the LV (the container). To fit the ext-family filesystem capacity to the LV size, you must run `resize2fs` separately. For xfs, use `xfs_growfs` (mount point argument).
 
@@ -182,10 +182,10 @@ Explanation: lvextend grows only the LV (the container). To fit the ext-family f
 
 **Question 3.** Which statement about the swap area is NOT correct?
 
-A) It is initialized by writing a swap signature with `mkswap`
-B) It is activated with `swapon` and deactivated with `swapoff`
+A) It is activated with `swapon` and deactivated with `swapoff`
+B) Not only a swap partition but also a regular file (swap file) can be used as swap
 C) It is mounted on a directory with the `mount` command like a regular filesystem
-D) Not only a swap partition but also a regular file (swap file) can be used as swap
+D) It is initialized by writing a swap signature with `mkswap`
 
 **Answer: C**
 
@@ -196,11 +196,11 @@ Explanation: Swap is not a filesystem, so it is not mounted. Initialize it with 
 **Question 4.** When the existing VG has no free space, you want to add a new disk `/dev/sdd1` and extend an LV. What is the correct command order?
 
 A) lvextend → pvcreate → vgextend → resize2fs
-B) pvcreate → vgextend → lvextend → resize2fs
-C) vgextend → pvcreate → lvextend → resize2fs
-D) pvcreate → lvextend → vgextend → resize2fs
+B) pvcreate → lvextend → vgextend → resize2fs
+C) pvcreate → vgextend → lvextend → resize2fs
+D) vgextend → pvcreate → lvextend → resize2fs
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Make the new disk a PV (`pvcreate`), incorporate it into the VG to grow the pool (`vgextend`), extend the LV (`lvextend`), then grow the filesystem (`resize2fs`).
 
@@ -208,12 +208,12 @@ Explanation: Make the new disk a PV (`pvcreate`), incorporate it into the VG to 
 
 **Question 5.** What is the correct format for registering the swap partition `/dev/sdb2` in `/etc/fstab` so it activates automatically at boot?
 
-A) `/dev/sdb2  /swap  swap  defaults  0  2`
-B) `/dev/sdb2  none   swap  sw        0  0`
-C) `/dev/sdb2  swap   ext4  sw        1  1`
+A) `/dev/sdb2  swap   ext4  sw        1  1`
+B) `/dev/sdb2  /swap  swap  defaults  0  2`
+C) `/dev/sdb2  none   swap  sw        0  0`
 D) `/dev/sdb2  /mnt   swap  auto      0  1`
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Swap has no mount point, so use `none` (or swap), the type is `swap`, the option is `sw`, and dump and pass are both 0. Activate in bulk with `swapon -a`.
 
@@ -221,12 +221,12 @@ Explanation: Swap has no mount point, so use `none` (or swap), the type is `swap
 
 **Question 6.** Which command correctly creates an LV using all of the VG's remaining space?
 
-A) `lvcreate -L 100% -n mylv myvg`
-B) `lvcreate -l 100%FREE -n mylv myvg`
-C) `lvextend -L 100% myvg`
-D) `vgcreate -l 100%FREE mylv myvg`
+A) `lvextend -L 100% myvg`
+B) `vgcreate -l 100%FREE mylv myvg`
+C) `lvcreate -l 100%FREE -n mylv myvg`
+D) `lvcreate -L 100% -n mylv myvg`
 
-**Answer: B**
+**Answer: C**
 
 Explanation: `-l` (lowercase) specifies a PE count/percentage, and `100%FREE` means all of the VG's remaining space. `-n` is the LV name, and `-L` (uppercase) specifies an absolute capacity.
 

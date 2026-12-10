@@ -365,12 +365,12 @@ Storage Gateway is a hybrid structure where an on-premises app uses AWS storage 
 
 **Question 1.** A media company streams 4K video to users worldwide. The origin server is overloaded, and the same video is requested repeatedly from various edges around the world. Which setting minimizes origin load and raises the cache hit ratio?
 
-A) Set the CloudFront Distribution TTL to 0
-B) Enable CloudFront Origin Shield in a region close to the origin
-C) Block some countries with CloudFront Geo Restriction
-D) Forward all requests to the origin with Lambda@Edge
+A) Enable CloudFront Origin Shield in a region close to the origin
+B) Forward all requests to the origin with Lambda@Edge
+C) Set the CloudFront Distribution TTL to 0
+D) Block some countries with CloudFront Geo Restriction
 
-**Answer: B**
+**Answer: A**
 Explanation: Origin Shield consolidates the cache-miss requests of all the world's Regional Edge Caches into a single path to the origin. Even if a cache miss occurs among worldwide requests for the same video, Origin Shield requests the origin only once. TTL=0 disables the cache. Geo Restriction blocks access. Forwarding to the origin with Lambda@Edge actually raises the load.
 
 ---
@@ -389,12 +389,12 @@ Explanation: A Signed Cookie grants access with a single cookie to all files mat
 
 **Question 3.** A company wants to send 10% of requests to a new-version origin at CloudFront for A/B testing. At the same time, it must pass the user's location info to the origin. What is the suitable solution?
 
-A) CloudFront Functions (Viewer Request event)
-B) Lambda@Edge (Origin Request event) + forward the `CloudFront-Viewer-Country` header from CloudFront
-C) ALB Weighted Target Group
-D) Route 53 Weighted policy
+A) ALB Weighted Target Group
+B) CloudFront Functions (Viewer Request event)
+C) Route 53 Weighted policy
+D) Lambda@Edge (Origin Request event) + forward the `CloudFront-Viewer-Country` header from CloudFront
 
-**Answer: B**
+**Answer: D**
 Explanation: A/B-test logic (reading experiment settings from a DB/ElastiCache, splitting off 10%) needs Lambda@Edge's ability to run complex business logic. CloudFront automatically adds the `CloudFront-Viewer-Country` header, and you configure the Origin Request Policy to forward this header to the origin. Lambda@Edge can read this header to select the origin or pass it to the origin. CloudFront Functions can't call external systems, so its ability to implement A/B-test logic is limited.
 
 ---
@@ -413,12 +413,12 @@ Explanation: FSx File Gateway provides an SMB interface to on-premises Windows c
 
 **Question 5.** A company wants to keep using its on-premises Veeam backup software while moving backup data to AWS. It wants to remove the physical tape infrastructure but can't easily replace the backup software. What is the most suitable solution?
 
-A) Sync backup files to S3 with AWS DataSync
-B) AWS Storage Gateway Tape Gateway (iSCSI VTL → S3/Glacier)
-C) Replace Veeam with AWS Backup
-D) Set up S3 on-premises with Amazon S3 on Outposts
+A) Replace Veeam with AWS Backup
+B) Sync backup files to S3 with AWS DataSync
+C) Set up S3 on-premises with Amazon S3 on Outposts
+D) AWS Storage Gateway Tape Gateway (iSCSI VTL → S3/Glacier)
 
-**Answer: B**
+**Answer: D**
 Explanation: Tape Gateway appears as a tape library to on-premises backup software (Veeam, Veritas, etc.) via an iSCSI virtual tape library (VTL). Without replacing the backup software, backups are stored in AWS S3/Glacier instead of on physical tape. DataSync is a file-migration tool and doesn't integrate directly with Veeam. AWS Backup is a separate tool, which would mean replacing Veeam. Outposts places AWS infrastructure on-premises and is unrelated to backup-software integration.
 
 ---

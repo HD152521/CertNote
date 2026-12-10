@@ -64,12 +64,12 @@
 
 **문제 1.** IAM 사용자에게 `kms:*` 권한이 있는데도 특정 KMS 키 사용이 `AccessDenied`로 거부된다. 가장 가능성 높은 원인은?
 
-A) IAM 정책에 MFA 조건(`aws:MultiFactorAuthPresent`)이 걸려 있는데 세션에 MFA가 없어서 거부됨
-B) Key Policy가 해당 계정/주체에게 사용을 위임하지 않음 — KMS는 Key Policy(resource-based)가 IAM보다 우선
+A) Key Policy가 해당 계정/주체에게 사용을 위임하지 않음 — KMS는 Key Policy(resource-based)가 IAM보다 우선
+B) IAM 정책에 MFA 조건(`aws:MultiFactorAuthPresent`)이 걸려 있는데 세션에 MFA가 없어서 거부됨
 C) 키가 다른 리전에 있어 엔드포인트 불일치로 키를 찾지 못함 — 리전 간 키는 호출이 자동 라우팅되지 않음
 D) `kms:RequestAlias` 한도나 초당 API 호출 한도를 초과해 ThrottlingException으로 차단됨
 
-**정답: B**
+**정답: A**
 
 해설: KMS의 가장 큰 특이점이다. 모든 키에는 Key Policy가 필수이고, Key Policy가 명시적으로 허용하거나 IAM에 위임(`Principal: arn:aws:iam::account:root`)하지 않으면 IAM 권한이 아무리 넓어도 거부된다. 이는 키 하나가 뚫려도 폭발 반경을 제한하려는 설계다. 기본 Key Policy에 있는 root 위임 줄이 빠지면 IAM은 무력해진다.
 
@@ -77,12 +77,12 @@ D) `kms:RequestAlias` 한도나 초당 API 호출 한도를 초과해 Throttling
 
 **문제 2.** 1GB 로그 파일을 KMS로 직접 암호화하려다 4KB 한도 에러가 났다. 표준 해결책은?
 
-A) 파일을 4KB 단위로 분할해 각 조각을 개별 Encrypt API로 호출하고 결과를 다시 이어붙임
-B) Envelope Encryption — GenerateDataKey로 DEK를 받아 로컬에서 파일을 암호화하고, 암호화된 DEK를 데이터와 함께 저장
-C) KMS 대신 CloudHSM 클러스터에 1GB를 직접 보내 단일 호출로 암호화하도록 위임
-D) S3 버킷 정책에 SSE 강제 규칙을 추가해 4KB 한도를 우회하도록 설정
+A) S3 버킷 정책에 SSE 강제 규칙을 추가해 4KB 한도를 우회하도록 설정
+B) KMS 대신 CloudHSM 클러스터에 1GB를 직접 보내 단일 호출로 암호화하도록 위임
+C) 파일을 4KB 단위로 분할해 각 조각을 개별 Encrypt API로 호출하고 결과를 다시 이어붙임
+D) Envelope Encryption — GenerateDataKey로 DEK를 받아 로컬에서 파일을 암호화하고, 암호화된 DEK를 데이터와 함께 저장
 
-**정답: B**
+**정답: D**
 
 해설: KMS의 4KB 제한은 의도된 설계다. 마스터 키로 대량 데이터를 직접 암호화하면 네트워크 병목, HSM 처리량 한계, 암호 분석 표면 확대가 생긴다. Envelope Encryption은 일회성 DEK로 큰 데이터를 로컬에서 빠르게 암호화하고, 짧은 DEK만 마스터 키로 봉인해 함께 저장한다. Plaintext DEK는 사용 직후 메모리에서 폐기해야 한다. S3 SSE-KMS, EBS, RDS 암호화가 모두 내부적으로 이 패턴을 쓴다.
 
@@ -103,12 +103,12 @@ D) KMS 자동 키 회전(연 1회 backing key 교체)을 켜 비밀번호가 함
 
 **문제 4.** Secrets Manager가 RDS 비밀번호를 회전하는 동안 실행 중인 애플리케이션이 인증 실패 없이 동작해야 한다. 이를 가능하게 하는 메커니즘은?
 
-A) 회전 중 DB를 잠시 읽기 전용으로 전환
-B) 4단계 회전(createSecret→setSecret→testSecret→finishSecret) 중 새 비밀번호를 먼저 만들어 DB에 설정·검증한 뒤에야 AWSCURRENT 레이블을 옮겨 무중단 전환
-C) 애플리케이션을 회전 시각에 맞춰 재시작
+A) 4단계 회전(createSecret→setSecret→testSecret→finishSecret) 중 새 비밀번호를 먼저 만들어 DB에 설정·검증한 뒤에야 AWSCURRENT 레이블을 옮겨 무중단 전환
+B) 애플리케이션을 회전 시각에 맞춰 재시작
+C) 회전 중 DB를 잠시 읽기 전용으로 전환
 D) 비밀번호를 두 개 동시에 사용
 
-**정답: B**
+**정답: A**
 
 해설: Secrets Manager의 무중단 회전은 staging label(AWSCURRENT/AWSPENDING)과 4단계 lifecycle로 구현된다. 새 비밀번호를 AWSPENDING으로 생성(createSecret)하고, DB에 실제 설정(setSecret)하고, 새 비밀번호로 연결이 되는지 검증(testSecret)한 뒤에야 AWSPENDING→AWSCURRENT로 레이블을 이동(finishSecret)한다. 검증이 끝난 다음에 현재 비밀번호가 교체되므로 애플리케이션은 항상 유효한 자격증명을 받는다. DB 정지나 앱 재시작은 불필요하다.
 
@@ -117,11 +117,11 @@ D) 비밀번호를 두 개 동시에 사용
 **문제 5.** 서울 리전에서 운영 중인 데이터를 도쿄 리전으로 S3 Cross-Region Replication하려는데, 원본 객체가 SSE-KMS로 암호화돼 있다. 도착지에서 복호화가 가능하려면?
 
 A) 서울 리전의 일반 KMS 키를 도쿄에서 그대로 사용
-B) Multi-Region Key — Primary(서울)와 replica(도쿄)가 같은 키 식별자·backing material을 공유해 양쪽에서 복호화 가능
+B) CloudHSM 단독 클러스터로 전환
 C) 도쿄에 무관한 새 KMS 키를 만들고 복제 비활성화
-D) CloudHSM 단독 클러스터로 전환
+D) Multi-Region Key — Primary(서울)와 replica(도쿄)가 같은 키 식별자·backing material을 공유해 양쪽에서 복호화 가능
 
-**정답: B**
+**정답: D**
 
 해설: 일반 KMS 키는 리전 종속이라 서울 키로 암호화한 객체를 도쿄 키로 복호화할 수 없다(키 ARN에 리전이 박혀 있고 backing material이 그 리전 HSM에만 있음). Multi-Region Key는 이 격리의 유일한 예외로, Primary와 replica가 같은 키 식별자(`mrk-`)와 backing material을 공유해 Cross-Region 복호화를 가능하게 한다. Global DynamoDB Table, S3 CRR(SSE-KMS)이 대표 사용 사례다.
 
@@ -129,12 +129,12 @@ D) CloudHSM 단독 클러스터로 전환
 
 **문제 6.** 운영자가 KMS 키를 더 이상 안 쓴다고 판단해 삭제하려 한다. 데이터 영구 손실 위험을 최소화하는 절차는?
 
-A) `schedule-key-deletion`으로 즉시 삭제 예약
-B) 먼저 키를 disable해 며칠~몇 주 운영하며 CloudWatch로 복호화 시도가 없음을 확인한 뒤 삭제 예약
-C) Key Policy에서 모든 권한 제거
-D) 연결된 alias만 삭제
+A) 연결된 alias만 삭제
+B) `schedule-key-deletion`으로 즉시 삭제 예약
+C) 먼저 키를 disable해 며칠~몇 주 운영하며 CloudWatch로 복호화 시도가 없음을 확인한 뒤 삭제 예약
+D) Key Policy에서 모든 권한 제거
 
-**정답: B**
+**정답: C**
 
 해설: 키 삭제는 비가역적이고, 그 키로 암호화된 모든 데이터(백업 포함)가 영구 복호화 불가가 된다. KMS가 7~30일 대기를 강제하는 것도 이 위험 때문이다. 안전한 절차는 먼저 키를 disable(즉시 되돌릴 수 있음)해 운영하면서 복호화 시도를 모니터링하고, 일정 기간 문제가 없으면 그때 삭제를 예약하는 것이다. disable은 무료 리허설 역할을 하며, 대기 기간 중에는 `cancel-key-deletion`으로 되돌릴 수 있다.
 
@@ -182,11 +182,11 @@ D) 이미지를 다시 푸시해야 finding이 사라진다
 **문제 10.** 80TB 규모 S3 데이터 레이크에서 신용카드·SSN 노출 위험 버킷을 찾되 스캔 비용을 통제해야 한다. 가장 적절한 접근은?
 
 A) Macie로 80TB 전체를 한 번에 정밀 스캔
-B) Macie 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 지도를 저비용으로 그린 뒤, 고위험 버킷만 정밀 분류 작업 실행
-C) GuardDuty로 S3 버킷 스캔
-D) Inspector로 S3 객체 스캔
+B) Inspector로 S3 객체 스캔
+C) Macie 자동 민감 데이터 발견(표본 추출)으로 위험 버킷 지도를 저비용으로 그린 뒤, 고위험 버킷만 정밀 분류 작업 실행
+D) GuardDuty로 S3 버킷 스캔
 
-**정답: B**
+**정답: C**
 
 해설: Macie는 유일하게 객체 본문을 읽기 때문에 스캔 데이터 바이트로 과금한다 — 80TB 전체 정밀 스캔은 비용 폭탄이다. 자동 민감 데이터 발견은 객체를 지능적으로 표본 추출해 "어느 버킷이 위험한지" 지도를 저비용으로 만든다. 그 뒤 고위험 버킷만 정밀 classification job을 돌리면 비용을 통제하면서 위험을 잡는다. Macie의 탐지 정확도는 Luhn 알고리즘 같은 체크섬으로 거짓 양성을 줄이는 데서 온다. GuardDuty·Inspector는 S3 본문 민감 데이터를 보지 않는다.
 
@@ -194,12 +194,12 @@ D) Inspector로 S3 객체 스캔
 
 **문제 11.** 회사가 모든 멤버 계정의 GuardDuty·Inspector·Macie·Access Analyzer·서드파티 finding을 한 화면에서 동일 형식으로 보고, 동시에 CIS·PCI-DSS 표준 충족 여부를 자동 채점하려 한다. 어떤 서비스이며 전제 조건은?
 
-A) CloudWatch Dashboard
-B) Security Hub — ASFF로 finding을 정규화 통합하고 보안 표준을 자동 평가. 표준 평가는 Config Rule 기반이라 AWS Config 활성화가 전제
-C) Audit Manager
-D) Config 단독
+A) Security Hub — ASFF로 finding을 정규화 통합하고 보안 표준을 자동 평가. 표준 평가는 Config Rule 기반이라 AWS Config 활성화가 전제
+B) Config 단독
+C) CloudWatch Dashboard
+D) Audit Manager
 
-**정답: B**
+**정답: A**
 
 해설: Security Hub는 스스로 탐지하지 않고 여러 도구의 finding을 ASFF(AWS Security Finding Format) 표준 스키마로 정규화해 한 화면에 모은다. 동시에 FSBP·CIS·PCI-DSS·NIST 800-53을 Config Rule 기반으로 자동 채점하므로, 표준 점검이 채워지려면 Config가 활성화돼 있어야 한다. Organizations 통합 시 Delegated Administrator(보통 Audit 계정)로 모든 계정을, Cross-Region Aggregation으로 여러 리전을 한 곳에 모은다.
 

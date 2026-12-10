@@ -222,12 +222,12 @@ In the next article, we survey the tools that actually solve these problems: AWS
 
 **Question 1.** You want to predict customer churn using data that has past churn-outcome labels. What are the learning style and output form of this problem?
 
-A) Unsupervised learning, clustering  
-B) Supervised learning, classification  
+A) Unsupervised learning, dimensionality reduction  
+B) Unsupervised learning, clustering  
 C) Reinforcement learning, regression  
-D) Unsupervised learning, dimensionality reduction  
+D) Supervised learning, classification  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Past churn/retain labels exist, so it is supervised learning, and because the output is the discrete category "churn/retain," it is classification. Clustering and dimensionality reduction are unsupervised learning without labels, and reinforcement learning is a reward-based sequential decision-making problem that doesn't fit this case.
 
 ---
@@ -235,11 +235,11 @@ Explanation: Past churn/retain labels exist, so it is supervised learning, and b
 **Question 2.** A model recorded 99.9% accuracy on data where fraudulent transactions are 0.1% of the total. Why can't this accuracy be trusted?
 
 A) Accuracy is a metric used only for regression  
-B) On extremely imbalanced data, guessing "all normal" also gives 99.9%, so you must look at precision and recall  
-C) Accuracy that is too high is always overfitting  
-D) Accuracy is independent of the threshold  
+B) Accuracy is independent of the threshold  
+C) On extremely imbalanced data, guessing "all normal" also gives 99.9%, so you must look at precision and recall  
+D) Accuracy that is too high is always overfitting  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: On data where only 0.1% is fraud, predicting every transaction as normal still yields 99.9% accuracy. This is the imbalanced-data trap where high accuracy appears even when the minority class (fraud) is not caught at all. You need to look at precision, recall, F1, and PR-AUC, which focus on the positive class. Accuracy is a classification metric, high accuracy is not automatically overfitting, and accuracy does vary with the threshold.
 
 ---
@@ -247,11 +247,11 @@ Explanation: On data where only 0.1% is fraud, predicting every transaction as n
 **Question 3.** For a cancer diagnosis classification model, which evaluation metric should take top priority, and why?
 
 A) Precision, because normal people must not be wrongly labeled as patients  
-B) Recall, because a false negative (FN) that misses an actual patient is fatal  
-C) Accuracy, because the overall share correct matters most  
-D) MAE, because the absolute value of the error matters  
+B) Accuracy, because the overall share correct matters most  
+C) MAE, because the absolute value of the error matters  
+D) Recall, because a false negative (FN) that misses an actual patient is fatal  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In cancer diagnosis, an FN that misses an actual patient as "normal" is directly life-threatening, so recall (TP/(TP+FN)) comes first. Precision reduces false positives (the burden of additional tests), so it has lower priority here; accuracy misleads in imbalanced situations; and MAE is a regression metric not used for classification.
 
 ---
@@ -259,11 +259,11 @@ Explanation: In cancer diagnosis, an FN that misses an actual patient as "normal
 **Question 4.** A model recorded precision 0.9 and recall 0.1. Why does the F1 score come out at 0.18, far lower than the arithmetic mean of 0.5?
 
 A) F1 is the product of the two values  
-B) F1 is a harmonic mean, so it drops sharply when one value is low  
+B) F1 reflects only recall  
 C) The F1 calculation is wrong  
-D) F1 reflects only recall  
+D) F1 is a harmonic mean, so it drops sharply when one value is low  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: F1 is the harmonic mean of precision and recall, so if either one is low the score is pulled down sharply. This is meant to enforce "being good on only one side isn't enough." F1 is not the product of the two values, the calculation is correct, and it reflects both precision and recall.
 
 ---
@@ -271,11 +271,11 @@ Explanation: F1 is the harmonic mean of precision and recall, so if either one i
 **Question 5.** Which interpretation is correct for a classification model with a ROC-AUC of 0.5?
 
 A) It classifies perfectly  
-B) Its discriminating power is the same as random guessing  
+B) Its precision is 100%  
 C) It is predicting backwards  
-D) Its precision is 100%  
+D) Its discriminating power is the same as random guessing  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An AUC of 0.5 means the model separates positives from negatives at the same level as random guessing. An AUC of 1.0 is perfect classification, and below 0.5 is the backwards-prediction case. AUC is a threshold-independent ranking ability metric, so it doesn't correspond directly to a specific precision value.
 
 ---

@@ -248,36 +248,36 @@ Tomorrow we tie this week's DNS, DHCP, NTP, Apache, and Nginx together into one 
 
 **Question 1.** In Nginx configuration, which directive specifies a virtual host's document root (the equivalent of Apache's DocumentRoot)?
 
-A) `listen`
-B) `root`
-C) `server_name`
-D) `location`
+A) `root`
+B) `location`
+C) `listen`
+D) `server_name`
 
-**Answer: B**
+**Answer: A**
 Explanation: Nginx's `root` specifies the document root and corresponds to Apache's DocumentRoot. `listen` is the port (Listen), `server_name` is the domain (ServerName), and `location` is the handling rule per URL path.
 
 ---
 
 **Question 2.** Which directive in Nginx forwards a request to a backend server behind it (reverse proxy)?
 
-A) `try_files`
-B) `proxy_pass`
-C) `sendfile`
-D) `gzip`
+A) `sendfile`
+B) `gzip`
+C) `proxy_pass`
+D) `try_files`
 
-**Answer: B**
+**Answer: C**
 Explanation: `proxy_pass http://backend;` forwards the matched request to the specified backend (or upstream group). `try_files` is file lookup, `sendfile` is a file-transfer optimization, and `gzip` is response compression.
 
 ---
 
 **Question 3.** Which lists the nesting scope of Nginx configuration blocks correctly from outside to inside?
 
-A) location → server → http
-B) server → http → location
-C) http → server → location
-D) http → location → server
+A) server → http → location
+B) location → server → http
+C) http → location → server
+D) http → server → location
 
-**Answer: C**
+**Answer: D**
 Explanation: The scope narrows from http (HTTP-wide) → server (one virtual host) → location (URL path). Inner blocks inherit the outer configuration and override only what is needed.
 
 ---
@@ -298,20 +298,20 @@ Explanation: Nginx has a few workers handle a huge number of connections asynchr
 
 A) `nginx -t`
 B) `nginx -s stop`
-C) `nginx -s reload`
-D) `systemctl kill nginx`
+C) `systemctl kill nginx`
+D) `nginx -s reload`
 
-**Answer: C**
+**Answer: D**
 Explanation: `nginx -s reload` (or `systemctl reload nginx`) has the master start new workers while old workers finish their in-flight requests and exit, giving a zero-downtime reapply. `-t` is a syntax check, and `-s stop` is a stop.
 
 ---
 
 **Question 6.** In an Nginx upstream block, which distribution method always sends the same client to the same backend server (keeping the session)?
 
-A) Round robin
-B) `least_conn`
+A) `least_conn`
+B) `proxy_pass`
 C) `ip_hash`
-D) `proxy_pass`
+D) Round robin
 
 **Answer: C**
 Explanation: `ip_hash` hashes the client IP and always sends it to the same backend, so it is used for session persistence. Round robin distributes in order, `least_conn` picks the server with the fewest connections, and `proxy_pass` is the forwarding directive.
@@ -320,12 +320,12 @@ Explanation: `ip_hash` hashes the client IP and always sends it to the same back
 
 **Question 7.** Which directive in Nginx compresses responses to reduce transfer bandwidth?
 
-A) `sendfile on`
-B) `gzip on`
-C) `keepalive_timeout`
-D) `worker_connections`
+A) `keepalive_timeout`
+B) `worker_connections`
+C) `gzip on`
+D) `sendfile on`
 
-**Answer: B**
+**Answer: C**
 Explanation: `gzip on` compresses text responses to reduce transfer volume. `sendfile on` is a kernel-level file-transfer optimization, `keepalive_timeout` is the connection reuse time, and `worker_connections` is the per-worker concurrent connection limit.
 
 ---

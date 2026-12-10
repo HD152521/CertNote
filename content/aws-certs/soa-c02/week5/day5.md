@@ -90,12 +90,12 @@ Patch Manager의 "Approval Rules → Maintenance Window → Compliance" 파이�
 
 **문제 1.** 운영팀이 사설 VPC(인터넷 게이트웨이 없음)에서 EC2 인스턴스를 SSM으로 관리하고 있다. 인스턴스에 `AmazonSSMManagedInstanceCore` IAM Role이 부착되어 있고 SSM Agent도 실행 중이지만, SSM 콘솔의 Fleet Manager에 인스턴스가 보이지 않는다. 원인은?
 
-A) IAM Role에 `ssm:UpdateInstanceInformation` 같은 추가 권한이 빠져 Agent가 등록 핸드셰이크를 완료하지 못한다
-B) SSM Agent가 stale 캐시 상태라 재시작 후 `amazon-ssm-agent` 서비스를 restart해야 Fleet Manager에 나타난다
-C) VPC에 ssm, ssmmessages, ec2messages Interface Endpoint가 없거나 해당 Endpoint로의 443 포트가 보안 그룹에서 차단되어 있다
-D) 인스턴스가 단일 AZ에만 있어 Managed Instance 등록에 필요한 cross-AZ heartbeat가 성립하지 않는다
+A) SSM Agent가 stale 캐시 상태라 재시작 후 `amazon-ssm-agent` 서비스를 restart해야 Fleet Manager에 나타난다
+B) 인스턴스가 단일 AZ에만 있어 Managed Instance 등록에 필요한 cross-AZ heartbeat가 성립하지 않는다
+C) IAM Role에 `ssm:UpdateInstanceInformation` 같은 추가 권한이 빠져 Agent가 등록 핸드셰이크를 완료하지 못한다
+D) VPC에 ssm, ssmmessages, ec2messages Interface Endpoint가 없거나 해당 Endpoint로의 443 포트가 보안 그룹에서 차단되어 있다
 
-**정답: C**
+**정답: D**
 해설: 사설 VPC(인터넷 없음) + IAM Role 정상 + Agent 실행 중 → 남은 원인은 네트워크다. SSM Agent는 `ssm`, `ssmmessages`, `ec2messages` 세 엔드포인트에 HTTPS(443)로 통신한다. 사설 VPC에서는 VPC Interface Endpoint 3개가 없으면 이 통신이 불가능하다. 또한 Endpoint 보안 그룹이 인스턴스 서브넷에서의 443 인바운드를 허용해야 한다. 두 조건 중 하나라도 빠지면 `PingStatus=ConnectionLost`로 나타난다.
 
 ---
@@ -139,11 +139,11 @@ D) VPN + Bastion Host를 구성하고 Bastion에 auditd·script 로깅을 붙여
 **문제 5.** 운영자가 실행 중인 Maintenance Window에서 패치 Task가 `Window Duration`을 초과할 것 같다. Cutoff가 1시간으로 설정되어 있다. 현재 Window 종료 30분 전이고, 새로운 Task 실행 요청이 왔다. 어떻게 되는가?
 
 A) 새 Task가 즉시 실행된다. Cutoff는 권고일 뿐 종료 전이라면 새 Task 시작을 막지 않는다
-B) 새 Task 실행이 거부된다. Window 종료 30분 전은 Cutoff 시간(종료 1시간 전)을 지났으므로 새 Task를 시작할 수 없다
-C) 진행 중·대기 중 Task가 모두 즉시 중단되고, Cutoff를 넘긴 시점이라 Window가 강제 종료된다
-D) Window가 Cutoff만큼(1시간) 자동 연장되어 새 Task와 기존 Task를 모두 완료시킨다
+B) Window가 Cutoff만큼(1시간) 자동 연장되어 새 Task와 기존 Task를 모두 완료시킨다
+C) 새 Task 실행이 거부된다. Window 종료 30분 전은 Cutoff 시간(종료 1시간 전)을 지났으므로 새 Task를 시작할 수 없다
+D) 진행 중·대기 중 Task가 모두 즉시 중단되고, Cutoff를 넘긴 시점이라 Window가 강제 종료된다
 
-**정답: B**
+**정답: C**
 해설: Cutoff=1시간이면 Window 종료 1시간 전부터 새 Task 시작이 차단된다. Window 종료 30분 전은 이미 Cutoff를 지난 시점이므로 새 Task 실행이 거부된다. 현재 진행 중인 Task들은 Cutoff와 무관하게 Window 종료 후에도 완료될 때까지 계속 실행된다. Cutoff의 목적은 "새 Task가 Window 끝에 시작되어 미완료 상태로 끊기는 것"을 방지하는 것이다.
 
 ---
@@ -186,24 +186,24 @@ D) Amazon Inspector로 prod 인스턴스를 스캔해 Node.js 14.x 패키지가 
 
 **문제 9.** 회사가 Hybrid Activations를 사용해 온프레미스 서버 50대를 SSM으로 관리하고 있다. 이 서버들에 매주 보안 패치를 적용하고 싶다. 어떤 Patch Manager 기능을 사용해야 하며, 온프레미스 서버의 SSM 식별자는 어떤 형식인가?
 
-A) EC2와 같은 i-xxx 형식으로 등록되지만, 온프레미스 서버는 하이퍼바이저 메타데이터가 없어 Patch Manager는 사용 불가하고 Run Command만 된다
-B) mi-xxx 형식, EC2와 동일하게 Patch Baseline + Maintenance Window 사용 가능
-C) ARN 형식으로 식별되며, Patch Group 태그는 EC2 전용이라 온프레미스에는 Resource Group으로 별도 묶어야 한다
-D) 등록된 IP 주소를 식별자로 사용하며, 온프레미스에는 Run Command만 지원되고 Patch Baseline 연결은 불가하다
+A) mi-xxx 형식, EC2와 동일하게 Patch Baseline + Maintenance Window 사용 가능
+B) 등록된 IP 주소를 식별자로 사용하며, 온프레미스에는 Run Command만 지원되고 Patch Baseline 연결은 불가하다
+C) EC2와 같은 i-xxx 형식으로 등록되지만, 온프레미스 서버는 하이퍼바이저 메타데이터가 없어 Patch Manager는 사용 불가하고 Run Command만 된다
+D) ARN 형식으로 식별되며, Patch Group 태그는 EC2 전용이라 온프레미스에는 Resource Group으로 별도 묶어야 한다
 
-**정답: B**
+**정답: A**
 해설: Hybrid Activations로 등록된 온프레미스 서버는 `mi-xxxxxxxxxxxxxxxxx` 형식의 ID를 받는다. 이후 EC2와 완전히 동일하게 Patch Manager, Run Command, Session Manager, State Manager를 사용할 수 있다. Patch Group 태그도 동일하게 `Key=Patch Group,Value=onprem-prod`로 설정하고 베이스라인을 연결하면 된다. 50대는 Standard Tier(무료) 범위 내이므로 추가 비용 없이 사용 가능하다.
 
 ---
 
 **문제 10.** Maintenance Window에서 패치 Task가 실패했다. Concurrency를 10%, Error Tolerance를 5%로 설정했는데 6%의 인스턴스에서 실패가 발생했다. 어떻게 되는가?
 
-A) Error Tolerance 초과가 감지되면 이미 패치된 인스턴스를 포함해 전체에 자동 롤백이 시작된다
-B) 실패한 인스턴스만 이전 패치 상태로 자동 롤백되고, 나머지 인스턴스는 계속 패치가 진행된다
-C) Error Tolerance(5%)를 초과했으므로 나머지 인스턴스에 대한 Task 실행이 중단된다. 이미 성공한 인스턴스는 그대로 유지된다
-D) 실패율이 임계값에 근접하면 Error Tolerance가 Concurrency(10%)까지 자동 확장되어 실행을 이어간다
+A) 실패한 인스턴스만 이전 패치 상태로 자동 롤백되고, 나머지 인스턴스는 계속 패치가 진행된다
+B) Error Tolerance 초과가 감지되면 이미 패치된 인스턴스를 포함해 전체에 자동 롤백이 시작된다
+C) 실패율이 임계값에 근접하면 Error Tolerance가 Concurrency(10%)까지 자동 확장되어 실행을 이어간다
+D) Error Tolerance(5%)를 초과했으므로 나머지 인스턴스에 대한 Task 실행이 중단된다. 이미 성공한 인스턴스는 그대로 유지된다
 
-**정답: C**
+**정답: D**
 해설: Error Tolerance는 "이 비율 이상 실패하면 나머지 실행을 중단"하는 circuit breaker다. 6%가 실패하면 5% 임계값을 초과하여 나머지 인스턴스에 대한 Task 실행이 즉시 중단된다. 이미 성공적으로 패치된 인스턴스는 그대로 유지되고, 아직 패치되지 않은 인스턴스는 건너뛴다. 자동 롤백 기능은 없으며, 실패 원인을 파악한 후 재실행해야 한다.
 
 ---

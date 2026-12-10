@@ -56,45 +56,45 @@
 **Question 1.** When connecting internal documents to a model, what is the most appropriate point at which to apply access control?
 
 A) Instructing "do not answer with information outside permissions" in the system prompt is enough  
-B) At the search stage, fetching only documents that match the user's permissions as candidates  
+B) Access control only needs to be done at the UI stage  
 C) Having a person review and filter every model response  
-D) Access control only needs to be done at the UI stage  
+D) At the search stage, fetching only documents that match the user's permissions as candidates  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Once a document the user has no permission for enters the model input, the leakage risk already exists. Only documents matching the user's permissions should be filtered in as candidates at the search stage. Instructing the model alone is not a reliable boundary.
 
 ---
 
 **Question 2.** What is the most important reason to include citations in the model response?
 
-A) The response gets faster  
-B) Users can directly check and verify the source documents behind the answer  
-C) They automatically solve the access control problem  
-D) They prevent the model from hallucinating  
+A) They automatically solve the access control problem  
+B) The response gets faster  
+C) They prevent the model from hallucinating  
+D) Users can directly check and verify the source documents behind the answer  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Citations let users verify the answer themselves. However, they do not solve the access control problem on their own, nor do they fully prevent hallucination.
 
 ---
 
 **Question 3.** What is the most appropriate criterion for choosing between search result injection and direct file provision?
 
-A) Always use search result injection only  
-B) Choose by the number of documents and the scope needed per question — search if documents are many and differ per question, file provision if they are few or needed in full  
-C) Providing whole files is always safer  
-D) The two methods cannot be used together  
+A) Choose by the number of documents and the scope needed per question — search if documents are many and differ per question, file provision if they are few or needed in full  
+B) Always use search result injection only  
+C) The two methods cannot be used together  
+D) Providing whole files is always safer  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Search fits when documents are many and the relevant parts differ per question, while file provision fits when there are few documents or the whole must be consulted. The two methods can be combined.
 
 ---
 
 **Question 4.** When a user's document access permissions change because of a department move, what should be checked first?
 
-A) The model's response speed  
-B) When the search index is reindexed to reflect the changed permissions  
-C) The citation display format  
-D) The file size limit  
+A) The file size limit  
+B) The citation display format  
+C) The model's response speed  
+D) When the search index is reindexed to reflect the changed permissions  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: If the search index still reflects the old permissions after they change, documents can keep being exposed to a user who no longer has access. You need to check when reindexing happens.

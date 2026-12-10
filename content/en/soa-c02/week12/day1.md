@@ -134,15 +134,15 @@ Explanation: Config is a state-based model that stacks full configuration snapsh
 
 **Question 3.** A Config Rule's auto remediation ran the same SSM Document twice because of duplicate event delivery, and the second run wrecked the resource configuration. What is the root cause and the correct design principle?
 
-A) SSM Automation doesn't support duplicate execution
+A) The Remediation Document was written non-idempotently. EventBridge and SQS deliver at-least-once so duplicates are possible, so the fix must be declarative and idempotent in the sense of "make it this state"
 
-B) The Remediation Document was written non-idempotently. EventBridge and SQS deliver at-least-once so duplicates are possible, so the fix must be declarative and idempotent in the sense of "make it this state"
+B) The Config Rule must be disabled
 
-C) The Config Rule must be disabled
+C) SSM Automation doesn't support duplicate execution
 
 D) The Region must be changed
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Distributed event systems (EventBridge, SQS) guarantee at-least-once delivery by default, so the same event can be delivered in duplicate. Therefore auto remediation must be written idempotently, so that running it several times gives the same result: a declarative form that "ensures this state," not "appends a policy." "Turn on Block Public Access" is idempotent because it is harmless if already on. This is also why SSM State Manager uses an association model that converges to the desired state. The standard approach is to design to be safe against duplicates rather than trying to prevent duplicates themselves.
 

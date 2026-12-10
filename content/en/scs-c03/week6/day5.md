@@ -287,44 +287,44 @@ Every control this week converges on a single question: **"When this layer is br
 **Question 1.** Audit logs must be retained for 7 years, and deletion within the retention period must be absolutely impossible even if root credentials are stolen in a breach. In addition, regulation requires a double encryption layer. What is the correct combination?
 
 A) SSE-S3 + Object Lock Governance + versioning  
-B) DSSE-KMS + Object Lock Compliance + versioning  
-C) SSE-KMS + MFA Delete + versioning  
+B) SSE-KMS + MFA Delete + versioning  
+C) DSSE-KMS + Object Lock Compliance + versioning  
 D) SSE-C + Object Lock Governance  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: "Not deletable even by root" is satisfied only by Object Lock Compliance (which requires versioning), and the "double encryption regulation" is satisfied by DSSE-KMS. Governance is unsuitable because those with bypass permission can delete, MFA Delete still allows a root user who holds MFA to delete, and SSE-S3/SSE-C are not double encryption.
 
 ---
 
 **Question 2.** You want to prevent data in a confidential company bucket from leaving the VPC network controlled by the company. What is the most complete combination?
 
-A) Enable only Block Public Access  
-B) Add an aws:SourceVpce StringNotEquals Deny to the bucket policy, and in the VPC endpoint policy allow only organization buckets using the ResourceOrgID condition  
-C) Encrypt with SSE-KMS  
-D) Scan the bucket with Macie  
+A) Add an aws:SourceVpce StringNotEquals Deny to the bucket policy, and in the VPC endpoint policy allow only organization buckets using the ResourceOrgID condition  
+B) Encrypt with SSE-KMS  
+C) Scan the bucket with Macie  
+D) Enable only Block Public Access  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The data perimeter is completed by two-way containment: the bucket policy uses `aws:SourceVpce` to enforce "my bucket is accessible only through this endpoint," and the endpoint policy uses `aws:ResourceOrgID` to make "this endpoint go only to our organization's buckets." BPA only blocks public access and cannot enforce the VPC path, encryption does not block exfiltration paths, and Macie is a detection tool.
 
 ---
 
 **Question 3.** You want to automatically rotate the RDS master password, the rotation Lambda must reach the DB in a private subnet, and there must be no authentication failures during rotation. Which two key elements, if missing, cause the rotation to fail?
 
-A) The alternating-users strategy, and placing the Lambda in the DB VPC with a Secrets Manager VPC endpoint (or NAT) provided  
+A) Switching to Parameter Store and MFA  
 B) The single-user strategy and placement in a public subnet  
-C) Switching to Parameter Store and MFA  
-D) DSSE-KMS and Object Lock  
+C) DSSE-KMS and Object Lock  
+D) The alternating-users strategy, and placing the Lambda in the DB VPC with a Secrets Manager VPC endpoint (or NAT) provided  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Zero-downtime rotation is achieved with the alternating-users strategy, and for private DB access plus Secrets Manager API calls, the rotation Lambda must be placed in the same VPC with a Secrets Manager VPC endpoint (or NAT) provided. If either one is missing, rotation fails or authentication failures occur. Single-user risks momentary failures, Parameter Store does not support rotation, and DSSE/Object Lock are unrelated to rotation.
 
 ---
 
 **Question 4.** In a very high-traffic bucket that uses SSE-KMS, KMS ThrottlingException errors and a cost spike occur at the same time. There is no double encryption regulation. What is the optimal solution?
 
-A) Switch to DSSE-KMS  
+A) Switch to SSE-C  
 B) Enable the S3 Bucket Key  
-C) Switch to SSE-C  
+C) Switch to DSSE-KMS  
 D) Disable encryption  
 
 **Answer: B**  

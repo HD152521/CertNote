@@ -251,8 +251,8 @@ Explanation: A VPC (Virtual Private Cloud) is the logically isolated, private ne
 
 A) Put it in a public subnet and open all ports with the security group  
 B) Put it in a private subnet and allow access only from web servers in the same VPC  
-C) Put the database in an S3 bucket  
-D) Attach an internet gateway directly to the database  
+C) Attach an internet gateway directly to the database  
+D) Put the database in an S3 bucket  
 
 **Answer: B**  
 Explanation: The standard is to put a resource that must not be directly accessible from the internet in a private subnet with no route to the internet gateway, and use the security group to allow only traffic coming from trusted internal resources (the web servers). Putting it in a public subnet with all ports open is the opposite and dangerous; putting a DB in S3 doesn't make sense conceptually; and attaching an IGW directly to the DB would expose it externally.

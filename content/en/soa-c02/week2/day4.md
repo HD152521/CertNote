@@ -336,12 +336,12 @@ Tomorrow: Week 2 review + 10 scenario problems.
 
 **Question 1.** Created Metric Filter but no metric when no match, so alarm won't trigger. Root cause and fix?
 
-A) Filter pattern incorrect
-B) Set `DefaultValue: 0` to publish 0 on no-match. Properly configure alarm `TreatMissingData`
-C) Log Group retention insufficient
-D) Alarm Evaluation Period insufficient
+A) Alarm Evaluation Period insufficient
+B) Filter pattern incorrect
+C) Set `DefaultValue: 0` to publish 0 on no-match. Properly configure alarm `TreatMissingData`
+D) Log Group retention insufficient
 
-**Answer: B**
+**Answer: C**
 Explanation: Metric Filter publishes on match only. No match = no metric data → alarm `TreatMissingData` applies (default notBreaching = normal). Setting `DefaultValue: 0` ensures "0 occurrences" state explicit. Then alarm `>= 1` works correctly.
 
 ---
@@ -349,9 +349,9 @@ Explanation: Metric Filter publishes on match only. No match = no metric data �
 **Question 2.** Applied Anomaly Detection to new metric immediately; all data marked anomaly. Root cause?
 
 A) Anomaly Detection needs min 2d-2w learning data. Insufficient data → wrong baseline
-B) Metric dimensions incorrect
+B) Not High-Resolution
 C) Alarm Evaluation Period insufficient
-D) Not High-Resolution
+D) Metric dimensions incorrect
 
 **Answer: A**
 Explanation: Anomaly Detection learns from recent 2 weeks → new metrics lack data/insufficient data → wrong baseline → nearly all values anomalies. Operators enable after 2d-2w accumulation. Alarm still evaluates during learning but accuracy low.
@@ -360,12 +360,12 @@ Explanation: Anomaly Detection learns from recent 2 weeks → new metrics lack d
 
 **Question 3.** Workload has daily same-time traffic peaks plus different weekend pattern; reduce false positives?
 
-A) Set fixed threshold to average + standard deviation
-B) Anomaly Detection alarm (learns hourly/daily patterns)
-C) Composite Alarm combining multiple alarms
-D) Math Expression
+A) Composite Alarm combining multiple alarms
+B) Math Expression
+C) Anomaly Detection alarm (learns hourly/daily patterns)
+D) Set fixed threshold to average + standard deviation
 
-**Answer: B**
+**Answer: C**
 Explanation: Anomaly Detection learns per-hour per-day patterns via ML. Normal peaks treated as normal; only true anomalies trigger. Daily same-time peaks exactly the scenario Anomaly Detection excels.
 
 ---
@@ -385,35 +385,35 @@ Explanation: EMF single console.log auto-extracts metrics. Zero API cost. PowerT
 **Question 5.** View metrics and logs from multiple accounts in one console?
 
 A) Log into each account console separately
-B) CloudWatch Cross-Account Observability + Monitoring Account Sink, Source from workload accounts
+B) Consolidate all account IAM Roles
 C) Export all logs to S3, query Athena
-D) Consolidate all account IAM Roles
+D) CloudWatch Cross-Account Observability + Monitoring Account Sink, Source from workload accounts
 
-**Answer: B**
+**Answer: D**
 Explanation: CloudWatch Observability Access Manager (2022): sink in monitoring account, source connection from workload accounts. Unified all-account metrics/logs/X-Ray in one console. Organization-wide auto-enrollment available.
 
 ---
 
 **Question 6.** Operators want to count all Lambda ERROR / CRITICAL / Exception logs as single metric. Metric Filter pattern?
 
-A) `"ERROR"` only
-B) `?ERROR ?CRITICAL ?Exception` (OR pattern)
-C) `"ERROR" "CRITICAL" "Exception"` (AND pattern, all three)
-D) Logs Insights only
+A) `?ERROR ?CRITICAL ?Exception` (OR pattern)
+B) `"ERROR"` only
+C) Logs Insights only
+D) `"ERROR" "CRITICAL" "Exception"` (AND pattern, all three)
 
-**Answer: B**
+**Answer: A**
 Explanation: Metric Filter OR pattern uses `?` prefix. `?ERROR ?CRITICAL ?Exception` matches any one. AND (`"ERROR" "CRITICAL"`) requires both, wrong intent.
 
 ---
 
 **Question 7.** Created Metric Filter but past 1 week ERROR logs don't appear in metrics. Root cause and fix?
 
-A) Filter pattern wrong / fix regex
-B) Metric Filter forward-only — new logs only. Past logs separate Logs Insights aggregation
-C) Log Group retention insufficient / increase
-D) IAM permission insufficient
+A) IAM permission insufficient
+B) Log Group retention insufficient / increase
+C) Filter pattern wrong / fix regex
+D) Metric Filter forward-only — new logs only. Past logs separate Logs Insights aggregation
 
-**Answer: B**
+**Answer: D**
 Explanation: Metric Filter evaluated at ingestion time; past logs not processed. New Filter counts only from creation forward. Historical analysis requires separate Insights query like `stats count(*) by bin(5m)`.
 
 ---

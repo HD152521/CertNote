@@ -200,48 +200,48 @@ CLF-C02의 데이터 보호 문항은 대부분 **"문장 속 단서 → 서비�
 
 **문제 1.** 웹 브라우저와 서버 사이를 오가는 데이터를 가로채기로부터 보호하는 것은 어떤 유형의 암호화인가?
 
-A) 저장 시 암호화(at rest)  
-B) 전송 중 암호화(in transit)  
-C) 디스크 암호화  
-D) 키 교체  
+A) 디스크 암호화  
+B) 키 교체  
+C) 전송 중 암호화(in transit)  
+D) 저장 시 암호화(at rest)  
 
-**정답: B**  
+**정답: C**  
 해설: 네트워크를 통해 이동 중인 데이터를 보호하는 것은 전송 중 암호화이며 TLS/SSL(HTTPS)이 대표 기술이다. 저장 시·디스크 암호화는 저장된 데이터를 보호하고, 키 교체는 암호화 키를 주기적으로 갱신하는 별개의 작업이다.
 
 ---
 
 **문제 2.** S3, EBS, RDS 등 여러 AWS 서비스에서 사용하는 암호화 키를 손쉽게 생성하고 중앙에서 관리하려 한다. 가장 적합한 서비스는?
 
-A) AWS Secrets Manager  
-B) AWS KMS  
-C) Amazon Macie  
-D) AWS Artifact  
+A) Amazon Macie  
+B) AWS Artifact  
+C) AWS Secrets Manager  
+D) AWS KMS  
 
-**정답: B**  
+**정답: D**  
 해설: KMS는 AWS 서비스 전반과 통합되어 암호화 키를 생성·저장·관리·교체하는 완전 관리형 서비스다. Secrets Manager는 비밀번호 같은 자격 증명 보관용, Macie는 S3 민감 데이터 탐지, Artifact는 규정 준수 보고서 다운로드 포털이다.
 
 ---
 
 **문제 3.** 엄격한 규정 준수 요구에 따라 암호화 키를 고객 전용 하드웨어에서 단독으로 통제해야 한다. 가장 적합한 서비스는?
 
-A) AWS KMS의 AWS 관리형 키  
-B) AWS CloudHSM  
+A) AWS CloudHSM  
+B) AWS KMS의 AWS 관리형 키  
 C) AWS Secrets Manager  
 D) Amazon Inspector  
 
-**정답: B**  
+**정답: A**  
 해설: CloudHSM은 고객 전용 하드웨어 보안 모듈(HSM)을 제공해 키를 단독으로 완전히 통제하게 하며, 엄격한 규정 준수 요구에 적합하다. KMS 관리형 키는 AWS가 관리하는 공유 인프라 기반이고, Secrets Manager는 자격 증명 보관용, Inspector는 취약점 점검 도구다.
 
 ---
 
 **문제 4.** 데이터베이스 비밀번호와 API 키를 코드에 하드코딩하지 않고 안전하게 보관하며, 주기적으로 자동 교체하려 한다. 가장 적합한 서비스는?
 
-A) AWS KMS  
-B) AWS CloudHSM  
-C) AWS Secrets Manager  
-D) AWS WAF  
+A) AWS CloudHSM  
+B) AWS KMS  
+C) AWS WAF  
+D) AWS Secrets Manager  
 
-**정답: C**  
+**정답: D**  
 해설: Secrets Manager는 비밀번호·API 키 같은 자격 증명을 안전하게 저장하고 자동 교체(rotation)를 지원한다. KMS와 CloudHSM은 암호화 "키" 관리에 초점이 있고, WAF는 웹 공격 필터링 서비스다.
 
 ---
@@ -249,11 +249,11 @@ D) AWS WAF
 **문제 5.** 저장 시 암호화(encryption at rest)에 대한 설명으로 옳은 것은?
 
 A) 네트워크를 통해 전송되는 데이터를 보호한다  
-B) 디스크나 스토리지에 저장된 데이터를 키 없이 읽지 못하게 보호한다  
+B) 오직 EC2에서만 사용할 수 있다  
 C) HTTPS 통신을 의미한다  
-D) 오직 EC2에서만 사용할 수 있다  
+D) 디스크나 스토리지에 저장된 데이터를 키 없이 읽지 못하게 보호한다  
 
-**정답: B**  
+**정답: D**  
 해설: 저장 시 암호화는 디스크·스토리지에 저장된 데이터를 보호해 키가 없으면 읽을 수 없게 한다. 네트워크 전송 보호와 HTTPS는 전송 중 암호화에 해당하며, 저장 시 암호화는 S3·EBS·RDS 등 다양한 스토리지 서비스에서 지원된다.
 
 ---

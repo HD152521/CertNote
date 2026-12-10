@@ -334,48 +334,48 @@ Detective 컨트롤이 실제로 무엇을 보는지는 그 백엔드인 Config 
 
 **문제 1.** "S3 버킷이 퍼블릭이 되는 것을 사전 차단" — 어떤 가드레일 조합이 가장 강력?
 
-A) Detective만
-B) Preventive (SCP)만
+A) Preventive + Proactive + Detective (3중)
+B) Detective만
 C) Proactive (CFN Hook)만
-D) Preventive + Proactive + Detective (3중)
+D) Preventive (SCP)만
 
-**정답: D**
+**정답: A**
 해설: Defense in depth — Proactive(IaC 배포 단계 차단), Preventive(API 호출 시점 차단), Detective(사후 모니터링) 셋이 한 세트. 한 단계가 뚫려도 다음 단계가 막음. 2017년 Verizon·Accenture S3 public 사고처럼 한 줄의 실수로 데이터 유출되는 구조적 사고를 방지하려면 다층 방어 필수.
 
 ---
 
 **문제 2.** 100개 계정 표준화·신규 계정 자동 생성·SCP 일괄 부착. 가장 적절한?
 
-A) CloudFormation StackSets만
-B) Control Tower + Account Factory
-C) Service Catalog
+A) Control Tower + Account Factory
+B) Service Catalog
+C) CloudFormation StackSets만
 D) Systems Manager
 
-**정답: B**
+**정답: A**
 해설: Control Tower가 멀티 계정 거버넌스 표준. Account Factory가 신규 계정 자동 생성 + 가드레일 자동 부착. StackSets는 부분 기능, Service Catalog는 일반 카탈로그 도구.
 
 ---
 
 **문제 3.** 기존 Org가 이미 운영 중. Landing Zone 도입하려면?
 
-A) Org를 새로 만들어야 함
-B) Control Tower가 기존 Org 흡수 가능 (existing Org에 set up)
-C) AFT만 사용
-D) StackSets로만
+A) AFT만 사용
+B) StackSets로만
+C) Org를 새로 만들어야 함
+D) Control Tower가 기존 Org 흡수 가능 (existing Org에 set up)
 
-**정답: B**
+**정답: D**
 해설: Control Tower는 기존 Org에 set-up 가능. 기존 OU·계정을 인식하고 Log Archive·Audit 계정을 추가 생성. 기존 워크로드는 그대로 유지하면서 거버넌스만 추가.
 
 ---
 
 **문제 4.** Terraform IaC 기반으로 신규 계정 + 커스텀 리소스 자동 배포. 어떤 도구?
 
-A) CfCT
-B) AFT (Account Factory for Terraform)
-C) Account Factory만
-D) CDK
+A) AFT (Account Factory for Terraform)
+B) Account Factory만
+C) CDK
+D) CfCT
 
-**정답: B**
+**정답: A**
 해설: AFT가 Terraform 기반 GitOps. CfCT는 CloudFormation 기반. CDK는 Cloud Development Kit으로 별도 도구.
 
 ---
@@ -383,23 +383,23 @@ D) CDK
 **문제 5.** Landing Zone에서 표준 설정에서 벗어난 변경이 발생. 무엇이 감지?
 
 A) GuardDuty
-B) Control Tower Drift Detection
+B) Trusted Advisor
 C) Security Hub
-D) Trusted Advisor
+D) Control Tower Drift Detection
 
-**정답: B**
+**정답: D**
 해설: Control Tower Drift Detection이 매 시간 baseline과 실제 상태를 비교. 차이 발견 시 콘솔 알림 + Lambda로 자동 복구 트리거 가능. CloudFormation StackSet drift + 별도 Lambda 모니터링 조합.
 
 ---
 
 **문제 6.** Control Tower의 Detective 가드레일은 어떤 서비스 기반?
 
-A) SCP
-B) AWS Config Rule
+A) WAF Rule
+B) SCP
 C) CloudFormation Hook
-D) WAF Rule
+D) AWS Config Rule
 
-**정답: B**
+**정답: D**
 해설: Detective = Config Rule, Preventive = SCP, Proactive = CFN Hook. 세 가드레일의 백엔드 서비스를 정확히 매핑해야 함.
 
 ---
@@ -418,10 +418,10 @@ D) CloudFormation StackSets
 
 **문제 8.** Control Tower에서 OU를 만들 때 Organizations 콘솔에서 직접 만들면?
 
-A) 정상 동작
-B) Control Tower 인식 못함 → 가드레일 자동 부착 안 됨, "unregistered OU"로 표시
+A) Account Factory 동작 안 함
+B) 정상 동작
 C) 즉시 에러
-D) Account Factory 동작 안 함
+D) Control Tower 인식 못함 → 가드레일 자동 부착 안 됨, "unregistered OU"로 표시
 
-**정답: B**
+**정답: D**
 해설: Control Tower 인식 못 함. Control Tower 콘솔에서 OU 생성해야 "registered OU"로 등록되어 가드레일 자동 적용. 자주 나오는 함정.

@@ -456,24 +456,24 @@ Explanation: SQL Server TDS protocol + T-SQL compatibility + Aurora PG = Babelfi
 
 **Question 3.** To use DMS CDC with Oracle, what configuration must be enabled on the source DB?
 
-A) Enable Binary Log
-B) Enable ARCHIVELOG mode + Supplemental Logging
-C) Enable WAL logical replication
-D) Enable CDC feature (SQL Server style)
+A) Enable WAL logical replication
+B) Enable Binary Log
+C) Enable CDC feature (SQL Server style)
+D) Enable ARCHIVELOG mode + Supplemental Logging
 
-**Answer: B**
+**Answer: D**
 Explanation: Oracle CDC = LogMiner-based. ARCHIVELOG mode preserves Redo Log for DMS to read. Supplemental Logging includes old values of deleted rows in logs, so DMS can identify which rows were deleted. Binary Log is MySQL, WAL is PostgreSQL, CDC feature is SQL Server.
 
 ---
 
 **Question 4.** For MySQL → RDS MySQL migration (homogeneous engine), is SCT needed?
 
-A) Yes. Always use SCT
-B) No. DMS alone is sufficient for homogeneous engines
+A) No. DMS alone is sufficient for homogeneous engines
+B) Yes. Always use SCT
 C) Yes. Must convert MySQL version differences
 D) Yes. RDS uses different SQL dialect
 
-**Answer: B**
+**Answer: A**
 Explanation: Homogeneous engine migration (MySQL → RDS MySQL) needs no schema conversion, so DMS alone suffices. SCT is for heterogeneous engines (Oracle → PostgreSQL, SQL Server → Aurora) needing schema/code conversion.
 
 ---
@@ -504,12 +504,12 @@ Explanation: ADS: universal discovery for entire server infrastructure (CPU, mem
 
 **Question 7.** Top reason to choose DMS Serverless?
 
-A) Completely free
-B) Auto-scale without choosing Replication Instance size, minimal operational burden
-C) On-premises only
-D) Heterogeneous conversion without SCT
+A) On-premises only
+B) Heterogeneous conversion without SCT
+C) Completely free
+D) Auto-scale without choosing Replication Instance size, minimal operational burden
 
-**Answer: B**
+**Answer: D**
 Explanation: DMS Serverless: AWS auto-manages Replication Instance (EC2) and auto-scales per traffic. Eliminates instance type selection and manual scaling burden. Billed per DCU (DMS Capacity Unit) usage. SCT still required separately.
 
 ---

@@ -257,36 +257,36 @@ Next week follows naturally from here. If this week was about "how to block," We
 
 **Question 1.** A global web app is simultaneously hit by SQLi attempts, a large-scale SYN flood, and login brute-force attacks. The origin is ALB+EC2. What is the most appropriate integrated design?
 
-A) Attach WAF only to the ALB and scale up the EC2 instances  
-B) Place CloudFront in front + CLOUDFRONT-scope WAF (SQLi managed rules + `/login` rate-based rule) + Shield Advanced + block direct origin access (prefix list/secret header)  
+A) Place CloudFront in front + CLOUDFRONT-scope WAF (SQLi managed rules + `/login` rate-based rule) + Shield Advanced + block direct origin access (prefix list/secret header)  
+B) Only distribute traffic with Route 53 weighted routing  
 C) Manually block all suspicious IPs with a NACL  
-D) Only distribute traffic with Route 53 weighted routing  
+D) Attach WAF only to the ALB and scale up the EC2 instances  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Because the three threats are at different layers, controls for each layer must be combined at the edge. Placing CloudFront in front consolidates entry at the edge; WAF handles SQLi (L7 filtering) and login brute force (rate-based); Shield Advanced handles the SYN flood (L3/4 absorption) and cost protection; and blocking direct origin access prevents bypass. Protecting only the ALB provides no edge absorption, and manual NACL blocking or simple traffic distribution cannot stop this combined threat.
 
 ---
 
 **Question 2.** You want to restrict outbound traffic from the workload VPCs of 100 accounts to approved domains only, apply IPS, and operate it centrally. What is the most appropriate architecture?
 
-A) Deploy Network Firewall individually in each VPC  
-B) Transit Gateway hub + Network Firewall in a central inspection VPC (domain allow-list + Suricata IPS) + TGW appliance mode + central deployment with Firewall Manager  
-C) Whitelist domains with Security Groups  
-D) Block IPs with a NACL in each VPC  
+A) Whitelist domains with Security Groups  
+B) Block IPs with a NACL in each VPC  
+C) Deploy Network Firewall individually in each VPC  
+D) Transit Gateway hub + Network Firewall in a central inspection VPC (domain allow-list + Suricata IPS) + TGW appliance mode + central deployment with Firewall Manager  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: For multi-account central inspection, the correct answer is the choke point pattern: a TGW hub with Network Firewall in a dedicated inspection VPC, appliance mode to guarantee stateful symmetry, and Firewall Manager to deploy policy centrally. Deploying individually per VPC is inefficient in operations and cost, and Security Groups/NACLs cannot do domain (SNI/Host) based control or IPS.
 
 ---
 
 **Question 3.** A design that assumed Shield Standard alone was sufficient failed when the application received an L7 HTTP GET flood. What is the correct remediation?
 
-A) Re-enable Shield Standard  
-B) Limit the request rate per IP/custom key with a WAF rate-based rule (combined with Shield Advanced automatic L7 mitigation if needed)  
-C) Increase the instance type  
+A) Increase the instance type  
+B) Re-enable Shield Standard  
+C) Limit the request rate per IP/custom key with a WAF rate-based rule (combined with Shield Advanced automatic L7 mitigation if needed)  
 D) Lower the Route 53 TTL  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Shield Standard mainly absorbs L3/L4 attacks, so it cannot precisely block an L7 HTTP flood. For an L7 flood, the direct control is a WAF rate-based rule that measures and blocks the request rate per IP/custom key, and it can be combined with the automatic application layer mitigation of Shield Advanced. Scaling instances or changing the TTL is not a fundamental mitigation.
 
 ---
@@ -305,9 +305,9 @@ Explanation: A CloudFront signed URL is validated at the edge, so it sits on a p
 
 **Question 5.** Which of the following is NOT frequently cited as a "pitfall" in this week's control placement?
 
-A) Creating a WAF Web ACL whose scope (CLOUDFRONT/REGIONAL) does not match its target  
-B) Getting a 403 because the bucket policy and KMS key policy were not updated after configuring OAC  
-C) Inspection not occurring because traffic routing was not forced to the firewall endpoint for Network Firewall  
+A) Getting a 403 because the bucket policy and KMS key policy were not updated after configuring OAC  
+B) Inspection not occurring because traffic routing was not forced to the firewall endpoint for Network Firewall  
+C) Creating a WAF Web ACL whose scope (CLOUDFRONT/REGIONAL) does not match its target  
 D) Using ACM DNS validation so that the certificate can be renewed automatically  
 
 **Answer: D**  

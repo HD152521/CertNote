@@ -187,10 +187,10 @@ Explanation: Treat Missing Data = missing ignores the missing data points and ev
 
 **Question 2.** In one incident, the operations team had 20 alarms for EC2/RDS/ALB/ElastiCache fire at the same time, so PagerDuty paged 20 times. What is the most structural way to solve this?
 
-A) Raise the thresholds of all 20 alarms to lower the chance of simultaneous firing and reduce the number of alarms that fire at once
-B) Increase EvaluationPeriods and DatapointsToAlarm on all 20 alarms to suppress multiple firings caused by a temporary simultaneous spike
+A) Increase EvaluationPeriods and DatapointsToAlarm on all 20 alarms to suppress multiple firings caused by a temporary simultaneous spike
+B) Group highly correlated alarms to consolidate 20 into 10, and expose the rest only on a dashboard instead of through SNS
 C) Apply an Actions Suppressor to the 20 child alarms + combine them logically with a Composite Alarm → only the parent pages PagerDuty
-D) Group highly correlated alarms to consolidate 20 into 10, and expose the rest only on a dashboard instead of through SNS
+D) Raise the thresholds of all 20 alarms to lower the chance of simultaneous firing and reduce the number of alarms that fire at once
 
 **Answer: C**
 Explanation: This is the core use case for a Composite Alarm. The 20 child alarms each track their metric but have their actions disabled. When the Composite Alarm judges the "real service degradation" state with a logical combination such as "ALB 5xx AND (EC2 CPU OR RDS CPU)," only that one is connected to PagerDuty. Raising thresholds or increasing EvaluationPeriods creates a different problem, since detection itself becomes slower.
@@ -199,24 +199,24 @@ Explanation: This is the core use case for a Composite Alarm. The 20 child alarm
 
 **Question 3.** You created an alarm for 90% EC2 memory utilization, but you cannot find that metric in CloudWatch. What is the cause and the fix?
 
-A) Enabling Detailed Monitoring reduces the collection interval to 1 minute and adds the memory metric to AWS/EC2
-B) Memory is not among the EC2 default metrics. Install the CloudWatch Agent + configure the mem plugin + create the alarm in the custom namespace
-C) Memory is published not in AWS/EC2 but in a separate system namespace such as AWS/EC2/MemoryUtilization, so look for it there
-D) The metric is published in us-east-1 rather than the instance's home Region, so switch the console Region to us-east-1 and search
+A) Memory is not among the EC2 default metrics. Install the CloudWatch Agent + configure the mem plugin + create the alarm in the custom namespace
+B) Enabling Detailed Monitoring reduces the collection interval to 1 minute and adds the memory metric to AWS/EC2
+C) The metric is published in us-east-1 rather than the instance's home Region, so switch the console Region to us-east-1 and search
+D) Memory is published not in AWS/EC2 but in a separate system namespace such as AWS/EC2/MemoryUtilization, so look for it there
 
-**Answer: B**
+**Answer: A**
 Explanation: EC2 memory is information inside the guest OS that the hypervisor cannot see. If you install the CloudWatch Agent and add a `mem` section to the configuration file, the `mem_used_percent` metric is published to the `CWAgent` namespace (or the custom namespace you configured). When creating the alarm, you must select that namespace rather than `AWS/EC2`.
 
 ---
 
 **Question 4.** A company operates 5 AWS accounts. It wants to see EC2 CPU for all accounts on a single dashboard. What is the correct configuration?
 
-A) The dashboard in the Organizations management account automatically inherits member account metrics, so CPU for all accounts is visible with no additional setup
-B) CloudWatch Cross-Account Observability: create an OAM Sink in the Monitoring Account + create a Link in each account → specify accountId in the dashboard widgets
-C) Deploy the same dashboard to the 5 accounts with a CloudFormation StackSet, and view each account's own EC2 CPU in its own console
+A) CloudWatch Cross-Account Observability: create an OAM Sink in the Monitoring Account + create a Link in each account → specify accountId in the dashboard widgets
+B) Deploy the same dashboard to the 5 accounts with a CloudFormation StackSet, and view each account's own EC2 CPU in its own console
+C) The dashboard in the Organizations management account automatically inherits member account metrics, so CPU for all accounts is visible with no additional setup
 D) Copy CPU metric change events to the central account bus with an EventBridge rule in each account, then republish with PutMetricData to consolidate
 
-**Answer: B**
+**Answer: A**
 Explanation: The OAM (Observability Access Manager) Sink + Link structure is the standard for CloudWatch Cross-Account Observability. Create a Sink in the Monitoring Account and use the Sink policy to control which accounts can create a Link. When a Link is created in each Source Account, the other accounts' metrics become visible in the Monitoring Account console. You must specify `accountId` and `region` in the metric definitions of the dashboard widgets.
 
 ---
@@ -235,12 +235,12 @@ Explanation: RUM has no data in the early morning when there are no real users. 
 
 **Question 6.** You newly enabled an Anomaly Detection alarm, but it has not fired even once in 2 weeks. Is this normal or a problem?
 
-A) It is a permissions issue. If the alarm role lacks `cloudwatch:GetMetricData` and `PutAnomalyDetector` permissions, band evaluation fails silently
-B) It is normal. The service has been running stably for 2 weeks. Anomaly Detection bands stabilize after a minimum of 2 weeks of learning
-C) The `ANOMALY_DETECTION_BAND` expression is not connected to the alarm condition, so the model learns but the alarm cannot evaluate the metric
-D) The source metric was missing during the learning period, so the alarm stays in INSUFFICIENT_DATA and never fires
+A) The `ANOMALY_DETECTION_BAND` expression is not connected to the alarm condition, so the model learns but the alarm cannot evaluate the metric
+B) It is a permissions issue. If the alarm role lacks `cloudwatch:GetMetricData` and `PutAnomalyDetector` permissions, band evaluation fails silently
+C) The source metric was missing during the learning period, so the alarm stays in INSUFFICIENT_DATA and never fires
+D) It is normal. The service has been running stably for 2 weeks. Anomaly Detection bands stabilize after a minimum of 2 weeks of learning
 
-**Answer: B**
+**Answer: D**
 Explanation: The Anomaly Detection ML model learns from a minimum of 2 weeks of data. During the learning period, it is normal for the band to be unstable or set wide so that no violations are detected. After 2 weeks, a more accurate band that reflects weekly seasonality (Monday-to-Friday pattern) forms. If the alarm did not fire for 2 weeks, the service is most likely operating normally.
 
 ---
@@ -260,23 +260,23 @@ Explanation: Lambda Active Tracing traces the Lambda execution itself as a Segme
 **Question 8.** You deployed the CloudWatch Agent to 100 EC2 instances, but on some instances the Agent configuration was reset (overwritten with a different configuration). How do you prevent this?
 
 A) Restart all instances with the broken configuration and reapply the Agent configuration through User Data bootstrapping
-B) Periodically enforce the desired configuration with an SSM State Manager Association (desired state enforcement)
-C) Redeploy the instances immutably with CloudFormation to reset the changed configuration based on a new AMI
-D) Use an IAM policy to Deny writes to the Agent configuration file (`amazon-cloudwatch-agent.json`) on the EC2 instance, blocking modification at the source
+B) Use an IAM policy to Deny writes to the Agent configuration file (`amazon-cloudwatch-agent.json`) on the EC2 instance, blocking modification at the source
+C) Periodically enforce the desired configuration with an SSM State Manager Association (desired state enforcement)
+D) Redeploy the instances immutably with CloudFormation to reset the changed configuration based on a new AMI
 
-**Answer: B**
+**Answer: C**
 Explanation: The core feature of SSM State Manager is "automatic drift correction." If you set the Association to rate(24 hours), it reconfigures the Agent from the configuration in SSM Parameter Store every 24 hours. Even if someone changes the configuration, it is automatically restored to the original on the next Association run. Blocking file modification with an IAM policy is difficult at the process level inside EC2.
 
 ---
 
 **Question 9.** What is the biggest practical benefit of using ServiceLens?
 
-A) It combines Traces and Logs into a single view and removes duplicate storage, so X-Ray and Logs retention costs are reduced automatically
-B) When you select an error Trace in the X-Ray Service Map, you can jump immediately to the CloudWatch Logs of that Lambda/ECS
-C) It analyzes Service Map traffic patterns and automatically optimizes the Reservoir and Fixed Rate of X-Ray Sampling Rules
+A) It analyzes Service Map traffic patterns and automatically optimizes the Reservoir and Fixed Rate of X-Ray Sampling Rules
+B) It combines Traces and Logs into a single view and removes duplicate storage, so X-Ray and Logs retention costs are reduced automatically
+C) When you select an error Trace in the X-Ray Service Map, you can jump immediately to the CloudWatch Logs of that Lambda/ECS
 D) Synthetic traffic results from Synthetics Canary are automatically merged into Service Map nodes, showing even external availability on one screen
 
-**Answer: B**
+**Answer: C**
 Explanation: The core value of ServiceLens is "correlated telemetry." When you click "View logs" from a Trace ID with an error, the logs for that execution open immediately in the CloudWatch Logs of that Lambda function. It skips the process of manually searching the Log Group for the request_id, greatly reducing incident analysis time (MTTD).
 
 ---
@@ -284,11 +284,11 @@ Explanation: The core value of ServiceLens is "correlated telemetry." When you c
 **Question 10.** X-Ray cost has spiked. An API with traffic of 2000 RPS currently uses the default sampling (Reservoir=1, Fixed Rate=5%). How can you reduce cost while ensuring that requests are always traced when errors occur?
 
 A) Disable X-Ray everywhere and analyze errors after the fact only through ERROR logs in CloudWatch Logs
-B) Lower the Fixed Rate of the default Sampling Rule to 1%, and handle requests with errors/Faults first through a separate Rule (Priority 1, FixedRate 1.0)
-C) Turn off X-Ray tracing and replace all request paths with EMF structured logs + Logs Insights, bringing Trace cost to 0
-D) Move the workload to a Region with a lower X-Ray unit price, keeping the same 100% sampling while only lowering the bill
+B) Move the workload to a Region with a lower X-Ray unit price, keeping the same 100% sampling while only lowering the bill
+C) Lower the Fixed Rate of the default Sampling Rule to 1%, and handle requests with errors/Faults first through a separate Rule (Priority 1, FixedRate 1.0)
+D) Turn off X-Ray tracing and replace all request paths with EMF structured logs + Logs Insights, bringing Trace cost to 0
 
-**Answer: B**
+**Answer: C**
 Explanation: If you filter requests by error/Fault conditions in an X-Ray Sampling Rule, you can lower the sampling rate for normal traffic while tracing errors at 100%. In an Advanced Sampling Rule, adding `errorCode` and `faultCode` conditions lets you apply a Fixed Rate of 1.0 to HTTP 5xx responses. Normal traffic at 1% + errors at 100% is the standard pattern that secures both cost savings and precision.
 
 ---

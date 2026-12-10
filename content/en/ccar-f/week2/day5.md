@@ -54,12 +54,12 @@
 
 **Question 1.** What is the most stable way to get output in a fixed format?
 
-A) Instruct only in words, "answer in JSON"  
-B) Enforce the output format with a schema that defines fields and types  
-C) Specify no output format at all  
+A) Enforce the output format with a schema that defines fields and types  
+B) Specify no output format at all  
+C) Instruct only in words, "answer in JSON"  
 D) Have the user fix the format themselves  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Instructing in words only can occasionally break the format. Enforcing it by defining fields and types in a schema is the most stable way to guarantee the format itself.
 
 ---
@@ -78,22 +78,22 @@ Explanation: A schema only enforces the shape, such as field names, types, and w
 
 **Question 3.** What must be considered together when designing an app that uses structured output?
 
-A) Never validate the response  
-B) Validation and retry logic in case the format breaks  
-C) Don't use a schema at all  
-D) Repeat retries without limit  
+A) Don't use a schema at all  
+B) Repeat retries without limit  
+C) Validation and retry logic in case the format breaks  
+D) Never validate the response  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Even with schema enforcement, parsing failures or missing required fields can occur. Validating the response on the app side and having retry logic with a limit is a stable design.
 
 ---
 
 **Question 4.** Which is the most appropriate description of using few-shot examples and schema enforcement together?
 
-A) They are mutually exclusive and cannot be used together  
-B) They can be used together, with the schema guaranteeing the format and the examples helping with the nuance of the content  
-C) Using them together always breaks the format  
-D) Only one of the two may be used to avoid legal problems  
+A) Using them together always breaks the format  
+B) Only one of the two may be used to avoid legal problems  
+C) They are mutually exclusive and cannot be used together  
+D) They can be used together, with the schema guaranteeing the format and the examples helping with the nuance of the content  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Schema enforcement and providing examples play different roles. While the schema guarantees the structural format, examples can help convey the nuance of content such as tone or decision criteria, so the two can be used together.

@@ -317,12 +317,12 @@ Explanation: Creating the DB connection inside the handler makes a new connectio
 
 **Question 11.** What is the maximum event age of a Lambda asynchronous invocation?
 
-A) 1 hour  
-B) 6 hours  
+A) 7 days  
+B) 1 hour  
 C) 24 hours  
-D) 7 days  
+D) 6 hours  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In Lambda asynchronous invocation, an event is held in the internal queue for up to 6 hours (21,600 seconds). If not processed within this time, it is discarded (or sent to the DLQ/Destinations if configured). You can set this value between 60 seconds and 21,600 seconds with `MaximumEventAgeInSeconds`. Lower this value when you want to discard old events that are past their usable processing window rather than send them to a DLQ.
 
 ---

@@ -282,12 +282,12 @@ phases:
 
 **문제 1.** S3 캐시와 Local Custom Cache의 가장 중요한 차이는 무엇인가?
 
-A) S3 캐시가 항상 더 빠르다
-B) S3 캐시는 빌드 간 영속적이고 모든 호스트에서 접근 가능하다; Local 캐시는 동일 빌드 호스트에만 유지된다
+A) S3 캐시는 빌드 간 영속적이고 모든 호스트에서 접근 가능하다; Local 캐시는 동일 빌드 호스트에만 유지된다
+B) S3 캐시는 Lambda compute에서만 동작한다
 C) Local 캐시만 `node_modules`를 저장할 수 있다
-D) S3 캐시는 Lambda compute에서만 동작한다
+D) S3 캐시가 항상 더 빠르다
 
-**정답: B**
+**정답: A**
 해설: 핵심 차이는 영속성과 호스트 의존성이다. CodeBuild는 빌드마다 다른 호스트에 배정될 수 있어 Local 캐시는 같은 호스트가 다시 배정될 때만 효과가 있다. S3 캐시는 어느 호스트에서든 동일한 버킷을 참조해 항상 이전 빌드의 캐시를 재사용할 수 있다. 대신 S3 캐시는 다운로드/업로드 오버헤드가 있다.
 
 ---
@@ -295,11 +295,11 @@ D) S3 캐시는 Lambda compute에서만 동작한다
 **문제 2.** Local Docker Layer Cache를 활성화하려면 반드시 필요한 설정은?
 
 A) S3 Cache와 함께 활성화
-B) `privilegedMode: true` (Docker-in-Docker를 위한 elevated privileges)
-C) VPC 모드 활성화
-D) ARM 컨테이너 타입 사용
+B) ARM 컨테이너 타입 사용
+C) `privilegedMode: true` (Docker-in-Docker를 위한 elevated privileges)
+D) VPC 모드 활성화
 
-**정답: B**
+**정답: C**
 해설: Local Docker Layer Cache는 빌드 컨테이너 안에서 Docker daemon을 실행해야 한다(Docker-in-Docker). 이를 위해 `privilegedMode: true`가 필수다. privilegedMode 없이 Docker Layer Cache를 설정하면 빌드가 시작은 되지만 레이어 캐시가 실제로 동작하지 않는다.
 
 ---
@@ -319,23 +319,23 @@ D) Compute Type을 2XLARGE로 업그레이드
 **문제 4.** Build Batch의 `fast-fail: false`로 설정했다. `unit_test`가 실패했을 때 `lint`의 동작은?
 
 A) `lint`도 즉시 중단된다
-B) `lint`는 `unit_test`에 의존하지 않으므로 계속 실행된다
-C) 전체 Batch가 중단된다
-D) `lint`가 `unit_test`를 재실행한다
+B) `lint`가 `unit_test`를 재실행한다
+C) `lint`는 `unit_test`에 의존하지 않으므로 계속 실행된다
+D) 전체 Batch가 중단된다
 
-**정답: B**
+**정답: C**
 해설: `fast-fail: false`이면 의존 관계가 없는 빌드 노드는 다른 노드의 실패에 영향받지 않고 계속 실행된다. `unit_test`와 `lint`가 병렬로 실행 중이라면, `unit_test`가 실패해도 `lint`는 독립적으로 완료된다. `fast-fail: true`라면 `lint`도 취소된다.
 
 ---
 
 **문제 5.** Reserved Capacity (Fleet) 도입이 효과적인 시나리오는?
 
-A) 하루 5회 미만의 빌드, 빌드당 30분
-B) 하루 200회 이상의 빌드, Provisioning 오버헤드가 전체 시간의 20%
+A) 하루 200회 이상의 빌드, Provisioning 오버헤드가 전체 시간의 20%
+B) 하루 5회 미만의 빌드, 빌드당 30분
 C) 단일 대용량 배치 빌드
 D) Lambda compute를 사용하는 빌드
 
-**정답: B**
+**정답: A**
 해설: Reserved Capacity는 워밍업된 컨테이너 pool을 유지하므로 고정 비용이 발생한다. 빌드 빈도가 높고 Provisioning 시간이 전체에서 의미있는 비중을 차지할 때 ROI가 양수가 된다. 하루 5회 빌드에서는 Fleet 유지 비용이 절감 효과를 초과한다. 빌드당 Provisioning 30초, 하루 200회면 1시간이 절감된다 — 이 시간의 비용이 Fleet 비용보다 크면 도입이 합리적이다.
 
 ---
@@ -343,23 +343,23 @@ D) Lambda compute를 사용하는 빌드
 **문제 6.** ECR Pull Through Cache를 사용하는 가장 중요한 이유는?
 
 A) ECR에 이미지를 직접 빌드하기 위해
-B) Docker Hub의 anonymous pull limit(100 pulls/6시간/IP)을 우회하고 CodeBuild 빌드가 ECR에서 base image를 가져오게 하기 위해
-C) Cross-region 이미지 복제를 위해
+B) Cross-region 이미지 복제를 위해
+C) Docker Hub의 anonymous pull limit(100 pulls/6시간/IP)을 우회하고 CodeBuild 빌드가 ECR에서 base image를 가져오게 하기 위해
 D) Multi-arch 이미지 생성을 위해
 
-**정답: B**
+**정답: C**
 해설: CodeBuild 빌드들이 NAT Gateway를 공유하면 같은 공인 IP에서 Docker Hub에 pull 요청이 몰린다. Rate Limit(100 pulls/6시간)을 초과하면 빌드가 "toomanyrequests" 오류로 실패한다. ECR Pull Through Cache를 설정하면 첫 번째 pull만 Docker Hub에서 가져오고, 이후 pull은 ECR에서 처리된다. 비용 절감과 신뢰성 향상이 동시에 된다.
 
 ---
 
 **문제 7.** Build Batch로 실행 중인 빌드의 총 실행 시간을 결정하는 것은?
 
-A) 모든 빌드 노드의 시간 합계
-B) 의존 그래프에서 Critical Path(가장 긴 경로)의 시간
-C) 가장 빠른 노드의 시간
-D) 첫 번째 노드의 시간
+A) 첫 번째 노드의 시간
+B) 모든 빌드 노드의 시간 합계
+C) 의존 그래프에서 Critical Path(가장 긴 경로)의 시간
+D) 가장 빠른 노드의 시간
 
-**정답: B**
+**정답: C**
 해설: 병렬 빌드에서 전체 실행 시간은 Critical Path, 즉 의존 관계 체인에서 가장 긴 경로의 시간이다. 예를 들어 `lint(2분)`, `unit_test(5분)`, `integration_test(3분, depends on unit_test)`, `package(4분, depends on lint+integration_test)`가 있다면 Critical Path는 `unit_test + integration_test + package = 12분`이다. `lint`는 병렬로 2분에 끝나지만 전체를 결정하지 않는다. 이것이 프로젝트 관리의 Critical Path Method(CPM)와 동일한 개념이다.
 
 ---

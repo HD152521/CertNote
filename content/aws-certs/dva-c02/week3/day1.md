@@ -264,12 +264,12 @@ D) Provisioned Concurrency가 반드시 함께 구성되어야 한다
 
 **문제 2.** 1,769MB 메모리를 가진 Lambda 함수는 몇 vCPU를 받는가?
 
-A) 0.5 vCPU  
-B) 1 vCPU  
-C) 2 vCPU  
-D) 메모리와 vCPU는 무관하다  
+A) 1 vCPU  
+B) 메모리와 vCPU는 무관하다  
+C) 0.5 vCPU  
+D) 2 vCPU  
 
-**정답: B**  
+**정답: A**  
 해설: Lambda는 1,769MB = 1 vCPU라는 비율로 CPU를 할당한다. 512MB는 약 0.29 vCPU, 3,008MB는 약 1.7 vCPU다. 이 때문에 CPU 집약적 작업(JSON 직렬화, 암호화, 이미지 처리)에서 메모리를 늘리면 실행 시간이 줄어 GB-초 비용이 오히려 낮아지는 경우가 있다. AWS Lambda Power Tuning 도구로 최적 메모리를 자동으로 찾을 수 있다.
 
 ---

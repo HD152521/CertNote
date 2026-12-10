@@ -227,15 +227,15 @@ D) 소스 아카이브의 압축을 해제한다
 
 **문제 6.** 커널 컴파일의 올바른 단계 순서는?
 
-A) make → make menuconfig → make install → make modules_install
+A) make menuconfig → make → make modules_install → make install
 
-B) make menuconfig → make → make modules_install → make install
+B) make modules_install → make menuconfig → make → make install
 
-C) make install → make → make menuconfig → make modules_install
+C) make → make menuconfig → make install → make modules_install
 
-D) make modules_install → make menuconfig → make → make install
+D) make install → make → make menuconfig → make modules_install
 
-**정답: B**
+**정답: A**
 
 해설: 먼저 `make menuconfig`로 설정(.config)하고, `make`로 커널 이미지와 모듈을 빌드한 뒤, `make modules_install`로 모듈을 `/lib/modules`에 설치하고, 마지막에 `make install`로 커널을 `/boot`에 두고 부트로더를 갱신한다. 설정→빌드→모듈설치→커널설치 순서가 핵심이며 나머지는 순서가 뒤섞여 있다.
 

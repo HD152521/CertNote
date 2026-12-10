@@ -130,12 +130,12 @@ Next week (Week 14) is **Resilience and DR Advanced**: Four DR strategies (Backu
 
 **Question 1.** "Minimal operational burden" + "switching from EC2 to Fargate". Which pillar?
 
-A) Reliability
-B) Operational Excellence
+A) Operational Excellence
+B) Reliability
 C) Cost
 D) Sustainability
 
-**Answer: B**
+**Answer: A**
 Explanation: "Minimal operational burden" is the direct-answer keyword for Operational Excellence. Switching to managed services (EC2 → Fargate, RDS → Aurora Serverless) is always Ops first. Cost and Sustainability improve incidentally, but the top priority is Ops.
 
 ---
@@ -154,36 +154,36 @@ Explanation: RTO, RPO, Multi-Region, and DR are the core of Reliability. A 5-min
 
 **Question 3.** "Change the DB password automatically every 30 days and update it without application downtime". Which tool + pillar?
 
-A) Reliability + RDS Multi-AZ
-B) Security + Secrets Manager automatic rotation
-C) Ops + Systems Manager Parameter Store
-D) Cost + IAM Role
+A) Security + Secrets Manager automatic rotation
+B) Reliability + RDS Multi-AZ
+C) Cost + IAM Role
+D) Ops + Systems Manager Parameter Store
 
-**Answer: B**
+**Answer: A**
 Explanation: Secrets Manager automatically invokes the password rotation Lambda, and RDS/Redshift/DocumentDB use native integration for non-disruptive updates. Parameter Store does not natively support rotation.
 
 ---
 
 **Question 4.** "Cost reduced by 30% + power reduced by 60% + equivalent performance by switching to Graviton". Which combination of pillars?
 
-A) Cost only
-B) Cost + Sustainability
-C) Performance only
-D) Reliability + Cost
+A) Performance only
+B) Cost only
+C) Reliability + Cost
+D) Cost + Sustainability
 
-**Answer: B**
+**Answer: D**
 Explanation: Graviton is based on ARM Neoverse and beats comparable x86 in both price and power. Satisfying the two pillars Cost + Sustainability at once is the typical Pro answer.
 
 ---
 
 **Question 5.** "Automatically verify DR recovery procedures every quarter". Which tool?
 
-A) Regular backups with AWS Backup
-B) Simulate production failures with FIS (Fault Injection Simulator)
-C) Regular checks with Trusted Advisor
-D) Config Rule
+A) Simulate production failures with FIS (Fault Injection Simulator)
+B) Regular checks with Trusted Advisor
+C) Config Rule
+D) Regular backups with AWS Backup
 
-**Answer: B**
+**Answer: A**
 Explanation: The key to "verifying" recovery procedures is injecting real failures to confirm the system recovers as intended. FIS runs EC2 termination, latency injection, API throttling, and more on a regular basis. Backup is simply a backup and not recovery verification.
 
 ---
@@ -202,36 +202,36 @@ Explanation: SSM Session Manager authenticates with IAM permissions without open
 
 **Question 7.** "Check carbon emissions monthly in the console + use them in ESG reporting". Which tool?
 
-A) Trusted Advisor
-B) Customer Carbon Footprint Tool (CCFT)
-C) Compute Optimizer
-D) Sustainability Lens
+A) Compute Optimizer
+B) Sustainability Lens
+C) Trusted Advisor
+D) Customer Carbon Footprint Tool (CCFT)
 
-**Answer: B**
+**Answer: D**
 Explanation: CCFT reports the Scope 1, 2, and 3 carbon emissions from AWS usage monthly. It can be used directly in ESG reporting. The Sustainability Lens is only an architecture guide, not a measurement tool.
 
 ---
 
 **Question 8.** "Track which IAM user called which API at what time + change auditing". Which tool?
 
-A) Config
-B) CloudTrail
-C) CloudWatch
-D) GuardDuty
+A) CloudTrail
+B) GuardDuty
+C) Config
+D) CloudWatch
 
-**Answer: B**
+**Answer: A**
 Explanation: CloudTrail records all API calls (console, SDK, CLI). Config tracks resource configuration changes (it does not track the IAM API calls themselves). Both belong to the Security pillar, but "who called" is CloudTrail.
 
 ---
 
 **Question 9.** "Other teams are prohibited from creating arbitrary infrastructure + only approved templates can be used". Which tool?
 
-A) Deny EC2 RunInstances with an IAM Policy
-B) Expose only approved Products with Service Catalog
-C) Automatically delete nonstandard resources with a Config Rule
-D) Deny all EC2 with an SCP
+A) Automatically delete nonstandard resources with a Config Rule
+B) Deny EC2 RunInstances with an IAM Policy
+C) Deny all EC2 with an SCP
+D) Expose only approved Products with Service Catalog
 
-**Answer: B**
+**Answer: D**
 Explanation: Service Catalog registers CloudFormation templates approved by the IT department as Products, so development teams can create resources only from Service Catalog. IAM/SCP are too broad, and Config is after-the-fact detection. The Pro answer is almost always a "preventive control + self-service" combination.
 
 ---

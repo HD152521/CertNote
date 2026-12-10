@@ -216,60 +216,60 @@ D) Beanstalk Custom Platform으로 환경 재생성
 
 **문제 2.** Image Builder Pipeline이 만든 AMI 중 보안 표준 미달인 것은 다른 리전/계정에 배포되지 않게 막으려 한다. 어떤 메커니즘이 적합한가?
 
-A) 수동으로 AMI를 매번 검토
-B) Recipe의 Component test phase에 SCAP/CIS Benchmark 검증 또는 `aws-inspector-scan` 액션 추가 — 실패 시 파이프라인 중단으로 Distribution이 실행되지 않음
-C) GuardDuty가 자동 차단
-D) IAM SCP
+A) IAM SCP
+B) 수동으로 AMI를 매번 검토
+C) Recipe의 Component test phase에 SCAP/CIS Benchmark 검증 또는 `aws-inspector-scan` 액션 추가 — 실패 시 파이프라인 중단으로 Distribution이 실행되지 않음
+D) GuardDuty가 자동 차단
 
-**정답: B**
+**정답: C**
 해설: Image Builder Component는 build → validate → test의 3단계 phase 구조. test phase가 실패하면 파이프라인 자체가 중단되어 Distribution Configuration이 실행되지 않는다. SCAP, CIS Benchmark, Inspector 스캔 등을 test phase에 넣으면 "shift-left security"가 가능. GuardDuty는 런타임 위협 탐지지 빌드 단계가 아님.
 
 ---
 
 **문제 3.** 1년치 누적된 EBS Snapshot의 비용이 폭증해 자동 정리 메커니즘이 필요하다. 가장 가벼우면서 EBS에 특화된 도구는?
 
-A) AWS Backup
-B) Data Lifecycle Manager (DLM) — 태그 기반 자동 생성 + retention 정책
+A) CloudWatch Logs Retention
+B) AWS Backup
 C) S3 Lifecycle Policy
-D) CloudWatch Logs Retention
+D) Data Lifecycle Manager (DLM) — 태그 기반 자동 생성 + retention 정책
 
-**정답: B**
+**정답: D**
 해설: DLM은 EBS Snapshot과 EBS-backed AMI 전용으로 가볍고 비용도 정책당 매우 저렴(거의 무료). AWS Backup도 EBS를 다룰 수 있지만 RDS/DynamoDB/EFS까지 폭넓게 다루는 더 무거운 도구. 단순 EBS 정리에는 DLM이 정답. 함정 — DLM의 RetainRule Count는 "성공한 스냅샷"만 세므로 실패 시 카운트되지 않는다는 점도 운영상 주의.
 
 ---
 
 **문제 4.** 다른 AWS 계정에 customer-managed KMS 키로 암호화된 AMI를 공유하려 한다. 추가로 필요한 단계는?
 
-A) AMI launch permission만 추가하면 충분
-B) AMI launch permission + EBS Snapshot create-volume permission + KMS Key Policy에 대상 계정의 Decrypt 권한 부여
+A) AMI launch permission + EBS Snapshot create-volume permission + KMS Key Policy에 대상 계정의 Decrypt 권한 부여
+B) AMI launch permission만 추가하면 충분
 C) IAM Role 추가
 D) S3 bucket policy 변경
 
-**정답: B**
+**정답: A**
 해설: AMI는 EBS Snapshot 메타데이터 포인터일 뿐이라 데이터 자체는 EBS Snapshot에 있다. AMI 공유 + Snapshot 공유 + KMS 키 권한 셋이 모두 필요. AWS-managed key(`aws/ebs`)는 cross-account 공유 불가능이므로 반드시 customer-managed key 사용. 대상 계정도 자기 IAM Role에서 해당 KMS 키 사용 권한을 가져야 함(Key Policy의 ARN으로 명시되어 있어야 활성화됨).
 
 ---
 
 **문제 5.** Image Builder Pipeline의 빌드 인스턴스는 어디서 실행되며, 인터넷 in-bound 접근이 필요한가?
 
-A) AWS 관리 환경에서 실행되며 사용자 VPC와 무관
-B) Infrastructure Configuration에 지정한 사용자 VPC의 임시 EC2에서 실행되며, SSM Session을 사용하므로 in-bound 인터넷이 필요 없음 (out-bound 또는 VPC Endpoint로 SSM/S3 도달만 필요)
+A) Fargate Task로 실행
+B) AWS 관리 환경에서 실행되며 사용자 VPC와 무관
 C) Lambda 컨테이너에서 실행
-D) Fargate Task로 실행
+D) Infrastructure Configuration에 지정한 사용자 VPC의 임시 EC2에서 실행되며, SSM Session을 사용하므로 in-bound 인터넷이 필요 없음 (out-bound 또는 VPC Endpoint로 SSM/S3 도달만 필요)
 
-**정답: B**
+**정답: D**
 해설: Image Builder는 사용자 계정의 임시 EC2 인스턴스를 생성해 빌드한다. 빌드 인스턴스 스펙(타입, VPC, SG, IAM)은 Infrastructure Configuration에 지정. 핵심 보안 특징은 빌드 인스턴스에 SSM Agent로 명령을 전달하므로 SSH 키 심을 필요가 없고 in-bound 22/3389 포트가 닫혀 있어도 동작. Out-bound는 SSM/S3/CloudWatch Logs endpoint만 도달 가능하면 되므로 private subnet + VPC Endpoint 조합으로 완전 격리 가능.
 
 ---
 
 **문제 6.** 기존 ASG에 새 Launch Template 버전(새 AMI 참조)을 적용했는데 기존 인스턴스는 그대로 있다. 모든 인스턴스를 안전하게 점진 교체하면서, 중간에 문제 발견 시 자동 롤백되려 한다. 가장 적합한 도구는?
 
-A) ASG의 desired-capacity를 0으로 설정 후 다시 증가
-B) EC2 Auto Scaling Instance Refresh — Rolling 전략, MinHealthyPercentage·CheckpointPercentages·자동 롤백 옵션 활용
-C) CloudFormation 스택 전체 재배포
-D) CodeDeploy In-place 배포
+A) EC2 Auto Scaling Instance Refresh — Rolling 전략, MinHealthyPercentage·CheckpointPercentages·자동 롤백 옵션 활용
+B) CloudFormation 스택 전체 재배포
+C) CodeDeploy In-place 배포
+D) ASG의 desired-capacity를 0으로 설정 후 다시 증가
 
-**정답: B**
+**정답: A**
 해설: Instance Refresh가 정확히 이 시나리오를 위한 기능. CheckpointPercentages로 단계별 검증(예: 20% → 50% → 100%), MinHealthyPercentage로 가용 인스턴스 비율 보장, CheckpointDelay로 각 단계 후 안정화 대기. 자동 롤백은 `AutoRollback: true`를 켜면 동작하며, CloudWatch Alarm(`AlarmSpecification`)을 지정하면 메트릭 이상 시에도 시작 전 구성으로 되돌린다. 함정 — Instance Refresh 없이 그냥 Launch Template을 바꿔도 자연 교체로 시간 지나면 수렴하지만 강제력은 없다.
 
 ---
@@ -277,11 +277,11 @@ D) CodeDeploy In-place 배포
 **문제 7.** 운영 중인 AMI를 deprecate해서 새 launch는 막되, 이미 그 AMI를 참조 중인 Launch Template은 계속 동작하도록 하고 싶다. 어떤 메커니즘이 적합한가?
 
 A) `aws ec2 deregister-image`로 AMI 삭제
-B) `aws ec2 enable-image-deprecation`으로 AMI를 deprecated 상태로 표시 — 콘솔/API에서 새 launch는 경고/필터링되지만 기존 ID 참조는 계속 동작, 추후 일정에 따라 deregister
-C) AMI 태그에 `status=deprecated` 추가
-D) IAM 정책으로 차단
+B) IAM 정책으로 차단
+C) `aws ec2 enable-image-deprecation`으로 AMI를 deprecated 상태로 표시 — 콘솔/API에서 새 launch는 경고/필터링되지만 기존 ID 참조는 계속 동작, 추후 일정에 따라 deregister
+D) AMI 태그에 `status=deprecated` 추가
 
-**정답: B**
+**정답: C**
 해설: 2022년 AWS가 정식 지원한 EC2 Image Deprecation 기능. `deprecation-time`을 미래 시점으로 지정하면 그 시간 이후 콘솔의 AMI 목록에서 기본 필터링되고 일부 API는 경고를 반환하지만, 실제 launch는 가능하다. 단순 deregister는 즉시 launch 불가능해져 기존 Launch Template 참조가 깨질 수 있다. 안전한 deprecation 워크플로 — ① `enable-image-deprecation`으로 표시 → ② 30일 grace period 동안 운영팀 마이그레이션 → ③ 그 후 deregister + snapshot 삭제. 컴플라이언스 환경(PCI-DSS 등)에서 필수 패턴.
 
 ---

@@ -63,36 +63,36 @@
 
 **Question 1.** When designing an enterprise Claude adoption, which is the most appropriate scope to address first?
 
-A) Only compare which model is cheapest  
-B) First draw a map that considers model, platform, integration, governance, and operations together  
-C) Once the integration (tools, MCP) design is done, everything else is resolved automatically  
+A) Once the integration (tools, MCP) design is done, everything else is resolved automatically  
+B) Only compare which model is cheapest  
+C) First draw a map that considers model, platform, integration, governance, and operations together  
 D) Collect only the business users' requirements and incorporate the other stakeholders later  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Enterprise adoption is not the choice of a single model but the joint design of five areas: model, platform, integration, governance, and operations. Finishing integration alone doesn't automatically resolve governance and operations, and stakeholder requirements must also be gathered together from the start.
 
 ---
 
 **Question 2.** What is the most common problem when non-functional requirements are not gathered early in requirements collection?
 
-A) The features don't work at all  
-B) After deployment, it may conflict with security, cost, or compliance requirements and the architecture may need to be redesigned  
-C) Model response speed always gets faster  
-D) The number of stakeholders decreases  
+A) After deployment, it may conflict with security, cost, or compliance requirements and the architecture may need to be redesigned  
+B) The features don't work at all  
+C) The number of stakeholders decreases  
+D) Model response speed always gets faster  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If non-functional requirements (security, cost, latency, compliance) are discovered late, they may conflict with architectural assumptions already made and require redesign. This is a separate problem from whether the features themselves work.
 
 ---
 
 **Question 3.** Of the five areas of enterprise adoption, where do the prompts, tools, MCP, context, and agent patterns covered in Foundations mainly belong?
 
-A) Model  
-B) Integration  
+A) Operations  
+B) Model  
 C) Governance  
-D) Operations  
+D) Integration  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Prompts, tools, MCP, context, and agent patterns are about "how to combine and use them," so they belong to the integration area. Model family selection, governance (permissions, auditing), and operations (cost, monitoring) are covered in separate areas.
 
 ---

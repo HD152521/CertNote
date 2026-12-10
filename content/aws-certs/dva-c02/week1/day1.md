@@ -138,11 +138,11 @@ aws sts get-caller-identity
 **문제 1.** boto3 클라이언트가 `s3 = boto3.client('s3')`로 생성됐을 때, region이 어떻게 결정되는가?
 
 A) 항상 us-east-1으로 고정된다
-B) `AWS_REGION` 환경변수 → `AWS_DEFAULT_REGION` → `~/.aws/config`의 default profile 순으로 탐색
+B) S3는 글로벌 서비스이므로 region이 무의미하다
 C) 가장 가까운 리전이 자동 선택된다
-D) S3는 글로벌 서비스이므로 region이 무의미하다
+D) `AWS_REGION` 환경변수 → `AWS_DEFAULT_REGION` → `~/.aws/config`의 default profile 순으로 탐색
 
-**정답: B**
+**정답: D**
 해설: boto3는 region을 명시하지 않으면 우선순위에 따라 환경변수와 설정 파일을 탐색한다. 정확한 순서는 ① 클라이언트 생성자의 `region_name`, ② `AWS_REGION` 환경변수, ③ `AWS_DEFAULT_REGION` 환경변수, ④ `~/.aws/config`의 활성 profile의 `region` 값. 어디서도 못 찾으면 `NoRegionError`를 던진다. S3 버킷 이름은 글로벌 네임스페이스지만 데이터는 특정 리전에 저장되므로 region 지정이 필요하다(예외적으로 `s3.amazonaws.com` 글로벌 endpoint도 존재하지만, 2020년 이후로는 region-aware endpoint가 권장된다).
 
 ---
@@ -173,12 +173,12 @@ D) 항상 리전의 첫 번째 AZ에서 실행된다
 
 **문제 4.** Global Accelerator와 CloudFront 중 다음 시나리오에 적합한 것은? "전 세계 사용자에게 MQTT 기반 IoT 메시징 서비스를 제공해야 한다."
 
-A) CloudFront (모든 글로벌 트래픽 가속에 적합)
-B) Global Accelerator (TCP/UDP 가속, MQTT는 TCP 기반)
-C) Route 53 Geolocation (지리 기반 분산)
-D) Direct Connect (모든 사용자에게 전용선 제공)
+A) Route 53 Geolocation (지리 기반 분산)
+B) CloudFront (모든 글로벌 트래픽 가속에 적합)
+C) Direct Connect (모든 사용자에게 전용선 제공)
+D) Global Accelerator (TCP/UDP 가속, MQTT는 TCP 기반)
 
-**정답: B**
+**정답: D**
 해설: CloudFront는 HTTP/HTTPS L7 캐시 중심이므로 MQTT(TCP 1883/8883)는 다룰 수 없다. Route 53 Geolocation은 DNS 응답만 분기시킬 뿐 트래픽 자체를 가속하지 않고, DNS TTL 때문에 페일오버가 분 단위다. Direct Connect는 특정 사업장 ↔ AWS 전용선이라 글로벌 사용자 분산에 안 맞는다. Global Accelerator는 BGP Anycast로 가장 가까운 엣지에 트래픽을 끌어들이고 AWS 백본망으로 전달해 TCP/UDP 모두에서 일관된 latency를 보장한다. 정적 IP 2개가 보장되므로 IoT 디바이스 펌웨어에 IP를 박아두기에도 적합하다.
 
 ---

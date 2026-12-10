@@ -434,24 +434,24 @@ In the next article we look at **AWS Control Tower and Landing Zone**, which att
 
 **Question 1.** Which statement about SCP is correct?
 
-A) Grants IAM permissions
-B) Applies to Management accounts
-C) Sets maximum limit (ceiling), not granting authorization
-D) Applies differently per region
+A) Applies differently per region
+B) Grants IAM permissions
+C) Applies to Management accounts
+D) Sets maximum limit (ceiling), not granting authorization
 
-**Answer: C**
+**Answer: D**
 Explanation: SCP is ceiling. Intersects with IAM policy. Doesn't apply to Management (intentional). Same SCP applies identically to all regions; region differentiation handled via Condition (`aws:RequestedRegion`).
 
 ---
 
 **Question 2.** Remove FullAWSAccess SCP on new OU, attach Allow-list with EC2 only. Result?
 
-A) No effect
-B) All OU accounts: EC2 OK, S3·DynamoDB etc. implicit Deny
+A) Org deleted
+B) No effect
 C) Management account only Deny
-D) Org deleted
+D) All OU accounts: EC2 OK, S3·DynamoDB etc. implicit Deny
 
-**Answer: B**
+**Answer: D**
 Explanation: SCP needs explicit Allow to work. Without FullAWSAccess, implicit Deny on unlisted actions. Even if IAM grants S3 Allow, SCP block takes priority.
 
 ---
@@ -459,11 +459,11 @@ Explanation: SCP needs explicit Allow to work. Without FullAWSAccess, implicit D
 **Question 3.** Korea data sovereignty: ap-northeast-2 only. Which SCP?
 
 A) Allow `aws:RequestedRegion = ap-northeast-2`
-B) Deny `aws:RequestedRegion != ap-northeast-2` + NotAction exceptions for global services (IAM, Org, Route53, CloudFront, GA, WAF)
+B) NACL
 C) Resource Policy
-D) NACL
+D) Deny `aws:RequestedRegion != ap-northeast-2` + NotAction exceptions for global services (IAM, Org, Route53, CloudFront, GA, WAF)
 
-**Answer: B**
+**Answer: D**
 Explanation: Deny pattern + global service NotAction exceptions standard. Global services routed to us-east-1 or are global, need exceptions or OU becomes non-functional. Without them, even `iam:CreateRole` blocked.
 
 ---
@@ -482,46 +482,46 @@ Explanation: SCP Deny — no IAM policy can break SCP. Standard baseline after E
 
 **Question 5.** Auto-allow new AWS services launched? Which SCP strategy?
 
-A) Allow-list
-B) Deny-list (FullAWSAccess + specific action Deny)
-C) Resource Policy
-D) Permission Boundary
+A) Resource Policy
+B) Permission Boundary
+C) Allow-list
+D) Deny-list (FullAWSAccess + specific action Deny)
 
-**Answer: B**
+**Answer: D**
 Explanation: Deny-list auto-allows new services. AWS launches 100+ yearly. Allow-list needs updates. Trade-off: new service attack surface risk → company must mandate pre-review. AWS itself recommends Deny-list.
 
 ---
 
 **Question 6.** Pre-validate SCP works correctly? Best?
 
-A) Attach directly to operating OU, monitor
-B) PolicyStaging OU (1 test account), validate + IAM Policy Simulator
-C) IAM User add
-D) Permission Boundary workaround
+A) Permission Boundary workaround
+B) IAM User add
+C) Attach directly to operating OU, monitor
+D) PolicyStaging OU (1 test account), validate + IAM Policy Simulator
 
-**Answer: B**
+**Answer: D**
 Explanation: PolicyStaging OU standard validation. IAM Policy Simulator supports Org SCP since 2020. AWS Access Analyzer Policy Generation also analyzes CloudTrail 90-day data.
 
 ---
 
 **Question 7.** SaaS: company-external Principal cannot access ANY S3 bucket in OU. One-place policy block. Best?
 
-A) Per-bucket Bucket Policy
-B) Lambda monitor
-C) Resource Control Policy (RCP) OU-level attach (`aws:PrincipalOrgID != o-xxxx` Deny)
-D) GuardDuty alert
+A) Lambda monitor
+B) GuardDuty alert
+C) Per-bucket Bucket Policy
+D) Resource Control Policy (RCP) OU-level attach (`aws:PrincipalOrgID != o-xxxx` Deny)
 
-**Answer: C**
+**Answer: D**
 Explanation: RCP (2024) Resource-side restriction. Define once, apply to all OU resources. Prevents 2017 Verizon·Accenture S3 public accidents structurally. SCP is Principal-side, RCP is Resource-side — complementary.
 
 ---
 
 **Question 8.** MFA-force SCP uses `BoolIfExists` not `Bool`. Why?
 
-A) Performance
-B) MFA key missing from request → `Bool` doesn't match → Deny doesn't work. `BoolIfExists` matches both key-present and key-absent cases
+A) Multi-region support
+B) Performance
 C) Cost
-D) Multi-region support
+D) MFA key missing from request → `Bool` doesn't match → Deny doesn't work. `BoolIfExists` matches both key-present and key-absent cases
 
-**Answer: B**
+**Answer: D**
 Explanation: Subtle difference but decides SCP function. SAML/some auth paths may lack `aws:MultiFactorAuthPresent` key entirely. `Bool` skips evaluation when key missing. `BoolIfExists` evaluates both cases → Deny both.

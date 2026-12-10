@@ -209,12 +209,12 @@ EKS IRSA(IAM Roles for Service Accounts)는 같은 메커니즘이다. EKS 클�
 
 **문제 1.** 계정 A의 IAM 사용자가 계정 B의 S3 버킷에 PutObject를 하려고 한다. 어떤 권한 설정이 필요한가?
 
-A) 계정 A 사용자의 identity policy에 `s3:PutObject` Allow만 있으면 된다
-B) 계정 B 버킷의 Bucket Policy에 계정 A 사용자 Allow만 있으면 된다
-C) 양쪽 모두 — 계정 A 사용자 identity policy Allow + 계정 B 버킷 정책 Allow
-D) 계정 A의 IAM Role을 만들고 계정 B에서 AssumeRole 해야 한다
+A) 양쪽 모두 — 계정 A 사용자 identity policy Allow + 계정 B 버킷 정책 Allow
+B) 계정 A의 IAM Role을 만들고 계정 B에서 AssumeRole 해야 한다
+C) 계정 B 버킷의 Bucket Policy에 계정 A 사용자 Allow만 있으면 된다
+D) 계정 A 사용자의 identity policy에 `s3:PutObject` Allow만 있으면 된다
 
-**정답: C**
+**정답: A**
 해설: Cross-Account 접근은 호출자 측 identity policy와 대상 측 resource policy 양쪽 모두에서 Allow가 필요하다. 한쪽만 있으면 거부. 같은 계정 내에서는 보통 identity policy 또는 resource policy 중 하나만으로 충분하지만, KMS 키 정책은 같은 계정 내에서도 양쪽 다 필요한 예외가 있다. SSE-KMS 버킷이면 KMS 키 정책에 `kms:GenerateDataKey`도 추가 필요.
 
 ---
@@ -222,35 +222,35 @@ D) 계정 A의 IAM Role을 만들고 계정 B에서 AssumeRole 해야 한다
 **문제 2.** 운영자가 개발자에게 IAM Role 생성 권한을 위임하면서 그 Role이 가질 수 있는 최대 권한을 제한하려고 한다. 가장 적합한 도구는?
 
 A) SCP
-B) Permission Boundary
-C) Session Policy
-D) Inline Policy
+B) Session Policy
+C) Inline Policy
+D) Permission Boundary
 
-**정답: B**
+**정답: D**
 해설: Permission Boundary는 User/Role 단위로 적용되는 권한 상한선. SCP는 계정·OU 단위라 더 큰 범위에 적용된다. 운영자는 개발자 그룹에 `iam:CreateRole` 권한을 주되 `iam:PermissionsBoundary` Condition으로 회사 표준 boundary 첨부를 강제하면, 개발자가 만든 Role의 effective permission은 자기 정책 ∩ boundary로 제한된다. Session Policy는 STS AssumeRole 호출 시 일시적으로 발급되는 자격증명에만 적용.
 
 ---
 
 **문제 3.** 한 EC2 인스턴스의 IAM Role에 `s3:PutObject Allow`가 있는데, KMS 암호화된 버킷에 PUT 시 AccessDenied가 난다. 가장 가능성 있는 원인은?
 
-A) 버킷 정책에 PutObject가 없다
-B) KMS 키 정책에 EC2 Role의 `kms:GenerateDataKey` 권한이 없다
-C) EC2 인스턴스의 IMDSv2가 비활성화돼 있다
-D) S3 SSE 알고리즘이 잘못 설정됐다
+A) EC2 인스턴스의 IMDSv2가 비활성화돼 있다
+B) 버킷 정책에 PutObject가 없다
+C) S3 SSE 알고리즘이 잘못 설정됐다
+D) KMS 키 정책에 EC2 Role의 `kms:GenerateDataKey` 권한이 없다
 
-**정답: B**
+**정답: D**
 해설: KMS 암호화된 객체를 PUT하려면 호출자가 `kms:GenerateDataKey`를, GET하려면 `kms:Decrypt`를 가져야 한다. 그 권한은 IAM Policy와 KMS Key Policy 양쪽에서 허용돼야 한다. IAM은 통과해도 Key Policy에 없으면 거부. 운영자가 가장 자주 헤매는 함정 중 하나. CloudTrail에서 `kms:GenerateDataKey` AccessDenied 이벤트가 별도로 찍히므로 그쪽 로그도 봐야 한다.
 
 ---
 
 **문제 4.** 운영자가 GitHub Actions에서 AWS로 배포할 때 access key를 GitHub Secret에 박는 대신 OIDC 페더레이션을 쓰려고 한다. 어떤 STS API를 사용하는가?
 
-A) AssumeRole
+A) AssumeRoleWithWebIdentity
 B) AssumeRoleWithSAML
-C) AssumeRoleWithWebIdentity
-D) GetSessionToken
+C) GetSessionToken
+D) AssumeRole
 
-**정답: C**
+**정답: A**
 해설: GitHub Actions는 OIDC IdP로 동작하므로 `AssumeRoleWithWebIdentity`를 호출한다. AWS STS는 GitHub이 발급한 OIDC 토큰을 검증하고 임시 자격증명을 발급한다. AssumeRoleWithSAML은 AD FS/Okta SAML 페더레이션, AssumeRole은 IAM 자격증명 기반. Trust Policy에는 GitHub의 OIDC provider ARN과 repo/branch sub claim을 명시한다.
 
 ---
@@ -258,9 +258,9 @@ D) GetSessionToken
 **문제 5.** IAM 정책 평가에서 명시적 Deny가 어디에서 나오든 항상 거부되는 이유는?
 
 A) AWS의 정책 평가 알고리즘이 deny-overrides 모델을 따르기 때문
-B) Deny는 SCP에서만 발생하므로
+B) IAM은 RBAC 모델이므로
 C) Permission Boundary가 자동으로 Deny를 우선시하므로
-D) IAM은 RBAC 모델이므로
+D) Deny는 SCP에서만 발생하므로
 
 **정답: A**
 해설: IAM 정책 평가는 본질적으로 deny-overrides 모델의 ABAC 구현. 어느 레이어(SCP, identity, resource, boundary, session)에서든 명시적 Deny가 한 번 나오면 최종 결과는 거부. 이 원칙이 권한 설계의 안전성을 보장한다.
@@ -269,10 +269,10 @@ D) IAM은 RBAC 모델이므로
 
 **문제 6.** 운영자가 EC2 인스턴스의 IAM Role 자격증명을 SDK로 가져오려고 한다. 어디서 가져오는가?
 
-A) /etc/aws/credentials 파일
-B) IMDS(http://169.254.169.254/latest/meta-data/iam/security-credentials/)
-C) 환경변수 AWS_ACCESS_KEY_ID
-D) STS GetSessionToken API
+A) STS GetSessionToken API
+B) 환경변수 AWS_ACCESS_KEY_ID
+C) /etc/aws/credentials 파일
+D) IMDS(http://169.254.169.254/latest/meta-data/iam/security-credentials/)
 
-**정답: B**
+**정답: D**
 해설: EC2 인스턴스 프로파일에 첨부된 IAM Role의 임시 자격증명은 IMDS에서 가져온다. AWS SDK는 자동으로 IMDS를 폴링해 자격증명을 갱신한다(기본 6시간 전 갱신). IMDSv2를 쓰면 PUT으로 세션 토큰을 먼저 받아야 한다. Role 자격증명은 STS가 발급한 것이지만 GetSessionToken은 IAM User용. EC2 측에서 보면 IMDS 경로가 표준.

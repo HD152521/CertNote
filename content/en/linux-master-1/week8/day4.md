@@ -242,15 +242,15 @@ Explanation: ARP is the protocol that converts an IP to a MAC, finding it by bro
 
 **Question 4.** What is the correct order of the 4 steps (DORA) of DHCP address assignment?
 
-A) Discover → Offer → Request → Acknowledge
+A) Offer → Discover → Acknowledge → Request
 
 B) Request → Offer → Discover → Acknowledge
 
-C) Offer → Discover → Acknowledge → Request
+C) Discover → Request → Offer → Acknowledge
 
-D) Discover → Request → Offer → Acknowledge
+D) Discover → Offer → Request → Acknowledge
 
-**Answer: A**
+**Answer: D**
 
 Explanation: DHCP operates in the order Discover, Offer, Request, Acknowledge, remembered by the acronym DORA. The client looks for a server (Discover), the server proposes an IP (Offer), the client requests that IP (Request), and the server confirms (Acknowledge). The other choices have the order scrambled and are wrong.
 

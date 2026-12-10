@@ -181,36 +181,36 @@ Explanation: GA provides 2 static IPs via BGP Anycast, failing over within secon
 
 **Question 6.** A company deploys to AWS Lambda from GitHub Actions. The security team requires "no long-lived AWS Access Keys stored in GitHub Secrets." How to solve?
 
-A) Create a dedicated IAM User and automate 90-day key rotation with Lambda
-B) Register an AWS OIDC Provider + AssumeRoleWithWebIdentity from GitHub Actions, restricting repo/branch via the sub claim in the Trust Policy
-C) GitHub Actions uploads a ZIP to S3 and an S3 event triggers the Lambda deployment
-D) Use CodePipeline + CodeBuild to pull the GitHub source and deploy to Lambda
+A) Register an AWS OIDC Provider + AssumeRoleWithWebIdentity from GitHub Actions, restricting repo/branch via the sub claim in the Trust Policy
+B) Create a dedicated IAM User and automate 90-day key rotation with Lambda
+C) Use CodePipeline + CodeBuild to pull the GitHub source and deploy to Lambda
+D) GitHub Actions uploads a ZIP to S3 and an S3 event triggers the Lambda deployment
 
-**Answer: B**
+**Answer: A**
 Explanation: GitHub has supported OIDC since 2021. Register the AWS OIDC Provider once, and GitHub Actions obtains temporary credentials with an OIDC id_token each time. No long-lived keys needed. It is essential to restrict `sub` (e.g., `repo:org/repo:ref:refs/heads/main`) via the Trust Policy's Condition so other repos/branches can't assume the same Role. Otherwise a confused-deputy variant attack is possible.
 
 ---
 
 **Question 7.** A company runs 100 EC2 instances for 4 hours for a nightly ETL batch (stateless, restartable). Minimize cost + meet the SLA (complete by 09:00 the next day).
 
-A) 100 On-Demand instances, prioritizing SLA assurance
-B) 100 3-year Standard RIs to minimize the hourly rate
-C) Spot Fleet with diverse instance families (capacity-optimized) + price-capacity-optimized
-D) 50 3-year RI baseline + 50 single-family Spot mix
+A) 100 3-year Standard RIs to minimize the hourly rate
+B) 100 On-Demand instances, prioritizing SLA assurance
+C) 50 3-year RI baseline + 50 single-family Spot mix
+D) Spot Fleet with diverse instance families (capacity-optimized) + price-capacity-optimized
 
-**Answer: C**
+**Answer: D**
 Explanation: Only 4 hours of use → RI is a loss. Stateless + restartable → Spot fits. Mixing diverse families (c5, c5n, c5a, m5) spreads the risk of a single family's capacity shortage. `price-capacity-optimized` (added 2022, recommended) optimizes price and capacity simultaneously.
 
 ---
 
 **Question 8.** A company applies authentication behind an ALB. The backend (Node.js) wants almost no auth code and just wants to receive user info. The most suitable method?
 
-A) Implement Passport.js + JWT verification in the backend
-B) Enable the ALB's Cognito integration + receive the X-Amzn-Oidc-Data header
+A) Validate JWTs at CloudFront + Lambda@Edge and forward to the origin
+B) Implement Passport.js + JWT verification in the backend
 C) API Gateway + Lambda Authorizer to validate tokens and forward to the backend
-D) Validate JWTs at CloudFront + Lambda@Edge and forward to the origin
+D) Enable the ALB's Cognito integration + receive the X-Amzn-Oidc-Data header
 
-**Answer: B**
+**Answer: D**
 Explanation: The ALB handles OIDC/Cognito authentication directly and passes the JWT to the backend in the X-Amzn-Oidc-Data header. Almost no backend code changes needed. Optimal if HTTP-based. gRPC and WebSocket need separate handling.
 
 ---
@@ -242,11 +242,11 @@ Explanation: With PrivateLink, the SaaS registers its service behind an NLB as a
 **Question 11.** A company has an AD with 200 employees. SSO access to 80 accounts in AWS Organizations. When an employee leaves, permissions must be revoked automatically across all accounts. The most suitable solution?
 
 A) Create IAM Users in each account and manually deactivate them in bulk upon departure
-B) IAM Identity Center + AD Connector + SCIM automatic synchronization
-C) Register a SAML IdP in each account and connect via AD federation
-D) Consolidate employees into a Cognito User Pool and map account permissions by group
+B) Register a SAML IdP in each account and connect via AD federation
+C) Consolidate employees into a Cognito User Pool and map account permissions by group
+D) IAM Identity Center + AD Connector + SCIM automatic synchronization
 
-**Answer: B**
+**Answer: D**
 Explanation: IAM Identity Center integrates with Organizations. Use the existing AD as the identity source via AD Connector. SCIM (RFC 7644) automatically syncs AD changes to AWS. The moment an employee leaves, permissions are revoked across all accounts. Deploy policies in bulk with Permission Sets.
 
 ---

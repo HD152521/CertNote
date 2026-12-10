@@ -60,24 +60,24 @@
 
 **Question 1.** Which best describes the approach this day recommends for handling feature differences between paths?
 
-A) Fix the feature-support table you checked now into the design document and never look at it again  
-B) Because feature support can change, keep the items and procedure to check in the document and re-check each time a decision is needed  
-C) Feature differences never change, so checking once is enough  
-D) Feature differences are not a consideration, and any path can be chosen  
+A) Feature differences never change, so checking once is enough  
+B) Feature differences are not a consideration, and any path can be chosen  
+C) Because feature support can change, keep the items and procedure to check in the document and re-check each time a decision is needed  
+D) Fix the feature-support table you checked now into the design document and never look at it again  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Feature differences between paths change often. So instead of memorizing a specific table or fixing it in a document, the recommended approach is to keep the items to check (region, feature release timing, and so on) and the procedure, and re-check whenever a decision is needed.
 
 ---
 
 **Question 2.** When an organization that already has an enterprise-wide contract with AWS and uses an internal IAM system chooses a path for adopting Claude, which item of the procedure should it check first?
 
-A) The model's token generation speed  
-B) Whether that path meshes with the existing contract and authentication system (AWS contract, IAM)  
-C) The language of the text the model generates  
-D) The location of the office coffee machine  
+A) The language of the text the model generates  
+B) The location of the office coffee machine  
+C) The model's token generation speed  
+D) Whether that path meshes with the existing contract and authentication system (AWS contract, IAM)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In path selection, whether the path meshes with the contract and authentication system the organization already has often weighs more than technical superiority. If an AWS contract and IAM already exist, the benefits of using that path (steps 1 and 4) can be decisive.
 
 ---
@@ -85,9 +85,9 @@ Explanation: In path selection, whether the path meshes with the contract and au
 **Question 3.** Which best describes the model's own capability (answer quality and so on) when comparing the direct API and routes via a cloud provider?
 
 A) The model's fundamental capability differs depending on the path  
-B) Whichever path you take, it comes from the same Claude model. What differs is the account, billing, authentication, region, and feature release timing  
-C) Going via a cloud provider is always slower  
-D) Only the direct API uses the real model, and the others return mock responses  
+B) Only the direct API uses the real model, and the others return mock responses  
+C) Whichever path you take, it comes from the same Claude model. What differs is the account, billing, authentication, region, and feature release timing  
+D) Going via a cloud provider is always slower  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Even when the path differs, the model itself is the same Claude model. What the choice of path changes are operational elements such as the account and billing party, authentication method, region, and the timing at which features open.

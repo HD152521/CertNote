@@ -143,46 +143,46 @@ This week's services are the history of internet infrastructure itself. DNS (198
 
 **Question 1.** Which is correct for the daemon name and port used by the DNS server BIND?
 
-A) bind, port 80
-B) named, port 53
-C) dhcpd, port 67
+A) named, port 53
+B) dhcpd, port 67
+C) bind, port 80
 D) httpd, port 443
 
-**Answer: B**
+**Answer: A**
 Explanation: BIND's daemon name is named, and the DNS port is 53 (UDP/TCP). The package name is bind, but the running daemon is named. 67 is DHCP, and 80/443 are the web.
 
 ---
 
 **Question 2.** Which is the correct order of the five timer fields of an SOA record?
 
-A) Refresh → Serial → Retry → Minimum → Expire
-B) Serial → Refresh → Retry → Expire → Minimum
+A) Expire → Serial → Refresh → Retry → Minimum
+B) Refresh → Serial → Retry → Minimum → Expire
 C) Serial → Retry → Refresh → Minimum → Expire
-D) Expire → Serial → Refresh → Retry → Minimum
+D) Serial → Refresh → Retry → Expire → Minimum
 
-**Answer: B**
+**Answer: D**
 Explanation: The SOA field order is Serial (serial number) → Refresh (check interval) → Retry → Expire (discard limit) → Minimum (negative cache TTL). Serial comes first, and you must raise this value when editing for the secondary server to update.
 
 ---
 
 **Question 3.** Which lists the 4 steps of DHCP IP assignment in order?
 
-A) Offer → Discover → Ack → Request
-B) Discover → Offer → Request → Ack
-C) Request → Offer → Discover → Ack
-D) Discover → Request → Offer → Ack
+A) Discover → Request → Offer → Ack
+B) Offer → Discover → Ack → Request
+C) Discover → Offer → Request → Ack
+D) Request → Offer → Discover → Ack
 
-**Answer: B**
+**Answer: C**
 Explanation: The DORA order — Discover → Offer → Request → Ack. The first DISCOVER is sent as a broadcast because there is no IP yet.
 
 ---
 
 **Question 4.** Which of the following is correct about NTP stratum?
 
-A) Stratum 0 is the unsynchronized state
-B) The larger the stratum number, the closer to the reference clock
+A) The larger the stratum number, the closer to the reference clock
+B) Stratum is a concept used only in chrony
 C) Stratum 1 is a primary server directly connected to the reference clock
-D) Stratum is a concept used only in chrony
+D) Stratum 0 is the unsynchronized state
 
 **Answer: C**
 Explanation: Stratum 0 is the reference clock itself (GPS, atomic clock), and stratum 1 is the primary server directly connected to it. The smaller the number the more accurate, and 16 means unsynchronized. Stratum is a standard NTP concept.
@@ -191,72 +191,72 @@ Explanation: Stratum 0 is the reference clock itself (GPS, atomic clock), and st
 
 **Question 5.** Which directive combination in dhcpd.conf is used to always assign the same IP to a device with a specific MAC address?
 
-A) `range` + `option routers`
-B) `hardware ethernet` + `fixed-address`
+A) `hardware ethernet` + `fixed-address`
+B) `subnet` + `netmask`
 C) `default-lease-time` + `max-lease-time`
-D) `subnet` + `netmask`
+D) `range` + `option routers`
 
-**Answer: B**
+**Answer: A**
 Explanation: Inside a `host` block, identify the MAC with `hardware ethernet` and specify the fixed IP with `fixed-address`. `range` is the dynamic pool, lease-time is the lease duration, and subnet/netmask define the network.
 
 ---
 
 **Question 6.** Which Nginx directive corresponds to Apache's DocumentRoot?
 
-A) `listen`
-B) `server_name`
-C) `root`
-D) `proxy_pass`
+A) `proxy_pass`
+B) `listen`
+C) `server_name`
+D) `root`
 
-**Answer: C**
+**Answer: D**
 Explanation: Nginx's `root` is the document root and corresponds to Apache's DocumentRoot. `listen` = Listen (port), `server_name` = ServerName (domain), and `proxy_pass` is the reverse proxy forwarding directive.
 
 ---
 
 **Question 7.** Which correctly pairs the virtual host method that serves several domains with a single IP address and the criterion Apache uses to distinguish sites?
 
-A) IP-based — Host header
-B) Name-based — HTTP Host header
-C) Name-based — client MAC
+A) Name-based — client MAC
+B) IP-based — Host header
+C) Name-based — HTTP Host header
 D) IP-based — port number
 
-**Answer: B**
+**Answer: C**
 Explanation: Name-based virtual hosts serve several domains with one IP and distinguish sites by the HTTP request's Host header. This became possible because HTTP/1.1 made the Host header mandatory. IP-based distinguishes by IP and needs an IP per site.
 
 ---
 
 **Question 8.** Which directive combination is used in Nginx to forward requests to backend servers behind it and distribute load across several backends?
 
-A) `root` + `index`
-B) `upstream` + `proxy_pass`
-C) `server_name` + `listen`
-D) `gzip` + `sendfile`
+A) `gzip` + `sendfile`
+B) `root` + `index`
+C) `upstream` + `proxy_pass`
+D) `server_name` + `listen`
 
-**Answer: B**
+**Answer: C**
 Explanation: Define the backend server group with `upstream` and forward requests with `proxy_pass http://group-name;`. This is the core configuration for reverse proxying and load balancing. root/index are for static serving, and gzip/sendfile are performance tuning.
 
 ---
 
 **Question 9.** Which of the following pairs a service with the wrong config syntax check command?
 
-A) DNS — `named-checkconf`
-B) Apache — `httpd -t`
-C) Nginx — `nginx -t`
-D) DHCP — `chronyc sources`
+A) Nginx — `nginx -t`
+B) DNS — `named-checkconf`
+C) DHCP — `chronyc sources`
+D) Apache — `httpd -t`
 
-**Answer: D**
+**Answer: C**
 Explanation: `chronyc sources` is the command to check NTP (chrony) time source status, not a DHCP check. DHCP is checked with `dhcpd -t` or `systemctl status dhcpd`. The others are paired correctly.
 
 ---
 
 **Question 10.** A client could not find a DHCP server and ended up with an IP in the 169.254.x.x range. Which is the correct description of this state?
 
-A) It properly received a private IP from DHCP
-B) It is an APIPA (link-local) address, a signal that no DHCP server was found
-C) It is a loopback address, so the network is fine
-D) It received a public IP
+A) It is a loopback address, so the network is fine
+B) It properly received a private IP from DHCP
+C) It received a public IP
+D) It is an APIPA (link-local) address, a signal that no DHCP server was found
 
-**Answer: B**
+**Answer: D**
 Explanation: 169.254.0.0/16 is the APIPA (automatic private IP assignment, link-local) range, automatically assigned when no DHCP response is received. That is, it is a signal of "DHCP server not found". 127 is loopback, and the private ranges are 10/172.16-31/192.168.
 
 ---
@@ -276,11 +276,11 @@ Explanation: Nginx does not support .htaccess and manages all configuration cent
 **Question 12.** When a user requests a web page, which is the most appropriate order of cooperation among this week's services?
 
 A) Get an IP from DNS, then resolve the name with DHCP
-B) Acquire an IP with DHCP → convert the domain to an IP with DNS → the web server responds
+B) DNS works only after time is synchronized with NTP
 C) Web server responds → DNS lookup → DHCP lease
-D) DNS works only after time is synchronized with NTP
+D) Acquire an IP with DHCP → convert the domain to an IP with DNS → the web server responds
 
-**Answer: B**
+**Answer: D**
 Explanation: The PC first leases its IP and DNS server info via DHCP (securing an address), converts the domain to an IP via DNS (name resolution), then connects to the web server (Nginx/Apache) at that IP and receives the response. NTP is supporting infrastructure for clock consistency between servers and is not a precondition for DNS to work.
 
 ---

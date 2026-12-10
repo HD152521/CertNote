@@ -297,24 +297,24 @@ D) CloudFront + Lambda@Edge
 
 **문제 4.** 한 회사가 매일 10시 정각에 트래픽이 5배 spike한다. ASG의 스케일 아웃이 5분 걸려 처음 5분은 응답 지연. 어떻게 개선하는가?
 
-A) Target Tracking을 더 공격적으로 설정
-B) Scheduled Scaling으로 09:55에 미리 스케일 아웃 + Warm Pool 200대 유지
-C) Step Scaling만 적용
-D) Predictive Scaling만 활성화
+A) Step Scaling만 적용
+B) Target Tracking을 더 공격적으로 설정
+C) Predictive Scaling만 활성화
+D) Scheduled Scaling으로 09:55에 미리 스케일 아웃 + Warm Pool 200대 유지
 
-**정답: B**
+**정답: D**
 해설: 예측 가능한 시간 spike → Scheduled + Warm Pool 조합. Warm Pool은 stopped 인스턴스를 미리 부팅 완료 상태로 유지해 시작 시간을 수십 초로 단축. Predictive는 정기 패턴 학습이라 단일 spike에는 Scheduled가 더 확실. Trade-off: Warm Pool 200대도 EBS 스토리지 비용 발생, sweet spot은 ASG 크기의 10-20%.
 
 ---
 
 **문제 5.** 한 회사가 HPC 워크로드(분산 ML training)에서 인스턴스 간 latency를 최소화하려고 한다. 어떻게 배치하는가?
 
-A) Spread Placement Group + 멀티 AZ
-B) Cluster Placement Group + EFA enabled p4d/p5
-C) Partition Placement Group
-D) Multi-AZ ASG
+A) Partition Placement Group
+B) Multi-AZ ASG
+C) Spread Placement Group + 멀티 AZ
+D) Cluster Placement Group + EFA enabled p4d/p5
 
-**정답: B**
+**정답: D**
 해설: 같은 AZ의 같은 고대역폭 네트워크 구간에 모아 latency 최소화(단일 랙에 국한되지는 않는다). EFA(Elastic Fabric Adapter)는 OS bypass로 RDMA 수준의 통신 가능. 400Gbps NIC. 단 같은 AZ라 가용성은 떨어짐(HPC는 보통 stateless·재실행 가능). Trade-off: Spread는 격리·가용성을 위해 7개/AZ 제한, Partition은 HDFS·Cassandra처럼 rack-aware 분산 시스템용.
 
 ---
@@ -335,21 +335,21 @@ E) 다른 리전에도 마운트 가능
 **문제 7.** 한 회사가 ALB 뒤에 인증을 적용하려 한다. 백엔드(Node.js HTTP API) 코드 수정을 최소화하려면?
 
 A) 백엔드에 Passport.js + JWT 검증 직접 구현
-B) ALB의 Cognito 통합 활성화 + X-Amzn-Oidc-Data 헤더 수신
+B) Lambda@Edge로 JWT 검증
 C) API Gateway + Lambda Authorizer
-D) Lambda@Edge로 JWT 검증
+D) ALB의 Cognito 통합 활성화 + X-Amzn-Oidc-Data 헤더 수신
 
-**정답: B**
+**정답: D**
 해설: ALB가 직접 OIDC/Cognito 인증을 처리하고 사용자 정보를 X-Amzn-Oidc-Data 헤더로 백엔드에 전달. 백엔드 코드 거의 수정 불필요(JWT signature만 검증). 단 HTTP 기반에만 적합, gRPC·WebSocket은 별도 처리. Trade-off: complex custom claim mapping이 필요하면 Lambda Authorizer가 더 유연.
 
 ---
 
 **문제 8.** 한 의료 영상 회사가 EC2에서 Llama-2 70B 추론에 월 GPU 비용 $80,000. PII 데이터로 SaaS API 불가. 비용 60% 절감 목표.
 
-A) p5.48xlarge × On-Demand
-B) p4d.24xlarge × 3-year RI
-C) Inf2.48xlarge + Neuron SDK로 모델 컴파일
-D) SageMaker Endpoint
+A) Inf2.48xlarge + Neuron SDK로 모델 컴파일
+B) p5.48xlarge × On-Demand
+C) SageMaker Endpoint
+D) p4d.24xlarge × 3-year RI
 
-**정답: C**
+**정답: A**
 해설: Inferentia2는 LLM 추론에 특화된 ASIC. inf2.48xlarge는 12개 Inferentia2 칩, 384GB HBM, $13/h. p4d.24xlarge($32.77/h) 대비 throughput 동일에 가격 60%+ 절감. Neuron SDK가 PyTorch 모델을 자동 변환. PII 데이터도 자기 VPC 안에서 처리. Trade-off: Inferentia는 모델 컴파일 시간이 필요하고 일부 연산(custom CUDA kernel)은 미지원.

@@ -236,15 +236,15 @@ D) Direct Connect 50개
 
 **문제 5.** Custom NACL을 만들었는데 inbound 80은 허용했는데 외부 응답이 안 온다. 원인은?
 
-A) SG가 거부
+A) IGW가 없음
 
-B) NACL stateless라 outbound ephemeral port range 미허용
+B) SG가 거부
 
-C) IGW가 없음
+C) Public IP 미부여
 
-D) Public IP 미부여
+D) NACL stateless라 outbound ephemeral port range 미허용
 
-**정답: B**
+**정답: D**
 해설: NACL stateless. 요청은 80으로 들어왔지만 응답은 클라이언트의 ephemeral port(1024-65535)를 목적지로 *outbound*로 나가야 한다. NACL은 connection 상태를 기억하지 못하므로 이 outbound 룰을 명시해야 한다. SG였으면 conntrack이 응답을 자동 허용. NACL의 운영 부담이 큰 가장 결정적 이유이고, 그래서 실무는 NACL을 광역 Deny(차단 IP 대역)에만 쓰고 세밀한 제어는 SG에 맡긴다.
 
 ---
@@ -311,15 +311,15 @@ D) GuardDuty
 
 **문제 10.** 같은 리전 두 AZ 사이의 데이터 전송에는 비용이 부과될까?
 
-A) 무료
+A) GB당 양방향 과금
 
-B) GB당 양방향 과금
+B) 무료
 
-C) 한 방향만 과금
+C) Peering 사용 시만 과금
 
-D) Peering 사용 시만 과금
+D) 한 방향만 과금
 
-**정답: B**
+**정답: A**
 해설: cross-AZ 데이터 전송은 양방향 모두 GB당 과금($0.01/GB 각 방향). 비용 최적화의 핵심 함정이고 Multi-AZ HA의 숨은 비용이다. EC2 인스턴스 간 통신·NLB cross-zone load balancing·Kafka 브로커 간 복제 등이 영향을 받는다(ALB cross-zone 트래픽 등 일부는 고객 과금에서 제외된다). *Single-AZ로 모든 워크로드를 묶으면 cross-AZ 비용은 0이지만 가용성도 0*이라는 trade-off가 본질. Week 10 비용 최적화에서 자세히 다룬다.
 
 ---

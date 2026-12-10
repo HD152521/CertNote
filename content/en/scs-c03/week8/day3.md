@@ -565,36 +565,36 @@ Explanation: For one-time after-the-fact investigation of large logs in S3, Athe
 
 **Question 2.** The cost of Athena CloudTrail queries is higher than expected. What is the most effective way to reduce it?
 
-A) Remove the WHERE clause  
-B) Filter on partition keys to enable partition pruning, and convert logs to a columnar format such as Parquet  
-C) Disable caching of query results  
-D) Change the Region to us-east-1  
+A) Change the Region to us-east-1  
+B) Disable caching of query results  
+C) Remove the WHERE clause  
+D) Filter on partition keys to enable partition pruning, and convert logs to a columnar format such as Parquet  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Athena charges by bytes scanned, so filtering on partition keys to induce pruning and converting to a columnar format (Parquet/ORC) so that only the needed columns and partitions are read greatly reduces cost. Removing WHERE actually causes a full scan, and caching and changing the Region are unrelated to the amount scanned.
 
 ---
 
 **Question 3.** During incident response, an operator wants to *immediately* see the trend of AccessDenied occurrences in Lambda logs arriving in CloudWatch Logs. What is the fastest tool without separate ingestion?
 
-A) Athena  
-B) CloudWatch Logs Insights  
+A) CloudWatch Logs Insights  
+B) S3 Select  
 C) Create a new OpenSearch domain  
-D) S3 Select  
+D) Athena  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If the logs are already in CloudWatch Logs and an immediate query is needed, Logs Insights is suitable. You can query and aggregate right away within a time range without separate ingestion. Athena/S3 Select target S3 data, and creating a new OpenSearch domain and ingesting into it during incident response lacks immediacy.
 
 ---
 
 **Question 4.** You want to identify the actual sources of instances behind a NAT Gateway using VPC Flow Logs. Which field is needed?
 
-A) The default field srcaddr alone is sufficient  
-B) Add pkt-srcaddr (the original address before NAT) to a custom format  
-C) The action field  
-D) The tcp-flags field  
+A) Add pkt-srcaddr (the original address before NAT) to a custom format  
+B) The action field  
+C) The tcp-flags field  
+D) The default field srcaddr alone is sufficient  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: For flows behind NAT/a load balancer, the default srcaddr shows the intermediate node's address, so you must add pkt-srcaddr to a custom format to identify the actual source before NAT. srcaddr alone cannot distinguish the original, and action (accept/reject) and tcp-flags (connection state) are unrelated to source identification.
 
 ---
@@ -603,10 +603,10 @@ Explanation: For flows behind NAT/a load balancer, the default srcaddr shows the
 
 A) Athena  
 B) CloudWatch Logs Insights  
-C) Amazon OpenSearch Service (ingested via Firehose)  
-D) Amazon Macie  
+C) Amazon Macie  
+D) Amazon OpenSearch Service (ingested via Firehose)  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Near-real-time indexing, dashboards, full-text search, and repeated correlation analysis are the domain of OpenSearch, and a pipeline that ingests logs through Firehose is standard. Athena is after-the-fact one-time SQL, Logs Insights is short-term operational querying, and Macie is an S3 sensitive data discovery tool, so none is meant for a continuous SIEM dashboard.
 
 ---

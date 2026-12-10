@@ -383,11 +383,11 @@ Explanation: When the "Out of Memory" pattern matches in the Subscription Filter
 **Question 6.** You want to analyze ERROR logs from 50 accounts in real time in a central security account via Cross-Account. What is the most appropriate pattern?
 
 A) Export to S3 from each account and run central Athena queries
-B) Subscription Filter on each account's Log Group → the central account's Log Destination (Kinesis Data Streams) → OpenSearch
+B) Replace with CloudTrail
 C) Create IAM Roles in the 50 accounts and poll GetLogEvents from the center every minute
-D) Replace with CloudTrail
+D) Subscription Filter on each account's Log Group → the central account's Log Destination (Kinesis Data Streams) → OpenSearch
 
-**Answer: B**
+**Answer: D**
 Explanation: Real-time requirement → Subscription Filter + Cross-Account Kinesis. Create the Logs Destination resource in the central account, and allow the source accounts' `logs:PutSubscriptionFilter` through the central account's Destination Policy. Do integrated search with Kibana in the central OpenSearch. CloudWatch Cross-Account Observability (2022) is also an alternative that achieves the same result more simply.
 
 ---

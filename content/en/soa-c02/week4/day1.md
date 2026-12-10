@@ -283,12 +283,12 @@ CloudTrail is not a tool only for "post-incident analysis." Integrated with Even
 
 **Question 1.** The security team needs to trace "who downloaded customer PII data from the production S3 bucket." What CloudTrail setting is needed?
 
-A) Enabling only Management Events is enough
-B) Enable S3 Data Events — track GetObject/PutObject on specific buckets
-C) Enable CloudTrail Insights
-D) GuardDuty S3 Protection alone is enough
+A) Enable S3 Data Events — track GetObject/PutObject on specific buckets
+B) GuardDuty S3 Protection alone is enough
+C) Enabling only Management Events is enough
+D) Enable CloudTrail Insights
 
-**Answer: B**
+**Answer: A**
 Explanation: An S3 object download (GetObject) is a Data Event. Management Events track only control plane operations such as `PutBucketPolicy` and `CreateBucket`. Data Events must be enabled on the target bucket for object-level access to be recorded. Since it incurs cost ($0.10/100K events), it is efficient to enable it selectively only for sensitive buckets.
 
 ---
@@ -307,24 +307,24 @@ Explanation: An Organization Trail automatically includes all current member acc
 
 **Question 3.** What is the purpose of CloudTrail Log File Validation?
 
-A) Reducing S3 storage cost
-B) A compliance feature that detects whether log files have been tampered with, using a SHA-256 hash chain
-C) Increasing real-time event streaming speed
+A) Increasing real-time event streaming speed
+B) Reducing S3 storage cost
+C) A compliance feature that detects whether log files have been tampered with, using a SHA-256 hash chain
 D) Enabling CloudWatch Logs integration
 
-**Answer: B**
+**Answer: C**
 Explanation: Log File Validation generates a digest file every hour and records the SHA-256 hash of each log file. The digest file itself is also signed with AWS's RSA key. With `aws cloudtrail validate-logs`, you can verify the integrity of all log files in a specified period. It is essential for proving log integrity in compliance audits (SOC 2, PCI-DSS, HIPAA).
 
 ---
 
 **Question 4.** You want to receive an SNS notification immediately when the Root user logs in to the console. What configuration is needed?
 
-A) CloudWatch Alarm + CloudTrail metric
-B) EventBridge Rule (aws.signin source + Root userIdentity pattern) → SNS Target
-C) Enable CloudTrail Insights
-D) Detect Root login with a Config Rule
+A) Detect Root login with a Config Rule
+B) Enable CloudTrail Insights
+C) EventBridge Rule (aws.signin source + Root userIdentity pattern) → SNS Target
+D) CloudWatch Alarm + CloudTrail metric
 
-**Answer: B**
+**Answer: C**
 Explanation: All CloudTrail events are automatically delivered to the EventBridge default bus. If you set the pattern `source: aws.signin`, `detail.userIdentity.type: Root` in an EventBridge Rule, the Rule triggers immediately on a Root login. Connecting SNS as the target sends email/SMS notifications. CloudTrail Insights detects anomalies in API call volume patterns and is not suited to real-time response to individual events.
 
 ---
@@ -332,11 +332,11 @@ Explanation: All CloudTrail events are automatically delivered to the EventBridg
 **Question 5.** You searched for an event from 6 months ago in the CloudTrail Event History console and it is not there. Why?
 
 A) The Region filter is set incorrectly
-B) Event History keeps events free for only up to 90 days. Data from 6 months ago is permanently lost if there was no Trail
-C) That event is a Data Event and needs a separate lookup
-D) IAM permissions are insufficient
+B) That event is a Data Event and needs a separate lookup
+C) IAM permissions are insufficient
+D) Event History keeps events free for only up to 90 days. Data from 6 months ago is permanently lost if there was no Trail
 
-**Answer: B**
+**Answer: D**
 Explanation: Event History is enabled automatically when an account is created, but it keeps only 90 days. If you did not create a Trail and store events in S3, events older than 90 days cannot be looked up. If a Trail existed, you can download the S3 objects directly or query them with Athena or CloudTrail Lake. "Losing events from 6 months ago because no Trail was created" is a situation that often occurs in real operations during security audits.
 
 ---

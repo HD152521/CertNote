@@ -169,34 +169,34 @@ These two pictures form the backdrop for every area of the SAA exam. In the next
 
 A) Wavelength Zone
 B) Local Zones
-C) Outposts
-D) Using a Region directly
+C) Using a Region directly
+D) Outposts
 
-**Answer: C**
+**Answer: D**
 Explanation: Outposts is what lets you place AWS hardware inside the customer's data center and use the same APIs/services. The key signals are regulation and sovereignty keywords like "inside HQ" and "data can't leave." Wavelength is a carrier 5G edge (not a customer DC), Local Zones are AWS-operated city-level mini Regions (not a customer DC), and using a Region directly sends data out to AWS facilities, so it can't meet the regulatory requirement. In practice, you'd also review that a **Direct Connect + keeping the HQ data center** combination can be cheaper than adopting Outposts.
 
 ---
 
 **Question 2.** Which of the following is AWS's responsibility when operating an EC2 instance?
 
-A) Guest OS patching
-B) Security group configuration
-C) Hypervisor security
+A) Hypervisor security
+B) Guest OS patching
+C) Security group configuration
 D) Checking application code for vulnerabilities
 
-**Answer: C**
+**Answer: A**
 Explanation: The hypervisor and everything below it is AWS's responsibility. Guest OS patching, SG/NACL, and application code are all the customer's responsibility. The key is that EC2 is IaaS, so OS patching is also the customer's job. If you moved the same workload to ECS Fargate, container host OS patching would shift to AWS, and if you moved it to Lambda, AWS would be responsible up through the runtime. In other words, if you understand it by the principle that "the higher the service's abstraction level, the higher the responsibility boundary moves," every question can be solved.
 
 ---
 
 **Question 3.** What provides the most consistent global latency for a TCP/UDP-based global game server?
 
-A) CloudFront + Lambda@Edge
-B) Global Accelerator
-C) Route 53 Geolocation
-D) Direct Connect
+A) Global Accelerator
+B) Direct Connect
+C) CloudFront + Lambda@Edge
+D) Route 53 Geolocation
 
-**Answer: B**
+**Answer: A**
 Explanation: CloudFront centers on HTTP/HTTPS L7 caching and can't handle non-HTTP traffic. Lambda@Edge also works only in an HTTP context. Route 53 Geolocation merely returns different DNS answers depending on the user's geographic location, so it **doesn't accelerate the traffic itself** (and failover takes minutes because of DNS TTLs). Direct Connect is a dedicated line between a specific site and AWS, so it doesn't fit a scenario of distributed global users. Global Accelerator pulls traffic into the nearest edge using BGP Anycast and delivers it over the AWS backbone network, guaranteeing consistent latency for both TCP and UDP.
 
 ---
@@ -204,33 +204,33 @@ Explanation: CloudFront centers on HTTP/HTTPS L7 caching and can't handle non-HT
 **Question 4.** Which of the following about S3 is correct?
 
 A) S3 buckets are a global service, so the data is also replicated globally
-B) S3 bucket names are a global namespace, but data is stored in a specific Region
+B) S3 is tied to an Availability Zone
 C) S3 data is automatically replicated to all Regions
-D) S3 is tied to an Availability Zone
+D) S3 bucket names are a global namespace, but data is stored in a specific Region
 
-**Answer: B**
+**Answer: D**
 Explanation: S3 bucket names resolve as DNS hostnames (`bucket-name.s3.region.amazonaws.com`), so **only the name is globally unique**, and the actual data is stored in the Region you chose at creation. To replicate data to another Region, you must separately configure **Cross-Region Replication (CRR)** or a **Multi-Region Access Point**. S3 automatically distributes data across multiple AZs within a Region (the secret behind 11 9's durability), but it isn't tied to an AZ; it's abstracted within the Region. For reference, until 2020 S3's read-after-write did not guarantee consistency in some scenarios, but since December 2020 it provides **strong read-after-write consistency**.
 
 ---
 
 **Question 5.** Which of the following is NOT a pillar of the Well-Architected Framework?
 
-A) Reliability
+A) Compliance
 B) Sustainability
-C) Compliance
+C) Reliability
 D) Operational Excellence
 
-**Answer: C**
+**Answer: A**
 Explanation: The 6 Pillars are Operational Excellence / Security / Reliability / Performance Efficiency / Cost Optimization / Sustainability (added in 2021). Compliance is a separate governance/audit area; in the W-AF it's only handled within the Security Pillar as data protection and audit traceability, and is not an independent pillar. In practice, Compliance means adhering to external standards such as PCI-DSS, HIPAA, and SOC 2, and AWS supports this with tools like Artifact, Config, and Audit Manager.
 
 ---
 
 **Question 6.** A company runs RDS Multi-AZ in the `ap-northeast-2` Region and wants to place a read replica in a separate Region (`ap-northeast-1`). What is the main benefit of this design?
 
-A) Recovery from a single-AZ failure
-B) Region-level disaster recovery (DR) + distributing concurrent read traffic
-C) IAM permission separation
-D) Improved CloudFront cache efficiency
+A) Improved CloudFront cache efficiency
+B) IAM permission separation
+C) Recovery from a single-AZ failure
+D) Region-level disaster recovery (DR) + distributing concurrent read traffic
 
-**Answer: B**
+**Answer: D**
 Explanation: The key is that the two mechanisms protect different dimensions. **Multi-AZ is HA within the same Region** (synchronous replication, automatic failover with an RTO of 1-2 minutes), and a **Cross-Region Read Replica is Region-level DR + global read traffic distribution** (asynchronous replication, manual promotion with an RTO of a few to tens of minutes). AZ isolation (HA) and Region isolation (DR) are separate tools that address different dimensions of risk. If you want a stricter RPO on the order of 1 second, you should move toward Aurora Global Database. An RDS Cross-Region Read Replica generally has an RPO of a few seconds to tens of seconds.

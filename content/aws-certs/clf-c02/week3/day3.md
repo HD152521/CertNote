@@ -227,12 +227,12 @@ CLF 시험은 이 네 가지를 자주 섞어서 헷갈리게 낸다. 가장 빠
 
 **문제 1.** EC2 인스턴스의 CPU 사용률을 시계열로 추적하고, 80%를 넘으면 알림을 보내려 한다. 가장 적합한 서비스는?
 
-A) AWS CloudTrail  
-B) Amazon CloudWatch  
-C) AWS Config  
+A) Amazon CloudWatch  
+B) AWS Config  
+C) AWS CloudTrail  
 D) AWS Systems Manager  
 
-**정답: B**  
+**정답: A**  
 해설: CloudWatch는 성능 지표를 수집하고 임계값 기반 경보(Alarm)를 제공하는 모니터링 서비스다. CloudTrail은 API 활동 기록(감사), Config는 설정 규정 준수, Systems Manager는 운영 작업용이라 성능 경보 용도가 아니다.
 
 ---
@@ -241,30 +241,30 @@ D) AWS Systems Manager
 
 A) Amazon CloudWatch  
 B) AWS Config  
-C) AWS CloudTrail  
-D) Amazon SNS  
+C) Amazon SNS  
+D) AWS CloudTrail  
 
-**정답: C**  
+**정답: D**  
 해설: CloudTrail은 계정 내 API 호출·활동을 기록하는 감사 로그 서비스로, 누가 언제 무엇을 했는지 추적한다. CloudWatch는 성능 모니터링, Config는 설정 상태 평가, SNS는 알림 발송이라 행위 추적에는 맞지 않는다.
 
 ---
 
 **문제 3.** "모든 S3 버킷은 암호화되어야 한다"는 회사 규칙을 위반하는 리소스를 자동으로 탐지하고 설정 이력을 추적하려 한다. 가장 적합한 서비스는?
 
-A) AWS Config  
+A) Amazon SQS  
 B) Amazon CloudWatch  
-C) AWS Systems Manager  
-D) Amazon SQS  
+C) AWS Config  
+D) AWS Systems Manager  
 
-**정답: A**  
+**정답: C**  
 해설: AWS Config는 리소스 설정을 기록하고 규칙(예: 버킷 암호화)에 대한 적합성을 평가하며 설정 이력을 남긴다. CloudWatch는 성능, Systems Manager는 운영 작업, SQS는 메시지 큐라서 설정 규정 준수 평가 기능이 없다.
 
 ---
 
 **문제 4.** 수백 대의 EC2 인스턴스에 SSH 키나 열린 포트 없이 OS 패치를 일괄 적용하려 한다. 가장 적합한 서비스는?
 
-A) Amazon CloudWatch  
-B) AWS CloudTrail  
+A) AWS CloudTrail  
+B) Amazon CloudWatch  
 C) AWS Systems Manager  
 D) AWS Config  
 

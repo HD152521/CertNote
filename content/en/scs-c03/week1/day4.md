@@ -501,24 +501,24 @@ STS issues **three expiring temporary credential components** (AccessKeyId `ASIA
 
 **Question 1.** What is the most fundamental reason STS temporary credentials are more secure than long-lived IAM user access keys?
 
-A) They are longer random strings and therefore impossible to guess  
-B) They have an expiration time, so even if exposed the damage is bounded in time  
-C) They are transmitted encrypted  
-D) They can only be issued from the root account  
+A) They can only be issued from the root account  
+B) They are transmitted encrypted  
+C) They have an expiration time, so even if exposed the damage is bounded in time  
+D) They are longer random strings and therefore impossible to guess  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Temporary credentials have an expiration (1 hour by default for AssumeRole, 12 hours maximum), so even if stolen they become useless after the validity period, bounding the damage in time. Length and transport encryption are not fundamental differences from long-lived keys, and temporary credentials are not root-only — every principal that assumes a role receives them.
 
 ---
 
 **Question 2.** A third-party monitoring SaaS uses the same SaaS account to AssumeRole into many customers' AWS accounts. What is the key mechanism that stops one customer from assuming another customer's role through the SaaS?
 
-A) Setting the trust policy's Principal to root  
-B) Specifying in the trust policy's Condition an `sts:ExternalId` that the third party issues per customer  
-C) Putting an ExternalId chosen arbitrarily by the customer into the trust policy  
+A) Putting an ExternalId chosen arbitrarily by the customer into the trust policy  
+B) Setting the trust policy's Principal to root  
+C) Specifying in the trust policy's Condition an `sts:ExternalId` that the third party issues per customer  
 D) Issuing an IAM user access key and handing it to the SaaS  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The ExternalId pins a value that the third party issues uniquely per customer into the trust policy condition, blocking the Confused Deputy attack. If the customer picks it arbitrarily, collisions or predictability can break the isolation, so the third party must be the issuer. Setting a root Principal alone does not isolate customers from each other, and issuing an access key creates the bigger risk of exposing long-lived credentials.
 
 ---
@@ -526,35 +526,35 @@ Explanation: The ExternalId pins a value that the third party issues uniquely pe
 **Question 3.** Which statement about role chaining (assuming another role while already in an assumed role) is correct?
 
 A) A chained session inherits the original role's MaxSessionDuration and can last up to 12 hours  
-B) When chaining, the maximum session duration is limited to 1 hour  
-C) Chaining simplifies permission tracing, so it is always recommended  
-D) Chaining does not require a trust policy  
+B) Chaining simplifies permission tracing, so it is always recommended  
+C) Chaining does not require a trust policy  
+D) When chaining, the maximum session duration is limited to 1 hour  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The maximum duration of a session issued through role chaining is fixed at 1 hour; the original role's longer MaxSessionDuration does not apply. Chaining actually obscures permission tracing, so it is best avoided where possible, and — as with every AssumeRole — the target role's trust policy must allow it.
 
 ---
 
 **Question 4.** When configuring GitHub Actions to assume an AWS role without long-lived access keys, which trust policy setting matters most for security?
 
-A) Set the `sub` condition to `repo:org/*` so every repo in the organization can assume the role  
-B) Narrow the `sub` condition to a specific repo and branch, such as `repo:org/repo:ref:refs/heads/main`  
+A) Narrow the `sub` condition to a specific repo and branch, such as `repo:org/repo:ref:refs/heads/main`  
+B) Skip the trust policy and just make the permission policy broad  
 C) Set the Principal to `*` so that any OIDC token is accepted  
-D) Skip the trust policy and just make the permission policy broad  
+D) Set the `sub` condition to `repo:org/*` so every repo in the organization can assume the role  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In OIDC federation you must narrow the `token.actions.githubusercontent.com:sub` condition to a specific repo and branch so that only that workflow can assume the role. `repo:org/*` or a Principal of `*` opens a path for any repo or token in the organization to hijack the role, and broadening permissions without a trust policy lets anyone assume it.
 
 ---
 
 **Question 5.** Which control should you apply most directly to prevent an incident where temporary credentials granted to an EC2 instance are stolen through an SSRF attack?
 
-A) Grant AdministratorAccess to the EC2 instance role to simplify operations  
-B) Enforce IMDSv2 (the token-based metadata service) and apply least privilege to the instance role  
-C) Store long-lived IAM user access keys directly on the EC2 instance  
-D) Extend the expiration of the temporary credentials to 12 hours  
+A) Store long-lived IAM user access keys directly on the EC2 instance  
+B) Grant AdministratorAccess to the EC2 instance role to simplify operations  
+C) Extend the expiration of the temporary credentials to 12 hours  
+D) Enforce IMDSv2 (the token-based metadata service) and apply least privilege to the instance role  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: IMDSv2 requires a session token, which makes stealing metadata and temporary credentials via SSRF far harder, and least privilege on the instance role limits the blast radius even if they are stolen. Granting admin enlarges the blast radius, storing long-lived keys is more dangerous still, and extending the expiration only lengthens the validity of stolen credentials, increasing the risk.
 
 ---

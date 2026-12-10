@@ -53,34 +53,34 @@
 
 **Question 1.** What is the main reason to pin the model ID to a specific version instead of "automatically tracking the latest version"?
 
-A) Because cost always gets cheaper  
-B) So the team controls when the model changes and prevents changes from entering without regression evaluation  
-C) Because pinning means you do not need to receive deprecation notices  
+A) Because pinning means you do not need to receive deprecation notices  
+B) Because cost always gets cheaper  
+C) So the team controls when the model changes and prevents changes from entering without regression evaluation  
 D) Because pinning the model ID has no effect on performance at all  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Automatic tracking risks behavior changing without notice. Pinning the version lets the team control the switch timing and whether regression evaluation happens. However, even when pinned, you must keep checking deprecation notices.
 
 ---
 
 **Question 2.** What problem most commonly occurs when you rush to change the model because of a deprecation and skip regression evaluation?
 
-A) Cost always goes down  
-B) You discover the quality drop only after the switch  
-C) The evaluation set is created anew automatically  
-D) Identifying the impact scope becomes unnecessary  
+A) You discover the quality drop only after the switch  
+B) The evaluation set is created anew automatically  
+C) Identifying the impact scope becomes unnecessary  
+D) Cost always goes down  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Regression evaluation is the procedure for checking the quality difference before and after the switch in advance. If you skip it, you discover problems only after they have entered production.
 
 ---
 
 **Question 3.** Which is the most appropriate condition that makes the "identify the impact scope" step of migration easier?
 
-A) Model IDs are scattered across several configuration files  
+A) The deprecation notice was never checked  
 B) Model IDs are managed together in one place (a configuration file, etc.)  
 C) No regression evaluation set was ever built  
-D) The deprecation notice was never checked  
+D) Model IDs are scattered across several configuration files  
 
 **Answer: B**  
 Explanation: When model IDs are scattered in many places, it is hard to find which services use that model. If you gather them in one place, one search identifies the impact scope.

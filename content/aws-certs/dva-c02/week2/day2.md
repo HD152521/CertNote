@@ -267,12 +267,12 @@ D) IMDSv2 토큰 만료
 
 **문제 4.** User Data 스크립트가 인스턴스 부팅 시 실행되지 않는다. 디버깅 첫 단계로 가장 적절한 것은?
 
-A) AMI를 새로 만든다
-B) `/var/log/cloud-init-output.log`와 `/var/log/cloud-init.log`를 확인한다
+A) `/var/log/cloud-init-output.log`와 `/var/log/cloud-init.log`를 확인한다
+B) IAM 인스턴스 프로파일을 제거한다
 C) 인스턴스를 다른 AZ로 옮긴다
-D) IAM 인스턴스 프로파일을 제거한다
+D) AMI를 새로 만든다
 
-**정답: B**
+**정답: A**
 해설: User Data는 cloud-init의 마지막 단계(`cloud-final.service`)에서 실행되며, 모든 출력은 `/var/log/cloud-init-output.log`에, cloud-init 자체의 동작 로그는 `/var/log/cloud-init.log`에 기록된다. 가장 흔한 실패 원인은 ① shebang(`#!/bin/bash`) 누락, ② Windows CRLF 줄바꿈, ③ User Data 안에서 외부 리소스 호출 시 IAM 권한 부족, ④ User Data 크기 16KB 초과. EC2 콘솔의 "Get System Log"나 `aws ec2 get-console-output`으로도 일부 부팅 로그를 볼 수 있다.
 
 ---
@@ -303,12 +303,12 @@ D) `ec2messages.amazonaws.com` endpoint를 사용한다
 
 **문제 7.** 다음 cloud-config YAML 중 매 부팅마다 실행되는 명령을 정의하는 부분은?
 
-A) `runcmd`
-B) `bootcmd`
-C) `scripts_per_boot`
-D) `write_files`
+A) `scripts_per_boot`
+B) `write_files`
+C) `runcmd`
+D) `bootcmd`
 
-**정답: C**
+**정답: A**
 해설: `runcmd`는 cloud-init "instance" frequency로 첫 부팅에 1회만 실행. `bootcmd`는 매 부팅마다 실행되지만 매우 이른 단계라 네트워크가 없을 수 있음. `scripts_per_boot`는 `/var/lib/cloud/scripts/per-boot/` 디렉터리의 스크립트를 매 부팅마다 실행. `write_files`는 명령이 아니라 파일 생성 디렉티브. User Data를 매 부팅마다 실행하려면 mime-multipart로 `text/x-shellscript-per-boot` 타입 part를 사용한다.
 
 ---

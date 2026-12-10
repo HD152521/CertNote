@@ -187,12 +187,12 @@ Next, we add code build atop CodeDeploy (CodeBuild), then orchestrate entire flo
 
 **Question 1.** AppSpec.yml hook order: after new version files copied to destination directory, permission setting, symlink creation, environment-specific config substitution occurs at?
 
-A) BeforeInstall  
-B) AfterInstall  
-C) ApplicationStart  
-D) ValidateService  
+A) ValidateService  
+B) ApplicationStart  
+C) BeforeInstall  
+D) AfterInstall  
 
-**Answer: B**
+**Answer: D**
 
 **Explanation:** 13-stage order: ApplicationStop → DownloadBundle(auto) → BeforeInstall → Install(auto) → AfterInstall → ApplicationStart → ValidateService. Post-copy exactly AfterInstall. BeforeInstall happens "pre-copy" (backup, install system packages). Separation: "pre-file tasks" vs "post-file tasks" fundamentally differ—permission-setting requires files present.
 
@@ -202,8 +202,8 @@ D) ValidateService
 
 A) CodeDeployDefault.LambdaCanary10Percent5Minutes  
 B) CodeDeployDefault.LambdaLinear10PercentEvery1Minute  
-C) CodeDeployDefault.LambdaAllAtOnce  
-D) CodeDeployDefault.HalfAtATime  
+C) CodeDeployDefault.HalfAtATime  
+D) CodeDeployDefault.LambdaAllAtOnce  
 
 **Answer: A**
 
@@ -213,12 +213,12 @@ D) CodeDeployDefault.HalfAtATime
 
 **Question 3.** EC2 Blue-Green: new ASG spawned, code installed, ALB Target Group register pre-operation. Ops verify script before traffic switch hook?
 
-A) ApplicationStart  
-B) ValidateService  
-C) BeforeAllowTraffic  
-D) AfterAllowTraffic  
+A) ValidateService  
+B) ApplicationStart  
+C) AfterAllowTraffic  
+D) BeforeAllowTraffic  
 
-**Answer: C**
+**Answer: D**
 
 **Explanation:** ValidateService = instance self-check (port open); happens pre-registration but not "pre-switch" intent. BeforeAllowTraffic = (also present in in-place deployments when a load balancer is attached) exact "pre-registration" timing. AfterAllowTraffic = post-registration. Split: "pre-production-traffic" vs "post-production-traffic" enable different validations.
 
@@ -226,12 +226,12 @@ D) AfterAllowTraffic
 
 **Question 4.** Ops config CodeDeploy auto-rollback on 5x 5xx error spike during deployment. How?
 
-A) Separate Lambda from CloudWatch Events  
-B) Deployment Group auto-rollback-configuration add `DEPLOYMENT_STOP_ON_ALARM`, alarm-configuration register CloudWatch Alarm  
-C) CloudWatch Synthetics only  
-D) IAM policy  
+A) CloudWatch Synthetics only  
+B) IAM policy  
+C) Deployment Group auto-rollback-configuration add `DEPLOYMENT_STOP_ON_ALARM`, alarm-configuration register CloudWatch Alarm  
+D) Separate Lambda from CloudWatch Events  
 
-**Answer: B**
+**Answer: C**
 
 **Explanation:** CodeDeploy native. AutoRollbackConfiguration events: `DEPLOYMENT_FAILURE` (hook fail), `DEPLOYMENT_STOP_ON_ALARM` (external alarm), `DEPLOYMENT_STOP_ON_REQUEST` (manual). AlarmConfiguration registers Alarm ARNs. `ignorePollAlarmFailure=false` safely halts if CloudWatch unreachable. Trap: Alarm rollback has 3+ min delay (metric eval + periods), safety net not primary defense.
 
@@ -239,12 +239,12 @@ D) IAM policy
 
 **Question 5.** EC2 CodeDeploy most-safe production deployment (1 per time, slowest)? Config?
 
-A) CodeDeployDefault.AllAtOnce  
-B) CodeDeployDefault.HalfAtATime  
-C) CodeDeployDefault.OneAtATime  
+A) CodeDeployDefault.OneAtATime  
+B) CodeDeployDefault.AllAtOnce  
+C) CodeDeployDefault.HalfAtATime  
 D) CodeDeployDefault.LambdaCanary10Percent5Minutes  
 
-**Answer: C**
+**Answer: A**
 
 **Explanation:** OneAtATime: one instance at time, safest, slowest. HalfAtATime: 50% capacity risk. AllAtOnce: downtime. LambdaCanary: Lambda-only. Trap: "safest" + "EC2" = OneAtATime. Caveat: 100-instance fleet = 100+ hours deployment; real ops use Custom Config (5-10% increments).
 
@@ -252,12 +252,12 @@ D) CodeDeployDefault.LambdaCanary10Percent5Minutes
 
 **Question 6.** ECS Blue-Green: production traffic pre-switch, validate synthetic test traffic on separate port (8080) hook?
 
-A) BeforeInstall  
-B) AfterInstall  
-C) AfterAllowTestTraffic  
+A) AfterAllowTestTraffic  
+B) BeforeInstall  
+C) AfterInstall  
 D) AfterAllowTraffic  
 
-**Answer: C**
+**Answer: A**
 
 **Explanation:** ECS Blue-Green: production listener (80), test listener (8080). New Task Set registers to test listener; AfterAllowTestTraffic runs smoke test via 8080. BeforeAllowTraffic: production-switch pre; AfterAllowTraffic: production post. ECS exclusive structure (EC2/Lambda absent), exam point.
 

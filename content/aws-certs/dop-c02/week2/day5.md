@@ -71,8 +71,8 @@ Week 2를 통과하면서 본 그림 — CodeCommit과 EventBridge의 트리거 
 PR 머지 시 main 브랜치에는 최소 2명 시니어 승인 + 보안 분석 통과 + 단위 테스트 통과를 요구한다. CodeCommit 환경에서 가장 적절한 구성은?
 
 A) Approval Rule Template으로 시니어 그룹 2명 명시 + EventBridge로 CodeBuild 트리거(보안 SAST + 단위 테스트) + 상태 결과를 PR 코멘트
-B) Lambda로 매번 수동 체크
-C) Slack으로 알림만
+B) Slack으로 알림만
+C) Lambda로 매번 수동 체크
 D) 운영팀이 매일 수동 머지
 
 **정답: A**
@@ -132,12 +132,12 @@ D) 외부 npmjs.com 직접 사용
 **문제 4.**
 회사가 "외부 npm 패키지가 삭제·변경되어도 빌드 재현 가능"을 원한다. 가장 적절한 구성은?
 
-A) `package-lock.json` 체크인 + CodeArtifact Upstream으로 npmjs 캐시 + 정기적으로 캐시 검증 + S3로 빌드 산출물 보관
-B) 매번 최신 패키지 다운로드
-C) S3에 수동으로 백업
-D) Snyk로 모니터링만
+A) 매번 최신 패키지 다운로드
+B) Snyk로 모니터링만
+C) `package-lock.json` 체크인 + CodeArtifact Upstream으로 npmjs 캐시 + 정기적으로 캐시 검증 + S3로 빌드 산출물 보관
+D) S3에 수동으로 백업
 
-**정답: A**
+**정답: C**
 해설: 빌드 재현성의 3축 — ① **Lock 파일**(정확한 버전 고정) ② **Upstream 캐시**(외부 삭제 보호) ③ **검증**(주기적 hash 비교). 2016년 `left-pad` 사건(11줄짜리 npm 패키지가 unpublish되어 React, Babel 등 수천 개 프로젝트 빌드 실패)이 이 패턴의 결정적 사례. 그 사건 이후 npm은 unpublish 정책을 강화했지만(72시간 내·25 다운로드 이하만 가능), 그래도 외부 의존을 100% 신뢰할 수 없다.
 
 > 2022년 3월 `node-ipc` 패키지의 메인테이너가 러시아·벨라루스 IP에 대해 파일 삭제 코드를 심은 사고(protestware). 같은 lock 파일이라도 새 minor 버전이 자동 설치되어 영향받았다. 교훈 — **lock 파일도 정기적으로 의존성 스캔(Snyk/Dependabot)을 통과해야 안전**하다.
@@ -194,8 +194,8 @@ D) 누출 후 Secrets Manager로 회전
 
 A) CodeArtifact 사설 네임스페이스 + 단일 Upstream 경유 + Lock 파일 + 게시 권한 분리(빌드 봇만 게시) + 의존성 차단 정책(`allow-publish: my-org-only`)
 B) 외부 npmjs 차단
-C) 인터넷 차단
-D) 빌드를 매번 수동 검증
+C) 빌드를 매번 수동 검증
+D) 인터넷 차단
 
 **정답: A**
 해설: **Dependency Confusion** 공격(Alex Birsan, 2021)의 정답 방어. Birsan은 Apple, Microsoft, Tesla, PayPal 등 35개 회사를 같은 기법으로 침투해서 \$130,000 bug bounty를 받았다. 핵심 메커니즘은 "사설 패키지 이름이 public에 동일 이름·더 높은 버전으로 존재하면 패키지 매니저가 public을 우선"한다는 점.
@@ -245,11 +245,11 @@ A(역순)는 가장 비싼 사고 비용 단계부터, C는 한 번에 도입 �
 한 회사가 EKS에 컨테이너 이미지 서명 검증을 도입하려 한다. AWS Signer for Containers와 cosign(Sigstore) 중 enterprise 환경에서 더 유리한 선택과 그 이유는?
 
 A) cosign — 무료
-B) AWS Signer — KMS-backed 키 관리, IAM 일원화, Notation/ratify 통한 EKS admission webhook 네이티브, AWS Organizations 거버넌스 통합
+B) AWS Signer — 더 빠름
 C) cosign — OIDC keyless가 더 강력
-D) AWS Signer — 더 빠름
+D) AWS Signer — KMS-backed 키 관리, IAM 일원화, Notation/ratify 통한 EKS admission webhook 네이티브, AWS Organizations 거버넌스 통합
 
-**정답: B**
+**정답: D**
 해설: enterprise 환경에서 핵심 요구는 ① **키 관리 일원화** (KMS) ② **거버넌스 통합** (Organizations, SCP) ③ **감사 추적** (CloudTrail) ④ **IAM 권한 일관성**. AWS Signer가 모두 충족한다. cosign keyless는 OSS 프로젝트에서 강력하지만, enterprise에서는 ① Fulcio/Rekor 외부 의존 ② OIDC provider 신뢰 체인 관리 부담 ③ AWS 거버넌스와 분리되는 게 단점.
 
 ```bash

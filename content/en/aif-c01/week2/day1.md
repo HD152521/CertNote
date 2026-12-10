@@ -115,12 +115,12 @@ Tomorrow we take a deep look at "data" itself, the fuel of this lifecycle. We wi
 
 **Question 1.** In the ML lifecycle, which stage must you go through right after collecting data and before training the model?
 
-A) Model deployment  
-B) Data preparation (cleaning and transformation)  
-C) Monitoring  
-D) Model evaluation  
+A) Model evaluation  
+B) Monitoring  
+C) Data preparation (cleaning and transformation)  
+D) Model deployment  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Real-world raw data is messy, with missing values, duplicates, and inconsistent formats, so before training you must go through the data preparation stage, which cleans the data and shapes it into a form that can be learned from. Deployment and monitoring come after training and evaluation, and evaluation is performed after training, so it is not the stage right before training.
 
 ---
@@ -139,12 +139,12 @@ Explanation: The distribution of real-world data changes over time (data drift),
 
 **Question 3.** Which data is most appropriate to use when measuring performance in the model evaluation stage?
 
-A) The data used for training  
-B) Data that was not used for training and that the model is seeing for the first time  
+A) Data that was not used for training and that the model is seeing for the first time  
+B) The data used for training  
 C) Raw data that has not been cleaned yet  
 D) Only data collected after deployment  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Since it is a given that the model does well on its training data (it has already seen it), real ability must be measured on data that was not used for training and that the model sees for the first time. If you evaluate only on training data, you cannot tell whether the model memorized the answers or truly generalized. Uncleaned raw data is unsuitable for evaluation, and evaluation is performed before deployment.
 
 ---
@@ -152,11 +152,11 @@ Explanation: Since it is a given that the model does well on its training data (
 **Question 4.** Which stage of the ML lifecycle does the maxim "Garbage In, Garbage Out" emphasize?
 
 A) Deployment  
-B) Monitoring  
-C) Data collection and preparation (data quality)  
-D) Model evaluation  
+B) Model evaluation  
+C) Monitoring  
+D) Data collection and preparation (data quality)  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: The maxim means that if the quality of the input data is poor, the result (the model) will be poor no matter how good the algorithm is, so it stresses the importance of the stages that collect and clean the data. Deployment, monitoring, and evaluation come after data quality has been secured, so they are not the direct target of this maxim.
 
 ---

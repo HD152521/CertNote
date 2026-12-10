@@ -256,72 +256,72 @@ GCP Cloud Deploy has multi-stage pipelines built-in to the service and integrate
 
 **Question 1.** What is the fundamental reason rollback is faster in an EC2 Blue/Green deployment than in an in-place deployment?
 
-A) Because EC2 instances are faster
-B) Because in Blue/Green the old instances (Blue) stay alive during the termination wait time, so rollback is possible instantly by only switching ALB traffic
+A) Because in Blue/Green the old instances (Blue) stay alive during the termination wait time, so rollback is possible instantly by only switching ALB traffic
+B) Because EC2 instances are faster
 C) Because the CodeDeploy agent is a newer version
 D) Because the S3 artifacts are smaller
 
-**Answer: B**
+**Answer: A**
 Explanation: The key advantage of Blue/Green is instant rollback. The old instances (Blue ASG) remain as they are during the termination wait time, so if a problem occurs, simply shifting the ALB target group weight back to Blue restores service within seconds. In-place has to repeat the entire deployment process of downloading and installing the previous version artifact again in order to roll back.
 
 ---
 
 **Question 2.** What happens when the `BeforeAllowTraffic` hook in a Lambda AppSpec returns a "Failed" status?
 
-A) The traffic shift proceeds to only 10% and stops
-B) The traffic shift never starts and the deployment is marked as failed; if automatic rollback is configured, the old version is kept
+A) The traffic shift never starts and the deployment is marked as failed; if automatic rollback is configured, the old version is kept
+B) The traffic shift proceeds to only 10% and stops
 C) The hook is ignored and the deployment continues
 D) It moves on to the next hook
 
-**Answer: B**
+**Answer: A**
 Explanation: `BeforeAllowTraffic` runs before the traffic shift. If this hook returns Failed, the alias weight change never happens — the deployment ends with real user traffic still going to the old version. If automatic rollback is configured, it is handled as a rollback for a deployment failure event.
 
 ---
 
 **Question 3.** What is the correct hook execution order in an EC2 AppSpec?
 
-A) BeforeInstall → ApplicationStop → Install → ApplicationStart → ValidateService
-B) ApplicationStop → DownloadBundle → BeforeInstall → Install → AfterInstall → ApplicationStart → ValidateService
-C) ApplicationStart → ValidateService → BeforeInstall → ApplicationStop
-D) Install → BeforeInstall → ApplicationStop → ApplicationStart
+A) ApplicationStart → ValidateService → BeforeInstall → ApplicationStop
+B) BeforeInstall → ApplicationStop → Install → ApplicationStart → ValidateService
+C) Install → BeforeInstall → ApplicationStop → ApplicationStart
+D) ApplicationStop → DownloadBundle → BeforeInstall → Install → AfterInstall → ApplicationStart → ValidateService
 
-**Answer: B**
+**Answer: D**
 Explanation: The EC2 AppSpec hook order is a frequently tested item that must be memorized. Stop → Download → BeforeInstall → Install → AfterInstall → Start → Validate. It is a logical order: "bring it down, download, prepare, install, clean up, bring it up, verify." On the first deployment, ApplicationStop is skipped.
 
 ---
 
 **Question 4.** What is the difference between `CodeDeployDefault.LambdaCanary10Percent5Minutes` and `LambdaLinear10PercentEvery1Minute` in a Lambda canary deployment?
 
-A) Canary shifts 10% → 90% after 5 minutes, and Linear increases by 10% every minute to reach 100% in 10 minutes
-B) They are identical
-C) Canary is for EC2 only, and Linear is for Lambda only
-D) Canary is the same as AllAtOnce
+A) They are identical
+B) Canary is for EC2 only, and Linear is for Lambda only
+C) Canary is the same as AllAtOnce
+D) Canary shifts 10% → 90% after 5 minutes, and Linear increases by 10% every minute to reach 100% in 10 minutes
 
-**Answer: A**
+**Answer: D**
 Explanation: Canary has two steps. After observing 10% for 5 minutes, if there is no problem, the remaining 90% is shifted immediately. Linear increases gradually by 10% every minute and reaches 100% in 10 minutes. Canary is suitable when a quick Go/No-Go decision is possible. Linear is suitable when you need to observe a gradual load increase.
 
 ---
 
 **Question 5.** You want to set up a Blue/Green deployment with CodeDeploy for on-premises servers. Is it possible?
 
-A) Yes, it works the same way
-B) No. On-premises supports only CodeDeploy in-place deployments
-C) Yes, if there is a VPN connection
+A) Yes, if there is a VPN connection
+B) Yes, it works the same way
+C) No. On-premises supports only CodeDeploy in-place deployments
 D) Yes, if you install the latest version of the CodeDeploy agent
 
-**Answer: B**
+**Answer: C**
 Explanation: Unlike EC2, CodeDeploy cannot automatically create new instances for on-premises instances. Blue/Green presupposes provisioning a new environment, but AWS does not control on-premises servers. Therefore on-premises supports only in-place deployments. This is a trap question that appears very often on the exam.
 
 ---
 
 **Question 6.** What does setting the termination wait time of an EC2 Blue/Green deployment to 1 hour mean?
 
-A) It waits 1 hour before the deployment starts
-B) The old instances are preserved for 1 hour after the 100% traffic shift completes — rolling back during this period instantly restores the old version
+A) The old instances are preserved for 1 hour after the 100% traffic shift completes — rolling back during this period instantly restores the old version
+B) Alarm monitoring is performed for 1 hour
 C) Hook execution is allowed up to 1 hour
-D) Alarm monitoring is performed for 1 hour
+D) It waits 1 hour before the deployment starts
 
-**Answer: B**
+**Answer: A**
 Explanation: The termination wait time is "how long to keep the old instances (Blue) alive after traffic has moved 100% to the new version." If a problem is found during this period, running Stop + Rollback from the CodeDeploy console or CLI instantly restores traffic to the old version. After 1 hour, the old instances are terminated automatically (cost savings).
 
 ---

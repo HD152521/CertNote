@@ -211,11 +211,11 @@ In the next post we review the whole of Week 9 with scenarios. We'll see how SSM
 **Question 1.** A payment service's RDS password must be rotated every 30 days. At peak, thousands of new connections per second are opened, and not a single connection failure is allowed. Which is most appropriate?
 
 A) Single User Rotation Lambda
-B) Multi User (Alternating Users) Rotation Lambda
-C) Manual rotation in a Parameter Store SecureString
+B) Manual rotation in a Parameter Store SecureString
+C) Multi User (Alternating Users) Rotation Lambda
 D) Change the password manually every day
 
-**Answer: B**
+**Answer: C**
 
 Explanation: With Single User rotation, there is a brief window between setSecret and finishSecret in which the actual database password and AWSCURRENT do not match, so in an environment with frequent new connections, some connections may try the old password and fail. Multi User rotation leaves the password of the user currently in use (alpha) untouched throughout the rotation, changes the unused user (beta), and then switches to it, so neither in-flight nor new connections are affected. It is the standard for true zero-downtime.
 

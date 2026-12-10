@@ -173,12 +173,12 @@ Explanation: Shield Advanced alone refunds DDoS-caused cost spikes as credits. S
 
 **Question 3.** CloudFront HTTPS needs ACM cert. Which region?
 
-A) Origin's region
+A) us-east-1
 B) ap-northeast-2
-C) us-east-1
-D) Any region works
+C) Any region works
+D) Origin's region
 
-**Answer: C**
+**Answer: A**
 
 Explanation: CloudFront global control plane in **us-east-1**. Certs from other regions won't attach. Regional resources use their own region. "CloudFront cert region" = us-east-1.
 
@@ -186,12 +186,12 @@ Explanation: CloudFront global control plane in **us-east-1**. Certs from other 
 
 **Question 4.** You try to install an ACM public certificate that was requested without export enabled directly on EC2 for TLS termination. Result?
 
-A) Works fine
-B) This certificate cannot be exported, so it cannot be installed on EC2 directly
+A) Private CA required
+B) Works fine
 C) Works if us-east-1 issued
-D) Private CA required
+D) This certificate cannot be exported, so it cannot be installed on EC2 directly
 
-**Answer: B**
+**Answer: D**
 
 Explanation: An ACM certificate requested without export enabled does not give up its private key, and TLS on EC2 needs the key file. Use ALB/CloudFront + ACM in front, or give EC2 a separate certificate (Let's Encrypt). (Since June 2025, a paid exportable certificate, enabled at request time, can be installed on EC2.)
 

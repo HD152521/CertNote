@@ -144,12 +144,12 @@ D) Parameter Store에 키를 저장하고 IAM 사용자 추가
 
 **문제 4.** 보안팀이 (1) EC2에 패치되지 않은 CVE가 있는지, (2) 누군가 비정상적으로 암호화폐 채굴 통신을 하는지, (3) S3에 주민번호 같은 PII가 있는지를 각각 탐지하려 한다. 올바른 서비스 조합은?
 
-A) (1) GuardDuty (2) Inspector (3) Config
-B) (1) Inspector (2) GuardDuty (3) Macie
-C) (1) Macie (2) Inspector (3) GuardDuty
-D) (1) Config (2) Macie (3) Inspector
+A) (1) Inspector (2) GuardDuty (3) Macie
+B) (1) GuardDuty (2) Inspector (3) Config
+C) (1) Config (2) Macie (3) Inspector
+D) (1) Macie (2) Inspector (3) GuardDuty
 
-**정답: B**
+**정답: A**
 
 해설: 세 탐지 서비스는 역할이 또렷이 갈린다 — **Inspector**는 EC2/컨테이너의 OS·소프트웨어 **취약점(CVE)** 스캔, **GuardDuty**는 로그를 ML 분석해 암호화폐 채굴·악성 IP 통신 같은 **위협 행동** 탐지, **Macie**는 S3의 **PII** 자동 분류다. 이 셋을 헷갈리게 만드는 게 도메인 1 최대 함정이다. 키워드 매칭: "CVE/패치" → Inspector, "비정상 행동/채굴/악성 IP" → GuardDuty, "민감정보/PII" → Macie. 셋 다 탐지만 하고 차단은 EventBridge+Lambda로 연결해야 한다.
 

@@ -253,11 +253,11 @@ D) 모든 사용자를 us-east-1에 가까운 VPN으로 연결
 **문제 3.** S3 Select에 대한 올바른 설명은?
 
 A) 여러 S3 버킷의 파일을 JOIN해서 조회할 수 있다
-B) 단일 객체 내에서 SQL로 필터링하여 필요한 데이터만 반환한다
-C) GROUP BY와 집계 함수를 완전히 지원한다
-D) 다운로드 비용 없이 무료로 사용 가능하다
+B) 다운로드 비용 없이 무료로 사용 가능하다
+C) 단일 객체 내에서 SQL로 필터링하여 필요한 데이터만 반환한다
+D) GROUP BY와 집계 함수를 완전히 지원한다
 
-**정답: B**
+**정답: C**
 해설: S3 Select는 단일 객체(CSV, JSON, Parquet) 내에서 간단한 SQL(SELECT/WHERE)을 실행하여 필요한 데이터만 반환한다. 전체 파일을 다운로드하는 대신 필터링된 결과만 전송하므로 네트워크 비용과 처리 비용이 줄어든다. JOIN이나 복잡한 집계는 Amazon Athena를 사용해야 한다. 비용은 스캔한 GB + 반환한 GB로 계산된다.
 
 ---
@@ -265,23 +265,23 @@ D) 다운로드 비용 없이 무료로 사용 가능하다
 **문제 4.** S3 접두사 설계에 대한 올바른 설명은?
 
 A) 모든 파일을 같은 접두사 아래 저장하면 S3가 자동으로 파티션을 분산한다
-B) 접두사당 PUT 3,500/s, GET 5,500/s 한도가 독립 적용되므로 다양한 접두사를 사용하면 전체 처리량이 증가한다
-C) 접두사는 성능과 무관하며 순수하게 조직화 목적으로만 사용된다
+B) 접두사는 성능과 무관하며 순수하게 조직화 목적으로만 사용된다
+C) 접두사당 PUT 3,500/s, GET 5,500/s 한도가 독립 적용되므로 다양한 접두사를 사용하면 전체 처리량이 증가한다
 D) 접두사를 늘리면 S3 저장 비용이 증가한다
 
-**정답: B**
+**정답: C**
 해설: S3의 처리량 한도는 접두사(Prefix) 단위로 독립적으로 적용된다. 10개의 서로 다른 접두사를 사용하면 이론적으로 35,000 PUT/s, 55,000 GET/s가 가능하다. 과거에는 알파벳 순서로 몰리는 핫 파티션 문제가 있었지만, 2018년 이후 S3의 자동 파티션 분할로 해결됐다. 접두사 수는 저장 비용과 무관하다.
 
 ---
 
 **문제 5.** CloudFront와 S3를 결합하여 비공개 콘텐츠를 배포할 때 현재(2024년) 권장되는 방법은?
 
-A) S3 버킷을 퍼블릭으로 설정하고 CloudFront에 캐싱 설정
+A) OAC(Origin Access Control) 사용
 B) OAI(Origin Access Identity) 사용
-C) OAC(Origin Access Control) 사용
+C) S3 버킷을 퍼블릭으로 설정하고 CloudFront에 캐싱 설정
 D) CloudFront 대신 API Gateway를 S3 프록시로 사용
 
-**정답: C**
+**정답: A**
 해설: OAC(Origin Access Control)은 2022년 출시된 현재 권장 방식이다. OAI(Origin Access Identity)는 레거시이며 SSE-KMS 암호화 객체를 서빙할 수 없고 일부 리전에서만 지원됐다. OAC는 SigV4 서명을 지원하고 SSE-KMS 객체도 CloudFront로 서빙할 수 있으며 모든 리전에서 사용 가능하다. 시험에서 "SSE-KMS 암호화된 S3 콘텐츠를 CloudFront로 서빙"이라는 조건이 있으면 OAC가 유일한 정답이다.
 
 ---
@@ -289,23 +289,23 @@ D) CloudFront 대신 API Gateway를 S3 프록시로 사용
 **문제 6.** 미완료된 멀티파트 업로드로 인한 불필요한 S3 비용을 방지하는 방법은?
 
 A) 멀티파트 업로드를 사용하지 않는다
-B) 수명 주기 정책에 AbortIncompleteMultipartUpload 규칙 추가
-C) 멀티파트 업로드 시 자동 완료 플래그 설정
+B) 멀티파트 업로드 시 자동 완료 플래그 설정
+C) 수명 주기 정책에 AbortIncompleteMultipartUpload 규칙 추가
 D) S3 Intelligent-Tiering으로 스토리지 클래스 변경
 
-**정답: B**
+**정답: C**
 해설: 멀티파트 업로드를 시작했지만 완료하지 않은 경우, 이미 업로드된 파트들은 자동으로 삭제되지 않고 계속 저장 비용이 발생한다. 수명 주기 정책에 `AbortIncompleteMultipartUpload`를 설정하면 지정한 일수(예: 7일) 후 미완료 멀티파트 업로드의 파트들이 자동으로 삭제된다. 이것은 버전 관리 활성화 버킷에서 이전 버전을 자동 삭제하는 `NoncurrentVersionExpiration`과 함께 S3 비용 관리의 필수 설정이다.
 
 ---
 
 **문제 7.** 100GB 크기의 로그 파일 중 특정 IP 주소의 로그만 추출해야 한다. 전체 파일을 EC2로 다운로드하지 않고 처리하는 가장 효율적인 방법은?
 
-A) S3 Glacier Select로 Glacier에 저장 후 조회
-B) S3 Select를 사용하여 S3 서비스 측에서 IP 필터링
-C) CloudFront 로그 분석 기능 사용
-D) S3 Inventory로 파일 목록을 받아 Athena로 분석
+A) CloudFront 로그 분석 기능 사용
+B) S3 Inventory로 파일 목록을 받아 Athena로 분석
+C) S3 Glacier Select로 Glacier에 저장 후 조회
+D) S3 Select를 사용하여 S3 서비스 측에서 IP 필터링
 
-**정답: B**
+**정답: D**
 해설: S3 Select는 CSV, JSON, Parquet 형식의 단일 파일에 SQL을 적용하여 필요한 데이터만 반환한다. 100GB 파일 전체를 다운로드하는 대신, WHERE 절로 특정 IP의 로그만 추출하면 네트워크 전송량과 처리 시간을 대폭 줄일 수 있다. S3 Glacier Select는 Glacier에 저장된 파일에 대한 유사 기능이지만, 이 시나리오는 일반 S3에 있는 파일이다. S3 Inventory는 파일 목록/메타데이터 조회용이다. Athena는 복수 파일이나 복잡한 쿼리에 적합하다.
 
 ---

@@ -256,48 +256,48 @@ Tomorrow is **CloudWatch Logs**, the partner of metrics. We look deeply at log g
 
 **Question 1.** You want to create an EC2 memory utilization alarm. How do you collect it?
 
-A) It is published automatically when EC2 Detailed Monitoring is enabled
-B) Install the CloudWatch Agent on EC2 and publish mem_used_percent. Deploy in bulk with the SSM Run Command + Parameter Store pattern
+A) CloudWatch collects it automatically at the hypervisor level
+B) It is published automatically when EC2 Detailed Monitoring is enabled
 C) Use Lambda to SSH in and run free -m every minute
-D) CloudWatch collects it automatically at the hypervisor level
+D) Install the CloudWatch Agent on EC2 and publish mem_used_percent. Deploy in bulk with the SSM Run Command + Parameter Store pattern
 
-**Answer: B**
+**Answer: D**
 Explanation: EC2 standard metrics are measured at the Nitro hypervisor level, so memory and disk utilization inside the guest OS cannot be seen. The CloudWatch Agent must measure inside the guest OS and push to CloudWatch. The operator standard pattern is to install the Agent with SSM Run Command and apply the config file stored in Parameter Store. Detailed Monitoring only reduces the collection interval from 5 minutes to 1 minute and still does not provide memory and disk.
 
 ---
 
 **Question 2.** To detect fast traffic spikes, you want the ASG to react in 10-second units instead of 1 minute. Which option is needed?
 
-A) Set the ASG's cooldown to 10 seconds
-B) Publish a High-Resolution metric (1-second resolution) with PutMetricData + alarm evaluation period of 10 seconds + Step Scaling
-C) Enable Detailed Monitoring
-D) Handle it instantly with a CloudWatch Logs Subscription
+A) Handle it instantly with a CloudWatch Logs Subscription
+B) Enable Detailed Monitoring
+C) Publish a High-Resolution metric (1-second resolution) with PutMetricData + alarm evaluation period of 10 seconds + Step Scaling
+D) Set the ASG's cooldown to 10 seconds
 
-**Answer: B**
+**Answer: C**
 Explanation: Publishing a High-Resolution metric (StorageResolution=1) accumulates 1-second data points and also allows alarm evaluation in 10-second units. Step Scaling adds several instances at once depending on how far the threshold is exceeded. Detailed Monitoring only goes up to 1-minute resolution, and the cooldown is the wait time between scaling actions, so it has nothing to do with detection speed.
 
 ---
 
 **Question 3.** A Lambda function's average response time is 200ms, but some users report a very slow experience. Which metric and statistic should the operator look at?
 
-A) Average Duration
+A) p95, p99 Duration (Extended Statistic)
 B) Sum Duration
-C) p95, p99 Duration (Extended Statistic)
-D) SampleCount
+C) SampleCount
+D) Average Duration
 
-**Answer: C**
+**Answer: A**
 Explanation: The average hides the long tail. Even if 1% of requests take 5 seconds, if 99% are fast the average looks like 200ms or less. You need to measure the long tail with the p95 (top 5%) and p99 (top 1%) percentiles for some users' bad experience to show up. The standard is to define SLOs by percentiles, not the average.
 
 ---
 
 **Question 4.** An operator wants to monitor the ALB's 5xx error rate (error count / total requests). How do you build it?
 
-A) A simple threshold on the `HTTPCode_Target_5XX_Count` metric
-B) Calculate the ratio of the two metrics `HTTPCode_Target_5XX_Count` and `RequestCount` with the Math Expression `(m1/m2)*100`, then set the alarm on the result
-C) Calculate the ratio with CloudWatch Logs Insights
-D) Use a `5XXErrorRate` standard metric provided by the ALB
+A) Calculate the ratio with CloudWatch Logs Insights
+B) Use a `5XXErrorRate` standard metric provided by the ALB
+C) A simple threshold on the `HTTPCode_Target_5XX_Count` metric
+D) Calculate the ratio of the two metrics `HTTPCode_Target_5XX_Count` and `RequestCount` with the Math Expression `(m1/m2)*100`, then set the alarm on the result
 
-**Answer: B**
+**Answer: D**
 Explanation: The ratio of metrics whose numerator and denominator differ must be calculated with the Math Expression `(5xxCount / RequestCount) * 100`. Set the alarm on that resulting expression. The ALB does not provide a ratio metric directly, and an absolute-value threshold produces an explosion of false positives with traffic fluctuation.
 
 ---
@@ -305,45 +305,45 @@ Explanation: The ratio of metrics whose numerator and denominator differ must be
 **Question 5.** An operator called `PutMetricData` on every HTTP request and the API cost exploded. What is the most efficient alternative?
 
 A) Batch the API calls
-B) Embed metrics in logs with Embedded Metric Format (EMF) → CloudWatch extracts them automatically (zero API calls)
+B) Store metrics directly in S3
 C) Reduce the metric publishing frequency
-D) Store metrics directly in S3
+D) Embed metrics in logs with Embedded Metric Format (EMF) → CloudWatch extracts them automatically (zero API calls)
 
-**Answer: B**
+**Answer: D**
 Explanation: With EMF, if you embed metrics as JSON inside a log message, CloudWatch automatically extracts them as metrics. API call cost is zero. It is the standard pattern in Lambda, ECS, and Fargate. The AWS Lambda Powertools library generates it automatically.
 
 ---
 
 **Question 6.** After how many hours is CloudWatch metric 1-second resolution data aggregated to 60-second resolution?
 
-A) 1 hour
-B) 3 hours
-C) 15 days
+A) 15 days
+B) 1 hour
+C) 3 hours
 D) 63 days
 
-**Answer: B**
+**Answer: C**
 Explanation: 1 second → aggregated to 60 seconds after 3 hours, 5 minutes after 15 days, 1 hour after 63 days, and permanently deleted after 15 months. To retain 1-second resolution data long term, you must export it to S3 with GetMetricData or Metric Stream.
 
 ---
 
 **Question 7.** To create an alarm without false positives for a workload that has lunch and dinner traffic peaks every day and a weekend pattern different from weekdays?
 
-A) Set a fixed threshold higher than the average
-B) An Anomaly Detection-based alarm (applied after 2 weeks of data has accumulated)
+A) An Anomaly Detection-based alarm (applied after 2 weeks of data has accumulated)
+B) Calculate the trend with a Math Expression
 C) Combine several alarms with a Composite Alarm
-D) Calculate the trend with a Math Expression
+D) Set a fixed threshold higher than the average
 
-**Answer: B**
+**Answer: A**
 Explanation: Anomaly Detection learns time-of-day and day-of-week patterns with ML and generates a dynamic baseline. Fluctuation within the usual pattern does not fire alarms, and only real anomalies are detected. However, if applied immediately to a new metric, all data becomes anomalies due to insufficient training, so the standard is to enable it after at least 2 weeks of accumulation.
 
 ---
 
 **Question 8.** A company used `UserId` as a metric Dimension to track the latency of 1 million users individually. What caused the bill to explode, and what is the fix?
 
-A) Detailed Monitoring was turned off / it should be turned on
-B) Dimension cardinality explosion created 1 million metrics / move it to EMF's metadata fields and do per-user analysis with Logs Insights
-C) The resolution was 1 second / change to 60 seconds
-D) The Region was wrong / unify to the same Region
+A) Dimension cardinality explosion created 1 million metrics / move it to EMF's metadata fields and do per-user analysis with Logs Insights
+B) The Region was wrong / unify to the same Region
+C) Detailed Monitoring was turned off / it should be turned on
+D) The resolution was 1 second / change to 60 seconds
 
-**Answer: B**
+**Answer: A**
 Explanation: One `(Namespace, MetricName, Dimensions)` combination is a separate metric, billed at \$0.30 per metric per month. 1 million users = 1 million metrics = \$300,000 per month. Per-user and per-request analysis should go in logs (EMF metadata + Logs Insights), not metrics.

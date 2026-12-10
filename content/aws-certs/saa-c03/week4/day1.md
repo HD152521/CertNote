@@ -333,12 +333,12 @@ D) S3 Bucket Policy: Deny s3:DeleteObject for all principals
 
 **문제 5.** 회사가 서울(ap-northeast-2) 리전 S3 버킷의 데이터를 도쿄(ap-northeast-1)에 DR용으로 복제한다. "99.99%의 객체가 15분 내에 복제된다"는 보장이 필요하다. 어떤 기능을 활성화해야 하는가?
 
-A) S3 Transfer Acceleration
-B) S3 Cross-Region Replication (CRR) + Replication Time Control (RTC)
-C) S3 CRR + S3 Inventory
-D) S3 CRR + CloudFront
+A) S3 CRR + S3 Inventory
+B) S3 Transfer Acceleration
+C) S3 CRR + CloudFront
+D) S3 Cross-Region Replication (CRR) + Replication Time Control (RTC)
 
-**정답: B**
+**정답: D**
 해설: CRR은 리전 간 복제 기능이고, RTC(Replication Time Control)는 99.99%의 객체를 15분 이내에 복제하는 SLA를 추가한다. RTC를 활성화하면 복제 진행 상황을 CloudWatch에서 모니터링할 수도 있다. Transfer Acceleration은 업로드 가속용이다. S3 Inventory는 버킷 내 객체 목록 리포트다. CloudFront는 CDN으로 복제와 무관하다.
 
 ---

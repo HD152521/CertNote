@@ -441,12 +441,12 @@ Explanation: Inventory periodically collects the installed software of all Manag
 
 **Question 4.** There are 80 servers in an on-premises data center, and the company wants to apply Run Command and Patch Manager to these servers through SSM. What is the most appropriate approach?
 
-A) It is not possible because SSM supports only EC2
-B) Configure a VPN over Direct Connect to the on-premises servers
-C) Create a Hybrid Activation, install the SSM Agent on each server, and register it with the Activation Code/ID
-D) Install AWS Outposts in the data center
+A) Create a Hybrid Activation, install the SSM Agent on each server, and register it with the Activation Code/ID
+B) Install AWS Outposts in the data center
+C) It is not possible because SSM supports only EC2
+D) Configure a VPN over Direct Connect to the on-premises servers
 
-**Answer: C**
+**Answer: A**
 Explanation: Hybrid Activations is a feature built for exactly this purpose. After creating an Activation, installing the Agent on the server and going through the registration process assigns an ID in the format `mi-xxxxxxxxx`. After that, you can use Run Command, Patch Manager, and Session Manager exactly as with EC2. Up to 80 servers falls within the Standard Tier (free) range, so there is no additional cost.
 
 ---
@@ -466,23 +466,23 @@ Explanation: Session Manager connects using IAM permissions and does not need po
 **Question 6.** Which statement about Default Host Management Configuration (DHMC) is correct?
 
 A) It automatically installs the SSM Agent on all EC2 instances
-B) It allows EC2 to register as an SSM Managed Instance even without an Instance Profile (IAM role)
-C) It allows registering on-premises servers without Hybrid Activations
-D) It automatically enables Session Manager logging
+B) It allows registering on-premises servers without Hybrid Activations
+C) It automatically enables Session Manager logging
+D) It allows EC2 to register as an SSM Managed Instance even without an Instance Profile (IAM role)
 
-**Answer: B**
+**Answer: D**
 Explanation: When DHMC is enabled at the account level, AWS creates a service-linked role and applies it automatically to all EC2 instances. This removes the hassle of attaching an IAM role to each individual instance. However, Agent installation is separate, and network conditions are still required. DHMC fundamentally prevents Managed Instance registration failures caused by a missing Instance Profile.
 
 ---
 
 **Question 7.** You want to strengthen security when storing Session Manager session logs in S3. What configuration is required?
 
-A) Only configure S3 bucket Block Public Access
-B) In the Session Manager preferences, set `s3EncryptionEnabled: true` + specify a KMS key + enable server-side encryption on the S3 bucket
-C) Store logs only in CloudWatch Logs
-D) Session logs cannot be encrypted
+A) Store logs only in CloudWatch Logs
+B) Session logs cannot be encrypted
+C) In the Session Manager preferences, set `s3EncryptionEnabled: true` + specify a KMS key + enable server-side encryption on the S3 bucket
+D) Only configure S3 bucket Block Public Access
 
-**Answer: B**
+**Answer: C**
 Explanation: For complete security of Session Manager session logs, all three are required: (1) `s3EncryptionEnabled: true` in the Session Manager settings, (2) a KMS CMK specified (`kmsKeyId`), and (3) SSE-KMS enabled on the S3 bucket itself. CloudWatch Logs must also be set with `cloudWatchEncryptionEnabled: true`. This way, all commands typed during the session and their output are stored encrypted. It satisfies the encryption of data at rest required by PCI-DSS 3.4 and the HIPAA Security Rule.
 
 ---

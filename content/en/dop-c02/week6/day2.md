@@ -503,11 +503,11 @@ Explanation: base=2 guarantees that the first 2 Tasks are always On-Demand. The 
 **Question 4.** When trying to connect to a running container with ECS Exec, an "ExecuteCommandAgent is not running" error occurs. What is the most likely cause?
 
 A) The Task Role has no permissions
-B) enableExecuteCommand was set in the Task Definition, but the Service was not updated with --enable-execute-command or new Tasks were not created with --force-new-deployment
-C) There is no VPC endpoint
-D) The ECS cluster version is low
+B) The ECS cluster version is low
+C) enableExecuteCommand was set in the Task Definition, but the Service was not updated with --enable-execute-command or new Tasks were not created with --force-new-deployment
+D) There is no VPC endpoint
 
-**Answer: B**
+**Answer: C**
 Explanation: The ECS Exec Agent is initialized when a Task starts. Even if you set enableExecuteCommand on the Service, it does not apply to existing Tasks that are already running. You must replace the existing Tasks with `--force-new-deployment` so that new Tasks start with the ECS Exec Agent. The cause could also be that enableExecuteCommand is missing from the Task Definition (this also needs checking) or that the Task Role lacks ssmmessages permissions, but the specific error "Agent is not running" often appears when new Tasks have not been created yet.
 
 ---
@@ -526,12 +526,12 @@ Explanation: `maximumPercent` (default 200%) is the maximum percentage of Tasks 
 
 **Question 6.** You pushed a new version to ECR under the same image tag (`latest`), but the ECS Service did not update automatically. What is the command to force a manual update?
 
-A) aws ecs update-service --task-definition :latest
-B) aws ecs update-service --cluster prod --service checkout --force-new-deployment
+A) aws ecs update-service --cluster prod --service checkout --force-new-deployment
+B) aws ecs update-service --task-definition :latest
 C) aws ecs start-task
 D) aws ecs run-task
 
-**Answer: B**
+**Answer: A**
 Explanation: `--force-new-deployment` forces the ECS Service to start new Tasks without changing the Task Definition. Since the image is pulled again when a new Task starts, the `latest` image newly pushed to ECR is used. This approach goes against the IMMUTABLE tag principle (because a different image is used under the same tag), but it is used in urgent situations that need a quick hotfix deployment without changing the tag. In the long term, using commit-SHA-based tags is recommended.
 
 ---

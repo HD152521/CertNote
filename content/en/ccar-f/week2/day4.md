@@ -54,24 +54,24 @@
 
 **Question 1.** What is the most appropriate reason the instruction "think step by step, then answer" raises accuracy?
 
-A) Because the model responds faster  
-B) Because it prompts the model to spell out its intermediate reasoning in the response, so it judges more carefully on complex problems  
-C) Because it reduces the token count  
-D) Because it always produces a shorter answer  
+A) Because it reduces the token count  
+B) Because the model responds faster  
+C) Because it always produces a shorter answer  
+D) Because it prompts the model to spell out its intermediate reasoning in the response, so it judges more carefully on complex problems  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An instruction to think step by step prompts the model to go through intermediate reasoning rather than jumping straight to the conclusion. This process helps raise accuracy on complex calculation and logic problems.
 
 ---
 
 **Question 2.** Which is the most appropriate situation for turning on extended thinking?
 
-A) A simple yes/no classification  
-B) A complex design judgment that must satisfy several constraints at once  
-C) A real-time chatbot response with strict latency  
+A) A real-time chatbot response with strict latency  
+B) A simple yes/no classification  
+C) A complex design judgment that must satisfy several constraints at once  
 D) A task that returns a fixed phrase as is  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Extended thinking is most effective for multi-step reasoning or complex judgments that must weigh several constraints at once. For simple classification or latency-sensitive tasks, it can only add cost and latency.
 
 ---
@@ -90,10 +90,10 @@ Explanation: The thinking budget is the upper limit on the amount of tokens that
 
 **Question 4.** What is the most appropriate way to handle the thinking block?
 
-A) Always show the thinking block to the user as is, like the final answer  
-B) Handle the thinking block and the final answer separately, and usually pass along only the final answer to the user  
-C) Delete the thinking block and use it for nothing  
-D) If there is a thinking block, the final answer can be omitted  
+A) Handle the thinking block and the final answer separately, and usually pass along only the final answer to the user  
+B) Always show the thinking block to the user as is, like the final answer  
+C) If there is a thinking block, the final answer can be omitted  
+D) Delete the thinking block and use it for nothing  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The thinking block is the reasoning process and differs in nature from the final answer. Usually only the final answer is passed along to the user, and the thinking block is looked into separately for debugging or review when needed.

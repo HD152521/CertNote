@@ -344,11 +344,11 @@ D) 두 액션을 다른 파이프라인으로 분리
 **문제 2.** CodePipeline의 stage 간 데이터(빌드 산출물) 전달은 어떻게 이뤄지는가?
 
 A) 직접 메모리로 전달
-B) 계정·리전당 1개 S3 artifact bucket을 통해 zip으로 저장 후 다음 stage가 다운로드
-C) DynamoDB stream
+B) DynamoDB stream
+C) 계정·리전당 1개 S3 artifact bucket을 통해 zip으로 저장 후 다음 stage가 다운로드
 D) AWS Step Functions의 state object로 전달
 
-**정답: B**
+**정답: C**
 
 해설: CodePipeline은 각 액션의 output artifact를 zip으로 묶어 S3 artifact bucket에 저장하고, 다음 액션이 input artifact로 다운로드한다. Bucket은 파이프라인 생성 시 자동 만들어지지만 명시 가능. 이 메커니즘 때문에 ① 아티팩트 보안(bucket policy, KMS 암호화)이 중요하고 ② Cross-Region 배포 시 각 리전에 별도 bucket 필요. A/C/D는 모두 메커니즘 자체가 틀림. 시험의 단골 문제.
 
@@ -408,11 +408,11 @@ D) CloudTrail 로그를 CloudWatch Logs Insight로 5분마다 조회
 
 **문제 7.** CodePipeline V2의 **execution mode** 중 새 실행이 들어오면 대기 중이던 이전 실행을 자동 취소하는 모드는?
 
-A) QUEUED
-B) PARALLEL
-C) SUPERSEDED
-D) BLOCKING
+A) SUPERSEDED
+B) BLOCKING
+C) QUEUED
+D) PARALLEL
 
-**정답: C**
+**정답: A**
 
 해설: SUPERSEDED는 V1부터 기본 동작이었고 V2에서 명시적 모드 이름이 됐다. 빠른 연속 push 시 마지막 변경만 빌드/배포하면 충분하므로 중간 실행을 취소해 자원 낭비를 줄임. QUEUED는 모든 실행을 순서대로(취소 없음), PARALLEL은 모든 실행을 동시. BLOCKING은 존재하지 않는 모드. 시험에서 "execution mode" 키워드가 보이면 SUPERSEDED/QUEUED/PARALLEL 셋 중 하나가 답.

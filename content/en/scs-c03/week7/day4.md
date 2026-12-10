@@ -384,60 +384,60 @@ And two conditions are attached on top of these four layers. Every resource poli
 
 **Question 1.** Which satisfies the regulatory requirement: "Make audit logs impossible for *any user, even the root account,* to delete or modify during the retention period"?
 
-A) Enable only S3 versioning  
+A) Add a Deny Delete in the bucket policy  
 B) S3 Object Lock Governance mode  
-C) S3 Object Lock Compliance mode  
-D) Add a Deny Delete in the bucket policy  
+C) Enable only S3 versioning  
+D) S3 Object Lock Compliance mode  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: In Compliance mode, no principal (root included) can delete or modify an object version within the retention period, and the retention period cannot be shortened. Governance mode can be bypassed by those with the `s3:BypassGovernanceRetention` permission, so it does not satisfy the "absolutely impossible" requirement. With versioning alone, delete markers and expiration are possible, and a bucket policy Deny can be reversed by anyone with permission to change the policy.
 
 ---
 
 **Question 2.** In a multi-account organization, what is the most essential design principle for isolating audit logs so that they cannot be tampered with or deleted even if one operations account is compromised?
 
-A) Keep all logs only inside each operations account  
-B) Aggregate logs into an S3 bucket in a dedicated logging account that the operations team cannot access  
+A) Shorten the log retention period to 30 days  
+B) Keep all logs only inside each operations account  
 C) Keep logs only in CloudWatch Logs  
-D) Shorten the log retention period to 30 days  
+D) Aggregate logs into an S3 bucket in a dedicated logging account that the operations team cannot access  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Following the principles of separation of duties and defense in depth, separating the operations account that generates logs from the logging account that stores and controls them means an attacker cannot access or tamper with the logs even if the operations account is compromised. Keeping logs in the same account exposes them together in a breach, a short retention period actually loses evidence, and CloudWatch Logs alone provides weaker isolation and immutability guarantees.
 
 ---
 
 **Question 3.** When CloudTrail from other accounts writes objects to a central logging account bucket, what is needed in the bucket policy so that the central account fully owns and manages those objects and arbitrary external accounts are prevented from forged writes?
 
-A) An `s3:x-amz-acl = bucket-owner-full-control` condition and an `aws:SourceOrgID` (or SourceArn) condition  
+A) Allow `s3:BypassGovernanceRetention`  
 B) Allow public read  
-C) Allow `s3:BypassGovernanceRetention`  
+C) An `s3:x-amz-acl = bucket-owner-full-control` condition and an `aws:SourceOrgID` (or SourceArn) condition  
 D) KMS key deletion permission  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: The `bucket-owner-full-control` ACL condition assigns ownership of objects written by another account to the bucket owner so that the central account fully manages them, and the `aws:SourceOrgID`/`aws:SourceArn` condition blocks writes from arbitrary external accounts impersonating the service principal (confused deputy). Public read is dangerous, and BypassGovernance and KMS deletion permissions are unrelated to this purpose and are in fact risky.
 
 ---
 
 **Question 4.** In a cross-account bucket where logs are encrypted with SSE-KMS, the security team account has S3 GetObject permission but cannot read the log contents. What is the most likely cause?
 
-A) Object Lock blocks reads  
-B) The security team principal lacks `kms:Decrypt` permission in the KMS key policy  
-C) Versioning is turned off  
-D) The logs are too old  
+A) The logs are too old  
+B) Object Lock blocks reads  
+C) The security team principal lacks `kms:Decrypt` permission in the KMS key policy  
+D) Versioning is turned off  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: To read an SSE-KMS object, you need `kms:Decrypt` permission on the KMS key in addition to S3 access permission. Without it, you receive the ciphertext but cannot decrypt it. This separation of two locks (S3 + KMS) is the core of cryptographic access control. Object Lock only prevents deletion and modification and does not block reads, and versioning and log age are unrelated to decryption failure.
 
 ---
 
 **Question 5.** For CloudTrail logs, you want to *prevent* tampering while also *proving* whether tampering occurred. What is the most appropriate combination?
 
-A) Object Lock Compliance mode (prevention) + CloudTrail log file integrity validation (proof)  
-B) KMS encryption only  
+A) KMS encryption only  
+B) CloudWatch alarms only  
 C) Bucket versioning only  
-D) CloudWatch alarms only  
+D) Object Lock Compliance mode (prevention) + CloudTrail log file integrity validation (proof)  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Object Lock Compliance mode *prevents* tampering by blocking deletion and modification itself within the retention period, and CloudTrail log file integrity validation (SHA-256 hash chain + RSA-signed digests) cryptographically *proves* whether any tampering occurred. This design applies prevention and detection together. KMS provides confidentiality, versioning preserves history, and alarms provide notification, so none of them alone provides both prevention and proof.
 
 ---

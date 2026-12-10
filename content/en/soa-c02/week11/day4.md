@@ -139,15 +139,15 @@ Explanation: Compute SP commits to "hourly compute spend" rather than an instanc
 
 **Question 2.** Why are EC2 Instance Savings Plans not always recommended even though their discount rate is higher than Compute Savings Plans?
 
-A) EC2 Instance SP is more expensive
+A) The two are the same thing
 
-B) Flexibility and discount rate are inversely related - EC2 Instance SP is tied to a specific Region and family, so the commitment cannot follow when the workload changes
+B) EC2 Instance SP is more expensive
 
 C) EC2 Instance SP also applies to Lambda
 
-D) The two are the same thing
+D) Flexibility and discount rate are inversely related - EC2 Instance SP is tied to a specific Region and family, so the commitment cannot follow when the workload changes
 
-**Answer: B**
+**Answer: D**
 
 Explanation: The narrower and more specific the scope of the commitment, the more AWS's uncertainty is reduced and the larger the discount. EC2 Instance SP gives up to ~72% off in exchange for being tied to "a specific family in a specific Region," but if you move the workload to a different family/Region, that commitment does not apply. Compute SP has a smaller discount of ~66% for the sake of flexibility but follows anywhere. If the workload is stable and fixed, EC2 Instance SP is advantageous, and if variable, Compute SP is advantageous - a tug of war between flexibility and discount rate.
 
@@ -171,15 +171,15 @@ Explanation: A batch job that is stateless, tolerates interruption, and is distr
 
 **Question 4.** On Spot reclamation, you want to automate deregistering from the ALB, saving in-progress work as a checkpoint, and then terminating. What is the configuration?
 
-A) Periodic checks with cron
+A) CloudWatch Alarm
 
-B) Receive the 2-minute notice via EventBridge (EC2 Spot Instance Interruption Warning) → Lambda, or in-instance IMDS monitoring, and perform the cleanup within the 2 minutes
+B) Periodic checks with cron
 
-C) CloudWatch Alarm
+C) Only an infinite loop polling IMDS every second
 
-D) Only an infinite loop polling IMDS every second
+D) Receive the 2-minute notice via EventBridge (EC2 Spot Instance Interruption Warning) → Lambda, or in-instance IMDS monitoring, and perform the cleanup within the 2 minutes
 
-**Answer: B**
+**Answer: D**
 
 Explanation: AWS sends an EventBridge event and an IMDS signal 2 minutes before Spot reclamation. The standard is to catch this with an EventBridge Rule and trigger a Lambda (ALB deregister, checkpoint save, log backup), or to monitor IMDS (`spot/instance-action`) inside the instance. An ASG Lifecycle Hook Heartbeat cannot postpone the Spot reclaim time, so it does not buy time. Within these 2 minutes you must wrap up the work gracefully or hand it off to another instance.
 
@@ -219,15 +219,15 @@ Explanation: A Capacity Reservation buys "the ability to definitely launch an in
 
 **Question 7.** A company purchased a Compute SP, but Utilization in Cost Explorer shows low at 60%. What does this mean and what is the action?
 
-A) The commitment is insufficient - buy more
+A) Switching to Spot solves it
 
-B) It is an over-committed state - 40% of the committed amount is being discarded unused, so the next commitment should be sized down to match the baseline
+B) Utilization is a meaningless metric
 
-C) Switching to Spot solves it
+C) The commitment is insufficient - buy more
 
-D) Utilization is a meaningless metric
+D) It is an over-committed state - 40% of the committed amount is being discarded unused, so the next commitment should be sized down to match the baseline
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Utilization is the share of the committed amount that was actually used and benefited from the discount. At 60%, it means you are paying for 40% of the commitment without using it - an over-commitment. SPs and RIs are use-it-or-lose-it, so they cost money even when unused, which means variability was underestimated and more was committed than the baseline. The action is to size the next commitment down to match the minimum usage that never drops (the baseline). Conversely, low Coverage (the share of usage the commitment covers) means room to commit more for additional savings.
 

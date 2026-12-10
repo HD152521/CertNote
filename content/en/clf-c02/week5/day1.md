@@ -225,34 +225,34 @@ In the next article, we look at the tools for actually examining and controlling
 
 **Question 1.** You want to run a new project whose traffic pattern is still uncertain, flexibly and without commitment. Which pricing model is the best fit?
 
-A) Reserved Instances (RIs)  
-B) Spot Instances  
-C) On-Demand  
+A) On-Demand  
+B) Reserved Instances (RIs)  
+C) Spot Instances  
 D) Savings Plans  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: On-Demand bills only for what you run, with no long-term commitment or upfront payment, so it's a good starting point for unpredictable or short-term workloads. RIs and Savings Plans assume a 1–3 year commitment, which is a burden when the pattern is uncertain, and Spot carries reclamation risk that doesn't suit stable operation.
 
 ---
 
 **Question 2.** You want to run a stable workload that runs steadily 24 hours a day as cheaply as possible, but you also want the discount to keep applying even if you change the instance type or Region. Which is the best fit?
 
-A) Savings Plans  
-B) On-Demand  
-C) Spot Instances  
+A) Spot Instances  
+B) Savings Plans  
+C) On-Demand  
 D) Free Tier  
 
-**Answer: A**  
+**Answer: B**  
 Explanation: Savings Plans commit to an hourly dollar spend, so the commitment applies flexibly even when you change instance type or Region. On-Demand has no discount, Spot carries high reclamation risk that doesn't suit always-on stable operation, and the Free Tier is merely a free allowance for new users, not a discount mechanism for always-on workloads.
 
 ---
 
 **Question 3.** You want to process a large-scale batch data analysis job — one that's fine to be interrupted and restarted midway — as cheaply as possible. Which pricing model is the best fit?
 
-A) On-Demand  
-B) Reserved Instances (RIs)  
+A) Reserved Instances (RIs)  
+B) Savings Plans  
 C) Spot Instances  
-D) Savings Plans  
+D) On-Demand  
 
 **Answer: C**  
 Explanation: Spot Instances use AWS spare capacity at up to roughly 90% off On-Demand but can be reclaimed, making them the best fit for interruption-tolerant (fault-tolerant) batch and analysis work. On-Demand, RIs, and Savings Plans are more stable but not as cheap as Spot.

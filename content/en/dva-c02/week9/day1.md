@@ -188,12 +188,12 @@ Explanation: KMS makes key policy the final authority. Without a `Principal: {"A
 
 **Question 3.** What is the auto-rotation period for AWS Managed Key (`aws/s3`, etc.)?
 
-A) 90 days
-B) 1 year (365 days)
-C) 3 years (1095 days)
-D) Does not rotate
+A) 1 year (365 days)
+B) Does not rotate
+C) 90 days
+D) 3 years (1095 days)
 
-**Answer: B**
+**Answer: A**
 
 Explanation: AWS Managed Key auto-rotates every **1 year (365 days)**. Before May 2022, it was 3 years (1095 days), but AWS changed policy. Old study materials or test banks may contain "3 years"; watch for that. CMK default auto-rotation is also 1 year, and since 2024, custom periods (90–2560 days) are available. Rotation adds new backing key material but keeps the ARN, Key ID, and alias, so old data does not need re-encryption post-rotation.
 

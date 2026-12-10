@@ -541,23 +541,23 @@ D) 두 개의 파이프라인 (빌드 파이프라인 + 배포 파이프라인)
 **문제 4.** PARALLEL Execution Mode를 사용할 때 가장 주의해야 할 점은?
 
 A) 실행 비용이 2배가 된다  
-B) 여러 실행이 동시에 같은 prod 리소스(ECS Service, CloudFormation Stack)를 수정하려 하면 충돌이 발생한다  
-C) IAM 권한이 자동으로 제한된다  
-D) Artifact 저장 용량이 부족해진다  
+B) IAM 권한이 자동으로 제한된다  
+C) Artifact 저장 용량이 부족해진다  
+D) 여러 실행이 동시에 같은 prod 리소스(ECS Service, CloudFormation Stack)를 수정하려 하면 충돌이 발생한다  
 
-**정답: B**  
+**정답: D**  
 해설: PARALLEL 모드에서 두 실행이 동시에 같은 CloudFormation 스택을 업데이트하려 하면 "UPDATE_IN_PROGRESS: Another update is in progress" 오류가 발생한다. PARALLEL은 각 실행이 독립된 대상(예: 각 PR이 별도 스테이징 환경, 스택 이름에 PR 번호 포함)에 배포할 때만 안전하다. 공유 리소스가 있는 환경에서는 QUEUED나 SUPERSEDED를 사용해야 한다.
 
 ---
 
 **문제 5.** CDK Pipelines의 self-mutating 특성이 실제로 해결하는 문제는?
 
-A) 파이프라인 비용을 자동으로 최적화한다  
-B) 파이프라인 정의 코드(CDK 코드)가 변경됐을 때 파이프라인이 스스로를 업데이트해서 콘솔에서 수동으로 파이프라인 구조를 변경할 필요가 없다  
+A) 파이프라인 정의 코드(CDK 코드)가 변경됐을 때 파이프라인이 스스로를 업데이트해서 콘솔에서 수동으로 파이프라인 구조를 변경할 필요가 없다  
+B) 파이프라인 비용을 자동으로 최적화한다  
 C) 자동으로 보안 취약점을 수정한다  
 D) CloudFormation 스택 드리프트를 감지한다  
 
-**정답: B**  
+**정답: A**  
 해설: Self-mutating은 파이프라인 코드 자체(CDK 코드)가 git commit으로 관리되고, 그 변경이 자동으로 실제 파이프라인에 반영된다는 의미다. 예를 들어 CDK 코드에 새 Stage를 추가하면 git push → 기존 파이프라인 실행 → synth → 자신의 CloudFormation 스택 업데이트 → 파이프라인이 새 Stage를 포함한 상태로 재실행된다. 파이프라인 구조 변경이 코드 리뷰 프로세스를 거치게 된다는 것이 핵심 가치다.
 
 ---
@@ -565,11 +565,11 @@ D) CloudFormation 스택 드리프트를 감지한다
 **문제 6.** V2 Pipeline에서 Stage 진입 전 CloudWatch 알람 상태를 자동으로 확인하고 ALARM 상태면 Stage를 건너뛰려면?
 
 A) Lambda Invoke Action을 Stage 앞에 추가  
-B) Stage의 beforeEntry 조건에 CloudWatch Alarm Rule Provider를 설정하고 result를 SKIP으로 설정  
-C) Manual Approval Action으로 사람이 알람 상태를 확인 후 승인  
-D) EventBridge Rule로 알람 상태를 모니터링하고 파이프라인을 중단  
+B) Manual Approval Action으로 사람이 알람 상태를 확인 후 승인  
+C) EventBridge Rule로 알람 상태를 모니터링하고 파이프라인을 중단  
+D) Stage의 beforeEntry 조건에 CloudWatch Alarm Rule Provider를 설정하고 result를 SKIP으로 설정  
 
-**정답: B**  
+**정답: D**  
 해설: V2의 Stage 조건(`beforeEntry`) + CloudWatch Alarm Rule Provider 조합이 이 요구사항의 정확한 구현이다. SKIP으로 설정하면 알람이 ALARM 상태일 때 해당 Stage를 건너뛰고 다음 Stage로 진행한다(파이프라인이 중단되지 않음). FAIL로 설정하면 파이프라인 전체가 실패한다. CloudWatch Alarm Rule Provider는 Lambda 없이 직접 알람 상태를 체크하는 단순한 방법이다.
 
 ---

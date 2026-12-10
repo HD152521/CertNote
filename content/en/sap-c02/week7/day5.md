@@ -79,12 +79,12 @@ Explanation: "Per-Pod IAM" is satisfied by both IRSA and Pod Identity, but "reus
 
 **Question 3.** An EKS cluster with variable traffic. It must satisfy all of the following: (1) scale-out within 1 minute, (2) optimal instance type chosen each time according to Pod requests, (3) automatic handling of Spot mix, (4) automatic consolidation when node utilization is low. Which tool is suitable?
 
-A) Cluster Autoscaler + ASG
-B) Horizontal Pod Autoscaler only
-C) Karpenter
-D) EKS Managed Node Group + Spot Allocation
+A) Karpenter
+B) EKS Managed Node Group + Spot Allocation
+C) Horizontal Pod Autoscaler only
+D) Cluster Autoscaler + ASG
 
-**Answer: C**
+**Answer: A**
 Explanation: Only Karpenter satisfies all four requirements. It skips the ASG and provisions directly with the EC2 Fleet API, declares a diverse candidate set of instance types in the NodePool, allows both spot and on-demand capacity-type, and consolidates nodes with Consolidation. CA is tied to the ASG, with fixed instance types and weak consolidation. HPA adjusts the number of Pods, a different layer from nodes. MNG is ASG-based, so it has no Karpenter-style consolidation and relocation. Branch: if "only a simple ASG-based pattern is OK," CA is the answer.
 
 ---

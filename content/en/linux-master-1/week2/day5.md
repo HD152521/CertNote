@@ -181,12 +181,12 @@ Explanation: `-i` modifies the original file directly (in-place), and `g` replac
 
 **Question 3.** What is the result of `awk -F: '{print $1}' /etc/passwd`?
 
-A) It prints each whole line
-B) It prints the first colon-separated field (the user name)
-C) It prints the last colon-separated field
+A) It prints the first colon-separated field (the user name)
+B) It prints the last colon-separated field
+C) It prints each whole line
 D) It prints the line number
 
-**Answer: B**
+**Answer: A**
 Explanation: `-F:` sets the delimiter to a colon and `$1` prints the first field, so the user name comes out. The whole line is `$0`, the last field is `$NF`, and the line number is `NR`.
 
 ---
@@ -194,8 +194,8 @@ Explanation: `-F:` sets the delimiter to a colon and `$1` prints the first field
 **Question 4.** In `vi`, which key creates a new line below the line where the cursor currently is and enters insert mode?
 
 A) `o`
-B) `O`
-C) `a`
+B) `a`
+C) `O`
 D) `i`
 
 **Answer: A**
@@ -206,11 +206,11 @@ Explanation: Lowercase `o` (open) opens a new line below the current line and en
 **Question 5.** In `vi`, which command saves and quits only if changed, preserving the timestamp if there are no changes?
 
 A) `:wq`
-B) `:q!`
-C) `:x`
-D) `:w`
+B) `:w`
+C) `:q!`
+D) `:x`
 
-**Answer: C**
+**Answer: D**
 Explanation: `:x` (and `ZZ`) save only if changed, so if there are no changes they don't touch the file and the timestamp is preserved. `:wq` always saves regardless of changes (updating the timestamp), `:q!` force-quits without saving, and `:w` only saves.
 
 ---
@@ -289,12 +289,12 @@ Explanation: `^` is the start of a line, `$` is the end of a line, and `[0-9]+` 
 
 **Question 11.** Which command checks only the listing of `backup.tar.gz`, made with `tar`, without extracting it?
 
-A) `tar xzvf backup.tar.gz`
-B) `tar czvf backup.tar.gz`
-C) `tar tzvf backup.tar.gz`
-D) `tar rzvf backup.tar.gz`
+A) `tar czvf backup.tar.gz`
+B) `tar xzvf backup.tar.gz`
+C) `tar rzvf backup.tar.gz`
+D) `tar tzvf backup.tar.gz`
 
-**Answer: C**
+**Answer: D**
 Explanation: The `t` (list) option shows only the content listing without extracting the archive. `x` is extract, `c` is create, and `r` is appending files to an archive.
 
 ---

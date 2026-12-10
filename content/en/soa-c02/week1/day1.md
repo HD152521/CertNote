@@ -170,12 +170,12 @@ Tomorrow we get into **IAM**, the part of that upper area that breaks most often
 
 **Question 1.** A SysOps operator wants to change IAM permissions and modify Route 53 records from another Region during a us-east-1 outage. Is this operation possible?
 
-A) Possible. IAM and Route 53 are global services, so they are unaffected by any Region failure
-B) Possible. But you must specify `--region` in the AWS CLI
-C) Not possible. The control planes of IAM and Route 53 are located in us-east-1, so write operations can be blocked
-D) Possible. But you have to wait until the CloudFront cache expires
+A) Not possible. The control planes of IAM and Route 53 are located in us-east-1, so write operations can be blocked
+B) Possible. IAM and Route 53 are global services, so they are unaffected by any Region failure
+C) Possible. But you have to wait until the CloudFront cache expires
+D) Possible. But you must specify `--region` in the AWS CLI
 
-**Answer: C**
+**Answer: A**
 Explanation: Even services marked "Global," such as IAM, Route 53 (public zone), CloudFront, and Organizations, have their control planes in us-east-1. During a us-east-1 outage, write operations such as creating IAM users and modifying Route 53 records can be blocked. Read operations and data plane calls using already-issued credentials survive. The December 2021 outage clearly showed this structure. If an operator assumes "it is global, so it is safe," an incident occurs.
 
 ---
@@ -194,48 +194,48 @@ Explanation: A NAT GW is an AZ-level resource with no automatic failover. If the
 
 **Question 3.** Which of the following does NOT fall within the "customer's area of responsibility"?
 
-A) Minimizing the permission scope of IAM roles
-B) Applying security patches to the Lambda runtime (Python 3.12)
-C) Configuring security group rules for the RDS instance
-D) Checking the Lambda function code for vulnerabilities
+A) Configuring security group rules for the RDS instance
+B) Checking the Lambda function code for vulnerabilities
+C) Minimizing the permission scope of IAM roles
+D) Applying security patches to the Lambda runtime (Python 3.12)
 
-**Answer: B**
+**Answer: D**
 Explanation: Security patching of the Lambda runtime itself is AWS's responsibility. However, migrating to a new version when a runtime is deprecated is the customer's responsibility. The other three are all the customer's responsibility. For RDS, AWS handles OS and DB engine patches, and deciding the Maintenance Window for when to apply them is the customer's.
 
 ---
 
 **Question 4.** An operations team wants to prevent credential theft (SSRF) through the metadata of EC2 instances. What is the most effective combination?
 
-A) Block 169.254.169.254 in the SG
-B) Enforce IMDSv2 + hop limit 1 + the Config rule `ec2-imdsv2-check`
-C) Do not attach an IAM role to the instance
-D) Block the metadata IP in the NACL
+A) Do not attach an IAM role to the instance
+B) Block the metadata IP in the NACL
+C) Block 169.254.169.254 in the SG
+D) Enforce IMDSv2 + hop limit 1 + the Config rule `ec2-imdsv2-check`
 
-**Answer: B**
+**Answer: D**
 Explanation: 169.254.169.254 is a link-local address, so it cannot be blocked by SGs or NACLs (link-local is handled at the hypervisor level, not by route tables). IMDSv2 requires obtaining a session token with a PUT, whereas SSRF is usually limited to GET. Hop limit 1 blocks leakage outside the container. The Config rule automatically detects non-compliant instances. If you do not attach an IAM role, the SDK cannot work, which is unrealistic.
 
 ---
 
 **Question 5.** You want to receive AWS Health events in EventBridge and automate on them. What is the operator's standard pattern for receiving them without omission?
 
-A) Create the rule in us-east-1 only
-B) Create the rule in every Region
-C) Create the rule in both us-east-1 and us-west-2
+A) Create the rule in both us-east-1 and us-west-2
+B) Create the rule in us-east-1 only
+C) Create the rule in every Region
 D) Just turning on the Personal Health Dashboard receives them automatically
 
-**Answer: C**
+**Answer: A**
 Explanation: The AWS Health API runs active-active in two places, us-east-1 and us-west-2, and fails over automatically. You must create EventBridge rules in both Regions to avoid omissions. To see the whole Organization, you must also turn on Organizational View from the management account.
 
 ---
 
 **Question 6.** To minimize the cross-AZ data transfer cost between two AWS accounts (\$0.01/GB × 2), you want to place EC2 in the same AZ. What is the correct method?
 
-A) Choose `ap-northeast-2a` in both accounts
-B) Match the ZoneId (for example, `apne2-az1`) identically on both sides
-C) Putting the two accounts in the same Organization matches them automatically
+A) Putting the two accounts in the same Organization matches them automatically
+B) Choose `ap-northeast-2a` in both accounts
+C) Match the ZoneId (for example, `apne2-az1`) identically on both sides
 D) Share the AZ with AWS Resource Access Manager
 
-**Answer: B**
+**Answer: C**
 Explanation: ZoneName (for example, `ap-northeast-2a`) is shuffled per account, so the `2a` of the two accounts may not be the same physical AZ. **ZoneId (`apne2-az1`) is the same in every account**, so you must match by ZoneId to avoid cross-AZ cost. You can check both values with `describe-availability-zones`.
 
 ---

@@ -173,24 +173,24 @@ Explanation: Aurora Global Database achieves RPO < 1 second through storage-leve
 
 **Question 2.** An e-commerce operates DynamoDB in us-east-1. It needs identical data in ap-southeast-1, with writes occurring in both regions. Conflicts are acceptable as long as "eventual convergence" occurs. Which service is suitable?
 
-A) Aurora Global Database
-B) DynamoDB Global Tables
-C) ElastiCache Global Datastore
-D) RDS Cross-Region Read Replica
+A) ElastiCache Global Datastore
+B) RDS Cross-Region Read Replica
+C) Aurora Global Database
+D) DynamoDB Global Tables
 
-**Answer: B**
+**Answer: D**
 Explanation: Bidirectional (master-master) writes + eventual consistency (LWW) = exact DynamoDB Global Tables use case. Aurora Global has single Primary (unidirectional write). ElastiCache Global Datastore is for caching. RDS Read Replica is unidirectional.
 
 ---
 
 **Question 3.** A company must choose a DR strategy requiring "RTO 15 minutes, RPO 5 minutes." Cost should be minimized. Which DR pattern is most suitable?
 
-A) Backup & Restore
-B) Pilot Light
-C) Warm Standby
-D) Multi-Site Active-Active
+A) Multi-Site Active-Active
+B) Backup & Restore
+C) Pilot Light
+D) Warm Standby
 
-**Answer: C**
+**Answer: D**
 Explanation: Warm Standby's continuously operated scaled-down stack achieves RTO minutes to 15 minutes, RPO minutes. Pilot Light has uncertain 15-minute RTO due to app server boot time. Active-Active violates cost minimization. Backup & Restore has hours RTO, unsatisfactory.
 
 ---
@@ -233,12 +233,12 @@ Explanation: Financial system, no conflicts = single write point required. Auror
 
 **Question 7.** A game company serves global users with UDP-based matchmaking servers. us-east-1 failure must failover to ap-northeast-2 within seconds. Which service to choose?
 
-A) Route 53 Latency-Based Routing
-B) CloudFront + Lambda@Edge
-C) Global Accelerator + NLB
-D) API Gateway Regional endpoint
+A) Global Accelerator + NLB
+B) API Gateway Regional endpoint
+C) CloudFront + Lambda@Edge
+D) Route 53 Latency-Based Routing
 
-**Answer: C**
+**Answer: A**
 Explanation: UDP protocol support + seconds-level failover (bypassing DNS cache) = Global Accelerator. Route 53 LBR has minutes failover due to DNS TTL. CloudFront doesn't support UDP. API Gateway HTTP-only.
 
 ---

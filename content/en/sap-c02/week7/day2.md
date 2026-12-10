@@ -282,12 +282,12 @@ Explanation: Two keywords to decompose: "Pod-per-IAM" satisfies both IRSA and Po
 
 **Question 2.** An EKS cluster handling variable traffic must satisfy all of the following. (1) Scale-out completes within 1 minute. (2) The optimal instance type is chosen each time by looking at Pod requests. (3) Spot mixing is handled automatically. (4) Nodes are consolidated automatically when utilization is low. Which tool is appropriate?
 
-A) Cluster Autoscaler + ASG
-B) Horizontal Pod Autoscaler only
-C) Karpenter
-D) EKS Managed Node Group + Spot Allocation
+A) Horizontal Pod Autoscaler only
+B) Cluster Autoscaler + ASG
+C) EKS Managed Node Group + Spot Allocation
+D) Karpenter
 
-**Answer: C**
+**Answer: D**
 Explanation: Karpenter alone satisfies all four. CA bounds to ASG with fixed instance types, scale-out taking minutes. HPA adjusts Pod count, not node provisioning—different layer. MNG + Spot lacks Karpenter's consolidation and rebalancing. Trap: "Isn't Karpenter EKS-only?" No—CNCF Sandbox project works on Azure/GCP, but SAP exams cover EKS Provider scenarios only. Bonus: Karpenter Consolidation respects PDB, safe to apply.
 
 ---

@@ -60,10 +60,10 @@ Explanation: Since you are attaching a tool while using Claude Code, registering
 
 **Question 2.** Before connecting a newly built MCP server to Claude, you want to check in advance which tools the server exposes and what form the call results take. What is the most appropriate method?
 
-A) Connect it straight to Claude and find out by trial and error in real conversations  
-B) First check the server's tool and resource list and call results with the official Inspector  
+A) First check the server's tool and resource list and call results with the official Inspector  
+B) Changing the transport (stdio or HTTP) automatically validates it  
 C) Trust the description without reading the server's source code  
-D) Changing the transport (stdio or HTTP) automatically validates it  
+D) Connect it straight to Claude and find out by trial and error in real conversations  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The Inspector is the official checking tool that lets you see a server's tool and resource list and call results before you connect it to a real conversation. Checking first is safer than learning by trial and error on a live connection, and changing the transport has nothing to do with validation.

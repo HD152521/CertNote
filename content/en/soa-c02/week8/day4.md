@@ -242,12 +242,12 @@ Next synthesizes all Week 8 content as scenario questions. From VPC basics throu
 
 **Problem 1.** Company operates 20 VPCs + on-premises datacenter as integrated network. Most efficient tool?
 
-A) VPC Peering all pairs directly (190 peerings)
-B) Transit Gateway central hub + VPN or Direct Connect for on-premises
+A) Direct Connect only
+B) VPC Peering all pairs directly (190 peerings)
 C) Separate VPN per VPC
-D) Direct Connect only
+D) Transit Gateway central hub + VPN or Direct Connect for on-premises
 
-**Answer: B**
+**Answer: D**
 
 Explanation: 20×19/2 = 190 VPC Peerings is management hell. Add VPC = new peerings with all existing 20. TGW hub-and-spoke manages 20 attachments only, transitive routing makes all VPCs reachable. Route Table separation centralizes policy like "prod-dev isolation" at hub. On-premises connects via VPN attachment (immediate, cheap) or Direct Connect Gateway attachment (consistent, large-scale) to same TGW. Same logic as AT&T switching 1970s national telephone network from mesh to hub-and-spoke.
 
@@ -255,12 +255,12 @@ Explanation: 20×19/2 = 190 VPC Peerings is management hell. Add VPC = new peeri
 
 **Problem 2.** Company requires consistent 10Gbps bandwidth and low latency (<5ms) between on-premises datacenter and AWS. VPN insufficient?
 
-A) Multiple VPNs with ECMP
-B) Direct Connect (10G Dedicated or Hosted Connection)
-C) Internet Gateway bandwidth upgrade
-D) Multi-Region
+A) Multi-Region
+B) Multiple VPNs with ECMP
+C) Direct Connect (10G Dedicated or Hosted Connection)
+D) Internet Gateway bandwidth upgrade
 
-**Answer: B**
+**Answer: C**
 
 Explanation: Single VPN tunnel maxes ~1.25Gbps and routes via Internet so latency varies. Multiple tunnels with ECMP difficult to guarantee 10Gbps consistent bandwidth and low latency SLA. Direct Connect correct answer — dedicated optical cable guarantees consistent bandwidth and latency; 1G/10G/100G options available. Installation takes weeks-months and expensive, so immediate requirements suggest temporary VPN while DX installation runs parallel.
 
@@ -268,12 +268,12 @@ Explanation: Single VPN tunnel maxes ~1.25Gbps and routes via Internet so latenc
 
 **Problem 3.** Multi-Region environment, auto-route users to fastest (minimum latency) region. Which Route 53 policy?
 
-A) Weighted
-B) Latency-based Routing
-C) Geolocation
-D) Failover
+A) Latency-based Routing
+B) Geolocation
+C) Failover
+D) Weighted
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Latency-based answers AWS-measured minimum latency region. User from Korea, if Tokyo region's latency happens lower at that moment, sends to Tokyo — **performance optimization** purpose. Geolocation based on country/continent so latency-irrelevant (Korean user always to Korea region, even if Korea region temporarily slow) — regulation and localization use (e.g., "EU users always to EU region"). Different intent, different policies.
 
@@ -281,12 +281,12 @@ Explanation: Latency-based answers AWS-measured minimum latency region. User fro
 
 **Problem 4.** Primary region ALB down, auto-switch to Secondary region ALB?
 
-A) Latency-based Routing
-B) Failover Routing + Health Check (Health Check on Primary record)
-C) Weighted Routing
-D) Simple Routing + manual change
+A) Weighted Routing
+B) Simple Routing + manual change
+C) Latency-based Routing
+D) Failover Routing + Health Check (Health Check on Primary record)
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Failover Routing's precise use case. Health Check on Primary record — if healthy, answer Primary; if unhealthy, answer Secondary. Set TTL to 60 seconds or less for fast failover (default 300 = 5 minutes cache). Some ISPs violate RFC 2181, ignoring TTL and caching longer, so "instant 100% failover" isn't guaranteed — for stricter RTO, Global Accelerator (BGP Anycast 1-2s failover) is the answer.
 
@@ -307,10 +307,10 @@ Explanation: IP-based Routing decides response by client IP CIDR match. Differen
 
 **Problem 6.** Using Direct Connect, need high availability against circuit failure. AWS recommended pattern?
 
-A) Single DX circuit with large enough bandwidth
-B) Two DX circuits at same location
+A) Multi-Region
+B) Single DX circuit with large enough bandwidth
 C) **Two DX circuits at different locations** (or DX + VPN Hybrid backup)
-D) Multi-Region
+D) Two DX circuits at same location
 
 **Answer: C**
 
@@ -320,12 +320,12 @@ Explanation: Single DX circuit is obvious SPOF. AWS recommended HA pattern: 4 le
 
 **Problem 7.** On-premises server resolve VPC private ALB domain (`internal.example.com`)?
 
-A) VPC Peering
-B) Route 53 Resolver Inbound Endpoint + on-premises DNS conditional forwarder
-C) Public Hosted Zone registration
-D) Direct Connect alone sufficient
+A) Route 53 Resolver Inbound Endpoint + on-premises DNS conditional forwarder
+B) Public Hosted Zone registration
+C) Direct Connect alone sufficient
+D) VPC Peering
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Hybrid DNS standard configuration. VPC's Private Hosted Zone (`internal.example.com`) resolves only inside VPC — on-premises servers can't see it. **Route 53 Resolver Inbound Endpoint** creates 2 ENIs in VPC (different AZs) exposing private IPs; on-premises DNS server conditionally forwards `internal.example.com` queries to that IP enabling VPC Private Hosted Zone resolution. Reverse direction (VPC → on-premises DNS) uses Outbound Endpoint. Exam question "how does on-premises resolve VPC internal domain" → Inbound is the answer.
 

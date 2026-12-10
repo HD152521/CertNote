@@ -148,12 +148,12 @@ Explanation: With the pre/post option in the second argument of CDK Pipelines' a
 
 **Question 7.** The Pipeline is currently running in SUPERSEDED mode. What happens when 10 commits are pushed in quick succession?
 
-A) The 10 commits each create a separate execution, and all 10 are built and deployed with order guaranteed (the behavior of QUEUED mode)  
-B) The last push cancels the previous in-progress execution into ABANDONED state and runs itself. As a result, only the last commit completes execution  
-C) The 10 are queued in order and run serially one at a time, and all commit history is preserved (the behavior of QUEUED mode)  
+A) The last push cancels the previous in-progress execution into ABANDONED state and runs itself. As a result, only the last commit completes execution  
+B) The 10 are queued in order and run serially one at a time, and all commit history is preserved (the behavior of QUEUED mode)  
+C) The 10 commits each create a separate execution, and all 10 are built and deployed with order guaranteed (the behavior of QUEUED mode)  
 D) 10 executions start in parallel at the same time and complete independently (the behavior of PARALLEL mode, requires independent targets)  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: In SUPERSEDED (the default), when a new execution starts it puts the currently running execution into ABANDONED state and takes over. When 10 commits are pushed in quick succession: execution 1 → 2 cancels 1 → 3 cancels 2 → ... → 10 cancels 9. In the end only #10 (the last) completes. It suits fast-moving branches where the assumption "only the latest state matters" holds. When you need the deployment history of intermediate commits (auditing, compliance), you should use QUEUED.
 
 ---

@@ -240,12 +240,12 @@ Explanation: A GSI does not support strongly consistent reads. If you set `Consi
 
 **Question 3.** Which is a correct statement about DynamoDB FilterExpression?
 
-A) FilterExpression uses indexes, so it saves RCU
-B) FilterExpression filters after reading, so RCU is consumed based on the original data
-C) FilterExpression is applied before DynamoDB reads from disk
-D) Using FilterExpression automatically creates a GSI
+A) FilterExpression filters after reading, so RCU is consumed based on the original data
+B) FilterExpression is applied before DynamoDB reads from disk
+C) Using FilterExpression automatically creates a GSI
+D) FilterExpression uses indexes, so it saves RCU
 
-**Answer: B**
+**Answer: A**
 Explanation: FilterExpression filters on the client side after DynamoDB has read all the data based on the KeyConditionExpression. That is, even if you read 1,000 items from the partition and only 10 remain after the FilterExpression, RCU is consumed based on 1,000 items. To save RCU, you must design an index (GSI) instead of using FilterExpression and read only the data you need with KeyConditionExpression.
 
 ---

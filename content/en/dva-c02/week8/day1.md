@@ -309,12 +309,12 @@ Explanation: CodeCommit supports three methods: SSH public key, HTTPS Git Creden
 
 **Question 2.** Which phase in buildspec.yml **continues to run even if the build phase fails**? (EC2 In-Place basis)
 
-A) install
+A) post_build
 B) pre_build
 C) build
-D) post_build
+D) install
 
-**Answer: D**
+**Answer: A**
 
 Explanation: The key is that ApplicationStop runs **the script from the previous revision**, making it the very first phase regardless of how the new revision's other phases fail. If ApplicationStop fails, that instance's deployment is marked failed but subsequent phases are not affected. B/C/D are all downstream phases and are skipped if earlier phases fail. When "ApplicationStop's special nature" appears on the exam, "previous revision's script runs" is the answer.
 

@@ -264,12 +264,12 @@ In the next article, we consolidate this Week 1 material into exam questions and
 
 **Question 1.** Inside an EC2 instance, where does boto3 look for credentials?
 
-A) Always and only in `~/.aws/credentials`
-B) Environment variables → ~/.aws/credentials → IMDS (EC2 instance metadata), in that order
+A) Only access keys embedded in the code
+B) Always and only in `~/.aws/credentials`
 C) Always and only in IMDS
-D) Only access keys embedded in the code
+D) Environment variables → ~/.aws/credentials → IMDS (EC2 instance metadata), in that order
 
-**Answer: B**
+**Answer: D**
 Explanation: boto3's credential provider chain goes: command-line options → environment variables → config files → container/EC2 metadata. If keys exist in environment variables or ~/.aws/credentials, those take priority; otherwise it falls through to IMDS. This order comes up frequently on the exam, and the key idea is "**the most explicit wins**". In practice, if an EC2 has an attached Role but the SDK is using different keys, suspect the environment variables or ~/.aws/credentials.
 
 ---
@@ -277,11 +277,11 @@ Explanation: boto3's credential provider chain goes: command-line options → en
 **Question 2.** The command `aws s3 ls --profile prod` is configured so that the `prod` profile uses the dev account's access key to assume a Role in the prod account. What is the flow of this call?
 
 A) Called directly as an IAM User in the prod account
-B) Calls STS AssumeRole with the dev account's access key → calls S3 with the temporary credentials
-C) Called with the prod account's root account
-D) The AWS CLI automatically grants cross-account permissions
+B) Called with the prod account's root account
+C) The AWS CLI automatically grants cross-account permissions
+D) Calls STS AssumeRole with the dev account's access key → calls S3 with the temporary credentials
 
-**Answer: B**
+**Answer: D**
 Explanation: The source_profile + role_arn pattern is standard cross-account delegation. The CLI (1) loads the source_profile (dev) credentials, (2) calls `sts:AssumeRole(RoleArn=ProdRoleArn)`, (3) makes the real API calls with the returned temporary credentials. The dev User needs the `sts:AssumeRole` permission, and the prod Role's Trust Policy needs an entry allowing the dev account's User. Both sides must line up for it to work.
 
 ---
@@ -312,36 +312,36 @@ Explanation: The SSO model: (1) the user authenticates with the IdP via the brow
 
 **Question 5.** How do you customize SDK retry behavior in a Lambda function?
 
-A) Set the Lambda environment variables `AWS_RETRY_MODE=adaptive` and `AWS_MAX_ATTEMPTS=5`
-B) SDK retries are disabled in Lambda
-C) Change the Lambda runtime
-D) Add a retry permission to the IAM policy
+A) SDK retries are disabled in Lambda
+B) Change the Lambda runtime
+C) Add a retry permission to the IAM policy
+D) Set the Lambda environment variables `AWS_RETRY_MODE=adaptive` and `AWS_MAX_ATTEMPTS=5`
 
-**Answer: A**
+**Answer: D**
 Explanation: AWS SDKs in every language recognize the `AWS_RETRY_MODE` (legacy/standard/adaptive) and `AWS_MAX_ATTEMPTS` (total attempts) environment variables. Setting them as Lambda environment variables applies to every SDK call inside the function. Adaptive mode adds client-side rate limiting, but standard is generally recommended. For functions near their Lambda timeout, retries risk running out the clock, so lowering max attempts is safer.
 
 ---
 
 **Question 6.** When you run `aws sts get-caller-identity` inside CloudShell, what does the ARN come back as?
 
-A) An IAM User ARN
-B) An assumed-role ARN (temporary credentials derived from the console login session)
+A) CloudShell's service ARN
+B) An IAM User ARN
 C) The root account ARN
-D) CloudShell's service ARN
+D) An assumed-role ARN (temporary credentials derived from the console login session)
 
-**Answer: B**
+**Answer: D**
 Explanation: CloudShell's credentials are automatically inherited from the console login session. If you logged in to the console as an IAM User, they are temporary credentials from applying STS GetSessionToken to that User; if you logged in via IAM Identity Center, they are the temporary credentials of that SSO Role. Both appear as `assumed-role/...` in `aws sts get-caller-identity`. CloudShell has no instance profile of its own.
 
 ---
 
 **Question 7.** While uploading a 5GB file with `aws s3 cp`, the network dropped momentarily. How does CLI v2 handle this?
 
-A) Re-uploads from the beginning
-B) Uses multipart upload to automatically retry from the failed part; progress is preserved
+A) Uses multipart upload to automatically retry from the failed part; progress is preserved
+B) S3 Transfer Acceleration is automatically enabled
 C) Fails immediately
-D) S3 Transfer Acceleration is automatically enabled
+D) Re-uploads from the beginning
 
-**Answer: B**
+**Answer: A**
 Explanation: The AWS CLI automatically handles files above 8MB (the default multipart_threshold) as multipart uploads. Each part is uploaded independently, and on failure only that part is retried. The SDK retry chain kicks in, so transient errors recover automatically. If the CLI process itself terminates, the in-progress multipart upload remains in S3 in an incomplete state — and this is billed — so the standard pattern is to clean it up automatically with a lifecycle rule (`AbortIncompleteMultipartUpload`).
 
 ---

@@ -465,36 +465,36 @@ D) Inspector를 통해 자동으로 패치를 적용한다
 
 **문제 5.** Patch Compliance 보고서에서 특정 인스턴스가 `InstalledPendingRebootCount=3`으로 표시되어 있다. 이 의미는?
 
-A) 3개의 패치가 설치에 실패했다
-B) 3개의 패치가 설치됐지만 재부팅이 완료되어야 완전히 적용된다
-C) 3개의 패치가 아직 베이스라인에 승인되지 않았다
+A) 3개의 패치가 설치됐지만 재부팅이 완료되어야 완전히 적용된다
+B) 3개의 패치가 아직 베이스라인에 승인되지 않았다
+C) 3개의 패치가 설치에 실패했다
 D) 3개의 패치가 Rejected 목록에 있지만 설치됐다
 
-**정답: B**
+**정답: A**
 해설: `InstalledPendingRebootCount`는 패치 파일은 설치됐지만 재부팅 후에야 실제 적용되는 패치의 수다. Linux 커널 패치나 일부 Windows 시스템 업데이트가 이에 해당한다. RebootOption=NoReboot으로 패치했거나 재부팅이 지연된 경우 발생한다. 다음 Maintenance Window에서 재부팅을 포함한 Install을 실행하거나, 별도로 인스턴스 재부팅을 계획해야 한다.
 
 ---
 
 **문제 6.** 회사가 Dev → Stage → Prod 환경 순서로 동일한 보안 패치가 자동으로 점진 적용되게 하려 한다. 코드나 Manual 작업 없이 이를 구현하는 방법은?
 
-A) 환경별로 다른 Maintenance Window 스케줄을 사용한다
-B) 환경별로 다른 ApproveAfterDays를 가진 Patch Baseline을 생성하고 Patch Group으로 연결한다 (Dev=0일, Stage=3일, Prod=14일)
-C) 각 환경의 IAM Role을 다르게 설정한다
-D) Patch Policy를 사용해 순서를 지정한다
+A) Patch Policy를 사용해 순서를 지정한다
+B) 각 환경의 IAM Role을 다르게 설정한다
+C) 환경별로 다른 Maintenance Window 스케줄을 사용한다
+D) 환경별로 다른 ApproveAfterDays를 가진 Patch Baseline을 생성하고 Patch Group으로 연결한다 (Dev=0일, Stage=3일, Prod=14일)
 
-**정답: B**
+**정답: D**
 해설: ApproveAfterDays의 차이가 자동 점진 배포의 핵심이다. 패치가 공개되면 Dev는 즉시(0일), Stage는 3일 후, Prod는 14일 후 자동 승인된다. Maintenance Window가 각 환경마다 주기적으로 실행되면 해당 시점에 베이스라인이 승인한 패치만 적용된다. 14일 동안 Dev와 Stage에서 문제가 없으면 Prod에 자동으로 적용되는 완전 자동화 흐름이다.
 
 ---
 
 **문제 7.** OS별 Patch Baseline에서 Amazon Linux 2, Ubuntu 22.04, Windows Server 2022를 모두 관리하는 환경에서 각 OS에 맞는 Patch Baseline을 효율적으로 운영하는 방법은?
 
-A) 하나의 Baseline으로 모든 OS를 관리한다
-B) OS별로 별도 Baseline을 생성하고, 각 인스턴스의 `Patch Group` 태그에 OS 정보를 포함시킨다 (예: `prod-web-al2`, `prod-web-ubuntu`, `prod-web-win`)
-C) OS마다 별도 AWS 계정을 사용한다
+A) OS마다 별도 AWS 계정을 사용한다
+B) 하나의 Baseline으로 모든 OS를 관리한다
+C) OS별로 별도 Baseline을 생성하고, 각 인스턴스의 `Patch Group` 태그에 OS 정보를 포함시킨다 (예: `prod-web-al2`, `prod-web-ubuntu`, `prod-web-win`)
 D) AWS 기본 베이스라인만 사용하면 자동으로 OS를 구분한다
 
-**정답: B**
+**정답: C**
 해설: Patch Baseline은 OS별로 생성해야 한다 (하나의 Baseline은 하나의 OS 타입만 지원). 각 OS 타입에 맞는 Baseline을 만들고(AMAZON_LINUX_2, UBUNTU, WINDOWS), 인스턴스 Patch Group 태그로 올바른 Baseline에 연결한다. AWS 기본 Baseline은 OS를 자동 구분하지만 커스텀 정책을 반영하지 못한다.
 
 ---

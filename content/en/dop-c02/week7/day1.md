@@ -277,12 +277,12 @@ Explanation: Transform is the CloudFormation macro mechanism (2016), where a sep
 
 **Question 2.** What is the riskiest area that `sam local invoke` does not verify?
 
-A) Normal input handling of the function logic
-B) The IAM Role's deny policies + real VPC ENI creation latency
+A) Environment variable loading
+B) Normal input handling of the function logic
 C) JSON parsing errors
-D) Environment variable loading
+D) The IAM Role's deny policies + real VPC ENI creation latency
 
-**Answer: B**
+**Answer: D**
 Explanation: SAM Local uses the host's AWS credentials as is, so the IAM Role's permission boundary cannot be verified. Also, network latency such as VPC ENI creation (8-10 seconds), RDS Proxy connection, and security group egress rules doesn't exist locally. As in the 2020 fintech case, this is the classic scenario of passing locally and dying from timeouts in prod. A/C/D can all be verified locally. Lesson: local is for logic, integration is for the dev cloud.
 
 ---
@@ -313,12 +313,12 @@ Explanation: A common problem is Python `.so` files built on macOS/Windows being
 
 **Question 5.** What is the biggest reason not to use `sam sync --watch` in production?
 
-A) It costs more
-B) It bypasses CloudFormation's tracking, causing drift, and the next sam deploy overwrites the changes
+A) Java functions are not supported
+B) It costs more
 C) The Korea Region is not supported
-D) Java functions are not supported
+D) It bypasses CloudFormation's tracking, causing drift, and the next sam deploy overwrites the changes
 
-**Answer: B**
+**Answer: D**
 Explanation: sam sync patches code changes directly with the `update-function-code` API, so the CFN stack's state and reality diverge (drift). The next regular sam deploy overwrites the changes based on the CFN state, and the hotswap changes disappear. Also, since no ChangeSet is created, change history and approval workflows are neutralized. It is explicitly a development speed-up tool, and the standard for production is the regular sam deploy + CodeDeploy combination.
 
 ---
@@ -326,11 +326,11 @@ Explanation: sam sync patches code changes directly with the `update-function-co
 **Question 6.** What is the most accurate limitation of SAM Policy Templates?
 
 A) Additional cost is charged
-B) `DynamoDBReadPolicy: TableName` includes permissions to all GSIs/LSIs of that table - it may not be true least privilege
+B) Conflicts with Lambda Layers
 C) IAM policy evaluation becomes slow
-D) Conflicts with Lambda Layers
+D) `DynamoDBReadPolicy: TableName` includes permissions to all GSIs/LSIs of that table - it may not be true least privilege
 
-**Answer: B**
+**Answer: D**
 Explanation: Policy Templates reduce boilerplate, but their permission scope can be broader than hand-written IAM JSON. AWS publishes the expanded IAM JSON of every template on the official GitHub, so in PCI/HIPAA environments a review is needed before adoption. If exact least privilege is required, write it directly with a `Policies: - Statement: - Effect: Allow, Action: [...], Resource: [...]` block. A/C/D are all unrelated.
 
 ---
@@ -338,11 +338,11 @@ Explanation: Policy Templates reduce boilerplate, but their permission scope can
 **Question 7.** What resources does `sam pipeline bootstrap` of SAM Pipelines create in each environment's account?
 
 A) Lambda function + DynamoDB table
-B) Pipeline execution role + CFN execution role + Artifact S3 + (optional) ECR repo
+B) Cognito User Pool
 C) VPC + Subnet + NAT Gateway
-D) Cognito User Pool
+D) Pipeline execution role + CFN execution role + Artifact S3 + (optional) ECR repo
 
-**Answer: B**
+**Answer: D**
 Explanation: bootstrap creates only the CI/CD infrastructure (permissions + artifact storage). The set of four is isolated in each environment's account, so a dev pipeline cannot access prod account resources (the namespace isolation principle of NIST SP 800-204C). Application resources (Lambda, Dynamo) are created afterward with sam deploy. A/C/D are in the application domain and unrelated to bootstrap.
 
 ---

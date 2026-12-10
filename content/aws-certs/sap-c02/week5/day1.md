@@ -173,24 +173,24 @@ D) S3 스냅샷 백업 + 복원
 
 **문제 2.** 한 e-commerce가 DynamoDB를 us-east-1에서 운영 중이다. ap-southeast-1에도 동일 데이터가 필요하고, 양 리전에서 쓰기가 발생한다. 충돌 가능성이 있어도 "결국 수렴"하면 된다. 어떤 서비스가 적합한가?
 
-A) Aurora Global Database
-B) DynamoDB Global Tables
-C) ElastiCache Global Datastore
-D) RDS Cross-Region Read Replica
+A) ElastiCache Global Datastore
+B) RDS Cross-Region Read Replica
+C) Aurora Global Database
+D) DynamoDB Global Tables
 
-**정답: B**
+**정답: D**
 해설: 양방향(마스터-마스터) 쓰기 + 최종 일관성(LWW) = DynamoDB Global Tables의 정확한 사용 케이스다. Aurora Global은 단일 Primary(단방향 쓰기)다. ElastiCache Global Datastore는 캐시용. RDS Read Replica는 단방향.
 
 ---
 
 **문제 3.** 한 회사가 "RTO 15분, RPO 5분"을 요구하는 DR 전략을 선택해야 한다. 비용은 최소화하려 한다. 가장 적합한 DR 패턴은?
 
-A) Backup & Restore
-B) Pilot Light
-C) Warm Standby
-D) Multi-Site Active-Active
+A) Multi-Site Active-Active
+B) Backup & Restore
+C) Pilot Light
+D) Warm Standby
 
-**정답: C**
+**정답: D**
 해설: Warm Standby는 축소 스택이 상시 운영되어 RTO 수분~15분, RPO 분 단위를 달성한다. Pilot Light는 앱 서버 부팅 시간 때문에 RTO 15분이 불확실하다. Active-Active는 비용 최소화 조건에 과잉. Backup & Restore는 RTO 수시간으로 불충족.
 
 ---
@@ -233,12 +233,12 @@ D) 모든 쓰기를 Single AZ EC2에서만 처리한다
 
 **문제 7.** 한 게임 회사가 글로벌 사용자에게 UDP 기반 매치메이킹 서버를 서비스한다. us-east-1이 장애 시 ap-northeast-2로 수초 내 페일오버되어야 한다. 어떤 서비스를 선택하는가?
 
-A) Route 53 Latency-Based Routing
-B) CloudFront + Lambda@Edge
-C) Global Accelerator + NLB
-D) API Gateway Regional 엔드포인트
+A) Global Accelerator + NLB
+B) API Gateway Regional 엔드포인트
+C) CloudFront + Lambda@Edge
+D) Route 53 Latency-Based Routing
 
-**정답: C**
+**정답: A**
 해설: UDP 프로토콜 지원 + 수초 내 페일오버(DNS 캐시 우회) = Global Accelerator. Route 53 LBR은 DNS TTL 때문에 페일오버가 수분 걸린다. CloudFront는 UDP 미지원. API Gateway는 HTTP 전용.
 
 ---

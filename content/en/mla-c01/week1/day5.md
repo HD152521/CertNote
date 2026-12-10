@@ -229,11 +229,11 @@ Explanation: Performance degradation from time-based data distribution shift (dr
 **Question 2.** Fraud detection model where fraud is 0.1% of transactions. Which metric is most inappropriate and why?
 
 A) Recall — the cost of missing fraud is high  
-B) Accuracy — even predicting all as legitimate hits 99.9%, making it a trap metric  
-C) F1 — balances precision and recall  
-D) AUC-PR — robust to imbalance  
+B) F1 — balances precision and recall  
+C) AUC-PR — robust to imbalance  
+D) Accuracy — even predicting all as legitimate hits 99.9%, making it a trap metric  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: With extreme class imbalance, Accuracy is a trap — predicting all as majority class hits 99.9% and hides the model's real detection power. Recall (catch misses), F1 (balance), AUC-PR (imbalance-robust) all suit imbalanced problems.
 
 ---

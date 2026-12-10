@@ -246,11 +246,11 @@ Transaction ClientRequestToken: valid 10 minutes
 **Question 1.** You read a 4 KB item 200 times per second with eventual consistency and 100 times per second with strong consistency. What is the total provisioned RCU?
 
 A) 150 RCU
-B) 200 RCU
+B) 300 RCU
 C) 250 RCU
-D) 300 RCU
+D) 200 RCU
 
-**Answer: B**
+**Answer: D**
 Explanation: Eventual consistency = ceil(4/4) × 0.5 × 200 = 1 × 0.5 × 200 = 100 RCU. Strong consistency = ceil(4/4) × 1 × 100 = 1 × 1 × 100 = 100 RCU. Total = 200 RCU. When provisioning both read types at the same time, add them together.
 
 ---

@@ -252,10 +252,10 @@ In the next lesson we review the whole of Week 5 — custom training, distribute
 
 **Question 1.** You are evaluating a model on a highly imbalanced dataset in which fraudulent transactions are 1% of the total. Which of the following is the LEAST appropriate metric for judging model performance?
 
-A) F1 score  
-B) Recall  
+A) AUC-PR  
+B) F1 score  
 C) Plain accuracy  
-D) AUC-PR  
+D) Recall  
 
 **Answer: C**  
 Explanation: With a 1% positive imbalance, simply predicting "everything is legitimate" yields 99% accuracy, so accuracy distorts model quality. F1, recall, and AUC-PR reflect how well the rare positives are caught and so suit imbalanced evaluation; therefore the least appropriate is plain accuracy.

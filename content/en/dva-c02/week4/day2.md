@@ -461,12 +461,12 @@ In the next article, we cover API Gateway's security layer — the inner working
 
 **Question 1.** In a Lambda Proxy (AWS_PROXY) integration, what is the minimum set of required fields the Lambda function must return?
 
-A) Only body is required  
-B) statusCode and body are required  
-C) statusCode, headers, and body are all required  
-D) The return format is free-form  
+A) statusCode, headers, and body are all required  
+B) Only body is required  
+C) The return format is free-form  
+D) statusCode and body are required  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: In a Lambda Proxy integration, the Lambda response must include `statusCode` — without it, API Gateway returns 502 Bad Gateway. `body` may be null but is usually included. `headers` is optional but effectively required if you need CORS. Any format API Gateway can't interpret (missing statusCode, or a non-integer statusCode) is all handled as a 502.
 
 ---
@@ -509,22 +509,22 @@ Explanation: The context values returned by a Lambda Authorizer are accessed via
 
 **Question 5.** What is the benefit of enabling Request Validation on a REST API?
 
-A) Lambda execution gets faster  
-B) It blocks malformed request formats with a 400 before Lambda is called, cutting Lambda costs  
-C) Response caching is enabled automatically  
-D) CORS is configured automatically  
+A) It blocks malformed request formats with a 400 before Lambda is called, cutting Lambda costs  
+B) CORS is configured automatically  
+C) Lambda execution gets faster  
+D) Response caching is enabled automatically  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Request validation has API Gateway inspect a request's path parameters, query string, headers, and request body (JSON Schema based) before calling the backend. On validation failure it immediately returns 400 Bad Request and Lambda is not called. This cuts the cost and time of Lambda invocations caused by bad data, and protects the backend from malformed input.
 
 ---
 
 **Question 6.** In a Lambda Proxy integration, how do you safely access `event['queryStringParameters']`?
 
-A) `event['queryStringParameters']`  
-B) `event.queryStringParameters`  
-C) `event.get('queryStringParameters', {}) or {}`  
-D) `event['queryStringParameters'] if 'queryStringParameters' in event else {}`  
+A) `event.get('queryStringParameters', {}) or {}`  
+B) `event['queryStringParameters']`  
+C) `event['queryStringParameters'] if 'queryStringParameters' in event else {}`  
+D) `event.queryStringParameters`  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: On a request with no query parameters, `event['queryStringParameters']` can be `None`. `event.get('queryStringParameters', {})` returns `{}` when the key is missing, but returns `None` when the key exists and its value is `None`. Adding `or {}` handles the `None` case as `{}` too. This pattern applies equally to pathParameters and headers.

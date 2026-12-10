@@ -260,22 +260,22 @@ And from the perspective of practice, one thing remains. **This pipeline works b
 
 **Question 1.** Which service combination correctly maps to "discover whether PII is stored in S3," "scan EC2 for CVE vulnerabilities," and "detect communication with malicious IPs," respectively?
 
-A) Macie / Inspector / GuardDuty  
-B) GuardDuty / Macie / Inspector  
+A) Config / CloudWatch / Athena  
+B) Macie / Inspector / GuardDuty  
 C) Inspector / GuardDuty / Macie  
-D) Config / CloudWatch / Athena  
+D) GuardDuty / Macie / Inspector  
 
-**Answer: A**  
+**Answer: B**  
 Explanation: Sensitive data (PII) discovery is Macie, software vulnerability (CVE) scanning is Inspector, and threat-intelligence and behavior-based malicious communication detection is GuardDuty. Each tool's division is clear by *what* it detects, and Config/CloudWatch/Athena are at a different layer from these three detection roles.
 
 ---
 
 **Question 2.** The logs are in CloudWatch Logs, and during incident response you want to query them immediately, without separate ingestion, to see the AccessDenied trend. What is the most suitable tool?
 
-A) Athena  
-B) Create a new domain in Amazon OpenSearch and ingest into it  
+A) Create a new domain in Amazon OpenSearch and ingest into it  
+B) Security Lake  
 C) CloudWatch Logs Insights  
-D) Security Lake  
+D) Athena  
 
 **Answer: C**  
 Explanation: If the data is already in CloudWatch Logs and immediacy is required, Logs Insights is the answer. Athena/Security Lake target S3 data, and creating a new OpenSearch domain and ingesting into it during incident response lacks immediacy.
@@ -297,9 +297,9 @@ Explanation: Aggregation and normalization (ASFF) of detector findings, standard
 **Question 4.** An alarm that detects 5 or more failed console logins in 5 minutes from CloudTrail logs does not work. Which two things should be checked together in the configuration?
 
 A) Whether defaultValue=0 is set on the Metric Filter, and whether the Alarm Statistic is Sum  
-B) SNS encryption and the KMS key policy  
+B) OpenSearch index status and partitions  
 C) The log group retention period and the Region  
-D) OpenSearch index status and partitions  
+D) SNS encryption and the KMS key policy  
 
 **Answer: A**  
 Explanation: For count-based detection, the Alarm Statistic must be Sum so that the total occurrences within the period can be compared with the threshold, and without defaultValue=0 on the Metric Filter, gaps appear in missing intervals and evaluation becomes unreliable. These two are checked as a pair. SNS encryption, the retention period, and OpenSearch are unrelated to how this count-based detection works.
@@ -309,11 +309,11 @@ Explanation: For count-based detection, the Alarm Statistic must be Sum so that 
 **Question 5.** You build a pipeline in which, when GuardDuty detects EC2 cryptomining, it automatically isolates the instance, creates a forensic EBS snapshot, and notifies the security team. Which set includes everything that must be considered for operational hygiene?
 
 A) Grant Administrator to the automatic response role, and assume the handler runs only once  
-B) Design the handler to be idempotent, preserve events in a DLQ when the target fails, and use a least-privilege role + resource conditions  
-C) A cron that polls every minute instead of EventBridge  
+B) A cron that polls every minute instead of EventBridge  
+C) Design the handler to be idempotent, preserve events in a DLQ when the target fails, and use a least-privilege role + resource conditions  
 D) Treat all findings as ignored (SUPPRESSED)  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: EventBridge delivers at least once, so the handler must be idempotent, events should be preserved in a DLQ in case a target invocation fails, and the automatic response role must reduce its attack surface with least privilege and resource conditions. Granting Administrator and assuming a single run are dangerous, a polling cron is inefficient and delayed, and suppressing all findings in bulk neutralizes detection.
 
 ---

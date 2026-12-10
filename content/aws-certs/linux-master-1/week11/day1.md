@@ -270,12 +270,12 @@ smbclient -L //localhost -U sambauser
 
 **문제 1.** Samba에서 실제 파일 공유와 사용자 인증을 담당하는 데몬으로 옳은 것은?
 
-A) nmbd
-B) smbd
-C) rpcbind
-D) winbindd
+A) smbd
+B) rpcbind
+C) winbindd
+D) nmbd
 
-**정답: B**
+**정답: A**
 
 해설: `smbd`는 파일·프린터 공유와 사용자 인증을 처리하며 TCP 139/445 포트를 사용한다. `nmbd`는 NetBIOS 이름 해석과 네트워크 브라우징을 담당하는 별개의 데몬으로 UDP 137/138을 쓴다. `rpcbind`는 NFS에서 쓰이는 포트 매퍼이며, `winbindd`는 도메인 통합용 보조 데몬이다.
 
@@ -284,11 +284,11 @@ D) winbindd
 **문제 2.** `smb.conf`에서 각 사용자의 홈 디렉터리를 자동으로 공유하는 특수 섹션은?
 
 A) [global]
-B) [printers]
-C) [homes]
-D) [public]
+B) [public]
+C) [printers]
+D) [homes]
 
-**정답: C**
+**정답: D**
 
 해설: `[homes]`는 특수 섹션으로, 사용자가 접속하면 그 사용자의 홈 디렉터리(`/home/사용자`)를 가상 공유로 자동 생성한다. `[global]`은 서버 전체 설정, `[printers]`는 프린터 자동 공유를 담당한다. `[public]`은 일반적인 사용자 정의 공유 이름일 뿐 특수 섹션이 아니다.
 
@@ -304,11 +304,11 @@ D) [public]
 ```
 
 A) 모든 사용자가 게스트로 접근할 수 있다
-B) sales라는 이름의 사용자 한 명만 접근할 수 있다
-C) sales 그룹에 속한 사용자들이 읽고 쓸 수 있다
-D) 읽기 전용 공유이므로 쓰기가 불가능하다
+B) 읽기 전용 공유이므로 쓰기가 불가능하다
+C) sales라는 이름의 사용자 한 명만 접근할 수 있다
+D) sales 그룹에 속한 사용자들이 읽고 쓸 수 있다
 
-**정답: C**
+**정답: D**
 
 해설: `valid users`에서 `@`가 앞에 붙으면 그룹을 의미한다. 따라서 `@sales`는 sales 그룹에 속한 사용자 전체를 가리킨다. `writable = yes`이므로 읽기뿐 아니라 쓰기도 가능하다. `@`가 없으면 개별 사용자 이름이 되지만 여기서는 그룹 지정이다.
 
@@ -316,12 +316,12 @@ D) 읽기 전용 공유이므로 쓰기가 불가능하다
 
 **문제 4.** Samba 사용자를 데이터베이스에 추가하기 위한 명령으로 옳은 것은?
 
-A) smbpasswd -x user
-B) smbpasswd -a user
+A) smbpasswd -a user
+B) smbpasswd -x user
 C) smbpasswd -d user
 D) smbpasswd -e user
 
-**정답: B**
+**정답: A**
 
 해설: `-a`(add)는 Samba 데이터베이스에 사용자를 추가한다. `-x`는 삭제, `-d`는 비활성화, `-e`는 활성화다. 단, 추가하려는 사용자는 먼저 리눅스 시스템 계정(`/etc/passwd`)으로 존재해야 한다.
 
@@ -329,12 +329,12 @@ D) smbpasswd -e user
 
 **문제 5.** `smb.conf`를 수정한 뒤 문법 오류를 검사하는 명령은?
 
-A) smbclient -L
-B) testparm
-C) pdbedit -L
-D) nmblookup
+A) nmblookup
+B) pdbedit -L
+C) smbclient -L
+D) testparm
 
-**정답: B**
+**정답: D**
 
 해설: `testparm`은 `smb.conf`의 문법을 검사하고 실제로 적용될 설정값을 요약해 보여준다. `smbclient -L`은 서버의 공유 목록을 조회, `pdbedit -L`은 등록된 Samba 사용자 목록을 출력, `nmblookup`은 NetBIOS 이름을 질의하는 도구다.
 
@@ -342,12 +342,12 @@ D) nmblookup
 
 **문제 6.** 리눅스 클라이언트에서 윈도/Samba 공유 폴더를 마운트할 때 사용하는 파일시스템 타입은?
 
-A) nfs
-B) ext4
-C) cifs
-D) tmpfs
+A) ext4
+B) tmpfs
+C) nfs
+D) cifs
 
-**정답: C**
+**정답: D**
 
 해설: 윈도·Samba 공유는 SMB/CIFS 프로토콜을 쓰므로 `mount -t cifs`로 마운트한다(과거엔 `smbfs`). `nfs`는 리눅스/유닉스 간 공유 타입이며, `ext4`는 로컬 디스크 파일시스템, `tmpfs`는 메모리 기반 임시 파일시스템이다.
 
@@ -355,12 +355,12 @@ D) tmpfs
 
 **문제 7.** `[global]` 섹션의 `security = user` 설정에 대한 설명으로 옳은 것은?
 
-A) 공유별로 암호를 설정하는 구식 방식이다
-B) Samba 서버 자체가 사용자명과 암호로 인증을 수행한다
-C) 별도의 도메인 컨트롤러에 인증을 위임한다
+A) Samba 서버 자체가 사용자명과 암호로 인증을 수행한다
+B) 별도의 도메인 컨트롤러에 인증을 위임한다
+C) 공유별로 암호를 설정하는 구식 방식이다
 D) Active Directory에 가입하여 인증한다
 
-**정답: B**
+**정답: A**
 
 해설: `security = user`는 기본이자 권장 모드로, Samba 서버가 자체 데이터베이스의 사용자/암호로 직접 인증한다. 따라서 접속자는 `smbpasswd`로 등록된 Samba 계정이 필요하다. `share`가 공유별 암호 방식(폐기됨), `domain`이 도메인 위임, `ads`가 Active Directory 가입 방식이다.
 

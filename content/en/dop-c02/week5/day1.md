@@ -321,11 +321,11 @@ Explanation: runOrder is an integer that determines the execution order of actio
 **Question 2.** A CodePipeline in the Tooling account deploys to ECS in the Prod account. What is the most likely cause of the problem "S3 GetObject succeeds, but AccessDenied occurs when decrypting the artifact"?
 
 A) The Prod account role is missing from the S3 bucket policy
-B) The Prod account CrossAccountDeployRole lacks the kms:Decrypt permission, or the role is missing from the KMS key policy
-C) The CodePipeline service role lacks the sts:AssumeRole permission
+B) The CodePipeline service role lacks the sts:AssumeRole permission
+C) The Prod account CrossAccountDeployRole lacks the kms:Decrypt permission, or the role is missing from the KMS key policy
 D) An ECS task definition format error
 
-**Answer: B**
+**Answer: C**
 Explanation: The fact that S3 GetObject succeeds means the S3 bucket policy and the Prod account S3 access permissions are fine. The artifact is encrypted with KMS, so it must be decrypted after download. For decryption, the kms:Decrypt permission must be in the IAM policy of the Prod account role, and that Prod account role must also be explicitly listed in the KMS key policy of the Tooling account. If either side is missing, the result is "GetObject succeeds, Decrypt fails." Checking CloudTrail for the `kms:Decrypt` AccessDenied event diagnoses it immediately.
 
 ---
@@ -344,12 +344,12 @@ Explanation: QUEUED does not cancel the previous execution when a new one starts
 
 **Question 4.** In CodePipeline, what is the most appropriate reason to set the artifact store KMS key to a customer managed key (CMK)?
 
-A) A CMK is cheaper than an AWS managed key
-B) For cross-account deployments, the KMS key policy can grant permissions to roles in other accounts
-C) A CMK uses a stronger encryption algorithm
-D) AWS managed keys cannot be used with S3
+A) AWS managed keys cannot be used with S3
+B) A CMK uses a stronger encryption algorithm
+C) A CMK is cheaper than an AWS managed key
+D) For cross-account deployments, the KMS key policy can grant permissions to roles in other accounts
 
-**Answer: B**
+**Answer: D**
 Explanation: With AWS managed keys (such as aws/s3), the user cannot modify the key policy. Therefore it is impossible to grant Decrypt permission to a role in another account. With a CMK you have full control of the key policy, so you can add the spoke account CrossAccountDeployRole as a principal and allow Decrypt. This is why a CMK is required for cross-account artifact sharing. The encryption algorithm (AES-256) is the same.
 
 ---

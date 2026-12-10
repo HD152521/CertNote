@@ -363,24 +363,24 @@ In the next post, we will review all of Week 3 and check every Lambda concept wi
 
 **Question 1.** A Lambda function receives 2,000 requests per second with an average execution time of 300ms. What concurrency is required?
 
-A) 100  
-B) 300  
-C) 600  
+A) 600  
+B) 100  
+C) 300  
 D) 2,000  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Concurrency = RPS × execution time (seconds) = 2,000 × 0.3 = 600. Securing this concurrency reliably takes up 60% of the account concurrency limit (default 1,000). If you set Reserved Concurrency 700 on this function, you get enough headroom while still leaving 300 for other functions.
 
 ---
 
 **Question 2.** What is the result of setting a Lambda function's Reserved Concurrency to 0?
 
-A) The default concurrency limit (1,000) applies  
-B) The function runs only sequentially  
-C) Every invocation immediately returns a ThrottlingException (429)  
-D) The function is removed from the Lambda service  
+A) The function is removed from the Lambda service  
+B) The default concurrency limit (1,000) applies  
+C) The function runs only sequentially  
+D) Every invocation immediately returns a ThrottlingException (429)  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Setting Reserved Concurrency to 0 means the function has 0 concurrency allocated, so every invocation is throttled immediately. This is used as a way to temporarily disable a function (without deploying code and without deleting it). It is useful for preventing the function from being invoked by mistake outside a deployment window, or when an emergency block is needed.
 
 ---
@@ -399,12 +399,12 @@ Explanation: A Kinesis ESM retries a failed record indefinitely by default, whic
 
 **Question 4.** Which statement about the difference between an SQS DLQ and a Lambda DLQ is correct?
 
-A) The SQS DLQ applies to asynchronous Lambda invocations, and the Lambda DLQ applies to ESM  
-B) The SQS DLQ is a property of the SQS queue applied to ESM failure handling, and the Lambda DLQ sends the event when an asynchronous invocation finally fails  
+A) Only the Lambda DLQ supports EventBridge as a target  
+B) The SQS DLQ applies to asynchronous Lambda invocations, and the Lambda DLQ applies to ESM  
 C) The two concepts are identical and only the names differ  
-D) Only the Lambda DLQ supports EventBridge as a target  
+D) The SQS DLQ is a property of the SQS queue applied to ESM failure handling, and the Lambda DLQ sends the event when an asynchronous invocation finally fails  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The SQS DLQ is a property of the SQS queue itself; when an SQS message exceeds `maxReceiveCount`, the message is moved to the DLQ. In an SQS-Lambda ESM, if Lambda fails repeatedly, the message returns to the queue after the visibility timeout, and when maxReceiveCount is exceeded it moves to the SQS DLQ. The Lambda DLQ is part of the Lambda function configuration; when an asynchronous invocation (S3, SNS, etc.) finally fails (the original and both retries all fail), it sends the event to SQS or SNS.
 
 ---

@@ -213,15 +213,15 @@ D) Lambda Layer로만 가능하다
 
 **문제 6.** OpenTelemetry는 어떤 두 프로젝트의 합병으로 탄생했고, 각각 무엇에 집중했나?
 
-A) Prometheus + Grafana
+A) Zipkin + Jaeger
 
-B) OpenTracing(API 표준화)과 OpenCensus(구현·자동 계측)의 2019년 합병 — API 추상화와 자동 계측 구현을 합쳤다
+B) Prometheus + Grafana
 
-C) Zipkin + Jaeger
+C) OpenTracing(API 표준화)과 OpenCensus(구현·자동 계측)의 2019년 합병 — API 추상화와 자동 계측 구현을 합쳤다
 
 D) X-Ray + CloudWatch
 
-**정답: B**
+**정답: C**
 
 해설: OpenTelemetry는 추적 계측 API를 표준화하던 OpenTracing(CNCF)과 구글 주도로 자동 계측·에이전트를 제공하던 OpenCensus가 2019년 CNCF 주도로 합병해 탄생했다. OpenTracing의 API 추상화와 OpenCensus의 구현·auto-instrumentation을 합쳐, "API는 표준화, 자동 계측과 Collector는 구현으로 제공"하는 지금의 OTel이 됐다. 두 경쟁 표준의 분열을 합병으로 끝낸 사례다.
 
@@ -229,15 +229,15 @@ D) X-Ray + CloudWatch
 
 **문제 7.** "지금 AWS만 쓰고 단순한 추적이면 X-Ray SDK, 멀티 백엔드·벤더 중립이 필요하면 ADOT"라는 결정 기준의 근본 차이는?
 
-A) 비용
+A) 보안 수준
 
-B) 결합도 — X-Ray SDK는 코드를 X-Ray에 묶고, ADOT는 코드를 표준에 묶어 백엔드를 자유롭게 한다(대신 Collector·propagator 운영 부담)
+B) 비용
 
-C) 보안 수준
+C) 지원 리전 수
 
-D) 지원 리전 수
+D) 결합도 — X-Ray SDK는 코드를 X-Ray에 묶고, ADOT는 코드를 표준에 묶어 백엔드를 자유롭게 한다(대신 Collector·propagator 운영 부담)
 
-**정답: B**
+**정답: D**
 
 해설: 둘의 근본 차이는 결합도다. X-Ray SDK는 코드가 X-Ray에 묶여 단순하지만 백엔드를 바꾸기 어렵고, ADOT는 코드가 OTel 표준에 묶여 백엔드를 exporter 설정으로 자유롭게 바꿀 수 있다. 대신 ADOT는 Collector 운영·propagator 설정 등 다룰 구성요소가 더 많다. 따라서 "AWS만·단순 → X-Ray SDK, 멀티 백엔드·멀티 클라우드·벤더 중립 → ADOT"가 결정 기준이다. 비용·보안·리전은 핵심 판단 축이 아니다.
 

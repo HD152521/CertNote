@@ -383,11 +383,11 @@ D) EventBridge → Step Functions
 **문제 6.** Cross-Account로 50개 계정의 ERROR 로그를 중앙 보안 계정에서 실시간 분석하려고 한다. 가장 적절한 패턴은?
 
 A) 각 계정에서 S3로 export 후 중앙 Athena 쿼리
-B) 각 계정 Log Group에 Subscription Filter → 중앙 계정의 Log Destination(Kinesis Data Streams) → OpenSearch
+B) CloudTrail로 대체
 C) 50개 계정에 IAM Role 만들고 중앙에서 매분 GetLogEvents 폴링
-D) CloudTrail로 대체
+D) 각 계정 Log Group에 Subscription Filter → 중앙 계정의 Log Destination(Kinesis Data Streams) → OpenSearch
 
-**정답: B**
+**정답: D**
 해설: 실시간 요구사항 → Subscription Filter + Cross-Account Kinesis. 소스 계정에서 Logs Destination 자원을 중앙 계정에 만들고, 중앙 계정의 Destination Policy로 소스 계정의 `logs:PutSubscriptionFilter`를 허용. 중앙 OpenSearch에서 Kibana로 통합 검색. CloudWatch Cross-Account Observability(2022)도 같은 결과를 더 간단하게 달성하는 대안.
 
 ---

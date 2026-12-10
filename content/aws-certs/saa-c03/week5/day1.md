@@ -303,12 +303,12 @@ D) 보존 기간은 최대 90일이며, 수동 스냅샷이 필요하다
 
 **문제 7.** 애플리케이션 팀이 RDS 인스턴스에 SSH로 직접 접속해서 MySQL 설정 파일(my.cnf)을 편집하고 싶어한다. 이것이 가능한지, 그리고 대안은 무엇인지?
 
-A) 가능하다. RDS는 EC2 기반이므로 SSH 접속이 허용된다
-B) 불가능하다. RDS는 관리형 서비스로 게스트 OS 접근이 없다. MySQL 파라미터는 RDS Parameter Group을 통해 변경해야 한다
+A) 불가능하다. RDS는 관리형 서비스로 게스트 OS 접근이 없다. MySQL 파라미터는 RDS Parameter Group을 통해 변경해야 한다
+B) 가능하다. RDS는 EC2 기반이므로 SSH 접속이 허용된다
 C) 가능하다. AWS Systems Manager Session Manager를 통해 접속할 수 있다
 D) 불가능하다. RDS 파라미터는 변경 자체가 불가능하다
 
-**정답: B**
+**정답: A**
 해설: RDS는 관리형 PaaS 서비스로, 사용자는 DB 레이어 이상만 접근할 수 있다. OS나 MySQL 설정 파일에 직접 접근은 불가능하다. DB 엔진 파라미터(예: innodb_buffer_pool_size, max_connections, slow_query_log 등)는 RDS Parameter Group에서 변경할 수 있으며, 일부 파라미터는 적용 시 DB 재시작이 필요하다(Static Parameters). EC2 위의 MySQL이 필요한 경우는 RDS가 아닌 EC2에 직접 설치해야 하며, 그 경우 OS 패치, 백업, HA 설정 등 모든 책임이 고객에게 있다.
 
 ---

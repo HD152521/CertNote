@@ -296,22 +296,22 @@ Explanation: In B, Identity Center integrates with Organizations, so a single se
 
 **Question 6.** A company wants to find every external Principal that can access its S3 buckets cross-account. What is the most efficient method?
 
-A) Manually review all bucket policies
-B) Enable IAM Access Analyzer and review External Findings
-C) Grep the CloudTrail logs
+A) Enable IAM Access Analyzer and review External Findings
+B) Grep the CloudTrail logs
+C) Manually review all bucket policies
 D) Write an AWS Config Custom Rule
 
-**Answer: B**
+**Answer: A**
 Explanation: Since its 2019 launch, Access Analyzer uses a formal verification engine called Zelkova to analyze all Resource Policies and automatically identify external access possibilities. Enabled at the Organizations level, results from all accounts can be viewed in one place.
 
 ---
 
 **Question 7.** In a system, a user cannot retrieve an S3 object. Identity Policy is `s3:*`, the bucket policy Allows, and the KMS key policy is missing. CloudTrail shows an `AccessDenied` error on the KMS `Decrypt` call. What is the problem?
 
-A) The S3 bucket policy does not specify the KMS key
-B) The KMS key policy does not grant the user `kms:Decrypt` permission
-C) The S3 bucket is in the wrong region
-D) MFA is disabled on the IAM User
+A) The KMS key policy does not grant the user `kms:Decrypt` permission
+B) The S3 bucket is in the wrong region
+C) MFA is disabled on the IAM User
+D) The S3 bucket policy does not specify the KMS key
 
-**Answer: B**
+**Answer: A**
 Explanation: When an S3 object is KMS-encrypted, S3 retrieves the object and then attempts to decrypt the data key with KMS. At that point, the user's permissions must **include `kms:Decrypt`**. Cross-account KMS access requires Allow on both sides (IAM policy + KMS key policy). Without permission, KMS returns `AccessDeniedException`. `NotFoundException` is a different error, returned when the specified key or alias cannot be found (for example, a wrong ARN or Region).

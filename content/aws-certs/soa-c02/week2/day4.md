@@ -336,12 +336,12 @@ Logs Anomaly Detection은 내부적으로 **log pattern clustering**(Drain 알�
 
 **문제 1.** Metric Filter를 만들었는데 매치가 없을 때 메트릭이 발행되지 않아 알람이 안 울린다. 원인과 해결은?
 
-A) Filter 패턴이 잘못됨
-B) `DefaultValue: 0`을 설정해 매치 없을 때 0을 발행. 알람의 `TreatMissingData`도 적절히 설정
-C) Log Group 보존 부족
-D) Alarm Evaluation Period 부족
+A) Alarm Evaluation Period 부족
+B) Filter 패턴이 잘못됨
+C) `DefaultValue: 0`을 설정해 매치 없을 때 0을 발행. 알람의 `TreatMissingData`도 적절히 설정
+D) Log Group 보존 부족
 
-**정답: B**
+**정답: C**
 해설: Metric Filter는 매치 시에만 메트릭 발행. 매치 없으면 메트릭 데이터 없음 → 알람의 TreatMissingData에 따라 처리(기본 notBreaching = 정상으로 간주). `DefaultValue: 0`을 설정하면 매치 없을 때도 0이 발행돼 "0건 발생" 상태가 명확. 그 위에서 알람 `>= 1`로 동작.
 
 ---
@@ -349,9 +349,9 @@ D) Alarm Evaluation Period 부족
 **문제 2.** Anomaly Detection을 신규 메트릭에 즉시 적용하니 모든 데이터가 anomaly로 표시. 원인은?
 
 A) Anomaly Detection은 최소 2일~2주 학습 데이터 필요. 데이터 부족 시 잘못된 베이스라인 생성
-B) 메트릭의 dimension이 잘못됨
+B) High-Resolution이 아니라서
 C) Alarm Evaluation Period 부족
-D) High-Resolution이 아니라서
+D) 메트릭의 dimension이 잘못됨
 
 **정답: A**
 해설: Anomaly Detection은 최근 2주 데이터로 학습 → 신규 메트릭은 학습 데이터가 없거나 부족해 거의 모든 값이 anomaly. 운영자는 2일~2주 데이터 누적 후 활성화. 학습 기간 동안에도 알람 평가는 되지만 정확도가 낮다.
@@ -360,12 +360,12 @@ D) High-Resolution이 아니라서
 
 **문제 3.** 운영자가 매일 같은 시간 트래픽 피크가 있고 주말 패턴이 다른 워크로드에서 false positive를 줄이려면?
 
-A) 고정 임계값을 평균 + 표준편차로 설정
-B) Anomaly Detection 기반 알람 (시간대·요일 패턴 학습)
-C) Composite Alarm으로 여러 알람 조합
-D) Math Expression
+A) Composite Alarm으로 여러 알람 조합
+B) Math Expression
+C) Anomaly Detection 기반 알람 (시간대·요일 패턴 학습)
+D) 고정 임계값을 평균 + 표준편차로 설정
 
-**정답: B**
+**정답: C**
 해설: Anomaly Detection은 시간대·요일별 패턴을 ML로 학습. 평소 피크는 정상으로 처리, 진짜 이상만 탐지. 매일 같은 시간 피크가 있다는 사실 자체가 Anomaly Detection이 빛나는 상황.
 
 ---
@@ -385,35 +385,35 @@ D) Metric Filter로 변경
 **문제 5.** 여러 계정의 메트릭과 로그를 한 콘솔에서 보려면?
 
 A) 각 계정 콘솔에 일일이 로그인
-B) CloudWatch Cross-Account Observability + Monitoring Account에 Sink, Source 계정에서 자원 연결
+B) 모든 계정의 IAM Role을 통합
 C) S3로 모든 로그 export 후 Athena
-D) 모든 계정의 IAM Role을 통합
+D) CloudWatch Cross-Account Observability + Monitoring Account에 Sink, Source 계정에서 자원 연결
 
-**정답: B**
+**정답: D**
 해설: CloudWatch Observability Access Manager(2022)로 monitoring account에 sink, 각 워크로드 계정에서 source 연결. 한 콘솔에서 전 계정 메트릭/로그/X-Ray trace 통합. Organization 전체 자동 enrollment 옵션.
 
 ---
 
 **문제 6.** 운영자가 Lambda 함수의 ERROR / CRITICAL / Exception 로그를 모두 한 메트릭으로 카운트하려고 한다. Metric Filter 패턴은?
 
-A) `"ERROR"` 만
-B) `?ERROR ?CRITICAL ?Exception` (OR 패턴)
-C) `"ERROR" "CRITICAL" "Exception"` (AND 패턴, 셋 다 포함)
-D) Logs Insights만 가능
+A) `?ERROR ?CRITICAL ?Exception` (OR 패턴)
+B) `"ERROR"` 만
+C) Logs Insights만 가능
+D) `"ERROR" "CRITICAL" "Exception"` (AND 패턴, 셋 다 포함)
 
-**정답: B**
+**정답: A**
 해설: Metric Filter의 OR 패턴은 `?` 접두사로 표현. `?ERROR ?CRITICAL ?Exception`은 셋 중 하나라도 포함하면 매치. AND(`"ERROR" "CRITICAL"`)는 둘 다 포함이라 의도와 다름.
 
 ---
 
 **문제 7.** Metric Filter를 새로 만들었더니 과거 1주일치 ERROR 로그에 대한 메트릭이 안 잡힌다. 원인과 해결은?
 
-A) Filter 패턴 오류 / 정규식 수정
-B) Metric Filter는 forward-only — 새로 도착하는 로그에만 적용. 과거 로그는 Logs Insights로 별도 집계
-C) Log Group 보존 부족 / 보존 늘림
-D) IAM 권한 부족
+A) IAM 권한 부족
+B) Log Group 보존 부족 / 보존 늘림
+C) Filter 패턴 오류 / 정규식 수정
+D) Metric Filter는 forward-only — 새로 도착하는 로그에만 적용. 과거 로그는 Logs Insights로 별도 집계
 
-**정답: B**
+**정답: D**
 해설: Metric Filter는 ingestion 시점 평가, 과거 로그는 처리 안 함. 새 Filter는 그 시점 이후 도착 로그만 메트릭화. 과거 분석은 Logs Insights로 `stats count(*) by bin(5m)` 같은 쿼리로 별도 진행.
 
 ---

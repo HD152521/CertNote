@@ -433,12 +433,12 @@ Explanation: On the NLB, cross-zone is OFF by default, and turning it on incurs 
 
 **Question 4.** A game server needs to communicate globally over UDP port 17800. What is the most appropriate LB?
 
-A) ALB
-B) NLB (supports TCP/UDP, static EIP)
-C) CLB
+A) NLB (supports TCP/UDP, static EIP)
+B) CLB
+C) ALB
 D) GWLB
 
-**Answer: B**
+**Answer: A**
 Explanation: The ALB is limited to HTTP/HTTPS and WebSocket and can't handle UDP. The CLB is legacy. GWLB is for security appliances. The NLB handles TCP/UDP/TLS and provides a static EIP per AZ, so you can pin the IP into the game client. On top of that, a Global Accelerator + NLB combination even enables BGP Anycast-based global routing. Non-HTTP traffic like gaming/finance/IoT/VoIP is almost always NLB.
 
 ---

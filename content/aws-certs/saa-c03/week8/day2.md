@@ -281,12 +281,12 @@ D) us-east-1 비밀을 매번 직접 조회
 
 **문제 4.** 한 금융 회사가 규제 요구로 "키 자료를 고객 단독 통제의 single-tenant 전용 HSM에 두어야 한다"는 요구를 받았다. 가장 적합한 서비스는?
 
-A) KMS Customer Managed Key
+A) Parameter Store SecureString
 B) Secrets Manager
-C) CloudHSM
-D) Parameter Store SecureString
+C) KMS Customer Managed Key
+D) CloudHSM
 
-**정답: C**
+**정답: D**
 
 해설: CloudHSM은 single-tenant HSM이다. 고객이 HSM과 키를 독점 제어하는 single-tenant라는 게 KMS와의 결정적 차이다(KMS도 AWS 직원이 평문 키에 접근할 수 없게 설계돼 있다). KMS도 내부적으로 HSM 위에서 동작하지만 multi-tenant다(KMS HSM도 FIPS 140-3 Level 3이라 레벨 자체는 차이가 아니다). 일반적으로 이 정도 규제가 없으면 KMS CMK가 비용·운영 모두 유리하지만, 요구 사항이 명시적이면 CloudHSM이 답이다.
 

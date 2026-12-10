@@ -138,15 +138,15 @@ D) Convertible RI
 
 **문제 2.** EC2 Instance Savings Plans가 Compute Savings Plans보다 할인율이 높은데도 항상 권장되지는 않는 이유는?
 
-A) EC2 Instance SP가 더 비싸다
+A) 둘은 같은 것이다
 
-B) 유연성과 할인율은 반비례 — EC2 Instance SP는 특정 리전·패밀리에 묶여 워크로드 변경 시 약정이 따라오지 못한다
+B) EC2 Instance SP가 더 비싸다
 
 C) EC2 Instance SP는 Lambda에도 적용된다
 
-D) 둘은 같은 것이다
+D) 유연성과 할인율은 반비례 — EC2 Instance SP는 특정 리전·패밀리에 묶여 워크로드 변경 시 약정이 따라오지 못한다
 
-**정답: B**
+**정답: D**
 
 해설: 약정의 범위를 좁고 구체적으로 할수록 AWS의 불확실성을 더 줄여줘 할인이 커진다. EC2 Instance SP는 "특정 리전의 특정 패밀리"로 묶이는 대가로 ~72%까지 깎아주지만, 워크로드를 다른 패밀리/리전으로 옮기면 그 약정이 적용되지 않는다. Compute SP는 유연성을 위해 ~66%로 할인이 작은 대신 어디든 따라온다. 워크로드가 안정적이고 고정적이면 EC2 Instance SP가 유리하고, 변동적이면 Compute SP가 유리하다 — 유연성과 할인율의 줄다리기다.
 
@@ -170,15 +170,15 @@ D) Compute Savings Plans
 
 **문제 4.** Spot 회수 시 ALB에서 deregister하고 진행 중 작업을 체크포인트로 저장한 뒤 종료하도록 자동화하려 한다. 어떤 구성인가?
 
-A) cron으로 주기적 점검
+A) CloudWatch Alarm
 
-B) 2분 전 통보를 EventBridge(EC2 Spot Instance Interruption Warning) → Lambda, 또는 인스턴스 내부 IMDS 감시로 받아 2분 안에 정리 작업 수행
+B) cron으로 주기적 점검
 
-C) CloudWatch Alarm
+C) IMDS를 1초마다 폴링하는 무한 루프만
 
-D) IMDS를 1초마다 폴링하는 무한 루프만
+D) 2분 전 통보를 EventBridge(EC2 Spot Instance Interruption Warning) → Lambda, 또는 인스턴스 내부 IMDS 감시로 받아 2분 안에 정리 작업 수행
 
-**정답: B**
+**정답: D**
 
 해설: AWS는 Spot 회수 2분 전에 EventBridge 이벤트와 IMDS 신호를 보낸다. EventBridge Rule로 이를 받아 Lambda(ALB deregister, 체크포인트 저장, 로그 백업)를 트리거하거나, 인스턴스 내부에서 IMDS(`spot/instance-action`)를 감시해 처리하는 것이 표준이다. ASG Lifecycle Hook의 Heartbeat는 Spot 회수 시각을 늦추지 못하므로 시간을 벌어주지 않는다. 이 2분 안에 작업을 우아하게 마무리하거나 다른 인스턴스로 넘겨야 한다.
 
@@ -218,15 +218,15 @@ D) Compute Savings Plans
 
 **문제 7.** 회사가 Compute SP를 구매했는데 Cost Explorer에서 Utilization이 60%로 낮게 나온다. 이것이 의미하는 바와 조치는?
 
-A) 약정이 부족하다 — 더 산다
+A) Spot으로 전환하면 해결된다
 
-B) 과다 약정 상태 — 약정한 금액의 40%를 안 쓰고 버리고 있으므로, 다음 약정 시 baseline에 맞춰 규모를 줄여야 한다
+B) Utilization은 의미 없는 지표다
 
-C) Spot으로 전환하면 해결된다
+C) 약정이 부족하다 — 더 산다
 
-D) Utilization은 의미 없는 지표다
+D) 과다 약정 상태 — 약정한 금액의 40%를 안 쓰고 버리고 있으므로, 다음 약정 시 baseline에 맞춰 규모를 줄여야 한다
 
-**정답: B**
+**정답: D**
 
 해설: Utilization은 약정한 금액 중 실제로 사용해 할인 혜택을 본 비율이다. 60%면 약정의 40%를 안 쓰고도 비용을 내고 있다는 뜻 — 과다 약정이다. SP·RI는 use-it-or-lose-it이라 안 써도 돈이 나가므로, 변동성을 과소평가해 baseline보다 많이 약정한 것이다. 조치는 다음 약정을 절대 줄지 않는 최소 사용량(baseline)에 맞춰 규모를 줄이는 것이다. 반대로 Coverage(약정이 덮는 사용량 비율)가 낮으면 약정을 더 걸어 추가 절감할 여지를 뜻한다.
 

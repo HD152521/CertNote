@@ -388,12 +388,12 @@ CODE_DEPLOY vs ECS 컨트롤러 선택 기준:
 
 **문제 1.** ECS Service에서 Blue/Green 배포를 사용하려면 어떤 deployment controller를 설정해야 하는가?
 
-A) `ECS`
-B) `CODE_DEPLOY`
-C) `EXTERNAL`
-D) `FARGATE`
+A) `CODE_DEPLOY`
+B) `EXTERNAL`
+C) `FARGATE`
+D) `ECS`
 
-**정답: B**
+**정답: A**
 해설: ECS Blue/Green은 반드시 `CODE_DEPLOY` 컨트롤러다. 기본 `ECS` 컨트롤러는 Rolling Update만 지원한다. `EXTERNAL`은 App Mesh 등 외부 시스템이 트래픽을 제어할 때 사용한다. `FARGATE`는 컨트롤러가 아니라 Launch Type이다. ECS Service 생성 시 컨트롤러를 지정하면 이후 변경이 불가능하다는 것도 기억해야 한다.
 
 ---
@@ -424,12 +424,12 @@ D) CodeDeploy에 배포 완료 보고
 
 **문제 4.** CodePipeline의 ECS(Blue/Green) Action에서 `<IMAGE1_NAME>` 플레이스홀더의 역할은?
 
-A) ECS 클러스터 이름을 지정
-B) taskdef.json 내 컨테이너 이미지 URI 자리에 실제 ECR 이미지 URI로 자동 치환됨
-C) Target Group 이름을 지정
-D) CodeDeploy Application 이름을 지정
+A) CodeDeploy Application 이름을 지정
+B) ECS 클러스터 이름을 지정
+C) taskdef.json 내 컨테이너 이미지 URI 자리에 실제 ECR 이미지 URI로 자동 치환됨
+D) Target Group 이름을 지정
 
-**정답: B**
+**정답: C**
 해설: CodeBuild가 생성하는 `imagedefinitions.json`의 imageUri 값이 Pipeline을 통해 `taskdef.json`의 `<IMAGE1_NAME>` 자리에 치환된다. 이 자동 치환 덕분에 매 빌드마다 새로운 이미지 태그(보통 git SHA)가 Task Definition에 반영되어 새 Revision이 등록되고 Blue/Green 배포가 시작된다. 플레이스홀더 형식이 정확히 `<IMAGE1_NAME>`이어야 한다.
 
 ---
@@ -448,24 +448,24 @@ D) ALB Listener Rule을 수동으로 Blue Target Group으로 변경
 
 **문제 6.** ECS Rolling Update에서 `minimumHealthyPercent=100, maximumPercent=200`의 동작은?
 
-A) 절반씩 교체 (50% 구 버전 종료 후 50% 신 버전 시작)
-B) 구 Task를 유지하며 새 Task를 먼저 띄우고(총 200%), 새 Task Health Check 통과 후 구 Task 종료 (Surge 패턴)
-C) 모든 Task를 동시에 교체
-D) 1개씩 순서대로 교체
+A) 구 Task를 유지하며 새 Task를 먼저 띄우고(총 200%), 새 Task Health Check 통과 후 구 Task 종료 (Surge 패턴)
+B) 절반씩 교체 (50% 구 버전 종료 후 50% 신 버전 시작)
+C) 1개씩 순서대로 교체
+D) 모든 Task를 동시에 교체
 
-**정답: B**
+**정답: A**
 해설: `minimumHealthyPercent=100`은 배포 중에도 최소 100%의 Task가 Healthy해야 한다는 것이다. `maximumPercent=200`은 최대 200%까지 Task를 늘릴 수 있다. 결과적으로 "새 Task를 모두 띄우고(200%), 검증 후 구 Task를 제거(100%로 복귀)"하는 Surge 패턴이 된다. 다운타임 없이 배포되지만 일시적으로 EC2/Fargate 비용이 2배 발생한다.
 
 ---
 
 **문제 7.** ECS Blue/Green Deployment Group 설정에서 필수가 아닌 것은?
 
-A) 두 Target Group (Blue, Green)
-B) Production Listener
-C) Test Listener
-D) CodeDeploy Service Role
+A) Production Listener
+B) 두 Target Group (Blue, Green)
+C) CodeDeploy Service Role
+D) Test Listener
 
-**정답: C**
+**정답: D**
 해설: Test Listener는 선택 사항이다. Production Listener(두 Target Group 사이 트래픽을 전환)와 두 Target Group은 Blue/Green의 핵심 구성 요소라 필수다. CodeDeploy Service Role은 ECS API, ALB API 호출 권한을 위해 필수다. Test Listener는 추가 포트로 새 버전을 사전 검증하는 옵션 기능이다. 이 구분이 시험에서 반복적으로 나온다.
 
 ---

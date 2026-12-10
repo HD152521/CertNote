@@ -138,11 +138,11 @@ In the next post, we look at IAM's four core entities, which decide "who gets to
 **Question 1.** When a boto3 client is created with `s3 = boto3.client('s3')`, how is the Region determined?
 
 A) It is always fixed to us-east-1
-B) It searches in the order: `AWS_REGION` environment variable → `AWS_DEFAULT_REGION` → the default profile in `~/.aws/config`
+B) S3 is a global service, so the Region is meaningless
 C) The nearest Region is selected automatically
-D) S3 is a global service, so the Region is meaningless
+D) It searches in the order: `AWS_REGION` environment variable → `AWS_DEFAULT_REGION` → the default profile in `~/.aws/config`
 
-**Answer: B**
+**Answer: D**
 Explanation: If you do not specify a Region, boto3 searches environment variables and configuration files in priority order. The exact order is ① `region_name` in the client constructor, ② the `AWS_REGION` environment variable, ③ the `AWS_DEFAULT_REGION` environment variable, ④ the `region` value of the active profile in `~/.aws/config`. If it cannot find one anywhere, it throws `NoRegionError`. S3 bucket names are in a global namespace, but the data is stored in a specific Region, so specifying a Region is necessary (as an exception the global endpoint `s3.amazonaws.com` also exists, but since 2020 region-aware endpoints are recommended).
 
 ---
@@ -173,12 +173,12 @@ Explanation: Lambda has no option to specify the AZ directly when creating a fun
 
 **Question 4.** Between Global Accelerator and CloudFront, which fits the following scenario? "We must provide an MQTT-based IoT messaging service to users around the world."
 
-A) CloudFront (suited to accelerating all global traffic)
-B) Global Accelerator (TCP/UDP acceleration, MQTT is TCP-based)
-C) Route 53 Geolocation (geography-based distribution)
-D) Direct Connect (provide a dedicated line to every user)
+A) Route 53 Geolocation (geography-based distribution)
+B) CloudFront (suited to accelerating all global traffic)
+C) Direct Connect (provide a dedicated line to every user)
+D) Global Accelerator (TCP/UDP acceleration, MQTT is TCP-based)
 
-**Answer: B**
+**Answer: D**
 Explanation: CloudFront is centered on HTTP/HTTPS L7 caching, so it cannot handle MQTT (TCP 1883/8883). Route 53 Geolocation only branches DNS responses and does not accelerate the traffic itself, and because of DNS TTL, failover takes minutes. Direct Connect is a dedicated line between a specific site and AWS, so it does not fit distributing to global users. Global Accelerator pulls traffic into the nearest edge with BGP Anycast and delivers it over the AWS backbone, guaranteeing consistent latency for both TCP and UDP. Since 2 static IPs are guaranteed, it is also suitable for hardcoding the IPs into IoT device firmware.
 
 ---

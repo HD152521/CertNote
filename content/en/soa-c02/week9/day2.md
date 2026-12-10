@@ -146,12 +146,12 @@ Explanation: Fetching on every invocation causes cost, latency, and API limit pr
 
 **Question 2.** Among the 4 steps of the rotation Lambda, testSecret failed. What is the effect on the application?
 
-A) AWSCURRENT has already changed to the new secret, so the app fails authentication
-B) AWSCURRENT points to the old version until finishSecret, so the app works normally and only the rotation stops
+A) It automatically switches to the Single User strategy
+B) AWSCURRENT has already changed to the new secret, so the app fails authentication
 C) The secret is corrupted and cannot be recovered
-D) It automatically switches to the Single User strategy
+D) AWSCURRENT points to the old version until finishSecret, so the app works normally and only the rotation stops
 
-**Answer: B**
+**Answer: D**
 
 Explanation: This is exactly why the 4-step rotation places verification (testSecret) before finishSecret. Up to testSecret, the AWSCURRENT label keeps pointing to the old (working) version to the end, so even if verification fails and the rotation stops, the application still receives the valid old secret. Like a database two-phase commit, it is a structure in which "only after passing verification does it commit (finishSecret)," so it converges to a consistent state wherever it fails. If the new secret doesn't pass verification, operation continues with the old secret as is.
 
@@ -159,12 +159,12 @@ Explanation: This is exactly why the 4-step rotation places verification (testSe
 
 **Question 3.** There is a strict zero-downtime requirement under which not a single authentication failure is allowed even at the moment of password rotation. Which rotation strategy is suitable?
 
-A) Single User: it is simple and therefore safest
-B) Alternating Users: keep two DB accounts and rotate the one not in use, guaranteeing zero downtime with a grace period in which the old and new secrets coexist
-C) Turn off rotation and change it only manually
-D) Cross-Region Replication
+A) Turn off rotation and change it only manually
+B) Cross-Region Replication
+C) Alternating Users: keep two DB accounts and rotate the one not in use, guaranteeing zero downtime with a grace period in which the old and new secrets coexist
+D) Single User: it is simple and therefore safest
 
-**Answer: B**
+**Answer: C**
 
 Explanation: With Single User, brief authentication failures can occur in the gap between setSecret and finishSecret and until caches are refreshed. Alternating Users keeps two accounts (app_user / app_user_clone) and rotates the account not currently in use, so the account being rotated is not used by anyone during the rotation. The old account's password stays valid for a while, so even apps that haven't yet refreshed their cache work normally: this coexistence grace period creates true zero downtime. The price is managing two DB accounts and setting up master credentials.
 
@@ -185,12 +185,12 @@ Explanation: If rotation were independent in every Region, a write conflict of c
 
 **Question 5.** A role in another account (222233334444) must read a secret encrypted with a Customer Managed Key in our account. What settings are all needed?
 
-A) Only the secret's Resource Policy
-B) The secret's Resource Policy + the Destination account's IAM Policy + allowing the external role's Decrypt in the KMS Key Policy
+A) The secret's Resource Policy + the Destination account's IAM Policy + allowing the external role's Decrypt in the KMS Key Policy
+B) VPC Peering
 C) Only the Destination account's IAM Policy
-D) VPC Peering
+D) Only the secret's Resource Policy
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Cross-Account secret reading must pass all three gates: the Resource Policy ("does this secret allow the external account?"), the Destination IAM Policy ("within the external account, does this role have permission to read?"), and the KMS Key Policy ("can that role use the decryption key?"). Since secrets are KMS-encrypted by default, decryption permission is mandatory. The most common mistake is omitting the KMS Key Policy. Also, with an AWS Managed Key (`aws/secretsmanager`) the Key Policy can't be modified, so Cross-Account sharing itself is impossible, and you must encrypt with a Customer Managed Key from the start.
 
@@ -212,11 +212,11 @@ Explanation: Secrets Manager costs $0.40 per secret per month, and Parameter Sto
 **Question 7.** You want to automatically rotate the master password of an RDS MySQL every 30 days. Do you have to write the rotation Lambda yourself?
 
 A) Yes, you must implement all 4 steps createSecret to finishSecret yourself
-B) No, AWS provides rotation Lambdas off the shelf for RDS, Aurora, DocumentDB, and Redshift, so you only specify that Lambda ARN and the interval in `rotate-secret`
-C) RDS does not support automatic rotation
-D) It is possible only with Parameter Store
+B) It is possible only with Parameter Store
+C) No, AWS provides rotation Lambdas off the shelf for RDS, Aurora, DocumentDB, and Redshift, so you only specify that Lambda ARN and the interval in `rotate-secret`
+D) RDS does not support automatic rotation
 
-**Answer: B**
+**Answer: C**
 
 Explanation: AWS provides rotation Lambdas off the shelf for RDS/Aurora/DocumentDB/Redshift (for both the Single User and Alternating Users strategies). The 4-step state machine is already implemented for each DB engine, so users don't need to write code: you just specify the Lambda ARN and `AutomaticallyAfterDays=30` in `rotate-secret`. Writing it yourself is needed only for your own systems where AWS provides no ready-made Lambda, such as legacy APIs and third-party SaaS tokens, and even then AWS provides a skeleton template.
 

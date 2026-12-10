@@ -436,24 +436,24 @@ The criterion when designing automatic response is "is this action **reversible*
 
 **Question 1.** We want to apply a common WAF managed rule to all ALBs across 200 accounts, and also have newly created ALBs automatically protected going forward. What is the most appropriate service?
 
-A) Manually associate a WAF Web ACL with the ALB in each account  
-B) Define a WAF policy with AWS Firewall Manager to automatically deploy and remediate across organization-wide ALBs and automatically apply to new resources  
+A) Define a WAF policy with AWS Firewall Manager to automatically deploy and remediate across organization-wide ALBs and automatically apply to new resources  
+B) Use only CloudFront  
 C) Restrict HTTP with a Security Group  
-D) Use only CloudFront  
+D) Manually associate a WAF Web ACL with the ALB in each account  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Consistently deploying and enforcing firewall policies across the organization and automatically protecting new resources is the core function of Firewall Manager. When you define a managed rule group in a WAF policy, it is automatically associated with all in-scope ALBs, and turning on remediation automatically fixes noncompliance. Manual per-account association inevitably leads to omissions and drift, an SG cannot perform layer 7 WAF control, and CloudFront alone is unrelated to bulk ALB protection.
 
 ---
 
 **Question 2.** You created a Firewall Manager policy, but compliance evaluation and automatic remediation do not work in some accounts. What is the most likely missing prerequisite?
 
-A) AWS Config is inactive in that account  
+A) There is no S3 bucket  
 B) CloudFront is inactive  
 C) Route 53 is inactive  
-D) There is no S3 bucket  
+D) AWS Config is inactive in that account  
 
-**Answer: A**  
+**Answer: D**  
 Explanation: Firewall Manager evaluates resources with AWS Config to determine compliance and remediate. If Config is off in the target account, evaluation and remediation do not work. The prerequisites for FMS are Organizations, designating an FMS administrator, and enabling Config; whether CloudFront, Route 53, or S3 exist is only incidental to the policy type and not a universal prerequisite.
 
 ---
@@ -485,11 +485,11 @@ Explanation: An abnormal cost spike, especially a surge in large GPU instances, 
 **Question 5.** We want GuardDuty, Security Hub, and Config to be turned on automatically in every account newly joining the organization, and detected noncompliance to be remediated automatically. What is the most appropriate design?
 
 A) Manually turn on the services in each account  
-B) Turn on auto-enable in the delegated administrator, receive findings with EventBridge rules, and build a closed loop that automatically isolates and remediates with Lambda/SSM Automation  
-C) Turn off the security tools to save cost  
-D) Inspect each account as the root user  
+B) Turn off the security tools to save cost  
+C) Inspect each account as the root user  
+D) Turn on auto-enable in the delegated administrator, receive findings with EventBridge rules, and build a closed loop that automatically isolates and remediates with Lambda/SSM Automation  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Turning on auto-enable in the delegated administrator activates the security services as soon as a new account joins the organization, and connecting findings through EventBridge to Lambda/SSM completes a closed loop of detection, notification, and automatic remediation. Manual per-account activation leaves omissions, disabling security tools undermines governance, and root inspection goes against separation of duties and least privilege.
 
 ---

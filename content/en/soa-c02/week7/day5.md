@@ -167,24 +167,24 @@ Explanation: Decomposing four axes — no downtime (A fails), maintained capacit
 
 **Problem 2.** You want to route 10% traffic to a new Lambda version for 5 minutes of validation, then 100% switchover. Operations team demands automatic validation and rollback. Best approach?
 
-A) Lambda environment variable ACTIVE_VERSION flag with code branching + manual value change after 5 minutes + CloudWatch metric visual inspection
-B) CodeDeploy Lambda + Deployment Config `CodeDeployDefault.LambdaCanary10Percent5Minutes` + BeforeAllowTraffic/AfterAllowTraffic Hooks + CloudWatch Alarm-based auto-rollback
-C) API Gateway Stage variable pointing to lambdaAlias with Canary deployment + 10% traffic for 5 minutes + promote
-D) ASG Lifecycle Hook keeping new instances pending + 10% weight validation + InService transition
+A) ASG Lifecycle Hook keeping new instances pending + 10% weight validation + InService transition
+B) Lambda environment variable ACTIVE_VERSION flag with code branching + manual value change after 5 minutes + CloudWatch metric visual inspection
+C) CodeDeploy Lambda + Deployment Config `CodeDeployDefault.LambdaCanary10Percent5Minutes` + BeforeAllowTraffic/AfterAllowTraffic Hooks + CloudWatch Alarm-based auto-rollback
+D) API Gateway Stage variable pointing to lambdaAlias with Canary deployment + 10% traffic for 5 minutes + promote
 
-**Answer: B**
+**Answer: C**
 Explanation: CodeDeploy has exactly this Lambda Canary Config. Alias weight automatically adjusts V1:90%/V2:10% → V2:100% after 5 minutes. BeforeAllowTraffic Lambda hook performs pre-validation before accepting traffic; AfterAllowTraffic does post-validation. CloudWatch Alarm attached to Deployment Group auto-rolls back on alarm. Trap: confuse Canary (fixed ratio → 100%, two-stage) with Linear (multi-stage gradual increase).
 
 ---
 
 **Problem 3.** In AppSpec.yml, which hook runs right after new version files are copied to the destination directory, where you set permissions, create symlinks, and substitute environment-specific config?
 
-A) BeforeInstall
-B) AfterInstall
-C) ApplicationStart
-D) ValidateService
+A) AfterInstall
+B) BeforeInstall
+C) ValidateService
+D) ApplicationStart
 
-**Answer: B**
+**Answer: A**
 Explanation: Hook sequence: ApplicationStop → DownloadBundle(auto) → BeforeInstall → Install(auto) → AfterInstall → ApplicationStart → ValidateService. AfterInstall runs exactly after files are copied. BeforeInstall runs before — backup, install system packages. This separation exists because "tasks without files" and "tasks requiring files" are fundamentally different.
 
 ---
@@ -204,59 +204,59 @@ Explanation: Golden AMI standard: Image Builder + SSM Parameter + Launch Templat
 **Problem 5.** Beanstalk environment termination deleted the embedded RDS database and caused data loss. How to prevent this?
 
 A) Add DeletionPolicy: Retain to RDS in `.ebextensions` so the DB survives environment termination (actually, Beanstalk-managed resources can't be controlled this way from console)
-B) Separate RDS to its own external CloudFormation/Terraform Stack; inject endpoint and credentials via Beanstalk environment variables or Secrets Manager
-C) Enable RDS Multi-AZ to place standby replica in another AZ with auto-failover for availability
-D) Extend RDS automated backup retention to 35 days and daily copy snapshots to another account
+B) Extend RDS automated backup retention to 35 days and daily copy snapshots to another account
+C) Separate RDS to its own external CloudFormation/Terraform Stack; inject endpoint and credentials via Beanstalk environment variables or Secrets Manager
+D) Enable RDS Multi-AZ to place standby replica in another AZ with auto-failover for availability
 
-**Answer: B**
+**Answer: C**
 Explanation: Core principle: "data lifecycle and compute lifecycle must be separated" (AWS Well-Architected Reliability Pillar). Beanstalk-embedded RDS defaults to delete-on-environment-termination; DeletionPolicy is CloudFormation-level, not controllable from Beanstalk console. Multi-AZ/backups address availability/recovery, not environment-termination protection (backup retention policies also follow environment deletion).
 
 ---
 
 **Problem 6.** Auto Scaling Group needs minimum 2 on-demand instances guaranteed, above that 30% on-demand + 70% Spot for cost reduction, and minimize Spot interruptions.
 
-A) Define Spot Fleet directly with target capacity and on-demand base + diversified allocation for pool spread + separate Lambda for desired capacity scaling
-B) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized
-C) Separate on-demand ASG and Spot-only ASG, attach to same Target Group, manually adjust desired capacity 2:5 ratio
+A) Mixed Instances Policy + InstancesDistribution.OnDemandBaseCapacity=2 + OnDemandPercentageAboveBaseCapacity=30 + SpotAllocationStrategy=capacity-optimized
+B) Separate on-demand ASG and Spot-only ASG, attach to same Target Group, manually adjust desired capacity 2:5 ratio
+C) Define Spot Fleet directly with target capacity and on-demand base + diversified allocation for pool spread + separate Lambda for desired capacity scaling
 D) Single EC2 Fleet API call with type=instant mode to provision 2 on-demand + Spot instances at once
 
-**Answer: B**
+**Answer: A**
 Explanation: Mixed Instances Policy's InstancesDistribution is exactly for this trade-off. OnDemandBaseCapacity guarantees 2 + OnDemandPercentageAboveBaseCapacity sets ratio (30%) + SpotAllocationStrategy=capacity-optimized launches from the pool with highest current capacity (minimizes interruption). lowest-price clusters on cheapest pool, spiking interruption — not recommended. Multiple instance types in Overrides (m5, m5a, m6i) enhance availability.
 
 ---
 
 **Problem 7.** CodeDeploy deployment should auto-rollback to previous version if CloudWatch HighErrorRate Alarm triggers. Configuration?
 
-A) CloudWatch Events rule captures HighErrorRate Alarm state change → triggers Lambda → Lambda calls StopDeployment + CreateDeployment with prior revision for manual rollback
-B) Deployment Group's auto-rollback-configuration includes `DEPLOYMENT_STOP_ON_ALARM` events + alarm-configuration registers the Alarm + ignorePollAlarmFailure=false ensures safe conservative behavior
+A) Deployment Group's auto-rollback-configuration includes `DEPLOYMENT_STOP_ON_ALARM` events + alarm-configuration registers the Alarm + ignorePollAlarmFailure=false ensures safe conservative behavior
+B) CloudWatch Events rule captures HighErrorRate Alarm state change → triggers Lambda → Lambda calls StopDeployment + CreateDeployment with prior revision for manual rollback
 C) CloudWatch Synthetics Canary monitors endpoint every minute, fails trigger Alarm → SNS notifies operations for manual intervention
 D) IAM identity-based policy conditions deny deploy action when error rate is high
 
-**Answer: B**
+**Answer: A**
 Explanation: CodeDeploy native feature. AutoRollbackConfiguration.events: `DEPLOYMENT_FAILURE` (hook failure), `DEPLOYMENT_STOP_ON_ALARM` (external alarm), `DEPLOYMENT_STOP_ON_REQUEST` (manual). AlarmConfiguration registers Alarm ARNs. ignorePollAlarmFailure=false means safe abort if CloudWatch temporarily unavailable. Trap: Alarm-based rollback has 3+ minute minimum delay (metric evaluation × 3 datapoints), so it's a safety net, not first line of defense.
 
 ---
 
 **Problem 8.** Automate graceful shutdown (ALB Target Group deregister, complete pending requests, backup logs) 2 minutes before Spot instance interruption.
 
-A) Instance internal Cron polls Spot status API every 5 seconds, detects imminent interruption, executes ALB deregister + log backup script
-B) EventBridge Rule (source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning") → Lambda or ASG Lifecycle Hook → ALB deregister + SSM Run Command for graceful signal. For faster detection, instance can additionally poll IMDS `/latest/meta-data/spot/instance-action`
+A) EventBridge Rule (source=aws.ec2, detail-type="EC2 Spot Instance Interruption Warning") → Lambda or ASG Lifecycle Hook → ALB deregister + SSM Run Command for graceful signal. For faster detection, instance can additionally poll IMDS `/latest/meta-data/spot/instance-action`
+B) Instance internal Cron polls Spot status API every 5 seconds, detects imminent interruption, executes ALB deregister + log backup script
 C) CloudWatch Alarm on instance CPU/network metric → threshold breach triggers SNS → Lambda for graceful shutdown
 D) Instance daemon only polls IMDS `/latest/meta-data/spot/instance-action`, executes shutdown on non-404 response
 
-**Answer: B**
+**Answer: A**
 Explanation: Standard: EventBridge + Lambda or ASG Lifecycle Hook. EventBridge delivers notification ~10 seconds after warning (usually sufficient). Critical timing? Instance IMDS polling is faster. ASG + Mixed Instances + Lifecycle Hook provides consistent handling. Trap: 5-second Cron polling risks IMDS rate limit and cost waste.
 
 ---
 
 **Problem 9.** OpsWorks Stacks reaches EOL May 26, 2024. Migrate existing Chef cookbook assets to AWS with minimal infrastructure management burden.
 
-A) Keep OpsWorks Stacks running post-EOL with unchanged Chef cookbooks (accepting lost AWS support)
-B) Migrate to AWS Systems Manager — Run Command (one-off), State Manager (periodic desired state, replaces Chef Solo), Patch Manager (automated patching). Reuse existing cookbooks via SSM Document's `aws:applyChefRecipes` action. Long-term: transition to Image Builder immutable infrastructure
-C) Move to Elastic Beanstalk, port Chef cookbooks to `.ebextensions`/`.platform` hooks, manage whole environment as PaaS
-D) Rewrite cookbook provisioning logic as Lambda functions, execute periodically via EventBridge schedule for desired state
+A) Migrate to AWS Systems Manager — Run Command (one-off), State Manager (periodic desired state, replaces Chef Solo), Patch Manager (automated patching). Reuse existing cookbooks via SSM Document's `aws:applyChefRecipes` action. Long-term: transition to Image Builder immutable infrastructure
+B) Move to Elastic Beanstalk, port Chef cookbooks to `.ebextensions`/`.platform` hooks, manage whole environment as PaaS
+C) Rewrite cookbook provisioning logic as Lambda functions, execute periodically via EventBridge schedule for desired state
+D) Keep OpsWorks Stacks running post-EOL with unchanged Chef cookbooks (accepting lost AWS support)
 
-**Answer: B**
+**Answer: A**
 Explanation: AWS official migration path. SSM replaces all OpsWorks features minus Chef Server infrastructure — only requires SSM Agent. Existing Chef cookbooks immediately reusable via `aws:applyChefRecipes` SSM Document action — allows gradual migration. Long-term immutable infrastructure (Image Builder + ASG) is recommended path. OpsWorks for Chef Automate still available (managed service with cost, not EOL).
 
 ---
@@ -276,23 +276,23 @@ Explanation: Proton is exactly for Internal Developer Platform / Platform Engine
 **Problem 11.** Apply new Launch Template version (new Golden AMI reference) to running ASG, safely gradually replace all instances, auto-rollback if CloudWatch Alarm triggers mid-process.
 
 A) Set desired-capacity to 0, terminate all old instances, scale back to original count for bulk recreation
-B) EC2 Auto Scaling Instance Refresh — Rolling strategy + MinHealthyPercentage=90 + CheckpointPercentages=[20,50,100] + CheckpointDelay=600 + CloudWatch Alarm integration for auto-rollback
-C) CloudFormation stack UpdatePolicy: AutoScalingRollingUpdate, redeploy entire stack to replace instances
-D) CodeDeploy In-place deployment to push new AMI-based application bundle to existing instances sequentially + ALB health checks for validation
+B) CodeDeploy In-place deployment to push new AMI-based application bundle to existing instances sequentially + ALB health checks for validation
+C) EC2 Auto Scaling Instance Refresh — Rolling strategy + MinHealthyPercentage=90 + CheckpointPercentages=[20,50,100] + CheckpointDelay=600 + CloudWatch Alarm integration for auto-rollback
+D) CloudFormation stack UpdatePolicy: AutoScalingRollingUpdate, redeploy entire stack to replace instances
 
-**Answer: B**
+**Answer: C**
 Explanation: Instance Refresh exact use case. CheckpointPercentages enables canary-like deployment within one ASG (20% wait → 50% wait → 100%). MinHealthyPercentage ensures availability. Auto-rollback integrates CloudWatch Alarms to roll back Launch Template version on metric anomaly. Trap: Without Instance Refresh, Launch Template change alone still causes eventual replacement but isn't forced. desired-capacity = 0 causes downtime.
 
 ---
 
 **Problem 12.** ASG scale-out cold start (AMI fetch + cloud-init + app startup) takes 3-5 minutes; too slow for traffic spikes. Reduce to 30-60 seconds without major cost increase. Also, predictable patterns (weekday 09:00 spikes) need additional policy.
 
-A) Raise min capacity to peak level, always maintain on-demand instances ready (extra idle compute costs spike dramatically)
-B) Enable ASG Warm Pool (instances pre-created in Stopped state; scale-out only requires boot) + add Predictive Scaling for pattern-based pre-provisioning. Stopped instances incur no compute charges, only EBS, so cost-efficient
+A) Enable ASG Warm Pool (instances pre-created in Stopped state; scale-out only requires boot) + add Predictive Scaling for pattern-based pre-provisioning. Stopped instances incur no compute charges, only EBS, so cost-efficient
+B) Raise min capacity to peak level, always maintain on-demand instances ready (extra idle compute costs spike dramatically)
 C) Rewrite workload as Lambda with provisioned concurrency for instant invocation (cold start eliminated by serverless model)
 D) Apply Predictive Scaling only (14-day learning + 48-hour forecast); doesn't directly address boot time reduction
 
-**Answer: B**
+**Answer: A**
 Explanation: Warm Pool (launched 2021) is the cold-start standard. Pre-created instances complete AMI fetch + cloud-init in Stopped state; boot is 30-60 seconds. Stopped = no compute charges, only EBS (GB/month) — cost-efficient. Predictive Scaling (ML 14-day learning + 48h forecast) handles patterns; combine with Warm Pool for optimal — Predictive pre-reserves capacity + Warm Pool speeds boot. Unexpected spikes get Target Tracking as fallback.
 
 ---

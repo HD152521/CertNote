@@ -325,12 +325,12 @@ D) Cognito 사용자 풀
 
 **문제 4.** WAF(Web Application Firewall)를 API Gateway에 직접 통합할 수 있는 API 유형은?
 
-A) HTTP API만 지원  
-B) WebSocket API만 지원  
-C) REST API (Edge-Optimized 또는 Regional)  
-D) 모든 API 유형이 WAF를 지원  
+A) REST API (Edge-Optimized 또는 Regional)  
+B) HTTP API만 지원  
+C) 모든 API 유형이 WAF를 지원  
+D) WebSocket API만 지원  
 
-**정답: C**  
+**정답: A**  
 해설: AWS WAF는 API Gateway REST API(Edge-Optimized 및 Regional)에 직접 연결할 수 있다. HTTP API는 WAF를 직접 지원하지 않으며, WAF를 적용하려면 앞에 CloudFront를 배치하고 CloudFront에 WAF를 연결해야 한다. WebSocket API도 WAF 직접 통합을 지원하지 않는다.
 
 ---

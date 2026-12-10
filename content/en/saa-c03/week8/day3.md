@@ -300,12 +300,12 @@ Explanation: HTTP APIs have a native JWT Authorizer, and if you set the Cognito 
 
 **Question 4.** A user's password is suspected to be compromised. You want to immediately terminate all of that user's active sessions. What is the most appropriate action?
 
-A) Delete and recreate the User Pool
-B) Invalidate refresh tokens with AdminUserGlobalSignOut + force a password change
-C) Just redeploy the backend code
-D) Just send the user an email notice
+A) Just redeploy the backend code
+B) Delete and recreate the User Pool
+C) Just send the user an email notice
+D) Invalidate refresh tokens with AdminUserGlobalSignOut + force a password change
 
-**Answer: B**
+**Answer: D**
 
 Explanation: AdminUserGlobalSignOut immediately invalidates all of that user's refresh tokens. However, already-issued ID/Access Tokens remain valid until they expire, so the shorter the token lifetime (e.g., 5–15 minutes), the faster the cutoff. Additionally, forcing a password change requires a new password on the next login. If you truly need instant cutoff, the standard is to add a token blocklist layer at the backend as well.
 

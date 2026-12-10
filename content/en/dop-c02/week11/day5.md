@@ -67,15 +67,15 @@ Keep this tree in mind, scenario keywords ("multi-cloud", "Prometheus", "full-te
 
 **Q1.** Order service (X-Ray SDK) and new Payment service (OpenTelemetry) run together. On Service Map, order→payment trace splits in two. Most likely root cause and fix?
 
-A) X-Ray trace retention (30 days) expired, payment section lost — extend retention period
+A) context propagation header mismatch (`X-Amzn-Trace-Id` vs W3C `traceparent`) — configure both propagators in ADOT to bidirectionally convert headers
 
-B) context propagation header mismatch (`X-Amzn-Trace-Id` vs W3C `traceparent`) — configure both propagators in ADOT to bidirectionally convert headers
+B) Payment segment sampling Rate is 0, no collection — raise Rate to full collection
 
 C) Payment service task role lacks `xray:PutTraceSegments` permission — add X-Ray write policy to IAM
 
-D) Payment segment sampling Rate is 0, no collection — raise Rate to full collection
+D) X-Ray trace retention (30 days) expired, payment section lost — extend retention period
 
-**Answer: B**
+**Answer: A**
 
 Explanation: Multi-SDK trace breakage's first failure point is nearly always propagation format mismatch. X-Ray SDK expects `X-Amzn-Trace-Id`, OTel expects W3C `traceparent`. If receiver can't understand sender's header, parent context restoration fails, starting new trace, splitting Service Map. Configure both propagators in ADOT Collector to bidirectionally convert headers and traces connect end-to-end. Retention·IAM·sampling are separate issues.
 
@@ -195,15 +195,15 @@ Explanation: Collector fan-out to multiple exporters. Put both `awsxray` and `ot
 
 **Q9.** Reservoir 10, service runs 100 instances. Actual reservoir collection volume?
 
-A) ~1000/sec — each instance applies Reservoir 10 independently, 100 instances sum to 1000
+A) ~0 — many instances, GetSamplingTargets fails, Reservoir depleted
 
-B) ~10/sec — Reservoir orchestrated distributed across account·region, total maintained regardless instance count
+B) 10/sec per instance, X-Ray dedupes post-hoc, effective variable
 
-C) ~0 — many instances, GetSamplingTargets fails, Reservoir depleted
+C) ~1000/sec — each instance applies Reservoir 10 independently, 100 instances sum to 1000
 
-D) 10/sec per instance, X-Ray dedupes post-hoc, effective variable
+D) ~10/sec — Reservoir orchestrated distributed across account·region, total maintained regardless instance count
 
-**Answer: B**
+**Answer: D**
 
 Explanation: X-Ray Reservoir isn't per-instance. Each SDK requests its share via `GetSamplingTargets`, X-Ray distributes total Reservoir (10) across instances. 100 instances still ~10/sec total, not 1000. Distributed coordination misunderstanding causes confusion.
 
@@ -211,15 +211,15 @@ Explanation: X-Ray Reservoir isn't per-instance. Each SDK requests its share via
 
 **Q10.** Prometheus/AMP most common operational incident and ephemeral job (Lambda·batch) metric loss workaround?
 
-A) Cardinality explosion (high-unique labels); ephemeral jobs via Pushgateway push then scrape
+A) PromQL error; Reservoir resolves
 
-B) Disk shortage; Lambda Layer resolves
+B) Auth expiry; UltraWarm resolves
 
-C) PromQL error; Reservoir resolves
+C) Disk shortage; Lambda Layer resolves
 
-D) Auth expiry; UltraWarm resolves
+D) Cardinality explosion (high-unique labels); ephemeral jobs via Pushgateway push then scrape
 
-**Answer: A**
+**Answer: D**
 
 Explanation: Prometheus creates per-unique label combo time-series. High-cardinality labels like `user_id` (millions unique) explode time-series, memory dies (CloudWatch high-cardinality trap). Pull model loses metrics from jobs dead before scrape. Pushgateway: jobs push metrics there, Prometheus scrapes from there. High-cardinality IDs belong in logs (inverted-index), not labels.
 

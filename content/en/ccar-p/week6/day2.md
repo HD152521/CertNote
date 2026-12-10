@@ -58,24 +58,24 @@
 
 **Question 1.** What is the most common problem that arises when you look only at the organization-wide cost total and do not break it down by workspace?
 
-A) The total cost is aggregated lower than it actually is  
-B) It is hard to find which team or project is spending the most  
+A) It is hard to find which team or project is spending the most  
+B) The total cost is aggregated lower than it actually is  
 C) API keys are automatically disabled  
 D) A spend limit can no longer be set  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The organization-wide total shows only "how much we spent". Which team or project is spending the most can be known only by breaking it down at the workspace level.
 
 ---
 
 **Question 2.** Which of the following is the least related to the ways agent cost silently runs away because of design flaws?
 
-A) Repeating the same task without a turn limit  
-B) Tool results keep piling up and the context grows longer  
+A) Splitting workspaces by team  
+B) Repeating the same task without a turn limit  
 C) Retrying failed calls indefinitely  
-D) Splitting workspaces by team  
+D) Tool results keep piling up and the context grows longer  
 
-**Answer: D**  
+**Answer: A**  
 Explanation: Splitting workspaces by team builds a system for "viewing" cost; it is not a cause of runaway cost. The other three are all paths by which cost grows when termination conditions and retry design are sloppy.
 
 ---

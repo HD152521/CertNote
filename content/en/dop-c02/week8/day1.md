@@ -247,12 +247,12 @@ Explanation: A nested stack is evaluated within a single parent stack transactio
 
 **Question 2.** The export `prod-network-VpcId` is being used as an ImportValue by another stack. What happens when a network stack update tries to recreate the VPC (logical ID reused, physical ID changed)?
 
-A) The dependent stacks are updated automatically
-B) The attempt to change the export value fails and the entire stack update rolls back
-C) The export is automatically unlocked
-D) The change impact automatically propagates to the dependent stacks
+A) The change impact automatically propagates to the dependent stacks
+B) The dependent stacks are updated automatically
+C) The attempt to change the export value fails and the entire stack update rolls back
+D) The export is automatically unlocked
 
-**Answer: B**
+**Answer: C**
 
 Explanation: The value of an export that is in use cannot be changed. Recreating the VPC changes the export value (VpcId), so the stack update itself fails. You must proceed in this order: first remove the ImportValue from the dependent stacks (step 1 of a 3-step deployment) → update the network stack → add the ImportValue back to the dependent stacks. This is the same pattern as the 2022 case of a game company whose prod deployments were paralyzed for 12 hours. AWS best practices recommend switching to SSM Parameter Store in such cases.
 
@@ -299,12 +299,12 @@ Explanation: All four work at different points in time. DeletionPolicy applies w
 
 **Question 6.** What is the effect of `WaitOnResourceSignals: true` in the ASG UpdatePolicy `AutoScalingRollingUpdate`?
 
-A) Replaces all ASG instances at the same time
-B) Holds off on proceeding to the next batch until each batch instance sends a success signal with cfn-signal — preventing instances that failed to boot from accumulating
-C) Disables automatic rollback
-D) Changes IAM permissions
+A) Disables automatic rollback
+B) Changes IAM permissions
+C) Replaces all ASG instances at the same time
+D) Holds off on proceeding to the next batch until each batch instance sends a success signal with cfn-signal — preventing instances that failed to boot from accumulating
 
-**Answer: B**
+**Answer: D**
 
 Explanation: cfn-signal is called in EC2 user data as `/opt/aws/bin/cfn-signal --exit-code $?` and signals "boot completed successfully." Without it, the ASG looks only at the RUNNING state and starts the next batch, so boot failures accumulate and the whole service can go down. Paired with CreationPolicy.ResourceSignal.Timeout, it guarantees a safe gradual replacement. Another exam point is the difference that RollingUpdate is an in-place replacement (individual instances), while ReplacingUpdate is a blue/green at the ASG level.
 
@@ -313,11 +313,11 @@ Explanation: cfn-signal is called in EC2 user data as `/opt/aws/bin/cfn-signal -
 **Question 7.** What is the most accurate reason CFN drift detection does not provide automatic remediation?
 
 A) A technical limitation
-B) Drift may be an emergency patch or a mistake, so automatic restoration risks causing a bigger incident — responsibilities are separated: CFN handles detection/notification, and automatic remediation is handled by the AWS Config rule remediation action
-C) Prohibited by AWS policy
+B) Prohibited by AWS policy
+C) Drift may be an emergency patch or a mistake, so automatic restoration risks causing a bigger incident — responsibilities are separated: CFN handles detection/notification, and automatic remediation is handled by the AWS Config rule remediation action
 D) A cost issue
 
-**Answer: B**
+**Answer: C**
 
 Explanation: If automatic remediation runs during incident response, it reverts an emergency patch that the operator applied by hand and worsens the outage. That is why the design is conservative — CFN only detects, and automatic restoration happens only when an explicit automation policy is registered with Config rules + an SSM Automation document. It is a classic case of separation of concerns and safety-first design. The standard is a three-tier setup: CloudTrail for change tracking, Config for evaluation, and SSM Automation for restoration.
 

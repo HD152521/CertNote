@@ -262,12 +262,12 @@ Explanation: 700 app servers = Rehost → MGN (block-level replication, no code 
 
 **Question 2.** ADS discovered 3,000 servers, 500 showing avg CPU < 3%, no traffic, last login 2 years ago. Remaining 2,500 active. 7R strategy for 500?
 
-A) Retain (on-premises, regulatory)
-B) Rehost (EC2 transfer, monitor)
-C) Retire (decommission)
-D) Repurchase (SaaS conversion)
+A) Rehost (EC2 transfer, monitor)
+B) Repurchase (SaaS conversion)
+C) Retain (on-premises, regulatory)
+D) Retire (decommission)
 
-**Answer: C**
+**Answer: D**
 Explanation: "Unused systems" = Retire. ADS found CPU < 3% + no traffic + 2-year no login means systems effectively abandoned. Transferring unused systems to cloud wastes cost. Retain needs explicit reasons (regulation, dependency, no migration ROI). Simple abandonment = Retire. Pre-migration Retire judgment reduces transfer targets to 2,500—itself cost optimization.
 
 ---
@@ -286,12 +286,12 @@ Explanation: Minimal code change + SQL Server license removal = Babelfish. .NET 
 
 **Question 4.** Enterprise migration kickoff. Executives ask "5-year TCO savings?" Teams ask "Which 7R per server?" AWS services satisfying both?
 
-A) Cost Explorer + Trusted Advisor
-B) Migration Evaluator (TCO) + Migration Hub Strategy Recommendations (7R recommendation)
+A) Migration Evaluator (TCO) + Migration Hub Strategy Recommendations (7R recommendation)
+B) AWS Budgets + AWS Config
 C) AWS Pricing Calculator + Compute Optimizer
-D) AWS Budgets + AWS Config
+D) Cost Explorer + Trusted Advisor
 
-**Answer: B**
+**Answer: A**
 Explanation: 5-year TCO comparison = Migration Evaluator. Analyzes current on-premises cost, calculates expected AWS post-migration cost, presents 5-year savings. Per-server 7R auto-recommendation = Migration Hub Strategy Recommendations. Based on ADS data, auto-recommends Retire/Retain/Rehost/Replatform per server. Cost Explorer analyzes already-AWS spending; Trusted Advisor recommends operating environments—both differ from migration Assess phase.
 
 ---
@@ -310,12 +310,12 @@ Explanation: Relocate → Rehost is natural cloud journey next step. VMC is inte
 
 **Question 6.** Large monolithic Java app (2M lines) in microservices transition. Operate existing monolith while developing new order management module first as microservice, then gradually transition order API traffic from monolith to new service. Which service manages routing automation?
 
-A) AWS App Mesh
-B) AWS Migration Hub Refactor Spaces
-C) Amazon API Gateway (manual setup)
-D) AWS Cloud Map
+A) Amazon API Gateway (manual setup)
+B) AWS App Mesh
+C) AWS Cloud Map
+D) AWS Migration Hub Refactor Spaces
 
-**Answer: B**
+**Answer: D**
 Explanation: Strangler Fig pattern + gradual monolith-to-microservice traffic transition = Refactor Spaces. Register new order service URL in Refactor Spaces, auto-configures API Gateway and VPC links. Adjust traffic ratio (e.g., 10% → 50% → 100%) from console. App Mesh: microservices environment service-to-service traffic management; Cloud Map: service registration/discovery.
 
 ---
@@ -323,11 +323,11 @@ Explanation: Strangler Fig pattern + gradual monolith-to-microservice traffic tr
 **Question 7.** 1,000 VMware VM CPU/memory usage and TCP dependency collection without agents to design Waves. vCenter environment, no agent install desired. Suitable tool?
 
 A) DMS Fleet Advisor
-B) ADS Agentless Collector (vCenter virtual appliance)
-C) ADS Discovery Agent (install per VM)
-D) AWS Systems Manager Inventory
+B) ADS Discovery Agent (install per VM)
+C) AWS Systems Manager Inventory
+D) ADS Agentless Collector (vCenter virtual appliance)
 
-**Answer: B**
+**Answer: D**
 Explanation: VMware vCenter + agentless + CPU/memory/network dependency = ADS Agentless Collector. Deploy virtual appliance in vCenter, collects all VMware VM metrics and TCP connections without agents at ESXi level. Fleet Advisor: DB specialized; Discovery Agent: per-VM install (agentless condition unmet); SSM Inventory: AWS EC2 only.
 
 ---
@@ -346,36 +346,36 @@ Explanation: MySQL → Aurora MySQL = homogeneous engine (MySQL compatible). SCT
 
 **Question 9.** Migration manager running MGN 150, DMS 30, partner tool 20 simultaneously. Manage each server "Discovery → Ready → Testing → Cutover Complete" state and Wave-by-Wave progress in one console, including wave dependency automation. Which service?
 
-A) CloudWatch Dashboards
-B) AWS Migration Hub + Migration Hub Orchestrator
+A) AWS Config + Systems Manager
+B) CloudWatch Dashboards
 C) AWS Service Catalog
-D) AWS Config + Systems Manager
+D) AWS Migration Hub + Migration Hub Orchestrator
 
-**Answer: B**
+**Answer: D**
 Explanation: Unified migration progress tracking = Migration Hub. Wave-by-wave state management and stage workflow automation (Test Launch → manual approval → Cutover → validation) = Migration Hub Orchestrator. CloudWatch: operational metric monitoring; Service Catalog: product catalog; Config+SSM: compliance and operations.
 
 ---
 
 **Question 10.** Post-migration EC2 instances over-provisioned per source server specs. CPU avg 15%, memory 40%. Want instance type downsizing recommendations. Which service?
 
-A) AWS Cost Explorer
-B) AWS Compute Optimizer
-C) AWS Trusted Advisor (cost category)
-D) AWS Pricing Calculator
+A) AWS Compute Optimizer
+B) AWS Trusted Advisor (cost category)
+C) AWS Pricing Calculator
+D) AWS Cost Explorer
 
-**Answer: B**
+**Answer: A**
 Explanation: Actual CPU/memory/network usage pattern based instance Right-Sizing recommendation = Compute Optimizer. Analyzes CloudWatch metrics for min 2 weeks, provides specific recommendations (e.g., m5.2xlarge → m5.large). Cost Explorer: cost trend analysis, not instance type recommendation. Trusted Advisor cost category: finds idle instances but Compute Optimizer more detailed type recommendation.
 
 ---
 
 **Question 11.** Company completed on-premises to AWS migration. Remaining on-premises data center to be used as AWS service DR site. Possible configuration?
 
-A) Reinstall MGN in reverse—AWS EC2 source, on-premises block-level continuous replication
-B) Configure DRS with AWS EC2 source, on-premises DR target (reverse replication)
+A) AWS DataSync copy EC2 EBS volume data to on-premises NFS, schedule-based periodic
+B) Reinstall MGN in reverse—AWS EC2 source, on-premises block-level continuous replication
 C) AWS doesn't support on-premises as DR target; use different AWS region
-D) AWS DataSync copy EC2 EBS volume data to on-premises NFS, schedule-based periodic
+D) Configure DRS with AWS EC2 source, on-premises DR target (reverse replication)
 
-**Answer: B**
+**Answer: D**
 Explanation: DRS supports not only on-premises source case but also AWS EC2 source, on-premises (or different AWS region) as DR target reverse direction. "AWS to On-Prem DR" pattern. MGN: one-way migration tool, unsuitable for continuous DR replication. DataSync: file/object storage transfer tool, not server DR replication.
 
 ---

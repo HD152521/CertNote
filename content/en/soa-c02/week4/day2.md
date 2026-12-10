@@ -415,12 +415,12 @@ SOA operator's situation-based tool choice:
 
 **Question 1.** A company wants to adopt CloudTrail Lake. What problem arises if it operates both the existing Trail (stored in S3) and Lake, and what are the selection criteria?
 
-A) Lake has lower storage cost than Trail, so the Trail must be shut down
-B) Trail collection cost and Lake Ingest cost are charged separately for the same events, causing double billing. Choose one based on the use case, or if both are needed, be aware of the cost
-C) When Lake is turned on, the Trail is disabled automatically
-D) Lake and Trail collect different events, so there is no duplication
+A) Trail collection cost and Lake Ingest cost are charged separately for the same events, causing double billing. Choose one based on the use case, or if both are needed, be aware of the cost
+B) When Lake is turned on, the Trail is disabled automatically
+C) Lake and Trail collect different events, so there is no duplication
+D) Lake has lower storage cost than Trail, so the Trail must be shut down
 
-**Answer: B**
+**Answer: A**
 Explanation: CloudTrail Lake and a Trail (S3) are completely independent services. If both are enabled, the same events are collected in two places, so Trail cost + Lake Ingest cost are charged twice. Selection criteria: if the main purpose is immediate SQL analysis → Lake; if long-term archive + SIEM integration → Trail+S3; if both are needed, be aware of the cost and run both. Lake is not always cheaper than a Trail (Ingest at $2.50/GB can be more expensive in some cases), and there is no automatic disabling.
 
 ---
@@ -439,12 +439,12 @@ Explanation: B - Insights builds a normal baseline only after 7 days have passed
 
 **Question 3.** The security team wants to investigate "what a specific IAM user (alice) did in which S3 buckets last month." What is the most appropriate query approach in CloudTrail Lake?
 
-A) Query only with `WHERE userIdentity.userName = 'alice'`
-B) Query with `WHERE (userIdentity.arn LIKE '%alice%' OR userIdentity.sessionContext.sessionIssuer.arn LIKE '%alice%') AND eventSource = 's3.amazonaws.com'`
-C) CloudTrail does not record S3 events
-D) Search only by alice's IAM Access Key ID
+A) Search only by alice's IAM Access Key ID
+B) CloudTrail does not record S3 events
+C) Query with `WHERE (userIdentity.arn LIKE '%alice%' OR userIdentity.sessionContext.sessionIssuer.arn LIKE '%alice%') AND eventSource = 's3.amazonaws.com'`
+D) Query only with `WHERE userIdentity.userName = 'alice'`
 
-**Answer: B**
+**Answer: C**
 Explanation: When an IAM user makes a call directly, `userIdentity.arn` contains `:user/alice`. However, if alice assumes a role and then works, `userIdentity.type = 'AssumedRole'`, so you must find alice in `userIdentity.sessionContext.sessionIssuer.arn`. For a complete investigation, combine the two conditions with OR. `userName` exists only for the IAM User type and not for AssumedRole, so it is incomplete.
 
 ---
@@ -475,10 +475,10 @@ Explanation: CloudTrail events are delivered automatically to the EventBridge de
 
 **Question 6.** An operator ran a CloudTrail Lake query, and the cost was higher than expected. What is the most effective way to reduce cost?
 
-A) Recreate the EDS with a shorter retention period
-B) Narrow the `eventTime` range and specify only the needed columns instead of `SELECT *`
-C) Switch to Athena
-D) Disable Lake and go back to Trail+Athena
+A) Narrow the `eventTime` range and specify only the needed columns instead of `SELECT *`
+B) Recreate the EDS with a shorter retention period
+C) Disable Lake and go back to Trail+Athena
+D) Switch to Athena
 
-**Answer: B**
+**Answer: A**
 Explanation: Lake query cost is based on the amount of data scanned (TB). There are two keys to reducing cost. First, narrowing the `eventTime` range reduces the scan range (e.g., 30 days → 7 days). Second, `SELECT *` scans all columns, but in columnar storage, specifying only the needed columns scans only those columns. These two measures can cut query cost by 80 to 90%. The retention period affects storage cost but has no direct effect on query cost.

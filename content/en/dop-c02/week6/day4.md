@@ -321,12 +321,12 @@ Explanation: App Runner is the topmost level of abstraction and supports automat
 
 **Question 2.** How do you configure an App Runner service to deploy automatically when a new image is pushed to ECR?
 
-A) Detect the ECR push event with an EventBridge rule and call apprunner:UpdateService from Lambda  
-B) Set `AutoDeploymentsEnabled: true` when creating the service  
-C) Connect an ECR source action in CodePipeline  
-D) Monitor the ECR push event with CloudWatch Events  
+A) Monitor the ECR push event with CloudWatch Events  
+B) Connect an ECR source action in CodePipeline  
+C) Detect the ECR push event with an EventBridge rule and call apprunner:UpdateService from Lambda  
+D) Set `AutoDeploymentsEnabled: true` when creating the service  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: App Runner AutoDeploymentsEnabled automatically detects ECR image changes and triggers a deployment. No additional Lambda or EventBridge configuration is needed. For GitHub source-based services, it automatically detects GitHub commits.
 
 ---
@@ -346,23 +346,23 @@ Explanation: A VPC connector provides outbound connectivity from App Runner to r
 **Question 4.** What is the key difference between App Runner auto scaling and ECS Fargate?
 
 A) App Runner is memory-based, ECS is CPU-based  
-B) App Runner is based on MaxConcurrency (the number of concurrent requests per instance), while ECS is based on CPU/memory/ALB RPS  
-C) App Runner supports only manual scaling  
+B) App Runner supports only manual scaling  
+C) App Runner is based on MaxConcurrency (the number of concurrent requests per instance), while ECS is based on CPU/memory/ALB RPS  
 D) App Runner does not support scale in  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: The default auto scaling metric of App Runner is MaxConcurrency — the number of concurrent requests a single instance handles. When current concurrent requests exceed MaxConcurrency × the number of instances, a new instance is started. ECS uses various metrics through Application Auto Scaling, such as CPU, memory, and the number of ALB requests.
 
 ---
 
 **Question 5.** What does `copilot pipeline init` of the ECS Copilot CLI create automatically?
 
-A) Terraform files  
-B) A CloudFormation stack containing the CodePipeline + CodeBuild configuration  
-C) A GitHub Actions workflow file  
-D) Kubernetes Helm Chart  
+A) A CloudFormation stack containing the CodePipeline + CodeBuild configuration  
+B) Kubernetes Helm Chart  
+C) Terraform files  
+D) A GitHub Actions workflow file  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Copilot uses CloudFormation internally. `copilot pipeline init` generates `copilot/pipelines/<name>/manifest.yml`, and `copilot pipeline deploy` deploys it as a CodePipeline + CodeBuild CloudFormation stack. This pipeline automatically runs `copilot svc deploy` on git push to update the ECS service.
 
 ---
@@ -370,21 +370,21 @@ Explanation: Copilot uses CloudFormation internally. `copilot pipeline init` gen
 **Question 6.** What is the difference between the App Runner AccessRole and InstanceRole?
 
 A) AccessRole is for log collection, InstanceRole is for ECR pull  
-B) AccessRole is the permission of the App Runner service itself to pull images from ECR, and InstanceRole is the permission for application code in the container to call AWS APIs  
+B) AccessRole is for VPC connector access, InstanceRole is for writing CloudWatch logs  
 C) AccessRole and InstanceRole are the same role  
-D) AccessRole is for VPC connector access, InstanceRole is for writing CloudWatch logs  
+D) AccessRole is the permission of the App Runner service itself to pull images from ECR, and InstanceRole is the permission for application code in the container to call AWS APIs  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The AccessRole (= the ECS task execution role) is assumed by `build.apprunner.amazonaws.com` and used to pull images from ECR. The InstanceRole (= the ECS task role) is used when application code running in the container accesses AWS services such as S3, DynamoDB, and Secrets Manager. If you confuse the two roles, a security vulnerability arises from granting excessive application permissions to the role that pulls images.
 
 ---
 
 **Question 7.** Which AWS service migrates "a Java application running on an on-premises server to ECS Fargate with minimal code changes"?
 
-A) AWS Migration Hub  
-B) App2Container  
-C) ECS Copilot  
-D) AWS Server Migration Service  
+A) App2Container  
+B) AWS Migration Hub  
+C) AWS Server Migration Service  
+D) ECS Copilot  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: App2Container is a tool that analyzes running Java (and also .NET) processes and automatically generates a Dockerfile and ECS/EKS deployment configuration. If you install App2Container on the server and run `analyze` → `containerize` → `generate app-deployment` in order, containerization, the ECR push, and even CloudFormation stack creation are automated. For the keyword "legacy app containerization migration," the answer is App2Container.

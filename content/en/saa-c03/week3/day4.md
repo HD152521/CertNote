@@ -382,24 +382,24 @@ In practice, most people use Target Tracking as the baseline and add Predictive 
 
 **Question 1.** An e-commerce platform has a pattern where traffic triples every day at 9 AM and returns to normal at 9 PM. It also experiences sudden additional traffic spikes. What is the most suitable scaling strategy?
 
-A) Use Target Tracking only
+A) Combine Scheduled Scaling + Target Tracking
 B) Use Scheduled Scaling only
-C) Combine Scheduled Scaling + Target Tracking
-D) Simple Scaling + 300s Cooldown
+C) Simple Scaling + 300s Cooldown
+D) Use Target Tracking only
 
-**Answer: C**
+**Answer: A**
 Explanation: Scheduled Scaling raises Min/Desired ahead of time at 9 AM to handle the predictable traffic, and Target Tracking handles the unexpected spikes in real time. Using Target Tracking alone means scale-out only starts after traffic has risen and CPU has climbed, causing performance degradation for the first several minutes. Using Scheduled alone can't respond flexibly to spikes. Simple Scaling reacts slowly because of the Cooldown.
 
 ---
 
 **Question 2.** An ASG runs behind an ALB. On an instance, the application stops responding (app crash), but the EC2 instance itself is running normally. What configuration is needed for the ASG to detect this instance as Unhealthy and replace it?
 
-A) Strengthen the EC2 Health Check (shorten the StatusCheck interval)
-B) Enable the ELB Health Check type on the ASG
-C) Collect app metrics with the CloudWatch Agent
-D) Enable Auto Recovery (aws:autorecover)
+A) Enable the ELB Health Check type on the ASG
+B) Collect app metrics with the CloudWatch Agent
+C) Enable Auto Recovery (aws:autorecover)
+D) Strengthen the EC2 Health Check (shorten the StatusCheck interval)
 
-**Answer: B**
+**Answer: A**
 Explanation: The EC2 Health Check only verifies the instance's physical/OS status. Even if the app crashes, the EC2 instance itself stays in the Running state and is judged Healthy. The ELB Health Check has the ALB call an endpoint like `/health` to judge health at the app level, and passes that result to the ASG. Setting `health-check-type ELB` on the ASG lets it receive the ALB's Unhealthy verdict, terminate the instance, and launch a new one.
 
 ---
@@ -407,11 +407,11 @@ Explanation: The EC2 Health Check only verifies the instance's physical/OS statu
 **Question 3.** You run a JVM-based application server on an ASG. When a new instance starts, performance is low for 5 minutes until JIT compilation finishes. How do you keep the ALB from sending a lot of traffic to that instance during this period?
 
 A) Set the Health Check Grace Period to 300 seconds
-B) Set the ASG Health Check to the EC2 type
-C) Set Slow Start to 300 seconds on the ALB Target Group
-D) Wait 300 seconds with a Lifecycle Hook Pending:Wait
+B) Wait 300 seconds with a Lifecycle Hook Pending:Wait
+C) Set the ASG Health Check to the EC2 type
+D) Set Slow Start to 300 seconds on the ALB Target Group
 
-**Answer: C**
+**Answer: D**
 Explanation: Slow Start is an ALB Target Group-level feature that gradually ramps up traffic sent to a newly registered target. During the configured window, the new instance receives less traffic than existing instances. The Health Check Grace Period is the period during which the ASG ignores ELB health check results — it doesn't reduce traffic. Waiting 300 seconds with a Lifecycle Hook Pending:Wait means the instance receives no traffic at all during that time, defeating the purpose of scaling.
 
 ---

@@ -333,12 +333,12 @@ D) VPC 모드를 비활성화해 ENI 생성에 드는 Provisioning 지연을 제
 
 **문제 7.** 100개 시크릿 중 회전 필요한 것은 5개다. 월 비용을 최소화하는 구성은?
 
-A) 5개 Secrets Manager + 95개 Parameter Store Standard (약 $2/월)
-B) 100개 Secrets Manager (약 $40/월)
-C) 100개 Parameter Store Advanced (약 $5/월)
-D) 5개 Secrets Manager + 95개 Parameter Store Advanced (약 $6.75/월)
+A) 5개 Secrets Manager + 95개 Parameter Store Advanced (약 $6.75/월)
+B) 100개 Parameter Store Advanced (약 $5/월)
+C) 5개 Secrets Manager + 95개 Parameter Store Standard (약 $2/월)
+D) 100개 Secrets Manager (약 $40/월)
 
-**정답: A**
+**정답: C**
 해설: Parameter Store Standard는 파라미터당 비용이 없다(API 호출도 무료). 회전이 필요한 5개만 Secrets Manager($0.40 × 5 = $2/월)에 두고, 나머지 95개는 Parameter Store Standard(무료)에 두는 것이 최저 비용이다. TPS 한도(40 TPS)가 문제가 되는 대규모 환경이 아니라면 이 구성이 최적이다. 요구사항 없이 비싼 도구를 선택하는 것은 DOP-C02에서 항상 틀린 보기다.
 
 ---
@@ -346,11 +346,11 @@ D) 5개 Secrets Manager + 95개 Parameter Store Advanced (약 $6.75/월)
 **문제 8.** VPC 빌드를 시작하니 `The maximum number of network interfaces has been reached for subnet` 에러가 난다. 가장 적절한 대응은?
 
 A) NAT Gateway를 추가해 빌드 컨테이너의 아웃바운드 IP 할당 경로를 늘린다
-B) 더 큰 CIDR의 서브넷으로 교체하거나 서브넷을 추가, `concurrentBuildLimit`으로 동시 빌드 수를 제한
-C) Internet Gateway를 추가하고 서브넷을 Public으로 전환해 ENI가 공인 IP를 받게 한다
-D) Service Role에 `ec2:CreateNetworkInterfacePermission` 권한을 추가해 ENI 생성 한도를 해제한다
+B) Service Role에 `ec2:CreateNetworkInterfacePermission` 권한을 추가해 ENI 생성 한도를 해제한다
+C) 더 큰 CIDR의 서브넷으로 교체하거나 서브넷을 추가, `concurrentBuildLimit`으로 동시 빌드 수를 제한
+D) Internet Gateway를 추가하고 서브넷을 Public으로 전환해 ENI가 공인 IP를 받게 한다
 
-**정답: B**
+**정답: C**
 해설: 각 VPC 빌드는 서브넷에 ENI 1개를 생성하고 IP를 소비한다. `/24` 서브넷의 가용 IP(약 251개)를 초과하면 이 에러가 발생한다. 해결: (1) 더 큰 서브넷(`/22` = 1019 IP), (2) 여러 서브넷을 VPC 설정에 추가, (3) `concurrentBuildLimit`으로 동시 빌드 상한 설정. 권한 문제나 네트워크 게이트웨이 추가는 이 에러와 무관하다.
 
 ---
@@ -395,8 +395,8 @@ D) Account B의 시크릿 값을 KMS 암호화한 채 공유 S3 버킷에 복사
 
 A) post_build 페이즈에서 `syft` 또는 `trivy` 같은 도구로 SBOM 파일 생성 → Secondary artifact로 S3에 저장 + `reports` 블록으로 취약점 리포트 추가
 B) IAM Policy에 SBOM 생성 권한을 부여하고 빌드 Service Role이 인벤토리를 자동 산출하게 위임
-C) CloudFormation 템플릿에 의존성 목록을 선언해 Stack 배포 시 SBOM을 산출물로 관리
-D) CodeArtifact 리포지토리에서 의존성 해석 시 자동 생성되는 SBOM을 빌드가 내려받아 첨부
+C) CodeArtifact 리포지토리에서 의존성 해석 시 자동 생성되는 SBOM을 빌드가 내려받아 첨부
+D) CloudFormation 템플릿에 의존성 목록을 선언해 Stack 배포 시 SBOM을 산출물로 관리
 
 **정답: A**
 해설: SBOM은 "무슨 라이브러리가 포함됐는지"를 기록하는 파일이다. `syft`(Anchore), `trivy`, `cdxgen` 같은 오픈소스 도구로 빌드 산출물(JAR, 컨테이너 이미지, npm 패키지)을 분석해 SPDX 또는 CycloneDX 형식의 SBOM을 생성한다. Secondary artifact로 S3에 저장하면 감사 시 추적이 가능하다. 취약점 리포트는 `reports` 블록으로 CodeBuild 콘솔에서 시각화한다. buildspec.yml이 Git에 있으므로 이 절차 자체가 SLSA Level 2를 만족한다.

@@ -379,12 +379,12 @@ D) EventBridge 타깃의 retry 정책을 0으로 설정하고 최대 이벤트 �
 
 **문제 7.** CodeCommit 저장소를 us-east-1에서 us-west-2로 DR 복제하려 한다. 가장 적합한 패턴은?
 
-A) CodeCommit이 리전 장애에 대비해 자동 cross-region 복제를 제공하므로 추가 작업 불필요
-B) EventBridge `referenceUpdated` → Lambda → `git push --mirror`로 타 리전 CodeCommit에 미러
-C) 저장소 데이터가 담긴 S3에 Cross-Region Replication을 켜서 us-west-2로 객체를 복제
-D) RDS Cross-Region Read Replica로 저장소 메타데이터를 복제해 DR 리전에서 읽기 제공
+A) RDS Cross-Region Read Replica로 저장소 메타데이터를 복제해 DR 리전에서 읽기 제공
+B) CodeCommit이 리전 장애에 대비해 자동 cross-region 복제를 제공하므로 추가 작업 불필요
+C) EventBridge `referenceUpdated` → Lambda → `git push --mirror`로 타 리전 CodeCommit에 미러
+D) 저장소 데이터가 담긴 S3에 Cross-Region Replication을 켜서 us-west-2로 객체를 복제
 
-**정답: B**
+**정답: C**
 해설: CodeCommit native cross-region 미지원. Lambda 미러링이 표준. Mirror destination은 IAM 정책으로 미러 Lambda Role 외의 push를 Deny(read-only)해야 데이터 덮어쓰기 방지.
 
 ---
@@ -415,12 +415,12 @@ D) Step Functions 워크플로로 PR마다 승인 조건을 매번 동적 평가
 
 **문제 10.** CodeCommit이 2024년에 sunset됐다는 얘기를 들었다. 우리 회사는 5년 전부터 CodeCommit을 사용 중이고 새 마이크로서비스 repo가 필요하다. 가장 정확한 사실은?
 
-A) 신규 가입 중단으로 기존 사용자도 추가 repo 생성이 막히고 GitHub 마이그레이션이 강제됨
-B) 기존 사용자는 신규 repo 생성을 포함해 정상 사용 가능
-C) 기존 고객도 신규 repo는 AWS Support 티켓으로 예외 승인을 받아야 생성 가능
+A) 기존 고객도 신규 repo는 AWS Support 티켓으로 예외 승인을 받아야 생성 가능
+B) 신규 가입 중단으로 기존 사용자도 추가 repo 생성이 막히고 GitHub 마이그레이션이 강제됨
+C) 기존 사용자는 신규 repo 생성을 포함해 정상 사용 가능
 D) sunset 정책에 따라 기존 repo가 일정 유예 후 read-only로 자동 전환됨
 
-**정답: B**
+**정답: C**
 해설: 2024-07-25에 중단된 것은 신규 고객 가입뿐이었고 기존 고객은 신규 repo 생성 포함 모든 기능이 정상이었다. 2025년 11월부터는 신규 고객도 다시 사용할 수 있다.
 
 ---

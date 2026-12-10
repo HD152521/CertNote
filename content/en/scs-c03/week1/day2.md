@@ -462,12 +462,12 @@ Among IAM's four building blocks, **a Group has no credentials and so cannot be 
 
 **Question 1.** An IAM user has the `AdministratorAccess` managed policy. At the same time, the SCP applied to that user's account contains an explicit `Deny` on `s3:*`. What happens when the user tries to read an S3 object?
 
-A) It is allowed, because AdministratorAccess takes precedence  
-B) It is denied, because an explicit Deny in the SCP beats every Allow  
+A) It is denied, because an explicit Deny in the SCP beats every Allow  
+B) Only the root user can access S3  
 C) An evaluation error occurs, because the two policies conflict  
-D) Only the root user can access S3  
+D) It is allowed, because AdministratorAccess takes precedence  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: The absolute rule of policy evaluation is that an explicit Deny wins over any Allow. An SCP acts as a guardrail that caps the permitted actions, so even with admin rights in the user policy the request is blocked by the SCP's Deny. This is not an error caused by conflicting policies — Deny wins deterministically — and whether root can access S3 is irrelevant to this decision.
 
 ---
@@ -498,24 +498,24 @@ Explanation: A Group is only a container for granting policies to users in bulk.
 
 **Question 4.** A developer has been granted `AmazonS3FullAccess` but tries to call `dynamodb:GetItem`, which no policy explicitly allows. Which outcome and reason are correct?
 
-A) Allowed — there is no explicit Deny, so it is permitted by default  
-B) Denied — no policy Allows the action, so the implicit Deny applies  
-C) Allowed — having S3 permissions automatically grants DynamoDB as well  
-D) Denied — because DynamoDB is not controlled by IAM  
+A) Denied — no policy Allows the action, so the implicit Deny applies  
+B) Denied — because DynamoDB is not controlled by IAM  
+C) Allowed — there is no explicit Deny, so it is permitted by default  
+D) Allowed — having S3 permissions automatically grants DynamoDB as well  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: IAM's default state is an implicit Deny, and permissions must be granted explicitly. S3 permissions have nothing to do with DynamoDB actions, so without an explicit Allow for `dynamodb:GetItem` the request is denied by the implicit Deny. The absence of an explicit Deny does not mean automatic permission, and DynamoDB is of course governed by IAM.
 
 ---
 
 **Question 5.** A security team wants to enforce that nobody — including admins and root — can disable CloudTrail in any member account. Which approach is most appropriate?
 
-A) Add a CloudTrail Deny to every IAM user policy in each account, one by one  
-B) Write a Deny on `cloudtrail:StopLogging` and `cloudtrail:DeleteTrail` in an SCP and apply it to the OU  
-C) Set a Deny on CloudTrail through a resource-based policy  
-D) Use GuardDuty to detect CloudTrail being disabled and just send an alert  
+A) Set a Deny on CloudTrail through a resource-based policy  
+B) Use GuardDuty to detect CloudTrail being disabled and just send an alert  
+C) Add a CloudTrail Deny to every IAM user policy in each account, one by one  
+D) Write a Deny on `cloudtrail:StopLogging` and `cloudtrail:DeleteTrail` in an SCP and apply it to the OU  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: An explicit Deny in an SCP is an organizational guardrail that applies even to the admins and the root user of member accounts, so denying the CloudTrail stop and delete actions means nobody can turn it off. Adding per-user policies risks omissions, CloudTrail does not implement this kind of control through a resource-based policy, and GuardDuty detection is an after-the-fact alert that does not prevent the deactivation itself.
 
 ---

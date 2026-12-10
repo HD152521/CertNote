@@ -145,12 +145,12 @@ Explanation: S3 CRR is the standard for cross-Region object replication, and Ver
 
 **Question 2.** After enabling S3 Replication, objects that already existed are not replicated to the destination bucket. What is the cause and the fix?
 
-A) Insufficient IAM permissions
-B) Replication rules apply only to new objects created after they are enabled, so existing objects must be backfilled separately with S3 Batch Replication
-C) Versioning is disabled
-D) The destination bucket is in a different account
+A) Replication rules apply only to new objects created after they are enabled, so existing objects must be backfilled separately with S3 Batch Replication
+B) The destination bucket is in a different account
+C) Insufficient IAM permissions
+D) Versioning is disabled
 
-**Answer: B**
+**Answer: A**
 
 Explanation: S3 Replication is event-driven asynchronous replication, triggered when a PUT event occurs. Past PUTs from before the rule existed never triggered it, so they are not replicated: the rule applies only to objects created after it is enabled. To also move existing objects, you must run S3 Batch Replication separately to backfill them. This is the same principle as receiving only the messages published after you subscribe to a message stream.
 
@@ -158,12 +158,12 @@ Explanation: S3 Replication is event-driven asynchronous replication, triggered 
 
 **Question 3.** An on-premises backup software (Veritas/NetBackup) that backed up to physical tape needs to move to AWS without any application changes. Which tool?
 
-A) Upload directly to S3
-B) Storage Gateway Tape Gateway (VTL): the existing backup software sees virtual tapes, while the data is actually stored in S3 and then Glacier
-C) DataSync
-D) AWS Backup
+A) AWS Backup
+B) DataSync
+C) Upload directly to S3
+D) Storage Gateway Tape Gateway (VTL): the existing backup software sees virtual tapes, while the data is actually stored in S3 and then Glacier
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Tape Gateway provides a virtual tape library (VTL), so existing backup software uses it as is, believing it is a physical tape device, while the data is actually stored via S3 into Glacier. This is the exact use case of replacing only the physical tape infrastructure with the cloud without changing the backup software or operating procedures. It is a representative example of Storage Gateway's strategy of "keep the app as is, and move only the back end to the cloud."
 

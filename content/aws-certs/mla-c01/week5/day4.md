@@ -250,10 +250,10 @@ print(cross_val_score(model, X, y, cv=tscv, scoring='neg_root_mean_squared_error
 
 **문제 1.** 사기 거래가 전체의 1%인 매우 불균형한 데이터셋에서 모델을 평가한다. 모델 성능을 판단하는 지표로 가장 부적절한 것은?
 
-A) F1 점수  
-B) 재현율(Recall)  
+A) AUC-PR  
+B) F1 점수  
 C) 단순 정확도(Accuracy)  
-D) AUC-PR  
+D) 재현율(Recall)  
 
 **정답: C**  
 해설: 1% 양성 불균형에서는 "전부 정상" 예측만으로도 99% 정확도가 나와 정확도가 모델 품질을 왜곡한다. F1·재현율·AUC-PR은 희귀 양성을 얼마나 잡는지를 반영해 불균형 평가에 적합하므로, 가장 부적절한 것은 단순 정확도다.

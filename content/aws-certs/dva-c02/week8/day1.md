@@ -309,12 +309,12 @@ D) IAM 콘솔 로그인 비밀번호 직접 입력
 
 **문제 2.** buildspec.yml의 phase 중 **build 단계가 실패한 후에도 실행되는** 단계는?
 
-A) install
+A) post_build
 B) pre_build
 C) build
-D) post_build
+D) install
 
-**정답: D**
+**정답: A**
 
 해설: CodeBuild는 install/pre_build/build 중 어느 단계가 실패하면 후속 단계를 건너뛰지만, `post_build`는 **build가 실패해도 반드시 실행**된다. 이 동작은 빌드 실패 알림이나 정리 작업을 post_build에 넣을 수 있게 의도된 설계다. 단 post_build에서 push/배포 명령을 "build 성공 가정"으로 짜면 잘못된 산출물을 배포할 수 있으므로 `CODEBUILD_BUILD_SUCCEEDING` 환경변수(0/1)로 분기하는 게 안전 패턴이다. 시험에 한 번씩 나오는 미세한 동작 차이.
 

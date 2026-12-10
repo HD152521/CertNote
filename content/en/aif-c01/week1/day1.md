@@ -166,24 +166,24 @@ Explanation: The core of machine learning is that the machine learns rules from 
 
 **Question 3.** What does deep learning generally require more of, compared with traditional machine learning?
 
-A) Explicit rules written by people  
-B) Large amounts of data and powerful compute resources  
+A) Large amounts of data and powerful compute resources  
+B) Explicit rules written by people  
 C) An environment that uses no data at all  
 D) An environment that uses only a small amount of simple tabular data  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Because deep learning stacks neural networks deeply to learn complex patterns, it generally requires large amounts of data and powerful compute resources such as GPUs. Explicit rules written by people are a characteristic of the rule-based approach, and saying it uses no data contradicts the essence of machine learning.
 
 ---
 
 **Question 4.** Which of the following data types is deep learning generally strongest on?
 
-A) Simple calculations that can easily be handled with fixed rules  
-B) Complex, unstructured data such as images, speech, and natural language  
-C) Small-scale environments with almost no data  
-D) Problems where a person can clearly define every rule  
+A) Problems where a person can clearly define every rule  
+B) Small-scale environments with almost no data  
+C) Simple calculations that can easily be handled with fixed rules  
+D) Complex, unstructured data such as images, speech, and natural language  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Deep learning is especially powerful on unstructured data with complex patterns where it is hard for people to clearly define rules, such as image recognition, speech recognition, and natural language processing. Its advantages are hard to realize for simple problems that rules can easily handle or in environments with very little data.
 
 ---

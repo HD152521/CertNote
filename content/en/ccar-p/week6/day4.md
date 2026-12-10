@@ -70,34 +70,34 @@
 
 **Question 1.** What is the most common problem when an evaluation dataset contains only representative cases?
 
-A) Evaluation becomes slow  
-B) You cannot gauge performance on the tricky inputs encountered in real operation  
-C) Scorers can no longer be used  
+A) Scorers can no longer be used  
+B) Evaluation becomes slow  
+C) You cannot gauge performance on the tricky inputs encountered in real operation  
 D) Cost increases automatically  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Representative cases alone yield a high score, but you cannot know how the system performs on boundary conditions (edge) or inputs deliberately meant to break it (adversarial). Mixing the three types is what exposes real weaknesses.
 
 ---
 
 **Question 2.** What should you do first before adopting a model-based scorer?
 
-A) Validate the scorer itself with cases where the scorer knows the answer  
-B) Switch all evaluation to human scoring  
-C) Fix the scorer's model to the largest model  
-D) Cut the evaluation dataset down to representative cases only  
+A) Fix the scorer's model to the largest model  
+B) Cut the evaluation dataset down to representative cases only  
+C) Validate the scorer itself with cases where the scorer knows the answer  
+D) Switch all evaluation to human scoring  
 
-**Answer: A**  
+**Answer: C**  
 Explanation: If the scorer itself grades wrongly, you cannot trust the whole evaluation result. The scorer must be validated first with cases whose correct answers are already known.
 
 ---
 
 **Question 3.** What can you miss if you do only outcome scoring and skip process review in agent evaluation?
 
-A) Whether the final output is correct  
-B) Cases that were right by luck but repeated unnecessarily or took a risky path  
-C) The total number of items in the evaluation set  
-D) The scorer's execution speed  
+A) The total number of items in the evaluation set  
+B) Whether the final output is correct  
+C) The scorer's execution speed  
+D) Cases that were right by luck but repeated unnecessarily or took a risky path  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Outcome scoring looks only at the final output. Even if an inefficient or risky path was taken along the way, it passes when the outcome happens to be right, so that path must be checked separately through process review.

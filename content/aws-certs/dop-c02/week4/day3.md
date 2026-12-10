@@ -464,12 +464,12 @@ D) API Gateway Stage Variable 전환
 
 **문제 2.** `LambdaCanary10Percent5Minutes` 배포에서 3분이 지난 시점의 트래픽 분배는?
 
-A) 30% 새 버전, 70% 구 버전
-B) 10% 새 버전, 90% 구 버전 (5분 관찰 기간 중)
-C) 50% 새 버전
-D) 100% 새 버전 (이미 완전 전환)
+A) 10% 새 버전, 90% 구 버전 (5분 관찰 기간 중)
+B) 100% 새 버전 (이미 완전 전환)
+C) 30% 새 버전, 70% 구 버전
+D) 50% 새 버전
 
-**정답: B**
+**정답: A**
 해설: Canary는 2단계다. 처음 10%를 지정한 시간(5분) 동안 관찰한다. 3분은 5분 관찰 기간 중이므로 여전히 10%/90% 분배다. 5분이 지나고 알람이 없으면 그때 100%로 전환된다. Linear와 혼동하지 않는 것이 핵심이다. Linear10PercentEvery1Minute이었다면 3분 후 30%가 된다.
 
 ---
@@ -477,11 +477,11 @@ D) 100% 새 버전 (이미 완전 전환)
 **문제 3.** PreTrafficHook이 `PutLifecycleEventHookExecutionStatus`를 호출하지 않고 함수가 정상 종료되면?
 
 A) 배포가 성공으로 처리된다
-B) CodeDeploy는 Hook 결과를 받지 못해 대기 상태를 유지하다 Timeout(기본 3600초) 후 배포 실패 처리
+B) 배포가 즉시 롤백된다
 C) 자동으로 Succeeded로 처리된다
-D) 배포가 즉시 롤백된다
+D) CodeDeploy는 Hook 결과를 받지 못해 대기 상태를 유지하다 Timeout(기본 3600초) 후 배포 실패 처리
 
-**정답: B**
+**정답: D**
 해설: CodeDeploy는 Hook 함수의 Lambda 실행 결과(성공/실패)가 아니라, Hook 함수가 `PutLifecycleEventHookExecutionStatus` API를 호출하여 보고하는 결과를 기다린다. 이 API 호출이 없으면 CodeDeploy는 Hook이 응답하지 않는 것으로 보고, 설정된 Timeout(기본 3600초)까지 기다린 후 배포 실패로 처리한다.
 
 ---
@@ -489,35 +489,35 @@ D) 배포가 즉시 롤백된다
 **문제 4.** SAM `AutoPublishAlias: live`가 자동으로 처리하는 것은?
 
 A) IAM Role 생성만
-B) Lambda Version 게시 + Alias 생성/업데이트 + CodeDeploy Application/Deployment Group 자동 생성 + 배포 실행
+B) ECR 이미지 push만
 C) CloudWatch Alarm 생성만
-D) ECR 이미지 push만
+D) Lambda Version 게시 + Alias 생성/업데이트 + CodeDeploy Application/Deployment Group 자동 생성 + 배포 실행
 
-**정답: B**
+**정답: D**
 해설: `AutoPublishAlias`는 SAM이 제공하는 강력한 추상화다. `sam deploy` 실행 시 자동으로: (1) 새 Lambda Version 게시, (2) 지정한 이름의 Alias 생성 또는 업데이트, (3) `DeploymentPreference`가 있으면 CodeDeploy Application + Deployment Group 자동 생성, (4) Canary/Linear 배포 자동 실행. 개발자가 CodeDeploy API를 직접 다루지 않아도 된다.
 
 ---
 
 **문제 5.** Provisioned Concurrency가 설정된 Lambda를 Canary 10% 30분으로 배포하는 중 비용 영향은?
 
-A) 배포 중 비용 변화 없음
-B) 30분 동안 구 버전(90%)과 새 버전(10%) 양쪽 모두 PC 비용 발생 — 일시적으로 PC 비용이 약 2배
-C) 새 버전 PC만 비용 발생
-D) PC가 자동 비활성화되어 비용 없음
+A) PC가 자동 비활성화되어 비용 없음
+B) 새 버전 PC만 비용 발생
+C) 배포 중 비용 변화 없음
+D) 30분 동안 구 버전(90%)과 새 버전(10%) 양쪽 모두 PC 비용 발생 — 일시적으로 PC 비용이 약 2배
 
-**정답: B**
+**정답: D**
 해설: Canary 기간 동안 두 Version이 동시에 활성화되므로, 두 Version 모두 PC(워밍업된 실행 환경)를 유지해야 한다. 30분의 Canary 기간 동안 PC 비용이 약 2배 발생한다. 새 버전으로 100% 전환 완료 후 구 버전 PC를 수동으로 해제해야 정상 비용으로 돌아온다. 자동 해제되지 않는다.
 
 ---
 
 **문제 6.** 한 Lambda Alias에서 동시에 트래픽을 받을 수 있는 최대 Version 수는?
 
-A) 무제한
-B) 2개 (Primary + Secondary 1개)
-C) 5개
-D) 10개
+A) 5개
+B) 무제한
+C) 10개
+D) 2개 (Primary + Secondary 1개)
 
-**정답: B**
+**정답: D**
 해설: Lambda Alias의 `routing-config.AdditionalVersionWeights`에는 단 하나의 추가 Version만 지정할 수 있다. Primary(function-version)과 Secondary(routing-config) 합쳐 최대 2개다. A/B/C 세 버전 동시 테스트는 단일 Alias로 불가능하다. 시험에서 "세 버전 동시 테스트" 요구사항이 나오면 별도 Alias를 여러 개 만들거나 Application Load Balancer의 가중치 라우팅을 사용하는 대안을 검토해야 한다.
 
 ---

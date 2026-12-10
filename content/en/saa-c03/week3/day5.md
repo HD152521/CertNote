@@ -229,24 +229,24 @@ Explanation: The Monday-Friday pattern is pre-scaled with Scheduled Scaling, bas
 
 **Question 2.** A company is migrating from on-premises NetApp ONTAP storage to AWS. Both Linux and Windows servers must access the same file system, and it plans to migrate gradually while synchronizing with SnapMirror from on-premises. Also, after the migration is complete, both NFS and SMB must be supported. Which service is suitable?
 
-A) EFS (NFSv4.1-based)
+A) FSx for NetApp ONTAP
 B) FSx for Windows File Server (SMB-based)
-C) FSx for NetApp ONTAP
+C) EFS (NFSv4.1-based)
 D) FSx for OpenZFS
 
-**Answer: C**
+**Answer: A**
 Explanation: FSx for NetApp ONTAP simultaneously supports NFS, SMB, and iSCSI multi-protocol. SnapMirror replication with on-premises NetApp is possible, so gradual migration is natural. NetApp's native features such as WAFL file system-based snapshots, thin provisioning, and deduplication are also usable as-is. EFS supports only NFS, FSx Windows only SMB, and OpenZFS only NFS.
 
 ---
 
 **Question 3.** A financial trading company is moving its new order system to AWS. Requirements: (1) minimize network latency (μs level), (2) a static IP must be registered in the whitelist on the partner system's firewall, (3) use the FIX protocol (a TCP-based custom protocol), (4) MPI communication between order-processing servers. What is the most suitable architecture?
 
-A) ALB (Multi-AZ) + EC2 ASG (Spread Placement Group)
-B) NLB (EIP) + EC2 Cluster Placement Group (EFA) + Nitro instances
-C) Global Accelerator + ALB + EC2 ASG
-D) GLB + NLB + EC2 ASG
+A) GLB + NLB + EC2 ASG
+B) Global Accelerator + ALB + EC2 ASG
+C) ALB (Multi-AZ) + EC2 ASG (Spread Placement Group)
+D) NLB (EIP) + EC2 Cluster Placement Group (EFA) + Nitro instances
 
-**Answer: B**
+**Answer: D**
 Explanation: FIX protocol (TCP custom) + partner static IP → NLB + EIP. Low-latency MPI communication between servers → Cluster Placement Group + EFA (OS-bypass networking). Nitro instances offload I/O overhead to hardware to minimize latency. ALB routes only HTTP/HTTPS and isn't compatible with the FIX protocol. Spread is for isolation, which is the opposite of low-latency MPI.
 
 ---

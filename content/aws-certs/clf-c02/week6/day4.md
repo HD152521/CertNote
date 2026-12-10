@@ -357,19 +357,19 @@ CLF-C02 문제는 대부분 **상황을 묘사하는 키워드**를 던지고 "�
 **문제 1.** "EC2 인스턴스가 자격 증명을 코드에 저장하지 않고 S3 버킷에 접근하도록 안전하게 권한을 부여"하려면 무엇을 사용해야 하는가?
 
 A) IAM 사용자에 액세스 키 발급  
-B) IAM 역할  
+B) S3 버킷 정책에 비밀번호 저장  
 C) 루트 사용자 자격 증명  
-D) S3 버킷 정책에 비밀번호 저장  
+D) IAM 역할  
 
-**정답: B**  
+**정답: D**  
 해설: IAM 역할은 임시 자격 증명을 통해 서비스에 권한을 위임하므로 액세스 키를 코드에 하드코딩할 필요가 없다. IAM 사용자 키 발급은 키 유출 위험이 있고, 루트 사용자는 절대 사용하면 안 되며, 비밀번호를 버킷 정책에 저장하는 것은 보안에 어긋난다.
 
 ---
 
 **문제 2.** "리소스 구성이 내부 규정을 계속 준수하는지 추적하고 변경 이력을 보고 싶다." 가장 적합한 서비스는?
 
-A) AWS CloudTrail  
-B) Amazon CloudWatch  
+A) Amazon CloudWatch  
+B) AWS CloudTrail  
 C) AWS Config  
 D) AWS WAF  
 
@@ -380,12 +380,12 @@ D) AWS WAF
 
 **문제 3.** "거의 조회하지 않는 데이터를 가장 저렴하게 장기 보관"하려면 어떤 스토리지가 적합한가?
 
-A) Amazon S3 Standard  
-B) Amazon EBS  
-C) Amazon S3 Glacier  
-D) Amazon EFS  
+A) Amazon S3 Glacier  
+B) Amazon EFS  
+C) Amazon EBS  
+D) Amazon S3 Standard  
 
-**정답: C**  
+**정답: A**  
 해설: S3 Glacier는 검색 지연을 허용하는 대신 매우 저렴한 장기 아카이브 스토리지이다. S3 Standard는 자주 접근하는 데이터용으로 더 비싸고, EBS는 EC2용 블록 스토리지, EFS는 공유 파일 스토리지로 장기 아카이브 용도가 아니다.
 
 ---
@@ -393,23 +393,23 @@ D) Amazon EFS
 **문제 4.** "운영 부담을 최소화하면서 이벤트가 발생할 때만 코드를 실행"하고 싶다. 가장 적합한 서비스는?
 
 A) Amazon EC2  
-B) AWS Lambda  
-C) AWS Elastic Beanstalk  
-D) Amazon EC2 Auto Scaling  
+B) AWS Elastic Beanstalk  
+C) Amazon EC2 Auto Scaling  
+D) AWS Lambda  
 
-**정답: B**  
+**정답: D**  
 해설: Lambda는 서버를 관리하지 않고 이벤트 발생 시에만 코드를 실행하는 서버리스 서비스로 운영 부담이 가장 적다. EC2와 Auto Scaling은 서버 관리가 필요하고, Elastic Beanstalk도 하부에 EC2를 운영하므로 Lambda보다 부담이 크다.
 
 ---
 
 **문제 5.** "대량 트래픽을 동원한 DDoS 공격으로부터 애플리케이션을 보호"하려면 어떤 서비스를 사용해야 하는가?
 
-A) AWS WAF  
-B) AWS Shield  
-C) Amazon GuardDuty  
-D) AWS KMS  
+A) AWS KMS  
+B) Amazon GuardDuty  
+C) AWS WAF  
+D) AWS Shield  
 
-**정답: B**  
+**정답: D**  
 해설: AWS Shield는 DDoS 공격 방어에 특화된 서비스이다. WAF는 SQL 인젝션·XSS 같은 계층 7 웹 공격 필터링, GuardDuty는 위협 탐지, KMS는 암호화 키 관리로 DDoS 방어가 주목적이 아니다.
 
 ---

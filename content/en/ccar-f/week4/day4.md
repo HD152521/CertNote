@@ -57,12 +57,12 @@
 
 **Question 1.** What is the core problem MCP is meant to solve?
 
-A) Raising the model's response speed  
-B) The growing number of integrations, because every app has to integrate with external systems in its own different way  
+A) The growing number of integrations, because every app has to integrate with external systems in its own different way  
+B) Increasing the size of the model's context window  
 C) The model hallucinating  
-D) Increasing the size of the model's context window  
+D) Raising the model's response speed  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: If each app builds its own integration with external systems, the number of integrations can grow as apps × systems. MCP standardizes the connection method into one, so that one server can be reused by many apps.
 
 ---
@@ -93,10 +93,10 @@ Explanation: Capabilities are the information that lets the client and server co
 
 **Question 4.** Which best describes what happens when one host connects to several MCP servers?
 
-A) You must learn a completely different communication method for each server  
-B) The client communicates with every server in the same way (MCP)  
-C) It can connect to only one server at a time  
-D) The servers must communicate directly with each other  
+A) The servers must communicate directly with each other  
+B) It can connect to only one server at a time  
+C) You must learn a completely different communication method for each server  
+D) The client communicates with every server in the same way (MCP)  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: The core of MCP is the common protocol. The host's client communicates with each of the servers in the same way, so even as servers multiply, you don't need to learn a new connection method.

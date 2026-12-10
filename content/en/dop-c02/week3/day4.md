@@ -326,11 +326,11 @@ cache:
 **Question 1.** A build in CodeBuild VPC mode fails with an "ENI creation failed" error. What is the most likely cause?
 
 A) A syntax error in buildspec.yml
-B) The Service Role is missing the `ec2:CreateNetworkInterface` permission
-C) An incorrect runtime-version specification
-D) Running an ARM image on an x86 compute type
+B) An incorrect runtime-version specification
+C) Running an ARM image on an x86 compute type
+D) The Service Role is missing the `ec2:CreateNetworkInterface` permission
 
-**Answer: B**
+**Answer: D**
 Explanation: In VPC mode, CodeBuild creates an ENI in the specified subnets at build start. For that, the Service Role needs EC2 network permissions such as `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, and `ec2:DeleteNetworkInterface`. Without them, it fails at the ENI creation step.
 
 ---
@@ -349,12 +349,12 @@ Explanation: CodeArtifact can be configured with public registries such as npm, 
 
 **Question 3.** Why do you set `imagePullCredentialsType=SERVICE_ROLE` when using a custom ECR image as the build environment?
 
-A) For Docker Hub authentication
-B) To pull the image using the CodeBuild Service Role's ECR permissions (same-account or cross-account ECR)
-C) To run ARM images on x86
-D) To enable privilegedMode
+A) To enable privilegedMode
+B) To run ARM images on x86
+C) For Docker Hub authentication
+D) To pull the image using the CodeBuild Service Role's ECR permissions (same-account or cross-account ECR)
 
-**Answer: B**
+**Answer: D**
 Explanation: `SERVICE_ROLE` makes CodeBuild pull the image from ECR using the Service Role's IAM permissions. The Service Role must have `ecr:GetAuthorizationToken` and `ecr:BatchGetImage`. When using cross-account ECR, the ECR Repository Policy in the account holding the image must also allow the build account's Role.
 
 ---
@@ -374,11 +374,11 @@ Explanation: Building both architectures natively in parallel with Build Batch i
 **Question 5.** What is the most important reason to add an S3 Gateway Endpoint to a VPC?
 
 A) To enable S3 data encryption
-B) To route S3 traffic over the AWS internal network without NAT, for free, reducing NAT costs
-C) To make S3 buckets public
-D) To enable cross-region replication
+B) To make S3 buckets public
+C) To enable cross-region replication
+D) To route S3 traffic over the AWS internal network without NAT, for free, reducing NAT costs
 
-**Answer: B**
+**Answer: D**
 Explanation: The S3 Gateway Endpoint is the only free VPC Endpoint type. Using it means traffic from within the VPC to S3 does not traverse the NAT Gateway, saving NAT data transfer costs. Since CodeBuild frequently reads and writes build caches and artifacts in S3, the effect is significant.
 
 ---

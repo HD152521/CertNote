@@ -195,24 +195,24 @@ In the next article, we will look at the billing structure for bundling multiple
 
 **Question 1.** You run a production workload 24/7 and need phone/chat technical support and the full set of Trusted Advisor checks. However, you don't need a dedicated TAM. Which support plan is the best fit?
 
-A) Basic  
-B) Unified Operations  
-C) Business Support+  
+A) Business Support+  
+B) Basic  
+C) Unified Operations  
 D) Enterprise Support  
 
-**Answer: C**  
+**Answer: A**  
 Explanation: Business Support+ provides 24/7 phone/chat/email technical support and the full set of Trusted Advisor checks, making it suitable for production operations. Basic cannot open technical cases, and Enterprise Support and Unified Operations include a TAM and faster response, exceeding the requirements (and overpaying).
 
 ---
 
 **Question 2.** A large enterprise wants a dedicated technical advisor (TAM) and a response within 15 minutes for business-critical outages. Which is the cheapest support plan that meets this?
 
-A) Unified Operations  
+A) Basic  
 B) Business Support+  
-C) Enterprise Support  
-D) Basic  
+C) Unified Operations  
+D) Enterprise Support  
 
-**Answer: C**  
+**Answer: D**  
 Explanation: Enterprise Support provides a designated TAM, response within 15 minutes, concierge billing support, and more. Basic cannot open technical cases, and Business Support+ is 24/7 but has no TAM and a 30-minute response target. Unified Operations also includes a TAM, but it is the top plan that goes beyond the requirements and costs more.
 
 ---
@@ -220,8 +220,8 @@ Explanation: Enterprise Support provides a designated TAM, response within 15 mi
 **Question 3.** Which plan is provided to every account at no additional cost, cannot open technical support cases, and can only use billing inquiries, documentation, and forums?
 
 A) Basic  
-B) Business Support+  
-C) Enterprise Support  
+B) Enterprise Support  
+C) Business Support+  
 D) Unified Operations  
 
 **Answer: A**  
@@ -243,12 +243,12 @@ Explanation: A TAM is a dedicated technical advisor provided with Enterprise Sup
 
 **Question 5.** Which service automatically inspects your environment and recommends improvements across six categories — cost, performance, security, fault tolerance, service quotas, and operational excellence? (Note: the full set of checks is provided on Business Support+ or higher.)
 
-A) AWS Budgets  
-B) AWS Trusted Advisor  
-C) AWS Cost Explorer  
-D) Technical Account Manager  
+A) AWS Cost Explorer  
+B) Technical Account Manager  
+C) AWS Trusted Advisor  
+D) AWS Budgets  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Trusted Advisor automatically inspects your environment across six categories (cost, performance, security, fault tolerance, service quotas, operational excellence) and recommends improvements relative to best practices, with the full set of checks unlocking on Business Support+ and above. Budgets is budget alerts, Cost Explorer is cost analysis, and a TAM is a human advisor — none is an automatic-check tool.
 
 ---

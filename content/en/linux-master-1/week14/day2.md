@@ -232,23 +232,23 @@ Use the mock exam below for a final check.
 **Question 1.** Which is the typical command with the SetUID bit set that lets a regular user change their own password?
 
 A) `/bin/ls`
-B) `/usr/bin/passwd`
-C) `/etc/shadow`
-D) `/usr/bin/who`
+B) `/etc/shadow`
+C) `/usr/bin/who`
+D) `/usr/bin/passwd`
 
-**Answer: B**
+**Answer: D**
 Explanation: `/usr/bin/passwd` has SetUID set and so runs with the owner's (root's) privileges, which lets a regular user modify the root-owned `/etc/shadow` and change their password.
 
 ---
 
 **Question 2.** When the umask value is 022, what are the default permissions of a newly created regular file?
 
-A) 755
-B) 644
-C) 666
+A) 666
+B) 755
+C) 644
 D) 777
 
-**Answer: B**
+**Answer: C**
 Explanation: Subtracting umask 022 from the file default of 666 gives 644 (rw-r--r--). Execute permission is not granted to files by umask. For a directory, it would be 777-022=755.
 
 ---
@@ -269,46 +269,46 @@ Explanation: The Sticky Bit (1000) restricts deletion in a directory writable by
 
 A) SIGTERM (15)
 B) SIGHUP (1)
-C) SIGINT (2)
-D) SIGKILL (9)
+C) SIGKILL (9)
+D) SIGINT (2)
 
-**Answer: D**
+**Answer: C**
 Explanation: SIGKILL (9) is a forced-termination signal that a process cannot catch or ignore. SIGTERM (15), SIGINT (2), and SIGHUP (1) can be handled with a handler.
 
 ---
 
 **Question 5.** Which RAID level requires at least 3 disks and uses one distributed parity?
 
-A) RAID 0
+A) RAID 5
 B) RAID 1
-C) RAID 5
-D) RAID 6
+C) RAID 6
+D) RAID 0
 
-**Answer: C**
+**Answer: A**
 Explanation: RAID 5 stores parity distributed across at least 3 disks and survives the failure of 1 disk. RAID 6 has 2 parities (at least 4 disks), RAID 0 has no redundancy, and RAID 1 is mirroring.
 
 ---
 
 **Question 6.** Which is the correct order of commands for creating a physical volume, a volume group, and a logical volume when setting up LVM?
 
-A) `lvcreate → vgcreate → pvcreate`
-B) `pvcreate → vgcreate → lvcreate`
-C) `vgcreate → pvcreate → lvcreate`
-D) `mkfs → pvcreate → lvcreate`
+A) `vgcreate → pvcreate → lvcreate`
+B) `mkfs → pvcreate → lvcreate`
+C) `pvcreate → vgcreate → lvcreate`
+D) `lvcreate → vgcreate → pvcreate`
 
-**Answer: B**
+**Answer: C**
 Explanation: LVM has 3 layers, PV→VG→LV: create the physical volume with `pvcreate`, group it into a volume group with `vgcreate`, and then create the logical volume with `lvcreate`.
 
 ---
 
 **Question 7.** Which high-level tool installs an RPM package from a repository while resolving dependencies automatically?
 
-A) `rpm -ivh`
+A) `make install`
 B) `dpkg -i`
-C) `yum install`
-D) `make install`
+C) `rpm -ivh`
+D) `yum install`
 
-**Answer: C**
+**Answer: D**
 Explanation: `yum` (or dnf) automatically downloads and resolves dependent packages from the repository. `rpm -ivh` cannot resolve dependencies automatically and raises an error if any are missing.
 
 ---
@@ -316,23 +316,23 @@ Explanation: `yum` (or dnf) automatically downloads and resolves dependent packa
 **Question 8.** Which statement about the `nice` priority value is correct?
 
 A) The range is 0 to 39, and the larger the value, the higher the priority
-B) The range is -20 to 19, and the smaller the value, the higher the priority
-C) The range is -19 to 20, and anyone can specify negative values
+B) The range is -19 to 20, and anyone can specify negative values
+C) The range is -20 to 19, and the smaller the value, the higher the priority
 D) The range is 1 to 99, and only root can change it
 
-**Answer: B**
+**Answer: C**
 Explanation: The nice value ranges from -20 (highest priority) to 19 (lowest), and the smaller the value, the higher the priority. Only root can specify negative values (raising priority).
 
 ---
 
 **Question 9.** Which is the correct order of the fields in `/etc/fstab`?
 
-A) mount point - device - filesystem - options - dump - fsck order
-B) device - mount point - filesystem - options - dump - fsck order
-C) device - filesystem - mount point - options - fsck order - dump
-D) filesystem - device - mount point - dump - options - fsck order
+A) device - filesystem - mount point - options - fsck order - dump
+B) mount point - device - filesystem - options - dump - fsck order
+C) filesystem - device - mount point - dump - options - fsck order
+D) device - mount point - filesystem - options - dump - fsck order
 
-**Answer: B**
+**Answer: D**
 Explanation: The 6 fstab fields are, in order, the device (or UUID), the mount point, the filesystem type, the mount options, the dump flag, and the fsck check order at boot.
 
 ---

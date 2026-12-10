@@ -244,12 +244,12 @@ Tomorrow we move on to the web server, Apache, which serves real content on top 
 
 **Question 1.** What is the correct order of the 4 steps (DORA) of DHCP IP assignment?
 
-A) Discover → Request → Offer → Ack
-B) Discover → Offer → Request → Ack
-C) Offer → Discover → Ack → Request
+A) Discover → Offer → Request → Ack
+B) Offer → Discover → Ack → Request
+C) Discover → Request → Offer → Ack
 D) Request → Discover → Offer → Ack
 
-**Answer: B**
+**Answer: A**
 Explanation: DORA is in the order Discover (client searches for a server) → Offer (server proposes an IP) → Request (client accepts) → Ack (server confirms the lease). Memorize it in the order of the initials DORA.
 
 ---
@@ -257,23 +257,23 @@ Explanation: DORA is in the order Discover (client searches for a server) → Of
 **Question 2.** Which directive in dhcpd.conf specifies the IP address range to distribute dynamically?
 
 A) `option routers`
-B) `range`
+B) `default-lease-time`
 C) `fixed-address`
-D) `default-lease-time`
+D) `range`
 
-**Answer: B**
+**Answer: D**
 Explanation: `range` is what defines the dynamic distribution pool, as in `range 192.168.1.100 192.168.1.200;`. `option routers` is the gateway, `fixed-address` is the fixed IP to give to a specific MAC, and `default-lease-time` is the default lease time.
 
 ---
 
 **Question 3.** Which of the following is correct about NTP stratum?
 
-A) The larger the stratum number, the closer to the reference clock and the more accurate
+A) Stratum 1 is a primary server directly connected to the reference clock
 B) Stratum 0 means an unsynchronized state
-C) Stratum 1 is a primary server directly connected to the reference clock
-D) Stratum can express up to 255
+C) Stratum can express up to 255
+D) The larger the stratum number, the closer to the reference clock and the more accurate
 
-**Answer: C**
+**Answer: A**
 Explanation: For stratum, the smaller the number, the closer to the reference. Stratum 0 is the reference clock itself such as an atomic clock or GPS, and stratum 1 is the primary server directly connected to it. 16 is the special value meaning unsynchronized; 0 is not unsynchronized.
 
 ---
@@ -292,24 +292,24 @@ Explanation: A fixed IP reservation identifies the target's MAC address with `ha
 
 **Question 5.** Which IP range (APIPA) does a client automatically take when it cannot find a DHCP server?
 
-A) 10.0.0.0/8
+A) 169.254.0.0/16
 B) 127.0.0.0/8
-C) 169.254.0.0/16
+C) 10.0.0.0/8
 D) 192.168.0.0/16
 
-**Answer: C**
+**Answer: A**
 Explanation: When there is no response from a DHCP server, the client automatically assigns itself an arbitrary address in the 169.254.0.0/16 (link-local, APIPA) range. Seeing this address is a sign of "DHCP server not found". 127 is loopback, and the others are private ranges.
 
 ---
 
 **Question 6.** Which command in chrony checks the sync quality, such as the currently synchronized time source, offset, and stratum?
 
-A) It can be checked only with `chronyc sources`
-B) `chronyc tracking`
+A) `chronyc tracking`
+B) It can be checked only with `chronyc sources`
 C) `dhclient -r`
 D) `named-checkconf`
 
-**Answer: B**
+**Answer: A**
 Explanation: `chronyc tracking` shows the sync status, including the current reference server, time offset, stratum, and accuracy. `chronyc sources` is a complementary command that shows the list of attached sources. dhclient is for DHCP, and named-checkconf is the BIND configuration check.
 
 ---

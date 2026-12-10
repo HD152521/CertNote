@@ -331,36 +331,36 @@ And more important than using the investigation tool well is the order. **Contai
 
 **Question 1.** GuardDuty generated a finding of anomalous API calls for an IAM role. The security analyst wants to quickly determine the root cause and scope of impact: "since when has this credential been active in a new location, and which resources did it access?" What is the most appropriate tool?
 
-A) Amazon Inspector  
-B) Amazon Detective  
+A) Amazon Detective  
+B) Amazon Macie  
 C) AWS Config  
-D) Amazon Macie  
+D) Amazon Inspector  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Visualizing a finding's root cause and scope of impact as a behavior graph to trace "first occurrence time, new Region/IP, and related entities" is exactly what Detective is for. Inspector is vulnerability scanning, Config is resource configuration history, and Macie is S3 sensitive data classification, all of which serve purposes different from behavior-based incident investigation.
 
 ---
 
 **Question 2.** A team enabled Amazon Detective for the first time after suspecting a breach, but the rich behavior data from before the incident is not visible in the graph. Which reason is correct?
 
-A) Detective was misconfigured  
-B) Detective accumulates data only from activation onward, so it needs time to form a baseline, and the best practice is to turn it on before an incident  
+A) Detective accumulates data only from activation onward, so it needs time to form a baseline, and the best practice is to turn it on before an incident  
+B) Detective was misconfigured  
 C) Detective analyzes only VPC Flow Logs  
 D) A delegated administrator was not designated  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: Detective collects and links data from the moment of activation, and it usually takes two weeks or more to build a meaningful baseline. Therefore, turning it on after an incident leaves past context lacking, and the correct approach is to keep it on at all times before an incident. The cause is not a configuration error, a source limitation, or a missing delegated administrator, but the data accumulation characteristic.
 
 ---
 
 **Question 3.** Which statement about the role of Amazon Detective is correct?
 
-A) It generates new threat findings on its own and blocks malicious traffic  
-B) It connects existing findings and logs into a behavior graph to assist investigation and root cause analysis, but does not generate findings or block  
-C) It automatically classifies PII in S3 buckets  
+A) It automatically classifies PII in S3 buckets  
+B) It generates new threat findings on its own and blocks malicious traffic  
+C) It connects existing findings and logs into a behavior graph to assist investigation and root cause analysis, but does not generate findings or block  
 D) It scans EC2 and ECR for CVEs  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Detective is an investigation-only tool that bundles findings and logs created by GuardDuty into a graph to analyze "why, how far, and how." Finding generation is GuardDuty's role, blocking is WAF/SG, PII classification is Macie, and CVE scanning is Inspector. Mistaking Detective for a detection/blocking tool is a typical pitfall.
 
 ---
@@ -368,23 +368,23 @@ Explanation: Detective is an investigation-only tool that bundles findings and l
 **Question 4.** SOC analysts suffer alert fatigue from a flood of GuardDuty findings. Which Detective feature groups related findings and entities into a single investigation unit to improve the signal-to-noise ratio?
 
 A) Trusted IP list  
-B) Finding groups  
-C) Malware Protection  
-D) Macie classification  
+B) Malware Protection  
+C) Macie classification  
+D) Finding groups  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: Detective's finding groups automatically group many findings that share common entities such as the same credential or IP into one investigation unit, reducing alert fatigue. The Trusted IP list is a GuardDuty finding suppression setting, Malware Protection is malware scanning, and Macie is data classification, so none relates to grouping findings.
 
 ---
 
 **Question 5.** You want to trace, in a single pane across account boundaries, lateral movement in which an IAM role stolen in one account accessed resources in another account. What is the most appropriate Detective configuration?
 
-A) Turn on Detective individually in each account and investigate separately  
-B) Integrate all account data into a single behavior graph with an Organizations delegated administrator (Security Tooling account)  
-C) Instead of Detective, manually query CloudTrail with Athena in each account  
-D) GuardDuty alone is sufficient, so Detective is unnecessary  
+A) Instead of Detective, manually query CloudTrail with Athena in each account  
+B) GuardDuty alone is sufficient, so Detective is unnecessary  
+C) Integrate all account data into a single behavior graph with an Organizations delegated administrator (Security Tooling account)  
+D) Turn on Detective individually in each account and investigate separately  
 
-**Answer: B**  
+**Answer: C**  
 Explanation: Tracing lateral movement across account boundaries is possible only by integrating all member account data into one behavior graph, which is achieved with the Organizations delegated administrator model (aligned to the same account as GuardDuty and Security Hub). Per-account investigation or manual Athena queries lack a unified view and are inefficient, and GuardDuty alone is insufficient for deep investigation and correlation.
 
 ---

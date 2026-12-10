@@ -490,12 +490,12 @@ Custom Action Provider integrates internal-network systems via Poll-based method
 
 **Question 1.** In a Lambda invoke action, the Lambda function completed normally but the pipeline is stuck in the "In Progress" state. What is the most likely cause?
 
-A) The Lambda function execution time is too long  
-B) The Lambda function did not call codepipeline.put_job_success_result()  
-C) The Lambda function lacks IAM permissions  
-D) The pipeline execution mode is QUEUED  
+A) The Lambda function lacks IAM permissions  
+B) The pipeline execution mode is QUEUED  
+C) The Lambda function execution time is too long  
+D) The Lambda function did not call codepipeline.put_job_success_result()  
 
-**Answer: B**  
+**Answer: D**  
 Explanation: CodePipeline does not directly receive the execution result (return value, exception) of the Lambda function. The success or failure of a pipeline job is reported only by calling the `put_job_success_result` or `put_job_failure_result` API. Even if the function completes normally, without this call the pipeline waits for a response and fails after the default 24 hours (or the configured timeout).
 
 ---
@@ -562,10 +562,10 @@ Explanation: WaitForTaskToken is optimized for the pattern where "the pipeline m
 
 **Question 7.** What is the main difference between CodeStar Notifications and a notification pattern using EventBridge?
 
-A) CodeStar Notifications supports only build events  
-B) CodeStar Notifications is specialized for easily routing developer tool (CodePipeline, CodeBuild, and so on) events to SNS/Chatbot, while EventBridge is a general-purpose event bus that routes events from all AWS services to various targets such as Lambda/SQS/HTTP endpoints  
+A) CodeStar Notifications is specialized for easily routing developer tool (CodePipeline, CodeBuild, and so on) events to SNS/Chatbot, while EventBridge is a general-purpose event bus that routes events from all AWS services to various targets such as Lambda/SQS/HTTP endpoints  
+B) They are the same feature  
 C) EventBridge is not real-time  
-D) They are the same feature  
+D) CodeStar Notifications supports only build events  
 
-**Answer: B**  
+**Answer: A**  
 Explanation: CodeStar Notifications is a notification service specialized for developer tool events — SNS and AWS Chatbot are the supported targets, and Slack/Teams notifications are easy to configure. EventBridge is far more general-purpose — it supports various targets such as Lambda, SQS, HTTP endpoints, Step Functions, and EventBridge API destinations (external HTTP), and its filter patterns can be set more finely. For integrating external systems such as PagerDuty and Jira, the EventBridge → Lambda combination is better, and for Slack/Teams notifications, CodeStar Notifications + Chatbot is simpler.

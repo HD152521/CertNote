@@ -284,12 +284,12 @@ A directive scores points only if every letter is exact. Also get into the habit
 
 **Question 1.** In Apache `httpd.conf`, which directive specifies the top-level directory of web documents?
 
-A) ServerRoot
-B) DocumentRoot
-C) DirectoryIndex
-D) RootDirectory
+A) DocumentRoot
+B) ServerRoot
+C) RootDirectory
+D) DirectoryIndex
 
-**Answer: B**
+**Answer: A**
 
 Explanation: The top-level path where web content lives is specified with `DocumentRoot` (e.g. `/var/www/html`). `ServerRoot` is the base directory for Apache's config and logs, and `DirectoryIndex` is the name of the document shown by default (index.html). `RootDirectory` is not a real directive.
 
@@ -297,12 +297,12 @@ Explanation: The top-level path where web content lives is specified with `Docum
 
 **Question 2.** After editing a BIND zone file, which SOA field must you increase so that the secondary (slave) server detects the change?
 
-A) Refresh
+A) Serial
 B) Retry
-C) Serial
-D) Expire
+C) Expire
+D) Refresh
 
-**Answer: C**
+**Answer: A**
 
 Explanation: The slave server compares the master's SOA `Serial` value and, if it is larger than its own, fetches a zone transfer. So when you edit a zone you must increase the Serial. `Refresh`/`Retry`/`Expire` are the refresh interval, retry interval, and expiry time; raising them does not trigger an update.
 
@@ -310,9 +310,9 @@ Explanation: The slave server compares the master's SOA `Serial` value and, if i
 
 **Question 3.** Which DNS resource record maps a domain name to an IPv4 address?
 
-A) PTR
+A) MX
 B) CNAME
-C) MX
+C) PTR
 D) A
 
 **Answer: D**
@@ -324,9 +324,9 @@ Explanation: Name→IPv4 mapping is the `A` (Address) record. `PTR` is IP→name
 **Question 4.** In `dhcpd.conf`, which directive specifies the range of IP addresses to assign dynamically to clients?
 
 A) range
-B) fixed-address
-C) option routers
-D) subnet-mask
+B) subnet-mask
+C) fixed-address
+D) option routers
 
 **Answer: A**
 
@@ -336,12 +336,12 @@ Explanation: The dynamic allocation range is specified with `range start-IP end-
 
 **Question 5.** In vsftpd, which directive locks a logged-in user so they cannot move above their own home directory?
 
-A) local_enable=YES
-B) chroot_local_user=YES
+A) anonymous_enable=NO
+B) local_enable=YES
 C) write_enable=YES
-D) anonymous_enable=NO
+D) chroot_local_user=YES
 
-**Answer: B**
+**Answer: D**
 
 Explanation: `chroot_local_user=YES` isolates local users in their own home with chroot, blocking access to parent directories. `local_enable` allows local account logins, `write_enable` allows uploads, and `anonymous_enable` controls anonymous access, so none of them relate to isolation.
 
@@ -349,12 +349,12 @@ Explanation: `chroot_local_user=YES` isolates local users in their own home with
 
 **Question 6.** Which entry should you set in `sshd_config` to block direct remote login of the root account on an SSH server?
 
-A) PermitRootLogin yes
-B) PermitRootLogin no
-C) PasswordAuthentication no
-D) AllowUsers root
+A) PasswordAuthentication no
+B) PermitRootLogin yes
+C) AllowUsers root
+D) PermitRootLogin no
 
-**Answer: B**
+**Answer: D**
 
 Explanation: Setting `PermitRootLogin no` blocks direct SSH login by root (logging in as a regular account and then using su/sudo is recommended). `yes` allows it, `PasswordAuthentication no` turns off password authentication itself (key authentication only), and `AllowUsers root` actually puts root on the allow list.
 
@@ -363,9 +363,9 @@ Explanation: Setting `PermitRootLogin no` blocks direct SSH login by root (loggi
 **Question 7.** In NFS `/etc/exports`, which is the correct meaning of the `root_squash` option?
 
 A) It demotes the client's root to anonymous (nobody) privileges on the server
-B) It grants the client's root the server's root privileges as is
-C) It promotes all users to root
-D) It forbids writes
+B) It forbids writes
+C) It grants the client's root the server's root privileges as is
+D) It promotes all users to root
 
 **Answer: A**
 
