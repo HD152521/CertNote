@@ -16,6 +16,8 @@ import { ExamModePicker } from './ExamModePicker';
 import { ExamProgressBar } from './ExamProgressBar';
 import { PracticeFeedback, type CheckResult } from './PracticeFeedback';
 import { useExamKeys } from './useExamKeys';
+import { useDeadlineTimer } from './useDeadlineTimer';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { QuizShellLink } from '@/components/shell-lab/QuizShellLink';
 import { certLabel } from '@/lib/certLabel';
 
@@ -90,7 +92,8 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [marked, setMarked] = useState<Set<string>>(new Set());
   const [idx, setIdx] = useState(0);
-  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const { timeLeft, start: startTimer, stop: stopTimer } = useDeadlineTimer();
+  const [confirmLeft, setConfirmLeft] = useState<number | null>(null); // 미응답 제출 확인 대화상자
   const [submitting, setSubmitting] = useState(false);
   const [checked, setChecked] = useState<Record<string, CheckResult>>({});
   const [checking, setChecking] = useState(false);
@@ -117,14 +120,14 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
       if (!res.ok) throw new Error();
       const data = (await res.json()) as ExamResult;
       setResult(data);
-      setTimeLeft(null);
+      stopTimer();
       setPhase('result');
     } catch {
       setError(lang === 'en' ? 'Grading failed. Please try again.' : '채점에 실패했습니다. 다시 시도해 주세요.');
     } finally {
       setSubmitting(false);
     }
-  }, [submitting, questions, answers, lang]);
+  }, [submitting, questions, answers, lang, stopTimer]);
 
   // 최신 submit을 타이머 콜백에서 참조(스테일 클로저 방지).
   // 렌더 중에 ref 를 쓰지 않고 커밋 뒤에 맞춘다 — 아래 타이머 effect 보다 먼저 선언돼 있어 같은 커밋에서 먼저 실행된다.
@@ -133,15 +136,10 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
     submitRef.current = submit;
   }, [submit]);
 
-  // 카운트다운 타이머. 0이 되면 자동 제출.
+  // 시간 만료 시 자동 제출. 실패하면 timeLeft 가 0 에 머물러 이 effect 가 다시 돌지 않으므로
+  // 풀이 화면의 오류 영역에 "다시 제출" 버튼을 둔다(아래 expired).
   useEffect(() => {
-    if (phase !== 'running' || timeLeft === null) return;
-    if (timeLeft <= 0) {
-      submitRef.current();
-      return;
-    }
-    const t = setTimeout(() => setTimeLeft((s) => (s === null ? null : s - 1)), 1000);
-    return () => clearTimeout(t);
+    if (phase === 'running' && timeLeft === 0) submitRef.current();
   }, [phase, timeLeft]);
 
   // 문항이 길면(SAP 등 600~900자) "다음"을 눌렀을 때 새 문항이 화면 중간부터 보이던 문제 — 카드 상단이
@@ -186,7 +184,7 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
       setFilterWrong(false);
       setChecked({});
       setRunMode(opts.mode);
-      setTimeLeft(opts.mode === 'exam' && useTimer ? Math.max(1, minutes) * 60 : null);
+      startTimer(opts.mode === 'exam' && useTimer ? Math.max(1, minutes) * 60 : null);
       setPaletteOpen(false);
       setPhase('running');
     } catch {
@@ -262,7 +260,10 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
   }
   function trySubmit() {
     const left = questions.length - answeredCount;
-    if (left > 0 && !confirm(lang === 'en' ? `${left} questions not answered yet. Submit anyway?` : `아직 ${left}문항 안 풀었어요. 제출할까요?`)) return;
+    if (left > 0) {
+      setConfirmLeft(left);
+      return;
+    }
     submit();
   }
 
@@ -447,7 +448,17 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
           )}
         </div>
 
-        {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+        {error && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-danger" role="alert">{error}</p>
+            {timeLeft === 0 && (
+              <button type="button" onClick={() => void submit()} disabled={submitting}
+                className="rounded-md border border-danger/50 px-3 py-1.5 text-sm font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50">
+                {lang === 'en' ? 'Submit again' : '다시 제출'}
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="sticky bottom-0 z-10 mt-auto flex items-center gap-2 border-t border-border bg-bg/95 py-3 backdrop-blur [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0}
@@ -467,6 +478,16 @@ export function ExamRunner({ certs, initialCert = '' }: { certs: CertOption[]; i
             </button>
           )}
         </div>
+
+        <ConfirmDialog
+          open={confirmLeft !== null}
+          title={lang === 'en' ? 'Submit with unanswered questions?' : '미응답 문항이 있어요'}
+          message={lang === 'en' ? `${confirmLeft} questions not answered yet. Submit anyway?` : `아직 ${confirmLeft}문항 안 풀었어요. 제출할까요?`}
+          confirmLabel={lang === 'en' ? 'Submit' : '제출'}
+          cancelLabel={lang === 'en' ? 'Keep working' : '계속 풀기'}
+          onConfirm={() => { setConfirmLeft(null); void submit(); }}
+          onCancel={() => setConfirmLeft(null)}
+        />
       </div>
     );
   }

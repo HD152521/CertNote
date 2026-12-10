@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, X } from 'lucide-react';
 import { answerCount, isMultiAnswer, parseCorrectSet } from '@/lib/quiz/correctness';
 import { TutorPanel } from '@/components/tutor/TutorPanel';
 import { WrongReasonPicker } from '@/components/review/WrongReasonPicker';
+import { ChoiceList } from '@/components/exam/ChoiceList';
 import { QuizShellLink } from '@/components/shell-lab/QuizShellLink';
 import { cn } from '@/lib/cn';
 import { useLanguage } from '@/lib/i18n-client';
@@ -167,40 +167,10 @@ export function ReviewSession() {
             <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">{formatPickCount(lang, answerCount(current!.answer))}</span>
           </div>
         )}
-        <p className="font-medium leading-relaxed mb-4 text-fg whitespace-pre-wrap">{current!.prompt}</p>
-        <ul className="space-y-2">
-          {current!.choices.map((c) => {
-            const isPicked = picked.includes(c.label);
-            const isCorrectChoice = correctSet.has(c.label);
-            const isWrong = isAnswered && isPicked && !isCorrectChoice;
-            const revealed = isAnswered && isCorrectChoice;
-            return (
-              <li key={c.label}>
-                <button type="button" onClick={() => toggle(c.label)} disabled={isAnswered || submitting} aria-pressed={isPicked}
-                  className={cn(
-                    'flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left transition',
-                    !isAnswered && (isPicked ? 'border-accent bg-accent/10' : 'border-border hover:border-border-strong cursor-pointer'),
-                    isAnswered && !revealed && !isWrong && 'border-border opacity-50',
-                    revealed && 'border-success/40 bg-success/5',
-                    isWrong && 'border-danger/40 bg-danger/5',
-                  )}
-                >
-                  <span className={cn(
-                    'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]',
-                    multi ? 'rounded' : 'rounded-full',
-                    revealed && 'bg-success text-white',
-                    isWrong && 'bg-danger text-white',
-                    !isAnswered && (isPicked ? 'bg-accent text-accent-fg' : 'border border-border-strong text-fg-muted'),
-                    isAnswered && !revealed && !isWrong && 'border border-border text-fg-faint',
-                  )}>
-                    {revealed ? <Check className="h-3 w-3" /> : isWrong ? <X className="h-3 w-3" /> : c.label}
-                  </span>
-                  <span className="text-sm flex-1 leading-relaxed text-fg">{c.text}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <p id="review-q-prompt" className="font-medium leading-relaxed mb-4 text-fg whitespace-pre-wrap">{current!.prompt}</p>
+        <ChoiceList choices={current!.choices} multi={multi} picked={new Set(picked)}
+          answer={isAnswered ? [...correctSet].sort().join(',') : undefined}
+          onPick={toggle} labelledBy="review-q-prompt" lang={lang} />
         {multi && !isAnswered && (
           <button type="button" onClick={() => submit(picked)} disabled={picked.length === 0 || submitting}
             className="mt-3 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition hover:opacity-90 disabled:opacity-40">

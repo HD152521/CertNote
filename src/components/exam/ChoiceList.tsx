@@ -33,12 +33,12 @@ export function gradedStateLabel(isAnswer: boolean, isPicked: boolean, en: boole
   return null;
 }
 
-/** 실전·연습 모드와 가입 전 맛보기가 같이 쓰는 보기 목록. 단일=radiogroup, 복수=group(checkbox). */
+/** 실전·연습 모드, 가입 전 맛보기, 오늘의 복습, 본문 퀴즈가 같이 쓰는 보기 목록. 단일=radiogroup, 복수=group(checkbox). */
 export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy, lang }: ChoiceListProps) {
   const en = lang === 'en';
   const graded = answer !== undefined;
   return (
-    <div role={multi ? 'group' : 'radiogroup'} aria-labelledby={labelledBy} className="space-y-2">
+    <div role={multi ? 'group' : 'radiogroup'} aria-labelledby={labelledBy} className="min-w-0 space-y-2">
       {choices.map((c) => {
         const isPicked = picked.has(c.label);
         const isAnswer = graded && answer.toUpperCase().includes(c.label);
@@ -47,14 +47,14 @@ export function ChoiceList({ choices, multi, picked, answer, onPick, labelledBy,
           <button key={c.label} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={isPicked}
             aria-disabled={graded || undefined} data-choice={c.label}
             onClick={() => { if (!graded) onPick(c.label); }}
-            className={cn('flex w-full items-start gap-3 rounded-lg border px-3 py-3 text-left transition active:scale-[0.99]',
+            className={cn('flex w-full min-w-0 items-start gap-3 rounded-lg border px-3 py-3 text-left transition active:scale-[0.99]',
               graded ? 'cursor-default' : 'hover:-translate-y-0.5 hover:shadow-md',
               toneFor(graded, isAnswer, isPicked))}>
             <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center font-mono text-[11px] font-semibold transition-shadow',
               multi ? 'rounded-md' : 'rounded-full',
               isPicked && 'choice-pop',
               isPicked ? 'bg-gradient-to-br from-accent to-accent/70 text-accent-fg shadow-sm' : 'border border-border-strong text-fg-muted')}>{c.label}</span>
-            <span className="min-w-0 flex-1 text-[15px] leading-relaxed text-fg [overflow-wrap:anywhere]"><InlineMd text={c.text} /></span>
+            <span className="min-w-0 flex-1 text-[15px] leading-relaxed text-fg break-words [overflow-wrap:anywhere]"><InlineMd text={c.text} /></span>
             {state && (
               <span className={cn('mt-0.5 flex shrink-0 items-center gap-1 text-xs font-medium', isAnswer ? 'text-success' : 'text-danger')}>
                 {isAnswer ? <Check aria-hidden className="h-4 w-4" /> : <X aria-hidden className="h-4 w-4" />}
